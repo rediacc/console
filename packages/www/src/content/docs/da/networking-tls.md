@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: da
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS-certifikater
 
-Certifikater udstedes automatisk gennem Let's Encrypt med Cloudflares DNS-01-challenge. Adgangsoplysningerne sættes én gang pr. konfiguration og deles af alle maskiner. Fornyelsen sker på maskinen cirka 30 dage før udløb, uden at du skal gøre noget.
+Certifikater udstedes automatisk gennem Let's Encrypt. Med et Cloudflare-token er de wildcard-certifikater, der udstedes med DNS-01-challenge. Uden et token får hver adresse sit eget certifikat. Adgangsoplysningerne sættes én gang pr. konfiguration og deles af alle maskiner. Fornyelsen sker på maskinen cirka 30 dage før udløb, uden at du skal gøre noget.
 
 ## Konfigurer udstedelse
 
@@ -25,14 +26,16 @@ Certifikater udstedes automatisk gennem Let's Encrypt med Cloudflares DNS-01-cha
    rdc machine infra push server-1
    ```
 
-Uden tokenet kan der ikke udstedes wildcard-certifikater. HTTP virker fortsat, men HTTPS gør ikke.
+Uden tokenet virker HTTPS for hver adresse, der peger på maskinen, så længe Let's Encrypt kan nå port 443 dér. Der kan ikke udstedes wildcard-certifikater, så hver ny adresse anmoder om sit eget certifikat, og en fork anmoder om ét pr. webtjeneste. Let's Encrypt tillader [50 pr. domæne pr. uge](/da/docs/limits-networking#https-routes-and-certificates).
 
 ## Hvad hver rute får
 
+Med tokenet:
+
 - **Automatiske ruter** bruger et wildcard pr. repository, `*.marketing.server-1.example.com`, som der anmodes om ved den første `rdc repo up`.
 - **Forks** genbruger det overordnede repositorys wildcard og udløser aldrig en ny anmodning.
-- **Ruter med eget domæne** (`rediacc.domain`) bruger et wildcard på maskinniveau, `*.server-1.example.com`.
-- **Ruter med `tls.certresolver=letsencrypt`** får wildcard-navne tilføjet ud fra rutens værtsnavn.
+- **Ruter med eget domæne** (`rediacc.domain`) bruger basisdomænets wildcard, `*.example.com`. Deres anden adresse under maskinen bruger `*.server-1.example.com`.
+- **Ruter med `tls.certresolver=letsencrypt`** får wildcard-navne tilføjet ud fra rutens værtsnavn. Et værtsnavn uden for basisdomænet får et certifikat kun til det navn.
 
 ## Brug et certifikat inde i en container
 

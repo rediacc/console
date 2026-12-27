@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: zh-Hant
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-這會在同一叢集中建立命名空間 `shop-joseph`，複製每個磁碟區並部署工作負載。分叉的 URL 立即可用，使用父儲存庫的萬用字元憑證。分叉一律會複製資料，無論資料多大都只需數秒。URL 的說明請參閱[網路](/zh-Hant/docs/networking)。
+這會在同一叢集中建立命名空間 `shop-joseph`，複製每個磁碟區並部署工作負載。有 Cloudflare 權杖時，分叉的 URL 立即可用，使用父儲存庫的萬用字元憑證。分叉一律會複製資料，無論資料多大都只需數秒。URL 的說明請參閱[網路](/zh-Hant/docs/networking)。
 
 ## 分叉或搬移整個叢集
 

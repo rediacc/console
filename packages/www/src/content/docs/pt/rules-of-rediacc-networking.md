@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: pt
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Regras de Rede
@@ -39,7 +39,7 @@ O nome do serviço no compose é a primeira parte do URL da rota.
 | Original | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Os forks reutilizam o certificado wildcard do original, pelo que não precisam de um novo certificado. Os domínios personalizados usam etiquetas Traefik e pertencem ao repositório original, pelo que não são adequados a forks. A configuração de domínios e de TLS está em [Configuração do Tráfego Público](/pt/docs/setup-infrastructure).
+Com um token da Cloudflare, os forks usam o certificado wildcard do original e não precisam de um novo. Sem token, cada endereço de um fork recebe [um certificado próprio](/pt/docs/networking-tls). Os domínios personalizados usam etiquetas Traefik e pertencem ao repositório original, pelo que não são adequados a forks. A configuração de domínios e de TLS está em [Configuração do Tráfego Público](/pt/docs/setup-infrastructure).
 
 Reencaminhe as portas não HTTP com etiquetas:
 

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: pt
-sourceHash: "773739ef8badfe13"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Portas, Rotas e Certificados
@@ -49,7 +49,10 @@ Evite expor externamente as portas de bases de dados ou de caches. Os serviços 
 
 Cada serviço com a etiqueta `rediacc.service_port` recebe automaticamente uma rota HTTPS. O número de rotas é limitado apenas pelo teto de 61 serviços do repositório.
 
-Os certificados wildcard são emitidos por repositório na primeira implementação através do Let's Encrypt, com um desafio DNS-01. O Let's Encrypt permite 50 certificados por domínio registado por semana. Como cada repositório recebe um certificado wildcard, criar 50 ou mais repositórios sob um domínio numa semana atinge o limite. Os forks reutilizam o certificado do original e não gastam nada da quota.
+Os certificados vêm do Let's Encrypt, que permite 50 novos por domínio registado por semana. A rapidez com que esse limite é atingido depende do [token da Cloudflare](/pt/docs/networking-tls#configure-issuance):
+
+- **Com token**, cada repositório recebe um certificado wildcard na primeira implementação, e os seus forks usam-no. 50 repositórios novos sob um mesmo domínio numa semana atingem o limite.
+- **Sem token**, cada endereço recebe um certificado próprio, pelo que um fork novo pede um por cada serviço web. 50 endereços novos numa semana atingem o limite.
 
 ## Relacionado
 

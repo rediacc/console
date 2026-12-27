@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: hu
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Hálózatkezelés
@@ -32,7 +33,7 @@ A `rediacc.service_port` címkéjű, `renet compose` paranccsal indított konté
 
 Az útválasztást két címkeszint vezérli:
 
-- **A `rediacc.*` címkék** automatikusan hozzáadódnak. Az a szolgáltatás, amely a `rediacc.service_port` címkét is beállítja, automatikus útvonalat kap: `{service}.{repo}.{machine}.{baseDomain}`. Egy fork a `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` címet kapja a szülő helyettesítő karakteres tanúsítványa alatt, így a forkhoz nem kell új tanúsítvány.
+- **A `rediacc.*` címkék** automatikusan hozzáadódnak. Az a szolgáltatás, amely a `rediacc.service_port` címkét is beállítja, automatikus útvonalat kap: `{service}.{repo}.{machine}.{baseDomain}`. Egy fork a `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` címet kapja. Cloudflare-tokennel a szülő helyettesítő karakteres tanúsítványát használja. Token nélkül minden cím [saját tanúsítványt](/hu/docs/networking-tls) kap.
 - **A `traefik.*` címkéket** a compose-fájlba írja egyéni domainekhez, TLS-hez és belépési pontokhoz.
 
 Mindkét szintről az [Útválasztási címkék](/hu/docs/networking-labels) oldalon olvashat.

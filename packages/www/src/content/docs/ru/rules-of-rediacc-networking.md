@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ru
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Правила сети
@@ -39,7 +39,7 @@ sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 | Оригинал | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Форк | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Форки используют wildcard-сертификат родителя, поэтому новый сертификат им не нужен. Пользовательские домены работают через метки Traefik и принадлежат оригинальному репозиторию, поэтому для форков не подходят. Настройка доменов и TLS описана в разделе [Настройка публичного трафика](/ru/docs/setup-infrastructure).
+С токеном Cloudflare форки используют wildcard-сертификат родителя, и новый им не нужен. Без токена каждый адрес форка получает [собственный сертификат](/ru/docs/networking-tls). Пользовательские домены работают через метки Traefik и принадлежат оригинальному репозиторию, поэтому для форков не подходят. Настройка доменов и TLS описана в разделе [Настройка публичного трафика](/ru/docs/setup-infrastructure).
 
 Порты, отличные от HTTP, пробрасываются метками:
 

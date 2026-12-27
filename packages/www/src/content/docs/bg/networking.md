@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: bg
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Мрежа
@@ -32,7 +33,7 @@ sourceHash: "3b0f343f7b49071d"
 
 Маршрутизирането се управлява от две групи етикети:
 
-- **Етикетите `rediacc.*`** се добавят автоматично. Услуга, която задава и `rediacc.service_port`, получава автоматичен маршрут, `{service}.{repo}.{machine}.{baseDomain}`. Разклонение получава `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` под wildcard сертификата на родителя, така че не му трябва нов сертификат.
+- **Етикетите `rediacc.*`** се добавят автоматично. Услуга, която задава и `rediacc.service_port`, получава автоматичен маршрут, `{service}.{repo}.{machine}.{baseDomain}`. Разклонение получава `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. С токен на Cloudflare то ползва wildcard сертификата на родителя. Без токен всеки адрес получава [собствен сертификат](/bg/docs/networking-tls).
 - **Етикетите `traefik.*`** се пишат в compose файла за собствени домейни, TLS и входни точки.
 
 Вижте [Етикети за маршрутизиране](/bg/docs/networking-labels) за двете групи.

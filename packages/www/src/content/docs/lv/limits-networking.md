@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: lv
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Porti, maršruti un sertifikāti
@@ -48,7 +49,10 @@ Neatveriet datubāzu vai kešatmiņu portus uz āru. Tīmekļa pakalpojumi izman
 
 Katrs pakalpojums ar etiķeti `rediacc.service_port` automātiski saņem vienu HTTPS maršrutu. Maršrutu skaitu ierobežo tikai repozitorija 61 pakalpojuma limits.
 
-Aizstājējzīmju (wildcard) sertifikātus izsniedz katram repozitorijam pirmajā izvietošanā caur Let's Encrypt, izmantojot DNS-01 pārbaudi. Let's Encrypt atļauj 50 sertifikātus vienam reģistrētam domēnam nedēļā. Tā kā katrs repozitorijs saņem vienu aizstājējzīmju sertifikātu, limitu sasniedz, nedēļas laikā vienā domēnā izveidojot 50 vai vairāk repozitoriju. Atzarojumi atkārtoti izmanto sākotnējā repozitorija sertifikātu un kvotu netērē.
+Sertifikātus izsniedz Let's Encrypt, kas atļauj 50 jaunus sertifikātus vienam reģistrētam domēnam nedēļā. Cik ātri šo limitu sasniedz, ir atkarīgs no [Cloudflare pilnvaras](/lv/docs/networking-tls#configure-issuance):
+
+- **Ar pilnvaru** katrs repozitorijs pirmajā izvietošanā saņem vienu aizstājējzīmes sertifikātu, un to izmanto arī tā atzarojumi. Limitu sasniedz, nedēļā vienā domēnā izveidojot 50 jaunus repozitorijus.
+- **Bez pilnvaras** katra adrese saņem savu sertifikātu, tāpēc jauns atzarojums pieprasa pa vienam katram tīmekļa pakalpojumam. Limitu sasniedz 50 jaunas adreses nedēļā.
 
 ## Saistītās lapas
 

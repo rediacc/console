@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: tr
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes Platformu
@@ -47,7 +47,7 @@ Kubernetes depo URL'leri ad alanını en soldaki etikete, kümeyi ikinci etikete
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Ad alanları ve fork'lar, üst deponun joker sertifikasını ve DNS kaydını devralır; bu yüzden fork URL'leri hemen canlıdır. Yönlendirici, `rediacc.*` değerleriyle açıklanmış servisleri, yani Docker etiketlerinin Kubernetes karşılığını keşfeder. Bkz. [Ağ İletişimi](/tr/docs/networking).
+Cloudflare token'ı ile tek bir joker sertifika ve tek bir DNS kaydı tüm kümeyi kapsar. Ad alanları ve fork'lar, üst deponun joker sertifikasını ve DNS kaydını devralır; bu yüzden fork URL'leri hemen canlıdır. Token olmadan her adres [kendi sertifikasını](/tr/docs/networking-tls) alır. Yönlendirici, `rediacc.*` değerleriyle açıklanmış servisleri, yani Docker etiketlerinin Kubernetes karşılığını keşfeder. Bkz. [Ağ İletişimi](/tr/docs/networking).
 
 ## Üçüncü taraf yazılım
 

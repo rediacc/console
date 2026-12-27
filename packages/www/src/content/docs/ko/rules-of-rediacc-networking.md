@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ko
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # 네트워킹 규칙
@@ -39,7 +39,7 @@ compose 서비스 이름이 라우트 URL의 첫 부분입니다.
 | 원본 | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | 포크 | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-포크는 부모의 와일드카드 인증서를 재사용하므로 새 인증서가 필요 없습니다. 사용자 정의 도메인은 Traefik 레이블을 사용하며 원본 리포지터리에 속하므로 포크에 적합하지 않습니다. 도메인과 TLS 설정은 [공개 트래픽 설정](/ko/docs/setup-infrastructure)에 있습니다.
+Cloudflare 토큰이 있으면 포크는 부모의 와일드카드 인증서를 사용하므로 새 인증서가 필요 없습니다. 토큰이 없으면 포크의 주소마다 [자체 인증서](/ko/docs/networking-tls)를 받습니다. 사용자 정의 도메인은 Traefik 레이블을 사용하며 원본 리포지터리에 속하므로 포크에 적합하지 않습니다. 도메인과 TLS 설정은 [공개 트래픽 설정](/ko/docs/setup-infrastructure)에 있습니다.
 
 HTTP가 아닌 포트는 레이블로 포워딩합니다.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ko
-sourceHash: "971beef3c272997d"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -62,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-같은 클러스터에 네임스페이스 `shop-joseph`를 만들고, 모든 볼륨을 복사하고, 워크로드를 배포합니다. 포크 URL은 부모의 와일드카드 인증서 아래에서 즉시 동작합니다. 포크는 데이터 크기와 관계없이 항상 데이터를 복사하며 몇 초가 걸립니다. URL은 [네트워킹](/ko/docs/networking)을 참고하세요.
+같은 클러스터에 네임스페이스 `shop-joseph`를 만들고, 모든 볼륨을 복사하고, 워크로드를 배포합니다. Cloudflare 토큰이 있으면 포크 URL은 부모의 와일드카드 인증서 아래에서 즉시 동작합니다. 포크는 데이터 크기와 관계없이 항상 데이터를 복사하며 몇 초가 걸립니다. URL은 [네트워킹](/ko/docs/networking)을 참고하세요.
 
 ## 클러스터 전체 포크 또는 이동
 

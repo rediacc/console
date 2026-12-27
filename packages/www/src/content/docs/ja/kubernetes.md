@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ja
-sourceHash: "971beef3c272997d"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -62,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-これは、同じクラスターにネームスペース`shop-joseph`を作成し、すべてのボリュームをコピーして、ワークロードをデプロイします。フォークのURLは、親のワイルドカード証明書のもとで、ただちに有効になります。フォークは常にデータをコピーし、データのサイズにかかわらず数秒で完了します。URLについては、[ネットワーク](/ja/docs/networking)を参照してください。
+これは、同じクラスターにネームスペース`shop-joseph`を作成し、すべてのボリュームをコピーして、ワークロードをデプロイします。Cloudflareのトークンがある場合、フォークのURLは、親のワイルドカード証明書のもとで、ただちに有効になります。フォークは常にデータをコピーし、データのサイズにかかわらず数秒で完了します。URLについては、[ネットワーク](/ja/docs/networking)を参照してください。
 
 ## クラスター全体をフォークまたは移動する
 

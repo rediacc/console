@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: es
-sourceHash: "773739ef8badfe13"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Puertos, rutas y certificados
@@ -49,7 +49,10 @@ Evita exponer externamente los puertos de bases de datos o cachés. Los servicio
 
 Cada servicio con la etiqueta `rediacc.service_port` obtiene automáticamente una ruta HTTPS. El número de rutas solo está limitado por el tope de 61 servicios del repositorio.
 
-Los certificados comodín se emiten por repositorio en el primer despliegue mediante Let's Encrypt, con un desafío DNS-01. Let's Encrypt permite 50 certificados por dominio registrado y semana. Como cada repositorio obtiene un certificado comodín, crear 50 repositorios o más bajo un mismo dominio en una semana alcanza el tope. Los forks reutilizan el certificado de su original y no usan nada de la cuota.
+Los certificados vienen de Let's Encrypt, que permite 50 nuevos por dominio registrado y semana. La rapidez con la que se alcanza ese tope depende del [token de Cloudflare](/es/docs/networking-tls#configure-issuance):
+
+- **Con token**, cada repositorio obtiene un certificado comodín en su primer despliegue, y sus forks lo usan. 50 repositorios nuevos bajo un mismo dominio en una semana alcanzan el tope.
+- **Sin token**, cada dirección recibe su propio certificado, así que un fork nuevo pide uno por cada servicio web. 50 direcciones nuevas en una semana alcanzan el tope.
 
 ## Relacionado
 

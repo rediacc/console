@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: pl
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Sieć
@@ -32,7 +33,7 @@ Kontener z etykietą `rediacc.service_port` uruchomiony przez `renet compose` je
 
 Routingiem sterują dwa poziomy etykiet:
 
-- **Etykiety `rediacc.*`** są wstrzykiwane automatycznie. Usługa, która ustawia też `rediacc.service_port`, dostaje trasę automatyczną, `{service}.{repo}.{machine}.{baseDomain}`. Fork dostaje `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` pod certyfikatem wildcard oryginału, więc nie potrzebuje nowego certyfikatu.
+- **Etykiety `rediacc.*`** są wstrzykiwane automatycznie. Usługa, która ustawia też `rediacc.service_port`, dostaje trasę automatyczną, `{service}.{repo}.{machine}.{baseDomain}`. Fork dostaje `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Z tokenem Cloudflare używa certyfikatu wildcard oryginału. Bez tokena każdy adres dostaje [własny certyfikat](/pl/docs/networking-tls).
 - **Etykiety `traefik.*`** zapisuje się w pliku compose dla własnych domen, TLS i entrypointów.
 
 Oba poziomy opisują [Etykiety routingu](/pl/docs/networking-labels).

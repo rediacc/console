@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: zh
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes 平台
@@ -47,7 +47,7 @@ Kubernetes 仓库的 URL 把命名空间放在最左侧的标签，把集群放�
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-命名空间和分叉会继承父级的通配符证书和 DNS 记录，所以分叉的 URL 立即生效。路由器会发现带有 `rediacc.*` 值注解的服务，这是 Docker 标签在 Kubernetes 中的对应物。参见[网络](/zh/docs/networking)。
+有 Cloudflare 令牌时，一份通配符证书和一条 DNS 记录即可覆盖整个集群。命名空间和分叉会继承父级的通配符证书和 DNS 记录，所以分叉的 URL 立即生效。没有令牌时，每个地址都会获得[自己的证书](/zh/docs/networking-tls)。路由器会发现带有 `rediacc.*` 值注解的服务，这是 Docker 标签在 Kubernetes 中的对应物。参见[网络](/zh/docs/networking)。
 
 ## 第三方软件
 

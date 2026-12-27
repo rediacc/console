@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: id
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Aturan Jaringan
@@ -39,7 +39,7 @@ Nama layanan compose adalah bagian pertama URL rute.
 | Asli | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Fork memakai ulang sertifikat wildcard induk, sehingga tidak memerlukan sertifikat baru. Domain kustom memakai label Traefik dan merupakan milik repositori asli, sehingga tidak cocok untuk fork. Penyiapan domain dan TLS ada di [Penyiapan Lalu Lintas Publik](/id/docs/setup-infrastructure).
+Dengan token Cloudflare, fork memakai sertifikat wildcard induk dan tidak memerlukan yang baru. Tanpa token, setiap alamat fork mendapat [sertifikatnya sendiri](/id/docs/networking-tls). Domain kustom memakai label Traefik dan merupakan milik repositori asli, sehingga tidak cocok untuk fork. Penyiapan domain dan TLS ada di [Penyiapan Lalu Lintas Publik](/id/docs/setup-infrastructure).
 
 Teruskan port non-HTTP dengan label:
 

@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: fi
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Portit, reitit ja varmenteet
@@ -48,7 +49,10 @@ Vältä tietokanta- ja välimuistiporttien avaamista ulospäin. Verkkopalvelut k
 
 Jokainen palvelu, jolla on label `rediacc.service_port`, saa automaattisesti yhden HTTPS-reitin. Reittien määrää rajoittaa vain säilön 61 palvelun yläraja.
 
-Jokerimerkkivarmenteet myönnetään säilökohtaisesti ensimmäisen käyttöönoton yhteydessä Let's Encryptin kautta DNS-01-haasteella. Let's Encrypt sallii 50 varmennetta rekisteröityä verkkotunnusta kohti viikossa. Koska jokainen säilö saa yhden jokerimerkkivarmenteen, raja tulee vastaan, kun yhden verkkotunnuksen alle luodaan viikossa vähintään 50 säilöä. Haaraumat käyttävät emosäilönsä varmennetta eivätkä kuluta kiintiötä lainkaan.
+Varmenteet tulevat Let's Encryptiltä, joka sallii 50 uutta varmennetta rekisteröityä verkkotunnusta kohti viikossa. Se, kuinka nopeasti raja tulee vastaan, riippuu [Cloudflare-tunnuksesta](/fi/docs/networking-tls#configure-issuance):
+
+- **Tunnuksen kanssa** jokainen säilö saa ensimmäisessä käyttöönotossaan yhden jokerimerkkivarmenteen, ja sen haaraumat käyttävät sitä. 50 uutta säilöä yhden verkkotunnuksen alla viikossa täyttää rajan.
+- **Ilman tunnusta** jokainen osoite saa oman varmenteen, joten uusi haarauma pyytää yhden jokaista verkkopalvelua kohti. 50 uutta osoitetta viikossa täyttää rajan.
 
 ## Aiheeseen liittyvää
 

@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: sl
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Vrata, poti in potrdila
@@ -48,7 +49,10 @@ Vrat podatkovnih zbirk ali predpomnilnikov ne odpirajte navzven. Spletne storitv
 
 Vsaka storitev z oznako `rediacc.service_port` samodejno dobi eno pot HTTPS. Število poti omejuje le zgornja meja 61 storitev na repozitorij.
 
-Nadomestna potrdila (wildcard) se izdajo za vsak repozitorij ob prvi uvedbi prek Let's Encrypt z izzivom DNS-01. Let's Encrypt dovoljuje 50 potrdil na registrirano domeno na teden. Ker vsak repozitorij dobi eno nadomestno potrdilo, mejo dosežete, če v enem tednu pod eno domeno ustvarite 50 ali več repozitorijev. Forki znova uporabijo potrdilo svojega izvirnika in ne porabijo nič kvote.
+Potrdila izdaja Let's Encrypt, ki dovoljuje 50 novih na registrirano domeno na teden. Kako hitro dosežete to mejo, je odvisno od [žetona Cloudflare](/sl/docs/networking-tls#configure-issuance):
+
+- **Z žetonom** dobi vsak repozitorij ob prvi uvedbi eno nadomestno potrdilo (wildcard), ki ga uporabljajo tudi njegovi forki. Mejo doseže 50 novih repozitorijev pod eno domeno v enem tednu.
+- **Brez žetona** dobi vsak naslov svoje potrdilo, zato nov fork zahteva po eno za vsako spletno storitev. Mejo doseže 50 novih naslovov v enem tednu.
 
 ## Povezane strani
 

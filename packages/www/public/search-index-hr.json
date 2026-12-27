@@ -8772,7 +8772,7 @@
   {
     "id": "search-29194",
     "content": "URL-ovi usluga",
-    "body": "URL-ovi Kubernetes repozitorija stavljaju imenski prostor u krajnju lijevu oznaku, a klaster u drugu: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Imenski prostori i forkovi nasljeđuju zamjenski (wildcard) certifikat i DNS zapis izvornika, pa su URL-ovi forkova odmah dostupni. Usmjerivač otkriva usluge označene vrijednostima rediacc.*, što je u sustavu Kubernetes pandan Docker oznakama. Pogledajte Umrežavanje.",
+    "body": "URL-ovi Kubernetes repozitorija stavljaju imenski prostor u krajnju lijevu oznaku, a klaster u drugu: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Uz Cloudflare token klaster pokrivaju jedan zamjenski certifikat i jedan DNS zapis. Imenski prostori i forkovi nasljeđuju zamjenski (wildcard) certifikat i DNS zapis izvornika, pa su URL-ovi forkova odmah dostupni. Bez tokena svaka adresa dobiva vlastiti certifikat. Usmjerivač otkriva usluge označene vrijednostima rediacc.*, što je u sustavu Kubernetes pandan Docker oznakama. Pogledajte Umrežavanje.",
     "excerpt": "URL-ovi Kubernetes repozitorija stavljaju imenski prostor u krajnju lijevu oznaku, a klaster u drugu: {service}--{repo}.{cluster}.{machine}.{base} rep...",
     "category": "Documentation",
     "page": "/hr/docs/kubernetes-platform",
@@ -8895,7 +8895,7 @@
   {
     "id": "search-29205",
     "content": "Forkanje repozitorija",
-    "body": "rdc repo fork shop --tag joseph Time se u istom klasteru stvara imenski prostor shop-joseph, kopira se svaki volumen i postavljaju se radna opterećenja. URL forka odmah je aktivan pod zamjenskim (wildcard) certifikatom izvornika. Forkovi uvijek kopiraju podatke i traju nekoliko sekundi, bez obzira na količinu podataka. URL-ovi su opisani na stranici Umrežavanje.",
+    "body": "rdc repo fork shop --tag joseph Time se u istom klasteru stvara imenski prostor shop-joseph, kopira se svaki volumen i postavljaju se radna opterećenja. Uz Cloudflare token URL forka odmah je aktivan pod zamjenskim (wildcard) certifikatom izvornika. Forkovi uvijek kopiraju podatke i traju nekoliko sekundi, bez obzira na količinu podataka. URL-ovi su opisani na stranici Umrežavanje.",
     "excerpt": "rdc repo fork shop --tag joseph Time se u istom klasteru stvara imenski prostor shop-joseph, kopira se svaki volumen i postavljaju se radna opterećenj...",
     "category": "Documentation",
     "page": "/hr/docs/kubernetes",
@@ -10647,7 +10647,7 @@
   {
     "id": "search-29362",
     "content": "HTTPS rute i certifikati",
-    "body": "Svaka usluga s oznakom rediacc.service_port automatski dobiva jednu HTTPS rutu. Broj ruta ograničen je samo gornjom granicom od 61 usluge po repozitoriju. Zamjenski (wildcard) certifikati izdaju se po repozitoriju pri prvom postavljanju putem servisa Let's Encrypt, uz provjeru DNS-01. Let's Encrypt dopušta 50 certifikata po registriranoj domeni tjedno. Budući da svaki repozitorij dobiva jedan zamjenski certifikat, granica se dosegne ako u tjedan dana pod jednom domenom stvorite 50 ili više repozitorija. Forkovi koriste certifikat svog izvornika i ne troše kvotu.",
+    "body": "Svaka usluga s oznakom rediacc.service_port automatski dobiva jednu HTTPS rutu. Broj ruta ograničen je samo gornjom granicom od 61 usluge po repozitoriju. Certifikati dolaze od servisa Let's Encrypt, koji dopušta 50 novih po registriranoj domeni tjedno. Koliko se brzo dosegne ta granica ovisi o Cloudflare tokenu: Uz token svaki repozitorij dobiva jedan zamjenski (wildcard) certifikat pri prvom postavljanju, a koriste ga i njegovi forkovi. Granica se dosegne s 50 novih repozitorija pod jednom domenom u tjedan dana. Bez tokena svaka adresa dobiva vlastiti certifikat, pa novi fork traži po jedan za svaku web uslugu. Granica se dosegne s 50 novih adresa u tjedan dana.",
     "excerpt": "Svaka usluga s oznakom rediacc.service_port automatski dobiva jednu HTTPS rutu. Broj ruta ograničen je samo gornjom granicom od 61 usluge po repozitor...",
     "category": "Documentation",
     "page": "/hr/docs/limits-networking",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-29470",
     "content": "TLS certifikati",
-    "body": "# TLS certifikati Certifikati se izdaju automatski putem servisa Let's Encrypt uz provjeru DNS-01 kod usluge Cloudflare. Vjerodajnice se postavljaju jednom po konfiguraciji i dijele ih svi strojevi. Obnova se događa na stroju oko 30 dana prije isteka, bez ikakve radnje.",
-    "excerpt": "# TLS certifikati Certifikati se izdaju automatski putem servisa Let's Encrypt uz provjeru DNS-01 kod usluge Cloudflare. Vjerodajnice se postavljaju j...",
+    "body": "# TLS certifikati Certifikati se izdaju automatski putem servisa Let's Encrypt. Uz Cloudflare token to su zamjenski (wildcard) certifikati, izdani uz provjeru DNS-01. Bez tokena svaka adresa dobiva vlastiti certifikat. Vjerodajnice se postavljaju jednom po konfiguraciji i dijele ih svi strojevi. Obnova se događa na stroju oko 30 dana prije isteka, bez ikakve radnje.",
+    "excerpt": "# TLS certifikati Certifikati se izdaju automatski putem servisa Let's Encrypt. Uz Cloudflare token to su zamjenski (wildcard) certifikati, izdani uz...",
     "category": "Documentation",
     "page": "/hr/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-29471",
     "content": "Konfiguriranje izdavanja",
-    "body": "Stvorite Cloudflare API token s dopuštenjem Zone:DNS:Edit za domene koje želite zaštititi. Spremite ga i pošaljite konfiguraciju: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokena zamjenski (wildcard) certifikati ne mogu se izdati. HTTP i dalje radi, a HTTPS ne.",
+    "body": "Stvorite Cloudflare API token s dopuštenjem Zone:DNS:Edit za domene koje želite zaštititi. Spremite ga i pošaljite konfiguraciju: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokena HTTPS radi za svaku adresu koja pokazuje na stroj, sve dok Let's Encrypt ondje može pristupiti portu 443. Zamjenski (wildcard) certifikati ne mogu se izdati, pa svaka nova adresa traži vlastiti certifikat, a fork traži po jedan za svaku web uslugu. Let's Encrypt dopušta 50 po domeni tjedno.",
     "excerpt": "Stvorite Cloudflare API token s dopuštenjem Zone:DNS:Edit za domene koje želite zaštititi. Spremite ga i pošaljite konfiguraciju: ``bash printf '%s' \"...",
     "category": "Documentation",
     "page": "/hr/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-29472",
     "content": "Što dobiva svaka ruta",
-    "body": "Automatske rute koriste zamjenski certifikat po repozitoriju, *.marketing.server-1.example.com, koji se traži pri prvom rdc repo up. Forkovi ponovno koriste zamjenski certifikat izvornika i nikada ne pokreću novi zahtjev. Rute s vlastitom domenom (rediacc.domain) koriste zamjenski certifikat na razini stroja, *.server-1.example.com. Rute s tls.certresolver=letsencrypt dobivaju dodane zamjenske nazive iz naziva hosta rute.",
-    "excerpt": "Automatske rute koriste zamjenski certifikat po repozitoriju, *.marketing.server-1.example.com, koji se traži pri prvom rdc repo up. Forkovi ponovno k...",
+    "body": "Uz token: Automatske rute koriste zamjenski certifikat po repozitoriju, *.marketing.server-1.example.com, koji se traži pri prvom rdc repo up. Forkovi ponovno koriste zamjenski certifikat izvornika i nikada ne pokreću novi zahtjev. Rute s vlastitom domenom (rediacc.domain) koriste zamjenski certifikat osnovne domene, .example.com. Njihova druga adresa, ona pod strojem, koristi .server-1.example.com. Rute s tls.certresolver=letsencrypt dobivaju dodane zamjenske nazive iz naziva hosta rute. Naziv hosta izvan osnovne domene dobiva certifikat samo za taj naziv.",
+    "excerpt": "Uz token: Automatske rute koriste zamjenski certifikat po repozitoriju, *.marketing.server-1.example.com, koji se traži pri prvom rdc repo up. Forkovi...",
     "category": "Documentation",
     "page": "/hr/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-29482",
     "content": "Kako radi usmjeravanje",
-    "body": "Obrnuti proxy Traefik na svakom stroju za nekoliko sekundi preuzima pokrenute spremnike iz svih repozitorija, čita njihove oznake i primjenjuje rezultat: HTTP/HTTPS usmjeravanje, završetak TLS-a i TCP/UDP prosljeđivanje. Do spremnika s oznakom rediacc.service_port koji je pokrenut naredbom renet compose promet stiže bez ručne konfiguracije proxyja. Ažuriranje Rediacc agenta na stroju ne prekida promet: proxy nastavlja posluživati posljednju poznatu konfiguraciju, a aplikacijski spremnici ostaju netaknuti. Usmjeravanjem upravljaju dvije razine oznaka: Oznake rediacc.* dodaju se automatski. Usluga koja ima i oznaku rediacc.service_port dobiva automatsku rutu, {service}.{repo}.{machine}.{baseDomain}. Fork dobiva {service}-fork-{tag}.{repo}.{machine}.{baseDomain} pod zamjenskim certifikatom izvornika, pa forku ne treba novi certifikat. Oznake traefik.* pišu se u compose datoteci za vlastite domene, TLS i ulazne točke. Obje razine opisane su na stranici Oznake za usmjeravanje.",
+    "body": "Obrnuti proxy Traefik na svakom stroju za nekoliko sekundi preuzima pokrenute spremnike iz svih repozitorija, čita njihove oznake i primjenjuje rezultat: HTTP/HTTPS usmjeravanje, završetak TLS-a i TCP/UDP prosljeđivanje. Do spremnika s oznakom rediacc.service_port koji je pokrenut naredbom renet compose promet stiže bez ručne konfiguracije proxyja. Ažuriranje Rediacc agenta na stroju ne prekida promet: proxy nastavlja posluživati posljednju poznatu konfiguraciju, a aplikacijski spremnici ostaju netaknuti. Usmjeravanjem upravljaju dvije razine oznaka: Oznake rediacc.* dodaju se automatski. Usluga koja ima i oznaku rediacc.service_port dobiva automatsku rutu, {service}.{repo}.{machine}.{baseDomain}. Fork dobiva {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Uz Cloudflare token koristi zamjenski certifikat izvornika. Bez tokena svaka adresa dobiva vlastiti certifikat. Oznake traefik.* pišu se u compose datoteci za vlastite domene, TLS i ulazne točke. Obje razine opisane su na stranici Oznake za usmjeravanje.",
     "excerpt": "Obrnuti proxy Traefik na svakom stroju za nekoliko sekundi preuzima pokrenute spremnike iz svih repozitorija, čita njihove oznake i primjenjuje rezult...",
     "category": "Documentation",
     "page": "/hr/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-29818",
     "content": "Rute",
-    "body": "Naziv Compose usluge prvi je dio URL-a rute. | Repozitorij | URL | |------------|-----| | Izvornik | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Forkovi koriste zamjenski (wildcard) certifikat izvornika, pa im ne treba novi certifikat. Prilagođene domene koriste Traefik oznake i pripadaju izvornom repozitoriju, pa nisu prikladne za forkove. Postavljanje domena i TLS-a opisano je na stranici Postavljanje javnog prometa. Portove koji nisu HTTP prosljeđujte oznakama: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Naziv Compose usluge prvi je dio URL-a rute. | Repozitorij | URL | |------------|-----| | Izvornik | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Uz Cloudflare token forkovi koriste zamjenski (wildcard) certifikat izvornika i ne treba im novi. Bez tokena svaka adresa forka dobiva vlastiti certifikat. Prilagođene domene koriste Traefik oznake i pripadaju izvornom repozitoriju, pa nisu prikladne za forkove. Postavljanje domena i TLS-a opisano je na stranici Postavljanje javnog prometa. Portove koji nisu HTTP prosljeđujte oznakama: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Naziv Compose usluge prvi je dio URL-a rute. | Repozitorij | URL | |------------|-----| | Izvornik | https://{service}.{repo}.{machine}.{baseDomain} |...",
     "category": "Documentation",
     "page": "/hr/docs/rules-of-rediacc-networking",

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: hr
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes platforma
@@ -46,7 +47,7 @@ URL-ovi Kubernetes repozitorija stavljaju imenski prostor u krajnju lijevu oznak
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Imenski prostori i forkovi nasljeđuju zamjenski (wildcard) certifikat i DNS zapis izvornika, pa su URL-ovi forkova odmah dostupni. Usmjerivač otkriva usluge označene vrijednostima `rediacc.*`, što je u sustavu Kubernetes pandan Docker oznakama. Pogledajte [Umrežavanje](/hr/docs/networking).
+Uz Cloudflare token klaster pokrivaju jedan zamjenski certifikat i jedan DNS zapis. Imenski prostori i forkovi nasljeđuju zamjenski (wildcard) certifikat i DNS zapis izvornika, pa su URL-ovi forkova odmah dostupni. Bez tokena svaka adresa dobiva [vlastiti certifikat](/hr/docs/networking-tls). Usmjerivač otkriva usluge označene vrijednostima `rediacc.*`, što je u sustavu Kubernetes pandan Docker oznakama. Pogledajte [Umrežavanje](/hr/docs/networking).
 
 ## Softver trećih strana
 

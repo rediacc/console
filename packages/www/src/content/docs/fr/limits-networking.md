@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: fr
-sourceHash: "773739ef8badfe13"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Ports, routes et certificats
@@ -49,7 +49,10 @@ rdc machine infra push server-1
 
 Chaque service portant le label `rediacc.service_port` reçoit automatiquement une route HTTPS. Le nombre de routes n'est limité que par le plafond de 61 services du dépôt.
 
-Les certificats génériques sont émis par dépôt au premier déploiement via Let's Encrypt, avec un défi DNS-01. Let's Encrypt autorise 50 certificats par domaine enregistré et par semaine. Comme chaque dépôt obtient un certificat générique, créer 50 dépôts ou plus sous un même domaine en une semaine atteint le plafond. Les forks réutilisent le certificat de leur parent et n'utilisent rien du quota.
+Les certificats viennent de Let's Encrypt, qui en autorise 50 nouveaux par domaine enregistré et par semaine. La vitesse à laquelle ce plafond est atteint dépend du [token Cloudflare](/fr/docs/networking-tls#configure-issuance) :
+
+- **Avec un token**, chaque dépôt obtient un certificat générique à son premier déploiement, et ses forks l'utilisent. 50 nouveaux dépôts sous un même domaine en une semaine atteignent le plafond.
+- **Sans token**, chaque adresse obtient son propre certificat : un nouveau fork en demande donc un par service web. 50 nouvelles adresses en une semaine atteignent le plafond.
 
 ## Voir aussi
 

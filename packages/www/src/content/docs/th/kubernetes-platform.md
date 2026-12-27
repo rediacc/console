@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: th
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # แพลตฟอร์ม Kubernetes
@@ -46,7 +47,7 @@ URL ของรีโพซิทอรี Kubernetes ใส่ namespace ไ�
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-namespace และฟอร์กสืบทอดใบรับรอง wildcard และระเบียน DNS ของต้นฉบับ URL ของฟอร์กจึงใช้งานได้ทันที เราเตอร์ค้นหาบริการที่มี annotation ค่า `rediacc.*` ซึ่งเทียบได้กับเลเบลของ Docker ดู[เครือข่าย](/th/docs/networking)
+เมื่อมีโทเค็น Cloudflare ใบรับรอง wildcard หนึ่งใบและระเบียน DNS หนึ่งรายการจะครอบคลุมทั้งคลัสเตอร์ namespace และฟอร์กสืบทอดใบรับรอง wildcard และระเบียน DNS ของต้นฉบับ URL ของฟอร์กจึงใช้งานได้ทันที หากไม่มีโทเค็น ที่อยู่แต่ละรายการจะได้[ใบรับรองของตัวเอง](/th/docs/networking-tls) เราเตอร์ค้นหาบริการที่มี annotation ค่า `rediacc.*` ซึ่งเทียบได้กับเลเบลของ Docker ดู[เครือข่าย](/th/docs/networking)
 
 ## ซอฟต์แวร์ของบุคคลที่สาม
 

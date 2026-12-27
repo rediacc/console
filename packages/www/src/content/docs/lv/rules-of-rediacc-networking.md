@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: lv
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Tīkla noteikumi
@@ -39,7 +39,7 @@ Compose pakalpojuma nosaukums ir maršruta URL pirmā daļa.
 | Oriģināls | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Atzarojums | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Atzarojumi izmanto sākotnējā repozitorija aizstājējzīmes sertifikātu, tāpēc jauns sertifikāts tiem nav vajadzīgs. Pielāgotie domēni izmanto Traefik etiķetes un pieder oriģinālajam repozitorijam, tāpēc atzarojumiem tie neder. Domēnu un TLS iestatīšana aprakstīta lapā [Publiskās datplūsmas iestatīšana](/lv/docs/setup-infrastructure).
+Ar Cloudflare pilnvaru atzarojumi izmanto sākotnējā repozitorija aizstājējzīmes sertifikātu, un jauns tiem nav vajadzīgs. Bez pilnvaras katra atzarojuma adrese saņem [savu sertifikātu](/lv/docs/networking-tls). Pielāgotie domēni izmanto Traefik etiķetes un pieder oriģinālajam repozitorijam, tāpēc atzarojumiem tie neder. Domēnu un TLS iestatīšana aprakstīta lapā [Publiskās datplūsmas iestatīšana](/lv/docs/setup-infrastructure).
 
 Portus, kas nav HTTP, pāradresējiet ar etiķetēm:
 

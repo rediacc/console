@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: fi
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Verkkosäännöt
@@ -39,7 +39,7 @@ Compose-palvelun nimi on reitin URL-osoitteen ensimmäinen osa.
 | Alkuperäinen | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Haarauma | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Haaraumat käyttävät emon jokerimerkkivarmennetta, joten ne eivät tarvitse uutta varmennetta. Omat verkkotunnukset käyttävät Traefikin labeleita ja kuuluvat alkuperäiselle säilölle, joten ne eivät sovi haaraumille. Verkkotunnuksen ja TLS:n määritys on sivulla [Julkisen liikenteen määritys](/fi/docs/setup-infrastructure).
+Cloudflare-tunnuksen kanssa haaraumat käyttävät emon jokerimerkkivarmennetta eivätkä tarvitse uutta. Ilman tunnusta haarauman jokainen osoite saa [oman varmenteen](/fi/docs/networking-tls). Omat verkkotunnukset käyttävät Traefikin labeleita ja kuuluvat alkuperäiselle säilölle, joten ne eivät sovi haaraumille. Verkkotunnuksen ja TLS:n määritys on sivulla [Julkisen liikenteen määritys](/fi/docs/setup-infrastructure).
 
 Välitä muut kuin HTTP-portit labeleilla:
 

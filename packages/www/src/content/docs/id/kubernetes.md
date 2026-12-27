@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: id
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Perintah ini membuat namespace `shop-joseph` di klaster yang sama, menyalin setiap volume, dan men-deploy beban kerjanya. URL fork langsung aktif di bawah sertifikat wildcard milik induknya. Fork selalu menyalin data dan hanya memakan waktu beberapa detik, berapa pun ukuran datanya. Lihat [Jaringan](/id/docs/networking) untuk URL.
+Perintah ini membuat namespace `shop-joseph` di klaster yang sama, menyalin setiap volume, dan men-deploy beban kerjanya. Dengan token Cloudflare, URL fork langsung aktif di bawah sertifikat wildcard milik induknya. Fork selalu menyalin data dan hanya memakan waktu beberapa detik, berapa pun ukuran datanya. Lihat [Jaringan](/id/docs/networking) untuk URL.
 
 ## Membuat fork atau memindahkan seluruh klaster
 

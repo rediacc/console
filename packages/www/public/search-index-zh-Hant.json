@@ -8772,7 +8772,7 @@
   {
     "id": "search-69664",
     "content": "服務 URL",
-    "body": "Kubernetes 儲存庫的 URL 將命名空間放在最左側標籤，叢集放在第二個： {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork 命名空間與分叉沿用父儲存庫的萬用字元憑證與 DNS 紀錄，因此分叉的 URL 立即可用。路由器會探索以 rediacc.* 值註記的服務，這是 Docker 標籤在 Kubernetes 上的對應做法。請參閱網路。",
+    "body": "Kubernetes 儲存庫的 URL 將命名空間放在最左側標籤，叢集放在第二個： {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork 有 Cloudflare 權杖時，一張萬用字元憑證與一筆 DNS 紀錄即可涵蓋整個叢集。命名空間與分叉沿用父儲存庫的萬用字元憑證與 DNS 紀錄，因此分叉的 URL 立即可用。沒有權杖時，每個網址都會取得自己的憑證。路由器會探索以 rediacc.* 值註記的服務，這是 Docker 標籤在 Kubernetes 上的對應做法。請參閱網路。",
     "excerpt": "Kubernetes 儲存庫的 URL 將命名空間放在最左側標籤，叢集放在第二個： {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} f...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/kubernetes-platform",
@@ -8895,8 +8895,8 @@
   {
     "id": "search-69675",
     "content": "分叉儲存庫",
-    "body": "rdc repo fork shop --tag joseph 這會在同一叢集中建立命名空間 shop-joseph，複製每個磁碟區並部署工作負載。分叉的 URL 立即可用，使用父儲存庫的萬用字元憑證。分叉一律會複製資料，無論資料多大都只需數秒。URL 的說明請參閱網路。",
-    "excerpt": "rdc repo fork shop --tag joseph 這會在同一叢集中建立命名空間 shop-joseph，複製每個磁碟區並部署工作負載。分叉的 URL 立即可用，使用父儲存庫的萬用字元憑證。分叉一律會複製資料，無論資料多大都只需數秒。URL 的說明請參閱網路。",
+    "body": "rdc repo fork shop --tag joseph 這會在同一叢集中建立命名空間 shop-joseph，複製每個磁碟區並部署工作負載。有 Cloudflare 權杖時，分叉的 URL 立即可用，使用父儲存庫的萬用字元憑證。分叉一律會複製資料，無論資料多大都只需數秒。URL 的說明請參閱網路。",
+    "excerpt": "rdc repo fork shop --tag joseph 這會在同一叢集中建立命名空間 shop-joseph，複製每個磁碟區並部署工作負載。有 Cloudflare 權杖時，分叉的 URL 立即可用，使用父儲存庫的萬用字元憑證。分叉一律會複製資料，無論資料多大都只需數秒。URL 的說明請參閱...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -10647,8 +10647,8 @@
   {
     "id": "search-69832",
     "content": "HTTPS 路由與憑證",
-    "body": "每個帶有 rediacc.service_port 標籤的服務會自動取得一條 HTTPS 路由。路由數量僅受儲存庫 61 個服務的上限限制。 萬用字元憑證在首次部署時，透過 Let's Encrypt 使用 DNS-01 驗證，按儲存庫核發。Let's Encrypt 允許每個註冊網域每週核發 50 張憑證。由於每個儲存庫取得一張萬用字元憑證，一週內在同一網域下建立 50 個以上的儲存庫就會達到上限。分叉沿用父儲存庫的憑證，不消耗任何配額。",
-    "excerpt": "每個帶有 rediacc.service_port 標籤的服務會自動取得一條 HTTPS 路由。路由數量僅受儲存庫 61 個服務的上限限制。 萬用字元憑證在首次部署時，透過 Let's Encrypt 使用 DNS-01 驗證，按儲存庫核發。Let's Encrypt 允許每個註冊網域每週核發 50...",
+    "body": "每個帶有 rediacc.service_port 標籤的服務會自動取得一條 HTTPS 路由。路由數量僅受儲存庫 61 個服務的上限限制。 憑證來自 Let's Encrypt，它允許每個註冊網域每週核發 50 張新憑證。多快達到這個上限，取決於 Cloudflare 權杖： 有權杖時，每個儲存庫在首次部署時取得一張萬用字元憑證，它的分叉也使用這張憑證。一週內在同一網域下新建 50 個儲存庫就會達到上限。 沒有權杖時，每個網址都取得自己的憑證，因此新的分叉會為每個網頁服務各申請一張。一週內出現 50 個新網址就會達到上限。",
+    "excerpt": "每個帶有 rediacc.service_port 標籤的服務會自動取得一條 HTTPS 路由。路由數量僅受儲存庫 61 個服務的上限限制。 憑證來自 Let's Encrypt，它允許每個註冊網域每週核發 50 張新憑證。多快達到這個上限，取決於 Cloudflare 權杖： 有權杖時，每個儲存庫...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/limits-networking",
     "fragment": "https-routes-and-certificates",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-69940",
     "content": "TLS 憑證",
-    "body": "# TLS 憑證 憑證透過 Let's Encrypt 以 Cloudflare DNS-01 驗證自動核發。認證資訊在每個設定檔中設定一次，所有機器共用。憑證在到期前約 30 天於機器上自動續期，不需任何操作。",
-    "excerpt": "# TLS 憑證 憑證透過 Let's Encrypt 以 Cloudflare DNS-01 驗證自動核發。認證資訊在每個設定檔中設定一次，所有機器共用。憑證在到期前約 30 天於機器上自動續期，不需任何操作。",
+    "body": "# TLS 憑證 憑證透過 Let's Encrypt 自動核發。有 Cloudflare 權杖時，核發的是萬用字元憑證，使用 DNS-01 驗證。沒有權杖時，每個網址都取得自己的憑證。認證資訊在每個設定檔中設定一次，所有機器共用。憑證在到期前約 30 天於機器上自動續期，不需任何操作。",
+    "excerpt": "# TLS 憑證 憑證透過 Let's Encrypt 自動核發。有 Cloudflare 權杖時，核發的是萬用字元憑證，使用 DNS-01 驗證。沒有權杖時，每個網址都取得自己的憑證。認證資訊在每個設定檔中設定一次，所有機器共用。憑證在到期前約 30 天於機器上自動續期，不需任何操作。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-69941",
     "content": "設定憑證核發",
-    "body": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 沒有權杖就無法核發萬用字元憑證。HTTP 仍可運作，HTTPS 則無法。",
+    "body": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 沒有權杖時，只要 Let's Encrypt 能連到該機器的 443 連接埠，指向該機器的每個網址都能使用 HTTPS。萬用字元憑證無法核發，因此每個新網址都要申請自己的憑證，分叉則為每個網頁服務各申請一張。Let's Encrypt 允許每個網域每週 50 張。",
     "excerpt": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-69942",
     "content": "各類路由取得的憑證",
-    "body": "自動路由使用每個儲存庫的萬用字元憑證 *.marketing.server-1.example.com，在首次 rdc repo up 時申請。 分叉沿用父儲存庫的萬用字元憑證，絕不會觸發新的申請。 自訂網域路由（rediacc.domain）使用機器層級的萬用字元憑證 *.server-1.example.com。 設有 tls.certresolver=letsencrypt 的路由會依路由的主機名稱加入萬用字元名稱。",
-    "excerpt": "自動路由使用每個儲存庫的萬用字元憑證 *.marketing.server-1.example.com，在首次 rdc repo up 時申請。 分叉沿用父儲存庫的萬用字元憑證，絕不會觸發新的申請。 自訂網域路由（rediacc.domain）使用機器層級的萬用字元憑證 *.server-1.exa...",
+    "body": "有權杖時： 自動路由使用每個儲存庫的萬用字元憑證 *.marketing.server-1.example.com，在首次 rdc repo up 時申請。 分叉沿用父儲存庫的萬用字元憑證，絕不會觸發新的申請。 自訂網域路由（rediacc.domain）使用基礎網域的萬用字元憑證 .example.com。它們在機器之下的第二個網址使用 .server-1.example.com。 設有 tls.certresolver=letsencrypt 的路由會依路由的主機名稱加入萬用字元名稱。基礎網域以外的主機名稱會取得只用於該名稱的憑證。",
+    "excerpt": "有權杖時： 自動路由使用每個儲存庫的萬用字元憑證 *.marketing.server-1.example.com，在首次 rdc repo up 時申請。 分叉沿用父儲存庫的萬用字元憑證，絕不會觸發新的申請。 自訂網域路由（rediacc.domain）使用基礎網域的萬用字元憑證 .example...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-69952",
     "content": "路由如何運作",
-    "body": "每台機器上的 Traefik 反向代理伺服器會在幾秒內發現所有儲存庫中執行的容器，讀取其標籤並套用結果：HTTP/HTTPS 路由、TLS 終止與 TCP/UDP 轉送。 帶有 rediacc.service_port 標籤並以 renet compose 啟動的容器，不需手動設定代理伺服器即可路由。更新機器上的 Rediacc 代理程式不會中斷流量：代理伺服器會繼續沿用最後已知的設定提供服務，應用程式容器不受影響。 路由由兩層標籤控制： **rediacc.* 標籤**會自動注入。另外設定 rediacc.service_port 的服務會取得自動路由 {service}.{repo}.{machine}.{baseDomain}。分叉則在父儲存庫的萬用字元憑證下取得 {service}-fork-{tag}.{repo}.{machine}.{baseDomain}，因此分叉不需要新憑證。 **traefik.* 標籤**寫在 compose 檔案中，用於自訂網域、TLS 與進入點。 兩層標籤的說明請見路由標籤。",
+    "body": "每台機器上的 Traefik 反向代理伺服器會在幾秒內發現所有儲存庫中執行的容器，讀取其標籤並套用結果：HTTP/HTTPS 路由、TLS 終止與 TCP/UDP 轉送。 帶有 rediacc.service_port 標籤並以 renet compose 啟動的容器，不需手動設定代理伺服器即可路由。更新機器上的 Rediacc 代理程式不會中斷流量：代理伺服器會繼續沿用最後已知的設定提供服務，應用程式容器不受影響。 路由由兩層標籤控制： **rediacc.* 標籤**會自動注入。另外設定 rediacc.service_port 的服務會取得自動路由 {service}.{repo}.{machine}.{baseDomain}。分叉則取得 {service}-fork-{tag}.{repo}.{machine}.{baseDomain}。有 Cloudflare 權杖時，它使用父儲存庫的萬用字元憑證。沒有權杖時，每個網址都會取得自己的憑證。 **traefik.* 標籤**寫在 compose 檔案中，用於自訂網域、TLS 與進入點。 兩層標籤的說明請見路由標籤。",
     "excerpt": "每台機器上的 Traefik 反向代理伺服器會在幾秒內發現所有儲存庫中執行的容器，讀取其標籤並套用結果：HTTP/HTTPS 路由、TLS 終止與 TCP/UDP 轉送。 帶有 rediacc.service_port 標籤並以 renet compose 啟動的容器，不需手動設定代理伺服器即可路由...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-70288",
     "content": "路由",
-    "body": "compose 服務名稱是路由 URL 的第一部分。 | 儲存庫 | URL | |------------|-----| | 原始 | https://{service}.{repo}.{machine}.{baseDomain} | | 分叉 | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | 分叉沿用父儲存庫的萬用字元憑證，因此不需要新憑證。自訂網域使用 Traefik 標籤且屬於原始儲存庫，因此不適合分叉。網域與 TLS 設定請參閱公開流量設定。 用標籤轉送非 HTTP 連接埠： labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "compose 服務名稱是路由 URL 的第一部分。 | 儲存庫 | URL | |------------|-----| | 原始 | https://{service}.{repo}.{machine}.{baseDomain} | | 分叉 | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | 有 Cloudflare 權杖時，分叉使用父儲存庫的萬用字元憑證，不需要新憑證。沒有權杖時，分叉的每個網址都會取得自己的憑證。自訂網域使用 Traefik 標籤且屬於原始儲存庫，因此不適合分叉。網域與 TLS 設定請參閱公開流量設定。 用標籤轉送非 HTTP 連接埠： labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "compose 服務名稱是路由 URL 的第一部分。 | 儲存庫 | URL | |------------|-----| | 原始 | https://{service}.{repo}.{machine}.{baseDomain} | | 分叉 | https://{service}-fork-{...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/rules-of-rediacc-networking",

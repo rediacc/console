@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ja
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # ネットワークのルール
@@ -39,7 +39,7 @@ composeのサービス名が、ルートのURLの最初の部分になります�
 | オリジナル | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | フォーク | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-フォークは、親のワイルドカード証明書を再利用するため、新しい証明書は必要ありません。カスタムドメインはTraefikのラベルを使い、オリジナルのリポジトリに属するため、フォークには向いていません。ドメインとTLSのセットアップは、[公開トラフィックのセットアップ](/ja/docs/setup-infrastructure)にあります。
+Cloudflareのトークンがある場合、フォークは親のワイルドカード証明書を使うため、新しい証明書は必要ありません。トークンがない場合は、フォークのアドレスごとに[専用の証明書](/ja/docs/networking-tls)が発行されます。カスタムドメインはTraefikのラベルを使い、オリジナルのリポジトリに属するため、フォークには向いていません。ドメインとTLSのセットアップは、[公開トラフィックのセットアップ](/ja/docs/setup-infrastructure)にあります。
 
 HTTP以外のポートは、ラベルで転送します。
 

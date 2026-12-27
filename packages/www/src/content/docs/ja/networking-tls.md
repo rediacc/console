@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ja
-sourceHash: "e4f19b9d0ef98f0e"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS証明書
 
-証明書は、CloudflareのDNS-01チャレンジを使って、Let's Encrypt経由で自動的に発行されます。認証情報は、configごとに一度設定すれば、すべてのマシンで共有されます。更新は、有効期限の約30日前にマシン上で行われ、操作は不要です。
+証明書は、Let's Encrypt経由で自動的に発行されます。Cloudflareのトークンがある場合はワイルドカード証明書となり、DNS-01チャレンジを使って発行されます。トークンがない場合は、アドレスごとに専用の証明書が発行されます。認証情報は、configごとに一度設定すれば、すべてのマシンで共有されます。更新は、有効期限の約30日前にマシン上で行われ、操作は不要です。
 
 ## 発行を設定する
 
@@ -26,14 +26,16 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
    rdc machine infra push server-1
    ```
 
-トークンがないと、ワイルドカード証明書は発行できません。HTTPは動作し続けますが、HTTPSは動作しません。
+トークンがなくても、そのマシンを指すすべてのアドレスでHTTPSが使えます。ただし、Let's Encryptがそのマシンのポート443に到達できることが必要です。ワイルドカード証明書は発行できないため、新しいアドレスごとに専用の証明書が要求され、フォークはWebサービスごとに1枚を要求します。Let's Encryptの上限は、[ドメインごとに週50枚](/ja/docs/limits-networking#https-routes-and-certificates)です。
 
 ## 各ルートが受け取るもの
 
+トークンがある場合：
+
 - **自動のルート**は、最初の`rdc repo up`で要求される、リポジトリごとのワイルドカード`*.marketing.server-1.example.com`を使います。
 - **フォーク**は、親のワイルドカードを再利用し、新しい要求を引き起こすことはありません。
-- **カスタムドメインのルート**（`rediacc.domain`）は、マシンレベルのワイルドカード`*.server-1.example.com`を使います。
-- **`tls.certresolver=letsencrypt`のルート**には、ルートのホスト名からワイルドカードの名前が追加されます。
+- **カスタムドメインのルート**（`rediacc.domain`）は、ベースドメインのワイルドカード`*.example.com`を使います。マシン配下の2つ目のアドレスは、`*.server-1.example.com`を使います。
+- **`tls.certresolver=letsencrypt`のルート**には、ルートのホスト名からワイルドカードの名前が追加されます。ベースドメインの外にあるホスト名には、その名前だけの証明書が発行されます。
 
 ## コンテナー内で証明書を使う
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: fr
-sourceHash: "971beef3c272997d"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -62,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Cela crée l'espace de noms `shop-joseph` dans le même cluster, copie chaque volume et déploie les charges de travail. L'URL du fork est active aussitôt sous le certificat générique du parent. Les forks copient toujours les données et prennent quelques secondes, quelle que soit la taille des données. Voir [Réseau](/fr/docs/networking) pour les URL.
+Cela crée l'espace de noms `shop-joseph` dans le même cluster, copie chaque volume et déploie les charges de travail. Avec un token Cloudflare, l'URL du fork est active aussitôt sous le certificat générique du parent. Les forks copient toujours les données et prennent quelques secondes, quelle que soit la taille des données. Voir [Réseau](/fr/docs/networking) pour les URL.
 
 ## Forker ou déplacer un cluster entier
 

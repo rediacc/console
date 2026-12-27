@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: sv
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Portar, rutter och certifikat
@@ -48,7 +49,10 @@ Undvik att exponera portar för databaser eller cacher utåt. Webbtjänster anv�
 
 Varje tjänst med etiketten `rediacc.service_port` får automatiskt en HTTPS-rutt. Antalet rutter begränsas bara av repositoryts tak på 61 tjänster.
 
-Wildcard-certifikat utfärdas per repository vid första driftsättningen via Let's Encrypt, med en DNS-01-utmaning. Let's Encrypt tillåter 50 certifikat per registrerad domän och vecka. Eftersom varje repository får ett wildcard-certifikat når du taket om du skapar 50 eller fler repositoryn under en domän på en vecka. Forkar återanvänder originalets certifikat och förbrukar inget av kvoten.
+Certifikaten kommer från Let's Encrypt, som tillåter 50 nya per registrerad domän och vecka. Hur snabbt du når taket beror på [Cloudflare-tokenen](/sv/docs/networking-tls#configure-issuance):
+
+- **Med en token** får varje repository ett wildcard-certifikat vid sin första driftsättning, och dess forkar använder det. 50 nya repositoryn under en domän på en vecka når taket.
+- **Utan token** får varje adress ett eget certifikat, så en ny fork begär ett per webbtjänst. 50 nya adresser på en vecka når taket.
 
 ## Relaterat
 

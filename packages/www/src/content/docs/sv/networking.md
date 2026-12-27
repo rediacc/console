@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: sv
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Nätverk
@@ -32,7 +33,7 @@ En container med etiketten `rediacc.service_port` som startas med `renet compose
 
 Två nivåer av etiketter styr routningen:
 
-- **`rediacc.*`-etiketter** läggs till automatiskt. En tjänst som också har `rediacc.service_port` får en automatisk rutt, `{service}.{repo}.{machine}.{baseDomain}`. En fork får `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` under originalets wildcard-certifikat, så en fork behöver inget nytt certifikat.
+- **`rediacc.*`-etiketter** läggs till automatiskt. En tjänst som också har `rediacc.service_port` får en automatisk rutt, `{service}.{repo}.{machine}.{baseDomain}`. En fork får `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Med en Cloudflare-token använder den originalets wildcard-certifikat. Utan token får varje adress [ett eget certifikat](/sv/docs/networking-tls).
 - **`traefik.*`-etiketter** skrivs i compose-filen för egna domäner, TLS och entrypoints.
 
 Se [Etiketter för routning](/sv/docs/networking-labels) för båda nivåerna.

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: de
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes-Plattform
@@ -47,7 +47,7 @@ Die URLs von Kubernetes-Repositories setzen den Namespace in das äußerste link
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Namespaces und Forks erben das Wildcard-Zertifikat und den DNS-Eintrag des Originals, sodass Fork-URLs sofort aktiv sind. Der Router erkennt Dienste mit `rediacc.*`-Werten als Annotation, dem Kubernetes-Gegenstück zu Docker-Labels. Siehe [Netzwerk](/de/docs/networking).
+Mit einem Cloudflare-Token decken ein Wildcard-Zertifikat und ein DNS-Eintrag den Cluster ab. Namespaces und Forks erben das Wildcard-Zertifikat und den DNS-Eintrag des Originals, sodass Fork-URLs sofort aktiv sind. Ohne Token erhält jede Adresse [ein eigenes Zertifikat](/de/docs/networking-tls). Der Router erkennt Dienste mit `rediacc.*`-Werten als Annotation, dem Kubernetes-Gegenstück zu Docker-Labels. Siehe [Netzwerk](/de/docs/networking).
 
 ## Software von Drittanbietern
 

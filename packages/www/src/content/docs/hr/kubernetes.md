@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: hr
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Time se u istom klasteru stvara imenski prostor `shop-joseph`, kopira se svaki volumen i postavljaju se radna opterećenja. URL forka odmah je aktivan pod zamjenskim (wildcard) certifikatom izvornika. Forkovi uvijek kopiraju podatke i traju nekoliko sekundi, bez obzira na količinu podataka. URL-ovi su opisani na stranici [Umrežavanje](/hr/docs/networking).
+Time se u istom klasteru stvara imenski prostor `shop-joseph`, kopira se svaki volumen i postavljaju se radna opterećenja. Uz Cloudflare token URL forka odmah je aktivan pod zamjenskim (wildcard) certifikatom izvornika. Forkovi uvijek kopiraju podatke i traju nekoliko sekundi, bez obzira na količinu podataka. URL-ovi su opisani na stranici [Umrežavanje](/hr/docs/networking).
 
 ## Forkanje ili premještanje cijelog klastera
 

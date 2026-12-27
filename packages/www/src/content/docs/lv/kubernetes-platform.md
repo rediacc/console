@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: lv
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes platforma
@@ -46,7 +47,7 @@ Kubernetes repozitoriju URL kreisākajā daļā ir nosaukumvieta, bet otrajā da
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Nosaukumvietas un atzarojumi manto sākotnējā repozitorija aizstājējzīmes sertifikātu un DNS ierakstu, tāpēc atzarojumu URL darbojas uzreiz. Maršrutētājs atrod pakalpojumus ar `rediacc.*` vērtību anotācijām, kas ir Kubernetes analogs Docker etiķetēm. Skatiet [Tīkls](/lv/docs/networking).
+Ar Cloudflare pilnvaru visam klasterim pietiek ar vienu aizstājējzīmes sertifikātu un vienu DNS ierakstu. Nosaukumvietas un atzarojumi manto sākotnējā repozitorija aizstājējzīmes sertifikātu un DNS ierakstu, tāpēc atzarojumu URL darbojas uzreiz. Bez pilnvaras katra adrese saņem [savu sertifikātu](/lv/docs/networking-tls). Maršrutētājs atrod pakalpojumus ar `rediacc.*` vērtību anotācijām, kas ir Kubernetes analogs Docker etiķetēm. Skatiet [Tīkls](/lv/docs/networking).
 
 ## Trešo pušu programmatūra
 

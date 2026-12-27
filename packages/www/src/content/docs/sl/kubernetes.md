@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: sl
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Ukaz ustvari imenski prostor `shop-joseph` v isti gruči, kopira vsak nosilec in uvede delovne obremenitve. Naslov URL forka takoj deluje pod nadomestnim potrdilom izvirnika. Forki vedno kopirajo podatke in trajajo nekaj sekund, ne glede na količino podatkov. Za naslove URL glejte [Omrežje](/sl/docs/networking).
+Ukaz ustvari imenski prostor `shop-joseph` v isti gruči, kopira vsak nosilec in uvede delovne obremenitve. Z žetonom Cloudflare naslov URL forka takoj deluje pod nadomestnim potrdilom izvirnika. Forki vedno kopirajo podatke in trajajo nekaj sekund, ne glede na količino podatkov. Za naslove URL glejte [Omrežje](/sl/docs/networking).
 
 ## Fork ali selitev celotne gruče
 

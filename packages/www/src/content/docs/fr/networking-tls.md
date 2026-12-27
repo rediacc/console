@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: fr
-sourceHash: "e4f19b9d0ef98f0e"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Certificats TLS
 
-Les certificats sont émis automatiquement par Let's Encrypt avec le défi DNS-01 de Cloudflare. Les identifiants se définissent une fois par configuration et sont partagés par toutes les machines. Le renouvellement a lieu sur la machine environ 30 jours avant l'expiration, sans aucune action nécessaire.
+Les certificats sont émis automatiquement par Let's Encrypt. Avec un token Cloudflare, ce sont des certificats génériques, émis avec le défi DNS-01. Sans token, chaque adresse obtient son propre certificat. Les identifiants se définissent une fois par configuration et sont partagés par toutes les machines. Le renouvellement a lieu sur la machine environ 30 jours avant l'expiration, sans aucune action nécessaire.
 
 ## Configurer l'émission
 
@@ -26,14 +26,16 @@ Les certificats sont émis automatiquement par Let's Encrypt avec le défi DNS-0
    rdc machine infra push server-1
    ```
 
-Sans le token, les certificats génériques ne peuvent pas être émis. HTTP continue de fonctionner, mais pas HTTPS.
+Sans le token, HTTPS fonctionne pour chaque adresse qui pointe vers la machine, tant que Let's Encrypt peut y joindre le port 443. Les certificats génériques ne peuvent pas être émis : chaque nouvelle adresse demande donc son propre certificat, et un fork en demande un par service web. Let's Encrypt en autorise [50 par domaine et par semaine](/fr/docs/limits-networking#https-routes-and-certificates).
 
 ## Ce que reçoit chaque route
 
+Avec le token :
+
 - **Les routes automatiques** utilisent un générique par dépôt, `*.marketing.server-1.example.com`, demandé au premier `rdc repo up`.
 - **Les forks** réutilisent le générique du parent et ne déclenchent jamais de nouvelle demande.
-- **Les routes de domaine personnalisé** (`rediacc.domain`) utilisent un générique au niveau de la machine, `*.server-1.example.com`.
-- **Les routes avec `tls.certresolver=letsencrypt`** obtiennent des noms génériques ajoutés à partir du nom d'hôte de la route.
+- **Les routes de domaine personnalisé** (`rediacc.domain`) utilisent le générique du domaine de base, `*.example.com`. Leur seconde adresse, sous la machine, utilise `*.server-1.example.com`.
+- **Les routes avec `tls.certresolver=letsencrypt`** obtiennent des noms génériques ajoutés à partir du nom d'hôte de la route. Un nom d'hôte hors du domaine de base obtient un certificat pour ce seul nom.
 
 ## Utiliser un certificat dans un conteneur
 

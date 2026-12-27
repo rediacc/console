@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: et
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Võrgundus
@@ -33,7 +33,7 @@ Sildiga `rediacc.service_port` konteiner, mis on käivitatud käsuga `renet comp
 
 Marsruutimist juhivad kaks sildikihti:
 
-- **`rediacc.*` sildid** süstitakse automaatselt. Teenus, mis määrab ka `rediacc.service_port`, saab automaatse marsruudi `{service}.{repo}.{machine}.{baseDomain}`. Hargnemine saab marsruudi `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` lähtehoidla metamärgisertifikaadi all, seega ei vaja hargnemine uut sertifikaati.
+- **`rediacc.*` sildid** süstitakse automaatselt. Teenus, mis määrab ka `rediacc.service_port`, saab automaatse marsruudi `{service}.{repo}.{machine}.{baseDomain}`. Hargnemine saab marsruudi `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Cloudflare'i tokeniga kasutab see lähtehoidla metamärgisertifikaati. Ilma tokenita saab iga aadress [oma sertifikaadi](/et/docs/networking-tls).
 - **`traefik.*` sildid** kirjutatakse compose-faili kohandatud domeenide, TLS-i ja sisendpunktide jaoks.
 
 Mõlema kihi kohta vaata [Marsruutimissildid](/et/docs/networking-labels).

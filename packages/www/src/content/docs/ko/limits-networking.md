@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: ko
-sourceHash: "773739ef8badfe13"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # 포트, 라우트, 인증서
@@ -49,7 +49,10 @@ rdc machine infra push server-1
 
 `rediacc.service_port` 레이블이 있는 서비스마다 HTTPS 라우트가 하나씩 자동으로 생깁니다. 라우트 수는 리포지터리의 서비스 61개 상한으로만 제한됩니다.
 
-와일드카드 인증서는 첫 배포 때 리포지터리마다 Let's Encrypt에서 DNS-01 챌린지로 발급됩니다. Let's Encrypt는 등록된 도메인 하나당 주당 인증서 50개까지 허용합니다. 리포지터리마다 와일드카드 인증서가 하나씩 발급되므로, 한 도메인 아래에서 일주일 동안 리포지터리를 50개 이상 만들면 상한에 도달합니다. 포크는 부모의 인증서를 재사용하므로 할당량을 쓰지 않습니다.
+인증서는 Let's Encrypt에서 발급되며, Let's Encrypt는 등록된 도메인 하나당 주당 새 인증서 50개까지 허용합니다. 이 상한에 얼마나 빨리 도달하는지는 [Cloudflare 토큰](/ko/docs/networking-tls#configure-issuance)에 달려 있습니다.
+
+- **토큰이 있으면** 리포지터리마다 첫 배포 때 와일드카드 인증서를 하나씩 받고, 그 포크도 이 인증서를 사용합니다. 한 도메인 아래에서 일주일에 새 리포지터리 50개를 만들면 상한에 도달합니다.
+- **토큰이 없으면** 주소마다 자체 인증서를 받으므로, 새 포크는 웹 서비스마다 하나씩 요청합니다. 일주일에 새 주소가 50개 생기면 상한에 도달합니다.
 
 ## 관련 문서
 

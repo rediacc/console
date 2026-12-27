@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: ru
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Платформа Kubernetes
@@ -47,7 +47,7 @@ URL репозиториев Kubernetes помещают пространств�
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Пространства имён и форки наследуют wildcard-сертификат и DNS-запись родителя, поэтому URL форков сразу работают. Маршрутизатор находит сервисы, помеченные значениями `rediacc.*` в аннотациях, что является аналогом меток Docker в Kubernetes. См. [Сеть](/ru/docs/networking).
+С токеном Cloudflare один wildcard-сертификат и одна DNS-запись покрывают весь кластер. Пространства имён и форки наследуют wildcard-сертификат и DNS-запись родителя, поэтому URL форков сразу работают. Без токена каждый адрес получает [собственный сертификат](/ru/docs/networking-tls). Маршрутизатор находит сервисы, помеченные значениями `rediacc.*` в аннотациях, что является аналогом меток Docker в Kubernetes. См. [Сеть](/ru/docs/networking).
 
 ## Стороннее ПО
 

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: fi
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Verkko
@@ -32,7 +33,7 @@ Kontti, jolla on label `rediacc.service_port` ja joka käynnistetään komennoll
 
 Reititystä ohjaa kaksi labelien tasoa:
 
-- **`rediacc.*`-labelit** lisätään automaattisesti. Palvelu, jolla on lisäksi label `rediacc.service_port`, saa automaattisen reitin `{service}.{repo}.{machine}.{baseDomain}`. Haarauma saa reitin `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` emon jokerimerkkivarmenteen alle, joten se ei tarvitse uutta varmennetta.
+- **`rediacc.*`-labelit** lisätään automaattisesti. Palvelu, jolla on lisäksi label `rediacc.service_port`, saa automaattisen reitin `{service}.{repo}.{machine}.{baseDomain}`. Haarauma saa reitin `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Cloudflare-tunnuksen kanssa se käyttää emon jokerimerkkivarmennetta. Ilman tunnusta jokainen osoite saa [oman varmenteen](/fi/docs/networking-tls).
 - **`traefik.*`-labelit** kirjoitetaan compose-tiedostoon omia verkkotunnuksia, TLS:ää ja sisääntulopisteitä (entrypoints) varten.
 
 Molemmat tasot kuvataan sivulla [Reitityslabelit](/fi/docs/networking-labels).

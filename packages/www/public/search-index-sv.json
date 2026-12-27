@@ -8772,7 +8772,7 @@
   {
     "id": "search-61144",
     "content": "URL:er för tjänster",
-    "body": "URL:er för Kubernetes-repositoryn har namnrymden längst till vänster i domännamnet och klustret i nästa del: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Namnrymder och forkar ärver originalets wildcard-certifikat och DNS-post, så URL:er för forkar fungerar direkt. Routern upptäcker tjänster som har annoteringar med rediacc.*-värden, Kubernetes motsvarighet till Docker-etiketter. Se Nätverk.",
+    "body": "URL:er för Kubernetes-repositoryn har namnrymden längst till vänster i domännamnet och klustret i nästa del: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Med en Cloudflare-token täcker ett wildcard-certifikat och en DNS-post klustret. Namnrymder och forkar ärver originalets wildcard-certifikat och DNS-post, så URL:er för forkar fungerar direkt. Utan token får varje adress ett eget certifikat. Routern upptäcker tjänster som har annoteringar med rediacc.*-värden, Kubernetes motsvarighet till Docker-etiketter. Se Nätverk.",
     "excerpt": "URL:er för Kubernetes-repositoryn har namnrymden längst till vänster i domännamnet och klustret i nästa del: {service}--{repo}.{cluster}.{machine}.{ba...",
     "category": "Documentation",
     "page": "/sv/docs/kubernetes-platform",
@@ -8895,8 +8895,8 @@
   {
     "id": "search-61155",
     "content": "Forka ett repository",
-    "body": "rdc repo fork shop --tag joseph Detta skapar namnrymden shop-joseph i samma kluster, kopierar alla volymer och driftsätter arbetslasterna. Forkens URL är aktiv direkt under originalets wildcard-certifikat. Forkar kopierar alltid data och tar några sekunder, oavsett datamängden. Se Nätverk om URL:er.",
-    "excerpt": "rdc repo fork shop --tag joseph Detta skapar namnrymden shop-joseph i samma kluster, kopierar alla volymer och driftsätter arbetslasterna. Forkens URL...",
+    "body": "rdc repo fork shop --tag joseph Detta skapar namnrymden shop-joseph i samma kluster, kopierar alla volymer och driftsätter arbetslasterna. Med en Cloudflare-token är forkens URL aktiv direkt under originalets wildcard-certifikat. Forkar kopierar alltid data och tar några sekunder, oavsett datamängden. Se Nätverk om URL:er.",
+    "excerpt": "rdc repo fork shop --tag joseph Detta skapar namnrymden shop-joseph i samma kluster, kopierar alla volymer och driftsätter arbetslasterna. Med en Clou...",
     "category": "Documentation",
     "page": "/sv/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -10647,8 +10647,8 @@
   {
     "id": "search-61312",
     "content": "HTTPS-rutter och certifikat",
-    "body": "Varje tjänst med etiketten rediacc.service_port får automatiskt en HTTPS-rutt. Antalet rutter begränsas bara av repositoryts tak på 61 tjänster. Wildcard-certifikat utfärdas per repository vid första driftsättningen via Let's Encrypt, med en DNS-01-utmaning. Let's Encrypt tillåter 50 certifikat per registrerad domän och vecka. Eftersom varje repository får ett wildcard-certifikat når du taket om du skapar 50 eller fler repositoryn under en domän på en vecka. Forkar återanvänder originalets certifikat och förbrukar inget av kvoten.",
-    "excerpt": "Varje tjänst med etiketten rediacc.service_port får automatiskt en HTTPS-rutt. Antalet rutter begränsas bara av repositoryts tak på 61 tjänster. Wildc...",
+    "body": "Varje tjänst med etiketten rediacc.service_port får automatiskt en HTTPS-rutt. Antalet rutter begränsas bara av repositoryts tak på 61 tjänster. Certifikaten kommer från Let's Encrypt, som tillåter 50 nya per registrerad domän och vecka. Hur snabbt du når taket beror på Cloudflare-tokenen: Med en token får varje repository ett wildcard-certifikat vid sin första driftsättning, och dess forkar använder det. 50 nya repositoryn under en domän på en vecka når taket. Utan token får varje adress ett eget certifikat, så en ny fork begär ett per webbtjänst. 50 nya adresser på en vecka når taket.",
+    "excerpt": "Varje tjänst med etiketten rediacc.service_port får automatiskt en HTTPS-rutt. Antalet rutter begränsas bara av repositoryts tak på 61 tjänster. Certi...",
     "category": "Documentation",
     "page": "/sv/docs/limits-networking",
     "fragment": "https-routes-and-certificates",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-61420",
     "content": "TLS-certifikat",
-    "body": "# TLS-certifikat Certifikat utfärdas automatiskt genom Let's Encrypt med Cloudflares DNS-01-utmaning. Inloggningsuppgifterna anges en gång per konfiguration och delas av alla maskiner. Förnyelsen sker på maskinen ungefär 30 dagar före utgångsdatum utan att du behöver göra något.",
-    "excerpt": "# TLS-certifikat Certifikat utfärdas automatiskt genom Let's Encrypt med Cloudflares DNS-01-utmaning. Inloggningsuppgifterna anges en gång per konfigu...",
+    "body": "# TLS-certifikat Certifikat utfärdas automatiskt genom Let's Encrypt. Med en Cloudflare-token är de wildcard-certifikat, och de utfärdas med DNS-01-utmaningen. Utan token får varje adress ett eget certifikat. Inloggningsuppgifterna anges en gång per konfiguration och delas av alla maskiner. Förnyelsen sker på maskinen ungefär 30 dagar före utgångsdatum utan att du behöver göra något.",
+    "excerpt": "# TLS-certifikat Certifikat utfärdas automatiskt genom Let's Encrypt. Med en Cloudflare-token är de wildcard-certifikat, och de utfärdas med DNS-01-ut...",
     "category": "Documentation",
     "page": "/sv/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-61421",
     "content": "Konfigurera utfärdandet",
-    "body": "Skapa en API-token i Cloudflare med Zone:DNS:Edit för de domäner som ska skyddas. Spara den och skicka konfigurationen: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Utan tokenen kan inga wildcard-certifikat utfärdas. HTTP fortsätter att fungera, men inte HTTPS.",
+    "body": "Skapa en API-token i Cloudflare med Zone:DNS:Edit för de domäner som ska skyddas. Spara den och skicka konfigurationen: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Utan tokenen fungerar HTTPS för varje adress som pekar på maskinen, så länge Let's Encrypt kan nå port 443 där. Wildcard-certifikat kan inte utfärdas, så varje ny adress begär ett eget certifikat, och en fork begär ett per webbtjänst. Let's Encrypt tillåter 50 per domän och vecka.",
     "excerpt": "Skapa en API-token i Cloudflare med Zone:DNS:Edit för de domäner som ska skyddas. Spara den och skicka konfigurationen: ``bash printf '%s' \"$CF_DNS_TO...",
     "category": "Documentation",
     "page": "/sv/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-61422",
     "content": "Vad varje rutt får",
-    "body": "Automatiska rutter använder ett wildcard-certifikat per repository, *.marketing.server-1.example.com, som begärs vid första rdc repo up. Forkar återanvänder originalets wildcard-certifikat och begär aldrig ett nytt. Rutter med egen domän (rediacc.domain) använder ett wildcard-certifikat på maskinnivå, *.server-1.example.com. Rutter med tls.certresolver=letsencrypt får wildcard-namn tillagda utifrån ruttens värdnamn.",
-    "excerpt": "Automatiska rutter använder ett wildcard-certifikat per repository, *.marketing.server-1.example.com, som begärs vid första rdc repo up. Forkar återan...",
+    "body": "Med tokenen: Automatiska rutter använder ett wildcard-certifikat per repository, *.marketing.server-1.example.com, som begärs vid första rdc repo up. Forkar återanvänder originalets wildcard-certifikat och begär aldrig ett nytt. Rutter med egen domän (rediacc.domain) använder basdomänens wildcard-certifikat, .example.com. Deras andra adress under maskinen använder .server-1.example.com. Rutter med tls.certresolver=letsencrypt får wildcard-namn tillagda utifrån ruttens värdnamn. Ett värdnamn utanför basdomänen får ett certifikat för bara det namnet.",
+    "excerpt": "Med tokenen: Automatiska rutter använder ett wildcard-certifikat per repository, *.marketing.server-1.example.com, som begärs vid första rdc repo up....",
     "category": "Documentation",
     "page": "/sv/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-61432",
     "content": "Hur routningen fungerar",
-    "body": "En omvänd proxy med Traefik på varje maskin upptäcker inom några sekunder containrar som körs i alla repositoryn, läser deras etiketter och tillämpar resultatet: routning av HTTP/HTTPS, TLS-terminering och vidarebefordran av TCP/UDP. En container med etiketten rediacc.service_port som startas med renet compose får en rutt utan att du konfigurerar proxyn för hand. Att uppdatera Rediacc-agenten på en maskin avbryter inte trafiken: proxyn fortsätter att fungera med sin senast kända konfiguration, och applikationscontainrarna rörs inte. Två nivåer av etiketter styr routningen: **rediacc.*-etiketter** läggs till automatiskt. En tjänst som också har rediacc.service_port får en automatisk rutt, {service}.{repo}.{machine}.{baseDomain}. En fork får {service}-fork-{tag}.{repo}.{machine}.{baseDomain} under originalets wildcard-certifikat, så en fork behöver inget nytt certifikat. **traefik.*-etiketter** skrivs i compose-filen för egna domäner, TLS och entrypoints. Se Etiketter för routning för båda nivåerna.",
+    "body": "En omvänd proxy med Traefik på varje maskin upptäcker inom några sekunder containrar som körs i alla repositoryn, läser deras etiketter och tillämpar resultatet: routning av HTTP/HTTPS, TLS-terminering och vidarebefordran av TCP/UDP. En container med etiketten rediacc.service_port som startas med renet compose får en rutt utan att du konfigurerar proxyn för hand. Att uppdatera Rediacc-agenten på en maskin avbryter inte trafiken: proxyn fortsätter att fungera med sin senast kända konfiguration, och applikationscontainrarna rörs inte. Två nivåer av etiketter styr routningen: **rediacc.*-etiketter** läggs till automatiskt. En tjänst som också har rediacc.service_port får en automatisk rutt, {service}.{repo}.{machine}.{baseDomain}. En fork får {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Med en Cloudflare-token använder den originalets wildcard-certifikat. Utan token får varje adress ett eget certifikat. **traefik.*-etiketter** skrivs i compose-filen för egna domäner, TLS och entrypoints. Se Etiketter för routning för båda nivåerna.",
     "excerpt": "En omvänd proxy med Traefik på varje maskin upptäcker inom några sekunder containrar som körs i alla repositoryn, läser deras etiketter och tillämpar...",
     "category": "Documentation",
     "page": "/sv/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-61768",
     "content": "Rutter",
-    "body": "Compose-tjänstenamnet är den första delen av ruttens URL. | Repository | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Forkar återanvänder originalets wildcard-certifikat och behöver därför inget nytt certifikat. Egna domäner använder Traefik-etiketter och hör till originalrepositoryt, så de passar inte för forkar. Konfiguration av domän och TLS beskrivs i Konfigurera publik trafik. Använd etiketter för att vidarebefordra portar som inte är HTTP: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Compose-tjänstenamnet är den första delen av ruttens URL. | Repository | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Med en Cloudflare-token använder forkar originalets wildcard-certifikat och behöver inget nytt. Utan token får varje adress för en fork ett eget certifikat. Egna domäner använder Traefik-etiketter och hör till originalrepositoryt, så de passar inte för forkar. Konfiguration av domän och TLS beskrivs i Konfigurera publik trafik. Använd etiketter för att vidarebefordra portar som inte är HTTP: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Compose-tjänstenamnet är den första delen av ruttens URL. | Repository | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{b...",
     "category": "Documentation",
     "page": "/sv/docs/rules-of-rediacc-networking",

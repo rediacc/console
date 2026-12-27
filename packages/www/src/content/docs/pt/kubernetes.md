@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: pt
-sourceHash: "971beef3c272997d"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -62,7 +62,7 @@ O `KUBECONFIG` é definido em ambas as funções e o `DOCKER_HOST` não. Um Redi
 rdc repo fork shop --tag joseph
 ```
 
-Isto cria o namespace `shop-joseph` no mesmo cluster, copia todos os volumes e implementa as cargas de trabalho. O URL do fork fica ativo de imediato sob o certificado wildcard do original. Os forks copiam sempre os dados e demoram segundos, qualquer que seja o tamanho dos dados. Consulte [Rede](/pt/docs/networking) para os URLs.
+Isto cria o namespace `shop-joseph` no mesmo cluster, copia todos os volumes e implementa as cargas de trabalho. Com um token da Cloudflare, o URL do fork fica ativo de imediato sob o certificado wildcard do original. Os forks copiam sempre os dados e demoram segundos, qualquer que seja o tamanho dos dados. Consulte [Rede](/pt/docs/networking) para os URLs.
 
 ## Fazer fork ou mover um cluster inteiro
 

@@ -8772,7 +8772,7 @@
   {
     "id": "search-46234",
     "content": "Service-URL's",
-    "body": "URL's van Kubernetes-repository's zetten de namespace in het meest linkse label en het cluster in het tweede: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Namespaces en forks erven het wildcardcertificaat en het DNS-record van de bovenliggende repository, dus URL's van forks werken meteen. De router ontdekt diensten die zijn voorzien van rediacc.*-waarden, de Kubernetes-tegenhanger van Docker-labels. Zie Netwerken.",
+    "body": "URL's van Kubernetes-repository's zetten de namespace in het meest linkse label en het cluster in het tweede: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Met een Cloudflare-token dekken één wildcardcertificaat en één DNS-record het cluster. Namespaces en forks erven het wildcardcertificaat en het DNS-record van de bovenliggende repository, dus URL's van forks werken meteen. Zonder token krijgt elk adres een eigen certificaat. De router ontdekt diensten die zijn voorzien van rediacc.*-waarden, de Kubernetes-tegenhanger van Docker-labels. Zie Netwerken.",
     "excerpt": "URL's van Kubernetes-repository's zetten de namespace in het meest linkse label en het cluster in het tweede: {service}--{repo}.{cluster}.{machine}.{b...",
     "category": "Documentation",
     "page": "/nl/docs/kubernetes-platform",
@@ -8895,8 +8895,8 @@
   {
     "id": "search-46245",
     "content": "Een repository forken",
-    "body": "rdc repo fork shop --tag joseph Dit maakt de namespace shop-joseph aan in hetzelfde cluster, kopieert alle volumes en deployt de workloads. De URL van de fork is direct bereikbaar onder het wildcardcertificaat van de bovenliggende repository. Forks kopiëren altijd de gegevens en duren enkele seconden, hoe groot de gegevens ook zijn. Zie Netwerken voor URL's.",
-    "excerpt": "rdc repo fork shop --tag joseph Dit maakt de namespace shop-joseph aan in hetzelfde cluster, kopieert alle volumes en deployt de workloads. De URL van...",
+    "body": "rdc repo fork shop --tag joseph Dit maakt de namespace shop-joseph aan in hetzelfde cluster, kopieert alle volumes en deployt de workloads. Met een Cloudflare-token is de URL van de fork direct bereikbaar onder het wildcardcertificaat van de bovenliggende repository. Forks kopiëren altijd de gegevens en duren enkele seconden, hoe groot de gegevens ook zijn. Zie Netwerken voor URL's.",
+    "excerpt": "rdc repo fork shop --tag joseph Dit maakt de namespace shop-joseph aan in hetzelfde cluster, kopieert alle volumes en deployt de workloads. Met een Cl...",
     "category": "Documentation",
     "page": "/nl/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -10647,7 +10647,7 @@
   {
     "id": "search-46402",
     "content": "HTTPS-routes en certificaten",
-    "body": "Elke dienst met het label rediacc.service_port krijgt automatisch één HTTPS-route. Het aantal routes wordt alleen begrensd door het maximum van 61 diensten per repository. Wildcardcertificaten worden per repository bij de eerste deployment uitgegeven via Let's Encrypt, met een DNS-01-challenge. Let's Encrypt staat 50 certificaten per geregistreerd domein per week toe. Omdat elke repository één wildcardcertificaat krijgt, bereikt u die grens als u in een week 50 of meer repository's onder één domein aanmaakt. Forks hergebruiken het certificaat van hun bovenliggende repository en verbruiken niets van het quotum.",
+    "body": "Elke dienst met het label rediacc.service_port krijgt automatisch één HTTPS-route. Het aantal routes wordt alleen begrensd door het maximum van 61 diensten per repository. De certificaten komen van Let's Encrypt, dat 50 nieuwe per geregistreerd domein per week toestaat. Hoe snel u die grens bereikt, hangt af van het Cloudflare-token: Met een token krijgt elke repository bij de eerste deployment één wildcardcertificaat, en de forks ervan gebruiken het. Met 50 nieuwe repository's onder één domein in een week bereikt u de grens. Zonder token krijgt elk adres een eigen certificaat, dus een nieuwe fork vraagt er een aan per webdienst. Met 50 nieuwe adressen in een week bereikt u de grens.",
     "excerpt": "Elke dienst met het label rediacc.service_port krijgt automatisch één HTTPS-route. Het aantal routes wordt alleen begrensd door het maximum van 61 die...",
     "category": "Documentation",
     "page": "/nl/docs/limits-networking",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-46510",
     "content": "TLS-certificaten",
-    "body": "# TLS-certificaten Certificaten worden automatisch uitgegeven via Let's Encrypt met de DNS-01-challenge van Cloudflare. De inloggegevens stelt u per configuratie één keer in, en alle machines delen ze. Het vernieuwen gebeurt op de machine ongeveer 30 dagen voor het verlopen, zonder dat u iets hoeft te doen.",
-    "excerpt": "# TLS-certificaten Certificaten worden automatisch uitgegeven via Let's Encrypt met de DNS-01-challenge van Cloudflare. De inloggegevens stelt u per c...",
+    "body": "# TLS-certificaten Certificaten worden automatisch uitgegeven via Let's Encrypt. Met een Cloudflare-token zijn het wildcardcertificaten, uitgegeven met de DNS-01-challenge. Zonder token krijgt elk adres een eigen certificaat. De inloggegevens stelt u per configuratie één keer in, en alle machines delen ze. Het vernieuwen gebeurt op de machine ongeveer 30 dagen voor het verlopen, zonder dat u iets hoeft te doen.",
+    "excerpt": "# TLS-certificaten Certificaten worden automatisch uitgegeven via Let's Encrypt. Met een Cloudflare-token zijn het wildcardcertificaten, uitgegeven me...",
     "category": "Documentation",
     "page": "/nl/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-46511",
     "content": "De uitgifte configureren",
-    "body": "Maak een Cloudflare-API-token met Zone:DNS:Edit op de domeinen die u wilt beveiligen. Sla het op en push de configuratie: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Zonder het token kunnen wildcardcertificaten niet worden uitgegeven. HTTP blijft werken en HTTPS niet.",
+    "body": "Maak een Cloudflare-API-token met Zone:DNS:Edit op de domeinen die u wilt beveiligen. Sla het op en push de configuratie: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Zonder het token werkt HTTPS voor elk adres dat naar de machine wijst, zolang Let's Encrypt daar poort 443 kan bereiken. Wildcardcertificaten kunnen niet worden uitgegeven, dus elk nieuw adres vraagt een eigen certificaat aan, en een fork vraagt er een aan per webdienst. Let's Encrypt staat er 50 per domein per week toe.",
     "excerpt": "Maak een Cloudflare-API-token met Zone:DNS:Edit op de domeinen die u wilt beveiligen. Sla het op en push de configuratie: ``bash printf '%s' \"$CF_DNS_...",
     "category": "Documentation",
     "page": "/nl/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-46512",
     "content": "Wat elke route krijgt",
-    "body": "Automatische routes gebruiken per repository een wildcard, *.marketing.server-1.example.com, aangevraagd bij de eerste rdc repo up. Forks gebruiken de wildcard van de bovenliggende repository opnieuw en veroorzaken nooit een nieuwe aanvraag. Routes met een eigen domein (rediacc.domain) gebruiken een wildcard op machineniveau, *.server-1.example.com. Bij routes met tls.certresolver=letsencrypt worden wildcardnamen toegevoegd op basis van de hostnaam van de route.",
-    "excerpt": "Automatische routes gebruiken per repository een wildcard, *.marketing.server-1.example.com, aangevraagd bij de eerste rdc repo up. Forks gebruiken de...",
+    "body": "Met het token: Automatische routes gebruiken per repository een wildcard, *.marketing.server-1.example.com, aangevraagd bij de eerste rdc repo up. Forks gebruiken de wildcard van de bovenliggende repository opnieuw en veroorzaken nooit een nieuwe aanvraag. Routes met een eigen domein (rediacc.domain) gebruiken de wildcard van het basisdomein, .example.com. Hun tweede adres onder de machine gebruikt .server-1.example.com. Bij routes met tls.certresolver=letsencrypt worden wildcardnamen toegevoegd op basis van de hostnaam van de route. Een hostnaam buiten het basisdomein krijgt een certificaat voor alleen die naam.",
+    "excerpt": "Met het token: Automatische routes gebruiken per repository een wildcard, *.marketing.server-1.example.com, aangevraagd bij de eerste rdc repo up. For...",
     "category": "Documentation",
     "page": "/nl/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-46522",
     "content": "Hoe routering werkt",
-    "body": "Een reverse proxy (Traefik) op elke machine pikt binnen enkele seconden draaiende containers uit alle repository's op, leest hun labels en past het resultaat toe: HTTP/HTTPS-routering, TLS-terminatie en doorsturen van TCP/UDP. Een container met het label rediacc.service_port die met renet compose is gestart, wordt routeerbaar zonder de proxy handmatig te configureren. Het bijwerken van de Rediacc-agent op een machine onderbreekt het verkeer niet: de proxy blijft werken met de laatst bekende configuratie en applicatiecontainers worden niet aangeraakt. Twee soorten labels sturen de routering: **rediacc.*-labels** worden automatisch toegevoegd. Een dienst die ook rediacc.service_port instelt, krijgt een automatische route, {service}.{repo}.{machine}.{baseDomain}. Een fork krijgt {service}-fork-{tag}.{repo}.{machine}.{baseDomain} onder het wildcardcertificaat van de bovenliggende repository, dus een fork heeft geen nieuw certificaat nodig. **traefik.*-labels** schrijft u in het compose-bestand voor eigen domeinen, TLS en entrypoints. Zie Routeringslabels voor beide soorten.",
+    "body": "Een reverse proxy (Traefik) op elke machine pikt binnen enkele seconden draaiende containers uit alle repository's op, leest hun labels en past het resultaat toe: HTTP/HTTPS-routering, TLS-terminatie en doorsturen van TCP/UDP. Een container met het label rediacc.service_port die met renet compose is gestart, wordt routeerbaar zonder de proxy handmatig te configureren. Het bijwerken van de Rediacc-agent op een machine onderbreekt het verkeer niet: de proxy blijft werken met de laatst bekende configuratie en applicatiecontainers worden niet aangeraakt. Twee soorten labels sturen de routering: **rediacc.*-labels** worden automatisch toegevoegd. Een dienst die ook rediacc.service_port instelt, krijgt een automatische route, {service}.{repo}.{machine}.{baseDomain}. Een fork krijgt {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Met een Cloudflare-token gebruikt die het wildcardcertificaat van de bovenliggende repository. Zonder token krijgt elk adres een eigen certificaat. **traefik.*-labels** schrijft u in het compose-bestand voor eigen domeinen, TLS en entrypoints. Zie Routeringslabels voor beide soorten.",
     "excerpt": "Een reverse proxy (Traefik) op elke machine pikt binnen enkele seconden draaiende containers uit alle repository's op, leest hun labels en past het re...",
     "category": "Documentation",
     "page": "/nl/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-46858",
     "content": "Routes",
-    "body": "De naam van de compose-dienst is het eerste deel van de route-URL. | Repository | URL | |------------|-----| | Origineel | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Forks hergebruiken het wildcardcertificaat van de bovenliggende repository, dus ze hebben geen nieuw certificaat nodig. Eigen domeinen gebruiken Traefik-labels en horen bij de oorspronkelijke repository, dus ze zijn niet geschikt voor forks. Het instellen van domeinen en TLS staat in Openbaar verkeer instellen. Stuur poorten die geen HTTP zijn door met labels: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "De naam van de compose-dienst is het eerste deel van de route-URL. | Repository | URL | |------------|-----| | Origineel | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Met een Cloudflare-token gebruiken forks het wildcardcertificaat van de bovenliggende repository en hebben ze geen nieuw nodig. Zonder token krijgt elk adres van een fork een eigen certificaat. Eigen domeinen gebruiken Traefik-labels en horen bij de oorspronkelijke repository, dus ze zijn niet geschikt voor forks. Het instellen van domeinen en TLS staat in Openbaar verkeer instellen. Stuur poorten die geen HTTP zijn door met labels: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "De naam van de compose-dienst is het eerste deel van de route-URL. | Repository | URL | |------------|-----| | Origineel | https://{service}.{repo}.{m...",
     "category": "Documentation",
     "page": "/nl/docs/rules-of-rediacc-networking",

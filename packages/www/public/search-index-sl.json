@@ -8772,7 +8772,7 @@
   {
     "id": "search-59014",
     "content": "Naslovi URL storitev",
-    "body": "Naslovi URL repozitorijev Kubernetes imajo imenski prostor v skrajno levem delu, gručo pa v drugem: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Imenski prostori in forki podedujejo nadomestno potrdilo (wildcard) in zapis DNS izvirnika, zato so naslovi URL forkov takoj dosegljivi. Usmerjevalnik odkrije storitve z opombami (annotations) rediacc.*, ki so v Kubernetes ustreznica oznak Docker. Glejte Omrežje.",
+    "body": "Naslovi URL repozitorijev Kubernetes imajo imenski prostor v skrajno levem delu, gručo pa v drugem: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Z žetonom Cloudflare gručo pokrivata eno nadomestno potrdilo in en zapis DNS. Imenski prostori in forki podedujejo nadomestno potrdilo (wildcard) in zapis DNS izvirnika, zato so naslovi URL forkov takoj dosegljivi. Brez žetona dobi vsak naslov svoje potrdilo. Usmerjevalnik odkrije storitve z opombami (annotations) rediacc.*, ki so v Kubernetes ustreznica oznak Docker. Glejte Omrežje.",
     "excerpt": "Naslovi URL repozitorijev Kubernetes imajo imenski prostor v skrajno levem delu, gručo pa v drugem: {service}--{repo}.{cluster}.{machine}.{base} repos...",
     "category": "Documentation",
     "page": "/sl/docs/kubernetes-platform",
@@ -8895,8 +8895,8 @@
   {
     "id": "search-59025",
     "content": "Fork repozitorija",
-    "body": "rdc repo fork shop --tag joseph Ukaz ustvari imenski prostor shop-joseph v isti gruči, kopira vsak nosilec in uvede delovne obremenitve. Naslov URL forka takoj deluje pod nadomestnim potrdilom izvirnika. Forki vedno kopirajo podatke in trajajo nekaj sekund, ne glede na količino podatkov. Za naslove URL glejte Omrežje.",
-    "excerpt": "rdc repo fork shop --tag joseph Ukaz ustvari imenski prostor shop-joseph v isti gruči, kopira vsak nosilec in uvede delovne obremenitve. Naslov URL fo...",
+    "body": "rdc repo fork shop --tag joseph Ukaz ustvari imenski prostor shop-joseph v isti gruči, kopira vsak nosilec in uvede delovne obremenitve. Z žetonom Cloudflare naslov URL forka takoj deluje pod nadomestnim potrdilom izvirnika. Forki vedno kopirajo podatke in trajajo nekaj sekund, ne glede na količino podatkov. Za naslove URL glejte Omrežje.",
+    "excerpt": "rdc repo fork shop --tag joseph Ukaz ustvari imenski prostor shop-joseph v isti gruči, kopira vsak nosilec in uvede delovne obremenitve. Z žetonom Clo...",
     "category": "Documentation",
     "page": "/sl/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -10647,8 +10647,8 @@
   {
     "id": "search-59182",
     "content": "Poti HTTPS in potrdila",
-    "body": "Vsaka storitev z oznako rediacc.service_port samodejno dobi eno pot HTTPS. Število poti omejuje le zgornja meja 61 storitev na repozitorij. Nadomestna potrdila (wildcard) se izdajo za vsak repozitorij ob prvi uvedbi prek Let's Encrypt z izzivom DNS-01. Let's Encrypt dovoljuje 50 potrdil na registrirano domeno na teden. Ker vsak repozitorij dobi eno nadomestno potrdilo, mejo dosežete, če v enem tednu pod eno domeno ustvarite 50 ali več repozitorijev. Forki znova uporabijo potrdilo svojega izvirnika in ne porabijo nič kvote.",
-    "excerpt": "Vsaka storitev z oznako rediacc.service_port samodejno dobi eno pot HTTPS. Število poti omejuje le zgornja meja 61 storitev na repozitorij. Nadomestna...",
+    "body": "Vsaka storitev z oznako rediacc.service_port samodejno dobi eno pot HTTPS. Število poti omejuje le zgornja meja 61 storitev na repozitorij. Potrdila izdaja Let's Encrypt, ki dovoljuje 50 novih na registrirano domeno na teden. Kako hitro dosežete to mejo, je odvisno od žetona Cloudflare: Z žetonom dobi vsak repozitorij ob prvi uvedbi eno nadomestno potrdilo (wildcard), ki ga uporabljajo tudi njegovi forki. Mejo doseže 50 novih repozitorijev pod eno domeno v enem tednu. Brez žetona dobi vsak naslov svoje potrdilo, zato nov fork zahteva po eno za vsako spletno storitev. Mejo doseže 50 novih naslovov v enem tednu.",
+    "excerpt": "Vsaka storitev z oznako rediacc.service_port samodejno dobi eno pot HTTPS. Število poti omejuje le zgornja meja 61 storitev na repozitorij. Potrdila i...",
     "category": "Documentation",
     "page": "/sl/docs/limits-networking",
     "fragment": "https-routes-and-certificates",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-59290",
     "content": "Potrdila TLS",
-    "body": "# Potrdila TLS Potrdila se izdajajo samodejno prek Let's Encrypt z izzivom Cloudflare DNS-01. Poverilnice nastavite enkrat za konfiguracijo, uporabljajo pa jih vsi stroji. Podaljšanje poteka na stroju približno 30 dni pred potekom, brez vašega posredovanja.",
-    "excerpt": "# Potrdila TLS Potrdila se izdajajo samodejno prek Let's Encrypt z izzivom Cloudflare DNS-01. Poverilnice nastavite enkrat za konfiguracijo, uporablja...",
+    "body": "# Potrdila TLS Potrdila se izdajajo samodejno prek Let's Encrypt. Z žetonom Cloudflare so to nadomestna potrdila (wildcard), izdana z izzivom DNS-01. Brez žetona dobi vsak naslov svoje potrdilo. Poverilnice nastavite enkrat za konfiguracijo, uporabljajo pa jih vsi stroji. Podaljšanje poteka na stroju približno 30 dni pred potekom, brez vašega posredovanja.",
+    "excerpt": "# Potrdila TLS Potrdila se izdajajo samodejno prek Let's Encrypt. Z žetonom Cloudflare so to nadomestna potrdila (wildcard), izdana z izzivom DNS-01....",
     "category": "Documentation",
     "page": "/sl/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-59291",
     "content": "Nastavite izdajanje",
-    "body": "Ustvarite žeton API Cloudflare z dovoljenjem Zone:DNS:Edit za domene, ki jih želite zaščititi. Shranite ga in pošljite konfiguracijo: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Brez žetona nadomestnih potrdil ni mogoče izdati. HTTP še naprej deluje, HTTPS pa ne.",
+    "body": "Ustvarite žeton API Cloudflare z dovoljenjem Zone:DNS:Edit za domene, ki jih želite zaščititi. Shranite ga in pošljite konfiguracijo: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Brez žetona HTTPS deluje za vsak naslov, ki kaže na stroj, če lahko Let's Encrypt tam doseže vrata 443. Nadomestnih potrdil ni mogoče izdati, zato vsak nov naslov zahteva svoje potrdilo, fork pa po eno za vsako spletno storitev. Let's Encrypt dovoljuje 50 na domeno in teden.",
     "excerpt": "Ustvarite žeton API Cloudflare z dovoljenjem Zone:DNS:Edit za domene, ki jih želite zaščititi. Shranite ga in pošljite konfiguracijo: ``bash printf '%...",
     "category": "Documentation",
     "page": "/sl/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-59292",
     "content": "Kaj dobi posamezna pot",
-    "body": "Samodejne poti uporabljajo nadomestno potrdilo za vsak repozitorij, *.marketing.server-1.example.com, zahtevano ob prvem rdc repo up. Forki uporabijo nadomestno potrdilo izvirnika in nikoli ne sprožijo nove zahteve. Poti z lastno domeno (rediacc.domain) uporabljajo nadomestno potrdilo na ravni stroja, *.server-1.example.com. Poti s tls.certresolver=letsencrypt dobijo dodana nadomestna imena, izpeljana iz imena gostitelja poti.",
-    "excerpt": "Samodejne poti uporabljajo nadomestno potrdilo za vsak repozitorij, *.marketing.server-1.example.com, zahtevano ob prvem rdc repo up. Forki uporabijo...",
+    "body": "Z žetonom: Samodejne poti uporabljajo nadomestno potrdilo za vsak repozitorij, *.marketing.server-1.example.com, zahtevano ob prvem rdc repo up. Forki uporabijo nadomestno potrdilo izvirnika in nikoli ne sprožijo nove zahteve. Poti z lastno domeno (rediacc.domain) uporabljajo nadomestno potrdilo osnovne domene, .example.com. Njihov drugi naslov, pod strojem, uporablja .server-1.example.com. Poti s tls.certresolver=letsencrypt dobijo dodana nadomestna imena, izpeljana iz imena gostitelja poti. Ime gostitelja zunaj osnovne domene dobi potrdilo samo za to ime.",
+    "excerpt": "Z žetonom: Samodejne poti uporabljajo nadomestno potrdilo za vsak repozitorij, *.marketing.server-1.example.com, zahtevano ob prvem rdc repo up. Forki...",
     "category": "Documentation",
     "page": "/sl/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-59302",
     "content": "Kako deluje usmerjanje",
-    "body": "Povratni posredniški strežnik Traefik na vsakem stroju v nekaj sekundah zazna delujoče vsebnike iz vseh repozitorijev, prebere njihove oznake in uporabi rezultat: usmerjanje HTTP/HTTPS, zaključevanje TLS in posredovanje TCP/UDP. Vsebnik z oznako rediacc.service_port, zagnan z renet compose, dobi pot brez ročne nastavitve posredniškega strežnika. Posodobitev agenta Rediacc na stroju ne prekine prometa: posredniški strežnik še naprej uporablja zadnjo znano konfiguracijo, vsebniki aplikacij pa ostanejo nedotaknjeni. Usmerjanje določata dve ravni oznak: Oznake rediacc.* se vstavijo samodejno. Storitev, ki nastavi tudi rediacc.service_port, dobi samodejno pot, {service}.{repo}.{machine}.{baseDomain}. Fork dobi {service}-fork-{tag}.{repo}.{machine}.{baseDomain} pod nadomestnim potrdilom izvirnika, zato ne potrebuje novega potrdila. Oznake traefik.* se zapišejo v datoteko compose za lastne domene, TLS in vstopne točke. Obe ravni sta opisani na strani Oznake za usmerjanje.",
+    "body": "Povratni posredniški strežnik Traefik na vsakem stroju v nekaj sekundah zazna delujoče vsebnike iz vseh repozitorijev, prebere njihove oznake in uporabi rezultat: usmerjanje HTTP/HTTPS, zaključevanje TLS in posredovanje TCP/UDP. Vsebnik z oznako rediacc.service_port, zagnan z renet compose, dobi pot brez ročne nastavitve posredniškega strežnika. Posodobitev agenta Rediacc na stroju ne prekine prometa: posredniški strežnik še naprej uporablja zadnjo znano konfiguracijo, vsebniki aplikacij pa ostanejo nedotaknjeni. Usmerjanje določata dve ravni oznak: Oznake rediacc.* se vstavijo samodejno. Storitev, ki nastavi tudi rediacc.service_port, dobi samodejno pot, {service}.{repo}.{machine}.{baseDomain}. Fork dobi {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Z žetonom Cloudflare uporablja nadomestno potrdilo izvirnika. Brez žetona dobi vsak naslov svoje potrdilo. Oznake traefik.* se zapišejo v datoteko compose za lastne domene, TLS in vstopne točke. Obe ravni sta opisani na strani Oznake za usmerjanje.",
     "excerpt": "Povratni posredniški strežnik Traefik na vsakem stroju v nekaj sekundah zazna delujoče vsebnike iz vseh repozitorijev, prebere njihove oznake in upora...",
     "category": "Documentation",
     "page": "/sl/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-59638",
     "content": "Poti",
-    "body": "Ime storitve iz compose je prvi del naslova URL poti. | Repozitorij | URL | |------------|-----| | Izvirnik | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Forki znova uporabijo nadomestno potrdilo (wildcard) izvirnika, zato ne potrebujejo novega. Prilagojene domene uporabljajo oznake Traefik in pripadajo izvirnemu repozitoriju, zato za forke niso primerne. Nastavitev domen in TLS je opisana na strani Nastavitev javnega prometa. Vrata, ki niso HTTP, posredujte z oznakami: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Ime storitve iz compose je prvi del naslova URL poti. | Repozitorij | URL | |------------|-----| | Izvirnik | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Z žetonom Cloudflare forki uporabljajo nadomestno potrdilo (wildcard) izvirnika in ne potrebujejo novega. Brez žetona dobi vsak naslov forka svoje potrdilo. Prilagojene domene uporabljajo oznake Traefik in pripadajo izvirnemu repozitoriju, zato za forke niso primerne. Nastavitev domen in TLS je opisana na strani Nastavitev javnega prometa. Vrata, ki niso HTTP, posredujte z oznakami: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Ime storitve iz compose je prvi del naslova URL poti. | Repozitorij | URL | |------------|-----| | Izvirnik | https://{service}.{repo}.{machine}.{base...",
     "category": "Documentation",
     "page": "/sl/docs/rules-of-rediacc-networking",

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: sv
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes-plattformen
@@ -46,7 +47,7 @@ URL:er för Kubernetes-repositoryn har namnrymden längst till vänster i domän
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Namnrymder och forkar ärver originalets wildcard-certifikat och DNS-post, så URL:er för forkar fungerar direkt. Routern upptäcker tjänster som har annoteringar med `rediacc.*`-värden, Kubernetes motsvarighet till Docker-etiketter. Se [Nätverk](/sv/docs/networking).
+Med en Cloudflare-token täcker ett wildcard-certifikat och en DNS-post klustret. Namnrymder och forkar ärver originalets wildcard-certifikat och DNS-post, så URL:er för forkar fungerar direkt. Utan token får varje adress [ett eget certifikat](/sv/docs/networking-tls). Routern upptäcker tjänster som har annoteringar med `rediacc.*`-värden, Kubernetes motsvarighet till Docker-etiketter. Se [Nätverk](/sv/docs/networking).
 
 ## Programvara från tredje part
 

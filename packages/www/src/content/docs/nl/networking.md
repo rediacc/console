@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: nl
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Netwerken
@@ -32,7 +33,7 @@ Een container met het label `rediacc.service_port` die met `renet compose` is ge
 
 Twee soorten labels sturen de routering:
 
-- **`rediacc.*`-labels** worden automatisch toegevoegd. Een dienst die ook `rediacc.service_port` instelt, krijgt een automatische route, `{service}.{repo}.{machine}.{baseDomain}`. Een fork krijgt `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` onder het wildcardcertificaat van de bovenliggende repository, dus een fork heeft geen nieuw certificaat nodig.
+- **`rediacc.*`-labels** worden automatisch toegevoegd. Een dienst die ook `rediacc.service_port` instelt, krijgt een automatische route, `{service}.{repo}.{machine}.{baseDomain}`. Een fork krijgt `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Met een Cloudflare-token gebruikt die het wildcardcertificaat van de bovenliggende repository. Zonder token krijgt elk adres [een eigen certificaat](/nl/docs/networking-tls).
 - **`traefik.*`-labels** schrijft u in het compose-bestand voor eigen domeinen, TLS en entrypoints.
 
 Zie [Routeringslabels](/nl/docs/networking-labels) voor beide soorten.

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: sl
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Platforma Kubernetes
@@ -46,7 +47,7 @@ Naslovi URL repozitorijev Kubernetes imajo imenski prostor v skrajno levem delu,
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Imenski prostori in forki podedujejo nadomestno potrdilo (wildcard) in zapis DNS izvirnika, zato so naslovi URL forkov takoj dosegljivi. Usmerjevalnik odkrije storitve z opombami (annotations) `rediacc.*`, ki so v Kubernetes ustreznica oznak Docker. Glejte [Omrežje](/sl/docs/networking).
+Z žetonom Cloudflare gručo pokrivata eno nadomestno potrdilo in en zapis DNS. Imenski prostori in forki podedujejo nadomestno potrdilo (wildcard) in zapis DNS izvirnika, zato so naslovi URL forkov takoj dosegljivi. Brez žetona dobi vsak naslov [svoje potrdilo](/sl/docs/networking-tls). Usmerjevalnik odkrije storitve z opombami (annotations) `rediacc.*`, ki so v Kubernetes ustreznica oznak Docker. Glejte [Omrežje](/sl/docs/networking).
 
 ## Programska oprema tretjih oseb
 

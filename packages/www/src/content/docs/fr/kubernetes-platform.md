@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: fr
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Plateforme Kubernetes
@@ -47,7 +47,7 @@ Les URL des dépôts Kubernetes placent l'espace de noms dans l'étiquette la pl
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Les espaces de noms et les forks héritent du certificat générique et de l'enregistrement DNS du parent : les URL des forks sont donc actives aussitôt. Le routeur découvre les services annotés avec des valeurs `rediacc.*`, l'équivalent Kubernetes des labels Docker. Voir [Réseau](/fr/docs/networking).
+Avec un token Cloudflare, un seul certificat générique et un seul enregistrement DNS couvrent le cluster. Les espaces de noms et les forks héritent du certificat générique et de l'enregistrement DNS du parent : les URL des forks sont donc actives aussitôt. Sans token, chaque adresse obtient [son propre certificat](/fr/docs/networking-tls). Le routeur découvre les services annotés avec des valeurs `rediacc.*`, l'équivalent Kubernetes des labels Docker. Voir [Réseau](/fr/docs/networking).
 
 ## Logiciels tiers
 

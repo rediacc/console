@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: fi
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Tämä luo nimiavaruuden `shop-joseph` samaan klusteriin, kopioi kaikki taltiot ja ottaa työkuormat käyttöön. Haarauman URL toimii heti emosäilön jokerimerkkivarmenteella. Haaraumat kopioivat aina tiedot ja valmistuvat sekunneissa tietomäärästä riippumatta. URL-osoitteista kerrotaan sivulla [Verkko](/fi/docs/networking).
+Tämä luo nimiavaruuden `shop-joseph` samaan klusteriin, kopioi kaikki taltiot ja ottaa työkuormat käyttöön. Cloudflare-tunnuksen kanssa haarauman URL toimii heti emosäilön jokerimerkkivarmenteella. Haaraumat kopioivat aina tiedot ja valmistuvat sekunneissa tietomäärästä riippumatta. URL-osoitteista kerrotaan sivulla [Verkko](/fi/docs/networking).
 
 ## Haarauta tai siirrä koko klusteri
 

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: lt
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Tinklas
@@ -32,7 +33,7 @@ Su `renet compose` paleistas konteineris, turintis žymą `rediacc.service_port`
 
 Maršrutizavimą valdo dviejų lygių žymos:
 
-- **`rediacc.*` žymos** įterpiamos automatiškai. Paslauga, kuriai nustatyta ir `rediacc.service_port`, gauna automatinį maršrutą `{service}.{repo}.{machine}.{baseDomain}`. Atšaka gauna `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` su pirminės saugyklos pakaitos (wildcard) sertifikatu, todėl atšakai naujo sertifikato nereikia.
+- **`rediacc.*` žymos** įterpiamos automatiškai. Paslauga, kuriai nustatyta ir `rediacc.service_port`, gauna automatinį maršrutą `{service}.{repo}.{machine}.{baseDomain}`. Atšaka gauna `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Su Cloudflare žetonu ji naudoja pirminės saugyklos pakaitos (wildcard) sertifikatą. Be jo kiekvienas adresas gauna [atskirą sertifikatą](/lt/docs/networking-tls).
 - **`traefik.*` žymos** rašomos compose faile nuosaviems domenams, TLS ir įėjimo taškams.
 
 Apie abu lygius žr. [Maršrutizavimo žymos](/lt/docs/networking-labels).

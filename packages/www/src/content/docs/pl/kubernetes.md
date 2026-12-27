@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: pl
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Tworzy to przestrzeń nazw `shop-joseph` w tym samym klastrze, kopiuje każdy wolumin i wdraża obciążenia. Adres URL forka działa od razu z certyfikatem wildcard oryginału. Forki zawsze kopiują dane i powstają w kilka sekund, niezależnie od rozmiaru danych. Adresy URL opisuje strona [Sieć](/pl/docs/networking).
+Tworzy to przestrzeń nazw `shop-joseph` w tym samym klastrze, kopiuje każdy wolumin i wdraża obciążenia. Z tokenem Cloudflare adres URL forka działa od razu z certyfikatem wildcard oryginału. Forki zawsze kopiują dane i powstają w kilka sekund, niezależnie od rozmiaru danych. Adresy URL opisuje strona [Sieć](/pl/docs/networking).
 
 ## Sforkuj lub przenieś cały klaster
 

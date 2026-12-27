@@ -8772,7 +8772,7 @@
   {
     "id": "search-10024",
     "content": "URL služeb",
-    "body": "URL repozitářů Kubernetes mají jmenný prostor v krajní levé části názvu a cluster ve druhé: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Jmenné prostory a forky dědí zástupný certifikát a záznam DNS původního repozitáře, takže URL forků fungují okamžitě. Router vyhledává služby s anotacemi rediacc.*, což je v Kubernetes obdoba štítků Dockeru. Viz Síť.",
+    "body": "URL repozitářů Kubernetes mají jmenný prostor v krajní levé části názvu a cluster ve druhé: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork S tokenem Cloudflare pokrývá celý cluster jeden zástupný certifikát a jeden záznam DNS. Jmenné prostory a forky dědí zástupný certifikát a záznam DNS původního repozitáře, takže URL forků fungují okamžitě. Bez tokenu dostane každá adresa vlastní certifikát. Router vyhledává služby s anotacemi rediacc.*, což je v Kubernetes obdoba štítků Dockeru. Viz Síť.",
     "excerpt": "URL repozitářů Kubernetes mají jmenný prostor v krajní levé části názvu a cluster ve druhé: {service}--{repo}.{cluster}.{machine}.{base} repository {s...",
     "category": "Documentation",
     "page": "/cs/docs/kubernetes-platform",
@@ -8895,8 +8895,8 @@
   {
     "id": "search-10035",
     "content": "Fork repozitáře",
-    "body": "rdc repo fork shop --tag joseph Tím vznikne namespace shop-joseph ve stejném clusteru, zkopírují se všechny svazky a nasadí se úlohy. URL forku je ihned dostupná pod zástupným certifikátem původního repozitáře. Fork vždy kopíruje data a trvá několik sekund bez ohledu na jejich objem. Adresy URL popisuje stránka Síť.",
-    "excerpt": "rdc repo fork shop --tag joseph Tím vznikne namespace shop-joseph ve stejném clusteru, zkopírují se všechny svazky a nasadí se úlohy. URL forku je ihn...",
+    "body": "rdc repo fork shop --tag joseph Tím vznikne namespace shop-joseph ve stejném clusteru, zkopírují se všechny svazky a nasadí se úlohy. S tokenem Cloudflare je URL forku ihned dostupná pod zástupným certifikátem původního repozitáře. Fork vždy kopíruje data a trvá několik sekund bez ohledu na jejich objem. Adresy URL popisuje stránka Síť.",
+    "excerpt": "rdc repo fork shop --tag joseph Tím vznikne namespace shop-joseph ve stejném clusteru, zkopírují se všechny svazky a nasadí se úlohy. S tokenem Cloudf...",
     "category": "Documentation",
     "page": "/cs/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -10647,8 +10647,8 @@
   {
     "id": "search-10192",
     "content": "Trasy HTTPS a certifikáty",
-    "body": "Každá služba se štítkem rediacc.service_port dostane automaticky jednu trasu HTTPS. Počet tras omezuje jen strop 61 služeb na repozitář. Zástupné (wildcard) certifikáty se vydávají pro každý repozitář při prvním nasazení přes Let's Encrypt pomocí ověření DNS-01. Let's Encrypt povoluje 50 certifikátů na registrovanou doménu za týden. Protože každý repozitář dostane jeden zástupný certifikát, při vytvoření 50 nebo více repozitářů pod jednou doménou během týdne strop vyčerpáte. Forky používají certifikát původního repozitáře a kvótu nečerpají.",
-    "excerpt": "Každá služba se štítkem rediacc.service_port dostane automaticky jednu trasu HTTPS. Počet tras omezuje jen strop 61 služeb na repozitář. Zástupné (wil...",
+    "body": "Každá služba se štítkem rediacc.service_port dostane automaticky jednu trasu HTTPS. Počet tras omezuje jen strop 61 služeb na repozitář. Certifikáty pocházejí od Let's Encrypt, který povoluje 50 nových na registrovanou doménu za týden. Jak rychle se tento strop vyčerpá, závisí na tokenu Cloudflare: S tokenem dostane každý repozitář při prvním nasazení jeden zástupný certifikát a jeho forky ho používají. 50 nových repozitářů pod jednou doménou během týdne strop vyčerpá. Bez tokenu dostane každá adresa vlastní certifikát, takže nový fork si vyžádá jeden pro každou webovou službu. 50 nových adres během týdne strop vyčerpá.",
+    "excerpt": "Každá služba se štítkem rediacc.service_port dostane automaticky jednu trasu HTTPS. Počet tras omezuje jen strop 61 služeb na repozitář. Certifikáty p...",
     "category": "Documentation",
     "page": "/cs/docs/limits-networking",
     "fragment": "https-routes-and-certificates",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-10300",
     "content": "Certifikáty TLS",
-    "body": "# Certifikáty TLS Certifikáty se vydávají automaticky přes Let's Encrypt s ověřením Cloudflare DNS-01. Přihlašovací údaje se nastavují jednou pro konfiguraci a sdílejí je všechny stroje. Obnovení probíhá na stroji přibližně 30 dní před vypršením a není potřeba nic dělat.",
-    "excerpt": "# Certifikáty TLS Certifikáty se vydávají automaticky přes Let's Encrypt s ověřením Cloudflare DNS-01. Přihlašovací údaje se nastavují jednou pro konf...",
+    "body": "# Certifikáty TLS Certifikáty se vydávají automaticky přes Let's Encrypt. S tokenem Cloudflare jde o zástupné certifikáty, vydávané s ověřením DNS-01. Bez tokenu dostane každá adresa vlastní certifikát. Přihlašovací údaje se nastavují jednou pro konfiguraci a sdílejí je všechny stroje. Obnovení probíhá na stroji přibližně 30 dní před vypršením a není potřeba nic dělat.",
+    "excerpt": "# Certifikáty TLS Certifikáty se vydávají automaticky přes Let's Encrypt. S tokenem Cloudflare jde o zástupné certifikáty, vydávané s ověřením DNS-01....",
     "category": "Documentation",
     "page": "/cs/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-10301",
     "content": "Nastavte vydávání",
-    "body": "Vytvořte Cloudflare API token s oprávněním Zone:DNS:Edit pro domény, které chcete zabezpečit. Uložte ho a odešlete konfiguraci: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokenu nelze vydat zástupné certifikáty. HTTP funguje dál, HTTPS ne.",
+    "body": "Vytvořte Cloudflare API token s oprávněním Zone:DNS:Edit pro domény, které chcete zabezpečit. Uložte ho a odešlete konfiguraci: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokenu funguje HTTPS pro každou adresu, která směřuje na stroj, pokud se tam Let's Encrypt dostane na port 443. Zástupné certifikáty vydat nelze, takže každá nová adresa si vyžádá vlastní certifikát a fork si vyžádá jeden pro každou webovou službu. Let's Encrypt povoluje 50 na doménu za týden.",
     "excerpt": "Vytvořte Cloudflare API token s oprávněním Zone:DNS:Edit pro domény, které chcete zabezpečit. Uložte ho a odešlete konfiguraci: ``bash printf '%s' \"$C...",
     "category": "Documentation",
     "page": "/cs/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-10302",
     "content": "Co dostane která trasa",
-    "body": "Automatické trasy používají zástupný certifikát pro každý repozitář, *.marketing.server-1.example.com, o který se požádá při prvním rdc repo up. Forky znovu používají zástupný certifikát původního repozitáře a nikdy nevyvolají novou žádost. Trasy s vlastní doménou (rediacc.domain) používají zástupný certifikát na úrovni stroje, *.server-1.example.com. Trasám s tls.certresolver=letsencrypt se přidají zástupná jména odvozená z názvu hostitele dané trasy.",
-    "excerpt": "Automatické trasy používají zástupný certifikát pro každý repozitář, *.marketing.server-1.example.com, o který se požádá při prvním rdc repo up. Forky...",
+    "body": "S tokenem: Automatické trasy používají zástupný certifikát pro každý repozitář, *.marketing.server-1.example.com, o který se požádá při prvním rdc repo up. Forky znovu používají zástupný certifikát původního repozitáře a nikdy nevyvolají novou žádost. Trasy s vlastní doménou (rediacc.domain) používají zástupný certifikát základní domény, .example.com. Jejich druhá adresa pod strojem používá .server-1.example.com. Trasám s tls.certresolver=letsencrypt se přidají zástupná jména odvozená z názvu hostitele dané trasy. Název hostitele mimo základní doménu dostane certifikát jen pro toto jméno.",
+    "excerpt": "S tokenem: Automatické trasy používají zástupný certifikát pro každý repozitář, *.marketing.server-1.example.com, o který se požádá při prvním rdc rep...",
     "category": "Documentation",
     "page": "/cs/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-10312",
     "content": "Jak funguje směrování",
-    "body": "Reverzní proxy Traefik na každém stroji během několika sekund zachytí běžící kontejnery ze všech repozitářů, přečte jejich štítky a uplatní výsledek: směrování HTTP/HTTPS, ukončení TLS a přesměrování TCP/UDP. Kontejner se štítkem rediacc.service_port spuštěný pomocí renet compose je směrovatelný bez ruční konfigurace proxy. Aktualizace agenta Rediacc na stroji nepřeruší provoz: proxy dál obsluhuje poslední známou konfiguraci a aplikační kontejnery zůstávají nedotčené. Směrování řídí dvě úrovně štítků: Štítky rediacc.* se vkládají automaticky. Služba, která má navíc nastavený rediacc.service_port, dostane automatickou trasu {service}.{repo}.{machine}.{baseDomain}. Fork dostane {service}-fork-{tag}.{repo}.{machine}.{baseDomain} pod zástupným certifikátem původního repozitáře, takže fork nepotřebuje nový certifikát. Štítky traefik.* se zapisují do souboru compose pro vlastní domény, TLS a entrypointy. Obě úrovně popisuje stránka Směrovací štítky.",
+    "body": "Reverzní proxy Traefik na každém stroji během několika sekund zachytí běžící kontejnery ze všech repozitářů, přečte jejich štítky a uplatní výsledek: směrování HTTP/HTTPS, ukončení TLS a přesměrování TCP/UDP. Kontejner se štítkem rediacc.service_port spuštěný pomocí renet compose je směrovatelný bez ruční konfigurace proxy. Aktualizace agenta Rediacc na stroji nepřeruší provoz: proxy dál obsluhuje poslední známou konfiguraci a aplikační kontejnery zůstávají nedotčené. Směrování řídí dvě úrovně štítků: Štítky rediacc.* se vkládají automaticky. Služba, která má navíc nastavený rediacc.service_port, dostane automatickou trasu {service}.{repo}.{machine}.{baseDomain}. Fork dostane {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. S tokenem Cloudflare používá zástupný certifikát původního repozitáře. Bez tokenu dostane každá adresa vlastní certifikát. Štítky traefik.* se zapisují do souboru compose pro vlastní domény, TLS a entrypointy. Obě úrovně popisuje stránka Směrovací štítky.",
     "excerpt": "Reverzní proxy Traefik na každém stroji během několika sekund zachytí běžící kontejnery ze všech repozitářů, přečte jejich štítky a uplatní výsledek:...",
     "category": "Documentation",
     "page": "/cs/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-10648",
     "content": "Trasy",
-    "body": "Název služby v compose je první částí URL trasy. | Repozitář | URL | |------------|-----| | Původní | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Forky znovu používají zástupný certifikát původního repozitáře, takže nový certifikát nepotřebují. Vlastní domény používají štítky Traefiku a patří původnímu repozitáři, takže s forky dobře nefungují. Nastavení domény a TLS najdete na stránce Nastavení veřejného provozu. Porty jiné než HTTP přesměrujte pomocí štítků: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Název služby v compose je první částí URL trasy. | Repozitář | URL | |------------|-----| | Původní | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | S tokenem Cloudflare používají forky zástupný certifikát původního repozitáře a nový nepotřebují. Bez tokenu dostane každá adresa forku vlastní certifikát. Vlastní domény používají štítky Traefiku a patří původnímu repozitáři, takže s forky dobře nefungují. Nastavení domény a TLS najdete na stránce Nastavení veřejného provozu. Porty jiné než HTTP přesměrujte pomocí štítků: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Název služby v compose je první částí URL trasy. | Repozitář | URL | |------------|-----| | Původní | https://{service}.{repo}.{machine}.{baseDomain}...",
     "category": "Documentation",
     "page": "/cs/docs/rules-of-rediacc-networking",

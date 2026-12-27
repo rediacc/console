@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: nl
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Dit maakt de namespace `shop-joseph` aan in hetzelfde cluster, kopieert alle volumes en deployt de workloads. De URL van de fork is direct bereikbaar onder het wildcardcertificaat van de bovenliggende repository. Forks kopiëren altijd de gegevens en duren enkele seconden, hoe groot de gegevens ook zijn. Zie [Netwerken](/nl/docs/networking) voor URL's.
+Dit maakt de namespace `shop-joseph` aan in hetzelfde cluster, kopieert alle volumes en deployt de workloads. Met een Cloudflare-token is de URL van de fork direct bereikbaar onder het wildcardcertificaat van de bovenliggende repository. Forks kopiëren altijd de gegevens en duren enkele seconden, hoe groot de gegevens ook zijn. Zie [Netwerken](/nl/docs/networking) voor URL's.
 
 ## Een heel cluster forken of verplaatsen
 

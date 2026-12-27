@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: id
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Platform Kubernetes
@@ -46,7 +47,7 @@ URL repositori Kubernetes meletakkan namespace di label paling kiri dan klaster 
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Namespace dan fork mewarisi sertifikat wildcard dan catatan DNS induknya, sehingga URL fork langsung aktif. Router menemukan layanan yang diberi anotasi nilai `rediacc.*`, padanan label Docker di Kubernetes. Lihat [Jaringan](/id/docs/networking).
+Dengan token Cloudflare, satu sertifikat wildcard dan satu catatan DNS mencakup klaster. Namespace dan fork mewarisi sertifikat wildcard dan catatan DNS induknya, sehingga URL fork langsung aktif. Tanpa token, setiap alamat mendapat [sertifikatnya sendiri](/id/docs/networking-tls). Router menemukan layanan yang diberi anotasi nilai `rediacc.*`, padanan label Docker di Kubernetes. Lihat [Jaringan](/id/docs/networking).
 
 ## Perangkat lunak pihak ketiga
 

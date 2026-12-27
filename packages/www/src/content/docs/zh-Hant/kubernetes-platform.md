@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: zh-Hant
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes 平台
@@ -46,7 +47,7 @@ Kubernetes 儲存庫的 URL 將命名空間放在最左側標籤，叢集放在�
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-命名空間與分叉沿用父儲存庫的萬用字元憑證與 DNS 紀錄，因此分叉的 URL 立即可用。路由器會探索以 `rediacc.*` 值註記的服務，這是 Docker 標籤在 Kubernetes 上的對應做法。請參閱[網路](/zh-Hant/docs/networking)。
+有 Cloudflare 權杖時，一張萬用字元憑證與一筆 DNS 紀錄即可涵蓋整個叢集。命名空間與分叉沿用父儲存庫的萬用字元憑證與 DNS 紀錄，因此分叉的 URL 立即可用。沒有權杖時，每個網址都會取得[自己的憑證](/zh-Hant/docs/networking-tls)。路由器會探索以 `rediacc.*` 值註記的服務，這是 Docker 標籤在 Kubernetes 上的對應做法。請參閱[網路](/zh-Hant/docs/networking)。
 
 ## 第三方軟體
 

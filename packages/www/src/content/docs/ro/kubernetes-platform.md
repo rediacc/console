@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: ro
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Platforma Kubernetes
@@ -46,7 +47,7 @@ URL-urile depozitelor Kubernetes pun spațiul de nume în prima etichetă din st
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Spațiile de nume și forkurile moștenesc certificatul wildcard și înregistrarea DNS ale părintelui, așa că URL-urile forkurilor sunt active imediat. Routerul descoperă serviciile adnotate cu valori `rediacc.*`, echivalentul Kubernetes al etichetelor Docker. Consultați [Rețea](/ro/docs/networking).
+Cu un token Cloudflare, un singur certificat wildcard și o singură înregistrare DNS acoperă clusterul. Spațiile de nume și forkurile moștenesc certificatul wildcard și înregistrarea DNS ale părintelui, așa că URL-urile forkurilor sunt active imediat. Fără token, fiecare adresă primește [un certificat propriu](/ro/docs/networking-tls). Routerul descoperă serviciile adnotate cu valori `rediacc.*`, echivalentul Kubernetes al etichetelor Docker. Consultați [Rețea](/ro/docs/networking).
 
 ## Software terț
 

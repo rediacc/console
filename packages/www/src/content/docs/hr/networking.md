@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: hr
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Umrežavanje
@@ -32,7 +33,7 @@ Do spremnika s oznakom `rediacc.service_port` koji je pokrenut naredbom `renet c
 
 Usmjeravanjem upravljaju dvije razine oznaka:
 
-- **Oznake `rediacc.*`** dodaju se automatski. Usluga koja ima i oznaku `rediacc.service_port` dobiva automatsku rutu, `{service}.{repo}.{machine}.{baseDomain}`. Fork dobiva `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` pod zamjenskim certifikatom izvornika, pa forku ne treba novi certifikat.
+- **Oznake `rediacc.*`** dodaju se automatski. Usluga koja ima i oznaku `rediacc.service_port` dobiva automatsku rutu, `{service}.{repo}.{machine}.{baseDomain}`. Fork dobiva `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Uz Cloudflare token koristi zamjenski certifikat izvornika. Bez tokena svaka adresa dobiva [vlastiti certifikat](/hr/docs/networking-tls).
 - **Oznake `traefik.*`** pišu se u compose datoteci za vlastite domene, TLS i ulazne točke.
 
 Obje razine opisane su na stranici [Oznake za usmjeravanje](/hr/docs/networking-labels).

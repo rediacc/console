@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: hr
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Portovi, rute i certifikati
@@ -48,7 +49,10 @@ Portove baza podataka i predmemorija nemojte izlagati prema van. Web-usluge kori
 
 Svaka usluga s oznakom `rediacc.service_port` automatski dobiva jednu HTTPS rutu. Broj ruta ograničen je samo gornjom granicom od 61 usluge po repozitoriju.
 
-Zamjenski (wildcard) certifikati izdaju se po repozitoriju pri prvom postavljanju putem servisa Let's Encrypt, uz provjeru DNS-01. Let's Encrypt dopušta 50 certifikata po registriranoj domeni tjedno. Budući da svaki repozitorij dobiva jedan zamjenski certifikat, granica se dosegne ako u tjedan dana pod jednom domenom stvorite 50 ili više repozitorija. Forkovi koriste certifikat svog izvornika i ne troše kvotu.
+Certifikati dolaze od servisa Let's Encrypt, koji dopušta 50 novih po registriranoj domeni tjedno. Koliko se brzo dosegne ta granica ovisi o [Cloudflare tokenu](/hr/docs/networking-tls#configure-issuance):
+
+- **Uz token** svaki repozitorij dobiva jedan zamjenski (wildcard) certifikat pri prvom postavljanju, a koriste ga i njegovi forkovi. Granica se dosegne s 50 novih repozitorija pod jednom domenom u tjedan dana.
+- **Bez tokena** svaka adresa dobiva vlastiti certifikat, pa novi fork traži po jedan za svaku web uslugu. Granica se dosegne s 50 novih adresa u tjedan dana.
 
 ## Povezano
 

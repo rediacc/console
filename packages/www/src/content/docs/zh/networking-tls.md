@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: zh
-sourceHash: "e4f19b9d0ef98f0e"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS 证书
 
-证书通过 Let's Encrypt 配合 Cloudflare DNS-01 验证自动签发。凭证只需为每个配置设置一次，所有机器共用。续期在机器上于到期前约 30 天进行，无需任何操作。
+证书通过 Let's Encrypt 自动签发。有 Cloudflare 令牌时，签发的是通配符证书，使用 DNS-01 验证。没有令牌时，每个地址都获得自己的证书。凭证只需为每个配置设置一次，所有机器共用。续期在机器上于到期前约 30 天进行，无需任何操作。
 
 ## 配置签发
 
@@ -26,14 +26,16 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
    rdc machine infra push server-1
    ```
 
-没有该令牌，就无法签发通配符证书。HTTP 仍然可用，HTTPS 则不可用。
+没有该令牌时，只要 Let's Encrypt 能访问机器的 443 端口，指向该机器的每个地址都可以使用 HTTPS。通配符证书无法签发，因此每个新地址都要申请自己的证书，分叉则为每个 Web 服务申请一份。Let's Encrypt 允许[每个域名每周 50 份](/zh/docs/limits-networking#https-routes-and-certificates)。
 
 ## 每种路由得到什么
 
+有令牌时：
+
 - **自动路由**为每个仓库使用一个通配符 `*.marketing.server-1.example.com`，在第一次 `rdc repo up` 时申请。
 - **分叉**重用父级的通配符，不会触发新的申请。
-- **自定义域名路由**（`rediacc.domain`）使用机器级别的通配符 `*.server-1.example.com`。
-- **带有 `tls.certresolver=letsencrypt` 的路由**会根据路由的主机名添加通配符名称。
+- **自定义域名路由**（`rediacc.domain`）使用基础域名的通配符 `*.example.com`。它们在机器下的第二个地址使用 `*.server-1.example.com`。
+- **带有 `tls.certresolver=letsencrypt` 的路由**会根据路由的主机名添加通配符名称。基础域名之外的主机名会获得只用于该名称的证书。
 
 ## 在容器内使用证书
 

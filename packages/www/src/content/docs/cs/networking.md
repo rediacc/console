@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: cs
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Síť
@@ -32,7 +33,7 @@ Kontejner se štítkem `rediacc.service_port` spuštěný pomocí `renet compose
 
 Směrování řídí dvě úrovně štítků:
 
-- **Štítky `rediacc.*`** se vkládají automaticky. Služba, která má navíc nastavený `rediacc.service_port`, dostane automatickou trasu `{service}.{repo}.{machine}.{baseDomain}`. Fork dostane `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` pod zástupným certifikátem původního repozitáře, takže fork nepotřebuje nový certifikát.
+- **Štítky `rediacc.*`** se vkládají automaticky. Služba, která má navíc nastavený `rediacc.service_port`, dostane automatickou trasu `{service}.{repo}.{machine}.{baseDomain}`. Fork dostane `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. S tokenem Cloudflare používá zástupný certifikát původního repozitáře. Bez tokenu dostane každá adresa [vlastní certifikát](/cs/docs/networking-tls).
 - **Štítky `traefik.*`** se zapisují do souboru compose pro vlastní domény, TLS a entrypointy.
 
 Obě úrovně popisuje stránka [Směrovací štítky](/cs/docs/networking-labels).

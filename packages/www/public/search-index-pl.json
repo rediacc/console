@@ -8772,7 +8772,7 @@
   {
     "id": "search-48364",
     "content": "Adresy URL usług",
-    "body": "Adresy URL repozytoriów Kubernetes umieszczają przestrzeń nazw w pierwszej etykiecie od lewej, a klaster w drugiej: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Przestrzenie nazw i forki dziedziczą certyfikat wildcard i rekord DNS oryginału, więc adresy URL forków działają od razu. Router wykrywa usługi z adnotacjami rediacc.*, które są odpowiednikiem etykiet Docker w Kubernetes. Zobacz Sieć.",
+    "body": "Adresy URL repozytoriów Kubernetes umieszczają przestrzeń nazw w pierwszej etykiecie od lewej, a klaster w drugiej: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Z tokenem Cloudflare jeden certyfikat wildcard i jeden rekord DNS obejmują cały klaster. Przestrzenie nazw i forki dziedziczą certyfikat wildcard i rekord DNS oryginału, więc adresy URL forków działają od razu. Bez tokena każdy adres dostaje własny certyfikat. Router wykrywa usługi z adnotacjami rediacc.*, które są odpowiednikiem etykiet Docker w Kubernetes. Zobacz Sieć.",
     "excerpt": "Adresy URL repozytoriów Kubernetes umieszczają przestrzeń nazw w pierwszej etykiecie od lewej, a klaster w drugiej: {service}--{repo}.{cluster}.{machi...",
     "category": "Documentation",
     "page": "/pl/docs/kubernetes-platform",
@@ -8895,8 +8895,8 @@
   {
     "id": "search-48375",
     "content": "Sforkuj repozytorium",
-    "body": "rdc repo fork shop --tag joseph Tworzy to przestrzeń nazw shop-joseph w tym samym klastrze, kopiuje każdy wolumin i wdraża obciążenia. Adres URL forka działa od razu z certyfikatem wildcard oryginału. Forki zawsze kopiują dane i powstają w kilka sekund, niezależnie od rozmiaru danych. Adresy URL opisuje strona Sieć.",
-    "excerpt": "rdc repo fork shop --tag joseph Tworzy to przestrzeń nazw shop-joseph w tym samym klastrze, kopiuje każdy wolumin i wdraża obciążenia. Adres URL forka...",
+    "body": "rdc repo fork shop --tag joseph Tworzy to przestrzeń nazw shop-joseph w tym samym klastrze, kopiuje każdy wolumin i wdraża obciążenia. Z tokenem Cloudflare adres URL forka działa od razu z certyfikatem wildcard oryginału. Forki zawsze kopiują dane i powstają w kilka sekund, niezależnie od rozmiaru danych. Adresy URL opisuje strona Sieć.",
+    "excerpt": "rdc repo fork shop --tag joseph Tworzy to przestrzeń nazw shop-joseph w tym samym klastrze, kopiuje każdy wolumin i wdraża obciążenia. Z tokenem Cloud...",
     "category": "Documentation",
     "page": "/pl/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -10647,7 +10647,7 @@
   {
     "id": "search-48532",
     "content": "Trasy HTTPS i certyfikaty",
-    "body": "Każda usługa z etykietą rediacc.service_port otrzymuje automatycznie jedną trasę HTTPS. Liczbę tras ogranicza tylko limit 61 usług na repozytorium. Certyfikaty wildcard są wystawiane dla każdego repozytorium przy pierwszym wdrożeniu przez Let's Encrypt, z użyciem weryfikacji DNS-01. Let's Encrypt pozwala na 50 certyfikatów na zarejestrowaną domenę tygodniowo. Każde repozytorium otrzymuje jeden certyfikat wildcard, więc utworzenie 50 lub więcej repozytoriów pod jedną domeną w ciągu tygodnia wyczerpuje limit. Forki używają certyfikatu oryginału i nie zużywają limitu.",
+    "body": "Każda usługa z etykietą rediacc.service_port otrzymuje automatycznie jedną trasę HTTPS. Liczbę tras ogranicza tylko limit 61 usług na repozytorium. Certyfikaty pochodzą z Let's Encrypt, który pozwala na 50 nowych na zarejestrowaną domenę tygodniowo. To, jak szybko ten limit się wyczerpie, zależy od tokena Cloudflare: Z tokenem każde repozytorium dostaje jeden certyfikat wildcard przy pierwszym wdrożeniu, a jego forki z niego korzystają. 50 nowych repozytoriów pod jedną domeną w ciągu tygodnia wyczerpuje limit. Bez tokena każdy adres dostaje własny certyfikat, więc nowy fork prosi o jeden dla każdej usługi webowej. 50 nowych adresów w ciągu tygodnia wyczerpuje limit.",
     "excerpt": "Każda usługa z etykietą rediacc.service_port otrzymuje automatycznie jedną trasę HTTPS. Liczbę tras ogranicza tylko limit 61 usług na repozytorium. Ce...",
     "category": "Documentation",
     "page": "/pl/docs/limits-networking",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-48640",
     "content": "Certyfikaty TLS",
-    "body": "# Certyfikaty TLS Certyfikaty są wystawiane automatycznie przez Let's Encrypt z weryfikacją DNS-01 w Cloudflare. Dane uwierzytelniające ustawia się raz na konfigurację i są wspólne dla wszystkich maszyn. Odnawianie odbywa się na maszynie około 30 dni przed wygaśnięciem i nie wymaga żadnych działań.",
-    "excerpt": "# Certyfikaty TLS Certyfikaty są wystawiane automatycznie przez Let's Encrypt z weryfikacją DNS-01 w Cloudflare. Dane uwierzytelniające ustawia się ra...",
+    "body": "# Certyfikaty TLS Certyfikaty są wystawiane automatycznie przez Let's Encrypt. Z tokenem Cloudflare są to certyfikaty wildcard, wystawiane z weryfikacją DNS-01. Bez tokena każdy adres dostaje własny certyfikat. Dane uwierzytelniające ustawia się raz na konfigurację i są wspólne dla wszystkich maszyn. Odnawianie odbywa się na maszynie około 30 dni przed wygaśnięciem i nie wymaga żadnych działań.",
+    "excerpt": "# Certyfikaty TLS Certyfikaty są wystawiane automatycznie przez Let's Encrypt. Z tokenem Cloudflare są to certyfikaty wildcard, wystawiane z weryfikac...",
     "category": "Documentation",
     "page": "/pl/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-48641",
     "content": "Skonfiguruj wystawianie",
-    "body": "Utwórz token API Cloudflare z uprawnieniem Zone:DNS:Edit dla domen, które chcesz zabezpieczyć. Zapisz go i wyślij konfigurację: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokena nie da się wystawić certyfikatów wildcard. HTTP nadal działa, a HTTPS nie.",
+    "body": "Utwórz token API Cloudflare z uprawnieniem Zone:DNS:Edit dla domen, które chcesz zabezpieczyć. Zapisz go i wyślij konfigurację: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokena HTTPS działa dla każdego adresu wskazującego na maszynę, o ile Let's Encrypt może tam dotrzeć do portu 443. Certyfikatów wildcard nie da się wystawić, więc każdy nowy adres prosi o własny certyfikat, a fork prosi o jeden dla każdej usługi webowej. Let's Encrypt pozwala na 50 na domenę tygodniowo.",
     "excerpt": "Utwórz token API Cloudflare z uprawnieniem Zone:DNS:Edit dla domen, które chcesz zabezpieczyć. Zapisz go i wyślij konfigurację: ``bash printf '%s' \"$C...",
     "category": "Documentation",
     "page": "/pl/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-48642",
     "content": "Co dostaje każda trasa",
-    "body": "Trasy automatyczne używają certyfikatu wildcard dla repozytorium, *.marketing.server-1.example.com, wystawianego przy pierwszym rdc repo up. Forki używają certyfikatu wildcard oryginału i nigdy nie wymagają nowego. Trasy z własną domeną (rediacc.domain) używają certyfikatu wildcard na poziomie maszyny, *.server-1.example.com. Trasy z tls.certresolver=letsencrypt dostają nazwy wildcard dodane na podstawie nazwy hosta trasy.",
-    "excerpt": "Trasy automatyczne używają certyfikatu wildcard dla repozytorium, *.marketing.server-1.example.com, wystawianego przy pierwszym rdc repo up. Forki uży...",
+    "body": "Z tokenem: Trasy automatyczne używają certyfikatu wildcard dla repozytorium, *.marketing.server-1.example.com, wystawianego przy pierwszym rdc repo up. Forki używają certyfikatu wildcard oryginału i nigdy nie wymagają nowego. Trasy z własną domeną (rediacc.domain) używają certyfikatu wildcard domeny bazowej, .example.com. Ich drugi adres pod maszyną używa .server-1.example.com. Trasy z tls.certresolver=letsencrypt dostają nazwy wildcard dodane na podstawie nazwy hosta trasy. Nazwa hosta spoza domeny bazowej dostaje certyfikat tylko dla tej nazwy.",
+    "excerpt": "Z tokenem: Trasy automatyczne używają certyfikatu wildcard dla repozytorium, *.marketing.server-1.example.com, wystawianego przy pierwszym rdc repo up...",
     "category": "Documentation",
     "page": "/pl/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-48652",
     "content": "Jak działa routing",
-    "body": "Reverse proxy Traefik na każdej maszynie w ciągu kilku sekund wychwytuje działające kontenery ze wszystkich repozytoriów, czyta ich etykiety i stosuje wynik: routing HTTP/HTTPS, terminację TLS i przekazywanie TCP/UDP. Kontener z etykietą rediacc.service_port uruchomiony przez renet compose jest osiągalny przez proxy bez jego ręcznej konfiguracji. Aktualizacja agenta Rediacc na maszynie nie przerywa ruchu: proxy nadal działa według ostatniej znanej konfiguracji, a kontenery aplikacji pozostają nietknięte. Routingiem sterują dwa poziomy etykiet: Etykiety rediacc.* są wstrzykiwane automatycznie. Usługa, która ustawia też rediacc.service_port, dostaje trasę automatyczną, {service}.{repo}.{machine}.{baseDomain}. Fork dostaje {service}-fork-{tag}.{repo}.{machine}.{baseDomain} pod certyfikatem wildcard oryginału, więc nie potrzebuje nowego certyfikatu. Etykiety traefik.* zapisuje się w pliku compose dla własnych domen, TLS i entrypointów. Oba poziomy opisują Etykiety routingu.",
+    "body": "Reverse proxy Traefik na każdej maszynie w ciągu kilku sekund wychwytuje działające kontenery ze wszystkich repozytoriów, czyta ich etykiety i stosuje wynik: routing HTTP/HTTPS, terminację TLS i przekazywanie TCP/UDP. Kontener z etykietą rediacc.service_port uruchomiony przez renet compose jest osiągalny przez proxy bez jego ręcznej konfiguracji. Aktualizacja agenta Rediacc na maszynie nie przerywa ruchu: proxy nadal działa według ostatniej znanej konfiguracji, a kontenery aplikacji pozostają nietknięte. Routingiem sterują dwa poziomy etykiet: Etykiety rediacc.* są wstrzykiwane automatycznie. Usługa, która ustawia też rediacc.service_port, dostaje trasę automatyczną, {service}.{repo}.{machine}.{baseDomain}. Fork dostaje {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Z tokenem Cloudflare używa certyfikatu wildcard oryginału. Bez tokena każdy adres dostaje własny certyfikat. Etykiety traefik.* zapisuje się w pliku compose dla własnych domen, TLS i entrypointów. Oba poziomy opisują Etykiety routingu.",
     "excerpt": "Reverse proxy Traefik na każdej maszynie w ciągu kilku sekund wychwytuje działające kontenery ze wszystkich repozytoriów, czyta ich etykiety i stosuje...",
     "category": "Documentation",
     "page": "/pl/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-48988",
     "content": "Trasy",
-    "body": "Nazwa usługi z compose to pierwsza część adresu URL trasy. | Repozytorium | URL | |------------|-----| | Oryginał | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Forki korzystają z certyfikatu wildcard oryginału, więc nie potrzebują nowego. Domeny niestandardowe korzystają z etykiet Traefik i należą do oryginalnego repozytorium, więc nie działają z forkami. Konfigurację domen i TLS opisuje Konfiguracja ruchu publicznego. Porty inne niż HTTP przekierowuj etykietami: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Nazwa usługi z compose to pierwsza część adresu URL trasy. | Repozytorium | URL | |------------|-----| | Oryginał | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Z tokenem Cloudflare forki korzystają z certyfikatu wildcard oryginału i nie potrzebują nowego. Bez tokena każdy adres forka dostaje własny certyfikat. Domeny niestandardowe korzystają z etykiet Traefik i należą do oryginalnego repozytorium, więc nie działają z forkami. Konfigurację domen i TLS opisuje Konfiguracja ruchu publicznego. Porty inne niż HTTP przekierowuj etykietami: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Nazwa usługi z compose to pierwsza część adresu URL trasy. | Repozytorium | URL | |------------|-----| | Oryginał | https://{service}.{repo}.{machine}...",
     "category": "Documentation",
     "page": "/pl/docs/rules-of-rediacc-networking",

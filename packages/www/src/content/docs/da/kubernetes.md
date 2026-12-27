@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: da
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Det opretter namespacet `shop-joseph` i den samme klynge, kopierer alle volumener og udruller workloads. Forkens URL er aktiv med det samme under det overordnede repositorys wildcard-certifikat. Forks kopierer altid data og tager få sekunder, uanset datamængden. Se [Netværk](/da/docs/networking) om URL'er.
+Det opretter namespacet `shop-joseph` i den samme klynge, kopierer alle volumener og udruller workloads. Med et Cloudflare-token er forkens URL aktiv med det samme under det overordnede repositorys wildcard-certifikat. Forks kopierer altid data og tager få sekunder, uanset datamængden. Se [Netværk](/da/docs/networking) om URL'er.
 
 ## Fork eller flyt en hel klynge
 

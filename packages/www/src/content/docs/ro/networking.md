@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ro
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Rețea
@@ -32,7 +33,7 @@ Un container cu eticheta `rediacc.service_port`, pornit cu `renet compose`, devi
 
 Rutarea este controlată de două niveluri de etichete:
 
-- **Etichetele `rediacc.*`** sunt injectate automat. Un serviciu care setează și `rediacc.service_port` primește o rută automată, `{service}.{repo}.{machine}.{baseDomain}`. Un fork primește `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` sub certificatul wildcard al depozitului părinte, așa că un fork nu are nevoie de un certificat nou.
+- **Etichetele `rediacc.*`** sunt injectate automat. Un serviciu care setează și `rediacc.service_port` primește o rută automată, `{service}.{repo}.{machine}.{baseDomain}`. Un fork primește `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Cu un token Cloudflare, folosește certificatul wildcard al depozitului părinte. Fără token, fiecare adresă primește [un certificat propriu](/ro/docs/networking-tls).
 - **Etichetele `traefik.*`** se scriu în fișierul compose pentru domenii personalizate, TLS și entrypoint-uri.
 
 Consultați [Etichete de rutare](/ro/docs/networking-labels) pentru ambele niveluri.

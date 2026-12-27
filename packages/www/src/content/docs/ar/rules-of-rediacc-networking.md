@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ar
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # قواعد الشبكات
@@ -39,7 +39,7 @@ sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 | الأصلي | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | النسخة المتفرعة | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-تعيد النسخ المتفرعة استخدام شهادة النطاق العام للأصل، فلا تحتاج إلى شهادة جديدة. وتستخدم النطاقات المخصصة تسميات Traefik وتنتمي إلى المستودع الأصلي، فلا تلائم النسخ المتفرعة. إعداد النطاق وTLS في [إعداد الترافيك العام](/ar/docs/setup-infrastructure).
+مع رمز Cloudflare، تستخدم النسخ المتفرعة شهادة النطاق العام للأصل ولا تحتاج إلى شهادة جديدة. وبدون الرمز يحصل كل عنوان لنسخة متفرعة على [شهادة خاصة به](/ar/docs/networking-tls). وتستخدم النطاقات المخصصة تسميات Traefik وتنتمي إلى المستودع الأصلي، فلا تلائم النسخ المتفرعة. إعداد النطاق وTLS في [إعداد الترافيك العام](/ar/docs/setup-infrastructure).
 
 حوّل المنافذ غير HTTP بتسميات:
 

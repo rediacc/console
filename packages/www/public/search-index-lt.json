@@ -8772,7 +8772,7 @@
   {
     "id": "search-41974",
     "content": "Paslaugų URL",
-    "body": "Kubernetes saugyklų URL adresuose kairiausia žyma yra vardų sritis, o antroji klasteris: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Vardų sritys ir atšakos paveldi pirminės saugyklos pakaitos (wildcard) sertifikatą ir DNS įrašą, todėl atšakų URL veikia iš karto. Maršrutizatorius aptinka paslaugas su rediacc.* anotacijomis, kurios Kubernetes atitinka Docker žymas. Žr. Tinklas.",
+    "body": "Kubernetes saugyklų URL adresuose kairiausia žyma yra vardų sritis, o antroji klasteris: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Su Cloudflare žetonu visam klasteriui pakanka vieno pakaitos (wildcard) sertifikato ir vieno DNS įrašo. Vardų sritys ir atšakos paveldi pirminės saugyklos pakaitos (wildcard) sertifikatą ir DNS įrašą, todėl atšakų URL veikia iš karto. Be žetono kiekvienas adresas gauna atskirą sertifikatą. Maršrutizatorius aptinka paslaugas su rediacc.* anotacijomis, kurios Kubernetes atitinka Docker žymas. Žr. Tinklas.",
     "excerpt": "Kubernetes saugyklų URL adresuose kairiausia žyma yra vardų sritis, o antroji klasteris: {service}--{repo}.{cluster}.{machine}.{base} repository {serv...",
     "category": "Documentation",
     "page": "/lt/docs/kubernetes-platform",
@@ -8895,7 +8895,7 @@
   {
     "id": "search-41985",
     "content": "Saugyklos atšaka",
-    "body": "rdc repo fork shop --tag joseph Ši komanda tame pačiame klasteryje sukuria vardų sritį shop-joseph, nukopijuoja visus tomus ir įdiegia darbo krūvius. Atšakos URL iškart veikia su pirminės saugyklos pakaitos (wildcard) sertifikatu. Atšakos visada nukopijuoja duomenis ir sukuriamos per kelias sekundes, kad ir kiek būtų duomenų. Apie URL žr. Tinklas.",
+    "body": "rdc repo fork shop --tag joseph Ši komanda tame pačiame klasteryje sukuria vardų sritį shop-joseph, nukopijuoja visus tomus ir įdiegia darbo krūvius. Su Cloudflare žetonu atšakos URL iškart veikia su pirminės saugyklos pakaitos (wildcard) sertifikatu. Atšakos visada nukopijuoja duomenis ir sukuriamos per kelias sekundes, kad ir kiek būtų duomenų. Apie URL žr. Tinklas.",
     "excerpt": "rdc repo fork shop --tag joseph Ši komanda tame pačiame klasteryje sukuria vardų sritį shop-joseph, nukopijuoja visus tomus ir įdiegia darbo krūvius....",
     "category": "Documentation",
     "page": "/lt/docs/kubernetes",
@@ -10647,8 +10647,8 @@
   {
     "id": "search-42142",
     "content": "HTTPS maršrutai ir sertifikatai",
-    "body": "Kiekviena paslauga su žyma rediacc.service_port automatiškai gauna vieną HTTPS maršrutą. Maršrutų skaičių riboja tik saugyklos 61 paslaugos riba. Pakaitos (wildcard) sertifikatai išduodami kiekvienai saugyklai pirmo diegimo metu per Let's Encrypt, naudojant DNS-01 patikrą. Let's Encrypt leidžia 50 sertifikatų registruotam domenui per savaitę. Kadangi kiekviena saugykla gauna vieną pakaitos sertifikatą, per savaitę viename domene sukūrus 50 ar daugiau saugyklų, ši riba pasiekiama. Atšakos pakartotinai naudoja pirminės saugyklos sertifikatą ir kvotos nenaudoja.",
-    "excerpt": "Kiekviena paslauga su žyma rediacc.service_port automatiškai gauna vieną HTTPS maršrutą. Maršrutų skaičių riboja tik saugyklos 61 paslaugos riba. Paka...",
+    "body": "Kiekviena paslauga su žyma rediacc.service_port automatiškai gauna vieną HTTPS maršrutą. Maršrutų skaičių riboja tik saugyklos 61 paslaugos riba. Sertifikatus išduoda Let's Encrypt, kuri leidžia 50 naujų sertifikatų registruotam domenui per savaitę. Kaip greitai ši riba pasiekiama, priklauso nuo Cloudflare žetono: Su žetonu kiekviena saugykla per pirmą diegimą gauna vieną pakaitos sertifikatą, ir jį naudoja jos atšakos. Riba pasiekiama, kai per savaitę viename domene sukuriama 50 naujų saugyklų. Be žetono kiekvienas adresas gauna atskirą sertifikatą, todėl nauja atšaka prašo po vieną kiekvienai žiniatinklio paslaugai. Riba pasiekiama, kai per savaitę atsiranda 50 naujų adresų.",
+    "excerpt": "Kiekviena paslauga su žyma rediacc.service_port automatiškai gauna vieną HTTPS maršrutą. Maršrutų skaičių riboja tik saugyklos 61 paslaugos riba. Sert...",
     "category": "Documentation",
     "page": "/lt/docs/limits-networking",
     "fragment": "https-routes-and-certificates",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-42250",
     "content": "TLS sertifikatai",
-    "body": "# TLS sertifikatai Sertifikatai automatiškai išduodami per Let's Encrypt, naudojant Cloudflare DNS-01 patikrą. Prisijungimo duomenys nustatomi vieną kartą konfigūracijoje ir bendri visiems įrenginiams. Įrenginys atnaujina sertifikatą apie 30 dienų iki galiojimo pabaigos, ir nieko daryti nereikia.",
-    "excerpt": "# TLS sertifikatai Sertifikatai automatiškai išduodami per Let's Encrypt, naudojant Cloudflare DNS-01 patikrą. Prisijungimo duomenys nustatomi vieną k...",
+    "body": "# TLS sertifikatai Sertifikatai automatiškai išduodami per Let's Encrypt. Su Cloudflare žetonu tai pakaitos (wildcard) sertifikatai, išduodami naudojant DNS-01 patikrą. Be jo kiekvienas adresas gauna atskirą sertifikatą. Prisijungimo duomenys nustatomi vieną kartą konfigūracijoje ir bendri visiems įrenginiams. Įrenginys atnaujina sertifikatą apie 30 dienų iki galiojimo pabaigos, ir nieko daryti nereikia.",
+    "excerpt": "# TLS sertifikatai Sertifikatai automatiškai išduodami per Let's Encrypt. Su Cloudflare žetonu tai pakaitos (wildcard) sertifikatai, išduodami naudoja...",
     "category": "Documentation",
     "page": "/lt/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-42251",
     "content": "Išdavimo konfigūravimas",
-    "body": "Sukurkite Cloudflare API žetoną su Zone:DNS:Edit teise domenams, kuriuos norite apsaugoti. Įrašykite jį ir nusiųskite konfigūraciją: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Be žetono pakaitos (wildcard) sertifikatų išduoti negalima. HTTP veikia toliau, o HTTPS neveikia.",
+    "body": "Sukurkite Cloudflare API žetoną su Zone:DNS:Edit teise domenams, kuriuos norite apsaugoti. Įrašykite jį ir nusiųskite konfigūraciją: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Be žetono HTTPS veikia kiekvienu adresu, kuris nukreiptas į įrenginį, jei Let's Encrypt gali pasiekti jo 443 prievadą. Pakaitos (wildcard) sertifikatų išduoti negalima, todėl kiekvienas naujas adresas prašo atskiro sertifikato, o atšaka prašo po vieną kiekvienai žiniatinklio paslaugai. Let's Encrypt leidžia 50 sertifikatų vienam domenui per savaitę.",
     "excerpt": "Sukurkite Cloudflare API žetoną su Zone:DNS:Edit teise domenams, kuriuos norite apsaugoti. Įrašykite jį ir nusiųskite konfigūraciją: ``bash printf '%s...",
     "category": "Documentation",
     "page": "/lt/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-42252",
     "content": "Ką gauna kiekvienas maršrutas",
-    "body": "Automatiniai maršrutai naudoja po vieną pakaitos sertifikatą kiekvienai saugyklai, *.marketing.server-1.example.com, kurio paprašoma pirmą kartą vykdant rdc repo up. Atšakos pakartotinai naudoja pirminės saugyklos pakaitos sertifikatą ir niekada nesukelia naujos užklausos. Nuosavų domenų maršrutai (rediacc.domain) naudoja įrenginio lygio pakaitos sertifikatą, *.server-1.example.com. Maršrutams su tls.certresolver=letsencrypt iš maršruto serverio vardo pridedami pakaitos vardai.",
-    "excerpt": "Automatiniai maršrutai naudoja po vieną pakaitos sertifikatą kiekvienai saugyklai, *.marketing.server-1.example.com, kurio paprašoma pirmą kartą vykda...",
+    "body": "Su žetonu: Automatiniai maršrutai naudoja po vieną pakaitos sertifikatą kiekvienai saugyklai, *.marketing.server-1.example.com, kurio paprašoma pirmą kartą vykdant rdc repo up. Atšakos pakartotinai naudoja pirminės saugyklos pakaitos sertifikatą ir niekada nesukelia naujos užklausos. Nuosavų domenų maršrutai (rediacc.domain) naudoja bazinio domeno pakaitos sertifikatą, .example.com. Antrasis jų adresas po įrenginiu naudoja .server-1.example.com. Maršrutams su tls.certresolver=letsencrypt iš maršruto serverio vardo pridedami pakaitos vardai. Serverio vardas, nepriklausantis baziniam domenui, gauna sertifikatą tik tam vardui.",
+    "excerpt": "Su žetonu: Automatiniai maršrutai naudoja po vieną pakaitos sertifikatą kiekvienai saugyklai, *.marketing.server-1.example.com, kurio paprašoma pirmą...",
     "category": "Documentation",
     "page": "/lt/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-42262",
     "content": "Kaip veikia maršrutizavimas",
-    "body": "Kiekviename įrenginyje veikiantis Traefik atvirkštinis tarpinis serveris per kelias sekundes aptinka veikiančius visų saugyklų konteinerius, perskaito jų žymas ir pritaiko rezultatą: HTTP/HTTPS maršrutizavimą, TLS užbaigimą ir TCP/UDP persiuntimą. Su renet compose paleistas konteineris, turintis žymą rediacc.service_port, tampa pasiekiamas be rankinio tarpinio serverio konfigūravimo. Atnaujinant Rediacc agentą įrenginyje srautas nenutrūksta: tarpinis serveris toliau aptarnauja pagal paskutinę žinomą konfigūraciją, o programų konteineriai lieka nepaliesti. Maršrutizavimą valdo dviejų lygių žymos: **rediacc.* žymos** įterpiamos automatiškai. Paslauga, kuriai nustatyta ir rediacc.service_port, gauna automatinį maršrutą {service}.{repo}.{machine}.{baseDomain}. Atšaka gauna {service}-fork-{tag}.{repo}.{machine}.{baseDomain} su pirminės saugyklos pakaitos (wildcard) sertifikatu, todėl atšakai naujo sertifikato nereikia. **traefik.* žymos** rašomos compose faile nuosaviems domenams, TLS ir įėjimo taškams. Apie abu lygius žr. Maršrutizavimo žymos.",
+    "body": "Kiekviename įrenginyje veikiantis Traefik atvirkštinis tarpinis serveris per kelias sekundes aptinka veikiančius visų saugyklų konteinerius, perskaito jų žymas ir pritaiko rezultatą: HTTP/HTTPS maršrutizavimą, TLS užbaigimą ir TCP/UDP persiuntimą. Su renet compose paleistas konteineris, turintis žymą rediacc.service_port, tampa pasiekiamas be rankinio tarpinio serverio konfigūravimo. Atnaujinant Rediacc agentą įrenginyje srautas nenutrūksta: tarpinis serveris toliau aptarnauja pagal paskutinę žinomą konfigūraciją, o programų konteineriai lieka nepaliesti. Maršrutizavimą valdo dviejų lygių žymos: **rediacc.* žymos** įterpiamos automatiškai. Paslauga, kuriai nustatyta ir rediacc.service_port, gauna automatinį maršrutą {service}.{repo}.{machine}.{baseDomain}. Atšaka gauna {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Su Cloudflare žetonu ji naudoja pirminės saugyklos pakaitos (wildcard) sertifikatą. Be jo kiekvienas adresas gauna atskirą sertifikatą. **traefik.* žymos** rašomos compose faile nuosaviems domenams, TLS ir įėjimo taškams. Apie abu lygius žr. Maršrutizavimo žymos.",
     "excerpt": "Kiekviename įrenginyje veikiantis Traefik atvirkštinis tarpinis serveris per kelias sekundes aptinka veikiančius visų saugyklų konteinerius, perskaito...",
     "category": "Documentation",
     "page": "/lt/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-42598",
     "content": "Maršrutai",
-    "body": "Compose paslaugos pavadinimas yra pirmoji maršruto URL dalis. | Saugykla | URL | |------------|-----| | Originali | https://{service}.{repo}.{machine}.{baseDomain} | | Atšaka | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Atšakos naudoja pirminės saugyklos pakaitos (wildcard) sertifikatą, todėl naujo sertifikato joms nereikia. Pasirinktiniai domenai naudoja Traefik žymas ir priklauso originaliai saugyklai, todėl atšakoms netinka. Domeno ir TLS sąranka aprašyta puslapyje Viešojo srauto sąranka. Ne HTTP prievadus persiųskite naudodami žymas: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Compose paslaugos pavadinimas yra pirmoji maršruto URL dalis. | Saugykla | URL | |------------|-----| | Originali | https://{service}.{repo}.{machine}.{baseDomain} | | Atšaka | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Su Cloudflare žetonu atšakos naudoja pirminės saugyklos pakaitos (wildcard) sertifikatą, ir naujo joms nereikia. Be žetono kiekvienas atšakos adresas gauna atskirą sertifikatą. Pasirinktiniai domenai naudoja Traefik žymas ir priklauso originaliai saugyklai, todėl atšakoms netinka. Domeno ir TLS sąranka aprašyta puslapyje Viešojo srauto sąranka. Ne HTTP prievadus persiųskite naudodami žymas: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Compose paslaugos pavadinimas yra pirmoji maršruto URL dalis. | Saugykla | URL | |------------|-----| | Originali | https://{service}.{repo}.{machine}...",
     "category": "Documentation",
     "page": "/lt/docs/rules-of-rediacc-networking",

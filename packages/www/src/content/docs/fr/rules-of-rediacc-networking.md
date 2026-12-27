@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: fr
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Règles de réseau
@@ -39,7 +39,7 @@ Le nom du service compose est la première partie de l'URL de la route.
 | Original | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Les forks réutilisent le certificat générique du parent : ils n'ont donc besoin d'aucun nouveau certificat. Les domaines personnalisés utilisent des labels Traefik et appartiennent au dépôt d'origine : ils ne conviennent donc pas aux forks. La configuration du domaine et de TLS figure dans [Configuration du trafic public](/fr/docs/setup-infrastructure).
+Avec un token Cloudflare, les forks utilisent le certificat générique du parent et n'ont besoin d'aucun nouveau certificat. Sans token, chaque adresse d'un fork obtient [son propre certificat](/fr/docs/networking-tls). Les domaines personnalisés utilisent des labels Traefik et appartiennent au dépôt d'origine : ils ne conviennent donc pas aux forks. La configuration du domaine et de TLS figure dans [Configuration du trafic public](/fr/docs/setup-infrastructure).
 
 Redirigez les ports non HTTP avec des labels :
 

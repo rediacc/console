@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: zh-Hant
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # 網路規則
@@ -39,7 +39,7 @@ compose 服務名稱是路由 URL 的第一部分。
 | 原始 | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | 分叉 | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-分叉沿用父儲存庫的萬用字元憑證，因此不需要新憑證。自訂網域使用 Traefik 標籤且屬於原始儲存庫，因此不適合分叉。網域與 TLS 設定請參閱[公開流量設定](/zh-Hant/docs/setup-infrastructure)。
+有 Cloudflare 權杖時，分叉使用父儲存庫的萬用字元憑證，不需要新憑證。沒有權杖時，分叉的每個網址都會取得[自己的憑證](/zh-Hant/docs/networking-tls)。自訂網域使用 Traefik 標籤且屬於原始儲存庫，因此不適合分叉。網域與 TLS 設定請參閱[公開流量設定](/zh-Hant/docs/setup-infrastructure)。
 
 用標籤轉送非 HTTP 連接埠：
 

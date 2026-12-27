@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: hu
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS-tanúsítványok
 
-A tanúsítványok kiadása automatikus: a Let's Encrypt a Cloudflare DNS-01 kihívással állítja ki őket. A hitelesítő adatokat konfigurációnként egyszer kell beállítani, és minden gép ezeket használja. A megújítás a gépen történik, nagyjából 30 nappal a lejárat előtt, Önnek nincs vele teendője.
+A tanúsítványok kiadása automatikus, a Let's Encrypt állítja ki őket. Cloudflare-tokennel ezek helyettesítő karakteres (wildcard) tanúsítványok, amelyek DNS-01 kihívással készülnek. Token nélkül minden cím saját tanúsítványt kap. A hitelesítő adatokat konfigurációnként egyszer kell beállítani, és minden gép ezeket használja. A megújítás a gépen történik, nagyjából 30 nappal a lejárat előtt, Önnek nincs vele teendője.
 
 ## A kiadás beállítása
 
@@ -25,14 +26,16 @@ A tanúsítványok kiadása automatikus: a Let's Encrypt a Cloudflare DNS-01 kih
    rdc machine infra push server-1
    ```
 
-A token nélkül helyettesítő karakteres tanúsítványok nem adhatók ki. A HTTP továbbra is működik, a HTTPS nem.
+Token nélkül a HTTPS minden olyan címen működik, amely a gépre mutat, feltéve, hogy a Let's Encrypt ott eléri a 443-as portot. Helyettesítő karakteres tanúsítványok nem adhatók ki, ezért minden új cím saját tanúsítványt kér, egy fork pedig webszolgáltatásonként egyet. A Let's Encrypt [domainenként és hetente 50-et](/hu/docs/limits-networking#https-routes-and-certificates) engedélyez.
 
 ## Mit kapnak az egyes útvonalak
 
+Tokennel:
+
 - **Az automatikus útvonalak** adattáranként egy helyettesítő karakteres tanúsítványt használnak, például `*.marketing.server-1.example.com`, amelyet az első `rdc repo up` kér meg.
 - **A forkok** a szülő helyettesítő karakteres tanúsítványát használják újra, és soha nem indítanak új kérést.
-- **Az egyéni domaines útvonalak** (`rediacc.domain`) gépszintű helyettesítő karakteres tanúsítványt használnak: `*.server-1.example.com`.
-- **A `tls.certresolver=letsencrypt` beállítású útvonalak** az útvonal gazdagépnevéből kapnak helyettesítő karakteres neveket.
+- **Az egyéni domaines útvonalak** (`rediacc.domain`) az alapdomain helyettesítő karakteres tanúsítványát használják: `*.example.com`. A gép alatti második címük a `*.server-1.example.com` tanúsítványt használja.
+- **A `tls.certresolver=letsencrypt` beállítású útvonalak** az útvonal gazdagépnevéből kapnak helyettesítő karakteres neveket. Az alapdomainen kívüli gazdagépnév csak az adott névre szóló tanúsítványt kap.
 
 ## Tanúsítvány használata egy konténerben
 

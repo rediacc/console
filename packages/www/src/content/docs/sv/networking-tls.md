@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: sv
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS-certifikat
 
-Certifikat utfärdas automatiskt genom Let's Encrypt med Cloudflares DNS-01-utmaning. Inloggningsuppgifterna anges en gång per konfiguration och delas av alla maskiner. Förnyelsen sker på maskinen ungefär 30 dagar före utgångsdatum utan att du behöver göra något.
+Certifikat utfärdas automatiskt genom Let's Encrypt. Med en Cloudflare-token är de wildcard-certifikat, och de utfärdas med DNS-01-utmaningen. Utan token får varje adress ett eget certifikat. Inloggningsuppgifterna anges en gång per konfiguration och delas av alla maskiner. Förnyelsen sker på maskinen ungefär 30 dagar före utgångsdatum utan att du behöver göra något.
 
 ## Konfigurera utfärdandet
 
@@ -25,14 +26,16 @@ Certifikat utfärdas automatiskt genom Let's Encrypt med Cloudflares DNS-01-utma
    rdc machine infra push server-1
    ```
 
-Utan tokenen kan inga wildcard-certifikat utfärdas. HTTP fortsätter att fungera, men inte HTTPS.
+Utan tokenen fungerar HTTPS för varje adress som pekar på maskinen, så länge Let's Encrypt kan nå port 443 där. Wildcard-certifikat kan inte utfärdas, så varje ny adress begär ett eget certifikat, och en fork begär ett per webbtjänst. Let's Encrypt tillåter [50 per domän och vecka](/sv/docs/limits-networking#https-routes-and-certificates).
 
 ## Vad varje rutt får
 
+Med tokenen:
+
 - **Automatiska rutter** använder ett wildcard-certifikat per repository, `*.marketing.server-1.example.com`, som begärs vid första `rdc repo up`.
 - **Forkar** återanvänder originalets wildcard-certifikat och begär aldrig ett nytt.
-- **Rutter med egen domän** (`rediacc.domain`) använder ett wildcard-certifikat på maskinnivå, `*.server-1.example.com`.
-- **Rutter med `tls.certresolver=letsencrypt`** får wildcard-namn tillagda utifrån ruttens värdnamn.
+- **Rutter med egen domän** (`rediacc.domain`) använder basdomänens wildcard-certifikat, `*.example.com`. Deras andra adress under maskinen använder `*.server-1.example.com`.
+- **Rutter med `tls.certresolver=letsencrypt`** får wildcard-namn tillagda utifrån ruttens värdnamn. Ett värdnamn utanför basdomänen får ett certifikat för bara det namnet.
 
 ## Använd ett certifikat inuti en container
 

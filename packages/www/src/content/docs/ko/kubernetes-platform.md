@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: ko
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes 플랫폼
@@ -47,7 +47,7 @@ Kubernetes 리포지터리 URL은 가장 왼쪽 레이블에 네임스페이스�
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-네임스페이스와 포크는 부모의 와일드카드 인증서와 DNS 레코드를 물려받으므로 포크 URL은 즉시 동작합니다. 라우터는 `rediacc.*` 값이 주석으로 달린 서비스를 찾아내며, 이는 Docker 레이블에 대응하는 Kubernetes 방식입니다. [네트워킹](/ko/docs/networking)을 참고하세요.
+Cloudflare 토큰이 있으면 와일드카드 인증서 하나와 DNS 레코드 하나가 클러스터 전체를 담당합니다. 네임스페이스와 포크는 부모의 와일드카드 인증서와 DNS 레코드를 물려받으므로 포크 URL은 즉시 동작합니다. 토큰이 없으면 주소마다 [자체 인증서](/ko/docs/networking-tls)를 받습니다. 라우터는 `rediacc.*` 값이 주석으로 달린 서비스를 찾아내며, 이는 Docker 레이블에 대응하는 Kubernetes 방식입니다. [네트워킹](/ko/docs/networking)을 참고하세요.
 
 ## 서드파티 소프트웨어
 

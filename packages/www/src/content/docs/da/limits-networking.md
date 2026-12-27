@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: da
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Porte, ruter og certifikater
@@ -48,7 +49,10 @@ Undgå at åbne database- eller cacheporte udadtil. Webtjenester bruger automati
 
 Hver tjeneste med labelen `rediacc.service_port` får automatisk én HTTPS-rute. Antallet af ruter er kun begrænset af repositoryets loft på 61 tjenester.
 
-Wildcard-certifikater udstedes pr. repository ved første udrulning gennem Let's Encrypt med en DNS-01-challenge. Let's Encrypt tillader 50 certifikater pr. registreret domæne pr. uge. Da hvert repository får ét wildcard-certifikat, rammer du loftet, hvis du opretter 50 eller flere repositories under ét domæne på en uge. Forks genbruger det overordnede repositorys certifikat og bruger intet af kvoten.
+Certifikaterne kommer fra Let's Encrypt, som tillader 50 nye pr. registreret domæne pr. uge. Hvor hurtigt du rammer loftet, afhænger af [Cloudflare-tokenet](/da/docs/networking-tls#configure-issuance):
+
+- **Med et token** får hvert repository ét wildcard-certifikat ved sin første udrulning, og dets forks bruger det. 50 nye repositories under ét domæne på en uge rammer loftet.
+- **Uden et token** får hver adresse sit eget certifikat, så en ny fork anmoder om ét pr. webtjeneste. 50 nye adresser på en uge rammer loftet.
 
 ## Relateret
 

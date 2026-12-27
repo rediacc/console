@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: el
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Κανόνες δικτύωσης
@@ -39,7 +39,7 @@ sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 | Πρωτότυπο | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Τα fork επαναχρησιμοποιούν το πιστοποιητικό wildcard του γονικού, άρα δεν χρειάζονται νέο πιστοποιητικό. Οι προσαρμοσμένοι τομείς χρησιμοποιούν ετικέτες Traefik και ανήκουν στο πρωτότυπο αποθετήριο, άρα δεν ταιριάζουν με τα fork. Η ρύθμιση των τομέων και του TLS βρίσκεται στη [Ρύθμιση δημόσιας κίνησης](/el/docs/setup-infrastructure).
+Με token της Cloudflare, τα fork χρησιμοποιούν το πιστοποιητικό wildcard του γονικού και δεν χρειάζονται νέο. Χωρίς token, κάθε διεύθυνση ενός fork παίρνει [δικό της πιστοποιητικό](/el/docs/networking-tls). Οι προσαρμοσμένοι τομείς χρησιμοποιούν ετικέτες Traefik και ανήκουν στο πρωτότυπο αποθετήριο, άρα δεν ταιριάζουν με τα fork. Η ρύθμιση των τομέων και του TLS βρίσκεται στη [Ρύθμιση δημόσιας κίνησης](/el/docs/setup-infrastructure).
 
 Προωθήστε θύρες εκτός HTTP με ετικέτες:
 

@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: lv
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS sertifikāti
 
-Sertifikātus automātiski izsniedz Let's Encrypt ar Cloudflare DNS-01 pārbaudi. Piekļuves datus iestata vienreiz katrai konfigurācijai, un tie ir kopīgi visām ierīcēm. Pagarināšana notiek ierīcē aptuveni 30 dienas pirms derīguma beigām, un nekas nav jādara.
+Sertifikātus automātiski izsniedz Let's Encrypt. Ar Cloudflare pilnvaru tie ir aizstājējzīmju sertifikāti, ko izsniedz ar DNS-01 pārbaudi. Bez tās katra adrese saņem savu sertifikātu. Piekļuves datus iestata vienreiz katrai konfigurācijai, un tie ir kopīgi visām ierīcēm. Pagarināšana notiek ierīcē aptuveni 30 dienas pirms derīguma beigām, un nekas nav jādara.
 
 ## Izsniegšanas konfigurēšana
 
@@ -25,14 +26,16 @@ Sertifikātus automātiski izsniedz Let's Encrypt ar Cloudflare DNS-01 pārbaudi
    rdc machine infra push server-1
    ```
 
-Bez pilnvaras aizstājējzīmju sertifikātus nevar izsniegt. HTTP turpina darboties, bet HTTPS ne.
+Bez pilnvaras HTTPS darbojas katrai adresei, kas norāda uz ierīci, ja vien Let's Encrypt tajā var sasniegt 443. portu. Aizstājējzīmju sertifikātus nevar izsniegt, tāpēc katra jauna adrese pieprasa savu sertifikātu, un atzarojums pieprasa pa vienam katram tīmekļa pakalpojumam. Let's Encrypt atļauj [50 sertifikātus vienam domēnam nedēļā](/lv/docs/limits-networking#https-routes-and-certificates).
 
 ## Ko saņem katrs maršruts
 
+Ar pilnvaru:
+
 - **Automātiskie maršruti** izmanto vienu aizstājējzīmes sertifikātu katram repozitorijam, `*.marketing.server-1.example.com`, ko pieprasa pirmajā `rdc repo up` reizē.
 - **Atzarojumi** izmanto sākotnējā repozitorija aizstājējzīmes sertifikātu un nekad neizraisa jaunu pieprasījumu.
-- **Pielāgota domēna maršruti** (`rediacc.domain`) izmanto ierīces līmeņa aizstājējzīmes sertifikātu, `*.server-1.example.com`.
-- **Maršrutiem ar `tls.certresolver=letsencrypt`** aizstājējzīmju nosaukumus pievieno pēc maršruta resursdatora nosaukuma.
+- **Pielāgota domēna maršruti** (`rediacc.domain`) izmanto bāzes domēna aizstājējzīmes sertifikātu, `*.example.com`. To otrā adrese zem ierīces izmanto `*.server-1.example.com`.
+- **Maršrutiem ar `tls.certresolver=letsencrypt`** aizstājējzīmju nosaukumus pievieno pēc maršruta resursdatora nosaukuma. Resursdatora nosaukums ārpus bāzes domēna saņem sertifikātu tikai šim nosaukumam.
 
 ## Sertifikāta lietošana konteinerā
 

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "97550dee35d638ff"
-sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
+sourceHash: "a06c004499188e9a"
+sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 ---
 
 两个 MCP 服务器的工具都来自同一个注册表。远程服务器提供除仅限本地之外的所有工具，本地服务器则提供全部工具。破坏性工具会更改或删除数据。对于 grand 仓库，本地服务器会先请求人工确认；远程服务器在此功能开启时会在门户中请求人工批准，否则会给出可由人工执行的命令。只读授权会完全隐藏破坏性工具。
@@ -79,7 +79,7 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `machine_deprovision` | 是 | 销毁通过云端创建的机器，并将其从配置中移除。 |
 | `machine_gpu_list` | 否 | 列出机器上检测到的 GPU、其规格定义的 CDI 设备名称，以及每个设备分配给的仓库。 |
 | `machine_health` | 否 | 为 CI/CD 流水线检查机器的健康状况。 |
-| `machine_infra_show` | 否 | 显示机器的基础设施配置（基础域名、公网 IP、端口）、共享的 TLS 设置（证书邮箱、CF DNS 令牌）以及 Cloudflare 区域 ID。 |
+| `machine_infra_show` | 否 | 显示机器的基础设施配置（基础域名、公网 IP、端口）以及共享的 TLS 设置（证书邮箱、CF DNS 令牌）。 |
 | `machine_infra_tls_status` | 否 | 显示已缓存的证书清单。 |
 | `machine_list` | 否 | 列出机器。 |
 | `machine_provision` | 是 | 使用 OpenTofu 在云服务提供商上供应一台新机器。 |

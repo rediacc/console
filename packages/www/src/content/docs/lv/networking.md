@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: lv
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Tīkls
@@ -32,7 +33,7 @@ Konteiners ar etiķeti `rediacc.service_port`, kas palaists ar `renet compose`, 
 
 Maršrutēšanu nosaka divi etiķešu līmeņi:
 
-- **`rediacc.*` etiķetes** tiek pievienotas automātiski. Pakalpojums, kam ir arī `rediacc.service_port`, saņem automātisku maršrutu `{service}.{repo}.{machine}.{baseDomain}`. Atzarojums saņem `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` ar sākotnējā repozitorija aizstājējzīmes sertifikātu, tāpēc atzarojumam jauns sertifikāts nav vajadzīgs.
+- **`rediacc.*` etiķetes** tiek pievienotas automātiski. Pakalpojums, kam ir arī `rediacc.service_port`, saņem automātisku maršrutu `{service}.{repo}.{machine}.{baseDomain}`. Atzarojums saņem `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Ar Cloudflare pilnvaru tas izmanto sākotnējā repozitorija aizstājējzīmes sertifikātu. Bez tās katra adrese saņem [savu sertifikātu](/lv/docs/networking-tls).
 - **`traefik.*` etiķetes** raksta compose failā pielāgotiem domēniem, TLS un ieejas punktiem.
 
 Par abiem līmeņiem skatiet [Maršrutēšanas etiķetes](/lv/docs/networking-labels).

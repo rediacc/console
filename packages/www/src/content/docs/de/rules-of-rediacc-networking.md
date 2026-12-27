@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: de
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Netzwerkregeln
@@ -39,7 +39,7 @@ Der Compose-Dienstname ist der erste Teil der Routen-URL.
 | Original | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forks verwenden das Wildcard-Zertifikat des Originals wieder, sie brauchen also kein neues Zertifikat. Eigene Domains nutzen Traefik-Labels und gehören zum Original-Repository, sind also nicht Fork-tauglich. Domain und TLS richten Sie unter [Einrichtung des öffentlichen Datenverkehrs](/de/docs/setup-infrastructure) ein.
+Mit einem Cloudflare-Token verwenden Forks das Wildcard-Zertifikat des Originals und brauchen kein neues. Ohne Token erhält jede Adresse eines Forks [ein eigenes Zertifikat](/de/docs/networking-tls). Eigene Domains nutzen Traefik-Labels und gehören zum Original-Repository, sind also nicht Fork-tauglich. Domain und TLS richten Sie unter [Einrichtung des öffentlichen Datenverkehrs](/de/docs/setup-infrastructure) ein.
 
 Leiten Sie Nicht-HTTP-Ports mit Labels weiter:
 

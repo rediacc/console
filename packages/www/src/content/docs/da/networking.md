@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: da
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Netværk
@@ -32,7 +33,7 @@ En container med labelen `rediacc.service_port`, der startes med `renet compose`
 
 To niveauer af labels styrer routingen:
 
-- **`rediacc.*`-labels** indsættes automatisk. En tjeneste, der også angiver `rediacc.service_port`, får en automatisk rute, `{service}.{repo}.{machine}.{baseDomain}`. En fork får `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` under det overordnede repositorys wildcard-certifikat, så en fork ikke behøver et nyt certifikat.
+- **`rediacc.*`-labels** indsættes automatisk. En tjeneste, der også angiver `rediacc.service_port`, får en automatisk rute, `{service}.{repo}.{machine}.{baseDomain}`. En fork får `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Med et Cloudflare-token bruger den det overordnede repositorys wildcard-certifikat. Uden et token får hver adresse [sit eget certifikat](/da/docs/networking-tls).
 - **`traefik.*`-labels** skrives i compose-filen til egne domæner, TLS og entrypoints.
 
 Se [Routing-labels](/da/docs/networking-labels) om begge niveauer.

@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: sk
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Certifikáty TLS
 
-Certifikáty sa vydávajú automaticky cez Let's Encrypt s overením Cloudflare DNS-01. Prihlasovacie údaje sa nastavia raz pre konfiguráciu a zdieľajú ich všetky stroje. Obnovenie prebieha na stroji približne 30 dní pred koncom platnosti a nie je potrebné nič robiť.
+Certifikáty sa vydávajú automaticky cez Let's Encrypt. S tokenom Cloudflare sú to zástupné certifikáty, vydávané s overením DNS-01. Bez tokenu dostane každá adresa vlastný certifikát. Prihlasovacie údaje sa nastavia raz pre konfiguráciu a zdieľajú ich všetky stroje. Obnovenie prebieha na stroji približne 30 dní pred koncom platnosti a nie je potrebné nič robiť.
 
 ## Nastavenie vydávania
 
@@ -25,14 +26,16 @@ Certifikáty sa vydávajú automaticky cez Let's Encrypt s overením Cloudflare 
    rdc machine infra push server-1
    ```
 
-Bez tokenu nemožno vydať zástupné certifikáty. HTTP funguje ďalej, HTTPS nie.
+Bez tokenu funguje HTTPS pre každú adresu, ktorá smeruje na stroj, ak sa tam Let's Encrypt dostane na port 443. Zástupné certifikáty nemožno vydať, takže každá nová adresa si vyžiada vlastný certifikát a fork si vyžiada jeden pre každú webovú službu. Let's Encrypt povoľuje [50 na doménu za týždeň](/sk/docs/limits-networking#https-routes-and-certificates).
 
 ## Čo dostane každá trasa
 
+S tokenom:
+
 - **Automatické trasy** používajú zástupný certifikát pre každý repozitár, `*.marketing.server-1.example.com`, o ktorý sa požiada pri prvom `rdc repo up`.
 - **Forky** používajú zástupný certifikát rodiča a nikdy nevyvolajú novú žiadosť.
-- **Trasy s vlastnou doménou** (`rediacc.domain`) používajú zástupný certifikát na úrovni stroja, `*.server-1.example.com`.
-- **Trasy s `tls.certresolver=letsencrypt`** dostanú zástupné názvy doplnené z názvu hostiteľa trasy.
+- **Trasy s vlastnou doménou** (`rediacc.domain`) používajú zástupný certifikát základnej domény, `*.example.com`. Ich druhá adresa pod strojom používa `*.server-1.example.com`.
+- **Trasy s `tls.certresolver=letsencrypt`** dostanú zástupné názvy doplnené z názvu hostiteľa trasy. Názov hostiteľa mimo základnej domény dostane certifikát len pre tento názov.
 
 ## Použitie certifikátu v kontajneri
 

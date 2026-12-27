@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: pl
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Porty, trasy i certyfikaty
@@ -48,7 +49,10 @@ Unikaj udostępniania na zewnątrz portów baz danych i pamięci podręcznych. U
 
 Każda usługa z etykietą `rediacc.service_port` otrzymuje automatycznie jedną trasę HTTPS. Liczbę tras ogranicza tylko limit 61 usług na repozytorium.
 
-Certyfikaty wildcard są wystawiane dla każdego repozytorium przy pierwszym wdrożeniu przez Let's Encrypt, z użyciem weryfikacji DNS-01. Let's Encrypt pozwala na 50 certyfikatów na zarejestrowaną domenę tygodniowo. Każde repozytorium otrzymuje jeden certyfikat wildcard, więc utworzenie 50 lub więcej repozytoriów pod jedną domeną w ciągu tygodnia wyczerpuje limit. Forki używają certyfikatu oryginału i nie zużywają limitu.
+Certyfikaty pochodzą z Let's Encrypt, który pozwala na 50 nowych na zarejestrowaną domenę tygodniowo. To, jak szybko ten limit się wyczerpie, zależy od [tokena Cloudflare](/pl/docs/networking-tls#configure-issuance):
+
+- **Z tokenem** każde repozytorium dostaje jeden certyfikat wildcard przy pierwszym wdrożeniu, a jego forki z niego korzystają. 50 nowych repozytoriów pod jedną domeną w ciągu tygodnia wyczerpuje limit.
+- **Bez tokena** każdy adres dostaje własny certyfikat, więc nowy fork prosi o jeden dla każdej usługi webowej. 50 nowych adresów w ciągu tygodnia wyczerpuje limit.
 
 ## Powiązane
 

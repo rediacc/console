@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "97550dee35d638ff"
-sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
+sourceHash: "a06c004499188e9a"
+sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 ---
 
 Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-Server bietet jedes Tool außer den rein lokalen an, der lokale Server bietet alle an. Ein destruktives Tool ändert oder löscht Daten. Bei einem Grand-Repository bittet der lokale Server zuerst den Menschen um Bestätigung. Der Remote-Server holt die Freigabe des Menschen im Portal ein, wo das eingeschaltet ist, und nennt sonst den Befehl, den der Mensch ausführen kann. Ein Nur-Lesen-Grant blendet destruktive Tools vollständig aus.
@@ -79,7 +79,7 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `machine_deprovision` | ja | Eine per Cloud bereitgestellte Maschine zerstören und aus der Konfiguration entfernen. |
 | `machine_gpu_list` | nein | Die auf einer Maschine erkannten GPUs, die in ihren Spezifikationen definierten CDI-Gerätenamen und die Repositories auflisten, denen jedes Gerät zugewiesen ist. |
 | `machine_health` | nein | Den Zustand einer Maschine für CI/CD-Pipelines prüfen. |
-| `machine_infra_show` | nein | Infrastrukturkonfiguration einer Maschine anzeigen (Basis-Domain, öffentliche IPs, Ports), gemeinsame TLS-Einstellungen (Zertifikats-E-Mail, CF-DNS-Token) und die Cloudflare-Zonen-ID. |
+| `machine_infra_show` | nein | Infrastrukturkonfiguration einer Maschine anzeigen (Basis-Domain, öffentliche IPs, Ports) und gemeinsame TLS-Einstellungen (Zertifikats-E-Mail, CF-DNS-Token). |
 | `machine_infra_tls_status` | nein | Das zwischengespeicherte Zertifikatsinventar anzeigen. |
 | `machine_list` | nein | Maschinen auflisten. |
 | `machine_provision` | ja | Eine neue Maschine bei einem Cloud-Anbieter mit OpenTofu bereitstellen. |

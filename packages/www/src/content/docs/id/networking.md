@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: id
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Jaringan
@@ -32,7 +33,7 @@ Kontainer dengan label `rediacc.service_port` yang dijalankan dengan `renet comp
 
 Dua tingkat label mengendalikan perutean:
 
-- **Label `rediacc.*`** disisipkan secara otomatis. Layanan yang juga menetapkan `rediacc.service_port` mendapat rute otomatis, `{service}.{repo}.{machine}.{baseDomain}`. Fork mendapat `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` di bawah sertifikat wildcard induknya, sehingga fork tidak memerlukan sertifikat baru.
+- **Label `rediacc.*`** disisipkan secara otomatis. Layanan yang juga menetapkan `rediacc.service_port` mendapat rute otomatis, `{service}.{repo}.{machine}.{baseDomain}`. Fork mendapat `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Dengan token Cloudflare, fork memakai sertifikat wildcard induknya. Tanpa token, setiap alamat mendapat [sertifikatnya sendiri](/id/docs/networking-tls).
 - **Label `traefik.*`** ditulis di file compose untuk domain kustom, TLS, dan entrypoint.
 
 Lihat [Label Perutean](/id/docs/networking-labels) untuk kedua tingkat tersebut.

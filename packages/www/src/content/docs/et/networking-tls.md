@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: et
-sourceHash: "e4f19b9d0ef98f0e"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS-sertifikaadid
 
-Sertifikaadid antakse automaatselt välja Let's Encrypti kaudu Cloudflare'i DNS-01 väljakutsega. Mandaadid seatakse üks kord konfiguratsiooni kohta ja neid jagavad kõik masinad. Uuendamine toimub masinas umbes 30 päeva enne aegumist ilma tegevuseta.
+Sertifikaadid antakse automaatselt välja Let's Encrypti kaudu. Cloudflare'i tokeniga on need metamärgisertifikaadid, mis antakse välja DNS-01 väljakutsega. Ilma tokenita saab iga aadress oma sertifikaadi. Mandaadid seatakse üks kord konfiguratsiooni kohta ja neid jagavad kõik masinad. Uuendamine toimub masinas umbes 30 päeva enne aegumist ilma tegevuseta.
 
 ## Väljastamise seadistamine
 
@@ -26,14 +26,16 @@ Sertifikaadid antakse automaatselt välja Let's Encrypti kaudu Cloudflare'i DNS-
    rdc machine infra push server-1
    ```
 
-Ilma tokenita ei saa metamärgisertifikaate välja anda. HTTP töötab edasi ja HTTPS mitte.
+Ilma tokenita töötab HTTPS iga aadressi puhul, mis viitab masinale, kui Let's Encrypt pääseb seal pordile 443. Metamärgisertifikaate välja anda ei saa, seega küsib iga uus aadress oma sertifikaati ja hargnemine küsib ühe iga veebiteenuse kohta. Let's Encrypt lubab [50 sertifikaati domeeni kohta nädalas](/et/docs/limits-networking#https-routes-and-certificates).
 
 ## Mida iga marsruut saab
 
+Tokeniga:
+
 - **Automaatsed marsruudid** kasutavad hoidlapõhist metamärki `*.marketing.server-1.example.com`, mida küsitakse esimesel `rdc repo up`.
 - **Hargnemised** taaskasutavad lähtehoidla metamärki ega käivita uut päringut.
-- **Kohandatud domeeni marsruudid** (`rediacc.domain`) kasutavad masinataseme metamärki `*.server-1.example.com`.
-- **Marsruudid sildiga `tls.certresolver=letsencrypt`** saavad metamärgi nimed marsruudi hostinimest lisatuna.
+- **Kohandatud domeeni marsruudid** (`rediacc.domain`) kasutavad baasdomeeni metamärki `*.example.com`. Nende teine aadress masina all kasutab metamärki `*.server-1.example.com`.
+- **Marsruudid sildiga `tls.certresolver=letsencrypt`** saavad metamärgi nimed marsruudi hostinimest lisatuna. Baasdomeenist väljaspool olev hostinimi saab sertifikaadi ainult sellele nimele.
 
 ## Sertifikaadi kasutamine konteineri sees
 

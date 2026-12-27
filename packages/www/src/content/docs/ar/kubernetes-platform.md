@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: ar
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # منصة Kubernetes
@@ -47,7 +47,7 @@ sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-ترث فضاءات الأسماء والنسخ المتفرعة شهادة النطاق العام وسجل DNS للأصل، فتعمل عناوين النسخ المتفرعة فوراً. يكتشف الموجّه الخدمات الموسومة بقيم `rediacc.*`، وهي المقابل في Kubernetes لتسميات Docker. راجع [الشبكات](/ar/docs/networking).
+مع رمز Cloudflare، تغطي العنقود شهادة نطاق عام واحدة وسجل DNS واحد. ترث فضاءات الأسماء والنسخ المتفرعة شهادة النطاق العام وسجل DNS للأصل، فتعمل عناوين النسخ المتفرعة فوراً. وبدون الرمز يحصل كل عنوان على [شهادة خاصة به](/ar/docs/networking-tls). يكتشف الموجّه الخدمات الموسومة بقيم `rediacc.*`، وهي المقابل في Kubernetes لتسميات Docker. راجع [الشبكات](/ar/docs/networking).
 
 ## البرمجيات الخارجية
 

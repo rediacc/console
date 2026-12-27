@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "97550dee35d638ff"
-sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
+sourceHash: "a06c004499188e9a"
+sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 ---
 
 İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sunar. Yıkıcı bir araç veriyi değiştirir veya siler. Grand bir depo için yerel sunucu önce insandan onay ister. Uzak sunucu, bu özellik açıksa insanın onayını portalda ister; değilse insanın çalıştıracağı komutu belirtir. Salt okunur bir grant, yıkıcı araçları tamamen gizler.
@@ -79,7 +79,7 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `machine_deprovision` | evet | Bulutta sağlanmış bir makineyi yok eder ve yapılandırmadan kaldırır. |
 | `machine_gpu_list` | hayır | Bir makinede algılanan GPU'ları, belirtimlerinin tanımladığı CDI aygıt adlarını ve her aygıtın verildiği depoları listeler. |
 | `machine_health` | hayır | CI/CD işlem hatları için bir makinenin sağlığını denetler. |
-| `machine_infra_show` | hayır | Bir makinenin altyapı yapılandırmasını (temel alan adı, genel IP'ler, portlar), paylaşılan TLS ayarlarını (sertifika e-postası, CF DNS belirteci) ve Cloudflare bölge kimliğini gösterir. |
+| `machine_infra_show` | hayır | Bir makinenin altyapı yapılandırmasını (temel alan adı, genel IP'ler, portlar) ve paylaşılan TLS ayarlarını (sertifika e-postası, CF DNS belirteci) gösterir. |
 | `machine_infra_tls_status` | hayır | Önbellekteki sertifika envanterini gösterir. |
 | `machine_list` | hayır | Makineleri listeler. |
 | `machine_provision` | evet | OpenTofu ile bir bulut sağlayıcıda yeni bir makine sağlar. |

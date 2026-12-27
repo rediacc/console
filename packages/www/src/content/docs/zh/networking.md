@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # 网络
@@ -33,7 +33,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 两层标签控制路由：
 
-- **`rediacc.*` 标签**是自动注入的。同时设置了 `rediacc.service_port` 的服务会得到自动路由 `{service}.{repo}.{machine}.{baseDomain}`。分叉会在父级的通配符证书下得到 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`，所以分叉不需要新的证书。
+- **`rediacc.*` 标签**是自动注入的。同时设置了 `rediacc.service_port` 的服务会得到自动路由 `{service}.{repo}.{machine}.{baseDomain}`。分叉会得到 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`。有 Cloudflare 令牌时，它使用父级的通配符证书。没有令牌时，每个地址都会获得[自己的证书](/zh/docs/networking-tls)。
 - **`traefik.*` 标签**写在 compose 文件中，用于自定义域名、TLS 和入口点。
 
 两层标签的说明见[路由标签](/zh/docs/networking-labels)。

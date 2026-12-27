@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ja
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # ネットワーク
@@ -33,7 +33,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 ルーティングを制御するラベルには、2つの層があります。
 
-- **`rediacc.*`ラベル**は自動的に注入されます。さらに`rediacc.service_port`を設定したサービスには、自動のルート`{service}.{repo}.{machine}.{baseDomain}`が割り当てられます。フォークには、親のワイルドカード証明書のもとで、`{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`が割り当てられるため、フォークに新しい証明書は不要です。
+- **`rediacc.*`ラベル**は自動的に注入されます。さらに`rediacc.service_port`を設定したサービスには、自動のルート`{service}.{repo}.{machine}.{baseDomain}`が割り当てられます。フォークには、`{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`が割り当てられます。Cloudflareのトークンがある場合、フォークは親のワイルドカード証明書を使います。トークンがない場合は、アドレスごとに[専用の証明書](/ja/docs/networking-tls)が発行されます。
 - **`traefik.*`ラベル**は、カスタムドメイン、TLS、エントリポイントのために、composeファイルに書きます。
 
 両方の層については、[ルーティングラベル](/ja/docs/networking-labels)を参照してください。

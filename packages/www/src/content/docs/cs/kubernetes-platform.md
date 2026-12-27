@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: cs
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Platforma Kubernetes
@@ -46,7 +47,7 @@ URL repozitářů Kubernetes mají jmenný prostor v krajní levé části názv
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Jmenné prostory a forky dědí zástupný certifikát a záznam DNS původního repozitáře, takže URL forků fungují okamžitě. Router vyhledává služby s anotacemi `rediacc.*`, což je v Kubernetes obdoba štítků Dockeru. Viz [Síť](/cs/docs/networking).
+S tokenem Cloudflare pokrývá celý cluster jeden zástupný certifikát a jeden záznam DNS. Jmenné prostory a forky dědí zástupný certifikát a záznam DNS původního repozitáře, takže URL forků fungují okamžitě. Bez tokenu dostane každá adresa [vlastní certifikát](/cs/docs/networking-tls). Router vyhledává služby s anotacemi `rediacc.*`, což je v Kubernetes obdoba štítků Dockeru. Viz [Síť](/cs/docs/networking).
 
 ## Software třetích stran
 

@@ -8772,7 +8772,7 @@
   {
     "id": "search-33454",
     "content": "URL layanan",
-    "body": "URL repositori Kubernetes meletakkan namespace di label paling kiri dan klaster di label kedua: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Namespace dan fork mewarisi sertifikat wildcard dan catatan DNS induknya, sehingga URL fork langsung aktif. Router menemukan layanan yang diberi anotasi nilai rediacc.*, padanan label Docker di Kubernetes. Lihat Jaringan.",
+    "body": "URL repositori Kubernetes meletakkan namespace di label paling kiri dan klaster di label kedua: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Dengan token Cloudflare, satu sertifikat wildcard dan satu catatan DNS mencakup klaster. Namespace dan fork mewarisi sertifikat wildcard dan catatan DNS induknya, sehingga URL fork langsung aktif. Tanpa token, setiap alamat mendapat sertifikatnya sendiri. Router menemukan layanan yang diberi anotasi nilai rediacc.*, padanan label Docker di Kubernetes. Lihat Jaringan.",
     "excerpt": "URL repositori Kubernetes meletakkan namespace di label paling kiri dan klaster di label kedua: {service}--{repo}.{cluster}.{machine}.{base} repositor...",
     "category": "Documentation",
     "page": "/id/docs/kubernetes-platform",
@@ -8895,7 +8895,7 @@
   {
     "id": "search-33465",
     "content": "Membuat fork repositori",
-    "body": "rdc repo fork shop --tag joseph Perintah ini membuat namespace shop-joseph di klaster yang sama, menyalin setiap volume, dan men-deploy beban kerjanya. URL fork langsung aktif di bawah sertifikat wildcard milik induknya. Fork selalu menyalin data dan hanya memakan waktu beberapa detik, berapa pun ukuran datanya. Lihat Jaringan untuk URL.",
+    "body": "rdc repo fork shop --tag joseph Perintah ini membuat namespace shop-joseph di klaster yang sama, menyalin setiap volume, dan men-deploy beban kerjanya. Dengan token Cloudflare, URL fork langsung aktif di bawah sertifikat wildcard milik induknya. Fork selalu menyalin data dan hanya memakan waktu beberapa detik, berapa pun ukuran datanya. Lihat Jaringan untuk URL.",
     "excerpt": "rdc repo fork shop --tag joseph Perintah ini membuat namespace shop-joseph di klaster yang sama, menyalin setiap volume, dan men-deploy beban kerjanya...",
     "category": "Documentation",
     "page": "/id/docs/kubernetes",
@@ -10647,7 +10647,7 @@
   {
     "id": "search-33622",
     "content": "Rute dan sertifikat HTTPS",
-    "body": "Setiap layanan dengan label rediacc.service_port otomatis mendapat satu rute HTTPS. Jumlah rute hanya dibatasi oleh batas 61 layanan per repositori. Sertifikat wildcard diterbitkan per repositori pada deployment pertama lewat Let's Encrypt, dengan tantangan DNS-01. Let's Encrypt mengizinkan 50 sertifikat per domain terdaftar per minggu. Karena setiap repositori mendapat satu sertifikat wildcard, membuat 50 repositori atau lebih di bawah satu domain dalam seminggu akan mencapai batas itu. Fork memakai ulang sertifikat induknya dan tidak memakai kuota sama sekali.",
+    "body": "Setiap layanan dengan label rediacc.service_port otomatis mendapat satu rute HTTPS. Jumlah rute hanya dibatasi oleh batas 61 layanan per repositori. Sertifikat berasal dari Let's Encrypt, yang mengizinkan 50 sertifikat baru per domain terdaftar per minggu. Seberapa cepat batas itu tercapai bergantung pada token Cloudflare: Dengan token, setiap repositori mendapat satu sertifikat wildcard pada deployment pertamanya, dan fork-nya memakai sertifikat itu. 50 repositori baru di bawah satu domain dalam seminggu akan mencapai batas. Tanpa token, setiap alamat mendapat sertifikatnya sendiri, sehingga fork baru meminta satu untuk setiap layanan web. 50 alamat baru dalam seminggu akan mencapai batas.",
     "excerpt": "Setiap layanan dengan label rediacc.service_port otomatis mendapat satu rute HTTPS. Jumlah rute hanya dibatasi oleh batas 61 layanan per repositori. S...",
     "category": "Documentation",
     "page": "/id/docs/limits-networking",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-33730",
     "content": "Sertifikat TLS",
-    "body": "# Sertifikat TLS Sertifikat diterbitkan otomatis lewat Let's Encrypt dengan challenge DNS-01 Cloudflare. Kredensial diatur sekali per konfigurasi dan dipakai bersama oleh semua mesin. Perpanjangan terjadi di mesin sekitar 30 hari sebelum kedaluwarsa tanpa perlu tindakan apa pun.",
-    "excerpt": "# Sertifikat TLS Sertifikat diterbitkan otomatis lewat Let's Encrypt dengan challenge DNS-01 Cloudflare. Kredensial diatur sekali per konfigurasi dan...",
+    "body": "# Sertifikat TLS Sertifikat diterbitkan otomatis lewat Let's Encrypt. Dengan token Cloudflare, sertifikatnya berupa sertifikat wildcard yang diterbitkan dengan challenge DNS-01. Tanpa token, setiap alamat mendapat sertifikatnya sendiri. Kredensial diatur sekali per konfigurasi dan dipakai bersama oleh semua mesin. Perpanjangan terjadi di mesin sekitar 30 hari sebelum kedaluwarsa tanpa perlu tindakan apa pun.",
+    "excerpt": "# Sertifikat TLS Sertifikat diterbitkan otomatis lewat Let's Encrypt. Dengan token Cloudflare, sertifikatnya berupa sertifikat wildcard yang diterbitk...",
     "category": "Documentation",
     "page": "/id/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-33731",
     "content": "Mengonfigurasi penerbitan",
-    "body": "Buat token API Cloudflare dengan Zone:DNS:Edit pada domain yang akan diamankan. Simpan token itu dan kirim konfigurasinya: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Tanpa token, sertifikat wildcard tidak dapat diterbitkan. HTTP tetap berfungsi, sedangkan HTTPS tidak.",
+    "body": "Buat token API Cloudflare dengan Zone:DNS:Edit pada domain yang akan diamankan. Simpan token itu dan kirim konfigurasinya: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Tanpa token, HTTPS berfungsi untuk setiap alamat yang mengarah ke mesin, selama Let's Encrypt dapat menjangkau port 443 di sana. Sertifikat wildcard tidak dapat diterbitkan, sehingga setiap alamat baru meminta sertifikatnya sendiri, dan fork meminta satu untuk setiap layanan web. Let's Encrypt mengizinkan 50 per domain per minggu.",
     "excerpt": "Buat token API Cloudflare dengan Zone:DNS:Edit pada domain yang akan diamankan. Simpan token itu dan kirim konfigurasinya: ``bash printf '%s' \"$CF_DNS...",
     "category": "Documentation",
     "page": "/id/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-33732",
     "content": "Yang didapat setiap rute",
-    "body": "Rute otomatis memakai satu wildcard per repositori, *.marketing.server-1.example.com, yang diminta pada rdc repo up pertama. Fork memakai ulang wildcard induknya dan tidak pernah memicu permintaan baru. Rute domain kustom (rediacc.domain) memakai wildcard tingkat mesin, *.server-1.example.com. Rute dengan tls.certresolver=letsencrypt mendapat nama wildcard yang ditambahkan dari hostname rute tersebut.",
-    "excerpt": "Rute otomatis memakai satu wildcard per repositori, *.marketing.server-1.example.com, yang diminta pada rdc repo up pertama. Fork memakai ulang wildca...",
+    "body": "Dengan token: Rute otomatis memakai satu wildcard per repositori, *.marketing.server-1.example.com, yang diminta pada rdc repo up pertama. Fork memakai ulang wildcard induknya dan tidak pernah memicu permintaan baru. Rute domain kustom (rediacc.domain) memakai wildcard domain dasar, .example.com. Alamat keduanya di bawah mesin memakai .server-1.example.com. Rute dengan tls.certresolver=letsencrypt mendapat nama wildcard yang ditambahkan dari hostname rute tersebut. Hostname di luar domain dasar mendapat sertifikat untuk nama itu saja.",
+    "excerpt": "Dengan token: Rute otomatis memakai satu wildcard per repositori, *.marketing.server-1.example.com, yang diminta pada rdc repo up pertama. Fork memaka...",
     "category": "Documentation",
     "page": "/id/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-33742",
     "content": "Cara perutean bekerja",
-    "body": "Reverse proxy Traefik di setiap mesin menemukan kontainer yang berjalan dari semua repositori dalam hitungan detik, membaca labelnya, dan menerapkan hasilnya: perutean HTTP/HTTPS, terminasi TLS, dan penerusan TCP/UDP. Kontainer dengan label rediacc.service_port yang dijalankan dengan renet compose dapat dirutekan tanpa konfigurasi proxy manual. Memperbarui agen Rediacc di mesin tidak mengganggu lalu lintas: proxy tetap melayani konfigurasi terakhir yang diketahuinya dan kontainer aplikasi tidak disentuh. Dua tingkat label mengendalikan perutean: Label rediacc.* disisipkan secara otomatis. Layanan yang juga menetapkan rediacc.service_port mendapat rute otomatis, {service}.{repo}.{machine}.{baseDomain}. Fork mendapat {service}-fork-{tag}.{repo}.{machine}.{baseDomain} di bawah sertifikat wildcard induknya, sehingga fork tidak memerlukan sertifikat baru. Label traefik.* ditulis di file compose untuk domain kustom, TLS, dan entrypoint. Lihat Label Perutean untuk kedua tingkat tersebut.",
+    "body": "Reverse proxy Traefik di setiap mesin menemukan kontainer yang berjalan dari semua repositori dalam hitungan detik, membaca labelnya, dan menerapkan hasilnya: perutean HTTP/HTTPS, terminasi TLS, dan penerusan TCP/UDP. Kontainer dengan label rediacc.service_port yang dijalankan dengan renet compose dapat dirutekan tanpa konfigurasi proxy manual. Memperbarui agen Rediacc di mesin tidak mengganggu lalu lintas: proxy tetap melayani konfigurasi terakhir yang diketahuinya dan kontainer aplikasi tidak disentuh. Dua tingkat label mengendalikan perutean: Label rediacc.* disisipkan secara otomatis. Layanan yang juga menetapkan rediacc.service_port mendapat rute otomatis, {service}.{repo}.{machine}.{baseDomain}. Fork mendapat {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Dengan token Cloudflare, fork memakai sertifikat wildcard induknya. Tanpa token, setiap alamat mendapat sertifikatnya sendiri. Label traefik.* ditulis di file compose untuk domain kustom, TLS, dan entrypoint. Lihat Label Perutean untuk kedua tingkat tersebut.",
     "excerpt": "Reverse proxy Traefik di setiap mesin menemukan kontainer yang berjalan dari semua repositori dalam hitungan detik, membaca labelnya, dan menerapkan h...",
     "category": "Documentation",
     "page": "/id/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-34078",
     "content": "Rute",
-    "body": "Nama layanan compose adalah bagian pertama URL rute. | Repositori | URL | |------------|-----| | Asli | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Fork memakai ulang sertifikat wildcard induk, sehingga tidak memerlukan sertifikat baru. Domain kustom memakai label Traefik dan merupakan milik repositori asli, sehingga tidak cocok untuk fork. Penyiapan domain dan TLS ada di Penyiapan Lalu Lintas Publik. Teruskan port non-HTTP dengan label: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Nama layanan compose adalah bagian pertama URL rute. | Repositori | URL | |------------|-----| | Asli | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Dengan token Cloudflare, fork memakai sertifikat wildcard induk dan tidak memerlukan yang baru. Tanpa token, setiap alamat fork mendapat sertifikatnya sendiri. Domain kustom memakai label Traefik dan merupakan milik repositori asli, sehingga tidak cocok untuk fork. Penyiapan domain dan TLS ada di Penyiapan Lalu Lintas Publik. Teruskan port non-HTTP dengan label: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Nama layanan compose adalah bagian pertama URL rute. | Repositori | URL | |------------|-----| | Asli | https://{service}.{repo}.{machine}.{baseDomain...",
     "category": "Documentation",
     "page": "/id/docs/rules-of-rediacc-networking",

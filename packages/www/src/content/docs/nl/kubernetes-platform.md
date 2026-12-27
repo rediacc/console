@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: nl
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes-platform
@@ -46,7 +47,7 @@ URL's van Kubernetes-repository's zetten de namespace in het meest linkse label 
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Namespaces en forks erven het wildcardcertificaat en het DNS-record van de bovenliggende repository, dus URL's van forks werken meteen. De router ontdekt diensten die zijn voorzien van `rediacc.*`-waarden, de Kubernetes-tegenhanger van Docker-labels. Zie [Netwerken](/nl/docs/networking).
+Met een Cloudflare-token dekken één wildcardcertificaat en één DNS-record het cluster. Namespaces en forks erven het wildcardcertificaat en het DNS-record van de bovenliggende repository, dus URL's van forks werken meteen. Zonder token krijgt elk adres [een eigen certificaat](/nl/docs/networking-tls). De router ontdekt diensten die zijn voorzien van `rediacc.*`-waarden, de Kubernetes-tegenhanger van Docker-labels. Zie [Netwerken](/nl/docs/networking).
 
 ## Software van derden
 

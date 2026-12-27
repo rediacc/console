@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: lt
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Ši komanda tame pačiame klasteryje sukuria vardų sritį `shop-joseph`, nukopijuoja visus tomus ir įdiegia darbo krūvius. Atšakos URL iškart veikia su pirminės saugyklos pakaitos (wildcard) sertifikatu. Atšakos visada nukopijuoja duomenis ir sukuriamos per kelias sekundes, kad ir kiek būtų duomenų. Apie URL žr. [Tinklas](/lt/docs/networking).
+Ši komanda tame pačiame klasteryje sukuria vardų sritį `shop-joseph`, nukopijuoja visus tomus ir įdiegia darbo krūvius. Su Cloudflare žetonu atšakos URL iškart veikia su pirminės saugyklos pakaitos (wildcard) sertifikatu. Atšakos visada nukopijuoja duomenis ir sukuriamos per kelias sekundes, kad ir kiek būtų duomenų. Apie URL žr. [Tinklas](/lt/docs/networking).
 
 ## Viso klasterio atšaka ar perkėlimas
 

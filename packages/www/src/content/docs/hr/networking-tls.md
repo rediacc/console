@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: hr
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS certifikati
 
-Certifikati se izdaju automatski putem servisa Let's Encrypt uz provjeru DNS-01 kod usluge Cloudflare. Vjerodajnice se postavljaju jednom po konfiguraciji i dijele ih svi strojevi. Obnova se događa na stroju oko 30 dana prije isteka, bez ikakve radnje.
+Certifikati se izdaju automatski putem servisa Let's Encrypt. Uz Cloudflare token to su zamjenski (wildcard) certifikati, izdani uz provjeru DNS-01. Bez tokena svaka adresa dobiva vlastiti certifikat. Vjerodajnice se postavljaju jednom po konfiguraciji i dijele ih svi strojevi. Obnova se događa na stroju oko 30 dana prije isteka, bez ikakve radnje.
 
 ## Konfiguriranje izdavanja
 
@@ -25,14 +26,16 @@ Certifikati se izdaju automatski putem servisa Let's Encrypt uz provjeru DNS-01 
    rdc machine infra push server-1
    ```
 
-Bez tokena zamjenski (wildcard) certifikati ne mogu se izdati. HTTP i dalje radi, a HTTPS ne.
+Bez tokena HTTPS radi za svaku adresu koja pokazuje na stroj, sve dok Let's Encrypt ondje može pristupiti portu 443. Zamjenski (wildcard) certifikati ne mogu se izdati, pa svaka nova adresa traži vlastiti certifikat, a fork traži po jedan za svaku web uslugu. Let's Encrypt dopušta [50 po domeni tjedno](/hr/docs/limits-networking#https-routes-and-certificates).
 
 ## Što dobiva svaka ruta
 
+Uz token:
+
 - **Automatske rute** koriste zamjenski certifikat po repozitoriju, `*.marketing.server-1.example.com`, koji se traži pri prvom `rdc repo up`.
 - **Forkovi** ponovno koriste zamjenski certifikat izvornika i nikada ne pokreću novi zahtjev.
-- **Rute s vlastitom domenom** (`rediacc.domain`) koriste zamjenski certifikat na razini stroja, `*.server-1.example.com`.
-- **Rute s `tls.certresolver=letsencrypt`** dobivaju dodane zamjenske nazive iz naziva hosta rute.
+- **Rute s vlastitom domenom** (`rediacc.domain`) koriste zamjenski certifikat osnovne domene, `*.example.com`. Njihova druga adresa, ona pod strojem, koristi `*.server-1.example.com`.
+- **Rute s `tls.certresolver=letsencrypt`** dobivaju dodane zamjenske nazive iz naziva hosta rute. Naziv hosta izvan osnovne domene dobiva certifikat samo za taj naziv.
 
 ## Upotreba certifikata unutar spremnika
 

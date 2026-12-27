@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ru
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Сеть
@@ -33,7 +33,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 Маршрутизацией управляют два уровня меток:
 
-- **Метки `rediacc.*`** подставляются автоматически. Сервис, который также задаёт `rediacc.service_port`, получает автоматический маршрут `{service}.{repo}.{machine}.{baseDomain}`. Форк получает `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` под wildcard-сертификатом родителя, поэтому новый сертификат форку не нужен.
+- **Метки `rediacc.*`** подставляются автоматически. Сервис, который также задаёт `rediacc.service_port`, получает автоматический маршрут `{service}.{repo}.{machine}.{baseDomain}`. Форк получает `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. С токеном Cloudflare он использует wildcard-сертификат родителя. Без токена каждый адрес получает [собственный сертификат](/ru/docs/networking-tls).
 - **Метки `traefik.*`** пишутся в файле compose для пользовательских доменов, TLS и точек входа.
 
 Оба уровня описаны в разделе [Метки маршрутизации](/ru/docs/networking-labels).

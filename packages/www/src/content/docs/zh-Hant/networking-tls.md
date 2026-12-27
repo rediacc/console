@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: zh-Hant
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS 憑證
 
-憑證透過 Let's Encrypt 以 Cloudflare DNS-01 驗證自動核發。認證資訊在每個設定檔中設定一次，所有機器共用。憑證在到期前約 30 天於機器上自動續期，不需任何操作。
+憑證透過 Let's Encrypt 自動核發。有 Cloudflare 權杖時，核發的是萬用字元憑證，使用 DNS-01 驗證。沒有權杖時，每個網址都取得自己的憑證。認證資訊在每個設定檔中設定一次，所有機器共用。憑證在到期前約 30 天於機器上自動續期，不需任何操作。
 
 ## 設定憑證核發
 
@@ -25,14 +26,16 @@ sourceHash: "e4f19b9d0ef98f0e"
    rdc machine infra push server-1
    ```
 
-沒有權杖就無法核發萬用字元憑證。HTTP 仍可運作，HTTPS 則無法。
+沒有權杖時，只要 Let's Encrypt 能連到該機器的 443 連接埠，指向該機器的每個網址都能使用 HTTPS。萬用字元憑證無法核發，因此每個新網址都要申請自己的憑證，分叉則為每個網頁服務各申請一張。Let's Encrypt 允許[每個網域每週 50 張](/zh-Hant/docs/limits-networking#https-routes-and-certificates)。
 
 ## 各類路由取得的憑證
 
+有權杖時：
+
 - **自動路由**使用每個儲存庫的萬用字元憑證 `*.marketing.server-1.example.com`，在首次 `rdc repo up` 時申請。
 - **分叉**沿用父儲存庫的萬用字元憑證，絕不會觸發新的申請。
-- **自訂網域路由**（`rediacc.domain`）使用機器層級的萬用字元憑證 `*.server-1.example.com`。
-- **設有 `tls.certresolver=letsencrypt` 的路由**會依路由的主機名稱加入萬用字元名稱。
+- **自訂網域路由**（`rediacc.domain`）使用基礎網域的萬用字元憑證 `*.example.com`。它們在機器之下的第二個網址使用 `*.server-1.example.com`。
+- **設有 `tls.certresolver=letsencrypt` 的路由**會依路由的主機名稱加入萬用字元名稱。基礎網域以外的主機名稱會取得只用於該名稱的憑證。
 
 ## 在容器中使用憑證
 

@@ -8772,7 +8772,7 @@
   {
     "id": "search-44104",
     "content": "Pakalpojumu URL",
-    "body": "Kubernetes repozitoriju URL kreisākajā daļā ir nosaukumvieta, bet otrajā daļā klasteris: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Nosaukumvietas un atzarojumi manto sākotnējā repozitorija aizstājējzīmes sertifikātu un DNS ierakstu, tāpēc atzarojumu URL darbojas uzreiz. Maršrutētājs atrod pakalpojumus ar rediacc.* vērtību anotācijām, kas ir Kubernetes analogs Docker etiķetēm. Skatiet Tīkls.",
+    "body": "Kubernetes repozitoriju URL kreisākajā daļā ir nosaukumvieta, bet otrajā daļā klasteris: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Ar Cloudflare pilnvaru visam klasterim pietiek ar vienu aizstājējzīmes sertifikātu un vienu DNS ierakstu. Nosaukumvietas un atzarojumi manto sākotnējā repozitorija aizstājējzīmes sertifikātu un DNS ierakstu, tāpēc atzarojumu URL darbojas uzreiz. Bez pilnvaras katra adrese saņem savu sertifikātu. Maršrutētājs atrod pakalpojumus ar rediacc.* vērtību anotācijām, kas ir Kubernetes analogs Docker etiķetēm. Skatiet Tīkls.",
     "excerpt": "Kubernetes repozitoriju URL kreisākajā daļā ir nosaukumvieta, bet otrajā daļā klasteris: {service}--{repo}.{cluster}.{machine}.{base} repository {serv...",
     "category": "Documentation",
     "page": "/lv/docs/kubernetes-platform",
@@ -8895,8 +8895,8 @@
   {
     "id": "search-44115",
     "content": "Repozitorija atzarošana",
-    "body": "rdc repo fork shop --tag joseph Tiek izveidota nosaukumvieta shop-joseph tajā pašā klasterī, nokopēts katrs sējums un izvietotas darba slodzes. Atzarojuma URL darbojas uzreiz ar sākotnējā repozitorija aizstājējzīmes sertifikātu. Atzarojumi vienmēr kopē datus, un tas aizņem sekundes neatkarīgi no datu apjoma. Par URL skatiet Tīkls.",
-    "excerpt": "rdc repo fork shop --tag joseph Tiek izveidota nosaukumvieta shop-joseph tajā pašā klasterī, nokopēts katrs sējums un izvietotas darba slodzes. Atzaro...",
+    "body": "rdc repo fork shop --tag joseph Tiek izveidota nosaukumvieta shop-joseph tajā pašā klasterī, nokopēts katrs sējums un izvietotas darba slodzes. Ar Cloudflare pilnvaru atzarojuma URL darbojas uzreiz ar sākotnējā repozitorija aizstājējzīmes sertifikātu. Atzarojumi vienmēr kopē datus, un tas aizņem sekundes neatkarīgi no datu apjoma. Par URL skatiet Tīkls.",
+    "excerpt": "rdc repo fork shop --tag joseph Tiek izveidota nosaukumvieta shop-joseph tajā pašā klasterī, nokopēts katrs sējums un izvietotas darba slodzes. Ar Clo...",
     "category": "Documentation",
     "page": "/lv/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -10647,7 +10647,7 @@
   {
     "id": "search-44272",
     "content": "HTTPS maršruti un sertifikāti",
-    "body": "Katrs pakalpojums ar etiķeti rediacc.service_port automātiski saņem vienu HTTPS maršrutu. Maršrutu skaitu ierobežo tikai repozitorija 61 pakalpojuma limits. Aizstājējzīmju (wildcard) sertifikātus izsniedz katram repozitorijam pirmajā izvietošanā caur Let's Encrypt, izmantojot DNS-01 pārbaudi. Let's Encrypt atļauj 50 sertifikātus vienam reģistrētam domēnam nedēļā. Tā kā katrs repozitorijs saņem vienu aizstājējzīmju sertifikātu, limitu sasniedz, nedēļas laikā vienā domēnā izveidojot 50 vai vairāk repozitoriju. Atzarojumi atkārtoti izmanto sākotnējā repozitorija sertifikātu un kvotu netērē.",
+    "body": "Katrs pakalpojums ar etiķeti rediacc.service_port automātiski saņem vienu HTTPS maršrutu. Maršrutu skaitu ierobežo tikai repozitorija 61 pakalpojuma limits. Sertifikātus izsniedz Let's Encrypt, kas atļauj 50 jaunus sertifikātus vienam reģistrētam domēnam nedēļā. Cik ātri šo limitu sasniedz, ir atkarīgs no Cloudflare pilnvaras: Ar pilnvaru katrs repozitorijs pirmajā izvietošanā saņem vienu aizstājējzīmes sertifikātu, un to izmanto arī tā atzarojumi. Limitu sasniedz, nedēļā vienā domēnā izveidojot 50 jaunus repozitorijus. Bez pilnvaras katra adrese saņem savu sertifikātu, tāpēc jauns atzarojums pieprasa pa vienam katram tīmekļa pakalpojumam. Limitu sasniedz 50 jaunas adreses nedēļā.",
     "excerpt": "Katrs pakalpojums ar etiķeti rediacc.service_port automātiski saņem vienu HTTPS maršrutu. Maršrutu skaitu ierobežo tikai repozitorija 61 pakalpojuma l...",
     "category": "Documentation",
     "page": "/lv/docs/limits-networking",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-44380",
     "content": "TLS sertifikāti",
-    "body": "# TLS sertifikāti Sertifikātus automātiski izsniedz Let's Encrypt ar Cloudflare DNS-01 pārbaudi. Piekļuves datus iestata vienreiz katrai konfigurācijai, un tie ir kopīgi visām ierīcēm. Pagarināšana notiek ierīcē aptuveni 30 dienas pirms derīguma beigām, un nekas nav jādara.",
-    "excerpt": "# TLS sertifikāti Sertifikātus automātiski izsniedz Let's Encrypt ar Cloudflare DNS-01 pārbaudi. Piekļuves datus iestata vienreiz katrai konfigurācija...",
+    "body": "# TLS sertifikāti Sertifikātus automātiski izsniedz Let's Encrypt. Ar Cloudflare pilnvaru tie ir aizstājējzīmju sertifikāti, ko izsniedz ar DNS-01 pārbaudi. Bez tās katra adrese saņem savu sertifikātu. Piekļuves datus iestata vienreiz katrai konfigurācijai, un tie ir kopīgi visām ierīcēm. Pagarināšana notiek ierīcē aptuveni 30 dienas pirms derīguma beigām, un nekas nav jādara.",
+    "excerpt": "# TLS sertifikāti Sertifikātus automātiski izsniedz Let's Encrypt. Ar Cloudflare pilnvaru tie ir aizstājējzīmju sertifikāti, ko izsniedz ar DNS-01 pār...",
     "category": "Documentation",
     "page": "/lv/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-44381",
     "content": "Izsniegšanas konfigurēšana",
-    "body": "Izveidojiet Cloudflare API pilnvaru ar Zone:DNS:Edit atļauju aizsargājamajiem domēniem. Saglabājiet to un nosūtiet konfigurāciju: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez pilnvaras aizstājējzīmju sertifikātus nevar izsniegt. HTTP turpina darboties, bet HTTPS ne.",
+    "body": "Izveidojiet Cloudflare API pilnvaru ar Zone:DNS:Edit atļauju aizsargājamajiem domēniem. Saglabājiet to un nosūtiet konfigurāciju: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez pilnvaras HTTPS darbojas katrai adresei, kas norāda uz ierīci, ja vien Let's Encrypt tajā var sasniegt 443. portu. Aizstājējzīmju sertifikātus nevar izsniegt, tāpēc katra jauna adrese pieprasa savu sertifikātu, un atzarojums pieprasa pa vienam katram tīmekļa pakalpojumam. Let's Encrypt atļauj 50 sertifikātus vienam domēnam nedēļā.",
     "excerpt": "Izveidojiet Cloudflare API pilnvaru ar Zone:DNS:Edit atļauju aizsargājamajiem domēniem. Saglabājiet to un nosūtiet konfigurāciju: ``bash printf '%s' \"...",
     "category": "Documentation",
     "page": "/lv/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-44382",
     "content": "Ko saņem katrs maršruts",
-    "body": "Automātiskie maršruti izmanto vienu aizstājējzīmes sertifikātu katram repozitorijam, *.marketing.server-1.example.com, ko pieprasa pirmajā rdc repo up reizē. Atzarojumi izmanto sākotnējā repozitorija aizstājējzīmes sertifikātu un nekad neizraisa jaunu pieprasījumu. Pielāgota domēna maršruti (rediacc.domain) izmanto ierīces līmeņa aizstājējzīmes sertifikātu, *.server-1.example.com. Maršrutiem ar tls.certresolver=letsencrypt aizstājējzīmju nosaukumus pievieno pēc maršruta resursdatora nosaukuma.",
-    "excerpt": "Automātiskie maršruti izmanto vienu aizstājējzīmes sertifikātu katram repozitorijam, *.marketing.server-1.example.com, ko pieprasa pirmajā rdc repo up...",
+    "body": "Ar pilnvaru: Automātiskie maršruti izmanto vienu aizstājējzīmes sertifikātu katram repozitorijam, *.marketing.server-1.example.com, ko pieprasa pirmajā rdc repo up reizē. Atzarojumi izmanto sākotnējā repozitorija aizstājējzīmes sertifikātu un nekad neizraisa jaunu pieprasījumu. Pielāgota domēna maršruti (rediacc.domain) izmanto bāzes domēna aizstājējzīmes sertifikātu, .example.com. To otrā adrese zem ierīces izmanto .server-1.example.com. Maršrutiem ar tls.certresolver=letsencrypt aizstājējzīmju nosaukumus pievieno pēc maršruta resursdatora nosaukuma. Resursdatora nosaukums ārpus bāzes domēna saņem sertifikātu tikai šim nosaukumam.",
+    "excerpt": "Ar pilnvaru: Automātiskie maršruti izmanto vienu aizstājējzīmes sertifikātu katram repozitorijam, *.marketing.server-1.example.com, ko pieprasa pirmaj...",
     "category": "Documentation",
     "page": "/lv/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-44392",
     "content": "Kā darbojas maršrutēšana",
-    "body": "Traefik reversais starpniekserveris katrā ierīcē dažās sekundēs atrod strādājošos konteinerus no visiem repozitorijiem, nolasa to etiķetes un piemēro rezultātu: HTTP/HTTPS maršrutēšanu, TLS terminēšanu un TCP/UDP pārsūtīšanu. Konteiners ar etiķeti rediacc.service_port, kas palaists ar renet compose, kļūst maršrutējams bez manuālas starpniekservera konfigurēšanas. Rediacc aģenta atjaunināšana ierīcē nepārtrauc datplūsmu: starpniekserveris turpina darboties ar pēdējo zināmo konfigurāciju, un lietotņu konteineri netiek skarti. Maršrutēšanu nosaka divi etiķešu līmeņi: **rediacc.* etiķetes** tiek pievienotas automātiski. Pakalpojums, kam ir arī rediacc.service_port, saņem automātisku maršrutu {service}.{repo}.{machine}.{baseDomain}. Atzarojums saņem {service}-fork-{tag}.{repo}.{machine}.{baseDomain} ar sākotnējā repozitorija aizstājējzīmes sertifikātu, tāpēc atzarojumam jauns sertifikāts nav vajadzīgs. **traefik.* etiķetes** raksta compose failā pielāgotiem domēniem, TLS un ieejas punktiem. Par abiem līmeņiem skatiet Maršrutēšanas etiķetes.",
+    "body": "Traefik reversais starpniekserveris katrā ierīcē dažās sekundēs atrod strādājošos konteinerus no visiem repozitorijiem, nolasa to etiķetes un piemēro rezultātu: HTTP/HTTPS maršrutēšanu, TLS terminēšanu un TCP/UDP pārsūtīšanu. Konteiners ar etiķeti rediacc.service_port, kas palaists ar renet compose, kļūst maršrutējams bez manuālas starpniekservera konfigurēšanas. Rediacc aģenta atjaunināšana ierīcē nepārtrauc datplūsmu: starpniekserveris turpina darboties ar pēdējo zināmo konfigurāciju, un lietotņu konteineri netiek skarti. Maršrutēšanu nosaka divi etiķešu līmeņi: **rediacc.* etiķetes** tiek pievienotas automātiski. Pakalpojums, kam ir arī rediacc.service_port, saņem automātisku maršrutu {service}.{repo}.{machine}.{baseDomain}. Atzarojums saņem {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Ar Cloudflare pilnvaru tas izmanto sākotnējā repozitorija aizstājējzīmes sertifikātu. Bez tās katra adrese saņem savu sertifikātu. **traefik.* etiķetes** raksta compose failā pielāgotiem domēniem, TLS un ieejas punktiem. Par abiem līmeņiem skatiet Maršrutēšanas etiķetes.",
     "excerpt": "Traefik reversais starpniekserveris katrā ierīcē dažās sekundēs atrod strādājošos konteinerus no visiem repozitorijiem, nolasa to etiķetes un piemēro...",
     "category": "Documentation",
     "page": "/lv/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-44728",
     "content": "Maršruti",
-    "body": "Compose pakalpojuma nosaukums ir maršruta URL pirmā daļa. | Repozitorijs | URL | |------------|-----| | Oriģināls | https://{service}.{repo}.{machine}.{baseDomain} | | Atzarojums | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Atzarojumi izmanto sākotnējā repozitorija aizstājējzīmes sertifikātu, tāpēc jauns sertifikāts tiem nav vajadzīgs. Pielāgotie domēni izmanto Traefik etiķetes un pieder oriģinālajam repozitorijam, tāpēc atzarojumiem tie neder. Domēnu un TLS iestatīšana aprakstīta lapā Publiskās datplūsmas iestatīšana. Portus, kas nav HTTP, pāradresējiet ar etiķetēm: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Compose pakalpojuma nosaukums ir maršruta URL pirmā daļa. | Repozitorijs | URL | |------------|-----| | Oriģināls | https://{service}.{repo}.{machine}.{baseDomain} | | Atzarojums | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Ar Cloudflare pilnvaru atzarojumi izmanto sākotnējā repozitorija aizstājējzīmes sertifikātu, un jauns tiem nav vajadzīgs. Bez pilnvaras katra atzarojuma adrese saņem savu sertifikātu. Pielāgotie domēni izmanto Traefik etiķetes un pieder oriģinālajam repozitorijam, tāpēc atzarojumiem tie neder. Domēnu un TLS iestatīšana aprakstīta lapā Publiskās datplūsmas iestatīšana. Portus, kas nav HTTP, pāradresējiet ar etiķetēm: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Compose pakalpojuma nosaukums ir maršruta URL pirmā daļa. | Repozitorijs | URL | |------------|-----| | Oriģināls | https://{service}.{repo}.{machine}...",
     "category": "Documentation",
     "page": "/lv/docs/rules-of-rediacc-networking",

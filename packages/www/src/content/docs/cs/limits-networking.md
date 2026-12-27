@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: cs
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Porty, trasy a certifikáty
@@ -48,7 +49,10 @@ Porty databází a mezipamětí navenek raději nezpřístupňujte. Webové slu�
 
 Každá služba se štítkem `rediacc.service_port` dostane automaticky jednu trasu HTTPS. Počet tras omezuje jen strop 61 služeb na repozitář.
 
-Zástupné (wildcard) certifikáty se vydávají pro každý repozitář při prvním nasazení přes Let's Encrypt pomocí ověření DNS-01. Let's Encrypt povoluje 50 certifikátů na registrovanou doménu za týden. Protože každý repozitář dostane jeden zástupný certifikát, při vytvoření 50 nebo více repozitářů pod jednou doménou během týdne strop vyčerpáte. Forky používají certifikát původního repozitáře a kvótu nečerpají.
+Certifikáty pocházejí od Let's Encrypt, který povoluje 50 nových na registrovanou doménu za týden. Jak rychle se tento strop vyčerpá, závisí na [tokenu Cloudflare](/cs/docs/networking-tls#configure-issuance):
+
+- **S tokenem** dostane každý repozitář při prvním nasazení jeden zástupný certifikát a jeho forky ho používají. 50 nových repozitářů pod jednou doménou během týdne strop vyčerpá.
+- **Bez tokenu** dostane každá adresa vlastní certifikát, takže nový fork si vyžádá jeden pro každou webovou službu. 50 nových adres během týdne strop vyčerpá.
 
 ## Související
 

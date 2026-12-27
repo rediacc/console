@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: ja
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetesプラットフォーム
@@ -47,7 +47,7 @@ KubernetesリポジトリのURLは、一番左のラベルにネームスペー�
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-ネームスペースとフォークは、親のワイルドカード証明書とDNSレコードを引き継ぐため、フォークのURLはただちに有効になります。ルーターは、`rediacc.*`の値でアノテーションされたサービスを検出します。これは、Dockerのラベルに相当するKubernetesの仕組みです。[ネットワーク](/ja/docs/networking)を参照してください。
+Cloudflareのトークンがある場合、1つのワイルドカード証明書と1つのDNSレコードがクラスター全体をカバーします。ネームスペースとフォークは、親のワイルドカード証明書とDNSレコードを引き継ぐため、フォークのURLはただちに有効になります。トークンがない場合は、アドレスごとに[専用の証明書](/ja/docs/networking-tls)が発行されます。ルーターは、`rediacc.*`の値でアノテーションされたサービスを検出します。これは、Dockerのラベルに相当するKubernetesの仕組みです。[ネットワーク](/ja/docs/networking)を参照してください。
 
 ## サードパーティソフトウェア
 

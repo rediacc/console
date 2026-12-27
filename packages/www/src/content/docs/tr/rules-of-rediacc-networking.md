@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: tr
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Ağ Kuralları
@@ -39,7 +39,7 @@ Compose servis adı, rota URL'sinin ilk parçasıdır.
 | Asıl | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Fork'lar üst deponun joker sertifikasını yeniden kullanır; bu yüzden yeni sertifika gerektirmez. Özel alan adları Traefik etiketlerini kullanır ve asıl depoya aittir; bu yüzden fork dostu değildir. Alan adı ve TLS kurulumu [Genel Trafik Kurulumu](/tr/docs/setup-infrastructure) sayfasındadır.
+Cloudflare token'ı varsa fork'lar üst deponun joker sertifikasını kullanır ve yeni sertifika gerektirmez. Token yoksa bir fork'un her adresi [kendi sertifikasını](/tr/docs/networking-tls) alır. Özel alan adları Traefik etiketlerini kullanır ve asıl depoya aittir; bu yüzden fork dostu değildir. Alan adı ve TLS kurulumu [Genel Trafik Kurulumu](/tr/docs/setup-infrastructure) sayfasındadır.
 
 HTTP dışı bağlantı noktalarını etiketlerle yönlendirin:
 

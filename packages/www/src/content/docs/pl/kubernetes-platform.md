@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: pl
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Platforma Kubernetes
@@ -46,7 +47,7 @@ Adresy URL repozytoriów Kubernetes umieszczają przestrzeń nazw w pierwszej et
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Przestrzenie nazw i forki dziedziczą certyfikat wildcard i rekord DNS oryginału, więc adresy URL forków działają od razu. Router wykrywa usługi z adnotacjami `rediacc.*`, które są odpowiednikiem etykiet Docker w Kubernetes. Zobacz [Sieć](/pl/docs/networking).
+Z tokenem Cloudflare jeden certyfikat wildcard i jeden rekord DNS obejmują cały klaster. Przestrzenie nazw i forki dziedziczą certyfikat wildcard i rekord DNS oryginału, więc adresy URL forków działają od razu. Bez tokena każdy adres dostaje [własny certyfikat](/pl/docs/networking-tls). Router wykrywa usługi z adnotacjami `rediacc.*`, które są odpowiednikiem etykiet Docker w Kubernetes. Zobacz [Sieć](/pl/docs/networking).
 
 ## Oprogramowanie zewnętrzne
 

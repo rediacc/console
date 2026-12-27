@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: pl
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Zasady sieci
@@ -39,7 +39,7 @@ Nazwa usługi z compose to pierwsza część adresu URL trasy.
 | Oryginał | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forki korzystają z certyfikatu wildcard oryginału, więc nie potrzebują nowego. Domeny niestandardowe korzystają z etykiet Traefik i należą do oryginalnego repozytorium, więc nie działają z forkami. Konfigurację domen i TLS opisuje [Konfiguracja ruchu publicznego](/pl/docs/setup-infrastructure).
+Z tokenem Cloudflare forki korzystają z certyfikatu wildcard oryginału i nie potrzebują nowego. Bez tokena każdy adres forka dostaje [własny certyfikat](/pl/docs/networking-tls). Domeny niestandardowe korzystają z etykiet Traefik i należą do oryginalnego repozytorium, więc nie działają z forkami. Konfigurację domen i TLS opisuje [Konfiguracja ruchu publicznego](/pl/docs/setup-infrastructure).
 
 Porty inne niż HTTP przekierowuj etykietami:
 

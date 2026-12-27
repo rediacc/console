@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: lt
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Prievadai, maršrutai ir sertifikatai
@@ -48,7 +49,10 @@ Stenkitės neatverti duomenų bazių ar podėlių prievadų į išorę. Žiniati
 
 Kiekviena paslauga su žyma `rediacc.service_port` automatiškai gauna vieną HTTPS maršrutą. Maršrutų skaičių riboja tik saugyklos 61 paslaugos riba.
 
-Pakaitos (wildcard) sertifikatai išduodami kiekvienai saugyklai pirmo diegimo metu per Let's Encrypt, naudojant DNS-01 patikrą. Let's Encrypt leidžia 50 sertifikatų registruotam domenui per savaitę. Kadangi kiekviena saugykla gauna vieną pakaitos sertifikatą, per savaitę viename domene sukūrus 50 ar daugiau saugyklų, ši riba pasiekiama. Atšakos pakartotinai naudoja pirminės saugyklos sertifikatą ir kvotos nenaudoja.
+Sertifikatus išduoda Let's Encrypt, kuri leidžia 50 naujų sertifikatų registruotam domenui per savaitę. Kaip greitai ši riba pasiekiama, priklauso nuo [Cloudflare žetono](/lt/docs/networking-tls#configure-issuance):
+
+- **Su žetonu** kiekviena saugykla per pirmą diegimą gauna vieną pakaitos sertifikatą, ir jį naudoja jos atšakos. Riba pasiekiama, kai per savaitę viename domene sukuriama 50 naujų saugyklų.
+- **Be žetono** kiekvienas adresas gauna atskirą sertifikatą, todėl nauja atšaka prašo po vieną kiekvienai žiniatinklio paslaugai. Riba pasiekiama, kai per savaitę atsiranda 50 naujų adresų.
 
 ## Susiję puslapiai
 

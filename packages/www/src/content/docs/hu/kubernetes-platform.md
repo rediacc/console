@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: hu
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes platform
@@ -46,7 +47,7 @@ A Kubernetes-adattárak URL-jeiben a névtér a bal szélső címkében, a fürt
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-A névterek és a forkok öröklik a szülő helyettesítő karakteres tanúsítványát és DNS-rekordját, ezért a fork URL-jei azonnal élnek. Az útválasztó felfedezi a `rediacc.*` értékekkel ellátott szolgáltatásokat, amelyek a Docker-címkék Kubernetes-megfelelői. Lásd: [Hálózatkezelés](/hu/docs/networking).
+Cloudflare-tokennel egy helyettesítő karakteres tanúsítvány és egy DNS-rekord lefedi a fürtöt. A névterek és a forkok öröklik a szülő helyettesítő karakteres tanúsítványát és DNS-rekordját, ezért a fork URL-jei azonnal élnek. Token nélkül minden cím [saját tanúsítványt](/hu/docs/networking-tls) kap. Az útválasztó felfedezi a `rediacc.*` értékekkel ellátott szolgáltatásokat, amelyek a Docker-címkék Kubernetes-megfelelői. Lásd: [Hálózatkezelés](/hu/docs/networking).
 
 ## Külső szoftverek
 

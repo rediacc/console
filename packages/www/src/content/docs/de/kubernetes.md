@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "971beef3c272997d"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -62,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Das legt den Namespace `shop-joseph` im selben Cluster an, kopiert jedes Volume und stellt die Workloads bereit. Die Fork-URL ist sofort unter dem Wildcard-Zertifikat des Originals aktiv. Forks kopieren immer Daten und brauchen Sekunden, unabhängig von der Datenmenge. URLs beschreibt [Netzwerk](/de/docs/networking).
+Das legt den Namespace `shop-joseph` im selben Cluster an, kopiert jedes Volume und stellt die Workloads bereit. Mit einem Cloudflare-Token ist die Fork-URL sofort unter dem Wildcard-Zertifikat des Originals aktiv. Forks kopieren immer Daten und brauchen Sekunden, unabhängig von der Datenmenge. URLs beschreibt [Netzwerk](/de/docs/networking).
 
 ## Einen ganzen Cluster forken oder verschieben
 

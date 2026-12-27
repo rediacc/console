@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "971beef3c272997d"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -62,7 +62,7 @@ Her iki işlevde de `KUBECONFIG` ayarlanır, `DOCKER_HOST` ayarlanmaz. `renet co
 rdc repo fork shop --tag joseph
 ```
 
-Bu, aynı kümede `shop-joseph` ad alanını oluşturur, her birimi kopyalar ve iş yüklerini dağıtır. Fork URL'si, üst deponun joker sertifikası altında hemen canlıdır. Fork'lar her zaman veriyi kopyalar ve veri boyutu ne olursa olsun saniyeler sürer. URL'ler için bkz. [Ağ İletişimi](/tr/docs/networking).
+Bu, aynı kümede `shop-joseph` ad alanını oluşturur, her birimi kopyalar ve iş yüklerini dağıtır. Cloudflare token'ı varsa fork URL'si, üst deponun joker sertifikası altında hemen canlıdır. Fork'lar her zaman veriyi kopyalar ve veri boyutu ne olursa olsun saniyeler sürer. URL'ler için bkz. [Ağ İletişimi](/tr/docs/networking).
 
 ## Tüm kümeyi fork'lama veya taşıma
 

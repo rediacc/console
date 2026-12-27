@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: it
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Networking
@@ -33,7 +33,7 @@ Un container con l'etichetta `rediacc.service_port` avviato con `renet compose` 
 
 Due livelli di etichette controllano il routing:
 
-- **Le etichette `rediacc.*`** vengono iniettate automaticamente. Un servizio che imposta anche `rediacc.service_port` ottiene una route automatica, `{service}.{repo}.{machine}.{baseDomain}`. Un fork ottiene `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` sotto il certificato wildcard del genitore, quindi un fork non richiede un nuovo certificato.
+- **Le etichette `rediacc.*`** vengono iniettate automaticamente. Un servizio che imposta anche `rediacc.service_port` ottiene una route automatica, `{service}.{repo}.{machine}.{baseDomain}`. Un fork ottiene `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Con un token Cloudflare usa il certificato wildcard del genitore. Senza token, ogni indirizzo ottiene [un certificato proprio](/it/docs/networking-tls).
 - **Le etichette `traefik.*`** si scrivono nel file compose per domini personalizzati, TLS ed entrypoint.
 
 Vedi [Etichette di routing](/it/docs/networking-labels) per entrambi i livelli.

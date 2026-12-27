@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fr
-sourceHash: "97550dee35d638ff"
-sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
+sourceHash: "a06c004499188e9a"
+sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 ---
 
 Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur distant propose tous les outils sauf ceux réservés au local, et le serveur local les propose tous. Un outil destructeur modifie ou supprime des données. Pour un dépôt grand, le serveur local demande d'abord une confirmation à l'humain. Le serveur distant demande son approbation dans le portail lorsque cette fonction est activée, et indique sinon la commande que l'humain peut exécuter. Une autorisation en lecture seule masque entièrement les outils destructeurs.
@@ -79,7 +79,7 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `machine_deprovision` | oui | Détruire une machine provisionnée dans le cloud et la retirer de la configuration. |
 | `machine_gpu_list` | non | Lister les GPU détectés sur une machine, les noms de périphériques CDI définis par ses spécifications et les dépôts auxquels chaque périphérique est accordé. |
 | `machine_health` | non | Vérifier la santé d'une machine pour les pipelines CI/CD. |
-| `machine_infra_show` | non | Afficher la configuration d'infrastructure d'une machine (domaine de base, IP publiques, ports), les paramètres TLS partagés (e-mail du certificat, jeton DNS CF) et l'ID de zone Cloudflare. |
+| `machine_infra_show` | non | Afficher la configuration d'infrastructure d'une machine (domaine de base, IP publiques, ports) et les paramètres TLS partagés (e-mail du certificat, jeton DNS CF). |
 | `machine_infra_tls_status` | non | Afficher l'inventaire des certificats en cache. |
 | `machine_list` | non | Lister les machines. |
 | `machine_provision` | oui | Provisionner une nouvelle machine chez un fournisseur cloud avec OpenTofu. |

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: nl
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Netwerkregels
@@ -39,7 +39,7 @@ De naam van de compose-dienst is het eerste deel van de route-URL.
 | Origineel | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forks hergebruiken het wildcardcertificaat van de bovenliggende repository, dus ze hebben geen nieuw certificaat nodig. Eigen domeinen gebruiken Traefik-labels en horen bij de oorspronkelijke repository, dus ze zijn niet geschikt voor forks. Het instellen van domeinen en TLS staat in [Openbaar verkeer instellen](/nl/docs/setup-infrastructure).
+Met een Cloudflare-token gebruiken forks het wildcardcertificaat van de bovenliggende repository en hebben ze geen nieuw nodig. Zonder token krijgt elk adres van een fork [een eigen certificaat](/nl/docs/networking-tls). Eigen domeinen gebruiken Traefik-labels en horen bij de oorspronkelijke repository, dus ze zijn niet geschikt voor forks. Het instellen van domeinen en TLS staat in [Openbaar verkeer instellen](/nl/docs/setup-infrastructure).
 
 Stuur poorten die geen HTTP zijn door met labels:
 

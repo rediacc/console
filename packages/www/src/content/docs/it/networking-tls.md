@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: it
-sourceHash: "e4f19b9d0ef98f0e"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Certificati TLS
 
-Ogni certificato viene emesso automaticamente tramite Let's Encrypt con la sfida DNS-01 di Cloudflare. Le credenziali si impostano una volta per configurazione e sono condivise da tutte le macchine. Il rinnovo avviene sulla macchina circa 30 giorni prima della scadenza, senza bisogno di alcuna azione.
+I certificati vengono emessi automaticamente tramite Let's Encrypt. Con un token Cloudflare sono certificati wildcard, emessi con la sfida DNS-01. Senza token, ogni indirizzo ottiene un certificato proprio. Le credenziali si impostano una volta per configurazione e sono condivise da tutte le macchine. Il rinnovo avviene sulla macchina circa 30 giorni prima della scadenza, senza bisogno di alcuna azione.
 
 ## Configurare l'emissione
 
@@ -26,14 +26,16 @@ Ogni certificato viene emesso automaticamente tramite Let's Encrypt con la sfida
    rdc machine infra push server-1
    ```
 
-Senza il token, i certificati wildcard non possono essere emessi. HTTP continua a funzionare e HTTPS no.
+Senza il token, HTTPS funziona per ogni indirizzo che punta alla macchina, purché Let's Encrypt possa raggiungere lì la porta 443. I certificati wildcard non possono essere emessi, quindi ogni nuovo indirizzo richiede un certificato proprio, e un fork ne richiede uno per ogni servizio web. Let's Encrypt ne consente [50 per dominio a settimana](/it/docs/limits-networking#https-routes-and-certificates).
 
 ## Cosa ottiene ogni route
 
+Con il token:
+
 - **Le route automatiche** usano un wildcard per repository, `*.marketing.server-1.example.com`, richiesto al primo `rdc repo up`.
 - **Un fork** riusa il wildcard del genitore e non scatena mai una nuova richiesta.
-- **Le route con dominio personalizzato** (`rediacc.domain`) usano un wildcard a livello di macchina, `*.server-1.example.com`.
-- **Le route con `tls.certresolver=letsencrypt`** ottengono nomi wildcard aggiunti a partire dal nome host della route.
+- **Le route con dominio personalizzato** (`rediacc.domain`) usano il wildcard del dominio base, `*.example.com`. Il loro secondo indirizzo, sotto la macchina, usa `*.server-1.example.com`.
+- **Le route con `tls.certresolver=letsencrypt`** ottengono nomi wildcard aggiunti a partire dal nome host della route. Un nome host fuori dal dominio base ottiene un certificato solo per quel nome.
 
 ## Usare un certificato all'interno di un container
 

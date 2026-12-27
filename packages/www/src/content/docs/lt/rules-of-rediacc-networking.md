@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: lt
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Tinklo taisyklės
@@ -39,7 +39,7 @@ Compose paslaugos pavadinimas yra pirmoji maršruto URL dalis.
 | Originali | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Atšaka | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Atšakos naudoja pirminės saugyklos pakaitos (wildcard) sertifikatą, todėl naujo sertifikato joms nereikia. Pasirinktiniai domenai naudoja Traefik žymas ir priklauso originaliai saugyklai, todėl atšakoms netinka. Domeno ir TLS sąranka aprašyta puslapyje [Viešojo srauto sąranka](/lt/docs/setup-infrastructure).
+Su Cloudflare žetonu atšakos naudoja pirminės saugyklos pakaitos (wildcard) sertifikatą, ir naujo joms nereikia. Be žetono kiekvienas atšakos adresas gauna [atskirą sertifikatą](/lt/docs/networking-tls). Pasirinktiniai domenai naudoja Traefik žymas ir priklauso originaliai saugyklai, todėl atšakoms netinka. Domeno ir TLS sąranka aprašyta puslapyje [Viešojo srauto sąranka](/lt/docs/setup-infrastructure).
 
 Ne HTTP prievadus persiųskite naudodami žymas:
 

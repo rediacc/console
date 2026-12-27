@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: pl
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Certyfikaty TLS
 
-Certyfikaty są wystawiane automatycznie przez Let's Encrypt z weryfikacją DNS-01 w Cloudflare. Dane uwierzytelniające ustawia się raz na konfigurację i są wspólne dla wszystkich maszyn. Odnawianie odbywa się na maszynie około 30 dni przed wygaśnięciem i nie wymaga żadnych działań.
+Certyfikaty są wystawiane automatycznie przez Let's Encrypt. Z tokenem Cloudflare są to certyfikaty wildcard, wystawiane z weryfikacją DNS-01. Bez tokena każdy adres dostaje własny certyfikat. Dane uwierzytelniające ustawia się raz na konfigurację i są wspólne dla wszystkich maszyn. Odnawianie odbywa się na maszynie około 30 dni przed wygaśnięciem i nie wymaga żadnych działań.
 
 ## Skonfiguruj wystawianie
 
@@ -25,14 +26,16 @@ Certyfikaty są wystawiane automatycznie przez Let's Encrypt z weryfikacją DNS-
    rdc machine infra push server-1
    ```
 
-Bez tokena nie da się wystawić certyfikatów wildcard. HTTP nadal działa, a HTTPS nie.
+Bez tokena HTTPS działa dla każdego adresu wskazującego na maszynę, o ile Let's Encrypt może tam dotrzeć do portu 443. Certyfikatów wildcard nie da się wystawić, więc każdy nowy adres prosi o własny certyfikat, a fork prosi o jeden dla każdej usługi webowej. Let's Encrypt pozwala na [50 na domenę tygodniowo](/pl/docs/limits-networking#https-routes-and-certificates).
 
 ## Co dostaje każda trasa
 
+Z tokenem:
+
 - **Trasy automatyczne** używają certyfikatu wildcard dla repozytorium, `*.marketing.server-1.example.com`, wystawianego przy pierwszym `rdc repo up`.
 - **Forki** używają certyfikatu wildcard oryginału i nigdy nie wymagają nowego.
-- **Trasy z własną domeną** (`rediacc.domain`) używają certyfikatu wildcard na poziomie maszyny, `*.server-1.example.com`.
-- **Trasy z `tls.certresolver=letsencrypt`** dostają nazwy wildcard dodane na podstawie nazwy hosta trasy.
+- **Trasy z własną domeną** (`rediacc.domain`) używają certyfikatu wildcard domeny bazowej, `*.example.com`. Ich drugi adres pod maszyną używa `*.server-1.example.com`.
+- **Trasy z `tls.certresolver=letsencrypt`** dostają nazwy wildcard dodane na podstawie nazwy hosta trasy. Nazwa hosta spoza domeny bazowej dostaje certyfikat tylko dla tej nazwy.
 
 ## Użyj certyfikatu w kontenerze
 

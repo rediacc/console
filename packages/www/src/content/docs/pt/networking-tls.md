@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: pt
-sourceHash: "e4f19b9d0ef98f0e"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Certificados TLS
 
-Os certificados são emitidos automaticamente através do Let's Encrypt com o desafio DNS-01 da Cloudflare. As credenciais são definidas uma vez por configuração e partilhadas por todas as máquinas. A renovação acontece na máquina cerca de 30 dias antes da expiração, sem qualquer ação.
+Os certificados são emitidos automaticamente através do Let's Encrypt. Com um token da Cloudflare, são certificados wildcard, emitidos com o desafio DNS-01. Sem ele, cada endereço recebe um certificado próprio. As credenciais são definidas uma vez por configuração e partilhadas por todas as máquinas. A renovação acontece na máquina cerca de 30 dias antes da expiração, sem qualquer ação.
 
 ## Configurar a emissão
 
@@ -26,14 +26,16 @@ Os certificados são emitidos automaticamente através do Let's Encrypt com o de
    rdc machine infra push server-1
    ```
 
-Sem o token, os certificados wildcard não podem ser emitidos. O HTTP continua a funcionar e o HTTPS não.
+Sem o token, o HTTPS funciona para todos os endereços que apontam para a máquina, desde que o Let's Encrypt consiga chegar lá à porta 443. Os certificados wildcard não podem ser emitidos, pelo que cada endereço novo pede um certificado próprio, e um fork pede um por cada serviço web. O Let's Encrypt permite [50 por domínio e semana](/pt/docs/limits-networking#https-routes-and-certificates).
 
 ## O que recebe cada rota
 
+Com o token:
+
 - **As rotas automáticas** usam um wildcard por repositório, `*.marketing.server-1.example.com`, pedido no primeiro `rdc repo up`.
 - **Os forks** reutilizam o wildcard do original e nunca desencadeiam um novo pedido.
-- **As rotas de domínio personalizado** (`rediacc.domain`) usam um wildcard ao nível da máquina, `*.server-1.example.com`.
-- **As rotas com `tls.certresolver=letsencrypt`** recebem nomes wildcard acrescentados a partir do nome de anfitrião da rota.
+- **As rotas de domínio personalizado** (`rediacc.domain`) usam o wildcard do domínio base, `*.example.com`. O segundo endereço dessas rotas, sob a máquina, usa `*.server-1.example.com`.
+- **As rotas com `tls.certresolver=letsencrypt`** recebem nomes wildcard acrescentados a partir do nome de anfitrião da rota. Um nome de anfitrião fora do domínio base recebe um certificado só para esse nome.
 
 ## Usar um certificado dentro de um contentor
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: sl
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Omrežna pravila
@@ -39,7 +39,7 @@ Ime storitve iz compose je prvi del naslova URL poti.
 | Izvirnik | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forki znova uporabijo nadomestno potrdilo (wildcard) izvirnika, zato ne potrebujejo novega. Prilagojene domene uporabljajo oznake Traefik in pripadajo izvirnemu repozitoriju, zato za forke niso primerne. Nastavitev domen in TLS je opisana na strani [Nastavitev javnega prometa](/sl/docs/setup-infrastructure).
+Z žetonom Cloudflare forki uporabljajo nadomestno potrdilo (wildcard) izvirnika in ne potrebujejo novega. Brez žetona dobi vsak naslov forka [svoje potrdilo](/sl/docs/networking-tls). Prilagojene domene uporabljajo oznake Traefik in pripadajo izvirnemu repozitoriju, zato za forke niso primerne. Nastavitev domen in TLS je opisana na strani [Nastavitev javnega prometa](/sl/docs/setup-infrastructure).
 
 Vrata, ki niso HTTP, posredujte z oznakami:
 

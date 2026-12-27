@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Netzwerk
@@ -33,7 +33,7 @@ Ein mit `renet compose` gestarteter Container mit dem Label `rediacc.service_por
 
 Zwei Label-Ebenen steuern das Routing:
 
-- **`rediacc.*`-Labels** werden automatisch eingefügt. Ein Dienst, der zusätzlich `rediacc.service_port` setzt, erhält eine automatische Route, `{service}.{repo}.{machine}.{baseDomain}`. Ein Fork erhält `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` unter dem Wildcard-Zertifikat des Originals, sodass ein Fork kein neues Zertifikat braucht.
+- **`rediacc.*`-Labels** werden automatisch eingefügt. Ein Dienst, der zusätzlich `rediacc.service_port` setzt, erhält eine automatische Route, `{service}.{repo}.{machine}.{baseDomain}`. Ein Fork erhält `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Mit einem Cloudflare-Token nutzt er das Wildcard-Zertifikat des Originals. Ohne Token erhält jede Adresse [ein eigenes Zertifikat](/de/docs/networking-tls).
 - **`traefik.*`-Labels** werden in der Compose-Datei für eigene Domains, TLS und Entrypoints geschrieben.
 
 Beide Ebenen beschreiben die [Routing-Labels](/de/docs/networking-labels).

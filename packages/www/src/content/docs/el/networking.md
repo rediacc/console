@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: el
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Δικτύωση
@@ -32,7 +33,7 @@ sourceHash: "3b0f343f7b49071d"
 
 Η δρομολόγηση ελέγχεται από δύο επίπεδα ετικετών:
 
-- **Οι ετικέτες `rediacc.*`** προστίθενται αυτόματα. Μια υπηρεσία που ορίζει και την `rediacc.service_port` παίρνει μια αυτόματη διαδρομή, `{service}.{repo}.{machine}.{baseDomain}`. Ένα fork παίρνει `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` κάτω από το πιστοποιητικό wildcard του γονικού, επομένως ένα fork δεν χρειάζεται νέο πιστοποιητικό.
+- **Οι ετικέτες `rediacc.*`** προστίθενται αυτόματα. Μια υπηρεσία που ορίζει και την `rediacc.service_port` παίρνει μια αυτόματη διαδρομή, `{service}.{repo}.{machine}.{baseDomain}`. Ένα fork παίρνει `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Με token της Cloudflare χρησιμοποιεί το πιστοποιητικό wildcard του γονικού. Χωρίς token, κάθε διεύθυνση παίρνει [δικό της πιστοποιητικό](/el/docs/networking-tls).
 - **Οι ετικέτες `traefik.*`** γράφονται στο αρχείο compose για προσαρμοσμένους τομείς, TLS και entrypoints.
 
 Για τα δύο επίπεδα, δείτε [Ετικέτες δρομολόγησης](/el/docs/networking-labels).

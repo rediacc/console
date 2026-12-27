@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: lv
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Tiek izveidota nosaukumvieta `shop-joseph` tajā pašā klasterī, nokopēts katrs sējums un izvietotas darba slodzes. Atzarojuma URL darbojas uzreiz ar sākotnējā repozitorija aizstājējzīmes sertifikātu. Atzarojumi vienmēr kopē datus, un tas aizņem sekundes neatkarīgi no datu apjoma. Par URL skatiet [Tīkls](/lv/docs/networking).
+Tiek izveidota nosaukumvieta `shop-joseph` tajā pašā klasterī, nokopēts katrs sējums un izvietotas darba slodzes. Ar Cloudflare pilnvaru atzarojuma URL darbojas uzreiz ar sākotnējā repozitorija aizstājējzīmes sertifikātu. Atzarojumi vienmēr kopē datus, un tas aizņem sekundes neatkarīgi no datu apjoma. Par URL skatiet [Tīkls](/lv/docs/networking).
 
 ## Visa klastera atzarošana vai pārcelšana
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ar
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # الشبكات
@@ -33,7 +33,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 تتحكم في التوجيه طبقتان من التسميات:
 
-- **تسميات `rediacc.*`** تُحقن تلقائياً. الخدمة التي تضبط أيضاً `rediacc.service_port` تحصل على مسار تلقائي، `{service}.{repo}.{machine}.{baseDomain}`. وتحصل النسخة المتفرعة على `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` تحت شهادة النطاق العام للأصل، فلا تحتاج إلى شهادة جديدة.
+- **تسميات `rediacc.*`** تُحقن تلقائياً. الخدمة التي تضبط أيضاً `rediacc.service_port` تحصل على مسار تلقائي، `{service}.{repo}.{machine}.{baseDomain}`. وتحصل النسخة المتفرعة على `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. مع رمز Cloudflare تستخدم شهادة النطاق العام للأصل. وبدونه يحصل كل عنوان على [شهادة خاصة به](/ar/docs/networking-tls).
 - **تسميات `traefik.*`** تُكتب في ملف compose للنطاقات المخصصة وTLS ونقاط الدخول.
 
 راجع [تسميات التوجيه](/ar/docs/networking-labels) للطبقتين.

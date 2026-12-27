@@ -8772,7 +8772,7 @@
   {
     "id": "search-24934",
     "content": "Palvelujen URL-osoitteet",
-    "body": "Kubernetes-säilöjen URL-osoitteissa nimiavaruus on vasemmanpuoleisimmassa osassa ja klusteri toisessa: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Nimiavaruudet ja haaraumat perivät emon jokerimerkkivarmenteen ja DNS-tietueen, joten haaraumien URL-osoitteet toimivat heti. Reititin löytää palvelut, joilla on rediacc.*-annotaatiot. Ne vastaavat Kubernetesissa Dockerin labeleita. Katso Verkko.",
+    "body": "Kubernetes-säilöjen URL-osoitteissa nimiavaruus on vasemmanpuoleisimmassa osassa ja klusteri toisessa: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Cloudflare-tunnuksen kanssa yksi jokerimerkkivarmenne ja yksi DNS-tietue kattavat klusterin. Nimiavaruudet ja haaraumat perivät emon jokerimerkkivarmenteen ja DNS-tietueen, joten haaraumien URL-osoitteet toimivat heti. Ilman tunnusta jokainen osoite saa oman varmenteen. Reititin löytää palvelut, joilla on rediacc.*-annotaatiot. Ne vastaavat Kubernetesissa Dockerin labeleita. Katso Verkko.",
     "excerpt": "Kubernetes-säilöjen URL-osoitteissa nimiavaruus on vasemmanpuoleisimmassa osassa ja klusteri toisessa: {service}--{repo}.{cluster}.{machine}.{base} re...",
     "category": "Documentation",
     "page": "/fi/docs/kubernetes-platform",
@@ -8895,8 +8895,8 @@
   {
     "id": "search-24945",
     "content": "Haarauta säilö",
-    "body": "rdc repo fork shop --tag joseph Tämä luo nimiavaruuden shop-joseph samaan klusteriin, kopioi kaikki taltiot ja ottaa työkuormat käyttöön. Haarauman URL toimii heti emosäilön jokerimerkkivarmenteella. Haaraumat kopioivat aina tiedot ja valmistuvat sekunneissa tietomäärästä riippumatta. URL-osoitteista kerrotaan sivulla Verkko.",
-    "excerpt": "rdc repo fork shop --tag joseph Tämä luo nimiavaruuden shop-joseph samaan klusteriin, kopioi kaikki taltiot ja ottaa työkuormat käyttöön. Haarauman UR...",
+    "body": "rdc repo fork shop --tag joseph Tämä luo nimiavaruuden shop-joseph samaan klusteriin, kopioi kaikki taltiot ja ottaa työkuormat käyttöön. Cloudflare-tunnuksen kanssa haarauman URL toimii heti emosäilön jokerimerkkivarmenteella. Haaraumat kopioivat aina tiedot ja valmistuvat sekunneissa tietomäärästä riippumatta. URL-osoitteista kerrotaan sivulla Verkko.",
+    "excerpt": "rdc repo fork shop --tag joseph Tämä luo nimiavaruuden shop-joseph samaan klusteriin, kopioi kaikki taltiot ja ottaa työkuormat käyttöön. Cloudflare-t...",
     "category": "Documentation",
     "page": "/fi/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -10647,7 +10647,7 @@
   {
     "id": "search-25102",
     "content": "HTTPS-reitit ja varmenteet",
-    "body": "Jokainen palvelu, jolla on label rediacc.service_port, saa automaattisesti yhden HTTPS-reitin. Reittien määrää rajoittaa vain säilön 61 palvelun yläraja. Jokerimerkkivarmenteet myönnetään säilökohtaisesti ensimmäisen käyttöönoton yhteydessä Let's Encryptin kautta DNS-01-haasteella. Let's Encrypt sallii 50 varmennetta rekisteröityä verkkotunnusta kohti viikossa. Koska jokainen säilö saa yhden jokerimerkkivarmenteen, raja tulee vastaan, kun yhden verkkotunnuksen alle luodaan viikossa vähintään 50 säilöä. Haaraumat käyttävät emosäilönsä varmennetta eivätkä kuluta kiintiötä lainkaan.",
+    "body": "Jokainen palvelu, jolla on label rediacc.service_port, saa automaattisesti yhden HTTPS-reitin. Reittien määrää rajoittaa vain säilön 61 palvelun yläraja. Varmenteet tulevat Let's Encryptiltä, joka sallii 50 uutta varmennetta rekisteröityä verkkotunnusta kohti viikossa. Se, kuinka nopeasti raja tulee vastaan, riippuu Cloudflare-tunnuksesta: Tunnuksen kanssa jokainen säilö saa ensimmäisessä käyttöönotossaan yhden jokerimerkkivarmenteen, ja sen haaraumat käyttävät sitä. 50 uutta säilöä yhden verkkotunnuksen alla viikossa täyttää rajan. Ilman tunnusta jokainen osoite saa oman varmenteen, joten uusi haarauma pyytää yhden jokaista verkkopalvelua kohti. 50 uutta osoitetta viikossa täyttää rajan.",
     "excerpt": "Jokainen palvelu, jolla on label rediacc.service_port, saa automaattisesti yhden HTTPS-reitin. Reittien määrää rajoittaa vain säilön 61 palvelun ylära...",
     "category": "Documentation",
     "page": "/fi/docs/limits-networking",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-25210",
     "content": "TLS-varmenteet",
-    "body": "# TLS-varmenteet Varmenteet myönnetään automaattisesti Let's Encryptin kautta Cloudflaren DNS-01-haasteella. Tunnistetiedot asetetaan kerran konfiguraatiota kohti, ja kaikki koneet käyttävät niitä. Uusiminen tapahtuu koneella noin 30 päivää ennen vanhenemista ilman toimenpiteitä.",
-    "excerpt": "# TLS-varmenteet Varmenteet myönnetään automaattisesti Let's Encryptin kautta Cloudflaren DNS-01-haasteella. Tunnistetiedot asetetaan kerran konfigura...",
+    "body": "# TLS-varmenteet Varmenteet myönnetään automaattisesti Let's Encryptin kautta. Cloudflare-tunnuksen kanssa ne ovat jokerimerkkivarmenteita, jotka myönnetään DNS-01-haasteella. Ilman tunnusta jokainen osoite saa oman varmenteen. Tunnistetiedot asetetaan kerran konfiguraatiota kohti, ja kaikki koneet käyttävät niitä. Uusiminen tapahtuu koneella noin 30 päivää ennen vanhenemista ilman toimenpiteitä.",
+    "excerpt": "# TLS-varmenteet Varmenteet myönnetään automaattisesti Let's Encryptin kautta. Cloudflare-tunnuksen kanssa ne ovat jokerimerkkivarmenteita, jotka myön...",
     "category": "Documentation",
     "page": "/fi/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-25211",
     "content": "Määritä varmenteiden myöntäminen",
-    "body": "Luo Cloudflaren API-tunnus, jolla on oikeus Zone:DNS:Edit suojattaviin verkkotunnuksiin. Tallenna se ja vie konfiguraatio koneelle: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Ilman tunnusta jokerimerkkivarmenteita ei voi myöntää. HTTP toimii edelleen, HTTPS ei.",
+    "body": "Luo Cloudflaren API-tunnus, jolla on oikeus Zone:DNS:Edit suojattaviin verkkotunnuksiin. Tallenna se ja vie konfiguraatio koneelle: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Ilman tunnusta HTTPS toimii jokaisessa osoitteessa, joka osoittaa koneeseen, kunhan Let's Encrypt tavoittaa siellä portin 443. Jokerimerkkivarmenteita ei voi myöntää, joten jokainen uusi osoite pyytää oman varmenteen, ja haarauma pyytää yhden jokaista verkkopalvelua kohti. Let's Encrypt sallii 50 varmennetta verkkotunnusta kohti viikossa.",
     "excerpt": "Luo Cloudflaren API-tunnus, jolla on oikeus Zone:DNS:Edit suojattaviin verkkotunnuksiin. Tallenna se ja vie konfiguraatio koneelle: ``bash printf '%s'...",
     "category": "Documentation",
     "page": "/fi/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-25212",
     "content": "Mitä kukin reitti saa",
-    "body": "Automaattiset reitit käyttävät säilökohtaista jokerimerkkivarmennetta *.marketing.server-1.example.com, joka pyydetään ensimmäisellä rdc repo up -kerralla. Haaraumat käyttävät emon jokerimerkkivarmennetta eivätkä koskaan käynnistä uutta pyyntöä. Oman verkkotunnuksen reitit (rediacc.domain) käyttävät konetason jokerimerkkivarmennetta *.server-1.example.com. Reitit, joissa on tls.certresolver=letsencrypt, saavat jokerimerkkinimet reitin isäntänimen perusteella.",
-    "excerpt": "Automaattiset reitit käyttävät säilökohtaista jokerimerkkivarmennetta *.marketing.server-1.example.com, joka pyydetään ensimmäisellä rdc repo up -kerr...",
+    "body": "Tunnuksen kanssa: Automaattiset reitit käyttävät säilökohtaista jokerimerkkivarmennetta *.marketing.server-1.example.com, joka pyydetään ensimmäisellä rdc repo up -kerralla. Haaraumat käyttävät emon jokerimerkkivarmennetta eivätkä koskaan käynnistä uutta pyyntöä. Oman verkkotunnuksen reitit (rediacc.domain) käyttävät perusverkkotunnuksen jokerimerkkivarmennetta .example.com. Niiden toinen, koneen alla oleva osoite käyttää varmennetta .server-1.example.com. Reitit, joissa on tls.certresolver=letsencrypt, saavat jokerimerkkinimet reitin isäntänimen perusteella. Perusverkkotunnuksen ulkopuolinen isäntänimi saa varmenteen vain kyseiselle nimelle.",
+    "excerpt": "Tunnuksen kanssa: Automaattiset reitit käyttävät säilökohtaista jokerimerkkivarmennetta *.marketing.server-1.example.com, joka pyydetään ensimmäisellä...",
     "category": "Documentation",
     "page": "/fi/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-25222",
     "content": "Miten reititys toimii",
-    "body": "Jokaisen koneen Traefik-välityspalvelin havaitsee kaikkien säilöjen käynnissä olevat kontit sekunneissa, lukee niiden labelit ja soveltaa tuloksen: HTTP/HTTPS-reitityksen, TLS-yhteyksien purkamisen ja TCP/UDP-edelleenohjauksen. Kontti, jolla on label rediacc.service_port ja joka käynnistetään komennolla renet compose, on reititettävissä ilman välityspalvelimen käsin tehtävää määritystä. Koneen Rediacc-agentin päivittäminen ei katkaise liikennettä: välityspalvelin jatkaa viimeksi tunnetulla konfiguraatiollaan, eikä sovelluskontteihin kosketa. Reititystä ohjaa kaksi labelien tasoa: **rediacc.*-labelit** lisätään automaattisesti. Palvelu, jolla on lisäksi label rediacc.service_port, saa automaattisen reitin {service}.{repo}.{machine}.{baseDomain}. Haarauma saa reitin {service}-fork-{tag}.{repo}.{machine}.{baseDomain} emon jokerimerkkivarmenteen alle, joten se ei tarvitse uutta varmennetta. **traefik.*-labelit** kirjoitetaan compose-tiedostoon omia verkkotunnuksia, TLS:ää ja sisääntulopisteitä (entrypoints) varten. Molemmat tasot kuvataan sivulla Reitityslabelit.",
+    "body": "Jokaisen koneen Traefik-välityspalvelin havaitsee kaikkien säilöjen käynnissä olevat kontit sekunneissa, lukee niiden labelit ja soveltaa tuloksen: HTTP/HTTPS-reitityksen, TLS-yhteyksien purkamisen ja TCP/UDP-edelleenohjauksen. Kontti, jolla on label rediacc.service_port ja joka käynnistetään komennolla renet compose, on reititettävissä ilman välityspalvelimen käsin tehtävää määritystä. Koneen Rediacc-agentin päivittäminen ei katkaise liikennettä: välityspalvelin jatkaa viimeksi tunnetulla konfiguraatiollaan, eikä sovelluskontteihin kosketa. Reititystä ohjaa kaksi labelien tasoa: **rediacc.*-labelit** lisätään automaattisesti. Palvelu, jolla on lisäksi label rediacc.service_port, saa automaattisen reitin {service}.{repo}.{machine}.{baseDomain}. Haarauma saa reitin {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Cloudflare-tunnuksen kanssa se käyttää emon jokerimerkkivarmennetta. Ilman tunnusta jokainen osoite saa oman varmenteen. **traefik.*-labelit** kirjoitetaan compose-tiedostoon omia verkkotunnuksia, TLS:ää ja sisääntulopisteitä (entrypoints) varten. Molemmat tasot kuvataan sivulla Reitityslabelit.",
     "excerpt": "Jokaisen koneen Traefik-välityspalvelin havaitsee kaikkien säilöjen käynnissä olevat kontit sekunneissa, lukee niiden labelit ja soveltaa tuloksen: HT...",
     "category": "Documentation",
     "page": "/fi/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-25558",
     "content": "Reitit",
-    "body": "Compose-palvelun nimi on reitin URL-osoitteen ensimmäinen osa. | Säilö | URL-osoite | |------------|-----| | Alkuperäinen | https://{service}.{repo}.{machine}.{baseDomain} | | Haarauma | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Haaraumat käyttävät emon jokerimerkkivarmennetta, joten ne eivät tarvitse uutta varmennetta. Omat verkkotunnukset käyttävät Traefikin labeleita ja kuuluvat alkuperäiselle säilölle, joten ne eivät sovi haaraumille. Verkkotunnuksen ja TLS:n määritys on sivulla Julkisen liikenteen määritys. Välitä muut kuin HTTP-portit labeleilla: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Compose-palvelun nimi on reitin URL-osoitteen ensimmäinen osa. | Säilö | URL-osoite | |------------|-----| | Alkuperäinen | https://{service}.{repo}.{machine}.{baseDomain} | | Haarauma | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Cloudflare-tunnuksen kanssa haaraumat käyttävät emon jokerimerkkivarmennetta eivätkä tarvitse uutta. Ilman tunnusta haarauman jokainen osoite saa oman varmenteen. Omat verkkotunnukset käyttävät Traefikin labeleita ja kuuluvat alkuperäiselle säilölle, joten ne eivät sovi haaraumille. Verkkotunnuksen ja TLS:n määritys on sivulla Julkisen liikenteen määritys. Välitä muut kuin HTTP-portit labeleilla: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Compose-palvelun nimi on reitin URL-osoitteen ensimmäinen osa. | Säilö | URL-osoite | |------------|-----| | Alkuperäinen | https://{service}.{repo}.{...",
     "category": "Documentation",
     "page": "/fi/docs/rules-of-rediacc-networking",

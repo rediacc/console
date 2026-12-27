@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: et
-sourceHash: "971beef3c272997d"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -62,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-See loob samas klastris nimeruumi `shop-joseph`, kopeerib iga köite ja juurutab töökoormused. Hargnemise URL on kohe elus lähtehoidla metamärgisertifikaadi all. Hargnemised kopeerivad alati andmeid ja võtavad sekundeid, olenemata andmete mahust. URL-ide kohta vaata [Võrgundus](/et/docs/networking).
+See loob samas klastris nimeruumi `shop-joseph`, kopeerib iga köite ja juurutab töökoormused. Cloudflare'i tokeniga on hargnemise URL kohe elus lähtehoidla metamärgisertifikaadi all. Hargnemised kopeerivad alati andmeid ja võtavad sekundeid, olenemata andmete mahust. URL-ide kohta vaata [Võrgundus](/et/docs/networking).
 
 ## Terve klastri hargnemine või liigutamine
 

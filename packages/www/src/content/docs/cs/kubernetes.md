@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: cs
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Tím vznikne namespace `shop-joseph` ve stejném clusteru, zkopírují se všechny svazky a nasadí se úlohy. URL forku je ihned dostupná pod zástupným certifikátem původního repozitáře. Fork vždy kopíruje data a trvá několik sekund bez ohledu na jejich objem. Adresy URL popisuje stránka [Síť](/cs/docs/networking).
+Tím vznikne namespace `shop-joseph` ve stejném clusteru, zkopírují se všechny svazky a nasadí se úlohy. S tokenem Cloudflare je URL forku ihned dostupná pod zástupným certifikátem původního repozitáře. Fork vždy kopíruje data a trvá několik sekund bez ohledu na jejich objem. Adresy URL popisuje stránka [Síť](/cs/docs/networking).
 
 ## Fork nebo přesun celého clusteru
 

@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: zh
-sourceHash: "773739ef8badfe13"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # 端口、路由与证书
@@ -49,7 +49,10 @@ rdc machine infra push server-1
 
 每个带有 `rediacc.service_port` 标签的服务都会自动获得一条 HTTPS 路由。路由数量仅受仓库 61 个服务上限的限制。
 
-通配符证书在首次部署时通过 Let's Encrypt 按仓库签发，使用 DNS-01 验证。Let's Encrypt 允许每个注册域名每周签发 50 份证书。由于每个仓库获得一份通配符证书，一周内在同一个域名下创建 50 个或更多仓库就会达到上限。分叉会重用其父仓库的证书，不占用配额。
+证书来自 Let's Encrypt，它允许每个注册域名每周签发 50 份新证书。多快达到这个上限，取决于 [Cloudflare 令牌](/zh/docs/networking-tls#configure-issuance)：
+
+- **有令牌时**，每个仓库在首次部署时获得一份通配符证书，它的分叉也使用这份证书。一周内在同一个域名下新建 50 个仓库就会达到上限。
+- **没有令牌时**，每个地址都获得自己的证书，因此新的分叉会为每个 Web 服务申请一份。一周内出现 50 个新地址就会达到上限。
 
 ## 相关内容
 

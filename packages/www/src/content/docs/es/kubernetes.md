@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: es
-sourceHash: "971beef3c272997d"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -62,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Esto crea el namespace `shop-joseph` en el mismo clúster, copia todos los volúmenes y despliega las cargas de trabajo. La URL del fork está activa de inmediato bajo el certificado comodín del original. Los forks siempre copian los datos y tardan segundos, sea cual sea el tamaño de los datos. Consulta [Redes](/es/docs/networking) para las URL.
+Esto crea el namespace `shop-joseph` en el mismo clúster, copia todos los volúmenes y despliega las cargas de trabajo. Con un token de Cloudflare, la URL del fork está activa de inmediato bajo el certificado comodín del original. Los forks siempre copian los datos y tardan segundos, sea cual sea el tamaño de los datos. Consulta [Redes](/es/docs/networking) para las URL.
 
 ## Hacer un fork de un clúster entero o moverlo
 

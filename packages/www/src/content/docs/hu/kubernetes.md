@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: hu
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ A `KUBECONFIG` mindkét függvényben be van állítva, a `DOCKER_HOST` viszont 
 rdc repo fork shop --tag joseph
 ```
 
-Ez ugyanabban a fürtben létrehozza a `shop-joseph` névteret, lemásolja az összes kötetet, és telepíti a munkaterheléseket. A fork URL-je azonnal elérhető, a szülő helyettesítő karakteres (wildcard) tanúsítványával. A fork mindig az adatokat is másolja, a forkok pedig az adatmérettől függetlenül másodpercek alatt elkészülnek. Az URL-ekről lásd: [Hálózatkezelés](/hu/docs/networking).
+Ez ugyanabban a fürtben létrehozza a `shop-joseph` névteret, lemásolja az összes kötetet, és telepíti a munkaterheléseket. Cloudflare-tokennel a fork URL-je azonnal elérhető, a szülő helyettesítő karakteres (wildcard) tanúsítványával. A fork mindig az adatokat is másolja, a forkok pedig az adatmérettől függetlenül másodpercek alatt elkészülnek. Az URL-ekről lásd: [Hálózatkezelés](/hu/docs/networking).
 
 ## Teljes fürt forkolása vagy költöztetése
 

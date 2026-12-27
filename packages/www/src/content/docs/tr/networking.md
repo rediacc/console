@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Ağ İletişimi
@@ -33,7 +33,7 @@ Her makinedeki bir Traefik ters vekil sunucusu, tüm depolardaki çalışan kont
 
 İki etiket katmanı yönlendirmeyi denetler:
 
-- **`rediacc.*` etiketleri** otomatik enjekte edilir. `rediacc.service_port` de tanımlayan bir servis `{service}.{repo}.{machine}.{baseDomain}` otomatik rotasını alır. Bir fork, üst deponun joker sertifikası altında `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` rotasını alır; bu yüzden bir fork yeni bir sertifika gerektirmez.
+- **`rediacc.*` etiketleri** otomatik enjekte edilir. `rediacc.service_port` de tanımlayan bir servis `{service}.{repo}.{machine}.{baseDomain}` otomatik rotasını alır. Bir fork `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` rotasını alır. Cloudflare token'ı varsa üst deponun joker sertifikasını kullanır. Token yoksa her adres [kendi sertifikasını](/tr/docs/networking-tls) alır.
 - **`traefik.*` etiketleri** özel alan adları, TLS ve giriş noktaları için compose dosyasında yazılır.
 
 Her iki katman için bkz. [Yönlendirme etiketleri](/tr/docs/networking-labels).

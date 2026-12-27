@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: sk
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Pravidlá siete
@@ -39,7 +39,7 @@ Názov služby v compose je prvou časťou URL trasy.
 | Pôvodný | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forky používajú zástupný certifikát rodiča, preto nepotrebujú nový certifikát. Vlastné domény používajú štítky Traefik a patria pôvodnému repozitáru, takže nie sú vhodné pre forky. Nastavenie domény a TLS nájdete na stránke [Nastavenie verejnej prevádzky](/sk/docs/setup-infrastructure).
+S tokenom Cloudflare používajú forky zástupný certifikát rodiča a nový nepotrebujú. Bez tokenu dostane každá adresa forku [vlastný certifikát](/sk/docs/networking-tls). Vlastné domény používajú štítky Traefik a patria pôvodnému repozitáru, takže nie sú vhodné pre forky. Nastavenie domény a TLS nájdete na stránke [Nastavenie verejnej prevádzky](/sk/docs/setup-infrastructure).
 
 Porty, ktoré nie sú HTTP, presmerujte pomocou štítkov:
 

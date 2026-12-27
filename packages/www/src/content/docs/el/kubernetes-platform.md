@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: el
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Πλατφόρμα Kubernetes
@@ -46,7 +47,7 @@ sourceHash: "f8ee1ecee4d4011b"
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Τα namespace και τα fork κληρονομούν το πιστοποιητικό wildcard και την εγγραφή DNS του γονικού, άρα τα URL των fork λειτουργούν αμέσως. Ο router ανακαλύπτει υπηρεσίες με annotations `rediacc.*`, το αντίστοιχο στο Kubernetes των ετικετών του Docker. Δείτε [Δικτύωση](/el/docs/networking).
+Με token της Cloudflare, ένα πιστοποιητικό wildcard και μία εγγραφή DNS καλύπτουν το σύμπλεγμα. Τα namespace και τα fork κληρονομούν το πιστοποιητικό wildcard και την εγγραφή DNS του γονικού, άρα τα URL των fork λειτουργούν αμέσως. Χωρίς token, κάθε διεύθυνση παίρνει [δικό της πιστοποιητικό](/el/docs/networking-tls). Ο router ανακαλύπτει υπηρεσίες με annotations `rediacc.*`, το αντίστοιχο στο Kubernetes των ετικετών του Docker. Δείτε [Δικτύωση](/el/docs/networking).
 
 ## Λογισμικό τρίτων
 

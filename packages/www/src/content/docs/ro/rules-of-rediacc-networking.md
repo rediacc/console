@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: ro
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Reguli de rețea
@@ -39,7 +39,7 @@ Numele serviciului din compose este prima parte a URL-ului rutei.
 | Original | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forkurile refolosesc certificatul wildcard al părintelui, așa că nu au nevoie de un certificat nou. Domeniile personalizate folosesc etichete Traefik și aparțin depozitului original, așa că nu sunt potrivite pentru forkuri. Configurarea domeniului și a TLS este în [Configurarea traficului public](/ro/docs/setup-infrastructure).
+Cu un token Cloudflare, forkurile folosesc certificatul wildcard al părintelui și nu au nevoie de unul nou. Fără token, fiecare adresă a unui fork primește [un certificat propriu](/ro/docs/networking-tls). Domeniile personalizate folosesc etichete Traefik și aparțin depozitului original, așa că nu sunt potrivite pentru forkuri. Configurarea domeniului și a TLS este în [Configurarea traficului public](/ro/docs/setup-infrastructure).
 
 Redirecționați porturile non-HTTP cu etichete:
 

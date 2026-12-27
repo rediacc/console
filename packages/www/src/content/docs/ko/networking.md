@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ko
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # 네트워킹
@@ -33,7 +33,7 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 
 두 가지 레이블 계층이 라우팅을 제어합니다.
 
-- **`rediacc.*` 레이블**은 자동으로 주입됩니다. `rediacc.service_port`도 설정한 서비스는 자동 라우트 `{service}.{repo}.{machine}.{baseDomain}`을 받습니다. 포크는 부모의 와일드카드 인증서 아래에서 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`을 받으므로 새 인증서가 필요 없습니다.
+- **`rediacc.*` 레이블**은 자동으로 주입됩니다. `rediacc.service_port`도 설정한 서비스는 자동 라우트 `{service}.{repo}.{machine}.{baseDomain}`을 받습니다. 포크는 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`을 받습니다. Cloudflare 토큰이 있으면 부모의 와일드카드 인증서를 사용합니다. 토큰이 없으면 주소마다 [자체 인증서](/ko/docs/networking-tls)를 받습니다.
 - **`traefik.*` 레이블**은 사용자 정의 도메인, TLS, 진입점을 위해 compose 파일에 직접 작성합니다.
 
 두 계층 모두 [라우팅 레이블](/ko/docs/networking-labels)을 참고하세요.

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: et
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetese platvorm
@@ -47,7 +47,7 @@ Kubernetese hoidla URL-id panevad nimeruumi vasakpoolseimasse silti ja klastri t
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Nimeruumid ja hargnemised pärivad lähte metamärgisertifikaadi ja DNS-kirje, seega on hargnemise URL-id kohe elus. Ruuter avastab teenused, millel on märkused `rediacc.*`, mis on Dockeri siltide Kubernetese vaste. Vaata [Võrgundus](/et/docs/networking).
+Cloudflare'i tokeniga katavad klastrit üks metamärgisertifikaat ja üks DNS-kirje. Nimeruumid ja hargnemised pärivad lähte metamärgisertifikaadi ja DNS-kirje, seega on hargnemise URL-id kohe elus. Ilma tokenita saab iga aadress [oma sertifikaadi](/et/docs/networking-tls). Ruuter avastab teenused, millel on märkused `rediacc.*`, mis on Dockeri siltide Kubernetese vaste. Vaata [Võrgundus](/et/docs/networking).
 
 ## Kolmanda osapoole tarkvara
 

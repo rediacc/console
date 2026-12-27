@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: nl
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS-certificaten
 
-Certificaten worden automatisch uitgegeven via Let's Encrypt met de DNS-01-challenge van Cloudflare. De inloggegevens stelt u per configuratie één keer in, en alle machines delen ze. Het vernieuwen gebeurt op de machine ongeveer 30 dagen voor het verlopen, zonder dat u iets hoeft te doen.
+Certificaten worden automatisch uitgegeven via Let's Encrypt. Met een Cloudflare-token zijn het wildcardcertificaten, uitgegeven met de DNS-01-challenge. Zonder token krijgt elk adres een eigen certificaat. De inloggegevens stelt u per configuratie één keer in, en alle machines delen ze. Het vernieuwen gebeurt op de machine ongeveer 30 dagen voor het verlopen, zonder dat u iets hoeft te doen.
 
 ## De uitgifte configureren
 
@@ -25,14 +26,16 @@ Certificaten worden automatisch uitgegeven via Let's Encrypt met de DNS-01-chall
    rdc machine infra push server-1
    ```
 
-Zonder het token kunnen wildcardcertificaten niet worden uitgegeven. HTTP blijft werken en HTTPS niet.
+Zonder het token werkt HTTPS voor elk adres dat naar de machine wijst, zolang Let's Encrypt daar poort 443 kan bereiken. Wildcardcertificaten kunnen niet worden uitgegeven, dus elk nieuw adres vraagt een eigen certificaat aan, en een fork vraagt er een aan per webdienst. Let's Encrypt staat er [50 per domein per week](/nl/docs/limits-networking#https-routes-and-certificates) toe.
 
 ## Wat elke route krijgt
 
+Met het token:
+
 - **Automatische routes** gebruiken per repository een wildcard, `*.marketing.server-1.example.com`, aangevraagd bij de eerste `rdc repo up`.
 - **Forks** gebruiken de wildcard van de bovenliggende repository opnieuw en veroorzaken nooit een nieuwe aanvraag.
-- **Routes met een eigen domein** (`rediacc.domain`) gebruiken een wildcard op machineniveau, `*.server-1.example.com`.
-- **Bij routes met `tls.certresolver=letsencrypt`** worden wildcardnamen toegevoegd op basis van de hostnaam van de route.
+- **Routes met een eigen domein** (`rediacc.domain`) gebruiken de wildcard van het basisdomein, `*.example.com`. Hun tweede adres onder de machine gebruikt `*.server-1.example.com`.
+- **Bij routes met `tls.certresolver=letsencrypt`** worden wildcardnamen toegevoegd op basis van de hostnaam van de route. Een hostnaam buiten het basisdomein krijgt een certificaat voor alleen die naam.
 
 ## Een certificaat in een container gebruiken
 

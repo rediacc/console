@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: et
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Võrgunduse reeglid
@@ -39,7 +39,7 @@ Compose'i teenuse nimi on marsruudi URL-i esimene osa.
 | Originaal | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Hargnemine | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Hargnemised taaskasutavad lähtehoidla metamärgisertifikaati, seega ei vaja need uut sertifikaati. Kohandatud domeenid kasutavad Traefiki silte ja kuuluvad originaalhoidlale, seega need pole hargnemisesõbralikud. Domeeni ja TLS-i seadistus on lehel [Avaliku liikluse seadistus](/et/docs/setup-infrastructure).
+Cloudflare'i tokeniga kasutavad hargnemised lähtehoidla metamärgisertifikaati ega vaja uut. Ilma tokenita saab hargnemise iga aadress [oma sertifikaadi](/et/docs/networking-tls). Kohandatud domeenid kasutavad Traefiki silte ja kuuluvad originaalhoidlale, seega need pole hargnemisesõbralikud. Domeeni ja TLS-i seadistus on lehel [Avaliku liikluse seadistus](/et/docs/setup-infrastructure).
 
 Edasta mitte-HTTP-pordid siltidega:
 

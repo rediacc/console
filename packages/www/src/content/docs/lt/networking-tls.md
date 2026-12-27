@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: lt
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS sertifikatai
 
-Sertifikatai automatiškai išduodami per Let's Encrypt, naudojant Cloudflare DNS-01 patikrą. Prisijungimo duomenys nustatomi vieną kartą konfigūracijoje ir bendri visiems įrenginiams. Įrenginys atnaujina sertifikatą apie 30 dienų iki galiojimo pabaigos, ir nieko daryti nereikia.
+Sertifikatai automatiškai išduodami per Let's Encrypt. Su Cloudflare žetonu tai pakaitos (wildcard) sertifikatai, išduodami naudojant DNS-01 patikrą. Be jo kiekvienas adresas gauna atskirą sertifikatą. Prisijungimo duomenys nustatomi vieną kartą konfigūracijoje ir bendri visiems įrenginiams. Įrenginys atnaujina sertifikatą apie 30 dienų iki galiojimo pabaigos, ir nieko daryti nereikia.
 
 ## Išdavimo konfigūravimas
 
@@ -25,14 +26,16 @@ Sertifikatai automatiškai išduodami per Let's Encrypt, naudojant Cloudflare DN
    rdc machine infra push server-1
    ```
 
-Be žetono pakaitos (wildcard) sertifikatų išduoti negalima. HTTP veikia toliau, o HTTPS neveikia.
+Be žetono HTTPS veikia kiekvienu adresu, kuris nukreiptas į įrenginį, jei Let's Encrypt gali pasiekti jo 443 prievadą. Pakaitos (wildcard) sertifikatų išduoti negalima, todėl kiekvienas naujas adresas prašo atskiro sertifikato, o atšaka prašo po vieną kiekvienai žiniatinklio paslaugai. Let's Encrypt leidžia [50 sertifikatų vienam domenui per savaitę](/lt/docs/limits-networking#https-routes-and-certificates).
 
 ## Ką gauna kiekvienas maršrutas
 
+Su žetonu:
+
 - **Automatiniai maršrutai** naudoja po vieną pakaitos sertifikatą kiekvienai saugyklai, `*.marketing.server-1.example.com`, kurio paprašoma pirmą kartą vykdant `rdc repo up`.
 - **Atšakos** pakartotinai naudoja pirminės saugyklos pakaitos sertifikatą ir niekada nesukelia naujos užklausos.
-- **Nuosavų domenų maršrutai** (`rediacc.domain`) naudoja įrenginio lygio pakaitos sertifikatą, `*.server-1.example.com`.
-- **Maršrutams su `tls.certresolver=letsencrypt`** iš maršruto serverio vardo pridedami pakaitos vardai.
+- **Nuosavų domenų maršrutai** (`rediacc.domain`) naudoja bazinio domeno pakaitos sertifikatą, `*.example.com`. Antrasis jų adresas po įrenginiu naudoja `*.server-1.example.com`.
+- **Maršrutams su `tls.certresolver=letsencrypt`** iš maršruto serverio vardo pridedami pakaitos vardai. Serverio vardas, nepriklausantis baziniam domenui, gauna sertifikatą tik tam vardui.
 
 ## Sertifikato naudojimas konteineryje
 

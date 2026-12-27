@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: ro
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Comanda creează namespace-ul `shop-joseph` în același cluster, copiază toate volumele și implementează sarcinile de lucru. URL-ul forkului este activ imediat, sub certificatul wildcard al părintelui. Forkurile copiază întotdeauna datele și durează câteva secunde, indiferent de volumul lor. Consultați [Rețea](/ro/docs/networking) pentru URL-uri.
+Comanda creează namespace-ul `shop-joseph` în același cluster, copiază toate volumele și implementează sarcinile de lucru. Cu un token Cloudflare, URL-ul forkului este activ imediat, sub certificatul wildcard al părintelui. Forkurile copiază întotdeauna datele și durează câteva secunde, indiferent de volumul lor. Consultați [Rețea](/ro/docs/networking) pentru URL-uri.
 
 ## Fork sau mutare pentru un cluster întreg
 

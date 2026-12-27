@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: es
-sourceHash: "e4f19b9d0ef98f0e"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Certificados TLS
 
-Los certificados se emiten automáticamente mediante Let's Encrypt con el desafío DNS-01 de Cloudflare. Las credenciales se definen una vez por configuración y las comparten todas las máquinas. La renovación ocurre en la máquina unos 30 días antes del vencimiento sin necesidad de hacer nada.
+Los certificados se emiten automáticamente mediante Let's Encrypt. Con un token de Cloudflare son certificados comodín, emitidos con el desafío DNS-01. Sin él, cada dirección recibe su propio certificado. Las credenciales se definen una vez por configuración y las comparten todas las máquinas. La renovación ocurre en la máquina unos 30 días antes del vencimiento sin necesidad de hacer nada.
 
 ## Configurar la emisión
 
@@ -26,14 +26,16 @@ Los certificados se emiten automáticamente mediante Let's Encrypt con el desaf�
    rdc machine infra push server-1
    ```
 
-Sin el token no se pueden emitir certificados comodín. HTTP sigue funcionando y HTTPS no.
+Sin el token, HTTPS funciona para cada dirección que apunte a la máquina, siempre que Let's Encrypt pueda llegar allí al puerto 443. No se pueden emitir certificados comodín, así que cada dirección nueva pide su propio certificado, y un fork pide uno por cada servicio web. Let's Encrypt permite [50 por dominio y semana](/es/docs/limits-networking#https-routes-and-certificates).
 
 ## Qué obtiene cada ruta
 
+Con el token:
+
 - **Las rutas automáticas** usan un comodín por repositorio, `*.marketing.server-1.example.com`, que se solicita en el primer `rdc repo up`.
 - **Los forks** reutilizan el comodín del original y nunca provocan una solicitud nueva.
-- **Las rutas con dominio personalizado** (`rediacc.domain`) usan un comodín a nivel de máquina, `*.server-1.example.com`.
-- **Las rutas con `tls.certresolver=letsencrypt`** reciben nombres comodín añadidos a partir del nombre de host de la ruta.
+- **Las rutas con dominio personalizado** (`rediacc.domain`) usan el comodín del dominio base, `*.example.com`. Su segunda dirección, bajo la máquina, usa `*.server-1.example.com`.
+- **Las rutas con `tls.certresolver=letsencrypt`** reciben nombres comodín añadidos a partir del nombre de host de la ruta. Un nombre de host fuera del dominio base recibe un certificado solo para ese nombre.
 
 ## Usar un certificado dentro de un contenedor
 

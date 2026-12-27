@@ -8772,7 +8772,7 @@
   {
     "id": "search-12154",
     "content": "Tjeneste-URL'er",
-    "body": "URL'erne til Kubernetes-repositories har namespacet som det yderste venstre led og klyngen som det andet: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Namespaces og forks arver det overordnede repositorys wildcard-certifikat og DNS-post, så URL'er til forks virker med det samme. Routeren finder tjenester, der har rediacc.*-værdier som annotationer, Kubernetes-modstykket til Docker-labels. Se Netværk.",
+    "body": "URL'erne til Kubernetes-repositories har namespacet som det yderste venstre led og klyngen som det andet: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Med et Cloudflare-token dækker ét wildcard-certifikat og én DNS-post klyngen. Namespaces og forks arver det overordnede repositorys wildcard-certifikat og DNS-post, så URL'er til forks virker med det samme. Uden et token får hver adresse sit eget certifikat. Routeren finder tjenester, der har rediacc.*-værdier som annotationer, Kubernetes-modstykket til Docker-labels. Se Netværk.",
     "excerpt": "URL'erne til Kubernetes-repositories har namespacet som det yderste venstre led og klyngen som det andet: {service}--{repo}.{cluster}.{machine}.{base}...",
     "category": "Documentation",
     "page": "/da/docs/kubernetes-platform",
@@ -8895,8 +8895,8 @@
   {
     "id": "search-12165",
     "content": "Fork et repository",
-    "body": "rdc repo fork shop --tag joseph Det opretter namespacet shop-joseph i den samme klynge, kopierer alle volumener og udruller workloads. Forkens URL er aktiv med det samme under det overordnede repositorys wildcard-certifikat. Forks kopierer altid data og tager få sekunder, uanset datamængden. Se Netværk om URL'er.",
-    "excerpt": "rdc repo fork shop --tag joseph Det opretter namespacet shop-joseph i den samme klynge, kopierer alle volumener og udruller workloads. Forkens URL er...",
+    "body": "rdc repo fork shop --tag joseph Det opretter namespacet shop-joseph i den samme klynge, kopierer alle volumener og udruller workloads. Med et Cloudflare-token er forkens URL aktiv med det samme under det overordnede repositorys wildcard-certifikat. Forks kopierer altid data og tager få sekunder, uanset datamængden. Se Netværk om URL'er.",
+    "excerpt": "rdc repo fork shop --tag joseph Det opretter namespacet shop-joseph i den samme klynge, kopierer alle volumener og udruller workloads. Med et Cloudfla...",
     "category": "Documentation",
     "page": "/da/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -10647,7 +10647,7 @@
   {
     "id": "search-12322",
     "content": "HTTPS-ruter og certifikater",
-    "body": "Hver tjeneste med labelen rediacc.service_port får automatisk én HTTPS-rute. Antallet af ruter er kun begrænset af repositoryets loft på 61 tjenester. Wildcard-certifikater udstedes pr. repository ved første udrulning gennem Let's Encrypt med en DNS-01-challenge. Let's Encrypt tillader 50 certifikater pr. registreret domæne pr. uge. Da hvert repository får ét wildcard-certifikat, rammer du loftet, hvis du opretter 50 eller flere repositories under ét domæne på en uge. Forks genbruger det overordnede repositorys certifikat og bruger intet af kvoten.",
+    "body": "Hver tjeneste med labelen rediacc.service_port får automatisk én HTTPS-rute. Antallet af ruter er kun begrænset af repositoryets loft på 61 tjenester. Certifikaterne kommer fra Let's Encrypt, som tillader 50 nye pr. registreret domæne pr. uge. Hvor hurtigt du rammer loftet, afhænger af Cloudflare-tokenet: Med et token får hvert repository ét wildcard-certifikat ved sin første udrulning, og dets forks bruger det. 50 nye repositories under ét domæne på en uge rammer loftet. Uden et token får hver adresse sit eget certifikat, så en ny fork anmoder om ét pr. webtjeneste. 50 nye adresser på en uge rammer loftet.",
     "excerpt": "Hver tjeneste med labelen rediacc.service_port får automatisk én HTTPS-rute. Antallet af ruter er kun begrænset af repositoryets loft på 61 tjenester....",
     "category": "Documentation",
     "page": "/da/docs/limits-networking",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-12430",
     "content": "TLS-certifikater",
-    "body": "# TLS-certifikater Certifikater udstedes automatisk gennem Let's Encrypt med Cloudflares DNS-01-challenge. Adgangsoplysningerne sættes én gang pr. konfiguration og deles af alle maskiner. Fornyelsen sker på maskinen cirka 30 dage før udløb, uden at du skal gøre noget.",
-    "excerpt": "# TLS-certifikater Certifikater udstedes automatisk gennem Let's Encrypt med Cloudflares DNS-01-challenge. Adgangsoplysningerne sættes én gang pr. kon...",
+    "body": "# TLS-certifikater Certifikater udstedes automatisk gennem Let's Encrypt. Med et Cloudflare-token er de wildcard-certifikater, der udstedes med DNS-01-challenge. Uden et token får hver adresse sit eget certifikat. Adgangsoplysningerne sættes én gang pr. konfiguration og deles af alle maskiner. Fornyelsen sker på maskinen cirka 30 dage før udløb, uden at du skal gøre noget.",
+    "excerpt": "# TLS-certifikater Certifikater udstedes automatisk gennem Let's Encrypt. Med et Cloudflare-token er de wildcard-certifikater, der udstedes med DNS-01...",
     "category": "Documentation",
     "page": "/da/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-12431",
     "content": "Konfigurer udstedelse",
-    "body": "Opret et Cloudflare API-token med Zone:DNS:Edit på de domæner, der skal sikres. Gem det, og send konfigurationen til maskinen: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Uden tokenet kan der ikke udstedes wildcard-certifikater. HTTP virker fortsat, men HTTPS gør ikke.",
+    "body": "Opret et Cloudflare API-token med Zone:DNS:Edit på de domæner, der skal sikres. Gem det, og send konfigurationen til maskinen: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Uden tokenet virker HTTPS for hver adresse, der peger på maskinen, så længe Let's Encrypt kan nå port 443 dér. Der kan ikke udstedes wildcard-certifikater, så hver ny adresse anmoder om sit eget certifikat, og en fork anmoder om ét pr. webtjeneste. Let's Encrypt tillader 50 pr. domæne pr. uge.",
     "excerpt": "Opret et Cloudflare API-token med Zone:DNS:Edit på de domæner, der skal sikres. Gem det, og send konfigurationen til maskinen: ``bash printf '%s' \"$CF...",
     "category": "Documentation",
     "page": "/da/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-12432",
     "content": "Hvad hver rute får",
-    "body": "Automatiske ruter bruger et wildcard pr. repository, *.marketing.server-1.example.com, som der anmodes om ved den første rdc repo up. Forks genbruger det overordnede repositorys wildcard og udløser aldrig en ny anmodning. Ruter med eget domæne (rediacc.domain) bruger et wildcard på maskinniveau, *.server-1.example.com. Ruter med tls.certresolver=letsencrypt får wildcard-navne tilføjet ud fra rutens værtsnavn.",
-    "excerpt": "Automatiske ruter bruger et wildcard pr. repository, *.marketing.server-1.example.com, som der anmodes om ved den første rdc repo up. Forks genbruger...",
+    "body": "Med tokenet: Automatiske ruter bruger et wildcard pr. repository, *.marketing.server-1.example.com, som der anmodes om ved den første rdc repo up. Forks genbruger det overordnede repositorys wildcard og udløser aldrig en ny anmodning. Ruter med eget domæne (rediacc.domain) bruger basisdomænets wildcard, .example.com. Deres anden adresse under maskinen bruger .server-1.example.com. Ruter med tls.certresolver=letsencrypt får wildcard-navne tilføjet ud fra rutens værtsnavn. Et værtsnavn uden for basisdomænet får et certifikat kun til det navn.",
+    "excerpt": "Med tokenet: Automatiske ruter bruger et wildcard pr. repository, *.marketing.server-1.example.com, som der anmodes om ved den første rdc repo up. For...",
     "category": "Documentation",
     "page": "/da/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-12442",
     "content": "Sådan virker routingen",
-    "body": "En Traefik reverse proxy på hver maskine opfanger kørende containere fra alle repositories inden for få sekunder, læser deres labels og anvender resultatet: HTTP/HTTPS-routing, TLS-terminering og videresendelse af TCP/UDP. En container med labelen rediacc.service_port, der startes med renet compose, kan routes uden manuel konfiguration af proxyen. Opdatering af Rediacc-agenten på en maskine afbryder ikke trafikken: proxyen bruger fortsat sin senest kendte konfiguration, og applikationernes containere røres ikke. To niveauer af labels styrer routingen: **rediacc.*-labels** indsættes automatisk. En tjeneste, der også angiver rediacc.service_port, får en automatisk rute, {service}.{repo}.{machine}.{baseDomain}. En fork får {service}-fork-{tag}.{repo}.{machine}.{baseDomain} under det overordnede repositorys wildcard-certifikat, så en fork ikke behøver et nyt certifikat. **traefik.*-labels** skrives i compose-filen til egne domæner, TLS og entrypoints. Se Routing-labels om begge niveauer.",
+    "body": "En Traefik reverse proxy på hver maskine opfanger kørende containere fra alle repositories inden for få sekunder, læser deres labels og anvender resultatet: HTTP/HTTPS-routing, TLS-terminering og videresendelse af TCP/UDP. En container med labelen rediacc.service_port, der startes med renet compose, kan routes uden manuel konfiguration af proxyen. Opdatering af Rediacc-agenten på en maskine afbryder ikke trafikken: proxyen bruger fortsat sin senest kendte konfiguration, og applikationernes containere røres ikke. To niveauer af labels styrer routingen: **rediacc.*-labels** indsættes automatisk. En tjeneste, der også angiver rediacc.service_port, får en automatisk rute, {service}.{repo}.{machine}.{baseDomain}. En fork får {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Med et Cloudflare-token bruger den det overordnede repositorys wildcard-certifikat. Uden et token får hver adresse sit eget certifikat. **traefik.*-labels** skrives i compose-filen til egne domæner, TLS og entrypoints. Se Routing-labels om begge niveauer.",
     "excerpt": "En Traefik reverse proxy på hver maskine opfanger kørende containere fra alle repositories inden for få sekunder, læser deres labels og anvender resul...",
     "category": "Documentation",
     "page": "/da/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-12778",
     "content": "Ruter",
-    "body": "Tjenestenavnet i compose er første del af rutens URL. | Repository | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Forks genbruger det overordnede repositorys wildcard-certifikat, så de behøver intet nyt certifikat. Egne domæner bruger Traefik-labels og tilhører det oprindelige repository, så de egner sig ikke til forks. Opsætning af domæne og TLS står under Opsætning af offentlig trafik. Videresend porte, der ikke er HTTP, med labels: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Tjenestenavnet i compose er første del af rutens URL. | Repository | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Med et Cloudflare-token bruger forks det overordnede repositorys wildcard-certifikat og behøver intet nyt. Uden et token får hver adresse på en fork sit eget certifikat. Egne domæner bruger Traefik-labels og tilhører det oprindelige repository, så de egner sig ikke til forks. Opsætning af domæne og TLS står under Opsætning af offentlig trafik. Videresend porte, der ikke er HTTP, med labels: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Tjenestenavnet i compose er første del af rutens URL. | Repository | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{baseD...",
     "category": "Documentation",
     "page": "/da/docs/rules-of-rediacc-networking",

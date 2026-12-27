@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: id
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Port, Rute, dan Sertifikat
@@ -48,7 +49,10 @@ Hindari mengekspos port database atau cache ke luar. Layanan web memakai rute HT
 
 Setiap layanan dengan label `rediacc.service_port` otomatis mendapat satu rute HTTPS. Jumlah rute hanya dibatasi oleh batas 61 layanan per repositori.
 
-Sertifikat wildcard diterbitkan per repositori pada deployment pertama lewat Let's Encrypt, dengan tantangan DNS-01. Let's Encrypt mengizinkan 50 sertifikat per domain terdaftar per minggu. Karena setiap repositori mendapat satu sertifikat wildcard, membuat 50 repositori atau lebih di bawah satu domain dalam seminggu akan mencapai batas itu. Fork memakai ulang sertifikat induknya dan tidak memakai kuota sama sekali.
+Sertifikat berasal dari Let's Encrypt, yang mengizinkan 50 sertifikat baru per domain terdaftar per minggu. Seberapa cepat batas itu tercapai bergantung pada [token Cloudflare](/id/docs/networking-tls#configure-issuance):
+
+- **Dengan token**, setiap repositori mendapat satu sertifikat wildcard pada deployment pertamanya, dan fork-nya memakai sertifikat itu. 50 repositori baru di bawah satu domain dalam seminggu akan mencapai batas.
+- **Tanpa token**, setiap alamat mendapat sertifikatnya sendiri, sehingga fork baru meminta satu untuk setiap layanan web. 50 alamat baru dalam seminggu akan mencapai batas.
 
 ## Terkait
 

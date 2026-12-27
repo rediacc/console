@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: zh
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # 网络规则
@@ -39,7 +39,7 @@ compose 服务名称是路由 URL 的第一部分。
 | 原始 | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | 分叉 | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-分叉重用父级的通配符证书，所以不需要新的证书。自定义域名使用 Traefik 标签，属于原始仓库，所以对分叉并不友好。域名和 TLS 设置见[公共流量设置](/zh/docs/setup-infrastructure)。
+有 Cloudflare 令牌时，分叉使用父级的通配符证书，不需要新的证书。没有令牌时，分叉的每个地址都会获得[自己的证书](/zh/docs/networking-tls)。自定义域名使用 Traefik 标签，属于原始仓库，所以对分叉并不友好。域名和 TLS 设置见[公共流量设置](/zh/docs/setup-infrastructure)。
 
 用标签转发非 HTTP 端口：
 

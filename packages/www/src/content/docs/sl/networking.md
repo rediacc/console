@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: sl
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Omrežje
@@ -32,7 +33,7 @@ Vsebnik z oznako `rediacc.service_port`, zagnan z `renet compose`, dobi pot brez
 
 Usmerjanje določata dve ravni oznak:
 
-- **Oznake `rediacc.*`** se vstavijo samodejno. Storitev, ki nastavi tudi `rediacc.service_port`, dobi samodejno pot, `{service}.{repo}.{machine}.{baseDomain}`. Fork dobi `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` pod nadomestnim potrdilom izvirnika, zato ne potrebuje novega potrdila.
+- **Oznake `rediacc.*`** se vstavijo samodejno. Storitev, ki nastavi tudi `rediacc.service_port`, dobi samodejno pot, `{service}.{repo}.{machine}.{baseDomain}`. Fork dobi `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Z žetonom Cloudflare uporablja nadomestno potrdilo izvirnika. Brez žetona dobi vsak naslov [svoje potrdilo](/sl/docs/networking-tls).
 - **Oznake `traefik.*`** se zapišejo v datoteko compose za lastne domene, TLS in vstopne točke.
 
 Obe ravni sta opisani na strani [Oznake za usmerjanje](/sl/docs/networking-labels).

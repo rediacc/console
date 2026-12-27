@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: tr
-sourceHash: "773739ef8badfe13"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Bağlantı Noktaları, Rotalar ve Sertifikalar
@@ -49,7 +49,10 @@ Veritabanı veya önbellek bağlantı noktalarını dışarıya açmaktan kaçı
 
 `rediacc.service_port` etiketli her servis otomatik olarak bir HTTPS rotası alır. Rota sayısı yalnızca deponun 61 servislik üst sınırıyla sınırlıdır.
 
-Joker sertifikalar, depo başına ilk dağıtımda Let's Encrypt üzerinden, DNS-01 sınamasıyla düzenlenir. Let's Encrypt, kayıtlı alan adı başına haftada 50 sertifikaya izin verir. Her depo bir joker sertifika aldığından, bir hafta içinde tek bir alan adı altında 50 veya daha fazla depo oluşturmak üst sınıra ulaşır. Fork'lar üst deponun sertifikasını yeniden kullanır ve kotadan hiçbirini kullanmaz.
+Sertifikalar Let's Encrypt'ten gelir; Let's Encrypt kayıtlı alan adı başına haftada 50 yeni sertifikaya izin verir. Bu sınıra ne kadar hızlı ulaşılacağı [Cloudflare token'ına](/tr/docs/networking-tls#configure-issuance) bağlıdır:
+
+- **Token ile** her depo ilk dağıtımında bir joker sertifika alır ve fork'ları da onu kullanır. Bir hafta içinde tek bir alan adı altında 50 yeni depo oluşturulduğunda sınıra ulaşılır.
+- **Token olmadan** her adres kendi sertifikasını alır; bu yüzden yeni bir fork, her web servisi için bir sertifika ister. Bir hafta içinde 50 yeni adres oluştuğunda sınıra ulaşılır.
 
 ## İlgili sayfalar
 

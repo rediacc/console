@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: de
-sourceHash: "773739ef8badfe13"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Ports, Routen und Zertifikate
@@ -49,7 +49,10 @@ Vermeiden Sie es, Ports von Datenbanken oder Caches nach außen freizugeben. Web
 
 Jeder Dienst mit dem Label `rediacc.service_port` erhält automatisch eine HTTPS-Route. Die Zahl der Routen ist nur durch die Grenze von 61 Diensten des Repositorys begrenzt.
 
-Wildcard-Zertifikate werden pro Repository beim ersten Deployment über Let's Encrypt mit einer DNS-01-Challenge ausgestellt. Let's Encrypt erlaubt 50 Zertifikate pro registrierter Domain und Woche. Da jedes Repository ein Wildcard-Zertifikat erhält, erreicht man die Grenze, wenn man 50 oder mehr Repositories unter einer Domain in einer Woche anlegt. Forks verwenden das Zertifikat ihres Originals wieder und verbrauchen nichts vom Kontingent.
+Die Zertifikate kommen von Let's Encrypt, das 50 neue pro registrierter Domain und Woche erlaubt. Wie schnell diese Grenze erreicht ist, hängt vom [Cloudflare-Token](/de/docs/networking-tls#configure-issuance) ab:
+
+- **Mit einem Token** erhält jedes Repository beim ersten Deployment ein Wildcard-Zertifikat, und seine Forks nutzen es. 50 neue Repositories unter einer Domain in einer Woche erreichen die Grenze.
+- **Ohne Token** erhält jede Adresse ein eigenes Zertifikat, ein neuer Fork fordert also eines pro Webdienst an. 50 neue Adressen in einer Woche erreichen die Grenze.
 
 ## Verwandte Themen
 

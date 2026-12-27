@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: tr
-sourceHash: "e4f19b9d0ef98f0e"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS Sertifikaları
 
-Sertifikalar, Cloudflare DNS-01 sınamasıyla Let's Encrypt üzerinden otomatik düzenlenir. Kimlik bilgileri yapılandırma başına bir kez ayarlanır ve tüm makineler tarafından paylaşılır. Yenileme, sona ermeden yaklaşık 30 gün önce makinede işlem gerektirmeden gerçekleşir.
+Sertifikalar Let's Encrypt üzerinden otomatik düzenlenir. Cloudflare token'ı varsa bunlar DNS-01 sınamasıyla düzenlenen joker sertifikalardır. Token yoksa her adres kendi sertifikasını alır. Kimlik bilgileri yapılandırma başına bir kez ayarlanır ve tüm makineler tarafından paylaşılır. Yenileme, sona ermeden yaklaşık 30 gün önce makinede işlem gerektirmeden gerçekleşir.
 
 ## Düzenlemeyi yapılandırma
 
@@ -26,14 +26,16 @@ Sertifikalar, Cloudflare DNS-01 sınamasıyla Let's Encrypt üzerinden otomatik 
    rdc machine infra push server-1
    ```
 
-Token olmadan joker sertifikalar düzenlenemez. HTTP çalışmaya devam eder, HTTPS çalışmaz.
+Token olmadan HTTPS, Let's Encrypt makinedeki 443 portuna ulaşabildiği sürece makineyi gösteren her adreste çalışır. Joker sertifikalar düzenlenemez; bu yüzden her yeni adres kendi sertifikasını ister, bir fork da her web servisi için bir tane ister. Let's Encrypt [alan adı başına haftada 50 sertifikaya](/tr/docs/limits-networking#https-routes-and-certificates) izin verir.
 
 ## Her rotanın aldığı
 
+Token ile:
+
 - **Otomatik rotalar**, ilk `rdc repo up` sırasında istenen, depo başına `*.marketing.server-1.example.com` gibi bir joker kullanır.
 - **Fork'lar** üst deponun jokerini yeniden kullanır ve yeni bir istek asla tetiklemez.
-- **Özel alan adı rotaları** (`rediacc.domain`) makine düzeyinde bir joker, `*.server-1.example.com` kullanır.
-- **`tls.certresolver=letsencrypt` olan rotalar**, rotanın ana makine adından eklenen joker adlar alır.
+- **Özel alan adı rotaları** (`rediacc.domain`) temel alan adının jokerini, `*.example.com`, kullanır. Makine altındaki ikinci adresleri ise `*.server-1.example.com` jokerini kullanır.
+- **`tls.certresolver=letsencrypt` olan rotalar**, rotanın ana makine adından eklenen joker adlar alır. Temel alan adının dışındaki bir ana makine adı, yalnızca o ad için bir sertifika alır.
 
 ## Bir konteyner içinde sertifika kullanma
 

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: ko
-sourceHash: "97550dee35d638ff"
-sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
+sourceHash: "a06c004499188e9a"
+sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 ---
 
 두 MCP 서버는 하나의 레지스트리에서 도구를 가져옵니다. 원격 서버는 로컬 전용 도구를 제외한 모든 도구를 제공하고, 로컬 서버는 모두 제공합니다. 파괴적인 도구는 데이터를 바꾸거나 삭제합니다. 그랜드 리포지터리에서 로컬 서버는 먼저 사람에게 확인을 요청합니다. 원격 서버는 이 기능이 켜져 있으면 포털에서 사람의 승인을 요청하고, 그렇지 않으면 사람이 실행할 명령을 알려 줍니다. 읽기 전용 권한 부여는 파괴적인 도구를 아예 숨깁니다.
@@ -79,7 +79,7 @@ sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
 | `machine_deprovision` | 예 | 클라우드로 프로비저닝한 머신을 삭제하고 구성에서 제거합니다 |
 | `machine_gpu_list` | 아니요 | 머신에서 감지된 GPU, 사양이 정의한 CDI 디바이스 이름, 각 디바이스가 부여된 리포지터리를 나열합니다. |
 | `machine_health` | 아니요 | CI/CD 파이프라인을 위해 머신 상태를 점검합니다. |
-| `machine_infra_show` | 아니요 | 머신의 인프라 구성(기본 도메인, 공인 IP, 포트), 공유 TLS 설정(인증서 이메일, CF DNS 토큰), Cloudflare 영역 ID를 표시합니다 |
+| `machine_infra_show` | 아니요 | 머신의 인프라 구성(기본 도메인, 공인 IP, 포트)과 공유 TLS 설정(인증서 이메일, CF DNS 토큰)을 표시합니다 |
 | `machine_infra_tls_status` | 아니요 | 캐시된 인증서 목록을 표시합니다 |
 | `machine_list` | 아니요 | 머신을 나열합니다 |
 | `machine_provision` | 예 | OpenTofu로 클라우드 공급자에 새 머신을 프로비저닝합니다. |

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "97550dee35d638ff"
-sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
+sourceHash: "a06c004499188e9a"
+sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 ---
 
 Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pakub kõiki tööriistu peale ainult kohalike ja kohalik server pakub kõiki. Hävitav tööriist muudab või kustutab andmeid. Grand-hoidla puhul palub kohalik server esmalt inimeselt kinnitust. Kaugserver küsib inimese heakskiitu portaalis, kui see funktsioon on sisse lülitatud, ja nimetab muul juhul käsu, mille inimene saab ise käivitada. Kirjutuskaitstud luba peidab hävitavad tööriistad täielikult.
@@ -79,7 +79,7 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `machine_deprovision` | jah | Hävitab pilves loodud masina ja eemaldab selle konfiguratsioonist |
 | `machine_gpu_list` | ei | Loetleb masinas tuvastatud GPU-d, nende spetsifikatsioonide määratud CDI seadmenimed ja hoidlad, kellele iga seade on antud. |
 | `machine_health` | ei | Kontrollib masina tervist CI/CD torujuhtmete jaoks. |
-| `machine_infra_show` | ei | Näitab masina infrastruktuuri konfiguratsiooni (baasdomeen, avalikud IP-d, pordid), jagatud TLS-i seadeid (sertifikaadi e-post, CF DNS-token) ja Cloudflare'i tsooni ID-d |
+| `machine_infra_show` | ei | Näitab masina infrastruktuuri konfiguratsiooni (baasdomeen, avalikud IP-d, pordid) ja jagatud TLS-i seadeid (sertifikaadi e-post, CF DNS-token) |
 | `machine_infra_tls_status` | ei | Näitab vahemällu salvestatud sertifikaadi inventari |
 | `machine_list` | ei | Loetleb masinad |
 | `machine_provision` | jah | Loob uue masina pilveteenuse pakkujas OpenTofu abil. |

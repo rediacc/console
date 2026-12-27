@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ro
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Certificate TLS
 
-Certificatele se emit automat prin Let's Encrypt, cu verificarea DNS-01 prin Cloudflare. Datele de autentificare se setează o singură dată pentru fiecare configurație și sunt comune tuturor sistemelor. Reînnoirea se face pe sistem, cu aproximativ 30 de zile înainte de expirare, fără nicio acțiune din partea dumneavoastră.
+Certificatele se emit automat prin Let's Encrypt. Cu un token Cloudflare sunt certificate wildcard, emise cu verificarea DNS-01. Fără token, fiecare adresă primește un certificat propriu. Datele de autentificare se setează o singură dată pentru fiecare configurație și sunt comune tuturor sistemelor. Reînnoirea se face pe sistem, cu aproximativ 30 de zile înainte de expirare, fără nicio acțiune din partea dumneavoastră.
 
 ## Configurarea emiterii
 
@@ -25,14 +26,16 @@ Certificatele se emit automat prin Let's Encrypt, cu verificarea DNS-01 prin Clo
    rdc machine infra push server-1
    ```
 
-Fără token, certificatele wildcard nu pot fi emise. HTTP continuă să funcționeze, iar HTTPS nu.
+Fără token, HTTPS funcționează pentru fiecare adresă care indică spre sistem, cât timp Let's Encrypt poate ajunge acolo la portul 443. Certificatele wildcard nu pot fi emise, așa că fiecare adresă nouă cere un certificat propriu, iar un fork cere câte unul pentru fiecare serviciu web. Let's Encrypt permite [50 pe domeniu și săptămână](/ro/docs/limits-networking#https-routes-and-certificates).
 
 ## Ce primește fiecare rută
 
+Cu tokenul:
+
 - **Rutele automate** folosesc un wildcard pentru fiecare depozit, `*.marketing.server-1.example.com`, cerut la primul `rdc repo up`.
 - **Forkurile** refolosesc wildcard-ul depozitului părinte și nu declanșează niciodată o cerere nouă.
-- **Rutele cu domeniu personalizat** (`rediacc.domain`) folosesc un wildcard la nivel de sistem, `*.server-1.example.com`.
-- **Rutele cu `tls.certresolver=letsencrypt`** primesc nume wildcard adăugate pe baza numelui de gazdă al rutei.
+- **Rutele cu domeniu personalizat** (`rediacc.domain`) folosesc wildcardul domeniului de bază, `*.example.com`. A doua lor adresă, sub sistem, folosește `*.server-1.example.com`.
+- **Rutele cu `tls.certresolver=letsencrypt`** primesc nume wildcard adăugate pe baza numelui de gazdă al rutei. Un nume de gazdă din afara domeniului de bază primește un certificat doar pentru acel nume.
 
 ## Folosirea unui certificat într-un container
 

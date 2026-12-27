@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: da
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Regler for netværk
@@ -39,7 +39,7 @@ Tjenestenavnet i compose er første del af rutens URL.
 | Original | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forks genbruger det overordnede repositorys wildcard-certifikat, så de behøver intet nyt certifikat. Egne domæner bruger Traefik-labels og tilhører det oprindelige repository, så de egner sig ikke til forks. Opsætning af domæne og TLS står under [Opsætning af offentlig trafik](/da/docs/setup-infrastructure).
+Med et Cloudflare-token bruger forks det overordnede repositorys wildcard-certifikat og behøver intet nyt. Uden et token får hver adresse på en fork [sit eget certifikat](/da/docs/networking-tls). Egne domæner bruger Traefik-labels og tilhører det oprindelige repository, så de egner sig ikke til forks. Opsætning af domæne og TLS står under [Opsætning af offentlig trafik](/da/docs/setup-infrastructure).
 
 Videresend porte, der ikke er HTTP, med labels:
 

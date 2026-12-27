@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: lt
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes platforma
@@ -46,7 +47,7 @@ Kubernetes saugyklų URL adresuose kairiausia žyma yra vardų sritis, o antroji
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Vardų sritys ir atšakos paveldi pirminės saugyklos pakaitos (wildcard) sertifikatą ir DNS įrašą, todėl atšakų URL veikia iš karto. Maršrutizatorius aptinka paslaugas su `rediacc.*` anotacijomis, kurios Kubernetes atitinka Docker žymas. Žr. [Tinklas](/lt/docs/networking).
+Su Cloudflare žetonu visam klasteriui pakanka vieno pakaitos (wildcard) sertifikato ir vieno DNS įrašo. Vardų sritys ir atšakos paveldi pirminės saugyklos pakaitos (wildcard) sertifikatą ir DNS įrašą, todėl atšakų URL veikia iš karto. Be žetono kiekvienas adresas gauna [atskirą sertifikatą](/lt/docs/networking-tls). Maršrutizatorius aptinka paslaugas su `rediacc.*` anotacijomis, kurios Kubernetes atitinka Docker žymas. Žr. [Tinklas](/lt/docs/networking).
 
 ## Trečiųjų šalių programinė įranga
 

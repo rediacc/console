@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: es
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Redes
@@ -33,7 +33,7 @@ Un contenedor con la etiqueta `rediacc.service_port` iniciado con `renet compose
 
 Dos niveles de etiquetas controlan el enrutamiento:
 
-- **Las etiquetas `rediacc.*`** se inyectan automáticamente. Un servicio que además define `rediacc.service_port` obtiene una ruta automática, `{service}.{repo}.{machine}.{baseDomain}`. Un fork obtiene `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` bajo el certificado comodín del original, de modo que un fork no necesita un certificado nuevo.
+- **Las etiquetas `rediacc.*`** se inyectan automáticamente. Un servicio que además define `rediacc.service_port` obtiene una ruta automática, `{service}.{repo}.{machine}.{baseDomain}`. Un fork obtiene `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Con un token de Cloudflare usa el certificado comodín del original. Sin él, cada dirección recibe [su propio certificado](/es/docs/networking-tls).
 - **Las etiquetas `traefik.*`** se escriben en el archivo compose para dominios personalizados, TLS y puntos de entrada.
 
 Consulta [Etiquetas de enrutamiento](/es/docs/networking-labels) para ambos niveles.

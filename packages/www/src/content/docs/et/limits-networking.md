@@ -8,8 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: et
-sourceHash: "773739ef8badfe13"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Pordid, marsruudid ja sertifikaadid
@@ -49,7 +49,10 @@ Väldi andmebaasi- või vahemäluportide avamist väljapoole. Veebiteenused kasu
 
 Iga teenus, millel on silt `rediacc.service_port`, saab automaatselt ühe HTTPS-marsruudi. Marsruutide arvu piirab ainult hoidla 61 teenuse ülempiir.
 
-Metamärgisertifikaadid antakse välja hoidla kohta esimesel juurutamisel Let's Encrypti kaudu DNS-01 väljakutsega. Let's Encrypt lubab nädalas 50 sertifikaati registreeritud domeeni kohta. Kuna iga hoidla saab ühe metamärgisertifikaadi, jõuab ülempiirini, kui ühe domeeni all luuakse nädalas 50 või rohkem hoidlat. Hargnemised kasutavad oma lähtehoidla sertifikaati ega kuluta kvoodist midagi.
+Sertifikaadid tulevad Let's Encryptilt, mis lubab nädalas 50 uut sertifikaati registreeritud domeeni kohta. Kui kiiresti ülempiirini jõutakse, sõltub [Cloudflare'i tokenist](/et/docs/networking-tls#configure-issuance):
+
+- **Tokeniga** saab iga hoidla esimesel juurutamisel ühe metamärgisertifikaadi ja selle hargnemised kasutavad seda. Ülempiirini jõutakse 50 uue hoidlaga ühe domeeni all nädalas.
+- **Ilma tokenita** saab iga aadress oma sertifikaadi, seega küsib uus hargnemine ühe iga veebiteenuse kohta. Ülempiirini jõutakse 50 uue aadressiga nädalas.
 
 ## Seotud
 

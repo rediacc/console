@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: fi
-sourceHash: "f8ee1ecee4d4011b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes-alusta
@@ -46,7 +47,7 @@ Kubernetes-säilöjen URL-osoitteissa nimiavaruus on vasemmanpuoleisimmassa osas
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Nimiavaruudet ja haaraumat perivät emon jokerimerkkivarmenteen ja DNS-tietueen, joten haaraumien URL-osoitteet toimivat heti. Reititin löytää palvelut, joilla on `rediacc.*`-annotaatiot. Ne vastaavat Kubernetesissa Dockerin labeleita. Katso [Verkko](/fi/docs/networking).
+Cloudflare-tunnuksen kanssa yksi jokerimerkkivarmenne ja yksi DNS-tietue kattavat klusterin. Nimiavaruudet ja haaraumat perivät emon jokerimerkkivarmenteen ja DNS-tietueen, joten haaraumien URL-osoitteet toimivat heti. Ilman tunnusta jokainen osoite saa [oman varmenteen](/fi/docs/networking-tls). Reititin löytää palvelut, joilla on `rediacc.*`-annotaatiot. Ne vastaavat Kubernetesissa Dockerin labeleita. Katso [Verkko](/fi/docs/networking).
 
 ## Kolmansien osapuolten ohjelmistot
 

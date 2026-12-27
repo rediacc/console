@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: fr
-sourceHash: "3b0f343f7b49071d"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Réseau
@@ -33,7 +33,7 @@ Un conteneur portant le label `rediacc.service_port` et démarré avec `renet co
 
 Deux niveaux de labels contrôlent le routage :
 
-- **Les labels `rediacc.*`** sont injectés automatiquement. Un service qui définit aussi `rediacc.service_port` obtient une route automatique, `{service}.{repo}.{machine}.{baseDomain}`. Un fork obtient `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` sous le certificat générique du parent : un fork n'a donc besoin d'aucun nouveau certificat.
+- **Les labels `rediacc.*`** sont injectés automatiquement. Un service qui définit aussi `rediacc.service_port` obtient une route automatique, `{service}.{repo}.{machine}.{baseDomain}`. Un fork obtient `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. Avec un token Cloudflare, il utilise le certificat générique du parent. Sans token, chaque adresse obtient [son propre certificat](/fr/docs/networking-tls).
 - **Les labels `traefik.*`** sont écrits dans le fichier compose pour les domaines personnalisés, TLS et les points d'entrée.
 
 Voir [Labels de routage](/fr/docs/networking-labels) pour les deux niveaux.

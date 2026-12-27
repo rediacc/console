@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: sv
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Nätverksregler
@@ -39,7 +39,7 @@ Compose-tjänstenamnet är den första delen av ruttens URL.
 | Original | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forkar återanvänder originalets wildcard-certifikat och behöver därför inget nytt certifikat. Egna domäner använder Traefik-etiketter och hör till originalrepositoryt, så de passar inte för forkar. Konfiguration av domän och TLS beskrivs i [Konfigurera publik trafik](/sv/docs/setup-infrastructure).
+Med en Cloudflare-token använder forkar originalets wildcard-certifikat och behöver inget nytt. Utan token får varje adress för en fork [ett eget certifikat](/sv/docs/networking-tls). Egna domäner använder Traefik-etiketter och hör till originalrepositoryt, så de passar inte för forkar. Konfiguration av domän och TLS beskrivs i [Konfigurera publik trafik](/sv/docs/setup-infrastructure).
 
 Använd etiketter för att vidarebefordra portar som inte är HTTP:
 

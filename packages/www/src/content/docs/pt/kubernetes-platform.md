@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.5
 language: pt
-sourceHash: "f8ee1ecee4d4011b"
-sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
+sourceHash: "32691f792ec7f091"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Plataforma Kubernetes
@@ -47,7 +47,7 @@ Os URLs dos repositórios Kubernetes põem o namespace na etiqueta mais à esque
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Os namespaces e os forks herdam o certificado wildcard e o registo DNS do original, pelo que os URLs dos forks ficam ativos de imediato. O router descobre os serviços anotados com valores `rediacc.*`, o equivalente em Kubernetes das etiquetas Docker. Consulte [Rede](/pt/docs/networking).
+Com um token da Cloudflare, um certificado wildcard e um registo DNS cobrem o cluster. Os namespaces e os forks herdam o certificado wildcard e o registo DNS do original, pelo que os URLs dos forks ficam ativos de imediato. Sem token, cada endereço recebe [um certificado próprio](/pt/docs/networking-tls). O router descobre os serviços anotados com valores `rediacc.*`, o equivalente em Kubernetes das etiquetas Docker. Consulte [Rede](/pt/docs/networking).
 
 ## Software de terceiros
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: hu
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Hálózati szabályok
@@ -39,7 +39,7 @@ A compose-szolgáltatás neve az útvonal URL-jének első része.
 | Eredeti | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-A forkok a szülő helyettesítő karakteres tanúsítványát használják, így nem kell nekik új tanúsítvány. Az egyéni domainek Traefik-címkéket használnak, és az eredeti adattárhoz tartoznak, ezért nem forkbarátok. A domain és a TLS beállítása a [Nyilvános forgalom beállítása](/hu/docs/setup-infrastructure) oldalon található.
+Cloudflare-tokennel a forkok a szülő helyettesítő karakteres tanúsítványát használják, és nem kell nekik új. Token nélkül a fork minden címe [saját tanúsítványt](/hu/docs/networking-tls) kap. Az egyéni domainek Traefik-címkéket használnak, és az eredeti adattárhoz tartoznak, ezért nem forkbarátok. A domain és a TLS beállítása a [Nyilvános forgalom beállítása](/hu/docs/setup-infrastructure) oldalon található.
 
 A nem HTTP-s portokat címkékkel továbbítsa:
 

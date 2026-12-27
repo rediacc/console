@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: ro
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Porturi, rute și certificate
@@ -48,7 +49,10 @@ Evitați să expuneți în exterior porturile bazelor de date sau ale cache-uril
 
 Fiecare serviciu cu eticheta `rediacc.service_port` primește automat o rută HTTPS. Numărul de rute este limitat numai de plafonul de 61 de servicii al depozitului.
 
-Certificatele wildcard sunt emise pentru fiecare depozit la prima implementare, prin Let's Encrypt, cu o verificare DNS-01. Let's Encrypt permite 50 de certificate pe domeniu înregistrat pe săptămână. Pentru că fiecare depozit primește un certificat wildcard, crearea a 50 sau mai multe depozite sub un domeniu într-o săptămână atinge plafonul. Forkurile refolosesc certificatul depozitului părinte și nu consumă din cotă.
+Certificatele vin de la Let's Encrypt, care permite 50 de certificate noi pe domeniu înregistrat pe săptămână. Cât de repede se atinge acest plafon depinde de [tokenul Cloudflare](/ro/docs/networking-tls#configure-issuance):
+
+- **Cu token**, fiecare depozit primește un certificat wildcard la prima implementare, iar forkurile lui îl folosesc. 50 de depozite noi sub un domeniu într-o săptămână ating plafonul.
+- **Fără token**, fiecare adresă primește un certificat propriu, așa că un fork nou cere câte unul pentru fiecare serviciu web. 50 de adrese noi într-o săptămână ating plafonul.
 
 ## Pagini conexe
 

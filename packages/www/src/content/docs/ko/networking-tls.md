@@ -8,13 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ko
-sourceHash: "e4f19b9d0ef98f0e"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS 인증서
 
-인증서는 Cloudflare DNS-01 챌린지를 이용해 Let's Encrypt에서 자동으로 발급됩니다. 자격 증명은 구성마다 한 번 설정하며 모든 머신이 공유합니다. 갱신은 만료 약 30일 전에 머신에서 이루어지며 따로 할 일이 없습니다.
+인증서는 Let's Encrypt에서 자동으로 발급됩니다. Cloudflare 토큰이 있으면 DNS-01 챌린지로 발급되는 와일드카드 인증서입니다. 토큰이 없으면 주소마다 자체 인증서를 받습니다. 자격 증명은 구성마다 한 번 설정하며 모든 머신이 공유합니다. 갱신은 만료 약 30일 전에 머신에서 이루어지며 따로 할 일이 없습니다.
 
 ## 발급 구성
 
@@ -26,14 +26,16 @@ sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
    rdc machine infra push server-1
    ```
 
-토큰이 없으면 와일드카드 인증서를 발급할 수 없습니다. HTTP는 계속 동작하지만 HTTPS는 동작하지 않습니다.
+토큰이 없어도 머신을 가리키는 모든 주소에서 HTTPS가 동작합니다. 단, Let's Encrypt가 그 머신의 443 포트에 접속할 수 있어야 합니다. 와일드카드 인증서는 발급할 수 없으므로 새 주소마다 자체 인증서를 요청하고, 포크는 웹 서비스마다 하나씩 요청합니다. Let's Encrypt는 [도메인당 주당 50개](/ko/docs/limits-networking#https-routes-and-certificates)까지 허용합니다.
 
 ## 라우트별로 받는 것
 
+토큰이 있는 경우:
+
 - **자동 라우트**는 리포지터리별 와일드카드 `*.marketing.server-1.example.com`을 사용하며, 첫 `rdc repo up`에서 요청됩니다.
 - **포크**는 부모의 와일드카드를 재사용하며 새 요청을 일으키지 않습니다.
-- **사용자 정의 도메인 라우트**(`rediacc.domain`)는 머신 수준 와일드카드 `*.server-1.example.com`을 사용합니다.
-- **`tls.certresolver=letsencrypt`가 있는 라우트**는 라우트의 호스트 이름에서 와일드카드 이름이 추가됩니다.
+- **사용자 정의 도메인 라우트**(`rediacc.domain`)는 기본 도메인의 와일드카드 `*.example.com`을 사용합니다. 머신 아래의 두 번째 주소는 `*.server-1.example.com`을 사용합니다.
+- **`tls.certresolver=letsencrypt`가 있는 라우트**는 라우트의 호스트 이름에서 와일드카드 이름이 추가됩니다. 기본 도메인에 속하지 않는 호스트 이름은 그 이름만을 위한 인증서를 받습니다.
 
 ## 컨테이너 안에서 인증서 사용
 

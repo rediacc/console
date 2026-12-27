@@ -8772,7 +8772,7 @@
   {
     "id": "search-52624",
     "content": "URL-urile serviciilor",
-    "body": "URL-urile depozitelor Kubernetes pun spațiul de nume în prima etichetă din stânga și clusterul în a doua: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Spațiile de nume și forkurile moștenesc certificatul wildcard și înregistrarea DNS ale părintelui, așa că URL-urile forkurilor sunt active imediat. Routerul descoperă serviciile adnotate cu valori rediacc.*, echivalentul Kubernetes al etichetelor Docker. Consultați Rețea.",
+    "body": "URL-urile depozitelor Kubernetes pun spațiul de nume în prima etichetă din stânga și clusterul în a doua: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Cu un token Cloudflare, un singur certificat wildcard și o singură înregistrare DNS acoperă clusterul. Spațiile de nume și forkurile moștenesc certificatul wildcard și înregistrarea DNS ale părintelui, așa că URL-urile forkurilor sunt active imediat. Fără token, fiecare adresă primește un certificat propriu. Routerul descoperă serviciile adnotate cu valori rediacc.*, echivalentul Kubernetes al etichetelor Docker. Consultați Rețea.",
     "excerpt": "URL-urile depozitelor Kubernetes pun spațiul de nume în prima etichetă din stânga și clusterul în a doua: {service}--{repo}.{cluster}.{machine}.{base}...",
     "category": "Documentation",
     "page": "/ro/docs/kubernetes-platform",
@@ -8895,7 +8895,7 @@
   {
     "id": "search-52635",
     "content": "Fork al unui depozit",
-    "body": "rdc repo fork shop --tag joseph Comanda creează namespace-ul shop-joseph în același cluster, copiază toate volumele și implementează sarcinile de lucru. URL-ul forkului este activ imediat, sub certificatul wildcard al părintelui. Forkurile copiază întotdeauna datele și durează câteva secunde, indiferent de volumul lor. Consultați Rețea pentru URL-uri.",
+    "body": "rdc repo fork shop --tag joseph Comanda creează namespace-ul shop-joseph în același cluster, copiază toate volumele și implementează sarcinile de lucru. Cu un token Cloudflare, URL-ul forkului este activ imediat, sub certificatul wildcard al părintelui. Forkurile copiază întotdeauna datele și durează câteva secunde, indiferent de volumul lor. Consultați Rețea pentru URL-uri.",
     "excerpt": "rdc repo fork shop --tag joseph Comanda creează namespace-ul shop-joseph în același cluster, copiază toate volumele și implementează sarcinile de lucr...",
     "category": "Documentation",
     "page": "/ro/docs/kubernetes",
@@ -10647,7 +10647,7 @@
   {
     "id": "search-52792",
     "content": "Rute HTTPS și certificate",
-    "body": "Fiecare serviciu cu eticheta rediacc.service_port primește automat o rută HTTPS. Numărul de rute este limitat numai de plafonul de 61 de servicii al depozitului. Certificatele wildcard sunt emise pentru fiecare depozit la prima implementare, prin Let's Encrypt, cu o verificare DNS-01. Let's Encrypt permite 50 de certificate pe domeniu înregistrat pe săptămână. Pentru că fiecare depozit primește un certificat wildcard, crearea a 50 sau mai multe depozite sub un domeniu într-o săptămână atinge plafonul. Forkurile refolosesc certificatul depozitului părinte și nu consumă din cotă.",
+    "body": "Fiecare serviciu cu eticheta rediacc.service_port primește automat o rută HTTPS. Numărul de rute este limitat numai de plafonul de 61 de servicii al depozitului. Certificatele vin de la Let's Encrypt, care permite 50 de certificate noi pe domeniu înregistrat pe săptămână. Cât de repede se atinge acest plafon depinde de tokenul Cloudflare: Cu token, fiecare depozit primește un certificat wildcard la prima implementare, iar forkurile lui îl folosesc. 50 de depozite noi sub un domeniu într-o săptămână ating plafonul. Fără token, fiecare adresă primește un certificat propriu, așa că un fork nou cere câte unul pentru fiecare serviciu web. 50 de adrese noi într-o săptămână ating plafonul.",
     "excerpt": "Fiecare serviciu cu eticheta rediacc.service_port primește automat o rută HTTPS. Numărul de rute este limitat numai de plafonul de 61 de servicii al d...",
     "category": "Documentation",
     "page": "/ro/docs/limits-networking",
@@ -11851,8 +11851,8 @@
   {
     "id": "search-52900",
     "content": "Certificate TLS",
-    "body": "# Certificate TLS Certificatele se emit automat prin Let's Encrypt, cu verificarea DNS-01 prin Cloudflare. Datele de autentificare se setează o singură dată pentru fiecare configurație și sunt comune tuturor sistemelor. Reînnoirea se face pe sistem, cu aproximativ 30 de zile înainte de expirare, fără nicio acțiune din partea dumneavoastră.",
-    "excerpt": "# Certificate TLS Certificatele se emit automat prin Let's Encrypt, cu verificarea DNS-01 prin Cloudflare. Datele de autentificare se setează o singur...",
+    "body": "# Certificate TLS Certificatele se emit automat prin Let's Encrypt. Cu un token Cloudflare sunt certificate wildcard, emise cu verificarea DNS-01. Fără token, fiecare adresă primește un certificat propriu. Datele de autentificare se setează o singură dată pentru fiecare configurație și sunt comune tuturor sistemelor. Reînnoirea se face pe sistem, cu aproximativ 30 de zile înainte de expirare, fără nicio acțiune din partea dumneavoastră.",
+    "excerpt": "# Certificate TLS Certificatele se emit automat prin Let's Encrypt. Cu un token Cloudflare sunt certificate wildcard, emise cu verificarea DNS-01. Făr...",
     "category": "Documentation",
     "page": "/ro/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -11862,7 +11862,7 @@
   {
     "id": "search-52901",
     "content": "Configurarea emiterii",
-    "body": "Creați un token API Cloudflare cu Zone:DNS:Edit pentru domeniile pe care vreți să le securizați. Salvați-l și trimiteți configurația: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Fără token, certificatele wildcard nu pot fi emise. HTTP continuă să funcționeze, iar HTTPS nu.",
+    "body": "Creați un token API Cloudflare cu Zone:DNS:Edit pentru domeniile pe care vreți să le securizați. Salvați-l și trimiteți configurația: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Fără token, HTTPS funcționează pentru fiecare adresă care indică spre sistem, cât timp Let's Encrypt poate ajunge acolo la portul 443. Certificatele wildcard nu pot fi emise, așa că fiecare adresă nouă cere un certificat propriu, iar un fork cere câte unul pentru fiecare serviciu web. Let's Encrypt permite 50 pe domeniu și săptămână.",
     "excerpt": "Creați un token API Cloudflare cu Zone:DNS:Edit pentru domeniile pe care vreți să le securizați. Salvați-l și trimiteți configurația: ``bash printf '%...",
     "category": "Documentation",
     "page": "/ro/docs/networking-tls",
@@ -11874,8 +11874,8 @@
   {
     "id": "search-52902",
     "content": "Ce primește fiecare rută",
-    "body": "Rutele automate folosesc un wildcard pentru fiecare depozit, *.marketing.server-1.example.com, cerut la primul rdc repo up. Forkurile refolosesc wildcard-ul depozitului părinte și nu declanșează niciodată o cerere nouă. Rutele cu domeniu personalizat (rediacc.domain) folosesc un wildcard la nivel de sistem, *.server-1.example.com. Rutele cu tls.certresolver=letsencrypt primesc nume wildcard adăugate pe baza numelui de gazdă al rutei.",
-    "excerpt": "Rutele automate folosesc un wildcard pentru fiecare depozit, *.marketing.server-1.example.com, cerut la primul rdc repo up. Forkurile refolosesc wildc...",
+    "body": "Cu tokenul: Rutele automate folosesc un wildcard pentru fiecare depozit, *.marketing.server-1.example.com, cerut la primul rdc repo up. Forkurile refolosesc wildcard-ul depozitului părinte și nu declanșează niciodată o cerere nouă. Rutele cu domeniu personalizat (rediacc.domain) folosesc wildcardul domeniului de bază, .example.com. A doua lor adresă, sub sistem, folosește .server-1.example.com. Rutele cu tls.certresolver=letsencrypt primesc nume wildcard adăugate pe baza numelui de gazdă al rutei. Un nume de gazdă din afara domeniului de bază primește un certificat doar pentru acel nume.",
+    "excerpt": "Cu tokenul: Rutele automate folosesc un wildcard pentru fiecare depozit, *.marketing.server-1.example.com, cerut la primul rdc repo up. Forkurile refo...",
     "category": "Documentation",
     "page": "/ro/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -11985,7 +11985,7 @@
   {
     "id": "search-52912",
     "content": "Cum funcționează rutarea",
-    "body": "Un reverse proxy Traefik de pe fiecare sistem preia în câteva secunde containerele în funcțiune din toate depozitele, le citește etichetele și aplică rezultatul: rutare HTTP/HTTPS, terminare TLS și redirecționare TCP/UDP. Un container cu eticheta rediacc.service_port, pornit cu renet compose, devine rutabil fără configurare manuală a proxy-ului. Actualizarea agentului Rediacc pe un sistem nu întrerupe traficul: proxy-ul continuă să folosească ultima configurație cunoscută, iar containerele aplicațiilor rămân neatinse. Rutarea este controlată de două niveluri de etichete: Etichetele rediacc.* sunt injectate automat. Un serviciu care setează și rediacc.service_port primește o rută automată, {service}.{repo}.{machine}.{baseDomain}. Un fork primește {service}-fork-{tag}.{repo}.{machine}.{baseDomain} sub certificatul wildcard al depozitului părinte, așa că un fork nu are nevoie de un certificat nou. Etichetele traefik.* se scriu în fișierul compose pentru domenii personalizate, TLS și entrypoint-uri. Consultați Etichete de rutare pentru ambele niveluri.",
+    "body": "Un reverse proxy Traefik de pe fiecare sistem preia în câteva secunde containerele în funcțiune din toate depozitele, le citește etichetele și aplică rezultatul: rutare HTTP/HTTPS, terminare TLS și redirecționare TCP/UDP. Un container cu eticheta rediacc.service_port, pornit cu renet compose, devine rutabil fără configurare manuală a proxy-ului. Actualizarea agentului Rediacc pe un sistem nu întrerupe traficul: proxy-ul continuă să folosească ultima configurație cunoscută, iar containerele aplicațiilor rămân neatinse. Rutarea este controlată de două niveluri de etichete: Etichetele rediacc.* sunt injectate automat. Un serviciu care setează și rediacc.service_port primește o rută automată, {service}.{repo}.{machine}.{baseDomain}. Un fork primește {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. Cu un token Cloudflare, folosește certificatul wildcard al depozitului părinte. Fără token, fiecare adresă primește un certificat propriu. Etichetele traefik.* se scriu în fișierul compose pentru domenii personalizate, TLS și entrypoint-uri. Consultați Etichete de rutare pentru ambele niveluri.",
     "excerpt": "Un reverse proxy Traefik de pe fiecare sistem preia în câteva secunde containerele în funcțiune din toate depozitele, le citește etichetele și aplică...",
     "category": "Documentation",
     "page": "/ro/docs/networking",
@@ -15761,7 +15761,7 @@
   {
     "id": "search-53248",
     "content": "Rute",
-    "body": "Numele serviciului din compose este prima parte a URL-ului rutei. | Depozit | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Forkurile refolosesc certificatul wildcard al părintelui, așa că nu au nevoie de un certificat nou. Domeniile personalizate folosesc etichete Traefik și aparțin depozitului original, așa că nu sunt potrivite pentru forkuri. Configurarea domeniului și a TLS este în Configurarea traficului public. Redirecționați porturile non-HTTP cu etichete: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "Numele serviciului din compose este prima parte a URL-ului rutei. | Depozit | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Cu un token Cloudflare, forkurile folosesc certificatul wildcard al părintelui și nu au nevoie de unul nou. Fără token, fiecare adresă a unui fork primește un certificat propriu. Domeniile personalizate folosesc etichete Traefik și aparțin depozitului original, așa că nu sunt potrivite pentru forkuri. Configurarea domeniului și a TLS este în Configurarea traficului public. Redirecționați porturile non-HTTP cu etichete: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "Numele serviciului din compose este prima parte a URL-ului rutei. | Depozit | URL | |------------|-----| | Original | https://{service}.{repo}.{machin...",
     "category": "Documentation",
     "page": "/ro/docs/rules-of-rediacc-networking",

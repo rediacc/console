@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: nl
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Poorten, routes en certificaten
@@ -48,7 +49,10 @@ Stel poorten van databases of caches liever niet open voor de buitenwereld. Webd
 
 Elke dienst met het label `rediacc.service_port` krijgt automatisch één HTTPS-route. Het aantal routes wordt alleen begrensd door het maximum van 61 diensten per repository.
 
-Wildcardcertificaten worden per repository bij de eerste deployment uitgegeven via Let's Encrypt, met een DNS-01-challenge. Let's Encrypt staat 50 certificaten per geregistreerd domein per week toe. Omdat elke repository één wildcardcertificaat krijgt, bereikt u die grens als u in een week 50 of meer repository's onder één domein aanmaakt. Forks hergebruiken het certificaat van hun bovenliggende repository en verbruiken niets van het quotum.
+De certificaten komen van Let's Encrypt, dat 50 nieuwe per geregistreerd domein per week toestaat. Hoe snel u die grens bereikt, hangt af van het [Cloudflare-token](/nl/docs/networking-tls#configure-issuance):
+
+- **Met een token** krijgt elke repository bij de eerste deployment één wildcardcertificaat, en de forks ervan gebruiken het. Met 50 nieuwe repository's onder één domein in een week bereikt u de grens.
+- **Zonder token** krijgt elk adres een eigen certificaat, dus een nieuwe fork vraagt er een aan per webdienst. Met 50 nieuwe adressen in een week bereikt u de grens.
 
 ## Gerelateerd
 

@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: id
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Sertifikat TLS
 
-Sertifikat diterbitkan otomatis lewat Let's Encrypt dengan challenge DNS-01 Cloudflare. Kredensial diatur sekali per konfigurasi dan dipakai bersama oleh semua mesin. Perpanjangan terjadi di mesin sekitar 30 hari sebelum kedaluwarsa tanpa perlu tindakan apa pun.
+Sertifikat diterbitkan otomatis lewat Let's Encrypt. Dengan token Cloudflare, sertifikatnya berupa sertifikat wildcard yang diterbitkan dengan challenge DNS-01. Tanpa token, setiap alamat mendapat sertifikatnya sendiri. Kredensial diatur sekali per konfigurasi dan dipakai bersama oleh semua mesin. Perpanjangan terjadi di mesin sekitar 30 hari sebelum kedaluwarsa tanpa perlu tindakan apa pun.
 
 ## Mengonfigurasi penerbitan
 
@@ -25,14 +26,16 @@ Sertifikat diterbitkan otomatis lewat Let's Encrypt dengan challenge DNS-01 Clou
    rdc machine infra push server-1
    ```
 
-Tanpa token, sertifikat wildcard tidak dapat diterbitkan. HTTP tetap berfungsi, sedangkan HTTPS tidak.
+Tanpa token, HTTPS berfungsi untuk setiap alamat yang mengarah ke mesin, selama Let's Encrypt dapat menjangkau port 443 di sana. Sertifikat wildcard tidak dapat diterbitkan, sehingga setiap alamat baru meminta sertifikatnya sendiri, dan fork meminta satu untuk setiap layanan web. Let's Encrypt mengizinkan [50 per domain per minggu](/id/docs/limits-networking#https-routes-and-certificates).
 
 ## Yang didapat setiap rute
 
+Dengan token:
+
 - **Rute otomatis** memakai satu wildcard per repositori, `*.marketing.server-1.example.com`, yang diminta pada `rdc repo up` pertama.
 - **Fork** memakai ulang wildcard induknya dan tidak pernah memicu permintaan baru.
-- **Rute domain kustom** (`rediacc.domain`) memakai wildcard tingkat mesin, `*.server-1.example.com`.
-- **Rute dengan `tls.certresolver=letsencrypt`** mendapat nama wildcard yang ditambahkan dari hostname rute tersebut.
+- **Rute domain kustom** (`rediacc.domain`) memakai wildcard domain dasar, `*.example.com`. Alamat keduanya di bawah mesin memakai `*.server-1.example.com`.
+- **Rute dengan `tls.certresolver=letsencrypt`** mendapat nama wildcard yang ditambahkan dari hostname rute tersebut. Hostname di luar domain dasar mendapat sertifikat untuk nama itu saja.
 
 ## Memakai sertifikat di dalam kontainer
 

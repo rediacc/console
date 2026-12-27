@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: sl
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Potrdila TLS
 
-Potrdila se izdajajo samodejno prek Let's Encrypt z izzivom Cloudflare DNS-01. Poverilnice nastavite enkrat za konfiguracijo, uporabljajo pa jih vsi stroji. Podaljšanje poteka na stroju približno 30 dni pred potekom, brez vašega posredovanja.
+Potrdila se izdajajo samodejno prek Let's Encrypt. Z žetonom Cloudflare so to nadomestna potrdila (wildcard), izdana z izzivom DNS-01. Brez žetona dobi vsak naslov svoje potrdilo. Poverilnice nastavite enkrat za konfiguracijo, uporabljajo pa jih vsi stroji. Podaljšanje poteka na stroju približno 30 dni pred potekom, brez vašega posredovanja.
 
 ## Nastavite izdajanje
 
@@ -25,14 +26,16 @@ Potrdila se izdajajo samodejno prek Let's Encrypt z izzivom Cloudflare DNS-01. P
    rdc machine infra push server-1
    ```
 
-Brez žetona nadomestnih potrdil ni mogoče izdati. HTTP še naprej deluje, HTTPS pa ne.
+Brez žetona HTTPS deluje za vsak naslov, ki kaže na stroj, če lahko Let's Encrypt tam doseže vrata 443. Nadomestnih potrdil ni mogoče izdati, zato vsak nov naslov zahteva svoje potrdilo, fork pa po eno za vsako spletno storitev. Let's Encrypt dovoljuje [50 na domeno in teden](/sl/docs/limits-networking#https-routes-and-certificates).
 
 ## Kaj dobi posamezna pot
 
+Z žetonom:
+
 - **Samodejne poti** uporabljajo nadomestno potrdilo za vsak repozitorij, `*.marketing.server-1.example.com`, zahtevano ob prvem `rdc repo up`.
 - **Forki** uporabijo nadomestno potrdilo izvirnika in nikoli ne sprožijo nove zahteve.
-- **Poti z lastno domeno** (`rediacc.domain`) uporabljajo nadomestno potrdilo na ravni stroja, `*.server-1.example.com`.
-- **Poti s `tls.certresolver=letsencrypt`** dobijo dodana nadomestna imena, izpeljana iz imena gostitelja poti.
+- **Poti z lastno domeno** (`rediacc.domain`) uporabljajo nadomestno potrdilo osnovne domene, `*.example.com`. Njihov drugi naslov, pod strojem, uporablja `*.server-1.example.com`.
+- **Poti s `tls.certresolver=letsencrypt`** dobijo dodana nadomestna imena, izpeljana iz imena gostitelja poti. Ime gostitelja zunaj osnovne domene dobi potrdilo samo za to ime.
 
 ## Uporaba potrdila znotraj vsebnika
 

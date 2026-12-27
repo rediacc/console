@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: th
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # กฎด้านระบบเครือข่าย
@@ -39,7 +39,7 @@ sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
 | ต้นฉบับ | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | ฟอร์ก | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-ฟอร์กใช้ใบรับรอง wildcard ของต้นฉบับซ้ำ จึงไม่ต้องใช้ใบรับรองใหม่ โดเมนแบบกำหนดเองใช้เลเบลของ Traefik และเป็นของรีโพซิทอรีต้นฉบับ จึงไม่เหมาะกับฟอร์ก การตั้งค่าโดเมนและ TLS อยู่ใน[การตั้งค่าการรับส่งข้อมูลสาธารณะ](/th/docs/setup-infrastructure)
+เมื่อมีโทเค็น Cloudflare ฟอร์กจะใช้ใบรับรอง wildcard ของต้นฉบับ จึงไม่ต้องใช้ใบรับรองใหม่ หากไม่มีโทเค็น ที่อยู่แต่ละรายการของฟอร์กจะได้[ใบรับรองของตัวเอง](/th/docs/networking-tls) โดเมนแบบกำหนดเองใช้เลเบลของ Traefik และเป็นของรีโพซิทอรีต้นฉบับ จึงไม่เหมาะกับฟอร์ก การตั้งค่าโดเมนและ TLS อยู่ใน[การตั้งค่าการรับส่งข้อมูลสาธารณะ](/th/docs/setup-infrastructure)
 
 ส่งต่อพอร์ตที่ไม่ใช่ HTTP ด้วยเลเบล
 

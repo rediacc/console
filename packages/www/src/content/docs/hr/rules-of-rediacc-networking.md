@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5.1
 language: hr
-sourceHash: "14e2002d10d33c8b"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e0fd6b0ba005acbc"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Pravila umrežavanja
@@ -39,7 +39,7 @@ Naziv Compose usluge prvi je dio URL-a rute.
 | Izvornik | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forkovi koriste zamjenski (wildcard) certifikat izvornika, pa im ne treba novi certifikat. Prilagođene domene koriste Traefik oznake i pripadaju izvornom repozitoriju, pa nisu prikladne za forkove. Postavljanje domena i TLS-a opisano je na stranici [Postavljanje javnog prometa](/hr/docs/setup-infrastructure).
+Uz Cloudflare token forkovi koriste zamjenski (wildcard) certifikat izvornika i ne treba im novi. Bez tokena svaka adresa forka dobiva [vlastiti certifikat](/hr/docs/networking-tls). Prilagođene domene koriste Traefik oznake i pripadaju izvornom repozitoriju, pa nisu prikladne za forkove. Postavljanje domena i TLS-a opisano je na stranici [Postavljanje javnog prometa](/hr/docs/setup-infrastructure).
 
 Portove koji nisu HTTP prosljeđujte oznakama:
 

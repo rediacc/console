@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: zh-Hant
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # 連接埠、路由與憑證
@@ -48,7 +49,10 @@ rdc machine infra push server-1
 
 每個帶有 `rediacc.service_port` 標籤的服務會自動取得一條 HTTPS 路由。路由數量僅受儲存庫 61 個服務的上限限制。
 
-萬用字元憑證在首次部署時，透過 Let's Encrypt 使用 DNS-01 驗證，按儲存庫核發。Let's Encrypt 允許每個註冊網域每週核發 50 張憑證。由於每個儲存庫取得一張萬用字元憑證，一週內在同一網域下建立 50 個以上的儲存庫就會達到上限。分叉沿用父儲存庫的憑證，不消耗任何配額。
+憑證來自 Let's Encrypt，它允許每個註冊網域每週核發 50 張新憑證。多快達到這個上限，取決於 [Cloudflare 權杖](/zh-Hant/docs/networking-tls#configure-issuance)：
+
+- **有權杖時**，每個儲存庫在首次部署時取得一張萬用字元憑證，它的分叉也使用這張憑證。一週內在同一網域下新建 50 個儲存庫就會達到上限。
+- **沒有權杖時**，每個網址都取得自己的憑證，因此新的分叉會為每個網頁服務各申請一張。一週內出現 50 個新網址就會達到上限。
 
 ## 相關內容
 

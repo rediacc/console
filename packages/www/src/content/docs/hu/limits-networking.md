@@ -8,7 +8,8 @@ tags:
 subcategory: platform
 order: 99.1
 language: hu
-sourceHash: "773739ef8badfe13"
+sourceHash: "aac6e2c1d7e552d7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Portok, útvonalak és tanúsítványok
@@ -48,7 +49,10 @@ Kerülje az adatbázis- vagy gyorsítótárportok külső elérhetővé tételé
 
 A `rediacc.service_port` címkével rendelkező minden szolgáltatás automatikusan kap egy HTTPS-útvonalat. Az útvonalak számát csak az adattár 61 szolgáltatásos felső határa korlátozza.
 
-A helyettesítő karakteres (wildcard) tanúsítványok adattáranként, az első telepítéskor készülnek a Let's Encrypt szolgáltatáson keresztül, DNS-01 kihívással. A Let's Encrypt regisztrált domainenként hetente 50 tanúsítványt engedélyez. Minden adattár egy helyettesítő karakteres tanúsítványt kap, ezért eléri a korlátot, ha egy héten belül 50 vagy több adattárat hoz létre ugyanazon a domainen. A forkok a szülőjük tanúsítványát használják, és nem fogyasztanak a kvótából.
+A tanúsítványok a Let's Encrypt szolgáltatástól származnak, amely regisztrált domainenként hetente 50 újat engedélyez. Az, hogy milyen gyorsan éri el ezt a korlátot, a [Cloudflare-tokentől](/hu/docs/networking-tls#configure-issuance) függ:
+
+- **Tokennel** minden adattár egy helyettesítő karakteres (wildcard) tanúsítványt kap az első telepítéskor, és a forkjai is ezt használják. Egy domainen egy héten belül 50 új adattár éri el a korlátot.
+- **Token nélkül** minden cím saját tanúsítványt kap, így egy új fork webszolgáltatásonként kér egyet. Egy héten belül 50 új cím éri el a korlátot.
 
 ## Kapcsolódó oldalak
 

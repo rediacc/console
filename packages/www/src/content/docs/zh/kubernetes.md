@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "971beef3c272997d"
-sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -62,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-这会在同一个集群中创建命名空间 `shop-joseph`，复制每个卷，并部署工作负载。分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见[网络](/zh/docs/networking)。
+这会在同一个集群中创建命名空间 `shop-joseph`，复制每个卷，并部署工作负载。有 Cloudflare 令牌时，分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见[网络](/zh/docs/networking)。
 
 ## 分叉或迁移整个集群
 

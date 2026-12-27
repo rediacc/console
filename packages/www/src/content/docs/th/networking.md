@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: th
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # เครือข่าย
@@ -32,7 +33,7 @@ Traefik reverse proxy บนแต่ละเครื่องรับรู�
 
 เลเบลสองระดับควบคุมการกำหนดเส้นทาง
 
-- **เลเบล `rediacc.*`** ถูกใส่ให้อัตโนมัติ บริการที่ตั้ง `rediacc.service_port` ด้วยจะได้เส้นทางอัตโนมัติ `{service}.{repo}.{machine}.{baseDomain}` ส่วนฟอร์กได้ `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` ภายใต้ใบรับรอง wildcard ของต้นฉบับ ฟอร์กจึงไม่ต้องใช้ใบรับรองใหม่
+- **เลเบล `rediacc.*`** ถูกใส่ให้อัตโนมัติ บริการที่ตั้ง `rediacc.service_port` ด้วยจะได้เส้นทางอัตโนมัติ `{service}.{repo}.{machine}.{baseDomain}` ส่วนฟอร์กได้ `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` เมื่อมีโทเค็น Cloudflare ฟอร์กจะใช้ใบรับรอง wildcard ของต้นฉบับ หากไม่มี ที่อยู่แต่ละรายการจะได้[ใบรับรองของตัวเอง](/th/docs/networking-tls)
 - **เลเบล `traefik.*`** เขียนไว้ในไฟล์ compose สำหรับโดเมนที่กำหนดเอง TLS และ entrypoint
 
 ดูทั้งสองระดับที่[เลเบลกำหนดเส้นทาง](/th/docs/networking-labels)

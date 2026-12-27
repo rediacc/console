@@ -8,12 +8,13 @@ tags:
 subcategory: workloads
 order: 6.2
 language: fi
-sourceHash: "e4f19b9d0ef98f0e"
+sourceHash: "ceb0a0d1a3f7d64c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # TLS-varmenteet
 
-Varmenteet myönnetään automaattisesti Let's Encryptin kautta Cloudflaren DNS-01-haasteella. Tunnistetiedot asetetaan kerran konfiguraatiota kohti, ja kaikki koneet käyttävät niitä. Uusiminen tapahtuu koneella noin 30 päivää ennen vanhenemista ilman toimenpiteitä.
+Varmenteet myönnetään automaattisesti Let's Encryptin kautta. Cloudflare-tunnuksen kanssa ne ovat jokerimerkkivarmenteita, jotka myönnetään DNS-01-haasteella. Ilman tunnusta jokainen osoite saa oman varmenteen. Tunnistetiedot asetetaan kerran konfiguraatiota kohti, ja kaikki koneet käyttävät niitä. Uusiminen tapahtuu koneella noin 30 päivää ennen vanhenemista ilman toimenpiteitä.
 
 ## Määritä varmenteiden myöntäminen
 
@@ -25,14 +26,16 @@ Varmenteet myönnetään automaattisesti Let's Encryptin kautta Cloudflaren DNS-
    rdc machine infra push server-1
    ```
 
-Ilman tunnusta jokerimerkkivarmenteita ei voi myöntää. HTTP toimii edelleen, HTTPS ei.
+Ilman tunnusta HTTPS toimii jokaisessa osoitteessa, joka osoittaa koneeseen, kunhan Let's Encrypt tavoittaa siellä portin 443. Jokerimerkkivarmenteita ei voi myöntää, joten jokainen uusi osoite pyytää oman varmenteen, ja haarauma pyytää yhden jokaista verkkopalvelua kohti. Let's Encrypt sallii [50 varmennetta verkkotunnusta kohti viikossa](/fi/docs/limits-networking#https-routes-and-certificates).
 
 ## Mitä kukin reitti saa
 
+Tunnuksen kanssa:
+
 - **Automaattiset reitit** käyttävät säilökohtaista jokerimerkkivarmennetta `*.marketing.server-1.example.com`, joka pyydetään ensimmäisellä `rdc repo up` -kerralla.
 - **Haaraumat** käyttävät emon jokerimerkkivarmennetta eivätkä koskaan käynnistä uutta pyyntöä.
-- **Oman verkkotunnuksen reitit** (`rediacc.domain`) käyttävät konetason jokerimerkkivarmennetta `*.server-1.example.com`.
-- **Reitit, joissa on `tls.certresolver=letsencrypt`**, saavat jokerimerkkinimet reitin isäntänimen perusteella.
+- **Oman verkkotunnuksen reitit** (`rediacc.domain`) käyttävät perusverkkotunnuksen jokerimerkkivarmennetta `*.example.com`. Niiden toinen, koneen alla oleva osoite käyttää varmennetta `*.server-1.example.com`.
+- **Reitit, joissa on `tls.certresolver=letsencrypt`**, saavat jokerimerkkinimet reitin isäntänimen perusteella. Perusverkkotunnuksen ulkopuolinen isäntänimi saa varmenteen vain kyseiselle nimelle.
 
 ## Käytä varmennetta kontin sisällä
 

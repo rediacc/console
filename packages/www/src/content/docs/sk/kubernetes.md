@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: sk
-sourceHash: "971beef3c272997d"
+sourceHash: "471b309c692a50a7"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # Kubernetes
@@ -61,7 +62,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-Tento príkaz vytvorí v tom istom klastri menný priestor `shop-joseph`, skopíruje všetky zväzky a nasadí záťaže. URL forku funguje hneď pod zástupným certifikátom rodiča. Forky vždy kopírujú údaje a trvajú sekundy pri akomkoľvek objeme údajov. Informácie o URL nájdete na stránke [Sieť](/sk/docs/networking).
+Tento príkaz vytvorí v tom istom klastri menný priestor `shop-joseph`, skopíruje všetky zväzky a nasadí záťaže. S tokenom Cloudflare funguje URL forku hneď pod zástupným certifikátom rodiča. Forky vždy kopírujú údaje a trvajú sekundy pri akomkoľvek objeme údajov. Informácie o URL nájdete na stránke [Sieť](/sk/docs/networking).
 
 ## Fork alebo presun celého klastra
 

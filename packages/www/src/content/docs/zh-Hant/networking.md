@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 6
 language: zh-Hant
-sourceHash: "3b0f343f7b49071d"
+sourceHash: "ed96c710386c227c"
+sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
 # 網路
@@ -32,7 +33,7 @@ sourceHash: "3b0f343f7b49071d"
 
 路由由兩層標籤控制：
 
-- **`rediacc.*` 標籤**會自動注入。另外設定 `rediacc.service_port` 的服務會取得自動路由 `{service}.{repo}.{machine}.{baseDomain}`。分叉則在父儲存庫的萬用字元憑證下取得 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`，因此分叉不需要新憑證。
+- **`rediacc.*` 標籤**會自動注入。另外設定 `rediacc.service_port` 的服務會取得自動路由 `{service}.{repo}.{machine}.{baseDomain}`。分叉則取得 `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`。有 Cloudflare 權杖時，它使用父儲存庫的萬用字元憑證。沒有權杖時，每個網址都會取得[自己的憑證](/zh-Hant/docs/networking-tls)。
 - **`traefik.*` 標籤**寫在 compose 檔案中，用於自訂網域、TLS 與進入點。
 
 兩層標籤的說明請見[路由標籤](/zh-Hant/docs/networking-labels)。

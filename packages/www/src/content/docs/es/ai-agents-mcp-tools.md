@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: es
-sourceHash: "97550dee35d638ff"
-sourceCommit: "83e44bfe75179c0638e5226c62127e9399c783a0"
+sourceHash: "a06c004499188e9a"
+sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 ---
 
 Los dos servidores MCP obtienen sus herramientas de un mismo registro. El servidor remoto ofrece todas las herramientas excepto las solo locales, y el servidor local las ofrece todas. Una herramienta destructiva modifica o elimina datos. En un repositorio grand, el servidor local pide antes confirmación a la persona. El servidor remoto pide su aprobación en el portal si esa función está activada y, si no, indica el comando que la persona puede ejecutar. Una concesión de solo lectura oculta por completo las herramientas destructivas.
@@ -79,7 +79,7 @@ Los dos servidores MCP obtienen sus herramientas de un mismo registro. El servid
 | `machine_deprovision` | sí | Destruye una máquina aprovisionada en la nube y la elimina de la configuración. |
 | `machine_gpu_list` | no | Lista las GPU detectadas en una máquina, los nombres de dispositivo CDI que definen sus especificaciones y los repositorios a los que se concede cada dispositivo. |
 | `machine_health` | no | Comprueba la salud de una máquina para pipelines de CI/CD. |
-| `machine_infra_show` | no | Muestra la configuración de infraestructura de una máquina (dominio base, IP públicas, puertos), los ajustes TLS compartidos (correo del certificado, token DNS de CF) y el ID de zona de Cloudflare. |
+| `machine_infra_show` | no | Muestra la configuración de infraestructura de una máquina (dominio base, IP públicas, puertos) y los ajustes TLS compartidos (correo del certificado, token DNS de CF). |
 | `machine_infra_tls_status` | no | Muestra el inventario de certificados en caché. |
 | `machine_list` | no | Lista las máquinas. |
 | `machine_provision` | sí | Aprovisiona una máquina nueva en un proveedor de nube con OpenTofu. |
