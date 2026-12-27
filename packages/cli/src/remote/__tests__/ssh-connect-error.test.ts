@@ -177,6 +177,7 @@ describe('SFTPClient.connect IPv6 retry', () => {
       const emitter = new EventEmitter() as EventEmitter & {
         connect: (c: { host: string }) => void;
         end: () => void;
+        destroy: () => void;
         sftp: (cb: (err: Error | undefined, sftp: unknown) => void) => void;
       };
       emitter.connect = ({ host }) => {
@@ -184,6 +185,7 @@ describe('SFTPClient.connect IPv6 retry', () => {
         setImmediate(() => emitOutcome(emitter, outcomes[host] ?? 'unreachable'));
       };
       emitter.end = () => undefined;
+      emitter.destroy = () => undefined;
       emitter.sftp = (cb) => cb(undefined, { end: () => undefined });
       return emitter as unknown as SSHClient;
     };
@@ -376,6 +378,23 @@ describe('SFTPClient.connect IPv6 retry', () => {
       const third = byHost({ [v4]: 'ready' });
       await seamedSftpClient({ ...base, host: v4, ipv6: v6 }, third.create, noAaaa).connect();
       expect(third.tried).toEqual([v4]);
+    });
+
+    it('stays learned when a dial to it is given up, and no other address is tried', async () => {
+      await seamedSftpClient(
+        { ...base, host: v4, ipv6: v6 },
+        byHost({ [v4]: 'unreachable', [v6]: 'ready' }).create,
+        noAaaa
+      ).connect();
+      const ended = byHost({ [v4]: 'ready', [v6]: 'unreachable' });
+      const client = seamedSftpClient({ ...base, host: v4, ipv6: v6 }, ended.create, noAaaa);
+      const connecting = client.connect();
+      client.giveUp();
+      await expect(connecting).rejects.toBeInstanceOf(SshConnectError);
+      expect(ended.tried).toEqual([v6]);
+      const later = byHost({ [v6]: 'ready' });
+      await seamedSftpClient({ ...base, host: v4, ipv6: v6 }, later.create, noAaaa).connect();
+      expect(later.tried).toEqual([v6]);
     });
 
     it('a machine down on both addresses costs two dials, not three', async () => {

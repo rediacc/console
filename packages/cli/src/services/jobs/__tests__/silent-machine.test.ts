@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HostKeyMismatchError } from '../../../remote/sftp/connect-helpers.js';
+import { createOutputState, runInRequestContext } from '../../core/request-context.js';
 import {
   finishNotice,
   type NoticeDeps,
@@ -91,6 +92,46 @@ describe('a running job whose machine does not answer', () => {
     expect((await command(MINUTE / 2, running)).asked).not.toHaveBeenCalled();
     expect((await command(2 * MINUTE, running)).asked).toHaveBeenCalledTimes(1);
     expect(store.find(JOB_ID)?.unreached).toBeUndefined();
+  });
+
+  it('is asked for 3 seconds by another command, and by one about it as long as ever, at once', async () => {
+    addRunning();
+    const about = (machine: string) => ({ commandMachine: () => Promise.resolve(machine) });
+    const other = await command(0, mismatch, about('m1'));
+    expect(other.asked.mock.calls.map(([, limit]) => limit.withinMs)).toEqual([3_000]);
+    expect((await command(1_000, running, about('m1'))).asked).not.toHaveBeenCalled();
+    const own = await command(1_000, running, about('m2'));
+    expect(own.asked.mock.calls.map(([, limit]) => limit.withinMs)).toEqual([undefined]);
+  });
+
+  it('does not keep a command: the check is given up at its end', async () => {
+    addRunning();
+    const { asked } = await command(0, silence);
+    expect(asked.mock.calls[0]?.[1].signal?.aborted).toBe(true);
+  });
+
+  it('is left alone by a command that a server runs for a request', async () => {
+    addRunning();
+    const request = (fn: () => Promise<void>) =>
+      runInRequestContext({ output: createOutputState(), stdout: [], stderr: [] }, fn);
+    const params = { commandPath: 'repo list', quiet: false, format: 'table' };
+    let signal: AbortSignal | undefined;
+    const write = vi.fn();
+    const observe: NoticeDeps['observe'] = (_ticket, limit) => {
+      signal = limit.signal;
+      return silence();
+    };
+    expect(shouldRunNotice({ ...params, inExecutorRequest: false })).toBe(true);
+    startNoticeCheck({ store, observe, write, interactive: false });
+    await request(async () => {
+      expect(shouldRunNotice({ ...params, inExecutorRequest: true })).toBe(false);
+      await finishNotice();
+    });
+    expect(signal?.aborted).toBe(false);
+    // The command that started the check still ends it.
+    await finishNotice();
+    expect(signal?.aborted).toBe(true);
+    expect(write).not.toHaveBeenCalled();
   });
 
   it('is not called silent for an error that a machine gave', async () => {

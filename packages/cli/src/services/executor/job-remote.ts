@@ -36,7 +36,11 @@ import { isMachineReadable } from '../core/output-format.js';
 import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { REATTACH_BUDGET_MS } from '../jobs/attach.js';
-import { type MachineConnectionLease, machineConnections } from '../machine/machine-connection.js';
+import {
+  type ConnectLimit,
+  type MachineConnectionLease,
+  machineConnections,
+} from '../machine/machine-connection.js';
 import { acquireRemoteRenet, type RenetAccess } from '../renet/renet-execution.js';
 import {
   buildJobCancelCommand,
@@ -142,12 +146,13 @@ export interface JobConnection {
  */
 export async function connectForJobs(
   machineName: string,
-  access: RenetAccess
+  access: RenetAccess,
+  limit?: ConnectLimit
 ): Promise<JobConnection> {
   const config = await configService.getLocalConfig();
   const machine = await configService.getLocalMachine(machineName);
 
-  const lease = await machineConnections.acquire(machineName);
+  const lease = await machineConnections.acquire(machineName, limit);
   try {
     const { remotePath } = await acquireRemoteRenet(
       access,

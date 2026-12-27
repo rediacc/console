@@ -9,7 +9,6 @@ const { MockSFTPClient, mockGetLocalConfig, mockGetLocalMachine, mockReadSSHKey 
       username: string;
       privateKey: string;
       knownHosts?: string;
-      timeout?: number;
     }
     class MockSFTPClient {
       static instances: MockSFTPClient[] = [];
@@ -18,6 +17,8 @@ const { MockSFTPClient, mockGetLocalConfig, mockGetLocalMachine, mockReadSSHKey 
       connected = false;
       connectCount = 0;
       closeCount = 0;
+      giveUpCount = 0;
+      private refuse: (error: Error) => void = () => undefined;
       connectImpl: () => Promise<void>;
       constructor(config: MockSFTPConfig) {
         this.config = config;
@@ -26,8 +27,15 @@ const { MockSFTPClient, mockGetLocalConfig, mockGetLocalMachine, mockReadSSHKey 
       }
       async connect(): Promise<void> {
         this.connectCount += 1;
-        await this.connectImpl();
+        const givenUp = new Promise<void>((_resolve, reject) => {
+          this.refuse = reject;
+        });
+        await Promise.race([this.connectImpl(), givenUp]);
         this.connected = true;
+      }
+      giveUp(): void {
+        this.giveUpCount += 1;
+        this.refuse(new Error('given up'));
       }
       isConnected(): boolean {
         return this.connected;
@@ -77,13 +85,100 @@ describe('machineConnections', () => {
     MockSFTPClient.nextConnectImpl = null;
   });
 
-  it('waits for an answer as long as the caller says, else as long as the client does', async () => {
-    for (const withinMs of [3_000, undefined]) {
+  describe('a limited wait for the connect', () => {
+    const neverConnects = () => {
+      MockSFTPClient.nextConnectImpl = () => new Promise(() => undefined);
+    };
+    const acquire = (machine: MachineConfig, withinMs?: number, signal?: AbortSignal) =>
+      machineConnections.acquireFor(
+        machine,
+        'KEY',
+        'm1',
+        withinMs === undefined && !signal ? undefined : { withinMs, signal }
+      );
+
+    it('gives the connect up when it is over', async () => {
+      neverConnects();
       const machine = makeMachine();
-      const lease = await machineConnections.acquireFor(machine, 'KEY', 'm1', withinMs);
-      expect(instancesFor(machine.ip)[0].config.timeout).toBe(withinMs);
+      await expect(acquire(machine, 20)).rejects.toThrow('given up');
+      expect(instancesFor(machine.ip)[0].giveUpCount).toBe(1);
+      MockSFTPClient.nextConnectImpl = null;
+      (await acquire(machine, 20)).release();
+      expect(instancesFor(machine.ip)).toHaveLength(2);
+    });
+
+    it('leaves the connect to a caller that waits longer', async () => {
+      let answer = () => {};
+      MockSFTPClient.nextConnectImpl = () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        });
+      const machine = makeMachine();
+      const both = [acquire(machine, 20), acquire(machine)];
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      const [client] = instancesFor(machine.ip);
+      expect(client.giveUpCount).toBe(0);
+      answer();
+      for (const lease of await Promise.all(both)) lease.release();
+    });
+
+    it('ends with its signal, and touches no connect or connection of another caller', async () => {
+      const over = new AbortController();
+      const open = makeMachine();
+      const lease = await acquire(open);
+      (await acquire(open, undefined, over.signal)).release();
+      let answer = () => {};
+      MockSFTPClient.nextConnectImpl = () =>
+        new Promise((resolve) => {
+          answer = resolve;
+        });
+      const shared = makeMachine();
+      const both = [acquire(shared), acquire(shared, undefined, over.signal)];
+      neverConnects();
+      const alone = makeMachine();
+      const waiting = acquire(alone, undefined, over.signal);
+      over.abort();
+      await expect(waiting).rejects.toThrow('given up');
+      expect(instancesFor(open.ip)[0].closeCount).toBe(0);
+      expect(instancesFor(shared.ip)[0].giveUpCount).toBe(0);
+      answer();
+      for (const one of await Promise.all(both)) one.release();
       lease.release();
-    }
+    });
+  });
+
+  describe('a wait whose signal is over before it begins', () => {
+    const over = AbortSignal.abort();
+    const acquire = (machine: MachineConfig, signal?: AbortSignal) =>
+      machineConnections.acquireFor(machine, 'KEY', 'm1', signal && { signal });
+
+    it('opens nothing for a machine without a connection', async () => {
+      const machine = makeMachine();
+      await expect(acquire(machine, over)).rejects.toThrow('aborted');
+      expect(instancesFor(machine.ip)).toHaveLength(0);
+    });
+
+    it('opens nothing in place of a dead connection', async () => {
+      const machine = makeMachine();
+      const lease = await acquire(machine);
+      const [client] = instancesFor(machine.ip);
+      client.connected = false;
+      await expect(acquire(machine, over)).rejects.toThrow('aborted');
+      expect(instancesFor(machine.ip)).toHaveLength(1);
+      // The holder of the lease still gets a new one.
+      await lease.ensure();
+      expect(instancesFor(machine.ip)).toHaveLength(2);
+      lease.release();
+    });
+
+    it('takes a live connection', async () => {
+      const machine = makeMachine();
+      const lease = await acquire(machine);
+      (await acquire(machine, over)).release();
+      expect(instancesFor(machine.ip)).toHaveLength(1);
+      expect(instancesFor(machine.ip)[0].closeCount).toBe(0);
+      lease.release();
+    });
   });
 
   it('shares one connection across leases and closes at zero refcount', async () => {

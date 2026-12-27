@@ -49,11 +49,19 @@ export interface MachineConnectionLease {
   readonly sshPrivateKey: string;
 }
 
+/** How long a caller waits for a connect: a time, a signal that ends it, or both. */
+export interface ConnectLimit {
+  withinMs?: number;
+  signal?: AbortSignal;
+}
+
 interface ConnectionEntry {
   key: string;
   clientConfig: SFTPClientConfig;
   sftp: SFTPClient;
   refCount: number;
+  /** How many of them wait for the connect only up to a limit. */
+  hurried: number;
   /** In-flight connect/reconnect, shared so concurrent acquires dedupe. */
   connectPromise: Promise<void> | null;
   /** Pending idle close, cancelled when the entry is re-acquired. */
@@ -132,10 +140,10 @@ class MachineConnectionManager {
 
   /**
    * Resolve the machine and team SSH key from the active config, then
-   * acquire a pooled connection lease for it. `withinMs` shortens the wait for an
-   * answer when this call is the one that connects.
+   * acquire a pooled connection lease for it. `limit` bounds the wait
+   * for an answer. A caller that waits without a limit for the same connect keeps it going.
    */
-  async acquire(machineName: string, withinMs?: number): Promise<MachineConnectionLease> {
+  async acquire(machineName: string, limit?: ConnectLimit): Promise<MachineConnectionLease> {
     const config = await configService.getLocalConfig();
     const machine = await configService.getLocalMachine(machineName);
     const sshPrivateKey = config.sshPrivateKey ?? (await readSSHKey(config.ssh.privateKeyPath));
@@ -144,7 +152,7 @@ class MachineConnectionManager {
         `No SSH key available for machine "${machineName}": config has neither sshPrivateKey nor a readable ssh.privateKeyPath`
       );
     }
-    return this.acquireFor(machine, sshPrivateKey, machineName, withinMs);
+    return this.acquireFor(machine, sshPrivateKey, machineName, limit);
   }
 
   /** Acquire a pooled connection lease for an already-resolved machine. */
@@ -152,12 +160,12 @@ class MachineConnectionManager {
     machine: MachineConfig,
     sshPrivateKey: string,
     machineName?: string,
-    withinMs?: number
+    limit?: ConnectLimit
   ): Promise<MachineConnectionLease> {
-    const entry = await this.acquireEntry({
-      ...sftpConfigForMachine(machine, sshPrivateKey, machineName),
-      ...(withinMs === undefined ? {} : { timeout: withinMs }),
-    });
+    const entry = await this.acquireEntry(
+      sftpConfigForMachine(machine, sshPrivateKey, machineName),
+      limit
+    );
     const lease = this.createLease(entry);
     return {
       get sftp() {
@@ -180,9 +188,14 @@ class MachineConnectionManager {
   }
 
   /** Reserve a reference on the (possibly new) entry for these connect options. */
-  private async acquireEntry(config: SFTPClientConfig): Promise<ConnectionEntry> {
+  private async acquireEntry(
+    config: SFTPClientConfig,
+    limit?: ConnectLimit
+  ): Promise<ConnectionEntry> {
     const key = connectionKey(config);
     let entry = this.entries.get(key);
+    // Nobody waits any more: only a connect under way or a live connection is shared, and none is opened.
+    if (!(entry?.connectPromise || entry?.sftp.isConnected())) limit?.signal?.throwIfAborted();
     if (!entry) {
       entry = this.createEntry(key, config);
       this.entries.set(key, entry);
@@ -194,7 +207,7 @@ class MachineConnectionManager {
     // Reserve the lease BEFORE awaiting the shared connect: with two concurrent first acquires, the early waiter could otherwise acquire, release, and close the entry while the late waiter is still awaiting connectPromise, handing the late waiter a closed session.
     entry.refCount += 1;
     try {
-      await this.ensureLive(entry);
+      await (limit === undefined ? this.ensureLive(entry) : this.liveWithin(entry, limit));
     } catch (error) {
       entry.refCount -= 1;
       // A failed connect with no holders leaves nothing worth caching.
@@ -206,12 +219,32 @@ class MachineConnectionManager {
     return entry;
   }
 
+  /** As ensureLive, but the connect is given up at the limit when nobody waits for it without one. */
+  private async liveWithin(entry: ConnectionEntry, limit: ConnectLimit): Promise<void> {
+    const { withinMs, signal } = limit;
+    const giveUp = () => {
+      if (entry.connectPromise !== null && entry.hurried === entry.refCount) entry.sftp.giveUp();
+    };
+    entry.hurried += 1;
+    const timer = withinMs === undefined ? undefined : setTimeout(giveUp, withinMs);
+    signal?.addEventListener('abort', giveUp, { once: true });
+    try {
+      if (signal?.aborted) giveUp();
+      await this.ensureLive(entry);
+    } finally {
+      clearTimeout(timer);
+      signal?.removeEventListener('abort', giveUp);
+      entry.hurried -= 1;
+    }
+  }
+
   private createEntry(key: string, clientConfig: SFTPClientConfig): ConnectionEntry {
     const entry: ConnectionEntry = {
       key,
       clientConfig,
       sftp: new SFTPClient(clientConfig),
       refCount: 0,
+      hurried: 0,
       connectPromise: null,
       lingerTimer: null,
     };

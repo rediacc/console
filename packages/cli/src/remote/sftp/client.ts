@@ -89,6 +89,9 @@ export class SFTPClient {
   private dialed: string;
   /** The learned IPv6 address this connect already dialed and found unreachable, so the fallback never dials it twice. */
   private learnedFailure: { host: string; error: unknown } | undefined;
+  /** Ends the connect that is under way; set while there is one. */
+  private endConnect: (() => void) | undefined;
+  private givenUp = false;
 
   /** `createClient` and `resolveIpv6` let a test plant an ssh2 client and a resolver; production takes the defaults. */
   constructor(
@@ -118,9 +121,10 @@ export class SFTPClient {
       await this.connectTo(this.config.host);
       this.dialed = this.config.host;
     } catch (error) {
-      if (!(error instanceof SshConnectError) || error.kind !== 'unreachable') throw error;
+      if (this.givenUp || !(error instanceof SshConnectError) || error.kind !== 'unreachable')
+        throw error;
       const ipv6 = await this.ipv6Fallback();
-      if (!ipv6) {
+      if (!ipv6 || this.givenUp) {
         throw isIP(this.config.host) === 4 ? error.withNoIpv6Target() : error;
       }
       const already = this.learnedFailureOf(ipv6);
@@ -134,6 +138,13 @@ export class SFTPClient {
       this.dialed = ipv6;
       learnedIpv6.set(this.learnKey(), ipv6);
     }
+  }
+
+  /** Give up the connect that is under way: it fails at once, no other address is tried, and its socket no longer keeps the process. */
+  giveUp(): void {
+    this.givenUp = true;
+    this.endConnect?.();
+    this.ssh.destroy();
   }
 
   /**
@@ -168,7 +179,9 @@ export class SFTPClient {
     try {
       await this.connectTo(learned);
     } catch (error) {
-      if (!(error instanceof SshConnectError) || error.kind !== 'unreachable') throw error;
+      // A dial that was given up says nothing about the address.
+      if (this.givenUp || !(error instanceof SshConnectError) || error.kind !== 'unreachable')
+        throw error;
       learnedIpv6.delete(this.learnKey());
       this.learnedFailure = { host: learned, error };
       this.replaceClient();
@@ -176,6 +189,11 @@ export class SFTPClient {
     }
     this.dialed = learned;
     return true;
+  }
+
+  /** Read through a method: giveUp() may run while a connect waits. */
+  private wasGivenUp(): boolean {
+    return this.givenUp;
   }
 
   /** The failed learned dial when it was to `host`; read through a method since connect() resets the field before awaiting. */
@@ -224,6 +242,26 @@ export class SFTPClient {
       const readyTimeout = this.config.timeout ?? defaultReadyTimeoutMs();
       // ssh2 emits `connect` once the TCP socket is up; its absence is what separates an unanswered connect from a silent peer.
       let tcpConnected = false;
+      const failed = (failure: { level?: string; code?: string }, cause: string) =>
+        reject(
+          new SshConnectError({
+            kind: classifySshConnectFailure({
+              level: failure.level,
+              code: failure.code,
+              tcpConnected,
+            }),
+            host,
+            port,
+            timeoutMs: readyTimeout,
+            cause,
+          })
+        );
+      this.endConnect = () => failed({ level: 'client-timeout' }, 'the attempt was given up');
+      // Given up before this dial, such as while the learned address was looked at.
+      if (this.wasGivenUp()) {
+        this.endConnect();
+        return;
+      }
       const connectConfig: ConnectConfig = {
         host,
         port,
@@ -281,19 +319,7 @@ export class SFTPClient {
           return;
         }
         const failure = err as Error & { level?: string; code?: string };
-        reject(
-          new SshConnectError({
-            kind: classifySshConnectFailure({
-              level: failure.level,
-              code: failure.code,
-              tcpConnected,
-            }),
-            host,
-            port,
-            timeoutMs: readyTimeout,
-            cause: err.message,
-          })
-        );
+        failed(failure, err.message);
       });
 
       ssh.on('close', () => {

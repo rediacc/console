@@ -186,7 +186,10 @@ export async function liveStepRunnerDeps(store: TicketStore): Promise<StepRunner
     },
     hold: async (machine, withinMs) => {
       const { machineConnections } = await import('../machine/machine-connection.js');
-      const lease = await machineConnections.acquire(machine, withinMs);
+      const lease = await machineConnections.acquire(
+        machine,
+        withinMs === undefined ? undefined : { withinMs }
+      );
       return () => lease.release();
     },
   };

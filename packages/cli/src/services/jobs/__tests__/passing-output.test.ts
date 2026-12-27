@@ -129,6 +129,14 @@ describe('a step that needs the output of its job, in another command', () => {
     }
   );
 
+  it('is run at once by the first command about a machine that was too slow for another one', async () => {
+    addCertSync();
+    await command({ on: 'm1', readLog: () => Promise.reject(new Error('too slow')) });
+    expect((await command({ on: 'm1', after: 1_000 })).ran).not.toHaveBeenCalled();
+    expect((await command({ on: 'm2', after: 2_000 })).ran).toHaveBeenCalledTimes(1);
+    expect(store.pending()).toEqual([]);
+  });
+
   it('waits 3 seconds for the log of another machine, and ends the read', async () => {
     addCertSync();
     let signal: AbortSignal | undefined;

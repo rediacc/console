@@ -20,6 +20,7 @@ import {
 } from '../executor/job-remote.js';
 import { ProxyClient } from '../executor/proxy-client.js';
 import type { RenetEvent } from '../executor/types.js';
+import type { ConnectLimit } from '../machine/machine-connection.js';
 import {
   liveMachineExists,
   liveRepoExists,
@@ -35,13 +36,19 @@ export function openTicketStore(): TicketStore {
 
 async function withConnection<T>(
   machine: string,
-  fn: (conn: JobConnection) => Promise<T>
+  fn: (conn: JobConnection) => Promise<T>,
+  limit?: ConnectLimit
 ): Promise<T> {
-  const conn = await connectForJobs(machine, 'read-only');
+  const conn = await connectForJobs(machine, 'read-only', limit);
+  const release = () => conn.lease.release();
+  // The last release closes the connection, and with it a read that nobody waits for any more.
+  limit?.signal?.addEventListener('abort', release, { once: true });
   try {
+    if (limit?.signal?.aborted) release();
     return await fn(conn);
   } finally {
-    conn.lease.release();
+    limit?.signal?.removeEventListener('abort', release);
+    release();
   }
 }
 
@@ -94,18 +101,25 @@ export async function followProxyTicket(
  * job, undefined when the machine could not be asked (unreachable, an older
  * renet without the flag, a proxy ticket).
  */
-async function resolveStartingTicket(ticket: Ticket): Promise<string | null | undefined> {
+async function resolveStartingTicket(
+  ticket: Ticket,
+  limit?: ConnectLimit
+): Promise<string | null | undefined> {
   if (followedByProxy(ticket) || !ticket.machine) return undefined;
   try {
-    return await withConnection(ticket.machine, async (conn) => {
-      const stdout = await runJobCommand(
-        conn,
-        `sudo ${shellQuote(conn.remoteRenetPath)} job list --request-id ${shellQuote(ticket.requestId)} --json`,
-        'resolve a starting job'
-      );
-      const found = parseJobList(stdout);
-      return found.length === 0 ? null : found[0].job_id;
-    });
+    return await withConnection(
+      ticket.machine,
+      async (conn) => {
+        const stdout = await runJobCommand(
+          conn,
+          `sudo ${shellQuote(conn.remoteRenetPath)} job list --request-id ${shellQuote(ticket.requestId)} --json`,
+          'resolve a starting job'
+        );
+        const found = parseJobList(stdout);
+        return found.length === 0 ? null : found[0].job_id;
+      },
+      limit
+    );
   } catch {
     return undefined;
   }
@@ -119,7 +133,7 @@ export function sshWaitDeps(onEvent?: (event: RenetEvent, line?: number) => void
             followProxyTicket(ticket, signal, onEvent),
         }
       : {}),
-    resolveStarting: resolveStartingTicket,
+    resolveStarting: (ticket) => resolveStartingTicket(ticket),
     withConnection: (machine, fn) => withConnection(machine, (conn) => fn(conn)),
     follow: (
       conn,
@@ -154,20 +168,24 @@ export function liveNoticeDeps(): NoticeDeps {
     repoExists: liveRepoExists,
     machineExists: liveMachineExists,
     resolveStarting: resolveStartingTicket,
-    observe: (ticket): Promise<TicketObservation | undefined> => {
+    observe: (ticket, limit): Promise<TicketObservation | undefined> => {
       if (followedByProxy(ticket) || !ticket.machine || !ticket.jobId) {
         return Promise.resolve(undefined);
       }
       const jobId = ticket.jobId;
       const machine = ticket.machine;
-      return withConnection(machine, async (conn) => {
-        const status = await readJobStatus(conn.lease.sftp, conn.remoteRenetPath, jobId, machine);
-        return {
-          state: status.state,
-          exitCode: status.exit_code ?? undefined,
-          finishedAt: status.finished_at,
-        };
-      });
+      return withConnection(
+        machine,
+        async (conn) => {
+          const status = await readJobStatus(conn.lease.sftp, conn.remoteRenetPath, jobId, machine);
+          return {
+            state: status.state,
+            exitCode: status.exit_code ?? undefined,
+            finishedAt: status.finished_at,
+          };
+        },
+        limit
+      );
     },
   };
 }

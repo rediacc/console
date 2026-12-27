@@ -297,8 +297,12 @@ function openStepSession(
       const verdict: Verdict =
         outputMissing(step, job) ?? (await (deps.judge ?? judgeStep)(step.name, context(step)));
       if (!verdict.open) return verdict;
-      if (elsewhere && verdict.open === 'silent') leaveUnsaid('no-answer');
-      else if (verdict.refusal && !brief) deps.warn(verdict.refusal);
+      if (elsewhere && verdict.open === 'silent') {
+        // Not an open step: a command about this machine tries it at once.
+        leaveUnsaid('no-answer');
+        return undefined;
+      }
+      if (verdict.refusal && !brief) deps.warn(verdict.refusal);
       store.append('step-open', ticket.requestId, { step: step.name, open: verdict.open });
       return undefined;
     },
