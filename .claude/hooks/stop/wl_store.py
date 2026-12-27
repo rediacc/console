@@ -2060,12 +2060,21 @@ def classify_items(
 # ---- dead-session cleanup (v4, extended to CLI items) -----------------------
 
 
+LEASE_PROJECTS = "--claude-worktrees-*"
+
+
 def owner_age_hours(owner, projects_dir):
     """`projects_dir` is one directory or a list of them (C.projects_dirs). Hours since the owner's newest transcript write, or None if no transcript matches (unknown owner: word label, foreign machine). The newest match wins so a short prefix matching several sessions reads as the LIVELIEST of them -- the conservative direction."""
     if not owner or not projects_dir:
         return None
     dirs = [projects_dir] if isinstance(projects_dir, (str, os.PathLike)) else list(projects_dir)
-    matches = [m for d in dirs for m in _glob.glob(os.path.join(str(d), owner + "*.jsonl"))]
+    # A session whose working directory is a lease writes under the name of that lease, `<the main directory>--claude-worktrees-<id>`. Without it a running side session read `idle`, its reports blocked another session's stop, and its work counted as free to take over (2026-12-27).
+    matches = [
+        m
+        for d in dirs
+        for place in (_glob.escape(str(d)), _glob.escape(str(d)) + LEASE_PROJECTS)
+        for m in _glob.glob(os.path.join(place, _glob.escape(str(owner)) + "*.jsonl"))
+    ]
     if not matches:
         return None
     newest = max(os.path.getmtime(m) for m in matches)

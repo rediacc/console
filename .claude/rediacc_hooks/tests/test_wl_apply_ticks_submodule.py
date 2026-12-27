@@ -63,6 +63,11 @@ def seed(wl, gate=False):
     return PR.open_boxes(plan.read_text(encoding="utf-8"))[0][3]
 
 
+def short(sha):
+    """The shortest form of at least ten characters that holds a letter: a run of digits alone reads as a number, never as a commit, and about one id in a hundred begins with ten digits."""
+    return next(sha[:n] for n in range(10, 41) if not sha[:n].isdigit())
+
+
 def sgit(wl, *args):
     return wl.git("-C", SUB, *args)
 
@@ -204,13 +209,13 @@ def test_present_tick_naming_a_bare_ancestor_sha_gets_a_second_pointer(wl):
         sig,
         "a00000000000000c4",
         state="present",
-        close="the box is held at %s (an ancestor of HEAD), box #%s" % (head[:10], sig),
+        close="the box is held at %s (an ancestor of HEAD), box #%s" % (short(head), sig),
     )
     dry = wl.cli("--apply-ticks", ME)
     assert "READY" in dry.out, dry.out
     got = wl.cli("--apply-ticks", ME, "--write")
     assert got.rc == 0, (got.out, got.err)
-    assert "commit:%s" % head[:10] in plan_text(wl)
+    assert "commit:%s" % short(head) in plan_text(wl)
 
 
 def test_control_a_close_sha_head_does_not_reach_adds_no_pointer(wl):

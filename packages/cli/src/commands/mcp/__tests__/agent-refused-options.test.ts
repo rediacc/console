@@ -29,8 +29,9 @@ interface Site {
 }
 
 const CLASSIFIED: Record<string, Site> = {
+  // The second site shows an AI the public part of one app's entry.
   'blueprint.ts': {
-    sites: 1,
+    sites: 2,
     refuses: [],
     none: 'publishes an app that nobody has chosen a reach for only when a person runs it, no option',
   },

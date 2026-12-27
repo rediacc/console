@@ -124,3 +124,22 @@ def test_pl4_an_unexpected_exception_is_not_swallowed(tmp_path, monkeypatch):
     monkeypatch.setattr(report.C, "worklist_for", boom)
     with pytest.raises(RuntimeError):
         report._peer_live(str(tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("folder", "expected"),
+    [
+        ("-repo", "live"),
+        ("-repo--claude-worktrees-side-1", "live"),
+        # Another project whose name only begins alike is not this repository.
+        ("-repo-other", "not live"),
+    ],
+)
+def test_pl5_a_session_in_a_lease_is_seen_alive(tmp_path, folder, expected):
+    store = wlfix.import_wl("wl_store")
+    (tmp_path / "-repo").mkdir()
+    (tmp_path / folder).mkdir(exist_ok=True)
+    (tmp_path / folder / "7bd53fb0-e819.jsonl").write_text("{}", encoding="utf-8")
+    worklist = tmp_path / "worklist.md"
+    verdict, why = store.session_liveness(worklist, "7bd53fb0", [str(tmp_path / "-repo")])
+    assert (verdict == "live") == (expected == "live"), why
