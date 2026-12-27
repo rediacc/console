@@ -250,6 +250,32 @@ function readOnlyRefusal(
     : undefined;
 }
 
+/**
+ * The commands that find the app of a job on its machine and judge it by the limits themselves (services/jobs/covered-jobs.ts).
+ * The call names no app, so a limit on apps leaves the question to them. Stopping a job and removing records are not among them.
+ */
+export const JUDGES_ITS_JOBS: ReadonlySet<string> = new Set(['job list', 'job logs', 'job status']);
+
+/**
+ * Why a limit on apps refuses such a call: its machine is the home of no app that the connection covers. It is said from
+ * the config, before anything is contacted, and the same for a machine that is there and for one that is not.
+ */
+function jobRefusal(
+  repos: readonly string[],
+  machine: string | undefined,
+  { resources, state }: RdcConfig
+): LimitRefusal | undefined {
+  if (!machine) return limited('machine', 'The call has to name the machine of the job.');
+  const isHome = Object.entries(resources?.repositories ?? {}).some(
+    ([family, { placement, tags }]) =>
+      repoHomeOf(placement, state) === machine &&
+      [family, ...Object.keys(tags).map((tag) => `${family}:${tag}`)].some((name) =>
+        covers(repos, name)
+      )
+  );
+  return isHome ? undefined : outside('machine', machine);
+}
+
 /** The limits against the call's own machine and repository. */
 async function ownRefusal(
   scope: AgentGrantScopeAnswer,
@@ -262,6 +288,9 @@ async function ownRefusal(
   // A `@machine` in the repository's name hides a machine given beside it, so this one is judged for itself.
   if (scope.machines && machine && !covers(scope.machines, machine)) {
     return outside('machine', machine);
+  }
+  if (scope.repos && JUDGES_ITS_JOBS.has(entry.pathKey)) {
+    return jobRefusal(scope.repos, machine, config);
   }
   const subject = clusterSubjectOf(entry, positionals);
   const target = await resolveExecutorTarget(entry, { ref, machine, subject }, config);

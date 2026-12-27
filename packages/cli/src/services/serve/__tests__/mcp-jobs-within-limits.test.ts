@@ -6,6 +6,7 @@
  */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
+import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ExecuteOptions, ExecuteResult } from '../../executor/types.js';
 import { AgentGrantSessions } from '../agent-grant-session.js';
@@ -13,6 +14,7 @@ import { dispatchCommand, type PreparedCommand } from '../command-dispatch.js';
 import { routeAgentPrincipals } from '../container-config.js';
 import { serveCrypto } from '../crypto.js';
 import type { ExecutorAuditEvent, ServeDeps } from '../deps.js';
+import { JUDGES_ITS_JOBS } from '../mcp-call-scope.js';
 import { authorize } from '../policy.js';
 import { createServeApp } from '../server.js';
 import { SessionStore } from '../sessions.js';
@@ -37,7 +39,11 @@ interface Job {
   state: string;
 }
 
-const spool = vi.hoisted(() => ({ jobs: [] as unknown[], done: [] as string[] }));
+const spool = vi.hoisted(() => ({
+  jobs: [] as unknown[],
+  done: [] as string[],
+  contacted: [] as unknown[],
+}));
 vi.mock('../../executor/job-remote.js', async (original) => {
   const find = (id: string) => {
     const job = (spool.jobs as { job_id: string }[]).find((one) => one.job_id === id);
@@ -48,7 +54,10 @@ vi.mock('../../executor/job-remote.js', async (original) => {
   };
   return {
     ...(await original<object>()),
-    connectForJobs: () => Promise.resolve({ lease: { sftp: {}, release: () => undefined } }),
+    connectForJobs: (machine: string) => {
+      spool.contacted.push(machine);
+      return Promise.resolve({ lease: { sftp: {}, release: () => undefined } });
+    },
     listJobs: () => Promise.resolve(spool.jobs),
     readJobStatus: (_connection: unknown, _renet: string, id: string) => find(id),
     replayJobLogs: async (
@@ -446,5 +455,54 @@ describe('a job of the whole machine that a connection started itself', () => {
     expect([kept.has('j0'), kept.has('j1'), kept.has(`j${MAX_STARTED_JOBS}`)]).toEqual([
       ...[false, true, true],
     ]);
+  });
+});
+
+describe('a connection with a limit on apps', () => {
+  const APPS = { repos: ['shop', 'shop:trial'] };
+  beforeEach(() => {
+    spool.jobs = JOBS;
+    spool.done = [];
+    spool.contacted = [];
+  });
+
+  it('follows the jobs of its own apps, by name and home, and hears of no other', async () => {
+    const { about, call } = await serve([APPS]);
+    for (const tool of ['job_status', 'job_wait']) {
+      expect(await about(tool, OWN['its own app']), tool).toContain(TEXT);
+      for (const [what, id] of OUTSIDE) {
+        expect(await about(tool, id), `${tool} ${what}`).toContain('does not cover');
+      }
+    }
+    expect(await about('job_logs', OWN['a fork of its own app'])).toContain('wrote');
+    const listed = await call('job_list', { machine: 'm1' });
+    for (const id of Object.values(OWN)) expect(listed).toContain(id);
+    for (const [, id] of OUTSIDE) expect(listed).not.toContain(id);
+  });
+
+  it('asks only the machine that one of its apps lives on, and contacts no other', async () => {
+    const { call } = await serve([APPS]);
+    const id = OWN['its own app'];
+    const said = async (machine: string) =>
+      (await call('job_status', { 'job-id': id, machine })).replaceAll(machine, 'X');
+    // m2 is in the config with an app that is not covered; the other name is nowhere.
+    expect(await said('m2')).toContain('does not cover X, or there is nothing of that name');
+    expect(await said('m2')).toBe(await said('nowhere'));
+    expect(await call('job_status', { 'job-id': id })).toContain('has to name the machine');
+    expect(spool.contacted).toEqual([]);
+    expect(await said('m1')).toContain('failed');
+    expect(spool.contacted).toEqual(['m1']);
+  });
+
+  it('meets every job tool either refused by the limit or judged by its command', async () => {
+    const jobs = listProxyTools().filter(({ command }) => command.startsWith('job '));
+    expect(jobs.length).toBeGreaterThan(5);
+    const { about } = await serve([APPS]);
+    for (const { name, command } of jobs) {
+      const answer = await about(name, OTHERS['an app that lives elsewhere']);
+      expect(answer, name).not.toContain(TEXT);
+      if (!JUDGES_ITS_JOBS.has(command)) expect(answer, name).toContain('POLICY_DENIED');
+    }
+    expect(spool.done).toEqual([]);
   });
 });
