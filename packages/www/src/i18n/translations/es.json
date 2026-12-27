@@ -2579,7 +2579,7 @@
         "limits": {
           "cpus": "CPU por máquina",
           "repositories": "Repositorios",
-          "setups": "Configuraciones de servidor al mes",
+          "setups": "Creaciones y copias de apps al mes",
           "unlimited": "Ilimitado",
           "fairUse": "Uso razonable: {{n}} licencias nuevas por red cada {{hours}} horas",
           "size": "Repositorio más grande",
@@ -2714,7 +2714,7 @@
             "repositories": "no tuvieras más de {{n}} repositorios",
             "machines": "usaras como máximo {{n}} máquinas",
             "cpus": "ninguna máquina tuviera más de {{n}} CPU",
-            "setups": "no hicieras más de {{n}} configuraciones de servidor al mes",
+            "setups": "no hicieras más de {{n}} creaciones y copias de apps al mes",
             "usersOne": "solo una persona necesitara acceso",
             "machinesOne": "usaras solo una máquina"
           },
@@ -2811,7 +2811,7 @@
           "paid": "Elegir {{plan}}",
           "apply": "Solicitar"
         },
-        "example": "Ejemplo: {{licenses}} licencias Professional = {{repositories}} apps y {{setups}} configuraciones al mes.",
+        "example": "Ejemplo: {{licenses}} licencias Professional = {{repositories}} apps y {{setups}} creaciones y copias de apps al mes.",
         "fairUse": {
           "line": "Uso razonable: {{n}} licencias gratuitas nuevas por red cada {{hours}} horas",
           "tip": "Una red es una dirección IPv4 o un bloque /64 de IPv6. Las renovaciones no cuentan, y una licencia gratuita se renueva sin límite."
@@ -2880,8 +2880,8 @@
             "example": "p. ej., la aplicación, la base de datos y los archivos de la tienda online juntos"
           },
           "setups": {
-            "label": "Configuraciones de servidor al mes",
-            "tip": "Cuántos servidores se pueden crear o copiar cada mes. Un servidor es una copia en marcha de una app. Cada servidor nuevo o copiado cuenta una vez."
+            "label": "Creaciones y copias de apps al mes",
+            "tip": "Cuántas apps se pueden crear o copiar cada mes. Cada app nueva y cada copia cuentan una vez."
           },
           "users": {
             "label": "Usuarios",
@@ -2957,7 +2957,7 @@
           },
           "grace": {
             "label": "Si una suscripción caduca",
-            "tip": "Los servidores en marcha siguen funcionando. Una factura impagada vence en {{due}} días; {{grace}} días después, la cuenta vuelve al plan que ya estaba pagado o, en su defecto, al plan Gratis."
+            "tip": "Las apps en marcha siguen funcionando. Una factura impagada vence en {{due}} días; {{grace}} días después, la cuenta vuelve al plan que ya estaba pagado o, en su defecto, al plan Gratis."
           },
           "byoBackup": {
             "label": "Tu almacenamiento de copias",
@@ -3021,12 +3021,12 @@
           "anyS3": "Cualquier bucket compatible con S3",
           "keyLocal": "rdc y MCP locales",
           "checkpointFreeLicense": "Una licencia gratuita cada uno ({{perMachine}} por máquina)",
-          "checkpointSetup": "Una configuración de servidor cada uno",
+          "checkpointSetup": "Cada uno cuenta como una creación o copia de app",
           "freeProUsers": "{{n}} ({{special}} para proyectos educativos y de código abierto)",
           "keyEverywhere": "Consola, agentes de IA, rdc y MCP locales",
           "repoOwnership": "Se queda en tu organización: ninguna cuenta gratuita puede quedárselo, y una de pago solo como lo permita tu nivel de seguridad.",
           "quoteDefaultPerLicense": "Según tu presupuesto (por defecto, {{value}} por licencia)",
-          "setupsShared": "Cada licencia añade {{n}} configuraciones de servidor al mes a un único cupo compartido por todas tus máquinas.",
+          "setupsShared": "Cada licencia añade {{n}} creaciones y copias de apps al mes a un único cupo compartido por todas tus máquinas.",
           "quoteDefault": "Según tu presupuesto ({{value}} por defecto)",
           "hostedQuoteDefault": "Alojado por Rediacc, según tu presupuesto ({{size}} por defecto)"
         },
@@ -3042,10 +3042,10 @@
           },
           "rulesLink": "Normas de Professional gratis y del programa para startups"
         },
-        "hostedFootnote": "Alojado por Rediacc = operado por Rediacc en nuestra infraestructura. Tus servidores siempre funcionan en la tuya.",
+        "hostedFootnote": "Alojado por Rediacc = operado por Rediacc en nuestra infraestructura. Tus apps siempre funcionan en la tuya.",
         "byoLine": "Aporta tus propios servidores, GPU, almacenamiento de copias y clave de IA en cualquier plan: Rediacc nunca los mide ni los cobra.",
         "freeAccounts": "Una organización gratuita por persona y un Professional gratuito por empresa. Un repositorio se queda en la organización que lo licenció primero.",
-        "caption": "Comparativa de planes de Rediacc: máquinas, apps, app más grande, configuraciones de servidor, usuarios y almacenamiento de copias",
+        "caption": "Comparativa de planes de Rediacc: máquinas, apps, app más grande, creaciones y copias de apps, usuarios y almacenamiento de copias",
         "bestForLabel": "Ideal para",
         "bestForTip": "A quién se adapta mejor cada plan. Cualquiera puede elegir el plan cuyos límites le encajen.",
         "highlight": {
@@ -3063,6 +3063,37 @@
           "community": "Abre el registro",
           "enterprise": "Abre el formulario de presupuesto en esta página"
         }
+      },
+      "payFor": {
+        "heading": "Qué se paga",
+        "paid": {
+          "heading": "Pagas por",
+          "machines": "Las máquinas en las que se ejecutan tus apps.",
+          "rule": "Una máquina es un servidor o una máquina virtual. Una licencia cubre hasta {{perLicense}} máquinas al mismo tiempo."
+        },
+        "not": {
+          "heading": "No pagas por",
+          "apps": "Cada app, ni la frecuencia con la que la usas",
+          "copies": "Las copias de prueba de tus apps",
+          "people": "Más personas en tu equipo",
+          "newMachine": "Una máquina nueva durante sus primeros {{newDays}} días",
+          "backups": "Las copias de seguridad en tu propio almacenamiento"
+        },
+        "limits": "Cada plan tiene límites, por ejemplo de apps y de personas. La tabla de arriba los muestra.",
+        "examples": {
+          "caption": "Ejemplos de cuánto se paga",
+          "situation": "Tu situación",
+          "price": "Lo que pagas",
+          "solo": "1 servidor, {{apps}} apps pequeñas, {{copies}} copias de prueba, una sola persona",
+          "team": "{{servers}} servidores, {{apps}} apps, un equipo de {{people}} personas",
+          "test": "El mismo equipo, más un servidor de prueba durante {{days}} días",
+          "larger": "{{servers}} servidores que mantienes de forma permanente",
+          "licenseOne": "1 licencia {{plan}}",
+          "licenseSame": "Sigue siendo 1 licencia {{plan}}",
+          "licenseMany": "{{n}} licencias {{plan}}"
+        },
+        "samePrices": "Según los precios de la tabla de arriba",
+        "switchedOff": "Una máquina que solo está apagada sigue ocupando una de las {{perLicense}} plazas de una licencia hasta que vence la renovación mensual de sus apps. Quítala en tu cuenta y su plaza queda libre al momento."
       },
       "machinesBand": {
         "heading": "Una licencia cubre {{perLicense}} máquinas, todas al mismo tiempo.",
@@ -3196,7 +3227,7 @@
           {
             "id": "programmes",
             "question": "¿Qué diferencia hay entre Professional gratis y el programa para startups?",
-            "answer": "Professional gratis no cuesta nada. Está pensado para particulares (uso personal o no comercial), educación, código abierto y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses, incluidos los negocios unipersonales (excepto administraciones públicas). Uno por empresa: los compañeros se unen a la organización de la empresa, mientras que los proyectos educativos y de código abierto lo solicitan por proyecto. La elegibilidad se solicita en la cuenta, Rediacc responde en 24 horas y el plan se renueva cada 12 meses. El plan tiene sus propios límites: {{freePro}} máquinas, 2 usuarios (10 para proyectos educativos y de código abierto), 25 repositorios, 500 configuraciones al mes y 25 GB de almacenamiento de copias alojado por Rediacc. Algunas aprobaciones empiezan con 1 máquina; las 3 completas llegan en un plazo de 14 días. El programa para startups es para empresas de menos de 5 años que han captado hasta 5 millones de USD: 50 % de descuento en Professional o Business de pago, con todos sus límites, durante 24 meses. Una persona revisa cada solicitud. Tras los 24 meses, el plan continúa a precio de lista, con aviso del nuevo precio antes de su primera factura, y puedes cambiarlo o cancelarlo antes de ese momento."
+            "answer": "Professional gratis no cuesta nada. Está pensado para particulares (uso personal o no comercial), educación, código abierto y organizaciones con menos de 50 empleados y menos de 500 mil USD entre ingresos y financiación en los últimos 12 meses, incluidos los negocios unipersonales (excepto administraciones públicas). Uno por empresa: los compañeros se unen a la organización de la empresa, mientras que los proyectos educativos y de código abierto lo solicitan por proyecto. La elegibilidad se solicita en la cuenta, Rediacc responde en 24 horas y el plan se renueva cada 12 meses. El plan tiene sus propios límites: {{freePro}} máquinas, 2 usuarios (10 para proyectos educativos y de código abierto), 25 repositorios, 500 creaciones y copias de apps al mes y 25 GB de almacenamiento de copias alojado por Rediacc. Algunas aprobaciones empiezan con 1 máquina; las 3 completas llegan en un plazo de 14 días. El programa para startups es para empresas de menos de 5 años que han captado hasta 5 millones de USD: 50 % de descuento en Professional o Business de pago, con todos sus límites, durante 24 meses. Una persona revisa cada solicitud. Tras los 24 meses, el plan continúa a precio de lista, con aviso del nuevo precio antes de su primera factura, y puedes cambiarlo o cancelarlo antes de ese momento."
           },
           {
             "id": "billing",
@@ -3360,8 +3391,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Configuraciones de servidor al mes",
-            "tooltip": "Cuántas configuraciones nuevas de servidor se contabilizan en un mes calendario. Crear un servidor o copiar uno existente cuenta como una."
+            "label": "Creaciones y copias de apps al mes",
+            "tooltip": "Cuántas apps se pueden crear o copiar en un mes calendario. Cada app nueva y cada copia cuentan una vez."
           },
           {
             "key": "usersTeams",
@@ -3411,7 +3442,7 @@
         "points": [
           {
             "title": "Tus apps siguen funcionando.",
-            "body": "Arrancar, reiniciar y ejecutar un servidor que ya tienes no comprueba si su licencia ha caducado, así que el fin de un plan no apaga nada."
+            "body": "Arrancar, reiniciar y ejecutar una app que ya tienes no comprueba si su licencia ha caducado, así que el fin de un plan no apaga nada."
           },
           {
             "title": "Tus datos siguen siendo tuyos.",
@@ -3430,8 +3461,8 @@
             "body": "Si usas más máquinas de las que cubre el plan gratis, el trabajo nuevo espera en las máquinas sobrantes y, pasados {{overDays}} días, en todas. Lo que funciona sigue funcionando y se puede reiniciar, y restaurar tus propios datos funciona."
           }
         ],
-        "footer": "Solo crear o copiar servidores requiere un plan activo.",
-        "resizeNote": "Redimensionar o ampliar un servidor requiere una licencia de repositorio vigente, y una emitida con un plan de pago sigue siendo válida {{days}} días después de que termine el plan.",
+        "footer": "Solo crear o copiar apps requiere un plan activo.",
+        "resizeNote": "Redimensionar o ampliar una app requiere una licencia de repositorio vigente, y una emitida con un plan de pago sigue siendo válida {{days}} días después de que termine el plan.",
         "termsLink": "Cómo terminan los planes, en los Términos",
         "heading": "Si dejas de pagar, tus apps siguen funcionando",
         "subtitle": "Cuando un plan termina, la cuenta pasa al plan Gratis. No se apaga nada de lo que está en marcha."

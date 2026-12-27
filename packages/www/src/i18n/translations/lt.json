@@ -916,7 +916,7 @@
           {
             "id": "programmes",
             "question": "Kuo nemokamas Professional skiriasi nuo startuolių programos?",
-            "answer": "Nemokamas Professional nieko nekainuoja. Jis skirtas fiziniams asmenims (asmeniniam ar nekomerciniam naudojimui), švietimui, atvirajam kodui ir organizacijoms, kuriose dirba mažiau nei 50 žmonių, o pajamos ir finansavimas per pastaruosius 12 mėnesių nesiekia 500 tūkst. USD, įskaitant vieno žmogaus verslą (ne valdžios institucijoms). Po vieną kiekvienai įmonei: kolegos prisijungia prie įmonės organizacijos, o švietimo ir atvirojo kodo projektams jis taikomas kiekvienam projektui atskirai. Paraiška teikiama paskyroje, Rediacc atsako per 24 valandas, o planas pratęsiamas kas 12 mėnesių. Planas turi savo ribas: {{freePro}} įrenginiai, 2 naudotojai (10 švietimo ir atvirojo kodo projektams), 25 saugyklos, 500 diegimų per mėnesį ir 25 GB atsarginių kopijų duomenų saugyklos Rediacc debesijoje. Kai kurie patvirtinimai prasideda nuo 1 įrenginio; visi 3 suteikiami per 14 dienų. Startuolių programa skirta įmonėms, kurioms mažiau nei 5 metai ir kurios pritraukė iki 5 mln. USD: 50 % nuolaida mokamam Professional ar Business su visomis jų ribomis 24 mėnesiams. Kiekvieną paraišką peržiūri žmogus. Po 24 mėnesių planas tęsiamas kainoraščio kaina, apie naują kainą pranešama prieš pirmąją jos sąskaitą faktūrą, o iki tol planą galima pakeisti ar atšaukti."
+            "answer": "Nemokamas Professional nieko nekainuoja. Jis skirtas fiziniams asmenims (asmeniniam ar nekomerciniam naudojimui), švietimui, atvirajam kodui ir organizacijoms, kuriose dirba mažiau nei 50 žmonių, o pajamos ir finansavimas per pastaruosius 12 mėnesių nesiekia 500 tūkst. USD, įskaitant vieno žmogaus verslą (ne valdžios institucijoms). Po vieną kiekvienai įmonei: kolegos prisijungia prie įmonės organizacijos, o švietimo ir atvirojo kodo projektams jis taikomas kiekvienam projektui atskirai. Paraiška teikiama paskyroje, Rediacc atsako per 24 valandas, o planas pratęsiamas kas 12 mėnesių. Planas turi savo ribas: {{freePro}} įrenginiai, 2 naudotojai (10 švietimo ir atvirojo kodo projektams), 25 saugyklos, 500 naujų programų ir kopijų per mėnesį ir 25 GB atsarginių kopijų duomenų saugyklos Rediacc debesijoje. Kai kurie patvirtinimai prasideda nuo 1 įrenginio; visi 3 suteikiami per 14 dienų. Startuolių programa skirta įmonėms, kurioms mažiau nei 5 metai ir kurios pritraukė iki 5 mln. USD: 50 % nuolaida mokamam Professional ar Business su visomis jų ribomis 24 mėnesiams. Kiekvieną paraišką peržiūri žmogus. Po 24 mėnesių planas tęsiamas kainoraščio kaina, apie naują kainą pranešama prieš pirmąją jos sąskaitą faktūrą, o iki tol planą galima pakeisti ar atšaukti."
           },
           {
             "id": "billing",
@@ -977,7 +977,7 @@
         "points": [
           {
             "title": "Jūsų programos veikia toliau.",
-            "body": "Paleidžiant, paleidžiant iš naujo ar naudojant jau turimą serverį netikrinama, ar baigėsi jo licencijos galiojimas, todėl pasibaigęs planas nieko neišjungia."
+            "body": "Paleidžiant, paleidžiant iš naujo ar naudojant jau turimą programą netikrinama, ar baigėsi jos licencijos galiojimas, todėl pasibaigęs planas nieko neišjungia."
           },
           {
             "title": "Jūsų duomenys lieka jūsų.",
@@ -996,8 +996,8 @@
             "body": "Jei naudojate daugiau įrenginių, nei apima nemokamas planas, nauji darbai papildomuose įrenginiuose laukia, o po {{overDays}} d. visuose įrenginiuose. Kas veikia, veikia toliau ir gali būti paleista iš naujo, o savo duomenis atkurti galima."
           }
         ],
-        "footer": "Aktyvaus plano reikia tik serveriams kurti ar kopijuoti.",
-        "resizeNote": "Norint keisti serverio dydį ar jį plėsti, reikia galiojančios saugyklos licencijos, o mokamame plane išduota licencija galioja dar {{days}} d. po plano pabaigos.",
+        "footer": "Aktyvaus plano reikia tik programoms kurti ar kopijuoti.",
+        "resizeNote": "Norint keisti programos dydį ar ją plėsti, reikia galiojančios saugyklos licencijos, o mokamame plane išduota licencija galioja dar {{days}} d. po plano pabaigos.",
         "termsLink": "Kaip baigiasi planai, žr. Sąlygas"
       },
       "ui": {
@@ -1070,8 +1070,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Serverių diegimai per mėnesį",
-            "tooltip": "Kiek naujų serverių diegimų įskaičiuojama per kalendorinį mėnesį. Serverio sukūrimas ir esamo kopijavimas skaičiuojami po vieną."
+            "label": "Naujos programos ir kopijos per mėnesį",
+            "tooltip": "Kiek programų galima sukurti ar nukopijuoti per kalendorinį mėnesį. Kiekviena nauja programa ir kiekviena kopija skaičiuojama vieną kartą."
           },
           {
             "key": "usersTeams",
@@ -1135,7 +1135,7 @@
           "users": "Naudotojai",
           "repositories": "Saugyklos",
           "cpus": "Procesoriai viename įrenginyje",
-          "setups": "Serverių diegimai per mėnesį",
+          "setups": "Naujos programos ir kopijos per mėnesį",
           "unlimited": "Neribotai",
           "fairUse": "Sąžiningas naudojimas: vienam tinklui kas {{hours}} val. naujų licencijų: {{n}}",
           "size": "Didžiausia saugykla",
@@ -1318,7 +1318,7 @@
             "repositories": "turėtumėte ne daugiau kaip {{n}} saugyklų",
             "machines": "naudotumėte ne daugiau kaip {{n}} įrenginių",
             "cpus": "nė viename įrenginyje nebūtų daugiau kaip {{n}} procesorių",
-            "setups": "per mėnesį atliktumėte ne daugiau kaip {{n}} serverių diegimų",
+            "setups": "per mėnesį sukurtumėte ne daugiau kaip {{n}} naujų programų ir kopijų",
             "usersOne": "prieigos reikėtų tik vienam žmogui",
             "machinesOne": "naudotumėte tik vieną įrenginį"
           },
@@ -1363,7 +1363,7 @@
           "paid": "Rinktis {{plan}}",
           "apply": "Pateikti paraišką"
         },
-        "example": "Pavyzdys: {{licenses}} Professional licencijos = {{repositories}} programų, {{setups}} diegimų per mėnesį.",
+        "example": "Pavyzdys: {{licenses}} Professional licencijos = {{repositories}} programų, {{setups}} naujų programų ir kopijų per mėnesį.",
         "fairUse": {
           "line": "Sąžiningas naudojimas: vienam tinklui kas {{hours}} val. naujų nemokamų licencijų: {{n}}",
           "tip": "Tinklas yra vienas IPv4 adresas arba vienas IPv6 /64. Pratęsimai neskaičiuojami, o nemokama licencija pratęsiama be apribojimų."
@@ -1432,8 +1432,8 @@
             "example": "pvz., parduotuvės programa, duomenų bazė ir failai kartu"
           },
           "setups": {
-            "label": "Serverių diegimai per mėnesį",
-            "tip": "Kiek serverių galima sukurti ar nukopijuoti per mėnesį. Serveris yra veikianti programos kopija. Kiekvienas naujas ar nukopijuotas serveris skaičiuojamas vieną kartą."
+            "label": "Naujos programos ir kopijos per mėnesį",
+            "tip": "Kiek programų galima sukurti ar nukopijuoti per mėnesį. Kiekviena nauja programa ir kiekviena kopija skaičiuojama vieną kartą."
           },
           "users": {
             "label": "Naudotojai",
@@ -1509,7 +1509,7 @@
           },
           "grace": {
             "label": "Jei prenumerata nutrūksta",
-            "tip": "Veikiantys serveriai veikia toliau. Neapmokėtos sąskaitos faktūros terminas yra {{due}} d.; dar po {{grace}} d. paskyra grįžta į planą, už kurį jau buvo sumokėta, arba į Free planą."
+            "tip": "Veikiančios programos veikia toliau. Neapmokėtos sąskaitos faktūros terminas yra {{due}} d.; dar po {{grace}} d. paskyra grįžta į planą, už kurį jau buvo sumokėta, arba į Free planą."
           },
           "byoBackup": {
             "label": "Jūsų atsarginių kopijų duomenų saugykla",
@@ -1573,12 +1573,12 @@
           "anyS3": "Bet kuri su S3 suderinama talpykla",
           "keyLocal": "Vietinis rdc ir MCP",
           "checkpointFreeLicense": "Po vieną nemokamą licenciją ({{perMachine}} viename įrenginyje)",
-          "checkpointSetup": "Po vieną serverio diegimą",
+          "checkpointSetup": "Kiekvienas skaičiuojamas kaip viena nauja programa ar kopija",
           "freeProUsers": "{{n}} ({{special}} švietimo ir atvirojo kodo projektams)",
           "keyEverywhere": "Konsolė, DI agentai, vietinis rdc ir MCP",
           "repoOwnership": "Lieka jūsų organizacijai: nemokama paskyra jos perimti negali, o mokama tik taip, kaip leidžia jūsų saugumo lygis.",
           "quoteDefaultPerLicense": "Nurodoma pasiūlyme (numatyta {{value}} vienai licencijai)",
-          "setupsShared": "Su kiekviena licencija prie vienos bendros visų jūsų įrenginių kvotos pridedama {{n}} serverių diegimų per mėnesį.",
+          "setupsShared": "Su kiekviena licencija prie vienos bendros visų jūsų įrenginių kvotos pridedama {{n}} naujų programų ir kopijų per mėnesį.",
           "quoteDefault": "Nurodoma pasiūlyme (numatyta {{value}})",
           "hostedQuoteDefault": "Rediacc debesijoje, nurodoma pasiūlyme (numatyta {{size}})"
         },
@@ -1594,10 +1594,10 @@
           },
           "rulesLink": "Nemokamo Professional ir startuolių programos taisyklės"
         },
-        "hostedFootnote": "Rediacc debesijoje = valdoma Rediacc mūsų infrastruktūroje. Jūsų serveriai visada veikia jūsų infrastruktūroje.",
+        "hostedFootnote": "Rediacc debesijoje = valdoma Rediacc mūsų infrastruktūroje. Jūsų programos visada veikia jūsų infrastruktūroje.",
         "byoLine": "Kiekviename plane naudokite savo serverius, GPU, atsarginių kopijų duomenų saugyklą ir DI raktą: Rediacc jų niekada nematuoja ir neapmokestina.",
         "freeAccounts": "Po vieną nemokamą organizaciją žmogui ir po vieną nemokamą Professional įmonei. Saugykla lieka organizacijai, kuri ją pirmoji licencijavo.",
-        "caption": "Rediacc planų palyginimas: įrenginiai, programos, didžiausia programa, serverių diegimai, naudotojai ir atsarginių kopijų saugojimas",
+        "caption": "Rediacc planų palyginimas: įrenginiai, programos, didžiausia programa, naujos programos ir kopijos, naudotojai ir atsarginių kopijų saugojimas",
         "bestForLabel": "Kam tinka",
         "bestForTip": "Kam kuris planas tinka geriausiai. Kiekvienas gali rinktis bet kurį planą, kurio ribos tinka.",
         "highlight": {
@@ -1615,6 +1615,37 @@
           "community": "Atveria registraciją",
           "enterprise": "Šiame puslapyje atveria pasiūlymo formą"
         }
+      },
+      "payFor": {
+        "heading": "Už ką mokate",
+        "paid": {
+          "heading": "Mokate už",
+          "machines": "Įrenginius, kuriuose veikia jūsų programos.",
+          "rule": "Įrenginys yra serveris arba virtualioji mašina. Viena licencija vienu metu apima iki {{perLicense}} įrenginių."
+        },
+        "not": {
+          "heading": "Nemokate už",
+          "apps": "Kiekvieną programą atskirai ar tai, kaip dažnai ją naudojate",
+          "copies": "Bandomąsias savo programų kopijas",
+          "people": "Daugiau žmonių komandoje",
+          "newMachine": "Naują įrenginį per pirmąsias {{newDays}} dienas",
+          "backups": "Atsargines kopijas jūsų pačių duomenų saugykloje"
+        },
+        "limits": "Kiekvienas planas turi ribas, pavyzdžiui, programų ir žmonių skaičiaus. Jos parodytos lentelėje aukščiau.",
+        "examples": {
+          "caption": "Pavyzdžiai, kiek mokėti",
+          "situation": "Jūsų situacija",
+          "price": "Kiek mokate",
+          "solo": "1 serveris, {{apps}} mažos programos, {{copies}} bandomųjų kopijų, vienas žmogus",
+          "team": "{{servers}} serveriai, {{apps}} programų, {{people}} žmonių komanda",
+          "test": "Ta pati komanda ir dar bandomasis serveris {{days}} dienoms",
+          "larger": "{{servers}} nuolatiniai serveriai",
+          "licenseOne": "1 {{plan}} licencija",
+          "licenseSame": "Vis dar 1 {{plan}} licencija",
+          "licenseMany": "{{n}} {{plan}} licencijos"
+        },
+        "samePrices": "Pagal aukščiau esančios lentelės kainas",
+        "switchedOff": "Tik išjungtas įrenginys vis tiek užima vieną iš {{perLicense}} licencijos vietų, kol ateina mėnesinio jo programų pratęsimo laikas. Pašalinkite jį savo paskyroje, ir jo vieta iškart atsilaisvins."
       },
       "machinesBand": {
         "heading": "Viena licencija apima {{perLicense}} įrenginius vienu metu.",

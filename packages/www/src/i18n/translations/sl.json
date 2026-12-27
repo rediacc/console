@@ -913,7 +913,7 @@
           {
             "id": "programmes",
             "question": "Kakšna je razlika med brezplačnim paketom Professional in programom Startup?",
-            "answer": "Brezplačni Professional ne stane nič. Namenjen je posameznikom (osebna ali nekomercialna raba), izobraževanju, odprti kodi in organizacijam z manj kot 50 zaposlenimi ter manj kot 500 tisoč USD prihodkov in pridobljenih sredstev v zadnjih 12 mesecih, tudi podjetju z eno osebo (ne pa državnim organom). Eden na podjetje: sodelavci se pridružijo organizaciji podjetja, pri izobraževalnih in odprtokodnih projektih pa velja za vsak projekt posebej. Za upravičenost zaprosite v uporabniškem računu, Rediacc odgovori v 24 urah, paket pa se podaljša vsakih 12 mesecev. Paket ima svoje omejitve: število strojev {{freePro}}, 2 uporabnika (10 za izobraževalne in odprtokodne projekte), 25 repozitorijev, 500 postavitev na mesec in 25 GB shrambe varnostnih kopij, ki jo gosti Rediacc. Nekatere odobritve se začnejo z 1 strojem; vsi 3 sledijo v 14 dneh. Program Startup je za podjetja, mlajša od 5 let, z največ 5 milijoni USD zbranih sredstev: 50 % popusta na plačljivi paket Professional ali Business z vsemi njunimi omejitvami, za 24 mesecev. Vsako prijavo pregleda človek. Po 24 mesecih se paket nadaljuje po ceni po ceniku, o novi ceni vas obvestimo pred prvim računom zanjo, pred tem pa ga lahko spremenite ali odpoveste."
+            "answer": "Brezplačni Professional ne stane nič. Namenjen je posameznikom (osebna ali nekomercialna raba), izobraževanju, odprti kodi in organizacijam z manj kot 50 zaposlenimi ter manj kot 500 tisoč USD prihodkov in pridobljenih sredstev v zadnjih 12 mesecih, tudi podjetju z eno osebo (ne pa državnim organom). Eden na podjetje: sodelavci se pridružijo organizaciji podjetja, pri izobraževalnih in odprtokodnih projektih pa velja za vsak projekt posebej. Za upravičenost zaprosite v uporabniškem računu, Rediacc odgovori v 24 urah, paket pa se podaljša vsakih 12 mesecev. Paket ima svoje omejitve: število strojev {{freePro}}, 2 uporabnika (10 za izobraževalne in odprtokodne projekte), 25 repozitorijev, 500 novih in kopiranih aplikacij na mesec in 25 GB shrambe varnostnih kopij, ki jo gosti Rediacc. Nekatere odobritve se začnejo z 1 strojem; vsi 3 sledijo v 14 dneh. Program Startup je za podjetja, mlajša od 5 let, z največ 5 milijoni USD zbranih sredstev: 50 % popusta na plačljivi paket Professional ali Business z vsemi njunimi omejitvami, za 24 mesecev. Vsako prijavo pregleda človek. Po 24 mesecih se paket nadaljuje po ceni po ceniku, o novi ceni vas obvestimo pred prvim računom zanjo, pred tem pa ga lahko spremenite ali odpoveste."
           },
           {
             "id": "billing",
@@ -974,7 +974,7 @@
         "points": [
           {
             "title": "Vaše aplikacije tečejo dalje.",
-            "body": "Ob zagonu, ponovnem zagonu in delovanju strežnika, ki ga že imate, se ne preverja, ali je licenca potekla, zato iztek paketa ničesar ne izklopi."
+            "body": "Ob zagonu, ponovnem zagonu in delovanju aplikacije, ki jo že imate, se ne preverja, ali je licenca potekla, zato iztek paketa ničesar ne izklopi."
           },
           {
             "title": "Vaši podatki ostanejo vaši.",
@@ -993,8 +993,8 @@
             "body": "Če uporabljate več strojev, kot jih pokriva brezplačni paket, novo delo čaka na presežnih strojih, po {{overDays}} dneh pa na vseh. Kar teče, teče dalje in se lahko znova zažene, obnovitev lastnih podatkov pa deluje."
           }
         ],
-        "footer": "Aktiven paket potrebujete samo za ustvarjanje ali kopiranje strežnikov.",
-        "resizeNote": "Za spremembo velikosti ali razširitev strežnika potrebujete veljavno licenco repozitorija, licenca, izdana v plačljivem paketu, pa velja še {{days}} dni po izteku paketa.",
+        "footer": "Aktiven paket potrebujete samo za ustvarjanje ali kopiranje aplikacij.",
+        "resizeNote": "Za spremembo velikosti ali razširitev aplikacije potrebujete veljavno licenco repozitorija, licenca, izdana v plačljivem paketu, pa velja še {{days}} dni po izteku paketa.",
         "termsLink": "Kako se paketi iztečejo (v Pogojih uporabe)"
       },
       "ui": {
@@ -1067,8 +1067,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Postavitve strežnikov na mesec",
-            "tooltip": "Koliko novih postavitev strežnikov se šteje v koledarskem mesecu. Ustvarjanje strežnika in kopiranje obstoječega štejeta vsako za eno postavitev."
+            "label": "Nove in kopirane aplikacije na mesec",
+            "tooltip": "Koliko aplikacij je mogoče ustvariti ali kopirati v koledarskem mesecu. Vsaka nova aplikacija in vsaka kopija se štejeta enkrat."
           },
           {
             "key": "usersTeams",
@@ -1132,7 +1132,7 @@
           "users": "Uporabniki",
           "repositories": "Repozitoriji",
           "cpus": "Procesorji na stroj",
-          "setups": "Postavitve strežnikov na mesec",
+          "setups": "Nove in kopirane aplikacije na mesec",
           "unlimited": "Neomejeno",
           "fairUse": "Poštena uporaba: nove licence na omrežje v obdobju {{hours}} ur: {{n}}",
           "size": "Največji repozitorij",
@@ -1315,7 +1315,7 @@
             "repositories": "število repozitorijev ne bi preseglo {{n}}",
             "machines": "število strojev ne bi preseglo {{n}}",
             "cpus": "število procesorjev na nobenem stroju ne bi preseglo {{n}}",
-            "setups": "število postavitev strežnikov na mesec ne bi preseglo {{n}}",
+            "setups": "število novih in kopiranih aplikacij na mesec ne bi preseglo {{n}}",
             "usersOne": "bi dostop potrebovala samo ena oseba",
             "machinesOne": "bi uporabljali samo en stroj"
           },
@@ -1360,7 +1360,7 @@
           "paid": "Izberi {{plan}}",
           "apply": "Zaprosi"
         },
-        "example": "Primer: {{licenses}} licenc Professional = {{repositories}} aplikacij, {{setups}} postavitev na mesec.",
+        "example": "Primer: {{licenses}} licenc Professional = {{repositories}} aplikacij, {{setups}} novih in kopiranih aplikacij na mesec.",
         "fairUse": {
           "line": "Poštena uporaba: nove brezplačne licence na omrežje v obdobju {{hours}} ur: {{n}}",
           "tip": "Omrežje je en naslov IPv4 ali en IPv6 /64. Podaljšanja se ne štejejo, brezplačna licenca pa se podaljšuje brez omejitve."
@@ -1429,8 +1429,8 @@
             "example": "npr. aplikacija spletne trgovine, podatkovna zbirka in datoteke skupaj"
           },
           "setups": {
-            "label": "Postavitve strežnikov na mesec",
-            "tip": "Koliko strežnikov je mogoče vsak mesec ustvariti ali kopirati. Strežnik je delujoča kopija aplikacije. Vsak nov ali kopiran strežnik se šteje enkrat."
+            "label": "Nove in kopirane aplikacije na mesec",
+            "tip": "Koliko aplikacij je mogoče ustvariti ali kopirati vsak mesec. Vsaka nova aplikacija in vsaka kopija se štejeta enkrat."
           },
           "users": {
             "label": "Uporabniki",
@@ -1506,7 +1506,7 @@
           },
           "grace": {
             "label": "Če naročnina poteče",
-            "tip": "Delujoči strežniki delujejo dalje. Neplačani račun zapade v {{due}} dneh; {{grace}} dni pozneje se uporabniški račun vrne na že plačani paket, če tega ni, pa na paket Free."
+            "tip": "Delujoče aplikacije delujejo dalje. Neplačani račun zapade v {{due}} dneh; {{grace}} dni pozneje se uporabniški račun vrne na že plačani paket, če tega ni, pa na paket Free."
           },
           "byoBackup": {
             "label": "Vaša shramba varnostnih kopij",
@@ -1570,12 +1570,12 @@
           "anyS3": "Katera koli shramba, združljiva s S3",
           "keyLocal": "Lokalni rdc in MCP",
           "checkpointFreeLicense": "Po ena brezplačna licenca ({{perMachine}} na stroj)",
-          "checkpointSetup": "Po ena postavitev strežnika",
+          "checkpointSetup": "Vsaka šteje kot ena nova ali kopirana aplikacija",
           "freeProUsers": "{{n}} ({{special}} za izobraževalne in odprtokodne projekte)",
           "keyEverywhere": "Konzola, agenti UI, lokalni rdc in MCP",
           "repoOwnership": "Ostane pri vaši organizaciji: brezplačni račun ga ne more prevzeti, račun s plačljivim paketom pa samo, kot dovoljuje vaša raven varnosti.",
           "quoteDefaultPerLicense": "Določeno v ponudbi (privzeto {{value}} na licenco)",
-          "setupsShared": "Vsaka licenca doda {{n}} postavitev strežnikov na mesec v eno skupno kvoto za vse vaše stroje.",
+          "setupsShared": "Vsaka licenca doda {{n}} novih in kopiranih aplikacij na mesec v eno skupno kvoto za vse vaše stroje.",
           "quoteDefault": "Določeno v ponudbi (privzeto {{value}})",
           "hostedQuoteDefault": "Gosti Rediacc, določeno v ponudbi (privzeto {{size}})"
         },
@@ -1591,10 +1591,10 @@
           },
           "rulesLink": "Pravila za brezplačni Professional in program Startup"
         },
-        "hostedFootnote": "Gosti Rediacc = upravlja Rediacc na naši infrastrukturi. Vaši strežniki vedno tečejo na vaši.",
+        "hostedFootnote": "Gosti Rediacc = upravlja Rediacc na naši infrastrukturi. Vaše aplikacije vedno tečejo na vaši.",
         "byoLine": "Prinesite svoje strežnike, grafično kartico, shrambo varnostnih kopij in ključ za UI v vsakem paketu: Rediacc jih nikoli ne meri in ne zaračuna.",
         "freeAccounts": "Ena brezplačna organizacija na osebo in en brezplačni Professional na podjetje. Repozitorij ostane pri organizaciji, ki ga je prva licencirala.",
-        "caption": "Primerjava paketov Rediacc: stroji, aplikacije, največja aplikacija, postavitve strežnikov, uporabniki in shramba varnostnih kopij",
+        "caption": "Primerjava paketov Rediacc: stroji, aplikacije, največja aplikacija, nove in kopirane aplikacije, uporabniki in shramba varnostnih kopij",
         "bestForLabel": "Primeren za",
         "bestForTip": "Komu vsak paket najbolj ustreza. Vsakdo lahko izbere kateri koli paket, katerega omejitve mu ustrezajo.",
         "highlight": {
@@ -1612,6 +1612,37 @@
           "community": "Odpre registracijo",
           "enterprise": "Odpre obrazec za ponudbo na tej strani"
         }
+      },
+      "payFor": {
+        "heading": "Kaj plačate",
+        "paid": {
+          "heading": "Plačate",
+          "machines": "Stroje, na katerih tečejo vaše aplikacije.",
+          "rule": "Stroj je strežnik ali navidezni stroj. Ena licenca pokriva do {{perLicense}} strojev hkrati."
+        },
+        "not": {
+          "heading": "Ne plačate",
+          "apps": "Posameznih aplikacij in tudi ne pogostosti njihove uporabe",
+          "copies": "Preizkusnih kopij vaših aplikacij",
+          "people": "Dodatnih oseb v vaši ekipi",
+          "newMachine": "Novega stroja v prvih {{newDays}} dneh",
+          "backups": "Varnostnih kopij v lastno shrambo"
+        },
+        "limits": "Vsak paket ima omejitve, na primer za aplikacije in osebe. Prikazane so v zgornji tabeli.",
+        "examples": {
+          "caption": "Primeri cen",
+          "situation": "Vaš primer",
+          "price": "Koliko plačate",
+          "solo": "1 strežnik, {{apps}} majhnih aplikacij, {{copies}} preizkusnih kopij, ena oseba",
+          "team": "{{servers}} strežniki, {{apps}} aplikacij, ekipa {{people}} ljudi",
+          "test": "Ista ekipa in še preizkusni strežnik za {{days}} dni",
+          "larger": "{{servers}} strežnikov, ki jih obdržite",
+          "licenseOne": "1 licenca {{plan}}",
+          "licenseSame": "Še vedno 1 licenca {{plan}}",
+          "licenseMany": "{{n}} licenci {{plan}}"
+        },
+        "samePrices": "Po cenah iz zgornje tabele",
+        "switchedOff": "Stroj, ki je samo izklopljen, še vedno zaseda eno od {{perLicense}} mest licence, dokler ne zapade mesečno podaljšanje za njegove aplikacije. Če ga odstranite v svojem računu, se njegovo mesto takoj sprosti."
       },
       "machinesBand": {
         "heading": "Ena licenca pokriva do {{perLicense}} strojev, vse hkrati.",

@@ -4,9 +4,10 @@ import { priceListOn } from '@rediacc/shared/subscription/price-lists';
 import { describe, expect, it } from 'vitest';
 import en from '../../../i18n/translations/en.json';
 import { createTranslator } from '../../../i18n/utils';
-import { dollarView, moneyFormatter, type VatView } from '../buyer';
-import { type BuyerTexts, buyerNote, vatLabel } from '../buyer-prices';
+import { dollarView, moneyFormatter, privatePrice, type VatView } from '../buyer';
+import { type BuyerTexts, buyerNote, vatLabel, wirePlanPrices } from '../buyer-prices';
 import { formattersFor, renderCell } from '../plan-table-render';
+import { element, scopeOf, visitor } from './price-lists-test-kit';
 
 const texts: BuyerTexts = {
   ...en.pages.pricing.ui.buyer,
@@ -91,5 +92,45 @@ describe('the prices the choice rewrites', () => {
     for (const text of [page, table, wire, source('../PricingSizeIt.astro')]) {
       expect(text).not.toMatch(/PricingVatToggle|vat-rates|pricing:vat/);
     }
+  });
+});
+
+describe('the total of several licenses in "What you pay for"', () => {
+  const [month, year] = [
+    PLAN_PRICING.PROFESSIONAL.monthlyPriceCents / 100,
+    PLAN_PRICING.PROFESSIONAL.annualPriceCents / 100,
+  ];
+  const page = () => {
+    const parts = [
+      element({ usdTemplate: '{0}', usdAmounts: String(month), usdTimes: '2' }),
+      element({ usdTemplate: 'or {0}/yr', usdAmounts: String(year), usdTimes: '2' }),
+    ];
+    const { store } = visitor(null);
+    wirePlanPrices(scopeOf({ '[data-usd-template]': parts }), store);
+    return { store, shown: () => parts.map((part) => part.textContent) };
+  };
+
+  it('is the unit price times the licenses for a business', () => {
+    expect(page().shown()).toEqual([
+      `$${month * 2}`,
+      `or $${(year * 2).toLocaleString('en-US')}/yr`,
+    ]);
+  });
+
+  it('has the VAT of a private buyer, rounded once on the total like the quote', async () => {
+    const { store, shown } = page();
+    await store.choose({ buyer: 'consumer', country: 'FI' });
+    // One license is 61.50 euros, so two rounded prices would be 123.00.
+    expect(shown()).toEqual(['€122.99', 'or €1,229.90/yr']);
+    const view = store.view();
+    if (view.state !== 'gross') throw new Error(view.state);
+    expect(privatePrice('PROFESSIONAL', 2, 'monthly', view)?.pricePerPeriodCents).toBe(12_299);
+    expect(privatePrice('PROFESSIONAL', 2, 'annual', view)?.pricePerPeriodCents).toBe(122_990);
+  });
+
+  it('shows no figure while the price of the buyer is not known', async () => {
+    const { store, shown } = page();
+    await store.choose({ buyer: 'consumer', country: null });
+    expect(shown()).toEqual(['…', 'or …/yr']);
   });
 });

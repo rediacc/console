@@ -2564,7 +2564,7 @@
         "limits": {
           "cpus": "CPUs por máquina",
           "repositories": "Repositórios",
-          "setups": "Configurações de servidor por mês",
+          "setups": "Criações e cópias de apps por mês",
           "unlimited": "Ilimitado",
           "fairUse": "Utilização justa: {{n}} novas licenças por rede a cada {{hours}} horas",
           "size": "Maior repositório",
@@ -2699,7 +2699,7 @@
             "repositories": "tivesse no máximo {{n}} repositórios",
             "machines": "usasse no máximo {{n}} máquinas",
             "cpus": "nenhuma máquina tivesse mais de {{n}} CPUs",
-            "setups": "fizesse no máximo {{n}} configurações de servidor por mês",
+            "setups": "fizesse no máximo {{n}} criações e cópias de apps por mês",
             "usersOne": "só uma pessoa precisasse de acesso",
             "machinesOne": "usasse só uma máquina"
           },
@@ -2796,7 +2796,7 @@
           "paid": "Escolher {{plan}}",
           "apply": "Candidatar-se"
         },
-        "example": "Exemplo: {{licenses}} licenças Professional = {{repositories}} apps, {{setups}} configurações por mês.",
+        "example": "Exemplo: {{licenses}} licenças Professional = {{repositories}} apps, {{setups}} criações e cópias de apps por mês.",
         "fairUse": {
           "line": "Utilização justa: {{n}} novas licenças gratuitas por rede a cada {{hours}} horas",
           "tip": "Uma rede é um endereço IPv4 ou um bloco IPv6 /64. As renovações não contam, e uma licença gratuita renova-se sem limite."
@@ -2865,8 +2865,8 @@
             "example": "p. ex., a app, a base de dados e os ficheiros da loja online, em conjunto"
           },
           "setups": {
-            "label": "Configurações de servidor por mês",
-            "tip": "Quantos servidores podem ser criados ou copiados por mês. Um servidor é uma cópia em execução de uma app. Cada servidor novo ou copiado conta uma vez."
+            "label": "Criações e cópias de apps por mês",
+            "tip": "Quantas apps podem ser criadas ou copiadas por mês. Cada app nova e cada cópia contam uma vez."
           },
           "users": {
             "label": "Utilizadores",
@@ -2942,7 +2942,7 @@
           },
           "grace": {
             "label": "Se uma subscrição caducar",
-            "tip": "Os servidores em execução continuam a funcionar. Uma fatura por pagar vence em {{due}} dias; {{grace}} dias depois, a conta regressa ao plano que já estava pago ou, na sua falta, ao plano Gratuito."
+            "tip": "As apps em execução continuam a funcionar. Uma fatura por pagar vence em {{due}} dias; {{grace}} dias depois, a conta regressa ao plano que já estava pago ou, na sua falta, ao plano Gratuito."
           },
           "byoBackup": {
             "label": "O seu armazenamento de backups",
@@ -3006,12 +3006,12 @@
           "anyS3": "Qualquer bucket compatível com S3",
           "keyLocal": "rdc e MCP locais",
           "checkpointFreeLicense": "Uma licença gratuita cada ({{perMachine}} por máquina)",
-          "checkpointSetup": "Uma configuração de servidor cada",
+          "checkpointSetup": "Cada um conta como uma criação ou cópia de app",
           "freeProUsers": "{{n}} ({{special}} para projetos de educação e de código aberto)",
           "keyEverywhere": "Consola, agentes de IA, rdc e MCP locais",
           "repoOwnership": "Fica com a sua organização: nenhuma conta gratuita o pode tomar, e uma paga só da forma que o seu nível de segurança permitir.",
           "quoteDefaultPerLicense": "Definido no seu orçamento (por predefinição, {{value}} por licença)",
-          "setupsShared": "Cada licença acrescenta {{n}} configurações de servidor por mês a uma única quota partilhada por todas as suas máquinas.",
+          "setupsShared": "Cada licença acrescenta {{n}} criações e cópias de apps por mês a uma única quota partilhada por todas as suas máquinas.",
           "quoteDefault": "Definido no seu orçamento ({{value}} por predefinição)",
           "hostedQuoteDefault": "Alojamento pela Rediacc definido no seu orçamento ({{size}} por predefinição)"
         },
@@ -3027,10 +3027,10 @@
           },
           "rulesLink": "Regras do Professional gratuito e do programa para startups"
         },
-        "hostedFootnote": "Alojado pela Rediacc = operado pela Rediacc na nossa infraestrutura. Os seus servidores correm sempre na sua.",
+        "hostedFootnote": "Alojado pela Rediacc = operado pela Rediacc na nossa infraestrutura. As suas apps correm sempre na sua.",
         "byoLine": "Use os seus próprios servidores, GPU, armazenamento de backups e chave de IA em todos os planos: a Rediacc nunca os contabiliza nem cobra por eles.",
         "freeAccounts": "Uma organização gratuita por pessoa e um Professional gratuito por empresa. Um repositório fica com a organização que o licenciou primeiro.",
-        "caption": "Comparação dos planos Rediacc: máquinas, apps, maior app, configurações de servidor, utilizadores e armazenamento de backups",
+        "caption": "Comparação dos planos Rediacc: máquinas, apps, maior app, criações e cópias de apps, utilizadores e armazenamento de backups",
         "bestForLabel": "Ideal para",
         "bestForTip": "A quem cada plano melhor se adequa. Qualquer pessoa pode escolher qualquer plano cujos limites sirvam.",
         "highlight": {
@@ -3048,6 +3048,37 @@
           "community": "Abre o registo",
           "enterprise": "Abre o formulário de orçamento nesta página"
         }
+      },
+      "payFor": {
+        "heading": "O que se paga",
+        "paid": {
+          "heading": "Paga",
+          "machines": "As máquinas onde correm as suas aplicações.",
+          "rule": "Uma máquina é um servidor ou uma máquina virtual. Uma licença cobre até {{perLicense}} máquinas ao mesmo tempo."
+        },
+        "not": {
+          "heading": "Não paga",
+          "apps": "Cada aplicação, nem a frequência com que a usa",
+          "copies": "As cópias de teste das suas aplicações",
+          "people": "Mais pessoas na sua equipa",
+          "newMachine": "Uma máquina nova nos primeiros {{newDays}} dias",
+          "backups": "Os backups no seu próprio armazenamento"
+        },
+        "limits": "Cada plano tem limites, por exemplo de aplicações e de pessoas. A tabela acima mostra-os.",
+        "examples": {
+          "caption": "Exemplos do que se paga",
+          "situation": "A sua situação",
+          "price": "Quanto paga",
+          "solo": "1 servidor, {{apps}} aplicações pequenas, {{copies}} cópias de teste, uma só pessoa",
+          "team": "{{servers}} servidores, {{apps}} aplicações, uma equipa de {{people}} pessoas",
+          "test": "A mesma equipa, mais um servidor de teste durante {{days}} dias",
+          "larger": "{{servers}} servidores que mantém em permanência",
+          "licenseOne": "1 licença {{plan}}",
+          "licenseSame": "Continua a ser 1 licença {{plan}}",
+          "licenseMany": "{{n}} licenças {{plan}}"
+        },
+        "samePrices": "Com base nos preços da tabela acima",
+        "switchedOff": "Uma máquina que está apenas desligada continua a ocupar um dos {{perLicense}} lugares de uma licença até vencer a renovação mensal das suas aplicações. Remova-a na sua conta, e o lugar fica logo livre."
       },
       "machinesBand": {
         "heading": "Uma licença cobre {{perLicense}} máquinas, todas ao mesmo tempo.",
@@ -3181,7 +3212,7 @@
           {
             "id": "programmes",
             "question": "Qual é a diferença entre o Professional gratuito e o programa para startups?",
-            "answer": "O Professional gratuito não tem qualquer custo. Destina-se a particulares (uso pessoal ou sem fins comerciais), educação, código aberto e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses, incluindo empresas unipessoais (exceto organismos públicos). Um por empresa: os colegas juntam-se à organização da empresa, enquanto os projetos de educação e de código aberto se candidatam por projeto. A elegibilidade é pedida na conta, a Rediacc responde no prazo de 24 horas e o plano é renovado a cada 12 meses. O plano tem limites próprios: {{freePro}} máquinas, 2 utilizadores (10 para projetos de educação e de código aberto), 25 repositórios, 500 configurações de servidor por mês e 25 GB de armazenamento de backups alojado pela Rediacc. Algumas aprovações começam com 1 máquina; as 3 completas chegam no prazo de 14 dias. O programa para startups destina-se a empresas com menos de 5 anos e até 5 milhões de USD angariados: 50% de desconto no Professional ou no Business pagos, com todos os seus limites, durante 24 meses. Cada candidatura é analisada por uma pessoa. Depois dos 24 meses, o plano continua ao preço de tabela, com aviso do novo preço antes da primeira fatura, e pode ser alterado ou cancelado até lá."
+            "answer": "O Professional gratuito não tem qualquer custo. Destina-se a particulares (uso pessoal ou sem fins comerciais), educação, código aberto e organizações com menos de 50 pessoas e menos de 500 mil USD de receitas e financiamento nos últimos 12 meses, incluindo empresas unipessoais (exceto organismos públicos). Um por empresa: os colegas juntam-se à organização da empresa, enquanto os projetos de educação e de código aberto se candidatam por projeto. A elegibilidade é pedida na conta, a Rediacc responde no prazo de 24 horas e o plano é renovado a cada 12 meses. O plano tem limites próprios: {{freePro}} máquinas, 2 utilizadores (10 para projetos de educação e de código aberto), 25 repositórios, 500 criações e cópias de apps por mês e 25 GB de armazenamento de backups alojado pela Rediacc. Algumas aprovações começam com 1 máquina; as 3 completas chegam no prazo de 14 dias. O programa para startups destina-se a empresas com menos de 5 anos e até 5 milhões de USD angariados: 50% de desconto no Professional ou no Business pagos, com todos os seus limites, durante 24 meses. Cada candidatura é analisada por uma pessoa. Depois dos 24 meses, o plano continua ao preço de tabela, com aviso do novo preço antes da primeira fatura, e pode ser alterado ou cancelado até lá."
           },
           {
             "id": "billing",
@@ -3345,8 +3376,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Configurações de servidor por mês",
-            "tooltip": "Quantas novas configurações de servidor são contadas num mês de calendário. Criar um servidor ou copiar um existente conta como uma."
+            "label": "Criações e cópias de apps por mês",
+            "tooltip": "Quantas apps podem ser criadas ou copiadas num mês de calendário. Cada app nova e cada cópia contam uma vez."
           },
           {
             "key": "usersTeams",
@@ -3396,7 +3427,7 @@
         "points": [
           {
             "title": "As suas aplicações continuam a funcionar.",
-            "body": "Iniciar, reiniciar e executar um servidor que já tem não verifica se a sua licença expirou, por isso o fim de um plano não desliga nada."
+            "body": "Iniciar, reiniciar e executar uma aplicação que já tem não verifica se a sua licença expirou, por isso o fim de um plano não desliga nada."
           },
           {
             "title": "Os seus dados continuam a ser seus.",
@@ -3415,8 +3446,8 @@
             "body": "Se usar mais máquinas do que o plano gratuito cobre, o trabalho novo espera nas máquinas a mais e, ao fim de {{overDays}} dias, em todas. O que está a funcionar continua e pode ser reiniciado, e restaurar os seus próprios dados funciona."
           }
         ],
-        "footer": "Só criar ou copiar servidores exige um plano ativo.",
-        "resizeNote": "Redimensionar ou expandir um servidor exige uma licença de repositório válida, e uma licença emitida num plano pago continua válida durante {{days}} dias após o fim do plano.",
+        "footer": "Só criar ou copiar aplicações exige um plano ativo.",
+        "resizeNote": "Redimensionar ou expandir uma aplicação exige uma licença de repositório válida, e uma licença emitida num plano pago continua válida durante {{days}} dias após o fim do plano.",
         "termsLink": "Como terminam os planos, nos Termos",
         "heading": "Se deixar de pagar, as suas aplicações continuam a funcionar",
         "subtitle": "Um plano que termina passa a conta para o plano Gratuito. Nada do que está em execução é desligado."

@@ -2558,7 +2558,7 @@
         "limits": {
           "cpus": "Makine başına CPU",
           "repositories": "Depolar",
-          "setups": "Aylık sunucu kurulumu",
+          "setups": "Aylık uygulama oluşturma ve kopyalama",
           "unlimited": "Sınırsız",
           "fairUse": "Adil kullanım: her ağ için {{hours}} saatte bir {{n}} yeni lisans",
           "size": "En büyük depo",
@@ -2693,7 +2693,7 @@
             "repositories": "depo sayınızın en fazla {{n}} olması",
             "machines": "en fazla {{n}} makine çalıştırsaydınız",
             "cpus": "hiçbir makinedeki CPU sayısının {{n}} sınırını aşmaması",
-            "setups": "aylık sunucu kurulumu sayınızın en fazla {{n}} olması",
+            "setups": "aylık uygulama oluşturma ve kopyalama sayınızın en fazla {{n}} olması",
             "usersOne": "erişime yalnızca bir kişinin ihtiyaç duyması",
             "machinesOne": "yalnızca bir makine çalıştırsaydınız"
           },
@@ -2790,7 +2790,7 @@
           "paid": "{{plan}} planını seçin",
           "apply": "Başvurun"
         },
-        "example": "Örnek: {{licenses}} Professional lisansı = {{repositories}} uygulama, ayda {{setups}} kurulum.",
+        "example": "Örnek: {{licenses}} Professional lisansı = {{repositories}} uygulama, ayda {{setups}} uygulama oluşturma ve kopyalama.",
         "fairUse": {
           "line": "Adil kullanım: her ağ için {{hours}} saatte bir {{n}} yeni Ücretsiz Lisans",
           "tip": "Bir ağ, tek bir IPv4 adresi veya tek bir IPv6 /64 bloğudur. Yenilemeler sayılmaz; Ücretsiz Lisans sınırsız yenilenir."
@@ -2859,8 +2859,8 @@
             "example": "ör. web mağazasının uygulaması, veritabanı ve dosyaları birlikte"
           },
           "setups": {
-            "label": "Aylık sunucu kurulumu",
-            "tip": "Her ay kaç sunucu oluşturulabileceği veya kopyalanabileceği. Sunucu, bir uygulamanın çalışan kopyasıdır. Her yeni ya da kopyalanan sunucu bir kez sayılır."
+            "label": "Aylık uygulama oluşturma ve kopyalama",
+            "tip": "Her ay kaç uygulama oluşturulabileceği veya kopyalanabileceği. Her yeni uygulama ve her kopya bir kez sayılır."
           },
           "users": {
             "label": "Kullanıcılar",
@@ -2936,7 +2936,7 @@
           },
           "grace": {
             "label": "Abonelik sona ererse",
-            "tip": "Çalışan sunucular çalışmaya devam eder. Ödenmemiş bir faturanın vadesi {{due}} gündür; bundan {{grace}} gün sonra hesap daha önce ödenmiş olan plana, böyle bir plan yoksa Ücretsiz plana döner."
+            "tip": "Çalışan uygulamalar çalışmaya devam eder. Ödenmemiş bir faturanın vadesi {{due}} gündür; bundan {{grace}} gün sonra hesap daha önce ödenmiş olan plana, böyle bir plan yoksa Ücretsiz plana döner."
           },
           "byoBackup": {
             "label": "Yedekleme depolamanız",
@@ -3000,12 +3000,12 @@
           "anyS3": "Herhangi bir S3 uyumlu bucket",
           "keyLocal": "Yerel rdc ve MCP",
           "checkpointFreeLicense": "Her biri için bir Ücretsiz Lisans (makine başına {{perMachine}})",
-          "checkpointSetup": "Her biri için bir sunucu kurulumu",
+          "checkpointSetup": "Her biri bir uygulama oluşturma veya kopyalama sayılır",
           "freeProUsers": "{{n}} (eğitim ve açık kaynak projeleri için {{special}})",
           "keyEverywhere": "Konsol, yapay zekâ ajanları, yerel rdc ve MCP",
           "repoOwnership": "Kuruluşunuzda kalır: hiçbir ücretsiz hesap onu devralamaz, ücretli bir hesap da yalnızca güvenlik seviyenizin izin verdiği şekilde devralabilir.",
           "quoteDefaultPerLicense": "Teklifinizde belirlenir (varsayılan: lisans başına {{value}})",
-          "setupsShared": "Her lisans, tüm makinelerinizin birlikte kullandığı tek bir kotaya ayda {{n}} sunucu kurulumu ekler.",
+          "setupsShared": "Her lisans, tüm makinelerinizin birlikte kullandığı tek bir kotaya ayda {{n}} uygulama oluşturma ve kopyalama ekler.",
           "quoteDefault": "Teklifinizde belirlenir (varsayılan {{value}})",
           "hostedQuoteDefault": "Rediacc tarafından barındırılan, teklifinizde belirlenir (varsayılan {{size}})"
         },
@@ -3021,10 +3021,10 @@
           },
           "rulesLink": "Ücretsiz Professional ve Startup programı kuralları"
         },
-        "hostedFootnote": "Rediacc tarafından barındırılan = Rediacc tarafından kendi altyapımızda işletilir. Sunucularınız her zaman sizin altyapınızda çalışır.",
+        "hostedFootnote": "Rediacc tarafından barındırılan = Rediacc tarafından kendi altyapımızda işletilir. Uygulamalarınız her zaman sizin altyapınızda çalışır.",
         "byoLine": "Her planda kendi sunucularınızı, GPU'nuzu, yedekleme depolamanızı ve yapay zekâ anahtarınızı kullanın: Rediacc bunları asla ölçmez ve ücretlendirmez.",
         "freeAccounts": "Kişi başına bir ücretsiz kuruluş ve şirket başına bir ücretsiz Professional. Bir depo, onu ilk lisanslayan kuruluşta kalır.",
-        "caption": "Rediacc planlarının karşılaştırması: makineler, uygulamalar, en büyük uygulama, sunucu kurulumları, kullanıcılar ve yedekleme depolaması",
+        "caption": "Rediacc planlarının karşılaştırması: makineler, uygulamalar, en büyük uygulama, uygulama oluşturma ve kopyalama, kullanıcılar ve yedekleme depolaması",
         "bestForLabel": "Kimler için",
         "bestForTip": "Her planın en uygun olduğu kullanıcılar. Limitleri yeten her planı herkes seçebilir.",
         "highlight": {
@@ -3042,6 +3042,37 @@
           "community": "Kayıt sayfasını açar",
           "enterprise": "Bu sayfadaki teklif formunu açar"
         }
+      },
+      "payFor": {
+        "heading": "Ne için ödeme yaparsınız",
+        "paid": {
+          "heading": "Ücretini ödedikleriniz",
+          "machines": "Uygulamalarınızın çalıştığı makineler.",
+          "rule": "Makine, bir sunucu veya sanal makinedir. Bir lisans aynı anda en fazla {{perLicense}} makineyi kapsar."
+        },
+        "not": {
+          "heading": "Ücretini ödemedikleriniz",
+          "apps": "Tek tek uygulamalar ve onları ne sıklıkla kullandığınız",
+          "copies": "Uygulamalarınızın test kopyaları",
+          "people": "Ekibinizdeki ek kişiler",
+          "newMachine": "Yeni bir makinenin ilk {{newDays}} günü",
+          "backups": "Kendi depolamanıza alınan yedekler"
+        },
+        "limits": "Her planın, örneğin uygulama ve kişi sayısı için, sınırları vardır. Bunları yukarıdaki tabloda görebilirsiniz.",
+        "examples": {
+          "caption": "Ne kadar ödeneceğine dair örnekler",
+          "situation": "Durumunuz",
+          "price": "Ödeyeceğiniz",
+          "solo": "1 sunucu, {{apps}} küçük uygulama, {{copies}} test kopyası, tek kişi",
+          "team": "{{servers}} sunucu, {{apps}} uygulama, {{people}} kişilik bir ekip",
+          "test": "Aynı ekip, ayrıca {{days}} günlüğüne bir test sunucusu",
+          "larger": "Sürekli kullandığınız {{servers}} sunucu",
+          "licenseOne": "1 {{plan}} lisansı",
+          "licenseSame": "Yine 1 {{plan}} lisansı",
+          "licenseMany": "{{n}} {{plan}} lisansı"
+        },
+        "samePrices": "Yukarıdaki tablodaki fiyatlara göre",
+        "switchedOff": "Yalnızca kapatılmış bir makine, uygulamalarının aylık yenileme zamanı gelene kadar lisanstaki {{perLicense}} yerden birini kaplamaya devam eder. Makineyi hesabınızdan kaldırırsanız yeri hemen boşalır."
       },
       "machinesBand": {
         "heading": "Bir lisans, hepsi aynı anda olmak üzere {{perLicense}} makineyi kapsar.",
@@ -3175,7 +3206,7 @@
           {
             "id": "programmes",
             "question": "Ücretsiz Professional ile Startup programı arasındaki fark nedir?",
-            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler (kişisel veya ticari olmayan kullanım), eğitim, açık kaynak ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar için, tek kişilik işletmeler dahil (kamu kurumları hariç). Şirket başına bir tane: iş arkadaşları şirketin kuruluşuna katılır, eğitim ve açık kaynak projeleri ise proje başına başvurur. Uygunluk için hesabınızdan başvurulur, Rediacc 24 saat içinde yanıt verir ve plan her 12 ayda bir yenilenir. Planın kendi limitleri vardır: {{freePro}} makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 sunucu kurulumu ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Bazı onaylar 1 makineyle başlar; 3 makinenin tamamı 14 gün içinde açılır. Startup programı, 5 yaşından küçük ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tam limitleriyle, 24 ay boyunca %50 indirim. Her başvuruyu bir kişi inceler. 24 ayın sonunda plan liste fiyatıyla devam eder; yeni fiyat ilk faturadan önce bildirilir ve plan o zamana kadar değiştirilebilir veya iptal edilebilir."
+            "answer": "Ücretsiz Professional hiçbir ücret gerektirmez. Bireyler (kişisel veya ticari olmayan kullanım), eğitim, açık kaynak ve son 12 ayda 50'den az çalışanı ve 500 bin USD'nin altında gelir ile finansmanı olan kuruluşlar için, tek kişilik işletmeler dahil (kamu kurumları hariç). Şirket başına bir tane: iş arkadaşları şirketin kuruluşuna katılır, eğitim ve açık kaynak projeleri ise proje başına başvurur. Uygunluk için hesabınızdan başvurulur, Rediacc 24 saat içinde yanıt verir ve plan her 12 ayda bir yenilenir. Planın kendi limitleri vardır: {{freePro}} makine, 2 kullanıcı (eğitim ve açık kaynak projeleri için 10), 25 depo, ayda 500 uygulama oluşturma ve kopyalama ve Rediacc tarafından barındırılan 25 GB yedekleme depolaması. Bazı onaylar 1 makineyle başlar; 3 makinenin tamamı 14 gün içinde açılır. Startup programı, 5 yaşından küçük ve en fazla 5 milyon USD yatırım almış şirketler içindir: ücretli Professional veya Business planında, tam limitleriyle, 24 ay boyunca %50 indirim. Her başvuruyu bir kişi inceler. 24 ayın sonunda plan liste fiyatıyla devam eder; yeni fiyat ilk faturadan önce bildirilir ve plan o zamana kadar değiştirilebilir veya iptal edilebilir."
           },
           {
             "id": "billing",
@@ -3339,8 +3370,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Aylık sunucu kurulumu",
-            "tooltip": "Bir takvim ayında sayılan yeni sunucu kurulumları. Sunucu oluşturmak veya mevcut birini kopyalamak birer işlem sayılır."
+            "label": "Aylık uygulama oluşturma ve kopyalama",
+            "tooltip": "Bir takvim ayında kaç uygulama oluşturulabileceği veya kopyalanabileceği. Her yeni uygulama ve her kopya bir kez sayılır."
           },
           {
             "key": "usersTeams",
@@ -3390,7 +3421,7 @@
         "points": [
           {
             "title": "Uygulamalarınız çalışmaya devam eder.",
-            "body": "Mevcut bir sunucuyu başlatmak, yeniden başlatmak ve çalıştırmak, lisansının süresinin dolup dolmadığını denetlemez; bu yüzden planın sona ermesi hiçbir şeyi kapatmaz."
+            "body": "Mevcut bir uygulamayı başlatmak, yeniden başlatmak ve çalıştırmak, lisansının süresinin dolup dolmadığını denetlemez; bu yüzden planın sona ermesi hiçbir şeyi kapatmaz."
           },
           {
             "title": "Verileriniz sizin kalır.",
@@ -3409,8 +3440,8 @@
             "body": "Ücretsiz planın kapsadığından fazla makine çalıştırıyorsanız yeni işler fazla makinelerde, {{overDays}} gün sonra ise tüm makinelerde bekler. Çalışanlar çalışmaya devam eder ve yeniden başlatılabilir; kendi verilerinizi geri yüklemek de çalışır."
           }
         ],
-        "footer": "Etkin bir plan yalnızca sunucu oluşturmak veya kopyalamak için gerekir.",
-        "resizeNote": "Bir sunucuyu yeniden boyutlandırmak veya genişletmek için geçerli bir depo lisansı gerekir; ücretli bir planda verilen lisans, plan sona erdikten sonra {{days}} gün boyunca geçerli kalır.",
+        "footer": "Etkin bir plan yalnızca uygulama oluşturmak veya kopyalamak için gerekir.",
+        "resizeNote": "Bir uygulamayı yeniden boyutlandırmak veya genişletmek için geçerli bir depo lisansı gerekir; ücretli bir planda verilen lisans, plan sona erdikten sonra {{days}} gün boyunca geçerli kalır.",
         "termsLink": "Planların nasıl sona erdiği, Koşullar'da",
         "heading": "Ödemeyi bıraksanız da uygulamalarınız çalışmaya devam eder",
         "subtitle": "Sona eren bir plan, hesabı Ücretsiz plana geçirir. Çalışan hiçbir şey kapatılmaz."

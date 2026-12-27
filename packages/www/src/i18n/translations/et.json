@@ -2558,7 +2558,7 @@
         "limits": {
           "cpus": "Protsessoreid masina kohta",
           "repositories": "Hoidlad",
-          "setups": "Serverite seadistusi kuus",
+          "setups": "Rakenduste loomisi ja kopeerimisi kuus",
           "unlimited": "Piiramatu",
           "fairUse": "Õiglane kasutus: {{n}} uut litsentsi võrgu kohta iga {{hours}} tunni järel",
           "size": "Suurim hoidla",
@@ -2693,7 +2693,7 @@
             "repositories": "sul oleks kuni {{n}} hoidlat",
             "machines": "masinaid oleks kuni {{n}}",
             "cpus": "ühelgi masinal ei oleks rohkem protsessoreid kui {{n}}",
-            "setups": "teeksid kuus kuni {{n}} serveri seadistust",
+            "setups": "teeksid kuus kuni {{n}} rakenduse loomist või kopeerimist",
             "usersOne": "juurdepääsu vajaks ainult üks inimene",
             "machinesOne": "masinaid oleks ainult üks"
           },
@@ -2790,7 +2790,7 @@
           "paid": "Vali pakett {{plan}}",
           "apply": "Taotle"
         },
-        "example": "Näide: {{licenses}} Professional litsentsi = {{repositories}} rakendust, {{setups}} seadistust kuus.",
+        "example": "Näide: {{licenses}} Professional litsentsi = {{repositories}} rakendust, {{setups}} rakenduse loomist ja kopeerimist kuus.",
         "fairUse": {
           "line": "Õiglane kasutus: {{n}} uut tasuta litsentsi võrgu kohta iga {{hours}} tunni järel",
           "tip": "Võrk on üks IPv4-aadress või üks IPv6 /64. Uuendused ei lähe arvesse ja tasuta litsentsi saab uuendada piiramatult."
@@ -2859,8 +2859,8 @@
             "example": "nt veebipoe rakendus, andmebaas ja failid kokku"
           },
           "setups": {
-            "label": "Serverite seadistusi kuus",
-            "tip": "Mitu serverit saab igas kuus luua või kopeerida. Server on rakenduse töötav koopia. Iga uus või kopeeritud server läheb arvesse üks kord."
+            "label": "Rakenduste loomisi ja kopeerimisi kuus",
+            "tip": "Mitu rakendust saab igas kuus luua või kopeerida. Iga uus rakendus ja iga koopia läheb arvesse üks kord."
           },
           "users": {
             "label": "Kasutajad",
@@ -2936,7 +2936,7 @@
           },
           "grace": {
             "label": "Kui tellimus aegub",
-            "tip": "Töötavad serverid jätkavad tööd. Tasumata arve maksetähtaeg on {{due}} päeva; {{grace}} päeva hiljem läheb konto tagasi juba tasutud paketile, muul juhul Tasuta paketile."
+            "tip": "Töötavad rakendused jätkavad tööd. Tasumata arve maksetähtaeg on {{due}} päeva; {{grace}} päeva hiljem läheb konto tagasi juba tasutud paketile, muul juhul Tasuta paketile."
           },
           "byoBackup": {
             "label": "Sinu varunduse salvestusruum",
@@ -3000,12 +3000,12 @@
           "anyS3": "Mis tahes S3-ühilduv bucket",
           "keyLocal": "Kohalik rdc ja MCP",
           "checkpointFreeLicense": "Igaühele üks tasuta litsents ({{perMachine}} masina kohta)",
-          "checkpointSetup": "Igaühele üks serveri seadistus",
+          "checkpointSetup": "Igaüks loeb ühe loomise või kopeerimisena",
           "freeProUsers": "{{n}} (haridus- ja avatud lähtekoodiga projektidele {{special}})",
           "keyEverywhere": "Konsool, AI-agendid, kohalik rdc ja MCP",
           "repoOwnership": "Jääb sinu organisatsioonile: ükski tasuta konto ei saa seda üle võtta ja tasuline ainult nii, nagu sinu turvatase lubab.",
           "quoteDefaultPerLicense": "Määratakse sinu pakkumises (vaikimisi {{value}} litsentsi kohta)",
-          "setupsShared": "Iga litsents lisab {{n}} serveri seadistust kuus ühisesse kvooti, mida kasutavad kõik sinu masinad.",
+          "setupsShared": "Iga litsents lisab {{n}} rakenduse loomist või kopeerimist kuus ühisesse kvooti, mida kasutavad kõik sinu masinad.",
           "quoteDefault": "Määratakse sinu pakkumises (vaikimisi {{value}})",
           "hostedQuoteDefault": "Rediacci majutatud ruum määratakse sinu pakkumises (vaikimisi {{size}})"
         },
@@ -3021,10 +3021,10 @@
           },
           "rulesLink": "Tasuta Professional paketi ja idufirmade programmi reeglid"
         },
-        "hostedFootnote": "Rediacci majutatud = Rediacc käitab seda meie taristul. Sinu serverid töötavad alati sinu omal.",
+        "hostedFootnote": "Rediacci majutatud = Rediacc käitab seda meie taristul. Sinu rakendused töötavad alati sinu omal.",
         "byoLine": "Kasuta igas paketis oma servereid, GPU-d, varunduse salvestusruumi ja AI-võtit: Rediacc ei mõõda neid kunagi ega võta nende eest tasu.",
         "freeAccounts": "Üks tasuta organisatsioon inimese kohta ja üks tasuta Professional ettevõtte kohta. Hoidla jääb organisatsioonile, mis selle esimesena litsentsis.",
-        "caption": "Rediacci pakettide võrdlus: masinad, rakendused, suurim rakendus, serverite seadistused, kasutajad ja varunduse salvestusruum",
+        "caption": "Rediacci pakettide võrdlus: masinad, rakendused, suurim rakendus, rakenduste loomised ja kopeerimised, kasutajad ja varunduse salvestusruum",
         "bestForLabel": "Sobib kõige paremini",
         "bestForTip": "Kellele iga pakett kõige paremini sobib. Igaüks võib valida mis tahes paketi, mille piirangud sobivad.",
         "highlight": {
@@ -3042,6 +3042,37 @@
           "community": "Avab registreerimise",
           "enterprise": "Avab sellel lehel pakkumise vormi"
         }
+      },
+      "payFor": {
+        "heading": "Mille eest sa maksad",
+        "paid": {
+          "heading": "Selle eest maksad",
+          "machines": "Masinad, milles sinu rakendused töötavad.",
+          "rule": "Masin on server või virtuaalmasin. Üks litsents katab korraga kuni {{perLicense}} masinat."
+        },
+        "not": {
+          "heading": "Selle eest sa ei maksa",
+          "apps": "Üksikud rakendused ega see, kui tihti neid kasutad",
+          "copies": "Sinu rakenduste testkoopiad",
+          "people": "Lisainimesed sinu meeskonnas",
+          "newMachine": "Uus masin esimesel {{newDays}} päeval",
+          "backups": "Varundused sinu enda salvestusruumi"
+        },
+        "limits": "Igal paketil on piirangud, näiteks rakendustele ja inimestele. Need leiad ülaltoodud tabelist.",
+        "examples": {
+          "caption": "Näited selle kohta, kui palju maksta",
+          "situation": "Sinu olukord",
+          "price": "Mida maksad",
+          "solo": "1 server, {{apps}} väikest rakendust, {{copies}} testkoopiat, üks inimene",
+          "team": "{{servers}} serverit, {{apps}} rakendust, {{people}}-liikmeline meeskond",
+          "test": "Sama meeskond ja lisaks testserver {{days}} päevaks",
+          "larger": "{{servers}} püsivat serverit",
+          "licenseOne": "1 {{plan}} litsents",
+          "licenseSame": "Endiselt 1 {{plan}} litsents",
+          "licenseMany": "{{n}} {{plan}} litsentsi"
+        },
+        "samePrices": "Ülaltoodud tabeli hindade põhjal",
+        "switchedOff": "Ainult välja lülitatud masin võtab endiselt ühe litsentsi {{perLicense}} kohast, kuni saabub selle rakenduste igakuise uuendamise aeg. Kui eemaldad masina oma kontol, vabaneb selle koht kohe."
       },
       "machinesBand": {
         "heading": "Üks litsents katab {{perLicense}} masinat, kõik samal ajal.",
@@ -3175,7 +3206,7 @@
           {
             "id": "programmes",
             "question": "Mis vahe on tasuta Professional paketil ja idufirmade programmil?",
-            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele (isiklik või mitteäriline kasutus), haridusele, avatud lähtekoodile ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD, sh ühe inimese ettevõtted (v.a avalik sektor). Üks ettevõtte kohta: kolleegid liituvad ettevõtte organisatsiooniga, haridus- ja avatud lähtekoodiga projektid aga taotlevad iga projekti jaoks eraldi. Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel. Paketil on oma piirangud: {{freePro}} masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidel 10), 25 hoidlat, 500 serveri seadistust kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Mõni heakskiit algab 1 masinaga; kõik 3 lisanduvad 14 päeva jooksul. Idufirmade programm on mõeldud alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustust tasulisele Professional või Business paketile koos nende täielike piirangutega 24 kuuks. Iga taotluse vaatab läbi inimene. Pärast 24 kuud jätkub pakett hinnakirjajärgse hinnaga, uuest hinnast teatatakse enne selle esimest arvet ning enne seda saab paketti muuta või tühistada."
+            "answer": "Tasuta Professional ei maksa midagi. See on mõeldud eraisikutele (isiklik või mitteäriline kasutus), haridusele, avatud lähtekoodile ning organisatsioonidele, kus on alla 50 töötaja ja viimase 12 kuu tulu koos rahastusega jääb alla 500K USD, sh ühe inimese ettevõtted (v.a avalik sektor). Üks ettevõtte kohta: kolleegid liituvad ettevõtte organisatsiooniga, haridus- ja avatud lähtekoodiga projektid aga taotlevad iga projekti jaoks eraldi. Vastavust taotletakse kontol, Rediacc vastab 24 tunni jooksul ja paketti uuendatakse iga 12 kuu järel. Paketil on oma piirangud: {{freePro}} masinat, 2 kasutajat (haridus- ja avatud lähtekoodiga projektidel 10), 25 hoidlat, 500 rakenduse loomist ja kopeerimist kuus ja 25 GB Rediacci majutatud varunduse salvestusruumi. Mõni heakskiit algab 1 masinaga; kõik 3 lisanduvad 14 päeva jooksul. Idufirmade programm on mõeldud alla 5 aasta vanustele ettevõtetele, kes on kaasanud kuni 5M USD: 50% soodustust tasulisele Professional või Business paketile koos nende täielike piirangutega 24 kuuks. Iga taotluse vaatab läbi inimene. Pärast 24 kuud jätkub pakett hinnakirjajärgse hinnaga, uuest hinnast teatatakse enne selle esimest arvet ning enne seda saab paketti muuta või tühistada."
           },
           {
             "id": "billing",
@@ -3339,8 +3370,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Serverite seadistusi kuus",
-            "tooltip": "Mitu uut serveriseadistust loendatakse kalendrikuu jooksul. Serveri loomine või olemasoleva kopeerimine loetakse mõlemad ühe seadistusena."
+            "label": "Rakenduste loomisi ja kopeerimisi kuus",
+            "tooltip": "Mitu rakendust saab kalendrikuu jooksul luua või kopeerida. Iga uus rakendus ja iga koopia läheb arvesse üks kord."
           },
           {
             "key": "usersTeams",
@@ -3390,7 +3421,7 @@
         "points": [
           {
             "title": "Sinu rakendused töötavad edasi.",
-            "body": "Olemasoleva serveri käivitamine, taaskäivitamine ja töös hoidmine ei kontrolli, kas selle litsents on aegunud, nii et paketi lõppemine ei lülita midagi välja."
+            "body": "Olemasoleva rakenduse käivitamine, taaskäivitamine ja töös hoidmine ei kontrolli, kas selle litsents on aegunud, nii et paketi lõppemine ei lülita midagi välja."
           },
           {
             "title": "Sinu andmed jäävad sinu omaks.",
@@ -3409,8 +3440,8 @@
             "body": "Kui masinaid on rohkem, kui tasuta pakett katab, ootab uus töö üleliigsetel masinatel ja {{overDays}} päeva pärast kõigil. Mis töötab, töötab edasi ja seda saab taaskäivitada, ning oma andmete taastamine toimib."
           }
         ],
-        "footer": "Aktiivset paketti on vaja ainult serverite loomiseks või kopeerimiseks.",
-        "resizeNote": "Serveri suuruse muutmiseks või laiendamiseks on vaja kehtivat hoidla litsentsi, ja tasulises paketis välja antud litsents jääb kehtima {{days}} päeva pärast paketi lõppu.",
+        "footer": "Aktiivset paketti on vaja ainult rakenduste loomiseks või kopeerimiseks.",
+        "resizeNote": "Rakenduse suuruse muutmiseks või laiendamiseks on vaja kehtivat hoidla litsentsi, ja tasulises paketis välja antud litsents jääb kehtima {{days}} päeva pärast paketi lõppu.",
         "termsLink": "Kuidas paketid lõpevad, tingimustes",
         "heading": "Kui lõpetad maksmise, töötavad sinu rakendused edasi",
         "subtitle": "Lõppenud pakett viib konto üle Tasuta paketile. Midagi töötavat välja ei lülitata."

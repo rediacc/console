@@ -1,0 +1,137 @@
+---
+/**
+ * "What you pay for" (#what-you-pay-for), directly under the plan table: what costs money, what does not, and four examples
+ * with their price. It names the machine rule in one sentence; the machines band that follows explains it.
+ *
+ * The licenses of an example are counted from its servers (MACHINE_RULE), and its price is the table's: the same script
+ * writes both for the chosen buyer (buyer-prices.ts, `data-usd-template`). Several licenses stand as their total
+ * (`data-usd-times`), with the VAT of a private buyer rounded once on it. A buyer who pays by the year sees the year alone.
+ */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { publishedLists } from '../../config/location-switches';
+import { buildPlans } from '../pricing-plans';
+import { fillAmounts, NO_FIGURE } from './buyer';
+import type { BuyerTexts } from './buyer-prices';
+import { MACHINE_RULE, machineRuleParams } from './plan-table';
+import { formattersFor } from './plan-table-render';
+
+interface Props {
+  lang: Language;
+  buyerTexts: BuyerTexts;
+}
+
+const { lang, buyerTexts } = Astro.props;
+const { t } = createTranslator(lang);
+const fmt = formattersFor(lang);
+const ns = 'pages.pricing.payFor';
+const rule = machineRuleParams(fmt.number);
+const n = fmt.number;
+
+const professional = buildPlans().find((p) => p.id === 'professional')!;
+const plan = t('pages.pricing.plans.professional.name');
+const areListsPublished = Object.keys(publishedLists()).length > 0;
+/** Where lists are published, the dollars may be another country's price, so the script writes the first one. */
+const firstPrice = (usd: number) => (areListsPublished ? NO_FIGURE : fmt.money(usd));
+const orYearly = t('pages.pricing.ui.price.orYearly', { price: '{0}' });
+
+const notPaid = [
+  t(`${ns}.not.apps`),
+  t(`${ns}.not.copies`),
+  t(`${ns}.not.people`),
+  t(`${ns}.not.newMachine`, rule),
+  t(`${ns}.not.backups`),
+];
+
+const licensesFor = (servers: number) => Math.ceil(servers / MACHINE_RULE.perLicense);
+const team = { servers: 3, apps: 40, people: 8 };
+const larger = 6;
+const paid = (licenses: number, same = false) => ({
+  licenses,
+  label: same
+    ? t(`${ns}.examples.licenseSame`, { plan })
+    : licenses === 1
+      ? t(`${ns}.examples.licenseOne`, { plan })
+      : t(`${ns}.examples.licenseMany`, { n: n(licenses), plan }),
+});
+const examples = [
+  {
+    situation: t(`${ns}.examples.solo`, { apps: n(5), copies: n(10) }),
+    licenses: 0,
+    label: t('pages.pricing.plans.community.short'),
+  },
+  {
+    situation: t(`${ns}.examples.team`, {
+      servers: n(team.servers),
+      apps: n(team.apps),
+      people: n(team.people),
+    }),
+    ...paid(licensesFor(team.servers)),
+  },
+  {
+    // Shorter than the free days of a new machine, so it adds nothing.
+    situation: t(`${ns}.examples.test`, { days: n(MACHINE_RULE.newDays - 2) }),
+    ...paid(licensesFor(team.servers), true),
+  },
+  {
+    situation: t(`${ns}.examples.larger`, { servers: n(larger) }),
+    ...paid(licensesFor(larger)),
+  },
+];
+---
+
+<section
+  class="pay-for section-light"
+  id="what-you-pay-for"
+  data-lang={lang}
+  data-buyer-texts={JSON.stringify(buyerTexts)}
+  data-lists-published={areListsPublished ? '' : undefined}
+>
+  <div class="pay-for-inner">
+    <h2>{t(`${ns}.heading`)}</h2>
+    <div class="pay-for-columns">
+      <div class="pay-for-text">
+        <h3>{t(`${ns}.paid.heading`)}</h3>
+        <p class="pay-for-lead"><strong>{t(`${ns}.paid.machines`)}</strong> {t(`${ns}.paid.rule`, rule)}</p>
+        <h3>{t(`${ns}.not.heading`)}</h3>
+        <ul class="pay-for-not">
+          {notPaid.map((item) => <li>{item}</li>)}
+        </ul>
+        <p class="pay-for-small">{t(`${ns}.limits`)}</p>
+      </div>
+      <div class="pay-for-examples">
+        <table>
+          <caption class="sr-only">{t(`${ns}.examples.caption`)}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t(`${ns}.examples.situation`)}</th>
+              <th scope="col">{t(`${ns}.examples.price`)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {examples.map(({ situation, licenses, label }) => (
+              <tr>
+                <th scope="row">{situation}</th>
+                <td>
+                  <span class="pay-for-price">
+                    {licenses === 0 ? (
+                      <span data-usd-template="{0}" data-usd-amounts="0">{fmt.money(0)}</span>
+                    ) : (
+                      <><span data-usd-template="{0}" data-usd-template-yearly="{0}" data-usd-amounts={professional.monthly} data-usd-amounts-yearly={professional.annual} data-usd-times={licenses}>{firstPrice(professional.monthly * licenses)}</span><span class="pay-for-period" data-price-period>{buyerTexts.perMonth}</span></>
+                    )}
+                  </span>
+                  {licenses > 0 && (
+                    <span class="pay-for-year" data-monthly-only data-usd-template={orYearly} data-usd-amounts={professional.annual} data-usd-times={licenses}>{fillAmounts(orYearly, [firstPrice(professional.annual * licenses)])}</span>
+                  )}
+                  <span class="pay-for-license">{label}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p class="pay-for-small">{t(`${ns}.samePrices`)}<span data-vat-words> ({buyerTexts.priceNet})</span></p>
+        <p class="pay-for-small">{t(`${ns}.switchedOff`, rule)}</p>
+      </div>
+    </div>
+  </div>
+</section>

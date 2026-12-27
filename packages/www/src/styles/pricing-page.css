@@ -2970,6 +2970,122 @@
   }
 }
 
+/* ===== What you pay for (#what-you-pay-for) ===== */
+
+.pay-for {
+  padding: var(--space-12) var(--space-6) var(--space-6);
+}
+
+.pay-for-inner {
+  max-width: var(--container-xl);
+  margin: 0 auto;
+}
+
+.pay-for h2 {
+  font-size: var(--font-size-2xl);
+  text-align: center;
+  margin: 0 0 var(--space-6);
+}
+
+.pay-for-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--space-12);
+  align-items: start;
+}
+
+.pay-for h3 {
+  font-size: var(--font-size-lg);
+  margin: 0 0 var(--space-2);
+}
+
+.pay-for-lead {
+  margin: 0 0 var(--space-6);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.pay-for-lead strong {
+  color: var(--color-text-primary);
+}
+
+.pay-for-not {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+}
+
+.pay-for-small {
+  margin: var(--space-3) 0 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.pay-for-examples table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pay-for-examples :is(th, td) {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: start;
+  vertical-align: top;
+}
+
+.pay-for-examples :is(th, td):last-child {
+  width: 40%;
+  padding-inline-start: var(--space-4);
+}
+
+.pay-for-examples thead th {
+  padding-top: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+}
+
+.pay-for-examples tbody th {
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-primary);
+}
+
+.pay-for-price,
+.pay-for-year:not([hidden]),
+.pay-for-license {
+  display: block;
+}
+
+.pay-for-price {
+  font-weight: var(--font-weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.pay-for-license,
+.pay-for-year,
+.pay-for-period {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-text-secondary);
+}
+
+.pay-for-period {
+  margin-inline-start: var(--space-1);
+}
+
+@media (max-width: 48rem) {
+  .pay-for {
+    padding-inline: var(--space-4);
+  }
+
+  .pay-for-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+}
+
 /* ===== Machines at work (#machines-at-work) ===== */
 
 .machines-band {

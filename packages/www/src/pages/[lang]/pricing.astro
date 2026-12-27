@@ -19,6 +19,7 @@ import PricingPlanTable from '../../components/pricing/PricingPlanTable.astro';
 import PricingSizeIt from '../../components/pricing/PricingSizeIt.astro';
 import PricingPayLess from '../../components/pricing/PricingPayLess.astro';
 import PricingWithoutRediacc from '../../components/pricing/PricingWithoutRediacc.astro';
+import PricingWhatYouPay from '../../components/pricing/PricingWhatYouPay.astro';
 import PricingMachinesBand from '../../components/pricing/PricingMachinesBand.astro';
 import LicenseContactNote from '../../components/pricing/LicenseContactNote.astro';
 import { faqAnswers } from '../../components/pricing/pricing-faq';
@@ -200,7 +201,10 @@ const faqSchema = faqItems ? {
       </div>
     </section>
 
-    <!-- How machines are counted, directly under the table: the machines a license covers (#machines-at-work,
+    <!-- What costs money, what does not, and four examples with their price (#what-you-pay-for) -->
+    <PricingWhatYouPay lang={lang} buyerTexts={buyerTexts} />
+
+    <!-- How machines are counted, after the one sentence above that names the rule: the machines a license covers (#machines-at-work,
          linked from the machines slider and the trust line) -->
     <PricingMachinesBand lang={lang} />
 

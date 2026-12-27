@@ -916,7 +916,7 @@
           {
             "id": "programmes",
             "question": "Mitä eroa on maksuttomalla Professionalilla ja Startup-ohjelmalla?",
-            "answer": "Maksuton Professional ei maksa mitään. Se on tarkoitettu yksityishenkilöille (henkilökohtaiseen tai ei-kaupalliseen käyttöön), opetukseen, avoimeen lähdekoodiin sekä alle 50 hengen organisaatioille, joiden liikevaihto ja rahoitus yhteensä ovat alle 500 000 USD viimeisten 12 kuukauden ajalta, myös yhden hengen yrityksille (ei julkishallinnolle). Yksi yritystä kohti: työkaverit liittyvät yrityksen organisaatioon, kun taas opetus- ja avoimen lähdekoodin hankkeet hakevat hankekohtaisesti. Kelpoisuutta haetaan tilillä, Rediacc vastaa 24 tunnin kuluessa, ja paketti uusitaan 12 kuukauden välein. Paketilla on omat rajansa: {{freePro}} konetta, 2 käyttäjää (10 opetus- ja avoimen lähdekoodin hankkeille), 25 säilöä, 500 palvelinpystytystä kuukaudessa ja 25 Gt Rediaccin ylläpitämää varmuuskopiotilaa. Osa hyväksynnöistä alkaa 1 koneella, ja kaikki 3 saa 14 päivän kuluessa. Startup-ohjelma on alle 5 vuotta vanhoille yrityksille, jotka ovat keränneet enintään 5 miljoonaa USD: 50 % alennus maksullisesta Professionalista tai Businessista, täysine rajoineen, 24 kuukauden ajan. Ihminen käy läpi jokaisen hakemuksen. 24 kuukauden jälkeen paketti jatkuu listahinnalla. Uudesta hinnasta ilmoitetaan ennen ensimmäistä sen mukaista laskua, ja paketin voi muuttaa tai irtisanoa sitä ennen."
+            "answer": "Maksuton Professional ei maksa mitään. Se on tarkoitettu yksityishenkilöille (henkilökohtaiseen tai ei-kaupalliseen käyttöön), opetukseen, avoimeen lähdekoodiin sekä alle 50 hengen organisaatioille, joiden liikevaihto ja rahoitus yhteensä ovat alle 500 000 USD viimeisten 12 kuukauden ajalta, myös yhden hengen yrityksille (ei julkishallinnolle). Yksi yritystä kohti: työkaverit liittyvät yrityksen organisaatioon, kun taas opetus- ja avoimen lähdekoodin hankkeet hakevat hankekohtaisesti. Kelpoisuutta haetaan tilillä, Rediacc vastaa 24 tunnin kuluessa, ja paketti uusitaan 12 kuukauden välein. Paketilla on omat rajansa: {{freePro}} konetta, 2 käyttäjää (10 opetus- ja avoimen lähdekoodin hankkeille), 25 säilöä, 500 uutta sovellusta ja kopiota kuukaudessa ja 25 Gt Rediaccin ylläpitämää varmuuskopiotilaa. Osa hyväksynnöistä alkaa 1 koneella, ja kaikki 3 saa 14 päivän kuluessa. Startup-ohjelma on alle 5 vuotta vanhoille yrityksille, jotka ovat keränneet enintään 5 miljoonaa USD: 50 % alennus maksullisesta Professionalista tai Businessista, täysine rajoineen, 24 kuukauden ajan. Ihminen käy läpi jokaisen hakemuksen. 24 kuukauden jälkeen paketti jatkuu listahinnalla. Uudesta hinnasta ilmoitetaan ennen ensimmäistä sen mukaista laskua, ja paketin voi muuttaa tai irtisanoa sitä ennen."
           },
           {
             "id": "billing",
@@ -977,7 +977,7 @@
         "points": [
           {
             "title": "Sovelluksesi pysyvät käynnissä.",
-            "body": "Jo olemassa olevan palvelimen käynnistäminen, uudelleenkäynnistäminen ja ajaminen ei tarkista, onko sen lisenssi vanhentunut, joten paketin päättyminen ei sammuta mitään."
+            "body": "Jo olemassa olevan sovelluksen käynnistäminen, uudelleenkäynnistäminen ja ajaminen ei tarkista, onko sen lisenssi vanhentunut, joten paketin päättyminen ei sammuta mitään."
           },
           {
             "title": "Tietosi pysyvät sinun.",
@@ -996,8 +996,8 @@
             "body": "Jos käytät useampaa konetta kuin maksuton paketti kattaa, uudet työt odottavat ylimääräisillä koneilla, ja {{overDays}} päivän jälkeen kaikilla koneilla. Käynnissä oleva pysyy käynnissä ja sen voi käynnistää uudelleen, ja omien tietojesi palauttaminen toimii."
           }
         ],
-        "footer": "Vain palvelimien luominen ja kopioiminen vaatii voimassa olevan paketin.",
-        "resizeNote": "Palvelimen koon muuttaminen tai laajentaminen vaatii voimassa olevan säilölisenssin, ja maksullisessa paketissa myönnetty lisenssi on voimassa {{days}} päivää paketin päättymisen jälkeen.",
+        "footer": "Vain sovellusten luominen ja kopioiminen vaatii voimassa olevan paketin.",
+        "resizeNote": "Sovelluksen koon muuttaminen tai laajentaminen vaatii voimassa olevan säilölisenssin, ja maksullisessa paketissa myönnetty lisenssi on voimassa {{days}} päivää paketin päättymisen jälkeen.",
         "termsLink": "Paketin päättyminen käyttöehdoissa"
       },
       "ui": {
@@ -1070,8 +1070,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Pystytykset kuukaudessa",
-            "tooltip": "Kuinka monta uutta palvelinpystytystä lasketaan kalenterikuukaudessa. Palvelimen luominen tai olemassa olevan kopioiminen lasketaan kumpikin yhdeksi."
+            "label": "Uudet sovellukset ja kopiot kuukaudessa",
+            "tooltip": "Kuinka monta sovellusta voi luoda tai kopioida kalenterikuukaudessa. Jokainen uusi sovellus ja jokainen kopio lasketaan kerran."
           },
           {
             "key": "usersTeams",
@@ -1135,7 +1135,7 @@
           "users": "Käyttäjät",
           "repositories": "Säilöt",
           "cpus": "CPU:t konetta kohti",
-          "setups": "Pystytykset kuukaudessa",
+          "setups": "Uudet sovellukset ja kopiot kuukaudessa",
           "unlimited": "Rajoittamaton",
           "fairUse": "Kohtuukäyttö: {{n}} uutta lisenssiä verkkoa kohti {{hours}} tunnin välein",
           "size": "Suurin säilö",
@@ -1318,7 +1318,7 @@
             "repositories": "sinulla olisi enintään {{n}} säilöä",
             "machines": "käyttäisit enintään {{n}} konetta",
             "cpus": "millään koneella ei olisi yli {{n}} CPU:ta",
-            "setups": "tekisit enintään {{n}} palvelinpystytystä kuukaudessa",
+            "setups": "loisit enintään {{n}} uutta sovellusta ja kopiota kuukaudessa",
             "usersOne": "vain yksi henkilö tarvitsisi käyttöoikeuden",
             "machinesOne": "käyttäisit vain yhtä konetta"
           },
@@ -1363,7 +1363,7 @@
           "paid": "Valitse {{plan}}",
           "apply": "Hae"
         },
-        "example": "Esimerkki: {{licenses}} Professional-lisenssiä = {{repositories}} sovellusta, {{setups}} pystytystä kuukaudessa.",
+        "example": "Esimerkki: {{licenses}} Professional-lisenssiä = {{repositories}} sovellusta, {{setups}} uutta sovellusta ja kopiota kuukaudessa.",
         "fairUse": {
           "line": "Kohtuukäyttö: {{n}} uutta maksutonta lisenssiä verkkoa kohti {{hours}} tunnin välein",
           "tip": "Verkko on yksi IPv4-osoite tai yksi IPv6 /64 -verkko. Uusimisia ei lasketa, ja maksuton lisenssi uusiutuu rajoituksetta."
@@ -1432,8 +1432,8 @@
             "example": "esim. verkkokaupan sovellus, tietokanta ja tiedostot yhteensä"
           },
           "setups": {
-            "label": "Pystytykset kuukaudessa",
-            "tip": "Kuinka monta palvelinta voi luoda tai kopioida kuukaudessa. Palvelin on sovelluksen käynnissä oleva kopio. Jokainen uusi tai kopioitu palvelin lasketaan kerran."
+            "label": "Uudet sovellukset ja kopiot kuukaudessa",
+            "tip": "Kuinka monta sovellusta voi luoda tai kopioida kuukaudessa. Jokainen uusi sovellus ja jokainen kopio lasketaan kerran."
           },
           "users": {
             "label": "Käyttäjät",
@@ -1509,7 +1509,7 @@
           },
           "grace": {
             "label": "Jos tilaus raukeaa",
-            "tip": "Käynnissä olevat palvelimet toimivat edelleen. Maksamaton lasku erääntyy {{due}} päivän kuluttua; {{grace}} päivää myöhemmin tili palaa jo maksettuun pakettiin tai muuten Free-pakettiin."
+            "tip": "Käynnissä olevat sovellukset toimivat edelleen. Maksamaton lasku erääntyy {{due}} päivän kuluttua; {{grace}} päivää myöhemmin tili palaa jo maksettuun pakettiin tai muuten Free-pakettiin."
           },
           "byoBackup": {
             "label": "Oma varmuuskopiotila",
@@ -1573,12 +1573,12 @@
           "anyS3": "Mikä tahansa S3-yhteensopiva bucket",
           "keyLocal": "Paikallinen rdc ja MCP",
           "checkpointFreeLicense": "Kullekin yksi maksuton lisenssi ({{perMachine}} konetta kohti)",
-          "checkpointSetup": "Kullekin yksi palvelinpystytys",
+          "checkpointSetup": "Kukin lasketaan yhdeksi uudeksi sovellukseksi tai kopioksi",
           "freeProUsers": "{{n}} ({{special}} opetus- ja avoimen lähdekoodin hankkeille)",
           "keyEverywhere": "Konsoli, tekoälyagentit, paikallinen rdc ja MCP",
           "repoOwnership": "Pysyy organisaatiollasi: maksuton tili ei voi ottaa sitä haltuun, ja maksullinen vain turvatasosi sallimalla tavalla.",
           "quoteDefaultPerLicense": "Määritetään tarjouksessa (oletus {{value}} lisenssiä kohti)",
-          "setupsShared": "Jokainen lisenssi lisää {{n}} palvelinpystytystä kuukaudessa yhteen kiintiöön, joka on yhteinen kaikille koneillesi.",
+          "setupsShared": "Jokainen lisenssi lisää {{n}} uutta sovellusta ja kopiota kuukaudessa yhteen kiintiöön, joka on yhteinen kaikille koneillesi.",
           "quoteDefault": "Määritetään tarjouksessa (oletus {{value}})",
           "hostedQuoteDefault": "Rediaccin ylläpitämä, määritetään tarjouksessa (oletus {{size}})"
         },
@@ -1594,10 +1594,10 @@
           },
           "rulesLink": "Maksuttoman Professionalin ja Startup-ohjelman säännöt"
         },
-        "hostedFootnote": "Rediaccin ylläpitämä = Rediacc ylläpitää sitä omassa infrastruktuurissaan. Sinun palvelimesi toimivat aina sinun infrastruktuurissasi.",
+        "hostedFootnote": "Rediaccin ylläpitämä = Rediacc ylläpitää sitä omassa infrastruktuurissaan. Sinun sovelluksesi toimivat aina sinun infrastruktuurissasi.",
         "byoLine": "Tuo omat palvelimet, GPU, varmuuskopiotila ja tekoälyavain jokaisessa paketissa: Rediacc ei koskaan mittaa eikä veloita niistä.",
         "freeAccounts": "Yksi maksuton organisaatio henkilöä kohti ja yksi maksuton Professional yritystä kohti. Säilö pysyy organisaatiolla, joka lisensoi sen ensimmäisenä.",
-        "caption": "Rediaccin pakettien vertailu: koneet, sovellukset, suurin sovellus, pystytykset, käyttäjät ja varmuuskopiotila",
+        "caption": "Rediaccin pakettien vertailu: koneet, sovellukset, suurin sovellus, uudet sovellukset ja kopiot, käyttäjät ja varmuuskopiotila",
         "bestForLabel": "Sopii parhaiten",
         "bestForTip": "Kenelle kukin paketti sopii parhaiten. Kuka tahansa voi valita minkä tahansa paketin, jonka rajat riittävät.",
         "highlight": {
@@ -1615,6 +1615,37 @@
           "community": "Avaa rekisteröitymisen",
           "enterprise": "Avaa tarjouslomakkeen tällä sivulla"
         }
+      },
+      "payFor": {
+        "heading": "Mistä maksat",
+        "paid": {
+          "heading": "Maksat näistä",
+          "machines": "Koneet, joilla sovelluksesi toimivat.",
+          "rule": "Kone on palvelin tai virtuaalikone. Yksi lisenssi kattaa enintään {{perLicense}} konetta samanaikaisesti."
+        },
+        "not": {
+          "heading": "Näistä et maksa",
+          "apps": "Yksittäiset sovellukset tai se, kuinka usein käytät niitä",
+          "copies": "Sovellustesi testikopiot",
+          "people": "Tiimisi lisähenkilöt",
+          "newMachine": "Uusi kone ensimmäisten {{newDays}} päivän ajan",
+          "backups": "Varmuuskopiot omaan tallennustilaasi"
+        },
+        "limits": "Jokaisessa paketissa on rajat, esimerkiksi sovelluksille ja henkilöille. Ne näkyvät yllä olevassa taulukossa.",
+        "examples": {
+          "caption": "Esimerkkejä siitä, mitä maksat",
+          "situation": "Tilanteesi",
+          "price": "Mitä maksat",
+          "solo": "1 palvelin, {{apps}} pientä sovellusta, {{copies}} testikopiota, yksi henkilö",
+          "team": "{{servers}} palvelinta, {{apps}} sovellusta, {{people}} hengen tiimi",
+          "test": "Sama tiimi ja lisäksi testipalvelin {{days}} päivän ajan",
+          "larger": "{{servers}} palvelinta, jotka pidät pysyvästi",
+          "licenseOne": "1 {{plan}}-lisenssi",
+          "licenseSame": "Edelleen 1 {{plan}}-lisenssi",
+          "licenseMany": "{{n}} {{plan}}-lisenssiä"
+        },
+        "samePrices": "Yllä olevan taulukon hintojen mukaan",
+        "switchedOff": "Kone, joka on vain sammutettu, vie edelleen yhden paikan lisenssin {{perLicense}} paikasta, kunnes sen sovellusten kuukausittainen uusiminen erääntyy. Poista kone tililtäsi, niin sen paikka vapautuu heti."
       },
       "machinesBand": {
         "heading": "Yksi lisenssi kattaa {{perLicense}} konetta, kaikki samanaikaisesti.",

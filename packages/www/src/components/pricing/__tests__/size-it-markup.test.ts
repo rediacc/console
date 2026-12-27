@@ -304,12 +304,12 @@ describe('the markup', () => {
     expect(page).not.toContain('BillingToggle');
   });
 
-  it('the machines band sits directly under the table, before "If you stop paying"; the Pay yearly card is gone', () => {
+  it('only "What you pay for" stands between the table and the machines band, which comes before "If you stop paying"; the Pay yearly card is gone', () => {
     const plans = page.indexOf('<PricingPlanTable');
     const band = page.indexOf('<PricingMachinesBand');
     const stop = page.indexOf('<PricingTrustSection');
     expect(plans).toBeLessThan(band);
     expect(band).toBeLessThan(stop);
-    expect(page.slice(plans + 1, band)).not.toMatch(/<Pricing\w+/);
+    expect(page.slice(plans + 1, band).match(/<Pricing\w+/g)).toEqual(['<PricingWhatYouPay']);
   });
 });

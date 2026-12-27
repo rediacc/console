@@ -916,7 +916,7 @@
           {
             "id": "programmes",
             "question": "Czym różni się bezpłatny Professional od programu Startup?",
-            "answer": "Bezpłatny Professional nic nie kosztuje. Jest dla osób prywatnych (użytek osobisty lub niekomercyjny), edukacji, projektów open source oraz organizacji poniżej 50 pracowników i poniżej 500 tys. USD przychodów i finansowania w ostatnich 12 miesiącach, w tym firm jednoosobowych (nie dla administracji publicznej). Jeden na firmę: współpracownicy dołączają do organizacji firmy, a projekty edukacyjne i open source składają wniosek dla każdego projektu. Wniosek składa się na koncie, Rediacc odpowiada w ciągu 24 godzin, a plan odnawia się co 12 miesięcy. Plan ma własne limity: do {{freePro}} maszyn, 2 użytkowników (10 dla edukacji i projektów open source), 25 repozytoriów, 500 konfiguracji miesięcznie i 25 GB magazynu kopii hostowanego przez Rediacc. Niektóre zatwierdzenia zaczynają się od 1 maszyny; pełne 3 pojawiają się w ciągu 14 dni. Program Startup jest dla firm młodszych niż 5 lat, które pozyskały do 5 mln USD: 50% zniżki na płatny Professional lub Business, z ich pełnymi limitami, przez 24 miesiące. Każde zgłoszenie sprawdza człowiek. Po 24 miesiącach plan trwa dalej po cenie katalogowej, o nowej cenie informujemy przed pierwszą fakturą, a do tego czasu można go zmienić lub anulować."
+            "answer": "Bezpłatny Professional nic nie kosztuje. Jest dla osób prywatnych (użytek osobisty lub niekomercyjny), edukacji, projektów open source oraz organizacji poniżej 50 pracowników i poniżej 500 tys. USD przychodów i finansowania w ostatnich 12 miesiącach, w tym firm jednoosobowych (nie dla administracji publicznej). Jeden na firmę: współpracownicy dołączają do organizacji firmy, a projekty edukacyjne i open source składają wniosek dla każdego projektu. Wniosek składa się na koncie, Rediacc odpowiada w ciągu 24 godzin, a plan odnawia się co 12 miesięcy. Plan ma własne limity: do {{freePro}} maszyn, 2 użytkowników (10 dla edukacji i projektów open source), 25 repozytoriów, 500 nowych aplikacji i kopii miesięcznie i 25 GB magazynu kopii hostowanego przez Rediacc. Niektóre zatwierdzenia zaczynają się od 1 maszyny; pełne 3 pojawiają się w ciągu 14 dni. Program Startup jest dla firm młodszych niż 5 lat, które pozyskały do 5 mln USD: 50% zniżki na płatny Professional lub Business, z ich pełnymi limitami, przez 24 miesiące. Każde zgłoszenie sprawdza człowiek. Po 24 miesiącach plan trwa dalej po cenie katalogowej, o nowej cenie informujemy przed pierwszą fakturą, a do tego czasu można go zmienić lub anulować."
           },
           {
             "id": "billing",
@@ -977,7 +977,7 @@
         "points": [
           {
             "title": "Twoje aplikacje działają dalej.",
-            "body": "Przy uruchamianiu, ponownym uruchamianiu i działaniu serwera, który już masz, nie jest sprawdzane, czy jego licencja wygasła, więc koniec planu niczego nie wyłącza."
+            "body": "Przy uruchamianiu, ponownym uruchamianiu i działaniu aplikacji, którą już masz, nie jest sprawdzane, czy jej licencja wygasła, więc koniec planu niczego nie wyłącza."
           },
           {
             "title": "Twoje dane pozostają twoje.",
@@ -996,8 +996,8 @@
             "body": "Jeśli masz więcej maszyn, niż obejmuje plan bezpłatny, nowe zadania są wstrzymane na nadmiarowych maszynach, a po {{overDays}} dniach na wszystkich. To, co działa, działa nadal i można to uruchomić ponownie, a przywracanie własnych danych działa."
           }
         ],
-        "footer": "Aktywny plan jest potrzebny tylko do tworzenia i kopiowania serwerów.",
-        "resizeNote": "Zmiana rozmiaru lub powiększenie serwera wymaga aktualnej licencji repozytorium, a licencja wydana w płatnym planie pozostaje ważna przez {{days}} dni po zakończeniu planu.",
+        "footer": "Aktywny plan jest potrzebny tylko do tworzenia i kopiowania aplikacji.",
+        "resizeNote": "Zmiana rozmiaru lub powiększenie aplikacji wymaga aktualnej licencji repozytorium, a licencja wydana w płatnym planie pozostaje ważna przez {{days}} dni po zakończeniu planu.",
         "termsLink": "Jak kończą się plany, w Regulaminie"
       },
       "ui": {
@@ -1070,8 +1070,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Konfiguracje serwerów miesięcznie",
-            "tooltip": "Ile nowych konfiguracji serwerów liczy się w miesiącu kalendarzowym. Utworzenie serwera i skopiowanie istniejącego liczą się po jednej."
+            "label": "Nowe aplikacje i kopie miesięcznie",
+            "tooltip": "Ile aplikacji można utworzyć lub skopiować w miesiącu kalendarzowym. Każda nowa aplikacja i każda kopia liczy się raz."
           },
           {
             "key": "usersTeams",
@@ -1135,7 +1135,7 @@
           "users": "Użytkownicy",
           "repositories": "Repozytoria",
           "cpus": "Procesory na maszynę",
-          "setups": "Konfiguracje serwerów miesięcznie",
+          "setups": "Nowe aplikacje i kopie miesięcznie",
           "unlimited": "Bez limitu",
           "fairUse": "Uczciwe korzystanie: do {{n}} nowych licencji na sieć co {{hours}} godz.",
           "size": "Największe repozytorium",
@@ -1318,7 +1318,7 @@
             "repositories": "repozytoriów było nie więcej niż {{n}}",
             "machines": "działało nie więcej niż {{n}} maszyn",
             "cpus": "żadna maszyna nie miała więcej niż {{n}} procesorów",
-            "setups": "konfiguracji serwerów było nie więcej niż {{n}} miesięcznie",
+            "setups": "nowych aplikacji i kopii było nie więcej niż {{n}} miesięcznie",
             "usersOne": "dostępu potrzebowała tylko jedna osoba",
             "machinesOne": "działała tylko jedna maszyna"
           },
@@ -1363,7 +1363,7 @@
           "paid": "Wybierz {{plan}}",
           "apply": "Złóż wniosek"
         },
-        "example": "Przykład: {{licenses}} × licencja Professional = aplikacje: {{repositories}}, konfiguracje miesięcznie: {{setups}}.",
+        "example": "Przykład: {{licenses}} × licencja Professional = aplikacje: {{repositories}}, nowe aplikacje i kopie miesięcznie: {{setups}}.",
         "fairUse": {
           "line": "Uczciwe korzystanie: do {{n}} nowych bezpłatnych licencji na sieć co {{hours}} godz.",
           "tip": "Sieć to jeden adres IPv4 lub jeden blok IPv6 /64. Odnowienia się nie liczą, a bezpłatna licencja odnawia się bez limitu."
@@ -1432,8 +1432,8 @@
             "example": "np. aplikacja, baza danych i pliki sklepu razem"
           },
           "setups": {
-            "label": "Konfiguracje serwerów miesięcznie",
-            "tip": "Ile serwerów można utworzyć lub skopiować w miesiącu. Serwer to działająca kopia aplikacji. Każdy nowy lub skopiowany serwer liczy się raz."
+            "label": "Nowe aplikacje i kopie miesięcznie",
+            "tip": "Ile aplikacji można utworzyć lub skopiować w miesiącu. Każda nowa aplikacja i każda kopia liczy się raz."
           },
           "users": {
             "label": "Użytkownicy",
@@ -1509,7 +1509,7 @@
           },
           "grace": {
             "label": "Gdy subskrypcja wygaśnie",
-            "tip": "Działające serwery działają dalej. Termin płatności faktury to {{due}} dni; jeśli pozostanie nieopłacona, {{grace}} dni później konto wraca do planu, który był już opłacony, a jeśli takiego nie ma, do planu Free."
+            "tip": "Działające aplikacje działają dalej. Termin płatności faktury to {{due}} dni; jeśli pozostanie nieopłacona, {{grace}} dni później konto wraca do planu, który był już opłacony, a jeśli takiego nie ma, do planu Free."
           },
           "byoBackup": {
             "label": "Twój magazyn kopii",
@@ -1573,12 +1573,12 @@
           "anyS3": "Dowolny zasobnik zgodny z S3",
           "keyLocal": "Lokalne rdc i MCP",
           "checkpointFreeLicense": "Po jednej bezpłatnej licencji ({{perMachine}} na maszynę)",
-          "checkpointSetup": "Po jednej konfiguracji serwera",
+          "checkpointSetup": "Każdy liczy się jako jedna nowa aplikacja lub kopia",
           "freeProUsers": "{{n}} ({{special}} dla edukacji i projektów open source)",
           "keyEverywhere": "Konsola, agenci AI, lokalne rdc i MCP",
           "repoOwnership": "Zostaje w twojej organizacji: żadne bezpłatne konto go nie przejmie, a płatne tylko tak, jak pozwala twój poziom bezpieczeństwa.",
           "quoteDefaultPerLicense": "Określone w wycenie (domyślnie {{value}} na licencję)",
-          "setupsShared": "Każda licencja dodaje {{n}} konfiguracji serwerów miesięcznie do jednej wspólnej puli dla wszystkich twoich maszyn.",
+          "setupsShared": "Każda licencja dodaje {{n}} nowych aplikacji i kopii miesięcznie do jednej wspólnej puli dla wszystkich twoich maszyn.",
           "quoteDefault": "Określone w wycenie (domyślnie {{value}})",
           "hostedQuoteDefault": "Hostowane przez Rediacc, określone w wycenie (domyślnie {{size}})"
         },
@@ -1594,10 +1594,10 @@
           },
           "rulesLink": "Zasady bezpłatnego Professional i programu Startup"
         },
-        "hostedFootnote": "Hostowane przez Rediacc = prowadzone przez Rediacc w naszej infrastrukturze. Twoje serwery zawsze działają w twojej.",
+        "hostedFootnote": "Hostowane przez Rediacc = prowadzone przez Rediacc w naszej infrastrukturze. Twoje aplikacje zawsze działają w twojej.",
         "byoLine": "Własne serwery, GPU, magazyn kopii i klucz AI w każdym planie: Rediacc nigdy ich nie mierzy ani nie pobiera za nie opłat.",
         "freeAccounts": "Jedna bezpłatna organizacja na osobę i jeden bezpłatny Professional na firmę. Repozytorium zostaje przy organizacji, która pierwsza uzyskała dla niego licencję.",
-        "caption": "Porównanie planów Rediacc: maszyny, aplikacje, największa aplikacja, konfiguracje serwerów, użytkownicy i magazyn kopii",
+        "caption": "Porównanie planów Rediacc: maszyny, aplikacje, największa aplikacja, nowe aplikacje i kopie, użytkownicy i magazyn kopii",
         "bestForLabel": "Dla kogo",
         "bestForTip": "Komu każdy plan pasuje najlepiej. Każdy może wybrać dowolny plan, którego limity mu odpowiadają.",
         "highlight": {
@@ -1615,6 +1615,37 @@
           "community": "Otwiera rejestrację",
           "enterprise": "Otwiera formularz wyceny na tej stronie"
         }
+      },
+      "payFor": {
+        "heading": "Za co płacisz",
+        "paid": {
+          "heading": "Płacisz za",
+          "machines": "Maszyny, na których działają twoje aplikacje.",
+          "rule": "Maszyna to serwer lub maszyna wirtualna. Jedna licencja obejmuje do {{perLicense}} maszyn jednocześnie."
+        },
+        "not": {
+          "heading": "Nie płacisz za",
+          "apps": "Poszczególne aplikacje i to, jak często z nich korzystasz",
+          "copies": "Testowe kopie twoich aplikacji",
+          "people": "Więcej osób w zespole",
+          "newMachine": "Nową maszynę przez pierwsze {{newDays}} dni",
+          "backups": "Kopie zapasowe we własnym magazynie"
+        },
+        "limits": "Każdy plan ma limity, na przykład aplikacji i osób. Pokazuje je tabela powyżej.",
+        "examples": {
+          "caption": "Przykłady opłat",
+          "situation": "Twoja sytuacja",
+          "price": "Ile płacisz",
+          "solo": "1 serwer, {{apps}} małych aplikacji, {{copies}} kopii testowych, jedna osoba",
+          "team": "{{servers}} serwery, {{apps}} aplikacji, zespół {{people}}-osobowy",
+          "test": "Ten sam zespół i serwer testowy na {{days}} dni",
+          "larger": "{{servers}} serwerów na stałe",
+          "licenseOne": "1 licencja {{plan}}",
+          "licenseSame": "Nadal 1 licencja {{plan}}",
+          "licenseMany": "{{n}} licencje {{plan}}"
+        },
+        "samePrices": "Według cen z tabeli powyżej",
+        "switchedOff": "Maszyna, która jest tylko wyłączona, nadal zajmuje jedno z {{perLicense}} miejsc w licencji, dopóki nie przypadnie termin miesięcznego odnowienia dla jej aplikacji. Usuń ją na swoim koncie, a miejsce zwolni się od razu."
       },
       "machinesBand": {
         "heading": "Jedna licencja obejmuje do {{perLicense}} maszyn, wszystkie jednocześnie.",

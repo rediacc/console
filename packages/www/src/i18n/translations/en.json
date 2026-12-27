@@ -974,7 +974,7 @@
         "points": [
           {
             "title": "Your apps keep running.",
-            "body": "Starting, restarting and running a server you already have does not check whether its license has expired, so a plan ending switches nothing off."
+            "body": "Starting, restarting and running an app you already have does not check whether its license has expired, so a plan ending switches nothing off."
           },
           {
             "title": "Your data stays yours.",
@@ -993,8 +993,8 @@
             "body": "If you run more machines than the free plan covers, new work waits on the extra machines, and after {{overDays}} days on all machines. What runs keeps running and can be restarted, and restoring your own data works."
           }
         ],
-        "footer": "Only creating or copying servers needs an active plan.",
-        "resizeNote": "Resizing or expanding a server needs a current repository license, and one issued on a paid plan stays valid for {{days}} days after the plan ends.",
+        "footer": "Only creating or copying apps needs an active plan.",
+        "resizeNote": "Resizing or expanding an app needs a current repository license, and one issued on a paid plan stays valid for {{days}} days after the plan ends.",
         "termsLink": "How plans end, in the Terms"
       },
       "ui": {
@@ -1067,8 +1067,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Server setups per month",
-            "tooltip": "How many new server setups are counted in a calendar month. Creating a server or copying an existing one each counts as one."
+            "label": "App setups per month",
+            "tooltip": "How many apps can be created or copied in a calendar month. Each new app and each copy counts once."
           },
           {
             "key": "usersTeams",
@@ -1132,7 +1132,7 @@
           "users": "Users",
           "repositories": "Repositories",
           "cpus": "CPUs per machine",
-          "setups": "Server setups per month",
+          "setups": "App setups per month",
           "unlimited": "Unlimited",
           "fairUse": "Fair use: {{n}} new licenses per network every {{hours}} hours",
           "size": "Largest repository",
@@ -1315,7 +1315,7 @@
             "repositories": "you had no more than {{n}} repositories",
             "machines": "you ran no more than {{n}} machines",
             "cpus": "no machine had more than {{n}} CPUs",
-            "setups": "you ran no more than {{n}} server setups a month",
+            "setups": "you ran no more than {{n}} app setups a month",
             "usersOne": "only one person needed access",
             "machinesOne": "you ran only one machine"
           },
@@ -1429,8 +1429,8 @@
             "example": "e.g. the web shop's app, database and files together"
           },
           "setups": {
-            "label": "Server setups a month",
-            "tip": "How many servers can be created or copied each month. A server is a running copy of an app. Each new or copied server counts once."
+            "label": "App setups a month",
+            "tip": "How many apps can be created or copied each month. Each new app and each copy counts once."
           },
           "users": {
             "label": "Users",
@@ -1506,7 +1506,7 @@
           },
           "grace": {
             "label": "If a subscription lapses",
-            "tip": "Running servers keep working. An unpaid invoice is due in {{due}} days; {{grace}} days later the account goes back to the plan that was already paid for, or otherwise to the Free plan."
+            "tip": "Running apps keep working. An unpaid invoice is due in {{due}} days; {{grace}} days later the account goes back to the plan that was already paid for, or otherwise to the Free plan."
           },
           "byoBackup": {
             "label": "Your backup storage",
@@ -1570,12 +1570,12 @@
           "anyS3": "Any S3-compatible bucket",
           "keyLocal": "Local rdc and MCP",
           "checkpointFreeLicense": "One free license each ({{perMachine}} per machine)",
-          "checkpointSetup": "One server setup each",
+          "checkpointSetup": "Each counts as one new app or copy",
           "freeProUsers": "{{n}} ({{special}} for education and open-source projects)",
           "keyEverywhere": "Console, AI agents, local rdc and MCP",
           "repoOwnership": "Stays with your organization: no free account can take it over, and a paid one only as your security level allows.",
           "quoteDefaultPerLicense": "Set in your quote (default {{value}} per license)",
-          "setupsShared": "Every license adds {{n}} server setups a month to one shared allowance for all your machines.",
+          "setupsShared": "Every license adds {{n}} app setups a month to one shared allowance for all your machines.",
           "quoteDefault": "Set in your quote (default {{value}})",
           "hostedQuoteDefault": "Rediacc-hosted set in your quote (default {{size}})"
         },
@@ -1591,10 +1591,10 @@
           },
           "rulesLink": "Rules for free Professional and the Startup programme"
         },
-        "hostedFootnote": "Rediacc-hosted = operated by Rediacc on our infrastructure. Your servers always run on yours.",
+        "hostedFootnote": "Rediacc-hosted = operated by Rediacc on our infrastructure. Your apps always run on yours.",
         "byoLine": "Bring your own servers, GPU, backup storage and AI key on every plan: Rediacc never meters or charges for them.",
         "freeAccounts": "One free organization per person and one free Professional per company. A repository stays with the organization that first licensed it.",
-        "caption": "Rediacc plans compared: machines, apps, largest app, server setups, users and backup storage",
+        "caption": "Rediacc plans compared: machines, apps, largest app, app setups, users and backup storage",
         "bestForLabel": "Best for",
         "bestForTip": "Who each plan suits best. Anyone can choose any plan whose limits fit.",
         "highlight": {
@@ -1612,6 +1612,37 @@
           "community": "Opens sign-up",
           "enterprise": "Opens the quote form on this page"
         }
+      },
+      "payFor": {
+        "heading": "What you pay for",
+        "paid": {
+          "heading": "You pay for",
+          "machines": "The machines your apps run on.",
+          "rule": "A machine is a server or a virtual machine. One license covers up to {{perLicense}} machines at the same time."
+        },
+        "not": {
+          "heading": "You do not pay for",
+          "apps": "Each app, or how often you use it",
+          "copies": "Test copies of your apps",
+          "people": "More people in your team",
+          "newMachine": "A new machine in its first {{newDays}} days",
+          "backups": "Backups to your own storage"
+        },
+        "limits": "Each plan has limits, for example for apps and people. The table above shows them.",
+        "examples": {
+          "caption": "Examples of what to pay",
+          "situation": "Your situation",
+          "price": "What you pay",
+          "solo": "1 server, {{apps}} small apps, {{copies}} test copies, one person",
+          "team": "{{servers}} servers, {{apps}} apps, a team of {{people}}",
+          "test": "The same team, plus a test server for {{days}} days",
+          "larger": "{{servers}} servers that you keep",
+          "licenseOne": "1 {{plan}} license",
+          "licenseSame": "Still 1 {{plan}} license",
+          "licenseMany": "{{n}} {{plan}} licenses"
+        },
+        "samePrices": "From the prices in the table above",
+        "switchedOff": "A machine that is only switched off still takes one of the {{perLicense}} places of a license until the monthly renewal for its apps is due. Remove it in your account, and its place is free at once."
       },
       "machinesBand": {
         "heading": "One license covers {{perLicense}} machines, all at the same time.",

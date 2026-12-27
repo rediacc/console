@@ -913,7 +913,7 @@
           {
             "id": "programmes",
             "question": "Hvad er forskellen på gratis Professional og Startup-programmet?",
-            "answer": "Gratis Professional koster ingenting. Den er til privatpersoner (personlig eller ikke-kommerciel brug), uddannelse, open source og organisationer med under 50 ansatte og under 500.000 USD i omsætning og finansiering de seneste 12 måneder, også en enkeltmandsvirksomhed (ikke offentlige myndigheder). Én pr. virksomhed: Kolleger tilslutter sig virksomhedens organisation, mens uddannelses- og open source-projekter gælder pr. projekt. Du ansøger i kontoen, Rediacc svarer inden for 24 timer, og planen fornyes hver 12. måned. Planen har sine egne grænser: {{freePro}} maskiner, 2 brugere (10 for uddannelses- og open source-projekter), 25 repositories, 500 setups om måneden og 25 GB backuplager hostet af Rediacc. Nogle godkendelser starter med 1 maskine, og de fulde 3 følger inden for 14 dage. Startup-programmet er for virksomheder, der er under 5 år gamle og har rejst op til 5 mio. USD: 50 % rabat på betalt Professional eller Business, med deres fulde grænser, i 24 måneder. En medarbejder gennemgår hver ansøgning. Efter de 24 måneder fortsætter planen til listepris, med besked om den nye pris før den første faktura, og den kan ændres eller opsiges inden da."
+            "answer": "Gratis Professional koster ingenting. Den er til privatpersoner (personlig eller ikke-kommerciel brug), uddannelse, open source og organisationer med under 50 ansatte og under 500.000 USD i omsætning og finansiering de seneste 12 måneder, også en enkeltmandsvirksomhed (ikke offentlige myndigheder). Én pr. virksomhed: Kolleger tilslutter sig virksomhedens organisation, mens uddannelses- og open source-projekter gælder pr. projekt. Du ansøger i kontoen, Rediacc svarer inden for 24 timer, og planen fornyes hver 12. måned. Planen har sine egne grænser: {{freePro}} maskiner, 2 brugere (10 for uddannelses- og open source-projekter), 25 repositories, 500 nye apps og kopier om måneden og 25 GB backuplager hostet af Rediacc. Nogle godkendelser starter med 1 maskine, og de fulde 3 følger inden for 14 dage. Startup-programmet er for virksomheder, der er under 5 år gamle og har rejst op til 5 mio. USD: 50 % rabat på betalt Professional eller Business, med deres fulde grænser, i 24 måneder. En medarbejder gennemgår hver ansøgning. Efter de 24 måneder fortsætter planen til listepris, med besked om den nye pris før den første faktura, og den kan ændres eller opsiges inden da."
           },
           {
             "id": "billing",
@@ -974,7 +974,7 @@
         "points": [
           {
             "title": "Dine apps kører videre.",
-            "body": "Når du starter, genstarter eller kører en server, du allerede har, bliver det ikke tjekket, om licensen er udløbet. Der bliver altså ikke slukket for noget, når en plan slutter."
+            "body": "Når du starter, genstarter eller kører en app, du allerede har, bliver det ikke tjekket, om licensen er udløbet. Der bliver altså ikke slukket for noget, når en plan slutter."
           },
           {
             "title": "Dine data forbliver dine.",
@@ -993,8 +993,8 @@
             "body": "Kører du flere maskiner, end den gratis plan dækker, må nyt arbejde på de ekstra maskiner vente, og efter {{overDays}} dage gælder det alle maskiner. Det, der kører, kører videre og kan genstartes, og du kan gendanne dine egne data."
           }
         ],
-        "footer": "Kun oprettelse og kopiering af servere kræver en aktiv plan.",
-        "resizeNote": "At ændre størrelsen på en server eller udvide den kræver en gældende repository-licens, og en licens udstedt på en betalt plan gælder i {{days}} dage efter, at planen er slut.",
+        "footer": "Kun oprettelse og kopiering af apps kræver en aktiv plan.",
+        "resizeNote": "At ændre størrelsen på en app eller udvide den kræver en gældende repository-licens, og en licens udstedt på en betalt plan gælder i {{days}} dage efter, at planen er slut.",
         "termsLink": "Sådan slutter planer, i vilkårene"
       },
       "ui": {
@@ -1067,8 +1067,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Serversetups pr. måned",
-            "tooltip": "Hvor mange nye serversetups der tælles i en kalendermåned. At oprette en server eller kopiere en eksisterende tæller hver som ét."
+            "label": "Nye apps og kopier pr. måned",
+            "tooltip": "Hvor mange apps der kan oprettes eller kopieres i en kalendermåned. Hver ny app og hver kopi tæller én gang."
           },
           {
             "key": "usersTeams",
@@ -1132,7 +1132,7 @@
           "users": "Brugere",
           "repositories": "Repositories",
           "cpus": "CPU'er pr. maskine",
-          "setups": "Serversetups pr. måned",
+          "setups": "Nye apps og kopier pr. måned",
           "unlimited": "Ubegrænset",
           "fairUse": "Rimelig brug: {{n}} nye licenser pr. netværk hver {{hours}}. time",
           "size": "Største repository",
@@ -1315,7 +1315,7 @@
             "repositories": "du havde højst {{n}} repositories",
             "machines": "du kørte højst {{n}} maskiner",
             "cpus": "ingen maskine havde mere end {{n}} CPU'er",
-            "setups": "du kørte højst {{n}} serversetups om måneden",
+            "setups": "du oprettede højst {{n}} nye apps og kopier om måneden",
             "usersOne": "kun én person skulle have adgang",
             "machinesOne": "du kun kørte én maskine"
           },
@@ -1360,7 +1360,7 @@
           "paid": "Vælg {{plan}}",
           "apply": "Ansøg"
         },
-        "example": "Eksempel: {{licenses}} Professional-licenser = {{repositories}} apps, {{setups}} setups om måneden.",
+        "example": "Eksempel: {{licenses}} Professional-licenser = {{repositories}} apps, {{setups}} nye apps og kopier om måneden.",
         "fairUse": {
           "line": "Rimelig brug: {{n}} nye gratis licenser pr. netværk hver {{hours}}. time",
           "tip": "Et netværk er én IPv4-adresse eller ét IPv6 /64. Fornyelser tæller ikke, og en gratis licens fornyes uden grænse."
@@ -1429,8 +1429,8 @@
             "example": "f.eks. webshoppens app, database og filer tilsammen"
           },
           "setups": {
-            "label": "Serversetups pr. måned",
-            "tip": "Hvor mange servere der kan oprettes eller kopieres hver måned. En server er en kørende kopi af en app. Hver ny eller kopieret server tæller én gang."
+            "label": "Nye apps og kopier pr. måned",
+            "tip": "Hvor mange apps der kan oprettes eller kopieres hver måned. Hver ny app og hver kopi tæller én gang."
           },
           "users": {
             "label": "Brugere",
@@ -1506,7 +1506,7 @@
           },
           "grace": {
             "label": "Hvis et abonnement udløber",
-            "tip": "Kørende servere virker fortsat. En ubetalt faktura forfalder om {{due}} dage. {{grace}} dage senere går kontoen tilbage til den plan, der allerede var betalt, eller ellers til Free-planen."
+            "tip": "Kørende apps virker fortsat. En ubetalt faktura forfalder om {{due}} dage. {{grace}} dage senere går kontoen tilbage til den plan, der allerede var betalt, eller ellers til Free-planen."
           },
           "byoBackup": {
             "label": "Dit backuplager",
@@ -1570,12 +1570,12 @@
           "anyS3": "Enhver S3-kompatibel bucket",
           "keyLocal": "Lokal rdc og MCP",
           "checkpointFreeLicense": "En gratis licens hver ({{perMachine}} pr. maskine)",
-          "checkpointSetup": "Et serversetup hver",
+          "checkpointSetup": "Tæller hver som én ny app eller kopi",
           "freeProUsers": "{{n}} ({{special}} for uddannelses- og open source-projekter)",
           "keyEverywhere": "Konsol, AI-agenter, lokal rdc og MCP",
           "repoOwnership": "Bliver hos din organisation: ingen gratis konto kan overtage det, og en betalt kun, som dit sikkerhedsniveau tillader.",
           "quoteDefaultPerLicense": "Fastsat i dit tilbud (standard {{value}} pr. licens)",
-          "setupsShared": "Hver licens lægger {{n}} serversetups om måneden til én fælles kvote for alle dine maskiner.",
+          "setupsShared": "Hver licens lægger {{n}} nye apps og kopier om måneden til én fælles kvote for alle dine maskiner.",
           "quoteDefault": "Fastsat i dit tilbud (standard {{value}})",
           "hostedQuoteDefault": "Hostet af Rediacc, fastsat i dit tilbud (standard {{size}})"
         },
@@ -1591,10 +1591,10 @@
           },
           "rulesLink": "Regler for gratis Professional og Startup-programmet"
         },
-        "hostedFootnote": "Hostet af Rediacc = drevet af Rediacc på vores infrastruktur. Dine servere kører altid på din.",
+        "hostedFootnote": "Hostet af Rediacc = drevet af Rediacc på vores infrastruktur. Dine apps kører altid på din.",
         "byoLine": "Medbring dine egne servere, GPU, backuplager og AI-nøgle på alle planer: Rediacc måler dem aldrig og tager aldrig betaling for dem.",
         "freeAccounts": "Én gratis organisation pr. person og én gratis Professional pr. virksomhed. Et repository bliver hos den organisation, der først licenserede det.",
-        "caption": "Sammenligning af Rediaccs planer: maskiner, apps, største app, serversetups, brugere og backuplager",
+        "caption": "Sammenligning af Rediaccs planer: maskiner, apps, største app, nye apps og kopier, brugere og backuplager",
         "bestForLabel": "Bedst til",
         "bestForTip": "Hvem hver plan passer bedst til. Alle kan vælge enhver plan, hvis grænser passer.",
         "highlight": {
@@ -1612,6 +1612,37 @@
           "community": "Åbner tilmeldingen",
           "enterprise": "Åbner tilbudsformularen på denne side"
         }
+      },
+      "payFor": {
+        "heading": "Hvad du betaler for",
+        "paid": {
+          "heading": "Du betaler for",
+          "machines": "De maskiner, dine apps kører på.",
+          "rule": "En maskine er en server eller en virtuel maskine. Én licens dækker op til {{perLicense}} maskiner på samme tid."
+        },
+        "not": {
+          "heading": "Du betaler ikke for",
+          "apps": "Hver enkelt app, eller hvor ofte du bruger den",
+          "copies": "Testkopier af dine apps",
+          "people": "Flere personer i dit team",
+          "newMachine": "En ny maskine i de første {{newDays}} dage",
+          "backups": "Sikkerhedskopier til dit eget lager"
+        },
+        "limits": "Hver plan har grænser, for eksempel for apps og personer. Du kan se dem i tabellen ovenfor.",
+        "examples": {
+          "caption": "Eksempler på, hvad du betaler",
+          "situation": "Din situation",
+          "price": "Det betaler du",
+          "solo": "1 server, {{apps}} små apps, {{copies}} testkopier, én person",
+          "team": "{{servers}} servere, {{apps}} apps, et team på {{people}}",
+          "test": "Det samme team plus en testserver i {{days}} dage",
+          "larger": "{{servers}} servere, som du beholder permanent",
+          "licenseOne": "1 {{plan}}-licens",
+          "licenseSame": "Stadig 1 {{plan}}-licens",
+          "licenseMany": "{{n}} {{plan}}-licenser"
+        },
+        "samePrices": "Efter priserne i tabellen ovenfor",
+        "switchedOff": "En maskine, der kun er slukket, optager stadig en af de {{perLicense}} pladser på en licens, indtil den månedlige fornyelse for dens apps forfalder. Fjern den i din konto, så er pladsen ledig med det samme."
       },
       "machinesBand": {
         "heading": "Én licens dækker {{perLicense}} maskiner, alle på samme tid.",

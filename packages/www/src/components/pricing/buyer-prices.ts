@@ -5,14 +5,17 @@
  * list price is for businesses only and never gets VAT, but follows the price list of the location.
  */
 import { dateTag } from '@rediacc/shared/i18n/types';
+import { vatCents } from '@rediacc/shared/subscription/eu-vat';
 import type { LocalHint } from '@rediacc/shared/subscription/hint-rates';
 import { priceInList, serviceAmount } from '@rediacc/shared/subscription/price-lists';
 import { moneyFormatter as moneyText } from '../../utils/money';
 import {
   type BuyerMoney,
   type BuyerStore,
+  euroPriceOf,
   fillAmounts,
   moneyFormatter,
+  NO_FIGURE,
   shownCents,
   type VatView,
 } from './buyer';
@@ -80,10 +83,25 @@ export function buyerNote(
   return [total, texts.termMonthly, texts.termAnnual, texts.businessOnly].join(' ');
 }
 
+/** Several licenses as a private buyer pays them: the VAT is rounded once, on the total. */
+function privateTotal(
+  usd: number,
+  times: number,
+  view: Exclude<VatView, { state: 'net' }>,
+  paint: Paint
+): string {
+  if (view.state !== 'gross') return NO_FIGURE;
+  const each = euroPriceOf(Math.round(usd * 100), view.eur);
+  if (each === null) return NO_FIGURE;
+  const total = Math.round(each * times);
+  return paint.money.paid(total + vatCents(total, view.pct), view);
+}
+
 /**
  * One amount of a sentence. `data-usd-net`: without VAT for every buyer. `data-usd-service`: a service, which is rounded by
  * another rule than a license. `data-usd-times`: how often the amount counts, one factor for each; the unit price goes into
- * the list first and is multiplied then. `data-usd-plain`: the number alone, for a sentence that names the `{currency}`.
+ * the list first and is multiplied then, and a private buyer gets the VAT on that total, rounded once as on the quote
+ * (buyer.ts `privatePrice`). `data-usd-plain`: the number alone, for a sentence that names the `{currency}`.
  */
 function amountText(el: HTMLElement, at: number, usd: number, view: VatView, paint: Paint): string {
   const times = Number(el.dataset.usdTimes?.split(',')[at] ?? 1);
@@ -93,6 +111,9 @@ function amountText(el: HTMLElement, at: number, usd: number, view: VatView, pai
   const net: VatView = { state: 'net', list };
   if (!isService && times === 1) {
     return paint.money(Math.round(usd * 100), el.hasAttribute('data-usd-net') ? net : view);
+  }
+  if (!isService && !el.hasAttribute('data-usd-net') && view.state !== 'net') {
+    return privateTotal(usd, times, view, paint);
   }
   const unit = isService ? serviceAmount(usd, list) : priceInList(usd * 100, list) / 100;
   return paint.money.paid(Math.round(unit * times) * 100, net);
@@ -255,6 +276,9 @@ export function wirePlanPrices(scope: HTMLElement, store: BuyerStore): void {
     );
     all('[data-vat-label]').forEach((el) => {
       el.textContent = label && `, ${label}`;
+    });
+    all('[data-vat-words]').forEach((el) => {
+      el.textContent = label && ` (${label})`;
     });
     if (isWaiting) return;
     all('.pricing-tax-note').forEach((note) => {

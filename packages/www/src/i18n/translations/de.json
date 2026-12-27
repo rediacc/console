@@ -2583,7 +2583,7 @@
         "limits": {
           "cpus": "CPUs pro Maschine",
           "repositories": "Repositories insgesamt",
-          "setups": "Server-Setups pro Monat",
+          "setups": "Neue Apps und Kopien pro Monat",
           "unlimited": "Unbegrenzt",
           "fairUse": "Faire Nutzung: {{n}} neue Lizenzen pro Netzwerk alle {{hours}} Stunden",
           "size": "Größtes Repository",
@@ -2718,7 +2718,7 @@
             "repositories": "Sie höchstens {{n}} Repositories hätten",
             "machines": "Sie höchstens {{n}} Maschinen betreiben würden",
             "cpus": "keine Maschine mehr als {{n}} CPUs hätte",
-            "setups": "Sie höchstens {{n}} Server-Setups pro Monat ausführen würden",
+            "setups": "Sie höchstens {{n}} neue Apps und Kopien pro Monat anlegen würden",
             "usersOne": "nur eine Person Zugriff bräuchte",
             "machinesOne": "Sie nur eine Maschine betreiben würden"
           },
@@ -2815,7 +2815,7 @@
           "paid": "{{plan}} wählen",
           "apply": "Bewerben"
         },
-        "example": "Beispiel: {{licenses}} Professional-Lizenzen = {{repositories}} Apps, {{setups}} Setups pro Monat.",
+        "example": "Beispiel: {{licenses}} Professional-Lizenzen = {{repositories}} Apps, {{setups}} neue Apps und Kopien pro Monat.",
         "fairUse": {
           "line": "Faire Nutzung: {{n}} neue Kostenlose Lizenzen pro Netzwerk alle {{hours}} Stunden",
           "tip": "Ein Netzwerk ist eine IPv4-Adresse oder ein IPv6-/64-Präfix. Verlängerungen zählen nicht, und eine Kostenlose Lizenz lässt sich unbegrenzt verlängern."
@@ -2884,8 +2884,8 @@
             "example": "z. B. App, Datenbank und Dateien des Webshops zusammen"
           },
           "setups": {
-            "label": "Server-Setups pro Monat",
-            "tip": "Wie viele Server pro Monat erstellt oder kopiert werden können. Ein Server ist eine laufende Kopie einer App. Jeder neue oder kopierte Server zählt einmal."
+            "label": "Neue Apps und Kopien pro Monat",
+            "tip": "Wie viele Apps pro Monat erstellt oder kopiert werden können. Jede neue App und jede Kopie zählt einmal."
           },
           "users": {
             "label": "Benutzer",
@@ -2961,7 +2961,7 @@
           },
           "grace": {
             "label": "Wenn ein Abonnement ausläuft",
-            "tip": "Laufende Server arbeiten weiter. Eine unbezahlte Rechnung ist nach {{due}} Tagen fällig; {{grace}} Tage später kehrt das Konto zu dem Tarif zurück, der bereits bezahlt war, sonst zum Gratis-Tarif."
+            "tip": "Laufende Apps arbeiten weiter. Eine unbezahlte Rechnung ist nach {{due}} Tagen fällig; {{grace}} Tage später kehrt das Konto zu dem Tarif zurück, der bereits bezahlt war, sonst zum Gratis-Tarif."
           },
           "byoBackup": {
             "label": "Ihr Backup-Speicher",
@@ -3025,12 +3025,12 @@
           "anyS3": "Jeder S3-kompatible Bucket",
           "keyLocal": "Lokales rdc und MCP",
           "checkpointFreeLicense": "Je eine Kostenlose Lizenz ({{perMachine}} pro Maschine)",
-          "checkpointSetup": "Je ein Server-Setup",
+          "checkpointSetup": "Zählt je als eine neue App oder Kopie",
           "freeProUsers": "{{n}} ({{special}} für Bildungs- und Open-Source-Projekte)",
           "keyEverywhere": "Konsole, KI-Agenten, lokales rdc und MCP",
           "repoOwnership": "Bleibt bei Ihrer Organisation: Kein kostenloses Konto kann es übernehmen, ein kostenpflichtiges nur so, wie es Ihre Sicherheitsstufe erlaubt.",
           "quoteDefaultPerLicense": "Laut Ihrem Preisangebot (Standard {{value}} pro Lizenz)",
-          "setupsShared": "Jede Lizenz erhöht das gemeinsame Kontingent für alle Ihre Maschinen um {{n}} Server-Setups pro Monat.",
+          "setupsShared": "Jede Lizenz erhöht das gemeinsame Kontingent für alle Ihre Maschinen um {{n}} neue Apps und Kopien pro Monat.",
           "quoteDefault": "Laut Ihrem Preisangebot (Standard {{value}})",
           "hostedQuoteDefault": "Von Rediacc gehostet, laut Ihrem Preisangebot (Standard {{size}})"
         },
@@ -3046,10 +3046,10 @@
           },
           "rulesLink": "Regeln für das kostenlose Professional und das Startup-Programm"
         },
-        "hostedFootnote": "Von Rediacc gehostet = von Rediacc auf unserer Infrastruktur betrieben. Ihre Server laufen immer auf Ihrer.",
+        "hostedFootnote": "Von Rediacc gehostet = von Rediacc auf unserer Infrastruktur betrieben. Ihre Apps laufen immer auf Ihrer.",
         "byoLine": "Eigene Server, GPU, eigenen Backup-Speicher und KI-Schlüssel bringen Sie in jedem Tarif mit: Rediacc misst ihre Nutzung nie und berechnet nichts dafür.",
         "freeAccounts": "Eine kostenlose Organisation pro Person und ein kostenloses Professional pro Unternehmen. Ein Repository bleibt bei der Organisation, die es zuerst lizenziert hat.",
-        "caption": "Rediacc-Tarife im Vergleich: Maschinen, Apps, größte App, Server-Setups, Benutzer und Backup-Speicher",
+        "caption": "Rediacc-Tarife im Vergleich: Maschinen, Apps, größte App, neue Apps und Kopien, Benutzer und Backup-Speicher",
         "bestForLabel": "Ideal für",
         "bestForTip": "Für wen sich welcher Tarif am besten eignet. Jeder kann jeden Tarif wählen, dessen Limits passen.",
         "highlight": {
@@ -3067,6 +3067,37 @@
           "community": "Öffnet die Registrierung",
           "enterprise": "Öffnet auf dieser Seite das Formular für ein Preisangebot"
         }
+      },
+      "payFor": {
+        "heading": "Wofür Sie bezahlen",
+        "paid": {
+          "heading": "Dafür bezahlen Sie",
+          "machines": "Die Maschinen, auf denen Ihre Apps laufen.",
+          "rule": "Eine Maschine ist ein Server oder eine virtuelle Maschine. Eine Lizenz deckt bis zu {{perLicense}} Maschinen gleichzeitig ab."
+        },
+        "not": {
+          "heading": "Dafür bezahlen Sie nicht",
+          "apps": "Die einzelne App und wie oft Sie sie nutzen",
+          "copies": "Testkopien Ihrer Apps",
+          "people": "Weitere Personen in Ihrem Team",
+          "newMachine": "Eine neue Maschine in ihren ersten {{newDays}} Tagen",
+          "backups": "Backups in Ihren eigenen Speicher"
+        },
+        "limits": "Jeder Tarif hat Grenzen, zum Beispiel bei Apps und Personen. Die Tabelle oben zeigt sie.",
+        "examples": {
+          "caption": "Beispiele, was Sie bezahlen",
+          "situation": "Ihre Situation",
+          "price": "Das bezahlen Sie",
+          "solo": "1 Server, {{apps}} kleine Apps, {{copies}} Testkopien, eine Person",
+          "team": "{{servers}} Server, {{apps}} Apps, ein Team aus {{people}} Personen",
+          "test": "Dasselbe Team, dazu ein Testserver für {{days}} Tage",
+          "larger": "{{servers}} Server, die Sie dauerhaft behalten",
+          "licenseOne": "1 {{plan}}-Lizenz",
+          "licenseSame": "Weiterhin 1 {{plan}}-Lizenz",
+          "licenseMany": "{{n}} {{plan}}-Lizenzen"
+        },
+        "samePrices": "Nach den Preisen in der Tabelle oben",
+        "switchedOff": "Eine Maschine, die nur ausgeschaltet ist, belegt weiterhin einen der {{perLicense}} Plätze einer Lizenz, bis die monatliche Verlängerung für ihre Apps fällig ist. Entfernen Sie sie in Ihrem Konto, und ihr Platz ist sofort frei."
       },
       "machinesBand": {
         "heading": "Eine Lizenz deckt {{perLicense}} Maschinen ab, alle gleichzeitig.",
@@ -3200,7 +3231,7 @@
           {
             "id": "programmes",
             "question": "Was ist der Unterschied zwischen dem kostenlosen Professional und dem Startup-Programm?",
-            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen (private oder nichtkommerzielle Nutzung), Bildung, Open Source sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten, Ein-Personen-Unternehmen eingeschlossen (keine Behörden). Eines pro Unternehmen: Kolleginnen und Kollegen treten der Organisation des Unternehmens bei, während Bildungs- und Open-Source-Projekte pro Projekt beantragen. Die Berechtigung beantragen Sie in Ihrem Konto, Rediacc antwortet innerhalb von 24 Stunden, und der Tarif wird alle 12 Monate erneuert. Der Tarif hat eigene Limits: {{freePro}} Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 Setups pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Manche Freigaben beginnen mit 1 Maschine; die vollen 3 folgen innerhalb von 14 Tagen. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit deren vollen Limits, für 24 Monate. Jeder Antrag wird von einem Menschen geprüft. Nach den 24 Monaten läuft der Tarif zum Listenpreis weiter; vor der ersten Rechnung erhalten Sie eine Mitteilung mit dem neuen Preis und können den Tarif bis dahin wechseln oder kündigen."
+            "answer": "Das kostenlose Professional kostet nichts. Es richtet sich an Einzelpersonen (private oder nichtkommerzielle Nutzung), Bildung, Open Source sowie Organisationen mit weniger als 50 Beschäftigten und weniger als 500 Tsd. USD Umsatz plus Finanzierung in den letzten 12 Monaten, Ein-Personen-Unternehmen eingeschlossen (keine Behörden). Eines pro Unternehmen: Kolleginnen und Kollegen treten der Organisation des Unternehmens bei, während Bildungs- und Open-Source-Projekte pro Projekt beantragen. Die Berechtigung beantragen Sie in Ihrem Konto, Rediacc antwortet innerhalb von 24 Stunden, und der Tarif wird alle 12 Monate erneuert. Der Tarif hat eigene Limits: {{freePro}} Maschinen, 2 Benutzer (10 für Bildungs- und Open-Source-Projekte), 25 Repositories, 500 neue Apps und Kopien pro Monat und 25 GB von Rediacc gehosteter Backup-Speicher. Manche Freigaben beginnen mit 1 Maschine; die vollen 3 folgen innerhalb von 14 Tagen. Das Startup-Programm richtet sich an Unternehmen, die jünger als 5 Jahre sind und bis zu 5 Mio. USD eingeworben haben: 50 % Rabatt auf das kostenpflichtige Professional oder Business, mit deren vollen Limits, für 24 Monate. Jeder Antrag wird von einem Menschen geprüft. Nach den 24 Monaten läuft der Tarif zum Listenpreis weiter; vor der ersten Rechnung erhalten Sie eine Mitteilung mit dem neuen Preis und können den Tarif bis dahin wechseln oder kündigen."
           },
           {
             "id": "billing",
@@ -3364,8 +3395,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Server-Setups pro Monat",
-            "tooltip": "Wie viele neue Server-Setups in einem Kalendermonat gezählt werden. Das Erstellen eines Servers oder Kopieren eines bestehenden zählt jeweils als eines."
+            "label": "Neue Apps und Kopien pro Monat",
+            "tooltip": "Wie viele Apps in einem Kalendermonat erstellt oder kopiert werden können. Jede neue App und jede Kopie zählt einmal."
           },
           {
             "key": "usersTeams",
@@ -3415,7 +3446,7 @@
         "points": [
           {
             "title": "Ihre Apps laufen weiter.",
-            "body": "Beim Starten, Neustarten und Betreiben eines bestehenden Servers wird nicht geprüft, ob seine Lizenz abgelaufen ist, daher schaltet ein endender Tarif nichts ab."
+            "body": "Beim Starten, Neustarten und Betreiben einer bestehenden App wird nicht geprüft, ob ihre Lizenz abgelaufen ist, daher schaltet ein endender Tarif nichts ab."
           },
           {
             "title": "Ihre Daten bleiben Ihre.",
@@ -3434,8 +3465,8 @@
             "body": "Betreiben Sie mehr Maschinen, als der Gratis-Tarif abdeckt, wartet neue Arbeit auf den überzähligen Maschinen und nach {{overDays}} Tagen auf allen Maschinen. Was läuft, läuft weiter und lässt sich neu starten, und die Wiederherstellung Ihrer eigenen Daten geht."
           }
         ],
-        "footer": "Nur das Erstellen oder Kopieren von Servern erfordert einen aktiven Tarif.",
-        "resizeNote": "Das Vergrößern oder Erweitern eines Servers erfordert eine gültige Repository-Lizenz, und eine in einem kostenpflichtigen Tarif ausgestellte Lizenz bleibt nach dem Ende des Tarifs noch {{days}} Tage gültig.",
+        "footer": "Nur das Erstellen oder Kopieren von Apps erfordert einen aktiven Tarif.",
+        "resizeNote": "Das Vergrößern oder Erweitern einer App erfordert eine gültige Repository-Lizenz, und eine in einem kostenpflichtigen Tarif ausgestellte Lizenz bleibt nach dem Ende des Tarifs noch {{days}} Tage gültig.",
         "termsLink": "Wie Tarife enden, in den AGB",
         "heading": "Wenn Sie nicht mehr zahlen, laufen Ihre Apps weiter",
         "subtitle": "Endet ein Tarif, wechselt das Konto in den Gratis-Tarif. Nichts, was läuft, wird abgeschaltet."

@@ -916,7 +916,7 @@
           {
             "id": "programmes",
             "question": "Aký je rozdiel medzi bezplatným balíkom Professional a programom Startup?",
-            "answer": "Bezplatný Professional nestojí nič. Je určený jednotlivcom (osobné alebo nekomerčné použitie), vzdelávaniu, open source a organizáciám s menej ako 50 zamestnancami a s tržbami a financovaním spolu pod 500 tis. USD za posledných 12 mesiacov, vrátane firmy jedného človeka (nie verejná správa). Jeden na spoločnosť: kolegovia sa pridajú do organizácie spoločnosti, pri vzdelávacích a open source projektoch sa žiada za každý projekt. O oprávnenosť sa žiada v účte, Rediacc odpovie do 24 hodín a balík sa predlžuje každých 12 mesiacov. Balík má vlastné limity: počet strojov {{freePro}}, 2 používatelia (10 pri vzdelávacích a open source projektoch), 25 repozitárov, 500 nových serverov mesačne a 25 GB úložiska záloh hosťovaného v Rediacc. Niektoré schválenia začínajú s 1 strojom, plné 3 nasledujú do 14 dní. Program Startup je pre spoločnosti mladšie ako 5 rokov, ktoré získali najviac 5 miliónov USD: 50 % zľava na platený Professional alebo Business s ich plnými limitmi, na 24 mesiacov. Každú žiadosť posudzuje človek. Po 24 mesiacoch balík pokračuje za cenníkovú cenu, o novej cene dostanete oznámenie pred prvou faktúrou a dovtedy ho môžete zmeniť alebo vypovedať."
+            "answer": "Bezplatný Professional nestojí nič. Je určený jednotlivcom (osobné alebo nekomerčné použitie), vzdelávaniu, open source a organizáciám s menej ako 50 zamestnancami a s tržbami a financovaním spolu pod 500 tis. USD za posledných 12 mesiacov, vrátane firmy jedného človeka (nie verejná správa). Jeden na spoločnosť: kolegovia sa pridajú do organizácie spoločnosti, pri vzdelávacích a open source projektoch sa žiada za každý projekt. O oprávnenosť sa žiada v účte, Rediacc odpovie do 24 hodín a balík sa predlžuje každých 12 mesiacov. Balík má vlastné limity: počet strojov {{freePro}}, 2 používatelia (10 pri vzdelávacích a open source projektoch), 25 repozitárov, 500 nových aplikácií a kópií mesačne a 25 GB úložiska záloh hosťovaného v Rediacc. Niektoré schválenia začínajú s 1 strojom, plné 3 nasledujú do 14 dní. Program Startup je pre spoločnosti mladšie ako 5 rokov, ktoré získali najviac 5 miliónov USD: 50 % zľava na platený Professional alebo Business s ich plnými limitmi, na 24 mesiacov. Každú žiadosť posudzuje človek. Po 24 mesiacoch balík pokračuje za cenníkovú cenu, o novej cene dostanete oznámenie pred prvou faktúrou a dovtedy ho môžete zmeniť alebo vypovedať."
           },
           {
             "id": "billing",
@@ -977,7 +977,7 @@
         "points": [
           {
             "title": "Vaše aplikácie bežia ďalej.",
-            "body": "Pri spustení, reštarte ani prevádzke servera, ktorý už máte, sa nekontroluje, či mu vypršala licencia, takže koniec balíka nič nevypne."
+            "body": "Pri spustení, reštarte ani prevádzke aplikácie, ktorú už máte, sa nekontroluje, či jej vypršala licencia, takže koniec balíka nič nevypne."
           },
           {
             "title": "Vaše údaje zostávajú vaše.",
@@ -996,8 +996,8 @@
             "body": "Ak prevádzkujete viac strojov, než pokrýva bezplatný balík, nová práca čaká na nadbytočných strojoch a po {{overDays}} dňoch na všetkých. To, čo beží, beží ďalej a dá sa reštartovať a obnovenie vlastných údajov funguje."
           }
         ],
-        "footer": "Aktívny balík je potrebný len na vytváranie alebo kopírovanie serverov.",
-        "resizeNote": "Zmena veľkosti alebo rozšírenie servera vyžaduje platnú licenciu repozitára. Licencia vydaná v platenom balíku platí ešte {{days}} dní po skončení balíka.",
+        "footer": "Aktívny balík je potrebný len na vytváranie alebo kopírovanie aplikácií.",
+        "resizeNote": "Zmena veľkosti alebo rozšírenie aplikácie vyžaduje platnú licenciu repozitára. Licencia vydaná v platenom balíku platí ešte {{days}} dní po skončení balíka.",
         "termsLink": "Ako balíky končia, v Obchodných podmienkach"
       },
       "ui": {
@@ -1070,8 +1070,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Nové servery za mesiac",
-            "tooltip": "Koľko nových serverov sa započíta v kalendárnom mesiaci. Vytvorenie servera aj skopírovanie existujúceho sa počíta ako jeden."
+            "label": "Nové aplikácie a kópie za mesiac",
+            "tooltip": "Koľko aplikácií sa dá vytvoriť alebo skopírovať za kalendárny mesiac. Každá nová aplikácia a každá kópia sa počíta raz."
           },
           {
             "key": "usersTeams",
@@ -1135,7 +1135,7 @@
           "users": "Používatelia",
           "repositories": "Repozitáre",
           "cpus": "CPU na stroj",
-          "setups": "Nové servery za mesiac",
+          "setups": "Nové aplikácie a kópie za mesiac",
           "unlimited": "Neobmedzene",
           "fairUse": "Férové používanie: {{n}} nových licencií na sieť každých {{hours}} hodín",
           "size": "Najväčší repozitár",
@@ -1318,7 +1318,7 @@
             "repositories": "ak by počet vašich repozitárov neprekročil {{n}}",
             "machines": "ak by počet prevádzkovaných strojov neprekročil {{n}}",
             "cpus": "ak by žiadny stroj nemal viac CPU ako {{n}}",
-            "setups": "ak by počet nových serverov za mesiac neprekročil {{n}}",
+            "setups": "ak by počet nových aplikácií a kópií za mesiac neprekročil {{n}}",
             "usersOne": "ak by prístup potrebovala iba jedna osoba",
             "machinesOne": "ak by ste prevádzkovali iba jeden stroj"
           },
@@ -1363,7 +1363,7 @@
           "paid": "Vybrať {{plan}}",
           "apply": "Požiadať"
         },
-        "example": "Príklad: {{licenses}} × licencia Professional = {{repositories}} aplikácií a {{setups}} nových serverov mesačne.",
+        "example": "Príklad: {{licenses}} × licencia Professional = {{repositories}} aplikácií a {{setups}} nových aplikácií a kópií mesačne.",
         "fairUse": {
           "line": "Férové používanie: {{n}} nových bezplatných licencií na sieť každých {{hours}} hodín",
           "tip": "Sieť je jedna adresa IPv4 alebo jeden rozsah IPv6 /64. Predĺženia sa nepočítajú a bezplatná licencia sa predlžuje bez obmedzenia."
@@ -1432,8 +1432,8 @@
             "example": "napr. aplikácia, databáza a súbory obchodu spolu"
           },
           "setups": {
-            "label": "Nové servery za mesiac",
-            "tip": "Koľko serverov sa dá každý mesiac vytvoriť alebo skopírovať. Server je bežiaca kópia aplikácie. Každý nový alebo skopírovaný server sa počíta raz."
+            "label": "Nové aplikácie a kópie za mesiac",
+            "tip": "Koľko aplikácií sa dá každý mesiac vytvoriť alebo skopírovať. Každá nová aplikácia a každá kópia sa počíta raz."
           },
           "users": {
             "label": "Používatelia",
@@ -1509,7 +1509,7 @@
           },
           "grace": {
             "label": "Ak predplatné vyprší",
-            "tip": "Bežiace servery fungujú ďalej. Neuhradená faktúra je splatná do {{due}} dní. O {{grace}} dní neskôr sa účet vráti na balík, ktorý už bol zaplatený, inak na balík Free."
+            "tip": "Bežiace aplikácie fungujú ďalej. Neuhradená faktúra je splatná do {{due}} dní. O {{grace}} dní neskôr sa účet vráti na balík, ktorý už bol zaplatený, inak na balík Free."
           },
           "byoBackup": {
             "label": "Vaše úložisko záloh",
@@ -1573,12 +1573,12 @@
           "anyS3": "Akýkoľvek bucket kompatibilný s S3",
           "keyLocal": "Lokálne rdc a MCP",
           "checkpointFreeLicense": "Každý jedna bezplatná licencia ({{perMachine}} na stroj)",
-          "checkpointSetup": "Každý sa počíta ako jeden nový server",
+          "checkpointSetup": "Každý sa počíta ako jedna nová aplikácia alebo kópia",
           "freeProUsers": "{{n}} ({{special}} pre vzdelávacie a open source projekty)",
           "keyEverywhere": "Konzola, AI agenti, lokálne rdc a MCP",
           "repoOwnership": "Zostáva vašej organizácii: bezplatný účet ho nemôže prevziať a platený len tak, ako dovoľuje vaša úroveň zabezpečenia.",
           "quoteDefaultPerLicense": "Určené v cenovej ponuke (predvolene {{value}} na licenciu)",
-          "setupsShared": "Každá licencia pridáva {{n}} nových serverov mesačne do jedného spoločného limitu pre všetky vaše stroje.",
+          "setupsShared": "Každá licencia pridáva {{n}} nových aplikácií a kópií mesačne do jedného spoločného limitu pre všetky vaše stroje.",
           "quoteDefault": "Určené v cenovej ponuke (predvolene {{value}})",
           "hostedQuoteDefault": "Hosťované v Rediacc, určené v cenovej ponuke (predvolene {{size}})"
         },
@@ -1594,10 +1594,10 @@
           },
           "rulesLink": "Pravidlá bezplatného balíka Professional a programu Startup"
         },
-        "hostedFootnote": "Hosťované v Rediacc = prevádzkuje Rediacc na našej infraštruktúre. Vaše servery bežia vždy na vašej.",
+        "hostedFootnote": "Hosťované v Rediacc = prevádzkuje Rediacc na našej infraštruktúre. Vaše aplikácie bežia vždy na vašej.",
         "byoLine": "Vlastné servery, GPU, úložisko záloh a kľúč k AI môžete priniesť v každom balíku: Rediacc ich nikdy nemeria ani neúčtuje.",
         "freeAccounts": "Jedna bezplatná organizácia na osobu a jeden bezplatný Professional na spoločnosť. Repozitár zostáva organizácii, ktorá ho licencovala ako prvá.",
-        "caption": "Porovnanie balíkov Rediacc: stroje, aplikácie, najväčšia aplikácia, nové servery, používatelia a úložisko záloh",
+        "caption": "Porovnanie balíkov Rediacc: stroje, aplikácie, najväčšia aplikácia, nové aplikácie a kópie, používatelia a úložisko záloh",
         "bestForLabel": "Pre koho",
         "bestForTip": "Komu sa ktorý balík hodí najviac. Ktokoľvek si môže vybrať ktorýkoľvek balík, ktorého limity mu stačia.",
         "highlight": {
@@ -1615,6 +1615,37 @@
           "community": "Otvorí registráciu",
           "enterprise": "Otvorí na tejto stránke formulár na cenovú ponuku"
         }
+      },
+      "payFor": {
+        "heading": "Za čo platíte",
+        "paid": {
+          "heading": "Platíte za",
+          "machines": "Stroje, na ktorých bežia vaše aplikácie.",
+          "rule": "Stroj je server alebo virtuálny stroj. Jedna licencia pokrýva najviac {{perLicense}} strojov naraz."
+        },
+        "not": {
+          "heading": "Neplatíte za",
+          "apps": "Jednotlivé aplikácie ani to, ako často ich používate",
+          "copies": "Testovacie kópie vašich aplikácií",
+          "people": "Ďalších ľudí v tíme",
+          "newMachine": "Nový stroj počas prvých {{newDays}} dní",
+          "backups": "Zálohy do vlastného úložiska"
+        },
+        "limits": "Každý balík má limity, napríklad na aplikácie a ľudí. Nájdete ich v tabuľke vyššie.",
+        "examples": {
+          "caption": "Príklady platieb",
+          "situation": "Vaša situácia",
+          "price": "Koľko platíte",
+          "solo": "1 server, {{apps}} malých aplikácií, {{copies}} testovacích kópií, jeden človek",
+          "team": "{{servers}} servery, {{apps}} aplikácií, tím s {{people}} ľuďmi",
+          "test": "Ten istý tím a testovací server na {{days}} dní",
+          "larger": "{{servers}} serverov natrvalo",
+          "licenseOne": "1 licencia {{plan}}",
+          "licenseSame": "Stále 1 licencia {{plan}}",
+          "licenseMany": "{{n}} licencie {{plan}}"
+        },
+        "samePrices": "Podľa cien v tabuľke vyššie",
+        "switchedOff": "Stroj, ktorý je len vypnutý, stále zaberá jedno z {{perLicense}} miest v licencii, kým nenastane termín mesačného predĺženia pre jeho aplikácie. Odstráňte ho vo svojom účte a jeho miesto sa hneď uvoľní."
       },
       "machinesBand": {
         "heading": "Jedna licencia pokrýva {{perLicense}} strojov, všetky naraz.",

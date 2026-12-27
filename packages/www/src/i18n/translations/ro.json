@@ -916,7 +916,7 @@
           {
             "id": "programmes",
             "question": "Care este diferența dintre Professional gratuit și programul Startup?",
-            "answer": "Professional gratuit nu costă nimic. Este pentru persoane fizice (uz personal sau necomercial), educație, proiecte open source și organizații cu mai puțin de 50 de angajați și sub 500.000 USD venituri și finanțare în ultimele 12 luni, inclusiv firme cu o singură persoană (nu instituții publice). Câte unul pentru fiecare companie: colegii se alătură organizației companiei, iar proiectele educaționale și open source aplică pentru fiecare proiect. Eligibilitatea se solicită din cont, Rediacc răspunde în cel mult 24 de ore, iar planul se reînnoiește la fiecare 12 luni. Planul are limite proprii: {{freePro}} sisteme, 2 utilizatori (10 pentru proiecte educaționale și open source), 25 de depozite, 500 de configurări pe lună și 25 GB de stocare de backup găzduită de Rediacc. Unele aprobări încep cu 1 sistem; limita completă de 3 urmează în cel mult 14 zile. Programul Startup este pentru companii cu vechime sub 5 ani și cel mult 5 milioane de USD atrase: 50% reducere la planurile plătite Professional sau Business, cu limitele lor complete, timp de 24 de luni. Fiecare cerere este analizată de o persoană. După cele 24 de luni, planul continuă la prețul de listă, cu anunțarea noului preț înainte de prima factură, și poate fi modificat sau anulat înainte de aceasta."
+            "answer": "Professional gratuit nu costă nimic. Este pentru persoane fizice (uz personal sau necomercial), educație, proiecte open source și organizații cu mai puțin de 50 de angajați și sub 500.000 USD venituri și finanțare în ultimele 12 luni, inclusiv firme cu o singură persoană (nu instituții publice). Câte unul pentru fiecare companie: colegii se alătură organizației companiei, iar proiectele educaționale și open source aplică pentru fiecare proiect. Eligibilitatea se solicită din cont, Rediacc răspunde în cel mult 24 de ore, iar planul se reînnoiește la fiecare 12 luni. Planul are limite proprii: {{freePro}} sisteme, 2 utilizatori (10 pentru proiecte educaționale și open source), 25 de depozite, 500 de creări și copieri de aplicații pe lună și 25 GB de stocare de backup găzduită de Rediacc. Unele aprobări încep cu 1 sistem; limita completă de 3 urmează în cel mult 14 zile. Programul Startup este pentru companii cu vechime sub 5 ani și cel mult 5 milioane de USD atrase: 50% reducere la planurile plătite Professional sau Business, cu limitele lor complete, timp de 24 de luni. Fiecare cerere este analizată de o persoană. După cele 24 de luni, planul continuă la prețul de listă, cu anunțarea noului preț înainte de prima factură, și poate fi modificat sau anulat înainte de aceasta."
           },
           {
             "id": "billing",
@@ -977,7 +977,7 @@
         "points": [
           {
             "title": "Aplicațiile rulează în continuare.",
-            "body": "Pornirea, repornirea și rularea unui server pe care îl aveți deja nu verifică dacă licența lui a expirat, așa că încheierea unui plan nu oprește nimic."
+            "body": "Pornirea, repornirea și rularea unei aplicații pe care o aveți deja nu verifică dacă licența ei a expirat, așa că încheierea unui plan nu oprește nimic."
           },
           {
             "title": "Datele rămân ale dumneavoastră.",
@@ -996,8 +996,8 @@
             "body": "Dacă folosiți mai multe sisteme decât acoperă planul gratuit, operațiile noi așteaptă pe sistemele în plus, iar după {{overDays}} de zile pe toate sistemele. Ce rulează continuă să ruleze și poate fi repornit, iar restaurarea propriilor date funcționează."
           }
         ],
-        "footer": "Doar crearea sau copierea serverelor necesită un plan activ.",
-        "resizeNote": "Redimensionarea sau extinderea unui server necesită o licență de depozit valabilă, iar una emisă pe un plan plătit rămâne valabilă {{days}} de zile după încheierea planului.",
+        "footer": "Doar crearea sau copierea aplicațiilor necesită un plan activ.",
+        "resizeNote": "Redimensionarea sau extinderea unei aplicații necesită o licență de depozit valabilă, iar una emisă pe un plan plătit rămâne valabilă {{days}} de zile după încheierea planului.",
         "termsLink": "Cum se încheie planurile, în Termeni"
       },
       "ui": {
@@ -1070,8 +1070,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Configurări de server pe lună",
-            "tooltip": "Câte configurări noi de server se numără într-o lună calendaristică. Crearea unui server sau copierea unuia existent se numără fiecare ca una."
+            "label": "Creări și copieri de aplicații pe lună",
+            "tooltip": "Câte aplicații pot fi create sau copiate într-o lună calendaristică. Fiecare aplicație nouă și fiecare copie se numără o dată."
           },
           {
             "key": "usersTeams",
@@ -1135,7 +1135,7 @@
           "users": "Utilizatori",
           "repositories": "Depozite",
           "cpus": "Procesoare pe sistem",
-          "setups": "Configurări de server pe lună",
+          "setups": "Creări și copieri de aplicații pe lună",
           "unlimited": "Nelimitat",
           "fairUse": "Utilizare rezonabilă: {{n}} licențe noi pe rețea la fiecare {{hours}} de ore",
           "size": "Cel mai mare depozit",
@@ -1318,7 +1318,7 @@
             "repositories": "ați avea cel mult {{n}} depozite",
             "machines": "ați folosi cel mult {{n}} sisteme",
             "cpus": "niciun sistem nu ar avea mai mult de {{n}} procesoare",
-            "setups": "ați face cel mult {{n}} configurări de server pe lună",
+            "setups": "ați face cel mult {{n}} de creări și copieri de aplicații pe lună",
             "usersOne": "ar avea nevoie de acces o singură persoană",
             "machinesOne": "ați folosi un singur sistem"
           },
@@ -1363,7 +1363,7 @@
           "paid": "Alegeți {{plan}}",
           "apply": "Aplicați"
         },
-        "example": "Exemplu: {{licenses}} licențe Professional = {{repositories}} aplicații, {{setups}} configurări pe lună.",
+        "example": "Exemplu: {{licenses}} licențe Professional = {{repositories}} aplicații, {{setups}} de creări și copieri de aplicații pe lună.",
         "fairUse": {
           "line": "Utilizare rezonabilă: {{n}} licențe gratuite noi pe rețea la fiecare {{hours}} de ore",
           "tip": "O rețea înseamnă o adresă IPv4 sau un bloc IPv6 /64. Reînnoirile nu se numără, iar o licență gratuită se reînnoiește fără limită."
@@ -1432,8 +1432,8 @@
             "example": "de ex. aplicația, baza de date și fișierele magazinului online la un loc"
           },
           "setups": {
-            "label": "Configurări de server pe lună",
-            "tip": "Câte servere pot fi create sau copiate în fiecare lună. Un server este o copie în funcțiune a unei aplicații. Fiecare server nou sau copiat se numără o dată."
+            "label": "Creări și copieri de aplicații pe lună",
+            "tip": "Câte aplicații pot fi create sau copiate în fiecare lună. Fiecare aplicație nouă și fiecare copie se numără o dată."
           },
           "users": {
             "label": "Utilizatori",
@@ -1509,7 +1509,7 @@
           },
           "grace": {
             "label": "Dacă un abonament expiră",
-            "tip": "Serverele pornite funcționează în continuare. O factură neplătită are scadența în {{due}} zile; după încă {{grace}} zile, contul revine la planul deja plătit sau, altfel, la planul Free."
+            "tip": "Aplicațiile pornite funcționează în continuare. O factură neplătită are scadența în {{due}} zile; după încă {{grace}} zile, contul revine la planul deja plătit sau, altfel, la planul Free."
           },
           "byoBackup": {
             "label": "Stocarea dumneavoastră de backup",
@@ -1573,12 +1573,12 @@
           "anyS3": "Orice bucket compatibil S3",
           "keyLocal": "rdc local și MCP",
           "checkpointFreeLicense": "Câte o licență gratuită ({{perMachine}} pe sistem)",
-          "checkpointSetup": "Câte o configurare de server",
+          "checkpointSetup": "Fiecare contează ca o creare sau copiere de aplicație",
           "freeProUsers": "{{n}} ({{special}} pentru proiecte educaționale și open source)",
           "keyEverywhere": "Consolă, agenți AI, rdc local și MCP",
           "repoOwnership": "Rămâne la organizația dumneavoastră: niciun cont gratuit nu îl poate prelua, iar unul plătit doar cât permite nivelul dumneavoastră de securitate.",
           "quoteDefaultPerLicense": "Stabilite în oferta de preț (implicit {{value}} pe licență)",
-          "setupsShared": "Fiecare licență adaugă {{n}} de configurări de server pe lună la o singură cotă, comună pentru toate sistemele dumneavoastră.",
+          "setupsShared": "Fiecare licență adaugă {{n}} de creări și copieri de aplicații pe lună la o singură cotă, comună pentru toate sistemele dumneavoastră.",
           "quoteDefault": "Stabilit în oferta de preț (implicit {{value}})",
           "hostedQuoteDefault": "Stocarea găzduită de Rediacc se stabilește în oferta de preț (implicit {{size}})"
         },
@@ -1594,10 +1594,10 @@
           },
           "rulesLink": "Regulile pentru Professional gratuit și programul Startup"
         },
-        "hostedFootnote": "Găzduit de Rediacc = operat de Rediacc pe infrastructura noastră. Serverele dumneavoastră rulează întotdeauna pe a dumneavoastră.",
+        "hostedFootnote": "Găzduit de Rediacc = operat de Rediacc pe infrastructura noastră. Aplicațiile dumneavoastră rulează întotdeauna pe a dumneavoastră.",
         "byoLine": "Aduceți propriile servere, GPU, stocare de backup și cheie AI în orice plan: Rediacc nu le măsoară și nu le taxează niciodată.",
         "freeAccounts": "O organizație gratuită pentru fiecare persoană și un Professional gratuit pentru fiecare companie. Un depozit rămâne la organizația care l-a licențiat prima.",
-        "caption": "Comparația planurilor Rediacc: sisteme, aplicații, cea mai mare aplicație, configurări de server, utilizatori și stocare de backup",
+        "caption": "Comparația planurilor Rediacc: sisteme, aplicații, cea mai mare aplicație, creări și copieri de aplicații, utilizatori și stocare de backup",
         "bestForLabel": "Potrivit pentru",
         "bestForTip": "Cui i se potrivește cel mai bine fiecare plan. Oricine poate alege orice plan ale cărui limite îi ajung.",
         "highlight": {
@@ -1615,6 +1615,37 @@
           "community": "Deschide crearea contului",
           "enterprise": "Deschide formularul pentru oferta de preț de pe această pagină"
         }
+      },
+      "payFor": {
+        "heading": "Pentru ce plătiți",
+        "paid": {
+          "heading": "Plătiți pentru",
+          "machines": "Sistemele pe care rulează aplicațiile dumneavoastră.",
+          "rule": "Un sistem este un server sau o mașină virtuală. O licență acoperă până la {{perLicense}} sisteme în același timp."
+        },
+        "not": {
+          "heading": "Nu plătiți pentru",
+          "apps": "Fiecare aplicație sau frecvența cu care o folosiți",
+          "copies": "Copiile de test ale aplicațiilor dumneavoastră",
+          "people": "Persoanele în plus din echipa dumneavoastră",
+          "newMachine": "Un sistem nou în primele {{newDays}} zile",
+          "backups": "Backupurile în propria stocare"
+        },
+        "limits": "Fiecare plan are limite, de exemplu pentru aplicații și persoane. Tabelul de mai sus le arată.",
+        "examples": {
+          "caption": "Exemple de sume de plată",
+          "situation": "Situația dumneavoastră",
+          "price": "Cât plătiți",
+          "solo": "1 server, {{apps}} aplicații mici, {{copies}} copii de test, o singură persoană",
+          "team": "{{servers}} servere, {{apps}} de aplicații, o echipă de {{people}} persoane",
+          "test": "Aceeași echipă, plus un server de test pentru {{days}} zile",
+          "larger": "{{servers}} servere pe care le păstrați permanent",
+          "licenseOne": "1 licență {{plan}}",
+          "licenseSame": "Tot 1 licență {{plan}}",
+          "licenseMany": "{{n}} licențe {{plan}}"
+        },
+        "samePrices": "Pe baza prețurilor din tabelul de mai sus",
+        "switchedOff": "Un sistem care este doar oprit ocupă în continuare unul dintre cele {{perLicense}} locuri ale unei licențe până la scadența reînnoirii lunare pentru aplicațiile lui. Eliminați-l din cont, iar locul lui se eliberează imediat."
       },
       "machinesBand": {
         "heading": "O licență acoperă {{perLicense}} sisteme, toate în același timp.",

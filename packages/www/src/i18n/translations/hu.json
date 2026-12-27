@@ -916,7 +916,7 @@
           {
             "id": "programmes",
             "question": "Mi a különbség az ingyenes Professional és a Startup program között?",
-            "answer": "Az ingyenes Professional nem kerül semmibe. Magánszemélyeknek (személyes vagy nem kereskedelmi célra), oktatásnak, nyílt forráskódú projekteknek és olyan szervezeteknek szól, amelyek 50 főnél kisebbek, és amelyek bevétele és bevont tőkéje együtt az elmúlt 12 hónapban 500 ezer USD alatt volt, az egyszemélyes vállalkozást is beleértve (kormányzati szervezet nem). Cégenként egy: a kollégák a cég szervezetéhez csatlakoznak, az oktatási és nyílt forráskódú projektek pedig projektenként jelentkeznek. A jogosultságot a fiókban kell kérni, a Rediacc 24 órán belül válaszol, és a csomagot 12 havonta kell megújítani. A csomagnak saját korlátai vannak: {{freePro}} gép, 2 felhasználó (oktatási és nyílt forráskódú projekteknél 10), 25 adattár, havi 500 kiszolgáló-létrehozás és 25 GB Rediacc által üzemeltetett mentési tárhely. Egyes jóváhagyások 1 géppel indulnak; a teljes 3 gép 14 napon belül következik. A Startup program az 5 évnél fiatalabb, legfeljebb 5 millió USD tőkét bevont cégeknek szól: 50% kedvezmény a fizetős Professional vagy Business csomagra, azok teljes korlátaival, 24 hónapig. Minden jelentkezést ember bírál el. A 24 hónap után a csomag listaáron folytatódik, az új árról az első számla előtt értesítjük, és addig módosítható vagy felmondható."
+            "answer": "Az ingyenes Professional nem kerül semmibe. Magánszemélyeknek (személyes vagy nem kereskedelmi célra), oktatásnak, nyílt forráskódú projekteknek és olyan szervezeteknek szól, amelyek 50 főnél kisebbek, és amelyek bevétele és bevont tőkéje együtt az elmúlt 12 hónapban 500 ezer USD alatt volt, az egyszemélyes vállalkozást is beleértve (kormányzati szervezet nem). Cégenként egy: a kollégák a cég szervezetéhez csatlakoznak, az oktatási és nyílt forráskódú projektek pedig projektenként jelentkeznek. A jogosultságot a fiókban kell kérni, a Rediacc 24 órán belül válaszol, és a csomagot 12 havonta kell megújítani. A csomagnak saját korlátai vannak: {{freePro}} gép, 2 felhasználó (oktatási és nyílt forráskódú projekteknél 10), 25 adattár, havi 500 új alkalmazás vagy másolat és 25 GB Rediacc által üzemeltetett mentési tárhely. Egyes jóváhagyások 1 géppel indulnak; a teljes 3 gép 14 napon belül következik. A Startup program az 5 évnél fiatalabb, legfeljebb 5 millió USD tőkét bevont cégeknek szól: 50% kedvezmény a fizetős Professional vagy Business csomagra, azok teljes korlátaival, 24 hónapig. Minden jelentkezést ember bírál el. A 24 hónap után a csomag listaáron folytatódik, az új árról az első számla előtt értesítjük, és addig módosítható vagy felmondható."
           },
           {
             "id": "billing",
@@ -977,7 +977,7 @@
         "points": [
           {
             "title": "Az alkalmazásai tovább futnak.",
-            "body": "A meglévő kiszolgáló indítása, újraindítása és futtatása nem ellenőrzi, hogy lejárt-e a licence, így a csomag megszűnése semmit sem kapcsol le."
+            "body": "A meglévő alkalmazás indítása, újraindítása és futtatása nem ellenőrzi, hogy lejárt-e a licence, így a csomag megszűnése semmit sem kapcsol le."
           },
           {
             "title": "Az adatai az Önéi maradnak.",
@@ -996,8 +996,8 @@
             "body": "Ha több gépet futtat, mint amennyit az ingyenes csomag lefed, az új műveletek a többletgépeken várakoznak, {{overDays}} nap elteltével pedig minden gépen. Ami fut, tovább fut és újraindítható, a saját adatai visszaállítása pedig működik."
           }
         ],
-        "footer": "Csak a kiszolgálók létrehozásához vagy másolásához kell aktív csomag.",
-        "resizeNote": "A kiszolgáló átméretezéséhez vagy bővítéséhez érvényes adattárlicenc kell, és a fizetős csomagon kiadott licenc a csomag lejárta után még {{days}} napig érvényes.",
+        "footer": "Csak az alkalmazások létrehozásához vagy másolásához kell aktív csomag.",
+        "resizeNote": "Az alkalmazás átméretezéséhez vagy bővítéséhez érvényes adattárlicenc kell, és a fizetős csomagon kiadott licenc a csomag lejárta után még {{days}} napig érvényes.",
         "termsLink": "A csomagok megszűnése a Szerződési Feltételekben"
       },
       "ui": {
@@ -1070,8 +1070,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Kiszolgáló-létrehozások havonta",
-            "tooltip": "Hány kiszolgáló-létrehozás számít egy naptári hónapban. Egy új kiszolgáló létrehozása vagy egy meglévő lemásolása egynek számít."
+            "label": "Új alkalmazások és másolatok havonta",
+            "tooltip": "Hány alkalmazás hozható létre vagy másolható egy naptári hónapban. Minden új alkalmazás és minden másolat egyszer számít."
           },
           {
             "key": "usersTeams",
@@ -1135,7 +1135,7 @@
           "users": "Felhasználók",
           "repositories": "Adattárak",
           "cpus": "CPU gépenként",
-          "setups": "Kiszolgáló-létrehozások havonta",
+          "setups": "Új alkalmazások és másolatok havonta",
           "unlimited": "Korlátlan",
           "fairUse": "Méltányos használat: hálózatonként {{n}} új licenc {{hours}} óránként",
           "size": "Legnagyobb adattár",
@@ -1318,7 +1318,7 @@
             "repositories": "legfeljebb {{n}} adattára lenne",
             "machines": "legfeljebb {{n}} gépet futtatna",
             "cpus": "egyik gépben sem lenne több, mint {{n}} CPU",
-            "setups": "havonta legfeljebb {{n}} kiszolgálót hozna létre",
+            "setups": "havonta legfeljebb {{n}} új alkalmazást vagy másolatot készítene",
             "usersOne": "csak egy embernek kellene hozzáférés",
             "machinesOne": "csak egy gépet futtatna"
           },
@@ -1363,7 +1363,7 @@
           "paid": "{{plan}} választása",
           "apply": "Jelentkezés"
         },
-        "example": "Példa: {{licenses}} Professional licenc = {{repositories}} alkalmazás, havi {{setups}} kiszolgáló-létrehozás.",
+        "example": "Példa: {{licenses}} Professional licenc = {{repositories}} alkalmazás, havi {{setups}} új alkalmazás vagy másolat.",
         "fairUse": {
           "line": "Méltányos használat: hálózatonként {{n}} új ingyenes licenc {{hours}} óránként",
           "tip": "Egy hálózat egy IPv4-cím vagy egy IPv6 /64. A megújítások nem számítanak, és az ingyenes licenc korlátlanul megújul."
@@ -1432,8 +1432,8 @@
             "example": "pl. a webáruház alkalmazása, adatbázisa és fájljai együtt"
           },
           "setups": {
-            "label": "Kiszolgáló-létrehozások havonta",
-            "tip": "Hány kiszolgáló hozható létre vagy másolható havonta. A kiszolgáló egy alkalmazás futó példánya. Minden új vagy lemásolt kiszolgáló egyszer számít."
+            "label": "Új alkalmazások és másolatok havonta",
+            "tip": "Hány alkalmazás hozható létre vagy másolható havonta. Minden új alkalmazás és minden másolat egyszer számít."
           },
           "users": {
             "label": "Felhasználók",
@@ -1509,7 +1509,7 @@
           },
           "grace": {
             "label": "Ha az előfizetés lejár",
-            "tip": "A futó kiszolgálók tovább működnek. A kifizetetlen számla {{due}} napon belül esedékes; {{grace}} nappal később a fiók visszaáll a már kifizetett csomagra, ennek hiányában a Free csomagra."
+            "tip": "A futó alkalmazások tovább működnek. A kifizetetlen számla {{due}} napon belül esedékes; {{grace}} nappal később a fiók visszaáll a már kifizetett csomagra, ennek hiányában a Free csomagra."
           },
           "byoBackup": {
             "label": "Saját mentési tárhely",
@@ -1573,12 +1573,12 @@
           "anyS3": "Bármely S3-kompatibilis bucket",
           "keyLocal": "Helyi rdc és MCP",
           "checkpointFreeLicense": "Egy-egy ingyenes licenc (gépenként {{perMachine}})",
-          "checkpointSetup": "Egy-egy kiszolgáló-létrehozás",
+          "checkpointSetup": "Mindegyik egy új alkalmazásnak vagy másolatnak számít",
           "freeProUsers": "{{n}} (oktatási és nyílt forráskódú projekteknél {{special}})",
           "keyEverywhere": "Konzol, AI-ügynökök, helyi rdc és MCP",
           "repoOwnership": "A szervezeténél marad: ingyenes fiók nem veheti át, fizetős pedig csak a biztonsági szintje által megengedett módon.",
           "quoteDefaultPerLicense": "Az árajánlatban rögzítve (alapértelmezés: {{value}} licencenként)",
-          "setupsShared": "Minden licenc havi {{n}} kiszolgáló-létrehozással növeli azt az egyetlen keretet, amelyet az összes gépe közösen használ.",
+          "setupsShared": "Minden licenc havi {{n}} új alkalmazással vagy másolattal növeli azt az egyetlen keretet, amelyet az összes gépe közösen használ.",
           "quoteDefault": "Az árajánlatban rögzítve (alapértelmezés: {{value}})",
           "hostedQuoteDefault": "Rediacc által üzemeltetett, az árajánlatban rögzítve (alapértelmezés: {{size}})"
         },
@@ -1594,10 +1594,10 @@
           },
           "rulesLink": "Az ingyenes Professional és a Startup program szabályai"
         },
-        "hostedFootnote": "A „Rediacc által üzemeltetett” azt jelenti, hogy a Rediacc a saját infrastruktúráján működteti. Az Ön kiszolgálói mindig a sajátján futnak.",
+        "hostedFootnote": "A „Rediacc által üzemeltetett” azt jelenti, hogy a Rediacc a saját infrastruktúráján működteti. Az Ön alkalmazásai mindig a sajátján futnak.",
         "byoLine": "Minden csomagban használhatja saját kiszolgálóit, GPU-ját, mentési tárhelyét és AI-kulcsát: a Rediacc ezek használatát soha nem méri és nem számlázza.",
         "freeAccounts": "Személyenként egy ingyenes szervezet, cégenként egy ingyenes Professional. Az adattár annál a szervezetnél marad, amely először licencelte.",
-        "caption": "A Rediacc csomagjainak összehasonlítása: gépek, alkalmazások, legnagyobb alkalmazás, kiszolgáló-létrehozások, felhasználók és mentési tárhely",
+        "caption": "A Rediacc csomagjainak összehasonlítása: gépek, alkalmazások, legnagyobb alkalmazás, új alkalmazások és másolatok, felhasználók és mentési tárhely",
         "bestForLabel": "Kinek ajánljuk",
         "bestForTip": "Melyik csomag kinek illik leginkább. Bárki bármelyik csomagot választhatja, amelynek a korlátai megfelelnek.",
         "highlight": {
@@ -1615,6 +1615,37 @@
           "community": "A regisztrációt nyitja meg",
           "enterprise": "Az árajánlatkérő űrlapot nyitja meg ezen az oldalon"
         }
+      },
+      "payFor": {
+        "heading": "Amiért fizet",
+        "paid": {
+          "heading": "Ezekért fizet",
+          "machines": "A gépek, amelyeken az alkalmazásai futnak.",
+          "rule": "Gépnek számít a kiszolgáló és a virtuális gép is. Egy licenc egyszerre legfeljebb {{perLicense}} gépre érvényes."
+        },
+        "not": {
+          "heading": "Ezekért nem fizet",
+          "apps": "Az egyes alkalmazások és a használatuk gyakorisága",
+          "copies": "Az alkalmazásai tesztmásolatai",
+          "people": "További személyek a csapatában",
+          "newMachine": "Egy új gép az első {{newDays}} napban",
+          "backups": "Biztonsági mentések a saját tárhelyére"
+        },
+        "limits": "Minden csomagnak vannak korlátai, például az alkalmazások és a személyek számára. A fenti táblázat mutatja őket.",
+        "examples": {
+          "caption": "Példák a fizetendő díjra",
+          "situation": "Az Ön helyzete",
+          "price": "Amit fizet",
+          "solo": "1 kiszolgáló, {{apps}} kis alkalmazás, {{copies}} tesztmásolat, egy személy",
+          "team": "{{servers}} kiszolgáló, {{apps}} alkalmazás, {{people}} fős csapat",
+          "test": "Ugyanez a csapat, plusz egy tesztkiszolgáló {{days}} napig",
+          "larger": "{{servers}} kiszolgáló, amelyet tartósan megtart",
+          "licenseOne": "1 {{plan}} licenc",
+          "licenseSame": "Továbbra is 1 {{plan}} licenc",
+          "licenseMany": "{{n}} {{plan}} licenc"
+        },
+        "samePrices": "A fenti táblázat árai alapján",
+        "switchedOff": "A csupán kikapcsolt gép továbbra is elfoglal egyet egy licenc {{perLicense}} helye közül, amíg az alkalmazásaihoz tartozó havi megújítás esedékessé nem válik. Ha eltávolítja a fiókjában, a helye azonnal felszabadul."
       },
       "machinesBand": {
         "heading": "Egy licenc {{perLicense}} gépre érvényes, egyszerre.",
@@ -1639,7 +1670,7 @@
         "pickerLabel": "Összehasonlítás ezzel",
         "rowHeader": "Funkció",
         "provider": {
-          "tab": "Szolgáltatói pillanatképek",
+          "tab": "Szolgáltatói pillanatkép",
           "intro": "A Rediacc ezeknek a szolgáltatóknak a kiszolgálóin fut. Nem váltja ki őket. A kiszolgálót megtartja, és továbbra is Ön fizeti.",
           "cheaper": "Pusztán mentéshez a szolgáltató saját mentése általában olcsóbb. Díja a kiszolgáló árából {{percent}}, és egy Professional licenc ára alatt marad, amíg a kiszolgálói együtt nem kerülnek körülbelül {{limit}} összegbe havonta (vagy körülbelül {{limitAnnual}} összegbe, ha a Rediacc csomagot évente fizeti)."
         },

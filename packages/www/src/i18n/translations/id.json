@@ -916,7 +916,7 @@
           {
             "id": "programmes",
             "question": "Apa bedanya Professional gratis dan program Startup?",
-            "answer": "Professional gratis tidak dipungut biaya. Paket ini untuk perorangan (pemakaian pribadi atau nonkomersial), pendidikan, open source, dan organisasi dengan kurang dari 50 staf serta pendapatan dan pendanaan di bawah USD 500 ribu dalam 12 bulan terakhir, termasuk usaha satu orang (bukan instansi pemerintah). Satu per perusahaan: rekan kerja bergabung ke organisasi perusahaan, sedangkan proyek pendidikan dan open source mendaftar per proyek. Kelayakan diajukan di akun, Rediacc menjawab dalam 24 jam, dan paket diperpanjang setiap 12 bulan. Paket ini punya batasnya sendiri: {{freePro}} mesin, 2 pengguna (10 untuk proyek pendidikan dan open source), 25 repositori, 500 penyiapan per bulan, dan 25 GB penyimpanan cadangan yang di-hosting Rediacc. Sebagian persetujuan dimulai dengan 1 mesin; 3 mesin penuh menyusul dalam 14 hari. Program Startup untuk perusahaan berusia kurang dari 5 tahun dengan pendanaan hingga USD 5 juta: diskon 50% untuk Professional atau Business berbayar, dengan batas penuhnya, selama 24 bulan. Setiap permohonan ditinjau langsung oleh staf kami. Setelah 24 bulan, paket berlanjut dengan harga daftar, dengan pemberitahuan harga baru sebelum faktur pertamanya, dan dapat diubah atau diakhiri sebelum itu."
+            "answer": "Professional gratis tidak dipungut biaya. Paket ini untuk perorangan (pemakaian pribadi atau nonkomersial), pendidikan, open source, dan organisasi dengan kurang dari 50 staf serta pendapatan dan pendanaan di bawah USD 500 ribu dalam 12 bulan terakhir, termasuk usaha satu orang (bukan instansi pemerintah). Satu per perusahaan: rekan kerja bergabung ke organisasi perusahaan, sedangkan proyek pendidikan dan open source mendaftar per proyek. Kelayakan diajukan di akun, Rediacc menjawab dalam 24 jam, dan paket diperpanjang setiap 12 bulan. Paket ini punya batasnya sendiri: {{freePro}} mesin, 2 pengguna (10 untuk proyek pendidikan dan open source), 25 repositori, 500 aplikasi baru dan salinan per bulan, dan 25 GB penyimpanan cadangan yang di-hosting Rediacc. Sebagian persetujuan dimulai dengan 1 mesin; 3 mesin penuh menyusul dalam 14 hari. Program Startup untuk perusahaan berusia kurang dari 5 tahun dengan pendanaan hingga USD 5 juta: diskon 50% untuk Professional atau Business berbayar, dengan batas penuhnya, selama 24 bulan. Setiap permohonan ditinjau langsung oleh staf kami. Setelah 24 bulan, paket berlanjut dengan harga daftar, dengan pemberitahuan harga baru sebelum faktur pertamanya, dan dapat diubah atau diakhiri sebelum itu."
           },
           {
             "id": "billing",
@@ -977,7 +977,7 @@
         "points": [
           {
             "title": "Aplikasi Anda tetap berjalan.",
-            "body": "Memulai, memulai ulang, dan menjalankan server yang sudah Anda miliki tidak memeriksa apakah lisensinya sudah kedaluwarsa, sehingga berakhirnya paket tidak mematikan apa pun."
+            "body": "Memulai, memulai ulang, dan menjalankan aplikasi yang sudah Anda miliki tidak memeriksa apakah lisensinya sudah kedaluwarsa, sehingga berakhirnya paket tidak mematikan apa pun."
           },
           {
             "title": "Data Anda tetap milik Anda.",
@@ -996,8 +996,8 @@
             "body": "Jika Anda menjalankan lebih banyak mesin daripada yang dicakup paket gratis, pekerjaan baru ditunda pada mesin di luar batas paket, dan setelah {{overDays}} hari pada semua mesin. Yang berjalan tetap berjalan dan dapat dimulai ulang, dan pemulihan data Anda sendiri tetap bisa."
           }
         ],
-        "footer": "Hanya pembuatan atau penyalinan server yang memerlukan paket aktif.",
-        "resizeNote": "Mengubah ukuran atau memperluas server memerlukan lisensi repositori yang masih berlaku, dan lisensi yang diterbitkan pada paket berbayar tetap berlaku selama {{days}} hari setelah paket berakhir.",
+        "footer": "Hanya pembuatan atau penyalinan aplikasi yang memerlukan paket aktif.",
+        "resizeNote": "Mengubah ukuran atau memperluas aplikasi memerlukan lisensi repositori yang masih berlaku, dan lisensi yang diterbitkan pada paket berbayar tetap berlaku selama {{days}} hari setelah paket berakhir.",
         "termsLink": "Cara paket berakhir, dalam Ketentuan"
       },
       "ui": {
@@ -1070,8 +1070,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Penyiapan server per bulan",
-            "tooltip": "Berapa penyiapan server baru yang dihitung dalam satu bulan kalender. Membuat server atau menyalin server yang ada masing-masing dihitung satu."
+            "label": "Aplikasi baru dan salinan per bulan",
+            "tooltip": "Berapa aplikasi yang dapat dibuat atau disalin dalam satu bulan kalender. Setiap aplikasi baru dan setiap salinan dihitung satu kali."
           },
           {
             "key": "usersTeams",
@@ -1135,7 +1135,7 @@
           "users": "Pengguna",
           "repositories": "Repositori",
           "cpus": "CPU per mesin",
-          "setups": "Penyiapan server per bulan",
+          "setups": "Aplikasi baru dan salinan per bulan",
           "unlimited": "Tidak terbatas",
           "fairUse": "Pemakaian wajar: {{n}} lisensi baru per jaringan setiap {{hours}} jam",
           "size": "Repositori terbesar",
@@ -1318,7 +1318,7 @@
             "repositories": "Anda memiliki tidak lebih dari {{n}} repositori",
             "machines": "Anda menjalankan tidak lebih dari {{n}} mesin",
             "cpus": "tidak ada mesin yang memiliki lebih dari {{n}} CPU",
-            "setups": "Anda menjalankan tidak lebih dari {{n}} penyiapan server per bulan",
+            "setups": "Anda membuat atau menyalin tidak lebih dari {{n}} aplikasi per bulan",
             "usersOne": "hanya satu orang yang memerlukan akses",
             "machinesOne": "Anda hanya menjalankan satu mesin"
           },
@@ -1363,7 +1363,7 @@
           "paid": "Pilih {{plan}}",
           "apply": "Ajukan"
         },
-        "example": "Contoh: {{licenses}} lisensi Professional = {{repositories}} aplikasi, {{setups}} penyiapan per bulan.",
+        "example": "Contoh: {{licenses}} lisensi Professional = {{repositories}} aplikasi, {{setups}} aplikasi baru dan salinan per bulan.",
         "fairUse": {
           "line": "Pemakaian wajar: {{n}} lisensi gratis baru per jaringan setiap {{hours}} jam",
           "tip": "Satu jaringan adalah satu alamat IPv4 atau satu IPv6 /64. Perpanjangan tidak dihitung, dan lisensi gratis diperpanjang tanpa batas."
@@ -1432,8 +1432,8 @@
             "example": "mis. aplikasi, database, dan file toko web sekaligus"
           },
           "setups": {
-            "label": "Penyiapan server per bulan",
-            "tip": "Berapa server yang dapat dibuat atau disalin setiap bulan. Server adalah salinan aplikasi yang berjalan. Setiap server baru atau salinan dihitung sekali."
+            "label": "Aplikasi baru dan salinan per bulan",
+            "tip": "Berapa aplikasi yang dapat dibuat atau disalin setiap bulan. Setiap aplikasi baru dan setiap salinan dihitung satu kali."
           },
           "users": {
             "label": "Pengguna",
@@ -1509,7 +1509,7 @@
           },
           "grace": {
             "label": "Jika langganan berakhir",
-            "tip": "Server yang berjalan tetap berfungsi. Faktur yang belum dibayar jatuh tempo dalam {{due}} hari; {{grace}} hari kemudian akun kembali ke paket yang sudah dibayar, atau jika tidak ada, ke paket Free."
+            "tip": "Aplikasi yang berjalan tetap berfungsi. Faktur yang belum dibayar jatuh tempo dalam {{due}} hari; {{grace}} hari kemudian akun kembali ke paket yang sudah dibayar, atau jika tidak ada, ke paket Free."
           },
           "byoBackup": {
             "label": "Penyimpanan cadangan Anda",
@@ -1573,12 +1573,12 @@
           "anyS3": "Bucket kompatibel S3 apa pun",
           "keyLocal": "rdc lokal dan MCP",
           "checkpointFreeLicense": "Masing-masing satu lisensi gratis ({{perMachine}} per mesin)",
-          "checkpointSetup": "Masing-masing satu penyiapan server",
+          "checkpointSetup": "Masing-masing dihitung sebagai satu aplikasi baru atau salinan",
           "freeProUsers": "{{n}} ({{special}} untuk proyek pendidikan dan open source)",
           "keyEverywhere": "Konsol, agen AI, rdc lokal, dan MCP",
           "repoOwnership": "Tetap pada organisasi Anda: akun gratis tidak dapat mengambil alihnya, dan akun berbayar hanya sejauh diizinkan tingkat keamanan Anda.",
           "quoteDefaultPerLicense": "Ditetapkan dalam penawaran harga Anda (default {{value}} per lisensi)",
-          "setupsShared": "Setiap lisensi menambahkan {{n}} penyiapan server per bulan ke satu kuota bersama untuk semua mesin Anda.",
+          "setupsShared": "Setiap lisensi menambahkan {{n}} aplikasi baru atau salinan per bulan ke satu kuota bersama untuk semua mesin Anda.",
           "quoteDefault": "Ditetapkan dalam penawaran harga Anda (default {{value}})",
           "hostedQuoteDefault": "Di-hosting Rediacc, ditetapkan dalam penawaran harga Anda (default {{size}})"
         },
@@ -1594,10 +1594,10 @@
           },
           "rulesLink": "Aturan untuk Professional gratis dan program Startup"
         },
-        "hostedFootnote": "Di-hosting Rediacc = dioperasikan Rediacc pada infrastruktur kami. Server Anda selalu berjalan di infrastruktur Anda.",
+        "hostedFootnote": "Di-hosting Rediacc = dioperasikan Rediacc pada infrastruktur kami. Aplikasi Anda selalu berjalan di infrastruktur Anda.",
         "byoLine": "Bawa server, GPU, penyimpanan cadangan, dan kunci AI Anda sendiri pada setiap paket: Rediacc tidak pernah mengukur atau menagihnya.",
         "freeAccounts": "Satu organisasi gratis per orang dan satu Professional gratis per perusahaan. Repositori tetap pada organisasi yang pertama kali melisensikannya.",
-        "caption": "Perbandingan paket Rediacc: mesin, aplikasi, aplikasi terbesar, penyiapan server, pengguna, dan penyimpanan cadangan",
+        "caption": "Perbandingan paket Rediacc: mesin, aplikasi, aplikasi terbesar, aplikasi baru dan salinan, pengguna, dan penyimpanan cadangan",
         "bestForLabel": "Cocok untuk",
         "bestForTip": "Siapa yang paling cocok dengan tiap paket. Siapa pun dapat memilih paket apa pun yang batasnya sesuai.",
         "highlight": {
@@ -1615,6 +1615,37 @@
           "community": "Membuka pendaftaran",
           "enterprise": "Membuka formulir penawaran harga di halaman ini"
         }
+      },
+      "payFor": {
+        "heading": "Apa yang Anda bayar",
+        "paid": {
+          "heading": "Yang Anda bayar",
+          "machines": "Mesin tempat aplikasi Anda berjalan.",
+          "rule": "Mesin adalah server atau mesin virtual. Satu lisensi mencakup hingga {{perLicense}} mesin sekaligus."
+        },
+        "not": {
+          "heading": "Yang tidak Anda bayar",
+          "apps": "Tiap aplikasi, atau seberapa sering Anda memakainya",
+          "copies": "Salinan uji dari aplikasi Anda",
+          "people": "Tambahan orang dalam tim Anda",
+          "newMachine": "Mesin baru pada {{newDays}} hari pertamanya",
+          "backups": "Pencadangan ke penyimpanan Anda sendiri"
+        },
+        "limits": "Setiap paket punya batas, misalnya untuk aplikasi dan orang. Tabel di atas menampilkannya.",
+        "examples": {
+          "caption": "Contoh biaya",
+          "situation": "Situasi Anda",
+          "price": "Biaya Anda",
+          "solo": "1 server, {{apps}} aplikasi kecil, {{copies}} salinan uji, satu orang",
+          "team": "{{servers}} server, {{apps}} aplikasi, tim berisi {{people}} orang",
+          "test": "Tim yang sama, ditambah server uji selama {{days}} hari",
+          "larger": "{{servers}} server yang Anda pakai seterusnya",
+          "licenseOne": "1 lisensi {{plan}}",
+          "licenseSame": "Tetap 1 lisensi {{plan}}",
+          "licenseMany": "{{n}} lisensi {{plan}}"
+        },
+        "samePrices": "Berdasarkan harga pada tabel di atas",
+        "switchedOff": "Mesin yang hanya dimatikan tetap menempati satu dari {{perLicense}} tempat pada lisensi sampai perpanjangan bulanan untuk aplikasinya jatuh tempo. Hapus mesin itu di akun Anda, dan tempatnya langsung kosong."
       },
       "machinesBand": {
         "heading": "Satu lisensi mencakup {{perLicense}} mesin, semuanya secara bersamaan.",

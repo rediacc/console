@@ -19,7 +19,10 @@ export const texts: BuyerTexts = { ...ui.buyer, ...ui.price, noteBusiness: ui.ta
 
 const PRIVATE_TERMS = {
   eur: list('eur'),
-  rates: [{ country: 'DE', consumerPct: 19, businessPct: null }],
+  rates: [
+    { country: 'DE', consumerPct: 19, businessPct: null },
+    { country: 'FI', consumerPct: 25.5, businessPct: null },
+  ],
 };
 
 /** A visitor: where the edge sees it, what it chose before, and the lists that are switched on. */

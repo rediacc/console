@@ -916,7 +916,7 @@
           {
             "id": "programmes",
             "question": "Ar ko bezmaksas Professional atšķiras no jaunuzņēmumu programmas?",
-            "answer": "Bezmaksas Professional neko nemaksā. Tas ir paredzēts privātpersonām (personiskai vai nekomerciālai lietošanai), izglītībai, atvērtā koda projektiem un organizācijām ar mazāk nekā 50 darbiniekiem un ieņēmumiem kopā ar finansējumu zem 500 tūkst. USD pēdējos 12 mēnešos, arī viena cilvēka uzņēmumam (ne valsts iestādēm). Viens katram uzņēmumam: kolēģi pievienojas uzņēmuma organizācijai, bet izglītības un atvērtā koda projekti piesakās par katru projektu atsevišķi. Atbilstībai piesakās kontā, Rediacc atbild 24 stundu laikā, un plānu pagarina ik pēc 12 mēnešiem. Plānam ir savi ierobežojumi: {{freePro}} ierīces, 2 lietotāji (10 izglītības un atvērtā koda projektiem), 25 repozitoriji, 500 uzstādīšanas mēnesī un 25 GB Rediacc mitinātas rezerves kopiju krātuves. Daži apstiprinājumi sākas ar 1 ierīci; visas 3 pievieno 14 dienu laikā. Jaunuzņēmumu programma ir uzņēmumiem, kas jaunāki par 5 gadiem un piesaistījuši līdz 5 milj. USD: 50 % atlaide maksas Professional vai Business pilnā to apjomā uz 24 mēnešiem. Katru pieteikumu izskata cilvēks. Pēc 24 mēnešiem plāns turpinās par cenrāža cenu, par jauno cenu paziņo pirms pirmā rēķina par to, un plānu līdz tam var mainīt vai uzteikt."
+            "answer": "Bezmaksas Professional neko nemaksā. Tas ir paredzēts privātpersonām (personiskai vai nekomerciālai lietošanai), izglītībai, atvērtā koda projektiem un organizācijām ar mazāk nekā 50 darbiniekiem un ieņēmumiem kopā ar finansējumu zem 500 tūkst. USD pēdējos 12 mēnešos, arī viena cilvēka uzņēmumam (ne valsts iestādēm). Viens katram uzņēmumam: kolēģi pievienojas uzņēmuma organizācijai, bet izglītības un atvērtā koda projekti piesakās par katru projektu atsevišķi. Atbilstībai piesakās kontā, Rediacc atbild 24 stundu laikā, un plānu pagarina ik pēc 12 mēnešiem. Plānam ir savi ierobežojumi: {{freePro}} ierīces, 2 lietotāji (10 izglītības un atvērtā koda projektiem), 25 repozitoriji, 500 jaunas lietotnes un kopijas mēnesī un 25 GB Rediacc mitinātas rezerves kopiju krātuves. Daži apstiprinājumi sākas ar 1 ierīci; visas 3 pievieno 14 dienu laikā. Jaunuzņēmumu programma ir uzņēmumiem, kas jaunāki par 5 gadiem un piesaistījuši līdz 5 milj. USD: 50 % atlaide maksas Professional vai Business pilnā to apjomā uz 24 mēnešiem. Katru pieteikumu izskata cilvēks. Pēc 24 mēnešiem plāns turpinās par cenrāža cenu, par jauno cenu paziņo pirms pirmā rēķina par to, un plānu līdz tam var mainīt vai uzteikt."
           },
           {
             "id": "billing",
@@ -977,7 +977,7 @@
         "points": [
           {
             "title": "Jūsu lietotnes turpina darboties.",
-            "body": "Palaižot, pārstartējot un darbinot jau esošu serveri, netiek pārbaudīts, vai tā licence ir beigusies, tāpēc plāna beigas neko neizslēdz."
+            "body": "Palaižot, pārstartējot un darbinot jau esošu lietotni, netiek pārbaudīts, vai tās licence ir beigusies, tāpēc plāna beigas neko neizslēdz."
           },
           {
             "title": "Jūsu dati paliek jūsu.",
@@ -996,8 +996,8 @@
             "body": "Ja jums darbojas vairāk ierīču, nekā aptver bezmaksas plāns, jauni darbi papildu ierīcēs gaida, un pēc {{overDays}} dienām tie gaida visās ierīcēs. Tas, kas darbojas, turpina darboties un to var pārstartēt, un savu datu atjaunošana darbojas."
           }
         ],
-        "footer": "Aktīvs plāns vajadzīgs tikai serveru izveidei vai kopēšanai.",
-        "resizeNote": "Servera izmēra maiņai vai paplašināšanai vajadzīga derīga repozitorija licence, un maksas plānā izsniegta licence ir derīga {{days}} dienas pēc plāna beigām.",
+        "footer": "Aktīvs plāns vajadzīgs tikai lietotņu izveidei vai kopēšanai.",
+        "resizeNote": "Lietotnes izmēra maiņai vai paplašināšanai vajadzīga derīga repozitorija licence, un maksas plānā izsniegta licence ir derīga {{days}} dienas pēc plāna beigām.",
         "termsLink": "Kā beidzas plāni, skatiet noteikumos"
       },
       "ui": {
@@ -1070,8 +1070,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Serveru uzstādīšanas mēnesī",
-            "tooltip": "Cik jaunu serveru uzstādīšanu tiek skaitīts kalendārajā mēnesī. Servera izveide vai esoša servera kopēšana katra skaitās kā viena."
+            "label": "Jaunas lietotnes un kopijas mēnesī",
+            "tooltip": "Cik lietotņu kalendārajā mēnesī var izveidot vai kopēt. Katru jaunu lietotni un katru kopiju skaita vienu reizi."
           },
           {
             "key": "usersTeams",
@@ -1135,7 +1135,7 @@
           "users": "Lietotāji",
           "repositories": "Repozitoriji",
           "cpus": "CPU ierīcē",
-          "setups": "Serveru uzstādīšanas mēnesī",
+          "setups": "Jaunas lietotnes un kopijas mēnesī",
           "unlimited": "Neierobežoti",
           "fairUse": "Godīga lietošana: {{n}} jaunas licences katrā tīklā ik pēc {{hours}} stundām",
           "size": "Lielākais repozitorijs",
@@ -1318,7 +1318,7 @@
             "repositories": "jums būtu ne vairāk kā {{n}} repozitoriji",
             "machines": "jums darbotos ne vairāk kā {{n}} ierīces",
             "cpus": "nevienai ierīcei nebūtu vairāk par {{n}} CPU",
-            "setups": "jūs veiktu ne vairāk kā {{n}} serveru uzstādīšanas mēnesī",
+            "setups": "jūs mēnesī izveidotu ne vairāk kā {{n}} jaunas lietotnes un kopijas",
             "usersOne": "piekļuve būtu vajadzīga tikai vienam cilvēkam",
             "machinesOne": "jums darbotos tikai viena ierīce"
           },
@@ -1363,7 +1363,7 @@
           "paid": "Izvēlēties {{plan}}",
           "apply": "Pieteikties"
         },
-        "example": "Piemērs: {{licenses}} Professional licences = {{repositories}} lietotnes, {{setups}} uzstādīšanas mēnesī.",
+        "example": "Piemērs: {{licenses}} Professional licences = {{repositories}} lietotnes, {{setups}} jaunas lietotnes un kopijas mēnesī.",
         "fairUse": {
           "line": "Godīga lietošana: {{n}} jaunas bezmaksas licences katrā tīklā ik pēc {{hours}} stundām",
           "tip": "Tīkls ir viena IPv4 adrese vai viens IPv6 /64. Pagarinājumus neskaita, un bezmaksas licenci var pagarināt bez ierobežojuma."
@@ -1432,8 +1432,8 @@
             "example": "piem., interneta veikala lietotne, datubāze un faili kopā"
           },
           "setups": {
-            "label": "Serveru uzstādīšanas mēnesī",
-            "tip": "Cik serveru mēnesī var izveidot vai kopēt. Serveris ir strādājoša lietotnes kopija. Katru jaunu vai nokopētu serveri skaita vienu reizi."
+            "label": "Jaunas lietotnes un kopijas mēnesī",
+            "tip": "Cik lietotņu mēnesī var izveidot vai kopēt. Katru jaunu lietotni un katru kopiju skaita vienu reizi."
           },
           "users": {
             "label": "Lietotāji",
@@ -1509,7 +1509,7 @@
           },
           "grace": {
             "label": "Ja abonements beidzas",
-            "tip": "Darbojošies serveri turpina strādāt. Neapmaksāts rēķins jāapmaksā {{due}} dienu laikā; {{grace}} dienas vēlāk konts atgriežas plānā, par kuru jau bija samaksāts, vai citādi plānā Free."
+            "tip": "Darbojošās lietotnes turpina strādāt. Neapmaksāts rēķins jāapmaksā {{due}} dienu laikā; {{grace}} dienas vēlāk konts atgriežas plānā, par kuru jau bija samaksāts, vai citādi plānā Free."
           },
           "byoBackup": {
             "label": "Jūsu rezerves kopiju krātuve",
@@ -1573,12 +1573,12 @@
           "anyS3": "Jebkura ar S3 saderīga krātuve",
           "keyLocal": "Vietējā rdc un MCP",
           "checkpointFreeLicense": "Viena bezmaksas licence katram ({{perMachine}} ierīcē)",
-          "checkpointSetup": "Viena servera uzstādīšana katram",
+          "checkpointSetup": "Katrs skaitās kā viena jauna lietotne vai kopija",
           "freeProUsers": "{{n}} ({{special}} izglītības un atvērtā koda projektiem)",
           "keyEverywhere": "Konsole, MI aģenti, vietējā rdc un MCP",
           "repoOwnership": "Paliek jūsu organizācijai: bezmaksas konts to nevar pārņemt, bet maksas konts tikai tā, kā atļauj jūsu drošības līmenis.",
           "quoteDefaultPerLicense": "Noteikts cenu piedāvājumā (noklusējums {{value}} par licenci)",
-          "setupsShared": "Katra licence pievieno {{n}} serveru uzstādīšanas mēnesī vienam kopīgam limitam visām jūsu ierīcēm.",
+          "setupsShared": "Katra licence pievieno {{n}} jaunas lietotnes un kopijas mēnesī vienam kopīgam limitam visām jūsu ierīcēm.",
           "quoteDefault": "Noteikts cenu piedāvājumā (noklusējums {{value}})",
           "hostedQuoteDefault": "Rediacc mitināta, noteikta cenu piedāvājumā (noklusējums {{size}})"
         },
@@ -1594,10 +1594,10 @@
           },
           "rulesLink": "Bezmaksas Professional un jaunuzņēmumu programmas noteikumi"
         },
-        "hostedFootnote": "Rediacc mitināts = Rediacc uzturēts mūsu infrastruktūrā. Jūsu serveri vienmēr darbojas jūsu infrastruktūrā.",
+        "hostedFootnote": "Rediacc mitināts = Rediacc uzturēts mūsu infrastruktūrā. Jūsu lietotnes vienmēr darbojas jūsu infrastruktūrā.",
         "byoLine": "Visos plānos izmantojiet savus serverus, GPU, rezerves kopiju krātuvi un MI atslēgu: Rediacc tos nekad neuzskaita un par tiem neprasa maksu.",
         "freeAccounts": "Viena bezmaksas organizācija katrai personai un viens bezmaksas Professional katram uzņēmumam. Repozitorijs paliek organizācijai, kas to licencēja pirmā.",
-        "caption": "Rediacc plānu salīdzinājums: ierīces, lietotnes, lielākā lietotne, serveru uzstādīšanas, lietotāji un rezerves kopiju krātuve",
+        "caption": "Rediacc plānu salīdzinājums: ierīces, lietotnes, lielākā lietotne, jaunas lietotnes un kopijas, lietotāji un rezerves kopiju krātuve",
         "bestForLabel": "Kam piemērots",
         "bestForTip": "Kam katrs plāns der vislabāk. Ikviens var izvēlēties jebkuru plānu, kura ierobežojumi atbilst.",
         "highlight": {
@@ -1615,6 +1615,37 @@
           "community": "Atver reģistrāciju",
           "enterprise": "Atver cenu piedāvājuma veidlapu šajā lapā"
         }
+      },
+      "payFor": {
+        "heading": "Par ko jūs maksājat",
+        "paid": {
+          "heading": "Jūs maksājat par",
+          "machines": "Ierīcēm, kurās darbojas jūsu lietotnes.",
+          "rule": "Ierīce ir serveris vai virtuālā mašīna. Viena licence vienlaikus aptver līdz {{perLicense}} ierīcēm."
+        },
+        "not": {
+          "heading": "Jūs nemaksājat par",
+          "apps": "Katru lietotni atsevišķi vai to, cik bieži to lietojat",
+          "copies": "Savu lietotņu testa kopijām",
+          "people": "Vairāk cilvēkiem komandā",
+          "newMachine": "Jaunu ierīci tās pirmajās {{newDays}} dienās",
+          "backups": "Rezerves kopijām jūsu pašu krātuvē"
+        },
+        "limits": "Katram plānam ir ierobežojumi, piemēram, lietotņu un cilvēku skaitam. Tie redzami tabulā iepriekš.",
+        "examples": {
+          "caption": "Piemēri, cik jāmaksā",
+          "situation": "Jūsu situācija",
+          "price": "Cik maksājat",
+          "solo": "1 serveris, {{apps}} nelielas lietotnes, {{copies}} testa kopijas, viens cilvēks",
+          "team": "{{servers}} serveri, {{apps}} lietotnes, {{people}} cilvēku komanda",
+          "test": "Tā pati komanda un vēl testa serveris uz {{days}} dienām",
+          "larger": "{{servers}} pastāvīgi serveri",
+          "licenseOne": "1 {{plan}} licence",
+          "licenseSame": "Joprojām 1 {{plan}} licence",
+          "licenseMany": "{{n}} {{plan}} licences"
+        },
+        "samePrices": "Pēc iepriekš tabulā norādītajām cenām",
+        "switchedOff": "Ierīce, kas ir tikai izslēgta, joprojām aizņem vienu no {{perLicense}} licences vietām, līdz pienāk tās lietotņu ikmēneša pagarināšanas laiks. Noņemiet ierīci savā kontā, un tās vieta uzreiz atbrīvosies."
       },
       "machinesBand": {
         "heading": "Viena licence aptver {{perLicense}} ierīces, visas vienlaikus.",

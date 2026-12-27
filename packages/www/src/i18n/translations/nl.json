@@ -913,7 +913,7 @@
           {
             "id": "programmes",
             "question": "Wat is het verschil tussen het gratis Professional-abonnement en het Startup-programma?",
-            "answer": "Het gratis Professional-abonnement kost niets. Het is voor particulieren (persoonlijk of niet-commercieel gebruik), onderwijs, open source en organisaties met minder dan 50 medewerkers en minder dan USD 500.000 aan omzet en financiering in de afgelopen 12 maanden, ook een eenmanszaak (geen overheid). Eén per bedrijf: collega's sluiten zich aan bij de organisatie van het bedrijf, terwijl onderwijs- en opensourceprojecten per project aanvragen. De aanvraag doet u in het account, Rediacc antwoordt binnen 24 uur en het abonnement wordt elke 12 maanden verlengd. Het abonnement heeft eigen limieten: {{freePro}} machines, 2 gebruikers (10 voor onderwijs- en opensourceprojecten), 25 repository's, 500 setups per maand en 25 GB door Rediacc gehoste back-upopslag. Sommige goedkeuringen beginnen met 1 machine; de volledige 3 volgen binnen 14 dagen. Het Startup-programma is voor bedrijven jonger dan 5 jaar die tot USD 5 miljoen hebben opgehaald: 50% korting op een betaald Professional- of Business-abonnement, met de volledige limieten daarvan, gedurende 24 maanden. Een mens beoordeelt elke aanvraag. Na de 24 maanden loopt het abonnement door tegen de catalogusprijs, met een bericht over de nieuwe prijs vóór de eerste factuur, en u kunt het vóór die tijd wijzigen of opzeggen."
+            "answer": "Het gratis Professional-abonnement kost niets. Het is voor particulieren (persoonlijk of niet-commercieel gebruik), onderwijs, open source en organisaties met minder dan 50 medewerkers en minder dan USD 500.000 aan omzet en financiering in de afgelopen 12 maanden, ook een eenmanszaak (geen overheid). Eén per bedrijf: collega's sluiten zich aan bij de organisatie van het bedrijf, terwijl onderwijs- en opensourceprojecten per project aanvragen. De aanvraag doet u in het account, Rediacc antwoordt binnen 24 uur en het abonnement wordt elke 12 maanden verlengd. Het abonnement heeft eigen limieten: {{freePro}} machines, 2 gebruikers (10 voor onderwijs- en opensourceprojecten), 25 repository's, 500 nieuwe apps en kopieën per maand en 25 GB door Rediacc gehoste back-upopslag. Sommige goedkeuringen beginnen met 1 machine; de volledige 3 volgen binnen 14 dagen. Het Startup-programma is voor bedrijven jonger dan 5 jaar die tot USD 5 miljoen hebben opgehaald: 50% korting op een betaald Professional- of Business-abonnement, met de volledige limieten daarvan, gedurende 24 maanden. Een mens beoordeelt elke aanvraag. Na de 24 maanden loopt het abonnement door tegen de catalogusprijs, met een bericht over de nieuwe prijs vóór de eerste factuur, en u kunt het vóór die tijd wijzigen of opzeggen."
           },
           {
             "id": "billing",
@@ -974,7 +974,7 @@
         "points": [
           {
             "title": "Uw apps blijven draaien.",
-            "body": "Bij het starten, herstarten en draaien van een server die u al heeft, wordt niet gecontroleerd of de licentie is verlopen. Het einde van een abonnement schakelt dus niets uit."
+            "body": "Bij het starten, herstarten en draaien van een app die u al heeft, wordt niet gecontroleerd of de licentie is verlopen. Het einde van een abonnement schakelt dus niets uit."
           },
           {
             "title": "Uw gegevens blijven van u.",
@@ -993,8 +993,8 @@
             "body": "Draait u meer machines dan het gratis abonnement dekt, dan ligt nieuw werk stil op de extra machines, en na {{overDays}} dagen op alle machines. Wat draait, blijft draaien en kan opnieuw worden gestart, en uw eigen gegevens herstellen werkt."
           }
         ],
-        "footer": "Alleen voor het aanmaken of kopiëren van servers is een actief abonnement nodig.",
-        "resizeNote": "Voor het wijzigen van de grootte of het uitbreiden van een server is een actuele repositorylicentie nodig, en een licentie die bij een betaald abonnement is uitgegeven, blijft {{days}} dagen geldig nadat het abonnement is geëindigd.",
+        "footer": "Alleen voor het aanmaken of kopiëren van apps is een actief abonnement nodig.",
+        "resizeNote": "Voor het wijzigen van de grootte of het uitbreiden van een app is een actuele repositorylicentie nodig, en een licentie die bij een betaald abonnement is uitgegeven, blijft {{days}} dagen geldig nadat het abonnement is geëindigd.",
         "termsLink": "Hoe abonnementen eindigen, in de voorwaarden"
       },
       "ui": {
@@ -1067,8 +1067,8 @@
           },
           {
             "key": "jobsPerMonth",
-            "label": "Serversetups per maand",
-            "tooltip": "Hoeveel nieuwe serversetups in een kalendermaand worden geteld. Een server aanmaken of een bestaande kopiëren telt elk als één."
+            "label": "Nieuwe apps en kopieën per maand",
+            "tooltip": "Hoeveel apps in een kalendermaand kunnen worden aangemaakt of gekopieerd. Elke nieuwe app en elke kopie telt één keer."
           },
           {
             "key": "usersTeams",
@@ -1132,7 +1132,7 @@
           "users": "Gebruikers",
           "repositories": "Repository's",
           "cpus": "CPU's per machine",
-          "setups": "Serversetups per maand",
+          "setups": "Nieuwe apps en kopieën per maand",
           "unlimited": "Onbeperkt",
           "fairUse": "Redelijk gebruik: {{n}} nieuwe licenties per netwerk elke {{hours}} uur",
           "size": "Grootste repository",
@@ -1315,7 +1315,7 @@
             "repositories": "u niet meer dan {{n}} repository's had",
             "machines": "u niet meer dan {{n}} machines draaide",
             "cpus": "geen machine meer dan {{n}} CPU's had",
-            "setups": "u niet meer dan {{n}} serversetups per maand had",
+            "setups": "u niet meer dan {{n}} nieuwe apps en kopieën per maand aanmaakte",
             "usersOne": "slechts één persoon toegang nodig had",
             "machinesOne": "u maar één machine draaide"
           },
@@ -1360,7 +1360,7 @@
           "paid": "{{plan}} kiezen",
           "apply": "Aanvragen"
         },
-        "example": "Voorbeeld: {{licenses}} Professional-licenties = {{repositories}} apps, {{setups}} setups per maand.",
+        "example": "Voorbeeld: {{licenses}} Professional-licenties = {{repositories}} apps, {{setups}} nieuwe apps en kopieën per maand.",
         "fairUse": {
           "line": "Redelijk gebruik: {{n}} nieuwe gratis licenties per netwerk elke {{hours}} uur",
           "tip": "Een netwerk is één IPv4-adres of één IPv6 /64. Verlengingen tellen niet, en een gratis licentie wordt onbeperkt verlengd."
@@ -1429,8 +1429,8 @@
             "example": "bijv. de app, database en bestanden van de webwinkel samen"
           },
           "setups": {
-            "label": "Serversetups per maand",
-            "tip": "Hoeveel servers per maand kunnen worden aangemaakt of gekopieerd. Een server is een draaiende kopie van een app. Elke nieuwe of gekopieerde server telt één keer."
+            "label": "Nieuwe apps en kopieën per maand",
+            "tip": "Hoeveel apps per maand kunnen worden aangemaakt of gekopieerd. Elke nieuwe app en elke kopie telt één keer."
           },
           "users": {
             "label": "Gebruikers",
@@ -1506,7 +1506,7 @@
           },
           "grace": {
             "label": "Als een abonnement verloopt",
-            "tip": "Draaiende servers blijven werken. Een onbetaalde factuur moet binnen {{due}} dagen zijn betaald; {{grace}} dagen later gaat het account terug naar het abonnement dat al was betaald, of anders naar het Free-abonnement."
+            "tip": "Draaiende apps blijven werken. Een onbetaalde factuur moet binnen {{due}} dagen zijn betaald; {{grace}} dagen later gaat het account terug naar het abonnement dat al was betaald, of anders naar het Free-abonnement."
           },
           "byoBackup": {
             "label": "Uw back-upopslag",
@@ -1570,12 +1570,12 @@
           "anyS3": "Elke S3-compatibele bucket",
           "keyLocal": "Lokale rdc en MCP",
           "checkpointFreeLicense": "Elk één gratis licentie ({{perMachine}} per machine)",
-          "checkpointSetup": "Elk één serversetup",
+          "checkpointSetup": "Telt elk als één nieuwe app of kopie",
           "freeProUsers": "{{n}} ({{special}} voor onderwijs- en opensourceprojecten)",
           "keyEverywhere": "Console, AI-agents, lokale rdc en MCP",
           "repoOwnership": "Blijft bij uw organisatie: geen gratis account kan die overnemen, en een betaald account alleen zoals uw beveiligingsniveau toestaat.",
           "quoteDefaultPerLicense": "Staat in uw offerte (standaard {{value}} per licentie)",
-          "setupsShared": "Elke licentie voegt {{n}} serversetups per maand toe aan één gezamenlijk tegoed voor al uw machines.",
+          "setupsShared": "Elke licentie voegt {{n}} nieuwe apps en kopieën per maand toe aan één gezamenlijk tegoed voor al uw machines.",
           "quoteDefault": "Staat in uw offerte (standaard {{value}})",
           "hostedQuoteDefault": "Door Rediacc gehost, staat in uw offerte (standaard {{size}})"
         },
@@ -1591,10 +1591,10 @@
           },
           "rulesLink": "Regels voor het gratis Professional-abonnement en het Startup-programma"
         },
-        "hostedFootnote": "Door Rediacc gehost = door Rediacc beheerd op onze infrastructuur. Uw servers draaien altijd op de uwe.",
+        "hostedFootnote": "Door Rediacc gehost = door Rediacc beheerd op onze infrastructuur. Uw apps draaien altijd op de uwe.",
         "byoLine": "Breng bij elk abonnement uw eigen servers, GPU, back-upopslag en AI-sleutel mee: Rediacc meet het gebruik ervan nooit en brengt er nooit iets voor in rekening.",
         "freeAccounts": "Eén gratis organisatie per persoon en één gratis Professional-abonnement per bedrijf. Een repository blijft bij de organisatie die er als eerste een licentie voor kreeg.",
-        "caption": "Abonnementen van Rediacc vergeleken: machines, apps, grootste app, serversetups, gebruikers en back-upopslag",
+        "caption": "Abonnementen van Rediacc vergeleken: machines, apps, grootste app, nieuwe apps en kopieën, gebruikers en back-upopslag",
         "bestForLabel": "Ideaal voor",
         "bestForTip": "Voor wie elk abonnement het best past. Iedereen kan elk abonnement kiezen waarvan de limieten passen.",
         "highlight": {
@@ -1612,6 +1612,37 @@
           "community": "Opent de registratie",
           "enterprise": "Opent het offerteformulier op deze pagina"
         }
+      },
+      "payFor": {
+        "heading": "Waarvoor u betaalt",
+        "paid": {
+          "heading": "U betaalt voor",
+          "machines": "De machines waarop uw apps draaien.",
+          "rule": "Een machine is een server of een virtuele machine. Eén licentie dekt tot {{perLicense}} machines tegelijk."
+        },
+        "not": {
+          "heading": "U betaalt niet voor",
+          "apps": "Elke app afzonderlijk, of hoe vaak u die gebruikt",
+          "copies": "Testkopieën van uw apps",
+          "people": "Meer mensen in uw team",
+          "newMachine": "Een nieuwe machine in de eerste {{newDays}} dagen",
+          "backups": "Back-ups naar uw eigen opslag"
+        },
+        "limits": "Elk abonnement heeft limieten, bijvoorbeeld voor apps en mensen. U ziet ze in de tabel hierboven.",
+        "examples": {
+          "caption": "Voorbeelden van wat u betaalt",
+          "situation": "Uw situatie",
+          "price": "Wat u betaalt",
+          "solo": "1 server, {{apps}} kleine apps, {{copies}} testkopieën, één persoon",
+          "team": "{{servers}} servers, {{apps}} apps, een team van {{people}}",
+          "test": "Hetzelfde team, plus een testserver voor {{days}} dagen",
+          "larger": "{{servers}} servers die u blijvend gebruikt",
+          "licenseOne": "1 {{plan}}-licentie",
+          "licenseSame": "Nog steeds 1 {{plan}}-licentie",
+          "licenseMany": "{{n}} {{plan}}-licenties"
+        },
+        "samePrices": "Volgens de prijzen in de tabel hierboven",
+        "switchedOff": "Een machine die alleen is uitgeschakeld, neemt nog steeds een van de {{perLicense}} plaatsen van een licentie in, tot de maandelijkse verlenging voor de apps erop aan de beurt is. Verwijder de machine in uw account, en de plaats is meteen vrij."
       },
       "machinesBand": {
         "heading": "Eén licentie dekt {{perLicense}} machines, allemaal tegelijk.",
