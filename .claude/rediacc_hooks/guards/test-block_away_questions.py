@@ -137,7 +137,13 @@ def _worktree_cases(root):
     (lease / ".git").write_text("gitdir: %s\n" % (main_tree / ".git" / "worktrees" / "l1"))
     if wl_away.main_root(lease) != main_tree or wl_away.main_root(main_tree) != main_tree:
         fails.append("worktree: the main checkout was not found")
+    (lease / ".git").write_text("gitdir: ../../../.git/worktrees/l1\n")
+    if wl_away.main_root(lease) != main_tree:
+        fails.append("worktree: a relative gitdir led away from the main checkout")
     projects = root / "projects"
+    neighbour = projects / (wl_away.project_slug(main_tree) + "-other")
+    neighbour.mkdir(parents=True)
+    (neighbour / "x.jsonl").write_text(json.dumps(_user("another project")) + "\n")
     for tree in (main_tree, lease):
         (projects / wl_away.project_slug(tree)).mkdir(parents=True)
     here = projects / wl_away.project_slug(lease) / "side.jsonl"
@@ -229,7 +235,7 @@ def main():
                 % proc.returncode
             )
         fails += _worktree_cases(root)
-    total = len(STILL_AWAY) + len(BACK) + 5 + 4
+    total = len(STILL_AWAY) + len(BACK) + 5 + 5
     for f in fails:
         print("FAIL " + f)
     print("%d of %d case(s) passed" % (total - len(fails), total))

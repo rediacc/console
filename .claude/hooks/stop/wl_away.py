@@ -26,7 +26,7 @@ def main_root(tree: pathlib.Path) -> pathlib.Path:
         text = (tree / ".git").read_text().strip()
     except OSError:
         return tree
-    git_dir = pathlib.Path(text.removeprefix("gitdir:").strip())
+    git_dir = pathlib.Path(os.path.normpath(tree / text.removeprefix("gitdir:").strip()))
     if git_dir.parent.name != "worktrees" or git_dir.parent.parent.name != ".git":
         return tree
     return git_dir.parent.parent.parent
@@ -179,7 +179,12 @@ def _transcripts(transcript_path: str, since: str, root: pathlib.Path) -> list[s
     here = pathlib.Path(transcript_path)
     floor = _since_epoch(since)
     try:
-        folders = {here.parent, *here.parent.parent.glob(project_slug(root) + "*")}
+        slug = project_slug(root)
+        folders = {
+            here.parent,
+            here.parent.parent / slug,
+            *here.parent.parent.glob(slug + "--claude-worktrees-*"),
+        }
         siblings = sorted(path for folder in folders for path in folder.glob("*.jsonl"))
     except OSError:
         return paths
