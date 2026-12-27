@@ -67,7 +67,7 @@ While the switch is on:
 - `rdc` prints a link and a match code. Open the link in a browser or on a phone, compare the code and confirm with a passkey. Then the command goes on.
 - Only a config from the vault asks. A config that is just a file on a computer never does.
 - A script, a schedule and a computer linked with a machine secret cannot run these commands, because nobody is there to answer. `rdc` stops at once with an error. The one way for them is to turn the switch off for the whole organization.
-- A person without a passkey gets an error at once. They add a passkey on the Vault page and run the command again. An only owner without a passkey does the same first, also to turn the switch off.
+- A person without a passkey gets an error at once. They add a passkey on the Vault page and run the command again. Somebody who is the only owner and has no passkey does the same first, also to turn the switch off.
 
 The switch guards against mistakes. It does not stop somebody who has a stolen device: `rdc` before version 5.0.0 does not ask, and a changed one can leave the question out. Protect devices with disk encryption and a screen lock, and remove a lost device at once.
 

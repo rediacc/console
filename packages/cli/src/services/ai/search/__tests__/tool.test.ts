@@ -91,6 +91,9 @@ describe('the search tool over the real index', () => {
       'require two-factor for everybody, no exceptions',
       'require two-factor for everybody without exception',
       'two-factor for everybody, not optional',
+      'require two-factor for everybody, no exceptions, not even for owners',
+      'require two-factor for everybody, exempt nobody',
+      'require two-factor for everybody, nobody is excluded',
     ]) {
       expect((await ask(query)).answer.change, query).toHaveLength(1);
     }

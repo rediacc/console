@@ -254,6 +254,14 @@ describe('the blank lines of the file', () => {
     expect(readConfigFile()).toBe(once);
   });
 
+  it('and nothing is left of a file whose last alias went', () => {
+    machine('a');
+    removeMachineSSHConfigEntry('a');
+    expect(readConfigFile()).toBe('');
+    machine('b');
+    expect(readConfigFile()).toMatch(/^Host rediacc--b\n/);
+  });
+
   it('go back to one between two blocks in a file that has grown', () => {
     machine('a');
     machine('b');

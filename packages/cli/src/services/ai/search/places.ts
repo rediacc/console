@@ -29,7 +29,8 @@ const changes = finder(PORTAL_CHANGES, PORTAL_CHANGES.length);
 const LOOSENS =
   /\b(off|disable|remove|without|stop|loosen|relax|weaken|skip|exempt|exclude|allow|optional|longer|later|not|no|end|cancel)\b|n['’]t\b/i;
 /** Words that make a rule strict, though they hold one of those above. */
-const STRICT = /\b(?:no|not|without)(?: any)? (?:exceptions?|exemptions?|optional|excuses?)\b/gi;
+const STRICT =
+  /\b(?:no|not|without)(?: any)? (?:exceptions?|exemptions?|optional|excuses?)\b|\bnot even\b|\b(?:exempt|exclude|skip) (?:nobody|no one|none)\b|\b(?:nobody|no one|none) (?:is |are )?(?:exempt(?:ed)?|excluded)\b/gi;
 const loosens = (query: string): boolean => LOOSENS.test(query.replaceAll(STRICT, ' '));
 
 /** The portal's part of a search answer, each entry as the link the model copies. */
