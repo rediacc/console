@@ -15,6 +15,7 @@ import {
   type Json,
   listOf,
   runServices,
+  UNREADABLE,
 } from './sample-text.js';
 import { judgeFields, judgeTop, keptFolders } from './sample-wishes.js';
 
@@ -39,6 +40,8 @@ export interface SampleAnswers {
   names?: Names;
   /** Settings of the app that hold a password or a key, by name alone. */
   secretNames: string[];
+  /** The version of the image that the file is for, when it names one. */
+  version?: string;
 }
 
 export type SampleReading =
@@ -117,10 +120,9 @@ class Settings {
           const [name, ...value] = textOf(line).split('=');
           return [name, value.length > 0 ? value.join('=') : this.known[name]];
         });
-    const own = pairs
-      .filter(([name]) => isSettingName(name))
-      .map(([name, value]) => [name, this.fill(value)]);
-    return { ...(env_file ? this.known : {}), ...Object.fromEntries(own) };
+    const own = pairs.map(([name, value]): [string, string] => [name, this.fill(value)]);
+    const beside = env_file ? Object.entries(this.known) : [];
+    return Object.fromEntries([...beside, ...own].filter(([name]) => isSettingName(name)));
   }
 }
 
@@ -213,13 +215,22 @@ function answersOf(app: Json, others: readonly Service[], settings: Settings, wi
     database && databaseNames(environment, settings.environment(database[1]), database[0]);
   const beside = [...databases.map(([name]) => name), ...helpers];
   const kinds = [...new Set(databases.map(([, , kind]) => kind))];
+  const secretNames = Object.keys(environment).filter((name) =>
+    /pass|secret|token|key$/i.test(name)
+  );
+  const answered = { ...names, ...(names ? addressName(environment, names, beside) : {}) };
+  const isAnswered = (name: string) =>
+    secretNames.includes(name) || Object.values(answered).includes(name);
+  if (!Object.keys(environment).every(isAnswered)) wishes.leaveOut('settings');
+  const version = parseImageRef(settings.fill(app.image))?.tag;
   const answers: SampleAnswers = {
     database: kinds.length > 0 ? kinds : ['none'],
     helpers: helpers.length > 0 ? ['redis'] : [],
     data: keptFolders(app.volumes, settings.fill, wishes),
     ports: portsOf(app, settings, wishes),
-    ...(names ? { names: { ...names, ...addressName(environment, names, beside) } } : {}),
-    secretNames: Object.keys(environment).filter((name) => /pass|secret|token|key$/i.test(name)),
+    ...(names ? { names: answered } : {}),
+    secretNames,
+    ...(version ? { version } : {}),
   };
   return answers;
 }
@@ -239,8 +250,8 @@ function readServices(
   if (more.length > 0) return { state: 'unclear_program' };
   settings.missing.clear();
   const wishes = new Wishes();
-  judgeTop(top, wishes);
-  judgeFields(app[1], wishes);
+  judgeTop(top, settings.fill, wishes);
+  judgeFields(app[1], settings.fill, wishes);
   const others = services.filter((service) => service !== app);
   const answers = answersOf(app[1], others, settings, wishes);
   const { leftOut, refused } = wishes;
@@ -263,8 +274,9 @@ function readRun(text: string, image: ImageRef): SampleReading {
   if (!own) return { state: 'other_image' };
   const reading = readServices({ services: [['app', own]], top: {} }, image, {});
   if (!('answers' in reading)) return reading;
-  const { data, ports, secretNames } = reading.answers;
-  return { ...reading, answers: { data, ports, secretNames } };
+  const { data, ports, secretNames, version } = reading.answers;
+  const answers = { data, ports, secretNames, ...(version ? { version } : {}) };
+  return { ...reading, answers };
 }
 
 /**
@@ -276,5 +288,6 @@ export function readSample(
   { image, settings = '' }: { image: ImageRef; settings?: string }
 ): SampleReading {
   const file = composeOf(text);
+  if (file === UNREADABLE) return { state: 'none' };
   return file ? readServices(file, image, settingsOf(settings)) : readRun(text, image);
 }

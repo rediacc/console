@@ -17,13 +17,17 @@ const LEFT_OUT: Readonly<Record<string, Parameters<Wishes['leaveOut']>[0]>> = {
   ...{ deploy: 'device', user: 'user', secrets: 'secret_file', configs: 'secret_file' },
   ...{ extends: 'other_file', volumes_from: 'special_volume', working_dir: 'command' },
 };
+type Fill = (value: unknown) => string;
+
 /** Said of a field that is not known here. */
 const OTHER = 'unknown_setting';
 /** Fields that share something of the machine when they say so. */
 const SHARES = new Set(['network_mode', 'pid', 'ipc', 'uts', 'userns_mode', 'cgroup']);
 
-function judgeShare(field: string, value: unknown, wishes: Wishes): void {
-  const shared = textOf(value);
+/** The word for a field; a name that every object has, like `constructor`, is not known either. */
+const wordOf = (field: string) => (Object.hasOwn(LEFT_OUT, field) ? LEFT_OUT[field] : OTHER);
+
+function judgeShare(field: string, shared: string, wishes: Wishes): void {
   if (shared === 'host') wishes.refuse(field === 'network_mode' ? 'host_network' : 'privileged');
   else if (field === 'network_mode' && !['bridge', 'default', ''].includes(shared)) {
     wishes.leaveOut('network');
@@ -34,29 +38,39 @@ function judgeShare(field: string, value: unknown, wishes: Wishes): void {
 const asksDevice = (deploy: unknown): boolean =>
   isObject(deploy) && JSON.stringify(deploy).includes('"devices"');
 
-function judgeField(field: string, value: unknown, wishes: Wishes): void {
+/** A value is filled before it is judged: `"${P:-host}"` is `host`. */
+function judgeField(field: string, value: unknown, fill: Fill, wishes: Wishes): void {
   if (SAYS_NOTHING.has(field) || field.startsWith('x-')) return;
   if (field === 'privileged') {
-    if (value !== false && textOf(value) !== 'false') wishes.refuse('privileged');
-  } else if (SHARES.has(field)) judgeShare(field, value, wishes);
+    if (value !== false && fill(value) !== 'false') wishes.refuse('privileged');
+  } else if (SHARES.has(field)) judgeShare(field, fill(value), wishes);
   else if (field !== 'deploy' || asksDevice(value)) {
-    wishes.leaveOut(LEFT_OUT[field] ?? OTHER);
+    wishes.leaveOut(wordOf(field));
   }
 }
 
-export function judgeFields(service: Json, wishes: Wishes): void {
-  for (const [field, value] of Object.entries(service)) judgeField(field, value, wishes);
+export function judgeFields(service: Json, fill: Fill, wishes: Wishes): void {
+  for (const [field, value] of Object.entries(service)) judgeField(field, value, fill, wishes);
 }
 
 const TOP_SAYS_NOTHING = new Set(['name', 'version', 'networks', 'volumes']);
 
+/** A network of the file that is the machine's own, by its name or by its kind. */
+function hasHostNetwork(networks: unknown, fill: Fill): boolean {
+  const isHosts = ([name, network]: [string, unknown]) =>
+    isObject(network) &&
+    [fill(network.name) || (network.external ? name : ''), fill(network.driver)].includes('host');
+  return isObject(networks) && Object.entries(networks).some(isHosts);
+}
+
 /** The fields at the top: other files, secrets, and volumes that are a folder of the machine in disguise. */
-export function judgeTop(top: Json, wishes: Wishes): void {
+export function judgeTop(top: Json, fill: Fill, wishes: Wishes): void {
   for (const field of Object.keys(top)) {
     if (TOP_SAYS_NOTHING.has(field) || field.startsWith('x-')) continue;
     if (field === 'include') wishes.leaveOut('other_file');
-    else wishes.leaveOut(LEFT_OUT[field] ?? OTHER);
+    else wishes.leaveOut(wordOf(field));
   }
+  if (hasHostNetwork(top.networks, fill)) wishes.refuse('host_network');
   const volumes = isObject(top.volumes) ? Object.values(top.volumes) : [];
   const isSpecial = (volume: unknown) =>
     isObject(volume) && (volume.driver_opts !== undefined || volume.driver !== undefined);
@@ -66,41 +80,52 @@ export function judgeTop(top: Json, wishes: Wishes): void {
 const SOCKET = /docker\.sock|containerd\.sock|podman\.sock/;
 const CLOCK = /^\/etc\/(?:localtime|timezone)$/;
 /** Folders of the machine that no app may see, the whole disk first. */
+/** Written, not filled: the home of whoever runs the file, and what lies hidden there. */
+const HOME =
+  /^~|\$\{?(?:HOME|USER|PWD|XDG_)|(?:^|\/)\.(?:ssh|aws|kube|docker|config|gnupg)(?:\/|$)/;
 const MACHINE =
   /^(?:\/|~|\/(?:bin|boot|dev|etc|home|lib|lib64|proc|root|run|sbin|sys|usr|var)(?:\/.*)?)$/;
 
 interface Mount {
+  /** As the file writes it, before any variable is filled. */
+  written: string;
   source: string;
   target: string;
   isReadOnly: boolean;
 }
 
-function mountsOf(volumes: unknown, fill: (value: unknown) => string): Mount[] {
+function mountsOf(volumes: unknown, fill: Fill): Mount[] {
   return listOf(volumes).map((volume) => {
     if (isObject(volume)) {
       const isReadOnly = volume.read_only === true;
-      return { source: fill(volume.source), target: fill(volume.target), isReadOnly };
+      const written = textOf(volume.source);
+      return { written, source: fill(volume.source), target: fill(volume.target), isReadOnly };
     }
     const [first = '', second, mode = ''] = fill(volume).split(':');
     const isReadOnly = mode.split(',').includes('ro');
-    return { source: second === undefined ? '' : first, target: second ?? first, isReadOnly };
+    const written = textOf(volume);
+    return {
+      written,
+      source: second === undefined ? '' : first,
+      target: second ?? first,
+      isReadOnly,
+    };
   });
 }
 
+/** Whether a folder asks for something of the machine that no app gets; the wish is noted. */
+function asksMachine({ written, source, target, isReadOnly }: Mount, wishes: Wishes): boolean {
+  if (SOCKET.test(source) || SOCKET.test(target)) wishes.refuse('docker_socket');
+  else if (CLOCK.test(source) && isReadOnly) wishes.leaveOut('host_time');
+  else if (MACHINE.test(source) || HOME.test(written)) wishes.refuse('host_folder');
+  else return false;
+  return true;
+}
+
 /** The folder in the container that keeps data; undefined with the wish noted for everything else. */
-function keptFolder({ source, target, isReadOnly }: Mount, wishes: Wishes): string | undefined {
-  if (SOCKET.test(source) || SOCKET.test(target)) {
-    wishes.refuse('docker_socket');
-    return undefined;
-  }
-  if (CLOCK.test(source) && isReadOnly) {
-    wishes.leaveOut('host_time');
-    return undefined;
-  }
-  if (MACHINE.test(source)) {
-    wishes.refuse('host_folder');
-    return undefined;
-  }
+function keptFolder(mount: Mount, wishes: Wishes): string | undefined {
+  if (asksMachine(mount, wishes)) return undefined;
+  const { source, target, isReadOnly } = mount;
   const isOwn = source === '' || /^[A-Za-z0-9][\w.-]*$/.test(source);
   // A folder beside the file, or a place like /path/to/data: the app gets the folder, and what lies there on the machine it does not get.
   if (isReadOnly || !isOwn) wishes.leaveOut('host_folder');
@@ -109,11 +134,7 @@ function keptFolder({ source, target, isReadOnly }: Mount, wishes: Wishes): stri
   return isReadOnly ? undefined : folder;
 }
 
-export function keptFolders(
-  volumes: unknown,
-  fill: (value: unknown) => string,
-  wishes: Wishes
-): string[] {
+export function keptFolders(volumes: unknown, fill: Fill, wishes: Wishes): string[] {
   const folders = mountsOf(volumes, fill).map((mount) => keptFolder(mount, wishes));
   return [...new Set(folders.filter((folder) => folder !== undefined))];
 }

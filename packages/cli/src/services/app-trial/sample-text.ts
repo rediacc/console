@@ -23,11 +23,14 @@ const HAS_SERVICES = /^[ \t]*services:/m;
 /** `%YAML 1.1` gives the same words another meaning. */
 const DIRECTIVE = /^%/m;
 
+/** A text that speaks of services and cannot be read answers nothing, also not by a harmless line behind it. */
+export const UNREADABLE = 'unreadable';
+
 /** The pieces of a README that hold a compose file, or the whole text when it is one. */
 function composeTexts(text: string): string[] {
   const fenced = [...text.matchAll(FENCED)].map((hit) => hit[1]);
   const pieces = text.includes('```') ? fenced : [text];
-  return pieces.filter((piece) => HAS_SERVICES.test(piece) && !DIRECTIVE.test(piece));
+  return pieces.filter((piece) => HAS_SERVICES.test(piece));
 }
 
 export interface ComposeFile {
@@ -36,27 +39,29 @@ export interface ComposeFile {
   top: Json;
 }
 
-function composeFile(text: string): ComposeFile | undefined {
+function composeFile(text: string): ComposeFile | typeof UNREADABLE | undefined {
+  if (DIRECTIVE.test(text)) return UNREADABLE;
   try {
     const file: unknown = parse(text, {
       maxAliasCount: MAX_ALIASES,
       merge: true,
       logLevel: 'error',
     });
-    if (!isObject(file) || !isObject(file.services)) return undefined;
+    if (!isObject(file)) return UNREADABLE;
+    if (!isObject(file.services)) return undefined;
     const top = Object.fromEntries(Object.entries(file).filter(([field]) => field !== 'services'));
     const services = Object.entries(file.services).filter((entry): entry is [string, Json] =>
       isObject(entry[1])
     );
     return services.some(([, { image }]) => image) ? { services, top } : undefined;
   } catch {
-    return undefined;
+    return UNREADABLE;
   }
 }
 
 /** The first whole compose file of a text: a page shows pieces too, and a piece names no image. */
-export function composeOf(text: string): ComposeFile | undefined {
-  if (!isShort(text)) return undefined;
+export function composeOf(text: string): ComposeFile | typeof UNREADABLE | undefined {
+  if (!isShort(text)) return UNREADABLE;
   for (const piece of composeTexts(text)) {
     const file = composeFile(piece);
     if (file) return file;

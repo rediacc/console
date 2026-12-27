@@ -20,6 +20,7 @@ export type SampleLeftOut =
   | 'other_program'
   | 'port'
   | 'secret_file'
+  | 'settings'
   | 'special_volume'
   | 'system_folder'
   | 'unknown_setting'

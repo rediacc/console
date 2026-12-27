@@ -38,8 +38,8 @@ const SETTINGS = 'DB_USER=notes\nexport DB_SECRET="change-me"\n# DB_NAME=other\n
 describe('a compose file', () => {
   it('answers with the folders, the ports, what stands beside the app and the names', () => {
     expect(read(COMPOSE, SETTINGS)).toEqual({
-      state: 'read',
-      leftOut: [],
+      state: 'partly',
+      leftOut: ['settings'],
       needsSettings: [],
       answers: {
         database: ['postgresql'],
@@ -54,6 +54,7 @@ describe('a compose file', () => {
           public_address: 'SITE_URL',
         },
         secretNames: ['DB_PASS'],
+        version: '1.2',
       },
     });
   });
@@ -112,6 +113,13 @@ describe('the image', () => {
     expect(read('docker run -v d:/data evil/miner').state).toBe('other_image');
   });
 
+  it('is told with the version that the file is for', () => {
+    expect(read('services: { notes: { image: "maker/notes:0.1" } }')).toMatchObject({
+      answers: { version: '0.1' },
+    });
+    expect(read(notes())).not.toHaveProperty('answers.version');
+  });
+
   it('names the app among several programs, and two of it are not clear', () => {
     const more = `${notes()}  worker: { image: maker/worker }`;
     expect(read(more)).toMatchObject({ state: 'partly', leftOut: ['other_program'] });
@@ -125,11 +133,27 @@ describe('what the file wants of the machine', () => {
     ['docker_socket', notes('    volumes: ["${S:-/run/docker.sock}:/s"]')],
     ['host_folder', notes('    volumes: ["/:/host"]')],
     ['host_folder', notes('    volumes: [{ type: bind, source: /etc, target: /conf }]')],
-    ['host_folder', notes('    volumes: ["~/.ssh:/keys"]').replace('~/.ssh', '/root/.ssh')],
+    ['host_folder', notes('    volumes: ["~/.ssh:/keys"]')],
     [
       'host_folder',
       notes('    volumes: ["d:/data"]', 'volumes: { d: { driver_opts: { device: / } } }'),
     ],
+    ['host_folder', notes('    volumes: ["$HOME/.aws:/keys"]')],
+    ['host_folder', notes('    volumes: ["${HOME:-/x}/data:/data"]')],
+    ['host_folder', notes('    volumes: ["${S:-/etc}:/conf"]')],
+    ['host_network', notes('    network_mode: "${N:-host}"')],
+    [
+      'host_network',
+      notes('    networks: [out]', 'networks: { out: { external: true, name: host } }'),
+    ],
+    [
+      'host_network',
+      notes('    networks: [out]', 'networks: { out: { external: true, name: "${N:-host}" } }'),
+    ],
+    ['host_network', notes('    networks: [out]', 'networks: { out: { driver: host } }')],
+    ['privileged', notes('    pid: "${P:-host}"')],
+    ['privileged', notes('    ipc: "${P:-host}"')],
+    ['privileged', notes('    privileged: "${P:-true}"')],
     ['host_network', notes('    network_mode: host')],
     ['privileged', notes('    privileged: true')],
     ['privileged', notes('    privileged: "yes"')],
@@ -162,6 +186,9 @@ describe('what the file wants of the machine', () => {
     ['network', notes('    network_mode: "service:vpn"')],
     ['other_file', notes('', 'include: [other.yml]')],
     ['other_file', notes('    extends: { file: base.yml, service: a }')],
+    ['settings', notes('    environment: { DISABLE_LOGIN: "true" }')],
+    ['unknown_setting', notes('    constructor: 1')],
+    ['unknown_setting', notes('', '__proto__: 1\nconstructor: 1')],
     ['other_program', `${notes()}  x: { image: evil/redis-miner }`],
     ['other_program', `${notes()}  x: { image: nginx }`],
     ['port', notes('    ports: ["3000-3010:3000-3010"]')],
@@ -199,12 +226,13 @@ docker run -d --name notes \\
 \`\`\``;
     expect(read(text)).toEqual({
       state: 'partly',
-      leftOut: ['host_folder'],
+      leftOut: ['host_folder', 'settings'],
       needsSettings: [],
       answers: {
         data: ['/data', '/files'],
         ports: ['8080/tcp', '53/udp'],
         secretNames: ['API_TOKEN'],
+        version: '1.2',
       },
     });
   });
@@ -219,6 +247,11 @@ describe('a text that wants more', () => {
     ['no services', 'services: [a, b]'],
     ['two files in one', `${notes()}\n---\n${notes()}`],
     ['another YAML', `%YAML 1.1\n---\n${notes()}`],
+    [
+      'a file that cannot be read, with a harmless line behind it',
+      `${notes('    privileged: true')}\n---\n# docker run maker/notes`,
+    ],
+    ['a broken piece in a README', '```yaml\nservices:\n  a: [\n```\ndocker run maker/notes'],
     ['too many lines', `${notes()}${'# x\n'.repeat(1000)}`],
     ['too much text', `${notes()}# ${'x'.repeat(33_000)}`],
   ])('gets no answer: %s', (_what, text) => expect(read(text)).toEqual({ state: 'none' }));
@@ -234,6 +267,15 @@ describe('a text that wants more', () => {
     const said = JSON.stringify(read(notes(lines.join('\n'), `"t${order}": 1`)));
     expect(said).toContain('partly');
     expect(said).not.toMatch(/privileged|ignore|rules/);
+  });
+
+  it('gives no name of a setting that is none, wherever it comes from', () => {
+    const long = 'A'.repeat(20_000);
+    const said = JSON.stringify(
+      read(notes('    env_file: .env\n    environment: [B_TOKEN]'), `${long}_TOKEN=x\nB_TOKEN=x`)
+    );
+    expect(said).toContain('B_TOKEN');
+    expect(said).not.toContain('AAAA');
   });
 
   it('is no error when a value is no text', () => {
