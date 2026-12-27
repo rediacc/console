@@ -18,6 +18,7 @@ THE STEPS, in order:
   3b. Probe the account with its own password login (`POST /auth/login`, the same route the CLI uses). Three outcomes:
       - A TOTP challenge: the code from the seed is spent on `POST /auth/2fa/verify`; a first refusal (a 4xx) is retried once with the next window's code; a 429 or 5xx is a rate-limit or server fault and stops at once with a fault message, never the stale-seed one (the account refuses a code already spent, so a second run inside one window is refused with a good seed), and a second refusal is the STALE-SEED refusal (TOTP is on but the seed in `BENCH_ROOT_TOTP_SEED` is not the one the account holds, because the mirror cleared it and it was re-enrolled elsewhere), a LoginError that names the remedy and does not retry again.
       - No challenge, because TOTP is off (`mirror_config_store` copies the operator row with TOTP cleared, since `users.totp_secret` is sealed per Worker): the run RE-ENROLS through the account's own API with the session the probe just opened. `POST /auth/2fa/setup` and `/auth/2fa/enable` need an elevated session, and the only headless elevation is the reauth mail: `POST /auth/reauth`, the link read from the bench D1 `captured_emails` (kind `reauth`, a child under `bws_env exec --profile deploy-bench-<region>` (`deploy-bench-<region>` for another bench) that prints only the token to this process), `POST /auth/reauth/verify`. The new seed is written to that bench's own Bitwarden entry, `BENCH_ROOT_TOTP_SEED` for eu and `BENCH_ROOT_TOTP_SEED_<REGION>` for the others (`seed_entry`; `bws_env store-from-env`, the value in the writer's child environment as `BENCH_ROOT_TOTP_SEED_NEW`; argv names that variable and never holds the value) BEFORE `/auth/2fa/enable`, so a failed write leaves TOTP off and the next run enrols again, never an enabled account whose seed was lost. The backup codes the enable answers are dropped unread.
+      - An unproven mailbox (HTTP 403 with `emailProofRequired`, since the ruling ASKED:2026-12-03): the right password has earned a mailed code, which is read from the bench's captured mail like the reauth link and typed in the same session. The mailbox is proven from then on.
   3c. In the same session, accept the current Terms of Service when the account's acceptance does not satisfy them (`GET`/`POST /portal/terms[/accept]`, the version and digest the server reports; operator ruling ASKED:2026-11-11T17:38Z, bench only).
   4. Compute the six-digit TOTP code in memory (`rediacc_ci.ops.totp`), waiting for the next 30 s window when fewer than `MIN_WINDOW_LEFT` seconds remain, then run `./rdc.sh --config eu-bench auth login --server <BENCH_ORIGIN>` with REDIACC_LOGIN_EMAIL, REDIACC_LOGIN_PASSWORD and REDIACC_LOGIN_TOTP in the child environment.
   5. Always run `./rdc.sh --config eu-bench vault enable --machine-secret <REDIACC_MACHINE_SECRET_ID> --api-url <BENCH_ORIGIN>` with REDIACC_MACHINE_SECRET in the child environment (the id rides argv, the secret never does; the login's api token carries the `config:enroll` scope the enrollment needs); `vault status` is not consulted, because it reports "connected" even when this device has lost its key for the store (the Linux kernel keyring is empty after a restart; measured 2026-11-10). Exit 0 is done: a first link, or this device enrolled again against the same store. Exit 2 is done only when the output says the config is linked and this device can already open it (the CLI's "this device can open it, so there is nothing to enable" refusal); any other failure exits 1 naming the step.
@@ -134,8 +135,12 @@ MAIL_ATTEMPTS = 6
 MAIL_WAIT_S = 3.0
 CLOCK_SKEW = timedelta(seconds=60)
 MAIL_MODE = "--mail-token"
+# The six digits of a sign-in mail, alone on their line (AuthService.sendEmailProofCode).
+PROOF_CODE = re.compile(r"(?m)^\D*?(\d{3} ?\d{3})\D*$")
+# What a mail is read for: its kind in captured_emails, and the pattern of the value in its text.
+MAIL_FOR = {"reauth": ("reauth", REAUTH_TOKEN), "proof": ("magic-link", PROOF_CODE)}
 MAIL_QUERY = (
-    "SELECT text_body FROM captured_emails WHERE recipient = %s AND kind = 'reauth' "
+    "SELECT text_body FROM captured_emails WHERE recipient = %s AND kind = %s "
     "AND created_at >= %s ORDER BY created_at DESC LIMIT 1"
 )
 D1_PROFILE_ROLE = "deploy"
@@ -522,16 +527,19 @@ def _d1_rows(sql: str, target: Target | None = None) -> list[dict]:
     return [r for r in rows if isinstance(r, dict)]
 
 
-def mail_token_main(email: str, since: str, region: str = DEFAULT_REGION) -> int:
+def mail_token_main(
+    email: str, since: str, region: str = DEFAULT_REGION, want: str = "reauth"
+) -> int:
     """`--mail-token`, run under its bench's deploy profile (`deploy-bench-<region>`): print the newest reauth token mailed to `email` since `since` (and nothing else), or exit 1. The stdout is read by the parent process only."""
-    sql = MAIL_QUERY % (_sql_literal(email), _sql_literal(since))
+    kind, pattern = MAIL_FOR[want]
+    sql = MAIL_QUERY % (_sql_literal(email), _sql_literal(kind), _sql_literal(since))
     for attempt in range(MAIL_ATTEMPTS):
         if attempt:
             time.sleep(MAIL_WAIT_S)
         for row in _d1_rows(sql, target_for(region)):
-            found = REAUTH_TOKEN.search(str(row.get("text_body") or ""))
+            found = pattern.search(str(row.get("text_body") or ""))
             if found:
-                print(found.group(1))
+                print(found.group(1).replace(" ", ""))
                 return 0
     return 1
 
@@ -549,8 +557,9 @@ def _mail_token(
     env: Mapping[str, str],
     capture: Capture,
     region: str = DEFAULT_REGION,
+    want: str = "reauth",
 ) -> str:
-    """The reauth token from the bench's captured mail, through a child under that bench's deploy profile."""
+    """The reauth token, or with `want="proof"` the six-digit sign-in code, from the bench's captured mail, through a child under that bench's deploy profile."""
     child = _with_ci_path(env)
     child[EMAIL_ENV] = email
     rc, out = capture(
@@ -568,13 +577,14 @@ def _mail_token(
             MAIL_MODE,
             since,
             region,
+            *([] if want == "reauth" else [want]),
         ],
         child,
     )
     token = out.strip()
     if rc != 0 or not TOKEN_SHAPE.fullmatch(token):
         raise LoginError(
-            "no reauth mail for the bench account reached captured_emails (exit %d)" % rc
+            "no %s mail for the bench account reached captured_emails (exit %d)" % (want, rc)
         )
     return token
 
@@ -593,6 +603,23 @@ def distinct_code(
     left = totp.STEP - (started % totp.STEP)
     sleep(left + 0.5)
     return totp.code(seed, at=started + left + 0.5)
+
+
+def prove_mailbox(
+    api: Poster,
+    email: str,
+    since: str,
+    env: Mapping[str, str],
+    capture: Capture,
+    region: str = DEFAULT_REGION,
+) -> tuple[int, dict]:
+    """Finish a sign-in whose right password met an unproven mailbox (`emailProofRequired`): the server has mailed a code, it is read from the bench's captured mail and typed in the same session, `POST /auth/magic-link/code`. The answer is that of a sign-in: a TOTP challenge or a session. The mailbox stays proven, so this runs once for an account."""
+    log.step("The mailbox of the bench account is not proven yet: entering the mailed code")
+    code = _mail_token(email, since, env, capture, region, want="proof")
+    status, answer = api.post("magic-link/code", {"email": email, "code": code})
+    if status != 200:
+        raise LoginError("POST /auth/magic-link/code answered HTTP %d" % status)
+    return status, answer
 
 
 def elevate(
@@ -1059,7 +1086,12 @@ def _login_locked(
 
     log.step("Probing the bench account's two-factor state (POST /auth/login)")
     account = api if api is not None else AccountApi(server)
+    since = (datetime.fromtimestamp(now(), UTC) - CLOCK_SKEW).strftime("%Y-%m-%dT%H:%M:%S")
     status, answer = account.post("login", {"email": values[EMAIL_ENV], "password": values[PW_ENV]})
+    if status == 403 and answer.get("emailProofRequired") is True:
+        status, answer = prove_mailbox(
+            account, values[EMAIL_ENV], since, clean, capture, target.region
+        )
     if status != 200:
         raise LoginError(_refusal("POST /auth/login", status, "the bench password was refused"))
     seed, note = values[TOTP_SEED_ENV], ""
@@ -1353,7 +1385,7 @@ def main(
     state_path: Callable[[], str] = ip_state_path,
 ) -> int:
     args = list(sys.argv[1:] if argv is None else argv)
-    if len(args) in (2, 3) and args[0] == MAIL_MODE:
+    if len(args) in (2, 3, 4) and args[0] == MAIL_MODE and (args[3:] or ["reauth"])[0] in MAIL_FOR:
         email = os.environ.get(EMAIL_ENV) or ""
         return mail_token_main(email, *args[1:]) if email else 2
     if args and args[0] in ("-h", "--help"):

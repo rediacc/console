@@ -1075,6 +1075,64 @@ def test_the_mail_mode_reads_only_a_reauth_token(monkeypatch, capsys):
     assert "'o''x@example.invalid'" in seen[0]
 
 
+class UnprovenApi(FakeApi):
+    """An account whose mailbox was never proven: the right password earns a mailed code, and the code the challenge."""
+
+    code_status = 200
+
+    def post(self, route, body=None):
+        if route == "login":
+            self.calls.append((route, dict(body or {})))
+            return 403, {"error": "Confirm your email address", "emailProofRequired": True}
+        if route == "magic-link/code":
+            self.calls.append((route, dict(body or {})))
+            if self.code_status != 200:
+                return self.code_status, {}
+            return 200, {"requiresTwoFactor": True, "challengeToken": "chal-1"}
+        return super().post(route, body)
+
+
+def test_an_unproven_mailbox_is_proven_with_the_mailed_code_and_the_login_goes_on():
+    """2026-12-27: the us and asia benches answered 403 after an IP change, and the tool called the password refused."""
+    api = UnprovenApi()
+    runner = FakeRunner()
+    cap = EnrolCapture(runner, mail_value="123456")
+    _enrol_login(api, cap)
+    assert [r for r, _b in api.calls] == ["login", "magic-link/code", "2fa/verify"]
+    assert api.calls[1][1] == {"email": api.calls[0][1]["email"], "code": "123456"}
+    assert cap.order == ["mail"]
+
+
+def test_control_a_refused_mailed_code_and_a_plain_403_both_stop_the_login():
+    api = UnprovenApi()
+    api.code_status = 400
+    with pytest.raises(login_bench.LoginError, match="magic-link/code answered HTTP 400"):
+        _enrol_login(api, EnrolCapture(FakeRunner(), mail_value="123456"))
+    plain = FakeApi(fail={"login": 403})
+    cap = EnrolCapture(FakeRunner())
+    with pytest.raises(login_bench.LoginError, match="password was refused"):
+        _enrol_login(plain, cap)
+    assert cap.order == [], "a plain 403 reads no mail"
+
+
+def test_the_mail_mode_reads_the_code_of_a_sign_in_mail_and_no_other_number(monkeypatch, capsys):
+    seen: list[str] = []
+    texts = [
+        "https://bench/account/verify?token=a1234567890b\nRequest 20261227",
+        "Sign in\n\nYour code: 123 456\n\nhttps://bench/account/verify?token=x",
+    ]
+
+    def fake_rows(sql, _target=None):
+        seen.append(sql)
+        return [{"text_body": t} for t in texts]
+
+    monkeypatch.setattr(login_bench, "_d1_rows", fake_rows)
+    since = "2026-12-27T04:00:00"
+    assert login_bench.mail_token_main("o@example.invalid", since, "us", "proof") == 0
+    assert capsys.readouterr().out == "123456\n"
+    assert "kind = 'magic-link'" in seen[0]
+
+
 def test_control_a_satisfied_account_accepts_nothing():
     api = FakeApi(satisfied=True)
     _login(FakeRunner(), api=api)
