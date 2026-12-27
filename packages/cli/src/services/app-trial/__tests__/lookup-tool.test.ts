@@ -25,6 +25,7 @@ const NOTES = {
 const searched = (...candidates: unknown[]) => ({
   status: 'searched',
   isComplete: true,
+  hasMoreProjects: false,
   candidates,
 });
 const ME = { tokenId: 'token-1' };
@@ -93,18 +94,31 @@ describe('what the model reads', () => {
   });
 
   it('says that there can be others when the search was cut', () => {
-    const cut = { status: 'searched', isComplete: false, candidates: [NOTES] } as LookupAnswer;
+    const cut = {
+      status: 'searched',
+      isComplete: false,
+      hasMoreProjects: true,
+      candidates: [NOTES],
+    } as LookupAnswer;
     expect(lookupText(cut)).toContain('there can be others');
+    expect(lookupText(cut)).toContain('more projects of a similar name');
     expect(lookupText(searched(NOTES) as LookupAnswer)).not.toContain('there can be others');
+  });
+
+  it('never says that nothing was found when the search was cut', () => {
+    const cut = { status: 'searched', isComplete: false, hasMoreProjects: false, candidates: [] };
+    const text = lookupText(cut as LookupAnswer);
+    expect(text).toContain('cut short');
+    expect(text).not.toContain('No image was found');
   });
 
   it('never takes "not now" for "there is none"', () => {
     for (const why of ['limited', 'unreachable', 'other_registry'] as const) {
       expect(lookupText({ status: 'unavailable', why })).toContain('says nothing about the app');
     }
-    expect(lookupText({ status: 'searched', isComplete: true, candidates: [] })).toContain(
-      'No image was found'
-    );
+    expect(
+      lookupText({ status: 'searched', isComplete: true, hasMoreProjects: false, candidates: [] })
+    ).toContain('No image was found');
   });
 });
 

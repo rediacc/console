@@ -58,6 +58,7 @@ const answerSchema = z.discriminatedUnion('status', [
   z.object({
     status: z.literal('searched'),
     isComplete: z.boolean(),
+    hasMoreProjects: z.boolean(),
     candidates: z.array(candidateSchema).max(3),
   }),
   z.object({
@@ -67,7 +68,13 @@ const answerSchema = z.discriminatedUnion('status', [
 ]);
 export type LookupAnswer =
   /** `isComplete` is false when a source or a limit cut the search, so there can be others. */
-  | { status: 'searched'; isComplete: boolean; candidates: FoundApp[] }
+  | {
+      status: 'searched';
+      isComplete: boolean;
+      /** More projects of a similar name were found than were read. */
+      hasMoreProjects: boolean;
+      candidates: FoundApp[];
+    }
   | { status: 'unavailable'; why: 'limited' | 'unreachable' | 'other_registry' };
 
 /** The answer for `name`. Every failure is "not now", so that nobody hears that an app does not exist because a server was away. */

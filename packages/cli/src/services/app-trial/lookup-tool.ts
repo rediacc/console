@@ -42,7 +42,10 @@ const MARKS: Record<NonNullable<ImageOrigin['mark']>, string> = {
 const UNKNOWN = 'ORIGIN UNKNOWN: anybody could have made this image';
 /** The words for the person beside every image but an official one (main, 2026-12-27). */
 export const NOT_CHECKED = 'Nobody has checked this image. It is up to you whether you trust it.';
+const CUT =
+  'The search was cut short before it found anything. This says nothing about the app. Tell the user to try again later.';
 const THERE_CAN_BE_MORE = 'The search was cut short, so there can be others. Say so.';
+const SIMILAR = 'There are more projects of a similar name. Say so.';
 
 /** What is known, in words that say no more than that. */
 function originLine({ mark, link, needsOwnYes }: ImageOrigin): string {
@@ -71,9 +74,14 @@ function lineOf(app: FoundApp, at: number): string {
 /** What the model reads of an answer. */
 export function lookupText(answer: LookupAnswer): string {
   if (answer.status === 'unavailable') return NOT_NOW[answer.why];
-  if (answer.candidates.length === 0) return NOTHING;
+  if (answer.candidates.length === 0) return answer.isComplete ? NOTHING : CUT;
   const lines = answer.candidates.map(lineOf);
-  return [...lines, RULE, ...(answer.isComplete ? [] : [THERE_CAN_BE_MORE])].join('\n');
+  return [
+    ...lines,
+    RULE,
+    ...(answer.isComplete ? [] : [THERE_CAN_BE_MORE]),
+    ...(answer.hasMoreProjects ? [SIMILAR] : []),
+  ].join('\n');
 }
 
 /** The tool over one chat; `ask` is {@link lookUpApp} for its person. */
