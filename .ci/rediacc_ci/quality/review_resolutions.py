@@ -38,6 +38,7 @@ EXIT CODES: 0 clean, 1 a refusal, 2 CANNOT RUN (a pull_request run with no head 
 ---- gate ----
 step: Review resolutions
 needs: none
+slow: true
 selftest: true
 lane: quality-branch
 why: a `deferred` resolution counted as resolved in every local reader and no CI step

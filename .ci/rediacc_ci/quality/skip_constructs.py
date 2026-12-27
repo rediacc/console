@@ -35,6 +35,7 @@ WHAT IT CANNOT SEE. A skip reached through `from pytest import *` or a re-export
 ---- gate ----
 step: Test skip constructs need an operator ruling
 needs: submodules
+slow: true
 lane: quality-code
 selftest: true
 why: a new skip, narrowing -run, skipIf, xfail or local-only entry hides a test CI no longer runs;

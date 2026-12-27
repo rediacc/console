@@ -35,6 +35,7 @@
  * ---- gate ----
  * step: Paths-origin provenance
  * lane: quality-code
+ * slow: true
  * needs: node
  * selftest: true
  * why: a stale or undeclared paths glob silently drops out of every --changed

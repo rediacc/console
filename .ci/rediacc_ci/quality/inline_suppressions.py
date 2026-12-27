@@ -26,6 +26,7 @@ COUNTS FOR THE HOOKS, LINES FOR THE READER. `count_markers` keys on (kind, code)
 ---- gate ----
 step: Inline suppression markers
 needs: submodules
+slow: true
 lane: quality-code
 selftest: true
 why: inline lint and type suppressions are banned (operator 2026-10-08); the tree holds zero and

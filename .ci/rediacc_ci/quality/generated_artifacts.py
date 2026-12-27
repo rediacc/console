@@ -21,6 +21,7 @@ Exit 0 clean, 1 findings or vacuous input, 2 a failed control.
 kind: step
 step: Generated artifacts registry
 lane: quality-code
+slow: true
 why: A generated-artifact entry whose input glob matches nothing, whose generator does not exist or whose control cannot plant makes the commit-time check pass without running.
 ---- end gate ----
 """

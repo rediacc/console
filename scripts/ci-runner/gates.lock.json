@@ -4286,7 +4286,7 @@
     "id": "check:types",
     "run": "npm run check:types",
     "slow": true,
-    "budgetS": 120,
+    "budgetS": 160,
     "gate": true,
     "mutex": [
       "build-artifacts"
@@ -6256,6 +6256,7 @@
       "packages/cli/src/utils/repo-classify.ts",
       "packages/cli/src/utils/repo-context-guard.ts",
       "packages/cli/src/utils/repo-executor.ts",
+      "packages/cli/src/utils/repo-names-in-text.ts",
       "packages/cli/src/utils/repo-ref-local.ts",
       "packages/cli/src/utils/repo-target.ts",
       "packages/cli/src/utils/secret-env.ts",
@@ -8154,7 +8155,7 @@
     },
     "run": "npm run check:ci-pr-task-trailers",
     "slow": true,
-    "budgetS": 150,
+    "budgetS": 230,
     "gate": true,
     "leaves": [
       "scripts/gates/check-pr-task-trailers.ts"
@@ -12556,6 +12557,7 @@
       "packages/cli/src/services/serve/auth.ts",
       "packages/cli/src/services/serve/bind.ts",
       "packages/cli/src/services/serve/busy.ts",
+      "packages/cli/src/services/serve/chat-archive.ts",
       "packages/cli/src/services/serve/command-dispatch.ts",
       "packages/cli/src/services/serve/config-writeback.ts",
       "packages/cli/src/services/serve/container-config.ts",
@@ -12791,6 +12793,7 @@
       "workers/proxy/src/ai-request-size.ts",
       "workers/proxy/src/capacity.ts",
       "workers/proxy/src/drill.ts",
+      "workers/proxy/src/egress-account-pairs.ts",
       "workers/proxy/src/egress.ts",
       "workers/proxy/src/free-meter.ts",
       "workers/proxy/src/index.ts",
@@ -14434,6 +14437,8 @@
   {
     "id": "check:ci-gate-test-real-file-plants",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.gate_test_real_file_plants",
+    "slow": true,
+    "budgetS": 20,
     "gate": true,
     "paths": [
       ".ci/rediacc_ci/**/*.py",
@@ -15774,7 +15779,7 @@
     "run": "npm run check:ci-plan-implementation",
     "gate": true,
     "slow": true,
-    "budgetS": 210,
+    "budgetS": 320,
     "leaves": [
       ".ci/rediacc_ci/quality/plan_implementation.py"
     ],
@@ -16401,7 +16406,7 @@
     "run": "npm run check:ci-plan-folders",
     "gate": true,
     "slow": true,
-    "budgetS": 60,
+    "budgetS": 95,
     "paths": [
       "agent/plans/**",
       "agent/INDEX.md",
@@ -16480,7 +16485,7 @@
     "run": "npm run check:ci-plan-live-proof",
     "gate": true,
     "slow": true,
-    "budgetS": 90,
+    "budgetS": 225,
     "leaves": [
       ".ci/scripts/quality/check_plan_live_proof.py"
     ],
@@ -16516,6 +16521,8 @@
       "GITHUB_EVENT_NAME": "${{ github.event_name }}"
     },
     "run": "npm run check:ci-review-resolutions",
+    "slow": true,
+    "budgetS": 20,
     "gate": true,
     "paths": [
       ".ci/config/well-known.env",
@@ -17233,6 +17240,7 @@
       ".ci/rediacc_ci/drills/vm_check.py",
       ".ci/rediacc_ci/drills/wire.py",
       ".ci/rediacc_ci/enterprise/__init__.py",
+      ".ci/rediacc_ci/enterprise/ai_credits.py",
       ".ci/rediacc_ci/enterprise/company_probe.py",
       ".ci/rediacc_ci/enterprise/configs.py",
       ".ci/rediacc_ci/enterprise/control_db.py",
@@ -17331,7 +17339,6 @@
       ".ci/rediacc_ci/tests/gates/__init__.py",
       ".ci/rediacc_ci/tests/gates/conftest.py",
       ".ci/rediacc_ci/tests/gates/harness.py",
-      ".ci/rediacc_ci/tests/gates/media_verify.py",
       ".ci/rediacc_ci/tests/gates/run_bare.py",
       ".ci/rediacc_ci/tests/gates/test_gate_age_check.py",
       ".ci/rediacc_ci/tests/gates/test_gate_blocker_golden_corpus.py",
@@ -17623,6 +17630,7 @@
       "packages/www/scripts/lib/translation-freshness-git.js",
       "packages/www/scripts/lib/update-video-manifest.ts",
       "packages/www/scripts/lib/video-encoder.ts",
+      "packages/www/scripts/lib/vtt-emit.ts",
       "packages/www/scripts/list-tutorial-render-pairs.js",
       "packages/www/scripts/publish-tutorial-video-to-r2.ts",
       "packages/www/scripts/test-tutorial-player-release-gate.js",
@@ -17684,20 +17692,42 @@
       "packages/www/src/components/live/chat-shell.tsx",
       "packages/www/src/components/live/constellation-modal-mount.tsx",
       "packages/www/src/components/live/i18n-lite/react-i18next.tsx",
-      "packages/www/src/components/partners/__tests__/partner-claims.test.ts",
-      "packages/www/src/components/partners/__tests__/safe-url.test.ts",
+      "packages/www/src/components/partners/**",
       "packages/www/src/components/pricing-plans.ts",
       "packages/www/src/components/pricing/**/*.ts",
       "packages/www/src/components/pricing/*.ts",
+      "packages/www/src/components/region-picker/geo.ts",
+      "packages/www/src/components/region-picker/regionStore.ts",
       "packages/www/src/components/resources/__tests__/companion-hero.test.ts",
+      "packages/www/src/components/resources/companion-hero.ts",
       "packages/www/src/components/scenario-replay/__tests__/render.test.ts",
       "packages/www/src/components/scenario-replay/render.ts",
+      "packages/www/src/components/solution-pages/LeadMagnetButton.tsx",
+      "packages/www/src/components/solution-pages/SPCostCalculator.tsx",
+      "packages/www/src/components/solution-pages/SPRoiCalculator.tsx",
       "packages/www/src/components/solution-pages/__tests__/**",
+      "packages/www/src/components/solution-pages/agent-guardrails.ts",
+      "packages/www/src/components/solution-pages/category-pdf-map.ts",
+      "packages/www/src/components/solution-pages/constellation-modal-data.ts",
+      "packages/www/src/components/solution-pages/constellation-modal.ts",
+      "packages/www/src/components/solution-pages/constellation.ts",
+      "packages/www/src/components/solution-pages/cost-presets.ts",
+      "packages/www/src/components/solution-pages/icons.ts",
+      "packages/www/src/components/solution-pages/mechanism.ts",
+      "packages/www/src/components/solution-pages/roi-compute.ts",
+      "packages/www/src/components/solution-pages/rows.ts",
+      "packages/www/src/components/solution-pages/sector-proof.ts",
+      "packages/www/src/components/solution-pages/slider-configs.ts",
+      "packages/www/src/components/solution-pages/units.ts",
       "packages/www/src/components/stage/__tests__/chip-scroll.test.ts",
       "packages/www/src/components/stage/__tests__/fullscreen.test.ts",
+      "packages/www/src/components/tutorial-video/captions.ts",
+      "packages/www/src/components/tutorial-video/preferences.ts",
+      "packages/www/src/components/visual/run-card-labels.ts",
       "packages/www/src/config/__tests__/**",
       "packages/www/src/config/careers-switch.ts",
       "packages/www/src/config/constants.ts",
+      "packages/www/src/config/links.ts",
       "packages/www/src/config/solution-pages.ts",
       "packages/www/src/content.config.ts",
       "packages/www/src/data/sample-chats/**/*.ts",
@@ -17758,13 +17788,18 @@
       "workers/proxy/src/__tests__/org-executor-lifecycle.test.ts",
       "workers/proxy/src/ai-costs.ts",
       "workers/proxy/src/ai-egress-answer.ts",
+      "workers/proxy/src/ai-egress-empty.ts",
       "workers/proxy/src/ai-egress-hangup.ts",
+      "workers/proxy/src/ai-egress-meter.ts",
       "workers/proxy/src/ai-egress-upstream.ts",
       "workers/proxy/src/ai-egress.ts",
       "workers/proxy/src/ai-gateway-log.ts",
       "workers/proxy/src/ai-log-cleanup.ts",
+      "workers/proxy/src/ai-log-days.ts",
+      "workers/proxy/src/ai-request-size.ts",
       "workers/proxy/src/capacity.ts",
       "workers/proxy/src/drill.ts",
+      "workers/proxy/src/egress-account-pairs.ts",
       "workers/proxy/src/egress.ts",
       "workers/proxy/src/free-meter.ts",
       "workers/proxy/src/index.ts",
@@ -17784,15 +17819,8 @@
       "workers/signer/src/__tests__/certify-executor-key.test.ts",
       "workers/signer/src/__tests__/cloudflare-workers-stub.ts",
       "workers/signer/src/index.ts",
-      "workers/www/src/__tests__/redirect-aliases.test.ts",
-      "workers/www/src/closed-places.ts",
-      "workers/www/src/enterprise-lookup.ts",
-      "workers/www/src/geo.ts",
-      "workers/www/src/index.ts",
-      "workers/www/src/redirect-aliases.ts",
-      "workers/www/src/session-hint.ts",
-      "workers/www/src/smart-redirect.ts",
-      "workers/www/vitest.config.ts"
+      "workers/www/**/*.ts",
+      "workers/www/*.ts"
     ],
     "lists": [
       "",
@@ -17848,8 +17876,6 @@
       "packages/www/src/components/live",
       "packages/www/src/components/live/i18n-lite",
       "packages/www/src/components/nav",
-      "packages/www/src/components/partners",
-      "packages/www/src/components/partners/__tests__",
       "packages/www/src/components/place-menu",
       "packages/www/src/components/pricing",
       "packages/www/src/components/pricing/__tests__",
@@ -17992,7 +18018,6 @@
       "packages/www/src/types",
       "packages/www/src/utils",
       "packages/www/src/utils/__tests__",
-      "private",
       "workers",
       "workers/mcp/src",
       "workers/mcp/src/__tests__"
@@ -18792,6 +18817,8 @@
   {
     "id": "check:ci-inline-suppressions",
     "run": "PYTHONPATH=.ci python3 -m rediacc_ci.quality.inline_suppressions",
+    "slow": true,
+    "budgetS": 20,
     "gate": true,
     "leaves": [
       ".ci/rediacc_ci/quality/inline_suppressions.py"
@@ -18806,6 +18833,8 @@
   {
     "id": "check:ci-skip-constructs",
     "run": "npm run check:ci-skip-constructs",
+    "slow": true,
+    "budgetS": 20,
     "gate": true,
     "paths": [
       ".ci/config/skip-constructs-baseline.json",
@@ -19967,6 +19996,8 @@
   {
     "id": "check:ci-generated-artifacts",
     "run": "npm run check:ci-generated-artifacts",
+    "slow": true,
+    "budgetS": 30,
     "gate": true,
     "paths": [
       ".ci/config/generated-artifacts.json",
@@ -28902,6 +28933,8 @@
   {
     "id": "check:ci-renet-types",
     "run": "npm run check:ci-renet-types",
+    "slow": true,
+    "budgetS": 35,
     "gate": true,
     "paths": [
       ".ci/rediacc_ci/__init__.py",
@@ -32400,7 +32433,7 @@
     "id": "check:ci-dead-bash",
     "run": "npm run check:ci-dead-bash",
     "slow": true,
-    "budgetS": 30,
+    "budgetS": 45,
     "gate": true,
     "leaves": [
       "scripts/gates/check-dead-bash.ts"
@@ -35744,6 +35777,8 @@
   {
     "id": "check:ci-paths-origin",
     "run": "npm run check:ci-paths-origin",
+    "slow": true,
+    "budgetS": 30,
     "gate": true,
     "leaves": [
       "scripts/gates/check-paths-origin.ts"
@@ -36296,6 +36331,8 @@
   {
     "id": "check:ci-lane-budget",
     "run": "npm run check:ci-lane-budget",
+    "slow": true,
+    "budgetS": 30,
     "gate": true,
     "paths": [
       ".ci/config/gate-costs.json",

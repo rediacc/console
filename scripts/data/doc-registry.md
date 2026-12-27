@@ -168,10 +168,10 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-gate-paths-honest | quality-i18n / Gate paths are honest | yes | yes |
 | check:ci-gate-prerequisites | quality-code / Gate prerequisites | yes | no |
 | check:ci-gate-reachability-coverage | quality-static / Gate-reachability probe agrees with registrations | yes | no |
-| check:ci-gate-test-real-file-plants | quality-code / Gate-test real-file plants | yes | no |
+| check:ci-gate-test-real-file-plants | quality-code / Gate-test real-file plants | yes | yes |
 | check:ci-gate-tree-writes | quality-code / Gates that write the real tree declare it | yes | yes |
 | check:ci-gen-gates | quality-code / Gate declarations agree | yes | yes |
-| check:ci-generated-artifacts | quality-code / Generated artifacts registry | yes | no |
+| check:ci-generated-artifacts | quality-code / Generated artifacts registry | yes | yes |
 | check:ci-gh-retry-reads | quality-static / GitHub reads retry transient faults | yes | no |
 | check:ci-git-history-depth | quality-static / Git history depth | yes | no |
 | check:ci-git-op-conditionals | quality-code / Git-op conditional guards | yes | no |
@@ -217,7 +217,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-i18n-www-translation-freshness | quality-i18n / www translation freshness | yes | no |
 | check:ci-illustration-contract | quality-content / Dead CSS | yes | no |
 | check:ci-import-order | quality-code / Import order | yes | no |
-| check:ci-inline-suppressions | quality-code / Inline suppression markers | yes | no |
+| check:ci-inline-suppressions | quality-code / Inline suppression markers | yes | yes |
 | check:ci-inner-timeout-reachable | quality-code / Inner kill timers are reachable | yes | no |
 | check:ci-install-sh-config | quality-static / install.sh config tests | yes | no |
 | check:ci-install-table | quality-static / Install table | yes | no |
@@ -228,7 +228,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-label-inventory | test: .ci/rediacc_ci/tests/gates/test_gate_label_inventory.py | yes | no |
 | check:ci-label-refs | test: .ci/rediacc_ci/tests/gates/test_gate_label_references.py | yes | no |
 | check:ci-landmarks | quality-www-build / Landmarks | yes | yes |
-| check:ci-lane-budget | quality-code / Lane budget | yes | no |
+| check:ci-lane-budget | quality-code / Lane budget | yes | yes |
 | check:ci-language-policy | quality-static / Language policy | yes | no |
 | check:ci-layout-overflow | test: .ci/rediacc_ci/tests/gates/test_gate_layout_overflow.py | yes | no |
 | check:ci-legal-translations | quality-i18n / Legal translations | yes | no |
@@ -266,7 +266,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-page-density | quality-www-build / Page density | yes | yes |
 | check:ci-page-locale-imports | quality-i18n / Page locale imports | yes | no |
 | check:ci-page-title-labels | quality-code / Settings page titles equal their menu labels | yes | no |
-| check:ci-paths-origin | quality-code / Paths-origin provenance | yes | no |
+| check:ci-paths-origin | quality-code / Paths-origin provenance | yes | yes |
 | check:ci-pathspec-scope | quality-static / Pathspec scope | yes | no |
 | check:ci-peer-deps | quality-code / Verify no peer dependency conflicts | yes | no |
 | check:ci-pin-freshness | quality-code / Pin upstream freshness | yes | yes |
@@ -333,11 +333,11 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-renet-govulncheck | quality-go / Renet govulncheck | yes | yes |
 | check:ci-renet-test-map | quality-go / Renet test map and mapped Go tests | yes | yes |
 | check:ci-renet-tiers | local-only | yes | no |
-| check:ci-renet-types | quality-go / Check renet types freshness | yes | no |
+| check:ci-renet-types | quality-go / Check renet types freshness | yes | yes |
 | check:ci-retention-knob-parity | quality-code / Retention knob parity | yes | no |
 | check:ci-retired-commands | quality-content / Retired commands in docs | yes | no |
 | check:ci-retired-terms | quality-code / Retired terms | yes | no |
-| check:ci-review-resolutions | quality-branch / Review resolutions | yes | no |
+| check:ci-review-resolutions | quality-branch / Review resolutions | yes | yes |
 | check:ci-rubric-calibration | quality-code / Rubric calibration | yes | no |
 | check:ci-rule-registry | quality-content / Licensing rules agree in every language | yes | yes |
 | check:ci-run-animation-coverage | quality-code / Check run animation overlays against the contract, renet and the console keys | yes | no |
@@ -376,7 +376,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-shell-size | quality-code / Shell file size | yes | no |
 | check:ci-silent-failures | quality-static / Silent-failure patterns | yes | no |
 | check:ci-skill-size | quality-content / Self-improving skill size | yes | no |
-| check:ci-skip-constructs | quality-code / Test skip constructs need an operator ruling | yes | no |
+| check:ci-skip-constructs | quality-code / Test skip constructs need an operator ruling | yes | yes |
 | check:ci-solution-video-engine | quality-content / Validate solution narration engine is current | yes | no |
 | check:ci-solution-videos | quality-content / Validate localized solution videos exist | yes | no |
 | check:ci-source-rules | quality-code / Source-authored lint rules, host-run | yes | yes |
@@ -1408,7 +1408,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/policy/.unverified-download-allowlist | 4 | # comment |
 | .ci/policy/cf-leftovers-baseline.json | 1 | JSON value |
 | .ci/policy/deploy-inventory-baseline.json | 1 | JSON value |
-| .ci/policy/gate-contract-baseline.json | 79 | JSON value |
+| .ci/policy/gate-contract-baseline.json | 78 | JSON value |
 | .ci/policy/hook-exec-baseline.json | 1 | JSON value |
 | .ci/policy/reggate-debt-legacy.json | 1 | JSON value |
 | .github/workflows/ci-quality.yml | 1 | prose only (no live entry) |

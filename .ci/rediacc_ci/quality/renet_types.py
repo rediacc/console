@@ -35,6 +35,7 @@ stated here so nobody reports it as a regression.
 
 ---- gate ----
 lane: quality-go
+slow: true
 step: Check renet types freshness
 needs: go, submodules
 selftest: true

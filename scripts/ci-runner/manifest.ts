@@ -4168,7 +4168,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:types',
     run: 'npm run check:types',
     slow: true, // 51.4s contended (tsc over every workspace)
-    budgetS: 120,
+    budgetS: 160, // CI step p90 130 s on 2026-12-27
     gate: true,
     mutex: ['build-artifacts'],
     heavy: true,
@@ -6096,6 +6096,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/cli/src/utils/repo-classify.ts',
       'packages/cli/src/utils/repo-context-guard.ts',
       'packages/cli/src/utils/repo-executor.ts',
+      'packages/cli/src/utils/repo-names-in-text.ts',
       'packages/cli/src/utils/repo-ref-local.ts',
       'packages/cli/src/utils/repo-target.ts',
       'packages/cli/src/utils/secret-env.ts',
@@ -7954,7 +7955,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-pr-task-trailers',
     // Added 2026-09-28: CI step timing measures 43.9s -- the step reads the PR's full commit history rather than a synthetic local scope, which a bare local run does not pay.
     slow: true,
-    budgetS: 150,
+    budgetS: 230, // CI step p90 185 s on 2026-12-27: it grows with the commits of the branch
     gate: true,
     leaves: ['scripts/gates/check-pr-task-trailers.ts'],
     ci: {
@@ -12232,6 +12233,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/cli/src/services/serve/auth.ts',
       'packages/cli/src/services/serve/bind.ts',
       'packages/cli/src/services/serve/busy.ts',
+      'packages/cli/src/services/serve/chat-archive.ts',
       'packages/cli/src/services/serve/command-dispatch.ts',
       'packages/cli/src/services/serve/config-writeback.ts',
       'packages/cli/src/services/serve/container-config.ts',
@@ -12467,6 +12469,7 @@ export const GATES: readonly GateSpec[] = [
       'workers/proxy/src/ai-request-size.ts',
       'workers/proxy/src/capacity.ts',
       'workers/proxy/src/drill.ts',
+      'workers/proxy/src/egress-account-pairs.ts',
       'workers/proxy/src/egress.ts',
       'workers/proxy/src/free-meter.ts',
       'workers/proxy/src/index.ts',
@@ -14060,6 +14063,8 @@ export const GATES: readonly GateSpec[] = [
     // A gate-test that writes a REAL tracked file and restores it in a `finally` corrupts that file for real if a kill lands in the write-to-restore window -- it happened twice in one session to worklist-env-registry.json, from two unrelated causes. AST-scans every gate-test file for a module-level real-path constant that is also the target of a .write_text/.write_bytes call.
     id: 'check:ci-gate-test-real-file-plants',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.gate_test_real_file_plants',
+    slow: true,
+    budgetS: 20, // CI step p90 14 s on 2026-12-27
     gate: true,
     paths: [
       '.ci/rediacc_ci/**/*.py',
@@ -15379,7 +15384,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-plan-implementation',
     gate: true,
     slow: true, // 296.6s measured in CI (lane-durations refresh b9e561ec9)
-    budgetS: 210,
+    budgetS: 320, // CI step p90 261.8 s on 2026-12-27: it grows with the commits of the branch
     // ONE LEAF, not two, and the config is deliberately absent. check:ci-parity asserts `leaves` equals what package.json actually RESOLVES to, so naming `.ci/config/plan-implementation.json` here is a hygiene finding rather than extra safety. The config still cannot be edited unnoticed: this entry declares no `paths`, so it is always selected.
     leaves: ['.ci/rediacc_ci/quality/plan_implementation.py'],
     ci: {
@@ -15975,7 +15980,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-plan-folders',
     gate: true,
     slow: true, // its CI step p90 rose from 18.0 s to 21.0 s in the 2026-10-19 lane-durations refresh (10.5 s on a dev host): it walks all 214 plans and the census, and a diff touching agent/plans/** still selects it through `paths`
-    budgetS: 60,
+    budgetS: 95, // CI step p90 76.9 s on 2026-12-27
     paths: [
       'agent/plans/**',
       'agent/INDEX.md',
@@ -16054,7 +16059,7 @@ export const GATES: readonly GateSpec[] = [
     run: 'npm run check:ci-plan-live-proof',
     gate: true,
     slow: true, // 69.3 s CI step p90 (lane-durations 2026-11-03, 83.2 s on 11-01); LP4 to LP6 walk every commit since the merge-base, so the one later CI sample, 3.0 s on a 23-commit PR (run 41769535457), says little about a long branch, and 1104-1 at 978 commits runs it in 9.0 s locally on 24 cores
-    budgetS: 90,
+    budgetS: 225, // CI step p90 183 s on 2026-12-27: it grows with the commits of the branch
     leaves: ['.ci/scripts/quality/check_plan_live_proof.py'],
     ci: {
       kind: 'step',
@@ -16091,6 +16096,8 @@ export const GATES: readonly GateSpec[] = [
       GITHUB_EVENT_NAME: '${{ github.event_name }}',
     },
     run: 'npm run check:ci-review-resolutions',
+    slow: true,
+    budgetS: 20, // CI step p90 12.9 s on 2026-12-27: it grows with the reviews of the branch
     gate: true,
     paths: [
       '.ci/config/well-known.env',
@@ -16744,6 +16751,7 @@ export const GATES: readonly GateSpec[] = [
       '.ci/rediacc_ci/drills/vm_check.py',
       '.ci/rediacc_ci/drills/wire.py',
       '.ci/rediacc_ci/enterprise/__init__.py',
+      '.ci/rediacc_ci/enterprise/ai_credits.py',
       '.ci/rediacc_ci/enterprise/company_probe.py',
       '.ci/rediacc_ci/enterprise/configs.py',
       '.ci/rediacc_ci/enterprise/control_db.py',
@@ -16842,7 +16850,6 @@ export const GATES: readonly GateSpec[] = [
       '.ci/rediacc_ci/tests/gates/__init__.py',
       '.ci/rediacc_ci/tests/gates/conftest.py',
       '.ci/rediacc_ci/tests/gates/harness.py',
-      '.ci/rediacc_ci/tests/gates/media_verify.py',
       '.ci/rediacc_ci/tests/gates/run_bare.py',
       '.ci/rediacc_ci/tests/gates/test_gate_age_check.py',
       '.ci/rediacc_ci/tests/gates/test_gate_blocker_golden_corpus.py',
@@ -17134,6 +17141,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/www/scripts/lib/translation-freshness-git.js',
       'packages/www/scripts/lib/update-video-manifest.ts',
       'packages/www/scripts/lib/video-encoder.ts',
+      'packages/www/scripts/lib/vtt-emit.ts',
       'packages/www/scripts/list-tutorial-render-pairs.js',
       'packages/www/scripts/publish-tutorial-video-to-r2.ts',
       'packages/www/scripts/test-tutorial-player-release-gate.js',
@@ -17195,20 +17203,42 @@ export const GATES: readonly GateSpec[] = [
       'packages/www/src/components/live/chat-shell.tsx',
       'packages/www/src/components/live/constellation-modal-mount.tsx',
       'packages/www/src/components/live/i18n-lite/react-i18next.tsx',
-      'packages/www/src/components/partners/__tests__/partner-claims.test.ts',
-      'packages/www/src/components/partners/__tests__/safe-url.test.ts',
+      'packages/www/src/components/partners/**',
       'packages/www/src/components/pricing-plans.ts',
       'packages/www/src/components/pricing/**/*.ts',
       'packages/www/src/components/pricing/*.ts',
+      'packages/www/src/components/region-picker/geo.ts',
+      'packages/www/src/components/region-picker/regionStore.ts',
       'packages/www/src/components/resources/__tests__/companion-hero.test.ts',
+      'packages/www/src/components/resources/companion-hero.ts',
       'packages/www/src/components/scenario-replay/__tests__/render.test.ts',
       'packages/www/src/components/scenario-replay/render.ts',
+      'packages/www/src/components/solution-pages/LeadMagnetButton.tsx',
+      'packages/www/src/components/solution-pages/SPCostCalculator.tsx',
+      'packages/www/src/components/solution-pages/SPRoiCalculator.tsx',
       'packages/www/src/components/solution-pages/__tests__/**',
+      'packages/www/src/components/solution-pages/agent-guardrails.ts',
+      'packages/www/src/components/solution-pages/category-pdf-map.ts',
+      'packages/www/src/components/solution-pages/constellation-modal-data.ts',
+      'packages/www/src/components/solution-pages/constellation-modal.ts',
+      'packages/www/src/components/solution-pages/constellation.ts',
+      'packages/www/src/components/solution-pages/cost-presets.ts',
+      'packages/www/src/components/solution-pages/icons.ts',
+      'packages/www/src/components/solution-pages/mechanism.ts',
+      'packages/www/src/components/solution-pages/roi-compute.ts',
+      'packages/www/src/components/solution-pages/rows.ts',
+      'packages/www/src/components/solution-pages/sector-proof.ts',
+      'packages/www/src/components/solution-pages/slider-configs.ts',
+      'packages/www/src/components/solution-pages/units.ts',
       'packages/www/src/components/stage/__tests__/chip-scroll.test.ts',
       'packages/www/src/components/stage/__tests__/fullscreen.test.ts',
+      'packages/www/src/components/tutorial-video/captions.ts',
+      'packages/www/src/components/tutorial-video/preferences.ts',
+      'packages/www/src/components/visual/run-card-labels.ts',
       'packages/www/src/config/__tests__/**',
       'packages/www/src/config/careers-switch.ts',
       'packages/www/src/config/constants.ts',
+      'packages/www/src/config/links.ts',
       'packages/www/src/config/solution-pages.ts',
       'packages/www/src/content.config.ts',
       'packages/www/src/data/sample-chats/**/*.ts',
@@ -17269,13 +17299,18 @@ export const GATES: readonly GateSpec[] = [
       'workers/proxy/src/__tests__/org-executor-lifecycle.test.ts',
       'workers/proxy/src/ai-costs.ts',
       'workers/proxy/src/ai-egress-answer.ts',
+      'workers/proxy/src/ai-egress-empty.ts',
       'workers/proxy/src/ai-egress-hangup.ts',
+      'workers/proxy/src/ai-egress-meter.ts',
       'workers/proxy/src/ai-egress-upstream.ts',
       'workers/proxy/src/ai-egress.ts',
       'workers/proxy/src/ai-gateway-log.ts',
       'workers/proxy/src/ai-log-cleanup.ts',
+      'workers/proxy/src/ai-log-days.ts',
+      'workers/proxy/src/ai-request-size.ts',
       'workers/proxy/src/capacity.ts',
       'workers/proxy/src/drill.ts',
+      'workers/proxy/src/egress-account-pairs.ts',
       'workers/proxy/src/egress.ts',
       'workers/proxy/src/free-meter.ts',
       'workers/proxy/src/index.ts',
@@ -17295,15 +17330,8 @@ export const GATES: readonly GateSpec[] = [
       'workers/signer/src/__tests__/certify-executor-key.test.ts',
       'workers/signer/src/__tests__/cloudflare-workers-stub.ts',
       'workers/signer/src/index.ts',
-      'workers/www/src/__tests__/redirect-aliases.test.ts',
-      'workers/www/src/closed-places.ts',
-      'workers/www/src/enterprise-lookup.ts',
-      'workers/www/src/geo.ts',
-      'workers/www/src/index.ts',
-      'workers/www/src/redirect-aliases.ts',
-      'workers/www/src/session-hint.ts',
-      'workers/www/src/smart-redirect.ts',
-      'workers/www/vitest.config.ts',
+      'workers/www/**/*.ts',
+      'workers/www/*.ts',
     ],
     lists: [
       '',
@@ -17359,8 +17387,6 @@ export const GATES: readonly GateSpec[] = [
       'packages/www/src/components/live',
       'packages/www/src/components/live/i18n-lite',
       'packages/www/src/components/nav',
-      'packages/www/src/components/partners',
-      'packages/www/src/components/partners/__tests__',
       'packages/www/src/components/place-menu',
       'packages/www/src/components/pricing',
       'packages/www/src/components/pricing/__tests__',
@@ -17503,7 +17529,6 @@ export const GATES: readonly GateSpec[] = [
       'packages/www/src/types',
       'packages/www/src/utils',
       'packages/www/src/utils/__tests__',
-      'private',
       'workers',
       'workers/mcp/src',
       'workers/mcp/src/__tests__',
@@ -18222,10 +18247,11 @@ export const GATES: readonly GateSpec[] = [
       step: 'No inline Python in JS/TS',
     },
   },
-  // >>> gen-manifest: region 8
   {
     id: 'check:ci-inline-suppressions',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.inline_suppressions',
+    slow: true,
+    budgetS: 20, // CI step p90 14.4 s on 2026-12-27
     gate: true,
     leaves: ['.ci/rediacc_ci/quality/inline_suppressions.py'],
     ci: {
@@ -18235,11 +18261,12 @@ export const GATES: readonly GateSpec[] = [
       step: 'Inline suppression markers',
     },
   },
-  // <<< gen-manifest: region 8
   // Operator ruling 2026-11-29 (worklist #570ccce1): a NEW test-hiding construct (go test -skip/-run in a CI wrapper, t.Skip, skip/skipIf/fixme, pytest skip/xfail/importorskip, a local-only entry here, a blanket carried red) is red without ASKED:<minute>Z. Shrink-only against .ci/config/skip-constructs-baseline.json. A hand entry for the traced `paths`.
   {
     id: 'check:ci-skip-constructs',
     run: 'npm run check:ci-skip-constructs',
+    slow: true,
+    budgetS: 20, // CI step p90 10.8 s on 2026-12-27
     gate: true,
     paths: [
       '.ci/config/skip-constructs-baseline.json',
@@ -19323,6 +19350,8 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-generated-artifacts',
     // The registry the pre-commit hook judges commits by must be able to fail: a glob that matches nothing, a generator that does not exist or a control that cannot plant makes the commit-time check pass without running (three stale generated files on 2026-10-13).
     run: 'npm run check:ci-generated-artifacts',
+    slow: true,
+    budgetS: 30, // CI step p90 23.5 s on 2026-12-27
     gate: true,
     paths: [
       '.ci/config/generated-artifacts.json',
@@ -27901,6 +27930,8 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-renet-types',
     run: 'npm run check:ci-renet-types',
     // 1.4s measured. It shells out to `go build`, so a COLD Go build cache costs more than this -- but that is a once-per-tree cost, not the steady-state one the lane is sized against.
+    slow: true,
+    budgetS: 35, // CI step p90 27.3 s on 2026-12-27
     gate: true,
     // Builds into the gate's own scratch directory (`-tags nolicense`), so it writes nothing shared: no `renet-bin` mutex and no `writesTree`. It used to build bin/renet in place, which planted a keyless binary that the next deploy shipped.
     paths: [
@@ -30240,7 +30271,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Solution videos point at the CDN',
     },
   },
-  // >>> gen-manifest: region 9
+  // >>> gen-manifest: region 8
   {
     id: 'check:ci-docker-image-freshness',
     env: {
@@ -30256,7 +30287,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Docker image freshness',
     },
   },
-  // <<< gen-manifest: region 9
+  // <<< gen-manifest: region 8
   {
     id: 'check:ci-baseline-key-semantics',
     run: 'npm run check:ci-baseline-key-semantics',
@@ -31130,7 +31161,7 @@ export const GATES: readonly GateSpec[] = [
     id: 'check:ci-dead-bash',
     run: 'npm run check:ci-dead-bash',
     slow: true, // 141.7s measured
-    budgetS: 30,
+    budgetS: 45, // CI step p90 34 s on 2026-12-27
     gate: true,
     leaves: ['scripts/gates/check-dead-bash.ts'],
     ci: {
@@ -34422,6 +34453,8 @@ export const GATES: readonly GateSpec[] = [
     // C2 (W2.5 tier 1). `pathsOrigin` is required whenever `paths` is present, both directions, and a `'declared'` origin's globs must each match at least one tracked file -- the 46 hand-typed arrays this box's own paths key powers had nothing asserting they still match anything on disk.
     id: 'check:ci-paths-origin',
     run: 'npm run check:ci-paths-origin',
+    slow: true,
+    budgetS: 30, // CI step p90 24.8 s on 2026-12-27
     gate: true,
     leaves: ['scripts/gates/check-paths-origin.ts'],
     paths: [
@@ -34957,6 +34990,8 @@ export const GATES: readonly GateSpec[] = [
     // T3.1 (PLAN-ci-time-budget, spec W). No leg should cost more than 12 minutes and the pipeline should not exceed 20; this asserts the committed duration estimates (.ci/config/lane-durations.json, .ci/config/shards/*.json) against both ceilings before either is measured on a real runner. Registered in quality-code per the box and on in CI since the operator's 2026-10-14 "Turn it on in CI now" (the E2E Probe jobs that were its one UNCHECKED finding are measured by the 2026-10-20 main-push runs).
     id: 'check:ci-lane-budget',
     run: 'npm run check:ci-lane-budget',
+    slow: true,
+    budgetS: 30, // CI step p90 20.2 s on 2026-12-27
     gate: true,
     paths: [
       '.ci/config/gate-costs.json',
@@ -35474,7 +35509,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Python package tests',
     },
   },
-  // >>> gen-manifest: region 10
+  // >>> gen-manifest: region 9
   {
     id: 'check:ci-pathspec-scope',
     run: 'PYTHONPATH=.ci python3 -m rediacc_ci.quality.pathspec_scope',
@@ -35487,7 +35522,7 @@ export const GATES: readonly GateSpec[] = [
       step: 'Pathspec scope',
     },
   },
-  // <<< gen-manifest: region 10
+  // <<< gen-manifest: region 9
   {
     id: 'check:ci-package-key-budget',
     run: 'tsx scripts/gates/check-package-key-budget.ts',

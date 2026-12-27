@@ -105,6 +105,7 @@
  * ---- gate ----
  * step: Lane budget
  * lane: quality-code
+ * slow: true
  * needs: node
  * selftest: true
  * why: a CI leg that quietly grows past 12 minutes is invisible until the pipeline as a

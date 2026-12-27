@@ -70,6 +70,7 @@ is verified NOT tracked by git", asserted once by a human in 2026-09-14 prose. T
 ---- gate ----
 step: Gate-test real-file plants
 needs: none
+slow: true
 lane: quality-code
 selftest: true
 ---- end gate ----

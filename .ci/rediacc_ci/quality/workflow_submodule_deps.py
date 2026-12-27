@@ -205,7 +205,7 @@ def config_test_files(
 
 
 # Build OUTPUTS are not source. A bundler inlines the paths it read at build time, so dist/cli-bundle.cjs contains the string "private/renet/..." without the job ever opening that file. Flagging those would train a reader to ignore this gate, which is worse than not having it.
-GENERATED = re.compile(r"(^|/)(dist|build|out|coverage|node_modules|\.cache)(/|$)")
+GENERATED = re.compile(r"(^|/)(dist|build|out|coverage|node_modules|\.cache|\.ci/cache)(/|$)")
 
 
 # Memo of `_referenced` on the real repository, keyed by the text. Every job re-walks the same script bodies (constants.sh, the ci-runner, the gate scripts), and the regex scan of those bodies was most of the gate's wall time: `scan` over the real tree took 49.9 s without it and 9.8 s with it (2026-12-08). Only the default root is memoised; the controls pass their own temporary roots, whose files appear and vanish, and are always read fresh.
@@ -221,6 +221,16 @@ def _referenced(text: str, repo: pathlib.Path | None = None) -> list[tuple[str, 
     return _referenced_uncached(text, repo)
 
 
+def _foreign_private(rel: str) -> bool:
+    """A path under private/ that is in no submodule: another repository that one computer keeps there (private/growth), which no job has."""
+    return rel.startswith("private/") and not rel.startswith(_submodule_prefixes())
+
+
+@functools.cache
+def _submodule_prefixes() -> tuple[str, ...]:
+    return tuple(sub.rstrip("/") + "/" for sub in submodule_paths())
+
+
 def _referenced_uncached(text: str, root: pathlib.Path) -> list[tuple[str, pathlib.Path]]:
     out: list[tuple[str, pathlib.Path]] = []
     # The lookahead ends the extension at a word boundary: without it `epics.jsonl`, `record-paths.json` and `x.pyc` were read as `epics.js`, `record-paths.js` and `x.py`, and each phantom was stat'ed (the path trace read the agent/ ones as this gate citing records, 2026-11-29).
@@ -231,6 +241,8 @@ def _referenced_uncached(text: str, root: pathlib.Path) -> list[tuple[str, pathl
             continue
         # A path under a record directory (record_dirs.TOP_LEVEL) is never a script a job runs; it is a plan, a review or a fixture string naming one, and probing it made the path trace cite the records.
         if record_dirs.under(os.path.normpath(rel)):
+            continue
+        if _foreign_private(os.path.normpath(rel)):
             continue
         location = pathlib.Path(os.path.normpath(root / rel))
         if location.is_relative_to(root) and location.is_file():
@@ -1250,6 +1262,22 @@ def run_controls(subs: list[str], scripts: dict[str, str]) -> list[str]:
                 "an absolute or `..` path outside the repo was read as a repo file, or the one "
                 f"inside was missed: {[str(g) for g in got]}"
             )
+        # The cache of this checkout is no source: a script that names a file in it says nothing about what a job reads, and the file is there on one computer and not on the next (2026-12-27).
+        cached = root / ".ci" / "cache" / "x" / "probe.mjs"
+        cached.parent.mkdir(parents=True)
+        cached.write_text("// built\n")
+        if referenced_repo_files("node .ci/cache/x/probe.mjs", root):
+            failures.append("a file in .ci/cache was read as a repo file")
+        # A folder under private/ that is no submodule belongs to another repository.
+        for folder, wanted in (("private/no-submodule", False), (subs[0], True)):
+            other = pathlib.Path(tmp) / "other"
+            planted = other / folder / "run.sh"
+            planted.parent.mkdir(parents=True, exist_ok=True)
+            planted.write_text("echo\n")
+            if bool(referenced_repo_files(f"bash {folder}/run.sh", other)) != wanted:
+                failures.append(
+                    f"{folder}/run.sh: read as a repo file is {not wanted}, wanted {wanted}"
+                )
         # A repo-internal SYMLINK whose target lies outside the repo is a file the job references by its repo location (review 79a0a35c.1): kept, by that location.
         (root / "scripts" / "linked.sh").symlink_to(outside)
         got = referenced_repo_files("bash scripts/linked.sh", root)
