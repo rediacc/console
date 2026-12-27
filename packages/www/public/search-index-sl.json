@@ -10944,8 +10944,8 @@
   {
     "id": "search-59484",
     "content": "Blokirane nastavitve",
-    "body": "privileged: true, pid: host, ipc: host in priklopi sistemskih poti gostitelja so zavrnjeni. Ne nastavljajte oznak, ki jih vstavi renet compose, na primer rediacc.service_ip. Oznake, ki jih nastavite ročno, so naštete na strani Oznake za usmerjanje.",
-    "excerpt": "privileged: true, pid: host, ipc: host in priklopi sistemskih poti gostitelja so zavrnjeni. Ne nastavljajte oznak, ki jih vstavi renet compose, na pri...",
+    "body": "privileged: true, pid: host, ipc: host in priklopi sistemskih poti gostitelja so zavrnjeni. Ne nastavljajte oznak, ki jih vstavi Rediacc, na primer rediacc.service_ip. Oznake, ki jih nastavite ročno, so naštete na strani Oznake za usmerjanje.",
+    "excerpt": "privileged: true, pid: host, ipc: host in priklopi sistemskih poti gostitelja so zavrnjeni. Ne nastavljajte oznak, ki jih vstavi Rediacc, na primer re...",
     "category": "Documentation",
     "page": "/sl/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -15983,7 +15983,7 @@
   {
     "id": "search-59933",
     "content": "Compose",
-    "body": "Uporabljajte renet compose, nikoli docker compose. To je ukaz agenta Rediacc na stroju in poskrbi za omrežno izolacijo, omrežje gostitelja, naslove za posamezne storitve in oznake storitev. Ne nastavljajte network_mode. Omrežje gostitelja je vsiljeno vsaki storitvi. Ne nastavljajte oznak, ki jih vstavi renet compose, na primer rediacc.service_ip. Oznake, ki jih nastavite ročno, so naštete na strani Oznake za usmerjanje. Preslikave ports: se prezrejo. Za pot HTTP dodajte rediacc.service_port (storitev brez njega je ne dobi), za posredovanje drugih vrat pa rediacc.tcp_ports ali rediacc.udp_ports. Storitev ne zaganjajte z navadnim docker run. Tak vsebnik se ob ponovnem zagonu stroja ali zaustavitvi repozitorija odstrani skupaj z vsem, kar je zapisal zunaj nosilca. Storitve Compose, ki jih zažene up(), se ob naslednjem zagonu ustvarijo znova. Pravila ponovnega zagona so varna. Upravljajo se samodejno, ustavljeni vsebniki pa se obnovijo. Nevarne nastavitve so zavrnjene. privileged: true, pid: host, ipc: host in priklopi map gostitelja na sistemske poti ne uspejo, v compose in prek API-ja Docker. V vsakem vsebniku SERVICE_IP vsebuje njegov naslov, REDIACC_NETWORK_ID pa identifikator okolja repozitorija.",
+    "body": "Uporabljajte renet compose, nikoli docker compose. To je ukaz agenta Rediacc na stroju in poskrbi za omrežno izolacijo, omrežje gostitelja, naslove za posamezne storitve in oznake storitev. Ne nastavljajte network_mode. Omrežje gostitelja je vsiljeno vsaki storitvi. Ne nastavljajte oznak, ki jih vstavi Rediacc, na primer rediacc.service_ip. Oznake, ki jih nastavite ročno, so naštete na strani Oznake za usmerjanje. Preslikave ports: se prezrejo. Za pot HTTP dodajte rediacc.service_port (storitev brez njega je ne dobi), za posredovanje drugih vrat pa rediacc.tcp_ports ali rediacc.udp_ports. Storitev ne zaganjajte z navadnim docker run. Tak vsebnik se ob ponovnem zagonu stroja ali zaustavitvi repozitorija odstrani skupaj z vsem, kar je zapisal zunaj nosilca. Storitve Compose, ki jih zažene up(), se ob naslednjem zagonu ustvarijo znova. Pravila ponovnega zagona so varna. Upravljajo se samodejno, ustavljeni vsebniki pa se obnovijo. Nevarne nastavitve so zavrnjene. privileged: true, pid: host, ipc: host in priklopi map gostitelja na sistemske poti ne uspejo, v compose in prek API-ja Docker. V vsakem vsebniku SERVICE_IP vsebuje njegov naslov, REDIACC_NETWORK_ID pa identifikator okolja repozitorija.",
     "excerpt": "Uporabljajte renet compose, nikoli docker compose. To je ukaz agenta Rediacc na stroju in poskrbi za omrežno izolacijo, omrežje gostitelja, naslove za...",
     "category": "Documentation",
     "page": "/sl/docs/rules-of-rediacc",

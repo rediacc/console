@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: zh
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **请使用 `renet compose`，绝不要使用 `docker compose`。** 它是机器上的 Rediacc 代理的命令，会应用网络隔离、主机网络、每个服务的地址和服务标签。
 - **不要设置 `network_mode`。** 每个服务都会被强制使用主机网络。
-- **不要设置由 `renet compose` 注入的标签**，例如 `rediacc.service_ip`。需要手动设置的标签列在[路由标签](/zh/docs/networking-labels)中。
+- **不要设置由 Rediacc 注入的标签**，例如 `rediacc.service_ip`。需要手动设置的标签列在[路由标签](/zh/docs/networking-labels)中。
 - **`ports:` 映射会被忽略。** 添加 `rediacc.service_port` 以获得 HTTP 路由（没有它的服务不会得到路由），用 `rediacc.tcp_ports` 或 `rediacc.udp_ports` 转发其他端口。
 - **不要用普通的 `docker run` 启动服务。** 当机器重启或仓库停止时，这样的容器会被移除，它写在 Docker 卷之外的所有内容也一并删除。由 `up()` 启动的 Compose 服务会在下次启动时重新创建。
 - **重启策略是安全的。** 它们会被自动管理，已停止的容器会被恢复。

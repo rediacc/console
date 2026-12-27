@@ -14449,8 +14449,8 @@
   {
     "id": "search-38369",
     "content": "ブロックされる設定",
-    "body": "privileged: true、pid: host、ipc: host、システムパスへのホストのバインドマウントは、拒否されます。rediacc.service_ipのようにrenet composeが注入するラベルは、設定しないでください。手作業で設定するラベルは、ルーティングラベルに一覧があります。",
-    "excerpt": "privileged: true、pid: host、ipc: host、システムパスへのホストのバインドマウントは、拒否されます。rediacc.service_ipのようにrenet composeが注入するラベルは、設定しないでください。手作業で設定するラベルは、ルーティングラベルに一覧があり...",
+    "body": "privileged: true、pid: host、ipc: host、システムパスへのホストのバインドマウントは、拒否されます。rediacc.service_ipのようにRediaccが注入するラベルは、設定しないでください。手作業で設定するラベルは、ルーティングラベルに一覧があります。",
+    "excerpt": "privileged: true、pid: host、ipc: host、システムパスへのホストのバインドマウントは、拒否されます。rediacc.service_ipのようにRediaccが注入するラベルは、設定しないでください。手作業で設定するラベルは、ルーティングラベルに一覧があります。",
     "category": "Documentation",
     "page": "/ja/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -19625,7 +19625,7 @@
   {
     "id": "search-38830",
     "content": "Compose",
-    "body": "docker composeではなく、renet composeを使います。 これはマシン上のRediaccエージェントのコマンドで、ネットワークの分離、ホストネットワーキング、サービスごとのアドレス、サービスのラベルが適用されます。 network_modeを設定しないでください。 ホストネットワーキングが、すべてのサービスに強制されます。 rediacc.service_ipのようにrenet composeが注入するラベルは、設定しないでください。 手作業で設定するラベルは、ルーティングラベルに一覧があります。 ports:のマッピングは無視されます。 HTTPのルートにはrediacc.service_portを追加し（ないサービスにはルートがありません）、そのほかのポートを転送するには、rediacc.tcp_portsまたはrediacc.udp_portsを追加します。 サービスを素のdocker runで起動しないでください。 そのようなコンテナは、マシンの再起動やリポジトリの停止時に、ボリュームの外に書き込んだものすべてとともに削除されます。up()が起動するComposeのサービスは、次回の起動時に再び作成されます。 再起動ポリシーは安全です。 自動的に管理され、停止したコンテナーは復旧されます。 危険な設定は拒否されます。 privileged: true、pid: host、ipc: host、システムパスへのホストのバインドマウントは、composeでもDocker APIでも失敗します。 すべてのコンテナーの内側では、SERVICE_IPが自身のアドレスを、REDIACC_NETWORK_IDがリポジトリの環境の識別子を保持します。",
+    "body": "docker composeではなく、renet composeを使います。 これはマシン上のRediaccエージェントのコマンドで、ネットワークの分離、ホストネットワーキング、サービスごとのアドレス、サービスのラベルが適用されます。 network_modeを設定しないでください。 ホストネットワーキングが、すべてのサービスに強制されます。 rediacc.service_ipのようにRediaccが注入するラベルは、設定しないでください。 手作業で設定するラベルは、ルーティングラベルに一覧があります。 ports:のマッピングは無視されます。 HTTPのルートにはrediacc.service_portを追加し（ないサービスにはルートがありません）、そのほかのポートを転送するには、rediacc.tcp_portsまたはrediacc.udp_portsを追加します。 サービスを素のdocker runで起動しないでください。 そのようなコンテナは、マシンの再起動やリポジトリの停止時に、ボリュームの外に書き込んだものすべてとともに削除されます。up()が起動するComposeのサービスは、次回の起動時に再び作成されます。 再起動ポリシーは安全です。 自動的に管理され、停止したコンテナーは復旧されます。 危険な設定は拒否されます。 privileged: true、pid: host、ipc: host、システムパスへのホストのバインドマウントは、composeでもDocker APIでも失敗します。 すべてのコンテナーの内側では、SERVICE_IPが自身のアドレスを、REDIACC_NETWORK_IDがリポジトリの環境の識別子を保持します。",
     "excerpt": "docker composeではなく、renet composeを使います。 これはマシン上のRediaccエージェントのコマンドで、ネットワークの分離、ホストネットワーキング、サービスごとのアドレス、サービスのラベルが適用されます。 network_modeを設定しないでください。 ホストネットワ...",
     "category": "Documentation",
     "page": "/ja/docs/rules-of-rediacc",

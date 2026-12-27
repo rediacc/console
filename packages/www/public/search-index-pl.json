@@ -10944,8 +10944,8 @@
   {
     "id": "search-48779",
     "content": "Zablokowane ustawienia",
-    "body": "privileged: true, pid: host, ipc: host i montowania bind ścieżek systemowych hosta są odrzucane. Nie ustawiaj etykiet, które wstrzykuje renet compose, takich jak rediacc.service_ip. Etykiety ustawiane ręcznie wymienia strona Etykiety routingu.",
-    "excerpt": "privileged: true, pid: host, ipc: host i montowania bind ścieżek systemowych hosta są odrzucane. Nie ustawiaj etykiet, które wstrzykuje renet compose,...",
+    "body": "privileged: true, pid: host, ipc: host i montowania bind ścieżek systemowych hosta są odrzucane. Nie ustawiaj etykiet, które wstrzykuje Rediacc, takich jak rediacc.service_ip. Etykiety ustawiane ręcznie wymienia strona Etykiety routingu.",
+    "excerpt": "privileged: true, pid: host, ipc: host i montowania bind ścieżek systemowych hosta są odrzucane. Nie ustawiaj etykiet, które wstrzykuje Rediacc, takic...",
     "category": "Documentation",
     "page": "/pl/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -15983,7 +15983,7 @@
   {
     "id": "search-49228",
     "content": "Compose",
-    "body": "Używaj renet compose, nigdy docker compose. To polecenie agenta Rediacc na maszynie. Stosuje izolację sieci, sieć hosta, adresy dla poszczególnych usług i etykiety usług. Nie ustawiaj network_mode. Sieć hosta jest wymuszana dla każdej usługi. Nie ustawiaj etykiet, które dodaje renet compose, takich jak rediacc.service_ip. Etykiety ustawiane ręcznie wymienia strona Etykiety routingu. Mapowania ports: są ignorowane. Dodaj rediacc.service_port dla trasy HTTP (usługa bez tej etykiety jej nie dostaje), a rediacc.tcp_ports lub rediacc.udp_ports, aby przekierować inne porty. Nie uruchamiaj usług zwykłym docker run. Taki kontener jest usuwany po ponownym uruchomieniu maszyny lub zatrzymaniu repozytorium, razem ze wszystkim, co zapisał poza woluminem Dockera. Usługi Compose uruchamiane przez up() są tworzone od nowa przy następnym starcie. Polityki restartu są bezpieczne. Są zarządzane automatycznie, a zatrzymane kontenery są przywracane do działania. Niebezpieczne ustawienia są odrzucane. privileged: true, pid: host, ipc: host i montowanie katalogów systemowych hosta kończą się błędem, zarówno w compose, jak i przez API Dockera. W każdym kontenerze SERVICE_IP zawiera jego własny adres, a REDIACC_NETWORK_ID identyfikator środowiska repozytorium.",
+    "body": "Używaj renet compose, nigdy docker compose. To polecenie agenta Rediacc na maszynie. Stosuje izolację sieci, sieć hosta, adresy dla poszczególnych usług i etykiety usług. Nie ustawiaj network_mode. Sieć hosta jest wymuszana dla każdej usługi. Nie ustawiaj etykiet, które dodaje Rediacc, takich jak rediacc.service_ip. Etykiety ustawiane ręcznie wymienia strona Etykiety routingu. Mapowania ports: są ignorowane. Dodaj rediacc.service_port dla trasy HTTP (usługa bez tej etykiety jej nie dostaje), a rediacc.tcp_ports lub rediacc.udp_ports, aby przekierować inne porty. Nie uruchamiaj usług zwykłym docker run. Taki kontener jest usuwany po ponownym uruchomieniu maszyny lub zatrzymaniu repozytorium, razem ze wszystkim, co zapisał poza woluminem Dockera. Usługi Compose uruchamiane przez up() są tworzone od nowa przy następnym starcie. Polityki restartu są bezpieczne. Są zarządzane automatycznie, a zatrzymane kontenery są przywracane do działania. Niebezpieczne ustawienia są odrzucane. privileged: true, pid: host, ipc: host i montowanie katalogów systemowych hosta kończą się błędem, zarówno w compose, jak i przez API Dockera. W każdym kontenerze SERVICE_IP zawiera jego własny adres, a REDIACC_NETWORK_ID identyfikator środowiska repozytorium.",
     "excerpt": "Używaj renet compose, nigdy docker compose. To polecenie agenta Rediacc na maszynie. Stosuje izolację sieci, sieć hosta, adresy dla poszczególnych usł...",
     "category": "Documentation",
     "page": "/pl/docs/rules-of-rediacc",

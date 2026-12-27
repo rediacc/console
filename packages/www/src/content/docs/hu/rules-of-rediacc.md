@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: hu
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **A `renet compose` parancsot használja, soha a `docker compose` parancsot.** Ez a gépen futó Rediacc-ügynök parancsa, és ez alkalmazza a hálózati elkülönítést, a gazdagép-hálózatot, a szolgáltatásonkénti címeket és a szolgáltatáscímkéket.
 - **Ne állítsa be a `network_mode` értéket.** A gazdagép-hálózat minden szolgáltatásnál kötelezően érvényesül.
-- **Ne állítsa be azokat a címkéket, amelyeket a `renet compose` illeszt be**, például a `rediacc.service_ip` címkét. A kézzel beállítandó címkék az [Útválasztási címkék](/hu/docs/networking-labels) oldalon vannak felsorolva.
+- **Ne állítsa be azokat a címkéket, amelyeket a Rediacc illeszt be**, például a `rediacc.service_ip` címkét. A kézzel beállítandó címkék az [Útválasztási címkék](/hu/docs/networking-labels) oldalon vannak felsorolva.
 - **A `ports:` leképezéseket a rendszer figyelmen kívül hagyja.** HTTP-útvonalhoz adja hozzá a `rediacc.service_port` címkét (enélkül a szolgáltatás nem kap útvonalat), más portok továbbításához pedig a `rediacc.tcp_ports` vagy a `rediacc.udp_ports` címkét.
 - **Ne indítson szolgáltatásokat sima `docker run` paranccsal.** Az ilyen konténer a gép újraindításakor vagy az adattár leállításakor törlődik, mindazzal együtt, amit egy köteten kívülre írt. Az `up()` által indított Compose-szolgáltatások a következő indításkor újra létrejönnek.
 - **Az újraindítási szabályok biztonságosak.** A rendszer automatikusan kezeli őket, és a leállt konténereket helyreállítja.

@@ -14449,8 +14449,8 @@
   {
     "id": "search-40510",
     "content": "차단되는 설정",
-    "body": "privileged: true, pid: host, ipc: host, 시스템 경로에 대한 호스트 바인드 마운트는 거부됩니다. rediacc.service_ip처럼 renet compose가 주입하는 레이블은 설정하지 마세요. 직접 설정하는 레이블은 라우팅 레이블에 정리되어 있습니다.",
-    "excerpt": "privileged: true, pid: host, ipc: host, 시스템 경로에 대한 호스트 바인드 마운트는 거부됩니다. rediacc.service_ip처럼 renet compose가 주입하는 레이블은 설정하지 마세요. 직접 설정하는 레이블은 라우팅 레이블에 정...",
+    "body": "privileged: true, pid: host, ipc: host, 시스템 경로에 대한 호스트 바인드 마운트는 거부됩니다. rediacc.service_ip처럼 Rediacc가 주입하는 레이블은 설정하지 마세요. 직접 설정하는 레이블은 라우팅 레이블에 정리되어 있습니다.",
+    "excerpt": "privileged: true, pid: host, ipc: host, 시스템 경로에 대한 호스트 바인드 마운트는 거부됩니다. rediacc.service_ip처럼 Rediacc가 주입하는 레이블은 설정하지 마세요. 직접 설정하는 레이블은 라우팅 레이블에 정리되어 있습...",
     "category": "Documentation",
     "page": "/ko/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -19625,7 +19625,7 @@
   {
     "id": "search-40971",
     "content": "Compose",
-    "body": "docker compose가 아니라 renet compose를 사용하세요. 머신의 Rediacc 에이전트 명령이며, 네트워크 격리, 호스트 네트워킹, 서비스별 주소, 서비스 레이블을 적용합니다. network_mode를 설정하지 마세요. 모든 서비스에 호스트 네트워킹이 강제됩니다. rediacc.service_ip처럼 renet compose가 주입하는 레이블은 설정하지 마세요. 직접 설정하는 레이블은 라우팅 레이블에 정리되어 있습니다. ports: 매핑은 무시됩니다. HTTP 라우트에는 rediacc.service_port를 추가하고(없는 서비스는 라우트를 받지 못함), 다른 포트를 포워딩하려면 rediacc.tcp_ports나 rediacc.udp_ports를 추가하세요. 평범한 docker run으로 서비스를 시작하지 마세요. 그런 컨테이너는 머신이 다시 시작되거나 리포지터리가 중지되면 Docker 볼륨 밖에 기록한 모든 내용과 함께 제거됩니다. up()이 시작하는 Compose 서비스는 다음 시작 때 다시 생성됩니다. 재시작 정책은 안전합니다. 자동으로 관리되며 중지된 컨테이너는 복구됩니다. 위험한 설정은 거부됩니다. privileged: true, pid: host, ipc: host, 시스템 경로에 대한 호스트 바인드 마운트는 compose와 Docker API 모두에서 실패합니다. 모든 컨테이너 안에서 SERVICE_IP는 자신의 주소를, REDIACC_NETWORK_ID는 리포지터리 환경의 식별자를 담고 있습니다.",
+    "body": "docker compose가 아니라 renet compose를 사용하세요. 머신의 Rediacc 에이전트 명령이며, 네트워크 격리, 호스트 네트워킹, 서비스별 주소, 서비스 레이블을 적용합니다. network_mode를 설정하지 마세요. 모든 서비스에 호스트 네트워킹이 강제됩니다. rediacc.service_ip처럼 Rediacc가 주입하는 레이블은 설정하지 마세요. 직접 설정하는 레이블은 라우팅 레이블에 정리되어 있습니다. ports: 매핑은 무시됩니다. HTTP 라우트에는 rediacc.service_port를 추가하고(없는 서비스는 라우트를 받지 못함), 다른 포트를 포워딩하려면 rediacc.tcp_ports나 rediacc.udp_ports를 추가하세요. 평범한 docker run으로 서비스를 시작하지 마세요. 그런 컨테이너는 머신이 다시 시작되거나 리포지터리가 중지되면 Docker 볼륨 밖에 기록한 모든 내용과 함께 제거됩니다. up()이 시작하는 Compose 서비스는 다음 시작 때 다시 생성됩니다. 재시작 정책은 안전합니다. 자동으로 관리되며 중지된 컨테이너는 복구됩니다. 위험한 설정은 거부됩니다. privileged: true, pid: host, ipc: host, 시스템 경로에 대한 호스트 바인드 마운트는 compose와 Docker API 모두에서 실패합니다. 모든 컨테이너 안에서 SERVICE_IP는 자신의 주소를, REDIACC_NETWORK_ID는 리포지터리 환경의 식별자를 담고 있습니다.",
     "excerpt": "docker compose가 아니라 renet compose를 사용하세요. 머신의 Rediacc 에이전트 명령이며, 네트워크 격리, 호스트 네트워킹, 서비스별 주소, 서비스 레이블을 적용합니다. network_mode를 설정하지 마세요. 모든 서비스에 호스트 네트워킹이...",
     "category": "Documentation",
     "page": "/ko/docs/rules-of-rediacc",

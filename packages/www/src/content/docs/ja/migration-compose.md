@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ja
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
@@ -70,7 +70,7 @@ services:
 
 ## ブロックされる設定
 
-`privileged: true`、`pid: host`、`ipc: host`、システムパスへのホストのバインドマウントは、拒否されます。`rediacc.service_ip`のように`renet compose`が注入するラベルは、設定しないでください。手作業で設定するラベルは、[ルーティングラベル](/ja/docs/networking-labels)に一覧があります。
+`privileged: true`、`pid: host`、`ipc: host`、システムパスへのホストのバインドマウントは、拒否されます。`rediacc.service_ip`のようにRediaccが注入するラベルは、設定しないでください。手作業で設定するラベルは、[ルーティングラベル](/ja/docs/networking-labels)に一覧があります。
 
 ## 結果を確認する
 

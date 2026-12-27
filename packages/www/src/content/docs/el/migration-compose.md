@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: el
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 ---
 
 # Μετεγκατάσταση αρχείων Compose
@@ -69,7 +69,7 @@ services:
 
 ## Αποκλεισμένες ρυθμίσεις
 
-Τα `privileged: true`, `pid: host`, `ipc: host` και οι bind mounts του host σε διαδρομές του συστήματος απορρίπτονται. Μην ορίζετε τις ετικέτες που προσθέτει το `renet compose`, όπως η `rediacc.service_ip`. Οι ετικέτες που ορίζονται με το χέρι αναφέρονται στη σελίδα [Ετικέτες δρομολόγησης](/el/docs/networking-labels).
+Τα `privileged: true`, `pid: host`, `ipc: host` και οι bind mounts του host σε διαδρομές του συστήματος απορρίπτονται. Μην ορίζετε τις ετικέτες που προσθέτει το Rediacc, όπως η `rediacc.service_ip`. Οι ετικέτες που ορίζονται με το χέρι αναφέρονται στη σελίδα [Ετικέτες δρομολόγησης](/el/docs/networking-labels).
 
 ## Ελέγξτε το αποτέλεσμα
 

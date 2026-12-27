@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ko
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
@@ -70,7 +70,7 @@ services:
 
 ## 차단되는 설정
 
-`privileged: true`, `pid: host`, `ipc: host`, 시스템 경로에 대한 호스트 바인드 마운트는 거부됩니다. `rediacc.service_ip`처럼 `renet compose`가 주입하는 레이블은 설정하지 마세요. 직접 설정하는 레이블은 [라우팅 레이블](/ko/docs/networking-labels)에 정리되어 있습니다.
+`privileged: true`, `pid: host`, `ipc: host`, 시스템 경로에 대한 호스트 바인드 마운트는 거부됩니다. `rediacc.service_ip`처럼 Rediacc가 주입하는 레이블은 설정하지 마세요. 직접 설정하는 레이블은 [라우팅 레이블](/ko/docs/networking-labels)에 정리되어 있습니다.
 
 ## 결과 확인
 

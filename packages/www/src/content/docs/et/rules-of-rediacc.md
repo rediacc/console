@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: et
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **Kasuta `renet compose`, mitte kunagi `docker compose`.** See on masinas töötava Rediacci agendi käsk ning rakendab võrgu eraldatuse, hostivõrgu, teenusepõhised aadressid ja teenusesildid.
 - **Ära sea `network_mode`.** Hostivõrk sunnitakse igale teenusele.
-- **Ära sea silte, mida `renet compose` süstib**, näiteks `rediacc.service_ip`. Käsitsi seatavad sildid on loetletud lehel [Marsruutimissildid](/et/docs/networking-labels).
+- **Ära sea silte, mida Rediacc süstib**, näiteks `rediacc.service_ip`. Käsitsi seatavad sildid on loetletud lehel [Marsruutimissildid](/et/docs/networking-labels).
 - **`ports:` vastendusi ignoreeritakse.** Lisa `rediacc.service_port` HTTP-marsruudi jaoks (teenus ilma selleta ei saa ühtki) ja `rediacc.tcp_ports` või `rediacc.udp_ports` muude portide edastamiseks.
 - **Ära käivita teenuseid tavalise käsuga `docker run`.** Masina taaskäivitamisel või hoidla peatamisel eemaldatakse selline konteiner koos kõigega, mida see väljapoole Dockeri köidet kirjutas. Compose'i teenused, mille `up()` käivitab, luuakse järgmisel käivitamisel uuesti.
 - **Taaskäivituspoliitikad on ohutud.** Neid hallatakse automaatselt ja peatatud konteinerid taastatakse.

@@ -68,7 +68,7 @@ A service's address is also available as `{SERVICE}_IP`: the service name in upp
 
 ## Blocked settings
 
-`privileged: true`, `pid: host`, `ipc: host` and host bind mounts to system paths are rejected. Do not set the labels that `renet compose` injects, such as `rediacc.service_ip`. The labels to set by hand are listed under [Routing Labels](/en/docs/networking-labels).
+`privileged: true`, `pid: host`, `ipc: host` and host bind mounts to system paths are rejected. Do not set the labels that Rediacc injects, such as `rediacc.service_ip`. The labels to set by hand are listed under [Routing Labels](/en/docs/networking-labels).
 
 ## Check the result
 

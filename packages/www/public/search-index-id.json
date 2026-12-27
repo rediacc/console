@@ -10944,8 +10944,8 @@
   {
     "id": "search-33792",
     "content": "Pengaturan yang diblokir",
-    "body": "privileged: true, pid: host, ipc: host, dan bind mount host ke jalur sistem ditolak. Jangan menetapkan label yang disuntikkan renet compose, seperti rediacc.service_ip. Label yang perlu ditetapkan secara manual tercantum di Label Perutean.",
-    "excerpt": "privileged: true, pid: host, ipc: host, dan bind mount host ke jalur sistem ditolak. Jangan menetapkan label yang disuntikkan renet compose, seperti r...",
+    "body": "privileged: true, pid: host, ipc: host, dan bind mount host ke jalur sistem ditolak. Jangan menetapkan label yang disuntikkan Rediacc, seperti rediacc.service_ip. Label yang perlu ditetapkan secara manual tercantum di Label Perutean.",
+    "excerpt": "privileged: true, pid: host, ipc: host, dan bind mount host ke jalur sistem ditolak. Jangan menetapkan label yang disuntikkan Rediacc, seperti rediacc...",
     "category": "Documentation",
     "page": "/id/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -15983,7 +15983,7 @@
   {
     "id": "search-34241",
     "content": "Compose",
-    "body": "Gunakan renet compose, jangan pernah docker compose. Ini adalah perintah agen Rediacc di mesin dan menerapkan isolasi jaringan, host networking, alamat per layanan, dan label layanan. Jangan mengatur network_mode. Host networking dipaksakan pada setiap layanan. Jangan mengatur label yang disisipkan renet compose, seperti rediacc.service_ip. Label yang perlu diatur secara manual tercantum di Label Perutean. Pemetaan ports: diabaikan. Tambahkan rediacc.service_port untuk rute HTTP (layanan tanpa label ini tidak mendapat rute), dan rediacc.tcp_ports atau rediacc.udp_ports untuk meneruskan port lain. Jangan menjalankan layanan dengan docker run biasa. Container semacam itu dihapus saat mesin dimulai ulang atau repositori dihentikan, beserta semua yang ditulisnya di luar volume. Layanan Compose yang dijalankan oleh up() dibuat lagi pada saat mulai berikutnya. Restart policy aman dipakai. Kebijakan itu dikelola secara otomatis, dan kontainer yang berhenti dipulihkan. Pengaturan berbahaya ditolak. privileged: true, pid: host, ipc: host, dan bind mount host ke path sistem akan gagal, baik di compose maupun di Docker API. Di dalam setiap kontainer, SERVICE_IP berisi alamatnya sendiri dan REDIACC_NETWORK_ID berisi pengenal lingkungan repositori.",
+    "body": "Gunakan renet compose, jangan pernah docker compose. Ini adalah perintah agen Rediacc di mesin dan menerapkan isolasi jaringan, host networking, alamat per layanan, dan label layanan. Jangan mengatur network_mode. Host networking dipaksakan pada setiap layanan. Jangan mengatur label yang disisipkan Rediacc, seperti rediacc.service_ip. Label yang perlu diatur secara manual tercantum di Label Perutean. Pemetaan ports: diabaikan. Tambahkan rediacc.service_port untuk rute HTTP (layanan tanpa label ini tidak mendapat rute), dan rediacc.tcp_ports atau rediacc.udp_ports untuk meneruskan port lain. Jangan menjalankan layanan dengan docker run biasa. Container semacam itu dihapus saat mesin dimulai ulang atau repositori dihentikan, beserta semua yang ditulisnya di luar volume. Layanan Compose yang dijalankan oleh up() dibuat lagi pada saat mulai berikutnya. Restart policy aman dipakai. Kebijakan itu dikelola secara otomatis, dan kontainer yang berhenti dipulihkan. Pengaturan berbahaya ditolak. privileged: true, pid: host, ipc: host, dan bind mount host ke path sistem akan gagal, baik di compose maupun di Docker API. Di dalam setiap kontainer, SERVICE_IP berisi alamatnya sendiri dan REDIACC_NETWORK_ID berisi pengenal lingkungan repositori.",
     "excerpt": "Gunakan renet compose, jangan pernah docker compose. Ini adalah perintah agen Rediacc di mesin dan menerapkan isolasi jaringan, host networking, alama...",
     "category": "Documentation",
     "page": "/id/docs/rules-of-rediacc",

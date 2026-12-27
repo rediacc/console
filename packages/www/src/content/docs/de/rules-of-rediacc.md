@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: de
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **Nutzen Sie `renet compose`, nie `docker compose`.** Es ist der Befehl des Rediacc-Agenten auf der Maschine und wendet Netzwerkisolation, Host-Netzwerk, Adressen pro Dienst und Dienst-Labels an.
 - **Setzen Sie kein `network_mode`.** Host-Netzwerk wird bei jedem Dienst erzwungen.
-- **Setzen Sie nicht die Labels, die `renet compose` einfügt**, etwa `rediacc.service_ip`. Die von Hand zu setzenden Labels sind unter [Routing-Labels](/de/docs/networking-labels) aufgeführt.
+- **Setzen Sie nicht die Labels, die Rediacc einfügt**, etwa `rediacc.service_ip`. Die von Hand zu setzenden Labels sind unter [Routing-Labels](/de/docs/networking-labels) aufgeführt.
 - **`ports:`-Zuordnungen werden ignoriert.** Fügen Sie `rediacc.service_port` für eine HTTP-Route hinzu (ein Dienst ohne es erhält keine) und `rediacc.tcp_ports` oder `rediacc.udp_ports`, um andere Ports weiterzuleiten.
 - **Starten Sie Dienste nicht mit einem einfachen `docker run`.** Ein solcher Container wird entfernt, wenn die Maschine neu startet oder das Repository gestoppt wird, samt allem, was er außerhalb eines Volumes geschrieben hat. Compose-Dienste, die `up()` startet, werden beim nächsten Start neu angelegt.
 - **Neustart-Richtlinien sind sicher.** Sie werden automatisch verwaltet, und gestoppte Container werden wiederhergestellt.

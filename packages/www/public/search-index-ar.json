@@ -14449,8 +14449,8 @@
   {
     "id": "search-6254",
     "content": "الإعدادات المحظورة",
-    "body": "تُرفض privileged: true وpid: host وipc: host وروابط تركيب المضيف إلى مسارات النظام. لا تضبط التسميات التي يحقنها renet compose، مثل rediacc.service_ip. أما التسميات التي تُضبط يدوياً فمدرجة في تسميات التوجيه.",
-    "excerpt": "تُرفض privileged: true وpid: host وipc: host وروابط تركيب المضيف إلى مسارات النظام. لا تضبط التسميات التي يحقنها renet compose، مثل rediacc.service_ip...",
+    "body": "تُرفض privileged: true وpid: host وipc: host وروابط تركيب المضيف إلى مسارات النظام. لا تضبط التسميات التي يحقنها Rediacc، مثل rediacc.service_ip. أما التسميات التي تُضبط يدوياً فمدرجة في تسميات التوجيه.",
+    "excerpt": "تُرفض privileged: true وpid: host وipc: host وروابط تركيب المضيف إلى مسارات النظام. لا تضبط التسميات التي يحقنها Rediacc، مثل rediacc.service_ip. أما...",
     "category": "Documentation",
     "page": "/ar/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -19625,7 +19625,7 @@
   {
     "id": "search-6715",
     "content": "Compose",
-    "body": "استخدم renet compose ولا تستخدم docker compose أبداً. إنه أمر وكيل Rediacc على الجهاز، ويطبّق عزل الشبكة وشبكة المضيف والعناوين الخاصة بكل خدمة وتسميات الخدمات. لا تضبط network_mode. تُفرض شبكة المضيف على كل خدمة. لا تضبط التسميات التي يحقنها renet compose، مثل rediacc.service_ip. أما التسميات التي تُضبط يدوياً فمدرجة في تسميات التوجيه. تُتجاهل تعيينات ports:. أضف rediacc.service_port لمسار HTTP (الخدمة بدونها لا تحصل على مسار)، وrediacc.tcp_ports أو rediacc.udp_ports لتحويل منافذ أخرى. لا تشغّل الخدمات بأمر docker run العادي. تُزال مثل هذه الحاوية عند إعادة تشغيل الجهاز أو إيقاف المستودع، مع كل ما كتبته خارج وحدة تخزين. أما خدمات Compose التي يشغّلها up() فتُنشأ من جديد عند التشغيل التالي. سياسات إعادة التشغيل آمنة. تُدار تلقائياً، وتُستردّ الحاويات المتوقفة. تُرفض الإعدادات الخطرة. privileged: true وpid: host وipc: host وروابط تركيب المضيف إلى مسارات النظام تفشل، في compose وعلى واجهة Docker API. داخل كل حاوية، يحمل SERVICE_IP عنوانها الخاص وREDIACC_NETWORK_ID معرّف بيئة المستودع.",
+    "body": "استخدم renet compose ولا تستخدم docker compose أبداً. إنه أمر وكيل Rediacc على الجهاز، ويطبّق عزل الشبكة وشبكة المضيف والعناوين الخاصة بكل خدمة وتسميات الخدمات. لا تضبط network_mode. تُفرض شبكة المضيف على كل خدمة. لا تضبط التسميات التي يحقنها Rediacc، مثل rediacc.service_ip. أما التسميات التي تُضبط يدوياً فمدرجة في تسميات التوجيه. تُتجاهل تعيينات ports:. أضف rediacc.service_port لمسار HTTP (الخدمة بدونها لا تحصل على مسار)، وrediacc.tcp_ports أو rediacc.udp_ports لتحويل منافذ أخرى. لا تشغّل الخدمات بأمر docker run العادي. تُزال مثل هذه الحاوية عند إعادة تشغيل الجهاز أو إيقاف المستودع، مع كل ما كتبته خارج وحدة تخزين. أما خدمات Compose التي يشغّلها up() فتُنشأ من جديد عند التشغيل التالي. سياسات إعادة التشغيل آمنة. تُدار تلقائياً، وتُستردّ الحاويات المتوقفة. تُرفض الإعدادات الخطرة. privileged: true وpid: host وipc: host وروابط تركيب المضيف إلى مسارات النظام تفشل، في compose وعلى واجهة Docker API. داخل كل حاوية، يحمل SERVICE_IP عنوانها الخاص وREDIACC_NETWORK_ID معرّف بيئة المستودع.",
     "excerpt": "استخدم renet compose ولا تستخدم docker compose أبداً. إنه أمر وكيل Rediacc على الجهاز، ويطبّق عزل الشبكة وشبكة المضيف والعناوين الخاصة بكل خدمة وتسميا...",
     "category": "Documentation",
     "page": "/ar/docs/rules-of-rediacc",

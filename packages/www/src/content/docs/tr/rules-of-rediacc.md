@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: tr
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **`renet compose` kullanın, asla `docker compose` kullanmayın.** Bu, makinedeki Rediacc ajanının komutudur; ağ yalıtımını, ana makine ağını, servis başına adresleri ve servis etiketlerini uygular.
 - **`network_mode` ayarlamayın.** Ana makine ağı her servise zorlanır.
-- **`renet compose` komutunun enjekte ettiği etiketleri, örneğin `rediacc.service_ip` etiketini ayarlamayın.** Elle ayarlanacak etiketler [Yönlendirme Etiketleri](/tr/docs/networking-labels) sayfasında listelenmiştir.
+- **Rediacc'in enjekte ettiği etiketleri, örneğin `rediacc.service_ip` etiketini ayarlamayın.** Elle ayarlanacak etiketler [Yönlendirme Etiketleri](/tr/docs/networking-labels) sayfasında listelenmiştir.
 - **`ports:` eşlemeleri yok sayılır.** HTTP rotası için `rediacc.service_port` ekleyin (onsuz bir servis rota almaz) ve diğer bağlantı noktalarını yönlendirmek için `rediacc.tcp_ports` veya `rediacc.udp_ports` ekleyin.
 - **Servisleri düz `docker run` ile başlatmayın.** Böyle bir konteyner, makine yeniden başladığında veya depo durdurulduğunda, bir birimin dışına yazdığı her şeyle birlikte kaldırılır. `up()` tarafından başlatılan Compose servisleri bir sonraki başlatmada yeniden oluşturulur.
 - **Yeniden başlatma politikaları güvenlidir.** Otomatik yönetilirler ve durmuş konteynerler kurtarılır.

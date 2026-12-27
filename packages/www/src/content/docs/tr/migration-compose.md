@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: tr
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
@@ -70,7 +70,7 @@ Bir servisin adresi ayrıca `{SERVICE}_IP` olarak da bulunur: büyük harfli ser
 
 ## Engellenen ayarlar
 
-`privileged: true`, `pid: host`, `ipc: host` ve sistem yollarına ana makine bind mount'ları reddedilir. `renet compose` komutunun enjekte ettiği etiketleri, örneğin `rediacc.service_ip` etiketini ayarlamayın. Elle ayarlanacak etiketler [Yönlendirme Etiketleri](/tr/docs/networking-labels) sayfasında listelenmiştir.
+`privileged: true`, `pid: host`, `ipc: host` ve sistem yollarına ana makine bind mount'ları reddedilir. Rediacc'in enjekte ettiği etiketleri, örneğin `rediacc.service_ip` etiketini ayarlamayın. Elle ayarlanacak etiketler [Yönlendirme Etiketleri](/tr/docs/networking-labels) sayfasında listelenmiştir.
 
 ## Sonucu denetleme
 

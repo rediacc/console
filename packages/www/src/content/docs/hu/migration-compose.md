@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: hu
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 ---
 
 # Compose-fájlok átállítása
@@ -69,7 +69,7 @@ A szolgáltatás címe `{SERVICE}_IP` néven is elérhető: a szolgáltatás nev
 
 ## Tiltott beállítások
 
-A rendszer elutasítja a `privileged: true`, a `pid: host` és az `ipc: host` beállítást, valamint a rendszerútvonalakra mutató gazdagép-csatolásokat. Ne állítsa be azokat a címkéket, amelyeket a `renet compose` illeszt be, például a `rediacc.service_ip` címkét. A kézzel beállítandó címkék az [Útválasztási címkék](/hu/docs/networking-labels) oldalon vannak felsorolva.
+A rendszer elutasítja a `privileged: true`, a `pid: host` és az `ipc: host` beállítást, valamint a rendszerútvonalakra mutató gazdagép-csatolásokat. Ne állítsa be azokat a címkéket, amelyeket a Rediacc illeszt be, például a `rediacc.service_ip` címkét. A kézzel beállítandó címkék az [Útválasztási címkék](/hu/docs/networking-labels) oldalon vannak felsorolva.
 
 ## Az eredmény ellenőrzése
 

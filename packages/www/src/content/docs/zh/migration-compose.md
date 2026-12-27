@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: zh
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
@@ -70,7 +70,7 @@ services:
 
 ## 被阻止的设置
 
-`privileged: true`、`pid: host`、`ipc: host` 以及指向系统路径的主机绑定挂载会被拒绝。不要设置由 `renet compose` 注入的标签，例如 `rediacc.service_ip`。需要手动设置的标签列在[路由标签](/zh/docs/networking-labels)中。
+`privileged: true`、`pid: host`、`ipc: host` 以及指向系统路径的主机绑定挂载会被拒绝。不要设置由 Rediacc 注入的标签，例如 `rediacc.service_ip`。需要手动设置的标签列在[路由标签](/zh/docs/networking-labels)中。
 
 ## 检查结果
 

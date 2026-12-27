@@ -14449,8 +14449,8 @@
   {
     "id": "search-19100",
     "content": "Blocked settings",
-    "body": "privileged: true, pid: host, ipc: host and host bind mounts to system paths are rejected. Do not set the labels that renet compose injects, such as rediacc.service_ip. The labels to set by hand are listed under Routing Labels.",
-    "excerpt": "privileged: true, pid: host, ipc: host and host bind mounts to system paths are rejected. Do not set the labels that renet compose injects, such as re...",
+    "body": "privileged: true, pid: host, ipc: host and host bind mounts to system paths are rejected. Do not set the labels that Rediacc injects, such as rediacc.service_ip. The labels to set by hand are listed under Routing Labels.",
+    "excerpt": "privileged: true, pid: host, ipc: host and host bind mounts to system paths are rejected. Do not set the labels that Rediacc injects, such as rediacc....",
     "category": "Documentation",
     "page": "/en/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -19625,7 +19625,7 @@
   {
     "id": "search-19561",
     "content": "Compose",
-    "body": "Use renet compose, never docker compose. It is the command of the Rediacc agent on the machine and applies network isolation, host networking, per-service addresses and service labels. Do not set network_mode. Host networking is forced on every service. Do not set the labels that renet compose injects, such as rediacc.service_ip. The labels to set by hand are listed under Routing Labels. ports: mappings are ignored. Add rediacc.service_port for an HTTP route (a service without it gets none), and rediacc.tcp_ports or rediacc.udp_ports to forward other ports. Do not start services with plain docker run. Such a container is removed when the machine restarts or the repository is stopped, with everything it wrote outside a volume. Compose services that up() starts are created again at the next start. Restart policies are safe. They are managed automatically, and stopped containers are recovered. Dangerous settings are rejected. privileged: true, pid: host, ipc: host and host bind mounts to system paths fail, in compose and on the Docker API. Inside every container, SERVICE_IP holds its own address and REDIACC_NETWORK_ID the identifier of the repository's environment.",
+    "body": "Use renet compose, never docker compose. It is the command of the Rediacc agent on the machine and applies network isolation, host networking, per-service addresses and service labels. Do not set network_mode. Host networking is forced on every service. Do not set the labels that Rediacc injects, such as rediacc.service_ip. The labels to set by hand are listed under Routing Labels. ports: mappings are ignored. Add rediacc.service_port for an HTTP route (a service without it gets none), and rediacc.tcp_ports or rediacc.udp_ports to forward other ports. Do not start services with plain docker run. Such a container is removed when the machine restarts or the repository is stopped, with everything it wrote outside a volume. Compose services that up() starts are created again at the next start. Restart policies are safe. They are managed automatically, and stopped containers are recovered. Dangerous settings are rejected. privileged: true, pid: host, ipc: host and host bind mounts to system paths fail, in compose and on the Docker API. Inside every container, SERVICE_IP holds its own address and REDIACC_NETWORK_ID the identifier of the repository's environment.",
     "excerpt": "Use renet compose, never docker compose. It is the command of the Rediacc agent on the machine and applies network isolation, host networking, per-ser...",
     "category": "Documentation",
     "page": "/en/docs/rules-of-rediacc",

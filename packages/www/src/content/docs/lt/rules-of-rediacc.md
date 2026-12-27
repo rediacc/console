@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: lt
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **Naudokite `renet compose`, niekada `docker compose`.** Tai įrenginyje veikiančio Rediacc agento komanda; ji pritaiko tinklo izoliaciją, serverio tinklą, atskirus paslaugų adresus ir paslaugų žymas.
 - **Nenustatykite `network_mode`.** Visoms paslaugoms priverstinai taikomas serverio tinklas.
-- **Nenustatykite žymų, kurias įterpia `renet compose`**, pavyzdžiui, `rediacc.service_ip`. Rankiniu būdu nustatomos žymos išvardytos puslapyje [Maršrutizavimo žymos](/lt/docs/networking-labels).
+- **Nenustatykite žymų, kurias įterpia Rediacc**, pavyzdžiui, `rediacc.service_ip`. Rankiniu būdu nustatomos žymos išvardytos puslapyje [Maršrutizavimo žymos](/lt/docs/networking-labels).
 - **`ports:` susiejimų nepaisoma.** HTTP maršrutui pridėkite `rediacc.service_port` (be jos paslauga maršruto negauna), o kitiems prievadams peradresuoti `rediacc.tcp_ports` arba `rediacc.udp_ports`.
 - **Nepaleiskite paslaugų paprasta komanda `docker run`.** Toks konteineris pašalinamas, kai įrenginys paleidžiamas iš naujo arba saugykla sustabdoma, kartu su viskuo, ką jis įrašė ne į tomą. Compose paslaugos, kurias paleidžia `up()`, kito paleidimo metu sukuriamos iš naujo.
 - **Paleidimo iš naujo politikos saugios.** Jos valdomos automatiškai, o sustoję konteineriai atkuriami.

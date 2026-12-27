@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: fr
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
@@ -69,7 +69,7 @@ L'adresse d'un service est aussi disponible sous `{SERVICE}_IP` : le nom du serv
 
 ## Paramètres bloqués
 
-`privileged: true`, `pid: host`, `ipc: host` et les montages de l'hôte vers des chemins système sont rejetés. Ne définissez pas les labels que `renet compose` injecte, comme `rediacc.service_ip`. Les labels à définir à la main sont listés dans [Labels de routage](/fr/docs/networking-labels).
+`privileged: true`, `pid: host`, `ipc: host` et les montages de l'hôte vers des chemins système sont rejetés. Ne définissez pas les labels que Rediacc injecte, comme `rediacc.service_ip`. Les labels à définir à la main sont listés dans [Labels de routage](/fr/docs/networking-labels).
 
 ## Vérifier le résultat
 

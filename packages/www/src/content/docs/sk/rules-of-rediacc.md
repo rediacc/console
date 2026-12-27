@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: sk
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **Používajte `renet compose`, nikdy nie `docker compose`.** Je to príkaz agenta Rediacc na stroji a uplatní izoláciu siete, sieť hostiteľa, adresy pre každú službu a štítky služieb.
 - **Nenastavujte `network_mode`.** Sieť hostiteľa sa vynucuje pre každú službu.
-- **Nenastavujte štítky, ktoré vkladá `renet compose`**, napríklad `rediacc.service_ip`. Štítky, ktoré sa nastavujú ručne, sú uvedené na stránke [Smerovacie štítky](/sk/docs/networking-labels).
+- **Nenastavujte štítky, ktoré vkladá Rediacc**, napríklad `rediacc.service_ip`. Štítky, ktoré sa nastavujú ručne, sú uvedené na stránke [Smerovacie štítky](/sk/docs/networking-labels).
 - **Mapovania `ports:` sa ignorujú.** Pridajte `rediacc.service_port` pre HTTP trasu (služba bez neho žiadnu nedostane) a `rediacc.tcp_ports` alebo `rediacc.udp_ports` na presmerovanie ďalších portov.
 - **Nespúšťajte služby obyčajným `docker run`.** Takýto kontajner sa pri reštarte stroja alebo zastavení repozitára odstráni so všetkým, čo zapísal mimo zväzku. Služby Compose, ktoré spúšťa `up()`, sa pri ďalšom štarte vytvoria znova.
 - **Pravidlá reštartu sú bezpečné.** Spravujú sa automaticky a zastavené kontajnery sa obnovia.

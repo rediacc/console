@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: lv
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **Lietojiet `renet compose`, nekad `docker compose`.** Tā ir Rediacc aģenta komanda ierīcē, un tā piemēro tīkla izolāciju, resursdatora tīklu, katra pakalpojuma adreses un pakalpojumu etiķetes.
 - **Neiestatiet `network_mode`.** Katram pakalpojumam vienmēr tiek izmantots resursdatora tīkls.
-- **Neiestatiet etiķetes, ko pievieno `renet compose`**, piemēram, `rediacc.service_ip`. Ar roku iestatāmās etiķetes ir uzskaitītas lapā [Maršrutēšanas etiķetes](/lv/docs/networking-labels).
+- **Neiestatiet etiķetes, ko pievieno Rediacc**, piemēram, `rediacc.service_ip`. Ar roku iestatāmās etiķetes ir uzskaitītas lapā [Maršrutēšanas etiķetes](/lv/docs/networking-labels).
 - **`ports:` piesaistes tiek ignorētas.** HTTP maršrutam pievienojiet `rediacc.service_port` (pakalpojumam bez tā maršruta nav), bet citu portu pārsūtīšanai `rediacc.tcp_ports` vai `rediacc.udp_ports`.
 - **Nestartējiet pakalpojumus ar vienkāršu `docker run`.** Šādu konteineru izdzēš, kad ierīci restartē vai repozitoriju aptur, kopā ar visu, ko tas ierakstījis ārpus sējuma. Compose pakalpojumus, ko startē `up()`, nākamajā startēšanā izveido no jauna.
 - **Restartēšanas politikas ir drošas.** Tās tiek pārvaldītas automātiski, un apturētie konteineri tiek atkopti.

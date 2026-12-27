@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: it
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
@@ -69,7 +69,7 @@ L'indirizzo di un servizio è disponibile anche come `{SERVICE}_IP`: il nome del
 
 ## Impostazioni bloccate
 
-`privileged: true`, `pid: host`, `ipc: host` e i bind mount dell'host su percorsi di sistema vengono rifiutati. Non impostare le etichette che `renet compose` inietta, come `rediacc.service_ip`. Le etichette da impostare a mano sono elencate in [Etichette di routing](/it/docs/networking-labels).
+`privileged: true`, `pid: host`, `ipc: host` e i bind mount dell'host su percorsi di sistema vengono rifiutati. Non impostare le etichette che Rediacc inietta, come `rediacc.service_ip`. Le etichette da impostare a mano sono elencate in [Etichette di routing](/it/docs/networking-labels).
 
 ## Controllare il risultato
 

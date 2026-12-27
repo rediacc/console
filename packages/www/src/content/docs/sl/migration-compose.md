@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: sl
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 ---
 
 # Selitev datotek Compose
@@ -69,7 +69,7 @@ Naslov storitve je na voljo tudi kot `{SERVICE}_IP`: ime storitve z velikimi čr
 
 ## Blokirane nastavitve
 
-`privileged: true`, `pid: host`, `ipc: host` in priklopi sistemskih poti gostitelja so zavrnjeni. Ne nastavljajte oznak, ki jih vstavi `renet compose`, na primer `rediacc.service_ip`. Oznake, ki jih nastavite ročno, so naštete na strani [Oznake za usmerjanje](/sl/docs/networking-labels).
+`privileged: true`, `pid: host`, `ipc: host` in priklopi sistemskih poti gostitelja so zavrnjeni. Ne nastavljajte oznak, ki jih vstavi Rediacc, na primer `rediacc.service_ip`. Oznake, ki jih nastavite ročno, so naštete na strani [Oznake za usmerjanje](/sl/docs/networking-labels).
 
 ## Preverite rezultat
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: sl
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **Uporabljajte `renet compose`, nikoli `docker compose`.** To je ukaz agenta Rediacc na stroju in poskrbi za omrežno izolacijo, omrežje gostitelja, naslove za posamezne storitve in oznake storitev.
 - **Ne nastavljajte `network_mode`.** Omrežje gostitelja je vsiljeno vsaki storitvi.
-- **Ne nastavljajte oznak, ki jih vstavi `renet compose`**, na primer `rediacc.service_ip`. Oznake, ki jih nastavite ročno, so naštete na strani [Oznake za usmerjanje](/sl/docs/networking-labels).
+- **Ne nastavljajte oznak, ki jih vstavi Rediacc**, na primer `rediacc.service_ip`. Oznake, ki jih nastavite ročno, so naštete na strani [Oznake za usmerjanje](/sl/docs/networking-labels).
 - **Preslikave `ports:` se prezrejo.** Za pot HTTP dodajte `rediacc.service_port` (storitev brez njega je ne dobi), za posredovanje drugih vrat pa `rediacc.tcp_ports` ali `rediacc.udp_ports`.
 - **Storitev ne zaganjajte z navadnim `docker run`.** Tak vsebnik se ob ponovnem zagonu stroja ali zaustavitvi repozitorija odstrani skupaj z vsem, kar je zapisal zunaj nosilca. Storitve Compose, ki jih zažene `up()`, se ob naslednjem zagonu ustvarijo znova.
 - **Pravila ponovnega zagona so varna.** Upravljajo se samodejno, ustavljeni vsebniki pa se obnovijo.

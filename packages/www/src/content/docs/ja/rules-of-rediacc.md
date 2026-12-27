@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: ja
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **`docker compose`ではなく、`renet compose`を使います。** これはマシン上のRediaccエージェントのコマンドで、ネットワークの分離、ホストネットワーキング、サービスごとのアドレス、サービスのラベルが適用されます。
 - **`network_mode`を設定しないでください。** ホストネットワーキングが、すべてのサービスに強制されます。
-- **`rediacc.service_ip`のように`renet compose`が注入するラベルは、設定しないでください。** 手作業で設定するラベルは、[ルーティングラベル](/ja/docs/networking-labels)に一覧があります。
+- **`rediacc.service_ip`のようにRediaccが注入するラベルは、設定しないでください。** 手作業で設定するラベルは、[ルーティングラベル](/ja/docs/networking-labels)に一覧があります。
 - **`ports:`のマッピングは無視されます。** HTTPのルートには`rediacc.service_port`を追加し（ないサービスにはルートがありません）、そのほかのポートを転送するには、`rediacc.tcp_ports`または`rediacc.udp_ports`を追加します。
 - **サービスを素の`docker run`で起動しないでください。** そのようなコンテナは、マシンの再起動やリポジトリの停止時に、ボリュームの外に書き込んだものすべてとともに削除されます。`up()`が起動するComposeのサービスは、次回の起動時に再び作成されます。
 - **再起動ポリシーは安全です。** 自動的に管理され、停止したコンテナーは復旧されます。

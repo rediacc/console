@@ -63,9 +63,13 @@ export function getCommandRules(commandPath) {
 
 // A doc value that is a placeholder (`<ref>`, `$REF`, `{x}`, `[x]`) has no shape to judge.
 const PLACEHOLDER_VALUE = /[<>$[\]{}]/;
+// `<repo>` and `<repo>:<tag>` name an app and nothing else: whoever fills them in still has no place.
+const APP_ALONE = /^<(?:repo|repository|app)>(?::[^@]+)?$/;
 
 function hasPlace(value) {
-  if (typeof value !== 'string' || PLACEHOLDER_VALUE.test(value)) return true;
+  if (typeof value !== 'string') return true;
+  if (APP_ALONE.test(value)) return false;
+  if (PLACEHOLDER_VALUE.test(value)) return true;
   const at = value.indexOf('@');
   return at > 0 && at < value.length - 1;
 }

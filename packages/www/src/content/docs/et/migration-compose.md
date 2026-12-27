@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: et
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
@@ -70,7 +70,7 @@ Teenuse aadress on saadaval ka kujul `{SERVICE}_IP`: teenuse nimi suurtähtedega
 
 ## Blokeeritud seaded
 
-`privileged: true`, `pid: host`, `ipc: host` ja hosti bind-haakimised süsteemiteedele lükatakse tagasi. Ära sea silte, mida `renet compose` süstib, näiteks `rediacc.service_ip`. Käsitsi seatavad sildid on loetletud lehel [Marsruutimissildid](/et/docs/networking-labels).
+`privileged: true`, `pid: host`, `ipc: host` ja hosti bind-haakimised süsteemiteedele lükatakse tagasi. Ära sea silte, mida Rediacc süstib, näiteks `rediacc.service_ip`. Käsitsi seatavad sildid on loetletud lehel [Marsruutimissildid](/et/docs/networking-labels).
 
 ## Tulemuse kontrollimine
 

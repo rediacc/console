@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: hr
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **Koristite `renet compose`, nikada `docker compose`.** To je naredba Rediacc agenta na stroju i primjenjuje mrežnu izolaciju, mrežu domaćina (host networking), adrese po usluzi i oznake usluga.
 - **Ne postavljajte `network_mode`.** Mreža domaćina nametnuta je svakoj usluzi.
-- **Ne postavljajte oznake koje ubacuje `renet compose`**, primjerice `rediacc.service_ip`. Oznake koje se postavljaju ručno navedene su na stranici [Oznake za usmjeravanje](/hr/docs/networking-labels).
+- **Ne postavljajte oznake koje ubacuje Rediacc**, primjerice `rediacc.service_ip`. Oznake koje se postavljaju ručno navedene su na stranici [Oznake za usmjeravanje](/hr/docs/networking-labels).
 - **Mapiranja `ports:` zanemaruju se.** Dodajte `rediacc.service_port` za HTTP rutu (usluga bez te oznake nema rutu), a `rediacc.tcp_ports` ili `rediacc.udp_ports` za prosljeđivanje ostalih portova.
 - **Ne pokrećite usluge običnom naredbom `docker run`.** Takav se spremnik uklanja kada se stroj ponovno pokrene ili se repozitorij zaustavi, sa svime što je zapisao izvan volumena. Usluge Composea koje pokreće `up()` ponovno se stvaraju pri sljedećem pokretanju.
 - **Politike ponovnog pokretanja sigurne su.** Njima se upravlja automatski, a zaustavljeni se spremnici oporavljaju.

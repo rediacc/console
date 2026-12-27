@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: id
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **Gunakan `renet compose`, jangan pernah `docker compose`.** Ini adalah perintah agen Rediacc di mesin dan menerapkan isolasi jaringan, host networking, alamat per layanan, dan label layanan.
 - **Jangan mengatur `network_mode`.** Host networking dipaksakan pada setiap layanan.
-- **Jangan mengatur label yang disisipkan `renet compose`**, seperti `rediacc.service_ip`. Label yang perlu diatur secara manual tercantum di [Label Perutean](/id/docs/networking-labels).
+- **Jangan mengatur label yang disisipkan Rediacc**, seperti `rediacc.service_ip`. Label yang perlu diatur secara manual tercantum di [Label Perutean](/id/docs/networking-labels).
 - **Pemetaan `ports:` diabaikan.** Tambahkan `rediacc.service_port` untuk rute HTTP (layanan tanpa label ini tidak mendapat rute), dan `rediacc.tcp_ports` atau `rediacc.udp_ports` untuk meneruskan port lain.
 - **Jangan menjalankan layanan dengan `docker run` biasa.** Container semacam itu dihapus saat mesin dimulai ulang atau repositori dihentikan, beserta semua yang ditulisnya di luar volume. Layanan Compose yang dijalankan oleh `up()` dibuat lagi pada saat mulai berikutnya.
 - **Restart policy aman dipakai.** Kebijakan itu dikelola secara otomatis, dan kontainer yang berhenti dipulihkan.

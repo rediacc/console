@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: id
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 ---
 
 # Memigrasikan File Compose
@@ -69,7 +69,7 @@ Alamat sebuah layanan juga tersedia sebagai `{SERVICE}_IP`: nama layanan dalam h
 
 ## Pengaturan yang diblokir
 
-`privileged: true`, `pid: host`, `ipc: host`, dan bind mount host ke jalur sistem ditolak. Jangan menetapkan label yang disuntikkan `renet compose`, seperti `rediacc.service_ip`. Label yang perlu ditetapkan secara manual tercantum di [Label Perutean](/id/docs/networking-labels).
+`privileged: true`, `pid: host`, `ipc: host`, dan bind mount host ke jalur sistem ditolak. Jangan menetapkan label yang disuntikkan Rediacc, seperti `rediacc.service_ip`. Label yang perlu ditetapkan secara manual tercantum di [Label Perutean](/id/docs/networking-labels).
 
 ## Memeriksa hasilnya
 

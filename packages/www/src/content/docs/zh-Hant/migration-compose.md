@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: zh-Hant
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 ---
 
 # 遷移 Compose 檔案
@@ -69,7 +69,7 @@ services:
 
 ## 遭封鎖的設定
 
-`privileged: true`、`pid: host`、`ipc: host` 以及掛載到系統路徑的主機 bind mount 會被拒絕。請勿設定由 `renet compose` 注入的標籤，例如 `rediacc.service_ip`。需要手動設定的標籤列於[路由標籤](/zh-Hant/docs/networking-labels)。
+`privileged: true`、`pid: host`、`ipc: host` 以及掛載到系統路徑的主機 bind mount 會被拒絕。請勿設定由 Rediacc 注入的標籤，例如 `rediacc.service_ip`。需要手動設定的標籤列於[路由標籤](/zh-Hant/docs/networking-labels)。
 
 ## 檢查結果
 

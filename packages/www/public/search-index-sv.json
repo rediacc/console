@@ -10944,8 +10944,8 @@
   {
     "id": "search-61625",
     "content": "Blockerade inställningar",
-    "body": "privileged: true, pid: host, ipc: host och bindmonteringar av värdens systemsökvägar avvisas. Sätt inte de etiketter som renet compose lägger till, till exempel rediacc.service_ip. Etiketterna som ska anges för hand står under Etiketter för routning.",
-    "excerpt": "privileged: true, pid: host, ipc: host och bindmonteringar av värdens systemsökvägar avvisas. Sätt inte de etiketter som renet compose lägger till, ti...",
+    "body": "privileged: true, pid: host, ipc: host och bindmonteringar av värdens systemsökvägar avvisas. Sätt inte de etiketter som Rediacc lägger till, till exempel rediacc.service_ip. Etiketterna som ska anges för hand står under Etiketter för routning.",
+    "excerpt": "privileged: true, pid: host, ipc: host och bindmonteringar av värdens systemsökvägar avvisas. Sätt inte de etiketter som Rediacc lägger till, till exe...",
     "category": "Documentation",
     "page": "/sv/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -15983,7 +15983,7 @@
   {
     "id": "search-62074",
     "content": "Compose",
-    "body": "Använd renet compose, aldrig docker compose. Det är kommandot i Rediacc-agenten på maskinen och tillämpar nätverksisolering, värdnätverk, adresser per tjänst och tjänsteetiketter. Ange inte network_mode. Varje tjänst använder alltid värdens nätverk. Ange inte de etiketter som renet compose lägger till, till exempel rediacc.service_ip. Etiketterna som ska anges för hand står under Etiketter för routning. Mappningar med ports: ignoreras. Lägg till rediacc.service_port för en HTTP-rutt (en tjänst utan den får ingen), och rediacc.tcp_ports eller rediacc.udp_ports för att vidarebefordra andra portar. Starta inte tjänster med vanlig docker run. En sådan container tas bort när maskinen startas om eller repositoryt stoppas, tillsammans med allt den har skrivit utanför en Docker-volym. Compose-tjänster som up() startar skapas på nytt vid nästa start. Omstartspolicyer är säkra att använda. De hanteras automatiskt, och stoppade containrar återställs. Farliga inställningar avvisas. privileged: true, pid: host, ipc: host och bind-monteringar från värden till systemsökvägar misslyckas, både i compose och via Dockers API. I varje container innehåller SERVICE_IP containerns egen adress och REDIACC_NETWORK_ID identifieraren för repositoryts miljö.",
+    "body": "Använd renet compose, aldrig docker compose. Det är kommandot i Rediacc-agenten på maskinen och tillämpar nätverksisolering, värdnätverk, adresser per tjänst och tjänsteetiketter. Ange inte network_mode. Varje tjänst använder alltid värdens nätverk. Ange inte de etiketter som Rediacc lägger till, till exempel rediacc.service_ip. Etiketterna som ska anges för hand står under Etiketter för routning. Mappningar med ports: ignoreras. Lägg till rediacc.service_port för en HTTP-rutt (en tjänst utan den får ingen), och rediacc.tcp_ports eller rediacc.udp_ports för att vidarebefordra andra portar. Starta inte tjänster med vanlig docker run. En sådan container tas bort när maskinen startas om eller repositoryt stoppas, tillsammans med allt den har skrivit utanför en Docker-volym. Compose-tjänster som up() startar skapas på nytt vid nästa start. Omstartspolicyer är säkra att använda. De hanteras automatiskt, och stoppade containrar återställs. Farliga inställningar avvisas. privileged: true, pid: host, ipc: host och bind-monteringar från värden till systemsökvägar misslyckas, både i compose och via Dockers API. I varje container innehåller SERVICE_IP containerns egen adress och REDIACC_NETWORK_ID identifieraren för repositoryts miljö.",
     "excerpt": "Använd renet compose, aldrig docker compose. Det är kommandot i Rediacc-agenten på maskinen och tillämpar nätverksisolering, värdnätverk, adresser per...",
     "category": "Documentation",
     "page": "/sv/docs/rules-of-rediacc",

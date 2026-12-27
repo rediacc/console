@@ -10944,8 +10944,8 @@
   {
     "id": "search-12382",
     "content": "Blokerede indstillinger",
-    "body": "privileged: true, pid: host, ipc: host og bind mounts fra værten til systemstier afvises. Sæt ikke de labels, som renet compose indsætter, såsom rediacc.service_ip. De labels, der skal sættes manuelt, står under Routing-labels.",
-    "excerpt": "privileged: true, pid: host, ipc: host og bind mounts fra værten til systemstier afvises. Sæt ikke de labels, som renet compose indsætter, såsom redia...",
+    "body": "privileged: true, pid: host, ipc: host og bind mounts fra værten til systemstier afvises. Sæt ikke de labels, som Rediacc indsætter, såsom rediacc.service_ip. De labels, der skal sættes manuelt, står under Routing-labels.",
+    "excerpt": "privileged: true, pid: host, ipc: host og bind mounts fra værten til systemstier afvises. Sæt ikke de labels, som Rediacc indsætter, såsom rediacc.ser...",
     "category": "Documentation",
     "page": "/da/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -15983,7 +15983,7 @@
   {
     "id": "search-12831",
     "content": "Compose",
-    "body": "Brug renet compose, aldrig docker compose. Det er kommandoen i Rediacc-agenten på maskinen, og den anvender netværksisolering, værtsnetværk, adresser pr. tjeneste og labels på tjenester. Angiv ikke network_mode. Værtsnetværk gennemtvinges på alle tjenester. Angiv ikke de labels, som renet compose indsætter, såsom rediacc.service_ip. De labels, der skal angives manuelt, står under Routing-labels. ports:-mappings ignoreres. Tilføj rediacc.service_port for at få en HTTP-rute (en tjeneste uden den label får ingen) og rediacc.tcp_ports eller rediacc.udp_ports for at videresende andre porte. Start ikke tjenester med almindelig docker run. Sådan en container fjernes, når maskinen genstartes, eller repositoryet stoppes, sammen med alt det, den har skrevet uden for et Docker-volumen. Compose-tjenester, som up() starter, oprettes igen ved næste start. Genstartspolitikker er sikre. De styres automatisk, og stoppede containere startes igen. Farlige indstillinger afvises. privileged: true, pid: host, ipc: host og bind mounts fra værten til systemstier mislykkes, både i compose og på Docker-API'et. Inde i hver container indeholder SERVICE_IP containerens egen adresse og REDIACC_NETWORK_ID identifikatoren for repositoryets miljø.",
+    "body": "Brug renet compose, aldrig docker compose. Det er kommandoen i Rediacc-agenten på maskinen, og den anvender netværksisolering, værtsnetværk, adresser pr. tjeneste og labels på tjenester. Angiv ikke network_mode. Værtsnetværk gennemtvinges på alle tjenester. Angiv ikke de labels, som Rediacc indsætter, såsom rediacc.service_ip. De labels, der skal angives manuelt, står under Routing-labels. ports:-mappings ignoreres. Tilføj rediacc.service_port for at få en HTTP-rute (en tjeneste uden den label får ingen) og rediacc.tcp_ports eller rediacc.udp_ports for at videresende andre porte. Start ikke tjenester med almindelig docker run. Sådan en container fjernes, når maskinen genstartes, eller repositoryet stoppes, sammen med alt det, den har skrevet uden for et Docker-volumen. Compose-tjenester, som up() starter, oprettes igen ved næste start. Genstartspolitikker er sikre. De styres automatisk, og stoppede containere startes igen. Farlige indstillinger afvises. privileged: true, pid: host, ipc: host og bind mounts fra værten til systemstier mislykkes, både i compose og på Docker-API'et. Inde i hver container indeholder SERVICE_IP containerens egen adresse og REDIACC_NETWORK_ID identifikatoren for repositoryets miljø.",
     "excerpt": "Brug renet compose, aldrig docker compose. Det er kommandoen i Rediacc-agenten på maskinen, og den anvender netværksisolering, værtsnetværk, adresser...",
     "category": "Documentation",
     "page": "/da/docs/rules-of-rediacc",

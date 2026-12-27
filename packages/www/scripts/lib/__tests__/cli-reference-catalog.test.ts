@@ -34,6 +34,22 @@ describe('parseRdcCommand: declared option rules and shapes are evaluated', () =
     expect(parseRdcCommand('rdc backup restore shop@prod-1 -m prod-1').ok).toBe(true);
   });
 
+  it.each(['<repo>', '<repo>:<tag>', '<app>'])(
+    'refuses the restore placeholder %s, which names no place',
+    (ref) => {
+      const r = parseRdcCommand(`rdc backup restore ${ref} -m prod-1`);
+      expect(r.reason).toBe('rule-violation');
+      expect(r.rule).toMatchObject({ kind: 'shape', name: 'artifact-ref' });
+    }
+  );
+
+  it.each(['<ref>', '<artifact-ref>', '<repo>@<machine>', '<repo>:<tag>@<target>', '$REF'])(
+    'accepts the restore placeholder %s',
+    (ref) => {
+      expect(parseRdcCommand(`rdc backup restore ${ref} -m prod-1`).ok).toBe(true);
+    }
+  );
+
   it('refuses a call that names neither of a required one-of', () => {
     const r = parseRdcCommand('rdc backup restore shop@prod-1');
     expect(r.reason).toBe('rule-violation');

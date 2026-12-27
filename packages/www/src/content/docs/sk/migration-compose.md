@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: sk
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 ---
 
 # Migrácia súborov Compose
@@ -69,7 +69,7 @@ Adresa služby je dostupná aj ako `{SERVICE}_IP`: názov služby veľkými pís
 
 ## Blokované nastavenia
 
-`privileged: true`, `pid: host`, `ipc: host` a pripojenia systémových ciest hostiteľa (bind mount) sa odmietnu. Nenastavujte štítky, ktoré vkladá `renet compose`, napríklad `rediacc.service_ip`. Štítky, ktoré sa nastavujú ručne, sú uvedené na stránke [Smerovacie štítky](/sk/docs/networking-labels).
+`privileged: true`, `pid: host`, `ipc: host` a pripojenia systémových ciest hostiteľa (bind mount) sa odmietnu. Nenastavujte štítky, ktoré vkladá Rediacc, napríklad `rediacc.service_ip`. Štítky, ktoré sa nastavujú ručne, sú uvedené na stránke [Smerovacie štítky](/sk/docs/networking-labels).
 
 ## Kontrola výsledku
 

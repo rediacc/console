@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: es
-sourceHash: "c83e1490d45712ec"
+sourceHash: "07f3ca75fe6efc6d"
 sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
@@ -70,7 +70,7 @@ La dirección de un servicio también está disponible como `{SERVICE}_IP`: el n
 
 ## Ajustes bloqueados
 
-`privileged: true`, `pid: host`, `ipc: host` y los montajes bind del host sobre rutas del sistema se rechazan. No definas las etiquetas que inyecta `renet compose`, como `rediacc.service_ip`. Las etiquetas que se definen a mano figuran en [Etiquetas de enrutamiento](/es/docs/networking-labels).
+`privileged: true`, `pid: host`, `ipc: host` y los montajes bind del host sobre rutas del sistema se rechazan. No definas las etiquetas que inyecta Rediacc, como `rediacc.service_ip`. Las etiquetas que se definen a mano figuran en [Etiquetas de enrutamiento](/es/docs/networking-labels).
 
 ## Comprobar el resultado
 

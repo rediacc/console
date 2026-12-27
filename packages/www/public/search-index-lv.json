@@ -10944,8 +10944,8 @@
   {
     "id": "search-44497",
     "content": "Bloķētie iestatījumi",
-    "body": "privileged: true, pid: host, ipc: host un resursdatora piesaistes montējumus sistēmas ceļos noraida. Neiestatiet etiķetes, ko pievieno renet compose, piemēram, rediacc.service_ip. Ar roku iestatāmās etiķetes ir uzskaitītas lapā Maršrutēšanas etiķetes.",
-    "excerpt": "privileged: true, pid: host, ipc: host un resursdatora piesaistes montējumus sistēmas ceļos noraida. Neiestatiet etiķetes, ko pievieno renet compose,...",
+    "body": "privileged: true, pid: host, ipc: host un resursdatora piesaistes montējumus sistēmas ceļos noraida. Neiestatiet etiķetes, ko pievieno Rediacc, piemēram, rediacc.service_ip. Ar roku iestatāmās etiķetes ir uzskaitītas lapā Maršrutēšanas etiķetes.",
+    "excerpt": "privileged: true, pid: host, ipc: host un resursdatora piesaistes montējumus sistēmas ceļos noraida. Neiestatiet etiķetes, ko pievieno Rediacc, piemēr...",
     "category": "Documentation",
     "page": "/lv/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -15983,7 +15983,7 @@
   {
     "id": "search-44946",
     "content": "Compose",
-    "body": "Lietojiet renet compose, nekad docker compose. Tā ir Rediacc aģenta komanda ierīcē, un tā piemēro tīkla izolāciju, resursdatora tīklu, katra pakalpojuma adreses un pakalpojumu etiķetes. Neiestatiet network_mode. Katram pakalpojumam vienmēr tiek izmantots resursdatora tīkls. Neiestatiet etiķetes, ko pievieno renet compose, piemēram, rediacc.service_ip. Ar roku iestatāmās etiķetes ir uzskaitītas lapā Maršrutēšanas etiķetes. ports: piesaistes tiek ignorētas. HTTP maršrutam pievienojiet rediacc.service_port (pakalpojumam bez tā maršruta nav), bet citu portu pārsūtīšanai rediacc.tcp_ports vai rediacc.udp_ports. Nestartējiet pakalpojumus ar vienkāršu docker run. Šādu konteineru izdzēš, kad ierīci restartē vai repozitoriju aptur, kopā ar visu, ko tas ierakstījis ārpus sējuma. Compose pakalpojumus, ko startē up(), nākamajā startēšanā izveido no jauna. Restartēšanas politikas ir drošas. Tās tiek pārvaldītas automātiski, un apturētie konteineri tiek atkopti. Bīstami iestatījumi tiek noraidīti. privileged: true, pid: host, ipc: host un resursdatora sistēmas ceļu piemontēšana (bind mount) neizdodas gan compose, gan Docker API. Katrā konteinerā SERVICE_IP satur tā adresi, bet REDIACC_NETWORK_ID repozitorija vides identifikatoru.",
+    "body": "Lietojiet renet compose, nekad docker compose. Tā ir Rediacc aģenta komanda ierīcē, un tā piemēro tīkla izolāciju, resursdatora tīklu, katra pakalpojuma adreses un pakalpojumu etiķetes. Neiestatiet network_mode. Katram pakalpojumam vienmēr tiek izmantots resursdatora tīkls. Neiestatiet etiķetes, ko pievieno Rediacc, piemēram, rediacc.service_ip. Ar roku iestatāmās etiķetes ir uzskaitītas lapā Maršrutēšanas etiķetes. ports: piesaistes tiek ignorētas. HTTP maršrutam pievienojiet rediacc.service_port (pakalpojumam bez tā maršruta nav), bet citu portu pārsūtīšanai rediacc.tcp_ports vai rediacc.udp_ports. Nestartējiet pakalpojumus ar vienkāršu docker run. Šādu konteineru izdzēš, kad ierīci restartē vai repozitoriju aptur, kopā ar visu, ko tas ierakstījis ārpus sējuma. Compose pakalpojumus, ko startē up(), nākamajā startēšanā izveido no jauna. Restartēšanas politikas ir drošas. Tās tiek pārvaldītas automātiski, un apturētie konteineri tiek atkopti. Bīstami iestatījumi tiek noraidīti. privileged: true, pid: host, ipc: host un resursdatora sistēmas ceļu piemontēšana (bind mount) neizdodas gan compose, gan Docker API. Katrā konteinerā SERVICE_IP satur tā adresi, bet REDIACC_NETWORK_ID repozitorija vides identifikatoru.",
     "excerpt": "Lietojiet renet compose, nekad docker compose. Tā ir Rediacc aģenta komanda ierīcē, un tā piemēro tīkla izolāciju, resursdatora tīklu, katra pakalpoju...",
     "category": "Documentation",
     "page": "/lv/docs/rules-of-rediacc",

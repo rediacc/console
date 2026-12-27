@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: nl
-sourceHash: "a83184c2754f2325"
+sourceHash: "104e0e94db4015a9"
 sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
@@ -47,7 +47,7 @@ down() {
 
 - **Gebruik `renet compose`, nooit `docker compose`.** Het is de opdracht van de Rediacc-agent op de machine en past netwerkisolatie, het hostnetwerk, adressen per dienst en dienstlabels toe.
 - **Stel `network_mode` niet in.** Het hostnetwerk wordt voor elke dienst afgedwongen.
-- **Stel de labels die `renet compose` toevoegt niet zelf in**, zoals `rediacc.service_ip`. De labels die u handmatig instelt, staan bij [Routeringslabels](/nl/docs/networking-labels).
+- **Stel de labels die Rediacc toevoegt niet zelf in**, zoals `rediacc.service_ip`. De labels die u handmatig instelt, staan bij [Routeringslabels](/nl/docs/networking-labels).
 - **Toewijzingen onder `ports:` worden genegeerd.** Voeg `rediacc.service_port` toe voor een HTTP-route (een dienst zonder dit label krijgt er geen), en `rediacc.tcp_ports` of `rediacc.udp_ports` om andere poorten door te sturen.
 - **Start diensten niet met een gewone `docker run`.** Zo'n container wordt verwijderd wanneer de machine opnieuw start of de repository wordt gestopt, met alles wat hij buiten een Docker-volume heeft geschreven. Compose-diensten die `up()` start, worden bij de volgende start opnieuw aangemaakt.
 - **Herstartbeleid is veilig.** Het wordt automatisch beheerd, en gestopte containers worden hersteld.
