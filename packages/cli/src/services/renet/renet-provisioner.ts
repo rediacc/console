@@ -14,7 +14,6 @@ import type { SFTPClient, SFTPClientConfig } from '../../remote/sftp/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { ValidationError } from '../../utils/errors.js';
 import { VERSION } from '../../version.js';
-import { reportStateWriteRefused } from '../config/state-write-failure.js';
 import { computeSha256, isSEA, type RenetArch } from '../core/embedded-assets.js';
 import { outputService } from '../core/output.js';
 import { currentRequestContext } from '../core/request-context.js';
@@ -303,7 +302,7 @@ class RenetProvisionerService {
     this.cache.set(cacheKey, { hash, arch, provisionedAt: Date.now() });
     this.unprobed.delete(cacheKey);
     await recordProvisionVerified(cacheKey, { hash, arch, sourcePath: sourcePath ?? null }).catch(
-      reportStateWriteRefused
+      () => undefined
     );
   }
 

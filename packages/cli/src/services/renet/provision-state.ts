@@ -18,17 +18,20 @@
  *
  * Any provision failure drops the entry (fail open into the full path).
  *
- * State lives in the CONFIG (`state.renetProvision`), not a sidecar file ,
- * same reasoning as `license-refresh-state.ts`: sidecars are machine-local
- * litter that leaks into tests; config state is mocked, versioned, and
- * inspectable. Written through `updateState`, so churn never bumps the
- * config's version counter (R2-F2).
+ * It lives on this device, in `<config dir>/renet-provision/<config>.json`, and not in the config's
+ * `state`: what a device has looked at within the hour is no setting, and every write to the state of
+ * a config with a store is a new version of it. Another device looks for itself. The file names the id
+ * of its config, so a config made anew under the same name starts without it. A served request
+ * (`currentRequestConfig`) has the caller's config and not this device's, so it keeps nothing here.
  */
 
+import { randomUUID } from 'node:crypto';
 import * as fs from 'node:fs';
-import { configFileStorage } from '../../adapters/config-file-storage.js';
+import { dirname, join } from 'node:path';
+import { getConfigDir } from '@rediacc/shared/paths';
 import { VERSION } from '../../version.js';
 import { configService } from '../config/config-resources.js';
+import { currentRequestConfig } from '../core/request-context.js';
 
 export interface RenetProvisionEntry {
   version: string;
@@ -65,9 +68,33 @@ function freshEntry(
   return now - at < RENET_PROVISION_STATE_TTL_MS;
 }
 
+/** What this device keeps for one config. */
+interface ProvisionFile {
+  configId: string;
+  hosts: Record<string, RenetProvisionEntry>;
+}
+
+const storePath = (): string =>
+  join(getConfigDir(), 'renet-provision', `${configService.getEffectiveConfigName()}.json`);
+
+/** The id of the config whose entries this device may keep, or undefined when it keeps none. */
+async function keptFor(): Promise<string | undefined> {
+  return currentRequestConfig() ? undefined : (await configService.getCurrent())?.id;
+}
+
+/** The entries of a config. A file that is absent, unreadable or of another config has none. */
+function readHosts(configId: string): ProvisionFile['hosts'] {
+  try {
+    const kept = JSON.parse(fs.readFileSync(storePath(), 'utf8')) as Partial<ProvisionFile> | null;
+    return kept?.configId === configId ? (kept.hosts ?? {}) : {};
+  } catch {
+    return {};
+  }
+}
+
 async function readEntry(hostPort: string): Promise<RenetProvisionEntry | undefined> {
-  const config = await configService.getCurrent();
-  return config?.state?.renetProvision?.[hostPort];
+  const configId = await keptFor();
+  return configId === undefined ? undefined : readHosts(configId)[hostPort];
 }
 
 /**
@@ -99,19 +126,21 @@ async function writeEntry(
   hostPort: string,
   mutate: (previous: RenetProvisionEntry | undefined) => RenetProvisionEntry | undefined
 ): Promise<void> {
-  const configName = configService.getEffectiveConfigName();
-  await configFileStorage.updateState(configName, (config) => {
-    const bucket: Record<string, RenetProvisionEntry> = {
-      ...(config.state?.renetProvision ?? {}),
-    };
-    const next = mutate(bucket[hostPort]);
-    if (next === undefined) delete bucket[hostPort];
-    else bucket[hostPort] = next;
-    return {
-      ...config,
-      state: { ...(config.state ?? {}), renetProvision: bucket },
-    };
+  const configId = await keptFor();
+  if (configId === undefined) return;
+  const hosts = readHosts(configId);
+  const next = mutate(hosts[hostPort]);
+  if (next === undefined && !(hostPort in hosts)) return;
+  if (next === undefined) delete hosts[hostPort];
+  else hosts[hostPort] = next;
+  const path = storePath();
+  fs.mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  // Renamed into place, so that a reader never meets half a file.
+  const draft = `${path}.${randomUUID()}`;
+  fs.writeFileSync(draft, JSON.stringify({ configId, hosts } satisfies ProvisionFile), {
+    mode: 0o600,
   });
+  fs.renameSync(draft, path);
 }
 
 /** Record a successful provision verification. Best-effort at call sites. */

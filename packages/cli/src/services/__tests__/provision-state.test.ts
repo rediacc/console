@@ -1,28 +1,25 @@
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { getConfigDir } from '@rediacc/shared/paths';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
-// Same config-state-not-sidecar arrangement as license-refresh-state.test.ts.
-let mockState: Record<string, unknown> = {};
+// What the config's own store is asked to write: nothing, since every write there is a new version of the config.
+const { updateState, current } = vi.hoisted(() => ({
+  updateState: vi.fn(() => Promise.resolve()),
+  current: { config: undefined as { id: string } | undefined, served: false },
+}));
 
-vi.mock('../../adapters/config-file-storage.js', () => ({
-  configFileStorage: {
-    updateState: vi.fn(
-      (
-        _name: string,
-        fn: (cfg: Record<string, unknown>) => Record<string, unknown>
-      ): Promise<void> => {
-        mockState = fn({ state: mockState.state });
-        return Promise.resolve();
-      }
-    ),
-  },
+vi.mock('../../adapters/config-file-storage.js', () => ({ configFileStorage: { updateState } }));
+
+vi.mock('../core/request-context.js', async (original) => ({
+  ...(await original<typeof import('../core/request-context.js')>()),
+  currentRequestConfig: () => (current.served ? {} : undefined),
 }));
 
 vi.mock('../config/config-resources.js', () => ({
   configService: {
-    getCurrent: vi.fn(() => Promise.resolve(mockState)),
+    getCurrent: vi.fn(() => Promise.resolve(current.config)),
     getEffectiveConfigName: vi.fn(() => 'test'),
   },
 }));
@@ -49,8 +46,13 @@ afterAll(() => {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 
+const kept = path.join(getConfigDir(), 'renet-provision', 'test.json');
+
 beforeEach(() => {
-  mockState = {};
+  fs.rmSync(kept, { force: true });
+  updateState.mockClear();
+  current.config = { id: 'config-1' };
+  current.served = false;
 });
 
 describe('renet provision persistent cache', () => {
@@ -76,9 +78,9 @@ describe('renet provision persistent cache', () => {
 
   it('misses when the recorded version differs', async () => {
     await recordProvisionVerified(HOST, { hash: 'h1', arch: 'amd64', sourcePath: null }, NOW);
-    const bucket = (mockState.state as Record<string, Record<string, Record<string, unknown>>>)
-      .renetProvision;
-    bucket[HOST].version = 'something-else';
+    const file = JSON.parse(fs.readFileSync(kept, 'utf8'));
+    file.hosts[HOST].version = 'something-else';
+    fs.writeFileSync(kept, JSON.stringify(file));
     expect(await getFreshProvisionEntry(HOST, null, NOW + 1)).toBeNull();
   });
 
@@ -122,5 +124,36 @@ describe('renet provision persistent cache', () => {
   it('tracks hosts independently', async () => {
     await recordProvisionVerified(HOST, { hash: 'h1', arch: 'amd64', sourcePath: null }, NOW);
     expect(await getFreshProvisionEntry('10.0.0.9:22', null, NOW + 1)).toBeNull();
+  });
+
+  it('writes nothing into the config: a look at a machine is no new version of it', async () => {
+    await recordProvisionVerified(HOST, { hash: 'h1', arch: 'amd64', sourcePath: null }, NOW);
+    await recordSetupVerified(HOST, NOW + 1);
+    await recordProvisionVerified(HOST, { hash: 'h1', arch: 'amd64', sourcePath: null }, NOW + 2);
+    await dropProvisionEntry(HOST);
+    expect(updateState).not.toHaveBeenCalled();
+  });
+
+  it('a config made anew under the same name starts without the entries of the old one', async () => {
+    await recordProvisionVerified(HOST, { hash: 'h1', arch: 'amd64', sourcePath: null }, NOW);
+    current.config = { id: 'config-2' };
+    expect(await getFreshProvisionEntry(HOST, null, NOW + 1)).toBeNull();
+  });
+
+  it('keeps nothing for a served request, and nothing without a config', async () => {
+    current.served = true;
+    await recordProvisionVerified(HOST, { hash: 'h1', arch: 'amd64', sourcePath: null }, NOW);
+    current.served = false;
+    current.config = undefined;
+    await recordProvisionVerified(HOST, { hash: 'h1', arch: 'amd64', sourcePath: null }, NOW);
+    expect(fs.existsSync(kept)).toBe(false);
+  });
+
+  it('a file that cannot be read counts as nothing, and the next look replaces it', async () => {
+    fs.mkdirSync(path.dirname(kept), { recursive: true });
+    fs.writeFileSync(kept, '{"configId":');
+    expect(await getFreshProvisionEntry(HOST, null, NOW)).toBeNull();
+    await recordProvisionVerified(HOST, { hash: 'h1', arch: 'amd64', sourcePath: null }, NOW);
+    expect(await getFreshProvisionEntry(HOST, null, NOW + 1)).not.toBeNull();
   });
 });

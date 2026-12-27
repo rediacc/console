@@ -595,15 +595,7 @@ class _LiveU1:
     def _clear_provision_cache(self) -> None:
         """Drop the U1 config's per-machine provision entry so `machine setup` re-uploads rather than trusting a cached (mtime,size). The symlink's target changed, which already moves the fingerprint, but clearing is the belt-and-braces the lead asked
         for, through the config file this drill owns."""
-        path = self._config_path(self.cfg)
-        try:
-            doc = json.loads(path.read_text())
-        except (OSError, ValueError):
-            return
-        state = doc.get("state")
-        if isinstance(state, dict) and "renetProvision" in state:
-            state.pop("renetProvision", None)
-            path.write_text(json.dumps(doc, indent=2) + "\n")
+        clear_provision_cache(self._config_path(self.cfg))
 
     def _assert_converged(self) -> None:
         for tag in (self.tag_a, self.tag_b):
@@ -942,9 +934,32 @@ def seed_throwaway_config(
     return ""
 
 
+def provision_file(config: pathlib.Path) -> pathlib.Path:
+    """What rdc remembers on this device about the renet of the machines of a config."""
+    return config.parent / "renet-provision" / config.name
+
+
+def clear_provision_cache(config: pathlib.Path) -> None:
+    """Drop `provision_file`, and the entry that an older rdc keeps in the config itself."""
+    provision_file(config).unlink(missing_ok=True)
+    try:
+        doc = json.loads(config.read_text())
+    except (OSError, ValueError):
+        return
+    state = doc.get("state")
+    if isinstance(state, dict) and "renetProvision" in state:
+        state.pop("renetProvision", None)
+        config.write_text(json.dumps(doc, indent=2) + "\n")
+
+
 def config_files(path: pathlib.Path, name: str) -> tuple[pathlib.Path, ...]:
-    """Every file a throwaway config leaves beside `path`: the config, its token, and the `.bak` copy the CLI writes on each save. The copy carries the same E2E key, repo credentials and ssh keys as the config, and a teardown that skipped it left one per run in ~/.config/rediacc (found 2026-10-30, 26 of them)."""
-    return (path, path.with_name("api-token-%s.json" % name), path.with_name("%s.json.bak" % name))
+    """Every file a throwaway config leaves beside `path`: the config, its token, the `.bak` copy the CLI writes on each save, and `provision_file`. The copy carries the same E2E key, repo credentials and ssh keys as the config, and a teardown that skipped it left one per run in ~/.config/rediacc (found 2026-10-30, 26 of them)."""
+    return (
+        path,
+        path.with_name("api-token-%s.json" % name),
+        path.with_name("%s.json.bak" % name),
+        provision_file(path),
+    )
 
 
 def _data_list(raw: str) -> list[dict[str, Any]]:

@@ -298,7 +298,7 @@ export const StateSchema = z.object({
    * trips — when a recent process already proved this machine current.
    * Honored only when the recorded CLI version matches and the entry is
    * within TTL; any provision failure or explicit clearCache() drops it.
-   * Config-state, not a sidecar file, for the same reasons as licenseRefresh.
+   * Written by older versions of rdc only: this one keeps it on the device (`renet/provision-state.ts`).
    */
   renetProvision: z
     .record(

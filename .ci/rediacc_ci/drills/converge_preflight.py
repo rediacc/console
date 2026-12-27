@@ -449,15 +449,7 @@ class _LiveU2:
         return True
 
     def _clear_provision_cache(self) -> None:
-        path = self.config_path(self.cfg)
-        try:
-            doc = json.loads(path.read_text())
-        except (OSError, ValueError):
-            return
-        state = doc.get("state")
-        if isinstance(state, dict) and "renetProvision" in state:
-            state.pop("renetProvision", None)
-            path.write_text(json.dumps(doc, indent=2) + "\n")
+        upgrade_converge.clear_provision_cache(self.config_path(self.cfg))
 
     def _assert_after_setup(self) -> None:
         last = self.root(

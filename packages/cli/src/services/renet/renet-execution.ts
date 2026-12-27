@@ -16,7 +16,6 @@ import { EXIT_CODES, type MachineConfig } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { askConfirm } from '../../utils/prompt.js';
 import { StatCheckedCache } from '../../utils/stat-checked-cache.js';
-import { reportStateWriteRefused } from '../config/state-write-failure.js';
 import { isSEA } from '../core/embedded-assets.js';
 import { notify } from '../core/notices.js';
 import { outputService } from '../core/output.js';
@@ -405,7 +404,7 @@ export async function verifyMachineSetup(
 
       setupCache.set(cacheKey, Date.now());
       // Best-effort cross-process memo (annotates the provision entry only).
-      await recordSetupVerified(cacheKey).catch(reportStateWriteRefused);
+      await recordSetupVerified(cacheKey).catch(() => undefined);
       if (options.debug) {
         outputService.info(`Setup verified on ${machine.ip}`);
       }

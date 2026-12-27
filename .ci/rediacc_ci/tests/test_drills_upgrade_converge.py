@@ -379,9 +379,16 @@ def test_fork_record_reads_both_halves_and_falls_back_to_the_grand_latest() -> N
     assert u.fork_record({}, "base", "u1a") is None
 
 
-def test_config_files_include_the_cli_backup_copy(tmp_path: pathlib.Path) -> None:
-    names = [p.name for p in u.config_files(tmp_path / "u1-x.json", "u1-x")]
-    assert names == ["u1-x.json", "api-token-u1-x.json", "u1-x.json.bak"]
+def test_config_files_include_the_cli_backup_copy_and_the_provision_file(
+    tmp_path: pathlib.Path,
+) -> None:
+    files = u.config_files(tmp_path / "u1-x.json", "u1-x")
+    assert [str(p.relative_to(tmp_path)) for p in files] == [
+        "u1-x.json",
+        "api-token-u1-x.json",
+        "u1-x.json.bak",
+        "renet-provision/u1-x.json",
+    ]
 
 
 def _recorder(rows: list[tuple[str, bool]]) -> Callable[..., bool]:
@@ -888,3 +895,23 @@ def test_stale_findings_name_each_stale_repo_and_the_summary() -> None:
     assert "a skipped" not in text
     assert "would_converge=1" in text
     assert u.stale_findings("not json") == ""
+
+
+def test_clearing_the_provision_cache_drops_the_file_and_the_entry_of_an_older_rdc(
+    tmp_path: pathlib.Path,
+) -> None:
+    config = tmp_path / "u1.json"
+    config.write_text(
+        json.dumps({"id": "c", "state": {"renetProvision": {"h:22": {}}, "networkIds": {}}})
+    )
+    kept = tmp_path / "renet-provision" / "u1.json"
+    kept.parent.mkdir()
+    kept.write_text("{}")
+
+    u.clear_provision_cache(config)
+    assert not kept.exists()
+    assert json.loads(config.read_text()) == {"id": "c", "state": {"networkIds": {}}}
+
+    # Nothing there is nothing to clear.
+    config.unlink()
+    u.clear_provision_cache(config)
