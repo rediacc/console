@@ -12949,6 +12949,7 @@
       "datastore": "Andmehoidla haldus",
       "backup": "Varundamine ja taastamine",
       "server": "Serveri paigaldamine",
+      "blueprint": "Valmisrakendused",
       "job": "Eraldatud tööd",
       "incident": "Intsidendid",
       "forensics": "Kohtuekspertiisi tõendid",

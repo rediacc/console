@@ -12973,6 +12973,7 @@
       "datastore": "Datastore-ok kezelése",
       "backup": "Biztonsági mentés és visszaállítás",
       "server": "Kiszolgáló telepítése",
+      "blueprint": "Kész alkalmazások",
       "job": "Leválasztott feladatok",
       "incident": "Incidensek",
       "forensics": "Forenzikai bizonyítékok",

@@ -12954,6 +12954,7 @@
       "datastore": "Hantering av datalager",
       "backup": "Säkerhetskopiering och återställning",
       "server": "Installation av server",
+      "blueprint": "Färdiga appar",
       "job": "Frikopplade jobb",
       "incident": "Incidenter",
       "forensics": "Forensiska bevis",

@@ -12979,6 +12979,7 @@
       "datastore": "Duomenų talpyklų valdymas",
       "backup": "Atsarginės kopijos ir atkūrimas",
       "server": "Serverio diegimas",
+      "blueprint": "Paruoštos programos",
       "job": "Atskirai vykdomos užduotys",
       "incident": "Incidentai",
       "forensics": "Ekspertizės įrodymai",

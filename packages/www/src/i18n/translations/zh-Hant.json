@@ -12862,6 +12862,7 @@
       "datastore": "資料儲存區管理",
       "backup": "備份與還原",
       "server": "伺服器安裝",
+      "blueprint": "可直接安裝的應用程式",
       "job": "背景作業",
       "incident": "事件",
       "forensics": "鑑識證據",

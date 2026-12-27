@@ -12959,6 +12959,7 @@
       "datastore": "Správa dátových úložísk",
       "backup": "Zálohovanie a obnovenie",
       "server": "Inštalácia servera",
+      "blueprint": "Hotové aplikácie",
       "job": "Úlohy na pozadí",
       "incident": "Incidenty",
       "forensics": "Forenzné dôkazy",

@@ -12964,6 +12964,7 @@
       "datastore": "Upravljanje shrambe podatkov",
       "backup": "Varnostno kopiranje in obnovitev",
       "server": "Namestitev strežnika",
+      "blueprint": "Pripravljene aplikacije",
       "job": "Opravila v ozadju",
       "incident": "Incidenti",
       "forensics": "Forenzični dokazi",

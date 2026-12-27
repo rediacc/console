@@ -12965,6 +12965,7 @@
       "datastore": "Zarządzanie magazynem danych",
       "backup": "Kopie zapasowe i przywracanie",
       "server": "Instalacja serwera",
+      "blueprint": "Gotowe aplikacje",
       "job": "Zadania w tle",
       "incident": "Incydenty",
       "forensics": "Dowody do analizy śledczej",

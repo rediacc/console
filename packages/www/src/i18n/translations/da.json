@@ -12948,6 +12948,7 @@
       "datastore": "Håndtering af datastores",
       "backup": "Sikkerhedskopiering og gendannelse",
       "server": "Installation af server",
+      "blueprint": "Færdige apps",
       "job": "Frakoblede job",
       "incident": "Hændelser",
       "forensics": "Efterforskningsdata",

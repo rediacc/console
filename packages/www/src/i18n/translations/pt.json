@@ -12975,6 +12975,7 @@
       "datastore": "Gestão do Datastore",
       "backup": "Backup e Restauro",
       "server": "Instalação do servidor",
+      "blueprint": "Aplicações prontas a usar",
       "job": "Jobs desanexados",
       "incident": "Incidentes",
       "forensics": "Evidências forenses",

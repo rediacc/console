@@ -12965,6 +12965,7 @@
       "datastore": "Veri deposu yönetimi",
       "backup": "Yedekleme ve Geri Yükleme",
       "server": "Sunucu Kurulumu",
+      "blueprint": "Hazır Uygulamalar",
       "job": "Ayrık işler",
       "incident": "Olaylar",
       "forensics": "Adli kanıtlar",

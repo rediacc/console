@@ -12950,6 +12950,7 @@
       "datastore": "Správa datových úložišť",
       "backup": "Zálohování a obnovení",
       "server": "Instalace serveru",
+      "blueprint": "Hotové aplikace",
       "job": "Úlohy na pozadí",
       "incident": "Incidenty",
       "forensics": "Forenzní důkazy",

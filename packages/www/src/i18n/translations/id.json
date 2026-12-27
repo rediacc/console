@@ -12967,6 +12967,7 @@
       "datastore": "Pengelolaan Datastore",
       "backup": "Pencadangan & Pemulihan",
       "server": "Instalasi Server",
+      "blueprint": "Aplikasi Siap Pasang",
       "job": "Pekerjaan Terlepas",
       "incident": "Insiden",
       "forensics": "Bukti Forensik",

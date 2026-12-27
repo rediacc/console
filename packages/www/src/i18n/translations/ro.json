@@ -12969,6 +12969,7 @@
       "datastore": "Gestionarea datastore-urilor",
       "backup": "Backup și restaurare",
       "server": "Instalarea serverului",
+      "blueprint": "Aplicații gata de instalat",
       "job": "Joburi detașate",
       "incident": "Incidente",
       "forensics": "Dovezi pentru analiza criminalistică",

@@ -12982,6 +12982,7 @@
       "datastore": "Gestión de almacenamiento de datos",
       "backup": "Copia de seguridad y restauración",
       "server": "Instalación del servidor",
+      "blueprint": "Apps listas para instalar",
       "job": "Trabajos desacoplados",
       "incident": "Incidentes",
       "forensics": "Evidencia forense",

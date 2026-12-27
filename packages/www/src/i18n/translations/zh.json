@@ -12865,6 +12865,7 @@
       "datastore": "数据存储管理",
       "backup": "备份与恢复",
       "server": "服务器安装",
+      "blueprint": "即装即用的应用",
       "job": "分离任务",
       "incident": "事件",
       "forensics": "取证证据",

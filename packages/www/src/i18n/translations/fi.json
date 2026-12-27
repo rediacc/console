@@ -12957,6 +12957,7 @@
       "datastore": "Tietovarastojen hallinta",
       "backup": "Varmuuskopiointi ja palautus",
       "server": "Palvelimen asennus",
+      "blueprint": "Valmiit sovellukset",
       "job": "Irrotetut työt",
       "incident": "Poikkeamat",
       "forensics": "Forensinen näyttö",

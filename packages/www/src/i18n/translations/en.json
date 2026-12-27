@@ -12952,6 +12952,7 @@
       "datastore": "Datastore Management",
       "backup": "Backup & Restore",
       "server": "Server Installation",
+      "blueprint": "Ready-Made Apps",
       "job": "Detached Jobs",
       "incident": "Incidents",
       "forensics": "Forensic Evidence",

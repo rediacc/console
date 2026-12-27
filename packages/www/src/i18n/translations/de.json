@@ -12981,6 +12981,7 @@
       "datastore": "Datenspeicherverwaltung",
       "backup": "Sicherung & Wiederherstellung",
       "server": "Server-Installation",
+      "blueprint": "Fertige Apps",
       "job": "Entkoppelte Jobs",
       "incident": "Vorfälle",
       "forensics": "Forensische Beweise",

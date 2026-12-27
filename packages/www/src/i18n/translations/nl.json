@@ -12970,6 +12970,7 @@
       "datastore": "Datastorebeheer",
       "backup": "Back-up en herstel",
       "server": "Serverinstallatie",
+      "blueprint": "Kant-en-klare apps",
       "job": "Losgekoppelde taken",
       "incident": "Incidenten",
       "forensics": "Forensisch bewijs",
