@@ -60,7 +60,7 @@ down() { :; }
 rdc repo fork shop --tag joseph
 ```
 
-This creates namespace `shop-joseph` in the same cluster, copies every volume and deploys the workloads. The fork URL is live at once under the parent's wildcard certificate. Forks always copy data and take seconds, whatever the data size. See [Networking](/en/docs/networking) for URLs.
+This creates namespace `shop-joseph` in the same cluster, copies every volume and deploys the workloads. With a Cloudflare token, the fork URL is live at once under the parent's wildcard certificate. Forks always copy data and take seconds, whatever the data size. See [Networking](/en/docs/networking) for URLs.
 
 ## Fork or move a whole cluster
 

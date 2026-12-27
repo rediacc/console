@@ -37,7 +37,7 @@ The compose service name is the first part of the route URL.
 | Original | `https://{service}.{repo}.{machine}.{baseDomain}` |
 | Fork | `https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` |
 
-Forks reuse the parent's wildcard certificate, so they need no new certificate. Custom domains use Traefik labels and belong to the original repository, so they are not fork-friendly. Domain and TLS setup is in [Public Traffic Setup](/en/docs/setup-infrastructure).
+With a Cloudflare token, forks use the parent's wildcard certificate and need no new one. Without a token, each address of a fork gets [a certificate of its own](/en/docs/networking-tls). Custom domains use Traefik labels and belong to the original repository, so they are not fork-friendly. Domain and TLS setup is in [Public Traffic Setup](/en/docs/setup-infrastructure).
 
 Forward non-HTTP ports with labels:
 

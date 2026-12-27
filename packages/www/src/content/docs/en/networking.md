@@ -31,7 +31,7 @@ A container with the `rediacc.service_port` label that is started with `renet co
 
 Two label tiers control routing:
 
-- **`rediacc.*` labels** are injected automatically. A service that also sets `rediacc.service_port` gets an automatic route, `{service}.{repo}.{machine}.{baseDomain}`. A fork gets `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}` under the parent's wildcard certificate, so a fork needs no new certificate.
+- **`rediacc.*` labels** are injected automatically. A service that also sets `rediacc.service_port` gets an automatic route, `{service}.{repo}.{machine}.{baseDomain}`. A fork gets `{service}-fork-{tag}.{repo}.{machine}.{baseDomain}`. With a Cloudflare token it uses the parent's wildcard certificate. Without one, each address gets [a certificate of its own](/en/docs/networking-tls).
 - **`traefik.*` labels** are written in the compose file for custom domains, TLS and entrypoints.
 
 See [Routing labels](/en/docs/networking-labels) for both tiers.

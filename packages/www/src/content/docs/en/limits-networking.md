@@ -47,7 +47,10 @@ Avoid exposing database or cache ports externally. Web services use automatic HT
 
 Each service with the `rediacc.service_port` label gets one HTTPS route automatically. The number of routes is limited only by the 61-service cap of the repository.
 
-Wildcard certificates are issued per repository on first deployment through Let's Encrypt, using a DNS-01 challenge. Let's Encrypt allows 50 certificates per registered domain per week. Because each repository gets one wildcard certificate, creating 50 or more repositories under one domain in a week reaches the cap. Forks reuse the certificate of their parent and use none of the quota.
+Certificates come from Let's Encrypt, which allows 50 new ones per registered domain per week. How fast that cap is reached depends on the [Cloudflare token](/en/docs/networking-tls#configure-issuance):
+
+- **With a token**, each repository gets one wildcard certificate on its first deployment, and its forks use it. 50 new repositories under one domain in a week reach the cap.
+- **Without a token**, each address gets a certificate of its own, so a new fork asks for one per web service. 50 new addresses in a week reach the cap.
 
 ## Related
 

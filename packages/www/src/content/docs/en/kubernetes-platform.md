@@ -45,7 +45,7 @@ Kubernetes repository URLs put the namespace in the leftmost label and the clust
 {service}--{repo}-{tag}.{cluster}.{machine}.{base}    fork
 ```
 
-Namespaces and forks inherit the parent's wildcard certificate and DNS record, so fork URLs are live at once. The router discovers services annotated with `rediacc.*` values, the Kubernetes counterpart of Docker labels. See [Networking](/en/docs/networking).
+With a Cloudflare token, one wildcard certificate and one DNS record cover the cluster. Namespaces and forks inherit the parent's wildcard certificate and DNS record, so fork URLs are live at once. Without a token, each address gets [a certificate of its own](/en/docs/networking-tls). The router discovers services annotated with `rediacc.*` values, the Kubernetes counterpart of Docker labels. See [Networking](/en/docs/networking).
 
 ## Third-party software
 

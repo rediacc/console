@@ -12169,7 +12169,7 @@
   {
     "id": "search-18830",
     "content": "Service URLs",
-    "body": "Kubernetes repository URLs put the namespace in the leftmost label and the cluster in the second: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork Namespaces and forks inherit the parent's wildcard certificate and DNS record, so fork URLs are live at once. The router discovers services annotated with rediacc.* values, the Kubernetes counterpart of Docker labels. See Networking.",
+    "body": "Kubernetes repository URLs put the namespace in the leftmost label and the cluster in the second: {service}--{repo}.{cluster}.{machine}.{base} repository {service}--{repo}-{tag}.{cluster}.{machine}.{base} fork With a Cloudflare token, one wildcard certificate and one DNS record cover the cluster. Namespaces and forks inherit the parent's wildcard certificate and DNS record, so fork URLs are live at once. Without a token, each address gets a certificate of its own. The router discovers services annotated with rediacc.* values, the Kubernetes counterpart of Docker labels. See Networking.",
     "excerpt": "Kubernetes repository URLs put the namespace in the leftmost label and the cluster in the second: {service}--{repo}.{cluster}.{machine}.{base} reposit...",
     "category": "Documentation",
     "page": "/en/docs/kubernetes-platform",
@@ -12292,8 +12292,8 @@
   {
     "id": "search-18841",
     "content": "Fork a repository",
-    "body": "rdc repo fork shop --tag joseph This creates namespace shop-joseph in the same cluster, copies every volume and deploys the workloads. The fork URL is live at once under the parent's wildcard certificate. Forks always copy data and take seconds, whatever the data size. See Networking for URLs.",
-    "excerpt": "rdc repo fork shop --tag joseph This creates namespace shop-joseph in the same cluster, copies every volume and deploys the workloads. The fork URL is...",
+    "body": "rdc repo fork shop --tag joseph This creates namespace shop-joseph in the same cluster, copies every volume and deploys the workloads. With a Cloudflare token, the fork URL is live at once under the parent's wildcard certificate. Forks always copy data and take seconds, whatever the data size. See Networking for URLs.",
+    "excerpt": "rdc repo fork shop --tag joseph This creates namespace shop-joseph in the same cluster, copies every volume and deploys the workloads. With a Cloudfla...",
     "category": "Documentation",
     "page": "/en/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -14044,7 +14044,7 @@
   {
     "id": "search-18998",
     "content": "HTTPS routes and certificates",
-    "body": "Each service with the rediacc.service_port label gets one HTTPS route automatically. The number of routes is limited only by the 61-service cap of the repository. Wildcard certificates are issued per repository on first deployment through Let's Encrypt, using a DNS-01 challenge. Let's Encrypt allows 50 certificates per registered domain per week. Because each repository gets one wildcard certificate, creating 50 or more repositories under one domain in a week reaches the cap. Forks reuse the certificate of their parent and use none of the quota.",
+    "body": "Each service with the rediacc.service_port label gets one HTTPS route automatically. The number of routes is limited only by the 61-service cap of the repository. Certificates come from Let's Encrypt, which allows 50 new ones per registered domain per week. How fast that cap is reached depends on the Cloudflare token: With a token, each repository gets one wildcard certificate on its first deployment, and its forks use it. 50 new repositories under one domain in a week reach the cap. Without a token, each address gets a certificate of its own, so a new fork asks for one per web service. 50 new addresses in a week reach the cap.",
     "excerpt": "Each service with the rediacc.service_port label gets one HTTPS route automatically. The number of routes is limited only by the 61-service cap of the...",
     "category": "Documentation",
     "page": "/en/docs/limits-networking",
@@ -15248,8 +15248,8 @@
   {
     "id": "search-19106",
     "content": "TLS Certificates",
-    "body": "# TLS Certificates Certificates are issued automatically through Let's Encrypt with the Cloudflare DNS-01 challenge. Credentials are set once per config and shared by all machines. Renewal happens on the machine about 30 days before expiry with no action needed.",
-    "excerpt": "# TLS Certificates Certificates are issued automatically through Let's Encrypt with the Cloudflare DNS-01 challenge. Credentials are set once per conf...",
+    "body": "# TLS Certificates Certificates are issued automatically through Let's Encrypt. With a Cloudflare token they are wildcard certificates, issued with the DNS-01 challenge. Without one, each address gets a certificate of its own. Credentials are set once per config and shared by all machines. Renewal happens on the machine about 30 days before expiry with no action needed.",
+    "excerpt": "# TLS Certificates Certificates are issued automatically through Let's Encrypt. With a Cloudflare token they are wildcard certificates, issued with th...",
     "category": "Documentation",
     "page": "/en/docs/networking-tls",
     "path": "docs.networking-tls.content",
@@ -15259,7 +15259,7 @@
   {
     "id": "search-19107",
     "content": "Configure issuance",
-    "body": "Create a Cloudflare API token with Zone:DNS:Edit on the domains to secure. Store it and push the configuration: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Without the token, wildcard certificates cannot be issued. HTTP keeps working and HTTPS does not.",
+    "body": "Create a Cloudflare API token with Zone:DNS:Edit on the domains to secure. Store it and push the configuration: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Without the token, HTTPS works for every address that points to the machine, as long as Let's Encrypt can reach port 443 there. Wildcard certificates cannot be issued, so each new address asks for a certificate of its own, and a fork asks for one per web service. Let's Encrypt allows 50 per domain and week.",
     "excerpt": "Create a Cloudflare API token with Zone:DNS:Edit on the domains to secure. Store it and push the configuration: ``bash printf '%s' \"$CF_DNS_TOKEN\" | r...",
     "category": "Documentation",
     "page": "/en/docs/networking-tls",
@@ -15271,8 +15271,8 @@
   {
     "id": "search-19108",
     "content": "What each route gets",
-    "body": "Automatic routes use a wildcard per repository, *.marketing.server-1.example.com, requested on the first rdc repo up. Forks reuse the parent's wildcard and never trigger a new request. Custom-domain routes (rediacc.domain) use a machine-level wildcard, *.server-1.example.com. Routes with tls.certresolver=letsencrypt get wildcard names added from the route's hostname.",
-    "excerpt": "Automatic routes use a wildcard per repository, *.marketing.server-1.example.com, requested on the first rdc repo up. Forks reuse the parent's wildcar...",
+    "body": "With the token: Automatic routes use a wildcard per repository, *.marketing.server-1.example.com, requested on the first rdc repo up. Forks reuse the parent's wildcard and never trigger a new request. Custom-domain routes (rediacc.domain) use the wildcard of the base domain, .example.com. Their second address under the machine uses .server-1.example.com. Routes with tls.certresolver=letsencrypt get wildcard names added from the route's hostname. A hostname outside the base domain gets a certificate for that name alone.",
+    "excerpt": "With the token: Automatic routes use a wildcard per repository, *.marketing.server-1.example.com, requested on the first rdc repo up. Forks reuse the...",
     "category": "Documentation",
     "page": "/en/docs/networking-tls",
     "fragment": "what-each-route-gets",
@@ -15382,7 +15382,7 @@
   {
     "id": "search-19118",
     "content": "How routing works",
-    "body": "A Traefik reverse proxy on each machine picks up running containers from all repositories within seconds, reads their labels and applies the result: HTTP/HTTPS routing, TLS termination and TCP/UDP forwarding. A container with the rediacc.service_port label that is started with renet compose becomes routable without manual proxy configuration. Updating the Rediacc agent on a machine does not interrupt traffic: the proxy keeps serving its last known configuration and application containers are untouched. Two label tiers control routing: **rediacc.* labels** are injected automatically. A service that also sets rediacc.service_port gets an automatic route, {service}.{repo}.{machine}.{baseDomain}. A fork gets {service}-fork-{tag}.{repo}.{machine}.{baseDomain} under the parent's wildcard certificate, so a fork needs no new certificate. **traefik.* labels** are written in the compose file for custom domains, TLS and entrypoints. See Routing labels for both tiers.",
+    "body": "A Traefik reverse proxy on each machine picks up running containers from all repositories within seconds, reads their labels and applies the result: HTTP/HTTPS routing, TLS termination and TCP/UDP forwarding. A container with the rediacc.service_port label that is started with renet compose becomes routable without manual proxy configuration. Updating the Rediacc agent on a machine does not interrupt traffic: the proxy keeps serving its last known configuration and application containers are untouched. Two label tiers control routing: **rediacc.* labels** are injected automatically. A service that also sets rediacc.service_port gets an automatic route, {service}.{repo}.{machine}.{baseDomain}. A fork gets {service}-fork-{tag}.{repo}.{machine}.{baseDomain}. With a Cloudflare token it uses the parent's wildcard certificate. Without one, each address gets a certificate of its own. **traefik.* labels** are written in the compose file for custom domains, TLS and entrypoints. See Routing labels for both tiers.",
     "excerpt": "A Traefik reverse proxy on each machine picks up running containers from all repositories within seconds, reads their labels and applies the result: H...",
     "category": "Documentation",
     "page": "/en/docs/networking",
@@ -19295,7 +19295,7 @@
   {
     "id": "search-19466",
     "content": "Routes",
-    "body": "The compose service name is the first part of the route URL. | Repository | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | Forks reuse the parent's wildcard certificate, so they need no new certificate. Custom domains use Traefik labels and belong to the original repository, so they are not fork-friendly. Domain and TLS setup is in Public Traffic Setup. Forward non-HTTP ports with labels: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
+    "body": "The compose service name is the first part of the route URL. | Repository | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}.{baseDomain} | | Fork | https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} | With a Cloudflare token, forks use the parent's wildcard certificate and need no new one. Without a token, each address of a fork gets a certificate of its own. Custom domains use Traefik labels and belong to the original repository, so they are not fork-friendly. Domain and TLS setup is in Public Traffic Setup. Forward non-HTTP ports with labels: labels: \"rediacc.tcp_ports=5432,3306\" \"rediacc.udp_ports=53\"",
     "excerpt": "The compose service name is the first part of the route URL. | Repository | URL | |------------|-----| | Original | https://{service}.{repo}.{machine}...",
     "category": "Documentation",
     "page": "/en/docs/rules-of-rediacc-networking",
