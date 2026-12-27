@@ -39,6 +39,12 @@ export function isSettingsFile(path: string): boolean {
   return !SAMPLE.test(original) && FILES.some((name) => name.test(file) || name.test(original));
 }
 
+/** A field by the name of its option, however the caller spells it: `remote-file`, `remote_file` or `remoteFile`. */
+export function fieldOf(params: Readonly<Record<string, unknown>>, option: string): unknown {
+  const plain = (name: string) => name.replace(/[-_]/g, '').toLowerCase();
+  return Object.entries(params).find(([name]) => plain(name) === plain(option))?.[1];
+}
+
 /**
  * The settings file whose text a call would print; undefined where it prints none. `repo diff` needs no rule here,
  * since the machine withholds such a file, and `repo cat --stat` prints a size and a date.
@@ -48,7 +54,7 @@ export function settingsFileOf(
   params: Readonly<Record<string, unknown>>
 ): string | undefined {
   if (pathKey !== 'repo cat' || params.stat === true) return undefined;
-  const file = params['remote-file'] ?? params.remoteFile;
+  const file = fieldOf(params, 'remote-file');
   return typeof file === 'string' && isSettingsFile(file) ? file : undefined;
 }
 

@@ -232,11 +232,14 @@ export async function executeRdcCommand(
   const timeoutMs = options.timeoutMs ?? options.defaultTimeoutMs;
   const bin = resolveRdcBinary();
   const windowed = commandAttaches(argv);
+  const isFile = argv.slice(0, 2).join(' ') === PRINTS_A_FILE;
 
   try {
     const { stdout } = await execFileAsync(bin.command, [...bin.prefixArgs, ...args], {
       timeout: timeoutMs,
       maxBuffer: 10 * 1024 * 1024,
+      // One character for each byte, so that a file in any encoding keeps its places (tools.ts reads it back).
+      encoding: isFile ? 'latin1' : 'utf8',
       env: {
         ...process.env,
         REDIACC_YES: '1',
@@ -264,7 +267,7 @@ export async function executeRdcCommand(
     }
 
     // A file stands on stdout as it is, without an envelope.
-    if (argv.slice(0, 2).join(' ') === PRINTS_A_FILE) {
+    if (isFile) {
       return {
         ...{ success: true, command: argv.join(' '), data: stdout, errors: null, warnings: [] },
         duration_ms: 0,
@@ -287,7 +290,8 @@ export async function executeRdcCommand(
     // If the command produced JSON on stdout before failing, parse it
     if (err.stdout?.trim()) {
       try {
-        const envelope: RdcEnvelope = JSON.parse(err.stdout.trim());
+        const printed = isFile ? Buffer.from(err.stdout, 'latin1').toString('utf8') : err.stdout;
+        const envelope: RdcEnvelope = JSON.parse(printed.trim());
         return {
           success: false,
           command: envelope.command,

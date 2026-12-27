@@ -86,7 +86,7 @@ const FORMS: readonly WrittenForm[] = [
   ),
   // name: DB_PASSWORD, then value: x, in YAML, JSON and XML
   form(
-    `\\b(?:name|key)["']?[ \\t]*[:=][ \\t]*["']?(?<name>${NAME})["']?,?\\s{1,64}["']?value["']?[ \\t]*[:=][ \\t]*(?<value>${QUOTED}|[^\\s"',;]+)`,
+    `\\b(?:name|key)["']?[ \\t]*[:=][ \\t]*["']?(?<name>${NAME})["']?(?:,\\s{0,64}|\\s{1,64})["']?value["']?[ \\t]*[:=][ \\t]*(?<value>${QUOTED}|[^\\s"',;]+)`,
     'dgi'
   ),
   // password x, password is x, password for user admin set to x

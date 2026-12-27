@@ -15,7 +15,7 @@ import {
   settingsFileOf,
   settingsFileReason,
 } from '../../services/redact/settings-files.js';
-import { PRINTS_A_FILE, pieceFor } from '../../services/redact/window.js';
+import { PRINTS_A_FILE, pieceFor, withLookBehind } from '../../services/redact/window.js';
 import { createSessionRedactor } from '../../services/serve/ai-redactor.js';
 import { pageOf, RESULT_PAGE_CHARS } from '../../services/serve/result-page.js';
 import { CUSTOM_TOOLS } from './custom-tools.js';
@@ -118,6 +118,17 @@ function hinted(result: ExecutionResult, poll: ToolPoll, waited: number): Polled
   };
 }
 
+/** A file the child printed, as an assistant reads it: its bytes came one character each (executor.ts). */
+function withFileText<R extends ExecutionResult | PolledResult>(
+  tool: ToolDef,
+  args: Record<string, unknown>,
+  result: R
+): R {
+  const { success, data } = result;
+  if (tool.commandPath !== PRINTS_A_FILE || !success || typeof data !== 'string') return result;
+  return { ...result, data: pieceFor(args, Buffer.from(data, 'latin1'), createSessionRedactor()) };
+}
+
 /** The refusal of a call that would print a file of passwords (services/redact/settings-files.ts); undefined for any other call. */
 function settingsFileRefusal(
   tool: ToolDef,
@@ -158,7 +169,8 @@ async function executeTool(
 ): Promise<CallToolResult | InputRequiredResult> {
   const refused = settingsFileRefusal(tool, args);
   if (refused) return refused;
-  const argv = tool.command(args);
+  const ahead = withLookBehind(tool.commandPath, args);
+  const argv = tool.command(ahead ? { ...ahead, max_bytes: ahead['max-bytes'] } : args);
   const run = (timeoutMs: number, confirm?: string) =>
     executeRdcCommand(argv, {
       ...options,
@@ -183,9 +195,7 @@ async function executeTool(
     result = outcome.result;
   }
   const page = tool.pageable && typeof args.page === 'number' ? args.page : 1;
-  if (tool.commandPath === PRINTS_A_FILE && result.success && typeof result.data === 'string') {
-    result = { ...result, data: pieceFor(args, Buffer.from(result.data, 'utf8')) };
-  }
+  result = withFileText(tool, args, result);
   const text = JSON.stringify(createSessionRedactor().scrub(result), null, 2);
   return pageOf(text, page, tool.pageable === true, !result.success);
 }

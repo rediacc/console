@@ -5,8 +5,9 @@ import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import { isWarningsOnlyRun } from '@rediacc/shared/cli-contract/run-outcome';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { DecisionTarget } from '@rediacc/shared/policy';
-import { pieceOf } from '../../redact/window.js';
+import { pieceOf, withLookBehind } from '../../redact/window.js';
 import type { DispatchOutcome, PreparedCommand } from '../../serve/command-dispatch.js';
+import { prepareCommand } from '../../serve/command-dispatch.js';
 import {
   type AgentGrantOverrides,
   authorize,
@@ -314,15 +315,16 @@ export async function runAiTool(
     settleStored = resolve;
   });
   try {
+    const { entry, command } = decided.call;
+    const ahead = withLookBehind(entry.pathKey, command.params);
     const ran = await ctx.run({
-      prepared: substituted,
+      prepared: ahead ? prepareCommand(entry.pathKey, ahead, command.positionals) : substituted,
       background: request.background,
       onEvent: (event) => ctx.onEvent?.(call.toolCallId, event),
       ...(call.abortSignal ? { abortSignal: call.abortSignal } : {}),
       stored,
     });
-    const { entry, command } = decided.call;
-    const outcome = pieceOf(entry.pathKey, command.params, ran);
+    const outcome = pieceOf(entry.pathKey, command.params, ran, ctx.redactor);
     const { result } = outcome;
     const status = runStatusOf(outcome);
     const printed = printedOutput(outcome, status);

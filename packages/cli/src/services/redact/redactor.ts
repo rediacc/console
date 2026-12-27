@@ -10,13 +10,14 @@
  */
 import { randomBytes } from 'node:crypto';
 import { Automaton } from './automaton.js';
-import { isInnerSecret } from './containers.js';
+import { announcedSecrets, isInnerSecret } from './containers.js';
 import {
   type Candidate,
   flagCandidates,
   isPairSecret,
   keyValueCandidates,
   NON_VALUES,
+  PRIORITY_CONTEXT,
   PRIORITY_EXACT,
   shapeCandidates,
   userinfoCandidates,
@@ -222,7 +223,12 @@ export class SecretRedactor {
   redactWithSpans(text: string): RedactedText {
     const holes = holesOf(text);
     // The pattern rules read a copy in which every placeholder and every region already masked is a run of line breaks of the same length, so a placeholder's own text never matches a rule. The rules run again over the masked copy until they find nothing new: a second pass, which sees each masked region as a placeholder, then reads the same structure and finds nothing either, which is what makes redact(redact(x)) equal redact(x).
-    let spans = merge(this.#exactCandidates(text).flatMap((c) => clip(c, holes)));
+    const announced = announcedSecrets(text, (name, value) => this.holdsPair(name, value)).map(
+      ({ start, end }) => ({ start, end, label: 'key-value', priority: PRIORITY_CONTEXT })
+    );
+    let spans = merge(
+      [...this.#exactCandidates(text), ...announced].flatMap((c) => clip(c, holes))
+    );
     for (let round = 0; round < MAX_RULE_ROUNDS; round++) {
       const scan = blankOut(text, [
         ...holes,

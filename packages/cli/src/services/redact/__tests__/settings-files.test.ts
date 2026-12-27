@@ -51,6 +51,7 @@ describe('the settings file a call would print', () => {
   it.each([
     ['repo cat', { 'remote-file': '.env' }, '.env'],
     ['repo cat', { remoteFile: '.env', head: 3 }, '.env'],
+    ['repo cat', { remote_file: '.env' }, '.env'],
     ['repo cat', { 'remote-file': '.env', stat: true }, undefined],
     ['repo cat', { 'remote-file': 'compose.yml' }, undefined],
     ['repo diff', { content: '.env' }, undefined],

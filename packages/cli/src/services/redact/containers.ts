@@ -39,7 +39,8 @@ interface Frame {
   last?: Text;
 }
 
-const TOKEN = /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|[[\]{}:,]|[^\s"'[\]{}:,]+|\s+|["']/y;
+// Line breaks inside quotes are a part that is hidden already (redactor.ts, blankOut): JSON has none there.
+const TOKEN = /"(?:\\[^\n]|[^"\\])*"|'(?:\\[^\n]|[^'\\])*'|[[\]{}:,]|[^\s"'[\]{}:,]+|\s+|["']/y;
 /** A container larger than this is no list of secrets. */
 const TOKENS_MAX = 4000;
 
@@ -114,4 +115,56 @@ function readInto(frame: Frame | undefined, token: string, at: number, text: str
   } else if (/^\d+$/.test(token)) {
     frame.last = { start: at, end: at + token.length, bare: true };
   }
+}
+
+/** JSON as it stands in any text: an apostrophe is no quote here, since it is one in a sentence. */
+const JSON_TOKEN = /"(?:\\.|[^"\\\n])*"|[[\]{}:,]|[^\s"[\]{}:,]+|\s+|"/y;
+/** Deeper than this nobody nests settings. */
+const DEPTH_MAX = 200;
+
+/** The values of an object that a name in the same object announces, whatever stands between them and in any order. */
+function announced(text: string, { entries }: Frame, isPair: IsPair): Text[] {
+  const textOf = ({ start, end }: Text) => text.slice(start, end);
+  const names = entries.flatMap(({ key, at }) =>
+    key !== undefined && SAYS_NAME.test(key) && !at.bare ? [textOf(at)] : []
+  );
+  if (names.length === 0) return [];
+  return entries.flatMap(({ key, at }) =>
+    key !== undefined && HOLDS_VALUE.test(key) && names.some((name) => isPair(name, textOf(at)))
+      ? [at]
+      : []
+  );
+}
+
+type IsPair = (name: string, value: string) => boolean;
+
+/**
+ * The secrets of a text that stand in a JSON object beside their name: `{"name": "DB_PASSWORD", "value": "x"}`. The
+ * text is read by its places and not parsed, so two equal keys, long numbers and JSON in the middle of a log change
+ * nothing.
+ */
+export function announcedSecrets(text: string, isPair: IsPair): Text[] {
+  if (!text.includes('{')) return [];
+  const found: Text[] = [];
+  const open: Frame[] = [];
+  const close = () => {
+    const frame = open.pop();
+    if (!frame) return;
+    settle(frame);
+    found.push(...announced(text, frame, isPair));
+  };
+  const take = (token: string, at: number) => {
+    if (/^[[{]$/.test(token)) {
+      if (open.length === DEPTH_MAX) open.shift();
+      open.push({ entries: [] });
+    } else if (/^[\]}]$/.test(token)) close();
+    else readInto(open.at(-1), token, at, text);
+  };
+  const reader = new RegExp(JSON_TOKEN.source, JSON_TOKEN.flags);
+  let at = 0;
+  for (let token = reader.exec(text); token; token = reader.exec(text)) {
+    take(token[0], at);
+    at = reader.lastIndex;
+  }
+  return found;
 }

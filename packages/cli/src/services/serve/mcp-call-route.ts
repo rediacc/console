@@ -196,7 +196,7 @@ async function guarded(
         placeholders: redactor.placeholders,
         run: async (run) => {
           const outcome = await dispatch(run);
-          captured = pieceOf(command.pathKey, request.params, outcome);
+          captured = pieceOf(command.pathKey, request.params, outcome, redactor);
           return outcome;
         },
       },

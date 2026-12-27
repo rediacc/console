@@ -17,16 +17,22 @@ type Result = { content: { type: string; text: string }[]; isError?: boolean };
 
 async function call(name: string, args: Record<string, unknown>): Promise<Result> {
   let handler: ((args: Record<string, unknown>) => Promise<Result>) | undefined;
+  let fields: { parse: (args: unknown) => Record<string, unknown> } | undefined;
   registerAllTools(
     {
-      registerTool: (tool: string, _config: unknown, run: typeof handler) => {
-        if (tool === name) handler = run;
+      registerTool: (tool: string, config: { inputSchema: typeof fields }, run: typeof handler) => {
+        if (tool !== name) return;
+        handler = run;
+        fields = config.inputSchema;
       },
     } as never,
     { defaultTimeoutMs: 1000 }
   );
-  if (!handler) throw new Error(`no MCP tool ${name}`);
-  return await handler(args);
+  if (!handler || !fields) throw new Error(`no MCP tool ${name}`);
+  // As the server does it: a field the tool does not have is gone before the handler sees the call.
+  const read = fields.parse(args);
+  expect(new Set(Object.keys(read))).toEqual(new Set(Object.keys(args)));
+  return await handler(read);
 }
 
 const printed = (data: unknown, errors: { code: string; message: string }[] | null = null) =>
@@ -79,17 +85,40 @@ describe('an answer of the local server', () => {
 });
 
 describe('a file of passwords', () => {
-  it('is not read, and the person gets the line for their terminal', async () => {
-    const result = await call('repo_cat', { ref: 'shop', 'remote-file': 'app/../.env' });
-    expect(executeRdcCommand).not.toHaveBeenCalled();
-    expect(result.isError).toBe(true);
-    expect(result.content[0]?.text).toContain('SETTINGS_FILE');
-    expect(result.content[0]?.text).toContain('rdc repo cat shop');
+  it.each(['app/../.env', 'secrets/db', '.env'])(
+    '%s is not read, and the person gets the line for their terminal',
+    async (file) => {
+      const result = await call('repo_cat', { ref: 'shop', remote_file: file });
+      expect(executeRdcCommand).not.toHaveBeenCalled();
+      expect(result.isError).toBe(true);
+      expect(result.content[0]?.text).toContain('SETTINGS_FILE');
+      expect(result.content[0]?.text).toContain('rdc repo cat shop');
+    }
+  );
+});
+
+describe('any other file', () => {
+  const read = async (args: Record<string, unknown>, file: string) => {
+    printed(Buffer.from(file, 'utf8').toString('latin1'));
+    const result = await call('repo_cat', { ref: 'shop', remote_file: 'compose.yml', ...args });
+    return JSON.parse(result.content[0]?.text ?? '').data as string;
+  };
+
+  it('is text, with its letters as they are and its secrets hidden', async () => {
+    expect(await read({}, 'title: Café 日本\n')).toBe('title: Café 日本\n');
+    expect(await read({}, `DB_PASSWORD=${VALUE}\n`)).not.toContain(VALUE);
   });
 
-  it('any other file is read', async () => {
-    printed('services: {}');
-    await call('repo_cat', { ref: 'shop', 'remote-file': 'docker-compose.yml' });
-    expect(executeRdcCommand).toHaveBeenCalledTimes(1);
+  it('is read from a little before the place that was asked for, so that a name before it is seen', async () => {
+    const before = `tokens:\n  - first\n`;
+    const text = await read(
+      { offset: String(before.length - 1) },
+      `${before}  - ${VALUE}\nport: 1\n`
+    );
+    const [argv = []] = vi.mocked(executeRdcCommand).mock.calls[0] ?? [];
+    expect(argv.join(' ')).toMatch(/--offset 0\b/);
+    expect(text).toContain('port: 1');
+    expect(text).not.toContain(VALUE);
+    expect(text).not.toContain('first');
   });
 });

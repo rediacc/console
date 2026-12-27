@@ -146,6 +146,11 @@ interface Place {
   named?: boolean;
 }
 
+// A number longer than JavaScript can hold would be written back as another one, so it goes through as a text.
+const KEPT = '\ue000';
+const LONG_NUMBER = /([:[,]\s{0,64})(-?\d{16,}(?:\.\d+)?)(?=\s{0,64}[,}\]])/g;
+const KEPT_NUMBER = new RegExp(`"${KEPT}(-?[\\d.]+)${KEPT}"`, 'g');
+
 /** A word nobody would choose as a name: long, with small and capital letters and digits. */
 const GENERATED = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])[^\s_-]{12,}$/;
 
@@ -354,17 +359,18 @@ export class SessionRedactor {
   }
 
   #json(text: string, open: WeakSet<object>, below: string | undefined): string | undefined {
-    // A number longer than JavaScript can hold would be written back as another one.
-    if (!/^\s*[[{]/.test(text) || /(?<![\w."])\d{16,}/.test(text)) return undefined;
+    if (!/^\s*[[{]/.test(text)) return undefined;
     let read: unknown;
     try {
-      read = JSON.parse(text);
+      read = JSON.parse(text.replace(LONG_NUMBER, `$1"${KEPT}$2${KEPT}"`));
     } catch {
       return undefined;
     }
-    const clean = JSON.stringify(this.#walk(read, open, below === undefined ? {} : { below }));
+    const clean = JSON.stringify(
+      this.#walk(read, open, below === undefined ? {} : { below })
+    ).replace(KEPT_NUMBER, '$1');
     // Written as it was where there was nothing to hide.
-    return clean === JSON.stringify(read) ? text : clean;
+    return clean === JSON.stringify(read).replace(KEPT_NUMBER, '$1') ? text : clean;
   }
 
   #guard<R>(run: () => R): R {
