@@ -19,11 +19,11 @@
         "otherAsk": "Fez uma encomenda como particular nos últimos 14 dias?"
       },
       "withdraw": {
-        "title": "Retratar-se do contrato",
-        "intro": "Se fez a encomenda como particular, pode retratar-se no prazo de 14 dias, sem indicar o motivo. Se o último dia for num fim de semana ou feriado, conta o dia útil seguinte. Recebe de imediato um e-mail com a data e a hora.",
-        "button": "Confirmar a retratação",
-        "declaration": "Retrato-me do contrato indicado abaixo.",
-        "doneTitle": "A sua retratação chegou",
+        "title": "Livre resolução do contrato",
+        "intro": "Se fez a encomenda como particular, pode exercer o direito de livre resolução no prazo de 14 dias, sem indicar o motivo. Se o último dia for num fim de semana ou feriado, conta o dia útil seguinte. Recebe de imediato um e-mail com a data e a hora.",
+        "button": "Confirmar a livre resolução",
+        "declaration": "Resolvo o contrato indicado abaixo.",
+        "doneTitle": "A sua declaração de livre resolução chegou",
         "otherAsk": "Quer terminar um plano que já está ativo há mais tempo?"
       },
       "fields": {

@@ -165,4 +165,12 @@ export const CLI_ONLY_NOUNS: readonly VocabularyNoun[] = [
       reason: 'The backup verbs; the portal shows their storage and strategies.',
     },
   },
+  {
+    id: 'blueprint',
+    cli: {
+      kind: 'cli-only',
+      path: 'blueprint',
+      reason: 'Installs a ready-made app; in the portal the AI chat asks its questions on a form.',
+    },
+  },
 ];

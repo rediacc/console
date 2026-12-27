@@ -201,10 +201,19 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "sections/prohibitedActivities/items/8": "4e5a5755b5dc ac15fbcae50b",
       "sections/prohibitedContent/items/0": "23ec9eeaa8f2 29c26bbd4d38"
      },
-     "seal": "193cacf767304f51"
+     "seal": "9c39d4c8381e2d32"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/prohibitedActivities/items/8": "4e5a5755b5dc edb1961efb8b"
+     },
+     "seal": "2caa02d533f570de"
     }
    ],
    "cs": [

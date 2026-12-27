@@ -291,7 +291,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.ar.txt`,
           },
           bg: {
-            sha256: '323965f217522602e6ad4e0cfb28634410fac6201506033458d6fa1a5cf4dda7',
+            sha256: 'd770a18976d9cd4e1d587c4d48fdbfc5e916c62a2b6f73a60eed6d0b3db8e398',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.bg.txt`,
           },
           el: {

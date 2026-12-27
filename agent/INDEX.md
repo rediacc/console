@@ -479,7 +479,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-ai-context-feedback.md` | approved | 81 | 0 | 13 | 23340 |
 | `agent/plans/PLAN-ai-security-fixes-mobile.md` | approved | 380 | 4 | 57 | 91060 |
 | `agent/plans/PLAN-app-chrome.md` | approved | 105 | 0 | 10 | 27439 |
-| `agent/plans/PLAN-apps-on-the-internet.md` | approved | 182 | 33 | 0 | 30708 |
+| `agent/plans/PLAN-apps-on-the-internet.md` | approved | 188 | 33 | 0 | 32869 |
 | `agent/plans/PLAN-ask-flow-preemptive-settled-check.md` | compacted | 38 | 0 | 0 | 2358 |
 | `agent/plans/PLAN-backup-critical-tier.md` | approved | 802 | 2 | 49 | 116600 |
 | `agent/plans/PLAN-backup-integrity.md` | approved | 517 | 0 | 56 | 84447 |

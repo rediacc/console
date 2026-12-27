@@ -78,8 +78,6 @@
   "packages/www/src/components/resources/ResourceBriefPage.astro:f01df6b87482",
   "packages/www/src/components/solution-pages/LeadMagnetButton.tsx:560d846a5220",
   "packages/www/src/components/tutorial/TutorialStep.astro:774cfa3ffeaf",
-  "packages/www/src/i18n/translations/ar.json:pages.cookiePolicy.meta.title",
-  "packages/www/src/i18n/translations/es.json:pages.privacyPolicy.meta.title",
   "packages/www/src/i18n/translations/et.json:newsletter.description",
   "packages/www/src/i18n/translations/fr.json:pages.cookiePolicy.meta.title",
   "packages/www/src/i18n/translations/fr.json:pages.privacyPolicy.meta.title",

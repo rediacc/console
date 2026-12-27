@@ -2015,7 +2015,7 @@
     },
     "privacyPolicy": {
       "meta": {
-        "title": "隱私權政策：資料保護 | Rediacc",
+        "title": "隱私權政策：我們如何蒐集、使用及保護您的個人資料 | Rediacc",
         "description": "瞭解 Rediacc 如何蒐集、利用及保護您的個人資料。我們使用不含 Cookie 的 Plausible 分析工具，並僅儲存最少量的資訊。",
         "keywords": "隱私權政策, 資料保護, GDPR, CCPA, Plausible 分析, Rediacc"
       },
@@ -2261,7 +2261,7 @@
     },
     "termsOfService": {
       "meta": {
-        "title": "服務條款：與您的法律協議 | Rediacc",
+        "title": "服務條款：使用我們的網站、軟體與服務的法律協議 | Rediacc",
         "description": "Rediacc CLI、Renet Agent、帳戶入口網站及相關服務的條款，涵蓋軟體授權、費用、賠償責任與爭端解決。",
         "keywords": "服務條款, 客戶協議, 軟體授權, Rediacc, 基礎架構平台, SaaS 條款, CLI 授權, 仲裁"
       },

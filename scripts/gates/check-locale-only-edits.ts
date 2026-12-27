@@ -1020,16 +1020,43 @@ const SAME_NAME: Record<string, string> = { GDPR: 'GDPR|RGPD|DSGVO|AVG|RODO|BDAR
  * Japanese, Chinese, Korean and Thai write a particle straight against the name ("Rediaccが"): with any letter as the
  * border the name counted as dropped there, and a name that English does not carry was not seen.
  */
-const PRODUCT_NAME_RES = PRODUCT_NAMES.map(
-  (name) =>
-    [
-      name,
-      new RegExp(
-        `(?<![\\p{Script=Latin}\\p{N}_-])(?:${SAME_NAME[name] ?? name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?![\\p{Script=Latin}\\p{N}_-])`,
-        'u'
-      ),
-    ] as const
+const productNameRes = (ending: string) =>
+  PRODUCT_NAMES.map(
+    (name) =>
+      [
+        name,
+        new RegExp(
+          `(?<![\\p{Script=Latin}\\p{N}_-])(?:${SAME_NAME[name] ?? name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})${ending}(?![\\p{Script=Latin}\\p{N}_-])`,
+          'u'
+        ),
+      ] as const
+  );
+const PRODUCT_NAME_RES = productNameRes('');
+/** Estonian writes the ending of a case on the name itself, with or without a hyphen: "Rediacci", "GDPR-i". Only these endings count. */
+const ESTONIAN_NAME_RES = productNameRes(
+  '(?:-?(?:i|it|isse|is|ist|ile|il|ilt|iks|ini|ina|ita|iga))?'
 );
+
+/** The numbers that English writes as a word and Japanese, Chinese or Korean as a digit: "a third party", "Module Two", "once a year". */
+const NUMBER_WORDS: Record<string, RegExp> = {
+  '1': /\b(?:once|first)\b/gi,
+  '2': /\b(?:two|twice|second)\b/gi,
+  '3': /\b(?:three|third)\b/gi,
+};
+
+/** Whether the locale's digits are those of English in their order, beside digits for number words that English states as often. */
+function hasSameNumbers(en: string, now: string): boolean {
+  const enDigits = digitSequence(en).split(',').filter(Boolean);
+  const words: Record<string, number> = {};
+  for (const [digit, re] of Object.entries(NUMBER_WORDS)) words[digit] = en.match(re)?.length ?? 0;
+  let at = 0;
+  for (const digit of digitSequence(now).split(',').filter(Boolean)) {
+    if (digit === enDigits[at]) at++;
+    else if ((words[digit] ?? 0) > 0) words[digit]--;
+    else return false;
+  }
+  return at === enDigits.length;
+}
 
 /** The invariant spans a fact-preserving rewrite carries exactly as English does, each compared as a sorted multiset. */
 const FACT_SPANS: [string, RegExp][] = [
@@ -1060,7 +1087,8 @@ function spanMultiset(t: string, re: RegExp): string {
  *
  * WHAT IS COMPARED, always against the ENGLISH value and never the previous translation (ten locales carried an invented
  * "25+" for years, see isBareCountRepair, so the old value is no witness):
- *   - the ordered ASCII digit runs (digitSequence): no number added that English lacks, none dropped, none reordered,
+ *   - the ordered ASCII digit runs (digitSequence): no number added that English lacks, none dropped, none reordered; a digit
+ *     for a number that English writes as a word (NUMBER_WORDS) is that number,
  *   - currency symbols and codes, so an amount keeps its currency as well as its digits,
  *   - `{{var}}` placeholders, URLs, e-mail addresses, backtick code spans and HTML tags, each as a multiset,
  *   - the closed PRODUCT_NAMES list, present in the value exactly when English carries it.
@@ -1068,25 +1096,27 @@ function spanMultiset(t: string, re: RegExp): string {
  * WHAT IT DOES WIDEN, stated: any rewording that keeps those facts passes, including a worse one. A fact the English states
  * only in words ("unlimited", "launch offer") is not compared, which is why every use is printed.
  */
-export function factDrift(en: string, now: string): string[] {
+export function factDrift(en: string, now: string, loc = ''): string[] {
   const out: string[] = [];
   const enDigits = digitSequence(en);
   const nowDigits = digitSequence(now);
-  if (enDigits !== nowDigits)
+  if (!hasSameNumbers(en, now))
     out.push(`digits ${enDigits || '(none)'} -> ${nowDigits || '(none)'}`);
   for (const [label, re] of FACT_SPANS) {
     if (spanMultiset(en, re) !== spanMultiset(now, re)) out.push(label);
   }
-  for (const [name, re] of PRODUCT_NAME_RES) {
+  const own = loc === 'et' ? ESTONIAN_NAME_RES : PRODUCT_NAME_RES;
+  for (const [i, [name, re]] of PRODUCT_NAME_RES.entries()) {
     const inEn = re.test(en);
-    if (inEn !== re.test(now)) out.push(inEn ? `name "${name}" dropped` : `name "${name}" added`);
+    if (inEn !== own[i][1].test(now))
+      out.push(inEn ? `name "${name}" dropped` : `name "${name}" added`);
   }
   return out;
 }
 
 /** True when a rewrite keeps every fact factDrift compares against English. An empty value is never a fact-preserving rewrite. */
-export function isFactPreservingRewrite(now: string, en: string | undefined): boolean {
-  return en !== undefined && now.trim() !== '' && factDrift(en, now).length === 0;
+export function isFactPreservingRewrite(now: string, en: string | undefined, loc = ''): boolean {
+  return en !== undefined && now.trim() !== '' && factDrift(en, now, loc).length === 0;
 }
 
 export interface LocaleScan {
@@ -1181,7 +1211,7 @@ export function scanLocale(
     }
 
     // A rewording that keeps every fact English states (operator ruling ASKED:2026-12-21T11:58Z), the last exemption and the widest: compared against English, never the previous translation. See factDrift.
-    if (isFactPreservingRewrite(now[key], enNow[key])) {
+    if (isFactPreservingRewrite(now[key], enNow[key], loc)) {
       out.factPreservingRewrites.push(`  ${loc}  ${key}`);
       continue;
     }
@@ -1191,7 +1221,7 @@ export function scanLocale(
         `      en (unchanged): ${JSON.stringify(enNow[key] ?? '<absent>').slice(0, 100)}\n` +
         `      was:            ${JSON.stringify(was[key]).slice(0, 100)}\n` +
         `      now:            ${JSON.stringify(now[key]).slice(0, 100)}\n` +
-        `      facts:          ${factDrift(enNow[key] ?? '', now[key]).join('; ') || '(none moved)'}`
+        `      facts:          ${factDrift(enNow[key] ?? '', now[key], loc).join('; ') || '(none moved)'}`
     );
   }
   return out;
@@ -1323,10 +1353,63 @@ const FACT_EN: Flat = {
   'pricing.price': 'From $29 per month, billed by Rediacc',
   'docs.command': 'Run `rdc repo up` to start the repository on Docker.',
   'legal.law': 'Terms under GDPR Article 28 for customers of Rediacc',
+  'legal.modules':
+    'Module Two applies to a third party of Rediacc, at most once a year, under Clause 7.',
 };
 const FACT_EN_HASH = flattenAndHash(FACT_EN);
 
-const FACT_CONTROLS: { name: string; key: string; was: string; now: string; pass: boolean }[] = [
+const FACT_CONTROLS: {
+  name: string;
+  key: string;
+  was: string;
+  now: string;
+  pass: boolean;
+  loc?: string;
+}[] = [
+  {
+    name: 'a Korean rewording with digits for the number words of English passes',
+    key: 'legal.modules',
+    was: '모듈 2는 Rediacc의 제3자에게 연 1회까지 제7조에 따라 적용됩니다',
+    now: '모듈 2는 제7조에 따라 연 1회 이내로 Rediacc의 제3자에게 적용됩니다',
+    pass: true,
+  },
+  {
+    name: 'CONTROL: a digit that no word of English states is RED',
+    key: 'legal.modules',
+    was: '모듈 2는 Rediacc의 제3자에게 연 1회까지 제7조에 따라 적용됩니다',
+    now: '모듈 2는 Rediacc의 제3자에게 연 5회까지 제7조에 따라 적용됩니다',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: a number word of English admits its digit only once',
+    key: 'legal.modules',
+    was: '모듈 2는 Rediacc의 제3자에게 연 1회까지 제7조에 따라 적용됩니다',
+    now: '모듈 2는 Rediacc의 제3자에게 연 2회까지 제7조에 따라 적용됩니다',
+    pass: false,
+  },
+  {
+    name: 'an Estonian rewording with case endings on the names passes',
+    key: 'legal.law',
+    was: 'Tingimused GDPR-i artikli 28 alusel, Rediacc klientidele',
+    now: 'GDPRi artikli 28 tingimused Rediacci klientidele',
+    pass: true,
+    loc: 'et',
+  },
+  {
+    name: 'CONTROL: an ending on a name counts in Estonian alone',
+    key: 'legal.law',
+    was: 'Termos do GDPR, artigo 28, para clientes da Rediacc',
+    now: 'Termos do GDPRi, artigo 28, para clientes da Rediacci',
+    pass: false,
+  },
+  {
+    name: 'CONTROL: an Estonian rewrite that drops the name is RED',
+    key: 'legal.law',
+    was: 'Tingimused GDPR-i artikli 28 alusel, Rediacc klientidele',
+    now: 'GDPRi artikli 28 tingimused meie klientidele',
+    pass: false,
+    loc: 'et',
+  },
   {
     name: 'CONTROL: the 2026-07-28 ko fabrication, "1 Floating license" rewritten with "10", is RED',
     key: 'pricing.license',
@@ -1472,7 +1555,7 @@ const FACT_CONTROLS: { name: string; key: string; was: string; now: string; pass
 function factControls(): ControlCase[] {
   return FACT_CONTROLS.map((c) => {
     const r = scanLocale(
-      'xx',
+      c.loc ?? 'xx',
       { [c.key]: c.was },
       { [c.key]: c.now },
       FACT_EN,
@@ -1486,7 +1569,7 @@ function factControls(): ControlCase[] {
     return {
       name: c.name,
       ok,
-      detail: `findings ${r.findings.length}, fact-preserving ${r.factPreservingRewrites.length}, drift ${JSON.stringify(factDrift(FACT_EN[c.key], c.now))}`,
+      detail: `findings ${r.findings.length}, fact-preserving ${r.factPreservingRewrites.length}, drift ${JSON.stringify(factDrift(FACT_EN[c.key], c.now, c.loc))}`,
     };
   });
 }

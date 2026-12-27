@@ -3915,7 +3915,7 @@
     },
     "enterpriseLicense": {
       "meta": {
-        "title": "Enterprise-lisenssiehdot itse ylläpidettäville palvelimille | Rediacc",
+        "title": "Enterprise-lisenssiehdot omille palvelimille | Rediacc",
         "description": "Tilauslomakkeella myytävän Rediacc Enterprisen lisenssiehdot: itse ylläpidettävät tilipalvelimet, Koneiden rajat, tuki ja todentaminen.",
         "keywords": "enterprise-lisenssi, ohjelmistolisenssisopimus, on-premise, tilauslomake, Rediacc Enterprise"
       },
