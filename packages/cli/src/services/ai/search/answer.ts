@@ -61,7 +61,7 @@ const CHANGE_NOTE =
 
 /** Said beside the texts: a small model follows it there, and forgets the same words of the system prompt. */
 const DOCS_NOTE =
-  'docs: explain only from these texts and end with the url of the page you used. If they do not answer it, say that the docs do not say.';
+  'docs: explain only from these texts and end with the url of the page you used. If they answer it only in part or not, read the best page on (kind page) or search once with other words; only then say that the docs do not say.';
 
 /** The parts of an answer, each in order of use. */
 interface Parts {
