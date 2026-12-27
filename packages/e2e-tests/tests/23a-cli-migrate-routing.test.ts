@@ -215,12 +215,14 @@ test.describe
     });
 
     test('9. teardown removes the repos with zero residue on either machine', async () => {
-      const d1 = await s.cli.run(['repo', 'delete', APP, '--now', '-y']);
-      expect(d1.code, `delete ${APP}: ${d1.stderr}`).toBe(0);
-      const d2 = await s.cli.run(['repo', 'delete', APP2, '--now', '-y']);
-      expect(d2.code, `delete ${APP2}: ${d2.stderr}`).toBe(0);
-      const d3 = await s.cli.run(['repo', 'delete', APP3, '--now', '-y']);
-      expect(d3.code, `delete ${APP3}: ${d3.stderr}`).toBe(0);
+      // After a move only a name with its machine says which disk goes at once. The old one goes first.
+      for (const ref of [`${APP}@${M1}`, APP, APP2, `${APP3}@${M1}`, APP3]) {
+        const gone = await s.cli.run(['repo', 'delete', ref, '--now', '-y']);
+        expect(gone.code, `delete ${ref}: ${gone.stderr}`).toBe(0);
+      }
+      for (const app of [APP, APP3]) {
+        expect(await s.keptOn(M1, s.guids[app]!), `${M1} still keeps ${app}`).toBeUndefined();
+      }
       for (const [runner, label] of s.workerPairs()) {
         expect(await s.repoPresentOnBridge(runner, APP), `${APP} residue on ${label}`).toBe(false);
         expect(await s.repoPresentOnBridge(runner, APP2), `${APP2} residue on ${label}`).toBe(

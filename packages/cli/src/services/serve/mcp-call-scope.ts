@@ -333,7 +333,7 @@ function wholeConfigRefusal(
   if (requiredSectionsOf(entry, request).length === 0) return undefined;
   return limited(
     'machine',
-    `rdc ${entry.pathKey} needs the whole config, and this connection covers a part of it. A person can run it in a terminal.`
+    `rdc ${entry.pathKey} needs the whole config, and this connection covers a part of it. A person can run it in a terminal, or set up a connection with no limit on machines and repos.`
   );
 }
 

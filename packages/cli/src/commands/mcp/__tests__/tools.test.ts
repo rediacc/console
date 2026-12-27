@@ -183,10 +183,11 @@ describe('MCP tool definitions', () => {
       expect(TOOLS.filter((t) => t.name.startsWith('repo_sync'))).toEqual([]);
     });
 
-    it('repo_delete does not offer a delete at once', () => {
+    it('repo_delete offers no delete at once, no end of an older disk and no end of the backups', () => {
       const tool = TOOLS.find((t) => t.name === 'repo_delete')!;
-      expect(Object.keys(tool.schema)).toContain('purge_backups');
-      expect(Object.keys(tool.schema)).not.toContain('now');
+      expect(Object.keys(tool.schema)).toContain('archive_config');
+      for (const option of ['now', 'old_disk', 'purge_backups'])
+        expect(Object.keys(tool.schema)).not.toContain(option);
       expect(tool.description).not.toContain('--now');
     });
 

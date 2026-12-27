@@ -1733,7 +1733,7 @@
           "confirmSets": "\"{{repository}}\" has more than one replica set in cluster \"{{cluster}}\": {{sets}}. Remove them all, {{count}} read replicas on {{machines}}? Their disks and the snapshots they were made from are deleted. \"{{repository}}\" itself stays, with its data.",
           "left": "Not removed yet: {{sets}}. Next: rdc repo replicate remove {{repository}}, once this one is done.",
           "confirm": "Remove the {{count}} read replicas of \"{{repository}}\" in cluster \"{{cluster}}\", on {{machines}}? Their disks and the snapshot they were made from are deleted. \"{{repository}}\" itself stays, with its data.",
-          "description": "Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. Infra steps are best-effort so removal converges even on a partially-gone cluster."
+          "description": "Remove every replica set of a repository: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. The repository itself stays, with its data. Infra steps are best-effort so removal converges even on a partially-gone cluster."
         },
         "refresh": {
           "descriptionShort": "Roll replicas onto a fresh snapshot",
@@ -1759,7 +1759,7 @@
         "remove": {
           "left": "Not removed yet: {{sets}}. Next: rdc repo canary remove {{repository}}, once this one is done.",
           "descriptionShort": "Tear down a canary",
-          "description": "Remove a canary's Deployment and Service (label-scoped); the stable Service serves 100% again. Release-undo snapshots are retained; prune them with the datastore snapshot commands."
+          "description": "Remove every canary of a repository: its Deployment and Service (label-scoped) are deleted, and the stable Service serves 100% again. Release-undo snapshots are retained; prune them with the datastore snapshot commands."
         },
         "create": {
           "descriptionShort": "Start a canary: run a new image on a share of live traffic",

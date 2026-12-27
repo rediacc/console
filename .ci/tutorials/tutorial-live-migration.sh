@@ -87,10 +87,11 @@ pause 2
 
 # End the on-camera portion; cleanup below is not recorded.
 end_recording
-# Cleanup. After the migrate the repo's home is $M2, so the ref derives $M2 —
-# that is what `down`/`delete` act on. `--archive-config` also drops the config
-# row, which makes any same-GUID residue left behind on the SOURCE machine
-# orphaned, so the GUID sweep below can reap it.
+# Cleanup. After the migrate the repo's home is $M2, so the ref derives $M2:
+# that is what `down` and the second `delete` act on. $M keeps the old disk, and
+# only the name with that machine ends it at once. It goes first, because the
+# bare name is refused while an old disk is kept.
 rdc repo down pulse --unmount 2>/dev/null || true
+rdc repo delete "pulse@$M" --now --yes 2>/dev/null || true
 rdc repo delete pulse --now --yes --archive-config -y 2>/dev/null || true
 rdc machine prune "$M" --orphaned-repos --force --grace-days 0 --force-delete-mounted --yes 2>/dev/null || true

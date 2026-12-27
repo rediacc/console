@@ -107,6 +107,12 @@ export const EXECUTOR_ACCOUNT_PAIRS: readonly ExecutorAccountPair[] = [
     query: NO_QUERY,
   },
   {
+    method: 'POST',
+    pattern:
+      /^\/account\/api\/v1\/proxy\/account\/backups\/lineages\/[A-Za-z0-9-]{1,64}\/orphan\/cancel$/,
+    query: NO_QUERY,
+  },
+  {
     method: 'DELETE',
     pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/lineages\/[A-Za-z0-9-]{1,64}$/,
     query: NO_QUERY,

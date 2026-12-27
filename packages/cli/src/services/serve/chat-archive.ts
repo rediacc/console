@@ -8,11 +8,13 @@ import { sliceRecorderOf } from './sliced-config.js';
 
 const ARCHIVE = '/deletedRepositories';
 
-/** The commands that decide by the record what may go, and for which requests. */
+/** The commands that need the record for what may go, what is listed or what comes back, and for which requests. */
 const JUDGES_BY_ARCHIVE: Readonly<Record<string, (params: Record<string, unknown>) => boolean>> = {
   'machine prune': () => true,
   'config prune': () => true,
   'repo delete': (params) => params['purge-backups'] === true,
+  'repo deleted list': () => true,
+  'repo undelete': () => true,
 };
 
 /** Why a chat cannot run this command on the config it was handed, or undefined when it can. */

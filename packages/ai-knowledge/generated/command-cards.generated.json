@@ -3863,7 +3863,7 @@
         "at": "2026-12-07",
         "sourceHash": "5d99257304c267ca0d4f1dba6e21d31eaa3676eae596eb2f3a636a79845b14a2"
       },
-      "sourcesHash": "eeaf981d4340fb1863e7363e150952a79e08dbacf7db15ec28ae0439d3059083"
+      "sourcesHash": "37d5650dbb9d7a392ad2e090c2c8dba354c4179c3858b3c6c7d7fd4139437f60"
     },
     "repo prune": {
       "purpose": "Reports and reclaims the Docker storage of a repository.",

@@ -379,7 +379,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       descriptionOverride:
-        'Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume',
+        'Stop repository Docker containers (runs Rediaccfile down). With autostart on, the machine starts it again within a few minutes. Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume',
       requiredArgs: ['ref'],
       excludeOptions: ['all', 'machine', 'yes', 'debug', 'skip-router-restart', 'dry-run'],
     },
@@ -449,7 +449,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'ref',
       requiredArgs: ['ref'],
       descriptionOverride:
-        'Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. The repo keeps its identity and secrets. Use repo_push for a backup copy that stays on both machines.',
+        'Move a repository and its forks to another machine with a short stop; the old machine keeps the old disks for at least seven days. The data is copied while the app runs, then the app stops, the last changes follow, and it starts on the new machine, with its DNS records moved. The repo keeps its identity and secrets. The same call goes on with a move that broke off. Use repo_push for a backup copy that stays on both machines.',
       excludeOptions: ['debug'],
     },
   },

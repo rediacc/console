@@ -295,6 +295,25 @@ describe('what a limited connection holds and what it may call', () => {
     }
   });
 
+  it.each([
+    ['one machine', { machines: ['near'] }],
+    ['one app', { repos: ['demo'] }],
+  ])('is told what a person can do, with a limit to %s', async (_limit, scope) => {
+    const calls: [string, Record<string, unknown>, Record<string, unknown>][] = [
+      ['repo deleted list', {}, {}],
+      ['repo deleted list', {}, { machine: 'near' }],
+      ['repo undelete', { name: 'demo' }, {}],
+    ];
+    for (const [pathKey, positionals, params] of calls) {
+      const said = await refusal(scope, pathKey, positionals, params);
+      expect(said?.reason, pathKey).toBe(
+        `rdc ${pathKey} needs the whole config, and this connection covers a part of it. ` +
+          'A person can run it in a terminal, or set up a connection with no limit on machines and repos. Nothing was changed.'
+      );
+      expect(await refusal({}, pathKey, positionals, params), pathKey).toBeUndefined();
+    }
+  });
+
   it.each(['repo up', 'repo down'])('is refused %s of all, and not of one app', async (pathKey) => {
     for (const scope of [{ machines: ['near'] }, { repos: ['demo'] }]) {
       const all = await refusal(scope, pathKey, {}, { all: true, machine: 'near' });

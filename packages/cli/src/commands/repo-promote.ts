@@ -287,7 +287,7 @@ async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<
           skipRouterRestart: options.skipRouterRestart,
         },
         [
-          planStep(SETTLE, {
+          planStep('settlePromote', {
             fork: forkRef,
             forkGuid: forkConfig.repositoryGuid,
             grand: grandEntry.name,

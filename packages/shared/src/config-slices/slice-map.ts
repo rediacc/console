@@ -229,6 +229,13 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     reason:
       'Takes the record of the deleted repository out of the archive and makes it live again.',
   },
+  'repo deleted list': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('repositories', 'deletedRepositories')],
+    resources: true,
+    required: sections('repositories', 'deletedRepositories'),
+    reason: 'Tells the deleted repositories of this config from the others by its two lists.',
+  },
   'machine deprovision': {
     kind: 'leaves',
     leaves: [...BASE_MACHINE, ...sections('repositories')],

@@ -88,9 +88,9 @@
       "private/renet/pkg/orchestration/workflows.go:559",
       "private/renet/pkg/orchestration/workflows.go:538",
       "packages/cli/src/services/jobs/step-timing.ts:44",
-      "private/renet/cmd/renet/repository_takeover.go:67",
-      "private/renet/cmd/renet/repository_takeover.go:172",
-      "private/renet/cmd/renet/repository_takeover.go:250",
+      "private/renet/cmd/renet/repository_takeover.go:104",
+      "private/renet/cmd/renet/repository_takeover.go:420",
+      "private/renet/cmd/renet/repository_takeover.go:568",
       "packages/cli/src/commands/repo-promote.ts:150",
       "packages/cli/src/commands/repo-promote.ts:229"
     ]

@@ -1,5 +1,5 @@
 {
-  "version": "01a9bffea8cce0f1",
+  "version": "1bb02d6efb50f411",
   "languages": [
     "en"
   ],
@@ -15061,7 +15061,7 @@
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.canary.remove.description",
-      "label": "Remove a canary's Deployment and Service (label-scoped); the stable Service serves 100% again. Release-undo snapshots are retained; prune them with the datastore snapshot commands.",
+      "label": "Remove every canary of a repository: its Deployment and Service (label-scoped) are deleted, and the stable Service serves 100% again. Release-undo snapshots are retained; prune them with the datastore snapshot commands.",
       "summaryKey": "commands.repo.canary.remove.descriptionShort",
       "summary": "Tear down a canary",
       "severity": "destructive",
@@ -20105,7 +20105,7 @@
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.replicate.remove.description",
-      "label": "Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. Infra steps are best-effort so removal converges even on a partially-gone cluster.",
+      "label": "Remove every replica set of a repository: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. The repository itself stays, with its data. Infra steps are best-effort so removal converges even on a partially-gone cluster.",
       "summaryKey": "commands.repo.replicate.remove.descriptionShort",
       "summary": "Tear down a replica set",
       "severity": "destructive",

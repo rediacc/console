@@ -89,11 +89,11 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "private/renet/pkg/orchestration/sessions.go:44",
-      "private/renet/pkg/orchestration/up_down_workflows.go:410",
-      "private/renet/pkg/orchestration/up_down_workflows.go:422",
-      "private/renet/pkg/orchestration/workflows.go:540",
-      "private/renet/pkg/orchestration/workflows.go:519",
-      "private/renet/pkg/orchestration/up_down_workflows.go:333",
+      "private/renet/pkg/orchestration/up_down_workflows.go:390",
+      "private/renet/pkg/orchestration/up_down_workflows.go:402",
+      "private/renet/pkg/orchestration/workflows.go:559",
+      "private/renet/pkg/orchestration/workflows.go:538",
+      "private/renet/pkg/orchestration/up_down_workflows.go:313",
       "packages/cli/src/commands/repo.ts:302"
     ]
   }

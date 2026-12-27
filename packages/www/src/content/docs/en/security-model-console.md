@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: command-parts
     ref: packages/shared/src/config-slices/slice-map.ts#SLICE_OVERRIDES
-    hash: '7edc004c6650'
+    hash: 'fdaf9134c4fa'
   - id: base-parts
     ref: packages/shared/src/config-slices/slice-map.ts#BASE_MACHINE
     hash: '567c27ae9ee8'
@@ -58,8 +58,8 @@ A config is stored encrypted, in separate parts. The browser or `rdc` gives the 
 | Self-hosted command service, or `rdc` without `--proxy` | The hosted command service is not used and opens nothing. Rediacc receives no readable keys or secrets of the config | Does not apply |
 
 - Some commands open more than the machine, datastore or cluster that they name, because they check it against the rest of the config:
-  - All repositories with their secrets: `machine prune`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo undelete`
-  - Deleted repositories that are still kept: `machine prune`, and `repo undelete`, which brings one of them back
+  - All repositories with their secrets: `machine prune`, `machine converge`, `machine deprovision`, `datastore delete`, `config reconcile`, `cluster destroy`, `repo gc`, `repo admin fsck`, `repo undelete`, `repo deleted list`, `repo up --all`, `repo down --all`
+  - Deleted repositories that are still kept: `machine prune`, `repo deleted list`, `repo delete --purge-backups`, and `repo undelete`, which brings one of them back
   - All machines: `cluster create`, `cluster scale`, `cluster destroy`
   - All datastores: `datastore delete`, `config reconcile`, `cluster destroy`
   - The Cloudflare DNS token: `cluster create`, `cluster destroy`, `machine infra push`

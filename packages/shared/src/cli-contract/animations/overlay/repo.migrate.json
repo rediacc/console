@@ -135,8 +135,8 @@
   "backendGaps": [
     "The bulk and delta pushes emit the same step keys: backup_push.go starts `snapshot` and `transfer` in both (backup_push.go:270, :297) and nothing tags the phase, so the reducer cannot tell bulk from delta except by order; needs a phase or parent field on step events.",
     "repository_migrate does not emit run_planned, so only the CLI fallback plan can know the planned step list.",
-    "The `cutover_complete` marker is a step_done with no step_start (StepTimer.Record, repository_migrate.go:275), carrying the downtime as duration_ms and the destination host as detail; the downtime window can be drawn only after it has ended.",
-    "Byte totals of the two pushes exist as step_progress on each push's transfer step, but the migrate_result line (repository_migrate.go:108) with the per-phase bytes and downtime is output text printed after the marker, not a run_data event.",
+    "The `cutover_complete` marker is a step_done with no step_start (StepTimer.Record, repository_migrate.go:292), carrying the downtime as duration_ms and the destination host as detail; the downtime window can be drawn only after it has ended.",
+    "Byte totals of the two pushes exist as step_progress on each push's transfer step, but the migrate_result line (repository_migrate.go:112) with the per-phase bytes and downtime is output text printed after the marker, not a run_data event.",
     "The start and confirm steps run after the job, in the command itself or in a later one (moveComplete, repo-migrate-finish.ts): their step events come from a separate repository_up call and are not in the migrate job run, and repository_move_confirm emits none; the dns, cert_sync and service_urls legs are CLI timeline steps (repo-batch-utils.ts), not renet events.",
     "The repo, source and target names are command arguments and config, and no run_data event carries them, so the family draws generic Source and Target boxes until a run_data emitter names them.",
     "A migrate of an app with forks runs a first copy per member and then one migrate job per member: the run is a chain of jobs with repeated step keys and no family-level run_planned.",
@@ -150,15 +150,15 @@
       "private/renet/cmd/renet/repository_migrate.go:278",
       "private/renet/cmd/renet/repository_migrate.go:292",
       "private/renet/cmd/renet/ceph_root.go:19",
-      "private/renet/cmd/renet/backup_push.go:259",
-      "private/renet/cmd/renet/backup_push.go:297",
-      "private/renet/pkg/orchestration/up_down_workflows.go:422",
-      "private/renet/pkg/orchestration/up_down_workflows.go:257",
-      "private/renet/pkg/orchestration/workflows.go:540",
-      "private/renet/pkg/orchestration/workflows.go:519",
-      "private/renet/pkg/orchestration/workflows.go:80",
-      "private/renet/pkg/orchestration/workflows.go:176",
-      "private/renet/pkg/orchestration/workflows.go:949",
+      "private/renet/cmd/renet/backup_push.go:270",
+      "private/renet/cmd/renet/backup_push.go:310",
+      "private/renet/pkg/orchestration/up_down_workflows.go:402",
+      "private/renet/pkg/orchestration/up_down_workflows.go:252",
+      "private/renet/pkg/orchestration/workflows.go:559",
+      "private/renet/pkg/orchestration/workflows.go:538",
+      "private/renet/pkg/orchestration/workflows.go:90",
+      "private/renet/pkg/orchestration/workflows.go:193",
+      "private/renet/pkg/orchestration/workflows.go:973",
       "packages/cli/src/services/jobs/steps.ts:132",
       "packages/cli/src/services/jobs/steps.ts:329",
       "packages/cli/src/services/executor/local-executor.ts:353",
@@ -171,9 +171,9 @@
       "packages/cli/src/commands/repo-migrate-job.ts:68",
       "packages/cli/src/commands/repo-migrate-finish.ts:159",
       "packages/cli/src/commands/repo-migrate-finish.ts:287",
-      "packages/cli/src/commands/repo-batch-utils.ts:121",
-      "packages/cli/src/commands/repo-batch-utils.ts:124",
-      "packages/cli/src/commands/repo-batch-utils.ts:138"
+      "packages/cli/src/commands/repo-batch-utils.ts:122",
+      "packages/cli/src/commands/repo-batch-utils.ts:125",
+      "packages/cli/src/commands/repo-batch-utils.ts:139"
     ]
   }
 }

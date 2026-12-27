@@ -19,6 +19,7 @@ const DYNAMIC_FIRST_ARGS: Record<string, string> = {
   'result.code': 'renet-execution forwards the code renet reported',
   'refusal.code': 'plan redeem: each CAMPAIGN_* refusal of the account server, every one listed',
   code: 'add-with-password: each FirstLoginErrorCode, every one listed',
+  'isPerson ? ERROR_CODES.DETACHED : ERROR_CODES.STATE_MISMATCH': 'two envelope codes, both listed',
   'networkDown ? ERROR_CODES.NETWORK_ERROR : ERROR_CODES.GENERAL_ERROR':
     'two envelope codes, both listed',
 };

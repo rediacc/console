@@ -108,6 +108,7 @@ import { getStepDefinition, resolveStepHandler } from '../../services/jobs/steps
 import { TicketStore } from '../../services/jobs/ticket-store.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { registerRepoPromoteCommand } from '../repo-promote.js';
+import { SETTLE } from '../repo-promote-start.js';
 
 // The promote is one job: the config swap is its success step, so a failed swap is the step's warning, not a throw.
 const warnings: string[] = [];
@@ -301,6 +302,10 @@ describe('repo promote after a config save failure', () => {
     expect(cfg.warn.mock.calls).toEqual([['it is down'], ['no autostart']]);
     // A later observer of the job reads it from the machine.
     expect(getStepDefinition('settlePromote')?.needsOutput).toBe(true);
+  });
+
+  it('reads its step back by the name that it plans', () => {
+    expect(SETTLE).toBe('settlePromote');
   });
 
   it('names the entry that was really written, when the planned name was taken by then', async () => {

@@ -113,13 +113,13 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `repo_log` | no | Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. |
 | `repo_logs` | no | Show application logs from a repository's containers. |
 | `repo_merge` | yes | Lifecycle-safe merge of a source commit/fork into a target working fork. |
-| `repo_migrate` | yes | Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. |
+| `repo_migrate` | yes | Move a repository and its forks to another machine with a short stop; the old machine keeps the old disks for at least seven days. |
 | `repo_opens` | no | List the file opens recorded for a repository in a time window: time, process and path, with sensitive paths marked. |
 | `repo_own-port` | no | Give a port of an app its own number on the machine. |
 | `repo_pull` | yes | Pull repository from another machine. |
 | `repo_push` | yes | Push a repository backup to storage or directly to another machine. |
 | `repo_replicate` | no | Provision read replicas of a repository. |
-| `repo_replicate_remove` | yes | Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. |
+| `repo_replicate_remove` | yes | Remove every replica set of a repository: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. |
 | `repo_replicate_status` | no | Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps. |
 | `repo_secret_get` | no | Show the SHA-256 digest of a secret. |
 | `repo_secret_list` | no | List secret keys and modes (never values, never digests). |

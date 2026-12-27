@@ -1848,7 +1848,7 @@ Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, a
 
 ### rdc repo replicate remove <ref>
 
-Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. Infra steps are best-effort so removal converges even on a partially-gone cluster.
+Remove every replica set of a repository: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. The repository itself stays, with its data. Infra steps are best-effort so removal converges even on a partially-gone cluster.
 
 **Options:**
 
@@ -1901,7 +1901,7 @@ Change the percent of traffic routed to a canary. Takes a fresh release-undo gro
 
 ### rdc repo canary remove <ref>
 
-Remove a canary's Deployment and Service (label-scoped); the stable Service serves 100% again. Release-undo snapshots are retained; prune them with the datastore snapshot commands.
+Remove every canary of a repository: its Deployment and Service (label-scoped) are deleted, and the stable Service serves 100% again. Release-undo snapshots are retained; prune them with the datastore snapshot commands.
 
 **Options:**
 

@@ -64,7 +64,7 @@
   "source": {
     "files": [
       "packages/cli/src/commands/repo-extended.ts:148",
-      "private/renet/pkg/orchestration/resize_workflows.go:433",
+      "private/renet/pkg/orchestration/resize_workflows.go:501",
       "packages/cli/src/utils/timeline.ts:39",
       "packages/cli/src/services/executor/local-executor.ts:353",
       "packages/cli/src/services/executor/local-executor.ts:480",

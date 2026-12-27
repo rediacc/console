@@ -46,6 +46,8 @@ const JUDGES: [string, Record<string, unknown>][] = [
   ['config_prune', {}],
   ['machine_prune', { name: 'm1' }],
   ['repo_delete', { ref: 'shop:test', purge_backups: true }],
+  ['repo_deleted_list', { machine: 'm1' }],
+  ['repo_undelete', { name: 'old' }],
 ];
 
 it.each(JUDGES)('refuses %s before anything is asked or run', async (name, input) => {
@@ -69,8 +71,8 @@ it('leaves a delete that keeps the backups, and a config that is no slice, alone
 });
 
 it.each([
-  { spelled: { purge_backups: 'true' }, why: /takes true or false/ },
-  { spelled: { purge_backups: 1 }, why: /takes true or false/ },
+  { spelled: { purge_backups: 'true' }, why: /has no purge_backups field/ },
+  { spelled: { purge_backups: 1 }, why: /has no purge_backups field/ },
   { spelled: { purgeBackups: true }, why: /has no purgeBackups field/ },
   // Only this rule stops the option under its own name: without it the case goes red.
   { spelled: { 'purge-backups': true }, why: REFUSED },

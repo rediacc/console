@@ -2879,7 +2879,7 @@
     {
       "name": "repo_down",
       "command": "repo down",
-      "description": "Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Stop repository Docker containers (runs Rediaccfile down). With autostart on, the machine starts it again within a few minutes. Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3287,7 +3287,7 @@
     {
       "name": "repo_migrate",
       "command": "repo migrate",
-      "description": "Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. The repo keeps its identity and secrets. Use repo_push for a backup copy that stays on both machines. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Move a repository and its forks to another machine with a short stop; the old machine keeps the old disks for at least seven days. The data is copied while the app runs, then the app stops, the last changes follow, and it starts on the new machine, with its DNS records moved. The repo keeps its identity and secrets. The same call goes on with a move that broke off. Use repo_push for a backup copy that stays on both machines. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3612,7 +3612,7 @@
     {
       "name": "repo_replicate_remove",
       "command": "repo replicate remove",
-      "description": "Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. Infra steps are best-effort so removal converges even on a partially-gone cluster. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
+      "description": "Remove every replica set of a repository: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. The repository itself stays, with its data. Infra steps are best-effort so removal converges even on a partially-gone cluster. Returns the result, or a job id when the run outlasts about 20 s (follow it with job_status or job_logs).",
       "inputSchema": {
         "type": "object",
         "properties": {

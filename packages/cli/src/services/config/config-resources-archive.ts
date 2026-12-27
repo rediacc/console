@@ -181,7 +181,6 @@ export {
   ARCHIVED_FORKS_PER_NAME,
   type AsideFields,
   archiveKeyOf,
-  asideFieldsOf,
   boundArchive,
   expiredRecords,
 } from '@rediacc/shared/config-slices';
