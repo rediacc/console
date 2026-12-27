@@ -55,6 +55,9 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   STORED_KEY_CONSENT_REQUIRED: 'user',
   // An executor refused a command that asks before it acts, because the request was not confirmed (services/serve/command-dispatch.ts): the caller confirms it, or passes --yes.
   UNCONFIRMED: 'user',
+  // A password for an app that is being installed (commands/blueprint.ts): it is typed in a terminal, or comes from the form after a yes.
+  SECRET_PROOF: 'user',
+  SECRET_TERMINAL: 'user',
   LICENSE_REQUIRED: 'user',
   FREE_LICENSE_NO_BACKUP: 'user',
   FEEDBACK_DAILY_LIMIT: 'user',

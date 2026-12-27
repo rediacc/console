@@ -435,9 +435,9 @@ describe('a failure', () => {
     world.alsoFail.add('remove');
     const refusal = await refusalOf(install());
     expect(refusal.data).toMatchObject({
-      left: [{ repository: 'web', command: 'rdc repo delete web --archive-config' }],
+      left: [{ repository: 'web', command: 'rdc repo delete web:latest --archive-config' }],
     });
-    expect(refusal.details?.join(' ')).toContain('rdc repo delete web --archive-config');
+    expect(refusal.details?.join(' ')).toContain('rdc repo delete web:latest --archive-config');
   });
 
   it('of the removal of the copy still removes the repository', async () => {

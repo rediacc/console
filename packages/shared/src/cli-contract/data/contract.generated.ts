@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'f77f85a291b40891';
+export const CLI_CONTRACT_VERSION = '0bc1caace7d2ba02';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "f77f85a291b40891",
+  "version": "0bc1caace7d2ba02",
   "languages": [
     "en"
   ],
@@ -25687,6 +25687,14 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "code": "SECOND_FACTOR",
+      "origin": "user"
+    },
+    {
+      "code": "SECRET_PROOF",
+      "origin": "user"
+    },
+    {
+      "code": "SECRET_TERMINAL",
       "origin": "user"
     },
     {

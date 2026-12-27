@@ -4,6 +4,7 @@
  * It knows only the repositories this run has made, each by its GUID, so a repository that was there before is out of its reach. The repository holds the files, the passwords and the secrets, and the engine drops the route hold together with it.
  */
 
+import { deleteCommand, keyRef } from '../repo/exact-ref.js';
 import { say } from './install-texts.js';
 import type { InstallMachine, Leftover, RepoTarget } from './install-types.js';
 
@@ -15,15 +16,18 @@ export interface Made {
 
 type UndoStep = (made: Made, machine: InstallMachine) => Promise<Leftover[]>;
 
-const removalCommand = (repo: string): string => `rdc repo delete ${repo} --archive-config`;
-
 async function removeOne(machine: InstallMachine, target: RepoTarget | undefined) {
   if (!target) return [];
   try {
     await machine.remove(target);
     return [];
   } catch {
-    return [{ repository: target.repo, command: removalCommand(target.repo) }];
+    return [
+      {
+        repository: target.repo,
+        command: deleteCommand(keyRef(target.repo), undefined, '--archive-config'),
+      },
+    ];
   }
 }
 
