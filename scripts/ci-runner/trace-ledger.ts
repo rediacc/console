@@ -1000,13 +1000,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 28.5,
   },
   'check:ci-docs-proofs': {
-    tracedAt: '2026-12-26T16:14Z',
-    tree: '5abf346c92d179502f06a7ba2719d62b958f177b',
+    tracedAt: '2026-12-27T04:29Z',
+    tree: 'd7fe7e00de66ea1eabd5ca7b7d57cba8c1e47426',
     verdict: 'paths',
-    reads: 242,
+    reads: 246,
     listed: 7,
     coveragePct: 1,
-    seconds: 7.3,
+    seconds: 19.6,
   },
   'check:ci-docs-render-parity': {
     tracedAt: '2026-12-23T06:58Z',
