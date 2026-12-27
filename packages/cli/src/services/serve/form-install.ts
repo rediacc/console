@@ -17,13 +17,10 @@ import {
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import { formAsksOf } from '../ai/form-blueprints.js';
-import { REACH_ID, reachOfAnswer } from '../ai/reach-guidance.js';
+import { REACH_FIELD, REACH_ID, reachOfAnswer } from '../ai/reach-guidance.js';
 
 /** The option of the install that takes one ordinary answer. */
 const ANSWER_OPTION = 'answer';
-
-/** The question who will use the app; its answer goes into an option of its own. */
-const REACH_FIELD = `${ANSWER_PREFIX}${REACH_ID}`;
 
 function stateOf(answer: string): string {
   const state = reachOfAnswer(answer);

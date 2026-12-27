@@ -51,6 +51,7 @@ import { formAsksOf, formBlueprints } from './form-blueprints.js';
 import { ASK_FORM_DESCRIPTION } from './form-guidance.js';
 import { type AiConversationFacts, NO_CONVERSATION_FACTS } from './guards/pipeline.js';
 import { isNamedIn } from './guards/provenance.js';
+import { PUBLIC_IS_THEIRS, REACH_FIELD, reachOfAnswer } from './reach-guidance.js';
 import { type AiToolContext, callTargetRef, NO_GRANT, targetFrom } from './tools.js';
 
 export const ASK_FORM_TOOL = AI_ASK_FORM_TOOL;
@@ -432,6 +433,10 @@ export async function checkAskForm(
   return problems;
 }
 
+/** Whether the model itself chose that everybody may reach an app. The submit of a person is not checked by this. */
+const opensForEverybody = ({ commands }: AskFormInput): boolean =>
+  commands.some(({ values }) => reachOfAnswer(String(values?.[REACH_FIELD] ?? '')) === 'public');
+
 /**
  * The `ask_form` tool of one chat, checked against its session before any card shows. A shown form
  * that carries permit commands answers with their indices for the permit card.
@@ -445,7 +450,10 @@ export function buildFormTool(
       description: ASK_FORM_DESCRIPTION,
       inputSchema: AskFormInputSchema,
       execute: async (input): Promise<AskFormResult> => {
-        const problems = await checkAskForm(ctx, input, permit);
+        const problems = [
+          ...(await checkAskForm(ctx, input, permit)),
+          ...(opensForEverybody(input) ? [PUBLIC_IS_THEIRS] : []),
+        ];
         if (problems.length > 0) return { status: 'refused', code: AI_FORM_REFUSED, problems };
         const permits = askFormPermits(input, permit);
         if (permits.length === 0) return FORM_SHOWN;

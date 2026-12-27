@@ -3,7 +3,8 @@ import { answerProblems, askFieldName } from '@rediacc/shared/ai/form-asks';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { commandToRun } from '../../serve/form-install.js';
 import { formAsksOf, formBlueprints } from '../form-blueprints.js';
-import { type ReachState, reachAsk, reachOfAnswer } from '../reach-guidance.js';
+import { ASK_FORM_TOOL, buildFormTool } from '../form-tool.js';
+import { PUBLIC_IS_THEIRS, type ReachState, reachAsk, reachOfAnswer } from '../reach-guidance.js';
 
 const before = { ...formBlueprints };
 beforeEach(() => {
@@ -35,13 +36,28 @@ describe('the question', () => {
     const proposed = (app: string) => reachOfAnswer(question(app)?.default ?? '');
     expect(proposed('uptime-kuma')).toBe('login');
     expect(proposed('gitlab')).toBe('login');
-    expect(proposed('wordpress')).toBe('public');
+    // Everybody is proposed and not chosen: the form waits for the person.
+    expect(reachOfAnswer(question('wordpress')?.choices?.[0] ?? '')).toBe('public');
+    expect(question('wordpress')).not.toHaveProperty('default');
+  });
+
+  it('is not answered with "everybody" by the model, which may write any other answer', async () => {
+    const everybody = question('wordpress')?.choices?.[0] ?? '';
+    const ask = buildFormTool({} as never)[ASK_FORM_TOOL]?.execute;
+    const problemsOf = async (answer: string) => {
+      const commands = [
+        { pathKey: 'blueprint install', values: { app: 'wordpress', 'answer-reach': answer } },
+      ];
+      const result = await ask?.({ title: 'Install', commands }, {} as never);
+      return (result as { problems?: string[] }).problems ?? [];
+    };
+    expect(await problemsOf(everybody)).toContain(PUBLIC_IS_THEIRS);
+    expect(await problemsOf('Nobody yet')).not.toContain(PUBLIC_IS_THEIRS);
   });
 
   it('stands behind the questions of the app, its proposal first, and offers all four', () => {
     expect(formAsksOf('wordpress')?.map(({ id }) => id)).toEqual(['title', 'reach']);
     const choices = question('wordpress')?.choices ?? [];
-    expect(choices[0]).toBe(question('wordpress')?.default);
     expect(choices.map(reachOfAnswer)).toEqual(['public', 'login', 'private', 'closed']);
   });
 

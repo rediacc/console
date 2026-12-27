@@ -1,8 +1,10 @@
 /**
  * "Who will use this app?" on the form of an install (AN19 of agent/plans/PLAN-apps-on-the-internet.md): one question
- * in plain answers, the app's own proposal first and chosen. The state behind an answer is worked out here, so neither
+ * in plain answers, the app's own proposal first. It is chosen already unless it is "everybody": that a person chooses
+ * themselves on the card, neither the app nor the model for them. The state behind an answer is worked out here, so neither
  * the person nor the model has to know the words of the router.
  */
+import { ANSWER_PREFIX } from '@rediacc/shared/ai/form-asks';
 import type { BlueprintAsk } from '@rediacc/shared/blueprint';
 
 /** Who can reach an address, as the install takes it (`--reach`). */
@@ -17,6 +19,8 @@ export interface AppReach {
 
 /** The id of the question; no question of an app may have it. */
 export const REACH_ID = 'reach';
+/** The field of a form that holds its answer. */
+export const REACH_FIELD = `${ANSWER_PREFIX}${REACH_ID}`;
 
 const ANSWERS: Readonly<Record<ReachState, string>> = {
   login: 'Me and people I know, after they sign in',
@@ -42,9 +46,13 @@ export function reachAsk({ proposes, breaks = [] }: AppReach = DEFAULT_REACH): B
     id: REACH_ID,
     label: `Who will use this app?${warning}`,
     choices: ordered.map((state) => ANSWERS[state]),
-    default: ANSWERS[proposes],
+    ...(proposes === 'public' ? {} : { default: ANSWERS[proposes] }),
   };
 }
+
+/** Said to a model that wrote "everybody" into a form itself. */
+export const PUBLIC_IS_THEIRS =
+  'leave out who will use the app: only the person opens it to everybody, by their own choice on the form';
 
 /** The state an answer means; undefined for a text that is none of the answers. */
 export const reachOfAnswer = (answer: string): ReachState | undefined =>
