@@ -153,7 +153,7 @@ export const PORTAL_PLACES: readonly PortalPlace[] = [
     path: '/account/org-security#terminal',
     name: 'Org security > Passkey in the terminal',
     words:
-      'rdc terminal command line asks for a passkey, turn off the passkey question, script stops',
+      'passkey question of rdc, terminal, command line asks for a passkey, turn it off, script stops',
   },
   {
     path: '/account/org-security#invite-domains',
