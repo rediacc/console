@@ -4,6 +4,7 @@
  * The transport, the `tools/call` forward, the bearer path, grant resolution (resolve.ts over the `GRANTS` binding), the rate limits (the `RATE` Durable Object) and confirmation are in place; the OAuth authorization server (oauth/, RW-A1) supplies `verifyAccessToken` and owns the authorize, token, register and metadata routes. A Worker deployed without `OAUTH_KV` or `AUTH_REQUEST_KEY` serves no OAuth route and answers every OAuth access token as invalid. A Worker deployed without `GRANTS` resolves every grant to nothing, so each MCP request is answered 401, which is the answer an unknown grant gets anyway (Design 5). `/internal/revoke` purges the grant cache (revoke.ts). A request at `/g/<id>` whose id carries another region's prefix is answered `REDIACC_WRONG_REGION` with that region's URL before anything else runs (oauth/region.ts, Design 12).
  */
 
+import { serveApprovePage } from './approve-page/serve.js';
 import { createConfirmation } from './confirm.js';
 import type { ExecutorBinding } from './executor.js';
 import type { HostExecutionContext, HostKvNamespace } from './host-types.js';
@@ -128,23 +129,32 @@ export function createMcpHandler() {
 
   return {
     async fetch(request: Request, env: Env, ctx: HostExecutionContext): Promise<Response> {
-      if (new URL(request.url).pathname === REVOKE_PATH) {
-        return handleRevoke(request, {
-          token: env.INTERNAL_REVOKE_TOKEN,
-          resolver: resolverFor(env),
-        });
-      }
-      // A grant of another region is refused before any lookup, OAuth state or executor call (Design 12).
-      const elsewhere = wrongRegionResponse(request, { host: env.MCP_HOST, region: env.REGION });
-      if (elsewhere) return elsewhere;
+      const answered = await besideMcp(request, env);
+      if (answered) return answered;
       const auth = oauthFor(env);
       if (auth && env.OAUTH_KV) {
-        const answered = await auth.fetch(request, { OAUTH_KV: env.OAUTH_KV }, ctx);
-        if (answered) return answered;
+        const authorized = await auth.fetch(request, { OAUTH_KV: env.OAUTH_KV }, ctx);
+        if (authorized) return authorized;
       }
       return serveCounted(request, env, ctx);
     },
   };
+
+  /** The answers that need no grant: the revocation, the approve page, and the refusal of another region's grant. */
+  function besideMcp(request: Request, env: Env): Promise<Response> | Response | undefined {
+    if (new URL(request.url).pathname === REVOKE_PATH) {
+      return handleRevoke(request, {
+        token: env.INTERNAL_REVOKE_TOKEN,
+        resolver: resolverFor(env),
+      });
+    }
+    return (
+      serveApprovePage(request, { accountUrl: env.ACCOUNT_URL, host: env.MCP_HOST }) ??
+      // A grant of another region is refused before any lookup, OAuth state or executor call (Design 12).
+      wrongRegionResponse(request, { host: env.MCP_HOST, region: env.REGION }) ??
+      undefined
+    );
+  }
 
   /** The MCP transport's answer, with a grant's POST counted when the metrics dataset is bound. */
   async function serveCounted(
