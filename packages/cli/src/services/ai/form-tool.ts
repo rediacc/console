@@ -90,7 +90,10 @@ export interface EmptiedField {
 
 /** What the form check runs against: the chat's verified session, never the request body. */
 export interface AiFormToolContext
-  extends Pick<AiToolContext, 'principal' | 'config' | 'agentGrant' | 'authorize'> {
+  extends Pick<
+    AiToolContext,
+    'principal' | 'config' | 'agentGrant' | 'authorize' | 'askForOriginals'
+  > {
   /** What the person wrote and answered; without it no prefilled target is taken as named by them. */
   facts?: AiConversationFacts;
   /** The page said in its sealed request that it draws the questions of an app; an older one says nothing. */
@@ -173,6 +176,9 @@ async function policyProblem(
     if (!(error instanceof PolicyDenied)) throw error;
     // A confirmation the policy asks for is what the submit gives; anything else never shows.
     if (error.decision.verdict === 'needs_confirmation') return null;
+    // In the person's own chat a change of an original, or a new one, is a question to them (tools/run.ts): this form is
+    // that question. The policy was asked before the opt-in, so what it closes stays refused.
+    if (error.decision.code === 'AGENT_OPT_IN_MISSING' && ctx.askForOriginals) return null;
     return `${at} is refused by policy: ${error.decision.reason}`;
   }
 }

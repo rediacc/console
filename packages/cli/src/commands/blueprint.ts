@@ -8,6 +8,7 @@ import type { BlueprintAsk, BlueprintShowView } from '@rediacc/shared/blueprint'
 import type { ExposureState } from '@rediacc/shared/exposure';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { appForAi } from '../services/ai/app-view.js';
 import { listApps, offeredApp, showApp } from '../services/blueprint/catalogue.js';
 import { installBlueprint } from '../services/blueprint/install.js';
 import { plainAnswers } from '../services/blueprint/install-plan.js';
@@ -131,7 +132,8 @@ function showLines(view: BlueprintShowView): string[] {
 function printShow(word: string): void {
   const view = showApp(word);
   const format = getOutputFormat();
-  if (isMachineReadable(format)) outputService.print(view, format);
+  if (isAiAsking()) outputService.print(appForAi(view), format);
+  else if (isMachineReadable(format)) outputService.print(view, format);
   else for (const line of showLines(view)) outputService.report(line);
 }
 

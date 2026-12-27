@@ -108,6 +108,11 @@ it('hands the page each question with its words, and no value for a secret one',
   expect(layout.asks).toEqual([
     { field: 'answer-site_title', label: ASKS[0]?.label, default: 'My site' },
     { field: 'secret-smtp', label: ASKS[1]?.label },
-    expect.objectContaining({ field: 'answer-reach', default: expect.any(String) }),
+    expect.objectContaining({
+      // The package of WordPress proposes everybody, which only the person chooses: nothing is chosen already.
+      ...{ field: 'answer-reach', label: 'Who will use this app?' },
+      choices: expect.arrayContaining(['Everybody on the internet']),
+      hints: [expect.stringContaining('nobody can reach the app')],
+    }),
   ]);
 });

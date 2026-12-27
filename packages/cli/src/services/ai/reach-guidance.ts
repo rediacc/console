@@ -38,6 +38,10 @@ const BREAKS: Readonly<Record<Breakable, string>> = {
   webhooks: 'Messages from other services do not arrive with a sign-in.',
 };
 
+/** Until a command changes who reaches an app (AN15 of agent/plans/PLAN-apps-on-the-internet.md), which takes this out. */
+const STARTS_CLOSED =
+  'At first nobody can reach the app. For now it can only be opened to everybody on the internet, in a second step.';
+
 /** The question for one app. */
 export function reachAsk({ proposes, breaks = [] }: AppReach = DEFAULT_REACH): FormAsk {
   const states = Object.keys(ANSWERS) as ExposureState[];
@@ -45,7 +49,7 @@ export function reachAsk({ proposes, breaks = [] }: AppReach = DEFAULT_REACH): F
   return {
     id: REACH_ID,
     label: 'Who will use this app?',
-    ...(breaks.length > 0 ? { hints: breaks.map((one) => BREAKS[one]) } : {}),
+    hints: [STARTS_CLOSED, ...breaks.map((one) => BREAKS[one])],
     choices: ordered.map((state) => ANSWERS[state]),
     ...(proposes === 'public' ? {} : { default: ANSWERS[proposes] }),
   };

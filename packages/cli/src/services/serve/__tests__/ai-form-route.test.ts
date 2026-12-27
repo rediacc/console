@@ -72,7 +72,9 @@ vi.mock('../ai-approval.js', async (importOriginal) => {
 
 import { AiApprovalLedger } from '../../ai/approvals.js';
 import { AiConversationStore } from '../../ai/autonomy.js';
+import { formBlueprints } from '../../ai/form-blueprints.js';
 import { AiFormLedger } from '../../ai/form-ledger.js';
+import { checkAskForm } from '../../ai/form-tool.js';
 import { type GuardCall, NO_CONVERSATION_FACTS } from '../../ai/guards/pipeline.js';
 import { AI_STATE_MOVED, stateDigest } from '../../ai/guards/state.js';
 import { AI_FIELD_NOT_ATTESTED } from '../ai-request-schemas.js';
@@ -755,6 +757,75 @@ describe('the relay check of a sealed form submit', () => {
       expect(proofs).toEqual([{ sealed: true, approved }]);
     }
   );
+
+  it('the answer to a secret question of an app reaches the install beside the command, and only with the passkey', async () => {
+    const APP = 'uptime-kuma';
+    vi.spyOn(formBlueprints, 'offered').mockReturnValue([APP]);
+    vi.spyOn(formBlueprints, 'asksOf').mockImplementation((name) =>
+      name === APP
+        ? [
+            { id: 'title', label: 'What is the title?' },
+            { id: 'smtp', label: 'What is the mail password?', secret: true },
+          ]
+        : undefined
+    );
+    const values = { app: APP, machine: 'm1', repo: 'status' };
+    const install = { pathKey: 'blueprint install', positionals: { app: APP } };
+    const params = { machine: 'm1', repo: 'status', 'answer-title': 'Up?', 'secret-smtp': MASKED };
+    const submitted = async (conversationId: string, tap: string | null) => {
+      const { client, before } = await sealedSession();
+      const model = new MockLanguageModelV4({
+        doStream: [
+          step([{ type: 'text-start', id: 't' }, { type: 'text-end', id: 't' }, finish('stop')]),
+        ],
+      });
+      // A new app is an original, which this organization lets the assistant make.
+      const defaults = { commands: { allow: ['*'] }, allowGrandRepos: true };
+      const config = { ...fleetConfig(), ai: AI, policy: { version: 1 as const, defaults } };
+      const hono = app(config, model, before);
+      const form = { title: 'Status', commands: [{ pathKey: install.pathKey, values }] };
+      const body = {
+        ...asked(form, 'call-1', conversationId),
+        commands: [{ ...install, params }],
+        secrets: [{ command: 0, field: 'secret-smtp', value: SENTINEL }],
+      };
+      // What the account server reads decides already that the passkey is asked for.
+      const summary = await aiSummaryOf(AI_SEALED_ROUTES.form, body, getCommand, RELAY_STEP_KEY);
+      expect(summary).toMatchObject({ commands: [{ tier: 'tap' }] });
+      const opened = await submitSealed(hono, client, body, [tap]);
+      const answer = (await new Response(opened.body).json()) as Record<string, unknown>;
+      await chatEvents(hono, {
+        conversationId,
+        messages: [{ role: 'user', content: 'a page that shows whether my site is up' }],
+        resume: { calls: [{ toolCallId: 'call-1', tool: ASK_FORM, input: {} }] },
+      });
+      return answer.commands as { state: string; why?: string }[];
+    };
+
+    // The form is the question whether the app may be made: it shows in the person's own chat, where the policy lets it.
+    const asks = (over: object) =>
+      checkAskForm(
+        { principal: PRINCIPAL, config: fleetConfig(), knowsAsks: true, ...over },
+        { title: 'Status', commands: [{ pathKey: install.pathKey, values }] }
+      );
+    const defaults = { commands: { allow: ['*'] }, allowGrandRepos: true };
+    const open = { ...fleetConfig(), policy: { version: 1 as const, defaults } };
+    expect(await asks({ config: open, askForOriginals: true })).toEqual([]);
+    expect((await asks({ config: open })).join()).toContain('no grand-repo opt-in');
+    expect((await asks({ askForOriginals: true })).join()).toContain('does not allow');
+
+    expect(await submitted('conv-install-click', null)).toEqual([
+      { state: 'refused', why: expect.stringContaining('needs the passkey') },
+    ]);
+    expect(proofs).toEqual([]);
+
+    expect(await submitted('conv-install-tap', 'passkey')).toEqual([{ state: 'approved' }]);
+    expect(proofs).toEqual([{ sealed: true, approved: true, secrets: { smtp: SENTINEL } }]);
+    // Neither the command nor its record holds the value or the field it was typed into.
+    expect(audited.some(({ commandPath }) => commandPath === 'blueprint install')).toBe(true);
+    expect(JSON.stringify(audited)).not.toMatch(new RegExp(`${SENTINEL}|secret-smtp`));
+    vi.restoreAllMocks();
+  });
 });
 
 const USAGE = {

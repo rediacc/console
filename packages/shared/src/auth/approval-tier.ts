@@ -9,7 +9,8 @@
  *      counts as an original. A command that names no repository at all takes the row's tier for originals too, since its
  *      row has one tier only;
  *   3. a condition of the row that holds replaces that tier (`permitKind.when`);
- *   4. an option that raises the level of the run raises the tier, never lowers it.
+ *   4. an option that raises the level of the run raises the tier, never lowers it;
+ *   5. the answer to a secret question of an app asks for the passkey.
  *
  * WHO KNOWS THE REPOSITORY. Only a place that holds the config can tell a copy from an original: `shop:latest` may be the
  * original itself. The account server sees names alone, so it passes on the tier the browser worked out and the executor,
@@ -29,6 +30,7 @@ import type {
 } from '../cli-contract/types.js';
 import { type FirstLoginEntry, isFirstLogin } from './first-login.js';
 import { isPreviewRun } from './preview-run.js';
+import { bringsSecretAnswer } from './secret-answer.js';
 
 const TIER_RANK: Record<ApprovalTier, number> = { none: 0, click: 1, tap: 2 };
 const CLASS_RANK: Record<ReversibilityClass, number> = { R: 0, U: 1, X: 2 };
@@ -108,5 +110,8 @@ export function approvalOf(entry: TierEntry, run: RunFacts): Approval {
     when && met.has(when.condition)
       ? { tier: when.tier, class: row.class, severity, because: [when.condition] }
       : { tier: tierFor(row.permitKind, run.repo), class: row.class, severity, because: ['row'] };
-  return (row.optionLevels ?? []).reduce((so, level) => raised(so, level, run), own);
+  const asked = (row.optionLevels ?? []).reduce((so, level) => raised(so, level, run), own);
+  return bringsSecretAnswer(run.params)
+    ? { ...asked, tier: 'tap', because: [...asked.because, 'secret-answer'] }
+    : asked;
 }

@@ -66,10 +66,11 @@ describe('the question', () => {
 
   it('says what a sign-in breaks, where it breaks something', () => {
     expect(question('gitlab')?.hints).toEqual([
+      expect.stringContaining('nobody can reach the app'),
       ...['Phone apps do not work with a sign-in.', 'Git does not work with a sign-in.'],
     ]);
     expect(question('gitlab')?.label).toBe('Who will use this app?');
-    expect(question('uptime-kuma')).not.toHaveProperty('hints');
+    expect(question('uptime-kuma')?.hints).toHaveLength(1);
     expect(question('uptime-kuma')?.label).toBe('Who will use this app?');
   });
 
@@ -104,7 +105,7 @@ describe('the question', () => {
       breaks: ['phone apps', 'git', 'webhooks'],
     });
     for (const text of [label, ...hints]) expect(text.length).toBeLessThanOrEqual(120);
-    expect(hints).toHaveLength(3);
+    expect(hints).toHaveLength(4);
     for (const choice of choices) expect(choice.length).toBeLessThanOrEqual(60);
   });
 });

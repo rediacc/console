@@ -1,6 +1,7 @@
 /** The one rule for click or passkey, on rows of its own. That every command follows it stands beside the signed table. */
 import { describe, expect, it } from 'vitest';
-import type { ContractReversibility } from '../../cli-contract/types.js';
+import { getCommand } from '../../cli-contract/index.js';
+import type { ContractCommand, ContractReversibility } from '../../cli-contract/types.js';
 import { approvalOf, type RunFacts, satisfies, type TierEntry } from '../approval-tier.js';
 
 const rowOf = (over: Partial<NonNullable<TierEntry['reversibility']>> = {}) => ({
@@ -110,4 +111,18 @@ it('a proof is enough when it is at least as strong', () => {
   expect(satisfies('click', 'click')).toBe(true);
   expect(satisfies('click', 'tap')).toBe(false);
   expect(satisfies('none', 'click')).toBe(false);
+});
+
+describe('the answer to a secret question of an app', () => {
+  const entry = getCommand('blueprint install') as ContractCommand;
+  const tierOf = (params: Record<string, unknown>) => approvalOf(entry, { params, repo: 'none' });
+
+  it('asks for the passkey, a masked one too, and an install without one takes a click', () => {
+    expect(tierOf({ machine: 'web1', 'answer-title': 'x' }).tier).toBe('click');
+    expect(tierOf({ machine: 'web1', 'secret-smtp': '' }).tier).toBe('click');
+    expect(tierOf({ machine: 'web1', 'secret-smtp': '***' })).toMatchObject({
+      tier: 'tap',
+      because: expect.arrayContaining(['secret-answer']),
+    });
+  });
 });

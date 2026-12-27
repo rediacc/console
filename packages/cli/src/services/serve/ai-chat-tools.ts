@@ -528,6 +528,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
       principal: handle.principal,
       config: currentRunConfig(handle.config),
       agentGrant: handle.overrides,
+      ...(handle.grantId === '' ? { askForOriginals: true as const } : {}),
       authorize: host.deps.authorize,
       ...(host.facts ? { facts: host.facts } : {}),
       ...(host.knowsAsks ? { knowsAsks: true } : {}),

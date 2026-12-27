@@ -40,7 +40,12 @@ import {
   isSecretField,
   maskedFormCommand,
 } from '@rediacc/shared/ai/form';
-import { isStepUpMethod, STEP_UP_METHODS, type StepUpMethod } from '@rediacc/shared/auth';
+import {
+  bringsSecretAnswer,
+  isStepUpMethod,
+  STEP_UP_METHODS,
+  type StepUpMethod,
+} from '@rediacc/shared/auth';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
@@ -384,6 +389,19 @@ function foreignField(
   return stray && `${stray} is not a secret field of "rdc ${entry.pathKey}"`;
 }
 
+/**
+ * Why a command that brings the answer to a secret question of an app cannot go on without the passkey. The command that
+ * runs carries no secret field any more, so its own judgement could not tell.
+ */
+function passkeyMissing(
+  { body }: SubmitContext,
+  index: number,
+  { params }: AiApprovalCommand
+): string | undefined {
+  if (!bringsSecretAnswer(params) || isStepUpMethod(body.stepUpMethod[index])) return undefined;
+  return 'the answer to a secret question of an app needs the passkey';
+}
+
 /** How one submitted command is answered: settled now, or approved for the resume. */
 async function planCommand(
   sc: SubmitContext,
@@ -405,7 +423,10 @@ async function planCommand(
   const missing = missingFields(entry, masked);
   if (missing.length > 0)
     return notRun(`needs ${missing.join(', ')} to run; the field was left empty`);
-  const why = problems.length > 0 ? problems.join('; ') : installRefusal(asked, masked, typed);
+  const why =
+    problems.join('; ') ||
+    installRefusal(asked, masked, typed) ||
+    passkeyMissing(sc, index, masked);
   if (why) return refuse(why);
   // From here on the command is the one that runs: judged, approved and hashed without the fields of an app's questions.
   const run = commandToRun(masked);
@@ -507,6 +528,8 @@ const checkContext = (
   authorize: deps.authorize,
   // A form with questions was shown only to a page that draws them.
   knowsAsks: true,
+  // The person submitted it: the step-up of each command is judged below, and the policy here.
+  askForOriginals: true,
 });
 
 /** Every command of a submit, judged in form order against the D2 recheck of its final values. */
