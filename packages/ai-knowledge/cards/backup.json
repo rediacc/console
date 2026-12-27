@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
     }
   },
   "backup check": {
@@ -290,9 +290,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
     }
   },
   "backup schedule": {
@@ -316,9 +316,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
     }
   },
   "backup snapshot": {
@@ -368,9 +368,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "669a745f766b5b0160647c563decae3efdf493cf8013e7e401dd3174fdfa7320"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
     }
   },
   "backup strategy bind": {
@@ -394,9 +394,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
     }
   },
   "backup strategy list": {
@@ -420,9 +420,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
     }
   },
   "backup strategy remove": {
@@ -446,9 +446,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
     }
   },
   "backup strategy set": {
@@ -472,9 +472,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
     }
   },
   "backup strategy show": {
@@ -498,9 +498,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
     }
   },
   "backup strategy unbind": {
@@ -524,9 +524,9 @@
       }
     ],
     "review": {
-      "by": "ck-restamp",
-      "at": "2026-12-25",
-      "sourceHash": "0746665641cd4cc550dcc1e73e0c1bb375b50a4634cf24dc15d0f846e095c540"
+      "by": "one-store-1227",
+      "at": "2026-12-27",
+      "sourceHash": "baf418f680cbf965780ca5e19bf183c3db7b02cab429e5f013189659b3965b05"
     }
   },
   "backup toc-key sync": {
