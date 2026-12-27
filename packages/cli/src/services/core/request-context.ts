@@ -405,6 +405,17 @@ export function setExitCode(code: number): void {
   else process.exitCode = code;
 }
 
+/** Runs work that is not the command's own, such as the steps an earlier job owes, and leaves the exit status as it was. */
+export async function keepingExitCode<T>(run: () => Promise<T>): Promise<T> {
+  const holder: { exitCode?: number | string | null } = storage.getStore() ?? process;
+  const { exitCode } = holder;
+  try {
+    return await run();
+  } finally {
+    holder.exitCode = exitCode;
+  }
+}
+
 /**
  * The nonzero exit status the running command has set so far (setExitCode), or
  * undefined while it would still exit 0. Inside a dispatch only the request's own

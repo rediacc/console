@@ -422,7 +422,7 @@
     "questions": [
       "which deleted repositories can come back",
       "list deleted apps",
-      "until when is my deleted app kept",
+      "until when is a deleted app kept",
       "what is still kept after a delete",
       "how much space do deleted repos take"
     ],
@@ -973,7 +973,7 @@
     "notFor": [],
     "questions": [
       "give the app its own port number",
-      "why is my app on another port",
+      "why is an app on another port",
       "move the app back to its real port",
       "use the port from the label",
       "the database is served at the wrong port"
@@ -1565,8 +1565,8 @@
     "questions": [
       "bring back a deleted repository",
       "undo a repository delete",
-      "I deleted the wrong app",
-      "recover the repo I removed yesterday",
+      "the wrong app was deleted",
+      "recover a repo that was removed yesterday",
       "undelete an app",
       "get the deleted app back"
     ],

@@ -3577,7 +3577,7 @@
         "until when is a deleted app kept",
         "which deleted repositories can come back",
         "list deleted apps",
-        "until when is my deleted app kept",
+        "until when is a deleted app kept",
         "what is still kept after a delete"
       ]
     },
@@ -4024,7 +4024,7 @@
         "give an app its own port",
         "an app is served at another port",
         "give the app its own port number",
-        "why is my app on another port",
+        "why is an app on another port",
         "move the app back to its real port",
         "use the port from the label"
       ]
@@ -4602,8 +4602,8 @@
         "bring back a deleted app",
         "bring back a deleted repository",
         "undo a repository delete",
-        "I deleted the wrong app",
-        "recover the repo I removed yesterday",
+        "the wrong app was deleted",
+        "recover a repo that was removed yesterday",
         "get the deleted app back"
       ]
     },

@@ -1709,7 +1709,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
+        "sourceHash": "09e597a0577bbd3341a79552b5bbfe01fdc824efbd33a999a54a54ff21e9ecb7"
       },
       "sourcesHash": "8c0175342435bee8312906774d5596bc7e2914a3d1eb3327ac5c5e05c43a521c"
     },
@@ -1736,7 +1736,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
+        "sourceHash": "09e597a0577bbd3341a79552b5bbfe01fdc824efbd33a999a54a54ff21e9ecb7"
       },
       "sourcesHash": "8894feec417a6c21a7d144df1957910fa3f46c9b90bde3a9dca84f9fc0b86a8c"
     },
@@ -1763,7 +1763,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
+        "sourceHash": "09e597a0577bbd3341a79552b5bbfe01fdc824efbd33a999a54a54ff21e9ecb7"
       },
       "sourcesHash": "a42d37f5244eb23e2462bdf47f01a57241baa96208e772f49173bc78a35dd24e"
     },
@@ -1790,7 +1790,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
+        "sourceHash": "09e597a0577bbd3341a79552b5bbfe01fdc824efbd33a999a54a54ff21e9ecb7"
       },
       "sourcesHash": "c4d0318b12403cc546e0e887ec02f8239298af63646e7afb83385eafd8b6bc27"
     },
@@ -1817,7 +1817,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
+        "sourceHash": "09e597a0577bbd3341a79552b5bbfe01fdc824efbd33a999a54a54ff21e9ecb7"
       },
       "sourcesHash": "faa46d49b6e67bee1d623fb5c8bca1e5b3973c50971c09c3df3d4e94d33dbb1c"
     },
@@ -1844,7 +1844,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
+        "sourceHash": "09e597a0577bbd3341a79552b5bbfe01fdc824efbd33a999a54a54ff21e9ecb7"
       },
       "sourcesHash": "ed90356e912665e712812537f020ed90e3b3822d9bf3f25782b8da8c6868cef5"
     },
@@ -1871,7 +1871,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "9769b597e76f478e6465a5b620002e4df55f73bde94fc2ea48f2e55ac1509c22"
+        "sourceHash": "09e597a0577bbd3341a79552b5bbfe01fdc824efbd33a999a54a54ff21e9ecb7"
       },
       "sourcesHash": "e2ee500e070127fffd68d364cd7b8e61cdf5f88456cd2e444cc8122be5d52780"
     },
@@ -2171,9 +2171,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "2a54e39296dc3a643be34a809c65451fb70986336561603b77b8cde7495587df"
+        "sourceHash": "d96ecb3237637b07932492d1047788e186c7b2c2002742f57b76693845df6276"
       },
-      "sourcesHash": "71d28f327c341a3739cbfb0a8588f9c88895740336bb79666d1cd1fa5d26abd3"
+      "sourcesHash": "b9fb290a13bc862b33aaf02a711d0ace616541e830d5f491ce905ae93254fe0b"
     },
     "machine infra push": {
       "purpose": "Pushes the infrastructure configuration to a machine.",
@@ -2360,7 +2360,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
+        "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
       },
       "sourcesHash": "4790b65041f20fbe005b7a9ecdbd9dd6f14b1e46c22aac667fdd068440f6e2e2"
     },
@@ -2446,7 +2446,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
+        "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
       },
       "sourcesHash": "a3405f70f60852d698e0ea12441bae81295c20969342e79d3d8c52fdfb4df17e"
     },
@@ -2532,7 +2532,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
+        "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
       },
       "sourcesHash": "c0508fdcab4d068cd515338c7d3da8b4b40c5feb00087b2f5b8163542c7c1c68"
     },
@@ -2559,7 +2559,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
+        "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
       },
       "sourcesHash": "5d9d8f79ae19d53e2ca4169b357d7336e2843b1f7df68295dfe13846976d8c08"
     },
@@ -3164,7 +3164,7 @@
       "questions": [
         "which deleted repositories can come back",
         "list deleted apps",
-        "until when is my deleted app kept",
+        "until when is a deleted app kept",
         "what is still kept after a delete",
         "how much space do deleted repos take"
       ],
@@ -3736,7 +3736,7 @@
       "notFor": [],
       "questions": [
         "give the app its own port number",
-        "why is my app on another port",
+        "why is an app on another port",
         "move the app back to its real port",
         "use the port from the label",
         "the database is served at the wrong port"
@@ -4350,8 +4350,8 @@
       "questions": [
         "bring back a deleted repository",
         "undo a repository delete",
-        "I deleted the wrong app",
-        "recover the repo I removed yesterday",
+        "the wrong app was deleted",
+        "recover a repo that was removed yesterday",
         "undelete an app",
         "get the deleted app back"
       ],

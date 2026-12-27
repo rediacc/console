@@ -233,7 +233,7 @@
     "review": {
       "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "2a54e39296dc3a643be34a809c65451fb70986336561603b77b8cde7495587df"
+      "sourceHash": "d96ecb3237637b07932492d1047788e186c7b2c2002742f57b76693845df6276"
     }
   },
   "machine infra push": {
@@ -415,7 +415,7 @@
     "review": {
       "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
+      "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
     }
   },
   "machine provision": {
@@ -498,7 +498,7 @@
     "review": {
       "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
+      "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
     }
   },
   "machine repair": {
@@ -581,7 +581,7 @@
     "review": {
       "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
+      "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
     }
   },
   "machine setup": {
@@ -607,7 +607,7 @@
     "review": {
       "by": "re-review-1227",
       "at": "2026-12-27",
-      "sourceHash": "c1b5869592f3a626875d4be4be26500533c6b9264732c004ef17c7c62dd7bcd4"
+      "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
     }
   },
   "machine status": {

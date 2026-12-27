@@ -32,7 +32,7 @@ import { t } from '../../i18n/index.js';
 import { personIsHere } from '../../utils/person-here.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { uncut } from '../core/closed-output.js';
-import { currentRequestContext, writeStderr } from '../core/request-context.js';
+import { currentRequestContext, keepingExitCode, writeStderr } from '../core/request-context.js';
 import type { ConnectLimit } from '../machine/machine-connection.js';
 import { formatAge } from './duration.js';
 import { openEndOf } from './open-end.js';
@@ -591,9 +591,7 @@ async function settleNotice(current: NonNullable<typeof active>): Promise<void> 
   if (current.deps.interactive ?? Boolean(process.stderr.isTTY)) {
     // The steps belong to an earlier change, so a reading command they ride on does not cut them.
     // Nor does one that fails say anything about the command.
-    const { exitCode } = process;
-    unsaid = await uncut(() => runNoticeSteps(current.deps));
-    process.exitCode = exitCode;
+    unsaid = await keepingExitCode(() => uncut(() => runNoticeSteps(current.deps)));
   }
   printFinishedNotices(current.deps, unsaid);
 }

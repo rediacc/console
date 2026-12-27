@@ -1011,6 +1011,11 @@ const PRODUCT_NAMES = [
   'Homebrew',
 ];
 /**
+ * The names under which the law itself goes in a language, each in use in the shipped catalogs: RGPD in Spanish, French and
+ * Portuguese, DSGVO in German, AVG in Dutch, RODO in Polish, BDAR in Lithuanian, VDAR in Latvian. Any of them carries the name.
+ */
+const SAME_NAME: Record<string, string> = { GDPR: 'GDPR|RGPD|DSGVO|AVG|RODO|BDAR|VDAR' };
+/**
  * Every name is written in Latin letters, so only a Latin letter, a digit, `_` or `-` beside it makes another word of it.
  * Japanese, Chinese, Korean and Thai write a particle straight against the name ("Rediaccが"): with any letter as the
  * border the name counted as dropped there, and a name that English does not carry was not seen.
@@ -1020,7 +1025,7 @@ const PRODUCT_NAME_RES = PRODUCT_NAMES.map(
     [
       name,
       new RegExp(
-        `(?<![\\p{Script=Latin}\\p{N}_-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{Script=Latin}\\p{N}_-])`,
+        `(?<![\\p{Script=Latin}\\p{N}_-])(?:${SAME_NAME[name] ?? name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?![\\p{Script=Latin}\\p{N}_-])`,
         'u'
       ),
     ] as const
@@ -1317,6 +1322,7 @@ const FACT_EN: Flat = {
   'newsletter.description': `Get new posts about {{topic}} from Rediacc. Details at ${WK_SITE_ORIGIN}/blog.`,
   'pricing.price': 'From $29 per month, billed by Rediacc',
   'docs.command': 'Run `rdc repo up` to start the repository on Docker.',
+  'legal.law': 'Terms under GDPR Article 28 for customers of Rediacc',
 };
 const FACT_EN_HASH = flattenAndHash(FACT_EN);
 
@@ -1362,6 +1368,20 @@ const FACT_CONTROLS: { name: string; key: string; was: string; now: string; pass
     was: 'A partir de $29 por mês, faturado pela Rediacc',
     now: 'Desde $29 por mês, faturação pela Rediacc',
     pass: true,
+  },
+  {
+    name: 'a French rewording that names the law RGPD, as French does, passes',
+    key: 'legal.law',
+    was: 'Traitement selon le RGPD, article 28, pour les clients de Rediacc',
+    now: 'Accord selon le RGPD, article 28, pour les clients de Rediacc',
+    pass: true,
+  },
+  {
+    name: 'CONTROL: a rewrite that drops the law is RED',
+    key: 'legal.law',
+    was: 'Traitement selon le RGPD, article 28, pour les clients de Rediacc',
+    now: 'Accord selon la loi, article 28, pour les clients de Rediacc',
+    pass: false,
   },
   {
     name: 'CONTROL: a rewrite that renames the {{topic}} placeholder is RED',
