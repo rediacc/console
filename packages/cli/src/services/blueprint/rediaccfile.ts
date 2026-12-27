@@ -29,6 +29,8 @@ export interface RediaccfileParts {
   secrets: string[];
   /** The programs that run with the app. */
   services: string[];
+  /** Those among them that do not run in a copy. */
+  resting: string[];
   steps: (MachineStep | InstallerStep)[];
   /** The time limits of all health checks together, with a minute to spare. */
   startSeconds: number;
@@ -113,11 +115,15 @@ info() {
   renet compose -- ps
 }`;
 
-const health = (services: string[]): string => `health() {
-  local services=(${quoted(services)})
+const health = (services: string[], resting: string[]): string => `health() {
+  local services=(${quoted(services)}) resting=" ${resting.join(' ')} "
   local service state level=0
   for service in "\${services[@]}"; do
     state=$(docker ps --filter "label=rediacc.service_name=\${service}" --format '{{.Status}}')
+    if [[ -z "$state" && "\${REDIACC_PARKED:-}" == 1 && "$resting" == *" \${service} "* ]]; then
+      echo "\${service}: rests in this copy"
+      continue
+    fi
     case "$state" in
       *'(unhealthy)'*) level=2 ;;
       *'(health: starting)'*) [[ $level -eq 2 ]] || level=75 ;;
@@ -181,7 +187,7 @@ export function composeRediaccfile(parts: RediaccfileParts): string {
       .map((entry) => `  ${entry}`)
       .join('\n')}\n}`,
     DOWN_AND_INFO,
-    health(parts.services),
+    health(parts.services, parts.resting),
   ];
   return `#!/bin/bash
 # rediacc:timeout up=${upMinutes(parts)}m

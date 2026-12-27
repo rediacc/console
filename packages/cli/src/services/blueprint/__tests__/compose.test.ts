@@ -362,7 +362,7 @@ describe('the Rediaccfile at work', () => {
       'renet',
       'printf "%s|" "$@" >> "$LOG"; echo >> "$LOG"\nif [[ -n "$FAIL" && "$*" == *"$FAIL"* ]]; then cat .env; exit 1; fi\nif [[ "$*" == *" exec "* || "$*" == *" run "* ]]; then cat .env; fi'
     );
-    program('docker', 'echo "$STATUS"');
+    program('docker', '[[ -n "$ABSENT" && "$*" == *"=$ABSENT "* ]] || echo "$STATUS"');
     writeFileSync(path.join(repo, 'Rediaccfile'), rediaccfile);
     const log = path.join(root, 'calls');
     const run = (name: string, env: Record<string, string> = {}) => {
@@ -370,7 +370,14 @@ describe('the Rediaccfile at work', () => {
       const result = spawnSync('bash', ['-c', `source ./Rediaccfile && ${name}`], {
         cwd: repo,
         encoding: 'utf8',
-        env: { PATH: `${bin}:${process.env.PATH}`, LOG: log, FAIL: '', STATUS: '', ...env },
+        env: {
+          PATH: `${bin}:${process.env.PATH}`,
+          LOG: log,
+          FAIL: '',
+          STATUS: '',
+          ABSENT: '',
+          ...env,
+        },
       });
       return {
         code: result.status,
@@ -469,6 +476,33 @@ describe('the Rediaccfile at work', () => {
   ])('reports "%s" as %i', (status, code) => {
     const { run } = repository(compose(webSource(), webInput).rediaccfile);
     expect(run('health', { STATUS: status }).code).toBe(code);
+  });
+
+  describe('a timer in a copy', () => {
+    const timed = GOLDEN.timer();
+    const [timer] = Object.entries(parse(timed.compose).services as Record<string, ComposeService>)
+      .filter(([, service]) => service.labels?.['rediacc.park'] === 'scheduler')
+      .map(([name]) => name);
+    const health = (env: Record<string, string>) =>
+      repository(timed.rediaccfile).run('health', env);
+    const UP = 'Up 2 minutes (healthy)';
+
+    it('rests while the engine holds the workers back, and that is no error', () => {
+      expect(timer).toBeDefined();
+      const copy = health({ STATUS: UP, ABSENT: timer, REDIACC_PARKED: '1' });
+      expect(copy.code).toBe(0);
+      expect(copy.output).toContain(`${timer}: rests in this copy`);
+    });
+
+    it('is an error when it runs and is unhealthy, and so is another missing program', () => {
+      const parked = { REDIACC_PARKED: '1' };
+      expect(health({ STATUS: 'Up 2 minutes (unhealthy)', ...parked }).code).toBe(2);
+      expect(health({ STATUS: '', ...parked }).code).toBe(2);
+    });
+
+    it('is missed in the original', () => {
+      expect(health({ STATUS: UP, ABSENT: timer }).code).toBe(2);
+    });
   });
 });
 

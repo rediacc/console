@@ -413,7 +413,8 @@ describe('a question that sounds like a secret', () => {
     { id: 'token_count' },
     { id: 'code', label: 'Which password does the mailbox have?' },
     { id: 'code', label: 'The access token of the provider' },
-  ])('$id "$label" is refused unless it is marked secret', (ask) => {
+    { id: 'code', label: 'Paste the API-key of the provider' },
+  ])('%j is refused unless it is marked secret', (ask) => {
     expect(asked(ask)).toEqual([
       `The question "${ask.id}" asks for a password, a token or a key and is not marked secret.`,
     ]);

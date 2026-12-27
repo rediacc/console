@@ -12,6 +12,9 @@ import {
   passwordVariable,
 } from './values.js';
 
+/** Marks a program that renet holds back in a copy, whatever its name is. */
+export const PARK_LABEL = 'rediacc.park';
+
 /** The fields of a compose service that a block may set. */
 export interface ComposeService {
   image?: string;
@@ -250,6 +253,8 @@ export function timerBlock(block: BlockOf<'timer'>, whole: Program, ctx: BlockCo
   const timer: ComposeService = {
     entrypoint: ['sh', '-c', literal(TIMER_SCRIPT)],
     command: [String(block.everyMinutes * 60), ...words],
+    // A copy does not run it: it could send mail or change something outside.
+    labels: { [PARK_LABEL]: 'scheduler' },
   };
   return { ...programFragment(whole, ctx, timer), folders: ownFolders(block) };
 }

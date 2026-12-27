@@ -68,6 +68,8 @@ services:
       - "sh"
       - "-c"
       - "trap \"exit 0\" TERM; while :; do sleep \"$$0\" & wait $$!; \"$$@\" || echo \"The command of the timer failed.\" >&2; done"
+    labels:
+      rediacc.park: "scheduler"
   setup:
     image: "wordpress:cli-2.12@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     user: "33:33"

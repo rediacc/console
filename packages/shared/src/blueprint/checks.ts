@@ -157,7 +157,7 @@ const answersFit: Check = (b) => {
 };
 
 const SECRET_WORD =
-  /\b(?:pass(?:word|phrase|code)|secret|token|api key|access key|private key)s?\b/i;
+  /\b(?:pass(?:word|phrase|code)|secret|token|(?:api|access|private)[ -]?key)s?\b/i;
 
 /** The id or the words of the question say that it wants a secret. A name such as `token_count` counts too: a question has to be clear. */
 const soundsSecret = (ask: Blueprint['asks'][number]): boolean =>

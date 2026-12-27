@@ -12,6 +12,7 @@ import {
   type ComposeService,
   type Fragment,
   type KeptFolder,
+  PARK_LABEL,
 } from './blocks.js';
 import {
   composeRediaccfile,
@@ -72,7 +73,7 @@ const SERVICE_FIELDS: ReadonlySet<string> = new Set<keyof ComposeService>([
 const PORT_LISTS: ReadonlySet<string> = new Set(['rediacc.tcp_ports', 'rediacc.udp_ports']);
 
 /** The labels a block may set. renet writes the others itself, turns the service into a program of the host, or takes a routing rule that a fork cannot have. */
-const LABELS: ReadonlySet<string> = new Set(['rediacc.service_port', ...PORT_LISTS]);
+const LABELS: ReadonlySet<string> = new Set(['rediacc.service_port', PARK_LABEL, ...PORT_LISTS]);
 
 const OWN_VOLUME =
   /^\.\/(?:data|files)(?:\/[A-Za-z0-9][A-Za-z0-9._-]*)+:\/[A-Za-z0-9._/-]+(?::ro)?$/;
@@ -209,6 +210,7 @@ export function composeBlueprint(
       passwords,
       secrets: secrets.map((secret) => secret.variable),
       services: Object.keys(services).filter((name) => !services[name].profiles),
+      resting: Object.keys(services).filter((name) => services[name].labels?.[PARK_LABEL]),
       steps,
       startSeconds: startSeconds(services),
     }),
