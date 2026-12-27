@@ -238,6 +238,13 @@ function withheldOptionProblem(input: AskFormInput, index: number): string | nul
 }
 
 /**
+ * Where a backup can go. The executor does not know the plan, so the hint names the tool that shows it: the Free plan has
+ * no hosted storage, and a strategy for it would back up nothing (docs/en/limits-backups.md).
+ */
+const STORE_HINT =
+  'The destination "hosted" is the Rediacc backup store, which the Free plan does not have: call backup_usage first. With a quota of 0 the person needs an own S3 or R2 store, registered in the portal; its id goes into target';
+
+/**
  * Why a new backup strategy is refused for what it leaves out. The command saves one without a schedule
  * or a destination, and a deploy then skips it: no backup is made and nothing says so.
  */
@@ -252,7 +259,7 @@ function idleStrategyProblem(
   if (String(values.strategy ?? '') in known) return null;
   const missing = ['cron', 'destination'].filter((name) => !values[name]);
   return missing.length > 0
-    ? `command ${index + 1} (${pathKey}) needs ${missing.join(' and ')} for a new strategy: without it no backup is ever made. The destination "hosted" is the Rediacc backup store`
+    ? `command ${index + 1} (${pathKey}) needs ${missing.join(' and ')} for a new strategy: without it no backup is ever made. ${STORE_HINT}`
     : null;
 }
 
