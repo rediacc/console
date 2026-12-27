@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: hu
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Minden konténerben a `SERVICE_IP` a konténer saját címét, a `REDIACC_NETWOR
 | Parancs | Hatás |
 |---------|--------|
 | `rdc repo up` | Szükség esetén csatolja a kötetet, majd futtatja az `up()` függvényt |
-| `rdc repo down` | Futtatja a `down()` függvényt, és leállítja a Docker-démont; az `--unmount` a kötetet is zárolja |
+| `rdc repo down` | Futtatja a `down()` függvényt; az `--unmount` az alkalmazás Dockerét is leállítja, és zárolja a kötetet |
 | `rdc repo fork` | Elkülönített másolatot hoz létre saját GUID-dal és környezettel, amely bármilyen méretnél másodpercek alatt elkészül, mert a változatlan adatokon osztozik az eredetivel |
 | `rdc repo promote <fork>` | Az eredeti adatait a fork adataira cseréli, az azonosságát megtartva; a régi adatok mentési forkként megmaradnak, és az azon futtatott `promote` visszaállítja őket |
 

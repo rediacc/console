@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: pt
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Dentro de cada contentor, o `SERVICE_IP` contém o seu próprio endereço e o `R
 | Comando | Efeito |
 |---------|--------|
 | `rdc repo up` | Monta o volume quando necessário e executa depois o `up()` |
-| `rdc repo down` | Executa o `down()` e pára o daemon Docker; `--unmount` bloqueia também o volume |
+| `rdc repo down` | Executa o `down()`; `--unmount` pára também o Docker da aplicação e bloqueia o volume |
 | `rdc repo fork` | Cria uma cópia isolada com o seu próprio GUID e ambiente, pronta em segundos para qualquer tamanho porque partilha com o original os dados não alterados |
 | `rdc repo promote <fork>` | Substitui os dados do original pelos do fork, mantendo a sua identidade; os dados antigos ficam como um fork de backup, e o `promote` nele reverte |
 

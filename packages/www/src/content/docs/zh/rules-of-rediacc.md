@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: zh
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ down() {
 | 命令 | 作用 |
 |---------|--------|
 | `rdc repo up` | 在需要时挂载卷，然后运行 `up()` |
-| `rdc repo down` | 运行 `down()` 并停止 Docker 守护进程；`--unmount` 还会锁定卷 |
+| `rdc repo down` | 运行 `down()`；`--unmount` 还会停止该应用的 Docker 并锁定卷 |
 | `rdc repo fork` | 创建一个拥有自己 GUID 和环境的隔离副本，因为它与原仓库共享未改动的数据，所以无论大小，几秒内即可就绪 |
 | `rdc repo promote <fork>` | 用分叉的数据替换原仓库的数据，同时保留其标识；旧数据会作为备份分叉保留，对其执行 `promote` 可以还原 |
 

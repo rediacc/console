@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: zh-Hant
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ down() {
 | 指令 | 效果 |
 |---------|--------|
 | `rdc repo up` | 需要時掛載磁碟區，然後執行 `up()` |
-| `rdc repo down` | 執行 `down()` 並停止 Docker 常駐程式；`--unmount` 另外會鎖定磁碟區 |
+| `rdc repo down` | 執行 `down()`；`--unmount` 另外會停止該應用程式的 Docker 並鎖定磁碟區 |
 | `rdc repo fork` | 建立擁有自己 GUID 和環境的隔離副本。因為與原儲存庫共用未變更的資料，無論大小都能在數秒內完成 |
 | `rdc repo promote <fork>` | 用分叉的資料取代原儲存庫的資料，保留其身分；舊資料保留為備份分叉，對它執行 `promote` 可還原 |
 

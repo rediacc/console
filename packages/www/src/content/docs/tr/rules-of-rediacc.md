@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: tr
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Her konteynerin içinde `SERVICE_IP` kendi adresini, `REDIACC_NETWORK_ID` ise de
 | Komut | Etki |
 |---------|--------|
 | `rdc repo up` | Gerektiğinde birimi bağlar, ardından `up()` çalıştırır |
-| `rdc repo down` | `down()` çalıştırır ve Docker daemon'unu durdurur; `--unmount` ayrıca birimi kilitler |
+| `rdc repo down` | `down()` çalıştırır; `--unmount` ayrıca uygulamanın Docker'ını durdurur ve birimi kilitler |
 | `rdc repo fork` | Kendi GUID'i ve ortamıyla yalıtılmış bir kopya oluşturur; değişmeyen veriyi asılla paylaştığı için her boyutta saniyeler içinde hazır olur |
 | `rdc repo promote <fork>` | Aslın verisinin yerine fork'unkini koyar, kimliğini korur; eski veri bir yedek fork olarak kalır ve onun üzerindeki `promote` geri alır |
 

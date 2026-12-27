@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: sl
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ V vsakem vsebniku `SERVICE_IP` vsebuje njegov naslov, `REDIACC_NETWORK_ID` pa id
 | Ukaz | Učinek |
 |---------|--------|
 | `rdc repo up` | Po potrebi priklopi nosilec, nato zažene `up()` |
-| `rdc repo down` | Zažene `down()` in ustavi demona Docker; `--unmount` nosilec še zaklene |
+| `rdc repo down` | Zažene `down()`; `--unmount` ustavi tudi Docker aplikacije in zaklene nosilec |
 | `rdc repo fork` | Ustvari izolirano kopijo z lastnim GUID in okoljem, pripravljeno v nekaj sekundah ne glede na velikost, ker si nespremenjene podatke deli z izvirnikom |
 | `rdc repo promote <fork>` | Podatke izvirnika zamenja s podatki forka in ohrani njegovo identiteto; stari podatki ostanejo kot fork za varnostno kopijo, `promote` na njem pa spremembo razveljavi |
 

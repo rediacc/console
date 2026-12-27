@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: lv
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Katrā konteinerā `SERVICE_IP` satur tā adresi, bet `REDIACC_NETWORK_ID` repoz
 | Komanda | Ietekme |
 |---------|--------|
 | `rdc repo up` | Vajadzības gadījumā piemontē sējumu un izpilda `up()` |
-| `rdc repo down` | Izpilda `down()` un aptur Docker dēmonu; `--unmount` arī aizslēdz sējumu |
+| `rdc repo down` | Izpilda `down()`; `--unmount` arī aptur lietotnes Docker un aizslēdz sējumu |
 | `rdc repo fork` | Izveido izolētu kopiju ar savu GUID un vidi, gatavu dažās sekundēs jebkuram lielumam, jo tā koplieto nemainītos datus ar oriģinālu |
 | `rdc repo promote <fork>` | Aizstāj oriģināla datus ar atzarojuma datiem, saglabājot tā identitāti; vecie dati paliek kā rezerves atzarojums, un `promote` uz tā atgriež iepriekšējo stāvokli |
 

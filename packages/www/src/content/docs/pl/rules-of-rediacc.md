@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: pl
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ W każdym kontenerze `SERVICE_IP` zawiera jego własny adres, a `REDIACC_NETWORK
 | Polecenie | Efekt |
 |---------|--------|
 | `rdc repo up` | W razie potrzeby montuje wolumin, a potem uruchamia `up()` |
-| `rdc repo down` | Uruchamia `down()` i zatrzymuje demona Docker; `--unmount` dodatkowo blokuje wolumin |
+| `rdc repo down` | Uruchamia `down()`; `--unmount` dodatkowo zatrzymuje Docker aplikacji i blokuje wolumin |
 | `rdc repo fork` | Tworzy izolowaną kopię z własnym GUID i środowiskiem, gotową w kilka sekund przy każdym rozmiarze, ponieważ współdzieli niezmienione dane z oryginałem |
 | `rdc repo promote <fork>` | Zastępuje dane oryginału danymi forka, zachowując jego tożsamość; stare dane zostają jako fork zapasowy, a `promote` na nim cofa zmianę |
 

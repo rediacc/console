@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: da
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Inde i hver container indeholder `SERVICE_IP` containerens egen adresse og `REDI
 | Kommando | Virkning |
 |---------|--------|
 | `rdc repo up` | Monterer volumenet ved behov og kører derefter `up()` |
-| `rdc repo down` | Kører `down()` og stopper Docker-daemonen; `--unmount` låser også volumenet |
+| `rdc repo down` | Kører `down()`; `--unmount` stopper også appens Docker og låser volumenet |
 | `rdc repo fork` | Opretter en isoleret kopi med sit eget GUID og miljø, klar på få sekunder uanset størrelsen, fordi den deler uændrede data med originalen |
 | `rdc repo promote <fork>` | Erstatter originalens data med forkens og bevarer dens identitet; de gamle data bevares i en backupfork, og `promote` på den ruller ændringen tilbage |
 

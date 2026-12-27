@@ -58,7 +58,7 @@ Inside every container, `SERVICE_IP` holds its own address and `REDIACC_NETWORK_
 | Command | Effect |
 |---------|--------|
 | `rdc repo up` | Mounts the volume when needed, then runs `up()` |
-| `rdc repo down` | Runs `down()` and stops the Docker daemon; `--unmount` also locks the volume |
+| `rdc repo down` | Runs `down()`; `--unmount` also stops the app's Docker and locks the volume |
 | `rdc repo fork` | Creates an isolated copy with its own GUID and environment, ready in seconds for any size because it shares unchanged data with the original |
 | `rdc repo promote <fork>` | Replaces the original's data with the fork's, keeping its identity; the old data stays as a backup fork, and `promote` on it reverts |
 

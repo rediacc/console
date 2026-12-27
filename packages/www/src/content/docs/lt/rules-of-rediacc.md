@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: lt
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Kiekviename konteineryje `SERVICE_IP` yra jo paties adresas, o `REDIACC_NETWORK_
 | Komanda | Poveikis |
 |---------|--------|
 | `rdc repo up` | Prireikus prijungia tomą, tada vykdo `up()` |
-| `rdc repo down` | Vykdo `down()` ir sustabdo Docker demoną; `--unmount` dar ir užrakina tomą |
+| `rdc repo down` | Vykdo `down()`; `--unmount` dar ir sustabdo programos Docker bei užrakina tomą |
 | `rdc repo fork` | Sukuria izoliuotą kopiją su savo GUID ir aplinka; kad ir koks dydis, ji paruošta per kelias sekundes, nes dalijasi nepakeistais duomenimis su originalu |
 | `rdc repo promote <fork>` | Pakeičia originalo duomenis atšakos duomenimis, išlaikydama jo tapatybę; seni duomenys lieka kaip atsarginė atšaka, o `promote` jai viską grąžina |
 

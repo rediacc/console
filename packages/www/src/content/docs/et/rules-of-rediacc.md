@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: et
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Iga konteineri sees hoiab `SERVICE_IP` selle enda aadressi ja `REDIACC_NETWORK_I
 | Käsk | Mõju |
 |---------|--------|
 | `rdc repo up` | Haagib köite vajaduse korral, seejärel käivitab `up()` |
-| `rdc repo down` | Käivitab `down()` ja peatab Dockeri deemoni; `--unmount` lukustab ka köite |
+| `rdc repo down` | Käivitab `down()`; `--unmount` peatab ka rakenduse Dockeri ja lukustab köite |
 | `rdc repo fork` | Loob eraldatud koopia oma GUID-i ja keskkonnaga, valmis sekunditega igal suurusel, sest see jagab muutmata andmeid originaaliga |
 | `rdc repo promote <fork>` | Asendab originaali andmed hargnemise omadega, säilitades selle identiteedi; vanad andmed jäävad varukoopia hargnemisena ja sellel käsk `promote` pöörab tagasi |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: ko
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ down() {
 | 명령 | 효과 |
 |---------|--------|
 | `rdc repo up` | 필요하면 볼륨을 마운트한 뒤 `up()`을 실행 |
-| `rdc repo down` | `down()`을 실행하고 Docker 데몬을 멈춤. `--unmount`는 볼륨도 잠금 |
+| `rdc repo down` | `down()`을 실행. `--unmount`는 앱의 Docker도 멈추고 볼륨을 잠금 |
 | `rdc repo fork` | 자체 GUID와 환경을 가진 격리된 사본을 생성. 바뀌지 않은 데이터를 원본과 공유하므로 크기와 관계없이 몇 초 만에 준비됨 |
 | `rdc repo promote <fork>` | 원본의 데이터를 포크의 데이터로 교체하고 원본의 ID는 유지. 이전 데이터는 백업 포크로 남으며 그것에 `promote`하면 되돌림 |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: ro
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ down() {
 | Comandă | Efect |
 |---------|--------|
 | `rdc repo up` | Montează volumul când este nevoie, apoi rulează `up()` |
-| `rdc repo down` | Rulează `down()` și oprește daemonul Docker; `--unmount` blochează și volumul |
+| `rdc repo down` | Rulează `down()`; `--unmount` oprește și Docker-ul aplicației și blochează volumul |
 | `rdc repo fork` | Creează o copie izolată, cu propriul GUID și mediu, gata în câteva secunde la orice dimensiune, deoarece împarte datele neschimbate cu originalul |
 | `rdc repo promote <fork>` | Înlocuiește datele originalului cu cele ale forkului, păstrându-i identitatea; datele vechi rămân ca fork de backup, iar `promote` pe acesta revine la ele |
 

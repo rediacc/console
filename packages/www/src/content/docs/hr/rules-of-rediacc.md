@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: hr
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ U svakom spremniku `SERVICE_IP` sadrži njegovu adresu, a `REDIACC_NETWORK_ID` i
 | Naredba | Učinak |
 |---------|--------|
 | `rdc repo up` | Po potrebi montira volumen, a zatim pokreće `up()` |
-| `rdc repo down` | Pokreće `down()` i zaustavlja Docker daemon; `--unmount` uz to zaključava volumen |
+| `rdc repo down` | Pokreće `down()`; `--unmount` uz to zaustavlja Docker aplikacije i zaključava volumen |
 | `rdc repo fork` | Stvara izoliranu kopiju s vlastitim GUID-om i okruženjem, spremnu za nekoliko sekundi bez obzira na veličinu jer nepromijenjene podatke dijeli s izvornikom |
 | `rdc repo promote <fork>` | Zamjenjuje podatke izvornika podacima forka i zadržava identitet izvornika; stari podaci ostaju kao rezervni fork, a `promote` nad njim vraća prijašnje stanje |
 

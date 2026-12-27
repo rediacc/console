@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: cs
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Uvnitř každého kontejneru obsahuje `SERVICE_IP` jeho vlastní adresu a `REDIA
 | Příkaz | Účinek |
 |---------|--------|
 | `rdc repo up` | V případě potřeby připojí svazek a spustí `up()` |
-| `rdc repo down` | Spustí `down()` a zastaví démona Dockeru; `--unmount` navíc svazek uzamkne |
+| `rdc repo down` | Spustí `down()`; `--unmount` navíc zastaví Docker aplikace a svazek uzamkne |
 | `rdc repo fork` | Vytvoří izolovanou kopii s vlastním GUID a prostředím, připravenou během sekund při jakékoli velikosti, protože sdílí nezměněná data s původním repozitářem |
 | `rdc repo promote <fork>` | Nahradí data původního repozitáře daty forku a jeho identitu zachová; stará data zůstanou jako záložní fork a `promote` na něm změnu vrátí |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: ja
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ down() {
 | コマンド | 効果 |
 |---------|--------|
 | `rdc repo up` | 必要に応じてボリュームをマウントし、`up()`を実行します |
-| `rdc repo down` | `down()`を実行し、Dockerデーモンを停止します。`--unmount`でボリュームもロックします |
+| `rdc repo down` | `down()`を実行します。`--unmount`を付けると、アプリのDockerも停止し、ボリュームをロックします |
 | `rdc repo fork` | 独自のGUIDと環境を持つ分離されたコピーを作成します。変更されていないデータを元のリポジトリと共有するため、どんなサイズでも数秒で準備できます |
 | `rdc repo promote <fork>` | オリジナルのデータを、フォークのデータに置き換え、IDは維持します。古いデータはバックアップのフォークとして残り、それに対する`promote`で元に戻せます |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: fi
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Jokaisen kontin sisällä `SERVICE_IP` sisältää kontin oman osoitteen ja `RED
 | Komento | Vaikutus |
 |---------|--------|
 | `rdc repo up` | Liittää taltion tarvittaessa ja ajaa sitten `up()`-funktion |
-| `rdc repo down` | Ajaa `down()`-funktion ja pysäyttää Docker-daemonin; `--unmount` myös lukitsee taltion |
+| `rdc repo down` | Ajaa `down()`-funktion; `--unmount` myös pysäyttää sovelluksen Dockerin ja lukitsee taltion |
 | `rdc repo fork` | Luo eristetyn kopion, jolla on oma GUID ja ympäristö; valmis sekunneissa koosta riippumatta, koska se jakaa muuttumattomat tiedot alkuperäisen kanssa |
 | `rdc repo promote <fork>` | Korvaa alkuperäisen tiedot haarauman tiedoilla ja säilyttää sen identiteetin; vanhat tiedot jäävät varahaaraumaksi, ja sen `promote` palauttaa ne |
 

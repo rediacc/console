@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: sk
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ V každom kontajneri obsahuje `SERVICE_IP` jeho vlastnú adresu a `REDIACC_NETWO
 | Príkaz | Účinok |
 |---------|--------|
 | `rdc repo up` | V prípade potreby pripojí zväzok a potom spustí `up()` |
-| `rdc repo down` | Spustí `down()` a zastaví démona Docker; `--unmount` navyše zväzok uzamkne |
+| `rdc repo down` | Spustí `down()`; `--unmount` navyše zastaví Docker aplikácie a zväzok uzamkne |
 | `rdc repo fork` | Vytvorí izolovanú kópiu s vlastným GUID a prostredím, hotovú za sekundy pri akejkoľvek veľkosti, pretože zdieľa nezmenené údaje s originálom |
 | `rdc repo promote <fork>` | Nahradí údaje originálu údajmi forku a zachová jeho identitu; staré údaje zostanú ako záložný fork a `promote` na ňom zmenu vráti |
 

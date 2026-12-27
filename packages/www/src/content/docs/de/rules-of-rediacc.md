@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: de
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ In jedem Container enthält `SERVICE_IP` seine eigene Adresse und `REDIACC_NETWO
 | Befehl | Wirkung |
 |---------|--------|
 | `rdc repo up` | Bindet das Volume bei Bedarf ein und führt dann `up()` aus |
-| `rdc repo down` | Führt `down()` aus und stoppt den Docker-Daemon, `--unmount` sperrt zusätzlich das Volume |
+| `rdc repo down` | Führt `down()` aus; `--unmount` stoppt zusätzlich das Docker der App und sperrt das Volume |
 | `rdc repo fork` | Erstellt eine isolierte Kopie mit eigener GUID und Umgebung, bei jeder Größe in Sekunden bereit, weil sie unveränderte Daten mit dem Original teilt |
 | `rdc repo promote <fork>` | Ersetzt die Daten des Originals durch die des Forks und behält dessen Identität, die alten Daten bleiben als Backup-Fork, und `promote` darauf macht es rückgängig |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 5
 language: id
-sourceHash: "7005b5a9ed5e6928"
+sourceHash: "e3b4178b202f7519"
 sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
 ---
 
@@ -60,7 +60,7 @@ Di dalam setiap kontainer, `SERVICE_IP` berisi alamatnya sendiri dan `REDIACC_NE
 | Perintah | Pengaruh |
 |---------|--------|
 | `rdc repo up` | Memasang volume jika perlu, lalu menjalankan `up()` |
-| `rdc repo down` | Menjalankan `down()` dan menghentikan daemon Docker; `--unmount` juga mengunci volume |
+| `rdc repo down` | Menjalankan `down()`; `--unmount` juga menghentikan Docker aplikasi dan mengunci volume |
 | `rdc repo fork` | Membuat salinan terisolasi dengan GUID dan lingkungan sendiri, siap dalam hitungan detik berapa pun ukurannya karena berbagi data yang tidak berubah dengan aslinya |
 | `rdc repo promote <fork>` | Mengganti data asli dengan data fork, dengan identitas yang tetap; data lama tersimpan sebagai fork cadangan, dan `promote` pada fork itu mengembalikannya |
 
