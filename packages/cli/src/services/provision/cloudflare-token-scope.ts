@@ -13,10 +13,15 @@ import { CloudflareDnsClient, isRefusal } from './cloudflare-dns.js';
 async function problemOf(token: string): Promise<string | undefined> {
   try {
     const seen = await new CloudflareDnsClient(token).zonesSeen();
-    return seen === 'one' ? undefined : t(`commands.machine.infra.set.cfToken.${seen}`);
+    if (seen === 'one') return undefined;
+    return seen === 'none'
+      ? t('commands.machine.infra.set.cfToken.none')
+      : t('commands.machine.infra.set.cfToken.several');
   } catch (error) {
-    const key = isRefusal(error) ? 'refused' : 'notAsked';
-    return t(`commands.machine.infra.set.cfToken.${key}`, { message: (error as Error).message });
+    const { message } = error as Error;
+    return isRefusal(error)
+      ? t('commands.machine.infra.set.cfToken.refused', { message })
+      : t('commands.machine.infra.set.cfToken.notAsked', { message });
   }
 }
 
