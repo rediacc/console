@@ -6,7 +6,7 @@
  * with that file. Passwords are made per run and go in through stdin, never through an argument.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -48,14 +48,17 @@ const docker = (args: string[], input?: string): string =>
     timeout: 180_000,
   });
 
+/**
+ * The tag is made from the recipe, so an image that is there is the one of this recipe and nothing is asked of a registry.
+ * A build asks the registry about the base image each time, also when nothing has changed.
+ */
 function buildImage(): string {
   const from = /^ARG ALPINE_IMAGE=(alpine:\S+)/m.exec(readFileSync(CLI_DOCKERFILE, 'utf8'))?.[1];
   if (!from) throw new Error(`${CLI_DOCKERFILE} names no alpine image`);
-  const tag = 'rdc-first-login-sshd:test';
-  docker(
-    ['build', '-q', '-t', tag, '-'],
-    `FROM ${from}\nRUN apk add --no-cache openssh-server-pam openssh-keygen sudo shadow linux-pam\n`
-  );
+  const recipe = `FROM ${from}\nRUN apk add --no-cache openssh-server-pam openssh-keygen sudo shadow linux-pam\n`;
+  const tag = `rdc-first-login-sshd:${createHash('sha256').update(recipe).digest('hex').slice(0, 12)}`;
+  const there = spawnSync('docker', ['image', 'inspect', tag], { timeout: 20_000 }).status === 0;
+  if (!there) docker(['build', '-q', '-t', tag, '-'], recipe);
   return tag;
 }
 
