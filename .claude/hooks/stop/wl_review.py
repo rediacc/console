@@ -332,6 +332,15 @@ def repo_from_label(console_root, label):
     return path
 
 
+def one_label_per_repo(console_root, labels):
+    """[(label, repository)] with each repository once, under its own label rather than that of a lease. Records of collected leases all resolve to the main checkout's submodule, and one commit there was asked for once per lease (2026-12-27: 24 times)."""
+    out = {}
+    for label in sorted(labels, key=lambda name: (".claude" in pathlib.Path(name).parts, name)):
+        repo = repo_from_label(console_root, label)
+        out.setdefault(repo.resolve(), (label, repo))
+    return list(out.values())
+
+
 def current_branch(repo):
     """The branch HEAD is on; during a rebase the branch being rebased; "" on any other detached HEAD."""
     name = git_out(repo, "symbolic-ref", "--short", "-q", "HEAD")
@@ -2943,8 +2952,8 @@ def branch_state(root, branch, cfg=None, items=None, repos=None, extra_repos=(),
             if blocks and any(f.id in text for text in leased.values()):
                 st["blocking_in_flight"].append((path, f))
     index = None
-    for label in sorted(set(repos if repos is not None else seen_repos) | set(extra_repos)):
-        repo = repo_from_label(root, label)
+    labels = set(repos if repos is not None else seen_repos) | set(extra_repos)
+    for label, repo in one_label_per_repo(root, labels):
         if not (repo / ".git").exists():
             continue
         if current_branch(repo) != branch and label != "console":

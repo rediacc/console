@@ -1005,6 +1005,30 @@ control(
     _root / ".claude" / "worktrees" / "live-lease" / "private" / "account",
 )
 control(
+    "two collected leases and the main checkout name one repository, which is walked once under its own label",
+    [
+        label
+        for label, _repo in R.one_label_per_repo(
+            _root,
+            {
+                "private/account",
+                ".claude/worktrees/gone-1/private/account",
+                ".claude/worktrees/gone-2/private/account",
+            },
+        )
+    ],
+    ["private/account"],
+)
+control(
+    "CONTROL: a lease that still exists is a repository of its own",
+    len(
+        R.one_label_per_repo(
+            _root, {"private/account", ".claude/worktrees/live-lease/private/account"}
+        )
+    ),
+    2,
+)
+control(
     "CONTROL: a gone lease whose repository the main checkout lacks keeps the label path",
     R.repo_from_label(_root, ".claude/worktrees/gone/private/elite"),
     _root / ".claude" / "worktrees" / "gone" / "private" / "elite",
