@@ -67,7 +67,7 @@ PERMISSION = (
     r"(which|what) (branch|worktree|checkout) (should|shall|do you want|would you like)"
 )
 # `pr` may end the text: a sentence or question is no longer followed by the joined header that used to supply the trailing character.
-# `merge` starts at a word boundary: "emergency button" held it inside and refused a product question (2026-12-27). "automerge" is the one compound that counts.
+# `merge` starts at a word boundary: "emergency button" held it inside and refused a product question (2026-12-27). "automerge" is the one word that counts with letters before it.
 OBJECT = r"commit|branch|push|pull request|open a pr|[^a-z]pr([^a-z]|$)|(?<![a-z])(?:auto)?merge|worktree"
 
 # ---- ANCHOR: the permission must GOVERN the object, not merely precede it ---- Both regexes hit anywhere in the question, so a sentence ABOUT the rule was refused as if it were the rule being broken:
