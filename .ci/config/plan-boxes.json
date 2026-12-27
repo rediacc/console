@@ -4272,6 +4272,37 @@
         "f0e3df00"
       ]
     },
+    "agent/plans/PLAN-own-storage-cleanup.md": {
+      "status": "approved",
+      "owner": "d778be9d",
+      "folder": "agent/plans",
+      "moved_at": "",
+      "open": 20,
+      "done": 0,
+      "open_sigs": [
+        "24f8698f",
+        "28b08247",
+        "34cb0468",
+        "36ba379d",
+        "4dd7fb72",
+        "4ffe7c71",
+        "54916388",
+        "5b447f83",
+        "791a1a0c",
+        "985d9ffc",
+        "a0c587db",
+        "a7e51786",
+        "aaa49783",
+        "b3ddb14b",
+        "b7b73e53",
+        "bce13e1e",
+        "cd17e9fa",
+        "df0ebd74",
+        "ec244e4a",
+        "f1144a81"
+      ],
+      "done_sigs": []
+    },
     "agent/plans/PLAN-page-docs.md": {
       "status": "approved",
       "owner": "d778be9d",
