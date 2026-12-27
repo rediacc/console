@@ -5,7 +5,8 @@
  *   - one install in several parts, each with some of the answers
  *   - a command by the name of its tool (`repo_create`), or with the app behind it (`blueprint install wordpress`)
  *   - an answer with the wrong stroke (`answer_domain`)
- *   - the description of a field where its answer belongs, which leaves the field open
+ *   - the description of a field, or `{}`, where its answer belongs, which leaves the field open
+ *   - a `repo create` beside the install that makes the same repository
  *   - an install without its app, which its own title or heading names
  *   - an install without a name for the new repository: it gets the app's own, or the next free one, for the person to change
  * Nothing else is guessed: two installs that differ in any answer stay two, and a word that is no command stays what it is.
@@ -43,6 +44,22 @@ function oneInstall(commands: unknown[]): unknown[] {
   return values ? [{ ...first, values }] : commands;
 }
 
+/** Whether a `repo create` makes what the install makes itself. */
+function isMadeBy(install: Json, command: unknown): boolean {
+  if (!isObject(command) || command.pathKey !== 'repo create') return false;
+  const { repo, machine } = valuesOf(install);
+  const made = valuesOf(command);
+  return !isLeftOpen(repo) && made.name === repo && made.machine === machine;
+}
+
+/** An install alone, where all that stands beside it is the making of its own repository. */
+function installAlone(commands: unknown[]): unknown[] {
+  const [install, ...more] = commands.filter(isInstall);
+  if (!install || more.length > 0) return commands;
+  const isRest = (command: unknown) => command === install || isMadeBy(install, command);
+  return commands.every(isRest) ? [install] : commands;
+}
+
 const WRONG_STROKE = ANSWER_PREFIX.replace('-', '_');
 
 /** `blueprint install wordpress` names the app where the command stands. */
@@ -53,9 +70,9 @@ function appInName(pathKey: string): string | undefined {
   return more.length === 0 && app ? app : undefined;
 }
 
-/** The schema of a field, `{ description, type }`, copied to where its answer belongs. */
+/** The schema of a field, `{ description, type }`, or nothing at all, where its answer belongs. */
 const isDescription = (value: unknown): boolean =>
-  isObject(value) && typeof value.description === 'string';
+  isObject(value) && (typeof value.description === 'string' || Object.keys(value).length === 0);
 
 function withoutDescriptions(command: Json): Json {
   if (!isObject(command.values)) return command;
@@ -130,7 +147,7 @@ export function meantForm(input: unknown, known: KnownNames): unknown {
   if (!isObject(input) || !Array.isArray(input.commands)) return input;
   const parts = input.commands.map(named);
   const said = [input.title, ...parts.map((part) => (isObject(part) ? part.heading : undefined))];
-  const joined = oneInstall(parts);
+  const joined = oneInstall(installAlone(parts));
   const commands = joined.length === 1 ? [completed(joined[0], said, known)] : joined;
   const { links, ...form } = input;
   return links === undefined || commands.length === 1

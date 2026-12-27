@@ -56,6 +56,25 @@ describe('meantForm', () => {
     });
   });
 
+  it('drops the making of the repository that the install makes itself', () => {
+    const given = install({ app: 'mail', machine: 'prod-1', repo: 'post', size: {} });
+    const create = (name: string, machine = 'prod-1') => ({
+      pathKey: 'repo create',
+      values: { name, machine },
+    });
+    const links = [
+      [
+        { command: 0, field: 'repo' },
+        { command: 1, field: 'name' },
+      ],
+    ];
+    const alone = form([install({ app: 'mail', machine: 'prod-1', repo: 'post' })]);
+    expect(meantForm({ ...form([given, create('post')]), links })).toEqual(alone);
+    for (const other of [create('files'), create('post', 'prod-2')]) {
+      expect(meantForm(form([given, other]))).toMatchObject({ commands: [{}, other] });
+    }
+  });
+
   it('names a new repository after its app, and leaves a name that is there', () => {
     const known = { apps: ['mail'], repositories: new Set<string>() };
     expect(meantForm(form([install({ app: 'mail', repo: '' })]), known)).toEqual(
