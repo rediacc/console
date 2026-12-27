@@ -511,6 +511,11 @@ function workingTree(renet: string): { tree?: string; dirty: boolean } {
   }
 }
 
+/** Go ends the tests of a package after ten minutes by default; cmd/renet takes longer beside a full run. */
+export function goTestArgs(packages: string[]): string[] {
+  return ['test', '-json', '-timeout=45m', ...packages.map((p) => `./${p}`)];
+}
+
 // --------------------------------------------------------------------------- selftest
 
 function selftest(): void {
@@ -519,6 +524,10 @@ function selftest(): void {
     if (!cond) fail(what);
     console.log(`  PASS  ${what}`);
   };
+  const args = goTestArgs(['cmd/r']);
+  const limit = args.find((x) => x.startsWith('-timeout=')) ?? '';
+  const minutes = Number(/^-timeout=(\d+)m$/.exec(limit)?.[1]);
+  ok(minutes > 10 && args.at(-1) === './cmd/r', 'go test gets more than ten minutes a package');
   const map: TestMap = {
     schema: 1,
     module: 'm',
@@ -830,7 +839,7 @@ function main(): void {
   console.log(
     `renet test map: ${shape}; ${changed.length} changed path(s), ${req.mapped} mapped -> go test ${selected.length} package(s)`
   );
-  const run = spawnSync('go', ['test', '-json', '-timeout=45m', ...selected.map((p) => `./${p}`)], {
+  const run = spawnSync('go', goTestArgs(selected), {
     cwd: renet,
     encoding: 'utf-8',
     maxBuffer: 1024 * 1024 * 1024,
