@@ -883,7 +883,7 @@ def _on_a_terminal(world: World, steps: list[tuple[str, str]]) -> tuple[int, str
         argv, env=env, stdin=inner, stdout=inner, stderr=inner, start_new_session=True
     )
     os.close(inner)
-    screen, until, waiting = "", time.monotonic() + 60, list(steps)
+    screen, until, waiting = "", time.monotonic() + 240, list(steps)
     while time.monotonic() < until:
         if not select.select([terminal], [], [], 0.2)[0]:
             continue

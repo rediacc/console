@@ -15,6 +15,7 @@ import tempfile
 
 import _hookpath
 
+from rediacc_hooks import syspath
 from rediacc_hooks.guards import _harness
 
 DISPATCH = pathlib.Path(__file__).resolve().parents[1] / "dispatch.py"
@@ -127,7 +128,7 @@ BACK = [
 
 def _worktree_cases(root):
     """A side session runs in a linked worktree: it reads the flag of the main checkout, and the operator's word in either ends it."""
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[2] / "hooks" / "stop"))
+    syspath.on_sys_path(syspath.STOP_DIR)
     wl_away = importlib.import_module("wl_away")
 
     fails = []
