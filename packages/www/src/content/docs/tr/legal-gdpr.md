@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: tr
-sourceHash: "4e6639f4d91efa43"
-sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Genel Veri Koruma Tüzüğü (GDPR), AB'deki kişilerin kişisel verilerinin nasıl toplanacağını, işleneceğini ve saklanacağını düzenler. Tam metin: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -20,7 +20,7 @@ Rediacc kendi sunucunuzda barındırılır; bu yüzden depo verileri müşterini
 | Madde | Gereksinim | Rediacc yeteneği |
 |---------|-------------|--------------------|
 | [Madde 5](https://gdpr-info.eu/art-5-gdpr/), ilkeler | Veri minimizasyonu, bütünlük, gizlilik | Fork'lar ağ aktarımı olmadan aynı makinede yapılır. Her depo durağan halde kendi anahtarıyla şifrelenir. |
-| [Madde 17](https://gdpr-info.eu/art-17-gdpr/), silme | Talep üzerine kişisel verileri silme | `rdc repo delete`, bir depoyu ve verisini makineden kaldırır. Yedekler için aşağıdaki Silme bölümüne bakın. |
+| [Madde 17](https://gdpr-info.eu/art-17-gdpr/), silme | Talep üzerine kişisel verileri silme | `rdc repo delete` bir uygulamayı durdurur ve makinesi diski en az 7 gün sonra, bir kişi `--now` eklerse hemen kaldırır. Aşağıdaki Silme bölümüne bakın. |
 | [Madde 25](https://gdpr-info.eu/art-25-gdpr/), tasarımdan itibaren | Varsayılan olarak gizlilik | Şifreleme her zaman açıktır. Depolar birbirinden yalıtılmıştır. Yapılandırma deposu istemcide şifrelenir. |
 | [Madde 28](https://gdpr-info.eu/art-28-gdpr/), veri işleyen | Üçüncü taraf işleme | Fork'lar ve klonlar müşterinin makinelerinde kalır. Yedekler müşterinin seçtiği hedeflere gider; Rediacc'in barındırılan deposu bir ABD şirketi olan Cloudflare'de çalışır ve yedekleri şifreli olarak alır. Barındırılan komut hizmetinin ve yapay zekâ sohbetinin okudukları için veri işleyen Rediacc'tır. |
 | [Madde 30](https://gdpr-info.eu/art-30-gdpr/), kayıtlar | İşleme kayıtları | Denetim günlüğü kimlik doğrulamayı, API token'larını, yapılandırma deposu işlemlerini, lisanslamayı ve makine işlemlerini kapsar; portal etkinlik sayfasından JSON dışa aktarımı vardır. |
@@ -29,10 +29,16 @@ Rediacc kendi sunucunuzda barındırılır; bu yüzden depo verileri müşterini
 
 ## Silme
 
-`rdc repo delete`, depo birimini makineden kaldırır. İki şey, ele alınmazsa bundan sonra da kalır:
+Bir talep genellikle tek bir kişiyle ilgilidir. O kişinin kayıtlarını uygulamanın kendisinde silin. Daha önce alınmış kopyalar bu kayıtları hâlâ içerir: fork'lar, yedekler ve aşağıda sıralanan diskler.
 
-- **Bulut yedekleri** kendi takvimlerine göre sona erer. Daha erken silinmeleri için `--purge-backups` ekleyin: silme, hesapta ayarlı [silme gecikmesi](/tr/docs/backup-restore-retention#delayed-destruction) sona erdiğinde, varsayılan olarak 7 gün sonra başlar. Gecikme 0 ise hemen başlar.
-- **Arşivlenmiş yapılandırma girdileri.** Silinmiş bir fork'un yapılandırma girdisi, `rdc repo admin archive purge <name>` ile temizlenene kadar geri yüklenebilir kalır. Bu komut disk anahtarını da siler.
+`rdc repo delete` bir uygulamayı durdurur ve makinesi, bir hata geri alınabilsin diye şifreli birimi en az 7 gün saklar. Bir uygulamayı bu bekleme olmadan silmek için bir kişi terminalde `rdc repo delete <repo>@<machine> --now` komutunu çalıştırır. Aynı komut, zaten silinmiş bir uygulamanın beklemesini de sona erdirir. Bir fork'un birimi hemen kaldırılır.
+
+Şunlar, ele alınmazsa birimden sonra da kalır:
+
+- **Bulut yedekleri** kendi takvimlerine göre sona erer. Daha erken silinmeleri için bir kişi `--now --purge-backups` ekler: silme, hesapta ayarlı [silme gecikmesi](/tr/docs/backup-restore-retention#delayed-destruction) sona erdiğinde, varsayılan olarak 7 gün sonra başlar. Gecikme 0 ise hemen başlar.
+- **Yapılandırma girdileri.** Silinmiş bir uygulamanın veya fork'un yapılandırma girdisi, yedeklerini açan disk anahtarıyla birlikte, örneğin `rdc repo admin archive purge <name>` ile temizlenene kadar kalır. `--now` sonrasında komut, anahtarın da nasıl silineceğini gösterir.
+- **Taşımadan sonra kalan eski diskler.** `rdc repo migrate`, eski diski eski makinede en az 7 gün, `--keep-source` ile ise bir kişi silene kadar bırakır. `rdc repo deleted list`, saklanan her diski en erken kaldırılma zamanıyla birlikte gösterir.
+- **Kenara ayrılan kopyalar.** Bir push veya pull işleminin [kenara ayırdığı](/tr/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) bir kopya, bir kişi silene kadar kalır.
 
 Diğer makinelerdeki kopyalar, diğer hedeflerdeki yedekler ve dışa aktarımlar müşterinin kaldıracağı şeyler olarak kalır.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ar
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # الخدمات
@@ -84,12 +84,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+يوقف `down --all` النسخ المتفرعة أيضاً. ولا يشغّل `up --all` النسخ المتفرعة إلا مع `--include-forks`، ويسمّي كل نسخة يستثنيها مع الأمر الذي يشغّلها.
+
 | الخيار | الوصف |
 |---|---|
-| `--include-forks` | يشمل المستودعات المتفرعة |
+| `--include-forks` | مع `up` فقط: يشغّل النسخ المتفرعة أيضاً |
 | `--dry-run` | يعرض ما سيحدث |
-| `--parallel` | يشغّل العمليات بالتوازي |
-| `--concurrency <n>` | الحد الأقصى للعمليات المتزامنة (الافتراضي 3) |
+| `--parallel` | مع `up` فقط: يشغّل العمليات بالتوازي |
+| `--concurrency <n>` | مع `up` فقط: الحد الأقصى للعمليات المتزامنة (الافتراضي 3) |
 
 ## الأسرار في compose
 

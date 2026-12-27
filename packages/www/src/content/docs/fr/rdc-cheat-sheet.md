@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: fr
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Aide-mémoire de la CLI RDC
@@ -27,7 +27,8 @@ Les commandes qui reviennent à chaque déploiement, regroupées par tâche. Un 
 | `rdc repo fork <repo> --tag <tag>` | Fork quasi instantané qui partage les données inchangées ; `--up` le démarre |
 | `rdc repo promote <repo>:<tag>` | Promouvoir un fork validé en production |
 | `rdc repo resize <repo> --size <size>` | Redimensionner un dépôt arrêté ; `repo expand` agrandit un dépôt en marche |
-| `rdc repo delete <repo>` | Supprimer un dépôt |
+| `rdc repo delete <repo>` | Supprimer un dépôt. Le disque d'une application est conservé au moins 7 jours |
+| `rdc repo undelete <repo>` | Rétablir une application supprimée |
 
 ## Listes exactes de fichiers pour les sauvegardes
 

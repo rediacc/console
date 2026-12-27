@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: sv
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 California Consumer Privacy Act (CCPA) är en delstatslag som ger konsumenter i Kalifornien rättigheter över sina personuppgifter, bland annat rätten att få veta vilka uppgifter som samlas in, rätten att få dem raderade och rätten att säga nej till att de säljs.
@@ -21,7 +22,7 @@ CCPA handlar om konsumenters rättigheter kring personuppgifter. Rediacc är ett
 | Rätt enligt CCPA | Krav | Vad Rediacc ger |
 |-----------|-------------|-------------------|
 | Rätten att få veta (1798.100) | Ange kategorierna av insamlade uppgifter och ändamålen | Granskningsloggar följer alla dataåtgärder. Självhostat: din organisation har full insyn i vilka data som finns i varje repository. |
-| Rätten till radering (1798.105) | Radera konsumentens personuppgifter på begäran | `rdc repo delete` raderar det krypterade repositoryt kryptografiskt. Att ta bort en fork tar bort klonade kopior. |
+| Rätten till radering (1798.105) | Radera konsumentens personuppgifter på begäran | `rdc repo delete` stoppar en app och tar bort dess krypterade volym efter minst 7 dagar. För att radera den utan denna väntetid lägger en person vid en terminal till `--now`. En fork tas bort direkt. [Radering](/sv/docs/legal-gdpr#erasure) namnger de kopior som ligger kvar tills de har hanterats. |
 | Rätten att säga nej (1798.120) | Inte sälja eller dela personuppgifter | Repositoryns data stannar på kundens servrar. Rediacc får dem bara som krypterade säkerhetskopior, om kunden använder dess lagring för säkerhetskopior, och som det som den hostade kommandotjänsten och AI-chatten läser, om kunden använder dem. Rediacc säljer inte personuppgifter. Konfigurationslagret krypteras hos klienten, så att dess server inte kan läsa det. |
 | Datasäkerhet (1798.150) | Vidta rimliga säkerhetsåtgärder | AES-256-kryptering i vila per repository, nätverksisolering, åtkomst endast via SSH, isolerade Docker-daemoner, granskningsloggning. Konfigurationslagret krypteras hos klienten. |
 

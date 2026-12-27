@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: pt
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Guia Rápido da CLI RDC
@@ -27,7 +27,8 @@ Os comandos que surgem em todas as implementações, agrupados por tarefa. Um re
 | `rdc repo fork <repo> --tag <tag>` | Fork quase instantâneo que partilha os dados não alterados; `--up` inicia-o |
 | `rdc repo promote <repo>:<tag>` | Promove um fork validado para produção |
 | `rdc repo resize <repo> --size <size>` | Redimensiona um repositório parado; `repo expand` aumenta um em execução |
-| `rdc repo delete <repo>` | Elimina um repositório |
+| `rdc repo delete <repo>` | Elimina um repositório. O disco de uma aplicação é conservado durante pelo menos 7 dias |
+| `rdc repo undelete <repo>` | Recupera uma aplicação eliminada |
 
 ## Listas exatas de ficheiros para cópias de segurança
 

@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: fi
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Palvelinviite: komennot
@@ -26,7 +27,8 @@ Jokaiselle palvelintehtävälle on `rdc`-komento, joka ajetaan työasemalta, hoi
 | Pysäytä (`down()`) | `rdc repo down my-app` |
 | Haarauta (valmis sekunneissa koosta riippumatta) | `rdc repo fork my-app --tag {tag}` |
 | Kasvata käytön aikana | `rdc repo expand my-app --size 4G` |
-| Poista kaikkine tietoineen | `rdc repo delete my-app` |
+| Poista, levy säilytetään vähintään 7 päivää | `rdc repo delete my-app` |
+| Palauta poistettu sovellus | `rdc repo undelete my-app` |
 
 ## Compose ja Docker
 

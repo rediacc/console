@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: et
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Hoidla ressursipiirangud
@@ -79,7 +79,7 @@ Hargnemises on rakenduse päris andmed ja paroolid, seega on oluline, kes tohib 
 
 Agent saab nimetada ka päris meiliteenuse aadressi. `rdc repo policy get shop:test` ja `rdc machine status <machine>` näitavad, kes mis aadressi nimetas ja millal.
 
-Üksik nimi peab olema üks nimi: `com`, `github.io` või `127.1` lükatakse agendi puhul tagasi. Agendi antud nimi avab kõige rohkem 32 avalikku aadressi ja seda otsitakse iga paari minuti järel uuesti. Poliitika toimib aadressi järgi. Jagatud esiserveri, näiteks CDN-i, taga olev nimi avab ka teised sealsed saidid.
+Nimi peab olema ühe hosti nimi: `com`, `github.io` või `127.1` lükatakse agendi puhul tagasi. Agendi antud nimi avab kõige rohkem 32 avalikku aadressi ja seda otsitakse iga paari minuti järel uuesti. Poliitika toimib aadressi järgi. Jagatud esiserveri, näiteks CDN-i, taga olev nimi avab ka teised sealsed saidid.
 
 Hargnemine ei pääse ka ülejäänud osani oma masinast: ei teise hoidlani, ruuterini ega hosti meiliserverini. Rakendus, mis pöördub oma avaliku nime poole, näiteks sisselogimislehe poole aadressil `auth-test.example.com`, vajab seda nime poliitikas. Kui nimi viib sellesse masinasse ja selle andis agent, avanevad ainult pordid 80 ja 443. Oma ruuteri (NAT) taga olev masin ei tea oma avalikku aadressi, seega avanevad seal selle aadressi kõik pordid. Hargnemine saab siis kasutada kõike, mida ükskõik milline selle masina rakendus veebis avalikkusele pakub, sealhulgas päris rakendust.
 
@@ -94,7 +94,7 @@ Hargnemine peab kinni teenused, mis saadavad e-kirju, täidavad ajakavasid või 
 - Sellel on silt `rediacc.park`.
 - Selle nimi sisaldab tervikliku sõnana ühte neist: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Arvesse läheb ka mitmus või sõna järel olev number, nagu nimes `mail-worker-2` või `webhooks`. Samuti `mail`, millele järgneb teine sõna, nagu nimes `mail-sender`. Sõna osa ei loe: `micronaut` jääb tööle.
 
-Teenust, mida ära ei tunta, kinni ei peeta, isegi kui see saadab ise e-kirju. Selle määramiseks anna sellele silt `rediacc.park`. Vastupidisel juhul saab teenus, millel on ainult taustateenuse nimi, näiteks sõnumivahendaja nimega `queue`, sildi `rediacc.park: none` ja käivitub.
+Teenust, mida ära ei tunta, kinni ei peeta, isegi kui see saadab ise e-kirju. Selle määramiseks anna sellele silt `rediacc.park`. Vastupidisel juhul vajab teenus, millel on ainult taustateenuse nimi, näiteks sõnumivahendaja nimega `queue`, käivitumiseks silti `rediacc.park: none`.
 
 `rdc repo policy set shop:test --workers run` lubab neil selles ühes hargnemises alates selle järgmisest käivitusest töötada ja `--workers held` peab need jälle kinni. Hargnemise võrk jääb selliseks, nagu poliitika ütleb, seega `registry` all töötav meiliteenus ei pääse endiselt ühegi meiliserverini. Käsu `run` saab anda ainult inimene terminalis. Käsk keeldub AI agendist, skriptist ja lipust `--yes`.
 
@@ -103,7 +103,7 @@ Kubernetese klastris paneb järgmine käivitus uuesti tööle need CronJobid ja 
 | Mis hargnemisega juhtub | Selle võrgupoliitika ja taustateenused |
 |---|---|
 | Sellest tehakse uus hargnemine või see saadetakse pushiga teise masinasse | Uus koopia alustab väärtustega `registry` ja `held` |
-| Liigutatakse käsuga `rdc repo migrate` | Mõlemad lähevad kaasa. Kui see oli selles masinas varem ja inimene seadis mõlemad, kehtib kitsam |
+| Liigutatakse käsuga `rdc repo migrate` | Mõlemad lähevad kaasa. Kui liigutamist ei käsi inimene, jäävad taustateenused kinni peetuks ja avatud võrk ei tule kaasa. Kui inimene on seadnud ühe neist kummaski kahest masinast, kehtib kitsam säte |
 | Edendatakse | Rakendus on originaal ja käitab oma taustateenuseid. Selle vanadest andmetest saab hargnemine väärtustega `registry` ja `held` |
 
 ## Vanema versiooniga tehtud hargnemised

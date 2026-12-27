@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: de
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # RDC-CLI-Spickzettel
@@ -27,7 +27,8 @@ Die Befehle, die bei jedem Deployment vorkommen, nach Aufgaben gruppiert. Ein Re
 | `rdc repo fork <repo> --tag <tag>` | Fast sofortiger Fork, der unveränderte Daten teilt, `--up` startet ihn |
 | `rdc repo promote <repo>:<tag>` | Einen validierten Fork in die Produktion übernehmen |
 | `rdc repo resize <repo> --size <size>` | Die Größe eines gestoppten Repositorys ändern, `repo expand` vergrößert ein laufendes |
-| `rdc repo delete <repo>` | Ein Repository löschen |
+| `rdc repo delete <repo>` | Ein Repository löschen. Der Datenträger einer App wird mindestens 7 Tage aufbewahrt |
+| `rdc repo undelete <repo>` | Eine gelöschte App zurückholen |
 
 ## Genaue Dateilisten für Backups
 

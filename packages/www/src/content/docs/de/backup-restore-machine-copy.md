@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: de
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Maschine-zu-Maschine-Kopien
@@ -89,7 +89,7 @@ Die Kopie erscheint unter ihrem eigenen Namen. Eine zweite Zeile mit einer rohen
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Die Migration überträgt in zwei Phasen, einer Massenkopie, während das Repository läuft, und einem kurzen Stopp für das Delta. Sie verschiebt das Repository, daher werden die Quell-Images danach gelöscht. Mit `--keep-source` behalten Sie sie. Ein Push lässt die Quelle unberührt.
+Die Migration überträgt in zwei Phasen, einer Massenkopie, während das Repository läuft, und einem kurzen Stopp für das Delta. Sie verschiebt das Repository: Auf der alten Maschine läuft danach nichts mehr. Sein Datenträger bleibt dort mindestens 7 Tage erhalten, oder mit `--keep-source`, bis ein Mensch ihn löscht. Siehe [Der alte Datenträger](/de/docs/repositories-migrate#the-old-disk). Ein Push lässt die Quelle unberührt.
 
 | Option | Wirkung |
 |--------|--------|

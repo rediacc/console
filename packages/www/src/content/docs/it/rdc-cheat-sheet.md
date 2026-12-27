@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: it
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Cheat sheet della CLI RDC
@@ -27,7 +27,8 @@ Ecco i comandi che compaiono in ogni distribuzione, raggruppati per attività. U
 | `rdc repo fork <repo> --tag <tag>` | Fork quasi istantaneo che condivide i dati non modificati; `--up` lo avvia |
 | `rdc repo promote <repo>:<tag>` | Promuove in produzione un fork convalidato |
 | `rdc repo resize <repo> --size <size>` | Ridimensiona un repository fermo; `repo expand` ingrandisce uno in esecuzione |
-| `rdc repo delete <repo>` | Elimina un repository |
+| `rdc repo delete <repo>` | Elimina un repository. Il disco di un'app viene conservato per almeno 7 giorni |
+| `rdc repo undelete <repo>` | Recupera un'app eliminata |
 
 ## Elenchi esatti dei file per i backup
 

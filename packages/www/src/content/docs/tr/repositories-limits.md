@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: tr
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Depo kaynak limitleri
@@ -79,7 +79,7 @@ Bir fork, uygulamanın gerçek verilerini ve parolalarını taşır; bu yüzden 
 
 Bir ajan gerçek bir posta servisinin adresini de belirtebilir. `rdc repo policy get shop:test` ve `rdc machine status <machine>`, hangi adresi kimin, ne zaman belirttiğini gösterir.
 
-Tek bir ad gerçekten tek bir ad olmalıdır: `com`, `github.io` veya `127.1` bir ajan için reddedilir. Bir ajanın verdiği ad en fazla 32 genel adres açar ve birkaç dakikada bir yeniden çözümlenir. Politika adrese göre çalışır. CDN gibi ortak bir ön uç arkasındaki bir ad, oradaki diğer siteleri de açar.
+Bir ad tek bir ana makinenin adı olmalıdır: `com`, `github.io` veya `127.1` bir ajan için reddedilir. Bir ajanın verdiği ad en fazla 32 genel adres açar ve birkaç dakikada bir yeniden çözümlenir. Politika adrese göre çalışır. CDN gibi ortak bir ön uç arkasındaki bir ad, oradaki diğer siteleri de açar.
 
 Bir fork, kendi makinesinin geri kalanına da ulaşamaz: başka bir depoya, yönlendiriciye veya ana makinedeki bir posta sunucusuna erişemez. Kendi genel adını çağıran bir uygulamanın, örneğin `auth-test.example.com` adresindeki bir giriş sayfasının, o adın politikada bulunmasına ihtiyacı vardır. Ad bu makineye çözümleniyorsa ve onu bir ajan verdiyse yalnızca 80 ve 443 numaralı bağlantı noktaları açılır. Kendi yönlendiricisinin (NAT) arkasındaki bir makine genel adresini bilmez; bu yüzden orada o adresin tüm bağlantı noktaları açılır. Bu durumda fork, gerçek uygulama dahil, bu makinedeki herhangi bir uygulamanın web üzerinden herkese sunduğu her şeyi kullanabilir.
 
@@ -94,7 +94,7 @@ Bir fork; e-posta gönderen, zamanlanmış görev çalıştıran veya bir kuyruk
 - `rediacc.park` etiketini taşır.
 - Adı şunlardan birini tam bir kelime olarak içerir: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Kelimenin çoğulu veya arkasındaki bir sayı da sayılır: `mail-worker-2` veya `webhooks` gibi. `mail-sender` örneğinde olduğu gibi, ardından başka bir kelime gelen `mail` de sayılır. Kelimenin bir parçası sayılmaz: `micronaut` çalışmaya devam eder.
 
-Tanınmayan bir servis, kendiliğinden e-posta gönderse bile bekletilmez. Onu belirtmek için `rediacc.park` etiketini verin. Tersi durumda, yalnızca adı bir worker adı olan bir servis, örneğin `queue` adlı bir mesaj aracısı, `rediacc.park: none` etiketini alır ve başlar.
+Tanınmayan bir servis, kendiliğinden e-posta gönderse bile bekletilmez. Onu belirtmek için `rediacc.park` etiketini verin. Tersi durumda, yalnızca adı bir worker adı olan bir servisin, örneğin `queue` adlı bir mesaj aracısının, başlaması için `rediacc.park: none` etiketine ihtiyacı vardır.
 
 `rdc repo policy set shop:test --workers run`, yalnızca o fork'ta, bir sonraki başlatmasından itibaren bunların çalışmasına izin verir; `--workers held` ise onları yeniden bekletir. Fork'un ağı politikasının belirlediği gibi kalır; bu yüzden `registry` altında çalışan bir e-posta servisi yine hiçbir posta sunucusuna ulaşamaz. `run` talimatını yalnızca terminaldeki bir kişi verebilir. Komut, yapay zekâ ajanını, betiği ve `--yes` seçeneğini reddeder.
 
@@ -103,7 +103,7 @@ Bir Kubernetes kümesinde bir sonraki başlatma, Rediacc'ın durdurmuş olduğu 
 | Fork'a ne olur | Ağ politikası ve worker'ları |
 |---|---|
 | Yeniden fork'lanır veya başka bir makineye gönderilir | Yeni kopya `registry` ve `held` ile başlar |
-| `rdc repo migrate` ile taşınır | İkisi de onunla birlikte gider. Fork daha önce o makinede bulunduysa ve ikisini de bir kişi ayarladıysa daha dar olanı geçerlidir |
+| `rdc repo migrate` ile taşınır | İkisi de onunla birlikte gider. Taşımayı bir kişi emretmediğinde worker'lar bekletilmeye devam eder ve açık bir ağ birlikte gelmez. Bir kişi iki makinenin her birinde bunlardan birini ayarladıysa daha dar olan ayar geçerlidir |
 | Yükseltilir (promote) | Uygulama özgün uygulama (original) olur ve worker'larını çalıştırır. Eski verisi `registry` ve `held` ayarlı bir fork olur |
 
 ## Eski bir sürümle oluşturulmuş fork'lar

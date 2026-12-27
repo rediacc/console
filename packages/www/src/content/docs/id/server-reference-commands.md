@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: id
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Referensi Server: Perintah
@@ -26,7 +27,8 @@ Setiap tugas server memiliki perintah `rdc` yang dijalankan dari workstation, me
 | Hentikan (`down()`) | `rdc repo down my-app` |
 | Fork (siap dalam hitungan detik, berapa pun ukurannya) | `rdc repo fork my-app --tag {tag}` |
 | Perbesar saat berjalan | `rdc repo expand my-app --size 4G` |
-| Hapus beserta semua data | `rdc repo delete my-app` |
+| Hapus, dengan disk disimpan selama setidaknya 7 hari | `rdc repo delete my-app` |
+| Kembalikan aplikasi yang dihapus | `rdc repo undelete my-app` |
 
 ## Compose dan Docker
 

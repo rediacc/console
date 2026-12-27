@@ -10,7 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: sl
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Storitve
@@ -85,12 +86,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` ustavi tudi forke. `up --all` zažene forke samo z `--include-forks` in navede vsakega, ki ga izpusti, skupaj z ukazom, ki ga zažene.
+
 | Zastavica | Opis |
 |---|---|
-| `--include-forks` | Vključi forkane repozitorije |
+| `--include-forks` | Samo `up`: zažene tudi forke |
 | `--dry-run` | Pokaže, kaj bi se zgodilo |
-| `--parallel` | Operacije izvaja vzporedno |
-| `--concurrency <n>` | Največ hkratnih operacij (privzeto 3) |
+| `--parallel` | Samo `up`: operacije izvaja vzporedno |
+| `--concurrency <n>` | Samo `up`: največ hkratnih operacij (privzeto 3) |
 
 ## Skrivnosti v compose
 

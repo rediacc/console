@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: hr
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repozitoriji
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Brisanje uništava repozitorij i njegove podatke i ne može se poništiti. Konfiguracijski zapis forka arhivira se i može se obnoviti naredbom `rdc repo admin archive restore`. Kod repozitorija najviše razine `--archive-config` arhivira i njegov zapis. Dodajte `--dry-run` za pregled unaprijed ili `--purge-backups` da bi se njegove sigurnosne kopije u oblaku izbrisale nakon [odgode brisanja](/hr/docs/backup-restore-retention#delayed-destruction), prema zadanim postavkama 7 dana, umjesto da čekate njihov istek.
+Aplikacija se zaustavlja, a njezin stroj čuva disk najmanje 7 dana. Do tada se može vratiti sa svojim podacima, tajnama i sigurnosnim kopijama u oblaku:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Fork se briše odmah i njegovi se podaci ne mogu vratiti. Osoba može odmah izbrisati i aplikaciju, uz `--now` za terminalom. AI agent to ne može.
+
+Dodajte `--dry-run` za pregled unaprijed. Uz `--now` dodajte `--purge-backups` da bi se njezine sigurnosne kopije u oblaku izbrisale nakon [odgode brisanja](/hr/docs/backup-restore-retention#delayed-destruction), prema zadanim postavkama 7 dana, umjesto da čekate njihov istek.
 
 ## Povezano
 

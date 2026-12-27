@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: pl
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Limity zasobów repozytorium
@@ -79,7 +79,7 @@ Fork zawiera prawdziwe dane i hasła aplikacji, dlatego ważne jest, kto może o
 
 Agent może też podać adres prawdziwej usługi pocztowej. `rdc repo policy get shop:test` i `rdc machine status <machine>` pokazują, kto podał który adres i kiedy.
 
-Pojedyncza nazwa musi być naprawdę pojedyncza: `com`, `github.io` lub `127.1` podane przez agenta są odrzucane. Nazwa podana przez agenta otwiera najwyżej 32 adresy publiczne i co kilka minut jest sprawdzana na nowo. Zasady działają na podstawie adresów. Nazwa za współdzielonym frontendem, takim jak CDN, otwiera też pozostałe witryny, które się tam znajdują.
+Nazwa musi być nazwą jednego hosta: `com`, `github.io` lub `127.1` podane przez agenta są odrzucane. Nazwa podana przez agenta otwiera najwyżej 32 adresy publiczne i co kilka minut jest sprawdzana na nowo. Zasady działają na podstawie adresów. Nazwa za współdzielonym frontendem, takim jak CDN, otwiera też pozostałe witryny, które się tam znajdują.
 
 Fork nie ma też dostępu do reszty własnej maszyny: ani do innego repozytorium, ani do routera, ani do serwera pocztowego hosta. Aplikacja, która łączy się ze swoją publiczną nazwą, na przykład ze stroną logowania pod `auth-test.example.com`, potrzebuje tej nazwy w zasadach. Jeśli nazwa prowadzi do tej maszyny, a podał ją agent, otwierają się tylko porty 80 i 443. Maszyna za własnym routerem (NAT) nie zna swojego adresu publicznego, więc tam otwierają się wszystkie porty tego adresu. Fork może wtedy korzystać ze wszystkiego, co dowolna aplikacja na tej maszynie udostępnia publicznie w sieci WWW, łącznie z prawdziwą aplikacją.
 
@@ -94,7 +94,7 @@ Fork wstrzymuje usługi, które wysyłają pocztę, uruchamiają zadania według
 - Ma etykietę `rediacc.park`.
 - Jej nazwa zawiera jako całe słowo jedno z tych: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Liczba mnoga lub liczba za słowem też się liczy, jak w `mail-worker-2` lub `webhooks`. Liczy się również `mail`, po którym następuje inne słowo, jak w `mail-sender`. Część słowa się nie liczy: `micronaut` działa dalej.
 
-Usługa, która nie zostanie rozpoznana, nie jest wstrzymywana, nawet jeśli sama wysyła pocztę. Nadaj jej etykietę `rediacc.park`, aby ją wskazać. I odwrotnie: usługa, która ma tylko nazwę workera, na przykład broker komunikatów o nazwie `queue`, dostaje `rediacc.park: none` i startuje.
+Usługa, która nie zostanie rozpoznana, nie jest wstrzymywana, nawet jeśli sama wysyła pocztę. Nadaj jej etykietę `rediacc.park`, aby ją wskazać. I odwrotnie: usługa, która ma tylko nazwę workera, na przykład broker komunikatów o nazwie `queue`, potrzebuje etykiety `rediacc.park: none`, aby wystartować.
 
 `rdc repo policy set shop:test --workers run` pozwala im działać w tym jednym forku od jego następnego uruchomienia, a `--workers held` ponownie je wstrzymuje. Sieć forka pozostaje taka, jak mówią jego zasady, więc mailer działający przy `registry` nadal nie dosięga żadnego serwera pocztowego. Tylko człowiek przy terminalu może nakazać `run`. Polecenie odmawia agentowi AI, skryptowi i opcji `--yes`.
 
@@ -103,7 +103,7 @@ Na klastrze Kubernetes następne uruchomienie wznawia CronJoby i workery, które
 | Co dzieje się z forkiem | Jego zasady sieciowe i jego workery |
 |---|---|
 | Ponowny fork lub push na inną maszynę | Nowa kopia zaczyna z `registry` i `held` |
-| Przeniesienie przez `rdc repo migrate` | Jedno i drugie przenosi się razem z nim. Jeśli był już wcześniej na tamtej maszynie i oba ustawił człowiek, liczy się węższe z ustawień |
+| Przeniesienie przez `rdc repo migrate` | Jedno i drugie przenosi się razem z nim. Gdy przeniesienia nie zleca człowiek, workery pozostają wstrzymane, a otwarta sieć nie przenosi się razem z nim. Jeśli człowiek ustawił jedno z nich na każdej z dwóch maszyn, liczy się węższe z ustawień |
 | Promowanie | Aplikacja jest oryginałem i uruchamia swoje workery. Jej stare dane stają się forkiem z `registry` i `held` |
 
 ## Forki utworzone starszą wersją

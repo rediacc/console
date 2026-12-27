@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ro
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Referința serverului: comenzi
@@ -26,7 +27,8 @@ Fiecare sarcină pe server are o comandă `rdc` care rulează de pe stația de l
 | Oprire (`down()`) | `rdc repo down my-app` |
 | Fork (gata în câteva secunde, indiferent de dimensiune) | `rdc repo fork my-app --tag {tag}` |
 | Mărire în timpul funcționării | `rdc repo expand my-app --size 4G` |
-| Ștergere cu toate datele | `rdc repo delete my-app` |
+| Ștergere, cu discul păstrat cel puțin 7 zile | `rdc repo delete my-app` |
+| Readucerea unei aplicații șterse | `rdc repo undelete my-app` |
 
 ## Compose și Docker
 

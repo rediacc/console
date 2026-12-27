@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: zh
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 机器间复制
@@ -89,7 +89,7 @@ rdc repo list --machine server-1
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-迁移分两个阶段传输：仓库运行期间的批量复制，以及为传输增量而进行的短暂停机。它移动的是仓库，所以之后源镜像会被删除。传入 `--keep-source` 可以保留。推送则不会改动源。
+迁移分两个阶段传输：仓库运行期间的批量复制，以及为传输增量而进行的短暂停机。它移动的是仓库：之后旧机器上不再运行任何东西。它的磁盘会在那里保留至少 7 天，使用 `--keep-source` 时则保留到有人将其删除为止。参见[旧磁盘](/zh/docs/repositories-migrate#the-old-disk)。推送则不会改动源。
 
 | 选项 | 作用 |
 |--------|--------|

@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: da
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Opbevaring af sikkerhedskopier og lagerplads
@@ -51,7 +52,7 @@ Et enkelt snapshot slettes med `rdc backup snapshots delete my-app <snapshot-id>
 
 | Slettet | Dets sikkerhedskopier i skyen |
 |---------|-------------------|
-| En app | Efter [ventetiden før sletning](#delayed-destruction) gemmes de nyeste snapshots i 90 dage, derefter udløber de. Med `rdc repo delete my-app --purge-backups` slettes de alle, når ventetiden udløber |
+| En app | Så længe dens maskine gemmer disken, mindst 7 dage, bliver de, som de er. Efter det og [ventetiden før sletning](#delayed-destruction) gemmes de nyeste snapshots i 90 dage, derefter udløber de. Med `rdc repo delete my-app --now --purge-backups` slettes de alle, når ventetiden udløber |
 | En fork | De bliver liggende og tæller med i planens kvote, indtil de slettes |
 
 Snapshots af en slettet fork gemmes sammen med dens apps egne snapshots. En person sletter dem ét ad gangen, som beskrevet ovenfor. `rdc backup purge my-app` sletter dem alle på én gang, sammen med alle sikkerhedskopier af appen, når ventetiden før sletning udløber.

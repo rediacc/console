@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: zh-Hant
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 清理
@@ -86,7 +87,7 @@ rdc config prune --refs-only
 - **多個設定檔。** 兩個旗標都會讀取這台電腦上的每個設定檔，因此記錄在 `production.json` 中的儲存庫，在針對 `staging.json` 清理時仍會保留。過時的設定檔會失去這層保護。
 - **封存項目。** 以 `--archive-config` 移除的儲存庫，可用 `rdc repo admin archive restore <guid>` 還原。90 天後，兩個清理指令都會刪除該項目，但若它保存著自身磁碟金鑰的唯一副本則除外。這類項目只有在人員以 `rdc repo admin archive purge <guid>` 永久刪除時才會移除。
 - **映像檔的寬限期。** 除非加上 `--force`，這兩個旗標都會讓封存儲存庫的映像檔在機器上保留 7 天。`--grace-days` 優先於 `defaults.pruneGraceDays`，後者又優先於 7。以 `rdc config field set --pointer /defaults/pruneGraceDays --new 14` 設定預設值。它不會縮短那 90 天。當電腦與機器的時鐘不一致時，以較早的時間為準。
-- **整台機器與資料儲存區。** 只要裡面有映像檔未在目前的設定檔中指名，或無法列出映像檔，`rdc machine deprovision` 與 `rdc datastore delete` 就會遭拒絕。`--force` 也無法改變這一點。已經不存在或不再回應的機器，請用 `rdc machine remove` 從設定檔中移除，這個指令不會銷毀任何東西。
+- **整台機器與資料儲存區。** 只要裡面有映像檔未在目前的設定檔中指名、那裡仍保留著已刪除的應用程式，或無法列出映像檔，`rdc machine deprovision` 與 `rdc datastore delete` 就會遭拒絕。`--force` 也無法改變這一點。已經不存在或不再回應的機器，請用 `rdc machine remove` 從設定檔中移除，這個指令不會銷毀任何東西。
 
 ## 相關內容
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: fi
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kopiointi koneelta koneelle
@@ -89,7 +89,7 @@ Kopio näkyy omalla nimellään. Toinen rivi, jolla on pelkkä GUID, on säilyte
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Siirto tapahtuu kahdessa vaiheessa: ensin suurin osa kopioidaan säilön ollessa käynnissä, ja sitten erot siirretään lyhyen pysäytyksen aikana. Komento siirtää säilön, joten lähteen levykuvat poistetaan sen jälkeen. Anna `--keep-source`, jos haluat säilyttää ne. Lähetys jättää lähteen koskemattomaksi.
+Siirto tapahtuu kahdessa vaiheessa: ensin suurin osa kopioidaan säilön ollessa käynnissä, ja sitten erot siirretään lyhyen pysäytyksen aikana. Komento siirtää säilön: vanhalla koneella ei sen jälkeen ole mitään käynnissä. Säilön levy säilytetään siellä vähintään 7 päivää, tai valitsimella `--keep-source` siihen asti, että ihminen poistaa sen. Katso [vanha levy](/fi/docs/repositories-migrate#the-old-disk). Lähetys jättää lähteen koskemattomaksi.
 
 | Valitsin | Vaikutus |
 |--------|--------|

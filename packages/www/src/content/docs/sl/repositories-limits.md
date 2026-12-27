@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: sl
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Omejitve virov repozitorija
@@ -79,7 +79,7 @@ Fork hrani prave podatke in gesla aplikacije, zato je pomembno, kdo sme odpreti 
 
 Agent lahko navede tudi naslov prave poštne storitve. `rdc repo policy get shop:test` in `rdc machine status <machine>` pokažeta, kdo je navedel kateri naslov in kdaj.
 
-Posamezno ime mora biti res eno samo ime: agentu so `com`, `github.io` in `127.1` zavrnjeni. Ime, ki ga je navedel agent, odpre največ 32 javnih naslovov in se vsakih nekaj minut znova razreši. Pravilnik deluje po naslovih. Ime za skupnim vstopnim strežnikom, kot je CDN, odpre tudi druga spletna mesta na njem.
+Ime mora biti ime enega samega gostitelja: agentu so `com`, `github.io` in `127.1` zavrnjeni. Ime, ki ga je navedel agent, odpre največ 32 javnih naslovov in se vsakih nekaj minut znova razreši. Pravilnik deluje po naslovih. Ime za skupnim vstopnim strežnikom, kot je CDN, odpre tudi druga spletna mesta na njem.
 
 Fork ne doseže niti preostanka lastnega stroja: ne drugega repozitorija, ne usmerjevalnika in ne poštnega strežnika gostitelja. Aplikacija, ki kliče svoje javno ime, na primer prijavno stran na `auth-test.example.com`, potrebuje to ime v pravilniku. Če ime vodi na ta stroj in ga je navedel agent, se odpreta samo vrata 80 in 443. Stroj za lastnim usmerjevalnikom (NAT) ne pozna svojega javnega naslova, zato se tam odprejo vsa vrata tega naslova. Fork lahko potem uporablja vse, kar katera koli aplikacija na tem stroju ponuja javnosti na spletu, vključno s pravo aplikacijo.
 
@@ -94,7 +94,7 @@ Fork zadrži storitve, ki pošiljajo pošto, izvajajo urnike ali obdelujejo čak
 - Ima oznako `rediacc.park`.
 - Njeno ime vsebuje eno od teh kot celo besedo: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Šteje tudi množina ali številka za besedo, kot v `mail-worker-2` ali `webhooks`. Šteje tudi `mail`, ki mu sledi druga beseda, kot v `mail-sender`. Del besede ne šteje: `micronaut` deluje naprej.
 
-Storitev, ki ni prepoznana, ni zadržana, tudi če sama pošilja pošto. Dajte ji oznako `rediacc.park`, da jo označite. Obratno pa storitvi, ki ima le ime delavca, na primer posredniku sporočil z imenom `queue`, dajte `rediacc.park: none` in se bo zagnala.
+Storitev, ki ni prepoznana, ni zadržana, tudi če sama pošilja pošto. Dajte ji oznako `rediacc.park`, da jo označite. Obratno pa storitev, ki ima le ime delavca, na primer posrednik sporočil z imenom `queue`, za zagon potrebuje oznako `rediacc.park: none`.
 
 `rdc repo policy set shop:test --workers run` dovoli, da v tem enem forku delujejo od njegovega naslednjega zagona, `--workers held` pa jih znova zadrži. Njegovo omrežje ostane takšno, kot določa pravilnik, zato poštna storitev, ki teče pod `registry`, še vedno ne doseže nobenega poštnega strežnika. `run` lahko ukaže samo oseba pri terminalu. Ukaz zavrne agenta UI, skript in `--yes`.
 
@@ -103,7 +103,7 @@ V gruči Kubernetes naslednji zagon znova omogoči opravila CronJob in delavce, 
 | Kaj se zgodi s forkom | Njegov omrežni pravilnik in delavci |
 |---|---|
 | Znova forkan ali potisnjen na drug stroj | Nova kopija začne z `registry` in `held` |
-| Preseljen z `rdc repo migrate` | Oboje gre z njim. Če je bil na tem stroju že prej in je oboje nastavila oseba, velja ožja nastavitev |
+| Preseljen z `rdc repo migrate` | Oboje gre z njim. Kadar selitve ne ukaže oseba, delavci ostanejo zadržani, odprto omrežje pa se ne prenese. Če je oseba na vsakem od obeh strojev nastavila eno od njiju, velja ožja nastavitev |
 | Povišan | Aplikacija je izvirnik in poganja svoje delavce. Njeni stari podatki postanejo fork z `registry` in `held` |
 
 ## Forki, narejeni s starejšo različico

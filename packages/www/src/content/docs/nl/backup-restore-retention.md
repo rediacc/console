@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: nl
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Bewaarbeleid en opslag van back-ups
@@ -51,7 +52,7 @@ Een enkele snapshot verwijdert u met `rdc backup snapshots delete my-app <snapsh
 
 | Verwijderd | De bijbehorende cloudback-ups |
 |---------|-------------------|
-| Een app | Na het [uitstel voor verwijderingen](#delayed-destruction) worden de nieuwste snapshots 90 dagen bewaard en verlopen dan. Met `rdc repo delete my-app --purge-backups` worden ze allemaal verwijderd wanneer het uitstel afloopt |
+| Een app | Zolang de machine van de app de schijf bewaart, minstens 7 dagen, blijven ze zoals ze zijn. Na die tijd en het [uitstel voor verwijderingen](#delayed-destruction) worden de nieuwste snapshots 90 dagen bewaard en verlopen dan. Met `rdc repo delete my-app --now --purge-backups` worden ze allemaal verwijderd wanneer het uitstel afloopt |
 | Een fork | Ze blijven bestaan en tellen mee voor het quotum van het abonnement totdat ze worden verwijderd |
 
 De snapshots van een verwijderde fork worden bij die van zijn app opgeslagen. Een mens verwijdert ze een voor een, zoals hierboven. `rdc backup purge my-app` verwijdert ze allemaal samen, met elke back-up van de app, wanneer het uitstel voor verwijderingen afloopt.

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: zh
-sourceHash: "fa1b9cafb8e41b8a"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 备份保留与存储
@@ -52,7 +52,7 @@ rdc backup retention clear my-app
 
 | 删除的对象 | 其云备份 |
 |---------|-------------------|
-| 应用 | 经过[删除延迟](#delayed-destruction)后，最新的快照保留 90 天，然后过期。使用 `rdc repo delete my-app --purge-backups` 时，所有快照在延迟结束时删除 |
+| 应用 | 在其机器保留磁盘期间（至少 7 天），快照原样保留。之后再经过[删除延迟](#delayed-destruction)后，最新的快照保留 90 天，然后过期。使用 `rdc repo delete my-app --now --purge-backups` 时，所有快照在延迟结束时删除 |
 | 分叉 | 它们会保留并计入方案配额，直到被删除 |
 
 已删除分叉的快照与其应用的快照存储在一起。需要由人按上述方法逐个删除。`rdc backup purge my-app` 会在删除延迟结束时，将它们连同该应用的所有备份一起删除。

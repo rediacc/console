@@ -10,7 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: nl
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Diensten
@@ -85,12 +86,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` stopt ook de forks. `up --all` start forks alleen met `--include-forks`, en noemt elke fork die het overslaat, met de opdracht die hem start.
+
 | Optie | Beschrijving |
 |---|---|
-| `--include-forks` | Geforkte repository's meenemen |
+| `--include-forks` | Alleen `up`: ook de forks starten |
 | `--dry-run` | Tonen wat er zou gebeuren |
-| `--parallel` | Bewerkingen parallel uitvoeren |
-| `--concurrency <n>` | Maximaal aantal gelijktijdige bewerkingen (standaard 3) |
+| `--parallel` | Alleen `up`: bewerkingen parallel uitvoeren |
+| `--concurrency <n>` | Alleen `up`: maximaal aantal gelijktijdige bewerkingen (standaard 3) |
 
 ## Geheimen in compose
 

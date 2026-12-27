@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: fi
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Säilöt
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Poistaminen tuhoaa säilön ja sen datan, eikä sitä voi kumota. Haarauman konfiguraatiomerkintä arkistoidaan, ja sen voi palauttaa komennolla `rdc repo admin archive restore`. Alkuperäisen säilön (grand) merkintä arkistoituu myös, kun käytät valitsinta `--archive-config`. Lisää `--dry-run`, jos haluat esikatsella, tai `--purge-backups`, jos haluat, että säilön pilvivarmuuskopiot poistetaan [poistojen viiveen](/fi/docs/backup-restore-retention#delayed-destruction) jälkeen, oletuksena 7 päivän kuluttua, sen sijaan että niiden annetaan vanhentua.
+Sovellus pysäytetään, ja sen kone säilyttää levyn vähintään 7 päivää. Siihen asti sovelluksen saa takaisin datoineen, salaisuuksineen ja pilvivarmuuskopioineen:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Haarauma poistetaan heti, eikä sen dataa saa takaisin. Ihminen voi poistaa myös sovelluksen heti, valitsimella `--now` päätteellä. Tekoälyagentti ei voi.
+
+Lisää `--dry-run`, jos haluat esikatsella. Valitsimen `--now` kanssa lisää `--purge-backups`, jos haluat, että sovelluksen pilvivarmuuskopiot poistetaan [poistojen viiveen](/fi/docs/backup-restore-retention#delayed-destruction) jälkeen, oletuksena 7 päivän kuluttua, sen sijaan että niiden annetaan vanhentua.
 
 ## Aiheeseen liittyvää
 

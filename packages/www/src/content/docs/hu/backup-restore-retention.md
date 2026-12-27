@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: hu
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Biztonsági mentések megőrzése és tárhelye
@@ -51,7 +52,7 @@ Egyetlen pillanatképet az `rdc backup snapshots delete my-app <snapshot-id>` pa
 
 | Törölt elem | A felhőben lévő mentései |
 |---------|-------------------|
-| Alkalmazás | A [törlési késleltetés](#delayed-destruction) után a legújabb pillanatképek 90 napig megmaradnak, utána lejárnak. Az `rdc repo delete my-app --purge-backups` esetén a késleltetés leteltekor mind törlődik |
+| Alkalmazás | Amíg a gépe megtartja a lemezt, legalább 7 napig, úgy maradnak, ahogy vannak. Ezt és a [törlési késleltetést](#delayed-destruction) követően a legújabb pillanatképek 90 napig megmaradnak, utána lejárnak. Az `rdc repo delete my-app --now --purge-backups` esetén a késleltetés leteltekor mind törlődik |
 | Fork | Megmaradnak, és törlésükig beleszámítanak a csomag kvótájába |
 
 Egy törölt fork pillanatképei az alkalmazásának pillanatképeivel együtt tárolódnak. Ezeket embernek kell egyenként törölnie, a fent leírt módon. Az `rdc backup purge my-app` a törlési késleltetés leteltekor egyszerre törli mindet, az alkalmazás összes mentésével együtt.

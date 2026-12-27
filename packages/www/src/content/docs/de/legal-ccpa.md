@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: de
-sourceHash: "7b8ccd6f83ee5671"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Der California Consumer Privacy Act (CCPA) ist ein Landesgesetz, das Verbrauchern in Kalifornien Rechte über ihre persönlichen Daten einräumt, einschließlich des Rechts zu erfahren, welche Daten erhoben werden, des Rechts auf Löschung und des Rechts, dem Verkauf zu widersprechen.
@@ -22,7 +22,7 @@ CCPA konzentriert sich auf Verbraucherrechte in Bezug auf persönliche Daten. Re
 | CCPA-Recht | Anforderung | Rediacc-Fähigkeit |
 |-----------|-------------|-------------------|
 | Auskunftsrecht (1798.100) | Offenlegung der Kategorien und Zwecke erhobener Daten | Audit-Logs verfolgen alle Datenoperationen. Self-Hosted: Ihre Organisation behält die vollständige Übersicht über vorhandene Daten in jedem Repository. |
-| Löschungsrecht (1798.105) | Löschung persönlicher Daten des Verbrauchers auf Anfrage | `rdc repo delete` löscht das verschlüsselte Repository kryptographisch. Fork-Löschung entfernt geklonte Kopien. |
+| Löschungsrecht (1798.105) | Löschung persönlicher Daten des Verbrauchers auf Anfrage | `rdc repo delete` stoppt eine App und entfernt ihr verschlüsseltes Volume nach mindestens 7 Tagen. Um es ohne diese Wartezeit zu löschen, fügt ein Mensch am Terminal `--now` hinzu. Ein gelöschter Fork wird sofort entfernt. [Löschung](/de/docs/legal-gdpr#erasure) nennt die Kopien, die bleiben, bis man sich um sie kümmert. |
 | Widerspruchsrecht (1798.120) | Keine Weitergabe oder kein Verkauf persönlicher Daten | Repository-Daten bleiben auf Ihren Servern. Rediacc erhält sie nur als verschlüsselte Backups, wenn Sie den gehosteten Backup-Speicher nutzen, und als das, was der gehostete Befehlsdienst und der KI-Chat lesen, wenn Sie sie nutzen. Rediacc verkauft keine personenbezogenen Daten. Der Config Store wird auf dem Client verschlüsselt, sodass sein Server ihn nicht lesen kann. |
 | Datensicherheit (1798.150) | Angemessene Sicherheitsmaßnahmen implementieren | AES-256-Verschlüsselung im Ruhezustand pro Repository, Netzwerkisolation, ausschließlicher SSH-Zugang, isolierte Docker Daemons, Audit-Logging. Der Config Store wird auf dem Client verschlüsselt. |
 

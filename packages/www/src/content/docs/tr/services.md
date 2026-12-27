@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: tr
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Servisler
@@ -86,12 +86,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` fork'ları da durdurur. `up --all` fork'ları yalnızca `--include-forks` ile başlatır ve dışarıda bıraktığı her birini, onu başlatan komutla birlikte belirtir.
+
 | Bayrak | Açıklama |
 |---|---|
-| `--include-forks` | Fork'lanmış depoları dahil eder |
+| `--include-forks` | Yalnızca `up`: fork'ları da başlatır |
 | `--dry-run` | Neler olacağını gösterir |
-| `--parallel` | İşlemleri paralel çalıştırır |
-| `--concurrency <n>` | Eşzamanlı en fazla işlem (varsayılan 3) |
+| `--parallel` | Yalnızca `up`: işlemleri paralel çalıştırır |
+| `--concurrency <n>` | Yalnızca `up`: eşzamanlı en fazla işlem (varsayılan 3) |
 
 ## Compose'da gizli değerler
 

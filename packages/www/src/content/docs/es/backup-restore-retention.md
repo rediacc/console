@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: es
-sourceHash: "fa1b9cafb8e41b8a"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Retención y almacenamiento de copias de seguridad
@@ -52,7 +52,7 @@ Una sola instantánea se elimina con `rdc backup snapshots delete my-app <snapsh
 
 | Eliminado | Sus copias de seguridad en la nube |
 |---------|-------------------|
-| Una aplicación | Tras el plazo de [destrucción diferida](#delayed-destruction), las instantáneas más recientes se conservan durante 90 días y después caducan. Con `rdc repo delete my-app --purge-backups`, todas se eliminan cuando termina el plazo |
+| Una aplicación | Mientras su máquina conserva el disco, al menos 7 días, se quedan como están. Después de ese tiempo y del plazo de [destrucción diferida](#delayed-destruction), las instantáneas más recientes se conservan durante 90 días y después caducan. Con `rdc repo delete my-app --now --purge-backups`, todas se eliminan cuando termina el plazo |
 | Un fork | Se quedan y cuentan para la cuota del plan hasta que se eliminan |
 
 Las instantáneas de un fork eliminado se almacenan junto con las de su aplicación. Una persona las elimina una por una, como se indica arriba. `rdc backup purge my-app` las elimina todas juntas, con todas las copias de seguridad de la aplicación, cuando termina el plazo de destrucción diferida.

@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: nl
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 De California Consumer Privacy Act (CCPA) is een wet van de staat Californië die Californische consumenten rechten geeft over hun persoonlijke informatie, waaronder het recht om te weten welke gegevens worden verzameld, het recht om ze te laten verwijderen en het recht om zich tegen de verkoop ervan te verzetten.
@@ -21,7 +22,7 @@ De CCPA richt zich op rechten van consumenten rond persoonlijke informatie. Redi
 | Recht uit de CCPA | Eis | Mogelijkheid van Rediacc |
 |-----------|-------------|-------------------|
 | Recht om te weten (1798.100) | Categorieën en doelen van de verzamelde gegevens bekendmaken | Auditlogs leggen alle gegevenshandelingen vast. Self-hosted: uw organisatie houdt volledig zicht op welke gegevens in elke repository staan. |
-| Recht op verwijdering (1798.105) | Persoonlijke informatie van de consument op verzoek verwijderen | `rdc repo delete` wist de versleutelde repository cryptografisch. Het verwijderen van een fork verwijdert gekloonde kopieën. |
+| Recht op verwijdering (1798.105) | Persoonlijke informatie van de consument op verzoek verwijderen | `rdc repo delete` stopt een app en verwijdert het versleutelde volume ervan na minstens 7 dagen. Om het zonder deze wachttijd te wissen, voegt een persoon aan een terminal `--now` toe. Een fork wordt meteen verwijderd. [Wissen](/nl/docs/legal-gdpr#erasure) noemt de kopieën die blijven bestaan totdat er iets mee wordt gedaan. |
 | Recht op opt-out (1798.120) | Persoonlijke informatie niet verkopen of delen | De gegevens van de repository blijven op de servers van de klant. Rediacc ontvangt ze alleen als versleutelde back-ups, als de klant de gehoste back-upopslag gebruikt, en in de vorm van wat de gehoste opdrachtdienst en de AI-chat lezen, als de klant die gebruikt. Rediacc verkoopt geen persoonlijke informatie. De configuratieopslag is aan de clientkant versleuteld, dus de server kan die niet lezen. |
 | Gegevensbeveiliging (1798.150) | Redelijke beveiligingsmaatregelen nemen | AES-256-versleuteling in rust per repository, netwerkisolatie, toegang alleen via SSH, geïsoleerde Docker-daemons, auditlogging. De configuratieopslag is aan de clientkant versleuteld. |
 

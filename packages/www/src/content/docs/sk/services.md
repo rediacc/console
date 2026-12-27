@@ -11,7 +11,8 @@ tags:
 subcategory: workloads
 order: 5
 language: sk
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Služby
@@ -86,12 +87,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` zastaví aj forky. `up --all` spúšťa forky iba s `--include-forks` a každý, ktorý vynechá, vypíše spolu s príkazom, ktorý ho spustí.
+
 | Prepínač | Popis |
 |---|---|
-| `--include-forks` | Zahrnie aj forky repozitárov |
+| `--include-forks` | Iba `up`: spustí aj forky |
 | `--dry-run` | Ukáže, čo by sa stalo |
-| `--parallel` | Spúšťa operácie súbežne |
-| `--concurrency <n>` | Najvyšší počet súbežných operácií (predvolene 3) |
+| `--parallel` | Iba `up`: spúšťa operácie súbežne |
+| `--concurrency <n>` | Iba `up`: najvyšší počet súbežných operácií (predvolene 3) |
 
 ## Tajomstvá v compose
 

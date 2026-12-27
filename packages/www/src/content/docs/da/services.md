@@ -10,7 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: da
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Tjenester
@@ -85,12 +86,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` stopper også forks. `up --all` starter kun forks med `--include-forks` og nævner hver enkelt, den udelader, med den kommando, der starter den.
+
 | Flag | Beskrivelse |
 |---|---|
-| `--include-forks` | Medtag forkede repositories |
+| `--include-forks` | Kun `up`: start også forks |
 | `--dry-run` | Vis, hvad der ville ske |
-| `--parallel` | Kør handlingerne parallelt |
-| `--concurrency <n>` | Maksimalt antal samtidige handlinger (standard 3) |
+| `--parallel` | Kun `up`: kør handlingerne parallelt |
+| `--concurrency <n>` | Kun `up`: maksimalt antal samtidige handlinger (standard 3) |
 
 ## Hemmeligheder i compose
 

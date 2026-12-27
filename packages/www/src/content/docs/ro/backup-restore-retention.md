@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: ro
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Păstrarea și stocarea backupurilor
@@ -51,7 +52,7 @@ Un singur instantaneu se șterge cu `rdc backup snapshots delete my-app <snapsho
 
 | Ce s-a șters | Backupurile sale din cloud |
 |---------|-------------------|
-| O aplicație | După [termenul de așteptare pentru ștergeri](#delayed-destruction), cele mai noi instantanee se păstrează 90 de zile, apoi expiră. Cu `rdc repo delete my-app --purge-backups`, toate se șterg când se încheie termenul |
+| O aplicație | Cât timp sistemul ei păstrează discul, cel puțin 7 zile, ele rămân așa cum sunt. După aceea și după [termenul de așteptare pentru ștergeri](#delayed-destruction), cele mai noi instantanee se păstrează 90 de zile, apoi expiră. Cu `rdc repo delete my-app --now --purge-backups`, toate se șterg când se încheie termenul |
 | Un fork | Rămân și se contorizează în cota planului până când sunt șterse |
 
 Instantaneele unui fork șters sunt stocate împreună cu cele ale aplicației lui. O persoană le șterge unul câte unul, ca mai sus. `rdc backup purge my-app` le șterge pe toate deodată, împreună cu toate backupurile aplicației, când se încheie termenul de așteptare pentru ștergeri.

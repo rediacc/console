@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: lv
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repozitoriji
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Dzēšana iznīcina repozitoriju un tā datus, un to nevar atsaukt. Atzarojuma konfigurācijas ieraksts tiek arhivēts, un to var atjaunot ar `rdc repo admin archive restore`. Pamatrepozitorijam ar `--archive-config` arhivē arī šo ierakstu. Pievienojiet `--dry-run`, lai priekšskatītu, vai `--purge-backups`, lai tā rezerves kopijas mākonī dzēstu pēc [dzēšanas atlikšanas](/lv/docs/backup-restore-retention#delayed-destruction), kas pēc noklusējuma ir 7 dienas, nevis gaidītu termiņa beigas.
+Lietotni aptur, un tās ierīce glabā disku vismaz 7 dienas. Līdz tam to var atgūt ar tās datiem, noslēpumiem un rezerves kopijām mākonī:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Atzarojumu izdzēš uzreiz, un tā datus nevar atgūt. Arī lietotni cilvēks var izdzēst uzreiz, ar `--now` pie termināļa. MI aģents to nevar.
+
+Pievienojiet `--dry-run`, lai priekšskatītu. Kopā ar `--now` pievienojiet `--purge-backups`, lai tās rezerves kopijas mākonī dzēstu pēc [dzēšanas atlikšanas](/lv/docs/backup-restore-retention#delayed-destruction), kas pēc noklusējuma ir 7 dienas, nevis gaidītu termiņa beigas.
 
 ## Saistītās lapas
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: et
-sourceHash: "a63464e9e3a3cc7c"
-sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kärpimine
@@ -87,7 +87,7 @@ Aktiivseid ressursse, mandaate, kontoplokki ja teadaolevaid hoste ei puututa kun
 - **Mitu konfiguratsiooni.** Mõlemad lipud loevad arvuti iga konfiguratsioonifaili, seega jääb hoidla failis `production.json` kärpimisest vastu `staging.json` ellu. Aegunud konfiguratsioon kaotab selle kaitse.
 - **Arhiveeritud kirjed.** Hoidla, mis eemaldati lipuga `--archive-config`, saab taastada käsuga `rdc repo admin archive restore <guid>`. 90 päeva möödudes kustutavad mõlemad kärpimiskäsud kirje, välja arvatud juhul, kui selles on kettavõtme ainus koopia. Selline kirje kaob ainult siis, kui inimene kustutab selle jäädavalt käsuga `rdc repo admin archive purge <guid>`.
 - **Tõmmiste armuaeg.** Mõlemad lipud jätavad arhiveeritud hoidla tõmmise masinasse 7 päevaks, kui pole antud `--force`. `--grace-days` võidab `defaults.pruneGraceDays`, mis võidab 7. Sea vaikeväärtus käsuga `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. See 90 päeva ei lühenda. Kui arvuti ja masina kellad erinevad, loeb see kell, mis on taga.
-- **Terved masinad ja andmehoidlad.** Käskudest `rdc machine deprovision` ja `rdc datastore delete` keeldutakse, kui seal on mõni tõmmis, mida praegune konfiguratsioon ei nimeta, või kui tõmmiseid ei saa loetleda. `--force` seda ei muuda. Masin, mida enam pole või mis enam ei vasta, eemaldatakse konfiguratsioonist käsuga `rdc machine remove`, mis ei hävita midagi.
+- **Terved masinad ja andmehoidlad.** Käskudest `rdc machine deprovision` ja `rdc datastore delete` keeldutakse, kui seal on mõni tõmmis, mida praegune konfiguratsioon ei nimeta, kui seal hoitakse veel alles kustutatud rakendust või kui tõmmiseid ei saa loetleda. `--force` seda ei muuda. Masin, mida enam pole või mis enam ei vasta, eemaldatakse konfiguratsioonist käsuga `rdc machine remove`, mis ei hävita midagi.
 
 ## Seotud
 

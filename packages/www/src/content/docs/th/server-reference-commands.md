@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: th
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # ข้อมูลอ้างอิงเซิร์ฟเวอร์: คำสั่ง
@@ -26,7 +27,8 @@ sourceHash: "ecd5150168eeeb3d"
 | หยุด (`down()`) | `rdc repo down my-app` |
 | ฟอร์ก (พร้อมในไม่กี่วินาที ไม่ว่าขนาดเท่าใด) | `rdc repo fork my-app --tag {tag}` |
 | ขยายขณะทำงาน | `rdc repo expand my-app --size 4G` |
-| ลบพร้อมข้อมูลทั้งหมด | `rdc repo delete my-app` |
+| ลบ โดยเก็บดิสก์ไว้อย่างน้อย 7 วัน | `rdc repo delete my-app` |
+| นำแอปที่ถูกลบกลับมา | `rdc repo undelete my-app` |
 
 ## Compose และ Docker
 

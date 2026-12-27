@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ko
-sourceHash: "ecd5150168eeeb3d"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 서버 레퍼런스: 명령
@@ -27,7 +27,8 @@ sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 | 중지(`down()`) | `rdc repo down my-app` |
 | 포크(크기와 관계없이 몇 초 만에 준비) | `rdc repo fork my-app --tag {tag}` |
 | 실행 중 확장 | `rdc repo expand my-app --size 4G` |
-| 모든 데이터와 함께 삭제 | `rdc repo delete my-app` |
+| 삭제(디스크는 최소 7일 동안 보관) | `rdc repo delete my-app` |
+| 삭제된 앱 되살리기 | `rdc repo undelete my-app` |
 
 ## Compose와 Docker
 

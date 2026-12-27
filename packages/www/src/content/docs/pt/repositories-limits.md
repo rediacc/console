@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: pt
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Limites de recursos do repositório
@@ -79,7 +79,7 @@ Um fork contém os dados e as palavras-passe reais da aplicação, por isso impo
 
 Um agente também pode indicar o endereço de um serviço de correio real. O `rdc repo policy get shop:test` e o `rdc machine status <machine>` mostram quem indicou que endereço, e quando.
 
-Um nome individual tem de o ser de facto: `com`, `github.io` ou `127.1` são recusados a um agente. Um nome dado por um agente abre no máximo 32 endereços públicos, e é resolvido de novo de poucos em poucos minutos. A política funciona por endereço. Um nome atrás de um front end partilhado, como uma CDN, abre também os outros sites que lá estão.
+Um nome tem de ser o de um único anfitrião: `com`, `github.io` ou `127.1` são recusados a um agente. Um nome dado por um agente abre no máximo 32 endereços públicos, e é resolvido de novo de poucos em poucos minutos. A política funciona por endereço. Um nome atrás de um front end partilhado, como uma CDN, abre também os outros sites que lá estão.
 
 Um fork também não alcança o resto da sua própria máquina: nem outro repositório, nem o router, nem um servidor de correio do anfitrião. Uma aplicação que chama o seu próprio nome público, por exemplo uma página de início de sessão em `auth-test.example.com`, precisa desse nome na política. Se o nome levar a esta máquina e tiver sido um agente a dá-lo, só se abrem as portas 80 e 443. Uma máquina atrás de um router próprio (NAT) não conhece o seu endereço público, por isso aí abrem-se todas as portas desse endereço. O fork pode então usar tudo o que qualquer aplicação desta máquina disponibiliza ao público na web, incluindo a aplicação real.
 
@@ -94,7 +94,7 @@ Um fork retém os serviços que enviam correio, executam tarefas agendadas ou pr
 - Tem a etiqueta `rediacc.park`.
 - O seu nome contém um destes como palavra inteira: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Um plural ou um número a seguir à palavra também conta, como em `mail-worker-2` ou `webhooks`. O mesmo vale para `mail` seguido de outra palavra, como em `mail-sender`. Uma parte de uma palavra não conta: `micronaut` continua a funcionar.
 
-Um serviço que não é reconhecido não é retido, mesmo que envie correio por si só. Dê-lhe a etiqueta `rediacc.park` para o indicar. No sentido inverso, um serviço que só tem o nome de um worker, como um broker de mensagens chamado `queue`, recebe `rediacc.park: none` e arranca.
+Um serviço que não é reconhecido não é retido, mesmo que envie correio por si só. Dê-lhe a etiqueta `rediacc.park` para o indicar. No sentido inverso, um serviço que só tem o nome de um worker, como um broker de mensagens chamado `queue`, precisa da etiqueta `rediacc.park: none` para arrancar.
 
 O `rdc repo policy set shop:test --workers run` deixa-os funcionar nesse único fork a partir do seu próximo arranque, e `--workers held` volta a retê-los. A sua rede continua como a política diz, por isso um serviço de correio que funcione sob `registry` continua sem alcançar qualquer servidor de correio. Só uma pessoa num terminal pode ordenar `run`. O comando recusa um agente de IA, um script e `--yes`.
 
@@ -103,7 +103,7 @@ Num cluster Kubernetes, o próximo arranque retoma os CronJobs e os workers que 
 | O que acontece ao fork | A sua política de rede e os seus workers |
 |---|---|
 | É feito um novo fork dele, ou é enviado por push para outra máquina | A nova cópia começa com `registry` e `held` |
-| É movido com `rdc repo migrate` | Ambos vão com ele. Se já tinha estado nessa máquina e uma pessoa definiu ambos, conta o mais restrito |
+| É movido com `rdc repo migrate` | Ambos vão com ele. Quando nenhuma pessoa ordena a mudança, os workers continuam retidos e uma rede aberta não o acompanha. Se uma pessoa tiver definido um deles em cada uma das duas máquinas, conta a definição mais restrita |
 | É promovido | A aplicação é um original e executa os seus workers. Os seus dados antigos passam a ser um fork com `registry` e `held` |
 
 ## Forks criados com uma versão anterior

@@ -9,7 +9,8 @@ tags:
 subcategory: workloads
 order: 5
 language: zh-Hant
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 服務
@@ -84,12 +85,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` 也會停止分叉。`up --all` 只有加上 `--include-forks` 時才會啟動分叉，否則會指出每一個被略過的分叉，並附上啟動它的指令。
+
 | 旗標 | 說明 |
 |---|---|
-| `--include-forks` | 包含分叉儲存庫 |
+| `--include-forks` | 僅限 `up`：一併啟動分叉 |
 | `--dry-run` | 顯示將會發生的事 |
-| `--parallel` | 平行執行操作 |
-| `--concurrency <n>` | 同時進行的操作上限（預設 3） |
+| `--parallel` | 僅限 `up`：平行執行操作 |
+| `--concurrency <n>` | 僅限 `up`：同時進行的操作上限（預設 3） |
 
 ## compose 中的機密
 

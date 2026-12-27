@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: da
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kopier mellem maskiner
@@ -89,7 +89,7 @@ Kopien vises under sit eget navn. En anden række med en rå GUID er den bevared
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Migreringen overfører i to faser: en hovedkopiering, mens repositoryet kører, og et kort stop til deltaet. Den flytter repositoryet, så kildeimagerne slettes bagefter. Angiv `--keep-source` for at beholde dem. Push lader kilden være urørt.
+Migreringen overfører i to faser: en hovedkopiering, mens repositoryet kører, og et kort stop til deltaet. Den flytter repositoryet: bagefter kører intet på den gamle maskine. Dets disk bliver gemt dér i mindst 7 dage, eller med `--keep-source`, indtil et menneske sletter den. Se [den gamle disk](/da/docs/repositories-migrate#the-old-disk). Push lader kilden være urørt.
 
 | Valgmulighed | Virkning |
 |--------|--------|

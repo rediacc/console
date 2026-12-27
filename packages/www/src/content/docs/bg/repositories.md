@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: bg
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Хранилища
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Изтриването унищожава хранилището и данните му и не може да бъде отменено. Записът на разклонение в конфигурацията се архивира и може да бъде възстановен с `rdc repo admin archive restore`. При оригинално хранилище `--archive-config` архивира и записа. Добавете `--dry-run` за преглед или `--purge-backups`, за да бъдат изтрити копията му в облака след [отлагането на изтриванията](/bg/docs/backup-restore-retention#delayed-destruction), по подразбиране 7 дни, вместо да ги оставите да изтекат.
+Приложението се спира, а машината му пази диска поне 7 дни. Дотогава можете да го върнете с данните, тайните и копията му в облака:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Разклонение се изтрива веднага и данните му не могат да бъдат върнати. Човек може да изтрие веднага и приложение, с `--now` на терминал. AI агент не може.
+
+Добавете `--dry-run` за преглед. С `--now` добавете `--purge-backups`, за да бъдат изтрити копията му в облака след [отлагането на изтриванията](/bg/docs/backup-restore-retention#delayed-destruction), по подразбиране 7 дни, вместо да ги оставите да изтекат.
 
 ## Свързани теми
 

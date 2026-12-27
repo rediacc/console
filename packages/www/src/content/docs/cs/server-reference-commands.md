@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: cs
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Referenční příručka serveru: příkazy
@@ -26,7 +27,8 @@ Pro každou úlohu na serveru existuje příkaz `rdc`, který se spouští z pra
 | Zastavení (`down()`) | `rdc repo down my-app` |
 | Fork (hotový během sekund při jakékoli velikosti) | `rdc repo fork my-app --tag {tag}` |
 | Zvětšení za běhu | `rdc repo expand my-app --size 4G` |
-| Odstranění se všemi daty | `rdc repo delete my-app` |
+| Odstranění, disk se uchová nejméně 7 dní | `rdc repo delete my-app` |
+| Obnovení odstraněné aplikace | `rdc repo undelete my-app` |
 
 ## Compose a Docker
 

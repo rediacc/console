@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: sl
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 California Consumer Privacy Act (CCPA) je zakon zvezne države, ki potrošnikom v Kaliforniji daje pravice glede njihovih osebnih podatkov, med njimi pravico vedeti, kateri podatki se zbirajo, pravico do njihovega izbrisa in pravico do ugovora zoper njihovo prodajo.
@@ -21,7 +22,7 @@ CCPA se osredotoča na pravice potrošnikov glede osebnih podatkov. Rediacc je o
 | Pravica po CCPA | Zahteva | Zmožnost Rediacc |
 |-----------|-------------|-------------------|
 | Pravica do seznanitve (1798.100) | Razkrivanje kategorij in namenov zbranih podatkov | Revizijski dnevniki beležijo vse operacije s podatki. Lastno gostovanje: vaša organizacija ohrani popoln pregled nad tem, kateri podatki so v posameznem repozitoriju. |
-| Pravica do izbrisa (1798.105) | Izbris osebnih podatkov potrošnika na zahtevo | `rdc repo delete` kriptografsko izbriše šifrirani repozitorij. Brisanje forka odstrani klonirane kopije. |
+| Pravica do izbrisa (1798.105) | Izbris osebnih podatkov potrošnika na zahtevo | `rdc repo delete` ustavi aplikacijo in po vsaj 7 dneh odstrani njen šifrirani nosilec. Za izbris brez tega čakanja oseba pri terminalu doda `--now`. Izbrisan fork se odstrani takoj. [Izbris](/sl/docs/legal-gdpr#erasure) navaja kopije, ki ostanejo, dokler zanje ne poskrbite. |
 | Pravica do ugovora (1798.120) | Brez prodaje ali posredovanja osebnih podatkov | Podatki repozitorijev ostanejo na strežnikih stranke. Rediacc jih prejme samo kot šifrirane varnostne kopije, če stranka uporablja njegovo gostovano shrambo varnostnih kopij, in kot tisto, kar prebereta gostovana ukazna storitev in klepet z UI, če ju stranka uporablja. Rediacc ne prodaja osebnih podatkov. Shramba konfiguracij se šifrira pri odjemalcu, zato je njen strežnik ne more brati. |
 | Varnost podatkov (1798.150) | Uvedba razumnih varnostnih ukrepov | Šifriranje AES-256 v mirovanju za vsak repozitorij, izolacija omrežja, dostop samo prek SSH, izolirani demoni Docker, revizijsko beleženje. Shramba konfiguracij se šifrira pri odjemalcu. |
 

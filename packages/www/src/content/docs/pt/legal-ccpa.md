@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: pt
-sourceHash: "7b8ccd6f83ee5671"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 A California Consumer Privacy Act (CCPA) é uma lei estadual que confere aos consumidores da Califórnia direitos sobre as suas informações pessoais, incluindo o direito de saber que dados são recolhidos, o direito de os eliminar e o direito de recusar a sua venda.
@@ -22,7 +22,7 @@ A CCPA centra-se nos direitos dos consumidores relativos às informações pesso
 | Direito da CCPA | Requisito | Capacidade da Rediacc |
 |-----------|-------------|-------------------|
 | Direito de acesso (1798.100) | Divulgar categorias e finalidades dos dados recolhidos | Os registos de auditoria acompanham todas as operações com dados. Self-hosted: a sua organização mantém total visibilidade sobre os dados existentes em cada repositório. |
-| Direito de eliminação (1798.105) | Eliminar informações pessoais do consumidor mediante pedido | `rdc repo delete` apaga criptograficamente o repositório encriptado. A eliminação de um fork remove as cópias clonadas. |
+| Direito de eliminação (1798.105) | Eliminar informações pessoais do consumidor mediante pedido | `rdc repo delete` pára uma aplicação e remove o seu volume encriptado após pelo menos 7 dias. Para a apagar sem esta espera, uma pessoa acrescenta `--now` num terminal. Um fork eliminado é removido de imediato. [Apagamento](/pt/docs/legal-gdpr#erasure) indica as cópias que permanecem até serem tratadas. |
 | Direito de recusa (1798.120) | Não vender nem partilhar informações pessoais | Os dados dos repositórios permanecem nos seus servidores. A Rediacc só os recebe como backups encriptados, se usar o seu armazenamento de backups alojado, e como aquilo que o serviço de comandos alojado e o chat com IA leem, se os utilizar. A Rediacc não vende informações pessoais. O armazenamento de configuração é encriptado no cliente, pelo que o seu servidor não o consegue ler. |
 | Segurança de dados (1798.150) | Implementar medidas de segurança razoáveis | Encriptação AES-256 em repouso por repositório, isolamento de rede, acesso exclusivo por SSH, daemons Docker isolados, registo de auditoria. O armazenamento de configuração é encriptado no cliente. |
 

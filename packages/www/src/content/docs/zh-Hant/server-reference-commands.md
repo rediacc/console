@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: zh-Hant
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 伺服器參考：指令
@@ -26,7 +27,8 @@ sourceHash: "ecd5150168eeeb3d"
 | 停止（`down()`） | `rdc repo down my-app` |
 | 分叉（任何大小都能在數秒內完成） | `rdc repo fork my-app --tag {tag}` |
 | 執行中擴充容量 | `rdc repo expand my-app --size 4G` |
-| 連同所有資料刪除 | `rdc repo delete my-app` |
+| 刪除，磁碟保留至少 7 天 | `rdc repo delete my-app` |
+| 救回已刪除的應用程式 | `rdc repo undelete my-app` |
 
 ## Compose 與 Docker
 

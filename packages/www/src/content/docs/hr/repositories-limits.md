@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: hr
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Ograničenja resursa repozitorija
@@ -79,7 +79,7 @@ Fork sadrži stvarne podatke i lozinke aplikacije, pa je važno tko mu smije otv
 
 Agent može navesti i adresu stvarne usluge e-pošte. `rdc repo policy get shop:test` i `rdc machine status <machine>` prikazuju tko je i kada naveo koju adresu.
 
-Pojedinačni naziv mora doista to biti: `com`, `github.io` ili `127.1` agentu se odbijaju. Naziv koji je naveo agent otvara najviše 32 javne adrese i ponovno se razrješava svakih nekoliko minuta. Pravilo djeluje prema adresi. Naziv iza zajedničkog prednjeg poslužitelja, primjerice CDN-a, otvara i druge stranice na njemu.
+Naziv mora biti naziv jednog domaćina: `com`, `github.io` ili `127.1` agentu se odbijaju. Naziv koji je naveo agent otvara najviše 32 javne adrese i ponovno se razrješava svakih nekoliko minuta. Pravilo djeluje prema adresi. Naziv iza zajedničkog prednjeg poslužitelja, primjerice CDN-a, otvara i druge stranice na njemu.
 
 Fork ne dopire ni do ostatka vlastitog stroja: ni do drugog repozitorija, ni do usmjerivača, ni do poslužitelja e-pošte na domaćinu. Aplikaciji koja poziva vlastiti javni naziv, primjerice stranicu za prijavu na `auth-test.example.com`, taj je naziv potreban u pravilu. Ako naziv vodi na ovaj stroj i naveo ga je agent, otvaraju se samo portovi 80 i 443. Stroj iza vlastitog usmjerivača (NAT) ne zna svoju javnu adresu, pa se ondje otvara svaki port te adrese. Fork tada može koristiti sve što bilo koja aplikacija na ovom stroju nudi javnosti na webu, uključujući pravu aplikaciju.
 
@@ -94,7 +94,7 @@ Fork zadržava usluge koje šalju poštu, izvršavaju rasporede ili obrađuju re
 - Ima oznaku `rediacc.park`.
 - Njezin naziv sadrži kao cijelu riječ jedno od ovoga: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Računa se i množina ili broj iza riječi, kao u `mail-worker-2` ili `webhooks`. Isto vrijedi za `mail` iza kojeg slijedi druga riječ, kao u `mail-sender`. Dio riječi ne računa se: `micronaut` nastavlja raditi.
 
-Usluga koja nije prepoznata ne zadržava se, čak ni kad sama šalje poštu. Dajte joj oznaku `rediacc.park` da biste je označili. Obrnuto, usluga koja od workera ima samo naziv, primjerice posrednik poruka nazvan `queue`, dobiva `rediacc.park: none` i pokreće se.
+Usluga koja nije prepoznata ne zadržava se, čak ni kad sama šalje poštu. Dajte joj oznaku `rediacc.park` da biste je označili. Obrnuto, usluga koja od workera ima samo naziv, primjerice posrednik poruka nazvan `queue`, treba oznaku `rediacc.park: none` da bi se pokrenula.
 
 `rdc repo policy set shop:test --workers run` dopušta im rad u tom jednom forku od njegova sljedećeg pokretanja, a `--workers held` ponovno ih zadržava. Njegova mreža ostaje kakvu određuje njegovo pravilo, pa usluga za slanje pošte koja radi uz `registry` i dalje ne dopire ni do jednog poslužitelja e-pošte. Samo osoba za terminalom može narediti `run`. Naredba odbija AI agenta, skriptu i `--yes`.
 
@@ -103,7 +103,7 @@ Na Kubernetes klasteru sljedeće pokretanje ponovno aktivira CronJobs i workere 
 | Što se događa s forkom | Njegovo mrežno pravilo i njegovi workeri |
 |---|---|
 | Ponovno forkan ili poslan pushem na drugi stroj | Nova kopija počinje s `registry` i `held` |
-| Premješten naredbom `rdc repo migrate` | Oboje ide s njim. Ako je prije bio na tom stroju i osoba je postavila oboje, vrijedi uže |
+| Premješten naredbom `rdc repo migrate` | Oboje ide s njim. Kad premještanje ne naredi osoba, workeri ostaju zadržani, a otvorena mreža ne prelazi s njim. Ako je osoba na svakom od dva stroja postavila jednu od te dvije postavke, vrijedi uža postavka |
 | Promaknut | Aplikacija je izvornik i izvršava svoje workere. Njezini stari podaci postaju fork s `registry` i `held` |
 
 ## Forkovi napravljeni starijom verzijom

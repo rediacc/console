@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: lv
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Tīrīšana
@@ -86,7 +87,7 @@ Aktīvie resursi, piekļuves dati, konta bloks un zināmie resursdatori nekad ne
 - **Vairākas konfigurācijas.** Abi karodziņi nolasa visus datora konfigurācijas failus, tāpēc repozitorijs no faila `production.json` saglabājas, arī ja tīrāt ar `staging.json`. Ja konfigurācija ir novecojusi, šīs aizsardzības nav.
 - **Arhivēti ieraksti.** Ar `--archive-config` noņemtu repozitoriju var atjaunot ar `rdc repo admin archive restore <guid>`. Pēc 90 dienām abas tīrīšanas komandas ierakstu dzēš, ja vien tajā nav tā diska atslēgas vienīgā kopija. Šāds ieraksts pazūd tikai tad, kad cilvēks to neatgriezeniski izdzēš ar `rdc repo admin archive purge <guid>`.
 - **Attēlu saudzēšanas termiņš.** Abi karodziņi arhivēta repozitorija attēlu atstāj ierīcē 7 dienas, ja vien nav norādīts `--force`. Vispirms ņem vērā `--grace-days`, tad `defaults.pruneGraceDays`, un tikai tad 7 dienu noklusējumu. Noklusējumu iestata ar `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Tas nesaīsina 90 dienu termiņu. Ja datora un ierīces pulksteņi atšķiras, ņem vērā agrāko laiku.
-- **Veselas ierīces un datu krātuves.** `rdc machine deprovision` un `rdc datastore delete` tiek noraidītas, kamēr tajās ir attēls, ko pašreizējā konfigurācija nenosauc, vai kad attēlus nevar uzskaitīt. `--force` to nemaina. Ierīci, kuras vairs nav vai kura vairs neatbild, no konfigurācijas izņem ar `rdc machine remove`, kas neko neiznīcina.
+- **Veselas ierīces un datu krātuves.** `rdc machine deprovision` un `rdc datastore delete` tiek noraidītas, kamēr tajās ir attēls, ko pašreizējā konfigurācija nenosauc, kamēr tur vēl glabā izdzēstu lietotni, vai kad attēlus nevar uzskaitīt. `--force` to nemaina. Ierīci, kuras vairs nav vai kura vairs neatbild, no konfigurācijas izņem ar `rdc machine remove`, kas neko neiznīcina.
 
 ## Saistītās lapas
 

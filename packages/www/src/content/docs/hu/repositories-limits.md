@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: hu
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Az adattárak erőforráskorlátai
@@ -79,7 +79,7 @@ A fork az alkalmazás valódi adatait és jelszavait tartalmazza, ezért számí
 
 Egy ügynök egy valódi levelezőszolgáltatás címét is megnevezheti. Az `rdc repo policy get shop:test` és az `rdc machine status <machine>` mutatja, ki melyik címet nevezte meg, és mikor.
 
-Az egyes névnek valóban egyetlen névnek kell lennie: a `com`, a `github.io` vagy a `127.1` ügynök esetén elutasításra kerül. Egy ügynök által megadott név legfeljebb 32 nyilvános címet nyit meg, és a rendszer néhány percenként újra feloldja. Az irányelv cím szerint működik. Egy közös előtét, például CDN mögött lévő név az ott lévő többi oldalt is megnyitja.
+A névnek egyetlen gazdagép nevének kell lennie: a `com`, a `github.io` vagy a `127.1` ügynök esetén elutasításra kerül. Egy ügynök által megadott név legfeljebb 32 nyilvános címet nyit meg, és a rendszer néhány percenként újra feloldja. Az irányelv cím szerint működik. Egy közös előtét, például CDN mögött lévő név az ott lévő többi oldalt is megnyitja.
 
 A fork a saját gépe többi részét sem éri el: sem másik adattárat, sem a routert, sem a gazdagép levelezőkiszolgálóját. Ha egy alkalmazás a saját nyilvános nevét hívja, például egy bejelentkező oldalt az `auth-test.example.com` címen, akkor ennek a névnek szerepelnie kell az irányelvben. Ha a név erre a gépre vezet, és egy ügynök adta meg, csak a 80-as és a 443-as port nyílik meg. A saját router (NAT) mögött lévő gép nem ismeri a nyilvános címét, ezért ott annak a címnek minden portja megnyílik. A fork ekkor bármit használhat, amit ezen a gépen bármelyik alkalmazás a weben a nyilvánosságnak kínál, a valódi alkalmazást is beleértve.
 
@@ -94,7 +94,7 @@ A fork visszatartja azokat a szolgáltatásokat, amelyek levelet küldenek, üte
 - Rendelkezik a `rediacc.park` címkével.
 - A neve teljes szóként tartalmazza ezek egyikét: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. A többes szám vagy a szó mögött álló szám is számít, mint a `mail-worker-2` vagy a `webhooks` esetében. Ugyanígy számít a `mail`, ha másik szó követi, mint a `mail-sender` esetében. A szó egy része nem számít: a `micronaut` tovább fut.
 
-A fel nem ismert szolgáltatást a rendszer nem tartja vissza, még akkor sem, ha magától küld levelet. A megjelöléséhez adja meg neki a `rediacc.park` címkét. Fordítva is igaz: az a szolgáltatás, amelynek csak a neve workeré, például egy `queue` nevű üzenetközvetítő, a `rediacc.park: none` címkét kapja, és elindul.
+A fel nem ismert szolgáltatást a rendszer nem tartja vissza, még akkor sem, ha magától küld levelet. A megjelöléséhez adja meg neki a `rediacc.park` címkét. Fordítva is igaz: az a szolgáltatás, amelynek csak a neve workeré, például egy `queue` nevű üzenetközvetítő, az induláshoz a `rediacc.park: none` címkét igényli.
 
 Az `rdc repo policy set shop:test --workers run` a következő indítástól kezdve engedi őket futni abban az egy forkban, a `--workers held` pedig ismét visszatartja őket. A fork hálózata az irányelvének megfelelő marad, ezért a `registry` alatt futó levélküldő továbbra sem ér el egyetlen levelezőkiszolgálót sem. A `run` értéket csak ember rendelheti el a terminálnál. A parancs elutasítja az AI-ügynököt, a szkriptet és a `--yes` kapcsolót.
 
@@ -103,7 +103,7 @@ Kubernetes-fürtön a következő indítás újra elindítja azokat a CronJoboka
 | Mi történik a forkkal | A hálózati irányelve és a workerei |
 |---|---|
 | Újra forkolják, vagy másik gépre küldik | Az új másolat `registry` és `held` értékkel indul |
-| Az `rdc repo migrate` paranccsal átköltöztetik | Mindkettő vele megy. Ha korábban már azon a gépen volt, és mindkettőt ember állította be, a szűkebb érvényes |
+| Az `rdc repo migrate` paranccsal átköltöztetik | Mindkettő vele megy. Ha a költöztetést nem ember rendeli el, a workerek visszatartva maradnak, és a nyitott hálózat nem megy vele. Ha egy ember a két gép mindegyikén beállította valamelyiket, a szűkebb beállítás érvényes |
 | Előléptetik (promote) | Az alkalmazás eredeti (original) lesz, és futtatja a workereit. A régi adataiból `registry` és `held` értékű fork lesz |
 
 ## Régebbi verzióval készült forkok

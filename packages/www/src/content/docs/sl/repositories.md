@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: sl
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repozitoriji
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Izbris uniči repozitorij in njegove podatke in ga ni mogoče razveljaviti. Konfiguracijski vnos forka se arhivira in ga je mogoče obnoviti z `rdc repo admin archive restore`. Pri glavnem repozitoriju `--archive-config` arhivira tudi vnos. Dodajte `--dry-run` za predogled ali `--purge-backups`, da se njegove varnostne kopije v oblaku izbrišejo po [zakasnitvi brisanja](/sl/docs/backup-restore-retention#delayed-destruction), privzeto 7 dni, namesto da bi potekle.
+Aplikacija se ustavi, njen stroj pa disk hrani vsaj 7 dni. Do takrat jo je mogoče obnoviti z njenimi podatki, skrivnostmi in varnostnimi kopijami v oblaku:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Fork se izbriše takoj in njegovih podatkov ni mogoče obnoviti. Tudi aplikacijo lahko oseba izbriše takoj, z `--now` pri terminalu. Agent UI tega ne more.
+
+Dodajte `--dry-run` za predogled. Z `--now` dodajte `--purge-backups`, da se njene varnostne kopije v oblaku izbrišejo po [zakasnitvi brisanja](/sl/docs/backup-restore-retention#delayed-destruction), privzeto 7 dni, namesto da bi potekle.
 
 ## Povezane strani
 

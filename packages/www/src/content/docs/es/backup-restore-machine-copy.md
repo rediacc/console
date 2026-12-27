@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: es
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Copias entre máquinas
@@ -89,7 +89,7 @@ La copia aparece con su propio nombre. Una segunda fila con un GUID en bruto es 
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-La migración transfiere en dos fases, una copia masiva mientras el repositorio funciona y una breve parada para el delta. Mueve el repositorio, así que las imágenes de origen se eliminan después. Pasa `--keep-source` para conservarlas. Push deja intacto el origen.
+La migración transfiere en dos fases, una copia masiva mientras el repositorio funciona y una breve parada para el delta. Mueve el repositorio: después no se ejecuta nada en la máquina antigua. Su disco se conserva allí al menos 7 días, o con `--keep-source` hasta que una persona lo elimine. Consulta [el disco antiguo](/es/docs/repositories-migrate#the-old-disk). Push deja intacto el origen.
 
 | Opción | Efecto |
 |--------|--------|

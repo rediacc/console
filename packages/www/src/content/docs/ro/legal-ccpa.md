@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: ro
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 California Consumer Privacy Act (CCPA) este o lege de stat care le dă consumatorilor din California drepturi asupra informațiilor lor personale, între care dreptul de a ști ce date sunt colectate, dreptul de a obține ștergerea lor și dreptul de a se opune vânzării lor.
@@ -21,7 +22,7 @@ CCPA se concentrează pe drepturile consumatorilor privind informațiile persona
 | Drept CCPA | Cerință | Ce oferă Rediacc |
 |-----------|-------------|-------------------|
 | Dreptul de a ști (1798.100) | Comunicarea categoriilor de date colectate și a scopurilor | Jurnalele de audit urmăresc toate operațiunile cu date. Găzduit propriu: organizația dumneavoastră vede integral ce date există în fiecare depozit. |
-| Dreptul la ștergere (1798.105) | Ștergerea, la cerere, a informațiilor personale ale consumatorului | `rdc repo delete` șterge criptografic depozitul criptat. Ștergerea unui fork elimină copiile clonate. |
+| Dreptul la ștergere (1798.105) | Ștergerea, la cerere, a informațiilor personale ale consumatorului | `rdc repo delete` oprește o aplicație și îi elimină volumul criptat după cel puțin 7 zile. Pentru a-l șterge fără această așteptare, o persoană adaugă `--now` la un terminal. Un fork șters este eliminat imediat. [Ștergerea datelor](/ro/docs/legal-gdpr#erasure) numește copiile care rămân până când se ocupă cineva de ele. |
 | Dreptul de opoziție (1798.120) | Informațiile personale să nu fie vândute sau partajate | Datele din depozite rămân pe serverele clientului. Rediacc le primește numai ca backupuri criptate, dacă clientul folosește stocarea de backup găzduită de Rediacc, și ca ceea ce citesc serviciul de comenzi găzduit și chatul AI, dacă clientul le folosește. Rediacc nu vinde informații personale. Spațiul de configurații este criptat pe partea de client, deci serverul nu îl poate citi. |
 | Securitatea datelor (1798.150) | Aplicarea unor măsuri de securitate rezonabile | Criptare AES-256 în repaus pentru fiecare depozit, izolare de rețea, acces numai prin SSH, daemoni Docker izolați, jurnal de audit. Spațiul de configurații este criptat pe partea de client. |
 

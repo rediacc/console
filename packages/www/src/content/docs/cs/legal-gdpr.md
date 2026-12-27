@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: cs
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Obecné nařízení o ochraně osobních údajů (GDPR) upravuje, jak se shromažďují, zpracovávají a uchovávají osobní údaje fyzických osob v EU. Úplné znění: [Nařízení (EU) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ Rediacc je self-hosted, takže data repozitářů zůstávají na strojích zák
 | Článek | Požadavek | Co nabízí Rediacc |
 |---------|-------------|--------------------|
 | [Čl. 5](https://gdpr-info.eu/art-5-gdpr/), zásady | Minimalizace, integrita, důvěrnost | Forky vznikají na stejném stroji bez přenosu po síti. Každý repozitář je v klidu šifrovaný vlastním klíčem. |
-| [Čl. 17](https://gdpr-info.eu/art-17-gdpr/), výmaz | Odstranění osobních údajů na žádost | `rdc repo delete` odstraní repozitář a jeho data ze stroje. O zálohách viz Výmaz níže. |
+| [Čl. 17](https://gdpr-info.eu/art-17-gdpr/), výmaz | Odstranění osobních údajů na žádost | `rdc repo delete` zastaví aplikaci a její stroj odstraní disk po nejméně 7 dnech, nebo ihned, když člověk přidá `--now`. Viz Výmaz níže. |
 | [Čl. 25](https://gdpr-info.eu/art-25-gdpr/), záměrná ochrana | Ochrana soukromí ve výchozím nastavení | Šifrování je vždy zapnuté. Repozitáře jsou od sebe izolované. Úložiště konfigurací se šifruje na straně klienta. |
 | [Čl. 28](https://gdpr-info.eu/art-28-gdpr/), zpracovatel | Zpracování třetí stranou | Forky a klony zůstávají na strojích zákazníka. Zálohy míří do cílů, které si zákazník vybere; hostované úložiště Rediacc běží u americké společnosti Cloudflare a přijímá je zašifrované. U toho, co čtou hostovaná příkazová služba a AI chat, je zpracovatelem Rediacc. |
 | [Čl. 30](https://gdpr-info.eu/art-30-gdpr/), záznamy | Záznamy o zpracování | Auditní log zahrnuje ověřování, API tokeny, operace úložiště konfigurací, licencování a operace na strojích, s exportem do JSON ze stránky aktivit v portálu. |
@@ -28,10 +29,16 @@ Rediacc je self-hosted, takže data repozitářů zůstávají na strojích zák
 
 ## Výmaz
 
-`rdc repo delete` odstraní svazek repozitáře na stroji. Dvě věci ho přežijí, pokud se o ně nepostaráte:
+Žádost se obvykle týká jedné osoby. Záznamy o této osobě odstraňte přímo v aplikaci. Dříve vytvořené kopie je stále obsahují: forky, zálohy a disky uvedené níže.
 
-- **Cloudové zálohy** vyprší podle vlastního plánu. Chcete-li je odstranit dříve, přidejte `--purge-backups`: odstraňování začne, až uplyne [čekací doba před odstraněním](/cs/docs/backup-restore-retention#delayed-destruction) nastavená u účtu, ve výchozím nastavení po 7 dnech. Při čekací době 0 začne hned.
-- **Archivované položky konfigurace.** Položku konfigurace odstraněného forku lze obnovit, dokud ji nepročistíte pomocí `rdc repo admin archive purge <name>`, které také odstraní jeho klíč disku.
+`rdc repo delete` zastaví aplikaci a její stroj uchovává šifrovaný svazek nejméně 7 dní, aby bylo možné chybu vrátit. Aplikaci bez tohoto čekání vymaže člověk tak, že u terminálu spustí `rdc repo delete <repo>@<machine> --now`. Stejný příkaz ukončí čekání aplikace, která už je odstraněná. Svazek forku se odstraní ihned.
+
+Tyto věci svazek přežijí, pokud se o ně nepostaráte:
+
+- **Cloudové zálohy** vyprší podle vlastního plánu. Chce-li je člověk odstranit dříve, přidá `--now --purge-backups`: odstraňování začne, až uplyne [čekací doba před odstraněním](/cs/docs/backup-restore-retention#delayed-destruction) nastavená u účtu, ve výchozím nastavení po 7 dnech. Při čekací době 0 začne hned.
+- **Položky konfigurace.** Položka konfigurace odstraněné aplikace nebo forku zůstává, spolu s klíčem disku, který otevírá jejich zálohy, dokud ji nepročistíte, například pomocí `rdc repo admin archive purge <name>`. Po `--now` příkaz ukáže, jak vymazat i klíč.
+- **Staré disky po přesunu.** `rdc repo migrate` ponechá starý disk na starém stroji nejméně 7 dní, s `--keep-source` až do doby, než ho člověk odstraní. `rdc repo deleted list` ukazuje každý uchovávaný disk s nejdřívějším časem jeho odstranění.
+- **Kopie odložené stranou.** Kopie, kterou push nebo pull [odložil stranou](/cs/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), zůstane, dokud ji člověk neodstraní.
 
 Kopie na jiných strojích, zálohy v jiných cílech a exporty musí zákazník odstranit sám.
 

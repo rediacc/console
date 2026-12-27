@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ru
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Репозитории
@@ -98,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Удаление уничтожает репозиторий и его данные и не может быть отменено. Запись конфигурации форка архивируется, и её можно вернуть командой `rdc repo admin archive restore`. Для grand-репозитория `--archive-config` архивирует запись тоже. Добавьте `--dry-run`, чтобы посмотреть заранее, или `--purge-backups`, чтобы его облачные резервные копии были удалены после [задержки удаления](/ru/docs/backup-restore-retention#delayed-destruction), по умолчанию 7 дней, а не ждали истечения.
+Приложение останавливается, а его машина хранит диск не менее 7 дней. До тех пор его можно вернуть вместе с его данными, секретами и облачными резервными копиями:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Форк удаляется сразу, и его данные вернуть нельзя. Человек может удалить сразу и приложение, с `--now` за терминалом. ИИ-агент не может.
+
+Добавьте `--dry-run`, чтобы посмотреть заранее. С `--now` добавьте `--purge-backups`, чтобы его облачные резервные копии были удалены после [задержки удаления](/ru/docs/backup-restore-retention#delayed-destruction), по умолчанию 7 дней, а не ждали истечения.
 
 ## Связанные материалы
 

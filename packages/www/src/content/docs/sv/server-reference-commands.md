@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: sv
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Serverreferens: kommandon
@@ -26,7 +27,8 @@ Varje serveruppgift har ett `rdc`-kommando som körs från arbetsstationen, hant
 | Stoppa (`down()`) | `rdc repo down my-app` |
 | Forka (klar på några sekunder, oavsett storlek) | `rdc repo fork my-app --tag {tag}` |
 | Utöka under drift | `rdc repo expand my-app --size 4G` |
-| Ta bort med alla data | `rdc repo delete my-app` |
+| Ta bort, disken sparas i minst 7 dagar | `rdc repo delete my-app` |
+| Hämta tillbaka en borttagen app | `rdc repo undelete my-app` |
 
 ## Compose och Docker
 

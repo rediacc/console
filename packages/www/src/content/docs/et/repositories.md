@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: et
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repositooriumid
@@ -98,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Kustutamine hävitab hoidla ja selle andmed ning seda ei saa tagasi võtta. Hargnemise konfiguratsioonikirje arhiveeritakse ja selle saab taastada käsuga `rdc repo admin archive restore`. Grand-hoidla puhul arhiveerib `--archive-config` ka kirje. Lisa `--dry-run` eelvaateks või `--purge-backups`, et selle pilvevarukoopiad kustutataks pärast [kustutamise viivitust](/et/docs/backup-restore-retention#delayed-destruction) (vaikimisi 7 päeva), selle asemel et lasta neil aeguda.
+Rakendus peatatakse ja selle masin hoiab ketast vähemalt 7 päeva. Selle ajani saab rakenduse tagasi koos andmete, saladuste ja pilvevarukoopiatega:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Hargnemine kustutatakse kohe ja selle andmeid ei saa tagasi tuua. Inimene saab ka rakenduse kohe kustutada, lipuga `--now` terminalis. AI agent ei saa.
+
+Lisa `--dry-run` eelvaateks. Koos lipuga `--now` lisa `--purge-backups`, et selle pilvevarukoopiad kustutataks pärast [kustutamise viivitust](/et/docs/backup-restore-retention#delayed-destruction) (vaikimisi 7 päeva), selle asemel et lasta neil aeguda.
 
 ## Seotud
 

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: el
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Αποθετήρια
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Η διαγραφή καταστρέφει το αποθετήριο και τα δεδομένα του και δεν αναιρείται. Η εγγραφή διαμόρφωσης ενός fork αρχειοθετείται και μπορεί να επαναφερθεί με `rdc repo admin archive restore`. Για ένα αποθετήριο grand, το `--archive-config` αρχειοθετεί και την εγγραφή. Προσθέστε `--dry-run` για προεπισκόπηση, ή `--purge-backups` για να διαγραφούν τα αντίγραφα ασφαλείας του στο cloud μετά την [καθυστέρηση διαγραφών](/el/docs/backup-restore-retention#delayed-destruction), από προεπιλογή 7 ημέρες, αντί να τα αφήσετε να λήξουν.
+Μια εφαρμογή σταματά, και το μηχάνημά της διατηρεί τον δίσκο για τουλάχιστον 7 ημέρες. Μέχρι τότε μπορεί να επανέλθει με τα δεδομένα της, τα μυστικά της και τα αντίγραφα ασφαλείας της στο cloud:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Ένα fork διαγράφεται αμέσως, και τα δεδομένα του δεν μπορούν να επανέλθουν. Ένας άνθρωπος μπορεί να διαγράψει αμέσως και μια εφαρμογή, με `--now` σε τερματικό. Ένας πράκτορας AI δεν μπορεί.
+
+Προσθέστε `--dry-run` για προεπισκόπηση. Με `--now`, προσθέστε `--purge-backups` για να διαγραφούν τα αντίγραφα ασφαλείας της στο cloud μετά την [καθυστέρηση διαγραφών](/el/docs/backup-restore-retention#delayed-destruction), από προεπιλογή 7 ημέρες, αντί να τα αφήσετε να λήξουν.
 
 ## Σχετικά
 

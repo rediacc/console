@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: da
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Ressourcegrænser for repositories
@@ -79,7 +79,7 @@ En fork indeholder appens rigtige data og adgangskoder, så det betyder noget, h
 
 En agent kan også nævne adressen på en rigtig mailtjeneste. `rdc repo policy get shop:test` og `rdc machine status <machine>` viser, hvem der har nævnt hvilken adresse, og hvornår.
 
-Et enkelt navn skal være ét navn: `com`, `github.io` eller `127.1` afvises for en agent. Et navn, en agent har angivet, åbner højst 32 offentlige adresser og slås op igen med få minutters mellemrum. Politikken virker på adresser. Et navn bag en fælles frontend, for eksempel et CDN, åbner også de andre websteder dér.
+Et navn skal være navnet på én vært: `com`, `github.io` eller `127.1` afvises for en agent. Et navn, en agent har angivet, åbner højst 32 offentlige adresser og slås op igen med få minutters mellemrum. Politikken virker på adresser. Et navn bag en fælles frontend, for eksempel et CDN, åbner også de andre websteder dér.
 
 En fork når heller ikke resten af sin egen maskine: ikke et andet repository, ikke routeren, ikke en mailserver på værten. En app, der kalder sit eget offentlige navn, for eksempel en loginside på `auth-test.example.com`, skal have det navn i politikken. Fører navnet til denne maskine, og har en agent angivet det, åbnes kun port 80 og 443. En maskine bag sin egen router (NAT) kender ikke sin offentlige adresse, så dér åbnes alle porte på den adresse. Forken kan da bruge alt, hvad en hvilken som helst app på denne maskine tilbyder offentligheden på nettet, også den rigtige app.
 
@@ -94,7 +94,7 @@ En fork holder de tjenester tilbage, der sender mail, kører planlagte job eller
 - Den har labelen `rediacc.park`.
 - Dens navn indeholder et af disse som helt ord: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Flertal eller et tal efter ordet tæller også, som i `mail-worker-2` eller `webhooks`. Det gør `mail` efterfulgt af et andet ord også, som i `mail-sender`. En del af et ord tæller ikke: `micronaut` bliver ved med at køre.
 
-En tjeneste, der ikke genkendes, holdes ikke tilbage, selv om den sender mail af sig selv. Giv den labelen `rediacc.park` for at udpege den. Omvendt får en tjeneste, der kun har navn som en worker, for eksempel en message broker ved navn `queue`, `rediacc.park: none` og starter.
+En tjeneste, der ikke genkendes, holdes ikke tilbage, selv om den sender mail af sig selv. Giv den labelen `rediacc.park` for at udpege den. Omvendt skal en tjeneste, der kun har navn som en worker, for eksempel en message broker ved navn `queue`, have labelen `rediacc.park: none` for at starte.
 
 `rdc repo policy set shop:test --workers run` lader dem køre i netop den fork fra dens næste start, og `--workers held` holder dem tilbage igen. Netværket forbliver, som politikken siger, så en mailtjeneste, der kører under `registry`, når stadig ingen mailserver. Kun et menneske ved en terminal kan beordre `run`. Kommandoen afviser en AI-agent, et script og `--yes`.
 
@@ -103,7 +103,7 @@ På en Kubernetes-klynge genoptager den næste start de CronJobs og workers, som
 | Hvad der sker med forken | Dens netværkspolitik og dens workers |
 |---|---|
 | Forket igen eller pushet til en anden maskine | Den nye kopi starter med `registry` og `held` |
-| Flyttet med `rdc repo migrate` | Begge dele følger med. Har den været på den maskine før, og har et menneske sat begge, gælder den snævreste |
+| Flyttet med `rdc repo migrate` | Begge dele følger med. Når intet menneske beordrer flytningen, bliver workers holdt tilbage, og et åbent netværk følger ikke med. Har et menneske sat en af dem på hver af de to maskiner, gælder den snævreste indstilling |
 | Forfremmet | Appen er en original og kører sine workers. Dens gamle data bliver en fork med `registry` og `held` |
 
 ## Forks oprettet med en ældre version

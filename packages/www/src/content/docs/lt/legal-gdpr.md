@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: lt
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Bendrasis duomenų apsaugos reglamentas (BDAR) nustato, kaip renkami, tvarkomi ir saugomi ES esančių asmenų asmens duomenys. Visas tekstas: [Reglamentas (ES) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ Rediacc diegiama kliento serveriuose, todėl saugyklų duomenys lieka jo įrengi
 | Straipsnis | Reikalavimas | Rediacc galimybė |
 |---------|-------------|--------------------|
 | [5 str.](https://gdpr-info.eu/art-5-gdpr/), principai | Duomenų kiekio mažinimas, vientisumas, konfidencialumas | Atšakos kuriamos tame pačiame įrenginyje neperduodant duomenų tinklu. Kiekviena saugykla ramybės būsenoje šifruojama savo raktu. |
-| [17 str.](https://gdpr-info.eu/art-17-gdpr/), ištrynimas | Paprašius ištrinti asmens duomenis | `rdc repo delete` pašalina saugyklą ir jos duomenis iš įrenginio. Apie atsargines kopijas žr. skyrių „Ištrynimas“ toliau. |
+| [17 str.](https://gdpr-info.eu/art-17-gdpr/), ištrynimas | Paprašius ištrinti asmens duomenis | `rdc repo delete` sustabdo programą, o jos įrenginys pašalina diską ne anksčiau kaip po 7 dienų arba iš karto, kai žmogus prideda `--now`. Žr. skyrių „Ištrynimas“ toliau. |
 | [25 str.](https://gdpr-info.eu/art-25-gdpr/), pritaikytoji duomenų apsauga | Privatumas pagal numatytuosius nustatymus | Šifravimas visada įjungtas. Saugyklos izoliuotos viena nuo kitos. Konfigūracijų duomenų saugykla šifruojama kliento pusėje. |
 | [28 str.](https://gdpr-info.eu/art-28-gdpr/), duomenų tvarkytojas | Trečiųjų šalių atliekamas tvarkymas | Atšakos ir klonai lieka kliento įrenginiuose. Atsarginės kopijos siunčiamos į kliento pasirinktas paskirties vietas; Rediacc debesijos duomenų saugykla veikia JAV įmonės Cloudflare infrastruktūroje ir gauna jas užšifruotas. To, ką perskaito debesijos komandų paslauga ir DI pokalbis, tvarkytojas yra Rediacc. |
 | [30 str.](https://gdpr-info.eu/art-30-gdpr/), įrašai | Duomenų tvarkymo veiklos įrašai | Audito žurnalas apima autentifikavimą, API žetonus, konfigūracijų duomenų saugyklos operacijas, licencijavimą ir įrenginių operacijas; iš portalo veiklos puslapio jį galima eksportuoti JSON formatu. |
@@ -28,10 +29,16 @@ Rediacc diegiama kliento serveriuose, todėl saugyklų duomenys lieka jo įrengi
 
 ## Ištrynimas
 
-`rdc repo delete` pašalina saugyklos tomą įrenginyje. Du dalykai lieka, jei jais nepasirūpinama:
+Prašymas paprastai susijęs su vienu asmeniu. Ištrinkite to asmens įrašus pačioje programoje. Anksčiau padarytose kopijose jie vis dar yra: atšakose, atsarginėse kopijose ir toliau išvardytuose diskuose.
 
-- **Debesijos atsarginės kopijos** baigia galioti pagal savo tvarkaraštį. Kad jos būtų ištrintos anksčiau, pridėkite `--purge-backups`: trynimas prasideda, kai baigiasi paskyrai taikomas [trynimo atidėjimas](/lt/docs/backup-restore-retention#delayed-destruction), pagal numatytuosius nustatymus po 7 dienų. Kai atidėjimas yra 0, trynimas prasideda iš karto.
-- **Archyvuoti konfigūracijos įrašai.** Ištrintos atšakos konfigūracijos įrašą galima atkurti, kol jis negrįžtamai nepašalinamas su `rdc repo admin archive purge <name>`; ši komanda ištrina ir jos disko raktą.
+`rdc repo delete` sustabdo programą, o jos įrenginys šifruotą tomą saugo bent 7 dienas, kad klaidą būtų galima atšaukti. Kad programa būtų ištrinta be šio laukimo, žmogus prie terminalo įvykdo `rdc repo delete <repo>@<machine> --now`. Ta pati komanda nutraukia jau ištrintos programos laukimą. Atšakos tomas pašalinamas iš karto.
+
+Šie dalykai lieka ir pašalinus tomą, jei jais nepasirūpinama:
+
+- **Debesijos atsarginės kopijos** baigia galioti pagal savo tvarkaraštį. Kad jos būtų ištrintos anksčiau, žmogus prideda `--now --purge-backups`: trynimas prasideda, kai baigiasi paskyrai taikomas [trynimo atidėjimas](/lt/docs/backup-restore-retention#delayed-destruction), pagal numatytuosius nustatymus po 7 dienų. Kai atidėjimas yra 0, trynimas prasideda iš karto.
+- **Konfigūracijos įrašai.** Ištrintos programos ar atšakos konfigūracijos įrašas su disko raktu, atveriančiu jos atsargines kopijas, lieka, kol negrįžtamai nepašalinamas, pavyzdžiui, su `rdc repo admin archive purge <name>`. Po `--now` komanda parodo, kaip ištrinti ir raktą.
+- **Seni diskai po perkėlimo.** `rdc repo migrate` palieka seną diską sename įrenginyje bent 7 dienas, o su `--keep-source` tol, kol jį ištrina žmogus. `rdc repo deleted list` parodo kiekvieną saugomą diską ir anksčiausią jo pašalinimo laiką.
+- **Į šalį atidėtos kopijos.** Kopija, kurią siuntimas ar atsisiuntimas [atidėjo į šalį](/lt/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), lieka tol, kol ją ištrina žmogus.
 
 Kopijas kituose įrenginiuose, atsargines kopijas kitose paskirties vietose ir eksportuotus failus turi pašalinti pats klientas.
 

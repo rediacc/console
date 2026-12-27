@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hr
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kopije između strojeva
@@ -89,7 +89,7 @@ Kopija se pojavljuje pod vlastitim nazivom. Drugi redak, samo s GUID-om, zadrža
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Premještanje prenosi podatke u dvije faze: glavnina se kopira dok repozitorij radi, a zatim se on nakratko zaustavlja radi prijenosa razlika. Repozitorij se premješta, pa se izvorne slike nakon toga brišu. Dodajte `--keep-source` kako biste ih zadržali. Push ne dira izvor.
+Premještanje prenosi podatke u dvije faze: glavnina se kopira dok repozitorij radi, a zatim se on nakratko zaustavlja radi prijenosa razlika. Repozitorij se premješta: na starom stroju nakon toga ništa ne radi. Njegov se disk ondje čuva najmanje 7 dana, a uz `--keep-source` dok ga osoba ne izbriše. Pogledajte [stari disk](/hr/docs/repositories-migrate#the-old-disk). Push ne dira izvor.
 
 | Opcija | Učinak |
 |--------|--------|

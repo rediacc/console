@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: hu
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Adattárak
@@ -97,7 +98,16 @@ A `validate` a fájlrendszer épségét ellenőrzi. A `template list` az elérhe
 rdc repo delete my-app
 ```
 
-A törlés megsemmisíti az adattárat és az adatait, és nem vonható vissza. A fork konfigurációs bejegyzése archiválódik, és az `rdc repo admin archive restore` paranccsal visszaállítható. Legfelső szintű adattárnál az `--archive-config` a bejegyzést is archiválja. A `--dry-run` előnézetet ad, a `--purge-backups` hatására pedig a felhőben lévő biztonsági mentései a [törlési késleltetés](/hu/docs/backup-restore-retention#delayed-destruction) után (alapértelmezés szerint 7 nap) törlődnek, ahelyett hogy megvárná a lejáratukat.
+Az alkalmazás leáll, a gépe pedig legalább 7 napig megtartja a lemezt. Addig az adataival, a titkaival és a felhőben lévő biztonsági mentéseivel együtt visszahozható:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+A fork azonnal törlődik, és az adatai nem hozhatók vissza. Egy ember az alkalmazást is törölheti azonnal, a `--now` kapcsolóval, terminálon. Egy AI-ügynök nem.
+
+A `--dry-run` előnézetet ad. A `--now` mellett adja meg a `--purge-backups` kapcsolót, hogy a felhőben lévő biztonsági mentései a [törlési késleltetés](/hu/docs/backup-restore-retention#delayed-destruction) után (alapértelmezés szerint 7 nap) törlődjenek, ahelyett hogy megvárná a lejáratukat.
 
 ## Kapcsolódó oldalak
 

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: zh
-sourceHash: "ecd5150168eeeb3d"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 服务器参考：命令
@@ -27,7 +27,8 @@ sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 | 停止（`down()`） | `rdc repo down my-app` |
 | 分叉（无论大小，几秒内就绪） | `rdc repo fork my-app --tag {tag}` |
 | 运行时扩容 | `rdc repo expand my-app --size 4G` |
-| 连同所有数据一起删除 | `rdc repo delete my-app` |
+| 删除，磁盘保留至少 7 天 | `rdc repo delete my-app` |
+| 恢复已删除的应用 | `rdc repo undelete my-app` |
 
 ## Compose 与 Docker
 

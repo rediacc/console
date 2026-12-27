@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: ro
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Limite de resurse pentru depozite
@@ -79,7 +79,7 @@ Un fork conține datele și parolele reale ale aplicației, deci contează cine 
 
 Un agent poate indica și adresa unui serviciu de e-mail real. `rdc repo policy get shop:test` și `rdc machine status <machine>` arată cine a indicat ce adresă și când.
 
-Un nume individual trebuie să fie cu adevărat unul: `com`, `github.io` sau `127.1` îi sunt refuzate unui agent. Un nume dat de un agent deschide cel mult 32 de adrese publice și este rezolvat din nou la fiecare câteva minute. Politica funcționează după adresă. Un nume aflat în spatele unui front end comun, de exemplu un CDN, deschide și celelalte site-uri de acolo.
+Un nume individual trebuie să fie numele unei singure gazde: `com`, `github.io` sau `127.1` îi sunt refuzate unui agent. Un nume dat de un agent deschide cel mult 32 de adrese publice și este rezolvat din nou la fiecare câteva minute. Politica funcționează după adresă. Un nume aflat în spatele unui front end comun, de exemplu un CDN, deschide și celelalte site-uri de acolo.
 
 Un fork nu ajunge nici la restul propriului sistem: nici la alt depozit, nici la router, nici la un server de e-mail al gazdei. O aplicație care își apelează propriul nume public, de exemplu o pagină de conectare la `auth-test.example.com`, are nevoie de acel nume în politică. Dacă numele duce la acest sistem și l-a dat un agent, se deschid numai porturile 80 și 443. Un sistem aflat în spatele unui router propriu (NAT) nu își cunoaște adresa publică, așa că acolo se deschid toate porturile acelei adrese. Forkul poate folosi atunci orice oferă publicului pe web orice aplicație de pe acest sistem, inclusiv aplicația reală.
 
@@ -94,7 +94,7 @@ Un fork reține serviciile care trimit e-mail, rulează programări sau procesea
 - Are eticheta `rediacc.park`.
 - Numele lui conține ca un cuvânt întreg unul dintre acestea: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Contează și un plural sau un număr după cuvânt, ca în `mail-worker-2` sau `webhooks`. La fel și `mail` urmat de alt cuvânt, ca în `mail-sender`. O parte dintr-un cuvânt nu contează: `micronaut` rulează în continuare.
 
-Un serviciu care nu este recunoscut nu este reținut, chiar dacă trimite singur e-mail. Dați-i eticheta `rediacc.park` pentru a-l indica. Invers, un serviciu care doar are numele unui worker, de exemplu un broker de mesaje numit `queue`, primește `rediacc.park: none` și pornește.
+Un serviciu care nu este recunoscut nu este reținut, chiar dacă trimite singur e-mail. Dați-i eticheta `rediacc.park` pentru a-l indica. Invers, un serviciu care doar are numele unui worker, de exemplu un broker de mesaje numit `queue`, are nevoie de eticheta `rediacc.park: none` ca să pornească.
 
 `rdc repo policy set shop:test --workers run` le lasă să ruleze în acel singur fork, de la următoarea lui pornire, iar `--workers held` le reține din nou. Rețeaua lui rămâne cum spune politica lui, deci un serviciu de e-mail care rulează sub `registry` tot nu ajunge la niciun server de e-mail. Numai o persoană la un terminal poate ordona `run`. Comanda refuză un agent AI, un script și `--yes`.
 
@@ -103,7 +103,7 @@ Pe un cluster Kubernetes, următoarea pornire reia CronJob-urile și workerii pe
 | Ce se întâmplă cu forkul | Politica lui de rețea și workerii lui |
 |---|---|
 | I se face din nou fork sau este trimis prin push pe alt sistem | Copia nouă pornește cu `registry` și `held` |
-| Este mutat cu `rdc repo migrate` | Ambele merg cu el. Dacă a mai fost pe acel sistem și o persoană le-a setat pe amândouă, contează cea mai restrictivă |
+| Este mutat cu `rdc repo migrate` | Ambele merg cu el. Când mutarea nu este ordonată de o persoană, workerii rămân reținuți, iar o rețea deschisă nu merge cu el. Dacă o persoană a setat una dintre ele pe fiecare dintre cele două sisteme, contează setarea mai restrictivă |
 | Este promovat | Aplicația este un original și își rulează workerii. Datele ei vechi devin un fork cu `registry` și `held` |
 
 ## Forkuri create cu o versiune mai veche

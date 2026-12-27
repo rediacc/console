@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: lv
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Kalifornijas Patērētāju privātuma akts (CCPA) ir štata likums, kas Kalifornijas patērētājiem dod tiesības uz viņu personas informāciju, tostarp tiesības zināt, kādi dati tiek vākti, tiesības panākt to dzēšanu un tiesības atteikties no to pārdošanas.
@@ -21,7 +22,7 @@ CCPA galvenokārt attiecas uz patērētāju tiesībām saistībā ar personas in
 | CCPA tiesības | Prasība | Rediacc iespēja |
 |-----------|-------------|-------------------|
 | Tiesības zināt (1798.100) | Atklāt vākto datu kategorijas un nolūkus | Audita žurnāli reģistrē visas datu darbības. Pašmitināšana: jūsu organizācija pilnībā redz, kādi dati ir katrā repozitorijā. |
-| Tiesības uz dzēšanu (1798.105) | Pēc pieprasījuma dzēst patērētāja personas informāciju | `rdc repo delete` kriptogrāfiski iznīcina šifrēto repozitoriju. Atzarojuma dzēšana noņem klonētās kopijas. |
+| Tiesības uz dzēšanu (1798.105) | Pēc pieprasījuma dzēst patērētāja personas informāciju | `rdc repo delete` aptur lietotni un ne agrāk kā pēc 7 dienām noņem tās šifrēto sējumu. Lai to izdzēstu bez šīs gaidīšanas, cilvēks pie termināļa pievieno `--now`. Izdzēstu atzarojumu noņem uzreiz. Sadaļā [Dzēšana](/lv/docs/legal-gdpr#erasure) ir nosauktas kopijas, kas paliek, līdz par tām parūpējas. |
 | Tiesības atteikties (1798.120) | Nepārdot un nekopīgot personas informāciju | Repozitorija dati paliek klienta serveros. Rediacc tos saņem tikai kā šifrētas rezerves kopijas, ja klients izmanto tā mitināto rezerves kopiju krātuvi, un kā to, ko nolasa mitinātais komandu pakalpojums un MI tērzēšana, ja klients tos izmanto. Rediacc nepārdod personas informāciju. Konfigurāciju krātuve ir šifrēta klienta pusē, tāpēc tās serveris to nevar nolasīt. |
 | Datu drošība (1798.150) | Ieviest saprātīgus drošības pasākumus | Katra repozitorija AES-256 šifrēšana glabāšanā, tīkla izolācija, piekļuve tikai caur SSH, izolēti Docker dēmoni, audita žurnāli. Konfigurāciju krātuve ir šifrēta klienta pusē. |
 

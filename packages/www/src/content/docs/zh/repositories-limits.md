@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: zh
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 仓库资源限制
@@ -79,7 +79,7 @@ rdc repo policy set my-app --clear-limits
 
 代理也可以指明一个真实邮件服务的地址。`rdc repo policy get shop:test` 和 `rdc machine status <machine>` 会显示是谁在什么时候指定了哪个地址。
 
-单个名称必须确实是一个具体的名称：代理指定 `com`、`github.io` 或 `127.1` 会被拒绝。代理给出的一个名称最多放开 32 个公网地址，并且每隔几分钟重新解析一次。策略是按地址生效的。位于 CDN 等共享前端之后的名称，也会同时放开那里的其他网站。
+名称必须是某一台主机的名称：代理指定 `com`、`github.io` 或 `127.1` 会被拒绝。代理给出的一个名称最多放开 32 个公网地址，并且每隔几分钟重新解析一次。策略是按地址生效的。位于 CDN 等共享前端之后的名称，也会同时放开那里的其他网站。
 
 分叉同样访问不到它所在机器的其余部分：访问不了其他仓库、路由器，也访问不了主机上的邮件服务器。如果应用要调用它自己的公网名称，例如位于 `auth-test.example.com` 的登录页面，就需要把该名称写进策略。如果该名称指向本机且由代理给出，则只开放 80 和 443 端口。位于自有路由器（NAT）之后的机器不知道自己的公网地址，因此在那里会开放该地址的所有端口。这样一来，分叉就能使用本机上任何应用通过 Web 向公众提供的一切，包括真实的应用。
 
@@ -94,7 +94,7 @@ rdc repo policy set my-app --clear-limits
 - 它带有 `rediacc.park` 标签。
 - 它的名称中以完整单词的形式包含以下之一：`cron`、`crond`、`cronjob`、`scheduler`、`mailer`、`smtp`、`worker`、`queue`、`webhook`、`celery`、`celerybeat`、`celeryworker`、`beat`、`sidekiq`。单词后带复数或数字也算，如 `mail-worker-2` 或 `webhooks`。`mail` 后面跟另一个单词也算，如 `mail-sender`。只是单词的一部分则不算：`micronaut` 会照常运行。
 
-未被识别的服务不会被暂停，即使它自己发送邮件也是如此。给它加上标签 `rediacc.park` 即可指明它。反过来，只是名称像后台任务服务的服务，例如名为 `queue` 的消息代理，设置 `rediacc.park: none` 后就会启动。
+未被识别的服务不会被暂停，即使它自己发送邮件也是如此。给它加上标签 `rediacc.park` 即可指明它。反过来，只是名称像后台任务服务的服务，例如名为 `queue` 的消息代理，需要加上标签 `rediacc.park: none` 才会启动。
 
 `rdc repo policy set shop:test --workers run` 让这些服务从该分叉下次启动起在这一个分叉中运行，`--workers held` 则重新暂停它们。分叉的网络仍按其策略执行，因此在 `registry` 下运行的邮件发送程序依然连不上任何邮件服务器。只有终端前的人才能下达 `run`。该命令会拒绝 AI 代理、脚本和 `--yes`。
 
@@ -103,7 +103,7 @@ rdc repo policy set my-app --clear-limits
 | 分叉发生了什么 | 它的网络策略和后台任务服务 |
 |---|---|
 | 再次分叉，或推送到另一台机器 | 新副本从 `registry` 和 `held` 开始 |
-| 用 `rdc repo migrate` 迁移 | 两者随之迁移。如果它以前在那台机器上待过，且两者都是由人设置的，则以限制更严的为准 |
+| 用 `rdc repo migrate` 迁移 | 两者随之迁移。如果迁移不是由人下令的，后台任务服务会保持暂停，开放的网络也不会随之迁移。如果有人在两台机器上分别设置了其中一项，则以限制更严的设置为准 |
 | 被提升 | 该应用成为原始应用，并运行它的后台任务服务。它的旧数据变成一个使用 `registry` 和 `held` 的分叉 |
 
 ## 用旧版本创建的分叉

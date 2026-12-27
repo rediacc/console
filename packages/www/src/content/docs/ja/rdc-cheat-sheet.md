@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ja
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # RDC CLIチートシート
@@ -27,7 +27,8 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 | `rdc repo fork <repo> --tag <tag>` | 変更されていないデータを共有する、ほぼ瞬時のフォーク。`--up`で起動します |
 | `rdc repo promote <repo>:<tag>` | 検証済みのフォークを本番に昇格します |
 | `rdc repo resize <repo> --size <size>` | 停止中のリポジトリのサイズを変更します。`repo expand`は、稼働中のリポジトリを拡張します |
-| `rdc repo delete <repo>` | リポジトリを削除します |
+| `rdc repo delete <repo>` | リポジトリを削除します。アプリのディスクは少なくとも7日間保持されます |
+| `rdc repo undelete <repo>` | 削除されたアプリを元に戻します |
 
 ## バックアップの正確なファイル一覧
 

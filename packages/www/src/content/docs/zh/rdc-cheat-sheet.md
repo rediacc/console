@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: zh
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # RDC CLI 速查表
@@ -27,7 +27,8 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 | `rdc repo fork <repo> --tag <tag>` | 近乎即时、共享未改动数据的分叉；`--up` 会启动它 |
 | `rdc repo promote <repo>:<tag>` | 把验证过的分叉提升为生产 |
 | `rdc repo resize <repo> --size <size>` | 调整已停止仓库的大小；`repo expand` 用于扩容运行中的仓库 |
-| `rdc repo delete <repo>` | 删除仓库 |
+| `rdc repo delete <repo>` | 删除仓库。应用的磁盘会保留至少 7 天 |
+| `rdc repo undelete <repo>` | 恢复已删除的应用 |
 
 ## 备份的精确文件清单
 

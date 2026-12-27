@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: th
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # รีโพซิทอรี
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-การลบจะทำลายรีโพซิทอรีและข้อมูล และย้อนกลับไม่ได้ รายการคอนฟิกของฟอร์กจะถูกเก็บถาวรและกู้คืนได้ด้วย `rdc repo admin archive restore` สำหรับรีโพซิทอรีประเภท grand ใช้ `--archive-config` เพื่อเก็บรายการไว้ถาวรด้วย เพิ่ม `--dry-run` เพื่อดูตัวอย่าง หรือ `--purge-backups` เพื่อให้ข้อมูลสำรองบนคลาวด์ถูกลบหลังพ้น[ช่วงเวลาหน่วงการลบ](/th/docs/backup-restore-retention#delayed-destruction) ซึ่งค่าเริ่มต้นคือ 7 วัน แทนการรอให้หมดอายุ
+แอปจะถูกหยุด และเครื่องของแอปจะเก็บดิสก์ไว้อย่างน้อย 7 วัน ระหว่างนั้นแอปนำกลับมาได้พร้อมข้อมูล ข้อมูลลับ และข้อมูลสำรองบนคลาวด์:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+ฟอร์กจะถูกลบทันที และข้อมูลของฟอร์กนำกลับมาไม่ได้ คนสามารถลบแอปทันทีได้เช่นกัน ด้วย `--now` ที่เทอร์มินัล เอเจนต์ AI ทำไม่ได้
+
+เพิ่ม `--dry-run` เพื่อดูตัวอย่าง เมื่อใช้ `--now` ให้เพิ่ม `--purge-backups` เพื่อให้ข้อมูลสำรองบนคลาวด์ถูกลบหลังพ้น[ช่วงเวลาหน่วงการลบ](/th/docs/backup-restore-retention#delayed-destruction) ซึ่งค่าเริ่มต้นคือ 7 วัน แทนการรอให้หมดอายุ
 
 ## ที่เกี่ยวข้อง
 

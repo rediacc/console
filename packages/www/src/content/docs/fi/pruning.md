@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: fi
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Siivous
@@ -86,7 +87,7 @@ Aktiivisiin resursseihin, tunnistetietoihin, tililohkoon ja tunnettuihin isänti
 - **Useita konfiguraatioita.** Molemmat valitsimet lukevat jokaisen tietokoneella olevan konfiguraatiotiedoston, joten tiedostossa `production.json` oleva säilö säilyy, kun siivous ajetaan konfiguraatiolla `staging.json`. Vanhentunut konfiguraatio ei anna tätä suojaa.
 - **Arkistoidut merkinnät.** Valitsimella `--archive-config` poistetun säilön voi palauttaa komennolla `rdc repo admin archive restore <guid>`. 90 päivän jälkeen molemmat siivouskomennot poistavat merkinnän, paitsi jos siinä on sen levyavaimen ainoa kopio. Tällainen merkintä poistuu vain, kun ihminen poistaa sen pysyvästi komennolla `rdc repo admin archive purge <guid>`.
 - **Levykuvien lisäaika.** Kumpikin valitsin jättää arkistoidun säilön levykuvan koneelle 7 päiväksi, ellei `--force`-valitsinta anneta. `--grace-days` menee asetuksen `defaults.pruneGraceDays` edelle, ja se puolestaan arvon 7 edelle. Aseta oletus komennolla `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Se ei lyhennä 90 päivän aikaa. Jos tietokoneen ja koneen kellot poikkeavat toisistaan, aikaisempi aika ratkaisee.
-- **Kokonaiset koneet ja tietovarastot.** `rdc machine deprovision` ja `rdc datastore delete` hylätään, jos nykyinen konfiguraatio ei nimeä jotakin sisällä olevaa levykuvaa tai jos levykuvia ei voi luetella. `--force` ei muuta tätä. Kone, jota ei enää ole tai joka ei enää vastaa, poistetaan konfiguraatiosta komennolla `rdc machine remove`, joka ei tuhoa mitään.
+- **Kokonaiset koneet ja tietovarastot.** `rdc machine deprovision` ja `rdc datastore delete` hylätään, jos nykyinen konfiguraatio ei nimeä jotakin sisällä olevaa levykuvaa, jos poistettu sovellus on yhä säilytettynä siellä tai jos levykuvia ei voi luetella. `--force` ei muuta tätä. Kone, jota ei enää ole tai joka ei enää vastaa, poistetaan konfiguraatiosta komennolla `rdc machine remove`, joka ei tuhoa mitään.
 
 ## Aiheeseen liittyvää
 

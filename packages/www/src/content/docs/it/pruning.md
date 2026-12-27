@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: it
-sourceHash: "a63464e9e3a3cc7c"
-sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Pulizia
@@ -87,7 +87,7 @@ Risorse attive, credenziali, il blocco dell'account e gli host noti non vengono 
 - **Più configurazioni.** Entrambi i flag leggono ogni file di configurazione sul computer, quindi un repository in `production.json` sopravvive a una pulizia eseguita contro `staging.json`. Una configurazione obsoleta perde questa protezione.
 - **Voci archiviate.** Un repository rimosso con `--archive-config` può essere ripristinato con `rdc repo admin archive restore <guid>`. Dopo 90 giorni entrambi i comandi di pulizia eliminano la voce, a meno che non contenga l'unica copia della sua chiave del disco. Una voce del genere sparisce solo quando una persona la elimina definitivamente con `rdc repo admin archive purge <guid>`.
 - **Periodo di tolleranza delle immagini.** Entrambi i flag lasciano sulla macchina l'immagine di un repository archiviato per 7 giorni, a meno che non si passi `--force`. `--grace-days` prevale su `defaults.pruneGraceDays`, che prevale su 7. Imposta il valore predefinito con `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Non accorcia i 90 giorni. Quando gli orologi del computer e della macchina differiscono, conta l'orologio che è più indietro.
-- **Macchine e datastore interi.** `rdc machine deprovision` e `rdc datastore delete` vengono rifiutati se al loro interno c'è un'immagine che la configurazione attuale non nomina, o quando non si riesce a elencare le immagini. `--force` non cambia questo. Una macchina che non esiste più o non risponde più si rimuove dalla configurazione con `rdc machine remove`, che non distrugge nulla.
+- **Macchine e datastore interi.** `rdc machine deprovision` e `rdc datastore delete` vengono rifiutati se al loro interno c'è un'immagine che la configurazione attuale non nomina, finché vi è ancora conservata un'app eliminata, o quando non si riesce a elencare le immagini. `--force` non cambia questo. Una macchina che non esiste più o non risponde più si rimuove dalla configurazione con `rdc machine remove`, che non distrugge nulla.
 
 ## Correlati
 

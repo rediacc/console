@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: de
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Dienste
@@ -86,12 +86,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` stoppt auch die Forks. `up --all` startet Forks nur mit `--include-forks` und nennt jeden, den es auslässt, mit dem Befehl, der ihn startet.
+
 | Flag | Beschreibung |
 |---|---|
-| `--include-forks` | Geforkte Repositories einbeziehen |
+| `--include-forks` | Nur `up`: auch die Forks starten |
 | `--dry-run` | Zeigen, was geschehen würde |
-| `--parallel` | Operationen parallel ausführen |
-| `--concurrency <n>` | Maximale Zahl gleichzeitiger Operationen (Standard 3) |
+| `--parallel` | Nur `up`: Operationen parallel ausführen |
+| `--concurrency <n>` | Nur `up`: maximale Zahl gleichzeitiger Operationen (Standard 3) |
 
 ## Secrets in Compose
 

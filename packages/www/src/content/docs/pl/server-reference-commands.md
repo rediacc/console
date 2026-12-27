@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: pl
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Dokumentacja serwera: polecenia
@@ -26,7 +27,8 @@ Każde zadanie na serwerze ma polecenie `rdc`, które uruchamia się ze stacji r
 | Zatrzymanie (`down()`) | `rdc repo down my-app` |
 | Fork (gotowy w kilka sekund przy każdym rozmiarze) | `rdc repo fork my-app --tag {tag}` |
 | Powiększenie w trakcie działania | `rdc repo expand my-app --size 4G` |
-| Usunięcie ze wszystkimi danymi | `rdc repo delete my-app` |
+| Usunięcie, dysk zostaje zachowany przez co najmniej 7 dni | `rdc repo delete my-app` |
+| Przywrócenie usuniętej aplikacji | `rdc repo undelete my-app` |
 
 ## Compose i Docker
 

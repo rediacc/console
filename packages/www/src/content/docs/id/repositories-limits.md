@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: id
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Batas sumber daya repositori
@@ -79,7 +79,7 @@ Fork menyimpan data dan kata sandi asli aplikasi, sehingga penting siapa yang bo
 
 Agen juga dapat menyebutkan alamat sebuah layanan email sungguhan. `rdc repo policy get shop:test` dan `rdc machine status <machine>` menunjukkan siapa yang menyebutkan alamat mana, dan kapan.
 
-Nama tunggal harus benar-benar satu nama: `com`, `github.io`, atau `127.1` ditolak bagi agen. Satu nama yang diberikan agen membuka paling banyak 32 alamat publik, dan dicari ulang setiap beberapa menit. Kebijakan ini bekerja berdasarkan alamat. Nama di belakang front end bersama, seperti CDN, juga membuka situs-situs lain di sana.
+Nama harus berupa nama satu host: `com`, `github.io`, atau `127.1` ditolak bagi agen. Satu nama yang diberikan agen membuka paling banyak 32 alamat publik, dan dicari ulang setiap beberapa menit. Kebijakan ini bekerja berdasarkan alamat. Nama di belakang front end bersama, seperti CDN, juga membuka situs-situs lain di sana.
 
 Fork juga tidak dapat menjangkau bagian lain dari mesinnya sendiri: baik repositori lain, router, maupun server email milik host. Aplikasi yang memanggil nama publiknya sendiri, misalnya halaman login di `auth-test.example.com`, memerlukan nama itu dalam kebijakan. Jika nama tersebut mengarah ke mesin ini dan diberikan oleh agen, hanya port 80 dan 443 yang dibuka. Mesin di belakang router sendiri (NAT) tidak mengetahui alamat publiknya, sehingga di sana setiap port pada alamat itu dibuka. Fork kemudian dapat memakai apa pun yang ditawarkan aplikasi mana pun di mesin ini kepada publik di web, termasuk aplikasi yang asli.
 
@@ -94,7 +94,7 @@ Fork menahan layanan yang mengirim email, menjalankan jadwal, atau bekerja melal
 - Layanan itu memiliki label `rediacc.park`.
 - Namanya memuat salah satu dari kata berikut sebagai kata utuh: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Bentuk jamak atau angka di belakang kata juga dihitung, seperti pada `mail-worker-2` atau `webhooks`. Begitu pula `mail` yang diikuti kata lain, seperti pada `mail-sender`. Bagian dari sebuah kata tidak dihitung: `micronaut` tetap berjalan.
 
-Layanan yang tidak dikenali tidak ditahan, meskipun ia mengirim email sendiri. Beri label `rediacc.park` untuk menandainya. Sebaliknya, layanan yang hanya memiliki nama seperti worker, misalnya message broker bernama `queue`, diberi `rediacc.park: none` dan dijalankan.
+Layanan yang tidak dikenali tidak ditahan, meskipun ia mengirim email sendiri. Beri label `rediacc.park` untuk menandainya. Sebaliknya, layanan yang hanya memiliki nama seperti worker, misalnya message broker bernama `queue`, memerlukan label `rediacc.park: none` agar dijalankan.
 
 `rdc repo policy set shop:test --workers run` membiarkan layanan itu berjalan di satu fork tersebut mulai saat fork dijalankan berikutnya, dan `--workers held` menahannya kembali. Jaringannya tetap sesuai kebijakannya, sehingga pengirim email yang berjalan di bawah `registry` tetap tidak menjangkau server email mana pun. Hanya orang di terminal yang dapat memerintahkan `run`. Perintah ini menolak agen AI, skrip, dan `--yes`.
 
@@ -103,7 +103,7 @@ Pada klaster Kubernetes, saat dijalankan berikutnya, CronJob dan worker yang seb
 | Yang terjadi pada fork | Kebijakan jaringan dan worker-nya |
 |---|---|
 | Di-fork lagi, atau di-push ke mesin lain | Salinan baru mulai dengan `registry` dan `held` |
-| Dipindahkan dengan `rdc repo migrate` | Keduanya ikut pindah. Jika fork itu pernah ada di mesin tersebut dan seseorang menetapkan keduanya, yang lebih ketat yang berlaku |
+| Dipindahkan dengan `rdc repo migrate` | Keduanya ikut pindah. Jika pemindahan tidak diperintahkan oleh seseorang, worker tetap ditahan dan jaringan yang terbuka tidak ikut pindah. Jika seseorang telah menetapkan salah satunya di masing-masing dari kedua mesin, pengaturan yang lebih ketat yang berlaku |
 | Dipromosikan | Aplikasi itu menjadi aplikasi asli dan menjalankan worker-nya. Data lamanya menjadi fork dengan `registry` dan `held` |
 
 ## Fork yang dibuat dengan versi lama

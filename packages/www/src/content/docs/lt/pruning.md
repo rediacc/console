@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: lt
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Išvalymas
@@ -86,7 +87,7 @@ Aktyvūs ištekliai, prisijungimo duomenys, paskyros blokas ir žinomi serveriai
 - **Kelios konfigūracijos.** Abi parinktys skaito kiekvieną konfigūracijos failą kompiuteryje, todėl saugykla, esanti `production.json`, išlieka valant pagal `staging.json`. Pasenusi konfigūracija šios apsaugos netenka.
 - **Archyvuoti įrašai.** Saugyklą, pašalintą su `--archive-config`, galima atkurti komanda `rdc repo admin archive restore <guid>`. Po 90 dienų abi išvalymo komandos įrašą ištrina, nebent jame yra vienintelė jo disko rakto kopija. Toks įrašas dingsta tik tada, kai žmogus jį negrįžtamai ištrina komanda `rdc repo admin archive purge <guid>`.
 - **Lengvatinis laikotarpis atvaizdams.** Abi parinktys archyvuotos saugyklos atvaizdą įrenginyje palieka 7 dienoms, nebent nurodyta `--force`. `--grace-days` turi viršenybę prieš `defaults.pruneGraceDays`, o ši prieš 7. Numatytąją reikšmę nustatykite komanda `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Ji nesutrumpina 90 dienų. Kai kompiuterio ir įrenginio laikrodžiai skiriasi, galioja ankstesnis laikas.
-- **Ištisi įrenginiai ir duomenų talpyklos.** `rdc machine deprovision` ir `rdc datastore delete` atmetamos, kol viduje yra atvaizdas, kurio neįvardija dabartinė konfigūracija, arba kai atvaizdų nepavyksta išvardyti. `--force` to nekeičia. Įrenginys, kurio nebėra arba kuris nebeatsako, iš konfigūracijos pašalinamas su `rdc machine remove`, kuri nieko nesunaikina.
+- **Ištisi įrenginiai ir duomenų talpyklos.** `rdc machine deprovision` ir `rdc datastore delete` atmetamos, kol viduje yra atvaizdas, kurio neįvardija dabartinė konfigūracija, kol ten dar saugoma ištrinta programa arba kai atvaizdų nepavyksta išvardyti. `--force` to nekeičia. Įrenginys, kurio nebėra arba kuris nebeatsako, iš konfigūracijos pašalinamas su `rdc machine remove`, kuri nieko nesunaikina.
 
 ## Susiję puslapiai
 

@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: sl
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Strežniška referenca: ukazi
@@ -26,7 +27,8 @@ Za vsako opravilo na strežniku obstaja ukaz `rdc`, ki se zažene z delovne post
 | Ustavitev (`down()`) | `rdc repo down my-app` |
 | Fork (pripravljen v nekaj sekundah ne glede na velikost) | `rdc repo fork my-app --tag {tag}` |
 | Povečanje med delovanjem | `rdc repo expand my-app --size 4G` |
-| Brisanje z vsemi podatki | `rdc repo delete my-app` |
+| Brisanje, disk se hrani vsaj 7 dni | `rdc repo delete my-app` |
+| Obnovitev izbrisane aplikacije | `rdc repo undelete my-app` |
 
 ## Compose in Docker
 

@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: pt
-sourceHash: "ecd5150168eeeb3d"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Referência do Servidor: Comandos
@@ -27,7 +27,8 @@ Cada tarefa no servidor tem um comando `rdc` que se executa a partir da estaçã
 | Parar (`down()`) | `rdc repo down my-app` |
 | Fork (pronto em segundos, seja qual for o tamanho) | `rdc repo fork my-app --tag {tag}` |
 | Aumentar em execução | `rdc repo expand my-app --size 4G` |
-| Eliminar com todos os dados | `rdc repo delete my-app` |
+| Eliminar, com o disco conservado durante pelo menos 7 dias | `rdc repo delete my-app` |
+| Recuperar uma aplicação eliminada | `rdc repo undelete my-app` |
 
 ## Compose e Docker
 

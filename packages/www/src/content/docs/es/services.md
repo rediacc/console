@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: es
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Servicios
@@ -84,12 +84,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` detiene también los forks. `up --all` arranca los forks solo con `--include-forks`, y nombra cada uno de los que deja fuera con el comando que lo arranca.
+
 | Opción | Descripción |
 |---|---|
-| `--include-forks` | Incluye los repositorios bifurcados |
+| `--include-forks` | Solo `up`: arranca también los forks |
 | `--dry-run` | Muestra lo que ocurriría |
-| `--parallel` | Ejecuta las operaciones en paralelo |
-| `--concurrency <n>` | Máximo de operaciones simultáneas (3 por defecto) |
+| `--parallel` | Solo `up`: ejecuta las operaciones en paralelo |
+| `--concurrency <n>` | Solo `up`: máximo de operaciones simultáneas (3 por defecto) |
 
 ## Secretos en compose
 

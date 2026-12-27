@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ko
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 서비스
@@ -84,12 +84,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all`은 포크도 중지합니다. `up --all`은 `--include-forks`를 줄 때만 포크를 시작하며, 제외한 포크는 각각의 이름을 시작하는 명령과 함께 알려 줍니다.
+
 | 플래그 | 설명 |
 |---|---|
-| `--include-forks` | 포크된 리포지터리 포함 |
+| `--include-forks` | `up` 전용: 포크도 시작 |
 | `--dry-run` | 일어날 일을 표시 |
-| `--parallel` | 작업을 병렬로 실행 |
-| `--concurrency <n>` | 최대 동시 작업 수(기본값 3) |
+| `--parallel` | `up` 전용: 작업을 병렬로 실행 |
+| `--concurrency <n>` | `up` 전용: 최대 동시 작업 수(기본값 3) |
 
 ## compose의 시크릿
 

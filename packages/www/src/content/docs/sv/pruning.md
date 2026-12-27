@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: sv
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Rensning
@@ -86,7 +87,7 @@ Aktiva resurser, inloggningsuppgifter, kontoblocket och kända värdar rörs ald
 - **Flera konfigurationer.** Båda flaggorna läser alla konfigurationsfiler på datorn, så ett repository i `production.json` överlever en rensning mot `staging.json`. En inaktuell konfiguration förlorar det skyddet.
 - **Arkiverade poster.** Ett repository som tagits bort med `--archive-config` kan återställas med `rdc repo admin archive restore <guid>`. Efter 90 dagar tar båda rensningskommandona bort posten, om den inte innehåller den enda kopian av sin disknyckel. En sådan post försvinner först när en person tar bort den permanent med `rdc repo admin archive purge <guid>`.
 - **Respittid för avbildningar.** Båda flaggorna låter avbildningen av ett arkiverat repository ligga kvar på maskinen i 7 dagar, om inte `--force` anges. `--grace-days` går före `defaults.pruneGraceDays`, som går före 7. Ställ in standardvärdet med `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Det förkortar inte de 90 dagarna. När datorns och maskinens klockor inte visar samma tid räknas den tidigare tiden.
-- **Hela maskiner och datalager.** `rdc machine deprovision` och `rdc datastore delete` nekas så länge en avbildning i dem inte nämns i den aktuella konfigurationen, eller när avbildningarna inte kan listas. `--force` ändrar inte på det. En maskin som är borta eller inte längre svarar tar du bort ur konfigurationen med `rdc machine remove`, som inte förstör något.
+- **Hela maskiner och datalager.** `rdc machine deprovision` och `rdc datastore delete` nekas så länge en avbildning i dem inte nämns i den aktuella konfigurationen, så länge en borttagen app fortfarande sparas där, eller när avbildningarna inte kan listas. `--force` ändrar inte på det. En maskin som är borta eller inte längre svarar tar du bort ur konfigurationen med `rdc machine remove`, som inte förstör något.
 
 ## Relaterat
 

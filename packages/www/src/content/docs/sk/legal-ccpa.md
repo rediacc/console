@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: sk
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 California Consumer Privacy Act (CCPA) je zákon štátu Kalifornia, ktorý dáva kalifornským spotrebiteľom práva k ich osobným údajom vrátane práva vedieť, aké údaje sa zbierajú, práva na ich vymazanie a práva odmietnuť ich predaj.
@@ -21,7 +22,7 @@ CCPA sa zameriava na práva spotrebiteľov týkajúce sa osobných údajov. Redi
 | Právo podľa CCPA | Požiadavka | Funkcia Rediacc |
 |-----------|-------------|-------------------|
 | Právo vedieť (1798.100) | Zverejniť kategórie a účely zbieraných údajov | Auditné záznamy sledujú všetky operácie s údajmi. Vlastný hosting: vaša organizácia má úplný prehľad o tom, aké údaje sú v každom repozitári. |
-| Právo na vymazanie (1798.105) | Na požiadanie vymazať osobné údaje spotrebiteľa | `rdc repo delete` kryptograficky vymaže šifrovaný repozitár. Odstránením forku sa odstránia naklonované kópie. |
+| Právo na vymazanie (1798.105) | Na požiadanie vymazať osobné údaje spotrebiteľa | `rdc repo delete` zastaví aplikáciu a jej šifrovaný zväzok odstráni po najmenej 7 dňoch. Ak ho treba vymazať bez tohto čakania, človek pridá `--now` pri termináli. Fork sa odstráni hneď. Časť [Vymazanie](/sk/docs/legal-gdpr#erasure) menuje kópie, ktoré zostávajú, kým sa o ne niekto nepostará. |
 | Právo odmietnuť (1798.120) | Nepredávať ani nezdieľať osobné údaje | Údaje repozitárov zostávajú na serveroch zákazníka. Rediacc ich dostáva iba ako šifrované zálohy, ak zákazník používa jeho hosťované úložisko záloh, a ako to, čo čítajú hosťovaná služba príkazov a AI chat, ak ich zákazník používa. Rediacc nepredáva osobné údaje. Úložisko konfigurácií sa šifruje na strane klienta, takže jeho server ho nevie prečítať. |
 | Bezpečnosť údajov (1798.150) | Zaviesť primerané bezpečnostné opatrenia | Šifrovanie AES-256 uložených údajov pre každý repozitár, izolácia siete, prístup iba cez SSH, izolované démony Docker, auditné záznamy. Úložisko konfigurácií sa šifruje na strane klienta. |
 

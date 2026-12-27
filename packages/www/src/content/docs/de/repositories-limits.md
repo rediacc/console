@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: de
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Ressourcenlimits von Repositories
@@ -79,7 +79,7 @@ Ein Fork enthält die echten Daten und Passwörter der App, deshalb ist es wicht
 
 Ein Agent kann auch die Adresse eines echten Mail-Dienstes nennen. `rdc repo policy get shop:test` und `rdc machine status <machine>` zeigen, wer welche Adresse wann genannt hat.
 
-Ein einzelner Name muss auch wirklich einer sein: `com`, `github.io` oder `127.1` werden bei einem Agenten abgelehnt. Ein Name, den ein Agent angegeben hat, öffnet höchstens 32 öffentliche Adressen und wird alle paar Minuten neu aufgelöst. Die Richtlinie arbeitet nach Adressen. Ein Name hinter einem gemeinsamen Frontend, etwa einem CDN, öffnet auch die anderen Websites dort.
+Ein Name muss der Name eines einzelnen Hosts sein: `com`, `github.io` oder `127.1` werden bei einem Agenten abgelehnt. Ein Name, den ein Agent angegeben hat, öffnet höchstens 32 öffentliche Adressen und wird alle paar Minuten neu aufgelöst. Die Richtlinie arbeitet nach Adressen. Ein Name hinter einem gemeinsamen Frontend, etwa einem CDN, öffnet auch die anderen Websites dort.
 
 Ein Fork erreicht auch den Rest seiner eigenen Maschine nicht: kein anderes Repository, nicht den Router, keinen Mailserver des Hosts. Eine App, die ihren eigenen öffentlichen Namen aufruft, zum Beispiel eine Anmeldeseite unter `auth-test.example.com`, braucht diesen Namen in der Richtlinie. Führt der Name zu dieser Maschine und hat ihn ein Agent angegeben, öffnen sich nur die Ports 80 und 443. Eine Maschine hinter einem eigenen Router (NAT) kennt ihre öffentliche Adresse nicht, daher öffnet sich dort jeder Port dieser Adresse. Der Fork kann dann alles nutzen, was irgendeine App auf dieser Maschine öffentlich im Web anbietet, die echte App eingeschlossen.
 
@@ -94,7 +94,7 @@ Ein Fork hält die Dienste zurück, die E-Mails senden, Zeitpläne ausführen od
 - Er hat das Label `rediacc.park`.
 - Sein Name enthält eines davon als ganzes Wort: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Eine Mehrzahl oder eine Zahl hinter dem Wort zählt auch, wie bei `mail-worker-2` oder `webhooks`. Ebenso `mail`, gefolgt von einem weiteren Wort, wie bei `mail-sender`. Ein Teil eines Wortes zählt nicht: `micronaut` läuft weiter.
 
-Ein Dienst, der nicht erkannt wird, wird nicht zurückgehalten, auch wenn er selbst E-Mails sendet. Geben Sie ihm das Label `rediacc.park`, um ihn zu benennen. Umgekehrt bekommt ein Dienst, der nur den Namen eines Workers trägt, etwa ein Message-Broker namens `queue`, `rediacc.park: none` und startet.
+Ein Dienst, der nicht erkannt wird, wird nicht zurückgehalten, auch wenn er selbst E-Mails sendet. Geben Sie ihm das Label `rediacc.park`, um ihn zu benennen. Umgekehrt braucht ein Dienst, der nur den Namen eines Workers trägt, etwa ein Message-Broker namens `queue`, das Label `rediacc.park: none`, um zu starten.
 
 `rdc repo policy set shop:test --workers run` lässt sie in diesem einen Fork ab seinem nächsten Start laufen, und `--workers held` hält sie wieder zurück. Sein Netzwerk bleibt so, wie seine Richtlinie es vorgibt, sodass ein Mailer, der unter `registry` läuft, weiterhin keinen Mailserver erreicht. Nur ein Mensch am Terminal kann `run` anordnen. Der Befehl lehnt einen KI-Agenten, ein Skript und `--yes` ab.
 
@@ -103,7 +103,7 @@ Auf einem Kubernetes-Cluster setzt der nächste Start die CronJobs und Worker fo
 | Was mit dem Fork passiert | Seine Netzwerkrichtlinie und seine Worker |
 |---|---|
 | Erneut geforkt oder auf eine andere Maschine gepusht | Die neue Kopie startet mit `registry` und `held` |
-| Mit `rdc repo migrate` verschoben | Beides zieht mit. War er schon vorher auf dieser Maschine und hat ein Mensch beides festgelegt, gilt die engere Einstellung |
+| Mit `rdc repo migrate` verschoben | Beides zieht mit. Ordnet kein Mensch den Umzug an, bleiben die Worker zurückgehalten, und ein offenes Netzwerk zieht nicht mit. Hat ein Mensch eines von beidem auf jeder der zwei Maschinen festgelegt, gilt die engere Einstellung |
 | Promotet | Die App ist ein Original und lässt ihre Worker laufen. Ihre alten Daten werden zu einem Fork mit `registry` und `held` |
 
 ## Forks, die mit einer älteren Version erstellt wurden

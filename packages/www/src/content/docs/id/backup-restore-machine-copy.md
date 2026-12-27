@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: id
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Penyalinan Antarmesin
@@ -89,7 +89,7 @@ Salinan muncul dengan namanya sendiri. Baris kedua dengan GUID mentah adalah ima
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Migrasi mentransfer dalam dua fase, penyalinan massal saat repositori berjalan dan penghentian singkat untuk delta. Migrasi memindahkan repositori, sehingga image sumber dihapus sesudahnya. Berikan `--keep-source` untuk mempertahankannya. Push tidak mengubah sumber.
+Migrasi mentransfer dalam dua fase, penyalinan massal saat repositori berjalan dan penghentian singkat untuk delta. Migrasi memindahkan repositori: sesudahnya tidak ada yang berjalan di mesin lama. Disknya disimpan di sana selama setidaknya 7 hari, atau dengan `--keep-source` sampai seseorang menghapusnya. Lihat [disk lama](/id/docs/repositories-migrate#the-old-disk). Push tidak mengubah sumber.
 
 | Opsi | Efek |
 |--------|--------|

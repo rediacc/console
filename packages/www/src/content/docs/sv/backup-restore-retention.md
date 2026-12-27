@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: sv
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Lagringstid och lagring för säkerhetskopior
@@ -51,7 +52,7 @@ En enskild ögonblicksbild tar du bort med `rdc backup snapshots delete my-app <
 
 | Raderat | Dess säkerhetskopior i molnet |
 |---------|-------------------|
-| En app | Efter [fördröjningen för borttagningar](#delayed-destruction) sparas de nyaste ögonblicksbilderna i 90 dagar och går sedan ut. Med `rdc repo delete my-app --purge-backups` tas alla bort när fördröjningen löper ut |
+| En app | Så länge appens maskin sparar disken, minst 7 dagar, ligger de kvar som de är. Efter den tiden och [fördröjningen för borttagningar](#delayed-destruction) sparas de nyaste ögonblicksbilderna i 90 dagar och går sedan ut. Med `rdc repo delete my-app --now --purge-backups` tas alla bort när fördröjningen löper ut |
 | En fork | De ligger kvar och räknas mot planens kvot tills de tas bort |
 
 Ögonblicksbilderna av en raderad fork lagras tillsammans med appens. En människa tar bort dem en i taget, enligt beskrivningen ovan. `rdc backup purge my-app` tar bort alla tillsammans, med alla säkerhetskopior av appen, när fördröjningen för borttagningar löper ut.

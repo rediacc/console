@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: lt
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Kalifornijos vartotojų privatumo aktas (CCPA) yra valstijos įstatymas, suteikiantis Kalifornijos vartotojams teises į savo asmeninę informaciją, įskaitant teisę žinoti, kokie duomenys renkami, teisę juos ištrinti ir teisę atsisakyti jų pardavimo.
@@ -21,7 +22,7 @@ CCPA daugiausia dėmesio skiria vartotojų teisėms, susijusioms su asmenine inf
 | CCPA teisė | Reikalavimas | Rediacc galimybė |
 |-----------|-------------|-------------------|
 | Teisė žinoti (1798.100) | Atskleisti renkamų duomenų kategorijas ir tikslus | Audito žurnaluose fiksuojamos visos duomenų operacijos. Rediacc veikia jūsų serveriuose, todėl jūsų organizacija visiškai mato, kokie duomenys yra kiekvienoje saugykloje. |
-| Teisė ištrinti (1798.105) | Paprašius ištrinti vartotojo asmeninę informaciją | `rdc repo delete` kriptografiškai sunaikina šifruotą saugyklą. Ištrynus atšaką, pašalinamos klonuotos kopijos. |
+| Teisė ištrinti (1798.105) | Paprašius ištrinti vartotojo asmeninę informaciją | `rdc repo delete` sustabdo programą ir ne anksčiau kaip po 7 dienų pašalina jos šifruotą tomą. Kad jis būtų ištrintas be šio laukimo, žmogus prie terminalo prideda `--now`. Ištrinta atšaka pašalinama iš karto. Skyriuje [Ištrynimas](/lt/docs/legal-gdpr#erasure) įvardytos kopijos, kurios lieka, kol jomis nepasirūpinama. |
 | Teisė atsisakyti (1798.120) | Neparduoti asmeninės informacijos ir ja nesidalyti | Saugyklos duomenys lieka kliento serveriuose. Rediacc juos gauna tik kaip šifruotas atsargines kopijas, jei klientas naudoja Rediacc debesijos atsarginių kopijų duomenų saugyklą, ir kaip tai, ką perskaito debesijos komandų paslauga ir DI pokalbis, jei klientas jais naudojasi. Rediacc neparduoda asmeninės informacijos. Konfigūracijų duomenų saugykla šifruojama kliento pusėje, todėl jos serveris negali jos perskaityti. |
 | Duomenų saugumas (1798.150) | Įgyvendinti pagrįstas saugumo priemones | Kiekvienos saugyklos AES-256 šifravimas saugant, tinklo izoliacija, prieiga tik per SSH, izoliuoti Docker demonai, audito žurnalai. Konfigūracijų duomenų saugykla šifruojama kliento pusėje. |
 

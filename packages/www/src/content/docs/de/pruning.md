@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: de
-sourceHash: "a63464e9e3a3cc7c"
-sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Bereinigung
@@ -87,7 +87,7 @@ Aktive Ressourcen, Credentials, der Account-Block und Known Hosts werden nie ber
 - **Mehrere Configs.** Beide Flags lesen jede Config-Datei auf dem Computer, sodass ein Repository in `production.json` eine Bereinigung gegen `staging.json` übersteht. Eine veraltete Config verliert diesen Schutz.
 - **Archivierte Einträge.** Ein Repository, das mit `--archive-config` entfernt wurde, lässt sich mit `rdc repo admin archive restore <guid>` wiederherstellen. Nach 90 Tagen löschen beide Bereinigungsbefehle den Eintrag, es sei denn, er enthält die einzige Kopie seines Datenträgerschlüssels. Ein solcher Eintrag verschwindet nur, wenn ihn eine Person mit `rdc repo admin archive purge <guid>` endgültig löscht.
 - **Kulanzfrist für Images.** Beide Flags lassen das Image eines archivierten Repositorys 7 Tage auf der Maschine, außer `--force` wird angegeben. `--grace-days` hat Vorrang vor `defaults.pruneGraceDays`, das Vorrang vor 7 hat. Den Standard setzen Sie mit `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Die 90 Tage verkürzt das nicht. Gehen die Uhren von Computer und Maschine unterschiedlich, zählt die Uhr, die nachgeht.
-- **Ganze Maschinen und Datastores.** `rdc machine deprovision` und `rdc datastore delete` werden abgelehnt, solange ein Image darin nicht von der aktuellen Config genannt wird oder wenn sich die Images nicht auflisten lassen. `--force` ändert daran nichts. Eine Maschine, die nicht mehr existiert oder nicht mehr antwortet, entfernen Sie mit `rdc machine remove` aus der Config, was nichts zerstört.
+- **Ganze Maschinen und Datastores.** `rdc machine deprovision` und `rdc datastore delete` werden abgelehnt, solange ein Image darin nicht von der aktuellen Config genannt wird, solange dort noch eine gelöschte App aufbewahrt wird oder wenn sich die Images nicht auflisten lassen. `--force` ändert daran nichts. Eine Maschine, die nicht mehr existiert oder nicht mehr antwortet, entfernen Sie mit `rdc machine remove` aus der Config, was nichts zerstört.
 
 ## Verwandte Themen
 

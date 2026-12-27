@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: ja
-sourceHash: "fa1b9cafb8e41b8a"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # バックアップの保持期間とストレージ
@@ -52,7 +52,7 @@ rdc backup retention clear my-app
 
 | 削除したもの | そのクラウドバックアップ |
 |---------|-------------------|
-| アプリ | [削除の遅延](#delayed-destruction)の後、最新のスナップショットは90日間保持され、その後期限切れになります。`rdc repo delete my-app --purge-backups`を使うと、遅延が終了した時点ですべて削除されます |
+| アプリ | マシンがディスクを保持している間（少なくとも7日間）は、そのまま残ります。その期間と[削除の遅延](#delayed-destruction)の後、最新のスナップショットは90日間保持され、その後期限切れになります。`rdc repo delete my-app --now --purge-backups`を使うと、遅延が終了した時点ですべて削除されます |
 | フォーク | 削除するまで残り、プランのクォータに数えられます |
 
 削除されたフォークのスナップショットは、そのアプリのスナップショットと一緒に保存されます。上で説明したとおり、人が1つずつ削除します。`rdc backup purge my-app`は、削除の遅延が終了した時点で、アプリのすべてのバックアップとともに、それらをまとめて削除します。

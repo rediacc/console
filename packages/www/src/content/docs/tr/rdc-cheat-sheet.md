@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: tr
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # RDC CLI Kopya Kağıdı
@@ -27,7 +27,8 @@ Her dağıtımda ortaya çıkan komutlar, göreve göre gruplanmış. Bir depo b
 | `rdc repo fork <repo> --tag <tag>` | Değişmeyen verileri paylaşan, neredeyse anlık fork; `--up` başlatır |
 | `rdc repo promote <repo>:<tag>` | Doğrulanmış bir fork'u üretime yükseltir |
 | `rdc repo resize <repo> --size <size>` | Durdurulmuş bir depoyu yeniden boyutlandırır; `repo expand` çalışan birini büyütür |
-| `rdc repo delete <repo>` | Bir depoyu siler |
+| `rdc repo delete <repo>` | Bir depoyu siler. Bir uygulamanın diski en az 7 gün saklanır |
+| `rdc repo undelete <repo>` | Silinen bir uygulamayı geri getirir |
 
 ## Yedekler için kesin dosya listeleri
 

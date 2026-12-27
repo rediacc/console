@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: zh-Hant
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 儲存庫的資源限制
@@ -79,7 +79,7 @@ rdc repo policy set my-app --clear-limits
 
 代理程式也可以指定真實郵件服務的位址。`rdc repo policy get shop:test` 與 `rdc machine status <machine>` 會顯示是誰在何時指定了哪個位址。
 
-單一名稱必須確實是一個具體的名稱：代理程式指定 `com`、`github.io` 或 `127.1` 會遭拒絕。代理程式給出的一個名稱最多開放 32 個公開位址，並且每隔幾分鐘重新查詢一次。政策是依位址運作的。位於 CDN 等共用前端之後的名稱，也會一併開放那裡的其他網站。
+名稱必須是某一台主機的名稱：代理程式指定 `com`、`github.io` 或 `127.1` 會遭拒絕。代理程式給出的一個名稱最多開放 32 個公開位址，並且每隔幾分鐘重新查詢一次。政策是依位址運作的。位於 CDN 等共用前端之後的名稱，也會一併開放那裡的其他網站。
 
 分叉同樣連不到自己所在機器的其他部分：連不到其他儲存庫、路由器，也連不到主機上的郵件伺服器。如果應用程式要呼叫自己的公開名稱，例如位於 `auth-test.example.com` 的登入頁面，就需要將該名稱寫進政策。如果該名稱指向這台機器，且是由代理程式給出的，則只開放 80 和 443 連接埠。位於自有路由器（NAT）之後的機器不知道自己的公開位址，因此在那裡會開放該位址的所有連接埠。如此一來，分叉就能使用這台機器上任何應用程式透過網頁向大眾提供的一切，包括真正的應用程式。
 
@@ -94,7 +94,7 @@ rdc repo policy set my-app --clear-limits
 - 它帶有 `rediacc.park` 標籤。
 - 它的名稱以完整單字的形式包含下列其中之一：`cron`、`crond`、`cronjob`、`scheduler`、`mailer`、`smtp`、`worker`、`queue`、`webhook`、`celery`、`celerybeat`、`celeryworker`、`beat`、`sidekiq`。單字後面接複數或數字也算，例如 `mail-worker-2` 或 `webhooks`。`mail` 後面接另一個單字也算，例如 `mail-sender`。只是單字的一部分則不算：`micronaut` 會繼續執行。
 
-未被辨識的服務不會被暫停，即使它自己會寄送郵件也一樣。請為它加上標籤 `rediacc.park` 來指明它。反過來說，只是名稱像背景工作服務的服務，例如名為 `queue` 的訊息代理程式，設定 `rediacc.park: none` 後就會啟動。
+未被辨識的服務不會被暫停，即使它自己會寄送郵件也一樣。請為它加上標籤 `rediacc.park` 來指明它。反過來說，只是名稱像背景工作服務的服務，例如名為 `queue` 的訊息代理程式，需要加上標籤 `rediacc.park: none` 才會啟動。
 
 `rdc repo policy set shop:test --workers run` 讓這些服務從該分叉下次啟動起在這一個分叉中執行，`--workers held` 則再次暫停它們。分叉的網路仍依其政策運作，因此在 `registry` 下執行的郵件寄送程式仍然連不到任何郵件伺服器。只有在終端機前的人才能下達 `run`。該指令會拒絕 AI 代理程式、指令稿與 `--yes`。
 
@@ -103,7 +103,7 @@ rdc repo policy set my-app --clear-limits
 | 分叉發生了什麼 | 它的網路政策與背景工作服務 |
 |---|---|
 | 再次分叉，或推送到另一台機器 | 新副本從 `registry` 與 `held` 開始 |
-| 以 `rdc repo migrate` 遷移 | 兩者隨之遷移。如果它先前曾在那台機器上，且兩者都是由人設定的，則以限制較嚴的為準 |
+| 以 `rdc repo migrate` 遷移 | 兩者隨之遷移。如果遷移不是由人下令的，背景工作服務會維持暫停，開放的網路也不會隨之遷移。如果有人在兩台機器上分別設定了其中一項，則以限制較嚴的設定為準 |
 | 被提升 | 該應用程式成為原始的應用程式，並執行其背景工作服務。它的舊資料會變成使用 `registry` 與 `held` 的分叉 |
 
 ## 以舊版本建立的分叉

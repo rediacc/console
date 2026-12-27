@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ja
-sourceHash: "ecd5150168eeeb3d"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # サーバーリファレンス：コマンド
@@ -27,7 +27,8 @@ sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 | 停止（`down()`） | `rdc repo down my-app` |
 | フォーク（サイズに関係なく数秒で準備完了） | `rdc repo fork my-app --tag {tag}` |
 | 稼働中に拡張 | `rdc repo expand my-app --size 4G` |
-| すべてのデータごと削除 | `rdc repo delete my-app` |
+| 削除（ディスクは少なくとも7日間保持） | `rdc repo delete my-app` |
+| 削除されたアプリを元に戻す | `rdc repo undelete my-app` |
 
 ## ComposeとDocker
 

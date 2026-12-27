@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: hu
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Az általános adatvédelmi rendelet (GDPR) szabályozza, hogyan gyűjtik, kezelik és tárolják az EU-ban tartózkodó természetes személyek személyes adatait. A teljes szöveg: [(EU) 2016/679 rendelet](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ A Rediacc saját üzemeltetésű, ezért az adattárak adatai az ügyfél gépei
 | Cikk | Követelmény | A Rediacc képessége |
 |---------|-------------|--------------------|
 | [5. cikk](https://gdpr-info.eu/art-5-gdpr/), alapelvek | Adattakarékosság, integritás, bizalmasság | A forkok ugyanazon a gépen, hálózati átvitel nélkül készülnek. Minden adattár saját kulccsal, nyugalmi állapotban titkosítva van. |
-| [17. cikk](https://gdpr-info.eu/art-17-gdpr/), törlés | Személyes adatok törlése kérésre | Az `rdc repo delete` eltávolítja az adattárat és adatait a gépről. A biztonsági mentésekről lásd alább a Törlés szakaszt. |
+| [17. cikk](https://gdpr-info.eu/art-17-gdpr/), törlés | Személyes adatok törlése kérésre | Az `rdc repo delete` leállítja az alkalmazást, a gépe pedig legalább 7 nap után távolítja el a lemezt, vagy azonnal, ha egy ember megadja a `--now` kapcsolót. Lásd alább a Törlés szakaszt. |
 | [25. cikk](https://gdpr-info.eu/art-25-gdpr/), beépített adatvédelem | Alapértelmezett adatvédelem | A titkosítás mindig be van kapcsolva. Az adattárak el vannak különítve egymástól. A konfigurációtár a kliensoldalon titkosított. |
 | [28. cikk](https://gdpr-info.eu/art-28-gdpr/), adatfeldolgozó | Harmadik fél általi adatkezelés | A forkok és klónok az ügyfél gépein maradnak. A biztonsági mentések az ügyfél által választott célhelyekre kerülnek; a Rediacc üzemeltetett tára a Cloudflare egyesült államokbeli vállalatnál fut, és titkosítva kapja meg őket. Arra, amit az üzemeltetett parancsszolgáltatás és az AI-csevegés beolvas, a Rediacc az adatfeldolgozó. |
 | [30. cikk](https://gdpr-info.eu/art-30-gdpr/), nyilvántartás | Az adatkezelési tevékenységek nyilvántartása | Az auditnapló a hitelesítést, az API-tokeneket, a konfigurációtár műveleteit, a licencelést és a gépműveleteket fedi le, JSON-exporttal a portál Tevékenység oldaláról. |
@@ -28,10 +29,16 @@ A Rediacc saját üzemeltetésű, ezért az adattárak adatai az ügyfél gépei
 
 ## Törlés
 
-Az `rdc repo delete` eltávolítja az adattár kötetét a gépről. Két dolog túléli, ha nem kezeli külön:
+Egy kérés általában egyetlen személyre vonatkozik. Az adott személy rekordjait magában az alkalmazásban törölje. A korábban készült másolatok még tartalmazzák őket: a forkok, a biztonsági mentések és az alább felsorolt lemezek.
 
-- A **felhőben lévő biztonsági mentések** a saját ütemük szerint járnak le. Korábbi törlésükhöz adja meg a `--purge-backups` kapcsolót: a törlés akkor kezdődik, amikor a fiókhoz beállított [törlési késleltetés](/hu/docs/backup-restore-retention#delayed-destruction) letelik, alapértelmezés szerint 7 nap múlva. 0 késleltetés esetén a törlés azonnal kezdődik.
-- **Archivált konfigurációs bejegyzések.** Egy törölt fork konfigurációs bejegyzése visszaállítható marad, amíg az `rdc repo admin archive purge <name>` paranccsal véglegesen nem törli, ami a lemezkulcsát is törli.
+Az `rdc repo delete` leállítja az alkalmazást, a gépe pedig legalább 7 napig megtartja a titkosított kötetet, hogy egy hiba visszavonható legyen. Ha egy alkalmazást e várakozás nélkül kell törölni, egy ember az `rdc repo delete <repo>@<machine> --now` parancsot futtatja terminálon. Ugyanez a parancs a már törölt alkalmazás várakozását is befejezi. A fork kötete azonnal eltávolításra kerül.
+
+Ezek túlélik a kötetet, ha nem kezeli őket külön:
+
+- A **felhőben lévő biztonsági mentések** a saját ütemük szerint járnak le. Korábbi törlésükhöz egy ember a `--now --purge-backups` kapcsolókat adja meg: a törlés akkor kezdődik, amikor a fiókhoz beállított [törlési késleltetés](/hu/docs/backup-restore-retention#delayed-destruction) letelik, alapértelmezés szerint 7 nap múlva. 0 késleltetés esetén a törlés azonnal kezdődik.
+- **Konfigurációs bejegyzések.** Egy törölt alkalmazás vagy fork konfigurációs bejegyzése a mentéseit megnyitó lemezkulccsal együtt megmarad, amíg véglegesen nem törlik, például az `rdc repo admin archive purge <name>` paranccsal. A `--now` után a parancs megmutatja, hogyan törölhető a kulcs is.
+- **Régi lemezek költöztetés után.** Az `rdc repo migrate` a régi lemezt legalább 7 napig a régi gépen hagyja, a `--keep-source` kapcsolóval pedig addig, amíg egy ember nem törli. Az `rdc repo deleted list` minden megtartott lemezt felsorol, az eltávolításának legkorábbi időpontjával együtt.
+- **Félretett másolatok.** Az a másolat, amelyet egy küldés vagy lekérés [félretett](/hu/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), megmarad, amíg egy ember nem törli.
 
 A más gépeken lévő másolatok, az egyéb célhelyeken lévő biztonsági mentések és az exportok eltávolítása az ügyfél feladata.
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: nl
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Resourcelimieten van repository's
@@ -79,7 +79,7 @@ Een fork bevat de echte gegevens en wachtwoorden van de app, dus het maakt uit w
 
 Een agent kan ook het adres van een echte maildienst noemen. `rdc repo policy get shop:test` en `rdc machine status <machine>` tonen wie welk adres heeft genoemd, en wanneer.
 
-Een afzonderlijke naam moet er ook echt een zijn: `com`, `github.io` of `127.1` worden voor een agent geweigerd. Een naam die een agent heeft opgegeven, opent hoogstens 32 openbare adressen en wordt om de paar minuten opnieuw opgezocht. Het beleid werkt op adres. Een naam achter een gedeelde front-end, zoals een CDN, opent ook de andere sites daar.
+Een naam moet de naam van één host zijn: `com`, `github.io` of `127.1` worden voor een agent geweigerd. Een naam die een agent heeft opgegeven, opent hoogstens 32 openbare adressen en wordt om de paar minuten opnieuw opgezocht. Het beleid werkt op adres. Een naam achter een gedeelde front-end, zoals een CDN, opent ook de andere sites daar.
 
 Een fork bereikt ook de rest van zijn eigen machine niet: geen andere repository, niet de router, geen mailserver van de host. Een app die zijn eigen openbare naam aanroept, bijvoorbeeld een inlogpagina op `auth-test.example.com`, heeft die naam in het beleid nodig. Verwijst de naam naar deze machine en heeft een agent hem opgegeven, dan gaan alleen de poorten 80 en 443 open. Een machine achter een eigen router (NAT) kent haar openbare adres niet, dus daar gaat elke poort van dat adres open. De fork kan dan alles gebruiken wat elke app op deze machine publiek op het web aanbiedt, de echte app inbegrepen.
 
@@ -94,7 +94,7 @@ Een fork houdt de diensten tegen die e-mail versturen, planningen uitvoeren of e
 - Hij heeft het label `rediacc.park`.
 - Zijn naam bevat een van deze als heel woord: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Een meervoud of een getal achter het woord telt ook, zoals in `mail-worker-2` of `webhooks`. Dat geldt ook voor `mail` gevolgd door een ander woord, zoals in `mail-sender`. Een deel van een woord telt niet: `micronaut` blijft draaien.
 
-Een dienst die niet wordt herkend, wordt niet tegengehouden, ook niet wanneer hij zelf e-mail verstuurt. Geef hem het label `rediacc.park` om hem aan te wijzen. Andersom krijgt een dienst die alleen de naam van een worker heeft, zoals een message broker met de naam `queue`, `rediacc.park: none` en start hij.
+Een dienst die niet wordt herkend, wordt niet tegengehouden, ook niet wanneer hij zelf e-mail verstuurt. Geef hem het label `rediacc.park` om hem aan te wijzen. Andersom heeft een dienst die alleen de naam van een worker heeft, zoals een message broker met de naam `queue`, het label `rediacc.park: none` nodig om te starten.
 
 `rdc repo policy set shop:test --workers run` laat ze in die ene fork draaien vanaf zijn volgende start, en `--workers held` houdt ze weer tegen. Zijn netwerk blijft zoals zijn beleid zegt, dus een mailer die onder `registry` draait, bereikt nog steeds geen mailserver. Alleen een persoon aan een terminal kan `run` opdragen. De opdracht weigert een AI-agent, een script en `--yes`.
 
@@ -103,7 +103,7 @@ Op een Kubernetes-cluster hervat de volgende start de CronJobs en workers die Re
 | Wat er met de fork gebeurt | Zijn netwerkbeleid en zijn workers |
 |---|---|
 | Opnieuw geforkt, of naar een andere machine gepusht | De nieuwe kopie start met `registry` en `held` |
-| Verplaatst met `rdc repo migrate` | Beide gaan mee. Stond hij eerder al op die machine en heeft een persoon beide ingesteld, dan telt de strengste |
+| Verplaatst met `rdc repo migrate` | Beide gaan mee. Geeft geen persoon de opdracht tot de verplaatsing, dan blijven de workers tegengehouden en gaat een open netwerk niet mee. Heeft een persoon een van beide op elk van de twee machines ingesteld, dan telt de strengste instelling |
 | Gepromoveerd | De app is een origineel en laat zijn workers draaien. De oude gegevens ervan worden een fork met `registry` en `held` |
 
 ## Forks die met een oudere versie zijn gemaakt

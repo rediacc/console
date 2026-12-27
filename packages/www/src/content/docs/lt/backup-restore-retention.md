@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: lt
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Atsarginių kopijų saugojimo trukmė ir vieta
@@ -51,7 +52,7 @@ Viena momentinė kopija pašalinama su `rdc backup snapshots delete my-app <snap
 
 | Kas ištrinta | Jos atsarginės kopijos debesyje |
 |---------|-------------------|
-| Programa | Pasibaigus [trynimo atidėjimui](#delayed-destruction), naujausios momentinės kopijos saugomos 90 dienų, tada nustoja galioti. Su `rdc repo delete my-app --purge-backups` visos jos ištrinamos, kai atidėjimas baigiasi |
+| Programa | Kol jos įrenginys saugo diską, bent 7 dienas, momentinės kopijos lieka tokios, kokios yra. Po to ir pasibaigus [trynimo atidėjimui](#delayed-destruction), naujausios momentinės kopijos saugomos 90 dienų, tada nustoja galioti. Su `rdc repo delete my-app --now --purge-backups` visos jos ištrinamos, kai atidėjimas baigiasi |
 | Atšaka | Jos lieka ir įskaičiuojamos į plano kvotą, kol ištrinamos |
 
 Ištrintos atšakos momentinės kopijos saugomos kartu su jos programos kopijomis. Žmogus jas ištrina po vieną, kaip aprašyta aukščiau. `rdc backup purge my-app` ištrina jas visas kartu su visomis programos atsarginėmis kopijomis, kai baigiasi trynimo atidėjimas.

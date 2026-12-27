@@ -11,7 +11,8 @@ tags:
 subcategory: workloads
 order: 5
 language: hu
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Szolgáltatások
@@ -86,12 +87,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+A `down --all` a forkokat is leállítja. Az `up --all` a forkokat csak az `--include-forks` kapcsolóval indítja el, és minden kihagyott forkot megnevez az azt elindító paranccsal együtt.
+
 | Kapcsoló | Leírás |
 |---|---|
-| `--include-forks` | A forkolt adattárak bevonása |
+| `--include-forks` | Csak `up` esetén: a forkokat is elindítja |
 | `--dry-run` | Megmutatja, mi történne |
-| `--parallel` | A műveletek párhuzamos futtatása |
-| `--concurrency <n>` | Az egyidejű műveletek maximális száma (alapérték: 3) |
+| `--parallel` | Csak `up` esetén: a műveletek párhuzamos futtatása |
+| `--concurrency <n>` | Csak `up` esetén: az egyidejű műveletek maximális száma (alapérték: 3) |
 
 ## Titkok a compose-ban
 

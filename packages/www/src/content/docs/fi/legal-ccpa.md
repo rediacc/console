@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: fi
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 California Consumer Privacy Act (CCPA) on osavaltion laki, joka antaa Kalifornian kuluttajille oikeuksia henkilötietoihinsa, muun muassa oikeuden tietää, mitä tietoja kerätään, oikeuden poistaa ne ja oikeuden kieltää niiden myynti.
@@ -21,7 +22,7 @@ CCPA keskittyy henkilötietoihin liittyviin kuluttajan oikeuksiin. Rediacc on it
 | CCPA-oikeus | Vaatimus | Rediaccin ominaisuus |
 |-----------|-------------|-------------------|
 | Oikeus tietää (1798.100) | Kerättyjen tietojen luokkien ja käyttötarkoitusten ilmoittaminen | Auditointilokit seuraavat kaikkia tietoihin kohdistuvia toimintoja. Itse ylläpidettävä: organisaatiosi näkee täysin, mitä tietoja kussakin säilössä on. |
-| Oikeus poistaa (1798.105) | Kuluttajan henkilötietojen poistaminen pyynnöstä | `rdc repo delete` hävittää salatun säilön kryptografisesti. Haarauman poisto poistaa kloonatut kopiot. |
+| Oikeus poistaa (1798.105) | Kuluttajan henkilötietojen poistaminen pyynnöstä | `rdc repo delete` pysäyttää sovelluksen ja poistaa sen salatun taltion aikaisintaan 7 päivän kuluttua. Jos se halutaan hävittää ilman tätä odotusta, ihminen lisää päätteellä valitsimen `--now`. Haarauma poistetaan heti. Kohdassa [Poistaminen](/fi/docs/legal-gdpr#erasure) nimetään kopiot, jotka säilyvät, kunnes ne hoidetaan. |
 | Oikeus kieltää (1798.120) | Henkilötietoja ei myydä eikä jaeta | Säilön tiedot pysyvät asiakkaan palvelimilla. Rediacc saa ne vain salattuina varmuuskopioina, jos asiakas käyttää Rediaccin varmuuskopiotilaa, sekä siltä osin kuin Rediaccin ylläpitämä komentopalvelu ja tekoälychat lukevat niitä, jos asiakas käyttää näitä palveluja. Rediacc ei myy henkilötietoja. Konfiguraatiovarasto salataan asiakaspäässä, joten sen palvelin ei voi lukea sitä. |
 | Tietoturva (1798.150) | Kohtuullisten turvatoimien toteuttaminen | Säilökohtainen AES-256-salaus levossa, verkkoeristys, pääsy vain SSH:lla, eristetyt Docker-daemonit, auditointiloki. Konfiguraatiovarasto salataan asiakaspäässä. |
 

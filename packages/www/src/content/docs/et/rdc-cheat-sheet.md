@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: et
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # RDC CLI petuleht
@@ -27,7 +27,8 @@ Käsud, mis tulevad ette igal juurutusel, rühmitatud ülesande järgi. Hoidlat 
 | `rdc repo fork <repo> --tag <tag>` | Peaaegu kohene hargnemine, mis jagab muutmata andmeid; `--up` käivitab selle |
 | `rdc repo promote <repo>:<tag>` | Edenda valideeritud hargnemine tootmisse |
 | `rdc repo resize <repo> --size <size>` | Muuda peatatud hoidla suurust; `repo expand` kasvatab töötavat |
-| `rdc repo delete <repo>` | Kustuta hoidla |
+| `rdc repo delete <repo>` | Kustuta hoidla. Rakenduse ketast hoitakse vähemalt 7 päeva |
+| `rdc repo undelete <repo>` | Too kustutatud rakendus tagasi |
 
 ## Täpsed faililoendid varukoopiates
 

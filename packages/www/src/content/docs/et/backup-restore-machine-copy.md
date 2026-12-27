@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: et
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Masinatevahelised koopiad
@@ -89,7 +89,7 @@ Koopia ilmub oma nime all. Teine rida toore GUID-iga on säilitatud alus, mis te
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Migratsioon kannab üle kahes faasis: hulgikopeerimine, kuni hoidla töötab, ja lühike peatus deltale. See liigutab hoidla, seega allika tõmmised kustutatakse pärast. Nende säilitamiseks anna `--keep-source`. Push jätab allika puutumata.
+Migratsioon kannab üle kahes faasis: hulgikopeerimine, kuni hoidla töötab, ja lühike peatus deltale. See liigutab hoidla: pärast seda ei tööta vanas masinas midagi. Hoidla ketast hoitakse seal vähemalt 7 päeva või lipuga `--keep-source` seni, kuni inimene selle kustutab. Vaata jaotist [Vana ketas](/et/docs/repositories-migrate#the-old-disk). Push jätab allika puutumata.
 
 | Valik | Mõju |
 |--------|--------|

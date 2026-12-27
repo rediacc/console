@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: id
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repositori
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Penghapusan memusnahkan repositori beserta datanya dan tidak dapat dibatalkan. Entri konfigurasi fork diarsipkan dan dapat dipulihkan dengan `rdc repo admin archive restore`. Untuk repositori grand, `--archive-config` juga mengarsipkan entrinya. Tambahkan `--dry-run` untuk pratinjau, atau `--purge-backups` agar cadangan cloud-nya dihapus setelah [masa tunggu penghapusan](/id/docs/backup-restore-retention#delayed-destruction), secara default 7 hari, tanpa menunggu kedaluwarsa.
+Aplikasi dihentikan, dan mesinnya menyimpan disk selama setidaknya 7 hari. Sampai saat itu aplikasi dapat dikembalikan beserta datanya, rahasianya, dan cadangan cloud-nya:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Fork langsung dihapus, dan datanya tidak dapat dikembalikan. Seseorang juga dapat langsung menghapus aplikasi, dengan `--now` di terminal. Agen AI tidak dapat melakukannya.
+
+Tambahkan `--dry-run` untuk pratinjau. Dengan `--now`, tambahkan `--purge-backups` agar cadangan cloud-nya dihapus setelah [masa tunggu penghapusan](/id/docs/backup-restore-retention#delayed-destruction), secara default 7 hari, tanpa menunggu kedaluwarsa.
 
 ## Terkait
 

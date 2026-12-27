@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: sv
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Den allmänna dataskyddsförordningen (GDPR) styr hur personuppgifter om personer i EU samlas in, behandlas och lagras. Fullständig text: [Förordning (EU) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ Rediacc är självhostat, så data i repositoryn stannar på kundens maskiner oc
 | Artikel | Krav | Vad Rediacc gör |
 |---------|-------------|--------------------|
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principer | Uppgiftsminimering, integritet, konfidentialitet | Forkar skapas på samma maskin utan överföring över nätverket. Varje repository krypteras i vila med en egen nyckel. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), radering | Radera personuppgifter på begäran | `rdc repo delete` tar bort ett repository och dess data från maskinen. Se Radering nedan om säkerhetskopior. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), radering | Radera personuppgifter på begäran | `rdc repo delete` stoppar en app, och dess maskin tar bort disken efter minst 7 dagar, eller direkt när en person lägger till `--now`. Se Radering nedan. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), inbyggt dataskydd | Dataskydd som standard | Krypteringen är alltid på. Repositoryn är isolerade från varandra. Konfigurationslagret krypteras hos klienten. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), personuppgiftsbiträde | Behandling hos tredje part | Forkar och kloner stannar på kundens maskiner. Säkerhetskopior går till mål som kunden väljer. Lagret hos Rediacc körs hos Cloudflare, ett företag i USA, och tar emot dem krypterade. Rediacc är personuppgiftsbiträde för det som den hostade kommandotjänsten och AI-chatten läser. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), register | Register över behandlingen | Granskningsloggen omfattar autentisering, API-tokens, åtgärder i konfigurationslagret, licensiering och maskinåtgärder, med JSON-export från aktivitetssidan i portalen. |
@@ -28,10 +29,16 @@ Rediacc är självhostat, så data i repositoryn stannar på kundens maskiner oc
 
 ## Radering
 
-`rdc repo delete` tar bort repositoryts volym på maskinen. Två saker lever kvar om du inte hanterar dem:
+En begäran gäller oftast en enda person. Radera den personens poster i själva appen. Kopior som gjorts tidigare innehåller dem fortfarande: forkar, säkerhetskopior och diskarna som anges nedan.
 
-- **Säkerhetskopior i molnet** går ut enligt sitt eget schema. Lägg till `--purge-backups` för att få dem borttagna tidigare: borttagningen börjar när kontots tid för [fördröjd radering](/sv/docs/backup-restore-retention#delayed-destruction) löper ut, som standard efter 7 dagar. Med en fördröjning på 0 börjar den direkt.
-- **Arkiverade konfigurationsposter.** Konfigurationsposten för en borttagen fork går att återställa tills den rensas med `rdc repo admin archive purge <name>`, som också tar bort dess disknyckel.
+`rdc repo delete` stoppar en app, och dess maskin sparar den krypterade volymen i minst 7 dagar, så att ett misstag kan ångras. För att radera en app utan denna väntetid kör en person `rdc repo delete <repo>@<machine> --now` vid en terminal. Samma kommando avslutar väntetiden för en app som redan är borttagen. Volymen för en fork tas bort direkt.
+
+Följande lever kvar efter volymen om du inte hanterar det:
+
+- **Säkerhetskopior i molnet** går ut enligt sitt eget schema. En person lägger till `--now --purge-backups` för att få dem borttagna tidigare: borttagningen börjar när kontots tid för [fördröjd radering](/sv/docs/backup-restore-retention#delayed-destruction) löper ut, som standard efter 7 dagar. Med en fördröjning på 0 börjar den direkt.
+- **Konfigurationsposter.** Konfigurationsposten för en borttagen app eller fork finns kvar, med disknyckeln som öppnar dess säkerhetskopior, tills den rensas, till exempel med `rdc repo admin archive purge <name>`. Efter `--now` visar kommandot hur du även raderar nyckeln.
+- **Gamla diskar efter en flytt.** `rdc repo migrate` lämnar kvar den gamla disken på den gamla maskinen i minst 7 dagar, och med `--keep-source` tills en person tar bort den. `rdc repo deleted list` visar varje disk som sparas, med den tidigaste tidpunkten för när den tas bort.
+- **Kopior som lagts undan.** En kopia som en push eller en pull [lade undan](/sv/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) ligger kvar tills en person tar bort den.
 
 Kopior på andra maskiner, säkerhetskopior på andra mål och exporter är kundens ansvar att ta bort.
 

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: zh-Hant
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 儲存庫
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-刪除會銷毀儲存庫及其資料，且無法復原。分叉的設定項目會封存，可用 `rdc repo admin archive restore` 還原。對主儲存庫（Grand repo），`--archive-config` 也會封存該項目。加上 `--dry-run` 可預覽，加上 `--purge-backups` 則讓其雲端備份在[延遲刪除期間](/zh-Hant/docs/backup-restore-retention#delayed-destruction)（預設 7 天）之後刪除，而非等它到期。
+應用程式會停止，其機器會將磁碟保留至少 7 天。在那之前，可以將它連同資料、機密與雲端備份一起救回：
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+分叉會立即刪除，其資料無法救回。人也可以在終端機使用 `--now` 立即刪除應用程式。AI 代理程式則不能。
+
+加上 `--dry-run` 可預覽。使用 `--now` 時，加上 `--purge-backups` 則讓其雲端備份在[延遲刪除期間](/zh-Hant/docs/backup-restore-retention#delayed-destruction)（預設 7 天）之後刪除，而非等它到期。
 
 ## 相關內容
 

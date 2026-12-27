@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: id
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Pruning
@@ -86,7 +87,7 @@ Sumber daya aktif, kredensial, blok akun, dan known hosts tidak pernah disentuh.
 - **Beberapa konfigurasi.** Kedua flag membaca setiap file konfigurasi di komputer, sehingga repositori di `production.json` tetap selamat dari prune terhadap `staging.json`. Konfigurasi yang sudah usang tidak lagi memberi perlindungan itu.
 - **Entri arsip.** Repositori yang dihapus dengan `--archive-config` dapat dipulihkan dengan `rdc repo admin archive restore <guid>`. Setelah 90 hari kedua perintah prune menghapus entrinya, kecuali jika entri itu menyimpan satu-satunya salinan kunci disknya. Entri seperti itu hanya hilang jika seseorang menghapusnya secara permanen dengan `rdc repo admin archive purge <guid>`.
 - **Masa tenggang untuk image.** Kedua flag membiarkan image repositori arsip di mesin selama 7 hari, kecuali `--force` diberikan. `--grace-days` diutamakan daripada `defaults.pruneGraceDays`, yang diutamakan daripada nilai 7. Atur nilai default dengan `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Pengaturan ini tidak mempersingkat masa 90 hari tersebut. Jika jam komputer dan jam mesin berbeda, yang lebih awal yang dipakai.
-- **Seluruh mesin dan datastore.** `rdc machine deprovision` dan `rdc datastore delete` ditolak selama ada image di dalamnya yang tidak disebut oleh konfigurasi saat ini, atau jika daftar image tidak dapat diambil. `--force` tidak mengubah hal itu. Mesin yang sudah tidak ada atau tidak lagi merespons dikeluarkan dari konfigurasi dengan `rdc machine remove`, yang tidak menghancurkan apa pun.
+- **Seluruh mesin dan datastore.** `rdc machine deprovision` dan `rdc datastore delete` ditolak selama ada image di dalamnya yang tidak disebut oleh konfigurasi saat ini, selama aplikasi yang sudah dihapus masih disimpan di sana, atau jika daftar image tidak dapat diambil. `--force` tidak mengubah hal itu. Mesin yang sudah tidak ada atau tidak lagi merespons dikeluarkan dari konfigurasi dengan `rdc machine remove`, yang tidak menghancurkan apa pun.
 
 ## Terkait
 

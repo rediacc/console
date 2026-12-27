@@ -10,7 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: id
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Layanan
@@ -85,12 +86,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` juga menghentikan fork. `up --all` menjalankan fork hanya dengan `--include-forks`, dan menyebut setiap fork yang dilewatinya beserta perintah untuk menjalankannya.
+
 | Flag | Keterangan |
 |---|---|
-| `--include-forks` | Sertakan repositori fork |
+| `--include-forks` | Hanya `up`: jalankan juga fork |
 | `--dry-run` | Tampilkan apa yang akan terjadi |
-| `--parallel` | Jalankan operasi secara paralel |
-| `--concurrency <n>` | Jumlah maksimum operasi bersamaan (default 3) |
+| `--parallel` | Hanya `up`: jalankan operasi secara paralel |
+| `--concurrency <n>` | Hanya `up`: jumlah maksimum operasi bersamaan (default 3) |
 
 ## Rahasia di compose
 

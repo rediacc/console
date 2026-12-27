@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ro
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Depozite
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Ștergerea distruge depozitul și datele lui și nu poate fi anulată. Intrarea de configurație a unui fork este arhivată și poate fi restaurată cu `rdc repo admin archive restore`. La un depozit de prim nivel, `--archive-config` arhivează și el intrarea. Adăugați `--dry-run` pentru previzualizare sau `--purge-backups` pentru ca backupurile lui din cloud să fie șterse după [termenul de așteptare pentru ștergeri](/ro/docs/backup-restore-retention#delayed-destruction), implicit 7 zile, în loc să le lăsați să expire.
+O aplicație este oprită, iar sistemul ei păstrează discul cel puțin 7 zile. Până atunci poate fi readusă cu datele, secretele și backupurile ei din cloud:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Un fork este șters imediat, iar datele lui nu pot fi readuse. O persoană poate șterge imediat și o aplicație, cu `--now` la un terminal. Un agent AI nu poate.
+
+Adăugați `--dry-run` pentru previzualizare. Cu `--now`, adăugați `--purge-backups` pentru ca backupurile ei din cloud să fie șterse după [termenul de așteptare pentru ștergeri](/ro/docs/backup-restore-retention#delayed-destruction), implicit 7 zile, în loc să le lăsați să expire.
 
 ## Pagini conexe
 

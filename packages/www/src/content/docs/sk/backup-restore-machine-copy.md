@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sk
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kópie medzi strojmi
@@ -89,7 +89,7 @@ Kópia sa zobrazí pod vlastným názvom. Druhý riadok s holým GUID je ponecha
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Migrácia prenáša v dvoch fázach: hromadná kópia za chodu repozitára a krátke zastavenie na prenos rozdielov. Repozitár sa presúva, takže zdrojové obrazy sa potom odstránia. Ak si ich chcete ponechať, pridajte `--keep-source`. Push zdroj nemení.
+Migrácia prenáša v dvoch fázach: hromadná kópia za chodu repozitára a krátke zastavenie na prenos rozdielov. Repozitár sa presúva: na starom stroji potom nič nebeží. Jeho disk sa tam uchováva najmenej 7 dní, s `--keep-source` až dovtedy, kým ho človek neodstráni. Pozrite [starý disk](/sk/docs/repositories-migrate#the-old-disk). Push zdroj nemení.
 
 | Voľba | Účinok |
 |--------|--------|

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ko
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 리포지터리
@@ -98,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-삭제하면 리포지터리와 그 데이터가 파괴되며 되돌릴 수 없습니다. 포크의 구성 항목은 보관되며 `rdc repo admin archive restore`로 복원할 수 있습니다. 그랜드 리포지터리는 `--archive-config`가 항목도 보관합니다. 미리 보려면 `--dry-run`을, 클라우드 백업이 만료되도록 두지 않고 [삭제 지연](/ko/docs/backup-restore-retention#delayed-destruction)(기본값 7일) 후에 삭제하려면 `--purge-backups`를 추가하세요.
+앱은 중지되며, 머신은 디스크를 최소 7일 동안 보관합니다. 그때까지는 데이터, 시크릿, 클라우드 백업과 함께 되살릴 수 있습니다.
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+포크는 바로 삭제되며, 그 데이터는 되살릴 수 없습니다. 사람은 터미널에서 `--now`로 앱도 바로 삭제할 수 있습니다. AI 에이전트는 할 수 없습니다.
+
+미리 보려면 `--dry-run`을 추가하세요. `--now`를 줄 때, 클라우드 백업이 만료되도록 두지 않고 [삭제 지연](/ko/docs/backup-restore-retention#delayed-destruction)(기본값 7일) 후에 삭제하려면 `--purge-backups`를 추가하세요.
 
 ## 관련 문서
 

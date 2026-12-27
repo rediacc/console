@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: lt
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Saugyklos išteklių ribos
@@ -79,7 +79,7 @@ Atšakoje yra tikri programos duomenys ir slaptažodžiai, todėl svarbu, kas ga
 
 Agentas gali nurodyti ir tikros pašto tarnybos adresą. `rdc repo policy get shop:test` ir `rdc machine status <machine>` parodo, kas kurį adresą nurodė ir kada.
 
-Atskiras vardas turi iš tiesų būti vienas vardas: `com`, `github.io` ar `127.1` agentui atmetami. Agento nurodytas vardas atveria daugiausia 32 viešus adresus ir kas kelias minutes jo adresai nustatomi iš naujo. Politika veikia pagal adresus. Vardas, esantis už bendro priekinio serverio, pavyzdžiui, CDN, atveria ir kitas ten esančias svetaines.
+Vardas turi būti vieno serverio vardas: `com`, `github.io` ar `127.1` agentui atmetami. Agento nurodytas vardas atveria daugiausia 32 viešus adresus ir kas kelias minutes jo adresai nustatomi iš naujo. Politika veikia pagal adresus. Vardas, esantis už bendro priekinio serverio, pavyzdžiui, CDN, atveria ir kitas ten esančias svetaines.
 
 Atšaka nepasiekia ir likusios savo pačios įrenginio dalies: nei kitos saugyklos, nei maršrutizatoriaus, nei pagrindinio kompiuterio pašto serverio. Programai, kuri kreipiasi į savo viešą vardą, pavyzdžiui, į prisijungimo puslapį adresu `auth-test.example.com`, to vardo reikia politikoje. Jei vardas veda į šį įrenginį ir jį nurodė agentas, atveriami tik 80 ir 443 prievadai. Įrenginys už savo maršrutizatoriaus (NAT) nežino savo viešo adreso, todėl ten atveriami visi to adreso prievadai. Tada atšaka gali naudotis viskuo, ką bet kuri šio įrenginio programa viešai siūlo internete, įskaitant tikrąją programą.
 
@@ -94,7 +94,7 @@ Atšaka sulaiko paslaugas, kurios siunčia paštą, vykdo tvarkaraščius ar apd
 - Ji turi žymą `rediacc.park`.
 - Jos pavadinime kaip atskiras žodis yra vienas iš šių: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Tinka ir daugiskaita ar skaičius po žodžio, pavyzdžiui, `mail-worker-2` ar `webhooks`. Tinka ir `mail`, po kurio eina kitas žodis, pavyzdžiui, `mail-sender`. Žodžio dalis netinka: `micronaut` veikia toliau.
 
-Neatpažinta paslauga nesulaikoma, net jei pati siunčia paštą. Suteikite jai žymą `rediacc.park`, kad ją pažymėtumėte. Ir atvirkščiai, paslaugai, kuri turi tik foninės paslaugos pavadinimą, pavyzdžiui, pranešimų brokeriui, pavadintam `queue`, suteikite `rediacc.park: none`, ir ji bus paleidžiama.
+Neatpažinta paslauga nesulaikoma, net jei pati siunčia paštą. Suteikite jai žymą `rediacc.park`, kad ją pažymėtumėte. Ir atvirkščiai, paslaugai, kuri turi tik foninės paslaugos pavadinimą, pavyzdžiui, pranešimų brokeriui, pavadintam `queue`, kad būtų paleista, reikia žymos `rediacc.park: none`.
 
 `rdc repo policy set shop:test --workers run` leidžia joms veikti toje vienoje atšakoje nuo kito jos paleidimo, o `--workers held` jas vėl sulaiko. Atšakos tinklas lieka toks, kaip nustato jos politika, todėl su `registry` veikiantis pašto siuntėjas vis tiek nepasiekia jokio pašto serverio. `run` gali nurodyti tik žmogus prie terminalo. Komanda atmeta DI agentą, scenarijų ir `--yes`.
 
@@ -103,7 +103,7 @@ Kubernetes klasteryje kitas paleidimas vėl įjungia tuos CronJob ir fonines pas
 | Kas nutinka atšakai | Jos tinklo politika ir foninės paslaugos |
 |---|---|
 | Iš jos vėl sukuriama atšaka arba ji išsiunčiama į kitą įrenginį | Nauja kopija pradeda su `registry` ir `held` |
-| Perkeliama su `rdc repo migrate` | Abi keliauja kartu. Jei ji tame įrenginyje jau buvo anksčiau ir žmogus nustatė abi, galioja siauresnė |
+| Perkeliama su `rdc repo migrate` | Abi keliauja kartu. Kai perkelti nurodo ne žmogus, foninės paslaugos lieka sulaikytos, o atviras tinklas kartu neperkeliamas. Jei žmogus kiekviename iš dviejų įrenginių yra nustatęs vieną iš jų, galioja siauresnė nuostata |
 | Paverčiama pagrindine (promote) | Programa yra originalas ir vykdo savo fonines paslaugas. Seni jos duomenys tampa atšaka su `registry` ir `held` |
 
 ## Senesne versija sukurtos atšakos

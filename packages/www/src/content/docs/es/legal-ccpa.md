@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: es
-sourceHash: "7b8ccd6f83ee5671"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 La Ley de Privacidad del Consumidor de California (CCPA) es una ley estatal que otorga a los consumidores de California derechos sobre su información personal, incluyendo el derecho a saber qué datos se recopilan, el derecho a eliminarlos y el derecho a optar por no participar en su venta.
@@ -22,7 +22,7 @@ CCPA se centra en los derechos del consumidor relacionados con la información p
 | Derecho CCPA | Requisito | Capacidad de Rediacc |
 |-------------|-----------|---------------------|
 | Derecho a saber (1798.100) | Divulgar categorías y propósitos de los datos recopilados | Los registros de auditoría rastrean todas las operaciones de datos. Autoalojado: tu organización mantiene visibilidad completa sobre los datos existentes en cada repositorio. |
-| Derecho a eliminar (1798.105) | Eliminar la información personal del consumidor a solicitud | `rdc repo delete` borra criptográficamente el repositorio cifrado. La eliminación de forks elimina las copias clonadas. |
+| Derecho a eliminar (1798.105) | Eliminar la información personal del consumidor a solicitud | `rdc repo delete` detiene una aplicación y elimina su volumen cifrado al cabo de al menos 7 días. Para borrarla sin esta espera, una persona añade `--now` en un terminal. Un fork eliminado se quita de inmediato. [Supresión](/es/docs/legal-gdpr#erasure) nombra las copias que permanecen hasta que alguien se ocupe de ellas. |
 | Derecho a optar por no participar (1798.120) | No vender ni compartir información personal | Los datos de los repositorios permanecen en tus servidores. Rediacc solo los recibe como copias de seguridad cifradas, si usas su almacenamiento de copias alojado, y como lo que leen el servicio de comandos alojado y el chat de IA, si los usas. Rediacc no vende información personal. El almacén de configuración se cifra en el cliente, así que su servidor no puede leerlo. |
 | Seguridad de datos (1798.150) | Implementar medidas de seguridad razonables | Cifrado AES-256 en reposo por repositorio, aislamiento de red, acceso solo por SSH, Docker daemons aislados, registro de auditoría. El almacén de configuración se cifra en el cliente. |
 

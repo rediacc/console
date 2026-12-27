@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: fr
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Limites de ressources d'un dépôt
@@ -79,7 +79,7 @@ Un fork détient les vraies données et les vrais mots de passe de l'application
 
 Un agent peut aussi nommer l'adresse d'un vrai service de messagerie. `rdc repo policy get shop:test` et `rdc machine status <machine>` montrent qui a nommé quelle adresse, et quand.
 
-Un nom isolé doit en être un : `com`, `github.io` ou `127.1` sont refusés à un agent. Un nom donné par un agent ouvre au plus 32 adresses publiques, et il est résolu à nouveau toutes les quelques minutes. La politique fonctionne par adresse. Un nom placé derrière une façade partagée, comme un CDN, ouvre aussi les autres sites qui s'y trouvent.
+Un nom doit être celui d'un seul hôte : `com`, `github.io` ou `127.1` sont refusés à un agent. Un nom donné par un agent ouvre au plus 32 adresses publiques, et il est résolu à nouveau toutes les quelques minutes. La politique fonctionne par adresse. Un nom placé derrière une façade partagée, comme un CDN, ouvre aussi les autres sites qui s'y trouvent.
 
 Un fork n'atteint pas non plus le reste de sa propre machine : ni un autre dépôt, ni le routeur, ni un serveur de messagerie de l'hôte. Une application qui appelle son propre nom public, par exemple une page de connexion à `auth-test.example.com`, a besoin de ce nom dans la politique. Si le nom mène à cette machine et qu'un agent l'ait donné, seuls les ports 80 et 443 s'ouvrent. Une machine située derrière son propre routeur (NAT) ne connaît pas son adresse publique : là, tous les ports de cette adresse s'ouvrent. Le fork peut alors utiliser tout ce qu'une application de cette machine propose au public sur le web, la vraie application comprise.
 
@@ -94,7 +94,7 @@ Un fork retient les services qui envoient des e-mails, exécutent des planificat
 - Il porte le label `rediacc.park`.
 - Son nom contient l'un de ces termes comme mot entier : `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Un pluriel ou un nombre après le mot compte aussi, comme dans `mail-worker-2` ou `webhooks`. Il en va de même pour `mail` suivi d'un autre mot, comme dans `mail-sender`. Une partie d'un mot ne compte pas : `micronaut` continue de tourner.
 
-Un service qui n'est pas reconnu n'est pas retenu, même s'il envoie des e-mails de lui-même. Donnez-lui le label `rediacc.park` pour le désigner. Dans l'autre sens, un service qui n'a que le nom d'un worker, comme un courtier de messages appelé `queue`, reçoit `rediacc.park: none` et démarre.
+Un service qui n'est pas reconnu n'est pas retenu, même s'il envoie des e-mails de lui-même. Donnez-lui le label `rediacc.park` pour le désigner. Dans l'autre sens, un service qui n'a que le nom d'un worker, comme un courtier de messages appelé `queue`, a besoin du label `rediacc.park: none` pour démarrer.
 
 `rdc repo policy set shop:test --workers run` les laisse tourner dans ce seul fork à partir de son prochain démarrage, et `--workers held` les retient de nouveau. Son réseau reste tel que le dit sa politique : un service d'envoi d'e-mails qui tourne sous `registry` n'atteint donc toujours aucun serveur de messagerie. Seule une personne devant un terminal peut ordonner `run`. La commande refuse un agent IA, un script et `--yes`.
 
@@ -103,7 +103,7 @@ Sur un cluster Kubernetes, le prochain démarrage relance les CronJobs et les wo
 | Ce qui arrive au fork | Sa politique réseau et ses workers |
 |---|---|
 | Forké de nouveau, ou envoyé par push vers une autre machine | La nouvelle copie démarre avec `registry` et `held` |
-| Déplacé avec `rdc repo migrate` | Les deux le suivent. S'il était auparavant sur cette machine et qu'une personne ait défini les deux, le plus restrictif compte |
+| Déplacé avec `rdc repo migrate` | Les deux le suivent. Quand aucune personne n'ordonne le déplacement, les workers restent retenus et un réseau ouvert ne suit pas. Si une personne a défini l'un des deux sur chacune des deux machines, le réglage le plus restrictif compte |
 | Promu | L'application est un original et exécute ses workers. Ses anciennes données deviennent un fork avec `registry` et `held` |
 
 ## Les forks créés avec une version plus ancienne

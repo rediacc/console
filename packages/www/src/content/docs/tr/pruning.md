@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: tr
-sourceHash: "a63464e9e3a3cc7c"
-sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Temizleme
@@ -87,7 +87,7 @@ Etkin kaynaklara, kimlik bilgilerine, hesap bloğuna ve bilinen ana makinelere a
 - **Birden fazla yapılandırma.** Her iki bayrak da bilgisayardaki her yapılandırma dosyasını okur; bu yüzden `production.json` içindeki bir depo, `staging.json` karşısında yapılan bir temizlikte korunur. Eski bir yapılandırma bu korumayı kaybeder.
 - **Arşivlenmiş girdiler.** `--archive-config` ile kaldırılan bir depo `rdc repo admin archive restore <guid>` ile geri yüklenebilir. 90 gün sonra her iki temizleme komutu da girdiyi siler; ancak girdi disk anahtarının tek kopyasını içeriyorsa silmez. Böyle bir girdi yalnızca bir kişi onu `rdc repo admin archive purge <guid>` ile kalıcı olarak sildiğinde kaybolur.
 - **İmajlar için ek süre.** `--force` verilmedikçe her iki bayrak da arşivlenmiş bir deponun imajını makinede 7 gün bırakır. `--grace-days`, `defaults.pruneGraceDays` değerinden, o da 7'den önceliklidir. Varsayılanı `rdc config field set --pointer /defaults/pruneGraceDays --new 14` ile ayarlayın. Bu, 90 günü kısaltmaz. Bilgisayarın ve makinenin saatleri farklıysa daha geride olan saat esas alınır.
-- **Bütün makineler ve veri depoları.** `rdc machine deprovision` ve `rdc datastore delete`, içindeki bir imajın adı mevcut yapılandırmada yoksa ya da imajlar listelenemiyorsa reddedilir. `--force` bunu değiştirmez. Artık var olmayan veya yanıt vermeyen bir makine yapılandırmadan `rdc machine remove` ile çıkarılır; bu komut hiçbir şeyi yok etmez.
+- **Bütün makineler ve veri depoları.** `rdc machine deprovision` ve `rdc datastore delete`, içindeki bir imajın adı mevcut yapılandırmada yoksa, silinmiş bir uygulama hâlâ orada saklanıyorsa ya da imajlar listelenemiyorsa reddedilir. `--force` bunu değiştirmez. Artık var olmayan veya yanıt vermeyen bir makine yapılandırmadan `rdc machine remove` ile çıkarılır; bu komut hiçbir şeyi yok etmez.
 
 ## İlgili sayfalar
 

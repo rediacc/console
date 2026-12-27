@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: lv
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Servera uzziņa: komandas
@@ -26,7 +27,8 @@ Katram servera uzdevumam ir `rdc` komanda, ko izpilda no darbstacijas. Tā izman
 | Apturēt (`down()`) | `rdc repo down my-app` |
 | Atzarot (gatavs dažās sekundēs neatkarīgi no lieluma) | `rdc repo fork my-app --tag {tag}` |
 | Palielināt darbības laikā | `rdc repo expand my-app --size 4G` |
-| Dzēst ar visiem datiem | `rdc repo delete my-app` |
+| Dzēst, disku paturot vismaz 7 dienas | `rdc repo delete my-app` |
+| Atgūt izdzēstu lietotni | `rdc repo undelete my-app` |
 
 ## Compose un Docker
 

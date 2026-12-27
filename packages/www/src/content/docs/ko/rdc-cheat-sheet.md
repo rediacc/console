@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ko
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # RDC CLI 치트 시트
@@ -27,7 +27,8 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 | `rdc repo fork <repo> --tag <tag>` | 바뀌지 않은 데이터를 공유하며 거의 즉시 만들어지는 포크. `--up`은 시작까지 수행 |
 | `rdc repo promote <repo>:<tag>` | 검증된 포크를 프로덕션으로 승격 |
 | `rdc repo resize <repo> --size <size>` | 중지된 리포지터리의 크기 조정. 실행 중인 리포지터리는 `repo expand`로 확장 |
-| `rdc repo delete <repo>` | 리포지터리 삭제 |
+| `rdc repo delete <repo>` | 리포지터리 삭제. 앱의 디스크는 최소 7일 동안 보관됩니다 |
+| `rdc repo undelete <repo>` | 삭제된 앱 되살리기 |
 
 ## 백업의 정확한 파일 목록
 

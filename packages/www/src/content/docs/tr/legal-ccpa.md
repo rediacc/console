@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: tr
-sourceHash: "7b8ccd6f83ee5671"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Kaliforniya Tüketici Gizlilik Yasası (CCPA), Kaliforniya'daki tüketicilere kişisel bilgileri üzerinde haklar tanıyan bir eyalet yasasıdır. Bu haklar arasında hangi verilerin toplandığını bilme hakkı, silme hakkı ve satışını reddetme hakkı yer alır.
@@ -22,7 +22,7 @@ CCPA, kişisel bilgilerle ilgili tüketici haklarına odaklanır. Rediacc, sizin
 | CCPA Hakkı | Gereksinim | Rediacc Yeteneği |
 |-----------|-----------|-----------------|
 | Bilme hakkı (1798.100) | Toplanan verilerin kategorilerini ve amaçlarını açıklama | Denetim günlükleri tüm veri işlemlerini takip eder. Kendi sunucunuzda barındırma: kuruluşunuz her depodaki verilerin tam görünürlüğünü korur. |
-| Silme hakkı (1798.105) | Talep üzerine tüketicinin kişisel bilgilerini silme | `rdc repo delete` şifreli depoyu kriptografik olarak siler. Fork silme işlemi klonlanmış kopyaları tamamen kaldırır. |
+| Silme hakkı (1798.105) | Talep üzerine tüketicinin kişisel bilgilerini silme | `rdc repo delete` bir uygulamayı durdurur ve şifreli birimini en az 7 gün sonra kaldırır. Bu bekleme olmadan silmek için bir kişi terminalde `--now` ekler. Silinen bir fork hemen kaldırılır. [Silme](/tr/docs/legal-gdpr#erasure) bölümü, ele alınana kadar kalan kopyaları belirtir. |
 | Reddetme hakkı (1798.120) | Kişisel bilgileri satmama veya paylaşmama | Depo verileri sunucularınızda kalır. Rediacc bunları yalnızca barındırdığı yedek depolamayı kullanırsanız şifreli yedekler olarak ve barındırılan komut hizmetini ve yapay zekâ sohbetini kullanırsanız bunların okudukları olarak alır. Rediacc kişisel bilgileri satmaz. Yapılandırma deposu istemcide şifrelenir, bu nedenle sunucusu onu okuyamaz. |
 | Veri güvenliği (1798.150) | Makul güvenlik önlemlerini uygulama | Depo başına bekleme sırasında AES-256 şifreleme, ağ izolasyonu, yalnızca SSH erişimi, izole Docker daemon'ları, denetim günlüğü. Yapılandırma deposu istemcide şifrelenir. |
 

@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: cs
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Uchovávání záloh a úložiště
@@ -51,7 +52,7 @@ Jeden snímek odstraníte pomocí `rdc backup snapshots delete my-app <snapshot-
 
 | Odstraněno | Jeho zálohy v cloudu |
 |---------|-------------------|
-| Aplikace | Po uplynutí [čekací doby před odstraněním](#delayed-destruction) se nejnovější snímky uchovávají 90 dní a potom vyprší. S `rdc repo delete my-app --purge-backups` se po uplynutí této doby odstraní všechny |
+| Aplikace | Dokud její stroj uchovává disk, nejméně 7 dní, zůstávají snímky tak, jak jsou. Potom a po uplynutí [čekací doby před odstraněním](#delayed-destruction) se nejnovější snímky uchovávají 90 dní a potom vyprší. S `rdc repo delete my-app --now --purge-backups` se po uplynutí této doby odstraní všechny |
 | Fork | Zůstávají a započítávají se do kvóty tarifu, dokud nejsou odstraněny |
 
 Snímky odstraněného forku jsou uloženy spolu se snímky jeho aplikace. Člověk je odstraňuje po jednom, jak je popsáno výše. `rdc backup purge my-app` je po uplynutí čekací doby před odstraněním odstraní všechny najednou spolu se všemi zálohami aplikace.

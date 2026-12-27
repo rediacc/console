@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: nl
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Opschonen
@@ -86,7 +87,7 @@ Actieve resources, inloggegevens, het accountblok en bekende hosts worden nooit 
 - **Meerdere configuraties.** Beide opties lezen elk configuratiebestand op de computer, dus een repository in `production.json` overleeft het opschonen met `staging.json`. Een verouderde configuratie biedt die bescherming niet.
 - **Gearchiveerde vermeldingen.** Een repository die met `--archive-config` is verwijderd, kan worden hersteld met `rdc repo admin archive restore <guid>`. Na 90 dagen verwijderen beide opschoonopdrachten de vermelding, tenzij ze de enige kopie van haar schijfsleutel bevat. Zo'n vermelding verdwijnt alleen als een mens haar definitief verwijdert met `rdc repo admin archive purge <guid>`.
 - **Respijtperiode voor images.** Beide opties laten de image van een gearchiveerde repository 7 dagen op de machine staan, tenzij `--force` is opgegeven. `--grace-days` gaat voor `defaults.pruneGraceDays`, en die gaat voor 7. Stel de standaard in met `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Dat verkort de 90 dagen niet. Als de klokken van de computer en de machine verschillen, telt de vroegste tijd.
-- **Hele machines en datastores.** `rdc machine deprovision` en `rdc datastore delete` worden geweigerd zolang er een image in staat die de huidige configuratie niet noemt, of als de images niet kunnen worden opgevraagd. `--force` verandert daar niets aan. Een machine die niet meer bestaat of niet meer antwoordt, haalt u uit de configuratie met `rdc machine remove`, dat niets vernietigt.
+- **Hele machines en datastores.** `rdc machine deprovision` en `rdc datastore delete` worden geweigerd zolang er een image in staat die de huidige configuratie niet noemt, zolang daar nog een verwijderde app wordt bewaard, of als de images niet kunnen worden opgevraagd. `--force` verandert daar niets aan. Een machine die niet meer bestaat of niet meer antwoordt, haalt u uit de configuratie met `rdc machine remove`, dat niets vernietigt.
 
 ## Gerelateerd
 

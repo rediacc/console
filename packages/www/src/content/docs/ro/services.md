@@ -11,7 +11,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ro
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Servicii
@@ -86,12 +87,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` oprește și forkurile. `up --all` pornește forkurile numai cu `--include-forks` și numește fiecare fork pe care îl lasă pe dinafară, împreună cu comanda care îl pornește.
+
 | Opțiune | Descriere |
 |---|---|
-| `--include-forks` | Include forkurile |
+| `--include-forks` | Numai pentru `up`: pornește și forkurile |
 | `--dry-run` | Arată ce s-ar întâmpla |
-| `--parallel` | Rulează operațiunile în paralel |
-| `--concurrency <n>` | Numărul maxim de operațiuni simultane (implicit 3) |
+| `--parallel` | Numai pentru `up`: rulează operațiunile în paralel |
+| `--concurrency <n>` | Numai pentru `up`: numărul maxim de operațiuni simultane (implicit 3) |
 
 ## Secrete în compose
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: et
-sourceHash: "fa1b9cafb8e41b8a"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Varukoopiate säilitus ja salvestus
@@ -52,7 +52,7 @@ Kaitstakse ka kõige uuemaid kontrolli läbinud hetktõmmiseid, vaata [Kontrolli
 
 | Kustutatud | Selle pilvevarukoopiad |
 |---------|-------------------|
-| Rakendus | Pärast [kustutamise viivitust](#delayed-destruction) hoitakse uusimaid hetktõmmiseid 90 päeva, seejärel need aeguvad. Käsuga `rdc repo delete my-app --purge-backups` kustutatakse need kõik, kui viivitus lõpeb |
+| Rakendus | Seni, kuni selle masin ketast hoiab, vähemalt 7 päeva, jäävad need nii, nagu on. Pärast seda ja [kustutamise viivitust](#delayed-destruction) hoitakse uusimaid hetktõmmiseid 90 päeva, seejärel need aeguvad. Käsuga `rdc repo delete my-app --now --purge-backups` kustutatakse need kõik, kui viivitus lõpeb |
 | Hargnemine | Need jäävad alles ja lähevad paketi kvooti, kuni need kustutatakse |
 
 Kustutatud hargnemise hetktõmmised on salvestatud koos rakenduse enda hetktõmmistega. Inimene kustutab need ükshaaval, nagu eespool kirjeldatud. `rdc backup purge my-app` kustutab need kõik koos, ühes rakenduse kõigi varukoopiatega, kui kustutamise viivitus lõpeb.

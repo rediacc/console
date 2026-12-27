@@ -9,8 +9,8 @@ tags:
 subcategory: workloads
 order: 5
 language: zh
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 服务
@@ -85,12 +85,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` 也会停止分叉。`up --all` 只有加上 `--include-forks` 时才会启动分叉，否则会指出每个被略过的分叉，并给出启动它的命令。
+
 | 参数 | 描述 |
 |---|---|
-| `--include-forks` | 包含分叉的仓库 |
+| `--include-forks` | 仅用于 `up`：同时启动分叉 |
 | `--dry-run` | 显示将会发生什么 |
-| `--parallel` | 并行运行操作 |
-| `--concurrency <n>` | 最大并发操作数（默认 3） |
+| `--parallel` | 仅用于 `up`：并行运行操作 |
+| `--concurrency <n>` | 仅用于 `up`：最大并发操作数（默认 3） |
 
 ## compose 中的密钥
 

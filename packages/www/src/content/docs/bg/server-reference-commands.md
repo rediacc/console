@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: bg
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Справочник за сървъра: команди
@@ -26,7 +27,8 @@ sourceHash: "ecd5150168eeeb3d"
 | Спиране (`down()`) | `rdc repo down my-app` |
 | Разклоняване (готово за секунди, независимо от размера) | `rdc repo fork my-app --tag {tag}` |
 | Увеличаване по време на работа | `rdc repo expand my-app --size 4G` |
-| Изтриване с всички данни | `rdc repo delete my-app` |
+| Изтриване, като дискът се пази поне 7 дни | `rdc repo delete my-app` |
+| Връщане на изтрито приложение | `rdc repo undelete my-app` |
 
 ## Compose и Docker
 
@@ -36,12 +38,14 @@ sourceHash: "ecd5150168eeeb3d"
 renet compose -- up -d
 renet compose -- down
 ```
+
 От работната станция четете дневници и изпълнявайте команди в контейнер с `rdc`:
 
 ```bash
 rdc repo logs my-app -c {container}
 rdc repo exec my-app -c {container} -- ps aux
 ```
+
 Изпълнявайте compose от папката, която съдържа `docker-compose.yml`.
 
 ## Състояние
@@ -51,6 +55,7 @@ rdc machine status server-1        # system, repositories, containers and servic
 rdc repo list -m server-1          # repositories with status and disk usage
 rdc repo status my-app             # one repository: mount, daemon, containers, disk
 ```
+
 ## Демони
 
 Всяко хранилище има собствен Docker демон, който се стартира и спира заедно с хранилището:
@@ -60,12 +65,14 @@ rdc repo status my-app             # is the daemon running
 rdc repo health my-app             # run the repository's health checks
 rdc repo repair my-app             # run its repair steps, then check again
 ```
+
 ## Прокси
 
 ```bash
 rdc machine infra show server-1    # proxy, DNS and certificate configuration
 rdc machine infra push server-1    # apply it to the machine
 ```
+
 На сървъра `sudo renet proxy status`, `sudo renet proxy routes` и `sudo renet proxy health` показват проксито, маршрутите му и тяхното състояние. Маршрутите идват от етикетите на контейнерите. Вижте [Мрежа](/bg/docs/networking).
 
 ## Резервни копия
@@ -82,6 +89,7 @@ rdc datastore status <datastore>       # one datastore: usage, repositories, sna
 rdc repo trim -m server-1              # return freed space to the datastore
 rdc machine repair server-1            # run the safe fixes for health findings
 ```
+
 ## Изолирана файлова система
 
 Сесиите на обвивката, отворени в хранилище с `rdc term connect my-app` или `rdc vscode connect my-app`, са ограничени до файловете на това хранилище. Ограничението се прилага от сървъра и няма нищо за конфигуриране.

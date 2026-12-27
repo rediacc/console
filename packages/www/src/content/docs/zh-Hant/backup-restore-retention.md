@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: zh-Hant
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 備份保留期限與儲存空間
@@ -51,7 +52,7 @@ rdc backup retention clear my-app
 
 | 刪除的對象 | 其雲端備份 |
 |---------|-------------------|
-| 應用程式 | 經過[延遲刪除期間](#delayed-destruction)後，最新的快照保留 90 天，之後到期。使用 `rdc repo delete my-app --purge-backups` 時，所有快照會在該期間結束時刪除 |
+| 應用程式 | 在其機器保留磁碟期間（至少 7 天），快照維持原狀。之後再經過[延遲刪除期間](#delayed-destruction)後，最新的快照保留 90 天，之後到期。使用 `rdc repo delete my-app --now --purge-backups` 時，所有快照會在該期間結束時刪除 |
 | 分叉 | 備份會保留並計入方案配額，直到被刪除為止 |
 
 已刪除分叉的快照與其應用程式的快照存放在一起。須由人依上述方式逐一刪除。`rdc backup purge my-app` 會在延遲刪除期間結束時，一併刪除全部快照，連同該應用程式的所有備份。

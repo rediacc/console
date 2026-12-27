@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: pl
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repozytoria
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Usunięcie niszczy repozytorium i jego dane i nie można go cofnąć. Wpis konfiguracji forka zostaje zarchiwizowany i można go przywrócić poleceniem `rdc repo admin archive restore`. W przypadku repozytorium nadrzędnego `--archive-config` archiwizuje także wpis. Dodaj `--dry-run`, aby zobaczyć podgląd, albo `--purge-backups`, aby jego kopie zapasowe w chmurze zostały usunięte po [opóźnieniu usuwania](/pl/docs/backup-restore-retention#delayed-destruction), domyślnie 7 dni, zamiast czekać, aż wygasną.
+Aplikacja zostaje zatrzymana, a jej maszyna przechowuje dysk przez co najmniej 7 dni. Do tego czasu można ją przywrócić z jej danymi, sekretami i kopiami zapasowymi w chmurze:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Fork jest usuwany od razu i jego danych nie można przywrócić. Człowiek może także usunąć od razu aplikację, z `--now` przy terminalu. Agent AI nie może.
+
+Dodaj `--dry-run`, aby zobaczyć podgląd. Z `--now` dodaj `--purge-backups`, aby jej kopie zapasowe w chmurze zostały usunięte po [opóźnieniu usuwania](/pl/docs/backup-restore-retention#delayed-destruction), domyślnie 7 dni, zamiast czekać, aż wygasną.
 
 ## Powiązane
 

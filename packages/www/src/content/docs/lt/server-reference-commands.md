@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: lt
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Serverio žinynas: komandos
@@ -26,7 +27,8 @@ Kiekvienai serverio užduočiai yra `rdc` komanda, kuri vykdoma iš darbo kompiu
 | Sustabdyti (`down()`) | `rdc repo down my-app` |
 | Sukurti atšaką (paruošta per kelias sekundes, kad ir koks dydis) | `rdc repo fork my-app --tag {tag}` |
 | Padidinti veikiant | `rdc repo expand my-app --size 4G` |
-| Ištrinti su visais duomenimis | `rdc repo delete my-app` |
+| Ištrinti, diską saugant bent 7 dienas | `rdc repo delete my-app` |
+| Susigrąžinti ištrintą programą | `rdc repo undelete my-app` |
 
 ## Compose ir Docker
 

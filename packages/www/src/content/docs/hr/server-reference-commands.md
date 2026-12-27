@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: hr
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Referenca za poslužitelj: naredbe
@@ -26,7 +27,8 @@ Za svaki zadatak na poslužitelju postoji `rdc` naredba koja se pokreće s radne
 | Zaustavljanje (`down()`) | `rdc repo down my-app` |
 | Fork (spreman za nekoliko sekundi, bez obzira na veličinu) | `rdc repo fork my-app --tag {tag}` |
 | Povećanje tijekom rada | `rdc repo expand my-app --size 4G` |
-| Brisanje sa svim podacima | `rdc repo delete my-app` |
+| Brisanje, uz čuvanje diska najmanje 7 dana | `rdc repo delete my-app` |
+| Vraćanje izbrisane aplikacije | `rdc repo undelete my-app` |
 
 ## Compose i Docker
 

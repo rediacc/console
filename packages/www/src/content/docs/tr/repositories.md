@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: tr
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Depolar
@@ -98,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Silme, depoyu ve verisini yok eder ve geri alınamaz. Bir fork'un yapılandırma girdisi arşivlenir ve `rdc repo admin archive restore` ile geri yüklenebilir. Grand bir depo için `--archive-config` girdiyi de arşivler. Önizlemek için `--dry-run` ekleyin ya da bulut yedeklerinin süresinin dolmasını beklemek yerine, varsayılan olarak 7 gün olan [silme gecikmesinden](/tr/docs/backup-restore-retention#delayed-destruction) sonra silinmeleri için `--purge-backups` ekleyin.
+Uygulama durdurulur ve makinesi diski en az 7 gün saklar. O zamana kadar verisi, gizli değerleri ve bulut yedekleriyle birlikte geri getirilebilir:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Bir fork hemen silinir ve verisi geri getirilemez. Bir kişi, terminalde `--now` ile bir uygulamayı da hemen silebilir. Bir yapay zekâ ajanı silemez.
+
+Önizlemek için `--dry-run` ekleyin. `--now` ile birlikte, bulut yedeklerinin süresinin dolmasını beklemek yerine, varsayılan olarak 7 gün olan [silme gecikmesinden](/tr/docs/backup-restore-retention#delayed-destruction) sonra silinmeleri için `--purge-backups` ekleyin.
 
 ## İlgili sayfalar
 

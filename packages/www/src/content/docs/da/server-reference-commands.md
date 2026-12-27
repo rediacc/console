@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: da
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Serverreference: kommandoer
@@ -26,7 +27,8 @@ Alle opgaver på serveren har en `rdc`-kommando, der køres fra arbejdsstationen
 | Stop (`down()`) | `rdc repo down my-app` |
 | Fork (klar på få sekunder uanset størrelsen) | `rdc repo fork my-app --tag {tag}` |
 | Udvid under drift | `rdc repo expand my-app --size 4G` |
-| Slet med alle data | `rdc repo delete my-app` |
+| Slet, hvor disken gemmes i mindst 7 dage | `rdc repo delete my-app` |
+| Hent en slettet app tilbage | `rdc repo undelete my-app` |
 
 ## Compose og Docker
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lt
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kopijos tarp įrenginių
@@ -89,7 +89,7 @@ Kopija rodoma savo pavadinimu. Antra eilutė, kurioje vietoj pavadinimo yra GUID
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Perkėlimas vyksta dviem etapais: didžioji dalis nukopijuojama saugyklai veikiant, o skirtumui perduoti ji trumpam sustabdoma. Saugykla perkeliama, todėl po to šaltinio atvaizdai ištrinami. Norėdami juos palikti, nurodykite `--keep-source`. Siuntimas šaltinio neliečia.
+Perkėlimas vyksta dviem etapais: didžioji dalis nukopijuojama saugyklai veikiant, o skirtumui perduoti ji trumpam sustabdoma. Saugykla perkeliama: po to sename įrenginyje niekas nebeveikia. Jos diskas ten saugomas bent 7 dienas, o su `--keep-source` tol, kol jį ištrina žmogus. Žr. [senąjį diską](/lt/docs/repositories-migrate#the-old-disk). Siuntimas šaltinio neliečia.
 
 | Parinktis | Poveikis |
 |--------|--------|

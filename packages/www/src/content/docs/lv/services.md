@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: lv
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Pakalpojumi
@@ -83,12 +84,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` aptur arī atzarojumus. `up --all` palaiž atzarojumus tikai ar `--include-forks` un nosauc katru, ko izlaiž, kopā ar komandu, kas to palaiž.
+
 | Karodziņš | Apraksts |
 |---|---|
-| `--include-forks` | Iekļaut atzarotos repozitorijus |
+| `--include-forks` | Tikai `up`: palaist arī atzarojumus |
 | `--dry-run` | Parādīt, kas notiktu |
-| `--parallel` | Izpildīt darbības paralēli |
-| `--concurrency <n>` | Lielākais vienlaicīgo darbību skaits (noklusējums 3) |
+| `--parallel` | Tikai `up`: izpildīt darbības paralēli |
+| `--concurrency <n>` | Tikai `up`: lielākais vienlaicīgo darbību skaits (noklusējums 3) |
 
 ## Noslēpumi compose failā
 

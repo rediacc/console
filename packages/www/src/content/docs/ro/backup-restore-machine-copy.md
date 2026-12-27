@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ro
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Copii între sisteme
@@ -89,7 +89,7 @@ Copia apare sub propriul nume. Un al doilea rând, cu un GUID brut, este baza p�
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Migrarea transferă în două faze: o copiere masivă în timp ce depozitul rulează și o oprire scurtă pentru delta. Ea mută depozitul, așa că imaginile sursă sunt șterse ulterior. Adăugați `--keep-source` pentru a le păstra. Push lasă sursa neatinsă.
+Migrarea transferă în două faze: o copiere masivă în timp ce depozitul rulează și o oprire scurtă pentru delta. Ea mută depozitul: pe sistemul vechi nu mai rulează nimic după aceea. Discul lui este păstrat acolo cel puțin 7 zile, sau, cu `--keep-source`, până când o persoană îl șterge. Vedeți [discul vechi](/ro/docs/repositories-migrate#the-old-disk). Push lasă sursa neatinsă.
 
 | Opțiune | Efect |
 |--------|--------|

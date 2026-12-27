@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: zh
-sourceHash: "a63464e9e3a3cc7c"
-sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 清理
@@ -87,7 +87,7 @@ rdc config prune --refs-only
 - **多个配置。** 两个参数都会读取计算机上的每个配置文件，所以 `production.json` 中的仓库在针对 `staging.json` 的清理中得以保留。过时的配置会失去这种保护。
 - **归档条目。** 用 `--archive-config` 移除的仓库可以用 `rdc repo admin archive restore <guid>` 恢复。90 天后，两条清理命令都会删除该条目，除非它持有其磁盘密钥的唯一副本。这样的条目只有在由人用 `rdc repo admin archive purge <guid>` 永久删除时才会删除。
 - **镜像的宽限期。** 除非给出 `--force`，否则两个参数都会把归档仓库的镜像在机器上保留 7 天。`--grace-days` 优先于 `defaults.pruneGraceDays`，后者优先于 7。用 `rdc config field set --pointer /defaults/pruneGraceDays --new 14` 设置默认值。这不会缩短 90 天。当计算机与机器的时钟不一致时，以较早的时间为准。
-- **整台机器和整个数据存储。** 只要其中还有当前配置未提及的镜像，或者无法列出镜像，`rdc machine deprovision` 和 `rdc datastore delete` 就会被拒绝。`--force` 也不能改变这一点。已经不存在或不再响应的机器，用 `rdc machine remove` 从配置中移除，该命令不会销毁任何东西。
+- **整台机器和整个数据存储。** 只要其中还有当前配置未提及的镜像，只要那里仍保留着已删除的应用，或者无法列出镜像，`rdc machine deprovision` 和 `rdc datastore delete` 就会被拒绝。`--force` 也不能改变这一点。已经不存在或不再响应的机器，用 `rdc machine remove` 从配置中移除，该命令不会销毁任何东西。
 
 ## 相关内容
 

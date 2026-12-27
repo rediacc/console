@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: et
-sourceHash: "ecd5150168eeeb3d"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Serveri viide: käsud
@@ -27,7 +27,8 @@ Igal serveriülesandel on `rdc` käsk, mis käivitatakse töökohast, käsitleb 
 | Peata (`down()`) | `rdc repo down my-app` |
 | Hargnemine (valmis sekunditega, olenemata suurusest) | `rdc repo fork my-app --tag {tag}` |
 | Kasvata töötades | `rdc repo expand my-app --size 4G` |
-| Kustuta koos kõigi andmetega | `rdc repo delete my-app` |
+| Kustuta, ketast hoitakse vähemalt 7 päeva | `rdc repo delete my-app` |
+| Too kustutatud rakendus tagasi | `rdc repo undelete my-app` |
 
 ## Compose ja Docker
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: de
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repositories
@@ -98,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Das Löschen zerstört das Repository samt seinen Daten und lässt sich nicht rückgängig machen. Der Config-Eintrag eines Forks wird archiviert und lässt sich mit `rdc repo admin archive restore` wiederherstellen. Bei einem Grand-Repository archiviert `--archive-config` den Eintrag ebenfalls. Fügen Sie `--dry-run` für eine Vorschau hinzu oder `--purge-backups`, um seine Cloud-Backups nach der Frist für die [verzögerte Zerstörung](/de/docs/backup-restore-retention#delayed-destruction), standardmäßig 7 Tage, löschen zu lassen, statt sie ablaufen zu lassen.
+Eine App wird gestoppt, und ihre Maschine behält den Datenträger mindestens 7 Tage. Bis dahin lässt sie sich mit ihren Daten, ihren Secrets und ihren Cloud-Backups zurückholen:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Ein Fork wird sofort gelöscht, und seine Daten lassen sich nicht zurückholen. Ein Mensch kann auch eine App sofort löschen, mit `--now` am Terminal. Ein KI-Agent kann das nicht.
+
+Fügen Sie `--dry-run` für eine Vorschau hinzu. Fügen Sie mit `--now` zusätzlich `--purge-backups` hinzu, um die Cloud-Backups der App nach der Frist für die [verzögerte Zerstörung](/de/docs/backup-restore-retention#delayed-destruction), standardmäßig 7 Tage, löschen zu lassen, statt sie ablaufen zu lassen.
 
 ## Verwandte Themen
 

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: cs
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Limity prostředků repozitáře
@@ -79,7 +79,7 @@ Fork obsahuje skutečná data a hesla aplikace, proto záleží na tom, kdo mu s
 
 Agent může uvést i adresu skutečné poštovní služby. `rdc repo policy get shop:test` a `rdc machine status <machine>` ukazují, kdo kterou adresu uvedl a kdy.
 
-Jednotlivé jméno musí být opravdu jedno: `com`, `github.io` nebo `127.1` se agentovi odmítnou. Jméno, které uvedl agent, otevře nejvýše 32 veřejných adres a každých několik minut se vyhledává znovu. Pravidla fungují podle adres. Jméno za sdíleným front endem, například CDN, otevírá i ostatní weby, které tam jsou.
+Jméno musí být jménem jednoho hostitele: `com`, `github.io` nebo `127.1` se agentovi odmítnou. Jméno, které uvedl agent, otevře nejvýše 32 veřejných adres a každých několik minut se vyhledává znovu. Pravidla fungují podle adres. Jméno za sdíleným front endem, například CDN, otevírá i ostatní weby, které tam jsou.
 
 Fork se nedostane ani ke zbytku vlastního stroje: ani k jinému repozitáři, ani k routeru, ani k poštovnímu serveru hostitele. Aplikace, která volá své vlastní veřejné jméno, například přihlašovací stránku na `auth-test.example.com`, potřebuje toto jméno v pravidlech. Pokud jméno vede na tento stroj a uvedl ho agent, otevřou se jen porty 80 a 443. Stroj za vlastním routerem (NAT) nezná svou veřejnou adresu, takže tam se otevřou všechny porty té adresy. Fork pak může používat všechno, co kterákoli aplikace na tomto stroji nabízí veřejnosti na webu, včetně skutečné aplikace.
 
@@ -94,7 +94,7 @@ Fork zadržuje služby, které posílají poštu, spouštějí úlohy podle plá
 - Má štítek `rediacc.park`.
 - Její název obsahuje jako celé slovo některé z těchto: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Počítá se i množné číslo nebo číslo za slovem, jako v `mail-worker-2` nebo `webhooks`. Stejně tak `mail`, po kterém následuje další slovo, jako v `mail-sender`. Část slova se nepočítá: `micronaut` běží dál.
 
-Služba, která není rozpoznána, se nezadrží, ani když sama posílá poštu. Dejte jí štítek `rediacc.park`, a tím ji označíte. Naopak služba, která má jen název workeru, například message broker pojmenovaný `queue`, dostane `rediacc.park: none` a spustí se.
+Služba, která není rozpoznána, se nezadrží, ani když sama posílá poštu. Dejte jí štítek `rediacc.park`, a tím ji označíte. Naopak služba, která má jen název workeru, například message broker pojmenovaný `queue`, potřebuje štítek `rediacc.park: none`, aby se spustila.
 
 `rdc repo policy set shop:test --workers run` je v tomto jednom forku nechá běžet od jeho příštího spuštění a `--workers held` je zase zadrží. Síť forku zůstává taková, jak určují jeho pravidla, takže mailer běžící pod `registry` se stále nedostane k žádnému poštovnímu serveru. `run` může nařídit jen člověk u terminálu. Příkaz odmítne AI agenta, skript i `--yes`.
 
@@ -103,7 +103,7 @@ Na clusteru Kubernetes příští spuštění obnoví CronJoby a workery, které
 | Co se s forkem stane | Jeho síťová pravidla a jeho workery |
 |---|---|
 | Znovu forkován nebo odeslán pomocí push na jiný stroj | Nová kopie začíná s `registry` a `held` |
-| Přesunut pomocí `rdc repo migrate` | Obojí jde s ním. Pokud už na tom stroji dřív byl a obojí nastavil člověk, platí to užší |
+| Přesunut pomocí `rdc repo migrate` | Obojí jde s ním. Když přesun nenařídí člověk, workery zůstanou zadržené a otevřená síť s ním nepřejde. Pokud člověk na každém z obou strojů nastavil jedno z toho, platí to užší nastavení |
 | Povýšen | Aplikace je originál a spouští své workery. Její stará data se stanou forkem s `registry` a `held` |
 
 ## Forky vytvořené starší verzí

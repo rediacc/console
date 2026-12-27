@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ar
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # المستودعات
@@ -98,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-يدمّر الحذف المستودع وبياناته ولا يمكن التراجع عنه. يُؤرشف مدخل إعدادات النسخة المتفرعة ويمكن استعادته بالأمر `rdc repo admin archive restore`. وللمستودع الأصلي، يؤرشف `--archive-config` المدخل أيضاً. أضف `--dry-run` للمعاينة، أو `--purge-backups` لحذف نسخه الاحتياطية السحابية بعد [مهلة الحذف](/ar/docs/backup-restore-retention#delayed-destruction)، وهي 7 أيام افتراضياً، بدل تركها تنتهي.
+يُوقَف التطبيق، ويحتفظ جهازه بالقرص 7 أيام على الأقل. وإلى ذلك الحين يمكن استعادته ببياناته وأسراره ونسخه الاحتياطية السحابية:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+أما النسخة المتفرعة فتُحذف فوراً، ولا يمكن استعادة بياناتها. ويستطيع الشخص أن يحذف تطبيقاً فوراً أيضاً، باستخدام `--now` في طرفية. ولا يستطيع وكيل الذكاء الاصطناعي ذلك.
+
+أضف `--dry-run` للمعاينة. ومع `--now`، أضف `--purge-backups` لحذف نسخه الاحتياطية السحابية بعد [مهلة الحذف](/ar/docs/backup-restore-retention#delayed-destruction)، وهي 7 أيام افتراضياً، بدل تركها تنتهي.
 
 ## ذات صلة
 

@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: pt
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Serviços
@@ -86,12 +86,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+O `down --all` pára também os forks. O `up --all` só arranca os forks com `--include-forks`, e nomeia cada um dos que deixa de fora com o comando que o arranca.
+
 | Opção | Descrição |
 |---|---|
-| `--include-forks` | Inclui os repositórios com fork |
+| `--include-forks` | Apenas `up`: arranca também os forks |
 | `--dry-run` | Mostra o que aconteceria |
-| `--parallel` | Executa as operações em paralelo |
-| `--concurrency <n>` | Máximo de operações em simultâneo (predefinido 3) |
+| `--parallel` | Apenas `up`: executa as operações em paralelo |
+| `--concurrency <n>` | Apenas `up`: máximo de operações em simultâneo (predefinido 3) |
 
 ## Segredos no compose
 

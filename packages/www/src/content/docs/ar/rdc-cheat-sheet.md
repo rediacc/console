@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ar
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # ورقة مرجعية لـ RDC CLI
@@ -27,7 +27,8 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 | `rdc repo fork <repo> --tag <tag>` | نسخة متفرعة شبه فورية تتشارك البيانات غير المتغيرة؛ ويشغّلها `--up` |
 | `rdc repo promote <repo>:<tag>` | يرقّي نسخة متفرعة تم التحقق منها إلى الإنتاج |
 | `rdc repo resize <repo> --size <size>` | يغيّر حجم مستودع متوقف؛ ويكبّر `repo expand` مستودعاً قيد التشغيل |
-| `rdc repo delete <repo>` | يحذف مستودعاً |
+| `rdc repo delete <repo>` | يحذف مستودعاً. ويُحتفظ بقرص التطبيق 7 أيام على الأقل |
+| `rdc repo undelete <repo>` | يستعيد تطبيقاً محذوفاً |
 
 ## قوائم ملفات دقيقة للنسخ الاحتياطية
 

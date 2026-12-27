@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ko
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 머신 간 복사
@@ -89,7 +89,7 @@ rdc repo list --machine server-1
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-마이그레이션은 두 단계로 전송합니다. 리포지터리가 실행되는 동안의 대량 복사와, 델타를 위한 짧은 정지입니다. 리포지터리를 옮기는 것이므로 이후 소스 이미지는 삭제됩니다. 유지하려면 `--keep-source`를 주세요. 푸시는 소스를 건드리지 않습니다.
+마이그레이션은 두 단계로 전송합니다. 리포지터리가 실행되는 동안의 대량 복사와, 델타를 위한 짧은 정지입니다. 리포지터리를 옮기는 것이므로 이후 이전 머신에서는 아무것도 실행되지 않습니다. 그 디스크는 거기에 최소 7일 동안 보관되며, `--keep-source`를 주면 사람이 삭제할 때까지 보관됩니다. [이전 디스크](/ko/docs/repositories-migrate#the-old-disk)를 참고하세요. 푸시는 소스를 건드리지 않습니다.
 
 | 옵션 | 효과 |
 |--------|--------|

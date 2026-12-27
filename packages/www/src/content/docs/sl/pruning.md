@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: sl
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Čiščenje
@@ -86,7 +87,7 @@ Aktivni viri, poverilnice, blok uporabniškega računa in znani gostitelji vedno
 - **Več konfiguracij.** Obe zastavici prebereta vsako konfiguracijsko datoteko v računalniku, zato repozitorij v `production.json` preživi čiščenje s konfiguracijo `staging.json`. Zastarela konfiguracija to zaščito izgubi.
 - **Arhivirani vnosi.** Repozitorij, odstranjen z `--archive-config`, lahko obnovite z `rdc repo admin archive restore <guid>`. Po 90 dneh oba ukaza za čiščenje vnos izbrišeta, razen če hrani edino kopijo svojega ključa diska. Tak vnos izgine šele, ko ga človek trajno izbriše z `rdc repo admin archive purge <guid>`.
 - **Odlog za slike.** Obe zastavici pustita sliko arhiviranega repozitorija na stroju 7 dni, razen če je podana `--force`. `--grace-days` prevlada nad `defaults.pruneGraceDays`, ta pa nad 7. Privzeto vrednost nastavite z `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. To ne skrajša 90 dni. Če se uri računalnika in stroja razlikujeta, šteje zgodnejša.
-- **Celi stroji in shrambe podatkov.** `rdc machine deprovision` in `rdc datastore delete` sta zavrnjena, dokler je v njih slika, ki je trenutna konfiguracija ne navaja, ali kadar slik ni mogoče izpisati. `--force` tega ne spremeni. Stroj, ki ga ni več ali se ne odziva več, odstranite iz konfiguracije z `rdc machine remove`, ki ničesar ne uniči.
+- **Celi stroji in shrambe podatkov.** `rdc machine deprovision` in `rdc datastore delete` sta zavrnjena, dokler je v njih slika, ki je trenutna konfiguracija ne navaja, dokler je tam še shranjena izbrisana aplikacija ali kadar slik ni mogoče izpisati. `--force` tega ne spremeni. Stroj, ki ga ni več ali se ne odziva več, odstranite iz konfiguracije z `rdc machine remove`, ki ničesar ne uniči.
 
 ## Povezane strani
 

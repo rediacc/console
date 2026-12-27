@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ja
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # サービス
@@ -84,12 +84,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all`は、フォークも停止します。`up --all`は、`--include-forks`を付けた場合にのみフォークを起動し、対象外にしたフォークは、それぞれの名前を起動用のコマンドとともに示します。
+
 | フラグ | 説明 |
 |---|---|
-| `--include-forks` | フォークされたリポジトリも対象にします |
+| `--include-forks` | `up`のみ：フォークも起動します |
 | `--dry-run` | 実行される内容を表示します |
-| `--parallel` | 操作を並列で実行します |
-| `--concurrency <n>` | 同時に実行する操作の最大数（既定は3） |
+| `--parallel` | `up`のみ：操作を並列で実行します |
+| `--concurrency <n>` | `up`のみ：同時に実行する操作の最大数（既定は3） |
 
 ## composeのシークレット
 

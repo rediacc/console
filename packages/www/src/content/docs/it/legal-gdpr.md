@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: it
-sourceHash: "4e6639f4d91efa43"
-sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Il Regolamento generale sulla protezione dei dati (GDPR) disciplina come vengono raccolti, trattati e conservati i dati personali delle persone nell'UE. Testo integrale: [Regolamento (UE) 2016/679](https://gdpr-info.eu/).
@@ -20,7 +20,7 @@ Rediacc è self-hosted, quindi i dati dei repository restano sulle macchine del 
 | Articolo | Requisito | Funzionalità di Rediacc |
 |---------|-------------|--------------------|
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principi | Minimizzazione, integrità, riservatezza | Un fork viene creato sulla stessa macchina senza trasferimento di rete. Ogni repository è cifrato a riposo con una propria chiave. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), cancellazione | Eliminare i dati personali su richiesta | `rdc repo delete` rimuove un repository e i suoi dati dalla macchina. Per i backup vedi Cancellazione qui sotto. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), cancellazione | Eliminare i dati personali su richiesta | `rdc repo delete` arresta un'app, e la sua macchina rimuove il disco dopo almeno 7 giorni, oppure subito quando una persona aggiunge `--now`. Vedi Cancellazione qui sotto. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), by design | Privacy per impostazione predefinita | La cifratura è sempre attiva. Ogni repository è isolato dagli altri. L'archivio di configurazione è cifrato sul client. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), responsabile del trattamento | Trattamento da parte di terzi | Fork e clone restano sulle macchine del cliente. I backup vanno verso destinazioni scelte dal cliente; lo storage in hosting di Rediacc gira presso Cloudflare, un'azienda statunitense, e li riceve cifrati. Rediacc è il responsabile del trattamento di ciò che leggono il servizio di comandi ospitato e la chat IA. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), registri | Registri dei trattamenti | Il registro di audit copre autenticazione, token API, operazioni sull'archivio di configurazione, licenze e operazioni sulle macchine, con esportazione JSON dalla pagina delle attività del portale. |
@@ -29,10 +29,16 @@ Rediacc è self-hosted, quindi i dati dei repository restano sulle macchine del 
 
 ## Cancellazione
 
-`rdc repo delete` rimuove il volume del repository sulla macchina. Due cose lo sopravvivono se non gestite:
+Una richiesta riguarda di solito una sola persona. Elimina i record di quella persona nell'app stessa. Le copie fatte in precedenza li contengono ancora: i fork, i backup e i dischi elencati qui sotto.
 
-- **Un backup cloud** scade secondo il proprio calendario. Aggiungi `--purge-backups` per farlo eliminare prima: l'eliminazione inizia quando termina il periodo di [eliminazione ritardata](/it/docs/backup-restore-retention#delayed-destruction) impostato nell'account, per impostazione predefinita dopo 7 giorni. Con un periodo di 0 inizia subito.
-- **Le voci di configurazione archiviate.** La voce di configurazione di un fork eliminato resta ripristinabile finché non viene eliminata definitivamente con `rdc repo admin archive purge <name>`, che elimina anche la sua chiave del disco.
+`rdc repo delete` arresta un'app, e la sua macchina conserva il volume cifrato per almeno 7 giorni, in modo che un errore si possa annullare. Per cancellare un'app senza questa attesa, una persona esegue `rdc repo delete <repo>@<machine> --now` in un terminale. Lo stesso comando mette fine all'attesa di un'app già eliminata. Il volume di un fork viene rimosso subito.
+
+Queste cose sopravvivono al volume se non gestite:
+
+- **Un backup cloud** scade secondo il proprio calendario. Una persona aggiunge `--now --purge-backups` per farlo eliminare prima: l'eliminazione inizia quando termina il periodo di [eliminazione ritardata](/it/docs/backup-restore-retention#delayed-destruction) impostato nell'account, per impostazione predefinita dopo 7 giorni. Con un periodo di 0 inizia subito.
+- **Le voci di configurazione.** La voce di configurazione di un'app o di un fork eliminati resta, con la chiave del disco che apre i suoi backup, finché non viene eliminata definitivamente, per esempio con `rdc repo admin archive purge <name>`. Dopo `--now`, il comando mostra come cancellare anche la chiave.
+- **I vecchi dischi dopo uno spostamento.** `rdc repo migrate` lascia il vecchio disco sulla vecchia macchina per almeno 7 giorni, e con `--keep-source` finché una persona non lo elimina. `rdc repo deleted list` mostra ogni disco conservato, con il primo momento in cui può essere rimosso.
+- **Le copie messe da parte.** Una copia che un push o un pull ha [messo da parte](/it/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) resta finché una persona non la elimina.
 
 Le copie su altre macchine, i backup su altre destinazioni e le esportazioni restano da rimuovere a cura del cliente.
 

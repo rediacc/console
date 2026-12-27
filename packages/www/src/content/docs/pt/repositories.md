@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: pt
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repositórios
@@ -98,7 +98,16 @@ O `validate` verifica a integridade do sistema de ficheiros. O `template list` m
 rdc repo delete my-app
 ```
 
-Eliminar destrói o repositório e os seus dados e não pode ser desfeito. A entrada de configuração de um fork é arquivada e pode ser restaurada com `rdc repo admin archive restore`. Para um repositório grand, o `--archive-config` arquiva também a entrada. Acrescente `--dry-run` para pré-visualizar, ou `--purge-backups` para que os seus backups na nuvem sejam eliminados após o [atraso das eliminações](/pt/docs/backup-restore-retention#delayed-destruction), 7 dias por omissão, em vez de os deixar expirar.
+A aplicação é parada, e a sua máquina conserva o disco durante pelo menos 7 dias. Até lá, pode ser recuperada com os seus dados, os seus segredos e os seus backups na nuvem:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Um fork é eliminado de imediato, e os seus dados não podem ser recuperados. Uma pessoa também pode eliminar uma aplicação de imediato, com `--now` num terminal. Um agente de IA não pode.
+
+Acrescente `--dry-run` para pré-visualizar. Com `--now`, acrescente `--purge-backups` para que os seus backups na nuvem sejam eliminados após o [atraso das eliminações](/pt/docs/backup-restore-retention#delayed-destruction), 7 dias por omissão, em vez de os deixar expirar.
 
 ## Relacionado
 

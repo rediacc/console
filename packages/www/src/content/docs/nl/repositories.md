@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: nl
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repository's
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Verwijderen vernietigt de repository en haar gegevens en kan niet ongedaan worden gemaakt. Het configuratie-item van een fork wordt gearchiveerd en kan worden hersteld met `rdc repo admin archive restore`. Bij een repository op het hoogste niveau archiveert `--archive-config` het item ook. Voeg `--dry-run` toe om vooraf te kijken, of `--purge-backups` om de cloudback-ups te laten verwijderen na het [uitstel voor verwijderingen](/nl/docs/backup-restore-retention#delayed-destruction), standaard 7 dagen, in plaats van ze te laten verlopen.
+Een app wordt gestopt, en de machine ervan bewaart de schijf minstens 7 dagen. Tot dan kunt u de app terughalen, met haar gegevens, haar geheimen en haar cloudback-ups:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Een fork wordt meteen verwijderd, en de gegevens ervan kunnen niet worden teruggehaald. Een persoon kan ook een app meteen verwijderen, met `--now` aan een terminal. Een AI-agent kan dat niet.
+
+Voeg `--dry-run` toe om vooraf te kijken. Voeg bij `--now` ook `--purge-backups` toe om de cloudback-ups te laten verwijderen na het [uitstel voor verwijderingen](/nl/docs/backup-restore-retention#delayed-destruction), standaard 7 dagen, in plaats van ze te laten verlopen.
 
 ## Gerelateerd
 

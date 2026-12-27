@@ -11,7 +11,8 @@ tags:
 subcategory: workloads
 order: 5
 language: lt
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Paslaugos
@@ -86,12 +87,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` sustabdo ir atšakas. `up --all` atšakas paleidžia tik su `--include-forks` ir įvardija kiekvieną, kurią praleidžia, kartu su ją paleidžiančia komanda.
+
 | Parinktis | Aprašymas |
 |---|---|
-| `--include-forks` | Įtraukti saugyklų atšakas |
+| `--include-forks` | Tik `up`: paleisti ir atšakas |
 | `--dry-run` | Parodyti, kas įvyktų |
-| `--parallel` | Vykdyti operacijas lygiagrečiai |
-| `--concurrency <n>` | Didžiausias vienu metu vykdomų operacijų skaičius (numatytasis 3) |
+| `--parallel` | Tik `up`: vykdyti operacijas lygiagrečiai |
+| `--concurrency <n>` | Tik `up`: didžiausias vienu metu vykdomų operacijų skaičius (numatytasis 3) |
 
 ## Paslaptys compose failuose
 

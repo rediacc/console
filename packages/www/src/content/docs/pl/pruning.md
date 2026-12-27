@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: pl
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Czyszczenie
@@ -86,7 +87,7 @@ Aktywne zasoby, poświadczenia, blok konta i znane hosty zawsze pozostają nietk
 - **Wiele konfiguracji.** Obie opcje odczytują każdy plik konfiguracji na komputerze, więc repozytorium z `production.json` przetrwa czyszczenie uruchomione z konfiguracją `staging.json`. Nieaktualna konfiguracja traci tę ochronę.
 - **Wpisy zarchiwizowane.** Repozytorium usunięte z `--archive-config` można przywrócić poleceniem `rdc repo admin archive restore <guid>`. Po 90 dniach oba polecenia czyszczenia usuwają wpis, chyba że zawiera on jedyną kopię swojego klucza dysku. Taki wpis znika tylko wtedy, gdy osoba usunie go trwale poleceniem `rdc repo admin archive purge <guid>`.
 - **Okres ochronny obrazów.** Obie opcje zostawiają obraz zarchiwizowanego repozytorium na maszynie przez 7 dni, chyba że podano `--force`. `--grace-days` ma pierwszeństwo przed `defaults.pruneGraceDays`, a to przed wartością 7. Domyślną wartość ustawisz poleceniem `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Nie skraca to 90 dni. Gdy zegary komputera i maszyny się różnią, liczy się wcześniejszy czas.
-- **Całe maszyny i magazyny danych.** `rdc machine deprovision` i `rdc datastore delete` są odrzucane, dopóki w środku jest obraz, którego bieżąca konfiguracja nie wymienia, lub gdy nie da się wyświetlić listy obrazów. `--force` tego nie zmienia. Maszynę, której już nie ma lub która przestała odpowiadać, usuwa się z konfiguracji poleceniem `rdc machine remove`, które niczego nie niszczy.
+- **Całe maszyny i magazyny danych.** `rdc machine deprovision` i `rdc datastore delete` są odrzucane, dopóki w środku jest obraz, którego bieżąca konfiguracja nie wymienia, dopóki przechowywana jest tam usunięta aplikacja, lub gdy nie da się wyświetlić listy obrazów. `--force` tego nie zmienia. Maszynę, której już nie ma lub która przestała odpowiadać, usuwa się z konfiguracji poleceniem `rdc machine remove`, które niczego nie niszczy.
 
 ## Powiązane
 

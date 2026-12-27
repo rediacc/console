@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: lv
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Vispārīgā datu aizsardzības regula (VDAR) nosaka, kā ES tiek vākti, apstrādāti un glabāti fizisku personu dati. Pilns teksts: [Regula (ES) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ Rediacc mitina pats klients, tāpēc repozitoriju dati paliek klienta ierīcēs 
 | Pants | Prasība | Rediacc iespēja |
 |---------|-------------|--------------------|
 | [5. pants](https://gdpr-info.eu/art-5-gdpr/), principi | Datu minimizēšana, integritāte, konfidencialitāte | Atzarojumi tiek veidoti tajā pašā ierīcē bez pārsūtīšanas tīklā. Katrs repozitorijs glabāšanā ir šifrēts ar savu atslēgu. |
-| [17. pants](https://gdpr-info.eu/art-17-gdpr/), dzēšana | Personas datu dzēšana pēc pieprasījuma | `rdc repo delete` noņem no ierīces repozitoriju un tā datus. Par rezerves kopijām skatiet sadaļu Dzēšana zemāk. |
+| [17. pants](https://gdpr-info.eu/art-17-gdpr/), dzēšana | Personas datu dzēšana pēc pieprasījuma | `rdc repo delete` aptur lietotni, un tās ierīce noņem disku ne agrāk kā pēc 7 dienām vai uzreiz, ja cilvēks pievieno `--now`. Skatiet sadaļu Dzēšana zemāk. |
 | [25. pants](https://gdpr-info.eu/art-25-gdpr/), integrēta aizsardzība | Privātums pēc noklusējuma | Šifrēšana vienmēr ir ieslēgta. Repozitoriji ir izolēti cits no cita. Konfigurāciju krātuve tiek šifrēta klienta pusē. |
 | [28. pants](https://gdpr-info.eu/art-28-gdpr/), apstrādātājs | Apstrāde, ko veic trešā puse | Atzarojumi un kloni paliek klienta ierīcēs. Rezerves kopijas nonāk klienta izvēlētos galamērķos; Rediacc mitinātā krātuve darbojas pie ASV uzņēmuma Cloudflare un saņem tās šifrētas. Attiecībā uz to, ko nolasa mitinātais komandu pakalpojums un MI tērzēšana, apstrādātājs ir Rediacc. |
 | [30. pants](https://gdpr-info.eu/art-30-gdpr/), reģistri | Apstrādes reģistrs | Audita žurnāls aptver autentifikāciju, API pilnvaras, konfigurāciju krātuves darbības, licencēšanu un darbības ar ierīcēm, un to var eksportēt JSON formātā no portāla aktivitātes lapas. |
@@ -28,10 +29,16 @@ Rediacc mitina pats klients, tāpēc repozitoriju dati paliek klienta ierīcēs 
 
 ## Dzēšana
 
-`rdc repo delete` noņem repozitorija sējumu ierīcē. Divas lietas paliek, ja par tām neparūpējas atsevišķi:
+Pieprasījums parasti attiecas uz vienu personu. Izdzēsiet šīs personas ierakstus pašā lietotnē. Agrāk izveidotās kopijās tie joprojām ir: atzarojumos, rezerves kopijās un tālāk uzskaitītajos diskos.
 
-- **Rezerves kopijām mākonī** termiņš beidzas pēc sava grafika. Lai tās dzēstu agrāk, pievienojiet `--purge-backups`: dzēšana sākas, kad beidzas kontam noteiktā [dzēšanas atlikšana](/lv/docs/backup-restore-retention#delayed-destruction), pēc noklusējuma pēc 7 dienām. Ja atlikšana ir 0, dzēšana sākas uzreiz.
-- **Arhivētie konfigurācijas ieraksti.** Izdzēsta atzarojuma konfigurācijas ierakstu var atjaunot, līdz to neatgriezeniski izdzēš ar `rdc repo admin archive purge <name>`, kas izdzēš arī tā diska atslēgu.
+`rdc repo delete` aptur lietotni, un tās ierīce glabā šifrēto sējumu vismaz 7 dienas, lai kļūdu varētu atsaukt. Lai lietotni izdzēstu bez šīs gaidīšanas, cilvēks pie termināļa izpilda `rdc repo delete <repo>@<machine> --now`. Tā pati komanda izbeidz gaidīšanu lietotnei, kas jau ir izdzēsta. Atzarojuma sējumu noņem uzreiz.
+
+Šīs lietas paliek arī pēc sējuma noņemšanas, ja par tām neparūpējas atsevišķi:
+
+- **Rezerves kopijām mākonī** termiņš beidzas pēc sava grafika. Lai tās dzēstu agrāk, cilvēks pievieno `--now --purge-backups`: dzēšana sākas, kad beidzas kontam noteiktā [dzēšanas atlikšana](/lv/docs/backup-restore-retention#delayed-destruction), pēc noklusējuma pēc 7 dienām. Ja atlikšana ir 0, dzēšana sākas uzreiz.
+- **Konfigurācijas ieraksti.** Izdzēstas lietotnes vai atzarojuma konfigurācijas ieraksts kopā ar diska atslēgu, kas atver tā rezerves kopijas, paliek, līdz to neatgriezeniski izdzēš, piemēram, ar `rdc repo admin archive purge <name>`. Pēc `--now` komanda parāda, kā izdzēst arī atslēgu.
+- **Vecie diski pēc pārvietošanas.** `rdc repo migrate` atstāj veco disku vecajā ierīcē vismaz 7 dienas, bet ar `--keep-source`, līdz cilvēks to izdzēš. `rdc repo deleted list` parāda katru paturēto disku un agrāko tā noņemšanas laiku.
+- **Malā noliktās kopijas.** Kopija, ko nosūtīšana vai ielāde [nolika malā](/lv/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), paliek, līdz cilvēks to izdzēš.
 
 Kopijas citās ierīcēs, rezerves kopijas citos galamērķos un eksporti klientam jānoņem pašam.
 

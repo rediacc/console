@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: cs
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Pročištění
@@ -86,7 +87,7 @@ Aktivních prostředků, přístupových údajů, bloku účtu a známých hosti
 - **Více konfigurací.** Oba přepínače čtou všechny konfigurační soubory v počítači, takže repozitář v `production.json` přežije pročištění spuštěné s konfigurací `staging.json`. Zastaralá konfigurace tuto ochranu neposkytuje.
 - **Archivované položky.** Repozitář odstraněný s `--archive-config` lze obnovit pomocí `rdc repo admin archive restore <guid>`. Po 90 dnech oba příkazy pro pročištění položku odstraní, pokud neobsahuje jedinou kopii svého klíče disku. Taková položka zmizí jen tehdy, když ji člověk natrvalo odstraní pomocí `rdc repo admin archive purge <guid>`.
 - **Ochranná lhůta pro obrazy.** Oba přepínače ponechají obraz archivovaného repozitáře na stroji 7 dní, pokud není zadáno `--force`. `--grace-days` má přednost před `defaults.pruneGraceDays` a to má přednost před hodnotou 7. Výchozí hodnotu nastavíte pomocí `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Lhůtu 90 dní to nezkracuje. Když se hodiny počítače a stroje liší, platí ten dřívější čas.
-- **Celé stroje a datová úložiště.** `rdc machine deprovision` a `rdc datastore delete` jsou odmítnuty, dokud je uvnitř obraz, který aktuální konfigurace neuvádí, nebo když obrazy nelze vypsat. `--force` na tom nic nemění. Stroj, který už neexistuje nebo neodpovídá, odeberete z konfigurace pomocí `rdc machine remove`, který nic neničí.
+- **Celé stroje a datová úložiště.** `rdc machine deprovision` a `rdc datastore delete` jsou odmítnuty, dokud je uvnitř obraz, který aktuální konfigurace neuvádí, dokud se tam ještě uchovává odstraněná aplikace, nebo když obrazy nelze vypsat. `--force` na tom nic nemění. Stroj, který už neexistuje nebo neodpovídá, odeberete z konfigurace pomocí `rdc machine remove`, který nic neničí.
 
 ## Související
 

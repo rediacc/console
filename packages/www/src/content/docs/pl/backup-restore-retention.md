@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: pl
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Retencja kopii zapasowych i pamięć masowa
@@ -51,7 +52,7 @@ Pojedynczą migawkę usuwa `rdc backup snapshots delete my-app <snapshot-id>`, a
 
 | Usunięto | Jego kopie zapasowe w chmurze |
 |---------|-------------------|
-| Aplikację | Po upływie [opóźnienia usuwania](#delayed-destruction) najnowsze migawki są przechowywane przez 90 dni, a potem wygasają. Z `rdc repo delete my-app --purge-backups` wszystkie są usuwane po upływie opóźnienia |
+| Aplikację | Dopóki jej maszyna przechowuje dysk, co najmniej 7 dni, migawki pozostają bez zmian. Po tym czasie i po upływie [opóźnienia usuwania](#delayed-destruction) najnowsze migawki są przechowywane przez 90 dni, a potem wygasają. Z `rdc repo delete my-app --now --purge-backups` wszystkie są usuwane po upływie opóźnienia |
 | Fork | Pozostają i wliczają się do limitu planu, dopóki nie zostaną usunięte |
 
 Migawki usuniętego forka są przechowywane razem z migawkami jego aplikacji. Człowiek usuwa je pojedynczo, tak jak opisano wyżej. `rdc backup purge my-app` usuwa je wszystkie razem, ze wszystkimi kopiami zapasowymi aplikacji, gdy upłynie opóźnienie usuwania.

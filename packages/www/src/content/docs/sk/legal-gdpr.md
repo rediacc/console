@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: sk
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Všeobecné nariadenie o ochrane údajov (GDPR) upravuje, ako sa získavajú, spracúvajú a uchovávajú osobné údaje osôb v EÚ. Plné znenie: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ Rediacc beží na vlastných serveroch, takže údaje repozitárov zostávajú n
 | Článok | Požiadavka | Funkcia Rediacc |
 |---------|-------------|--------------------|
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), zásady | Minimalizácia, integrita, dôvernosť | Forky vznikajú na tom istom stroji bez prenosu cez sieť. Každý repozitár je v pokoji zašifrovaný vlastným kľúčom. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), vymazanie | Vymazanie osobných údajov na žiadosť | `rdc repo delete` odstráni repozitár a jeho údaje zo stroja. O zálohách pozrite časť Vymazanie nižšie. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), vymazanie | Vymazanie osobných údajov na žiadosť | `rdc repo delete` zastaví aplikáciu a jej stroj odstráni disk po najmenej 7 dňoch, alebo hneď, keď človek pridá `--now`. Pozrite časť Vymazanie nižšie. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), ochrana už od návrhu | Ochrana súkromia v predvolenom nastavení | Šifrovanie je vždy zapnuté. Repozitáre sú navzájom izolované. Úložisko konfigurácií je zašifrované na strane klienta. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), sprostredkovateľ | Spracúvanie treťou stranou | Forky a klony zostávajú na strojoch zákazníka. Zálohy smerujú do cieľov, ktoré si zákazník vyberie; hosťované úložisko Rediacc beží v Cloudflare, americkej spoločnosti, a prijíma ich zašifrované. Pri tom, čo čítajú hosťovaná služba príkazov a AI chat, je sprostredkovateľom Rediacc. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), záznamy | Záznamy o spracovateľských činnostiach | Auditný záznam pokrýva overenie, tokeny API, operácie s úložiskom konfigurácií, licencovanie a operácie so strojmi, s exportom do JSON zo stránky aktivity v portáli. |
@@ -28,10 +29,16 @@ Rediacc beží na vlastných serveroch, takže údaje repozitárov zostávajú n
 
 ## Vymazanie
 
-`rdc repo delete` odstráni zväzok repozitára zo stroja. Dve veci po ňom zostanú, ak ich neodstránite:
+Žiadosť sa zvyčajne týka jednej osoby. Záznamy o tejto osobe vymažte priamo v aplikácii. Skôr vytvorené kópie ich stále obsahujú: forky, zálohy a disky uvedené nižšie.
 
-- **Cloudové zálohy** zaniknú podľa vlastného plánu. Ak ich chcete vymazať skôr, pridajte `--purge-backups`: vymazávanie sa začne, keď uplynie [čakacia doba pred odstránením](/sk/docs/backup-restore-retention#delayed-destruction) nastavená pre účet, predvolene po 7 dňoch. Pri čakacej dobe 0 sa začne hneď.
-- **Archivované položky konfigurácie.** Položka odstráneného forku sa dá obnoviť, kým ju natrvalo nevymažete cez `rdc repo admin archive purge <name>`, čo odstráni aj jeho kľúč disku.
+`rdc repo delete` zastaví aplikáciu a jej stroj uchováva šifrovaný zväzok najmenej 7 dní, aby sa chyba dala vrátiť. Aplikáciu bez tohto čakania vymaže človek tak, že pri termináli spustí `rdc repo delete <repo>@<machine> --now`. Ten istý príkaz ukončí čakanie aplikácie, ktorá je už odstránená. Zväzok forku sa odstráni hneď.
+
+Tieto veci po zväzku zostanú, ak ich neodstránite:
+
+- **Cloudové zálohy** zaniknú podľa vlastného plánu. Ak ich chce človek vymazať skôr, pridá `--now --purge-backups`: vymazávanie sa začne, keď uplynie [čakacia doba pred odstránením](/sk/docs/backup-restore-retention#delayed-destruction) nastavená pre účet, predvolene po 7 dňoch. Pri čakacej dobe 0 sa začne hneď.
+- **Položky konfigurácie.** Položka konfigurácie odstránenej aplikácie alebo forku zostáva, spolu s kľúčom disku, ktorý otvára ich zálohy, kým ju natrvalo nevymažete, napríklad cez `rdc repo admin archive purge <name>`. Po `--now` príkaz ukáže, ako vymazať aj kľúč.
+- **Staré disky po presune.** `rdc repo migrate` ponechá starý disk na starom stroji najmenej 7 dní, s `--keep-source` až dovtedy, kým ho človek neodstráni. `rdc repo deleted list` ukazuje každý uchovávaný disk s najskorším časom jeho odstránenia.
+- **Kópie odložené bokom.** Kópia, ktorú push alebo pull [odložil bokom](/sk/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), zostane, kým ju človek neodstráni.
 
 Kópie na iných strojoch, zálohy v iných cieľoch a exporty musí odstrániť zákazník.
 

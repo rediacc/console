@@ -11,7 +11,8 @@ tags:
 subcategory: workloads
 order: 5
 language: el
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Υπηρεσίες
@@ -86,12 +87,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+Το `down --all` σταματά και τα fork. Το `up --all` ξεκινά τα fork μόνο με `--include-forks`, και κατονομάζει καθένα που αφήνει έξω μαζί με την εντολή που το ξεκινά.
+
 | Επιλογή | Περιγραφή |
 |---|---|
-| `--include-forks` | Συμπερίληψη των αποθετηρίων fork |
+| `--include-forks` | Μόνο για το `up`: ξεκινούν και τα fork |
 | `--dry-run` | Εμφάνιση του τι θα συνέβαινε |
-| `--parallel` | Παράλληλη εκτέλεση των λειτουργιών |
-| `--concurrency <n>` | Μέγιστος αριθμός ταυτόχρονων λειτουργιών (προεπιλογή 3) |
+| `--parallel` | Μόνο για το `up`: παράλληλη εκτέλεση των λειτουργιών |
+| `--concurrency <n>` | Μόνο για το `up`: μέγιστος αριθμός ταυτόχρονων λειτουργιών (προεπιλογή 3) |
 
 ## Μυστικά στο compose
 

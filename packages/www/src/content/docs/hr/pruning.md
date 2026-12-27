@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: hr
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Čišćenje
@@ -86,7 +87,7 @@ Aktivni resursi, vjerodajnice, blok korisničkog računa i poznati poslužitelji
 - **Više konfiguracija.** Obje zastavice čitaju svaku konfiguracijsku datoteku na računalu, pa repozitorij iz `production.json` preživi čišćenje prema `staging.json`. Uz zastarjelu konfiguraciju ta zaštita ne vrijedi.
 - **Arhivirani unosi.** Repozitorij uklonjen s `--archive-config` može se obnoviti naredbom `rdc repo admin archive restore <guid>`. Nakon 90 dana obje naredbe za čišćenje brišu unos, osim ako sadrži jedinu kopiju svojeg ključa diska. Takav unos nestaje samo kada ga osoba trajno izbriše naredbom `rdc repo admin archive purge <guid>`.
 - **Razdoblje odgode za slike.** Obje zastavice ostavljaju sliku arhiviranog repozitorija na stroju 7 dana, osim ako se zada `--force`. `--grace-days` ima prednost pred `defaults.pruneGraceDays`, a ta postavka pred vrijednošću 7. Zadanu vrijednost postavite naredbom `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Time se ne skraćuje razdoblje od 90 dana. Kad se satovi računala i stroja razlikuju, vrijedi ranije vrijeme.
-- **Cijeli strojevi i spremišta podataka.** `rdc machine deprovision` i `rdc datastore delete` odbijaju se dok se unutra nalazi slika koju trenutačna konfiguracija ne navodi ili kad se slike ne mogu ispisati. `--force` to ne mijenja. Stroj koji više ne postoji ili više ne odgovara uklanja se iz konfiguracije naredbom `rdc machine remove`, koja ništa ne uništava.
+- **Cijeli strojevi i spremišta podataka.** `rdc machine deprovision` i `rdc datastore delete` odbijaju se dok se unutra nalazi slika koju trenutačna konfiguracija ne navodi, dok se ondje još čuva izbrisana aplikacija ili kad se slike ne mogu ispisati. `--force` to ne mijenja. Stroj koji više ne postoji ili više ne odgovara uklanja se iz konfiguracije naredbom `rdc machine remove`, koja ništa ne uništava.
 
 ## Povezano
 

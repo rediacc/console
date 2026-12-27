@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: hu
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 A California Consumer Privacy Act (CCPA) kaliforniai állami törvény, amely jogokat ad a kaliforniai fogyasztóknak a személyes adataik felett, köztük a jogot annak megismerésére, hogy milyen adatokat gyűjtenek, a törlés jogát és az értékesítés megtiltásának jogát.
@@ -21,7 +22,7 @@ A CCPA a személyes adatokkal kapcsolatos fogyasztói jogokra összpontosít. A 
 | CCPA-jog | Követelmény | A Rediacc képessége |
 |-----------|-------------|-------------------|
 | Megismerés joga (1798.100) | A gyűjtött adatok kategóriáinak és céljainak közlése | Az auditnaplók minden adatműveletet követnek. Saját üzemeltetés: a szervezet teljes rálátást tart meg arra, milyen adatok vannak az egyes adattárakban. |
-| Törlés joga (1798.105) | A fogyasztó személyes adatainak törlése kérésre | Az `rdc repo delete` kriptográfiailag törli a titkosított adattárat. A fork törlése eltávolítja a klónozott másolatokat. |
+| Törlés joga (1798.105) | A fogyasztó személyes adatainak törlése kérésre | Az `rdc repo delete` leállítja az alkalmazást, és legalább 7 nap után eltávolítja a titkosított kötetét. Ha e várakozás nélkül kell törölni, egy ember a `--now` kapcsolót adja meg terminálon. A törölt fork azonnal eltávolításra kerül. A [Törlés](/hu/docs/legal-gdpr#erasure) szakasz megnevezi azokat a másolatokat, amelyek megmaradnak, amíg nem kezelik őket. |
 | Az értékesítés megtiltásának joga (1798.120) | Személyes adatok értékesítésének és megosztásának mellőzése | Az adattárak adatai az ügyfél kiszolgálóin maradnak. A Rediacc csak titkosított biztonsági mentésként kapja meg őket, ha az ügyfél a Rediacc üzemeltetett mentési tárhelyét használja, valamint abban a formában, amit az üzemeltetett parancsszolgáltatás és az AI-csevegés beolvas, ha az ügyfél használja őket. A Rediacc nem értékesít személyes adatot. A konfigurációtár a kliensoldalon titkosított, ezért a kiszolgálója nem tudja olvasni. |
 | Adatbiztonság (1798.150) | Ésszerű biztonsági intézkedések | Adattáranként AES-256 titkosítás nyugalmi állapotban, hálózati elkülönítés, csak SSH-n keresztüli hozzáférés, elkülönített Docker-démonok, auditnaplózás. A konfigurációtár a kliensoldalon titkosított. |
 

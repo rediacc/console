@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: sv
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Resursgränser för repositoryn
@@ -79,7 +79,7 @@ En fork innehåller appens riktiga data och lösenord, så det spelar roll vem s
 
 En agent kan också ange adressen till en riktig e-posttjänst. `rdc repo policy get shop:test` och `rdc machine status <machine>` visar vem som angav vilken adress, och när.
 
-Ett enskilt namn måste verkligen vara ett sådant: `com`, `github.io` eller `127.1` nekas för en agent. Ett namn som en agent har angett öppnar högst 32 offentliga adresser och slås upp på nytt med några minuters mellanrum. Policyn arbetar efter adress. Ett namn bakom en delad front, till exempel ett CDN, öppnar även de andra webbplatserna där.
+Ett namn måste vara namnet på en enda värd: `com`, `github.io` eller `127.1` nekas för en agent. Ett namn som en agent har angett öppnar högst 32 offentliga adresser och slås upp på nytt med några minuters mellanrum. Policyn arbetar efter adress. Ett namn bakom en delad front, till exempel ett CDN, öppnar även de andra webbplatserna där.
 
 En fork når inte heller resten av sin egen maskin: inte något annat repository, inte routern, inte någon e-postserver på värden. En app som anropar sitt eget offentliga namn, till exempel en inloggningssida på `auth-test.example.com`, behöver det namnet i policyn. Om namnet leder till den här maskinen och en agent har angett det öppnas bara portarna 80 och 443. En maskin bakom en egen router (NAT) känner inte till sin offentliga adress, så där öppnas varje port på den adressen. Forken kan då använda allt som någon app på den här maskinen erbjuder allmänheten på webben, den riktiga appen inräknad.
 
@@ -94,7 +94,7 @@ En fork håller tillbaka de tjänster som skickar e-post, kör scheman eller arb
 - Den har etiketten `rediacc.park`.
 - Dess namn innehåller ett av dessa som helt ord: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Även en pluralform eller ett tal efter ordet räknas, som i `mail-worker-2` eller `webhooks`. Detsamma gäller `mail` följt av ett annat ord, som i `mail-sender`. En del av ett ord räknas inte: `micronaut` fortsätter att köras.
 
-En tjänst som inte känns igen hålls inte tillbaka, även om den själv skickar e-post. Ge den etiketten `rediacc.park` för att peka ut den. Omvänt får en tjänst som bara har namnet på en worker, till exempel en meddelandeförmedlare som heter `queue`, `rediacc.park: none` och startar.
+En tjänst som inte känns igen hålls inte tillbaka, även om den själv skickar e-post. Ge den etiketten `rediacc.park` för att peka ut den. Omvänt behöver en tjänst som bara har namnet på en worker, till exempel en meddelandeförmedlare som heter `queue`, etiketten `rediacc.park: none` för att starta.
 
 `rdc repo policy set shop:test --workers run` låter dem köras i just den forken från dess nästa start, och `--workers held` håller tillbaka dem igen. Dess nätverk förblir som policyn säger, så en tjänst som skickar e-post och körs under `registry` når fortfarande ingen e-postserver. Bara en person vid en terminal kan beordra `run`. Kommandot nekar en AI-agent, ett skript och `--yes`.
 
@@ -103,7 +103,7 @@ På ett Kubernetes-kluster återupptar nästa start de CronJobs och workers som 
 | Vad som händer med forken | Dess nätverkspolicy och dess workers |
 |---|---|
 | Forkas igen, eller skickas med push till en annan maskin | Den nya kopian startar med `registry` och `held` |
-| Flyttas med `rdc repo migrate` | Båda följer med. Om den har funnits på den maskinen förut och en person har angett båda, gäller den snävaste |
+| Flyttas med `rdc repo migrate` | Båda följer med. När ingen person beordrar flytten hålls workers fortsatt tillbaka, och ett öppet nätverk följer inte med. Om en person har angett en av dem på var och en av de två maskinerna gäller den snävaste inställningen |
 | Befordras | Appen är ett original och kör sina workers. Dess gamla data blir en fork med `registry` och `held` |
 
 ## Forkar gjorda med en äldre version

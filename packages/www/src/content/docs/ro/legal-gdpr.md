@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: ro
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Regulamentul general privind protecția datelor (GDPR) reglementează modul în care sunt colectate, prelucrate și stocate datele cu caracter personal ale persoanelor din UE. Text integral: [Regulamentul (UE) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ Rediacc este găzduit propriu, deci datele depozitelor rămân pe sistemele clie
 | Articol | Cerință | Capacitate Rediacc |
 |---------|-------------|--------------------|
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principii | Minimizare, integritate, confidențialitate | Forkurile se fac pe același sistem, fără transfer prin rețea. Fiecare depozit este criptat în repaus cu propria cheie. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), ștergere | Ștergerea datelor cu caracter personal la cerere | `rdc repo delete` elimină de pe sistem un depozit și datele lui. Pentru backupuri, vedeți mai jos „Ștergerea datelor”. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), ștergere | Ștergerea datelor cu caracter personal la cerere | `rdc repo delete` oprește o aplicație, iar sistemul ei elimină discul după cel puțin 7 zile, sau imediat când o persoană adaugă `--now`. Vedeți mai jos „Ștergerea datelor”. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), începând cu momentul conceperii | Protecția datelor în mod implicit | Criptarea este mereu activă. Depozitele sunt izolate unele de altele. Spațiul de configurații este criptat pe partea de client. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), persoana împuternicită | Prelucrarea de către terți | Forkurile și clonele rămân pe sistemele clientului. Backupurile ajung la destinațiile alese de client; spațiul de backup găzduit de Rediacc rulează la Cloudflare, o companie din SUA, și le primește criptate. Pentru ceea ce citesc serviciul de comenzi găzduit și chatul AI, Rediacc este persoana împuternicită. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), evidențe | Evidența activităților de prelucrare | Jurnalul de audit acoperă autentificarea, tokenurile API, operațiunile din spațiul de configurații, licențierea și operațiunile pe sisteme, cu export JSON din pagina de activitate a portalului. |
@@ -28,10 +29,16 @@ Rediacc este găzduit propriu, deci datele depozitelor rămân pe sistemele clie
 
 ## Ștergerea datelor
 
-`rdc repo delete` elimină volumul depozitului de pe sistem. Două lucruri rămân și după aceea, dacă nu vă ocupați de ele:
+O cerere privește de obicei o singură persoană. Ștergeți înregistrările acelei persoane în aplicația însăși. Copiile făcute mai devreme le conțin în continuare: forkurile, backupurile și discurile enumerate mai jos.
 
-- **Backupurile din cloud** expiră după propriul program. Adăugați `--purge-backups` pentru ca acestea să fie șterse mai devreme: ștergerea începe când se încheie [termenul de așteptare pentru ștergeri](/ro/docs/backup-restore-retention#delayed-destruction) al contului, implicit după 7 zile. Cu un termen de 0, ștergerea începe imediat.
-- **Intrările de configurație arhivate.** Intrarea de configurație a unui fork șters poate fi restaurată până când este eliminată definitiv cu `rdc repo admin archive purge <name>`, care îi șterge și cheia de disc.
+`rdc repo delete` oprește o aplicație, iar sistemul ei păstrează volumul criptat cel puțin 7 zile, pentru ca o greșeală să poată fi anulată. Pentru a șterge o aplicație fără această așteptare, o persoană rulează `rdc repo delete <repo>@<machine> --now` la un terminal. Aceeași comandă încheie așteptarea unei aplicații care este deja ștearsă. Volumul unui fork este eliminat imediat.
+
+Acestea rămân și după volum, dacă nu vă ocupați de ele:
+
+- **Backupurile din cloud** expiră după propriul program. O persoană adaugă `--now --purge-backups` pentru ca acestea să fie șterse mai devreme: ștergerea începe când se încheie [termenul de așteptare pentru ștergeri](/ro/docs/backup-restore-retention#delayed-destruction) al contului, implicit după 7 zile. Cu un termen de 0, ștergerea începe imediat.
+- **Intrările de configurație.** Intrarea de configurație a unei aplicații șterse sau a unui fork șters rămâne, împreună cu cheia de disc care îi deschide backupurile, până când este eliminată definitiv, de exemplu cu `rdc repo admin archive purge <name>`. După `--now`, comanda arată cum se șterge și cheia.
+- **Discurile vechi după o mutare.** `rdc repo migrate` lasă discul vechi pe sistemul vechi cel puțin 7 zile, iar cu `--keep-source` până când o persoană îl șterge. `rdc repo deleted list` arată fiecare disc păstrat, cu cel mai devreme moment al eliminării lui.
+- **Copiile puse deoparte.** O copie pe care un push sau un pull a [pus-o deoparte](/ro/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) rămâne până când o persoană o șterge.
 
 Copiile de pe alte sisteme, backupurile de la alte destinații și exporturile trebuie eliminate de client.
 

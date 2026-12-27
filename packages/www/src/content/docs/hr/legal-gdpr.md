@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: hr
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Opća uredba o zaštiti podataka (GDPR) uređuje kako se prikupljaju, obrađuju i pohranjuju osobni podaci pojedinaca u EU-u. Cijeli tekst: [Uredba (EU) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ Rediacc se hostira na vlastitoj infrastrukturi, pa podaci repozitorija ostaju na
 | Članak | Zahtjev | Što pruža Rediacc |
 |---------|-------------|--------------------|
 | [čl. 5.](https://gdpr-info.eu/art-5-gdpr/), načela | Smanjenje količine podataka, cjelovitost, povjerljivost | Forkovi nastaju na istom stroju bez prijenosa preko mreže. Svaki je repozitorij šifriran u mirovanju vlastitim ključem. |
-| [čl. 17.](https://gdpr-info.eu/art-17-gdpr/), brisanje | Brisanje osobnih podataka na zahtjev | `rdc repo delete` uklanja repozitorij i njegove podatke sa stroja. Za sigurnosne kopije pogledajte odjeljak Brisanje u nastavku. |
+| [čl. 17.](https://gdpr-info.eu/art-17-gdpr/), brisanje | Brisanje osobnih podataka na zahtjev | `rdc repo delete` zaustavlja aplikaciju, a njezin stroj uklanja disk nakon najmanje 7 dana, ili odmah kad osoba doda `--now`. Pogledajte odjeljak Brisanje u nastavku. |
 | [čl. 25.](https://gdpr-info.eu/art-25-gdpr/), tehnička zaštita | Integrirana privatnost | Šifriranje je uvijek uključeno. Repozitoriji su međusobno izolirani. Spremište konfiguracija šifrirano je na klijentu. |
 | [čl. 28.](https://gdpr-info.eu/art-28-gdpr/), izvršitelj obrade | Obrada od strane treće strane | Forkovi i klonovi ostaju na strojevima kupca. Sigurnosne kopije idu na odredišta koja kupac odabere; hostirano spremište tvrtke Rediacc radi kod američke tvrtke Cloudflare i prima ih šifrirane. Za ono što hostirana usluga naredbi i AI razgovor čitaju izvršitelj obrade je Rediacc. |
 | [čl. 30.](https://gdpr-info.eu/art-30-gdpr/), evidencija | Evidencija aktivnosti obrade | Revizijski dnevnik obuhvaća autentifikaciju, API tokene, operacije spremišta konfiguracija, licenciranje i operacije na strojevima, uz izvoz u JSON sa stranice aktivnosti na portalu. |
@@ -28,10 +29,16 @@ Rediacc se hostira na vlastitoj infrastrukturi, pa podaci repozitorija ostaju na
 
 ## Brisanje
 
-`rdc repo delete` uklanja volumen repozitorija na stroju. Dvije stvari ostaju i nakon toga ako se za njih ne pobrinete:
+Zahtjev se obično odnosi na jednu osobu. Izbrišite zapise o toj osobi u samoj aplikaciji. Ranije napravljene kopije i dalje ih sadrže: forkovi, sigurnosne kopije i diskovi navedeni u nastavku.
 
-- **Sigurnosne kopije u oblaku** istječu prema vlastitom rasporedu. Dodajte `--purge-backups` da biste ih izbrisali ranije: brisanje počinje kada završi [odgoda brisanja](/hr/docs/backup-restore-retention#delayed-destruction) koja vrijedi za korisnički račun, prema zadanim postavkama nakon 7 dana. Uz odgodu 0 brisanje počinje odmah.
-- **Arhivirani konfiguracijski zapisi.** Konfiguracijski zapis izbrisanog forka može se obnoviti dok se ne očisti naredbom `rdc repo admin archive purge <name>`, koja briše i njegov ključ diska.
+`rdc repo delete` zaustavlja aplikaciju, a njezin stroj čuva šifrirani volumen najmanje 7 dana, kako bi se pogreška mogla ispraviti. Da bi izbrisala aplikaciju bez tog čekanja, osoba za terminalom izvršava `rdc repo delete <repo>@<machine> --now`. Ista naredba prekida čekanje aplikacije koja je već izbrisana. Volumen forka uklanja se odmah.
+
+Ovo ostaje i nakon volumena ako se za to ne pobrinete:
+
+- **Sigurnosne kopije u oblaku** istječu prema vlastitom rasporedu. Osoba dodaje `--now --purge-backups` da bi se izbrisale ranije: brisanje počinje kada završi [odgoda brisanja](/hr/docs/backup-restore-retention#delayed-destruction) koja vrijedi za korisnički račun, prema zadanim postavkama nakon 7 dana. Uz odgodu 0 brisanje počinje odmah.
+- **Konfiguracijski zapisi.** Konfiguracijski zapis izbrisane aplikacije ili forka ostaje, zajedno s ključem diska koji otvara njegove sigurnosne kopije, dok se ne očisti, primjerice naredbom `rdc repo admin archive purge <name>`. Nakon `--now` naredba pokazuje kako izbrisati i ključ.
+- **Stari diskovi nakon premještanja.** `rdc repo migrate` ostavlja stari disk na starom stroju najmanje 7 dana, a uz `--keep-source` dok ga osoba ne izbriše. `rdc repo deleted list` prikazuje svaki disk koji se čuva, s najranijim vremenom njegova uklanjanja.
+- **Kopije sklonjene na stranu.** Kopija koju je push ili pull [sklonio na stranu](/hr/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) ostaje dok je osoba ne izbriše.
 
 Uklanjanje kopija na drugim strojevima, sigurnosnih kopija na drugim odredištima i izvezenih podataka ostaje zadatak kupca.
 

@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: et
-sourceHash: "4e6639f4d91efa43"
-sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Isikuandmete kaitse üldmäärus (GDPR) reguleerib, kuidas EL-i isikute isikuandmeid kogutakse, töödeldakse ja salvestatakse. Täistekst: [määrus (EL) 2016/679](https://gdpr-info.eu/).
@@ -20,7 +20,7 @@ Rediacc on isehostitud, seega jäävad hoidla andmed kliendi masinatesse ja klie
 | Artikkel | Nõue | Rediacci võimekus |
 |---------|-------------|--------------------|
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), põhimõtted | Minimeerimine, terviklikkus, konfidentsiaalsus | Hargnemised tehakse samas masinas ilma võrguedastuseta. Iga hoidla on puhkeolekus krüptitud oma võtmega. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), kustutamine | Kustuta isikuandmed taotluse korral | `rdc repo delete` eemaldab hoidla ja selle andmed masinast. Varukoopiate kohta vaata allpool jaotist Kustutamine. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), kustutamine | Kustuta isikuandmed taotluse korral | `rdc repo delete` peatab rakenduse ja selle masin eemaldab ketta kõige varem 7 päeva pärast või kohe, kui inimene lisab `--now`. Vaata allpool jaotist Kustutamine. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), kavandatult | Privaatsus vaikimisi | Krüptimine on alati sees. Hoidlad on üksteisest eraldatud. Konfiguratsioonisalv on kliendis krüptitud. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), volitatud töötleja | Kolmanda osapoole töötlemine | Hargnemised ja kloonid jäävad kliendi masinatesse. Varukoopiad lähevad kliendi valitud sihtkohtadesse; Rediacci majutatud hoidla töötab Cloudflare'is, mis on USA ettevõte, ja saab need krüptitult. Selle puhul, mida majutatud käsuteenus ja AI-vestlus loevad, on volitatud töötleja Rediacc. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), kirjed | Töötlemistoimingute kirjed | Auditilogi katab autentimise, API tokenid, konfiguratsioonisalve toimingud, litsentsimise ja masinatoimingud, JSON-ekspordiga portaali tegevuslehelt. |
@@ -29,10 +29,16 @@ Rediacc on isehostitud, seega jäävad hoidla andmed kliendi masinatesse ja klie
 
 ## Kustutamine
 
-`rdc repo delete` eemaldab hoidla köite masinast. Kaks asja elavad sellest üle, kui neid ei käsitleta:
+Taotlus puudutab tavaliselt ühte inimest. Kustuta selle inimese kirjed rakenduses endas. Varem tehtud koopiad sisaldavad neid endiselt: hargnemised, varukoopiad ja allpool loetletud kettad.
 
-- **Pilvevarukoopiad** aeguvad oma ajakava järgi. Lisa `--purge-backups`, et need varem kustutataks: kustutamine algab, kui kontole määratud [kustutamise viivitus](/et/docs/backup-restore-retention#delayed-destruction) lõpeb, vaikimisi 7 päeva pärast. Viivituse 0 korral algab see kohe.
-- **Arhiveeritud konfiguratsioonikirjed.** Kustutatud hargnemise konfiguratsioonikirje jääb taastatavaks, kuni see puhastatakse käsuga `rdc repo admin archive purge <name>`, mis kustutab ka selle kettavõtme.
+`rdc repo delete` peatab rakenduse ja selle masin hoiab krüptitud köidet vähemalt 7 päeva, et vea saaks tagasi võtta. Rakenduse hävitamiseks ilma ooteajata käivitab inimene terminalis `rdc repo delete <repo>@<machine> --now`. Sama käsk lõpetab juba kustutatud rakenduse ooteaja. Hargnemise köide eemaldatakse kohe.
+
+Need elavad köitest üle, kui neid ei käsitleta:
+
+- **Pilvevarukoopiad** aeguvad oma ajakava järgi. Inimene lisab `--now --purge-backups`, et need varem kustutataks: kustutamine algab, kui kontole määratud [kustutamise viivitus](/et/docs/backup-restore-retention#delayed-destruction) lõpeb, vaikimisi 7 päeva pärast. Viivituse 0 korral algab see kohe.
+- **Konfiguratsioonikirjed.** Kustutatud rakenduse või hargnemise konfiguratsioonikirje jääb alles koos kettavõtmega, mis avab selle varukoopiad, kuni see puhastatakse, näiteks käsuga `rdc repo admin archive purge <name>`. Pärast lippu `--now` näitab käsk, kuidas hävitada ka võti.
+- **Vanad kettad pärast liigutamist.** `rdc repo migrate` jätab vana ketta vanasse masinasse vähemalt 7 päevaks ja lipuga `--keep-source` seni, kuni inimene selle kustutab. `rdc repo deleted list` näitab iga alles hoitavat ketast koos selle eemaldamise varaseima ajaga.
+- **Kõrvale tõstetud koopiad.** Koopia, mille push või pull [kõrvale tõstis](/et/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), jääb alles, kuni inimene selle kustutab.
 
 Koopiad teistes masinates, varukoopiad teistes sihtkohtades ja eksportid jäävad kliendil eemaldada.
 

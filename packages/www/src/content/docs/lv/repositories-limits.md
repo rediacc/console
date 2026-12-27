@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: lv
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repozitorija resursu ierobežojumi
@@ -79,7 +79,7 @@ Atzarojumā ir lietotnes īstie dati un paroles, tāpēc ir svarīgi, kurš drī
 
 Aģents var nosaukt arī īsta pasta pakalpojuma adresi. `rdc repo policy get shop:test` un `rdc machine status <machine>` parāda, kurš kuru adresi ir nosaucis un kad.
 
-Atsevišķam vārdam tiešām jābūt vienam vārdam: `com`, `github.io` vai `127.1` aģentam noraida. Aģenta nosaukts vārds atver ne vairāk kā 32 publiskas adreses, un ik pēc dažām minūtēm tā adreses noskaidro no jauna. Politika darbojas pēc adresēm. Vārds aiz koplietota priekšgala servera, piemēram, CDN, atver arī pārējās tur esošās vietnes.
+Vārdam jābūt viena resursdatora vārdam: `com`, `github.io` vai `127.1` aģentam noraida. Aģenta nosaukts vārds atver ne vairāk kā 32 publiskas adreses, un ik pēc dažām minūtēm tā adreses noskaidro no jauna. Politika darbojas pēc adresēm. Vārds aiz koplietota priekšgala servera, piemēram, CDN, atver arī pārējās tur esošās vietnes.
 
 Atzarojums nesasniedz arī pārējo savā ierīcē: ne citu repozitoriju, ne maršrutētāju, ne resursdatora pasta serveri. Lietotnei, kas vēršas pie sava publiskā vārda, piemēram, pie pierakstīšanās lapas `auth-test.example.com`, šis vārds jānorāda politikā. Ja vārds ved uz šo ierīci un to nosauca aģents, atveras tikai 80. un 443. ports. Ierīce aiz sava maršrutētāja (NAT) nezina savu publisko adresi, tāpēc tur atveras visi šīs adreses porti. Atzarojums tad var izmantot visu, ko jebkura šīs ierīces lietotne piedāvā publiski tīmeklī, ieskaitot īsto lietotni.
 
@@ -94,7 +94,7 @@ Atzarojums aiztur pakalpojumus, kas sūta pastu, izpilda grafikus vai apstrādā
 - Tam ir etiķete `rediacc.park`.
 - Tā nosaukumā kā vesels vārds ir viens no šiem: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Skaitās arī daudzskaitlis vai skaitlis aiz vārda, kā `mail-worker-2` vai `webhooks`. Skaitās arī `mail`, kam seko cits vārds, kā `mail-sender`. Vārda daļa neskaitās: `micronaut` turpina darboties.
 
-Neatpazītu pakalpojumu neaiztur, pat ja tas pats sūta pastu. Piešķiriet tam etiķeti `rediacc.park`, lai to norādītu. Un otrādi: pakalpojumam, kam ir tikai fona pakalpojuma nosaukums, piemēram, ziņojumu brokerim ar nosaukumu `queue`, piešķiriet `rediacc.park: none`, un tas startēs.
+Neatpazītu pakalpojumu neaiztur, pat ja tas pats sūta pastu. Piešķiriet tam etiķeti `rediacc.park`, lai to norādītu. Un otrādi: pakalpojumam, kam ir tikai fona pakalpojuma nosaukums, piemēram, ziņojumu brokerim ar nosaukumu `queue`, lai tas startētu, vajag etiķeti `rediacc.park: none`.
 
 `rdc repo policy set shop:test --workers run` ļauj tiem darboties šajā vienā atzarojumā, sākot no tā nākamās palaišanas, bet `--workers held` tos atkal aiztur. Atzarojuma tīkls paliek tāds, kā nosaka tā politika, tāpēc pasta sūtītājs, kas darbojas ar `registry`, joprojām nesasniedz nevienu pasta serveri. `run` var norādīt tikai cilvēks pie termināļa. Komanda noraida MI aģentu, skriptu un `--yes`.
 
@@ -103,7 +103,7 @@ Kubernetes klasterī nākamā palaišana atsāk tos CronJob un fona pakalpojumus
 | Kas notiek ar atzarojumu | Tā tīkla politika un fona pakalpojumi |
 |---|---|
 | Atzarots vēlreiz vai nosūtīts uz citu ierīci | Jaunā kopija sāk ar `registry` un `held` |
-| Pārvietots ar `rdc repo migrate` | Abi pārceļas līdzi. Ja tas jau iepriekš bija tajā ierīcē un cilvēks bija iestatījis abus, spēkā ir šaurākais |
+| Pārvietots ar `rdc repo migrate` | Abi pārceļas līdzi. Ja pārvietošanu neuzdod cilvēks, fona pakalpojumi paliek aizturēti un atvērts tīkls līdzi nepārceļas. Ja cilvēks katrā no abām ierīcēm ir iestatījis vienu no tiem, spēkā ir šaurākais iestatījums |
 | Paaugstināts | Lietotne ir oriģināls un darbina savus fona pakalpojumus. Tās vecie dati kļūst par atzarojumu ar `registry` un `held` |
 
 ## Ar vecāku versiju izveidoti atzarojumi

@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: sv
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repositoryn
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Borttagningen förstör repositoryt och dess data och går inte att ångra. En forks konfigurationspost arkiveras och kan återställas med `rdc repo admin archive restore`. För ett grand-repository arkiverar `--archive-config` posten också. Lägg till `--dry-run` för förhandsgranskning, eller `--purge-backups` för att få dess säkerhetskopior i molnet borttagna efter [fördröjningen för borttagningar](/sv/docs/backup-restore-retention#delayed-destruction), 7 dagar som standard, i stället för att låta dem gå ut.
+En app stoppas, och dess maskin sparar disken i minst 7 dagar. Fram till dess kan du hämta tillbaka den med dess data, hemligheter och säkerhetskopior i molnet:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+En fork tas bort direkt, och dess data kan inte hämtas tillbaka. En person kan också ta bort en app direkt, med `--now` vid en terminal. En AI-agent kan inte göra det.
+
+Lägg till `--dry-run` för förhandsgranskning. Tillsammans med `--now` kan du lägga till `--purge-backups` för att få appens säkerhetskopior i molnet borttagna efter [fördröjningen för borttagningar](/sv/docs/backup-restore-retention#delayed-destruction), 7 dagar som standard, i stället för att låta dem gå ut.
 
 ## Relaterat
 

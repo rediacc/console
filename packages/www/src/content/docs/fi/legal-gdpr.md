@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: fi
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Yleinen tietosuoja-asetus (GDPR) säätelee, miten EU:ssa olevien henkilöiden henkilötietoja kerätään, käsitellään ja säilytetään. Koko teksti: [Asetus (EU) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ Rediacc on itse ylläpidettävä, joten säilöjen data pysyy asiakkaan koneilla
 | Artikla | Vaatimus | Rediaccin ominaisuus |
 |---------|-------------|--------------------|
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), periaatteet | Tietojen minimointi, eheys, luottamuksellisuus | Haaraumat tehdään samalla koneella ilman verkkosiirtoa. Jokainen säilö on salattu levossa omalla avaimellaan. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), poistaminen | Henkilötietojen poistaminen pyynnöstä | `rdc repo delete` poistaa säilön ja sen datan koneelta. Varmuuskopioista kerrotaan alla kohdassa Poistaminen. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), poistaminen | Henkilötietojen poistaminen pyynnöstä | `rdc repo delete` pysäyttää sovelluksen, ja sen kone poistaa levyn aikaisintaan 7 päivän kuluttua, tai heti, kun ihminen lisää valitsimen `--now`. Katso alla oleva kohta Poistaminen. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), sisäänrakennettu tietosuoja | Oletusarvoinen yksityisyys | Salaus on aina päällä. Säilöt on eristetty toisistaan. Konfiguraatiovarasto salataan asiakasohjelmassa. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), henkilötietojen käsittelijä | Käsittely kolmannella osapuolella | Haaraumat ja kloonit pysyvät asiakkaan koneilla. Varmuuskopiot menevät asiakkaan valitsemiin kohteisiin. Rediaccin ylläpitämä varasto toimii yhdysvaltalaisen Cloudflaren palvelussa ja vastaanottaa ne salattuina. Rediacc on käsittelijä siltä osin, mitä Rediaccin ylläpitämä komentopalvelu ja tekoälychat lukevat. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), seloste | Seloste käsittelytoimista | Auditointiloki kattaa todentamisen, API-tunnukset, konfiguraatiovaraston toiminnot, lisensoinnin ja koneiden toiminnot, ja sen voi viedä JSON-muodossa portaalin tapahtumasivulta. |
@@ -28,10 +29,16 @@ Rediacc on itse ylläpidettävä, joten säilöjen data pysyy asiakkaan koneilla
 
 ## Poistaminen
 
-`rdc repo delete` poistaa säilön taltion koneelta. Kaksi asiaa jää jäljelle, ellei niitä hoideta:
+Pyyntö koskee yleensä yhtä henkilöä. Poista kyseisen henkilön tietueet itse sovelluksessa. Aiemmin tehdyt kopiot sisältävät ne edelleen: haaraumat, varmuuskopiot ja alla luetellut levyt.
 
-- **Pilvivarmuuskopiot** vanhenevat oman aikataulunsa mukaan. Jos haluat ne poistettaviksi aiemmin, lisää `--purge-backups`: poistaminen alkaa, kun tiliä koskeva [poistojen viive](/fi/docs/backup-restore-retention#delayed-destruction) päättyy, oletuksena 7 päivän kuluttua. Jos viive on 0, poistaminen alkaa heti.
-- **Arkistoidut konfiguraatiomerkinnät.** Poistetun haarauman konfiguraatiomerkinnän voi palauttaa, kunnes se siivotaan pois komennolla `rdc repo admin archive purge <name>`, joka poistaa myös sen levyavaimen.
+`rdc repo delete` pysäyttää sovelluksen, ja sen kone säilyttää salatun taltion vähintään 7 päivää, jotta virhe voidaan kumota. Jos sovellus halutaan hävittää ilman tätä odotusta, ihminen ajaa päätteellä komennon `rdc repo delete <repo>@<machine> --now`. Sama komento päättää jo poistetun sovelluksen odotuksen. Haarauman taltio poistetaan heti.
+
+Nämä jäävät jäljelle taltion jälkeen, ellei niitä hoideta:
+
+- **Pilvivarmuuskopiot** vanhenevat oman aikataulunsa mukaan. Jos ne halutaan poistettaviksi aiemmin, ihminen lisää `--now --purge-backups`: poistaminen alkaa, kun tiliä koskeva [poistojen viive](/fi/docs/backup-restore-retention#delayed-destruction) päättyy, oletuksena 7 päivän kuluttua. Jos viive on 0, poistaminen alkaa heti.
+- **Konfiguraatiomerkinnät.** Poistetun sovelluksen tai haarauman konfiguraatiomerkintä säilyy yhdessä sen varmuuskopiot avaavan levyavaimen kanssa, kunnes se siivotaan pois, esimerkiksi komennolla `rdc repo admin archive purge <name>`. Valitsimen `--now` jälkeen komento näyttää, miten myös avain hävitetään.
+- **Vanhat levyt siirron jälkeen.** `rdc repo migrate` jättää vanhan levyn vanhalle koneelle vähintään 7 päiväksi, ja valitsimella `--keep-source` siihen asti, että ihminen poistaa sen. `rdc repo deleted list` näyttää jokaisen säilytettävän levyn ja sen aikaisimman poistoajan.
+- **Syrjään siirretyt kopiot.** Kopio, jonka lähetys tai haku [siirsi syrjään](/fi/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), säilyy, kunnes ihminen poistaa sen.
 
 Muiden koneiden kopiot, muissa kohteissa olevat varmuuskopiot ja viennit jäävät asiakkaan poistettaviksi.
 

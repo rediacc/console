@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ja
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # リポジトリ
@@ -98,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-削除すると、リポジトリとそのデータが破棄され、元に戻せません。フォークのconfigのエントリはアーカイブされ、`rdc repo admin archive restore`でリストアできます。grandリポジトリでは、`--archive-config`で、エントリもアーカイブされます。`--dry-run`を追加するとプレビューでき、`--purge-backups`を追加すると、クラウドのバックアップは期限切れを待たず、[削除の遅延](/ja/docs/backup-restore-retention#delayed-destruction)（デフォルトは7日）の後に削除されます。
+アプリは停止され、そのマシンはディスクを少なくとも7日間保持します。それまでは、データ、シークレット、クラウドのバックアップとともに元に戻せます。
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+フォークはすぐに削除され、そのデータは元に戻せません。人は、ターミナルで`--now`を付ければ、アプリもすぐに削除できます。AIエージェントにはできません。
+
+`--dry-run`を追加するとプレビューできます。`--now`を付ける場合に`--purge-backups`を追加すると、クラウドのバックアップは期限切れを待たず、[削除の遅延](/ja/docs/backup-restore-retention#delayed-destruction)（デフォルトは7日）の後に削除されます。
 
 ## 関連ページ
 

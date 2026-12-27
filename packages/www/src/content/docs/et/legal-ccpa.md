@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: et
-sourceHash: "7b8ccd6f83ee5671"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 California tarbijate privaatsusseadus (CCPA) on osariigi seadus, mis annab California tarbijatele õigused nende isikuandmete üle, sealhulgas õiguse teada, milliseid andmeid kogutakse, õiguse need kustutada ning õiguse keelduda nende müümisest.
@@ -22,7 +22,7 @@ CCPA keskendub isikuandmetega seotud tarbija õigustele. Rediacc on ise majutatu
 | CCPA õigus | Nõue | Rediacc'i võimekus |
 |-----------|-------------|-------------------|
 | Teabeõigus (1798.100) | Avalikustada kogutavate andmete kategooriad ja eesmärgid | Auditlogi jälgib kõiki andmeoperatsioone. Ise majutatud: teie organisatsioon säilitab täieliku ülevaate sellest, millised andmed igas hoidlas asuvad. |
-| Kustutamisõigus (1798.105) | Kustutada tarbija isikuandmed taotluse alusel | `rdc repo delete` kustutab krüptitud hoidla krüptograafiliselt. Hargi kustutamine eemaldab kloonitud koopiad. |
+| Kustutamisõigus (1798.105) | Kustutada tarbija isikuandmed taotluse alusel | `rdc repo delete` peatab rakenduse ja eemaldab selle krüptitud köite kõige varem 7 päeva pärast. Selle hävitamiseks ilma ooteajata lisab inimene terminalis `--now`. Kustutatud hargnemine eemaldatakse kohe. Jaotis [Kustutamine](/et/docs/legal-gdpr#erasure) nimetab koopiad, mis jäävad alles, kuni nendega tegeletakse. |
 | Loobumisõigus (1798.120) | Mitte müüa ega jagada isikuandmeid | Hoidlate andmed jäävad teie serveritesse. Rediacc saab neid ainult krüptitud varukoopiatena, kui kasutate selle majutatud varukoopiaruumi, ning sellena, mida majutatud käsuteenus ja AI-vestlus loevad, kui neid kasutate. Rediacc ei müü isikuandmeid. Konfiguratsioonihoidla krüptitakse kliendis, seega ei saa selle server seda lugeda. |
 | Andmeturve (1798.150) | Rakendada mõistlikke turvameetmeid | Hoidlapõhine AES-256 krüptimine puhkeolekus, võrgueraldus, ainult SSH-põhine juurdepääs, eraldatud Docker-deemonid, auditeerimine. Konfiguratsioonihoidla on kliendis krüptitud. |
 

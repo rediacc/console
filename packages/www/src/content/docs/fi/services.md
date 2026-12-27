@@ -11,7 +11,8 @@ tags:
 subcategory: workloads
 order: 5
 language: fi
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Palvelut
@@ -86,12 +87,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` pysäyttää myös haaraumat. `up --all` käynnistää haaraumat vain valitsimella `--include-forks` ja nimeää jokaisen pois jättämänsä sekä komennon, joka käynnistää sen.
+
 | Valitsin | Kuvaus |
 |---|---|
-| `--include-forks` | Ota mukaan haaraumasäilöt |
+| `--include-forks` | Vain `up`: käynnistä myös haaraumat |
 | `--dry-run` | Näytä, mitä tapahtuisi |
-| `--parallel` | Aja toiminnot rinnakkain |
-| `--concurrency <n>` | Samanaikaisten toimintojen enimmäismäärä (oletus 3) |
+| `--parallel` | Vain `up`: aja toiminnot rinnakkain |
+| `--concurrency <n>` | Vain `up`: samanaikaisten toimintojen enimmäismäärä (oletus 3) |
 
 ## Salaisuudet composessa
 

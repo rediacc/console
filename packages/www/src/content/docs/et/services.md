@@ -10,8 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: et
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Teenused
@@ -86,12 +86,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` peatab ka hargnemised. `up --all` käivitab hargnemised ainult lipuga `--include-forks` ja nimetab iga väljajäetu koos käsuga, mis selle käivitab.
+
 | Lipp | Kirjeldus |
 |---|---|
-| `--include-forks` | Kaasa hargnenud hoidlad |
+| `--include-forks` | Ainult `up`: käivita ka hargnemised |
 | `--dry-run` | Näita, mis juhtuks |
-| `--parallel` | Käivita toimingud paralleelselt |
-| `--concurrency <n>` | Samaaegsete toimingute maksimum (vaikimisi 3) |
+| `--parallel` | Ainult `up`: käivita toimingud paralleelselt |
+| `--concurrency <n>` | Ainult `up`: samaaegsete toimingute maksimum (vaikimisi 3) |
 
 ## Saladused compose'is
 

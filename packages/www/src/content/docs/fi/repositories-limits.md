@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4.2
 language: fi
-sourceHash: "78fb01c17a5247bb"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "afb6d27ff6617bca"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Säilön resurssirajat
@@ -79,7 +79,7 @@ Haaraumassa on sovelluksen oikea data ja oikeat salasanat, joten sillä on väli
 
 Agentti voi nimetä myös oikean sähköpostipalvelun osoitteen. `rdc repo policy get shop:test` ja `rdc machine status <machine>` näyttävät, kuka nimesi minkäkin osoitteen ja milloin.
 
-Yksittäisen nimen on oltava yksi nimi: `com`, `github.io` tai `127.1` hylätään agentilta. Agentin antama nimi avaa enintään 32 julkista osoitetta, ja se selvitetään uudelleen muutaman minuutin välein. Käytäntö toimii osoitteen perusteella. Jaetun edustapalvelun, kuten CDN:n, takana oleva nimi avaa myös muut siellä olevat sivustot.
+Nimen on oltava yhden isäntäkoneen nimi: `com`, `github.io` tai `127.1` hylätään agentilta. Agentin antama nimi avaa enintään 32 julkista osoitetta, ja se selvitetään uudelleen muutaman minuutin välein. Käytäntö toimii osoitteen perusteella. Jaetun edustapalvelun, kuten CDN:n, takana oleva nimi avaa myös muut siellä olevat sivustot.
 
 Haarauma ei tavoita myöskään oman koneensa muita osia: ei toista säilöä, ei reititintä eikä isäntäkoneen sähköpostipalvelinta. Sovellus, joka kutsuu omaa julkista nimeään, esimerkiksi kirjautumissivua osoitteessa `auth-test.example.com`, tarvitsee kyseisen nimen käytäntöön. Jos nimi johtaa tähän koneeseen ja agentti antoi sen, vain portit 80 ja 443 aukeavat. Oman reitittimen (NAT) takana oleva kone ei tiedä julkista osoitettaan, joten siellä kaikki kyseisen osoitteen portit aukeavat. Haarauma voi silloin käyttää kaikkea, mitä mikä tahansa tämän koneen sovellus tarjoaa julkisesti verkossa, myös oikeaa sovellusta.
 
@@ -94,7 +94,7 @@ Haarauma pidättää palvelut, jotka lähettävät sähköpostia, ajavat ajastet
 - Sillä on label `rediacc.park`.
 - Sen nimessä on kokonaisena sanana jokin näistä: `cron`, `crond`, `cronjob`, `scheduler`, `mailer`, `smtp`, `worker`, `queue`, `webhook`, `celery`, `celerybeat`, `celeryworker`, `beat`, `sidekiq`. Myös sanan monikko tai sen perässä oleva numero lasketaan, kuten nimissä `mail-worker-2` tai `webhooks`. Samoin lasketaan `mail`, jota seuraa toinen sana, kuten nimessä `mail-sender`. Sanan osa ei riitä: `micronaut` jää käyntiin.
 
-Palvelua, jota ei tunnisteta, ei pidätetä, vaikka se lähettäisi itse sähköpostia. Nimeä se antamalla sille label `rediacc.park`. Päinvastaisessa tapauksessa palvelu, jolla on vain taustapalvelun nimi, esimerkiksi `queue`-niminen viestinvälittäjä, saa labelin `rediacc.park: none` ja käynnistyy.
+Palvelua, jota ei tunnisteta, ei pidätetä, vaikka se lähettäisi itse sähköpostia. Nimeä se antamalla sille label `rediacc.park`. Päinvastaisessa tapauksessa palvelu, jolla on vain taustapalvelun nimi, esimerkiksi `queue`-niminen viestinvälittäjä, tarvitsee labelin `rediacc.park: none` käynnistyäkseen.
 
 `rdc repo policy set shop:test --workers run` antaa niiden olla käynnissä tässä yhdessä haaraumassa sen seuraavasta käynnistyksestä alkaen, ja `--workers held` pidättää ne taas. Haarauman verkko pysyy käytännön mukaisena, joten `registry`-käytännön alla toimiva sähköpostipalvelu ei edelleenkään tavoita yhtään sähköpostipalvelinta. Vain ihminen päätteellä voi antaa määräyksen `run`. Komento hylkää tekoälyagentin, skriptin ja valitsimen `--yes`.
 
@@ -103,7 +103,7 @@ Kubernetes-klusterissa seuraava käynnistys palauttaa toimintaan ne CronJobit ja
 | Mitä haaraumalle tapahtuu | Sen verkkokäytäntö ja taustapalvelut |
 |---|---|
 | Haarautetaan uudelleen tai lähetetään toiselle koneelle | Uusi kopio aloittaa arvoilla `registry` ja `held` |
-| Siirretään komennolla `rdc repo migrate` | Molemmat siirtyvät mukana. Jos haarauma oli kyseisellä koneella aiemmin ja ihminen asetti molemmat, suppeampi on voimassa |
+| Siirretään komennolla `rdc repo migrate` | Molemmat siirtyvät mukana. Kun kukaan ihminen ei määrää siirtoa, taustapalvelut pysyvät pidätettyinä eikä avoin verkko siirry mukana. Jos ihminen on asettanut jommankumman näistä kummallakin kahdesta koneesta, suppeampi asetus on voimassa |
 | Ylennetään | Sovellus on alkuperäinen ja ajaa taustapalvelunsa. Sen vanhasta datasta tulee haarauma arvoilla `registry` ja `held` |
 
 ## Vanhemmalla versiolla tehdyt haaraumat

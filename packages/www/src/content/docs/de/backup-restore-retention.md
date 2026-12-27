@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: de
-sourceHash: "fa1b9cafb8e41b8a"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Backup-Aufbewahrung und Speicher
@@ -52,7 +52,7 @@ Ein einzelner Snapshot verschwindet mit `rdc backup snapshots delete my-app <sna
 
 | Gelöscht | Seine Cloud-Backups |
 |---------|-------------------|
-| Eine App | Nach der Frist für die [verzögerte Zerstörung](#delayed-destruction) werden die neuesten Snapshots 90 Tage aufbewahrt, dann laufen sie ab. Mit `rdc repo delete my-app --purge-backups` werden alle gelöscht, wenn die Frist endet |
+| Eine App | Solange ihre Maschine den Datenträger behält, mindestens 7 Tage, bleiben sie, wie sie sind. Nach dieser Zeit und der Frist für die [verzögerte Zerstörung](#delayed-destruction) werden die neuesten Snapshots 90 Tage aufbewahrt, dann laufen sie ab. Mit `rdc repo delete my-app --now --purge-backups` werden alle gelöscht, wenn die Frist endet |
 | Ein Fork | Sie bleiben und zählen auf das Kontingent des Tarifs, bis sie gelöscht werden |
 
 Die Snapshots eines gelöschten Forks sind zusammen mit denen seiner App gespeichert. Ein Mensch löscht sie einzeln, wie oben beschrieben. `rdc backup purge my-app` löscht alle gemeinsam, zusammen mit jedem Backup der App, wenn die Frist für die verzögerte Zerstörung abgelaufen ist.

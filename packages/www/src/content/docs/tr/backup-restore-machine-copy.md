@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: tr
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Makineden Makineye Kopyalar
@@ -89,7 +89,7 @@ Kopya kendi adı altında görünür. Ham bir GUID'li ikinci satır, bir sonraki
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Taşıma iki aşamada aktarır: depo çalışırken toplu bir kopya ve fark için kısa bir durdurma. Depoyu taşır; bu yüzden kaynak imajlar sonradan silinir. Onları korumak için `--keep-source` verin. Push kaynağa dokunmaz.
+Taşıma iki aşamada aktarır: depo çalışırken toplu bir kopya ve fark için kısa bir durdurma. Depoyu taşır: sonrasında eski makinede hiçbir şey çalışmaz. Diski orada en az 7 gün, `--keep-source` ile ise bir kişi silene kadar saklanır. [Eski disk](/tr/docs/repositories-migrate#the-old-disk) bölümüne bakın. Push kaynağa dokunmaz.
 
 | Seçenek | Etki |
 |--------|--------|

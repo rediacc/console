@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: da
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repositories
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Sletning ødelægger repositoryet og dets data og kan ikke fortrydes. En forks konfigurationspost arkiveres og kan gendannes med `rdc repo admin archive restore`. For et grand-repository arkiverer `--archive-config` også posten. Tilføj `--dry-run` for at forhåndsvise, eller `--purge-backups` for at få dets sikkerhedskopier i skyen slettet efter [ventetiden før sletning](/da/docs/backup-restore-retention#delayed-destruction), som standard 7 dage, i stedet for at lade dem udløbe.
+En app stoppes, og dens maskine gemmer disken i mindst 7 dage. Indtil da kan du hente den tilbage med dens data, hemmeligheder og sikkerhedskopier i skyen:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+En fork slettes med det samme, og dens data kan ikke hentes tilbage. Et menneske kan også slette en app med det samme, med `--now` ved en terminal. Det kan en AI-agent ikke.
+
+Tilføj `--dry-run` for at forhåndsvise. Med `--now` kan du tilføje `--purge-backups` for at få appens sikkerhedskopier i skyen slettet efter [ventetiden før sletning](/da/docs/backup-restore-retention#delayed-destruction), som standard 7 dage, i stedet for at lade dem udløbe.
 
 ## Relateret
 

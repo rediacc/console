@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: hr
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 California Consumer Privacy Act (CCPA) je zakon savezne države Kalifornije koji kalifornijskim potrošačima daje prava nad njihovim osobnim podacima, među ostalim pravo da saznaju koji se podaci prikupljaju, pravo na njihovo brisanje i pravo da se usprotive njihovoj prodaji.
@@ -21,7 +22,7 @@ CCPA je usmjeren na prava potrošača u vezi s osobnim podacima. Rediacc je alat
 | Pravo prema CCPA-u | Zahtjev | Mogućnost sustava Rediacc |
 |-----------|-------------|-------------------|
 | Pravo na informacije (1798.100) | Objaviti kategorije i svrhe prikupljenih podataka | Revizijski dnevnici prate sve radnje s podacima. Vlastiti hosting: vaša organizacija zadržava potpun uvid u to koji podaci postoje u svakom repozitoriju. |
-| Pravo na brisanje (1798.105) | Izbrisati osobne podatke potrošača na zahtjev | `rdc repo delete` kriptografski briše šifrirani repozitorij. Brisanjem forka uklanjaju se klonirane kopije. |
+| Pravo na brisanje (1798.105) | Izbrisati osobne podatke potrošača na zahtjev | `rdc repo delete` zaustavlja aplikaciju i uklanja njezin šifrirani volumen nakon najmanje 7 dana. Da bi ga izbrisala bez tog čekanja, osoba za terminalom dodaje `--now`. Izbrisani fork uklanja se odmah. [Brisanje](/hr/docs/legal-gdpr#erasure) navodi kopije koje ostaju dok ih netko ne riješi. |
 | Pravo na odbijanje prodaje (1798.120) | Ne prodavati i ne dijeliti osobne podatke | Podaci repozitorija ostaju na poslužiteljima kupca. Rediacc ih prima samo kao šifrirane sigurnosne kopije, ako kupac koristi njegovu hostiranu pohranu sigurnosnih kopija, i kao ono što hostirana usluga naredbi i AI razgovor čitaju, ako ih kupac koristi. Rediacc ne prodaje osobne podatke. Spremište konfiguracija šifrira se na strani klijenta, pa ga njegov poslužitelj ne može čitati. |
 | Sigurnost podataka (1798.150) | Primijeniti razumne sigurnosne mjere | Šifriranje AES-256 u mirovanju po repozitoriju, mrežna izolacija, pristup samo putem SSH-a, izolirani Docker daemoni, revizijsko bilježenje. Spremište konfiguracija šifrira se na strani klijenta. |
 

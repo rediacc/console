@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: lv
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Rezerves kopiju glabāšana un krātuve
@@ -51,7 +52,7 @@ Atsevišķu momentuzņēmumu dzēš ar `rdc backup snapshots delete my-app <snap
 
 | Izdzēsts | Tā rezerves kopijas mākonī |
 |---------|-------------------|
-| Lietotne | Pēc [dzēšanas atlikšanas](#delayed-destruction) jaunākos momentuzņēmumus glabā 90 dienas, pēc tam to termiņš beidzas. Ar `rdc repo delete my-app --purge-backups` tie visi tiek izdzēsti, kad atlikšana beidzas |
+| Lietotne | Kamēr tās ierīce glabā disku, vismaz 7 dienas, tās paliek, kādas ir. Pēc tam un pēc [dzēšanas atlikšanas](#delayed-destruction) jaunākos momentuzņēmumus glabā 90 dienas, pēc tam to termiņš beidzas. Ar `rdc repo delete my-app --now --purge-backups` tie visi tiek izdzēsti, kad atlikšana beidzas |
 | Atzarojums | Tās paliek un tiek ieskaitītas plāna kvotā, līdz tiek izdzēstas |
 
 Izdzēsta atzarojuma momentuzņēmumi tiek glabāti kopā ar tā lietotnes momentuzņēmumiem. Cilvēks tos izdzēš pa vienam, kā aprakstīts iepriekš. `rdc backup purge my-app` izdzēš tos visus kopā ar visām lietotnes rezerves kopijām, kad beidzas dzēšanas atlikšana.

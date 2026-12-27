@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: fi
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Varmuuskopioiden säilytys ja tallennustila
@@ -51,7 +52,7 @@ Yksittäisen tilannevedoksen voi poistaa komennolla `rdc backup snapshots delete
 
 | Poistettu | Sen pilvivarmuuskopiot |
 |---------|-------------------|
-| Sovellus | [Poistojen viiveen](#delayed-destruction) jälkeen uusimmat tilannevedokset säilytetään 90 päivää, sitten ne vanhenevat. Kun käytät komentoa `rdc repo delete my-app --purge-backups`, ne kaikki poistetaan viiveen päättyessä |
+| Sovellus | Niin kauan kuin sen kone säilyttää levyn, vähintään 7 päivää, ne säilyvät ennallaan. Sen ja [poistojen viiveen](#delayed-destruction) jälkeen uusimmat tilannevedokset säilytetään 90 päivää, sitten ne vanhenevat. Kun käytät komentoa `rdc repo delete my-app --now --purge-backups`, ne kaikki poistetaan viiveen päättyessä |
 | Haarauma | Ne säilyvät ja lasketaan paketin kiintiöön, kunnes ne poistetaan |
 
 Poistetun haarauman tilannevedokset säilytetään yhdessä sen sovelluksen tilannevedosten kanssa. Ihminen poistaa ne yksi kerrallaan, kuten edellä. `rdc backup purge my-app` poistaa ne kaikki kerralla yhdessä sovelluksen kaikkien varmuuskopioiden kanssa, kun poistojen viive päättyy.

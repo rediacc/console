@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ar
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # النسخ من جهاز إلى جهاز
@@ -89,7 +89,7 @@ rdc repo list --machine server-1
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-ينقل الترحيل على مرحلتين، نسخ مجمّع أثناء تشغيل المستودع وتوقف وجيز للفروق. إنه ينقل المستودع، فتُحذف صور المصدر بعد ذلك. مرّر `--keep-source` للاحتفاظ بها. أما الدفع فلا يمسّ المصدر.
+ينقل الترحيل على مرحلتين، نسخ مجمّع أثناء تشغيل المستودع وتوقف وجيز للفروق. إنه ينقل المستودع: لا يعمل شيء على الجهاز القديم بعد ذلك. ويُحتفظ بقرصه هناك 7 أيام على الأقل، أو مع `--keep-source` إلى أن يحذفه شخص. راجع [القرص القديم](/ar/docs/repositories-migrate#the-old-disk). أما الدفع فلا يمسّ المصدر.
 
 | الخيار | الأثر |
 |--------|--------|

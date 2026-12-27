@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: fr
-sourceHash: "fa1b9cafb8e41b8a"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Rétention et stockage des sauvegardes
@@ -52,7 +52,7 @@ Un seul instantané se supprime avec `rdc backup snapshots delete my-app <snapsh
 
 | Supprimé | Ses sauvegardes cloud |
 |---------|-------------------|
-| Une application | Après le délai de [destruction différée](#delayed-destruction), les instantanés les plus récents sont conservés 90 jours, puis ils expirent. Avec `rdc repo delete my-app --purge-backups`, ils sont tous supprimés à la fin du délai |
+| Une application | Tant que sa machine conserve le disque, au moins 7 jours, ils restent tels quels. Après cette période et le délai de [destruction différée](#delayed-destruction), les instantanés les plus récents sont conservés 90 jours, puis ils expirent. Avec `rdc repo delete my-app --now --purge-backups`, ils sont tous supprimés à la fin du délai |
 | Un fork | Elles restent et comptent dans le quota du forfait jusqu'à leur suppression |
 
 Les instantanés d'un fork supprimé sont stockés avec ceux de son application. Une personne les supprime un par un, comme ci-dessus. `rdc backup purge my-app` les supprime tous ensemble, avec toutes les sauvegardes de l'application, à la fin du délai de destruction différée.

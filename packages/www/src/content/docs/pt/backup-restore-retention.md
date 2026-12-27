@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: pt
-sourceHash: "fa1b9cafb8e41b8a"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Retenção e Armazenamento de Backups
@@ -52,7 +52,7 @@ Um único snapshot elimina-se com `rdc backup snapshots delete my-app <snapshot-
 
 | Eliminado | Os seus backups na nuvem |
 |---------|-------------------|
-| Uma aplicação | Após o [atraso das eliminações](#delayed-destruction), os snapshots mais recentes são mantidos durante 90 dias e depois expiram. Com `rdc repo delete my-app --purge-backups`, são todos eliminados quando o atraso termina |
+| Uma aplicação | Enquanto a sua máquina conserva o disco, pelo menos 7 dias, ficam como estão. Depois desse período e do [atraso das eliminações](#delayed-destruction), os snapshots mais recentes são mantidos durante 90 dias e depois expiram. Com `rdc repo delete my-app --now --purge-backups`, são todos eliminados quando o atraso termina |
 | Um fork | Ficam e contam para a quota do plano até serem eliminados |
 
 Os snapshots de um fork eliminado são guardados com os da sua aplicação. É uma pessoa que os elimina um a um, como acima. O `rdc backup purge my-app` elimina-os todos em conjunto, com todos os backups da aplicação, quando termina o atraso das eliminações.

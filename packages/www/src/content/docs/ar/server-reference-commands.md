@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ar
-sourceHash: "ecd5150168eeeb3d"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # مرجع الخادم: الأوامر
@@ -27,7 +27,8 @@ sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 | الإيقاف (`down()`) | `rdc repo down my-app` |
 | التفرّع (جاهز في ثوانٍ، أياً كان الحجم) | `rdc repo fork my-app --tag {tag}` |
 | التكبير أثناء التشغيل | `rdc repo expand my-app --size 4G` |
-| الحذف مع كل البيانات | `rdc repo delete my-app` |
+| الحذف، مع الاحتفاظ بالقرص 7 أيام على الأقل | `rdc repo delete my-app` |
+| استعادة تطبيق محذوف | `rdc repo undelete my-app` |
 
 ## Compose وDocker
 

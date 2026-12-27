@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: tr
-sourceHash: "fa1b9cafb8e41b8a"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Yedek Saklama ve Depolama
@@ -52,7 +52,7 @@ Tek bir anlık görüntü `rdc backup snapshots delete my-app <snapshot-id>` ile
 
 | Silinen | Bulut yedekleri |
 |---------|-------------------|
-| Bir uygulama | [Silme gecikmesinden](#delayed-destruction) sonra en yeni anlık görüntüler 90 gün saklanır, ardından süreleri dolar. `rdc repo delete my-app --purge-backups` kullanılırsa, gecikme sona erdiğinde tümü silinir |
+| Bir uygulama | Makinesi diski sakladığı sürece, yani en az 7 gün, oldukları gibi kalırlar. Bunun ve [silme gecikmesinin](#delayed-destruction) ardından en yeni anlık görüntüler 90 gün saklanır, ardından süreleri dolar. `rdc repo delete my-app --now --purge-backups` kullanılırsa, gecikme sona erdiğinde tümü silinir |
 | Bir fork | Silinene kadar kalır ve plan kotasına sayılır |
 
 Silinen bir fork'un anlık görüntüleri, uygulamasınınkilerle birlikte saklanır. Bunları yukarıdaki gibi bir kişi tek tek siler. `rdc backup purge my-app`, silme gecikmesi sona erdiğinde, uygulamanın tüm yedekleriyle birlikte hepsini topluca siler.

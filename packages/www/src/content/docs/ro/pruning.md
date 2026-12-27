@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: ro
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Curățare
@@ -86,7 +87,7 @@ Resursele active, datele de autentificare, blocul de cont și gazdele cunoscute 
 - **Mai multe configurații.** Ambele opțiuni citesc toate fișierele de configurație de pe calculator, așa că un depozit din `production.json` supraviețuiește unei curățări făcute cu `staging.json`. O configurație învechită pierde această protecție.
 - **Intrări arhivate.** Un depozit eliminat cu `--archive-config` poate fi restaurat cu `rdc repo admin archive restore <guid>`. După 90 de zile, ambele comenzi de curățare șterg intrarea, cu excepția cazului în care conține singura copie a cheii sale de disc. O astfel de intrare dispare numai când o persoană o șterge definitiv cu `rdc repo admin archive purge <guid>`.
 - **Perioada de grație pentru imagini.** Ambele opțiuni păstrează pe sistem imaginea unui depozit arhivat timp de 7 zile, dacă nu se transmite `--force`. `--grace-days` are prioritate față de `defaults.pruneGraceDays`, care are prioritate față de 7. Setați valoarea implicită cu `rdc config field set --pointer /defaults/pruneGraceDays --new 14`. Nu scurtează cele 90 de zile. Când ceasurile calculatorului și al sistemului diferă, contează ora mai timpurie.
-- **Sisteme și datastore-uri întregi.** `rdc machine deprovision` și `rdc datastore delete` sunt refuzate cât timp o imagine din interior nu este numită de configurația curentă sau când imaginile nu pot fi listate. `--force` nu schimbă acest lucru. Un sistem care nu mai există sau nu mai răspunde este scos din configurație cu `rdc machine remove`, care nu distruge nimic.
+- **Sisteme și datastore-uri întregi.** `rdc machine deprovision` și `rdc datastore delete` sunt refuzate cât timp o imagine din interior nu este numită de configurația curentă, cât timp o aplicație ștearsă este încă păstrată acolo sau când imaginile nu pot fi listate. `--force` nu schimbă acest lucru. Un sistem care nu mai există sau nu mai răspunde este scos din configurație cu `rdc machine remove`, care nu distruge nimic.
 
 ## Pagini conexe
 

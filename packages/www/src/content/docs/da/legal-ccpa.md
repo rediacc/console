@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: da
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 California Consumer Privacy Act (CCPA) er en delstatslov, der giver forbrugere i Californien rettigheder over deres personoplysninger, herunder retten til at vide, hvilke data der indsamles, retten til at få dem slettet og retten til at fravælge salg af dem.
@@ -21,7 +22,7 @@ CCPA handler om forbrugeres rettigheder i forbindelse med personoplysninger. Red
 | Rettighed efter CCPA | Krav | Mulighed i Rediacc |
 |-----------|-------------|-------------------|
 | Retten til at vide (1798.100) | Oplyse kategorier og formål for indsamlede data | Revisionslogge registrerer alle handlinger på data. Selvhostet: din organisation bevarer det fulde overblik over, hvilke data der findes i hvert repository. |
-| Retten til sletning (1798.105) | Slette forbrugerens personoplysninger på anmodning | `rdc repo delete` sletter det krypterede repository kryptografisk. Sletning af forks fjerner klonede kopier. |
+| Retten til sletning (1798.105) | Slette forbrugerens personoplysninger på anmodning | `rdc repo delete` stopper en app og fjerner dens krypterede volumen efter mindst 7 dage. For at slette det uden denne ventetid tilføjer et menneske `--now` ved en terminal. En slettet fork fjernes med det samme. [Sletning](/da/docs/legal-gdpr#erasure) nævner de kopier, der bliver liggende, indtil de håndteres. |
 | Retten til at fravælge (1798.120) | Personoplysninger må ikke sælges eller deles | Repositoryets data bliver på kundens servere. Rediacc modtager dem kun som krypterede sikkerhedskopier, hvis kunden bruger Rediaccs hostede backuplager, og som det, den hostede kommandotjeneste og AI-chatten læser, hvis kunden bruger dem. Rediacc sælger ikke personoplysninger. Konfigurationslageret krypteres på klienten, så dets server ikke kan læse det. |
 | Datasikkerhed (1798.150) | Indføre rimelige sikkerhedsforanstaltninger | AES-256-kryptering i hvile pr. repository, netværksisolation, adgang kun via SSH, isolerede Docker-daemoner og revisionslogning. Konfigurationslageret krypteres på klienten. |
 

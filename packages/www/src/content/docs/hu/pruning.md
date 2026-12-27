@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: hu
-sourceHash: "a63464e9e3a3cc7c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Takarítás
@@ -86,7 +87,7 @@ Az aktív erőforrásokhoz, a hitelesítő adatokhoz, a fiókblokkhoz és az ism
 - **Több konfiguráció.** Mindkét kapcsoló a számítógép minden konfigurációs fájlját beolvassa, így a `production.json` fájlban lévő adattár megmarad, ha a takarítás a `staging.json` alapján fut. Elavult konfigurációnál ez a védelem elvész.
 - **Archivált bejegyzések.** Az `--archive-config` kapcsolóval eltávolított adattár az `rdc repo admin archive restore <guid>` paranccsal visszaállítható. 90 nap után mindkét takarítóparancs törli a bejegyzést, kivéve, ha az a lemezkulcsa egyetlen másolatát őrzi. Az ilyen bejegyzés csak akkor törlődik, ha egy személy véglegesen törli az `rdc repo admin archive purge <guid>` paranccsal.
 - **A lemezképek türelmi ideje.** Mindkét kapcsoló 7 napig a gépen hagyja az archivált adattár lemezképét, hacsak nem adja meg a `--force` kapcsolót. A `--grace-days` elsőbbséget élvez a `defaults.pruneGraceDays` beállítással szemben, az pedig a 7 nappal szemben. Az alapértéket az `rdc config field set --pointer /defaults/pruneGraceDays --new 14` paranccsal állíthatja be. Ez nem rövidíti le a 90 napot. Ha a számítógép és a gép órája eltér, a korábbi időpont számít.
-- **Teljes gépek és datastore-ok.** Az `rdc machine deprovision` és az `rdc datastore delete` parancsot a rendszer elutasítja, amíg van bennük olyan lemezkép, amelyet az aktuális konfiguráció nem nevez meg, vagy ha a lemezképek nem listázhatók. A `--force` ezen nem változtat. A már nem létező vagy nem válaszoló gépet az `rdc machine remove` paranccsal veheti ki a konfigurációból. Ez a parancs semmit sem semmisít meg.
+- **Teljes gépek és datastore-ok.** Az `rdc machine deprovision` és az `rdc datastore delete` parancsot a rendszer elutasítja, amíg van bennük olyan lemezkép, amelyet az aktuális konfiguráció nem nevez meg, amíg egy törölt alkalmazást még ott tartanak, vagy ha a lemezképek nem listázhatók. A `--force` ezen nem változtat. A már nem létező vagy nem válaszoló gépet az `rdc machine remove` paranccsal veheti ki a konfigurációból. Ez a parancs semmit sem semmisít meg.
 
 ## Kapcsolódó oldalak
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: nl
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kopieën van machine naar machine
@@ -89,7 +89,7 @@ De kopie verschijnt onder haar eigen naam. Een tweede rij met een kale GUID is d
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Een migratie verloopt in twee fasen: een bulkkopie terwijl de repository draait en een korte stop voor het verschil. De repository wordt verplaatst, dus de bronimages worden daarna verwijderd. Geef `--keep-source` mee om ze te behouden. Push laat de bron ongemoeid.
+Een migratie verloopt in twee fasen: een bulkkopie terwijl de repository draait en een korte stop voor het verschil. De repository wordt verplaatst: op de oude machine draait daarna niets meer. De schijf ervan wordt daar minstens 7 dagen bewaard, of met `--keep-source` totdat een persoon die verwijdert. Zie [De oude schijf](/nl/docs/repositories-migrate#the-old-disk). Push laat de bron ongemoeid.
 
 | Optie | Effect |
 |--------|--------|

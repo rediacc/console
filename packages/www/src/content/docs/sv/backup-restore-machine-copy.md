@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sv
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kopior mellan maskiner
@@ -89,7 +89,7 @@ Kopian visas under sitt eget namn. En andra rad med ett GUID är den sparade bas
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Migreringen sker i två faser, en masskopiering medan repositoryt körs och ett kort stopp för skillnaden. Repositoryt flyttas, så källans avbildningar tas bort efteråt. Ange `--keep-source` för att behålla dem. Push rör inte källan.
+Migreringen sker i två faser, en masskopiering medan repositoryt körs och ett kort stopp för skillnaden. Repositoryt flyttas: ingenting körs på den gamla maskinen efteråt. Dess disk sparas där i minst 7 dagar, eller med `--keep-source` tills en person tar bort den. Se [Den gamla disken](/sv/docs/repositories-migrate#the-old-disk). Push rör inte källan.
 
 | Alternativ | Effekt |
 |--------|--------|

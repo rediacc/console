@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: id
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Retensi dan Penyimpanan Cadangan
@@ -51,7 +52,7 @@ Satu snapshot dapat dihapus dengan `rdc backup snapshots delete my-app <snapshot
 
 | Yang dihapus | Cadangan cloud-nya |
 |---------|-------------------|
-| Aplikasi | Setelah [masa tunggu penghapusan](#delayed-destruction), snapshot terbaru disimpan selama 90 hari, lalu kedaluwarsa. Dengan `rdc repo delete my-app --purge-backups`, semuanya dihapus saat masa tunggu itu berakhir |
+| Aplikasi | Selama mesinnya menyimpan disk, setidaknya 7 hari, snapshot tetap seperti adanya. Setelah itu dan setelah [masa tunggu penghapusan](#delayed-destruction), snapshot terbaru disimpan selama 90 hari, lalu kedaluwarsa. Dengan `rdc repo delete my-app --now --purge-backups`, semuanya dihapus saat masa tunggu itu berakhir |
 | Fork | Tetap ada dan dihitung terhadap kuota paket sampai dihapus |
 
 Snapshot milik fork yang sudah dihapus disimpan bersama snapshot aplikasinya. Snapshot itu harus dihapus oleh orang, satu per satu, seperti dijelaskan di atas. `rdc backup purge my-app` menghapus semuanya sekaligus, bersama setiap cadangan aplikasi tersebut, saat masa tunggu penghapusan berakhir.

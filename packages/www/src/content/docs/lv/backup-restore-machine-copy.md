@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lv
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kopēšana starp ierīcēm
@@ -89,7 +89,7 @@ Kopija redzama ar savu nosaukumu. Otra rinda, kurā ir tikai GUID, ir paturētā
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Migrācija pārsūta divos posmos: lielākā daļa datu, kamēr repozitorijs darbojas, un tad īsa apturēšana izmaiņām. Tā pārvieto repozitoriju, tāpēc pēc tam avota attēlus izdzēš. Norādiet `--keep-source`, lai tos paturētu. Nosūtīšana avotu neaiztiek.
+Migrācija pārsūta divos posmos: lielākā daļa datu, kamēr repozitorijs darbojas, un tad īsa apturēšana izmaiņām. Tā pārvieto repozitoriju: pēc tam vecajā ierīcē nekas nedarbojas. Tā disku tur glabā vismaz 7 dienas vai ar `--keep-source`, līdz cilvēks to izdzēš. Skatiet [veco disku](/lv/docs/repositories-migrate#the-old-disk). Nosūtīšana avotu neaiztiek.
 
 | Opcija | Ko dara |
 |--------|--------|

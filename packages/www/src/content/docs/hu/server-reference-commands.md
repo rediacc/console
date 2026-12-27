@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: hu
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kiszolgálóreferencia: parancsok
@@ -26,7 +27,8 @@ Minden kiszolgálófeladathoz van egy `rdc` parancs, amely a munkaállomásról 
 | Leállítás (`down()`) | `rdc repo down my-app` |
 | Fork (mérettől függetlenül másodpercek alatt kész) | `rdc repo fork my-app --tag {tag}` |
 | Növelés futás közben | `rdc repo expand my-app --size 4G` |
-| Törlés minden adattal együtt | `rdc repo delete my-app` |
+| Törlés, a lemez legalább 7 napig megmarad | `rdc repo delete my-app` |
+| Törölt alkalmazás visszahozása | `rdc repo undelete my-app` |
 
 ## Compose és Docker
 

@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: sk
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Referencia servera: príkazy
@@ -26,7 +27,8 @@ Na každú úlohu na serveri existuje príkaz `rdc`, ktorý sa spúšťa z vaše
 | Zastavenie (`down()`) | `rdc repo down my-app` |
 | Fork (hotový za sekundy pri akejkoľvek veľkosti) | `rdc repo fork my-app --tag {tag}` |
 | Zväčšenie za behu | `rdc repo expand my-app --size 4G` |
-| Odstránenie so všetkými údajmi | `rdc repo delete my-app` |
+| Odstránenie, disk sa uchová najmenej 7 dní | `rdc repo delete my-app` |
+| Obnovenie odstránenej aplikácie | `rdc repo undelete my-app` |
 
 ## Compose a Docker
 

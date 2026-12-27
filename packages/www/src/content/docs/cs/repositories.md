@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: cs
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repozitáře
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Odstraněním se repozitář a jeho data zničí a nelze to vrátit. Položka konfigurace forku se archivuje a lze ji obnovit pomocí `rdc repo admin archive restore`. U repozitáře typu grand archivuje položku také `--archive-config`. Přidáním `--dry-run` zobrazíte náhled a s `--purge-backups` se jeho cloudové zálohy odstraní po uplynutí [čekací doby před odstraněním](/cs/docs/backup-restore-retention#delayed-destruction), ve výchozím nastavení 7 dnů, místo aby se čekalo, až vyprší.
+Aplikace se zastaví a její stroj uchovává disk nejméně 7 dní. Do té doby se dá obnovit se svými daty, tajnými údaji a cloudovými zálohami:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Fork se odstraní ihned a jeho data nelze obnovit. Ihned může člověk odstranit také aplikaci, pomocí `--now` u terminálu. AI agent to nemůže.
+
+Přidáním `--dry-run` zobrazíte náhled. S `--now` přidejte `--purge-backups`, aby se její cloudové zálohy odstranily po uplynutí [čekací doby před odstraněním](/cs/docs/backup-restore-retention#delayed-destruction), ve výchozím nastavení 7 dnů, místo aby se čekalo, až vyprší.
 
 ## Související
 

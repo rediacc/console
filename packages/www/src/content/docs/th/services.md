@@ -10,7 +10,8 @@ tags:
 subcategory: workloads
 order: 5
 language: th
-sourceHash: "ee71dee22ddce784"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # บริการ
@@ -85,12 +86,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` หยุดฟอร์กด้วย `up --all` เริ่มฟอร์กเฉพาะเมื่อใส่ `--include-forks` และระบุชื่อฟอร์กแต่ละรายการที่ข้ามไป พร้อมคำสั่งสำหรับเริ่มฟอร์กนั้น
+
 | แฟล็ก | คำอธิบาย |
 |---|---|
-| `--include-forks` | รวมรีโพซิทอรีที่ฟอร์ก |
+| `--include-forks` | เฉพาะ `up`: เริ่มฟอร์กด้วย |
 | `--dry-run` | แสดงสิ่งที่จะเกิดขึ้น |
-| `--parallel` | ดำเนินการพร้อมกัน |
-| `--concurrency <n>` | จำนวนการดำเนินการพร้อมกันสูงสุด (ค่าเริ่มต้น 3) |
+| `--parallel` | เฉพาะ `up`: ดำเนินการพร้อมกัน |
+| `--concurrency <n>` | เฉพาะ `up`: จำนวนการดำเนินการพร้อมกันสูงสุด (ค่าเริ่มต้น 3) |
 
 ## ข้อมูลลับใน compose
 

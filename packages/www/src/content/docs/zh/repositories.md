@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: zh
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 仓库
@@ -98,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-删除会销毁仓库及其数据，且无法撤销。分叉的配置条目会被归档，并可用 `rdc repo admin archive restore` 恢复。对于 grand 仓库，`--archive-config` 也会归档其条目。加上 `--dry-run` 可预览，加上 `--purge-backups` 可让它的云备份在[删除延迟](/zh/docs/backup-restore-retention#delayed-destruction)（默认 7 天）之后删除，而不是等它们过期。
+应用会被停止，其机器会将磁盘保留至少 7 天。在此之前，它可以连同数据、机密和云备份一起恢复：
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+分叉会立即删除，其数据无法恢复。人也可以在终端中使用 `--now` 立即删除应用。AI 代理则不能。
+
+加上 `--dry-run` 可预览。使用 `--now` 时，加上 `--purge-backups` 可让它的云备份在[删除延迟](/zh/docs/backup-restore-retention#delayed-destruction)（默认 7 天）之后删除，而不是等它们过期。
 
 ## 相关内容
 

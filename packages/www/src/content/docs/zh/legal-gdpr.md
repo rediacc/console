@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: zh
-sourceHash: "4e6639f4d91efa43"
-sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 《通用数据保护条例》（GDPR）规范欧盟境内个人的个人数据如何被收集、处理和存储。全文：[条例 (EU) 2016/679](https://gdpr-info.eu/)。
@@ -20,7 +20,7 @@ Rediacc 是自托管的，所以仓库数据保留在客户的机器上，其中
 | 条款 | 要求 | Rediacc 功能 |
 |---------|-------------|--------------------|
 | [第 5 条](https://gdpr-info.eu/art-5-gdpr/)，原则 | 最小化、完整性、保密性 | 分叉在同一台机器上创建，无需网络传输。每个仓库在静态时都使用自己的密钥加密。 |
-| [第 17 条](https://gdpr-info.eu/art-17-gdpr/)，删除权 | 应请求删除个人数据 | `rdc repo delete` 会从机器上移除仓库及其数据。关于备份，请参见下面的“删除”。 |
+| [第 17 条](https://gdpr-info.eu/art-17-gdpr/)，删除权 | 应请求删除个人数据 | `rdc repo delete` 会停止应用，其机器在至少 7 天后移除磁盘；由人添加 `--now` 时则立即移除。请参见下面的“删除”。 |
 | [第 25 条](https://gdpr-info.eu/art-25-gdpr/)，设计即保护 | 默认隐私 | 加密始终开启。仓库之间相互隔离。配置存储在客户端加密。 |
 | [第 28 条](https://gdpr-info.eu/art-28-gdpr/)，处理者 | 第三方处理 | 分叉和克隆保留在客户的机器上。备份发送到客户选择的目的地；Rediacc 的托管存储运行在美国公司 Cloudflare 上，接收到的是加密后的备份。对于托管命令服务和 AI 聊天读取的内容，Rediacc 是处理者。 |
 | [第 30 条](https://gdpr-info.eu/art-30-gdpr/)，记录 | 处理活动记录 | 审计日志涵盖身份验证、API 令牌、配置存储操作、许可和机器操作，并可从门户活动页面导出 JSON。 |
@@ -29,10 +29,16 @@ Rediacc 是自托管的，所以仓库数据保留在客户的机器上，其中
 
 ## 删除
 
-`rdc repo delete` 会移除机器上的仓库卷。有两样东西在它之后仍会留存，除非另行处理：
+一项请求通常只涉及一个人。请在应用内部删除此人的记录。此前制作的副本仍包含这些记录：分叉、备份以及下面列出的磁盘。
 
-- **云备份**按自己的时间表过期。添加 `--purge-backups` 可让它们更早删除：删除在账户的[延迟销毁](/zh/docs/backup-restore-retention#delayed-destruction)期限结束时开始，默认为 7 天后。延迟为 0 时立即开始。
-- **已归档的配置条目。** 被删除分叉的配置条目在用 `rdc repo admin archive purge <name>` 清除之前一直可以恢复，清除时其磁盘密钥也会一并删除。
+`rdc repo delete` 会停止应用，其机器会将加密卷保留至少 7 天，以便撤销误操作。如需不经这段等待就擦除应用，由人在终端中运行 `rdc repo delete <repo>@<machine> --now`。对于已经删除的应用，同一命令会结束其等待期。分叉的卷会立即移除。
+
+除非另行处理，以下内容在卷移除之后仍会留存：
+
+- **云备份**按自己的时间表过期。由人添加 `--now --purge-backups` 可让它们更早删除：删除在账户的[延迟销毁](/zh/docs/backup-restore-retention#delayed-destruction)期限结束时开始，默认为 7 天后。延迟为 0 时立即开始。
+- **配置条目。** 被删除的应用或分叉的配置条目会连同可打开其备份的磁盘密钥一起保留，直到被清除，例如使用 `rdc repo admin archive purge <name>`。使用 `--now` 之后，该命令还会说明如何一并擦除密钥。
+- **迁移后的旧磁盘。** `rdc repo migrate` 会将旧磁盘在旧机器上保留至少 7 天，使用 `--keep-source` 时则保留到有人将其删除为止。`rdc repo deleted list` 会列出所有被保留的磁盘，以及各自最早的移除时间。
+- **移到一旁保留的副本。** 被推送或拉取[移到一旁保留](/zh/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer)的副本会一直保留，直到有人将其删除。
 
 其他机器上的副本、其他目的地的备份以及导出文件，仍由客户自行移除。
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ja
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # マシン間のコピー
@@ -89,7 +89,7 @@ rdc repo list --machine server-1
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-移行は2段階で転送します。リポジトリが稼働している間の一括コピーと、差分のための短い停止です。リポジトリを移動するため、完了後に移行元のイメージは削除されます。残すには`--keep-source`を渡します。プッシュは、移行元に何も手を加えません。
+移行は2段階で転送します。リポジトリが稼働している間の一括コピーと、差分のための短い停止です。リポジトリを移動するため、完了後に移行元のマシンでは何も実行されません。そのディスクは少なくとも7日間そこに保持され、`--keep-source`を渡した場合は、人が削除するまで保持されます。[古いディスク](/ja/docs/repositories-migrate#the-old-disk)を参照してください。プッシュは、移行元に何も手を加えません。
 
 | オプション | 効果 |
 |--------|--------|

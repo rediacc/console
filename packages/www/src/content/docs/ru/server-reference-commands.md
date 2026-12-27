@@ -8,8 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: ru
-sourceHash: "ecd5150168eeeb3d"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Справочник по серверу: команды
@@ -27,7 +27,8 @@ sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
 | Остановка (`down()`) | `rdc repo down my-app` |
 | Форк (готов за секунды при любом размере) | `rdc repo fork my-app --tag {tag}` |
 | Рост во время работы | `rdc repo expand my-app --size 4G` |
-| Удаление со всеми данными | `rdc repo delete my-app` |
+| Удаление, диск хранится не менее 7 дней | `rdc repo delete my-app` |
+| Вернуть удалённое приложение | `rdc repo undelete my-app` |
 
 ## Compose и Docker
 

@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: el
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Αναφορά διακομιστή: εντολές
@@ -26,7 +27,8 @@ sourceHash: "ecd5150168eeeb3d"
 | Διακοπή (`down()`) | `rdc repo down my-app` |
 | Fork (έτοιμο σε δευτερόλεπτα, όποιο κι αν είναι το μέγεθος) | `rdc repo fork my-app --tag {tag}` |
 | Μεγέθυνση σε λειτουργία | `rdc repo expand my-app --size 4G` |
-| Διαγραφή με όλα τα δεδομένα | `rdc repo delete my-app` |
+| Διαγραφή, με τον δίσκο να διατηρείται για τουλάχιστον 7 ημέρες | `rdc repo delete my-app` |
+| Επαναφορά μιας διαγραμμένης εφαρμογής | `rdc repo undelete my-app` |
 
 ## Compose και Docker
 

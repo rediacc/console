@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sl
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Kopije med stroji
@@ -89,7 +89,7 @@ Kopija se prikaže pod svojim imenom. Druga vrstica s surovim GUID je ohranjena 
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-Selitev prenaša v dveh fazah: množično kopiranje, medtem ko repozitorij teče, in kratka ustavitev za razlike. Repozitorij premakne, zato se izvorne slike potem izbrišejo. Če jih želite ohraniti, podajte `--keep-source`. Potiskanje vira ne spremeni.
+Selitev prenaša v dveh fazah: množično kopiranje, medtem ko repozitorij teče, in kratka ustavitev za razlike. Repozitorij premakne: na starem stroju potem nič več ne teče. Njegov disk se tam hrani vsaj 7 dni, z `--keep-source` pa, dokler ga oseba ne izbriše. Glejte [stari disk](/sl/docs/repositories-migrate#the-old-disk). Potiskanje vira ne spremeni.
 
 | Možnost | Učinek |
 |--------|--------|

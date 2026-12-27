@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: fr
-sourceHash: "06f76ceeee616d81"
-sourceCommit: "bbb25e931145d48e56ff90f5c1510e65aa8847a5"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Dépôts
@@ -98,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-La suppression détruit le dépôt et ses données et est irréversible. L'entrée de configuration d'un fork est archivée et peut être restaurée avec `rdc repo admin archive restore`. Pour un dépôt grand, `--archive-config` archive aussi l'entrée. Ajoutez `--dry-run` pour prévisualiser, ou `--purge-backups` pour que ses sauvegardes cloud soient supprimées après le délai de [destruction différée](/fr/docs/backup-restore-retention#delayed-destruction), 7 jours par défaut, au lieu de les laisser expirer.
+Une application est arrêtée, et sa machine conserve le disque au moins 7 jours. Jusque-là, elle peut être rétablie avec ses données, ses secrets et ses sauvegardes cloud :
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Un fork est supprimé immédiatement, et ses données ne peuvent pas être rétablies. Une personne peut aussi supprimer une application immédiatement, avec `--now` dans un terminal. Un agent IA ne le peut pas.
+
+Ajoutez `--dry-run` pour prévisualiser. Avec `--now`, ajoutez `--purge-backups` pour que ses sauvegardes cloud soient supprimées après le délai de [destruction différée](/fr/docs/backup-restore-retention#delayed-destruction), 7 jours par défaut, au lieu de les laisser expirer.
 
 ## Voir aussi
 

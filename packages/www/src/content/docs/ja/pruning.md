@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: ja
-sourceHash: "a63464e9e3a3cc7c"
-sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # プルーニング
@@ -87,7 +87,7 @@ rdc config prune --refs-only
 - **複数のconfig。** どちらのフラグも、コンピューター上のすべてのconfigファイルを読み取るため、`production.json`にあるリポジトリは、`staging.json`に対するプルーニングでも残ります。古いconfigは、この保護を失います。
 - **アーカイブされたエントリ。** `--archive-config`で削除されたリポジトリは、`rdc repo admin archive restore <guid>`でリストアできます。90日が過ぎると、両方のプルーニングコマンドがエントリを削除します。ただし、そのエントリがディスク鍵の唯一のコピーを持つ場合は除きます。そのようなエントリが削除されるのは、人が`rdc repo admin archive purge <guid>`で完全に削除したときだけです。
 - **イメージの猶予期間。** `--force`を指定しない限り、どちらのフラグも、アーカイブされたリポジトリのイメージを7日間マシンに残します。`--grace-days`が`defaults.pruneGraceDays`より優先され、それが7より優先されます。既定値は、`rdc config field set --pointer /defaults/pruneGraceDays --new 14`で設定します。90日が短くなることはありません。コンピューターとマシンの時計がずれている場合は、早いほうの時刻が使われます。
-- **マシン全体とデータストア全体。** `rdc machine deprovision`と`rdc datastore delete`は、中にあるイメージのうち現在のconfigに名前がないものがある間や、イメージを一覧表示できない場合は拒否されます。`--force`でもこれは変わりません。なくなった、または応答しなくなったマシンは、`rdc machine remove`でconfigから外します。このコマンドは何も破棄しません。
+- **マシン全体とデータストア全体。** `rdc machine deprovision`と`rdc datastore delete`は、中にあるイメージのうち現在のconfigに名前がないものがある間や、削除されたアプリがまだそこに保持されている間、またはイメージを一覧表示できない場合は拒否されます。`--force`でもこれは変わりません。なくなった、または応答しなくなったマシンは、`rdc machine remove`でconfigから外します。このコマンドは何も破棄しません。
 
 ## 関連ページ
 

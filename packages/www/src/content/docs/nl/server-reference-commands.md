@@ -8,7 +8,8 @@ tags:
 subcategory: architecture
 order: 3.1
 language: nl
-sourceHash: "ecd5150168eeeb3d"
+sourceHash: "d732fc8522eecb7b"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Serverreferentie: opdrachten
@@ -26,7 +27,8 @@ Voor elke servertaak is er een `rdc`-opdracht die vanaf het werkstation draait, 
 | Stoppen (`down()`) | `rdc repo down my-app` |
 | Forken (binnen seconden klaar, ongeacht de grootte) | `rdc repo fork my-app --tag {tag}` |
 | Vergroten terwijl hij draait | `rdc repo expand my-app --size 4G` |
-| Verwijderen met alle gegevens | `rdc repo delete my-app` |
+| Verwijderen, waarbij de schijf minstens 7 dagen wordt bewaard | `rdc repo delete my-app` |
+| Een verwijderde app terughalen | `rdc repo undelete my-app` |
 
 ## Compose en Docker
 

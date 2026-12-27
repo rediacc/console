@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: ko
-sourceHash: "fa1b9cafb8e41b8a"
-sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 백업 보존과 스토리지
@@ -52,7 +52,7 @@ rdc backup retention clear my-app
 
 | 삭제한 대상 | 해당 클라우드 백업 |
 |---------|-------------------|
-| 앱 | [삭제 지연](#delayed-destruction) 후에 가장 최신 스냅샷이 90일 동안 보관된 뒤 만료됩니다. `rdc repo delete my-app --purge-backups`를 사용하면 지연이 끝날 때 모두 삭제됩니다 |
+| 앱 | 머신이 디스크를 보관하는 동안(최소 7일)에는 그대로 남습니다. 그 기간과 [삭제 지연](#delayed-destruction) 후에 가장 최신 스냅샷이 90일 동안 보관된 뒤 만료됩니다. `rdc repo delete my-app --now --purge-backups`를 사용하면 지연이 끝날 때 모두 삭제됩니다 |
 | 포크 | 삭제할 때까지 남아 있으며 요금제 할당량에 포함됩니다 |
 
 삭제한 포크의 스냅샷은 해당 앱의 스냅샷과 함께 저장됩니다. 위에서처럼 사람이 하나씩 삭제합니다. `rdc backup purge my-app`은 삭제 지연이 끝날 때 그 앱의 모든 백업과 함께 이 스냅샷 전부를 한꺼번에 삭제합니다.

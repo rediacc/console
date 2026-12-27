@@ -8,7 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: sl
-sourceHash: "fa1b9cafb8e41b8a"
+sourceHash: "c50ad125a89c5353"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Hramba varnostnih kopij in prostor
@@ -51,7 +52,7 @@ Posamezen posnetek stanja izbrišete z `rdc backup snapshots delete my-app <snap
 
 | Izbrisano | Njegove varnostne kopije v oblaku |
 |---------|-------------------|
-| Aplikacija | Po [zakasnitvi brisanja](#delayed-destruction) se najnovejši posnetki stanja hranijo 90 dni, nato potečejo. Z `rdc repo delete my-app --purge-backups` se vsi izbrišejo, ko se zakasnitev izteče |
+| Aplikacija | Dokler njen stroj hrani disk, vsaj 7 dni, ostanejo, kakršne so. Po tem in po [zakasnitvi brisanja](#delayed-destruction) se najnovejši posnetki stanja hranijo 90 dni, nato potečejo. Z `rdc repo delete my-app --now --purge-backups` se vsi izbrišejo, ko se zakasnitev izteče |
 | Fork | Ostanejo in se štejejo v kvoto paketa, dokler niso izbrisane |
 
 Posnetki stanja izbrisanega forka so shranjeni skupaj s posnetki njegove aplikacije. Človek jih izbriše enega za drugim, kot je opisano zgoraj. `rdc backup purge my-app` izbriše vse skupaj, z vsemi varnostnimi kopijami aplikacije, ko se izteče zakasnitev brisanja.

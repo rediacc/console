@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: zh-Hant
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 機器對機器複製
@@ -89,7 +89,7 @@ rdc repo list --machine server-1
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-遷移分兩階段傳輸：儲存庫執行中先做大量複製，再短暫停止以傳送差異。遷移會移動儲存庫，因此事後會刪除來源映像檔。傳入 `--keep-source` 可保留。推送則不會動到來源。
+遷移分兩階段傳輸：儲存庫執行中先做大量複製，再短暫停止以傳送差異。遷移會移動儲存庫：事後舊機器上不會再執行任何東西。它的磁碟會在那裡保留至少 7 天，使用 `--keep-source` 時則保留到有人將它刪除為止。請參閱[舊磁碟](/zh-Hant/docs/repositories-migrate#the-old-disk)。推送則不會動到來源。
 
 | 選項 | 作用 |
 |--------|--------|

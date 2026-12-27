@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hu
-sourceHash: "0d31f759ed6a16b6"
-sourceCommit: "2f862d4996e8bf886c48d1cca4fb1194f1e7fbf7"
+sourceHash: "e8fe68936cf9a641"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Gépek közötti másolás
@@ -89,7 +89,7 @@ A másolat a saját neve alatt jelenik meg. A nyers GUID-ot mutató második sor
 rdc repo migrate my-app@server-1 --to server-2
 ```
 
-A költöztetés két fázisban visz át adatot: tömeges másolás, miközben az adattár fut, majd rövid leállás a különbség átviteléhez. Az adattár átköltözik, ezért a forrás lemezképei utána törlődnek. Megtartásukhoz adja meg a `--keep-source` kapcsolót. A küldés érintetlenül hagyja a forrást.
+A költöztetés két fázisban visz át adatot: tömeges másolás, miközben az adattár fut, majd rövid leállás a különbség átviteléhez. Az adattár átköltözik: utána a régi gépen semmi nem fut. A lemeze ott legalább 7 napig megmarad, a `--keep-source` kapcsolóval pedig addig, amíg egy ember nem törli. Lásd: [a régi lemez](/hu/docs/repositories-migrate#the-old-disk). A küldés érintetlenül hagyja a forrást.
 
 | Kapcsoló | Hatás |
 |--------|--------|

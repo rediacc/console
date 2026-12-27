@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ru
-sourceHash: "ee71dee22ddce784"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "01421373905c026d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Сервисы
@@ -84,12 +84,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` останавливает и форки. `up --all` запускает форки только с `--include-forks` и называет каждый пропущенный форк вместе с командой, которая его запускает.
+
 | Флаг | Описание |
 |---|---|
-| `--include-forks` | Включить форкнутые репозитории |
+| `--include-forks` | Только для `up`: запустить и форки |
 | `--dry-run` | Показать, что произойдёт |
-| `--parallel` | Выполнять операции параллельно |
-| `--concurrency <n>` | Максимум одновременных операций (по умолчанию 3) |
+| `--parallel` | Только для `up`: выполнять операции параллельно |
+| `--concurrency <n>` | Только для `up`: максимум одновременных операций (по умолчанию 3) |
 
 ## Секреты в compose
 

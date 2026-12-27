@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: it
-sourceHash: "7b8ccd6f83ee5671"
-sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Il California Consumer Privacy Act (CCPA) è una legge statale che attribuisce ai consumatori californiani diritti sui propri dati personali, tra cui il diritto di sapere quali dati vengono raccolti, il diritto di cancellarli e il diritto di opporsi alla loro vendita.
@@ -22,7 +22,7 @@ Il CCPA si concentra sui diritti dei consumatori relativi alle informazioni pers
 | Diritto CCPA | Requisito | Capacità di Rediacc |
 |-----------|-------------|-------------------|
 | Diritto di conoscere (1798.100) | Comunicare le categorie e le finalità dei dati raccolti | I log di audit tracciano tutte le operazioni sui dati. Self-hosted: la propria organizzazione mantiene piena visibilità sui dati presenti in ciascun repository. |
-| Diritto di cancellazione (1798.105) | Cancellare i dati personali del consumatore su richiesta | `rdc repo delete` cancella crittograficamente il repository cifrato. L'eliminazione di un fork rimuove le copie clonate. |
+| Diritto di cancellazione (1798.105) | Cancellare i dati personali del consumatore su richiesta | `rdc repo delete` arresta un'app e rimuove il suo volume cifrato dopo almeno 7 giorni. Per cancellarlo senza questa attesa, una persona aggiunge `--now` in un terminale. Un fork eliminato viene rimosso subito. [Cancellazione](/it/docs/legal-gdpr#erasure) elenca le copie che restano finché non vengono gestite. |
 | Diritto di opposizione (1798.120) | Non vendere né condividere le informazioni personali | I dati dei repository rimangono sui propri server. Rediacc li riceve solo come backup cifrati, se si usa il suo spazio di backup ospitato, e come ciò che leggono il servizio di comandi ospitato e la chat IA, se li si usa. Rediacc non vende informazioni personali. Il config store è cifrato sul client, quindi il suo server non può leggerlo. |
 | Sicurezza dei dati (1798.150) | Implementare misure di sicurezza adeguate | Cifratura AES-256 a riposo per ogni repository, isolamento di rete, accesso esclusivo via SSH, daemon Docker isolati, log di audit. Il config store è cifrato sul client. |
 

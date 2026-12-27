@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 12
 language: ko
-sourceHash: "a63464e9e3a3cc7c"
-sourceCommit: "ef975d74822133e39fbc895373b1091e5d4bf30c"
+sourceHash: "c377df4a50f5cf2d"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # 정리
@@ -87,7 +87,7 @@ rdc config prune --refs-only
 - **여러 구성.** 두 플래그 모두 컴퓨터의 모든 구성 파일을 읽으므로 `production.json`의 리포지터리는 `staging.json`에 대한 정리에서도 살아남습니다. 오래된 구성은 그 보호를 잃습니다.
 - **보관된 항목.** `--archive-config`로 제거한 리포지터리는 `rdc repo admin archive restore <guid>`로 복원할 수 있습니다. 90일이 지나면 두 정리 명령이 모두 항목을 삭제합니다. 단, 그 항목이 디스크 키의 유일한 사본을 가진 경우는 예외입니다. 이런 항목은 사람이 `rdc repo admin archive purge <guid>`로 영구 삭제할 때만 삭제됩니다.
 - **이미지의 유예 기간.** `--force`를 주지 않는 한, 두 플래그 모두 보관된 리포지터리의 이미지를 머신에 7일 동안 남겨 둡니다. `--grace-days`가 `defaults.pruneGraceDays`보다 우선하고, 이것이 7보다 우선합니다. 기본값은 `rdc config field set --pointer /defaults/pruneGraceDays --new 14`로 설정합니다. 90일은 줄어들지 않습니다. 컴퓨터와 머신의 시계가 다르면 더 이른 시각을 기준으로 합니다.
-- **머신 전체와 데이터스토어 전체.** `rdc machine deprovision`과 `rdc datastore delete`는 내부에 현재 구성에 이름이 없는 이미지가 있는 동안, 또는 이미지를 나열할 수 없을 때 거부됩니다. `--force`를 주어도 달라지지 않습니다. 사라졌거나 더 이상 응답하지 않는 머신은 `rdc machine remove`로 구성에서 제거하며, 이 명령은 아무것도 삭제하지 않습니다.
+- **머신 전체와 데이터스토어 전체.** `rdc machine deprovision`과 `rdc datastore delete`는 내부에 현재 구성에 이름이 없는 이미지가 있는 동안, 삭제된 앱이 아직 거기에 보관되어 있는 동안, 또는 이미지를 나열할 수 없을 때 거부됩니다. `--force`를 주어도 달라지지 않습니다. 사라졌거나 더 이상 응답하지 않는 머신은 `rdc machine remove`로 구성에서 제거하며, 이 명령은 아무것도 삭제하지 않습니다.
 
 ## 관련 문서
 

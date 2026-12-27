@@ -8,7 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: lt
-sourceHash: "06f76ceeee616d81"
+sourceHash: "3664bcfcbee99f05"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Saugyklos
@@ -97,7 +98,16 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-Ištrynimas sunaikina saugyklą ir jos duomenis, ir to atšaukti negalima. Atšakos konfigūracijos įrašas archyvuojamas, ir jį galima atkurti su `rdc repo admin archive restore`. Pagrindinės (grand) saugyklos įrašą taip pat archyvuoja `--archive-config`. Pridėkite `--dry-run`, kad pamatytumėte, kas būtų ištrinta, arba `--purge-backups`, kad jos debesijos atsarginės kopijos būtų ištrintos po [trynimo atidėjimo](/lt/docs/backup-restore-retention#delayed-destruction), kuris pagal numatytuosius nustatymus trunka 7 dienas, užuot laukus, kol baigsis jų galiojimas.
+Programa sustabdoma, o jos įrenginys diską saugo bent 7 dienas. Iki tol ją galima susigrąžinti su jos duomenimis, paslaptimis ir debesijos atsarginėmis kopijomis:
+
+```bash
+rdc repo deleted list
+rdc repo undelete my-app
+```
+
+Atšaka ištrinama iš karto, ir jos duomenų susigrąžinti negalima. Žmogus taip pat gali iš karto ištrinti programą, prie terminalo nurodęs `--now`. DI agentas to negali.
+
+Pridėkite `--dry-run`, kad pamatytumėte, kas būtų ištrinta. Su `--now` pridėkite `--purge-backups`, kad jos debesijos atsarginės kopijos būtų ištrintos po [trynimo atidėjimo](/lt/docs/backup-restore-retention#delayed-destruction), kuris pagal numatytuosius nustatymus trunka 7 dienas, užuot laukus, kol baigsis jų galiojimas.
 
 ## Susiję puslapiai
 

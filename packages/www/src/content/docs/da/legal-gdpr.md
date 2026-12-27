@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: da
-sourceHash: "4e6639f4d91efa43"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Databeskyttelsesforordningen (GDPR) regulerer, hvordan personoplysninger om personer i EU indsamles, behandles og opbevares. Fuld tekst: [Regulation (EU) 2016/679](https://gdpr-info.eu/).
@@ -19,7 +20,7 @@ Rediacc er selvhostet, så repositoryernes data bliver på kundens egne maskiner
 | Artikel | Krav | Mulighed i Rediacc |
 |---------|-------------|--------------------|
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), principper | Dataminimering, integritet, fortrolighed | Forks oprettes på den samme maskine uden netværksoverførsel. Hvert repository er krypteret i hvile med sin egen nøgle. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), sletning | Sletning af personoplysninger på anmodning | `rdc repo delete` fjerner et repository og dets data fra maskinen. Se Sletning nedenfor om sikkerhedskopier. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), sletning | Sletning af personoplysninger på anmodning | `rdc repo delete` stopper en app, og dens maskine fjerner disken efter mindst 7 dage, eller med det samme, når et menneske tilføjer `--now`. Se Sletning nedenfor. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), gennem design | Databeskyttelse gennem standardindstillinger | Kryptering er altid slået til. Repositories er isoleret fra hinanden. Konfigurationslageret krypteres på klienten. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), databehandler | Behandling hos tredjepart | Forks og kloner bliver på kundens maskiner. Sikkerhedskopier sendes til de destinationer, kunden vælger. Rediaccs hostede lager kører hos Cloudflare, et amerikansk selskab, og modtager dem krypteret. Rediacc er databehandler for det, som den hostede kommandotjeneste og AI-chatten læser. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), fortegnelser | Fortegnelse over behandlingsaktiviteter | Revisionsloggen dækker godkendelse, API-tokens, handlinger i konfigurationslageret, licensering og maskinhandlinger, med JSON-eksport fra portalens aktivitetsside. |
@@ -28,10 +29,16 @@ Rediacc er selvhostet, så repositoryernes data bliver på kundens egne maskiner
 
 ## Sletning
 
-`rdc repo delete` fjerner repositoryets volumen på maskinen. To ting består efter sletningen, medmindre de håndteres:
+En anmodning drejer sig normalt om én person. Slet den persons poster i selve appen. Kopier, der er lavet tidligere, indeholder dem stadig: forks, sikkerhedskopier og de diske, der er nævnt nedenfor.
 
-- **Sikkerhedskopier i skyen** udløber efter deres egen tidsplan. Tilføj `--purge-backups` for at få dem slettet tidligere: sletningen begynder, når den [ventetid før sletning](/da/docs/backup-restore-retention#delayed-destruction), der gælder for kontoen, udløber, som standard efter 7 dage. Med en ventetid på 0 begynder sletningen med det samme.
-- **Arkiverede konfigurationsposter.** En slettet forks konfigurationspost kan gendannes, indtil den fjernes permanent med `rdc repo admin archive purge <name>`, som også sletter dens disknøgle.
+`rdc repo delete` stopper en app, og dens maskine gemmer det krypterede volumen i mindst 7 dage, så en fejl kan fortrydes. For at slette en app uden denne ventetid kører et menneske `rdc repo delete <repo>@<machine> --now` ved en terminal. Den samme kommando afslutter ventetiden for en app, der allerede er slettet. En forks volumen fjernes med det samme.
+
+Følgende består efter volumenet, medmindre det håndteres:
+
+- **Sikkerhedskopier i skyen** udløber efter deres egen tidsplan. Et menneske tilføjer `--now --purge-backups` for at få dem slettet tidligere: sletningen begynder, når den [ventetid før sletning](/da/docs/backup-restore-retention#delayed-destruction), der gælder for kontoen, udløber, som standard efter 7 dage. Med en ventetid på 0 begynder sletningen med det samme.
+- **Konfigurationsposter.** Konfigurationsposten for en slettet app eller fork bliver liggende, med den disknøgle, der åbner dens sikkerhedskopier, indtil den fjernes permanent, for eksempel med `rdc repo admin archive purge <name>`. Efter `--now` viser kommandoen, hvordan nøglen også slettes.
+- **Gamle diske efter en flytning.** `rdc repo migrate` lader den gamle disk blive på den gamle maskine i mindst 7 dage, og med `--keep-source` indtil et menneske sletter den. `rdc repo deleted list` viser hver disk, der gemmes, med det tidligste tidspunkt for, hvornår den fjernes.
+- **Kopier, der blev lagt til side.** En kopi, som et push eller et pull har [lagt til side](/da/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), bliver liggende, indtil et menneske sletter den.
 
 Kopier på andre maskiner, sikkerhedskopier på andre destinationer og eksporter skal kunden selv fjerne.
 

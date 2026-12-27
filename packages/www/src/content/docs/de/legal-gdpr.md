@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 1
 language: de
-sourceHash: "4e6639f4d91efa43"
-sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
+sourceHash: "c498fe15196e0b7e"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 Die Datenschutz-Grundverordnung (DSGVO) regelt, wie personenbezogene Daten von Personen in der EU erhoben, verarbeitet und gespeichert werden. Volltext: [Verordnung (EU) 2016/679](https://gdpr-info.eu/).
@@ -20,7 +20,7 @@ Rediacc ist selbst gehostet, daher bleiben Repository-Daten auf den Maschinen de
 | Artikel | Anforderung | Rediacc-Fähigkeit |
 |---------|-------------|--------------------|
 | [Art. 5](https://gdpr-info.eu/art-5-gdpr/), Grundsätze | Datenminimierung, Integrität, Vertraulichkeit | Forks entstehen auf derselben Maschine ohne Netzwerkübertragung. Jedes Repository ist im Ruhezustand mit einem eigenen Schlüssel verschlüsselt. |
-| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), Löschung | Personenbezogene Daten auf Anfrage löschen | `rdc repo delete` entfernt ein Repository und seine Daten von der Maschine. Zu Backups siehe Löschung unten. |
+| [Art. 17](https://gdpr-info.eu/art-17-gdpr/), Löschung | Personenbezogene Daten auf Anfrage löschen | `rdc repo delete` stoppt eine App, und ihre Maschine entfernt den Datenträger nach mindestens 7 Tagen, oder sofort, wenn ein Mensch `--now` hinzufügt. Siehe Löschung unten. |
 | [Art. 25](https://gdpr-info.eu/art-25-gdpr/), Datenschutz durch Technikgestaltung | Datenschutzfreundliche Voreinstellungen | Die Verschlüsselung ist immer an. Repositories sind voneinander isoliert. Der Config-Store wird auf dem Client verschlüsselt. |
 | [Art. 28](https://gdpr-info.eu/art-28-gdpr/), Auftragsverarbeiter | Verarbeitung durch Dritte | Forks und Klone bleiben auf den Maschinen des Kunden. Backups gehen an Ziele, die der Kunde wählt; der gehostete Speicher von Rediacc läuft bei Cloudflare, einem US-Unternehmen, und empfängt sie verschlüsselt. Für das, was der gehostete Befehlsdienst und der KI-Chat lesen, ist Rediacc der Auftragsverarbeiter. |
 | [Art. 30](https://gdpr-info.eu/art-30-gdpr/), Verzeichnis | Verarbeitungsverzeichnis | Das Audit-Log deckt Authentifizierung, API-Token, Config-Store-Vorgänge, Lizenzierung und Maschinenvorgänge ab, mit JSON-Export von der Aktivitätsseite des Portals. |
@@ -29,10 +29,16 @@ Rediacc ist selbst gehostet, daher bleiben Repository-Daten auf den Maschinen de
 
 ## Löschung
 
-`rdc repo delete` entfernt das Repository-Volume auf der Maschine. Zwei Dinge überdauern es, wenn man sich nicht darum kümmert:
+Eine Anfrage betrifft meist eine einzelne Person. Löschen Sie die Datensätze dieser Person in der App selbst. Früher erstellte Kopien enthalten sie weiterhin: Forks, Backups und die unten aufgeführten Datenträger.
 
-- **Cloud-Backups** laufen nach ihrem eigenen Zeitplan ab. Mit `--purge-backups` lassen Sie sie früher löschen: Das Löschen beginnt, wenn die im Konto eingestellte Frist für die [verzögerte Zerstörung](/de/docs/backup-restore-retention#delayed-destruction) abgelaufen ist, standardmäßig nach 7 Tagen. Bei einer Frist von 0 beginnt es sofort.
-- **Archivierte Config-Einträge.** Der Config-Eintrag eines gelöschten Forks bleibt wiederherstellbar, bis er mit `rdc repo admin archive purge <name>` endgültig entfernt wird, samt seinem Datenträgerschlüssel.
+`rdc repo delete` stoppt eine App, und ihre Maschine behält das verschlüsselte Volume mindestens 7 Tage, damit sich ein Fehler rückgängig machen lässt. Um eine App ohne diese Wartezeit zu löschen, führt ein Mensch am Terminal `rdc repo delete <repo>@<machine> --now` aus. Derselbe Befehl beendet die Wartezeit einer App, die bereits gelöscht ist. Das Volume eines Forks wird sofort entfernt.
+
+Folgendes überdauert das Volume, wenn man sich nicht darum kümmert:
+
+- **Cloud-Backups** laufen nach ihrem eigenen Zeitplan ab. Mit `--now --purge-backups` lässt ein Mensch sie früher löschen: Das Löschen beginnt, wenn die im Konto eingestellte Frist für die [verzögerte Zerstörung](/de/docs/backup-restore-retention#delayed-destruction) abgelaufen ist, standardmäßig nach 7 Tagen. Bei einer Frist von 0 beginnt es sofort.
+- **Config-Einträge.** Der Config-Eintrag einer gelöschten App oder eines gelöschten Forks bleibt, samt dem Datenträgerschlüssel, der die zugehörigen Backups öffnet, bis er endgültig entfernt wird, zum Beispiel mit `rdc repo admin archive purge <name>`. Nach `--now` zeigt der Befehl, wie sich auch der Schlüssel löschen lässt.
+- **Alte Datenträger nach einem Umzug.** `rdc repo migrate` lässt den alten Datenträger mindestens 7 Tage auf der alten Maschine, und mit `--keep-source`, bis ein Mensch ihn löscht. `rdc repo deleted list` zeigt jeden aufbewahrten Datenträger mit dem frühesten Zeitpunkt seiner Entfernung.
+- **Beiseitegelegte Kopien.** Eine Kopie, die ein Push oder ein Pull [beiseitegelegt](/de/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) hat, bleibt, bis ein Mensch sie löscht.
 
 Kopien auf anderen Maschinen, Backups an anderen Zielen und Exporte muss weiterhin der Kunde entfernen.
 

@@ -7,7 +7,8 @@ tags:
 subcategory: regulations
 order: 4
 language: id
-sourceHash: "7b8ccd6f83ee5671"
+sourceHash: "813b8c341844a949"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 California Consumer Privacy Act (CCPA) adalah undang-undang negara bagian yang memberi konsumen California hak atas informasi pribadinya, termasuk hak untuk mengetahui data apa yang dikumpulkan, hak untuk menghapusnya, dan hak untuk menolak penjualannya.
@@ -21,7 +22,7 @@ CCPA berfokus pada hak konsumen atas informasi pribadi. Rediacc adalah alat yang
 | Hak CCPA | Persyaratan | Kemampuan Rediacc |
 |-----------|-------------|-------------------|
 | Hak untuk mengetahui (1798.100) | Mengungkapkan kategori dan tujuan data yang dikumpulkan | Log audit mencatat semua operasi data. Dijalankan di server sendiri: organisasi Anda tetap melihat sepenuhnya data apa yang ada di setiap repositori. |
-| Hak untuk menghapus (1798.105) | Menghapus informasi pribadi konsumen atas permintaan | `rdc repo delete` menghapus repositori terenkripsi secara kriptografis. Penghapusan fork menghilangkan salinan hasil kloning. |
+| Hak untuk menghapus (1798.105) | Menghapus informasi pribadi konsumen atas permintaan | `rdc repo delete` menghentikan aplikasi dan menghilangkan volume terenkripsinya setelah setidaknya 7 hari. Untuk menghapusnya tanpa masa tunggu ini, seseorang menambahkan `--now` di terminal. Fork yang dihapus langsung dihilangkan. [Penghapusan](/id/docs/legal-gdpr#erasure) menyebut salinan yang tetap ada sampai ditangani. |
 | Hak untuk menolak penjualan (1798.120) | Tidak menjual atau membagikan informasi pribadi | Data repositori tetap di server pelanggan. Rediacc hanya menerimanya sebagai cadangan terenkripsi, jika pelanggan memakai penyimpanan cadangan yang di-hosting Rediacc, dan sebagai apa yang dibaca layanan perintah yang di-hosting dan obrolan AI, jika pelanggan menggunakannya. Rediacc tidak menjual informasi pribadi. Penyimpanan konfigurasi dienkripsi di sisi klien, sehingga servernya tidak dapat membacanya. |
 | Keamanan data (1798.150) | Menerapkan langkah keamanan yang wajar | Enkripsi AES-256 per repositori saat disimpan, isolasi jaringan, akses hanya lewat SSH, daemon Docker yang terisolasi, pencatatan audit. Penyimpanan konfigurasi dienkripsi di sisi klien. |
 

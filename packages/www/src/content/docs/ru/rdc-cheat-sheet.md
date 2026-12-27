@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ru
-sourceHash: "bbf37c5a3d5103fd"
-sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
+sourceHash: "680d4ae26532d270"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Шпаргалка по CLI RDC
@@ -27,7 +27,8 @@ sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 | `rdc repo fork <repo> --tag <tag>` | Почти мгновенный форк, разделяющий неизменённые данные; `--up` запускает его |
 | `rdc repo promote <repo>:<tag>` | Перевести проверенный форк в рабочую среду |
 | `rdc repo resize <repo> --size <size>` | Изменить размер остановленного репозитория; `repo expand` увеличивает работающий |
-| `rdc repo delete <repo>` | Удалить репозиторий |
+| `rdc repo delete <repo>` | Удалить репозиторий. Диск приложения хранится не менее 7 дней |
+| `rdc repo undelete <repo>` | Вернуть удалённое приложение |
 
 ## Точные списки файлов для резервных копий
 
