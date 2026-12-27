@@ -84,6 +84,8 @@ export interface ExtraMachine {
 
 /** Options for executing a renet function against a machine or cluster. */
 export interface ExecuteOptions {
+  /** The name for messages, where `params.repository` is a GUID. */
+  label?: string;
   /** Function name to execute */
   functionName: string;
   /** Target machine name (must exist in the executor's config) */
@@ -256,6 +258,8 @@ export interface ExecuteOptions {
 export interface ExecuteResult {
   /** What had the app, when the call failed on that. */
   busyWith?: BusyWith;
+  /** The call ended in rdc before it went to the machine, so nothing was done there and the machine said nothing. */
+  neverSent?: true;
   /** Whether execution succeeded */
   success: boolean;
   /** Exit code from renet */

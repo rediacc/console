@@ -47,6 +47,7 @@ import {
   type LyingRepository,
   waysFor,
 } from './destroy-guard-words.js';
+import { deleteCommand, keyRef } from './exact-ref.js';
 import { strangersAmong } from './family-apart.js';
 import { type AnalyzeOptions, analyzePrune, machineClock } from './prune.js';
 import { type AsideCopy, describeCopy, putAsideCommand, readTransferState } from './put-aside.js';
@@ -472,7 +473,7 @@ async function refuseStrangers(machine: string, guids: readonly string[]): Promi
     ? []
     : strangers.map(({ name }) => ({
         description: t('services.destroyGuard.strangerDelete', { name }),
-        run: `rdc repo delete ${name}@${machine}`,
+        run: deleteCommand(keyRef(name), machine),
       }));
   throw stateMismatch(t('services.destroyGuard.strangers', { machine, repos: lines.join('; ') }), {
     details: lines,

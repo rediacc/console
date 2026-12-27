@@ -303,7 +303,7 @@ describe('repo delete: its job deleted the repository, its step did not run', ()
   const PLAN: Plan = [
     ['settleRepoDelete', { repo: 'shop', machine: 'm1', archiveConfig: true, purgeBackups: true }],
   ];
-  const COMMAND = 'rdc repo delete shop --archive-config --purge-backups';
+  const COMMAND = 'rdc repo delete shop:latest --archive-config --purge-backups';
 
   it('a new repository of the same name keeps its config entry and its cloud backups', async () => {
     await command(PLAN, true);
@@ -380,7 +380,9 @@ describe('repo delete: its job deleted the repository, its step did not run', ()
     w.answer = false;
     await command(now, true);
     await later();
-    expect(said()).toContain('rdc repo delete shop@m1 --now --archive-config --purge-backups');
+    expect(said()).toContain(
+      'rdc repo delete shop:latest@m1 --now --archive-config --purge-backups'
+    );
   });
 
   it('one that was to go at once: an AI hears that the step waits, and gets no command for it', async () => {
@@ -686,7 +688,7 @@ describe('a served command whose client goes on waiting by polls', () => {
     await start();
     await poll(new Date(Date.now() - minutes * 60_000), caller);
     expect(w.settled).toEqual([]);
-    expect(said()).toContain('rdc repo delete shop --purge-backups');
+    expect(said()).toContain('rdc repo delete shop:latest --purge-backups');
   });
 });
 

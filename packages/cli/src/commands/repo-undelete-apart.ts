@@ -4,6 +4,7 @@ import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext, setExitCode, yesGiven } from '../services/core/request-context.js';
 import { entryOf, listDeleted, sameGuid } from '../services/repo/deleted-week.js';
+import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
 import {
   type Apart,
   findApart,
@@ -48,7 +49,7 @@ function stepsFor({ name, guid, machine, isCopy, isKeptHere }: Apart, back: stri
     description: isCopy
       ? t('commands.repo.undelete.apartDelete', { name, there: machine })
       : t('commands.repo.undelete.wayBackDelete', { there: machine }),
-    run: `rdc repo delete ${name}@${machine}`,
+    run: deleteCommand(keyRef(name), machine),
   };
   const undelete = {
     description: t('commands.repo.undelete.wayBackUndelete', { machine: back }),

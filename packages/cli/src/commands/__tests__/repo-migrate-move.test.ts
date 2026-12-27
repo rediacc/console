@@ -157,6 +157,7 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
       functionName: string;
       machineName: string;
       params?: Record<string, unknown>;
+      label?: string;
     }) => {
       const { loadContextRepositories } = await import('../../services/executor/vault-inputs.js');
       h.passwords = (await loadContextRepositories()).credentials ?? {};
@@ -168,7 +169,7 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
       const { busyInAnswer } = await import('../../services/executor/busy.js');
       return {
         ...result,
-        busyWith: busyInAnswer(result, { machineName: req.machineName, params }),
+        busyWith: busyInAnswer(result, { machineName: req.machineName, params, label: req.label }),
       };
     },
   }),
@@ -240,11 +241,19 @@ import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { migrateRepo } from '../repo-migrate.js';
 
 const run = (options = {}) => migrateRepo('shop', { to: 'box2', yes: true, ...options });
+/** A step of the move goes out with the GUID, and the rest with the name. */
+const nameOfCall = (ref: unknown): unknown =>
+  ({ [APP]: 'shop', [FORK]: 'shop:test' })[String(ref)] ?? ref;
 const done = (...only: string[]) =>
   h.calls
     .filter(({ fn }) => only.length === 0 || only.includes(fn))
     .map(({ fn, machine, params }) =>
-      [fn.replace('repository_', ''), params.repository, params.firstCopyOnly && 'first', machine]
+      [
+        fn.replace('repository_', ''),
+        nameOfCall(params.repository),
+        params.firstCopyOnly && 'first',
+        machine,
+      ]
         .filter(Boolean)
         .join(' ')
     );

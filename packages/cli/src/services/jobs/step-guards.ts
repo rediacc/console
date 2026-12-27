@@ -22,6 +22,7 @@
 import { isAiAsking } from '../../utils/ai-asking.js';
 import { setExitCode } from '../core/request-context.js';
 import { nowCommand } from '../repo/deleted-refusal.js';
+import { deleteCommand, keyRef } from '../repo/exact-ref.js';
 import {
   datastoreHint,
   datastoreIdentity,
@@ -66,7 +67,9 @@ const GUARDS: Record<string, StepGuard> = {
       if (isNow && isAiAsking()) return undefined;
       const repo = str(p, 'repo');
       return [
-        isNow ? nowCommand(repo, optStr(p, 'machine') ?? machine) : `rdc repo delete ${repo}`,
+        isNow
+          ? nowCommand(keyRef(repo), optStr(p, 'machine') ?? machine)
+          : deleteCommand(keyRef(repo)),
         p.archiveConfig === true && '--archive-config',
         p.purgeBackups === true && '--purge-backups',
       ]

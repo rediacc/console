@@ -28,7 +28,9 @@ import {
   saysWeekUnknown,
   weekUnknown,
 } from '../services/repo/deleted-week.js';
+import { deleteCommand, exactRef, keyRef } from '../services/repo/exact-ref.js';
 import { configMachines, livesOn } from '../services/repo/kept-disks.js';
+import { machineWords } from '../services/repo/machine-words.js';
 import { olderDiskOf, saysOlderDisk, twoDisksAtDelete } from '../services/repo/two-disks.js';
 import { askUnfinished } from '../services/repo/unfinished-move.js';
 import { ERROR_CODES, type NextAction } from '../types/errors.js';
@@ -172,7 +174,7 @@ async function assertNotElsewhere({
         options: [
           {
             description: t('commands.repo.undelete.wayBackDelete', { there }),
-            run: `rdc repo delete ${repository}@${there}`,
+            run: deleteCommand(await exactRef(repository), there),
           },
         ],
       },
@@ -308,10 +310,6 @@ export async function noEndOfWeek(
   return stateMismatch(t('commands.repo.delete.noEndOfWeek', { repository, machine, found }));
 }
 
-/** Words of a machine for a sentence of rdc. They can name a delete at once, so an AI hears that there are some, no more. */
-export const machineWords = (words: string): string =>
-  isAiAsking() ? t('commands.repo.delete.wordsForPerson') : words;
-
 /** An answer of the machine as data: for an AI without the free text, but for the ports, which name nothing else. */
 export function answerFor(answer: object): object {
   if (!isAiAsking()) return answer;
@@ -342,7 +340,7 @@ export function sayKeptAside(repository: string, machine: string, answer: Delete
     outputService.warn(said ?? t('commands.repo.delete.keptProblem', { repository, machine }));
   }
   if (isPersonHere()) {
-    const command = nowCommand(repository, machine);
+    const command = nowCommand(keyRef(repository), machine);
     outputService.info(t('commands.repo.delete.keptRoomNow', { command }));
   }
 }
@@ -358,7 +356,9 @@ export function eraseKeyNext(
 ): Required<NextAction> {
   // By the GUID: a purge takes every tag of a bare name, and refuses when there is more than one.
   const purge = `rdc repo admin archive purge ${guid}`;
-  const run = archived ? purge : `rdc repo delete ${repository} --archive-config --yes && ${purge}`;
+  const run = archived
+    ? purge
+    : `${deleteCommand(keyRef(repository), undefined, '--archive-config --yes')} && ${purge}`;
   return {
     summary: t('commands.repo.delete.eraseKey', { repository }),
     options: [{ description: t('commands.repo.delete.eraseKeyRun'), run }],
@@ -381,7 +381,7 @@ function refusalGuidance(
     lines.push(t('commands.repo.delete.appStopped', { command: `rdc repo up ${repository}` }));
   }
   if (refusal.code === 'no_room_for_note' && isPersonHere()) {
-    const command = nowCommand(repository, machine);
+    const command = nowCommand(keyRef(repository), machine);
     lines.push(t('commands.repo.delete.noRoomForNote', { command }));
   }
   if (refusal.code === NOT_AS_EXPECTED || refusal.code === KEPT_AS_ANOTHER_NAME) {
@@ -403,7 +403,11 @@ export function failureFor(
   result: ExecuteResult
 ): Partial<ExecuteResult> & Pick<ExecuteResult, 'exitCode'> {
   if (!isAiAsking()) return result;
-  const error = t('commands.repo.delete.failedForAi', { repository, machine });
+  const error = t('commands.repo.delete.failedForAi', {
+    repository,
+    machine,
+    command: deleteCommand(keyRef(repository), machine),
+  });
   return { exitCode: result.exitCode, errorCode: result.errorCode, error };
 }
 
@@ -437,7 +441,10 @@ export function renderDeleteRefusal(
   const isAi = isAiAsking();
   // A code of a later renet has no sentence here: a person reads the machine's own words then.
   const unknown = isAi
-    ? t('commands.repo.delete.refusedForAi', { repository, machine, code: refusal.code })
+    ? t('commands.repo.delete.refusedForAi', {
+        ...{ repository, machine, code: refusal.code },
+        command: deleteCommand(keyRef(repository), machine),
+      })
     : message;
   const said = refusalSentence(refusal, repository, machine) ?? unknown;
   renderLocalExecutionFailure(

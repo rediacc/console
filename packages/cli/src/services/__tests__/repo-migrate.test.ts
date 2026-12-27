@@ -105,7 +105,8 @@ const DELETED: Record<string, object> = {
 };
 
 const FORK = '22222222-2222-4222-8222-222222222222';
-const guidOf = (name: string) => (name.endsWith(':test') ? FORK : h.GUID);
+/** A step of a move names the repository by its GUID, others by its name. */
+const guidOf = (ref: string) => (ref === FORK || ref.endsWith(':test') ? FORK : h.GUID);
 
 /** The answer of a call that a test has something to say about; undefined falls through to the plain ones. */
 function special({ functionName, machineName }: Req): object | undefined {

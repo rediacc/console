@@ -11,6 +11,7 @@ import { type ExecuteResult, getExecutor } from '../services/executor/executor-f
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import type { MachineConnectionLease } from '../services/machine/machine-connection.js';
+import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
 import { deployAllRepoKeys } from '../services/repo/repo-key-deployment.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
@@ -424,7 +425,7 @@ const PRE_PROMOTE_OLD_DAYS = 30;
 
 const prePromoteFields = (name: string) => ({
   pre_promote_age_days: prePromoteAgeDays(name) ?? null,
-  delete_command: `rdc repo delete ${name}`,
+  delete_command: deleteCommand(keyRef(name)),
 });
 
 /** Name what promotes have replaced long ago. An entry whose age nobody can tell is named as well. */

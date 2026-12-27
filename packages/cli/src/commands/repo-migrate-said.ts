@@ -16,6 +16,7 @@ import type {
 } from '../services/repo/deleted-contract.js';
 import { nowCommand } from '../services/repo/deleted-refusal.js';
 import { earliestEnd, readRefusal } from '../services/repo/deleted-week.js';
+import { exactRef } from '../services/repo/exact-ref.js';
 import { type Moving, placesOf, readMoveFailed, wordsOf } from '../services/repo/move.js';
 import { olderDiskNext, saysOlderDisk } from '../services/repo/two-disks.js';
 import type { NextAction } from '../types/errors.js';
@@ -110,12 +111,12 @@ function nextAtTarget(
 }
 
 /** The options after a refusal, by its code. `isAside`: the app runs nowhere. */
-function nextOf(
+async function nextOf(
   move: MoveOf,
   member: Moving,
   refusal: DeleteRefusal | undefined,
   isAside: boolean
-): NextAction {
+): Promise<NextAction> {
   const undelete = {
     description: t('commands.repo.migrate.next.undelete', { from: member.from }),
     run: `rdc repo undelete ${member.name}@${member.from}`,
@@ -127,7 +128,7 @@ function nextOf(
   const atTarget = refusal && nextAtTarget(move, member, refusal);
   if (atTarget) return atTarget;
   if (saysOlderDisk(refusal)) {
-    return olderDiskNext({ repository: member.name, machine: member.from }, again);
+    return olderDiskNext({ ref: await exactRef(member.name), machine: member.from }, again);
   }
   if (refusal?.code === 'unknown_family') {
     const names = (refusal.unknown ?? []).map(({ name, guid }) => `${name} (${guid})`).join(', ');
@@ -243,7 +244,7 @@ export async function moveFailed(
   const became = line ?? (isAside ? { source: 'aside' as const, family: [] } : undefined);
   const message = joined(wordsOf(result), stateAfter(member, refusal, became));
   return stateMismatch(message, {
-    next: nextOf(move, member, refusal, isAside),
+    next: await nextOf(move, member, refusal, isAside),
     data: {
       ...(refusal && { code: refusal.code, unknown: refusal.unknown ?? [] }),
       source: line?.source ?? null,
@@ -268,7 +269,10 @@ export function writtenAfterwards({ name, from, to }: Moving, words: string | nu
 }
 
 /** A deleted disk of the same app takes the one place that the source needs. */
-export function oldDiskHere({ name, from }: Moving, entry: DeletedEntry): CliExitError {
+export async function oldDiskHere(
+  { name, from }: Moving,
+  entry: DeletedEntry
+): Promise<CliExitError> {
   const { until } = entry;
   const when = until
     ? utcTime(earliestEnd({ until, earliestEnd: entry.earliestEnd ?? until }))
@@ -282,7 +286,7 @@ export function oldDiskHere({ name, from }: Moving, entry: DeletedEntry): CliExi
     : [
         {
           description: t('commands.repo.migrate.oldThereEnd', { to: from }),
-          run: nowCommand(name, from),
+          run: nowCommand(await exactRef(name), from),
         },
       ];
   return stateMismatch(t('commands.repo.migrate.oldHere', { name, from, when }), {

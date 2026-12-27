@@ -118,13 +118,17 @@ export const busyOptions = (by: BusyWith): CliExitErrorOptions => ({
 
 export const busyError = (by: BusyWith): CliExitError => busy(busyMessage(by), busyOptions(by));
 
+/** What a message calls the repository of a call. */
+const nameIn = ({ params, label }: Pick<ExecuteOptions, 'params' | 'label'>): string | undefined =>
+  label ?? (typeof params?.repository === 'string' ? params.repository : undefined);
+
 /** The other job of a refused start. Jobs of one repository meet only on the same one, so it is the one the command names. */
 export function busyWithJob(
   overlap: JobOverlap | undefined,
-  { machineName, params }: Pick<ExecuteOptions, 'machineName' | 'params'>
+  { machineName, params, label }: Pick<ExecuteOptions, 'machineName' | 'params' | 'label'>
 ): BusyWith {
   if (!overlap) return { machine: machineName };
-  const own = typeof params?.repository === 'string' ? params.repository : undefined;
+  const own = nameIn({ params, label });
   const isSame = overlap.repoGuid !== undefined && overlap.lockClass?.startsWith('repo-') === true;
   return {
     work: overlap.function ?? overlap.command,
@@ -142,7 +146,7 @@ const ENGINE =
 /** What has the app by the words of a call that failed on a lock, or undefined for every other failure. */
 export function busyInAnswer(
   result: Pick<ExecuteResult, 'success' | 'error' | 'stderr' | 'stdout'>,
-  { machineName, params }: Pick<ExecuteOptions, 'machineName' | 'params'>
+  { machineName, params, label }: Pick<ExecuteOptions, 'machineName' | 'params' | 'label'>
 ): BusyWith | undefined {
   if (result.success) return undefined;
   const found = [result.error, result.stderr, result.stdout]
@@ -158,7 +162,7 @@ export function busyInAnswer(
   return {
     // A job of rdc is a process `renet job run`, which does not say what it does.
     ...(work && work !== 'renet job run' ? { work } : {}),
-    app: typeof params?.repository === 'string' ? params.repository : guid,
+    app: nameIn({ params, label }) ?? guid,
     machine: machineName,
     ...(answer ? { said: answer.message } : {}),
     ...(since ? { since } : {}),

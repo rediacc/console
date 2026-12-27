@@ -12,6 +12,7 @@ import { outputService } from '../services/core/output.js';
 import { areNamesHidden } from '../services/core/request-context.js';
 import type { DeletedListAnswer } from '../services/repo/deleted-contract.js';
 import { entryOf, listDeleted, sameGuid } from '../services/repo/deleted-week.js';
+import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
 import { machineOf } from '../services/repo/machine-of.js';
 import { notWhereExpected } from '../services/repo/not-where-expected.js';
 import type { NextAction } from '../types/errors.js';
@@ -79,7 +80,7 @@ async function withoutNote(
   if (lives === true) {
     const endThisOne = {
       description: t('commands.repo.list.elsewhere.endThisOne', about),
-      run: `rdc repo delete ${name}@${machine}`,
+      run: deleteCommand(await exactRef(name), machine),
     };
     return {
       message: t('commands.repo.list.elsewhere.onBoth', about),

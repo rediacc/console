@@ -11,7 +11,9 @@
 import { type ArchiveReason, archivedRecordOf } from '@rediacc/shared/config-slices';
 import type { RepoLineageRecord } from '@rediacc/shared/policy';
 import { RESERVED_TAG } from '@rediacc/shared/ref';
+import { ERROR_CODES, type NextAction } from '../../types/errors.js';
 import type { ArchivedRepository, RepositoryConfig } from '../../types/index.js';
+import { ambiguous, CliExitError, notFound, stateMismatch } from '../../utils/cli-exit-error.js';
 import { parseRepoRef, RESERVED_GRAND_TAG } from '../../utils/config-schema.js';
 import { grandTagFor, isForkConfig } from './grand-tag.js';
 
@@ -24,19 +26,35 @@ export interface RepoCandidate {
   guid: string;
 }
 
+/** The command that was typed, with the name of one candidate. Undefined where it could not take that one. */
+export type CommandFor = (candidate: RepoCandidate) => string | undefined;
+
+const nextFor = (
+  candidates: readonly RepoCandidate[],
+  again?: CommandFor
+): { next?: NextAction } => {
+  const options = candidates.flatMap((one) => {
+    const run = again?.(one);
+    return run === undefined ? [] : [{ description: `${one.key} (${one.kind})`, run }];
+  });
+  return options.length === 0 ? {} : { next: { summary: 'Name the one that is meant:', options } };
+};
+
 /**
  * Thrown when a bare ref matches more than one config key (e.g. grand +
  * fork share the base name). Destructive commands surface this to force the
  * operator to supply an explicit `<name>:<tag>`.
  */
-export class AmbiguousRepoTargetError extends Error {
+export class AmbiguousRepoTargetError extends CliExitError {
   candidates: RepoCandidate[];
-  constructor(ref: string, candidates: RepoCandidate[]) {
+  constructor(ref: string, candidates: RepoCandidate[], again?: CommandFor) {
     const lines = candidates
       .map((c) => `  - ${c.key}  (${c.kind}; guid=${c.guid.slice(0, 8)})`)
       .join('\n');
     super(
-      `"${ref}" is ambiguous, because multiple repositories share this base name:\n${lines}\nRe-run with an explicit <name>:<tag> ref to target one.`
+      ERROR_CODES.AMBIGUOUS,
+      `"${ref}" is ambiguous, because multiple repositories share this base name:\n${lines}\nRe-run with an explicit <name>:<tag> ref to target one.`,
+      nextFor(candidates, again)
     );
     this.name = 'AmbiguousRepoTargetError';
     this.candidates = candidates;
@@ -201,7 +219,7 @@ export function assertNoCredentialCollision(
     if (otherKey === key) continue;
     if (other.repositoryGuid !== config.repositoryGuid) continue;
     if (!other.credential || other.credential === config.credential) continue;
-    throw new Error(
+    throw stateMismatch(
       `Cannot register "${key}": it reuses the repositoryGuid of "${otherKey}" ` +
         `(${config.repositoryGuid}) under a different credential. Credentials are ` +
         `keyed by GUID, so one of the two repositories would become unmountable. ` +
@@ -222,7 +240,8 @@ export function assertRestoredForkKeyIsExplicit(
   if (!isForkConfig(archived)) return;
   const { name: base, tag } = parseRepoRef(restoredName);
   if (!restoredName.includes(':') || tag === RESERVED_GRAND_TAG) {
-    throw new Error(
+    throw new CliExitError(
+      ERROR_CODES.VALIDATION_ERROR,
       `Cannot restore fork "${archived.name}" under "${restoredName}". Forks must use an explicit non-"latest" tag (e.g. "${base}:restored"). Pass --new-name <name>:<tag>.`
     );
   }
@@ -235,29 +254,33 @@ export function assertRestoredForkKeyIsExplicit(
 export function resolveDestructiveTargetFromRepos(
   repos: Record<string, RepositoryConfig>,
   repoRef: string,
-  grandTags: Readonly<Record<string, string>> = {}
+  grandTags: Readonly<Record<string, string>> = {},
+  again?: CommandFor
 ): { key: string; config: RepositoryConfig } {
   const isBare = grandRefBase(repoRef) !== undefined;
   const baseName = parseRepoRef(repoRef).name;
   const candidates = collectCandidates(repos, baseName);
 
   if (isBare && candidates.length > 1) {
-    throw new AmbiguousRepoTargetError(repoRef, candidates);
+    throw new AmbiguousRepoTargetError(repoRef, candidates, again);
   }
 
   const resolvedKey = resolveRepoKey(repos, repoRef, grandTags);
   if (!resolvedKey) {
     if (isBare && candidates.length === 1) {
-      throw new Error(
-        `Repository "${repoRef}" not found. Did you mean "${candidates[0].key}"? Re-run with the ref ${candidates[0].key}.`
+      throw notFound(
+        `Repository "${repoRef}" not found. Did you mean "${candidates[0].key}"? Re-run with the ref ${candidates[0].key}.`,
+        nextFor(candidates, again)
       );
     }
-    throw new Error(`Repository "${repoRef}" not found in context`);
+    throw notFound(`Repository "${repoRef}" not found in context`);
   }
 
   const resolved = repos[resolvedKey];
   if (isForkNotLive(repos, baseName, resolvedKey, isBare)) {
-    throw new ForkUnderBareRefError(repoRef, resolvedKey, grandKeyOf(repos, resolved));
+    const fork = candidates.filter(({ key }) => key === resolvedKey);
+    const grand = grandKeyOf(repos, resolved);
+    throw ambiguous(forkUnderBareRef(repoRef, resolvedKey, grand), nextFor(fork, again));
   }
   return { key: resolvedKey, config: resolved };
 }
@@ -283,6 +306,25 @@ export function resolveLiveGrandKey(
     return undefined;
   }
   return key;
+}
+
+/**
+ * How a printed command names `name`: bare where {@link resolveDestructiveTargetFromRepos} takes it so, else by its key. Undefined
+ * for one that is not in the config.
+ */
+export function printableRef(
+  repos: Record<string, RepositoryConfig>,
+  name: string,
+  grandTags: Readonly<Record<string, string>> = {}
+): string | undefined {
+  const key = resolveRepoKey(repos, name, grandTags);
+  if (key === undefined) return undefined;
+  const bare = parseRepoRef(key).name;
+  try {
+    return resolveDestructiveTargetFromRepos(repos, bare, grandTags).key === key ? bare : key;
+  } catch {
+    return key;
+  }
 }
 
 /** The one definition both verbs share: a bare name that landed on a fork that is no restored record is no live grand. */
@@ -324,16 +366,10 @@ function grandKeyOf(
 }
 
 /**
- * Thrown when a bare ref resolves to a single record that is a fork of a
- * grand registered elsewhere in the config: a bare name means the grand, so
+ * A bare ref that resolves to a single record, a fork of a grand registered elsewhere in the config: a bare name means the grand, so
  * a destructive command refuses to guess the fork (#495) and names it.
  */
-class ForkUnderBareRefError extends Error {
-  constructor(ref: string, forkKey: string, grandKey: string | undefined) {
-    const grand = grandKey ? `the grand registered as "${grandKey}"` : 'a grand not in this config';
-    super(
-      `"${ref}" resolves to "${forkKey}", a fork of ${grand}; a bare name targets a grand. Re-run with the explicit ref ${forkKey} to target the fork.`
-    );
-    this.name = 'ForkUnderBareRefError';
-  }
+function forkUnderBareRef(ref: string, forkKey: string, grandKey: string | undefined): string {
+  const grand = grandKey ? `the grand registered as "${grandKey}"` : 'a grand not in this config';
+  return `"${ref}" resolves to "${forkKey}", a fork of ${grand}; a bare name targets a grand. Re-run with the explicit ref ${forkKey} to target the fork.`;
 }

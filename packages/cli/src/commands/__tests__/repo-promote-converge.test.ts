@@ -264,9 +264,10 @@ describe('repo promote after a config save failure', () => {
     cfg.keep.mockResolvedValue(`${PLANNED}-2`);
     await run();
     const said = cfg.info.mock.calls.map(([line]) => String(line));
-    for (const key of ['backupInfo', 'revertHint']) {
-      expect(said).toContain(`commands.repo.promote.${key}:{"backup":"${PLANNED}-2"}`);
-    }
+    expect(said).toContain(`commands.repo.promote.backupInfo:{"backup":"${PLANNED}-2"}`);
+    expect(said).toContain(
+      `commands.repo.promote.revertHint:{"command":"rdc repo promote ${PLANNED}-2"}`
+    );
     expect(sent()[1].kept_as).toBe(`${PLANNED}-2`);
   });
 });

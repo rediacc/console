@@ -474,7 +474,7 @@ async function handlePolicySet(
   const forkSettings = addForkParams(target, options);
   addSizeParams(target.params, options);
   // A fork that lost its mark on the machine gets it back here, without being started.
-  addLineage(target, options.lineage);
+  await addLineage(target, options.lineage);
   await confirmFork(target.repo, options.lineage);
 
   if (hasSizeFlags(options) || forkSettings || !wantsLimits) {

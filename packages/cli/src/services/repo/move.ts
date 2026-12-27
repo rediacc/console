@@ -30,6 +30,7 @@ import {
   sameGuid,
   saysWeekUnknown,
 } from './deleted-week.js';
+import { type Fault, faultIn, faultOf, NOT_UNDERSTOOD } from './machine-words.js';
 import { olderDiskOf } from './two-disks.js';
 
 /** One app of a move: what goes together, from where to where. `name` is its key in the config. */
@@ -129,13 +130,15 @@ export function readMoveFailed(
 
 const callSource = (
   functionName: 'repository_move_finish' | 'repository_move_confirm' | 'repository_move_abandon',
-  { name, from, to, datastore, debug }: Moving
+  { guid, name, from, to, datastore, debug }: Moving
 ): Promise<ExecuteResult> =>
   getExecutor().execute({
     functionName,
     machineName: from,
     ...(datastore !== undefined && { datastore }),
-    params: { repository: name, ...(functionName !== 'repository_move_confirm' && { to }) },
+    // By its GUID: no other one can be meant, and the config need not have it live.
+    params: { repository: guid, ...(functionName !== 'repository_move_confirm' && { to }) },
+    label: name,
     captureOutput: true,
     // The answer decides what comes next, so `--background` leaves it attached.
     probe: true,
@@ -192,19 +195,26 @@ export const wordsOf = (result: ExecuteResult): string =>
  * - `waiting`: a copy that cannot start.
  * - `nothing`: neither.
  */
-export type TargetSays = { is: 'lives' | 'waiting' | 'nothing' } | { is: 'silent'; reason: string };
+export type TargetSays =
+  { is: 'lives' | 'waiting' | 'nothing' } | { is: 'silent'; reason: string; fault: Fault };
+
+const silentBy = (error: unknown): TargetSays => ({
+  is: 'silent',
+  reason: error instanceof Error ? error.message : String(error),
+  fault: faultIn(error),
+});
 
 export async function askTarget(machine: string, guid: string): Promise<TargetSays> {
   let list: DeletedListAnswer;
   try {
     list = await listDeleted(machine, { repository: guid });
   } catch (error) {
-    return { is: 'silent', reason: error instanceof Error ? error.message : String(error) };
+    return silentBy(error);
   }
   if (list.lives === true) return { is: 'lives' };
   if (list.arriving?.some((copy) => sameGuid(copy.guid, guid))) return { is: 'waiting' };
   if (list.lives === false && list.error === null) return { is: 'nothing' };
-  return { is: 'silent', reason: list.error ?? t('services.move.noWord') };
+  return { is: 'silent', reason: list.error ?? t('services.move.noWord'), fault: NOT_UNDERSTOOD };
 }
 
 /**
@@ -220,18 +230,23 @@ export async function dropArriving(
     result = await getExecutor().execute({
       functionName: 'repository_arriving_drop',
       machineName: machine,
-      params: { repository: name },
+      // The config can have it in the archive alone, and then nothing turns the name into the GUID.
+      params: { repository: guid },
+      label: name,
       captureOutput: true,
       probe: true,
       debug,
     });
   } catch (error) {
-    return { is: 'silent', reason: error instanceof Error ? error.message : String(error) };
+    return silentBy(error);
   }
   const said = objectsIn(result.stdout).find(
     (o) => sameGuid(o.guid, guid) && typeof o.dropped === 'boolean' && typeof o.lives === 'boolean'
   ) as ArrivingDropAnswer | undefined;
-  if (!result.success || !said) return { is: 'silent', reason: wordsOf(result) };
+  if (!result.success || !said) {
+    const fault = faultOf(result, readRefusal(result)?.code);
+    return { is: 'silent', reason: wordsOf(result), fault };
+  }
   return { is: said.lives ? 'lives' : 'nothing' };
 }
 

@@ -8,6 +8,7 @@ import { outputService } from '../services/core/output.js';
 import type { DeletedEntry } from '../services/repo/deleted-contract.js';
 import { nowCommand } from '../services/repo/deleted-refusal.js';
 import { earliestEnd, entryOf } from '../services/repo/deleted-week.js';
+import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
 import { askSource, listForMove, type Moving, type SourceSays } from '../services/repo/move.js';
 import { olderDiskOf, twoDisks } from '../services/repo/two-disks.js';
 import { askUnfinished, type Unfinished } from '../services/repo/unfinished-move.js';
@@ -20,19 +21,19 @@ import { movedElsewhere, oldDiskHere, writtenAfterwards } from './repo-migrate-s
 const bare = (repoKey: string): string => repoKey.replace(/:latest$/, '');
 
 /** Two ways on from an old disk at the target: take that one back, or give it up and move again. */
-function oldDiskThere(
+async function oldDiskThere(
   repoKey: string,
   from: string,
   to: string,
   until: string | null
-): CliExitError {
+): Promise<CliExitError> {
   const name = bare(repoKey);
+  const ref = await exactRef(repoKey);
   const when = until ?? t('commands.repo.admin.archive.purge.noEnd');
   const takeBack = [
     {
       description: t('commands.repo.migrate.oldThereDelete', { from }),
-      // The whole name: with a live fork beside it, a delete of the bare one is refused.
-      run: `rdc repo delete ${repoKey}@${from}`,
+      run: deleteCommand(ref, from),
     },
     {
       description: t('commands.repo.migrate.oldThereUndelete', { to }),
@@ -41,7 +42,7 @@ function oldDiskThere(
   ];
   const giveUp = isAiAsking()
     ? []
-    : [{ description: t('commands.repo.migrate.oldThereEnd', { to }), run: nowCommand(name, to) }];
+    : [{ description: t('commands.repo.migrate.oldThereEnd', { to }), run: nowCommand(ref, to) }];
   return stateMismatch(t('commands.repo.migrate.oldThere', { name, to, when }), {
     next: { summary: t('commands.repo.migrate.oldThereNext'), options: [...takeBack, ...giveUp] },
   });
@@ -78,7 +79,7 @@ async function assertRoomThere({ guid, name, from, to, debug }: Moving): Promise
   if (entry && leftByMoveTo(from, entry)) return;
   if (entry) {
     const { until } = entry;
-    throw oldDiskThere(
+    throw await oldDiskThere(
       name,
       from,
       to,
@@ -91,7 +92,7 @@ async function assertRoomThere({ guid, name, from, to, debug }: Moving): Promise
 }
 
 /** The reason why the move of `member` cannot go on, or undefined. */
-function stopOf(member: Moving, says: SourceSays): CliExitError | undefined {
+async function stopOf(member: Moving, says: SourceSays): Promise<CliExitError | undefined> {
   const { name, from, to } = member;
   const unknown = (reason: string) =>
     stateMismatch(t('commands.repo.migrate.sourceUnknown', { name, from, to, reason }));
@@ -99,12 +100,12 @@ function stopOf(member: Moving, says: SourceSays): CliExitError | undefined {
     case 'here':
       return undefined;
     case 'both':
-      return twoDisks({ repository: name, machine: from }, says.entry, {
+      return twoDisks({ repository: name, ref: await exactRef(name), machine: from }, says.entry, {
         description: t('commands.repo.migrate.next.again'),
         run: `rdc repo migrate ${name.split(':')[0]} --to ${to}`,
       });
     case 'deleted':
-      return oldDiskHere(member, says.entry);
+      return await oldDiskHere(member, says.entry);
     case 'gone':
       return unknown(t('commands.repo.migrate.sourceGone'));
     case 'unknown':
@@ -123,7 +124,7 @@ export async function howFar(members: readonly Moving[]): Promise<SourceSays[]> 
   const said: SourceSays[] = [];
   for (const member of members) {
     const says = await askSource(member);
-    const stop = stopOf(member, says);
+    const stop = await stopOf(member, says);
     if (stop) throw stop;
     if (says.is === 'here') await assertRoomThere(member);
     said.push(says);

@@ -26,6 +26,7 @@ import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { RESTORE_TEST_PREFIX } from '../services/executor/repo-license-context.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
+import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertResourceName, compositeKey } from '../utils/config-schema.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
@@ -132,7 +133,11 @@ async function deleteCopy(
     return 'deleted';
   }
   outputService.warn(
-    t('commands.backup.verify.restoreTestCleanupFailed', { copy: name, machine: machineName })
+    t('commands.backup.verify.restoreTestCleanupFailed', {
+      copy: name,
+      machine: machineName,
+      command: deleteCommand(await exactRef(name)),
+    })
   );
   setExitCode(1);
   return 'failed';

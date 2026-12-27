@@ -45,7 +45,7 @@ Both machines need a version of Rediacc that knows this move. When one has an ol
 
 <!-- proof: old-disk-kept, two-disks -->
 
-The old machine keeps the disk of each app for at least 7 days after its start on the new machine, and longer when its last backup is not old enough. Nothing starts from it. `rdc repo deleted list` shows it with its end. With `--keep-source` it stays until a person deletes it, at a terminal: `rdc repo delete my-app@server-1 --now`.
+The old machine keeps the disk of each app for at least 7 days after its start on the new machine. The disk stays longer when the old machine is switched off in between, because only the hours that it runs count. Nothing starts from it. `rdc repo deleted list` shows it with its end. With `--keep-source` it stays until a person deletes it, at a terminal: `rdc repo delete my-app@server-1 --now`.
 
 To move the app back with everything that was written since, use the same command the other way round. That is possible at once. While the old disk is there, only the differences travel:
 
@@ -55,12 +55,14 @@ rdc repo migrate my-app --to server-1
 
 The old disk is only read for that. It keeps its own end, so the old machine then has two disks of the app: the one in use, and the older one. `rdc repo deleted list` names both. A person at a terminal deletes the older one with `rdc repo delete my-app@server-1 --old-disk`. Until then the app cannot be deleted or moved away again.
 
-To take the old disk as it is, without what was written since, delete the app on the new machine first, so that two of it never take new data, and then bring back the old disk:
+To take the old disk as it is, without what was written since, delete the app on the new machine first, so that two copies never take new data at the same time, and then bring back the old disk:
 
 ```bash
 rdc repo delete my-app@server-2
 rdc repo undelete my-app@server-1
 ```
+
+An app that has forks is named with its tag in the delete, here `my-app:latest@server-2`.
 
 ## When a move breaks off
 

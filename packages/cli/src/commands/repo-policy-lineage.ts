@@ -3,6 +3,7 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { isMadeByFork } from '../services/config/grand-tag.js';
 import { currentRequestContext, yesGiven } from '../services/core/request-context.js';
+import { exactRef, promoteCommand } from '../services/repo/exact-ref.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { ValidationError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
@@ -57,11 +58,19 @@ export async function refOfGuid(ref: string): Promise<string> {
  * network and stops the mailers, `original` opens the one and lets the others run. Only a record that carries a lineage
  * without having been forked can be called an original. A fork becomes one with `repo promote`.
  */
-export function addLineage(target: PolicyTarget, lineage: 'fork' | 'original' | undefined): void {
+export async function addLineage(
+  target: PolicyTarget,
+  lineage: 'fork' | 'original' | undefined
+): Promise<void> {
   const repo = target.repo;
   if (repo?.madeByFork) {
     if (lineage === 'original') {
-      throw new ValidationError(t('commands.repo.policy.lineageIsFork', { name: repo.name }));
+      throw new ValidationError(
+        t('commands.repo.policy.lineageIsFork', {
+          name: repo.name,
+          command: promoteCommand(await exactRef(repo.name)),
+        })
+      );
     }
     target.params.grand = repo.grandGuid;
     target.params.lineage_by = 'proven';

@@ -117,7 +117,7 @@ class LocalExecutorService {
       sshPrivateKey
     );
     const failure: RenetLicenseFailure | null = needsLicenseRecovery(result)
-      ? parseRenetLicenseFailure(result.stderr, result.stdout)
+      ? parseRenetLicenseFailure(result.stderr, result.stdout, result.error)
       : null;
     if (failure) {
       const recovered = await resolveLicenseFailure(
@@ -460,6 +460,7 @@ class LocalExecutorService {
     const configSpinner = options.quietSpinners ? null : startSpinner(t('timing.step.loading'));
     const cliSteps: { name: string; duration_ms: number; startedAtMs?: number }[] = [];
 
+    let isSent = false;
     try {
       const { config, machine, sshPrivateKey, vault, vaultInputs } =
         await this.loadConfigAndBuildVault(options, startTime, cliSteps);
@@ -481,6 +482,7 @@ class LocalExecutorService {
         startedAtMs: sshStart,
       });
 
+      isSent = true;
       try {
         const result = await this.executeSession(
           lease.sftp,
@@ -524,7 +526,8 @@ class LocalExecutorService {
           durationMs,
         };
       }
-      return { success: false, exitCode: 1, error: errorMessage, durationMs };
+      const base = { success: false, exitCode: 1, error: errorMessage, durationMs };
+      return isSent ? base : { ...base, neverSent: true };
     }
   }
 }

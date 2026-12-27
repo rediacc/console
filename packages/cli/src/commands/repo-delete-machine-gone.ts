@@ -14,6 +14,8 @@ import { placementViewFromConfig, resolveMachine } from '../services/addressing/
 import { configService } from '../services/config/config-resources.js';
 import { machineExists } from '../services/config/machine-gone-repos.js';
 import { outputService } from '../services/core/output.js';
+import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
+import { isAiAsking } from '../utils/ai-asking.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { guestsOf, warnOfGuests } from './backup-purge-others.js';
 import { assertPurgeHitsNoOther, settleBackupsOf } from './repo-delete-places.js';
@@ -36,6 +38,20 @@ export async function goneMachineOf(ref: string): Promise<string | undefined> {
   return machineExists(config, machine) ? undefined : machine;
 }
 
+/** The delete that was typed, with the whole name `key`. An AI hears of no delete at once. */
+export function deleteAgain(
+  ref: string,
+  key: string,
+  options: { archiveConfig?: boolean; purgeBackups?: boolean; now?: boolean }
+): string {
+  const flags = [
+    options.archiveConfig && '--archive-config',
+    options.purgeBackups && '--purge-backups',
+    options.now && !isAiAsking() && '--now',
+  ];
+  return deleteCommand(keyRef(key), parseRef(ref).place, flags.filter(Boolean).join(' '));
+}
+
 /** Archive the config entry of `ref`, whose machine `machine` is gone, and say what was removed. */
 export async function deleteOnGoneMachine(
   ref: string,
@@ -44,7 +60,10 @@ export async function deleteOnGoneMachine(
 ): Promise<void> {
   const parsed = parseRef(ref);
   const repoKey = parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name;
-  const { key: target, config: repoConfig } = await configService.resolveDestructiveTarget(repoKey);
+  const { key: target, config: repoConfig } = await configService.resolveDestructiveTarget(
+    repoKey,
+    ({ key }) => deleteAgain(ref, key, options)
+  );
   if (options.purgeBackups && isFork(repoConfig)) {
     throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository: target }));
   }

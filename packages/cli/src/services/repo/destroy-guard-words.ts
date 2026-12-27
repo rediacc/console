@@ -4,6 +4,7 @@ import { t } from '../../i18n/index.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
 import { utcTime } from '../../utils/utc-time.js';
 import { nowCommand } from './deleted-refusal.js';
+import { keyRef } from './exact-ref.js';
 
 /** A repository on a datastore, from the `all-repositories` section of renet's listing. */
 export interface LyingRepository {
@@ -43,7 +44,7 @@ export function waysFor(
     description: livesElsewhere
       ? t('services.destroyGuard.endOld', { name })
       : t('services.destroyGuard.endNow', { name }),
-    run: nowCommand(guid, machine),
+    run: nowCommand(keyRef(guid), machine),
   };
   return [...(livesElsewhere ? [] : [back]), ...(isAiAsking() ? [] : [end])];
 }

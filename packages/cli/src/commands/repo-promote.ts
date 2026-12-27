@@ -11,6 +11,7 @@ import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { commandJobTickets, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { stepNameOf } from '../services/jobs/steps-support.js';
+import { keyRef, promoteCommand } from '../services/repo/exact-ref.js';
 import { notWhereExpected } from '../services/repo/not-where-expected.js';
 import { listRepoGuids } from '../services/repo/repo-mount-check.js';
 import { ERROR_CODES } from '../types/errors.js';
@@ -168,7 +169,9 @@ bindStepHandler('settlePromote', async ({ params, output }) => {
   }
   outputService.success(t('commands.repo.promote.completed'));
   outputService.info(t('commands.repo.promote.backupInfo', { backup: kept }));
-  outputService.info(t('commands.repo.promote.revertHint', { backup: kept }));
+  outputService.info(
+    t('commands.repo.promote.revertHint', { command: promoteCommand(keyRef(kept)) })
+  );
   sayAnswer(output);
   // G4: the fork ref was renamed to the pre-promote backup, so the backup units re-render.
   await reconcileBackupSchedules(machineName);
@@ -207,7 +210,10 @@ async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<
 
     // Destructive verb: resolve the STRICT key so a bare ambiguous ref fails closed (#495) instead of promoting (or refusing) the wrong record.
     const { key: forkRef, config: forkConfig } =
-      await configService.resolveDestructiveTarget(repoKey);
+      // Only a fork can be promoted, so only a fork is named.
+      await configService.resolveDestructiveTarget(repoKey, ({ key, kind }) =>
+        kind === 'fork' ? promoteCommand(keyRef(key)) : undefined
+      );
 
     if (!forkConfig.parentGuid) {
       throw new ValidationError(t('commands.repo.promote.notAFork', { name: forkRef }));

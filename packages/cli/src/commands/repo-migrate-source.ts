@@ -11,6 +11,7 @@ import { currentRequestContext } from '../services/core/request-context.js';
 import type { KeptSource } from '../services/repo/deleted-contract.js';
 import { nowCommand } from '../services/repo/deleted-refusal.js';
 import { earliestEnd } from '../services/repo/deleted-week.js';
+import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
 import type { Moving } from '../services/repo/move.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { utcTime } from '../utils/utc-time.js';
@@ -38,6 +39,7 @@ export async function recordSource({ guid, from }: Moving, kept: SourceEnd): Pro
 export async function saySourceKept({ name, from, to }: Moving, kept: KeptSource): Promise<void> {
   const until = endOf(kept);
   const about = { name, from, to, until: until ?? '' };
+  const ref = await exactRef(name);
   // First and plainly: whoever wants to give the old machine back has to know that it is not free yet.
   outputService.warn(
     until === undefined
@@ -54,13 +56,13 @@ export async function saySourceKept({ name, from, to }: Moving, kept: KeptSource
   );
   if (!isAiAsking() && currentRequestContext() === undefined) {
     outputService.info(
-      t('commands.repo.migrate.sourceEndNow', { ...about, command: nowCommand(name, from) })
+      t('commands.repo.migrate.sourceEndNow', { ...about, command: nowCommand(ref, from) })
     );
   }
   outputService.info(
     t('commands.repo.migrate.wayBack', {
       ...about,
-      first: `rdc repo delete ${name}@${to}`,
+      first: deleteCommand(ref, to),
       then: `rdc repo undelete ${name}@${from}`,
       back: `rdc repo migrate ${name.split(':')[0]} --to ${from}`,
     })

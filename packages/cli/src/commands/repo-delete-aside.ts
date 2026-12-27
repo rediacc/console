@@ -15,14 +15,17 @@ import { liveNamed } from '../services/config/live-by-name.js';
 import { outputService } from '../services/core/output.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import type { DeleteEndAnswer, DeleteKeepAnswer } from '../services/repo/deleted-contract.js';
+import { nowCommand } from '../services/repo/deleted-refusal.js';
 import {
   earliestEnd,
   listDeleted,
   readKeepAnswer,
   readNowAnswer,
 } from '../services/repo/deleted-week.js';
+import { exactRefs } from '../services/repo/exact-ref.js';
 import { configMachines, diskStateOf, recordDeletedList } from '../services/repo/kept-disks.js';
 import { machineOf } from '../services/repo/machine-of.js';
+import { machineWords } from '../services/repo/machine-words.js';
 import { listRepoGuids } from '../services/repo/repo-mount-check.js';
 import type { ArchivedRepository, RepositoryConfig } from '../types/index.js';
 import { logForAi } from '../utils/ai-asking.js';
@@ -38,7 +41,6 @@ import {
   answerFor,
   assertPersonDeletesNow,
   eraseKeyNext,
-  machineWords,
   noEndOfWeek,
   purgeNeedsNow,
   renderDeleteRefusal,
@@ -79,6 +81,7 @@ export async function assertOnePlace(name: string, machine: string, guid: string
   const kept = (await otherPlaces(guid, machine)).kept.map((one) => one.machine);
   if (kept.length === 0) return;
   const family = name.replace(/:latest$/, '');
+  const refOf = await exactRefs();
   throw stateMismatch(
     t('commands.repo.delete.twoPlaces', { repository: family, machine, others: kept.join(', ') }),
     {
@@ -87,12 +90,11 @@ export async function assertOnePlace(name: string, machine: string, guid: string
         options: [
           {
             description: t('commands.repo.delete.twoPlacesInUse', { machine }),
-            // The whole name: with a live fork beside it, a delete of the bare one is refused.
-            run: `rdc repo delete ${name}@${machine} --now`,
+            run: nowCommand(refOf(name), machine),
           },
           ...kept.map((old) => ({
             description: t('commands.repo.delete.twoPlacesOld', { machine: old }),
-            run: `rdc repo delete ${family}@${old} --now`,
+            run: nowCommand(refOf(name), old),
           })),
         ],
       },

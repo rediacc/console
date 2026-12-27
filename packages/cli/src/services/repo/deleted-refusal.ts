@@ -6,6 +6,7 @@
 import { t } from '../../i18n/index.js';
 import { utcTime } from '../../utils/utc-time.js';
 import type { DeleteRefusal } from './deleted-contract.js';
+import { deleteCommand, type ExactRef } from './exact-ref.js';
 
 interface About extends Record<string, string> {
   repository: string;
@@ -60,5 +61,5 @@ export function refusalSentence(
 }
 
 /** The delete at once, for a person. With the machine, since without it the command goes to where the config has the app. */
-export const nowCommand = (repository: string, machine: string): string =>
-  `rdc repo delete ${repository.split('@')[0]}@${machine} --now`;
+export const nowCommand = (ref: ExactRef, machine: string): string =>
+  deleteCommand(ref, machine, '--now');

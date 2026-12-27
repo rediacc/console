@@ -8,7 +8,6 @@ import type { Placement } from '@rediacc/shared/config-schema';
 import { type AsideFields, withAside } from '@rediacc/shared/config-slices';
 import { t } from '../../i18n/index.js';
 import type { ArchivedRepository } from '../../types/index.js';
-import { isAiAsking } from '../../utils/ai-asking.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { namedDatastoreMount } from '../cluster/cluster-target.js';
 import { configService } from '../config/config-resources.js';
@@ -32,6 +31,7 @@ import {
   weekUnknown,
 } from './deleted-week.js';
 import type { Left } from './family-apart.js';
+import { faultOf, machineWords } from './machine-words.js';
 
 /** What comes back, and where it lies. */
 export interface Returning {
@@ -132,17 +132,18 @@ async function callMachine(
   spare: number,
   althoughMoved: boolean
 ): Promise<ExecuteResult> {
-  const { name, machine, datastore, isRenamed, debug } = returning;
+  const { guid, name, machine, datastore, isRenamed, debug } = returning;
   return await getExecutor().execute({
     functionName: 'repository_undelete',
     machineName: machine,
     ...(datastore !== undefined && { datastore }),
     params: {
-      repository: name,
+      repository: guid,
       new_network_id: spare,
       ...(isRenamed && { as: name }),
       ...(althoughMoved && { although_moved: true }),
     },
+    label: name,
     captureOutput: true,
     // The answer decides about the config entry, so `--background` leaves it attached.
     probe: true,
@@ -155,9 +156,7 @@ function wordsOf({ name, machine }: Returning, result: ExecuteResult): string {
   const refusal = readRefusal(result);
   const said = refusal && refusalSentence(refusal, name, machine);
   if (said) return said;
-  return isAiAsking()
-    ? t('commands.repo.delete.wordsForPerson')
-    : (refusal?.message ?? result.error ?? '-');
+  return machineWords(refusal?.message ?? result.error ?? '-', faultOf(result, refusal?.code));
 }
 
 /**

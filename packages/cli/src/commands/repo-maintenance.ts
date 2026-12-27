@@ -8,6 +8,7 @@ import { setExitCode } from '../services/core/request-context.js';
 import { getExecutor } from '../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
+import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -246,7 +247,7 @@ function sayPrePromotes(repos: RepoEntry[], present: Map<string, { mounted: bool
   if (names.length === 0) return;
   outputService.info(
     `Kept, since a promote saved what production held before in them. To delete one that is not needed any more:\n${names
-      .map((name) => `  rdc repo delete ${name}`)
+      .map((name) => `  ${deleteCommand(keyRef(name))}`)
       .join('\n')}`
   );
 }

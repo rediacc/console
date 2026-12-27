@@ -9,7 +9,7 @@
 
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 await vi.hoisted(async () => {
   const { mkdtempSync } = await import('node:fs');
@@ -172,8 +172,46 @@ const archive = async () => {
   return records.map((r) => `${r.name}:${r.tag}@${r.asideOn}`);
 };
 
-/** `-y` is noted for the whole command, as the start of the real program does it. */
+/**
+ * Every delete and promote in what a command has said is one that rdc takes as it stands: its name is an entry of the config by the
+ * real resolver, or a disk that a machine keeps.
+ */
+let printed = 0;
+async function assertAccepted(from: number, error?: unknown): Promise<void> {
+  const told = error as { message?: string; next?: unknown } | undefined;
+  const text = [...said.slice(from), told?.message ?? '', JSON.stringify(told?.next ?? '')].join(
+    '\n'
+  );
+  fresh();
+  const kept = await configService.listArchivedRepositories();
+  for (const [, ref] of text.matchAll(/rdc repo (?:delete|promote) ([\w:@.-]+)/g)) {
+    printed++;
+    const name = ref.split('@')[0];
+    const isKept = kept.some((r) =>
+      [r.repositoryGuid, `${r.name}:${r.tag}`, ...(r.tag === 'latest' ? [r.name] : [])].includes(
+        name
+      )
+    );
+    const taken = await configService.resolveDestructiveTarget(name).catch((e: unknown) => e);
+    if (taken instanceof Error && !isKept && ![SHOP, TEST].includes(name)) {
+      throw new Error(`rdc prints a command that it refuses: ${ref}: ${taken.message}`);
+    }
+    expect(taken, ref).not.toMatchObject({ code: 'AMBIGUOUS' });
+  }
+}
 const run = async (...argv: string[]) => {
+  const from = said.length;
+  try {
+    await start(...argv);
+  } catch (error) {
+    await assertAccepted(from, error);
+    throw error;
+  }
+  await assertAccepted(from);
+};
+
+/** `-y` is noted for the whole command, as the start of the real program does it. */
+const start = async (...argv: string[]) => {
   fresh();
   process.exitCode = 0;
   if (argv.includes('-y')) process.env.REDIACC_YES = '1';
@@ -201,7 +239,13 @@ const failureOf = (...argv: string[]) => run(...argv).catch((error: unknown) => 
 
 /** `shop` and `shop:test` live on the new machine, and the old one keeps the disk of each. */
 beforeEach(async () => {
-  Object.assign(h, { breaks: undefined, failed: undefined, refuses: undefined, calls: [] });
+  Object.assign(h, {
+    breaks: undefined,
+    failed: undefined,
+    refuses: undefined,
+    calls: [],
+    neverSent: [],
+  });
   said.length = 0;
   Object.assign(person, { says: true, isAgent: false });
   h.writes = { lastWriteHere: null, lastWriteAside: null };
@@ -240,6 +284,66 @@ beforeEach(async () => {
 afterEach(() => {
   delete process.env.REDIACC_YES;
   process.exitCode = 0;
+});
+
+afterAll(() => {
+  // Without one, the check above has seen nothing.
+  expect(printed).toBeGreaterThan(5);
+});
+
+describe('a bare name that could mean the app or its fork', () => {
+  it('is refused with the whole command for each, and each of them is taken', async () => {
+    const error = await failureOf('delete', `shop@${NEW}`, '-y');
+    expect(error).toMatchObject({ code: 'AMBIGUOUS', exitCode: 11 });
+    expect(nextOf(error)).toEqual([
+      `rdc repo delete shop:latest@${NEW}`,
+      `rdc repo delete shop:test@${NEW}`,
+    ]);
+    expect(h.disks.get(`${NEW}/${SHOP}`)).toBe('lives');
+    await runPrinted(nextOf(error)[1]);
+    // A fork gets no week.
+    expect(h.disks.has(`${NEW}/${TEST}`)).toBe(false);
+    expect(h.disks.get(`${NEW}/${SHOP}`)).toBe('lives');
+  });
+
+  it('an original under another tag than latest has that tag in every command', async () => {
+    const { state, resources } = await document();
+    const { latest, ...forks } = resources!.repositories!.shop.tags;
+    const shop = {
+      ...resources!.repositories!.shop,
+      grand: 'main',
+      tags: { main: latest, ...forks },
+    };
+    const { latest: runtime, ...others } = state!.repos!.shop;
+    await configFileStorage.update('rediacc', (config) => ({
+      ...config,
+      resources: { ...config.resources, repositories: { shop } },
+      state: { ...config.state, repos: { shop: { main: runtime, ...others } } },
+    }));
+    fresh();
+    const error = await failureOf('delete', `shop@${NEW}`, '-y');
+    expect(nextOf(error)).toEqual([
+      `rdc repo delete shop:main@${NEW}`,
+      `rdc repo delete shop:test@${NEW}`,
+    ]);
+    const from = said.length;
+    await runPrinted(nextOf(error)[0]);
+    expect(h.disks.get(`${NEW}/${SHOP}`)).toBe('kept');
+    expect(said.slice(from).join('\n')).toContain(`rdc repo delete shop:main@${NEW} --now`);
+    expect(said.slice(from).join('\n')).not.toContain('shop:latest');
+  });
+
+  it('promote names the fork alone', async () => {
+    const error = await failureOf('promote', 'shop', '-y');
+    expect(nextOf(error)).toEqual(['rdc repo promote shop:test']);
+  });
+
+  it('a name that nothing has is not found, and nothing of rdc is at fault', async () => {
+    await expect(configService.resolveDestructiveTarget('nothing')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+      exitCode: 5,
+    });
+  });
 });
 
 describe('an app that moved with a fork', () => {
@@ -282,6 +386,20 @@ describe('an app that moved with a fork', () => {
     ]);
   });
 
+  it('an AI hears what kind of fault it is, and that a second try can go well', async () => {
+    await run('delete', `shop:latest@${NEW}`, '-y');
+    Object.assign(h, { breaks: 'repository_arriving_drop' });
+    person.isAgent = true;
+    const error = await failureOf('undelete', `shop@${OLD}`, '-y');
+    expect(error).toMatchObject({ retryable: true });
+    expect((error as Error).message).toContain('services.machineFault.notReached');
+    expect((error as Error).message).not.toContain('connection lost');
+    h.breaks = undefined;
+    person.isAgent = false;
+    for (const command of nextOf(error)) await runPrinted(command);
+    expect(await live()).toMatchObject({ 'shop:latest': { machine: OLD } });
+  });
+
   it('a machine that does not say its network numbers: the entry never goes live, and the machine is not told to bring it back', async () => {
     await run('delete', `shop:latest@${NEW}`, '-y');
     const before = [structuredClone((await document()).resources?.repositories), await archive()];
@@ -310,6 +428,21 @@ describe('an app that moved with a fork', () => {
     // And that way on works from the state it leaves.
     await runPrinted(`rdc repo undelete ${SHOP}@${OLD}`);
     expect(await live()).toMatchObject({ 'shop:latest': { machine: OLD } });
+  });
+
+  it('what the end of a move prints works as it stands, one after the other', async () => {
+    const kept = { ...entry(SHOP, 'moved'), endless: false } as never;
+    // The name that the move itself has for the app of a family with forks.
+    await saySourceKept({ guid: SHOP, name: 'shop', from: OLD, to: NEW }, kept);
+    const line = said.find((text) => text.includes('migrate.wayBack')) ?? '';
+    const { first, then } = JSON.parse(line.slice(line.indexOf('{'))) as Record<string, string>;
+    expect(first).toBe(`rdc repo delete shop:latest@${NEW}`);
+    await runPrinted(first);
+    await runPrinted(then);
+    expect(h.neverSent).toEqual([]);
+    expect(h.calls.map((c) => c.functionName)).toContain('repository_arriving_drop');
+    expect(h.disks.get(`${OLD}/${SHOP}`)).toBe('lives');
+    expect(h.disks.get(`${NEW}/${TEST}`)).toBe('lives');
   });
 
   it('the fork alone comes back without taking the place of the family with it', async () => {
@@ -801,7 +934,7 @@ describe('a move that broke off', () => {
     '$what: the way back of the app, or each printed step to it',
     async (broken) => {
       await breakOff(broken);
-      let error = await failureOf('undelete', `shop@${OLD}`, '-y');
+      let error: unknown = await failureOf('undelete', `shop@${OLD}`, '-y');
       for (let round = 0; error !== undefined && round < 3; round++) {
         const steps = nextOf(error);
         expect(steps.length).toBeGreaterThan(0);

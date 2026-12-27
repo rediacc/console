@@ -8,6 +8,7 @@ import { setExitCode } from '../services/core/request-context.js';
 import type { DeletedEntry } from '../services/repo/deleted-contract.js';
 import { nowCommand } from '../services/repo/deleted-refusal.js';
 import { listDeleted } from '../services/repo/deleted-week.js';
+import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
 import { configMachines, leftOn, recordDeletedList } from '../services/repo/kept-disks.js';
 import { lastWrites, oldDiskCommand, untilWhen } from '../services/repo/two-disks.js';
 import { isAiAsking } from '../utils/ai-asking.js';
@@ -79,7 +80,9 @@ function sayReservedPorts(deleted: readonly ListedEntry[]): void {
 
 function wayOut({ guid, machine, inConfig, livesHere }: ListedEntry): string {
   if (isAiAsking()) return t('commands.repo.deleted.list.problemPerson');
-  const command = livesHere ? oldDiskCommand(guid, machine) : nowCommand(guid, machine);
+  const command = livesHere
+    ? oldDiskCommand(keyRef(guid), machine)
+    : nowCommand(keyRef(guid), machine);
   return inConfig
     ? t('commands.repo.deleted.list.problemEnd', { command })
     : t('commands.repo.deleted.list.problemNoRecord');
@@ -91,7 +94,7 @@ function warnOfProblems(deleted: readonly ListedEntry[]): void {
   for (const entry of broken) {
     const { guid, name, machine, problem, problemText } = entry;
     if (problem === 'not_set_aside') {
-      const command = `rdc repo delete ${guid}@${machine}`;
+      const command = deleteCommand(keyRef(guid), machine);
       outputService.warn(
         t('commands.repo.deleted.list.neverAside', { name: name ?? guid, machine, command })
       );

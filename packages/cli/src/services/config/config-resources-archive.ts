@@ -2,6 +2,7 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { type AsideFields, withAside } from '@rediacc/shared/config-slices';
 import { repoLineageOf } from '@rediacc/shared/policy';
 import type { ArchivedRepository, RepositoryConfig } from '../../types/index.js';
+import { notFound, stateMismatch } from '../../utils/cli-exit-error.js';
 import {
   assertNoCredentialCollision,
   assertRestoredForkKeyIsExplicit,
@@ -24,7 +25,7 @@ export function takeArchivedRepository(
   const index = deletedRepos.findIndex(
     (r) => r.repositoryGuid === guid && (deletedAt === undefined || r.deletedAt === deletedAt)
   );
-  if (index === -1) throw new Error(`Archived repository with GUID "${guid}" not found`);
+  if (index === -1) throw notFound(`Archived repository with GUID "${guid}" not found`);
 
   const archived = deletedRepos[index];
   const restoredName = name ?? archived.name;
@@ -36,7 +37,7 @@ export function takeArchivedRepository(
     ? restoredName
     : `${restoredName}:${tag || DEFAULTS.REPOSITORY.TAG}`;
   if (key in repos || restoredName in repos)
-    throw new Error(
+    throw stateMismatch(
       `Repository "${restoredName}" already exists. Use --name to specify a different name.`
     );
   const repoConfig = restoreArchivedRecord(archived);

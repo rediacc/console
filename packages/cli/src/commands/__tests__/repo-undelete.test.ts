@@ -243,7 +243,7 @@ describe('repo undelete', () => {
         {
           machineName: 'm1',
           datastore: WK_DATASTORE_PATH,
-          params: { repository: 'shop', new_network_id: 11776 },
+          params: { repository: SHOP, new_network_id: 11776 },
         },
       ]);
       expect(h.archive).toEqual([]);
@@ -323,7 +323,7 @@ describe('repo undelete', () => {
       'shop:latest': { repositoryGuid: SHOP, credential: 'key', placement: { machine: 'm1' } },
     };
     await run('shop');
-    expect(undeletes()).toMatchObject([{ params: { repository: 'shop:latest' } }]);
+    expect(undeletes()).toMatchObject([{ params: { repository: SHOP } }]);
     expect(h.live['shop:latest']).toMatchObject({ credential: 'key' });
   });
 
@@ -394,7 +394,7 @@ describe('a name or a number that is taken', () => {
     });
     expect(h.calls).toEqual([]);
     await run('shop', '--as', 'shop2');
-    expect(undeletes()).toMatchObject([{ params: { repository: 'shop2', as: 'shop2' } }]);
+    expect(undeletes()).toMatchObject([{ params: { repository: SHOP, as: 'shop2' } }]);
     expect(h.live['shop:latest']).toMatchObject({ repositoryGuid: 'new', credential: 'other' });
   });
 
@@ -693,10 +693,7 @@ describe('one that was moved', () => {
       h.lists.box2 = LIVES;
       await expect(run(`${SHOP}@m1`, '--as', 'old')).rejects.toMatchObject({
         next: {
-          options: [
-            { run: 'rdc repo delete shop:latest@box2' },
-            { run: `rdc repo undelete ${SHOP}@m1` },
-          ],
+          options: [{ run: 'rdc repo delete shop@box2' }, { run: `rdc repo undelete ${SHOP}@m1` }],
         },
       });
       expect(undeletes()).toEqual([]);

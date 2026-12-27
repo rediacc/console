@@ -34,9 +34,22 @@ function parseStructuredLine(line: string): RenetLicenseFailure | null {
   return null;
 }
 
+/**
+ * The refusal as the status of a job has it: `LICENSE_REQUIRED: <reason>: <message>`. A function that renet refuses inside the
+ * process of its job, before any command of its own runs, leaves only this text.
+ */
+const IN_JOB_STATUS = new RegExp(`^${RENET_LICENSE_REQUIRED_CODE}: ([a-z_]+)(?:: (.*))?$`, 's');
+
+function parseStatusError(error: string | undefined): RenetLicenseFailure | null {
+  const [, reason, message] = IN_JOB_STATUS.exec(error?.trim() ?? '') ?? [];
+  return reason === undefined ? null : { code: RENET_LICENSE_REQUIRED_CODE, reason, message };
+}
+
+/** The license refusal of a failed run. `error`: that of the run itself, never a line of what it printed. */
 export function parseRenetLicenseFailure(
   stderr?: string,
-  stdout?: string
+  stdout?: string,
+  error?: string
 ): RenetLicenseFailure | null {
   for (const chunk of [stderr, stdout]) {
     if (!chunk) continue;
@@ -51,7 +64,7 @@ export function parseRenetLicenseFailure(
     }
   }
 
-  return null;
+  return parseStatusError(error);
 }
 
 // A Map rather than a bare index access, so "not registered" is expressible. `Record<string, T>` types every index access as always-present, which makes the undefined case unwritable without lying to the type checker, and it is exactly the case callers must distinguish from tier 'none'.

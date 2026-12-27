@@ -13,6 +13,7 @@ import { utcTime } from '../../utils/utc-time.js';
 import { configService } from '../config/config-resources.js';
 import type { DeletedEntry, MoveState } from './deleted-contract.js';
 import { earliestEnd, entryOf, listDeleted, sameGuid } from './deleted-week.js';
+import { deleteCommand, keyRef } from './exact-ref.js';
 import { findMoveTo } from './unfinished-move.js';
 
 interface Missing {
@@ -75,7 +76,7 @@ export function openMoveError(
           },
           {
             description: t('commands.repo.undelete.wayBackDelete', { there: to }),
-            run: `rdc repo delete ${name}@${to}`,
+            run: deleteCommand(keyRef(name), to),
           },
         ],
       },

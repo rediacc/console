@@ -65,7 +65,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "guardMachineRemoval refuses with exit 12 while repos, a cluster, an attached datastore or backup strategies still reference the machine; the refusal is a thrown CliExitError, not a step_done with detail failed and an error_code (packages/cli/src/services/machine/machine-remove-guard.ts:210).",
+    "guardMachineRemoval refuses with exit 12 while repos, a cluster, an attached datastore or backup strategies still reference the machine; the refusal is a thrown CliExitError, not a step_done with detail failed and an error_code (packages/cli/src/services/machine/machine-remove-guard.ts:211).",
     "Without -y the command prompts on stdin (packages/cli/src/commands/machine/register.ts:304); a served run must pass --yes after the console preview.",
     "The command only edits the local config; the machine itself, its renet install and its repos' data are untouched, and no step event or left_behind report says so."
   ],
@@ -76,7 +76,7 @@
       "packages/cli/src/commands/machine/register.ts:286",
       "packages/cli/src/commands/machine/register.ts:292",
       "packages/cli/src/commands/machine/register.ts:295",
-      "packages/cli/src/services/machine/machine-remove-guard.ts:210",
+      "packages/cli/src/services/machine/machine-remove-guard.ts:211",
       "packages/cli/src/commands/machine/provision.ts:26"
     ]
   }

@@ -22,6 +22,7 @@ import {
 import type { RequestKeys, RunSlice } from '@rediacc/shared/config-crypto';
 import type { SliceRequest } from '@rediacc/shared/config-slices';
 import { EXIT_CODES } from '../../types/index.js';
+import { deleteCommand, typedRef } from '../repo/exact-ref.js';
 import { describeProxyFailure } from './proxy-client-support.js';
 import type { ProxyCommandOutcome } from './proxy-follow.js';
 import type { SealedProxyRequest, SealedProxySession } from './proxy-sealed-session.js';
@@ -150,6 +151,6 @@ export class ProxyRunSlicing {
     if (this.request.pathKey !== 'repo delete' || !outcome.success || typeof ref !== 'string') {
       return '';
     }
-    return ` The machine has deleted "${ref}" or set it aside, and its entry is still in the config. Run \`rdc repo delete ${ref} --yes\` without --proxy to settle the entry.`;
+    return ` The machine has deleted "${ref}" or set it aside, and its entry is still in the config. Run \`${deleteCommand(typedRef(ref), undefined, '--yes')}\` without --proxy to settle the entry.`;
   }
 }

@@ -7,6 +7,7 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
+import { machineWords } from '../services/repo/machine-words.js';
 import {
   askForOwnPort,
   holderEnd,
@@ -23,7 +24,6 @@ import { renderLocalExecutionFailure } from '../utils/local-execution-failures.j
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
-import { machineWords } from './repo-delete-week.js';
 
 interface OwnPortOptions {
   port: string;

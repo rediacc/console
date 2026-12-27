@@ -73,20 +73,20 @@
     }
   },
   "backendGaps": [
-    "the survey is a separate repository_list probe per recorded datastore (packages/cli/src/commands/repo-maintenance.ts:92) that shows as its own run, not as a step of the gc run",
+    "the survey is a separate repository_list probe per recorded datastore (packages/cli/src/commands/repo-maintenance.ts:93) that shows as its own run, not as a step of the gc run",
     "without --apply the command only prints the candidates and starts no job, so the dry run has no run to animate",
     "renet prints one gc_result line per candidate and a gc_summary line (private/renet/cmd/renet/repository_gc.go:160) but no step events, so deletion progress is not streamed",
     "reclaimed bytes are not reported"
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo-maintenance.ts:97",
-      "packages/cli/src/commands/repo-maintenance.ts:164",
-      "packages/cli/src/commands/repo-maintenance.ts:214",
+      "packages/cli/src/commands/repo-maintenance.ts:98",
+      "packages/cli/src/commands/repo-maintenance.ts:165",
+      "packages/cli/src/commands/repo-maintenance.ts:215",
       "private/renet/cmd/renet/repository_gc.go:126",
       "private/renet/cmd/renet/repository_gc.go:154",
       "packages/cli/src/services/executor/local-executor.ts:353",
-      "packages/cli/src/services/executor/local-executor.ts:479",
+      "packages/cli/src/services/executor/local-executor.ts:480",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/command-kind-session.ts:46"

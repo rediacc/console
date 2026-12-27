@@ -11,6 +11,7 @@ import { type CliExitError, stateMismatch } from '../../utils/cli-exit-error.js'
 import { utcTime } from '../../utils/utc-time.js';
 import type { DeletedEntry, DeletedListAnswer, DeleteRefusal } from './deleted-contract.js';
 import { entryOf } from './deleted-week.js';
+import { deleteCommand, type ExactRef, keyRef } from './exact-ref.js';
 
 /** What a machine says of the older disk. Every time is null when it does not know it. */
 export interface OlderDisk {
@@ -48,12 +49,12 @@ export const untilWhen = ({ earliestEnd }: OlderDisk): string =>
     ? t('services.twoDisks.until', { when: utcTime(earliestEnd) })
     : t('services.twoDisks.endless');
 
-export const oldDiskCommand = (repository: string, machine: string): string =>
-  `rdc repo delete ${repository}@${machine} --old-disk`;
+export const oldDiskCommand = (ref: ExactRef, machine: string): string =>
+  deleteCommand(ref, machine, '--old-disk');
 
 /** Only a person at a terminal ends the older disk, so an AI hears that and no command for it. `then`: what goes on afterwards. */
 export function olderDiskNext(
-  { repository, machine }: { repository: string; machine: string },
+  { ref, machine }: { ref: ExactRef; machine: string },
   then: { description: string; run: string }
 ): NextAction {
   if (isAiAsking()) {
@@ -70,7 +71,7 @@ export function olderDiskNext(
   return {
     summary: t('services.twoDisks.next'),
     options: [
-      { description: t('services.twoDisks.endOlder'), run: oldDiskCommand(repository, machine) },
+      { description: t('services.twoDisks.endOlder'), run: oldDiskCommand(ref, machine) },
       then,
     ],
   };
@@ -78,13 +79,13 @@ export function olderDiskNext(
 
 /** The refusal of whatever would have to know which of the two is meant. */
 export function twoDisks(
-  about: { repository: string; machine: string },
+  { ref, ...about }: { repository: string; ref: ExactRef; machine: string },
   older: OlderDisk,
   then: { description: string; run: string }
 ): CliExitError {
   const message = t('services.twoDisks.refused', { ...about, until: untilWhen(older) });
   return stateMismatch(`${message} ${lastWrites(older)}`, {
-    next: olderDiskNext(about, then),
+    next: olderDiskNext({ ref, machine: about.machine }, then),
     data: {
       code: 'old_disk_aside',
       earliestEnd: older.earliestEnd ?? null,
@@ -99,7 +100,7 @@ export const twoDisksAtDelete = (
   { repository, machine }: { repository: string; machine: string },
   older: OlderDisk
 ): CliExitError =>
-  twoDisks({ repository, machine }, older, {
+  twoDisks({ repository, ref: keyRef(repository), machine }, older, {
     description: t('services.twoDisks.thenDelete'),
-    run: `rdc repo delete ${repository}@${machine}`,
+    run: deleteCommand(keyRef(repository), machine),
   });

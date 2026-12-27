@@ -72,7 +72,7 @@
       "packages/cli/src/commands/repo-gpu.ts:78",
       "private/renet/pkg/functions/commands/repository.go:1629",
       "packages/cli/src/services/executor/local-executor.ts:353",
-      "packages/cli/src/services/executor/local-executor.ts:479",
+      "packages/cli/src/services/executor/local-executor.ts:480",
       "packages/cli/src/services/executor/local-executor-provision.ts:65",
       "packages/cli/src/services/executor/local-executor-provision.ts:86",
       "packages/cli/src/services/executor/command-kind-session.ts:46"

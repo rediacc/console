@@ -2831,7 +2831,7 @@
         "at": "2026-12-22",
         "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
       },
-      "sourcesHash": "5c6445748c152341868840d7b8a095063cd4d483cf6d988e075b8eb4854d5824"
+      "sourcesHash": "480bac743caeac9543252ec8a1b9901bbed58f08961b2b7b0345f2a7e065667e"
     },
     "repo admin ownership": {
       "purpose": "Changes the ownership UID of a repository directory.",
@@ -3458,7 +3458,7 @@
         "at": "2026-12-22",
         "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
       },
-      "sourcesHash": "7566d94d3f8107a32b98c22dfe01f2c29372c9137d2bba83f13ffec2a951d7c6"
+      "sourcesHash": "4b683c614327c572c106fd4e151f130a8ab1ee5be57cb2768a6fb7411408ccc3"
     },
     "repo gpu grant": {
       "purpose": "Grants a CDI device to a repository.",
@@ -3728,7 +3728,7 @@
         "at": "2026-12-26",
         "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
       },
-      "sourcesHash": "2b50a940fe65853620e8d62a9421eb022132bd17b82f5d0bb8d480135a9698a3"
+      "sourcesHash": "25fbd8654aa92a1b59bb69ad778f80b3630b43cb3ee1204815a3c3ffa98c483d"
     },
     "repo policy set": {
       "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
@@ -3755,7 +3755,7 @@
         "at": "2026-12-26",
         "sourceHash": "eead14d01b13b536be0b1436211e61430dea0ecb1b78b8e1dd3e26dd4da30584"
       },
-      "sourcesHash": "747a393f8fd5255577fbe4e6763dd6e4d1d389d86addc76af76d894ebabbc7e9"
+      "sourcesHash": "32de0b629d9587f7c3afc690ba93bd3829c12e0c979efc6cd0f0ac7ad063c9e4"
     },
     "repo privilege grant": {
       "purpose": "Gives the up and down functions of a repository more reach.",
@@ -3863,7 +3863,7 @@
         "at": "2026-12-07",
         "sourceHash": "5d99257304c267ca0d4f1dba6e21d31eaa3676eae596eb2f3a636a79845b14a2"
       },
-      "sourcesHash": "2782a55bb1b2d0288c4df223827a095477bbd228d051dce82f0342c38c3dca13"
+      "sourcesHash": "8b2a5d4c3e06bb3af90e46f3442e98df350109d72e6505bf3e709c69247a5369"
     },
     "repo prune": {
       "purpose": "Reports and reclaims the Docker storage of a repository.",

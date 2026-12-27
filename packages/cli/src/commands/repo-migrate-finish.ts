@@ -78,7 +78,7 @@ async function released({ move, member, moved }: Arrival): Promise<MoveState> {
     case 'started':
       break;
     case 'deleted':
-      throw oldDiskHere(member, says.entry);
+      throw await oldDiskHere(member, says.entry);
     case 'here':
       throw stateMismatch(t('commands.repo.migrate.stillHere', about), {
         next: {

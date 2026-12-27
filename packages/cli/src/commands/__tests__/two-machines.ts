@@ -6,6 +6,8 @@
 
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { JobPreconditionRefusedError } from '../../services/executor/job-refusals.js';
+import { judgedKeyOf, loadContextRepositories } from '../../services/executor/vault-inputs.js';
+import { buildRepositories } from '../../services/renet/renet-vault-sections.js';
 
 export const SHOP = '0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 export const TEST = '33333333-3333-4333-8333-333333333333';
@@ -42,14 +44,21 @@ export const machines = {
   /** What the start of a job of this function throws. */
   refuses: undefined as { functionName: string; error: Error } | undefined,
   calls: [] as Call[],
+  /** The calls that ended in rdc, because no GUID was found for the name. */
+  neverSent: [] as Call[],
   /** What the failing move says of the app on the machine that it was to leave. */
   failed: undefined as string | undefined,
 };
 
-export const guidOf = (ref: unknown): string => {
-  const name = String(ref);
-  if (name.includes('-')) return name;
-  return name === 'shop:test' ? TEST : SHOP;
+export const guidOf = (name: string): string => (name === 'shop:test' ? TEST : SHOP);
+
+/** renet takes GUIDs alone (requireRepoGUIDs). */
+const guidIn = (ref: unknown): string => {
+  const said = String(ref);
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(said)) {
+    throw new Error(`the machine takes GUIDs only: ${said}`);
+  }
+  return said;
 };
 const isBoth = (state: State | undefined) => state === 'both' || state === 'bothEndless';
 const isLiving = (state: State | undefined) => state === 'lives' || isBoth(state);
@@ -159,7 +168,7 @@ function deletedList(machine: string, repository: unknown) {
   const arriving = here
     .filter(({ state }) => state === 'waiting')
     .map(({ guid }) => ({ guid, datastore: WK_DATASTORE_PATH, size: null }));
-  const lives = repository === undefined ? null : isLiving(at(machine, guidOf(repository)));
+  const lives = repository === undefined ? null : isLiving(at(machine, guidIn(repository)));
   return ok({ deleted, error: null, lives, arriving });
 }
 
@@ -196,7 +205,7 @@ const NEEDS_ONE_DISK: ReadonlySet<string> = new Set([
 ]);
 
 function answer({ functionName, machineName, params }: Call): unknown {
-  const guid = guidOf(params.repository);
+  const guid = params.repository === undefined ? '' : guidIn(params.repository);
   const state = at(machineName, guid);
   if (isBoth(state) && NEEDS_ONE_DISK.has(functionName)) {
     return refuse(guid, 'old_disk_aside', { ...machines.writes, earliestEnd: END });
@@ -236,8 +245,32 @@ function answer({ functionName, machineName, params }: Call): unknown {
   }
 }
 
-/** The machine side of the executor. Like renet, it refuses a job whose repository is not in its place when the call expects it. */
-export function execute(call: Call): Promise<unknown> {
+/**
+ * What goes to the machine for a call: the GUID, found by the real code of the executor from the config of this moment. A name that
+ * the config does not have live is no GUID, and then nothing is sent.
+ */
+async function onTheWire({ params }: Call): Promise<string | undefined> {
+  if (params.repository === undefined) return undefined;
+  const { configs } = await loadContextRepositories();
+  return buildRepositories(params, configs, await judgedKeyOf(params, configs)).repoGuid;
+}
+
+/** The executor with a machine at its end. Like renet, it refuses a job whose repository is not in its place when the call expects it. */
+export async function execute(call: Call): Promise<unknown> {
+  let repository: string | undefined;
+  try {
+    repository = await onTheWire(call);
+  } catch (error) {
+    machines.neverSent.push(call);
+    return { success: false, exitCode: 1, error: (error as Error).message, neverSent: true };
+  }
+  return await onMachine({
+    ...call,
+    params: { ...call.params, ...(repository && { repository }) },
+  });
+}
+
+function onMachine(call: Call): Promise<unknown> {
   machines.calls.push(call);
   if (machines.refuses?.functionName === call.functionName) {
     return Promise.reject(machines.refuses.error);
@@ -249,7 +282,7 @@ export function execute(call: Call): Promise<unknown> {
     const stdout = said ? JSON.stringify(said) : undefined;
     return Promise.resolve({ success: false, exitCode: 255, error: 'connection lost', stdout });
   }
-  const guid = guidOf(call.params.repository);
+  const guid = call.params.repository === undefined ? '' : guidIn(call.params.repository);
   if (call.expect === 'repo_present' && !isLiving(at(call.machineName, guid))) {
     const refusal = { expect: 'repo_present', repository: nameOf(guid), message: '' };
     return Promise.reject(

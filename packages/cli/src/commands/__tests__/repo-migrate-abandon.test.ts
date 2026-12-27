@@ -58,8 +58,11 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
     }) => {
       const { functionName: fn, machineName, params } = call;
       if (fn === 'repository_deleted_list') return Promise.resolve(listOf(params.repository));
-      h.calls.push(`${fn} ${params.repository} ${machineName} to ${params.to}`);
-      return Promise.resolve(h.answers[params.repository] ?? cleared(params.repository));
+      // The machine gets the GUID. The names below are those of the test.
+      const name = params.repository === APP ? 'shop' : 'shop:test';
+      if (params.repository !== guidOf(name)) throw new Error(`no GUID: ${params.repository}`);
+      h.calls.push(`${fn} ${name} ${machineName} to ${params.to}`);
+      return Promise.resolve(h.answers[name] ?? cleared(name));
     },
   }),
 }));

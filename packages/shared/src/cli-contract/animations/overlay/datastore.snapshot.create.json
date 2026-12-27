@@ -51,7 +51,7 @@
       "packages/cli/src/commands/datastore.ts:749",
       "packages/cli/src/commands/datastore.ts:761",
       "packages/cli/src/commands/datastore.ts:763",
-      "packages/cli/src/services/executor/local-executor.ts:479",
+      "packages/cli/src/services/executor/local-executor.ts:480",
       "packages/cli/src/services/executor/command-kind-session.ts:46"
     ]
   }

@@ -17,7 +17,9 @@ import {
 } from '../services/config/config-resources-archive.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
+import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
 import { findKeptDisks, type KeptDisk } from '../services/repo/kept-disks.js';
+import { machineWords } from '../services/repo/machine-words.js';
 import { ERROR_CODES } from '../types/errors.js';
 import type { ArchivedRepository } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
@@ -25,7 +27,6 @@ import { isAiAsking } from '../utils/ai-asking.js';
 import { ambiguous, CliExitError, notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { ValidationError } from '../utils/errors.js';
 import { isOpsVmMachine, isOpsVmPlacement, isTestServer } from '../utils/ops-vm.js';
-import { machineWords } from './repo-delete-week.js';
 
 export interface ArchivePurgeOptions {
   all?: boolean;
@@ -139,7 +140,10 @@ function whyKept({ record, machine, until, reason, lives, isUnasked }: KeptDisk)
     return t('commands.repo.admin.archive.purge.keptUnasked', { ...about, reason });
   }
   if (lives && record.asideLeft !== undefined) {
-    return t('commands.repo.admin.archive.purge.neverAside', about);
+    return t('commands.repo.admin.archive.purge.neverAside', {
+      ...about,
+      command: deleteCommand(keyRef(about.name), machine),
+    });
   }
   if (lives) return t('commands.repo.admin.archive.purge.livesAgain', about);
   if (reason !== undefined) {

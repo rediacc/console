@@ -2,6 +2,7 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { JobDispatchedError } from '../services/jobs/command-job.js';
+import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
 import { compositeKey, parseRepoRef } from '../utils/config-schema.js';
 
 /**
@@ -23,7 +24,7 @@ export async function removeRestoredEntry(ref: string, guid: string | undefined)
     t('commands.backup.restore.registrationNotSure', {
       name: key,
       guid: entry.repositoryGuid,
-      command: `rdc repo delete ${key} --archive-config`,
+      command: deleteCommand(await exactRef(key), undefined, '--archive-config'),
     })
   );
 }

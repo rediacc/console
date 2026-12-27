@@ -594,7 +594,7 @@ describe('two disks of one app, after a move from m1 to m2', () => {
         options: [
           {
             description: expect.stringContaining('InUse'),
-            run: 'rdc repo delete shop:latest@m2 --now',
+            run: 'rdc repo delete shop@m2 --now',
           },
           { run: 'rdc repo delete shop@m1 --now' },
         ],

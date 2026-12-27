@@ -21,6 +21,7 @@ import type {
   RdcConfig,
   RepositoryConfig,
 } from '../../types/index.js';
+import { notFound } from '../../utils/cli-exit-error.js';
 import { outputService } from '../core/output.js';
 import { currentRequestConfig, writeStderr } from '../core/request-context.js';
 import { dropAccessBindings, hasAccessBindings } from './config-access.js';
@@ -51,6 +52,7 @@ import {
   assertNoCredentialCollision,
   buildArchivedRecord,
   buildGuidMap,
+  type CommandFor,
   grandTagsOf,
   resolveDestructiveTargetFromRepos,
   resolveLiveGrandKey,
@@ -467,14 +469,16 @@ class ConfigService extends ConfigBackupStrategyService {
    *   destroy a fork registered in the grand slot by mistake.
    */
   async resolveDestructiveTarget(
-    repoRef: string
+    repoRef: string,
+    again?: CommandFor
   ): Promise<{ key: string; config: RepositoryConfig }> {
     const config = await this.getCurrent();
-    if (!config) throw new Error(`Repository "${repoRef}" not found in context`);
+    if (!config) throw notFound(`Repository "${repoRef}" not found in context`);
     return resolveDestructiveTargetFromRepos(
       (await this.getResourceState()).getRepositories(),
       repoRef,
-      grandTagsOf(config.resources?.repositories)
+      grandTagsOf(config.resources?.repositories),
+      again
     );
   }
 

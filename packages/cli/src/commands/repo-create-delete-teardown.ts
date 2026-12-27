@@ -30,6 +30,7 @@ import {
   saysWeekUnknown,
   weekUnknown,
 } from '../services/repo/deleted-week.js';
+import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { logForAi } from '../utils/ai-asking.js';
 import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
@@ -266,7 +267,7 @@ async function keepRecord(name: string, machine: string, aside: AsideFields): Pr
         repository: name,
         machine,
         reason: error instanceof Error ? error.message : String(error),
-        command: `rdc repo delete ${name} -y`,
+        command: deleteCommand(await exactRef(name), undefined, '-y'),
       }),
       { retryable: true }
     );
@@ -327,7 +328,9 @@ export async function handleRepoDelete(
       return;
     }
     // A repo whose machine left the config has nothing to reach: its delete is config-only (#80f7476a).
-    const { deleteOnGoneMachine, goneMachineOf } = await import('./repo-delete-machine-gone.js');
+    const { deleteAgain, deleteOnGoneMachine, goneMachineOf } = await import(
+      './repo-delete-machine-gone.js'
+    );
     const goneMachine = await goneMachineOf(ref);
     if (goneMachine !== undefined) {
       await deleteOnGoneMachine(ref, goneMachine, options);
@@ -338,8 +341,10 @@ export async function handleRepoDelete(
       absentOk: true,
     });
     if (kubeCluster !== undefined) throw kubeDeleteRefusal(repoKey, kubeCluster);
-    const { key: target, config: repoConfig } =
-      await configService.resolveDestructiveTarget(repoKey);
+    const { key: target, config: repoConfig } = await configService.resolveDestructiveTarget(
+      repoKey,
+      ({ key }) => deleteAgain(ref, key, options)
+    );
     // Refused before anything is deleted: a fork's lineage is its parent's, and a purge would take the parent's backups with it.
     if (options.purgeBackups && isFork(repoConfig)) {
       throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository: target }));

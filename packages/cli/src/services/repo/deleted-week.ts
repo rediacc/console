@@ -21,6 +21,7 @@ import type {
   DeleteRefusal,
   UndeleteAnswer,
 } from './deleted-contract.js';
+import { faultOf, MachineCallError, NOT_UNDERSTOOD } from './machine-words.js';
 
 type Fields = Record<string, unknown>;
 
@@ -151,10 +152,10 @@ export async function listDeleted(
   });
   if (result.success) return readList(result.stdout);
   if (!saysWeekUnknown(result.error, result.stderr, result.stdout)) {
-    throw callFailed(
-      result,
-      result.error ?? t('services.deletedWeek.noAnswer', { code: result.exitCode })
-    );
+    const words = result.error ?? t('services.deletedWeek.noAnswer', { code: result.exitCode });
+    throw result.busyWith
+      ? callFailed(result, words)
+      : new MachineCallError(words, faultOf(result, readRefusal(result)?.code));
   }
   if (olderHasNone) return { deleted: [], error: null, lives: null, older: true };
   throw weekUnknown(machine);
@@ -163,7 +164,7 @@ export async function listDeleted(
 function readList(output: string | undefined): DeletedListAnswer {
   const said = parseCapturedJson<unknown>(output);
   if (!isFields(said) || !Array.isArray(said.deleted)) {
-    throw new Error(t('services.deletedWeek.badAnswer'));
+    throw new MachineCallError(t('services.deletedWeek.badAnswer'), NOT_UNDERSTOOD);
   }
   const error = typeof said.error === 'string' && said.error !== '' ? said.error : null;
   const lives = typeof said.lives === 'boolean' ? said.lives : null;

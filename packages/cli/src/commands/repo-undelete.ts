@@ -9,7 +9,6 @@
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { parseRef } from '../services/addressing/ref-parser.js';
-import { linesOfFamily } from '../services/backup/backup-lines.js';
 import { reconcileSchedulesAfterRepoChange } from '../services/backup/backup-schedule.js';
 import { type CancelOutcome, cancelMark } from '../services/backup/open-mark-cancels.js';
 import { assertAgentMayBringBack } from '../services/backup/strategy-cover-guard.js';
@@ -18,17 +17,14 @@ import { meantArchived } from '../services/config/config-resources-archive.js';
 import { liveNamed } from '../services/config/live-by-name.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
-import { getExecutor } from '../services/executor/executor-factory.js';
-import type {
-  DeletedListAnswer,
-  MoveState,
-  UndeleteAnswer,
-} from '../services/repo/deleted-contract.js';
+import type { DeletedListAnswer, MoveState } from '../services/repo/deleted-contract.js';
 import { refusalSentence } from '../services/repo/deleted-refusal.js';
 import { entryOf, listDeleted, sameGuid } from '../services/repo/deleted-week.js';
+import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
 import { type Apart } from '../services/repo/family-apart.js';
 import { configMachines, findKeptDisks, recordDeletedList } from '../services/repo/kept-disks.js';
 import { machineOf } from '../services/repo/machine-of.js';
+import { machineWords, mayGoWellLater, NOT_UNDERSTOOD } from '../services/repo/machine-words.js';
 import { askTarget, dropArriving } from '../services/repo/move.js';
 import { isSplit } from '../services/repo/not-where-expected.js';
 import { bringBack, type Returning, type UndeleteOutcome } from '../services/repo/undelete.js';
@@ -39,9 +35,10 @@ import { CliExitError, notFound, stateMismatch } from '../utils/cli-exit-error.j
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
-import { failureFor, machineWords } from './repo-delete-week.js';
+import { failureFor } from './repo-delete-week.js';
 import { severalDeleted } from './repo-deleted-ambiguous.js';
 import { mayLeaveOthers, sayApart, tellBeforeAsking, tellLeft } from './repo-undelete-apart.js';
+import { sayNewerBackups, sayWhatIsLeft, switchAutostartOn } from './repo-undelete-left.js';
 
 interface UndeleteOptions {
   as?: string;
@@ -251,7 +248,7 @@ async function wayBackFrom(
   }
   const remove = {
     description: t('commands.repo.undelete.wayBackDelete', { there }),
-    run: `rdc repo delete ${name}@${there}`,
+    run: deleteCommand(await exactRef(name), there),
   };
   return { summary: t('commands.repo.undelete.wayBack'), options: [remove, undelete] };
 }
@@ -324,13 +321,27 @@ async function toReturn(ref: string, returning: Returning): Promise<Returning | 
  * is given too easily for a question with two running copies at its end. No `--yes`, no AI and no served request gets here.
  */
 async function personKnowsBetter(
-  { name, machine }: Returning,
+  { guid, name, machine }: Returning,
   to: string,
-  reason: string
+  reason: string,
+  isLater = false
 ): Promise<boolean> {
   const about = { name, machine, to, reason };
   if (isAiAsking() || currentRequestContext() !== undefined || process.stdin.isTTY !== true) {
-    throw stateMismatch(t('commands.repo.undelete.movedUnknown', about));
+    const said = t('commands.repo.undelete.movedUnknown', about);
+    if (!isLater) throw stateMismatch(said);
+    throw stateMismatch(`${said} ${t('commands.repo.undelete.movedLater', about)}`, {
+      retryable: true,
+      next: {
+        summary: t('commands.repo.undelete.movedLater', about),
+        options: [
+          {
+            description: t('commands.repo.undelete.movedAgain'),
+            run: `rdc repo undelete ${guid}@${machine}`,
+          },
+        ],
+      },
+    });
   }
   const { askTyped } = await import('../utils/prompt.js');
   const typed = await askTyped(t('commands.repo.undelete.movedType', about));
@@ -356,9 +367,11 @@ async function mayReturnAlthoughMoved(returning: Returning, to: string): Promise
       : says;
   if (last.is === 'lives') throw await livesElsewhere(returning, to);
   if (last.is !== 'nothing') {
-    const reason = 'reason' in last ? machineWords(last.reason) : t('services.move.noWord');
+    const [reason, fault] =
+      'reason' in last ? [last.reason, last.fault] : [t('services.move.noWord'), NOT_UNDERSTOOD];
+    const said = machineWords(reason, fault);
     await tellLeft(returning);
-    return await personKnowsBetter(returning, to, reason);
+    return await personKnowsBetter(returning, to, said, mayGoWellLater(fault));
   }
   // The copy never ran, so everything is here.
   if (move && (move.step === 'decided' || move.step === 'written')) return true;
@@ -445,78 +458,6 @@ function sayBackups(name: string, guid: string, outcome: CancelOutcome): void {
   outputService.warn(t('commands.repo.undelete.backupsStillMarked', { name, reason, command }));
 }
 
-/** Its autostart went with the delete; it had one, so it gets it again. */
-async function switchAutostartOn({ name, machine, datastore }: Returning): Promise<boolean> {
-  const result = await getExecutor().execute({
-    functionName: 'repository_autostart_enable',
-    machineName: machine,
-    ...(datastore !== undefined && { datastore }),
-    params: { repository: name },
-    captureOutput: true,
-    probe: true,
-  });
-  if (!result.success) {
-    const command = `rdc repo admin autostart enable ${name}`;
-    outputService.warn(t('commands.repo.undelete.autostartFailed', { name, command }));
-  }
-  return result.success;
-}
-
-/** The old network number is another one's by now: name both, and the files that still have the old one. */
-function sayNetwork(name: string, { networkId, searched }: UndeleteAnswer): void {
-  const { old, new: now } = networkId;
-  if (old === null || old === now) return;
-  outputService.warn(
-    now === null
-      ? t('commands.repo.undelete.networkNone', { name, old })
-      : t('commands.repo.undelete.networkOther', { name, old, now })
-  );
-  if (searched.files.length > 0) {
-    outputService.warn(
-      t('commands.repo.undelete.networkFiles', { files: searched.files.join(', ') })
-    );
-  }
-  if (!searched.done || !searched.complete) {
-    outputService.warn(t('commands.repo.undelete.networkNotSearched', { old }));
-  }
-}
-
-/** What is left for a person: grants are never given back by themselves, and nothing was started. */
-function sayWhatIsLeft({ name, machine }: Returning, answer: UndeleteAnswer | undefined): void {
-  if (answer) sayNetwork(name, answer);
-  if (answer?.dockerGrants) {
-    const grants = JSON.stringify(answer.dockerGrants);
-    outputService.warn(t('commands.repo.undelete.grants', { name, machine, grants }));
-  }
-  outputService.info(t('commands.repo.undelete.start', { command: `rdc repo up ${name}` }));
-  outputService.info(t('commands.repo.undelete.licence', { machine }));
-}
-
-/** After a move, the other machine can have made backups that are newer than this copy. */
-async function sayNewerBackups({ guid, name, machine }: Returning): Promise<void> {
-  try {
-    const lines = await linesOfFamily(guid, guid);
-    const newest = (isHere: boolean) =>
-      lines
-        .filter((l) => l.repositoryGuid === guid && (l.machineName === machine) === isHere)
-        .flatMap((l) => Object.values(l.anchors).map((id) => ({ id, machine: l.machine })))
-        .sort((a, b) => Number(a.id > b.id) - Number(a.id < b.id))
-        .at(-1);
-    const [here, there] = [newest(true), newest(false)];
-    if (!there || (here && here.id >= there.id)) return;
-    outputService.warn(
-      t('commands.repo.undelete.newerBackup', {
-        name,
-        machine,
-        there: there.machine,
-        snapshot: there.id,
-      })
-    );
-  } catch {
-    // Without an account there are no backups to compare.
-  }
-}
-
 async function handleUndelete(ref: string, options: UndeleteOptions): Promise<void> {
   const returning = await toReturn(ref, { ...(await find(ref, options)), told: {} });
   if (!returning || !(await mayLeaveOthers(returning))) {
@@ -539,7 +480,8 @@ async function handleUndelete(ref: string, options: UndeleteOptions): Promise<vo
   await reconcileSchedulesAfterRepoChange(machine, { debug: options.debug });
   const autostart = answer?.needs.includes('autostart') ? await switchAutostartOn(returning) : null;
   await sayNewerBackups(returning);
-  sayWhatIsLeft(returning, answer);
+  // The machine switches it on only for an app with a license.
+  sayWhatIsLeft(returning, answer, autostart === true);
   finish(returning, { ...answer, backupsMark: backups.is, autostart });
 }
 
