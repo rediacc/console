@@ -61,6 +61,7 @@ import { getOutputFormat, handleError, ValidationError } from '../utils/errors.j
 import { askConfirm, askInPerson } from '../utils/prompt.js';
 import { assertMachineExists } from './_validate.js';
 import { deleteMeant } from './datastore-delete-meant.js';
+import { DatastoreStepError, discardSeen, sayOnlyThere } from './datastore-discard.js';
 
 interface DebugOpt {
   debug?: boolean;
@@ -109,8 +110,9 @@ async function dispatchAsJob(
     steps
   );
   if (outcome.kind === 'finished' && !outcome.result.success) {
-    throw new Error(
-      `Datastore step "${functionName}" failed on ${machineName}: ${outcome.result.error}`
+    throw new DatastoreStepError(
+      `Datastore step "${functionName}" failed on ${machineName}: ${outcome.result.error}`,
+      outcome.result
     );
   }
   return outcome;
@@ -849,30 +851,30 @@ function registerAttach(datastore: Command): void {
         if (entry?.writes === 'local' && !options.discard) {
           throw new ValidationError(t('errors.datastore.localForkNeedsDiscard', { ref }));
         }
-        if (options.discard && !options.yes) {
-          const ok = await askConfirm(t('commands.datastore.detach.confirmDiscard', { ref }));
-          if (!ok) {
-            outputService.info(t('commands.datastore.detach.aborted'));
-            return;
-          }
-        }
+        if (options.discard && !(await mayDiscard(ref, options.yes))) return;
 
         // Remember WHO held it. renet's registry row, the ceph pool/image record a later relocation has to ferry, survives only on that machine, so a detached datastore that forgets its last holder cannot be attached anywhere else: `datastore attach --to <other>` fails "not registered on this machine" and the CLI has nowhere to fetch the row from. The whole entry is replaced
         // rather than merged because every OTHER field describes an attachment that no longer exists. A --discard detach drops this again with the next step: forgetDatastore clears both halves, which is right, since there is no longer a datastore to relocate.
-        const outcome = await dispatchAsJob(
-          'datastore detach',
-          'datastore_detach',
-          host,
-          { name: ref, ...(options.discard && { discard: true }) },
-          [
-            planStep('setDatastoreState', {
-              datastore: ref,
-              state: JSON.stringify({ lastHolder: host }),
-            }),
-            ...(options.discard ? [planStep('forgetDatastore', { datastore: ref })] : []),
-          ],
-          options.debug
+        const outcome = await discardSeen({ ref, machine: host }, (seen) =>
+          dispatchAsJob(
+            'datastore detach',
+            'datastore_detach',
+            host,
+            { name: ref, ...(options.discard && { discard: true }), ...seen },
+            [
+              planStep('setDatastoreState', {
+                datastore: ref,
+                state: JSON.stringify({ lastHolder: host }),
+              }),
+              ...(options.discard ? [planStep('forgetDatastore', { datastore: ref })] : []),
+            ],
+            options.debug
+          )
         );
+        if (!outcome) {
+          outputService.info(t('commands.datastore.detach.aborted'));
+          return;
+        }
         if (settledPending(outcome)) return;
         outputService.success(
           t(
@@ -886,6 +888,19 @@ function registerAttach(datastore: Command): void {
         handleError(error);
       }
     });
+}
+
+/** Ask before a discard. With `--yes` the apps that are only in the fork are named all the same. */
+async function mayDiscard(ref: string, yes: boolean | undefined): Promise<boolean> {
+  const onlyThere = await sayOnlyThere(ref);
+  if (yes) {
+    if (onlyThere) outputService.warn(onlyThere);
+    return true;
+  }
+  const question = t('commands.datastore.detach.confirmDiscard', { ref });
+  if (await askConfirm(onlyThere ? `${onlyThere} ${question}` : question)) return true;
+  outputService.info(t('commands.datastore.detach.aborted'));
+  return false;
 }
 
 function registerFork(datastore: Command): void {

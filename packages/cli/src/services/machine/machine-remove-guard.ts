@@ -18,6 +18,7 @@
 
 import { t } from '../../i18n/index.js';
 import type { RepositoryConfig } from '../../types/index.js';
+import { isAiAsking } from '../../utils/ai-asking.js';
 import { type CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
@@ -162,11 +163,10 @@ async function strangersToName(machineName: string): Promise<string[]> {
 
 function strangersError(machineName: string, strangers: string[]): CliExitError {
   const repos = strangers.join(', ');
-  return stateMismatch(t('commands.machine.remove.strangers', { name: machineName, repos }), {
-    details: strangers,
-    next: {
-      summary: t('commands.machine.remove.placementConflictNext'),
-      options: [
+  // Only a person hears how to delete one, or how to go on without it.
+  const ways = isAiAsking()
+    ? []
+    : [
         ...strangers.map((repo) => ({
           description: t('commands.machine.remove.nextDelete'),
           run: `rdc repo delete ${repo}@${machineName}`,
@@ -175,6 +175,17 @@ function strangersError(machineName: string, strangers: string[]): CliExitError 
           description: t('commands.machine.remove.nextForce'),
           run: `rdc machine remove ${machineName} --force`,
         },
+      ];
+  return stateMismatch(t('commands.machine.remove.strangers', { name: machineName, repos }), {
+    details: strangers,
+    next: {
+      summary: t('commands.machine.remove.placementConflictNext'),
+      options: [
+        {
+          description: t('commands.repo.list.elsewhere.look'),
+          run: 'rdc config reconcile --dry-run',
+        },
+        ...ways,
       ],
     },
   });

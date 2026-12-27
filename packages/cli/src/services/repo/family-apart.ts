@@ -89,17 +89,30 @@ export async function newerCopyOn(to: string, guid: string): Promise<NewerCopy |
   }
 }
 
+/** A repository that lives on another machine than `home`, where the config has it. */
+export interface Stranger {
+  name: string;
+  home: string;
+}
+
 /** The repositories of the config that live on `machine` while their family has another place. Throws when `machine` is silent. */
 export async function strangersOn(machine: string): Promise<string[]> {
-  const here = await guidsOn(machine);
-  const found: string[] = [];
+  return (await strangersAmong(await guidsOn(machine), machine)).map(({ name }) => name);
+}
+
+/** The same for a caller that has the list of `machine` already. `here`: the GUIDs that live there, in lowercase. */
+export async function strangersAmong(
+  here: ReadonlySet<string>,
+  machine: string
+): Promise<Stranger[]> {
+  const found: Stranger[] = [];
   for (const { name, config } of await configService.listRepositories()) {
     if (!here.has(config.repositoryGuid.toLowerCase())) continue;
     const home = await machineOf(config.placement);
     if (home === undefined || home === machine) continue;
     // A copy that a push has sent is no stranger while the repository is at home.
     if (await livesOn(config.repositoryGuid, home).catch(() => false)) continue;
-    found.push(name);
+    found.push({ name, home });
   }
   return found;
 }

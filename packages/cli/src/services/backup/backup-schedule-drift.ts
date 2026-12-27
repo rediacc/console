@@ -9,6 +9,7 @@ import { configService } from '../config/config-resources.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { readSSHKey } from '../renet/renet-execution.js';
 import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
+import { withoutEmptyDatastores } from './backup-schedule-empty.js';
 import {
   computeDesiredUnits,
   type DesiredUnit,
@@ -172,7 +173,12 @@ export async function outdatedScheduleUnits(machineName: string): Promise<string
       // Without this answer every unit would seem to differ.
       (await capture(sftp, `${REMOTE_RENET_PATH} backup snapshot --help`)).includes('--store ')
     );
-    return unitsThatDiffer(wanted(units.values()), await deployed(sftp));
+    const differ = unitsThatDiffer(wanted(units.values()), await deployed(sftp));
+    if (differ.length === 0) return [];
+    // The unit for a datastore without a repository may be there or not (withoutEmptyDatastores), so it is not outdated.
+    const kept = await withoutEmptyDatastores(machineName, specs);
+    const free = new Set(specs.filter((one) => !kept.includes(one)).map((one) => one.unitName));
+    return differ.filter((unit) => !free.has(unit.replace(/\.verify$/, '')));
   } finally {
     lease.release();
   }

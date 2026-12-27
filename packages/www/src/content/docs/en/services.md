@@ -84,12 +84,14 @@ rdc repo up --all -m server-1
 rdc repo down --all -m server-1
 ```
 
+`down --all` stops the forks as well. `up --all` starts forks only with `--include-forks`, and names each one that it leaves out with the command that starts it.
+
 | Flag | Description |
 |---|---|
-| `--include-forks` | Include forked repositories |
+| `--include-forks` | `up` only: start the forks as well |
 | `--dry-run` | Show what would happen |
-| `--parallel` | Run operations in parallel |
-| `--concurrency <n>` | Maximum concurrent operations (default 3) |
+| `--parallel` | `up` only: run operations in parallel |
+| `--concurrency <n>` | `up` only: maximum concurrent operations (default 3) |
 
 ## Secrets in compose
 

@@ -66,7 +66,7 @@ On the target, `pulse` is mounted, Docker is up, containers running.
 
 <TutorialStep number={4} />
 
-Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row in the recording with a GUID for a name is not the app. It is a frozen copy that the transfer used. The source also keeps the old disk for at least 7 days, and `rdc repo deleted list` shows it. [The way back](/en/docs/repositories-migrate#the-old-disk) starts from that disk.
+Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row in the recording with a GUID for a name is not the app. It is a frozen copy that the transfer used. The source also keeps the old disk for at least 7 days, and `rdc repo deleted list` shows it. As long as it is there, [a move back](/en/docs/repositories-migrate#the-old-disk) sends only the differences.
 
 ## Step 5: The app on the new machine
 {/* proof: memory-counter, heartbeat-beat */}

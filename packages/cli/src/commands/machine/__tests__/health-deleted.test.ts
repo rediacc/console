@@ -39,6 +39,16 @@ describe('machine health and the deleted repositories that a machine keeps', () 
     expect(health.issues[0]).not.toContain('--now');
   });
 
+  it('names an app that has an older disk beside the one in use, and stays healthy', () => {
+    const both = [{ ...deleted[0], livesHere: true }];
+    const health = applyDeleted(healthy, both, 'm1');
+    expect([health.exitCode, health.healthy]).toEqual([0, true]);
+    expect(health.findings).toMatchObject([{ code: 'deleted.older-disk', severity: 'info' }]);
+    expect(isKnownFindingCode('deleted.older-disk')).toBe(true);
+    expect(health.issues[0]).toMatch(/is in use, and an older disk.*rdc repo deleted list/);
+    expect(health.issues[0]).not.toContain('--old-disk');
+  });
+
   it('control: running weeks alone leave the verdict as it is', () => {
     expect(applyDeleted(healthy, deleted.slice(0, 1), 'm1')).toEqual(healthy);
     const worse = applyDeleted({ ...healthy, exitCode: 2, healthy: false }, deleted, 'm1');

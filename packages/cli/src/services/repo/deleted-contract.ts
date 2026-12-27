@@ -194,6 +194,8 @@ export interface MoveAbandoned {
   /** `lives`: a copy has its name there, from a push. It was not touched. */
   target: { dropped: boolean; lives: boolean; bases: number; freedBytes: number };
   source: { bases: number; freedBytes: number };
+  /** Whether it runs on the source at that moment; null when nobody can tell. */
+  app?: { runs: boolean | null };
 }
 
 /** The answer of `repository_delete_end`. */

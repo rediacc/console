@@ -144,11 +144,17 @@ async function switchAutostartOn(repoKey: string, machine: string): Promise<void
   outputService.warn(t('commands.repo.undelete.autostartFailed', { name: repoKey, command }));
 }
 
+/**
+ * What an app needs at the new home before anything can be done with it there. A licence is bound to its machine, and the move carries
+ * none (ensureTargetRepoLicense). It comes before the settings of a fork: without it the machine refuses to write them.
+ */
+async function prepareThere({ name, to }: Moving): Promise<void> {
+  await deployRepoKeyIfNeeded(name, to);
+  await ensureTargetRepoLicense(name, to);
+}
+
 /** Start it at the new home. Its image is in the default datastore there, so this names none, whatever the source had. */
 async function startThere({ name, to, debug }: Moving): Promise<void> {
-  await deployRepoKeyIfNeeded(name, to);
-  // A licence is bound to its machine, and the move carries none. See ensureTargetRepoLicense.
-  await ensureTargetRepoLicense(name, to);
   const up = (): Promise<ExecuteResult> =>
     getExecutor().execute({
       functionName: 'repository_up',
@@ -192,9 +198,10 @@ export async function arrive(arrival: Arrival): Promise<void> {
   }
   await placeAt(move.name, to);
   outputService.info(`  ${t('commands.repo.migrate.startingTarget')}`);
-  await applyForkSettings(arrival);
   const startBegan = Date.now();
   try {
+    await prepareThere(member);
+    await applyForkSettings(arrival);
     await startThere(member);
   } catch (error) {
     const command = moveCommand(move);

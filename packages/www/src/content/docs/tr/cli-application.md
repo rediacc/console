@@ -7,7 +7,7 @@ order: 2
 language: tr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "d16acaf06b8c6583"
+sourceHash: "28d234babb11e667"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -2234,8 +2234,6 @@ rdc repo down [ref] [options]
 | `--checkpoint` | {{t:cli.commands.repo.down.checkpointOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--all` | {{t:cli.commands.repo.down.allOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `-m, --machine <name>` | {{t:cli.commands.repo.batchMachineOption}} | {{t:cliReference.optionLabels.no}} | - |
-| `--parallel` | {{t:cli.commands.repo.upAll.parallelOption}} | {{t:cliReference.optionLabels.no}} | - |
-| `--concurrency <n>` | {{t:cli.commands.repo.upAll.concurrencyOption}} | {{t:cliReference.optionLabels.no}} | `3` |
 | `-y, --yes` | {{t:cli.commands.repo.yesOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
 | `--skip-router-restart` | {{t:cli.options.skipRouterRestart}} | {{t:cliReference.optionLabels.no}} | - |

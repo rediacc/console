@@ -20,6 +20,8 @@ const m = vi.hoisted(() => ({
   released: 0,
   /** A part of the command that the machine ends with an error. */
   fails: undefined as string | undefined,
+  /** What the machine lists, or undefined when it cannot be read. */
+  listed: undefined as string[] | undefined,
 }));
 
 vi.mock('../../config/config-resources.js', () => ({
@@ -33,6 +35,10 @@ vi.mock('../../config/config-resources.js', () => ({
       }),
     getBackupStrategy: (name: string) => Promise.resolve(m.strategies[name]),
   },
+}));
+vi.mock('../../repo/orphan-repos.js', () => ({
+  holdsNothing: () =>
+    m.listed ? Promise.resolve(m.listed.length === 0) : Promise.reject(new Error('no answer')),
 }));
 vi.mock('../backup-schedule-slice.js', () => ({
   scheduleSliceOf: () => Promise.resolve(m.sliced ? {} : undefined),
@@ -114,6 +120,7 @@ const change = (from: string | RegExp, to: string, path = UNIT): void => {
 
 beforeEach(() => {
   Object.assign(m, { server: SERVER, sliced: false, commands: [], released: 0, fails: undefined });
+  m.listed = undefined;
   m.config = {
     resources: {
       machines: { m1: { ip: '10.0.0.1', user: 'u' } },
@@ -209,4 +216,45 @@ it('no credential leaves the machine: of an env file only a hash is read', async
   expect(await outdatedScheduleUnits('m1')).toEqual(['nightly']);
   const about = m.commands.filter((command) => command.includes('backup-nightly.env'));
   expect(about).toEqual([expect.stringMatching(/\| sha256sum$/)]);
+});
+
+describe('a cold unit of an older rdc', () => {
+  it('is named until it is written again, also one with a shell for several destinations', async () => {
+    const second = { name: 'second', kind: 'hosted-service', target: 'offsite', enabled: true };
+    const two = strategy({ destinations: [...strategy().destinations, second] });
+    for (const now of [strategy(), two]) {
+      m.strategies = { nightly: now };
+      deploy(now);
+      expect(await outdatedScheduleUnits('m1')).toEqual([]);
+      change('KillMode=mixed\n', '');
+      expect(await outdatedScheduleUnits('m1')).toEqual(['nightly']);
+    }
+  });
+
+  it('a hot one has no such setting, so an older one is not named', async () => {
+    m.strategies = { nightly: strategy({ mode: 'hot' }) };
+    deploy(m.strategies.nightly);
+    expect(m.files.get(UNIT)).not.toContain('KillMode');
+    expect(await outdatedScheduleUnits('m1')).toEqual([]);
+  });
+});
+
+describe('the unit for a datastore that has no repository', () => {
+  beforeEach(() => {
+    const { shop } = (m.config as { resources: { repositories: Record<string, object> } }).resources
+      .repositories;
+    Object.assign(shop, { placement: { machine: 'm2' } });
+    deploy(m.strategies.nightly);
+    change('Nice=', 'Nice=1');
+  });
+
+  it('may be there or not, and is not called outdated', async () => {
+    m.listed = [];
+    expect(await outdatedScheduleUnits('m1')).toEqual([]);
+  });
+
+  it.each([[[GUID]], [undefined]])('control: with the list %j it is', async (listed) => {
+    m.listed = listed;
+    expect(await outdatedScheduleUnits('m1')).toEqual(['nightly']);
+  });
 });

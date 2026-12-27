@@ -175,6 +175,9 @@ export const FINDING_TABLE = {
     description:
       'a deleted repository is kept on the machine and never ends by itself, so its space is not freed until a person ends it',
   },
+  'deleted.older-disk': {
+    description: 'an app in use has an older disk beside it, as after a move there and back',
+  },
   'backup.coverage.absent': {
     description: 'no backup coverage is recorded for an autostart repository',
     fix: fix('bind-backup-strategy', 'operator-only'),

@@ -36,14 +36,17 @@ export async function assertRepoMountedOnMachine(
   machineName: string
 ): Promise<void> {
   const datastore = await recordedDatastoreMount(repoName);
-  const mounted = await probeRepoMounted(repoGuid, machineName, {
+  const row = await probeRepoRow(repoGuid, machineName, {
     ...(datastore !== undefined && { datastore }),
   });
-  if (mounted === false) {
-    throw new ValidationError(
-      t('errors.repoNotDeployed', { repository: repoName, machine: machineName })
-    );
-  }
+  if (row === undefined || row?.mounted === true) return;
+  const refusal = new ValidationError(
+    t('errors.repoNotDeployed', { repository: repoName, machine: machineName })
+  );
+  if (row !== null) throw refusal;
+  // Not there at all: after a move away `repo up` is no advice, and the note of the machine names where it lives.
+  const { notWhereExpected } = await import('./not-where-expected.js');
+  throw (await notWhereExpected({ guid: repoGuid, machine: machineName, datastore })) ?? refusal;
 }
 
 /**

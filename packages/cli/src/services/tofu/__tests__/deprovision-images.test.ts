@@ -13,6 +13,11 @@ const DISK = { total: '100G', available: '80G' };
 
 const h = vi.hoisted(() => ({
   machines: {} as Record<string, unknown>,
+  /** What the config has beside the app: a fork of it, with its place. */
+  repos: [] as unknown[],
+  /** The GUIDs that live on the other machine; undefined when that one does not answer. */
+  other: [] as string[] | undefined,
+  isAi: false,
   outputs: () => Promise.resolve({} as Record<string, unknown>),
   /** Mount -> the listing renet answers for it; a missing mount fails the listing. */
   listings: {} as Record<string, unknown>,
@@ -78,6 +83,14 @@ const askedAside = vi.hoisted(() => (mount: string) => {
   });
 });
 
+/** What the other machine answers. */
+const onOther = vi.hoisted(() => () => {
+  const stdout = JSON.stringify((h.other ?? []).map((name) => ({ name, mounted: true })));
+  return Promise.resolve(
+    h.other ? { success: true, stdout } : { success: false, exitCode: 255, error: 'no route' }
+  );
+});
+
 vi.mock('node:fs', () => ({ existsSync: () => true }));
 vi.mock('../../account/licensed-machines.js', () => ({
   removeMachineAndPlace: (name: string) => {
@@ -93,12 +106,17 @@ vi.mock('../../config/config-resources.js', () => ({
   configService: {
     getLocalConfig: () => Promise.resolve({ ssh: {}, machines: h.machines }),
     listRepositories: () =>
-      Promise.resolve([{ name: 'app:latest', config: { repositoryGuid: OWN.toUpperCase() } }]),
+      Promise.resolve([
+        { name: 'app:latest', config: { repositoryGuid: OWN.toUpperCase() } },
+        ...h.repos,
+      ]),
+    getCurrent: () => Promise.resolve({}),
   },
 }));
 vi.mock('../../core/output.js', () => ({
   outputService: { info: vi.fn(), warn: vi.fn(), success: vi.fn() },
 }));
+vi.mock('../../../utils/ai-asking.js', () => ({ isAiAsking: () => h.isAi, logForAi: vi.fn() }));
 vi.mock('../../executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: (call: {
@@ -107,6 +125,7 @@ vi.mock('../../executor/executor-factory.js', () => ({
       commandKind?: { args: { datastore: string; sections: string } };
     }) => {
       if (call.functionName === 'datastore_list') return listed();
+      if (call.functionName === 'repository_list') return onOther();
       if (call.functionName === 'datastore_status') {
         return Promise.resolve({
           success: h.status !== undefined,
@@ -150,6 +169,9 @@ beforeEach(() => {
   h.machines = { box: { ip: '1.2.3.4', user: 'u' } };
   h.outputs = () => Promise.resolve({ ipv4: { value: '1.2.3.4' } });
   h.listings = { [WK_DATASTORE_PATH]: listing([OWN]) };
+  h.repos = [];
+  h.other = [];
+  h.isAi = false;
   h.datastores = [];
   h.standard = { mounted: true };
   h.status = undefined;
@@ -360,6 +382,53 @@ describe('machine deprovision is refused', () => {
     it('and for an image that a killed operation has left under another name', async () => {
       h.all = { [WK_DATASTORE_PATH]: { repositories: [{ guid: FOREIGN, kubernetes: false }] } };
       await refused(new RegExp(`1 repository image.*${FOREIGN}`));
+    });
+  });
+
+  describe('for a fork that the config has on another machine', () => {
+    const fork = (home: string) => ({
+      name: 'app:test',
+      config: { repositoryGuid: APP, placement: { machine: home } },
+    });
+    beforeEach(() => {
+      h.repos = [fork('old')];
+      h.listings = { [WK_DATASTORE_PATH]: listing([OWN, APP]) };
+    });
+
+    it.each([
+      ['does not have it', []],
+      ['does not answer', undefined],
+    ])('while that one %s, and names the fork, its app and that machine', async (_what, other) => {
+      h.other = other;
+      await refused(/"app:test", a fork of "app", which the config has on "old"/);
+    });
+
+    it('in a named datastore too', async () => {
+      h.datastores = [pool('attached')];
+      h.listings = {
+        [WK_DATASTORE_PATH]: listing([OWN]),
+        '/mnt/rediacc-ds/pg': listing([APP]),
+      };
+      await refused(/"app:test", a fork of "app"/);
+    });
+
+    it.each([
+      [false, ['rdc config reconcile --dry-run', 'rdc repo delete app:test@box']],
+      [true, ['rdc config reconcile --dry-run']],
+    ])('and only a person hears how to delete it (AI: %s)', async (isAi, runs) => {
+      h.isAi = isAi;
+      const error = await destroyCloudMachine('box', {}).catch((e: unknown) => e);
+      const { next } = error as { next: { options: { run: string }[] } };
+      expect(next.options.map((one) => one.run)).toEqual(runs);
+    });
+
+    it.each([
+      ['a copy, while the repository is at home', () => (h.other = [APP])],
+      ['one that the config has here', () => (h.repos = [fork('box')])],
+    ])('control: not for %s', async (_what, prepare) => {
+      prepare();
+      await destroyCloudMachine('box');
+      expect(h.destroyed).toBe(1);
     });
   });
 

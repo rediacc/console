@@ -1,16 +1,22 @@
-/** What `repo up --all` did with each repository, for a person. The engine ends with 0 also when some did not start. */
+/** What `repo up --all` and `repo down --all` did with each repository. The engine ends with 0 also when some did not start or stop. */
 
 import { t } from '../i18n/index.js';
+import { configService } from '../services/config/config-resources.js';
+import { isKnownFork } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
+import { isMachineReadable } from '../services/core/output-format.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { startWayOf } from '../services/repo/never-started.js';
+import { getOutputFormat } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
 
 interface UpAllResult {
   name: string;
   status: string;
   error?: string;
+  /** Starts one that is left to a person. The engine knows the GUID alone. */
+  command?: string;
 }
 
 /** What a dry run would do. */
@@ -31,9 +37,14 @@ function resultsIn(stdout: string | undefined): UpAllResult[] | undefined {
 /** Brought here and never started: it starts only by its name. */
 const NEVER_STARTED = 'skipped_never_started_here';
 
+/** A fork in a run without `--include-forks`. */
+const FORK = 'skipped_fork';
+
 /** Why the engine has left one alone. A reason that a newer engine gives is said in the engine's own words. */
 async function leftAlone({ name, status }: UpAllResult, machine: string): Promise<string> {
   switch (status) {
+    case FORK:
+      return t('commands.repo.upAll.leftAlone.fork', { way: await startWayOf(name, machine) });
     case NEVER_STARTED:
       return t('commands.repo.upAll.leftAlone.neverStarted', {
         way: await startWayOf(name, machine),
@@ -72,6 +83,25 @@ async function sayOne(
   }
 }
 
+/** The answer of the engine as data, with the names of this config. What starts one that was left alone stands beside it. */
+async function printAnswer(
+  machine: string,
+  results: readonly UpAllResult[],
+  nameOf: (guid: string) => string
+): Promise<void> {
+  const format = getOutputFormat();
+  if (!isMachineReadable(format)) return;
+  const rows = await Promise.all(
+    results.map(async ({ name: guid, status, error, command }) => ({
+      ...{ name: nameOf(guid), guid, status },
+      ...(error && { error }),
+      // The command of the engine has the GUID, which no command of rdc takes for a start.
+      ...(command && { start: await startWayOf(guid, machine) }),
+    }))
+  );
+  outputService.print({ machine, results: rows }, format);
+}
+
 /** Says what became of the batch, and fails the command when a repository did not start. False when the engine did not say. */
 export async function reportUpAll(stdout: string | undefined, machine: string): Promise<boolean> {
   const results = resultsIn(stdout);
@@ -83,6 +113,7 @@ export async function reportUpAll(stdout: string | undefined, machine: string): 
     count[outcome]++;
     await sayOne(outcome, nameOf(result.name), machine, result);
   }
+  await printAnswer(machine, results, nameOf);
   const total =
     count.planned > 0
       ? t('commands.repo.upAll.dryRunTotal', count)
@@ -92,6 +123,45 @@ export async function reportUpAll(stdout: string | undefined, machine: string): 
     setExitCode(1);
   } else {
     outputService.success(total);
+  }
+  return true;
+}
+
+/** How many of `guids` this config knows as forks. The engine stops them along with the originals and does not tell them apart. */
+async function forksAmong(guids: readonly string[]): Promise<number> {
+  const stopped = new Set(guids.map((guid) => guid.toLowerCase()));
+  const known = await configService.listRepositories().catch(() => []);
+  return known.filter(
+    ({ config }) => stopped.has(config.repositoryGuid.toLowerCase()) && isKnownFork(config)
+  ).length;
+}
+
+/** Says what became of a stop of all, and fails the command when one did not stop. False when the engine did not say. */
+export async function reportDownAll(stdout: string | undefined, machine: string): Promise<boolean> {
+  const results = resultsIn(stdout);
+  if (!results) return false;
+  const nameOf = createGuidResolver(await loadGuidMap());
+  const stopped = results.filter(({ status }) => status === 'stopped');
+  const failed = results.filter(({ status, error }) => status === 'failed' || error);
+  for (const { name, error, status } of failed) {
+    const about = { name: nameOf(name), reason: error ?? status };
+    outputService.warn(t('commands.repo.down.notStopped', about));
+  }
+  const forks = await forksAmong(stopped.map(({ name }) => name));
+  if (forks > 0) {
+    // A plain `up --all` starts the originals alone.
+    const command = `rdc repo up --all -m ${machine} --include-forks`;
+    outputService.warn(t('commands.repo.down.forksStopped', { count: forks, command }));
+  }
+  await printAnswer(machine, results, nameOf);
+  const skipped = results.length - stopped.length - failed.length;
+  const about = { stopped: stopped.length, skipped, failed: failed.length };
+  const total = t('commands.repo.down.allTotal', about);
+  if (failed.length === 0) {
+    outputService.success(total);
+  } else {
+    outputService.error(total);
+    setExitCode(1);
   }
   return true;
 }

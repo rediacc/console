@@ -1263,7 +1263,7 @@ Deploy or update a repository (mount, then run the Rediaccfile's up). The machin
 - `--no-wait`: Return once containers are started; health checks continue in the background
 - `--all`: Deploy every repository whose home is --machine (batch form)
 - `-m, --machine <name>`: With --all: the machine whose repositories to run the batch against
-- `--include-forks`: Also mount/start forked repositories
+- `--include-forks`: With --all, start the forks as well. Without this option each fork is left alone and named
 - `--parallel`: Start repositories concurrently
 - `--concurrency <n>`: Max concurrent repositories (default: 3) (default: 3)
 - `-y, --yes`: Skip confirmation for batch operations
@@ -1281,10 +1281,8 @@ Stop repository Docker containers (runs the Rediaccfile's down). The machine is 
 
 - `--unmount`: Also unmount and lock the encrypted volume after stopping. Required before 'repo resize' or to fully secure the volume
 - `--checkpoint`: Not accepted in this version. The app starts from its disk
-- `--all`: Stop every repository whose home is --machine (batch form)
+- `--all`: Stop every repository whose home is --machine (batch form), its forks as well. 'repo up --all' starts forks only with --include-forks
 - `-m, --machine <name>`: With --all: the machine whose repositories to run the batch against
-- `--parallel`: Start repositories concurrently
-- `--concurrency <n>`: Max concurrent repositories (default: 3) (default: 3)
 - `-y, --yes`: Skip confirmation for batch operations
 - `--debug`: Enable debug output
 - `--skip-router-restart`: Skip restarting the route server after binary update

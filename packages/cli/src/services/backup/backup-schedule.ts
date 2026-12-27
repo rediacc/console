@@ -39,9 +39,10 @@ import {
   renetMayUpload,
 } from '../renet/renet-upload-decision.js';
 import { envFilePath, generateEnvFile } from './backup-env-file.js';
-import { planToClear, sayNothingRuns } from './backup-schedule-clear.js';
+import { planToClear, planToLeave, sayNothingRuns } from './backup-schedule-clear.js';
 import { guardOriginalsCover } from './backup-schedule-cover.js';
 import { warnOfForksLeftOut } from './backup-schedule-deployed.js';
+import { coversOwn, isUnscheduled, withoutEmptyDatastores } from './backup-schedule-empty.js';
 import {
   buildSchedulePayload,
   emitPlanSummary,
@@ -89,10 +90,12 @@ import { expectedAccountServerOrigin, storeFlagForRenet } from './backup-store-u
 type PushScheduleOptions = ReconcileOptions & {
   /** Client-side steps the apply job carries on its ticket (they run after it, whoever observes it). */
   steps?: PlannedStep[];
+  /** A repository has come or gone: a unit for a datastore that has none any more goes too. */
+  afterChange?: boolean;
 };
 
 /**
- * What a push did: `removed` took the timers off a machine that nothing is bound to, without `options.steps`;
+ * What a push did: `removed` took the timers off a machine that nothing is bound to, or that has nothing to back up, without `options.steps`;
  * `dry-run` and `unchanged` made no job; `applied` ran the job to its end with `options.steps` run
  * after it; `pending` handed the ticket back, so the steps run when the job is observed finished.
  */
@@ -130,7 +133,8 @@ export async function preDeployProvisioning(
   localConfig: Awaited<ReturnType<typeof configService.getLocalConfig>>,
   machine: LocalMachine,
   sshPrivateKey: string,
-  options: PushScheduleOptions
+  options: PushScheduleOptions,
+  needsLicence = true
 ): Promise<string> {
   if (options.dryRun) {
     // The stable `current` path, the same one a real deploy writes, so the
@@ -155,7 +159,7 @@ export async function preDeployProvisioning(
     sshPrivateKey,
     remotePath
   );
-  if (repoRefresh.scanned > 0 && repoRefresh.valid === 0) {
+  if (needsLicence && repoRefresh.scanned > 0 && repoRefresh.valid === 0) {
     throw new Error(
       'Backup deployment aborted: no valid repo licenses are available on target machine'
     );
@@ -292,7 +296,12 @@ export async function reconcileSchedulesAfterRepoChange(
     if (slice && !slice.mayMove) return false;
     if (slice && slice.missing.length > 0) throw new ScheduleSliceError(machineName, slice.missing);
     const refusal = await ownerRefusalOn(machine, localConfig);
-    if (refusal === 'no units') return false;
+    if (refusal === 'no units') {
+      if (await isUnscheduled(machineName)) {
+        outputService.warn(t('commands.backup.schedule.noTimers', { machine: machineName }));
+      }
+      return false;
+    }
     if (refusal !== undefined) {
       outputService.warn(
         `Backup schedule on ${machineName} was not re-rendered after the repository change: ${refusal}. Re-render it from the config that owns it: rdc backup schedule -m ${machineName}`
@@ -301,7 +310,7 @@ export async function reconcileSchedulesAfterRepoChange(
     }
     // A repository that comes or goes changes what is backed up. It never ends the schedule, which is a decision of its own.
     if (await isAllDisabled(machine.backupStrategies)) return false;
-    await pushBackupSchedule(machineName, { debug: options.debug });
+    await pushBackupSchedule(machineName, { debug: options.debug, afterChange: true });
     return true;
   } catch (error) {
     if (error instanceof ScheduleSliceError) {
@@ -491,6 +500,72 @@ async function clearSchedule(
   return 'removed';
 }
 
+/** Take the units of this config off a machine that has nothing of its schedule any more. It needs no licence and no newer renet. */
+async function leaveSchedule(
+  machineName: string,
+  machine: LocalMachine,
+  sshPrivateKey: string,
+  options: PushScheduleOptions
+): Promise<PushScheduleResult> {
+  const lease = await machineConnections.acquireFor(machine, sshPrivateKey);
+  let plan: ReconcilePlan | undefined;
+  try {
+    plan = await planToLeave(lease.sftp, options);
+  } finally {
+    lease.release();
+  }
+  const about = { machine: machineName };
+  if (!plan) {
+    outputService.info(t('commands.backup.schedule.nothingHere', about));
+    return options.dryRun ? 'dry-run' : 'unchanged';
+  }
+  if (options.dryRun) return 'dry-run';
+  const payload = buildSchedulePayload(plan, options);
+  const result = await applyScheduleJob(machineName, payload, { ...options, steps: [] });
+  if (result !== 'applied') return result;
+  outputService.warn(t('commands.backup.schedule.left', about));
+  return 'removed';
+}
+
+/** What the config wants on a machine. */
+interface Wanted {
+  bound: string[];
+  strategies: { name: string; config: ScheduledStrategy }[];
+  specs: ScheduleUnitSpec[];
+}
+
+/** Take the units off a machine that is to have none, for either reason. Undefined: it is to have some. */
+async function clearWhenNone(
+  machineName: string,
+  machine: LocalMachine,
+  sshPrivateKey: string,
+  { bound, strategies, specs }: Wanted,
+  options: PushScheduleOptions
+): Promise<PushScheduleResult | undefined> {
+  if (specs.length > 0) return undefined;
+  if (strategies.length > 0) {
+    // An app that is still here and that no strategy names any more is asked about as ever.
+    await guardOriginalsCover(machineName, specs, options);
+    return leaveSchedule(machineName, machine, sshPrivateKey, options);
+  }
+  const reason =
+    bound.length > 0
+      ? `All backup strategies bound to machine "${machineName}" are disabled`
+      : `No backup strategies bound to machine "${machineName}". Bind with: rdc backup strategy bind <name> -m ${machineName}`;
+  return clearSchedule(machineName, machine, sshPrivateKey, reason, options);
+}
+
+/** The units of the bound strategies. Throws for one that cannot be resolved. */
+async function wantedUnits(
+  machineName: string,
+  strategies: Wanted['strategies'],
+  options: PushScheduleOptions
+): Promise<ScheduleUnitSpec[]> {
+  if (strategies.length === 0) return [];
+  const specs = await resolveUnitSpecs(machineName, strategies);
+  return options.afterChange ? await withoutEmptyDatastores(machineName, specs) : specs;
+}
+
 /**
  * Push backup schedule to a remote machine.
  *
@@ -515,19 +590,15 @@ export async function pushBackupSchedule(
   const strategies = await loadStrategies(strategyNames);
   await warnAboutUnboundStrategies(localConfig.machines);
   // Resolved BEFORE anything touches the machine: an unknown repo name or a placement-less repo fails the deploy here, not inside a timer at 03:00.
-  const specs = strategies.length > 0 ? await resolveUnitSpecs(machineName, strategies) : [];
+  const specs = await wantedUnits(machineName, strategies, options);
   const sshPrivateKey = await readKey();
 
   // Before renet is provisioned or a licence refreshed: a mismatched origin must change nothing.
   if (!options.adoptOrigin) await assertOriginUnchanged(machineName, machine, sshPrivateKey);
 
-  if (strategies.length === 0) {
-    const reason =
-      strategyNames.length > 0
-        ? `All backup strategies bound to machine "${machineName}" are disabled`
-        : `No backup strategies bound to machine "${machineName}". Bind with: rdc backup strategy bind <name> -m ${machineName}`;
-    return clearSchedule(machineName, machine, sshPrivateKey, reason, options);
-  }
+  const wanted = { bound: strategyNames, strategies, specs };
+  const cleared = await clearWhenNone(machineName, machine, sshPrivateKey, wanted, options);
+  if (cleared) return cleared;
   await guardOriginalsCover(machineName, specs, options);
   await warnOfForksLeftOut(machineName, strategies, specs);
 
@@ -536,7 +607,9 @@ export async function pushBackupSchedule(
     localConfig,
     machine,
     sshPrivateKey,
-    options
+    options,
+    // The repositories of others can be all that a unit for a whole datastore still covers. Their licences are not this config's.
+    await coversOwn(machineName, specs)
   );
 
   const lease = await machineConnections.acquireFor(machine, sshPrivateKey);

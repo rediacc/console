@@ -7,12 +7,17 @@
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_BENCH_ORIGIN,
+  WK_DATASTORE_PATH,
 } from '@rediacc/shared/config/well-known.generated';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const w = vi.hoisted(() => ({
   bound: [] as string[] | undefined,
-  strategies: {} as Record<string, { enabled?: boolean }>,
+  strategies: {} as Record<string, { schedule?: string; enabled?: boolean; include?: string[] }>,
+  /** The machine that the config has the app `shop` on; undefined for a config without apps. */
+  home: undefined as string | undefined,
+  /** What the machine lists, or undefined when it cannot be read. */
+  listed: [] as string[] | undefined,
   /** Unit names on the machine, and the account server they record. */
   units: [] as string[],
   origin: undefined as string | undefined,
@@ -24,10 +29,17 @@ const w = vi.hoisted(() => ({
   provisioned: 0,
 }));
 
+const SHOP = '11111111-1111-4111-8111-111111111111';
 const DIR = '/etc/systemd/system';
 /** What the machine answers to the reads of a reconcile. */
 function machine(cmd: string): string {
   if (cmd.includes('grep -ho')) return w.origin ? `--expect-account-server ${w.origin}\n` : '';
+  if (cmd.includes('read-to-the-end')) {
+    const include = w.strategies.nightly?.include ? ` --repo ${SHOP}` : '';
+    const command = `ExecStart=/usr/bin/renet backup snapshot --datastore ${WK_DATASTORE_PATH}${include}`;
+    const lines = w.units.map((u) => `${DIR}/rediacc-backup-${u}.service:${command}\n`);
+    return `${lines.join('')}read-to-the-end\n`;
+  }
   if (cmd.includes('find /etc/systemd')) {
     return w.units
       .flatMap((u) => [`${DIR}/rediacc-backup-${u}.service`, `${DIR}/rediacc-backup-${u}.timer`])
@@ -89,6 +101,10 @@ vi.mock('../../jobs/command-job.js', () => ({
   },
   pendingExitCode: () => undefined,
 }));
+vi.mock('../../repo/orphan-repos.js', () => ({
+  holdsNothing: () =>
+    w.listed ? Promise.resolve(w.listed.length === 0) : Promise.reject(new Error('no answer')),
+}));
 vi.mock('../../account/license.js', () => ({
   // The repositories may be gone from the machine by now.
   refreshRepoLicensesBatch: () => Promise.resolve({ scanned: 2, valid: 0, failed: 2 }),
@@ -97,7 +113,20 @@ vi.mock('../../config/config-resources.js', () => ({
   configService: {
     getBackupStrategy: (name: string) => Promise.resolve(w.strategies[name]),
     listBackupStrategies: () => Promise.resolve(w.strategies),
-    getCurrent: () => Promise.resolve({ resources: { machines: { m1: { ip: w.ip } } } }),
+    getCurrent: () =>
+      Promise.resolve({
+        resources: {
+          machines: { m1: { ip: w.ip }, m2: { ip: w.ip } },
+          ...(w.home && {
+            repositories: {
+              shop: {
+                placement: { machine: w.home },
+                ...{ grand: 'latest', tags: { latest: { repositoryGuid: SHOP } } },
+              },
+            },
+          }),
+        },
+      }),
     getLocalConfig: () =>
       Promise.resolve({
         ...{ sshPrivateKey: 'KEY', ssh: { privateKeyPath: 'k' } },
@@ -128,6 +157,7 @@ beforeEach(() => {
   Object.assign(who, { agent: false, served: false, answer: true, asked: [] });
   atTerminal(true);
   w.ip = '10.0.0.1';
+  Object.assign(w, { home: undefined, listed: [] });
   Object.assign(w, {
     ...{
       bound: [],
@@ -292,5 +322,65 @@ describe('a repository is deleted on a machine whose strategy is still bound', (
     w.strategies = { nightly: { ...NIGHTLY, enabled: false } };
     await expect(reconcileSchedulesAfterRepoChange('m1')).resolves.toBe(false);
     expect([w.said, w.jobs, who.asked]).toEqual([[], [], []]);
+  });
+});
+
+describe('the last app of the schedule has left the machine', () => {
+  const NAMED = { nightly: { ...NIGHTLY, include: ['shop'] } };
+  beforeEach(() => {
+    // What the machine keeps of the app has no valid licence there any more, as the mock above says.
+    Object.assign(w, { bound: ['nightly'], strategies: NAMED, home: 'm2', units: ['nightly'] });
+    who.agent = true;
+  });
+
+  it('its timers go, without a licence, a newer renet or a question, also for an agent', async () => {
+    await expect(reconcileSchedulesAfterRepoChange('m1')).resolves.toBe(true);
+    expect(removed()).toEqual(['nightly']);
+    expect([w.provisioned, who.asked]).toEqual([0, []]);
+    expect(w.said.join()).toMatch(
+      /nothing of its backup schedule any more.*rdc backup schedule -m m1/
+    );
+  });
+
+  it('the command that is named does the same, and says when nothing is left', async () => {
+    await expect(pushBackupSchedule('m1')).resolves.toBe('removed');
+    w.units = [];
+    await expect(pushBackupSchedule('m1')).resolves.toBe('unchanged');
+    expect(w.jobs).toHaveLength(1);
+  });
+
+  it('timers with a name of no strategy here stay', async () => {
+    w.units = ['nightly', 'somebody'];
+    await reconcileSchedulesAfterRepoChange('m1');
+    expect(removed()).toEqual(['nightly']);
+  });
+
+  it('a timer for the whole datastore goes when the machine lists nothing', async () => {
+    w.strategies = { nightly: NIGHTLY };
+    await reconcileSchedulesAfterRepoChange('m1');
+    expect(removed()).toEqual(['nightly']);
+  });
+
+  it.each([
+    ['lists what this config does not know', ['22222222-2222-4222-8222-222222222222']],
+    ['does not answer, or says that the datastore is not mounted', undefined],
+  ])('and stays when the machine %s, whatever its licences are', async (_what, listed) => {
+    Object.assign(w, { strategies: { nightly: NIGHTLY }, listed });
+    await reconcileSchedulesAfterRepoChange('m1');
+    expect(removed()).not.toContain('nightly');
+    expect(w.said.join()).not.toContain('no valid repo licenses');
+  });
+
+  it('control: with the app at home a licence is still needed', async () => {
+    const destinations = [{ kind: 'hosted-service', name: 'hosted', enabled: true }];
+    Object.assign(w, { home: 'm1', strategies: { nightly: { ...NAMED.nightly, destinations } } });
+    await expect(pushBackupSchedule('m1')).rejects.toThrow('no valid repo licenses');
+  });
+
+  it('an app comes to a machine without timers: that is said, with the command', async () => {
+    Object.assign(w, { home: 'm1', units: [], origin: undefined });
+    await expect(reconcileSchedulesAfterRepoChange('m1')).resolves.toBe(false);
+    expect(w.said.join()).toMatch(/no backup timer is on it.*rdc backup schedule -m m1/);
+    expect(w.jobs).toEqual([]);
   });
 });

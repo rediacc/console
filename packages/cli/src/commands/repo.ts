@@ -26,6 +26,7 @@ import { registerRepoContainerCommands } from './repo-container.js';
 import { registerRepoCreateDeleteCommands } from './repo-create-delete.js';
 import { registerRepoDeletedCommands } from './repo-deleted.js';
 import { registerRepoDiffCommand } from './repo-diff.js';
+import { readAutostart, warnOfAutostart } from './repo-down-said.js';
 import { registerRepoExactBrowseCommand } from './repo-exact-browse.js';
 import { registerExtendedRepoCommands } from './repo-extended.js';
 import { registerRepoFlowsCommands } from './repo-flows.js';
@@ -281,8 +282,6 @@ export function registerRepoCommands(program: Command): void {
     .option('--checkpoint', t('commands.repo.down.checkpointOption'))
     .option('--all', t('commands.repo.down.allOption'))
     .option('-m, --machine <name>', t('commands.repo.batchMachineOption'))
-    .option('--parallel', t('commands.repo.upAll.parallelOption'))
-    .option('--concurrency <n>', t('commands.repo.upAll.concurrencyOption'), '3')
     .option('-y, --yes', t('commands.repo.yesOption'))
     .option('--debug', t('options.debug'))
     .option('--skip-router-restart', t('options.skipRouterRestart'))
@@ -295,8 +294,6 @@ export function registerRepoCommands(program: Command): void {
           checkpoint?: boolean;
           all?: boolean;
           machine?: string;
-          parallel?: boolean;
-          concurrency?: string;
           yes?: boolean;
           debug?: boolean;
           skipRouterRestart?: boolean;
@@ -345,12 +342,15 @@ export function registerRepoCommands(program: Command): void {
               }
             );
             if (!result.success || result.state === 'running') return;
+            const autostart = readAutostart(result.stdout);
+            warnOfAutostart({ ref: name, machine: machineName }, autostart);
             const stopped = await configService.getRepository(repoKey);
             printRepoResult({
               repository: repoKey,
               repositoryGuid: stopped?.repositoryGuid,
               machine: machineName,
               action: options.unmount ? 'unmount' : 'down',
+              ...(autostart !== undefined && { answer: { autostart } }),
             });
           } else {
             if (!options.all) {

@@ -20,6 +20,8 @@ const m = vi.hoisted(() => ({
   state: {} as Record<string, unknown>,
   own: [] as string[],
   names: {} as Record<string, string>,
+  /** The machine that the config has them on; none without one. */
+  home: undefined as string | undefined,
   backend: {} as Record<string, string>,
   agent: false,
   answer: false,
@@ -74,7 +76,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
       Promise.resolve(
         Object.entries(m.names).map(([repositoryGuid, name]) => ({
           name,
-          config: { repositoryGuid },
+          config: { repositoryGuid, ...(m.home && { placement: { machine: m.home } }) },
         }))
       ),
   },
@@ -95,6 +97,9 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
     }) => {
       if (call.functionName === 'datastore_list') {
         return Promise.resolve({ success: true, stdout: JSON.stringify([registryRow()]) });
+      }
+      if (call.functionName === 'repository_list') {
+        return Promise.resolve({ success: true, stdout: '[]' });
       }
       if (!call.commandKind) return called(call.functionName, call.datastore);
       m.mounts.push(call.commandKind.args.datastore);
@@ -146,6 +151,7 @@ beforeEach(() => {
   m.state = { 'pg:t1': { attachedTo: 'm1' } };
   m.own = [];
   m.names = { [OWN]: 'app:latest' };
+  m.home = undefined;
   m.backend = { kind: 'rbd', pool: 'rbd', image: 'pg-t1' };
   m.agent = false;
   m.answer = false;
@@ -191,6 +197,11 @@ describe('datastore delete is refused', () => {
     m.listing = listing([OWN, FOREIGN]);
     await refused(new RegExp(`m1 holds 1 repository image.*${FOREIGN}.*nothing was deleted`));
     expect(new Set(m.mounts)).toEqual(new Set(['/mnt/rediacc-ds/pg-t1']));
+  });
+
+  it('for an app that the config has on another machine, which does not have it', async () => {
+    m.home = 'm2';
+    await refused(/"m1" holds what this config has on another machine: "app".*on "m2"/);
   });
 
   it('for a copy that a transfer put aside in it', async () => {

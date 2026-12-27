@@ -59,6 +59,23 @@ export async function planToClear(
   return plan;
 }
 
+/**
+ * What to take off a machine that has nothing of the schedule any more, although strategies are bound to it. No backup stops by that,
+ * so nobody is asked. Units with a name of no strategy here stay, and undefined means that there is nothing to take off.
+ */
+export async function planToLeave(
+  sftp: SFTPClient,
+  options: ReconcileOptions
+): Promise<ReconcilePlan | undefined> {
+  const plan = computeReconcilePlan(new Map(), await readRemoteState(sftp, []));
+  const foreign = new Set(await unitsOfNobody(plan.toRemove.map(({ name }) => name)));
+  plan.toRemove = plan.toRemove.filter(({ name }) => !foreign.has(name));
+  if (plan.toRemove.length === 0) return undefined;
+  applyInFlightGate(plan, options.force ?? false);
+  emitPlanSummary(plan);
+  return plan;
+}
+
 export function sayNothingRuns(machineName: string): void {
   outputService.warn(
     `The backup timers are gone, and no backup runs on "${machineName}" by itself any more. What is stored stays. To schedule again: rdc backup strategy bind <name> -m ${machineName}, then rdc backup schedule -m ${machineName}`

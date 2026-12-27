@@ -1198,7 +1198,10 @@
         "aborted": "Nothing was discarded.",
         "detached": "Datastore \"{{ref}}\" detached from {{machine}}.",
         "discarded": "Fork \"{{ref}}\" discarded; its overlay is gone.",
-        "noop": "Datastore \"{{ref}}\" is not attached to anything. Nothing to do."
+        "noop": "Datastore \"{{ref}}\" is not attached to anything. Nothing to do.",
+        "discardOnlyThere": "Only this datastore holds {{names}}. A discard destroys these disks. Their backups in the cloud stay.",
+        "confirmDeleted": "These were deleted in \"{{ref}}\" and can still be brought back from there alone: {{names}}. Discard \"{{ref}}\" and give them up for good?",
+        "discardLook": "The datastore stays as it is until the machine can read what lies in it."
       },
       "snapshot": {
         "descriptionShort": "Point-in-time snapshots of a datastore",
@@ -1287,7 +1290,7 @@
         "failed": "Mount failed"
       },
       "upAll": {
-        "includeForksOption": "Also mount/start forked repositories",
+        "includeForksOption": "With --all, start the forks as well. Without this option each fork is left alone and named",
         "parallelOption": "Start repositories concurrently",
         "concurrencyOption": "Max concurrent repositories (default: 3)",
         "starting": "Starting all repositories on \"{{machine}}\"...",
@@ -1296,7 +1299,8 @@
         "leftAlone": {
           "alreadyMounted": "it is mounted already",
           "busy": "another operation on it is in progress",
-          "neverStarted": "it was brought here, and nobody has started it yet. {{way}}"
+          "neverStarted": "it was brought here, and nobody has started it yet. {{way}}",
+          "fork": "it is a fork. {{way}}"
         },
         "wouldStart": "Would start \"{{name}}\"",
         "skipped": "Skipped \"{{name}}\": {{reason}}",
@@ -1313,13 +1317,17 @@
         "completed": "Services stopped",
         "failed": "Service stop failed",
         "allStarting": "Stopping all repositories on \"{{machine}}\"...",
-        "allCompleted": "All repositories stopped",
         "allFailed": "Down-all operation failed",
-        "allOption": "Stop every repository whose home is --machine (batch form)",
+        "allOption": "Stop every repository whose home is --machine (batch form), its forks as well. 'repo up --all' starts forks only with --include-forks",
         "examples": {
           "basic": "Stop a repository's containers.",
           "unmount": "Stop a repository and unmount its encrypted volume."
-        }
+        },
+        "startsAgain": "Autostart is on, so \"{{machine}}\" starts \"{{ref}}\" again within a few minutes. To keep it down: {{command}}",
+        "allTotal": "{{stopped}} stopped, {{skipped}} skipped, {{failed}} failed",
+        "allUnsaid": "\"rdc repo list\" shows what runs: the machine did not say which repositories have stopped.",
+        "notStopped": "\"{{name}}\" did not stop: {{reason}}",
+        "forksStopped": "{{count}} of the stopped ones are forks, and \"rdc repo up --all\" leaves forks alone. To start everything again: {{command}}"
       },
       "status": {
         "descriptionShort": "Get repository status (mount state, Docker daemon running, container count, disk usage)",
@@ -1892,7 +1900,7 @@
         "sourceEncrypted": "It is encrypted, and its key is in this config.",
         "sourceNotEncrypted": "It is NOT encrypted: whoever gets that machine can read it.",
         "sourceEndNow": "Before that machine is given back, a person can delete the old disk at once: {{command}}",
-        "wayBack": "Way back: {{first}}, then {{then}}. What was written since the move is not in the old disk.",
+        "wayBack": "To move it back with all that was written since: {{back}}. To take the old disk as it is, without that: {{first}}, then {{then}}.",
         "description": "Move a repository from one machine to another with a short stop. The data is copied while the app runs. Then the app stops, the last changes follow, and it starts on the new machine. Its forks move with it, one after the other. Nothing is deleted: the old machine keeps each old disk for at least seven days after the start on the new one, and with --keep-source until a person deletes it. A move that broke off goes on with the same command, which first asks both machines how far it has come. Both machines need the renet of this rdc. --checkpoint is not accepted in this version",
         "descriptionShort": "Move a repository to another machine with a short stop",
         "optionTo": "Destination machine or cluster",
@@ -1927,7 +1935,7 @@
         "settingsCarried": "The settings of {{name}} came along: {{settings}}",
         "settingNetwork": "network",
         "settingWorkers": "mailers, schedules and workers",
-        "settingsNotCarried": "The settings of {{name}} did not come along from {{machine}}: {{error}}. It reaches the container registries only, and its mailers, schedules and workers are held back. To see them: rdc repo policy get {{name}}",
+        "settingsNotCarried": "The settings that {{name}} had on {{machine}} could not be taken over: {{error}}. It reaches the container registries only, and its mailers, schedules and workers are held back. To see them: rdc repo policy get {{name}}",
         "sourceKeptEndless": "The old disk of \"{{name}}\" stays on \"{{from}}\" until a person deletes it. That machine is not free of it before.",
         "grants": "\"{{name}}\" had extra Docker rights on \"{{from}}\". They did not come along, and a person decides whether it gets them on \"{{to}}\".",
         "notConfirmed": "\"{{name}}\" runs at its new home, but \"{{from}}\" does not know that yet: {{reason}}. It keeps the old disk until it knows. To tell it: {{command}}",
@@ -1985,10 +1993,9 @@
           "nothingLeft": "\"{{name}}\" stays on \"{{from}}\". Nothing was left of a move to \"{{to}}\".",
           "livesThere": "\"{{to}}\" has a copy of \"{{name}}\" under its name, for example from an earlier push. It was not touched.",
           "livesHere": "\"{{name}}\" lives on \"{{to}}\", and no machine knows of a move that is not complete. There is nothing to give up.",
-          "runs": "\"{{name}}\" runs on \"{{from}}\".",
-          "stopped": "\"{{name}}\" does not run on \"{{from}}\". To start it: rdc repo up {{name}}",
-          "stateUnknown": "\"{{from}}\" did not say whether \"{{name}}\" runs. To look: rdc repo status {{name}}",
-          "startNow": "Start \"{{name}}\" on \"{{from}}\" now?"
+          "runs": "Running on \"{{from}}\": {{names}}.",
+          "stateUnknown": "\"{{from}}\" did not say whether these run: {{names}}. To look: {{commands}}",
+          "down": "Not running on \"{{from}}\": {{names}}. A move that breaks off leaves an app that was down before it down. To start what is to run: {{commands}}"
         },
         "bothThere": "\"{{to}}\" has a repository of \"{{name}}\" in use already, and an older disk of it as well. Nothing was copied."
       },
@@ -2928,7 +2935,10 @@
         "expectationOldServer": "the account server is older than this rdc",
         "expectationNoCode": "the config does not know the machine code of {{machine}} yet",
         "sliceAfterChange": "The repository change is done, but the backup schedule on {{machine}} was not updated. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. To update the schedule, run this on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
-        "sliceRefused": "The backup schedule on {{machine}} was not deployed and nothing on the machine changed. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. Run it on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}"
+        "sliceRefused": "The backup schedule on {{machine}} was not deployed and nothing on the machine changed. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. Run it on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
+        "left": "\"{{machine}}\" has nothing of its backup schedule any more, so its backup timers are gone. What is stored stays. When an app of the schedule comes there again: rdc backup schedule -m {{machine}}",
+        "nothingHere": "\"{{machine}}\" has nothing of its backup schedule, and no backup timer of it.",
+        "noTimers": "Backup strategies are bound to \"{{machine}}\", but no backup timer is on it, so its apps are not backed up. To set the timers: rdc backup schedule -m {{machine}}"
       },
       "snapshot": {
         "descriptionShort": "Upload a backup snapshot: everything the first time, only what changed after that",
@@ -5635,7 +5645,12 @@
       "detached": "detached datastore(s) {{names}} cannot be read; attach or delete them first",
       "renetTooOld": "renet on {{machine}} is too old to say whether its datastores are mounted; update it with 'rdc machine setup {{machine}}'",
       "nobodyLooked": "Refused: nobody could look into {{what}}, so nobody knows whose data it holds. Nothing was deleted.",
-      "unreadable": "the repositories in the datastore at {{path}} cannot be read: {{error}}"
+      "unreadable": "the repositories in the datastore at {{path}} cannot be read: {{error}}",
+      "strangers": "\"{{machine}}\" holds what this config has on another machine: {{repos}}. It can be the only copy. Nothing was destroyed.",
+      "strangerApp": "\"{{name}}\", which the config has on \"{{home}}\"",
+      "strangerFork": "\"{{name}}\", a fork of \"{{app}}\", which the config has on \"{{home}}\"",
+      "strangersNext": "First decide what becomes of each one, then run the command again.",
+      "strangerDelete": "Give up {{name}} there"
     },
     "putAside": {
       "badAnswer": "renet gave no list of the copies put aside",

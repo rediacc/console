@@ -21,7 +21,7 @@ import { resolveRepoTarget } from '../utils/repo-target.js';
 import { recordTimelineStep, type TimelineStep } from '../utils/timeline.js';
 import { lineageFacts, reportLineage, reportStartProblems } from './lost-fork-marks.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
-import { reportUpAll } from './repo-up-all-result.js';
+import { reportDownAll, reportUpAll } from './repo-up-all-result.js';
 import { reportRunsElsewhere } from './runs-elsewhere.js';
 
 /**
@@ -316,8 +316,7 @@ export async function handleUpAll(options: {
 
 export async function handleDownAll(options: {
   machine?: string;
-  parallel?: boolean;
-  concurrency?: string;
+  unmount?: boolean;
   yes?: boolean;
   debug?: boolean;
   skipRouterRestart?: boolean;
@@ -346,14 +345,15 @@ export async function handleDownAll(options: {
   const result = await getExecutor().execute({
     functionName: 'repository_down_all',
     machineName,
-    params: {},
+    params: options.unmount ? { unmount: true } : {},
     debug: options.debug,
     skipRouterRestart: options.skipRouterRestart,
   });
 
   if (settleHandedBack(result)) return;
   if (result.success) {
-    outputService.success(t('commands.repo.down.allCompleted'));
+    if (await reportDownAll(result.stdout, machineName)) return;
+    outputService.warn(t('commands.repo.down.allUnsaid'));
   } else {
     renderLocalExecutionFailure(result, t('commands.repo.down.allFailed'));
   }

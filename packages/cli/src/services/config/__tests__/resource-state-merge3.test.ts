@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { getConfigDir } from '@rediacc/shared/paths';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { RdcConfig } from '../../../types/index.js';
+import type { ArchivedRepository, RdcConfig } from '../../../types/index.js';
 
 interface Harness {
   /** The remote config's on-disk cache, as configFileStorage serves it. */
@@ -282,6 +282,23 @@ describe('the local-file rebase merges leaf by leaf', () => {
       })
     );
     configFileStorage.clearCache();
+  });
+
+  it('a record archived from a live app and changed once more by the same process is no edit of another', async () => {
+    const view = await openLocal();
+    // A live entry has its runtime with it, which the file does not keep for an archived one.
+    const live = {
+      repositoryGuid: '11111111-1111-4111-8111-111111111111',
+      ...{ name: 'shop', tag: 'latest', deletedAt: '2026-12-26T14:00:00.000Z' },
+      ...{ networkId: 11712, pushState: { box2: { verifiedBase: 'b' } } },
+    } as unknown as ArchivedRepository;
+    await view.setDeletedRepositories([{ ...live, asideUntil: '2026-12-26T14:00:00.000Z' }]);
+    expect(view.getDeletedRepositories()[0]).not.toHaveProperty('networkId');
+
+    const [record] = view.getDeletedRepositories();
+    await view.setDeletedRepositories([{ ...record, asideUntil: '2027-01-02T14:00:00.000Z' }]);
+    expect(onDisk().resources?.deletedRepositories?.[0].asideUntil).toBe('2027-01-02T14:00:00.000Z');
+    expect(stderr.join('\n')).not.toContain('/resources/deletedRepositories');
   });
 
   it('two processes editing different fields of one machine both land', async () => {

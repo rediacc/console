@@ -6,12 +6,16 @@ const w = vi.hoisted(() => ({
   /** Where the config has the app. */
   home: 'm1',
   answer: {} as Record<string, unknown>,
+  calls: [] as object[],
+  format: 'table',
+  printed: [] as unknown[],
 }));
 vi.mock('../../services/core/output.js', () => {
   const say = (level: string) => (text: string) => void w.said.push(`${level}: ${text}`);
   return {
     outputService: {
       ...{ info: say('info'), warn: say('warn'), error: say('error'), success: say('success') },
+      print: (document: unknown) => void w.printed.push(document),
     },
   };
 });
@@ -28,11 +32,27 @@ vi.mock('../../services/config/config-resources.js', () => ({
           name: 'shop:latest',
           config: { repositoryGuid: guid(2), placement: { machine: w.home } },
         },
+        {
+          name: 'shop:qa',
+          config: {
+            ...{ repositoryGuid: guid(3), grandGuid: guid(2), lineage: 'fork' },
+            placement: { machine: 'm1' },
+          },
+        },
       ]),
   },
 }));
+vi.mock('../../utils/errors.js', async (original) => ({
+  ...(await original<object>()),
+  getOutputFormat: () => w.format,
+}));
 vi.mock('../../services/executor/executor-factory.js', () => ({
-  getExecutor: () => ({ execute: () => Promise.resolve(w.answer) }),
+  getExecutor: () => ({
+    execute: (call: object) => {
+      w.calls.push(call);
+      return Promise.resolve(w.answer);
+    },
+  }),
 }));
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployAllRepoKeys: () => Promise.resolve(),
@@ -41,7 +61,7 @@ vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoTarget: () => Promise.resolve({ machineName: 'm1' }),
 }));
 
-const { handleUpAll } = await import('../repo-batch-utils.js');
+const { handleDownAll, handleUpAll } = await import('../repo-batch-utils.js');
 
 function guid(n: number): string {
   return `6c7ee0e9-1234-4678-9abc-00000000000${n}`;
@@ -63,6 +83,7 @@ async function answered(stdout: string): Promise<string[]> {
 
 beforeEach(() => {
   w.said = [];
+  Object.assign(w, { calls: [], format: 'table', printed: [] });
   w.exit.mockReset();
 });
 
@@ -128,4 +149,93 @@ describe('repo up --all says what became of each repository', () => {
       expect(w.exit).not.toHaveBeenCalled();
     }
   );
+});
+
+describe('the forks that up --all leaves out', () => {
+  const rows = [
+    { name: guid(2), status: 'started' },
+    { name: guid(3), status: 'skipped_fork', command: `rdc repo up ${guid(3)}` },
+    { name: guid(4), status: 'skipped_fork', command: `rdc repo up ${guid(4)}` },
+  ];
+  const stdout = JSON.stringify({ results: rows });
+
+  it('each is named with its command, by its name when the config has one', async () => {
+    const [known, unknown, total] = await answered(stdout);
+    expect(known).toMatch(/^info: Skipped "shop:qa": it is a fork\. .*rdc repo up shop:qa$/);
+    // One that this config does not know has no name to start it by.
+    expect(unknown).toContain(`Skipped "${guid(4)}": it is a fork.`);
+    expect(unknown).not.toContain('rdc repo up');
+    expect(total).toBe('success: 1 started, 2 skipped, 0 failed');
+    expect(w.exit).not.toHaveBeenCalled();
+    expect(w.printed).toEqual([]);
+  });
+
+  it('they are in the JSON answer too', async () => {
+    w.format = 'json';
+    await answered(stdout);
+    expect(w.printed).toEqual([
+      {
+        machine: 'm1',
+        results: [
+          expect.objectContaining({ name: 'shop', guid: guid(2), status: 'started' }),
+          {
+            ...{ name: 'shop:qa', guid: guid(3), status: 'skipped_fork' },
+            start: expect.stringMatching(/rdc repo up shop:qa$/),
+          },
+          expect.objectContaining({ guid: guid(4), start: expect.any(String) }),
+        ],
+      },
+    ]);
+  });
+});
+
+describe('repo down --all', () => {
+  const downAll = async (
+    rows: [number, string, string?][],
+    options: object = {}
+  ): Promise<string[]> => {
+    const results = rows.map(([n, status, error]) => ({
+      ...{ name: guid(n), status },
+      ...(error && { error }),
+    }));
+    w.answer = { success: true, exitCode: 0, stdout: JSON.stringify({ results }) };
+    await handleDownAll({ machine: 'm1', yes: true, ...options });
+    return w.said.slice(1);
+  };
+
+  it('says that forks stopped too, and how all of them start again', async () => {
+    const said = await downAll([
+      [2, 'stopped'],
+      [3, 'stopped'],
+    ]);
+    expect(said[0]).toMatch(/^warn: 1 of .* forks.*rdc repo up --all -m m1 --include-forks$/);
+    expect(said.at(-1)).toBe('success: 2 stopped, 0 skipped, 0 failed');
+  });
+
+  it('without a fork among the stopped ones nothing is said of forks', async () => {
+    const said = await downAll([
+      [2, 'stopped'],
+      [3, 'skipped'],
+    ]);
+    expect(said).toEqual(['success: 1 stopped, 1 skipped, 0 failed']);
+  });
+
+  it('one that did not stop fails the command', async () => {
+    const said = await downAll([[2, 'failed', 'still in use']]);
+    expect(said).toEqual([
+      'warn: "shop" did not stop: still in use',
+      'error: 0 stopped, 0 skipped, 1 failed',
+    ]);
+    expect(w.exit).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it('--unmount reaches the machine', async () => {
+    await downAll([[2, 'stopped']], { unmount: true });
+    expect(w.calls).toEqual([
+      expect.objectContaining({
+        functionName: 'repository_down_all',
+        params: { unmount: true },
+      }),
+    ]);
+  });
 });

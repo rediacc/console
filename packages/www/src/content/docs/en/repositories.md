@@ -96,7 +96,7 @@ rdc repo admin template apply my-app --template my-template --file ./my-template
 rdc repo delete my-app
 ```
 
-An app is stopped, and its machine keeps the disk for at least 7 days. Until then it comes back with its data, its secrets and its cloud backups:
+An app is stopped, and its machine keeps the disk for at least 7 days. Until then it can be brought back with its data, its secrets and its cloud backups:
 
 ```bash
 rdc repo deleted list

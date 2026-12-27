@@ -18,7 +18,7 @@ import {
   type RepositoryInfo,
 } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { t } from '../../i18n/index.js';
-import { logForAi } from '../../utils/ai-asking.js';
+import { isAiAsking, logForAi } from '../../utils/ai-asking.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { utcTime } from '../../utils/utc-time.js';
 import { settleDeletedRepoLicense } from '../account/license-retire.js';
@@ -48,6 +48,7 @@ import {
   type LyingRepository,
   waysFor,
 } from './destroy-guard-words.js';
+import { strangersAmong } from './family-apart.js';
 import { type AnalyzeOptions, analyzePrune, machineClock } from './prune.js';
 import { type AsideCopy, describeCopy, putAsideCommand, readTransferState } from './put-aside.js';
 
@@ -405,7 +406,8 @@ async function listAside(
 
 /**
  * Every repository in the datastore at `mount`. The image listing has no Kubernetes one, since those are folders beside the
- * images. Asked after `listAside`, which has brought the renet that knows this section; an answer without it is an error.
+ * images. An answer without this section, from an older renet, is an error; a destroy asks after `listAside`, which has brought
+ * the renet that knows it. So is a datastore that is not mounted.
  */
 async function listEverything(
   machineName: string,
@@ -425,6 +427,15 @@ async function listEverything(
   return all.repositories as LyingRepository[];
 }
 
+/**
+ * Whether the datastore at `mount` is mounted and has no repository in use. Throws when renet cannot vouch for that: the plain list
+ * of repositories is empty as well for a datastore that is not mounted. What is deleted and kept there needs no backup.
+ */
+export async function holdsNothing(machineName: string, mount: string): Promise<boolean> {
+  const all = await listEverything(machineName, mount, undefined);
+  return all.every((one) => one.deleted === true);
+}
+
 /** What a command that destroys images says when it refuses. */
 export interface DestroyRefusal {
   /** Images the current config does not name. */
@@ -440,8 +451,41 @@ export interface DestroyRefusal {
 }
 
 /**
+ * Refuse while something lives there that the config has on another machine, and that machine does not have it. The config names
+ * it, so it is no unknown image, but it is the only one, and nobody who reads the config expects it here.
+ */
+async function refuseStrangers(machine: string, guids: readonly string[]): Promise<void> {
+  const strangers = await strangersAmong(new Set(guids.map((guid) => guid.toLowerCase())), machine);
+  if (strangers.length === 0) return;
+  const lines = strangers.map(({ name, home }) => {
+    const [app, tag] = name.split(':');
+    return tag === undefined || tag === 'latest'
+      ? t('services.destroyGuard.strangerApp', { name: app, home })
+      : t('services.destroyGuard.strangerFork', { name, app, home });
+  });
+  const look = {
+    description: t('commands.repo.list.elsewhere.look'),
+    run: 'rdc config reconcile --dry-run',
+  };
+  // Only a person hears how to delete it.
+  const remove = isAiAsking()
+    ? []
+    : strangers.map(({ name }) => ({
+        description: t('services.destroyGuard.strangerDelete', { name }),
+        run: `rdc repo delete ${name}@${machine}`,
+      }));
+  throw stateMismatch(
+    t('services.destroyGuard.strangers', { machine, repos: lines.join('; ') }),
+    {
+      details: lines,
+      next: { summary: t('services.destroyGuard.strangersNext'), options: [look, ...remove] },
+    }
+  );
+}
+
+/**
  * Refuse the destruction of a machine, or of the datastore at `mount`, unless every repository in it, Kubernetes ones
- * included, was listed and the current config names each one, and no copy is put aside there. No flag overrides it: an image of another
+ * included, was listed, the current config names each one and has it there, and no copy is put aside there. No flag overrides it: an image of another
  * config or team would be lost, or the only copy of what was written on a machine before a transfer replaced it.
  *
  * @returns the names of all of them in the config, and the Ceph datastores of the machine; the images of a detached one were not listed.
@@ -505,8 +549,9 @@ export async function assertImagesNamed(
     everything.filter((one) => one.kubernetes),
     refusal.unnamedKube
   );
+  const guids = [...found.images.map((one) => one.name), ...everything.map((one) => one.guid)];
+  await refuseStrangers(machineName, guids);
   if (aside.length === 0) {
-    const guids = [...found.images.map((one) => one.name), ...everything.map((one) => one.guid)];
     const holds = new Set(guids.flatMap((guid) => names.get(guid.toLowerCase()) ?? []));
     return { ...found.ceph, holds: [...holds].sort((a, b) => a.localeCompare(b)) };
   }

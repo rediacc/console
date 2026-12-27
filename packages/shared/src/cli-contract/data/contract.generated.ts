@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '4f97a454c2d1ff31';
+export const CLI_CONTRACT_VERSION = '727157b69d95e937';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "4f97a454c2d1ff31",
+  "version": "727157b69d95e937",
   "languages": [
     "en"
   ],
@@ -16189,7 +16189,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "common",
           "descriptionKey": "commands.repo.down.allOption",
-          "label": "Stop every repository whose home is --machine (batch form)"
+          "label": "Stop every repository whose home is --machine (batch form), its forks as well. 'repo up --all' starts forks only with --include-forks"
         },
         {
           "flags": "-m, --machine <name>",
@@ -16205,29 +16205,6 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "descriptionKey": "commands.repo.batchMachineOption",
           "label": "With --all: the machine whose repositories to run the batch against"
-        },
-        {
-          "flags": "--parallel",
-          "long": "parallel",
-          "valueTaking": false,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "tier": "advanced",
-          "descriptionKey": "commands.repo.upAll.parallelOption",
-          "label": "Start repositories concurrently"
-        },
-        {
-          "flags": "--concurrency <n>",
-          "long": "concurrency",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": "3",
-          "format": "integer",
-          "tier": "advanced",
-          "descriptionKey": "commands.repo.upAll.concurrencyOption",
-          "label": "Max concurrent repositories (default: 3)"
         },
         {
           "flags": "-y, --yes",
@@ -21887,7 +21864,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.upAll.includeForksOption",
-          "label": "Also mount/start forked repositories"
+          "label": "With --all, start the forks as well. Without this option each fork is left alone and named"
         },
         {
           "flags": "--parallel",

@@ -317,6 +317,15 @@ function withFindings(health: MachineHealthResult, added: HealthFinding[]): Mach
   };
 }
 
+/** An app in use with an older disk of it beside it, as after a move there and back. It ends by itself, so it is no warning. */
+const olderDisk = ({ guid }: DeletedEntry, machineName: string): HealthFinding =>
+  withFix({
+    code: 'deleted.older-disk',
+    severity: 'info',
+    subject: guid,
+    detail: `Repository ${guid} is in use, and an older disk of it is kept beside it. Until that one has ended, the repository cannot be deleted or moved. See: rdc repo deleted list --machine ${machineName}`,
+  });
+
 /** Deleted repositories whose week never ends by itself: a warning each, exit code at least 1, until a person has ended it. */
 export function applyDeleted(
   health: MachineHealthResult,
@@ -325,7 +334,7 @@ export function applyDeleted(
 ): MachineHealthResult {
   const added = deleted
     .filter((entry) => entry.problem !== null)
-    .map(({ guid, problem }) =>
+    .map(({ guid, problem, livesHere }) =>
       withFix({
         code: 'deleted.never-ends',
         severity: 'warning',
@@ -333,10 +342,11 @@ export function applyDeleted(
         detail:
           problem === 'not_set_aside'
             ? `The old disk of the moved repository ${guid} could not be set aside, and still lies there. See: rdc repo deleted list --machine ${machineName}`
-            : `Deleted repository ${guid} is kept and does not end by itself (${problem}), so its space is not freed. See: rdc repo deleted list --machine ${machineName}`,
+            : `${livesHere ? 'An older disk of repository' : 'Deleted repository'} ${guid} is kept and does not end by itself (${problem}), so its space is not freed. See: rdc repo deleted list --machine ${machineName}`,
       })
     );
-  return withFindings(health, added);
+  const beside = deleted.filter((entry) => entry.livesHere === true && entry.problem === null);
+  return withFindings(health, [...added, ...beside.map((entry) => olderDisk(entry, machineName))]);
 }
 
 /** The names of the units that differ, or the reason why nobody could compare them. */

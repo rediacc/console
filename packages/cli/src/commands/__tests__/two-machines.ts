@@ -33,6 +33,8 @@ export const machines = {
   disks: new Map<string, State>(),
   /** The disks in use whose app is stopped. */
   stopped: new Set<string>(),
+  /** The renet of both knows an app with two disks. An older one says nothing of them. */
+  knowsTwo: true,
   /** A call of this function gets no answer. */
   breaks: undefined as string | undefined,
   /** When the disk in use and the older one beside it were written last. */
@@ -95,7 +97,7 @@ export const entry = (guid: string, state: State, machine = OLD) => ({
   problemText: null,
   reservedPorts: [],
   reservedPortsText: null,
-  livesHere: isBoth(state),
+  ...(machines.knowsTwo && { livesHere: isBoth(state) }),
   ...(isBoth(state) && machines.writes),
   ...(state === 'bothEndless' && { until: null, earliestEnd: null, endless: true }),
 });

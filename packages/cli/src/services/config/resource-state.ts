@@ -43,6 +43,7 @@ import { EntryTakenError, withoutLostEntry } from './entry-taken.js';
 import {
   decomposeRepositories,
   flattenRepositories,
+  REPO_RUNTIME_KEYS,
   type RepoRuntime,
 } from './flat-repositories.js';
 import { isCommitFamily } from './grand-tag.js';
@@ -105,6 +106,23 @@ function loadLocalState(source: RdcConfig): LocalState {
     deletedRepositories: config.resources?.deletedRepositories ?? [],
     sshContent: sshContentFrom(config),
   };
+}
+
+/**
+ * The view of a document that was just written, as the next read of it has it. A record archived from a live entry is written with
+ * the runtime of that entry, which a read drops. Kept here, the next write of the same process took the difference for the edit of
+ * another one and warned of it.
+ */
+function seatedOn(written: RdcConfig): LocalState {
+  const runtime: ReadonlySet<string> = new Set(REPO_RUNTIME_KEYS);
+  const state = loadLocalState(written);
+  const deletedRepositories = state.deletedRepositories.map(
+    (record) =>
+      Object.fromEntries(
+        Object.entries(record).filter(([field]) => !runtime.has(field))
+      ) as unknown as ArchivedRepository
+  );
+  return { ...state, deletedRepositories };
 }
 
 /**
@@ -268,7 +286,7 @@ export class LocalResourceState implements ResourceState {
       replaced.config = structuredClone(cfg);
       const next = this.rebased(cfg);
       // Re-seat on what is written, in its on-disk keys (a bare `name` is stored as `name:<default tag>`), so the next persist diffs like against like.
-      this.state = loadLocalState(next);
+      this.state = seatedOn(next);
       return next;
     });
     if (replaced.config) announcePointerRepairs(this.configName, replaced.config, written);
@@ -453,7 +471,7 @@ export class RemoteResourceState implements ResourceState {
     const pushed = await this.pushWithReplay(edit, (view) => {
       this.state = loadLocalState(view);
     });
-    this.state = loadLocalState(pushed);
+    this.state = seatedOn(pushed);
     this.base = structuredClone(this.state);
     return pushed;
   }
@@ -517,7 +535,7 @@ export class RemoteResourceState implements ResourceState {
       if (!(error instanceof EntryTakenError)) this.seatOn(view);
       throw error;
     }
-    this.state = loadLocalState(next);
+    this.state = seatedOn(next);
     this.base = loadLocalState(view);
   }
 

@@ -9,18 +9,14 @@ import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { busyError } from '../services/executor/busy.js';
 import type { ExecuteResult } from '../services/executor/types.js';
-import { fetchMachineStatus } from '../services/machine/machine-status.js';
 import type { MoveAbandoned } from '../services/repo/deleted-contract.js';
-import { readRefusal, sameGuid } from '../services/repo/deleted-week.js';
+import { readRefusal } from '../services/repo/deleted-week.js';
 import { abandonMove, askSource, type Moving, wordsOf } from '../services/repo/move.js';
-import { isRepoRunning } from '../services/repo/orphan-repos.js';
 import type { NextAction } from '../types/errors.js';
 import { type CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { formatBytes } from '../utils/format.js';
-import { postPullDeploy } from './repo-backup.js';
 import { findUnfinished } from './repo-migrate-before.js';
 import { busyBy, type MoveOf, moveCommand } from './repo-migrate-said.js';
-import { isPersonAtTerminal } from './repo-policy-lineage.js';
 
 const namesOf = (members: readonly Moving[]): string => members.map(({ name }) => name).join(', ');
 
@@ -74,6 +70,7 @@ function notAbandoned(
   }
   const refusal = readRefusal(result);
   const by = result.busyWith ?? busyBy(refusal, move.from);
+  // Also while the machine starts the app again after a try that was cut off. Its words say so, and that is no fault.
   if (by) return busyError(by);
   if (refusal) {
     return stateMismatch(refusal.message, {
@@ -109,35 +106,29 @@ function sayAbandoned({ name, from, to }: Moving, { target, source }: MoveAbando
   }
 }
 
-/** Whether the app runs on its machine, since a try can have stopped it. Undefined when the machine does not say. */
-async function isAppRunning(app: Moving): Promise<boolean | undefined> {
-  try {
-    const sections = ['repositories'];
-    const { repositories } = await fetchMachineStatus(app.from, { sections, debug: app.debug });
-    const own = repositories?.find(({ name }) => sameGuid(name, app.guid));
-    return own && isRepoRunning(own);
-  } catch {
-    return undefined;
+/**
+ * Say which of them run, by the answers of the machine. A try that failed puts each one back as it was, so one that does not run was
+ * most likely down before it, and nobody is asked to start it. Only after a power cut that can be otherwise, and the machine cannot
+ * tell the two apart, so the sentence claims neither.
+ */
+function sayRunning(from: string, members: readonly { name: string; runs?: boolean | null }[]) {
+  const that = (runs: boolean) => members.filter((one) => one.runs === runs);
+  const listed = (some: readonly { name: string }[]) => some.map(({ name }) => name).join(', ');
+  const commands = (verb: string, some: readonly { name: string }[]) =>
+    some.map(({ name }) => `rdc repo ${verb} ${name}`).join(', ');
+  const [up, down] = [that(true), that(false)];
+  const silent = members.filter(({ runs }) => typeof runs !== 'boolean');
+  if (up.length > 0) {
+    outputService.success(t('commands.repo.migrate.abandon.runs', { names: listed(up), from }));
   }
-}
-
-/** Say whether the app runs. One that does not is started when a person at the terminal says so, and never by itself. */
-async function offerStart(app: Moving): Promise<void> {
-  const about = { name: app.name, from: app.from };
-  const running = await isAppRunning(app);
-  if (running === true) {
-    outputService.success(t('commands.repo.migrate.abandon.runs', about));
-    return;
+  if (down.length > 0) {
+    const about = { names: listed(down), from, commands: commands('up', down) };
+    outputService.warn(t('commands.repo.migrate.abandon.down', about));
   }
-  outputService.warn(
-    running === false
-      ? t('commands.repo.migrate.abandon.stopped', about)
-      : t('commands.repo.migrate.abandon.stateUnknown', about)
-  );
-  if (running === undefined || !isPersonAtTerminal()) return;
-  const { askInPerson } = await import('../utils/prompt.js');
-  if (!(await askInPerson(t('commands.repo.migrate.abandon.startNow', about)))) return;
-  await postPullDeploy(app.name, app.from, { datastore: app.datastore, debug: app.debug });
+  if (silent.length > 0) {
+    const about = { names: listed(silent), from, commands: commands('status', silent) };
+    outputService.warn(t('commands.repo.migrate.abandon.stateUnknown', about));
+  }
 }
 
 /** Give up the move of an app and its forks to `move.to`. The app comes last, so a call that broke off can be repeated. */
@@ -160,12 +151,12 @@ export async function giveUpMove(move: MoveOf, options: { yes?: boolean }): Prom
     }
   }
   const [app, ...forks] = members;
-  const done: Moving[] = [];
+  const done: (Moving & { runs?: boolean | null })[] = [];
   for (const member of [...forks, app]) {
     const answer = await abandonMove(member);
     if ('failed' in answer) throw notAbandoned(move, member, answer.failed, done);
     sayAbandoned(member, answer.abandoned);
-    done.push(member);
+    done.push({ ...member, runs: answer.abandoned.app?.runs });
   }
-  await offerStart(app);
+  sayRunning(from, [...done].reverse());
 }

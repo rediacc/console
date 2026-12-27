@@ -19,6 +19,9 @@ vi.mock('../core/output.js', () => ({
   outputService: { warn: (...a: unknown[]) => mockWarn(...a) },
 }));
 
+const mockAi = vi.hoisted(() => vi.fn(() => false));
+vi.mock('../../utils/ai-asking.js', () => ({ isAiAsking: mockAi }));
+
 const mockStrangers = vi.hoisted(() => vi.fn((_machine: string) => Promise.resolve<string[]>([])));
 vi.mock('../repo/family-apart.js', () => ({ strangersOn: mockStrangers }));
 
@@ -142,16 +145,24 @@ describe('a repository that lives there while the config has it elsewhere', () =
     mockWarn.mockReset();
     mockListRepositories.mockResolvedValue([]);
     mockStrangers.mockReset().mockResolvedValue(['shop:test']);
+    mockAi.mockReturnValue(false);
   });
 
-  it('refuses, and the first command names it with this machine', async () => {
+  it('refuses, and a command names it with this machine', async () => {
     const error = await guardMachineRemoval('r401b').catch((thrown: unknown) => thrown);
     expect(error).toMatchObject({
       exitCode: 12,
       message: expect.stringContaining('strangers'),
     });
     const { next } = error as { next: { options: { run: string }[] } };
-    expect(next.options[0].run).toBe('rdc repo delete shop:test@r401b');
+    expect(next.options.map((one) => one.run)).toContain('rdc repo delete shop:test@r401b');
+  });
+
+  it('an AI is refused as well, and hears no command that deletes it or goes on without it', async () => {
+    mockAi.mockReturnValue(true);
+    const error = await guardMachineRemoval('r401b').catch((thrown: unknown) => thrown);
+    const { next } = error as { next: { options: { run: string }[] } };
+    expect(next.options.map((one) => one.run)).toEqual(['rdc config reconcile --dry-run']);
   });
 
   it('--force goes on and names it', async () => {

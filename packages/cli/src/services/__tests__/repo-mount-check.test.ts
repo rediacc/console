@@ -10,6 +10,9 @@ vi.mock('../executor/local-executor.js', () => ({
   },
 }));
 
+const { notWhereExpected } = vi.hoisted(() => ({ notWhereExpected: vi.fn() }));
+vi.mock('../repo/not-where-expected.js', () => ({ notWhereExpected }));
+
 const { assertRepoMountedOnMachine } = await import('../repo/repo-mount-check.js');
 const { ValidationError } = await import('../../utils/errors.js');
 
@@ -77,6 +80,23 @@ describe('assertRepoMountedOnMachine', () => {
     await expect(assertRepoMountedOnMachine(REPO_NAME, REPO_GUID, MACHINE)).rejects.toBeInstanceOf(
       ValidationError
     );
+  });
+
+  it('one that has moved away: the refusal names where it lives, and `repo up` is no advice', async () => {
+    const known = new Error('the move of "mail" from "host-1" to "host-2" is not complete');
+    notWhereExpected.mockResolvedValueOnce(known);
+    const stdout = listResultStdout([{ name: 'someone-else', mounted: true }]);
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout });
+    await expect(assertRepoMountedOnMachine(REPO_NAME, REPO_GUID, MACHINE)).rejects.toBe(known);
+    expect(notWhereExpected).toHaveBeenCalledWith({ guid: REPO_GUID, machine: MACHINE });
+  });
+
+  it.each([true, false])('one that is there (mounted: %s) costs no further call', async (mounted) => {
+    const stdout = listResultStdout([{ name: REPO_GUID, mounted }]);
+    mockExecute.mockResolvedValue({ success: true, exitCode: 0, stdout });
+    await assertRepoMountedOnMachine(REPO_NAME, REPO_GUID, MACHINE).catch(() => undefined);
+    expect(mockExecute).toHaveBeenCalledTimes(1);
+    expect(notWhereExpected).not.toHaveBeenCalled();
   });
 
   it('silently passes when the executor reports failure', async () => {

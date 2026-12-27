@@ -9,13 +9,11 @@ const h = vi.hoisted(() => ({
   /** By name: at home, with an older disk beside it, given away, deleted, gone or silent. */
   state: {} as Record<string, string>,
   answers: {} as Record<string, object>,
-  running: true as boolean | undefined,
-  person: false,
+  /** By name: whether it runs at home; null for a machine that cannot tell, undefined for one that does not say it. */
+  runs: {} as Record<string, boolean | null | undefined>,
   yes: true,
-  start: false,
   calls: [] as string[],
   asked: [] as string[],
-  started: [] as string[],
   said: [] as string[],
 }));
 const guidOf = (name: string) => (name === 'shop' ? APP : FORK);
@@ -28,6 +26,9 @@ const cleared = (name: string, target = {}, source = {}) =>
     guid: guidOf(name),
     target: { dropped: true, lives: false, bases: 1, freedBytes: 1024, ...target },
     source: { bases: 2, freedBytes: 1024, ...source },
+    ...(h.runs[name] !== undefined && {
+      app: { runs: h.runs[name], command: `rdc repo up ${guidOf(name)}` },
+    }),
   });
 
 function listOf(guid: string) {
@@ -57,30 +58,12 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
     },
   }),
 }));
-vi.mock('../../services/machine/machine-status.js', async (original) => ({
-  ...(await original<object>()),
-  fetchMachineStatus: (machine: string) =>
-    h.running === undefined
-      ? Promise.reject(new Error('no route to host'))
-      : Promise.resolve({
-          repositories: [
-            { name: APP, container_count: h.running && machine === 'box1' ? 2 : 0 },
-            { name: FORK, container_count: 5 },
-          ],
-        }),
-}));
-vi.mock('../repo-backup.js', () => ({
-  postPullDeploy: (name: string, machine: string) =>
-    Promise.resolve(void h.started.push(`${name} ${machine}`)),
-}));
 vi.mock('../repo-migrate-before.js', () => ({
   findUnfinished: () =>
     Promise.resolve(h.state.shop === 'started' ? { from: 'box1', datastore: '/d' } : undefined),
 }));
-vi.mock('../repo-policy-lineage.js', () => ({ isPersonAtTerminal: () => h.person }));
 vi.mock('../../utils/prompt.js', () => ({
   askConfirm: (question: string) => Promise.resolve(h.asked.push(question) > 0 && h.yes),
-  askInPerson: (question: string) => Promise.resolve(h.asked.push(question) > 0 && h.start),
 }));
 vi.mock('../../services/core/output.js', () => {
   const say = (line: string) => void h.said.push(line);
@@ -105,9 +88,9 @@ const failure = () =>
   );
 
 beforeEach(() => {
-  Object.assign(h, { state: { shop: 'here', 'shop:test': 'here' }, answers: {}, running: true });
-  Object.assign(h, { person: false, yes: true, start: false });
-  Object.assign(h, { calls: [], asked: [], started: [], said: [] });
+  Object.assign(h, { state: { shop: 'here', 'shop:test': 'here' }, answers: {} });
+  Object.assign(h, { runs: { shop: true, 'shop:test': true }, yes: true });
+  Object.assign(h, { calls: [], asked: [], said: [] });
 });
 
 describe('giving up a move', () => {
@@ -117,7 +100,7 @@ describe('giving up a move', () => {
       'repository_move_abandon shop:test box1 to box2',
       'repository_move_abandon shop box1 to box2',
     ]);
-    expect(h.said.join('\n')).toMatch(/2\.0 KB are free again[\s\S]*"shop" runs on "box1"/);
+    expect(h.said.join('\n')).toMatch(/2\.0 KB are free again[\s\S]*Running on "box1": shop, shop:test\./);
     expect(h.asked).toEqual([]);
   });
 
@@ -210,26 +193,35 @@ describe('what the machine answers', () => {
   });
 });
 
-describe('an app that does not run', () => {
-  beforeEach(() => void (h.running = false));
-
-  it('is said with its command, and nobody is asked where there is no person', async () => {
+describe('whether they run, by the answers of the machine', () => {
+  it('those that do not are named in one sentence, the app first, and nobody is asked', async () => {
+    h.runs = { shop: false, 'shop:test': false };
     await run();
-    expect(h.said.at(-1)).toContain('rdc repo up shop');
-    expect([h.asked, h.started]).toEqual([[], []]);
-  });
-
-  it.each([true, false])('a person is asked, and the answer counts: %s', async (start) => {
-    Object.assign(h, { person: true, start });
-    await run();
-    expect(h.asked).toEqual([expect.stringContaining('Start "shop" on "box1" now?')]);
-    expect(h.started).toEqual(start ? ['shop box1'] : []);
-  });
-
-  it('a machine that does not say is no app that is stopped', async () => {
-    Object.assign(h, { running: undefined, person: true });
-    await run();
-    expect(h.said.at(-1)).toContain('did not say whether');
+    expect(h.said.at(-1)).toMatch(
+      /Not running on "box1": shop, shop:test\..*down before it.*rdc repo up shop, rdc repo up shop:test$/
+    );
     expect(h.asked).toEqual([]);
+  });
+
+  it('one that was down beside one that runs: each in its own sentence', async () => {
+    h.runs = { shop: true, 'shop:test': false };
+    await run();
+    expect(h.said.at(-2)).toBe('Running on "box1": shop.');
+    expect(h.said.at(-1)).toContain('Not running on "box1": shop:test.');
+  });
+
+  it.each([null, undefined])('a machine that does not say (%s): no word of a stop', async (runs) => {
+    h.runs = { shop: runs, 'shop:test': true };
+    await run();
+    expect(h.said.at(-1)).toMatch(/did not say whether these run: shop\..*rdc repo status shop$/);
+    expect(h.said.join()).not.toContain('Not running');
+  });
+
+  it('while the machine still starts the app again: its words, and no fault', async () => {
+    const words = 'The move of shop has just been ended, and shop is being started here again';
+    h.answers['shop:test'] = no('failed', refusal('busy', words));
+    const error = await failure();
+    expect(error).toMatchObject({ code: 'BUSY', message: expect.stringContaining(words) });
+    expect(h.said.join()).not.toMatch(/failed|Not running/);
   });
 });

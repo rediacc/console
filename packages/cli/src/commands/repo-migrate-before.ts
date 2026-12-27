@@ -5,6 +5,7 @@
 
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
+import type { DeletedEntry } from '../services/repo/deleted-contract.js';
 import { nowCommand } from '../services/repo/deleted-refusal.js';
 import { earliestEnd, entryOf } from '../services/repo/deleted-week.js';
 import { askSource, listForMove, type Moving, type SourceSays } from '../services/repo/move.js';
@@ -46,7 +47,18 @@ function oldDiskThere(
   });
 }
 
-/** Refuse a move to a machine that keeps a deleted disk of the same app, or whose renet does not know this move. */
+/**
+ * The disk that the app has left behind on `to` when it moved from there to `from`. The way back stands beside it: that disk is only
+ * read, and keeps its own end. An older move left no note, and then the machine it went to decides.
+ *
+ * Only a renet that knows an app with two disks says `livesHere`, true or false. An older one would take the app and then refuse
+ * every delete and every further move of it until the older disk has ended.
+ */
+const leftByMoveTo = (from: string, { move, movedTo, livesHere }: DeletedEntry): boolean =>
+  livesHere !== undefined &&
+  (move ? move.step === 'started' && move.to === from : movedTo === from);
+
+/** Refuse a move to a machine that keeps a disk of the same app deleted there, or whose renet does not know this move. */
 async function assertRoomThere({ guid, name, from, to, debug }: Moving): Promise<void> {
   const list = await listForMove(to, { guid, debug });
   if (olderDiskOf(list, guid)) {
@@ -63,6 +75,7 @@ async function assertRoomThere({ guid, name, from, to, debug }: Moving): Promise
     });
   }
   const entry = entryOf(list, guid);
+  if (entry && leftByMoveTo(from, entry)) return;
   if (entry) {
     const { until } = entry;
     throw oldDiskThere(

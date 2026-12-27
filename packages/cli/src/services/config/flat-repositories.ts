@@ -24,7 +24,7 @@ const REPO_RECORD_KEYS = [
   'secrets',
 ] as const;
 
-const REPO_RUNTIME_KEYS = [
+export const REPO_RUNTIME_KEYS = [
   'networkId',
   'registryPort',
   'gpuDevices',

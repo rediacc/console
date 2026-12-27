@@ -564,6 +564,50 @@ const refusedMove = async (from: string, to: string): Promise<string[]> => {
   return nextOf(await howFar([member]).catch((error: unknown) => error));
 };
 
+describe('a move back within the seven days', () => {
+  const back = (guid: string, name: string) =>
+    howFar([{ guid, name, from: NEW, to: OLD }]).then((said) => said.map(({ is }) => is));
+
+  it.each([
+    [SHOP, 'shop:latest'],
+    [TEST, 'shop:test'],
+  ])('the disk that %s has left behind there is no obstacle', async (guid, name) => {
+    fresh();
+    h.disks.set(`${OLD}/${guid}`, 'moved');
+    await expect(back(guid, name)).resolves.toEqual(['here']);
+    expect(h.disks.get(`${OLD}/${guid}`)).toBe('moved');
+  });
+
+  it('control: one that was deleted there, or whose move is not done, still is', async () => {
+    fresh();
+    for (const state of ['kept', 'decided', 'released'] as const) {
+      h.disks.set(`${OLD}/${SHOP}`, state);
+      await expect(back(SHOP, 'shop:latest')).rejects.toMatchObject({ code: 'STATE_MISMATCH' });
+    }
+  });
+
+  it('a renet that does not know an app with two disks: refused as ever, before anything is sent', async () => {
+    fresh();
+    h.disks.set(`${OLD}/${SHOP}`, 'moved');
+    h.knowsTwo = false;
+    try {
+      await expect(back(SHOP, 'shop:latest')).rejects.toThrow('migrate.oldThere:');
+    } finally {
+      h.knowsTwo = true;
+    }
+    await expect(back(SHOP, 'shop:latest')).resolves.toEqual(['here']);
+    expect(h.calls.every(({ functionName }) => functionName.endsWith('_list'))).toBe(true);
+  });
+
+  it('the end of a move names the move back with the data of today', async () => {
+    const kept = { ...entry(TEST, 'moved'), endless: false } as never;
+    await saySourceKept({ guid: TEST, name: 'shop:test', from: OLD, to: NEW }, kept);
+    const line = said.find((text) => text.includes('migrate.wayBack')) ?? '';
+    // The whole family moves, so the command names the app.
+    expect(line).toContain(`rdc repo migrate shop --to ${OLD}`);
+  });
+});
+
 describe('a move that meets an old disk', () => {
   it('at the target: the two steps that take the old one back', async () => {
     h.disks.set(`${OLD}/${SHOP}`, 'kept');

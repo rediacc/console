@@ -62,6 +62,7 @@ export async function saySourceKept({ name, from, to }: Moving, kept: KeptSource
       ...about,
       first: `rdc repo delete ${name}@${to}`,
       then: `rdc repo undelete ${name}@${from}`,
+      back: `rdc repo migrate ${name.split(':')[0]} --to ${from}`,
     })
   );
 }

@@ -8962,7 +8962,7 @@
       "title": "Repository resource limits",
       "heading": "Fork workers",
       "url": "/en/docs/repositories-limits#fork-workers",
-      "text": "`rdc repo policy set shop:test --workers run` lets them run in that one fork from its next start, and `--workers held` holds them back again. Its network stays as its policy says, so a mailer that runs under `registry` still reaches no mail server. Only a person at a terminal can order `run`. The command refuses an AI agent, a script and `--yes`.\n\nOn a Kubernetes cluster, the next start resumes the CronJobs and workers that Rediacc had stopped. A CronJob that was suspended by somebody else stays suspended, and the command names it. The network policy of a fork does not cover a cluster: `--egress` has no effect on its pods.\n\n| What happens to the fork | Its network policy and its workers |\n|---|---|\n| Forked again, or pushed to another machine | The new copy starts with `registry` and `held` |\n| Moved with `rdc repo migrate` | Both go with it. If a person has set one of them on each of the two machines, the narrower setting counts |\n| Promoted | The app is an original and runs its workers. Its old data becomes a fork with `registry` and `held` |"
+      "text": "`rdc repo policy set shop:test --workers run` lets them run in that one fork from its next start, and `--workers held` holds them back again. Its network stays as its policy says, so a mailer that runs under `registry` still reaches no mail server. Only a person at a terminal can order `run`. The command refuses an AI agent, a script and `--yes`.\n\nOn a Kubernetes cluster, the next start resumes the CronJobs and workers that Rediacc had stopped. A CronJob that was suspended by somebody else stays suspended, and the command names it. The network policy of a fork does not cover a cluster: `--egress` has no effect on its pods.\n\n| What happens to the fork | Its network policy and its workers |\n|---|---|\n| Forked again, or pushed to another machine | The new copy starts with `registry` and `held` |\n| Moved with `rdc repo migrate` | Both go with it. When no person orders the move, the workers stay held and an open network does not come along. If a person has set one of them on each of the two machines, the narrower setting counts |\n| Promoted | The app is an original and runs its workers. Its old data becomes a fork with `registry` and `held` |"
     },
     {
       "title": "Repository resource limits",
@@ -8993,13 +8993,13 @@
       "title": "Migrate a repository",
       "heading": "The old disk",
       "url": "/en/docs/repositories-migrate#the-old-disk",
-      "text": "The old machine keeps the disk of each app for at least 7 days after its start on the new machine, and longer when its last backup is not old enough. Nothing starts from it. `rdc repo deleted list` shows it with its end. With `--keep-source` it stays until a person deletes it, at a terminal: `rdc repo delete my-app@server-1 --now`.\n\nTo go back, delete the app on the new machine first, so that two of it never take new data, and then bring back the old disk:\n\n```bash\nrdc repo delete my-app@server-2\nrdc repo undelete my-app@server-1\n```\n\nWhat was written on the new machine is not on the old disk. To take the app back with that data, move it back with `rdc repo migrate`. That needs the old disk to be gone first, and copies everything again."
+      "text": "The old machine keeps the disk of each app for at least 7 days after its start on the new machine, and longer when its last backup is not old enough. Nothing starts from it. `rdc repo deleted list` shows it with its end. With `--keep-source` it stays until a person deletes it, at a terminal: `rdc repo delete my-app@server-1 --now`.\n\nTo move the app back with everything that was written since, use the same command the other way round. That is possible at once. While the old disk is there, only the differences travel:\n\n```bash\nrdc repo migrate my-app --to server-1\n```\n\nThe old disk is only read for that. It keeps its own end, so the old machine then has two disks of the app: the one in use, and the older one. `rdc repo deleted list` names both. A person at a terminal deletes the older one with `rdc repo delete my-app@server-1 --old-disk`. Until then the app cannot be deleted or moved away again.\n\nTo take the old disk as it is, without what was written since, delete the app on the new machine first, so that two of it never take new data, and then bring back the old disk:\n\n```bash\nrdc repo delete my-app@server-2\nrdc repo undelete my-app@server-1\n```"
     },
     {
       "title": "Migrate a repository",
       "heading": "When a move breaks off",
       "url": "/en/docs/repositories-migrate#when-a-move-breaks-off",
-      "text": "The command says where the app and each fork is: on the old machine, on the new one, or stopped in between with its data complete. Next to each stands the command that goes on. In most cases it is the same `rdc repo migrate` again, which asks both machines and continues where the move stopped.\n\nTo give up a move while the app is still on the old machine, name the same target with `--abandon`:\n\n```bash\nrdc repo migrate my-app --to server-2 --abandon\n```\n\nThe app stays where it is, and the copy that waits on the target is deleted. A move that is further is refused, with the command that finishes it.\n\n![Repository Live Migration](/img/repo-migrate-flow.svg)"
+      "text": "The command says where the app and each fork is: on the old machine, on the new one, or stopped in between with its data complete. Next to each stands the command that goes on. In most cases it is the same `rdc repo migrate` again, which asks both machines and continues where the move stopped.\n\nTo give up a move while the app is still on the old machine, name the same target with `--abandon`:\n\n```bash\nrdc repo migrate my-app --to server-2 --abandon\n```\n\nThe app stays where it is, and the copy that waits on the target is deleted. The command also says which of the app and its forks run. A move that breaks off leaves one that was down before it down. Right after a break the machine may still be starting the app again: the command then asks for a repeat in a few minutes. A move that is further is refused, with the command that finishes it.\n\n![Repository Live Migration](/img/repo-migrate-flow.svg)"
     },
     {
       "title": "Migrate a repository",
@@ -9092,7 +9092,7 @@
       "title": "Repositories",
       "heading": "Delete",
       "url": "/en/docs/repositories#delete",
-      "text": "```bash\nrdc repo delete my-app\n```\n\nAn app is stopped, and its machine keeps the disk for at least 7 days. Until then it comes back with its data, its secrets and its cloud backups:\n\n```bash\nrdc repo deleted list\nrdc repo undelete my-app\n```\n\nA fork is deleted at once, and its data cannot be brought back. A person can delete an app at once as well, with `--now` at a terminal. An AI agent cannot.\n\nAdd `--dry-run` to preview. With `--now`, add `--purge-backups` to have its cloud backups deleted after the [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction), 7 days by default, instead of letting them expire."
+      "text": "```bash\nrdc repo delete my-app\n```\n\nAn app is stopped, and its machine keeps the disk for at least 7 days. Until then it can be brought back with its data, its secrets and its cloud backups:\n\n```bash\nrdc repo deleted list\nrdc repo undelete my-app\n```\n\nA fork is deleted at once, and its data cannot be brought back. A person can delete an app at once as well, with `--now` at a terminal. An AI agent cannot.\n\nAdd `--dry-run` to preview. With `--now`, add `--purge-backups` to have its cloud backups deleted after the [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction), 7 days by default, instead of letting them expire."
     },
     {
       "title": "Requirements",
@@ -9769,7 +9769,13 @@
       "title": "Services",
       "heading": "Bulk operations",
       "url": "/en/docs/services#bulk-operations",
-      "text": "```bash\nrdc repo up --all -m server-1\nrdc repo down --all -m server-1\n```\n\n| Flag | Description |\n|---|---|\n| `--include-forks` | Include forked repositories |\n| `--dry-run` | Show what would happen |\n| `--parallel` | Run operations in parallel |\n| `--concurrency <n>` | Maximum concurrent operations (default 3) |\n\nSecrets in compose: Keep real credentials out of compose files and `.env` files in the repository, because forks inherit them. [Repository secrets](/en/docs/repositories-secrets) are injected at deploy time and are not copied to forks."
+      "text": "```bash\nrdc repo up --all -m server-1\nrdc repo down --all -m server-1\n```\n\n`down --all` stops the forks as well. `up --all` starts forks only with `--include-forks`, and names each one that it leaves out with the command that starts it.\n\n| Flag | Description |\n|---|---|\n| `--include-forks` | `up` only: start the forks as well |\n| `--dry-run` | Show what would happen |\n| `--parallel` | `up` only: run operations in parallel |\n| `--concurrency <n>` | `up` only: maximum concurrent operations (default 3) |"
+    },
+    {
+      "title": "Services",
+      "heading": "Secrets in compose",
+      "url": "/en/docs/services#secrets-in-compose",
+      "text": "Keep real credentials out of compose files and `.env` files in the repository, because forks inherit them. [Repository secrets](/en/docs/repositories-secrets) are injected at deploy time and are not copied to forks."
     },
     {
       "title": "Cloud Provisioning",
@@ -10456,7 +10462,7 @@
       "title": "Live Migration",
       "heading": "Step 2: Migrate it",
       "url": "/en/docs/tutorial-live-migration#step-2-migrate-it",
-      "text": "The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The `Downtime` line at the end counts until the last data is across, not until the app runs again.\n\nStep 3: Verify the new home: On the target, `pulse` is mounted, Docker is up, containers running.\n\nStep 4: The source is stopped: Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row in the recording with a GUID for a name is not the app. It is a frozen copy that the transfer used. The source also keeps the old disk for at least 7 days, and `rdc repo deleted list` shows it. [The way back](/en/docs/repositories-migrate#the-old-disk) starts from that disk."
+      "text": "The output shows the first copy of 2 GB while the source stays online, then the stop: the app shuts down, the changes since then follow, and it starts on the new machine. The `Downtime` line at the end counts until the last data is across, not until the app runs again.\n\nStep 3: Verify the new home: On the target, `pulse` is mounted, Docker is up, containers running.\n\nStep 4: The source is stopped: Nothing runs on the source anymore: not mounted, no Docker, zero containers. The row in the recording with a GUID for a name is not the app. It is a frozen copy that the transfer used. The source also keeps the old disk for at least 7 days, and `rdc repo deleted list` shows it. As long as it is there, [a move back](/en/docs/repositories-migrate#the-old-disk) sends only the differences."
     },
     {
       "title": "Live Migration",

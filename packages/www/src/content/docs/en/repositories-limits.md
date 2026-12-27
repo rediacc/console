@@ -113,7 +113,7 @@ On a Kubernetes cluster, the next start resumes the CronJobs and workers that Re
 | What happens to the fork | Its network policy and its workers |
 |---|---|
 | Forked again, or pushed to another machine | The new copy starts with `registry` and `held` |
-| Moved with `rdc repo migrate` | Both go with it. If a person has set one of them on each of the two machines, the narrower setting counts |
+| Moved with `rdc repo migrate` | Both go with it. When no person orders the move, the workers stay held and an open network does not come along. If a person has set one of them on each of the two machines, the narrower setting counts |
 | Promoted | The app is an original and runs its workers. Its old data becomes a fork with `registry` and `held` |
 
 ## Forks made with an older version

@@ -36,6 +36,30 @@ beforeEach(() => {
   h.calls = [];
 });
 
+describe('`repo down --all` stops one after the other', () => {
+  const longs = (name: string) => {
+    const program = new Command('rdc');
+    registerRepoCommands(program);
+    const repo = program.commands.find((one) => one.name() === 'repo');
+    const command = repo?.commands.find((one) => one.name() === name);
+    return command?.options.map(({ long }) => long);
+  };
+
+  it('and has no option that says otherwise, as `repo up --all` does', () => {
+    for (const option of ['--parallel', '--concurrency']) {
+      expect(longs('down')).not.toContain(option);
+      expect(longs('up')).toContain(option);
+    }
+  });
+
+  it.each([['--parallel'], ['--concurrency', '5']])('%s is refused', async (...more) => {
+    await expect(
+      run('repo', 'down', '--all', '--machine', 'm1', '-y', ...more)
+    ).rejects.toThrow('unknown option');
+    expect(h.calls).toEqual([]);
+  });
+});
+
 describe('--checkpoint', () => {
   it.each([
     'repo down shop',

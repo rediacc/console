@@ -32,14 +32,20 @@ Both machines need a version of Rediacc that knows this move. When one has an ol
 
 The old machine keeps the disk of each app for at least 7 days after its start on the new machine, and longer when its last backup is not old enough. Nothing starts from it. `rdc repo deleted list` shows it with its end. With `--keep-source` it stays until a person deletes it, at a terminal: `rdc repo delete my-app@server-1 --now`.
 
-To go back, delete the app on the new machine first, so that two of it never take new data, and then bring back the old disk:
+To move the app back with everything that was written since, use the same command the other way round. That is possible at once. While the old disk is there, only the differences travel:
+
+```bash
+rdc repo migrate my-app --to server-1
+```
+
+The old disk is only read for that. It keeps its own end, so the old machine then has two disks of the app: the one in use, and the older one. `rdc repo deleted list` names both. A person at a terminal deletes the older one with `rdc repo delete my-app@server-1 --old-disk`. Until then the app cannot be deleted or moved away again.
+
+To take the old disk as it is, without what was written since, delete the app on the new machine first, so that two of it never take new data, and then bring back the old disk:
 
 ```bash
 rdc repo delete my-app@server-2
 rdc repo undelete my-app@server-1
 ```
-
-What was written on the new machine is not on the old disk. To take the app back with that data, move it back with `rdc repo migrate`. That needs the old disk to be gone first, and copies everything again.
 
 ## When a move breaks off
 
@@ -51,7 +57,7 @@ To give up a move while the app is still on the old machine, name the same targe
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-The app stays where it is, and the copy that waits on the target is deleted. A move that is further is refused, with the command that finishes it.
+The app stays where it is, and the copy that waits on the target is deleted. The command also says which of the app and its forks run. A move that breaks off leaves one that was down before it down. Right after a break the machine may still be starting the app again: the command then asks for a repeat in a few minutes. A move that is further is refused, with the command that finishes it.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 
