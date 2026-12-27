@@ -28,7 +28,7 @@ import {
   secretVariable,
 } from './values.js';
 
-export { BlueprintComposeError, type ComposeInput } from './values.js';
+export type { ComposeInput } from './values.js';
 
 /** The file in the repository that holds the passwords and the secret answers. */
 export const PASSWORD_FILE = '.env';
@@ -151,7 +151,7 @@ function healthyPrograms(blueprint: Blueprint): Set<string> {
 }
 
 const secondsOf = (service: ComposeService): number =>
-  Number.parseInt(service.healthcheck?.start_period ?? '0', 10);
+  service.healthcheck ? Number.parseInt(service.healthcheck.start_period, 10) : 0;
 
 /** The longest chain is never longer than all time limits together. */
 const startSeconds = (services: Record<string, ComposeService>): number =>

@@ -202,3 +202,6 @@ file:scripts/pre-commit-check.sh
 
 # BLOCKER: the H2 privdrop probe deployed as a repository's Rediaccfile by the drill's per-repo fork runner (drills/privdrop_probe.py); renet sources it as bash and calls its up/down functions, and the probe's whole point is what that bash lifecycle can read as the dropped user, so a Python port would test a different process
 file:.ci/rediacc_ci/drills/privdrop-probe/Rediaccfile
+
+# BLOCKER: the expected Rediaccfiles of the app packages, written by the composer in packages/cli/src/services/blueprint and compared byte for byte by its test; renet sources a Rediaccfile as bash, so the language is the product's, not this repository's
+tree:packages/cli/src/services/blueprint/__tests__/golden/

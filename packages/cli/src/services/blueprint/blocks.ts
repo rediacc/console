@@ -269,11 +269,13 @@ const WEB_PROBES = {
   wget: ['wget', '-q', '-O', '/dev/null'],
 };
 
+const DEFAULT_PROBE: keyof typeof WEB_PROBES = 'curl';
+
 /** Block 9: the health check with its time limit. */
 export function healthBlock(block: BlockOf<'health'>, ctx: BlockContext): Fragment {
   const test = block.command
     ? ctx.values.words(block.program, block.command).map(literal)
-    : [...WEB_PROBES[block.with ?? 'curl'], `http://127.0.0.1:${block.port}${block.path}`];
+    : [...WEB_PROBES[block.with ?? DEFAULT_PROBE], `http://127.0.0.1:${block.port}${block.path}`];
   return {
     services: {
       [block.program]: { healthcheck: healthcheck(['CMD', ...test], block.withinSeconds) },

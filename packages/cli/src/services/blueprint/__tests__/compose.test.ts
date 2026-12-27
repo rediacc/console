@@ -263,7 +263,7 @@ describe('values from outside', () => {
     '1_000',
     'no',
     'ünïcödé ✓',
-  ];
+  ] as const;
 
   it.each(HOSTILE)('%s arrives as it was typed', (value) => {
     const result = compose(webSource(), { answers: { ...webInput.answers, site_title: value } });

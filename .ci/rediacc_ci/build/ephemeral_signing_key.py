@@ -31,7 +31,7 @@ import sys
 import tempfile
 
 from rediacc_ci import log
-from rediacc_ci.core.gpg_home import kill_agent
+from rediacc_ci.core.gpg_home import kill_agent, throwaway_home
 
 DIR_NAME = "ephemeral-signing-key"
 PRIVATE_NAME = "private.asc"
@@ -92,10 +92,10 @@ def _gpg(home: pathlib.Path, *args: str, stdin: bytes | None = None) -> bytes:
 
 def fingerprint_of(public: pathlib.Path) -> str:
     """The primary key fingerprint of an armored public key file, read by gpg itself."""
-    with tempfile.TemporaryDirectory(prefix="ephemeral-gpg-show-") as tmp:
-        home = pathlib.Path(tmp)
-        out = _gpg(home, "--with-colons", "--with-fingerprint", "--show-keys", str(public))
-        kill_agent(home)
+    with throwaway_home() as home:
+        out = _gpg(
+            pathlib.Path(home), "--with-colons", "--with-fingerprint", "--show-keys", str(public)
+        )
     for line in out.decode("utf-8", errors="replace").splitlines():
         fields = line.split(":")
         if fields[0] == "fpr" and len(fields) > 9 and fields[9]:
