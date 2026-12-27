@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: nl
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS en poorten
@@ -76,10 +76,9 @@ Deze entrypoints bestaan ook zonder `--tcp-ports`. Voor IPv4-entrypoints is `--p
 | Poort | Gebruik |
 |---|---|
 | 80, 443 | HTTP (leidt door naar HTTPS) en HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dynamisch bereik voor automatische toewijzing |
+
+Poorten voor databases, caches, brokers en DNS horen daar niet bij. Registreer ze zoals hierboven beschreven.
 
 ## Gerelateerd
 

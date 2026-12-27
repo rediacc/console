@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: fr
-sourceHash: "46dbdb48d765464a"
-sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
+sourceHash: "40ea00ca551262d6"
+sourceCommit: "e10abafe8ca38dbd2ad1e25f6a0b2b3067f0cc99"
 ---
 
 Cette fiche reprend ce qu'une entité financière soumise au [règlement (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) reporte en général dans son registre d'informations sur un prestataire tiers de services TIC (règlement d'exécution (UE) 2024/2956, modèles B_02.02, B_05.01 et B_05.02). Elle décrit ce que Rediacc fournit aujourd'hui. La classification du service, l'évaluation de criticité et le registre lui-même restent du ressort de l'entité financière. Pour la correspondance avec la réglementation, voir [NIS2 et DORA](/fr/docs/legal-nis2-dora).

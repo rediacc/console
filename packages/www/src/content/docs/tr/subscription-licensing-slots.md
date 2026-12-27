@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: tr
-sourceHash: "388cc2b77282ca84"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "fe45ab4fe73577b3"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Makineler ve Kümeler
@@ -21,7 +21,7 @@ Bir lisans, müşterinin uygulamalarını çalıştıran en fazla 5 makineyi ayn
 
 - Bir makine, ilk uygulama lisansından sonraki sekizinci günden itibaren ve üzerindeki bir uygulamanın yenileme tarihi geçmemiş bir lisansı olduğu sürece sayılır.
 - Aynı anda planın kapsadığı kadar yeni makine olabilir; siparişte başka bir sayı yoksa hiçbir zaman 100'den fazla olamaz. Bu sayıyı aşan bir makinede yeni iş reddedilir ve hiçbir şey oluşturulmaz. Müşterinin kendi verilerini geri yüklemesi orada yine çalışır; `rdc` eskiyse önce güncellenmelidir.
-- Bir makine, donanım ve sistem kimliğiyle tanınır. Yeni donanıma taşınan bir makine 40 gün, hiç ödeme yapılmamış ücretsiz bir planda 72 saat aynı makine sayılır. Yeniden kurulan bir sistem yeni bir makinedir.
+- Bir makine, donanım ve sistem kimliğiyle tanınır. Yeni donanıma taşınan bir makine, lisansı düzenlendiği tarihten itibaren 40 gün içinde, hiç ödeme yapılmamış ücretsiz bir planda ise 72 saat içinde yenilenirse aynı makine sayılır. Yeniden kurulan bir sistem yeni bir makinedir.
 - Yalnızca gönderilmiş ve hiç başlatılmamış bir kopyayı saklayan makine sayılmaz.
 
 | Plan | Kapsanan makineler | Aynı anda yeni makineler |

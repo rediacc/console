@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: tr
-sourceHash: "680d4ae26532d270"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "a879d724d359c84f"
+sourceCommit: "e8850853d145668378f1c90f99f6129babdc4219"
 ---
 
 # RDC CLI Kopya Kağıdı
@@ -51,10 +51,9 @@ Yalnızca yazılabilen dağıtım zamanı kimlik bilgileri. `get` bir özet dön
 | Komut | Açıklama |
 |---------|-------------|
 | `rdc repo secret set <repo> --key <KEY> --value - --current ""` | Değeri stdin'den okuyarak bir gizli değer oluşturur; `--mode env\|file` teslimatı seçer |
-| `rdc repo secret unset <repo> --key <KEY> --current -` | Kanıt olarak mevcut değerini stdin'den alıp bir gizli değeri kaldırır; ardından yenisini ayarlayın. `--rotate-secret` denetimi atlar ve denetlenir |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | Kanıt olarak mevcut değerini stdin'den alıp bir gizli değeri siler. Bir değeri değiştirmek için onu silin, ardından yenisini ayarlayın. `--rotate-secret` denetimi atlar ve denetlenir |
 | `rdc repo secret list <repo>` | Adlar ve teslimat modları |
 | `rdc repo secret get <repo> --key <KEY>` | Özet ve mod |
-| `rdc repo secret unset <repo> --key <KEY> --current -` | Bir gizli değeri siler |
 
 ## Makineler
 

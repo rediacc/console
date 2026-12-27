@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: pt
-sourceHash: "628424a327e13d55"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "72a446ccf3fef951"
+sourceCommit: "f9bb989b1824d9644c153dc6b7509a8920e4c4ed"
 ---
 
 # Segurança da organização
@@ -108,7 +108,7 @@ Cinco e-mails de segurança são opcionais para cada utilizador: início de sess
 
 ## Níveis de segurança
 
-O cartão Nível de segurança oferece três predefinições. Padrão é o que uma organização tem antes de alterar alguma coisa; Reforçado e Estrito definem cada um um mínimo mais rigoroso para as configurações abaixo. Os valores aparecem tal como a exportação de conformidade os escreve: `off` é sem limite, `none` é uma lista vazia e `≤ 60` é um teto em minutos.
+O cartão Nível de segurança oferece três predefinições. Padrão é o que uma organização tem antes de alterar alguma coisa, exceto o prazo de tolerância dos dois fatores, que começa em 14 dias. Reforçado e Estrito definem cada um um mínimo mais rigoroso para as configurações abaixo. Os valores aparecem tal como a exportação de conformidade os escreve: `off` é sem limite, `none` é uma lista vazia e `≤ 60` é um teto em minutos.
 
 | Configuração | Chave da exportação | Padrão | Reforçado | Rigoroso |
 |---|---|---|---|---|

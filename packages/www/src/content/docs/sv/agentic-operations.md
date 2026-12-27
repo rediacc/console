@@ -44,7 +44,7 @@ Ett svar är det samtyckesklick som startar modellen hos den AI-leverantör som 
 
 Stacketiketter namnger de komponenter som ett repository kör, till exempel nginx, postgres eller php. De styr säkerhetsvarningar till rätt team. De lagras okrypterade och kommer från en fast lista med komponenter.
 
-1. Välj **Propose labels** på ett repository. Ett kort samtal med en agent läser compose-filerna, avbildningarna och de processer som körs. En etikett kräver en process som körs, ett avbildningslager eller ett installerat paket som belägg, och varje etikett visar en rad av belägget.
+1. Välj **Föreslå etiketter** på ett repository. Ett kort samtal med en agent läser compose-filerna, avbildningarna och de processer som körs. En etikett kräver en process som körs, ett avbildningslager eller ett installerat paket som belägg, och varje etikett visar en rad av belägget.
 2. Godkänn, redigera eller avvisa varje etikett. Inget sparas innan dess.
 3. Eller lägg till och ta bort komponenter i listan för hand, utan agenten.
 

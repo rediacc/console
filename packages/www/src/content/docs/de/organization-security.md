@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "628424a327e13d55"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "72a446ccf3fef951"
+sourceCommit: "f9bb989b1824d9644c153dc6b7509a8920e4c4ed"
 ---
 
 # Organisationssicherheit
@@ -108,7 +108,7 @@ Fünf Sicherheitsmails sind für jede Person optional: Anmeldung auf neuem Gerä
 
 ## Sicherheitsstufen
 
-Die Karte Sicherheitsstufe bietet drei Voreinstellungen. Standard ist das, was eine Organisation hat, bevor sie etwas ändert; Gehärtet und Streng setzen jeweils eine strengere Untergrenze für die folgenden Einstellungen. Die Werte stehen so da, wie der Compliance-Export sie schreibt: `off` heißt kein Limit, `none` eine leere Liste, und `≤ 60` ist eine Obergrenze in Minuten.
+Die Karte Sicherheitsstufe bietet drei Voreinstellungen. Standard ist das, was eine Organisation hat, bevor sie etwas ändert, mit Ausnahme der Frist für Zwei-Faktor, die bei 14 Tagen beginnt. Gehärtet und Streng setzen jeweils eine strengere Untergrenze für die folgenden Einstellungen. Die Werte stehen so da, wie der Compliance-Export sie schreibt: `off` heißt kein Limit, `none` eine leere Liste, und `≤ 60` ist eine Obergrenze in Minuten.
 
 | Einstellung | Export-Schlüssel | Standard | Gehärtet | Streng |
 |---|---|---|---|---|

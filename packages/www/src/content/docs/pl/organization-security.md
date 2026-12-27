@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pl
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Bezpieczeństwo organizacji
@@ -118,7 +118,7 @@ Pięć maili o bezpieczeństwie jest dla każdego użytkownika opcjonalnych: log
 ## Poziomy bezpieczeństwa
 <!-- proof: levels-registry -->
 
-Karta Poziom bezpieczeństwa oferuje trzy gotowe zestawy. Standardowy to stan organizacji, zanim cokolwiek zmieni. Wzmocniony i Ścisły ustawiają ostrzejsze minimum dla poniższych ustawień. Wartości są zapisane tak, jak w eksporcie zgodności: `off` to brak limitu, `none` to pusta lista, a `≤ 60` to górna granica w minutach.
+Karta Poziom bezpieczeństwa oferuje trzy gotowe zestawy. Standardowy to stan organizacji, zanim cokolwiek zmieni, z wyjątkiem okresu karencji 2FA, który zaczyna się od 14 dni. Wzmocniony i Ścisły ustawiają ostrzejsze minimum dla poniższych ustawień. Wartości są zapisane tak, jak w eksporcie zgodności: `off` to brak limitu, `none` to pusta lista, a `≤ 60` to górna granica w minutach.
 
 | Ustawienie | Klucz w eksporcie | Standardowy | Wzmocniony | Ścisły |
 |---|---|---|---|---|

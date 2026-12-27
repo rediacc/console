@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: pt
-sourceHash: "b0b74e40330a4376"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "c83e1490d45712ec"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Migrar Ficheiros Compose
@@ -70,7 +70,7 @@ O endereço de um serviço está também disponível como `{SERVICE}_IP`: o nome
 
 ## Definições bloqueadas
 
-`privileged: true`, `pid: host`, `ipc: host` e os bind mounts do anfitrião para caminhos do sistema são rejeitados. Não defina etiquetas `rediacc.*` além das etiquetas de porta acima, já que as restantes são injetadas automaticamente.
+`privileged: true`, `pid: host`, `ipc: host` e os bind mounts do anfitrião para caminhos do sistema são rejeitados. Não defina as etiquetas que o `renet compose` injeta, como `rediacc.service_ip`. As etiquetas a definir à mão estão listadas em [Etiquetas de Encaminhamento](/pt/docs/networking-labels).
 
 ## Verificar o resultado
 

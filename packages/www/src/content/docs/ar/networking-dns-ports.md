@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: ar
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -77,10 +77,9 @@ server-1.example.com                A     203.0.113.50
 | المنفذ | الاستخدام |
 |---|---|
 | 80 و443 | HTTP (يُحوَّل إلى HTTPS) وHTTPS |
-| 3306 و5432 و6379 و27017 و11211 | MySQL/MariaDB وPostgreSQL وRedis وMongoDB وMemcached |
-| 5672 و9092 | RabbitMQ وKafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | نطاق ديناميكي للتخصيص التلقائي |
+
+منافذ قواعد البيانات والذاكرة المؤقتة ووسيط الرسائل وDNS ليست من بينها. سجّلها كما هو موضح أعلاه.
 
 ## ذات صلة
 

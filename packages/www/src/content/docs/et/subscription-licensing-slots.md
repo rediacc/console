@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: et
-sourceHash: "388cc2b77282ca84"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "fe45ab4fe73577b3"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Masinad ja klastrid
@@ -21,7 +21,7 @@ Litsents katab kuni 5 masinat, milles töötavad kliendi rakendused, kõik samal
 
 - Masin läheb arvesse alates kaheksandast päevast pärast esimest rakenduse litsentsi ja seni, kuni mõnel selles oleval rakendusel on litsents, mille uuendamise tähtpäev ei ole möödunud.
 - Korraga võib uusi masinaid olla nii palju, kui pakett katab, ja mitte kunagi üle 100, kui tellimuses pole teisiti. Uus töö veel ühel masinal lükatakse tagasi ja midagi ei looda. Kliendi enda andmete taastamine toimib seal ikkagi; vanem `rdc` tuleb enne uuendada.
-- Masinat tuntakse riistvara ja süsteemi identiteedi järgi. Uuele riistvarale viidud masin jääb samaks masinaks 40 päeva, tasuta paketil, mille eest pole kunagi makstud, 72 tundi. Uuesti paigaldatud süsteem on uus masin.
+- Masinat tuntakse riistvara ja süsteemi identiteedi järgi. Uuele riistvarale viidud masin jääb samaks masinaks, kui selle litsentsi värskendatakse 40 päeva jooksul alates väljastamisest või tasuta paketil, mille eest pole kunagi makstud, 72 tunni jooksul alates väljastamisest. Uuesti paigaldatud süsteem on uus masin.
 - Masin, mis ainult hoiab saadetud ja kunagi käivitamata koopiat, arvesse ei lähe.
 
 | Pakett | Kaetud masinad | Uusi masinaid korraga |

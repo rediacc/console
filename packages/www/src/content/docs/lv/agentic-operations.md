@@ -38,13 +38,13 @@ Pārbaudes notiek tā komandas dalībnieka pārlūkā, kuram konsole ir atvērta
 
 Katrs jauns vai mainījies atvērts konstatējums atver vai atjaunina vienu tērzēšanu, kas sākas ar deterministisku tekstu, piemēram, konteineru, izejas kodu un pēdējām žurnāla rindām. Automatizētās tērzēšanas ir kopīgas komandai un redzamas tērzēšanas vēstures sadaļā **Automatizētie**, virs sadaļas Piesprausti.
 
-Atbilde ir piekrišanas klikšķis, kas iedarbina modeli pie izmantotā MI pakalpojumu sniedzēja. Auto-safe labojumam poga **Fix** visai komandai parāda, ka konstatējums jau tiek labots, un atver tā tērzēšanu. Pirms dažiem soļiem asistents jautā dalībniekam, bet citi soļi var notikt bez jautājuma ([Asistenta tērzēšana](/lv/docs/ai-console#assistant-chat)).
+Atbilde ir piekrišanas klikšķis, kas iedarbina modeli pie izmantotā MI pakalpojumu sniedzēja. Auto-safe labojumam poga **Labot** visai komandai parāda, ka konstatējums jau tiek labots, un atver tā tērzēšanu. Pirms dažiem soļiem asistents jautā dalībniekam, bet citi soļi var notikt bez jautājuma ([Asistenta tērzēšana](/lv/docs/ai-console#assistant-chat)).
 
 ## Steka etiķetes
 
 Steka etiķetes nosauc komponentus, ko darbina repozitorijs, piemēram, nginx, postgres vai php. Tās novirza drošības brīdinājumus pareizajai komandai. Tās glabā nešifrētas, un tās ņem no noteikta komponentu saraksta.
 
-1. Repozitorijā izvēlieties **Propose labels**. Īsā sarunā aģents izlasa compose failus, attēlus un palaistos procesus. Etiķetei kā pierādījums vajadzīgs palaists process, attēla slānis vai instalēta pakotne, un katrai etiķetei ir pievienota viena šī pierādījuma rinda.
+1. Repozitorijā izvēlieties **Ierosināt etiķetes**. Īsā sarunā aģents izlasa compose failus, attēlus un palaistos procesus. Etiķetei kā pierādījums vajadzīgs palaists process, attēla slānis vai instalēta pakotne, un katrai etiķetei ir pievienota viena šī pierādījuma rinda.
 2. Apstipriniet, rediģējiet vai noraidiet katru etiķeti. Līdz tam nekas netiek saglabāts.
 3. Varat arī pievienot un noņemt komponentes no saraksta ar roku, bez aģenta.
 

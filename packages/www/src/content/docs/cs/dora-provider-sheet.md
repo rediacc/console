@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: cs
-sourceHash: "46dbdb48d765464a"
+sourceHash: "40ea00ca551262d6"
 ---
 
 Tento list uvádí, co finanční subjekt podle [nařízení (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) obvykle přebírá do svého registru informací o poskytovateli služeb IKT z řad třetích stran (prováděcí nařízení (EU) 2024/2956, šablony B_02.02, B_05.01 a B_05.02). Popisuje, co Rediacc poskytuje dnes. Klasifikace služby, posouzení kritičnosti i samotný registr zůstávají na finančním subjektu. Přiřazení k předpisům najdete na stránce [NIS2 a DORA](/cs/docs/legal-nis2-dora).

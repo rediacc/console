@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: lv
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS un porti
@@ -76,10 +76,9 @@ Datubāzes atvēršana internetam ir risks. Labāk atstājiet to iekšēju un pi
 | Ports | Lietojums |
 |---|---|
 | 80, 443 | HTTP (pāradresē uz HTTPS) un HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dinamiskais diapazons automātiskai piešķiršanai |
+
+Datubāzu, kešatmiņas, ziņojumu brokeru un DNS portu to vidū nav. Reģistrējiet tos, kā aprakstīts iepriekš.
 
 ## Saistītās lapas
 

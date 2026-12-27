@@ -90,6 +90,8 @@ A model provider that a customer connects to the AI Assistant or to its own AI a
 
 ### Notice periods
 
+<!-- proof: stage-deadlines -->
+
 | Event | Period |
 |---|---|
 | Adding or replacing a subcontractor | At least 30 days before the change, by updating the Data Processing Agreement and notifying the account email. A reasonable objection within that period can lead to termination of the affected services with a refund of prepaid fees. For Rediacc AI, an owner or administrator authorizes the two companies named in its text by accepting it, and they can work from that moment. |

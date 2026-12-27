@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: nl
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Tools
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 De opdracht zoekt VS Code, schrijft de SSH-configuratie en opent een Remote SSH-venster op het pad van de repository. Verwante opdrachten:
 
-`rdc vscode list` toont de verbindingen die de opdracht heeft aangemaakt, `rdc vscode cleanup` verwijdert ze (`--all` voor allemaal) en `rdc vscode check` controleert VS Code en de extensie.
+`rdc vscode list` toont de verbindingen die de opdracht heeft aangemaakt, `rdc vscode cleanup --all` verwijdert ze allemaal, `-c <name>` verwijdert er één en `rdc vscode check` controleert VS Code en de extensie.
 
 ### VS Code in de browser
 

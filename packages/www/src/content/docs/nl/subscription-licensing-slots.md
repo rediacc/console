@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: nl
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Machines en clusters
@@ -20,7 +20,7 @@ Een licentie dekt maximaal 5 machines die de apps van de klant draaien, allemaal
 
 - Een machine telt mee vanaf de achtste dag na haar eerste app-licentie, zolang een app erop een licentie heeft waarvan de verlengingsdatum niet is verstreken.
 - Er zijn tegelijk zoveel nieuwe machines mogelijk als het abonnement dekt, en nooit meer dan 100 tenzij de bestelling anders zegt. Nieuw werk op nog een machine wordt geweigerd en er wordt niets aangemaakt. Het herstellen van de eigen gegevens van de klant werkt daar toch; werk bij een oudere `rdc` die eerst bij.
-- Een machine wordt geteld aan de hand van haar hardware- en systeemidentiteit. Een machine die naar nieuwe hardware is verplaatst, blijft 40 dagen dezelfde machine, of 72 uur bij een gratis abonnement waarvoor nooit is betaald. Een opnieuw geïnstalleerd systeem is een nieuwe machine.
+- Een machine wordt geteld aan de hand van haar hardware- en systeemidentiteit. Een machine die naar nieuwe hardware is verplaatst, blijft dezelfde machine als haar licentie binnen 40 dagen na uitgifte wordt vernieuwd, of binnen 72 uur bij een gratis abonnement waarvoor nooit is betaald. Een opnieuw geïnstalleerd systeem is een nieuwe machine.
 - Een machine die alleen een gepushte kopie bewaart, die nooit is gestart, telt niet mee.
 
 | Abonnement | Gedekte machines | Nieuwe machines tegelijk |

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: pl
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Czego wymaga każda operacja
@@ -40,7 +40,7 @@ Weryfikacja odbywa się na maszynie, więc uruchamianie poleceń nie wymaga poł
 
 ## Przenoszenie maszyny wirtualnej
 
-Identyfikator maszyny pochodzi z identyfikatorów sprzętowych i zmienia się, gdy dostawca przenosi maszynę wirtualną. Licencja jest przyjmowana jeszcze przez 40 dni od chwili, gdy identyfikator maszyny przestał pasować, a następne odświeżenie wiąże ją z nowym identyfikatorem. W planie udostępnionym bezpłatnie organizacji, która nigdy nie płaciła, ten okres wynosi 72 godziny. Repozytoria działają dalej bez żadnych ręcznych kroków, a w ciągu tych 40 dni przeniesiona maszyna liczy się jako ta sama maszyna przy [liczbie maszyn](/pl/docs/subscription-licensing-slots). Sprawdź to poleceniem `rdc machine status <machine> --system --licenses`.
+Identyfikator maszyny pochodzi z identyfikatorów sprzętowych i zmienia się, gdy dostawca przenosi maszynę wirtualną. Licencja jest przyjmowana przez 40 dni od dnia jej wydania, także wtedy, gdy identyfikator maszyny już nie pasuje. Odświeżenie w tym czasie wiąże ją z nowym identyfikatorem. W planie udostępnionym bezpłatnie organizacji, która nigdy nie płaciła, ten okres wynosi 72 godziny. W tym czasie repozytoria działają dalej bez żadnych ręcznych kroków, a po odświeżeniu przeniesiona maszyna liczy się jako ta sama maszyna przy [liczbie maszyn](/pl/docs/subscription-licensing-slots). Sprawdź to poleceniem `rdc machine status <machine> --system --licenses`.
 
 ## Usuwanie błędów
 
@@ -52,7 +52,7 @@ Identyfikator maszyny pochodzi z identyfikatorów sprzętowych i zmienia się, g
 | `repository_mismatch` | Błąd; odśwież licencje ręcznie poleceniem `rdc plan refresh` |
 | `identity_mismatch` | Błąd; repozytorium nie pasuje do zainstalowanej licencji, na przykład plik skopiowano z innego magazynu danych |
 | `invalid_signature`, `sequence_regression` | Błąd integralności |
-| `cert_expired` | Błąd przy powiększaniu i przesyłaniu kopii zapasowych, a `repo up` i autostart działają dalej. Odnów certyfikat delegacji |
+| `cert_expired` | Każda operacja z poziomów Tworzenie i Pełny kończy się błędem, a `repo up` i autostart działają dalej. Odnów certyfikat delegacji |
 | `cert_invalid` | Błąd; po usunięciu naruszenia limitu wydaj certyfikat ponownie |
 
 Nieudane przypadki nie zużywają wywołań odświeżania ani wydawania licencji na koncie.

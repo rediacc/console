@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: zh-Hant
-sourceHash: "e3b4178b202f7519"
-sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
+sourceHash: "a83184c2754f2325"
+sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
 # Rediacc 規則
@@ -47,7 +47,7 @@ down() {
 
 - **使用 `renet compose`，絕不要用 `docker compose`。** 它是機器上 Rediacc 代理程式的指令，會套用網路隔離、主機網路、各服務專屬位址和服務標籤。
 - **不要設定 `network_mode`。** 每個服務都強制使用主機網路。
-- **不要設定 `rediacc.*` 標籤**，但下述的連接埠標籤除外。其餘標籤由系統注入。
+- **不要設定由 `renet compose` 注入的標籤**，例如 `rediacc.service_ip`。需要手動設定的標籤列於[路由標籤](/zh-Hant/docs/networking-labels)。
 - **`ports:` 對應會被忽略。** 加上 `rediacc.service_port` 可取得 HTTP 路由（沒有此標籤的服務不會有路由），加上 `rediacc.tcp_ports` 或 `rediacc.udp_ports` 可轉送其他連接埠。
 - **不要用單純的 `docker run` 啟動服務。** 這類容器會在機器重新啟動或儲存庫停止時被移除，連同它寫在磁碟區之外的所有內容。由 `up()` 啟動的 Compose 服務會在下次啟動時重新建立。
 - **重新啟動政策可以放心使用。** 它們由系統自動管理，停止的容器會被復原。

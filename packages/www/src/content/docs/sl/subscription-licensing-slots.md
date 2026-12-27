@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: sl
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Stroji in gruče
@@ -19,7 +19,7 @@ Licenca pokriva do 5 strojev, ki poganjajo aplikacije stranke, vse hkrati. Nov s
 
 - Stroj se šteje od osmega dne po svoji prvi licenci za aplikacijo, dokler ima katera od aplikacij na njem licenco, katere datum podaljšanja še ni mimo.
 - Novih strojev je lahko hkrati toliko, kot jih pokriva paket, in nikoli več kot 100, razen če naročilo določa drugače. Novo delo na še enem novem stroju je zavrnjeno in nič se ne ustvari. Obnovitev lastnih podatkov stranke tam kljub temu deluje; če imate starejši `rdc`, ga najprej posodobite.
-- Stroj se šteje po identiteti strojne opreme in sistema. Stroj, preseljen na novo strojno opremo, ostane isti stroj 40 dni, na brezplačnem paketu brez kakršnega koli preteklega plačila pa 72 ur. Znova nameščen sistem je nov stroj.
+- Stroj se šteje po identiteti strojne opreme in sistema. Stroj, preseljen na novo strojno opremo, ostane isti stroj, če se njegova licenca osveži v 40 dneh od njene izdaje, na brezplačnem paketu brez kakršnega koli preteklega plačila pa v 72 urah. Znova nameščen sistem je nov stroj.
 - Stroj, ki samo hrani preneseno kopijo, ki ni bila nikoli zagnana, se ne šteje.
 
 | Paket | Pokriti stroji | Novi stroji hkrati |

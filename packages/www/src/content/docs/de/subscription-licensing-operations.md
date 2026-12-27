@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.2
 language: de
-sourceHash: "ac7a6def364a92ab"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "2aae94fb62c6febe"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Was jede Operation braucht
@@ -41,7 +41,7 @@ Die Validierung geschieht auf der Maschine, sodass laufende Befehle keine Verbin
 
 ## Eine VM verschieben
 
-Eine Maschinen-ID leitet sich aus Hardware-Kennungen ab und ändert sich, wenn ein Anbieter eine VM migriert. Eine Lizenz wird noch 40 Tage akzeptiert, nachdem ihre Maschinen-ID nicht mehr passt, und die nächste Aktualisierung bindet sie an die neue ID. Bei einem kostenlos bereitgestellten Tarif einer Organisation, die nie bezahlt hat, beträgt diese Frist 72 Stunden. Repositories laufen ohne manuellen Schritt weiter, und innerhalb dieser 40 Tage zählt die verschobene Maschine für die [Zahl der Maschinen](/de/docs/subscription-licensing-slots) als dieselbe Maschine. Prüfen Sie es mit `rdc machine status <machine> --system --licenses`.
+Eine Maschinen-ID leitet sich aus Hardware-Kennungen ab und ändert sich, wenn ein Anbieter eine VM migriert. Eine Lizenz wird 40 Tage ab dem Tag ihrer Ausstellung akzeptiert, auch wenn die Maschinen-ID nicht mehr passt. Eine Aktualisierung innerhalb dieser Zeit bindet sie an die neue ID. Bei einem kostenlos bereitgestellten Tarif einer Organisation, die nie bezahlt hat, beträgt diese Frist 72 Stunden. Innerhalb dieser Zeit laufen Repositories ohne manuellen Schritt weiter, und nach der Aktualisierung zählt die verschobene Maschine für die [Zahl der Maschinen](/de/docs/subscription-licensing-slots) als dieselbe Maschine. Prüfen Sie es mit `rdc machine status <machine> --system --licenses`.
 
 ## Wiederherstellung nach Fehlern
 
@@ -53,7 +53,7 @@ Eine Maschinen-ID leitet sich aus Hardware-Kennungen ab und ändert sich, wenn e
 | `repository_mismatch` | Schlägt fehl, Lizenzen ausdrücklich mit `rdc plan refresh` aktualisieren |
 | `identity_mismatch` | Schlägt fehl, das Repository passt nicht zur installierten Lizenz, zum Beispiel eine aus einem anderen Datastore kopierte Datei |
 | `invalid_signature`, `sequence_regression` | Schlägt als Integritätsproblem fehl |
-| `cert_expired` | Schlägt bei Wachstum und Backup-Übertragung fehl, während `repo up` und Autostart weiterlaufen. Das Delegierungszertifikat erneuern |
+| `cert_expired` | Jede Operation der Stufen Provisioning und Full schlägt fehl, während `repo up` und Autostart weiterlaufen. Das Delegierungszertifikat erneuern |
 | `cert_invalid` | Schlägt fehl, das Zertifikat nach Behebung des verletzten Limits neu ausstellen |
 
 Fehlschlagende Fälle verbrauchen keine Aufrufe zur Aktualisierung oder Ausstellung beim Konto.

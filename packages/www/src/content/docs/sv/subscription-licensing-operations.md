@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: sv
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Vad varje åtgärd kräver
@@ -40,7 +40,7 @@ Kontrollen görs på maskinen, så kommandon för drift behöver ingen anslutnin
 
 ## Flytta en virtuell maskin
 
-Maskinens ID härleds från hårdvaruidentifierare och ändras när en leverantör migrerar en virtuell maskin. En licens godtas i 40 dagar efter att dess maskin-ID har slutat stämma, och nästa uppdatering binder den till det nya ID:t. På en plan som tillhandahålls utan kostnad till en organisation som aldrig har betalat är den respiten 72 timmar. Repositoryn fortsätter att köras utan att du behöver göra något, och inom de 40 dagarna räknas den flyttade maskinen som samma maskin när [antalet maskiner](/sv/docs/subscription-licensing-slots) räknas. Kontrollera med `rdc machine status <machine> --system --licenses`.
+Maskinens ID härleds från hårdvaruidentifierare och ändras när en leverantör migrerar en virtuell maskin. En licens godtas i 40 dagar från den dag den utfärdades, även när maskin-ID:t inte längre stämmer. En uppdatering inom den tiden binder den till det nya ID:t. På en plan som tillhandahålls utan kostnad till en organisation som aldrig har betalat är den respiten 72 timmar. Inom den tiden fortsätter repositoryn att köras utan att du behöver göra något, och efter uppdateringen räknas den flyttade maskinen som samma maskin när [antalet maskiner](/sv/docs/subscription-licensing-slots) räknas. Kontrollera med `rdc machine status <machine> --system --licenses`.
 
 ## Åtgärda fel
 
@@ -52,7 +52,7 @@ Maskinens ID härleds från hårdvaruidentifierare och ändras när en leverant�
 | `repository_mismatch` | Misslyckas; uppdatera licenserna uttryckligen med `rdc plan refresh` |
 | `identity_mismatch` | Misslyckas; repositoryt stämmer inte med den installerade licensen, till exempel en fil som kopierats från ett annat datalager |
 | `invalid_signature`, `sequence_regression` | Misslyckas som ett fel i dataintegriteten |
-| `cert_expired` | Misslyckas vid utökning och överföring av säkerhetskopior, medan `repo up` och autostart fortsätter att fungera. Förnya delegeringscertifikatet |
+| `cert_expired` | Alla åtgärder på nivåerna Provisionering och Full misslyckas, medan `repo up` och autostart fortsätter att fungera. Förnya delegeringscertifikatet |
 | `cert_invalid` | Misslyckas; utfärda certifikatet på nytt efter att den överskridna gränsen har åtgärdats |
 
 Fall som misslyckas förbrukar inga anrop för uppdatering eller utfärdande på kontot.

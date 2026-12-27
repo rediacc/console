@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: tr
-sourceHash: "46dbdb48d765464a"
-sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
+sourceHash: "40ea00ca551262d6"
+sourceCommit: "e10abafe8ca38dbd2ad1e25f6a0b2b3067f0cc99"
 ---
 
 Bu form, [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) kapsamındaki bir finansal kuruluşun, bir ICT üçüncü taraf hizmet sağlayıcısına ilişkin bilgi kaydına genellikle aktardığı bilgileri listeler (Implementing Regulation (EU) 2024/2956, B_02.02, B_05.01 ve B_05.02 şablonları). Rediacc'ın bugün sunduklarını belirtir. Hizmetin sınıflandırılması, kritiklik değerlendirmesi ve kaydın kendisi finansal kuruluşta kalır. Düzenleme eşlemesi için bkz. [NIS2 ve DORA](/tr/docs/legal-nis2-dora).

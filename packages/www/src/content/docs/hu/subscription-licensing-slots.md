@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: hu
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Gépek és fürtök
@@ -19,7 +19,7 @@ Egy licenc legfeljebb 5 olyan gépet fed le, amelyen az ügyfél alkalmazásai f
 
 - Egy gép az első alkalmazáslicencétől számított nyolcadik naptól számít bele, mindaddig, amíg van rajta olyan alkalmazás, amelynek a licencénél a megújítási dátum még nem telt el.
 - Egyszerre annyi új gép lehet, amennyit a csomag lefed, és sosem több 100-nál, hacsak a megrendelés másként nem rendelkezik. Ha ennél eggyel több lenne, azon a gépen a rendszer elutasítja az új műveleteket, és semmi sem jön létre. Az ügyfél saját adatainak visszaállítása ott is működik; régebbi `rdc` esetén előbb frissítse az `rdc`-t.
-- A gépet a hardver- és rendszerazonossága alapján számolják. Az új hardverre átköltöztetett gép 40 napig, olyan ingyenes csomagnál, amelyért még sosem fizettek, 72 óráig ugyanaz a gép marad. Az újratelepített rendszer új gépnek számít.
+- A gépet a hardver- és rendszerazonossága alapján számolják. Az új hardverre átköltöztetett gép ugyanaz a gép marad, ha a licencét a kiadásától számított 40 napon belül, olyan ingyenes csomagnál pedig, amelyért még sosem fizettek, 72 órán belül frissítik. Az újratelepített rendszer új gépnek számít.
 - Az a gép, amely csak egy feltöltött, sosem indított másolatot tárol, nem számít.
 
 | Csomag | Lefedett gépek | Egyszerre új gépek |

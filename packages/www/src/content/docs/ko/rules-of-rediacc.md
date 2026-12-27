@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ko
-sourceHash: "e3b4178b202f7519"
-sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
+sourceHash: "a83184c2754f2325"
+sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
 # Rediacc의 규칙
@@ -47,7 +47,7 @@ down() {
 
 - **`docker compose`가 아니라 `renet compose`를 사용하세요.** 머신의 Rediacc 에이전트 명령이며, 네트워크 격리, 호스트 네트워킹, 서비스별 주소, 서비스 레이블을 적용합니다.
 - **`network_mode`를 설정하지 마세요.** 모든 서비스에 호스트 네트워킹이 강제됩니다.
-- 아래의 포트 레이블 외에는 **`rediacc.*` 레이블을 설정하지 마세요.** 나머지는 주입됩니다.
+- `rediacc.service_ip`처럼 **`renet compose`가 주입하는 레이블은 설정하지 마세요.** 직접 설정하는 레이블은 [라우팅 레이블](/ko/docs/networking-labels)에 정리되어 있습니다.
 - **`ports:` 매핑은 무시됩니다.** HTTP 라우트에는 `rediacc.service_port`를 추가하고(없는 서비스는 라우트를 받지 못함), 다른 포트를 포워딩하려면 `rediacc.tcp_ports`나 `rediacc.udp_ports`를 추가하세요.
 - **평범한 `docker run`으로 서비스를 시작하지 마세요.** 그런 컨테이너는 머신이 다시 시작되거나 리포지터리가 중지되면 Docker 볼륨 밖에 기록한 모든 내용과 함께 제거됩니다. `up()`이 시작하는 Compose 서비스는 다음 시작 때 다시 생성됩니다.
 - **재시작 정책은 안전합니다.** 자동으로 관리되며 중지된 컨테이너는 복구됩니다.

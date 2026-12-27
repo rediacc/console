@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: pl
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Maszyny i klastry
@@ -18,7 +18,7 @@ Licencja obejmuje do 5 maszyn, na których działają aplikacje klienta, wszystk
 
 - Maszyna liczy się od ósmego dnia po pierwszej licencji aplikacji, tak długo, jak któraś aplikacja na niej ma licencję, której data odnowienia jeszcze nie minęła.
 - Jednocześnie może być tyle nowych maszyn, ile obejmuje plan, i nigdy więcej niż 100, chyba że zamówienie stanowi inaczej. Nowe zadania na kolejnej maszynie są odrzucane i nic nie zostaje utworzone. Przywracanie własnych danych klienta i tak na niej działa; jeśli masz starsze `rdc`, najpierw je zaktualizuj.
-- Maszynę rozpoznaje się po tożsamości sprzętu i systemu. Maszyna przeniesiona na nowy sprzęt pozostaje tą samą maszyną przez 40 dni, albo 72 godziny w planie bezpłatnym, w którym nigdy nie było płatności. Ponownie zainstalowany system to nowa maszyna.
+- Maszynę rozpoznaje się po tożsamości sprzętu i systemu. Maszyna przeniesiona na nowy sprzęt pozostaje tą samą maszyną, jeśli jej licencja zostanie odświeżona w ciągu 40 dni od wydania, albo w ciągu 72 godzin w planie bezpłatnym, w którym nigdy nie było płatności. Ponownie zainstalowany system to nowa maszyna.
 - Maszyna, która tylko przechowuje przesłaną, nigdy nieuruchomioną kopię, się nie liczy.
 
 | Plan | Objęte maszyny | Nowe maszyny jednocześnie |

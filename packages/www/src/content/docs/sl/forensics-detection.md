@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: sl
-sourceHash: "1863590d94209bbb"
+sourceHash: "fe35a02555e301f6"
 ---
 
 # Forenzika: zaznavanje
 
-Sam zajem pokaže, kaj se je zgodilo, šele ko nekdo pogleda. Zaznavanje pregleduje zapise, kakor prihajajo, zato je repozitorij, ki začne pošiljati podatke ven, označen že med dogajanjem. Vsak repozitorij se primerja z lastno zgodovino, nikoli s stalnim pragom za vse. Pri uporabniških računih, ki jih gosti Rediacc, je zaznavanje načrtovano in še ni na voljo.
+Sam zajem pokaže, kaj se je zgodilo, šele ko nekdo pogleda. Zaznavanje pregleduje zapise, kakor prihajajo, zato je repozitorij, ki začne pošiljati podatke ven, označen že med dogajanjem. Vsak repozitorij se primerja z lastno zgodovino. Pri uporabniških računih, ki jih gosti Rediacc, je zaznavanje načrtovano in še ni na voljo.
 
 ## Sprožilec ob skoku prometa
 

@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: hu
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Eszközök
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 A parancs megkeresi a VS Code-ot, megírja az SSH-konfigurációt, és Remote SSH-ablakot nyit az adattár útvonalán. Kapcsolódó parancsok:
 
-Az `rdc vscode list` mutatja a létrehozott kapcsolatokat, az `rdc vscode cleanup` eltávolítja őket (az `--all` mindet), az `rdc vscode check` pedig ellenőrzi a VS Code-ot és a bővítményt.
+Az `rdc vscode list` mutatja a létrehozott kapcsolatokat, az `rdc vscode cleanup --all` mindet eltávolítja, a `-c <name>` pedig egyet távolít el, az `rdc vscode check` pedig ellenőrzi a VS Code-ot és a bővítményt.
 
 ### VS Code a böngészőben
 

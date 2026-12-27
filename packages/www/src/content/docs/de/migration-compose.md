@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: de
-sourceHash: "b0b74e40330a4376"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "c83e1490d45712ec"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Compose-Dateien migrieren
@@ -69,7 +69,7 @@ Die Adresse eines Dienstes steht auch als `{SERVICE}_IP` zur Verfügung: der Die
 
 ## Blockierte Einstellungen
 
-`privileged: true`, `pid: host`, `ipc: host` und Host-Bind-Mounts auf Systempfade werden abgelehnt. Setzen Sie keine anderen `rediacc.*`-Labels als die oben genannten Port-Labels, da der Rest automatisch eingefügt wird.
+`privileged: true`, `pid: host`, `ipc: host` und Host-Bind-Mounts auf Systempfade werden abgelehnt. Setzen Sie nicht die Labels, die `renet compose` einfügt, etwa `rediacc.service_ip`. Die von Hand zu setzenden Labels sind unter [Routing-Labels](/de/docs/networking-labels) aufgeführt.
 
 ## Das Ergebnis prüfen
 

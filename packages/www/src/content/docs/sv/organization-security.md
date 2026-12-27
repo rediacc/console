@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sv
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Organisationens säkerhet
@@ -107,7 +107,7 @@ Fem säkerhetsmejl är valfria för varje användare: inloggning från en ny enh
 
 ## Säkerhetsnivåer
 
-Kortet Säkerhetsnivå erbjuder tre förinställningar. Standard är det en organisation har innan något ändras. Härdad och Strikt sätter var sin strängare miniminivå för inställningarna nedan. Värdena visas så som exporten för regelefterlevnad skriver dem: `off` betyder ingen gräns, `none` är en tom lista och `≤ 60` är ett tak i minuter.
+Kortet Säkerhetsnivå erbjuder tre förinställningar. Standard är det en organisation har innan något ändras, förutom respittiden för tvåfaktorsautentisering, som börjar på 14 dagar. Härdad och Strikt sätter var sin strängare miniminivå för inställningarna nedan. Värdena visas så som exporten för regelefterlevnad skriver dem: `off` betyder ingen gräns, `none` är en tom lista och `≤ 60` är ett tak i minuter.
 
 | Inställning | Exportnyckel | Standard | Härdad | Strikt |
 |---|---|---|---|---|

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: da
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Maskiner og klynger
@@ -20,7 +20,7 @@ En licens dækker op til 5 maskiner, der kører kundens apps på samme tid. En n
 
 - En maskine tæller fra den ottende dag efter dens første app-licens, så længe en app på den har en licens, hvis fornyelsesdato ikke er passeret.
 - Du kan have lige så mange nye maskiner på én gang, som planen dækker, og aldrig flere end 100, medmindre bestillingen siger noget andet. Nyt arbejde på endnu en maskine afvises, og intet oprettes. Gendannelse af kundens egne data virker alligevel dér. Har du en ældre `rdc`, skal du først opdatere den.
-- En maskine kendes på sin hardware- og systemidentitet. En maskine, der flyttes til ny hardware, forbliver den samme maskine i 40 dage, eller 72 timer på en gratis plan, der aldrig har betalt. Et geninstalleret system er en ny maskine.
+- En maskine kendes på sin hardware- og systemidentitet. En maskine, der flyttes til ny hardware, forbliver den samme maskine, hvis dens licens opdateres senest 40 dage efter, at den blev udstedt, eller inden for 72 timer på en gratis plan, der aldrig har betalt. Et geninstalleret system er en ny maskine.
 - En maskine, der kun opbevarer en pushet kopi, som aldrig er startet, tæller ikke.
 
 | Plan | Dækkede maskiner | Nye maskiner på én gang |

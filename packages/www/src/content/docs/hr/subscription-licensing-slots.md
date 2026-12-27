@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: hr
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Strojevi i klasteri
@@ -20,7 +20,7 @@ Licenca pokriva do 5 strojeva na kojima rade aplikacije kupca, sve istodobno. No
 
 - Stroj se broji od osmog dana nakon svoje prve licence za aplikaciju, sve dok neka aplikacija na njemu ima licencu čiji datum produljenja nije prošao.
 - Istodobno je moguće onoliko novih strojeva koliko paket pokriva, a nikada više od 100, osim ako narudžba ne kaže drukčije. Nove radnje na još jednom stroju odbijaju se i ništa se ne stvara. Obnova vlastitih podataka kupca ondje ipak radi; uz stariji `rdc` najprije ga ažurirajte.
-- Stroj se prepoznaje po identitetu hardvera i sustava. Stroj premješten na novi hardver ostaje isti stroj 40 dana, odnosno 72 sata na besplatnom paketu koji nikada nije plaćen. Ponovno instaliran sustav novi je stroj.
+- Stroj se prepoznaje po identitetu hardvera i sustava. Stroj premješten na novi hardver ostaje isti stroj ako se njegova licenca osvježi u roku od 40 dana od njezina izdavanja, odnosno u roku od 72 sata na besplatnom paketu koji nikada nije plaćen. Ponovno instaliran sustav novi je stroj.
 - Stroj koji samo pohranjuje poslanu kopiju, nikada pokrenutu, ne broji se.
 
 | Paket | Pokriveni strojevi | Novi strojevi istodobno |

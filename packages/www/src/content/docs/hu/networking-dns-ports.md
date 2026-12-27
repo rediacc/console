@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: hu
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS és portok
@@ -76,10 +76,9 @@ Ezek a belépési pontok `--tcp-ports` nélkül is léteznek. Az IPv4-es belép�
 | Port | Használat |
 |---|---|
 | 80, 443 | HTTP (HTTPS-re irányít át) és HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dinamikus tartomány az automatikus kiosztáshoz |
+
+Az adatbázisok, gyorsítótárak, üzenetközvetítők és a DNS portjai nincsenek közöttük. Regisztrálja őket a fent leírtak szerint.
 
 ## Kapcsolódó oldalak
 

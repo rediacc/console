@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: zh-Hant
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # 各項操作需要什麼
@@ -40,7 +40,7 @@ sourceHash: "ac7a6def364a92ab"
 
 ## 搬移虛擬機器
 
-機器 ID 由硬體識別碼推導而來，當供應商遷移虛擬機器時會改變。機器 ID 不再相符之後，授權仍在 40 天內有效，下一次重新整理會將它綁定新 ID。若方案是免費提供給從未付款的組織，此寬限期為 72 小時。儲存庫持續執行，不需手動處理，在這 40 天內，搬移後的機器在[機器數量](/zh-Hant/docs/subscription-licensing-slots)上視為同一台機器。可用 `rdc machine status <machine> --system --licenses` 檢查。
+機器 ID 由硬體識別碼推導而來，當供應商遷移虛擬機器時會改變。授權自核發之日起 40 天內有效，即使機器 ID 已不再相符也一樣。在這段期間內重新整理，會將它綁定新 ID。若方案是免費提供給從未付款的組織，此寬限期為 72 小時。在這段期間內，儲存庫持續執行，不需手動處理；重新整理之後，搬移後的機器在[機器數量](/zh-Hant/docs/subscription-licensing-slots)上視為同一台機器。可用 `rdc machine status <machine> --system --licenses` 檢查。
 
 ## 從失敗中復原
 
@@ -52,7 +52,7 @@ sourceHash: "ac7a6def364a92ab"
 | `repository_mismatch` | 失敗；請用 `rdc plan refresh` 明確重新整理授權 |
 | `identity_mismatch` | 失敗；儲存庫與已安裝的授權不符，例如授權檔案是從另一個資料儲存區複製的 |
 | `invalid_signature`、`sequence_regression` | 視為完整性問題而失敗 |
-| `cert_expired` | 擴充與備份傳輸失敗，`repo up` 和自動啟動照常運作。請續期委派憑證 |
+| `cert_expired` | Provisioning 和 Full 層級的所有操作都會失敗，`repo up` 和自動啟動照常運作。請續期委派憑證 |
 | `cert_invalid` | 失敗；修正違反的限制後重新核發憑證 |
 
 失敗的情況不會消耗帳戶的重新整理或核發呼叫次數。

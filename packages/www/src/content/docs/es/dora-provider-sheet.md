@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: es
-sourceHash: "46dbdb48d765464a"
-sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
+sourceHash: "40ea00ca551262d6"
+sourceCommit: "e10abafe8ca38dbd2ad1e25f6a0b2b3067f0cc99"
 ---
 
 Esta ficha recoge lo que una entidad financiera sujeta al [Reglamento (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) suele copiar en su registro de información sobre un proveedor terceros de servicios de TIC (Reglamento de Ejecución (UE) 2024/2956, plantillas B_02.02, B_05.01 y B_05.02). Describe lo que Rediacc ofrece hoy. La clasificación del servicio, la evaluación de su criticidad y el propio registro corresponden a la entidad financiera. Para la correspondencia normativa, consulta [NIS2 y DORA](/es/docs/legal-nis2-dora).

@@ -1,7 +1,8 @@
 /**
  * Sentences the product does not back, which the site once said (2026-12-23): a guaranteed or 15-minute recovery, a
  * restore of every backup, a change saved the moment it happens, a hotline, and paid services sold as part of
- * Enterprise. No text may say them again, in any language.
+ * Enterprise. No English text may say them again. In the other languages only a guarantee, one time span and a few
+ * keys are looked at.
  */
 import { readdirSync, readFileSync } from 'node:fs';
 import { localesOn } from '@rediacc/locales';

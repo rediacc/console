@@ -44,7 +44,7 @@ Een antwoord is de klik van toestemming die het model start van de gebruikte AI-
 
 Stacklabels benoemen de componenten die een repository draait, zoals nginx, postgres of php. Ze sturen beveiligingsmeldingen naar het juiste team. Ze worden onversleuteld opgeslagen en komen uit een vaste lijst met componenten.
 
-1. Selecteer **Propose labels** bij een repository. Een kort gesprek met de agent leest de compose-bestanden, images en draaiende processen. Een label heeft als bewijs een draaiend proces, een image-laag of een geïnstalleerd pakket nodig, en bij elk label staat één regel van dat bewijs.
+1. Selecteer **Labels voorstellen** bij een repository. Een kort gesprek met de agent leest de compose-bestanden, images en draaiende processen. Een label heeft als bewijs een draaiend proces, een image-laag of een geïnstalleerd pakket nodig, en bij elk label staat één regel van dat bewijs.
 2. Keur elk label goed, bewerk het of wijs het af. Daarvóór wordt niets opgeslagen.
 3. Of voeg componenten uit de lijst met de hand toe of verwijder ze, zonder de agent.
 

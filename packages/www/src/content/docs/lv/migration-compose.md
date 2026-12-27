@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: lv
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Compose failu migrēšana
@@ -69,7 +69,7 @@ Pakalpojuma adrese pieejama arī kā `{SERVICE}_IP`: pakalpojuma nosaukums ar li
 
 ## Bloķētie iestatījumi
 
-`privileged: true`, `pid: host`, `ipc: host` un resursdatora piesaistes montējumus sistēmas ceļos noraida. Neiestatiet citas `rediacc.*` etiķetes kā vien iepriekš minētās portu etiķetes, jo pārējās pievieno automātiski.
+`privileged: true`, `pid: host`, `ipc: host` un resursdatora piesaistes montējumus sistēmas ceļos noraida. Neiestatiet etiķetes, ko pievieno `renet compose`, piemēram, `rediacc.service_ip`. Ar roku iestatāmās etiķetes ir uzskaitītas lapā [Maršrutēšanas etiķetes](/lv/docs/networking-labels).
 
 ## Rezultāta pārbaude
 

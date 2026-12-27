@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hr
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Sigurnost organizacije
@@ -107,7 +107,7 @@ Pet vrsta sigurnosnih e-poruka za svakog je korisnika neobavezno: prijava s novo
 
 ## Razine sigurnosti
 
-Kartica Razina sigurnosti nudi tri unaprijed zadane razine. Standardna je ono što organizacija ima prije nego što išta promijeni; Pojačana i Stroga postavljaju strožu donju granicu za postavke u nastavku. Vrijednosti su prikazane onako kako ih zapisuje izvoz za usklađenost: `off` znači bez ograničenja, `none` je prazan popis, a `≤ 60` je gornja granica u minutama.
+Kartica Razina sigurnosti nudi tri unaprijed zadane razine. Standardna je ono što organizacija ima prije nego što išta promijeni, osim razdoblja odgode za dvofaktorsku autentifikaciju, koje na početku iznosi 14 dana. Pojačana i Stroga postavljaju strožu donju granicu za postavke u nastavku. Vrijednosti su prikazane onako kako ih zapisuje izvoz za usklađenost: `off` znači bez ograničenja, `none` je prazan popis, a `≤ 60` je gornja granica u minutama.
 
 | Postavka | Ključ u izvozu | Standardna | Pojačana | Stroga |
 |---|---|---|---|---|

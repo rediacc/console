@@ -44,7 +44,7 @@ Odpověď je kliknutí se souhlasem, které spustí model u právě používané
 
 Štítky stacku pojmenovávají komponenty, které v repozitáři běží, například nginx, postgres nebo php. Směrují bezpečnostní výstrahy ke správnému týmu. Ukládají se nešifrované a pocházejí z pevného seznamu komponent.
 
-1. U repozitáře vyberte **Propose labels**. Krátká konverzace s agentem přečte soubory compose, obrazy a běžící procesy. Štítek potřebuje jako důkaz běžící proces, vrstvu obrazu nebo nainstalovaný balíček a u každého je jeden řádek tohoto důkazu.
+1. U repozitáře vyberte **Navrhnout štítky**. Krátká konverzace s agentem přečte soubory compose, obrazy a běžící procesy. Štítek potřebuje jako důkaz běžící proces, vrstvu obrazu nebo nainstalovaný balíček a u každého je jeden řádek tohoto důkazu.
 2. Každý štítek schvalte, upravte nebo zamítněte. Před tím se nic neuloží.
 3. Nebo komponenty ze seznamu přidávejte a odebírejte ručně, bez agenta.
 

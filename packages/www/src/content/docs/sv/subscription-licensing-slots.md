@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: sv
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Maskiner och kluster
@@ -18,7 +18,7 @@ En licens täcker upp till 5 maskiner som kör kundens appar, alla samtidigt. En
 
 - En maskin räknas från och med åttonde dagen efter sin första applicens, så länge en app på den har en licens vars förnyelsedatum inte har passerat.
 - Så många nya maskiner som planen täcker är möjliga på en gång, och aldrig fler än 100 om inte beställningen anger något annat. Nytt arbete på ytterligare en nekas, och ingenting skapas. Att återställa kundens egna data fungerar ändå där. Har du en äldre `rdc` uppdaterar du den först.
-- En maskin räknas efter sin hårdvaru- och systemidentitet. En maskin som flyttas till ny hårdvara räknas som samma maskin i 40 dagar, eller 72 timmar på en gratisplan där ingen betalning någonsin har gjorts. Ett ominstallerat system är en ny maskin.
+- En maskin räknas efter sin hårdvaru- och systemidentitet. En maskin som flyttas till ny hårdvara räknas som samma maskin om dess licens uppdateras inom 40 dagar från att den utfärdades, eller inom 72 timmar på en gratisplan där ingen betalning någonsin har gjorts. Ett ominstallerat system är en ny maskin.
 - En maskin som bara lagrar en skickad kopia, som aldrig startas, räknas inte.
 
 | Plan | Maskiner som täcks | Nya maskiner på en gång |

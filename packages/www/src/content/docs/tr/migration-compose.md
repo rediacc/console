@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: tr
-sourceHash: "b0b74e40330a4376"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "c83e1490d45712ec"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Compose Dosyalarını Taşıma
@@ -70,7 +70,7 @@ Bir servisin adresi ayrıca `{SERVICE}_IP` olarak da bulunur: büyük harfli ser
 
 ## Engellenen ayarlar
 
-`privileged: true`, `pid: host`, `ipc: host` ve sistem yollarına ana makine bind mount'ları reddedilir. Yukarıdaki bağlantı noktası etiketleri dışında `rediacc.*` etiketleri ayarlamayın; çünkü geri kalanı otomatik olarak enjekte edilir.
+`privileged: true`, `pid: host`, `ipc: host` ve sistem yollarına ana makine bind mount'ları reddedilir. `renet compose` komutunun enjekte ettiği etiketleri, örneğin `rediacc.service_ip` etiketini ayarlamayın. Elle ayarlanacak etiketler [Yönlendirme Etiketleri](/tr/docs/networking-labels) sayfasında listelenmiştir.
 
 ## Sonucu denetleme
 

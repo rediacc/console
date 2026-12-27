@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hu
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Szervezeti biztonság
@@ -107,7 +107,7 @@ Az üres lista bármely domaint enged, ez az alapértelmezés. A listán kívül
 
 ## Biztonsági szintek
 
-A Biztonsági szint kártya három előbeállítást kínál. A Standard az, ami a szervezetnek van, mielőtt bármit módosít; a Megerősített és a Szigorú egyenként szigorúbb alsó határt szab az alábbi beállításokra. Az értékek úgy szerepelnek, ahogyan a megfelelőségi export írja őket: az `off` azt jelenti, nincs korlát, a `none` üres lista, a `≤ 60` pedig percben megadott felső határ.
+A Biztonsági szint kártya három előbeállítást kínál. A Standard az, ami a szervezetnek van, mielőtt bármit módosít, kivéve a kétlépcsős türelmi időt, amely 14 napról indul. A Megerősített és a Szigorú egyenként szigorúbb alsó határt szab az alábbi beállításokra. Az értékek úgy szerepelnek, ahogyan a megfelelőségi export írja őket: az `off` azt jelenti, nincs korlát, a `none` üres lista, a `≤ 60` pedig percben megadott felső határ.
 
 | Beállítás | Exportkulcs | Standard | Megerősített | Szigorú |
 |---|---|---|---|---|

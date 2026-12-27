@@ -12,7 +12,7 @@ sourceHash: "22492efc6d3efe32"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
-Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud ([Konfiguratsioonisalv](/et/docs/config-storage)).
+Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kui konfiguratsioon on lukus ([Konfiguratsioonisalv](/et/docs/config-storage)).
 
 **Kas vestlus muudab asju ilma küsimata?** Mõnda küll, jah. Mõne sammu eel ta küsib ja teeb teisi muudatusi küsimata, näiteks varukoopia hetktõmmised, forgid ja muudatused forkis. Reeglid on jaotises [Assistendi vestlus](#assistant-chat).
 

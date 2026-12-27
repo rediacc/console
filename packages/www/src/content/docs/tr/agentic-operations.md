@@ -45,7 +45,7 @@ Bir yanıt, kullanılmakta olan yapay zekâ sağlayıcısının modelini başlat
 
 Yığın etiketleri, bir deponun çalıştırdığı bileşenleri adlandırır; örneğin nginx, postgres veya php. Güvenlik uyarılarını doğru ekibe yönlendirirler. Şifrelenmeden saklanırlar ve sabit bir bileşen listesinden gelirler.
 
-1. Bir depoda **Propose labels** seçin. Kısa bir ajan konuşması compose dosyalarını, imajları ve çalışan süreçleri okur. Bir etiket için kanıt olarak çalışan bir süreç, bir imaj katmanı veya yüklü bir paket gerekir ve her etiket bunun bir satırını taşır.
+1. Bir depoda **Etiket öner** seçin. Kısa bir ajan konuşması compose dosyalarını, imajları ve çalışan süreçleri okur. Bir etiket için kanıt olarak çalışan bir süreç, bir imaj katmanı veya yüklü bir paket gerekir ve her etiket bunun bir satırını taşır.
 2. Her etiketi onaylayın, düzenleyin veya reddedin. Bundan önce hiçbir şey kaydedilmez.
 3. Ya da ajan olmadan, bileşenleri listeden elle ekleyin ve kaldırın.
 

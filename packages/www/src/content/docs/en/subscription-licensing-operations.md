@@ -39,7 +39,7 @@ Validation happens on the machine, so running commands need no connection to the
 
 ## Moving a VM
 
-A machine ID derives from hardware identifiers and changes when a provider migrates a VM. A license is still accepted for 40 days after its machine ID stops matching, and the next refresh binds it to the new ID. On a plan provided at no charge to an organization that has never paid, that grace is 72 hours. Repositories keep running with no manual step, and within those 40 days the moved machine counts as the same machine for the [number of machines](/en/docs/subscription-licensing-slots). Check with `rdc machine status <machine> --system --licenses`.
+A machine ID derives from hardware identifiers and changes when a provider migrates a VM. A license is accepted for 40 days from the day it was issued, also when the machine ID no longer matches. A refresh within that time binds it to the new ID. On a plan provided at no charge to an organization that has never paid, that grace is 72 hours. Within that time repositories keep running with no manual step, and after the refresh the moved machine counts as the same machine for the [number of machines](/en/docs/subscription-licensing-slots). Check with `rdc machine status <machine> --system --licenses`.
 
 ## Recovery from failures
 
@@ -51,7 +51,7 @@ A machine ID derives from hardware identifiers and changes when a provider migra
 | `repository_mismatch` | Fails; refresh licenses explicitly with `rdc plan refresh` |
 | `identity_mismatch` | Fails; the repository does not match the installed license, for example a file copied from another datastore |
 | `invalid_signature`, `sequence_regression` | Fails as an integrity problem |
-| `cert_expired` | Fails on growth and backup transfer, while `repo up` and autostart keep working. Renew the delegation certificate |
+| `cert_expired` | Every operation of the levels Provisioning and Full fails, while `repo up` and autostart keep working. Renew the delegation certificate |
 | `cert_invalid` | Fails; reissue the certificate after fixing the violated limit |
 
 Failing cases do not consume account refresh or issuance calls.

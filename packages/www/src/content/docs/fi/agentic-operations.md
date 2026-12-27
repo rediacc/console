@@ -44,7 +44,7 @@ Vastaus on suostumus, joka käynnistää mallin käytössä olevalla tekoälypal
 
 Kokonaisuuden tunnisteet nimeävät säilössä ajettavat osat, kuten nginx, postgres tai php. Niiden avulla tietoturvahälytykset ohjataan oikealle tiimille. Ne tallennetaan salaamattomina, ja ne valitaan kiinteästä osaluettelosta.
 
-1. Valitse säilössä **Propose labels**. Lyhyt agenttikeskustelu lukee compose-tiedostot, levykuvat ja käynnissä olevat prosessit. Tunniste tarvitsee näytöksi käynnissä olevan prosessin, levykuvan kerroksen tai asennetun paketin, ja jokaisen mukana on yksi rivi näytöstä.
+1. Valitse säilössä **Ehdota tunnisteita**. Lyhyt agenttikeskustelu lukee compose-tiedostot, levykuvat ja käynnissä olevat prosessit. Tunniste tarvitsee näytöksi käynnissä olevan prosessin, levykuvan kerroksen tai asennetun paketin, ja jokaisen mukana on yksi rivi näytöstä.
 2. Hyväksy, muokkaa tai hylkää jokainen tunniste. Mitään ei tallenneta ennen sitä.
 3. Voit myös lisätä ja poistaa osia luettelosta käsin ilman agenttia.
 

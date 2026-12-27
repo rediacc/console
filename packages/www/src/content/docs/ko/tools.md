@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: ko
-sourceHash: "ed4f3cb2dd242aa0"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "968cd9b127ce6f47"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # 도구
@@ -82,7 +82,7 @@ rdc vscode connect my-app
 
 이 명령은 VS Code를 찾고, SSH 구성을 기록하고, 리포지터리 경로에서 Remote SSH 창을 엽니다. 관련 명령:
 
-`rdc vscode list`는 만들어진 연결을 보여 주고, `rdc vscode cleanup`은 이를 제거하며(`--all`은 전부), `rdc vscode check`는 VS Code와 확장을 확인합니다.
+`rdc vscode list`는 만들어진 연결을 보여 주고, `rdc vscode cleanup --all`은 연결을 모두 제거하고 `-c <name>`은 하나를 제거하며, `rdc vscode check`는 VS Code와 확장을 확인합니다.
 
 ### 브라우저의 VS Code
 

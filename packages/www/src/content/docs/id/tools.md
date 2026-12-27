@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: id
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Alat
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 Perintah ini mencari VS Code, menulis konfigurasi SSH, dan membuka jendela Remote SSH di path repositori. Perintah terkait:
 
-`rdc vscode list` menampilkan koneksi yang dibuatnya, `rdc vscode cleanup` menghapusnya (`--all` untuk semuanya), dan `rdc vscode check` memverifikasi VS Code serta ekstensinya.
+`rdc vscode list` menampilkan koneksi yang dibuatnya, `rdc vscode cleanup --all` menghapus semuanya dan `-c <name>` menghapus satu koneksi, sedangkan `rdc vscode check` memverifikasi VS Code serta ekstensinya.
 
 ### VS Code di browser
 

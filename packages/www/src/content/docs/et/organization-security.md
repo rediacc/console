@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "628424a327e13d55"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "72a446ccf3fef951"
+sourceCommit: "f9bb989b1824d9644c153dc6b7509a8920e4c4ed"
 ---
 
 # Organisatsiooni turvalisus
@@ -108,7 +108,7 @@ Viis turvakirja on iga kasutaja jaoks valikulised: sisselogimine uuest seadmest,
 
 ## Turbetasemed
 
-Kaart Turbetase pakub kolme eelseadistust. Standardne on see, mis organisatsioonil on enne mis tahes muutmist; Tugevdatud ja Range seavad kumbki allpool toodud seadetele rangema alampiiri. Väärtused on kirjas nii, nagu vastavuse eksport need kirjutab: `off` tähendab piirangut pole, `none` tühja loendit ja `≤ 60` ülempiiri minutites.
+Kaart Turbetase pakub kolme eelseadistust. Standardne on see, mis organisatsioonil on enne mis tahes muutmist, välja arvatud kaheastmelise autentimise armuaeg, mis on alguses 14 päeva. Tugevdatud ja Range seavad kumbki allpool toodud seadetele rangema alampiiri. Väärtused on kirjas nii, nagu vastavuse eksport need kirjutab: `off` tähendab piirangut pole, `none` tühja loendit ja `≤ 60` ülempiiri minutites.
 
 | Seade | Ekspordi võti | Standardne | Karmistatud | Range |
 |---|---|---|---|---|

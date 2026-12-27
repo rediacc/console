@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: hr
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS i portovi
@@ -76,10 +76,9 @@ Ove ulazne točke postoje i bez `--tcp-ports`. IPv4 ulazne točke trebaju `--pub
 | Port | Namjena |
 |---|---|
 | 80, 443 | HTTP (preusmjerava na HTTPS) i HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dinamički raspon za automatsku dodjelu |
+
+Portovi za baze podataka, predmemoriju, posrednike poruka i DNS nisu među njima. Registrirajte ih kako je gore opisano.
 
 ## Povezano
 

@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: ro
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Instrumente
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 Comanda găsește VS Code, scrie configurația SSH și deschide o fereastră Remote SSH la calea depozitului. Comenzi înrudite:
 
-`rdc vscode list` afișează conexiunile create, `rdc vscode cleanup` le elimină (`--all` pentru toate), iar `rdc vscode check` verifică VS Code și extensia.
+`rdc vscode list` afișează conexiunile create, `rdc vscode cleanup --all` le elimină pe toate și `-c <name>` elimină una, iar `rdc vscode check` verifică VS Code și extensia.
 
 ### VS Code în browser
 

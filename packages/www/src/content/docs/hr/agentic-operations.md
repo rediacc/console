@@ -44,7 +44,7 @@ Odgovorom član daje pristanak i pokreće model kod pružatelja AI-ja koji je u 
 
 Oznake tehnološkog stoga imenuju komponente koje repozitorij pokreće, primjerice nginx, postgres ili php. One usmjeravaju sigurnosna upozorenja pravom timu. Pohranjuju se nešifrirano i dolaze s nepromjenjivog popisa komponenti.
 
-1. Odaberite **Propose labels** na repozitoriju. Kratak razgovor s agentom čita compose datoteke, slike i pokrenute procese. Za svaku je oznaku potreban dokaz: pokrenuti proces, sloj slike ili instalirani paket. Uz oznaku stoji jedan redak tog dokaza.
+1. Odaberite **Predloži oznake** na repozitoriju. Kratak razgovor s agentom čita compose datoteke, slike i pokrenute procese. Za svaku je oznaku potreban dokaz: pokrenuti proces, sloj slike ili instalirani paket. Uz oznaku stoji jedan redak tog dokaza.
 2. Odobrite, uredite ili odbacite svaku oznaku. Prije toga ništa se ne sprema.
 3. Ili komponente s popisa dodajte i uklonite ručno, bez agenta.
 

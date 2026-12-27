@@ -1,6 +1,6 @@
 ---
 title: Agentne tegevus
-description: Leiud, meeskonna valvur, automatiseeritud vestlused, virnasildid ja Share feedback Rediacci veebiportaalis.
+description: Leiud, meeskonna valvur, automatiseeritud vestlused, virnasildid ja „Jaga tagasisidet“ Rediacci veebiportaalis.
 category: Guides
 tags:
   - account
@@ -37,7 +37,7 @@ Kontrollid töötavad ühe meeskonnaliikme brauseris, kellel on konsool avatud j
 
 ## Automatiseeritud vestlused
 
-Iga uus või muutunud avatud leid avab või uuendab ühe vestluse, mis algab deterministliku tekstiga, näiteks konteiner, väljumiskood ja viimased logiread. Automatiseeritud vestlused jagatakse meeskonnaga ja need on vestlusajaloo jaotises **Automaatne**, Pinned kohal.
+Iga uus või muutunud avatud leid avab või uuendab ühe vestluse, mis algab deterministliku tekstiga, näiteks konteiner, väljumiskood ja viimased logiread. Automatiseeritud vestlused jagatakse meeskonnaga ja need on vestlusajaloo jaotises **Automaatsed**, Pinned kohal.
 
 Vastus on nõusolekuklõps, mis käivitab mudeli kasutusel oleva AI pakkuja juures. Auto-safe paranduse puhul märgib **Paranda** leiu kogu meeskonna jaoks parandamisel olevaks ja avab selle vestluse. Assistent küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata ([Assistendi vestlus](/et/docs/ai-console#assistant-chat)).
 
@@ -45,11 +45,11 @@ Vastus on nõusolekuklõps, mis käivitab mudeli kasutusel oleva AI pakkuja juur
 
 Virnasildid nimetavad komponente, mida hoidla käitab, näiteks nginx, postgres või php. Need suunavad turvahoiatused õigele meeskonnale. Need salvestatakse krüptimata ja pärinevad komponentide fikseeritud loendist.
 
-1. Vali hoidlal **Propose labels**. Lühike agendivestlus loeb compose-faile, tõmmiseid ja töötavaid protsesse. Silt vajab tõendina töötavat protsessi, tõmmise kihti või paigaldatud paketti ning igaüks kannab sellest ühte rida.
+1. Vali hoidlal **Soovita silte**. Lühike agendivestlus loeb compose-faile, tõmmiseid ja töötavaid protsesse. Silt vajab tõendina töötavat protsessi, tõmmise kihti või paigaldatud paketti ning igaüks kannab sellest ühte rida.
 2. Kiida iga silt heaks, muuda või lükka tagasi. Enne seda ei salvestata midagi.
 3. Või lisa ja eemalda komponente loendist käsitsi, ilma agendita.
 
-## Share feedback
+## Jaga tagasisidet
 
 **Jaga tagasisidet** asub koostaja plussmenüüs. Pärast käitaja krahhi, ebaõnnestunud käiku või lehe viga näitab vestlus ka seda pakkuvat kaarti ning mudelikutset ei toimu enne kaardi klõpsamist. Agent esitab mõne küsimuse ja koostab seejärel raporti tundlikud üksikasjad eemaldatud kujul. Midagi ei saadeta enne, kui mustand on heaks kiidetud.
 

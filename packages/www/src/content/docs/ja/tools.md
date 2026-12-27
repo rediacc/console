@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: ja
-sourceHash: "ed4f3cb2dd242aa0"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "968cd9b127ce6f47"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # ツール
@@ -82,7 +82,7 @@ rdc vscode connect my-app
 
 このコマンドは、VS Codeを見つけ、SSHの設定を書き込み、リポジトリのパスでRemote SSHのウィンドウを開きます。関連するコマンド：
 
-`rdc vscode list`は、作成した接続を表示し、`rdc vscode cleanup`は、それを削除し（`--all`ですべて）、`rdc vscode check`は、VS Codeと拡張機能を確認します。
+`rdc vscode list`は、作成した接続を表示し、`rdc vscode cleanup --all`は、そのすべてを削除し、`-c <name>`は1つを削除します。`rdc vscode check`は、VS Codeと拡張機能を確認します。
 
 ### ブラウザーでのVS Code
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: zh
-sourceHash: "b0b74e40330a4376"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "c83e1490d45712ec"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # 迁移 Compose 文件
@@ -70,7 +70,7 @@ services:
 
 ## 被阻止的设置
 
-`privileged: true`、`pid: host`、`ipc: host` 以及指向系统路径的主机绑定挂载会被拒绝。除上述端口标签外，不要设置其他 `rediacc.*` 标签，因为其余的会被自动注入。
+`privileged: true`、`pid: host`、`ipc: host` 以及指向系统路径的主机绑定挂载会被拒绝。不要设置由 `renet compose` 注入的标签，例如 `rediacc.service_ip`。需要手动设置的标签列在[路由标签](/zh/docs/networking-labels)中。
 
 ## 检查结果
 

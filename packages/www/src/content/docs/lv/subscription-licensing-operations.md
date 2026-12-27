@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: lv
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Kas vajadzīgs katrai darbībai
@@ -40,7 +40,7 @@ Licences pārbauda ierīcē, tāpēc komandu izpildei savienojums ar kontu serve
 
 ## VM pārcelšana
 
-Ierīces ID veidojas no aparatūras identifikatoriem un mainās, kad pakalpojumu sniedzējs migrē VM. Licenci joprojām pieņem 40 dienas pēc tam, kad ierīces ID vairs nesakrīt, un nākamā atsvaidzināšana to piesaista jaunajam ID. Plānā, ko bez maksas nodrošina organizācijai, kura nekad nav maksājusi, šis labvēlības periods ir 72 stundas. Repozitoriji turpina darboties bez nevienas manuālas darbības, un šo 40 dienu laikā pārceltā ierīce [ierīču skaitā](/lv/docs/subscription-licensing-slots) tiek skaitīta kā tā pati ierīce. Pārbaudiet ar `rdc machine status <machine> --system --licenses`.
+Ierīces ID veidojas no aparatūras identifikatoriem un mainās, kad pakalpojumu sniedzējs migrē VM. Licenci pieņem 40 dienas no tās izsniegšanas dienas, arī tad, ja ierīces ID vairs nesakrīt. Atsvaidzināšana šajā laikā to piesaista jaunajam ID. Plānā, ko bez maksas nodrošina organizācijai, kura nekad nav maksājusi, šis labvēlības periods ir 72 stundas. Šajā laikā repozitoriji turpina darboties bez nevienas manuālas darbības, un pēc atsvaidzināšanas pārceltā ierīce [ierīču skaitā](/lv/docs/subscription-licensing-slots) tiek skaitīta kā tā pati ierīce. Pārbaudiet ar `rdc machine status <machine> --system --licenses`.
 
 ## Atkopšanās no kļūmēm
 
@@ -52,7 +52,7 @@ Ierīces ID veidojas no aparatūras identifikatoriem un mainās, kad pakalpojumu
 | `repository_mismatch` | Neizdodas; atsvaidziniet licences ar `rdc plan refresh` |
 | `identity_mismatch` | Neizdodas; repozitorijs neatbilst instalētajai licencei, piemēram, fails ir nokopēts no citas datu krātuves |
 | `invalid_signature`, `sequence_regression` | Neizdodas kā integritātes problēma |
-| `cert_expired` | Neizdodas palielināšana un rezerves kopiju pārsūtīšana, bet `repo up` un automātiskā palaišana turpina darboties. Pagariniet deleģēšanas sertifikātu |
+| `cert_expired` | Neizdodas visas līmeņu Izveide un Pilns darbības, bet `repo up` un automātiskā palaišana turpina darboties. Pagariniet deleģēšanas sertifikātu |
 | `cert_invalid` | Neizdodas; novērsiet pārkāpto ierobežojumu un tad izsniedziet sertifikātu no jauna |
 
 Neizdevušies gadījumi nepatērē konta atsvaidzināšanas vai izsniegšanas izsaukumus.

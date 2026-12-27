@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: sv
-sourceHash: "e3b4178b202f7519"
-sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
+sourceHash: "a83184c2754f2325"
+sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
 # Rediaccs regler
@@ -47,7 +47,7 @@ down() {
 
 - **Använd `renet compose`, aldrig `docker compose`.** Det är kommandot i Rediacc-agenten på maskinen och tillämpar nätverksisolering, värdnätverk, adresser per tjänst och tjänsteetiketter.
 - **Ange inte `network_mode`.** Varje tjänst använder alltid värdens nätverk.
-- **Ange inga `rediacc.*`-etiketter** förutom portetiketterna nedan. Resten läggs in automatiskt.
+- **Ange inte de etiketter som `renet compose` lägger till**, till exempel `rediacc.service_ip`. Etiketterna som ska anges för hand står under [Etiketter för routning](/sv/docs/networking-labels).
 - **Mappningar med `ports:` ignoreras.** Lägg till `rediacc.service_port` för en HTTP-rutt (en tjänst utan den får ingen), och `rediacc.tcp_ports` eller `rediacc.udp_ports` för att vidarebefordra andra portar.
 - **Starta inte tjänster med vanlig `docker run`.** En sådan container tas bort när maskinen startas om eller repositoryt stoppas, tillsammans med allt den har skrivit utanför en Docker-volym. Compose-tjänster som `up()` startar skapas på nytt vid nästa start.
 - **Omstartspolicyer är säkra att använda.** De hanteras automatiskt, och stoppade containrar återställs.

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: ro
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # De ce are nevoie fiecare operațiune
@@ -40,7 +40,7 @@ Validarea are loc pe sistem, deci rularea comenzilor nu necesită o conexiune la
 
 ## Mutarea unei mașini virtuale
 
-ID-ul unui sistem derivă din identificatori hardware și se schimbă când un furnizor migrează o mașină virtuală. O licență este încă acceptată 40 de zile după ce ID-ul sistemului nu mai corespunde, iar următoarea reîmprospătare o leagă de noul ID. Pentru un plan oferit gratuit unei organizații care nu a plătit niciodată, această perioadă de grație este de 72 de ore. Depozitele continuă să ruleze fără niciun pas manual, iar în cele 40 de zile sistemul mutat se numără ca același sistem la [numărul de sisteme](/ro/docs/subscription-licensing-slots). Verificați cu `rdc machine status <machine> --system --licenses`.
+ID-ul unui sistem derivă din identificatori hardware și se schimbă când un furnizor migrează o mașină virtuală. O licență este acceptată 40 de zile din ziua în care a fost emisă, chiar și atunci când ID-ul sistemului nu mai corespunde. O reîmprospătare în acest interval o leagă de noul ID. Pentru un plan oferit gratuit unei organizații care nu a plătit niciodată, această perioadă de grație este de 72 de ore. În acest interval depozitele continuă să ruleze fără niciun pas manual, iar după reîmprospătare sistemul mutat se numără ca același sistem la [numărul de sisteme](/ro/docs/subscription-licensing-slots). Verificați cu `rdc machine status <machine> --system --licenses`.
 
 ## Recuperarea din erori
 
@@ -52,7 +52,7 @@ ID-ul unui sistem derivă din identificatori hardware și se schimbă când un f
 | `repository_mismatch` | Eșuează; reîmprospătați licențele explicit cu `rdc plan refresh` |
 | `identity_mismatch` | Eșuează; depozitul nu corespunde licenței instalate, de exemplu un fișier copiat din alt datastore |
 | `invalid_signature`, `sequence_regression` | Eșuează ca problemă de integritate |
-| `cert_expired` | Eșuează la creștere și la transferul de backup, iar `repo up` și pornirea automată continuă să funcționeze. Reînnoiți certificatul de delegare |
+| `cert_expired` | Fiecare operațiune de nivel Provizionare și Complet eșuează, iar `repo up` și pornirea automată continuă să funcționeze. Reînnoiți certificatul de delegare |
 | `cert_invalid` | Eșuează; reemiteți certificatul după ce remediați limita încălcată |
 
 Cazurile de eșec nu consumă din apelurile de reîmprospătare sau de emitere ale contului.

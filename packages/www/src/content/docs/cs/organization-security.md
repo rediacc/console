@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: cs
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Zabezpečení organizace
@@ -118,7 +118,7 @@ Pět bezpečnostních e-mailů je pro každého uživatele volitelných: přihl�
 ## Úrovně zabezpečení
 <!-- proof: levels-registry -->
 
-Karta **Úroveň zabezpečení** nabízí tři předvolby. Standardní je to, co má organizace předtím, než něco změní; Zpevněná a Přísná nastavují u níže uvedených voleb přísnější minimum. Hodnoty jsou zapsány tak, jak je uvádí export pro doložení souladu: `off` znamená bez limitu, `none` prázdný seznam a `≤ 60` strop v minutách.
+Karta **Úroveň zabezpečení** nabízí tři předvolby. Standardní je to, co má organizace předtím, než něco změní, s výjimkou ochranné lhůty pro dvoufaktorové ověřování, která začíná na 14 dnech; Zpevněná a Přísná nastavují u níže uvedených voleb přísnější minimum. Hodnoty jsou zapsány tak, jak je uvádí export pro doložení souladu: `off` znamená bez limitu, `none` prázdný seznam a `≤ 60` strop v minutách.
 
 | Nastavení | Klíč v exportu | Standardní | Zpevněná | Přísná |
 |---|---|---|---|---|

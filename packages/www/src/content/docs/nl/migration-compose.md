@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: nl
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Compose-bestanden migreren
@@ -69,7 +69,7 @@ Het adres van een dienst is ook beschikbaar als `{SERVICE}_IP`: de dienstnaam in
 
 ## Geblokkeerde instellingen
 
-`privileged: true`, `pid: host`, `ipc: host` en host-bind-mounts naar systeempaden worden geweigerd. Stel geen andere `rediacc.*`-labels in dan de poortlabels hierboven, want de rest wordt automatisch toegevoegd.
+`privileged: true`, `pid: host`, `ipc: host` en host-bind-mounts naar systeempaden worden geweigerd. Stel de labels die `renet compose` toevoegt niet zelf in, zoals `rediacc.service_ip`. De labels die u handmatig instelt, staan bij [Routeringslabels](/nl/docs/networking-labels).
 
 ## Het resultaat controleren
 

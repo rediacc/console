@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: sv
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Migrera Compose-filer
@@ -69,7 +69,7 @@ En tjänsts adress finns också som `{SERVICE}_IP`: tjänstenamnet med versaler,
 
 ## Blockerade inställningar
 
-`privileged: true`, `pid: host`, `ipc: host` och bindmonteringar av värdens systemsökvägar avvisas. Sätt inte andra `rediacc.*`-etiketter än portetiketterna ovan, eftersom resten läggs till automatiskt.
+`privileged: true`, `pid: host`, `ipc: host` och bindmonteringar av värdens systemsökvägar avvisas. Sätt inte de etiketter som `renet compose` lägger till, till exempel `rediacc.service_ip`. Etiketterna som ska anges för hand står under [Etiketter för routning](/sv/docs/networking-labels).
 
 ## Kontrollera resultatet
 

@@ -1,6 +1,6 @@
 ---
 title: Operações Agênticas
-description: Deteções, o vigilante da equipa, chats automatizados, etiquetas de stack e Share feedback no portal web do Rediacc.
+description: Deteções, o vigilante da equipa, chats automatizados, etiquetas de stack e Enviar feedback no portal web do Rediacc.
 category: Guides
 tags:
   - account
@@ -36,7 +36,7 @@ O servidor guarda apenas códigos, gravidades, estados e assuntos com hash. Os n
 As verificações correm no navegador de um membro da equipa que tenha a consola aberta e desbloqueada, e nada corre sem esse membro. Com um intervalo de 1 hora, um contentor que parou às 09:10 abre um chat até às 10:10. Só uma sessão desbloqueada corre verificações de cada vez.
 ## Chats automatizados
 
-Cada deteção aberta, nova ou alterada, abre ou atualiza um chat, que começa com texto determinístico, como o contentor, o código de saída e as últimas linhas de registo. Os chats automatizados são partilhados com a equipa e listados na secção **Automáticos** do histórico de chats, acima dos Fixados.
+Cada deteção aberta, nova ou alterada, abre ou atualiza um chat, que começa com texto determinístico, como o contentor, o código de saída e as últimas linhas de registo. Os chats automatizados são partilhados com a equipa e listados na secção **Automáticas** do histórico de chats, acima dos Fixados.
 
 Uma resposta é o clique de consentimento que inicia o modelo do fornecedor de IA em uso. Para uma correção automática segura, **Corrigir** marca a deteção como estando a ser corrigida para toda a equipa e abre o seu chat. O assistente pergunta-lhe antes de alguns passos, e outros passos podem correr sem uma pergunta ([Chat do assistente](/pt/docs/ai-console#assistant-chat)).
 
@@ -44,7 +44,7 @@ Uma resposta é o clique de consentimento que inicia o modelo do fornecedor de I
 
 As etiquetas de stack nomeiam os componentes que um repositório executa, como nginx, postgres ou php. Encaminham os alertas de segurança para a equipa certa. São guardadas sem encriptação e vêm de uma lista fixa de componentes.
 
-1. Selecione **Propose labels** num repositório. Uma breve conversa com o agente lê os ficheiros compose, as imagens e os processos em execução. Uma etiqueta precisa de um processo em execução, de uma camada de imagem ou de um pacote instalado como evidência, e cada uma traz uma linha dessa evidência.
+1. Selecione **Propor etiquetas** num repositório. Uma breve conversa com o agente lê os ficheiros compose, as imagens e os processos em execução. Uma etiqueta precisa de um processo em execução, de uma camada de imagem ou de um pacote instalado como evidência, e cada uma traz uma linha dessa evidência.
 2. Aprove, edite ou rejeite cada etiqueta. Nada é guardado antes disso.
 3. Ou adicione e remova componentes da lista manualmente, sem o agente.
 

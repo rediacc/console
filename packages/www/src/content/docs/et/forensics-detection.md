@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: et
-sourceHash: "1863590d94209bbb"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "fe35a02555e301f6"
+sourceCommit: "5cbfd67eb384be2dfc98b886af164e30464d1eaa"
 ---
 
 # Kriminalistika: tuvastamine
 
-Pelk jäädvustus näitab, mis juhtus, alles pärast seda, kui keegi vaatab. Tuvastus vaatab kirjeid nende saabudes, nii et hoidla, mis hakkab andmeid välja viima, märgitakse selle toimumise ajal. Iga hoidlat võrreldakse tema enda ajalooga, mitte kõigile ühise kindla lävendiga. Rediacci majutatud kontodel on tuvastus kavas ega ole veel saadaval.
+Pelk jäädvustus näitab, mis juhtus, alles pärast seda, kui keegi vaatab. Tuvastus vaatab kirjeid nende saabudes, nii et hoidla, mis hakkab andmeid välja viima, märgitakse selle toimumise ajal. Iga hoidlat võrreldakse tema enda ajalooga. Rediacci majutatud kontodel on tuvastus kavas ega ole veel saadaval.
 
 ## Hüppe päästik
 

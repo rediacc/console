@@ -62,7 +62,7 @@ Drei Uhren starten bei der Kenntnis, die früher als die Erklärung angesetzt we
 | Meldung | 72 Stunden nach Kenntnis |
 | Abschlussbericht | Ein Kalendermonat nach der Meldung |
 
-`rdc incident status [id]` zeigt jede Uhr als pending, due within 6 hours, overdue oder done.
+`rdc incident status [id]` zeigt jede Uhr als ausstehend, fällig innerhalb von 6 Stunden, überfällig oder erledigt.
 
 Ein fehlgeschlagener Maschinenschritt behält den Datensatz, endet mit `1` und nennt den Befehl, der nur die fehlgeschlagenen Schritte wiederholt:
 

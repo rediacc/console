@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: el
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Εργαλεία
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 Η εντολή βρίσκει το VS Code, γράφει τη διαμόρφωση SSH και ανοίγει ένα παράθυρο Remote SSH στη διαδρομή του αποθετηρίου. Σχετικές εντολές:
 
-Το `rdc vscode list` εμφανίζει τις συνδέσεις που δημιούργησε, το `rdc vscode cleanup` τις αφαιρεί (με `--all` για όλες) και το `rdc vscode check` επαληθεύει το VS Code και την επέκταση.
+Το `rdc vscode list` εμφανίζει τις συνδέσεις που δημιούργησε, το `rdc vscode cleanup --all` τις αφαιρεί όλες, το `-c <name>` αφαιρεί μία και το `rdc vscode check` επαληθεύει το VS Code και την επέκταση.
 
 ### VS Code στο πρόγραμμα περιήγησης
 

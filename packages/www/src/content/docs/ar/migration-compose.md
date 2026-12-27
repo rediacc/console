@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ar
-sourceHash: "b0b74e40330a4376"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "c83e1490d45712ec"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # ترحيل ملفات Compose
@@ -70,7 +70,7 @@ services:
 
 ## الإعدادات المحظورة
 
-تُرفض `privileged: true` و`pid: host` و`ipc: host` وروابط تركيب المضيف إلى مسارات النظام. لا تضبط تسميات `rediacc.*` عدا تسميات المنافذ أعلاه، لأن الباقي يُحقن تلقائياً.
+تُرفض `privileged: true` و`pid: host` و`ipc: host` وروابط تركيب المضيف إلى مسارات النظام. لا تضبط التسميات التي يحقنها `renet compose`، مثل `rediacc.service_ip`. أما التسميات التي تُضبط يدوياً فمدرجة في [تسميات التوجيه](/ar/docs/networking-labels).
 
 ## فحص النتيجة
 

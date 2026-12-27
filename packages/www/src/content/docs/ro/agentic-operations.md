@@ -36,15 +36,15 @@ Verificările rulează în browserul unui membru al echipei care are consola des
 
 ## Chaturi automate
 
-Fiecare constatare deschisă nouă sau modificată deschide ori actualizează un chat, care începe cu un text determinist, de exemplu containerul, codul de ieșire și ultimele linii de jurnal. Chaturile automate sunt comune echipei și apar în secțiunea **Automated** din istoricul chatului, deasupra secțiunii Fixate.
+Fiecare constatare deschisă nouă sau modificată deschide ori actualizează un chat, care începe cu un text determinist, de exemplu containerul, codul de ieșire și ultimele linii de jurnal. Chaturile automate sunt comune echipei și apar în secțiunea **Automatizate** din istoricul chatului, deasupra secțiunii Fixate.
 
-Un răspuns este clicul de consimțământ care pornește modelul la furnizorul AI folosit în acel moment. Pentru o remediere auto-safe, **Fix** marchează constatarea ca fiind în curs de remediere pentru toată echipa și îi deschide chatul. Asistentul întreabă membrul înaintea unor pași, iar alți pași pot rula fără întrebare ([Chatul asistentului](/ro/docs/ai-console#assistant-chat)).
+Un răspuns este clicul de consimțământ care pornește modelul la furnizorul AI folosit în acel moment. Pentru o remediere auto-safe, **Remediere** marchează constatarea ca fiind în curs de remediere pentru toată echipa și îi deschide chatul. Asistentul întreabă membrul înaintea unor pași, iar alți pași pot rula fără întrebare ([Chatul asistentului](/ro/docs/ai-console#assistant-chat)).
 
 ## Etichete de stivă
 
 Etichetele de stivă numesc componentele pe care le rulează un depozit, cum ar fi nginx, postgres sau php. Ele trimit alertele de securitate către echipa potrivită. Sunt stocate necriptat și provin dintr-o listă fixă de componente.
 
-1. Selectați **Propose labels** la un depozit. O scurtă conversație cu agentul citește fișierele compose, imaginile și procesele care rulează. Fiecare etichetă trebuie să aibă o dovadă (un proces care rulează, un strat de imagine sau un pachet instalat) și conține o linie din ea.
+1. Selectați **Propunere de etichete** la un depozit. O scurtă conversație cu agentul citește fișierele compose, imaginile și procesele care rulează. Fiecare etichetă trebuie să aibă o dovadă (un proces care rulează, un strat de imagine sau un pachet instalat) și conține o linie din ea.
 2. Aprobați, editați sau respingeți fiecare etichetă. Până atunci nu se salvează nimic.
 3. Sau, fără agent, adăugați și eliminați manual componente din listă.
 

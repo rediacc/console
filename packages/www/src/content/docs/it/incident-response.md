@@ -62,7 +62,7 @@ Tre timer partono dalla presa di conoscenza, che può essere fissata prima della
 | Notifica | 72 ore dopo la presa di conoscenza |
 | Report finale | Un mese di calendario dopo la notifica |
 
-`rdc incident status [id]` mostra ogni timer come pending, due within 6 hours, overdue o done.
+`rdc incident status [id]` mostra ogni timer come in attesa, in scadenza entro 6 ore, in ritardo o fatto.
 
 Un passaggio fallito sulla macchina conserva il record, termina con `1` e indica il comando che ripete solo i passaggi falliti:
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: pl
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS i porty
@@ -76,10 +76,9 @@ Te punkty wejścia istnieją bez `--tcp-ports`. Punkty wejścia IPv4 wymagają `
 | Port | Zastosowanie |
 |---|---|
 | 80, 443 | HTTP (przekierowuje na HTTPS) i HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Zakres dynamiczny do automatycznego przydziału |
+
+Porty baz danych, pamięci podręcznych, brokerów i DNS do nich nie należą. Zarejestruj je w sposób opisany powyżej.
 
 ## Powiązane
 

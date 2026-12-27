@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: it
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -77,10 +77,9 @@ Questi entrypoint esistono senza `--tcp-ports`. Gli entrypoint IPv4 richiedono `
 | Porta | Uso |
 |---|---|
 | 80, 443 | HTTP (con reindirizzamento a HTTPS) e HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Intervallo dinamico per l'allocazione automatica |
+
+Le porte di database, cache, broker e DNS non sono tra queste. Registrale come descritto sopra.
 
 ## Correlati
 

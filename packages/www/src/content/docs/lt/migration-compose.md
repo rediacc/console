@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: lt
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Compose failų perkėlimas
@@ -69,7 +69,7 @@ Paslaugos adresas taip pat pasiekiamas kaip `{SERVICE}_IP`: paslaugos pavadinima
 
 ## Draudžiami nustatymai
 
-`privileged: true`, `pid: host`, `ipc: host` ir pagrindinio kompiuterio sistemos kelių prijungimas (bind mount) atmetami. Nenustatykite kitų `rediacc.*` žymų, išskyrus aukščiau nurodytas prievadų žymas, nes visos kitos įterpiamos automatiškai.
+`privileged: true`, `pid: host`, `ipc: host` ir pagrindinio kompiuterio sistemos kelių prijungimas (bind mount) atmetami. Nenustatykite žymų, kurias įterpia `renet compose`, pavyzdžiui, `rediacc.service_ip`. Rankiniu būdu nustatomos žymos išvardytos puslapyje [Maršrutizavimo žymos](/lt/docs/networking-labels).
 
 ## Rezultato patikra
 

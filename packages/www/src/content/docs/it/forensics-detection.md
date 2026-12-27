@@ -8,13 +8,13 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: it
-sourceHash: "1863590d94209bbb"
-sourceCommit: "4d1301f947e83c030f8548c0d19efaeaac8f55e3"
+sourceHash: "fe35a02555e301f6"
+sourceCommit: "5cbfd67eb384be2dfc98b886af164e30464d1eaa"
 ---
 
 # Forensics: rilevamento
 
-La sola cattura mostra cosa è successo dopo che qualcuno guarda. Il rilevamento osserva i record man mano che arrivano, così un repository che inizia a spostare dati verso l'esterno viene segnalato mentre accade. Ogni repository è confrontato con la propria storia, mai con una soglia fissa uguale per tutti. Sugli account ospitati da Rediacc, il rilevamento è previsto e non è ancora disponibile.
+La sola cattura mostra cosa è successo dopo che qualcuno guarda. Il rilevamento osserva i record man mano che arrivano, così un repository che inizia a spostare dati verso l'esterno viene segnalato mentre accade. Ogni repository è confrontato con la propria storia. Sugli account ospitati da Rediacc, il rilevamento è previsto e non è ancora disponibile.
 
 ## Il trigger di picco
 

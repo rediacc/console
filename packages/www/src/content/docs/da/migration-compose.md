@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: da
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Migrering af Compose-filer
@@ -69,7 +69,7 @@ En tjenestes adresse findes også som `{SERVICE}_IP`: tjenestenavnet med store b
 
 ## Blokerede indstillinger
 
-`privileged: true`, `pid: host`, `ipc: host` og bind mounts fra værten til systemstier afvises. Sæt ikke andre `rediacc.*`-labels end de portlabels, der er nævnt ovenfor, da resten indsættes automatisk.
+`privileged: true`, `pid: host`, `ipc: host` og bind mounts fra værten til systemstier afvises. Sæt ikke de labels, som `renet compose` indsætter, såsom `rediacc.service_ip`. De labels, der skal sættes manuelt, står under [Routing-labels](/da/docs/networking-labels).
 
 ## Kontrollér resultatet
 

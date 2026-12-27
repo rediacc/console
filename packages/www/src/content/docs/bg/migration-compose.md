@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: bg
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Мигриране на Compose файлове
@@ -69,7 +69,7 @@ services:
 
 ## Блокирани настройки
 
-`privileged: true`, `pid: host`, `ipc: host` и bind mount от хоста към системни пътища се отхвърлят. Не задавайте етикети `rediacc.*`, различни от етикетите за портове по-горе, тъй като останалите се добавят автоматично.
+`privileged: true`, `pid: host`, `ipc: host` и bind mount от хоста към системни пътища се отхвърлят. Не задавайте етикетите, които `renet compose` добавя, например `rediacc.service_ip`. Етикетите за ръчно задаване са изброени в [Етикети за маршрутизиране](/bg/docs/networking-labels).
 
 ## Проверка на резултата
 

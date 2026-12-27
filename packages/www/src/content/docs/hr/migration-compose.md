@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: hr
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Prilagodba Compose datoteka
@@ -69,7 +69,7 @@ Adresa usluge dostupna je i kao `{SERVICE}_IP`: naziv usluge velikim slovima, s 
 
 ## Zabranjene postavke
 
-`privileged: true`, `pid: host`, `ipc: host` i povezivanje direktorija domaćina na sistemske putanje odbijaju se. Ne postavljajte druge oznake `rediacc.*` osim gornjih oznaka za portove jer se ostale dodaju automatski.
+`privileged: true`, `pid: host`, `ipc: host` i povezivanje direktorija domaćina na sistemske putanje odbijaju se. Ne postavljajte oznake koje ubacuje `renet compose`, primjerice `rediacc.service_ip`. Oznake koje se postavljaju ručno navedene su na stranici [Oznake za usmjeravanje](/hr/docs/networking-labels).
 
 ## Provjerite rezultat
 

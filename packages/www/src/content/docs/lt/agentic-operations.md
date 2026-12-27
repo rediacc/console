@@ -44,7 +44,7 @@ Atsakymas prilygsta sutikimui: jis paleidžia modelį per naudojamą DI tiekėj�
 
 Technologijų žymos įvardija saugykloje veikiančius komponentus, pavyzdžiui, nginx, postgres ar php. Pagal jas saugumo įspėjimai nukreipiami reikiamai komandai. Jos saugomos nešifruotos ir parenkamos iš fiksuoto komponentų sąrašo.
 
-1. Saugykloje pasirinkite **Propose labels**. Trumpas pokalbis su agentu perskaito compose failus, atvaizdus ir veikiančius procesus. Žymai reikia įrodymo: veikiančio proceso, atvaizdo sluoksnio arba įdiegto paketo, ir kiekviena žyma turi po vieną jo eilutę.
+1. Saugykloje pasirinkite **Siūlyti žymas**. Trumpas pokalbis su agentu perskaito compose failus, atvaizdus ir veikiančius procesus. Žymai reikia įrodymo: veikiančio proceso, atvaizdo sluoksnio arba įdiegto paketo, ir kiekviena žyma turi po vieną jo eilutę.
 2. Patvirtinkite, pataisykite arba atmeskite kiekvieną žymą. Iki tol niekas neįrašoma.
 3. Arba komponentus iš sąrašo pridėkite ir pašalinkite rankiniu būdu, be agento.
 

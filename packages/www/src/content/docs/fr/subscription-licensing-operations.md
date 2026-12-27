@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.2
 language: fr
-sourceHash: "ac7a6def364a92ab"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "2aae94fb62c6febe"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Ce dont chaque opération a besoin
@@ -41,7 +41,7 @@ La validation a lieu sur la machine : les commandes en cours n'ont donc besoin d
 
 ## Déplacer une VM
 
-L'ID d'une machine dérive d'identifiants matériels et change lorsqu'un fournisseur migre une VM. Une licence reste acceptée pendant 40 jours après que l'ID de sa machine cesse de correspondre, et le prochain rafraîchissement la lie au nouvel ID. Sur un forfait fourni gratuitement à une organisation qui n'a jamais payé, ce délai est de 72 heures. Les dépôts continuent de tourner sans étape manuelle, et pendant ces 40 jours la machine déplacée compte comme la même machine dans le [nombre de machines](/fr/docs/subscription-licensing-slots). Vérifiez avec `rdc machine status <machine> --system --licenses`.
+L'ID d'une machine dérive d'identifiants matériels et change lorsqu'un fournisseur migre une VM. Une licence est acceptée pendant 40 jours à compter du jour de son émission, même lorsque l'ID de la machine ne correspond plus. Un rafraîchissement dans ce délai la lie au nouvel ID. Sur un forfait fourni gratuitement à une organisation qui n'a jamais payé, ce délai est de 72 heures. Pendant ce délai, les dépôts continuent de tourner sans étape manuelle, et après le rafraîchissement la machine déplacée compte comme la même machine dans le [nombre de machines](/fr/docs/subscription-licensing-slots). Vérifiez avec `rdc machine status <machine> --system --licenses`.
 
 ## Reprise après des échecs
 
@@ -53,7 +53,7 @@ L'ID d'une machine dérive d'identifiants matériels et change lorsqu'un fournis
 | `repository_mismatch` | Échoue ; actualisez explicitement les licences avec `rdc plan refresh` |
 | `identity_mismatch` | Échoue ; le dépôt ne correspond pas à la licence installée, par exemple un fichier copié d'un autre datastore |
 | `invalid_signature`, `sequence_regression` | Échoue comme un problème d'intégrité |
-| `cert_expired` | Échoue pour la croissance et le transfert de sauvegarde, alors que `repo up` et le démarrage automatique continuent de fonctionner. Renouvelez le certificat de délégation |
+| `cert_expired` | Toutes les opérations des niveaux Provisionnement et Complet échouent, alors que `repo up` et le démarrage automatique continuent de fonctionner. Renouvelez le certificat de délégation |
 | `cert_invalid` | Échoue ; réémettez le certificat après avoir corrigé la limite violée |
 
 Les cas en échec ne consomment pas d'appels de rafraîchissement ni d'émission du compte.

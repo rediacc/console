@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.2
 language: it
-sourceHash: "ac7a6def364a92ab"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "2aae94fb62c6febe"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Cosa richiede ogni operazione
@@ -41,7 +41,7 @@ La convalida avviene sulla macchina, quindi i comandi in esecuzione non richiedo
 
 ## Spostare una VM
 
-L'ID di una macchina deriva da identificatori hardware e cambia quando un provider migra una VM. Una licenza viene comunque accettata per 40 giorni dopo che l'ID della macchina smette di corrispondere, e il successivo aggiornamento la associa al nuovo ID. Su un piano fornito senza costi a un'organizzazione che non ha mai pagato, questo margine è di 72 ore. Ogni repository continua a funzionare senza alcun passaggio manuale, e entro quei 40 giorni la macchina spostata conta come la stessa macchina nel [numero di macchine](/it/docs/subscription-licensing-slots). Controlla con `rdc machine status <machine> --system --licenses`.
+L'ID di una macchina deriva da identificatori hardware e cambia quando un provider migra una VM. Una licenza è accettata per 40 giorni dal giorno in cui è stata emessa, anche quando l'ID della macchina non corrisponde più. Un aggiornamento entro questo periodo la associa al nuovo ID. Su un piano fornito senza costi a un'organizzazione che non ha mai pagato, questo margine è di 72 ore. Entro questo periodo ogni repository continua a funzionare senza alcun passaggio manuale, e dopo l'aggiornamento la macchina spostata conta come la stessa macchina nel [numero di macchine](/it/docs/subscription-licensing-slots). Controlla con `rdc machine status <machine> --system --licenses`.
 
 ## Recupero dagli errori
 
@@ -53,7 +53,7 @@ L'ID di una macchina deriva da identificatori hardware e cambia quando un provid
 | `repository_mismatch` | Fallisce; aggiorna le licenze esplicitamente con `rdc plan refresh` |
 | `identity_mismatch` | Fallisce; il repository non corrisponde alla licenza installata, per esempio un file copiato da un altro datastore |
 | `invalid_signature`, `sequence_regression` | Fallisce come problema di integrità |
-| `cert_expired` | Fallisce su crescita e trasferimento dei backup, mentre `repo up` e l'avvio automatico continuano a funzionare. Rinnova il certificato di delega |
+| `cert_expired` | Ogni operazione dei livelli Provisioning e Full fallisce, mentre `repo up` e l'avvio automatico continuano a funzionare. Rinnova il certificato di delega |
 | `cert_invalid` | Fallisce; riemetti il certificato dopo aver corretto il limite violato |
 
 Un caso che fallisce non consuma chiamate di aggiornamento o emissione dell'account.

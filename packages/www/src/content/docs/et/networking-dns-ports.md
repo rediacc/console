@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: et
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -77,10 +77,9 @@ Need sisendpunktid on olemas ilma lipuga `--tcp-ports`. IPv4 sisendpunktid vajav
 | Port | Kasutus |
 |---|---|
 | 80, 443 | HTTP (suunab HTTPS-ile) ja HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dünaamiline vahemik automaatseks eraldamiseks |
+
+Andmebaasi, vahemälu, sõnumivahendaja ja DNS-i porte nende hulgas ei ole. Registreeri need ülalkirjeldatud viisil.
 
 ## Seotud
 

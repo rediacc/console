@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: sk
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Čo ktorá operácia vyžaduje
@@ -40,7 +40,7 @@ Overovanie prebieha na stroji, takže príkazy na prevádzku nepotrebujú spojen
 
 ## Presun virtuálneho stroja
 
-ID stroja sa odvodzuje z identifikátorov hardvéru a zmení sa, keď poskytovateľ migruje virtuálny stroj. Licencia sa prijíma ešte 40 dní od chvíle, keď jej ID stroja prestane sedieť. Ďalšia aktualizácia ju naviaže na nové ID. Pri balíku poskytovanom bezplatne organizácii, ktorá nikdy neplatila, je táto dodatočná lehota 72 hodín. Repozitáre bežia ďalej bez akéhokoľvek ručného zásahu a počas týchto 40 dní sa presunutý stroj počíta ako ten istý stroj do [počtu strojov](/sk/docs/subscription-licensing-slots). Overíte to príkazom `rdc machine status <machine> --system --licenses`.
+ID stroja sa odvodzuje z identifikátorov hardvéru a zmení sa, keď poskytovateľ migruje virtuálny stroj. Licencia sa prijíma 40 dní odo dňa, keď bola vydaná, aj keď ID stroja už nesedí. Aktualizácia v tomto čase ju naviaže na nové ID. Pri balíku poskytovanom bezplatne organizácii, ktorá nikdy neplatila, je táto dodatočná lehota 72 hodín. V tomto čase bežia repozitáre ďalej bez akéhokoľvek ručného zásahu a po aktualizácii sa presunutý stroj počíta ako ten istý stroj do [počtu strojov](/sk/docs/subscription-licensing-slots). Overíte to príkazom `rdc machine status <machine> --system --licenses`.
 
 ## Náprava po chybách
 
@@ -52,7 +52,7 @@ ID stroja sa odvodzuje z identifikátorov hardvéru a zmení sa, keď poskytovat
 | `repository_mismatch` | Zlyhá; aktualizujte licencie výslovne príkazom `rdc plan refresh` |
 | `identity_mismatch` | Zlyhá; repozitár nezodpovedá nainštalovanej licencii, napríklad ide o súbor skopírovaný z iného dátového úložiska |
 | `invalid_signature`, `sequence_regression` | Zlyhá ako problém s integritou |
-| `cert_expired` | Zlyhá pri raste a prenose záloh, `repo up` a automatické spustenie fungujú ďalej. Predĺžte platnosť delegačného certifikátu |
+| `cert_expired` | Zlyhá každá operácia na úrovniach Vytváranie a Plná, `repo up` a automatické spustenie fungujú ďalej. Predĺžte platnosť delegačného certifikátu |
 | `cert_invalid` | Zlyhá; po odstránení porušeného limitu nechajte certifikát vydať znova |
 
 Neúspešné prípady nespotrebúvajú volania účtu na aktualizáciu ani vydanie licencie.

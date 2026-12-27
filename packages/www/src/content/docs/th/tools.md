@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: th
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # เครื่องมือ
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 คำสั่งนี้ค้นหา VS Code เขียนการตั้งค่า SSH และเปิดหน้าต่าง Remote SSH ที่พาธของรีโพซิทอรี คำสั่งที่เกี่ยวข้อง:
 
-`rdc vscode list` แสดงการเชื่อมต่อที่สร้างไว้ `rdc vscode cleanup` ลบการเชื่อมต่อเหล่านั้น (`--all` สำหรับทั้งหมด) และ `rdc vscode check` ตรวจ VS Code และส่วนขยาย
+`rdc vscode list` แสดงการเชื่อมต่อที่สร้างไว้ `rdc vscode cleanup --all` ลบทั้งหมด ส่วน `-c <name>` ลบหนึ่งรายการ และ `rdc vscode check` ตรวจ VS Code และส่วนขยาย
 
 ### VS Code ในเบราว์เซอร์
 

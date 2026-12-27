@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: da
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Organisationssikkerhed
@@ -107,7 +107,7 @@ Fem sikkerhedsmails er valgfrie for hver bruger: login fra en ny enhed, godkendt
 
 ## Sikkerhedsniveauer
 
-Kortet Sikkerhedsniveau tilbyder tre forudindstillinger. Standard er det, en organisation har, før den ændrer noget. Skærpet og Streng fastsætter hver et strengere minimum for indstillingerne nedenfor. Værdierne vises, som compliance-eksporten skriver dem: `off` er ingen grænse, `none` er en tom liste, og `≤ 60` er et loft i minutter.
+Kortet Sikkerhedsniveau tilbyder tre forudindstillinger. Standard er det, en organisation har, før den ændrer noget, bortset fra respitten for tofaktorgodkendelse, som begynder ved 14 dage. Skærpet og Streng fastsætter hver et strengere minimum for indstillingerne nedenfor. Værdierne vises, som compliance-eksporten skriver dem: `off` er ingen grænse, `none` er en tom liste, og `≤ 60` er et loft i minutter.
 
 | Indstilling | Nøgle i eksporten | Standard | Skærpet | Streng |
 |---|---|---|---|---|

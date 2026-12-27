@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: th
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS และพอร์ต
@@ -76,10 +76,9 @@ entrypoint เหล่านี้มีอยู่โดยไม่ต้อ
 | พอร์ต | การใช้งาน |
 |---|---|
 | 80, 443 | HTTP (เปลี่ยนเส้นทางไป HTTPS) และ HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | ช่วงพอร์ตแบบไดนามิกสำหรับจัดสรรอัตโนมัติ |
+
+พอร์ตของฐานข้อมูล แคช โบรกเกอร์ และ DNS ไม่รวมอยู่ในรายการนี้ ให้ลงทะเบียนตามวิธีที่อธิบายไว้ด้านบน
 
 ## ที่เกี่ยวข้อง
 

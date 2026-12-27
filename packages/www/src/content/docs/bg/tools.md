@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: bg
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Инструменти
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 Командата намира VS Code, записва SSH конфигурацията и отваря Remote SSH прозорец с пътя на хранилището. Свързани команди:
 
-`rdc vscode list` показва връзките, които е създала, `rdc vscode cleanup` ги премахва (`--all` за всички), а `rdc vscode check` проверява VS Code и разширението.
+`rdc vscode list` показва връзките, които е създала, `rdc vscode cleanup --all` ги премахва всички, `-c <name>` премахва една, а `rdc vscode check` проверява VS Code и разширението.
 
 ### VS Code в браузъра
 

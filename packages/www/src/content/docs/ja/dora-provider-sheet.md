@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: ja
-sourceHash: "46dbdb48d765464a"
-sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
+sourceHash: "40ea00ca551262d6"
+sourceCommit: "e10abafe8ca38dbd2ad1e25f6a0b2b3067f0cc99"
 ---
 
 このシートは、[規則（EU）2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)の対象となる金融機関が、ICTサードパーティサービスプロバイダーについて情報登録簿（実施規則（EU）2024/2956、テンプレートB_02.02、B_05.01、B_05.02）に通常転記する項目をまとめたものです。記載しているのは、Rediaccが現時点で提供している内容です。サービスの分類、重要度の評価、登録簿そのものは、金融機関側の責任です。規制との対応関係については、[NIS2とDORA](/ja/docs/legal-nis2-dora)をご覧ください。

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: fi
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Compose-tiedostojen siirtäminen
@@ -69,7 +69,7 @@ Palvelun osoite on saatavilla myös muuttujana `{SERVICE}_IP`: palvelun nimi iso
 
 ## Estetyt asetukset
 
-`privileged: true`, `pid: host`, `ipc: host` ja isännän bind-liitokset järjestelmäpolkuihin hylätään. Älä aseta muita `rediacc.*`-labeleita kuin yllä olevat porttien labelit, koska muut lisätään automaattisesti.
+`privileged: true`, `pid: host`, `ipc: host` ja isännän bind-liitokset järjestelmäpolkuihin hylätään. Älä aseta labeleita, jotka `renet compose` lisää, kuten `rediacc.service_ip`. Käsin asetettavat labelit on lueteltu sivulla [Reitityslabelit](/fi/docs/networking-labels).
 
 ## Tarkista tulos
 

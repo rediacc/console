@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: cs
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Co která operace potřebuje
@@ -40,7 +40,7 @@ Ověření probíhá na stroji, takže běžící příkazy nepotřebují spojen
 
 ## Přesun virtuálního stroje
 
-ID stroje se odvozuje z identifikátorů hardwaru a změní se, když poskytovatel virtuální stroj přemigruje. Licence je přijímána ještě 40 dní poté, co ID stroje přestane souhlasit, a další obnovení ji sváže s novým ID. U tarifu poskytovaného bezplatně organizaci, která nikdy neplatila, je tato lhůta 72 hodin. Repozitáře běží dál bez ručního zásahu a během těchto 40 dnů se přesunutý stroj pro [počet strojů](/cs/docs/subscription-licensing-slots) počítá jako tentýž stroj. Zkontrolujete to pomocí `rdc machine status <machine> --system --licenses`.
+ID stroje se odvozuje z identifikátorů hardwaru a změní se, když poskytovatel virtuální stroj přemigruje. Licence je přijímána 40 dní ode dne vydání, i když ID stroje už nesouhlasí. Obnovení v této době ji sváže s novým ID. U tarifu poskytovaného bezplatně organizaci, která nikdy neplatila, je tato lhůta 72 hodin. V této době běží repozitáře dál bez ručního zásahu a po obnovení se přesunutý stroj pro [počet strojů](/cs/docs/subscription-licensing-slots) počítá jako tentýž stroj. Zkontrolujete to pomocí `rdc machine status <machine> --system --licenses`.
 
 ## Zotavení z chyb
 
@@ -52,7 +52,7 @@ ID stroje se odvozuje z identifikátorů hardwaru a změní se, když poskytovat
 | `repository_mismatch` | Selže; obnovte licence výslovně pomocí `rdc plan refresh` |
 | `identity_mismatch` | Selže; repozitář neodpovídá nainstalované licenci, například u souboru zkopírovaného z jiného datového úložiště |
 | `invalid_signature`, `sequence_regression` | Selže jako problém integrity |
-| `cert_expired` | Selže při zvětšování a přenosu záloh, zatímco `repo up` a automatické spouštění fungují dál. Prodlužte delegační certifikát |
+| `cert_expired` | Selže každá operace úrovní Provisioning a Full, zatímco `repo up` a automatické spouštění fungují dál. Prodlužte delegační certifikát |
 | `cert_invalid` | Selže; po nápravě porušeného limitu nechte certifikát vydat znovu |
 
 Neúspěšné případy neubírají účtu volání pro obnovení ani vydání licencí.

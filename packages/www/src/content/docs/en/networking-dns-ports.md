@@ -75,10 +75,9 @@ These entrypoints exist without `--tcp-ports`. IPv4 entrypoints need `--public-i
 | Port | Use |
 |---|---|
 | 80, 443 | HTTP (redirects to HTTPS) and HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dynamic range for automatic allocation |
+
+Database, cache, broker and DNS ports are not among them. Register them as described above.
 
 ## Related
 

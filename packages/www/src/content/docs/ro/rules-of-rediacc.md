@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: ro
-sourceHash: "e3b4178b202f7519"
-sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
+sourceHash: "a83184c2754f2325"
+sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
 # Regulile Rediacc
@@ -47,7 +47,7 @@ down() {
 
 - **Folosiți `renet compose`, niciodată `docker compose`.** Este comanda agentului Rediacc de pe sistem și aplică izolarea rețelei, rețeaua gazdei, adrese pentru fiecare serviciu și etichetele serviciilor.
 - **Nu setați `network_mode`.** Rețeaua gazdei este impusă fiecărui serviciu.
-- **Nu setați etichete `rediacc.*`** în afară de etichetele de porturi de mai jos. Restul sunt adăugate automat.
+- **Nu setați etichetele pe care le injectează `renet compose`**, cum ar fi `rediacc.service_ip`. Etichetele care se setează manual sunt enumerate la [Etichete de rutare](/ro/docs/networking-labels).
 - **Maparile `ports:` sunt ignorate.** Adăugați `rediacc.service_port` pentru o rută HTTP (un serviciu fără ea nu primește niciuna) și `rediacc.tcp_ports` sau `rediacc.udp_ports` pentru a redirecționa alte porturi.
 - **Nu porniți servicii cu un simplu `docker run`.** Un astfel de container este șters când sistemul repornește sau când depozitul este oprit, împreună cu tot ce a scris în afara unui volum Docker. Serviciile Compose pe care le pornește `up()` sunt create din nou la următoarea pornire.
 - **Politicile de repornire sunt sigure.** Sunt gestionate automat, iar containerele oprite sunt recuperate.

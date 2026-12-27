@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: da
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Hvad hver handling kræver
@@ -40,7 +40,7 @@ Valideringen sker på maskinen, så du kan køre kommandoer uden forbindelse til
 
 ## Flytning af en VM
 
-Et maskin-id udledes af identifikatorer i hardwaren og ændrer sig, når en udbyder migrerer en VM. En licens accepteres stadig i 40 dage, efter at dens maskin-id ikke længere passer, og næste opdatering binder den til det nye id. På en plan, der stilles gratis til rådighed for en organisation, der aldrig har betalt, er denne frist 72 timer. Repositories bliver ved med at køre uden manuelle trin, og inden for de 40 dage tæller den flyttede maskine som den samme maskine i [antallet af maskiner](/da/docs/subscription-licensing-slots). Kontrollér med `rdc machine status <machine> --system --licenses`.
+Et maskin-id udledes af identifikatorer i hardwaren og ændrer sig, når en udbyder migrerer en VM. En licens accepteres i 40 dage fra den dag, den blev udstedt, også når maskin-id'et ikke længere passer. En opdatering inden for den tid binder den til det nye id. På en plan, der stilles gratis til rådighed for en organisation, der aldrig har betalt, er denne frist 72 timer. Inden for den tid bliver repositories ved med at køre uden manuelle trin, og efter opdateringen tæller den flyttede maskine som den samme maskine i [antallet af maskiner](/da/docs/subscription-licensing-slots). Kontrollér med `rdc machine status <machine> --system --licenses`.
 
 ## Udbedring af fejl
 
@@ -52,7 +52,7 @@ Et maskin-id udledes af identifikatorer i hardwaren og ændrer sig, når en udby
 | `repository_mismatch` | Mislykkes; opdater licenserne udtrykkeligt med `rdc plan refresh` |
 | `identity_mismatch` | Mislykkes; repositoryet passer ikke til den installerede licens, for eksempel en fil kopieret fra en anden datastore |
 | `invalid_signature`, `sequence_regression` | Mislykkes som et integritetsproblem |
-| `cert_expired` | Mislykkes ved udvidelse og overførsel af sikkerhedskopier, mens `repo up` og autostart bliver ved med at virke. Forny delegeringscertifikatet |
+| `cert_expired` | Alle handlinger på niveauerne Klargøring og Fuld mislykkes, mens `repo up` og autostart bliver ved med at virke. Forny delegeringscertifikatet |
 | `cert_invalid` | Mislykkes; udsted certifikatet igen, når den overtrådte grænse er bragt i orden |
 
 De mislykkede tilfælde bruger ingen af kontoens kald til opdatering eller udstedelse.

@@ -1,6 +1,6 @@
 ---
 title: Operazioni agentiche
-description: Finding, babysitter del team, chat automatiche, etichette dello stack e Share feedback nel portale web di Rediacc.
+description: Finding, babysitter del team, chat automatiche, etichette dello stack e Condividi un feedback nel portale web di Rediacc.
 category: Guides
 tags:
   - account
@@ -36,7 +36,7 @@ Il server conserva solo codici, gravità, stati e soggetti sottoposti a hash. I 
 I controlli girano nel browser di un membro del team che ha la console aperta e sbloccata, e senza un membro di questo tipo non viene eseguito nulla. Con un intervallo di 1 ora, un container fermato alle 09:10 apre una chat entro le 10:10. Solo una sessione sbloccata alla volta esegue i controlli.
 ## Chat automatiche
 
-Ogni finding aperto, nuovo o modificato, apre o aggiorna una chat, che inizia con un testo deterministico come il container, il codice di uscita e le ultime righe di log. Le chat automatiche sono condivise con il team ed elencate nella sezione **Automatico** della cronologia delle chat, sopra Pinned.
+Ogni finding aperto, nuovo o modificato, apre o aggiorna una chat, che inizia con un testo deterministico come il container, il codice di uscita e le ultime righe di log. Le chat automatiche sono condivise con il team ed elencate nella sezione **Automatiche** della cronologia delle chat, sopra Pinned.
 
 Una risposta è il clic di consenso che avvia il modello sul provider IA in uso. Per una correzione auto-safe, **Correggi** segna il finding come in corso di correzione per tutto il team e ne apre la chat. L'assistente ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda ([Chat dell'assistente](/it/docs/ai-console#assistant-chat)).
 
@@ -44,11 +44,11 @@ Una risposta è il clic di consenso che avvia il modello sul provider IA in uso.
 
 Le etichette dello stack indicano i componenti che un repository esegue, come nginx, postgres o php. Instradano gli avvisi di sicurezza al team giusto. Sono memorizzate in chiaro e provengono da un elenco fisso di componenti.
 
-1. Seleziona **Propose labels** su un repository. Una breve conversazione con l'agente legge i file compose, le immagini e i processi in esecuzione. Un'etichetta richiede come prova un processo in esecuzione, un livello dell'immagine o un pacchetto installato, e ognuna riporta una riga di tale prova.
+1. Seleziona **Proponi etichette** su un repository. Una breve conversazione con l'agente legge i file compose, le immagini e i processi in esecuzione. Un'etichetta richiede come prova un processo in esecuzione, un livello dell'immagine o un pacchetto installato, e ognuna riporta una riga di tale prova.
 2. Approva, modifica o rifiuta ogni etichetta. Prima di questo non viene salvato nulla.
 3. Oppure aggiungi e rimuovi i componenti dall'elenco a mano, senza l'agente.
 
-## Share Feedback
+## Condividi un feedback
 
 **Condividi un feedback** si trova nel menu con il segno più del campo di scrittura. Dopo un arresto anomalo dell'executor, un turno fallito o un errore di pagina, la chat mostra anche una scheda che lo propone, e non avviene alcuna chiamata al modello finché la scheda non viene cliccata. L'agente pone alcune domande, poi prepara una bozza di segnalazione con i dettagli sensibili rimossi. Non viene inviato nulla finché la bozza non è approvata.
 

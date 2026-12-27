@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "628424a327e13d55"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "72a446ccf3fef951"
+sourceCommit: "f9bb989b1824d9644c153dc6b7509a8920e4c4ed"
 ---
 
 # Sécurité de l'organisation
@@ -108,7 +108,7 @@ Cinq e-mails de sécurité sont facultatifs pour chaque utilisateur : connexion 
 
 ## Niveaux de sécurité
 
-La carte Niveau de sécurité propose trois préréglages. Standard correspond à ce qu'une organisation a avant tout changement ; Renforcé et Strict fixent chacun un seuil plus strict pour les paramètres ci-dessous. Les valeurs sont écrites comme dans l'export de conformité : `off` signifie aucune limite, `none` une liste vide, et `≤ 60` un plafond en minutes.
+La carte Niveau de sécurité propose trois préréglages. Standard correspond à ce qu'une organisation a avant tout changement, à l'exception du délai de grâce à deux facteurs, qui commence à 14 jours. Renforcé et Strict fixent chacun un seuil plus strict pour les paramètres ci-dessous. Les valeurs sont écrites comme dans l'export de conformité : `off` signifie aucune limite, `none` une liste vide, et `≤ 60` un plafond en minutes.
 
 | Paramètre | Clé d'export | Standard | Renforcé | Rigoureux |
 |---|---|---|---|---|

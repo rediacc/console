@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: lt
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Įrankiai
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 Komanda suranda VS Code, įrašo SSH konfigūraciją ir atveria Remote SSH langą saugyklos kelyje. Susijusios komandos:
 
-`rdc vscode list` parodo jos sukurtus ryšius, `rdc vscode cleanup` juos pašalina (`--all` visus), o `rdc vscode check` patikrina VS Code ir plėtinį.
+`rdc vscode list` parodo jos sukurtus ryšius, `rdc vscode cleanup --all` pašalina juos visus, o `-c <name>` pašalina vieną, ir `rdc vscode check` patikrina VS Code ir plėtinį.
 
 ### VS Code naršyklėje
 

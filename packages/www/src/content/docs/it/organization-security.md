@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "628424a327e13d55"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "72a446ccf3fef951"
+sourceCommit: "f9bb989b1824d9644c153dc6b7509a8920e4c4ed"
 ---
 
 # Sicurezza dell'organizzazione
@@ -108,7 +108,7 @@ Cinque email di sicurezza sono facoltative per ogni utente: accesso da un nuovo 
 
 ## Livelli di sicurezza
 
-La scheda Livello di sicurezza offre tre preimpostazioni. Standard è ciò che un'organizzazione ha prima di cambiare qualcosa; Rafforzato e Rigoroso fissano ciascuno una soglia più severa per le impostazioni qui sotto. I valori sono scritti come li scrive l'esportazione per la conformità: `off` significa nessun limite, `none` un elenco vuoto e `≤ 60` un tetto in minuti.
+La scheda Livello di sicurezza offre tre preimpostazioni. Standard è ciò che un'organizzazione ha prima di cambiare qualcosa, tranne che per il periodo di tolleranza dei due fattori, che parte da 14 giorni. Rafforzato e Rigoroso fissano ciascuno una soglia più severa per le impostazioni qui sotto. I valori sono scritti come li scrive l'esportazione per la conformità: `off` significa nessun limite, `none` un elenco vuoto e `≤ 60` un tetto in minuti.
 
 | Impostazione | Chiave di esportazione | Standard | Rafforzato | Rigoroso |
 |---|---|---|---|---|

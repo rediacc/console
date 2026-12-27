@@ -44,7 +44,7 @@ Balasan merupakan klik persetujuan yang menjalankan model pada penyedia AI yang 
 
 Label stack menamai komponen yang dijalankan sebuah repositori, seperti nginx, postgres, atau php. Label ini mengarahkan peringatan keamanan ke tim yang tepat. Label disimpan tanpa enkripsi dan berasal dari daftar komponen yang tetap.
 
-1. Pilih **Propose labels** (usulkan label) pada sebuah repositori. Percakapan agen yang singkat membaca file compose, image, dan proses yang sedang berjalan. Sebuah label memerlukan proses yang berjalan, lapisan image, atau paket terpasang sebagai bukti, dan setiap label membawa satu baris dari bukti itu.
+1. Pilih **Usulkan label** pada sebuah repositori. Percakapan agen yang singkat membaca file compose, image, dan proses yang sedang berjalan. Sebuah label memerlukan proses yang berjalan, lapisan image, atau paket terpasang sebagai bukti, dan setiap label membawa satu baris dari bukti itu.
 2. Setujui, edit, atau tolak setiap label. Tidak ada yang disimpan sebelum itu.
 3. Atau tambahkan dan hapus komponen dari daftar secara manual, tanpa agen.
 

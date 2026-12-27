@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: lt
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Ko reikia kiekvienai operacijai
@@ -40,7 +40,7 @@ Licencija tikrinama įrenginyje, todėl vykdant komandas ryšio su paskyrų serv
 
 ## Virtualiosios mašinos perkėlimas
 
-Įrenginio ID sudaromas iš aparatinės įrangos identifikatorių ir pasikeičia, kai tiekėjas perkelia virtualiąją mašiną. Licencija priimama dar 40 dienų po to, kai įrenginio ID nebesutampa, o kitas atnaujinimas ją susieja su nauju ID. Plano, nemokamai suteikto niekada nemokėjusiai organizacijai, atveju šis lengvatinis laikotarpis yra 72 valandos. Saugyklos veikia toliau be jokių rankinių veiksmų, o per tas 40 dienų perkeltas įrenginys skaičiuojant [įrenginių skaičių](/lt/docs/subscription-licensing-slots) laikomas tuo pačiu įrenginiu. Patikrinkite komanda `rdc machine status <machine> --system --licenses`.
+Įrenginio ID sudaromas iš aparatinės įrangos identifikatorių ir pasikeičia, kai tiekėjas perkelia virtualiąją mašiną. Licencija priimama 40 dienų nuo jos išdavimo dienos, net ir tada, kai įrenginio ID nebesutampa. Per šį laiką atlikus atnaujinimą, ji susiejama su nauju ID. Plano, nemokamai suteikto niekada nemokėjusiai organizacijai, atveju šis lengvatinis laikotarpis yra 72 valandos. Per šį laiką saugyklos veikia toliau be jokių rankinių veiksmų, o po atnaujinimo perkeltas įrenginys skaičiuojant [įrenginių skaičių](/lt/docs/subscription-licensing-slots) laikomas tuo pačiu įrenginiu. Patikrinkite komanda `rdc machine status <machine> --system --licenses`.
 
 ## Atsikūrimas po klaidų
 
@@ -52,7 +52,7 @@ Licencija tikrinama įrenginyje, todėl vykdant komandas ryšio su paskyrų serv
 | `repository_mismatch` | Nepavyksta; atnaujinkite licencijas rankiniu būdu komanda `rdc plan refresh` |
 | `identity_mismatch` | Nepavyksta; saugykla neatitinka įdiegtos licencijos, pavyzdžiui, failas nukopijuotas iš kitos duomenų talpyklos |
 | `invalid_signature`, `sequence_regression` | Nepavyksta: tai vientisumo problema |
-| `cert_expired` | Nepavyksta didinimas ir atsarginių kopijų perdavimas, o `repo up` ir automatinis paleidimas veikia toliau. Pratęskite delegavimo sertifikatą |
+| `cert_expired` | Nepavyksta visos Parengimo ir Viso lygių operacijos, o `repo up` ir automatinis paleidimas veikia toliau. Pratęskite delegavimo sertifikatą |
 | `cert_invalid` | Nepavyksta; pirmiausia ištaisykite ribos viršijimą, tada išduokite sertifikatą iš naujo |
 
 Nepavykstantys atvejai nenaudoja paskyros atnaujinimo ar išdavimo iškvietimų.

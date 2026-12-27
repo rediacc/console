@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: da
-sourceHash: "1863590d94209bbb"
+sourceHash: "fe35a02555e301f6"
 ---
 
 # Efterforskningsdata: opdagelse
 
-Registrering alene viser først, hvad der er sket, når nogen kigger efter. Opdagelsen gennemgår posterne, efterhånden som de kommer ind, så et repository, der begynder at flytte data ud, markeres, mens det sker. Hvert repository sammenlignes med sin egen historik, aldrig med en fast grænse for alle. På de konti, som Rediacc hoster, er opdagelsen planlagt og ikke tilgængelig endnu.
+Registrering alene viser først, hvad der er sket, når nogen kigger efter. Opdagelsen gennemgår posterne, efterhånden som de kommer ind, så et repository, der begynder at flytte data ud, markeres, mens det sker. Hvert repository sammenlignes med sin egen historik. På de konti, som Rediacc hoster, er opdagelsen planlagt og ikke tilgængelig endnu.
 
 ## Udløseren ved pludselige stigninger
 

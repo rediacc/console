@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: zh
-sourceHash: "46dbdb48d765464a"
-sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
+sourceHash: "40ea00ca551262d6"
+sourceCommit: "e10abafe8ca38dbd2ad1e25f6a0b2b3067f0cc99"
 ---
 
 受 [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) 约束的金融实体，通常会把 ICT 第三方服务提供商的相关信息填入其信息登记册（实施条例 (EU) 2024/2956，模板 B_02.02、B_05.01 和 B_05.02）。本表列出 Rediacc 目前实际提供的内容。服务分类、关键性评估和登记册本身仍由金融实体负责。监管要求的对应关系请参阅 [NIS2 与 DORA](/zh/docs/legal-nis2-dora)。

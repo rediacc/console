@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: sv
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Verktyg
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 Kommandot hittar VS Code, skriver SSH-konfigurationen och öppnar ett Remote SSH-fönster på repositoryts sökväg. Närliggande kommandon:
 
-`rdc vscode list` visar anslutningarna det har skapat, `rdc vscode cleanup` tar bort dem (`--all` för alla) och `rdc vscode check` verifierar VS Code och tillägget.
+`rdc vscode list` visar anslutningarna det har skapat, `rdc vscode cleanup --all` tar bort alla, `-c <name>` tar bort en och `rdc vscode check` verifierar VS Code och tillägget.
 
 ### VS Code i webbläsaren
 

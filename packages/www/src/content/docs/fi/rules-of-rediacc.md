@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: fi
-sourceHash: "e3b4178b202f7519"
-sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
+sourceHash: "a83184c2754f2325"
+sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
 # Rediaccin säännöt
@@ -47,7 +47,7 @@ down() {
 
 - **Käytä `renet compose` -komentoa, älä koskaan `docker compose` -komentoa.** Se on koneen Rediacc-agentin komento, ja se ottaa käyttöön verkkoeristyksen, isäntäverkon, palvelukohtaiset osoitteet ja palvelujen labelit.
 - **Älä aseta `network_mode`-asetusta.** Isäntäverkko pakotetaan jokaiselle palvelulle.
-- **Älä aseta `rediacc.*`-labeleita**, paitsi alla mainitut porttien labelit. Muut lisätään automaattisesti.
+- **Älä aseta labeleita, jotka `renet compose` lisää**, kuten `rediacc.service_ip`. Käsin asetettavat labelit on lueteltu sivulla [Reitityslabelit](/fi/docs/networking-labels).
 - **`ports:`-määritykset jätetään huomiotta.** Lisää `rediacc.service_port` HTTP-reittiä varten (ilman sitä palvelu ei saa reittiä) ja `rediacc.tcp_ports` tai `rediacc.udp_ports` muiden porttien välittämiseen.
 - **Älä käynnistä palveluita pelkällä `docker run` -komennolla.** Tällainen kontti poistetaan, kun kone käynnistetään uudelleen tai säilö pysäytetään, samoin kaikki, mitä se on kirjoittanut Docker-taltion ulkopuolelle. `up()`-funktion käynnistämät Compose-palvelut luodaan uudelleen seuraavassa käynnistyksessä.
 - **Uudelleenkäynnistyskäytännöt ovat turvallisia.** Niitä hallitaan automaattisesti, ja pysähtyneet kontit palautetaan käyntiin.

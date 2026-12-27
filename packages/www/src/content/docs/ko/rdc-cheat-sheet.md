@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ko
-sourceHash: "680d4ae26532d270"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "a879d724d359c84f"
+sourceCommit: "e8850853d145668378f1c90f99f6129babdc4219"
 ---
 
 # RDC CLI 치트 시트
@@ -51,10 +51,9 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 | 명령 | 설명 |
 |---------|-------------|
 | `rdc repo secret set <repo> --key <KEY> --value - --current ""` | 시크릿 생성. 값은 표준 입력에서 읽음. `--mode env\|file`로 전달 방식 선택 |
-| `rdc repo secret unset <repo> --key <KEY> --current -` | 시크릿 제거. 표준 입력으로 전달한 해당 값이 증명이 됨. 그다음 새 값을 설정하세요. `--rotate-secret`은 확인을 건너뛰며 감사됨 |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | 시크릿 삭제. 표준 입력으로 전달한 해당 값이 증명이 됨. 값을 바꾸려면 시크릿을 삭제한 다음 새 값을 설정하세요. `--rotate-secret`은 확인을 건너뛰며 감사됨 |
 | `rdc repo secret list <repo>` | 이름과 전달 모드 |
 | `rdc repo secret get <repo> --key <KEY>` | 다이제스트와 모드 |
-| `rdc repo secret unset <repo> --key <KEY> --current -` | 시크릿 삭제 |
 
 ## 머신
 

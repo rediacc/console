@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: nl
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Wat elke bewerking nodig heeft
@@ -40,7 +40,7 @@ De validatie gebeurt op de machine, dus opdrachten uitvoeren vereist geen verbin
 
 ## Een VM verplaatsen
 
-Een machine-id wordt afgeleid van hardware-identificaties en verandert wanneer een provider een VM migreert. Een licentie wordt nog 40 dagen geaccepteerd nadat het machine-id niet meer overeenkomt, en de volgende vernieuwing koppelt haar aan het nieuwe id. Bij een abonnement dat kosteloos wordt verstrekt aan een organisatie die nog nooit heeft betaald, is die respijtperiode 72 uur. Repository's blijven draaien zonder handmatige stap, en binnen die 40 dagen telt de verplaatste machine als dezelfde machine voor het [aantal machines](/nl/docs/subscription-licensing-slots). Controleer dit met `rdc machine status <machine> --system --licenses`.
+Een machine-id wordt afgeleid van hardware-identificaties en verandert wanneer een provider een VM migreert. Een licentie wordt geaccepteerd tot 40 dagen na de dag waarop ze is uitgegeven, ook als het machine-id niet meer overeenkomt. Een vernieuwing binnen die termijn koppelt haar aan het nieuwe id. Bij een abonnement dat kosteloos wordt verstrekt aan een organisatie die nog nooit heeft betaald, is die respijtperiode 72 uur. Binnen die termijn blijven repository's draaien zonder handmatige stap, en na de vernieuwing telt de verplaatste machine als dezelfde machine voor het [aantal machines](/nl/docs/subscription-licensing-slots). Controleer dit met `rdc machine status <machine> --system --licenses`.
 
 ## Herstellen van fouten
 
@@ -52,7 +52,7 @@ Een machine-id wordt afgeleid van hardware-identificaties en verandert wanneer e
 | `repository_mismatch` | Mislukt; vernieuw de licenties expliciet met `rdc plan refresh` |
 | `identity_mismatch` | Mislukt; de repository komt niet overeen met de geïnstalleerde licentie, bijvoorbeeld een bestand dat uit een andere datastore is gekopieerd |
 | `invalid_signature`, `sequence_regression` | Mislukt als integriteitsprobleem |
-| `cert_expired` | Mislukt bij groei en back-upoverdracht, terwijl `repo up` en autostart blijven werken. Verleng het delegatiecertificaat |
+| `cert_expired` | Elke bewerking van de niveaus Provisioning en Full mislukt, terwijl `repo up` en autostart blijven werken. Verleng het delegatiecertificaat |
 | `cert_invalid` | Mislukt; geef het certificaat opnieuw uit nadat u de overschreden limiet heeft opgelost |
 
 Mislukte gevallen tellen niet mee voor de vernieuwingen of uitgiften van het account.

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ja
-sourceHash: "b0b74e40330a4376"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "c83e1490d45712ec"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Composeファイルの移行
@@ -70,7 +70,7 @@ services:
 
 ## ブロックされる設定
 
-`privileged: true`、`pid: host`、`ipc: host`、システムパスへのホストのバインドマウントは、拒否されます。上記のポートのラベル以外の`rediacc.*`ラベルは、残りが自動的に注入されるため、設定しないでください。
+`privileged: true`、`pid: host`、`ipc: host`、システムパスへのホストのバインドマウントは、拒否されます。`rediacc.service_ip`のように`renet compose`が注入するラベルは、設定しないでください。手作業で設定するラベルは、[ルーティングラベル](/ja/docs/networking-labels)に一覧があります。
 
 ## 結果を確認する
 

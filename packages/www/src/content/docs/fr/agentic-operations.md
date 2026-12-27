@@ -36,7 +36,7 @@ Le serveur ne détient que les codes, les gravités, les états et des sujets ha
 Les vérifications s'exécutent dans le navigateur d'un membre de l'équipe qui a la console ouverte et déverrouillée, et rien ne s'exécute sans un tel membre. Avec un intervalle de 1 heure, un conteneur arrêté à 09:10 ouvre une conversation avant 10:10. Une seule session déverrouillée exécute les vérifications à la fois.
 ## Conversations automatisées
 
-Chaque constat ouvert, nouveau ou modifié, ouvre ou met à jour une conversation, qui commence par un texte déterministe indiquant par exemple le conteneur, le code de sortie et les dernières lignes de journal. Les conversations automatisées sont partagées avec l'équipe et listées dans la section **Automatisées** de l'historique des conversations, au-dessus des conversations épinglées.
+Chaque constat ouvert, nouveau ou modifié, ouvre ou met à jour une conversation, qui commence par un texte déterministe indiquant par exemple le conteneur, le code de sortie et les dernières lignes de journal. Les conversations automatisées sont partagées avec l'équipe et listées dans la section **Automatiques** de l'historique des conversations, au-dessus des conversations épinglées.
 
 Une réponse est le clic de consentement qui lance le modèle chez le fournisseur d'IA utilisé. Pour une correction sûre en automatique, **Corriger** marque le constat comme en cours de correction pour toute l'équipe et ouvre sa conversation. L'assistant vous demande votre accord avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question ([Assistant Chat](/fr/docs/ai-console#assistant-chat)).
 

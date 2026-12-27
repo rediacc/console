@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: tr
-sourceHash: "ed4f3cb2dd242aa0"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "968cd9b127ce6f47"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Araçlar
@@ -82,7 +82,7 @@ rdc vscode connect my-app
 
 Komut VS Code'u bulur, SSH yapılandırmasını yazar ve depo yolunda bir Remote SSH penceresi açar. İlgili komutlar:
 
-`rdc vscode list` oluşturduğu bağlantıları gösterir, `rdc vscode cleanup` onları kaldırır (hepsi için `--all`) ve `rdc vscode check` VS Code'u ve uzantıyı doğrular.
+`rdc vscode list` oluşturduğu bağlantıları gösterir, `rdc vscode cleanup --all` hepsini kaldırır, `-c <name>` ise tek bir bağlantıyı kaldırır ve `rdc vscode check` VS Code'u ve uzantıyı doğrular.
 
 ### Tarayıcıda VS Code
 

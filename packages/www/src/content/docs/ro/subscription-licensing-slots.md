@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: ro
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Sisteme și clustere
@@ -18,7 +18,7 @@ O licență acoperă până la 5 sisteme care rulează aplicațiile clientului, 
 
 - Un sistem se numără din a opta zi după prima lui licență de aplicație, atât timp cât o aplicație de pe el are o licență a cărei dată de reînnoire nu a trecut.
 - Sunt posibile în același timp atâtea sisteme noi câte acoperă planul și niciodată mai mult de 100, dacă în comandă nu se prevede altfel. Lucrările noi pe încă unul sunt refuzate și nu se creează nimic. Restaurarea propriilor date ale clientului funcționează totuși acolo; dacă aveți un `rdc` mai vechi, actualizați-l mai întâi.
-- Un sistem este numărat după identitatea hardware și de sistem. Un sistem mutat pe hardware nou rămâne același sistem timp de 40 de zile sau 72 de ore într-un plan gratuit care nu a plătit niciodată. Un sistem reinstalat este un sistem nou.
+- Un sistem este numărat după identitatea hardware și de sistem. Un sistem mutat pe hardware nou rămâne același sistem dacă licența lui este reîmprospătată în cel mult 40 de zile de la emiterea ei sau în cel mult 72 de ore într-un plan gratuit care nu a plătit niciodată. Un sistem reinstalat este un sistem nou.
 - Un sistem care doar stochează o copie trimisă, niciodată pornită, nu se numără.
 
 | Plan | Sisteme acoperite | Sisteme noi în același timp |

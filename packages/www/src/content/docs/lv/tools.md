@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: lv
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Rīki
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 Komanda atrod VS Code, ieraksta SSH konfigurāciju un atver Remote SSH logu repozitorija ceļā. Saistītās komandas:
 
-`rdc vscode list` parāda tās izveidotos savienojumus, `rdc vscode cleanup` tos noņem (`--all` noņem visus), bet `rdc vscode check` pārbauda VS Code un paplašinājumu.
+`rdc vscode list` parāda tās izveidotos savienojumus, `rdc vscode cleanup --all` tos visus noņem, bet `-c <name>` noņem vienu, un `rdc vscode check` pārbauda VS Code un paplašinājumu.
 
 ### VS Code pārlūkā
 

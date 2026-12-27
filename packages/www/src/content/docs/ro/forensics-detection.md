@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: ro
-sourceHash: "1863590d94209bbb"
+sourceHash: "fe35a02555e301f6"
 ---
 
 # Analiza criminalistică: detectare
 
-Captura singură arată ce s-a întâmplat abia când cineva se uită. Detectarea examinează înregistrările pe măsură ce sosesc, astfel că un depozit care începe să trimită date în exterior este semnalat în timp ce se întâmplă. Fiecare depozit este comparat cu propriul istoric, niciodată cu un prag fix pentru toate. În conturile găzduite de Rediacc, detectarea este planificată și încă indisponibilă.
+Captura singură arată ce s-a întâmplat abia când cineva se uită. Detectarea examinează înregistrările pe măsură ce sosesc, astfel că un depozit care începe să trimită date în exterior este semnalat în timp ce se întâmplă. Fiecare depozit este comparat cu propriul istoric. În conturile găzduite de Rediacc, detectarea este planificată și încă indisponibilă.
 
 ## Declanșatorul la creșteri bruște
 

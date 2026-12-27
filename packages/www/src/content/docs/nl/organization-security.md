@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: nl
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Organisatiebeveiliging
@@ -118,7 +118,7 @@ Vijf beveiligingsmails zijn voor elke gebruiker optioneel: inloggen op een nieuw
 ## Beveiligingsniveaus
 <!-- proof: levels-registry -->
 
-De kaart Beveiligingsniveau biedt drie voorinstellingen. Standaard is wat een organisatie heeft voordat ze iets wijzigt; Versterkt en Streng leggen elk een strengere ondergrens vast voor de instellingen hieronder. De waarden staan zoals de compliance-export ze schrijft: `off` is geen limiet, `none` is een lege lijst en `≤ 60` is een maximum in minuten.
+De kaart Beveiligingsniveau biedt drie voorinstellingen. Standaard is wat een organisatie heeft voordat ze iets wijzigt, behalve de respijtperiode voor tweefactor, die begint bij 14 dagen. Versterkt en Streng leggen elk een strengere ondergrens vast voor de instellingen hieronder. De waarden staan zoals de compliance-export ze schrijft: `off` is geen limiet, `none` is een lege lijst en `≤ 60` is een maximum in minuten.
 
 | Instelling | Exportsleutel | Standaard | Versterkt | Streng |
 |---|---|---|---|---|

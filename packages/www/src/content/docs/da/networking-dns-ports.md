@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: da
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS og porte
@@ -76,10 +76,9 @@ Disse indgangspunkter findes uden `--tcp-ports`. IPv4-indgangspunkter kræver `-
 | Port | Brug |
 |---|---|
 | 80, 443 | HTTP (omdirigerer til HTTPS) og HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dynamisk område til automatisk tildeling |
+
+Porte til databaser, cache, brokere og DNS er ikke blandt dem. Registrer dem som beskrevet ovenfor.
 
 ## Relateret
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.2
 language: ja
-sourceHash: "ac7a6def364a92ab"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "2aae94fb62c6febe"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # 各操作に必要なもの
@@ -41,7 +41,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## VMの移動
 
-マシンIDは、ハードウェアの識別子から導出され、プロバイダーがVMを移行すると変わります。ライセンスは、マシンIDが一致しなくなってから40日間は、引き続き受け付けられ、次回の更新で、新しいIDに結び付けられます。一度も支払いをしていない組織の、無料で提供されるプランでは、この猶予は72時間です。リポジトリは、手動の操作なしで動作し続け、この40日間、移動したマシンは、[マシンの台数](/ja/docs/subscription-licensing-slots)では同じマシンとして数えられます。`rdc machine status <machine> --system --licenses`で確認します。
+マシンIDは、ハードウェアの識別子から導出され、プロバイダーがVMを移行すると変わります。ライセンスは、マシンIDが一致しなくなった場合でも、発行された日から40日間は受け付けられます。この期間内に更新すると、新しいIDに結び付けられます。一度も支払いをしていない組織の、無料で提供されるプランでは、この猶予は72時間です。この期間内は、リポジトリは手動の操作なしで動作し続けます。更新後、移動したマシンは、[マシンの台数](/ja/docs/subscription-licensing-slots)では同じマシンとして数えられます。`rdc machine status <machine> --system --licenses`で確認します。
 
 ## 失敗からの復旧
 
@@ -53,7 +53,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 | `repository_mismatch` | 失敗します。`rdc plan refresh`で、ライセンスを明示的に更新してください |
 | `identity_mismatch` | 失敗します。リポジトリが、インストール済みのライセンスと一致していません。たとえば、別のデータストアからコピーされたファイルです |
 | `invalid_signature`、`sequence_regression` | 完全性の問題として、失敗します |
-| `cert_expired` | 拡張とバックアップの転送では失敗しますが、`repo up`とautostartは動作し続けます。委任証明書を更新してください |
+| `cert_expired` | プロビジョニングとフルのレベルの操作はすべて失敗しますが、`repo up`とautostartは動作し続けます。委任証明書を更新してください |
 | `cert_invalid` | 失敗します。違反した上限を修正した後で、証明書を再発行してください |
 
 失敗したケースは、アカウントの更新や発行の呼び出しを消費しません。

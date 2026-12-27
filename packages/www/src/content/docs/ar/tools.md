@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: ar
-sourceHash: "ed4f3cb2dd242aa0"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "968cd9b127ce6f47"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # الأدوات
@@ -82,7 +82,7 @@ rdc vscode connect my-app
 
 يجد الأمر VS Code ويكتب إعداد SSH ويفتح نافذة Remote SSH على مسار المستودع. الأوامر المرتبطة:
 
-يعرض `rdc vscode list` الاتصالات التي أنشأها، ويزيلها `rdc vscode cleanup` (و`--all` لكل واحد)، ويتحقق `rdc vscode check` من VS Code والإضافة.
+يعرض `rdc vscode list` الاتصالات التي أنشأها، ويزيلها كلها `rdc vscode cleanup --all`، ويزيل `-c <name>` واحداً منها، ويتحقق `rdc vscode check` من VS Code والإضافة.
 
 ### VS Code في المتصفح
 

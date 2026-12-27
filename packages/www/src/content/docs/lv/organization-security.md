@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lv
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Organizācijas drošība
@@ -107,7 +107,7 @@ Pieci drošības e-pasti katram lietotājam ir pēc izvēles: pierakstīšanās 
 
 ## Drošības līmeņi
 
-Kartītē Drošības līmenis ir trīs sagataves. Standarta ir tas, kas organizācijai ir, pirms tā kaut ko maina; Pastiprināts un Stingrs katrs nosaka stingrāku minimumu tālāk minētajiem iestatījumiem. Vērtības parādītas tā, kā tās raksta atbilstības eksports: `off` nozīmē bez ierobežojuma, `none` ir tukšs saraksts, un `≤ 60` ir augšējā robeža minūtēs.
+Kartītē Drošības līmenis ir trīs sagataves. Standarta ir tas, kas organizācijai ir, pirms tā kaut ko maina, izņemot divu faktoru autentifikācijas labvēlības periodu, kas sākas ar 14 dienām. Pastiprināts un Stingrs katrs nosaka stingrāku minimumu tālāk minētajiem iestatījumiem. Vērtības parādītas tā, kā tās raksta atbilstības eksports: `off` nozīmē bez ierobežojuma, `none` ir tukšs saraksts, un `≤ 60` ir augšējā robeža minūtēs.
 
 | Iestatījums | Eksporta atslēga | Standarta | Pastiprināts | Stingrs |
 |---|---|---|---|---|

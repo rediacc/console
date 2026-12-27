@@ -8,8 +8,8 @@ subcategory: cli-tools
 order: 3
 cardGrid: true
 language: ar
-sourceHash: "680d4ae26532d270"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "a879d724d359c84f"
+sourceCommit: "e8850853d145668378f1c90f99f6129babdc4219"
 ---
 
 # ورقة مرجعية لـ RDC CLI
@@ -51,10 +51,9 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 | الأمر | الوصف |
 |---------|-------------|
 | `rdc repo secret set <repo> --key <KEY> --value - --current ""` | ينشئ سراً، بقيمة تُقرأ من stdin؛ ويختار `--mode env\|file` طريقة التسليم |
-| `rdc repo secret unset <repo> --key <KEY> --current -` | يزيل سراً، وتُقدَّم قيمته عبر stdin إثباتاً؛ وبعد ذلك عيّن القيمة الجديدة. ويتخطى `--rotate-secret` الفحص ويُدقَّق |
+| `rdc repo secret unset <repo> --key <KEY> --current -` | يحذف سراً، وتُقدَّم قيمته عبر stdin إثباتاً. ولتغيير قيمة، احذف السر ثم عيّن القيمة الجديدة. ويتخطى `--rotate-secret` الفحص ويُدقَّق |
 | `rdc repo secret list <repo>` | الأسماء وطرق التسليم |
 | `rdc repo secret get <repo> --key <KEY>` | التجزئة والطريقة |
-| `rdc repo secret unset <repo> --key <KEY> --current -` | يحذف سراً |
 
 ## الأجهزة
 

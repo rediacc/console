@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: pl
-sourceHash: "1863590d94209bbb"
+sourceHash: "fe35a02555e301f6"
 ---
 
 # Analiza śledcza: wykrywanie
 
-Samo przechwytywanie pokazuje, co się stało, dopiero gdy ktoś zajrzy. Wykrywanie analizuje zapisy w chwili ich napływania, więc repozytorium, które zaczyna wyprowadzać dane, zostaje oznaczone jeszcze w trakcie. Każde repozytorium jest porównywane z własną historią, nigdy ze stałym progiem wspólnym dla wszystkich. Na kontach hostowanych przez Rediacc wykrywanie jest planowane i nie jest jeszcze dostępne.
+Samo przechwytywanie pokazuje, co się stało, dopiero gdy ktoś zajrzy. Wykrywanie analizuje zapisy w chwili ich napływania, więc repozytorium, które zaczyna wyprowadzać dane, zostaje oznaczone jeszcze w trakcie. Każde repozytorium jest porównywane z własną historią. Na kontach hostowanych przez Rediacc wykrywanie jest planowane i nie jest jeszcze dostępne.
 
 ## Wyzwalacz skoku ruchu
 

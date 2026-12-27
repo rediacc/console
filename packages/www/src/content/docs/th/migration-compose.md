@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: th
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # การย้ายไฟล์ Compose
@@ -69,7 +69,7 @@ services:
 
 ## การตั้งค่าที่ถูกบล็อก
 
-`privileged: true`, `pid: host`, `ipc: host` และการ bind mount จากโฮสต์ไปยังพาธของระบบจะถูกปฏิเสธ อย่าตั้งเลเบล `rediacc.*` อื่นนอกจากเลเบลพอร์ตด้านบน เพราะเลเบลที่เหลือจะถูกใส่ให้อัตโนมัติ
+`privileged: true`, `pid: host`, `ipc: host` และการ bind mount จากโฮสต์ไปยังพาธของระบบจะถูกปฏิเสธ อย่าตั้งเลเบลที่ `renet compose` ใส่ให้ เช่น `rediacc.service_ip` เลเบลที่ต้องตั้งด้วยมือมีรายการอยู่ใน [เลเบลกำหนดเส้นทาง](/th/docs/networking-labels)
 
 ## ตรวจผลลัพธ์
 

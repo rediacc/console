@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: it
-sourceHash: "ed4f3cb2dd242aa0"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "968cd9b127ce6f47"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Strumenti
@@ -82,7 +82,7 @@ rdc vscode connect my-app
 
 Il comando trova VS Code, scrive la configurazione SSH e apre una finestra Remote SSH sul percorso del repository. Comandi correlati:
 
-`rdc vscode list` mostra le connessioni che ha creato, `rdc vscode cleanup` le rimuove (`--all` per ogni connessione) e `rdc vscode check` verifica VS Code e l'estensione.
+`rdc vscode list` mostra le connessioni che ha creato, `rdc vscode cleanup --all` le rimuove tutte e `-c <name>` ne rimuove una, mentre `rdc vscode check` verifica VS Code e l'estensione.
 
 ### VS Code nel browser
 

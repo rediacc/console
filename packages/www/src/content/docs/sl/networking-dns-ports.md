@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: sl
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS in vrata
@@ -76,10 +76,9 @@ Te vstopne točke obstajajo brez `--tcp-ports`. Vstopne točke IPv4 potrebujejo 
 | Vrata | Uporaba |
 |---|---|
 | 80, 443 | HTTP (preusmeri na HTTPS) in HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dinamično območje za samodejno dodeljevanje |
+
+Vrata za podatkovne zbirke, predpomnilnike, posrednike sporočil in DNS niso med njimi. Registrirajte jih, kot je opisano zgoraj.
 
 ## Povezane strani
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: lt
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Įrenginiai ir klasteriai
@@ -18,7 +18,7 @@ Viena licencija apima iki 5 įrenginių, kuriuose tuo pačiu metu veikia kliento
 
 - Įrenginys skaičiuojamas nuo aštuntos dienos po pirmos programos licencijos ir tol, kol jame esanti programa turi licenciją, kurios pratęsimo data dar nepraėjo.
 - Vienu metu galima turėti tiek naujų įrenginių, kiek apima planas, ir niekada daugiau nei 100, nebent užsakyme nurodyta kitaip. Naujas darbas dar viename atmetamas, ir niekas nesukuriama. Paties kliento duomenų atkūrimas ten vis tiek veikia; jei `rdc` senesnė, pirmiausia ją atnaujinkite.
-- Įrenginys skaičiuojamas pagal aparatinės įrangos ir sistemos tapatybę. Į naują aparatinę įrangą perkeltas įrenginys tuo pačiu laikomas 40 dienų, o nemokamame plane, už kurį niekada nemokėta, tik 72 valandas. Iš naujo įdiegta sistema yra naujas įrenginys.
+- Įrenginys skaičiuojamas pagal aparatinės įrangos ir sistemos tapatybę. Į naują aparatinę įrangą perkeltas įrenginys tuo pačiu laikomas tada, jei jo licencija atnaujinama per 40 dienų nuo jos išdavimo arba per 72 valandas nemokamame plane, už kurį niekada nemokėta. Iš naujo įdiegta sistema yra naujas įrenginys.
 - Įrenginys, kuriame tik laikoma nusiųsta (push) ir niekada nepaleista kopija, neskaičiuojamas.
 
 | Planas | Apimami įrenginiai | Nauji įrenginiai vienu metu |

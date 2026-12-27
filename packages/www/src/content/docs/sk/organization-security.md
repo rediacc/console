@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sk
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Zabezpečenie organizácie
@@ -96,7 +96,7 @@ Prázdny zoznam púšťa ľubovoľnú doménu a je predvolený. Súčasní člen
 Päť bezpečnostných e-mailov je pre každého používateľa voliteľných: prihlásenie z nového zariadenia, schválený kód zariadenia, vytvorený token API, zablokovanie po neúspešných prihláseniach a zrušená relácia. Organizácia môže ktorýkoľvek z nich urobiť povinným. Člen, ktorý sa odhlásil, povinný e-mail aj tak dostane a stránka Upozornenia zobrazí jeho prepínač uzamknutý s názvom organizácie, ktorá ho vyžaduje. Používateľ, ktorý nie je v takej organizácii, si zachováva vlastnú voľbu.
 
 ## Úrovne zabezpečenia
-Karta Úroveň zabezpečenia ponúka tri predvoľby. Štandardná je stav organizácie, ktorá ešte nič nezmenila; Posilnená a Prísna nastavujú pre nasledujúce nastavenia prísnejšiu minimálnu hranicu. Hodnoty sú uvedené tak, ako ich zapisuje export pre súlad s predpismi: `off` znamená bez limitu, `none` je prázdny zoznam a `≤ 60` je strop v minútach.
+Karta Úroveň zabezpečenia ponúka tri predvoľby. Štandardná je stav organizácie, ktorá ešte nič nezmenila, okrem dodatočnej lehoty pre dvojfaktorové overenie, ktorá začína na 14 dňoch. Posilnená a Prísna nastavujú pre nasledujúce nastavenia prísnejšiu minimálnu hranicu. Hodnoty sú uvedené tak, ako ich zapisuje export pre súlad s predpismi: `off` znamená bez limitu, `none` je prázdny zoznam a `≤ 60` je strop v minútach.
 
 | Nastavenie | Kľúč v exporte | Štandardná | Posilnená | Prísna |
 |---|---|---|---|---|

@@ -29,7 +29,7 @@ A license covers up to 5 machines that run the customer's apps, all at the same 
 
 - A machine counts from the eighth day after its first app license, for as long as an app on it has a license whose renewal date has not passed.
 - As many new machines are possible at once as the plan covers, and never more than 100 unless the order says otherwise. New work on one more is refused, and nothing is created. Restoring the customer's own data works there all the same; with an older `rdc`, update it first.
-- A machine is counted by its hardware and system identity. A machine moved to new hardware stays the same machine for 40 days, or 72 hours on a free plan that has never paid. A reinstalled system is a new machine.
+- A machine is counted by its hardware and system identity. A machine moved to new hardware stays the same machine if its license is refreshed within 40 days of its issue, or within 72 hours on a free plan that has never paid. A reinstalled system is a new machine.
 - A machine that only stores a pushed copy, never started, does not count.
 
 | Plan | Machines covered | New machines at once |

@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: zh
-sourceHash: "ed4f3cb2dd242aa0"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "968cd9b127ce6f47"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # 工具
@@ -82,7 +82,7 @@ rdc vscode connect my-app
 
 该命令会找到 VS Code，写入 SSH 配置，并在仓库路径处打开一个 Remote SSH 窗口。相关命令：
 
-`rdc vscode list` 显示它创建的连接，`rdc vscode cleanup` 移除它们（`--all` 移除全部），`rdc vscode check` 验证 VS Code 和扩展。
+`rdc vscode list` 显示它创建的连接，`rdc vscode cleanup --all` 移除全部连接，`-c <name>` 移除其中一个，`rdc vscode check` 验证 VS Code 和扩展。
 
 ### 浏览器中的 VS Code
 

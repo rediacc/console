@@ -37,7 +37,7 @@ Die Prüfungen laufen im Browser eines Teammitglieds, das die Konsole geöffnet 
 
 ## Automatisierte Chats
 
-Jedes neue oder geänderte offene Finding öffnet oder aktualisiert einen Chat, der mit deterministischem Text beginnt, etwa Container, Exit-Code und letzte Logzeilen. Automatisierte Chats werden mit dem Team geteilt und im Chatverlauf im Abschnitt **Automatisiert** über den angehefteten Chats aufgeführt.
+Jedes neue oder geänderte offene Finding öffnet oder aktualisiert einen Chat, der mit deterministischem Text beginnt, etwa Container, Exit-Code und letzte Logzeilen. Automatisierte Chats werden mit dem Team geteilt und im Chatverlauf im Abschnitt **Automatisch** über den angehefteten Chats aufgeführt.
 
 Eine Antwort ist der Zustimmungsklick, der das Modell beim jeweils genutzten KI-Anbieter startet. Bei einem Auto-safe-Fix markiert **Beheben** das Finding für das ganze Team als in Bearbeitung und öffnet seinen Chat. Der Assistent fragt Sie vor manchen Schritten, andere Schritte können ohne Frage laufen ([Assistant Chat](/de/docs/ai-console#assistant-chat)).
 
@@ -45,7 +45,7 @@ Eine Antwort ist der Zustimmungsklick, der das Modell beim jeweils genutzten KI-
 
 Stack-Labels benennen die Komponenten, die ein Repository betreibt, etwa nginx, postgres oder php. Sie leiten Sicherheitsmeldungen an das richtige Team. Sie werden unverschlüsselt gespeichert und stammen aus einer festen Liste von Komponenten.
 
-1. Wählen Sie bei einem Repository **Propose labels**. Ein kurzes Agentengespräch liest die Compose-Dateien, Images und laufenden Prozesse. Ein Label braucht als Beleg einen laufenden Prozess, eine Image-Schicht oder ein installiertes Paket, und jedes trägt eine Zeile davon.
+1. Wählen Sie bei einem Repository **Labels vorschlagen**. Ein kurzes Agentengespräch liest die Compose-Dateien, Images und laufenden Prozesse. Ein Label braucht als Beleg einen laufenden Prozess, eine Image-Schicht oder ein installiertes Paket, und jedes trägt eine Zeile davon.
 2. Genehmigen, bearbeiten oder verwerfen Sie jedes Label. Vorher wird nichts gespeichert.
 3. Oder fügen Sie Komponenten aus der Liste von Hand hinzu und entfernen sie, ohne den Agenten.
 

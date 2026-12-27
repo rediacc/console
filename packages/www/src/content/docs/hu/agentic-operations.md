@@ -44,7 +44,7 @@ A válasz az a hozzájáruló kattintás, amely elindítja a modellt a használa
 
 A stackcímkék megnevezik az adattárban futó összetevőket, például nginx, postgres vagy php. Ezek alapján jutnak a biztonsági riasztások a megfelelő csapathoz. Titkosítatlanul tárolódnak, és egy rögzített összetevőlistából származnak.
 
-1. Válassza ki a **Címkék javaslata** lehetőséget egy adattáron. Egy rövid ügynöki beszélgetés beolvassa a compose-fájlokat, a lemezképeket és a futó folyamatokat. Egy címkéhez bizonyíték kell: futó folyamat, lemezképréteg vagy telepített csomag, és mindegyik címke ebből egy sort tartalmaz.
+1. Válassza ki a **Címkék javaslása** lehetőséget egy adattáron. Egy rövid ügynöki beszélgetés beolvassa a compose-fájlokat, a lemezképeket és a futó folyamatokat. Egy címkéhez bizonyíték kell: futó folyamat, lemezképréteg vagy telepített csomag, és mindegyik címke ebből egy sort tartalmaz.
 2. Hagyja jóvá, szerkessze vagy utasítsa el az egyes címkéket. Addig semmi nem mentődik.
 3. Vagy az összetevőket kézzel is hozzáadhatja és eltávolíthatja a listából, az ügynök nélkül.
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: fi
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Mitä kukin toiminto vaatii
@@ -40,7 +40,7 @@ Tarkistus tehdään koneella, joten komentojen ajaminen ei vaadi yhteyttä tilip
 
 ## Virtuaalikoneen siirto
 
-Koneen tunnus johdetaan laitteiston tunnisteista, ja se muuttuu, kun palveluntarjoaja siirtää virtuaalikoneen. Lisenssi hyväksytään vielä 40 päivää sen jälkeen, kun sen koneen tunnus ei enää täsmää, ja seuraava päivitys sitoo sen uuteen tunnukseen. Maksutta annetussa paketissa organisaatiolle, joka ei ole koskaan maksanut, tämä siirtymäaika on 72 tuntia. Säilöt toimivat edelleen ilman käsin tehtäviä toimia, ja näiden 40 päivän aikana siirretty kone lasketaan [koneiden määrässä](/fi/docs/subscription-licensing-slots) samaksi koneeksi. Tarkista komennolla `rdc machine status <machine> --system --licenses`.
+Koneen tunnus johdetaan laitteiston tunnisteista, ja se muuttuu, kun palveluntarjoaja siirtää virtuaalikoneen. Lisenssi hyväksytään 40 päivää sen myöntämispäivästä, myös silloin, kun koneen tunnus ei enää täsmää. Tänä aikana tehty päivitys sitoo sen uuteen tunnukseen. Maksutta annetussa paketissa organisaatiolle, joka ei ole koskaan maksanut, tämä siirtymäaika on 72 tuntia. Tänä aikana säilöt toimivat edelleen ilman käsin tehtäviä toimia, ja päivityksen jälkeen siirretty kone lasketaan [koneiden määrässä](/fi/docs/subscription-licensing-slots) samaksi koneeksi. Tarkista komennolla `rdc machine status <machine> --system --licenses`.
 
 ## Toipuminen virheistä
 
@@ -52,7 +52,7 @@ Koneen tunnus johdetaan laitteiston tunnisteista, ja se muuttuu, kun palveluntar
 | `repository_mismatch` | Epäonnistuu; päivitä lisenssit erikseen komennolla `rdc plan refresh` |
 | `identity_mismatch` | Epäonnistuu; säilö ei vastaa asennettua lisenssiä, esimerkiksi toisesta tietovarastosta kopioitu tiedosto |
 | `invalid_signature`, `sequence_regression` | Epäonnistuu eheysongelmana |
-| `cert_expired` | Estää kasvattamisen ja varmuuskopioiden siirron, mutta `repo up` ja automaattikäynnistys toimivat edelleen. Delegointivarmenne on uusittava |
+| `cert_expired` | Kaikki tasojen Luonti ja Täysi toiminnot epäonnistuvat, mutta `repo up` ja automaattikäynnistys toimivat edelleen. Delegointivarmenne on uusittava |
 | `cert_invalid` | Epäonnistuu; myönnä varmenne uudelleen, kun ylitetty raja on korjattu |
 
 Epäonnistuvat tapaukset eivät kuluta tilin päivitys- tai myöntämiskutsuja.

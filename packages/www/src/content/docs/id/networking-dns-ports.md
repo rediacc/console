@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: id
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS dan Port
@@ -76,10 +76,9 @@ Entrypoint berikut tersedia tanpa `--tcp-ports`. Entrypoint IPv4 memerlukan `--p
 | Port | Kegunaan |
 |---|---|
 | 80, 443 | HTTP (dialihkan ke HTTPS) dan HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Rentang dinamis untuk alokasi otomatis |
+
+Port database, cache, broker, dan DNS tidak termasuk di antaranya. Daftarkan port tersebut seperti yang dijelaskan di atas.
 
 ## Terkait
 

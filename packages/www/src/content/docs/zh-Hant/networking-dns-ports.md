@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: zh-Hant
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS 與連接埠
@@ -76,10 +76,9 @@ server-1.example.com                A     203.0.113.50
 | 連接埠 | 用途 |
 |---|---|
 | 80, 443 | HTTP（重新導向到 HTTPS）與 HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB、PostgreSQL、Redis、MongoDB、Memcached |
-| 5672, 9092 | RabbitMQ、Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | 自動配置用的動態範圍 |
+
+資料庫、快取、訊息代理與 DNS 連接埠不在其中。請依上述方式註冊這些連接埠。
 
 ## 相關內容
 

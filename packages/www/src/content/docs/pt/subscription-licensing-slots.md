@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: pt
-sourceHash: "388cc2b77282ca84"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "fe45ab4fe73577b3"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Máquinas e clusters
@@ -19,7 +19,7 @@ Uma licença cobre até 5 máquinas que executam as aplicações do cliente, tod
 
 - Uma máquina conta a partir do oitavo dia após a sua primeira licença de aplicação, enquanto uma aplicação nela tiver uma licença cuja data de renovação não tenha passado.
 - Pode haver ao mesmo tempo tantas máquinas novas quantas o plano cobre, e nunca mais de 100, salvo indicação em contrário na encomenda. O trabalho novo em mais uma é recusado e nada é criado. Restaurar os dados do próprio cliente funciona lá na mesma; com um `rdc` antigo, é preciso atualizá-lo primeiro.
-- Uma máquina é reconhecida pela identidade do hardware e do sistema. Uma máquina movida para novo hardware continua a ser a mesma durante 40 dias, ou 72 horas num plano gratuito pelo qual nunca se pagou. Um sistema reinstalado é uma máquina nova.
+- Uma máquina é reconhecida pela identidade do hardware e do sistema. Uma máquina movida para novo hardware continua a ser a mesma se a sua licença for atualizada no prazo de 40 dias a contar da emissão, ou de 72 horas num plano gratuito pelo qual nunca se pagou. Um sistema reinstalado é uma máquina nova.
 - Uma máquina que só guarda uma cópia enviada e nunca iniciada não conta.
 
 | Plano | Máquinas cobertas | Máquinas novas de cada vez |

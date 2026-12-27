@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: ko
-sourceHash: "46dbdb48d765464a"
-sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
+sourceHash: "40ea00ca551262d6"
+sourceCommit: "e10abafe8ca38dbd2ad1e25f6a0b2b3067f0cc99"
 ---
 
 이 시트는 [규정(EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj)에 따른 금융 기관이 ICT 제3자 서비스 제공자에 관한 정보 등록부(시행 규정(EU) 2024/2956, 템플릿 B_02.02, B_05.01, B_05.02)에 보통 옮겨 적는 항목을 정리한 것입니다. 현재 Rediacc가 제공하는 내용을 담고 있습니다. 서비스 분류, 중요도 평가, 등록부 자체는 금융 기관의 몫입니다. 규제 매핑은 [NIS2와 DORA](/ko/docs/legal-nis2-dora)를 참고하세요.

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: et
-sourceHash: "b0b74e40330a4376"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "c83e1490d45712ec"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Compose-failide migreerimine
@@ -70,7 +70,7 @@ Teenuse aadress on saadaval ka kujul `{SERVICE}_IP`: teenuse nimi suurtähtedega
 
 ## Blokeeritud seaded
 
-`privileged: true`, `pid: host`, `ipc: host` ja hosti bind-haakimised süsteemiteedele lükatakse tagasi. Ära sea muid `rediacc.*` silte peale ülaltoodud portsiltide, sest ülejäänud süstitakse automaatselt.
+`privileged: true`, `pid: host`, `ipc: host` ja hosti bind-haakimised süsteemiteedele lükatakse tagasi. Ära sea silte, mida `renet compose` süstib, näiteks `rediacc.service_ip`. Käsitsi seatavad sildid on loetletud lehel [Marsruutimissildid](/et/docs/networking-labels).
 
 ## Tulemuse kontrollimine
 

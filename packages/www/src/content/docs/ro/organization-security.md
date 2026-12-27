@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ro
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Securitatea organizației
@@ -107,7 +107,7 @@ Cinci e-mailuri de securitate sunt opționale pentru fiecare utilizator: conecta
 
 ## Niveluri de securitate
 
-Cardul Nivel de securitate oferă trei presetări. Standard este ceea ce are o organizație înainte să schimbe ceva; Întărit și Strict stabilesc fiecare un prag minim mai sever pentru setările de mai jos. Valorile sunt scrise așa cum le scrie exportul de conformitate: `off` înseamnă fără limită, `none` este o listă goală, iar `≤ 60` este un plafon în minute.
+Cardul Nivel de securitate oferă trei presetări. Standard este ceea ce are o organizație înainte să schimbe ceva, cu excepția perioadei de grație pentru autentificarea cu doi factori, care pornește de la 14 zile. Întărit și Strict stabilesc fiecare un prag minim mai sever pentru setările de mai jos. Valorile sunt scrise așa cum le scrie exportul de conformitate: `off` înseamnă fără limită, `none` este o listă goală, iar `≤ 60` este un plafon în minute.
 
 | Setare | Cheie de export | Standard | Întărit | Strict |
 |---|---|---|---|---|

@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: zh-Hant
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # 工具
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 此指令會找到 VS Code、寫入 SSH 設定，並在儲存庫路徑開啟 Remote SSH 視窗。相關指令：
 
-`rdc vscode list` 顯示它建立的連線，`rdc vscode cleanup` 移除它們（`--all` 表示全部），`rdc vscode check` 驗證 VS Code 與擴充功能。
+`rdc vscode list` 顯示它建立的連線，`rdc vscode cleanup --all` 移除全部連線，`-c <name>` 移除其中一個，`rdc vscode check` 驗證 VS Code 與擴充功能。
 
 ### 在瀏覽器中使用 VS Code
 

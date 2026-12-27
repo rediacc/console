@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: id
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Mesin dan Klaster
@@ -18,7 +18,7 @@ Satu lisensi mencakup hingga 5 mesin yang menjalankan aplikasi pelanggan, semuan
 
 - Sebuah mesin dihitung mulai hari kedelapan setelah lisensi aplikasi pertamanya, selama ada aplikasi di mesin itu yang lisensinya belum melewati tanggal perpanjangan.
 - Mesin baru boleh ada sekaligus sebanyak jumlah yang dicakup paket, tetapi tidak pernah lebih dari 100 kecuali pesanan menyatakan lain. Pekerjaan baru pada satu mesin lagi ditolak, dan tidak ada yang dibuat. Pemulihan data milik pelanggan sendiri tetap berfungsi di sana; jika Anda memakai `rdc` versi lama, perbarui dulu.
-- Mesin dihitung berdasarkan identitas perangkat keras dan sistemnya. Mesin yang dipindahkan ke perangkat keras baru tetap dianggap mesin yang sama selama 40 hari, atau 72 jam pada paket gratis yang belum pernah membayar. Sistem yang diinstal ulang adalah mesin baru.
+- Mesin dihitung berdasarkan identitas perangkat keras dan sistemnya. Mesin yang dipindahkan ke perangkat keras baru tetap dianggap mesin yang sama jika lisensinya disegarkan dalam 40 hari sejak diterbitkan, atau dalam 72 jam pada paket gratis yang belum pernah membayar. Sistem yang diinstal ulang adalah mesin baru.
 - Mesin yang hanya menyimpan salinan hasil push, yang tidak pernah dijalankan, tidak dihitung.
 
 | Paket | Mesin yang dicakup | Mesin baru sekaligus |

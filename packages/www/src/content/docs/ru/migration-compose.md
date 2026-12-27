@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ru
-sourceHash: "b0b74e40330a4376"
-sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
+sourceHash: "c83e1490d45712ec"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Перенос файлов compose
@@ -70,7 +70,7 @@ services:
 
 ## Заблокированные параметры
 
-`privileged: true`, `pid: host`, `ipc: host` и монтирование системных путей хоста отклоняются. Не задавайте метки `rediacc.*`, кроме меток портов выше, поскольку остальные подставляются автоматически.
+`privileged: true`, `pid: host`, `ipc: host` и монтирование системных путей хоста отклоняются. Не задавайте метки, которые подставляет `renet compose`, например `rediacc.service_ip`. Метки, которые задаются вручную, перечислены в разделе [Метки маршрутизации](/ru/docs/networking-labels).
 
 ## Проверка результата
 

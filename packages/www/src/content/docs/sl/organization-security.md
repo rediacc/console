@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sl
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Varnost organizacije
@@ -107,7 +107,7 @@ Pet varnostnih e-sporočil je za vsakega uporabnika neobveznih: prijava z nove n
 
 ## Ravni varnosti
 
-Kartica Raven varnosti ponuja tri prednastavitve. Standardna je to, kar ima organizacija, preden karkoli spremeni; Utrjena in Stroga določata vsaka svojo, strožjo najnižjo zahtevo za spodnje nastavitve. Vrednosti so zapisane, kot jih zapiše izvoz za skladnost: `off` pomeni brez omejitve, `none` prazen seznam, `≤ 60` pa zgornjo mejo v minutah.
+Kartica Raven varnosti ponuja tri prednastavitve. Standardna je to, kar ima organizacija, preden karkoli spremeni, z izjemo odloga za dvofaktorsko preverjanje, ki se začne pri 14 dneh. Utrjena in Stroga določata vsaka svojo, strožjo najnižjo zahtevo za spodnje nastavitve. Vrednosti so zapisane, kot jih zapiše izvoz za skladnost: `off` pomeni brez omejitve, `none` prazen seznam, `≤ 60` pa zgornjo mejo v minutah.
 
 | Nastavitev | Ključ v izvozu | Standardna | Utrjena | Stroga |
 |---|---|---|---|---|

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: sk
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Stroje a klastre
@@ -18,7 +18,7 @@ Jedna licencia pokrýva až 5 strojov, na ktorých súčasne bežia aplikácie z
 
 - Stroj sa počíta od ôsmeho dňa po prvej licencii aplikácie, a to dovtedy, kým má niektorá aplikácia na ňom licenciu, ktorej termín predĺženia ešte neuplynul.
 - Naraz je možných toľko nových strojov, koľko pokrýva balík, a nikdy nie viac ako 100, ak objednávka neurčuje inak. Nová práca na ďalšom sa odmietne a nič sa nevytvorí. Obnovenie vlastných údajov zákazníka tam napriek tomu funguje; staršie `rdc` najprv aktualizujte.
-- Stroj sa počíta podľa identity hardvéru a systému. Stroj presunutý na nový hardvér zostáva tým istým strojom 40 dní, v bezplatnom balíku, za ktorý sa nikdy neplatilo, 72 hodín. Preinštalovaný systém je nový stroj.
+- Stroj sa počíta podľa identity hardvéru a systému. Stroj presunutý na nový hardvér zostáva tým istým strojom, ak sa jeho licencia aktualizuje do 40 dní od jej vydania, v bezplatnom balíku, za ktorý sa nikdy neplatilo, do 72 hodín. Preinštalovaný systém je nový stroj.
 - Stroj, na ktorom je len uložená odoslaná kópia a nikdy sa na ňom nespustila, sa nepočíta.
 
 | Balík | Pokryté stroje | Nové stroje naraz |

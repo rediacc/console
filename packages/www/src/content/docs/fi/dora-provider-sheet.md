@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: fi
-sourceHash: "46dbdb48d765464a"
+sourceHash: "40ea00ca551262d6"
 ---
 
 Tällä sivulla luetellaan, mitä [asetuksen (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) soveltamisalaan kuuluva finanssiyhteisö yleensä kopioi tietorekisteriinsä kolmantena osapuolena olevasta TVT-palveluntarjoajasta (täytäntöönpanoasetus (EU) 2024/2956, mallit B_02.02, B_05.01 ja B_05.02). Siinä kerrotaan, mitä Rediacc tarjoaa tällä hetkellä. Palvelun luokittelu, kriittisyyden arviointi ja itse rekisteri jäävät finanssiyhteisön vastuulle. Sääntelyn vastaavuudet löytyvät sivulta [NIS2 ja DORA](/fi/docs/legal-nis2-dora).

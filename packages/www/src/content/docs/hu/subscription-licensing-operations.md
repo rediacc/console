@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: hu
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Mi kell az egyes műveletekhez
@@ -40,7 +40,7 @@ Az ellenőrzés a gépen történik, ezért a parancsok futtatásához nem kell 
 
 ## Virtuális gép áthelyezése
 
-A gépazonosító a hardverazonosítókból származik, és megváltozik, amikor a szolgáltató áthelyez egy virtuális gépet. A licencet a rendszer még 40 napig elfogadja azután, hogy a gépazonosító már nem egyezik, a következő frissítés pedig az új azonosítóhoz köti. Ha a csomagot díjmentesen kapta egy olyan szervezet, amely még soha nem fizetett, ez a türelmi idő 72 óra. Az adattárak kézi lépés nélkül tovább futnak, és ezen a 40 napon belül az áthelyezett gép a [gépek száma](/hu/docs/subscription-licensing-slots) szempontjából ugyanannak a gépnek számít. Ellenőrzés: `rdc machine status <machine> --system --licenses`.
+A gépazonosító a hardverazonosítókból származik, és megváltozik, amikor a szolgáltató áthelyez egy virtuális gépet. A licencet a rendszer a kiadás napjától számított 40 napig elfogadja, akkor is, ha a gépazonosító már nem egyezik. Az ezen az időn belüli frissítés az új azonosítóhoz köti. Ha a csomagot díjmentesen kapta egy olyan szervezet, amely még soha nem fizetett, ez a türelmi idő 72 óra. Ezen az időn belül az adattárak kézi lépés nélkül tovább futnak, és a frissítés után az áthelyezett gép a [gépek száma](/hu/docs/subscription-licensing-slots) szempontjából ugyanannak a gépnek számít. Ellenőrzés: `rdc machine status <machine> --system --licenses`.
 
 ## Helyreállás a hibák után
 
@@ -52,7 +52,7 @@ A gépazonosító a hardverazonosítókból származik, és megváltozik, amikor
 | `repository_mismatch` | Sikertelen; frissítse külön a licenceket az `rdc plan refresh` paranccsal |
 | `identity_mismatch` | Sikertelen; az adattár nem egyezik a telepített licenccel, például másik datastore-ról másolt fájl esetén |
 | `invalid_signature`, `sequence_regression` | Sikertelen, sértetlenségi problémaként |
-| `cert_expired` | A növelés és a mentések átvitele sikertelen, a `repo up` és az automatikus indítás tovább működik. Újítsa meg a delegációs tanúsítványt |
+| `cert_expired` | A Kiépítés és a Teljes szint minden művelete sikertelen, a `repo up` és az automatikus indítás tovább működik. Újítsa meg a delegációs tanúsítványt |
 | `cert_invalid` | Sikertelen; a korláttúllépés megszüntetése után adja ki újra a tanúsítványt |
 
 A sikertelen esetek nem használnak el fiókoldali frissítési vagy kiadási hívást.

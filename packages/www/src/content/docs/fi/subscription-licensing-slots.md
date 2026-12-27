@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: fi
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Koneet ja klusterit
@@ -20,7 +20,7 @@ Lisenssi kattaa enintään 5 konetta, joilla asiakkaan sovellukset toimivat, kai
 
 - Kone lasketaan mukaan kahdeksannesta päivästä alkaen ensimmäisen sovelluslisenssinsä jälkeen, niin kauan kuin jollakin sen sovelluksella on lisenssi, jonka uusimispäivä ei ole vielä mennyt.
 - Uusia koneita voi olla samaan aikaan niin monta kuin paketti kattaa, eikä koskaan yli 100, ellei tilauksessa toisin mainita. Seuraavalla koneella uusi työ evätään eikä mitään luoda. Asiakkaan omien tietojen palauttaminen toimii siellä silti; vanhemmalla `rdc`-versiolla päivitä se ensin.
-- Kone lasketaan sen laitteisto- ja järjestelmäidentiteetin perusteella. Uudelle laitteistolle siirretty kone pysyy samana koneena 40 päivää tai maksuttomassa paketissa, jossa ei ole koskaan maksettu, 72 tuntia. Uudelleen asennettu järjestelmä on uusi kone.
+- Kone lasketaan sen laitteisto- ja järjestelmäidentiteetin perusteella. Uudelle laitteistolle siirretty kone pysyy samana koneena, jos sen lisenssi päivitetään 40 päivän kuluessa lisenssin myöntämisestä tai, maksuttomassa paketissa, jossa ei ole koskaan maksettu, 72 tunnin kuluessa myöntämisestä. Uudelleen asennettu järjestelmä on uusi kone.
 - Kone, joka vain säilyttää lähetettyä kopiota, jota ei ole koskaan käynnistetty, ei tule lasketuksi mukaan.
 
 | Paketti | Katettavat koneet | Uudet koneet samaan aikaan |

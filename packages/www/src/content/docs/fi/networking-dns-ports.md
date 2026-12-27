@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: fi
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS ja portit
@@ -76,10 +76,9 @@ Nämä sisääntulopisteet ovat olemassa ilman `--tcp-ports`-valitsinta. IPv4-si
 | Portti | Käyttö |
 |---|---|
 | 80, 443 | HTTP (ohjaa HTTPS:ään) ja HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dynaaminen alue automaattista varausta varten |
+
+Tietokantojen, välimuistien, viestinvälittäjien ja DNS:n portit eivät kuulu niihin. Rekisteröi ne edellä kuvatulla tavalla.
 
 ## Aiheeseen liittyvää
 

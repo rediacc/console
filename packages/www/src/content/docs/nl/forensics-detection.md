@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: nl
-sourceHash: "1863590d94209bbb"
+sourceHash: "fe35a02555e301f6"
 ---
 
 # Forensisch onderzoek: detectie
 
-Registratie alleen laat pas zien wat er is gebeurd wanneer iemand gaat kijken. Detectie bekijkt de records zodra ze binnenkomen, zodat een repository die gegevens naar buiten begint te sturen wordt gesignaleerd terwijl het gebeurt. Elke repository wordt met haar eigen geschiedenis vergeleken, nooit met een vaste drempel voor alle. Voor de accounts die Rediacc host, is detectie gepland en nog niet beschikbaar.
+Registratie alleen laat pas zien wat er is gebeurd wanneer iemand gaat kijken. Detectie bekijkt de records zodra ze binnenkomen, zodat een repository die gegevens naar buiten begint te sturen wordt gesignaleerd terwijl het gebeurt. Elke repository wordt met haar eigen geschiedenis vergeleken. Voor de accounts die Rediacc host, is detectie gepland en nog niet beschikbaar.
 
 ## De piektrigger
 

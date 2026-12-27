@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: it
-sourceHash: "388cc2b77282ca84"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "fe45ab4fe73577b3"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Macchine e cluster
@@ -19,7 +19,7 @@ Una licenza copre fino a 5 macchine che eseguono le app del cliente, tutte nello
 
 - Una macchina conta dall'ottavo giorno dopo la sua prima licenza di app, finché un'app su di essa ha una licenza la cui data di rinnovo non è passata.
 - Si possono avere contemporaneamente tante macchine nuove quante ne copre il piano, e mai più di 100 salvo diversa indicazione nell'ordine. Il nuovo lavoro su una macchina in più viene rifiutato e non viene creato nulla. Il ripristino dei dati del cliente lì funziona comunque; con un `rdc` vecchio, va prima aggiornato.
-- Una macchina si riconosce dall'identità del suo hardware e del suo sistema. Una macchina spostata su nuovo hardware resta la stessa per 40 giorni, o 72 ore su un piano gratuito per il quale non si è mai pagato. Un sistema reinstallato è una macchina nuova.
+- Una macchina si riconosce dall'identità del suo hardware e del suo sistema. Una macchina spostata su nuovo hardware resta la stessa se la sua licenza viene aggiornata entro 40 giorni dall'emissione, o entro 72 ore su un piano gratuito per il quale non si è mai pagato. Un sistema reinstallato è una macchina nuova.
 - Una macchina che conserva solo una copia inviata e mai avviata non conta.
 
 | Piano | Macchine coperte | Macchine nuove alla volta |

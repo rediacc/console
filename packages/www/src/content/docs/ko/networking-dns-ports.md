@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: ko
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -77,10 +77,9 @@ server-1.example.com                A     203.0.113.50
 | 포트 | 용도 |
 |---|---|
 | 80, 443 | HTTP(HTTPS로 리다이렉트)와 HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | 자동 할당을 위한 동적 범위 |
+
+데이터베이스, 캐시, 브로커, DNS 포트는 여기에 포함되지 않습니다. 위에서 설명한 대로 등록하세요.
 
 ## 관련 문서
 

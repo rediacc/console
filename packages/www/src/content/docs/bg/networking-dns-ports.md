@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: bg
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS и портове
@@ -76,10 +76,9 @@ server-1.example.com                A     203.0.113.50
 | Порт | Употреба |
 |---|---|
 | 80, 443 | HTTP (пренасочва към HTTPS) и HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Динамичен диапазон за автоматично разпределяне |
+
+Портовете за бази данни, кеш, брокери на съобщения и DNS не са сред тях. Регистрирайте ги, както е описано по-горе.
 
 ## Свързани теми
 

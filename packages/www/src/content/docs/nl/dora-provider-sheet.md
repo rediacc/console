@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: nl
-sourceHash: "46dbdb48d765464a"
+sourceHash: "40ea00ca551262d6"
 ---
 
 Dit blad bevat wat een financiële entiteit volgens [Verordening (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) doorgaans in haar informatieregister overneemt over een derde aanbieder van ICT-diensten (Uitvoeringsverordening (EU) 2024/2956, sjablonen B_02.02, B_05.01 en B_05.02). Het vermeldt wat Rediacc vandaag levert. De classificatie van de dienst, de beoordeling van de kriticiteit en het register zelf blijven bij de financiële entiteit. Zie voor de koppeling met de regelgeving [NIS2 en DORA](/nl/docs/legal-nis2-dora).

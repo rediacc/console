@@ -32,14 +32,14 @@ Alglaadimise automaatkäivitus töötab ühe korra alglaadimise kohta ja ruuteri
 2. Kas selle Dockeri deemon töötab?
 3. Kas selle teenused on üleval?
 
-Kui kontroll ebaõnnestub, haagib lepitaja köite, käivitab deemoni ja täidab `up()`, kasutades võtmefaili. Terved hoidlad, töötava [külma varukoopia](/et/docs/backup-restore-cold) omanduses olevad hoidlad ja tagasivõtuaknas olevad hoidlad jäetakse vahele.
+Kui kontroll ebaõnnestub, haagib lepitaja köite, käivitab deemoni ja täidab `up()`, kasutades võtmefaili. Terved hoidlad, töötava [külma varukoopia](/et/docs/backup-restore-cold) omanduses olevad hoidlad ja hoidlad, mille järgmise katse ooteaeg pole veel möödas, jäetakse vahele.
 
 | Kiht | Käsitleb |
 |-------|---------|
 | Ruuteri valvur | Konteiner, mis kukkus terves hoidlas kokku |
 | Lepitaja | Hoidla, mille köide või Dockeri deemon kadus |
 
-## Tagasivõtt ja tõrkemarkerid
+## Korduskatsete viivitused ja tõrkemarkerid
 
 Hoidlat, mis taastuda ei suuda, proovitakse uuesti kasvavate viivitustega.
 

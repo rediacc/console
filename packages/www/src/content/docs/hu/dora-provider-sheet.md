@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: hu
-sourceHash: "46dbdb48d765464a"
+sourceHash: "40ea00ca551262d6"
 ---
 
 Ez az adatlap azt sorolja fel, amit egy [(EU) 2022/2554 rendelet](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) hatálya alá tartozó pénzügyi szervezet egy harmadik fél IKT-szolgáltatóról rendszerint átvesz az információs nyilvántartásába ((EU) 2024/2956 végrehajtási rendelet, B_02.02, B_05.01 és B_05.02 sablon). Azt írja le, amit a Rediacc ma nyújt. A szolgáltatás besorolása, a kritikusság értékelése és maga a nyilvántartás a pénzügyi szervezet feladata. A szabályozási megfeleltetést lásd: [NIS2 és DORA](/hu/docs/legal-nis2-dora).

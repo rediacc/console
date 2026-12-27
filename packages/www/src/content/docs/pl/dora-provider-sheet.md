@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: pl
-sourceHash: "46dbdb48d765464a"
+sourceHash: "40ea00ca551262d6"
 ---
 
 Ten arkusz zawiera dane, które podmiot finansowy w rozumieniu [rozporządzenia (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) zwykle przepisuje do swojego rejestru informacji o zewnętrznym dostawcy usług ICT (rozporządzenie wykonawcze (UE) 2024/2956, wzory B_02.02, B_05.01 i B_05.02). Opisuje to, co Rediacc oferuje dzisiaj. Klasyfikacja usługi, ocena krytyczności i sam rejestr pozostają po stronie podmiotu finansowego. Odwzorowanie na przepisy opisuje strona [NIS2 i DORA](/pl/docs/legal-nis2-dora).

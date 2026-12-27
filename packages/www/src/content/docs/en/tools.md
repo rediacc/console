@@ -80,7 +80,7 @@ rdc vscode connect my-app
 
 The command finds VS Code, writes the SSH configuration, and opens a Remote SSH window at the repository path. Related commands:
 
-`rdc vscode list` shows the connections it created, `rdc vscode cleanup` removes them (`--all` for every one) and `rdc vscode check` verifies VS Code and the extension.
+`rdc vscode list` shows the connections it created, `rdc vscode cleanup --all` removes them all, and `-c <name>` removes one and `rdc vscode check` verifies VS Code and the extension.
 
 ### VS Code in the browser
 

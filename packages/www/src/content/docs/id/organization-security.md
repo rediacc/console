@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: id
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Keamanan Organisasi
@@ -107,7 +107,7 @@ Lima email keamanan bersifat opsional bagi setiap pengguna: masuk dari perangkat
 
 ## Tingkat keamanan
 
-Kartu Tingkat keamanan menawarkan tiga preset. Standar adalah keadaan organisasi sebelum mengubah apa pun; Diperkuat dan Ketat masing-masing menetapkan batas minimum yang lebih ketat untuk pengaturan di bawah ini. Nilai ditampilkan seperti yang ditulis ekspor kepatuhan: `off` berarti tanpa batas, `none` berarti daftar kosong, dan `≤ 60` adalah batas atas dalam menit.
+Kartu Tingkat keamanan menawarkan tiga preset. Standar adalah keadaan organisasi sebelum mengubah apa pun, kecuali masa tenggang dua faktor, yang dimulai dari 14 hari. Diperkuat dan Ketat masing-masing menetapkan batas minimum yang lebih ketat untuk pengaturan di bawah ini. Nilai ditampilkan seperti yang ditulis ekspor kepatuhan: `off` berarti tanpa batas, `none` berarti daftar kosong, dan `≤ 60` adalah batas atas dalam menit.
 
 | Pengaturan | Kunci ekspor | Standar | Diperkuat | Ketat |
 |---|---|---|---|---|

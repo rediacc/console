@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: lt
-sourceHash: "46dbdb48d765464a"
+sourceHash: "40ea00ca551262d6"
 ---
 
 Šiame lape pateikiama tai, ką finansų subjektas pagal [Reglamentą (ES) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) paprastai perkelia į savo informacijos registrą apie trečiąją šalį, IRT paslaugų teikėją (Įgyvendinimo reglamentas (ES) 2024/2956, šablonai B_02.02, B_05.01 ir B_05.02). Jame nurodoma, ką Rediacc teikia šiandien. Paslaugos klasifikavimas, svarbos vertinimas ir pats registras lieka finansų subjekto atsakomybe. Kaip tai susiję su reglamentų reikalavimais, žr. puslapyje [NIS2 ir DORA](/lt/docs/legal-nis2-dora).

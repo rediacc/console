@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: sv
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS och portar
@@ -76,10 +76,9 @@ De här ingångarna finns utan `--tcp-ports`. IPv4-ingångar kräver `--public-i
 | Port | Användning |
 |---|---|
 | 80, 443 | HTTP (omdirigerar till HTTPS) och HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dynamiskt intervall för automatisk tilldelning |
+
+Portar för databaser, cache, meddelandeköer och DNS ingår inte bland dem. Registrera dem enligt beskrivningen ovan.
 
 ## Relaterat
 

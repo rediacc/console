@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.2
 language: ko
-sourceHash: "ac7a6def364a92ab"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "2aae94fb62c6febe"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # 각 작업에 필요한 것
@@ -41,7 +41,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## VM 이동
 
-머신 ID는 하드웨어 식별자에서 파생되며 공급자가 VM을 마이그레이션하면 바뀝니다. 라이선스는 머신 ID가 더 이상 일치하지 않아도 40일 동안 받아들여지고, 다음 갱신이 새 ID에 묶습니다. 한 번도 결제한 적이 없는 조직의 무료로 제공되는 플랜에서는 이 유예 기간이 72시간입니다. 리포지터리는 수동 단계 없이 계속 실행되며, 이 40일 동안 옮겨진 머신은 [머신 수](/ko/docs/subscription-licensing-slots)에서 같은 머신으로 집계됩니다. `rdc machine status <machine> --system --licenses`로 확인하세요.
+머신 ID는 하드웨어 식별자에서 파생되며 공급자가 VM을 마이그레이션하면 바뀝니다. 라이선스는 머신 ID가 더 이상 일치하지 않아도 발급된 날부터 40일 동안 받아들여집니다. 그 기간 안에 갱신하면 라이선스가 새 ID에 묶입니다. 한 번도 결제한 적이 없는 조직의 무료로 제공되는 플랜에서는 이 유예 기간이 72시간입니다. 그 기간 안에는 리포지터리가 수동 단계 없이 계속 실행되며, 갱신 후에 옮겨진 머신은 [머신 수](/ko/docs/subscription-licensing-slots)에서 같은 머신으로 집계됩니다. `rdc machine status <machine> --system --licenses`로 확인하세요.
 
 ## 실패에서 복구
 
@@ -53,7 +53,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 | `repository_mismatch` | 실패. `rdc plan refresh`로 라이선스를 명시적으로 갱신하세요 |
 | `identity_mismatch` | 실패. 리포지터리가 설치된 라이선스와 일치하지 않음. 예: 다른 데이터스토어에서 복사한 파일 |
 | `invalid_signature`, `sequence_regression` | 무결성 문제로 실패 |
-| `cert_expired` | 확장과 백업 전송에서는 실패하고 `repo up`과 자동 시작은 계속 동작. 위임 인증서를 갱신하세요 |
+| `cert_expired` | 프로비저닝 수준과 전체 수준의 모든 작업이 실패하고, `repo up`과 자동 시작은 계속 동작. 위임 인증서를 갱신하세요 |
 | `cert_invalid` | 실패. 위반된 한도를 바로잡은 뒤 인증서를 다시 발급하세요 |
 
 실패하는 경우에는 계정의 갱신이나 발급 호출을 소모하지 않습니다.

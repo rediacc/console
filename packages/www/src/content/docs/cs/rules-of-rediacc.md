@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 5
 language: cs
-sourceHash: "e3b4178b202f7519"
-sourceCommit: "3cf5454aa902c899d5c92079ec56bc404d95d727"
+sourceHash: "a83184c2754f2325"
+sourceCommit: "0697e6376c4f26dd6381b1118a458326bc421068"
 ---
 
 # Pravidla Rediacc
@@ -47,7 +47,7 @@ down() {
 
 - **Používejte `renet compose`, nikdy `docker compose`.** Je to příkaz agenta Rediacc na stroji a uplatňuje síťovou izolaci, síť hostitele, adresy pro jednotlivé služby a štítky služeb.
 - **Nenastavujte `network_mode`.** Síť hostitele je vynucena u každé služby.
-- **Nenastavujte štítky `rediacc.*`** kromě štítků portů uvedených níže. Ostatní se doplňují automaticky.
+- **Nenastavujte štítky, které vkládá `renet compose`**, například `rediacc.service_ip`. Štítky, které se nastavují ručně, uvádí stránka [Směrovací štítky](/cs/docs/networking-labels).
 - **Mapování `ports:` se ignoruje.** Pro HTTP trasu přidejte `rediacc.service_port` (služba bez něj žádnou nedostane) a pro přesměrování dalších portů `rediacc.tcp_ports` nebo `rediacc.udp_ports`.
 - **Nespouštějte služby prostým `docker run`.** Takový kontejner se při restartu stroje nebo zastavení repozitáře odstraní spolu se vším, co zapsal mimo svazek Dockeru. Služby Compose, které spouští `up()`, se při dalším startu vytvoří znovu.
 - **Zásady restartu jsou bezpečné.** Spravují se automaticky a zastavené kontejnery se obnovují.

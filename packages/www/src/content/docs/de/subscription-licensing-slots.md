@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: de
-sourceHash: "388cc2b77282ca84"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "fe45ab4fe73577b3"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Maschinen und Cluster
@@ -19,7 +19,7 @@ Eine Lizenz deckt bis zu 5 Maschinen ab, auf denen die Apps des Kunden laufen, a
 
 - Eine Maschine zählt ab dem achten Tag nach ihrer ersten App-Lizenz, solange eine App auf ihr eine Lizenz hat, deren Verlängerungstermin nicht überschritten ist.
 - Gleichzeitig sind so viele neue Maschinen möglich, wie der Tarif abdeckt, und nie mehr als 100, sofern die Bestellung nichts anderes vorsieht. Neue Arbeit auf einer weiteren wird abgelehnt, und nichts wird angelegt. Die Wiederherstellung der eigenen Daten des Kunden geht dort trotzdem; ein älteres `rdc` muss zuerst aktualisiert werden.
-- Eine Maschine wird an ihrer Hardware- und Systemkennung erkannt. Zieht sie auf neue Hardware um, bleibt sie 40 Tage lang dieselbe Maschine, in einem Gratis-Tarif, für den nie gezahlt wurde, 72 Stunden. Ein neu installiertes System ist eine neue Maschine.
+- Eine Maschine wird an ihrer Hardware- und Systemkennung erkannt. Zieht sie auf neue Hardware um, bleibt sie dieselbe Maschine, wenn ihre Lizenz innerhalb von 40 Tagen nach der Ausstellung aktualisiert wird, in einem Gratis-Tarif, für den nie gezahlt wurde, innerhalb von 72 Stunden. Ein neu installiertes System ist eine neue Maschine.
 - Eine Maschine, die nur eine übertragene, nie gestartete Kopie speichert, zählt nicht.
 
 | Tarif | Abgedeckte Maschinen | Neue Maschinen gleichzeitig |

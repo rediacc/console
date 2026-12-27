@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: fr
-sourceHash: "388cc2b77282ca84"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "fe45ab4fe73577b3"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Machines et clusters
@@ -19,7 +19,7 @@ Une licence couvre jusqu'à 5 machines qui font tourner les applications du clie
 
 - Une machine compte à partir du huitième jour après sa première licence d'application, tant qu'une application y détient une licence dont la date de renouvellement n'est pas dépassée.
 - Il peut y avoir en même temps autant de nouvelles machines que le forfait en couvre, et jamais plus de 100 sauf indication contraire de la commande. Un nouveau travail sur une machine de plus est refusé et rien n'est créé. La restauration des données du client y fonctionne quand même ; avec un `rdc` ancien, il faut d'abord le mettre à jour.
-- Une machine est reconnue à l'identité de son matériel et de son système. Une machine déplacée sur un nouveau matériel reste la même pendant 40 jours, ou 72 heures sur un forfait gratuit pour lequel rien n'a jamais été payé. Un système réinstallé est une nouvelle machine.
+- Une machine est reconnue à l'identité de son matériel et de son système. Une machine déplacée sur un nouveau matériel reste la même si sa licence est rafraîchie dans les 40 jours suivant son émission, ou dans les 72 heures sur un forfait gratuit pour lequel rien n'a jamais été payé. Un système réinstallé est une nouvelle machine.
 - Une machine qui stocke seulement une copie envoyée, jamais démarrée, ne compte pas.
 
 | Forfait | Machines couvertes | Nouvelles machines à la fois |

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: pl
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Migracja plików Compose
@@ -69,7 +69,7 @@ Adres usługi jest też dostępny jako `{SERVICE}_IP`: nazwa usługi wielkimi li
 
 ## Zablokowane ustawienia
 
-`privileged: true`, `pid: host`, `ipc: host` i montowania bind ścieżek systemowych hosta są odrzucane. Nie ustawiaj etykiet `rediacc.*` innych niż powyższe etykiety portów, bo pozostałe są wstrzykiwane automatycznie.
+`privileged: true`, `pid: host`, `ipc: host` i montowania bind ścieżek systemowych hosta są odrzucane. Nie ustawiaj etykiet, które wstrzykuje `renet compose`, takich jak `rediacc.service_ip`. Etykiety ustawiane ręcznie wymienia strona [Etykiety routingu](/pl/docs/networking-labels).
 
 ## Sprawdź wynik
 

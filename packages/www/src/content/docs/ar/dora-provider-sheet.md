@@ -7,8 +7,8 @@ tags:
 subcategory: regulations
 order: 9
 language: ar
-sourceHash: "46dbdb48d765464a"
-sourceCommit: "bf548d2f2d7d72ffdec2bdcb32eeef48f609c509"
+sourceHash: "40ea00ca551262d6"
+sourceCommit: "e10abafe8ca38dbd2ad1e25f6a0b2b3067f0cc99"
 ---
 
 تسرد هذه الورقة ما تنسخه الجهة المالية الخاضعة للائحة [Regulation (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) عادةً إلى سجل المعلومات الخاص بها عن مزوّد خدمات تقنية المعلومات والاتصالات من طرف ثالث (اللائحة التنفيذية (EU) 2024/2956، القوالب B_02.02 وB_05.01 وB_05.02). وهي تبيّن ما يقدمه Rediacc اليوم. ويبقى تصنيف الخدمة وتقييم أهميتها والسجل نفسه من مسؤولية الجهة المالية. وللاطلاع على مطابقة المتطلبات التنظيمية، راجع [NIS2 وDORA](/ar/docs/legal-nis2-dora).

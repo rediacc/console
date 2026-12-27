@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.2
 language: et
-sourceHash: "ac7a6def364a92ab"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "2aae94fb62c6febe"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Mida iga toiming vajab
@@ -41,7 +41,7 @@ Valideerimine toimub masinas, seega töötavad käsud ei vaja ühendust kontoser
 
 ## VM-i liigutamine
 
-Masina ID tuletatakse riistvaraidentifikaatoritest ja see muutub, kui pakkuja migreerib VM-i. Litsentsi aktsepteeritakse veel 40 päeva pärast seda, kui selle masina ID enam ei ühti, ja järgmine värskendus seob selle uue ID-ga. Tasuta pakutaval paketil, mille organisatsioon pole kunagi maksnud, on see ajapikendus 72 tundi. Hoidlad töötavad edasi ilma käsitsi sammuta ja nende 40 päeva jooksul loetakse teisaldatud masin [masinate arvu](/et/docs/subscription-licensing-slots) jaoks samaks masinaks. Kontrolli käsuga `rdc machine status <machine> --system --licenses`.
+Masina ID tuletatakse riistvaraidentifikaatoritest ja see muutub, kui pakkuja migreerib VM-i. Litsentsi aktsepteeritakse 40 päeva alates selle väljastamise päevast, ka siis, kui masina ID enam ei ühti. Selle aja jooksul tehtud värskendus seob litsentsi uue ID-ga. Tasuta pakutaval paketil, mille organisatsioon pole kunagi maksnud, on see ajapikendus 72 tundi. Selle aja jooksul töötavad hoidlad edasi ilma käsitsi sammuta ja pärast värskendust loetakse teisaldatud masin [masinate arvu](/et/docs/subscription-licensing-slots) jaoks samaks masinaks. Kontrolli käsuga `rdc machine status <machine> --system --licenses`.
 
 ## Taastumine tõrgetest
 
@@ -53,7 +53,7 @@ Masina ID tuletatakse riistvaraidentifikaatoritest ja see muutub, kui pakkuja mi
 | `repository_mismatch` | Ebaõnnestub; värskenda litsentse selgesõnaliselt käsuga `rdc plan refresh` |
 | `identity_mismatch` | Ebaõnnestub; hoidla ei vasta paigaldatud litsentsile, näiteks teisest andmehoidlast kopeeritud fail |
 | `invalid_signature`, `sequence_regression` | Ebaõnnestub terviklikkuse probleemina |
-| `cert_expired` | Ebaõnnestub kasvul ja varukoopia ülekandel, samal ajal kui `repo up` ja automaatkäivitus töötavad edasi. Uuenda delegeerimissertifikaat |
+| `cert_expired` | Kõik tasemete Loomine ja Täielik toimingud ebaõnnestuvad, samal ajal kui `repo up` ja automaatkäivitus töötavad edasi. Uuenda delegeerimissertifikaat |
 | `cert_invalid` | Ebaõnnestub; anna sertifikaat uuesti välja pärast rikutud piirangu parandamist |
 
 Ebaõnnestuvad juhtumid ei kuluta konto värskendus- ega väljastuskutseid.

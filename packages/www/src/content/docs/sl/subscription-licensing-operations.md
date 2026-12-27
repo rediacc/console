@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: sl
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Kaj potrebuje posamezna operacija
@@ -40,7 +40,7 @@ Preverjanje poteka na stroju, zato za zagon ukazov povezava s strežnikom uporab
 
 ## Selitev VM
 
-ID stroja izhaja iz identifikatorjev strojne opreme in se spremeni, ko ponudnik preseli VM. Licenca se še sprejema 40 dni po tem, ko se ID stroja preneha ujemati, naslednja osvežitev pa jo veže na novi ID. Če ima organizacija paket brezplačno in še nikoli ni plačala, traja to obdobje 72 ur. Repozitoriji delujejo naprej brez ročnega posega, v teh 40 dneh pa preseljeni stroj pri [številu strojev](/sl/docs/subscription-licensing-slots) šteje kot isti stroj. Preverite z `rdc machine status <machine> --system --licenses`.
+ID stroja izhaja iz identifikatorjev strojne opreme in se spremeni, ko ponudnik preseli VM. Licenca se sprejema 40 dni od dneva izdaje, tudi če se ID stroja ne ujema več. Osvežitev v tem času jo veže na novi ID. Če ima organizacija paket brezplačno in še nikoli ni plačala, traja to obdobje 72 ur. V tem času repozitoriji delujejo naprej brez ročnega posega, po osvežitvi pa preseljeni stroj pri [številu strojev](/sl/docs/subscription-licensing-slots) šteje kot isti stroj. Preverite z `rdc machine status <machine> --system --licenses`.
 
 ## Obnovitev po napakah
 
@@ -52,7 +52,7 @@ ID stroja izhaja iz identifikatorjev strojne opreme in se spremeni, ko ponudnik 
 | `repository_mismatch` | Ne uspe; licence izrecno osvežite z `rdc plan refresh` |
 | `identity_mismatch` | Ne uspe; repozitorij se ne ujema z nameščeno licenco, na primer pri datoteki, kopirani iz druge shrambe podatkov |
 | `invalid_signature`, `sequence_regression` | Ne uspe, ker je ogrožena celovitost licence |
-| `cert_expired` | Ne uspe pri rasti in prenosu varnostnih kopij, `repo up` in samodejni zagon pa delujeta naprej. Podaljšajte potrdilo o prenosu pooblastil |
+| `cert_expired` | Vsaka operacija ravni Vzpostavitev in Polna ne uspe, `repo up` in samodejni zagon pa delujeta naprej. Podaljšajte potrdilo o prenosu pooblastil |
 | `cert_invalid` | Ne uspe; odpravite kršitev omejitve in nato znova izdajte potrdilo |
 
 Neuspeli primeri ne porabijo klicev uporabniškega računa za osvežitev ali izdajo.

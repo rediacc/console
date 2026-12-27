@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.2
 language: zh
-sourceHash: "ac7a6def364a92ab"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "2aae94fb62c6febe"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # 每种操作需要什么
@@ -41,7 +41,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 
 ## 迁移虚拟机
 
-机器 ID 由硬件标识符派生而来，当提供商迁移虚拟机时会发生变化。在机器 ID 不再匹配之后，许可证仍会被接受 40 天，下一次刷新会把它绑定到新的 ID。对于从未付费的组织，在免费提供的方案上，这一宽限期为 72 小时。仓库继续运行，无需任何手动步骤；在这 40 天内，迁移后的机器在[机器数量](/zh/docs/subscription-licensing-slots)中计为同一台机器。用 `rdc machine status <machine> --system --licenses` 检查。
+机器 ID 由硬件标识符派生而来，当提供商迁移虚拟机时会发生变化。许可证自签发之日起 40 天内会被接受，即使机器 ID 已不再匹配。在此期间进行刷新会把它绑定到新的 ID。对于从未付费的组织，在免费提供的方案上，这一宽限期为 72 小时。在此期间，仓库继续运行，无需任何手动步骤；刷新之后，迁移后的机器在[机器数量](/zh/docs/subscription-licensing-slots)中计为同一台机器。用 `rdc machine status <machine> --system --licenses` 检查。
 
 ## 故障恢复
 
@@ -53,7 +53,7 @@ sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
 | `repository_mismatch` | 失败；用 `rdc plan refresh` 显式刷新许可证 |
 | `identity_mismatch` | 失败；仓库与已安装的许可证不匹配，例如从另一个数据存储复制来的文件 |
 | `invalid_signature`、`sequence_regression` | 作为完整性问题而失败 |
-| `cert_expired` | 在扩容和备份传输时失败，而 `repo up` 和自动启动继续工作。请续期委托证书 |
+| `cert_expired` | 置备和完整级别的所有操作都会失败，而 `repo up` 和自动启动继续工作。请续期委托证书 |
 | `cert_invalid` | 失败；请在修复被违反的限制之后重新签发证书 |
 
 失败的情况不会消耗账户的刷新或签发调用次数。

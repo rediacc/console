@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: fr
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -77,10 +77,9 @@ Ces points d'entrée existent sans `--tcp-ports`. Les points d'entrée IPv4 exig
 | Port | Usage |
 |---|---|
 | 80, 443 | HTTP (redirige vers HTTPS) et HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Plage dynamique pour l'allocation automatique |
+
+Les ports des bases de données, des caches, des brokers et du DNS n'en font pas partie. Enregistrez-les comme décrit ci-dessus.
 
 ## Voir aussi
 

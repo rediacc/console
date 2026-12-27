@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: cs
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Stroje a clustery
@@ -20,7 +20,7 @@ Licence pokrývá až 5 strojů, na kterých běží aplikace zákazníka, všec
 
 - Stroj se počítá od osmého dne po své první licenci aplikace, a to tak dlouho, dokud má některá aplikace na něm licenci, jejíž datum prodloužení ještě neuplynulo.
 - Současně může být tolik nových strojů, kolik pokrývá tarif, a nikdy víc než 100, pokud objednávka neuvádí jinak. Nová práce na dalším stroji je odmítnuta a nic se nevytvoří. Obnovení vlastních dat zákazníka tam přesto funguje. Máte-li starší `rdc`, nejprve ho aktualizujte.
-- Stroj se počítá podle identity hardwaru a systému. Stroj přesunutý na nový hardware zůstává týmž strojem po dobu 40 dnů, nebo 72 hodin u bezplatného tarifu, ke kterému nikdy nepřišla platba. Přeinstalovaný systém je nový stroj.
+- Stroj se počítá podle identity hardwaru a systému. Stroj přesunutý na nový hardware zůstává týmž strojem, pokud se jeho licence obnoví do 40 dnů od jejího vydání, nebo do 72 hodin u bezplatného tarifu, ke kterému nikdy nepřišla platba. Přeinstalovaný systém je nový stroj.
 - Stroj, na kterém jen leží odeslaná kopie, která nikdy nebyla spuštěna, se nepočítá.
 
 | Tarif | Pokryté stroje | Nové stroje současně |

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: ro
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS și porturi
@@ -76,10 +76,9 @@ Aceste puncte de intrare există fără `--tcp-ports`. Punctele de intrare IPv4 
 | Port | Utilizare |
 |---|---|
 | 80, 443 | HTTP (redirecționează către HTTPS) și HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Interval dinamic pentru alocare automată |
+
+Porturile pentru baze de date, cache, brokeri și DNS nu se numără printre ele. Înregistrați-le așa cum este descris mai sus.
 
 ## Pagini conexe
 

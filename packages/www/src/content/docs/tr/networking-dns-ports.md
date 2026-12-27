@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: tr
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 sourceCommit: "65580c4d862ae6ceaadab5ea909951044d4c90b1"
 ---
 
@@ -77,10 +77,9 @@ Bu giriş noktaları `--tcp-ports` olmadan da vardır. IPv4 giriş noktaları i�
 | Bağlantı noktası | Kullanım |
 |---|---|
 | 80, 443 | HTTP (HTTPS'e yönlendirir) ve HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Otomatik tahsis için dinamik aralık |
+
+Veritabanı, önbellek, ileti aracısı ve DNS bağlantı noktaları bunların arasında değildir. Bunları yukarıda anlatıldığı gibi kaydedin.
 
 ## İlgili sayfalar
 

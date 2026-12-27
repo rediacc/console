@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: ro
-sourceHash: "46dbdb48d765464a"
+sourceHash: "40ea00ca551262d6"
 ---
 
 Această fișă enumeră ceea ce o entitate financiară, în sensul [Regulamentului (UE) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj), copiază de obicei în registrul său de informații despre un furnizor terț de servicii TIC (Regulamentul de punere în aplicare (UE) 2024/2956, modelele B_02.02, B_05.01 și B_05.02). Ea arată ce oferă Rediacc în prezent. Clasificarea serviciului, evaluarea caracterului critic și registrul în sine rămân în sarcina entității financiare. Pentru corespondența cu reglementările, consultați [NIS2 și DORA](/ro/docs/legal-nis2-dora).

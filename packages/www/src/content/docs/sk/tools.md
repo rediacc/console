@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 9
 language: sk
-sourceHash: "ed4f3cb2dd242aa0"
+sourceHash: "968cd9b127ce6f47"
 ---
 
 # Nástroje
@@ -81,7 +81,7 @@ rdc vscode connect my-app
 
 Príkaz nájde VS Code, zapíše konfiguráciu SSH a otvorí okno Remote SSH na ceste repozitára. Súvisiace príkazy:
 
-`rdc vscode list` zobrazí pripojenia, ktoré vytvoril, `rdc vscode cleanup` ich odstráni (`--all` všetky) a `rdc vscode check` overí VS Code a rozšírenie.
+`rdc vscode list` zobrazí pripojenia, ktoré vytvoril, `rdc vscode cleanup --all` ich odstráni všetky, `-c <name>` odstráni jedno a `rdc vscode check` overí VS Code a rozšírenie.
 
 ### VS Code v prehliadači
 

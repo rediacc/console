@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: es
-sourceHash: "628424a327e13d55"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "72a446ccf3fef951"
+sourceCommit: "f9bb989b1824d9644c153dc6b7509a8920e4c4ed"
 ---
 
 # Seguridad de la organización
@@ -108,7 +108,7 @@ Cinco correos de seguridad son opcionales para cada persona: inicio de sesión d
 
 ## Niveles de seguridad
 
-La tarjeta Nivel de seguridad ofrece tres preajustes. Estándar es lo que tiene una organización antes de cambiar nada; Reforzado y Estricto fijan cada uno un mínimo más exigente para los ajustes de abajo. Los valores aparecen tal como los escribe la exportación de cumplimiento: `off` es sin límite, `none` es una lista vacía y `≤ 60` es un tope en minutos.
+La tarjeta Nivel de seguridad ofrece tres preajustes. Estándar es lo que tiene una organización antes de cambiar nada, salvo el periodo de gracia de dos pasos, que empieza en 14 días. Reforzado y Estricto fijan cada uno un mínimo más exigente para los ajustes de abajo. Los valores aparecen tal como los escribe la exportación de cumplimiento: `off` es sin límite, `none` es una lista vacía y `≤ 60` es un tope en minutos.
 
 | Ajuste | Clave de exportación | Estándar | Reforzado | Estricto |
 |---|---|---|---|---|

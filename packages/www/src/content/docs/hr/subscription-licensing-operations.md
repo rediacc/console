@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: hr
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Što je potrebno za svaku operaciju
@@ -40,7 +40,7 @@ Provjera valjanosti odvija se na stroju, pa pokretanje naredbi ne zahtijeva vezu
 
 ## Premještanje VM-a
 
-ID stroja izvodi se iz hardverskih identifikatora i mijenja se kada pružatelj usluga premjesti VM. Licenca se i dalje prihvaća 40 dana nakon što se ID stroja prestane podudarati, a sljedeće osvježavanje veže je uz novi ID. Na paketu koji se bez naknade daje organizaciji koja nikada nije platila to razdoblje iznosi 72 sata. Repozitoriji i dalje rade bez ručnih koraka, a unutar tih 40 dana premješteni se stroj za [broj strojeva](/hr/docs/subscription-licensing-slots) računa kao isti stroj. Provjerite s `rdc machine status <machine> --system --licenses`.
+ID stroja izvodi se iz hardverskih identifikatora i mijenja se kada pružatelj usluga premjesti VM. Licenca se prihvaća 40 dana od dana izdavanja, i kada se ID stroja više ne podudara. Osvježavanje unutar tog razdoblja veže je uz novi ID. Na paketu koji se bez naknade daje organizaciji koja nikada nije platila to razdoblje iznosi 72 sata. Unutar tog razdoblja repozitoriji i dalje rade bez ručnih koraka, a nakon osvježavanja premješteni se stroj za [broj strojeva](/hr/docs/subscription-licensing-slots) računa kao isti stroj. Provjerite s `rdc machine status <machine> --system --licenses`.
 
 ## Oporavak nakon neuspjeha
 
@@ -52,7 +52,7 @@ ID stroja izvodi se iz hardverskih identifikatora i mijenja se kada pružatelj u
 | `repository_mismatch` | Ne uspijeva; izričito osvježite licence s `rdc plan refresh` |
 | `identity_mismatch` | Ne uspijeva; repozitorij ne odgovara instaliranoj licenci, na primjer datoteka kopirana iz drugog spremišta podataka |
 | `invalid_signature`, `sequence_regression` | Ne uspijeva kao problem cjelovitosti |
-| `cert_expired` | Ne uspijeva kod povećanja i prijenosa sigurnosnih kopija, dok `repo up` i automatsko pokretanje i dalje rade. Produljite delegacijski certifikat |
+| `cert_expired` | Ne uspijeva nijedna operacija razina Stvaranje i Potpuna, dok `repo up` i automatsko pokretanje i dalje rade. Produljite delegacijski certifikat |
 | `cert_invalid` | Ne uspijeva; ponovno izdajte certifikat nakon što otklonite prekoračenje ograničenja |
 
 Neuspjeli slučajevi ne troše pozive za osvježavanje ili izdavanje na korisničkom računu.

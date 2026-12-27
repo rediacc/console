@@ -2726,7 +2726,7 @@
   {
     "id": "search-22352",
     "content": "Agentne tegevus",
-    "excerpt": "Leiud, meeskonna valvur, automatiseeritud vestlused, virnasildid ja Share feedback Rediacci veebiportaalis.",
+    "excerpt": "Leiud, meeskonna valvur, automatiseeritud vestlused, virnasildid ja „Jaga tagasisidet“ Rediacci veebiportaalis.",
     "category": "Documentation",
     "page": "/et/docs/agentic-operations",
     "path": "docs.agentic-operations.title",
@@ -2735,8 +2735,8 @@
   },
   {
     "id": "search-22353",
-    "content": "Leiud, meeskonna valvur, automatiseeritud vestlused, virnasildid ja Share feedback Rediacci veebiportaalis.",
-    "excerpt": "Leiud, meeskonna valvur, automatiseeritud vestlused, virnasildid ja Share feedback Rediacci veebiportaalis.",
+    "content": "Leiud, meeskonna valvur, automatiseeritud vestlused, virnasildid ja „Jaga tagasisidet“ Rediacci veebiportaalis.",
+    "excerpt": "Leiud, meeskonna valvur, automatiseeritud vestlused, virnasildid ja „Jaga tagasisidet“ Rediacci veebiportaalis.",
     "category": "Documentation",
     "page": "/et/docs/agentic-operations",
     "path": "docs.agentic-operations.description",
@@ -2801,7 +2801,7 @@
   {
     "id": "search-22359",
     "content": "Automatiseeritud vestlused",
-    "body": "Iga uus või muutunud avatud leid avab või uuendab ühe vestluse, mis algab deterministliku tekstiga, näiteks konteiner, väljumiskood ja viimased logiread. Automatiseeritud vestlused jagatakse meeskonnaga ja need on vestlusajaloo jaotises Automaatne, Pinned kohal. Vastus on nõusolekuklõps, mis käivitab mudeli kasutusel oleva AI pakkuja juures. Auto-safe paranduse puhul märgib Paranda leiu kogu meeskonna jaoks parandamisel olevaks ja avab selle vestluse. Assistent küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata (Assistendi vestlus).",
+    "body": "Iga uus või muutunud avatud leid avab või uuendab ühe vestluse, mis algab deterministliku tekstiga, näiteks konteiner, väljumiskood ja viimased logiread. Automatiseeritud vestlused jagatakse meeskonnaga ja need on vestlusajaloo jaotises Automaatsed, Pinned kohal. Vastus on nõusolekuklõps, mis käivitab mudeli kasutusel oleva AI pakkuja juures. Auto-safe paranduse puhul märgib Paranda leiu kogu meeskonna jaoks parandamisel olevaks ja avab selle vestluse. Assistent küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata (Assistendi vestlus).",
     "excerpt": "Iga uus või muutunud avatud leid avab või uuendab ühe vestluse, mis algab deterministliku tekstiga, näiteks konteiner, väljumiskood ja viimased logire...",
     "category": "Documentation",
     "page": "/et/docs/agentic-operations",
@@ -2813,7 +2813,7 @@
   {
     "id": "search-22360",
     "content": "Virnasildid",
-    "body": "Virnasildid nimetavad komponente, mida hoidla käitab, näiteks nginx, postgres või php. Need suunavad turvahoiatused õigele meeskonnale. Need salvestatakse krüptimata ja pärinevad komponentide fikseeritud loendist. Vali hoidlal Propose labels. Lühike agendivestlus loeb compose-faile, tõmmiseid ja töötavaid protsesse. Silt vajab tõendina töötavat protsessi, tõmmise kihti või paigaldatud paketti ning igaüks kannab sellest ühte rida. Kiida iga silt heaks, muuda või lükka tagasi. Enne seda ei salvestata midagi. Või lisa ja eemalda komponente loendist käsitsi, ilma agendita.",
+    "body": "Virnasildid nimetavad komponente, mida hoidla käitab, näiteks nginx, postgres või php. Need suunavad turvahoiatused õigele meeskonnale. Need salvestatakse krüptimata ja pärinevad komponentide fikseeritud loendist. Vali hoidlal Soovita silte. Lühike agendivestlus loeb compose-faile, tõmmiseid ja töötavaid protsesse. Silt vajab tõendina töötavat protsessi, tõmmise kihti või paigaldatud paketti ning igaüks kannab sellest ühte rida. Kiida iga silt heaks, muuda või lükka tagasi. Enne seda ei salvestata midagi. Või lisa ja eemalda komponente loendist käsitsi, ilma agendita.",
     "excerpt": "Virnasildid nimetavad komponente, mida hoidla käitab, näiteks nginx, postgres või php. Need suunavad turvahoiatused õigele meeskonnale. Need salvestat...",
     "category": "Documentation",
     "page": "/et/docs/agentic-operations",
@@ -2824,7 +2824,7 @@
   },
   {
     "id": "search-22361",
-    "content": "Share feedback",
+    "content": "Jaga tagasisidet",
     "body": "Jaga tagasisidet asub koostaja plussmenüüs. Pärast käitaja krahhi, ebaõnnestunud käiku või lehe viga näitab vestlus ka seda pakkuvat kaarti ning mudelikutset ei toimu enne kaardi klõpsamist. Agent esitab mõne küsimuse ja koostab seejärel raporti tundlikud üksikasjad eemaldatud kujul. Midagi ei saadeta enne, kui mustand on heaks kiidetud. Rida vestlusriba all kõlab „Rediacc uses AI and can make mistakes.“ ja viitab sellele lehele.",
     "excerpt": "Jaga tagasisidet asub koostaja plussmenüüs. Pärast käitaja krahhi, ebaõnnestunud käiku või lehe viga näitab vestlus ka seda pakkuvat kaarti ning mudel...",
     "category": "Documentation",
@@ -4242,7 +4242,7 @@
   {
     "id": "search-22488",
     "content": "Tehisintellekt veebiportaalis",
-    "body": "Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kuni konfiguratsioon on lukustatud (Konfiguratsioonisalv). Kas vestlus muudab asju ilma küsimata? Mõnda küll, jah. Mõne sammu eel ta küsib ja teeb teisi muudatusi küsimata, näiteks varukoopia hetktõmmised, forgid ja muudatused forkis. Reeglid on jaotises Assistendi vestlus.",
+    "body": "Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI krediidisaldost. Vestlus loeb oma AI profiili krüptitud konfiguratsioonist, seega on saatmine keelatud, kui konfiguratsioon on lukus (Konfiguratsioonisalv). Kas vestlus muudab asju ilma küsimata? Mõnda küll, jah. Mõne sammu eel ta küsib ja teeb teisi muudatusi küsimata, näiteks varukoopia hetktõmmised, forgid ja muudatused forkis. Reeglid on jaotises Assistendi vestlus.",
     "excerpt": "Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest vestlus tõmbab, ning leht, mis teatab mudeli kasutusest ja Rediacc AI kr...",
     "category": "Documentation",
     "page": "/et/docs/ai-console",
@@ -4699,7 +4699,7 @@
   {
     "id": "search-22529",
     "content": "Perioodiline lepitaja",
-    "body": "Alglaadimise automaatkäivitus töötab ühe korra alglaadimise kohta ja ruuteri valvur taaskäivitab ainult konteinereid töötava Dockeri deemoniga haagitud hoidla sees. Ülejäänu katab lepitaja. Üksus rediacc-autostart-reconcile.timer käivitub umbes iga 3 minuti järel ja kontrollib iga automaatkäivituse hoidlat: Kas köide on haagitud? Kas selle Dockeri deemon töötab? Kas selle teenused on üleval? Kui kontroll ebaõnnestub, haagib lepitaja köite, käivitab deemoni ja täidab up(), kasutades võtmefaili. Terved hoidlad, töötava külma varukoopia omanduses olevad hoidlad ja tagasivõtuaknas olevad hoidlad jäetakse vahele. | Kiht | Käsitleb | |-------|---------| | Ruuteri valvur | Konteiner, mis kukkus terves hoidlas kokku | | Lepitaja | Hoidla, mille köide või Dockeri deemon kadus |",
+    "body": "Alglaadimise automaatkäivitus töötab ühe korra alglaadimise kohta ja ruuteri valvur taaskäivitab ainult konteinereid töötava Dockeri deemoniga haagitud hoidla sees. Ülejäänu katab lepitaja. Üksus rediacc-autostart-reconcile.timer käivitub umbes iga 3 minuti järel ja kontrollib iga automaatkäivituse hoidlat: Kas köide on haagitud? Kas selle Dockeri deemon töötab? Kas selle teenused on üleval? Kui kontroll ebaõnnestub, haagib lepitaja köite, käivitab deemoni ja täidab up(), kasutades võtmefaili. Terved hoidlad, töötava külma varukoopia omanduses olevad hoidlad ja hoidlad, mille järgmise katse ooteaeg pole veel möödas, jäetakse vahele. | Kiht | Käsitleb | |-------|---------| | Ruuteri valvur | Konteiner, mis kukkus terves hoidlas kokku | | Lepitaja | Hoidla, mille köide või Dockeri deemon kadus |",
     "excerpt": "Alglaadimise automaatkäivitus töötab ühe korra alglaadimise kohta ja ruuteri valvur taaskäivitab ainult konteinereid töötava Dockeri deemoniga haagitu...",
     "category": "Documentation",
     "page": "/et/docs/autostart-recovery",
@@ -4710,7 +4710,7 @@
   },
   {
     "id": "search-22530",
-    "content": "Tagasivõtt ja tõrkemarkerid",
+    "content": "Korduskatsete viivitused ja tõrkemarkerid",
     "body": "Hoidlat, mis taastuda ei suuda, proovitakse uuesti kasvavate viivitustega. | Tõrgete arv | Ooteaeg enne järgmist katset | |---------------|------------------------------| | 1 | 1 minut | | 2 | 2 minutit | | 3 | 5 minutit | | 4 | 15 minutit | | 5 | 30 minutit | | 6 ja hiljem | 60 minutit | Pärast 5 järjestikust tõrget kirjutab lepitaja markerifaili ja logib vea. Marker elab logi rotatsiooni üle ja tähendab, et hoidla vajab operaatori tähelepanu. Automaatne taastamine jätkub ühe katsega iga 60 minuti järel. Õnnestunud taastamine eemaldab markeri. Levinud põhjused: Mitteusaldatud või aegunud hoidla litsents. Kustutatud võtmefail, mis ei jäta haakimiseks ilma kettavõtmeta ühtegi võimalust. Katkine Rediaccfile, näiteks süntaksiviga või up(), mis alati ebaõnnestub.",
     "excerpt": "Hoidlat, mis taastuda ei suuda, proovitakse uuesti kasvavate viivitustega. | Tõrgete arv | Ooteaeg enne järgmist katset | |---------------|-----------...",
     "category": "Documentation",
@@ -10841,7 +10841,7 @@
   {
     "id": "search-23059",
     "content": "Kriminalistika: tuvastamine",
-    "body": "# Kriminalistika: tuvastamine Pelk jäädvustus näitab, mis juhtus, alles pärast seda, kui keegi vaatab. Tuvastus vaatab kirjeid nende saabudes, nii et hoidla, mis hakkab andmeid välja viima, märgitakse selle toimumise ajal. Iga hoidlat võrreldakse tema enda ajalooga, mitte kõigile ühise kindla lävendiga. Rediacci majutatud kontodel on tuvastus kavas ega ole veel saadaval.",
+    "body": "# Kriminalistika: tuvastamine Pelk jäädvustus näitab, mis juhtus, alles pärast seda, kui keegi vaatab. Tuvastus vaatab kirjeid nende saabudes, nii et hoidla, mis hakkab andmeid välja viima, märgitakse selle toimumise ajal. Iga hoidlat võrreldakse tema enda ajalooga. Rediacci majutatud kontodel on tuvastus kavas ega ole veel saadaval.",
     "excerpt": "# Kriminalistika: tuvastamine Pelk jäädvustus näitab, mis juhtus, alles pärast seda, kui keegi vaatab. Tuvastus vaatab kirjeid nende saabudes, nii et...",
     "category": "Documentation",
     "page": "/et/docs/forensics-detection",
@@ -14449,8 +14449,8 @@
   {
     "id": "search-23382",
     "content": "Blokeeritud seaded",
-    "body": "privileged: true, pid: host, ipc: host ja hosti bind-haakimised süsteemiteedele lükatakse tagasi. Ära sea muid rediacc.* silte peale ülaltoodud portsiltide, sest ülejäänud süstitakse automaatselt.",
-    "excerpt": "privileged: true, pid: host, ipc: host ja hosti bind-haakimised süsteemiteedele lükatakse tagasi. Ära sea muid rediacc.* silte peale ülaltoodud portsi...",
+    "body": "privileged: true, pid: host, ipc: host ja hosti bind-haakimised süsteemiteedele lükatakse tagasi. Ära sea silte, mida renet compose süstib, näiteks rediacc.service_ip. Käsitsi seatavad sildid on loetletud lehel Marsruutimissildid.",
+    "excerpt": "privileged: true, pid: host, ipc: host ja hosti bind-haakimised süsteemiteedele lükatakse tagasi. Ära sea silte, mida renet compose süstib, näiteks re...",
     "category": "Documentation",
     "page": "/et/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -15181,7 +15181,7 @@
   {
     "id": "search-23447",
     "content": "Eelseadistatud pordid",
-    "body": "Need sisendpunktid on olemas ilma lipuga --tcp-ports. IPv4 sisendpunktid vajavad --public-ipv4 ja IPv6 sisendpunktid --public-ipv6. | Port | Kasutus | |---|---| | 80, 443 | HTTP (suunab HTTPS-ile) ja HTTPS | | 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached | | 5672, 9092 | RabbitMQ, Kafka | | 53 (UDP) | DNS | | 10000-10010 | Dünaamiline vahemik automaatseks eraldamiseks |",
+    "body": "Need sisendpunktid on olemas ilma lipuga --tcp-ports. IPv4 sisendpunktid vajavad --public-ipv4 ja IPv6 sisendpunktid --public-ipv6. | Port | Kasutus | |---|---| | 80, 443 | HTTP (suunab HTTPS-ile) ja HTTPS | | 10000-10010 | Dünaamiline vahemik automaatseks eraldamiseks | Andmebaasi, vahemälu, sõnumivahendaja ja DNS-i porte nende hulgas ei ole. Registreeri need ülalkirjeldatud viisil.",
     "excerpt": "Need sisendpunktid on olemas ilma lipuga --tcp-ports. IPv4 sisendpunktid vajavad --public-ipv4 ja IPv6 sisendpunktid --public-ipv6. | Port | Kasutus |...",
     "category": "Documentation",
     "page": "/et/docs/networking-dns-ports",
@@ -16066,8 +16066,8 @@
   {
     "id": "search-23526",
     "content": "Turbetasemed",
-    "body": "Kaart Turbetase pakub kolme eelseadistust. Standardne on see, mis organisatsioonil on enne mis tahes muutmist; Tugevdatud ja Range seavad kumbki allpool toodud seadetele rangema alampiiri. Väärtused on kirjas nii, nagu vastavuse eksport need kirjutab: off tähendab piirangut pole, none tühja loendit ja ≤ 60 ülempiiri minutites. | Seade | Ekspordi võti | Standardne | Karmistatud | Range | |---|---|---|---|---| | Nõua kahefaktorilist autentimist | identity.twoFactorRequired | off | on | on | | Kahefaktorilise autentimise ajapikendus (päeva) | identity.twoFactorGraceDays | 30 | 14 | 7 | | Seansi tegevusetuse ajalimiit (minutit) | session.idleMinutes | off | 720 | 60 | | Seansi kestus (tundi) | session.absoluteHours | off | 168 | 24 | | API tokeni maksimaalne kehtivus (päeva) | token.apiMaxDays | 365 | 90 | 30 | | API tokenid peavad aeguma | token.apiExpiryRequired | off | on | on | | Agendiloa maksimaalne kehtivus (päeva) | token.agentGrantMaxDays | 30 | 7 | 1 | | Järelevalveta akna maksimaalne kestus (tundi) | console.unattendedMaxHours | 24 | 12 | 8 | | Kohustuslikud turvakirjad | notice.mandatorySecurityMails | none | newDeviceLogin, failedLoginLockout | newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked | | Hoidla tegevusetuse lukustuse maksimum (minutit) | config.maxIdleLockMinutes | 240 | 60 | 15 | | Kinnitusakna maksimum (minutit) | config.approvalWindowMaxMinutes | 15 | 5 | 0 | | Ohtlik lubamine | config.dangerousAllow | ≤ 480 | ≤ 60 | off | | Kutsu uuesti pärast võtmevahetust | config.reinviteAfterKeyChange | off | off | on | | Täiendava kinnituse miinimum | config.stepupMinimum | password | totp | passkey | | Tehisintellekti režiimid keelatud | console.aiModesDisabled | none | skip | auto, skip | | SSH-pääsme ajahorisont (päeva) | config.sshPassHorizonDays | 7 | 3 | 1 | | Hoidla ülevõtmine teise organisatsiooni poolt | repository.takeover | possession-7d | possession-30d | approval-only | Hoidla ülevõtmise seade määrab, kuidas teine tasuline organisatsioon saab üle võtta hoidla, mis on seotud selle organisatsiooniga: hoidla võtme tõendamisega, millele järgneb 7 või 30 päeva vastuväidete esitamiseks, või ainult omaniku või toe kinnitusel. Tõendamisega ülevõtmine ei ole veel saadaval, seega vajab üleandmine praegu igal tasemel seda kinnitust. Tugevdatud ja Range muudavad ka mõned turvakirjad kohustuslikuks. Konfiguratsioonihoidla seaded kehtivad ainult organisatsioonile, kellel see on. Eelseadistus ei puuduta kunagi kontrollnimekirja kaitseid, näiteks pääsuvõtme nõuet või turvakontakti.",
-    "excerpt": "Kaart Turbetase pakub kolme eelseadistust. Standardne on see, mis organisatsioonil on enne mis tahes muutmist; Tugevdatud ja Range seavad kumbki allpo...",
+    "body": "Kaart Turbetase pakub kolme eelseadistust. Standardne on see, mis organisatsioonil on enne mis tahes muutmist, välja arvatud kaheastmelise autentimise armuaeg, mis on alguses 14 päeva. Tugevdatud ja Range seavad kumbki allpool toodud seadetele rangema alampiiri. Väärtused on kirjas nii, nagu vastavuse eksport need kirjutab: off tähendab piirangut pole, none tühja loendit ja ≤ 60 ülempiiri minutites. | Seade | Ekspordi võti | Standardne | Karmistatud | Range | |---|---|---|---|---| | Nõua kahefaktorilist autentimist | identity.twoFactorRequired | off | on | on | | Kahefaktorilise autentimise ajapikendus (päeva) | identity.twoFactorGraceDays | 30 | 14 | 7 | | Seansi tegevusetuse ajalimiit (minutit) | session.idleMinutes | off | 720 | 60 | | Seansi kestus (tundi) | session.absoluteHours | off | 168 | 24 | | API tokeni maksimaalne kehtivus (päeva) | token.apiMaxDays | 365 | 90 | 30 | | API tokenid peavad aeguma | token.apiExpiryRequired | off | on | on | | Agendiloa maksimaalne kehtivus (päeva) | token.agentGrantMaxDays | 30 | 7 | 1 | | Järelevalveta akna maksimaalne kestus (tundi) | console.unattendedMaxHours | 24 | 12 | 8 | | Kohustuslikud turvakirjad | notice.mandatorySecurityMails | none | newDeviceLogin, failedLoginLockout | newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked | | Hoidla tegevusetuse lukustuse maksimum (minutit) | config.maxIdleLockMinutes | 240 | 60 | 15 | | Kinnitusakna maksimum (minutit) | config.approvalWindowMaxMinutes | 15 | 5 | 0 | | Ohtlik lubamine | config.dangerousAllow | ≤ 480 | ≤ 60 | off | | Kutsu uuesti pärast võtmevahetust | config.reinviteAfterKeyChange | off | off | on | | Täiendava kinnituse miinimum | config.stepupMinimum | password | totp | passkey | | Tehisintellekti režiimid keelatud | console.aiModesDisabled | none | skip | auto, skip | | SSH-pääsme ajahorisont (päeva) | config.sshPassHorizonDays | 7 | 3 | 1 | | Hoidla ülevõtmine teise organisatsiooni poolt | repository.takeover | possession-7d | possession-30d | approval-only | Hoidla ülevõtmise seade määrab, kuidas teine tasuline organisatsioon saab üle võtta hoidla, mis on seotud selle organisatsiooniga: hoidla võtme tõendamisega, millele järgneb 7 või 30 päeva vastuväidete esitamiseks, või ainult omaniku või toe kinnitusel. Tõendamisega ülevõtmine ei ole veel saadaval, seega vajab üleandmine praegu igal tasemel seda kinnitust. Tugevdatud ja Range muudavad ka mõned turvakirjad kohustuslikuks. Konfiguratsioonihoidla seaded kehtivad ainult organisatsioonile, kellel see on. Eelseadistus ei puuduta kunagi kontrollnimekirja kaitseid, näiteks pääsuvõtme nõuet või turvakontakti.",
+    "excerpt": "Kaart Turbetase pakub kolme eelseadistust. Standardne on see, mis organisatsioonil on enne mis tahes muutmist, välja arvatud kaheastmelise autentimise...",
     "category": "Documentation",
     "page": "/et/docs/organization-security",
     "fragment": "security-levels",
@@ -17679,7 +17679,7 @@
   {
     "id": "search-23669",
     "content": "Hoidlapõhised saladused",
-    "body": "Ainult kirjutatavad juurutusaja mandaadid. get tagastab sõrmejälje, mitte kunagi väärtust. Hargnemised ei päri saladusi, seega sea need hargnemisel selgesõnaliselt. Vaata Repositooriumid. | Käsk | Kirjeldus | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value - --current \"\" | Loo saladus väärtusega standardsisendist; --mode env\\|file valib kohaletoimetamise | | rdc repo secret unset <repo> --key <KEY> --current - | Eemalda saladus, tõendiks selle väärtus standardsisendist; seejärel sea uus. --rotate-secret jätab kontrolli vahele ja auditeeritakse | | rdc repo secret list <repo> | Nimed ja kohaletoimetamise režiimid | | rdc repo secret get <repo> --key <KEY> | Sõrmejälg ja režiim | | rdc repo secret unset <repo> --key <KEY> --current - | Kustuta saladus |",
+    "body": "Ainult kirjutatavad juurutusaja mandaadid. get tagastab sõrmejälje, mitte kunagi väärtust. Hargnemised ei päri saladusi, seega sea need hargnemisel selgesõnaliselt. Vaata Repositooriumid. | Käsk | Kirjeldus | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value - --current \"\" | Loo saladus väärtusega standardsisendist; --mode env\\|file valib kohaletoimetamise | | rdc repo secret unset <repo> --key <KEY> --current - | Kustuta saladus, tõendiks selle väärtus standardsisendist. Väärtuse muutmiseks kustuta saladus ja seejärel sea uus. --rotate-secret jätab kontrolli vahele ja auditeeritakse | | rdc repo secret list <repo> | Nimed ja kohaletoimetamise režiimid | | rdc repo secret get <repo> --key <KEY> | Sõrmejälg ja režiim |",
     "excerpt": "Ainult kirjutatavad juurutusaja mandaadid. get tagastab sõrmejälje, mitte kunagi väärtust. Hargnemised ei päri saladusi, seega sea need hargnemisel se...",
     "category": "Documentation",
     "page": "/et/docs/rdc-cheat-sheet",
@@ -19625,7 +19625,7 @@
   {
     "id": "search-23843",
     "content": "Compose",
-    "body": "Kasuta renet compose, mitte kunagi docker compose. See on masinas töötava Rediacci agendi käsk ning rakendab võrgu eraldatuse, hostivõrgu, teenusepõhised aadressid ja teenusesildid. Ära sea network_mode. Hostivõrk sunnitakse igale teenusele. **Ära sea rediacc.* silte** peale allolevate portsiltide. Ülejäänud süstitakse. ports: vastendusi ignoreeritakse. Lisa rediacc.service_port HTTP-marsruudi jaoks (teenus ilma selleta ei saa ühtki) ja rediacc.tcp_ports või rediacc.udp_ports muude portide edastamiseks. Ära käivita teenuseid tavalise käsuga docker run. Masina taaskäivitamisel või hoidla peatamisel eemaldatakse selline konteiner koos kõigega, mida see väljapoole Dockeri köidet kirjutas. Compose'i teenused, mille up() käivitab, luuakse järgmisel käivitamisel uuesti. Taaskäivituspoliitikad on ohutud. Neid hallatakse automaatselt ja peatatud konteinerid taastatakse. Ohtlikud seaded lükatakse tagasi. privileged: true, pid: host, ipc: host ja hosti bind-haakimised süsteemiteedele ebaõnnestuvad nii compose'is kui Docker API-s. Iga konteineri sees hoiab SERVICE_IP selle enda aadressi ja REDIACC_NETWORK_ID hoidla keskkonna identifikaatorit.",
+    "body": "Kasuta renet compose, mitte kunagi docker compose. See on masinas töötava Rediacci agendi käsk ning rakendab võrgu eraldatuse, hostivõrgu, teenusepõhised aadressid ja teenusesildid. Ära sea network_mode. Hostivõrk sunnitakse igale teenusele. Ära sea silte, mida renet compose süstib, näiteks rediacc.service_ip. Käsitsi seatavad sildid on loetletud lehel Marsruutimissildid. ports: vastendusi ignoreeritakse. Lisa rediacc.service_port HTTP-marsruudi jaoks (teenus ilma selleta ei saa ühtki) ja rediacc.tcp_ports või rediacc.udp_ports muude portide edastamiseks. Ära käivita teenuseid tavalise käsuga docker run. Masina taaskäivitamisel või hoidla peatamisel eemaldatakse selline konteiner koos kõigega, mida see väljapoole Dockeri köidet kirjutas. Compose'i teenused, mille up() käivitab, luuakse järgmisel käivitamisel uuesti. Taaskäivituspoliitikad on ohutud. Neid hallatakse automaatselt ja peatatud konteinerid taastatakse. Ohtlikud seaded lükatakse tagasi. privileged: true, pid: host, ipc: host ja hosti bind-haakimised süsteemiteedele ebaõnnestuvad nii compose'is kui Docker API-s. Iga konteineri sees hoiab SERVICE_IP selle enda aadressi ja REDIACC_NETWORK_ID hoidla keskkonna identifikaatorit.",
     "excerpt": "Kasuta renet compose, mitte kunagi docker compose. See on masinas töötava Rediacci agendi käsk ning rakendab võrgu eraldatuse, hostivõrgu, teenusepõhi...",
     "category": "Documentation",
     "page": "/et/docs/rules-of-rediacc",
@@ -22540,8 +22540,8 @@
   {
     "id": "search-24103",
     "content": "VM-i liigutamine",
-    "body": "Masina ID tuletatakse riistvaraidentifikaatoritest ja see muutub, kui pakkuja migreerib VM-i. Litsentsi aktsepteeritakse veel 40 päeva pärast seda, kui selle masina ID enam ei ühti, ja järgmine värskendus seob selle uue ID-ga. Tasuta pakutaval paketil, mille organisatsioon pole kunagi maksnud, on see ajapikendus 72 tundi. Hoidlad töötavad edasi ilma käsitsi sammuta ja nende 40 päeva jooksul loetakse teisaldatud masin masinate arvu jaoks samaks masinaks. Kontrolli käsuga rdc machine status <machine> --system --licenses.",
-    "excerpt": "Masina ID tuletatakse riistvaraidentifikaatoritest ja see muutub, kui pakkuja migreerib VM-i. Litsentsi aktsepteeritakse veel 40 päeva pärast seda, ku...",
+    "body": "Masina ID tuletatakse riistvaraidentifikaatoritest ja see muutub, kui pakkuja migreerib VM-i. Litsentsi aktsepteeritakse 40 päeva alates selle väljastamise päevast, ka siis, kui masina ID enam ei ühti. Selle aja jooksul tehtud värskendus seob litsentsi uue ID-ga. Tasuta pakutaval paketil, mille organisatsioon pole kunagi maksnud, on see ajapikendus 72 tundi. Selle aja jooksul töötavad hoidlad edasi ilma käsitsi sammuta ja pärast värskendust loetakse teisaldatud masin masinate arvu jaoks samaks masinaks. Kontrolli käsuga rdc machine status <machine> --system --licenses.",
+    "excerpt": "Masina ID tuletatakse riistvaraidentifikaatoritest ja see muutub, kui pakkuja migreerib VM-i. Litsentsi aktsepteeritakse 40 päeva alates selle väljast...",
     "category": "Documentation",
     "page": "/et/docs/subscription-licensing-operations",
     "fragment": "moving-a-vm",
@@ -22552,7 +22552,7 @@
   {
     "id": "search-24104",
     "content": "Taastumine tõrgetest",
-    "body": "| Tulemus | Käitumine | |---|---| | missing | rdc autoriseerib vajaduse korral, värskendab litsentse ja proovib üks kord uuesti. Tavaline esmakasutusel värskelt hargnenud andmehoidlas | | expired | rdc värskendab litsentse ja proovib üks kord uuesti | | machine_mismatch | Ebaõnnestub; anna uuesti välja praegusest masinast | | repository_mismatch | Ebaõnnestub; värskenda litsentse selgesõnaliselt käsuga rdc plan refresh | | identity_mismatch | Ebaõnnestub; hoidla ei vasta paigaldatud litsentsile, näiteks teisest andmehoidlast kopeeritud fail | | invalid_signature, sequence_regression | Ebaõnnestub terviklikkuse probleemina | | cert_expired | Ebaõnnestub kasvul ja varukoopia ülekandel, samal ajal kui repo up ja automaatkäivitus töötavad edasi. Uuenda delegeerimissertifikaat | | cert_invalid | Ebaõnnestub; anna sertifikaat uuesti välja pärast rikutud piirangu parandamist | Ebaõnnestuvad juhtumid ei kuluta konto värskendus- ega väljastuskutseid.",
+    "body": "| Tulemus | Käitumine | |---|---| | missing | rdc autoriseerib vajaduse korral, värskendab litsentse ja proovib üks kord uuesti. Tavaline esmakasutusel värskelt hargnenud andmehoidlas | | expired | rdc värskendab litsentse ja proovib üks kord uuesti | | machine_mismatch | Ebaõnnestub; anna uuesti välja praegusest masinast | | repository_mismatch | Ebaõnnestub; värskenda litsentse selgesõnaliselt käsuga rdc plan refresh | | identity_mismatch | Ebaõnnestub; hoidla ei vasta paigaldatud litsentsile, näiteks teisest andmehoidlast kopeeritud fail | | invalid_signature, sequence_regression | Ebaõnnestub terviklikkuse probleemina | | cert_expired | Kõik tasemete Loomine ja Täielik toimingud ebaõnnestuvad, samal ajal kui repo up ja automaatkäivitus töötavad edasi. Uuenda delegeerimissertifikaat | | cert_invalid | Ebaõnnestub; anna sertifikaat uuesti välja pärast rikutud piirangu parandamist | Ebaõnnestuvad juhtumid ei kuluta konto värskendus- ega väljastuskutseid.",
     "excerpt": "| Tulemus | Käitumine | |---|---| | missing | rdc autoriseerib vajaduse korral, värskendab litsentse ja proovib üks kord uuesti. Tavaline esmakasutuse...",
     "category": "Documentation",
     "page": "/et/docs/subscription-licensing-operations",
@@ -22706,7 +22706,7 @@
   {
     "id": "search-24118",
     "content": "Kuidas masinat loetakse",
-    "body": "Masin läheb arvesse alates kaheksandast päevast pärast esimest rakenduse litsentsi ja seni, kuni mõnel selles oleval rakendusel on litsents, mille uuendamise tähtpäev ei ole möödunud. Korraga võib uusi masinaid olla nii palju, kui pakett katab, ja mitte kunagi üle 100, kui tellimuses pole teisiti. Uus töö veel ühel masinal lükatakse tagasi ja midagi ei looda. Kliendi enda andmete taastamine toimib seal ikkagi; vanem rdc tuleb enne uuendada. Masinat tuntakse riistvara ja süsteemi identiteedi järgi. Uuele riistvarale viidud masin jääb samaks masinaks 40 päeva, tasuta paketil, mille eest pole kunagi makstud, 72 tundi. Uuesti paigaldatud süsteem on uus masin. Masin, mis ainult hoiab saadetud ja kunagi käivitamata koopiat, arvesse ei lähe. | Pakett | Kaetud masinad | Uusi masinaid korraga | |---|---|---| | Tasuta konto | 2 | 2 | | Professional, tingimustele vastajale tasuta | 3 (1, kuni kinnitamine on lõppenud) | 3 (1) | | Professional | 5 litsentsi kohta | sama arv | | Business | 5 litsentsi kohta | sama arv, kõige rohkem 100 | | Enterprise | 5 litsentsi kohta või tellimuse arv | 100 või tellimuse arv |",
+    "body": "Masin läheb arvesse alates kaheksandast päevast pärast esimest rakenduse litsentsi ja seni, kuni mõnel selles oleval rakendusel on litsents, mille uuendamise tähtpäev ei ole möödunud. Korraga võib uusi masinaid olla nii palju, kui pakett katab, ja mitte kunagi üle 100, kui tellimuses pole teisiti. Uus töö veel ühel masinal lükatakse tagasi ja midagi ei looda. Kliendi enda andmete taastamine toimib seal ikkagi; vanem rdc tuleb enne uuendada. Masinat tuntakse riistvara ja süsteemi identiteedi järgi. Uuele riistvarale viidud masin jääb samaks masinaks, kui selle litsentsi värskendatakse 40 päeva jooksul alates väljastamisest või tasuta paketil, mille eest pole kunagi makstud, 72 tunni jooksul alates väljastamisest. Uuesti paigaldatud süsteem on uus masin. Masin, mis ainult hoiab saadetud ja kunagi käivitamata koopiat, arvesse ei lähe. | Pakett | Kaetud masinad | Uusi masinaid korraga | |---|---|---| | Tasuta konto | 2 | 2 | | Professional, tingimustele vastajale tasuta | 3 (1, kuni kinnitamine on lõppenud) | 3 (1) | | Professional | 5 litsentsi kohta | sama arv | | Business | 5 litsentsi kohta | sama arv, kõige rohkem 100 | | Enterprise | 5 litsentsi kohta või tellimuse arv | 100 või tellimuse arv |",
     "excerpt": "Masin läheb arvesse alates kaheksandast päevast pärast esimest rakenduse litsentsi ja seni, kuni mõnel selles oleval rakendusel on litsents, mille uue...",
     "category": "Documentation",
     "page": "/et/docs/subscription-licensing-slots",
@@ -23173,7 +23173,7 @@
   {
     "id": "search-24159",
     "content": "VS Code'i kasutamine",
-    "body": "Paigalda laiendus Remote - SSH ja seejärel: rdc vscode connect my-app Käsk leiab VS Code'i, kirjutab SSH-seadistuse ja avab Remote SSH akna hoidla teel. Seotud käsud: rdc vscode list näitab loodud ühendusi, rdc vscode cleanup eemaldab need (--all iga ühe jaoks) ja rdc vscode check kontrollib VS Code'i ja laiendust.",
+    "body": "Paigalda laiendus Remote - SSH ja seejärel: rdc vscode connect my-app Käsk leiab VS Code'i, kirjutab SSH-seadistuse ja avab Remote SSH akna hoidla teel. Seotud käsud: rdc vscode list näitab loodud ühendusi, rdc vscode cleanup --all eemaldab need kõik, -c <name> eemaldab ühe ja rdc vscode check kontrollib VS Code'i ja laiendust.",
     "excerpt": "Paigalda laiendus Remote - SSH ja seejärel: rdc vscode connect my-app Käsk leiab VS Code'i, kirjutab SSH-seadistuse ja avab Remote SSH akna hoidla tee...",
     "category": "Documentation",
     "page": "/et/docs/tools",

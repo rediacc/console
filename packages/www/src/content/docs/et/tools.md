@@ -8,8 +8,8 @@ tags:
 subcategory: cli-tools
 order: 9
 language: et
-sourceHash: "ed4f3cb2dd242aa0"
-sourceCommit: "c2b666acb2624f552dd9dc3e32771ae87f056860"
+sourceHash: "968cd9b127ce6f47"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Tööriistad
@@ -82,7 +82,7 @@ rdc vscode connect my-app
 
 Käsk leiab VS Code'i, kirjutab SSH-seadistuse ja avab Remote SSH akna hoidla teel. Seotud käsud:
 
-`rdc vscode list` näitab loodud ühendusi, `rdc vscode cleanup` eemaldab need (`--all` iga ühe jaoks) ja `rdc vscode check` kontrollib VS Code'i ja laiendust.
+`rdc vscode list` näitab loodud ühendusi, `rdc vscode cleanup --all` eemaldab need kõik, `-c <name>` eemaldab ühe ja `rdc vscode check` kontrollib VS Code'i ja laiendust.
 
 ### VS Code brauseris
 

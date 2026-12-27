@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 11.1
 language: ro
-sourceHash: "b0b74e40330a4376"
+sourceHash: "c83e1490d45712ec"
 ---
 
 # Migrarea fișierelor Compose
@@ -69,7 +69,7 @@ Adresa unui serviciu este disponibilă și ca `{SERVICE}_IP`: numele serviciului
 
 ## Setări blocate
 
-`privileged: true`, `pid: host`, `ipc: host` și montările bind ale unor căi de sistem de pe gazdă sunt respinse. Nu setați alte etichete `rediacc.*` în afara etichetelor de port de mai sus, deoarece celelalte sunt injectate automat.
+`privileged: true`, `pid: host`, `ipc: host` și montările bind ale unor căi de sistem de pe gazdă sunt respinse. Nu setați etichetele pe care le injectează `renet compose`, cum ar fi `rediacc.service_ip`. Etichetele care se setează manual sunt enumerate la [Etichete de rutare](/ro/docs/networking-labels).
 
 ## Verificarea rezultatului
 

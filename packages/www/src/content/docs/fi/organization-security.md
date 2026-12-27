@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fi
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Organisaation suojaus
@@ -107,7 +107,7 @@ Viisi tietoturvaviestiä on jokaiselle käyttäjälle valinnaisia: kirjautuminen
 
 ## Tietoturvatasot
 
-Tietoturvataso-kortti tarjoaa kolme valmista tasoa. Perustaso on se, mikä organisaatiolla on ennen kuin se muuttaa mitään. Kovennettu ja Tiukka asettavat kumpikin tiukemman vähimmäistason alla oleville asetuksille. Arvot näytetään niin kuin vaatimustenmukaisuustietojen vienti ne kirjoittaa: `off` tarkoittaa, ettei rajaa ole, `none` on tyhjä luettelo ja `≤ 60` on yläraja minuutteina.
+Tietoturvataso-kortti tarjoaa kolme valmista tasoa. Perustaso on se, mikä organisaatiolla on ennen kuin se muuttaa mitään, paitsi että kaksivaiheisen todennuksen siirtymäaika on aluksi 14 päivää. Kovennettu ja Tiukka asettavat kumpikin tiukemman vähimmäistason alla oleville asetuksille. Arvot näytetään niin kuin vaatimustenmukaisuustietojen vienti ne kirjoittaa: `off` tarkoittaa, ettei rajaa ole, `none` on tyhjä luettelo ja `≤ 60` on yläraja minuutteina.
 
 | Asetus | Viennin avain | Perustaso | Kovennettu | Tiukka |
 |---|---|---|---|---|

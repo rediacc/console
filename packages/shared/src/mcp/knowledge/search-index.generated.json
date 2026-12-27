@@ -6998,7 +6998,7 @@
       "heading": "Forensics: detection",
       "about": "How forensics flags abnormal traffic, switches a repository to full capture, and alerts owners and admins.",
       "url": "/en/docs/forensics-detection#forensics-detection",
-      "text": "Capture alone shows what happened after someone looks. Detection looks at the records as they arrive, so a repository that starts moving data out is flagged while it happens. Each repository is compared with its own history, never with a fixed threshold for all. On the accounts that Rediacc hosts, detection is planned and not available yet.\n\nThe spike trigger: On every capture level, a trigger watches outbound bytes per minute. When one minute rises above ten times the repository's own moving average, and above 50 MiB, the repository switches to `full` capture for 24 hours. The trigger needs 24 hours of observation first. A firing minute does not feed the average, so one exfiltration cannot raise the baseline that should catch the next.\n\nThe trigger runs on the machine, so it reacts at once, even offline."
+      "text": "Capture alone shows what happened after someone looks. Detection looks at the records as they arrive, so a repository that starts moving data out is flagged while it happens. Each repository is compared with its own history. On the accounts that Rediacc hosts, detection is planned and not available yet.\n\nThe spike trigger: On every capture level, a trigger watches outbound bytes per minute. When one minute rises above ten times the repository's own moving average, and above 50 MiB, the repository switches to `full` capture for 24 hours. The trigger needs 24 hours of observation first. A firing minute does not feed the average, so one exfiltration cannot raise the baseline that should catch the next.\n\nThe trigger runs on the machine, so it reacts at once, even offline."
     },
     {
       "title": "Forensics: Detection",
@@ -7974,7 +7974,7 @@
       "title": "Migrating Compose Files",
       "heading": "Blocked settings",
       "url": "/en/docs/migration-compose#blocked-settings",
-      "text": "`privileged: true`, `pid: host`, `ipc: host` and host bind mounts to system paths are rejected. Do not set `rediacc.*` labels other than the port labels above, since the rest are injected automatically.\n\nCheck the result: ```bash\nrdc repo up my-project\nrdc repo logs my-project -c <container>\n```\n\nIf a service misbehaves, confirm it started through `renet compose` and not `docker compose`."
+      "text": "`privileged: true`, `pid: host`, `ipc: host` and host bind mounts to system paths are rejected. Do not set the labels that `renet compose` injects, such as `rediacc.service_ip`. The labels to set by hand are listed under [Routing Labels](/en/docs/networking-labels).\n\nCheck the result: ```bash\nrdc repo up my-project\nrdc repo logs my-project -c <container>\n```\n\nIf a service misbehaves, confirm it started through `renet compose` and not `docker compose`."
     },
     {
       "title": "Migration Guide",
@@ -8162,7 +8162,7 @@
       "title": "DNS and Ports",
       "heading": "Pre-configured ports",
       "url": "/en/docs/networking-dns-ports#pre-configured-ports",
-      "text": "These entrypoints exist without `--tcp-ports`. IPv4 entrypoints need `--public-ipv4` and IPv6 entrypoints need `--public-ipv6`.\n\n| Port | Use |\n|---|---|\n| 80, 443 | HTTP (redirects to HTTPS) and HTTPS |\n| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |\n| 5672, 9092 | RabbitMQ, Kafka |\n| 53 (UDP) | DNS |\n| 10000-10010 | Dynamic range for automatic allocation |"
+      "text": "These entrypoints exist without `--tcp-ports`. IPv4 entrypoints need `--public-ipv4` and IPv6 entrypoints need `--public-ipv6`.\n\n| Port | Use |\n|---|---|\n| 80, 443 | HTTP (redirects to HTTPS) and HTTPS |\n| 10000-10010 | Dynamic range for automatic allocation |\n\nDatabase, cache, broker and DNS ports are not among them. Register them as described above."
     },
     {
       "title": "Routing Labels",
@@ -8403,7 +8403,7 @@
       "title": "Organization Security",
       "heading": "Security levels",
       "url": "/en/docs/organization-security#security-levels",
-      "text": "The Security level card offers three presets. Standard is what an organization has before it changes anything; Hardened and Strict each set a stricter floor for the settings below. Values are shown as the compliance export writes them: `off` is no limit, `none` is an empty list, and `≤ 60` is a cap in minutes."
+      "text": "The Security level card offers three presets. Standard is what an organization has before it changes anything, except for the two-factor grace, which starts at 14 days. Hardened and Strict each set a stricter floor for the settings below. Values are shown as the compliance export writes them: `off` is no limit, `none` is an empty list, and `≤ 60` is a cap in minutes."
     },
     {
       "title": "Organization Security",
@@ -8937,7 +8937,7 @@
       "title": "RDC CLI Cheat Sheet",
       "heading": "Per-repo secrets",
       "url": "/en/docs/rdc-cheat-sheet#per-repo-secrets",
-      "text": "Write-only deploy-time credentials. `get` returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See [Repositories](/en/docs/repositories-secrets).\n\n| Command | Description |\n|---------|-------------|\n| `rdc repo secret set <repo> --key  --value - --current \"\"` | Create a secret, with the value from stdin; `--mode env\\|file` picks delivery |\n| `rdc repo secret unset <repo> --key  --current -` | Take a secret out, with its value from stdin as the proof; then set the new one. `--rotate-secret` skips the check and is audited |\n| `rdc repo secret list <repo>` | Names and delivery modes |\n| `rdc repo secret get <repo> --key ` | Digest and mode |\n| `rdc repo secret unset <repo> --key  --current -` | Delete a secret |"
+      "text": "Write-only deploy-time credentials. `get` returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See [Repositories](/en/docs/repositories-secrets).\n\n| Command | Description |\n|---------|-------------|\n| `rdc repo secret set <repo> --key  --value - --current \"\"` | Create a secret, with the value from stdin; `--mode env\\|file` picks delivery |\n| `rdc repo secret unset <repo> --key  --current -` | Delete a secret, with its value from stdin as the proof. To change a value, delete it and then set the new one. `--rotate-secret` skips the check and is audited |\n| `rdc repo secret list <repo>` | Names and delivery modes |\n| `rdc repo secret get <repo> --key ` | Digest and mode |"
     },
     {
       "title": "RDC CLI Cheat Sheet",
@@ -9415,7 +9415,7 @@
       "title": "Rules of Rediacc",
       "heading": "Compose",
       "url": "/en/docs/rules-of-rediacc#compose",
-      "text": "- **Use `renet compose`, never `docker compose`.** It is the command of the Rediacc agent on the machine and applies network isolation, host networking, per-service addresses and service labels.\n- **Do not set `network_mode`.** Host networking is forced on every service.\n- **Do not set `rediacc.*` labels** other than the port labels below. The rest are injected.\n- **`ports:` mappings are ignored.** Add `rediacc.service_port` for an HTTP route (a service without it gets none), and `rediacc.tcp_ports` or `rediacc.udp_ports` to forward other ports.\n- **Do not start services with plain `docker run`.** Such a container is removed when the machine restarts or the repository is stopped, with everything it wrote outside a volume. Compose services that `up()` starts are created again at the next start.\n- **Restart policies are safe.** They are managed automatically, and stopped containers are recovered.\n- **Dangerous settings are rejected.** `privileged: true`, `pid: host`, `ipc: host` and host bind mounts to system paths fail, in compose and on the Docker API."
+      "text": "- **Use `renet compose`, never `docker compose`.** It is the command of the Rediacc agent on the machine and applies network isolation, host networking, per-service addresses and service labels.\n- **Do not set `network_mode`.** Host networking is forced on every service.\n- **Do not set the labels that `renet compose` injects**, such as `rediacc.service_ip`. The labels to set by hand are listed under [Routing Labels](/en/docs/networking-labels).\n- **`ports:` mappings are ignored.** Add `rediacc.service_port` for an HTTP route (a service without it gets none), and `rediacc.tcp_ports` or `rediacc.udp_ports` to forward other ports.\n- **Do not start services with plain `docker run`.** Such a container is removed when the machine restarts or the repository is stopped, with everything it wrote outside a volume. Compose services that `up()` starts are created again at the next start.\n- **Restart policies are safe.** They are managed automatically, and stopped containers are recovered.\n- **Dangerous settings are rejected.** `privileged: true`, `pid: host`, `ipc: host` and host bind mounts to system paths fail, in compose and on the Docker API."
     },
     {
       "title": "Rules of Rediacc",
@@ -10171,13 +10171,13 @@
       "title": "What Each Operation Needs",
       "heading": "Offline machines",
       "url": "/en/docs/subscription-licensing-operations#offline-machines",
-      "text": "Validation happens on the machine, so running commands need no connection to the account server. Signature verification cannot be disabled. An expired license must be replaced before `resize` or `expand`, either from the workstation or by the machine renewing itself.\n\nMoving a VM: A machine ID derives from hardware identifiers and changes when a provider migrates a VM. A license is still accepted for 40 days after its machine ID stops matching, and the next refresh binds it to the new ID. On a plan provided at no charge to an organization that has never paid, that grace is 72 hours. Repositories keep running with no manual step, and within those 40 days the moved machine counts as the same machine for the [number of machines](/en/docs/subscription-licensing-slots). Check with `rdc machine status <machine> --system --licenses`."
+      "text": "Validation happens on the machine, so running commands need no connection to the account server. Signature verification cannot be disabled. An expired license must be replaced before `resize` or `expand`, either from the workstation or by the machine renewing itself.\n\nMoving a VM: A machine ID derives from hardware identifiers and changes when a provider migrates a VM. A license is accepted for 40 days from the day it was issued, also when the machine ID no longer matches. A refresh within that time binds it to the new ID. On a plan provided at no charge to an organization that has never paid, that grace is 72 hours. Within that time repositories keep running with no manual step, and after the refresh the moved machine counts as the same machine for the [number of machines](/en/docs/subscription-licensing-slots). Check with `rdc machine status <machine> --system --licenses`."
     },
     {
       "title": "What Each Operation Needs",
       "heading": "Recovery from failures",
       "url": "/en/docs/subscription-licensing-operations#recovery-from-failures",
-      "text": "| Result | Behaviour |\n|---|---|\n| `missing` | `rdc` authorizes if needed, refreshes licenses and retries once. Normal on first use inside a freshly forked datastore |\n| `expired` | `rdc` refreshes licenses and retries once |\n| `machine_mismatch` | Fails; reissue from the current machine |\n| `repository_mismatch` | Fails; refresh licenses explicitly with `rdc plan refresh` |\n| `identity_mismatch` | Fails; the repository does not match the installed license, for example a file copied from another datastore |\n| `invalid_signature`, `sequence_regression` | Fails as an integrity problem |\n| `cert_expired` | Fails on growth and backup transfer, while `repo up` and autostart keep working. Renew the delegation certificate |\n| `cert_invalid` | Fails; reissue the certificate after fixing the violated limit |\n\nFailing cases do not consume account refresh or issuance calls."
+      "text": "| Result | Behaviour |\n|---|---|\n| `missing` | `rdc` authorizes if needed, refreshes licenses and retries once. Normal on first use inside a freshly forked datastore |\n| `expired` | `rdc` refreshes licenses and retries once |\n| `machine_mismatch` | Fails; reissue from the current machine |\n| `repository_mismatch` | Fails; refresh licenses explicitly with `rdc plan refresh` |\n| `identity_mismatch` | Fails; the repository does not match the installed license, for example a file copied from another datastore |\n| `invalid_signature`, `sequence_regression` | Fails as an integrity problem |\n| `cert_expired` | Every operation of the levels Provisioning and Full fails, while `repo up` and autostart keep working. Renew the delegation certificate |\n| `cert_invalid` | Fails; reissue the certificate after fixing the violated limit |\n\nFailing cases do not consume account refresh or issuance calls."
     },
     {
       "title": "License Renewal on Machines",
@@ -10209,7 +10209,7 @@
       "title": "Machines and Clusters",
       "heading": "How a machine is counted",
       "url": "/en/docs/subscription-licensing-slots#how-a-machine-is-counted",
-      "text": "- A machine counts from the eighth day after its first app license, for as long as an app on it has a license whose renewal date has not passed.\n- As many new machines are possible at once as the plan covers, and never more than 100 unless the order says otherwise. New work on one more is refused, and nothing is created. Restoring the customer's own data works there all the same; with an older `rdc`, update it first.\n- A machine is counted by its hardware and system identity. A machine moved to new hardware stays the same machine for 40 days, or 72 hours on a free plan that has never paid. A reinstalled system is a new machine.\n- A machine that only stores a pushed copy, never started, does not count.\n\n| Plan | Machines covered | New machines at once |\n|---|---|---|\n| Free account | 2 | 2 |\n| Professional, free for those who qualify | 3 (1 until the approval is complete) | 3 (1) |\n| Professional | 5 per license | the same number |\n| Business | 5 per license | the same number, at most 100 |\n| Enterprise | 5 per license, or the order's number | 100, or the order's number |"
+      "text": "- A machine counts from the eighth day after its first app license, for as long as an app on it has a license whose renewal date has not passed.\n- As many new machines are possible at once as the plan covers, and never more than 100 unless the order says otherwise. New work on one more is refused, and nothing is created. Restoring the customer's own data works there all the same; with an older `rdc`, update it first.\n- A machine is counted by its hardware and system identity. A machine moved to new hardware stays the same machine if its license is refreshed within 40 days of its issue, or within 72 hours on a free plan that has never paid. A reinstalled system is a new machine.\n- A machine that only stores a pushed copy, never started, does not count.\n\n| Plan | Machines covered | New machines at once |\n|---|---|---|\n| Free account | 2 | 2 |\n| Professional, free for those who qualify | 3 (1 until the approval is complete) | 3 (1) |\n| Professional | 5 per license | the same number |\n| Business | 5 per license | the same number, at most 100 |\n| Enterprise | 5 per license, or the order's number | 100, or the order's number |"
     },
     {
       "title": "Machines and Clusters",
@@ -10399,7 +10399,7 @@
       "title": "Tools",
       "heading": "Forward a port",
       "url": "/en/docs/tools#forward-a-port",
-      "text": "```bash\nrdc repo tunnel my-app -c db --port 5432 --local 15432\n```\n\nThe tunnel opens a local port that reaches the container. Without `--port`, the command detects the port of a single running container.\n\nUse VS Code: Install the [Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) extension, then:\n\n```bash\nrdc vscode connect my-app\n```\n\nThe command finds VS Code, writes the SSH configuration, and opens a Remote SSH window at the repository path. Related commands:\n\n`rdc vscode list` shows the connections it created, `rdc vscode cleanup` removes them (`--all` for every one) and `rdc vscode check` verifies VS Code and the extension."
+      "text": "```bash\nrdc repo tunnel my-app -c db --port 5432 --local 15432\n```\n\nThe tunnel opens a local port that reaches the container. Without `--port`, the command detects the port of a single running container.\n\nUse VS Code: Install the [Remote - SSH](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-ssh) extension, then:\n\n```bash\nrdc vscode connect my-app\n```\n\nThe command finds VS Code, writes the SSH configuration, and opens a Remote SSH window at the repository path. Related commands:\n\n`rdc vscode list` shows the connections it created, `rdc vscode cleanup --all` removes them all, and `-c <name>` removes one and `rdc vscode check` verifies VS Code and the extension."
     },
     {
       "title": "Tools",

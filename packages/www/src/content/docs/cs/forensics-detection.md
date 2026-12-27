@@ -8,12 +8,12 @@ tags:
 subcategory: data-protection
 order: 9.1
 language: cs
-sourceHash: "1863590d94209bbb"
+sourceHash: "fe35a02555e301f6"
 ---
 
 # Forenzní analýza: detekce
 
-Samotný záznam ukáže, co se stalo, teprve když se do něj někdo podívá. Detekce zkoumá záznamy hned po jejich příchodu, takže repozitář, který začne odesílat data ven, je označen už během toho. Každý repozitář se porovnává s vlastní historií, nikdy s pevnou hranicí společnou pro všechny. Na účtech, které hostuje Rediacc, je detekce plánovaná a zatím není dostupná.
+Samotný záznam ukáže, co se stalo, teprve když se do něj někdo podívá. Detekce zkoumá záznamy hned po jejich příchodu, takže repozitář, který začne odesílat data ven, je označen už během toho. Každý repozitář se porovnává s vlastní historií. Na účtech, které hostuje Rediacc, je detekce plánovaná a zatím není dostupná.
 
 ## Spouštěč při špičce
 

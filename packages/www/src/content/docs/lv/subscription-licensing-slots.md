@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.1
 language: lv
-sourceHash: "388cc2b77282ca84"
+sourceHash: "fe45ab4fe73577b3"
 ---
 
 # Ierīces un klasteri
@@ -19,7 +19,7 @@ Viena licence aptver līdz 5 ierīcēm, kas visas vienlaikus darbina klienta lie
 
 - Ierīci skaita no astotās dienas pēc tās pirmās lietotnes licences, kamēr kādai lietotnei tajā ir licence, kuras pagarināšanas datums vēl nav pagājis.
 - Vienlaikus var būt tik daudz jaunu ierīču, cik aptver plāns, un nekad vairāk par 100, ja vien pasūtījumā nav noteikts citādi. Jaunu darbu vēl vienā ierīcē atsaka, un nekas netiek izveidots. Klienta paša datu atjaunošana tajā tomēr darbojas; ja `rdc` ir vecāks, vispirms atjauniniet to.
-- Ierīci atpazīst pēc tās aparatūras un sistēmas identitātes. Uz jaunu aparatūru pārcelta ierīce paliek tā pati ierīce 40 dienas vai 72 stundas bezmaksas plānā, par kuru nekad nav maksāts. Pārinstalēta sistēma ir jauna ierīce.
+- Ierīci atpazīst pēc tās aparatūras un sistēmas identitātes. Uz jaunu aparatūru pārcelta ierīce paliek tā pati ierīce, ja tās licenci atsvaidzina 40 dienu laikā kopš tās izsniegšanas vai 72 stundu laikā bezmaksas plānā, par kuru nekad nav maksāts. Pārinstalēta sistēma ir jauna ierīce.
 - Ierīci, kas tikai glabā nosūtītu kopiju, kura nekad nav palaista, neskaita.
 
 | Plāns | Aptvertās ierīces | Jaunas ierīces vienlaikus |

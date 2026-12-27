@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7.2
 language: id
-sourceHash: "ac7a6def364a92ab"
+sourceHash: "2aae94fb62c6febe"
 ---
 
 # Yang Diperlukan Setiap Operasi
@@ -40,7 +40,7 @@ Validasi dilakukan di mesin, sehingga perintah yang berjalan tidak memerlukan ko
 
 ## Memindahkan VM
 
-Machine ID dibentuk dari pengenal perangkat keras dan berubah saat penyedia memigrasikan VM. Lisensi masih diterima selama 40 hari setelah machine ID tidak lagi cocok, dan penyegaran berikutnya mengikatnya ke ID baru. Pada paket yang diberikan tanpa biaya kepada organisasi yang belum pernah membayar, masa tenggang tersebut adalah 72 jam. Repositori tetap berjalan tanpa langkah manual, dan dalam 40 hari itu mesin yang dipindahkan dihitung sebagai mesin yang sama untuk [jumlah mesin](/id/docs/subscription-licensing-slots). Periksa dengan `rdc machine status <machine> --system --licenses`.
+Machine ID dibentuk dari pengenal perangkat keras dan berubah saat penyedia memigrasikan VM. Lisensi diterima selama 40 hari sejak tanggal diterbitkan, juga ketika machine ID tidak lagi cocok. Penyegaran dalam jangka waktu tersebut mengikatnya ke ID baru. Pada paket yang diberikan tanpa biaya kepada organisasi yang belum pernah membayar, masa tenggang tersebut adalah 72 jam. Dalam jangka waktu tersebut repositori tetap berjalan tanpa langkah manual, dan setelah penyegaran mesin yang dipindahkan dihitung sebagai mesin yang sama untuk [jumlah mesin](/id/docs/subscription-licensing-slots). Periksa dengan `rdc machine status <machine> --system --licenses`.
 
 ## Pemulihan dari kegagalan
 
@@ -52,7 +52,7 @@ Machine ID dibentuk dari pengenal perangkat keras dan berubah saat penyedia memi
 | `repository_mismatch` | Gagal; segarkan lisensi secara eksplisit dengan `rdc plan refresh` |
 | `identity_mismatch` | Gagal; repositori tidak cocok dengan lisensi terpasang, misalnya file yang disalin dari datastore lain |
 | `invalid_signature`, `sequence_regression` | Gagal sebagai masalah integritas |
-| `cert_expired` | Gagal pada operasi pertumbuhan dan transfer cadangan, sementara `repo up` dan autostart tetap berfungsi. Perpanjang sertifikat delegasi |
+| `cert_expired` | Setiap operasi pada level Provisioning dan Full gagal, sementara `repo up` dan autostart tetap berfungsi. Perpanjang sertifikat delegasi |
 | `cert_invalid` | Gagal; terbitkan ulang sertifikat setelah memperbaiki batas yang dilanggar |
 
 Kasus gagal tidak menghabiskan jatah panggilan penyegaran atau penerbitan di akun.

@@ -181,7 +181,7 @@ Five security mails are optional for each user: new device sign-in, device code 
 ## Security levels
 <!-- proof: levels-registry -->
 
-The Security level card offers three presets. Standard is what an organization has before it changes anything; Hardened and Strict each set a stricter floor for the settings below. Values are shown as the compliance export writes them: `off` is no limit, `none` is an empty list, and `≤ 60` is a cap in minutes.
+The Security level card offers three presets. Standard is what an organization has before it changes anything, except for the two-factor grace, which starts at 14 days. Hardened and Strict each set a stricter floor for the settings below. Values are shown as the compliance export writes them: `off` is no limit, `none` is an empty list, and `≤ 60` is a cap in minutes.
 
 | Setting | Export key | Standard | Hardened | Strict |
 |---|---|---|---|---|

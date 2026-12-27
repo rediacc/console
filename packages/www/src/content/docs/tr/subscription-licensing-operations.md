@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.2
 language: tr
-sourceHash: "ac7a6def364a92ab"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "2aae94fb62c6febe"
+sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
 ---
 
 # Her İşlemin İhtiyaç Duyduğu
@@ -41,7 +41,7 @@ Doğrulama makinede gerçekleşir; bu yüzden çalışan komutlar hesap sunucusu
 
 ## Bir VM'yi taşıma
 
-Makine kimliği donanım tanımlayıcılarından türetilir ve bir sağlayıcı bir VM'yi taşıdığında değişir. Bir lisans, makine kimliği eşleşmeyi bıraktıktan sonra 40 gün daha kabul edilir ve sonraki yenileme onu yeni kimliğe bağlar. Hiç ödeme yapmamış bir kuruluşun ücretsiz sağlanan planında bu ek süre 72 saattir. Depolar elle adım olmadan çalışmaya devam eder ve bu 40 gün içinde taşınan makine, [makine sayısı](/tr/docs/subscription-licensing-slots) açısından aynı makine sayılır. `rdc machine status <machine> --system --licenses` ile denetleyin.
+Makine kimliği donanım tanımlayıcılarından türetilir ve bir sağlayıcı bir VM'yi taşıdığında değişir. Bir lisans, makine kimliği artık eşleşmese de, düzenlendiği günden itibaren 40 gün boyunca kabul edilir. Bu süre içinde yapılan bir yenileme onu yeni kimliğe bağlar. Hiç ödeme yapmamış bir kuruluşun ücretsiz sağlanan planında bu ek süre 72 saattir. Bu süre içinde depolar elle adım olmadan çalışmaya devam eder ve yenilemeden sonra taşınan makine, [makine sayısı](/tr/docs/subscription-licensing-slots) açısından aynı makine sayılır. `rdc machine status <machine> --system --licenses` ile denetleyin.
 
 ## Hatalardan kurtarma
 
@@ -53,7 +53,7 @@ Makine kimliği donanım tanımlayıcılarından türetilir ve bir sağlayıcı 
 | `repository_mismatch` | Başarısız olur; lisansları `rdc plan refresh` ile açıkça yenileyin |
 | `identity_mismatch` | Başarısız olur; depo kurulu lisansla eşleşmiyor, örneğin başka bir veri deposundan kopyalanmış bir dosya |
 | `invalid_signature`, `sequence_regression` | Bir bütünlük sorunu olarak başarısız olur |
-| `cert_expired` | Büyüme ve yedek aktarımında başarısız olur, `repo up` ve otomatik başlatma ise çalışmaya devam eder. Yetki devri sertifikasını yenileyin |
+| `cert_expired` | Provisioning ve Full düzeylerindeki her işlem başarısız olur, `repo up` ve otomatik başlatma ise çalışmaya devam eder. Yetki devri sertifikasını yenileyin |
 | `cert_invalid` | Başarısız olur; ihlal edilen limiti düzelttikten sonra sertifikayı yeniden düzenleyin |
 
 Başarısız durumlar hesap yenileme veya düzenleme çağrılarını tüketmez.

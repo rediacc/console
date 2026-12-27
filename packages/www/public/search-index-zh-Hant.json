@@ -2390,8 +2390,8 @@
   {
     "id": "search-69425",
     "content": "堆疊標籤",
-    "body": "堆疊標籤標示儲存庫執行了哪些元件，例如 nginx、postgres 或 php。它們用來把安全警示轉給正確的團隊。標籤以未加密的形式儲存，且只能取自固定的元件清單。 在儲存庫上選取建議標籤（Propose labels）。代理程式會進行一段簡短的對話，讀取 compose 檔案、映像檔與執行中的處理程序。每個標籤都必須有執行中的處理程序、映像檔層或已安裝的套件作為證據，並附上一行證據內容。 逐一核准、編輯或拒絕每個標籤。在此之前不會儲存任何內容。 或者不使用代理程式，手動從清單新增與移除元件。",
-    "excerpt": "堆疊標籤標示儲存庫執行了哪些元件，例如 nginx、postgres 或 php。它們用來把安全警示轉給正確的團隊。標籤以未加密的形式儲存，且只能取自固定的元件清單。 在儲存庫上選取建議標籤（Propose labels）。代理程式會進行一段簡短的對話，讀取 compose 檔案、映像檔與執行中的處...",
+    "body": "堆疊標籤標示儲存庫執行了哪些元件，例如 nginx、postgres 或 php。它們用來把安全警示轉給正確的團隊。標籤以未加密的形式儲存，且只能取自固定的元件清單。 在儲存庫上選取建議標籤。代理程式會進行一段簡短的對話，讀取 compose 檔案、映像檔與執行中的處理程序。每個標籤都必須有執行中的處理程序、映像檔層或已安裝的套件作為證據，並附上一行證據內容。 逐一核准、編輯或拒絕每個標籤。在此之前不會儲存任何內容。 或者不使用代理程式，手動從清單新增與移除元件。",
+    "excerpt": "堆疊標籤標示儲存庫執行了哪些元件，例如 nginx、postgres 或 php。它們用來把安全警示轉給正確的團隊。標籤以未加密的形式儲存，且只能取自固定的元件清單。 在儲存庫上選取建議標籤。代理程式會進行一段簡短的對話，讀取 compose 檔案、映像檔與執行中的處理程序。每個標籤都必須有執行中的...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/agentic-operations",
     "fragment": "stack-labels",
@@ -7336,8 +7336,8 @@
   {
     "id": "search-69866",
     "content": "鑑識：偵測",
-    "body": "# 鑑識：偵測 光有擷取，要等有人查看才會知道發生了什麼。偵測則在紀錄送達時就檢視它們，因此開始向外搬移資料的儲存庫會在事情發生當下被標記。每個儲存庫都與自己的歷史比較，絕不套用一體適用的固定門檻。在 Rediacc 代管的帳戶上，偵測功能規劃中，尚未提供。",
-    "excerpt": "# 鑑識：偵測 光有擷取，要等有人查看才會知道發生了什麼。偵測則在紀錄送達時就檢視它們，因此開始向外搬移資料的儲存庫會在事情發生當下被標記。每個儲存庫都與自己的歷史比較，絕不套用一體適用的固定門檻。在 Rediacc 代管的帳戶上，偵測功能規劃中，尚未提供。",
+    "body": "# 鑑識：偵測 光有擷取，要等有人查看才會知道發生了什麼。偵測則在紀錄送達時就檢視它們，因此開始向外搬移資料的儲存庫會在事情發生當下被標記。每個儲存庫都與自己的歷史比較。在 Rediacc 代管的帳戶上，偵測功能規劃中，尚未提供。",
+    "excerpt": "# 鑑識：偵測 光有擷取，要等有人查看才會知道發生了什麼。偵測則在紀錄送達時就檢視它們，因此開始向外搬移資料的儲存庫會在事情發生當下被標記。每個儲存庫都與自己的歷史比較。在 Rediacc 代管的帳戶上，偵測功能規劃中，尚未提供。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/forensics-detection",
     "path": "docs.forensics-detection.content",
@@ -10944,8 +10944,8 @@
   {
     "id": "search-70189",
     "content": "遭封鎖的設定",
-    "body": "privileged: true、pid: host、ipc: host 以及掛載到系統路徑的主機 bind mount 會被拒絕。除了上述連接埠標籤外，請勿設定其他 rediacc.* 標籤，其餘標籤會自動注入。",
-    "excerpt": "privileged: true、pid: host、ipc: host 以及掛載到系統路徑的主機 bind mount 會被拒絕。除了上述連接埠標籤外，請勿設定其他 rediacc.* 標籤，其餘標籤會自動注入。",
+    "body": "privileged: true、pid: host、ipc: host 以及掛載到系統路徑的主機 bind mount 會被拒絕。請勿設定由 renet compose 注入的標籤，例如 rediacc.service_ip。需要手動設定的標籤列於路由標籤。",
+    "excerpt": "privileged: true、pid: host、ipc: host 以及掛載到系統路徑的主機 bind mount 會被拒絕。請勿設定由 renet compose 注入的標籤，例如 rediacc.service_ip。需要手動設定的標籤列於路由標籤。",
     "category": "Documentation",
     "page": "/zh-Hant/docs/migration-compose",
     "fragment": "blocked-settings",
@@ -11676,8 +11676,8 @@
   {
     "id": "search-70254",
     "content": "預先設定的連接埠",
-    "body": "這些進入點不需 --tcp-ports 就存在。IPv4 進入點需要 --public-ipv4，IPv6 進入點需要 --public-ipv6。 | 連接埠 | 用途 | |---|---| | 80, 443 | HTTP（重新導向到 HTTPS）與 HTTPS | | 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB、PostgreSQL、Redis、MongoDB、Memcached | | 5672, 9092 | RabbitMQ、Kafka | | 53 (UDP) | DNS | | 10000-10010 | 自動配置用的動態範圍 |",
-    "excerpt": "這些進入點不需 --tcp-ports 就存在。IPv4 進入點需要 --public-ipv4，IPv6 進入點需要 --public-ipv6。 | 連接埠 | 用途 | |---|---| | 80, 443 | HTTP（重新導向到 HTTPS）與 HTTPS | | 3306, 5432,...",
+    "body": "這些進入點不需 --tcp-ports 就存在。IPv4 進入點需要 --public-ipv4，IPv6 進入點需要 --public-ipv6。 | 連接埠 | 用途 | |---|---| | 80, 443 | HTTP（重新導向到 HTTPS）與 HTTPS | | 10000-10010 | 自動配置用的動態範圍 | 資料庫、快取、訊息代理與 DNS 連接埠不在其中。請依上述方式註冊這些連接埠。",
+    "excerpt": "這些進入點不需 --tcp-ports 就存在。IPv4 進入點需要 --public-ipv4，IPv6 進入點需要 --public-ipv6。 | 連接埠 | 用途 | |---|---| | 80, 443 | HTTP（重新導向到 HTTPS）與 HTTPS | | 10000-10010...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/networking-dns-ports",
     "fragment": "pre-configured-ports",
@@ -12561,8 +12561,8 @@
   {
     "id": "search-70333",
     "content": "安全性等級",
-    "body": "「安全性等級」卡片提供三種預設組合。「標準」是組織在做任何變更之前的狀態；「強化」與「嚴格」各為下列設定訂定更嚴格的下限。表中的值依法遵匯出的寫法呈現：off 表示無限制，none 表示空清單，≤ 60 表示以分鐘計的上限。 | 設定 | 匯出鍵 | 標準 | 強化 | 嚴格 | |---|---|---|---|---| | 要求雙重驗證 | identity.twoFactorRequired | off | on | on | | 雙重驗證寬限期（天） | identity.twoFactorGraceDays | 30 | 14 | 7 | | 工作階段閒置逾時（分鐘） | session.idleMinutes | off | 720 | 60 | | 工作階段有效期限（小時） | session.absoluteHours | off | 168 | 24 | | API 權杖最長期限（天） | token.apiMaxDays | 365 | 90 | 30 | | API 權杖必須設定到期日 | token.apiExpiryRequired | off | on | on | | 代理程式授權最長期限（天） | token.agentGrantMaxDays | 30 | 7 | 1 | | 無人值守時段上限（小時） | console.unattendedMaxHours | 24 | 12 | 8 | | 強制安全性郵件 | notice.mandatorySecurityMails | none | newDeviceLogin, failedLoginLockout | newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked | | 儲存區閒置鎖定上限（分鐘） | config.maxIdleLockMinutes | 240 | 60 | 15 | | 核准時段上限（分鐘） | config.approvalWindowMaxMinutes | 15 | 5 | 0 | | 危險允許 | config.dangerousAllow | ≤ 480 | ≤ 60 | off | | 金鑰變更後重新邀請 | config.reinviteAfterKeyChange | off | off | on | | 加強驗證最低要求 | config.stepupMinimum | password | totp | passkey | | 停用的 AI 模式 | console.aiModesDisabled | none | skip | auto, skip | | SSH 通行期限（天） | config.sshPassHorizonDays | 7 | 3 | 1 | | 其他組織接管儲存庫 | repository.takeover | possession-7d | possession-30d | approval-only | 儲存庫接管設定決定另一個付費組織可以如何接管綁定於本組織的儲存庫：出示儲存庫金鑰證明，之後有 7 天或 30 天可提出異議；或僅在擁有者或支援團隊核准後進行。憑金鑰證明接管的功能尚未開放，因此目前在任何等級下，移轉都需要該核准。 「強化」與「嚴格」等級也會將部分安全性郵件設為強制。設定檔儲存區的相關設定只適用於擁有設定檔儲存區的組織。預設組合永遠不會更動檢查清單中的保護措施，例如通行密鑰要求或安全聯絡人。",
-    "excerpt": "「安全性等級」卡片提供三種預設組合。「標準」是組織在做任何變更之前的狀態；「強化」與「嚴格」各為下列設定訂定更嚴格的下限。表中的值依法遵匯出的寫法呈現：off 表示無限制，none 表示空清單，≤ 60 表示以分鐘計的上限。 | 設定 | 匯出鍵 | 標準 | 強化 | 嚴格 | |---|---|...",
+    "body": "「安全性等級」卡片提供三種預設組合。「標準」是組織在做任何變更之前的狀態，但雙重驗證寬限期例外，其起始值為 14 天。「強化」與「嚴格」各為下列設定訂定更嚴格的下限。表中的值依法遵匯出的寫法呈現：off 表示無限制，none 表示空清單，≤ 60 表示以分鐘計的上限。 | 設定 | 匯出鍵 | 標準 | 強化 | 嚴格 | |---|---|---|---|---| | 要求雙重驗證 | identity.twoFactorRequired | off | on | on | | 雙重驗證寬限期（天） | identity.twoFactorGraceDays | 30 | 14 | 7 | | 工作階段閒置逾時（分鐘） | session.idleMinutes | off | 720 | 60 | | 工作階段有效期限（小時） | session.absoluteHours | off | 168 | 24 | | API 權杖最長期限（天） | token.apiMaxDays | 365 | 90 | 30 | | API 權杖必須設定到期日 | token.apiExpiryRequired | off | on | on | | 代理程式授權最長期限（天） | token.agentGrantMaxDays | 30 | 7 | 1 | | 無人值守時段上限（小時） | console.unattendedMaxHours | 24 | 12 | 8 | | 強制安全性郵件 | notice.mandatorySecurityMails | none | newDeviceLogin, failedLoginLockout | newDeviceLogin, failedLoginLockout, deviceCodeApproved, apiTokenCreated, sessionRevoked | | 儲存區閒置鎖定上限（分鐘） | config.maxIdleLockMinutes | 240 | 60 | 15 | | 核准時段上限（分鐘） | config.approvalWindowMaxMinutes | 15 | 5 | 0 | | 危險允許 | config.dangerousAllow | ≤ 480 | ≤ 60 | off | | 金鑰變更後重新邀請 | config.reinviteAfterKeyChange | off | off | on | | 加強驗證最低要求 | config.stepupMinimum | password | totp | passkey | | 停用的 AI 模式 | console.aiModesDisabled | none | skip | auto, skip | | SSH 通行期限（天） | config.sshPassHorizonDays | 7 | 3 | 1 | | 其他組織接管儲存庫 | repository.takeover | possession-7d | possession-30d | approval-only | 儲存庫接管設定決定另一個付費組織可以如何接管綁定於本組織的儲存庫：出示儲存庫金鑰證明，之後有 7 天或 30 天可提出異議；或僅在擁有者或支援團隊核准後進行。憑金鑰證明接管的功能尚未開放，因此目前在任何等級下，移轉都需要該核准。 「強化」與「嚴格」等級也會將部分安全性郵件設為強制。設定檔儲存區的相關設定只適用於擁有設定檔儲存區的組織。預設組合永遠不會更動檢查清單中的保護措施，例如通行密鑰要求或安全聯絡人。",
+    "excerpt": "「安全性等級」卡片提供三種預設組合。「標準」是組織在做任何變更之前的狀態，但雙重驗證寬限期例外，其起始值為 14 天。「強化」與「嚴格」各為下列設定訂定更嚴格的下限。表中的值依法遵匯出的寫法呈現：off 表示無限制，none 表示空清單，≤ 60 表示以分鐘計的上限。 | 設定 | 匯出鍵 | 標準...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/organization-security",
     "fragment": "security-levels",
@@ -15983,8 +15983,8 @@
   {
     "id": "search-70638",
     "content": "Compose",
-    "body": "使用 renet compose，絕不要用 docker compose。 它是機器上 Rediacc 代理程式的指令，會套用網路隔離、主機網路、各服務專屬位址和服務標籤。 不要設定 network_mode。 每個服務都強制使用主機網路。 **不要設定 rediacc.* 標籤**，但下述的連接埠標籤除外。其餘標籤由系統注入。 ports: 對應會被忽略。 加上 rediacc.service_port 可取得 HTTP 路由（沒有此標籤的服務不會有路由），加上 rediacc.tcp_ports 或 rediacc.udp_ports 可轉送其他連接埠。 不要用單純的 docker run 啟動服務。 這類容器會在機器重新啟動或儲存庫停止時被移除，連同它寫在磁碟區之外的所有內容。由 up() 啟動的 Compose 服務會在下次啟動時重新建立。 重新啟動政策可以放心使用。 它們由系統自動管理，停止的容器會被復原。 危險的設定會被拒絕。 privileged: true、pid: host、ipc: host 以及掛載系統路徑的主機 bind mount，在 compose 和 Docker API 上都會失敗。 每個容器內，SERVICE_IP 是它自己的位址，REDIACC_NETWORK_ID 是儲存庫環境的識別碼。",
-    "excerpt": "使用 renet compose，絕不要用 docker compose。 它是機器上 Rediacc 代理程式的指令，會套用網路隔離、主機網路、各服務專屬位址和服務標籤。 不要設定 network_mode。 每個服務都強制使用主機網路。 **不要設定 rediacc.* 標籤**，但下述的連接埠...",
+    "body": "使用 renet compose，絕不要用 docker compose。 它是機器上 Rediacc 代理程式的指令，會套用網路隔離、主機網路、各服務專屬位址和服務標籤。 不要設定 network_mode。 每個服務都強制使用主機網路。 不要設定由 renet compose 注入的標籤，例如 rediacc.service_ip。需要手動設定的標籤列於路由標籤。 ports: 對應會被忽略。 加上 rediacc.service_port 可取得 HTTP 路由（沒有此標籤的服務不會有路由），加上 rediacc.tcp_ports 或 rediacc.udp_ports 可轉送其他連接埠。 不要用單純的 docker run 啟動服務。 這類容器會在機器重新啟動或儲存庫停止時被移除，連同它寫在磁碟區之外的所有內容。由 up() 啟動的 Compose 服務會在下次啟動時重新建立。 重新啟動政策可以放心使用。 它們由系統自動管理，停止的容器會被復原。 危險的設定會被拒絕。 privileged: true、pid: host、ipc: host 以及掛載系統路徑的主機 bind mount，在 compose 和 Docker API 上都會失敗。 每個容器內，SERVICE_IP 是它自己的位址，REDIACC_NETWORK_ID 是儲存庫環境的識別碼。",
+    "excerpt": "使用 renet compose，絕不要用 docker compose。 它是機器上 Rediacc 代理程式的指令，會套用網路隔離、主機網路、各服務專屬位址和服務標籤。 不要設定 network_mode。 每個服務都強制使用主機網路。 不要設定由 renet compose 注入的標籤，例如...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/rules-of-rediacc",
     "fragment": "compose",
@@ -18898,8 +18898,8 @@
   {
     "id": "search-70898",
     "content": "搬移虛擬機器",
-    "body": "機器 ID 由硬體識別碼推導而來，當供應商遷移虛擬機器時會改變。機器 ID 不再相符之後，授權仍在 40 天內有效，下一次重新整理會將它綁定新 ID。若方案是免費提供給從未付款的組織，此寬限期為 72 小時。儲存庫持續執行，不需手動處理，在這 40 天內，搬移後的機器在機器數量上視為同一台機器。可用 rdc machine status <machine> --system --licenses 檢查。",
-    "excerpt": "機器 ID 由硬體識別碼推導而來，當供應商遷移虛擬機器時會改變。機器 ID 不再相符之後，授權仍在 40 天內有效，下一次重新整理會將它綁定新 ID。若方案是免費提供給從未付款的組織，此寬限期為 72 小時。儲存庫持續執行，不需手動處理，在這 40 天內，搬移後的機器在機器數量上視為同一台機器。可用...",
+    "body": "機器 ID 由硬體識別碼推導而來，當供應商遷移虛擬機器時會改變。授權自核發之日起 40 天內有效，即使機器 ID 已不再相符也一樣。在這段期間內重新整理，會將它綁定新 ID。若方案是免費提供給從未付款的組織，此寬限期為 72 小時。在這段期間內，儲存庫持續執行，不需手動處理；重新整理之後，搬移後的機器在機器數量上視為同一台機器。可用 rdc machine status <machine> --system --licenses 檢查。",
+    "excerpt": "機器 ID 由硬體識別碼推導而來，當供應商遷移虛擬機器時會改變。授權自核發之日起 40 天內有效，即使機器 ID 已不再相符也一樣。在這段期間內重新整理，會將它綁定新 ID。若方案是免費提供給從未付款的組織，此寬限期為 72 小時。在這段期間內，儲存庫持續執行，不需手動處理；重新整理之後，搬移後的機...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/subscription-licensing-operations",
     "fragment": "moving-a-vm",
@@ -18910,7 +18910,7 @@
   {
     "id": "search-70899",
     "content": "從失敗中復原",
-    "body": "| 結果 | 行為 | |---|---| | missing | rdc 視需要先完成帳戶授權，再重新整理授權並重試一次。在剛分叉的資料儲存區中首次使用時屬正常現象 | | expired | rdc 重新整理授權並重試一次 | | machine_mismatch | 失敗；請從目前的機器重新核發 | | repository_mismatch | 失敗；請用 rdc plan refresh 明確重新整理授權 | | identity_mismatch | 失敗；儲存庫與已安裝的授權不符，例如授權檔案是從另一個資料儲存區複製的 | | invalid_signature、sequence_regression | 視為完整性問題而失敗 | | cert_expired | 擴充與備份傳輸失敗，repo up 和自動啟動照常運作。請續期委派憑證 | | cert_invalid | 失敗；修正違反的限制後重新核發憑證 | 失敗的情況不會消耗帳戶的重新整理或核發呼叫次數。",
+    "body": "| 結果 | 行為 | |---|---| | missing | rdc 視需要先完成帳戶授權，再重新整理授權並重試一次。在剛分叉的資料儲存區中首次使用時屬正常現象 | | expired | rdc 重新整理授權並重試一次 | | machine_mismatch | 失敗；請從目前的機器重新核發 | | repository_mismatch | 失敗；請用 rdc plan refresh 明確重新整理授權 | | identity_mismatch | 失敗；儲存庫與已安裝的授權不符，例如授權檔案是從另一個資料儲存區複製的 | | invalid_signature、sequence_regression | 視為完整性問題而失敗 | | cert_expired | Provisioning 和 Full 層級的所有操作都會失敗，repo up 和自動啟動照常運作。請續期委派憑證 | | cert_invalid | 失敗；修正違反的限制後重新核發憑證 | 失敗的情況不會消耗帳戶的重新整理或核發呼叫次數。",
     "excerpt": "| 結果 | 行為 | |---|---| | missing | rdc 視需要先完成帳戶授權，再重新整理授權並重試一次。在剛分叉的資料儲存區中首次使用時屬正常現象 | | expired | rdc 重新整理授權並重試一次 | | machine_mismatch | 失敗；請從目前的機器重新核...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/subscription-licensing-operations",
@@ -19064,7 +19064,7 @@
   {
     "id": "search-70913",
     "content": "機器如何計算",
-    "body": "機器從第一份應用程式授權後的第八天起計入，只要其上的某個應用程式持有續期日期尚未過去的授權，就持續計入。 同時可擁有的新機器數量，等於方案涵蓋的機器數量；除非訂單另有約定，絕不超過 100 台。超出的那一台上的新工作會遭拒絕，且不會建立任何東西。還原客戶自己的資料在該機器上照常可行；若使用較舊版本的 rdc，請先更新。 機器依其硬體與系統身分計算。遷移到新硬體的機器在 40 天內仍視為同一台；從未付費的 Free 方案則為 72 小時。重新安裝的系統視為新機器。 僅儲存推送副本、從未啟動的機器不計入。 | 方案 | 涵蓋機器數 | 同時可有的新機器數 | |---|---|---| | 免費帳戶 | 2 | 2 | | Professional（符合資格者免費） | 3（核准完成前為 1） | 3（1） | | Professional | 每份授權 5 台 | 相同數量 | | Business | 每份授權 5 台 | 相同數量，最多 100 台 | | Enterprise | 每份授權 5 台，或訂單約定的數量 | 100 台，或訂單約定的數量 |",
+    "body": "機器從第一份應用程式授權後的第八天起計入，只要其上的某個應用程式持有續期日期尚未過去的授權，就持續計入。 同時可擁有的新機器數量，等於方案涵蓋的機器數量；除非訂單另有約定，絕不超過 100 台。超出的那一台上的新工作會遭拒絕，且不會建立任何東西。還原客戶自己的資料在該機器上照常可行；若使用較舊版本的 rdc，請先更新。 機器依其硬體與系統身分計算。遷移到新硬體的機器，若其授權在核發後 40 天內重新整理，仍視為同一台；從未付費的 Free 方案則須在 72 小時內。重新安裝的系統視為新機器。 僅儲存推送副本、從未啟動的機器不計入。 | 方案 | 涵蓋機器數 | 同時可有的新機器數 | |---|---|---| | 免費帳戶 | 2 | 2 | | Professional（符合資格者免費） | 3（核准完成前為 1） | 3（1） | | Professional | 每份授權 5 台 | 相同數量 | | Business | 每份授權 5 台 | 相同數量，最多 100 台 | | Enterprise | 每份授權 5 台，或訂單約定的數量 | 100 台，或訂單約定的數量 |",
     "excerpt": "機器從第一份應用程式授權後的第八天起計入，只要其上的某個應用程式持有續期日期尚未過去的授權，就持續計入。 同時可擁有的新機器數量，等於方案涵蓋的機器數量；除非訂單另有約定，絕不超過 100 台。超出的那一台上的新工作會遭拒絕，且不會建立任何東西。還原客戶自己的資料在該機器上照常可行；若使用較舊版本的...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/subscription-licensing-slots",
@@ -19531,7 +19531,7 @@
   {
     "id": "search-70954",
     "content": "使用 VS Code",
-    "body": "安裝 Remote - SSH 擴充功能，然後執行： rdc vscode connect my-app 此指令會找到 VS Code、寫入 SSH 設定，並在儲存庫路徑開啟 Remote SSH 視窗。相關指令： rdc vscode list 顯示它建立的連線，rdc vscode cleanup 移除它們（--all 表示全部），rdc vscode check 驗證 VS Code 與擴充功能。",
+    "body": "安裝 Remote - SSH 擴充功能，然後執行： rdc vscode connect my-app 此指令會找到 VS Code、寫入 SSH 設定，並在儲存庫路徑開啟 Remote SSH 視窗。相關指令： rdc vscode list 顯示它建立的連線，rdc vscode cleanup --all 移除全部連線，-c <name> 移除其中一個，rdc vscode check 驗證 VS Code 與擴充功能。",
     "excerpt": "安裝 Remote - SSH 擴充功能，然後執行： rdc vscode connect my-app 此指令會找到 VS Code、寫入 SSH 設定，並在儲存庫路徑開啟 Remote SSH 視窗。相關指令： rdc vscode list 顯示它建立的連線，rdc vscode cleanu...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/tools",
@@ -25972,7 +25972,7 @@
   {
     "id": "search-71511",
     "content": "Per-repo secrets",
-    "body": "Write-only deploy-time credentials. get returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See Repositories. | Command | Description | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value - --current \"\" | Create a secret, with the value from stdin; --mode env\\|file picks delivery | | rdc repo secret unset <repo> --key <KEY> --current - | Take a secret out, with its value from stdin as the proof; then set the new one. --rotate-secret skips the check and is audited | | rdc repo secret list <repo> | Names and delivery modes | | rdc repo secret get <repo> --key <KEY> | Digest and mode | | rdc repo secret unset <repo> --key <KEY> --current - | Delete a secret |",
+    "body": "Write-only deploy-time credentials. get returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See Repositories. | Command | Description | |---------|-------------| | rdc repo secret set <repo> --key <KEY> --value - --current \"\" | Create a secret, with the value from stdin; --mode env\\|file picks delivery | | rdc repo secret unset <repo> --key <KEY> --current - | Delete a secret, with its value from stdin as the proof. To change a value, delete it and then set the new one. --rotate-secret skips the check and is audited | | rdc repo secret list <repo> | Names and delivery modes | | rdc repo secret get <repo> --key <KEY> | Digest and mode |",
     "excerpt": "Write-only deploy-time credentials. get returns a digest, never the value. Forks inherit no secrets, so set them on the fork explicitly. See Repositor...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/rdc-cheat-sheet",

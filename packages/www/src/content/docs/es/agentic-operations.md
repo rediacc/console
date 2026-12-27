@@ -1,6 +1,6 @@
 ---
 title: Operaciones con agentes
-description: Hallazgos, el vigilante del equipo, los chats automáticos, las etiquetas de stack y Share feedback en el portal web de Rediacc.
+description: Hallazgos, el vigilante del equipo, los chats automáticos, las etiquetas de stack y Compartir comentarios en el portal web de Rediacc.
 category: Guides
 tags:
   - account
@@ -37,7 +37,7 @@ Las comprobaciones se ejecutan en el navegador de un miembro del equipo que teng
 
 ## Chats automáticos
 
-Cada hallazgo abierto, nuevo o modificado, abre o actualiza un chat, que empieza con texto determinista como el contenedor, el código de salida y las últimas líneas del registro. Los chats automáticos se comparten con el equipo y se listan en la sección **Automatizado** del historial de chats, encima de Pinned.
+Cada hallazgo abierto, nuevo o modificado, abre o actualiza un chat, que empieza con texto determinista como el contenedor, el código de salida y las últimas líneas del registro. Los chats automáticos se comparten con el equipo y se listan en la sección **Automáticas** del historial de chats, encima de Pinned.
 
 Una respuesta es el clic de consentimiento que pone en marcha el modelo con el proveedor de IA en uso. En una corrección auto-safe, **Corregir** marca el hallazgo como en corrección para todo el equipo y abre su chat. El asistente te pregunta antes de algunos pasos, y otros pasos pueden ejecutarse sin preguntar ([Assistant Chat](/es/docs/ai-console#assistant-chat)).
 
@@ -45,7 +45,7 @@ Una respuesta es el clic de consentimiento que pone en marcha el modelo con el p
 
 Las etiquetas de stack nombran los componentes que ejecuta un repositorio, como nginx, postgres o php. Dirigen las alertas de seguridad al equipo adecuado. Se guardan sin cifrar y proceden de una lista fija de componentes.
 
-1. Selecciona **Propose labels** en un repositorio. Una breve conversación con el agente lee los archivos compose, las imágenes y los procesos en ejecución. Una etiqueta necesita como prueba un proceso en ejecución, una capa de imagen o un paquete instalado, y cada una lleva una línea de esa prueba.
+1. Selecciona **Proponer etiquetas** en un repositorio. Una breve conversación con el agente lee los archivos compose, las imágenes y los procesos en ejecución. Una etiqueta necesita como prueba un proceso en ejecución, una capa de imagen o un paquete instalado, y cada una lleva una línea de esa prueba.
 2. Aprueba, edita o rechaza cada etiqueta. No se guarda nada antes de eso.
 3. O bien añade y quita componentes de la lista a mano, sin el agente.
 

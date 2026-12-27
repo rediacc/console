@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 9
 language: hr
-sourceHash: "46dbdb48d765464a"
+sourceHash: "40ea00ca551262d6"
 ---
 
 Ovaj list navodi što financijski subjekt na koji se primjenjuje [Uredba (EU) 2022/2554](https://eur-lex.europa.eu/eli/reg/2022/2554/oj) obično prepisuje u svoj registar informacija o trećoj strani pružatelju IKT usluga (Provedbena uredba (EU) 2024/2956, obrasci B_02.02, B_05.01 i B_05.02). Navodi ono što Rediacc danas pruža. Razvrstavanje usluge, procjena kritičnosti i sam registar ostaju na financijskom subjektu. Za pregled u odnosu na propise pogledajte [NIS2 i DORA](/hr/docs/legal-nis2-dora).

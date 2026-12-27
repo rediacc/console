@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lt
-sourceHash: "628424a327e13d55"
+sourceHash: "72a446ccf3fef951"
 ---
 
 # Organizacijos saugumas
@@ -107,7 +107,7 @@ Penkis saugumo laiškus kiekvienas naudotojas gali įsijungti arba išsijungti: 
 
 ## Saugumo lygiai
 
-Kortelėje „Saugumo lygis“ siūlomi trys parengti rinkiniai. „Standartinis“ yra tai, ką organizacija turi nieko nepakeitusi; „Sustiprintas“ ir „Griežtas“ toliau nurodytiems nustatymams nustato griežtesnę žemiausią ribą. Reikšmės parodytos taip, kaip jas įrašo atitikties eksportas: `off` reiškia, kad ribos nėra, `none` yra tuščias sąrašas, o `≤ 60` yra viršutinė riba minutėmis.
+Kortelėje „Saugumo lygis“ siūlomi trys parengti rinkiniai. „Standartinis“ yra tai, ką organizacija turi nieko nepakeitusi, išskyrus dviejų veiksnių autentifikavimo lengvatinį laikotarpį, kuris prasideda nuo 14 dienų. „Sustiprintas“ ir „Griežtas“ toliau nurodytiems nustatymams nustato griežtesnę žemiausią ribą. Reikšmės parodytos taip, kaip jas įrašo atitikties eksportas: `off` reiškia, kad ribos nėra, `none` yra tuščias sąrašas, o `≤ 60` yra viršutinė riba minutėmis.
 
 | Nustatymas | Eksporto raktas | Standartinis | Sustiprintas | Griežtas |
 |---|---|---|---|---|

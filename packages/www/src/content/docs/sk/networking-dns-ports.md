@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.3
 language: sk
-sourceHash: "0a67d9157e3a0917"
+sourceHash: "d8dad4b6d14dce5c"
 ---
 
 # DNS a porty
@@ -76,10 +76,9 @@ Tieto vstupné body existujú aj bez `--tcp-ports`. Vstupné body IPv4 potrebuj�
 | Port | Použitie |
 |---|---|
 | 80, 443 | HTTP (presmeruje na HTTPS) a HTTPS |
-| 3306, 5432, 6379, 27017, 11211 | MySQL/MariaDB, PostgreSQL, Redis, MongoDB, Memcached |
-| 5672, 9092 | RabbitMQ, Kafka |
-| 53 (UDP) | DNS |
 | 10000-10010 | Dynamický rozsah na automatické prideľovanie |
+
+Porty databáz, cache, brokerov a DNS medzi ne nepatria. Zaregistrujte ich podľa opisu vyššie.
 
 ## Súvisiace
 

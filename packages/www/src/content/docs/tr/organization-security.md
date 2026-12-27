@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "628424a327e13d55"
-sourceCommit: "5bbb7a8901ea687511414fefd623064bf57d00b6"
+sourceHash: "72a446ccf3fef951"
+sourceCommit: "f9bb989b1824d9644c153dc6b7509a8920e4c4ed"
 ---
 
 # Kuruluş Güvenliği
@@ -108,7 +108,7 @@ Beş güvenlik e-postası her kullanıcı için isteğe bağlıdır: yeni cihazd
 
 ## Güvenlik düzeyleri
 
-Güvenlik düzeyi kartı üç hazır ayar sunar. Standart, bir kuruluşun hiçbir şeyi değiştirmeden önceki durumudur; Güçlendirilmiş ve Sıkı, aşağıdaki ayarlar için her biri daha sıkı bir alt sınır koyar. Değerler uyumluluk dışa aktarımının yazdığı biçimde gösterilir: `off` sınır yok, `none` boş liste, `≤ 60` ise dakika cinsinden bir üst sınır demektir.
+Güvenlik düzeyi kartı üç hazır ayar sunar. Standart, bir kuruluşun hiçbir şeyi değiştirmeden önceki durumudur; bunun tek istisnası, 14 günden başlayan iki faktörlü doğrulama ek süresidir. Güçlendirilmiş ve Sıkı, aşağıdaki ayarlar için her biri daha sıkı bir alt sınır koyar. Değerler uyumluluk dışa aktarımının yazdığı biçimde gösterilir: `off` sınır yok, `none` boş liste, `≤ 60` ise dakika cinsinden bir üst sınır demektir.
 
 | Ayar | Dışa aktarım anahtarı | Standart | Sıkılaştırılmış | Katı |
 |---|---|---|---|---|

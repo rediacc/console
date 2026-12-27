@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 7.1
 language: es
-sourceHash: "388cc2b77282ca84"
-sourceCommit: "78d215d516aad1760ea908dc024e7dc8c27a9927"
+sourceHash: "fe45ab4fe73577b3"
+sourceCommit: "25178adb5eb56a7efa6b38ede621bfeefc3f72cf"
 ---
 
 # Máquinas y clústeres
@@ -19,7 +19,7 @@ Una licencia cubre hasta 5 máquinas que ejecutan las apps del cliente, todas al
 
 - Una máquina cuenta desde el octavo día después de su primera licencia de app, mientras una app en ella tenga una licencia cuya fecha de renovación no haya pasado.
 - A la vez puede haber tantas máquinas nuevas como cubre el plan, y nunca más de 100 salvo que el pedido diga otra cosa. El trabajo nuevo en una más se rechaza y no se crea nada. Restaurar los datos propios del cliente funciona allí igualmente; con un `rdc` antiguo, primero hay que actualizarlo.
-- Una máquina se reconoce por la identidad de su hardware y su sistema. Una máquina trasladada a hardware nuevo sigue siendo la misma durante 40 días, o 72 horas en un plan gratuito por el que nunca se ha pagado. Un sistema reinstalado es una máquina nueva.
+- Una máquina se reconoce por la identidad de su hardware y su sistema. Una máquina trasladada a hardware nuevo sigue siendo la misma si su licencia se actualiza en los 40 días siguientes a su emisión, o en las 72 horas siguientes a su emisión en un plan gratuito por el que nunca se ha pagado. Un sistema reinstalado es una máquina nueva.
 - Una máquina que solo guarda una copia enviada y nunca iniciada no cuenta.
 
 | Plan | Máquinas cubiertas | Máquinas nuevas a la vez |
