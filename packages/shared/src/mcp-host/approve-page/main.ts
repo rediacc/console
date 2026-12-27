@@ -1,8 +1,10 @@
-/** The entry of the bundle: reads what the shell put on the page, and starts. */
+/** The start of the page: reads what the shell put on it, and runs it. The bundle calls it (scripts/generate-approve-page.ts). */
 import { type PageConfig, runApprovePage } from './client.js';
 
-const config = JSON.parse(document.getElementById('config')?.textContent ?? '{}') as PageConfig;
-void runApprovePage(document, config, {
-  fetch: (input, init) => fetch(input, init),
-  getAssertion: (publicKey) => navigator.credentials.get({ publicKey }),
-});
+export function startApprovePage(): void {
+  const config = JSON.parse(document.getElementById('config')?.textContent ?? '{}') as PageConfig;
+  void runApprovePage(document, config, {
+    fetch: (input, init) => fetch(input, init),
+    getAssertion: (publicKey) => navigator.credentials.get({ publicKey }),
+  });
+}

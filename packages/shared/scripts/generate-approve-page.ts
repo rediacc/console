@@ -13,7 +13,12 @@ export const GENERATED = join(DIR, 'bundle.generated.ts');
 
 export async function approvePageBundle(): Promise<string> {
   const { outputFiles } = await build({
-    entryPoints: [join(DIR, 'main.ts')],
+    // The call stands here and not in the module, so that Node can import every built module of the package.
+    stdin: {
+      contents: "import { startApprovePage } from './main.ts'; startApprovePage();",
+      resolveDir: DIR,
+      loader: 'ts',
+    },
     bundle: true,
     write: false,
     format: 'esm',

@@ -2,12 +2,13 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { approvePageBundle, GENERATED } from '../../../scripts/generate-approve-page.js';
+import { WK_ACCOUNT_DEFAULT_ORIGIN, WK_MCP_EU_HOST } from '../../config/well-known.generated.js';
 import { pageLocale, serveApprovePage } from '../approve-page/serve.js';
 import { APPROVE_PAGE_TEXTS } from '../approve-page/texts.js';
 
 const ID = '0b7c9c0e-6f0e-4b55-9d3f-0f3f8a1f2f11';
-const HOST = 'mcp.eu.rediacc.cloud';
-const ACCOUNT = 'https://eu.rediacc.cloud';
+const HOST = WK_MCP_EU_HOST;
+const ACCOUNT = WK_ACCOUNT_DEFAULT_ORIGIN;
 const at = (path: string, init?: RequestInit) => new Request(`https://${HOST}${path}`, init);
 const serve = (path: string, init?: RequestInit, accountUrl = ACCOUNT) =>
   serveApprovePage(at(path, init), { accountUrl, host: HOST });
