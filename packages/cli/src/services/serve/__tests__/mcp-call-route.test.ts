@@ -277,6 +277,27 @@ describe('what a tool printed, in the answer', () => {
     isClean(JSON.stringify(read));
   });
 
+  it('a file, which the command prints as bytes, is text for the AI, also one that is JSON itself', async () => {
+    const read = async (file: string) => {
+      const world = await boot([
+        { grantId: 'g_a', teamId: 'team-a', configId: 'cfg-a', machine: 'machine-a' },
+      ]);
+      dispatchStub.run = () => ({
+        ...{ stdout: '', stderr: '', stdoutBytes: Buffer.from(file, 'utf8') },
+        result: { success: true, exitCode: 0, durationMs: 1 },
+      });
+      const response = await call(world, world.grants.g_a as Grant, {
+        ...{ tool: 'repo_cat', args: { ...GRAND, remote_file: 'app.json' } },
+      });
+      const { result } = JSON.parse(await response.text());
+      return JSON.parse(result.content.at(-1).text).data as string;
+    };
+    expect(await read('title=My site\n')).toContain('title=My site');
+    expect(await read(`DB_PASSWORD=${TYPED}\n`)).toMatch(/^DB_PASSWORD=⟦secret:/);
+    const json = '{"success": true, "command": "x", "data": "y"}';
+    expect(JSON.parse(await read(json))).toEqual(JSON.parse(json));
+  });
+
   it('a piece of a file leaves out the line that was cut', async () => {
     const stdout = `${TYPED.slice(3)}\nB=2\n`;
     const text = await answered('repo_cat', { stdout }, { remote_file: 'compose.yml', offset: 9 });

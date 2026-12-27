@@ -21,6 +21,7 @@ import { t } from '../../i18n/index.js';
 import { buildEnvelope } from '../../services/ai/guards/envelope.js';
 import { consentLanguage } from '../../services/core/context-language.js';
 import { JOB_CLIENT_ENV } from '../../services/jobs/attach.js';
+import { PRINTS_A_FILE } from '../../services/redact/window.js';
 import { childTelemetryEnv } from '../../services/telemetry/telemetry-switch.js';
 import { CONFIRM_GRAND_FLAG } from '../../utils/command-policy.js';
 import { hasAttachWindow } from './tool-factory.js';
@@ -258,6 +259,14 @@ export async function executeRdcCommand(
         data: buildEnvelope({ pathKey: argv.join(' '), status: 'ok', exitCode: 0 }),
         errors: null,
         warnings: [],
+        duration_ms: 0,
+      };
+    }
+
+    // A file stands on stdout as it is, without an envelope.
+    if (argv.slice(0, 2).join(' ') === PRINTS_A_FILE) {
+      return {
+        ...{ success: true, command: argv.join(' '), data: stdout, errors: null, warnings: [] },
         duration_ms: 0,
       };
     }

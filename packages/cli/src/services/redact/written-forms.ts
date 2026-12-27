@@ -64,7 +64,7 @@ const FORMS: readonly WrittenForm[] = [
   // DB_PASSWORD | x, a line of a table
   {
     ...form(
-      `^[ \\t]*[|\u2502]?[ \\t]*(?<name>${NAME})[ \\t]*[|\u2502][ \\t]*(?<value>[^\\s|\u2502]+)`,
+      `^[ \\t]{0,64}(?:[|\u2502][ \\t]{0,64})?(?<name>${NAME})[ \\t]{0,64}[|\u2502][ \\t]{0,64}(?<value>[^\\s|\u2502]+)`,
       'dgm'
     ),
     accept: (value) => /[^A-Za-z_-]/.test(value),

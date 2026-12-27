@@ -6,6 +6,7 @@
 
 import type { CallToolResult } from '@modelcontextprotocol/server';
 import type { McpToolEntry } from '@rediacc/shared/mcp/registry';
+import { PRINTS_A_FILE } from '../redact/window.js';
 import type { DispatchOutcome } from './command-dispatch.js';
 
 /** The code of a failed run that names none of its own. */
@@ -80,7 +81,9 @@ function printedData(outcome: DispatchOutcome): unknown {
 
 /** The envelope of a finished dispatch: what it printed, else one built from its result. */
 export function envelopeOf(outcome: DispatchOutcome, command: string): Envelope {
-  const printed = printedEnvelope(outcome.stdout.trim(), outcome.result.durationMs);
+  // A file can look like an envelope and is none.
+  const isFile = command === PRINTS_A_FILE && outcome.result.success;
+  const printed = !isFile && printedEnvelope(outcome.stdout.trim(), outcome.result.durationMs);
   if (printed) return printed;
   const { result } = outcome;
   const message = [result.error, outcome.stderr].filter(Boolean).join('\n');

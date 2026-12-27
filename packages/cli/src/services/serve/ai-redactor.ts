@@ -13,7 +13,7 @@ import type { AiConfig } from '@rediacc/shared/ai';
 import { type RdcConfig, walkSensitive } from '@rediacc/shared/config-schema';
 import { stripFingerprintSuffix } from '../../schema/fingerprint.js';
 import { PlaceholderMap } from '../ai/secret-placeholders.js';
-import { HOLDS_VALUE, isInnerNumber } from '../redact/containers.js';
+import { HOLDS_VALUE, isInnerNumber, SAYS_NAME } from '../redact/containers.js';
 import {
   createRedactor,
   type KnownSecret,
@@ -139,8 +139,8 @@ function withoutSuffix(redacted: RedactedText): RedactedText {
 /** Where a leaf stands: its key, whether it is below the name of a secret, and whether its object has a name. */
 interface Place {
   key?: string;
-  /** The name in the field beside it, for a value: `{"name": "DB_PASSWORD", "value": "x"}`. */
-  beside?: string;
+  /** The names in the fields beside it, for a value: `{"name": "DB_PASSWORD", "value": "x"}`. */
+  beside?: readonly string[];
   /** The name of the secret it stands below, however deep. */
   below?: string;
   named?: boolean;
@@ -256,9 +256,17 @@ export class SessionRedactor {
     return withoutSuffix({ text: placeholderOf(label), spans: [] }).text;
   }
 
-  #leaf(text: string, { key, beside, below, named }: Place): string | undefined {
+  /** Whether `text` is the secret that its own key or a name beside it announces. */
+  #isNamed(text: string, { key, beside = [] }: Place): boolean {
+    return [...(key === undefined ? [] : [key]), ...beside].some((name) =>
+      this.#redactor.holdsPair(name, text)
+    );
+  }
+
+  #leaf(text: string, place: Place): string | undefined {
+    const { key, below, named } = place;
     const secret =
-      [key, beside].some((name) => name !== undefined && this.#redactor.holdsPair(name, text)) ||
+      this.#isNamed(text, place) ||
       (below !== undefined && this.#redactor.holdsInner(text, key, named === true));
     return secret ? this.#hidden(text) : undefined;
   }
@@ -266,9 +274,7 @@ export class SessionRedactor {
   #number(value: number, place: Place): number | string {
     const text = String(value);
     if (
-      [place.key, place.beside].some(
-        (name) => name !== undefined && this.#redactor.holdsPair(name, text)
-      ) ||
+      this.#isNamed(text, place) ||
       (place.below !== undefined && isInnerNumber(text, place.key, place.below))
     ) {
       return this.#hidden(text);
@@ -285,8 +291,8 @@ export class SessionRedactor {
     if (inner === null || typeof inner !== 'object') return inner;
     if (open.has(inner)) throw new Error(SESSION_REDACTION_FAILED);
     open.add(inner);
-    const holds = place.key !== undefined && holdsSecrets(place.key);
-    const below = place.below ?? (holds ? place.key : undefined);
+    const names = [...(place.key === undefined ? [] : [place.key]), ...(place.beside ?? [])];
+    const below = place.below ?? names.find(holdsSecrets);
     const out = Array.isArray(inner)
       ? this.#list(inner, open, below)
       : this.#entries(inner as Record<string, unknown>, open, below);
@@ -298,7 +304,9 @@ export class SessionRedactor {
   #list(items: unknown[], open: WeakSet<object>, below: string | undefined): unknown[] {
     const [first] = items;
     // Below the name of a secret every item is judged as one already, and a list of two names is no pair.
-    const isPair = items.length === 2 && below === undefined;
+    // Two everyday words are the names of two columns.
+    const isWords = items.every((item) => typeof item === 'string' && /^[a-z]{1,16}$/.test(item));
+    const isPair = items.length === 2 && below === undefined && !isWords;
     const key = isPair && typeof first === 'string' ? first : undefined;
     return items.map((item, index) =>
       this.#walk(item, open, { below, ...(index === 1 && key !== undefined ? { key } : {}) })
@@ -311,10 +319,10 @@ export class SessionRedactor {
     open: WeakSet<object>,
     below: string | undefined
   ): Record<string, unknown> {
-    const beside = [inner.name, inner.key].find((one) => typeof one === 'string') as
-      | string
-      | undefined;
-    const named = 'name' in inner;
+    const beside = Object.entries(inner).flatMap(([key, value]) =>
+      SAYS_NAME.test(key) && typeof value === 'string' ? [value] : []
+    );
+    const named = Object.keys(inner).some((key) => key.toLowerCase() === 'name');
     const out: Record<string, unknown> = {};
     for (const [key, value] of Object.entries(inner)) {
       // A key can carry a pair, or a value where the keys below `secrets` are none of its names.
@@ -324,7 +332,7 @@ export class SessionRedactor {
           : this.redactWithSpans(key).text;
       out[free(clean, out)] = this.#walk(value, open, {
         ...{ key, named },
-        ...(beside !== undefined && HOLDS_VALUE.test(key) ? { beside } : {}),
+        ...(HOLDS_VALUE.test(key) ? { beside } : {}),
         ...(below === undefined ? {} : { below }),
       });
     }
@@ -334,15 +342,20 @@ export class SessionRedactor {
   /** A text: one that is JSON itself, as a whole or line by line, is cleaned as what it holds. */
   #text(text: string, open: WeakSet<object>, place: Place): string {
     const { below } = place;
-    if (!/(?:^|\n)\s*[[{]/.test(text)) return this.redactWithSpans(text).text;
-    const whole = this.#json(text, open, below);
-    if (whole !== undefined) return whole;
-    const lines = text.split('\n').map((line) => this.#json(line, open, below) ?? line);
-    return this.redactWithSpans(lines.join('\n')).text;
+    // The rules for texts read it in every case: two equal keys are one for the reader of JSON.
+    if (!/(?:^|\n)[ \t]{0,64}[[{]/.test(text)) return this.redactWithSpans(text).text;
+    const read =
+      this.#json(text, open, below) ??
+      text
+        .split('\n')
+        .map((line) => this.#json(line, open, below) ?? line)
+        .join('\n');
+    return this.redactWithSpans(read).text;
   }
 
   #json(text: string, open: WeakSet<object>, below: string | undefined): string | undefined {
-    if (!/^\s*[[{]/.test(text)) return undefined;
+    // A number longer than JavaScript can hold would be written back as another one.
+    if (!/^\s*[[{]/.test(text) || /(?<![\w."])\d{16,}/.test(text)) return undefined;
     let read: unknown;
     try {
       read = JSON.parse(text);

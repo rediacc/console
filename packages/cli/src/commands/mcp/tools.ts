@@ -15,7 +15,7 @@ import {
   settingsFileOf,
   settingsFileReason,
 } from '../../services/redact/settings-files.js';
-import { pieceFor } from '../../services/redact/window.js';
+import { PRINTS_A_FILE, pieceFor } from '../../services/redact/window.js';
 import { createSessionRedactor } from '../../services/serve/ai-redactor.js';
 import { pageOf, RESULT_PAGE_CHARS } from '../../services/serve/result-page.js';
 import { CUSTOM_TOOLS } from './custom-tools.js';
@@ -183,8 +183,8 @@ async function executeTool(
     result = outcome.result;
   }
   const page = tool.pageable && typeof args.page === 'number' ? args.page : 1;
-  if (result.success && typeof result.data === 'string') {
-    result = { ...result, data: pieceFor(tool.commandPath, args, result.data) };
+  if (tool.commandPath === PRINTS_A_FILE && result.success && typeof result.data === 'string') {
+    result = { ...result, data: pieceFor(args, Buffer.from(result.data, 'utf8')) };
   }
   const text = JSON.stringify(createSessionRedactor().scrub(result), null, 2);
   return pageOf(text, page, tool.pageable === true, !result.success);

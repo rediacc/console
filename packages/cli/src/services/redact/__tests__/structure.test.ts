@@ -25,6 +25,11 @@ describe('an object', () => {
     ['a list in a list', { credentials: [[VALUE]] }],
     ['a name and its value in two fields', { env: [{ name: 'DB_PASSWORD', value: VALUE }] }],
     ['a key and its value in two fields', { env: [{ key: 'DB_PASSWORD', value: VALUE }] }],
+    ['name and value with capitals', { env: [{ Name: 'DB_PASSWORD', Value: VALUE }] }],
+    ['a name under another key', { env: [{ name: 'web', key: 'DB_PASSWORD', value: VALUE }] }],
+    ['a value one level down', { env: [{ name: 'DB_PASSWORD', value: { raw: VALUE } }] }],
+    ['two equal keys in a text', { log: `{"password":"${VALUE}","password":"true"}` }],
+    ['capitals in a text', { log: `{"Name": "DB_PASSWORD", "Value": "${VALUE}"}` }],
     ['a pair as a list of two', { env: [['DB_PASSWORD', VALUE]] }],
     ['a pair as a key', { [`PASSWORD=${VALUE}`]: 1 }],
     ['a value as a key below secrets', { secrets: { [VALUE]: 'mailbox' } }],
@@ -42,6 +47,8 @@ describe('an object', () => {
     [{ data: 'DB_PASSWORD=""' }],
     [{ tokens: { prompt: 1200, completion: 30 } }],
     [{ credentials: { state: 'ready' } }],
+    [{ columns: ['password', 'email'] }],
+    [{ log: '{"password":"none","id":12345678901234567890}' }],
     [{ env: [{ name: 'DB_HOST', value: 'database' }] }],
     [{ log: '{"a": 1,  "b": [2]}' }],
   ])('%j stays as it is', (value) => {
@@ -85,33 +92,70 @@ describe('a file in the record of a job', () => {
 
 describe('a piece of a file', () => {
   const file = `A=1\nDB_PASSWORD=${VALUE}\nB=2\n`;
+  const bytes = (text: string) => Buffer.from(text, 'utf8');
   it('starts and ends at whole lines', () => {
     const at = file.indexOf(VALUE) + 3;
-    expect(wholeLines(file.slice(at), { offset: at }).text).toBe('B=2\n');
-    expect(wholeLines(file.slice(0, at), { 'max-bytes': at }).text).toBe('A=1\n');
-    expect(wholeLines(file, {})).toEqual({ text: file });
-    expect(wholeLines(file, { 'max-bytes': 5000 })).toEqual({ text: file });
+    expect(wholeLines(bytes(file.slice(at)), { offset: at }).text).toBe('B=2\n');
+    expect(wholeLines(bytes(file.slice(0, at)), { 'max-bytes': at }).text).toBe('A=1\n');
+    expect(wholeLines(bytes(file), {})).toEqual({ text: file });
+    expect(wholeLines(bytes(file), { 'max-bytes': 5000 })).toEqual({ text: file });
   });
 
-  it('says where to go on, and going on there shows every line once', () => {
-    const lines = Array.from({ length: 9 }, (_, n) => `line${n}`);
-    const whole = `${lines.join('\n')}\n`;
-    const read = (offset: number) => whole.slice(offset, offset + 16);
-    let seen = '';
-    let offset = 0;
-    for (let step = 0; step < 20; step++) {
-      const piece = wholeLines(read(offset), { offset, 'max-bytes': 16 });
-      seen += piece.text;
-      const next = /offset (\d+)/.exec(piece.note ?? '')?.[1];
-      if (next === undefined) break;
-      offset = Number(next);
+  // Every size, also those where a piece ends exactly on a line break, and letters of more than one byte.
+  it.each([
+    ['lines of six bytes', Array.from({ length: 9 }, (_, n) => `line${n}`), 7],
+    ['accents', ['é=1', 'naïve=2', '日本=3', 'x=4', 'ü'], 14],
+    ['Windows line ends', ['a=1\r', 'bc=2\r', 'd=3\r'], 7],
+  ])('read on from note to note, %s come once each', (_, lines, smallest) => {
+    const whole = bytes(`${lines.join('\n')}\n`);
+    for (let max = smallest; max < 40; max++) {
+      let seen = '';
+      let offset = 0;
+      for (let step = 0; step < 40; step++) {
+        const piece = wholeLines(whole.subarray(offset, offset + max), {
+          offset,
+          'max-bytes': max,
+        });
+        seen += piece.text;
+        const next = /offset (\d+)/.exec(piece.note ?? '')?.[1];
+        if (next === undefined) break;
+        expect(Number(next)).toBeGreaterThan(offset);
+        offset = Number(next);
+      }
+      expect(seen).toBe(whole.toString('utf8'));
     }
-    expect(seen).toBe(whole);
   });
 
-  it('says so where no whole line fits, and leaves an error alone', () => {
-    expect(wholeLines('x'.repeat(50), { 'max-bytes': 50 }).note).toContain('larger max-bytes');
-    expect(wholeLines('tail of one line', { offset: 5 }).note).toContain('start of the line');
+  it('says so where no whole line fits, where the offset would not move, and behind the end', () => {
+    expect(wholeLines(bytes('x'.repeat(50)), { 'max-bytes': 50 }).note).toContain(
+      'larger max-bytes'
+    );
+    expect(wholeLines(bytes(`\n${'x'.repeat(49)}`), { offset: 9, 'max-bytes': 50 }).note).toContain(
+      'larger max-bytes'
+    );
+    expect(wholeLines(bytes(''), { offset: 900 }).note).toContain('ends before');
+  });
+
+  it('is text for an assistant, though the command prints bytes, and a note stands on its own line', () => {
+    const ran = (stdoutBytes: Uint8Array, success = true) =>
+      ({
+        ...{ stdout: '', stderr: '', stdoutBytes },
+        result: { success, exitCode: 0, durationMs: 1 },
+      }) as unknown as DispatchOutcome;
+    const read = pieceOf('repo cat', {}, ran(bytes('A=1\nB=2')));
+    expect(read).not.toHaveProperty('stdoutBytes');
+    expect([read.stdout, read.result.stdout]).toEqual(['A=1\nB=2', 'A=1\nB=2']);
+    expect(pieceOf('repo cat', {}, ran(Buffer.from([0x89, 0, 1]))).stdout).toBe(
+      '[3 bytes of binary output]'
+    );
+    expect(pieceOf('repo cat', { offset: 2, 'max-bytes': 4 }, ran(bytes('1\nB\n'))).stdout).toMatch(
+      /^B\n\[.*offset 5\.\]$/
+    );
+    const other = ran(bytes('A=1'));
+    expect(pieceOf('repo logs', {}, other)).toBe(other);
+  });
+
+  it('a failure stays as it is, whatever was asked', () => {
     const failed = {
       stdout: '',
       stderr: '',
@@ -150,6 +194,13 @@ describe('further forms', () => {
     [`DB_PASSWORD | ${VALUE}`],
     [`password: correct horse ${VALUE}`],
     [`PASSWORD=/run/${VALUE}`],
+    [`password: \${{ secrets.X || '${VALUE}' }}`],
+    [`password: \${{ ${VALUE} }}`],
+    [`password: "\${{ ${VALUE} }}"`],
+    [`password: \${${VALUE}}`],
+    [`password: \${X},${VALUE}`],
+    [`password: \${X}${VALUE}`],
+    [`password: \${X:-}${VALUE}`],
     [JSON.stringify({ log: JSON.stringify({ tokens: [VALUE] }) })],
     [`{"password":{"value":"${VALUE}"},"passwords":["${VALUE}"]}`],
   ])('%s', (text) => {
@@ -168,6 +219,10 @@ describe('further forms', () => {
     'POSTGRES_PASSWORD: ${DB_PASSWORD}',
     'POSTGRES_PASSWORD=$DB_PASSWORD',
     'token: ${{ secrets.DEPLOY_TOKEN }}',
+    'password: ${dbPassword}',
+    '{"password": "${DB_PASSWORD}"}',
+    'tokens:\n  prompt: 1200\n  completion: 30',
+    'secrets:\n  - source: db_password\n    target: /run/secrets/db\n    uid: "103"',
     'secrets:\n  - db_password\n  - smtp_password',
     'secrets:\n  db:\n    file: ./db.txt',
     'key := "users"',
@@ -179,24 +234,52 @@ describe('further forms', () => {
   });
 });
 
-describe('texts made to slow it down', () => {
-  it.each([
-    'a-',
-    'a:',
-    'a=',
-    'eyJ-',
-    'a://',
-    'password: [',
-    '"password":[',
-    '"password":{"a":',
-    'secrets:\n',
-    '"a":{',
-    'a.b-c=',
-    'x:y@',
-  ])('%s two hundred thousand characters long', (piece) => {
-    const text = piece.repeat(Math.ceil(200_000 / piece.length));
+describe('a password that begins like a variable', () => {
+  it.each(['PASSWORD=$ABC123XYZ', '{"password":"$KQ7R2MZ9LW"}'])('%s is hidden', (text) => {
+    expect(redact(text)).not.toMatch(/ABC123XYZ|KQ7R2MZ9LW/);
+  });
+});
+
+/** The time of a text that is one piece again and again: alone, in an object, and as a value there. */
+function slowest(piece: string): number {
+  const text = piece.repeat(Math.ceil(200_000 / piece.length));
+  const times = [
+    () => redact(text),
+    () => createSessionRedactor().scrub({ log: text }),
+    () => createSessionRedactor().scrub({ log: `{"a":"b"}\n${text}` }),
+  ].map((run) => {
     const started = performance.now();
-    redact(text);
-    expect(performance.now() - started).toBeLessThan(4000);
+    run();
+    return performance.now() - started;
+  });
+  return Math.max(...times);
+}
+
+describe('texts made to slow it down, two hundred thousand characters long', () => {
+  // One of every kind of character, so that a new pattern cannot bring an old slowness back unseen.
+  const KINDS = [
+    ...[' ', '\t', '\n', '\r\n', '\u00a0', ' \n', '  \t', '"  \n"', 'a', 'A', '0', 'é', '日'],
+    ...['-', '_', '.', '/', '\\', '"', "'", '`', '{', '}', '[', ']', '(', '<', '>', '|', '\u2502'],
+    ...[':', ';', ',', '=', '@', '$', '%', '+', '#', '&', '*', '?', '!', '~', '^'],
+  ];
+  it.each(KINDS.map((kind) => [JSON.stringify(kind), kind]))('%s', (_, kind) => {
+    expect(slowest(kind)).toBeLessThan(4000);
+  });
+
+  it.each([
+    ...['a-', 'a:', 'a=', 'eyJ-', 'a://', 'password: [', '"password":[', '"password":{"a":'],
+    ...[
+      'secrets:\n',
+      '"a":{',
+      'a.b-c=',
+      'x:y@',
+      'password ',
+      'a | ',
+      '${',
+      '${{ ',
+      'secrets:\n  a  ',
+    ],
+  ])('%s', (piece) => {
+    expect(slowest(piece)).toBeLessThan(4000);
   });
 });

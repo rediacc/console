@@ -5,7 +5,9 @@
 import { describesSecret, isKeptValue, keyNamesSecret } from './rules.js';
 
 /** The keys that hold the secret itself in an entry that also has a name. */
-export const HOLDS_VALUE = /^(?:value|data|content|plain(?:text)?|raw)$/i;
+export const HOLDS_VALUE = /^(?:value|default|data|content|plain(?:text)?|raw)$/i;
+/** The keys that say which secret an entry is about. */
+export const SAYS_NAME = /^(?:name|key|variable)$/i;
 
 /** A number under a password is one; under `tokens` it is a count. */
 export const isInnerNumber = (text: string, key: string | undefined, below: string): boolean =>

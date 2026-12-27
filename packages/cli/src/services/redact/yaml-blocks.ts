@@ -7,8 +7,7 @@ import { type Candidate, holdsSecrets, PRIORITY_CONTEXT } from './rules.js';
 
 const OPENS =
   /^([ \t]*)((?:- )?)["']?([A-Za-z_][A-Za-z0-9_.-]{0,127})["']?:[ \t]*([|>][+-]?\d?)?[ \t]*\r?$/;
-const ENTRY =
-  /^([ \t]*(?:- +)?)(?:["']?([A-Za-z_][A-Za-z0-9_.-]{0,127})["']?:[ \t]+)?(.*?)[ \t\r]*$/;
+const ENTRY = /^([ \t]*(?:- +)?)(?:["']?([A-Za-z_][A-Za-z0-9_.-]{0,127})["']?:[ \t]+)?(.*)$/;
 /** A name as compose files list them under `secrets`: they say which secret, not what it is. */
 const SECRET_NAME = /^[a-z][a-z0-9]*(?:[_-][a-z0-9]+)*$/;
 
@@ -31,6 +30,8 @@ function belongs(line: string, { indent }: Block): boolean {
 /** What stands at a line's value and is none: a name in a list of secrets, or the opening of a further block. */
 const isNoValue = (value: string, key: string | undefined, { name }: Block): boolean =>
   (key === undefined && name.toLowerCase() === 'secrets' && SECRET_NAME.test(value)) ||
+  // Counts, as an AI service reports them under `tokens`.
+  (/token/i.test(name) && /^\d+$/.test(value)) ||
   /^["'\w.-]+:$|^[[{|>]/.test(value);
 
 /** The secret part of one line of a block, as offsets in the line; undefined where there is none. */
@@ -43,7 +44,7 @@ function secretIn(
     const text = line.trim();
     return text === '' ? undefined : { from: indentOf(line), to: indentOf(line) + text.length };
   }
-  const [, lead = '', key, rest = ''] = ENTRY.exec(line) ?? [];
+  const [, lead = '', key, rest = ''] = ENTRY.exec(line.trimEnd()) ?? [];
   const value = rest.replace(/^(["'])(.*)\1$/, '$2');
   if (isNoValue(value, key, block) || !isInnerSecret(value, key, false, secretNames)) {
     return undefined;

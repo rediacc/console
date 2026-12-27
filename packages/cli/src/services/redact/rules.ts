@@ -155,6 +155,10 @@ const DESCRIBING_WORDS = new Set([
   'updated',
   'enabled',
   'port',
+  'source',
+  'target',
+  'uid',
+  'gid',
 ]);
 
 function keyWords(key: string): string[] {
@@ -234,10 +238,25 @@ export const NON_VALUES = new Set([
 ]);
 
 /** The name of a variable that holds the value elsewhere; one with a default in it (`${A:-x}`) shows that default. */
-const REFERENCE = /^\$\{\{[^{}]*\}\}$|^\$\{[A-Za-z_]\w*\}$|^\$[A-Z_][A-Z0-9_]*$/;
+const REFERENCE =
+  /^\$(?:\{\{[ \t]{0,8}([A-Za-z_][\w-]*(?:\.[\w-]+){0,8})[ \t]{0,8}\}\}|\{([A-Za-z_]\w*)\}|([A-Z]+(?:_[A-Z0-9]+)+))$/;
+
+/** A name somebody chose: words in one spelling, with digits only beside an underscore or a dash. */
+function isChosenName(name: string): boolean {
+  const hasDigit = /\d/.test(name);
+  const turns = name.match(/[a-z][A-Z]/g)?.length ?? 0;
+  return name.length <= 64 && turns < 4 && (!hasDigit || /[_-]/.test(name));
+}
+
+/** Whether `value` only names a variable. A real value in its clothes, such as `${kR7vQ2mZx9Lw}`, is none. */
+function isReference(value: string): boolean {
+  const [, dotted, braced, bare] = REFERENCE.exec(value) ?? [];
+  const name = dotted ?? braced ?? bare;
+  return name?.split('.').every(isChosenName) === true;
+}
 
 /** What anybody may read: ids, digests, fingerprints, the words of a public key, the name of a variable. */
-const OPEN_FORMS = [GUID, PREFIXED_DIGEST, SSH_FINGERPRINT, PUBLIC_KEY_WORD, REFERENCE];
+const OPEN_FORMS = [GUID, PREFIXED_DIGEST, SSH_FINGERPRINT, PUBLIC_KEY_WORD];
 
 /** Where files of secrets and settings stand on a server. */
 const KNOWN_ROOT = /^(?:~|\.\.?|\/(?:run\/secrets|etc|var|home|root|mnt|opt|usr|srv))\//;
@@ -260,7 +279,7 @@ export function isKeptValue(
 ): boolean {
   if (NON_VALUES.has(value.toLowerCase())) return true;
   if (value.startsWith('<redacted') || value.startsWith('⟦secret:')) return true;
-  if (OPEN_FORMS.some((one) => one.test(value))) return true;
+  if (OPEN_FORMS.some((one) => one.test(value)) || isReference(value)) return true;
   if (isPath(value, key)) return true;
   if (secretNames.has(value.toLowerCase())) return true;
   if (key !== undefined && BARE_NAME_KEY.test(key) && ENV_NAME.test(value)) return true;
@@ -331,7 +350,8 @@ const VALUE =
 const SCHEME = /^(?:Bearer|Basic|Digest|Token|Negotiate)[ \t]+/i;
 const SCHEME_WORD = /^(?:Bearer|Basic|Digest|Token|Negotiate)$/i;
 /** A variable in the place of a value: `${A}`, `${{ secrets.A }}`. */
-const REFERENCE_AHEAD = /\$\{(?:\{[^{}\n]*\}\}|[A-Za-z_]\w*\})(?=[\s,;"']|$)/y;
+const REFERENCE_AHEAD = /\$\{(?:\{[^{}\n]{1,200}\}\}|[A-Za-z_]\w{0,127}\})(?=[,;]?(?:\s|$))/y;
+const STUCK_VALUE = /\$\{[^\s"']*/y;
 /** A list or an object, whose brackets are no part of a value. */
 const CONTAINER = /[[{]\s*(?:["'[\]{}\d-]|$)/y;
 
@@ -345,9 +365,14 @@ interface PairValue {
 /** The value of a pair at `at`; undefined where there is none, or a scheme word whose credential is masked already. */
 function pairValueAt(text: string, at: number): PairValue | undefined {
   REFERENCE_AHEAD.lastIndex = at;
-  if (REFERENCE_AHEAD.test(text)) return undefined;
-  VALUE.lastIndex = at;
-  const raw = VALUE.exec(text)?.[0];
+  const ahead = REFERENCE_AHEAD.exec(text)?.[0];
+  if (ahead !== undefined) {
+    return isReference(ahead) ? undefined : { value: ahead, start: at };
+  }
+  // What sticks to a variable belongs to the value: `${X}hunter2`.
+  const reader = text.startsWith('${', at) ? STUCK_VALUE : VALUE;
+  reader.lastIndex = at;
+  const raw = reader.exec(text)?.[0];
   if (raw === undefined) return undefined;
   if (/^["']/.test(raw)) return { value: raw.slice(1, -1), start: at + 1 };
   if (SCHEME_WORD.test(raw) || /^\\+$/.test(raw)) return undefined;
