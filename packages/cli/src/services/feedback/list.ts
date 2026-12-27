@@ -12,7 +12,7 @@ import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { accountServerFetch } from '../account/account-client.js';
-import { FEEDBACK_PATH, type FeedbackAuth, type FetchFn } from './send.js';
+import { FEEDBACK_PATH, type FeedbackAuth, type FetchFn, type FreeCredentialBody } from './send.js';
 
 const FEEDBACK_QUERY_PATH = `${FEEDBACK_PATH}/query`;
 
@@ -46,19 +46,27 @@ export async function fetchReports(
   statuses: string[],
   fetchFn: FetchFn = accountServerFetch as FetchFn
 ): Promise<FeedbackListItem[]> {
-  const response =
-    auth.kind === 'free'
-      ? await fetchFn<FeedbackListResponse>(FEEDBACK_QUERY_PATH, {
-          method: 'POST',
-          body: { ...auth.credential, status: statuses },
-          noAuth: true,
-        })
-      : await fetchFn<FeedbackListResponse>(
-          statuses.length > 0
-            ? `${FEEDBACK_PATH}?status=${encodeURIComponent(statuses.join(','))}`
-            : FEEDBACK_PATH,
-          { method: 'GET', body: undefined }
-        );
+  if (auth.kind === 'free') return fetchFreeReports(auth.credential, statuses, fetchFn);
+  const response = await fetchFn<FeedbackListResponse>(
+    statuses.length > 0
+      ? `${FEEDBACK_PATH}?status=${encodeURIComponent(statuses.join(','))}`
+      : FEEDBACK_PATH,
+    { method: 'GET', body: undefined }
+  );
+  return response.reports;
+}
+
+/** The reports of a machine that has a free licence and no login. */
+async function fetchFreeReports(
+  credential: FreeCredentialBody,
+  statuses: string[],
+  fetchFn: FetchFn
+): Promise<FeedbackListItem[]> {
+  const response = await fetchFn<FeedbackListResponse>(FEEDBACK_QUERY_PATH, {
+    method: 'POST',
+    body: { ...credential, status: statuses },
+    noAuth: true,
+  });
   return response.reports;
 }
 

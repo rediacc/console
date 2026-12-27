@@ -74,6 +74,7 @@ import { registerBackupStorageCommands } from '../../../commands/backup-storage.
 import { runStoreVerify } from '../../../commands/backup-store-verify.js';
 import { postVerification } from '../../../commands/backup-verification.js';
 import { settleCloudBackups } from '../../../commands/repo-delete-settle.js';
+import { t } from '../../../i18n/index.js';
 import { accountActionRequestServer } from '../../approval/action-request-client.js';
 import { pickStores, readStoreStatuses } from '../../backup/backup-store-pick.js';
 import { resolveRestoreSizeGb } from '../../executor/repo-license-context.js';
@@ -158,6 +159,8 @@ const SAMPLE_SEGMENTS: Record<string, string> = {
   ':snapshot': SNAPSHOT,
   ':machine': 'ab'.repeat(32),
   ':uuid': '11111111-1111-4111-8111-111111111111',
+  ':store': 'offsite',
+  ':agentRead': 'eyJz.c2ln',
 };
 
 function samplePath(route: ExecutorAccountRoute): string {
@@ -207,12 +210,17 @@ describe('inside a container dispatch: refusals before any network', () => {
     ['GET', '/account/api/v1/backups/manifests?teamId=x'],
     ['GET', '/account/api/v1/tunnel'],
   ])('control: %s %s is not served and throws the named error', async (method, path) => {
+    const log = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
     const failure = await inDispatch(() => accountServerFetch(path, { method })).catch(
       (error: unknown) => error
     );
-    expect(failure).toMatchObject({ code: EXECUTOR_ROUTE_NOT_SERVED });
-    expect((failure as Error).message).toContain('not served in a container');
-    expect((failure as Error).message).toContain(`${method} ${path}`);
+    const logged = log.mock.calls.map(([line]) => String(line)).join('');
+    log.mockRestore();
+    expect(failure).toMatchObject({ code: EXECUTOR_ROUTE_NOT_SERVED, method, path });
+    // The person reads one plain sentence; the call is in the log of the executor, without its query.
+    expect((failure as Error).message).toBe(t('errors.executorRouteNotServed'));
+    expect((failure as Error).message).not.toMatch(/\/|\.ts|route|container/i);
+    expect(logged).toBe(`${EXECUTOR_ROUTE_NOT_SERVED} ${method} ${path.split('?')[0]}\n`);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 

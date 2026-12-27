@@ -10,7 +10,8 @@ import {
   EXECUTOR_SEGMENT_PATTERNS,
   type ExecutorSegmentType,
 } from '../../../../packages/shared/src/subscription/executor-account-routes.js';
-import { EXECUTOR_ACCOUNT_PAIRS, forwardAccountEgress as forward } from '../egress';
+import { forwardAccountEgress as forward } from '../egress';
+import { EXECUTOR_ACCOUNT_PAIRS } from '../egress-account-pairs';
 import type { Env } from '../index';
 import { type ExecutorIssuerRpc, resetIssuedTokenCache } from '../issued-token';
 import { ACCOUNT_EGRESS_HOST } from '../org-executor-support';
@@ -33,6 +34,8 @@ const SAMPLE: Record<ExecutorSegmentType, string> = {
   snapshot: SNAPSHOT,
   machine: MACHINE,
   uuid: GUID,
+  store: 'offsite-1',
+  agentRead: 'eyJzIjoiMSJ9.c2lnbmF0dXJl',
 };
 
 /** An inner template with every typed segment filled by its sample. */
@@ -169,6 +172,27 @@ describe('refusals on the executor account pairs', () => {
       send('DELETE', `${EXEC}/backups/snapshots/${SNAPSHOT}`),
       'route-not-allowed',
     ],
+    [
+      'a PUT on backups/retention (a rule about old backups is not served)',
+      send('PUT', `${EXEC}/backups/retention`),
+      'route-not-allowed',
+    ],
+    [
+      "a timeline read of a person's own investigation, whose id is a UUID",
+      send('GET', `${EXEC}/console/forensics/investigations/${GUID}/timeline`),
+      'route-not-allowed',
+    ],
+    [
+      'the raw files of an investigation',
+      send('GET', `${EXEC}/console/forensics/investigations/eyJz.c2ln/raw`),
+      'route-not-allowed',
+    ],
+    [
+      'a store id with an upper-case letter',
+      send('PUT', `${EXEC}/backups/stores/Offsite/replication`),
+      'route-not-allowed',
+    ],
+    ['the feedback settings', send('GET', `${EXEC}/feedback/settings`), 'route-not-allowed'],
     ['a GET on POST backups/verify', send('GET', `${EXEC}/backups/verify`), 'route-not-allowed'],
     [
       'a lineage segment of 65 characters',

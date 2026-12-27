@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   EXECUTOR_ACCOUNT_PREFIX,
   EXECUTOR_ACCOUNT_ROUTES,
+  EXECUTOR_SEGMENT_PATTERNS,
   executorAccountPath,
   matchExecutorRoute,
 } from '../executor-account-routes.js';
@@ -9,6 +10,7 @@ import {
 const LINEAGE = '0f1e2d3c-4b5a-6978-8a9b-acbdcedf0011';
 const SNAPSHOT = '20261127T101500Z-0123456789abcdef';
 const MACHINE = 'a'.repeat(32) + 'B'.repeat(32);
+const AGENT_READ = 'eyJzIjoiMSJ9.c2lnbmF0dXJl';
 const UUID = '0f1e2d3c-4b5a-6978-8a9b-acbdcedf0011';
 
 /** Split a CLI path `/account/api/v1/<inner>?<query>` into its inner path and query. */
@@ -98,6 +100,14 @@ describe('matchExecutorRoute controls: calls outside the table match nothing', (
       'PUT',
       '/account/api/v1/configs/ssh/cli/identities/trusted',
     ],
+    [
+      "the timeline of a person's own investigation",
+      'GET',
+      `/account/api/v1/console/forensics/investigations/${UUID}/timeline`,
+    ],
+    ['the feedback settings', 'GET', '/account/api/v1/feedback/settings'],
+    ['the free machine list of feedback', 'POST', '/account/api/v1/feedback/query'],
+    ['the rule about old backups', 'PUT', '/account/api/v1/backups/retention'],
     ['a trailing slash', 'GET', '/account/api/v1/backups/usage/'],
     ['the wrong method on a listed path', 'POST', '/account/api/v1/backups/usage'],
   ])('%s', (_label, method, cliPath) => {
@@ -279,6 +289,52 @@ const SERVED: [string, string, string, string][] = [
     '/account/api/v1/configs/ssh/cli/identities/trusted',
     'configs/ssh/cli/identities/trusted',
   ],
+  [
+    'backup restore, which copy rules the source has',
+    'GET',
+    '/account/api/v1/backups/stores/replication',
+    'backups/stores/replication',
+  ],
+  [
+    'backup strategy bind and set, a copy rule',
+    'PUT',
+    '/account/api/v1/backups/stores/offsite-1/replication',
+    'backups/stores/:store/replication',
+  ],
+  [
+    'backup strategy unbind and remove, a copy rule',
+    'DELETE',
+    `/account/api/v1/backups/stores/offsite-1/replication?lineage=${LINEAGE}`,
+    'backups/stores/:store/replication',
+  ],
+  ['feedback list and show', 'GET', '/account/api/v1/feedback', 'feedback'],
+  ['feedback list --status', 'GET', '/account/api/v1/feedback?status=new%2Cplanned', 'feedback'],
+  ['feedback report', 'POST', '/account/api/v1/feedback', 'feedback'],
+  ['legal terms', 'GET', '/account/api/v1/terms/status', 'terms/status'],
+  [
+    'advisory list, show and check',
+    'GET',
+    '/account/api/v1/advisories/feed?since=cur',
+    'advisories/feed',
+  ],
+  [
+    'a forensics read ticket',
+    'POST',
+    '/account/api/v1/console/forensics/agent-investigations',
+    'console/forensics/agent-investigations',
+  ],
+  [
+    'repo flows and opens under a ticket',
+    'GET',
+    `/account/api/v1/console/forensics/investigations/${AGENT_READ}/timeline?from=a&to=b&sort=ts%3Aasc&limit=200`,
+    'console/forensics/investigations/:agentRead/timeline',
+  ],
+  [
+    'incident status under a ticket',
+    'GET',
+    `/account/api/v1/console/forensics/investigations/${AGENT_READ}/incidents`,
+    'console/forensics/investigations/:agentRead/incidents',
+  ],
 ];
 
 describe('matchExecutorRoute: every served caller matches its entry', () => {
@@ -311,7 +367,11 @@ describe('matchExecutorRoute: admitted query sets', () => {
       (route) => [route.method, route.inner, route.query] as const
     )
   )('%s %s admits exactly its own names', (method, inner, names) => {
-    const path = inner.replace(':machine', MACHINE).replace(':uuid', UUID);
+    const path = inner
+      .replace(':machine', MACHINE)
+      .replace(':uuid', UUID)
+      .replace(':store', 'offsite')
+      .replace(':agentRead', AGENT_READ);
     const all = new URLSearchParams(names.map((name) => [name, '1']));
     expect(matchExecutorRoute(method, path, all)?.inner).toBe(inner);
     all.append('teamId', 'x');
@@ -341,11 +401,18 @@ describe('table shape', () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
-  it('only the scope-less reconcile and the secret-held poll carry a null scope', () => {
+  it('only the calls whose CLI route names no scope carry a null one', () => {
     const nullScoped = EXECUTOR_ACCOUNT_ROUTES.filter((route) => route.scope === null);
-    expect(nullScoped.map((route) => route.inner)).toEqual([
-      'backups/reconcile',
-      'action-requests/:uuid/poll',
+    expect(nullScoped.map((route) => `${route.method} ${route.inner}`)).toEqual([
+      'POST backups/reconcile',
+      'POST action-requests/:uuid/poll',
+      'GET feedback',
+      'POST feedback',
+      'GET terms/status',
+      'GET advisories/feed',
+      'POST console/forensics/agent-investigations',
+      'GET console/forensics/investigations/:agentRead/timeline',
+      'GET console/forensics/investigations/:agentRead/incidents',
     ]);
   });
 
@@ -360,7 +427,7 @@ describe('table shape', () => {
   it('every typed segment names a known pattern', () => {
     for (const route of EXECUTOR_ACCOUNT_ROUTES) {
       for (const segment of route.inner.split('/').filter((s) => s.startsWith(':'))) {
-        expect(['lineage', 'snapshot', 'machine', 'uuid']).toContain(segment.slice(1));
+        expect(Object.keys(EXECUTOR_SEGMENT_PATTERNS)).toContain(segment.slice(1));
       }
     }
   });

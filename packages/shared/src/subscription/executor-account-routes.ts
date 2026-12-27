@@ -18,8 +18,8 @@
  * exact set of parameter names admitted, each at most once; an empty set admits
  * no query at all. `scope` is the API-token scope the CLI route requires, or
  * `null` where the CLI route names none: `POST backups/reconcile`, whose handler
- * checks `backup:read` (dry run) or `backup:manage` itself, and
- * `POST action-requests/:uuid/poll`, which the CLI route serves to the poll
+ * checks `backup:read` (dry run) or `backup:manage` itself, the last group of the
+ * table (see below), and `POST action-requests/:uuid/poll`, which the CLI route serves to the poll
  * secret alone (the executor router still authenticates the executor and the
  * principal on it, and admits only a request that principal raised).
  *
@@ -31,6 +31,14 @@
  * `machine provision` records over the path it created the machine on
  * (`POST configs/ssh/cli/identities/trusted`,
  * packages/cli/src/services/account/machine-identity.ts).
+ *
+ * The routes after those serve the rest of what the web console offers: the copy rules of a backup strategy, `rdc feedback`, the acceptance `legal terms`
+ * shows, the public advisory feed, and the three forensics reads of a dispatch that carries a read ticket. All but the
+ * copy rules name no scope, because their CLI routes take any API token (or, for the feed, none); the forensics reads are held by the ticket
+ * and the agent read token, which the account server checks against the person the call names.
+ *
+ * packages/cli/src/__tests__/console-account-routes.test.ts holds this table against the commands the console offers: a
+ * call such a command can reach and this table does not list fails it.
  */
 import type { ApiTokenScope } from './types.js';
 
@@ -49,21 +57,26 @@ export const EXECUTOR_ACCOUNT_PREFIX = `${ACCOUNT_API_PREFIX}/proxy/account`;
  * rather than forwarded. The repository GUID of the licence retire, the
  * action request id of the approval poll and the id of a background backup job
  * are lower-case UUIDs (the account server mints them with `crypto.randomUUID()`).
+ * A store id is `backupStoreIdSchema` of the same dto file. The agent read token of a forensics read is two base64url
+ * parts joined by a dot (`signState`, private/account/src/services/session.service.ts); the dot is what keeps the id of a
+ * person's own investigation, a UUID, out.
  */
 export const EXECUTOR_SEGMENT_PATTERNS = {
   lineage: /^[A-Za-z0-9-]{1,64}$/,
   snapshot: /^[A-Za-z0-9-]{1,64}$/,
   machine: /^[A-Fa-f0-9]{64}$/,
   uuid: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
+  store: /^[a-z0-9][a-z0-9-]{0,31}$/,
+  agentRead: /^[A-Za-z0-9_-]{1,2048}\.[A-Za-z0-9_-]{1,128}$/,
 } as const;
 
 export type ExecutorSegmentType = keyof typeof EXECUTOR_SEGMENT_PATTERNS;
 
-export type ExecutorRouteMethod = 'GET' | 'POST' | 'DELETE';
+export type ExecutorRouteMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 export interface ExecutorAccountRoute {
   method: ExecutorRouteMethod;
-  /** Path template under `/account/api/v1`, no leading slash; `:lineage`, `:snapshot`, `:machine` and `:uuid` are typed segments. */
+  /** Path template under `/account/api/v1`, no leading slash; a `:name` segment is typed by `EXECUTOR_SEGMENT_PATTERNS`. */
   inner: string;
   /** The query parameter names admitted, each at most once; empty admits none. */
   query: readonly string[];
@@ -169,6 +182,37 @@ export const EXECUTOR_ACCOUNT_ROUTES: readonly ExecutorAccountRoute[] = [
     inner: 'configs/ssh/cli/identities/trusted',
     query: NONE,
     scope: 'config:enroll',
+  },
+  // The copies to another store that a backup strategy declares. Its rule about old backups is not here: a served request never sets one (packages/cli/src/commands/backup-strategy-guard.ts).
+  { method: 'GET', inner: 'backups/stores/replication', query: NONE, scope: 'backup:read' },
+  {
+    method: 'PUT',
+    inner: 'backups/stores/:store/replication',
+    query: NONE,
+    scope: 'backup:manage',
+  },
+  {
+    method: 'DELETE',
+    inner: 'backups/stores/:store/replication',
+    query: ['lineage'],
+    scope: 'backup:manage',
+  },
+  { method: 'GET', inner: 'feedback', query: ['status'], scope: null },
+  { method: 'POST', inner: 'feedback', query: NONE, scope: null },
+  { method: 'GET', inner: 'terms/status', query: NONE, scope: null },
+  { method: 'GET', inner: 'advisories/feed', query: ['since'], scope: null },
+  { method: 'POST', inner: 'console/forensics/agent-investigations', query: NONE, scope: null },
+  {
+    method: 'GET',
+    inner: 'console/forensics/investigations/:agentRead/timeline',
+    query: ['from', 'to', 'sort', 'limit', 'cursor'],
+    scope: null,
+  },
+  {
+    method: 'GET',
+    inner: 'console/forensics/investigations/:agentRead/incidents',
+    query: NONE,
+    scope: null,
   },
 ];
 

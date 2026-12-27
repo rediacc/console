@@ -408,14 +408,21 @@ export const ON_BEHALF_OF_HEADER = 'X-Rediacc-On-Behalf-Of';
 /** The `code` of the error a call made inside a container dispatch carries when the executor route table does not list it. */
 export const EXECUTOR_ROUTE_NOT_SERVED = 'EXECUTOR_ROUTE_NOT_SERVED';
 
-/** The named refusal of an unlisted call inside a container dispatch, thrown before any network. */
+/**
+ * The named refusal of an unlisted call inside a container dispatch, thrown before any network. The person gets one plain
+ * sentence; the call itself is on the error and in the executor's own log, never in the text.
+ */
 function executorRouteNotServed(method: string, path: string): ValidationError {
-  return Object.assign(
-    new ValidationError(
-      `${method} ${path} is not served in a container: the executor account route table (packages/shared/src/subscription/executor-account-routes.ts) does not list it, and the proxy egress refuses the sealed tunnel.`
-    ),
-    { code: EXECUTOR_ROUTE_NOT_SERVED, method, path }
-  );
+  return Object.assign(new ValidationError(t('errors.executorRouteNotServed')), {
+    code: EXECUTOR_ROUTE_NOT_SERVED,
+    method,
+    path,
+  });
+}
+
+/** One line in the executor's log for a call its route table does not list. Written to the process, since the request's own stderr goes to the caller. */
+function logNotServed(method: string, path: string): void {
+  process.stderr.write(`${EXECUTOR_ROUTE_NOT_SERVED} ${method} ${path.split('?')[0]}\n`);
 }
 
 /** The executor URL suffix (`<executor path>[?query]`) of a call the route table lists; throws the named error for any other call. */
@@ -454,6 +461,7 @@ async function executorRouteFetch<T>(
   principal: ExecutorPrincipal
 ): Promise<T> {
   const method = (options.method ?? DEFAULT_HTTP_METHOD).toUpperCase();
+  if (!isExecutorRoute(path, method)) logNotServed(method, path);
   const target = executorRouteTarget(method, path);
   if (!principal.tokenId) {
     throw new ValidationError(

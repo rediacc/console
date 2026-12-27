@@ -4670,6 +4670,7 @@
       "stdinTwice": "stdin holds one value, so --new and --current cannot both be `-`. To keep both off the command line, take the old one out first with \"rdc config field unset\" and --current -, then set the new one with --new -.",
       "retiredKey": "The default \"{{key}}\" no longer exists. Valid keys: {{keys}}"
     },
+    "executorRouteNotServed": "This command needs a part of the account that is not available here. Run the same command on your own computer instead.",
     "container": {
       "execFailed": "container_exec failed",
       "logsFailed": "container_logs failed",

@@ -11,12 +11,13 @@
  *
  * Every forward goes to ACCOUNT (or, without that binding, to ACCOUNT_URL under `wrangler dev`). The ISSUER binding is used only through `issuedToken()`, which calls `issue(orgId)` and nothing else: no container request is ever sent to it. A refused request is decided before any token is obtained, so the container cannot drive the issuer by sending garbage.
  *
- * `POST /account/api/v1/tunnel`, the CLI's E2E tunnel, is refused on purpose (`route-not-allowed`). Its bearer is sealed inside the envelope, so the placeholder swap cannot reach it and the account server would refuse the placeholder anyway; and the tunnel re-dispatches to any route, so admitting it would void this allowlist. Every account call a served command makes (the hosted backup reads, verify, repair, restore, reconcile, the lineage orphan and purge, the licence report, machine deactivate, the repository licence activate, batch activate and retire, the approval tap's raise and poll, and the trusted machine identity `machine provision` records) travels instead to the account server's executor router, `/account/api/v1/proxy/account/<inner>` (private/account/src/routes/executor-account.ts), with the principal named in the `X-Rediacc-On-Behalf-Of` header, which is forwarded untouched. The routes are enumerated once in packages/shared/src/subscription/executor-account-routes.ts (`EXECUTOR_ACCOUNT_ROUTES`, read by the CLI's `accountServerFetch` and the account router too); `EXECUTOR_ACCOUNT_PAIRS` below is this worker's literal copy of that table, each pair with its exact admitted query names, held equal to it by the parity test in __tests__/egress-account-routes.test.ts, since the Worker bundle does not import the table at runtime. The CLI's own paths of the same calls (`/account/api/v1/backups/...`, `/account/api/v1/licenses/...`) stay refused. The other tunnel caller seen (bench `wrangler tail`, 2026-10-28), the CLI's core audit flush (packages/cli/src/services/core/audit.ts via accountServerFetch), is skipped in a container, since the container tier's own audit (packages/cli/src/services/serve/audit.ts, the allowlisted `licenses/audit-events`) already covers it. The container's own start asks for its telemetry credential with the plain `GET telemetry/login` below (packages/cli/src/services/telemetry/container-telemetry.ts), so no container call needs the tunnel.
+ * `POST /account/api/v1/tunnel`, the CLI's E2E tunnel, is refused on purpose (`route-not-allowed`). Its bearer is sealed inside the envelope, so the placeholder swap cannot reach it and the account server would refuse the placeholder anyway; and the tunnel re-dispatches to any route, so admitting it would void this allowlist. Every account call a served command makes (the hosted backup reads, verify, repair, restore, reconcile, the lineage orphan and purge, the licence report, machine deactivate, the repository licence activate, batch activate and retire, the approval tap's raise and poll, the trusted machine identity `machine provision` records, a strategy's rules about copies to another store, feedback, the Terms status, the advisory feed and the forensics reads that a read ticket holds) travels instead to the account server's executor router, `/account/api/v1/proxy/account/<inner>` (private/account/src/routes/executor-account.ts), with the principal named in the `X-Rediacc-On-Behalf-Of` header, which is forwarded untouched. The routes are enumerated once in packages/shared/src/subscription/executor-account-routes.ts (`EXECUTOR_ACCOUNT_ROUTES`, read by the CLI's `accountServerFetch` and the account router too); `EXECUTOR_ACCOUNT_PAIRS` (egress-account-pairs.ts) is this worker's literal copy of that table, each pair with its exact admitted query names, held equal to it by the parity test in __tests__/egress-account-routes.test.ts, since the Worker bundle does not import the table at runtime. The CLI's own paths of the same calls (`/account/api/v1/backups/...`, `/account/api/v1/licenses/...`) stay refused. The other tunnel caller seen (bench `wrangler tail`, 2026-10-28), the CLI's core audit flush (packages/cli/src/services/core/audit.ts via accountServerFetch), is skipped in a container, since the container tier's own audit (packages/cli/src/services/serve/audit.ts, the allowlisted `licenses/audit-events`) already covers it. The container's own start asks for its telemetry credential with the plain `GET telemetry/login` below (packages/cli/src/services/telemetry/container-telemetry.ts), so no container call needs the tunnel.
  *
  * One request is answered here rather than forwarded: `AccountEgress` answers the executor's egress-unreachable report (`POST /executor/v1/egress-unreachable`) itself, from its own OrgExecutor.
  */
 
 import { WorkerEntrypoint } from 'cloudflare:workers';
+import { EXECUTOR_ACCOUNT_PAIRS } from './egress-account-pairs';
 import { dropIssuedToken, type ExecutorIssuerRpc, IssuerError, issuedToken } from './issued-token';
 import type { EgressReportAnswer, ExecutorEgressProps } from './org-executor-support';
 import { executorName, placementOf } from './placement';
@@ -55,174 +56,7 @@ const RUN_RESULT_RE =
 /** The query names of a result upload: the caller it acts for, and the mark of a partial result. */
 const RUN_RESULT_QUERY = ['onBehalfOfTokenId', 'partial'] as const;
 
-/** One executor account route: the method, the full path pattern under `/account/api/v1/proxy/account/`, and the exact query names admitted (each at most once; empty admits no query). */
-interface ExecutorAccountPair {
-  method: 'GET' | 'POST' | 'DELETE';
-  pattern: RegExp;
-  query: readonly string[];
-}
-
 const NO_QUERY: readonly string[] = [];
-
-/**
- * The executor account routes, classed `bearer`: a literal copy of `EXECUTOR_ACCOUNT_ROUTES` (packages/shared/src/subscription/executor-account-routes.ts), entry for entry and in its order. Typed segments: a lineage or snapshot id is the account `identifierSchema` `[A-Za-z0-9-]{1,64}`; a machine id is the 64 hex characters of `renet machine-id`, the only shape the CLI sends (the account route itself takes 1-200 characters, so another shape is refused here rather than forwarded); a repository GUID, an action request id and a backup job id are lower-case UUIDs.
- */
-export const EXECUTOR_ACCOUNT_PAIRS: readonly ExecutorAccountPair[] = [
-  {
-    method: 'GET',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/usage$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'GET',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/status$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'GET',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/manifests$/,
-    query: ['lineage', 'limit', 'before', 'includeDeleted'],
-  },
-  {
-    method: 'GET',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/snapshots\/resolve$/,
-    query: [
-      'lineage',
-      'anchorSnapshotId',
-      'anyStream',
-      'storeId',
-      'at',
-      'needIndex',
-      'includeDeleted',
-    ],
-  },
-  {
-    method: 'GET',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/retention$/,
-    query: ['lineage'],
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/retention\/preview$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'GET',
-    pattern:
-      /^\/account\/api\/v1\/proxy\/account\/backups\/jobs\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/,
-    query: ['after'],
-  },
-  {
-    method: 'GET',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/immutability$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'GET',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/stores\/lineage\/[A-Za-z0-9-]{1,64}$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/verify$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern:
-      /^\/account\/api\/v1\/proxy\/account\/backups\/snapshots\/[A-Za-z0-9-]{1,64}\/verification$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern:
-      /^\/account\/api\/v1\/proxy\/account\/backups\/snapshots\/[A-Za-z0-9-]{1,64}\/undelete$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/chunks\/repair$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/expectations$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/reconcile$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/lineages\/[A-Za-z0-9-]{1,64}\/orphan$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'DELETE',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/backups\/lineages\/[A-Za-z0-9-]{1,64}$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'GET',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/licenses\/report$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'GET',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/licenses\/machines\/[A-Fa-f0-9]{64}\/new-work$/,
-    query: ['repository'],
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/licenses\/machines\/[A-Fa-f0-9]{64}\/remove$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern:
-      /^\/account\/api\/v1\/proxy\/account\/licenses\/machines\/[A-Fa-f0-9]{64}\/undo-removal$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/licenses\/machines\/[A-Fa-f0-9]{64}\/extra$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/licenses\/activate-repo$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/licenses\/activate-repo-batch$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern:
-      /^\/account\/api\/v1\/proxy\/account\/licenses\/repos\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/retire$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/action-requests$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern:
-      /^\/account\/api\/v1\/proxy\/account\/action-requests\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/poll$/,
-    query: NO_QUERY,
-  },
-  {
-    method: 'POST',
-    pattern: /^\/account\/api\/v1\/proxy\/account\/configs\/ssh\/cli\/identities\/trusted$/,
-    query: NO_QUERY,
-  },
-];
 
 /** The unauthenticated calls with a fixed path, as `METHOD path`. */
 const OPEN_ROUTES: ReadonlySet<string> = new Set([

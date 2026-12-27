@@ -33,6 +33,7 @@ import {
 import { rememberPassCertificate } from '../../remote/utils/sshPassCertificates.js';
 import { generateSSHKeyPair } from '../../utils/ssh-keygen.js';
 import { accountServerFetch } from './account-client.js';
+import { inContainerDispatch } from './executor-principal.js';
 import { getSubscriptionTokenState } from './subscription-auth.js';
 
 /** The reason shown when the server's refusal carries no message. */
@@ -265,7 +266,8 @@ export function accountPassServer(): PassServer {
 
 /**
  * The member pass of `configName`, recorded for the transports, or undefined when the CLI holds no
- * api token for it (nothing to ask the server with). Throws SshPassUnavailableError when a token is
+ * api token for it (nothing to ask the server with) or serves a command for somebody else: a pass belongs to
+ * the device of a member, and the executor is none. Throws SshPassUnavailableError when a token is
  * held but no pass can be loaded.
  */
 export async function resolveMemberPass(
@@ -273,7 +275,7 @@ export async function resolveMemberPass(
   server: PassServer = accountPassServer(),
   now: Date = new Date()
 ): Promise<MemberPass | undefined> {
-  if (getSubscriptionTokenState().kind !== 'ready') return undefined;
+  if (inContainerDispatch() || getSubscriptionTokenState().kind !== 'ready') return undefined;
   const held = resolved.get(configName);
   if (held && held.until > now.getTime()) return held.pass;
   const pending = loadMemberPass({ configName, server, now }).then((pass) => {

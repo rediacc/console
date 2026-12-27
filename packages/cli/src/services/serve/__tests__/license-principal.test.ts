@@ -51,7 +51,11 @@ vi.mock('../../../cli.js', async () => {
   };
 });
 
-import { accountServerFetch, ON_BEHALF_OF_HEADER } from '../../account/account-client.js';
+import {
+  accountServerFetch,
+  EXECUTOR_ROUTE_NOT_SERVED,
+  ON_BEHALF_OF_HEADER,
+} from '../../account/account-client.js';
 import { inContainerDispatch } from '../../account/executor-principal.js';
 import { agentMark } from '../../account/licensed-machines.js';
 import { currentRequestContext } from '../../core/request-context.js';
@@ -181,7 +185,7 @@ describe('elsewhere nothing changes', () => {
     const other = await served('daemon', own, () => accountServerFetch(CONFIG_STORE), {
       config: {},
     });
-    expect(other?.message).toContain('is not served');
+    expect(other).toMatchObject({ code: EXECUTOR_ROUTE_NOT_SERVED, path: CONFIG_STORE });
   });
 });
 
