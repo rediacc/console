@@ -23,7 +23,7 @@ import time
 import typing
 
 from rediacc_ci import log, paths
-from rediacc_ci.core import common
+from rediacc_ci.core import common, gpg_home
 from rediacc_ci.well_known import RELEASES_ORIGIN
 
 PKG_NAME = "rediacc-cli"
@@ -452,7 +452,7 @@ class Suite:
             return True
         repo_out = self.test_dir / "repo-real"
         repo_out.mkdir(parents=True, exist_ok=True)
-        with tempfile.TemporaryDirectory(prefix="gnupg-") as gnupg:
+        with gpg_home.throwaway_home() as gnupg:
             os.chmod(gnupg, 0o700)
             genv = {**self.env, "GNUPGHOME": gnupg}
             made = self.sh(

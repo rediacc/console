@@ -38,6 +38,7 @@ here relies on that being true; it is recorded because it is what makes the byte
 
 from __future__ import annotations
 
+import contextlib
 import os
 import pathlib
 import shutil
@@ -173,6 +174,14 @@ def main(argv: list[str]) -> int:
 
         shutil.copyfile(out_path, key_file)
     finally:
+        # The agent of this home outlives the call and can hold the unlocked key. The build runs this file by its path, so it takes no helper of the package (core/gpg_home.py does the same).
+        with contextlib.suppress(OSError, subprocess.TimeoutExpired):
+            subprocess.run(
+                ["gpgconf", "--homedir", home_dir, "--kill", "gpg-agent"],
+                capture_output=True,
+                check=False,
+                timeout=30,
+            )
         shutil.rmtree(home_dir, ignore_errors=True)
 
     return 10 if repaired else 0

@@ -1471,7 +1471,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/catalog | 3 | .py 3 |
 | .ci/rediacc_ci/ci | 36 | .py 36 |
 | .ci/rediacc_ci/ci_signal | 2 | .py 2 |
-| .ci/rediacc_ci/core | 46 | .py 46 |
+| .ci/rediacc_ci/core | 47 | .py 47 |
 | .ci/rediacc_ci/deploy | 57 | .py 57 |
 | .ci/rediacc_ci/dev | 44 | .py 44 |
 | .ci/rediacc_ci/diagnostics | 3 | .py 3 |

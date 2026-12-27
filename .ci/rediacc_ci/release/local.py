@@ -49,7 +49,6 @@ import shlex
 import shutil
 import subprocess
 import sys
-import tempfile
 import time
 import uuid
 from collections.abc import Callable, Sequence
@@ -57,7 +56,7 @@ from typing import Any
 
 from rediacc_ci import paths
 from rediacc_ci import proc as child_proc
-from rediacc_ci.core import awscli, bws_env, gh_retry
+from rediacc_ci.core import awscli, bws_env, gh_retry, gpg_home
 from rediacc_ci.deploy import deploy_record
 from rediacc_ci.release import cache_prune, create_github_release, local_gates, order
 
@@ -2327,7 +2326,7 @@ def provenance_main(argv: list[str]) -> int:
     sums.parent.mkdir(parents=True, exist_ok=True)
     # tree-write: safe --root is the release clone under .ci/cache/release (the provenance step runs `_provenance --root .` in it); no gate invokes _provenance
     sums.write_text(manifest, encoding="utf-8")
-    with tempfile.TemporaryDirectory(prefix="gnupg-") as home:
+    with gpg_home.throwaway_home() as home:
         env = dict(os.environ, GNUPGHOME=home)
         base = ["gpg", "--batch", "--yes", "--pinentry-mode", "loopback"]
         imported = subprocess.run(
