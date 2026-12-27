@@ -1,8 +1,14 @@
 /** Whose snapshot a command reads (backup-lines.ts). The account server here answers as the real one does. */
 
 import { createHash } from 'node:crypto';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { rememberFamilies } from '../../config/short-name.js';
+import {
+  createOutputState,
+  createRequestConfigScope,
+  runInRequestContext,
+} from '../../core/request-context.js';
 
 interface Stream {
   repositoryGuid: string;
@@ -561,6 +567,29 @@ describe('a listing of the family', () => {
     expect(of(APP_ON_B)).toMatchObject({ repository: 'shop', machine: 'B', isOldPlace: false });
     expect(of(FORK_ON_B)).toMatchObject({ repository: 'shop:pre-cve', isFork: true });
     expect(of(OLD_ON_A)).toMatchObject({ repository: 'shop', machine: 'A', isOldPlace: true });
+  });
+
+  it('names neither another app nor another machine to a connection with a limit on machines', async () => {
+    const at = (machine: string, tag: string, repositoryGuid: string) => ({
+      ...{ grand: tag, placement: { machine }, tags: { [tag]: { repositoryGuid } } },
+    });
+    const config = {
+      resources: {
+        machines: { A: {}, B: {} },
+        repositories: { shop: at('B', 'latest', 'app'), other: at('A', 'qa', 'fork') },
+      },
+    };
+    w.names = { app: 'shop:latest', fork: 'other:qa' };
+    w.places = { 'shop:latest': 'B', 'other:qa': 'A' };
+    const context = {
+      ...{ output: createOutputState(), stdout: [], stderr: [], limits: { machines: ['B'] } },
+      config: createRequestConfigScope(config as unknown as RdcConfig),
+    };
+    const owners = await runInRequestContext(context, ownersByStream);
+    const of = (s: Stream) => owners?.get(streamId(s));
+    expect(of(APP_ON_B)).toMatchObject({ repository: 'shop', machine: 'B' });
+    expect(of(FORK_ON_B)).toMatchObject({ repository: 'another app', machine: 'B' });
+    expect(of(OLD_ON_A)).toMatchObject({ repository: 'shop', machine: 'another machine' });
   });
 });
 

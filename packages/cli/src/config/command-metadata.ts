@@ -394,8 +394,15 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       requiredArgs: ['ref'],
-      // A delete at once and the end of an older disk are a person's word alone, so no tool offers them.
-      excludeOptions: ['debug', 'skip-router-restart', 'dry-run', 'now', 'old-disk'],
+      // A delete at once, the end of an older disk and the end of the backups are a person's word alone, so no tool offers them.
+      excludeOptions: [
+        'debug',
+        'skip-router-restart',
+        'dry-run',
+        'now',
+        'old-disk',
+        'purge-backups',
+      ],
     },
   },
 

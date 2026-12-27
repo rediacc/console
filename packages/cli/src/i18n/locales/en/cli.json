@@ -1345,6 +1345,7 @@
         "leftAlone": {
           "alreadyMounted": "it is mounted already",
           "busy": "another operation on it is in progress",
+          "noPassword": "this config has no password for its disk, so the machine was not asked to start it",
           "neverStarted": "it was brought here, and nobody has started it yet. {{way}}",
           "fork": "it is a fork. {{way}}"
         },
@@ -1581,6 +1582,8 @@
         "failedForAi": "\"{{machine}}\" could not delete \"{{repository}}\". A person can see why with: {{command}}",
         "wordsForPerson": "its answer is for a person",
         "purgeOtherPlace": "The backups of \"{{repository}}\" are also those of the app on \"{{place}}\", so ending the old disk on \"{{machine}}\" cannot delete them. Nothing was deleted. Leave out --purge-backups.",
+        "purgeAgentRefused": "Only a person may delete the cloud backups of \"{{repository}}\". Nothing was deleted. Leave out --purge-backups.",
+        "purgeNotKnown": "It is not known whether another machine still keeps an old disk of \"{{repository}}\", because this run has only a part of the config. The cloud backups would belong to that disk as well. Nothing was deleted. Leave out --purge-backups, or run it without --proxy.",
         "purgeKeptElsewhere": "An old disk of \"{{repository}}\" is still kept on {{places}}, and the cloud backups belong to it as well, so a delete on \"{{machine}}\" cannot delete them. Nothing was deleted. Leave out --purge-backups.",
         "purgeKeptElsewhereNext": "Whether the old disk is still there, its machine says.",
         "backupsBelongElsewhere": "The cloud backups of \"{{repository}}\" stay as they are, because {{places}} still has it.",
@@ -1677,6 +1680,8 @@
         "applied": "Garbage collection complete: {{deleted}}/{{total}} commit(s) deleted",
         "started": "{{started}} of {{total}} deletion(s) are running as jobs; follow them with rdc job list.",
         "partlyFailed": "{{failed}} of {{total}} commit(s) could not be deleted",
+        "defaultDatastore": "the default datastore",
+        "notLookedAt": "Not everything on {{machine}} was looked at: it gave no list of what is in {{datastores}}. Commits there can be left over. Run it again when the machine answers.",
         "noSummary": "The gc job printed no summary, so the totals are unknown. Run the dry run again to see what is left.",
         "datastorePathUnsupported": "The datastore path {{path}} contains ',' or '@', which the job's list parameter cannot carry. Rename the path.",
         "viewDisagrees": "Refusing to collect: {{count}} candidate(s) are repositories the config names ({{repos}}). Nothing was deleted."
@@ -2275,7 +2280,8 @@
           "danglingHeader": "{{count}} dangling ref(s) (point at a missing object):",
           "orphanHeader": "{{count}} orphan commit(s) (no ref reaches them):",
           "orphanHint": "Reclaim orphans with: rdc repo gc --apply -m <machine>",
-          "noReport": "The fsck job on {{machine}} returned no object report, so nothing was compared."
+          "noReport": "The fsck job on {{machine}} returned no object report, so nothing was compared.",
+          "nothingCompared": "Nothing was compared: {{machine}} holds {{count}} app(s) or commit(s), and this config names no app. Nothing was changed."
         },
         "ownership": {
           "description": "Change repository directory ownership UID on the mounted volume (default: the standard repository owner). Use when containers need a specific UID to access repo files",
@@ -3085,6 +3091,7 @@
       "status": {
         "descriptionShort": "Show backup status and timer state on a remote machine",
         "description": "Show backup status and timer state on a remote machine. Names each repository whose own backup is overdue (exit code 1), and each that has no backup of its own",
+        "journalNotGiven": "The log lines of the schedule are not given to this connection, because they name every app that it backs up. A person reads them with the same command in a terminal",
         "exclusionsNotChecked": "Not checked: what the timers on {{machine}} leave out. This command ran on the hosted executor, which holds only a part of the config. To compare the timers with the config, run this on a computer with rdc, without --proxy: rdc backup status -m {{machine}}"
       },
       "strategy": {
@@ -4994,6 +5001,11 @@
     "useHelpAll": "Use --help-all for extended descriptions"
   },
   "errors": {
+    "withoutApps": {
+      "backupStatus": "This run holds no app of the config, so the backups of the single apps on {{machine}} were not looked at. In a terminal: rdc backup status -m {{machine}}",
+      "machineSetup": "This run holds no app of the config, so no app on {{machine}} got its key line, and none was moved to the new renet. In a terminal: rdc machine setup {{machine}}",
+      "planRefresh": "This run holds no app of the config, so each app on {{machine}} counts as unknown here and gets no licence. In a terminal: rdc plan refresh -m {{machine}}"
+    },
     "questionNotSeen": "The output was closed while a question was waiting, so the question counts as not answered. Nothing was confirmed.",
     "outputNotRead": "The output is not read any more. The command goes on to its end.",
     "outputNotWritten": "The output on {{stream}} is incomplete, since it could not be written ({{message}}). The command goes on to its end.",

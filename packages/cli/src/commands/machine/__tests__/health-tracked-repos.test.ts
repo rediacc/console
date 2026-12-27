@@ -16,6 +16,7 @@ vi.mock('../../../services/core/output.js', () => ({ outputService: { info: vi.f
 vi.mock('../../../services/config/config-resources.js', () => ({
   configService: {
     listArchivedRepositories: () => Promise.resolve([]),
+    getRepositoryGuidMap: () => Promise.resolve(guidMap.value),
     getLocalConfig: () => Promise.reject(new Error('no config in this test')),
   },
 }));

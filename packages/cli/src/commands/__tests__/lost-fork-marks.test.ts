@@ -1,4 +1,10 @@
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createOutputState,
+  createRequestConfigScope,
+  runInRequestContext,
+} from '../../services/core/request-context.js';
 
 const m = vi.hoisted(() => ({ warn: vi.fn(), info: vi.fn(), listRepositories: vi.fn() }));
 vi.mock('../../i18n/index.js', () => ({
@@ -37,6 +43,24 @@ describe('what the config and the machine say about a repository', () => {
       { guid: 'f', isFork: false },
     ]);
     expect(lines()).toEqual(['lostForkMark shop:test shop:latest']);
+  });
+
+  it('gives a connection with limits the id of an app that it does not cover', async () => {
+    const at = (machine: string, repositoryGuid: string, tag: string) => ({
+      ...{ grand: 'latest', placement: { machine }, tags: { [tag]: { repositoryGuid } } },
+    });
+    const config = { resources: { repositories: { shop: at('m1', 'g', 'latest') } } };
+    const context = {
+      ...{ output: createOutputState(), stdout: [], stderr: [], limits: { machines: ['m1'] } },
+      config: createRequestConfigScope(config as unknown as RdcConfig),
+    };
+    await runInRequestContext(context, () =>
+      reportLineage([
+        { guid: 'f', isFork: false },
+        { guid: 'x', isFork: true, lineage: 'unproven', grandGuid: 'a', name: 'other' },
+      ])
+    );
+    expect(lines()).toEqual(['lostForkMark f shop:latest', 'unprovenFork x a']);
   });
 
   it('never calls a restored or uploaded copy a fork: it says what each reading means', async () => {

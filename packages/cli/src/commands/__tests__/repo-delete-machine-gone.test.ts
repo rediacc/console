@@ -14,6 +14,7 @@ const h = vi.hoisted(() => ({
   settled: [] as string[],
   printed: [] as unknown[],
   machineCalls: 0,
+  agent: false,
   /** The archived records of the config. */
   kept: [] as object[],
 }));
@@ -62,6 +63,10 @@ vi.mock('../repo-delete-settle.js', () => ({
   },
   settleConfigEntry: () => Promise.resolve(),
 }));
+vi.mock('../../utils/agent-guard.js', async (orig) => ({
+  ...(await orig<object>()),
+  isAgentEnvironment: () => h.agent,
+}));
 // The machine-side path must not run for a gone machine.
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: () => {
@@ -99,6 +104,7 @@ beforeEach(() => {
   h.printed = [];
   h.machineCalls = 0;
   h.kept = [];
+  h.agent = false;
 });
 
 describe('repo delete when the machine is gone', () => {
@@ -160,6 +166,15 @@ describe('repo delete when the machine is gone', () => {
     await handleRepoDelete('obsram:latest', { yes: true, purgeBackups: true });
     exit.mockRestore();
     expect(h.archived).toEqual(['obsram:latest']);
+  });
+
+  it('keeps the backups when an AI asks for their delete, and archives nothing', async () => {
+    h.config = config(['hostinger']);
+    h.agent = true;
+    const exit = vi.spyOn(process, 'exit').mockImplementation((() => undefined) as never);
+    await handleRepoDelete('obsram:latest', { yes: true, purgeBackups: true });
+    exit.mockRestore();
+    expect([h.archived, h.settled]).toEqual([[], []]);
   });
 
   it('writes nothing on --dry-run', async () => {

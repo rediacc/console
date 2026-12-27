@@ -33,6 +33,7 @@ import {
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { isMachineReadable } from '../core/output-format.js';
+import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { REATTACH_BUDGET_MS } from '../jobs/attach.js';
 import { type MachineConnectionLease, machineConnections } from '../machine/machine-connection.js';
@@ -501,7 +502,7 @@ export function renderJobEvent(event: RenetEvent): void {
     return;
   }
 
-  writeStdout(line.text);
+  writeStdout(event.type === 'output' ? line.text : lineWithinLimits(line.text));
 }
 
 /** The event with names in the words of renet. Each event is a whole line, so none waits for another. */

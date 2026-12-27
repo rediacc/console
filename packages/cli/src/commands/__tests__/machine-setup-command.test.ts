@@ -6,6 +6,8 @@ const { executed } = vi.hoisted(() => ({
   executed: [] as { functionName: string; commandKind?: unknown }[],
 }));
 
+/** The config of a served run. */
+const held = vi.hoisted(() => vi.fn<() => object | undefined>(() => undefined));
 vi.mock('../../i18n/index.js', () => ({ t: (k: string) => k }));
 const contactMock = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 vi.mock('../../services/account/license-contact.js', () => ({
@@ -26,7 +28,7 @@ vi.mock('../../services/core/request-context.js', () => ({
   writeStderr: vi.fn(),
   // errors.ts extends DispatchExit (DispatchFailure), so the mock must carry it.
   DispatchExit: class extends Error {},
-  currentRequestContext: vi.fn(),
+  currentRequestContext: held,
   exitProcess: vi.fn(),
 }));
 vi.mock('../../services/machine/machine-remove-guard.js', () => ({ guardMachineRemoval: vi.fn() }));
@@ -98,6 +100,14 @@ describe('machine setup command', () => {
       'm1',
       expect.objectContaining({ onRefusal: 'warn' })
     );
+  });
+
+  it('says that no app got its key line when the run holds none', async () => {
+    const { outputService } = await import('../../services/core/output.js');
+    vi.mocked(outputService.warn).mockClear();
+    held.mockReturnValueOnce({ config: { config: { resources: {} } } });
+    await postSetupMachineTasks('m1');
+    expect(outputService.warn).toHaveBeenCalledWith('errors.withoutApps.machineSetup');
   });
 
   it('sends nothing to the machine before the license contact is confirmed (N32)', async () => {

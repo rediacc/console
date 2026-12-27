@@ -9,7 +9,7 @@
 
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { repoHomeOf, sliceRuleFor } from '@rediacc/shared/config-slices';
+import { repoHomeOf, requiredSectionsOf } from '@rediacc/shared/config-slices';
 import type { McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { type DecisionTarget, matchesGlob } from '@rediacc/shared/policy';
 import { isIdRef, refOfIdIn } from '../addressing/ref-of-id.js';
@@ -323,12 +323,14 @@ function impliedRefusal(
 }
 
 /**
- * The refusal of a command that judges by what the config does NOT hold (`required` in config-slices/slice-map.ts): a
+ * The refusal of a command that judges by what the config does NOT hold (`requiredSectionsOf` in config-slices): a
  * limited connection holds a part of it, so what lies outside the limit would read as unknown.
  */
-function wholeConfigRefusal(entry: ContractCommand): LimitRefusal | undefined {
-  const rule = sliceRuleFor(entry);
-  if (rule.kind !== 'leaves' || !rule.required?.length) return undefined;
+function wholeConfigRefusal(
+  entry: ContractCommand,
+  request: ReturnType<typeof requestOf>
+): LimitRefusal | undefined {
+  if (requiredSectionsOf(entry, request).length === 0) return undefined;
   return limited(
     'machine',
     `rdc ${entry.pathKey} needs the whole config, and this connection covers a part of it. A person can run it in a terminal.`
@@ -349,7 +351,7 @@ export async function globRefusal(
 ): Promise<LimitRefusal | undefined> {
   const writes = readOnlyRefusal(scope, entry, request);
   if (writes || !isLimited(scope)) return writes;
-  const whole = wholeConfigRefusal(entry);
+  const whole = wholeConfigRefusal(entry, request);
   if (whole) return whole;
   const own =
     (await ownRefusal(scope, entry, request, config)) ?? impliedRefusal(scope, entry, request);

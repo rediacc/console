@@ -210,6 +210,21 @@ describe('a --proxy run on a config slice', () => {
     expect(JSON.stringify(executor.opened)).not.toContain(toBase64(raw));
   });
 
+  it.each(['purge-backups', 'purgeBackups'])(
+    'cuts nothing and sends nothing for an agent with %s',
+    async (option) => {
+      const cut = vi.spyOn(slicer, 'cut');
+      const executor = await fakeExecutor('plain', {});
+      const purge = () =>
+        client(executor).run('repo delete', { [option]: true }, { ref: 'mail' }, () => undefined);
+      vi.stubEnv('REDIACC_AGENT', '1');
+      await expect(purge()).rejects.toThrow('Only a person may delete the cloud backups of "mail"');
+      expect(cut).not.toHaveBeenCalled();
+      expect(executor.opened).toEqual([]);
+      vi.unstubAllEnvs();
+    }
+  );
+
   it('saves a flushed change and answers it on the session before the machine call', async () => {
     const executor = await fakeExecutor('flush', { flush: intentsFor(store, SET_MAIL) });
 

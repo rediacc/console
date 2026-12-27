@@ -28,6 +28,7 @@ import { at, listDatastoreState } from '../config/config-datastores.js';
 import { configService } from '../config/config-resources.js';
 import { isOriginalKey, shortName } from '../config/short-name.js';
 import { outputService } from '../core/output.js';
+import { sayable } from '../core/outside-names.js';
 import {
   ask,
   EARLIER,
@@ -186,8 +187,11 @@ async function describe(
   return {
     ...{ repositoryGuid, machineId, ...place, anchors: {}, streamIds: [] },
     ...{ lineage: lineageGuid, isReplaced },
-    repository: (key && shortName(key)) ?? `a repository ${notInConfig(String(repositoryGuid))}`,
-    machine: machineName ?? `a machine ${notInConfig(shortCode(String(machineId)))}`,
+    repository:
+      (key && sayable(shortName(key))) ?? `a repository ${notInConfig(String(repositoryGuid))}`,
+    machine:
+      (machineName && sayable(machineName)) ??
+      `a machine ${notInConfig(shortCode(String(machineId)))}`,
     isFork: repositoryGuid !== lineageGuid && !isApp,
   };
 }

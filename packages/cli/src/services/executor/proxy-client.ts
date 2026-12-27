@@ -35,6 +35,7 @@ import { ExecutorIdentityError } from '@rediacc/shared/config-crypto';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { VERSION } from '../../version.js';
 import type { TicketStore } from '../jobs/ticket-store.js';
+import { assertPurgeMayLeave } from '../repo/purge-for-person.js';
 import { annotatePolled } from './job-span.js';
 import { grantExecutorSession, runDescriptorHeaders, sessionLost } from './proxy-client-grant.js';
 import type { ProxyClientOptions, ReattachTarget } from './proxy-client-options.js';
@@ -241,6 +242,7 @@ export class ProxyClient {
     reattach?: ReattachTarget,
     options: { background?: boolean; confirmed?: boolean } = {}
   ): Promise<ProxyCommandOutcome> {
+    assertPurgeMayLeave(pathKey, params, positionals);
     let session = await this.sealedSession();
 
     // One id for the invocation: a POST that dropped before the job line is retried with it, so the executor attaches to the job the first one started instead of starting a second.

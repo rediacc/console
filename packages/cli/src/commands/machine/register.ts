@@ -15,6 +15,7 @@ import { pushInfraConfig } from '../../services/provision/infra-provision.js';
 import { acquireRemoteRenet, readSSHKey } from '../../services/renet/renet-execution.js';
 import { REMOTE_RENET_PATH } from '../../services/renet/renet-provisioner.js';
 import { deployAllRepoKeys } from '../../services/repo/repo-key-deployment.js';
+import { warnWithoutApps } from '../../services/serve/apps-at-hand.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { EXIT_CODES, type OutputFormat } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
@@ -33,6 +34,7 @@ import { reposOn, settleMachineRepos } from './provision.js';
 
 /** Exported for tests: re-deploy repo keys, re-apply access keys, and push infra after a successful setup. */
 export async function postSetupMachineTasks(name: string, debug?: boolean): Promise<void> {
+  warnWithoutApps('machineSetup', name);
   // Deploy all per-repo SSH keys to the newly set up machine
   try {
     const deployed = await deployAllRepoKeys(name);

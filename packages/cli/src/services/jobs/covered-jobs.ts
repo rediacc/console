@@ -1,51 +1,17 @@
 /**
- * Which jobs of a machine a connection with limits sees: those of the apps that it covers, and those that it started itself. An app is
- * covered when its name is, and the machine that its family lives on (repoHomeOf). A job of no app, or of an app that the config does not
- * have, is not. Without limits every job is.
+ * Which jobs of a machine a connection with limits sees: those of the apps that it covers (coverage in outside-names.ts), and those that
+ * it started itself. A job of no app, or of an app that the config does not have, is not. Without limits every job is.
  */
 
-import { repoHomeOf } from '@rediacc/shared/config-slices';
-import { matchesGlob } from '@rediacc/shared/policy';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
-import { storedGrandTag } from '../config/grand-tag.js';
-import { areNamesHidden, currentRequestContext, requestLimits } from '../core/request-context.js';
+import { coverage } from '../core/outside-names.js';
+import { areNamesHidden, currentRequestContext } from '../core/request-context.js';
 
 interface OfJob {
   job_id?: string;
   repo_guid?: string;
-}
-
-const covers = (patterns: readonly string[], name: string): boolean =>
-  patterns.some((pattern) => matchesGlob(pattern, name));
-
-const isSameId = (one: string, other: string): boolean => one.toLowerCase() === other.toLowerCase();
-
-/** The app with this id: what it is called, and the machine of its family. The bare name of a family means its original. */
-function appOf(id: string) {
-  const { resources, state } = currentRequestContext()?.config?.config ?? {};
-  for (const [name, family] of Object.entries(resources?.repositories ?? {})) {
-    const tag = Object.keys(family.tags).find((one) =>
-      isSameId(family.tags[one].repositoryGuid, id)
-    );
-    if (tag === undefined) continue;
-    const full = `${name}:${tag}`;
-    const names = tag === storedGrandTag(name, family) ? [name, full] : [full];
-    return { names, home: repoHomeOf(family.placement, state) };
-  }
-  return undefined;
-}
-
-function isAppCovered(id: string): boolean {
-  const { machines, repos } = requestLimits() ?? {};
-  const app = appOf(id);
-  if (!app) return false;
-  const { names, home } = app;
-  return (
-    (!repos || names.some((name) => covers(repos, name))) &&
-    (!machines || (home !== undefined && covers(machines, home)))
-  );
 }
 
 /** Whether this connection got the job back from a call of its own. */
@@ -54,7 +20,7 @@ export const isStartedHere = (jobId: string | undefined): boolean =>
 
 /** Whether the job is one of an app that this connection covers. Only such a job can be stopped by it. */
 export const isJobCovered = ({ repo_guid: app }: OfJob): boolean =>
-  !areNamesHidden() || (app !== undefined && isAppCovered(app));
+  !areNamesHidden() || (app !== undefined && coverage()(app));
 
 /** Whether this request may hear of the job at all. */
 export const isJobWithinLimits = (job: OfJob): boolean =>

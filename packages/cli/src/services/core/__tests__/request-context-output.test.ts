@@ -116,6 +116,23 @@ describe('currentExitCode and commandOutcome', () => {
     });
   });
 
+  it('puts a word together that a read of the machine has cut, and keeps other lines apart', async () => {
+    const ctx = context();
+    await runInRequestContext(ctx, () => {
+      writeStderr('the port of nextcl');
+      ctx.stderr.push('a sentence of rdc');
+      writeStderr(Buffer.from('oud is ta'));
+      writeStderr('ken\n');
+      writeStderr('next line');
+      return Promise.resolve();
+    });
+    expect(ctx.stderr).toEqual([
+      'the port of nextcloud is taken\n',
+      'a sentence of rdc',
+      'next line',
+    ]);
+  });
+
   it('a nonzero code that is not an integer still fails, as exit 1', async () => {
     const ctx = context();
     ctx.exitCode = 1.5;

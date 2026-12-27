@@ -294,4 +294,13 @@ describe('what a limited connection holds and what it may call', () => {
       expect(await refusal({}, pathKey, { machine: 'near' }), pathKey).toBeUndefined();
     }
   });
+
+  it.each(['repo up', 'repo down'])('is refused %s of all, and not of one app', async (pathKey) => {
+    for (const scope of [{ machines: ['near'] }, { repos: ['demo'] }]) {
+      const all = await refusal(scope, pathKey, {}, { all: true, machine: 'near' });
+      expect(all?.reason).toContain('needs the whole config');
+      const one = await refusal(scope, pathKey, { ref: 'demo' });
+      expect(one?.reason ?? '').not.toContain('needs the whole config');
+    }
+  });
 });

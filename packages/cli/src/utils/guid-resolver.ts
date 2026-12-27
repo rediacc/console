@@ -1,5 +1,7 @@
 import { configService } from '../services/config/config-resources.js';
 import { shortName } from '../services/config/short-name.js';
+import { coverage } from '../services/core/outside-names.js';
+import { areNamesHidden } from '../services/core/request-context.js';
 
 /**
  * Build a resolver that maps repository GUIDs to friendly names.
@@ -56,9 +58,16 @@ export function createRepoNameResolver(
   };
 }
 
+/** The names by id that this request may hear. A connection with limits hears those of the apps that it covers. */
+function namesWithinLimits(names: Record<string, string>): Record<string, string> {
+  if (!areNamesHidden()) return names;
+  const isCovered = coverage();
+  return Object.fromEntries(Object.entries(names).filter(([id]) => isCovered(id)));
+}
+
 export async function loadGuidMap(): Promise<Record<string, string>> {
   try {
-    return await configService.getRepositoryGuidMap();
+    return namesWithinLimits(await configService.getRepositoryGuidMap());
   } catch {
     return {};
   }

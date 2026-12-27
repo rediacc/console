@@ -32,9 +32,12 @@ import {
   missingSlicePointers,
   parseWriteIntents,
   planeDefault,
+  requiredSectionsOf,
   resolveRule,
   resolveSlice,
   SLICE_OVERRIDES,
+  type SliceRequest,
+  scopedPointers,
   sliceRuleFor,
   WriteIntentRefusedError,
   wireSections,
@@ -525,6 +528,151 @@ describe('cuttableLeaves', () => {
       absent: ['/machines/ghost'],
     });
   });
+});
+
+/**
+ * The commands that can be run for a machine with no app named, and that need no list of the repositories to be right. A command that
+ * judges by an app that it does NOT find, or that works on every app of the machine, gets `required` in slice-map.ts instead.
+ */
+const NEEDS_NO_LIST: Readonly<Record<string, string>> = {
+  ...named('reads or changes the machine itself', [
+    ...['machine gpu list', 'machine infra push', 'machine infra tls push', 'machine repair'],
+    ...['machine scan-keys', 'plan status', 'repo admin autostart list'],
+  ]),
+  ...named('works on what the call names', [
+    ...['backup list', 'backup run', 'backup cancel', 'datastore attach', 'datastore create'],
+    ...['datastore fork', 'machine restart-services', 'repo create', 'repo exact-browse disable'],
+    ...[
+      'repo exact-browse status',
+      'repo policy get',
+      'repo policy set',
+      'repo prune',
+      'repo trim',
+    ],
+    ...['cluster create', 'cluster evict', 'cluster join'],
+  ]),
+  ...named('works on the jobs of the machine', [
+    ...['job cancel', 'job gc', 'job list', 'job logs', 'job status', 'job wait'],
+  ]),
+  ...named('refuses by itself without the list', ['backup schedule']),
+  ...named('says what the machine holds, with an id in the place of a name', [
+    ...['machine health', 'machine status', 'repo list'],
+  ]),
+  ...named('has an incomplete answer without the list', [
+    ...['backup status', 'machine setup', 'plan refresh'],
+  ]),
+  ...named('needs the list with one option', ['repo down', 'repo up']),
+};
+
+function named(why: string, commands: readonly string[]): Record<string, string> {
+  return Object.fromEntries(commands.map((command) => [command, why]));
+}
+
+const requiresRepositories = (pathKey: string): boolean => {
+  const rule = sliceRuleFor(commandOf(pathKey));
+  return rule.kind === 'leaves' && (rule.required ?? []).includes('/repositories');
+};
+
+describe('a command that judges by the list of the repositories', () => {
+  it('has the list as required, or is written down as one that does not need it', () => {
+    const APP = new Set(['repo', 'repo-ref', 'artifact-ref', 'target']);
+    const ofMachine = CLI_CONTRACT.commands.filter(
+      ({ plane, proxyBlockedReason, positionals, options }) =>
+        plane === 'machine' &&
+        !proxyBlockedReason &&
+        !positionals.some(({ kind, required }) => required && APP.has(kind)) &&
+        [
+          ...positionals.map(({ kind }) => kind as string),
+          ...options.flatMap(({ kinds }) => kinds ?? []),
+        ].includes('machine')
+    );
+    expect(ofMachine.length).toBeGreaterThan(30);
+    const undecided = ofMachine
+      .map(({ pathKey }) => pathKey)
+      .filter((pathKey) => requiresRepositories(pathKey) === pathKey in NEEDS_NO_LIST);
+    expect(undecided).toEqual([]);
+    // One that is written down and gone would hide a new command of its name.
+    const known = new Set(ofMachine.map(({ pathKey }) => pathKey));
+    expect(Object.keys(NEEDS_NO_LIST).filter((pathKey) => !known.has(pathKey))).toEqual([]);
+  });
+
+  it.each([
+    ['machine converge', { name: 'prod' }, {}],
+    ['repo gc', {}, { machine: 'prod' }],
+    ['repo admin fsck', {}, { machine: 'prod' }],
+    ['machine deprovision', { name: 'prod' }, {}],
+    ['datastore delete', { name: 'fast' }, {}],
+    ['cluster destroy', { name: 'main' }, {}],
+    ['config reconcile', {}, { machine: 'prod' }],
+  ])(
+    '%s carries every repository, and does not run without the list',
+    (pathKey, positionals, params) => {
+      const entry = commandOf(pathKey);
+      const request = { pathKey, params, positionals };
+      const { pointers } = resolveSlice(entry, request, wireSections(doc));
+      expect(pointers).toEqual(
+        expect.arrayContaining(['/repositories/shop', '/repositories/blog'])
+      );
+      expect(missingSlicePointers(entry, request, pointers)).toEqual([]);
+      const without = pointers.filter((pointer) => !pointer.startsWith('/repositories'));
+      expect(missingSlicePointers(entry, request, without)).toEqual(['/repositories']);
+      // A document that holds none says so, and the run goes on.
+      const none = { ...wireSections(doc), repositories: {} };
+      expect(
+        missingSlicePointers(entry, request, resolveSlice(entry, request, none).pointers)
+      ).toEqual([]);
+    }
+  );
+});
+
+describe('a section that one option needs', () => {
+  const REPOSITORIES = ['/repositories/blog', '/repositories/shop'] as const;
+  it.each([
+    ['repo up', 'all', '/repositories', REPOSITORIES],
+    ['repo down', 'all', '/repositories', REPOSITORIES],
+    ['repo delete', 'purge-backups', '/deletedRepositories', ['/deletedRepositories']],
+  ])(
+    '%s carries and requires it with --%s, and not without',
+    (pathKey, option, section, leaves) => {
+      const entry = commandOf(pathKey);
+      const carried = (request: { params: object; positionals?: object }) =>
+        resolveSlice(entry, { pathKey, ...request } as SliceRequest, wireSections(doc)).pointers;
+      const within = (pointers: string[]) => pointers.filter((one) => one.startsWith(section));
+
+      const one = { params: {}, positionals: { ref: 'shop' } };
+      const own = section === '/repositories' ? ['/repositories/shop'] : [];
+      for (const params of [{}, { [option]: false }, { [option]: 'false' }]) {
+        expect(requiredSectionsOf(entry, { params })).toEqual([]);
+        expect(within(carried({ ...one, params }))).toEqual(own);
+      }
+      const camel = option.replace(/-(\w)/g, (_match, letter: string) => letter.toUpperCase());
+      for (const params of [{ [option]: true }, { [camel]: true }]) {
+        const request = { pathKey, params: { ...params, machine: 'prod' } };
+        expect(requiredSectionsOf(entry, request)).toEqual([section]);
+        expect(within(carried(request))).toEqual(leaves);
+        expect(missingSlicePointers(entry, request, carried(request))).toEqual([]);
+        const without = carried(request).filter((pointer) => !pointer.startsWith(section));
+        expect(missingSlicePointers(entry, request, without)).toEqual([section]);
+      }
+    }
+  );
+});
+
+it('config prune says what it judges by, and still carries the whole document', () => {
+  const entry = commandOf('config prune');
+  const request = { pathKey: 'config prune', params: {} };
+  expect(requiredSectionsOf(entry, request)).toContain('/deletedRepositories');
+  expect(resolveSlice(entry, request, wireSections(doc)).whole).toBe(true);
+  expect(missingSlicePointers(entry, request, [])).toEqual([]);
+  expect(requiredSectionsOf(commandOf('config show'), { params: {} })).toEqual([]);
+});
+
+it('a connection never carries the archive, whatever it covers', () => {
+  const sections = { ...wireSections(doc), deletedRepositories: [{ name: 'gone' }] };
+  expect(leafPointersOf(sections)).toContain('/deletedRepositories');
+  for (const scope of [{}, { machines: ['prod'] }, { repos: ['shop'] }]) {
+    expect(scopedPointers(sections, scope as never)).not.toContain('/deletedRepositories');
+  }
 });
 
 describe('machine prune says what its config does not hold', () => {

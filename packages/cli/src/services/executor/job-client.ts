@@ -29,6 +29,7 @@ import type { BackgroundEnvelope, JobOverlap } from '@rediacc/shared/cli-contrac
 import { z } from 'zod';
 import { t } from '../../i18n/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
+import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStdout } from '../core/request-context.js';
 import { codedAnswer } from './coded-answer.js';
 import { failedJobStderr, type JobOutputCollector } from './job-output-collector.js';
@@ -724,7 +725,7 @@ export function createEventLineReader(
     try {
       onEvent(JSON.parse(trimmed) as RenetEvent, lineNumber);
     } catch {
-      writeStdout(`${line}\n`);
+      writeStdout(`${lineWithinLimits(line)}\n`);
     }
   });
 

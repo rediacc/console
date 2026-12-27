@@ -7,11 +7,16 @@
  *   - The mark waits for the last of the disks. While one of them has no end, no mark is sent: the delete of that disk sends it.
  */
 
+import { leafPointer } from '@rediacc/shared/config-crypto';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
+import { currentRequestConfig, currentRequestContext } from '../services/core/request-context.js';
 import { machineOf } from '../services/repo/machine-of.js';
+import { purgeIsForPerson } from '../services/repo/purge-for-person.js';
+import { isAiAsking } from '../utils/ai-asking.js';
 import { type CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
+import { isOpsVmMachine } from '../utils/ops-vm.js';
 import { type DeletedRepoConfig, isFork, settleCloudBackups } from './repo-delete-settle.js';
 
 /** An old disk that a machine keeps. `until` is absent while nothing ends it by itself. */
@@ -45,12 +50,32 @@ export async function otherPlaces(guid: string, machine: string): Promise<OtherP
 export const hasOther = ({ live, kept }: OtherPlaces): boolean =>
   live !== undefined || kept.length > 0;
 
-/** Refuse `--purge-backups` for the app in use while a machine keeps an old disk of it. */
+/** Whether this run holds the archive, which alone says what machines still keep. A served run can hold a part of the config. */
+async function isArchiveHeld(): Promise<boolean> {
+  const config = currentRequestConfig()?.config;
+  if (!config) return true;
+  const { sliceRecorderOf } = await import('../services/serve/sliced-config.js');
+  const slice = sliceRecorderOf(config);
+  return slice === undefined || slice.pointers.has(leafPointer('deletedRepositories'));
+}
+
+/**
+ * Refuse `--purge-backups` for an AI, for a run that cannot see what machines still keep, and for the app in use while a
+ * machine keeps an old disk of it.
+ */
 export async function assertPurgeHitsNoOther(
   repository: string,
   machine: string,
   guid: string
 ): Promise<void> {
+  // On a test VM of the ops fleet an agent at the terminal may, as with a delete at once.
+  const isTest = currentRequestContext() === undefined && (await isOpsVmMachine(machine));
+  if (isAiAsking() && !isTest) {
+    throw purgeIsForPerson(repository);
+  }
+  if (!(await isArchiveHeld())) {
+    throw stateMismatch(t('commands.repo.delete.purgeNotKnown', { repository }));
+  }
   const { kept } = await otherPlaces(guid, machine);
   if (kept.length === 0) return;
   const places = kept.map((one) => one.machine).join(', ');

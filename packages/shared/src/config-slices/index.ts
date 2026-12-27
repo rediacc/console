@@ -26,6 +26,7 @@ export {
   missingSlicePointers,
   type ResolvedSlice,
   requestSeeds,
+  requiredSectionsOf,
   resolveRule,
   resolveSlice,
   type SlicedCommand,

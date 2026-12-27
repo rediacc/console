@@ -10,6 +10,7 @@ import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
+import { repositoriesWithinLimits } from '../services/machine/listing-within-limits.js';
 import type { MachineConnectionLease } from '../services/machine/machine-connection.js';
 import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
 import { deployAllRepoKeys } from '../services/repo/repo-key-deployment.js';
@@ -308,7 +309,7 @@ export async function handleUpAll(options: {
 
   if (settleHandedBack(result)) return;
   if (result.success) {
-    if (await reportUpAll(result.stdout, machineName)) return;
+    if (await reportUpAll(result.stdout, machineName, options.includeForks)) return;
     outputService.warn(t('commands.repo.upAll.completed'));
   } else {
     renderLocalExecutionFailure(result, t('commands.repo.upAll.failed'));
@@ -447,7 +448,7 @@ function sayOldPrePromotes(rows: Record<string, unknown>[]): void {
 /** The `renderRepoList` step: resolve each repo's display name and print the listing the job produced. */
 async function renderRepoListOutput(output: string | undefined, machine: string): Promise<void> {
   const format = getOutputFormat();
-  const repositories = parseRepositoryListOutput(output ?? '[]');
+  const repositories = repositoriesWithinLimits(parseRepositoryListOutput(output ?? '[]'));
   const nameResolver = createRepoNameResolver(await loadGuidMap());
   // Resolve each repo's display name: local config > server repo_name > GUID. Keep the GUID under `guid` and record where the name came from in `name_source`.
   const resolved: Record<string, unknown>[] = repositories.map((r) => {

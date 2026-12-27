@@ -1,5 +1,6 @@
 import { DEFAULTS } from '@rediacc/shared/config';
 import { outputService } from '../services/core/output.js';
+import { answerWithinLimits, lineWithinLimits } from '../services/core/outside-names.js';
 import {
   exitProcess,
   setExitCode,
@@ -59,7 +60,10 @@ function failureExitCode(exitCode: number | undefined): number {
 const tailOf = (
   { outputEchoed, stderr, stdout }: Pick<ExecuteResult, 'outputEchoed' | 'stderr' | 'stdout'>,
   message: string
-): string | undefined => (outputEchoed ? undefined : failureOutputTail(message, stderr, stdout));
+): string | undefined => {
+  const tail = outputEchoed ? undefined : failureOutputTail(message, stderr, stdout);
+  return tail && lineWithinLimits(tail);
+};
 
 /** Something else has the app: said with its code and its next step. Like every rendered failure it does not end a batch. */
 function renderBusy(error: CliExitError): void {
@@ -105,7 +109,7 @@ export function renderLocalExecutionFailure(
       warnings: outputService.getWarnings(),
       metrics: { duration_ms: outputService.getDurationMs() },
     };
-    writeStdout(`${JSON.stringify(envelope, null, 2)}\n`);
+    writeStdout(`${JSON.stringify(answerWithinLimits(envelope), null, 2)}\n`);
 
     // In agent mode, exit immediately so truncated output can't hide the error
     if (isAgentEnvironment()) {

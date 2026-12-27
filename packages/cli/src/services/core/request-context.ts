@@ -274,10 +274,7 @@ export function currentRequestConfig(): RequestConfigScope | undefined {
 }
 
 /** Run `fn` with `context` bound to it and to everything it awaits. */
-export function runInRequestContext<T>(
-  context: CommandRequestContext,
-  fn: () => Promise<T>
-): Promise<T> {
+export function runInRequestContext<T>(context: CommandRequestContext, fn: () => T): T {
   return storage.run(context, fn);
 }
 
@@ -323,17 +320,32 @@ function stderrDecoderFor(context: CommandRequestContext): TextDecoder {
   return decoder;
 }
 
+/** Where in a request's stderr a write has left its line open. */
+const openLines = new WeakMap<CommandRequestContext, number>();
+
+/**
+ * Append a piece of raw stderr. A machine's stderr comes in reads that can end inside a word, and the entries of the buffer are joined as
+ * lines, so a piece goes on with the line that the one before it has left open.
+ */
+function pushPiece(context: CommandRequestContext, piece: string): void {
+  const { stderr } = context;
+  const open = openLines.get(context);
+  const at = open !== undefined && open < stderr.length ? open : stderr.length;
+  stderr[at] = (stderr[at] ?? '') + piece;
+  if (piece.endsWith('\n')) openLines.delete(context);
+  else openLines.set(context, at);
+}
+
 /** Append one stderr write to a request's buffer, text and bytes kept in order. */
 function bufferStderr(context: CommandRequestContext, chunk: string | Uint8Array): void {
   if (typeof chunk === 'string') {
     // A text write ends any pending byte sequence first, keeping the order.
     const pending = stderrDecoders.get(context)?.decode() ?? '';
-    if (pending) context.stderr.push(pending);
-    context.stderr.push(chunk);
+    if (pending + chunk) pushPiece(context, pending + chunk);
     return;
   }
   const text = stderrDecoderFor(context).decode(chunk, { stream: true });
-  if (text) context.stderr.push(text);
+  if (text) pushPiece(context, text);
 }
 
 let stderrListener: ((text: string) => void) | undefined;

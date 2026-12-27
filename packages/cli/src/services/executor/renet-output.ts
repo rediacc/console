@@ -7,6 +7,7 @@
 import { getOutputFormat } from '../../utils/errors.js';
 import { formatStepDoneLine, getActiveLabel } from '../../utils/timeline.js';
 import { outputService } from '../core/output.js';
+import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import {
   isRenetFlagUnsupported,
@@ -238,7 +239,7 @@ function handleEventsStdout(onEvent: (event: RenetEvent) => void): StdoutHandler
       const event = JSON.parse(trimmed) as RenetEvent;
       onEvent(event);
     } catch {
-      writeStdout(`${line}\n`);
+      writeStdout(`${lineWithinLimits(line)}\n`);
     }
   });
   return (data: Buffer) => splitter.push(data);

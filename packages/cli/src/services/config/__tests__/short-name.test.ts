@@ -156,7 +156,6 @@ const ALLOWED: Record<string, string> = {
   'commands/repo-undelete.ts': 'nameTaken: makes a new name',
   'services/config/family-place.ts': 'otherFamily: makes a new name',
   'services/config/short-name.ts': 'the rule',
-  'services/core/outside-names.ts': 'the names that an answer of a machine can have',
   'services/repo/repo-slug-collision.ts': 'compares keys, both cut in the same way',
 };
 const OWN_RULE =

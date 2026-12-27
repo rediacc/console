@@ -67,9 +67,32 @@ function leavesUnder(pointer: string, all: readonly string[]): string[] {
   return all.filter((leaf) => leaf === pointer || leaf.startsWith(`${pointer}/`));
 }
 
+/** Whether the request sets an option. A flag that is off can arrive as false. */
+function isSet({ params }: Pick<SliceRequest, 'params'>, long: string): boolean {
+  const value = params[long] ?? params[camelCase(long)];
+  return value !== undefined && value !== null && value !== false && value !== 'false';
+}
+
+/** The sections a rule requires for this request: always, and with the options that it sets. */
+function requiredBy(rule: SliceRule, request: Pick<SliceRequest, 'params'>): readonly string[] {
+  if (rule.kind === 'whole') return rule.required ?? [];
+  const withOptions = Object.entries(rule.requiredWith ?? {})
+    .filter(([long]) => isSet(request, long))
+    .flatMap(([, sections]) => sections);
+  return [...(rule.required ?? []), ...withOptions];
+}
+
+/** The sections this request judges by what they do NOT hold, or needs whole. */
+export function requiredSectionsOf(
+  entry: Pick<SlicedCommand, 'pathKey' | 'plane'>,
+  request: Pick<SliceRequest, 'params'>
+): readonly string[] {
+  return requiredBy(sliceRuleFor(entry), request);
+}
+
 /** The required sections of a rule that no leaf of `leaves` belongs to. */
-function uncovered(required: readonly string[] | undefined, leaves: readonly string[]): string[] {
-  return (required ?? []).filter((section) => leavesUnder(section, leaves).length === 0);
+function uncovered(required: readonly string[], leaves: readonly string[]): string[] {
+  return required.filter((section) => leavesUnder(section, leaves).length === 0);
 }
 
 function asNames(value: unknown): string[] {
@@ -237,8 +260,11 @@ export function resolveRule(
     const added = writtenLeaves(request.params, sections, new Set(all));
     return { whole: true, pointers: [...all, ...added].sort(byCodeUnit) };
   }
-  const fixed = new Set(rule.leaves.flatMap((pointer) => leavesUnder(pointer, all)));
-  for (const pointer of uncovered(rule.required, all)) fixed.add(pointer);
+  const required = requiredBy(rule, request);
+  const fixed = new Set(
+    [...rule.leaves, ...required].flatMap((pointer) => leavesUnder(pointer, all))
+  );
+  for (const pointer of uncovered(required, all)) fixed.add(pointer);
   if (!rule.resources) return { whole: false, pointers: [...fixed].sort(byCodeUnit) };
 
   const seeds = seedPointers(rule, entry, request);
@@ -274,7 +300,7 @@ export function missingSlicePointers(
   const seeds = rule.resources ? seedPointers(rule, entry, request) : [];
   const missing = [
     ...seeds.filter((pointer) => !carried.has(pointer)),
-    ...uncovered(rule.required, [...carried]),
+    ...uncovered(requiredBy(rule, request), [...carried]),
   ];
   return [...new Set(missing)].sort(byCodeUnit);
 }

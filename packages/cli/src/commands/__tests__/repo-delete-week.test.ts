@@ -2,6 +2,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 /**
@@ -168,6 +169,7 @@ vi.mock('../../utils/errors.js', async (orig) => ({
 import { Command } from 'commander';
 import { setCommandJobDeps } from '../../services/jobs/command-job.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
+import { SliceIntentRecorder } from '../../services/serve/sliced-config.js';
 import { registerRepoCreateDeleteCommands } from '../repo-create-delete.js';
 import { settleDelete } from '../repo-create-delete-teardown.js';
 
@@ -500,6 +502,50 @@ describe('--purge-backups while another machine keeps an old disk of the app', (
     h.records = [{ ...OLD, asideUntil: '2026-01-01T00:00:00Z' }];
     await run('-y');
     expect(h.marks).toEqual([{ keptUntil: '2027-01-01T20:15:00Z' }]);
+  });
+});
+
+describe('--purge-backups of an app whose disk is gone', () => {
+  const purge = () => run('--purge-backups', '-y');
+  const isPurged = () => h.fetched.some((path) => path.endsWith(`/lineages/${GUID}`));
+  beforeEach(() => {
+    h.resolved.imageAbsent = true;
+    h.answers.repository_deleted_list = list(NOTHING_ASIDE);
+  });
+
+  it.each([
+    ['at the terminal', { agent: true }],
+    ['in a served request', { served: { agent: true } }],
+    ['with an approval', { served: { agent: true, proof: { sealed: true, approved: true } } }],
+  ])('is refused for an AI %s, before the machine is asked', async (_where, who) => {
+    Object.assign(h, who);
+    await expect(purge()).rejects.toThrow('purgeAgentRefused');
+    expect(h.calls).toEqual([]);
+    expectNothingSettled();
+  });
+
+  it('deletes the backups for a person', async () => {
+    await purge();
+    expect(isPurged()).toBe(true);
+  });
+
+  it.each([
+    [['/repositories/shop'], false],
+    [['/repositories/shop', '/deletedRepositories'], true],
+  ])('of a run with %s: %s', async (pointers, isDeleted) => {
+    const target = { storeId: 's', configId: 'c', teamId: null };
+    const config = {} as RdcConfig;
+    const { config: sliced } = new SliceIntentRecorder(
+      config,
+      target,
+      1,
+      {} as never,
+      new Set(pointers)
+    );
+    h.served = { agent: false, config: { config: sliced } };
+    if (isDeleted) await purge();
+    else await expect(purge()).rejects.toThrow('purgeNotKnown');
+    expect(isPurged()).toBe(isDeleted);
   });
 });
 

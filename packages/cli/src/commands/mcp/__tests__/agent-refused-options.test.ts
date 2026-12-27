@@ -80,6 +80,10 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'leaves --now out of the command to repeat after an ambiguous name, no option',
   },
+  'repo-delete-places.ts': {
+    sites: 1,
+    refuses: [{ command: 'repo delete', option: 'purge-backups' }],
+  },
   'repo-delete-week.ts': { sites: 7, refuses: [{ command: 'repo delete', option: 'now' }] },
   'repo-deleted.ts': {
     sites: 3,

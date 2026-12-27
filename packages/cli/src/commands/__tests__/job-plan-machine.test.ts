@@ -55,6 +55,7 @@ vi.mock('../../services/account/license-contact.js', () => ({
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     listArchivedRepositories: () => Promise.resolve([]),
+    getRepositoryGuidMap: () => Promise.resolve({}),
     // m1 is registered with a datastore for every test in this file: machine health reads it into the list-all args
     // (see the health test), and setup and provision only need the machine to exist.
     getLocalConfig: async () => ({

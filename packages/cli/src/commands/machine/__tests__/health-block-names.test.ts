@@ -41,6 +41,8 @@ vi.mock('../../../services/config/config-resources.js', () => ({
   configService: {
     getLocalConfig: () => Promise.resolve({ machines: {} }),
     listArchivedRepositories: () => Promise.resolve([]),
+    getRepositoryGuidMap: () =>
+      Promise.resolve({ [NAMELESS]: 'shop:latest', [NAMED]: 'other:latest' }),
   },
 }));
 vi.mock('../../../services/executor/executor-factory.js', () => ({

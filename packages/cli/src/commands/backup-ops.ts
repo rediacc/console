@@ -18,12 +18,13 @@ import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
 import { writeProgress } from '../services/core/progress-output.js';
-import { setExitCode } from '../services/core/request-context.js';
+import { areNamesHidden, setExitCode } from '../services/core/request-context.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { str } from '../services/jobs/steps-support.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
+import { warnWithoutApps } from '../services/serve/apps-at-hand.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import {
@@ -330,6 +331,7 @@ async function readStatusTargets(
   } catch {
     // An unreadable strategy list leaves the store columns `-`; the status itself still prints.
   }
+  warnWithoutApps('backupStatus', machineName);
   const here: Awaited<ReturnType<typeof configService.listRepositories>> = [];
   let config: RdcConfig | null = null;
   try {
@@ -384,6 +386,10 @@ async function showBackupStatus(
     '../services/backup/backup-schedule-slice.js'
   );
   await warnWhenExclusionsUnchecked(machineName);
+  if (strategyFilter && areNamesHidden()) {
+    // Before the table: a JSON answer carries the warnings said until then.
+    outputService.warn(t('commands.backup.status.journalNotGiven'));
+  }
 
   // One read job (`systemctl show` of every unit's timer and service); the table is its step, so a ticket handed back early prints nothing half-done.
   const units = [...new Set(expected.map((u) => `rediacc-backup-${u.unitName}`))];
@@ -417,7 +423,7 @@ async function showBackupStatus(
     );
     return;
   }
-  if (!strategyFilter) return;
+  if (!strategyFilter || areNamesHidden()) return;
 
   // The recent journal of the strategy's units is a read job of its own (`backup-journal`), after the table's job.
   const journal = await runCommandJob(

@@ -31,7 +31,6 @@ import {
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
-import { jobsWithinLimits } from '../../services/jobs/covered-jobs.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import type { RenetProcess } from '../../services/renet/renet-daemons.js';
 import type { InfraConfig, MachineConfig } from '../../types/index.js';
@@ -1008,6 +1007,7 @@ async function renderStatusFromJob(
   options: StatusRenderOptions
 ): Promise<void> {
   const { parseMachineStatus } = await import('../../services/machine/machine-status.js');
+  const { listingWithinLimits } = await import('../../services/machine/listing-within-limits.js');
   const {
     listResult,
     guidMap,
@@ -1017,8 +1017,7 @@ async function renderStatusFromJob(
     staleBackups,
     missedTargets,
     failedVerifies,
-  } = await gatherStatus(machineName, sections, parseMachineStatus(output));
-  const jobs = jobsWithinLimits(listResult.jobs);
+  } = await gatherStatus(machineName, sections, listingWithinLimits(parseMachineStatus(output)));
 
   const infra = machineConfig?.infra;
   const format = getOutputFormat();
@@ -1069,7 +1068,7 @@ async function renderStatusFromJob(
     renderBlockedBackupAlerts(licenseDetail, resolve);
     renderAttention(listResult, guidMap, machineName);
     renderStaleness(staleBinary, staleBackups, resolve, failedVerifies, missedTargets);
-    renderRunningJobs(jobs, resolve);
+    renderRunningJobs(listResult.jobs, resolve);
   } else {
     const enriched = buildEnrichedJson(
       listResult,
@@ -1083,7 +1082,7 @@ async function renderStatusFromJob(
     outputService.print(
       statusJsonDocument(
         enriched,
-        jobs,
+        listResult.jobs,
         resolve,
         staleBinary,
         staleBackups,

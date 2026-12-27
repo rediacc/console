@@ -43,6 +43,7 @@ import { namedFailureOf } from '../../utils/errors.js';
 import { CONFIRM_CONTEXT, promptRefusal } from '../../utils/prompt-refusal.js';
 import { withExecutorPrincipal } from '../account/executor-principal.js';
 import { configService } from '../config/config-resources.js';
+import { eventWithinLimits, lineWithinLimits } from '../core/outside-names.js';
 import {
   type CommandRequestContext,
   createOutputState,
@@ -573,7 +574,11 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   const started = Date.now();
   // Every relayed step carries its start on this executor's clock, so the run's timing draws
   // renet's steps and the executor's own on one axis.
-  const onEvent: DispatchArgs['onEvent'] = (event, line) => args.onEvent(stampedStep(event), line);
+  // This, `stderr` and `machineWords` below are the ways out for what a machine and a program write, so the names outside of the limits stay here.
+  const onEvent: DispatchArgs['onEvent'] = (event, line) => {
+    const within = runInRequestContext(context, () => eventWithinLimits(event));
+    args.onEvent(stampedStep(within), line);
+  };
 
   // Per-dispatch config freshness: configService memoizes a ResourceState view per process, which in a long-lived serve process freezes the repository/machine world at first use while clients may rewrite the config between dispatches, the same staleness class the executor daemon hit (it built vaults from a boot snapshot). Reset both layers up front.
   configFileStorage.clearCache();
@@ -582,6 +587,8 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   // The result of the LAST machine call the command made. A command can make several (fork then up); the caller cares about how the command as a whole ended, which is the final one, or a failure at any point. A probe (a read the command makes for its own next step, ExecuteOptions.probe) never displaces a real call: the licence identity refresh after a fork runs a `license-scan` probe, and taking that as the command's result handed the caller a table of every repository licence on the machine in place of the fork's own result.
   let lastResult: ExecuteResult | undefined;
   let lastResultFromProbe = false;
+  // Whether that call asked for what a program writes (repo exec, repo logs): then its stdout is the answer itself.
+  let isAnswer = false;
   let functionName: string | undefined;
   let machineName: string | undefined;
   let functionParams: Record<string, unknown> | undefined;
@@ -624,11 +631,19 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
         if (held) refusedOverlaps = held;
         throw error;
       }
+      // Before a command makes its own answer of it. The words of a machine are no sentence of rdc, where a name stands in quotation marks.
+      const { error, errorGuidance } = result;
+      result = {
+        ...result,
+        ...(error && { error: lineWithinLimits(error) }),
+        ...(errorGuidance && { errorGuidance: lineWithinLimits(errorGuidance) }),
+      };
       for (const step of cliStepEvents(result)) onEvent(step);
       const probe = options.probe === true;
       if (!probe || lastResult === undefined || lastResultFromProbe) {
         lastResult = result;
         lastResultFromProbe = probe;
+        isAnswer = options.passthroughOutput === true;
       }
       return result;
     },
@@ -674,7 +689,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   );
 
   const { text: stdout, bytes: stdoutBytes } = joinStdout(context.stdout);
-  const stderr = context.stderr.join('\n');
+  const stderr = runInRequestContext(context, () => lineWithinLimits(context.stderr.join('\n')));
   const common = {
     stdout,
     ...(stdoutBytes ? { stdoutBytes } : {}),
@@ -683,6 +698,14 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     machineName,
     ...(functionParams ? { functionParams } : {}),
   };
+  // A command that prints nothing is answered with the words of its last machine call.
+  const machineWords = (result: ExecuteResult): ExecuteResult =>
+    result.stdout && !isAnswer
+      ? {
+          ...result,
+          stdout: runInRequestContext(context, () => lineWithinLimits(result.stdout ?? '')),
+        }
+      : result;
 
   if (!outcome.failed) {
     const result = lastResult ?? inertResult(Date.now() - started);
@@ -690,7 +713,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
       withRequestedExit(result, context.exitCode),
       context.config?.writeFailure
     );
-    return { result: settled, ...common };
+    return { result: machineWords(settled), ...common };
   }
 
   const failure = withWriteFailure(
@@ -712,7 +735,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
           errorCode: UNCONFIRMED_ERROR_CODE,
           confirmQuestion: question,
         };
-  return { result, ...common };
+  return { result: machineWords(result), ...common };
 }
 
 /**

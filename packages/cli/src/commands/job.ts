@@ -36,9 +36,7 @@ import type { RenetEvent } from '../services/executor/types.js';
 import {
   isJobCovered,
   isStartedHere,
-  isTextWithinLimits,
   jobsWithinLimits,
-  jobWithinLimits,
   machineJobsNotCovered,
 } from '../services/jobs/covered-jobs.js';
 import { formatAge, parseWaitTimeoutMs } from '../services/jobs/duration.js';
@@ -53,7 +51,12 @@ import { EXIT_CODES, type OutputFormat } from '../types/index.js';
 import { oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { appNamer, prepareNames, repoNamesInText } from '../utils/names-at-hand.js';
-import { assertTextWithinLimits, readWithinLimits, withJobConnection } from './job-reading.js';
+import {
+  assertTextWithinLimits,
+  printWithinLimits,
+  readWithinLimits,
+  withJobConnection,
+} from './job-reading.js';
 import { toListRow, withAppName } from './job-rows.js';
 
 /** Default GC horizon: one week, matching renet's own default. */
@@ -213,10 +216,8 @@ export function registerJobCommands(program: Command): void {
     .option('-m, --machine <name>', t('commands.job.ticketMachineOption'))
     .action(async (requested: string, options: JobCommandOptions) => {
       try {
-        const within = await readWithinLimits(requested, options.machine);
-        if (within) {
-          if (!isTextWithinLimits(within)) outputService.warn(t('commands.job.textOfMachine'));
-          outputService.print(jobWithinLimits(within), getOutputFormat());
+        if (areNamesHidden()) {
+          await printWithinLimits(requested, options.machine);
           return;
         }
         const ticket = openTicketStore().find(requested);

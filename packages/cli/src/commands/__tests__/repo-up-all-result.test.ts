@@ -5,6 +5,8 @@ const w = vi.hoisted(() => ({
   exit: vi.fn(),
   /** Where the config has the app. */
   home: 'm1',
+  /** What the config has as the password of the app, and of its fork. */
+  keys: ['key', 'key'] as (string | undefined)[],
   answer: {} as Record<string, unknown>,
   calls: [] as object[],
   format: 'table',
@@ -30,12 +32,16 @@ vi.mock('../../services/config/config-resources.js', () => ({
       Promise.resolve([
         {
           name: 'shop:latest',
-          config: { repositoryGuid: guid(2), placement: { machine: w.home } },
+          config: {
+            ...{ repositoryGuid: guid(2), credential: w.keys[0] },
+            placement: { machine: w.home },
+          },
         },
         {
           name: 'shop:qa',
           config: {
             ...{ repositoryGuid: guid(3), grandGuid: guid(2), lineage: 'fork' },
+            credential: w.keys[1],
             placement: { machine: 'm1' },
           },
         },
@@ -83,7 +89,7 @@ async function answered(stdout: string): Promise<string[]> {
 
 beforeEach(() => {
   w.said = [];
-  Object.assign(w, { calls: [], format: 'table', printed: [] });
+  Object.assign(w, { calls: [], format: 'table', printed: [], keys: ['key', 'key'], home: 'm1' });
   w.exit.mockReset();
 });
 
@@ -92,6 +98,36 @@ describe('repo up --all says what became of each repository', () => {
     expect(await upAll([1, 'started'], [2, 'started'])).toEqual([
       'success: 2 started, 0 skipped, 0 failed',
     ]);
+    expect(w.exit).not.toHaveBeenCalled();
+  });
+
+  it('an app without a password in the config has not started, although the engine passes over it', async () => {
+    w.keys = [undefined, undefined];
+    w.format = 'json';
+    expect(await upAll([1, 'started'])).toEqual([
+      expect.stringMatching(/^warn: "shop" did not start: this config has no password/),
+      'error: 1 started, 0 skipped, 1 failed',
+    ]);
+    expect(w.exit).toHaveBeenCalledWith(1);
+    expect(w.printed).toEqual([
+      expect.objectContaining({
+        results: expect.arrayContaining([
+          expect.objectContaining({ guid: guid(2), status: 'skipped_no_password' }),
+        ]),
+      }),
+    ]);
+  });
+
+  it('a fork without a password counts in a run that starts forks', async () => {
+    w.keys = ['key', undefined];
+    w.answer = { success: true, exitCode: 0, stdout: JSON.stringify({ results: [] }) };
+    await handleUpAll({ machine: 'm1', includeForks: true });
+    expect(w.said.join()).toContain('"shop:qa" did not start: this config has no password');
+  });
+
+  it('an app of another machine without a password is no part of the batch', async () => {
+    Object.assign(w, { keys: [undefined, undefined], home: 'm2' });
+    expect(await upAll([1, 'started'])).toEqual(['success: 1 started, 0 skipped, 0 failed']);
     expect(w.exit).not.toHaveBeenCalled();
   });
 

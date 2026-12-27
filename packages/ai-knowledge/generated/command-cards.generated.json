@@ -135,7 +135,7 @@
         "at": "2026-12-27",
         "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
       },
-      "sourcesHash": "51cacdf711775de174dfa1dd1ce8f2d44eb48d027ca0c21b962820e529762b6c"
+      "sourcesHash": "56991c2e4924f1668923e9944e6f03c670d7929cf29602581a1ccc6f07fff535"
     },
     "backup check": {
       "purpose": "Proves the newest snapshot of a repository from its machine opens with the passphrase, by restoring one file. Check a fork as name:tag.",
@@ -388,7 +388,7 @@
         "at": "2026-12-27",
         "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
       },
-      "sourcesHash": "087c9b777473928b430a61874aa7b31ed75ed20092a0c4f6f938f50ef40dbd05"
+      "sourcesHash": "6abd08e7b0d3c454186da85723850bc20f59bfa61097c6c146fd4a2f220cfc60"
     },
     "backup schedule": {
       "purpose": "Deploys a machine's backup schedule; a fork only on request. On a real machine an AI agent may not deploy what ends an original's backup or makes it rarer. dry_run previews.",
@@ -415,7 +415,7 @@
         "at": "2026-12-27",
         "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
       },
-      "sourcesHash": "37b07b643381b62fa2891fd23c1ed4732fd8e10ce9c7ed92121ee762932f2a9f"
+      "sourcesHash": "8159bb79dc37375cb2c499d3de9be67ba5f49051bfef86a8f1df52b6b144e657"
     },
     "backup snapshot": {
       "purpose": "Uploads a backup snapshot: everything the first time, then only what changed.",
@@ -469,7 +469,7 @@
         "at": "2026-12-27",
         "sourceHash": "e48eda2cfc987d8f446863ed788370c9090f19788ce579c7b839bbaee76a2b21"
       },
-      "sourcesHash": "9ade7d1a0d538187d1c6910995e174adf598a2cf9461f8c8f131fa9e6439d21f"
+      "sourcesHash": "27139d92a0b9baa00947ca57bcd2eef57a703829b434b3ea73f74f9cb1b84f5c"
     },
     "backup strategy bind": {
       "purpose": "Binds a backup strategy to a machine in the config. Its timers start only when backup schedule runs for that machine.",
@@ -1711,7 +1711,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "f2e85e21198fca8ef663b20e3f041ad26263d517ed7bd3a957cd2ba9471e59f1"
+      "sourcesHash": "83321be5c242f513468eb0850f590255b7d8971b482c8d4a6894a3e51c153fd6"
     },
     "job dismiss": {
       "purpose": "Gives up on job tickets locally without calling the machine. Follow-up steps still owed never run, and the job itself is not touched.",
@@ -1738,7 +1738,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "acd03a4094b94a2a03b9e479cb1cb7c4919655fdd3f4c57e7e3ccd311a819ed3"
+      "sourcesHash": "f6573941761c0e18824f3dc2cc178d0ab991324e0090e8cd200f1b8368d261f1"
     },
     "job gc": {
       "purpose": "Removes finished jobs and their logs, of every app on the machine. A connection with a limit does not run it.",
@@ -1765,7 +1765,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "3cf7a66ff062035da84607c0b82a6d1b8c7b72a0934e501af16c5129405afb1c"
+      "sourcesHash": "684fd11cf6071172c34b44a2d8d2d625dfaf1ad82c678b7e7b89b05b9e4f16d5"
     },
     "job list": {
       "purpose": "Lists the detached jobs on a machine, newest first. A connection with a limit gets those of its apps and those it started. Without a machine, lists the pending job tickets of this config.",
@@ -1792,7 +1792,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "5ab466391d6cc86747e873cfe0c65ad4b39b2fa2643b1b57c617eb3653ab993d"
+      "sourcesHash": "4aad600d9fc00c460cae0458d716a066a78fc5a0a9536f79067f763b807dc545"
     },
     "job logs": {
       "purpose": "Replays or follows the event log of a detached job. For a job of the whole machine, a connection with a limit reads job status instead.",
@@ -1819,7 +1819,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "9211951be8312407d6524df7d9aeba505cd1985ecf90af5055d0a8bf9c3f14f9"
+      "sourcesHash": "e492b8f15100bb7ec5e26e5347f958c7e708feeb97371c87338276f8cd19fc6c"
     },
     "job status": {
       "purpose": "Shows the status of a detached job.",
@@ -1846,7 +1846,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "5401d38df966f954cf2287174b13161d16e1478032674e5d2fa3e9351a4f678b"
+      "sourcesHash": "0e7313bc53b6dded2b9a4cd3127504b268b6eda23efa00d74920cdf84378fb61"
     },
     "job wait": {
       "purpose": "Resumes following a job from its ticket, runs the follow-up steps it owes and exits with the job's exit code, or with an error code when the job succeeded but a step is still left.",
@@ -1873,7 +1873,7 @@
         "at": "2026-12-27",
         "sourceHash": "67bf3b3d29629e2e885642f4a7292f4e988055fe5dbc729ecc1c7436325da06b"
       },
-      "sourcesHash": "855923098b9247aa9917980ea191c1a363af278735cb14c563ce28dde37c2408"
+      "sourcesHash": "7c4b5ffa8576600ce5b75c2a25f96b1c36d14bf28cbb35087456e2f8af8806cc"
     },
     "legal credits": {
       "purpose": "Shows the third party attributions and license compliance information.",
@@ -2173,7 +2173,7 @@
         "at": "2026-12-26",
         "sourceHash": "48417c094ba9c2326ab3bdad1b818f1b12e0ea606599b9a1be56787a229c2e32"
       },
-      "sourcesHash": "fbf28eff001ad1155a9804ae39647e90bfb96d1ad1638c58625ca7f9c5284f4a"
+      "sourcesHash": "71d28f327c341a3739cbfb0a8588f9c88895740336bb79666d1cd1fa5d26abd3"
     },
     "machine infra push": {
       "purpose": "Pushes the infrastructure configuration to a machine.",
@@ -2362,7 +2362,7 @@
         "at": "2026-12-26",
         "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
       },
-      "sourcesHash": "2aecd23a8ed059e3946de54cf16cee40eb9bdb847029d43bd99fb5baabb18918"
+      "sourcesHash": "3eed7dd1c59aa458cf0fab21bc87c73a8e7829bd5553ad4117dbb5437dc24d01"
     },
     "machine provision": {
       "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
@@ -2448,7 +2448,7 @@
         "at": "2026-12-26",
         "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
       },
-      "sourcesHash": "caa3bcbaf4171b516be437d55a7df80b3fb970b6b3abc318c4c0e0f6fb6c1358"
+      "sourcesHash": "82ece2e1d99cefd0ae6f330c43659a34632ec7da0091ad410d141581302ba6af"
     },
     "machine repair": {
       "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
@@ -2534,7 +2534,7 @@
         "at": "2026-12-26",
         "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
       },
-      "sourcesHash": "c1d0b09e078694a2991bfa5638fe50285abed6da1729c40f7b01e06c981f88b8"
+      "sourcesHash": "cfa484667bf4a9cdc074b5150c678f8d8c2f8d989fe94d72b62e1ad2656f610a"
     },
     "machine setup": {
       "purpose": "Provisions a remote machine so it can hold repositories.",
@@ -2561,7 +2561,7 @@
         "at": "2026-12-26",
         "sourceHash": "a77d516d78ebe4cfb1e6895852c888aa6822d433823ebc0a8bb72f0b8b23dc0c"
       },
-      "sourcesHash": "93ac519111bfc5d6c5ee9c48a0bead21c895130fc161fe8cd3af86761940d2bd"
+      "sourcesHash": "d6730fbfe19f0cdfb7a306045d992295578606f765af06f372592fae48decce3"
     },
     "machine status": {
       "purpose": "Shows the status of a machine.",
@@ -2588,7 +2588,7 @@
         "at": "2026-12-27",
         "sourceHash": "ec8a4e08ea5b7980f75243c63897f19f5617b47fb7d143387de3d48be445f79f"
       },
-      "sourcesHash": "b6ed89d366300072fba835d7bd1b3786420c2cbfcc0bd11cd0427bf810c29838"
+      "sourcesHash": "8458e79b46eda11b200aaa10bec5712f07b426e9bc388ad0e81b8ae7570bd13c"
     },
     "plan refresh": {
       "purpose": "Refreshes the licenses from the account server.",
@@ -2831,7 +2831,7 @@
         "at": "2026-12-22",
         "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
       },
-      "sourcesHash": "480bac743caeac9543252ec8a1b9901bbed58f08961b2b7b0345f2a7e065667e"
+      "sourcesHash": "113dc7186fe4fe2ef0a404e75f3a574bbaaa1b6040751dad4df59aa98e7dc487"
     },
     "repo admin ownership": {
       "purpose": "Changes the ownership UID of a repository directory.",
@@ -3458,7 +3458,7 @@
         "at": "2026-12-22",
         "sourceHash": "560875b04bbeceff29e74ff39bbe2f688ad5e076064007d4f3b37dc3b28dd5d5"
       },
-      "sourcesHash": "4b683c614327c572c106fd4e151f130a8ab1ee5be57cb2768a6fb7411408ccc3"
+      "sourcesHash": "79f1be52e129a3e38dd08e85f1dfd05803e4c1637e80a9695bb4866c02f4e0b1"
     },
     "repo gpu grant": {
       "purpose": "Grants a CDI device to a repository.",

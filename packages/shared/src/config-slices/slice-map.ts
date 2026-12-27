@@ -60,7 +60,12 @@ export const RESOURCE_SECTIONS = [
 /** A command's slice rule. */
 export type SliceRule =
   /** Every leaf of the document. */
-  | { kind: 'whole'; reason: string }
+  | {
+      kind: 'whole';
+      reason: string;
+      /** Sections the command judges by what they do NOT hold, as `required` below. The slice has them anyway. */
+      required?: readonly string[];
+    }
   /**
    * Fixed leaves (a section pointer covers each of its children), plus the request's resources and
    * their references when `resources` is set.
@@ -84,6 +89,11 @@ export type SliceRule =
        * instead of reading as an empty section.
        */
       required?: readonly string[];
+      /**
+       * Sections that one option needs, by its long name: a call that sets it carries them and requires them (`requiredSectionsOf`),
+       * and every other call of the command keeps its small slice.
+       */
+      requiredWith?: Readonly<Record<string, readonly string[]>>;
     };
 
 /** Section pointers, as the `leaves` of a rule name them. */
@@ -162,6 +172,55 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     reason:
       'Tells the images of this config from the others by its repositories and its archive, and expires archive records.',
   },
+  'repo up': {
+    kind: 'leaves',
+    leaves: BASE_MACHINE,
+    resources: true,
+    requiredWith: { all: sections('repositories') },
+    reason: 'Starts one repository, or with --all every one of the machine, each with its own key.',
+  },
+  'repo down': {
+    kind: 'leaves',
+    leaves: BASE_MACHINE,
+    resources: true,
+    requiredWith: { all: sections('repositories') },
+    reason: 'Stops one repository, or with --all every one of the machine, and names the forks.',
+  },
+  'repo delete': {
+    kind: 'leaves',
+    leaves: BASE_MACHINE,
+    resources: true,
+    requiredWith: { 'purge-backups': sections('deletedRepositories') },
+    reason:
+      'Deletes one repository. The end of its backups waits for every disk that the archive names.',
+  },
+  'config prune': {
+    kind: 'whole',
+    required: sections('repositories', 'deletedRepositories', 'backupStrategies'),
+    reason: 'Removes what no entry of the config names any more, so it has to see every entry.',
+  },
+  'machine converge': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('repositories')],
+    resources: true,
+    required: sections('repositories'),
+    reason:
+      'Moves every app of the machine to the uploaded renet, by the list of the repositories.',
+  },
+  'repo gc': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('repositories')],
+    resources: true,
+    required: sections('repositories'),
+    reason: 'Collects the commits of the machine that no repository of the config reaches.',
+  },
+  'repo admin fsck': {
+    kind: 'leaves',
+    leaves: [...BASE_MACHINE, ...sections('repositories')],
+    resources: true,
+    required: sections('repositories'),
+    reason: 'Compares the references of every repository with what the machine holds.',
+  },
   'repo undelete': {
     kind: 'leaves',
     leaves: [...BASE_MACHINE, ...sections('repositories', 'deletedRepositories')],
@@ -174,12 +233,14 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     kind: 'leaves',
     leaves: [...BASE_MACHINE, ...sections('repositories')],
     resources: true,
+    required: sections('repositories'),
     reason: 'Names, or archives, every repository placed on the machine it destroys.',
   },
   'datastore delete': {
     kind: 'leaves',
     leaves: [...BASE_MACHINE, ...sections('repositories', 'datastores')],
     resources: true,
+    required: sections('repositories'),
     reason:
       'Refuses while a repository or a fork of the datastore exists, which it must see to refuse.',
   },
@@ -187,6 +248,7 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
     kind: 'leaves',
     leaves: [...BASE_MACHINE, ...sections('repositories', 'datastores')],
     resources: true,
+    required: sections('repositories'),
     reason: 'Compares, and corrects, the entry of every repository on the machines it reads.',
   },
   'cluster destroy': {
@@ -197,6 +259,7 @@ export const SLICE_OVERRIDES: Readonly<Record<string, SliceRule>> = {
       '/cfDnsApiToken',
     ],
     resources: true,
+    required: sections('repositories'),
     reason:
       'Removes the member machines, whose names derive from the pools, the DNS records, and the observed state of the datastores and repositories of the cluster.',
   },

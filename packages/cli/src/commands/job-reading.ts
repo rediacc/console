@@ -1,5 +1,7 @@
 /** The connection of a job command to its machine, and the reading of a job for a connection with limits. */
 
+import { t } from '../i18n/index.js';
+import { outputService } from '../services/core/output.js';
 import { areNamesHidden } from '../services/core/request-context.js';
 import { isJobId, type JobStatus } from '../services/executor/job-client.js';
 import {
@@ -11,9 +13,13 @@ import {
   isJobWithinLimits,
   isTextWithinLimits,
   jobNotCovered,
+  jobWithinLimits,
   textNotCovered,
 } from '../services/jobs/covered-jobs.js';
 import type { RenetAccess } from '../services/renet/renet-execution.js';
+import { getOutputFormat } from '../utils/errors.js';
+import { appNamer } from '../utils/names-at-hand.js';
+import { withAppName } from './job-rows.js';
 
 /** Run a job command against a machine, always releasing the connection. */
 export async function withJobConnection<T>(
@@ -48,6 +54,14 @@ export async function readWithinLimits(
   );
   if (!may(status)) throw jobNotCovered(jobId);
   return status;
+}
+
+/** `job status` for a connection with limits. */
+export async function printWithinLimits(jobId: string, machine: string | undefined): Promise<void> {
+  const status = await readWithinLimits(jobId, machine);
+  if (!status) return;
+  if (!isTextWithinLimits(status)) outputService.warn(t('commands.job.textOfMachine'));
+  outputService.print(withAppName(jobWithinLimits(status), await appNamer()), getOutputFormat());
 }
 
 /** Refuse what a job wrote, unless this request may read it. */

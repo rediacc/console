@@ -189,3 +189,68 @@ describe('repo gc / fsck enumerate every recorded datastore (#74)', () => {
     expect(fsck?.[0].params).toEqual({});
   });
 });
+
+describe('a config without an app', () => {
+  it('gc says that nothing was compared, and does not call the machine clean', async () => {
+    const holds = (guids: string[]) =>
+      mockExecute.mockResolvedValue({
+        success: true,
+        stdout: JSON.stringify(guids.map((name) => ({ name, mounted: false }))),
+      });
+    mockGetCurrent.mockResolvedValue({ resources: {} });
+    mockListRepositories.mockResolvedValue([]);
+    holds([ORPHAN_GUID]);
+    await expect(run(['gc', '-m', 'm1'])).rejects.toThrow(
+      'nothingCompared:{"machine":"m1","count":1}'
+    );
+    // Control: an empty machine has nothing to compare, and is clean.
+    holds([]);
+    await run(['gc', '-m', 'm1']);
+  });
+});
+
+describe('repo gc on a machine that gives no list', () => {
+  const unanswered = (mounts: (string | undefined)[]) =>
+    mockExecute.mockImplementation(({ datastore }) =>
+      Promise.resolve(
+        mounts.includes(datastore)
+          ? { success: false, error: 'gone' }
+          : { success: true, stdout: '[]' }
+      )
+    );
+  const said = async (attachedTo: string) => {
+    const { outputService } = await import('../../services/core/output.js');
+    mockGetCurrent.mockResolvedValue({
+      resources: { repositories: { app: { placement: { datastore: 'tier1' } } } },
+      state: { datastores: { tier1: { attachedTo } } },
+    });
+    mockListRepositories.mockResolvedValue([
+      { name: 'app:latest', config: { repositoryGuid: 'g', placement: { datastore: 'tier1' } } },
+    ]);
+    process.exitCode = 0;
+    await run(['gc', '-m', 'm1']);
+    const code = process.exitCode;
+    process.exitCode = 0;
+    return {
+      code,
+      warned: vi.mocked(outputService.warn).mock.calls.join(),
+      clean: vi.mocked(outputService.success).mock.calls.length > 0,
+    };
+  };
+
+  it.each([
+    ['its default datastore', undefined, 'gc.defaultDatastore'],
+    ['a datastore of its own', NAMED_MOUNT, NAMED_MOUNT],
+  ])('does not call it clean without %s', async (_what, mount, name) => {
+    unanswered([mount]);
+    const { code, warned, clean } = await said('m1');
+    expect(warned).toContain('gc.notLookedAt');
+    expect(warned).toContain(name);
+    expect([code, clean]).toEqual([1, false]);
+  });
+
+  it('a datastore of another machine is no part of it', async () => {
+    unanswered([NAMED_MOUNT]);
+    expect(await said('m2')).toEqual({ code: 0, warned: '', clean: true });
+  });
+});

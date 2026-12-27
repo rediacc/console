@@ -11,6 +11,7 @@ import type { MachineConfig } from '../../types/index.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
+import { warnWithoutApps } from '../serve/apps-at-hand.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { accountServerFetch } from './account-client.js';
 import { type CpuCeilingStatus, warnCpuCeiling } from './license-cpu.js';
@@ -467,6 +468,7 @@ async function runRepoLicenseBatch(
   scanned: RemoteRepoLicenseScanEntry[] | undefined,
   options: RepoBatchRefreshOptions
 ): Promise<RepoBatchRefreshResult> {
+  warnWithoutApps('planRefresh', machineName);
   const datastore = machine.datastore ?? DEFAULT_DATASTORE;
   const [machineId, allRemoteRepos, localRepos, licenseStatuses] = await Promise.all([
     readRemoteMachineId(sftp, remoteRenetPath),

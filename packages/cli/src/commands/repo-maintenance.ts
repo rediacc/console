@@ -9,6 +9,7 @@ import { getExecutor } from '../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
+import { machineOf } from '../services/repo/machine-of.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
@@ -141,20 +142,32 @@ async function recordedMounts(repos: RepoEntry[]): Promise<(string | undefined)[
   return [...mounts];
 }
 
+/** The mounts whose list this machine owes: its default one, and each that its own apps are on. */
+async function mountsOf(machine: string, repos: RepoEntry[]): Promise<Set<string | undefined>> {
+  const mounts = new Set<string | undefined>([undefined]);
+  for (const { name, config } of repos) {
+    if ((await machineOf(config.placement)) === machine) {
+      mounts.add(await recordedDatastoreMount(name));
+    }
+  }
+  return mounts;
+}
+
 /**
  * GUIDs of objects physically present on the machine, with mount state, across
  * every datastore the config places these repos on.
  *
- * A mount that is not attached here simply contributes nothing: the dispatch
- * fails or returns an empty listing, and both are already tolerated. That
- * matters for gc, which only ever deletes objects it found PRESENT, a datastore
- * it could not read yields no candidates rather than a wrong deletion.
+ * A mount that is attached elsewhere contributes nothing. One that belongs to this
+ * machine and gave no list is `unread`: gc deletes only what it found PRESENT, so
+ * nothing is deleted wrongly, and it must not call the machine clean either.
  */
 async function machineObjects(
   machine: string,
   repos: RepoEntry[]
-): Promise<Map<string, { mounted: boolean }>> {
+): Promise<{ objects: Map<string, { mounted: boolean }>; unread: string[] }> {
   const objects = new Map<string, { mounted: boolean }>();
+  const own = await mountsOf(machine, repos);
+  const unread: string[] = [];
   for (const datastore of await recordedMounts(repos)) {
     const result = await getExecutor().execute({
       functionName: 'repository_list',
@@ -165,9 +178,9 @@ async function machineObjects(
       // The deletion set below is computed from this listing, so `--background` leaves the read attached: a ticket handed back early would read as an empty machine and report every ref dangling.
       probe: true,
     });
-    if (!result.success || !result.stdout) continue;
     try {
-      const entries = parseRepositoryListOutput(result.stdout) as {
+      if (!result.success) throw new Error(result.error);
+      const entries = parseRepositoryListOutput(result.stdout ?? '') as {
         name?: string;
         mounted?: boolean;
       }[];
@@ -175,10 +188,12 @@ async function machineObjects(
         if (e.name) objects.set(e.name, { mounted: !!e.mounted });
       }
     } catch {
-      /* tolerate non-array stdout: treat as no objects */
+      if (own.has(datastore)) {
+        unread.push(datastore ?? t('commands.repo.gc.defaultDatastore'));
+      }
     }
   }
-  return objects;
+  return { objects, unread };
 }
 
 /** One line of the `repository_gc` job's stdout: `{"gc_result": {...}}` per candidate, then `{"gc_summary": {...}}`. */
@@ -252,6 +267,16 @@ function sayPrePromotes(repos: RepoEntry[], present: Map<string, { mounted: bool
   );
 }
 
+/** Without a repository in the config there is nothing to compare what the machine holds with, and that is no clean result. */
+function assertSomethingToCompare(
+  machine: string,
+  repos: readonly RepoEntry[],
+  present: { size: number }
+): void {
+  if (repos.length > 0 || present.size === 0) return;
+  throw new Error(t('commands.repo.admin.fsck.nothingCompared', { machine, count: present.size }));
+}
+
 /** repo gc -m <machine> [--apply], delete unreachable immutable commits. */
 async function handleGc(options: {
   machine: string;
@@ -260,7 +285,17 @@ async function handleGc(options: {
 }): Promise<void> {
   try {
     const repos = await configService.listRepositories();
-    const present = await machineObjects(options.machine, repos);
+    const { objects: present, unread } = await machineObjects(options.machine, repos);
+    if (unread.length > 0) {
+      outputService.warn(
+        t('commands.repo.gc.notLookedAt', {
+          machine: options.machine,
+          datastores: unread.join(', '),
+        })
+      );
+      setExitCode(1);
+    }
+    assertSomethingToCompare(options.machine, repos, present);
     const candidates = gcCandidates(repos, present);
 
     const clash = gcViewDisagreement(candidates, repos);
@@ -272,6 +307,7 @@ async function handleGc(options: {
 
     sayPrePromotes(repos, present);
     if (candidates.length === 0) {
+      if (unread.length > 0) return;
       outputService.success(t('commands.repo.gc.nothing', { machine: options.machine }));
       return;
     }
@@ -383,6 +419,7 @@ async function reportFsck(
   const reported = parseFsckPresent(output, datastores === '' ? [] : datastores.split(','));
   // No fsck_present line, or none for a datastore the job was asked to list, means the report never fully arrived (empty or truncated output), which is not the same as an empty machine.
   if (!reported) throw new Error(t('commands.repo.admin.fsck.noReport', { machine }));
+  assertSomethingToCompare(machine, repos, reported);
   for (const guid of reported) present.set(guid, { mounted: false });
   const reachable = reachableCommits(repos);
 

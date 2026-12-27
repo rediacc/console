@@ -20,6 +20,7 @@ import { setExitCode } from '../../services/core/request-context.js';
 import { getExecutor } from '../../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
+import { listingWithinLimits } from '../../services/machine/listing-within-limits.js';
 import { machineStatusJob, parseMachineStatus } from '../../services/machine/machine-status.js';
 import type { RenetProcess } from '../../services/renet/renet-daemons.js';
 import type { DeletedEntry } from '../../services/repo/deleted-contract.js';
@@ -40,15 +41,16 @@ import {
   applyTransfers,
   certificatesOf,
   foldRepoHealthResult,
+  foldWithinLimits,
   leftDisksFields,
   leftDisksLines,
-  NOT_IN_CONFIG,
   nameRepoGuids,
   nameRepoHealth,
   type RepoHealthFold,
   repoNamerOf,
   type ScheduleComparison,
   transfersOf,
+  unnamed,
 } from './health-folds.js';
 import { applyInterrupted } from './health-interrupted.js';
 import { fetchMissedTargets, fetchStaleBackups, staleBinariesOf } from './status.js';
@@ -326,7 +328,7 @@ function displayRepoHealthSection(fold: RepoHealthFold): void {
   outputService.info(t('commands.machine.health.repoHealthSection'));
   const unchecked: string[] = [];
   for (const r of fold.repositories) {
-    const label = r.name ?? `${r.guid} (${NOT_IN_CONFIG})`;
+    const label = r.name ?? unnamed(r.guid);
     if (r.level === 'none') {
       unchecked.push(label);
       continue;
@@ -382,7 +384,8 @@ const outdatedOn = async (name: string): Promise<ScheduleComparison> => {
 /** The `renderMachineHealth` step: the verdict for the listing the `list-all` job produced, plus every repo's health(). */
 /** The full machine verdict for one listing: the shared parser, then staleness, every repo's health() and the certificates. */
 export async function composeMachineHealth(name: string, listing: unknown) {
-  const listed = parseListResult(JSON.stringify(listing));
+  const parsed = parseListResult(JSON.stringify(listing));
+  const listed = parsed && listingWithinLimits(parsed);
   // A fork that no schedule covers is optional, so its old backups are in no verdict.
   const listResult = listed && {
     ...listed,
@@ -395,9 +398,11 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   const failedVerifies = failedVerifyRepos(listResult?.backup_coverage);
   const guidMap = await loadGuidMap();
   const nameOf = repoNamerOf(guidMap, listedRepositories(listResult));
-  const repoHealth = nameRepoHealth(await fetchRepoHealth(name), nameOf);
+  const repoHealth = nameRepoHealth(foldWithinLimits(await fetchRepoHealth(name)), nameOf);
   // The licence check judges the repos this config tracks; the rest on the machine are noted only.
-  const trackedRepoGuids = new Set(Object.keys(guidMap));
+  const trackedRepoGuids = new Set(
+    Object.keys(await configService.getRepositoryGuidMap().catch(() => ({})))
+  );
   const verdict = applyCertificates(
     applyRepoHealth(
       applyStaleness(getMachineHealth(machine, { trackedRepoGuids }), {

@@ -18,6 +18,8 @@ import {
 } from '@rediacc/shared/services/machine/findings';
 import { t } from '../../i18n/index.js';
 import { shortName } from '../../services/config/short-name.js';
+import { coverage } from '../../services/core/outside-names.js';
+import { areNamesHidden } from '../../services/core/request-context.js';
 import { type ExecuteResult } from '../../services/executor/executor-factory.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
@@ -29,6 +31,7 @@ import {
   type TransferState,
 } from '../../services/repo/put-aside.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
+import { omitKey } from '../../utils/omit-key.js';
 import { withRepoNames } from '../../utils/repo-names-in-text.js';
 import { utcTime } from '../../utils/utc-time.js';
 import type { RepoHealthFile, RepoHealthLevel } from '../repo-health.js';
@@ -158,6 +161,33 @@ export function foldRepoHealthResult(
     repositories,
     ...neverStartedIn(parsed.never_started),
     ...leftDisksIn(parsed.left_disks, parsed.left_disks_text),
+  };
+}
+
+/** The disks of an app that this connection does not cover stay by their id. The machine's lines about them can name any app. */
+const disksWithinLimits = (
+  { disks }: LeftDisks,
+  isCovered: (id: string) => boolean
+): LeftDisks => ({
+  disks: disks.map((disk) => {
+    if (isCovered(disk.guid)) return disk;
+    return omitKey(omitKey(omitKey(disk, 'app'), 'peer'), 'command');
+  }),
+  text: [],
+});
+
+/** The fold for a connection with limits: of an app that it does not cover it has the level alone. */
+export function foldWithinLimits(fold: RepoHealthFold): RepoHealthFold {
+  if (fold.status !== 'ok' || !areNamesHidden()) return fold;
+  const isCovered = coverage();
+  return {
+    ...fold,
+    repositories: fold.repositories.map((r) =>
+      isCovered(r.guid)
+        ? r
+        : { guid: r.guid, level: r.level, ...(r.network_id && { network_id: r.network_id }) }
+    ),
+    ...(fold.leftDisks && { leftDisks: disksWithinLimits(fold.leftDisks, isCovered) }),
   };
 }
 
@@ -459,7 +489,11 @@ export function applyOutdatedSchedule(
 }
 
 /** What a GUID with no known name reads as. */
-export const NOT_IN_CONFIG = 'not in the config';
+const NOT_IN_CONFIG = 'not in the config';
+
+/** An id without a name. A connection with limits hears no more than that, since the config may have the app. */
+export const unnamed = (guid: string): string =>
+  areNamesHidden() ? guid : `${guid} (${NOT_IN_CONFIG})`;
 
 /**
  * Name every repository GUID the verdict's findings and issues carry (worklist 3b7bc3fd): a finding
@@ -471,8 +505,7 @@ export function nameRepoGuids(
   health: MachineHealthResult,
   nameOf: (guid: string) => string | undefined
 ): MachineHealthResult {
-  const named = (text: string): string =>
-    withRepoNames(text, nameOf, (guid) => `${guid} (${NOT_IN_CONFIG})`);
+  const named = (text: string): string => withRepoNames(text, nameOf, (guid) => unnamed(guid));
   return {
     ...health,
     issues: health.issues.map(named),

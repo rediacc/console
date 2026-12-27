@@ -7,6 +7,7 @@ import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
+import { machineOf } from '../services/repo/machine-of.js';
 import { startWayOf } from '../services/repo/never-started.js';
 import { getOutputFormat } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
@@ -105,10 +106,41 @@ async function printAnswer(
   outputService.print({ machine, results: rows }, format);
 }
 
+/**
+ * The apps of this machine that the engine was given no password for. It passes over them without a word, so they are added here as
+ * not started. A fork counts in a run that starts forks.
+ */
+async function withoutPassword(
+  machine: string,
+  results: readonly UpAllResult[],
+  isWithForks: boolean
+): Promise<UpAllResult[]> {
+  const answered = new Set(results.map(({ name }) => name.toLowerCase()));
+  const apps = await configService.listRepositories();
+  const left = apps.filter(
+    ({ config }) =>
+      !config.credential &&
+      !answered.has(config.repositoryGuid.toLowerCase()) &&
+      (isWithForks || !isKnownFork(config))
+  );
+  const homes = await Promise.all(left.map(({ config }) => machineOf(config.placement)));
+  return left
+    .filter((_app, at) => homes[at] === machine)
+    .map(({ config }) => ({
+      ...{ name: config.repositoryGuid, status: 'skipped_no_password' },
+      error: t('commands.repo.upAll.leftAlone.noPassword'),
+    }));
+}
+
 /** Says what became of the batch, and fails the command when a repository did not start. False when the engine did not say. */
-export async function reportUpAll(stdout: string | undefined, machine: string): Promise<boolean> {
-  const results = resultsIn(stdout);
-  if (!results) return false;
+export async function reportUpAll(
+  stdout: string | undefined,
+  machine: string,
+  isWithForks = false
+): Promise<boolean> {
+  const answered = resultsIn(stdout);
+  if (!answered) return false;
+  const results = [...answered, ...(await withoutPassword(machine, answered, isWithForks))];
   const nameOf = createGuidResolver(await loadGuidMap());
   const count = { started: 0, planned: 0, skipped: 0, failed: 0 };
   for (const result of results) {

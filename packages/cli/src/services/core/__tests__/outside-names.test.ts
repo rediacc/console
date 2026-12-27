@@ -1,15 +1,16 @@
 /** A connection with limits hears no name of a machine or an app that lies outside of them, whatever a command has to say. */
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { t } from '../../../i18n/index.js';
 import { openMoveError } from '../../repo/not-where-expected.js';
 import { outputService } from '../output.js';
-import { answerWithinLimits, sayable } from '../outside-names.js';
+import { answerWithinLimits, coverage, eventWithinLimits, sayable } from '../outside-names.js';
 import {
   type CommandRequestContext,
   createOutputState,
   createRequestConfigScope,
+  currentRequestContext,
   runInRequestContext,
 } from '../request-context.js';
 
@@ -30,11 +31,15 @@ const CONFIG = {
   state: { datastores: { big: { attachedTo: 'm2' }, small: { attachedTo: 'm1' } } },
 } as unknown as RdcConfig;
 
-const as = <T>(limits: CommandRequestContext['limits'], read: () => T): Promise<T> =>
+const as = <T>(
+  limits: CommandRequestContext['limits'],
+  read: () => T,
+  config = CONFIG
+): Promise<T> =>
   runInRequestContext(
     {
       ...{ output: createOutputState(), stdout: [], stderr: [] },
-      config: createRequestConfigScope(CONFIG),
+      config: createRequestConfigScope(config),
       ...(limits && { limits }),
     },
     () => Promise.resolve(read())
@@ -90,6 +95,72 @@ describe('a value in a sentence of rdc', () => {
     expect(await as(both, () => sayable('m2, web, shop, shop:qa'))).toBe(
       'm2, another app, shop, another app'
     );
+  });
+
+  it('the bare name of a family is its original, whatever tag that has', async () => {
+    const id = (n: number) => ({ ...tag, repositoryGuid: GUID.replace(/^0/, String(n)) });
+    const home = { placement: { machine: 'm1' } };
+    const config = {
+      resources: {
+        machines: { m1: {} },
+        repositories: { desk: { ...home, grand: 'live', tags: { live: id(1), latest: id(2) } } },
+        // One whose family is there, one whose family is gone with it, and a fork of such a family.
+        deletedRepositories: [
+          { ...home, ...id(3), name: 'desk', tag: 'old' },
+          { ...home, ...id(4), name: 'till', tag: 'live' },
+          { ...home, ...id(5), name: 'till', tag: 'latest', grandGuid: id(4).repositoryGuid },
+        ],
+      },
+    } as unknown as RdcConfig;
+    const covered = (repos: string[]) =>
+      as({ repos }, () => [1, 2, 3, 4, 5].filter((n) => coverage()(id(n).repositoryGuid)), config);
+    expect(await covered(['desk'])).toEqual([1]);
+    expect(await covered(['desk:live'])).toEqual([1]);
+    expect(await covered(['desk:latest'])).toEqual([2]);
+    expect(await covered(['desk:*'])).toEqual([1, 2, 3]);
+    expect(await covered(['till'])).toEqual([4]);
+    expect(await covered(['till:latest'])).toEqual([5]);
+    const said = await as(
+      { repos: ['desk'] },
+      () => sayable('desk, desk:live, desk:latest'),
+      config
+    );
+    expect(said).toBe('desk, desk:live, another app');
+  });
+
+  it('goes on with the names of the config that a write of the request has left', async () => {
+    const before = { type: 'log', msg: 'later-app is up' };
+    const said = await as(M1, () => {
+      const first = eventWithinLimits(before).msg;
+      const scope = currentRequestContext()?.config;
+      const later = structuredClone(CONFIG);
+      Object.assign(later.resources?.repositories ?? {}, {
+        'later-app': { grand: 'latest', placement: { machine: 'm2' }, tags: { latest: tag } },
+      });
+      if (scope) scope.config = later;
+      return [first, eventWithinLimits(before).msg];
+    });
+    expect(said).toEqual(['later-app is up', 'another app is up']);
+  });
+
+  it('looks at the config once for a request, however many lines a program writes', async () => {
+    const reads = vi.fn();
+    const config = structuredClone(CONFIG);
+    const { resources } = config;
+    Object.defineProperty(config, 'resources', { get: () => (reads(), resources) });
+    const count = async (lines: number) => {
+      reads.mockClear();
+      await as(
+        M1,
+        () => {
+          reads.mockClear();
+          for (let n = 0; n < lines; n++) eventWithinLimits({ type: 'log', msg: `bank ${n}` });
+        },
+        config
+      );
+      return reads.mock.calls.length;
+    };
+    expect(await count(500)).toBe(await count(1));
   });
 
   // One of each way on which steps of a delete, a move, a way back and an own port name a second machine or a second app.

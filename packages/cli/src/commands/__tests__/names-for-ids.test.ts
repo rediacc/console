@@ -146,24 +146,35 @@ describe('a job of the machine', () => {
   });
 });
 
-describe('a connection that sees only a part of the config hears ids alone', () => {
-  // The app is within the limits: its jobs are listed, and its name stays unsaid all the same.
-  const shop = {
-    grand: 'latest',
-    placement: { machine: 'm1' },
-    tags: { latest: { repositoryGuid: SHOP } },
-  };
-  const hidden = {
+describe('a connection that sees only a part of the config', () => {
+  // `shop` is within the limits, and its copy lives on another machine.
+  const family = (grand: string, machine: string, repositoryGuid: string) => ({
+    ...{ grand, placement: { machine } },
+    tags: { [grand]: { repositoryGuid } },
+  });
+  const repositories = { shop: family('latest', 'm1', SHOP), copy: family('qa', 'm2', COPY) };
+  const limited = {
     output: createOutputState(),
     stdout: [],
     stderr: [],
     limits: { machines: ['m1'] },
-    config: { config: { resources: { repositories: { shop } } } },
+    config: { config: { resources: { repositories } } },
   } as unknown as Parameters<typeof runInRequestContext>[0];
+  const heard = async (format: string, answer: object, run: () => Promise<void>) => {
+    Object.assign(w, { said: '', format, answer });
+    await runInRequestContext(limited, run);
+    return w.said;
+  };
   const job = { job_id: 'j1a2b-0123abcd', state: 'running', repo_guid: SHOP };
-  const lineages = [{ lineageGuid: SHOP, skipped: 'leased' }];
-  const reconciled = { lineages, ledgerBytes: 1, bucketChunkBytes: 1, driftBytes: 0 };
-  const renewed = { results: [{ repositoryGuid: SHOP, outcome: 'renewed' }] };
+  const reconciled = (lineageGuid: string) => ({
+    lineages: [{ lineageGuid, skipped: 'leased' }],
+    ...{ ledgerBytes: 1, bucketChunkBytes: 1, driftBytes: 0 },
+  });
+  const renewed = (repositoryGuid: string) => ({
+    results: [{ repositoryGuid, outcome: 'renewed' }],
+  });
+  const reconcile = () => command(registerBackupReconcile, 'reconcile', '--check');
+  const refresh = () => executeTokenFreeMachineRefresh({} as never);
 
   it.each<[string, object, () => Promise<void>]>([
     ['job list', job, () => command(registerJobCommands, 'job', 'list', '-m', 'm1')],
@@ -172,18 +183,22 @@ describe('a connection that sees only a part of the config hears ids alone', () 
       job,
       () => command(registerJobCommands, 'job', 'status', job.job_id, '-m', 'm1'),
     ],
-    [
-      'backup reconcile',
-      reconciled,
-      () => command(registerBackupReconcile, 'reconcile', '--check'),
-    ],
-    ['plan refresh', renewed, () => executeTokenFreeMachineRefresh({} as never)],
-  ])('%s', async (_what, answer, run) => {
+    ['backup reconcile', reconciled(SHOP), reconcile],
+    ['plan refresh', renewed(SHOP), refresh],
+  ])('%s has the name of an app that it covers', async (_what, answer, run) => {
     for (const format of ['table', 'json']) {
-      Object.assign(w, { said: '', format, answer });
-      await runInRequestContext(hidden, run);
-      expect(w.said).toContain(SHOP);
-      expect(w.said).not.toContain('shop');
+      expect(await heard(format, answer, run), format).toContain('shop');
+    }
+  });
+
+  it.each<[string, object, () => Promise<void>]>([
+    ['backup reconcile', reconciled(COPY), reconcile],
+    ['plan refresh', renewed(COPY), refresh],
+  ])('%s has the id alone of any other app', async (_what, answer, run) => {
+    for (const format of ['table', 'json']) {
+      const said = await heard(format, answer, run);
+      expect(said, format).toContain(COPY);
+      expect(said, format).not.toContain('shop');
     }
   });
 });

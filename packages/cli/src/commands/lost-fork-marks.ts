@@ -2,6 +2,7 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { isForkConfig, isMadeByFork, isRestoredOriginal } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
+import { coverage } from '../services/core/outside-names.js';
 import type { RepositoryConfig } from '../types/index.js';
 import { namesAtHand } from '../utils/names-at-hand.js';
 import { addedLines } from './repo-policy-egress.js';
@@ -85,12 +86,14 @@ export async function reportLineage(onMachine: readonly LineageFacts[]): Promise
   if (onMachine.length === 0) return;
   const repos = await configService.listRepositories().catch(() => []);
   const known = new Map(repos.map((r) => [r.config.repositoryGuid, r]));
+  // A connection with limits hears the id of an app that it does not cover.
+  const isCovered = coverage();
   for (const repo of onMachine) {
     const entry = known.get(repo.guid);
     const grand = entry?.config.grandGuid ?? repo.grandGuid ?? '';
     const vars = {
-      name: entry?.name ?? repo.name ?? repo.guid,
-      parent: known.get(grand)?.name ?? grand,
+      name: (isCovered(repo.guid) ? (entry?.name ?? repo.name) : undefined) ?? repo.guid,
+      parent: (isCovered(grand) ? known.get(grand)?.name : undefined) ?? grand,
     };
     printLine(repo, entry?.config, vars);
     printForkSettings(repo, vars);

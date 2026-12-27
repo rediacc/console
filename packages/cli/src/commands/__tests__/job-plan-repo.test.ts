@@ -873,6 +873,21 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       expect(vi.mocked(outputService.error)).not.toHaveBeenCalled();
     });
 
+    it('the report step fails when the config names no app, as nothing was compared then', async () => {
+      mockListRepositories.mockResolvedValue([]);
+      const handler = await resolveStepHandler('reportRepoFsck');
+      const reported = (guids: string[]) =>
+        handler({
+          ...{ jobId: 'job-1', machine: 'm1', params: {}, state: 'succeeded' as const },
+          output: `${JSON.stringify({ fsck_present: { datastore: '/d', guids } })}\n`,
+        });
+      await expect(reported(['g-c1'])).rejects.toThrow('fsck.nothingCompared');
+      expect(vi.mocked(outputService.success)).not.toHaveBeenCalled();
+      // Control: a machine that holds nothing is clean.
+      await reported([]);
+      expect(vi.mocked(outputService.success)).toHaveBeenCalled();
+    });
+
     it('the report step fails when a datastore the job was asked to list never reported', async () => {
       mockListRepositories.mockResolvedValue([
         { name: 'c1', config: { repositoryGuid: 'g-c1', immutable: true, headCommit: 'g-gone' } },

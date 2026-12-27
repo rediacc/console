@@ -92,6 +92,9 @@ vi.mock('../../services/jobs/command-job.js', () => ({
   pendingExitCode: vi.fn(),
 }));
 
+const { createOutputState, createRequestConfigScope, runInRequestContext } = await import(
+  '../../services/core/request-context.js'
+);
 const { registerBackupOpsCommands } = await import('../backup-ops.js');
 
 async function rdcBackup(...argv: string[]): Promise<void> {
@@ -150,5 +153,16 @@ describe('backup status', () => {
     expect(schedule.expectedStatusUnits).toHaveBeenCalledWith('m1', undefined);
     expect(jobs.runCommandJob).toHaveBeenCalledTimes(1);
     expect(machine.commands).toEqual([]);
+  });
+  it('says so when the run holds no app whose backups it could look at', async () => {
+    const { outputService } = await import('../../services/core/output.js');
+    const context = {
+      ...{ output: createOutputState(), stdout: [], stderr: [] },
+      config: createRequestConfigScope({ resources: {} } as never),
+    };
+    await runInRequestContext(context, () => rdcBackup('status', '-m', 'm1'));
+    expect(outputService.warn).toHaveBeenCalledWith(
+      expect.stringContaining('withoutApps.backupStatus')
+    );
   });
 });

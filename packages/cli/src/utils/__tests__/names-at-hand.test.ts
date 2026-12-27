@@ -130,9 +130,12 @@ describe('a request', () => {
     ]);
   });
 
-  it('of a connection that sees a part of the config is told the id', async () => {
+  it('of a connection with a limit is told the name of an app that it covers, and the id of another one', async () => {
     vi.mocked(configService.getRepositoryGuidMap).mockRestore();
-    expect((await said('one', { limits: { machines: ['m1'] } }))[1]).toBe(`${SHOP} is busy`);
+    const heard = async (machine: string) =>
+      (await said('one', { limits: { machines: [machine] } }))[1];
+    expect(await heard('m1')).toBe('one is busy');
+    expect(await heard('m2')).toBe(`${SHOP} is busy`);
   });
 });
 

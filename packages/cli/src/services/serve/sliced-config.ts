@@ -99,7 +99,7 @@ export class SliceMissingLeafError extends Error {
     readonly pointers: readonly string[]
   ) {
     super(
-      `The config slice of "rdc ${pathKey}" does not carry ${pointers.join(', ')}, which the command reads. Nothing ran; run it again from an unlocked console, which cuts the slice for this request.`
+      `The config slice of "rdc ${pathKey}" does not carry ${pointers.join(', ')}, which the command reads. Nothing ran; load the page again and unlock the config, or update rdc, and run it again. A page that was open before an update asks for too little.`
     );
     this.name = 'SliceMissingLeafError';
   }
