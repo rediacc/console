@@ -114,6 +114,8 @@ const HARMLESS: Record<string, string> = {
   moveComplete: 'asks the machine that the app has left, and compares the GUID',
   reconcileBackupSchedules: 'renders the units from the config as it is now',
   rollbackCreate: 'archives a registration by its GUID',
+  settleInstall:
+    'removes a registration by its GUID, and only when the machine says that nothing of the app is there',
   rollbackFork: 'removes a registration by its GUID; its key is that of its parent',
   recordClusterAudit: 'appends to the audit log',
   recordMachineListing: 'writes a scratch record of its own group',

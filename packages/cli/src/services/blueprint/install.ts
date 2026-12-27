@@ -1,48 +1,51 @@
 /**
  * Puts a tested app package on a machine: `rdc blueprint install`.
  *
- * Everything that can be refused is refused before anything is made. From the first record on, a failure at any step runs the undo, which knows only what this run has made. The app gets no address here: a hold stands on its routes from before the first start, and `publish.ts` takes it off.
+ * Everything that can be refused is refused before anything is made. Then the engine of the machine does the whole install as one job: it makes the repository, starts the app without an address, tests it and a copy of it, and removes its own work after a failure, whether or not anybody still waits for it. `publish.ts` gives the app its address later.
  */
 
 import { assertOffered, type CatalogueEntry, offeredApp } from './catalogue.js';
 import { type ComposedBlueprint, PASSWORD_FILE } from './compose.js';
+import { planText } from './install-engine.js';
 import {
   appFiles,
   composeApp,
-  type PlannedProgram,
+  keptFolders,
   plainAnswers,
   programsOf,
   secretSettings,
 } from './install-plan.js';
-import { BlueprintRefusal, causeCode, say } from './install-texts.js';
-import type {
-  InstallDeps,
-  InstallRequest,
-  InstallResult,
-  InstallStep,
-  RepoTarget,
+import { diskSentence, leftCommands } from './install-settle.js';
+import { BlueprintRefusal, causeCode, say, type TextKey } from './install-texts.js';
+import {
+  type InstallDeps,
+  type InstallEnd,
+  type InstallRequest,
+  type InstallResult,
+  NO_JOB,
+  type RepoTarget,
 } from './install-types.js';
 import { defaultSizeGb, type Finding, parseSizeGb, preflightFindings } from './preflight.js';
-import { TestStartError, testStart } from './test-start.js';
-import { type Made, undoInstall, undoSentences, unknownUndoSteps } from './undo.js';
 
 interface InstallPlan {
   app: CatalogueEntry;
   sizeGb: number;
   composed: ComposedBlueprint;
-  programs: PlannedProgram[];
-  files: Record<string, string>;
+  /** The plan as the engine reads it. */
+  text: string;
   /** The settings file with the secret answers; empty without any. */
   settings: string;
 }
 
-/** Steps and undo entries nobody can carry out would only show in the middle of an install. */
-function assertCarriedOut(app: CatalogueEntry, deps: InstallDeps): void {
-  const { name, undo, steps = [] } = app.blueprint;
-  const isKnown = steps.every(
-    (step) => !('installer' in step) || Object.hasOwn(deps.installerSteps, step.installer)
-  );
-  if (isKnown && unknownUndoSteps(undo).length === 0) return;
+/** The undo of the engine: it removes the repository. A package that needs more is refused before anything starts. */
+const ENGINE_UNDO = 'remove-repository';
+
+/** The engine stops for no step outside the machine, so an app with one is refused as well. */
+function assertCarriedOut({ blueprint }: CatalogueEntry): void {
+  const { name, undo, steps = [] } = blueprint;
+  const isKnown =
+    undo.every((step) => step === ENGINE_UNDO) && !steps.some((step) => 'installer' in step);
+  if (isKnown) return;
   throw new BlueprintRefusal('NOT_SUPPORTED', say('refused.NOT_SUPPORTED', { app: name }));
 }
 
@@ -52,9 +55,9 @@ function sizeOf(app: CatalogueEntry, size: string | undefined): number {
   return sizeGb;
 }
 
-function planInstall(app: CatalogueEntry, request: InstallRequest, deps: InstallDeps): InstallPlan {
+function planInstall(app: CatalogueEntry, request: InstallRequest): InstallPlan {
   assertOffered(app);
-  assertCarriedOut(app, deps);
+  assertCarriedOut(app);
   const { asks } = app.blueprint;
   const input = { answers: plainAnswers(asks, request.answers), given: { ...request.given } };
   const composed = composeApp(app, input);
@@ -62,8 +65,11 @@ function planInstall(app: CatalogueEntry, request: InstallRequest, deps: Install
     app,
     sizeGb: sizeOf(app, request.size),
     composed,
-    programs: programsOf(composed.compose),
-    files: appFiles(app, composed, input, request.reach),
+    text: planText(
+      appFiles(app, composed, input, request.reach),
+      programsOf(composed.compose),
+      keptFolders(app)
+    ),
     settings: secretSettings(asks, composed, request.secrets),
   };
 }
@@ -110,10 +116,14 @@ async function preflight(
     isReady = await deps.engine.ready(request.machine);
     if (isReady) findings = await findingsOf(plan, request, deps);
   } catch (error) {
-    throw stepFailure('preflight', error, []);
+    throw notChecked(error);
   }
   // Nothing about the machine matters when no app could be kept private on it.
-  if (!isReady) throw new BlueprintRefusal('NOT_SUPPORTED', say('refused.ENGINE_OLD'));
+  if (!isReady) {
+    throw new BlueprintRefusal('NOT_SUPPORTED', say('refused.ENGINE_OLD'), {
+      next: { key: 'next.update', run: `rdc machine setup ${request.machine}` },
+    });
+  }
   if (findings.length === 0) return;
   throw new BlueprintRefusal('PREFLIGHT_FAILED', say('failed.preflight'), {
     as: 'STATE_MISMATCH',
@@ -123,60 +133,88 @@ async function preflight(
   });
 }
 
-/** The failure of a step as fixed sentences: the step, the part of the test, and what became of the repository. */
-function stepFailure(
-  step: InstallStep,
-  error: unknown,
-  sentences: string[],
-  data: Record<string, unknown> = {}
-): BlueprintRefusal {
-  const check = error instanceof TestStartError ? error.check : undefined;
-  const cause = causeCode(check ? (error as Error).cause : error);
-  return new BlueprintRefusal(`${step.toUpperCase()}_FAILED`, say(`failed.${step}`), {
-    as: check ? 'HEALTH_GATE_FAILED' : 'INFRA_FAILED',
-    details: [...(check ? [say(`check.${check}`)] : []), ...sentences],
-    data: { step, ...(check ? { check } : {}), ...(cause ? { cause } : {}), left: [], ...data },
+/** The look at the machine failed, so nothing was made. */
+function notChecked(error: unknown): BlueprintRefusal {
+  const cause = causeCode(error);
+  return new BlueprintRefusal('PREFLIGHT_FAILED', say('failed.preflight'), {
+    as: 'INFRA_FAILED',
+    data: { step: 'preflight', ...(cause ? { cause } : {}), left: [] },
   });
 }
 
-/** The hold first, then the app. An answer that does not say "held" counts as no hold. */
-async function startHeld(target: RepoTarget, { machine, engine }: InstallDeps): Promise<void> {
-  const { held } = await engine.routeHold(target, 'set');
-  if (!held) throw new Error('The engine did not confirm the hold.');
-  await machine.start(target);
+type FailedKey = Extract<TextKey, `failed.${string}`> extends `failed.${infer Name}` ? Name : never;
+type CheckKey = Extract<TextKey, `check.${string}`> extends `check.${infer Name}` ? Name : never;
+
+/** What a code of the engine or of the start says to a person, and the part of the test that was not passed. */
+const FAILURES: Readonly<Record<string, readonly [FailedKey, CheckKey?]>> = {
+  no_job: ['begin'],
+  no_answer: ['lost'],
+  cut_off: ['lost'],
+  LICENSE_REQUIRED: ['license'],
+  install_plan_refused: ['plan'],
+  install_exists: ['create'],
+  install_cluster: ['cluster'],
+  install_cancelled: ['cancelled'],
+  install_create_failed: ['create'],
+  install_files_failed: ['files'],
+  install_settings_failed: ['settings'],
+  install_hold_failed: ['start'],
+  install_up_failed: ['start'],
+  install_health_failed: ['test', 'health'],
+  install_writes_failed: ['test', 'writes'],
+  install_copy_failed: ['test', 'copy'],
+  install_restart_failed: ['test', 'restart'],
+  install_data_failed: ['test', 'data'],
+  install_end_failed: ['end'],
+};
+
+/** A failed install as fixed sentences: the step, the part of the test, and what became of the repository. */
+function failureOf(
+  { code, disk, cause, output }: Extract<InstallEnd, { kind: 'failed' }>,
+  repo: string
+): BlueprintRefusal {
+  const [step, check] = Object.hasOwn(FAILURES, code) ? FAILURES[code] : (['other'] as const);
+  return new BlueprintRefusal(`${step.toUpperCase()}_FAILED`, say(`failed.${step}`), {
+    as: check ? 'HEALTH_GATE_FAILED' : 'INFRA_FAILED',
+    details: [
+      ...(check ? [say(`check.${check}`)] : []),
+      diskSentence(disk, repo),
+      ...(output ? [say('undo.output', { file: output })] : []),
+    ],
+    data: {
+      step,
+      ...(check ? { check } : {}),
+      ...(cause ? { cause } : {}),
+      disk,
+      left: disk === 'gone' ? [] : [{ repository: repo, command: leftCommands(repo).remove }],
+    },
+    ...(step === 'begin' || step === 'license'
+      ? { next: { key: 'next.license', run: 'rdc subscription status' } }
+      : {}),
+  });
 }
 
-/** The steps outside the machine. The app stops before each one, waits for its mark and goes on at the next start. */
-async function installerSteps(
-  { composed }: InstallPlan,
-  target: RepoTarget,
-  deps: InstallDeps
-): Promise<void> {
-  for (const { installer, mark } of composed.installerSteps) {
-    await deps.installerSteps[installer](target);
-    await deps.machine.leaveMark(target, mark);
-    await deps.machine.start(target);
-  }
+/** An app that the engine does not call closed gets the hold once more, and without a plain yes the person is told to stop it. */
+async function assertHeld(target: RepoTarget, { engine }: InstallDeps): Promise<void> {
+  const isHeld = await engine.routeHold(target, 'set').then(
+    ({ held }) => held,
+    () => false
+  );
+  if (isHeld) return;
+  throw new BlueprintRefusal('HOLD_UNSURE', say('failed.unheld'), {
+    as: 'INFRA_FAILED',
+    next: { key: 'next.stop', run: `rdc repo down ${target.repo}` },
+  });
 }
 
-/** The kept folders of an app, by their names in `data/`. */
-const keptFolders = ({ app }: InstallPlan): string[] => [
-  ...new Set(
-    app.blueprint.blocks.flatMap((block) => {
-      if (block.use === 'postgresql' || block.use === 'mariadb' || block.use === 'redis') {
-        return [block.id];
-      }
-      return 'kept' in block ? (block.kept ?? []).map((kept) => kept.folder) : [];
-    })
-  ),
-];
-
+/** The end of a job that runs well, or that nobody waits for any more. */
 function resultOf(
   { app, composed, sizeGb }: InstallPlan,
-  { machine, repo }: RepoTarget,
-  reach: InstallRequest['reach']
+  { machine, repo, reach }: InstallRequest,
+  end: Exclude<InstallEnd, { kind: 'failed' }>
 ): InstallResult {
   const { firstAdmin } = composed;
+  const isPublic = reach === undefined || reach === 'public';
   return {
     app: app.slug,
     repository: repo,
@@ -194,45 +232,18 @@ function resultOf(
         }
       : {}),
     ...(reach ? { reach } : {}),
-    ...(reach === undefined || reach === 'public' ? { next: `rdc blueprint publish ${repo}` } : {}),
+    ...(isPublic ? { next: `rdc blueprint publish ${repo}` } : {}),
+    ...(end.kind === 'running'
+      ? { running: { job: end.job, command: `rdc job wait ${end.job}` } }
+      : {}),
+    ...(end.kind === 'installed' && end.unownedUnits > 0 ? { unownedUnits: end.unownedUnits } : {}),
   };
-}
-
-/** Everything from the first record on. `made` and `at` tell an undo what there is and where it stopped. */
-async function runSteps(
-  plan: InstallPlan,
-  request: InstallRequest,
-  deps: InstallDeps,
-  run: { made: Made; enter: (step: InstallStep) => void }
-): Promise<RepoTarget> {
-  const { machine } = deps;
-  const { made, enter } = run;
-  enter('create');
-  await machine.create(
-    { machine: request.machine, repo: request.repo, sizeGb: plan.sizeGb },
-    (target) => {
-      made.repo = target;
-    }
-  );
-  const target = made.repo;
-  if (!target) throw new Error('The repository was made without a record.');
-  enter('files');
-  await machine.applyFiles(target, plan.files);
-  enter('settings');
-  if (plan.settings !== '') await machine.writeSettings(target, plan.settings);
-  enter('start');
-  await startHeld(target, deps);
-  enter('steps');
-  await installerSteps(plan, target, deps);
-  enter('test');
-  await testStart({ target, programs: plan.programs, folders: keptFolders(plan), made }, deps);
-  return target;
 }
 
 /**
  * Installs an app and leaves it running and private.
  *
- * `app` is a word of `offeredWords()`, or a package read with `readPackages`. A failure throws a `BlueprintRefusal` whose `data.left` names what could not be removed; it is empty when nothing is left.
+ * `app` is a word of `offeredWords()`, or a package read with `readPackages`. A failure throws a `BlueprintRefusal` whose `data.left` names what can still be on the machine; it is empty when nothing is left. A result with `running` means that the job goes on without this command.
  */
 export async function installBlueprint(
   app: string | CatalogueEntry,
@@ -240,24 +251,19 @@ export async function installBlueprint(
   given?: InstallDeps
 ): Promise<InstallResult> {
   const deps = given ?? (await import('./install-live.js')).liveInstallDeps();
-  const plan = planInstall(typeof app === 'string' ? offeredApp(app) : app, request, deps);
+  const plan = planInstall(typeof app === 'string' ? offeredApp(app) : app, request);
   request.onStep?.('preflight');
   await preflight(plan, request, deps);
-
-  const made: Made = {};
-  let at: InstallStep = 'create';
-  const enter = (step: InstallStep) => {
-    at = step;
-    request.onStep?.(step);
-  };
-  let target: RepoTarget;
+  request.onStep?.('install');
+  const { machine, repo } = request;
+  const { sizeGb, text, settings } = plan;
+  let end: InstallEnd;
   try {
-    target = await runSteps(plan, request, deps, { made, enter });
+    end = await deps.machine.install({ machine, repo, sizeGb, plan: text, settings });
   } catch (error) {
-    const left = await undoInstall(plan.app.blueprint.undo, made, deps.machine);
-    throw stepFailure(at, error, undoSentences(left), { left });
+    end = { kind: 'failed', code: NO_JOB, disk: 'gone', cause: causeCode(error) };
   }
-  // The app runs and is tested, so a backup plan that could not be renewed takes nothing back.
-  await deps.machine.settle(target).catch(() => undefined);
-  return resultOf(plan, target, request.reach);
+  if (end.kind === 'failed') throw failureOf(end, repo);
+  if (end.kind === 'installed' && !end.held) await assertHeld(end.target, deps);
+  return resultOf(plan, request, end);
 }

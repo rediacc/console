@@ -47,8 +47,6 @@ const NO_RENET =
 export const JOB_EXCEPTIONS: Readonly<Record<string, string>> = {
   'advisory check':
     'one inspect and up to sixteen probe commands per container across every repository named, driven from the operator side, so there is no single machine job (section 24)',
-  'blueprint install':
-    'a chain of jobs (create, files, starts, a test copy) in which each step decides on the next and a failure takes all of it back, so there is no single machine job (section 24)',
   'blueprint publish':
     'orders the certificate, starts the app and lifts the hold only once it is healthy, so each answer is awaited (section 24)',
   'repo deleted list':

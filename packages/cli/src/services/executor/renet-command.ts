@@ -116,6 +116,8 @@ export const LONG_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_up_all',
   'repository_fork',
   'repository_create',
+  // Up to an hour of starts, and a copy.
+  'repository_install',
   'repository_resize',
   'repository_expand',
   'repository_trim',
@@ -327,6 +329,7 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_permission_revoke',
   'repository_permission_show',
   'repository_policy_get',
+  'repository_install_status',
   'repository_policy_set',
   'repository_prune',
   'repository_route_reset',

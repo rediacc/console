@@ -208,6 +208,25 @@ describe('install', () => {
     expect(printed()).toContain('stays closed');
   });
 
+  it('says that an install goes on by itself, and how to wait for it', async () => {
+    mocks.format.value = 'table';
+    const running = { job: 'j1-2', command: 'rdc job wait j1-2' };
+    mocks.install.mockResolvedValue({ ...RESULT, running });
+    await install('--answer', 'admin_email=a@example.com');
+    expect(printed()).toContain('The machine goes on by itself');
+    expect(printed()).toContain('rdc job wait j1-2');
+    expect(mocks.success).not.toHaveBeenCalled();
+  });
+
+  it('mentions services of the machine that belong to no app, only when there are any', async () => {
+    mocks.format.value = 'table';
+    await install('--answer', 'admin_email=a@example.com');
+    expect(printed()).not.toContain('belong to no app');
+    mocks.install.mockResolvedValue({ ...RESULT, unownedUnits: 2 });
+    await install('--answer', 'admin_email=a@example.com');
+    expect(printed()).toContain('Services of this machine that belong to no app: 2.');
+  });
+
   it('asks nothing for an app without hidden questions', async () => {
     setTerminal(false);
     await rdc('install', 'uptime-kuma', '--machine', 'm1', '--repo', 'up');

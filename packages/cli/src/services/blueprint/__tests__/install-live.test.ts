@@ -1,7 +1,7 @@
-/** The real calls behind an install: which function runs with which parameters, and that a secret goes over standard input only. */
+/** The real calls behind an install and a publish: which function runs with which parameters. The job of the install itself is in install-whole-way.test.ts. */
 
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
@@ -12,12 +12,9 @@ const mocks = vi.hoisted(() => ({
   exec: vi.fn(),
   release: vi.fn(),
   repos: new Map<string, Record<string, unknown>>(),
-  register: vi.fn(),
-  registerFork: vi.fn(),
-  present: vi.fn(),
-  license: vi.fn(),
+  dns: vi.fn(),
   status: vi.fn(),
-  functions: ['repository_route_hold', 'repository_writes'],
+  functions: ['repository_route_hold'],
   networkId: vi.fn(),
   output: { isQuiet: vi.fn(() => false), setQuiet: vi.fn(), getWarnings: () => mocks.warnings },
   warnings: [] as string[],
@@ -38,20 +35,14 @@ vi.mock('../../machine/machine-connection.js', () => ({
   },
 }));
 vi.mock('../../machine/machine-status.js', () => ({ fetchMachineStatus: mocks.status }));
-vi.mock('../../account/license-retire.js', () => ({ settleDeletedRepoLicense: mocks.license }));
-vi.mock('../../repo/repo-mount-check.js', () => ({ probeRepoPresent: mocks.present }));
 vi.mock('../../../commands/repo-create-delete.js', () => ({
-  registerNewRepo: mocks.register,
   knownRepoKeys: async () => [...mocks.repos.keys()],
 }));
-vi.mock('../../../commands/repo-fork-registration.js', () => ({
-  registerFork: mocks.registerFork,
-}));
+vi.mock('../../../commands/repo-batch-utils.js', () => ({ ensureDns: mocks.dns }));
 vi.mock('../../config/config-resources.js', () => ({
   configService: {
     getRepository: async (ref: string) => mocks.repos.get(ref),
     getLiveGrand: async (name: string) => mocks.repos.get(name),
-    removeRepository: async (ref: string) => void mocks.repos.delete(ref),
     getLocalConfig: async () => ({ machines: { m1: { ip: '192.0.2.1', user: 'root' } } }),
     getCurrent: async () => ({
       resources: {
@@ -67,7 +58,6 @@ import type { RepoTarget } from '../install-types.js';
 
 const GUID = '11111111-1111-4111-8111-111111111111';
 const target: RepoTarget = { machine: 'm1', repo: 'web', guid: GUID };
-const SECRET = "SECRET_X='planted value'\n";
 
 const answer = (stdout: unknown = '') => ({
   success: true,
@@ -94,106 +84,6 @@ beforeEach(() => {
 });
 const { machine, engine } = liveInstallDeps();
 
-describe('the settings file', () => {
-  it('travels on the standard input and on nothing else', async () => {
-    await machine.writeSettings(target, SECRET);
-    const [command, { stdin }] = mocks.exec.mock.calls[0];
-    expect(stdin).toBe(SECRET);
-    expect(command).not.toContain('planted');
-    expect(command).toContain(`/mounts/${GUID}'`);
-    expect(mocks.execute).not.toHaveBeenCalled();
-  });
-
-  it('fails when the machine did not write it', async () => {
-    says('', 3);
-    await expect(machine.writeSettings(target, SECRET)).rejects.toThrow();
-    await machine.writeSettings(target, SECRET).catch((error) => {
-      expect(String(error)).not.toContain('planted');
-    });
-  });
-});
-
-describe('create and remove', () => {
-  it('hands the record over before the machine is reached', async () => {
-    mocks.register.mockResolvedValue({ repositoryGuid: GUID });
-    const order: string[] = [];
-    mocks.execute.mockImplementation(() => {
-      order.push('machine');
-      return answer();
-    });
-    await machine.create({ machine: 'm1', repo: 'web', sizeGb: 10 }, (made) => {
-      order.push(made.guid);
-    });
-    expect(order).toEqual([GUID, 'machine']);
-    expect(calls()[0]).toMatchObject({
-      functionName: 'repository_create',
-      params: { repository: 'web', size: '10G', guid: GUID },
-    });
-  });
-
-  it('claims no record another request has made', async () => {
-    mocks.register.mockResolvedValue({ repositoryGuid: GUID, reattached: true });
-    const onMade = vi.fn();
-    await expect(
-      machine.create({ machine: 'm1', repo: 'web', sizeGb: 10 }, onMade)
-    ).rejects.toThrow();
-    expect(onMade).not.toHaveBeenCalled();
-    expect(mocks.execute).not.toHaveBeenCalled();
-  });
-
-  it('removes data, licence and record', async () => {
-    mocks.repos.set('web', { repositoryGuid: GUID });
-    await machine.remove(target);
-    expect(calls()[0]).toMatchObject({
-      functionName: 'repository_delete',
-      params: { repository: 'web' },
-    });
-    expect(mocks.license).toHaveBeenCalledWith('web', GUID);
-    expect(mocks.repos.has('web')).toBe(false);
-  });
-
-  it('never removes a repository of that name with another GUID', async () => {
-    mocks.repos.set('web', { repositoryGuid: 'older' });
-    await expect(machine.remove(target)).rejects.toThrow();
-    expect(mocks.execute).not.toHaveBeenCalled();
-    expect(mocks.repos.has('web')).toBe(true);
-  });
-
-  it.each([
-    [false, false],
-    [true, true],
-    [undefined, true],
-  ])('after a failed removal and data there: %s, keeps the record: %s', async (there, kept) => {
-    mocks.repos.set('web', { repositoryGuid: GUID });
-    mocks.execute.mockResolvedValue({ ...answer(), success: false, exitCode: 1 });
-    mocks.present.mockResolvedValue(there);
-    await machine.remove(target).catch(() => undefined);
-    // The record has the only key of the data.
-    expect(mocks.repos.has('web')).toBe(kept);
-  });
-
-  it('makes the copy as a fork that is not started', async () => {
-    mocks.repos.set('web', { repositoryGuid: GUID });
-    mocks.registerFork.mockResolvedValue({ repositoryGuid: 'copy-guid', networkId: 7 });
-    const onMade = vi.fn();
-    const copy = await machine.copy(target, 'install-test', onMade);
-    expect(copy).toEqual({
-      machine: 'm1',
-      repo: 'web:install-test',
-      guid: 'copy-guid',
-      grand: GUID,
-    });
-    expect(onMade).toHaveBeenCalledWith(copy);
-    expect(calls()[0]).toMatchObject({
-      functionName: 'repository_fork',
-      params: { repository: 'web', tag: 'copy-guid', network_id: 7 },
-    });
-    expect(calls()[0].params).not.toHaveProperty('up');
-    await machine.start(copy);
-    expect(calls()[1].params).toEqual({ repository: 'web:install-test', mount: true, grand: GUID });
-  });
-});
-
 describe('every machine call', () => {
   it('captures the output, shows no step and waits for the end', async () => {
     await machine.start(target);
@@ -217,12 +107,17 @@ describe('every machine call', () => {
     }
   });
 
+  it('is a probe, so its output never becomes the answer of a served command', async () => {
+    await machine.start(target);
+    await machine.applyFiles(target, { Rediaccfile: 'x' });
+    expect(calls().map((options) => options.probe)).toEqual([true, true]);
+  });
+
   it('keeps the words of the services it uses out of the output', async () => {
-    mocks.repos.set('web', { repositoryGuid: GUID });
-    mocks.license.mockImplementation(() => {
+    mocks.dns.mockImplementation(() => {
       mocks.warnings.push('planted');
     });
-    await machine.remove(target);
+    await machine.makeDns(target);
     expect(mocks.warnings).toEqual([]);
     expect(mocks.output.setQuiet.mock.calls).toEqual([[true], [false]]);
   });
@@ -292,60 +187,22 @@ describe('what is read of a machine', () => {
     expect(calls()[0].probe).toBe(true);
   });
 
-  it('takes the health of each program from its container', async () => {
-    const container = (service: string, repo: string, more: object) => ({
-      labels: { 'rediacc.repo_name': repo, 'com.docker.compose.service': service },
-      state: 'running',
-      status: 'Up 1 minute',
-      ...more,
-    });
-    mocks.status.mockResolvedValue({
-      containers: {
-        containers: [
-          container('db', 'web', { health: { status: 'healthy', failing_streak: 0 } }),
-          container('app', 'web', { status: 'Up 1 minute (unhealthy)' }),
-          container('cache', 'web', { status: 'Up 1 minute (health: starting)' }),
-          container('worker', 'web', {}),
-          container('cron', 'web', { state: 'exited' }),
-          container('loop', 'web', { state: 'restarting' }),
-          container('app', 'web:other', {}),
-        ],
-      },
-    });
-    const states = await machine.programs(target);
-    expect(Object.fromEntries(states.map(({ service, state }) => [service, state]))).toEqual({
-      db: 'healthy',
-      app: 'unhealthy',
-      cache: 'starting',
-      worker: 'running',
-      cron: 'stopped',
-      loop: 'starting',
-    });
-  });
-
-  it('counts the kept files and reads the record', async () => {
-    says('settings\tabc\nfolder\thtml\t12\nfolder\tdb\t0\nend\n');
-    expect(await machine.kept(target, ['html', 'db'])).toEqual({
-      settings: 'abc',
-      folders: { html: 12, db: 0 },
-    });
+  it('reads the record', async () => {
     const text = Buffer.from('{"app":"x"}').toString('base64');
     mocks.execute.mockResolvedValue(answer(`noise\nRDC_CAT_B64:${text}\n`));
     expect(await machine.readFile(target, 'blueprint.json')).toBe('{"app":"x"}');
   });
 });
 
-describe('the scripts, run by a real shell', () => {
+describe('the script, run by a real shell', () => {
   let dir: string;
   beforeEach(() => {
     dir = mkdtempSync(path.join(tmpdir(), 'install-live-'));
     // Stands for the root rights of the machine.
     writeFileSync(path.join(dir, 'sudo'), '#!/bin/sh\nshift\nexec "$@"\n', { mode: 0o755 });
     mocks.exec.mockImplementation(
-      (command: string, options: { stdin?: string; onStdout?: (data: Buffer) => void }) => {
-        const here = command.replaceAll(/'[^']*\/mounts\/[^']*'/g, `'${dir}'`);
-        const run = spawnSync('sh', ['-c', here.replace(WK_DATASTORE_PATH, dir)], {
-          input: options.stdin,
+      (command: string, options: { onStdout?: (data: Buffer) => void }) => {
+        const run = spawnSync('sh', ['-c', command.replace(WK_DATASTORE_PATH, dir)], {
           env: { ...process.env, PATH: `${dir}:${process.env.PATH}` },
         });
         options.onStdout?.(run.stdout);
@@ -361,35 +218,22 @@ describe('the scripts, run by a real shell', () => {
     expect(facts.memoryBytes).toBeGreaterThan(1e6);
     expect(facts.diskBytes).toBeGreaterThan(1e6);
   });
-
-  it('writes the settings, leaves a mark and counts what is kept', async () => {
-    writeFileSync(path.join(dir, 'docker-compose.yml'), '');
-    mkdirSync(path.join(dir, 'data/.steps'), { recursive: true });
-    mkdirSync(path.join(dir, 'data/html'));
-    writeFileSync(path.join(dir, 'data/html/a b'), '');
-    writeFileSync(path.join(dir, 'data/html/two\nlines'), '');
-    await machine.writeSettings(target, SECRET);
-    await machine.leaveMark(target, 'data/.steps/certificate');
-    expect(readFileSync(path.join(dir, '.env'), 'utf8')).toBe(SECRET);
-    expect(existsSync(path.join(dir, 'data/.steps/certificate'))).toBe(true);
-    const kept = await machine.kept(target, ['html', 'none']);
-    expect(kept.folders).toEqual({ html: 2, none: 0 });
-    expect(kept.settings).toMatch(/^[0-9a-f]{64}$/);
-  });
 });
 
 describe('the engine', () => {
-  it('is ready only when rdc and the machine know both calls', async () => {
-    const both = ['repository_route_hold', 'repository_writes'];
-    says(JSON.stringify({ version: 'dev', functions: ['setup', ...both] }));
+  it('is ready only when rdc and the machine know the install and the hold', async () => {
+    const needed = ['repository_route_hold', 'repository_install', 'repository_install_status'];
+    says(JSON.stringify({ version: 'dev', functions: ['setup', ...needed] }));
     expect(await engine.ready('m1')).toBe(true);
-    says(JSON.stringify({ version: 'dev', functions: ['setup', both[0]] }));
-    expect(await engine.ready('m1')).toBe(false);
-    mocks.functions = [both[0]];
+    for (const missing of needed) {
+      says(JSON.stringify({ functions: needed.filter((name) => name !== missing) }));
+      expect(await engine.ready('m1')).toBe(false);
+    }
+    mocks.functions = [];
     mocks.exec.mockClear();
     expect(await engine.ready('m1')).toBe(false);
     expect(mocks.exec).not.toHaveBeenCalled();
-    mocks.functions = both;
+    mocks.functions = ['repository_route_hold'];
   });
 
   it('asks for the hold and takes only a plain yes or no', async () => {
@@ -414,17 +258,5 @@ describe('the engine', () => {
     }
     mocks.execute.mockResolvedValue(answer({ held: 'yes' }));
     await expect(engine.routeHold(target, 'status')).rejects.toThrow();
-  });
-
-  it('asks for the writes and refuses an answer that is not whole', async () => {
-    const writes = [{ service: 'app', path: '/srv/x', change: 'added' }];
-    mocks.execute.mockResolvedValue(answer({ complete: true, writes }));
-    expect(await engine.writesOutside(target, { app: ['/data', '/conf'] })).toEqual(writes);
-    expect(calls()[0].params).toEqual({
-      repository: 'web',
-      kept: JSON.stringify({ app: ['/data', '/conf'] }),
-    });
-    mocks.execute.mockResolvedValue(answer({ complete: false, writes: [] }));
-    await expect(engine.writesOutside(target, {})).rejects.toThrow();
   });
 });

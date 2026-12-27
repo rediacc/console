@@ -1,19 +1,11 @@
 /** The settings file `.env`: a value reads the same in docker compose and in a shell, or it is refused. */
 
 import { spawnSync } from 'node:child_process';
-import {
-  chmodSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  symlinkSync,
-  writeFileSync,
-} from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { SETTINGS_SCRIPT, settingsText } from '../env-file.js';
+import { settingsText } from '../env-file.js';
 
 const SAFE = [
   'plain',
@@ -139,37 +131,5 @@ describe('the encoding', () => {
 
   it('is a line the check of the Rediaccfile finds', () => {
     expect(settingsText([entry("it's")])).toMatch(/^SECRET_MAIL_PASSWORD=.+\n$/);
-  });
-});
-
-describe('the script that writes the file on the machine', () => {
-  const run = (dir: string, input: string) =>
-    spawnSync('sh', ['-c', SETTINGS_SCRIPT, 'sh', dir], { input, encoding: 'utf8' });
-
-  it('writes the text with mode 0600 and prints nothing', () => {
-    const dir = folder();
-    writeFileSync(path.join(dir, 'docker-compose.yml'), '');
-    const result = run(dir, settingsText([entry('planted value')]));
-    expect([result.status, result.stdout, result.stderr]).toEqual([0, '', '']);
-    expect(readFileSync(path.join(dir, '.env'), 'utf8')).toBe(
-      "SECRET_MAIL_PASSWORD='planted value'\n"
-    );
-    expect(statSync(path.join(dir, '.env')).mode & 0o777).toBe(0o600);
-  });
-
-  it('leaves a file that is already there as it is', () => {
-    const dir = folder();
-    writeFileSync(path.join(dir, 'docker-compose.yml'), '');
-    writeFileSync(path.join(dir, '.env'), 'PASSWORD_DB=1\n');
-    chmodSync(path.join(dir, '.env'), 0o600);
-    expect(run(dir, 'SECRET_X=1\n').status).not.toBe(0);
-    expect(readFileSync(path.join(dir, '.env'), 'utf8')).toBe('PASSWORD_DB=1\n');
-  });
-
-  it('does not follow a link', () => {
-    const dir = folder();
-    writeFileSync(path.join(dir, 'docker-compose.yml'), '');
-    symlinkSync(path.join(dir, 'elsewhere'), path.join(dir, '.env'));
-    expect(run(dir, 'SECRET_X=1\n').status).not.toBe(0);
   });
 });

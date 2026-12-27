@@ -163,6 +163,10 @@ const DEFINITIONS: StepDefinition[] = [
     () => import('../../commands/repo-create-delete.js')
   ),
   boundStep(
+    { name: 'settleInstall', on: 'failure', params: ['repo', 'guid'] },
+    () => import('../blueprint/install-settle.js')
+  ),
+  boundStep(
     { name: 'rollbackFork', on: 'failure', params: ['repo', 'machine', 'guid'] },
     () => import('../../commands/repo-fork.js')
   ),

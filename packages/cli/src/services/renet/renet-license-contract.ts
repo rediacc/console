@@ -149,12 +149,19 @@ const TAG_TARGETED_PROVISIONING_FUNCTIONS: ReadonlySet<string> = new Set([
  * `repository_commit_meta` that is an EXISTING repo. See its comment.
  */
 export function isRepoProvisioningFunction(functionName: string): boolean {
+  // By name until the generated tier map has it, with the tier `create` like the others (../repo/deleted-contract.ts).
+  if (makesTestCopy(functionName)) return true;
   return (
     functionName.startsWith(REPO_LICENSE_FUNCTION_PREFIX) &&
     getRenetFunctionLicenseTier(functionName) === 'create' &&
     !METADATA_ONLY_CREATE_TIER_FUNCTIONS.has(functionName)
   );
 }
+
+/** The one verb that makes an app and a copy of it in the same job, so it needs a license for each. The copy is named by `params.copy_guid`. */
+const INSTALL_FUNCTION = 'repository_install';
+
+export const makesTestCopy = (functionName: string): boolean => functionName === INSTALL_FUNCTION;
 
 /** The chunk-store read verbs: restore, restore of one path, and browse of a stored snapshot. */
 const RESTORE_LICENSE_FUNCTIONS: ReadonlySet<string> = new Set([

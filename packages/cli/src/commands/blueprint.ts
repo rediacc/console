@@ -143,8 +143,11 @@ function printInstalled(result: InstallResult): void {
     outputService.print(result, format);
     return;
   }
-  const { app, repository, firstAdmin, next, reach } = result;
-  outputService.success(say('done.ready', { app, repo: repository }));
+  const { app, repository, firstAdmin, next, reach, running, unownedUnits } = result;
+  if (running) {
+    outputService.report(say('done.running', { app, repo: repository }));
+    outputService.report(say('done.follow', { command: running.command }));
+  } else outputService.success(say('done.ready', { app, repo: repository }));
   if (firstAdmin) {
     const { user, file, line, command } = firstAdmin;
     outputService.report(say('done.admin', { user, file, line }));
@@ -152,6 +155,7 @@ function printInstalled(result: InstallResult): void {
   }
   if (next) outputService.report(say('done.publish', { command: next }));
   else if (reach && reach !== 'public') outputService.report(say(NOT_PUBLIC[reach]));
+  if (unownedUnits) outputService.report(say('done.unowned', { count: unownedUnits }));
 }
 
 async function runInstall(word: string, options: InstallOptions): Promise<void> {

@@ -70,6 +70,9 @@ const boundProblemLine = (msg: string): string => boundLine(msg, PROBLEM_LINE_MA
 
 const isProblem = ({ level }: RenetEvent): boolean => level === 'error' || level === 'warning';
 
+/** An answer of the engine to the client: a line of JSON that begins with its code. It comes at the level `info`, and cut it says nothing. */
+const isCoded = (msg: string): boolean => /^\{"code":"\w+"/.test(msg);
+
 /**
  * A failed job's stderr: the tail of log lines of any level, led by the error and warning lines the tail no longer
  * holds (at most {@link TAIL_MAX_LINES} of them), so a problem logged more than {@link TAIL_MAX_LINES} lines before the
@@ -90,7 +93,9 @@ export function failedJobStderr(stderr: string, tail: string): string {
 function rememberLogLine(tailLines: string[], event: RenetEvent): void {
   if (event.type !== 'log' || !event.msg) return;
   tailLines.push(
-    isProblem(event) ? boundProblemLine(event.msg) : boundLine(event.msg, TAIL_MAX_LINE_CHARS)
+    isProblem(event) || isCoded(event.msg)
+      ? boundProblemLine(event.msg)
+      : boundLine(event.msg, TAIL_MAX_LINE_CHARS)
   );
   if (tailLines.length > TAIL_MAX_LINES) tailLines.shift();
 }

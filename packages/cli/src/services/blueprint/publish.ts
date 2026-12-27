@@ -17,7 +17,7 @@ import {
 } from './install-plan.js';
 import { BlueprintRefusal, causeCode, NOT_PUBLIC, say } from './install-texts.js';
 import type { InstallDeps, RepoTarget } from './install-types.js';
-import { startLimitSeconds, waitFor } from './test-start.js';
+import { startLimitSeconds, waitFor } from './wait.js';
 
 export interface PublishResult {
   repository: string;

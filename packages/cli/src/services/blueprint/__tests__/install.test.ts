@@ -1,7 +1,7 @@
 /**
- * The install of an app package, its test start, the undo and the publish.
+ * The install of an app package and the publish.
  *
- * The machine is a small world in memory: repositories, records of the config, route holds and files. A failure can be planted at every call, and afterwards the world shows what is left.
+ * The machine is a small world in memory: repositories, records of the config, route holds and files. The install is one call to it, whose end a test chooses; what happens on the way to that end is in install-live.test.ts.
  */
 
 import { readFileSync } from 'node:fs';
@@ -17,19 +17,19 @@ import { installBlueprint } from '../install.js';
 import type {
   BlueprintEngine,
   InstallDeps,
+  InstallEnd,
   InstallMachine,
+  InstallOrder,
   InstallRequest,
-  RepoTarget,
 } from '../install-types.js';
 import { publishBlueprint } from '../publish.js';
-import { COPY_TAG } from '../test-start.js';
 
 const GIB = 1024 ** 3;
 const SECRET = "pl'anted $ecret";
 const PASSWORD = 'planted-password-of-the-admin';
 const NOISE = `the program said ${PASSWORD} and ${SECRET}`;
 
-/** WordPress with one hidden question and one step outside the machine. */
+/** WordPress with one hidden question. */
 function source(change: Partial<BlueprintSource> = {}): BlueprintSource {
   const file = path.resolve(import.meta.dirname, '../../../../blueprints/wordpress/blueprint.json');
   const base = JSON.parse(readFileSync(file, 'utf8')) as BlueprintSource;
@@ -44,7 +44,6 @@ function source(change: Partial<BlueprintSource> = {}): BlueprintSource {
         ? { ...block, env: { ...block.env, MAIL_PASSWORD: '{{ask:mail_password}}' } }
         : block
     ),
-    steps: [...(base.steps ?? []), { id: 'certificate', installer: 'certificate' }],
     testedOn: { version: '5.0.0', date: '2026-12-27' },
     ...change,
   };
@@ -69,24 +68,16 @@ class World {
   certificates: string[] = [];
   /** The call that fails, with the raw output of a program in its error. */
   failAt?: string;
-  /** Further calls that fail. */
-  alsoFail = new Set<string>();
-  sick = new Set<string>();
-  writes: { service: string; path: string }[] = [];
-  keptAfterRestart = 3;
+  /** The end of the job; without one it goes well. */
+  end?: InstallEnd;
+  /** The engine says that no hold stands. */
+  isOpen?: boolean;
+  orders: InstallOrder[] = [];
   time = 0;
-  names = 0;
 
   private at(call: string) {
     this.calls.push(call);
-    if (this.failAt === call || this.alsoFail.has(call)) throw new Error(NOISE);
-  }
-
-  private make(repo: string, machine: string, grand?: string): RepoTarget {
-    this.names += 1;
-    const guid = `guid-${this.names}`;
-    this.records.set(repo, guid);
-    return { machine, repo, guid, ...(grand ? { grand } : {}) };
+    if (this.failAt === call) throw new Error(NOISE);
   }
 
   /** A route comes with every start that no hold stands against. */
@@ -109,70 +100,35 @@ class World {
       this.at('facts');
       return { memoryBytes: 8 * GIB, diskBytes: 100 * GIB, listeners: [] };
     }),
-    create: soon(({ machine, repo }, onMade) => {
-      if (this.records.has(repo)) throw new Error('taken');
-      onMade(this.make(repo, machine));
-      this.at('create:registered');
-      this.repos.set(repo, { files: new Map(), running: false, ups: 0 });
-      this.at('create');
+    install: soon((order): InstallEnd => {
+      this.at('install');
+      this.orders.push(order);
+      if (this.end) return this.end;
+      const { machine, repo, plan, settings } = order;
+      const files = new Map<string, string>(Object.entries(JSON.parse(plan).files));
+      if (settings !== '') files.set('.env', settings);
+      this.records.set(repo, 'guid-1');
+      this.repos.set(repo, { files, running: true, ups: 3 });
+      if (!this.isOpen) this.holds.add(repo);
+      this.route(repo);
+      const target = { machine, repo, guid: 'guid-1' };
+      return { kind: 'installed', target, held: !this.isOpen, unownedUnits: 0 };
     }),
     applyFiles: soon(({ repo }, files) => {
       this.at('files');
       for (const [name, text] of Object.entries(files)) this.stateOf(repo).files.set(name, text);
-    }),
-    writeSettings: soon(({ repo }, text) => {
-      this.at('settings');
-      this.stateOf(repo).files.set('.env', text);
     }),
     start: soon(({ repo }) => {
       const state = this.stateOf(repo);
       state.ups += 1;
       state.running = true;
       this.route(repo);
-      this.at(repo.includes(':') ? 'start:copy' : `start:${state.ups}`);
-    }),
-    stop: soon(({ repo }) => {
-      this.at('stop');
-      this.stateOf(repo).running = false;
+      this.at(`start:${state.ups}`);
     }),
     health: soon(({ repo }) => {
       this.at('health');
-      return this.sick.has(repo) || !this.stateOf(repo).running ? 'wait' : 'green';
+      return this.stateOf(repo).running ? 'green' : 'wait';
     }),
-    programs: soon(({ repo }) => {
-      this.at('programs');
-      const sick = this.sick.has(repo);
-      return [
-        { service: 'db', state: 'healthy' },
-        { service: 'app', state: sick ? 'unhealthy' : 'healthy' },
-        // The engine holds the timers of a fork back.
-        { service: 'cron', state: 'stopped' },
-      ];
-    }),
-    kept: soon(({ repo }) => {
-      this.at('kept');
-      const count = this.stateOf(repo).ups > 2 ? this.keptAfterRestart : 3;
-      return { settings: 'digest', folders: { db: 3, html: count } };
-    }),
-    copy: soon((target, tag, onMade) => {
-      const copy = this.make(`${target.repo}:${tag}`, target.machine, target.guid);
-      onMade(copy);
-      this.at('copy:registered');
-      this.repos.set(copy.repo, { files: new Map(), running: false, ups: 0 });
-      if (this.holds.has(target.repo)) this.holds.add(copy.repo);
-      this.at('copy');
-      return copy;
-    }),
-    remove: soon(({ repo, guid }) => {
-      if (this.records.get(repo) !== guid) throw new Error('not the repository of this run');
-      this.at(repo.includes(':') ? 'remove:copy' : 'remove');
-      this.repos.delete(repo);
-      this.holds.delete(repo);
-      this.routes.delete(repo);
-      this.records.delete(repo);
-    }),
-    leaveMark: soon(() => this.at('mark')),
-    settle: soon(() => this.at('settle')),
     find: soon((repo) => {
       const guid = this.records.get(repo);
       return guid ? { machine: 'server-1', repo, guid } : undefined;
@@ -195,16 +151,11 @@ class World {
       this.route(repo);
       return { held: this.holds.has(repo) };
     }),
-    writesOutside: soon(() => {
-      this.at('writes');
-      return this.writes.map((write) => ({ ...write, change: 'added' as const }));
-    }),
   };
 
   deps: InstallDeps = {
     machine: this.machine,
     engine: this.engine,
-    installerSteps: { certificate: soon(() => this.at('installer')) },
     clock: {
       now: () => this.time,
       sleep: soon((ms) => {
@@ -245,43 +196,40 @@ interface Refusal {
   message: string;
   details?: string[];
   data?: Record<string, unknown>;
+  next?: string;
 }
 async function refusalOf(run: Promise<unknown>): Promise<Refusal> {
   try {
     await run;
   } catch (error) {
-    const { code, message, details, next, data } = error as Refusal & { next?: unknown };
+    const { code, message, details, next, data } = error as Omit<Refusal, 'next'> & {
+      next?: unknown;
+    };
     // Everything a person, a log or a model could read of it.
     const all = JSON.stringify({ code, message, details, next, data, text: String(error) });
     for (const planted of [SECRET, PASSWORD, 'the program said', 'sha256:', 'services:']) {
       expect(all).not.toContain(planted);
     }
-    return { code, message, details, data };
+    return { code, message, details, data, next: JSON.stringify(next ?? null) };
   }
   throw new Error('nothing was refused');
 }
 
 describe('an install that goes well', () => {
-  it('goes through the steps in their order and starts nothing before the hold', async () => {
+  it('looks at the machine first and then gives it one job', async () => {
     await install();
-    const order = ['facts', 'create', 'files', 'settings', 'hold:set', 'start:1'];
-    expect(world.calls.filter((call) => order.includes(call))).toEqual(order);
-    expect(world.calls.indexOf('installer')).toBeGreaterThan(world.calls.indexOf('start:1'));
-    expect(world.calls.indexOf('writes')).toBeGreaterThan(world.calls.indexOf('installer'));
-  });
-
-  it('leaves the app running, held and without a route, and the copy gone', async () => {
-    await install();
+    expect(world.calls).toEqual(['facts', 'install']);
+    expect(world.orders).toHaveLength(1);
+    expect(world.orders[0]).toMatchObject({ machine: 'server-1', repo: 'web', sizeGb: 5 });
     expect(world.left).toEqual({ repos: ['web'], records: ['web'], holds: ['web'], routes: [] });
-    expect(world.repos.get('web')?.running).toBe(true);
   });
 
-  it('writes the secret into the settings file and nowhere else', async () => {
+  it('keeps the secret apart from the plan', async () => {
     await install();
-    const files = world.repos.get('web')?.files ?? new Map<string, string>();
-    expect(files.get('.env')).toBe(`SECRET_MAIL_PASSWORD="pl'anted \\$ecret"\n`);
-    files.delete('.env');
-    expect(JSON.stringify([...files])).not.toContain('anted');
+    const [{ plan, settings }] = world.orders;
+    expect(settings).toBe(`SECRET_MAIL_PASSWORD="pl'anted \\$ecret"\n`);
+    expect(plan).not.toContain('anted');
+    expect(Object.keys(JSON.parse(plan).files)).not.toContain('.env');
   });
 
   it('says where the first password is, and never the password', async () => {
@@ -314,187 +262,133 @@ describe('an install that goes well', () => {
     }
   );
 
-  it('tells the steps by fixed names only', async () => {
+  it('tells what it does by fixed names only', async () => {
     const steps: string[] = [];
-    await installBlueprint(
-      packageOf(),
-      request({ onStep: (step) => steps.push(step) }),
-      world.deps
-    );
-    expect(steps).toEqual(['preflight', 'create', 'files', 'settings', 'start', 'steps', 'test']);
+    await install({ onStep: (step) => steps.push(step) });
+    expect(steps).toEqual(['preflight', 'install']);
   });
 
-  it('never has two calls at once, since each keeps the output quiet for its own time', async () => {
-    let open = 0;
-    let most = 0;
-    const counted = Object.entries(world.machine).map(([name, method]) => [
-      name,
-      async (...args: unknown[]) => {
-        open += 1;
-        most = Math.max(most, open);
-        try {
-          return await (method as (...values: unknown[]) => Promise<unknown>)(...args);
-        } finally {
-          open -= 1;
-        }
-      },
-    ]);
-    world.deps.machine = Object.fromEntries(counted) as InstallMachine;
-    await install();
-    expect(most).toBe(1);
+  it('hands on that the machine has services of no app, and is no failure for it', async () => {
+    const target = { machine: 'server-1', repo: 'web', guid: 'guid-1' };
+    world.end = { kind: 'installed', target, held: true, unownedUnits: 2 };
+    await expect(install()).resolves.toMatchObject({ public: false, unownedUnits: 2 });
   });
 
-  it('keeps the app when only the backup plan could not be renewed afterwards', async () => {
-    world.failAt = 'settle';
-    await expect(install()).resolves.toMatchObject({ repository: 'web' });
-    expect(world.left.repos).toEqual(['web']);
+  it('that nobody waits for any more names the job and the command that waits for it', async () => {
+    world.end = { kind: 'running', job: 'j1-2' };
+    await expect(install()).resolves.toMatchObject({
+      public: false,
+      firstAdmin: { user: 'admin' },
+      running: { job: 'j1-2', command: 'rdc job wait j1-2' },
+    });
+    expect(world.calls).toEqual(['facts', 'install']);
+  });
+});
+
+describe('an app that the engine does not call closed', () => {
+  beforeEach(() => {
+    world.isOpen = true;
+  });
+
+  it('is closed once more, and the install goes well', async () => {
+    await expect(install()).resolves.toMatchObject({ public: false });
+    expect(world.left).toMatchObject({ holds: ['web'], routes: [] });
+  });
+
+  it('and does not take the hold is no good install: the person is told to stop it', async () => {
+    const silent: BlueprintEngine['routeHold'][] = [
+      () => Promise.resolve({ held: false }),
+      () => Promise.reject(new Error(NOISE)),
+    ];
+    for (const routeHold of silent) {
+      world = new World();
+      world.isOpen = true;
+      world.engine.routeHold = routeHold;
+      const error = await install().catch((caught: unknown) => caught as Refusal);
+      expect(error).toMatchObject({ code: 'BLUEPRINT_HOLD_UNSURE' });
+      expect(JSON.stringify(error)).toContain('rdc repo down web');
+      expect(JSON.stringify(error)).not.toContain('the program said');
+    }
   });
 });
 
 describe('a failure', () => {
-  /** Every call of a good run that can fail once the repository is being made. */
-  const CALLS = [
-    'create:registered',
-    'create',
-    'files',
-    'settings',
-    'hold:set',
-    'start:1',
-    'installer',
-    'mark',
-    'start:2',
-    'health',
-    'writes',
-    'kept',
-    'copy:registered',
-    'copy',
-    'hold:status',
-    'stop',
-    'start:copy',
-    'programs',
-    'start:3',
+  const CODES = [
+    ['no_job', 'BEGIN'],
+    ['no_answer', 'LOST'],
+    ['cut_off', 'LOST'],
+    ['LICENSE_REQUIRED', 'LICENSE'],
+    ['install_plan_refused', 'PLAN'],
+    ['install_exists', 'CREATE'],
+    ['install_cluster', 'CLUSTER'],
+    ['install_cancelled', 'CANCELLED'],
+    ['install_create_failed', 'CREATE'],
+    ['install_files_failed', 'FILES'],
+    ['install_settings_failed', 'SETTINGS'],
+    ['install_hold_failed', 'START'],
+    ['install_up_failed', 'START'],
+    ['install_health_failed', 'TEST', 'health'],
+    ['install_writes_failed', 'TEST', 'writes'],
+    ['install_copy_failed', 'TEST', 'copy'],
+    ['install_restart_failed', 'TEST', 'restart'],
+    ['install_data_failed', 'TEST', 'data'],
+    ['install_end_failed', 'END'],
+    ['install_of_a_later_engine', 'OTHER'],
+    ['toString', 'OTHER'],
   ] as const;
+  const DISKS = ['gone', 'there', 'unknown'] as const;
 
-  it('knows every call of a good run', async () => {
-    await install();
-    const last = ['facts', 'remove:copy', 'settle'];
-    const seen = world.calls.filter((call) => !last.includes(call));
-    expect(new Set(seen)).toEqual(new Set(CALLS));
-  });
+  it.each(
+    CODES.flatMap(([code, step, check]) => DISKS.map((disk) => ({ code, step, check, disk })))
+  )(
+    '$code with a disk that is $disk says the step and what became of the app',
+    async ({ code, step, check, disk }) => {
+      world.end = { kind: 'failed', code, disk };
+      const refusal = await refusalOf(install());
+      expect(refusal.code).toBe(`BLUEPRINT_${step}_FAILED`);
+      expect(refusal.message).not.toMatch(/commands\.|\{\{/);
+      expect(refusal.data).toMatchObject({
+        step: step.toLowerCase(),
+        disk,
+        ...(check && { check }),
+      });
+      const details = refusal.details?.join(' ') ?? '';
+      const remove = 'rdc repo delete web:latest --archive-config';
+      if (disk === 'gone') {
+        expect(refusal.data?.left).toEqual([]);
+        expect(details).toContain('Everything that was made has been removed again.');
+        expect(details).not.toContain('rdc ');
+      } else {
+        expect(refusal.data?.left).toEqual([{ repository: 'web', command: remove }]);
+        expect(details).toContain(remove);
+        expect(details).toContain('rdc repo status web');
+      }
+    }
+  );
 
-  it.each(CALLS)('at %s leaves no repository, route or record', async (call) => {
-    world.failAt = call;
+  it('names the file on the machine and the code of a call, and nothing that a program said', async () => {
+    const output = '/var/lib/rediacc/installs/x.log';
+    world.end = { kind: 'failed', code: 'no_job', disk: 'gone', cause: 'LICENSE_LIMIT', output };
     const refusal = await refusalOf(install());
-    expect(refusal.code).toMatch(/^BLUEPRINT_[A-Z]+_FAILED$/);
-    expect(refusal.data).toMatchObject({ left: [] });
-    expect(world.left).toEqual(NOTHING);
-  });
-
-  it('of the engine to confirm the hold starts nothing', async () => {
-    const hold = world.engine.routeHold;
-    world.engine.routeHold = async (target, action, hosts) => ({
-      ...(await hold(target, action, hosts)),
-      held: false,
-    });
-    expect((await refusalOf(install())).code).toBe('BLUEPRINT_START_FAILED');
-    expect(world.calls.filter((call) => call.startsWith('start'))).toEqual([]);
-    expect(world.left).toEqual(NOTHING);
+    expect(refusal.data).toMatchObject({ cause: 'LICENSE_LIMIT' });
+    expect(refusal.details?.join(' ')).toContain(output);
   });
 
   it('before anything is made touches nothing', async () => {
     world.failAt = 'facts';
-    await refusalOf(install());
+    expect((await refusalOf(install())).code).toBe('BLUEPRINT_PREFLIGHT_FAILED');
     expect(world.calls).toEqual(['facts']);
     expect(world.left).toEqual(NOTHING);
+    world.failAt = 'install';
+    expect((await refusalOf(install())).code).toBe('BLUEPRINT_BEGIN_FAILED');
   });
 
   it('never touches a repository of the same name that was there before', async () => {
     world.records.set('web', 'older');
-    world.repos.set('web', { files: new Map([['kept', 'yes']]), running: true, ups: 1 });
     const refusal = await refusalOf(install());
     expect(refusal.code).toBe('BLUEPRINT_PREFLIGHT_FAILED');
     expect(world.calls).toEqual(['facts']);
-    expect(world.repos.get('web')?.files.get('kept')).toBe('yes');
-  });
-
-  it('nor one that came between the look and the creation', async () => {
-    world.machine.nameState = soon(() => {
-      world.records.set('web', 'older');
-      world.repos.set('web', { files: new Map(), running: true, ups: 1 });
-      return 'free';
-    });
-    const refusal = await refusalOf(install());
-    expect(refusal.code).toBe('BLUEPRINT_CREATE_FAILED');
-    expect(world.calls).not.toContain('remove');
     expect(world.records.get('web')).toBe('older');
-    expect(world.repos.has('web')).toBe(true);
-  });
-
-  it('of the undo says what is left and the one command that removes it', async () => {
-    world.failAt = 'files';
-    world.alsoFail.add('remove');
-    const refusal = await refusalOf(install());
-    expect(refusal.data).toMatchObject({
-      left: [{ repository: 'web', command: 'rdc repo delete web:latest --archive-config' }],
-    });
-    expect(refusal.details?.join(' ')).toContain('rdc repo delete web:latest --archive-config');
-  });
-
-  it('of the removal of the copy still removes the repository', async () => {
-    world.failAt = 'start:copy';
-    world.alsoFail.add('remove:copy');
-    const refusal = await refusalOf(install());
-    expect(refusal.data).toMatchObject({
-      left: [{ command: `rdc repo delete web:${COPY_TAG} --archive-config` }],
-    });
-    expect(world.left.repos).toEqual([`web:${COPY_TAG}`]);
-  });
-});
-
-describe('the test start', () => {
-  it('stops at an app that does not turn green within its time', async () => {
-    world.sick.add('web');
-    const refusal = await refusalOf(install());
-    expect(refusal.data).toMatchObject({ step: 'test', check: 'health' });
-    // 180 s of the app, 120 s of the database and a minute to spare.
-    expect(world.time).toBeGreaterThanOrEqual(360_000);
-    expect(world.time).toBeLessThan(400_000);
-    expect(world.left).toEqual(NOTHING);
-  });
-
-  it('stops at a copy that does not turn green', async () => {
-    world.sick.add(`web:${COPY_TAG}`);
-    expect((await refusalOf(install())).data).toMatchObject({ check: 'copy' });
-    expect(world.left).toEqual(NOTHING);
-  });
-
-  it('stops when kept data is gone after the restart', async () => {
-    world.keptAfterRestart = 0;
-    expect((await refusalOf(install())).data).toMatchObject({ check: 'data' });
-  });
-
-  it('does not start a copy that no hold stands on', async () => {
-    const hold = world.engine.routeHold;
-    world.engine.routeHold = async (target, action, hosts) =>
-      action === 'status' ? { held: false } : hold(target, action, hosts);
-    expect((await refusalOf(install())).data).toMatchObject({ check: 'copy' });
-    expect(world.calls).not.toContain('start:copy');
-  });
-
-  it('allows /run and the name cache, and nothing beside them', async () => {
-    world.writes = [
-      { service: 'app', path: '/run/apache2.pid' },
-      { service: 'app', path: '/var/cache/nscd/hosts' },
-      { service: 'app', path: '/var' },
-      { service: 'app', path: '/var/www/html' },
-    ];
-    await install();
-    for (const stray of ['/srv/upload', '/runner/x', '/var/cache/nscd2', '/var/www/html2']) {
-      world = new World();
-      world.writes = [{ service: 'app', path: stray }];
-      expect((await refusalOf(install())).data).toMatchObject({ check: 'writes' });
-      expect(world.left).toEqual(NOTHING);
-    }
   });
 });
 
@@ -517,15 +411,18 @@ describe('refused before anything is made', () => {
   it('an undo step or an installer step nobody knows', async () => {
     const undo = packageOf({ undo: ['remove-dns-records', 'remove-repository'] });
     expect((await refused({}, undo)).code).toBe('BLUEPRINT_NOT_SUPPORTED');
-    world.deps.installerSteps = {};
-    expect((await refused()).code).toBe('BLUEPRINT_NOT_SUPPORTED');
+    const steps = packageOf({
+      steps: [...(source().steps ?? []), { id: 'certificate', installer: 'certificate' }],
+    });
+    expect((await refused({}, steps)).code).toBe('BLUEPRINT_NOT_SUPPORTED');
   });
 
-  it('an engine without the hold', async () => {
+  it('an engine without the install, with the command that updates it', async () => {
     world.engine.ready = soon(() => false);
     const refusal = await refused();
     expect(refusal).toMatchObject({ code: 'BLUEPRINT_NOT_SUPPORTED', details: undefined });
     expect(refusal.message).toMatch(/^The engine of the machine cannot keep [^.]*\.$/);
+    expect(refusal.next).toContain('rdc machine setup server-1');
     expect(world.calls).toEqual([]);
   });
 

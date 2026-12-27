@@ -55,6 +55,21 @@ describe('failed job result', () => {
     started_at: '2026-11-06T00:00:00Z',
   } as never;
 
+  it('keeps an answer of the engine readable, however long its line is', () => {
+    const answer = JSON.stringify({
+      code: 'install_up_failed',
+      message: 'x'.repeat(400),
+      left: [],
+    });
+    const collector = createJobOutputCollector();
+    collector.consume(infoLine(answer));
+    collector.consume(infoLine(`{"level":"${'x'.repeat(400)}"}`));
+    const lines = jobStatusToExecuteResult(status, 1, collector).stderr?.split('\n') ?? [];
+    expect(lines).toContain(answer);
+    // CONTROL: any other line of that length is cut.
+    expect(lines.at(-1)).toHaveLength(301);
+  });
+
   it('carries the bounded tail of info-level log lines', () => {
     const collector = createJobOutputCollector();
     for (let i = 0; i < 100; i++) collector.consume(infoLine(`step ${i} ${'x'.repeat(1000)}`));

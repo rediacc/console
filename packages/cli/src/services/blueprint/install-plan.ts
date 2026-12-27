@@ -58,6 +58,18 @@ export function programsOf(composeText: string): PlannedProgram[] {
   }));
 }
 
+/** The kept folders of an app, by their names in `data/`. */
+export const keptFolders = ({ blueprint }: CatalogueEntry): string[] => [
+  ...new Set(
+    blueprint.blocks.flatMap((block) => {
+      if (block.use === 'postgresql' || block.use === 'mariadb' || block.use === 'redis') {
+        return [block.id];
+      }
+      return 'kept' in block ? (block.kept ?? []).map((kept) => kept.folder) : [];
+    })
+  ),
+];
+
 /** The composed app. A refusal names a question and never a value. */
 export function composeApp({ blueprint }: CatalogueEntry, input: ComposeInput): ComposedBlueprint {
   try {

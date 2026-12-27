@@ -262,6 +262,15 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     steps: ['identityRefresh', 'reconcileBackupSchedules', 'rollbackCreate'],
     note: 'network_id "auto" removes the conflict-retry leg (J0b finding 8)',
   },
+  'blueprint install': {
+    form: 'precondition',
+    fn: 'repository_install',
+    lock: 'repo-exclusive',
+    timeout: '24h',
+    box: 'J16',
+    steps: ['identityRefresh', 'reconcileBackupSchedules', 'settleInstall'],
+    note: 'create, files, starts and the test of a copy are one function of renet, which takes its own work back after a failure',
+  },
   'repo delete': {
     form: 'precondition',
     fn: 'repository_delete',

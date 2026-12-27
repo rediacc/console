@@ -59,10 +59,16 @@ const liveDeps: ExecutorObservationDeps = {
   repoRefForGuid: liveRepoRefForGuid,
 };
 
+/** The step that settles the registration behind a failed job of this function. */
+const SETTLES_REGISTRATION: ReadonlyMap<string, string> = new Map([
+  ['repository_create', 'rollbackCreate'],
+  ['repository_install', 'settleInstall'],
+]);
+
 /**
  * A job the executor holds no ticket for is either another process's or one whose ticket died with the container's
- * disk (a sleep between dispatch and settle). The machine's status file still names a create job's repository, so a
- * create that did not succeed has its registration removed from that record alone. The step matches by GUID, so a
+ * disk (a sleep between dispatch and settle). The machine's status file still names the repository of a create or an
+ * install, so one that did not succeed has its registration settled from that record alone. The step matches by GUID, so a
  * repo registered under the name since is left alone, and a rerun finds nothing to do.
  */
 async function rollbackFromJobRecord(
@@ -70,11 +76,12 @@ async function rollbackFromJobRecord(
   jobId: string,
   deps: ExecutorObservationDeps
 ): Promise<void> {
-  if (observed.function !== 'repository_create' || !observed.repoGuid) return;
+  const step = SETTLES_REGISTRATION.get(observed.function ?? '');
+  if (step === undefined || !observed.repoGuid) return;
   if (observed.state !== 'failed' && observed.state !== 'cancelled') return;
   const repo = await (deps.repoRefForGuid ?? liveRepoRefForGuid)(observed.repoGuid);
   if (repo === undefined) return;
-  const handler = await (deps.resolve ?? resolveStepHandler)('rollbackCreate');
+  const handler = await (deps.resolve ?? resolveStepHandler)(step);
   await handler({
     jobId,
     machine: '',

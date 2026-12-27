@@ -5050,21 +5050,24 @@
       },
       "step": {
         "preflight": "Checking the machine",
-        "create": "Creating the repository",
-        "files": "Copying the files of the app",
-        "settings": "Saving the settings",
-        "start": "Starting the app, still closed",
-        "steps": "Finishing the setup",
-        "test": "Testing the app: restart, kept data and a copy"
+        "install": "Installing the app on the machine, still closed, and testing it with a restart and a copy. This takes several minutes"
       },
       "failed": {
         "preflight": "The app cannot be installed on this machine as asked. Nothing was made.",
+        "begin": "The install could not be started.",
+        "plan": "The engine of the machine does not take the files of this app.",
+        "license": "The machine has no license for the app or for the copy that is tested.",
+        "cluster": "The machine belongs to a cluster, and apps are installed on single machines.",
         "create": "The repository could not be created.",
         "files": "The files of the app could not be copied.",
         "settings": "The settings of the app could not be saved.",
         "start": "The app could not be started.",
-        "steps": "The setup of the app could not be finished.",
-        "test": "The app did not pass its test."
+        "test": "The app did not pass its test.",
+        "end": "The app passed its test, but the install could not be finished.",
+        "cancelled": "The install was stopped before its end.",
+        "lost": "The install ended without an answer.",
+        "other": "The install did not succeed.",
+        "unheld": "The app runs, but whether it is closed could not be checked."
       },
       "check": {
         "health": "It did not report that it is healthy in time.",
@@ -5074,15 +5077,19 @@
         "data": "Data was missing after a restart."
       },
       "undo": {
-        "clean": "Everything that was made has been removed again.",
-        "left": "The repository \"{{repo}}\" could not be removed. This command removes it: {{command}}"
+        "gone": "Everything that was made has been removed again.",
+        "there": "Data of the app is still on the machine, so the repository \"{{repo}}\" and its license stay. Look at it: {{look}}. Remove it: {{remove}}",
+        "unknown": "Whether data of the app is still on the machine could not be checked, so the repository \"{{repo}}\" and its license stay. The machine removes what a failed install has left by itself. Look at it: {{look}}. Remove it: {{remove}}",
+        "output": "What the app wrote is in a file on the machine that only root can read: {{file}}"
       },
       "next": {
         "list": "See the apps that can be installed.",
         "again": "Install it again once the reason is gone.",
         "domain": "Give the machine a domain first.",
         "status": "Look at the state of the repository.",
-        "stop": "Stop the app until that is clear."
+        "stop": "Stop the app until that is clear.",
+        "update": "Update the engine of the machine.",
+        "license": "See whether the account has a free license."
       },
       "done": {
         "ready": "{{app}} runs in the repository \"{{repo}}\" and is private.",
@@ -5090,7 +5097,10 @@
         "password": "Show it in a terminal: {{command}}",
         "publish": "Make the app public: {{command}}",
         "public": "The app is public: {{address}}",
-        "publicPorts": "The app is public."
+        "publicPorts": "The app is public.",
+        "running": "{{app}} is still being installed in the repository \"{{repo}}\". The machine goes on by itself, and it removes everything again if the install fails.",
+        "follow": "Wait for the end: {{command}}",
+        "unowned": "Services of this machine that belong to no app: {{count}}. They were there before the install."
       }
     }
   },

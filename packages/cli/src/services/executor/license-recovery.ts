@@ -31,6 +31,7 @@ import { machineConnections } from '../machine/machine-connection.js';
 import {
   isRepoProvisioningFunction,
   isRestoreLicenseFunction,
+  makesTestCopy,
   RENET_LICENSE_REQUIRED_EXIT_CODE,
   type RenetLicenseFailure,
 } from '../renet/renet-license-contract.js';
@@ -377,19 +378,39 @@ export async function ensureRepoLicenseForProvisioning(
     throw new Error(t('errors.subscription.activationFailed'));
   }
 
-  const issued = await issueFor(
-    authority,
-    options.machineName,
-    machine,
-    sshPrivateKey,
-    repoLicenseCtx,
-    remoteRenetPath,
-    sftp,
-    'new'
-  );
-  if (!issued) {
+  // One after the other and the original first: a copy takes no place of its own once its original has a license.
+  for (const ctx of licensesFor(options, repoLicenseCtx)) {
+    const issued = await issueFor(
+      authority,
+      options.machineName,
+      machine,
+      sshPrivateKey,
+      ctx,
+      remoteRenetPath,
+      sftp,
+      'new'
+    );
+    if (!issued) {
+      throw new Error(t('errors.subscription.activationFailed'));
+    }
+  }
+}
+
+/** The licenses a provisioning call needs: that of the new repository, and for an install also that of the copy it tests. */
+function licensesFor(
+  { functionName, params }: ExecuteOptions,
+  made: RepoLicenseContext
+): RepoLicenseContext[] {
+  if (!makesTestCopy(functionName)) return [made];
+  const copyGuid = params?.copy_guid;
+  if (typeof copyGuid !== 'string' || !isValidGuid(copyGuid)) {
     throw new Error(t('errors.subscription.activationFailed'));
   }
+  const grandGuid = made.repositoryGuid;
+  return [
+    { ...made, grandGuid },
+    { ...made, repositoryGuid: copyGuid, grandGuid, kind: 'fork' },
+  ];
 }
 
 /**

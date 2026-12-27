@@ -1,9 +1,10 @@
 /**
  * The real machine, config and engine behind an install.
  *
- * Every call goes through the services the repository commands use. Two things differ from those commands: a call waits for the end of its job, since the next step needs it, and neither the output of a job nor the words of a service reach a person or a model, because a program may print a password.
+ * Every call goes through the services the repository commands use. The install itself is one job of the engine, whose steps give back what rdc made when it fails (install-settle.ts). Neither the output of a job nor the words of a service reach a person or a model, because a program may print a password.
  */
 
+import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { isRenetFunction } from '@rediacc/shared/renet-contract';
 import type { ListResult } from '@rediacc/shared/renet-contract/data/list-types.generated';
@@ -13,47 +14,53 @@ import { z } from 'zod';
 import { assertResourceName } from '../../utils/config-schema.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { generateSSHKeyPair } from '../../utils/ssh-keygen.js';
-import { settleDeletedRepoLicense } from '../account/license-retire.js';
 import { defaultRpoDeps } from '../backup/backup-rpo-plan.js';
-import { reconcileBackupSchedules } from '../backup/repo-change-hook.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
-import { currentRequestContext } from '../core/request-context.js';
-import { getExecutor, requestNetworkIdAuto } from '../executor/executor-factory.js';
+import { currentRequestContext, setExitCode } from '../core/request-context.js';
+import { requestNetworkIdAuto } from '../executor/executor-factory.js';
 import { parseCapturedJson } from '../executor/renet-output.js';
+import type { ExecuteResult } from '../executor/types.js';
+import {
+  type CommandJobOutcome,
+  JobDispatchedError,
+  pendingExitCode,
+  runCommandJob,
+} from '../jobs/command-job.js';
+import { type PlannedStep, planStep } from '../jobs/steps.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { fetchMachineStatus } from '../machine/machine-status.js';
+import {
+  RENET_LICENSE_REQUIRED_CODE,
+  RENET_LICENSE_REQUIRED_EXIT_CODE,
+} from '../renet/renet-license-contract.js';
 import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
 import { repoDatastorePath } from '../repo/repo-location.js';
-import { probeRepoPresent } from '../repo/repo-mount-check.js';
 import { assertNoSlugCollision } from '../repo/repo-slug-collision.js';
-import { SETTINGS_SCRIPT } from './env-file.js';
-import type {
-  BlueprintEngine,
-  InstallDeps,
-  InstallMachine,
-  MachineFacts,
-  ProgramState,
-  RepoTarget,
+import {
+  failureIn,
+  INSTALL,
+  INSTALL_STATUS,
+  installedIn,
+  installParams,
+} from './install-engine.js';
+import { giveBack, SETTLE_STEP, settleFailedInstall } from './install-settle.js';
+import { causeCode } from './install-texts.js';
+import {
+  type BlueprintEngine,
+  CUT_OFF,
+  type InstallDeps,
+  type InstallEnd,
+  type InstallMachine,
+  type MachineFacts,
+  NO_ANSWER,
+  NO_JOB,
+  type RepoTarget,
 } from './install-types.js';
+import { call, MachineCallError } from './machine-call.js';
 
-/** Longer than the hour an up() may take, so no call comes back as a ticket. */
-const WAIT_MS = 65 * 60_000;
-
-/** The names the two calls of the engine have in its contract. */
+/** The name the hold has in the contract of the engine. */
 const ROUTE_HOLD = 'repository_route_hold';
-const REPO_WRITES = 'repository_writes';
-
-/** A call that did not do its work. It names the function and a code, never what was printed. */
-class MachineCallError extends Error {
-  override name = 'MachineCallError';
-  constructor(
-    what: string,
-    readonly errorCode?: string
-  ) {
-    super(`The call did not succeed: ${what}`);
-  }
-}
 
 /** Runs services of other commands without their progress lines and warnings. */
 async function quietly<T>(run: () => Promise<T>): Promise<T> {
@@ -69,45 +76,15 @@ async function quietly<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-/**
- * One job on the machine, followed to its end. `isRead` marks a call that no change of the config stands behind: such a call never becomes the result a served command answers with, so the output of an app stays here.
- */
-async function call(
-  functionName: string,
-  machineName: string,
-  params: Record<string, unknown>,
-  isRead: boolean
-): Promise<string> {
-  const result = await getExecutor().execute({
-    functionName,
-    machineName,
-    params,
-    captureOutput: true,
-    quietSpinners: true,
-    attachWindowMs: WAIT_MS,
-    ...(isRead ? { probe: true } : {}),
-  });
-  if (!result.success || result.state === 'running') {
-    throw new MachineCallError(functionName, result.errorCode);
-  }
-  return result.stdout ?? '';
-}
-
 const AS_ROOT = 'if [ "$(id -u)" = 0 ]; then S=""; else S="sudo -n"; fi; $S sh -c';
 
-/** Runs a fixed script as root. Its arguments are quoted, and `stdin` is the only way for a value that nobody may see. */
-async function script(
-  machineName: string,
-  text: string,
-  args: string[],
-  stdin?: string
-): Promise<string> {
+/** Runs a fixed script of the machine itself as root, with quoted arguments. None of them touches the folder of an app. */
+async function script(machineName: string, text: string, args: string[]): Promise<string> {
   const lease = await machineConnections.acquire(machineName);
   try {
     const chunks: Buffer[] = [];
     const command = [AS_ROOT, ...[text, 'sh', ...args].map(shellQuote)].join(' ');
     const code = await lease.sftp.execStreaming(command, {
-      ...(stdin === undefined ? {} : { stdin }),
       onStdout: (chunk) => chunks.push(chunk),
     });
     if (code !== 0) throw new MachineCallError('script');
@@ -121,9 +98,6 @@ async function datastoreOf(repo: string, machineName: string): Promise<string> {
   const { machines } = await configService.getLocalConfig();
   return repoDatastorePath(repo, machines[machineName]?.datastore);
 }
-
-const mountOf = async ({ repo, machine, guid }: RepoTarget): Promise<string> =>
-  `${await datastoreOf(repo, machine)}/mounts/${guid}`;
 
 /** The records of a script, each a line of fields; a text without the last record was cut off. */
 function records(text: string): string[][] {
@@ -191,39 +165,6 @@ async function facts(machineName: string): Promise<MachineFacts> {
   };
 }
 
-function stateOf({ state, status, health }: ContainerInfo): ProgramState['state'] {
-  if (state === 'exited' || state === 'created' || state === 'dead') return 'stopped';
-  if (state !== 'running') return 'starting';
-  const verdict = health?.status ?? /\((?:health: )?(\w+)\)/.exec(status)?.[1];
-  return verdict === 'healthy' || verdict === 'starting' || verdict === 'unhealthy'
-    ? verdict
-    : 'running';
-}
-
-async function programs({ machine, repo }: RepoTarget): Promise<ProgramState[]> {
-  const list = await fetchMachineStatus(machine, { sections: ['containers'] });
-  return containersOf(machine, list)
-    .filter((container) => container.labels?.['rediacc.repo_name'] === repo)
-    .map((container) => ({
-      service: container.labels?.['com.docker.compose.service'] ?? '',
-      state: stateOf(container),
-    }));
-}
-
-const KEPT_SCRIPT = `cd "$1" || exit 1
-shift
-printf 'settings\\t%s\\n' "$([ -f .env ] && sha256sum < .env | cut -d ' ' -f 1)"
-for folder in "$@"; do
-  printf 'folder\\t%s\\t%s\\n' "$folder" "$(find "data/$folder" -type f -printf x | wc -c)"
-done
-echo end`;
-
-const MARK_SCRIPT = `cd "$1" && : > "$2" && chown --reference=docker-compose.yml "$2"`;
-
-/** Which machine calls change the config just before them, so the change is saved before the machine is touched. */
-const CHANGES_CONFIG = false;
-const ONLY_THE_MACHINE = true;
-
 async function machineState(name: string): Promise<'ready' | 'unknown' | 'cluster'> {
   const machines = (await configService.getCurrent())?.resources?.machines ?? {};
   if (!Object.hasOwn(machines, name)) return 'unknown';
@@ -254,10 +195,64 @@ async function planSizeGb(): Promise<number | undefined> {
     : undefined;
 }
 
-const create: InstallMachine['create'] = async ({ machine, repo, sizeGb }, onMade) => {
+/** What the end of the job owes, on its ticket, so that it is done also when this command is gone by then. */
+const stepsOf = (repo: string, guid: string, machineName: string, size: string): PlannedStep[] => [
+  planStep(SETTLE_STEP, { repo, guid }),
+  planStep('identityRefresh', { function: INSTALL, repository: repo, size }),
+  planStep('reconcileBackupSchedules', { machine: machineName }),
+];
+
+function runningAt({ result, ticket }: CommandJobOutcome): InstallEnd {
+  return { kind: 'running', job: result.jobId ?? ticket.jobId ?? ticket.requestId };
+}
+
+/** A start that failed. The entry and the license go only when it is certain that there is no job. */
+async function startFailed(
+  error: unknown,
+  target: RepoTarget,
+  isOwn: boolean
+): Promise<InstallEnd> {
+  if (error instanceof JobDispatchedError) {
+    return { kind: 'running', job: error.jobId ?? error.requestId ?? target.repo };
+  }
+  const { rollbackRefusedStart } = await import('../../commands/repo-rollback.js');
+  const isOver = isOwn && (await rollbackRefusedStart(error, giveBack, target.repo, target.guid));
+  const cause = causeCode(error);
+  return {
+    kind: 'failed',
+    code: isOver ? NO_JOB : NO_ANSWER,
+    disk: isOver ? 'gone' : 'unknown',
+    ...(cause ? { cause } : {}),
+  };
+}
+
+async function jobFailed(
+  { jobId, stdout, stderr, error, errorCode, exitCode }: ExecuteResult,
+  { repo, guid }: RepoTarget
+): Promise<InstallEnd> {
+  if (jobId === undefined) {
+    await giveBack(repo, guid);
+    const cause = causeCode({ errorCode });
+    return { kind: 'failed', code: NO_JOB, disk: 'gone', ...(cause ? { cause } : {}) };
+  }
+  const answer = failureIn(stdout, stderr, error);
+  const code =
+    exitCode === RENET_LICENSE_REQUIRED_EXIT_CODE ? RENET_LICENSE_REQUIRED_CODE : CUT_OFF;
+  // The step of the job has mostly done it by now, and then this finds nothing to do.
+  const disk = await settleFailedInstall(repo, guid, answer?.disk).catch(() => 'unknown' as const);
+  return {
+    kind: 'failed',
+    code: answer?.code ?? code,
+    disk,
+    ...(answer?.output ? { output: answer.output } : {}),
+  };
+}
+
+const install: InstallMachine['install'] = async ({ machine, repo, sizeGb, plan, settings }) => {
   const { registerNewRepo } = await import('../../commands/repo-create-delete.js');
   const size = `${sizeGb}G`;
   const { privateKey: sshPrivateKey, publicKey: sshPublicKey } = generateSSHKeyPair();
+  // The entry comes first: it has the only key of the disk that the job makes.
   const { repositoryGuid: guid, reattached } = await registerNewRepo(
     repo,
     { machine },
@@ -266,9 +261,7 @@ const create: InstallMachine['create'] = async ({ machine, repo, sizeGb }, onMad
     true,
     size
   );
-  // The record of an earlier attempt of the same request, which may still be at work: nothing here may undo it.
-  if (reattached) throw new MachineCallError('repository_create');
-  onMade({ machine, repo, guid });
+  const target: RepoTarget = { machine, repo, guid };
   requestNetworkIdAuto({
     machine,
     aliases: [repo, `${repo}:latest`, guid],
@@ -276,43 +269,39 @@ const create: InstallMachine['create'] = async ({ machine, repo, sizeGb }, onMad
     repoName: repo,
     recordAs: `${repo}:latest`,
   });
-  await call('repository_create', machine, { repository: repo, size, guid }, CHANGES_CONFIG);
-};
-
-/** The same image a backup would upload, taken while the app runs. No store is needed and nothing leaves the machine. */
-const copy: InstallMachine['copy'] = async ({ machine, repo, guid }, tag, onMade) => {
-  const { registerFork } = await import('../../commands/repo-fork-registration.js');
-  const parent = await configService.getRepository(repo);
-  if (parent?.repositoryGuid !== guid) throw new MachineCallError('repository_fork');
-  const key = `${repo}:${tag}`;
-  const made = await registerFork(repo, key, tag, machine, parent, false, []);
-  if (made.reattached) throw new MachineCallError('repository_fork');
-  const target: RepoTarget = { machine, repo: key, guid: made.repositoryGuid, grand: guid };
-  onMade(target);
-  const params = { repository: repo, tag: made.repositoryGuid, network_id: made.networkId };
-  await call('repository_fork', machine, params, CHANGES_CONFIG);
-  return target;
-};
-
-/** The machine first and the record last: the record has the only key of the data. */
-async function remove({ machine, repo, guid }: RepoTarget): Promise<void> {
-  const entry = await configService.getRepository(repo);
-  if (entry?.repositoryGuid !== guid) throw new MachineCallError('repository_delete');
+  let outcome: CommandJobOutcome;
   try {
-    await call('repository_delete', machine, { repository: repo }, CHANGES_CONFIG);
+    outcome = await runCommandJob(
+      'blueprint install',
+      {
+        functionName: INSTALL,
+        machineName: machine,
+        params: installParams({ repo, copyGuid: randomUUID(), sizeGb, plan, settings }),
+        captureOutput: true,
+        quietSpinners: true,
+        deferIdentityRefresh: true,
+      },
+      stepsOf(repo, guid, machine, size)
+    );
   } catch (error) {
-    // A create that failed early left no data, and then there is nothing to delete.
-    if ((await probeRepoPresent(guid, machine)) !== false) throw error;
+    // The record of an earlier attempt of the same request may have a job of its own.
+    return startFailed(error, target, !reattached);
   }
-  await settleDeletedRepoLicense(repo, guid);
-  await configService.removeRepository(repo);
-}
+  if (outcome.kind === 'pending') {
+    const code = pendingExitCode(outcome);
+    if (code !== undefined) setExitCode(code);
+    return runningAt(outcome);
+  }
+  if (!outcome.result.success) return jobFailed(outcome.result, target);
+  const { held = false, unownedUnits = 0 } = installedIn(outcome.result.stdout) ?? {};
+  return { kind: 'installed', target, held, unownedUnits };
+};
 
 const CAT_MARKER = 'RDC_CAT_B64:';
 
 async function readFile({ machine, repo }: RepoTarget, name: string): Promise<string> {
   const params = { repository: repo, path: name };
-  const output = await call('repository_cat', machine, params, ONLY_THE_MACHINE);
+  const output = await call('repository_cat', machine, params);
   const start = output.indexOf(CAT_MARKER);
   if (start === -1) throw new MachineCallError('repository_cat');
   const [encoded] = output.slice(start + CAT_MARKER.length).split('\n');
@@ -333,52 +322,27 @@ async function find(repo: string): Promise<RepoTarget | undefined> {
 const onTarget =
   (functionName: string, params: Record<string, unknown> = {}) =>
   async ({ machine, repo }: RepoTarget): Promise<string> =>
-    call(functionName, machine, { repository: repo, ...params }, ONLY_THE_MACHINE);
+    call(functionName, machine, { repository: repo, ...params });
 
 const machine: InstallMachine = {
   machineState,
   nameState,
   planSizeGb,
   facts,
-  create,
-  copy,
-  remove,
+  install,
   find,
   readFile,
-  programs,
   applyFiles: async (target, files) => {
     const tmpl = Buffer.from(JSON.stringify({ version: '2', files })).toString('base64');
     await onTarget('repository_template_apply', { tmpl })(target);
   },
-  writeSettings: async (target, text) => {
-    await script(target.machine, SETTINGS_SCRIPT, [await mountOf(target)], text);
-  },
   start: async (target) => {
-    const params = target.grand ? { mount: true, grand: target.grand } : {};
-    await onTarget('repository_up', params)(target);
-  },
-  stop: async (target) => {
-    await onTarget('repository_down')(target);
+    await onTarget('repository_up')(target);
   },
   health: async (target) => {
     const output = await onTarget('repository_health', { strict: true })(target);
     return parseCapturedJson<{ state?: unknown }>(output).state === 'healthy' ? 'green' : 'wait';
   },
-  kept: async (target, folders) => {
-    const lines = records(
-      await script(target.machine, KEPT_SCRIPT, [await mountOf(target), ...folders])
-    );
-    return {
-      settings: lines.find(([type]) => type === 'settings')?.[1] ?? '',
-      folders: Object.fromEntries(
-        lines.filter(([type]) => type === 'folder').map(([, name, count]) => [name, Number(count)])
-      ),
-    };
-  },
-  leaveMark: async (target, mark) => {
-    await script(target.machine, MARK_SCRIPT, [await mountOf(target), mark]);
-  },
-  settle: ({ machine: name }) => reconcileBackupSchedules(name),
   baseDomain: async (name) => (await configService.getLocalMachine(name)).infra?.baseDomain,
   makeDns: async (target) => {
     const { ensureDns } = await import('../../commands/repo-batch-utils.js');
@@ -386,9 +350,9 @@ const machine: InstallMachine = {
   },
 };
 
-/** `create` can lead a person through a sign-in for the licence, and that has to be seen on a terminal. */
+/** `install` can lead a person through a sign-in for the licence, and that has to be seen on a terminal. */
 const mayTalk = (name: string): boolean =>
-  name === 'create' && currentRequestContext() === undefined;
+  name === 'install' && currentRequestContext() === undefined;
 
 function quiet(loud: InstallMachine): InstallMachine {
   const entries = Object.entries(loud).map(([name, method]) => [
@@ -402,25 +366,15 @@ function quiet(loud: InstallMachine): InstallMachine {
 }
 
 const holdAnswer = z.object({ held: z.boolean(), reason: z.string().optional() });
-const writesAnswer = z.object({
-  complete: z.literal(true),
-  writes: z.array(
-    z.object({
-      service: z.string(),
-      path: z.string(),
-      change: z.enum(['added', 'changed', 'deleted']),
-    })
-  ),
-});
-
-const CALLS = [ROUTE_HOLD, REPO_WRITES];
+/** The functions that the machine has to know. */
+const CALLS = [ROUTE_HOLD, INSTALL, INSTALL_STATUS];
 const engineFunctions = z.object({ functions: z.array(z.string()) });
 
 const engine: BlueprintEngine = {
   ready: async (name) => {
-    if (!CALLS.every(isRenetFunction)) return false;
+    if (!isRenetFunction(ROUTE_HOLD)) return false;
     // Brings the engine of this rdc to the machine where rdc may do that; an executor may not, and an older engine stays.
-    await call('repository_put_aside_list', name, {}, ONLY_THE_MACHINE);
+    await call('repository_put_aside_list', name, {});
     const known = engineFunctions.parse(
       JSON.parse(await script(name, '"$1" functions list-functions', [REMOTE_RENET_PATH]))
     ).functions;
@@ -437,16 +391,10 @@ const engine: BlueprintEngine = {
     const output = await onTarget(ROUTE_HOLD, params)(target);
     return holdAnswer.parse(parseCapturedJson(output));
   },
-  writesOutside: async (target, kept) => {
-    const output = await onTarget(REPO_WRITES, { kept: JSON.stringify(kept) })(target);
-    return writesAnswer.parse(parseCapturedJson(output)).writes;
-  },
 };
 
 export const liveInstallDeps = (): InstallDeps => ({
   machine: quiet(machine),
   engine,
-  // The mail server brings the first ones.
-  installerSteps: {},
   clock: { now: Date.now, sleep: async (ms) => void (await sleep(ms)) },
 });

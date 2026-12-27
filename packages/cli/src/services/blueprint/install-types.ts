@@ -1,20 +1,17 @@
 /**
  * What an install needs of the machine, the config and the engine.
  *
- * `install-live.ts` has the real ones. The order of the steps, the undo and the test start know only these interfaces, so a test can plant a failure at every call.
+ * `install-live.ts` has the real ones. The install and the publish know only these interfaces, so a test can plant a failure at every call.
  */
 
 import type { ExposureState } from '@rediacc/shared/exposure';
-import type { TextKey } from './install-texts.js';
+import type { AppDisk } from './install-engine.js';
 
 /** One repository. The GUID says which one it is: a name can come to belong to another one. */
 export interface RepoTarget {
   machine: string;
-  /** `name`, or `name:tag` for a copy. */
   repo: string;
   guid: string;
-  /** Of a copy: the GUID of the repository it was made from. */
-  grand?: string;
 }
 
 interface UsedPort {
@@ -30,19 +27,45 @@ export interface MachineFacts {
   listeners?: UsedPort[];
 }
 
-export interface ProgramState {
-  service: string;
-  /** `running` is a program without a health check; `stopped` one that somebody stopped. */
-  state: 'healthy' | 'running' | 'starting' | 'unhealthy' | 'stopped';
+/** What the one job of an install gets. */
+export interface InstallOrder {
+  machine: string;
+  repo: string;
+  sizeGb: number;
+  /** The plan as the engine reads it (install-engine.ts). */
+  plan: string;
+  /** The text of the settings file. It holds secrets: it goes into the sealed input of the job and nowhere else. */
+  settings: string;
 }
 
-/** What is kept, for the comparison before and after a restart. */
-export interface KeptData {
-  /** A digest of the settings file, compared and never shown. */
-  settings: string;
-  /** Files in each kept folder. */
-  folders: Record<string, number>;
-}
+/** How the job of an install ended, or that it still runs when nobody waits for it any more. */
+export type InstallEnd =
+  | {
+      kind: 'installed';
+      target: RepoTarget;
+      /** Whether the engine says that the app has no address. */
+      held: boolean;
+      /** Services of the machine that belong to no app. */
+      unownedUnits: number;
+    }
+  | { kind: 'running'; job: string }
+  | {
+      kind: 'failed';
+      /** The code of the engine, or one of `NO_JOB`, `NO_ANSWER` and `CUT_OFF`. */
+      code: string;
+      disk: AppDisk;
+      /** The code of a call that failed before there was a job. */
+      cause?: string;
+      /** The file on the machine in which root reads what the app has said. */
+      output?: string;
+    };
+
+/** No job was started. */
+export const NO_JOB = 'no_job';
+/** Nobody knows whether a job was started. */
+export const NO_ANSWER = 'no_answer';
+/** The job ended without an answer, for example with the machine. */
+export const CUT_OFF = 'cut_off';
 
 /** The existing services of rdc, as far as an install uses them. Each call throws when it did not do its work. */
 export interface InstallMachine {
@@ -51,43 +74,22 @@ export interface InstallMachine {
   /** The largest repository of the plan in GB; undefined when nobody can say, and the engine decides then. */
   planSizeGb(): Promise<number | undefined>;
   facts(machine: string): Promise<MachineFacts>;
-  /** `onMade` is called with the new record before anything reaches the machine. */
-  create(
-    request: { machine: string; repo: string; sizeGb: number },
-    onMade: (target: RepoTarget) => void
-  ): Promise<void>;
+  /**
+   * Installs and tests the app as one job, and gives back what rdc made when nothing of the app is left. A throw comes only before anything is made.
+   */
+  install(order: InstallOrder): Promise<InstallEnd>;
   applyFiles(target: RepoTarget, files: Record<string, string>): Promise<void>;
-  /** The text holds secrets: it goes over the standard input of the connection and nowhere else. */
-  writeSettings(target: RepoTarget, text: string): Promise<void>;
   start(target: RepoTarget): Promise<void>;
-  /** Stops the app and deletes its containers. */
-  stop(target: RepoTarget): Promise<void>;
   health(target: RepoTarget): Promise<'green' | 'wait'>;
-  programs(target: RepoTarget): Promise<ProgramState[]>;
-  kept(target: RepoTarget, folders: string[]): Promise<KeptData>;
-  /** The state a backup would hold, as a repository of its own that is not started. */
-  copy(target: RepoTarget, tag: string, onMade: (copy: RepoTarget) => void): Promise<RepoTarget>;
-  /** Removes data, licence and record. Refuses when the name belongs to another GUID by now. */
-  remove(target: RepoTarget): Promise<void>;
-  leaveMark(target: RepoTarget, mark: string): Promise<void>;
-  /** After a good install: the backup plan of the machine takes the new repository in. */
-  settle(target: RepoTarget): Promise<void>;
   find(repo: string): Promise<RepoTarget | undefined>;
   readFile(target: RepoTarget, name: string): Promise<string>;
   baseDomain(machine: string): Promise<string | undefined>;
   makeDns(target: RepoTarget): Promise<void>;
 }
 
-/** What a container wrote, outside the folders the call named. */
-export interface ContainerWrite {
-  service: string;
-  path: string;
-  change: 'added' | 'changed' | 'deleted';
-}
-
-/** The two calls of the engine an install stands on. */
+/** What the engine of a machine has to know. */
 export interface BlueprintEngine {
-  /** Whether rdc and the engine of this machine know both calls. */
+  /** Whether rdc and the engine of this machine know the install and the hold. */
   ready(machine: string): Promise<boolean>;
   /**
    * `set` puts the hold on, `status` reads it, `certificate` orders the certificate for `hosts` while the hold stands and waits for it, `lift` takes the hold off. The answer is the state afterwards. An app that a person has closed stays closed after a `lift`, with `person` as its reason.
@@ -97,30 +99,16 @@ export interface BlueprintEngine {
     action: 'set' | 'status' | 'certificate' | 'lift',
     hosts?: string[]
   ): Promise<{ held: boolean; reason?: string }>;
-  /** Every write of a container outside `kept`, the paths by the name of the service, nameless volumes included. */
-  writesOutside(target: RepoTarget, kept: Record<string, string[]>): Promise<ContainerWrite[]>;
 }
-
-/** A step outside the machine, by the name a package gives it. */
-export type InstallerStepRunner = (target: RepoTarget) => Promise<void>;
 
 export interface InstallDeps {
   machine: InstallMachine;
   engine: BlueprintEngine;
-  installerSteps: Record<string, InstallerStepRunner>;
   clock: { now(): number; sleep(ms: number): Promise<void> };
 }
 
-export const INSTALL_STEPS = [
-  'preflight',
-  'create',
-  'files',
-  'settings',
-  'start',
-  'steps',
-  'test',
-] as const;
-export type InstallStep = (typeof INSTALL_STEPS)[number];
+/** What rdc can tell while it waits: the engine says nothing before the end of its job. */
+export type InstallStep = 'preflight' | 'install';
 
 export interface InstallRequest {
   machine: string;
@@ -150,13 +138,8 @@ export interface InstallResult {
   reach?: ExposureState;
   /** The command that makes the app public; absent when `reach` is another choice. */
   next?: string;
+  /** The install still runs on the machine, and this command waits for its end. */
+  running?: { job: string; command: string };
+  /** Services of the machine that belong to no app; absent without any. */
+  unownedUnits?: number;
 }
-
-/** What the undo could not remove, with the one command that does. */
-export interface Leftover {
-  repository: string;
-  command: string;
-}
-
-export type TestCheck =
-  Extract<TextKey, `check.${string}`> extends `check.${infer Name}` ? Name : never;

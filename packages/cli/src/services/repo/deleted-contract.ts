@@ -23,6 +23,9 @@ export const DELETED_FUNCTIONS = {
   repository_move_abandon: { access: 'provision', repository: true },
   /** On the machine that the app goes to: the copy that waits there for its name. */
   repository_arriving_drop: { access: 'provision', repository: true },
+  /** An app package, put on a machine as one job, and what is known of its disk afterwards (../blueprint/install-engine.ts). */
+  repository_install: { access: 'provision', repository: true },
+  repository_install_status: { access: 'provision', repository: true },
   /** The question of a caller that must change nothing: it takes the renet that the machine has (`asIs`). */
   repository_delete_check: { access: 'provision', repository: true },
 } as const satisfies Record<string, { access: RenetAccess; repository: boolean }>;

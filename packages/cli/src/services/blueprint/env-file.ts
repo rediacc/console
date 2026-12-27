@@ -46,15 +46,3 @@ export function settingsText(answers: readonly SecretAnswer[]): string {
     })
     .join('');
 }
-
-/**
- * Writes the standard input to `.env` in the folder `$1`, for the user the other files belong to. A file that is already there stays: it may hold passwords the machine has made. Nothing is printed.
- */
-export const SETTINGS_SCRIPT = `cd "$1" || exit 1
-if [ -e .env ] || [ -L .env ]; then exit 3; fi
-umask 077
-set -C
-cat > .env.new || exit 1
-chown --reference=docker-compose.yml .env.new && chmod 600 .env.new && mv -n .env.new .env && [ ! -e .env.new ] && exit 0
-rm -f .env.new
-exit 1`;

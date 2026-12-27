@@ -94,6 +94,19 @@ describe('observeTerminalPoll', () => {
     }
     const UNKNOWN_JOB = 'j0000000000000000-aaaaaaaa';
 
+    it('settles a failed install by its own step, which asks the machine first', async () => {
+      const { deps, handler } = rebuild('shop');
+      const resolve = vi.fn(() => Promise.resolve(handler));
+      const observed = { state: 'failed', exitCode: 1, repoGuid: GUID } as const;
+      const install = { ...observed, function: 'repository_install' };
+      await observeTerminalPoll(UNKNOWN_JOB, install, { ...deps, resolve });
+      expect(resolve).toHaveBeenCalledWith('settleInstall');
+      resolve.mockClear();
+      const other = { ...observed, function: 'repository_up' };
+      await observeTerminalPoll(UNKNOWN_JOB, other, { ...deps, resolve });
+      expect(resolve).not.toHaveBeenCalled();
+    });
+
     it.each(['failed', 'cancelled'] as const)(
       'rolls the registration back from the job record when the job %s',
       async (state) => {
