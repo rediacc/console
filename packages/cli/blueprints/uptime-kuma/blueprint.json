@@ -1,7 +1,16 @@
 {
   "name": "Uptime Kuma",
   "does": "Watches websites and servers and sends a message when one is down",
-  "saidAs": ["uptime", "status page", "monitoring", "is my site down", "ping", "downtime", "website down alert", "tell me when my site is down"],
+  "saidAs": [
+    "uptime",
+    "status page",
+    "monitoring",
+    "is my site down",
+    "ping",
+    "downtime",
+    "website down alert",
+    "tell me when my site is down"
+  ],
   "kind": "web",
   "needs": { "memoryGb": 1, "diskGb": 3, "domain": "useful" },
   "asks": [],

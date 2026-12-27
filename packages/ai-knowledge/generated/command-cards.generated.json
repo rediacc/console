@@ -743,14 +743,14 @@
     },
     "blueprint install": {
       "purpose": "Installs a tested app in a new repository of its own, tests it and keeps it private. After a failure everything that was made is removed again. Only an app of the list can be installed.",
-      "for": ["install WordPress on my server", "install an app"],
+      "for": ["install WordPress on a server", "install an app"],
       "notFor": [],
       "questions": [
-        "install WordPress on my server",
+        "install WordPress on a server",
         "install an app",
         "set up Uptime Kuma on web1",
         "put a tested app on a machine",
-        "I want a blog on my machine"
+        "a blog on the machine"
       ],
       "heldOut": [4],
       "aiDescription": "Installs a tested app, such as WordPress, in a new repository and keeps it private. A person fills in its questions on a form. Only apps of blueprint list.",
@@ -770,10 +770,10 @@
     },
     "blueprint list": {
       "purpose": "Lists the apps that can be installed, one row each with what the app does and needs. Only apps that were tested on a machine are in it, so the list can be empty.",
-      "for": ["which apps can I install", "list the available apps"],
+      "for": ["which apps can be installed", "list the available apps"],
       "notFor": [],
       "questions": [
-        "which apps can I install",
+        "which apps can be installed",
         "list the available apps",
         "is there a ready app for a website",
         "what can be installed with one command",
@@ -797,11 +797,11 @@
     },
     "blueprint publish": {
       "purpose": "Makes an app installed with blueprint install public: orders its certificate, starts it with its address and then opens it. An app that was installed for a sign-in, a private network or nobody stays private.",
-      "for": ["publish the app", "make my WordPress public"],
+      "for": ["publish the app", "make WordPress public"],
       "notFor": [],
       "questions": [
         "publish the app",
-        "make my WordPress public",
+        "make WordPress public",
         "give the installed app an address",
         "open the app to the internet",
         "put the new blog online"
@@ -824,11 +824,11 @@
     },
     "blueprint show": {
       "purpose": "Shows what one app needs, which questions it asks and the command that installs it.",
-      "for": ["what does WordPress need", "show the app before I install it"],
+      "for": ["what does WordPress need", "show the app before the install"],
       "notFor": [],
       "questions": [
         "what does WordPress need",
-        "show the app before I install it",
+        "show the app before the install",
         "which questions does the app ask",
         "how much memory does Uptime Kuma need",
         "details of an installable app"
@@ -2279,7 +2279,7 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "d96ecb3237637b07932492d1047788e186c7b2c2002742f57b76693845df6276"
+        "sourceHash": "ed84c9012a2e2e71293028402732ba3c44c503118dd17006634fb99391e57214"
       },
       "sourcesHash": "d14de02b8982f1960f0fb0497df8552c4e6082bb0db36f58a206308e2f92b42a"
     },

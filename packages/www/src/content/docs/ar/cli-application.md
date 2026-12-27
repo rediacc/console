@@ -7,7 +7,7 @@ order: 2
 language: ar
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "28f4045d7789938a"
+sourceHash: "603908b82356e162"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -4486,7 +4486,7 @@ rdc blueprint list
 
 **{{t:cliReference.cardLabels.questions}}**
 
-- which apps can I install
+- which apps can be installed
 - list the available apps
 - is there a ready app for a website
 - what can be installed with one command
@@ -4494,7 +4494,7 @@ rdc blueprint list
 
 **{{t:cliReference.cardLabels.for}}**
 
-- which apps can I install
+- which apps can be installed
 - list the available apps
 
 
@@ -4511,7 +4511,7 @@ rdc blueprint show <app>
 **{{t:cliReference.cardLabels.questions}}**
 
 - what does WordPress need
-- show the app before I install it
+- show the app before the install
 - which questions does the app ask
 - how much memory does Uptime Kuma need
 - details of an installable app
@@ -4519,7 +4519,7 @@ rdc blueprint show <app>
 **{{t:cliReference.cardLabels.for}}**
 
 - what does WordPress need
-- show the app before I install it
+- show the app before the install
 
 
 <a id="cli-local-blueprint-install"></a>
@@ -4543,15 +4543,15 @@ rdc blueprint install <app> [options]
 
 **{{t:cliReference.cardLabels.questions}}**
 
-- install WordPress on my server
+- install WordPress on a server
 - install an app
 - set up Uptime Kuma on web1
 - put a tested app on a machine
-- I want a blog on my machine
+- a blog on the machine
 
 **{{t:cliReference.cardLabels.for}}**
 
-- install WordPress on my server
+- install WordPress on a server
 - install an app
 
 
@@ -4568,7 +4568,7 @@ rdc blueprint publish <ref>
 **{{t:cliReference.cardLabels.questions}}**
 
 - publish the app
-- make my WordPress public
+- make WordPress public
 - give the installed app an address
 - open the app to the internet
 - put the new blog online
@@ -4576,7 +4576,7 @@ rdc blueprint publish <ref>
 **{{t:cliReference.cardLabels.for}}**
 
 - publish the app
-- make my WordPress public
+- make WordPress public
 
 
 ---

@@ -809,9 +809,9 @@
       },
       "terms": [
         "Install an app in a new repository, test it and keep it private. After a failure everything that was made is removed again.",
-        "install WordPress on my server",
+        "install WordPress on a server",
         "install an app",
-        "install WordPress on my server",
+        "install WordPress on a server",
         "install an app",
         "set up Uptime Kuma on web1",
         "put a tested app on a machine"
@@ -829,9 +829,9 @@
       },
       "terms": [
         "List the apps that can be installed, with what each one does and needs. Only apps that were tested on a machine are listed.",
-        "which apps can I install",
+        "which apps can be installed",
         "list the available apps",
-        "which apps can I install",
+        "which apps can be installed",
         "list the available apps",
         "is there a ready app for a website",
         "what can be installed with one command"
@@ -851,9 +851,9 @@
       "terms": [
         "Order the certificate of an installed app and make the app public.",
         "publish the app",
-        "make my WordPress public",
+        "make WordPress public",
         "publish the app",
-        "make my WordPress public",
+        "make WordPress public",
         "give the installed app an address",
         "open the app to the internet"
       ]
@@ -871,9 +871,9 @@
       "terms": [
         "Show what an app needs, which questions it asks, and the command that installs it.",
         "what does WordPress need",
-        "show the app before I install it",
+        "show the app before the install",
         "what does WordPress need",
-        "show the app before I install it",
+        "show the app before the install",
         "which questions does the app ask",
         "how much memory does Uptime Kuma need"
       ]

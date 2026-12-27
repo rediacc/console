@@ -1367,6 +1367,7 @@
       "ACCOUNT_DEV_ORIGIN",
       "ADD_TEST_PW",
       "AGENT_BROWSER_SESSION",
+      "ANSWERS",
       "ARTIFACTS_DIR",
       "ASTRO_PORT",
       "BACKUP_BROWSE_AT_SUITE",
@@ -1517,6 +1518,7 @@
       "LOCAL_CI_DIR",
       "LOCAL_LIB_DIR",
       "LOCAL_ROOT_DIR",
+      "LOG",
       "LOGIN_TEST_TOKEN",
       "LOG_DIR",
       "MACHINE_NAME",
@@ -4328,7 +4330,8 @@
         "PATH"
       ],
       ".ci/rediacc_ci/tests/test_quality_account_portal.py": [
-        "*k"
+        "*k",
+        "PATH"
       ],
       ".ci/rediacc_ci/tests/test_quality_browser_smoke.py": [
         "HOME"

@@ -420,11 +420,25 @@ export async function scan(root: string, baseArg?: string, partial = false): Pro
             detail: `the portal page's H2 "${s.heading}" binds no proof; a portal-* page proves every H2 (D3)`,
             fix: `bind it: declare the proof in the front matter and put ${proofCommentForm(name)} right under the heading. Portal pages never enter the baseline.`,
           });
-    } else result.unprovenIds.push(...coverageIds(name, unproven));
+    } else
+      result.unprovenIds.push(
+        ...coverageIds(
+          name,
+          unproven.filter((s) => !isGeneratedChapter(name, s.heading))
+        )
+      );
   }
   checkGenerated(root, result);
   return result;
 }
+
+/**
+ * A chapter of the generated CLI page, one per command group. The generated-content check below judges it against the
+ * contract in both directions, so it needs no proof of its own; and its number moves with each new group.
+ */
+export const isGeneratedChapter = (doc: string, heading: string): boolean =>
+  `${DOCS_DIR}/${doc}` === CLI_PAGE &&
+  /^\d+\. \{\{t:cliReference\.sectionTitles\.[\w-]+\}\}$/.test(heading);
 
 /**
  * D4: the CLI contract's summaries, group descriptions and anchors against cli-application.md. A root with neither the
@@ -803,6 +817,13 @@ function generatedCases(): ControlCase[] {
       ok: judge({ anchors: new Set(['cli-local-group-grp']) }).some((f) =>
         /cli-local-grp-run/.test(f.detail)
       ),
+    },
+    {
+      name: 'generated: a chapter of the CLI page needs no proof; CONTROL: any other heading, and the same one on another page, does',
+      ok:
+        isGeneratedChapter('cli-application.md', '7. {{t:cliReference.sectionTitles.job}}') &&
+        !isGeneratedChapter('cli-application.md', '7. How a job ends') &&
+        !isGeneratedChapter('other.md', '7. {{t:cliReference.sectionTitles.job}}'),
     },
     {
       name: 'generated CONTROL: a group anchor removed is a finding',

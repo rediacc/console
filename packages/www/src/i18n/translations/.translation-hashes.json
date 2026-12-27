@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 7098,
-    "sourceCommit": "f5451e038dd1af973b1f17e01121e3b3b7ce44bb"
+    "keyCount": 7099,
+    "sourceCommit": "b077415ed5e423b29994431c3ec41013d1f6f7ed"
   },
   "hashes": {
     "aiPage.cta.description": "8853beac",
@@ -72,6 +72,7 @@
     "cliReference.sectionTitles.advisory": "ad82ff1a",
     "cliReference.sectionTitles.auth": "4a7fb943",
     "cliReference.sectionTitles.backup": "772b3e6d",
+    "cliReference.sectionTitles.blueprint": "7ab894ac",
     "cliReference.sectionTitles.cluster": "6a98b88c",
     "cliReference.sectionTitles.completion": "236fcec0",
     "cliReference.sectionTitles.config": "5f639876",
