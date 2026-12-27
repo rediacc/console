@@ -22,8 +22,7 @@ import { randomUUID } from 'node:crypto';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { uncut } from '../core/closed-output.js';
 import { currentRequestContext } from '../core/request-context.js';
-import type { RenetEvent } from '../executor/types.js';
-import { withLog } from './observed-log.js';
+import { type JobLog, type LogLimits, outputMissing, withLog } from './observed-log.js';
 import { judgeStep, type Verdict } from './step-guards.js';
 import { CLAIM_TIMING, reportClaimLeg, type StepTiming, timed } from './step-timing.js';
 import {
@@ -39,6 +38,7 @@ import {
 import { stepNameOf } from './steps-support.js';
 import { onlyShows } from './steps-that-show.js';
 import type {
+  OpenReason,
   Ticket,
   TicketState,
   TicketStep,
@@ -46,7 +46,13 @@ import type {
   TicketVia,
   UnreachedReason,
 } from './ticket-store.js';
-import { abandonedLine, noteUnreached, reachElsewhere, unreachedReason } from './unreached.js';
+import {
+  abandonedLine,
+  ELSEWHERE_WAIT_MS,
+  noteUnreached,
+  reachElsewhere,
+  unreachedReason,
+} from './unreached.js';
 
 // --- the observation ---------------------------------------------------------
 
@@ -67,6 +73,8 @@ export interface ObservedJob {
   output?: string;
   /** The job's recorded origin (renet `job status` origin.config), when the observer read it. */
   origin?: ConfigIdentity;
+  /** The output that a due step needs was not read: the machine did not give it in time, or a passer-by cannot read it. */
+  unread?: Exclude<OpenReason, 'nobody'>;
 }
 
 /**
@@ -111,12 +119,6 @@ export class JobGoneError extends Error {
 /** `renet job claim --id <jobId> --steps a,b [--done]`, run on the job's machine. */
 export type ClaimExec = (request: ClaimRequest) => Promise<ClaimAnswer[]>;
 
-/** What a job's log says to its steps. */
-export interface JobLog {
-  markers: string[];
-  output: string;
-}
-
 export interface StepRunnerDeps {
   claim: ClaimExec;
   /** The observing config. */
@@ -132,7 +134,7 @@ export interface StepRunnerDeps {
   /** Handler lookup; the registry by default. */
   resolve?: (name: string) => Promise<StepHandler>;
   /** The finished job's log, for a due step that cannot do without; undefined when it cannot be read. */
-  readLog?: (machine: string, jobId: string) => Promise<JobLog | undefined>;
+  readLog?: (machine: string, jobId: string, limits?: LogLimits) => Promise<JobLog | undefined>;
   /** Whether a step may run; the guards by default. */
   judge?: typeof judgeStep;
   now?: () => number;
@@ -292,7 +294,8 @@ function openStepSession(
 
   return {
     async judge(step) {
-      const verdict = await (deps.judge ?? judgeStep)(step.name, context(step));
+      const verdict: Verdict =
+        outputMissing(step, job) ?? (await (deps.judge ?? judgeStep)(step.name, context(step)));
       if (!verdict.open) return verdict;
       if (elsewhere && verdict.open === 'silent') leaveUnsaid('no-answer');
       else if (verdict.refusal && !brief) deps.warn(verdict.refusal);
@@ -350,6 +353,16 @@ function openStepSession(
   };
 }
 
+/** For a command that passes by a job of its own config: how much of its time is left, which is short for another machine. */
+function passingUntil(
+  { workOnly, elsewhere, deadline = Number.MAX_SAFE_INTEGER }: StepRunOptions,
+  { now = Date.now }: StepRunnerDeps
+): (() => number) | undefined {
+  if (!workOnly) return undefined;
+  const end = Math.min(deadline, elsewhere ? now() + ELSEWHERE_WAIT_MS : deadline);
+  return () => Math.max(0, end - now());
+}
+
 /**
  * Run the steps a ticket owes for an observed state, exactly once across
  * observers. Never throws: a step failure is reported and leaves the step
@@ -363,13 +376,14 @@ export async function runTicketSteps(
   options: StepRunOptions = {}
 ): Promise<StepRunReport> {
   const report = emptyStepReport();
+  const until = passingUntil(options, deps);
   const reached = options.elsewhere ? await reachElsewhere(store, ticket, deps, report) : undefined;
   if (report.unreached) return report;
   try {
     return await runDueSteps(
       store,
       ticket,
-      await withLog(ticket, job, deps),
+      await withLog(ticket, job, deps, until?.()),
       deps,
       options,
       report
@@ -451,32 +465,6 @@ async function settleEach(
       verdict
     );
   }
-}
-
-// --- markers and output from an event stream ---------------------------------
-
-/** Folds a job's events into the markers and output a step may need. */
-export function createStepObservationCollector(): {
-  consume(event: RenetEvent): void;
-  readonly markers: string[];
-  readonly output: string;
-} {
-  const markers: string[] = [];
-  let output = '';
-  return {
-    consume(event) {
-      if (event.type === 'step_done' && event.name && !markers.includes(event.name)) {
-        markers.push(event.name);
-      }
-      if (event.type === 'output' && event.msg != null) output += `${event.msg}\n`;
-    },
-    get markers() {
-      return markers;
-    },
-    get output() {
-      return output;
-    },
-  };
 }
 
 /**

@@ -20,7 +20,12 @@ import {
 } from '../executor/job-remote.js';
 import { ProxyClient } from '../executor/proxy-client.js';
 import type { RenetEvent } from '../executor/types.js';
-import { liveRepoExists, type NoticeDeps, type TicketObservation } from './finished-notice.js';
+import {
+  liveMachineExists,
+  liveRepoExists,
+  type NoticeDeps,
+  type TicketObservation,
+} from './finished-notice.js';
 import type { JobWaitDeps } from './job-wait.js';
 import { followedByProxy, type Ticket, TicketStore } from './ticket-store.js';
 
@@ -147,6 +152,7 @@ export function liveNoticeDeps(): NoticeDeps {
     store: openTicketStore(),
     write: (line) => writeStderr(`${line}\n`),
     repoExists: liveRepoExists,
+    machineExists: liveMachineExists,
     resolveStarting: resolveStartingTicket,
     observe: (ticket): Promise<TicketObservation | undefined> => {
       if (followedByProxy(ticket) || !ticket.machine || !ticket.jobId) {

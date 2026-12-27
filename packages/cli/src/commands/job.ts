@@ -129,6 +129,16 @@ function toTicketRow(ticket: Ticket) {
   };
 }
 
+/** The rows, with how long ago a machine last answered when one does not answer now. */
+function withSilence(tickets: Ticket[]) {
+  const rows = tickets.map(toTicketRow);
+  if (!tickets.some((ticket) => ticket.unreached)) return rows;
+  return rows.map((row, index) => {
+    const { unreached, lastCheckedAt, startedAt } = tickets[index];
+    return { ...row, noAnswerFor: unreached ? formatAge(lastCheckedAt ?? startedAt) : '-' };
+  });
+}
+
 /** `rdc job list` without -m: this config's pending and unacknowledged tickets. */
 function listTickets(format: OutputFormat, all = false): void {
   const store = openTicketStore();
@@ -139,7 +149,7 @@ function listTickets(format: OutputFormat, all = false): void {
     outputService.info(t('commands.job.list.emptyTickets'));
     return;
   }
-  outputService.print(tickets.map(toTicketRow), format);
+  outputService.print(withSilence(tickets), format);
 }
 
 /**

@@ -45,7 +45,7 @@ import {
   TicketStore,
   type UnreachedReason,
 } from './ticket-store.js';
-import { abandonedLine } from './unreached.js';
+import { abandonedLine, unreachedReason } from './unreached.js';
 
 export const NOTICE_MAX_TICKETS = 5;
 const NOTICE_BUDGET_MS = 2_000;
@@ -84,6 +84,8 @@ export interface NoticeDeps {
   interactive?: boolean;
   /** Whether a ticket's repository is still in the config: false drops the ticket, undefined (could not tell) keeps it. Absent, nothing is dropped. */
   repoExists?(repo: string): Promise<boolean | undefined>;
+  /** Whether a ticket's machine is still in the config; as `repoExists`. */
+  machineExists?(machine: string): Promise<boolean | undefined>;
   /** The machine that the running command is about. Undefined counts every ticket as one of another machine. */
   commandMachine?(): Promise<string | undefined>;
 }
@@ -137,8 +139,8 @@ function dueForCheck(ticket: Ticket, now: number): boolean {
   if (isTerminalTicketState(ticket.state)) return false;
   if (ticket.state === 'starting' && !startingTooLong(ticket, now)) return false;
   if (!ticket.jobId && ticket.state !== 'starting') return false;
-  const last = ticket.lastCheckedAt ? Date.parse(ticket.lastCheckedAt) : 0;
-  return now - last >= NOTICE_THROTTLE_MS;
+  const asked = [ticket.lastCheckedAt, ticket.unreached?.at].map((at) => (at ? Date.parse(at) : 0));
+  return now - Math.max(...asked) >= NOTICE_THROTTLE_MS;
 }
 
 function expire(
@@ -147,6 +149,17 @@ function expire(
   reason: ExpiredReason
 ): void {
   deps.store.append('expired', ticket.requestId, { reason });
+  if (reason === 'no-machine') {
+    const { machine } = ticket;
+    deps.write(
+      t('commands.job.notice.noMachine', {
+        jobId: ticket.jobId ?? ticket.requestId,
+        what: whatOf(ticket),
+        machine,
+      })
+    );
+    return;
+  }
   const unreached = ticket.unreached?.reason ?? (ticket.open?.reason === 'silent' && 'no-answer');
   const last = unreached && ticket.machine ? { machine: ticket.machine, unreached } : undefined;
   deps.write(abandonedLine(ticket.jobId ?? ticket.requestId, reason, last));
@@ -181,12 +194,20 @@ export async function checkPendingTickets(deps: NoticeDeps): Promise<void> {
       .slice(0, NOTICE_MAX_TICKETS);
     if (due.length === 0) return;
 
+    const noteSilence = ({ requestId }: Ticket, unreached: UnreachedReason) =>
+      deps.store.append('unreached', requestId, { unreached });
+    const unanswered = new Set(due.filter((ticket) => ticket.jobId));
     const checks = due.map(async (ticket) => {
       if (!ticket.jobId) {
         await resolveStartingTicket(deps, ticket, now);
         return;
       }
-      const seen = await deps.observe(ticket).catch(() => undefined);
+      const seen = await deps.observe(ticket).catch((error: unknown) => {
+        const reason = unreachedReason(error);
+        if (reason) noteSilence(ticket, reason);
+        return undefined;
+      });
+      unanswered.delete(ticket);
       if (!seen) return;
       if (isTerminalTicketState(seen.state)) {
         deps.store.append('finished', ticket.requestId, { ...seen });
@@ -205,6 +226,8 @@ export async function checkPendingTickets(deps: NoticeDeps): Promise<void> {
     });
     await Promise.race([Promise.all(checks), budget]);
     if (timer) clearTimeout(timer);
+    // The check goes on beside a longer command, and an answer that comes later counts.
+    for (const ticket of unanswered) noteSilence(ticket, 'no-answer');
   } catch {
     // swallowed on purpose
   }
@@ -299,7 +322,10 @@ export function printFinishedNotices(
 /**
  * Acknowledge the finished tickets whose repository left the config. Their steps have nothing left to act on, since each one works on the repository's config entry (settleRepoDelete refuses outright without one), so the ticket used to print `steps pending: rdc job wait <id>` on every later command forever (a deleted fork on bench, 2026-11-05). Never rejects.
  */
-async function dropOrphanedTickets(deps: Pick<NoticeDeps, 'store' | 'repoExists'>): Promise<void> {
+async function dropOrphanedTickets(
+  deps: Pick<NoticeDeps, 'store' | 'write' | 'repoExists' | 'machineExists'>
+): Promise<void> {
+  await dropTicketsWithoutMachine(deps);
   const repoExists = deps.repoExists;
   if (!repoExists) return;
   try {
@@ -310,6 +336,42 @@ async function dropOrphanedTickets(deps: Pick<NoticeDeps, 'store' | 'repoExists'
     }
   } catch {
     // swallowed on purpose
+  }
+}
+
+/**
+ * Give up on the tickets whose machine left the config: nothing can ask about the job any more, and nobody knows what it does.
+ * One with a finished job that owes no work keeps its own line. A ticket of a proxy names a machine that the proxy knows.
+ */
+async function dropTicketsWithoutMachine(
+  deps: Pick<NoticeDeps, 'store' | 'write' | 'machineExists'>
+): Promise<void> {
+  const { machineExists } = deps;
+  if (!machineExists) return;
+  try {
+    const followed = deps.store
+      .pending()
+      .filter(
+        (tk) => tk.via?.kind !== 'proxy' && (!isTerminalTicketState(tk.state) || owesWork(tk))
+      );
+    for (const ticket of followed) {
+      if (!ticket.machine) continue;
+      const exists = await machineExists(ticket.machine).catch(() => undefined);
+      if (exists === false) expire(deps, ticket, 'no-machine');
+    }
+  } catch {
+    // swallowed on purpose
+  }
+}
+
+/** The live machine check, with the same rule as the one of a repository. */
+export async function liveMachineExists(machine: string): Promise<boolean | undefined> {
+  try {
+    const { configService } = await import('../config/config-resources.js');
+    if (!(await configService.getCurrent())) return undefined;
+    return machine in (await configService.getLocalConfig()).machines;
+  } catch {
+    return undefined;
   }
 }
 
@@ -425,12 +487,15 @@ export async function runNoticeSteps(
   return unsaid;
 }
 
-function formatNotice(ticket: Ticket, now: number): string {
+function whatOf(ticket: Ticket): string {
   const target = ticket.repo ? `${ticket.repo}@${ticket.machine}` : (ticket.machine ?? '-');
-  const what = [ticket.verb ?? ticket.function ?? '-', target].join(' ');
+  return [ticket.verb ?? ticket.function ?? '-', target].join(' ');
+}
+
+function formatNotice(ticket: Ticket, now: number): string {
   const params = {
     jobId: ticket.jobId,
-    what,
+    what: whatOf(ticket),
     age: formatAge(ticket.finishedAt ?? ticket.lastCheckedAt, now),
     exitCode: ticket.exitCode ?? 1,
   };
@@ -452,13 +517,14 @@ export function startNoticeCheck(deps: NoticeDeps): void {
   active = { deps, check: checkPendingTickets(deps) };
 }
 
-type PendingDeps = Pick<NoticeDeps, 'store' | 'write' | 'repoExists' | 'now'>;
+type PendingDeps = Pick<NoticeDeps, 'store' | 'write' | 'repoExists' | 'machineExists' | 'now'>;
 
 function livePendingDeps(): PendingDeps {
   return {
     store: new TicketStore(getEffectiveConfigName()),
     write: (line) => writeStderr(`${line}\n`),
     repoExists: liveRepoExists,
+    machineExists: liveMachineExists,
   };
 }
 
@@ -492,7 +558,10 @@ export async function finishNotice(
   let unsaid: Set<string> | undefined;
   if (current.deps.interactive ?? Boolean(process.stderr.isTTY)) {
     // The steps belong to an earlier change, so a reading command they ride on does not cut them.
+    // Nor does one that fails say anything about the command.
+    const { exitCode } = process;
     unsaid = await uncut(() => runNoticeSteps(current.deps));
+    process.exitCode = exitCode;
   }
   printFinishedNotices(current.deps, unsaid);
 }

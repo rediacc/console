@@ -9,8 +9,10 @@ import { HostKeyMismatchError } from '../../remote/sftp/connect-helpers.js';
 import type { StepRunnerDeps, StepRunReport } from './run-job.js';
 import type { ExpiredReason, Ticket, TicketStore, UnreachedReason } from './ticket-store.js';
 
+type StepsAbandonedReason = Exclude<ExpiredReason, 'no-machine'>;
+
 /** Each expiry reason's text, spelled as literal keys so the orphan check sees every one of them. */
-const REASON_TEXT: Record<ExpiredReason, () => string> = {
+const REASON_TEXT: Record<StepsAbandonedReason, () => string> = {
   gone: () => t('commands.job.steps.reason.gone'),
   'never-started': () => t('commands.job.steps.reason.never-started'),
   age: () => t('commands.job.steps.reason.age'),
@@ -26,7 +28,7 @@ const UNREACHED_TEXT: Record<UnreachedReason, (machine: string) => string> = {
 /** The one line printed when a ticket is given up on: `job X: steps abandoned (reason)`, and what kept its machine from an answer. */
 export function abandonedLine(
   jobId: string,
-  reason: ExpiredReason,
+  reason: StepsAbandonedReason,
   last?: { machine: string; unreached: UnreachedReason }
 ): string {
   const line = t('commands.job.steps.abandoned', { jobId, reason: REASON_TEXT[reason]() });
@@ -34,7 +36,7 @@ export function abandonedLine(
 }
 
 /** How long a command waits for the machine of an earlier job that is not its own machine. */
-const ELSEWHERE_WAIT_MS = 3_000;
+export const ELSEWHERE_WAIT_MS = 3_000;
 
 /** Whether the error says that a machine was not reached, and why; undefined for any other error. */
 export function unreachedReason(error: unknown): UnreachedReason | undefined {

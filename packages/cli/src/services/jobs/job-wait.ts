@@ -12,8 +12,8 @@
 
 import { isTerminalState, JobLogCursor, type JobStatus } from '../executor/job-client.js';
 import type { RenetEvent } from '../executor/types.js';
+import { createStepObservationCollector } from './observed-log.js';
 import {
-  createStepObservationCollector,
   emptyStepReport,
   type ObservedJob,
   outstandingSteps,

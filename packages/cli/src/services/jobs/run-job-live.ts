@@ -6,12 +6,12 @@
 import { hostname } from 'node:os';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { assertJobId } from '../executor/job-client.js';
+import { createStepObservationCollector, type LogLimits, LogTooLongError } from './observed-log.js';
 import {
   type ClaimAnswer,
   type ClaimExec,
   type ClaimResultKind,
   type ConfigIdentity,
-  createStepObservationCollector,
   JOB_NOT_FOUND_EXIT,
   JobGoneError,
   type StepRunnerDeps,
@@ -114,6 +114,33 @@ function liveClaimExec(observer: ConfigIdentity): ClaimExec {
   };
 }
 
+/** Run a read of a log that is given up when its time is over or it grows too long. `count` says whether more is taken. */
+export function withinLimits(
+  jobId: string,
+  limits: LogLimits | undefined,
+  read: (count: (bytes: number) => boolean) => Promise<void>
+): Promise<void> {
+  if (!limits) return read(() => true);
+  const { maxBytes, signal } = limits;
+  return new Promise((resolve, reject) => {
+    const over = () => reject(new Error(`The log of job ${jobId} was not read in time`));
+    if (signal.aborted) {
+      over();
+      return;
+    }
+    signal.addEventListener('abort', over, { once: true });
+    let total = 0;
+    const count = (bytes: number) => {
+      total += bytes;
+      if (total > maxBytes) reject(new LogTooLongError(jobId));
+      return total <= maxBytes;
+    };
+    read(count)
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener('abort', over));
+  });
+}
+
 /** The live step-runner deps for this process's config. */
 export async function liveStepRunnerDeps(store: TicketStore): Promise<StepRunnerDeps> {
   const [{ configService }, { writeStderr }] = await Promise.all([
@@ -131,7 +158,7 @@ export async function liveStepRunnerDeps(store: TicketStore): Promise<StepRunner
     claim: liveClaimExec(observer),
     observer,
     warn: (line) => writeStderr(`${line}\n`),
-    readLog: async (machine, jobId) => {
+    readLog: async (machine, jobId, limits) => {
       const [{ JobLogCursor }, { connectForJobs, replayJobLogs }] = await Promise.all([
         import('../executor/job-client.js'),
         import('../executor/job-remote.js'),
@@ -139,13 +166,20 @@ export async function liveStepRunnerDeps(store: TicketStore): Promise<StepRunner
       const seen = createStepObservationCollector();
       const conn = await connectForJobs(machine, 'read-only');
       try {
-        await replayJobLogs(
-          conn,
-          jobId,
-          { onEvent: (event) => seen.consume(event) },
-          new JobLogCursor(0)
+        await withinLimits(jobId, limits, (count) =>
+          replayJobLogs(
+            conn,
+            jobId,
+            {
+              onEvent: (event) => {
+                if (count(event.msg?.length ?? 0)) seen.consume(event);
+              },
+            },
+            new JobLogCursor(0)
+          )
         );
       } finally {
+        // The last release closes the connection, and with it a read that was given up.
         conn.lease.release();
       }
       return { markers: seen.markers, output: seen.output };

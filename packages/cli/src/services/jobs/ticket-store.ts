@@ -57,8 +57,11 @@ export type TicketKind =
   | 'unreached'
   | 'expired';
 
-/** Why a step stays on its ticket undecided (step-guards.ts): `nobody` could be asked, or something was `silent`. */
-export type OpenReason = 'nobody' | 'silent';
+/**
+ * Why a step stays on its ticket undecided (step-guards.ts): `nobody` could be asked, something was `silent`, or the output
+ * that it needs is `too-long` for a command that passes by, or not in its reach (observed-log.ts).
+ */
+export type OpenReason = 'nobody' | 'silent' | 'too-long';
 
 /** Why the machine of a ticket could not be reached for a step: its host key is not the one on record, or anything else. */
 export type UnreachedReason = 'host-key' | 'no-answer';
@@ -66,14 +69,15 @@ export type UnreachedReason = 'host-key' | 'no-answer';
 /** How long a silent machine or config is left alone before a later command tries the step again. */
 const SILENT_RETRY_MS = 60 * 60_000;
 
-/** Why a ticket was given up on: its job is gone, never started, too old, or dismissed by the operator. */
-export type ExpiredReason = 'gone' | 'never-started' | 'age' | 'dismissed';
+/** Why a ticket was given up on: its job is gone, never started, too old, dismissed by the operator, or its machine left the config. */
+export type ExpiredReason = 'gone' | 'never-started' | 'age' | 'dismissed' | 'no-machine';
 
 const EXPIRED_REASONS = [
   'gone',
   'never-started',
   'age',
   'dismissed',
+  'no-machine',
 ] as const satisfies readonly ExpiredReason[];
 
 /** The reason an expiry event carries when it names none. */
@@ -158,7 +162,7 @@ export interface Ticket {
   announced: boolean;
   /** The last step that was left undecided, until it is done. */
   open?: { step: string; reason: OpenReason; at: string };
-  /** The last time another command could not reach the machine for a step, until a step is done. */
+  /** The last time a command could not reach the machine, for the state of the job or for a step, until it answers. */
   unreached?: { reason: UnreachedReason; at: string };
   /** Timestamp of the last event that observed the job (seen or finished). */
   lastCheckedAt?: string;
@@ -180,6 +184,7 @@ export function mayRetrySteps(
   personHere: boolean
 ): boolean {
   if (!open) return true;
+  if (open.reason === 'too-long') return false;
   return open.reason === 'nobody' ? personHere : now - Date.parse(open.at) >= SILENT_RETRY_MS;
 }
 
@@ -266,7 +271,7 @@ export function sanitizeEvent(
   if (EXPIRED_REASONS.includes(input.reason as ExpiredReason)) {
     event.reason = input.reason as ExpiredReason;
   }
-  event.open = oneOf(['nobody', 'silent'], input.open);
+  event.open = oneOf(['nobody', 'silent', 'too-long'], input.open);
   event.unreached = oneOf(['host-key', 'no-answer'], input.unreached);
   event.via = cleanVia(input.via);
   event.then = cleanThen(input.then);
@@ -337,12 +342,14 @@ const KIND_EFFECTS: Partial<Record<TicketKind, (t: Ticket, e: TicketEvent) => vo
   seen: (t, e) => {
     t.lastCheckedAt = e.ts;
     if (e.state && !isTerminalTicketState(t.state)) t.state = e.state;
+    if (e.state) t.unreached = undefined;
   },
   finished: (t, e) => {
     t.state = e.state ?? STATE_UNKNOWN;
     t.exitCode = e.exitCode ?? t.exitCode;
     t.finishedAt = e.finishedAt ?? t.finishedAt;
     t.lastCheckedAt = e.ts;
+    t.unreached = undefined;
   },
   acknowledged: (t) => {
     t.acknowledged = true;

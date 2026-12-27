@@ -271,6 +271,23 @@ describe('job dismiss', () => {
     expect(store.find(JOB_ID)?.expiredReason).toBeUndefined();
   });
 
+  it('a running job of a machine that does not answer: the list says for how long, and the ticket goes without a call', async () => {
+    addTicket();
+    vi.useFakeTimers({ now: Date.now() + 3 * 86_400_000, toFake: ['Date'] });
+    try {
+      store.append('unreached', 'req-1', { unreached: 'no-answer' });
+      await run('list');
+      expect(out.print.mock.calls[0][0]).toEqual([
+        expect.objectContaining({ id: JOB_ID, state: 'running', noAnswerFor: '3d' }),
+      ]);
+      await run('dismiss', JOB_ID);
+      expect(store.pending()).toEqual([]);
+      expect(remote.connectForJobs).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('--stale dismisses only tickets older than --older-than', async () => {
     store.append('starting', 'old', {
       machine: 'm',
