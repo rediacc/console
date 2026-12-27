@@ -3,7 +3,7 @@ Date d'entrée en vigueur : 28 janvier 2027
 
 1. Champ d'application
 
-La présente Politique d'utilisation acceptable (la « Politique ») s'applique à toute personne qui utilise les Services de Rediacc OÜ (« Rediacc »), y compris la CLI, le Renet Agent, le portail de compte, l'API, le stockage hébergé de sauvegardes et la Licence gratuite. Elle fait partie des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service>, et les termes qui y sont définis ont la même signification ici. La présente Politique est rédigée en anglais ; les traductions sont fournies à titre indicatif uniquement et, en cas de divergence, la version anglaise prévaut.
+La présente Politique d'utilisation acceptable (la « Politique ») s'applique à toute personne qui utilise les Services de Rediacc OÜ (« Rediacc »), y compris la CLI, le Renet Agent, le portail de compte, l'API, le stockage hébergé de sauvegardes et la Licence gratuite. Elle fait partie des Conditions d'utilisation <https://www.rediacc.com/fr/terms-of-service>, et les termes qui y sont définis ont la même signification ici. La présente Politique est rédigée en anglais ; les traductions sont fournies à titre indicatif uniquement. La Section 2 des Conditions d'utilisation indique quelle version linguistique fait foi.
 
 Les Dépôts fonctionnent sur des Machines que Rediacc ne contrôle pas. La présente Politique s'applique néanmoins à ce qui est déployé avec les Services, et le Client est responsable de chaque Utilisateur autorisé et de chacune de ses propres automatisations agissant sous son Compte ou sur ses Machines. Pour l'Assistant IA, la Section 12 des Conditions d'utilisation s'applique.
 

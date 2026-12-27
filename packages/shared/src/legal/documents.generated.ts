@@ -92,63 +92,63 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         version: '2026-12-25',
         effective: '2027-01-28',
         material: true,
-        sha256: '25d35f86a794d793c7f24128937731072ed1352be0d0c2a440c40cf4b58c8bf5',
+        sha256: 'a8d5b3de8d0150403c8ba4b5d46977620136ad412d162e07bc730d4b720cfc8d',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.txt`,
         translations: {
           ar: {
-            sha256: '6c75b13ee3669c2b5f4e1e594369c36c2025c47ac856053ab6972293043e1237',
+            sha256: '723c1e700ae1f614c4dc8953f80e18c5258a7d4442fc47901c667b48d4f42e59',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.ar.txt`,
           },
           bg: {
-            sha256: '370de054a6744c210ab4c3a75d30e456e31774c549037d214a91427bb61ea4d7',
+            sha256: 'a42ae7735250c67148e3b586ed5f484cf9c77fa99dbf5acef7fd5d2f541c7985',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.bg.txt`,
           },
           el: {
-            sha256: '51dab7663ce54908a2216f72337a9872221b6a15314832881447c6c5c0bb3051',
+            sha256: '02668f3eac863a2a703e4a6309f2a3daf217c7fc33db1d5cadd903642bdf9241',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.el.txt`,
           },
           es: {
-            sha256: '98eaecc309d466a8c92c557371d65565c481e8067bade186d83953f459e9d6c2',
+            sha256: '305b9c2885edfae2364ad71bf684d71f65e221cd39919ff730fc45d034196ec3',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.es.txt`,
           },
           fr: {
-            sha256: 'b65ab701018a973af5a97c3bebb0d66f94f09d061cb21df8f695d447b678aa8e',
+            sha256: '872e80a77f3b85b7435d994113e52ff386cdc8fe4c1737d420423e152d7c1f3a',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.fr.txt`,
           },
           id: {
-            sha256: '31c9ed32438179002ce6322a783de6d9cb4447a23de60f744aad69f57c36f30d',
+            sha256: '0cb51d02ae7fa930cd5d8f1de43bf63603f9c92f8efeb14f47aeb08a80854148',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.id.txt`,
           },
           lt: {
-            sha256: 'e9dd879d2283c3496babd203c6474bfb1df465abd3dccdc2da1eb464c9480762',
+            sha256: '16cc4d4de2420a7da8e7308dcbaa7878440c02810f1222383e0393b3fe664b16',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.lt.txt`,
           },
           lv: {
-            sha256: '35e70a4f41f8f87c484f90abb16ef35c92cbd15c443c44b34b8333373b2b9e76',
+            sha256: 'ec04077df98b0a07524b014b2e5f3c7127465ae2d8661fffc5bc78882a6b9213',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.lv.txt`,
           },
           pl: {
-            sha256: '36b5b17e5d828d980f6365727dde8c61daa8b8f423ac25f570900bedf7cdbce6',
+            sha256: 'cd30916b1c3ac9771ecd9a526410ab650ad152a3823f268878fe8fdaa0fc71ae',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.pl.txt`,
           },
           pt: {
-            sha256: '0ba515ff01af2b3d56a4aba8ca6a074d9cc535b6e1577d4eca06cc0c41b63e9a',
+            sha256: '0c0f31cd3fe52eeab983b99210f36cb1e80677755fba1131f788e4e0b9da4bb8',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.pt.txt`,
           },
           ro: {
-            sha256: 'cc70ee95c7bb65466763e4b673a8e6213e5caee277a430583eeee73f2d1b8dec',
+            sha256: 'c5678471e916de25382d9eb79535b0af7bb13ef12cc5f31c5b9e63bc3b17baf0',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.ro.txt`,
           },
           sk: {
-            sha256: '9a9ffec04146bd07f8986d1f25dd4b6cac5ae6e989fd8811dea93d23e8f346e8',
+            sha256: '450f73fc0e4aa39ac14e6ef6d33b5b1b14e5801aa8b44d05dde481e874bd4e92',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.sk.txt`,
           },
           sl: {
-            sha256: '8ae50a683e09bb46299f6a3a92380ae45979b6418dd965f12d67a412dd91edac',
+            sha256: '4048422ce8034abfec14c277f2fdf7035fe25e60bba6b68564c2e46890af73c1',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.sl.txt`,
           },
           tr: {
-            sha256: 'ef2fbea7eee3049687e0618c2fab9526c82f8cba84034874a67709a67cd98b7e',
+            sha256: 'e0c3df7d8bc3f5e3ce66ca4fe8f4298d4bec17f737fab40707c386e2c58c3f59',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/terms-of-service-2026-12-25.tr.txt`,
           },
         },
@@ -283,63 +283,63 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         version: '2026-12-25',
         effective: '2027-01-28',
         material: true,
-        sha256: 'b4fea6bfd0c7191ccca2931358d6f50a9d57c44142cdd1c34101a4178701e0d3',
+        sha256: 'aa752ba915b1d33bcc5f6f48e5f048844082e72d38670cd89619453ed8076025',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.txt`,
         translations: {
           ar: {
-            sha256: 'f11242dedb456a05b77399a3097271eb0113a9867b4e13001d4662733a3192c4',
+            sha256: '941abb173a55104ef18a0eeb85f772f946c7d9366e57977496a8b3d21028e0d0',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.ar.txt`,
           },
           bg: {
-            sha256: '934f789745e130936459d9cc12b5124113bc52281f22144ee87e91b272b0fee2',
+            sha256: '99607e91f8daf7c66b23e60d555ecefa63e1340317fe74bfdb58a3ec6dff34a3',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.bg.txt`,
           },
           el: {
-            sha256: '9dae24869bf89fa30cb4d7a4f8102966eb2e5e9b9095fee9745095e75bac1283',
+            sha256: 'eb31bfca35fffc8a2eda0c9e9078ed3d15e3bc4834ceaf664e4f96460290be32',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.el.txt`,
           },
           es: {
-            sha256: 'e4bab95bd4459b9b680cf58f95984514404d42eeefdcdbe93b997a1060317158',
+            sha256: '6e2b26e2bb28bb0b37d0886dc3a553a9335cdac1356dc62e6c5ea3ca7cebfe7b',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.es.txt`,
           },
           fr: {
-            sha256: 'cd4ee8fb73306f1bcf5c2a8cc747456e024dce01b425c8527fe4027bb4a89362',
+            sha256: '4c6acf98d8ede98f387e0756a279c828cf8aa25ce74761aefd16595a67c8ea1e',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.fr.txt`,
           },
           id: {
-            sha256: '9f4fdaa959a55172d462ce49810d0a4717142c6dd63f9770ea23d4d62abd9cd4',
+            sha256: 'e8480f44746caed30f462d2defcd5b25beb1c4aa09b4d4975a246b50c8132776',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.id.txt`,
           },
           lt: {
-            sha256: '1952103cd75fd819a6c8aa89571a9e8ab4fe163224a1ffac55ccbd88754b6e2e',
+            sha256: 'b3b4ffb64b2001427566bc2a5906ffddddd54f49b72f834f857615172dcee6c4',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.lt.txt`,
           },
           lv: {
-            sha256: '1e4fe302cd3af85f430bd1f5d4de110be23bef2203360e5e6ddc9d08dc48c076',
+            sha256: 'c06d8aaf04db4f60aa5d01fa1ebbda470e2881da446485b8068dd8fa11009ede',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.lv.txt`,
           },
           pl: {
-            sha256: '73c201756b1d12fe0f1e0b3dd98e921866e3e95338208168535e346897ce3f83',
+            sha256: '62492c1123e313700480c1827a5fc5fbe82b8fc1d1bafd435086adfb28ca38f4',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.pl.txt`,
           },
           pt: {
-            sha256: '6f59918215f825f82506c90684b9d39b0fb7eee17aa48a8959e5ef0edb7f2b59',
+            sha256: '25af8454c159b29d708603354a04d33144589e8ba28e38be2ae9b6439f497d33',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.pt.txt`,
           },
           ro: {
-            sha256: 'b34ce5cfafe25fc70d4801206fc0f1d6a8f3be55b4aa96e76f3b2ee4ee3cdef5',
+            sha256: 'c3865829c1e07f19d564379afb913cda22ef4467d8ae45107c8ad204f87daad6',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.ro.txt`,
           },
           sk: {
-            sha256: 'd1a8bfe8e965c833d15bf0a6526e9a23899b7cdcbeb4bb91f9941c24ec7fcc80',
+            sha256: '4e22e6cc757fde2b39077eca072e57150889dd2f8b4917570cb043e2d1239433',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.sk.txt`,
           },
           sl: {
-            sha256: '174c36c80ee50630e7a3c647da407399ccb01fab003e96cd95cf672567eb8c15',
+            sha256: '9a9e53ffc2049d0614e17a6884f2c6f3e16aea3e277fe39d39b708513f869b4a',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.sl.txt`,
           },
           tr: {
-            sha256: 'd0044bf47a4e200def571f1fb82cc015e94d87f8d02e5ba0819b5f77044a9eea',
+            sha256: 'bee49424aa03d66174a50179cd7f24603f1008134b2c7eab9a76717242f97ad1',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/acceptable-use-policy-2026-12-25.tr.txt`,
           },
         },
@@ -490,63 +490,63 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
         version: '2026-12-25',
         effective: '2027-01-28',
         material: true,
-        sha256: 'ca40680e166c51ae7a2200de81b0fb23c9a37dd70451ea6dee45e097b49068ed',
+        sha256: 'cf4fcdd2da35466ffcf4e3582a6c160c49891746f0d05b0baa7080e31f1fb795',
         archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.txt`,
         translations: {
           ar: {
-            sha256: 'dccb2b96446a4f6ca594c0a37e57275ef87098d2b2e6f574642dce333a8d6b68',
+            sha256: 'e737be6bda7384cf3cace49a1d49db1d78fef87cc2fdd736e1d30a80ed296aef',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.ar.txt`,
           },
           bg: {
-            sha256: '4ce4f3a940b6df43fc3fa18ab0894f7a9e9635243f6006b34187d07dfcdebc16',
+            sha256: '21642c654bf89bed3c33b0975635791651ae20dc9b1ee405fa057a1ea93f7772',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.bg.txt`,
           },
           el: {
-            sha256: '002ebc43d81962fc2119d999b81eb6033796fc1061edef92c2da0eaac7ea1857',
+            sha256: '2f2c41245760d676d3d6bc07d52a4f2a50a44fc8b6cf00a374ec43d5ca70128f',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.el.txt`,
           },
           es: {
-            sha256: '90537a636fa9b000f61012c4da57c40a9c99bf7c4c613deda6d5384ea4780932',
+            sha256: '527b3e0a0eaf44f615f34f9cdba3cfb73ff586a1ae098a45ea12ab3ff76b76eb',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.es.txt`,
           },
           fr: {
-            sha256: '768f481f59675f092ebcf6682419b2346cf6a51585ad90a3e5ab55edcd45b231',
+            sha256: '3e0501f57bd4e6291b8ba705e20d25f2b81d6cd3b8438e668b2f1a88615e3a25',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.fr.txt`,
           },
           id: {
-            sha256: 'e319500b1dbcace1c65c8b27aad672ebca2969eeb2143a0cc3fc356077d86706',
+            sha256: '96c38f60052f5ef31cbffb92f001719d05610afc8233f95a718883b91f557565',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.id.txt`,
           },
           lt: {
-            sha256: '6509759451edbfdff63d652e73dac03dcc4ad5634b7b255794f5789f8477e34c',
+            sha256: 'bd56af2b762d3e82d18f7b7f60667db3dc90cf701359e70919e00a1528b18c35',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.lt.txt`,
           },
           lv: {
-            sha256: 'b543242136439798bb45e7805f848f22f8beb8a5e964fc8929554779758675b0',
+            sha256: '8ed4ae180b731c5aa401d8745f11f84180da8612cbc8209525c273c108e952ad',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.lv.txt`,
           },
           pl: {
-            sha256: 'b09ec11d52ab8cb68c31a7102cd337f8c1bb3c082bc4d7173c75a4f5c53cb40c',
+            sha256: '9e4b5b33d727e036946792fb9f522dd5fe377f2f33e1322dd8461933c4a1d93b',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.pl.txt`,
           },
           pt: {
-            sha256: 'b8045c5b7ef0da40ba10df248ced5dda451e14fb0dd0d8696f7665c86b19b7f9',
+            sha256: 'e8a7cb9f718f52b65acf7aaed37b866ff26f38c9b2da7ee3f6c661d19ba24e2f',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.pt.txt`,
           },
           ro: {
-            sha256: '3b20f6cd66b847f04cbe5fab323aaf3bbf7213472f52c288579939dd2b4a7878',
+            sha256: 'd804f512eb01c9b8b24f8bfd536c8f504053a256fba3ad1d6e43bed95d9ecda9',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.ro.txt`,
           },
           sk: {
-            sha256: '4804746b64f48fa10b084e3faffc4c1266d04298eb61e686e5a27cbedba4446f',
+            sha256: '8936f4b4b0e417d2274663cbf198735bada38aab8788cf4b689096ddc703b143',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.sk.txt`,
           },
           sl: {
-            sha256: '601bb63b67f892eda4c87ce7d2d699fea037c3be05ee78abeb888970e4a4305a',
+            sha256: 'a37b956c87590a34a53fbd90ca36be8e3b68f4925fb3973da4110d882ec8525c',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.sl.txt`,
           },
           tr: {
-            sha256: '89e36f2352d4a49d764fc215b1c5fbcd5891d2e4b5a3d5662bd5d7dba499cc47',
+            sha256: '7ec3b0c1f4bbdaf8296933ad653feb3ca44929971a0ad476617ce9cbdb9f86ac',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/service-level-agreement-2026-12-25.tr.txt`,
           },
         },
@@ -626,7 +626,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/enterprise-license-2026-12-25.lv.txt`,
           },
           pl: {
-            sha256: '7717f476b8ff055b63c565191cd13dcf5255f7d3a4a43104fc76864b8eeb640e',
+            sha256: '117ddf1f352662a1781041447dc250367c823a81f2eceab3c014c9f288353282',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/enterprise-license-2026-12-25.pl.txt`,
           },
           pt: {
@@ -705,7 +705,7 @@ export const LEGAL_DOCUMENTS: Readonly<Partial<Record<LegalDocumentId, LegalDocu
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/refund-policy-2026-12-26.lv.txt`,
           },
           pl: {
-            sha256: '213ac9214444a1d2c857932b20a772419e2c18a994791b0366c0ca6e2f65fbb0',
+            sha256: '28063963cd6d8dcaa13e379ffc4d2ab7d85a7b4f4f491142182c2a9c324bca1d',
             archiveUrl: `${WK_SITE_ORIGIN}/legal/archive/refund-policy-2026-12-26.pl.txt`,
           },
           pt: {

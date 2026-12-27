@@ -3,7 +3,7 @@ Yürürlük Tarihi: 28 Ocak 2027
 
 1. Kapsam
 
-Bu Kabul Edilebilir Kullanım Politikası ("Politika"), CLI, Renet Ajanı, hesap portalı, API, barındırılan yedek depolama ve Ücretsiz Lisans dahil, Rediacc OÜ ("Rediacc") Hizmetlerini kullanan herkes için geçerlidir. Hizmet Koşullarının <https://www.rediacc.com/tr/terms-of-service> parçasıdır ve orada tanımlanan terimler burada da aynı anlama gelir. Bu Politika İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur; bir çeviri İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.
+Bu Kabul Edilebilir Kullanım Politikası ("Politika"), CLI, Renet Ajanı, hesap portalı, API, barındırılan yedek depolama ve Ücretsiz Lisans dahil, Rediacc OÜ ("Rediacc") Hizmetlerini kullanan herkes için geçerlidir. Hizmet Koşullarının <https://www.rediacc.com/tr/terms-of-service> parçasıdır ve orada tanımlanan terimler burada da aynı anlama gelir. Bu Politika İngilizce yazılmıştır. Çeviriler yalnızca kolaylık sağlamak amacıyla sunulur. Hangi dil sürümünün geçerli olduğunu Hizmet Koşullarının Bölüm 2'si belirler.
 
 Depolar, Rediacc'ın kontrol etmediği Makinelerde çalışır. Bu Politika, Hizmetlerle dağıtılan her şey için yine geçerlidir; Müşteri, her Yetkili Kullanıcıdan ve Hesabı kapsamında ya da Makinelerinde bulunan kendi her otomasyonundan sorumludur. Yapay Zekâ Asistanı için Hizmet Koşulları Bölüm 12 geçerlidir.
 

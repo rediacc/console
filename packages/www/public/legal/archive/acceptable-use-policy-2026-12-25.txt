@@ -3,7 +3,7 @@ Effective Date: January 28, 2027
 
 1. Scope
 
-This Acceptable Use Policy ("Policy") applies to everyone who uses the Services of Rediacc OÜ ("Rediacc"), including the CLI, the Renet Agent, the account portal, the API, hosted backup storage and the Free license. It forms part of the Terms of Service <https://www.rediacc.com/en/terms-of-service>, and terms defined there have the same meaning here. This Policy is written in English. Translations are provided for convenience only. If a translation differs from the English version, the English version governs.
+This Acceptable Use Policy ("Policy") applies to everyone who uses the Services of Rediacc OÜ ("Rediacc"), including the CLI, the Renet Agent, the account portal, the API, hosted backup storage and the Free license. It forms part of the Terms of Service <https://www.rediacc.com/en/terms-of-service>, and terms defined there have the same meaning here. This Policy is written in English. Translations are provided for convenience only. Section 2 of the Terms of Service says which language version counts.
 
 The Repositories run on Machines that Rediacc does not control. This Policy still applies to what is deployed with the Services, and the Customer is responsible for every Authorized User and every automation of its own under its Account or on its Machines. For the AI Assistant, Section 12 of the Terms of Service applies.
 

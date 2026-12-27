@@ -213,7 +213,7 @@ Brezplačna licenca, paket Free in vsaka funkcija, označena kot »eksperimental
 
 BREZPLAČNE STORITVE SE ZAGOTAVLJAJO »TAKŠNE, KOT SO«, BREZ KAKRŠNEGA KOLI JAMSTVA IN BREZ KAKRŠNE KOLI ZAVEZE GLEDE STORITVE. Ob upoštevanju naslednjega odstavka lahko Rediacc katero koli Brezplačno storitev kadar koli spremeni, omeji ali ukine. Kako Rediacc konča vašo lastno pogodbo za paket Free, je določeno v razdelku 21.
 
-Če ste potrošnik, Rediacc Brezplačno storitev ali brezplačno Naročnino Professional po razdelku 6.6 spremeni samo iz utemeljenega razloga, kot so varnost, zakonska zahteva ali sprememba Storitev, brez stroškov za vas, in vas o spremembi obvesti vnaprej. Kadar sprememba negativno vpliva na vaš dostop do storitve ali njeno uporabo bolj kot neznatno, vas Rediacc obvesti po e-pošti vsaj trideset (30) dni, preden začne veljati, in pogodbo lahko brezplačno odpoveste v tridesetih (30) dneh po tem obvestilu ali po spremembi, kar je pozneje.
+Če ste potrošnik, Rediacc Brezplačno storitev ali brezplačno Naročnino Professional po razdelku 6.6 spremeni samo iz enega od teh razlogov: varnost, zakonska zahteva ali sprememba Storitev. To se zgodi brez stroškov za vas, Rediacc pa vas o spremembi obvesti vnaprej. Kadar sprememba negativno vpliva na vaš dostop do storitve ali njeno uporabo bolj kot neznatno, vas Rediacc obvesti po e-pošti vsaj trideset (30) dni, preden začne veljati, in pogodbo lahko brezplačno odpoveste v tridesetih (30) dneh po tem obvestilu ali po spremembi, kar je pozneje.
 
 »Funkcija zgodnjega dostopa« je funkcija plačljive Naročnine, ki jo Rediacc pred njeno splošno izdajo ponudi Naročniku, ki je zanjo podpisal dodatek o zgodnjem dostopu. Funkcija zgodnjega dostopa ni Brezplačna storitev: ti Pogoji, vključno z razdelkom 19, zanjo veljajo tako kot za preostalo plačljivo Naročnino. Dodatek imenuje funkcijo, določa, kako jo Naročnik preneha uporabljati, kar lahko stori kadar koli, in zapiše vse zanjo dogovorjene pogoje; kadar je dodatek v nasprotju s temi Pogoji, za to funkcijo velja dodatek. Rediacc lahko Funkcijo zgodnjega dostopa pred njeno splošno izdajo spremeni ali umakne z vsaj štirinajstdnevnim (14) predhodnim obvestilom ali takoj, kadar to zahtevata varnost ali zakon. Dogovor o ravni storitev ne zajema Funkcije zgodnjega dostopa, razen če dodatek tako določa.
 
@@ -360,7 +360,7 @@ NIČ V TEH POGOJIH NE IZKLJUČUJE IN NE OMEJUJE: (A) ODGOVORNOSTI ZA SMRT ALI TE
 
 Cene Storitev odražajo omejitve iz tega razdelka 19. Pri Naročnini Enterprise znesek, ki ga Licenca za programsko opremo Enterprise ali Naročilni obrazec določa kot omejitev odgovornosti, nadomesti znesek iz razdelka 19.3, razdelek 19.4 pa velja za ta znesek, razen če Naročilni obrazec določa drugače.
 
-Če ste potrošnik, razdelka 19.3 in 19.4 ter zadnji stavek razdelka 19.2 za vas ne veljajo. Preostanek razdelkov 19.1 in 19.2 velja samo, kolikor to dovoljuje prisilno pravo države vašega prebivališča, in obdržite vsako pravico, ki vam jo to pravo daje in je s pogodbo ni mogoče omejiti.
+Če ste potrošnik, razdelka 19.3 in 19.4 ter zadnji stavek razdelka 19.2 za vas ne veljajo. Preostanek razdelkov 19.1 in 19.2 velja samo, kolikor to dovoljuje prisilno pravo države vašega prebivališča, in obdržite vsako pravico, ki vam jo to pravo daje in je s pogodbo ni mogoče omejiti. Razdelek 19.5 in vaše pravice zaradi napake digitalnega izdelka za vas veljajo v celoti.
 
 20. Povrnitev škode in obramba pred zahtevki
 
@@ -490,12 +490,12 @@ Iz tega arbitražnega sporazuma se lahko izvzamete tako, da v tridesetih (30) dn
 
 - Celotni dogovor. Ti Pogoji so skupaj z dokumenti, navedenimi v razdelku 2, in morebitnim Naročilnim obrazcem celotni dogovor med vami in družbo Rediacc o Storitvah in nadomeščajo vsak prejšnji dogovor o tej vsebini. Če je Naročilni obrazec v nasprotju s temi Pogoji, za to Naročnino velja Naročilni obrazec.
 - Prenos pogodbe. (1) Teh Pogojev ne smete prenesti brez predhodnega pisnega soglasja družbe Rediacc.
-(2) To pogodbo lahko kot celoto prenesemo na družbo, ki od nas prevzame poslovanje Rediacc, ali na družbo iz naše skupine, ki prevzame naše pogodbe s strankami v vaši državi. Vsaj šestdeset (60) dni prej vam v besedilni obliki sporočimo ime, naslov in vpis te družbe v register ter datum prenosa. Če pred tem datumom ugovarjate v besedilni obliki, se pogodba ne prenese; tedaj jo lahko odpovemo z učinkom na datum prenosa, v tem primeru pa vrnemo pristojbine, plačane za čas po tem. Pogodbo lahko v besedilni obliki brez odpovednega roka odpoveste tudi vi do šestdeset (60) dni po prenosu, mi pa vam vrnemo pristojbine, plačane za čas po prenehanju.
+(2) To pogodbo lahko kot celoto prenesemo na družbo, ki od nas prevzame poslovanje Rediacc, ali na družbo iz naše skupine, ki prevzame naše pogodbe s strankami v vaši državi. Vsaj šestdeset (60) dni prej vam v besedilni obliki sporočimo ime, naslov in vpis te družbe v register ter datum prenosa. Če pred tem datumom ugovarjate v besedilni obliki, se pogodba ne prenese; tedaj jo lahko odpovemo z učinkom na datum prenosa, v tem primeru pa vrnemo pristojbine, plačane za čas po tem. Pogodbo lahko v besedilni obliki brez odpovednega roka odpoveste tudi vi do šestdeset (60) dni po prenosu, mi pa vam vrnemo pristojbine, plačane za čas po prenehanju. Če ste potrošnik, lahko na ta način pogodbo odpoveste kadar koli po prenosu.
 (3) Nova družba prevzame vse obveznosti. Za obveznosti, ki so nastale pred prenosom, poleg nje še naprej odgovarjamo mi. Prenos sam v pogodbi ničesar ne spremeni: cena, trajanje, pravo, ki se uporablja, in sodišča ostanejo isti.
 - Višja sila. Nobena stranka ne odgovarja za zamudo ali neizpolnitev, ki jo povzročijo dogodki zunaj njenega razumnega nadzora, razen glede plačilnih obveznosti.
 - Obvestila. Rediacc pošilja obvestila na e-poštni naslov Uporabniškega računa ali prek portala uporabniškega računa. Obvestila za družbo Rediacc pošljite na contact@rediacc.com <mailto:contact@rediacc.com>.
 - Elektronsko sklepanje pogodb. Strinjate se, da je sprejem z izrecnim elektronskim dejanjem, vključno z avtomatizacijo, ki ste jo nastavili vi, veljaven podpis in da so elektronski zapisi o sprejemu dopusten dokaz.
-- Ločljivost določb in odpoved pravicam. Če se ugotovi, da katere od določb ni mogoče izvršiti, se izvrši v največjem dopustnem obsegu, preostanek teh Pogojev pa ostane v veljavi. Če stranka katere od določb ne uveljavlja, to ne pomeni odpovedi pravici.
+- Ločljivost določb in odpoved pravicam. Če se ugotovi, da katere od določb ni mogoče izvršiti, se izvrši v največjem dopustnem obsegu, preostanek teh Pogojev pa ostane v veljavi. Če ste potrošnik, na mesto določbe, ki vas ne zavezuje, stopi zakon. Če stranka katere od določb ne uveljavlja, to ne pomeni odpovedi pravici.
 - Neodvisne stranke. Stranki delujeta samostojno in neodvisno druga od druge. Nič v teh Pogojih ne ustvarja partnerstva, zastopniškega ali delovnega razmerja in ni tretjih upravičencev.
 
 28. Vir teh Pogojev
@@ -504,7 +504,7 @@ Deli teh Pogojev so prirejeni po dokumentih Common Paper Terms of Service in Com
 
 Posebna pravila za potrošnike
 
-Ta del velja, če ste potrošnik, to je fizična oseba, ki sklene pogodbo za namene, ki so pretežno zunaj njene trgovske, poslovne ali poklicne dejavnosti. Ima prednost pred oštevilčenimi razdelki.
+Ta del velja, če ste potrošnik, to je fizična oseba, ki sklene pogodbo za namene, ki so pretežno zunaj njene trgovske, poslovne ali poklicne dejavnosti. Ima prednost pred oštevilčenimi razdelki. Velja tudi za vsakogar drugega, ki ga zakon vaše države varuje kot potrošnika, in sicer toliko, kolikor sega to varstvo.
 
 (1) Naročilo in cena. Plačljivo Naročnino naročite z gumbom »Naročilo z obveznostjo plačila«. Neposredno pred tem vam pokažemo paket, število licenc, obračunsko obdobje, skupno ceno z davkom na dodano vrednost za vsako obračunsko obdobje in na mesec, trajanje in način odpovedi. Ta cena vključuje davek na dodano vrednost ali podoben davek vaše države, kadar ga je treba plačati. Izražena je v valuti, ki jo pokaže stran za naročilo, in račun plačate z bančnim nakazilom v tej valuti. Če zakon spremeni stopnjo davka na dodano vrednost, se skupna cena od naslednjega obračunskega obdobja zviša ali zniža za razliko; to pokaže račun za to obdobje, ki ga prejmete pred začetkom obdobja.
 
@@ -514,7 +514,7 @@ Ta del velja, če ste potrošnik, to je fizična oseba, ki sklene pogodbo za nam
 
 (4) Vaše zakonske pravice. Pravice, ki vam jih daje potrošniško pravo vaše države, ostanejo, zlasti če digitalni izdelek ni skladen s pogodbo, in glede posodobitev in sprememb digitalnega izdelka. Noben razdelek teh Pogojev jih ne odvzema.
 
-(5) Vračila plačil. Če odstopite od naročila, vam vrnemo vse, kar ste zanj plačali, zmanjšano le za to, kar dolgujete po odstavku 3. Če zaradi napake ali spremembe uveljavite znižanje kupnine ali končate pogodbo, vam vrnemo, kar ste plačali za čas po prenehanju, in kar ste preveč plačali za čas, v katerem je imel digitalni izdelek napako. Plačamo v štirinajstih (14) dneh po tem, ko vaša izjava prispe k nam, z bančnim nakazilom in brezplačno.
+(5) Vračila plačil. Če odstopite od naročila, vam vrnemo vse, kar ste zanj plačali, zmanjšano le za to, kar dolgujete po odstavku 3. Če zaradi napake ali spremembe uveljavite znižanje kupnine ali končate pogodbo, vam vrnemo, kar ste plačali za čas po prenehanju, in kar ste preveč plačali za čas, v katerem je imel digitalni izdelek napako. Če pogodbo končate zaradi napake, je to celotna cena za ta čas. Plačamo v štirinajstih (14) dneh po tem, ko vaša izjava prispe k nam, z bančnim nakazilom in brezplačno.
 
 (6) Kaj ni za potrošnike. Maintenance Policies (razdelek 12), Naročnine Enterprise, preizkusna licenca Enterprise, krediti za Rediacc AI in strokovne storitve so na voljo samo podjetjem; tudi to vam povemo, preden naročite.
 

@@ -3,7 +3,7 @@ Fecha de entrada en vigor: 28 de enero de 2027
 
 1. Ámbito
 
-Esta Política de uso aceptable ("Política") se aplica a todas las personas que utilizan los Servicios de Rediacc OÜ ("Rediacc"), incluidos la CLI, el Agente Renet, el portal de cuentas, la API, el almacenamiento alojado de copias de seguridad y la Licencia gratuita. Forma parte de las Condiciones del servicio <https://www.rediacc.com/es/terms-of-service>, y los términos definidos en ellas tienen aquí el mismo significado. Esta Política está redactada en inglés; las traducciones se ofrecen únicamente a título informativo y, en caso de discrepancia, prevalece la versión en inglés.
+Esta Política de uso aceptable ("Política") se aplica a todas las personas que utilizan los Servicios de Rediacc OÜ ("Rediacc"), incluidos la CLI, el Agente Renet, el portal de cuentas, la API, el almacenamiento alojado de copias de seguridad y la Licencia gratuita. Forma parte de las Condiciones del servicio <https://www.rediacc.com/es/terms-of-service>, y los términos definidos en ellas tienen aquí el mismo significado. Esta Política está redactada en inglés; las traducciones se ofrecen únicamente a título informativo. La Sección 2 de las Condiciones del servicio indica qué versión lingüística prevalece.
 
 Los Repositorios se ejecutan en Máquinas que Rediacc no controla. Esta Política se aplica igualmente a lo que se despliega con los Servicios, y el Cliente es responsable de cada Usuario Autorizado y de cada automatización propia que actúe bajo su Cuenta o en sus Máquinas. Para el Asistente de IA se aplica la Sección 12 de las Condiciones del servicio.
 

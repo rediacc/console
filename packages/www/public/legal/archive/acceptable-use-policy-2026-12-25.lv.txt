@@ -3,7 +3,7 @@ Spēkā stāšanās datums: 2027. gada 28. janvāris
 
 1. Darbības joma
 
-Šī Pieļaujamās lietošanas politika („Politika”) attiecas uz ikvienu, kurš izmanto uzņēmuma Rediacc OÜ („Rediacc”) Pakalpojumus, tostarp CLI, Renet Agent, konta portālu, API, mitināto rezerves kopiju krātuvi un Free licenci. Tā ir daļa no Pakalpojumu sniegšanas noteikumiem <https://www.rediacc.com/lv/terms-of-service>, un tajos definētajiem terminiem šeit ir tāda pati nozīme. Šī Politika ir sagatavota angļu valodā. Tulkojumi ir paredzēti tikai ērtībai. Ja tulkojums atšķiras no versijas angļu valodā, noteicošā ir versija angļu valodā.
+Šī Pieļaujamās lietošanas politika („Politika”) attiecas uz ikvienu, kurš izmanto uzņēmuma Rediacc OÜ („Rediacc”) Pakalpojumus, tostarp CLI, Renet Agent, konta portālu, API, mitināto rezerves kopiju krātuvi un Free licenci. Tā ir daļa no Pakalpojumu sniegšanas noteikumiem <https://www.rediacc.com/lv/terms-of-service>, un tajos definētajiem terminiem šeit ir tāda pati nozīme. Šī Politika ir sagatavota angļu valodā. Tulkojumi ir paredzēti tikai ērtībai. To, kura valodas versija ir noteicošā, nosaka Pakalpojumu sniegšanas noteikumu 2. sadaļa.
 
 Repozitoriji darbojas Ierīcēs, kuras Rediacc nekontrolē. Šī Politika tik un tā attiecas uz to, kas izvietots ar Pakalpojumiem, un Klients atbild par katru Pilnvaroto lietotāju un par katru savu automatizāciju, kas darbojas tā Kontā vai tā Ierīcēs. Uz MI asistentu attiecas Pakalpojumu sniegšanas noteikumu 12. sadaļa.
 

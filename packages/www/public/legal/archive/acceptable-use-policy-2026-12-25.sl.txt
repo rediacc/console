@@ -3,7 +3,7 @@ Začetek veljavnosti: 28. januar 2027
 
 1. Področje uporabe
 
-Ta Politika sprejemljive uporabe (»Politika«) velja za vsakogar, ki uporablja Storitve družbe Rediacc OÜ (»Rediacc«), vključno s CLI, Renet Agent, portalom uporabniškega računa, API, gostovano shrambo varnostnih kopij in Brezplačno licenco. Je del Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service>, in izrazi, opredeljeni v njih, imajo tukaj enak pomen. Ta Politika je napisana v angleščini. Prevodi so na voljo le zaradi lažje uporabe. Če se prevod razlikuje od angleške različice, velja angleška različica.
+Ta Politika sprejemljive uporabe (»Politika«) velja za vsakogar, ki uporablja Storitve družbe Rediacc OÜ (»Rediacc«), vključno s CLI, Renet Agent, portalom uporabniškega računa, API, gostovano shrambo varnostnih kopij in Brezplačno licenco. Je del Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service>, in izrazi, opredeljeni v njih, imajo tukaj enak pomen. Ta Politika je napisana v angleščini. Prevodi so na voljo le zaradi lažje uporabe. Razdelek 2 Pogojev uporabe določa, katera jezikovna različica velja.
 
 Repozitoriji tečejo na Strojih, ki niso pod nadzorom družbe Rediacc. Ta Politika kljub temu velja za to, kar je uvedeno s Storitvami, Naročnik pa odgovarja za vsakega Pooblaščenega uporabnika in vsako svojo avtomatizacijo v okviru svojega Uporabniškega računa ali na svojih Strojih. Za Pomočnika UI velja razdelek 12 Pogojev uporabe.
 

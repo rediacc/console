@@ -3,7 +3,7 @@ Data intrării în vigoare: 28 ianuarie 2027
 
 1. Domeniu de aplicare
 
-Această Politică de utilizare acceptabilă („Politica”) se aplică tuturor celor care folosesc Serviciile Rediacc OÜ („Rediacc”), inclusiv CLI, Renet Agent, portalul de cont, API-ul, stocarea de backup găzduită și licența Free. Ea face parte din Termeni și condiții <https://www.rediacc.com/ro/terms-of-service>, iar termenii definiți acolo au același înțeles aici. Această Politică este redactată în limba engleză. Traducerile sunt oferite numai pentru comoditate. Dacă o traducere diferă de versiunea în limba engleză, prevalează versiunea în limba engleză.
+Această Politică de utilizare acceptabilă („Politica”) se aplică tuturor celor care folosesc Serviciile Rediacc OÜ („Rediacc”), inclusiv CLI, Renet Agent, portalul de cont, API-ul, stocarea de backup găzduită și licența Free. Ea face parte din Termeni și condiții <https://www.rediacc.com/ro/terms-of-service>, iar termenii definiți acolo au același înțeles aici. Această Politică este redactată în limba engleză. Traducerile sunt oferite numai pentru comoditate. Secțiunea 2 din Termeni și condiții precizează care versiune lingvistică contează.
 
 Depozitele rulează pe Sisteme pe care Rediacc nu le controlează. Această Politică se aplică totuși pentru ceea ce se implementează cu Serviciile, iar Clientul răspunde pentru fiecare Utilizator Autorizat și pentru fiecare automatizare proprie din Contul său sau de pe Sistemele sale. Pentru Asistentul AI se aplică Secțiunea 12 din Termeni și condiții.
 

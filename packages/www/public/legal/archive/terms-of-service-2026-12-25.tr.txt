@@ -213,7 +213,7 @@ Rediacc, Platformun özelliklerini değiştirebilir, güncelleyebilir veya kald�
 
 ÜCRETSİZ HİZMETLER HİÇBİR TÜRDE GARANTİ OLMAKSIZIN VE HİÇBİR HİZMET TAAHHÜDÜ OLMAKSIZIN "OLDUĞU GİBİ" SUNULUR. Bir sonraki paragraf saklı kalmak kaydıyla Rediacc herhangi bir Ücretsiz Hizmeti istediği zaman değiştirebilir, sınırlayabilir veya sonlandırabilir. Rediacc'ın Ücretsiz plana ilişkin kendi sözleşmenizi nasıl sona erdireceği Bölüm 21'de yer alır.
 
-Tüketiciyseniz Rediacc, bir Ücretsiz Hizmeti veya Bölüm 6.6 kapsamındaki ücretsiz bir Professional Aboneliği yalnızca güvenlik, yasal bir gereklilik ya da Hizmetlerde yapılan bir değişiklik gibi geçerli bir nedenle, size herhangi bir maliyet yüklemeden ve değişikliği önceden bildirerek değiştirir. Değişiklik, hizmete erişiminizi veya hizmeti kullanımınızı küçük bir ölçünün ötesinde olumsuz etkiliyorsa Rediacc bunu yürürlüğe girmesinden en az otuz (30) gün önce e-postayla bildirir ve siz de sözleşmeyi bu bildirimden ya da değişiklikten (hangisi daha geçse) sonraki otuz (30) gün içinde ücretsiz olarak sona erdirebilirsiniz.
+Tüketiciyseniz Rediacc, bir Ücretsiz Hizmeti veya Bölüm 6.6 kapsamındaki ücretsiz bir Professional Aboneliği yalnızca şu nedenlerden biriyle değiştirir: güvenlik, yasal bir gereklilik ya da Hizmetlerde yapılan bir değişiklik. Bu, size herhangi bir maliyet yüklemeden yapılır ve Rediacc değişikliği size önceden bildirir. Değişiklik, hizmete erişiminizi veya hizmeti kullanımınızı küçük bir ölçünün ötesinde olumsuz etkiliyorsa Rediacc bunu yürürlüğe girmesinden en az otuz (30) gün önce e-postayla bildirir ve siz de sözleşmeyi bu bildirimden ya da değişiklikten (hangisi daha geçse) sonraki otuz (30) gün içinde ücretsiz olarak sona erdirebilirsiniz.
 
 "Erken Erişim Özelliği", Rediacc'ın ücretli bir Aboneliğe ait olup genel sürümünden önce, bu özellik için erken erişim eki imzalamış bir Müşteriye sunduğu özelliktir. Erken Erişim Özelliği bir Ücretsiz Hizmet değildir: Bölüm 19 dahil bu Koşullar, ücretli Aboneliğin geri kalanına olduğu gibi ona da uygulanır. Ek, özelliği adlandırır, Müşterinin onu kullanmayı nasıl bırakacağını (bunu istediği zaman yapabilir) belirtir ve onun için kararlaştırılan süreyi kaydeder; ek bu Koşullarla çelişirse o özellik bakımından ek geçerli olur. Rediacc, bir Erken Erişim Özelliğini genel sürümünden önce en az on dört (14) gün önceden bildirimle ya da güvenlik veya hukuk gerektiriyorsa derhal değiştirebilir veya geri çekebilir. Ek aksini söylemedikçe Hizmet Seviyesi Sözleşmesi bir Erken Erişim Özelliğini kapsamaz.
 
@@ -360,7 +360,7 @@ BU KOŞULLARDAKİ HİÇBİR HÜKÜM ŞUNLARI HARİÇ TUTMAZ VEYA SINIRLANDIRMAZ:
 
 Hizmetlerin fiyatları bu Bölüm 19'daki sınırları yansıtır. Bir Enterprise Aboneliği için Kurumsal Yazılım Lisansının veya Sipariş Formunun sorumluluk sınırı olarak belirlediği tutar, Bölüm 19.3'teki tutarın yerini alır ve Sipariş Formu aksini belirtmedikçe Bölüm 19.4 bu tutara uygulanır.
 
-Tüketiciyseniz Bölüm 19.3 ve 19.4 ile Bölüm 19.2'nin son cümlesi size uygulanmaz. Bölüm 19.1 ve 19.2'nin geri kalanı yalnızca ikamet ettiğiniz ülkenin emredici hukukunun izin verdiği ölçüde uygulanır ve bu hukukun size tanıdığı, sözleşmeyle sınırlandırılamayan tüm haklarınız saklı kalır.
+Tüketiciyseniz Bölüm 19.3 ve 19.4 ile Bölüm 19.2'nin son cümlesi size uygulanmaz. Bölüm 19.1 ve 19.2'nin geri kalanı yalnızca ikamet ettiğiniz ülkenin emredici hukukunun izin verdiği ölçüde uygulanır ve bu hukukun size tanıdığı, sözleşmeyle sınırlandırılamayan tüm haklarınız saklı kalır. Bölüm 19.5 ve bir dijital ürünün ayıbından doğan haklarınız sizin için eksiksiz geçerlidir.
 
 20. Tazmin Yükümlülüğü
 
@@ -490,12 +490,12 @@ Bölüm 26.4'teki toplu dava feragati belirli bir talep veya çözüm isteği ba
 
 - Sözleşmenin bütünlüğü. Bu Koşullar, Bölüm 2'de sıralanan belgeler ve varsa Sipariş Formu ile birlikte sizinle Rediacc arasında Hizmetlere ilişkin tüm sözleşmeyi oluşturur ve bu konudaki önceki tüm anlaşmaların yerine geçer. Bir Sipariş Formu bu Koşullarla çelişirse, o Abonelik için Sipariş Formu geçerlidir.
 - Sözleşmenin devri. (1) Rediacc'ın önceden yazılı onayı olmadan bu Koşulları devredemezsiniz.
-(2) Bu sözleşmeyi bir bütün olarak, Rediacc işini bizden devralan bir şirkete veya ülkenizdeki müşterilerle olan sözleşmelerimizi devralan, grubumuza ait bir şirkete devredebiliriz. Bunu size en az altmış (60) gün önce, metin biçiminde, o şirketin adı, adresi ve sicil kaydı ile devir tarihini belirterek bildiririz. Bu tarihten önce metin biçiminde itiraz ederseniz sözleşme devredilmez; bu durumda sözleşmeyi devir tarihinde hüküm doğurmak üzere feshedebiliriz ve bu halde sonraki süre için ödenen ücretleri iade ederiz. Siz de devirden sonraki altmış (60) güne kadar sözleşmeyi metin biçiminde, bildirim süresi olmaksızın feshedebilirsiniz; sona ermeden sonraki süre için ödenen ücretleri iade ederiz.
+(2) Bu sözleşmeyi bir bütün olarak, Rediacc işini bizden devralan bir şirkete veya ülkenizdeki müşterilerle olan sözleşmelerimizi devralan, grubumuza ait bir şirkete devredebiliriz. Bunu size en az altmış (60) gün önce, metin biçiminde, o şirketin adı, adresi ve sicil kaydı ile devir tarihini belirterek bildiririz. Bu tarihten önce metin biçiminde itiraz ederseniz sözleşme devredilmez; bu durumda sözleşmeyi devir tarihinde hüküm doğurmak üzere feshedebiliriz ve bu halde sonraki süre için ödenen ücretleri iade ederiz. Siz de devirden sonraki altmış (60) güne kadar sözleşmeyi metin biçiminde, bildirim süresi olmaksızın feshedebilirsiniz; sona ermeden sonraki süre için ödenen ücretleri iade ederiz. Tüketiciyseniz devirden sonra herhangi bir zamanda bu şekilde feshedebilirsiniz.
 (3) Yeni şirket tüm yükümlülükleri devralır. Devirden önce doğan yükümlülüklerden onunla birlikte biz de sorumlu kalırız. Devrin kendisi sözleşmede hiçbir şeyi değiştirmez: fiyat, süre, uygulanacak hukuk ve yetkili mahkemeler aynı kalır.
 - Mücbir sebep. Hiçbir taraf, ödeme yükümlülükleri hariç, makul kontrolü dışındaki olayların neden olduğu gecikme veya ifa etmemeden sorumlu değildir.
 - Bildirimler. Rediacc bildirimleri Hesap e-postasına veya hesap portalı üzerinden gönderir. Rediacc'a bildirimler contact@rediacc.com <mailto:contact@rediacc.com> adresine gönderilir.
 - Elektronik sözleşme. Kendi yapılandırdığınız otomasyon dahil, açık bir elektronik eylemle kabulün geçerli bir imza olduğunu ve kabulün elektronik kayıtlarının delil olarak kabul edilebileceğini kabul edersiniz.
-- Ayrılabilirlik ve feragat etmeme. Herhangi bir hüküm uygulanamaz bulunursa izin verilen azami ölçüde uygulanır ve bu Koşulların geri kalanı yürürlükte kalır. Bir hükmün uygulanmaması feragat anlamına gelmez.
+- Ayrılabilirlik ve feragat etmeme. Herhangi bir hüküm uygulanamaz bulunursa izin verilen azami ölçüde uygulanır ve bu Koşulların geri kalanı yürürlükte kalır. Tüketiciyseniz sizi bağlamayan bir hükmün yerini yasa alır. Bir hükmün uygulanmaması feragat anlamına gelmez.
 - Bağımsız taraflar. Taraflar bağımsız yüklenicilerdir. Bu Koşullardaki hiçbir şey ortaklık, vekâlet veya iş ilişkisi yaratmaz ve üçüncü taraf lehtarlar yoktur.
 
 28. Bu Koşulların Kaynağı
@@ -504,7 +504,7 @@ Bu Koşulların bazı bölümleri, Common Paper, Inc. tarafından Creative Commo
 
 Tüketiciler için özel kurallar
 
-Bu bölüm, tüketiciyseniz, yani sözleşmeyi ağırlıklı olarak ticari, işletmesel veya mesleki faaliyetinizin dışındaki amaçlarla yapan bir gerçek kişiyseniz uygulanır. Numaralı Bölümlere göre önceliklidir.
+Bu bölüm, tüketiciyseniz, yani sözleşmeyi ağırlıklı olarak ticari, işletmesel veya mesleki faaliyetinizin dışındaki amaçlarla yapan bir gerçek kişiyseniz uygulanır. Numaralı Bölümlere göre önceliklidir. Bu bölüm, ülkenizin hukukunun tüketici gibi koruduğu diğer herkese de bu korumanın kapsadığı ölçüde uygulanır.
 
 (1) Sipariş ve fiyat. Ücretli bir Aboneliği "Ödeme yükümlülüğüyle sipariş ver" düğmesiyle sipariş edersiniz. Bundan hemen önce size planı, lisans sayısını, faturalandırma dönemini, her faturalandırma dönemi ve ay için katma değer vergisi dahil toplam fiyatı, süreyi ve nasıl iptal edileceğini gösteririz. Bu fiyat, varsa ülkenizin katma değer vergisini veya benzer bir vergisini içerir. Sipariş sayfasının gösterdiği para birimindedir ve faturayı banka havalesiyle bu para biriminde ödersiniz. Yasa katma değer vergisi oranını değiştirirse, toplam fiyat bir sonraki faturalandırma döneminden itibaren aradaki fark kadar artar veya azalır; dönem başlamadan önce aldığınız o döneme ait fatura bunu gösterir.
 
@@ -514,7 +514,7 @@ Bu bölüm, tüketiciyseniz, yani sözleşmeyi ağırlıklı olarak ticari, işl
 
 (4) Yasal haklarınız. Ülkenizin tüketici hukukunun size verdiği haklar, özellikle dijital ürün sözleşmeye uygun değilse ve dijital ürünün güncellemeleri ile değişiklikleri bakımından saklıdır. Bu Koşulların hiçbir Bölümü bu hakları elinizden almaz.
 
-(5) İadeler. Bir siparişten cayarsanız, yalnızca (3) numaralı paragrafa göre borçlu olduğunuz tutarı düşerek onun için ödediğiniz her şeyi iade ederiz. Bir ayıp veya değişiklik nedeniyle fiyatı indirir veya sözleşmeyi sona erdirirseniz, sona ermeden sonraki süre için ödediğinizi ve dijital ürünün ayıplı olduğu süre için fazla ödediğinizi iade ederiz. Beyanınız bize ulaştıktan sonraki on dört (14) gün içinde banka havalesiyle ve ücretsiz öderiz.
+(5) İadeler. Bir siparişten cayarsanız, yalnızca (3) numaralı paragrafa göre borçlu olduğunuz tutarı düşerek onun için ödediğiniz her şeyi iade ederiz. Bir ayıp veya değişiklik nedeniyle fiyatı indirir veya sözleşmeyi sona erdirirseniz, sona ermeden sonraki süre için ödediğinizi ve dijital ürünün ayıplı olduğu süre için fazla ödediğinizi iade ederiz. Sözleşmeyi ayıp nedeniyle sona erdirirseniz, fazla ödediğiniz bu tutar, bu süreye ait fiyatın tamamıdır. Beyanınız bize ulaştıktan sonraki on dört (14) gün içinde banka havalesiyle ve ücretsiz öderiz.
 
 (6) Tüketicilere sunulmayanlar. Bakım Politikaları (Bölüm 12), Enterprise Abonelikleri, Enterprise test lisansı, Rediacc AI kredileri ve profesyonel hizmetler yalnızca işletmelere sunulur; bunu siparişten önce de söyleriz.
 

@@ -3,7 +3,7 @@ Priimtino naudojimo politika
 
 1. Taikymo sritis
 
-Ši Priimtino naudojimo politika („Politika“) taikoma visiems, kurie naudojasi Rediacc OÜ („Rediacc“) Paslaugomis, įskaitant CLI, Renet Agent, paskyros portalą, API, debesijoje veikiančią atsarginių kopijų duomenų saugyklą ir Nemokamą licenciją. Ji yra Paslaugų teikimo sąlygų <https://www.rediacc.com/lt/terms-of-service> dalis, ir ten apibrėžtos sąvokos čia turi tą pačią reikšmę. Ši Politika parašyta anglų kalba. Vertimai pateikiami tik patogumui. Jei vertimas skiriasi nuo versijos anglų kalba, pirmenybė teikiama versijai anglų kalba.
+Ši Priimtino naudojimo politika („Politika“) taikoma visiems, kurie naudojasi Rediacc OÜ („Rediacc“) Paslaugomis, įskaitant CLI, Renet Agent, paskyros portalą, API, debesijoje veikiančią atsarginių kopijų duomenų saugyklą ir Nemokamą licenciją. Ji yra Paslaugų teikimo sąlygų <https://www.rediacc.com/lt/terms-of-service> dalis, ir ten apibrėžtos sąvokos čia turi tą pačią reikšmę. Ši Politika parašyta anglų kalba. Vertimai pateikiami tik patogumui. Kuri kalbinė versija yra lemiama, nurodyta Paslaugų teikimo sąlygų 2 skyriuje.
 
 Saugyklos veikia Įrenginiuose, kurių Rediacc nevaldo. Ši Politika vis tiek taikoma tam, kas įdiegiama naudojant Paslaugas, o Klientas atsako už kiekvieną Įgaliotąjį naudotoją ir kiekvieną savo automatizavimo priemonę, veikiančius pagal jo Paskyrą ar jo Įrenginiuose. DI asistentui taikomas Paslaugų teikimo sąlygų 12 skyrius.
 

@@ -3,7 +3,7 @@ Dátum účinnosti: 28. januára 2027
 
 1. Rozsah pôsobnosti
 
-Tieto Zásady prijateľného používania („Zásady“) sa vzťahujú na každého, kto používa Služby spoločnosti Rediacc OÜ („Rediacc“) vrátane CLI, Renet Agent, portálu účtu, API, hosťovaného úložiska záloh a licencie Free. Sú súčasťou Obchodných podmienok <https://www.rediacc.com/sk/terms-of-service> a pojmy, ktoré sú v nich vymedzené, majú tu rovnaký význam. Tieto Zásady sú napísané v angličtine. Preklady slúžia len na uľahčenie. Ak sa preklad líši od anglického znenia, rozhoduje anglické znenie.
+Tieto Zásady prijateľného používania („Zásady“) sa vzťahujú na každého, kto používa Služby spoločnosti Rediacc OÜ („Rediacc“) vrátane CLI, Renet Agent, portálu účtu, API, hosťovaného úložiska záloh a licencie Free. Sú súčasťou Obchodných podmienok <https://www.rediacc.com/sk/terms-of-service> a pojmy, ktoré sú v nich vymedzené, majú tu rovnaký význam. Tieto Zásady sú napísané v angličtine. Preklady slúžia len na uľahčenie. Ktoré jazykové znenie platí, určuje bod 2 Obchodných podmienok.
 
 Repozitáre bežia na Strojoch, ktoré Rediacc nemá pod kontrolou. Tieto Zásady sa napriek tomu vzťahujú na to, čo je pomocou Služieb nasadené, a Zákazník zodpovedá za každého Oprávneného používateľa a za každú vlastnú automatizáciu v rámci svojho Účtu alebo na svojich Strojoch. Na AI asistenta sa vzťahuje bod 12 Obchodných podmienok.
 

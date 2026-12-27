@@ -213,7 +213,7 @@ Licencia Free, balík Free a každá funkcia označená ako „experimental“ (
 
 SLUŽBY BEZ POPLATKU SA POSKYTUJÚ „TAK, AKO SÚ“, BEZ ZÁRUKY AKÉHOKOĽVEK DRUHU A BEZ AKÉHOKOĽVEK ZÁVÄZKU TÝKAJÚCEHO SA SLUŽBY. S výhradou nasledujúceho odseku môže Rediacc ktorúkoľvek Službu bez poplatku kedykoľvek zmeniť, obmedziť alebo ukončiť. To, ako Rediacc ukončuje vašu vlastnú zmluvu o balíku Free, je uvedené v bode 21.
 
-Ak ste spotrebiteľ, Rediacc mení Službu bez poplatku alebo bezplatné Predplatné Professional podľa bodu 6.6 iba z oprávneného dôvodu, ako je bezpečnosť, zákonná požiadavka alebo zmena Služieb, bez nákladov pre vás, a o zmene vás informuje vopred. Ak zmena negatívne ovplyvní váš prístup k službe alebo jej používanie viac než len zanedbateľne, Rediacc vás o tom informuje e-mailom najmenej tridsať (30) dní predtým, ako nadobudne účinnosť, a vy môžete zmluvu bezplatne ukončiť do tridsiatich (30) dní od tohto oznámenia alebo od zmeny, podľa toho, čo nastane neskôr.
+Ak ste spotrebiteľ, Rediacc mení Službu bez poplatku alebo bezplatné Predplatné Professional podľa bodu 6.6 iba z jedného z týchto dôvodov: bezpečnosť, zákonná požiadavka alebo zmena Služieb. Deje sa to bez nákladov pre vás a Rediacc vás o zmene informuje vopred. Ak zmena negatívne ovplyvní váš prístup k službe alebo jej používanie viac než len zanedbateľne, Rediacc vás o tom informuje e-mailom najmenej tridsať (30) dní predtým, ako nadobudne účinnosť, a vy môžete zmluvu bezplatne ukončiť do tridsiatich (30) dní od tohto oznámenia alebo od zmeny, podľa toho, čo nastane neskôr.
 
 „Funkcia s predbežným prístupom“ je funkcia plateného Predplatného, ktorú Rediacc ponúka pred jej všeobecným vydaním Zákazníkovi, ktorý k nej podpísal dodatok o predbežnom prístupe. Funkcia s predbežným prístupom nie je Službou bez poplatku: tieto Podmienky vrátane bodu 19 sa na ňu vzťahujú rovnako ako na zvyšok plateného Predplatného. Dodatok funkciu pomenúva, uvádza, ako ju Zákazník prestane používať, čo môže urobiť kedykoľvek, a zaznamenáva všetky podmienky pre ňu dohodnuté; ak je dodatok v rozpore s týmito Podmienkami, pre túto funkciu má prednosť dodatok. Rediacc môže Funkciu s predbežným prístupom pred jej všeobecným vydaním zmeniť alebo stiahnuť s oznámením najmenej štrnásť (14) dní vopred, alebo okamžite, ak to vyžaduje bezpečnosť alebo zákon. Dohoda o úrovni služieb sa na Funkciu s predbežným prístupom nevzťahuje, ibaže to uvádza dodatok.
 
@@ -360,7 +360,7 @@ NIČ V TÝCHTO PODMIENKACH NEVYLUČUJE ANI NEOBMEDZUJE: (A) ZODPOVEDNOSŤ ZA SMR
 
 Ceny Služieb zohľadňujú limity v tomto bode 19. Pri Predplatnom Enterprise nahrádza sumu v bode 19.3 suma, ktorú ako limit zodpovednosti určuje Licenčná zmluva na softvér Enterprise alebo Objednávkový formulár, a na túto sumu sa vzťahuje bod 19.4, ibaže Objednávkový formulár uvádza inak.
 
-Ak ste spotrebiteľ, body 19.3 a 19.4 a posledná veta bodu 19.2 sa na vás nevzťahujú. Zvyšok bodov 19.1 a 19.2 sa uplatňuje iba v rozsahu, v akom to dovoľujú kogentné právne predpisy krajiny vášho pobytu, a zostáva vám každé právo, ktoré vám tieto predpisy dávajú a ktoré nemožno obmedziť zmluvou.
+Ak ste spotrebiteľ, body 19.3 a 19.4 a posledná veta bodu 19.2 sa na vás nevzťahujú. Zvyšok bodov 19.1 a 19.2 sa uplatňuje iba v rozsahu, v akom to dovoľujú kogentné právne predpisy krajiny vášho pobytu, a zostáva vám každé právo, ktoré vám tieto predpisy dávajú a ktoré nemožno obmedziť zmluvou. Bod 19.5 a vaše práva z vady digitálneho produktu sa na vás vzťahujú v plnom rozsahu.
 
 20. Odškodnenie
 
@@ -490,12 +490,12 @@ Ak sa zistí, že vzdanie sa hromadnej žaloby v bode 26.4 je pre určitý náro
 
 - Úplná dohoda. Tieto Podmienky spolu s dokumentmi uvedenými v bode 2 a s prípadným Objednávkovým formulárom tvoria úplnú dohodu medzi vami a spoločnosťou Rediacc o Službách a nahrádzajú každú predchádzajúcu dohodu o tomto predmete. Ak je Objednávkový formulár v rozpore s týmito Podmienkami, pre dané Predplatné má prednosť Objednávkový formulár.
 - Prevod zmluvy. (1) Bez predchádzajúceho písomného súhlasu spoločnosti Rediacc nesmiete tieto Podmienky postúpiť.
-(2) Túto zmluvu môžeme ako celok previesť na spoločnosť, ktorá od nás preberie podnikanie Rediacc, alebo na spoločnosť z našej skupiny, ktorá preberie naše zmluvy so zákazníkmi vo vašej krajine. Oznámime vám to aspoň šesťdesiat (60) dní vopred v textovej podobe, s názvom, adresou a zápisom tejto spoločnosti v registri a s dátumom prevodu. Ak pred týmto dátumom v textovej podobe namietnete, zmluva sa neprevedie; potom ju môžeme ukončiť s účinnosťou ku dňu prevodu a v takom prípade vrátime poplatky zaplatené za čas po ňom. Zmluvu môžete tiež ukončiť v textovej podobe bez výpovednej lehoty do šesťdesiatich (60) dní po prevode a my vrátime poplatky zaplatené za čas po jej skončení.
+(2) Túto zmluvu môžeme ako celok previesť na spoločnosť, ktorá od nás preberie podnikanie Rediacc, alebo na spoločnosť z našej skupiny, ktorá preberie naše zmluvy so zákazníkmi vo vašej krajine. Oznámime vám to aspoň šesťdesiat (60) dní vopred v textovej podobe, s názvom, adresou a zápisom tejto spoločnosti v registri a s dátumom prevodu. Ak pred týmto dátumom v textovej podobe namietnete, zmluva sa neprevedie; potom ju môžeme ukončiť s účinnosťou ku dňu prevodu a v takom prípade vrátime poplatky zaplatené za čas po ňom. Zmluvu môžete tiež ukončiť v textovej podobe bez výpovednej lehoty do šesťdesiatich (60) dní po prevode a my vrátime poplatky zaplatené za čas po jej skončení. Ak ste spotrebiteľ, môžete zmluvu týmto spôsobom ukončiť kedykoľvek po prevode.
 (3) Nová spoločnosť preberá všetky povinnosti. Za povinnosti, ktoré vznikli pred prevodom, naďalej zodpovedáme popri nej. Samotný prevod na zmluve nič nemení: cena, doba trvania, rozhodné právo a súdy zostávajú rovnaké.
 - Vyššia moc. Žiadna zo strán nezodpovedá za omeškanie ani nesplnenie spôsobené udalosťami, ktoré sú mimo jej primeranej kontroly, s výnimkou platobných povinností.
 - Oznámenia. Rediacc posiela oznámenia na e-mail Účtu alebo cez portál účtu. Oznámenia pre Rediacc sa posielajú na contact@rediacc.com <mailto:contact@rediacc.com>.
 - Uzatváranie zmlúv elektronicky. Súhlasíte s tým, že prijatie výslovným elektronickým úkonom, a to aj prostredníctvom automatizácie, ktorú nastavíte, je platným podpisom a že elektronické záznamy o prijatí sú prípustným dôkazom.
-- Oddeliteľnosť a vzdanie sa práva. Ak sa zistí, že niektoré ustanovenie je nevymáhateľné, vymáha sa v najväčšom prípustnom rozsahu a zvyšok týchto Podmienok zostáva v platnosti. Neuplatnenie niektorého ustanovenia neznamená vzdanie sa práva.
+- Oddeliteľnosť a vzdanie sa práva. Ak sa zistí, že niektoré ustanovenie je nevymáhateľné, vymáha sa v najväčšom prípustnom rozsahu a zvyšok týchto Podmienok zostáva v platnosti. Ak ste spotrebiteľ, namiesto ustanovenia, ktoré vás nezaväzuje, platí zákon. Neuplatnenie niektorého ustanovenia neznamená vzdanie sa práva.
 - Nezávislé strany. Strany sú nezávislými zmluvnými partnermi. Nič v týchto Podmienkach nezakladá združenie, zastúpenie ani pracovný pomer a neexistujú žiadne tretie osoby oprávnené zo zmluvy.
 
 28. Zdroj týchto Podmienok
@@ -504,7 +504,7 @@ Ak sa zistí, že vzdanie sa hromadnej žaloby v bode 26.4 je pre určitý náro
 
 Osobitné pravidlá pre spotrebiteľov
 
-Táto časť platí, ak ste spotrebiteľ, teda fyzická osoba, ktorá uzatvára zmluvu na účely, ktoré sa prevažne netýkajú jej obchodnej ani podnikateľskej činnosti, remesla ani povolania. Má prednosť pred očíslovanými bodmi.
+Táto časť platí, ak ste spotrebiteľ, teda fyzická osoba, ktorá uzatvára zmluvu na účely, ktoré sa prevažne netýkajú jej obchodnej ani podnikateľskej činnosti, remesla ani povolania. Má prednosť pred očíslovanými bodmi. Platí aj pre každého ďalšieho, koho právo vašej krajiny chráni ako spotrebiteľa, a to v rozsahu, v akom táto ochrana siaha.
 
 (1) Objednávka a cena. Platené Predplatné si objednávate tlačidlom „Objednávka s povinnosťou platby“. Bezprostredne predtým vám ukážeme balík, počet licencií, fakturačné obdobie, celkovú cenu vrátane dane z pridanej hodnoty za každé fakturačné obdobie a za mesiac, dobu trvania a spôsob výpovede. Táto cena zahŕňa daň z pridanej hodnoty alebo obdobnú daň vašej krajiny, ak sa platí. Je v mene, ktorú zobrazuje objednávková stránka, a faktúru platíte bankovým prevodom v tejto mene. Ak sa zákonom zmení sadzba dane z pridanej hodnoty, celková cena sa od nasledujúceho fakturačného obdobia zvýši alebo zníži o rozdiel; ukazuje to faktúra za toto obdobie, ktorú dostanete pred jeho začiatkom.
 
@@ -514,7 +514,7 @@ Táto časť platí, ak ste spotrebiteľ, teda fyzická osoba, ktorá uzatvára 
 
 (4) Vaše zákonné práva. Práva, ktoré vám dáva spotrebiteľské právo vašej krajiny, zostávajú zachované, najmä ak digitálny produkt nie je v súlade so zmluvou, a tiež pri aktualizáciách a zmenách digitálneho produktu. Žiadny bod týchto Podmienok vám ich neberie.
 
-(5) Vrátenie platieb. Ak odstúpite od objednávky, vrátime vám všetko, čo ste za ňu zaplatili, znížené len o to, čo dlhujete podľa odseku 3. Ak pre vadu alebo zmenu uplatníte zľavu z ceny alebo ukončíte zmluvu, vrátime vám, čo ste zaplatili za čas po jej skončení, a to, čo ste zaplatili navyše za čas, počas ktorého mal digitálny produkt vadu. Platíme do štrnástich (14) dní po tom, ako nám bude doručené vaše vyhlásenie, bankovým prevodom a bezplatne.
+(5) Vrátenie platieb. Ak odstúpite od objednávky, vrátime vám všetko, čo ste za ňu zaplatili, znížené len o to, čo dlhujete podľa odseku 3. Ak pre vadu alebo zmenu uplatníte zľavu z ceny alebo ukončíte zmluvu, vrátime vám, čo ste zaplatili za čas po jej skončení, a to, čo ste zaplatili navyše za čas, počas ktorého mal digitálny produkt vadu. Ak ukončíte zmluvu pre vadu, sumou zaplatenou navyše je za tento čas celá cena. Platíme do štrnástich (14) dní po tom, ako nám bude doručené vaše vyhlásenie, bankovým prevodom a bezplatne.
 
 (6) Čo nie je pre spotrebiteľov. Maintenance Policies (bod 12), Predplatné Enterprise, skúšobná licencia Enterprise, kredity pre Rediacc AI a odborné služby sa ponúkajú len firmám; pred objednávkou vám to tiež oznámime.
 

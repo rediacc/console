@@ -70,17 +70,6 @@
      "day": "2026-12-24",
      "reader": "Claude Opus 5.6",
      "kind": "read",
-     "reason": "The original got the sentence that English governs; the translation already had it.",
-     "version": "2026-12-23",
-     "parts": {
-      "sections/scope/content/0": "7cd481bad05d 0abacae2f9ab"
-     },
-     "seal": "1d136fa14416d6cd"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "read",
      "reason": "Only the spelling or the capital letter of \"license\" changed in the original.",
      "version": "2026-12-23",
      "parts": {
@@ -114,6 +103,16 @@
       "sections/scope/content/1": "db9f4ab9731b 5076e722d7f8"
      },
      "seal": "c3fffb2a9b935c33"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf f0a5816c106e"
+     },
+     "seal": "5cb2eb8ba0f669f8"
     }
    ],
    "bg": [
@@ -162,13 +161,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 0a836fbc3847",
       "sections/reporting/content/0": "bd5425b153a1 44534d2e275d",
       "sections/reporting/title": "609c33ecfaee 06198a04e32c",
-      "sections/scope/content/0": "7cd481bad05d bde1e4a4159d",
       "sections/scope/content/1": "db9f4ab9731b 0275b46db648",
       "sections/scope/title": "fa8aefc6ca78 4705ed6a3555",
       "sections/security/content/0": "ac453d14d0c9 d1e0b4e541a5",
       "sections/security/title": "99e58ac77f52 8bbd82dfb987"
      },
-     "seal": "4d791049c0f369a1"
+     "seal": "1aafff3c79cb9f79"
     },
     {
      "day": "2026-12-25",
@@ -179,6 +177,16 @@
       "hero/effectiveDate": "67f04b568b19 d62edd58e299"
      },
      "seal": "4f92e7c1a31f962b"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf ffe70a640005"
+     },
+     "seal": "5c369181316409ad"
     }
    ],
    "cs": [
@@ -227,13 +235,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 0519678b83a8",
       "sections/reporting/content/0": "bd5425b153a1 ddbf12701602",
       "sections/reporting/title": "609c33ecfaee fe6291174549",
-      "sections/scope/content/0": "7cd481bad05d 3a9cb9aca66c",
       "sections/scope/content/1": "db9f4ab9731b be19b1ff826c",
       "sections/scope/title": "fa8aefc6ca78 3b1634a14858",
       "sections/security/content/0": "ac453d14d0c9 008a49ea69c9",
       "sections/security/title": "99e58ac77f52 35bc005e591d"
      },
-     "seal": "bfce45b80e36bccb"
+     "seal": "76c82e10dc2665e1"
     },
     {
      "day": "2026-12-25",
@@ -244,6 +251,16 @@
       "hero/effectiveDate": "67f04b568b19 499448e9ffc0"
      },
      "seal": "8d9004bc2c083d4f"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 2d6d41e68f6d"
+     },
+     "seal": "5c809b46b4563444"
     }
    ],
    "da": [
@@ -292,13 +309,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 4dab34e5a181",
       "sections/reporting/content/0": "bd5425b153a1 e1aadb21fccb",
       "sections/reporting/title": "609c33ecfaee 6c62d0abad53",
-      "sections/scope/content/0": "7cd481bad05d b9a470da72ff",
       "sections/scope/content/1": "db9f4ab9731b 90287a1d5e03",
       "sections/scope/title": "fa8aefc6ca78 55a9041dfabe",
       "sections/security/content/0": "ac453d14d0c9 52c5a9415bc2",
       "sections/security/title": "99e58ac77f52 e7d3cd10a576"
      },
-     "seal": "90ee8b6115fd7ee8"
+     "seal": "7d65887d7e47a0c1"
     },
     {
      "day": "2026-12-25",
@@ -309,6 +325,16 @@
       "hero/effectiveDate": "67f04b568b19 180a2c2c3d8b"
      },
      "seal": "a9dbfea260c19211"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 554f217a1cc7"
+     },
+     "seal": "4cd0aba29ef37c59"
     }
    ],
    "de": [
@@ -383,17 +409,6 @@
      "seal": "fb91c64ad4cd4f53"
     },
     {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "read",
-     "reason": "The original got the sentence that English governs; the translation already had it.",
-     "version": "2026-12-23",
-     "parts": {
-      "sections/scope/content/0": "7cd481bad05d f4c225f48b60"
-     },
-     "seal": "a73212295b4ec79c"
-    },
-    {
      "day": "2026-12-25",
      "reader": "rediacc_ci.release.legal_dates",
      "kind": "translated",
@@ -419,6 +434,16 @@
       "sections/scope/content/1": "db9f4ab9731b d1a2de40e062"
      },
      "seal": "ef6d56f1d54f2767"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 5f3c17a2d2d1"
+     },
+     "seal": "6417f0ddecc52b0e"
     }
    ],
    "el": [
@@ -467,13 +492,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 0e703c6bd597",
       "sections/reporting/content/0": "bd5425b153a1 9d52aadc2556",
       "sections/reporting/title": "609c33ecfaee 2f1257ed56fe",
-      "sections/scope/content/0": "7cd481bad05d f35db3941a6d",
       "sections/scope/content/1": "db9f4ab9731b 094e4a909e27",
       "sections/scope/title": "fa8aefc6ca78 c432f8d3411a",
       "sections/security/content/0": "ac453d14d0c9 3d966d5a59bd",
       "sections/security/title": "99e58ac77f52 16d5d67d5c00"
      },
-     "seal": "372d892ea983aaa0"
+     "seal": "481f512365553cac"
     },
     {
      "day": "2026-12-25",
@@ -484,6 +508,16 @@
       "hero/effectiveDate": "67f04b568b19 49be99dbcdb8"
      },
      "seal": "91fffd7200ae5fcd"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 6969876aca1f"
+     },
+     "seal": "1790bdb5ef28a209"
     }
    ],
    "es": [
@@ -551,17 +585,6 @@
      "day": "2026-12-24",
      "reader": "Claude Opus 5.6",
      "kind": "read",
-     "reason": "The original got the sentence that English governs; the translation already had it.",
-     "version": "2026-12-23",
-     "parts": {
-      "sections/scope/content/0": "7cd481bad05d bcab73d10486"
-     },
-     "seal": "192a9b736dab2af3"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "read",
      "reason": "Only the spelling or the capital letter of \"license\" changed in the original.",
      "version": "2026-12-23",
      "parts": {
@@ -604,6 +627,16 @@
       "sections/prohibitedActivities/items/12": "3ec7510d8e8e 8b295818f6e0"
      },
      "seal": "d9c237be75e4d3b5"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 64e8cc8dfab2"
+     },
+     "seal": "ac03ec705e22f870"
     }
    ],
    "et": [
@@ -663,10 +696,9 @@
      "kind": "start",
      "version": "2026-12-23",
      "parts": {
-      "sections/platformAbuse/items/0": "4ce6b2db3409 49525a5d305b",
-      "sections/scope/content/0": "7cd481bad05d b9bbf0972ffd"
+      "sections/platformAbuse/items/0": "4ce6b2db3409 49525a5d305b"
      },
-     "seal": "314f8245ec935464"
+     "seal": "b3d84f49967d6433"
     },
     {
      "day": "2026-12-24",
@@ -705,6 +737,16 @@
       "sections/scope/content/1": "db9f4ab9731b 3e428c79f124"
      },
      "seal": "5a267c1f4f5f1c94"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 8465d38b3f6f"
+     },
+     "seal": "035e1e04ed942d6a"
     }
    ],
    "fi": [
@@ -753,13 +795,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 43eeb908e8ef",
       "sections/reporting/content/0": "bd5425b153a1 9bbc6f33b41d",
       "sections/reporting/title": "609c33ecfaee ff3a902bc2eb",
-      "sections/scope/content/0": "7cd481bad05d 75a864e7c8c6",
       "sections/scope/content/1": "db9f4ab9731b 2a6e20e4a020",
       "sections/scope/title": "fa8aefc6ca78 cb8fa6284ea4",
       "sections/security/content/0": "ac453d14d0c9 9ad2b277896d",
       "sections/security/title": "99e58ac77f52 56ac7a37ef08"
      },
-     "seal": "4778c5cfe39a1617"
+     "seal": "669672c94d1b24d9"
     },
     {
      "day": "2026-12-25",
@@ -770,6 +811,16 @@
       "hero/effectiveDate": "67f04b568b19 8dedeb9dcd2f"
      },
      "seal": "986da86feb77bcd7"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf ac7b99a69f3f"
+     },
+     "seal": "a3eadc5dea27440f"
     }
    ],
    "fr": [
@@ -836,17 +887,6 @@
      "day": "2026-12-24",
      "reader": "Claude Opus 5.6",
      "kind": "read",
-     "reason": "The original got the sentence that English governs; the translation already had it.",
-     "version": "2026-12-23",
-     "parts": {
-      "sections/scope/content/0": "7cd481bad05d 8608a312e079"
-     },
-     "seal": "61414fb5d87f094b"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "read",
      "reason": "Only the spelling or the capital letter of \"license\" changed in the original.",
      "version": "2026-12-23",
      "parts": {
@@ -890,6 +930,16 @@
       "sections/prohibitedActivities/items/12": "3ec7510d8e8e 111cb6553ca6"
      },
      "seal": "0fae54cfbf535098"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf a4faf991b146"
+     },
+     "seal": "efe61bfe886598fb"
     }
    ],
    "hr": [
@@ -938,13 +988,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 99b69127b80c",
       "sections/reporting/content/0": "bd5425b153a1 2fafa8eca48b",
       "sections/reporting/title": "609c33ecfaee 979e6ac4b761",
-      "sections/scope/content/0": "7cd481bad05d a414b5e52a7d",
       "sections/scope/content/1": "db9f4ab9731b 490955366f41",
       "sections/scope/title": "fa8aefc6ca78 4d941e112b94",
       "sections/security/content/0": "ac453d14d0c9 898088a9b2fa",
       "sections/security/title": "99e58ac77f52 100ec696dfcd"
      },
-     "seal": "a8e7d66a2525c687"
+     "seal": "f314051fd098b7ae"
     },
     {
      "day": "2026-12-25",
@@ -955,6 +1004,16 @@
       "hero/effectiveDate": "67f04b568b19 5bb81c2fc744"
      },
      "seal": "2c490a3402fad08e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 299d50db764b"
+     },
+     "seal": "ee2700d5378797c5"
     }
    ],
    "hu": [
@@ -1003,13 +1062,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 59e37b55b7c9",
       "sections/reporting/content/0": "bd5425b153a1 e120eaf2d124",
       "sections/reporting/title": "609c33ecfaee ab308a8aee6a",
-      "sections/scope/content/0": "7cd481bad05d 1a492c564595",
       "sections/scope/content/1": "db9f4ab9731b 73bf900ca58e",
       "sections/scope/title": "fa8aefc6ca78 50026223dc13",
       "sections/security/content/0": "ac453d14d0c9 9aba13805fec",
       "sections/security/title": "99e58ac77f52 ebcc383fdb5b"
      },
-     "seal": "5f3d9b46b5a929ca"
+     "seal": "8937dd219af27746"
     },
     {
      "day": "2026-12-25",
@@ -1020,6 +1078,16 @@
       "hero/effectiveDate": "67f04b568b19 3ca47e132acb"
      },
      "seal": "1dbfbf8fbfb5a761"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 77817344e139"
+     },
+     "seal": "6347a3d856716cdb"
     }
    ],
    "id": [
@@ -1068,13 +1136,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 fe7f6626ea38",
       "sections/reporting/content/0": "bd5425b153a1 cf39baead742",
       "sections/reporting/title": "609c33ecfaee 4f93aa88eaf0",
-      "sections/scope/content/0": "7cd481bad05d 64b2368a6009",
       "sections/scope/content/1": "db9f4ab9731b db77d822a536",
       "sections/scope/title": "fa8aefc6ca78 7c1860a1f08f",
       "sections/security/content/0": "ac453d14d0c9 73b18c829226",
       "sections/security/title": "99e58ac77f52 56b5c3d78b57"
      },
-     "seal": "240376d57628939b"
+     "seal": "e41eb73f751bd866"
     },
     {
      "day": "2026-12-25",
@@ -1085,6 +1152,16 @@
       "hero/effectiveDate": "67f04b568b19 ece65de44187"
      },
      "seal": "4418ad8d2f2ff4dd"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf f4a77f70c342"
+     },
+     "seal": "396bcbf7ffb225cf"
     }
    ],
    "it": [
@@ -1152,17 +1229,6 @@
      "day": "2026-12-24",
      "reader": "Claude Opus 5.6",
      "kind": "read",
-     "reason": "The original got the sentence that English governs; the translation already had it.",
-     "version": "2026-12-23",
-     "parts": {
-      "sections/scope/content/0": "7cd481bad05d 9733a7ea7782"
-     },
-     "seal": "7b0ded807b8e401f"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "read",
      "reason": "Only the spelling or the capital letter of \"license\" changed in the original.",
      "version": "2026-12-23",
      "parts": {
@@ -1196,6 +1262,16 @@
       "sections/scope/content/1": "db9f4ab9731b f0f4c35da88b"
      },
      "seal": "5dedb2370bda6f9c"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 94739ce4ee66"
+     },
+     "seal": "a4dd4b642fbeace4"
     }
    ],
    "ja": [
@@ -1263,17 +1339,6 @@
      "day": "2026-12-24",
      "reader": "Claude Opus 5.6",
      "kind": "read",
-     "reason": "The original got the sentence that English governs; the translation already had it.",
-     "version": "2026-12-23",
-     "parts": {
-      "sections/scope/content/0": "7cd481bad05d 61d1f3101e4d"
-     },
-     "seal": "66d4d21edfa7a8b9"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "read",
      "reason": "Only the spelling or the capital letter of \"license\" changed in the original.",
      "version": "2026-12-23",
      "parts": {
@@ -1307,6 +1372,16 @@
       "sections/scope/content/1": "db9f4ab9731b f2a4993c3326"
      },
      "seal": "fd799b217515a4b6"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 2d091c2630ee"
+     },
+     "seal": "66b57be29489b014"
     }
    ],
    "ko": [
@@ -1374,17 +1449,6 @@
      "day": "2026-12-24",
      "reader": "Claude Opus 5.6",
      "kind": "read",
-     "reason": "The original got the sentence that English governs; the translation already had it.",
-     "version": "2026-12-23",
-     "parts": {
-      "sections/scope/content/0": "7cd481bad05d ac3210579321"
-     },
-     "seal": "8142b66ee34f6510"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "read",
      "reason": "Only the spelling or the capital letter of \"license\" changed in the original.",
      "version": "2026-12-23",
      "parts": {
@@ -1418,6 +1482,16 @@
       "sections/scope/content/1": "db9f4ab9731b 1eaf4a90811b"
      },
      "seal": "c216b9ac5a554782"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 050850e3acb3"
+     },
+     "seal": "387ba8f968b548c7"
     }
    ],
    "lt": [
@@ -1466,13 +1540,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 17a786ebbaaa",
       "sections/reporting/content/0": "bd5425b153a1 a23c1fc1c685",
       "sections/reporting/title": "609c33ecfaee f6f18c2b863f",
-      "sections/scope/content/0": "7cd481bad05d fa2f5f5c794d",
       "sections/scope/content/1": "db9f4ab9731b 8b72d494adf2",
       "sections/scope/title": "fa8aefc6ca78 ab68a9f24572",
       "sections/security/content/0": "ac453d14d0c9 6b597944a46f",
       "sections/security/title": "99e58ac77f52 f0476d646535"
      },
-     "seal": "c84a713ab6e7ce83"
+     "seal": "21d9e7817adbf6a2"
     },
     {
      "day": "2026-12-25",
@@ -1483,6 +1556,16 @@
       "hero/effectiveDate": "67f04b568b19 b4914660ef5d"
      },
      "seal": "59f8522eb5f378f8"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 9e9d3b803bbc"
+     },
+     "seal": "00406d90c7eb0b4b"
     }
    ],
    "lv": [
@@ -1531,13 +1614,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 72f0720747d9",
       "sections/reporting/content/0": "bd5425b153a1 93843f2ecb23",
       "sections/reporting/title": "609c33ecfaee 12292565dd30",
-      "sections/scope/content/0": "7cd481bad05d 441cf04e81e9",
       "sections/scope/content/1": "db9f4ab9731b ac96a61ffc83",
       "sections/scope/title": "fa8aefc6ca78 17e8fb5b47e5",
       "sections/security/content/0": "ac453d14d0c9 a9ddf3b03324",
       "sections/security/title": "99e58ac77f52 b3d9a51c4014"
      },
-     "seal": "2b1babf0ed51152b"
+     "seal": "0890438c742a078a"
     },
     {
      "day": "2026-12-25",
@@ -1548,6 +1630,16 @@
       "hero/effectiveDate": "67f04b568b19 b22cc979e82e"
      },
      "seal": "22b3b1e7355265f8"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 640dc8f4fa10"
+     },
+     "seal": "48ed5110079c323c"
     }
    ],
    "nl": [
@@ -1596,13 +1688,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 0ab99a3b8778",
       "sections/reporting/content/0": "bd5425b153a1 f4458409ca86",
       "sections/reporting/title": "609c33ecfaee 1da245238f21",
-      "sections/scope/content/0": "7cd481bad05d 2724757c8c72",
       "sections/scope/content/1": "db9f4ab9731b de736ef88de0",
       "sections/scope/title": "fa8aefc6ca78 04ad85f75522",
       "sections/security/content/0": "ac453d14d0c9 f97c7a6b2e03",
       "sections/security/title": "99e58ac77f52 d2983c6a7f5a"
      },
-     "seal": "53ecdf0ce694fe3c"
+     "seal": "0dcc601dc75d9eff"
     },
     {
      "day": "2026-12-25",
@@ -1613,6 +1704,16 @@
       "hero/effectiveDate": "67f04b568b19 d0f782a15759"
      },
      "seal": "31b337a2455f3577"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 981279a4807c"
+     },
+     "seal": "9b68960243d835a8"
     }
    ],
    "pl": [
@@ -1661,13 +1762,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 c9e07bb04377",
       "sections/reporting/content/0": "bd5425b153a1 d279d59091de",
       "sections/reporting/title": "609c33ecfaee f1c6340cae56",
-      "sections/scope/content/0": "7cd481bad05d 4d876cd0f351",
       "sections/scope/content/1": "db9f4ab9731b 2aacae34809b",
       "sections/scope/title": "fa8aefc6ca78 cb5d574128c3",
       "sections/security/content/0": "ac453d14d0c9 74815dcb2451",
       "sections/security/title": "99e58ac77f52 be78cc92a6d7"
      },
-     "seal": "35bfdc1d50db17e5"
+     "seal": "5c94448210efaed6"
     },
     {
      "day": "2026-12-25",
@@ -1678,6 +1778,16 @@
       "hero/effectiveDate": "67f04b568b19 68329e322e1e"
      },
      "seal": "945526a43edd7293"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf f5e597a5a46d"
+     },
+     "seal": "4e2e2997048cee59"
     }
    ],
    "pt": [
@@ -1737,10 +1847,9 @@
      "kind": "start",
      "version": "2026-12-23",
      "parts": {
-      "sections/platformAbuse/items/0": "4ce6b2db3409 d8328e6887f6",
-      "sections/scope/content/0": "7cd481bad05d 069a7ddaefe2"
+      "sections/platformAbuse/items/0": "4ce6b2db3409 d8328e6887f6"
      },
-     "seal": "b104726114f62e9e"
+     "seal": "2c2897fb8089c5dc"
     },
     {
      "day": "2026-12-24",
@@ -1788,6 +1897,16 @@
       "sections/prohibitedActivities/items/12": "3ec7510d8e8e cae0bc2c7be2"
      },
      "seal": "070c87322e5ebc7d"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf e901466a8903"
+     },
+     "seal": "ae396de9c063c809"
     }
    ],
    "ro": [
@@ -1836,13 +1955,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 257207f270cf",
       "sections/reporting/content/0": "bd5425b153a1 e519d9bfbb5c",
       "sections/reporting/title": "609c33ecfaee 2e1aafd0fdef",
-      "sections/scope/content/0": "7cd481bad05d 58905c034719",
       "sections/scope/content/1": "db9f4ab9731b b9e45bfd1611",
       "sections/scope/title": "fa8aefc6ca78 caefa82ce561",
       "sections/security/content/0": "ac453d14d0c9 9476eb9dbdbd",
       "sections/security/title": "99e58ac77f52 88e51b1e8178"
      },
-     "seal": "b872849e1bc12c69"
+     "seal": "cf4187589238ce2c"
     },
     {
      "day": "2026-12-25",
@@ -1853,6 +1971,16 @@
       "hero/effectiveDate": "67f04b568b19 8b75d3e10206"
      },
      "seal": "3b79369203ff7ba0"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 9b0a53450f8d"
+     },
+     "seal": "dbbf76b47228e704"
     }
    ],
    "ru": [
@@ -1912,10 +2040,9 @@
      "kind": "start",
      "version": "2026-12-23",
      "parts": {
-      "sections/platformAbuse/items/0": "4ce6b2db3409 49b46409ad6b",
-      "sections/scope/content/0": "7cd481bad05d 67028b406713"
+      "sections/platformAbuse/items/0": "4ce6b2db3409 49b46409ad6b"
      },
-     "seal": "c2658c7af5614a7e"
+     "seal": "18101492d23a88f0"
     },
     {
      "day": "2026-12-24",
@@ -1954,6 +2081,16 @@
       "sections/scope/content/1": "db9f4ab9731b 2cd615fdb52b"
      },
      "seal": "b8b8e09a8f4bcc00"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 666d0b0f963e"
+     },
+     "seal": "53ec2574127e7ed6"
     }
    ],
    "sk": [
@@ -2002,13 +2139,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 0519678b83a8",
       "sections/reporting/content/0": "bd5425b153a1 058ef1831428",
       "sections/reporting/title": "609c33ecfaee 8138c3448a3c",
-      "sections/scope/content/0": "7cd481bad05d 217cca7bae58",
       "sections/scope/content/1": "db9f4ab9731b b15c892cb2a2",
       "sections/scope/title": "fa8aefc6ca78 aa41e8936c5c",
       "sections/security/content/0": "ac453d14d0c9 3d11255fb603",
       "sections/security/title": "99e58ac77f52 aa1c9be3787a"
      },
-     "seal": "3b1af4c448c00e39"
+     "seal": "ec3cacc87c6d97e5"
     },
     {
      "day": "2026-12-25",
@@ -2019,6 +2155,16 @@
       "hero/effectiveDate": "67f04b568b19 5ae7c9e2b339"
      },
      "seal": "79783f5f26bd329e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf eeea538d4af6"
+     },
+     "seal": "4445a0be1bb6ff1f"
     }
    ],
    "sl": [
@@ -2067,13 +2213,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 777e4d2caff3",
       "sections/reporting/content/0": "bd5425b153a1 ae363eab2e4f",
       "sections/reporting/title": "609c33ecfaee 11f6e49d7a62",
-      "sections/scope/content/0": "7cd481bad05d 8722149a75d6",
       "sections/scope/content/1": "db9f4ab9731b c0463c5957ce",
       "sections/scope/title": "fa8aefc6ca78 789e693bde88",
       "sections/security/content/0": "ac453d14d0c9 5284229ef614",
       "sections/security/title": "99e58ac77f52 1adf44eab3d1"
      },
-     "seal": "a49579da0998f885"
+     "seal": "4be8a1edfa4b89f6"
     },
     {
      "day": "2026-12-25",
@@ -2084,6 +2229,16 @@
       "hero/effectiveDate": "67f04b568b19 5fc9a952085a"
      },
      "seal": "06e5ad7e02fc9f88"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf d4b860d8ca57"
+     },
+     "seal": "45ef3bc82af5c06a"
     }
    ],
    "sv": [
@@ -2132,13 +2287,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 1839e547e029",
       "sections/reporting/content/0": "bd5425b153a1 3c6d62813507",
       "sections/reporting/title": "609c33ecfaee c39c0e4988fc",
-      "sections/scope/content/0": "7cd481bad05d acec2befc372",
       "sections/scope/content/1": "db9f4ab9731b 67da2f91765f",
       "sections/scope/title": "fa8aefc6ca78 28daa4e32fa4",
       "sections/security/content/0": "ac453d14d0c9 a7ed5bc53bcc",
       "sections/security/title": "99e58ac77f52 3c78f965be61"
      },
-     "seal": "aab0ec2074747b59"
+     "seal": "e0af876b0a745c03"
     },
     {
      "day": "2026-12-25",
@@ -2149,6 +2303,16 @@
       "hero/effectiveDate": "67f04b568b19 8f5e949142c1"
      },
      "seal": "d7e6b9710eedec04"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 6def7260a455"
+     },
+     "seal": "ead9e91b42bc5a36"
     }
    ],
    "th": [
@@ -2197,13 +2361,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 4a516c7f5a26",
       "sections/reporting/content/0": "bd5425b153a1 5fb67afa0dd7",
       "sections/reporting/title": "609c33ecfaee cc1d1b1eae99",
-      "sections/scope/content/0": "7cd481bad05d ef88673bb2e3",
       "sections/scope/content/1": "db9f4ab9731b fdddf8ccf775",
       "sections/scope/title": "fa8aefc6ca78 f663ea88fd54",
       "sections/security/content/0": "ac453d14d0c9 81f73834fa55",
       "sections/security/title": "99e58ac77f52 c900f2aa26ba"
      },
-     "seal": "638c77934bbf00b2"
+     "seal": "fb071636f12ea9d0"
     },
     {
      "day": "2026-12-25",
@@ -2214,6 +2377,16 @@
       "hero/effectiveDate": "67f04b568b19 a81f890c6588"
      },
      "seal": "74df491b0b376f1e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf c23777002146"
+     },
+     "seal": "5ae2a71240e29fa4"
     }
    ],
    "tr": [
@@ -2273,10 +2446,9 @@
      "kind": "start",
      "version": "2026-12-23",
      "parts": {
-      "sections/platformAbuse/items/0": "4ce6b2db3409 d1f96b2d5c89",
-      "sections/scope/content/0": "7cd481bad05d 5e6e3bf9d83c"
+      "sections/platformAbuse/items/0": "4ce6b2db3409 d1f96b2d5c89"
      },
-     "seal": "efc60bad3873d7d4"
+     "seal": "4d8442e67445cd1e"
     },
     {
      "day": "2026-12-24",
@@ -2315,6 +2487,16 @@
       "sections/scope/content/1": "db9f4ab9731b 00f2357ea398"
      },
      "seal": "60e843f388090215"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 628daec3abd7"
+     },
+     "seal": "4333a7dd3f1cd2e5"
     }
    ],
    "zh": [
@@ -2381,17 +2563,6 @@
      "day": "2026-12-24",
      "reader": "Claude Opus 5.6",
      "kind": "read",
-     "reason": "The original got the sentence that English governs; the translation already had it.",
-     "version": "2026-12-23",
-     "parts": {
-      "sections/scope/content/0": "7cd481bad05d f7186f249c64"
-     },
-     "seal": "cd5b60e196eaffe1"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "read",
      "reason": "Only the spelling or the capital letter of \"license\" changed in the original.",
      "version": "2026-12-23",
      "parts": {
@@ -2426,6 +2597,16 @@
       "sections/scope/content/1": "db9f4ab9731b 92d5103ae66d"
      },
      "seal": "dc4078ee9bf072dd"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf baee9ac0c735"
+     },
+     "seal": "9c3975f6f571a54b"
     }
    ],
    "zh-Hant": [
@@ -2474,13 +2655,12 @@
       "sections/prohibitedContent/title": "cef0a9e63599 fb0f96b1ea42",
       "sections/reporting/content/0": "bd5425b153a1 b35d687787fc",
       "sections/reporting/title": "609c33ecfaee d9dfde42ec66",
-      "sections/scope/content/0": "7cd481bad05d 27484ba02dcc",
       "sections/scope/content/1": "db9f4ab9731b dc84fc3689c5",
       "sections/scope/title": "fa8aefc6ca78 c2bfe1213138",
       "sections/security/content/0": "ac453d14d0c9 c4e91c47b020",
       "sections/security/title": "99e58ac77f52 a42fc7ea07f9"
      },
-     "seal": "3df10e3fe7901b6f"
+     "seal": "28268bd457969b4e"
     },
     {
      "day": "2026-12-25",
@@ -2491,6 +2671,16 @@
       "hero/effectiveDate": "67f04b568b19 5711b97a654d"
      },
      "seal": "9bf89dddb35c08f4"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "a7c8b52805cf 02798e58768e"
+     },
+     "seal": "275674b7edcf25bd"
     }
    ]
   },
@@ -7295,13 +7485,12 @@
       "sections/whatAreCookies/title": "da46a1d0b7bd 8728f67f5d30",
       "sections/whatWeDontUse/content/0": "d1d1bade1416 46b7337c6b2d",
       "sections/whatWeDontUse/content2/0": "4560e72f02fd 8dbf383e0052",
-      "sections/whatWeDontUse/items/0": "c6045e9fd40b 685e7d5081c6",
       "sections/whatWeDontUse/items/1": "c44413d2e098 58bd03a8c6eb",
       "sections/whatWeDontUse/items/2": "934b48dbdf9a c121c534a395",
       "sections/whatWeDontUse/items/3": "9d96ec05e12b 3f7273658644",
       "sections/whatWeDontUse/title": "35cccccdc587 bf5d01d755a7"
      },
-     "seal": "b4767b7a9b3bd67e"
+     "seal": "5ed6b5708c9c074b"
     },
     {
      "day": "2026-12-25",
@@ -7322,6 +7511,16 @@
       "sections/cookiesWeUse/subsections/accountEntries/items/3": "875db5280b7f eef0f2200af3"
      },
      "seal": "88257bbbb02f3ecb"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/whatWeDontUse/items/0": "c6045e9fd40b b725ff4119be"
+     },
+     "seal": "9e2c21bb35975078"
     }
    ],
    "pl": [
@@ -15326,10 +15525,9 @@
       "sections/verification/content/0": "c079d946a2c0 41e7e1ab7a42",
       "sections/verification/title": "b94f9eb7c72a be38b264afe6",
       "sections/warranty/content/0": "fe615ae8c370 5932fb640bef",
-      "sections/warranty/content/1": "99ba794e576b 1b8b67823a57",
       "sections/warranty/title": "621b09504409 d8f3bfa49fc2"
      },
-     "seal": "f609956748e6eafa"
+     "seal": "315b9b3aa99e881a"
     },
     {
      "day": "2026-12-25",
@@ -15340,6 +15538,16 @@
       "hero/effectiveDate": "67f04b568b19 68329e322e1e"
      },
      "seal": "945526a43edd7293"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/warranty/content/1": "99ba794e576b ef330bf2eca4"
+     },
+     "seal": "75fccc94a01e8784"
     }
    ],
    "pt": [
@@ -25920,11 +26128,10 @@
       "sections/professionalServices/items/2": "de629e6502ea 6f63407cc15c",
       "sections/professionalServices/items/3": "8651385c4140 2719bdc9d2ec",
       "sections/professionalServices/title": "f15efcf2d2e3 f76b97ff363c",
-      "sections/refundProcessing/content/0": "6318795afbcd bf6872657eb7",
       "sections/refundProcessing/content/1": "34a3fe52dc91 c6bca16dff2d",
       "sections/refundProcessing/title": "4688afc18570 1afd5d27ec77"
      },
-     "seal": "0c6e18d5df38a546"
+     "seal": "f0133bad22a72a1b"
     },
     {
      "day": "2026-12-25",
@@ -25935,6 +26142,16 @@
       "hero/effectiveDate": "67f04b568b19 d0f782a15759"
      },
      "seal": "33f832de34622958"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-26",
+     "parts": {
+      "sections/refundProcessing/content/0": "6318795afbcd 450590d5d071"
+     },
+     "seal": "986536ae1c5cfe97"
     }
    ],
    "pl": [
@@ -25970,7 +26187,6 @@
       "sections/platformSubscriptions/subsections/annualSubscriptions/title": "cbf1ccf07fa4 b0ad08a6770f",
       "sections/platformSubscriptions/subsections/freeTier/content/0": "6c843353907a 3828352864a0",
       "sections/platformSubscriptions/subsections/freeTier/title": "05cc1b0f9b17 853c87dfdc78",
-      "sections/platformSubscriptions/subsections/paidTiers/content/0": "fa61ec525499 31c44cfc43a6",
       "sections/platformSubscriptions/subsections/paidTiers/content/1": "f0f464182d1f 2d6823dc5e63",
       "sections/platformSubscriptions/subsections/paidTiers/items/0": "1674d9d6d5fa 318c46a381cd",
       "sections/platformSubscriptions/subsections/paidTiers/items/1": "7e240ed58849 e0738b5ec9ff",
@@ -25989,7 +26205,7 @@
       "sections/refundProcessing/content/1": "34a3fe52dc91 a8ea39d808bb",
       "sections/refundProcessing/title": "4688afc18570 c64f34f6d0de"
      },
-     "seal": "98bef8c5f1c4860e"
+     "seal": "574bddb6e215ba28"
     },
     {
      "day": "2026-12-25",
@@ -26000,6 +26216,16 @@
       "hero/effectiveDate": "67f04b568b19 68329e322e1e"
      },
      "seal": "041207bf863d10da"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-26",
+     "parts": {
+      "sections/platformSubscriptions/subsections/paidTiers/content/0": "fa61ec525499 24910c2f9e9c"
+     },
+     "seal": "6e4c48a2ed3e9367"
     }
    ],
    "pt": [
@@ -27583,10 +27809,9 @@
       "sections/definitions/items/4": "cdae69945eac f33b11b8b6f3",
       "sections/definitions/items/5": "ed3b5b6804cd 44f97da49c18",
       "sections/exclusions/content2/0": "b681d243fb5b 7c01aaf013bd",
-      "sections/scope/content/0": "9ceec065c4ec b70f8d8e96e4",
       "sections/soleRemedy/title": "fb81f357f0e4 2d6e80bcc2c2"
      },
-     "seal": "a6c85b6c5934ca17"
+     "seal": "7fdd184ed4d2970e"
     },
     {
      "day": "2026-12-24",
@@ -27618,6 +27843,16 @@
       "sections/soleRemedy/content/0": "2e285e026736 b7d411694ae1"
      },
      "seal": "ecb0c95fbc0766a8"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 18f6c2abc700"
+     },
+     "seal": "c6c1210d15387ccd"
     }
    ],
    "bg": [
@@ -27657,13 +27892,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 3886cd05f894",
       "sections/exclusions/items/5": "95f09c1fb97a b248ebced06a",
       "sections/exclusions/title": "b5d1b1c0067e b26c2924d99a",
-      "sections/scope/content/0": "9ceec065c4ec 94cc46df9af7",
       "sections/scope/content/1": "5de06dc92011 36629b1f51cb",
       "sections/scope/title": "fa8aefc6ca78 4705ed6a3555",
       "sections/soleRemedy/content/0": "2e285e026736 19eb15b3083b",
       "sections/soleRemedy/title": "fb81f357f0e4 8b9fed15591a"
      },
-     "seal": "f0b2533d3305c8a6"
+     "seal": "8190cf8e38c999c6"
     },
     {
      "day": "2026-12-25",
@@ -27674,6 +27908,16 @@
       "hero/effectiveDate": "67f04b568b19 d62edd58e299"
      },
      "seal": "4f92e7c1a31f962b"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 6157e9bf99fb"
+     },
+     "seal": "2986980f21d429c5"
     }
    ],
    "cs": [
@@ -27713,13 +27957,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 01096e6a3423",
       "sections/exclusions/items/5": "95f09c1fb97a 0951d1b192d0",
       "sections/exclusions/title": "b5d1b1c0067e 7aaf60e07572",
-      "sections/scope/content/0": "9ceec065c4ec acfb6e2532d8",
       "sections/scope/content/1": "5de06dc92011 ccd1eabd3772",
       "sections/scope/title": "fa8aefc6ca78 3b1634a14858",
       "sections/soleRemedy/content/0": "2e285e026736 403576f411fc",
       "sections/soleRemedy/title": "fb81f357f0e4 7b0b611a335c"
      },
-     "seal": "1309972b9ee7a3f2"
+     "seal": "db625d43525c5842"
     },
     {
      "day": "2026-12-25",
@@ -27730,6 +27973,16 @@
       "hero/effectiveDate": "67f04b568b19 499448e9ffc0"
      },
      "seal": "8d9004bc2c083d4f"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e f4a8e51923fd"
+     },
+     "seal": "604912bcee8a4264"
     }
    ],
    "da": [
@@ -27769,13 +28022,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 39f0fc820732",
       "sections/exclusions/items/5": "95f09c1fb97a 95891b265fae",
       "sections/exclusions/title": "b5d1b1c0067e bb69813de830",
-      "sections/scope/content/0": "9ceec065c4ec 6d0b75c44225",
       "sections/scope/content/1": "5de06dc92011 d188c1e66206",
       "sections/scope/title": "fa8aefc6ca78 55a9041dfabe",
       "sections/soleRemedy/content/0": "2e285e026736 05bff65c8cca",
       "sections/soleRemedy/title": "fb81f357f0e4 01270a2b6ca4"
      },
-     "seal": "deb015902f04b8d1"
+     "seal": "a7fbb70a58c92f99"
     },
     {
      "day": "2026-12-25",
@@ -27786,6 +28038,16 @@
       "hero/effectiveDate": "67f04b568b19 180a2c2c3d8b"
      },
      "seal": "a9dbfea260c19211"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e f1e176d768aa"
+     },
+     "seal": "6f4f3ff32d1d70c7"
     }
    ],
    "de": [
@@ -27841,10 +28103,9 @@
       "sections/definitions/items/4": "cdae69945eac 557112b2ab5c",
       "sections/definitions/items/5": "ed3b5b6804cd 6bae281bc380",
       "sections/exclusions/content2/0": "b681d243fb5b 14dd7193419e",
-      "sections/scope/content/0": "9ceec065c4ec 1db290ee692a",
       "sections/soleRemedy/title": "fb81f357f0e4 dc3ca64ec880"
      },
-     "seal": "b190b4acd66e64e9"
+     "seal": "f4fce749f0b9bc96"
     },
     {
      "day": "2026-12-24",
@@ -27877,6 +28138,16 @@
       "sections/soleRemedy/content/0": "2e285e026736 edc1206ef4f7"
      },
      "seal": "0f77e77207a58b86"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e d4b8f23f4305"
+     },
+     "seal": "cd9b9a29402d5a5d"
     }
    ],
    "el": [
@@ -27916,13 +28187,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 88670284e6b4",
       "sections/exclusions/items/5": "95f09c1fb97a d4edd5ea4373",
       "sections/exclusions/title": "b5d1b1c0067e 931e78603b73",
-      "sections/scope/content/0": "9ceec065c4ec 6d1236843a1e",
       "sections/scope/content/1": "5de06dc92011 43bd1db07785",
       "sections/scope/title": "fa8aefc6ca78 c432f8d3411a",
       "sections/soleRemedy/content/0": "2e285e026736 6f0eb0767746",
       "sections/soleRemedy/title": "fb81f357f0e4 f3b99b5e2a2f"
      },
-     "seal": "c9dd2425ab51e17a"
+     "seal": "fdb21e2d1ae41d5b"
     },
     {
      "day": "2026-12-25",
@@ -27933,6 +28203,16 @@
       "hero/effectiveDate": "67f04b568b19 49be99dbcdb8"
      },
      "seal": "91fffd7200ae5fcd"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 7705083079c9"
+     },
+     "seal": "bb5628cd17c3542e"
     }
    ],
    "es": [
@@ -27989,10 +28269,9 @@
       "sections/definitions/items/4": "cdae69945eac afc2e0752dea",
       "sections/definitions/items/5": "ed3b5b6804cd f4eb98af20c3",
       "sections/exclusions/content2/0": "b681d243fb5b 6dd45dd2725c",
-      "sections/scope/content/0": "9ceec065c4ec da36b4dcd55d",
       "sections/soleRemedy/title": "fb81f357f0e4 957c9a6aebe8"
      },
-     "seal": "17f8b85d4db39294"
+     "seal": "62d32b34fa82a054"
     },
     {
      "day": "2026-12-24",
@@ -28033,6 +28312,16 @@
       "sections/scope/content/1": "5de06dc92011 9caccd12a027"
      },
      "seal": "6658fa6073953de4"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 7cdaf3a58f4f"
+     },
+     "seal": "7c058836afa0ddae"
     }
    ],
    "et": [
@@ -28089,10 +28378,9 @@
       "sections/definitions/items/4": "cdae69945eac 182f04f1f786",
       "sections/definitions/items/5": "ed3b5b6804cd 7ab9618717e1",
       "sections/exclusions/content2/0": "b681d243fb5b 08ea2a86ad29",
-      "sections/scope/content/0": "9ceec065c4ec 85eb2811e52e",
       "sections/soleRemedy/title": "fb81f357f0e4 a9541aed4d77"
      },
-     "seal": "d3a8e67924557630"
+     "seal": "a01aeecbfb5d73c8"
     },
     {
      "day": "2026-12-24",
@@ -28124,6 +28412,16 @@
       "sections/soleRemedy/content/0": "2e285e026736 e65961d73ca8"
      },
      "seal": "bd57dddf861a6729"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 6a5ff21c9a35"
+     },
+     "seal": "66df13d4a0be7d0c"
     }
    ],
    "fi": [
@@ -28163,13 +28461,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 50b0f72999da",
       "sections/exclusions/items/5": "95f09c1fb97a c436393e783d",
       "sections/exclusions/title": "b5d1b1c0067e e5299b2ede19",
-      "sections/scope/content/0": "9ceec065c4ec b72a75a32708",
       "sections/scope/content/1": "5de06dc92011 5de157fd3a22",
       "sections/scope/title": "fa8aefc6ca78 cb8fa6284ea4",
       "sections/soleRemedy/content/0": "2e285e026736 dd88b6920801",
       "sections/soleRemedy/title": "fb81f357f0e4 5c8d094ed17f"
      },
-     "seal": "f8a87c3222166a03"
+     "seal": "208533ce1bb423e2"
     },
     {
      "day": "2026-12-25",
@@ -28180,6 +28477,16 @@
       "hero/effectiveDate": "67f04b568b19 8dedeb9dcd2f"
      },
      "seal": "986da86feb77bcd7"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e fc450a8617d2"
+     },
+     "seal": "415db514912672da"
     }
    ],
    "fr": [
@@ -28236,10 +28543,9 @@
       "sections/definitions/items/4": "cdae69945eac 4afbe44f1ce0",
       "sections/definitions/items/5": "ed3b5b6804cd 572629c50f20",
       "sections/exclusions/content2/0": "b681d243fb5b 7a9f634c5500",
-      "sections/scope/content/0": "9ceec065c4ec 4e78f14e2924",
       "sections/soleRemedy/title": "fb81f357f0e4 52cb401501ed"
      },
-     "seal": "4b4724e8ce1100a0"
+     "seal": "4fdc9c9d0e2482b6"
     },
     {
      "day": "2026-12-24",
@@ -28280,6 +28586,16 @@
       "sections/scope/content/1": "5de06dc92011 b0a1ac10f5ce"
      },
      "seal": "9c48e9e8f01f16cf"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e d0f0e6c0e4c3"
+     },
+     "seal": "2e8790950c336424"
     }
    ],
    "hr": [
@@ -28319,13 +28635,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 af5c340014ea",
       "sections/exclusions/items/5": "95f09c1fb97a 3437a8cce2fb",
       "sections/exclusions/title": "b5d1b1c0067e d0c912817b50",
-      "sections/scope/content/0": "9ceec065c4ec ea2465069223",
       "sections/scope/content/1": "5de06dc92011 08eb21055c84",
       "sections/scope/title": "fa8aefc6ca78 4d941e112b94",
       "sections/soleRemedy/content/0": "2e285e026736 5aa4ed00ce7e",
       "sections/soleRemedy/title": "fb81f357f0e4 a5c94d6f1329"
      },
-     "seal": "40c18bcef033afb9"
+     "seal": "36a06264bac8c13e"
     },
     {
      "day": "2026-12-25",
@@ -28336,6 +28651,16 @@
       "hero/effectiveDate": "67f04b568b19 5bb81c2fc744"
      },
      "seal": "2c490a3402fad08e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e abb48a4af6b5"
+     },
+     "seal": "a8e39ce0cc1f76f3"
     }
    ],
    "hu": [
@@ -28375,13 +28700,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 d5d28beef28d",
       "sections/exclusions/items/5": "95f09c1fb97a 8ad3abbbef39",
       "sections/exclusions/title": "b5d1b1c0067e 1bd4f2f7a4ed",
-      "sections/scope/content/0": "9ceec065c4ec f1279c498d88",
       "sections/scope/content/1": "5de06dc92011 7858bd161878",
       "sections/scope/title": "fa8aefc6ca78 50026223dc13",
       "sections/soleRemedy/content/0": "2e285e026736 f08d249ca18a",
       "sections/soleRemedy/title": "fb81f357f0e4 93885968a6b7"
      },
-     "seal": "43ef7abfe539ee50"
+     "seal": "ec12a83657b062b5"
     },
     {
      "day": "2026-12-25",
@@ -28392,6 +28716,16 @@
       "hero/effectiveDate": "67f04b568b19 3ca47e132acb"
      },
      "seal": "1dbfbf8fbfb5a761"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e e2c0492ffd50"
+     },
+     "seal": "7467e481543bd62c"
     }
    ],
    "id": [
@@ -28431,13 +28765,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 33b3797da0ad",
       "sections/exclusions/items/5": "95f09c1fb97a 48358c5d6261",
       "sections/exclusions/title": "b5d1b1c0067e 54778d2bd959",
-      "sections/scope/content/0": "9ceec065c4ec 0cbdd9983f56",
       "sections/scope/content/1": "5de06dc92011 183113b7ea02",
       "sections/scope/title": "fa8aefc6ca78 7c1860a1f08f",
       "sections/soleRemedy/content/0": "2e285e026736 6b7275944372",
       "sections/soleRemedy/title": "fb81f357f0e4 3fe0867a1b81"
      },
-     "seal": "38568a7262cf5e72"
+     "seal": "72da3eb0da54bbea"
     },
     {
      "day": "2026-12-25",
@@ -28448,6 +28781,16 @@
       "hero/effectiveDate": "67f04b568b19 ece65de44187"
      },
      "seal": "4418ad8d2f2ff4dd"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e b6ac269dfbfd"
+     },
+     "seal": "4892056f1004ec00"
     }
    ],
    "it": [
@@ -28504,10 +28847,9 @@
       "sections/definitions/items/4": "cdae69945eac d7f0efbdb69b",
       "sections/definitions/items/5": "ed3b5b6804cd 99b8b53b153a",
       "sections/exclusions/content2/0": "b681d243fb5b db2c627dda4a",
-      "sections/scope/content/0": "9ceec065c4ec 072e3bdb8f14",
       "sections/soleRemedy/title": "fb81f357f0e4 6f2f5f04515e"
      },
-     "seal": "b42155bb8fb5860c"
+     "seal": "f03bccf8b0565f4a"
     },
     {
      "day": "2026-12-24",
@@ -28539,6 +28881,16 @@
       "sections/soleRemedy/content/0": "2e285e026736 15a8b6a2cb4a"
      },
      "seal": "b2891e9785d19fbd"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 6e78e7316932"
+     },
+     "seal": "b422a32730da3b77"
     }
    ],
    "ja": [
@@ -28595,10 +28947,9 @@
       "sections/definitions/items/4": "cdae69945eac 2e2aff1abb49",
       "sections/definitions/items/5": "ed3b5b6804cd e0e356d1e54a",
       "sections/exclusions/content2/0": "b681d243fb5b f902de4307c8",
-      "sections/scope/content/0": "9ceec065c4ec 1c6edb3d89fe",
       "sections/soleRemedy/title": "fb81f357f0e4 2986e069fe2a"
      },
-     "seal": "d8fdb4534fccf45b"
+     "seal": "1f0a03c9fe28acee"
     },
     {
      "day": "2026-12-24",
@@ -28630,6 +28981,16 @@
       "sections/soleRemedy/content/0": "2e285e026736 e3f25ba1276f"
      },
      "seal": "a41d7d8914187813"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 94ad868f1c8e"
+     },
+     "seal": "2b59e0ebf803468a"
     }
    ],
    "ko": [
@@ -28686,10 +29047,9 @@
       "sections/definitions/items/4": "cdae69945eac 9ab698b6903c",
       "sections/definitions/items/5": "ed3b5b6804cd 739ba428188a",
       "sections/exclusions/content2/0": "b681d243fb5b 5f7fb360f4c5",
-      "sections/scope/content/0": "9ceec065c4ec c232ddf41975",
       "sections/soleRemedy/title": "fb81f357f0e4 28bb8a17a3f2"
      },
-     "seal": "42399a3b5bd42dd7"
+     "seal": "f2acfc133ed4759f"
     },
     {
      "day": "2026-12-24",
@@ -28721,6 +29081,16 @@
       "sections/soleRemedy/content/0": "2e285e026736 6a236a027254"
      },
      "seal": "8bc2ada8badad186"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 0c4e8d8add46"
+     },
+     "seal": "4e21cdb658521193"
     }
    ],
    "lt": [
@@ -28760,13 +29130,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 29195037116f",
       "sections/exclusions/items/5": "95f09c1fb97a a4d3fea048fc",
       "sections/exclusions/title": "b5d1b1c0067e 22b85dde46b4",
-      "sections/scope/content/0": "9ceec065c4ec 25272257e467",
       "sections/scope/content/1": "5de06dc92011 28f1d47cd7b5",
       "sections/scope/title": "fa8aefc6ca78 ab68a9f24572",
       "sections/soleRemedy/content/0": "2e285e026736 47ab6de33d5a",
       "sections/soleRemedy/title": "fb81f357f0e4 ca390147aa18"
      },
-     "seal": "7f6b8aa992b464d2"
+     "seal": "80fadeeed73d042c"
     },
     {
      "day": "2026-12-25",
@@ -28777,6 +29146,16 @@
       "hero/effectiveDate": "67f04b568b19 b4914660ef5d"
      },
      "seal": "59f8522eb5f378f8"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 80f5caa63378"
+     },
+     "seal": "c74807b1fbc22a58"
     }
    ],
    "lv": [
@@ -28816,13 +29195,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 a902a7058239",
       "sections/exclusions/items/5": "95f09c1fb97a 443acb211a97",
       "sections/exclusions/title": "b5d1b1c0067e fd0b073f3a51",
-      "sections/scope/content/0": "9ceec065c4ec 6643d3cccc68",
       "sections/scope/content/1": "5de06dc92011 580bbe6b12b8",
       "sections/scope/title": "fa8aefc6ca78 17e8fb5b47e5",
       "sections/soleRemedy/content/0": "2e285e026736 1bd844e072a9",
       "sections/soleRemedy/title": "fb81f357f0e4 9aefa8fb71c2"
      },
-     "seal": "42da42520a494399"
+     "seal": "cafa529bf08ff6f1"
     },
     {
      "day": "2026-12-25",
@@ -28833,6 +29211,16 @@
       "hero/effectiveDate": "67f04b568b19 b22cc979e82e"
      },
      "seal": "22b3b1e7355265f8"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e f503df981711"
+     },
+     "seal": "c18af868851fbc70"
     }
    ],
    "nl": [
@@ -28872,13 +29260,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 c1f9b421a05b",
       "sections/exclusions/items/5": "95f09c1fb97a f7323744df44",
       "sections/exclusions/title": "b5d1b1c0067e 2a9480c00a92",
-      "sections/scope/content/0": "9ceec065c4ec f96a725ab268",
       "sections/scope/content/1": "5de06dc92011 61016cbba337",
       "sections/scope/title": "fa8aefc6ca78 04ad85f75522",
       "sections/soleRemedy/content/0": "2e285e026736 97b74c9047e2",
       "sections/soleRemedy/title": "fb81f357f0e4 c9c145347023"
      },
-     "seal": "20742efb9723e3f5"
+     "seal": "f0bc1280975aea47"
     },
     {
      "day": "2026-12-25",
@@ -28889,6 +29276,16 @@
       "hero/effectiveDate": "67f04b568b19 d0f782a15759"
      },
      "seal": "31b337a2455f3577"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e ab010e2a7eaf"
+     },
+     "seal": "f19af8a089efac31"
     }
    ],
    "pl": [
@@ -28928,13 +29325,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 e8a29d14a1ae",
       "sections/exclusions/items/5": "95f09c1fb97a b668cbd2771e",
       "sections/exclusions/title": "b5d1b1c0067e 0cef1f4b468e",
-      "sections/scope/content/0": "9ceec065c4ec a64bd2788599",
       "sections/scope/content/1": "5de06dc92011 c89ffbcaa7cc",
       "sections/scope/title": "fa8aefc6ca78 cb5d574128c3",
       "sections/soleRemedy/content/0": "2e285e026736 852d6a7e9b8b",
       "sections/soleRemedy/title": "fb81f357f0e4 8c251a020714"
      },
-     "seal": "c30e16f074771d43"
+     "seal": "a275eb7f9e2b8475"
     },
     {
      "day": "2026-12-25",
@@ -28945,6 +29341,16 @@
       "hero/effectiveDate": "67f04b568b19 68329e322e1e"
      },
      "seal": "945526a43edd7293"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 90779a07a6fc"
+     },
+     "seal": "2827b1758fc6d1f5"
     }
    ],
    "pt": [
@@ -29001,10 +29407,9 @@
       "sections/definitions/items/4": "cdae69945eac d9053f142cb9",
       "sections/definitions/items/5": "ed3b5b6804cd c15370e370ca",
       "sections/exclusions/content2/0": "b681d243fb5b 24edb2b73f9b",
-      "sections/scope/content/0": "9ceec065c4ec dc29add8b4f5",
       "sections/soleRemedy/title": "fb81f357f0e4 c74cd1d4a0e3"
      },
-     "seal": "7d46d69a4ac9bea3"
+     "seal": "9d00b149593916e4"
     },
     {
      "day": "2026-12-24",
@@ -29045,6 +29450,16 @@
       "sections/scope/content/1": "5de06dc92011 ece88836e031"
      },
      "seal": "8db57ec775be639d"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 78fe87ef8532"
+     },
+     "seal": "c2621dfa8c2e917c"
     }
    ],
    "ro": [
@@ -29084,13 +29499,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 80bdb74b77e2",
       "sections/exclusions/items/5": "95f09c1fb97a 8f4d7700cc79",
       "sections/exclusions/title": "b5d1b1c0067e 3d71677dbfea",
-      "sections/scope/content/0": "9ceec065c4ec 16a6e209471d",
       "sections/scope/content/1": "5de06dc92011 2ebd60e45ffe",
       "sections/scope/title": "fa8aefc6ca78 b857dc2b4003",
       "sections/soleRemedy/content/0": "2e285e026736 b9f13da01f71",
       "sections/soleRemedy/title": "fb81f357f0e4 5aafb3909872"
      },
-     "seal": "68260bfca37c592a"
+     "seal": "f35b4ebb7753e025"
     },
     {
      "day": "2026-12-25",
@@ -29101,6 +29515,16 @@
       "hero/effectiveDate": "67f04b568b19 8b75d3e10206"
      },
      "seal": "3b79369203ff7ba0"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 5853554a9014"
+     },
+     "seal": "4c41e555ef210d3c"
     }
    ],
    "ru": [
@@ -29157,10 +29581,9 @@
       "sections/definitions/items/4": "cdae69945eac 16c424e8bdbe",
       "sections/definitions/items/5": "ed3b5b6804cd 9c736e2eacac",
       "sections/exclusions/content2/0": "b681d243fb5b e1d353440bfa",
-      "sections/scope/content/0": "9ceec065c4ec 679cb9d138f1",
       "sections/soleRemedy/title": "fb81f357f0e4 8b5fe348cc04"
      },
-     "seal": "6c1fa1849b9ba489"
+     "seal": "22e07b67dc033970"
     },
     {
      "day": "2026-12-24",
@@ -29192,6 +29615,16 @@
       "sections/soleRemedy/content/0": "2e285e026736 25faca9f2368"
      },
      "seal": "87753e77cd58d11b"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 8df90481bb14"
+     },
+     "seal": "3dd8032733b1cfea"
     }
    ],
    "sk": [
@@ -29231,13 +29664,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 eb77f181d98b",
       "sections/exclusions/items/5": "95f09c1fb97a 995d1fb89b5a",
       "sections/exclusions/title": "b5d1b1c0067e 5ea5aa1c25e3",
-      "sections/scope/content/0": "9ceec065c4ec 2e9e49f18449",
       "sections/scope/content/1": "5de06dc92011 67a3eae82dd9",
       "sections/scope/title": "fa8aefc6ca78 aa41e8936c5c",
       "sections/soleRemedy/content/0": "2e285e026736 9cf55dd754b3",
       "sections/soleRemedy/title": "fb81f357f0e4 b0ca36133826"
      },
-     "seal": "e0fdf1a91046a553"
+     "seal": "820649486cb6c490"
     },
     {
      "day": "2026-12-25",
@@ -29248,6 +29680,16 @@
       "hero/effectiveDate": "67f04b568b19 5ae7c9e2b339"
      },
      "seal": "79783f5f26bd329e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 75f06d6b4c02"
+     },
+     "seal": "d38e3af989438880"
     }
    ],
    "sl": [
@@ -29287,13 +29729,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 ac6e3440c1ae",
       "sections/exclusions/items/5": "95f09c1fb97a 5fa00c78f1e4",
       "sections/exclusions/title": "b5d1b1c0067e 9db45cf1d56b",
-      "sections/scope/content/0": "9ceec065c4ec 8bf95cc5f873",
       "sections/scope/content/1": "5de06dc92011 43cf5a8c327c",
       "sections/scope/title": "fa8aefc6ca78 789e693bde88",
       "sections/soleRemedy/content/0": "2e285e026736 3ea6a023efb1",
       "sections/soleRemedy/title": "fb81f357f0e4 04464e471317"
      },
-     "seal": "2b13a9d8cd9f057e"
+     "seal": "48838c05dcfe4053"
     },
     {
      "day": "2026-12-25",
@@ -29304,6 +29745,16 @@
       "hero/effectiveDate": "67f04b568b19 5fc9a952085a"
      },
      "seal": "06e5ad7e02fc9f88"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 33cfb4940a59"
+     },
+     "seal": "7e72d72ddd9bb212"
     }
    ],
    "sv": [
@@ -29343,13 +29794,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 ac31dcf8e502",
       "sections/exclusions/items/5": "95f09c1fb97a d0cfefb3782a",
       "sections/exclusions/title": "b5d1b1c0067e 803dcf783966",
-      "sections/scope/content/0": "9ceec065c4ec 63f0c7308df8",
       "sections/scope/content/1": "5de06dc92011 914f86b0f258",
       "sections/scope/title": "fa8aefc6ca78 28daa4e32fa4",
       "sections/soleRemedy/content/0": "2e285e026736 52e6812139bd",
       "sections/soleRemedy/title": "fb81f357f0e4 1ad7f018ceaf"
      },
-     "seal": "bc9a031640992abd"
+     "seal": "4dc0d9e790a7c112"
     },
     {
      "day": "2026-12-25",
@@ -29360,6 +29810,16 @@
       "hero/effectiveDate": "67f04b568b19 8f5e949142c1"
      },
      "seal": "d7e6b9710eedec04"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e c2a38a87b3ce"
+     },
+     "seal": "c3fd8a7a15160045"
     }
    ],
    "th": [
@@ -29399,13 +29859,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 1efb43edd6f6",
       "sections/exclusions/items/5": "95f09c1fb97a c5ffe9101561",
       "sections/exclusions/title": "b5d1b1c0067e afaa29a685a1",
-      "sections/scope/content/0": "9ceec065c4ec 9b0c19858191",
       "sections/scope/content/1": "5de06dc92011 57e6997d3a42",
       "sections/scope/title": "fa8aefc6ca78 f663ea88fd54",
       "sections/soleRemedy/content/0": "2e285e026736 adc61ce0fbc1",
       "sections/soleRemedy/title": "fb81f357f0e4 fcb3ddd5fc30"
      },
-     "seal": "307d14cfec958ff2"
+     "seal": "21100c0d9691ad44"
     },
     {
      "day": "2026-12-25",
@@ -29416,6 +29875,16 @@
       "hero/effectiveDate": "67f04b568b19 a81f890c6588"
      },
      "seal": "74df491b0b376f1e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e 5544cbdb27c0"
+     },
+     "seal": "ba383c8b2f9141a4"
     }
    ],
    "tr": [
@@ -29472,10 +29941,9 @@
       "sections/definitions/items/4": "cdae69945eac dd8b1ecf47ad",
       "sections/definitions/items/5": "ed3b5b6804cd 34b2b02a7afd",
       "sections/exclusions/content2/0": "b681d243fb5b 14f380fe391b",
-      "sections/scope/content/0": "9ceec065c4ec 970dd25a8a18",
       "sections/soleRemedy/title": "fb81f357f0e4 0ed42641ede2"
      },
-     "seal": "2ba060f523811e7f"
+     "seal": "5f767a6716460397"
     },
     {
      "day": "2026-12-24",
@@ -29507,6 +29975,16 @@
       "sections/soleRemedy/content/0": "2e285e026736 75f4a2523f78"
      },
      "seal": "018f6ae246c215a1"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e b3d4b4ac144f"
+     },
+     "seal": "74cef0ae075926ed"
     }
    ],
    "zh": [
@@ -29563,10 +30041,9 @@
       "sections/definitions/items/4": "cdae69945eac 862e9699003c",
       "sections/definitions/items/5": "ed3b5b6804cd d28ccb9105b7",
       "sections/exclusions/content2/0": "b681d243fb5b b807370ee57e",
-      "sections/scope/content/0": "9ceec065c4ec 7aa250b2c165",
       "sections/soleRemedy/title": "fb81f357f0e4 edf9a40fc434"
      },
-     "seal": "23cfa843612aefbf"
+     "seal": "c9a284dfe2b3d117"
     },
     {
      "day": "2026-12-24",
@@ -29598,6 +30075,16 @@
       "sections/soleRemedy/content/0": "2e285e026736 86c3ab547908"
      },
      "seal": "debb510b616e6dc9"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e b29c35754452"
+     },
+     "seal": "9f4d3cc4bf91d0f0"
     }
    ],
    "zh-Hant": [
@@ -29637,13 +30124,12 @@
       "sections/exclusions/items/4": "b4b624b29be9 0d6bea802006",
       "sections/exclusions/items/5": "95f09c1fb97a 18e5a9ad6395",
       "sections/exclusions/title": "b5d1b1c0067e 22d4ba229825",
-      "sections/scope/content/0": "9ceec065c4ec fc34d8565742",
       "sections/scope/content/1": "5de06dc92011 70c785866bb9",
       "sections/scope/title": "fa8aefc6ca78 04e0795d7c38",
       "sections/soleRemedy/content/0": "2e285e026736 02716f594103",
       "sections/soleRemedy/title": "fb81f357f0e4 a3e3598f52d3"
      },
-     "seal": "4f602a07bc82d3a7"
+     "seal": "71c2ce5d0d0ae6f8"
     },
     {
      "day": "2026-12-25",
@@ -29654,6 +30140,16 @@
       "hero/effectiveDate": "67f04b568b19 5711b97a654d"
      },
      "seal": "9bf89dddb35c08f4"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/scope/content/0": "4536560b6f9e e7c4806eb179"
+     },
+     "seal": "2ea402f572afad6d"
     }
    ]
   },
@@ -31697,7 +32193,6 @@
       "sections/introduction/content/0": "110750213758 5b83547d3fa3",
       "sections/introduction/content/1": "492512bbdade 07678771a98d",
       "sections/introduction/title": "6e62ee82e3df 5484a7a63db2",
-      "sections/legalBasis/content/0": "35d88de794ed 6c99af699e20",
       "sections/legalBasis/content/1": "723a12de8102 635d1715ad27",
       "sections/legalBasis/content/2": "9575f6f1c078 c95a5d7354b9",
       "sections/legalBasis/title": "5eaa24d36859 4bcb43b8efa3",
@@ -31717,7 +32212,7 @@
       "sections/yourRights/items/3": "9373f00edadd 7010bb43f0f6",
       "sections/yourRights/title": "0f2c968fbcd8 f8d5001b5d70"
      },
-     "seal": "35d632cd7b22cef6"
+     "seal": "8fbc6922b56ee406"
     },
     {
      "day": "2026-12-25",
@@ -31728,6 +32223,16 @@
       "hero/effectiveDate": "67f04b568b19 d0f782a15759"
      },
      "seal": "33f832de34622958"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/legalBasis/content/0": "35d88de794ed 7ffb9eaffe38"
+     },
+     "seal": "1c786e9c121d9c5f"
     }
    ],
    "pl": [
@@ -31790,7 +32295,6 @@
       "sections/introduction/content/0": "110750213758 fa242778c52e",
       "sections/introduction/content/1": "492512bbdade 652ea290163d",
       "sections/introduction/title": "6e62ee82e3df 70d8a9876179",
-      "sections/legalBasis/content/0": "35d88de794ed ac03dedbfa25",
       "sections/legalBasis/content/1": "723a12de8102 03c2621f355c",
       "sections/legalBasis/content/2": "9575f6f1c078 f0fd45076057",
       "sections/legalBasis/title": "5eaa24d36859 6725c6356fab",
@@ -31810,7 +32314,7 @@
       "sections/yourRights/items/3": "9373f00edadd 644c1bff0f72",
       "sections/yourRights/title": "0f2c968fbcd8 a3e8a101a9c8"
      },
-     "seal": "015ab20fd010476d"
+     "seal": "f28f05f61e60ff6d"
     },
     {
      "day": "2026-12-25",
@@ -31821,6 +32325,16 @@
       "hero/effectiveDate": "67f04b568b19 68329e322e1e"
      },
      "seal": "041207bf863d10da"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "Effective Date: January 28, 2027",
+     "parts": {
+      "sections/legalBasis/content/0": "35d88de794ed 9b9ba8bba8ee"
+     },
+     "seal": "a5cc5464a4aa5ba4"
     }
    ],
    "pt": [
@@ -34164,7 +34678,6 @@
       "sections/general/items/2": "796af441b09f 54ff2306d29b",
       "sections/general/items/3": "c69302515f21 e998b2f6706e",
       "sections/general/items/4": "3edea2b2f08a 0579c744cd72",
-      "sections/general/items/5": "27b1c6931d09 54b4061c5227",
       "sections/general/items/6": "7060bd803a80 6806a473261d",
       "sections/general/title": "ffd151d888d2 c98e3faaa491",
       "sections/governingLaw/title": "7efa0f6a1b1c 7919a5f83084",
@@ -34233,7 +34746,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f 2ad6bcaaa9ec",
       "sections/warranties/title": "18b4485f45de 2eafeb63a481"
      },
-     "seal": "597a1c228e421603"
+     "seal": "b90da79bf8245e63"
     },
     {
      "day": "2026-12-24",
@@ -34242,10 +34755,8 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 5edabb92f45c",
-      "sections/consumers/content/0": "8a13cd18fafd e53b1e9af770",
       "sections/consumers/content/2": "cf323e1381f7 60c2a487aecd",
       "sections/consumers/content/4": "a0d8e46e138b 99dcec5796c2",
-      "sections/consumers/content/5": "197e405dd823 dbf8ed261fb1",
       "sections/consumers/content/6": "3a0810d755c7 7ff6dfe8708a",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff d008ecb1ac2f",
@@ -34330,7 +34841,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 207d9e87d9fc",
       "sections/withdrawal/title": "300ace8ed47a 46bc03efb4c8"
      },
-     "seal": "99c8c1b0935b8934"
+     "seal": "35242e8ba50bb979"
     },
     {
      "day": "2026-12-24",
@@ -34461,10 +34972,7 @@
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a 3c7ab7621d3a",
       "sections/freeAndBeta/content/0": "acf145650023 503cfa37795e",
       "sections/freeAndBeta/content/1": "379d7417c009 c31347c6d9ab",
-      "sections/freeAndBeta/content/2": "756620463045 18ba31059b58",
-      "sections/general/items/1": "b993cb25e6fa efa1ce0afb35",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 57dd670e644c",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 b002966c6cfc",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 5ea153aa9d04",
       "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 dd83d9e8c917",
       "sections/limitationOfLiability/subsections/limit/content/0": "20e3aa6c2e2b 235847c41805",
@@ -34497,7 +35005,7 @@
       "sections/termination/items/4": "969fa9fa3e01 c7feb99ec9c0",
       "sections/warranties/content/4": "5b7c8e255bbb 84c25f8af9dd"
      },
-     "seal": "4c9ecc2d846354b4"
+     "seal": "8ccb90ee3d080bf5"
     },
     {
      "day": "2026-12-25",
@@ -34568,6 +35076,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 9adccabb266a"
      },
      "seal": "f2422ce907e2db29"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 658673a428da",
+      "sections/consumers/content/5": "9c813488205f 464b67cd0888",
+      "sections/freeAndBeta/content/2": "12b515a04066 3a4a7afa0e18",
+      "sections/general/items/1": "17015df759ef 03b20a14609e",
+      "sections/general/items/5": "344c9c2602d3 5dbb4fbca8d6",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 0884a54bad44"
+     },
+     "seal": "913682dfac5466e7"
     }
    ],
    "bg": [
@@ -34597,12 +35120,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 72b4cecb5b56",
       "sections/confidentiality/content/1": "14d1f5af365f fbd54dcb599f",
       "sections/confidentiality/title": "cebba81b223b 3c6e1c6932d7",
-      "sections/consumers/content/0": "8a13cd18fafd fa0a19c282ae",
       "sections/consumers/content/1": "932cbe0b95a6 45ca963ef264",
       "sections/consumers/content/2": "cf323e1381f7 b9f797412985",
       "sections/consumers/content/3": "c35774680ce6 0c60a19c8a41",
       "sections/consumers/content/4": "a0d8e46e138b f11c3f8a1256",
-      "sections/consumers/content/5": "197e405dd823 4ec1d607e260",
       "sections/consumers/content/6": "3a0810d755c7 1b212009e47b",
       "sections/consumers/content/7": "2d102edae5c0 67d0b571ab02",
       "sections/consumers/content/8": "aaa5f7149429 7a5c7c4506e3",
@@ -34705,15 +35226,12 @@
       "sections/fees/title": "c3d278e8d719 655b91699039",
       "sections/freeAndBeta/content/0": "acf145650023 cfab2ddb87f6",
       "sections/freeAndBeta/content/1": "379d7417c009 554d1877a065",
-      "sections/freeAndBeta/content/2": "756620463045 0cf483284745",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c f13b6ea76e5e",
       "sections/freeAndBeta/title": "92a32f95e016 c589aa7ca869",
       "sections/general/items/0": "d6f574a7b2fd eae4dd3f770e",
-      "sections/general/items/1": "b993cb25e6fa 531d9657d35e",
       "sections/general/items/2": "796af441b09f 92ed83684cb6",
       "sections/general/items/3": "c69302515f21 6679443b1e90",
       "sections/general/items/4": "3edea2b2f08a b7bc84f346b3",
-      "sections/general/items/5": "27b1c6931d09 25f05310e591",
       "sections/general/items/6": "7060bd803a80 43216f57bf92",
       "sections/general/title": "ffd151d888d2 e35f9fd0263b",
       "sections/governingLaw/content/0": "fa6b6320b038 27f3357fbc16",
@@ -34733,7 +35251,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 5faa3c22b23a",
       "sections/intellectualProperty/title": "56efbe01ba7f fc99627012b6",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 d0667716d976",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 d94266b91519",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 4ea6805fea5e",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 50fe0a41e2da",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a b9fb78ad110a",
@@ -34872,7 +35389,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 864956bccb35",
       "sections/withdrawal/title": "300ace8ed47a bf50802eac00"
      },
-     "seal": "d39a52be6afbdced"
+     "seal": "4c4aa93c8cbcb7cc"
     },
     {
      "day": "2026-12-25",
@@ -34946,6 +35463,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 f2308d5968ee"
      },
      "seal": "77e658ac843aa1cd"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 6fe0c1edda8d",
+      "sections/consumers/content/5": "9c813488205f 616352b4ce50",
+      "sections/freeAndBeta/content/2": "12b515a04066 4efdd156b075",
+      "sections/general/items/1": "17015df759ef 41da73c800a7",
+      "sections/general/items/5": "344c9c2602d3 32f027f52c6b",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 55cd679441ff"
+     },
+     "seal": "bd15a9bf1bd3ca9d"
     }
    ],
    "cs": [
@@ -34975,12 +35507,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 7971bc2355d2",
       "sections/confidentiality/content/1": "14d1f5af365f cc741f4de8ce",
       "sections/confidentiality/title": "cebba81b223b 5bd93c4a50e9",
-      "sections/consumers/content/0": "8a13cd18fafd f9682f7ba991",
       "sections/consumers/content/1": "932cbe0b95a6 63b65d5e92e0",
       "sections/consumers/content/2": "cf323e1381f7 f739bf0c262f",
       "sections/consumers/content/3": "c35774680ce6 e94ec6ef4189",
       "sections/consumers/content/4": "a0d8e46e138b f966c7a545dd",
-      "sections/consumers/content/5": "197e405dd823 417c17e8d50b",
       "sections/consumers/content/6": "3a0810d755c7 f15f95206e28",
       "sections/consumers/content/7": "2d102edae5c0 e1b2e01424c6",
       "sections/consumers/content/8": "aaa5f7149429 9b02f60bd222",
@@ -35083,15 +35613,12 @@
       "sections/fees/title": "c3d278e8d719 1b50f0d34ea5",
       "sections/freeAndBeta/content/0": "acf145650023 80374f4cc20b",
       "sections/freeAndBeta/content/1": "379d7417c009 d0a1e3357a48",
-      "sections/freeAndBeta/content/2": "756620463045 c0eace32e0d7",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 0afd6c8e7a7e",
       "sections/freeAndBeta/title": "92a32f95e016 c8a9a90f3f75",
       "sections/general/items/0": "d6f574a7b2fd a1d48842fee0",
-      "sections/general/items/1": "b993cb25e6fa 11024fc2b1c2",
       "sections/general/items/2": "796af441b09f 0ce962057156",
       "sections/general/items/3": "c69302515f21 2ecda325d513",
       "sections/general/items/4": "3edea2b2f08a 92c9c6cee352",
-      "sections/general/items/5": "27b1c6931d09 ef3207054455",
       "sections/general/items/6": "7060bd803a80 84a3ae86de9d",
       "sections/general/title": "ffd151d888d2 899f8a22fde4",
       "sections/governingLaw/content/0": "fa6b6320b038 9ec98a270d95",
@@ -35111,7 +35638,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c d42ec3a3682d",
       "sections/intellectualProperty/title": "56efbe01ba7f f6a4e4cb1b3c",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 a41059b153c9",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 38514044e057",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 2592bca47af3",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b fc3979a199df",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 04b3d9b36f2c",
@@ -35250,7 +35776,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 29718d09db88",
       "sections/withdrawal/title": "300ace8ed47a e6cd04a3e181"
      },
-     "seal": "cfcb4bc8ad4b9d08"
+     "seal": "85e10686bfe9bcc8"
     },
     {
      "day": "2026-12-25",
@@ -35324,6 +35850,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 84551a5434a7"
      },
      "seal": "f929524967b4e603"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc c7e6a00ea279",
+      "sections/consumers/content/5": "9c813488205f ea3849200f1f",
+      "sections/freeAndBeta/content/2": "12b515a04066 e8dcfbd0e999",
+      "sections/general/items/1": "17015df759ef bea02d7fcd82",
+      "sections/general/items/5": "344c9c2602d3 1986006c4c94",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 a557696d2b25"
+     },
+     "seal": "26f30c56ec4bd26f"
     }
    ],
    "da": [
@@ -35353,12 +35894,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 c1154165dfbc",
       "sections/confidentiality/content/1": "14d1f5af365f 4b86d295bb4f",
       "sections/confidentiality/title": "cebba81b223b 7cb03ed23ebe",
-      "sections/consumers/content/0": "8a13cd18fafd 4389d166e6ef",
       "sections/consumers/content/1": "932cbe0b95a6 5a3033ca41cd",
       "sections/consumers/content/2": "cf323e1381f7 511d270b82b7",
       "sections/consumers/content/3": "c35774680ce6 f6034cc357db",
       "sections/consumers/content/4": "a0d8e46e138b 23faa1fcc83a",
-      "sections/consumers/content/5": "197e405dd823 b1fa3de065c1",
       "sections/consumers/content/6": "3a0810d755c7 2a2c367d02a6",
       "sections/consumers/content/7": "2d102edae5c0 24a5925c3182",
       "sections/consumers/content/8": "aaa5f7149429 77a52a6cfb90",
@@ -35461,15 +36000,12 @@
       "sections/fees/title": "c3d278e8d719 cce779cf4fea",
       "sections/freeAndBeta/content/0": "acf145650023 4cc080316d35",
       "sections/freeAndBeta/content/1": "379d7417c009 90b46376ba28",
-      "sections/freeAndBeta/content/2": "756620463045 3e09554ad622",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c a88fdbc9d88e",
       "sections/freeAndBeta/title": "92a32f95e016 a520fadd53bf",
       "sections/general/items/0": "d6f574a7b2fd 43332f0b0370",
-      "sections/general/items/1": "b993cb25e6fa b26cc176e03a",
       "sections/general/items/2": "796af441b09f a32585307a73",
       "sections/general/items/3": "c69302515f21 ea78340055f2",
       "sections/general/items/4": "3edea2b2f08a 5f5a0d3745f2",
-      "sections/general/items/5": "27b1c6931d09 cd94e2ecda49",
       "sections/general/items/6": "7060bd803a80 f40aa17efb53",
       "sections/general/title": "ffd151d888d2 51b107f81892",
       "sections/governingLaw/content/0": "fa6b6320b038 4b8dd33707d1",
@@ -35489,7 +36025,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c cbb909a31803",
       "sections/intellectualProperty/title": "56efbe01ba7f 5428ea1fe773",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 3b6a4d924360",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 d40b9c4cd740",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 582836541fc2",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b fc65e63f6f66",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 38b8efccb6de",
@@ -35628,7 +36163,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 3bdb229fd1f4",
       "sections/withdrawal/title": "300ace8ed47a 896f16e18b87"
      },
-     "seal": "a0901a669b8563d8"
+     "seal": "4ee0411cddb75ffb"
     },
     {
      "day": "2026-12-25",
@@ -35702,6 +36237,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 b126cc3ceb6e"
      },
      "seal": "771c33f1a775494c"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 3b4eaba46df4",
+      "sections/consumers/content/5": "9c813488205f 41f1aea77d04",
+      "sections/freeAndBeta/content/2": "12b515a04066 3432192b9e40",
+      "sections/general/items/1": "17015df759ef 912401b0f14b",
+      "sections/general/items/5": "344c9c2602d3 8b539ffcb825",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 23374ffcd6b9"
+     },
+     "seal": "13bf3bf80472231a"
     }
    ],
    "de": [
@@ -35805,7 +36355,6 @@
       "sections/general/items/2": "796af441b09f 85f67bc44cec",
       "sections/general/items/3": "c69302515f21 00aa8df6c791",
       "sections/general/items/4": "3edea2b2f08a 9fcb9b536327",
-      "sections/general/items/5": "27b1c6931d09 58b8025fa40a",
       "sections/general/items/6": "7060bd803a80 5bdc4ca5c35d",
       "sections/general/title": "ffd151d888d2 a1a3b2ddc670",
       "sections/governingLaw/title": "7efa0f6a1b1c 0ea24cabd641",
@@ -35873,7 +36422,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f 9e595eabe954",
       "sections/warranties/title": "18b4485f45de 1f0968953307"
      },
-     "seal": "0f5c3c87719fe945"
+     "seal": "a44ef7b56d4a9e1e"
     },
     {
      "day": "2026-12-24",
@@ -35882,10 +36431,8 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 96fe179c7d0a",
-      "sections/consumers/content/0": "8a13cd18fafd 620bdcb3641d",
       "sections/consumers/content/2": "cf323e1381f7 80ee498091d7",
       "sections/consumers/content/4": "a0d8e46e138b c8c4611dc8c3",
-      "sections/consumers/content/5": "197e405dd823 01622558bc41",
       "sections/consumers/content/6": "3a0810d755c7 6be3b03e144d",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff cabc6ee6c15f",
@@ -35955,7 +36502,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 728b407a442c",
       "sections/withdrawal/title": "300ace8ed47a 2b5b812c3f1a"
      },
-     "seal": "cd82ba09c8e92730"
+     "seal": "3f80083047e37e64"
     },
     {
      "day": "2026-12-24",
@@ -35989,11 +36536,10 @@
      "kind": "start",
      "version": "2026-12-03",
      "parts": {
-      "sections/freeAndBeta/content/2": "756620463045 6520184f7a8d",
       "sections/plans/subsections/paid/content/0": "0a0f36b06465 a6392ebc356a",
       "sections/plans/subsections/paid/title": "abda071237a9 8e90cace38f1"
      },
-     "seal": "9c509e862b568f64"
+     "seal": "00b70091f849977f"
     },
     {
      "day": "2026-12-24",
@@ -36095,9 +36641,7 @@
       "sections/freeAndBeta/content/1": "379d7417c009 d0aacdb7e758",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 28df47957996",
       "sections/freeAndBeta/title": "92a32f95e016 7969860b658a",
-      "sections/general/items/1": "b993cb25e6fa e1630c18bb77",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca c1156fc5493d",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 3291f138f9d3",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 6afe01faa3c8",
       "sections/limitationOfLiability/subsections/limit/content/0": "20e3aa6c2e2b bedb9c8ff881",
       "sections/limitationOfLiability/subsections/lossOfData/content/0": "bc71cd41180c d7c8cdf6e70c",
@@ -36127,7 +36671,7 @@
       "sections/warranties/content/3": "932a30ba3f80 9677d8859a61",
       "sections/warranties/content/4": "5b7c8e255bbb 27955eece841"
      },
-     "seal": "9c80c4648967032e"
+     "seal": "39ca9f3790ab1409"
     },
     {
      "day": "2026-12-25",
@@ -36220,6 +36764,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 11c379ca8a83"
      },
      "seal": "c99eab5d8cc9ad31"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 598075a59232",
+      "sections/consumers/content/5": "9c813488205f 392ff4220ae3",
+      "sections/freeAndBeta/content/2": "12b515a04066 b90d05b2020a",
+      "sections/general/items/1": "17015df759ef 522b54ad81e9",
+      "sections/general/items/5": "344c9c2602d3 ea9f374d8768",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 c8adb13036f6"
+     },
+     "seal": "fe8275b53320b615"
     }
    ],
    "el": [
@@ -36249,12 +36808,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 f18a09913bd5",
       "sections/confidentiality/content/1": "14d1f5af365f 43d930260d5e",
       "sections/confidentiality/title": "cebba81b223b 055b3b104fda",
-      "sections/consumers/content/0": "8a13cd18fafd 1014223b0a82",
       "sections/consumers/content/1": "932cbe0b95a6 c9045b84f7a0",
       "sections/consumers/content/2": "cf323e1381f7 8261a9e09e0b",
       "sections/consumers/content/3": "c35774680ce6 90fe27ffaeb5",
       "sections/consumers/content/4": "a0d8e46e138b d3ddb42c32cd",
-      "sections/consumers/content/5": "197e405dd823 1494426b4d19",
       "sections/consumers/content/6": "3a0810d755c7 361017eb37c0",
       "sections/consumers/content/7": "2d102edae5c0 7fd227b878d6",
       "sections/consumers/content/8": "aaa5f7149429 2f5e3e5eb2cf",
@@ -36357,15 +36914,12 @@
       "sections/fees/title": "c3d278e8d719 91a1692877d5",
       "sections/freeAndBeta/content/0": "acf145650023 d1d13a1110d1",
       "sections/freeAndBeta/content/1": "379d7417c009 f8cf6952e569",
-      "sections/freeAndBeta/content/2": "756620463045 c9004a3451e6",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 961c368007c0",
       "sections/freeAndBeta/title": "92a32f95e016 a76610662008",
       "sections/general/items/0": "d6f574a7b2fd 717f514890ab",
-      "sections/general/items/1": "b993cb25e6fa 9deb38a997f5",
       "sections/general/items/2": "796af441b09f fca528103f3b",
       "sections/general/items/3": "c69302515f21 85f70a89c300",
       "sections/general/items/4": "3edea2b2f08a 787b16ee9a83",
-      "sections/general/items/5": "27b1c6931d09 8ad62d1bc267",
       "sections/general/items/6": "7060bd803a80 ef4cb3892f36",
       "sections/general/title": "ffd151d888d2 51b31da4e29a",
       "sections/governingLaw/content/0": "fa6b6320b038 b211fcdf043e",
@@ -36385,7 +36939,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 772cd0245bfa",
       "sections/intellectualProperty/title": "56efbe01ba7f caa7c0b4a732",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 91ae15cb6e83",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 2e5d9ed796a2",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 69c22be08323",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 541cbf6facef",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a e2171b1d415d",
@@ -36524,7 +37077,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c b201982461be",
       "sections/withdrawal/title": "300ace8ed47a 69c9f7048860"
      },
-     "seal": "8e66c157619d44e6"
+     "seal": "ab99ba795952ba38"
     },
     {
      "day": "2026-12-25",
@@ -36598,6 +37151,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 9e81cc577ae1"
      },
      "seal": "24a0015ba74506ca"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 64a70d48eae7",
+      "sections/consumers/content/5": "9c813488205f 902b40737f08",
+      "sections/freeAndBeta/content/2": "12b515a04066 0529e638ba64",
+      "sections/general/items/1": "17015df759ef bc00b5e6b9a1",
+      "sections/general/items/5": "344c9c2602d3 5ddaeb0011d0",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 e6c2f26cbef3"
+     },
+     "seal": "6d9efd7c361e002c"
     }
    ],
    "es": [
@@ -36705,7 +37273,6 @@
       "sections/general/items/2": "796af441b09f a1f91c4fe615",
       "sections/general/items/3": "c69302515f21 48c9d68dc3cd",
       "sections/general/items/4": "3edea2b2f08a ecf20067017d",
-      "sections/general/items/5": "27b1c6931d09 14843a684b1c",
       "sections/general/items/6": "7060bd803a80 38bad07ac03a",
       "sections/general/title": "ffd151d888d2 9f745c2b237d",
       "sections/governingLaw/title": "7efa0f6a1b1c bcb73e8d4d75",
@@ -36774,7 +37341,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f 9a23a2f40cdd",
       "sections/warranties/title": "18b4485f45de ba93704e090e"
      },
-     "seal": "4956bb3770d1a324"
+     "seal": "300b1c278fcfc86e"
     },
     {
      "day": "2026-12-24",
@@ -36783,10 +37350,8 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 fadeedd8506b",
-      "sections/consumers/content/0": "8a13cd18fafd b2f0ac7b3f6b",
       "sections/consumers/content/2": "cf323e1381f7 e26bc57e90a6",
       "sections/consumers/content/4": "a0d8e46e138b a94e20a0af5a",
-      "sections/consumers/content/5": "197e405dd823 d51d2a8fe7eb",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff 9bb74cafcf6d",
       "sections/customerData/content/10": "ab2cf10af190 2554e7da3b38",
@@ -36871,7 +37436,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 6cb703b3a71d",
       "sections/withdrawal/title": "300ace8ed47a a9f63a6968b6"
      },
-     "seal": "d75a15d5581912a3"
+     "seal": "b5b67a71c0c5bf97"
     },
     {
      "day": "2026-12-24",
@@ -36904,11 +37469,10 @@
      "kind": "start",
      "version": "2026-12-03",
      "parts": {
-      "sections/freeAndBeta/content/2": "756620463045 2afa8af2b88e",
       "sections/plans/subsections/paid/content/0": "0a0f36b06465 4093a6ccd2be",
       "sections/plans/subsections/paid/title": "abda071237a9 ba98e0617d10"
      },
-     "seal": "4c310c0be3aed7d8"
+     "seal": "b7d7d09dc4ef0ccf"
     },
     {
      "day": "2026-12-24",
@@ -37010,9 +37574,7 @@
       "sections/fees/subsections/refunds/content/0": "1bf25c3e857f 98a18e4cbc09",
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a 9d48097d428a",
       "sections/freeAndBeta/content/1": "379d7417c009 71f054a81064",
-      "sections/general/items/1": "b993cb25e6fa 419e54b713fe",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 99edd2a275d8",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 6308e7034cee",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b eae7a532c636",
       "sections/limitationOfLiability/subsections/limit/content/0": "20e3aa6c2e2b b3128b9633b2",
       "sections/plans/subsections/community/content/2": "46bf02f2c22f 3aefd94c4caa",
@@ -37041,7 +37603,7 @@
       "sections/termination/items/4": "969fa9fa3e01 e39589908ed7",
       "sections/warranties/content/4": "5b7c8e255bbb 6ad24dabe6db"
      },
-     "seal": "3d286b8b61c43510"
+     "seal": "f7c3a8a0afc2cafd"
     },
     {
      "day": "2026-12-25",
@@ -37116,6 +37678,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 48415f24cd04"
      },
      "seal": "d4ae16f54c3163f2"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 9ee8fbe871d9",
+      "sections/consumers/content/5": "9c813488205f f5a87a33cbbe",
+      "sections/freeAndBeta/content/2": "12b515a04066 d33cd394f19d",
+      "sections/general/items/1": "17015df759ef 31d48f34e404",
+      "sections/general/items/5": "344c9c2602d3 a519ed7682ed",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 9bdfa594293e"
+     },
+     "seal": "f5bdc7cbc9666d22"
     }
    ],
    "et": [
@@ -37226,7 +37803,6 @@
       "sections/general/items/2": "796af441b09f b1696543e7ee",
       "sections/general/items/3": "c69302515f21 5f7291046b1a",
       "sections/general/items/4": "3edea2b2f08a e7a4cafc58c2",
-      "sections/general/items/5": "27b1c6931d09 a248d6878d58",
       "sections/general/items/6": "7060bd803a80 3f89904cedc7",
       "sections/general/title": "ffd151d888d2 a78e4b03f654",
       "sections/governingLaw/title": "7efa0f6a1b1c 13ee01ac31f5",
@@ -37295,7 +37871,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f 0a5b879298d6",
       "sections/warranties/title": "18b4485f45de b088dbf8c626"
      },
-     "seal": "eaf6e35cbf6f3880"
+     "seal": "5e06dfd900d62df5"
     },
     {
      "day": "2026-12-24",
@@ -37304,10 +37880,8 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 59986af2b9df",
-      "sections/consumers/content/0": "8a13cd18fafd 78d860334463",
       "sections/consumers/content/2": "cf323e1381f7 047fca7d7993",
       "sections/consumers/content/4": "a0d8e46e138b f8c580905c98",
-      "sections/consumers/content/5": "197e405dd823 d48f84376998",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff 9ba6dd1dd163",
       "sections/customerData/content/10": "ab2cf10af190 6b5df4f9e1bb",
@@ -37393,7 +37967,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 15f85bf572a9",
       "sections/withdrawal/title": "300ace8ed47a 209772cf1388"
      },
-     "seal": "db16ab84f3299043"
+     "seal": "ee6c4987f1d5889b"
     },
     {
      "day": "2026-12-24",
@@ -37410,16 +37984,6 @@
       "sections/serviceDescription/items/1": "d4c066a61ce0 5b55d32df70f"
      },
      "seal": "50cf214262abb641"
-    },
-    {
-     "day": "2026-12-24",
-     "reader": "Claude Opus 5.6",
-     "kind": "start",
-     "version": "2026-12-03",
-     "parts": {
-      "sections/freeAndBeta/content/2": "756620463045 16df2f7f771f"
-     },
-     "seal": "3674016530876a45"
     },
     {
      "day": "2026-12-24",
@@ -37522,9 +38086,7 @@
       "sections/fees/subsections/refunds/content/0": "1bf25c3e857f c2958e2b7fec",
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a a78dceda6aed",
       "sections/freeAndBeta/content/1": "379d7417c009 27e1a13a5003",
-      "sections/general/items/1": "b993cb25e6fa 0f4722c658c1",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 84f828ce4457",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 6fd5365bc332",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 3770e18d4c4d",
       "sections/limitationOfLiability/subsections/limit/content/0": "20e3aa6c2e2b 2282012a347c",
       "sections/plans/subsections/community/content/2": "46bf02f2c22f 65b5a7ee17ce",
@@ -37551,7 +38113,7 @@
       "sections/termination/items/4": "969fa9fa3e01 87285a541b0e",
       "sections/warranties/content/4": "5b7c8e255bbb 2ce9dad5ac06"
      },
-     "seal": "481ddd3752c3b93a"
+     "seal": "5c5e0ca40b0bbbe8"
     },
     {
      "day": "2026-12-25",
@@ -37644,6 +38206,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 48cb05023267"
      },
      "seal": "73f1af899027103f"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 54b3c41bbf70",
+      "sections/consumers/content/5": "9c813488205f 4d1570d5e6ef",
+      "sections/freeAndBeta/content/2": "12b515a04066 544415896d82",
+      "sections/general/items/1": "17015df759ef 6569045a0c9d",
+      "sections/general/items/5": "344c9c2602d3 373f0cc9450c",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 13fb6b16e84b"
+     },
+     "seal": "e3d3e7e6f7ceb3f0"
     }
    ],
    "fi": [
@@ -37673,12 +38250,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 71cf15e4deee",
       "sections/confidentiality/content/1": "14d1f5af365f 589b69a2aa99",
       "sections/confidentiality/title": "cebba81b223b 6fc8979cc66f",
-      "sections/consumers/content/0": "8a13cd18fafd 17bf7e02286c",
       "sections/consumers/content/1": "932cbe0b95a6 adda466fc3b6",
       "sections/consumers/content/2": "cf323e1381f7 3475053d829a",
       "sections/consumers/content/3": "c35774680ce6 2aa662a1f0fb",
       "sections/consumers/content/4": "a0d8e46e138b 10b66299be89",
-      "sections/consumers/content/5": "197e405dd823 d90044e9a2c5",
       "sections/consumers/content/6": "3a0810d755c7 8e31033860ec",
       "sections/consumers/content/7": "2d102edae5c0 20a66b65dc1b",
       "sections/consumers/content/8": "aaa5f7149429 fce8d0a22ab9",
@@ -37781,15 +38356,12 @@
       "sections/fees/title": "c3d278e8d719 e57dadea18aa",
       "sections/freeAndBeta/content/0": "acf145650023 8170560947f8",
       "sections/freeAndBeta/content/1": "379d7417c009 97f890571825",
-      "sections/freeAndBeta/content/2": "756620463045 9ec25c873aa2",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 299a1befc0bb",
       "sections/freeAndBeta/title": "92a32f95e016 bcaed870b645",
       "sections/general/items/0": "d6f574a7b2fd cbbe91a5aa1d",
-      "sections/general/items/1": "b993cb25e6fa cb627ed6e30f",
       "sections/general/items/2": "796af441b09f e52e93bdde1a",
       "sections/general/items/3": "c69302515f21 da3b835247b4",
       "sections/general/items/4": "3edea2b2f08a 553911bf97a7",
-      "sections/general/items/5": "27b1c6931d09 de527d01c1bf",
       "sections/general/items/6": "7060bd803a80 c86a99390ddc",
       "sections/general/title": "ffd151d888d2 5dd2fc6a5c28",
       "sections/governingLaw/content/0": "fa6b6320b038 d0e9063f8dbf",
@@ -37809,7 +38381,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c b5f90bb8436b",
       "sections/intellectualProperty/title": "56efbe01ba7f 13f26fab1414",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 35b296f521f8",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 1343d701122e",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 56199c6764f4",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b ba8514357eb6",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a debb6716338c",
@@ -37948,7 +38519,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c ee69e3252dd5",
       "sections/withdrawal/title": "300ace8ed47a 93c23cd457fd"
      },
-     "seal": "93dd57d6dd3615a6"
+     "seal": "991dcec856eb4259"
     },
     {
      "day": "2026-12-25",
@@ -38013,6 +38584,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 cfb4a226083f"
      },
      "seal": "7217d2bb68c4c0d2"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 5c9284086516",
+      "sections/consumers/content/5": "9c813488205f 4246e7f8178b",
+      "sections/freeAndBeta/content/2": "12b515a04066 51025450617b",
+      "sections/general/items/1": "17015df759ef c389280ecec9",
+      "sections/general/items/5": "344c9c2602d3 7c7c21a0c3e8",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 1e87e53e1d4c"
+     },
+     "seal": "2b1375cea5776608"
     }
    ],
    "fr": [
@@ -38117,7 +38703,6 @@
       "sections/general/items/2": "796af441b09f f4664bc177a6",
       "sections/general/items/3": "c69302515f21 b57324bf090a",
       "sections/general/items/4": "3edea2b2f08a cddb60ea46b5",
-      "sections/general/items/5": "27b1c6931d09 695889e97d48",
       "sections/general/items/6": "7060bd803a80 1d225eedd671",
       "sections/general/title": "ffd151d888d2 18beb72d4a00",
       "sections/governingLaw/title": "7efa0f6a1b1c 2fcf19ee2f19",
@@ -38181,7 +38766,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f b24911e780dd",
       "sections/warranties/title": "18b4485f45de 6329b8588ec3"
      },
-     "seal": "959f3684b4835326"
+     "seal": "e1c52b148e5e07f2"
     },
     {
      "day": "2026-12-24",
@@ -38192,7 +38777,6 @@
       "sections/acceptance/content/0": "46d6de555887 dcd8faf46821",
       "sections/consumers/content/2": "cf323e1381f7 95eb6687e5a6",
       "sections/consumers/content/4": "a0d8e46e138b 9d5fafd7b9c7",
-      "sections/consumers/content/5": "197e405dd823 6efa1ff887fa",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff a844402756ec",
       "sections/customerData/content/10": "ab2cf10af190 d553c1178719",
@@ -38272,7 +38856,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 3fe6828855b9",
       "sections/withdrawal/title": "300ace8ed47a d3480e1b8f39"
      },
-     "seal": "b1c67e84a034eae9"
+     "seal": "88ab267f44fd6ded"
     },
     {
      "day": "2026-12-24",
@@ -38373,7 +38957,6 @@
      "parts": {
       "sections/acceptableUse/content/1": "d06fa3b2d494 2ba6b52de186",
       "sections/acceptance/content/3": "751c7785c4a4 6346b20e6e50",
-      "sections/consumers/content/0": "8a13cd18fafd f12aec58f972",
       "sections/consumers/content/1": "932cbe0b95a6 a06263bb1d40",
       "sections/consumers/content/3": "c35774680ce6 c6961cae224b",
       "sections/consumers/content/7": "2d102edae5c0 b2eddc588e16",
@@ -38414,12 +38997,9 @@
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a 7ce3566ed787",
       "sections/freeAndBeta/content/0": "acf145650023 d8058f0a0d2f",
       "sections/freeAndBeta/content/1": "379d7417c009 41701da8339e",
-      "sections/freeAndBeta/content/2": "756620463045 47e34e1c28e9",
-      "sections/general/items/1": "b993cb25e6fa b638bae269f3",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 084f41c3dd45",
       "sections/indemnification/subsections/byRediacc/content/2": "bbeea1f8eff9 83b634063db4",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 e231b6911347",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 82d60076df1e",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b e41e78331d45",
       "sections/limitationOfLiability/subsections/limit/content/0": "20e3aa6c2e2b cd3eedcaa9a1",
       "sections/plans/subsections/community/content/1": "5ba41dc2be32 38b54c0a9f39",
@@ -38456,7 +39036,7 @@
       "sections/warranties/content/1": "c13a1a8e93f5 70700bc222e8",
       "sections/warranties/content/4": "5b7c8e255bbb a77e40ca0707"
      },
-     "seal": "1de2516859803c5d"
+     "seal": "ed157d4e71e98f40"
     },
     {
      "day": "2026-12-25",
@@ -38532,6 +39112,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 bd8abed44f16"
      },
      "seal": "9367edb409b1981e"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc df2ad22a40f2",
+      "sections/consumers/content/5": "9c813488205f 8fa160929e2c",
+      "sections/freeAndBeta/content/2": "12b515a04066 2e7cd86590e7",
+      "sections/general/items/1": "17015df759ef d5ec965da7d6",
+      "sections/general/items/5": "344c9c2602d3 c2d9931eac65",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 1fa7c3b67458"
+     },
+     "seal": "d15e09a388b3eb11"
     }
    ],
    "hr": [
@@ -38561,12 +39156,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 793835729da9",
       "sections/confidentiality/content/1": "14d1f5af365f 0a317795f423",
       "sections/confidentiality/title": "cebba81b223b 62b5c30607e3",
-      "sections/consumers/content/0": "8a13cd18fafd eeb53b56f04a",
       "sections/consumers/content/1": "932cbe0b95a6 245d8c7a8bd1",
       "sections/consumers/content/2": "cf323e1381f7 117ce5cd75a4",
       "sections/consumers/content/3": "c35774680ce6 408099fc16e3",
       "sections/consumers/content/4": "a0d8e46e138b 08764ff85f41",
-      "sections/consumers/content/5": "197e405dd823 3ceb6135b0da",
       "sections/consumers/content/6": "3a0810d755c7 99454cf29d02",
       "sections/consumers/content/7": "2d102edae5c0 70a3687658f7",
       "sections/consumers/content/8": "aaa5f7149429 ab742868b6d0",
@@ -38669,15 +39262,12 @@
       "sections/fees/title": "c3d278e8d719 5a9e5d6c0019",
       "sections/freeAndBeta/content/0": "acf145650023 785d67c20c87",
       "sections/freeAndBeta/content/1": "379d7417c009 9e5272f09cb6",
-      "sections/freeAndBeta/content/2": "756620463045 53c5ced3643f",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 1f7b74a51744",
       "sections/freeAndBeta/title": "92a32f95e016 1f2435faf9ad",
       "sections/general/items/0": "d6f574a7b2fd c9a1326ef288",
-      "sections/general/items/1": "b993cb25e6fa 2423c155c589",
       "sections/general/items/2": "796af441b09f bad250357102",
       "sections/general/items/3": "c69302515f21 baf4cd43d958",
       "sections/general/items/4": "3edea2b2f08a 18662ffbc5c7",
-      "sections/general/items/5": "27b1c6931d09 bc4b7bb003ad",
       "sections/general/items/6": "7060bd803a80 789a464df1d2",
       "sections/general/title": "ffd151d888d2 4608a8a6cde6",
       "sections/governingLaw/content/0": "fa6b6320b038 ec611379dd9d",
@@ -38697,7 +39287,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c b6f57d0bf082",
       "sections/intellectualProperty/title": "56efbe01ba7f 4301c24c193b",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 0e2309d7a5c8",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 0f739fba9804",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 e0a0f7b0d7dc",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b add4582adfee",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 53ddf5780b96",
@@ -38836,7 +39425,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 43b90fc9bb24",
       "sections/withdrawal/title": "300ace8ed47a a3871fe2bb9a"
      },
-     "seal": "623c88ad08d6fafa"
+     "seal": "5df8093c4341d8e3"
     },
     {
      "day": "2026-12-25",
@@ -38910,6 +39499,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 9af72deb096b"
      },
      "seal": "324bd2bfcef5852a"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 895522ec2b41",
+      "sections/consumers/content/5": "9c813488205f 40645cb166b1",
+      "sections/freeAndBeta/content/2": "12b515a04066 04d4fe1a6c88",
+      "sections/general/items/1": "17015df759ef f2cdba0d253f",
+      "sections/general/items/5": "344c9c2602d3 61a31a375c67",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 82f6b392fe9c"
+     },
+     "seal": "5713f0d5773d5b01"
     }
    ],
    "hu": [
@@ -38939,12 +39543,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 eaf0955af517",
       "sections/confidentiality/content/1": "14d1f5af365f 7c986c8ab657",
       "sections/confidentiality/title": "cebba81b223b 87d0571ab0a2",
-      "sections/consumers/content/0": "8a13cd18fafd b1cda2450b7b",
       "sections/consumers/content/1": "932cbe0b95a6 fb43bfe0d7d0",
       "sections/consumers/content/2": "cf323e1381f7 d66662e1ba60",
       "sections/consumers/content/3": "c35774680ce6 aba8d9d6f6f9",
       "sections/consumers/content/4": "a0d8e46e138b 061d2b8a2433",
-      "sections/consumers/content/5": "197e405dd823 5d87e614fcd3",
       "sections/consumers/content/6": "3a0810d755c7 f1d0160ad340",
       "sections/consumers/content/7": "2d102edae5c0 5c538c381aa5",
       "sections/consumers/content/8": "aaa5f7149429 a3d2d95c4b7f",
@@ -39047,15 +39649,12 @@
       "sections/fees/title": "c3d278e8d719 af3c54106c79",
       "sections/freeAndBeta/content/0": "acf145650023 e6cf3ff9ed2d",
       "sections/freeAndBeta/content/1": "379d7417c009 d2abd2c25251",
-      "sections/freeAndBeta/content/2": "756620463045 f3bbdd953738",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 03b58e280588",
       "sections/freeAndBeta/title": "92a32f95e016 91ac0c4e1f47",
       "sections/general/items/0": "d6f574a7b2fd b8535d485a3f",
-      "sections/general/items/1": "b993cb25e6fa 975ffc24f31c",
       "sections/general/items/2": "796af441b09f b88ff6ff130b",
       "sections/general/items/3": "c69302515f21 07b692b04d66",
       "sections/general/items/4": "3edea2b2f08a 9a207eee78ef",
-      "sections/general/items/5": "27b1c6931d09 e9c6637bc827",
       "sections/general/items/6": "7060bd803a80 2a46ee63c929",
       "sections/general/title": "ffd151d888d2 a5e59285f92e",
       "sections/governingLaw/content/0": "fa6b6320b038 ad7c9ce4b144",
@@ -39075,7 +39674,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 432ddd3d12e5",
       "sections/intellectualProperty/title": "56efbe01ba7f 3acf4eaaae3e",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 b053940eb28e",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 6c44a8f781b8",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 422f639be110",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 6f8f91089eaf",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 0606e3d4ce37",
@@ -39214,7 +39812,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 84094859b41a",
       "sections/withdrawal/title": "300ace8ed47a 64878f13464c"
      },
-     "seal": "c910052546af2db6"
+     "seal": "1030f5403d8d4d59"
     },
     {
      "day": "2026-12-25",
@@ -39288,6 +39886,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 92579d6516da"
      },
      "seal": "293ec0aa1e646ac1"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 76c31bec4c21",
+      "sections/consumers/content/5": "9c813488205f 564d60ff0f66",
+      "sections/freeAndBeta/content/2": "12b515a04066 19e7ceec4ba8",
+      "sections/general/items/1": "17015df759ef 0c02ece40c1b",
+      "sections/general/items/5": "344c9c2602d3 1eb264cb82aa",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 3be23a933d59"
+     },
+     "seal": "bf0b14b8797abed4"
     }
    ],
    "id": [
@@ -39317,12 +39930,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 b0c79de42bf0",
       "sections/confidentiality/content/1": "14d1f5af365f 15f8d28cf64e",
       "sections/confidentiality/title": "cebba81b223b b563d4b4f1c1",
-      "sections/consumers/content/0": "8a13cd18fafd b696f0bbb17b",
       "sections/consumers/content/1": "932cbe0b95a6 a08828c7599c",
       "sections/consumers/content/2": "cf323e1381f7 a673c181bee6",
       "sections/consumers/content/3": "c35774680ce6 812bd0ea1986",
       "sections/consumers/content/4": "a0d8e46e138b 2de58dac2258",
-      "sections/consumers/content/5": "197e405dd823 b6bb3226ab85",
       "sections/consumers/content/6": "3a0810d755c7 cf4f7bfe5e25",
       "sections/consumers/content/7": "2d102edae5c0 b27679d0428d",
       "sections/consumers/content/8": "aaa5f7149429 47203c9c8d6d",
@@ -39425,15 +40036,12 @@
       "sections/fees/title": "c3d278e8d719 ec209c5b9077",
       "sections/freeAndBeta/content/0": "acf145650023 3604b08e3fa9",
       "sections/freeAndBeta/content/1": "379d7417c009 4222a7246c76",
-      "sections/freeAndBeta/content/2": "756620463045 c8e55eb73393",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c ab4e09234589",
       "sections/freeAndBeta/title": "92a32f95e016 1911b88aaad5",
       "sections/general/items/0": "d6f574a7b2fd 6989aba13fec",
-      "sections/general/items/1": "b993cb25e6fa f4fc5fc1b742",
       "sections/general/items/2": "796af441b09f c4efda095110",
       "sections/general/items/3": "c69302515f21 bf8fb8e3a7eb",
       "sections/general/items/4": "3edea2b2f08a 8fe20dc2b0fa",
-      "sections/general/items/5": "27b1c6931d09 d1c8dc41c8a0",
       "sections/general/items/6": "7060bd803a80 6ec2fb39aef6",
       "sections/general/title": "ffd151d888d2 0e8da09cfab9",
       "sections/governingLaw/content/0": "fa6b6320b038 af0d3d650f28",
@@ -39453,7 +40061,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 0866c098191f",
       "sections/intellectualProperty/title": "56efbe01ba7f feff12059107",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 9b7e061febe9",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 86bd0d89f528",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 60b837d8846e",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 45b8712fb9af",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a f7bc0ad47f0e",
@@ -39592,7 +40199,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 071d3bbb3716",
       "sections/withdrawal/title": "300ace8ed47a 8daacf8184cd"
      },
-     "seal": "04db4117d67e3fad"
+     "seal": "82c44837ceafaff6"
     },
     {
      "day": "2026-12-25",
@@ -39666,6 +40273,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 7a7b2983ee9a"
      },
      "seal": "4a653b41d24f6dcf"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 4570a71372e7",
+      "sections/consumers/content/5": "9c813488205f bc46982d56c4",
+      "sections/freeAndBeta/content/2": "12b515a04066 8f70843ef036",
+      "sections/general/items/1": "17015df759ef 1068cb83711c",
+      "sections/general/items/5": "344c9c2602d3 dced04486572",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 0aeb7137bd6f"
+     },
+     "seal": "e2ccccd0281973ed"
     }
    ],
    "it": [
@@ -39775,7 +40397,6 @@
       "sections/general/items/2": "796af441b09f 89b84420881d",
       "sections/general/items/3": "c69302515f21 27889f8e6b07",
       "sections/general/items/4": "3edea2b2f08a 1b01d8bf8219",
-      "sections/general/items/5": "27b1c6931d09 235653c6f447",
       "sections/general/items/6": "7060bd803a80 fa1f8af6642c",
       "sections/general/title": "ffd151d888d2 2d0039b46b96",
       "sections/governingLaw/title": "7efa0f6a1b1c 492f9b5c53f4",
@@ -39843,7 +40464,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f 0d1a9b9e5744",
       "sections/warranties/title": "18b4485f45de 3ef1f7ac8311"
      },
-     "seal": "860516533ef2845f"
+     "seal": "814dc6ba894b6d0a"
     },
     {
      "day": "2026-12-24",
@@ -39852,10 +40473,8 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 d900f44b5af1",
-      "sections/consumers/content/0": "8a13cd18fafd 712f893ca8dd",
       "sections/consumers/content/2": "cf323e1381f7 cd276591c252",
       "sections/consumers/content/4": "a0d8e46e138b d07ebf7877ce",
-      "sections/consumers/content/5": "197e405dd823 d22061e3f2ef",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff 86c1ab91b856",
       "sections/customerData/content/10": "ab2cf10af190 405707fbe9ab",
@@ -39942,7 +40561,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 78cf3c044191",
       "sections/withdrawal/title": "300ace8ed47a 6ee19cfd6cdf"
      },
-     "seal": "dd28dedcca51aea3"
+     "seal": "b7ec40cd829ff0d8"
     },
     {
      "day": "2026-12-24",
@@ -39964,11 +40583,10 @@
      "kind": "start",
      "version": "2026-12-03",
      "parts": {
-      "sections/freeAndBeta/content/2": "756620463045 03f342c555ad",
       "sections/plans/subsections/paid/content/0": "0a0f36b06465 b28301dd0a8b",
       "sections/plans/subsections/paid/title": "abda071237a9 ad5ffa8da87a"
      },
-     "seal": "d0abba33dac02755"
+     "seal": "3eec04e13f564391"
     },
     {
      "day": "2026-12-24",
@@ -40073,9 +40691,7 @@
       "sections/fees/subsections/refunds/content/0": "1bf25c3e857f 7cb76580681b",
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a 950a417bce81",
       "sections/freeAndBeta/content/1": "379d7417c009 9f52d6059369",
-      "sections/general/items/1": "b993cb25e6fa 776fca6eaace",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca fb392417704f",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 22d04597265c",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b cea2f086e961",
       "sections/limitationOfLiability/subsections/limit/content/0": "20e3aa6c2e2b 68b315b904d5",
       "sections/plans/subsections/community/content/2": "46bf02f2c22f 7cdd57ca8328",
@@ -40104,7 +40720,7 @@
       "sections/termination/items/4": "969fa9fa3e01 92a7e7f4a882",
       "sections/warranties/content/4": "5b7c8e255bbb 78b8921910e2"
      },
-     "seal": "15c3491f9e4b5215"
+     "seal": "eddb1cd3519182f9"
     },
     {
      "day": "2026-12-25",
@@ -40167,6 +40783,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 1407cb3c1fbd"
      },
      "seal": "e4f79904d15c7ecd"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 0263b5f943b5",
+      "sections/consumers/content/5": "9c813488205f 14294f0c6103",
+      "sections/freeAndBeta/content/2": "12b515a04066 e799ee716f99",
+      "sections/general/items/1": "17015df759ef f209cd278417",
+      "sections/general/items/5": "344c9c2602d3 e1026daf0b89",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 a0eba84e14f4"
+     },
+     "seal": "7d13362a22566a43"
     }
    ],
    "ja": [
@@ -40275,7 +40906,6 @@
       "sections/general/items/2": "796af441b09f 3de8fae7f73a",
       "sections/general/items/3": "c69302515f21 2cebdf188499",
       "sections/general/items/4": "3edea2b2f08a 82f2e0ca5b7f",
-      "sections/general/items/5": "27b1c6931d09 4683428338aa",
       "sections/general/items/6": "7060bd803a80 be4fb9e516b1",
       "sections/general/title": "ffd151d888d2 a45d1911d271",
       "sections/governingLaw/title": "7efa0f6a1b1c 9ce0673b5f51",
@@ -40341,7 +40971,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f 8588ae8491ac",
       "sections/warranties/title": "18b4485f45de a6347a0c06d1"
      },
-     "seal": "583a098f2388e7a4"
+     "seal": "6058d00e299cc5e3"
     },
     {
      "day": "2026-12-24",
@@ -40350,7 +40980,6 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 ab392349afe2",
-      "sections/consumers/content/0": "8a13cd18fafd e690b2191213",
       "sections/consumers/content/2": "cf323e1381f7 14ed58f4e6cb",
       "sections/consumers/content/4": "a0d8e46e138b b8f82a742b97",
       "sections/consumers/content/6": "3a0810d755c7 1d11021e9416",
@@ -40431,7 +41060,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 8295d1521050",
       "sections/withdrawal/title": "300ace8ed47a 6722a55e6ec2"
      },
-     "seal": "51a1df7b3ec099ad"
+     "seal": "d30c28fbc558db89"
     },
     {
      "day": "2026-12-24",
@@ -40499,10 +41128,9 @@
       "sections/exportControl/content/1": "e5d305ee5944 ee0556572dc2",
       "sections/exportControl/content/2": "7db94a232dec 5fc022b998d0",
       "sections/exportControl/content/3": "0e565b456d14 ebdb4552a597",
-      "sections/freeAndBeta/content/2": "756620463045 8cb521f40a4b",
       "sections/serviceDescription/content/0": "d61ba49cd18c daab99b87513"
      },
-     "seal": "42644392f6da0ada"
+     "seal": "270697bd624cd1c6"
     },
     {
      "day": "2026-12-25",
@@ -40536,7 +41164,6 @@
       "sections/acceptance/content/3": "751c7785c4a4 fb1193972a81",
       "sections/consumers/content/1": "932cbe0b95a6 a57b4cf37b73",
       "sections/consumers/content/3": "c35774680ce6 0f9eca36f633",
-      "sections/consumers/content/5": "197e405dd823 f62592a04825",
       "sections/consumers/content/7": "2d102edae5c0 88e3c77c0014",
       "sections/consumers/content/8": "aaa5f7149429 11736084c1af",
       "sections/consumers/content/9": "d4b862100db0 cbbfa38bed2c",
@@ -40578,11 +41205,9 @@
       "sections/fees/subsections/refunds/content/0": "1bf25c3e857f 66bcfb8266a7",
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a 288786c0d707",
       "sections/freeAndBeta/content/1": "379d7417c009 34cdea937306",
-      "sections/general/items/1": "b993cb25e6fa 9dd338ffa01a",
       "sections/governingLaw/content/0": "fa6b6320b038 5648438db211",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca f28c6b76f8ac",
       "sections/indemnification/subsections/byRediacc/content/0": "de64f68b9b8f b5b14df27fcf",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 a194fb839242",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 91e09118375e",
       "sections/limitationOfLiability/subsections/limit/content/0": "20e3aa6c2e2b 08c6fa999020",
       "sections/plans/subsections/community/content/2": "46bf02f2c22f ddb796159f22",
@@ -40613,7 +41238,7 @@
       "sections/usArbitration/subsections/severability/content/0": "cce69df09e93 54c0ba353feb",
       "sections/warranties/content/4": "5b7c8e255bbb 34174c74458f"
      },
-     "seal": "583130f2247e8025"
+     "seal": "e404c7d1576b8bfe"
     },
     {
      "day": "2026-12-25",
@@ -40686,6 +41311,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 e09e9ba6d687"
      },
      "seal": "d6e9d1abe6de194a"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 69b8150d7e33",
+      "sections/consumers/content/5": "9c813488205f 6331fd9e77c4",
+      "sections/freeAndBeta/content/2": "12b515a04066 c9c11e597376",
+      "sections/general/items/1": "17015df759ef 4d47b876e700",
+      "sections/general/items/5": "344c9c2602d3 34b6379ca3ed",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 63c1a095535f"
+     },
+     "seal": "8a26a187f1033888"
     }
    ],
    "ko": [
@@ -40795,7 +41435,6 @@
       "sections/general/items/2": "796af441b09f 86d6e135ff67",
       "sections/general/items/3": "c69302515f21 41a955e6cd6a",
       "sections/general/items/4": "3edea2b2f08a b39c8d5ca508",
-      "sections/general/items/5": "27b1c6931d09 07b756ba241b",
       "sections/general/items/6": "7060bd803a80 2666a291fc3c",
       "sections/general/title": "ffd151d888d2 0617ac92e0b1",
       "sections/governingLaw/title": "7efa0f6a1b1c a2bb03fcafc0",
@@ -40864,7 +41503,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f b9e0ff5af99c",
       "sections/warranties/title": "18b4485f45de 807d19380025"
      },
-     "seal": "114601b0c9db6760"
+     "seal": "73826167769dcc40"
     },
     {
      "day": "2026-12-24",
@@ -40873,10 +41512,8 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 bfa17aade250",
-      "sections/consumers/content/0": "8a13cd18fafd 73509ad65e4a",
       "sections/consumers/content/2": "cf323e1381f7 5f0e413c857f",
       "sections/consumers/content/4": "a0d8e46e138b 2cedf1933d47",
-      "sections/consumers/content/5": "197e405dd823 2aceba451716",
       "sections/consumers/content/6": "3a0810d755c7 0ba2e0ca5c34",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff b335b7222120",
@@ -40964,7 +41601,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 7d1f7939c71f",
       "sections/withdrawal/title": "300ace8ed47a bcf91ac2a670"
      },
-     "seal": "86f07c86d6605029"
+     "seal": "ed5ac44a09a432a3"
     },
     {
      "day": "2026-12-24",
@@ -40986,11 +41623,10 @@
      "kind": "start",
      "version": "2026-12-03",
      "parts": {
-      "sections/freeAndBeta/content/2": "756620463045 37444e764185",
       "sections/plans/subsections/paid/content/0": "0a0f36b06465 8b93e6925783",
       "sections/plans/subsections/paid/title": "abda071237a9 8a2db2ae13a4"
      },
-     "seal": "10302df5f0256203"
+     "seal": "53f80202f04f6a61"
     },
     {
      "day": "2026-12-24",
@@ -41104,9 +41740,7 @@
       "sections/fees/subsections/refunds/content/0": "1bf25c3e857f 04f95edd5694",
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a 5887dc85ae37",
       "sections/freeAndBeta/content/1": "379d7417c009 a5e29d860547",
-      "sections/general/items/1": "b993cb25e6fa 1e1e42d55502",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 5a790a87f1e6",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 d3c73eb08552",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b ca09bc5655de",
       "sections/limitationOfLiability/subsections/limit/content/0": "20e3aa6c2e2b 1726445bd78b",
       "sections/plans/subsections/community/content/2": "46bf02f2c22f 67350e264a6c",
@@ -41133,7 +41767,7 @@
       "sections/termination/items/4": "969fa9fa3e01 bad71671a6d8",
       "sections/warranties/content/4": "5b7c8e255bbb 270b6fe73715"
      },
-     "seal": "c3215d3cc3a61ef5"
+     "seal": "95dd576c0e823100"
     },
     {
      "day": "2026-12-25",
@@ -41206,6 +41840,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 fd90e53d1eb0"
      },
      "seal": "2c36533fa01eada6"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 25ab8a5a251f",
+      "sections/consumers/content/5": "9c813488205f 17c5caceed92",
+      "sections/freeAndBeta/content/2": "12b515a04066 02ded81f9def",
+      "sections/general/items/1": "17015df759ef 76ccc5d83ae2",
+      "sections/general/items/5": "344c9c2602d3 78cb6a4421b2",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 e9c298d7f8fe"
+     },
+     "seal": "639f851b4558965d"
     }
    ],
    "lt": [
@@ -41235,12 +41884,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 adf082a3bd04",
       "sections/confidentiality/content/1": "14d1f5af365f bf3780a8dfd2",
       "sections/confidentiality/title": "cebba81b223b f36c016e4701",
-      "sections/consumers/content/0": "8a13cd18fafd 8237a83000f0",
       "sections/consumers/content/1": "932cbe0b95a6 efb42dda38ab",
       "sections/consumers/content/2": "cf323e1381f7 bac74d6064d1",
       "sections/consumers/content/3": "c35774680ce6 254af24d9ffc",
       "sections/consumers/content/4": "a0d8e46e138b 136c17800cdf",
-      "sections/consumers/content/5": "197e405dd823 ff6f97bc1a37",
       "sections/consumers/content/6": "3a0810d755c7 f49df3de7251",
       "sections/consumers/content/7": "2d102edae5c0 3edc01b289c1",
       "sections/consumers/content/8": "aaa5f7149429 eba7aa310fd5",
@@ -41343,15 +41990,12 @@
       "sections/fees/title": "c3d278e8d719 041dc1b4db5b",
       "sections/freeAndBeta/content/0": "acf145650023 96a8f8500505",
       "sections/freeAndBeta/content/1": "379d7417c009 5caf87945574",
-      "sections/freeAndBeta/content/2": "756620463045 97e5d35a1306",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 4cf9a6ef56a3",
       "sections/freeAndBeta/title": "92a32f95e016 9ae46b8a3419",
       "sections/general/items/0": "d6f574a7b2fd f2740c6356f7",
-      "sections/general/items/1": "b993cb25e6fa a8fc706bee3d",
       "sections/general/items/2": "796af441b09f 511edcc07dfc",
       "sections/general/items/3": "c69302515f21 8b3394d62891",
       "sections/general/items/4": "3edea2b2f08a c92d0b98ea0e",
-      "sections/general/items/5": "27b1c6931d09 26f40121da8d",
       "sections/general/items/6": "7060bd803a80 c2697e013f1d",
       "sections/general/title": "ffd151d888d2 9d12a6a8116b",
       "sections/governingLaw/content/0": "fa6b6320b038 82b82b274252",
@@ -41371,7 +42015,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 350da94d1441",
       "sections/intellectualProperty/title": "56efbe01ba7f 541df6eeeae4",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 13ccca65c81f",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 bd9308c0b28a",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 e7ff43419eba",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b af97b4726f3d",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a f0ba152d37f5",
@@ -41510,7 +42153,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 8341036db629",
       "sections/withdrawal/title": "300ace8ed47a ace3382f1ec4"
      },
-     "seal": "6d07b4e2f6c7b500"
+     "seal": "02eb338942e52e8e"
     },
     {
      "day": "2026-12-25",
@@ -41584,6 +42227,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 795def74641f"
      },
      "seal": "26aa00297942c3c3"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc de1d7dfc354f",
+      "sections/consumers/content/5": "9c813488205f 68b9c98c5847",
+      "sections/freeAndBeta/content/2": "12b515a04066 ace22e2d87d1",
+      "sections/general/items/1": "17015df759ef 71ad76623bfe",
+      "sections/general/items/5": "344c9c2602d3 fe3c5f1b55ee",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 0af7ea4b7248"
+     },
+     "seal": "b0d44a769c51ee86"
     }
    ],
    "lv": [
@@ -41613,12 +42271,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 60f068622749",
       "sections/confidentiality/content/1": "14d1f5af365f 253e9d8a82e5",
       "sections/confidentiality/title": "cebba81b223b 532264e87b81",
-      "sections/consumers/content/0": "8a13cd18fafd cb13491384a7",
       "sections/consumers/content/1": "932cbe0b95a6 fa08cdec3753",
       "sections/consumers/content/2": "cf323e1381f7 d43f63622c77",
       "sections/consumers/content/3": "c35774680ce6 0aaee07a4ae0",
       "sections/consumers/content/4": "a0d8e46e138b 42dd6cd455d7",
-      "sections/consumers/content/5": "197e405dd823 67b84ca454d8",
       "sections/consumers/content/6": "3a0810d755c7 7c135cf7d20f",
       "sections/consumers/content/7": "2d102edae5c0 77935bceaaa3",
       "sections/consumers/content/8": "aaa5f7149429 a6447f0de1e6",
@@ -41721,15 +42377,12 @@
       "sections/fees/title": "c3d278e8d719 2616fb2a49c3",
       "sections/freeAndBeta/content/0": "acf145650023 758988dad3dc",
       "sections/freeAndBeta/content/1": "379d7417c009 3d8771de53df",
-      "sections/freeAndBeta/content/2": "756620463045 599432fa2ce3",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 5b97081b8fa8",
       "sections/freeAndBeta/title": "92a32f95e016 7f91a585dfc7",
       "sections/general/items/0": "d6f574a7b2fd eac681fb647f",
-      "sections/general/items/1": "b993cb25e6fa 9e65647b81a9",
       "sections/general/items/2": "796af441b09f ba4c5c48a89b",
       "sections/general/items/3": "c69302515f21 6bf9a92c943c",
       "sections/general/items/4": "3edea2b2f08a 50021068795f",
-      "sections/general/items/5": "27b1c6931d09 9d96b6348b13",
       "sections/general/items/6": "7060bd803a80 659f8f219ca3",
       "sections/general/title": "ffd151d888d2 0ed2dd4a48b0",
       "sections/governingLaw/content/0": "fa6b6320b038 519a8a8499b8",
@@ -41749,7 +42402,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c c772260e553b",
       "sections/intellectualProperty/title": "56efbe01ba7f e401ada81486",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 154909f86bae",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 8eb1911aca44",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 d25bcad63ca8",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b b2118c296f28",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a dc633d05f2bf",
@@ -41888,7 +42540,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 109f14757718",
       "sections/withdrawal/title": "300ace8ed47a 79241199c578"
      },
-     "seal": "40c8406171f764e8"
+     "seal": "869de5044695eb8e"
     },
     {
      "day": "2026-12-25",
@@ -41962,6 +42614,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 d2a3efc2804a"
      },
      "seal": "2d1500e763eaa3bb"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc f82576dea880",
+      "sections/consumers/content/5": "9c813488205f 68f2bc78b950",
+      "sections/freeAndBeta/content/2": "12b515a04066 e9646f271085",
+      "sections/general/items/1": "17015df759ef bb222d34c47a",
+      "sections/general/items/5": "344c9c2602d3 ad8ffbef91cd",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 840075ee9496"
+     },
+     "seal": "b16c56016224f588"
     }
    ],
    "nl": [
@@ -41991,14 +42658,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 37c4d41086cc",
       "sections/confidentiality/content/1": "14d1f5af365f 2f127eec90cf",
       "sections/confidentiality/title": "cebba81b223b 615c6c1e2ba1",
-      "sections/consumers/content/0": "8a13cd18fafd 688316180516",
       "sections/consumers/content/1": "932cbe0b95a6 c6529cd847a6",
       "sections/consumers/content/2": "cf323e1381f7 75c015387ec4",
       "sections/consumers/content/3": "c35774680ce6 07d929059419",
       "sections/consumers/content/4": "a0d8e46e138b 3560b8826227",
-      "sections/consumers/content/5": "197e405dd823 1c78a69647ad",
-      "sections/consumers/content/6": "3a0810d755c7 3c6d1d2a4ee7",
-      "sections/consumers/content/7": "2d102edae5c0 314b582e476a",
       "sections/consumers/content/8": "aaa5f7149429 543f6f361ab1",
       "sections/consumers/content/9": "d4b862100db0 cf4e7242650f",
       "sections/consumers/title": "b1e2e0daebff 31c9a57d4985",
@@ -42023,14 +42686,11 @@
       "sections/customerData/content/9": "17b14026744d 98d963556843",
       "sections/customerData/title": "3ba5e335caff a7526c95d60c",
       "sections/customerResponsibilities/content/0": "bfaa69211745 481f3a7b9239",
-      "sections/customerResponsibilities/content2/0": "9097d4da94fb 3c769ac429f5",
-      "sections/customerResponsibilities/content2/1": "68e54d53969a 5446dc2559ba",
       "sections/customerResponsibilities/content2/10": "01833b3ceb9e 07c642fb22d6",
       "sections/customerResponsibilities/content2/11": "0f57c95dc778 9bb8192f85a4",
       "sections/customerResponsibilities/content2/13": "b9f7c8d39279 436a2e91bc23",
       "sections/customerResponsibilities/content2/14": "1d87a2fb14f7 8c3e92dfdcf6",
       "sections/customerResponsibilities/content2/15": "2b3dc4045f42 dacd2cb081a0",
-      "sections/customerResponsibilities/content2/2": "88a5c7b410d3 f5a8e83093fd",
       "sections/customerResponsibilities/content2/3": "0ea8e02a6aaf b6e6075620d1",
       "sections/customerResponsibilities/content2/4": "d7115e9cc4d9 0b159c92856a",
       "sections/customerResponsibilities/content2/5": "b1f1548ece8a f7f6470b97fc",
@@ -42099,15 +42759,12 @@
       "sections/fees/title": "c3d278e8d719 7c979a7d4b48",
       "sections/freeAndBeta/content/0": "acf145650023 6f8c864aa254",
       "sections/freeAndBeta/content/1": "379d7417c009 313e88011eee",
-      "sections/freeAndBeta/content/2": "756620463045 38b763a47861",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 7adce060f3d6",
       "sections/freeAndBeta/title": "92a32f95e016 0148b4379410",
       "sections/general/items/0": "d6f574a7b2fd 3532cc320d10",
-      "sections/general/items/1": "b993cb25e6fa 62761006eef4",
       "sections/general/items/2": "796af441b09f ccce5d4e24db",
       "sections/general/items/3": "c69302515f21 e5a9040379b3",
       "sections/general/items/4": "3edea2b2f08a ddbb09011b7e",
-      "sections/general/items/5": "27b1c6931d09 3742239cfa58",
       "sections/general/items/6": "7060bd803a80 ae821b5bd581",
       "sections/general/title": "ffd151d888d2 21f6ae03f88e",
       "sections/governingLaw/content/0": "fa6b6320b038 d6f3566f5c89",
@@ -42115,7 +42772,6 @@
       "sections/governingLaw/content/2": "ef53a4a86724 6ff3a72b7e2e",
       "sections/governingLaw/content/3": "c5b6725da45c 1016a86051f6",
       "sections/governingLaw/title": "7efa0f6a1b1c b66cd8a66325",
-      "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca b21ce146cca5",
       "sections/indemnification/subsections/byCustomer/title": "18623a8252be fcd185995b92",
       "sections/indemnification/subsections/byRediacc/content/0": "de64f68b9b8f 0d6dc1f71e14",
       "sections/indemnification/subsections/byRediacc/content/1": "d8d702629399 4c9b54c8582c",
@@ -42127,11 +42783,9 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 5e7d72910865",
       "sections/intellectualProperty/title": "56efbe01ba7f 27710455d971",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 88518a713512",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 186340c71cf3",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 0a15daeeed61",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 1068b9f5cdf8",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 75cefe05fb41",
-      "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 c9e7e0cd2182",
       "sections/limitationOfLiability/subsections/excludedDamages/title": "ceb845097d14 0f1ba534fac9",
       "sections/limitationOfLiability/subsections/higherLimit/content/0": "5f2f9dd5da83 de58cf7ed0df",
       "sections/limitationOfLiability/subsections/higherLimit/title": "83da9512a4e9 f709ddf1e151",
@@ -42191,7 +42845,6 @@
       "sections/softwareLicense/subsections/installation/title": "8a04fc6207e9 73b135703245",
       "sections/softwareLicense/subsections/restrictions/content/0": "d7eb38bfbc2b 07cc33a34add",
       "sections/softwareLicense/subsections/restrictions/items/0": "72dc855b3515 cfa32e7bce8f",
-      "sections/softwareLicense/subsections/restrictions/items/1": "072331cc7bf0 d4fc40ec4316",
       "sections/softwareLicense/subsections/restrictions/items/2": "30aa40f27c8f e0aaf115f407",
       "sections/softwareLicense/subsections/restrictions/items/3": "072834491d05 ce8419917d0d",
       "sections/softwareLicense/subsections/restrictions/items/4": "6b955ff48598 b2f78bca5e3e",
@@ -42205,7 +42858,6 @@
       "sections/softwareLicense/title": "b29d57f48eae 9bd917f58de9",
       "sections/termination/content/0": "7dbc1247de29 ab858ac8b58b",
       "sections/termination/content/1": "cf7f5f3960e2 00723abd946e",
-      "sections/termination/content/2": "207a27eba5cc 695e92734eaf",
       "sections/termination/content/3": "78a73297c38d 6c58f2cd8603",
       "sections/termination/content2/0": "4bd4a8366aea 4bd5206125ee",
       "sections/termination/content2/1": "d08910ccfb90 94866f9133ea",
@@ -42266,7 +42918,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 627d197a89f0",
       "sections/withdrawal/title": "300ace8ed47a fea1b5e5702f"
      },
-     "seal": "ffdf9986dcd329d6"
+     "seal": "6baf51e35d3c547e"
     },
     {
      "day": "2026-12-25",
@@ -42327,9 +42979,9 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "sections/thirdPartyComponents/content/1": "e0e8e8db1d14 e26c5ccc06f6"
+      "sections/thirdPartyComponents/content/2": "5773f9f00ab1 809b459180f0"
      },
-     "seal": "e7d7fb790a785f1a"
+     "seal": "80dde6a8162950b4"
     },
     {
      "day": "2026-12-27",
@@ -42337,9 +42989,24 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "sections/thirdPartyComponents/content/2": "5773f9f00ab1 809b459180f0"
+      "sections/consumers/content/0": "04cd52e50acc cdc5a4eac539",
+      "sections/consumers/content/5": "9c813488205f 4bd9cdf847a9",
+      "sections/consumers/content/6": "3a0810d755c7 67eff18b9b5e",
+      "sections/consumers/content/7": "2d102edae5c0 19445256f40a",
+      "sections/customerResponsibilities/content2/0": "9097d4da94fb e2bf26f6cf35",
+      "sections/customerResponsibilities/content2/1": "68e54d53969a 35fc7d9e5641",
+      "sections/customerResponsibilities/content2/2": "88a5c7b410d3 97951d572a9a",
+      "sections/freeAndBeta/content/2": "12b515a04066 c6d473aebc2d",
+      "sections/general/items/1": "17015df759ef 89f2529d3220",
+      "sections/general/items/5": "344c9c2602d3 9c4ccb44eff8",
+      "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca d1d9f51632f2",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 76ed8d2e8f24",
+      "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 e3a92411827b",
+      "sections/softwareLicense/subsections/restrictions/items/1": "072331cc7bf0 f2c8614853d3",
+      "sections/termination/content/2": "207a27eba5cc 1170d84f01d4",
+      "sections/thirdPartyComponents/content/1": "e0e8e8db1d14 6a88dc1afb2c"
      },
-     "seal": "80dde6a8162950b4"
+     "seal": "6756aedd744d26a6"
     }
    ],
    "pl": [
@@ -42369,16 +43036,11 @@
       "sections/confidentiality/content/0": "e65f9787da73 79b172c97d27",
       "sections/confidentiality/content/1": "14d1f5af365f 04271926d806",
       "sections/confidentiality/title": "cebba81b223b f9ed3c2fb127",
-      "sections/consumers/content/0": "8a13cd18fafd c68e40ac240f",
       "sections/consumers/content/1": "932cbe0b95a6 7e1fef1ae8f8",
       "sections/consumers/content/2": "cf323e1381f7 066345841928",
       "sections/consumers/content/3": "c35774680ce6 0ec17dc2e1a9",
-      "sections/consumers/content/4": "a0d8e46e138b d7582324be39",
-      "sections/consumers/content/5": "197e405dd823 955cc78450cb",
       "sections/consumers/content/6": "3a0810d755c7 0e4ce3408060",
-      "sections/consumers/content/7": "2d102edae5c0 157176d355f8",
       "sections/consumers/content/8": "aaa5f7149429 269a022331cc",
-      "sections/consumers/content/9": "d4b862100db0 c0282cce7726",
       "sections/consumers/title": "b1e2e0daebff dab9ed294472",
       "sections/copyright/content/0": "04e0bd293e1b 6b436bc7029c",
       "sections/copyright/content2/0": "8b36fa12c56e 5fdf90b96c51",
@@ -42401,7 +43063,6 @@
       "sections/customerData/content/9": "17b14026744d f0f68c872edc",
       "sections/customerData/title": "3ba5e335caff 2d47e4f68bb2",
       "sections/customerResponsibilities/content/0": "bfaa69211745 29ce4f7a6ade",
-      "sections/customerResponsibilities/content2/0": "9097d4da94fb bf4b8d3fc27d",
       "sections/customerResponsibilities/content2/1": "68e54d53969a ea4a16069245",
       "sections/customerResponsibilities/content2/10": "01833b3ceb9e a3572e500274",
       "sections/customerResponsibilities/content2/11": "0f57c95dc778 5feb633ffc89",
@@ -42416,7 +43077,6 @@
       "sections/customerResponsibilities/content2/8": "6e832fc19f7c b237e0285f73",
       "sections/customerResponsibilities/content2/9": "349c70ea0230 95ebc6e81466",
       "sections/customerResponsibilities/items/0": "4d8bc2863892 7896554cfdd9",
-      "sections/customerResponsibilities/items/1": "5f31a961238c 3ab8fdb6d1a6",
       "sections/customerResponsibilities/items/2": "b3b853485f05 86017dd25567",
       "sections/customerResponsibilities/items/3": "886e4ccc00bb dfb7db1bd806",
       "sections/customerResponsibilities/title": "3bc71e13e063 5237fe0d5fad",
@@ -42446,15 +43106,10 @@
       "sections/eligibility/content/1": "b7c40b1d2ba9 df0e3bf9d20e",
       "sections/eligibility/content/2": "82d7cefb6956 48a5308aaaad",
       "sections/eligibility/title": "df3162514388 1279d91d72d7",
-      "sections/exportControl/content/0": "55317eb9f3d8 853054eb653e",
-      "sections/exportControl/content/2": "7db94a232dec b435b7352cf1",
       "sections/exportControl/content/3": "0e565b456d14 d470acd8da26",
       "sections/exportControl/title": "12400c85a371 cdda26ca6497",
-      "sections/fees/subsections/afterBreach/content/0": "5811a2768063 076f32d05c69",
-      "sections/fees/subsections/afterBreach/content/1": "1a5e26a3ab93 20a4cdf416ba",
       "sections/fees/subsections/afterBreach/content/2": "de3c734ed62f fdce35a6cc73",
       "sections/fees/subsections/afterBreach/title": "7edeff2b2a66 9305d3d5c917",
-      "sections/fees/subsections/autoRenewal/content/0": "47591d5282bf 5b02c2688a99",
       "sections/fees/subsections/autoRenewal/title": "e5a64646f84a b14b31933cfe",
       "sections/fees/subsections/billing/content/0": "58ccca8e8edb ac139ac035b0",
       "sections/fees/subsections/billing/content/1": "17ef1d475ade 786446c9997f",
@@ -42476,16 +43131,12 @@
       "sections/fees/subsections/taxes/title": "d171d18dac7b 56b88d484609",
       "sections/fees/title": "c3d278e8d719 df36789d43d6",
       "sections/freeAndBeta/content/0": "acf145650023 e14922c9eb54",
-      "sections/freeAndBeta/content/1": "379d7417c009 7aa853af8dd8",
-      "sections/freeAndBeta/content/2": "756620463045 27db2bd7eb47",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 827f28b28187",
       "sections/freeAndBeta/title": "92a32f95e016 1786cc7f6003",
       "sections/general/items/0": "d6f574a7b2fd 8b11a4366c73",
-      "sections/general/items/1": "b993cb25e6fa 19d25e31a058",
       "sections/general/items/2": "796af441b09f bb7e996724c6",
       "sections/general/items/3": "c69302515f21 b91fdcd27061",
       "sections/general/items/4": "3edea2b2f08a 7f67ef761e2f",
-      "sections/general/items/5": "27b1c6931d09 4ec1bdbc0844",
       "sections/general/items/6": "7060bd803a80 e5b04aafab29",
       "sections/general/title": "ffd151d888d2 be8372271c0e",
       "sections/governingLaw/content/0": "fa6b6320b038 de585b66231f",
@@ -42493,9 +43144,7 @@
       "sections/governingLaw/content/2": "ef53a4a86724 22976bf35a71",
       "sections/governingLaw/content/3": "c5b6725da45c f037c6df1343",
       "sections/governingLaw/title": "7efa0f6a1b1c 19f6cecda3bb",
-      "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 85793755a7ab",
       "sections/indemnification/subsections/byCustomer/title": "18623a8252be d31114cfcfff",
-      "sections/indemnification/subsections/byRediacc/content/0": "de64f68b9b8f 69954a65600d",
       "sections/indemnification/subsections/byRediacc/content/1": "d8d702629399 3e91abc7fcae",
       "sections/indemnification/subsections/byRediacc/content/2": "bbeea1f8eff9 1a95f923e6ea",
       "sections/indemnification/subsections/byRediacc/title": "40179f6e98d3 7a5063b64efe",
@@ -42505,11 +43154,8 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 81137d4abe76",
       "sections/intellectualProperty/title": "56efbe01ba7f 1ddd8dccc71e",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 4a7888398f7c",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 b8de890483ea",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 4b71daa7635c",
-      "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b b059d357a1ea",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a b9c5fc8c3865",
-      "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 a642e0e78729",
       "sections/limitationOfLiability/subsections/excludedDamages/title": "ceb845097d14 1354f038bb85",
       "sections/limitationOfLiability/subsections/higherLimit/content/0": "5f2f9dd5da83 43215af1ad8b",
       "sections/limitationOfLiability/subsections/higherLimit/title": "83da9512a4e9 f86cd62e10b6",
@@ -42541,7 +43187,6 @@
       "sections/plans/subsections/eligibleOrganization/title": "555194a6c7da ec6982c60d8f",
       "sections/plans/subsections/enterprise/content/0": "9ab1c981266a 157787b2925f",
       "sections/plans/subsections/enterprise/title": "eb4b5a9b14b0 eb4b5a9b14b0",
-      "sections/plans/subsections/freeLicense/content/0": "16f267bb8a50 e49e5e54c9ed",
       "sections/plans/subsections/freeLicense/title": "18e08499e587 d7198bec4817",
       "sections/plans/subsections/paid/content/0": "0a0f36b06465 79afa3052d60",
       "sections/plans/subsections/paid/title": "abda071237a9 8c309aabce5c",
@@ -42563,7 +43208,6 @@
       "sections/softwareLicense/subsections/grant/content/1": "9b964d6b9392 a930dfff9f99",
       "sections/softwareLicense/subsections/grant/content/2": "f1a460303b64 9db2a6a7be72",
       "sections/softwareLicense/subsections/grant/content/3": "0e6819dd3a9f 1cc1dd2065d3",
-      "sections/softwareLicense/subsections/grant/content/4": "2d098a97c509 f47d3862c572",
       "sections/softwareLicense/subsections/grant/title": "052030210c33 f4e33b01ebb8",
       "sections/softwareLicense/subsections/installation/content/0": "82e9167e73a2 ed7fb1ce0906",
       "sections/softwareLicense/subsections/installation/title": "8a04fc6207e9 b37b000cc770",
@@ -42577,12 +43221,10 @@
       "sections/softwareLicense/subsections/restrictions/title": "0ccfb437df2d a422dd9cd6b3",
       "sections/softwareLicense/subsections/sourceLicense/content/0": "b5cab8608088 e22c09d4a03e",
       "sections/softwareLicense/subsections/sourceLicense/title": "08f59ba16324 8f6f41afa873",
-      "sections/softwareLicense/subsections/useWithoutLicense/content/0": "282e523b1462 0cb8e4ed718c",
       "sections/softwareLicense/subsections/useWithoutLicense/content/1": "6b5dec7ac001 db2171621ff0",
       "sections/softwareLicense/subsections/useWithoutLicense/title": "8e961dc9943e 686bc7018749",
       "sections/softwareLicense/title": "b29d57f48eae 7c3e720f75c3",
       "sections/termination/content/0": "7dbc1247de29 56950073040c",
-      "sections/termination/content/1": "cf7f5f3960e2 0640ad30a5e2",
       "sections/termination/content/2": "207a27eba5cc a7f3f5d55b04",
       "sections/termination/content/3": "78a73297c38d 7220386a22d4",
       "sections/termination/content2/0": "4bd4a8366aea beccb2272c4d",
@@ -42595,12 +43237,10 @@
       "sections/termination/items/3": "079b029e5976 22557448b8a9",
       "sections/termination/items/4": "969fa9fa3e01 a39ba1403548",
       "sections/termination/title": "10d33e3eb2ec c158a9d357f3",
-      "sections/thirdPartyComponents/content/0": "42971e9aa958 2a9dd13e2fb2",
       "sections/thirdPartyComponents/content/3": "9ef183a5aa28 4c4738f6eec5",
       "sections/thirdPartyComponents/title": "a81069f4367e a4e9dd877480",
       "sections/usArbitration/content/0": "abf056d9a5d6 dd5d87d7ab88",
       "sections/usArbitration/subsections/agreement/content/0": "600676da8aea f99566c1a0fb",
-      "sections/usArbitration/subsections/agreement/content/1": "682a8c634819 df910b519671",
       "sections/usArbitration/subsections/agreement/title": "090bd15c7ec2 c6c8933e56ec",
       "sections/usArbitration/subsections/classWaiver/content/0": "5626b68d0925 2f4bca907b0f",
       "sections/usArbitration/subsections/classWaiver/title": "36f0105a5441 1ca93db7bf7e",
@@ -42617,12 +43257,8 @@
       "sections/usArbitration/subsections/smallClaims/content/0": "2cd1d8f060ae d0fba4ee98c2",
       "sections/usArbitration/subsections/smallClaims/title": "9217317fdb81 e26da7f25f69",
       "sections/usArbitration/title": "6b46266d3a52 fb74dbac24c3",
-      "sections/warranties/content/0": "834ecbe232c5 80bdade6b7f6",
       "sections/warranties/content/1": "c13a1a8e93f5 fcc391e1fe8b",
       "sections/warranties/content/2": "9ebd2bc8435f bce4f4c99bd9",
-      "sections/warranties/content/3": "932a30ba3f80 15e605141831",
-      "sections/warranties/content/4": "5b7c8e255bbb 2dab38d388fe",
-      "sections/warranties/title": "18b4485f45de c795abd982fa",
       "sections/withdrawal/content2/0": "b2eb8d6e944f f65b8361351c",
       "sections/withdrawal/content2/1": "ac7fb2081328 6ca46afc4c74",
       "sections/withdrawal/subsections/instructions/content/0": "54a60d38076d 7506cd5dc11d",
@@ -42644,7 +43280,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 5b7c1c2e320c",
       "sections/withdrawal/title": "300ace8ed47a d57411dc853d"
      },
-     "seal": "91b7614ebc3c66cc"
+     "seal": "ba21d693349a9ca0"
     },
     {
      "day": "2026-12-25",
@@ -42705,9 +43341,9 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "sections/thirdPartyComponents/content/1": "e0e8e8db1d14 825b0e8dac59"
+      "sections/thirdPartyComponents/content/2": "5773f9f00ab1 249c1020407e"
      },
-     "seal": "e3e8bf3888c84763"
+     "seal": "9d0846e4a6b6d47a"
     },
     {
      "day": "2026-12-27",
@@ -42715,9 +43351,40 @@
      "kind": "translated",
      "version": "2026-12-25",
      "parts": {
-      "sections/thirdPartyComponents/content/2": "5773f9f00ab1 249c1020407e"
+      "sections/consumers/content/0": "04cd52e50acc 325e470cc446",
+      "sections/consumers/content/4": "a0d8e46e138b fa3db1be7a35",
+      "sections/consumers/content/5": "9c813488205f 3ca838d488e8",
+      "sections/consumers/content/7": "2d102edae5c0 07bf38681641",
+      "sections/consumers/content/9": "d4b862100db0 75e8cf08a0a9",
+      "sections/customerResponsibilities/content2/0": "9097d4da94fb 131e18ce5f31",
+      "sections/customerResponsibilities/items/1": "5f31a961238c 74c3b2cfbf36",
+      "sections/exportControl/content/0": "55317eb9f3d8 c60336ca4d01",
+      "sections/exportControl/content/2": "7db94a232dec d1720946f85e",
+      "sections/fees/subsections/afterBreach/content/0": "5811a2768063 a2a62dfeb894",
+      "sections/fees/subsections/afterBreach/content/1": "1a5e26a3ab93 73dc02b77e0f",
+      "sections/fees/subsections/autoRenewal/content/0": "47591d5282bf fb60b640f40e",
+      "sections/freeAndBeta/content/1": "379d7417c009 a5f0b00610fe",
+      "sections/freeAndBeta/content/2": "12b515a04066 1eea7198d44d",
+      "sections/general/items/1": "17015df759ef 887f25462437",
+      "sections/general/items/5": "344c9c2602d3 625f3b07ab31",
+      "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 2536b4eb9238",
+      "sections/indemnification/subsections/byRediacc/content/0": "de64f68b9b8f 785f8480dda7",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 ec5def7de68d",
+      "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b f5aa20837d52",
+      "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 1b811a14892c",
+      "sections/plans/subsections/freeLicense/content/0": "16f267bb8a50 00d5dab03e79",
+      "sections/softwareLicense/subsections/grant/content/4": "2d098a97c509 5b9e8abc2f84",
+      "sections/softwareLicense/subsections/useWithoutLicense/content/0": "282e523b1462 c4f247a8b66d",
+      "sections/termination/content/1": "cf7f5f3960e2 0027955e6a58",
+      "sections/thirdPartyComponents/content/0": "42971e9aa958 c7fe9738aad1",
+      "sections/thirdPartyComponents/content/1": "e0e8e8db1d14 54476dce87cc",
+      "sections/usArbitration/subsections/agreement/content/1": "682a8c634819 2005e8458981",
+      "sections/warranties/content/0": "834ecbe232c5 4e730f8b048b",
+      "sections/warranties/content/3": "932a30ba3f80 6e2edaaa6237",
+      "sections/warranties/content/4": "5b7c8e255bbb c80de7997136",
+      "sections/warranties/title": "18b4485f45de 7f3db6596cd2"
      },
-     "seal": "9d0846e4a6b6d47a"
+     "seal": "98ccc374951495f8"
     }
    ],
    "pt": [
@@ -42826,7 +43493,6 @@
       "sections/general/items/2": "796af441b09f ddddcf2ed0f3",
       "sections/general/items/3": "c69302515f21 f0ca629d2b6f",
       "sections/general/items/4": "3edea2b2f08a 9154fb90e6b1",
-      "sections/general/items/5": "27b1c6931d09 646f622843ef",
       "sections/general/items/6": "7060bd803a80 a1c63d5cfb50",
       "sections/general/title": "ffd151d888d2 b73b42d3e03b",
       "sections/governingLaw/title": "7efa0f6a1b1c e421fea2ecce",
@@ -42892,7 +43558,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f af50448c9ce6",
       "sections/warranties/title": "18b4485f45de ac1f9df4be45"
      },
-     "seal": "a12796abf3bcac70"
+     "seal": "26f03957f65606ae"
     },
     {
      "day": "2026-12-24",
@@ -42901,10 +43567,8 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 b4cd04185b95",
-      "sections/consumers/content/0": "8a13cd18fafd c79a92bbb24f",
       "sections/consumers/content/2": "cf323e1381f7 5c2150605f42",
       "sections/consumers/content/4": "a0d8e46e138b 1ec224b252a6",
-      "sections/consumers/content/5": "197e405dd823 3a11d9829ad1",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff 500f3e332102",
       "sections/customerData/content/10": "ab2cf10af190 ff3da9ec8fa9",
@@ -42990,7 +43654,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 9309d3e079e9",
       "sections/withdrawal/title": "300ace8ed47a ce370f8e9e7f"
      },
-     "seal": "e3ea1d57cc8b1558"
+     "seal": "b6b733cc42b9a242"
     },
     {
      "day": "2026-12-24",
@@ -43114,13 +43778,10 @@
       "sections/fees/subsections/refunds/content/0": "1bf25c3e857f 54e14dc13955",
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a c996b4759ddf",
       "sections/freeAndBeta/content/1": "379d7417c009 ff73b3c004b4",
-      "sections/freeAndBeta/content/2": "756620463045 45a2d4360574",
-      "sections/general/items/1": "b993cb25e6fa c4abf3da21b3",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca ef0d80fe68a8",
       "sections/indemnification/subsections/byRediacc/content/0": "de64f68b9b8f 4952c34fcca1",
       "sections/indemnification/subsections/byRediacc/content/1": "d8d702629399 564f0fe67e87",
       "sections/indemnification/subsections/byRediacc/content/2": "bbeea1f8eff9 a42baad2e689",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 bbe19f34e3ae",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b c58bd76d54ad",
       "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 df69f71c44ce",
       "sections/limitationOfLiability/subsections/higherLimit/content/0": "5f2f9dd5da83 cbed7a28fbfe",
@@ -43151,7 +43812,7 @@
       "sections/termination/items/4": "969fa9fa3e01 56be1cc6bcda",
       "sections/warranties/content/4": "5b7c8e255bbb 90afe8d608db"
      },
-     "seal": "aae1e98e8391aadd"
+     "seal": "1c2dcb8c4c232225"
     },
     {
      "day": "2026-12-25",
@@ -43227,6 +43888,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 b3b9e698f151"
      },
      "seal": "2c69e2f6286b8f4a"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc bef7b89cd4a9",
+      "sections/consumers/content/5": "9c813488205f 4d0c03e5d34a",
+      "sections/freeAndBeta/content/2": "12b515a04066 9a5dc04163df",
+      "sections/general/items/1": "17015df759ef 101013b11ea7",
+      "sections/general/items/5": "344c9c2602d3 829fa6d92876",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 f6557278a04b"
+     },
+     "seal": "3285a9ac03573458"
     }
    ],
    "ro": [
@@ -43256,12 +43932,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 b787a9a6fe01",
       "sections/confidentiality/content/1": "14d1f5af365f ed161642e690",
       "sections/confidentiality/title": "cebba81b223b 197baddf42d9",
-      "sections/consumers/content/0": "8a13cd18fafd 3597990cbdaf",
       "sections/consumers/content/1": "932cbe0b95a6 27462d29971c",
       "sections/consumers/content/2": "cf323e1381f7 42850cc64057",
       "sections/consumers/content/3": "c35774680ce6 14b66cd4f6fc",
       "sections/consumers/content/4": "a0d8e46e138b 394efa1631c9",
-      "sections/consumers/content/5": "197e405dd823 85ba515057f1",
       "sections/consumers/content/6": "3a0810d755c7 8c7ed046e27d",
       "sections/consumers/content/7": "2d102edae5c0 0b18d14e1307",
       "sections/consumers/content/8": "aaa5f7149429 63a06696ba2f",
@@ -43364,15 +44038,12 @@
       "sections/fees/title": "c3d278e8d719 dab1b421108e",
       "sections/freeAndBeta/content/0": "acf145650023 952314a09f0c",
       "sections/freeAndBeta/content/1": "379d7417c009 3e89e0369997",
-      "sections/freeAndBeta/content/2": "756620463045 674c401a5f4c",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 78b0f4dd4c72",
       "sections/freeAndBeta/title": "92a32f95e016 81203fc3cf77",
       "sections/general/items/0": "d6f574a7b2fd dcfcee1d947e",
-      "sections/general/items/1": "b993cb25e6fa 6a62dc0e73ed",
       "sections/general/items/2": "796af441b09f 5a546243a117",
       "sections/general/items/3": "c69302515f21 afc36bb04498",
       "sections/general/items/4": "3edea2b2f08a eff03081631b",
-      "sections/general/items/5": "27b1c6931d09 32f4a79c652f",
       "sections/general/items/6": "7060bd803a80 4fe754175903",
       "sections/general/title": "ffd151d888d2 4fd590cb04ba",
       "sections/governingLaw/content/0": "fa6b6320b038 4dc3b6b5053b",
@@ -43392,7 +44063,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c b840c943b846",
       "sections/intellectualProperty/title": "56efbe01ba7f 22b430248417",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 16100b2a27a2",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 6077d7b7dca9",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 fc62da6b6cb1",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 42c157f1a343",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 8370629fda79",
@@ -43531,7 +44201,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 38a8ffb8d2d6",
       "sections/withdrawal/title": "300ace8ed47a ebc15a09a9d9"
      },
-     "seal": "b3044f6a85a0b3a2"
+     "seal": "0d45c2970c2b614e"
     },
     {
      "day": "2026-12-25",
@@ -43596,6 +44266,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 5da63526bb39"
      },
      "seal": "1e31a354f1d4033f"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 6e9dc44d2e79",
+      "sections/consumers/content/5": "9c813488205f a908e4e55cd4",
+      "sections/freeAndBeta/content/2": "12b515a04066 0551342ba1b0",
+      "sections/general/items/1": "17015df759ef 52b415090e91",
+      "sections/general/items/5": "344c9c2602d3 2ba635a1177b",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 979d63887d0b"
+     },
+     "seal": "270a0e9f26b6019b"
     }
    ],
    "ru": [
@@ -43701,7 +44386,6 @@
       "sections/general/items/2": "796af441b09f a8d582f6fcb7",
       "sections/general/items/3": "c69302515f21 958571c5a58b",
       "sections/general/items/4": "3edea2b2f08a a3c8220ee4ee",
-      "sections/general/items/5": "27b1c6931d09 39cbf3f32c55",
       "sections/general/items/6": "7060bd803a80 eaf8d6f23b3c",
       "sections/general/title": "ffd151d888d2 bc6910d628c7",
       "sections/governingLaw/title": "7efa0f6a1b1c 6ab85abbb6fe",
@@ -43763,7 +44447,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f f3306305d0a2",
       "sections/warranties/title": "18b4485f45de c4477802c6eb"
      },
-     "seal": "68625baa62295839"
+     "seal": "410c9ec0f2594185"
     },
     {
      "day": "2026-12-24",
@@ -43772,7 +44456,6 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 952e63270a71",
-      "sections/consumers/content/0": "8a13cd18fafd ca0b03d6b567",
       "sections/consumers/content/2": "cf323e1381f7 95ec1ca3178d",
       "sections/consumers/content/4": "a0d8e46e138b fc2f306fdd23",
       "sections/consumers/content/6": "3a0810d755c7 db379f3d5c15",
@@ -43858,7 +44541,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 6e16d0d189e7",
       "sections/withdrawal/title": "300ace8ed47a 3bef4c14c53d"
      },
-     "seal": "1a7dec6b251eb776"
+     "seal": "c2726ddc6a861d7c"
     },
     {
      "day": "2026-12-24",
@@ -43891,11 +44574,10 @@
      "kind": "start",
      "version": "2026-12-03",
      "parts": {
-      "sections/freeAndBeta/content/2": "756620463045 5204cdcd8f40",
       "sections/plans/subsections/paid/content/0": "0a0f36b06465 435ab2844733",
       "sections/plans/subsections/paid/title": "abda071237a9 6ca73835d8c7"
      },
-     "seal": "2cfa42750620c04b"
+     "seal": "6e8435a250e7c62d"
     },
     {
      "day": "2026-12-24",
@@ -43949,7 +44631,6 @@
       "sections/acceptance/content/3": "751c7785c4a4 db14b3bc4ca6",
       "sections/consumers/content/1": "932cbe0b95a6 b58c0bafa3eb",
       "sections/consumers/content/3": "c35774680ce6 429e816152da",
-      "sections/consumers/content/5": "197e405dd823 57323fd112e5",
       "sections/consumers/content/7": "2d102edae5c0 8004ac01a0df",
       "sections/consumers/content/8": "aaa5f7149429 b765b2cf4cbb",
       "sections/consumers/content/9": "d4b862100db0 075640eff1b2",
@@ -43991,13 +44672,11 @@
       "sections/fees/subsections/taxes/content/1": "14a606f154b0 0063e271c33e",
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a 587456f38581",
       "sections/freeAndBeta/content/1": "379d7417c009 e4ae619e102d",
-      "sections/general/items/1": "b993cb25e6fa 721a300d21e9",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 58b9a9cd41fb",
       "sections/indemnification/subsections/byCustomer/title": "18623a8252be 9c8861b87690",
       "sections/indemnification/subsections/byRediacc/content/0": "de64f68b9b8f 31eec494cdc1",
       "sections/indemnification/subsections/byRediacc/content/1": "d8d702629399 e28e5c5ed15f",
       "sections/indemnification/title": "2dfc218987e5 eac23c47937a",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 973e1d3d6d8d",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 1870e221b1c1",
       "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 97e58bef9c2f",
       "sections/limitationOfLiability/subsections/excludedDamages/title": "ceb845097d14 bf610cdd69a8",
@@ -44033,7 +44712,7 @@
       "sections/warranties/content/4": "5b7c8e255bbb 4b79700f8f70",
       "sections/withdrawal/subsections/instructions/content/3": "9d2303ce6499 9d2b1bde69d9"
      },
-     "seal": "9a0851539e9006a5"
+     "seal": "29473b897f0f54c4"
     },
     {
      "day": "2026-12-25",
@@ -44105,6 +44784,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 134e33bdde64"
      },
      "seal": "f6beea89e7a4fd98"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 5da1a581d20b",
+      "sections/consumers/content/5": "9c813488205f 9de70413d84a",
+      "sections/freeAndBeta/content/2": "12b515a04066 e94781bd3b4d",
+      "sections/general/items/1": "17015df759ef 6803a0b87270",
+      "sections/general/items/5": "344c9c2602d3 4186eb8e0f48",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 04a3bfc9582c"
+     },
+     "seal": "8510ec76471ab7a1"
     }
    ],
    "sk": [
@@ -44134,12 +44828,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 3472a7dc1505",
       "sections/confidentiality/content/1": "14d1f5af365f 05d661308612",
       "sections/confidentiality/title": "cebba81b223b 4e31c37614f5",
-      "sections/consumers/content/0": "8a13cd18fafd 2cb18e33e634",
       "sections/consumers/content/1": "932cbe0b95a6 6e5717cac151",
       "sections/consumers/content/2": "cf323e1381f7 d10ca20f03ab",
       "sections/consumers/content/3": "c35774680ce6 4d5a7e54a657",
       "sections/consumers/content/4": "a0d8e46e138b 5d425a6a7da4",
-      "sections/consumers/content/5": "197e405dd823 66a30a18b445",
       "sections/consumers/content/6": "3a0810d755c7 b375379d6abd",
       "sections/consumers/content/7": "2d102edae5c0 3784bddb47d6",
       "sections/consumers/content/8": "aaa5f7149429 1837d425cb97",
@@ -44242,15 +44934,12 @@
       "sections/fees/title": "c3d278e8d719 9a346803fe70",
       "sections/freeAndBeta/content/0": "acf145650023 26a30c0ce3f5",
       "sections/freeAndBeta/content/1": "379d7417c009 54ed4122d914",
-      "sections/freeAndBeta/content/2": "756620463045 9f411d99f130",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 91e1cec05780",
       "sections/freeAndBeta/title": "92a32f95e016 343c131963bd",
       "sections/general/items/0": "d6f574a7b2fd 79887c0d186b",
-      "sections/general/items/1": "b993cb25e6fa 63346262f663",
       "sections/general/items/2": "796af441b09f d652271eec84",
       "sections/general/items/3": "c69302515f21 190f03d9bed4",
       "sections/general/items/4": "3edea2b2f08a 4412888e2654",
-      "sections/general/items/5": "27b1c6931d09 ee72ad0d9981",
       "sections/general/items/6": "7060bd803a80 bde16b7e796c",
       "sections/general/title": "ffd151d888d2 b90b37c1e8ea",
       "sections/governingLaw/content/0": "fa6b6320b038 a1a906b94c21",
@@ -44270,7 +44959,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 8faeaf76077f",
       "sections/intellectualProperty/title": "56efbe01ba7f 2e5b3caf2d17",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 320ad8d06d68",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 4e6ff56759f0",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 943bd425b86c",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 9d4231c5a3b4",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 81084bf243a6",
@@ -44409,7 +45097,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 0e51c5c53839",
       "sections/withdrawal/title": "300ace8ed47a a108efab4e88"
      },
-     "seal": "79485bc1ca103bc4"
+     "seal": "4b1b8749eaa1ca16"
     },
     {
      "day": "2026-12-25",
@@ -44483,6 +45171,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 b28f7e3e3110"
      },
      "seal": "1774ab43791cb7e7"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 603ea02fe3f9",
+      "sections/consumers/content/5": "9c813488205f f7fc2ff8ec7e",
+      "sections/freeAndBeta/content/2": "12b515a04066 ffacfac7c1e1",
+      "sections/general/items/1": "17015df759ef 2909cca9628f",
+      "sections/general/items/5": "344c9c2602d3 af3d07f5c6db",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 aacddb4b7c6a"
+     },
+     "seal": "128a36fccb70e942"
     }
    ],
    "sl": [
@@ -44512,12 +45215,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 328200f2863b",
       "sections/confidentiality/content/1": "14d1f5af365f 983939e760c4",
       "sections/confidentiality/title": "cebba81b223b 2aa972807719",
-      "sections/consumers/content/0": "8a13cd18fafd 75445c00c2ca",
       "sections/consumers/content/1": "932cbe0b95a6 7b0c11274335",
       "sections/consumers/content/2": "cf323e1381f7 d63ce0e3cedc",
       "sections/consumers/content/3": "c35774680ce6 62154cabd195",
       "sections/consumers/content/4": "a0d8e46e138b 270b08f6f627",
-      "sections/consumers/content/5": "197e405dd823 3684a0d05399",
       "sections/consumers/content/6": "3a0810d755c7 6d9eb2acbbc8",
       "sections/consumers/content/7": "2d102edae5c0 1745c10b1889",
       "sections/consumers/content/8": "aaa5f7149429 00533fc0eee0",
@@ -44620,15 +45321,12 @@
       "sections/fees/title": "c3d278e8d719 317d6932eaaa",
       "sections/freeAndBeta/content/0": "acf145650023 5751212e5054",
       "sections/freeAndBeta/content/1": "379d7417c009 3fb2f5e75866",
-      "sections/freeAndBeta/content/2": "756620463045 8c52850fbab6",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c a48e458b261d",
       "sections/freeAndBeta/title": "92a32f95e016 04423b1c483b",
       "sections/general/items/0": "d6f574a7b2fd 856732832be4",
-      "sections/general/items/1": "b993cb25e6fa 3852fe729e31",
       "sections/general/items/2": "796af441b09f 51a4cadb60d2",
       "sections/general/items/3": "c69302515f21 73b6faf17c69",
       "sections/general/items/4": "3edea2b2f08a 21d99883db97",
-      "sections/general/items/5": "27b1c6931d09 4303b9b6c723",
       "sections/general/items/6": "7060bd803a80 b0b6d9209626",
       "sections/general/title": "ffd151d888d2 9125ad40bcc9",
       "sections/governingLaw/content/0": "fa6b6320b038 1fa4b8814748",
@@ -44648,7 +45346,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 0fe91480679d",
       "sections/intellectualProperty/title": "56efbe01ba7f baedc8ea82df",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 032ca4300ff3",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 f399beab6e5e",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 17a759eaa3ee",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 274e6319256b",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 529bfcb7f4d2",
@@ -44787,7 +45484,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 581f9346ec99",
       "sections/withdrawal/title": "300ace8ed47a d5cd634ca1cb"
      },
-     "seal": "4a87bb5b3f892605"
+     "seal": "02ed62b6b5df65c4"
     },
     {
      "day": "2026-12-25",
@@ -44861,6 +45558,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 8f490b17b44f"
      },
      "seal": "abda9841e77b0db1"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc b895370c2dcd",
+      "sections/consumers/content/5": "9c813488205f 8753f86474c3",
+      "sections/freeAndBeta/content/2": "12b515a04066 4c3131605795",
+      "sections/general/items/1": "17015df759ef 8cbe1e1506a8",
+      "sections/general/items/5": "344c9c2602d3 935bff6e4b84",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 5744fc3181a4"
+     },
+     "seal": "cdaba62a8148b5df"
     }
    ],
    "sv": [
@@ -44890,12 +45602,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 1d2f04a6a462",
       "sections/confidentiality/content/1": "14d1f5af365f a0e0ef2c1ce4",
       "sections/confidentiality/title": "cebba81b223b 8a7d464dffcc",
-      "sections/consumers/content/0": "8a13cd18fafd d411903033b5",
       "sections/consumers/content/1": "932cbe0b95a6 f7704ff343aa",
       "sections/consumers/content/2": "cf323e1381f7 ba67bd5e8881",
       "sections/consumers/content/3": "c35774680ce6 f1ba05a4e4e4",
       "sections/consumers/content/4": "a0d8e46e138b b6d20ee8a76e",
-      "sections/consumers/content/5": "197e405dd823 8f24a73b4b99",
       "sections/consumers/content/6": "3a0810d755c7 8578e6ebf7cb",
       "sections/consumers/content/7": "2d102edae5c0 5866ab8fdd13",
       "sections/consumers/content/8": "aaa5f7149429 e78ea3e4c0a8",
@@ -44997,15 +45707,12 @@
       "sections/fees/title": "c3d278e8d719 21055a787f07",
       "sections/freeAndBeta/content/0": "acf145650023 4bb059e82291",
       "sections/freeAndBeta/content/1": "379d7417c009 37f7b321e115",
-      "sections/freeAndBeta/content/2": "756620463045 71e51ad00735",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 51d9ac5fb674",
       "sections/freeAndBeta/title": "92a32f95e016 5406ec7352ee",
       "sections/general/items/0": "d6f574a7b2fd c9f182d58f47",
-      "sections/general/items/1": "b993cb25e6fa 4e5894d1f2c9",
       "sections/general/items/2": "796af441b09f 07ca2287f29b",
       "sections/general/items/3": "c69302515f21 33a4763d15ce",
       "sections/general/items/4": "3edea2b2f08a 00a616a92d5b",
-      "sections/general/items/5": "27b1c6931d09 6d98b01f0890",
       "sections/general/items/6": "7060bd803a80 9265ed50833a",
       "sections/general/title": "ffd151d888d2 aa7de8f5283c",
       "sections/governingLaw/content/0": "fa6b6320b038 6304c3093984",
@@ -45025,7 +45732,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c 50c9ac5d2558",
       "sections/intellectualProperty/title": "56efbe01ba7f c28fd2cc6c0a",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 6704e8c11ff8",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 ce2838198eb6",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 526e36f15901",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 97d91080c565",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a 60a936cddc2b",
@@ -45164,7 +45870,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 23d05e2c8b89",
       "sections/withdrawal/title": "300ace8ed47a 8e9ad727d646"
      },
-     "seal": "3138581a0879fdb0"
+     "seal": "000064a34b7e5088"
     },
     {
      "day": "2026-12-25",
@@ -45249,6 +45955,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 cb3342339b08"
      },
      "seal": "b0ead6b42fc8061f"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc b3e28d3cde2d",
+      "sections/consumers/content/5": "9c813488205f 3e21431fd89a",
+      "sections/freeAndBeta/content/2": "12b515a04066 acecf57cbb29",
+      "sections/general/items/1": "17015df759ef 247063759c93",
+      "sections/general/items/5": "344c9c2602d3 4ed893925324",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 79f786f06ba1"
+     },
+     "seal": "fde01edba1c3295d"
     }
    ],
    "th": [
@@ -45278,12 +45999,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 9955c1cfa6ad",
       "sections/confidentiality/content/1": "14d1f5af365f f4545f0cd03b",
       "sections/confidentiality/title": "cebba81b223b a765b2d8f75e",
-      "sections/consumers/content/0": "8a13cd18fafd 1c3e6c45c981",
       "sections/consumers/content/1": "932cbe0b95a6 f59701e15f8c",
       "sections/consumers/content/2": "cf323e1381f7 e6ce1296fe68",
       "sections/consumers/content/3": "c35774680ce6 4ec61d404337",
       "sections/consumers/content/4": "a0d8e46e138b 966a9e55c327",
-      "sections/consumers/content/5": "197e405dd823 1c2e59cd93d7",
       "sections/consumers/content/6": "3a0810d755c7 fa9d6fbd42f7",
       "sections/consumers/content/7": "2d102edae5c0 cee55afb778f",
       "sections/consumers/content/8": "aaa5f7149429 76ab0462085f",
@@ -45386,15 +46105,12 @@
       "sections/fees/title": "c3d278e8d719 7321975e3936",
       "sections/freeAndBeta/content/0": "acf145650023 3c2d47635a53",
       "sections/freeAndBeta/content/1": "379d7417c009 1fe9b4b596c2",
-      "sections/freeAndBeta/content/2": "756620463045 f740a110f6bd",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c a43ecca6801c",
       "sections/freeAndBeta/title": "92a32f95e016 06e0fe042c8d",
       "sections/general/items/0": "d6f574a7b2fd 2eab505f9efc",
-      "sections/general/items/1": "b993cb25e6fa 2070e1c14a57",
       "sections/general/items/2": "796af441b09f ed86ade96a71",
       "sections/general/items/3": "c69302515f21 ec1d543d3cd6",
       "sections/general/items/4": "3edea2b2f08a 1e49fea023e2",
-      "sections/general/items/5": "27b1c6931d09 6e19f7d17deb",
       "sections/general/items/6": "7060bd803a80 69b792df0967",
       "sections/general/title": "ffd151d888d2 c026762338cb",
       "sections/governingLaw/content/0": "fa6b6320b038 4fb538355472",
@@ -45414,7 +46130,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c b4549e639a24",
       "sections/intellectualProperty/title": "56efbe01ba7f 357ec1749a9e",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 8704540f1843",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 2da2c2105856",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 130421bcc062",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 39f8ce6931de",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a bfce0bb1704a",
@@ -45553,7 +46268,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c ecd0f92f95be",
       "sections/withdrawal/title": "300ace8ed47a b217ae1aef86"
      },
-     "seal": "e2cdddd1c13f12a9"
+     "seal": "2331046a5bf462a5"
     },
     {
      "day": "2026-12-25",
@@ -45618,6 +46333,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 e0ffca809dc9"
      },
      "seal": "14dabcde9798ed49"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 55f0482b06ee",
+      "sections/consumers/content/5": "9c813488205f 2e2dce8c5de8",
+      "sections/freeAndBeta/content/2": "12b515a04066 c8f927a6ebc8",
+      "sections/general/items/1": "17015df759ef aa10554a2001",
+      "sections/general/items/5": "344c9c2602d3 5caaeb9c43a8",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 d3c325dfab33"
+     },
+     "seal": "286ed7f13276403f"
     }
    ],
    "tr": [
@@ -45717,7 +46447,6 @@
       "sections/general/items/2": "796af441b09f eccb79903edd",
       "sections/general/items/3": "c69302515f21 eb721ddc37f5",
       "sections/general/items/4": "3edea2b2f08a 9418a96579cd",
-      "sections/general/items/5": "27b1c6931d09 c73aa2895eb9",
       "sections/general/items/6": "7060bd803a80 37f4137a7053",
       "sections/general/title": "ffd151d888d2 b1ecb4b907f8",
       "sections/governingLaw/title": "7efa0f6a1b1c 4e93dbd80391",
@@ -45781,7 +46510,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f 982b0d4bff40",
       "sections/warranties/title": "18b4485f45de 99dd690380ba"
      },
-     "seal": "01e234fbffd4f23e"
+     "seal": "b32e66fcefdc8dc0"
     },
     {
      "day": "2026-12-24",
@@ -45790,7 +46519,6 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 0c357972049f",
-      "sections/consumers/content/0": "8a13cd18fafd 8f2fc3e5463f",
       "sections/consumers/content/4": "a0d8e46e138b 2e3fd868b670",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff 3209920f7358",
@@ -45876,7 +46604,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 980e3a5f596a",
       "sections/withdrawal/title": "300ace8ed47a de6d24be029f"
      },
-     "seal": "d3dc010a366e4c84"
+     "seal": "33f0a0981adb7705"
     },
     {
      "day": "2026-12-24",
@@ -45885,7 +46613,6 @@
      "version": "2026-12-16",
      "parts": {
       "sections/customerData/content/2": "51c642f688e5 3a4585abb6f1",
-      "sections/freeAndBeta/content/2": "756620463045 d8abe4b0fc28",
       "sections/plans/subsections/community/title": "376e015e78e6 15ecb672f51e",
       "sections/plans/subsections/eligibleOrganization/title": "555194a6c7da ac249d78e3fa",
       "sections/plans/subsections/freeLicense/content/0": "16f267bb8a50 2cfc7f588910",
@@ -45893,7 +46620,7 @@
       "sections/plans/subsections/paid/title": "abda071237a9 90464f43bf64",
       "sections/serviceDescription/items/1": "d4c066a61ce0 0e61316ed200"
      },
-     "seal": "ffe493da8d533ac4"
+     "seal": "4aace409711213d4"
     },
     {
      "day": "2026-12-24",
@@ -45962,7 +46689,6 @@
       "sections/consumers/content/1": "932cbe0b95a6 e4699a995564",
       "sections/consumers/content/2": "cf323e1381f7 e44e70b99f32",
       "sections/consumers/content/3": "c35774680ce6 df05f4f8543e",
-      "sections/consumers/content/5": "197e405dd823 292391d6b1a9",
       "sections/consumers/content/6": "3a0810d755c7 365ce3aa341f",
       "sections/consumers/content/7": "2d102edae5c0 43d692092472",
       "sections/consumers/content/8": "aaa5f7149429 41c9aab5a2da",
@@ -46006,11 +46732,9 @@
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a d57996f15377",
       "sections/freeAndBeta/content/1": "379d7417c009 1b16df20f44e",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c ec2323542962",
-      "sections/general/items/1": "b993cb25e6fa 95b9d4d80d24",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 281ec4133fa8",
       "sections/indemnification/title": "2dfc218987e5 5af18d75c38a",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 d90c41bee84a",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 47547401cf45",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b fb2a349ad260",
       "sections/limitationOfLiability/subsections/excludedDamages/content/0": "9f4ca4ffebb1 7f13ae4e2518",
       "sections/limitationOfLiability/subsections/higherLimit/content/0": "5f2f9dd5da83 e2d916b00bc2",
@@ -46046,7 +46770,7 @@
       "sections/warranties/content/4": "5b7c8e255bbb 97841eec3015",
       "sections/withdrawal/subsections/instructions/content/3": "9d2303ce6499 b93ad1ab44d9"
      },
-     "seal": "c7ff1d004fb3f31f"
+     "seal": "3f5070bdd28ef99b"
     },
     {
      "day": "2026-12-25",
@@ -46108,6 +46832,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 852ae1b6a220"
      },
      "seal": "2d9cb60d3848c531"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc dc64445ec7b0",
+      "sections/consumers/content/5": "9c813488205f 0bb9d3255b71",
+      "sections/freeAndBeta/content/2": "12b515a04066 7924f14ae833",
+      "sections/general/items/1": "17015df759ef 172cf7b90810",
+      "sections/general/items/5": "344c9c2602d3 fac15f39e877",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 0e258ca49eda"
+     },
+     "seal": "e1ccf0e6ecedea8e"
     }
    ],
    "zh": [
@@ -46210,7 +46949,6 @@
       "sections/general/items/2": "796af441b09f a90d3def95b6",
       "sections/general/items/3": "c69302515f21 97d3f8f328cc",
       "sections/general/items/4": "3edea2b2f08a 619ee0aabba6",
-      "sections/general/items/5": "27b1c6931d09 8c5977682db8",
       "sections/general/items/6": "7060bd803a80 68fc0597fe7e",
       "sections/general/title": "ffd151d888d2 51874e5aa19e",
       "sections/governingLaw/title": "7efa0f6a1b1c 53b5fb1ad73e",
@@ -46275,7 +47013,7 @@
       "sections/warranties/content/2": "9ebd2bc8435f 4a2d2d925b7a",
       "sections/warranties/title": "18b4485f45de a85b1d83cca9"
      },
-     "seal": "1ee745d45106a631"
+     "seal": "db68c42c803c24f1"
     },
     {
      "day": "2026-12-24",
@@ -46284,10 +47022,8 @@
      "version": "2026-12-22",
      "parts": {
       "sections/acceptance/content/0": "46d6de555887 3208b32bab75",
-      "sections/consumers/content/0": "8a13cd18fafd 68909a904d2e",
       "sections/consumers/content/2": "cf323e1381f7 f0ff11a3aa70",
       "sections/consumers/content/4": "a0d8e46e138b d80d2755836f",
-      "sections/consumers/content/5": "197e405dd823 130ca14935bd",
       "sections/consumers/content/6": "3a0810d755c7 37fd3e6c339b",
       "sections/consumers/id": "2a49fdd64f2a 2a49fdd64f2a",
       "sections/consumers/title": "b1e2e0daebff 130bb22d976c",
@@ -46366,7 +47102,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 4cb51df04d2c",
       "sections/withdrawal/title": "300ace8ed47a 19acecc0e08e"
      },
-     "seal": "0c9971172920beea"
+     "seal": "ebbd314144bc1309"
     },
     {
      "day": "2026-12-24",
@@ -46398,11 +47134,10 @@
      "kind": "start",
      "version": "2026-12-03",
      "parts": {
-      "sections/freeAndBeta/content/2": "756620463045 247a584509e4",
       "sections/plans/subsections/paid/content/0": "0a0f36b06465 601e7c2395ea",
       "sections/plans/subsections/paid/title": "abda071237a9 cb17df6cd285"
      },
-     "seal": "7c50160c8bc4c546"
+     "seal": "c61f4f9e93167652"
     },
     {
      "day": "2026-12-24",
@@ -46510,10 +47245,8 @@
       "sections/fees/subsections/taxes/content/2": "dc1a40b30b5a b4390fd605db",
       "sections/freeAndBeta/content/1": "379d7417c009 45b10fdcbab7",
       "sections/freeAndBeta/title": "92a32f95e016 2b7079951470",
-      "sections/general/items/1": "b993cb25e6fa 93114a853831",
       "sections/indemnification/subsections/byCustomer/content/0": "9c959eebabca 23f3b6ff3b9e",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 90aba8d155fc",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 fc91d8d5383e",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b aeea340ed5e6",
       "sections/limitationOfLiability/subsections/higherLimit/content/0": "5f2f9dd5da83 603a11567b73",
       "sections/limitationOfLiability/subsections/higherLimit/title": "83da9512a4e9 b955b04bca87",
@@ -46555,7 +47288,7 @@
       "sections/withdrawal/subsections/instructions/content/6": "f30e34031e0a e27df92eb1b1",
       "sections/withdrawal/subsections/instructions/content/7": "428be991c82b 5cbad259aebf"
      },
-     "seal": "cf4dc2bb353ff6a6"
+     "seal": "6db2c93bc0976d4b"
     },
     {
      "day": "2026-12-25",
@@ -46618,6 +47351,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 acfba0c2b4ca"
      },
      "seal": "26a5e84f5d537e9d"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 3539cafc0e4d",
+      "sections/consumers/content/5": "9c813488205f db111785435d",
+      "sections/freeAndBeta/content/2": "12b515a04066 5a6eaa712eba",
+      "sections/general/items/1": "17015df759ef 58f2d6643e61",
+      "sections/general/items/5": "344c9c2602d3 7eba83ba24f2",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 a73410854645"
+     },
+     "seal": "cf670c77ea8096c6"
     }
    ],
    "zh-Hant": [
@@ -46647,12 +47395,10 @@
       "sections/confidentiality/content/0": "e65f9787da73 a85e5d53a1f8",
       "sections/confidentiality/content/1": "14d1f5af365f 98bd28b8a216",
       "sections/confidentiality/title": "cebba81b223b 38e1f7e5795c",
-      "sections/consumers/content/0": "8a13cd18fafd dc9c36b47053",
       "sections/consumers/content/1": "932cbe0b95a6 ca537d988f76",
       "sections/consumers/content/2": "cf323e1381f7 84aac03481f1",
       "sections/consumers/content/3": "c35774680ce6 d9a61dde9781",
       "sections/consumers/content/4": "a0d8e46e138b 2abe898f21ff",
-      "sections/consumers/content/5": "197e405dd823 934231bc3d2a",
       "sections/consumers/content/6": "3a0810d755c7 aaf35336abc7",
       "sections/consumers/content/7": "2d102edae5c0 ecddd3ec5b47",
       "sections/consumers/content/8": "aaa5f7149429 09197e593b7e",
@@ -46754,15 +47500,12 @@
       "sections/fees/title": "c3d278e8d719 7d0716fb65f4",
       "sections/freeAndBeta/content/0": "acf145650023 22dd2c19b980",
       "sections/freeAndBeta/content/1": "379d7417c009 664638937f9a",
-      "sections/freeAndBeta/content/2": "756620463045 5b2cc1285c22",
       "sections/freeAndBeta/content/3": "4d25e9e48c6c 9b4fe5d8bf85",
       "sections/freeAndBeta/title": "92a32f95e016 0ff60df38e67",
       "sections/general/items/0": "d6f574a7b2fd 2432d809b7d0",
-      "sections/general/items/1": "b993cb25e6fa da48653e7b0e",
       "sections/general/items/2": "796af441b09f 3ee388c565cc",
       "sections/general/items/3": "c69302515f21 a90435770ca5",
       "sections/general/items/4": "3edea2b2f08a e4fb352a8e62",
-      "sections/general/items/5": "27b1c6931d09 05b7b4c536ae",
       "sections/general/items/6": "7060bd803a80 6070ce0650bf",
       "sections/general/title": "ffd151d888d2 1efd11017e01",
       "sections/governingLaw/content/0": "fa6b6320b038 d4de864a42e2",
@@ -46782,7 +47525,6 @@
       "sections/intellectualProperty/content/2": "d8c369b89a8c f655fb7261f1",
       "sections/intellectualProperty/title": "56efbe01ba7f 7d3d5828ec57",
       "sections/limitationOfLiability/subsections/application/content/0": "cc9b389cf603 c3ecf3b1fea5",
-      "sections/limitationOfLiability/subsections/application/content/1": "ff901969cb18 97e0836a94f5",
       "sections/limitationOfLiability/subsections/application/title": "9334b1714887 67dd00292ea6",
       "sections/limitationOfLiability/subsections/exceptions/content/0": "8e6872a8148b 186bf9c2e3e7",
       "sections/limitationOfLiability/subsections/exceptions/title": "e8fdac083f4a ff81c47425b2",
@@ -46920,7 +47662,7 @@
       "sections/withdrawal/subsections/withdrawalForm/title": "eebaa9e2015c 0efc3f826334",
       "sections/withdrawal/title": "300ace8ed47a d33a3b31b9af"
      },
-     "seal": "38d3641cae6dd3d2"
+     "seal": "ba2d196d882a8076"
     },
     {
      "day": "2026-12-25",
@@ -47007,6 +47749,21 @@
       "sections/thirdPartyComponents/content/2": "5773f9f00ab1 49699211ae10"
      },
      "seal": "e722413a2c4ce2bb"
+    },
+    {
+     "day": "2026-12-27",
+     "reader": "Claude Opus 5.6",
+     "kind": "translated",
+     "version": "2026-12-25",
+     "parts": {
+      "sections/consumers/content/0": "04cd52e50acc 11c3d4289f5d",
+      "sections/consumers/content/5": "9c813488205f a39fb0cb41d2",
+      "sections/freeAndBeta/content/2": "12b515a04066 2d9accf7bd3b",
+      "sections/general/items/1": "17015df759ef 6d1b8416458c",
+      "sections/general/items/5": "344c9c2602d3 71b5f0cb5b94",
+      "sections/limitationOfLiability/subsections/application/content/1": "bb048059d152 33c975533ac9"
+     },
+     "seal": "b9581d9116f528f3"
     }
    ]
   }

@@ -3,7 +3,7 @@ Tanggal berlaku: 28 Januari 2027
 
 1. Ruang Lingkup
 
-Kebijakan Penggunaan yang Dapat Diterima ini (“Kebijakan”) berlaku bagi setiap orang yang menggunakan Layanan Rediacc OÜ (“Rediacc”), termasuk CLI, Renet Agent, portal akun, API, penyimpanan cadangan yang di-hosting, dan lisensi gratis. Kebijakan ini merupakan bagian dari Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>, dan istilah yang didefinisikan di sana memiliki arti yang sama di sini. Kebijakan ini ditulis dalam bahasa Inggris. Terjemahan disediakan hanya untuk kemudahan. Jika suatu terjemahan berbeda dari versi bahasa Inggris, versi bahasa Inggris yang berlaku.
+Kebijakan Penggunaan yang Dapat Diterima ini (“Kebijakan”) berlaku bagi setiap orang yang menggunakan Layanan Rediacc OÜ (“Rediacc”), termasuk CLI, Renet Agent, portal akun, API, penyimpanan cadangan yang di-hosting, dan lisensi gratis. Kebijakan ini merupakan bagian dari Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>, dan istilah yang didefinisikan di sana memiliki arti yang sama di sini. Kebijakan ini ditulis dalam bahasa Inggris. Terjemahan disediakan hanya untuk kemudahan. Bagian 2 Ketentuan Layanan menyatakan versi bahasa mana yang berlaku.
 
 Repositori berjalan di Mesin yang tidak dikendalikan Rediacc. Kebijakan ini tetap berlaku terhadap apa yang di-deploy dengan Layanan, dan Pelanggan bertanggung jawab atas setiap Pengguna Berwenang dan setiap otomatisasi miliknya sendiri di bawah Akunnya atau di Mesinnya. Untuk Asisten AI, berlaku Bagian 12 Ketentuan Layanan.
 

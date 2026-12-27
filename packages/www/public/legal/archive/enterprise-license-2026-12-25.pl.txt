@@ -42,7 +42,7 @@ Rediacc i jego licencjodawcy są właścicielami Licencjonowanego Oprogramowania
 
 Rediacc gwarantuje, że przez dziewięćdziesiąt (90) dni od dostarczenia Licencjonowane Oprogramowanie będzie w istotnych aspektach zgodne ze swoją Dokumentacją. Wyłącznym środkiem przysługującym Klientowi z tytułu naruszenia tej gwarancji jest usunięcie niezgodności przez Rediacc, a jeżeli Rediacc nie może tego zrobić w rozsądnym terminie, prawo każdej ze stron do wypowiedzenia Subskrypcji, której to dotyczy, oraz zwrot przez Rediacc opłat zapłaconych z góry za pozostały Okres Subskrypcji.
 
-Z WYJĄTKIEM NINIEJSZEJ OGRANICZONEJ GWARANCJI LICENCJONOWANE OPROGRAMOWANIE JEST UDOSTĘPNIANE „TAKIE, JAKIE JEST”, I MA ZASTOSOWANIE WYŁĄCZENIE GWARANCJI ZAWARTE W REGULAMINIE. Akapit „Co pozostaje po stronie Rediacc” w punkcie 12 Regulaminu, dotyczący Asystenta AI, ma zastosowanie również tutaj, także po upływie 90 dni, w granicach limitu z punktu 10 niniejszej Licencji.
+Z WYJĄTKIEM NINIEJSZEJ OGRANICZONEJ GWARANCJI LICENCJONOWANE OPROGRAMOWANIE JEST UDOSTĘPNIANE „TAKIE, JAKIE JEST”, I MA ZASTOSOWANIE WYŁĄCZENIE RĘKOJMI I GWARANCJI ZAWARTE W REGULAMINIE. Akapit „Co pozostaje po stronie Rediacc” w punkcie 12 Regulaminu, dotyczący Asystenta AI, ma zastosowanie również tutaj, także po upływie 90 dni, w granicach limitu z punktu 10 niniejszej Licencji.
 
 10. Ograniczenie odpowiedzialności
 

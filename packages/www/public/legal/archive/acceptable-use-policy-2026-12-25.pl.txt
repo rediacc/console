@@ -3,7 +3,7 @@ Data wejścia w życie: 28 stycznia 2027
 
 1. Zakres
 
-Niniejsze Zasady dopuszczalnego użytkowania („Zasady”) mają zastosowanie do każdego, kto korzysta z Usług spółki Rediacc OÜ („Rediacc”), w tym z CLI, Renet Agent, portalu konta, API, hostowanego magazynu kopii i licencji Free. Stanowią one część Regulaminu <https://www.rediacc.com/pl/terms-of-service>, a pojęcia tam zdefiniowane mają tutaj to samo znaczenie. Niniejsze Zasady sporządzono w języku angielskim. Tłumaczenia służą wyłącznie wygodzie. Jeżeli tłumaczenie różni się od wersji angielskiej, rozstrzyga wersja angielska.
+Niniejsze Zasady dopuszczalnego użytkowania („Zasady”) mają zastosowanie do każdego, kto korzysta z Usług spółki Rediacc OÜ („Rediacc”), w tym z CLI, Renet Agent, portalu konta, API, hostowanego magazynu kopii i licencji Free. Stanowią one część Regulaminu <https://www.rediacc.com/pl/terms-of-service>, a pojęcia tam zdefiniowane mają tutaj to samo znaczenie. Niniejsze Zasady sporządzono w języku angielskim. Tłumaczenia służą wyłącznie wygodzie. O tym, która wersja językowa rozstrzyga, stanowi punkt 2 Regulaminu.
 
 Repozytoria działają na Maszynach, których Rediacc nie kontroluje. Niniejsze Zasady mimo to stosują się do tego, co jest wdrażane z wykorzystaniem Usług, a Klient odpowiada za każdego Uprawnionego Użytkownika i każdą własną automatyzację w ramach swojego Konta lub na swoich Maszynach. Do Asystenta AI stosuje się punkt 12 Regulaminu.
 
