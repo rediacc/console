@@ -9,7 +9,7 @@ Ak sa Predplatné Enterprise kupuje prostredníctvom partnera, poplatky a platob
 
 2. Vymedzenie pojmov
 
-- „Licencovaný softvér“ je Softvér on-premise vrátane softvéru servera účtov vo vlastnom hostingu, ktorý umožňuje prevádzkovať funkcie Platformy na vlastnej infraštruktúre Zákazníka, vo forme objektového kódu, spolu s aktualizáciami, ktoré Rediacc poskytuje.
+- „Licencovaný softvér“ je Softvér on-premise vrátane softvéru servera účtov vo vlastnom hostingu, ktorý umožňuje prevádzkovať funkcie Platformy na vlastnej infraštruktúre Zákazníka, vo forme strojového kódu, spolu s aktualizáciami, ktoré Rediacc poskytuje.
 - „Limit Strojov“ je počet Strojov, na ktoré sa vzťahuje Predplatné podľa bodu 6.5 Obchodných podmienok, uvedený v Objednávkovom formulári, alebo dvesto (200), ak tam žiadny počet nie je uvedený.
 - „Doba Predplatného“ je obdobie uvedené v Objednávkovom formulári vrátane predĺžení.
 - „Partner“ je reseller alebo poskytovateľ služieb, ktorého Rediacc autorizoval na predaj Predplatného Enterprise.

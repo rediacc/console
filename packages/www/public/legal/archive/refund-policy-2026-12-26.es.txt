@@ -1,9 +1,9 @@
 Política de reembolso
-Fecha de vigencia: 28 de enero de 2027
+Fecha de entrada en vigor: 28 de enero de 2027
 
 1. Descripción general
 
-Esta Política de Reembolso describe los términos y condiciones de los reembolsos de suscripciones a la plataforma Rediacc y de servicios profesionales. Queremos que quede satisfecho con nuestros servicios y tratamos las solicitudes de reembolso de forma justa y transparente. Esta política no limita ningún derecho que la ley le conceda.
+Esta Política de reembolso describe los términos y condiciones de los reembolsos de suscripciones a la plataforma Rediacc y de servicios profesionales. Queremos que quede satisfecho con nuestros servicios y tratamos las solicitudes de reembolso de forma justa y transparente. Esta política no limita ningún derecho que la ley le conceda.
 
 Si compró a través de un distribuidor, pida al distribuidor el reembolso del precio, porque lo pagó allí. Sus derechos legales frente a nosotros se mantienen.
 
@@ -36,7 +36,7 @@ Las suscripciones anuales pueden cancelarse en cualquier momento. Tras la cancel
 Los servicios profesionales se ofrecen únicamente a empresarios. Rediacc ofrece servicios profesionales, como revisiones de arquitectura, ayuda con la migración, desarrollo de integraciones a medida y soporte dedicado, que se facturan por hora según la tarifa indicada en el presupuesto o en el pedido. Se aplican las siguientes condiciones de reembolso:
 
 - Antes de iniciar el trabajo: Reembolso completo si cancela antes de que se haya realizado ningún trabajo
-- Durante el compromiso: Solo facturamos las horas trabajadas. Las horas prepagadas que no se utilicen se reembolsan
+- Durante la prestación del servicio: Solo facturamos las horas trabajadas. Las horas prepagadas que no se utilicen se reembolsan
 - Disputas de calidad: Si no está satisfecho, díganoslo pronto para que podamos corregirlo. Se mantienen sus derechos conforme a la ley.
 - Compromiso mínimo: Algunos paquetes tienen un período mínimo. Si cancela antes de que termine ese período, puede aplicarse un cargo por cancelación, según lo indicado en su contrato de servicios
 
@@ -63,12 +63,12 @@ Salvo que la ley o las Condiciones del servicio le den un reembolso, no se reemb
 
 - Periodos de facturación ya facturados que han comenzado, salvo en los casos de la Sección 2.2
 - Horas de servicios profesionales ya prestadas y aceptadas
-- Cargos que resulten de su incumplimiento de las Condiciones del Servicio <https://www.rediacc.com/es/terms-of-service>
+- Cargos que resulten de su incumplimiento de las Condiciones del servicio <https://www.rediacc.com/es/terms-of-service>
 - Los créditos no utilizados para Rediacc AI, salvo en los casos de la Sección 2.2
 
 7. Cambios en esta política
 
-Podemos actualizar esta Política de Reembolso periódicamente. Los cambios se publicarán en esta página con una nueva fecha de entrada en vigor. A cada compra se aplica la política vigente en el momento de esa compra.
+Podemos actualizar esta Política de reembolso periódicamente. Los cambios se publicarán en esta página con una nueva fecha de entrada en vigor. A cada compra se aplica la política vigente en el momento de esa compra.
 
 ¿Preguntas?
 

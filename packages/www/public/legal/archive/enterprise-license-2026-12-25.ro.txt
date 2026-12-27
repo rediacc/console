@@ -66,7 +66,7 @@ Dispozițiile din Termeni și condiții privind controlul exporturilor, legea ap
 
 15. Sursa acestei Licențe
 
-Părți din această Licență sunt adaptate din Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), publicat de Common Paper, Inc. sub licența Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Textul a fost modificat: este restructurat, scurtat și adaptat la Servicii. Common Paper, Inc. nu aprobă această Licență.
+Părți din această Licență sunt adaptate din Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), publicat de Common Paper, Inc. sub licența Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Textul a fost modificat: este restructurat, scurtat și adaptat la Servicii. Common Paper, Inc. nu susține și nu aprobă această Licență.
 
 Aveți întrebări?
 

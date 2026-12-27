@@ -29,7 +29,7 @@ Storitev se ne sme uporabljati za to, da bi kdo:
 - se izdajal za katero koli osebo ali subjekt ali napačno prikazoval povezanost s kom
 - kršil predpise o nadzoru izvoza ali o sankcijah
 - kršil kateri koli veljavni zakon ali predpis
-- spremenil Pomočnika UI v sistem UI visokega tveganja v smislu akta EU o umetni inteligenci (Uredba (EU) 2024/1689) ali ga uporabljal za tak namen, na primer kot varnostno komponento kritične infrastrukture ali za upravljanje medicinskega pripomočka ali sistema, od katerega je neposredno odvisno življenje osebe. Običajno skrbništvo strežnikov je dovoljeno, tudi za bolnišnico ali upravljavca take infrastrukture
+- spremenil Pomočnika UI v visokotvegani sistem UI v smislu akta EU o umetni inteligenci (Uredba (EU) 2024/1689) ali ga uporabljal za tak namen, na primer kot varnostno komponento kritične infrastrukture ali za upravljanje medicinskega pripomočka ali sistema, od katerega je neposredno odvisno življenje osebe. Običajno skrbništvo strežnikov je dovoljeno, tudi za bolnišnico ali upravljavca take infrastrukture
 - dopustil, da Pomočnik UI odloča o zaposlitvi, kreditu, šolanju, zavarovanju ali javni dajatvi za posameznika. Običajno skrbništvo strežnikov in uporabniških računov je dovoljeno
 - obšel vprašanja, omejitve ali pravilnike Pomočnika UI ali ga pripravil do tega, da sam odgovarja na svoje zahteve za odobritev
 - uporabljal Rediacc AI v nasprotju s pravili uporabe podjetja, ki zagotavlja model. Besedilo, ki ga sprejmete pred prvo uporabo Rediacc AI, vsebuje povezavo na ta pravila
@@ -58,7 +58,7 @@ Sume kršitev te Politike lahko prijavite na contact@rediacc.com <mailto:contact
 
 Rediacc lahko preišče sume kršitev. Ukrepi so opozorilo, odstranitev vsebine na Platformi, začasna ustavitev ali prenehanje pogodbe ter prijava nezakonite dejavnosti pristojnim organom. Obvestilo, pogoji, kaj še naprej deluje in kako lahko ugovarjate, izhajajo samo iz razdelka 21 Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service>. Če Rediacc ukrepa zaradi vaše vsebine, vam sporoči, česa se ukrep tiče in kako dolgo traja, katera so dejstva, ali je pri odločitvi sodeloval program, katero pravilo ali kateri zakon je podlaga in kako lahko ugovarjate. To prejmete najpozneje ob začetku ukrepa, razen če zakon to prepoveduje.
 
-8. Spremembe te politike
+8. Spremembe te Politike
 
 Rediacc lahko to Politiko posodobi po postopku sprememb iz Pogojev uporabe <https://www.rediacc.com/sl/terms-of-service>.
 

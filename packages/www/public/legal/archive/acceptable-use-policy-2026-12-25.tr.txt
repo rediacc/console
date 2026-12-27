@@ -33,7 +33,7 @@ Hizmetler şu amaçlarla kullanılamaz:
 - Yapay Zekâ Asistanının bir kişinin işi, kredisi, eğitimi, sigortası veya kamusal yardımı hakkında karar vermesini sağlamak. Sunucuların ve kullanıcı hesaplarının olağan yönetimine izin verilir
 - Yapay Zekâ Asistanının sorularını, sınırlarını veya politikalarını aşmak ya da onun kendi onay isteklerini yanıtlamasını sağlamak
 - Rediacc AI hizmetini, modeli sağlayan şirketin kullanım kurallarına aykırı şekilde kullanmak. Rediacc AI ilk kez kullanılmadan önce kabul ettiğiniz metin bu kurallara bağlantı verir
-- Yapay Zekâ Asistanını, biz buna yazılı olarak onay vermedikçe, günlüklerinde veya dosyalarında özel kategorilerdeki kişisel veriler (örneğin sağlık verileri) ya da meslek sırrı kapsamındaki bilgiler bulunan depolarda kullanmak. Rediacc AI için istisna yoktur
+- Yapay Zekâ Asistanını, biz buna yazılı olarak onay vermedikçe, günlüklerinde veya dosyalarında özel nitelikli kişisel veriler (örneğin sağlık verileri) ya da meslek sırrı kapsamındaki bilgiler bulunan depolarda kullanmak. Rediacc AI için istisna yoktur
 
 4. Platformun ve Ücretsiz Planların Kötüye Kullanımı
 

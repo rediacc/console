@@ -12,7 +12,7 @@ Kai Enterprise Prenumerata įsigyjama per partnerį, dėl mokesčių ir mokėjim
 - „Licencijuota programinė įranga“ – Vietinio diegimo programinė įranga, įskaitant savo serveriuose diegiamą paskyrų serverio programinę įrangą, skirtą Platformos funkcijoms vykdyti paties Kliento infrastruktūroje, objektinio kodo forma, kartu su Rediacc teikiamais atnaujinimais.
 - „Įrenginių riba“ – Įrenginių, kuriuos Prenumerata apima pagal Paslaugų teikimo sąlygų 6.5 skyrių, skaičius, nurodytas Užsakymo formoje, arba du šimtai (200), kai jis nenurodytas.
 - „Prenumeratos laikotarpis“ – Užsakymo formoje nurodytas laikotarpis, įskaitant pratęsimus.
-- „Partneris“ – perpardavėjas arba paslaugų tiekėjas, kurį Rediacc įgaliojo parduoti Enterprise Prenumeratas.
+- „Partneris“ – perpardavėjas arba paslaugų teikėjas, kurį Rediacc įgaliojo parduoti Enterprise Prenumeratas.
 
 3. Licencijos suteikimas
 

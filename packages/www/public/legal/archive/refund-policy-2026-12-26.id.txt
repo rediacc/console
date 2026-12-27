@@ -24,7 +24,7 @@ Namun, aturan berikut berlaku:
 - Ditagih di muka: Professional dan Business ditagih di muka secara bulanan atau tahunan. Paket Free tidak memerlukan pembayaran, sehingga tim dapat mencoba produk sebelum membeli.
 - Gangguan layanan: Jika platform mengalami waktu henti yang berkepanjangan (lebih dari 48 jam berturut-turut) yang tidak disebabkan oleh pemeliharaan terjadwal, Anda boleh meminta kredit untuk hari-hari gangguan tersebut. Seperti Kredit Layanan, kredit ini mengurangi faktur Anda berikutnya dan tidak dibayarkan dalam bentuk uang. Jika langganan berakhir sebelum kredit itu habis dipakai, kami memperpanjang langganan sebanyak hari yang dapat dibayar dengan sisanya. Jika gangguan yang sama juga memberi Anda Kredit Layanan berdasarkan Perjanjian Tingkat Layanan <https://www.rediacc.com/id/service-level-agreement>, Anda menerima yang lebih tinggi di antara keduanya, bukan keduanya.
 - Kesalahan penagihan: Jika Anda ditagih secara keliru (misalnya tagihan ganda, tingkat yang salah), kami akan mengembalikan dana secara penuh atas tagihan yang keliru tersebut.
-- Pembatalan oleh Konsumen: Jika Anda adalah Konsumen dan membatalkan pesanan Anda dalam waktu empat belas (14) hari, kami mengembalikan dana sebagaimana disebutkan dalam pemberitahuan pembatalan di Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>.
+- Pembatalan oleh Konsumen: Jika Anda adalah Konsumen dan membatalkan pesanan Anda dalam waktu empat belas (14) hari, kami mengembalikan dana sebagaimana disebutkan dalam pemberitahuan tentang hak pembatalan pembelian di Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>.
 - Kredit untuk Rediacc AI: Pada umumnya, kami tidak mengembalikan dana untuk kredit yang tidak terpakai. Kami mengembalikan dana untuk kredit yang sudah Anda bayar dan belum Anda gunakan hanya jika (a) kami menghentikan Rediacc AI, (b) kami mengakhiri Langganan Enterprise Anda dan Anda tidak bersalah, (c) Anda mengakhirinya karena alasan serius yang kami sebabkan, (d) Langganan berakhir karena Anda tidak menyetujui perubahan oleh kami yang, menurut Ketentuan Layanan atau Perjanjian Pemrosesan Data, memberi Anda hak untuk mengakhiri Langganan (pengalihan perjanjian ke perusahaan lain, Subprosesor baru, atau Ketentuan baru), atau (e) hukum mewajibkannya. Dalam kasus-kasus ini kami mengembalikan dananya tanpa diminta. Kami tidak pernah mengembalikan dana untuk kredit yang kami berikan kepada Anda tanpa pembayaran. Rinciannya ada di Bagian 7.1 Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>.
 
 2.3 Langganan Tahunan
@@ -62,7 +62,7 @@ Seberapa cepat jumlah tersebut muncul di laporan rekening Anda setelah itu berga
 Kecuali jika hukum atau Ketentuan Layanan memberi Anda pengembalian dana, hal berikut tidak dikembalikan dananya:
 
 - Periode penagihan yang sudah ditagih dan sudah dimulai, kecuali dalam kasus pada Bagian 2.2
-- Jam jasa profesional yang sudah diberikan dan diterima
+- Jam jasa profesional yang sudah diberikan dan sudah Anda setujui
 - Biaya yang timbul akibat pelanggaran Anda terhadap Ketentuan Layanan <https://www.rediacc.com/id/terms-of-service>
 - Kredit Rediacc AI yang tidak terpakai, kecuali dalam kasus-kasus pada Bagian 2.2
 

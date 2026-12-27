@@ -38,7 +38,7 @@ El Tiempo de Inactividad no incluye la indisponibilidad causada por:
 - hechos fuera del control razonable de Rediacc, incluidos los fallos de internet o de redes de terceros y las caídas generalizadas de los proveedores de infraestructura, red y nube sobre los que funciona el Servicio Cubierto
 - las Máquinas, redes, software, configuración o credenciales del Cliente, o cualquier acción u omisión del Cliente o de sus Usuarios Autorizados
 - la suspensión o finalización conforme a las Condiciones del servicio, o un uso que incumpla la Política de uso aceptable
-- las funcionalidades experimentales, o el uso por parte del Cliente de una versión no compatible del Software On-Premise
+- las funcionalidades experimentales, o el uso por parte del Cliente de una versión sin soporte del Software On-Premise
 
 Estas exclusiones se aplican solo al cálculo del Porcentaje de Disponibilidad Mensual y de los Créditos de Servicio. No limitan sus derechos conforme a las Secciones 18 y 19 de las Condiciones del servicio. Nos corresponde demostrar que se aplica una exclusión.
 

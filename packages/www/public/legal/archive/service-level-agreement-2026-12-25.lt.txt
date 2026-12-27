@@ -35,7 +35,7 @@ Prastova neapima nepasiekiamumo, kurį lėmė:
 
 - planinė priežiūra, apie kurią pranešta bent prieš keturiasdešimt aštuonias (48) valandas, iki keturių (4) valandų per mėnesį
 - skubi priežiūra, būtina saugumo pažeidžiamumui pašalinti ar vykstančiai atakai atremti
-- įvykiai, kurių Rediacc negali pagrįstai kontroliuoti, įskaitant interneto ar trečiųjų šalių tinklų gedimus ir plataus masto infrastruktūros, tinklo ir debesijos paslaugų tiekėjų, kurių ištekliuose veikia Apimamoji paslauga, sutrikimus
+- įvykiai, kurių Rediacc negali pagrįstai kontroliuoti, įskaitant interneto ar trečiųjų šalių tinklų gedimus ir plataus masto infrastruktūros, tinklo ir debesijos paslaugų teikėjų, kurių ištekliuose veikia Apimamoji paslauga, sutrikimus
 - Kliento Įrenginiai, tinklai, programinė įranga, konfigūracija ar prisijungimo duomenys arba bet koks Kliento ar jo Įgaliotųjų naudotojų veikimas ar neveikimas
 - sustabdymas ar nutraukimas pagal Paslaugų teikimo sąlygas arba naudojimas pažeidžiant Priimtino naudojimo politiką
 - eksperimentinės funkcijos arba tai, kad Klientas naudoja nepalaikomą Vietinio diegimo programinės įrangos versiją

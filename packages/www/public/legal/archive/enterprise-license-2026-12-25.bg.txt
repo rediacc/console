@@ -66,7 +66,7 @@ Rediacc гарантира, че в продължение на деветдес
 
 15. Източник на този Лиценз
 
-Части от този Лиценз са адаптирани от Common Paper Software License Agreement Standard Terms, версия 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), публикувани от Common Paper, Inc. по лиценза Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Текстът е изменен: преструктуриран е, съкратен е и е адаптиран към Услугите. Common Paper, Inc. не одобрява този Лиценз.
+Части от този Лиценз са адаптирани от Common Paper Software License Agreement Standard Terms, версия 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), публикувани от Common Paper, Inc. по лиценза Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Текстът е изменен: преструктуриран е, съкратен е и е адаптиран към Услугите. Common Paper, Inc. не подкрепя и не препоръчва този Лиценз.
 
 Въпроси?
 

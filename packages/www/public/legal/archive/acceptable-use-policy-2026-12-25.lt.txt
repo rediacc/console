@@ -3,7 +3,7 @@ Priimtino naudojimo politika
 
 1. Taikymo sritis
 
-Ši Priimtino naudojimo politika („Politika“) taikoma visiems, kurie naudojasi Rediacc OÜ („Rediacc“) Paslaugomis, įskaitant CLI, Renet Agent, paskyros portalą, API, debesijoje veikiančią atsarginių kopijų duomenų saugyklą ir Nemokamą licenciją. Ji yra Paslaugų teikimo sąlygų <https://www.rediacc.com/lt/terms-of-service> dalis, ir ten apibrėžtos sąvokos čia turi tą pačią reikšmę. Ši Politika parašyta anglų kalba. Vertimai pateikiami tik patogumui. Kuri kalbinė versija yra lemiama, nurodyta Paslaugų teikimo sąlygų 2 skyriuje.
+Ši Priimtino naudojimo politika („Politika“) taikoma visiems, kurie naudojasi Rediacc OÜ („Rediacc“) Paslaugomis, įskaitant CLI, Renet Agent, paskyros portalą, API, Rediacc debesijoje esančią atsarginių kopijų duomenų saugyklą ir Nemokamą licenciją. Ji yra Paslaugų teikimo sąlygų <https://www.rediacc.com/lt/terms-of-service> dalis, ir ten apibrėžtos sąvokos čia turi tą pačią reikšmę. Ši Politika parašyta anglų kalba. Vertimai pateikiami tik patogumui. Kuri kalbinė versija yra lemiama, nurodyta Paslaugų teikimo sąlygų 2 skyriuje.
 
 Saugyklos veikia Įrenginiuose, kurių Rediacc nevaldo. Ši Politika vis tiek taikoma tam, kas įdiegiama naudojant Paslaugas, o Klientas atsako už kiekvieną Įgaliotąjį naudotoją ir kiekvieną savo automatizavimo priemonę, veikiančius pagal jo Paskyrą ar jo Įrenginiuose. DI asistentui taikomas Paslaugų teikimo sąlygų 12 skyrius.
 
@@ -25,7 +25,7 @@ Paslaugomis draudžiama naudotis, kad:
 - būtų skenuojama, zonduojama, atliekami įsilaužimo ar apkrovos testai su Rediacc infrastruktūra be išankstinio rašytinio Rediacc leidimo
 - būtų vykdomos ar palengvinamos paslaugos trikdymo atakos arba piktnaudžiavimui eksploatuojami atviri tarpiniai serveriai, atviros pašto perdavimo stotys ar anonimizavimo paslaugos
 - būtų siunčiami neprašyti masiniai pranešimai (brukalas), vykdomos duomenų viliojimo atakos ar sukčiaujama
-- Platformoje ar debesijoje veikiančioje atsarginių kopijų duomenų saugykloje būtų kasama kriptovaliuta
+- Platformoje ar Rediacc debesijoje esančioje atsarginių kopijų duomenų saugykloje būtų kasama kriptovaliuta
 - būtų apsimetama bet kuriuo asmeniu ar subjektu arba klaidingai nurodomas ryšys su kuo nors
 - būtų pažeidžiami eksporto kontrolės ar sankcijų teisės aktai
 - būtų pažeidžiami bet kokie taikytini įstatymai ar kiti teisės aktai

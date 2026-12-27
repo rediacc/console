@@ -16,7 +16,7 @@ Quando uma Subscrição Enterprise é adquirida através de um parceiro, os pre�
 
 3. Concessão da Licença
 
-Sujeita a esta Licença e ao pagamento dos preços, a Rediacc concede ao Cliente, durante o Período da Subscrição, uma licença não exclusiva, intransmissível e não sublicenciável para instalar e utilizar o Software Licenciado em infraestrutura que o Cliente possua ou controle, até ao Limite de Máquinas, exclusivamente para os fins empresariais internos do Cliente e das suas afiliadas. Os prestadores de serviços podem utilizar o Software Licenciado em nome do Cliente, e o Cliente é responsável por eles.
+Sujeita a esta Licença e ao pagamento dos preços, a Rediacc concede ao Cliente, durante o Período da Subscrição, uma licença não exclusiva, intransmissível e não sublicenciável para instalar e utilizar o Software Licenciado em infraestrutura que o Cliente possua ou controle, até ao Limite de Máquinas, exclusivamente para os fins empresariais internos do Cliente e das suas afiliadas. Os prestadores de serviços podem utilizar o Software Licenciado por conta do Cliente, e o Cliente é responsável por eles.
 
 4. Restrições
 
@@ -66,7 +66,7 @@ Aplicam-se a esta Licença as disposições dos Termos de Serviço sobre control
 
 15. Origem Desta Licença
 
-Partes desta Licença são adaptadas dos Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), publicados pela Common Paper, Inc. ao abrigo da licença Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). O texto foi modificado: foi reestruturado, abreviado e adaptado aos Serviços. A Common Paper, Inc. não subscreve esta Licença.
+Partes desta Licença são adaptadas dos Common Paper Software License Agreement Standard Terms Version 1.1 (commonpaper.com/standards/software-license-agreement/1.1 <https://commonpaper.com/standards/software-license-agreement/1.1>), publicados pela Common Paper, Inc. ao abrigo da licença Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). O texto foi modificado: foi reestruturado, abreviado e adaptado aos Serviços. A Common Paper, Inc. não apoia nem recomenda esta Licença.
 
 Dúvidas?
 

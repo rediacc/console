@@ -9,7 +9,7 @@ SLA обхваща достъпността на портала за акаун�
 
 2. Определения
 
-- „Работно време“ и „работни дни“ имат значенията, дадено в раздел 1 от Условията за ползване.
+- „Работно време“ и „работни дни“ имат значението, дадено в раздел 1 от Условията за ползване.
 - „Прекъсване“ означава период от най-малко пет (5) последователни минути, през който Покритата услуга връща сървърни грешки на най-малко пет процента от валидните заявки или не отговаря на тях, измерено чрез мониторинга на Rediacc.
 - „Хоствани услуги“ означава конзолата и мястото за резервни копия, които Rediacc експлоатира на собствена инфраструктура, без Локалния софтуер и всичко, което работи на Машините на Клиента.
 - „Месечен процент на достъпност“ означава общият брой минути в един календарен месец минус минутите на Прекъсване, разделен на общия брой минути в този месец, като не се включват минутите на събитията по раздел 5.
@@ -52,7 +52,7 @@ Rediacc ще полага разумни от търговска гледна т
 
 8. Източник на това SLA
 
-Части от това SLA са адаптирани от Common Paper Service Level Agreement Standard Terms, версия 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), публикувани от Common Paper, Inc. по лиценза Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Текстът е изменен: преструктуриран е, съкратен е и е адаптиран към Услугите. Common Paper, Inc. не одобрява това SLA.
+Части от това SLA са адаптирани от Common Paper Service Level Agreement Standard Terms, версия 2.0 (commonpaper.com/standards/service-level-agreement/2.0 <https://commonpaper.com/standards/service-level-agreement/2.0>), публикувани от Common Paper, Inc. по лиценза Creative Commons Attribution 4.0 International (CC BY 4.0 <https://creativecommons.org/licenses/by/4.0/>). Текстът е изменен: преструктуриран е, съкратен е и е адаптиран към Услугите. Common Paper, Inc. не подкрепя и не препоръчва това SLA.
 
 Въпроси?
 

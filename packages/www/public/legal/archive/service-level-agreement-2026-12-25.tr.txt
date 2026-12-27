@@ -11,14 +11,14 @@ SLA, Müşterinin bölgesindeki hesap portalının ve hesap API'sinin erişilebi
 
 - "İş saatleri" ve "iş günleri", Hizmet Koşulları Bölüm 1'deki anlamı taşır.
 - "Kesinti", Kapsanan Hizmetin, Rediacc'ın izlemesiyle ölçüldüğü üzere geçerli isteklerin en az yüzde beşine sunucu hatası döndürdüğü veya yanıt vermediği, en az beş (5) ardışık dakikalık bir dönem anlamına gelir.
-- "Barındırılan Hizmetler", Şirket İçi Yazılım ve Müşterinin Makinelerinde çalışan her şey hariç olmak üzere, Rediacc'ın kendi altyapısında işlettiği konsol ve yedekleme depolaması anlamına gelir.
+- "Barındırılan Hizmetler", Şirket İçi Yazılım ve Müşterinin Makinelerinde çalışan her şey hariç olmak üzere, Rediacc'ın kendi altyapısında işlettiği konsol ve yedek depolama anlamına gelir.
 - "Aylık Çalışma Süresi Yüzdesi", bir takvim ayındaki toplam dakikadan Kesinti dakikalarının çıkarılması ve sonucun o aydaki toplam dakikaya bölünmesi anlamına gelir; Bölüm 5'teki olayların dakikaları hariçtir.
 - "Aylık Ücret", etkilenen ay için Abonelik adına ödenen ücret anlamına gelir (yıllık faturalandırmada yıllık ücretin on ikide biri).
 - "Hizmet Kredisi", Aylık Ücretin yüzdesi olarak hesaplanan ve gelecekteki ücretlere mahsup edilen kredi anlamına gelir.
 
 3. Erişilebilirlik Taahhüdü
 
-Rediacc, Kapsanan Hizmetin en az %99,5 Aylık Çalışma Süresi Yüzdesiyle erişilebilir olması için ticari olarak makul çabayı gösterir.
+Rediacc, Kapsanan Hizmetin en az %99,5 Aylık Çalışma Süresi Yüzdesiyle erişilebilir olması için ticari açıdan makul çabayı gösterir.
 
 4. Hizmet Kredileri
 

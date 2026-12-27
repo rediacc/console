@@ -124,7 +124,7 @@ Jäta proksi marsruutide värskendamine pärast uuendust vahele lipuga `--skip-r
 
 ## Kasutusandmed
 
-`rdc` saadab kasutusandmeid, näiteks milline käsk käivitati, kui kaua see kestis ja kas see ebaõnnestus, alles siis, kui inimene on jah öelnud. See küsib üks kord terminalis, käsu `rdc auth login` või `rdc config init` ajal. [Telemetria poliitika](/et/telemetry-policy) loetleb kõik. Vastust saab igal ajal muuta:
+`rdc` saadab kasutusandmeid, näiteks milline käsk käivitati, kui kaua see kestis ja kas see ebaõnnestus, alles siis, kui inimene on jah öelnud. See küsib üks kord terminalis, käsu `rdc auth login` või `rdc config init` ajal. [Telemeetria poliitika](/et/telemetry-policy) loetleb kõik. Vastust saab igal ajal muuta:
 
 | Ülesanne | Käsk |
 |------|---------|
@@ -139,7 +139,7 @@ Rediacci agent serveris saadab kasutusandmeid ainult siis, kui organisatsiooni o
 Seadme lüliti ei mõjuta:
 
 - Teisi inimesi, teisi kasutajakontosid ega teisi seadmeid. Igaühel on oma vastus.
-- Käske, mis töötavad majutatud konsoolis või puhverserveri kaudu. Telemetria poliitika ütleb, mida seal salvestatakse.
+- Käske, mis töötavad majutatud konsoolis või puhverserveri kaudu. Telemeetria poliitika ütleb, mida seal salvestatakse.
 - Tööd, mis juba käib. Masinas töötav töö jätkab seadega, millega see algas, ja töötav käsk võib veel saata oma viimase jõudlusprofiili.
 
 Ajastatud varukoopiad ja muud taimerid masinas töötavad ilma `rdc`-ta ega saada kasutusandmeid.

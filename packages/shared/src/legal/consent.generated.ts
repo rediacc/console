@@ -54,8 +54,8 @@ export const CONSENT_NOTICES: ConsentNotices = {
   },
   zh: {
     'web-checkbox': `我同意服务条款 <${WK_SITE_ORIGIN}/zh/terms-of-service>，并已阅读隐私政策 <${WK_SITE_ORIGIN}/zh/privacy-policy>。`,
-    'cli-prompt': `免费许可证需要接受 ${LEGAL_ENTITY.legalName} 的服务条款（${WK_SITE_ORIGIN}/zh/terms-of-service）以及隐私政策（${WK_SITE_ORIGIN}/zh/privacy-policy）；对于美国用户，条款要求个人仲裁并放弃集体诉讼。是否接受条款？`,
-    'cli-flag-unattended': `免费许可证需要接受 ${LEGAL_ENTITY.legalName} 的服务条款（${WK_SITE_ORIGIN}/zh/terms-of-service）以及隐私政策（${WK_SITE_ORIGIN}/zh/privacy-policy）；对于美国用户，条款要求个人仲裁并放弃集体诉讼。本次运行为无人值守，因此没有接受任何内容，也没有获取任何内容。如需接受，请传入 --accept-terms 或设置 RDC_ACCEPT_TERMS=1；仅使用 --yes 不代表接受。条款对运行该自动化的人具有约束力。`,
+    'cli-prompt': `免费许可证需要接受 ${LEGAL_ENTITY.legalName} 的服务条款（${WK_SITE_ORIGIN}/zh/terms-of-service）以及隐私政策（${WK_SITE_ORIGIN}/zh/privacy-policy）；对于美国用户，条款要求单独仲裁并放弃集体诉讼。是否接受条款？`,
+    'cli-flag-unattended': `免费许可证需要接受 ${LEGAL_ENTITY.legalName} 的服务条款（${WK_SITE_ORIGIN}/zh/terms-of-service）以及隐私政策（${WK_SITE_ORIGIN}/zh/privacy-policy）；对于美国用户，条款要求单独仲裁并放弃集体诉讼。本次运行为无人值守，因此没有接受任何内容，也没有获取任何内容。如需接受，请传入 --accept-terms 或设置 RDC_ACCEPT_TERMS=1；仅使用 --yes 不代表接受。条款对运行该自动化的人具有约束力。`,
   },
   et: {
     'web-checkbox': `Nõustun teenuse kasutustingimustega <${WK_SITE_ORIGIN}/et/terms-of-service> ja olen privaatsuspoliitikaga <${WK_SITE_ORIGIN}/et/privacy-policy> tutvunud.`,
@@ -213,8 +213,8 @@ export const CONSENT_NOTICE_SHA256: ConsentNotices = {
   },
   zh: {
     'web-checkbox': '2575d2a11b094f1e1ed5b955f35bb8d03864e44f20c4b8dc86db3d98a91b6133',
-    'cli-prompt': '05857357fe0f6a9ed42fc0fe99b3d7d336dc54f006cea716a84bec9d1670d8d4',
-    'cli-flag-unattended': '6921cf18ee073f9053d752d064be95d81ebd5e83b38d6d476d90cf97f91e5594',
+    'cli-prompt': '0ea5e1c645df6414939ee40b5ae25cb0e2185c011c3d9fb2d1c92a79b086013f',
+    'cli-flag-unattended': '1b6102dd9c444e34122a02de69c3c6d642d033e9bed7635169091f346c4e3741',
   },
   et: {
     'web-checkbox': '2113f19e71d0f65d60888fa1eb6244b3e70a198e6a55f65beb1e2e4fb6b64ef9',
@@ -336,9 +336,9 @@ export const CONSENT_WEB_US_NOTICE: ConsentPerLocale = {
   fr: `Pour les utilisateurs aux États-Unis : les litiges sont réglés par un arbitrage individuel contraignant plutôt que devant les tribunaux, et les actions collectives sont exclues. Consultez la section 26 des Conditions <${WK_SITE_ORIGIN}/fr/terms-of-service#us-arbitration> pour plus de détails.`,
   ja: `米国のユーザーの場合：紛争は裁判所ではなく、個別の拘束力のある仲裁によって解決され、クラスアクションは放棄されます。詳しくは規約の第26条 <${WK_SITE_ORIGIN}/ja/terms-of-service#us-arbitration>をご覧ください。`,
   ar: `للمستخدمين في الولايات المتحدة: تُسوّى النزاعات بالتحكيم الفردي الملزم بدلًا من المحاكم، ويُتنازل عن الدعاوى الجماعية. راجع القسم 26 من الشروط <${WK_SITE_ORIGIN}/ar/terms-of-service#us-arbitration> للاطلاع على التفاصيل.`,
-  ru: `Для пользователей в США: споры разрешаются в индивидуальном обязательном арбитраже вместо суда, а коллективные иски исключены. Подробности см. в разделе 26 Условий <${WK_SITE_ORIGIN}/ru/terms-of-service#us-arbitration>.`,
+  ru: `Для пользователей в США: споры разрешаются в индивидуальном арбитраже с обязательным для сторон решением вместо суда, а коллективные иски исключены. Подробности см. в разделе 26 Условий <${WK_SITE_ORIGIN}/ru/terms-of-service#us-arbitration>.`,
   tr: `Amerika Birleşik Devletleri'ndeki kullanıcılar için: uyuşmazlıklar mahkeme yerine bireysel ve bağlayıcı tahkimle çözülür, toplu davalardan feragat edilir. Ayrıntılar için Koşulların 26. bölümüne <${WK_SITE_ORIGIN}/tr/terms-of-service#us-arbitration> bakın.`,
-  zh: `美国用户请注意：争议将通过具有约束力的个人仲裁解决，而非诉诸法院，并且放弃集体诉讼。详情请参阅条款第 26 条 <${WK_SITE_ORIGIN}/zh/terms-of-service#us-arbitration>。`,
+  zh: `美国用户请注意：争议将通过具有约束力的单独仲裁解决，而非诉诸法院，并且放弃集体诉讼。详情请参阅条款第 26 条 <${WK_SITE_ORIGIN}/zh/terms-of-service#us-arbitration>。`,
   et: `Ameerika Ühendriikide kasutajatele: vaidlused lahendatakse kohtu asemel siduvas individuaalses vahekohtumenetluses ja kollektiivhagidest loobutakse. Üksikasjad on tingimuste jaotises 26 <${WK_SITE_ORIGIN}/et/terms-of-service#us-arbitration>.`,
   ko: `미국 사용자의 경우: 분쟁은 법원이 아닌 개별적이고 구속력 있는 중재로 해결되며, 집단소송은 포기됩니다. 자세한 내용은 약관 제26조 <${WK_SITE_ORIGIN}/ko/terms-of-service#us-arbitration>를 참조하세요.`,
   pt: `Para utilizadores nos Estados Unidos: os litígios são resolvidos por arbitragem individual vinculativa, e não em tribunal, e renuncia-se às ações coletivas. Os pormenores estão na secção 26 dos Termos <${WK_SITE_ORIGIN}/pt/terms-of-service#us-arbitration>.`,
@@ -371,9 +371,9 @@ export const CONSENT_WEB_US_SHA256: ConsentPerLocale = {
   fr: '11002940d95502387c6270ec2aa07c94751a21593db79f2cc254303c5638d1d6',
   ja: '7cf9dfb652a5ab01275d3fd63f1e125f8734def7be63532530bd9fe3c3b51417',
   ar: '8998d465628ea1c90f23e48530f04b8422097edfbf3f57fbdff22190a4a51b3b',
-  ru: '9b841be9acf355222bc410d8b69416ba8edaffa29577aa187796a61b1bb29703',
+  ru: '1bf116eb3efea89b1b8189a9b400ede68da4e25afb0a8541a980a774bf20a04d',
   tr: '44dbf60ee455e1d54d515168c1e31c13fab7b4e46099532097273d44e68fdc95',
-  zh: '9802066c2b6d479868c01d900fa00006b313c819598a582ea6b85b2f464646c9',
+  zh: 'eb69fa432e940ae6db238e6bdf75638de1591f9913c825729928db0612b482e1',
   et: '85803e0dd68f2df77f776df2acbb3bd49c737ca2134d1d1067fc6b990b943a8a',
   ko: 'b4e2306f1d6c58504c774fe8bf26a5f4abf829c2c9bf1c21fd1e1fffd298484f',
   pt: '256c18691039900fda71b9b4b938b498190e4aa360868e863d97df4ddfe45ed2',
@@ -426,7 +426,7 @@ export const CONSENT_MARKUP: ConsentMarkup = {
   },
   ru: {
     webCheckbox: `Я принимаю <a href="${WK_SITE_ORIGIN}/ru/terms-of-service">Условия обслуживания</a> и прочитал(а) <a href="${WK_SITE_ORIGIN}/ru/privacy-policy">Политику конфиденциальности</a>.`,
-    webUsNotice: `Для пользователей в США: споры разрешаются в индивидуальном обязательном арбитраже вместо суда, а коллективные иски исключены. Подробности см. в <a href="${WK_SITE_ORIGIN}/ru/terms-of-service#us-arbitration">разделе 26 Условий</a>.`,
+    webUsNotice: `Для пользователей в США: споры разрешаются в индивидуальном арбитраже с обязательным для сторон решением вместо суда, а коллективные иски исключены. Подробности см. в <a href="${WK_SITE_ORIGIN}/ru/terms-of-service#us-arbitration">разделе 26 Условий</a>.`,
   },
   tr: {
     webCheckbox: `<a href="${WK_SITE_ORIGIN}/tr/terms-of-service">Hizmet Koşullarını</a> kabul ediyorum ve <a href="${WK_SITE_ORIGIN}/tr/privacy-policy">Gizlilik Politikasını</a> okudum.`,
@@ -434,7 +434,7 @@ export const CONSENT_MARKUP: ConsentMarkup = {
   },
   zh: {
     webCheckbox: `我同意<a href="${WK_SITE_ORIGIN}/zh/terms-of-service">服务条款</a>，并已阅读<a href="${WK_SITE_ORIGIN}/zh/privacy-policy">隐私政策</a>。`,
-    webUsNotice: `美国用户请注意：争议将通过具有约束力的个人仲裁解决，而非诉诸法院，并且放弃集体诉讼。详情请参阅<a href="${WK_SITE_ORIGIN}/zh/terms-of-service#us-arbitration">条款第 26 条</a>。`,
+    webUsNotice: `美国用户请注意：争议将通过具有约束力的单独仲裁解决，而非诉诸法院，并且放弃集体诉讼。详情请参阅<a href="${WK_SITE_ORIGIN}/zh/terms-of-service#us-arbitration">条款第 26 条</a>。`,
   },
   et: {
     webCheckbox: `Nõustun <a href="${WK_SITE_ORIGIN}/et/terms-of-service">teenuse kasutustingimustega</a> ja olen <a href="${WK_SITE_ORIGIN}/et/privacy-policy">privaatsuspoliitikaga</a> tutvunud.`,

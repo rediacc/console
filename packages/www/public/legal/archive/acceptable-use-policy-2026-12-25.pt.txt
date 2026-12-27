@@ -24,7 +24,7 @@ Os Serviços não podem ser utilizados para:
 - obter ou tentar obter acesso não autorizado a qualquer sistema, rede, conta ou dados, incluindo os da Rediacc
 - analisar, sondar, efetuar testes de intrusão ou testes de carga à infraestrutura da Rediacc sem autorização prévia por escrito da Rediacc
 - lançar ou facilitar ataques de negação de serviço, ou operar proxies abertos, relays abertos ou serviços de anonimização para fins abusivos
-- enviar comunicações comerciais em massa não solicitadas (spam), ou praticar phishing ou fraude
+- enviar comunicações em massa não solicitadas (spam), ou praticar phishing ou fraude
 - minerar criptomoedas na Plataforma ou no armazenamento de cópias de segurança alojado
 - fazer-se passar por qualquer pessoa ou entidade, ou deturpar uma afiliação
 - violar leis de controlo de exportações ou de sanções

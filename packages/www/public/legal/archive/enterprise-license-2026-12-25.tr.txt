@@ -16,11 +16,11 @@ Enterprise Aboneliği bir iş ortağı aracılığıyla satın alındığında, 
 
 3. Lisans Verilmesi
 
-Bu Lisansa ve ücretlerin ödenmesine tabi olarak Rediacc, Müşteriye Abonelik Süresi boyunca Lisanslı Yazılımı Müşterinin sahip olduğu veya kontrol ettiği altyapıya, Makine Üst Sınırına kadar, yalnızca Müşterinin ve iştiraklerinin dahili iş amaçları için yüklemek ve kullanmak üzere münhasır olmayan, devredilemez, alt lisanslanamaz bir lisans verir. Yükleniciler Lisanslı Yazılımı Müşteri adına kullanabilir ve Müşteri onlardan sorumludur.
+Bu Lisansa ve ücretlerin ödenmesine tabi olarak Rediacc, Müşteriye Abonelik Süresi boyunca Lisanslı Yazılımı Müşterinin sahip olduğu veya kontrol ettiği altyapıya, Makine Üst Sınırına kadar, yalnızca Müşterinin ve onunla aynı şirketler topluluğundaki şirketlerin dahili iş amaçları için yüklemek ve kullanmak üzere münhasır olmayan, devredilemez, alt lisanslanamaz bir lisans verir. Yükleniciler Lisanslı Yazılımı Müşteri adına kullanabilir ve Müşteri onlardan sorumludur.
 
 4. Kısıtlamalar
 
-Hizmet Koşullarındaki kısıtlamalar geçerlidir. Ayrıca Müşteri, Bölüm 12'nin izin verdiği haller dışında Makine Üst Sınırını aşmayacak, kendi sunucuda çalışan hesap sunucusunu Müşteri ve iştirakleri dışında kimse için çalıştırmayacak ve Sipariş Formu açıkça izin vermedikçe Lisanslı Yazılımı üçüncü taraflara barındırılan veya yönetilen hizmet olarak sunmayacaktır.
+Hizmet Koşullarındaki kısıtlamalar geçerlidir. Ayrıca Müşteri, Bölüm 12'nin izin verdiği haller dışında Makine Üst Sınırını aşmayacak, kendi sunucuda çalışan hesap sunucusunu Müşteri ve onunla aynı şirketler topluluğundaki şirketler dışında kimse için çalıştırmayacak ve Sipariş Formu açıkça izin vermedikçe Lisanslı Yazılımı üçüncü taraflara barındırılan veya yönetilen hizmet olarak sunmayacaktır.
 
 5. Teslimat, Lisans Dosyaları ve Doğrulama
 
@@ -40,7 +40,7 @@ Lisanslı Yazılım ve onun üzerindeki tüm fikri mülkiyet hakları Rediacc'a 
 
 9. Sınırlı Garanti
 
-Rediacc, tesliminden sonraki doksan (90) gün boyunca Lisanslı Yazılımın Belgelerine esaslı olarak uygun olacağını garanti eder. Bu garantinin ihlali halinde Müşterinin tek çözüm yolu, Rediacc'ın uyumsuzluğu gidermesi veya Rediacc makul süre içinde gideremezse taraflardan birinin etkilenen Aboneliği feshetmesi ve Rediacc'ın kalan Abonelik Süresi için ödenmiş ücretleri iade etmesidir.
+Rediacc, tesliminden sonraki doksan (90) gün boyunca Lisanslı Yazılımın Belgelerine esaslı olarak uygun olacağını garanti eder. Bu garantinin ihlali halinde Müşterinin tek çözüm yolu, Rediacc'ın uyumsuzluğu gidermesi veya Rediacc makul süre içinde gideremezse taraflardan birinin etkilenen Aboneliği feshetmesi ve Rediacc'ın kalan Abonelik Süresi için peşin ödenmiş ücretleri iade etmesidir.
 
 BU SINIRLI GARANTİ HARİCİNDE LİSANSLI YAZILIM "OLDUĞU GİBİ" SUNULUR VE HİZMET KOŞULLARINDAKİ GARANTİLERİN REDDİ UYGULANIR. Hizmet Koşulları Bölüm 12'nin Yapay Zekâ Asistanına ilişkin "Rediacc'ta kalanlar" paragrafı, 90 günden sonra da, bu Lisans Bölüm 10'daki sınır dahilinde burada da geçerlidir.
 
@@ -48,9 +48,9 @@ BU SINIRLI GARANTİ HARİCİNDE LİSANSLI YAZILIM "OLDUĞU GİBİ" SUNULUR VE H�
 
 Her bir tarafın bu Lisanstan doğan veya bu Lisansla ilgili toplam sorumluluğu, Sipariş Formu farklı bir tutar belirlemedikçe, talebe yol açan olaydan önceki on iki (12) ay içinde Sipariş Formu kapsamındaki Abonelik için ödenen veya ödenecek ücretlerle sınırlıdır. Hizmet Koşulları Bölüm 19.6'da belirtildiği gibi, bu tutara Hizmet Koşulları Bölüm 19.4 uygulanır. Bu üst sınır, Hizmet Koşulları Bölüm 19.5'te belirtilen sorumluluğa uygulanmaz. Ayrıca Müşterinin ücretleri ve Hizmet Koşulları Bölüm 8.5 uyarınca gerekli lisans olmadan kullanımın bedelini ödeme yükümlülüğünü de sınırlamaz.
 
-11. İhlal Savunması
+11. İhlal İddialarına Karşı Savunma
 
-Hizmet Koşullarındaki Rediacc'ın ihlal savunması yükümlülüğü Lisanslı Yazılım için de geçerlidir.
+Rediacc'ın Hizmet Koşullarında yer alan, ihlal iddialarına karşı savunma yükümlülüğü Lisanslı Yazılım için de geçerlidir.
 
 12. Doğrulama
 

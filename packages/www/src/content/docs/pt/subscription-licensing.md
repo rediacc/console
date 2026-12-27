@@ -102,7 +102,7 @@ Os clientes particulares podem encomendar o Professional e o Business, por mês 
 
 Mais licenças, ou a passagem do Professional para o Business, têm efeito imediato. Só é faturada a diferença pelos dias que restam do período pago, e o fim do período mantém-se. Se essa fatura ficar por pagar, só a alteração é desfeita e o plano pago continua. A passagem da faturação mensal para a anual abre um novo período, e os dias não utilizados do mês pago são deduzidos da nova fatura. Reduzir licenças é possível a partir do período seguinte, através do suporte.
 
-## Cancelar e retratar-se
+## Cancelar e livre resolução
 
 Um plano pago pode ser cancelado a qualquer momento. Mantém-se até ao fim do período já pago e não é emitida mais nenhuma fatura. Há três formas:
 
@@ -112,7 +112,7 @@ Um plano pago pode ser cancelado a qualquer momento. Mantém-se até ao fim do p
 
 O portal e a página confirmam de imediato a receção por e-mail, com data e hora. Depois de uma declaração na página, o proprietário da conta recebe também um e-mail com um botão que a executa. Sem o botão, uma pessoa trata disso, e a declaração conta desde o momento em que chegou.
 
-Um particular pode também retratar-se de uma encomenda no prazo de 14 dias, sem motivo, no portal ou na página [Retratar-se do contrato](/pt/withdraw-contract). O dinheiro pago é devolvido por transferência bancária no prazo de 14 dias. Os dias de utilização só são cobrados se o cliente tiver pedido, na encomenda, para começar antes do fim desses 14 dias. A conta fica então com o plano que tinha antes da encomenda. Após uma retratação, o plano seguinte da mesma pessoa começa quando o pagamento tiver chegado.
+Um particular pode também exercer o direito de livre resolução de uma encomenda no prazo de 14 dias, sem motivo, no portal ou na página [Livre resolução do contrato](/pt/withdraw-contract). O dinheiro pago é devolvido por transferência bancária no prazo de 14 dias. Os dias de utilização só são cobrados se o cliente tiver pedido, na encomenda, para começar antes do fim desses 14 dias. A conta fica então com o plano que tinha antes da encomenda. Após uma livre resolução, o plano seguinte da mesma pessoa começa quando o pagamento tiver chegado.
 
 ## Verificar e atualizar licenças
 

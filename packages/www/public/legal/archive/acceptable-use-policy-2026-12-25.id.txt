@@ -27,7 +27,7 @@ Layanan tidak boleh digunakan untuk:
 - mengirim komunikasi massal yang tidak diminta (spam), atau melakukan phishing atau penipuan
 - menambang mata uang kripto di Platform atau di penyimpanan cadangan yang di-hosting
 - menyamar sebagai orang atau badan mana pun, atau menyatakan afiliasi secara tidak benar
-- melanggar undang-undang pengendalian ekspor atau sanksi
+- melanggar hukum tentang pengendalian ekspor atau sanksi
 - melanggar hukum atau peraturan apa pun yang berlaku
 - mengubah Asisten AI menjadi sistem AI berisiko tinggi dalam pengertian Undang-Undang AI Uni Eropa (EU AI Act, Peraturan (EU) 2024/1689), atau menggunakannya untuk tujuan demikian, misalnya sebagai komponen keselamatan infrastruktur kritis, atau untuk mengendalikan perangkat medis atau sistem yang secara langsung menentukan keselamatan jiwa seseorang. Administrasi server yang normal diperbolehkan, juga untuk rumah sakit atau operator infrastruktur semacam itu
 - membiarkan Asisten AI memutuskan tentang pekerjaan, kredit, pendidikan, asuransi, atau tunjangan publik seseorang. Administrasi server dan akun pengguna yang normal diperbolehkan

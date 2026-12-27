@@ -40,7 +40,7 @@ Rediacc dan para pemberi lisensinya memiliki, atau berhak melisensikan, Perangka
 
 9. Garansi Terbatas
 
-Rediacc menjamin bahwa, selama sembilan puluh (90) hari setelah penyerahan, Perangkat Lunak Berlisensi akan sesuai secara material dengan Dokumentasinya. Satu-satunya upaya pemulihan bagi Pelanggan atas pelanggaran garansi ini adalah perbaikan ketidaksesuaian tersebut oleh Rediacc atau, jika Rediacc tidak dapat melakukannya dalam waktu yang wajar, pengakhiran Langganan yang terdampak oleh pihak mana pun dan pengembalian oleh Rediacc atas biaya yang dibayar di muka untuk sisa Masa Langganan.
+Rediacc menjamin bahwa, selama sembilan puluh (90) hari setelah penyerahan, Perangkat Lunak Berlisensi akan sesuai secara material dengan Dokumentasinya. Satu-satunya upaya pemulihan bagi Pelanggan atas pelanggaran garansi ini adalah perbaikan ketidaksesuaian tersebut oleh Rediacc atau, jika Rediacc tidak dapat melakukannya dalam waktu yang wajar, pengakhiran Langganan yang terdampak yang dapat dilakukan oleh salah satu pihak dan pengembalian oleh Rediacc atas biaya yang dibayar di muka untuk sisa Masa Langganan.
 
 KECUALI UNTUK GARANSI TERBATAS INI, PERANGKAT LUNAK BERLISENSI DISEDIAKAN “SEBAGAIMANA ADANYA”, DAN PENAFIAN GARANSI DALAM KETENTUAN LAYANAN BERLAKU. Paragraf “Apa yang tetap menjadi tanggung jawab Rediacc” dalam Bagian 12 Ketentuan Layanan, tentang Asisten AI, juga berlaku di sini, juga setelah 90 hari tersebut, dalam batas Bagian 10 Lisensi ini.
 
@@ -48,9 +48,9 @@ KECUALI UNTUK GARANSI TERBATAS INI, PERANGKAT LUNAK BERLISENSI DISEDIAKAN “SEB
 
 Total tanggung jawab setiap pihak yang timbul dari atau berkaitan dengan Lisensi ini dibatasi pada biaya yang dibayar atau harus dibayar untuk Langganan menurut Formulir Pesanan dalam dua belas (12) bulan sebelum peristiwa yang menimbulkan klaim, kecuali Formulir Pesanan menetapkan jumlah lain. Bagian 19.4 Ketentuan Layanan berlaku atas jumlah ini, sebagaimana dinyatakan dalam Bagian 19.6 Ketentuan Layanan. Batas ini tidak berlaku untuk tanggung jawab yang disebutkan dalam Bagian 19.5 Ketentuan Layanan. Batas ini juga tidak membatasi kewajiban Pelanggan untuk membayar biaya serta harga atas penggunaan tanpa lisensi yang diperlukan menurut Bagian 8.5 Ketentuan Layanan.
 
-11. Pembelaan atas Pelanggaran Hak
+11. Pembelaan terhadap Klaim Pelanggaran Hak
 
-Kewajiban Rediacc dalam Ketentuan Layanan untuk melakukan pembelaan atas pelanggaran hak berlaku untuk Perangkat Lunak Berlisensi.
+Kewajiban Rediacc dalam Ketentuan Layanan untuk membela Pelanggan terhadap klaim pelanggaran hak berlaku untuk Perangkat Lunak Berlisensi.
 
 12. Verifikasi
 

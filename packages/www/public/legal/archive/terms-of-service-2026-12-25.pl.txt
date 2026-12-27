@@ -464,7 +464,7 @@ O wszystkich kwestiach dotyczących zdatności arbitrażowej rozstrzyga arbiter,
 
 26.3 Opłaty
 
-Uiszczanie opłat AAA za wniesienie sprawy, opłat administracyjnych i wynagrodzenia arbitra następuje według reguł AAA. W przypadku indywidualnego roszczenia konsumenckiego o wartości 10 000 USD lub mniejszej opłaty te ponosi Rediacc, chyba że arbiter uzna roszczenie za oczywiście bezzasadne lub wniesione w niewłaściwym celu. To przyrzeczenie nie dotyczy żądań, do których stosuje się Mass Arbitration Supplementary Rules; w ich przypadku każda strona płaci swoją część zgodnie z regułami AAA.
+Uiszczanie opłat AAA za wniesienie sprawy, opłat administracyjnych i wynagrodzenia arbitra następuje według reguł AAA. W przypadku indywidualnego roszczenia konsumenckiego o wartości 10 000 USD lub mniejszej opłaty te i wynagrodzenie arbitra ponosi Rediacc, chyba że arbiter uzna roszczenie za oczywiście bezzasadne lub wniesione w niewłaściwym celu. To przyrzeczenie nie dotyczy żądań, do których stosuje się Mass Arbitration Supplementary Rules; w ich przypadku każda strona płaci swoją część zgodnie z regułami AAA.
 
 Jeżeli AAA odmówi prowadzenia sprawy lub ją przerwie, roszczenie można wnieść do sądu zgodnie z punktem 25. Punkty 26.4 i 26.7 mają wówczas nadal zastosowanie.
 

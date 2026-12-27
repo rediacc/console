@@ -53,7 +53,7 @@ Tüm iade taleplerine 5 iş günü içinde yanıt vermeyi hedefliyoruz.
 
 5. İade İşleme
 
-Bir iade talebine gereksiz gecikme olmaksızın karar veririz. Onaylanan iadeyi, iadeyi teyit ettikten sonraki on dört (14) gün içinde öderiz. Yasanın cayma, fiyat indirimi veya sözleşmenin sona ermesinden sonra tüketiciye tanıdığı iade, beyanın bize ulaşmasından sonraki on dört (14) gün içinde ödenir. İadeyi banka havalesiyle, ödemenin geldiği hesaba, faturanın para biriminde yaparız. Kendi bankamızın masraflarını biz öderiz. Yasanın tüketiciye tanıdığı bir iade tüketiciye hiçbir maliyet getirmez. Size bir alacak dekontu verilir. Sizin yerinize başkası ödemiş olsa bile, bu ödemenin iadeyi karşıladığını kabul edersiniz. Bu hesap artık yoksa, sizin olduğunu bize göstermenizden sonra kendi adınıza olan başka bir hesaba öderiz. Yasa gerektirmedikçe başka kişilere iade yapmayız.
+Bir iade talebine gereksiz gecikme olmaksızın karar veririz. Onaylanan iadeyi, iadeyi teyit ettikten sonraki on dört (14) gün içinde öderiz. Yasanın cayma, bedelden indirim veya sözleşmenin sona ermesinden sonra tüketiciye tanıdığı iade, beyanın bize ulaşmasından sonraki on dört (14) gün içinde ödenir. İadeyi banka havalesiyle, ödemenin geldiği hesaba, faturanın para biriminde yaparız. Kendi bankamızın masraflarını biz öderiz. Yasanın tüketiciye tanıdığı bir iade tüketiciye hiçbir maliyet getirmez. Size bir alacak dekontu verilir. Sizin yerinize başkası ödemiş olsa bile, bu ödemeyle iade borcunun sona erdiğini kabul edersiniz. Bu hesap artık yoksa, sizin olduğunu bize göstermenizden sonra kendi adınıza olan başka bir hesaba öderiz. Yasa gerektirmedikçe başka kişilere iade yapmayız.
 
 Tutarın bundan sonra ekstrenizde ne kadar sürede görüneceği bankanıza veya ödeme sağlayıcınıza bağlıdır.
 
@@ -72,4 +72,4 @@ Bu İade Politikasını zaman zaman güncelleyebiliriz. Değişiklikler, güncel
 
 Sorularınız mı var?
 
-İadeler hakkında sorularınız varsa, contact@rediacc.com <mailto:contact@rediacc.com> adresinden bize ulaşın.
+İadeler hakkında sorularınız varsa veya yardıma ihtiyacınız varsa, contact@rediacc.com <mailto:contact@rediacc.com> adresinden bize ulaşın.

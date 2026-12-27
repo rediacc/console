@@ -40,7 +40,7 @@ Rediacc un tā licenču devējiem pieder Licencētā programmatūra un visas int
 
 9. Ierobežota garantija
 
-Rediacc garantē, ka deviņdesmit (90) dienas pēc piegādes Licencētā programmatūra būtiski atbildīs tās Dokumentācijai. Vienīgais Klienta tiesiskās aizsardzības līdzeklis šīs garantijas pārkāpuma gadījumā ir tāds, ka Rediacc novērš neatbilstību vai, ja Rediacc to nevar izdarīt saprātīgā termiņā, jebkura puse drīkst izbeigt attiecīgo Abonementu un Rediacc atmaksā priekšapmaksātās maksas par atlikušo Abonementa termiņu.
+Rediacc garantē, ka deviņdesmit (90) dienas pēc piegādes Licencētā programmatūra visos būtiskajos aspektos atbildīs tās Dokumentācijai. Vienīgais Klienta tiesiskās aizsardzības līdzeklis šīs garantijas pārkāpuma gadījumā ir tāds, ka Rediacc novērš neatbilstību vai, ja Rediacc to nevar izdarīt saprātīgā termiņā, jebkura puse drīkst izbeigt attiecīgo Abonementu un Rediacc atmaksā priekšapmaksātās maksas par atlikušo Abonementa termiņu.
 
 IZŅEMOT ŠO IEROBEŽOTO GARANTIJU, LICENCĒTĀ PROGRAMMATŪRA TIEK NODROŠINĀTA „TĀDA, KĀDA TĀ IR”, UN IR PIEMĒROJAMA PAKALPOJUMU SNIEGŠANAS NOTEIKUMOS IETVERTĀ ATRUNA PAR GARANTIJĀM. Pakalpojumu sniegšanas noteikumu 12. sadaļas rindkopu „Par ko atbild Rediacc”, kas attiecas uz MI asistentu, piemēro arī šeit, arī pēc 90 dienām, šīs Licences 10. sadaļā noteiktā ierobežojuma robežās.
 
@@ -58,7 +58,7 @@ Rediacc mitinātais kontu serveris skaita Ierīces. Pašu uzturēts kontu server
 
 13. Termiņš un izbeigšana
 
-Šī Licence ir spēkā Abonementa termiņā. Jebkura puse drīkst to izbeigt būtiska pārkāpuma dēļ, kas nav novērsts trīsdesmit (30) dienu laikā pēc paziņojuma teksta formā. Pēc termiņa beigām vai izbeigšanas Klients lieto Licencēto programmatūru tikai tā, kā to vēl atļauj plāns Free vai Pakalpojumu sniegšanas noteikumu 21. sadaļa, un pēc pieprasījuma dzēš licenču failus, kas tam šim nolūkam nav vajadzīgi. Klients drīkst turpināt darbināt pašu uzturēto kontu serveri, lai lasītu un eksportētu savus datus. Pakalpojumu sniegšanas noteikumu 21. sadaļu šeit piemēro arī darbības apturēšanai, iebildumam un izbeigšanai svarīga iemesla dēļ. Neapmaksāts rēķins, ko Rediacc izrakstījis Klientam, neizbeidz Abonementu pēc Pakalpojumu sniegšanas noteikumu 7.5. sadaļā minētajām septiņām (7) dienām; tā vietā piemēro Pakalpojumu sniegšanas noteikumu 21. sadaļu.
+Šī Licence ir spēkā Abonementa termiņā. Jebkura puse drīkst to izbeigt būtiska pārkāpuma dēļ, kas nav novērsts trīsdesmit (30) dienu laikā pēc paziņojuma teksta formā. Pēc termiņa beigām vai izbeigšanas Klients lieto Licencēto programmatūru tikai tā, kā to vēl atļauj plāns Free vai Pakalpojumu sniegšanas noteikumu 21. sadaļa, un pēc pieprasījuma dzēš licenču failus, kas tam šim nolūkam nav vajadzīgi. Klients drīkst turpināt darbināt pašu uzturēto kontu serveri, lai lasītu un eksportētu savus datus. Pakalpojumu sniegšanas noteikumu 21. sadaļu šeit piemēro arī Pakalpojumu apturēšanai, iebildumam un izbeigšanai svarīga iemesla dēļ. Neapmaksāts rēķins, ko Rediacc izrakstījis Klientam, neizbeidz Abonementu pēc Pakalpojumu sniegšanas noteikumu 7.5. sadaļā minētajām septiņām (7) dienām; tā vietā piemēro Pakalpojumu sniegšanas noteikumu 21. sadaļu.
 
 14. Eksports, piemērojamie tiesību akti un vispārīgie noteikumi
 

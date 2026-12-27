@@ -37,7 +37,7 @@ Dīkstāve neietver nepieejamību, ko izraisījis kāds no šiem iemesliem:
 - ārkārtas apkope, kas vajadzīga, lai novērstu drošības ievainojamību vai notiekošu uzbrukumu
 - notikumi, ko Rediacc nevar saprātīgi kontrolēt, tostarp interneta vai trešo personu tīklu traucējumi un plaši darbības pārtraukumi pie infrastruktūras, tīkla un mākoņa pakalpojumu sniedzējiem, kuru vidē darbojas Aptvertais pakalpojums
 - Klienta Ierīces, tīkli, programmatūra, konfigurācija vai piekļuves dati vai jebkāda Klienta vai tā Pilnvaroto lietotāju darbība vai bezdarbība
-- darbības apturēšana vai izbeigšana saskaņā ar Pakalpojumu sniegšanas noteikumiem vai lietošana, kas pārkāpj Pieļaujamās lietošanas politiku
+- Pakalpojumu apturēšana vai līguma izbeigšana saskaņā ar Pakalpojumu sniegšanas noteikumiem vai lietošana, kas pārkāpj Pieļaujamās lietošanas politiku
 - eksperimentālas funkcijas vai tas, ka Klients lieto neatbalstītu Lokālās programmatūras versiju
 
 Šos izņēmumus piemēro tikai Ikmēneša pieejamības procenta un Pakalpojuma kredītu aprēķinam. Tie neierobežo jūsu tiesības saskaņā ar Pakalpojumu sniegšanas noteikumu 18. un 19. sadaļu. Mums ir jāpierāda, ka izņēmums ir piemērojams.
