@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: lt
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Klientas siunčia `resource=https://mcp.<region>.rediacc.cloud/g/<grantId>`. Aut
 ## Apimtis
 
 Leidimas aptarnauja tik tą vieną konfigūraciją, kuri jame nurodyta. Įrankio iškvietimas, kuriame nurodoma kita konfigūracija, atmetamas su `REDIACC_GRANT_SCOPE` dar nieko neįvykdžius. Naudotojas, turintis kelias konfigūracijas, autorizuoja po vieną leidimą kiekvienai. Įrankio, kurio nėra leidžiamų sąraše, arba rašymo įrankio tik skaitymui skirtame leidime įrankių sąraše nėra, o iškviestas jis atmetamas.
+
+Agentui, kuriam leidžiama dirbti su originalais, vis tiek reikia sutikimo kiekvienam pakeitimui. Jis parodo leidimą suteikusiam asmeniui nuorodą ir kodą, o šis savo prieigos raktu patvirtina būtent tą komandą. Kopijų pakeitimams sutikimo nereikia.
+
+Originalui ištrinti reikia daugiau. Suteikdamas leidimą, žmogus gali pažymėti langelį, kad agentas galėtų jo to prašyti. Tada kiekvieną kartą jis mato atskirą puslapį, patvirtina savo prieigos raktu ir įveda programos pavadinimą. Ištrinama programa iškart sustoja, o įrenginys saugo jos diską bent septynias dienas. Iki tol `rdc repo undelete` ją susigrąžina, o `rdc repo up` paleidžia; portale jos įrenginio puslapis ją rodo skiltyje „Ištrintos“. Po to ją susigrąžinti galima tik iš atsarginės kopijos, jei tokia yra. Leidimas be šios varnelės niekada neištrina originalo, o organizacija gali tai uždrausti visiems savo nariams. Jūsų pačių prižiūrimame serveryje šios varnelės nėra, ir joks prijungtas agentas neištrina originalo.
 
 ## Regionai
 

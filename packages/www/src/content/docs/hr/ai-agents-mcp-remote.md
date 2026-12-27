@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: hr
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Token nikada ne traje dulje od svojeg ovlaštenja. Tokeni za osvježavanje se ro
 ## Opseg
 
 Ovlaštenje vrijedi samo za jednu konfiguraciju koju navodi. Poziv alata koji navodi drugu konfiguraciju odbija se s `REDIACC_GRANT_SCOPE` prije nego što se išta izvede. Korisnik s više konfiguracija autorizira po jedno ovlaštenje za svaku konfiguraciju. Alat izvan popisa dopuštenih, ili alat za pisanje uz ovlaštenje samo za čitanje, ne nalazi se na popisu alata i odbija se ako se pozove.
+
+Agentu koji smije raditi na izvornicima i dalje treba „da” za svaku promjenu. On osobi koja je dala ovlaštenje prikazuje poveznicu i kod, a ona svojim pristupnim ključem odobrava točno tu naredbu. Za promjene na kopijama ne treba „da”.
+
+Za brisanje izvornika potrebno je više. Kad daje ovlaštenje, osoba može staviti kvačicu da agent od nje smije tražiti takvo brisanje. Tada svaki put vidi zasebnu stranicu, potvrdi svojim pristupnim ključem i upiše naziv aplikacije. Kad se izbriše, aplikacija se odmah zaustavlja, a stroj čuva njezin disk najmanje sedam dana. Do tada je `rdc repo undelete` vraća, a `rdc repo up` je pokreće; stranica njezina stroja na portalu navodi je pod „Izbrisane”. Nakon toga može je vratiti samo sigurnosna kopija, ako postoji. Ovlaštenje bez te kvačice nikada ne briše izvornik, a organizacija to može zabraniti svim svojim članovima. Na vlastitom poslužitelju te kvačice nema i nijedan povezani agent ne briše izvornik.
 
 ## Regije
 

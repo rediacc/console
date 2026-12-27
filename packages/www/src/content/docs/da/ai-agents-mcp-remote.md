@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: da
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Et token lever aldrig længere end sin tilladelse. Fornyelsestokens roteres, og 
 ## Omfang
 
 En tilladelse betjener den ene konfiguration, den angiver. Et værktøjskald, der nævner en anden konfiguration, afvises med `REDIACC_GRANT_SCOPE`, før noget kører. En bruger med flere konfigurationer autoriserer én tilladelse pr. konfiguration. Et værktøj uden for listen over tilladte værktøjer, eller et skriveværktøj under en skrivebeskyttet tilladelse, vises ikke i værktøjslisten og afvises, hvis det kaldes.
+
+En agent, der må arbejde på originaler, skal stadig have et ja til hver ændring. Den viser den person, der gav tilladelsen, et link og en kode, og personen godkender præcis den kommando med sin adgangsnøgle. Ændringer på kopier kræver intet ja.
+
+At slette en original kræver mere. En person kan, når tilladelsen gives, sætte hak ved, at agenten må bede om det. Hver gang ser personen så en særskilt side, bekræfter med sin adgangsnøgle og skriver appens navn. Når den slettes, stopper appen med det samme, og maskinen gemmer dens disk i mindst syv dage. Indtil da henter `rdc repo undelete` den tilbage, og `rdc repo up` starter den; siden for dens maskine i portalen viser den under ”Slettet”. Derefter kan kun en sikkerhedskopi bringe den tilbage, hvis der findes en. En tilladelse uden dette hak sletter aldrig en original, og en organisation kan forbyde det for alle sine medlemmer. På en selvhostet server findes dette hak ikke, og ingen forbundet agent sletter en original.
 
 ## Regioner
 

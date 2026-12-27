@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: pl
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Token nigdy nie działa dłużej niż jego dostęp agenta. Każde użycie tokenu
 ## Zakres
 
 Dostęp agenta obsługuje jedną konfigurację, którą wskazuje. Wywołanie narzędzia, które wskazuje inną konfigurację, jest odrzucane z `REDIACC_GRANT_SCOPE`, zanim cokolwiek się uruchomi. Użytkownik z kilkoma konfiguracjami autoryzuje po jednym dostępie na konfigurację. Narzędzie spoza listy dozwolonych albo narzędzie zapisujące przy dostępie tylko do odczytu nie pojawia się na liście narzędzi i jest odrzucane przy wywołaniu.
+
+Agent, który może pracować na oryginałach, i tak potrzebuje zgody na każdą zmianę. Pokazuje osobie, która przyznała dostęp, link i kod, a ta osoba zatwierdza dokładnie to polecenie swoim kluczem dostępu. Zmiany w kopiach nie wymagają zgody.
+
+Usunięcie oryginału wymaga więcej. Przyznając dostęp, można zaznaczyć pole, które pozwala agentowi o to prosić. Za każdym razem osoba przyznająca dostęp widzi wtedy osobną stronę, potwierdza swoim kluczem dostępu i wpisuje nazwę aplikacji. W chwili usunięcia aplikacja od razu się zatrzymuje, a maszyna przechowuje jej dysk przez co najmniej siedem dni. Do tego czasu `rdc repo undelete` ją przywraca, a `rdc repo up` ją uruchamia; strona jej maszyny w portalu pokazuje ją w sekcji „Usunięte”. Potem przywrócić ją może już tylko kopia zapasowa, o ile istnieje. Dostęp bez tego zaznaczenia nigdy nie usuwa oryginału, a organizacja może tego zabronić wszystkim swoim członkom. Na serwerze hostowanym samodzielnie tego pola nie ma i żaden połączony agent nie usuwa oryginału.
 
 ## Regiony
 

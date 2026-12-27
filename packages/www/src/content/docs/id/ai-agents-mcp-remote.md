@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: id
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Token tidak pernah berlaku lebih lama daripada izin aksesnya. Token penyegaran s
 ## Cakupan
 
 Izin akses hanya melayani satu konfigurasi yang disebutkannya. Panggilan alat yang menyebut konfigurasi lain ditolak dengan `REDIACC_GRANT_SCOPE` sebelum apa pun dijalankan. Pengguna dengan beberapa konfigurasi mengotorisasi satu izin akses per konfigurasi. Alat di luar daftar yang diizinkan, atau alat tulis pada izin akses hanya baca, tidak muncul di daftar alat dan ditolak saat dipanggil.
+
+Agen yang boleh bekerja pada aplikasi asli tetap memerlukan persetujuan untuk setiap perubahan. Agen menampilkan sebuah tautan dan kode kepada orang yang membuat izin akses, lalu orang itu menyetujui perintah yang persis tersebut dengan passkey-nya. Perubahan pada salinan tidak memerlukan persetujuan.
+
+Menghapus aplikasi asli memerlukan lebih dari itu. Saat membuat izin akses, seseorang dapat mencentang bahwa agen boleh meminta penghapusan kepadanya. Setiap kali, ia lalu melihat halaman tersendiri, mengonfirmasi dengan passkey-nya, dan mengetik nama aplikasi. Saat dihapus, aplikasi langsung berhenti, dan mesin menyimpan disknya minimal tujuh hari. Sampai saat itu `rdc repo undelete` mengembalikannya dan `rdc repo up` menjalankannya; halaman mesinnya di portal mencantumkannya di bawah “Terhapus”. Setelah itu, hanya cadangan yang dapat mengembalikannya, jika ada. Izin akses tanpa centang itu tidak pernah menghapus aplikasi asli, dan organisasi dapat melarangnya untuk semua anggotanya. Di server yang di-host sendiri, centang ini tidak ada, dan tidak ada agen terhubung yang menghapus aplikasi asli.
 
 ## Wilayah
 

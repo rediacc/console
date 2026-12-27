@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: hu
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ A token soha nem él tovább az engedélyénél. A frissítési tokenek cserél�
 ## Hatókör
 
 Az engedély az általa megnevezett egyetlen konfigurációt szolgálja ki. A másik konfigurációt megnevező eszközhívást a kiszolgáló `REDIACC_GRANT_SCOPE` kóddal elutasítja, még mielőtt bármi lefutna. A több konfigurációval rendelkező felhasználó konfigurációnként egy engedélyt hagy jóvá. Az engedélyezőlistán kívüli eszköz, illetve a csak olvasási engedélynél az író eszköz nem szerepel az eszközlistában, és a kiszolgáló a hívását elutasítja.
+
+Annak az ügynöknek is minden módosításhoz igen kell, amely eredetiken dolgozhat. Megmutat egy linket és egy kódot annak a személynek, aki az engedélyt létrehozta, ő pedig a passkey-jével jóváhagyja a pontos parancsot. A másolatok módosításához nem kell igen.
+
+Egy eredeti törléséhez több kell. Az engedély létrehozásakor a személy bejelölheti, hogy az ügynök kérhet tőle ilyet. Ezután minden alkalommal egy külön oldalt lát, a passkey-jével megerősíti, és beírja az alkalmazás nevét. Törléskor az alkalmazás azonnal leáll, a gép pedig legalább hét napig megőrzi a lemezét. Addig az `rdc repo undelete` visszahozza, az `rdc repo up` pedig elindítja; a gépének oldala a portálon a „Töröltek” lapon sorolja fel. Utána már csak biztonsági mentésből lehet visszahozni, ha van ilyen. Az az engedély, amelynél ez nincs bejelölve, soha nem töröl eredetit, és a szervezet ezt minden tagjának megtilthatja. Saját üzemeltetésű (self-hosted) kiszolgálón ez a jelölőnégyzet nincs meg, és egyetlen csatlakoztatott ügynök sem töröl eredetit.
 
 ## Régiók
 

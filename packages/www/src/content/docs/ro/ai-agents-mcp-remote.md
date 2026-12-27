@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: ro
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Un token nu supraviețuiește niciodată autorizației sale. Tokenurile de reîm
 ## Domeniul de aplicare
 
 O autorizație deservește singura configurație pe care o indică. Un apel de instrument care numește altă configurație este refuzat cu `REDIACC_GRANT_SCOPE` înainte să ruleze ceva. Un utilizator cu mai multe configurații acordă câte o autorizație pentru fiecare. Un instrument din afara listei permise, sau un instrument de scriere într-o autorizație numai pentru citire, lipsește din lista de instrumente și este refuzat la apelare.
+
+Un agent care are voie să lucreze pe originale are totuși nevoie de un „da” pentru fiecare modificare. El îi arată persoanei care a creat autorizația un link și un cod, iar aceasta aprobă comanda exactă cu cheia sa de acces. Modificările pe copii nu au nevoie de un „da”.
+
+Ștergerea unui original cere mai mult. Când creează autorizația, o persoană poate bifa că agentul are voie să îi ceară o astfel de ștergere. De fiecare dată vede apoi o pagină separată, confirmă cu cheia sa de acces și scrie numele aplicației. La ștergere, aplicația se oprește imediat, iar sistemul păstrează discul ei cel puțin șapte zile. Până atunci, `rdc repo undelete` o readuce, iar `rdc repo up` o pornește; pagina sistemului ei din portal o afișează la „Șterse”. După aceea, o mai poate readuce numai un backup, dacă există vreunul. O autorizație fără această bifă nu șterge niciodată un original, iar o organizație poate interzice acest lucru tuturor membrilor săi. Pe un server self-hosted această bifă nu există și niciun agent conectat nu șterge un original.
 
 ## Regiuni
 

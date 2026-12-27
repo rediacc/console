@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: sk
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Token nikdy neprežije svoje povolenie. Obnovovacie tokeny sa rotujú a ak sa ni
 ## Rozsah
 
 Povolenie slúži iba tej konfigurácii, ktorú určuje. Volanie nástroja, ktoré uvádza inú konfiguráciu, sa odmietne s `REDIACC_GRANT_SCOPE` ešte predtým, než sa čokoľvek spustí. Používateľ s viacerými konfiguráciami autorizuje pre každú z nich jedno povolenie. Nástroj mimo zoznamu povolených alebo zapisovací nástroj v povolení iba na čítanie sa v zozname nástrojov nezobrazí a pri zavolaní sa odmietne.
+
+Agent, ktorý smie pracovať s originálmi, aj tak potrebuje súhlas na každú zmenu. Osobe, ktorá mu udelila povolenie, ukáže odkaz a kód a tá schváli presne tento príkaz svojím prístupovým kľúčom. Zmeny v kópiách súhlas nevyžadujú.
+
+Na odstránenie originálu treba viac. Kto udeľuje povolenie, môže pritom začiarknuť, že ho o to agent smie žiadať. Zakaždým sa mu potom zobrazí samostatná stránka, potvrdí to svojím prístupovým kľúčom a napíše názov aplikácie. Pri odstránení sa aplikácia okamžite zastaví a stroj uchová jej disk aspoň sedem dní. Dovtedy ju `rdc repo undelete` vráti a `rdc repo up` ju spustí; stránka jej stroja v portáli ju uvádza v časti „Odstránené“. Potom ju môže vrátiť už len záloha, ak nejaká existuje. Povolenie bez tohto začiarknutia nikdy neodstráni originál a organizácia to môže zakázať všetkým svojim členom. Na serveri, ktorý prevádzkujete sami, toto začiarkavacie políčko nie je a žiadny pripojený agent originál neodstráni.
 
 ## Regióny
 

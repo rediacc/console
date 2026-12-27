@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: nl
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Een token is nooit langer geldig dan zijn machtiging. Vernieuwingstokens roteren
 ## Bereik
 
 Een machtiging geldt voor de ene configuratie die erin wordt genoemd. Een tool-aanroep die een andere configuratie noemt, wordt met `REDIACC_GRANT_SCOPE` geweigerd voordat er iets wordt uitgevoerd. Een gebruiker met meerdere configuraties autoriseert één machtiging per configuratie. Een tool buiten de toegestane lijst, of een schrijftool onder een alleen-lezenmachtiging, staat niet in de toollijst en wordt bij aanroepen geweigerd.
+
+Een agent die aan originelen mag werken, heeft toch voor elke wijziging een ja nodig. Hij toont de persoon die de machtiging heeft gegeven een link en een code, en die keurt precies die opdracht goed met zijn passkey. Voor wijzigingen aan kopieën is geen ja nodig.
+
+Een origineel verwijderen vraagt meer. Bij het geven van de machtiging kan een persoon aanvinken dat de agent daarom mag vragen. Elke keer ziet die persoon dan een aparte pagina, bevestigt met zijn passkey en typt de naam van de app. Bij het verwijderen stopt de app meteen, en de machine bewaart haar schijf minstens zeven dagen. Tot dan haalt `rdc repo undelete` haar terug en start `rdc repo up` haar; de pagina van haar machine in het portaal toont haar onder “Verwijderd”. Daarna kan alleen een back-up haar nog terugbrengen, als die er is. Een machtiging zonder dat vinkje verwijdert nooit een origineel, en een organisatie kan het voor al haar leden verbieden. Op een zelfgehoste server is dit vinkje er niet, en geen enkele verbonden agent verwijdert een origineel.
 
 ## Regio's
 

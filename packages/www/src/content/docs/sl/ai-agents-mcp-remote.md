@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: sl
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Odjemalec pošlje `resource=https://mcp.<region>.rediacc.cloud/g/<grantId>`. Avt
 ## Obseg
 
 Dovoljenje velja samo za konfiguracijo, ki jo navaja. Klic orodja, ki navaja drugo konfiguracijo, je zavrnjen z `REDIACC_GRANT_SCOPE`, preden se karkoli zažene. Uporabnik z več konfiguracijami odobri po eno dovoljenje za vsako. Orodje zunaj seznama dovoljenih ali orodje za pisanje pri dovoljenju samo za branje ni na seznamu orodij in je ob klicu zavrnjeno.
+
+Agent, ki sme delati na izvirnikih, še vedno potrebuje »da« za vsako spremembo. Osebi, ki je dala dovoljenje, pokaže povezavo in kodo, ta pa natančno ta ukaz odobri s svojim ključem za dostop. Spremembe na kopijah ne potrebujejo »da«.
+
+Za izbris izvirnika je potrebnega več. Ko oseba daje dovoljenje, lahko s kljukico označi, da jo sme agent prositi za tak izbris. Vsakič nato vidi posebno stran, potrdi s svojim ključem za dostop in vpiše ime aplikacije. Ob izbrisu se aplikacija takoj ustavi, stroj pa hrani njen disk vsaj sedem dni. Do takrat jo `rdc repo undelete` vrne, `rdc repo up` pa jo zažene; stran njenega stroja v portalu jo navaja pod »Izbrisane«. Po tem jo lahko vrne samo varnostna kopija, če obstaja. Dovoljenje brez te kljukice nikoli ne izbriše izvirnika, organizacija pa lahko to prepove vsem svojim članom. Na strežniku z lastnim gostovanjem te kljukice ni in noben povezan agent ne izbriše izvirnika.
 
 ## Regije
 

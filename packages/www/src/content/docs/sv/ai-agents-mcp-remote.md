@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: sv
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ En token gäller aldrig längre än sin behörighet. Förnyelsetokens roteras, o
 ## Omfattning
 
 En behörighet gäller den enda konfiguration den anger. Ett verktygsanrop som anger en annan konfiguration nekas med `REDIACC_GRANT_SCOPE` innan något körs. En användare med flera konfigurationer auktoriserar en behörighet per konfiguration. Ett verktyg utanför listan över tillåtna verktyg, eller ett skrivverktyg under en skrivskyddad behörighet, finns inte i verktygslistan och nekas om det anropas.
+
+En agent som får arbeta med original behöver ändå ett ja för varje ändring. Den visar personen som gav behörigheten en länk och en kod, och personen godkänner exakt det kommandot med sin passkey. Ändringar i kopior kräver inget ja.
+
+Att ta bort ett original kräver mer. En person kan, när behörigheten ges, kryssa i att agenten får be om det. Varje gång ser personen då en egen sida, bekräftar med sin passkey och skriver appens namn. När den tas bort stoppas appen direkt, och maskinen sparar dess disk i minst sju dagar. Fram till dess hämtar `rdc repo undelete` tillbaka den och `rdc repo up` startar den; sidan för dess maskin i portalen visar den under ”Borttagna”. Därefter kan bara en säkerhetskopia få tillbaka den, om det finns någon. En behörighet utan den kryssrutan tar aldrig bort ett original, och en organisation kan förbjuda det för alla sina medlemmar. På en egenhostad server finns inte den kryssrutan, och ingen ansluten agent tar bort ett original.
 
 ## Regioner
 

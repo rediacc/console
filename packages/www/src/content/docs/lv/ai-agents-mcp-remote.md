@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: lv
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Pilnvara nekad nav derīga ilgāk par savu atļauju. Atsvaidzināšanas pilnvara
 ## Tvērums
 
 Atļauja apkalpo vienu tajā nosaukto konfigurāciju. Rīka izsaukumu, kas nosauc citu konfigurāciju, noraida ar `REDIACC_GRANT_SCOPE`, pirms kaut kas izpildās. Lietotājs ar vairākām konfigurācijām autorizē vienu atļauju katrai konfigurācijai. Rīks, kas nav atļauto sarakstā, vai rakstīšanas rīks atļaujā, kas ir tikai lasīšanai, nav redzams rīku sarakstā, un izsaukums tiek noraidīts.
+
+Aģentam, kas drīkst strādāt ar oriģināliem, tik un tā vajag piekrišanu katrai izmaiņai. Tas parāda saiti un kodu personai, kura piešķīra atļauju, un šī persona ar savu piekļuves atslēgu apstiprina tieši to komandu. Izmaiņām kopijās piekrišana nav vajadzīga.
+
+Oriģināla dzēšanai vajag vairāk. Piešķirot atļauju, cilvēks var ielikt atzīmi, ka aģents drīkst viņam to lūgt. Tad katru reizi viņš redz atsevišķu lapu, apstiprina ar savu piekļuves atslēgu un ieraksta lietotnes nosaukumu. Kad lietotne tiek dzēsta, tā uzreiz apstājas, un ierīce glabā tās disku vismaz septiņas dienas. Līdz tam `rdc repo undelete` to atgūst un `rdc repo up` to palaiž; portālā tās ierīces lapā tā ir norādīta sadaļā „Dzēstās”. Pēc tam to var atgūt tikai no rezerves kopijas, ja tāda ir. Atļauja bez šīs atzīmes nekad nedzēš oriģinālu, un organizācija to var aizliegt visiem saviem dalībniekiem. Pašu uzturētā serverī šīs atzīmes nav, un neviens pievienots aģents nedzēš oriģinālu.
 
 ## Reģioni
 

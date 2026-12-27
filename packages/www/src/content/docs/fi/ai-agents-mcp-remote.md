@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 34
 language: fi
-sourceHash: "027cab492d5d1641"
+sourceHash: "a0e812b1aae9361e"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -45,6 +45,10 @@ Tunnus ei koskaan ole voimassa valtuutustaan pidempään. Päivitystunnukset vai
 ## Laajuus
 
 Valtuutus palvelee vain sitä konfiguraatiota, jonka se nimeää. Työkalukutsu, joka nimeää toisen konfiguraation, hylätään koodilla `REDIACC_GRANT_SCOPE` ennen kuin mitään ajetaan. Käyttäjä, jolla on useita konfiguraatioita, antaa yhden valtuutuksen konfiguraatiota kohti. Sallittujen luettelon ulkopuolinen työkalu, tai kirjoittava työkalu vain luku -valtuutuksessa, puuttuu työkaluluettelosta ja hylätään kutsuttaessa.
+
+Agentti, joka saa työskennellä alkuperäisten parissa, tarvitsee silti hyväksynnän jokaiseen muutokseen. Se näyttää valtuutuksen antaneelle henkilölle linkin ja koodin, ja tämä hyväksyy täsmälleen kyseisen komennon pääsyavaimellaan. Kopioihin tehtävät muutokset eivät tarvitse hyväksyntää.
+
+Alkuperäisen sovelluksen poistaminen vaatii enemmän. Valtuutusta antaessaan henkilö voi merkitä valintaruudun, jolloin agentti saa pyytää häneltä tällaista poistoa. Joka kerta hän näkee sitten erillisen sivun, vahvistaa pääsyavaimellaan ja kirjoittaa sovelluksen nimen. Kun sovellus poistetaan, se pysähtyy heti, ja kone säilyttää sen levyn vähintään seitsemän päivää. Siihen asti `rdc repo undelete` palauttaa sen ja `rdc repo up` käynnistää sen; portaalissa sen koneen sivu näyttää sen kohdassa ”Poistetut”. Sen jälkeen sen voi palauttaa vain varmuuskopiosta, jos sellainen on. Valtuutus, jossa valintaruutua ei ole merkitty, ei koskaan poista alkuperäistä, ja organisaatio voi kieltää tämän kaikilta jäseniltään. Itse ylläpidetyllä palvelimella tätä valintaruutua ei ole, eikä mikään yhdistetty agentti poista alkuperäistä.
 
 ## Alueet
 
