@@ -197,6 +197,8 @@ describe('SessionStore lifetime: absolute cap and offer window', () => {
       sessionId: opened.sessionId,
       orgId: ALICE.orgId,
       target: 'dev',
+      // A client leaves the record of deleted repositories out of a chat on this word alone (chat-archive.ts).
+      refusesWithoutArchive: true,
     });
     expect(opened.offer.keyId).toBe('dev-1');
   });

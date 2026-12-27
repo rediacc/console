@@ -51,6 +51,7 @@ import {
   secretsOfConfig,
 } from './ai-redactor.js';
 import { type BusyCounter } from './busy.js';
+import { archiveRefusal } from './chat-archive.js';
 import type { ServeDeps } from './deps.js';
 import { type IntentAcks, intentFlusher } from './intent-flush.js';
 import { type DispatchCall, dispatcher, HandedBack } from './mcp-call-dispatch.js';
@@ -413,6 +414,8 @@ async function runChatTool(
     currentRunConfig(handle.config)
   );
   if (outside) return { status: 'refused', code: 'POLICY_DENIED', reason: outside.reason };
+  const unseen = archiveRefusal(handle.config, command.pathKey, request.params);
+  if (unseen) return { status: 'refused', code: 'POLICY_DENIED', reason: unseen };
   const jobs = new ToolCallJobs(call.abortSignal, host.cancelJob);
   const dispatch = dispatcher(
     {

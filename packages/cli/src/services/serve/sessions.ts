@@ -177,6 +177,8 @@ export class SessionStore {
     const offer = await identity.sign(
       {
         ephemeralPub: publicKey,
+        // chat-archive.ts
+        refusesWithoutArchive: true,
         sessionId: id,
         orgId: principal.orgId,
         expiresAt: offerExpiresAt,

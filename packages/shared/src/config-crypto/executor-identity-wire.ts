@@ -23,6 +23,11 @@ export interface ExecutorSessionClaims {
   target: string;
   /** Epoch milliseconds after which the offer is refused. */
   expiresAt: number;
+  /**
+   * This executor refuses what decides by the record of deleted repositories when a chat's slice does not carry it, so
+   * a client may leave the record out. An executor that does not say so gets it.
+   */
+  refusesWithoutArchive?: true;
 }
 
 /** The wire form: `payload` is the exact JSON the signature covers. */
@@ -96,6 +101,8 @@ export function payloadOf(claims: ExecutorSessionClaims): string {
     orgId: claims.orgId,
     target: claims.target,
     expiresAt: claims.expiresAt,
+    // Only when it is said: an offer without it keeps the bytes it always had.
+    ...(claims.refusesWithoutArchive ? { refusesWithoutArchive: true as const } : {}),
   });
 }
 
