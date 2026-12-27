@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fr
-sourceHash: "a06c004499188e9a"
-sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
+sourceHash: "8c1142806cc325ae"
+sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
 Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur distant propose tous les outils sauf ceux réservés au local, et le serveur local les propose tous. Un outil destructeur modifie ou supprime des données. Pour un dépôt grand, le serveur local demande d'abord une confirmation à l'humain. Le serveur distant demande son approbation dans le portail lorsque cette fonction est activée, et indique sinon la commande que l'humain peut exécuter. Une autorisation en lecture seule masque entièrement les outils destructeurs.
@@ -97,9 +97,10 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `repo_admin_fsck` | non | Valider les références de la configuration (branches/HEAD) par rapport aux objets présents sur une machine et signaler les références pendantes et les commits orphelins. |
 | `repo_cat` | non | Lire sur stdout une fenêtre bornée d'un fichier d'un dépôt (les diagnostics vont sur stderr). |
 | `repo_checkout` | oui | Cloner instantanément un commit immuable (ou la pointe d'une branche) dans un nouveau fork de travail inscriptible et y pointer HEAD. |
-| `repo_commit` | oui | Figer un fork de travail monté en un nouveau commit immuable (comme avec git). |
+| `repo_commit` | non | Figer un fork de travail monté en un nouveau commit immuable (comme avec git). |
 | `repo_create` | oui | Créer un nouveau dépôt. |
-| `repo_delete` | oui | Supprimer un dépôt et ses données : ses conteneurs, ses volumes et son image sur la machine sont détruits. |
+| `repo_delete` | oui | Supprimer un dépôt : un original est conservé au moins sept jours et peut être rétabli ; un fork est supprimé immédiatement. |
+| `repo_deleted_list` | non | Lister les dépôts supprimés que des machines conservent encore, avec la machine, le nom, le GUID, la taille et la date au plus tôt à laquelle chacun est supprimé définitivement. |
 | `repo_diff` | non | Diff au niveau des fichiers, façon git, entre deux dépôts forkés. |
 | `repo_down` | oui | Arrêter les conteneurs Docker d'un dépôt (exécute Rediaccfile down). |
 | `repo_exec` | oui | Exécuter une commande dans un conteneur d'un dépôt. |
@@ -111,17 +112,19 @@ Les deux serveurs MCP puisent leurs outils dans un même registre. Le serveur di
 | `repo_log` | non | Afficher l'historique des commits accessible depuis le commit courant d'un fork de travail (ou une référence de commit), en parcourant la chaîne de parents enregistrée par 'rdc repo commit'. |
 | `repo_logs` | non | Afficher les journaux applicatifs des conteneurs d'un dépôt. |
 | `repo_merge` | oui | Fusionner, en respectant le cycle de vie, un commit ou fork source dans un fork de travail cible. |
-| `repo_migrate` | oui | Déplacer un dépôt vers une autre machine avec un arrêt minimal : copie en deux phases (synchronisation en masse à chaud, puis arrêt bref, synchronisation du delta et démarrage sur la destination) avec bascule DNS. |
+| `repo_migrate` | oui | Déplacer un dépôt et ses forks vers une autre machine avec un bref arrêt ; l'ancienne machine conserve les anciens disques au moins sept jours. |
 | `repo_opens` | non | Lister les ouvertures de fichiers enregistrées pour un dépôt sur une fenêtre de temps : heure, processus et chemin, les chemins sensibles étant signalés. |
+| `repo_own-port` | non | Attribuer à un port d'une application son propre numéro sur la machine. |
 | `repo_pull` | oui | Récupérer un dépôt depuis une autre machine. |
 | `repo_push` | oui | Envoyer la sauvegarde d'un dépôt vers le stockage ou directement vers une autre machine. |
 | `repo_replicate` | non | Provisionner des réplicas en lecture d'un dépôt. |
-| `repo_replicate_remove` | oui | Supprimer un ensemble de réplicas : effacer ses objets k8s générés (limités par étiquette), abandonner ses datastores forkés, supprimer son instantané et oublier l'état. |
+| `repo_replicate_remove` | oui | Supprimer tous les ensembles de réplicas d'un dépôt : effacer leurs objets k8s générés (limités par étiquette), abandonner leurs datastores forkés, supprimer leur instantané et oublier l'état. |
 | `repo_replicate_status` | non | Afficher les ensembles de réplicas gérés : réplicas, nœuds hôtes, datastores forkés, instantané et horodatages de rafraîchissement. |
 | `repo_secret_get` | non | Afficher l'empreinte SHA-256 d'un secret. |
 | `repo_secret_list` | non | Lister les clés et les modes des secrets (jamais les valeurs, jamais les empreintes). |
 | `repo_status` | non | Obtenir l'état d'un dépôt (état du montage, démon Docker actif, nombre de conteneurs, usage disque). |
 | `repo_trim` | oui | Récupérer l'espace du pool de datastore à partir des dépôts montés (à chaud, sans interruption). |
+| `repo_undelete` | non | Rétablir un dépôt supprimé dont la machine conserve encore le disque, par son nom ou son GUID, avec @machine lorsque plusieurs machines le conservent. |
 | `repo_up` | oui | Déployer ou mettre à jour un dépôt (exécute les étapes up() du Rediaccfile, démarre ce qui n'est pas en cours d'exécution). |
 
 <!-- <<< translated-table -->

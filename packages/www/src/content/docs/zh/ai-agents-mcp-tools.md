@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "a06c004499188e9a"
-sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
+sourceHash: "8c1142806cc325ae"
+sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
 两个 MCP 服务器的工具都来自同一个注册表。远程服务器提供除仅限本地之外的所有工具，本地服务器则提供全部工具。破坏性工具会更改或删除数据。对于 grand 仓库，本地服务器会先请求人工确认；远程服务器在此功能开启时会在门户中请求人工批准，否则会给出可由人工执行的命令。只读授权会完全隐藏破坏性工具。
@@ -97,9 +97,10 @@ sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 | `repo_admin_fsck` | 否 | 对照机器上实际存在的对象，校验配置中的引用（分支/HEAD），并报告悬空引用和孤立提交。 |
 | `repo_cat` | 否 | 将仓库中某个文件的一段有限范围读取到 stdout（诊断信息输出到 stderr）。 |
 | `repo_checkout` | 是 | 将不可变提交（或分支末端）即时克隆为新的可写工作分叉，并让 HEAD 指向它。 |
-| `repo_commit` | 是 | 将已挂载的工作分叉冻结为新的不可变提交（类似 git）。 |
+| `repo_commit` | 否 | 将已挂载的工作分叉冻结为新的不可变提交（类似 git）。 |
 | `repo_create` | 是 | 创建新仓库。 |
-| `repo_delete` | 是 | 删除仓库及其数据：其在机器上的容器、卷和仓库镜像都会被销毁。 |
+| `repo_delete` | 是 | 删除仓库：原始仓库至少保留七天，并可恢复；分叉会立即删除。 |
+| `repo_deleted_list` | 否 | 列出机器仍保留着的已删除仓库，包括机器、名称、GUID、大小，以及每个仓库被永久删除的最早时间。 |
 | `repo_diff` | 否 | 在两个分叉仓库之间，输出 git 风格的文件级差异。 |
 | `repo_down` | 是 | 停止仓库的 Docker 容器（运行 Rediaccfile 的 down）。 |
 | `repo_exec` | 是 | 在仓库容器内运行命令。 |
@@ -111,17 +112,19 @@ sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 | `repo_log` | 否 | 输出从工作分叉的当前提交（或某个提交引用）可达的提交历史，沿着 'rdc repo commit' 记录的父提交链回溯。 |
 | `repo_logs` | 否 | 显示仓库容器的应用日志。 |
 | `repo_merge` | 是 | 以不破坏生命周期的方式，将源提交/分叉合并到目标工作分叉。 |
-| `repo_migrate` | 是 | 以最短停机时间将仓库迁移到另一台机器：分两阶段复制（运行中批量同步，然后短暂停止、增量同步并在目标端启动），并完成 DNS 切换。 |
+| `repo_migrate` | 是 | 将仓库及其分叉迁移到另一台机器，期间短暂停机；旧机器至少保留旧磁盘七天。 |
 | `repo_opens` | 否 | 列出某个仓库在指定时间窗口内记录的文件打开记录：时间、进程和路径，敏感路径会被标出。 |
+| `repo_own-port` | 否 | 为应用的某个端口分配它在机器上的专属编号。 |
 | `repo_pull` | 是 | 从另一台机器拉取仓库。 |
 | `repo_push` | 是 | 将仓库备份推送到存储，或直接推送到另一台机器。 |
 | `repo_replicate` | 否 | 为仓库供应只读副本。 |
-| `repo_replicate_remove` | 是 | 移除一个副本集：删除其生成的 k8s 对象（按标签限定），丢弃其分叉数据存储，放弃其快照，并清除状态。 |
+| `repo_replicate_remove` | 是 | 移除仓库的每个副本集：删除其生成的 k8s 对象（按标签限定），丢弃其分叉数据存储，放弃其快照，并清除状态。 |
 | `repo_replicate_status` | 否 | 显示受管的副本集：副本、承载节点、分叉数据存储、快照和刷新时间戳。 |
 | `repo_secret_get` | 否 | 显示密钥的 SHA-256 摘要。 |
 | `repo_secret_list` | 否 | 列出密钥的键名和模式（绝不显示值，也不显示摘要）。 |
 | `repo_status` | 否 | 获取仓库状态（挂载状态、Docker 守护进程是否运行、容器数量、磁盘用量）。 |
 | `repo_trim` | 是 | 从已挂载的仓库回收数据存储池空间（在线进行，零停机）。 |
+| `repo_undelete` | 否 | 按名称或 GUID 恢复已删除、但其机器仍保留磁盘的仓库；如果有多台机器保留它，请加上 @machine。 |
 | `repo_up` | 是 | 部署或更新仓库（运行 Rediaccfile 的 up() 步骤，启动尚未运行的部分）。 |
 
 <!-- <<< translated-table -->

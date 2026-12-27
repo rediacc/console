@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: pt
-sourceHash: "a06c004499188e9a"
-sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
+sourceHash: "8c1142806cc325ae"
+sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
 Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O servidor remoto oferece todas as ferramentas, exceto as exclusivamente locais, e o servidor local oferece todas. Uma ferramenta destrutiva altera ou elimina dados. Num repositório grand, o servidor local pede primeiro a confirmação de uma pessoa. O servidor remoto pede a aprovação dessa pessoa no portal, onde a função estiver ativada, e caso contrário indica o comando que ela pode executar. Uma concessão só de leitura esconde por completo as ferramentas destrutivas.
@@ -96,9 +96,10 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `repo_admin_fsck` | não | Valida as referências da configuração (branches/HEAD) em relação aos objetos presentes numa máquina e reporta referências pendentes e commits órfãos. |
 | `repo_cat` | não | Lê em stdout uma janela limitada de um ficheiro de um repositório (os diagnósticos vão para stderr). |
 | `repo_checkout` | sim | Clona instantaneamente um commit imutável (ou a ponta de um branch) num novo fork de trabalho gravável e aponta o HEAD para ele. |
-| `repo_commit` | sim | Congela um fork de trabalho montado num novo commit imutável (como no git). |
+| `repo_commit` | não | Congela um fork de trabalho montado num novo commit imutável (como no git). |
 | `repo_create` | sim | Cria um novo repositório. |
-| `repo_delete` | sim | Elimina um repositório e os respetivos dados: os contentores, os volumes e a imagem na máquina são destruídos. |
+| `repo_delete` | sim | Elimina um repositório: um original é mantido durante pelo menos sete dias e pode ser recuperado; um fork é eliminado de imediato. |
+| `repo_deleted_list` | não | Lista os repositórios eliminados que as máquinas ainda mantêm, com a máquina, o nome, o GUID, o tamanho e a data a partir da qual cada um é eliminado definitivamente. |
 | `repo_diff` | não | Diff ao nível do ficheiro no estilo git entre dois repositórios fork. |
 | `repo_down` | sim | Interrompe os contentores Docker de um repositório (executa Rediaccfile down). |
 | `repo_exec` | sim | Executa um comando dentro de um contentor de um repositório. |
@@ -110,17 +111,19 @@ Os dois servidores MCP vão buscar as suas ferramentas a um único registo. O se
 | `repo_log` | não | Imprime o histórico de commits alcançável a partir do commit atual de um fork de trabalho (ou de uma referência de commit), percorrendo a cadeia de pais registada por 'rdc repo commit'. |
 | `repo_logs` | não | Mostra os logs da aplicação dos contentores de um repositório. |
 | `repo_merge` | sim | Faz merge, de forma segura para o ciclo de vida, um commit ou fork de origem num fork de trabalho de destino. |
-| `repo_migrate` | sim | Move um repositório para outra máquina com o mínimo de indisponibilidade: cópia em duas fases (sincronização em massa em execução, depois uma paragem curta, sincronização do delta e início no destino) com troca de DNS. |
+| `repo_migrate` | sim | Move um repositório e os seus forks para outra máquina com uma breve paragem; a máquina antiga mantém os discos antigos durante pelo menos sete dias. |
 | `repo_opens` | não | Lista as aberturas de ficheiros registadas para um repositório numa janela de tempo: hora, processo e caminho, com os caminhos sensíveis marcados. |
+| `repo_own-port` | não | Dá a uma porta de uma aplicação o seu próprio número na máquina. |
 | `repo_pull` | sim | Transfere um repositório de outra máquina. |
 | `repo_push` | sim | Envia o backup de um repositório para o armazenamento ou diretamente para outra máquina. |
 | `repo_replicate` | não | Provisiona réplicas de leitura de um repositório. |
-| `repo_replicate_remove` | sim | Remove um conjunto de réplicas: elimina os objetos k8s gerados (limitados por etiqueta), descarta os datastores fork, remove o snapshot e esquece o estado. |
+| `repo_replicate_remove` | sim | Remove todos os conjuntos de réplicas de um repositório: elimina os objetos k8s gerados (limitados por etiqueta), descarta os datastores fork, remove o snapshot e esquece o estado. |
 | `repo_replicate_status` | não | Mostra os conjuntos de réplicas geridos: réplicas, nós anfitriões, datastores fork, snapshot e horários de atualização. |
 | `repo_secret_get` | não | Mostra o digest SHA-256 de um segredo. |
 | `repo_secret_list` | não | Lista as chaves e os modos dos segredos (nunca valores, nunca digests). |
 | `repo_status` | não | Obtém o estado de um repositório (estado da montagem, daemon do Docker em execução, número de contentores, utilização de disco). |
 | `repo_trim` | sim | Recupera espaço do pool do datastore a partir de repositórios montados (online, sem indisponibilidade). |
+| `repo_undelete` | não | Recupera um repositório eliminado cujo disco a máquina ainda mantém, pelo nome ou pelo GUID, com @machine quando mais do que uma máquina o mantém. |
 | `repo_up` | sim | Implementa ou atualiza um repositório (executa os passos up() do Rediaccfile e inicia o que não está em execução). |
 
 <!-- <<< translated-table -->

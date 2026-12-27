@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "a06c004499188e9a"
-sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
+sourceHash: "8c1142806cc325ae"
+sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
 Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-Server bietet jedes Tool außer den rein lokalen an, der lokale Server bietet alle an. Ein destruktives Tool ändert oder löscht Daten. Bei einem Grand-Repository bittet der lokale Server zuerst den Menschen um Bestätigung. Der Remote-Server holt die Freigabe des Menschen im Portal ein, wo das eingeschaltet ist, und nennt sonst den Befehl, den der Mensch ausführen kann. Ein Nur-Lesen-Grant blendet destruktive Tools vollständig aus.
@@ -97,9 +97,10 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `repo_admin_fsck` | nein | Konfigurationsreferenzen (Branches/HEAD) gegen die auf einer Maschine vorhandenen Objekte prüfen und hängende Referenzen sowie verwaiste Commits melden. |
 | `repo_cat` | nein | Einen begrenzten Ausschnitt einer Datei in einem Repository auf stdout lesen (Diagnosen gehen an stderr). |
 | `repo_checkout` | ja | Einen unveränderlichen Commit (oder Branch-Spitze) sofort in einen frischen beschreibbaren Arbeits-Fork klonen und HEAD darauf setzen. |
-| `repo_commit` | ja | Einen eingebundenen Arbeits-Fork in einen neuen unveränderlichen Commit einfrieren (wie bei Git). |
+| `repo_commit` | nein | Einen eingebundenen Arbeits-Fork in einen neuen unveränderlichen Commit einfrieren (wie bei Git). |
 | `repo_create` | ja | Ein neues Repository erstellen. |
-| `repo_delete` | ja | Ein Repository samt Daten löschen: Seine Container, Volumes und sein Image auf der Maschine werden vernichtet. |
+| `repo_delete` | ja | Ein Repository löschen: Ein Original bleibt mindestens sieben Tage erhalten und kann zurückgeholt werden; ein Fork wird sofort entfernt. |
+| `repo_deleted_list` | nein | Gelöschte Repositories auflisten, die Maschinen noch aufbewahren, mit Maschine, Name, GUID, Größe und dem frühesten Zeitpunkt, zu dem jedes endgültig gelöscht wird. |
 | `repo_diff` | nein | Datei-Diff im Git-Stil zwischen zwei Fork-Repositories. |
 | `repo_down` | ja | Die Docker-Container eines Repositorys stoppen (führt Rediaccfile down aus). |
 | `repo_exec` | ja | Einen Befehl in einem Repository-Container ausführen. |
@@ -111,17 +112,19 @@ Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-
 | `repo_log` | nein | Den Commit-Verlauf ausgeben, der vom aktuellen Commit eines Arbeits-Forks (oder einer Commit-Referenz) erreichbar ist, entlang der von 'rdc repo commit' erfassten Elternkette. |
 | `repo_logs` | nein | Anwendungslogs aus den Containern eines Repositorys anzeigen. |
 | `repo_merge` | ja | Einen Quell-Commit oder -Fork lebenszyklussicher in einen Ziel-Arbeits-Fork mergen. |
-| `repo_migrate` | ja | Ein Repository mit minimaler Ausfallzeit auf eine andere Maschine verschieben: zweiphasige Kopie (Massensynchronisation im Betrieb, dann kurzer Stopp, Delta-Sync und Start am Ziel) mit DNS-Umschaltung. |
+| `repo_migrate` | ja | Ein Repository und seine Forks mit kurzem Stopp auf eine andere Maschine verschieben; die alte Maschine behält die alten Datenträger mindestens sieben Tage. |
 | `repo_opens` | nein | Die für ein Repository in einem Zeitfenster aufgezeichneten Dateiöffnungen auflisten: Zeit, Prozess und Pfad, sensible Pfade markiert. |
+| `repo_own-port` | nein | Einem Port einer App eine eigene Nummer auf der Maschine geben. |
 | `repo_pull` | ja | Ein Repository von einer anderen Maschine holen. |
 | `repo_push` | ja | Ein Repository-Backup in den Speicher oder direkt auf eine andere Maschine übertragen. |
 | `repo_replicate` | nein | Lese-Replikate eines Repositorys bereitstellen. |
-| `repo_replicate_remove` | ja | Ein Replikat-Set entfernen: seine erzeugten k8s-Objekte (label-begrenzt) löschen, seine Fork-Datastores verwerfen, seinen Snapshot entfernen und den Zustand vergessen. |
+| `repo_replicate_remove` | ja | Alle Replikat-Sets eines Repositorys entfernen: ihre erzeugten k8s-Objekte (label-begrenzt) löschen, ihre Fork-Datastores verwerfen, ihren Snapshot entfernen und den Zustand vergessen. |
 | `repo_replicate_status` | nein | Verwaltete Replikat-Sets anzeigen: Replikate, Host-Knoten, Fork-Datastores, Snapshot und Aktualisierungszeitpunkte. |
 | `repo_secret_get` | nein | Den SHA-256-Digest eines Secrets anzeigen. |
 | `repo_secret_list` | nein | Secret-Schlüssel und -Modi auflisten (nie Werte, nie Digests). |
 | `repo_status` | nein | Repository-Status abrufen (Mount-Zustand, Docker-Daemon läuft, Container-Anzahl, Festplattennutzung). |
 | `repo_trim` | ja | Speicherplatz des Datastore-Pools aus eingebundenen Repositories freigeben (online, ohne Ausfallzeit). |
+| `repo_undelete` | nein | Ein gelöschtes Repository zurückholen, dessen Datenträger seine Maschine noch aufbewahrt, über seinen Namen oder seine GUID, mit @machine, wenn mehrere Maschinen es aufbewahren. |
 | `repo_up` | ja | Ein Repository bereitstellen oder aktualisieren (führt die up()-Schritte des Rediaccfile aus und startet, was nicht läuft). |
 
 <!-- <<< translated-table -->

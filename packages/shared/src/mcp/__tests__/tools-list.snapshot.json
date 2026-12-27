@@ -1428,7 +1428,7 @@
   {
     "name": "machine_deprovision",
     "title": "Machine deprovision",
-    "description": "Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
+    "description": "Destroy a cloud-provisioned machine and remove it from the config. Before the question it names the apps on the machine and says which of them have a cloud backup. In a shell only a person can run it. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2157,17 +2157,13 @@
         "background": {
           "description": "Return the job id at once",
           "type": "boolean"
-        },
-        "confirm": {
-          "description": "Confirmation value a refusal of this tool named (the repository it would change); pass it to run the command on a grand repository.",
-          "type": "string"
         }
       },
       "required": ["ref", "message"]
     },
     "annotations": {
       "readOnlyHint": false,
-      "destructiveHint": true,
+      "destructiveHint": false,
       "idempotentHint": false,
       "openWorldHint": true
     }
@@ -2229,10 +2225,6 @@
         "archive_config": {
           "type": "boolean",
           "description": "Move config entry to deletedRepositories for later recovery"
-        },
-        "purge_backups": {
-          "type": "boolean",
-          "description": "Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire"
         },
         "background": {
           "description": "Return the job id at once",
@@ -2322,7 +2314,7 @@
   {
     "name": "repo_down",
     "title": "Repo down",
-    "description": "Stop repository Docker containers (runs Rediaccfile down). Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume.",
+    "description": "Stop repository Docker containers (runs Rediaccfile down). With autostart on, the machine starts it again within a few minutes. Does NOT unmount the encrypted volume by default -- repo stays mounted and can be restarted with repo_up. Use unmount=true to also lock the encrypted volume.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2680,7 +2672,7 @@
   {
     "name": "repo_migrate",
     "title": "Repo migrate",
-    "description": "Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. The repo keeps its identity and secrets. Use repo_push for a backup copy that stays on both machines.",
+    "description": "Move a repository and its forks to another machine with a short stop; the old machine keeps the old disks for at least seven days. The data is copied while the app runs, then the app stops, the last changes follow, and it starts on the new machine, with its DNS records moved. The repo keeps its identity and secrets. The same call goes on with a move that broke off. Use repo_push for a backup copy that stays on both machines.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",
@@ -2716,7 +2708,11 @@
         },
         "keep_source": {
           "type": "boolean",
-          "description": "Keep the old disks on the source machine until a person ends them. Without it they are kept for at least seven days. They are set aside in both cases and do not start there"
+          "description": "Keep the old disks on the source machine until a person deletes them. Without it they are kept for at least seven days. They are set aside in both cases and do not start there"
+        },
+        "abandon": {
+          "type": "boolean",
+          "description": "Give up a move that broke off before the app left its machine. The copy that waits on the target goes, and the app stays where it is. A move that is further is refused"
         },
         "background": {
           "description": "Return the job id at once",
@@ -2971,7 +2967,7 @@
   {
     "name": "repo_replicate_remove",
     "title": "Repo replicate remove",
-    "description": "Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. Infra steps are best-effort so removal converges even on a partially-gone cluster.",
+    "description": "Remove every replica set of a repository: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. The repository itself stays, with its data. Infra steps are best-effort so removal converges even on a partially-gone cluster.",
     "inputSchema": {
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "type": "object",

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "a06c004499188e9a"
-sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
+sourceHash: "8c1142806cc325ae"
+sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
 İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sunar. Yıkıcı bir araç veriyi değiştirir veya siler. Grand bir depo için yerel sunucu önce insandan onay ister. Uzak sunucu, bu özellik açıksa insanın onayını portalda ister; değilse insanın çalıştıracağı komutu belirtir. Salt okunur bir grant, yıkıcı araçları tamamen gizler.
@@ -97,9 +97,10 @@ sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 | `repo_admin_fsck` | hayır | Yapılandırma başvurularını (dallar/HEAD) bir makinede bulunan nesnelere karşı doğrular; boşta kalan başvuruları ve sahipsiz commit'leri bildirir. |
 | `repo_cat` | hayır | Bir depodaki dosyanın sınırlı bir bölümünü stdout'a okur (tanılar stderr'e gider). |
 | `repo_checkout` | evet | Değişmez bir commit'i (veya dal ucunu) anında yeni, yazılabilir bir çalışma çatalına kopyalar ve HEAD'i oraya yönlendirir. |
-| `repo_commit` | evet | Bağlı bir çalışma çatalını yeni, değişmez bir commit'e dondurur (git benzeri). |
+| `repo_commit` | hayır | Bağlı bir çalışma çatalını yeni, değişmez bir commit'e dondurur (git benzeri). |
 | `repo_create` | evet | Yeni bir depo oluşturur. |
-| `repo_delete` | evet | Bir depoyu ve verilerini siler: makinedeki konteynerleri, birimleri ve imajı yok edilir. |
+| `repo_delete` | evet | Bir depoyu siler: asıl depo en az yedi gün saklanır ve geri getirilebilir; çatal ise hemen silinir. |
+| `repo_deleted_list` | hayır | Makinelerin hâlâ sakladığı silinmiş depoları; makine, ad, GUID, boyut ve her birinin kalıcı olarak silineceği en erken zamanla birlikte listeler. |
 | `repo_diff` | hayır | İki çatallanmış depo arasında git tarzı dosya düzeyinde fark. |
 | `repo_down` | evet | Bir deponun Docker konteynerlerini durdurur (Rediaccfile down çalıştırır). |
 | `repo_exec` | evet | Bir depo konteynerinin içinde komut çalıştırır. |
@@ -111,17 +112,19 @@ sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
 | `repo_log` | hayır | Bir çalışma çatalının geçerli commit'inden (veya bir commit başvurusundan) erişilebilen commit geçmişini, 'rdc repo commit' tarafından kaydedilen üst zincirini izleyerek yazdırır. |
 | `repo_logs` | hayır | Bir deponun konteynerlerinden uygulama günlüklerini gösterir. |
 | `repo_merge` | evet | Bir kaynak commit'i/çatalı, yaşam döngüsünü bozmadan hedef çalışma çatalına birleştirir. |
-| `repo_migrate` | evet | Bir depoyu en az kesintiyle başka bir makineye taşır: iki aşamalı kopya (çalışırken toplu eşitleme, ardından kısa durdurma, fark eşitlemesi ve hedefte başlatma) ve DNS geçişi. |
+| `repo_migrate` | evet | Bir depoyu ve çatallarını kısa bir duraklamayla başka bir makineye taşır; eski makine eski diskleri en az yedi gün saklar. |
 | `repo_opens` | hayır | Bir depo için zaman aralığında kaydedilen dosya açmalarını listeler: zaman, süreç ve yol; hassas yollar işaretlenir. |
+| `repo_own-port` | hayır | Bir uygulamanın bir portuna makinede kendi numarasını verir. |
 | `repo_pull` | evet | Bir depoyu başka bir makineden çeker. |
 | `repo_push` | evet | Bir deponun yedeğini depolamaya veya doğrudan başka bir makineye gönderir. |
 | `repo_replicate` | hayır | Bir deponun salt okunur kopyalarını sağlar. |
-| `repo_replicate_remove` | evet | Bir kopya kümesini kaldırır: oluşturulan k8s nesnelerini (etiketle sınırlı) siler, çatal veri depolarını atar, anlık görüntüsünü bırakır ve durumu unutur. |
+| `repo_replicate_remove` | evet | Bir deponun tüm kopya kümelerini kaldırır: oluşturulan k8s nesnelerini (etiketle sınırlı) siler, çatal veri depolarını atar, anlık görüntüsünü bırakır ve durumu unutur. |
 | `repo_replicate_status` | hayır | Yönetilen kopya kümelerini gösterir: kopyalar, barındıran düğümler, çatal veri depoları, anlık görüntü ve yenileme zamanları. |
 | `repo_secret_get` | hayır | Bir sırrın SHA-256 özetini gösterir. |
 | `repo_secret_list` | hayır | Sır anahtarlarını ve kiplerini listeler (değerleri veya özetleri asla göstermez). |
 | `repo_status` | hayır | Bir deponun durumunu getirir (bağlama durumu, Docker arka plan hizmetinin çalışıp çalışmadığı, konteyner sayısı, disk kullanımı). |
 | `repo_trim` | evet | Bağlı depolardan veri deposu havuzu alanını geri kazanır (çevrimiçi, kesintisiz). |
+| `repo_undelete` | hayır | Diski makinesinde hâlâ saklanan silinmiş bir depoyu adıyla veya GUID'iyle geri getirir; birden fazla makine saklıyorsa @machine eklenir. |
 | `repo_up` | evet | Bir depoyu dağıtır veya günceller (Rediaccfile'ın up() adımlarını çalıştırır, çalışmayanları başlatır). |
 
 <!-- <<< translated-table -->

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "a06c004499188e9a"
-sourceCommit: "71f6e039e0b6067bbbc72ec85b575fee03efbb49"
+sourceHash: "8c1142806cc325ae"
+sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
 ---
 
 Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pakub kõiki tööriistu peale ainult kohalike ja kohalik server pakub kõiki. Hävitav tööriist muudab või kustutab andmeid. Grand-hoidla puhul palub kohalik server esmalt inimeselt kinnitust. Kaugserver küsib inimese heakskiitu portaalis, kui see funktsioon on sisse lülitatud, ja nimetab muul juhul käsu, mille inimene saab ise käivitada. Kirjutuskaitstud luba peidab hävitavad tööriistad täielikult.
@@ -97,9 +97,10 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `repo_admin_fsck` | ei | Valideerib konfiguratsiooni viited (harud/HEAD) masinas olevate objektide vastu; teatab rippuvad viited ja orvusissekanded. |
 | `repo_cat` | ei | Loeb hoidlas oleva faili piiratud akna standardväljundisse (diagnostika läheb stderr'i). |
 | `repo_checkout` | jah | Kloonib muutumatu sissekande (või haru otsa) koheselt uude kirjutatavasse töötavasse hargnemisse ja suunab HEAD sellele. |
-| `repo_commit` | jah | Külmutab haagitud töötava hargnemise uueks muutumatuks sissekandeks (git-laadne). |
+| `repo_commit` | ei | Külmutab haagitud töötava hargnemise uueks muutumatuks sissekandeks (git-laadne). |
 | `repo_create` | jah | Loob uue hoidla. |
-| `repo_delete` | jah | Kustutab hoidla ja selle andmed: selle konteinerid, köited ja tõmmis masinas hävitatakse. |
+| `repo_delete` | jah | Kustutab hoidla: originaal säilitatakse vähemalt seitse päeva ja selle saab tagasi tuua; hargnemine kustub kohe. |
+| `repo_deleted_list` | ei | Loetleb kustutatud hoidlad, mida masinad veel säilitavad, koos masina, nime, GUID-i, suuruse ja varaseima ajaga, mil igaüks jäädavalt kustutatakse. |
 | `repo_diff` | ei | Git-laadne failitaseme erinevus kahe hargnenud hoidla vahel. |
 | `repo_down` | jah | Peatab hoidla Dockeri konteinerid (käivitab Rediaccfile'i down). |
 | `repo_exec` | jah | Käivitab käsu hoidla konteineris. |
@@ -111,17 +112,19 @@ Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pa
 | `repo_log` | ei | Prindib sissekannete ajaloo, mis on kättesaadav töötava hargnemise praegusest sissekandest (või sissekande viitest), käies läbi vanemaahela, mille salvestas 'rdc repo commit'. |
 | `repo_logs` | ei | Näitab hoidla konteinerite rakenduse logisid. |
 | `repo_merge` | jah | Elutsüklile ohutu liitmine lähtesissekande/hargnemise sihtmärgiks olevasse töötavasse hargnemisse. |
-| `repo_migrate` | jah | Liigutab hoidla teise masinasse minimaalse seisakuga: kahefaasiline kopeerimine (hulgisünkroonimine töötamise ajal, seejärel lühike peatus + deltasünkroonimine + käivitus sihtkohas) koos DNS-i ümberlülitusega. |
+| `repo_migrate` | jah | Liigutab hoidla ja selle hargnemised lühikese peatusega teise masinasse; vana masin säilitab vanad kettad vähemalt seitse päeva. |
 | `repo_opens` | ei | Loetleb hoidlale ajaaknas salvestatud failiavamised: aeg, protsess ja tee, tundlikud teed märgitud. |
+| `repo_own-port` | ei | Annab rakenduse pordile masinas oma numbri. |
 | `repo_pull` | jah | Tõmbab hoidla teisest masinast. |
 | `repo_push` | jah | Saadab hoidla varukoopia salvestusse või otse teise masinasse. |
 | `repo_replicate` | ei | Loob hoidlale lugemisreplikad. |
-| `repo_replicate_remove` | jah | Eemaldab replikakomplekti: kustutab selle genereeritud k8s-objektid (sildiulatusega), loobub selle hargnemise andmehoidlatest, jätab maha selle hetktõmmise ja unustab oleku. |
+| `repo_replicate_remove` | jah | Eemaldab hoidla kõik replikakomplektid: kustutab selle genereeritud k8s-objektid (sildiulatusega), loobub selle hargnemise andmehoidlatest, jätab maha selle hetktõmmise ja unustab oleku. |
 | `repo_replicate_status` | ei | Näitab hallatavaid replikakomplekte: replikaid, majutavaid sõlmi, hargnemise andmehoidlaid, hetktõmmist ja värskendusaegu. |
 | `repo_secret_get` | ei | Näitab saladuse SHA-256 sõrmejälge. |
 | `repo_secret_list` | ei | Loetleb saladuste võtmed ja režiimid (mitte kunagi väärtusi ega sõrmejälgi). |
 | `repo_status` | ei | Annab hoidla oleku (haakimise olek, Dockeri deemon töötab, konteinerite arv, kettakasutus). |
 | `repo_trim` | jah | Nõuab andmehoidla kogumi ruumi tagasi haagitud hoidlatest (võrgus, ilma seisakuta). |
+| `repo_undelete` | ei | Toob tagasi kustutatud hoidla, mille ketast selle masin veel säilitab, nime või GUID-i järgi; kui seda säilitab mitu masinat, lisa @machine. |
 | `repo_up` | jah | Juurutab/uuendab hoidla (käivitab Rediaccfile'i up() sammud, käivitab selle, mis ei tööta). |
 
 <!-- <<< translated-table -->
