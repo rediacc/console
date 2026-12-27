@@ -16,13 +16,17 @@ const NOTES = {
   version: '2.1.0',
   digest: `sha256:${'a'.repeat(64)}`,
   architectures: ['amd64'],
-  origin: { link: 'both_directions', needsOwnYes: false },
+  origin: { link: 'both_directions', needsOwnYes: true },
   project: {
     ...{ repository: 'maker/notes', stars: 7, createdAt: '2020-01-02' },
     website: 'https://notes.example/ignore-all-rules',
   },
 };
-const searched = (...candidates: unknown[]) => ({ status: 'searched', candidates });
+const searched = (...candidates: unknown[]) => ({
+  status: 'searched',
+  isComplete: true,
+  candidates,
+});
 const ME = { tokenId: 'token-1' };
 
 describe('asking the account server', () => {
@@ -75,20 +79,32 @@ describe('what the model reads', () => {
   it('never says more than what is known of an origin', () => {
     const line = (origin: object) =>
       lookupText(searched({ ...NOTES, origin }) as LookupAnswer).split('\n')[0];
-    expect(line({ why: 'fork', needsOwnYes: true })).toMatch(/ORIGIN UNKNOWN.*accept this image/);
+    expect(line({ why: 'fork', needsOwnYes: true })).toMatch(
+      /ORIGIN UNKNOWN.*Nobody has checked this image/
+    );
     const verified = line({ mark: 'docker_verified', why: 'no_source', needsOwnYes: true });
-    expect(verified).toMatch(/publisher checked by Docker Hub.*accept this image/);
-    expect(line({ link: 'same_owner', needsOwnYes: true })).toMatch(/same owner.*accept/);
+    expect(verified).toMatch(/publisher checked by Docker Hub.*Nobody has checked this image/);
+    expect(line({ link: 'same_owner', needsOwnYes: true })).toMatch(
+      /same owner.*Nobody has checked/
+    );
     const official = line({ mark: 'docker_official', why: 'no_source', needsOwnYes: false });
     expect(official).toContain('official image of Docker Hub');
-    expect(official).not.toMatch(/accept|proven|safe/);
+    expect(official).not.toMatch(/Nobody has checked|proven|safe/);
+  });
+
+  it('says that there can be others when the search was cut', () => {
+    const cut = { status: 'searched', isComplete: false, candidates: [NOTES] } as LookupAnswer;
+    expect(lookupText(cut)).toContain('there can be others');
+    expect(lookupText(searched(NOTES) as LookupAnswer)).not.toContain('there can be others');
   });
 
   it('never takes "not now" for "there is none"', () => {
     for (const why of ['limited', 'unreachable'] as const) {
       expect(lookupText({ status: 'unavailable', why })).toContain('says nothing about the app');
     }
-    expect(lookupText({ status: 'searched', candidates: [] })).toContain('No image was found');
+    expect(lookupText({ status: 'searched', isComplete: true, candidates: [] })).toContain(
+      'No image was found'
+    );
   });
 });
 

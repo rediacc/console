@@ -104,11 +104,14 @@ function keptFolder(volume: unknown, settings: Settings): string | undefined {
   return isReadOnly || !folder.startsWith('/') || SYSTEM.test(folder) ? undefined : folder;
 }
 
+/** What compose takes for a port without one. */
+const DEFAULT_PROTOCOL = 'tcp';
+
 /** The port inside the container, as `80/tcp`. */
 function innerPort(port: unknown, settings: Settings): string | undefined {
-  if (isObject(port)) return `${port.target}/${port.protocol ?? 'tcp'}`;
+  if (isObject(port)) return `${port.target}/${port.protocol ?? DEFAULT_PROTOCOL}`;
   const read = /^(?:.*:)?([\d-]+)(?:\/(\w+))?$/.exec(settings.fill(port));
-  return read ? `${read[1]}/${read[2] ?? 'tcp'}` : undefined;
+  return read ? `${read[1]}/${read[2] ?? DEFAULT_PROTOCOL}` : undefined;
 }
 
 /** The settings of a database's image that hold the value, and how an app calls the same in its own settings. */

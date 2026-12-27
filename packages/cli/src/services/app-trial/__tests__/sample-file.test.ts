@@ -163,9 +163,11 @@ describe('a text that wants more', () => {
 });
 
 describe('a text made to hold the service', () => {
-  const LONG = 240_000;
+  const LONG = 128_000;
   it.each([
-    ['empty lines', `services:${'\n'.repeat(LONG)}`],
+    ['empty lines', '\n'.repeat(LONG)],
+    ['empty lines behind a start', `services:${'\n'.repeat(LONG - 100)}`],
+    ['blanks', `${' '.repeat(LONG - 100)}x`],
     ['line ends of a command', `docker run ${'\\\n'.repeat(LONG / 2)}`],
     ['prompts', '> '.repeat(LONG / 2)],
     ['open fences', '```yaml\nservices:\n'.repeat(LONG / 20)],

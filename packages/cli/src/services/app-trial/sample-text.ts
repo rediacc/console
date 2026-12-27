@@ -9,11 +9,12 @@ export const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 export const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
-const MAX_TEXT = 256 * 1024;
+const MAX_TEXT = 128 * 1024;
 const MAX_ALIASES = 50;
 const MAX_LINE = 4000;
 const FENCED = /```ya?ml[^\n]*\n([\s\S]*?)```/g;
-const HAS_SERVICES = /^\s*services:/m;
+/** Blanks of one line only: over line ends the time would grow with the square of a text. */
+const HAS_SERVICES = /^[ \t]*services:/m;
 
 /** The pieces of a README that hold a compose file, or the whole text when it is one. */
 function composeTexts(text: string): string[] {

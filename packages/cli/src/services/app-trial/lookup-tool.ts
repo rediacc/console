@@ -38,12 +38,15 @@ const MARKS: Record<NonNullable<ImageOrigin['mark']>, string> = {
   docker_verified: 'publisher checked by Docker Hub',
 };
 const UNKNOWN = 'ORIGIN UNKNOWN: anybody could have made this image';
+/** The words for the person beside every image but an official one (main, 2026-12-27). */
+export const NOT_CHECKED = 'Nobody has checked this image. It is up to you whether you trust it.';
+const THERE_CAN_BE_MORE = 'The search was cut short, so there can be others. Say so.';
 
 /** What is known, in words that say no more than that. */
 function originLine({ mark, link, needsOwnYes }: ImageOrigin): string {
   const known = [mark && MARKS[mark], link && LINKS[link]].filter(Boolean);
   const text = known.length > 0 ? known.join(', ') : UNKNOWN;
-  return needsOwnYes ? `${text} (the user has to accept this image themselves)` : text;
+  return needsOwnYes ? `${text}. Tell the user: "${NOT_CHECKED}"` : text;
 }
 
 function lineOf(app: FoundApp, at: number): string {
@@ -64,7 +67,8 @@ function lineOf(app: FoundApp, at: number): string {
 export function lookupText(answer: LookupAnswer): string {
   if (answer.status === 'unavailable') return NOT_NOW[answer.why];
   if (answer.candidates.length === 0) return NOTHING;
-  return [...answer.candidates.map(lineOf), RULE].join('\n');
+  const lines = answer.candidates.map(lineOf);
+  return [...lines, RULE, ...(answer.isComplete ? [] : [THERE_CAN_BE_MORE])].join('\n');
 }
 
 /** The tool over one chat; `ask` is {@link lookUpApp} for its person. */

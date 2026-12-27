@@ -49,11 +49,16 @@ export interface FoundApp {
 }
 
 const answerSchema = z.discriminatedUnion('status', [
-  z.object({ status: z.literal('searched'), candidates: z.array(candidateSchema).max(3) }),
+  z.object({
+    status: z.literal('searched'),
+    isComplete: z.boolean(),
+    candidates: z.array(candidateSchema).max(3),
+  }),
   z.object({ status: z.literal('unavailable'), why: z.enum(['limited', 'unreachable']) }),
 ]);
 export type LookupAnswer =
-  | { status: 'searched'; candidates: FoundApp[] }
+  /** `isComplete` is false when a source or a limit cut the search, so there can be others. */
+  | { status: 'searched'; isComplete: boolean; candidates: FoundApp[] }
   | { status: 'unavailable'; why: 'limited' | 'unreachable' };
 
 /** The answer for `name`. Every failure is "not now", so that nobody hears that an app does not exist because a server was away. */
