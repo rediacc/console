@@ -318,3 +318,15 @@ def test_the_clause_cut_is_what_admits_the_design_question(monkeypatch):
     assert guard._push_timing(sentence, "") is None
     monkeypatch.setattr(guard, "CLAUSE_AFTER", r"(?!x)x")
     assert guard._push_timing(sentence, "") == "pushes"
+
+
+@pytest.mark.parametrize(
+    ("question", "code"),
+    [
+        ("Should we give every app an emergency button?", 0),
+        ("Should we merge now?", 2),
+    ],
+)
+def test_a_word_that_holds_merge_inside_is_no_merge_ask(question, code, tmp_path):
+    """The word "emergency" read as "merge" and refused a product question (2026-12-27)."""
+    assert _run(question, "", tmp_path).returncode == code
