@@ -369,6 +369,8 @@ const holdAnswer = z.object({
   held: z.boolean(),
   reason: z.string().optional(),
   certificate: z.literal('unknown_authority').optional().catch(undefined),
+  leads_elsewhere: z.boolean().optional().catch(undefined),
+  certificate_ends: z.iso.datetime().optional().catch(undefined),
 });
 /** The functions that the machine has to know. */
 const CALLS = [ROUTE_HOLD, INSTALL, INSTALL_STATUS];

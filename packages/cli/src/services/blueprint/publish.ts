@@ -27,6 +27,10 @@ export interface PublishResult {
   address?: string;
   /** A browser may warn: the certificate is of an authority that the machine does not know. */
   browserMayWarn?: true;
+  /** The name of the app leads to another machine, so nobody comes here by it yet. */
+  leadsElsewhere?: true;
+  /** The certificate that is there ends within days. */
+  certificateEnds?: string;
 }
 
 const noSuchApp = (): BlueprintRefusal =>
@@ -144,6 +148,8 @@ async function publishHeld(
     public: true,
     ...(host ? { address: `https://${host}` } : {}),
     ...(ordered?.certificate ? { browserMayWarn: true as const } : {}),
+    ...(ordered?.leads_elsewhere ? { leadsElsewhere: true as const } : {}),
+    ...(ordered?.certificate_ends ? { certificateEnds: ordered.certificate_ends } : {}),
   };
 }
 

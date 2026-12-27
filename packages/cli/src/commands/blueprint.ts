@@ -189,9 +189,13 @@ async function runPublish(repository: string): Promise<void> {
     outputService.print(result, format);
     return;
   }
-  const { address, browserMayWarn } = result;
+  const { address, browserMayWarn, leadsElsewhere, certificateEnds } = result;
   outputService.success(address ? say('done.public', { address }) : say('done.publicPorts'));
   if (browserMayWarn) outputService.report(say('done.browserMayWarn'));
+  if (leadsElsewhere) outputService.report(say('done.leadsElsewhere'));
+  if (certificateEnds) {
+    outputService.report(say('done.certificateEnds', { date: certificateEnds.slice(0, 10) }));
+  }
 }
 
 /** Runs an action and hands every failure to the one place that prints errors. */

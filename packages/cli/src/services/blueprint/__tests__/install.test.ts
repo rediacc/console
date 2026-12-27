@@ -567,6 +567,7 @@ describe('publish', () => {
     ['CERT_NO_ANSWER', 'did not answer'],
     ['CERT_DNS_TOKEN', 'token for the DNS zone'],
     ['CERT_HOST_TAKEN', 'Another app'],
+    ['CERT_HOST_NOT_OWN', 'does not belong to the app'],
     ['CERT_BUSY', 'still running'],
     ['CERT_DNS_SLOW', 'The token is fine'],
     ['CERT_UNKNOWN', 'the reason is not known'],
@@ -614,6 +615,18 @@ describe('publish', () => {
   it('tells that a browser may warn, and only then', async () => {
     certificateAnswers(() => Promise.resolve({ held: true, certificate: 'unknown_authority' }));
     await expect(publish()).resolves.toMatchObject({ public: true, browserMayWarn: true });
+  });
+
+  it('passes the two warnings of a certificate on, and opens the app', async () => {
+    const ends = '2027-01-02T00:00:00Z';
+    certificateAnswers(() =>
+      Promise.resolve({ held: true, leads_elsewhere: true, certificate_ends: ends })
+    );
+    await expect(publish()).resolves.toMatchObject({
+      public: true,
+      leadsElsewhere: true,
+      certificateEnds: ends,
+    });
   });
 
   it('reads a time from a failed call and nothing else', () => {
