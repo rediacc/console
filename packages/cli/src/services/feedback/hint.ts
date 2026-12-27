@@ -11,15 +11,20 @@ import { commandWords } from './redact.js';
 
 const FEEDBACK_HINT_RUN = 'rdc feedback report --last';
 
+const NO_FAULT: ReadonlySet<number> = new Set([0, EXIT_CODES.INVALID_ARGUMENTS, EXIT_CODES.BUSY]);
+
 export interface HintContext {
   argv: readonly string[];
   exitCode: number;
 }
 
-/** Whether the hint applies: not disabled, not a usage error, not a failing `feedback`, not a served request. */
+/**
+ * Whether the hint applies: not disabled, not a usage error, not a failing `feedback`, not a served request. Nor is anything
+ * broken when something else has the app or the lock: the same command works once that has ended.
+ */
 export function shouldHint(ctx: HintContext): boolean {
   if (process.env.REDIACC_FEEDBACK_HINT === '0') return false;
-  if (ctx.exitCode === 0 || ctx.exitCode === EXIT_CODES.INVALID_ARGUMENTS) return false;
+  if (NO_FAULT.has(ctx.exitCode)) return false;
   if (currentRequestContext() !== undefined) return false;
   return commandWords(ctx.argv)[0] !== 'feedback';
 }

@@ -39,6 +39,7 @@ import { resolveRepoRef } from '../utils/repo-target.js';
 import { formatStepDuration } from '../utils/timeline.js';
 import { utcTime } from '../utils/utc-time.js';
 import { guestsOf, warnOfGuests } from './backup-purge-others.js';
+import { expectFor, type Meant, saysTheyAreMeant, withCode } from './repo-delete-expected.js';
 import { assertPurgeHitsNoOther, otherPlaces, settleBackupsOf } from './repo-delete-places.js';
 import {
   type DeletedRepoConfig,
@@ -445,7 +446,8 @@ export async function handleRepoDelete(
 
     // One job; the settlement (SSH cleanup, config entry, schedules, cloud backups, licence) is its success step, so a ticket handed back early records nothing that has not happened.
     const datastore = await recordedDatastoreMount(target);
-    const runDelete = (call: DeleteCall) =>
+    const meant: Meant = { name: target, record: repoConfig, machine: machineName, datastore };
+    const runDelete = (call: DeleteCall, confirmed = false) =>
       runCommandJob(
         'repo delete',
         {
@@ -455,7 +457,11 @@ export async function handleRepoDelete(
           ...(kubeCluster !== undefined && { kubeCluster }),
           // #74, the asymmetric half: `repository_create` above already declares the datastore it recorded, and delete said nothing, so a repo created on a named datastore could not be deleted from it, renet looking for the image on the machine's default.
           datastore,
-          params: { repository: target, ...(call.now && { now: true }) },
+          params: {
+            repository: target,
+            ...(call.now && { now: true }),
+            ...expectFor(call.functionName, meant, confirmed),
+          },
           debug: options.debug,
           skipRouterRestart: options.skipRouterRestart,
         },
@@ -481,8 +487,12 @@ export async function handleRepoDelete(
       call = COPY_AT_ONCE;
       outcome = await runDelete(call);
     }
+    if (outcome.kind === 'finished' && (await saysTheyAreMeant(outcome.result, meant))) {
+      outcome = await runDelete(call, true);
+    }
     if (outcome.kind === 'finished' && !outcome.result.success) {
-      if (renderDeleteRefusal(target, machineName, outcome.result)) return;
+      const refused = await withCode(outcome.result, meant);
+      if (renderDeleteRefusal(target, machineName, refused)) return;
     }
     if (settleRepoJob('repo delete', outcome, t('commands.repo.delete.failed'))) {
       const { stdout } = outcome.result;

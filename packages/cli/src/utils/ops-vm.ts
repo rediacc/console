@@ -41,6 +41,15 @@ export function isOpsVmAddress(address: string): boolean {
   return OPS_VM_NET_PREFIXES.includes(`${octets.slice(0, 3).join('.')}.`);
 }
 
+const LOOPBACK: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/** Whether an account server runs on this computer or in the network of the ops VMs, so neither production nor the bench. */
+export function isTestServer(server: string | undefined): boolean {
+  if (server === undefined || !URL.canParse(server)) return false;
+  const { hostname } = new URL(server);
+  return LOOPBACK.has(hostname) || isOpsVmAddress(hostname);
+}
+
 /** True when the named machine exists in the active config and its address is an ops VM. */
 export async function isOpsVmMachine(machineName: string | undefined): Promise<boolean> {
   if (!machineName) return false;

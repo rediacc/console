@@ -5890,7 +5890,7 @@
         },
         {
           "name": "delete",
-          "descriptionKey": "commands.config.delete.descriptionShort",
+          "descriptionKey": "commands.config.delete.description",
           "options": [],
           "arguments": [
             {

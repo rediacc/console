@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '727157b69d95e937';
+export const CLI_CONTRACT_VERSION = '8fe1db52a0a68c67';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "727157b69d95e937",
+  "version": "8fe1db52a0a68c67",
   "languages": [
     "en"
   ],
@@ -5557,8 +5557,8 @@ export const CLI_CONTRACT: CliContract = {
       "domain": "config",
       "group": "TOOLS",
       "plane": "config",
-      "descriptionKey": "commands.config.delete.descriptionShort",
-      "label": "Delete a config file",
+      "descriptionKey": "commands.config.delete.description",
+      "label": "Delete a config file. When it holds disk keys, the apps are named first, and only a person can delete it.",
       "summaryKey": "commands.config.delete.descriptionShort",
       "summary": "Delete a config file",
       "severity": "destructive",
@@ -10222,7 +10222,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "machine",
       "descriptionKey": "commands.machine.deprovision.description",
-      "label": "Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
+      "label": "Destroy a cloud-provisioned machine and remove it from the config. Before the question it names the apps on the machine and says which of them have a cloud backup. In a shell only a person can run it. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
       "summaryKey": "commands.machine.deprovision.descriptionShort",
       "summary": "Destroy a cloud-provisioned machine and remove from config",
       "severity": "destructive",

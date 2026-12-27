@@ -227,6 +227,8 @@ function answer({ functionName, machineName, params }: Call): unknown {
       return step(guid, 'released', 'moved');
     case 'repository_up':
       return state === 'lives' ? ok({}) : refuse(guid, 'not_found');
+    case 'repository_policy_get':
+      return ok({ egress: { effective: 'registry', shells: 'bound', parked: true } });
     default:
       return ok({ ids: [] });
   }

@@ -26,7 +26,16 @@ export interface BusyWith {
   advice?: string;
 }
 
-type Kind = 'backup' | 'start' | 'stop' | 'copy' | 'move' | 'restore' | 'delete';
+type Kind =
+  | 'backup'
+  | 'start'
+  | 'stop'
+  | 'copy'
+  | 'move'
+  | 'restore'
+  | 'resize'
+  | 'promote'
+  | 'delete';
 
 /** A function of a job (`repository_up`) or the words of a command (`renet repository up`), in one spelling. */
 const KINDS: Readonly<Record<string, Kind>> = {
@@ -42,7 +51,14 @@ const KINDS: Readonly<Record<string, Kind>> = {
   repository_unmount: 'stop',
   repository_fork: 'copy',
   repository_migrate: 'move',
+  repository_move_finish: 'move',
+  repository_move_abandon: 'move',
+  repository_resize: 'resize',
+  repository_expand: 'resize',
+  repository_promote: 'promote',
   repository_delete: 'delete',
+  repository_delete_keep: 'delete',
+  repository_delete_end: 'delete',
 };
 
 const WORDS: Readonly<Record<Kind, () => string>> = {
@@ -52,22 +68,14 @@ const WORDS: Readonly<Record<Kind, () => string>> = {
   copy: () => t('errors.jobs.work.copy'),
   move: () => t('errors.jobs.work.move'),
   restore: () => t('errors.jobs.work.restore'),
+  resize: () => t('errors.jobs.work.resize'),
+  promote: () => t('errors.jobs.work.promote'),
   delete: () => t('errors.jobs.work.delete'),
 };
 
 const kindOf = (work: string | undefined): Kind | undefined => {
   const name = (work ?? '').replace(/^renet /, '').replaceAll(/[ -]/g, '_');
   return Object.hasOwn(KINDS, name) ? KINDS[name] : undefined;
-};
-
-/**
- * Work that can have the app stopped, so that ending it is no advice. A cold backup and a move start the app again when they are
- * ended, but systemd gives the unit of a job 90 seconds for that and then kills it. Neither says in its record whether it has
- * stopped the app.
- */
-const canHaveItStopped = (work: string | undefined): boolean => {
-  const kind = kindOf(work);
-  return kind === 'backup' || kind === 'move';
 };
 
 /** "Refused: a backup of shop has been running on r401a since ... (job ...). Nothing was started." */
@@ -83,6 +91,10 @@ export function busyMessage({ work, app, machine, since, jobId, said }: BusyWith
   });
 }
 
+/**
+ * How to see it and how to wait for it. To end it is never offered: a job that is ended in the middle of a move, a resize or a
+ * cold backup can leave the app stopped, or its disk half changed.
+ */
 function nextOf({ work, machine, jobId }: BusyWith): NextAction {
   const isBackup = kindOf(work) === 'backup';
   if (!jobId) {
@@ -93,14 +105,15 @@ function nextOf({ work, machine, jobId }: BusyWith): NextAction {
         : [],
     };
   }
-  const wait = { description: t('errors.jobs.wait'), run: `rdc job wait ${jobId} -m ${machine}` };
-  const cancel = {
-    description: t('errors.jobs.orStopIt'),
-    run: `rdc job cancel ${jobId} -m ${machine}`,
-  };
   return {
     summary: t('errors.jobs.waitThenAgain'),
-    options: canHaveItStopped(work) ? [wait] : [wait, cancel],
+    options: [
+      {
+        description: t('errors.jobs.seeProgress'),
+        run: `rdc job logs ${jobId} -m ${machine} --follow`,
+      },
+      { description: t('errors.jobs.wait'), run: `rdc job wait ${jobId} -m ${machine}` },
+    ],
   };
 }
 

@@ -1,7 +1,7 @@
 import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.generated';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-// `repo promote` is machine-first and cannot converge on retry (both images survive the swap, so a re-run would swap the data back). When the config save fails after the machine promote, the error must say so, forbid the re-run and name the manual config fix.
+// `repo promote` is machine-first: both images survive the swap, so a second swap would undo it. Each promote has a name that the machine knows, so the same command again saves the config and swaps nothing. A ticket of an older rdc has none: its error forbids the re-run and names the manual fix.
 
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
@@ -12,13 +12,15 @@ const PLANNED = 'mautic:pre-promote-20261225';
 const cfg = vi.hoisted(() => ({
   keep: vi.fn(),
   records: {} as Record<string, { repositoryGuid: string }>,
+  fork: { key: 'mautic:test', guid: 'fork-guid' },
   info: vi.fn(),
+  warn: vi.fn(),
   exec: vi.fn(),
   reconcile: vi.fn(),
 }));
 vi.mock('../../utils/repo-target.js', () => ({
   resolveRepoRef: () =>
-    Promise.resolve({ machineName: 'hostinger', repoKey: 'mautic:test', kubeCluster: undefined }),
+    Promise.resolve({ machineName: 'hostinger', repoKey: cfg.fork.key, kubeCluster: undefined }),
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
@@ -26,7 +28,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     resolveDestructiveTarget: (key: string) =>
       Promise.resolve({
         key,
-        config: { repositoryGuid: 'fork-guid', parentGuid: 'grand-guid' },
+        config: { repositoryGuid: cfg.fork.guid, parentGuid: 'grand-guid' },
       }),
     listRepositories: () =>
       Promise.resolve([{ name: 'mautic', config: { repositoryGuid: 'grand-guid' } }]),
@@ -48,8 +50,11 @@ vi.mock('../../utils/command-policy.js', () => ({
   CMD: { REPO_PROMOTE: 'repo.promote' },
 }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { info: cfg.info, success: vi.fn(), warn: vi.fn() },
+  outputService: { info: cfg.info, success: vi.fn(), warn: cfg.warn, error: vi.fn() },
 }));
+
+// A failure that is rendered exits the process of an agent.
+vi.mock('../../utils/agent-guard.js', () => ({ isAgentEnvironment: () => false }));
 
 const failures = vi.hoisted(() => ({ handled: [] as unknown[] }));
 vi.mock('../../utils/errors.js', async (orig) => ({
@@ -67,7 +72,7 @@ import { Command } from 'commander';
 import { afterEach } from 'vitest';
 import { RemoteWriteFailedClosedError } from '../../adapters/remote-config-errors.js';
 import { setCommandJobDeps } from '../../services/jobs/command-job.js';
-import { resolveStepHandler } from '../../services/jobs/steps.js';
+import { getStepDefinition, resolveStepHandler } from '../../services/jobs/steps.js';
 import { TicketStore } from '../../services/jobs/ticket-store.js';
 import { registerRepoPromoteCommand } from '../repo-promote.js';
 
@@ -98,12 +103,19 @@ afterEach(() => {
 const run = async () => {
   const repo = new Command().exitOverride();
   registerRepoPromoteCommand(repo);
-  await repo.parseAsync(['node', 'x', 'promote', 'mautic:test', '-y']);
+  await repo.parseAsync(['node', 'x', 'promote', cfg.fork.key, '-y']);
 };
 
 /** The calls that swap; the machine is asked before whether it has both. */
 const promotes = () =>
   cfg.exec.mock.calls.filter(([call]) => call.functionName === 'repository_promote');
+
+const DONE = { success: true, stdout: '', stderr: '', exitCode: 0 };
+/** The answers to the first calls that promote or confirm; any other call is answered as done. */
+const answers = (...first: object[]) =>
+  cfg.exec.mockImplementation(({ functionName }: { functionName: string }) =>
+    Promise.resolve((functionName === 'repository_promote' && first.shift()) || DONE)
+  );
 
 describe('repo promote of a fork whose app is on another machine', () => {
   beforeEach(() => {
@@ -128,7 +140,7 @@ describe('repo promote of a fork whose app is on another machine', () => {
   it('control: with both on the machine it goes on', async () => {
     has('fork-guid', 'grand-guid');
     await run();
-    expect(promotes()).toHaveLength(1);
+    expect(promotes()).not.toEqual([]);
   });
 });
 
@@ -139,18 +151,19 @@ describe('repo promote after a config save failure', () => {
     installJob();
     cfg.keep.mockReset().mockResolvedValue(PLANNED);
     cfg.info.mockReset();
+    cfg.warn.mockReset();
     cfg.reconcile.mockReset().mockResolvedValue(undefined);
     cfg.exec.mockReset().mockResolvedValue({ success: true, stdout: '', stderr: '', exitCode: 0 });
   });
 
-  it('names the manual config fix and forbids a re-run when the save fails (red on old code)', async () => {
+  it('says that the same command settles it when the save fails, and tells the machine nothing', async () => {
     cfg.keep.mockRejectedValue(
       new RemoteWriteFailedClosedError('rediacc', WK_ACCOUNT_DEFAULT_ORIGIN, new Error('down'))
     );
     await run();
     expect(promotes()).toHaveLength(1);
     const text = warnings[0];
-    expect(text).toContain('commands.repo.promote.configSaveFailed');
+    expect(text).toContain('commands.repo.promote.configSaveFailedRepeat');
     expect(text).toContain('"fork":"mautic:test"');
     expect(text).toContain(`"backup":"${PLANNED}"`);
     expect(process.exitCode).toBe(1);
@@ -162,7 +175,7 @@ describe('repo promote after a config save failure', () => {
     await run();
     expect(cfg.reconcile).not.toHaveBeenCalled();
     const text = warnings[0];
-    expect(text).toContain('commands.repo.promote.configSaveFailed');
+    expect(text).toContain('commands.repo.promote.configSaveFailedRepeat');
     expect(text).toContain('"fork":"mautic:test"');
     expect(text).toContain(`"backup":"${PLANNED}"`);
     expect(text).toContain('disk full');
@@ -171,10 +184,80 @@ describe('repo promote after a config save failure', () => {
 
   it('the normal path promotes, settles the config and reconciles, rc 0', async () => {
     await run();
-    expect(promotes()).toHaveLength(1);
+    expect(promotes()).toHaveLength(2);
     expect(cfg.keep).toHaveBeenCalledExactlyOnceWith('mautic:test', 'fork-guid', PLANNED);
     expect(cfg.reconcile).toHaveBeenCalledWith('hostinger');
     expect(failures.handled).toHaveLength(0);
+  });
+
+  const sent = () => promotes().map(([call]) => call.params);
+
+  it('gives the promote a name, and tells the machine that it is known once the config is saved', async () => {
+    cfg.keep.mockImplementation(() => {
+      expect(sent()).toHaveLength(1);
+      return Promise.resolve(PLANNED);
+    });
+    await run();
+    const [first, second] = sent();
+    const both = { parent: 'grand-guid', fork: 'fork-guid' };
+    expect(first).toEqual({
+      ...both,
+      operation: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      confirm: 'later',
+      expect: JSON.stringify({ name: 'mautic:test', lineage: 'fork', grand: 'grand-guid' }),
+    });
+    const { operation } = first;
+    expect(second).toEqual({ ...both, operation, confirm: 'now', kept_as: PLANNED });
+    await run();
+    expect(sent()[2].operation).not.toBe(first.operation);
+  });
+
+  it('is the same promote when it is ordered again after the config was not saved', async () => {
+    cfg.keep.mockRejectedValueOnce(new Error('disk full'));
+    await run();
+    await run();
+    expect(sent().map(({ confirm }) => confirm)).toEqual(['later', 'later', 'now']);
+    expect(new Set(sent().map(({ operation }) => operation)).size).toBe(1);
+  });
+
+  it('is the same promote when its answer was lost', async () => {
+    answers({ success: false, error: 'connection lost', exitCode: 1 });
+    await run();
+    expect(cfg.keep).not.toHaveBeenCalled();
+    await run();
+    expect(new Set(sent().map(({ operation }) => operation)).size).toBe(1);
+  });
+
+  it.each([
+    ['the way back, which has the GUID under another name', { key: PLANNED, guid: 'fork-guid' }],
+    ['a new fork of that name', { key: 'mautic:test', guid: 'new-guid' }],
+  ])('is another promote when it is %s', async (_what, fork) => {
+    answers({ success: false, error: 'connection lost', exitCode: 1 });
+    await run();
+    const before = cfg.fork;
+    cfg.fork = fork;
+    try {
+      await run();
+    } finally {
+      cfg.fork = before;
+    }
+    expect(new Set(sent().map(({ operation }) => operation)).size).toBe(2);
+  });
+
+  it('leaves the step undone when the machine could not be told', async () => {
+    answers(DONE, { success: false, error: 'gone' });
+    await run();
+    expect(warnings[0]).toContain('commands.repo.promote.notConfirmed');
+    expect(process.exitCode).toBe(1);
+  });
+
+  it('says that the app is down, and that it will not start by itself', async () => {
+    const answer = { success: true, app_down: 'it is down', autostart_lost: 'no autostart' };
+    answers({ success: true, stdout: JSON.stringify(answer), exitCode: 0 });
+    await run();
+    expect(cfg.warn.mock.calls).toEqual([['it is down'], ['no autostart']]);
+    // A later observer of the job reads it from the machine.
+    expect(getStepDefinition('settlePromote')?.needsOutput).toBe(true);
   });
 
   it('names the entry that was really written, when the planned name was taken by then', async () => {
@@ -184,6 +267,7 @@ describe('repo promote after a config save failure', () => {
     for (const key of ['backupInfo', 'revertHint']) {
       expect(said).toContain(`commands.repo.promote.${key}:{"backup":"${PLANNED}-2"}`);
     }
+    expect(sent()[1].kept_as).toBe(`${PLANNED}-2`);
   });
 });
 

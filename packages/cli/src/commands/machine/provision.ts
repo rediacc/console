@@ -3,6 +3,7 @@ import { t } from '../../i18n/index.js';
 import { confirmLicenseContact } from '../../services/account/license-contact.js';
 import { createCloudMachine, destroyCloudMachine } from '../../services/tofu/index.js';
 import { handleError } from '../../utils/errors.js';
+import { assertPersonDestroys, mayDestroy } from './deprovision-question.js';
 
 /** The repository keys placed on `machine` (#80f7476a). */
 export async function reposOn(machine: string): Promise<string[]> {
@@ -89,18 +90,15 @@ export function registerCloudCommands(machine: Command, _program: Command): void
     .option('--debug', t('options.debug'))
     .action(async (name: string, options) => {
       try {
+        await assertPersonDestroys(name);
         // Read before the machine leaves the config: afterwards its repos still name it, and nothing else can.
         const repoKeys = await reposOn(name);
-        if (!options.force) {
-          const { askConfirm } = await import('../../utils/prompt.js');
-          if (!(await askConfirm(t('commands.machine.deprovision.confirm', { name })))) return;
-        }
-
-        await destroyCloudMachine(name, {
+        const isGone = await destroyCloudMachine(name, {
           force: options.force,
           debug: options.debug,
+          mayGoOn: (holds) => mayDestroy(name, holds, options.force === true),
         });
-        await settleMachineRepos(name, repoKeys, options.archiveRepos === true);
+        if (isGone) await settleMachineRepos(name, repoKeys, options.archiveRepos === true);
       } catch (error) {
         handleError(error);
       }

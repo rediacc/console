@@ -138,7 +138,8 @@ type ImageDeleteResult = ExecuteResult & { keptUntil?: string };
  * Delete one repository image by GUID through renet `repository_delete_keep`, or `repository_delete` for a copy (it stops the repository's Docker daemon,
  * unmounts, closes LUKS and removes the image, its grants, licence blobs and backup state), then retire its licence
  * on the account server so the licence summary stops counting a repository that no longer exists. Nobody is asked whose it
- * is, and another person's config can have its disk key, so an original gets its week as every other one. The one delete
+ * is, and another person's config can have its disk key, so an original gets its week as every other one. No entry of this
+ * config names it, so there is nothing to expect of it, and no `expect` goes along (repo-delete-expected.ts). The one delete
  * call of every GUID-addressed path, so `machine prune` and `repo admin orphan delete` cannot drift apart.
  */
 export async function deleteRepoImageByGuid(

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { withFeedbackOption } from '../../feedback/hint.js';
 import { busyError, busyInAnswer } from '../busy.js';
 import { JobOverlapRefusedError } from '../detached-execution.js';
 import { overlapWarningLines } from '../job-client.js';
@@ -43,7 +44,10 @@ describe('overlap warning text comes from the en catalog', () => {
     ['repository_down', 'a stop'],
     ['repository_fork', 'a copy'],
     ['repository_migrate', 'a move'],
-    ['repository_resize', 'repository_resize'],
+    ['repository_resize', 'a resize'],
+    ['repository_promote', 'a promote'],
+    ['repository_delete_keep', 'a delete'],
+    ['repository_trim', 'repository_trim'],
   ])('%s is said as "%s", with the app, the machine and the time', (work, words) => {
     const error = refusedBy(work);
     expect(error).toMatchObject({ code: 'BUSY', exitCode: 15, retryable: true });
@@ -51,13 +55,21 @@ describe('overlap warning text comes from the en catalog', () => {
       `Refused: ${words} of shop has been running on m1 since 2026-12-26T13:26:00Z (job j1-abcdef01). Nothing was started.`
     );
     expect(error.details).toEqual(['started by ops via rdc']);
-    expect(runs(error)?.[0]).toBe('rdc job wait j1-abcdef01 -m m1');
+    expect(runs(error)).toEqual([
+      'rdc job logs j1-abcdef01 -m m1 --follow',
+      'rdc job wait j1-abcdef01 -m m1',
+    ]);
   });
 
-  it('ending it is no advice for work that can have the app stopped', () => {
-    expect(runs(refusedBy('backup_snapshot'))).toHaveLength(1);
-    expect(runs(refusedBy('repository_migrate'))).toHaveLength(1);
-    expect(runs(refusedBy('repository_up'))?.[1]).toBe('rdc job cancel j1-abcdef01 -m m1');
+  it('never says how to end it, and asks for no feedback report', () => {
+    for (const work of ['backup_snapshot', 'repository_migrate', 'repository_up', 'machine_prune']) {
+      const { next, exitCode } = refusedBy(work);
+      expect(withFeedbackOption(next, { argv: ['backup', 'snapshot'], exitCode })).toBe(next);
+      expect(JSON.stringify(next)).not.toMatch(/cancel|feedback/);
+    }
+    // Control: a failure that nobody expects has the report.
+    const other = withFeedbackOption(undefined, { argv: ['backup', 'snapshot'], exitCode: 1 });
+    expect(JSON.stringify(other)).toContain('rdc feedback report --last');
   });
 
   it('work on the whole machine is not said to be of this app', () => {

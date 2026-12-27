@@ -281,8 +281,9 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'settlePromote',
     'success',
-    ['fork', 'forkGuid', 'grand', 'machine', 'backup'],
-    () => import('../../commands/repo-promote.js')
+    ['fork', 'forkGuid', 'grand', 'grandGuid', 'machine', 'backup', 'operation', 'datastore'],
+    () => import('../../commands/repo-promote.js'),
+    true
   ),
   privateStep(
     'renderRepoTrim',

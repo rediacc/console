@@ -1090,7 +1090,7 @@
         "at": "2026-12-26",
         "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
       },
-      "sourcesHash": "95b4da03bf5902558da38ac336dedc7fa76bca3e34c1725d576776005aed6b2d"
+      "sourcesHash": "9c0828a57eaef17b52d194fdd42232bd4ea8f2155eca018da830b80f8a081567"
     },
     "config field list": {
       "purpose": "Lists every registered sensitivity pointer template with its kind and commit and encrypt policy.",
@@ -1225,7 +1225,7 @@
         "at": "2026-12-26",
         "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
       },
-      "sourcesHash": "12aea0d34509d1199991a30bbd3d639f98ccb55b58bb3ddbaebf40c818315d19"
+      "sourcesHash": "4784b3c03cf8256ec0580003580f60b9a55a12f9e205ecd636617d2754d30360"
     },
     "config set": {
       "purpose": "Sets a default value; the keys are language, datastore-size and prune-grace-days.",
@@ -1252,7 +1252,7 @@
         "at": "2026-12-26",
         "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
       },
-      "sourcesHash": "6f8a7fc4aa3d9bc67f147c3bd72268971db654a7664974f39509d0cdf1a70988"
+      "sourcesHash": "43b9eb8ba44337be53f35e11a91c85adec280562546539bf02ca371061e1b30d"
     },
     "config show": {
       "purpose": "Shows the details of the current config, with sensitive values redacted; --reveal never shows repo secret values.",
@@ -1279,7 +1279,7 @@
         "at": "2026-12-26",
         "sourceHash": "cacdb91fd505f062c6661c38d5d6b6fc06aced45ac35cb60769ab3e581f20ce6"
       },
-      "sourcesHash": "9cfbbd60745501eebb9594b65c01364c3876791aa621db794fab1b6ac9607478"
+      "sourcesHash": "d844c4a2a8a824b87bf65de34cf5f02a7443c2c5a3dcac8a1058b10f30dfc0c7"
     },
     "datastore attach": {
       "purpose": "Attaches a datastore to a machine, moving it off the one that holds it. Only an rbd datastore can move to another machine; --force takes it over from a machine that did not give it up. A datastore fork also needs writes: local or ceph.",
@@ -2089,7 +2089,7 @@
         "at": "2026-12-26",
         "sourceHash": "52951a90fd24ac18d1c7825a611fe075484ccae181ce539f1ea0328bc37bc9f2"
       },
-      "sourcesHash": "1815a2186ee7ce72e95d151d7ca4bb395f424ca3ee12f0e91542a08f0a693e69"
+      "sourcesHash": "74c7ba8146d0aab762dfca968e99cc499b420544440860a49515e2728d610c17"
     },
     "machine fingerprint": {
       "purpose": "Shows the SSH host key fingerprints of an address before it is added as a machine.",
@@ -2389,7 +2389,7 @@
         "at": "2026-12-26",
         "sourceHash": "52951a90fd24ac18d1c7825a611fe075484ccae181ce539f1ea0328bc37bc9f2"
       },
-      "sourcesHash": "67fe4c9fc60bbd7bbcfc91c96532ef63684ff93cc575053457d99619959a6b53"
+      "sourcesHash": "6392c07202164caab5be3a367bc68d93cbe65d20c2fde4518b513ec3ff5bd0b7"
     },
     "machine prune": {
       "purpose": "Prunes orphaned resources and stale snapshots on a machine. orphaned_repos and prune_unknown also delete images no config on this computer names; check dry_run first. A hosted run deletes no image.",
@@ -3674,7 +3674,7 @@
         "at": "2026-12-26",
         "sourceHash": "8248b2764923e9f9668d33ddb9ee8a18a6b919f9ae8cb2153f0aea9563246e7d"
       },
-      "sourcesHash": "80129b1863662dfd118cb2c7fd242c83662f77bdc312ca1df4a51a2cc115fc0d"
+      "sourcesHash": "def69c335c8ce86637c2accc616d56dd60c3919267a04612f0e2a9cdfb887ceb"
     },
     "repo opens": {
       "purpose": "Lists the file opens recorded for a repository.",
@@ -3863,7 +3863,7 @@
         "at": "2026-12-07",
         "sourceHash": "5d99257304c267ca0d4f1dba6e21d31eaa3676eae596eb2f3a636a79845b14a2"
       },
-      "sourcesHash": "cac68e2c52a16aa0a7c7f3ff43d2115b4e6b2980e7ba7a9093c1e6227535d868"
+      "sourcesHash": "57c61aadf3f52ae4e1958c8a51a720adec7dacdc79f81e92dfe813b29968d521"
     },
     "repo prune": {
       "purpose": "Reports and reclaims the Docker storage of a repository.",

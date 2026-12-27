@@ -62,6 +62,8 @@ export class MovingMachines {
       case 'repository_move_confirm':
         this.steps.set(guid, 'started');
         return JSON.stringify(this.noteOf(call));
+      case 'repository_limits_show':
+        return JSON.stringify({ version: 1 });
       default:
         return undefined;
     }

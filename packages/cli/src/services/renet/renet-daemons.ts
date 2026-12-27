@@ -151,7 +151,7 @@ function text(value: unknown): string {
 /** The `repos` array of the report: one entry per supervisor restarted with --include-docker. */
 function parseRepoHealth(value: unknown): RepoHealth[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(isRecord).map((entry) => ({
+  const repos = value.filter(isRecord).map((entry) => ({
     unit: text(entry.unit) || '-',
     networkId: Number(entry.network_id),
     healthy: entry.healthy === true,
@@ -167,14 +167,27 @@ function parseRepoHealth(value: unknown): RepoHealth[] {
       })),
     ...(typeof entry.error === 'string' && entry.error && { error: entry.error }),
   }));
+  return withWasDown(repos);
 }
 
 /**
- * The repositories of a report that should run and do not. renet reports them with exit code 0 when their supervisor itself
- * restarted well. An older renet has no `unsure`, and names only repositories whose containers did not come back.
+ * renet can name one app twice: right after its own restart, and in a last look at all of them, which does not repeat what was
+ * before the restart. So one word on it holds for every entry of that app.
+ */
+function withWasDown(repos: RepoHealth[]): RepoHealth[] {
+  const down = new Set(repos.flatMap((repo) => (repo.wasDown ? [repo.networkId] : [])));
+  return repos.map((repo) =>
+    !repo.healthy && down.has(repo.networkId) ? { ...repo, wasDown: true } : repo
+  );
+}
+
+/**
+ * The repositories that ran before the restart and do not run now. renet reports them with exit code 0 when their supervisor
+ * itself restarted well. One that did not run before either is a note: the restart did its work. An older renet has neither
+ * `unsure` nor `was_down`, and names only repositories whose containers did not come back.
  */
 export const reposDown = (repos: readonly RepoHealth[]): RepoHealth[] =>
-  repos.filter((repo) => !repo.healthy && !repo.unsure);
+  repos.filter((repo) => !repo.healthy && !repo.unsure && !repo.wasDown);
 
 function toRenetProcess(e: DaemonUpgradeEntry): RenetProcess {
   return {
@@ -190,14 +203,25 @@ function describeProcesses(procs: RenetProcess[]): string {
 
 /** One warning per repository left unhealthy, with its containers; the error is said once, so a failed process entry for the same unit that printed it is not repeated. */
 function warnUnhealthyRepos(report: DaemonUpgradeReport): void {
-  for (const r of report.repos.filter((repo) => !repo.healthy)) {
+  for (const r of report.repos.filter((repo) => !repo.healthy && !repo.wasDown)) {
     const said = report.failed.some((f) => f.unit === r.unit && f.error === r.error);
     const containers = r.containers.map((c) => `${c.name} ${c.state}/${c.health}`).join(', ');
     const error = r.error && !said ? `: ${r.error}` : '';
-    const what = r.wasDown
-      ? 'Did not run before the restart either'
-      : 'Repository not healthy after the restart';
-    warnOnce(`${what}: ${r.unit}${error} (containers: ${containers || 'none'})`);
+    warnOnce(
+      `Repository not healthy after the restart: ${r.unit}${error} (containers: ${containers || 'none'})`
+    );
+  }
+}
+
+/** One note per app that did not run before the restart either, in the first words that renet has for it. */
+function notePausedRepos(repos: readonly RepoHealth[]): void {
+  const paused = new Map<number, RepoHealth>();
+  for (const repo of repos) {
+    if (repo.wasDown && !paused.has(repo.networkId)) paused.set(repo.networkId, repo);
+  }
+  for (const { unit, error } of paused.values()) {
+    const detail = error ? `: ${error}` : '';
+    notify({ level: 'info', text: `Did not run before the restart either: ${unit}${detail}` });
   }
 }
 
@@ -225,6 +249,7 @@ export function reportDaemonUpgrade(report: DaemonUpgradeReport): void {
     );
   }
   warnUnhealthyRepos(report);
+  notePausedRepos(report.repos);
   if (report.stale.length > 0) {
     const how = report.ran
       ? 'Restart them with: rdc machine restart-services <machine> --include-docker'

@@ -42,6 +42,7 @@
         "controlIdOption": "KVM: VM id of the control and registry node (default: 1)",
         "controlNodeOption": "Explicit control-node machine (default: first k8s-server member)",
         "declared": "Declared cluster \"{{name}}\"",
+        "completed": "Cluster \"{{cluster}}\" is set up. Machines in it: {{count}}.",
         "declareOnlyOption": "Record the cluster in config without provisioning it",
         "dockerRegistryOption": "KVM: in-VM Docker registry endpoint for this cluster",
         "embeddedRegistryOption": "Enable the k3s embedded (Spegel) registry on the control plane",
@@ -328,7 +329,11 @@
       },
       "delete": {
         "descriptionShort": "Delete a config file",
-        "description": "Delete a config file",
+        "description": "Delete a config file. When it holds disk keys, the apps are named first, and only a person can delete it.",
+        "agentRefused": "Config \"{{name}}\" holds disk keys or cannot be read, so only a person may delete it. Nothing was deleted.",
+        "confirmKeys": "Config \"{{name}}\" holds the disk keys of these apps ({{count}}): {{apps}}. Without its key nobody can open an app or its backups. Delete the config with these keys?",
+        "confirmKeysMore": "Config \"{{name}}\" holds the disk keys of these apps ({{count}}): {{apps}} and {{more}} more. Without its key nobody can open an app or its backups. Delete the config with these keys?",
+        "confirmUnread": "Config \"{{name}}\" cannot be read, so nobody can say whether it holds disk keys. Without its key nobody can open an app or its backups. Delete the config?",
         "success": "Config \"{{name}}\" deleted"
       },
       "set": {
@@ -721,12 +726,12 @@
       },
       "deprovision": {
         "descriptionShort": "Destroy a cloud-provisioned machine and remove from config",
-        "description": "Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
+        "description": "Destroy a cloud-provisioned machine and remove it from the config. Before the question it names the apps on the machine and says which of them have a cloud backup. In a shell only a person can run it. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
         "optionForce": "Skip the confirmation prompt, and remove the machine from the config even when the destroy fails. The check of the repository images still runs",
-        "confirm": "This will permanently destroy machine \"{{name}}\" and all its data. Continue?",
+        "confirm": "This will permanently destroy machine \"{{name}}\" and all its data. {{apps}} Continue?",
         "destroying": "Destroying {{name}}...",
         "completed": "Machine {{name}} destroyed and removed from config",
-        "noState": "No OpenTofu state found for \"{{name}}\". Use 'config remove-machine' for manually added machines.",
+        "noState": "No OpenTofu state found for \"{{name}}\". Only a server that was created with rdc, from this computer, can be destroyed. 'rdc machine remove {{name}}' takes a machine out of the config and destroys nothing.",
         "destroyFailed": "Infrastructure destroy failed for {{name}}: {{error}}. Continuing with config removal (--force).",
         "dnsDeleted": "Deleted DNS record: {{type}} {{name}}",
         "dnsNotDeleted": "DNS record not deleted: {{type}} {{name}}: {{message}}",
@@ -742,7 +747,15 @@
         "imagesUnlisted": "Refused: the repository images on machine \"{{name}}\" could not be listed, so nothing was destroyed: {{error}}. Make the machine reachable and run the command again. If the server is gone, no longer answers or takes no current renet, a person can delete it at the provider if it still exists there, then run 'rdc machine remove {{name}}', which only takes it out of the config. Nobody can look then for a copy that a transfer put aside there; it is lost with the server.",
         "notInConfig": "Refused: machine \"{{name}}\" is not in this config, so its repository images cannot be listed. Nothing was destroyed. Run the command with the config that has it (--config <name>). If its provisioning stopped halfway, run 'rdc machine provision {{name}}' again or delete the server at the provider.",
         "otherServer": "Refused: this config has machine \"{{name}}\" at {{ip}}, but the OpenTofu state under that name belongs to {{found}}, possibly the machine of another config. Nothing was destroyed. If both are the same server, correct the address in the config and run the command again. Otherwise delete the server at the provider, then run 'rdc machine remove {{name}}', which only takes it out of the config.",
-        "deletedApps": "Refused: machine \"{{name}}\" holds {{count}} app(s) that were deleted and can still be brought back: {{apps}}. They would be lost for good. Nothing was destroyed; --force does not cover this."
+        "deletedApps": "Refused: machine \"{{name}}\" holds {{count}} app(s) that were deleted and can still be brought back: {{apps}}. They would be lost for good. Nothing was destroyed; --force does not cover this.",
+        "agentRefused": "Only a person may destroy machine \"{{name}}\".",
+        "holdsNothing": "No app lies on it.",
+        "holds": "Apps on it ({{count}}): {{apps}}.",
+        "holdsMore": "Apps on it ({{count}}): {{apps}} and {{more}} more.",
+        "holdsMoreBare": "Apps on it ({{count}}): {{apps}} and {{more}} more, {{bare}} of those without a cloud backup.",
+        "hasBackup": "{{app}} (newest cloud backup: {{when}})",
+        "noBackup": "{{app}} (no cloud backup)",
+        "backupsUnread": "Which of them have a cloud backup could not be read: {{reason}}."
       },
       "prune": {
         "description": "Remove orphaned datastore resources and stale snapshots from a machine. The base run cleans leftover datastore artifacts that no repository uses. The optional flags below enable progressively narrower repo cleanups: --orphaned-repos uses the config files on this computer as the only signal, while --prune-unknown also asks the machine which repositories are forks, so legitimate forks created by other tools survive even when no config names them. Configs on other computers are not read, so check the --dry-run list first. A repository a config names is never deleted, and --force only ends the grace period of archived ones. Each one is judged again right before its delete. Both deletion paths run a mount-safety preflight; pass --force-delete-mounted to override.",
@@ -1524,6 +1537,8 @@
         "foundAsideNoEnd": "The machine lists it as set aside. It stays until a person deletes it.",
         "foundUnnamed": "an old disk of this app that no record names",
         "foundNothing": "The machine does not list it as set aside.",
+        "configIsOld": "This config is probably older than a promote that another computer ordered. Bring it up to date, with 'rdc vault refresh' when it is synced, or use the config that ordered the promote. Then see with 'rdc repo list' what the name stands for, and run the delete again. If nobody has promoted it, this config or the machine is wrong about it, and a person says which it is: {{command}} fork, or original.",
+        "configIsOldForAi": "Only a person can say which of the two is right. Stop here and give them this message.",
         "foundLives": "The machine has it in its place, not set aside.",
         "foundUnknown": "The machine could not say whether it is set aside: {{reason}}",
         "appStopped": "The app is stopped. Start it again with: {{command}}",
@@ -1935,7 +1950,15 @@
         "settingsCarried": "The settings of {{name}} came along: {{settings}}",
         "settingNetwork": "network",
         "settingWorkers": "mailers, schedules and workers",
-        "settingsNotCarried": "The settings that {{name}} had on {{machine}} could not be taken over: {{error}}. It reaches the container registries only, and its mailers, schedules and workers are held back. To see them: rdc repo policy get {{name}}",
+        "limitsCarried": "The limits of \"{{name}}\" are set on \"{{to}}\" as well: {{limits}}",
+        "limitsNotCarried": "\"{{name}}\" runs on \"{{to}}\" without the limits that it had: {{error}}. To set them: rdc repo policy set {{name}} {{limits}}",
+        "limitsUnread": "Nobody could read whether \"{{name}}\" had limits on \"{{from}}\": {{error}}. If it had some, set them for \"{{to}}\" with rdc repo policy set {{name}}. The options are in rdc repo policy set --help",
+        "settingShells": "network of its sessions",
+        "settingsUnread": "nobody could read them",
+        "settingsIfApp": "If it is an app of its own and no fork, a person says so with: rdc repo policy set {{name}} --lineage original",
+        "settingsMissing": "\"{{name}}\" is on \"{{to}}\" now with all of its data, and it was not started: it could do more there than on \"{{from}}\". What is missing there: {{settings}}. To set it: {{set}}. After that, this starts it and ends the move: {{command}}. \"{{from}}\" keeps the old disk.",
+        "settingsMissingUnread": "\"{{name}}\" is on \"{{to}}\" now with all of its data, and it was not started: nobody could read what it was allowed on \"{{from}}\", so it could do more on \"{{to}}\". Not certain there: {{settings}}. To limit it as far as possible: {{set}}. After that, this starts it and ends the move: {{command}}. More can be allowed when it runs. \"{{from}}\" keeps the old disk.",
+        "settingsNotCarried": "The settings that {{name}} had on {{machine}} could not be taken over: {{error}}. It can do no more than before. To see what it may do now: rdc repo policy get {{name}}",
         "sourceKeptEndless": "The old disk of \"{{name}}\" stays on \"{{from}}\" until a person deletes it. That machine is not free of it before.",
         "grants": "\"{{name}}\" had extra Docker rights on \"{{from}}\". They did not come along, and a person decides whether it gets them on \"{{to}}\".",
         "notConfirmed": "\"{{name}}\" runs at its new home, but \"{{from}}\" does not know that yet: {{reason}}. It keeps the old disk until it knows. To tell it: {{command}}",
@@ -2286,7 +2309,9 @@
           "basic": "Promote a fork to be the main repository.",
           "noConfirm": "Promote a fork without the confirmation prompt."
         },
-        "notTogether": "\"{{fork}}\" and its app \"{{grand}}\" are not both on \"{{machine}}\", and a promote needs them on one machine. Not there: {{missing}}. Nothing was changed."
+        "notTogether": "\"{{fork}}\" and its app \"{{grand}}\" are not both on \"{{machine}}\", and a promote needs them on one machine. Not there: {{missing}}. Nothing was changed.",
+        "configSaveFailedRepeat": "Promote of \"{{fork}}\" into \"{{grand}}\" finished on \"{{machine}}\", but the config could not be saved: {{reason}}. Nothing is lost. Run the same command again: the machine knows this promote and does not swap the data a second time, and the config is saved then. Until that, \"{{fork}}\" holds the old production data",
+        "notConfirmed": "The promote is done and the config is saved, but \"{{machine}}\" could not be told so: {{error}}. Until it is, it keeps the old production data from being deleted, replaced or started"
       },
       "refMachineConflict": "A repository ref derives its own machine. Use -m/--machine only for the machine-wide form: repo {{verb}} --all -m <machine>.",
       "logs": {
@@ -2705,6 +2730,9 @@
           "notFound": "\"{{name}}\" is not on \"{{machine}}\" in the datastore that the config names. Nothing was changed.",
           "routerSilent": "What the router of \"{{machine}}\" has written cannot be read, or there is no router. Nothing was changed."
         }
+      },
+      "expected": {
+        "otherName": "{{name}} holds the old data of {{app}} since the promote of {{at}}: the only way back from it. The machine knows it as {{keptAs}}, and this config calls it {{name}}.\nIf this config is older than that promote, say no and use the one that ordered it. Say yes only if somebody has renamed the entry since. Go on with these data?"
       }
     },
     "backup": {
@@ -4853,7 +4881,7 @@
     },
     "repo": {
       "create": "Create encrypted repo",
-      "keyConcepts": "\nKey Concepts:\n\n  Compose & Rediaccfile\n    • renet compose -- up -d (never raw docker compose). The -- separator is required\n    • rdc repo exec <ref> [CLI flags] -- <remote cmd>: everything after -- goes to the container verbatim, so put -c/-i/-u/--debug BEFORE --. A --debug written after -- is passed to the remote command and never enables CLI debug output\n    • Rediaccfile must define up() and down() functions. up() should: create dirs, generate configs, start containers\n    • compose ports: are ignored. Use rediacc.service_port label for external access\n    • restart: always/unless-stopped are managed by Rediacc, which recovers stopped services\n    • Each service gets its own IP and network isolation is automatic, so apps can bind to 0.0.0.0\n    • To connect to sibling services use their service name (e.g. \"db\", \"redis\"), since all service names resolve as hostnames. Never embed ${DB_IP} in connection strings stored inside databases, because it bakes the IP and breaks fork isolation (validation error)\n    • Health checks can use localhost. Example: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  Storage\n    • Bind-mount to ${REDIACC_WORKING_DIR}/data, ${REDIACC_WORKING_DIR}/config, etc.\n    • Example: volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • Docker named volumes are excluded from forks and backups\n    • Config files bind-mounted into containers must be world-readable (644) if the container runs as a non-default UID\n\n  Routing\n    • Grand repo auto-route: https://{service}.{repo}.{machine}.{baseDomain} (with a Cloudflare token: wildcard cert *.{repo}.{machine}.{baseDomain} on first repo up)\n    • Fork auto-route: https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} (with a Cloudflare token: the parent repo's wildcard cert; without one: a certificate of its own)\n    • Custom domain: traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • TCP/UDP forwarding: rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • Custom domains (rediacc.domain label) are ignored on forks: the domain belongs to the grand repo\n\n  Lifecycle\n    • repo delete fully cleans up: storage, Docker daemon, network\n    • repo down stops containers but keeps Docker daemon and IPs (quick restart with repo up)\n    • depends_on with condition: service_healthy handles startup order but not runtime recovery\n    • If a database stops cleanly (exit 0), dependent services crash-loop. Fix: rdc repo up <repo-ref>\n    • Autostart: rdc repo admin autostart enable <repo-ref>, which auto-mounts and starts the repo on machine boot\n    • Scheduled backups skip fork repos automatically. Use rdc repo push <repo-ref> --to <remote> for manual fork backup\n    • rdc repo promote <fork-ref> replaces production data with fork data (preserves identity). Revert with: rdc repo promote <backup-fork-ref>\n\n  Naming & targeting\n    • Grand (production) repo: reference it as <repo>, equivalently <repo>:latest (latest is the default tag). A bare ref resolves to the exact config key, else falls back to <repo>:latest.\n    • Fork: always <repo>:<tag> with a non-latest tag (e.g. app:test). up/down/delete/term/sync all take the same <repo>:<tag>.\n    • So `app` targets the GRAND; `app:test` targets that FORK. Always include the tag when acting on a fork. The one ambiguous case is a fork mistakenly registered under the bare/latest name.\n    • Agents may only modify forks; grand repos are protected (override only via REDIACC_ALLOW_GRAND_REPO, which must be set by the operator before the session). Forks are the safe, disposable unit.\n",
+      "keyConcepts": "\nKey Concepts:\n\n  Compose & Rediaccfile\n    • renet compose -- up -d (never raw docker compose). The -- separator is required\n    • rdc repo exec <ref> [CLI flags] -- <remote cmd>: everything after -- goes to the container verbatim, so put -c/-i/-u/--debug BEFORE --. A --debug written after -- is passed to the remote command and never enables CLI debug output\n    • Rediaccfile must define up() and down() functions. up() should: create dirs, generate configs, start containers\n    • compose ports: are ignored. Use rediacc.service_port label for external access\n    • restart: always/unless-stopped are managed by Rediacc, which recovers stopped services\n    • Each service gets its own IP and network isolation is automatic, so apps can bind to 0.0.0.0\n    • To connect to sibling services use their service name (e.g. \"db\", \"redis\"), since all service names resolve as hostnames. Never embed ${DB_IP} in connection strings stored inside databases, because it bakes the IP and breaks fork isolation (validation error)\n    • Health checks can use localhost. Example: [\"CMD\", \"curl\", \"-f\", \"http://localhost:8080/health\"]\n\n  Storage\n    • Bind-mount to ${REDIACC_WORKING_DIR}/data, ${REDIACC_WORKING_DIR}/config, etc.\n    • Example: volumes: ['${REDIACC_WORKING_DIR}/data:/var/lib/postgresql/data']\n    • Docker named volumes are excluded from forks and backups\n    • Config files bind-mounted into containers must be world-readable (644) if the container runs as a non-default UID\n\n  Routing\n    • Grand repo auto-route: https://{service}.{repo}.{machine}.{baseDomain} (with a Cloudflare token: wildcard cert *.{repo}.{machine}.{baseDomain} on first repo up)\n    • Fork auto-route: https://{service}-fork-{tag}.{repo}.{machine}.{baseDomain} (with a Cloudflare token: the parent repo's wildcard cert; without one: a certificate of its own)\n    • Custom domain: traefik.enable=true + traefik.http.routers.{name}.rule=Host(`domain.com`)\n    • TCP/UDP forwarding: rediacc.tcp_ports=5432 / rediacc.udp_ports=53\n    • Custom domains (rediacc.domain label) are ignored on forks: the domain belongs to the grand repo\n\n  Lifecycle\n    • repo delete stops the app and keeps its disk on the machine for at least 7 days: rdc repo undelete <repo-ref> brings it back until then. A fork is gone at once\n    • repo down stops containers but keeps Docker daemon and IPs (quick restart with repo up)\n    • depends_on with condition: service_healthy handles startup order but not runtime recovery\n    • If a database stops cleanly (exit 0), dependent services crash-loop. Fix: rdc repo up <repo-ref>\n    • Autostart: rdc repo admin autostart enable <repo-ref>, which auto-mounts and starts the repo on machine boot\n    • Scheduled backups skip fork repos automatically. Use rdc repo push <repo-ref> --to <remote> for manual fork backup\n    • rdc repo promote <fork-ref> replaces production data with fork data (preserves identity). Revert with: rdc repo promote <backup-fork-ref>\n\n  Naming & targeting\n    • Grand (production) repo: reference it as <repo>, equivalently <repo>:latest (latest is the default tag). A bare ref resolves to the exact config key, else falls back to <repo>:latest.\n    • Fork: always <repo>:<tag> with a non-latest tag (e.g. app:test). up/down/delete/term/sync all take the same <repo>:<tag>.\n    • So `app` targets the GRAND; `app:test` targets that FORK. Always include the tag when acting on a fork. The one ambiguous case is a fork mistakenly registered under the bare/latest name.\n    • Agents may only modify forks; grand repos are protected (override only via REDIACC_ALLOW_GRAND_REPO, which must be set by the operator before the session). Forks are the safe, disposable unit.\n",
       "up": "Deploy with auto-mount",
       "down": "Stop services",
       "fork": "Instant fork for testing"
@@ -5094,7 +5122,7 @@
       "waitThenAgain": "Wait until it has ended, then run the command again.",
       "wait": "Wait for it",
       "seeBackups": "See the backups of the machine",
-      "orStopIt": "Or end it",
+      "seeProgress": "See its progress",
       "work": {
         "of": "{{what}} of {{app}}",
         "backup": "a backup",
@@ -5103,6 +5131,8 @@
         "copy": "a copy",
         "move": "a move",
         "restore": "a restore",
+        "resize": "a resize",
+        "promote": "a promote",
         "delete": "a delete",
         "other": "another command"
       }
@@ -5622,7 +5652,8 @@
         "notOver": "The seven days of \"{{repository}}\" on \"{{machine}}\" are not over. They end on {{when}} at the earliest.",
         "nameInUse": "Another repository on \"{{machine}}\" has the name \"{{name}}\" by now. Nothing was changed.",
         "moved": "\"{{repository}}\" was moved from \"{{machine}}\" to \"{{to}}\" and lives there. Two of it would both take new data. Nothing was changed.",
-        "notAsExpected": "The repository on \"{{machine}}\" is not the one that this config knows as \"{{repository}}\": it is called \"{{name}}\" there. Nothing was changed.",
+        "notAsExpected": "\"{{repository}}\" is something else on \"{{machine}}\" than in this config: an app there and a fork here, or the other way round. Nothing was changed.",
+        "keptAsAnotherName": "\"{{repository}}\" holds the old data of an app since a promote, and \"{{machine}}\" has them under another name than this config. Nothing was changed.",
         "notFound": "\"{{repository}}\" is not on \"{{machine}}\".",
         "noRoomForNote": "The disk of \"{{machine}}\" is too full to keep \"{{repository}}\" for seven days. Nothing was deleted.",
         "cannotRenameHere": "The datastore {{datastore}} on \"{{machine}}\" cannot set a repository aside. Nothing was deleted.",

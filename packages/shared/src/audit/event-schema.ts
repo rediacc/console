@@ -71,6 +71,7 @@ const repoEventTypes = [
   // `repo health` (repo-health.ts) and `repo repair` / `machine repair` (repo-repair.ts, machine/repair.ts) dispatch repository_health and repository_repair.
   'cli.repo.health',
   'cli.repo.limits_set',
+  'cli.repo.limits_show',
   'cli.repo.list',
   'cli.repo.log',
   'cli.repo.merge',

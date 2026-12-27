@@ -32,6 +32,8 @@ const h = vi.hoisted(() => ({
   marks: [] as { guid: string; machine: string }[],
   family: {} as Record<string, object>,
   answer: true,
+  /** What `repository_limits_show` says on the source. */
+  grant: {} as Record<string, unknown>,
   passwords: {} as Record<string, string | undefined>,
 }));
 
@@ -139,6 +141,10 @@ function answer(fn: string, machine: string, params: Record<string, unknown>) {
       });
     case 'repository_list':
       return { success: true, stdout: '[]' };
+    case 'repository_limits_show':
+      return ok(machine === 'box1' ? h.grant : {});
+    case 'repository_limits_set':
+      return ok({ version: 1 });
     default:
       return { success: true, stdout: '' };
   }
@@ -265,7 +271,7 @@ beforeEach(() => {
   h.fails = new Set();
   h.throws = undefined;
   Object.assign(h, { needs: [], engine: {}, kept: [], calls: [], place: 'box1', marks: [] });
-  Object.assign(h, { noPassword: false, typed: undefined, person: false, answer: true });
+  Object.assign(h, { noPassword: false, typed: undefined, person: false, answer: true, grant: {} });
   h.family = { latest: { repositoryGuid: APP } };
 });
 
@@ -316,6 +322,55 @@ describe('one app', () => {
     ]);
     expect(warned().join()).toContain('had extra Docker rights on "box1"');
     expect(done('repository_policy_set')).toEqual([]);
+  });
+
+  it('its limits are set again after its first start, and are not called rights', async () => {
+    h.needs = ['docker_grants'];
+    h.grant = {
+      ...{
+        version: 1,
+        repo_mount_path: `${WK_DATASTORE_PATH}/mounts/x`,
+        ram_volume: { size: 1024 },
+      },
+      limits: { memory_max: 2048, cpu_max: '250000 100000', io_max: { rbps: 5, riops: 7 } },
+    };
+    await run();
+    const set = h.calls.find(({ fn }) => fn === 'repository_limits_set');
+    expect(set).toMatchObject({
+      machine: 'box2',
+      params: {
+        ...{ repository: 'shop', memory_max: '2048', cpu_max: '2.5', ram_volume: '1024' },
+        io_max: 'rbps=5,riops=7',
+      },
+    });
+    expect(done('repository_up', 'repository_limits_set', 'repository_move_confirm')).toEqual([
+      'up shop box2',
+      'limits_set shop box2',
+      'move_confirm shop box1',
+    ]);
+    expect(warned().join()).not.toContain('extra Docker rights');
+  });
+
+  it('limits beside a right: the right is still said', async () => {
+    h.needs = ['docker_grants'];
+    h.grant = { version: 1, limits: { pids_max: 9 }, unsafe_binds: true };
+    await run();
+    expect(warned().join()).toContain('had extra Docker rights on "box1"');
+  });
+
+  it('limits that cannot be set are a warning with the command, and the move is done', async () => {
+    h.grant = { version: 1, limits: { memory_max: 2048 } };
+    h.fails.add('repository_limits_set');
+    await run();
+    expect(warned().join()).toContain('rdc repo policy set shop --memory-max 2048');
+    expect(h.source.get(APP)).toBe('started');
+  });
+
+  it('limits that nobody could read are said', async () => {
+    h.fails.add('repository_limits_show');
+    await run();
+    expect(warned().join()).toContain('Nobody could read whether "shop" had limits on "box1"');
+    expect(done('repository_limits_set')).toEqual([]);
   });
 
   it('an autostart that cannot be switched on is a warning with its command, and the move is done', async () => {
@@ -517,6 +572,7 @@ describe('something else has the app, or the engine refuses', () => {
       machineName: 'box1',
       params: { repository: 'shop' },
     });
+  const SEE = 'rdc job logs j1-abcdef01 -m box1 --follow';
   const WAIT = 'rdc job wait j1-abcdef01 -m box1';
   const AGAIN = 'rdc repo migrate shop --to box2';
   const schedules = () => h.calls.filter(({ fn }) => fn === 'reconcile');
@@ -537,7 +593,7 @@ describe('something else has the app, or the engine refuses', () => {
         /^Refused: a backup of shop has been running on box1.*was not stopped on "box1"/
       ),
     });
-    expect(commandsOf(error)).toEqual([WAIT, AGAIN]);
+    expect(commandsOf(error)).toEqual([SEE, WAIT, AGAIN]);
     expect(h.place).toBe('box1');
     expect(schedules()).toEqual([]);
   });

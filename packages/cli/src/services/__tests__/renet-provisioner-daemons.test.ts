@@ -278,15 +278,43 @@ describe('per-repo health after a supervisor restart (C3)', () => {
     const repos = [app(3000, { was_down: true }), app(3064, { was_down: false }), app(3128, {})];
     const report = parseDaemonUpgradeJson(JSON.stringify({ processes: [], repos }));
     expect(report.repos.map((repo) => repo.wasDown)).toEqual([true, undefined, undefined]);
-    // It should run all the same, so it counts as down.
-    expect(reposDown(report.repos)).toHaveLength(3);
+    // The restart did its work for the first one, so that one is a note.
+    expect(reposDown(report.repos).map((repo) => repo.networkId)).toEqual([3064, 3128]);
+    const out = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
     reportDaemonUpgrade({ ran: true, ...report });
+    const notes = out.mock.calls.map(([line]) => String(line)).join('');
+    out.mockRestore();
+    expect(notes).toContain(
+      'Did not run before the restart either: rediacc-docker-3000.service: app 3000 does not run'
+    );
     const lost = 'Repository not healthy after the restart: rediacc-docker';
     expect(warn.mock.calls.map(([line]) => line)).toEqual([
-      'Did not run before the restart either: rediacc-docker-3000.service: app 3000 does not run (containers: none)',
       `${lost}-3064.service: app 3064 does not run (containers: none)`,
       `${lost}-3128.service: app 3128 does not run (containers: none)`,
     ]);
+  });
+
+  it('one app named twice, the second time without a word on before: one note, and not down', () => {
+    const entry = {
+      unit: 'rediacc-docker-3000.service',
+      network_id: 3000,
+      healthy: false,
+      containers: [],
+    };
+    const repos = [
+      { ...entry, was_down: true, error: 'did not run' },
+      { ...entry, error: 'does not run' },
+    ];
+    const report = parseDaemonUpgradeJson(JSON.stringify({ processes: [], repos }));
+    expect(reposDown(report.repos)).toEqual([]);
+    reportDaemonUpgrade({ ran: true, ...report });
+    expect(warn).not.toHaveBeenCalled();
+    // Control: a word on one app says nothing of another one.
+    const other = { ...entry, network_id: 3064, unit: 'rediacc-docker-3064.service' };
+    const both = parseDaemonUpgradeJson(
+      JSON.stringify({ processes: [], repos: [repos[0], other] })
+    );
+    expect(reposDown(both.repos).map((repo) => repo.networkId)).toEqual([3064]);
   });
 
   it('skips null entries instead of throwing away the whole report', () => {

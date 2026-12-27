@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import type { Command } from 'commander';
 import { findUnreachable, RemoteWriteFailedClosedError } from '../adapters/remote-config-errors.js';
 import { t } from '../i18n/index.js';
@@ -5,7 +6,9 @@ import { reconcileBackupSchedules } from '../services/backup/repo-change-hook.js
 import { configService } from '../services/config/config-resources.js';
 import { choosePrePromoteKey, keepReplacedData } from '../services/config/pre-promote-entry.js';
 import { outputService } from '../services/core/output.js';
-import { runCommandJob } from '../services/jobs/command-job.js';
+import { getExecutor } from '../services/executor/executor-factory.js';
+import { parseCapturedJson } from '../services/executor/renet-output.js';
+import { commandJobTickets, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { notWhereExpected } from '../services/repo/not-where-expected.js';
 import { listRepoGuids } from '../services/repo/repo-mount-check.js';
@@ -16,6 +19,7 @@ import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
+import { expectedOf, isSameDataByOtherName } from './repo-expected.js';
 import { settleRepoJob } from './repo-job-outcome.js';
 
 /**
@@ -35,19 +39,88 @@ interface PromoteOptions {
 
 /**
  * Typed failure for a config save that fails after the machine promote.
- * ORDER: machine first, config second. The retry cannot converge here (unlike `repo delete`):
- * promote swaps two images that both still exist, so re-running would swap the data back.
- * The error names the manual config fix and forbids the re-run.
+ * ORDER: machine first, config second. Promote swaps two images that both still exist, so a second swap would undo it.
+ * The machine tells a repeat from a way back by the name of the operation ({@link operationOf}), so the same command
+ * again saves the config and swaps nothing. A ticket of an older rdc has no such name: the error forbids the re-run then
+ * and names the manual fix.
  */
-function configSaveFailure(error: unknown, params: Record<string, string>): CliExitError {
+function configSaveFailure(
+  error: unknown,
+  params: Record<string, string>,
+  repeatable: boolean
+): CliExitError {
   const networkDown = error instanceof RemoteWriteFailedClosedError || !!findUnreachable(error);
+  const vars = { ...params, reason: error instanceof Error ? error.message : String(error) };
   return new CliExitError(
     networkDown ? ERROR_CODES.NETWORK_ERROR : ERROR_CODES.GENERAL_ERROR,
-    t('commands.repo.promote.configSaveFailed', {
-      ...params,
-      reason: error instanceof Error ? error.message : String(error),
-    }),
-    { retryable: false }
+    repeatable
+      ? t('commands.repo.promote.configSaveFailedRepeat', vars)
+      : t('commands.repo.promote.configSaveFailed', vars),
+    { retryable: repeatable }
+  );
+}
+
+const SETTLE = 'settlePromote';
+
+/**
+ * What this one promote is called on the machine. A promote whose answer was lost, or whose config was not saved, has left
+ * a ticket with its step undone, and the same command again is that promote: it sends the same name, and the machine
+ * answers without another swap. The name of the fork has to be the same as well, since a way back promotes the same GUID
+ * under the name of the backup entry, and that is a new one.
+ */
+function operationOf(fork: string, forkGuid: string): string {
+  const undone = commandJobTickets()
+    .filter((ticket) => !ticket.stepsDone.includes(SETTLE))
+    .map((ticket) => ticket.steps.find((step) => step.name === SETTLE)?.params)
+    .find((params) => params?.fork === fork && params.forkGuid === forkGuid && params.operation);
+  return undone ? String(undone.operation) : randomUUID();
+}
+
+/** What the machine says besides that it is done: that the app is down, and that it will not come back by itself. */
+function sayAnswer(output: string | undefined): void {
+  if (!output) return;
+  let answer: { app_down?: string; autostart_lost?: string };
+  try {
+    answer = parseCapturedJson(output);
+  } catch {
+    return; // an observer that sees the job later can have no answer to read
+  }
+  for (const line of [answer.app_down, answer.autostart_lost]) if (line) outputService.warn(line);
+}
+
+/**
+ * Tell the machine that this config knows what the GUID of the fork holds now. Until then it refuses to delete, replace
+ * or start that data, so this comes only after the config is saved. It can be told twice.
+ */
+async function confirmPromote(
+  params: Readonly<Record<string, unknown>>,
+  keptAs: string
+): Promise<void> {
+  const result = await getExecutor().execute({
+    functionName: 'repository_promote',
+    machineName: String(params.machine),
+    datastore: typeof params.datastore === 'string' ? params.datastore : undefined,
+    params: {
+      parent: params.grandGuid,
+      fork: params.forkGuid,
+      operation: params.operation,
+      confirm: 'now',
+      // A client whose config is older calls it by the name of the fork, and is refused by this one.
+      kept_as: keptAs,
+    },
+    captureOutput: true,
+    quietSpinners: true,
+    probe: true,
+    skipRouterRestart: true,
+  });
+  if (result.success) return;
+  // The step stays undone, so the next observer of the job tells the machine again.
+  throw new Error(
+    t('commands.repo.promote.notConfirmed', {
+      machine: String(params.machine),
+      fork: String(params.fork),
+      error: result.error ?? '-',
+    })
   );
 }
 
@@ -75,7 +148,7 @@ async function promotedGuid(param: unknown, fork: string, backup: string): Promi
  * pre-promote backup entry and the backup units re-render (pre-promote-entry.ts). A rerun after the move finds the record
  * by its GUID, and only re-renders the units.
  */
-bindStepHandler('settlePromote', async ({ params }) => {
+bindStepHandler('settlePromote', async ({ params, output }) => {
   for (const key of ['fork', 'grand', 'machine', 'backup'] as const) {
     if (typeof params[key] !== 'string' || params[key] === '') {
       throw new Error(`step param "${key}" is missing`);
@@ -89,18 +162,16 @@ bindStepHandler('settlePromote', async ({ params }) => {
   try {
     kept = await keepReplacedData(forkRef, guid, backupName);
   } catch (error) {
-    throw configSaveFailure(error, {
-      fork: forkRef,
-      grand: String(params.grand),
-      machine: machineName,
-      backup: backupName,
-    });
+    const names = { fork: forkRef, grand: String(params.grand), machine: machineName };
+    throw configSaveFailure(error, { ...names, backup: backupName }, !!params.operation);
   }
   outputService.success(t('commands.repo.promote.completed'));
   outputService.info(t('commands.repo.promote.backupInfo', { backup: kept }));
   outputService.info(t('commands.repo.promote.revertHint', { backup: kept }));
+  sayAnswer(output);
   // G4: the fork ref was renamed to the pre-promote backup, so the backup units re-render.
   await reconcileBackupSchedules(machineName);
+  if (params.operation) await confirmPromote(params, kept);
 });
 
 /** A promote swaps two disks of one datastore. Refuse with that reason while the machine says that it does not have both. */
@@ -171,32 +242,46 @@ async function handleRepoPromote(ref: string, options: PromoteOptions): Promise<
     );
 
     const backupName = await choosePrePromoteKey(forkRef);
+    const operation = operationOf(forkRef, forkConfig.repositoryGuid);
+    const datastore = await recordedDatastoreMount(grandEntry.name);
     // One job; renaming the fork to the backup entry and re-rendering the schedules is its success step, so a ticket handed back early records no swap that has not happened.
-    const outcome = await runCommandJob(
-      'repo promote',
-      {
-        functionName: 'repository_promote',
-        machineName,
-        // #74: both images are the same FAMILY, so one recorded placement answers
-        // for the grand and the fork alike, a fork lives beside its parent.
-        datastore: await recordedDatastoreMount(grandEntry.name),
-        params: {
-          parent: grandEntry.config.repositoryGuid,
-          fork: forkConfig.repositoryGuid,
+    const promote = (confirmed: boolean) =>
+      runCommandJob(
+        'repo promote',
+        {
+          functionName: 'repository_promote',
+          machineName,
+          // #74: both images are the same FAMILY, so one recorded placement answers
+          // for the grand and the fork alike, a fork lives beside its parent.
+          datastore,
+          params: {
+            parent: grandEntry.config.repositoryGuid,
+            fork: forkConfig.repositoryGuid,
+            operation,
+            // It is known here only once the config is saved: confirmPromote says so then.
+            confirm: 'later',
+            expect: expectedOf(forkRef, { ...forkConfig, grandGuid }, confirmed),
+          },
+          captureOutput: true,
+          debug: options.debug,
+          skipRouterRestart: options.skipRouterRestart,
         },
-        debug: options.debug,
-        skipRouterRestart: options.skipRouterRestart,
-      },
-      [
-        planStep('settlePromote', {
-          fork: forkRef,
-          forkGuid: forkConfig.repositoryGuid,
-          grand: grandEntry.name,
-          machine: machineName,
-          backup: backupName,
-        }),
-      ]
-    );
+        [
+          planStep(SETTLE, {
+            fork: forkRef,
+            forkGuid: forkConfig.repositoryGuid,
+            grand: grandEntry.name,
+            grandGuid: grandEntry.config.repositoryGuid,
+            operation,
+            ...(datastore === undefined ? {} : { datastore }),
+            machine: machineName,
+            backup: backupName,
+          }),
+        ]
+      );
+    let outcome = await promote(false);
+    const nameOf = (guid: string) => repos.find((r) => r.config.repositoryGuid === guid)?.name;
+    if (await isSameDataByOtherName(outcome.result, forkRef, nameOf)) outcome = await promote(true);
     settleRepoJob('repo promote', outcome, t('commands.repo.promote.failed'));
   } catch (error) {
     handleError(error);

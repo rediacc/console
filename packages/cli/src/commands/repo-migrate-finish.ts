@@ -28,6 +28,7 @@ import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
 import { postRepoUpTasks } from './repo-batch-utils.js';
 import { awayOf, sawTheCopyEnd, sayAway } from './repo-migrate-away.js';
+import { applyLimits, hadOnlyLimits } from './repo-migrate-limits.js';
 import { extractMigrateResult, type MigrateJobResult } from './repo-migrate-result.js';
 import {
   type MoveOf,
@@ -37,7 +38,7 @@ import {
   oldDiskHere,
   writtenAfterwards,
 } from './repo-migrate-said.js';
-import { applyForkSettings } from './repo-migrate-settings.js';
+import { applyForkSettings, SettingsMissing } from './repo-migrate-settings.js';
 import { recordSource, saySourceKept } from './repo-migrate-source.js';
 
 /** One app on its way, with what its start at the new home needs. */
@@ -49,6 +50,8 @@ export interface Arrival {
   person: boolean;
   /** What a fork may do, as the source had it before the move. */
   settings?: string;
+  /** Its limits on the source, as `readLimits` gives them. */
+  limits?: string;
   /** The answer of the job, when it has just ended. */
   moved?: MovedAnswer;
   /** What the job said of the stop and the last copy, and when it was done. */
@@ -199,23 +202,26 @@ export async function arrive(arrival: Arrival): Promise<void> {
   await placeAt(move.name, to);
   outputService.info(`  ${t('commands.repo.migrate.startingTarget')}`);
   const startBegan = Date.now();
+  const command = moveCommand(move);
   try {
     await prepareThere(member);
-    await applyForkSettings(arrival);
+    await applyForkSettings({ ...arrival, command });
     await startThere(member);
   } catch (error) {
-    const command = moveCommand(move);
-    outputService.warn(t('commands.repo.migrate.startRetryHint', { name, from, to, command }));
+    if (!(error instanceof SettingsMissing)) {
+      outputService.warn(t('commands.repo.migrate.startRetryHint', { name, from, to, command }));
+    }
     throw error;
   }
   outputService.info(`  ${t('commands.repo.migrate.targetStarted')}`);
+  await applyLimits(member, arrival.limits);
   const { copied } = arrival;
   if (copied) {
     const at = { copied: copied.at, startBegan, started: Date.now() };
     sayAway(awayOf(name, copied.result, at));
   }
   if (state.needs.includes('autostart')) await switchAutostartOn(name, to);
-  if (state.needs.includes('docker_grants')) {
+  if (state.needs.includes('docker_grants') && !hadOnlyLimits(arrival.limits)) {
     outputService.warn(t('commands.repo.migrate.grants', { name, from, to }));
   }
   if (!arrival.skipDns) {
@@ -252,6 +258,7 @@ function arrivalOf(params: Record<string, Scalar>): Arrival {
     skipDns: params.skipDns === true,
     person: params.person === true,
     settings: text(params.settings),
+    limits: text(params.limits),
   };
 }
 

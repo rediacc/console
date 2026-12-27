@@ -120,15 +120,14 @@ export function dangerOf(
 /** The rules of {@link reversibilityProblems} a command may stand apart from. */
 type ApartRule = 'mcp-destructive' | 'tool-exists' | 'irreversible';
 
-const FORK_FAMILY =
-  'its row and its annotation are being reworked together with the commands of forks';
+const FORK_LIMITS =
+  'the new fork takes over the limits of its parent, and that write on the machine is not proved to leave every other app alone';
 const OPERATOR_ASKED = 'the whole line waits for an answer of the operator';
 
 /** The commands that stand apart from one rule, each with its reason. An entry the tables no longer need is refused. */
 export const KNOWN_APART: Readonly<Record<string, { rule: ApartRule; reason: string }>> = {
-  'repo fork': { rule: 'mcp-destructive', reason: FORK_FAMILY },
-  'repo checkout': { rule: 'mcp-destructive', reason: FORK_FAMILY },
-  'repo commit': { rule: 'mcp-destructive', reason: FORK_FAMILY },
+  'repo fork': { rule: 'mcp-destructive', reason: FORK_LIMITS },
+  'repo checkout': { rule: 'mcp-destructive', reason: FORK_LIMITS },
   'repo create': {
     rule: 'mcp-destructive',
     reason: 'the annotation is stricter than the row, and only the operator lowers it',

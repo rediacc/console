@@ -234,7 +234,7 @@ Provision a new machine on a cloud provider using OpenTofu
 
 ### rdc machine deprovision <name>
 
-Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.
+Destroy a cloud-provisioned machine and remove it from the config. Before the question it names the apps on the machine and says which of them have a cloud backup. In a shell only a person can run it. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.
 
 **Options:**
 
@@ -2197,7 +2197,7 @@ Opt a config out of sealing and keep its secrets in plaintext
 
 ### rdc config delete <name>
 
-Delete a config file
+Delete a config file. When it holds disk keys, the apps are named first, and only a person can delete it.
 
 > MCP excluded: Deletes a whole config file, credentials and all. Human decision.
 

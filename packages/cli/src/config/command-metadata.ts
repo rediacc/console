@@ -1084,7 +1084,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcpSurface: PROXY,
     grandGuard: true,
     mcp: {
-      destructive: true,
+      destructive: false,
       idempotent: false,
       timeout: 'write' as const,
       repoArg: 'ref',

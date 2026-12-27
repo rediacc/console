@@ -38,7 +38,7 @@ import { findUnfinished, howFar, mayMoveForks } from './repo-migrate-before.js';
 import { arrive, reconcileBoth } from './repo-migrate-finish.js';
 import { copyFirst, type MigrateTask, runMigrateJob } from './repo-migrate-job.js';
 import type { MoveOf } from './repo-migrate-said.js';
-import { readForkSettings } from './repo-migrate-settings.js';
+import { keptOnTheWay, settingsOnTheWay } from './repo-migrate-settings.js';
 import { isPersonAtTerminal } from './repo-policy-lineage.js';
 
 export { migrateJobSteps } from './repo-migrate-job.js';
@@ -312,10 +312,10 @@ function isUntouched(error: unknown): boolean {
 
 /** Finish the move of one that an earlier run has left on its way. */
 async function goOn({ move, member, options }: MigrateTask, says: SourceSays): Promise<void> {
-  // What the interrupted run had read is lost. The settings lie beside the disk, so they are asked for once more.
-  const settings = says.is === 'started' ? undefined : await readForkSettings(member);
+  const settings = says.is === 'started' ? undefined : await settingsOnTheWay(member);
+  const limits = keptOnTheWay(member, 'limits');
   const skipDns = options.skipDns === true;
-  await arrive({ move, member, skipDns, person: isPersonAtTerminal(), settings });
+  await arrive({ move, member, skipDns, person: isPersonAtTerminal(), settings, limits });
 }
 
 /** The machine that the app leaves, and the datastore it lies in there. */

@@ -31,6 +31,7 @@ const SENTENCES: Readonly<Record<string, (about: About) => string>> = {
   name_in_use: (about) => t('services.deletedWeek.refusal.nameInUse', about),
   moved: (about) => t('services.deletedWeek.refusal.moved', about),
   not_as_expected: (about) => t('services.deletedWeek.refusal.notAsExpected', about),
+  kept_as_another_name: (about) => t('services.deletedWeek.refusal.keptAsAnotherName', about),
   not_found: (about) => t('services.deletedWeek.refusal.notFound', about),
   no_room_for_note: (about) => t('services.deletedWeek.refusal.noRoomForNote', about),
   cannot_rename_here: (about) => t('services.deletedWeek.refusal.cannotRenameHere', about),

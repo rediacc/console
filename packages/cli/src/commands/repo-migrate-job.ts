@@ -17,6 +17,7 @@ import { ERROR_CODES } from '../types/errors.js';
 import { CliExitError } from '../utils/cli-exit-error.js';
 import { type MigrateOptions, migrateParams } from './repo-migrate.js';
 import { type MoveOf, moveFailed, moveRefused } from './repo-migrate-said.js';
+import { readLimits } from './repo-migrate-limits.js';
 import { readForkSettings } from './repo-migrate-settings.js';
 import { isPersonAtTerminal } from './repo-policy-lineage.js';
 
@@ -107,9 +108,10 @@ export async function runMigrateJob(
   { alone }: { alone: boolean }
 ): Promise<'done' | 'pending'> {
   const settings = await readForkSettings(task.member);
+  const limits = await readLimits(task.member);
   return await runJob(task, {
     firstCopyOnly: false,
-    steps: migrateJobSteps(task, { alone, settings }),
+    steps: migrateJobSteps(task, { alone, settings, limits }),
   });
 }
 
@@ -119,7 +121,7 @@ export async function runMigrateJob(
  */
 export function migrateJobSteps(
   { move, member, options }: Pick<MigrateTask, 'move' | 'member' | 'options'>,
-  { alone, settings }: { alone: boolean; settings?: string }
+  { alone, settings, limits }: { alone: boolean; settings?: string; limits?: string }
 ): PlannedStep[] {
   const app = {
     repo: move.name,
@@ -141,6 +143,7 @@ export function migrateJobSteps(
       // The one who waits for the job later can be somebody else.
       person: isPersonAtTerminal(),
       ...(settings === undefined ? {} : { settings }),
+      ...(limits === undefined ? {} : { limits }),
       debug: options.debug === true,
     }),
   ];

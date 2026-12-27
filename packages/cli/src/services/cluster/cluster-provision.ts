@@ -297,7 +297,7 @@ export async function createCluster(
     durationMs: Date.now() - startTime,
   });
   outputService.success(
-    `Cluster "${clusterName}" provisioned (${members.length} members). Install components when their wave lands.`
+    t('commands.cluster.create.completed', { cluster: clusterName, count: members.length })
   );
 }
 

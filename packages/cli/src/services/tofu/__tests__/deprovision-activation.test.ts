@@ -126,7 +126,7 @@ describe('destroyCloudMachine frees the place in the plan', () => {
 
   it('warns on any other failure and the deprovision still succeeds', async () => {
     h.fetch.mockRejectedValue(Object.assign(new Error('boom'), { status: 500 }));
-    await expect(destroyCloudMachine('box')).resolves.toBeUndefined();
+    await expect(destroyCloudMachine('box')).resolves.toBe(true);
     expect(h.warn).toHaveBeenCalledTimes(1);
     expect(String(h.warn.mock.calls[0][0])).toContain('boom');
   });

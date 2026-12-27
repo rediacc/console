@@ -83,10 +83,16 @@ export function readRefusal(
       typeof o.code === 'string' &&
       typeof o.message === 'string' &&
       typeof o.guid === 'string' &&
-      typeof o.appStopped === 'boolean'
+      (typeof o.appStopped === 'boolean' || o.code === KEPT_AS_ANOTHER_NAME)
   );
   return found as DeleteRefusal | undefined;
 }
+
+/** The machine knows the repository as something else than this config: as an app and not as a fork, or the other way round. */
+export const NOT_AS_EXPECTED = 'not_as_expected';
+
+/** A promote has replaced these data, and the machine has them under another name. It comes without the facts of the week. */
+export const KEPT_AS_ANOTHER_NAME = 'kept_as_another_name';
 
 /** renet refuses the week for a copy. Whoever hears it may delete at once: this renet knows the difference. */
 export const IS_A_COPY = 'is_a_copy';

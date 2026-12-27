@@ -31,6 +31,7 @@ import { getOutputFormat } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
 import { utcTime } from '../utils/utc-time.js';
 import { guestsOf, warnOfGuests } from './backup-purge-others.js';
+import { deleteAsMeant, type Meant } from './repo-delete-expected.js';
 import { keepLeftDisk } from './repo-delete-left.js';
 import { hasOther, otherPlaces, settleBackupsOf } from './repo-delete-places.js';
 import {
@@ -65,6 +66,13 @@ export interface AsideRecord {
 /** `shop`, or `shop:test` for another tag than the first one. */
 const nameOf = ({ name, tag }: ArchivedRepository): string =>
   tag === 'latest' ? name : `${name}:${tag}`;
+
+const meantBy = ({ record, machine, datastore }: AsideRecord): Meant => ({
+  name: nameOf(record),
+  record,
+  machine,
+  datastore,
+});
 
 /** After a move, `<name> --now` could mean two disks. Only a name with its machine ends one of them. */
 export async function assertOnePlace(name: string, machine: string, guid: string): Promise<void> {
@@ -228,13 +236,15 @@ async function tryLeftAgain(
 /** False after a refusal, which is said. */
 async function deleteLeft(aside: AsideRecord, debug: boolean | undefined): Promise<boolean> {
   const { record, machine, datastore } = aside;
-  const result = await getExecutor().execute({
-    functionName: 'repository_delete',
-    machineName: machine,
-    ...(datastore !== undefined && { datastore }),
-    params: { repository: record.repositoryGuid, now: true },
-    debug,
-  });
+  const result = await deleteAsMeant(meantBy(aside), 'repository_delete', (expect) =>
+    getExecutor().execute({
+      functionName: 'repository_delete',
+      machineName: machine,
+      ...(datastore !== undefined && { datastore }),
+      params: { repository: record.repositoryGuid, now: true, ...expect },
+      debug,
+    })
+  );
   if (!result.success) {
     if (!renderDeleteRefusal(nameOf(record), machine, result)) {
       renderLocalExecutionFailure(result, t('commands.repo.delete.failed'));
@@ -332,20 +342,24 @@ async function settleKept(aside: AsideRecord, answer: DeleteKeepAnswer): Promise
 
 /** End the week, or ask for it once more. Undefined after a refusal, which is said. */
 async function callMachine(
-  { record, machine, datastore }: AsideRecord,
+  aside: AsideRecord,
   now: boolean,
   debug: boolean | undefined
 ): Promise<DeleteKeepAnswer | DeleteEndAnswer | object | undefined> {
+  const { record, machine, datastore } = aside;
   const name = nameOf(record);
   const guid = record.repositoryGuid;
-  const result = await getExecutor().execute({
-    functionName: now ? 'repository_delete_end' : 'repository_delete_keep',
-    machineName: machine,
-    ...(datastore !== undefined && { datastore }),
-    params: { repository: guid, ...(now && { now }) },
-    ...logForAi(),
-    debug,
-  });
+  const functionName = now ? 'repository_delete_end' : 'repository_delete_keep';
+  const result = await deleteAsMeant(meantBy(aside), functionName, (expect) =>
+    getExecutor().execute({
+      functionName,
+      machineName: machine,
+      ...(datastore !== undefined && { datastore }),
+      params: { repository: guid, ...(now && { now }), ...expect },
+      ...logForAi(),
+      debug,
+    })
+  );
   if (!result.success) {
     if (!renderDeleteRefusal(name, machine, result)) {
       renderLocalExecutionFailure(result, t('commands.repo.delete.failed'));

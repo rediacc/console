@@ -1212,7 +1212,10 @@
         "line": "rdc config delete <name>",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal."
       },
-      "terms": ["Delete a config file", "remove a config"]
+      "terms": [
+        "Delete a config file. When it holds disk keys, the apps are named first, and only a person can delete it.",
+        "remove a config"
+      ]
     },
     {
       "path": "config edit",
@@ -2306,7 +2309,7 @@
         "tool": "machine_deprovision"
       },
       "terms": [
-        "Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
+        "Destroy a cloud-provisioned machine and remove it from the config. Before the question it names the apps on the machine and says which of them have a cloud backup. In a shell only a person can run it. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
         "destroy a cloud machine",
         "deprovision a server",
         "destroy a cloud machine",
@@ -5579,25 +5582,25 @@
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "es | Remove a cloud provider configuration |\n| `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present on a machine; report dangling refs and orphan commits. |\n| `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |\n| `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |\n| `repo_commit` | yes | Freeze a mounted working fork into a new immutable commit (git-like). |\n| `repo_create` | yes | Create a new repository. |\n| `repo_delete` | yes | Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. |\n| `repo_deleted_list` | no | List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. |\n| `repo_diff` | no | Git-style file-level diff between two forked repositories. |\n| `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |\n| `repo_exec` | yes | Run a command inside a repository container. |\n| `repo_flows` | no | List the network flows rec"
+      "text": "es | Remove a cloud provider configuration |\n| `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present on a machine; report dangling refs and orphan commits. |\n| `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |\n| `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |\n| `repo_commit` | no | Freeze a mounted working fork into a new immutable commit (git-like). |\n| `repo_create` | yes | Create a new repository. |\n| `repo_delete` | yes | Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. |\n| `repo_deleted_list` | no | List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. |\n| `repo_diff` | no | Git-style file-level diff between two forked repositories. |\n| `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |\n| `repo_exec` | yes | Run a command inside a repository container. |\n| `repo_flows` | no | List the network flows reco"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "orded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. |\n| `repo_fork` | yes | Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). |\n| `repo_gc` | yes | Reachability garbage-collection: delete immutable commit objects on a machine that no branch/HEAD reaches. |\n| `repo_health` | no | Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error). |\n| `repo_list` | no | List repositories on a machine. |\n| `repo_log` | no | Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. |\n| `repo_logs` | no | Show application logs from a repository's containers. |\n| `repo_merge` | yes | Lifecycle-safe merge of a source commit/fork into a target working fork. |\n| `repo_migrate` | yes | Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. |\n| `repo_opens` | no | List the file opens recorded for a repository in a t"
+      "text": "rded for a repository in a time window: time, process, destination, bytes out and in, and the destination's ASN and country when known. |\n| `repo_fork` | yes | Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). |\n| `repo_gc` | yes | Reachability garbage-collection: delete immutable commit objects on a machine that no branch/HEAD reaches. |\n| `repo_health` | no | Run the repository's Rediaccfile health() checks and exit 0 (ok), 1 (warning) or 2 (error). |\n| `repo_list` | no | List repositories on a machine. |\n| `repo_log` | no | Print the commit history reachable from a working fork's current commit (or a commit reference), walking the parent chain recorded by 'rdc repo commit'. |\n| `repo_logs` | no | Show application logs from a repository's containers. |\n| `repo_merge` | yes | Lifecycle-safe merge of a source commit/fork into a target working fork. |\n| `repo_migrate` | yes | Move a repository to another machine with minimal downtime: a two-phase copy (bulk sync while running, then a short stop + delta sync + start on the destination) with DNS cutover. |\n| `repo_opens` | no | List the file opens recorded for a repository in a ti"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "ime window: time, process and path, with sensitive paths marked. |\n| `repo_own-port` | no | Give a port of an app its own number on the machine. |\n| `repo_pull` | yes | Pull repository from another machine. |\n| `repo_push` | yes | Push a repository backup to storage or directly to another machine. |\n| `repo_replicate` | no | Provision read replicas of a repository. |\n| `repo_replicate_remove` | yes | Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. |\n| `repo_replicate_status` | no | Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps. |\n| `repo_secret_get` | no | Show the SHA-256 digest of a secret. |\n| `repo_secret_list` | no | List secret keys and modes (never values, never digests). |\n| `repo_status` | no | Get repository status (mount state, Docker daemon running, container count, disk usage). |\n| `repo_trim` | yes | Reclaim datastore pool space from mounted repositories (online, zero downtime). |\n| `repo_undelete` | no | Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more t"
+      "text": "me window: time, process and path, with sensitive paths marked. |\n| `repo_own-port` | no | Give a port of an app its own number on the machine. |\n| `repo_pull` | yes | Pull repository from another machine. |\n| `repo_push` | yes | Push a repository backup to storage or directly to another machine. |\n| `repo_replicate` | no | Provision read replicas of a repository. |\n| `repo_replicate_remove` | yes | Remove a replica set: delete its generated k8s objects (label-scoped), discard its fork datastores, drop its snapshot, and forget the state. |\n| `repo_replicate_status` | no | Show managed replica sets: replicas, hosting nodes, fork datastores, snapshot, and refresh timestamps. |\n| `repo_secret_get` | no | Show the SHA-256 digest of a secret. |\n| `repo_secret_list` | no | List secret keys and modes (never values, never digests). |\n| `repo_status` | no | Get repository status (mount state, Docker daemon running, container count, disk usage). |\n| `repo_trim` | yes | Reclaim datastore pool space from mounted repositories (online, zero downtime). |\n| `repo_undelete` | no | Bring back a deleted repository whose disk its machine still keeps, by its name or its GUID, with @machine when more th"
     },
     {
       "title": "MCP Tool Reference",
       "heading": "Remote and local tools",
       "url": "/en/docs/ai-agents-mcp-tools#remote-and-local-tools",
-      "text": "han one machine keeps it. |\n| `repo_up` | yes | Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). |"
+      "text": "an one machine keeps it. |\n| `repo_up` | yes | Deploy/update a repository (runs the Rediaccfile up() steps, starts what is not running). |"
     },
     {
       "title": "MCP Tool Reference",

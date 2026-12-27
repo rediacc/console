@@ -479,7 +479,10 @@ describe('refusals make no further call', () => {
       next: { options: { run: string }[] };
       overlaps: { jobId?: string; sshUser?: string }[];
     };
-    expect(refused.next.options[0].run).toBe(`rdc job wait ${OTHER_JOB} -m hostinger`);
+    expect(refused.next.options.map((one) => one.run)).toEqual([
+      `rdc job logs ${OTHER_JOB} -m hostinger --follow`,
+      `rdc job wait ${OTHER_JOB} -m hostinger`,
+    ]);
     expect(refused.overlaps[0]).toMatchObject({ jobId: OTHER_JOB, action: 'refuse' });
   });
 

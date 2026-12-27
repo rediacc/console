@@ -82,9 +82,12 @@ const DISPUTED = [
   'repo up',
 ] as const;
 
+/** Of these, what only makes something new: nothing that exists is changed. */
+const MAKES_NEW = new Set(['machine provision', 'repo commit']);
+
 /** The commands that are severity caution and MCP destructive now: a change in place that is no loss, and `repo create`, whose annotation is stricter than its row. */
 const CAUTION_IN_PLACE = [
-  ...DISPUTED.filter((k) => k !== 'machine provision'),
+  ...DISPUTED.filter((k) => !MAKES_NEW.has(k)),
   'config reconcile',
   'machine scan-keys',
   'machine setup',

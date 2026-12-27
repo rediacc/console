@@ -125,6 +125,18 @@ export async function linesOfFamily(lineage: string, guid: string): Promise<Back
   return [...lines.values()];
 }
 
+/** The time of the newest cloud backup of each repository that has one, by its GUID, from whatever machine. */
+export async function newestBackups(): Promise<Map<string, string>> {
+  const { streams } = await accountServerFetch<{ streams: StreamRow[] }>(STATUS_ROUTE);
+  const newest = new Map<string, string>();
+  for (const { repositoryGuid: guid, newestSnapshotAt: at } of streams) {
+    if (guid === null || at === null) continue;
+    const known = newest.get(guid);
+    if (known === undefined || Date.parse(at) > Date.parse(known)) newest.set(guid, at);
+  }
+  return newest;
+}
+
 /** Repositories that have a lineage of their own. */
 const rootsOf = (streams: StreamRow[]): Set<string | null> =>
   new Set(

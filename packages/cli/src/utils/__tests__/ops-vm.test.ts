@@ -1,11 +1,12 @@
 import { VM_NETWORK } from '@rediacc/shared/config';
+import { WK_ACCOUNT_DEV_PORT } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: { getCurrent: vi.fn(() => Promise.resolve(null)) },
 }));
 
-import { isOpsVmAddress, isOpsVmMachine, isOpsVmPlacement } from '../ops-vm.js';
+import { isOpsVmAddress, isOpsVmMachine, isOpsVmPlacement, isTestServer } from '../ops-vm.js';
 
 describe('isOpsVmAddress', () => {
   it('reads the fleet network from the shared bridge constant', () => {
@@ -56,5 +57,27 @@ describe('isOpsVmAddress', () => {
     await expect(isOpsVmPlacement({ machine: 'ops-worker' })).resolves.toBe(false);
     await expect(isOpsVmPlacement({ datastore: 'ops-pool' })).resolves.toBe(false);
     await expect(isOpsVmPlacement(undefined)).resolves.toBe(false);
+  });
+});
+
+describe('isTestServer', () => {
+  it('is one on this computer or in the network of the ops VMs, and no other', () => {
+    for (const url of [
+      `http://localhost:${WK_ACCOUNT_DEV_PORT}`,
+      'http://127.0.0.1',
+      `http://192.168.111.1:${WK_ACCOUNT_DEV_PORT}`,
+    ]) {
+      expect(isTestServer(url), url).toBe(true);
+    }
+    for (const url of [
+      undefined,
+      '',
+      'localhost',
+      'https://eu.example.com',
+      'https://localhost.example.com',
+      'http://192.168.111.1.example.com',
+    ]) {
+      expect(isTestServer(url), String(url)).toBe(false);
+    }
   });
 });

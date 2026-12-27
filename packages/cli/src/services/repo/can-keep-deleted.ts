@@ -3,9 +3,12 @@
  * renet that the machine has, brings none and starts no job, so it can be asked before a person is asked for an approval.
  */
 
+import { expectedOf } from '../../commands/repo-expected.js';
 import { t } from '../../i18n/index.js';
 import { recordedDatastoreMount } from '../../utils/repo-executor.js';
+import { configService } from '../config/config-resources.js';
 import { getExecutor } from '../executor/executor-factory.js';
+import type { ExecuteResult } from '../executor/types.js';
 import { refusalSentence } from './deleted-refusal.js';
 import { readRefusal, saysWeekUnknown } from './deleted-week.js';
 
@@ -18,6 +21,26 @@ export type CanKeepDeleted =
       /** A sentence of rdc. It names no way to delete at once. */
       message: string;
     };
+
+/** The question itself. `expect`: what this config takes the repository for; an older renet does not read it. */
+export const askWhetherItMay = (
+  machineName: string,
+  {
+    repository,
+    datastore,
+    expect,
+  }: { repository: string; datastore?: string; expect: string | undefined }
+): Promise<ExecuteResult> =>
+  getExecutor().execute({
+    functionName: 'repository_delete_check',
+    machineName,
+    ...(datastore !== undefined && { datastore }),
+    params: { repository, ...(expect !== undefined && { expect }) },
+    asIs: true,
+    captureOutput: true,
+    probe: true,
+    quietSpinners: true,
+  });
 
 /** `repository`: its key in the config. */
 export async function canKeepDeleted(
@@ -32,16 +55,9 @@ export async function canKeepDeleted(
   };
   try {
     const datastore = await recordedDatastoreMount(repository);
-    const result = await getExecutor().execute({
-      functionName: 'repository_delete_check',
-      machineName,
-      ...(datastore !== undefined && { datastore }),
-      params: { repository },
-      asIs: true,
-      captureOutput: true,
-      probe: true,
-      quietSpinners: true,
-    });
+    const record = await configService.getRepository(repository);
+    const expect = record && expectedOf(repository, record);
+    const result = await askWhetherItMay(machineName, { repository, datastore, expect });
     if (result.success) return { ok: true };
     if (saysWeekUnknown(result.error, result.stderr, result.stdout)) {
       const message = t('services.deletedWeek.check.tooOld', about);

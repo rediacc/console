@@ -24,7 +24,7 @@ import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { ambiguous, CliExitError, notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { ValidationError } from '../utils/errors.js';
-import { isOpsVmAddress, isOpsVmMachine, isOpsVmPlacement } from '../utils/ops-vm.js';
+import { isOpsVmMachine, isOpsVmPlacement, isTestServer } from '../utils/ops-vm.js';
 import { machineWords } from './repo-delete-week.js';
 
 export interface ArchivePurgeOptions {
@@ -67,14 +67,6 @@ export function assertPersonPurgesAll(): void {
     { details: ['AGENT_BLOCKED'] }
   );
 }
-
-/** Whether an account server runs on this computer or in the network of the ops VMs, so neither production nor the bench. */
-function isTestServer(server: string | undefined): boolean {
-  if (server === undefined || !URL.canParse(server)) return false;
-  const { hostname } = new URL(server);
-  return LOOPBACK.has(hostname) || isOpsVmAddress(hostname);
-}
-const LOOPBACK: ReadonlySet<string> = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 /**
  * Whether the record is one of a test config: this config names a test account server, and every machine of the record is an

@@ -247,6 +247,9 @@ const run = async (...args: string[]) => {
   await repo.parseAsync(['node', 'x', 'delete', 'shop', ...args]);
 };
 const called = () => h.calls.map((c) => c.functionName);
+/** What the config takes the repository for, as it goes along with a delete. */
+const expects = (more: object) => JSON.stringify({ name: 'shop:latest', ...more });
+const AS_ORIGINAL = expects({ lineage: 'original' });
 const said = () => h.said.join('\n');
 const orphaned = () => h.fetched.filter((path) => path.endsWith('/orphan'));
 const retired = () => h.fetched.filter((path) => path.endsWith('/retire'));
@@ -260,7 +263,10 @@ describe('an original is set aside for the week', () => {
   it('asks renet to keep it, retires its licence and says to the server until when it is kept', async () => {
     await run('-y');
     expect(h.calls).toEqual([
-      { functionName: 'repository_delete_keep', params: { repository: 'shop:latest' } },
+      {
+        functionName: 'repository_delete_keep',
+        params: { repository: 'shop:latest', expect: AS_ORIGINAL },
+      },
     ]);
     expect(retired()).toHaveLength(1);
     expect(h.marks).toEqual([{ keptUntil: '2027-01-01T20:15:00Z' }]);
@@ -514,7 +520,7 @@ describe('--now', () => {
     expect(h.asked[0]).toContain('delete.confirm:');
     expect(h.calls.at(-1)).toEqual({
       functionName: 'repository_delete',
-      params: { repository: 'shop:latest', now: true },
+      params: { repository: 'shop:latest', now: true, expect: AS_ORIGINAL },
     });
     expect(h.marks).toEqual([undefined]);
     expect(retired()).toHaveLength(1);
@@ -921,6 +927,119 @@ describe('a refusal of renet', () => {
   });
 });
 
+describe('a config that takes the repository for something else than the machine', () => {
+  const tty = process.stdin.isTTY;
+  afterEach(() => {
+    process.stdin.isTTY = tty;
+  });
+  const OTHER_NAME = {
+    ...{ code: 'kept_as_another_name', message: 'words of renet', guid: GUID },
+    ...{ name: 'shop:latest', app: 'g1', kept_as: 'app:pre-promote-1', at: '2026-12-20T10:00:00Z' },
+  };
+  const FORK = { repositoryGuid: GUID, grandGuid: 'g1', parentGuid: 'g1' };
+  const NOT_AS_EXPECTED = { ...example('refusal-not-as-expected'), guid: GUID };
+  const expectOf = () => h.calls.map((c) => JSON.parse(String(c.params.expect)));
+
+  it('says of a fork what it is a fork of', async () => {
+    h.record = FORK;
+    await run('-y');
+    expect(called()).toEqual(['repository_delete']);
+    expect(expectOf()).toEqual([{ name: 'shop:latest', lineage: 'fork', grand: 'g1' }]);
+    expect(h.archived).toEqual(['shop:latest']);
+  });
+
+  it('is refused, settles nothing, and a person hears how to correct the config', async () => {
+    h.answers.repository_delete_keep = failed('x', JSON.stringify(NOT_AS_EXPECTED));
+    await run('-y');
+    expect(h.printed[0]).toMatchObject({
+      errors: [
+        { code: 'not_as_expected', message: expect.stringContaining('refusal.notAsExpected') },
+      ],
+    });
+    expect(said()).toContain('delete.configIsOld:');
+    expect(said()).toContain('rdc repo policy set shop:latest --lineage');
+    expect(process.exitCode).toBe(1);
+    expectNothingSettled();
+  });
+
+  it('a delete at once says it in words alone, and the question for it brings the code', async () => {
+    h.record = FORK;
+    h.answers.repository_delete = failed(`${GUID} is a fork here, but an app of its own there`);
+    h.answers.repository_delete_check = failed('x', JSON.stringify(NOT_AS_EXPECTED));
+    await run('-y');
+    expect(called()).toEqual(['repository_delete', 'repository_delete_check']);
+    expect(h.printed[0]).toMatchObject({ errors: [{ code: 'not_as_expected' }] });
+    expectNothingSettled();
+  });
+
+  it('control: another failure of it keeps its own words, whatever the question says', async () => {
+    h.record = FORK;
+    h.answers.repository_delete_check = failed('x', JSON.stringify(example('refusal')));
+    h.answers.repository_delete = failed(`${GUID}: disk is broken`);
+    await run('-y');
+    h.answers.repository_delete = failed('no route to host');
+    await run('-y');
+    expect(called().filter((one) => one === 'repository_delete_check')).toHaveLength(1);
+    expect(h.printed).toMatchObject([
+      { errors: [{ message: `${GUID}: disk is broken` }] },
+      { errors: [{ message: 'no route to host' }] },
+    ]);
+    expectNothingSettled();
+  });
+
+  it('an AI is sent to a person, and hears no command, no GUID to delete and no word of renet', async () => {
+    h.served = { agent: true };
+    for (const refusal of [NOT_AS_EXPECTED, OTHER_NAME]) {
+      Object.assign(h, { said: [], printed: [] });
+      h.answers.repository_delete_keep = failed('x', JSON.stringify(refusal));
+      await run('-y').catch(() => {});
+      expect(said()).toContain('delete.configIsOldForAi');
+      const texts = said() + JSON.stringify(h.printed[0].errors);
+      expect(texts).not.toMatch(/rdc |--now|words of renet/);
+      expect(texts).not.toContain(GUID);
+    }
+    expect(h.asked).toEqual([]);
+    expectNothingSettled();
+  });
+
+  it('data under another name go only after a second yes at a terminal, which goes along', async () => {
+    process.stdin.isTTY = true;
+    vi.spyOn(machine, 'execute').mockImplementationOnce(({ functionName, params }) => {
+      h.calls.push({ functionName, params });
+      return Promise.resolve(failed('x', JSON.stringify(OTHER_NAME)));
+    });
+    await run();
+    expect(h.asked).toEqual([
+      expect.stringContaining('delete.confirmWeek'),
+      expect.stringMatching(/expected\.otherName.*"app":"app:latest","keptAs":"app:pre-promote-1"/),
+    ]);
+    expect(expectOf()).toEqual([
+      { name: 'shop:latest', lineage: 'original' },
+      { name: 'shop:latest', lineage: 'original', by: 'person' },
+    ]);
+    expect(h.archived).toEqual(['shop:latest']);
+  });
+
+  it('without a terminal, or with -y, nobody is asked and nothing is settled', async () => {
+    h.answers.repository_delete_keep = failed('x', JSON.stringify(OTHER_NAME));
+    process.stdin.isTTY = false;
+    await run();
+    expect(h.asked).toHaveLength(1);
+    await run('-y');
+    expect(called()).toEqual(['repository_delete_keep', 'repository_delete_keep']);
+    expect(h.printed[0]).toMatchObject({ errors: [{ code: 'kept_as_another_name' }] });
+    expectNothingSettled();
+  });
+
+  it('the end of a running week says nothing of it: only the deleted one lies there', async () => {
+    h.resolved.imageAbsent = true;
+    h.answers.repository_deleted_list = list(example('deleted_list'));
+    h.answers.repository_delete_end = ok(example('delete_end-now'), 'repository_delete_end');
+    await run('--now', '-y');
+    expect(h.calls.at(-1)?.params).not.toHaveProperty('expect');
+  });
+});
+
 describe('a copy goes at once, as ever', () => {
   beforeEach(() => {
     h.record = { repositoryGuid: GUID, grandGuid: 'g1' };
@@ -931,7 +1050,10 @@ describe('a copy goes at once, as ever', () => {
       h.calls = [];
       await run(...flags);
       expect(h.calls).toEqual([
-        { functionName: 'repository_delete', params: { repository: 'shop:latest' } },
+        {
+          functionName: 'repository_delete',
+          params: { repository: 'shop:latest', expect: expects({}) },
+        },
       ]);
     }
     expect(h.archived).toEqual(['shop:latest', 'shop:latest']);

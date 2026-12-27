@@ -390,7 +390,7 @@ const DEFINITIONS: StepDefinition[] = [
       name: 'moveComplete',
       on: 'success',
       needsOutput: true,
-      params: [...MOVING_APP, 'alone', 'skipDns', 'keepSource', 'person', 'settings', 'debug'],
+      params: [...MOVING_APP, 'alone', 'skipDns', 'keepSource', 'person', 'settings', 'limits', 'debug'],
     },
     () => import('../../commands/repo-migrate-finish.js')
   ),

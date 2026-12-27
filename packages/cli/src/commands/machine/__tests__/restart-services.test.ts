@@ -223,6 +223,12 @@ describe('machine restart-services --repo', () => {
       expect(mocks.setExitCode).not.toHaveBeenCalled();
     });
 
+    it('exits 0 for one that did not run before the restart either', async () => {
+      report(app({ healthy: false, was_down: true }), app({ healthy: false }));
+      await run();
+      expect(process.exitCode ?? 0).toBe(0);
+    });
+
     it('exits 1 for one that is down beside one of which nobody knows', async () => {
       report(app({ healthy: false, unsure: true }), app({ healthy: false }));
       await run('--include-docker');

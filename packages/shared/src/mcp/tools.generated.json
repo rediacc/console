@@ -1863,7 +1863,7 @@
     {
       "name": "machine_deprovision",
       "command": "machine deprovision",
-      "description": "Destroy a cloud-provisioned machine and remove it from the config. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
+      "description": "Destroy a cloud-provisioned machine and remove it from the config. Before the question it names the apps on the machine and says which of them have a cloud backup. In a shell only a person can run it. It is refused, with --force too, when the machine holds a repository image this config does not name, or when its images cannot be listed. To drop a machine that is gone or no longer answers, use 'rdc machine remove', which destroys nothing.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2696,17 +2696,13 @@
           "background": {
             "description": "Start the job and return its job id at once instead of waiting for it.",
             "type": "boolean"
-          },
-          "confirm": {
-            "description": "Confirmation value a refusal of this tool named (the repository it would change); pass it to run the command on a grand repository.",
-            "type": "string"
           }
         },
         "required": ["ref", "message"],
         "additionalProperties": false
       },
       "annotations": {
-        "destructiveHint": true,
+        "destructiveHint": false,
         "readOnlyHint": false,
         "idempotentHint": false,
         "openWorldHint": true

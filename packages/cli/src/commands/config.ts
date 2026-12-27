@@ -4,6 +4,7 @@ import { CONFIG_DEFAULT_KEYS, type ConfigDefaultField } from '../config/config-d
 import { t } from '../i18n/index.js';
 import { assertAgentKeepsServer } from '../services/account/server-change-guard.js';
 import { normalizeServerUrl } from '../services/account/subscription-auth.js';
+import { mayDeleteConfig } from '../services/config/config-delete-guard.js';
 import { configService } from '../services/config/config-resources.js';
 import { assertAgentKeepsLimits, assertPersonRecovers } from '../services/config/field-gate.js';
 import { outputService } from '../services/core/output.js';
@@ -452,6 +453,10 @@ ${t('help.examples')}
     .description(t('commands.config.delete.description'))
     .action(async (name: string) => {
       try {
+        if (!(await mayDeleteConfig(name))) {
+          outputService.info(t('status.cancelled'));
+          return;
+        }
         await configService.delete(name);
         outputService.success(t('commands.config.delete.success', { name }));
       } catch (error) {

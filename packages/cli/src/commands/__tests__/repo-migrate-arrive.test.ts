@@ -7,6 +7,8 @@ const h = vi.hoisted(() => ({
   licensed: false,
   licenceFails: false,
   said: [] as string[],
+  /** The network policy in force at the new home. */
+  there: 'open',
 }));
 
 /** As the machine does it: a policy is written, and an app started, only with a licence. */
@@ -15,7 +17,12 @@ function answer(fn: string): object {
   if (needsLicence && !h.licensed) {
     return { success: false, exitCode: 10, error: 'LICENSE_REQUIRED: missing: no license data' };
   }
-  const stdout = JSON.stringify(fn === 'repository_policy_set' ? { carried: ['egress'] } : {});
+  const answers: Record<string, object> = {
+    repository_policy_set: { carried: ['egress'] },
+    repository_policy_get: { egress: { effective: h.there, shells: 'bound', parked: true } },
+    repository_list: [],
+  };
+  const stdout = JSON.stringify(answers[fn] ?? {});
   return { success: true, exitCode: 0, stdout };
 }
 
@@ -59,23 +66,44 @@ const MOVE = { to: 'box2', step: 'released', keepSource: false, family: [], need
 import { arrive } from '../repo-migrate-finish.js';
 
 const member = { guid: 'f', name: 'shop:test', from: 'box1', to: 'box2' };
-const run = () =>
+const run = (mode = 'open') =>
   arrive({
     move: { name: 'shop', from: 'box1', to: 'box2', keepSource: false, members: [member] },
     member,
     skipDns: true,
     person: true,
-    settings: JSON.stringify({ allowed: { egress: { mode: 'open' } } }),
+    settings: JSON.stringify({
+      allowed: { egress: { mode } },
+      was: { egress: mode, shellsExempt: false, workers: false },
+    }),
   });
 
-beforeEach(() => void Object.assign(h, { order: [], licensed: false, licenceFails: false, said: [] }));
+beforeEach(() => void Object.assign(h, { order: [], licensed: false, licenceFails: false, said: [], there: 'open' }));
 
 describe('a fork that has moved', () => {
   it('gets its licence, then its settings, and then it starts', async () => {
     await run();
-    expect(h.order).toEqual(['licence', 'repository_policy_set', 'repository_up']);
+    expect(h.order).toEqual([
+      'licence',
+      'repository_policy_set',
+      'repository_policy_get',
+      'repository_up',
+    ]);
     expect(h.said.join()).toContain('The settings of shop:test came along');
     expect(h.said.join()).not.toContain('could not be taken over');
+  });
+
+  it('is not started where it could do more than before, and the commands are said once', async () => {
+    h.there = 'registry';
+    const error = await run('none').catch((thrown: Error) => thrown);
+    expect(h.order).not.toContain('repository_up');
+    expect(error).toMatchObject({
+      exitCode: 12,
+      message: expect.stringMatching(
+        /it was not started.*rdc repo policy set shop:test --egress none.*rdc repo migrate shop --to box2/
+      ),
+    });
+    expect(h.said.join()).not.toContain('rdc repo migrate');
   });
 
   it('without a licence nothing is asked for it, and the command that goes on is said', async () => {

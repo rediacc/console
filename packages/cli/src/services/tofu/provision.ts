@@ -52,6 +52,8 @@ interface CreateOptions {
 interface DestroyOptions {
   force?: boolean;
   debug?: boolean;
+  /** Asked with the names of the repositories on the machine, when nothing speaks against the destroy. */
+  mayGoOn?: (holds: readonly string[]) => Promise<boolean>;
 }
 
 function getTofuDir(machineName: string): string {
@@ -336,12 +338,14 @@ async function readActivatedMachineId(machineName: string): Promise<string | und
  * Refuse a destroy that could take a repository of another config. The state folder is found by the machine's name
  * alone, so the server it destroys must be the one this config has under that name, and each image there must be one
  * this config names. `--force` changes nothing here.
+ *
+ * @returns the names of the repositories on it, by the machine's own list.
  */
 async function assertDestroysOwnMachine(
   name: string,
   executor: TofuExecutor,
   debug: boolean | undefined
-): Promise<void> {
+): Promise<string[]> {
   const unlisted = (error: string): string =>
     t('commands.machine.deprovision.imagesUnlisted', { name, error });
   const machine = (await configService.getLocalConfig()).machines[name];
@@ -360,7 +364,7 @@ async function assertDestroysOwnMachine(
     const found = addresses.join(', ') || '-';
     throw stateMismatch(t('commands.machine.deprovision.otherServer', { name, ip, found }));
   }
-  await assertImagesNamed(
+  const { holds } = await assertImagesNamed(
     name,
     {
       unnamed: (count, images) =>
@@ -375,15 +379,17 @@ async function assertDestroysOwnMachine(
     },
     { debug }
   );
+  return holds;
 }
 
 /**
- * Destroy a cloud-provisioned machine via OpenTofu and remove from config.
+ * Destroy a cloud-provisioned machine via OpenTofu and remove from config. False when `mayGoOn` says no, and nothing has
+ * happened then.
  */
 export async function destroyCloudMachine(
   machineName: string,
   options: DestroyOptions = {}
-): Promise<void> {
+): Promise<boolean> {
   const tofuDir = getTofuDir(machineName);
 
   if (!existsSync(tofuDir)) {
@@ -391,7 +397,8 @@ export async function destroyCloudMachine(
   }
 
   const executor = new TofuExecutor(tofuDir);
-  await assertDestroysOwnMachine(machineName, executor, options.debug);
+  const holds = await assertDestroysOwnMachine(machineName, executor, options.debug);
+  if (options.mayGoOn && !(await options.mayGoOn(holds))) return false;
 
   outputService.info(t('commands.machine.deprovision.destroying', { name: machineName }));
   const activatedMachineId = await readActivatedMachineId(machineName);
@@ -415,4 +422,5 @@ export async function destroyCloudMachine(
   await executor.cleanup();
 
   outputService.success(t('commands.machine.deprovision.completed', { name: machineName }));
+  return true;
 }

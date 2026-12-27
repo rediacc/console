@@ -21,6 +21,7 @@ import {
   weekUnknown,
 } from '../services/repo/deleted-week.js';
 import { logForAi } from '../utils/ai-asking.js';
+import { deleteAsMeant, type Meant } from './repo-delete-expected.js';
 import { recordSource, saySourceKept } from './repo-migrate-source.js';
 
 interface Left {
@@ -39,10 +40,14 @@ export async function keepLeftDisk(source: Left): Promise<void> {
   const config = await liveNamed(source.guid);
   if (!config) throw new Error(t('errors.repositoryNotFound', { name: repoKey }));
   const guid = config.repositoryGuid;
-  const result = await call(source, 'repository_delete_keep', { moved_to: to });
+  const meant = { name: repoKey, record: config, machine: from, datastore: source.datastore };
+  const keep = 'repository_delete_keep';
+  const result = await deleteAsMeant(meant, keep, (expect) =>
+    call(source, keep, { moved_to: to, ...expect })
+  );
   if (!result.success) {
     if (readRefusal(result)?.code !== IS_A_COPY) throw failed(source, result);
-    const kept = await deleteCopy(source, guid);
+    const kept = await deleteCopy(source, meant);
     if (kept) await leftIsKept(source, guid, kept);
     return;
   }
@@ -88,10 +93,13 @@ function failed({ repoKey, from }: Left, result: ExecuteResult): Error {
  * A copy has no week. One that had stayed there before had a record of that. The machine has the last word: with an end in its
  * answer it keeps the disk all the same, and that answer is returned.
  */
-async function deleteCopy(source: Left, guid: string): Promise<DeleteKeepAnswer | undefined> {
+async function deleteCopy(source: Left, meant: Meant): Promise<DeleteKeepAnswer | undefined> {
   const { repoKey, from } = source;
-  const gone = await call(source, 'repository_delete', {});
-  if (!gone.success) throw callFailed(gone, gone.error ?? t('commands.repo.delete.failed'));
+  const guid = meant.record.repositoryGuid;
+  const gone = await deleteAsMeant(meant, 'repository_delete', (expect) =>
+    call(source, 'repository_delete', expect)
+  );
+  if (!gone.success) throw failed(source, gone);
   const kept = readKeepAnswer(gone.stdout, guid);
   if (kept) return kept;
   if (currentRequestContext() === undefined) {

@@ -98,7 +98,7 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `repo_admin_fsck` | no | Validate config refs (branches/HEAD) against the objects present on a machine; report dangling refs and orphan commits. |
 | `repo_cat` | no | Read a bounded window of a file in a repository to stdout (diagnostics go to stderr). |
 | `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |
-| `repo_commit` | yes | Freeze a mounted working fork into a new immutable commit (git-like). |
+| `repo_commit` | no | Freeze a mounted working fork into a new immutable commit (git-like). |
 | `repo_create` | yes | Create a new repository. |
 | `repo_delete` | yes | Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. |
 | `repo_deleted_list` | no | List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. |

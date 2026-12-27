@@ -20,6 +20,9 @@ describe('MCP tool annotations', () => {
     // class, tool, readOnly, destructive, idempotent
     ['read', 'repo_list', true, false, true],
     ['non-destructive write', 'backup_run', false, false, false],
+    ['a commit', 'repo_commit', false, false, false],
+    ['a fork, which writes limits too', 'repo_fork', false, true, false],
+    ['a checkout, which makes a fork', 'repo_checkout', false, true, false],
     ['non-destructive idempotent write', 'provider_add', false, false, true],
     ['destructive idempotent write', 'machine_setup', false, true, true],
     ['destructive write', 'repo_delete', false, true, false],

@@ -55,6 +55,11 @@ export function setCommandJobDeps(next?: Partial<CommandJobDeps>): void {
   deps = next ? { ...liveDeps, ...next } : liveDeps;
 }
 
+/** The tickets that {@link runCommandJob} writes to, for a command that looks for an earlier run of its own. */
+export function commandJobTickets(): Ticket[] {
+  return deps.store().tickets();
+}
+
 export type CommandJobOutcome =
   | { kind: 'finished'; result: ExecuteResult; jobId: string; ticket: Ticket; steps: StepRunReport }
   | {

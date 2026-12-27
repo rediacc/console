@@ -21,10 +21,12 @@ import {
   earliestEnd,
   entryOf,
   IS_A_COPY,
+  KEPT_AS_ANOTHER_NAME,
   listDeleted,
   readRefusal,
   saysWeekUnknown,
   weekUnknown,
+  NOT_AS_EXPECTED,
 } from '../services/repo/deleted-week.js';
 import { configMachines, livesOn } from '../services/repo/kept-disks.js';
 import { olderDiskOf, saysOlderDisk, twoDisksAtDelete } from '../services/repo/two-disks.js';
@@ -381,6 +383,15 @@ function refusalGuidance(
   if (refusal.code === 'no_room_for_note' && isPersonHere()) {
     const command = nowCommand(repository, machine);
     lines.push(t('commands.repo.delete.noRoomForNote', { command }));
+  }
+  if (refusal.code === NOT_AS_EXPECTED || refusal.code === KEPT_AS_ANOTHER_NAME) {
+    lines.push(
+      isPersonHere()
+        ? t('commands.repo.delete.configIsOld', {
+            command: `rdc repo policy set ${repository} --lineage`,
+          })
+        : t('commands.repo.delete.configIsOldForAi')
+    );
   }
   return lines.length > 0 ? lines.join(' ') : undefined;
 }
