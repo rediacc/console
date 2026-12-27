@@ -11862,8 +11862,8 @@
   {
     "id": "search-16691",
     "content": "Διαμόρφωση της έκδοσης",
-    "body": "Δημιουργήστε ένα token API της Cloudflare με δικαίωμα Zone:DNS:Edit στους τομείς που θέλετε να προστατέψετε. Αποθηκεύστε το και στείλτε τη διαμόρφωση: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Χωρίς το token, το HTTPS λειτουργεί για κάθε διεύθυνση που δείχνει στο μηχάνημα, αρκεί το Let's Encrypt να μπορεί να φτάσει εκεί στη θύρα 443. Πιστοποιητικά wildcard δεν μπορούν να εκδοθούν, επομένως κάθε νέα διεύθυνση ζητά δικό της πιστοποιητικό, και ένα fork ζητά ένα για κάθε υπηρεσία web. Το Let's Encrypt επιτρέπει 50 ανά τομέα και εβδομάδα.",
-    "excerpt": "Δημιουργήστε ένα token API της Cloudflare με δικαίωμα Zone:DNS:Edit στους τομείς που θέλετε να προστατέψετε. Αποθηκεύστε το και στείλτε τη διαμόρφωση:...",
+    "body": "Δημιουργήστε ένα token API της Cloudflare με δικαιώματα Zone:Zone:Read και Zone:DNS:Edit στους τομείς που θέλετε να προστατέψετε. Αποθηκεύστε το και στείλτε τη διαμόρφωση: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Χωρίς το token, το HTTPS λειτουργεί για κάθε διεύθυνση που δείχνει στο μηχάνημα, αρκεί το Let's Encrypt να μπορεί να φτάσει εκεί στη θύρα 443. Πιστοποιητικά wildcard δεν μπορούν να εκδοθούν, επομένως κάθε νέα διεύθυνση ζητά δικό της πιστοποιητικό, και ένα fork ζητά ένα για κάθε υπηρεσία web. Το Let's Encrypt επιτρέπει 50 ανά τομέα και εβδομάδα.",
+    "excerpt": "Δημιουργήστε ένα token API της Cloudflare με δικαιώματα Zone:Zone:Read και Zone:DNS:Edit στους τομείς που θέλετε να προστατέψετε. Αποθηκεύστε το και σ...",
     "category": "Documentation",
     "page": "/el/docs/networking-tls",
     "fragment": "configure-issuance",

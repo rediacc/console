@@ -15259,8 +15259,8 @@
   {
     "id": "search-6327",
     "content": "ضبط الإصدار",
-    "body": "أنشئ رمز Cloudflare API بصلاحية Zone:DNS:Edit على النطاقات المراد تأمينها. خزّنه وادفع الإعداد: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` بدون الرمز، يعمل HTTPS لكل عنوان يشير إلى الجهاز، ما دامت Let's Encrypt تستطيع الوصول إلى المنفذ 443 فيه. لا يمكن إصدار شهادات النطاق العام، لذا يطلب كل عنوان جديد شهادة خاصة به، وتطلب النسخة المتفرعة شهادة لكل خدمة ويب. تسمح Let's Encrypt بـ 50 لكل نطاق في الأسبوع.",
-    "excerpt": "أنشئ رمز Cloudflare API بصلاحية Zone:DNS:Edit على النطاقات المراد تأمينها. خزّنه وادفع الإعداد: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra...",
+    "body": "أنشئ رمز Cloudflare API بصلاحيتي Zone:Zone:Read وZone:DNS:Edit على النطاقات المراد تأمينها. خزّنه وادفع الإعداد: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` بدون الرمز، يعمل HTTPS لكل عنوان يشير إلى الجهاز، ما دامت Let's Encrypt تستطيع الوصول إلى المنفذ 443 فيه. لا يمكن إصدار شهادات النطاق العام، لذا يطلب كل عنوان جديد شهادة خاصة به، وتطلب النسخة المتفرعة شهادة لكل خدمة ويب. تسمح Let's Encrypt بـ 50 لكل نطاق في الأسبوع.",
+    "excerpt": "أنشئ رمز Cloudflare API بصلاحيتي Zone:Zone:Read وZone:DNS:Edit على النطاقات المراد تأمينها. خزّنه وادفع الإعداد: ``bash printf '%s' \"$CF_DNS_TOKEN\" |...",
     "category": "Documentation",
     "page": "/ar/docs/networking-tls",
     "fragment": "configure-issuance",

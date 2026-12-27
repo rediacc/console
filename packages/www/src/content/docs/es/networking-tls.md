@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: es
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # Certificados TLS
@@ -18,7 +18,7 @@ Los certificados se emiten automáticamente mediante Let's Encrypt. Con un token
 
 ## Configurar la emisión
 
-1. Crea un token de API de Cloudflare con `Zone:DNS:Edit` sobre los dominios que quieras proteger.
+1. Crea un token de API de Cloudflare con `Zone:Zone:Read` y `Zone:DNS:Edit` sobre los dominios que quieras proteger.
 2. Guárdalo y haz push de la configuración:
 
    ```bash

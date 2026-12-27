@@ -11862,8 +11862,8 @@
   {
     "id": "search-10301",
     "content": "Nastavte vydávání",
-    "body": "Vytvořte Cloudflare API token s oprávněním Zone:DNS:Edit pro domény, které chcete zabezpečit. Uložte ho a odešlete konfiguraci: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokenu funguje HTTPS pro každou adresu, která směřuje na stroj, pokud se tam Let's Encrypt dostane na port 443. Zástupné certifikáty vydat nelze, takže každá nová adresa si vyžádá vlastní certifikát a fork si vyžádá jeden pro každou webovou službu. Let's Encrypt povoluje 50 na doménu za týden.",
-    "excerpt": "Vytvořte Cloudflare API token s oprávněním Zone:DNS:Edit pro domény, které chcete zabezpečit. Uložte ho a odešlete konfiguraci: ``bash printf '%s' \"$C...",
+    "body": "Vytvořte Cloudflare API token s oprávněními Zone:Zone:Read a Zone:DNS:Edit pro domény, které chcete zabezpečit. Uložte ho a odešlete konfiguraci: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokenu funguje HTTPS pro každou adresu, která směřuje na stroj, pokud se tam Let's Encrypt dostane na port 443. Zástupné certifikáty vydat nelze, takže každá nová adresa si vyžádá vlastní certifikát a fork si vyžádá jeden pro každou webovou službu. Let's Encrypt povoluje 50 na doménu za týden.",
+    "excerpt": "Vytvořte Cloudflare API token s oprávněními Zone:Zone:Read a Zone:DNS:Edit pro domény, které chcete zabezpečit. Uložte ho a odešlete konfiguraci: ``ba...",
     "category": "Documentation",
     "page": "/cs/docs/networking-tls",
     "fragment": "configure-issuance",

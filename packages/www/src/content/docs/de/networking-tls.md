@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: de
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # TLS-Zertifikate
@@ -18,7 +18,7 @@ Zertifikate werden automatisch über Let's Encrypt ausgestellt. Mit einem Cloudf
 
 ## Die Ausstellung konfigurieren
 
-1. Erstellen Sie ein Cloudflare-API-Token mit `Zone:DNS:Edit` für die abzusichernden Domains.
+1. Erstellen Sie ein Cloudflare-API-Token mit `Zone:Zone:Read` und `Zone:DNS:Edit` für die abzusichernden Domains.
 2. Speichern Sie es und pushen Sie die Konfiguration:
 
    ```bash

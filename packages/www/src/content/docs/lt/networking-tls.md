@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: lt
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # TLS sertifikatai
@@ -18,7 +18,7 @@ Sertifikatai automatiškai išduodami per Let's Encrypt. Su Cloudflare žetonu t
 
 ## Išdavimo konfigūravimas
 
-1. Sukurkite Cloudflare API žetoną su `Zone:DNS:Edit` teise domenams, kuriuos norite apsaugoti.
+1. Sukurkite Cloudflare API žetoną su `Zone:Zone:Read` ir `Zone:DNS:Edit` teisėmis domenams, kuriuos norite apsaugoti.
 2. Įrašykite jį ir nusiųskite konfigūraciją:
 
    ```bash

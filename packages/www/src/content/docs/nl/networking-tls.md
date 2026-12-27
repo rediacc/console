@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: nl
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # TLS-certificaten
@@ -18,7 +18,7 @@ Certificaten worden automatisch uitgegeven via Let's Encrypt. Met een Cloudflare
 
 ## De uitgifte configureren
 
-1. Maak een Cloudflare-API-token met `Zone:DNS:Edit` op de domeinen die u wilt beveiligen.
+1. Maak een Cloudflare-API-token met `Zone:Zone:Read` en `Zone:DNS:Edit` op de domeinen die u wilt beveiligen.
 2. Sla het op en push de configuratie:
 
    ```bash

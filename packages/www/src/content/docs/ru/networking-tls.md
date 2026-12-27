@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ru
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # Сертификаты TLS
@@ -18,7 +18,7 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 
 ## Настройка выпуска
 
-1. Создайте токен API Cloudflare с правом `Zone:DNS:Edit` на защищаемые домены.
+1. Создайте токен API Cloudflare с правами `Zone:Zone:Read` и `Zone:DNS:Edit` на защищаемые домены.
 2. Сохраните его и отправьте конфигурацию:
 
    ```bash

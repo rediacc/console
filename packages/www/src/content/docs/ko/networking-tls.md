@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ko
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # TLS 인증서
@@ -18,7 +18,7 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 
 ## 발급 구성
 
-1. 보호할 도메인에 `Zone:DNS:Edit` 권한이 있는 Cloudflare API 토큰을 만듭니다.
+1. 보호할 도메인에 `Zone:Zone:Read` 및 `Zone:DNS:Edit` 권한이 있는 Cloudflare API 토큰을 만듭니다.
 2. 토큰을 저장하고 구성을 푸시합니다.
 
    ```bash

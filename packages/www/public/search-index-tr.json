@@ -15259,8 +15259,8 @@
   {
     "id": "search-65967",
     "content": "Düzenlemeyi yapılandırma",
-    "body": "Güvence altına alınacak alan adlarında Zone:DNS:Edit yetkisi olan bir Cloudflare API token'ı oluşturun. Onu saklayın ve yapılandırmayı push edin: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Token olmadan HTTPS, Let's Encrypt makinedeki 443 portuna ulaşabildiği sürece makineyi gösteren her adreste çalışır. Joker sertifikalar düzenlenemez; bu yüzden her yeni adres kendi sertifikasını ister, bir fork da her web servisi için bir tane ister. Let's Encrypt alan adı başına haftada 50 sertifikaya izin verir.",
-    "excerpt": "Güvence altına alınacak alan adlarında Zone:DNS:Edit yetkisi olan bir Cloudflare API token'ı oluşturun. Onu saklayın ve yapılandırmayı push edin: ``ba...",
+    "body": "Güvence altına alınacak alan adlarında Zone:Zone:Read ve Zone:DNS:Edit yetkileri olan bir Cloudflare API token'ı oluşturun. Onu saklayın ve yapılandırmayı push edin: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Token olmadan HTTPS, Let's Encrypt makinedeki 443 portuna ulaşabildiği sürece makineyi gösteren her adreste çalışır. Joker sertifikalar düzenlenemez; bu yüzden her yeni adres kendi sertifikasını ister, bir fork da her web servisi için bir tane ister. Let's Encrypt alan adı başına haftada 50 sertifikaya izin verir.",
+    "excerpt": "Güvence altına alınacak alan adlarında Zone:Zone:Read ve Zone:DNS:Edit yetkileri olan bir Cloudflare API token'ı oluşturun. Onu saklayın ve yapılandır...",
     "category": "Documentation",
     "page": "/tr/docs/networking-tls",
     "fragment": "configure-issuance",

@@ -11862,8 +11862,8 @@
   {
     "id": "search-61421",
     "content": "Konfigurera utfärdandet",
-    "body": "Skapa en API-token i Cloudflare med Zone:DNS:Edit för de domäner som ska skyddas. Spara den och skicka konfigurationen: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Utan tokenen fungerar HTTPS för varje adress som pekar på maskinen, så länge Let's Encrypt kan nå port 443 där. Wildcard-certifikat kan inte utfärdas, så varje ny adress begär ett eget certifikat, och en fork begär ett per webbtjänst. Let's Encrypt tillåter 50 per domän och vecka.",
-    "excerpt": "Skapa en API-token i Cloudflare med Zone:DNS:Edit för de domäner som ska skyddas. Spara den och skicka konfigurationen: ``bash printf '%s' \"$CF_DNS_TO...",
+    "body": "Skapa en API-token i Cloudflare med Zone:Zone:Read och Zone:DNS:Edit för de domäner som ska skyddas. Spara den och skicka konfigurationen: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Utan tokenen fungerar HTTPS för varje adress som pekar på maskinen, så länge Let's Encrypt kan nå port 443 där. Wildcard-certifikat kan inte utfärdas, så varje ny adress begär ett eget certifikat, och en fork begär ett per webbtjänst. Let's Encrypt tillåter 50 per domän och vecka.",
+    "excerpt": "Skapa en API-token i Cloudflare med Zone:Zone:Read och Zone:DNS:Edit för de domäner som ska skyddas. Spara den och skicka konfigurationen: ``bash prin...",
     "category": "Documentation",
     "page": "/sv/docs/networking-tls",
     "fragment": "configure-issuance",

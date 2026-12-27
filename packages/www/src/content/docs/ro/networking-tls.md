@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ro
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # Certificate TLS
@@ -18,7 +18,7 @@ Certificatele se emit automat prin Let's Encrypt. Cu un token Cloudflare sunt ce
 
 ## Configurarea emiterii
 
-1. Creați un token API Cloudflare cu `Zone:DNS:Edit` pentru domeniile pe care vreți să le securizați.
+1. Creați un token API Cloudflare cu `Zone:Zone:Read` și `Zone:DNS:Edit` pentru domeniile pe care vreți să le securizați.
 2. Salvați-l și trimiteți configurația:
 
    ```bash

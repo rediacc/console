@@ -15259,8 +15259,8 @@
   {
     "id": "search-21237",
     "content": "Configurar la emisión",
-    "body": "Crea un token de API de Cloudflare con Zone:DNS:Edit sobre los dominios que quieras proteger. Guárdalo y haz push de la configuración: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Sin el token, HTTPS funciona para cada dirección que apunte a la máquina, siempre que Let's Encrypt pueda llegar allí al puerto 443. No se pueden emitir certificados comodín, así que cada dirección nueva pide su propio certificado, y un fork pide uno por cada servicio web. Let's Encrypt permite 50 por dominio y semana.",
-    "excerpt": "Crea un token de API de Cloudflare con Zone:DNS:Edit sobre los dominios que quieras proteger. Guárdalo y haz push de la configuración: ``bash printf '...",
+    "body": "Crea un token de API de Cloudflare con Zone:Zone:Read y Zone:DNS:Edit sobre los dominios que quieras proteger. Guárdalo y haz push de la configuración: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Sin el token, HTTPS funciona para cada dirección que apunte a la máquina, siempre que Let's Encrypt pueda llegar allí al puerto 443. No se pueden emitir certificados comodín, así que cada dirección nueva pide su propio certificado, y un fork pide uno por cada servicio web. Let's Encrypt permite 50 por dominio y semana.",
+    "excerpt": "Crea un token de API de Cloudflare con Zone:Zone:Read y Zone:DNS:Edit sobre los dominios que quieras proteger. Guárdalo y haz push de la configuración...",
     "category": "Documentation",
     "page": "/es/docs/networking-tls",
     "fragment": "configure-issuance",

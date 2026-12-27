@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: zh
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # TLS 证书
@@ -18,7 +18,7 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 
 ## 配置签发
 
-1. 创建一个对要保护的域名具有 `Zone:DNS:Edit` 权限的 Cloudflare API 令牌。
+1. 创建一个对要保护的域名具有 `Zone:Zone:Read` 和 `Zone:DNS:Edit` 权限的 Cloudflare API 令牌。
 2. 保存它并推送配置：
 
    ```bash

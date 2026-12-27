@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: lv
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # TLS sertifikāti
@@ -18,7 +18,7 @@ Sertifikātus automātiski izsniedz Let's Encrypt. Ar Cloudflare pilnvaru tie ir
 
 ## Izsniegšanas konfigurēšana
 
-1. Izveidojiet Cloudflare API pilnvaru ar `Zone:DNS:Edit` atļauju aizsargājamajiem domēniem.
+1. Izveidojiet Cloudflare API pilnvaru ar `Zone:Zone:Read` un `Zone:DNS:Edit` atļaujām aizsargājamajiem domēniem.
 2. Saglabājiet to un nosūtiet konfigurāciju:
 
    ```bash

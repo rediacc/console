@@ -15259,8 +15259,8 @@
   {
     "id": "search-38277",
     "content": "発行を設定する",
-    "body": "保護したいドメインに対して、Zone:DNS:Edit権限を持つCloudflareのAPIトークンを作成します。 保存して、設定をプッシュします。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` トークンがなくても、そのマシンを指すすべてのアドレスでHTTPSが使えます。ただし、Let's Encryptがそのマシンのポート443に到達できることが必要です。ワイルドカード証明書は発行できないため、新しいアドレスごとに専用の証明書が要求され、フォークはWebサービスごとに1枚を要求します。Let's Encryptの上限は、ドメインごとに週50枚です。",
-    "excerpt": "保護したいドメインに対して、Zone:DNS:Edit権限を持つCloudflareのAPIトークンを作成します。 保存して、設定をプッシュします。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-...",
+    "body": "保護したいドメインに対して、Zone:Zone:ReadとZone:DNS:Editの権限を持つCloudflareのAPIトークンを作成します。 保存して、設定をプッシュします。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` トークンがなくても、そのマシンを指すすべてのアドレスでHTTPSが使えます。ただし、Let's Encryptがそのマシンのポート443に到達できることが必要です。ワイルドカード証明書は発行できないため、新しいアドレスごとに専用の証明書が要求され、フォークはWebサービスごとに1枚を要求します。Let's Encryptの上限は、ドメインごとに週50枚です。",
+    "excerpt": "保護したいドメインに対して、Zone:Zone:ReadとZone:DNS:Editの権限を持つCloudflareのAPIトークンを作成します。 保存して、設定をプッシュします。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set...",
     "category": "Documentation",
     "page": "/ja/docs/networking-tls",
     "fragment": "configure-issuance",

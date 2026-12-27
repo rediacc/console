@@ -15259,8 +15259,8 @@
   {
     "id": "search-36147",
     "content": "Configurare l'emissione",
-    "body": "Crea un token API Cloudflare con Zone:DNS:Edit sui domini da proteggere. Memorizzalo e invia la configurazione: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Senza il token, HTTPS funziona per ogni indirizzo che punta alla macchina, purché Let's Encrypt possa raggiungere lì la porta 443. I certificati wildcard non possono essere emessi, quindi ogni nuovo indirizzo richiede un certificato proprio, e un fork ne richiede uno per ogni servizio web. Let's Encrypt ne consente 50 per dominio a settimana.",
-    "excerpt": "Crea un token API Cloudflare con Zone:DNS:Edit sui domini da proteggere. Memorizzalo e invia la configurazione: ``bash printf '%s' \"$CF_DNS_TOKEN\" | r...",
+    "body": "Crea un token API Cloudflare con Zone:Zone:Read e Zone:DNS:Edit sui domini da proteggere. Memorizzalo e invia la configurazione: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Senza il token, HTTPS funziona per ogni indirizzo che punta alla macchina, purché Let's Encrypt possa raggiungere lì la porta 443. I certificati wildcard non possono essere emessi, quindi ogni nuovo indirizzo richiede un certificato proprio, e un fork ne richiede uno per ogni servizio web. Let's Encrypt ne consente 50 per dominio a settimana.",
+    "excerpt": "Crea un token API Cloudflare con Zone:Zone:Read e Zone:DNS:Edit sui domini da proteggere. Memorizzalo e invia la configurazione: ``bash printf '%s' \"$...",
     "category": "Documentation",
     "page": "/it/docs/networking-tls",
     "fragment": "configure-issuance",

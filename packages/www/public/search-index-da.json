@@ -11862,8 +11862,8 @@
   {
     "id": "search-12431",
     "content": "Konfigurer udstedelse",
-    "body": "Opret et Cloudflare API-token med Zone:DNS:Edit på de domæner, der skal sikres. Gem det, og send konfigurationen til maskinen: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Uden tokenet virker HTTPS for hver adresse, der peger på maskinen, så længe Let's Encrypt kan nå port 443 dér. Der kan ikke udstedes wildcard-certifikater, så hver ny adresse anmoder om sit eget certifikat, og en fork anmoder om ét pr. webtjeneste. Let's Encrypt tillader 50 pr. domæne pr. uge.",
-    "excerpt": "Opret et Cloudflare API-token med Zone:DNS:Edit på de domæner, der skal sikres. Gem det, og send konfigurationen til maskinen: ``bash printf '%s' \"$CF...",
+    "body": "Opret et Cloudflare API-token med Zone:Zone:Read og Zone:DNS:Edit på de domæner, der skal sikres. Gem det, og send konfigurationen til maskinen: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Uden tokenet virker HTTPS for hver adresse, der peger på maskinen, så længe Let's Encrypt kan nå port 443 dér. Der kan ikke udstedes wildcard-certifikater, så hver ny adresse anmoder om sit eget certifikat, og en fork anmoder om ét pr. webtjeneste. Let's Encrypt tillader 50 pr. domæne pr. uge.",
+    "excerpt": "Opret et Cloudflare API-token med Zone:Zone:Read og Zone:DNS:Edit på de domæner, der skal sikres. Gem det, og send konfigurationen til maskinen: ``bas...",
     "category": "Documentation",
     "page": "/da/docs/networking-tls",
     "fragment": "configure-issuance",

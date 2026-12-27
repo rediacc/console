@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: id
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # Sertifikat TLS
@@ -18,7 +18,7 @@ Sertifikat diterbitkan otomatis lewat Let's Encrypt. Dengan token Cloudflare, se
 
 ## Mengonfigurasi penerbitan
 
-1. Buat token API Cloudflare dengan `Zone:DNS:Edit` pada domain yang akan diamankan.
+1. Buat token API Cloudflare dengan `Zone:Zone:Read` dan `Zone:DNS:Edit` pada domain yang akan diamankan.
 2. Simpan token itu dan kirim konfigurasinya:
 
    ```bash

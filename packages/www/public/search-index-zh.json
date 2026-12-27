@@ -15259,8 +15259,8 @@
   {
     "id": "search-68097",
     "content": "配置签发",
-    "body": "创建一个对要保护的域名具有 Zone:DNS:Edit 权限的 Cloudflare API 令牌。 保存它并推送配置： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 没有该令牌时，只要 Let's Encrypt 能访问机器的 443 端口，指向该机器的每个地址都可以使用 HTTPS。通配符证书无法签发，因此每个新地址都要申请自己的证书，分叉则为每个 Web 服务申请一份。Let's Encrypt 允许每个域名每周 50 份。",
-    "excerpt": "创建一个对要保护的域名具有 Zone:DNS:Edit 权限的 Cloudflare API 令牌。 保存它并推送配置： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@ex...",
+    "body": "创建一个对要保护的域名具有 Zone:Zone:Read 和 Zone:DNS:Edit 权限的 Cloudflare API 令牌。 保存它并推送配置： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 没有该令牌时，只要 Let's Encrypt 能访问机器的 443 端口，指向该机器的每个地址都可以使用 HTTPS。通配符证书无法签发，因此每个新地址都要申请自己的证书，分叉则为每个 Web 服务申请一份。Let's Encrypt 允许每个域名每周 50 份。",
+    "excerpt": "创建一个对要保护的域名具有 Zone:Zone:Read 和 Zone:DNS:Edit 权限的 Cloudflare API 令牌。 保存它并推送配置： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --ce...",
     "category": "Documentation",
     "page": "/zh/docs/networking-tls",
     "fragment": "configure-issuance",

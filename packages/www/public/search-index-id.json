@@ -11862,8 +11862,8 @@
   {
     "id": "search-33731",
     "content": "Mengonfigurasi penerbitan",
-    "body": "Buat token API Cloudflare dengan Zone:DNS:Edit pada domain yang akan diamankan. Simpan token itu dan kirim konfigurasinya: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Tanpa token, HTTPS berfungsi untuk setiap alamat yang mengarah ke mesin, selama Let's Encrypt dapat menjangkau port 443 di sana. Sertifikat wildcard tidak dapat diterbitkan, sehingga setiap alamat baru meminta sertifikatnya sendiri, dan fork meminta satu untuk setiap layanan web. Let's Encrypt mengizinkan 50 per domain per minggu.",
-    "excerpt": "Buat token API Cloudflare dengan Zone:DNS:Edit pada domain yang akan diamankan. Simpan token itu dan kirim konfigurasinya: ``bash printf '%s' \"$CF_DNS...",
+    "body": "Buat token API Cloudflare dengan Zone:Zone:Read dan Zone:DNS:Edit pada domain yang akan diamankan. Simpan token itu dan kirim konfigurasinya: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Tanpa token, HTTPS berfungsi untuk setiap alamat yang mengarah ke mesin, selama Let's Encrypt dapat menjangkau port 443 di sana. Sertifikat wildcard tidak dapat diterbitkan, sehingga setiap alamat baru meminta sertifikatnya sendiri, dan fork meminta satu untuk setiap layanan web. Let's Encrypt mengizinkan 50 per domain per minggu.",
+    "excerpt": "Buat token API Cloudflare dengan Zone:Zone:Read dan Zone:DNS:Edit pada domain yang akan diamankan. Simpan token itu dan kirim konfigurasinya: ``bash p...",
     "category": "Documentation",
     "page": "/id/docs/networking-tls",
     "fragment": "configure-issuance",

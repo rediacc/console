@@ -11862,8 +11862,8 @@
   {
     "id": "search-31601",
     "content": "A kiadás beállítása",
-    "body": "Hozzon létre egy Cloudflare API-tokent Zone:DNS:Edit jogosultsággal a védendő domainekre. Tárolja el, és küldje ki a konfigurációt: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Token nélkül a HTTPS minden olyan címen működik, amely a gépre mutat, feltéve, hogy a Let's Encrypt ott eléri a 443-as portot. Helyettesítő karakteres tanúsítványok nem adhatók ki, ezért minden új cím saját tanúsítványt kér, egy fork pedig webszolgáltatásonként egyet. A Let's Encrypt domainenként és hetente 50-et engedélyez.",
-    "excerpt": "Hozzon létre egy Cloudflare API-tokent Zone:DNS:Edit jogosultsággal a védendő domainekre. Tárolja el, és küldje ki a konfigurációt: ``bash printf '%s'...",
+    "body": "Hozzon létre egy Cloudflare API-tokent Zone:Zone:Read és Zone:DNS:Edit jogosultsággal a védendő domainekre. Tárolja el, és küldje ki a konfigurációt: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Token nélkül a HTTPS minden olyan címen működik, amely a gépre mutat, feltéve, hogy a Let's Encrypt ott eléri a 443-as portot. Helyettesítő karakteres tanúsítványok nem adhatók ki, ezért minden új cím saját tanúsítványt kér, egy fork pedig webszolgáltatásonként egyet. A Let's Encrypt domainenként és hetente 50-et engedélyez.",
+    "excerpt": "Hozzon létre egy Cloudflare API-tokent Zone:Zone:Read és Zone:DNS:Edit jogosultsággal a védendő domainekre. Tárolja el, és küldje ki a konfigurációt:...",
     "category": "Documentation",
     "page": "/hu/docs/networking-tls",
     "fragment": "configure-issuance",

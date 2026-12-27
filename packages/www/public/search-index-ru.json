@@ -15259,8 +15259,8 @@
   {
     "id": "search-55317",
     "content": "Настройка выпуска",
-    "body": "Создайте токен API Cloudflare с правом Zone:DNS:Edit на защищаемые домены. Сохраните его и отправьте конфигурацию: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Без токена HTTPS работает для каждого адреса, который указывает на машину, если Let's Encrypt может достучаться на ней до порта 443. Wildcard-сертификаты выпустить нельзя, поэтому каждый новый адрес запрашивает собственный сертификат, а форк запрашивает по одному на каждый веб-сервис. Let's Encrypt разрешает 50 на домен в неделю.",
-    "excerpt": "Создайте токен API Cloudflare с правом Zone:DNS:Edit на защищаемые домены. Сохраните его и отправьте конфигурацию: ``bash printf '%s' \"$CF_DNS_TOKEN\"...",
+    "body": "Создайте токен API Cloudflare с правами Zone:Zone:Read и Zone:DNS:Edit на защищаемые домены. Сохраните его и отправьте конфигурацию: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Без токена HTTPS работает для каждого адреса, который указывает на машину, если Let's Encrypt может достучаться на ней до порта 443. Wildcard-сертификаты выпустить нельзя, поэтому каждый новый адрес запрашивает собственный сертификат, а форк запрашивает по одному на каждый веб-сервис. Let's Encrypt разрешает 50 на домен в неделю.",
+    "excerpt": "Создайте токен API Cloudflare с правами Zone:Zone:Read и Zone:DNS:Edit на защищаемые домены. Сохраните его и отправьте конфигурацию: ``bash printf '%s...",
     "category": "Documentation",
     "page": "/ru/docs/networking-tls",
     "fragment": "configure-issuance",

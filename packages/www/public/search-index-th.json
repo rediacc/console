@@ -11862,8 +11862,8 @@
   {
     "id": "search-63551",
     "content": "ตั้งค่าการออกใบรับรอง",
-    "body": "สร้างโทเค็น API ของ Cloudflare ที่มีสิทธิ์ Zone:DNS:Edit บนโดเมนที่จะใช้ใบรับรอง บันทึกโทเค็นและ push การกำหนดค่า: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` หากไม่มีโทเค็น HTTPS ก็ใช้งานได้กับทุกที่อยู่ที่ชี้มาที่เครื่อง ตราบใดที่ Let's Encrypt เข้าถึงพอร์ต 443 ของเครื่องได้ แต่จะออกใบรับรองแบบ wildcard ไม่ได้ ที่อยู่ใหม่แต่ละรายการจึงขอใบรับรองของตัวเอง และฟอร์กขอหนึ่งใบต่อบริการเว็บหนึ่งบริการ Let's Encrypt ออกให้ได้ 50 ใบต่อโดเมนต่อสัปดาห์",
-    "excerpt": "สร้างโทเค็น API ของ Cloudflare ที่มีสิทธิ์ Zone:DNS:Edit บนโดเมนที่จะใช้ใบรับรอง บันทึกโทเค็นและ push การกำหนดค่า: ``bash printf '%s' \"$CF_DNS_TOKEN\"...",
+    "body": "สร้างโทเค็น API ของ Cloudflare ที่มีสิทธิ์ Zone:Zone:Read และ Zone:DNS:Edit บนโดเมนที่จะใช้ใบรับรอง บันทึกโทเค็นและ push การกำหนดค่า: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` หากไม่มีโทเค็น HTTPS ก็ใช้งานได้กับทุกที่อยู่ที่ชี้มาที่เครื่อง ตราบใดที่ Let's Encrypt เข้าถึงพอร์ต 443 ของเครื่องได้ แต่จะออกใบรับรองแบบ wildcard ไม่ได้ ที่อยู่ใหม่แต่ละรายการจึงขอใบรับรองของตัวเอง และฟอร์กขอหนึ่งใบต่อบริการเว็บหนึ่งบริการ Let's Encrypt ออกให้ได้ 50 ใบต่อโดเมนต่อสัปดาห์",
+    "excerpt": "สร้างโทเค็น API ของ Cloudflare ที่มีสิทธิ์ Zone:Zone:Read และ Zone:DNS:Edit บนโดเมนที่จะใช้ใบรับรอง บันทึกโทเค็นและ push การกำหนดค่า: ``bash printf '%...",
     "category": "Documentation",
     "page": "/th/docs/networking-tls",
     "fragment": "configure-issuance",

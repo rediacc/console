@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: ar
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # شهادات TLS
@@ -18,7 +18,7 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 
 ## ضبط الإصدار
 
-1. أنشئ رمز Cloudflare API بصلاحية `Zone:DNS:Edit` على النطاقات المراد تأمينها.
+1. أنشئ رمز Cloudflare API بصلاحيتي `Zone:Zone:Read` و`Zone:DNS:Edit` على النطاقات المراد تأمينها.
 2. خزّنه وادفع الإعداد:
 
    ```bash

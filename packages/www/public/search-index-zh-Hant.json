@@ -11862,8 +11862,8 @@
   {
     "id": "search-69941",
     "content": "設定憑證核發",
-    "body": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 沒有權杖時，只要 Let's Encrypt 能連到該機器的 443 連接埠，指向該機器的每個網址都能使用 HTTPS。萬用字元憑證無法核發，因此每個新網址都要申請自己的憑證，分叉則為每個網頁服務各申請一張。Let's Encrypt 允許每個網域每週 50 張。",
-    "excerpt": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin...",
+    "body": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:Zone:Read 和 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 沒有權杖時，只要 Let's Encrypt 能連到該機器的 443 連接埠，指向該機器的每個網址都能使用 HTTPS。萬用字元憑證無法核發，因此每個新網址都要申請自己的憑證，分叉則為每個網頁服務各申請一張。Let's Encrypt 允許每個網域每週 50 張。",
+    "excerpt": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:Zone:Read 和 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 -...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/networking-tls",
     "fragment": "configure-issuance",

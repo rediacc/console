@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: hu
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # TLS-tanúsítványok
@@ -18,7 +18,7 @@ A tanúsítványok kiadása automatikus, a Let's Encrypt állítja ki őket. Clo
 
 ## A kiadás beállítása
 
-1. Hozzon létre egy Cloudflare API-tokent `Zone:DNS:Edit` jogosultsággal a védendő domainekre.
+1. Hozzon létre egy Cloudflare API-tokent `Zone:Zone:Read` és `Zone:DNS:Edit` jogosultsággal a védendő domainekre.
 2. Tárolja el, és küldje ki a konfigurációt:
 
    ```bash

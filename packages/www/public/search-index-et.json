@@ -15259,8 +15259,8 @@
   {
     "id": "search-23367",
     "content": "Väljastamise seadistamine",
-    "body": "Loo Cloudflare'i API token õigusega Zone:DNS:Edit kaitstavatel domeenidel. Salvesta see ja tee konfiguratsiooni push: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Ilma tokenita töötab HTTPS iga aadressi puhul, mis viitab masinale, kui Let's Encrypt pääseb seal pordile 443. Metamärgisertifikaate välja anda ei saa, seega küsib iga uus aadress oma sertifikaati ja hargnemine küsib ühe iga veebiteenuse kohta. Let's Encrypt lubab 50 sertifikaati domeeni kohta nädalas.",
-    "excerpt": "Loo Cloudflare'i API token õigusega Zone:DNS:Edit kaitstavatel domeenidel. Salvesta see ja tee konfiguratsiooni push: ``bash printf '%s' \"$CF_DNS_TOKE...",
+    "body": "Loo Cloudflare'i API token õigustega Zone:Zone:Read ja Zone:DNS:Edit kaitstavatel domeenidel. Salvesta see ja tee konfiguratsiooni push: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Ilma tokenita töötab HTTPS iga aadressi puhul, mis viitab masinale, kui Let's Encrypt pääseb seal pordile 443. Metamärgisertifikaate välja anda ei saa, seega küsib iga uus aadress oma sertifikaati ja hargnemine küsib ühe iga veebiteenuse kohta. Let's Encrypt lubab 50 sertifikaati domeeni kohta nädalas.",
+    "excerpt": "Loo Cloudflare'i API token õigustega Zone:Zone:Read ja Zone:DNS:Edit kaitstavatel domeenidel. Salvesta see ja tee konfiguratsiooni push: ``bash printf...",
     "category": "Documentation",
     "page": "/et/docs/networking-tls",
     "fragment": "configure-issuance",

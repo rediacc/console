@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: fi
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # TLS-varmenteet
@@ -18,7 +18,7 @@ Varmenteet myönnetään automaattisesti Let's Encryptin kautta. Cloudflare-tunn
 
 ## Määritä varmenteiden myöntäminen
 
-1. Luo Cloudflaren API-tunnus, jolla on oikeus `Zone:DNS:Edit` suojattaviin verkkotunnuksiin.
+1. Luo Cloudflaren API-tunnus, jolla on oikeudet `Zone:Zone:Read` ja `Zone:DNS:Edit` suojattaviin verkkotunnuksiin.
 2. Tallenna se ja vie konfiguraatio koneelle:
 
    ```bash

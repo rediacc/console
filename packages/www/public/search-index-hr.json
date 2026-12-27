@@ -11862,8 +11862,8 @@
   {
     "id": "search-29471",
     "content": "Konfiguriranje izdavanja",
-    "body": "Stvorite Cloudflare API token s dopuštenjem Zone:DNS:Edit za domene koje želite zaštititi. Spremite ga i pošaljite konfiguraciju: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokena HTTPS radi za svaku adresu koja pokazuje na stroj, sve dok Let's Encrypt ondje može pristupiti portu 443. Zamjenski (wildcard) certifikati ne mogu se izdati, pa svaka nova adresa traži vlastiti certifikat, a fork traži po jedan za svaku web uslugu. Let's Encrypt dopušta 50 po domeni tjedno.",
-    "excerpt": "Stvorite Cloudflare API token s dopuštenjem Zone:DNS:Edit za domene koje želite zaštititi. Spremite ga i pošaljite konfiguraciju: ``bash printf '%s' \"...",
+    "body": "Stvorite Cloudflare API token s dopuštenjima Zone:Zone:Read i Zone:DNS:Edit za domene koje želite zaštititi. Spremite ga i pošaljite konfiguraciju: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokena HTTPS radi za svaku adresu koja pokazuje na stroj, sve dok Let's Encrypt ondje može pristupiti portu 443. Zamjenski (wildcard) certifikati ne mogu se izdati, pa svaka nova adresa traži vlastiti certifikat, a fork traži po jedan za svaku web uslugu. Let's Encrypt dopušta 50 po domeni tjedno.",
+    "excerpt": "Stvorite Cloudflare API token s dopuštenjima Zone:Zone:Read i Zone:DNS:Edit za domene koje želite zaštititi. Spremite ga i pošaljite konfiguraciju: ``...",
     "category": "Documentation",
     "page": "/hr/docs/networking-tls",
     "fragment": "configure-issuance",

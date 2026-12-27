@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: zh-Hant
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # TLS 憑證
@@ -18,7 +18,7 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 
 ## 設定憑證核發
 
-1. 建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 `Zone:DNS:Edit` 權限。
+1. 建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 `Zone:Zone:Read` 和 `Zone:DNS:Edit` 權限。
 2. 儲存權杖並推送設定：
 
    ```bash

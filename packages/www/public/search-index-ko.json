@@ -15259,8 +15259,8 @@
   {
     "id": "search-40407",
     "content": "발급 구성",
-    "body": "보호할 도메인에 Zone:DNS:Edit 권한이 있는 Cloudflare API 토큰을 만듭니다. 토큰을 저장하고 구성을 푸시합니다. ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 토큰이 없어도 머신을 가리키는 모든 주소에서 HTTPS가 동작합니다. 단, Let's Encrypt가 그 머신의 443 포트에 접속할 수 있어야 합니다. 와일드카드 인증서는 발급할 수 없으므로 새 주소마다 자체 인증서를 요청하고, 포크는 웹 서비스마다 하나씩 요청합니다. Let's Encrypt는 도메인당 주당 50개까지 허용합니다.",
-    "excerpt": "보호할 도메인에 Zone:DNS:Edit 권한이 있는 Cloudflare API 토큰을 만듭니다. 토큰을 저장하고 구성을 푸시합니다. ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-...",
+    "body": "보호할 도메인에 Zone:Zone:Read 및 Zone:DNS:Edit 권한이 있는 Cloudflare API 토큰을 만듭니다. 토큰을 저장하고 구성을 푸시합니다. ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 토큰이 없어도 머신을 가리키는 모든 주소에서 HTTPS가 동작합니다. 단, Let's Encrypt가 그 머신의 443 포트에 접속할 수 있어야 합니다. 와일드카드 인증서는 발급할 수 없으므로 새 주소마다 자체 인증서를 요청하고, 포크는 웹 서비스마다 하나씩 요청합니다. Let's Encrypt는 도메인당 주당 50개까지 허용합니다.",
+    "excerpt": "보호할 도메인에 Zone:Zone:Read 및 Zone:DNS:Edit 권한이 있는 Cloudflare API 토큰을 만듭니다. 토큰을 저장하고 구성을 푸시합니다. ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set...",
     "category": "Documentation",
     "page": "/ko/docs/networking-tls",
     "fragment": "configure-issuance",

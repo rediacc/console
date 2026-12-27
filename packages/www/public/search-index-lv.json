@@ -11862,8 +11862,8 @@
   {
     "id": "search-44381",
     "content": "Izsniegšanas konfigurēšana",
-    "body": "Izveidojiet Cloudflare API pilnvaru ar Zone:DNS:Edit atļauju aizsargājamajiem domēniem. Saglabājiet to un nosūtiet konfigurāciju: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez pilnvaras HTTPS darbojas katrai adresei, kas norāda uz ierīci, ja vien Let's Encrypt tajā var sasniegt 443. portu. Aizstājējzīmju sertifikātus nevar izsniegt, tāpēc katra jauna adrese pieprasa savu sertifikātu, un atzarojums pieprasa pa vienam katram tīmekļa pakalpojumam. Let's Encrypt atļauj 50 sertifikātus vienam domēnam nedēļā.",
-    "excerpt": "Izveidojiet Cloudflare API pilnvaru ar Zone:DNS:Edit atļauju aizsargājamajiem domēniem. Saglabājiet to un nosūtiet konfigurāciju: ``bash printf '%s' \"...",
+    "body": "Izveidojiet Cloudflare API pilnvaru ar Zone:Zone:Read un Zone:DNS:Edit atļaujām aizsargājamajiem domēniem. Saglabājiet to un nosūtiet konfigurāciju: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez pilnvaras HTTPS darbojas katrai adresei, kas norāda uz ierīci, ja vien Let's Encrypt tajā var sasniegt 443. portu. Aizstājējzīmju sertifikātus nevar izsniegt, tāpēc katra jauna adrese pieprasa savu sertifikātu, un atzarojums pieprasa pa vienam katram tīmekļa pakalpojumam. Let's Encrypt atļauj 50 sertifikātus vienam domēnam nedēļā.",
+    "excerpt": "Izveidojiet Cloudflare API pilnvaru ar Zone:Zone:Read un Zone:DNS:Edit atļaujām aizsargājamajiem domēniem. Saglabājiet to un nosūtiet konfigurāciju: `...",
     "category": "Documentation",
     "page": "/lv/docs/networking-tls",
     "fragment": "configure-issuance",

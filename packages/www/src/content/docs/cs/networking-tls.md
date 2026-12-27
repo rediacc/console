@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 6.2
 language: cs
-sourceHash: "ceb0a0d1a3f7d64c"
-sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
+sourceHash: "7d5c69ea81d44c90"
+sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
 # Certifikáty TLS
@@ -18,7 +18,7 @@ Certifikáty se vydávají automaticky přes Let's Encrypt. S tokenem Cloudflare
 
 ## Nastavte vydávání
 
-1. Vytvořte Cloudflare API token s oprávněním `Zone:DNS:Edit` pro domény, které chcete zabezpečit.
+1. Vytvořte Cloudflare API token s oprávněními `Zone:Zone:Read` a `Zone:DNS:Edit` pro domény, které chcete zabezpečit.
 2. Uložte ho a odešlete konfiguraci:
 
    ```bash

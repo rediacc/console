@@ -11862,8 +11862,8 @@
   {
     "id": "search-48641",
     "content": "Skonfiguruj wystawianie",
-    "body": "Utwórz token API Cloudflare z uprawnieniem Zone:DNS:Edit dla domen, które chcesz zabezpieczyć. Zapisz go i wyślij konfigurację: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokena HTTPS działa dla każdego adresu wskazującego na maszynę, o ile Let's Encrypt może tam dotrzeć do portu 443. Certyfikatów wildcard nie da się wystawić, więc każdy nowy adres prosi o własny certyfikat, a fork prosi o jeden dla każdej usługi webowej. Let's Encrypt pozwala na 50 na domenę tygodniowo.",
-    "excerpt": "Utwórz token API Cloudflare z uprawnieniem Zone:DNS:Edit dla domen, które chcesz zabezpieczyć. Zapisz go i wyślij konfigurację: ``bash printf '%s' \"$C...",
+    "body": "Utwórz token API Cloudflare z uprawnieniami Zone:Zone:Read i Zone:DNS:Edit dla domen, które chcesz zabezpieczyć. Zapisz go i wyślij konfigurację: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Bez tokena HTTPS działa dla każdego adresu wskazującego na maszynę, o ile Let's Encrypt może tam dotrzeć do portu 443. Certyfikatów wildcard nie da się wystawić, więc każdy nowy adres prosi o własny certyfikat, a fork prosi o jeden dla każdej usługi webowej. Let's Encrypt pozwala na 50 na domenę tygodniowo.",
+    "excerpt": "Utwórz token API Cloudflare z uprawnieniami Zone:Zone:Read i Zone:DNS:Edit dla domen, które chcesz zabezpieczyć. Zapisz go i wyślij konfigurację: ``ba...",
     "category": "Documentation",
     "page": "/pl/docs/networking-tls",
     "fragment": "configure-issuance",

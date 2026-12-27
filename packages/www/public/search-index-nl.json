@@ -11862,8 +11862,8 @@
   {
     "id": "search-46511",
     "content": "De uitgifte configureren",
-    "body": "Maak een Cloudflare-API-token met Zone:DNS:Edit op de domeinen die u wilt beveiligen. Sla het op en push de configuratie: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Zonder het token werkt HTTPS voor elk adres dat naar de machine wijst, zolang Let's Encrypt daar poort 443 kan bereiken. Wildcardcertificaten kunnen niet worden uitgegeven, dus elk nieuw adres vraagt een eigen certificaat aan, en een fork vraagt er een aan per webdienst. Let's Encrypt staat er 50 per domein per week toe.",
-    "excerpt": "Maak een Cloudflare-API-token met Zone:DNS:Edit op de domeinen die u wilt beveiligen. Sla het op en push de configuratie: ``bash printf '%s' \"$CF_DNS_...",
+    "body": "Maak een Cloudflare-API-token met Zone:Zone:Read en Zone:DNS:Edit op de domeinen die u wilt beveiligen. Sla het op en push de configuratie: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Zonder het token werkt HTTPS voor elk adres dat naar de machine wijst, zolang Let's Encrypt daar poort 443 kan bereiken. Wildcardcertificaten kunnen niet worden uitgegeven, dus elk nieuw adres vraagt een eigen certificaat aan, en een fork vraagt er een aan per webdienst. Let's Encrypt staat er 50 per domein per week toe.",
+    "excerpt": "Maak een Cloudflare-API-token met Zone:Zone:Read en Zone:DNS:Edit op de domeinen die u wilt beveiligen. Sla het op en push de configuratie: ``bash pri...",
     "category": "Documentation",
     "page": "/nl/docs/networking-tls",
     "fragment": "configure-issuance",

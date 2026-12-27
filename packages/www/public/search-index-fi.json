@@ -11862,8 +11862,8 @@
   {
     "id": "search-25211",
     "content": "Määritä varmenteiden myöntäminen",
-    "body": "Luo Cloudflaren API-tunnus, jolla on oikeus Zone:DNS:Edit suojattaviin verkkotunnuksiin. Tallenna se ja vie konfiguraatio koneelle: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Ilman tunnusta HTTPS toimii jokaisessa osoitteessa, joka osoittaa koneeseen, kunhan Let's Encrypt tavoittaa siellä portin 443. Jokerimerkkivarmenteita ei voi myöntää, joten jokainen uusi osoite pyytää oman varmenteen, ja haarauma pyytää yhden jokaista verkkopalvelua kohti. Let's Encrypt sallii 50 varmennetta verkkotunnusta kohti viikossa.",
-    "excerpt": "Luo Cloudflaren API-tunnus, jolla on oikeus Zone:DNS:Edit suojattaviin verkkotunnuksiin. Tallenna se ja vie konfiguraatio koneelle: ``bash printf '%s'...",
+    "body": "Luo Cloudflaren API-tunnus, jolla on oikeudet Zone:Zone:Read ja Zone:DNS:Edit suojattaviin verkkotunnuksiin. Tallenna se ja vie konfiguraatio koneelle: ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` Ilman tunnusta HTTPS toimii jokaisessa osoitteessa, joka osoittaa koneeseen, kunhan Let's Encrypt tavoittaa siellä portin 443. Jokerimerkkivarmenteita ei voi myöntää, joten jokainen uusi osoite pyytää oman varmenteen, ja haarauma pyytää yhden jokaista verkkopalvelua kohti. Let's Encrypt sallii 50 varmennetta verkkotunnusta kohti viikossa.",
+    "excerpt": "Luo Cloudflaren API-tunnus, jolla on oikeudet Zone:Zone:Read ja Zone:DNS:Edit suojattaviin verkkotunnuksiin. Tallenna se ja vie konfiguraatio koneelle...",
     "category": "Documentation",
     "page": "/fi/docs/networking-tls",
     "fragment": "configure-issuance",
