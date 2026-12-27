@@ -325,6 +325,12 @@ const SERVED: [string, string, string, string][] = [
   ['feedback list --status', 'GET', '/account/api/v1/feedback?status=new%2Cplanned', 'feedback'],
   ['feedback report', 'POST', '/account/api/v1/feedback', 'feedback'],
   ['the chat, an app by its name', 'POST', '/account/api/v1/app-lookup', 'app-lookup'],
+  [
+    'the chat, the yes to an app summary',
+    'POST',
+    '/account/api/v1/app-summary-yes/take',
+    'app-summary-yes/take',
+  ],
   ['legal terms', 'GET', '/account/api/v1/terms/status', 'terms/status'],
   [
     'advisory list, show and check',

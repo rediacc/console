@@ -39,6 +39,7 @@
  *
  * `POST app-lookup` finds an app by its name for the chat; no command calls it and no CLI route has it. It takes the
  * scope that the licence of a new app takes, so a login that cannot make an app cannot search for one.
+ * `POST app-summary-yes/take` uses up the yes that the person gave on their page to the summary of such an app.
  *
  * packages/cli/src/__tests__/console-account-routes.test.ts holds this table against the commands the console offers: a
  * call such a command can reach and this table does not list fails it.
@@ -211,6 +212,7 @@ export const EXECUTOR_ACCOUNT_ROUTES: readonly ExecutorAccountRoute[] = [
   { method: 'GET', inner: 'feedback', query: ['status'], scope: null },
   { method: 'POST', inner: 'feedback', query: NONE, scope: null },
   { method: 'POST', inner: 'app-lookup', query: NONE, scope: 'license:activate' },
+  { method: 'POST', inner: 'app-summary-yes/take', query: NONE, scope: 'license:activate' },
   { method: 'GET', inner: 'terms/status', query: NONE, scope: null },
   { method: 'GET', inner: 'advisories/feed', query: ['since'], scope: null },
   { method: 'POST', inner: 'console/forensics/agent-investigations', query: NONE, scope: null },

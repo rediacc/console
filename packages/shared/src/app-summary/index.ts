@@ -27,7 +27,8 @@ export interface SummaryLine {
 export type SummaryPart =
   'image' | 'source' | 'place' | 'may' | 'mayNot' | 'notGiven' | 'keeps' | 'afterwards';
 /** What the person accepts by a tick of its own, beside the button. */
-export type SummaryTick = 'image' | 'licence';
+export const SUMMARY_TICKS = ['image', 'licence'] as const;
+export type SummaryTick = (typeof SUMMARY_TICKS)[number];
 
 export interface AppSummary {
   parts: { id: SummaryPart; lines: SummaryLine[] }[];
