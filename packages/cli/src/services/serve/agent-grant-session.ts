@@ -90,6 +90,7 @@ import {
 } from './agent-grant-wire.js';
 import { SessionError, type SessionPrincipal } from './sessions.js';
 import { SliceIntentRecorder } from './sliced-config.js';
+import { StartedJobs } from './started-jobs.js';
 
 export {
   type AgentGrantHandle,
@@ -253,6 +254,7 @@ export class AgentGrantSessions {
         scope: record.scope,
         overrides: record.overrides,
         config,
+        startedJobs: record.startedJobs,
       };
     } finally {
       bytes.fill(0);
@@ -369,6 +371,7 @@ export class AgentGrantSessions {
       policyKeys,
       documents: new Map(),
       live: undefined,
+      startedJobs: new StartedJobs(),
       current: undefined,
       tail: Promise.resolve(),
     };

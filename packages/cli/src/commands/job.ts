@@ -16,7 +16,7 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
-import { currentExitCode, setExitCode } from '../services/core/request-context.js';
+import { areNamesHidden, currentExitCode, setExitCode } from '../services/core/request-context.js';
 import {
   formatJobDuration,
   isJobId,
@@ -36,6 +36,17 @@ import {
   replayJobLogs,
 } from '../services/executor/job-remote.js';
 import type { RenetEvent } from '../services/executor/types.js';
+import {
+  isJobCovered,
+  isJobWithinLimits,
+  isStartedHere,
+  isTextWithinLimits,
+  jobNotCovered,
+  jobsWithinLimits,
+  jobWithinLimits,
+  machineJobsNotCovered,
+  textNotCovered,
+} from '../services/jobs/covered-jobs.js';
 import { formatAge, parseWaitTimeoutMs } from '../services/jobs/duration.js';
 import { type WaitOutcome, waitForJob } from '../services/jobs/job-wait.js';
 import { openTicketStore, sshWaitDeps } from '../services/jobs/remote-deps.js';
@@ -103,6 +114,33 @@ function resolveJobTarget(
   return { machine, jobId };
 }
 
+/**
+ * The job that a connection with limits asks for, or undefined without limits. Whatever is not there for this connection is refused in one
+ * way: a job of another app, of no app or of an unknown one, no job at all, and an id that is none. The tickets of this machine are
+ * not asked, since they belong to whoever started them.
+ */
+async function readWithinLimits(
+  jobId: string,
+  machine: string | undefined,
+  may = isJobWithinLimits
+): Promise<JobStatus | undefined> {
+  if (!areNamesHidden()) return undefined;
+  if (!machine || !isJobId(jobId)) throw jobNotCovered(jobId);
+  const status = await withJobConnection(machine, 'read-only', (conn) =>
+    readJobStatus(conn.lease.sftp, conn.remoteRenetPath, jobId, machine).catch((error: unknown) => {
+      throw may({ job_id: jobId }) ? error : jobNotCovered(jobId);
+    })
+  );
+  if (!may(status)) throw jobNotCovered(jobId);
+  return status;
+}
+
+/** Refuse what a job wrote, unless this request may read it. */
+async function assertTextWithinLimits(jobId: string, machine: string | undefined): Promise<void> {
+  const status = await readWithinLimits(jobId, machine);
+  if (status && !isTextWithinLimits(status)) throw textNotCovered(jobId);
+}
+
 function ticketStateLabel(ticket: Ticket): string {
   return ticket.expiredReason ? `expired:${ticket.expiredReason}` : ticket.state;
 }
@@ -135,7 +173,8 @@ function toTicketRow(ticket: Ticket) {
 /** `rdc job list` without -m: this config's pending and unacknowledged tickets. */
 function listTickets(format: OutputFormat, all = false): void {
   const store = openTicketStore();
-  const tickets = all ? store.all() : store.pending();
+  const every = all ? store.all() : store.pending();
+  const tickets = areNamesHidden() ? every.filter(({ jobId }) => isStartedHere(jobId)) : every;
   store.compactIfNeeded();
   if (tickets.length === 0 && format === 'table') {
     outputService.info(t('commands.job.list.emptyTickets'));
@@ -205,7 +244,9 @@ export function registerJobCommands(program: Command): void {
           return;
         }
 
-        const jobs = await withJobConnection(options.machine, 'read-only', listJobs);
+        const jobs = jobsWithinLimits(
+          await withJobConnection(options.machine, 'read-only', listJobs)
+        );
 
         if (jobs.length === 0 && format === 'table') {
           outputService.info(t('commands.job.list.empty', { machine: options.machine }));
@@ -226,6 +267,12 @@ export function registerJobCommands(program: Command): void {
     .option('-m, --machine <name>', t('commands.job.ticketMachineOption'))
     .action(async (requested: string, options: JobCommandOptions) => {
       try {
+        const within = await readWithinLimits(requested, options.machine);
+        if (within) {
+          if (!isTextWithinLimits(within)) outputService.warn(t('commands.job.textOfMachine'));
+          outputService.print(jobWithinLimits(within), getOutputFormat());
+          return;
+        }
         const ticket = openTicketStore().find(requested);
         if (ticket && !ticket.jobId) {
           // No job id was ever confirmed: report the ticket itself and make no machine call.
@@ -255,6 +302,7 @@ export function registerJobCommands(program: Command): void {
     .option('--debug', t('options.debug'))
     .action(async (requested: string, options: JobCommandOptions) => {
       try {
+        await assertTextWithinLimits(requested, options.machine);
         const { machine, jobId } = resolveJobTarget(requested, options.machine);
         await runJobLogs(jobId, { ...options, machine });
       } catch (error) {
@@ -271,6 +319,7 @@ export function registerJobCommands(program: Command): void {
     .option('-y, --yes', t('options.yes'))
     .action(async (requested: string, options: JobCommandOptions) => {
       try {
+        await readWithinLimits(requested, options.machine, isJobCovered);
         const { machine, jobId } = resolveJobTarget(requested, options.machine);
         await runJobCancel({ ...options, machine, id: jobId }, getOutputFormat());
       } catch (error) {
@@ -287,6 +336,7 @@ export function registerJobCommands(program: Command): void {
     .option('--timeout <duration>', t('commands.job.wait.timeoutOption'))
     .action(async (requested: string, options: JobCommandOptions) => {
       try {
+        await assertTextWithinLimits(requested, options.machine);
         await runJobWait(requested, options);
       } catch (error) {
         handleError(error);
@@ -594,6 +644,8 @@ async function runJobDismiss(ids: string[], options: JobCommandOptions): Promise
 
 /** Remove finished jobs and their logs. Running jobs are never collected. */
 async function runJobGc(options: MachineJobOptions, format: OutputFormat): Promise<void> {
+  // It removes the records of every app on the machine, so no limit covers it.
+  if (areNamesHidden()) throw machineJobsNotCovered(options.machine);
   const hours = parseOlderThanHours(options.olderThan);
 
   await withJobConnection(options.machine, 'provision', async (conn) => {

@@ -23,13 +23,14 @@ import type { BusyCounter } from './busy.js';
 import { callerOf, type DispatchOutcome, dispatchCommand } from './command-dispatch.js';
 import type { ExecutorAuditEvent, ServeDeps } from './deps.js';
 import { IntentSaveError } from './intent-flush.js';
-import { targetFrom } from './mcp-call-scope.js';
+import { isLimited, targetFrom } from './mcp-call-scope.js';
 import { isReadOnlyCommand } from './policy.js';
 import { type KeySource, resultKeyReader, tailKeyReader } from './request-keys.js';
 import { openingSteps, type RequestTiming } from './request-timing.js';
 import { telemetryOrgOf } from './route-span.js';
 import { type JobFollow, settledRunState, streamOf } from './run-index.js';
 import { sliceRecorderOf } from './sliced-config.js';
+import { startIdOf } from './started-jobs.js';
 
 /** A run that started a job and passed the answer window: the job keeps running, the call answers its handle. */
 export class HandedBack extends Error {
@@ -209,6 +210,7 @@ function indexRunEvent(
 export function dispatcher(call: DispatchCall, request: ReturnType<typeof requestOf>) {
   const { deps, handle, requestId } = call;
   const { principal } = handle;
+  const startId = handle.grantId === '' ? requestId : startIdOf(handle.grantId, requestId);
   return async (run: AiToolRun): Promise<DispatchOutcome> => {
     const { entry } = run.prepared;
     const machineName = targetFrom(
@@ -255,13 +257,19 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
         config: handle.config,
         beforeMachineCall: flush,
         ...callerOf(deps.mode, principal),
+        ...present('startedJobs', handle.startedJobs),
         telemetryOrg: telemetryOrgOf(principal),
-        requestId,
+        requestId: startId,
         ...(call.forensicsTicket ? { forensicsTicket: call.forensicsTicket } : {}),
         ...(run.background ? { background: true } : {}),
         agent: true,
+        ...(isLimited(handle.scope)
+          ? { limits: { machines: handle.scope.machines, repos: handle.scope.repos } }
+          : {}),
         onJobStarted: (jobId, machine) => {
           job = { jobId, machine };
+          // Before the id goes out, so that the connection can follow the job from there on. Its start id lets it meet no other job.
+          handle.startedJobs?.add(jobId);
           indexed?.job(jobId, machine);
           call.onJobStarted?.(jobId, machine);
           run.onEvent(stream.jobStarted(jobId));

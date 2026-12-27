@@ -7,6 +7,7 @@
 import type { JobOverlap } from '@rediacc/shared/cli-contract/wire';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { writeProgress } from '../core/progress-output.js';
+import { overlapsWithinLimits } from '../jobs/covered-jobs.js';
 import {
   type buildJobStartCommand,
   handleOverlaps,
@@ -111,7 +112,8 @@ class AttachReader {
       this.run.announce(parsed.jobId, parsed.overlaps, parsed.deduped, parsed.networkId);
     } else if (parsed.kind === 'status') {
       this.run.state.status = parsed.status;
-      if (parsed.overlaps.length > 0) this.run.state.overlaps = parsed.overlaps;
+      const overlaps = overlapsWithinLimits(parsed.overlaps);
+      if (overlaps.length > 0) this.run.state.overlaps = overlaps;
       this.trailers += 1;
     } else if (parsed.kind !== 'refusal' && parsed.kind !== 'precondition') {
       this.spoolLine(parsed);
@@ -171,7 +173,7 @@ export async function startOnce(
 /** A non-zero `job start`: an overlap or precondition refusal, an old renet, or a failure. */
 function classifyFailedStart(reader: AttachReader, run: AttachRun): StartOutcome {
   const refusal = parseOverlapRefusal(reader.stdout);
-  if (refusal) return { kind: 'refused', overlaps: refusal };
+  if (refusal) return { kind: 'refused', overlaps: overlapsWithinLimits(refusal) };
   const precondition = parsePreconditionRefusal(reader.stdout);
   if (precondition) return { kind: 'precondition', refusal: precondition };
   if (isJobStartUnsupported(reader.stdout + reader.stderr)) return { kind: 'unsupported' };

@@ -125,7 +125,7 @@ async function runTool(
         sessions: { sessionForExec: () => 'latest-session', isSealed: () => true },
       },
       busy: { track: <T>(fn: () => Promise<T>) => fn() },
-      handle: { grantId: '', config, principal },
+      handle: { grantId: '', config, principal, scope: { readOnly: false } },
       requestId: 'conv-1:call-1',
       windowMs: 10_000,
     } as never,

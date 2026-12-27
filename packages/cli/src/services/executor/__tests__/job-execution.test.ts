@@ -14,6 +14,11 @@ import { BackgroundEnvelopeSchema } from '@rediacc/shared/cli-contract/wire';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setOutputFormat } from '../../../utils/errors.js';
 import { getEffectiveConfigName } from '../../config/config-name.js';
+import {
+  type CommandRequestContext,
+  createOutputState,
+  runInRequestContext,
+} from '../../core/request-context.js';
 import { resetInvocationMinter } from '../../jobs/attach.js';
 import { TicketStore } from '../../jobs/ticket-store.js';
 import { telemetryService } from '../../telemetry/telemetry.js';
@@ -496,6 +501,52 @@ describe('refusals make no further call', () => {
     expect(stderrWrites.join('')).toContain(
       `See it: rdc job logs ${OTHER_JOB} -m hostinger --follow`
     );
+  });
+
+  describe('for a connection with a limit', () => {
+    const SHOP = '11111111-1111-4111-8111-111111111111';
+    const overlap = (action: string, guid?: string) => ({
+      ...{ job_id: OTHER_JOB, function: 'the-other-work', state: 'running', action },
+      ...{ attach: 'see', started_at: STARTED, origin: { client: 'rdc', ssh_user: 'ops' } },
+      ...(guid && { repo_guid: guid }),
+    });
+    const within = async (guid: string | undefined, action: string) => {
+      const family = {
+        ...{ grand: 'latest', placement: { machine: 'hostinger' } },
+        tags: { latest: { repositoryGuid: SHOP } },
+      };
+      const met = [overlap(action, guid)];
+      script(
+        action === 'refuse'
+          ? answer(line({ refused: 'overlap', overlaps: met }), 15, 'job start refused')
+          : answer(handleLine({ overlaps: met }) + trailer('succeeded', 0, { overlaps: met }))
+      );
+      const context = {
+        ...{ output: createOutputState(), stdout: [], stderr: [] as string[] },
+        limits: { machines: ['hostinger'] },
+        config: { config: { resources: { repositories: { shop: family } } } },
+      } as unknown as CommandRequestContext;
+      const said = await runInRequestContext(context, () => run().catch((e: unknown) => e));
+      const { message, details } = said as { message?: string; details?: string[] };
+      return { said, text: JSON.stringify([said, message, details, context.stderr]) };
+    };
+
+    it('warns of the job of an app that it covers, and of no other', async () => {
+      expect((await within(SHOP, 'warn')).text).toContain('the-other-work');
+      for (const guid of ['22222222-2222-4222-8222-222222222222', undefined]) {
+        const { said, text } = await within(guid, 'warn');
+        expect(said).toMatchObject({ success: true });
+        for (const word of ['the-other-work', OTHER_JOB, 'ops']) expect(text).not.toContain(word);
+      }
+    });
+
+    it('is busy with a job that it does not cover, and hears no more of it', async () => {
+      expect((await within(SHOP, 'refuse')).text).toContain('the-other-work');
+      const { said, text } = await within(undefined, 'refuse');
+      expect(said).toMatchObject({ exitCode: 15, code: 'BUSY', retryable: true });
+      expect(text).toContain('another job holds the same scope');
+      for (const word of ['the-other-work', OTHER_JOB, 'ops']) expect(text).not.toContain(word);
+    });
   });
 });
 

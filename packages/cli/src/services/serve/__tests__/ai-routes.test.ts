@@ -78,6 +78,7 @@ import type { JobRouteHelpers } from '../job-routes.js';
 import { authorize } from '../policy.js';
 import { setSealedContext } from '../sealed-channel.js';
 import { SessionStore } from '../sessions.js';
+import { StartedJobs } from '../started-jobs.js';
 
 const OWNER_TOKEN = 'rdt_owner';
 /** The account server's own executor leg token: it carries `proxy:attest`. */
@@ -1540,6 +1541,7 @@ describe('the approval token, end to end', () => {
       executor?: ServeDeps['executor'];
       runIndex?: ServeDeps['runIndex'];
       followJob?: JobRouteHelpers['followJob'];
+      agentGrants?: ServeDeps['agentGrants'];
     } = {}
   ): Flow {
     const store = new AiConversationStore();
@@ -1553,6 +1555,7 @@ describe('the approval token, end to end', () => {
         ...(extra.executor ? { executor: extra.executor } : {}),
         ...(extra.runIndex ? { runIndex: extra.runIndex } : {}),
         ...(extra.followJob ? { followJob: extra.followJob } : {}),
+        ...(extra.agentGrants ? { agentGrants: extra.agentGrants } : {}),
         audit: (event) => {
           if (
             (extra.failApprovalAudit && event.commandPath.startsWith('ai approval')) ||
@@ -2816,6 +2819,31 @@ describe('the approval token, end to end', () => {
     const events = await turnEvents(hono);
     expect(rows.get(CHAT.conversationId)?.length).toBeGreaterThan(0);
     expect(unsavedCards(events)).toEqual([]);
+  });
+
+  it('remembers the job of a tool call for the connection that the chat runs on', async () => {
+    const startedJobs = new StartedJobs();
+    const { hono, store } = flow(OPEN, {
+      agentGrants: {
+        acquire: () =>
+          Promise.resolve({
+            ...{ grantId: 'g1', principal: OWNER_PRINCIPAL, startedJobs },
+            scope: { readOnly: false, machines: ['m1'] },
+            overrides: { allowGrandRepos: false, allowClusterOps: false },
+            config: { ...fleetConfig(OPEN), ai: aiOf('m') },
+          }),
+      } as unknown as ServeDeps['agentGrants'],
+      executor: {
+        execute: (options) => {
+          options.onJobStarted?.('job-1', options.machineName);
+          return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: '{}' });
+        },
+      },
+    });
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    await lines(await chat(hono, { ...CHAT, grant: { grantId: 'g1', secret: 'secret' } }));
+    expect(startedJobs.has('job-1')).toBe(true);
+    expect(startedJobs.has('job-2')).toBe(false);
   });
 
   it('cancels the machine job of a running tool call when the client aborts', async () => {

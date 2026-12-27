@@ -53,6 +53,7 @@ function run(tokenId: string | undefined) {
   const handle = {
     grantId: 'g',
     principal: { userId: 'u', orgId: 'o', userEmail: 'e@x', ...(tokenId ? { tokenId } : {}) },
+    scope: { readOnly: false },
     config: {},
   } as unknown as AgentGrantHandle;
   const call = {

@@ -10,6 +10,7 @@ import type { EffectivePolicy } from '@rediacc/shared/policy';
 import type { PolicyHighWater } from '../config/policy-record.js';
 import type { AgentGrantOverrides } from './policy.js';
 import type { SessionPrincipal } from './sessions.js';
+import type { StartedJobs } from './started-jobs.js';
 
 /** The grant's scope as the account answers it (`scope_json`): the read-only flag and the three allowlists. */
 export interface AgentGrantScopeAnswer {
@@ -42,6 +43,8 @@ export interface AgentGrantHandle {
   scope: AgentGrantScopeAnswer;
   overrides: AgentGrantOverrides;
   config: RdcConfig;
+  /** The jobs that calls of this connection handed back. */
+  startedJobs?: StartedJobs;
 }
 
 /** One decrypted document of a session and the effective policy its records give. */
@@ -79,6 +82,7 @@ export interface SessionRecord {
   documents: Map<string, OpenedDocument>;
   /** The copy the newest call was handed, for the loader (`currentConfig`). */
   live: RdcConfig | undefined;
+  startedJobs: StartedJobs;
   /** The version `documents` last held, for the one-entry eviction. */
   current: { version: number; key: string } | undefined;
   /** Requests of this session run one at a time, so the token never has two holders. */

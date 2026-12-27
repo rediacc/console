@@ -3692,6 +3692,9 @@
       "summary": "Manage detached jobs on a machine",
       "machineOption": "Target machine name",
       "idOption": "Job ID",
+      "notCovered": "This connection does not cover job {{jobId}}, or there is no job of that id. Nothing was changed.",
+      "textNotCovered": "Job {{jobId}} works on the whole machine, and this connection covers a part of it, so it hears the state of the job and not what the job wrote. A person can read that with rdc job logs in a terminal.",
+      "textOfMachine": "The job works on the whole machine, and this connection covers a part of it, so it hears the state of the job alone. A person can read the rest with rdc job status in a terminal.",
       "stepsUnfinished": "{{verb}}: the job finished, but the step(s) {{steps}} did not; rdc job wait settles them.",
       "list": {
         "descriptionShort": "List detached jobs on a machine, newest first",
@@ -3734,6 +3737,7 @@
         }
       },
       "gc": {
+        "notCovered": "This removes the records of every app on {{machine}}, and this connection covers a part of them. Nothing was changed. A person can run it in a terminal.",
         "descriptionShort": "Remove finished jobs and their logs",
         "description": "Remove finished jobs and their logs",
         "olderThanOption": "Collect jobs that finished longer ago than this, in hours (default: 168)",

@@ -123,7 +123,7 @@ function call(
         sessions,
       },
       busy: { track: <T>(fn: () => Promise<T>) => fn() },
-      handle: { grantId: extra.grantId ?? '', config: {}, principal },
+      handle: { grantId: extra.grantId ?? '', config: {}, principal, scope: { readOnly: false } },
       requestId: toolRequestId('conv-1', 'call-1'),
       windowMs: 10_000,
       ...(extra.configSessionId ? { configSessionId: extra.configSessionId } : {}),

@@ -31,6 +31,7 @@ import {
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
+import { jobsWithinLimits } from '../../services/jobs/covered-jobs.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import type { RenetProcess } from '../../services/renet/renet-daemons.js';
 import type { InfraConfig, MachineConfig } from '../../types/index.js';
@@ -1027,6 +1028,7 @@ async function renderStatusFromJob(
     missedTargets,
     failedVerifies,
   } = await gatherStatus(machineName, sections, parseMachineStatus(output));
+  const jobs = jobsWithinLimits(listResult.jobs);
 
   const infra = machineConfig?.infra;
   const format = getOutputFormat();
@@ -1075,7 +1077,7 @@ async function renderStatusFromJob(
     );
     renderBlockedBackupAlerts(licenseDetail);
     renderStaleness(staleBinary, staleBackups, resolve, failedVerifies, missedTargets);
-    renderRunningJobs(listResult.jobs, resolve);
+    renderRunningJobs(jobs, resolve);
   } else {
     const enriched = buildEnrichedJson(
       listResult,
@@ -1089,7 +1091,7 @@ async function renderStatusFromJob(
     outputService.print(
       statusJsonDocument(
         enriched,
-        listResult.jobs,
+        jobs,
         resolve,
         staleBinary,
         staleBackups,

@@ -35,6 +35,7 @@ import {
   originJson,
   REATTACH_BUDGET_MS,
 } from '../jobs/attach.js';
+import { overlapsWithinLimits } from '../jobs/covered-jobs.js';
 import { type TicketInput, type TicketKind, TicketStore } from '../jobs/ticket-store.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { agentTelemetry } from '../telemetry/otlp-credentials.js';
@@ -261,7 +262,8 @@ class JobRun {
   }
 
   /** The handle arrived: the job exists. Announce it once, and warn about what it overlaps. */
-  announce(jobId: string, overlaps: JobOverlap[], deduped: boolean, networkId?: number): void {
+  announce(jobId: string, met: JobOverlap[], deduped: boolean, networkId?: number): void {
+    const overlaps = overlapsWithinLimits(met);
     this.state.overlaps = overlaps;
     this.state.deduped = deduped;
     if (networkId !== undefined) this.state.networkId = networkId;

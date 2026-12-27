@@ -128,10 +128,14 @@ export interface CommandRequestContext {
    * the executor: which caller the account server hears of is decided elsewhere (withCallerPrincipal).
    */
   agent?: boolean;
+  /** The limits of the connection of this request, as patterns of names. Absent: it sees the whole config. */
+  limits?: { readonly machines?: readonly string[]; readonly repos?: readonly string[] };
   /** What the route proved about this request. Absent: nothing, so a command that needs a proof refuses. */
   proof?: RequestProof;
   /** The question of the prompt that refused this request, because its caller had not confirmed. */
   confirmQuestion?: string;
+  /** The jobs that the connection of this request got back from its own calls. */
+  startedJobs?: { has(jobId: string): boolean };
   /**
    * The config this request's commands run against, overriding the disk.
    *
@@ -242,6 +246,10 @@ const storage = new AsyncLocalStorage<CommandRequestContext>();
 export function currentRequestContext(): CommandRequestContext | undefined {
   return storage.getStore();
 }
+
+export const requestLimits = (): CommandRequestContext['limits'] => storage.getStore()?.limits;
+/** Whether this request comes from a connection that sees only a part of the config. */
+export const areNamesHidden = (): boolean => requestLimits() !== undefined;
 
 /**
  * Whether the caller already said yes: `--yes` or REDIACC_YES=1 on a laptop,

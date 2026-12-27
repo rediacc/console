@@ -103,6 +103,7 @@ describe('the MCP-call dispatcher and the forensics ticket', () => {
       handle: {
         config: {},
         principal: { userId: 'u1', orgId: 'o1', userEmail: 'u1@customer.test' },
+        scope: { readOnly: false },
       },
       requestId: 'req-1',
       windowMs: 10_000,
