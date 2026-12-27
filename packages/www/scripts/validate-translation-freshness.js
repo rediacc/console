@@ -339,6 +339,9 @@ function isEnglishOnPurpose(enRel, lang) {
   return helpStaysEnglish(path.basename(enRel), lang);
 }
 
+/**
+ * @param {{ repoRoot?: string, changedFiles?: string[], strictAll?: boolean, baseRef?: string, languages?: readonly string[] }} [options]
+ */
 export function validateTranslationFreshness({
   repoRoot = ROOT_DIR,
   changedFiles,
