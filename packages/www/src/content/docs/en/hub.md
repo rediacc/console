@@ -1,6 +1,6 @@
 ---
 title: "Hub"
-description: "Give each user an authenticated, isolated container environment with its own Docker daemon, started on demand and checkpointed when idle."
+description: "Give each user an authenticated, isolated container environment with its own Docker daemon, started on demand and removed when idle, while the workspace stays."
 category: "Guides"
 tags:
   - containers
@@ -12,7 +12,7 @@ language: en
 
 # Hub
 
-The Hub provides per-user containerized environments behind OAuth2 sign-in. Users open one URL, authenticate with any OAuth2 provider and land in a personal container. Containers start on demand, each user gets an isolated Docker daemon, and idle sessions are checkpointed with CRIU so they resume in seconds.
+The Hub provides per-user containerized environments behind OAuth2 sign-in. Users open one URL, authenticate with any OAuth2 provider and land in a personal container. Containers start on demand, each user gets an isolated Docker daemon, and an idle container is removed while its workspace stays.
 
 The Hub is configured entirely through labels on one service in a repository's `docker-compose.yml`. It runs as a service on the host, installed on the machine with `sudo renet hub install`, a command of the Rediacc agent on the machine.
 
@@ -22,7 +22,7 @@ The Hub is configured entirely through labels on one service in a repository's `
 2. Without a session cookie, the Hub redirects to the OAuth2 provider.
 3. After sign-in, the Hub finds the user's container. If none exists, it creates a dedicated Docker daemon and starts the container.
 4. Requests are proxied to that container.
-5. After the idle timeout, the container is checkpointed and the user's daemon stops to free memory. The next sign-in restores both.
+5. After the idle timeout, the container is removed and the user's daemon stops to free memory. The workspace and the home folder stay. The next visit creates a new container. Files in the workspace and in the home folder are there. Running programs, terminal sessions and anything installed elsewhere in the container are not.
 
 ## Set up a Hub
 
@@ -41,7 +41,6 @@ The Hub is configured entirely through labels on one service in a repository's `
          - --base-domain=${HUB_DOMAIN}
          - --workspace-dir=${REDIACC_WORKING_DIR}/devbox/workspaces
          - --idle-timeout=30m
-         - --checkpoint
        labels:
          - "rediacc.install_as=systemd"
          - "rediacc.hub.route.code=8080"
@@ -81,9 +80,9 @@ The Hub is configured entirely through labels on one service in a repository's `
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--idle-timeout` | `30m` | Checkpoint or stop containers idle longer than this |
+| `--idle-timeout` | `30m` | Remove containers idle longer than this. Their workspace and home folder stay. |
 | `--max-containers` | `30` | Maximum concurrent containers |
-| `--checkpoint` | off | Checkpoint idle containers with CRIU |
+| `--checkpoint` | off | No effect in this version: an idle container is removed, and its workspace stays |
 | `--container-image` | `ghcr.io/rediacc/devcontainer:latest` | Image used when no label sets one |
 | `--port` | `7112` | Hub listen port |
 

@@ -1,6 +1,6 @@
 ---
 title: "Hub Configuration"
-description: "Configure Hub environments with labels: routes, container templates, per-user Docker, limits, hooks, checkpoints and ephemeral mode."
+description: "Configure Hub environments with labels: routes, container templates, per-user Docker, limits, hooks, idle timeout and ephemeral mode."
 category: "Guides"
 tags:
   - containers
@@ -8,6 +8,10 @@ tags:
 subcategory: workloads
 order: 14.1
 language: en
+proofs:
+  - id: idle-timeout
+    ref: agent:hub_commands.go#runHubStart
+    hash: '15c38a40995b'
 ---
 
 # Hub Configuration
@@ -41,7 +45,7 @@ The command may use `__SERVICE_IP__` (or `${SERVICE_IP}`) for the container's ow
 
 ## Per-user Docker
 
-With `rediacc.hub.docker=per-user`, each user gets a dedicated `dockerd`, available as `/var/run/docker.sock` in their container. Users run `docker build` and `docker run` without privileged containers or Docker-in-Docker, and cannot see other users' containers or images. The data-root persists between sessions, so cached images survive idle checkpoints.
+With `rediacc.hub.docker=per-user`, each user gets a dedicated `dockerd`, available as `/var/run/docker.sock` in their container. Users run `docker build` and `docker run` without privileged containers or Docker-in-Docker, and cannot see other users' containers or images. The data-root persists between sessions, so cached images are still there after an idle timeout.
 
 ## Limits
 
@@ -71,17 +75,21 @@ Hooks run in the container as the container user.
 
 | Label | Runs |
 |---|---|
-| `rediacc.hub.hook.on_create` | After the container is first created |
-| `rediacc.hub.hook.checkpoint.pre_dump` | Before a checkpoint, to stop processes that cannot be checkpointed (X server, dbus) |
-| `rediacc.hub.hook.checkpoint.post_restore` | After a restore, to restart them |
+| `rediacc.hub.hook.on_create` | After a container is created, also after an idle timeout |
+| `rediacc.hub.hook.checkpoint.pre_dump` | Not called in this version |
+| `rediacc.hub.hook.checkpoint.post_restore` | Not called in this version |
 
-## Checkpoint and idle timeout
+## Idle timeout
 
-Start the Hub with `--checkpoint` and a non-zero `--idle-timeout`. Idle containers are then checkpointed and the user's daemon stops. The next sign-in restores open files, processes and terminal sessions in seconds. After three consecutive checkpoint failures for a user, the Hub falls back to stopping and recreating that user's container. `--idle-timeout=0` keeps containers running indefinitely.
+<!-- proof: idle-timeout -->
+
+When a container is idle longer than `--idle-timeout`, the Hub removes it and stops the user's daemon. The workspace and the home folder stay, except in ephemeral mode. The next visit creates a new container. Files in the workspace and in the home folder are there. Running programs, terminal sessions and anything installed elsewhere in the container are not. `--idle-timeout=0` keeps containers running indefinitely.
+
+`--checkpoint` and the label `rediacc.hub.checkpoint` have no effect in this version.
 
 ## Ephemeral mode
 
-`rediacc.hub.mode=ephemeral` gives a clean environment at every sign-in, for demos, training or CI. The workspace is RAM-backed and the container is removed on stop. The default, `persistent`, keeps the workspace.
+`rediacc.hub.mode=ephemeral` gives a clean environment with every new container, for demos, training or CI. The workspace is RAM-backed, there is no lasting home folder, and all files are gone with the container. The default, `persistent`, keeps the workspace and the home folder.
 
 ## Related
 

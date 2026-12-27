@@ -260,7 +260,6 @@
     "hub-configuration.md:Limits",
     "hub-configuration.md:Multiple templates",
     "hub-configuration.md:Lifecycle hooks",
-    "hub-configuration.md:Checkpoint and idle timeout",
     "hub-configuration.md:Ephemeral mode",
     "hub-configuration.md:Related",
     "hub-oauth.md:Variables",

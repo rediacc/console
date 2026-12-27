@@ -26,7 +26,7 @@ Every user-initiated container or image event on a per-user daemon (create, star
 {"ts":"2026-04-16T05:53:12Z","user":"alice","type":"container","action":"start","resource":"abc123...","attrs":{"image":"hello-world:latest"}}
 ```
 
-The log continues across checkpoint and restore. Cap its size with `logrotate`:
+The log continues when a container is removed and a new one is created. Cap its size with `logrotate`:
 
 ```
 /var/log/rediacc/hub/*.log {
@@ -41,7 +41,7 @@ The log continues across checkpoint and restore. Cap its size with `logrotate`:
 
 ## Clean up abandoned data
 
-Per-user data-roots accumulate on long-running hosts. Preview, then remove, those whose daemon is gone and that are older than the threshold (30 days by default):
+Per-user data-roots accumulate on long-running hosts. Preview, then remove, those whose daemon is gone and that are older than the threshold (30 days by default). The images in them go too:
 
 ```bash
 sudo renet hub gc <workspace-dir> --dry-run
