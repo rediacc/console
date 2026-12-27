@@ -7,7 +7,7 @@ import {
   compareOpenness,
   type ExposureRow,
   type ExposureSource,
-  type ExposureState,
+  type ReadState,
 } from '@rediacc/shared/exposure';
 import { matchesGlob } from '@rediacc/shared/policy';
 import { type ToolSet, tool } from 'ai';
@@ -17,8 +17,9 @@ import { type FenceRedactor, fenceUntrusted } from '../untrusted.js';
 
 type Limits = CommandRequestContext['limits'];
 
-/** What each state means, from open to closed. */
-const STATES: Readonly<Record<ExposureState, string>> = {
+/** What each state means, from what may be open to closed. */
+const STATES: Readonly<Record<ReadState, string>> = {
+  unknown: 'this version cannot read who reaches it, so it may be open: update rdc and look again',
   public: 'anybody on the internet can reach it',
   login: 'only people who sign in reach it',
   private: "only the customer's own network reaches it",
@@ -34,17 +35,6 @@ const SOURCES: Readonly<Record<ExposureSource | 'unknown', string>> = {
   install: 'the install is not finished',
   unknown: 'for a reason this version does not know',
 };
-
-/**
- * What the list says of a row this version could not read. The router treats it as closed; a list that warns may not
- * promise that, since what serves the address can be newer than what reads it here.
- */
-const UNREAD = 'unknown';
-const UNREAD_MEANS =
-  'this version cannot read who reaches it, so it may be open: update rdc and look again';
-
-const stateOf = ({ state, unread }: ExposureRow): ExposureState | typeof UNREAD =>
-  unread?.length ? UNREAD : state;
 
 /** The most rows an answer holds; the rest is said as a number. */
 const ROWS_MAX = 60;
@@ -77,11 +67,10 @@ export function rowsWithin(rows: readonly ExposureRow[], limits: Limits): Exposu
     );
 }
 
-/** What cannot be read first, then the most open. */
-function byOpenness(a: ExposureRow, b: ExposureRow): number {
-  const unread = Number(stateOf(b) === UNREAD) - Number(stateOf(a) === UNREAD);
-  return unread || compareOpenness(b.state, a.state);
-}
+/** The most open first, and before those what may be open and nobody knows. */
+const byOpenness = (a: ExposureRow, b: ExposureRow): number =>
+  compareOpenness(b.state, a.state) ||
+  Number(b.state === 'unknown') - Number(a.state === 'unknown');
 
 /** One row in words; what is ordinary is left out, since a small model reads every field as a finding. */
 function shown(row: ExposureRow): Record<string, unknown> {
@@ -89,7 +78,7 @@ function shown(row: ExposureRow): Record<string, unknown> {
   return {
     ...{ app: repository, machine, address },
     ...(kind === 'http' ? {} : { kind }),
-    state: stateOf(row),
+    state: row.state,
     why: SOURCES[source],
     ...(row.copyOf === undefined ? {} : { copyOf: row.copyOf }),
     ...(until === undefined ? {} : { until }),
@@ -112,10 +101,8 @@ export function reachText(rows: readonly ExposureRow[], limits: Limits): string 
   if (seen.length === 0) {
     return JSON.stringify({ addresses: [], note: 'No app here has an address or an open port.' });
   }
-  const count = (state: string) => seen.filter((row) => stateOf(row) === state).length;
-  const states = Object.entries({ [UNREAD]: UNREAD_MEANS, ...STATES }).filter(
-    ([state]) => count(state) > 0
-  );
+  const count = (state: string) => seen.filter((row) => row.state === state).length;
+  const states = Object.entries(STATES).filter(([state]) => count(state) > 0);
   return JSON.stringify({
     total: Object.fromEntries(states.map(([state]) => [state, count(state)])),
     meaning: Object.fromEntries(states),

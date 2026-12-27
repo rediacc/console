@@ -1,13 +1,15 @@
 /**
  * What of an app can be reached, and why: one row per address, the same in the engine's answer, in rdc, on the portal and for an AI (agent/plans/PLAN-apps-on-the-internet.md, Design 1 and 2).
  *
- * A state, source or kind this version does not know reads as closed, with `unread` naming the field, so a page can say "not known here" in place of a wrong word.
+ * A state this version does not know reads as `unknown`, and so does a login on a port, which cannot be. Whoever reads the list is told that the address may be open: "closed" would be a false comfort. The engine itself treats what it cannot read as closed. `unread` names the fields that were not known.
  */
 import { z } from 'zod';
 
 /** From strict to open. */
 export const EXPOSURE_STATES = ['closed', 'private', 'login', 'public'] as const;
 export type ExposureState = (typeof EXPOSURE_STATES)[number];
+/** The state of an address as it was read. */
+export type ReadState = ExposureState | 'unknown';
 
 export const EXPOSURE_SOURCES = [
   'app',
@@ -48,9 +50,9 @@ type Written = z.infer<typeof written>;
 
 export interface ExposureRow extends Omit<Written, 'kind' | 'state' | 'source'> {
   kind: ExposureKind | 'unknown';
-  state: ExposureState;
+  state: ReadState;
   source: ExposureSource | 'unknown';
-  /** The fields this version could not read. The address counts as closed. */
+  /** The fields this version could not read. */
   unread?: ('kind' | 'state' | 'source')[];
 }
 
@@ -76,16 +78,19 @@ export function parseExposureRow(value: unknown): ExposureRow {
   return {
     ...row,
     kind: readKind,
-    state: isStateRead && unread.length === 0 ? (state as ExposureState) : 'closed',
+    state: isStateRead ? state : 'unknown',
     source: readSource,
     ...(unread.length > 0 ? { unread } : {}),
   };
 }
 
-/** Above zero when `a` is more open than `b`. */
-export const compareOpenness = (a: ExposureState, b: ExposureState): number =>
-  EXPOSURE_STATES.indexOf(a) - EXPOSURE_STATES.indexOf(b);
+/** What could not be read may be open, so it counts like `public`. */
+const rank = (state: ReadState): number =>
+  EXPOSURE_STATES.indexOf(state === 'unknown' ? 'public' : state);
 
-/** Whether a change needs a person with a passkey. */
-export const isMoreOpen = (from: ExposureState, to: ExposureState): boolean =>
+/** Above zero when `a` is more open than `b`. */
+export const compareOpenness = (a: ReadState, b: ReadState): number => rank(a) - rank(b);
+
+/** Whether a change needs a person with a passkey. Nobody can ask for `unknown`, so only a known state is a goal. */
+export const isMoreOpen = (from: ReadState, to: ExposureState): boolean =>
   compareOpenness(to, from) > 0;

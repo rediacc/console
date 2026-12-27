@@ -83,10 +83,12 @@ describe('the answer', () => {
       parseExposureRow({ ...row({ repository: 'port', kind: 'tcp' }), state: 'login' }),
     ];
     const { addresses, total, meaning } = read(rows);
-    expect(total).toEqual({ unknown: 3, public: 1 });
-    expect(addresses.slice(0, 3).every(({ state }: { state: string }) => state === 'unknown')).toBe(
-      true
-    );
+    // The one whose reason alone is not known keeps its state.
+    expect(total).toEqual({ unknown: 2, public: 2 });
+    expect(addresses.map(({ state }: { state: string }) => state)).toEqual([
+      ...['unknown', 'unknown', 'public', 'public'],
+    ]);
+    expect(addresses.find(({ app }: { app: string }) => app === 'moon').why).toContain('not know');
     expect(meaning.unknown).toContain('may be open');
     expect(JSON.stringify(addresses)).not.toMatch(/closed|half-open/);
   });

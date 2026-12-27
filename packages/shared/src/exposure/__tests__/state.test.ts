@@ -29,27 +29,34 @@ describe('a row', () => {
       expect(parseExposureRow(row({ kind }))).toEqual(row({ kind }));
   });
 
+  it('reads a state it does not know as unknown, never as closed', () => {
+    const read = parseExposureRow(row({ state: 'half-open' }));
+    expect(read).toMatchObject({ state: 'unknown', unread: ['state'] });
+  });
+
   it.each([
-    ['state', { state: 'half-open' }],
     ['source', { source: 'robot' }],
     ['kind', { kind: 'quic' }],
-  ])('counts as closed when its %s is not known, and says which field', (field, over) => {
-    const read = parseExposureRow(row(over));
-    expect(read.state).toBe('closed');
-    expect(read.unread).toEqual([field]);
-  });
+  ])(
+    'leaves a known state as it is when its %s is not known, and says which field',
+    (field, over) => {
+      for (const state of ['public', 'closed']) {
+        const read = parseExposureRow(row({ ...over, state }));
+        expect(read).toMatchObject({ state, [field]: 'unknown', unread: [field] });
+      }
+    }
+  );
 
   it('names every field it could not read', () => {
     expect(parseExposureRow(row({ state: 'x', source: 'y', kind: 'z' })).unread).toEqual([
-      'kind',
-      'state',
-      'source',
+      ...['kind', 'state', 'source'],
     ]);
   });
 
-  it.each(['tcp', 'udp'])('never reads a login on a %s port as public', (kind) => {
+  it.each(['tcp', 'udp', 'quic'])('does not believe a login on a %s port', (kind) => {
     const read = parseExposureRow(row({ kind, state: 'login' }));
-    expect(read).toMatchObject({ state: 'closed', unread: ['state'] });
+    expect(read.state).toBe('unknown');
+    expect(read.unread).toContain('state');
   });
 
   it('keeps who set it, for how long, and what stays open', () => {
@@ -85,5 +92,12 @@ describe('the order', () => {
     expect(isMoreOpen('closed', 'private')).toBe(true);
     expect(isMoreOpen('public', 'closed')).toBe(false);
     expect(isMoreOpen('login', 'login')).toBe(false);
+  });
+
+  it('counts what it could not read like public', () => {
+    expect(compareOpenness('unknown', 'public')).toBe(0);
+    expect(compareOpenness('unknown', 'login')).toBeGreaterThan(0);
+    expect(isMoreOpen('unknown', 'closed')).toBe(false);
+    expect(isMoreOpen('unknown', 'login')).toBe(false);
   });
 });
