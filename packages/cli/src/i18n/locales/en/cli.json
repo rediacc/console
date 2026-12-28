@@ -5379,6 +5379,7 @@
     "container": {
       "execFailed": "container_exec failed",
       "logsFailed": "container_logs failed",
+      "several": "Repository \"{{repository}}\" has several containers. Name one with --container: {{containers}}.",
       "unknown": "No container \"{{container}}\" in repository \"{{repository}}\". Containers: {{containers}}. Did you mean \"{{suggestion}}\"?"
     },
     "datastore": {

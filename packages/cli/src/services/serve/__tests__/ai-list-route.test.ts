@@ -86,7 +86,8 @@ describe('the check of typed lines', () => {
 });
 
 it('sees the whole list of a model too: a backup plan counts with the step that puts it on the machine', async () => {
-  const ctx = { principal: PERSON, config: withShop(), askForOriginals: true, knowsAsks: true };
+  const own = { askForOriginals: true, knowsAsks: true } as const;
+  const ctx = { principal: PERSON, config: withShop(), ...own };
   const plan = line(
     'backup strategy set',
     { strategy: 'nightly' },

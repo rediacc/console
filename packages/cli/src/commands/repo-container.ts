@@ -40,27 +40,6 @@ import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { shellQuote } from '../utils/shell-quote.js';
 
-/**
- * Which container the verb acts on. Omitting `--container` is only unambiguous
- * when the repo runs exactly one; anything else is exit 11 listing the choices,
- * because picking one for the operator is how you read the wrong log or run a
- * command in the wrong process (§5.4 ambiguity rule).
- */
-function resolveContainer(
-  repoKey: string,
-  machineName: string,
-  kubeCluster: string | undefined,
-  requested: string | undefined
-): string | undefined {
-  // An explicit choice is always honored; renet reports a bad name itself, and its error names the containers that DO exist, which is the message we would write.
-  if (requested) return requested;
-  // Undefined lets renet apply the single-container default. It knows the live container set; the CLI would have to round-trip to learn it, and the answer could change between the probe and the call anyway.
-  void repoKey;
-  void machineName;
-  void kubeCluster;
-  return undefined;
-}
-
 /** Container names out of `docker ps --format json` output (one JSON object per line). */
 function parseContainerNames(stdout: string | undefined): string[] {
   const names: string[] = [];
@@ -114,14 +93,22 @@ function matchesContainerId(stdout: string | undefined, requested: string): bool
   return ids.filter((id) => id.startsWith(requested)).length === 1;
 }
 
+/** The container compose made for a service: its name ends with the service and a number. Undefined for none or several. */
+function containerOfService(service: string, names: readonly string[]): string | undefined {
+  const own = names.filter((name) => /^(.*)-\d+$/.exec(name)?.[1]?.endsWith(`-${service}`));
+  return own.length === 1 ? own[0] : undefined;
+}
+
 /**
- * An unknown container is a named error that lists the repo's containers. docker's own "No such container" went to a stream nothing printed, so the verb exited 1 silent. When the listing cannot be read the call proceeds and renet decides.
+ * Which container the verb acts on: the one that is named, by its name, its ID or its compose service, or the only one there is,
+ * running or not, since the log of a crashed app is the one that is needed. Several without a choice is an error that lists them,
+ * because picking one is how the wrong log gets read or a command runs in the wrong process. When the listing cannot be read the
+ * call proceeds and renet decides.
  */
-async function assertContainerKnown(
+async function containerFor(
   call: ExecuteOptions,
-  container: string | undefined
-): Promise<void> {
-  if (!container) return;
+  requested: string | undefined
+): Promise<string | undefined> {
   const listing = await getExecutor().execute({
     functionName: 'container_list',
     machineName: call.machineName,
@@ -130,18 +117,35 @@ async function assertContainerKnown(
     captureOutput: true,
     ...(call.kubeCluster !== undefined && { kubeCluster: call.kubeCluster }),
   });
-  if (!listing.success) return;
+  if (!listing.success) return requested;
   const names = parseContainerNames(listing.stdout);
-  if (names.length === 0 || names.includes(container)) return;
-  if (matchesContainerId(listing.stdout, container)) return;
+  if (names.length === 0) return requested;
+  const repository = String(call.params?.repository ?? '');
+  const containers = names.join(', ');
+  if (requested === undefined) {
+    if (names.length === 1) return names[0];
+    throw new ValidationError(t('errors.container.several', { repository, containers }));
+  }
+  if (names.includes(requested) || matchesContainerId(listing.stdout, requested)) return requested;
+  const own = containerOfService(requested, names);
+  if (own) return own;
   throw new ValidationError(
     t('errors.container.unknown', {
-      container,
-      repository: String(call.params?.repository ?? ''),
-      containers: names.join(', '),
-      suggestion: closestContainer(container, names) ?? '',
+      container: requested,
+      repository,
+      containers,
+      suggestion: closestContainer(requested, names) ?? '',
     })
   );
+}
+
+/** The call with its container named. */
+async function withContainer(
+  call: ExecuteOptions,
+  requested: string | undefined
+): Promise<ExecuteOptions> {
+  const container = await containerFor(call, requested);
+  return { ...call, params: { ...call.params, ...(container && { container }) } };
 }
 
 /**
@@ -190,7 +194,6 @@ export function registerRepoContainerCommands(repo: Command): void {
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref, {
             readOnly: true,
           });
-          const container = resolveContainer(repoKey, machineName, kubeCluster, options.container);
           const lines = Number(options.lines);
           if (!Number.isInteger(lines) || lines < 1) {
             throw new ValidationError(
@@ -205,7 +208,6 @@ export function registerRepoContainerCommands(repo: Command): void {
             datastore: await recordedDatastoreMount(repoKey),
             params: {
               repository: repoKey,
-              ...(container && { container }),
               lines,
               ...(options.follow && { follow: true }),
               ...(options.timestamps && { timestamps: true }),
@@ -215,7 +217,11 @@ export function registerRepoContainerCommands(repo: Command): void {
             ...(kubeCluster !== undefined && { kubeCluster }),
           };
           // The `-f` form streams to the terminal until interrupted (section 24), so it stays a plain call; the bounded form is one read job with no client follow-up.
-          const result = await runBoundedOrStream('repo logs', call, options.follow === true);
+          const result = await runBoundedOrStream(
+            'repo logs',
+            await withContainer(call, options.container),
+            options.follow === true
+          );
           if (!result) return;
           if (!result.success) {
             throw callFailed(result, result.error ?? t('errors.container.logsFailed'));
@@ -249,7 +255,6 @@ export function registerRepoContainerCommands(repo: Command): void {
       ) => {
         try {
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-          const container = resolveContainer(repoKey, machineName, kubeCluster, options.container);
           // The command runs inside the container (renet hands it to `/bin/sh -c` there), so it is judged in the container context.
           const command = cmd.map(shellQuote).join(' ');
           assertNotDedicatedWrapper(command, 'container');
@@ -261,7 +266,6 @@ export function registerRepoContainerCommands(repo: Command): void {
             datastore: await recordedDatastoreMount(repoKey),
             params: {
               repository: repoKey,
-              ...(container && { container }),
               // Quote EACH argv element, then join. renet hands this string to `/bin/sh -c` as one argv element (pkg/functions/commands/ container.go), so a bare join let the container's shell re-split it: `-- sh -c "echo A B"` arrived as `sh -c echo A B`, silently running something the operator never typed.
               command,
               ...(options.user && { user: options.user }),
@@ -271,9 +275,12 @@ export function registerRepoContainerCommands(repo: Command): void {
             passthroughOutput: true,
             ...(kubeCluster !== undefined && { kubeCluster }),
           };
-          await assertContainerKnown(call, container);
           // The interactive form (`-i`, tty) needs the local terminal (section 24) and stays a plain call; every other exec is one job whose exit code is the remote command's.
-          const result = await runBoundedOrStream('repo exec', call, options.interactive === true);
+          const result = await runBoundedOrStream(
+            'repo exec',
+            await withContainer(call, options.container),
+            options.interactive === true
+          );
           if (!result) return;
 
           // The remote exit code IS the result (§1 deviation). Anything else makes `repo exec <ref> -- test -f /x` a command whose answer cannot be read.
