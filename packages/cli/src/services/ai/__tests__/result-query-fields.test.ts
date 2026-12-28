@@ -70,3 +70,27 @@ it('answers with a result that is one record, whole or by its fields, and has no
     expect(askOne(input).ok).toBe(false);
   }
 });
+
+it('reads a list of plain values as rows with one field, and never answers a blank row for them', () => {
+  const json = { name: 'wiki2', addresses: ['wiki2.example.com', '10.0.0.7'] };
+  const plain = {
+    ...results,
+    get: () => ({ handle: 'r3', raw: JSON.stringify(json), json }),
+  } as unknown as typeof results;
+  const askPlain = (input: object) =>
+    runResultQuery(
+      plain,
+      { handle: 'r3', path: 'addresses', ...input } as Parameters<typeof runResultQuery>[1],
+      PLAIN
+    );
+  // Asked for by a place in the list, or by any name: the values are what was meant (2026-12-28, request 4).
+  for (const select of [undefined, ['addresses[0]'], ['value'], ['[0]']]) {
+    const { ok, text } = askPlain({ select });
+    expect(ok).toBe(true);
+    expect(text).toContain('wiki2.example.com');
+    expect(text).toContain('10.0.0.7');
+  }
+  const where = [{ field: 'value', op: 'contains', value: 'example' }];
+  expect(askPlain({ where, count: true }).text).toBe('count: 1');
+  expect(askPlain({ where: [{ ...where[0], field: 'host' }] })).toMatchObject({ ok: false });
+});

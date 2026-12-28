@@ -361,15 +361,16 @@ function redactedJson(value: Json, redactor: FenceRedactor): Json {
 /** Evaluate one query over a stored result, read through `redactor`. */
 export function runResultQuery(
   results: ResultScope,
-  input: Query,
+  asked: Query,
   redactor: FenceRedactor,
   budget = RESULT_TOKEN_BUDGET
 ): QueryAnswer {
-  const stored = results.get(input.handle);
-  if (!stored) return missingHandle(results, input.handle);
-  if (stored.json === undefined) return textQuery(redactor.redact(stored.raw), input, budget);
-  const picked = pickedOf(redactedJson(stored.json, redactor), input);
+  const stored = results.get(asked.handle);
+  if (!stored) return missingHandle(results, asked.handle);
+  if (stored.json === undefined) return textQuery(redactor.redact(stored.raw), asked, budget);
+  const picked = pickedOf(redactedJson(stored.json, redactor), asked);
   if (typeof picked === 'string') return { ok: false, text: picked };
+  const input = { ...asked, select: shownFields(picked.list, asked.select) };
   const unknown = unknownFields(picked.list, input);
   const known = input.select?.filter((field) => !unknown.names.includes(field)) ?? [];
   if (unknown.names.length > 0) {
@@ -403,14 +404,24 @@ export function queriedRows(
   };
 }
 
+/** The one field of a list of plain values, under which its table shows them too. */
+const PLAIN_FIELD = 'value';
+
+/** Rows with fields to ask for: a list of plain values (addresses, tags) has one, `value`. */
+const asRows = (list: readonly Json[]): Json[] =>
+  list.some(isRecord) ? [...list] : list.map((value) => ({ [PLAIN_FIELD]: value }));
+
+/** The fields to show. Of plain values there is one, whatever name or place in the list was asked for. */
+const shownFields = (list: readonly Json[], select: Query['select']): Query['select'] =>
+  select && fieldsOf(list).join() === PLAIN_FIELD ? [PLAIN_FIELD] : select;
+
 /** The list a query asks about. A result that is one record is its own only row, for a query of the whole or of fields. */
 function pickedOf(json: Json, input: Query): { list: Json[]; label: string } | string {
   const picked = listOf(json, input.path);
   const { body } = unwrapEnvelope(json);
+  if (typeof picked !== 'string') return { ...picked, list: asRows(picked.list) };
   const asksRecord = Object.keys(input).every((key) => key === 'handle' || key === 'select');
-  return typeof picked === 'string' && asksRecord && isRecord(body)
-    ? { list: [body], label: 'result' }
-    : picked;
+  return asksRecord && isRecord(body) ? { list: [body], label: 'result' } : picked;
 }
 
 /** The rows, groups or count a query with real fields asks for. */
