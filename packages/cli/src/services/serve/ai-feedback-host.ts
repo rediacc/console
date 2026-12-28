@@ -5,6 +5,9 @@
  * code and the end of what it printed), kept by `ToolRunLog` and never the conversation. The
  * origin rule, the classify-only call for the ambiguous case and the drafting call run in
  * `services/ai/feedback-offer.ts` on the conversation's own model.
+ *
+ * The draft holds no secret, and it does name machines and apps: a report about a failure is of little use without them.
+ * It goes to the person whose machines they are, who reads it, can change it and alone decides whether it is sent.
  */
 
 import { isRediaccProfile, type Profile } from '@rediacc/shared/ai';

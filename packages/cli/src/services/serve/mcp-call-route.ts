@@ -46,8 +46,14 @@ import { z } from 'zod';
 import { nameIdsOfInput } from '../../utils/ids-as-names.js';
 import { argvHashOf } from '../ai/approvals.js';
 import { unknownRefProblem } from '../ai/config-refs.js';
-import { type AiToolGate, MCP_GATE } from '../ai/guards/pipeline.js';
+import { type AiToolGate, GUARD_FAILED, MCP_GATE } from '../ai/guards/pipeline.js';
 import { callTargetRef, requestOf, runAiTool } from '../ai/tools.js';
+import { lineWithinLimits } from '../core/outside-names.js';
+import {
+  createOutputState,
+  createRequestConfigScope,
+  runInRequestContext,
+} from '../core/request-context.js';
 import { pieceOf } from '../redact/window.js';
 import { type AgentIntentsOutcome, postAgentGrantIntents } from './agent-grant-intents.js';
 import { registerAgentGrantRevokeRoute } from './agent-grant-revoke-route.js';
@@ -217,7 +223,8 @@ async function guarded(
       { toolCallId: call.requestId }
     );
     if (answer.status === 'refused' || answer.status === 'approval_required') {
-      return await afterHold(call, command, request, toolArgs, { answer, gate });
+      const told = answer.code === GUARD_FAILED ? foreseenByNobody(answer, handle) : answer;
+      return await afterHold(call, command, request, toolArgs, { answer: told, gate });
     }
     return captured ? { outcome: captured, command: entry.command } : { result: GRANT_ENDED };
   } catch (error) {
@@ -399,18 +406,38 @@ function jobOf(outcome: DispatchOutcome): Answer | undefined {
 }
 
 /** What cleans an answer of this call: the values its config holds now, and the shapes and names of secrets. */
-const redactorOf = ({ handle }: CallContext) => createSessionRedactor({ config: handle.config });
+const redactorOf = ({ handle }: Pick<CallContext, 'handle'>) =>
+  createSessionRedactor({ config: handle.config });
 
 /** A refusal or another answer that no command printed, as it may leave; {@link resultOf} cleans what one printed. */
 function cleaned(answer: Answer, call: CallContext): Answer {
   return 'result' in answer ? { result: redactorOf(call).scrubResult(answer.result) } : answer;
 }
 
-/** The same error with its words cleaned, for the answer of an unforeseen failure. */
-function cleanedError(error: unknown, call: CallContext): Error {
-  const clean = new Error(
-    redactorOf(call).redact(error instanceof Error ? error.message : String(error))
-  );
+/** Words that no command printed, as this connection may hear them: with a limit, by its names alone. */
+function wordsWithin({ config, scope }: AgentGrantHandle, words: string): string {
+  if (!isLimited(scope)) return words;
+  const context = {
+    ...{ output: createOutputState(), stdout: [], stderr: [], agent: true },
+    config: createRequestConfigScope(config),
+    limits: { machines: scope.machines, repos: scope.repos },
+  };
+  return runInRequestContext(context, () => lineWithinLimits(words));
+}
+
+/** A check that failed says why in the words of the error, which no check wrote for a connection. */
+const foreseenByNobody = <T extends { reason: string }>(
+  answer: T,
+  handle: AgentGrantHandle
+): T => ({
+  ...answer,
+  reason: wordsWithin(handle, answer.reason),
+});
+
+/** The same error with its words cleaned, for the answer of an unforeseen failure: first the values, then the names. */
+export function cleanedError(error: unknown, call: Pick<CallContext, 'handle'>): Error {
+  const words = redactorOf(call).redact(error instanceof Error ? error.message : String(error));
+  const clean = new Error(wordsWithin(call.handle, words));
   if (error instanceof Error) clean.name = error.name;
   return clean;
 }

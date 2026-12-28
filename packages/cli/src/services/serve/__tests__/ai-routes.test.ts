@@ -2903,6 +2903,39 @@ describe('the approval token, end to end', () => {
     expect(startedJobs.has('job-2')).toBe(false);
   });
 
+  it('masks a value in a live event for a connection, and shows a person what their own command prints', async () => {
+    const value = `ghp_${'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8'}`;
+    const agentGrants = {
+      acquire: () =>
+        Promise.resolve({
+          ...{ grantId: 'g1', principal: OWNER_PRINCIPAL, startedJobs: new StartedJobs() },
+          scope: { readOnly: false },
+          overrides: { allowGrandRepos: false, allowClusterOps: false },
+          config: { ...fleetConfig(OPEN), ai: aiOf('m') },
+        }),
+    } as unknown as ServeDeps['agentGrants'];
+    const { hono, store } = flow(OPEN, {
+      agentGrants,
+      executor: {
+        execute: (options) => {
+          options.onEvent?.({ type: 'log', level: 'info', msg: `token ${value}` } as never);
+          return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: '{}' });
+        },
+      },
+    });
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    store.set(OWNER_PRINCIPAL, 'conv-own', 'skip');
+    const eventsOf = async (body: object) =>
+      (await lines(await chat(hono, body)))
+        .filter((line) => (line as { kind?: string }).kind === 'event')
+        .map((line) => JSON.stringify(line))
+        .join();
+    const heard = await eventsOf({ ...CHAT, grant: { grantId: 'g1', secret: 'secret' } });
+    expect(heard).toContain('token ');
+    expect(heard).not.toContain(value);
+    expect(await eventsOf({ ...CHAT, conversationId: 'conv-own' })).toContain(value);
+  });
+
   it('cancels the machine job of a running tool call when the client aborts', async () => {
     const cancelled: [string, string][] = [];
     let announce: () => void = () => undefined;

@@ -489,7 +489,13 @@ function unrunnable(host: ChatToolHost): AiToolContext {
     ...(handle.grantId === '' ? { askForOriginals: true as const } : {}),
     authorize: host.deps.authorize,
     run: () => Promise.reject(new Error('This tool call has no dispatcher.')),
-    onEvent: (toolCallId, event) => host.forward({ kind: 'event', event, toolCallId }),
+    // A person sees what their own command prints; a connection hears it as it hears the answer, its values masked.
+    onEvent: (toolCallId, event) =>
+      host.forward({
+        kind: 'event',
+        event: handle.grantId === '' ? event : host.session.redactor.scrub(event),
+        toolCallId,
+      }),
     gate: chatGateOf(host),
     redactor: learnedRedactorOf(host.session),
     placeholders: host.session.redactor.placeholders,

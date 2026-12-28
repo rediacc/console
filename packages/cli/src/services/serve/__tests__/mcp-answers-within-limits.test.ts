@@ -13,11 +13,12 @@ import { renderJobEvent } from '../../executor/job-remote.js';
 import { createStdoutHandler } from '../../executor/renet-output.js';
 import type { ExecuteOptions, ExecuteResult, RenetEvent } from '../../executor/types.js';
 import { listingWithinLimits } from '../../machine/listing-within-limits.js';
-import { AgentGrantSessions } from '../agent-grant-session.js';
+import { type AgentGrantHandle, AgentGrantSessions } from '../agent-grant-session.js';
 import { dispatchCommand, type PreparedCommand } from '../command-dispatch.js';
 import { routeAgentPrincipals } from '../container-config.js';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
+import { cleanedError } from '../mcp-call-route.js';
 import { authorize } from '../policy.js';
 import { createServeApp } from '../server.js';
 import { SessionStore } from '../sessions.js';
@@ -216,7 +217,8 @@ async function answerOf(
   tool: string,
   args: Record<string, unknown>,
   scope: Partial<NonNullable<Scope>>,
-  listing: ListResult = LISTING
+  listing: ListResult = LISTING,
+  judge: NonNullable<ServeDeps['authorize']> = authorize
 ) {
   const grant = await makeGrant({
     ...{ grantId: 'g_1', configId: 'cfg-o', machine: 'm1', config: CONFIG },
@@ -245,7 +247,7 @@ async function answerOf(
     executor: { execute },
     loadConfig: routeAgentPrincipals(() => Promise.reject(new Error('no user')), sessions),
     agentGrants: sessions,
-    authorize,
+    authorize: judge,
     audit: () => Promise.resolve(),
   });
   const response = await app.request('/v1/mcp/call', {
@@ -550,5 +552,37 @@ describe('backup_status over a connection', () => {
       'backup-status on m1',
       'backup-journal on m1',
     ]);
+  });
+});
+
+describe('a failure that nobody foresaw', () => {
+  const failing = () => {
+    throw new TypeError('no way from shop@m1 to bank on m2');
+  };
+  const ask = (scope: Partial<NonNullable<Scope>>) =>
+    answerOf('repo_status', { ref: 'shop' }, scope, LISTING, failing);
+
+  it('of a check is told with the names inside of the limits alone', async () => {
+    const { said, ran } = await ask({ machines: ['m1'] });
+    expect(ran).toEqual([]);
+    expect(said).toContain('no way from shop@m1 to another app on another machine');
+    expect(said).not.toMatch(/\bbank\b|\bm2\b/);
+  });
+
+  it('of the call itself is told the same way', () => {
+    const told = (scope: object) =>
+      cleanedError(new TypeError('no way from shop@m1 to bank on m2'), {
+        handle: { config: CONFIG, scope } as unknown as AgentGrantHandle,
+      });
+    const { name, message } = told({ readOnly: false, machines: ['m1'] });
+    expect(`${name}: ${message}`).toBe(
+      'TypeError: no way from shop@m1 to another app on another machine'
+    );
+    expect(told({ readOnly: false }).message).toBe('no way from shop@m1 to bank on m2');
+  });
+
+  it('is told as it is without limits', async () => {
+    const { said } = await ask({});
+    expect(said).toContain('no way from shop@m1 to bank on m2');
   });
 });
