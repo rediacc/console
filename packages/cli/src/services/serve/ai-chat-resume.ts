@@ -233,7 +233,7 @@ const isDone = (run: AiFormCommandRun | undefined): boolean =>
 
 /** What the model reads beside a form of which something did not succeed. */
 const KEPT =
-  'What the user entered is kept. If they should try again, call ask_form with the same commands and leave out what they entered: it is filled in for them, all but a secret. Never ask them to type it again.';
+  'What the user entered is kept. If they should try again, call ask_form with only the commands that did not succeed and leave out what they entered: it is filled in for them, all but a secret. Never ask them to type it again.';
 
 /** How a run ended, as the form's result names it. */
 function runOf(result: AiToolResult): AiFormCommandRun {
