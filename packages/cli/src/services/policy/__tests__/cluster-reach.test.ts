@@ -34,6 +34,8 @@ const machines = {
   'ops-worker': { ip: '198.51.100.8', user: 'u' },
   tricky: { ip: '192.168.111.5.example.com', user: 'u' },
 };
+const local = (machine: string) => ({ backend: { kind: 'local', machine, path: '/mnt/ds' } });
+const rbd = { backend: { kind: 'rbd', pool: 'p', image: 'i' } };
 const config = {
   schemaVersion: 3,
   resources: {
@@ -47,12 +49,21 @@ const config = {
       led: { provider: 'kvm', pools: pool(1), controlNode: 'hostinger' },
     },
     datastores: {
-      onvm: { backend: 'local' },
-      onhost: { backend: 'local' },
-      nowhere: { backend: 'local' },
-      gone: { backend: 'local' },
-      inlab: { backend: 'ceph', cluster: 'lab' },
-      inmixed: { backend: 'ceph', cluster: 'mixed' },
+      onvm: local('vm-1'),
+      onhost: local('hostinger'),
+      nowhere: local('vm-1'),
+      gone: local('sold-machine'),
+      fresh: local('vm-1'),
+      freshonhost: local('hostinger'),
+      freshtricky: local('tricky'),
+      freshlooks: local('ops-worker'),
+      freshgone: local('sold-machine'),
+      cameback: local('hostinger'),
+      wentaway: local('vm-1'),
+      freshrbd: rbd,
+      heldrbd: rbd,
+      inlab: { ...rbd, cluster: 'lab' },
+      inmixed: { ...rbd, cluster: 'mixed' },
     },
   },
   state: {
@@ -60,6 +71,9 @@ const config = {
       onvm: { attachedTo: 'vm-1' },
       onhost: { attachedTo: 'hostinger' },
       nowhere: { lastHolder: 'vm-1' },
+      cameback: { lastHolder: 'vm-1' },
+      wentaway: { lastHolder: 'hostinger' },
+      heldrbd: { lastHolder: 'vm-1' },
       gone: { attachedTo: 'sold-machine' },
       inlab: { attachedTo: 'k-1' },
       inmixed: { attachedTo: 'mix-1' },
@@ -134,6 +148,9 @@ describe('the agent lock on cluster and datastore commands', () => {
     ['datastore resize onvm --size 9G'],
     ['datastore snapshot create onvm --snapshot s1'],
     ['datastore attach nowhere --to vm-2'],
+    ['datastore attach fresh --to vm-1'],
+    ['datastore attach fresh --to vm-2'],
+    ['datastore attach heldrbd --to vm-1'],
     ['datastore fork inlab --tag t1 --attach-to vm-1 --writes local'],
     ['datastore delete inlab'],
   ])('leaves test VMs alone: %s', async (line) => {
@@ -158,6 +175,15 @@ describe('the agent lock on cluster and datastore commands', () => {
     ['a cluster led from another machine', 'cluster destroy led'],
     ['a cluster nobody knows', 'cluster destroy who'],
     ['attaching to another machine', 'datastore attach nowhere --to hostinger'],
+    ['a new datastore that goes to another machine', 'datastore attach fresh --to hostinger'],
+    ['a new datastore that lies on another machine', 'datastore attach freshonhost --to vm-1'],
+    ['a new one on a name that looks like a VM', 'datastore attach freshlooks --to vm-1'],
+    ['a new one on an address that begins like one', 'datastore attach freshtricky --to vm-1'],
+    ['a new one on a machine nobody knows', 'datastore attach freshgone --to vm-1'],
+    ['a new one in a pool, which lies on no machine', 'datastore attach freshrbd --to vm-1'],
+    ['one that a VM held and that lies elsewhere', 'datastore attach cameback --to vm-1'],
+    ['one that another machine held last', 'datastore attach wentaway --to vm-1'],
+    ['deleting a new datastore', 'datastore delete fresh'],
     [
       'forking to another machine',
       'datastore fork inlab --tag t1 --attach-to hostinger --writes local',

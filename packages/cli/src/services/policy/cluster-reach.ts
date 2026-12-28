@@ -19,7 +19,10 @@ type Args = Readonly<Record<string, unknown>>;
 interface Reach {
   machines?: (string | undefined)[];
   clusters?: (string | undefined)[];
-  /** `anywhere`: the datastore can be detached, and then the machine that held it last counts. */
+  /**
+   * `anywhere`: the datastore can be detached, and then the machine that held it last counts. One of kind `local` lies on the machine that
+   * the config names for it, so that one counts as well, and alone for a datastore that was never attached.
+   */
   datastore?: { ref: string | undefined; anywhere?: boolean };
 }
 
@@ -71,6 +74,12 @@ function clusterMachines(config: RdcConfig, name: string | undefined): (string |
   return [...members, ...optional(cluster.controlNode), ...missing];
 }
 
+type Datastore = NonNullable<NonNullable<RdcConfig['resources']>['datastores']>[string];
+
+/** The machine that a datastore of kind `local` lies on, for a command that can meet it detached. */
+const homeOf = ({ backend }: Datastore, anywhere: boolean): string | undefined =>
+  anywhere && backend.kind === 'local' ? backend.machine : undefined;
+
 function datastoreMachines(
   config: RdcConfig,
   { ref, anywhere = false }: NonNullable<Reach['datastore']>
@@ -79,8 +88,9 @@ function datastoreMachines(
   if (ref === undefined || !datastore) return [undefined];
   const state = config.state?.datastores?.[ref];
   const holder = state?.attachedTo ?? (anywhere ? state?.lastHolder : undefined);
+  const home = homeOf(datastore, anywhere);
   return datastore.cluster === undefined
-    ? [holder]
+    ? [holder ?? home, ...optional(home)]
     : // Its pool lies on every node, so an attach needs no holder besides them.
       [...clusterMachines(config, datastore.cluster), ...(anywhere ? optional(holder) : [holder])];
 }
