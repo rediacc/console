@@ -8,7 +8,6 @@ from __future__ import annotations
 import datetime
 import json
 import os
-import pathlib
 
 import pytest
 
@@ -149,9 +148,7 @@ def test_pl5_a_session_in_a_lease_is_seen_alive(tmp_path, folder, expected):
 
 def _session_row(tmp_path, **over):
     """The harness row of a session whose process is this test's own."""
-    start = (
-        pathlib.Path("/proc/self/stat").read_text(encoding="utf-8").rpartition(")")[2].split()[19]
-    )
+    start = str(wlfix.import_wl("wl_hosttemp").process_start(os.getpid()))
     row = {
         "sessionId": PEER + "-1111-2222-3333-444455556666",
         "pid": os.getpid(),

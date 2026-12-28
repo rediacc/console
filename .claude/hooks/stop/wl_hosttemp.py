@@ -58,7 +58,7 @@ def _read_json(path):
         return None
 
 
-def _start_time(pid):
+def process_start(pid):
     """Field 22 of /proc/<pid>/stat, or -1 when the process is gone or a zombie."""
     try:
         text = pathlib.Path("/proc/%d/stat" % pid).read_text(encoding="ascii", errors="replace")
@@ -82,7 +82,7 @@ def _lock_stale(path, now):
         return True
     if not isinstance(rec, dict) or not isinstance(rec.get("pid"), int):
         return True
-    start = _start_time(rec["pid"])
+    start = process_start(rec["pid"])
     if start < 0 or (
         isinstance(rec.get("start"), int) and rec["start"] >= 0 and start != rec["start"]
     ):
@@ -110,7 +110,7 @@ def _guard(records):
 
 
 def _body(pid, token, now):
-    return {"pid": pid, "start": _start_time(pid), "at": now, "token": token, "by": "wl_hosttemp"}
+    return {"pid": pid, "start": process_start(pid), "at": now, "token": token, "by": "wl_hosttemp"}
 
 
 def take_lock(records, token, now):
