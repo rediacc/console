@@ -307,6 +307,19 @@ def test_a_probe_of_a_selftest_is_no_target(gate):
     gate.log_pass("a selftest's probe is no target")
 
 
+def test_the_target_set_leaves_a_planted_probe_out(gate, monkeypatch, tmp_path):
+    """The set that is digested, over a tree that holds a probe with a real marker beside a real target."""
+    marker = "<!-- >>> gen-docs: x -->\n"
+    probe = PROBE_PREFIX + "www-probe.md"
+    for name in ("real.md", probe):
+        (tmp_path / name).write_text(marker, encoding="utf-8")
+    listed = harness.RunResult(rc=0, out="real.md\0%s\0" % probe, err="")
+    monkeypatch.setattr(harness, "run", lambda *_args, **_kwargs: listed)
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    gate.assert_eq(region_targets(), [tmp_path / "real.md"], "the probe is in the target set")
+    gate.log_pass("the target set holds no probe")
+
+
 def test_two_write_runs_are_byte_identical(gate):
     """C. Determinism AND idempotence, in one measurement.
 
