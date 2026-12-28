@@ -494,7 +494,9 @@
         "back up now",
         "run a backup immediately",
         "take a backup of the repo",
-        "start a backup right away"
+        "start a backup right away",
+        "secure a repository",
+        "save the data of an app"
       ]
     },
     {

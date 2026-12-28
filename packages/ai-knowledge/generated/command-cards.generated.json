@@ -372,7 +372,9 @@
         "run a backup immediately",
         "take a backup of the repo",
         "start a backup right away",
-        "make a backup before changing something"
+        "make a backup before changing something",
+        "secure a repository",
+        "save the data of an app"
       ],
       "heldOut": [4],
       "aiDescription": "Runs a machine's backup strategies now. repo limits the run to one repository; name a fork as name:tag. Without repo a fork runs only if its strategy takes it.",
