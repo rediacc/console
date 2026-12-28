@@ -56,6 +56,9 @@ GEN = ROOT / "scripts" / "gen" / "gen-docs.ts"
 TARGET = ROOT / "scripts" / "data" / "doc-registry.md"
 SNAPSHOT = ROOT / "scripts" / "data" / "doc-registry-preport.json"
 
+# The names the generator's own selftest plants, spelled as `isSelftestProbe` in gen-docs.ts spells them.
+PROBE_PREFIX = ".selftest-untracked-"
+
 # The named controls `--selftest` must still be running. NAMED, not counted: a count survives someone deleting one control and adding another.
 SELFTEST_CONTROLS = (
     "planted: an unterminated region is refused",
@@ -89,6 +92,18 @@ def digest(path: pathlib.Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def named_files(listing: str) -> list[str]:
+    """The paths of a `git ls-files -z` listing, without the files a selftest of the generator plants and removes.
+
+    A selftest running beside this gate removed its probe between the listing and the digest (2026-12-28). The generator skips the same names.
+    """
+    return [
+        rel
+        for rel in listing.split("\0")
+        if rel and not pathlib.PurePosixPath(rel).name.startswith(PROBE_PREFIX)
+    ]
+
+
 def region_targets() -> list[pathlib.Path]:
     """Every `.md` file `--write` could rewrite, discovered the way the generator discovers them: a real marker line, not a mention of one.
 
@@ -106,9 +121,7 @@ def region_targets() -> list[pathlib.Path]:
             "the byte-identity claims below would be about nothing" % proc.rc
         )
     found = []
-    for rel in proc.out.split("\0"):
-        if not rel:
-            continue
+    for rel in named_files(proc.out):
         path = ROOT / rel
         try:
             if not path.is_file() or path.stat().st_size > 4 * 1024 * 1024:
@@ -283,6 +296,15 @@ def test_a_staged_file_under_a_provider_scope_is_drift(gate, tmp_path):
     )
     gate.assert_contains(result.err, probe.name, "the drift report did not name the staged file")
     gate.log_pass("B3. a staged file under a provider's scope is reported as drift")
+
+
+def test_a_probe_of_a_selftest_is_no_target(gate):
+    """The probe of a selftest running beside this gate is no target, and every other file still is."""
+    listing = "CLAUDE.md\0packages/www/src/.selftest-untracked-www-probe.md\0docs/new.md\0"
+    gate.assert_eq(named_files(listing), ["CLAUDE.md", "docs/new.md"], "the wrong files are left")
+    if "startsWith('%s')" % PROBE_PREFIX not in GEN.read_text(encoding="utf-8"):
+        gate.log_fail("gen-docs.ts no longer skips names that start with %s" % PROBE_PREFIX)
+    gate.log_pass("a selftest's probe is no target")
 
 
 def test_two_write_runs_are_byte_identical(gate):
