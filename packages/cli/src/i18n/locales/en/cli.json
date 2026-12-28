@@ -3080,8 +3080,10 @@
         "expectationUnread": "The backup schedule on {{machine}} is deployed, but the account server did not say which backups it expects from there. A fork that left the schedule may be reported as an overdue backup. The next deploy asks again. Reason: {{reason}}",
         "expectationOldServer": "the account server is older than this rdc",
         "expectationNoCode": "the config does not know the machine code of {{machine}} yet",
-        "sliceAfterChange": "The repository change is done, but the backup schedule on {{machine}} was not updated. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. To update the schedule, run this on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
-        "sliceRefused": "The backup schedule on {{machine}} was not deployed and nothing on the machine changed. This command ran on the hosted executor, which holds only the part of the config the command names, and the schedule also needs {{missing}}. Run it on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
+        "sliceAllApps": "the list of all apps",
+        "sliceDatastore": "the datastore {{name}}",
+        "sliceAfterChange": "This change is done. The backup schedule on {{machine}} does not include it yet, because the hosted console sees only what a command names, and the schedule also needs {{missing}}. To include it, run this once on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
+        "sliceRefused": "The backup schedule on {{machine}} was not changed, because the hosted console sees only what a command names, and the schedule also needs {{missing}}. Run this on a computer with rdc, without --proxy: rdc backup schedule -m {{machine}}",
         "left": "\"{{machine}}\" has nothing of its backup schedule any more, so its backup timers are gone. What is stored stays. When an app of the schedule comes there again: rdc backup schedule -m {{machine}}",
         "nothingHere": "\"{{machine}}\" has nothing of its backup schedule, and no backup timer of it.",
         "noTimers": "Backup strategies are bound to \"{{machine}}\", but no backup timer is on it, so its apps are not backed up. To set the timers: rdc backup schedule -m {{machine}}"
