@@ -3,6 +3,7 @@
 The weekly CI run of 2026-12-13 failed Elite's "Start Elite Services" because the file set gzip_min_length, which the Alpine main nginx.conf already sets at http level, and nginx refuses a repeated directive. Reading the file alone cannot see that, because the other copy lives in the base image, so the test runs `nginx -t` in the same base with the same package floor the Dockerfile uses.
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -144,6 +145,34 @@ def _largest_config_push() -> int:
         "config.dto.ts states MAX_CONFIG_PUSH_BODY_BYTES in another form: read it here again"
     )
     return (int(blob.group(1)) + int(rest.group(1) or 1)) * 1024 * 1024
+
+
+@pytest.mark.parametrize(
+    ("line", "code"),
+    [('set $account_backend "127.0.0.1:3000";', 0), ("set $account_backend elsewhere;", 1)],
+)
+def test_the_entrypoint_stops_when_the_account_server_cannot_be_set(
+    tmp_path: Path, line: str, code: int
+) -> None:
+    """A configuration without the known line must not start with the default address in silence."""
+    entrypoint = CONF.with_name("entrypoint.sh").read_text()
+    backend = re.search(
+        r"^configure_account_backend\(\) \{\n.*?^\}$", entrypoint, re.MULTILINE | re.DOTALL
+    )
+    assert backend
+    conf = tmp_path / "default.conf"
+    conf.write_text(line + "\n")
+    function = backend.group(0).replace("/etc/nginx/http.d", str(tmp_path))
+    result = subprocess.run(
+        ["sh", "-ec", f"{function}\nconfigure_account_backend"],
+        env={**os.environ, "ACCOUNT_BACKEND": "127.0.0.1:3100"},
+        capture_output=True,
+        text=True,
+        timeout=20,
+        check=False,
+    )
+    assert result.returncode == code, result.stderr
+    assert ("127.0.0.1:3100" in conf.read_text()) is (code == 0)
 
 
 def test_an_own_installation_opens_the_portal_and_takes_the_largest_configuration() -> None:

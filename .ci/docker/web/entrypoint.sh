@@ -214,6 +214,11 @@ configure_account_backend() {
     for _conf in /etc/nginx/http.d/default.conf /etc/nginx/http.d/https.conf; do
         [ -f "$_conf" ] || continue
         sed -i "s|set \$account_backend \"127.0.0.1:3000\"|set \$account_backend \"${ACCOUNT_BACKEND}\"|" "$_conf"
+        # A sed that finds nothing succeeds, and the portal would then talk to the default address.
+        if ! grep -qF "set \$account_backend \"${ACCOUNT_BACKEND}\"" "$_conf"; then
+            echo "ERROR: ACCOUNT_BACKEND could not be set in $_conf" >&2
+            exit 1
+        fi
     done
 }
 
