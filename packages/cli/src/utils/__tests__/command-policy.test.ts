@@ -158,6 +158,20 @@ describe('a human', () => {
     expect((error as Error).message).toContain('errors.agent.policyDenied');
   });
 
+  it('is refused a fork on a machine that a local-file policy does not allow', async () => {
+    const defaults = { commands: { allow: ['*'] }, machines: ['m1'] };
+    state.config = { policy: { version: 1, defaults } };
+    mockGetRepo.mockResolvedValue(GRAND);
+    const run = (...argv: string[]) => {
+      const fork = new Command('fork').argument('<ref>').option('--tag <t>').option('--to <m>');
+      fork.parse(['mail', '--tag', 't', ...argv], { from: 'user' });
+      return enforceRootCommand('repo fork', getCommand('repo fork'), fork);
+    };
+    expect(await refusalCode(run('--to', 'm2'))).toBe('POLICY_DENIED');
+    await expect(run('--to', 'm1')).resolves.toBeUndefined();
+    await expect(run()).resolves.toBeUndefined();
+  });
+
   it('is refused a grand by a local-file policy that leaves allowGrandRepos unset', async () => {
     state.config = { policy: { version: 1, defaults: { commands: { allow: ['*'] } } } };
     mockGetRepo.mockResolvedValue(GRAND);

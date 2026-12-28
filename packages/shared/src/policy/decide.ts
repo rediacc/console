@@ -11,6 +11,9 @@
  *
  * 1. The policy decides the command itself (`commands` allow/deny, machine and repo scopes,
  *    mutation scopes). A `null` policy falls back to `MISSING_POLICY_DEFAULT` by org role.
+ *    A command that sends its repo to another machine (`DESTINATION_OPTIONS`) is asked about
+ *    twice, the second time with that machine; a caller that does not say where it goes is
+ *    refused wherever the policy limits the machines.
  * 2. An agent may never run an `agentBlocked` command outside the cluster family.
  * 3. An agent may not run a `forkBlocked` command on a fork.
  * 4. A cluster or datastore lifecycle operation needs the policy's `allowClusterOps`, and an agent
@@ -97,6 +100,11 @@ export function repoStateOfRecord(record: RepoLineageRecord | undefined): RepoSt
 export interface DecisionTarget {
   machine?: string;
   /**
+   * The other machine that a command in {@link DESTINATION_OPTIONS} sends the repo to. `null`: the caller has looked, and the call
+   * names none. Absent: nobody has looked, which a policy that limits the machines refuses.
+   */
+  destination?: string | null;
+  /**
    * The repo the command lands on. For a command in `MUTATES_GRAND_BY_DEFINITION` (`repo promote`)
    * that is the grand the fork replaces, so the caller names the grand here.
    */
@@ -158,6 +166,9 @@ export interface Decision {
 
 /** Commands whose effect lands on the grand repo whatever their ref names. */
 export const MUTATES_GRAND_BY_DEFINITION: ReadonlySet<string> = new Set(['repo promote']);
+
+/** Commands that can send a repo to another machine, with the option that names it. The policy judges that machine too. */
+export const DESTINATION_OPTIONS: ReadonlyMap<string, string> = new Map([['repo fork', 'to']]);
 
 /** Command families whose `agentBlocked` verbs a cluster opt-in can unlock. */
 const CLUSTER_FAMILIES: ReadonlySet<string> = new Set(['cluster', 'datastore', 'kube']);
@@ -385,6 +396,27 @@ function policyContextOf({ principal, command, target }: DecisionContext): Polic
   };
 }
 
+/** A name that no machine has, so that only a policy without a limit on machines admits it. */
+const UNSAID_MACHINE = '\0';
+
+/** Rule 1 for the other machine of a command that can send its repo to one. */
+function destinationRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | null {
+  const { command, target, policy } = ctx;
+  if (!DESTINATION_OPTIONS.has(command.pathKey) || target.destination === null) return null;
+  const said = target.destination === '' ? undefined : target.destination;
+  const { allowed, reason } = evaluateEffectivePolicy(policy ?? noPolicy, {
+    ...policyCtx,
+    machineName: said ?? UNSAID_MACHINE,
+  });
+  if (allowed) return null;
+  return deny(
+    'POLICY_DENIED',
+    said === undefined
+      ? `The policy limits the machines, and this call of "rdc ${command.pathKey}" does not say whether it goes to another machine.`
+      : reason
+  );
+}
+
 /** Rules 2-3: the agent-only command refusals that no policy or opt-in lifts. */
 function agentCommandRule({ principal, command, target }: DecisionContext): Decision | null {
   if (principal.kind !== 'agent') return null;
@@ -407,6 +439,7 @@ export function decide(ctx: DecisionContext): Decision {
   if (!base.allowed) return deny('POLICY_DENIED', base.reason);
 
   const refusal =
+    destinationRule(ctx, policyCtx) ??
     agentCommandRule(ctx) ??
     (isClusterLifecycleCommand(ctx.command) ? clusterRule(ctx, policyCtx) : null) ??
     (targetsGrand(ctx) ? grandRule(ctx, policyCtx) : null) ??

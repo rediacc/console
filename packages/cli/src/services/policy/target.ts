@@ -15,7 +15,12 @@
  * read the request's config instead.
  */
 
-import { type DecisionTarget, type RepoState, repoStateOfRecord } from '@rediacc/shared/policy';
+import {
+  DESTINATION_OPTIONS,
+  type DecisionTarget,
+  type RepoState,
+  repoStateOfRecord,
+} from '@rediacc/shared/policy';
 import { isBenchServer } from '@rediacc/shared/regions';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { isOpsVmMachine, isOpsVmPlacement } from '../../utils/ops-vm.js';
@@ -29,6 +34,8 @@ export interface TargetRef {
   ref?: string;
   /** The machine the command targets, when it names one apart from the ref. */
   machine?: string;
+  /** The other machine that the command sends the repo to, as {@link destinationOf} reads it. */
+  destination?: string | null;
   /** The cluster or datastore name a cluster opt-in must cover. */
   subject?: string;
   /** A cluster or datastore command with its arguments, whose machines are looked up (cluster-reach.ts). */
@@ -50,6 +57,23 @@ export interface TargetRef {
    * machine's.
    */
   identified?: { name: string; state: RepoState };
+}
+
+/**
+ * The machine that a call sends its repo to, for a command that can (`repo fork --to`): its name, or null for a call that stays
+ * where the repo is. Nothing for a value that is no name, which `decide` then counts as not said. `options`: the values by the
+ * long names of the options.
+ */
+export function destinationOf(
+  pathKey: string,
+  options: Readonly<Record<string, unknown>>
+): Pick<TargetRef, 'destination'> {
+  const option = DESTINATION_OPTIONS.get(pathKey);
+  if (option === undefined) return {};
+  const value = options[option] ?? null;
+  return value === null || (typeof value === 'string' && value !== '')
+    ? { destination: value }
+    : {};
 }
 
 /** Parse a ref, or null when it breaks the ref grammar (any other failure propagates). */
@@ -95,6 +119,7 @@ async function resolvePlaced(input: TargetRef): Promise<DecisionTarget> {
   const machine = parsed?.place ?? input.machine;
   const base = {
     ...(machine ? { machine } : {}),
+    ...(input.destination === undefined ? {} : { destination: input.destination }),
     ...(input.subject ? { subject: input.subject } : {}),
     ...(await reachOf(input)),
   };

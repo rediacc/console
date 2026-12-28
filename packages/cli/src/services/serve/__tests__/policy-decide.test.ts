@@ -11,8 +11,16 @@
 
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import type { Decision, DecisionTarget, PolicyDocument } from '@rediacc/shared/policy';
+import {
+  type Decision,
+  type DecisionTarget,
+  decide,
+  mergePolicies,
+  type PolicyDocument,
+} from '@rediacc/shared/policy';
 import { describe, expect, it } from 'vitest';
+import { callTargetRef } from '../../ai/tools.js';
+import { destinationOf } from '../../policy/target.js';
 import {
   type AgentGrantOverrides,
   type AuthorizeArgs,
@@ -324,5 +332,118 @@ describe('resolveExecutorTarget', () => {
     await expect(
       resolveExecutorTarget(promote, { ref: 'shop:trial' }, config)
     ).resolves.toMatchObject({ repo: { name: 'shop', state: 'grand' } });
+  });
+});
+
+describe('a fork that goes to another machine', () => {
+  const twoMachines = (policy?: PolicyDocument): RdcConfig => {
+    const config = configWith(policy);
+    const machine = { ip: '10.1.1.2', user: 'root', port: 22 };
+    return {
+      ...config,
+      resources: { ...config.resources, machines: { ...config.resources?.machines, m2: machine } },
+    } as RdcConfig;
+  };
+  const limitedTo = (...machines: string[]): PolicyDocument => ({
+    version: 1,
+    defaults: { commands: { allow: ['*'] }, allowGrandRepos: true, machines },
+  });
+
+  /** What the routes do with a call: its target from its arguments, then the decision. */
+  async function judged(
+    commandPath: string,
+    call: { params?: Record<string, unknown>; positionals?: Record<string, unknown> },
+    {
+      policy,
+      agentGrant,
+      unsaid,
+    }: { policy?: PolicyDocument; agentGrant?: AgentGrantOverrides; unsaid?: true } = {}
+  ): Promise<Decision | 'allow'> {
+    const entry = getCommand(commandPath);
+    if (!entry) throw new Error(`no ${commandPath}`);
+    const { params = {}, positionals = {} } = call;
+    const config = twoMachines(policy);
+    // Without what the caller of the assistant may add by itself: each case says here what was told.
+    const { destination: _own, ...ref } = callTargetRef(entry, { params, positionals }, undefined);
+    const told = unsaid ? {} : destinationOf(commandPath, params);
+    const target = await resolveExecutorTarget(entry, { ...ref, ...told }, config);
+    return outcome({ principal: OWNER, commandPath, config, target, agentGrant });
+  }
+  const shop = { ref: 'shop' };
+  const fork = (to?: unknown) => ({
+    params: { tag: 't', ...(to === undefined ? {} : { to }) },
+    positionals: shop,
+  });
+
+  it.each([
+    ['a person', undefined],
+    ['an agent', grantOf({ allowGrandRepos: ['shop'] })],
+  ])('refuses %s a destination that the policy does not allow', async (_who, agentGrant) => {
+    const got = await judged('repo fork', fork('m2'), { policy: limitedTo('m1'), agentGrant });
+    expect(got).toMatchObject({ verdict: 'deny', code: 'POLICY_DENIED' });
+    expect((got as Decision).reason).toContain('"m2"');
+  });
+
+  it('allows a destination inside the policy, and a fork that stays (controls)', async () => {
+    const agentGrant = grantOf();
+    const policy = limitedTo('m1', 'm2');
+    expect(await judged('repo fork', fork('m2'), { policy, agentGrant })).toBe('allow');
+    expect(await judged('repo fork', fork('m2'), { policy: GRAND_OK, agentGrant })).toBe('allow');
+    expect(await judged('repo fork', fork(), { policy: limitedTo('m1'), agentGrant })).toBe(
+      'allow'
+    );
+  });
+
+  it('judges the destination by the team policy as well', () => {
+    const target = { ...GRAND, destination: 'm2' };
+    const decision = decide({
+      principal: { kind: 'human', userEmail: OWNER.userEmail, orgRole: 'owner' },
+      command: { pathKey: 'repo fork' },
+      target,
+      policy: mergePolicies(GRAND_OK, { version: 1, defaults: { machines: ['m1'] } }),
+      overrides: { grandRepos: null, clusterOps: null, source: 'none' },
+      confirmation: { granted: false },
+    });
+    expect(decision).toMatchObject({ verdict: 'deny', code: 'POLICY_DENIED' });
+  });
+
+  it.each([
+    ['not said', undefined, true] as const,
+    ['empty', ''] as const,
+    ['a list', ['m1']] as const,
+  ])(
+    'refuses a destination that is %s where the policy limits the machines',
+    async (_what, to, unsaid?: true) => {
+      const got = await judged('repo fork', fork(to), { policy: limitedTo('m1'), unsaid });
+      expect(got).toMatchObject({ verdict: 'deny', code: 'POLICY_DENIED' });
+      expect((got as Decision).reason).toContain('another machine');
+      // No limit, so nothing to hold it to.
+      expect(await judged('repo fork', fork(to), { policy: GRAND_OK, unsaid })).toBe('allow');
+    }
+  );
+
+  it.each([
+    [
+      'the artifact of an original as a fork',
+      { from: 'shop@m2' },
+      { as: 'shop-copy', lineage: 'fork' },
+    ],
+    ['the artifact of an original under a tag', { from: 'shop@m2' }, { as: 'shop:copy' }],
+    ['the artifact of a fork', { from: 'shop:trial@m2' }, { as: 'shop-m2:trial', lineage: 'fork' }],
+  ])('refuses an agent without opt-ins a restore of %s', async (_what, from, params) => {
+    const [name] = getCommand('backup restore')?.positionals ?? [];
+    const call = { params, positionals: { [name.name]: from.from } };
+    const got = await judged('backup restore', call, { policy: GRAND_OK, agentGrant: grantOf() });
+    expect(got).toMatchObject({ verdict: 'deny', code: 'AGENT_OPT_IN_MISSING' });
+  });
+
+  it.each([
+    ['repo up', {}],
+    ['repo push', { to: 'm2' }],
+    ['repo migrate', { to: 'm2' }],
+  ])('gives an agent without opt-ins no "%s" of the original', async (commandPath, params) => {
+    const call = { params, positionals: shop };
+    const got = await judged(commandPath, call, { policy: GRAND_OK, agentGrant: grantOf() });
+    expect(got).toMatchObject({ verdict: 'deny', code: 'AGENT_OPT_IN_MISSING' });
   });
 });

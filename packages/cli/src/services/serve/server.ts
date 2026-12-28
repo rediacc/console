@@ -48,6 +48,7 @@ import {
 } from '../core/request-context.js';
 import { traceProxyRequest } from '../executor/proxy-trace.js';
 import { actsOnAccount } from '../policy/account-effect.js';
+import { destinationOf } from '../policy/target.js';
 import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
 import { aiSealedRelayMiddleware } from './ai-sealed-relay.js';
 import { watchApproval } from './approval-watch.js';
@@ -247,6 +248,7 @@ export function createServeApp(deps: ServeDeps): Hono {
           ),
           machine: machineName,
           subject: clusterSubjectOf(entry, request.positionals),
+          ...destinationOf(entry.pathKey, request.params),
           onAccount: actsOnAccount(entry.pathKey, request.params),
         },
         requestConfig

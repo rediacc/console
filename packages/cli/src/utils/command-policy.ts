@@ -57,7 +57,7 @@ import { activeSliceStore, openActiveRemote } from '../services/executor/proxy-s
 import { actsOnAccount } from '../services/policy/account-effect.js';
 import { DecisionError, enforce } from '../services/policy/enforce.js';
 import { readEnvOverrides } from '../services/policy/overrides-env.js';
-import { resolveTarget, type TargetRef } from '../services/policy/target.js';
+import { destinationOf, resolveTarget, type TargetRef } from '../services/policy/target.js';
 import { ERROR_CODES } from '../types/errors.js';
 import type { RemoteConfig } from '../types/index.js';
 import { isAgentEnvironment } from './agent-guard.js';
@@ -568,6 +568,8 @@ function targetOf(entry: ContractCommand, actionCommand: Command): TargetRef {
   return {
     ...(ref ? { ref } : {}),
     ...(machine ? { machine } : {}),
+    // Read from the command line itself: a contract that does not know the option yet would answer that there is none.
+    ...destinationOf(entry.pathKey, actionCommand.opts()),
     ...(subject ? { subject } : {}),
     ...(datastore ? { datastore } : {}),
     ...clusterOpOf(entry, params, positionals),
