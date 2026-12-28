@@ -53,7 +53,7 @@ import { z } from 'zod';
 import { APPROVAL_TTL_MS, type ApprovalState } from '../ai/approvals.js';
 import { type AiForms, FORM_ANSWERED } from '../ai/form-ledger.js';
 import { checkAskForm } from '../ai/form-tool.js';
-import { NO_CONVERSATION_FACTS } from '../ai/guards/pipeline.js';
+import { type GuardCall, NO_CONVERSATION_FACTS } from '../ai/guards/pipeline.js';
 import { stateDigest } from '../ai/guards/state.js';
 import { judgeApproval, recordApproval, recordRefusal } from './ai-approval.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
@@ -265,37 +265,38 @@ interface SubmitContext {
  * own `held` step (GR25), so the token records it as a chat card's does. A command that changes
  * nothing, or a read that throws, leaves none.
  */
-async function targetStateOf(
+async function approvedTargetOf(
   sc: SubmitContext,
   toolCallId: string,
   masked: AiApprovalCommand,
   judged: Extract<Awaited<ReturnType<typeof judgeApproval>>, { entry: unknown }>
-): Promise<ApprovalState | undefined> {
+): Promise<PlannedCommand['approved']> {
   let state: ApprovalState | undefined;
-  try {
-    await stateDigest.held?.({
-      toolCallId,
-      command: masked,
-      entry: judged.entry,
-      target: judged.target,
-      // The state guard reads no risk; the judged flags already decided the step-up.
-      risk: 'caution',
-      principal: sc.principal,
-      config: currentRunConfig(sc.config),
-      facts: {
-        ...NO_CONVERSATION_FACTS,
-        approvalState: {
-          held: (_id, held) => {
-            state = held;
-          },
-          approved: () => undefined,
+  const call: GuardCall = {
+    toolCallId,
+    command: masked,
+    entry: judged.entry,
+    target: judged.target,
+    // The state guard reads no risk; the judged flags already decided the step-up.
+    risk: 'caution',
+    principal: sc.principal,
+    config: currentRunConfig(sc.config),
+    facts: {
+      ...NO_CONVERSATION_FACTS,
+      approvalState: {
+        held: (_id, held) => {
+          state = held;
         },
+        approved: () => undefined,
       },
-    });
+    },
+  };
+  try {
+    await stateDigest.held?.(call);
   } catch {
     // The token records no state, as a chat card's does when its read throws.
   }
-  return state;
+  return state && { call, state };
 }
 
 /** One approved command: its grant (bound to the masked argv, audited) and the handle of each secret. */
@@ -309,13 +310,13 @@ async function approve(
   const { principal, body } = sc;
   const toolCallId = formSubCallId(body.toolCallId, index);
   const stepUpMethod = (body.stepUpMethod[index] ?? null) as StepUpMethod | null;
-  const state = await targetStateOf(sc, toolCallId, masked, judged);
+  const approved = await approvedTargetOf(sc, toolCallId, masked, judged);
   const approvalToken = sc.ai.approvals.issue(
     principal,
     body.conversationId,
     toolCallId,
     masked,
-    state
+    approved?.state
   );
   const answer = {
     conversationId: body.conversationId,
@@ -342,7 +343,12 @@ async function approve(
       value
     ),
   }));
-  return { masked, secrets, proof: { sealed: sc.sealed, approved: isStepUpMethod(stepUpMethod) } };
+  return {
+    masked,
+    secrets,
+    ...(approved ? { approved } : {}),
+    proof: { sealed: sc.sealed, approved: isStepUpMethod(stepUpMethod) },
+  };
 }
 
 /** Why a field has no place in the command: a hidden option, or a secret the command does not take. */

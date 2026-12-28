@@ -27,7 +27,7 @@ import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resol
 import { flattenRepositories } from '../../config/flat-repositories.js';
 import { isKnownFork } from '../../config/grand-tag.js';
 import type { ApprovalState } from '../approvals.js';
-import { changesState } from './ledger.js';
+import { changesState, createdRefOf, normalisedRef } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
 
 /** The code of a call whose target changed since its approval was asked; nothing ran. */
@@ -112,6 +112,45 @@ const UNREADABLE = 'unreadable';
 /** The approval state of a target, as the token records it. */
 export function approvalStateOf(state: TargetState): ApprovalState {
   return { digest: stateDigestOf(state), said: told(state) };
+}
+
+/** The machine or repository a command that ran to its end has made; null for one that makes neither. */
+function madeBy(
+  call: Pick<GuardCall, 'entry' | 'command'>
+): { kind: 'machine' | 'repo'; ref: string } | null {
+  const ref = createdRefOf(call);
+  if (ref === null) return null;
+  if (call.entry.pathKey.startsWith('machine ')) return { kind: 'machine', ref };
+  const makesRepo = call.entry.createsGrand !== undefined || call.entry.pathKey === 'repo fork';
+  return makesRepo ? { kind: 'repo', ref } : null;
+}
+
+/** The state of a target before it was made. */
+function beforeMade(state: TargetState): TargetState {
+  if (state.kind === 'machine') return { ...state, exists: false };
+  return { ...state, exists: false, guid: null, kind: 'none', machine: null };
+}
+
+/**
+ * The state an approved call is to be compared with after `made`, an earlier command of the same submitted form, ran to
+ * its end: a form that adds a machine and then sets it up was approved when that machine did not exist. Null for every
+ * other move, which stops the call as before: a target `made` did not make, one that was there when the form was sent, or
+ * one that is not there now.
+ */
+export async function stateOnceMade(
+  made: Pick<GuardCall, 'entry' | 'command'>,
+  later: GuardCall,
+  approved: ApprovalState
+): Promise<ApprovalState | null> {
+  const thing = madeBy(made);
+  const state = thing && (await targetStateOf(later, UNKNOWN_RUN_STATE));
+  if (!thing || !state?.exists) return null;
+  const isMade =
+    thing.ref === normalisedRef(state.target) &&
+    (thing.kind === 'machine') === (state.kind === 'machine');
+  return isMade && stateDigestOf(beforeMade(state)) === approved.digest
+    ? approvalStateOf(state)
+    : null;
 }
 
 /**

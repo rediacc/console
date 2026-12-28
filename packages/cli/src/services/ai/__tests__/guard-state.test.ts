@@ -14,6 +14,7 @@
  * `ask_form` card) runs on its approval.
  */
 
+import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
@@ -25,14 +26,18 @@ import type { SessionPrincipal } from '../../serve/sessions.js';
 import { AiApprovalLedger, type ApprovalState } from '../approvals.js';
 import { autonomyHold } from '../autonomy.js';
 import { clearTurnLedgers } from '../guards/ledger.js';
-import type { AiConversationFacts } from '../guards/pipeline.js';
+import type { AiConversationFacts, GuardCall } from '../guards/pipeline.js';
 import { GUARD_MODULES } from '../guards/registry.js';
 import {
   AI_STATE_MOVED,
+  approvalStateOf,
   type RunState,
   stateDigest,
   stateDigestGuard,
   stateDigestOf,
+  stateOnceMade,
+  targetStateOf,
+  UNKNOWN_RUN_STATE,
 } from '../guards/state.js';
 import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
 
@@ -359,4 +364,78 @@ describe('the approval token records the state digest', () => {
     expect(ledger.takeGrant(OWNER, 'conv-1', UP_TRIAL)).toBe(false);
     expect(ledger.approvedState(OWNER, 'conv-1', UP_TRIAL)).toBeUndefined();
   });
+});
+
+describe('what an earlier command of the same form made', () => {
+  const entryOf = (pathKey: string) => getCommand(pathKey) as ContractCommand;
+  const command = (pathKey: string, positionals: Record<string, unknown>, params = {}) => ({
+    entry: entryOf(pathKey),
+    command: { pathKey, params, positionals },
+  });
+  const later = (config: RdcConfig, target: GuardCall['target']): GuardCall => ({
+    ...command('machine setup', { name: 'web1' }),
+    ...{ toolCallId: 'f1_form1', risk: 'caution', principal: OWNER, facts: FACTS },
+    ...{ config, target },
+  });
+  const withMachine = (name: string): RdcConfig => {
+    const config = configOf('m1');
+    const machines = { ...config.resources?.machines, [name]: { ip: '10.1.1.9', user: 'root' } };
+    return { ...config, resources: { ...config.resources, machines } } as RdcConfig;
+  };
+  const stateIn = async (config: RdcConfig, target: GuardCall['target']) => {
+    const state = await targetStateOf(later(config, target), UNKNOWN_RUN_STATE);
+    if (!state) throw new Error('no state');
+    return approvalStateOf(state);
+  };
+  const WEB1 = { machine: 'web1' } as GuardCall['target'];
+  const ADD = command('machine add', { name: 'web1' });
+
+  it('is expected: the machine was not there when the form was sent, and is there now', async () => {
+    const approved = await stateIn(configOf('m1'), WEB1);
+    const now = await stateOnceMade(ADD, later(withMachine('web1'), WEB1), approved);
+    expect(now).toEqual(await stateIn(withMachine('web1'), WEB1));
+  });
+
+  it.each([
+    ['another machine than the one it made', command('machine add', { name: 'web2' })],
+    ['a machine that a command makes nothing of', command('machine scan-keys', { name: 'web1' })],
+    ['a machine, when it made a repository of that name', command('repo create', { name: 'web1' })],
+  ])('is not %s', async (_what, made) => {
+    const approved = await stateIn(configOf('m1'), WEB1);
+    expect(await stateOnceMade(made, later(withMachine('web1'), WEB1), approved)).toBeNull();
+  });
+
+  it('is not a machine that is gone again, nor a target that was there before', async () => {
+    const approved = await stateIn(configOf('m1'), WEB1);
+    expect(await stateOnceMade(ADD, later(configOf('m1'), WEB1), approved)).toBeNull();
+    const there = await stateIn(withMachine('web1'), WEB1);
+    expect(await stateOnceMade(ADD, later(withMachine('web1'), WEB1), there)).toBeNull();
+  });
+
+  it('moves only the grant that recorded the state before', async () => {
+    const {
+      ledger,
+      command: waiting,
+      approved,
+    } = await grantOf(await stateIn(configOf('m1'), WEB1));
+    const now = await stateIn(withMachine('web1'), WEB1);
+    const seen = { digest: 'another', said: 'another' };
+    ledger.expectState(OWNER, 'conv-1', waiting, { seen, now });
+    ledger.expectState(OWNER, 'conv-2', waiting, { seen: approved, now });
+    ledger.takeGrant(OWNER, 'conv-1', waiting);
+    expect(ledger.approvedState(OWNER, 'conv-1', waiting)).toEqual(approved);
+  });
+
+  /** A waiting grant for the setup of web1 that recorded `approved`. */
+  async function grantOf(approved: ApprovalState) {
+    const ledger = new AiApprovalLedger();
+    const { command: waiting } = later(configOf('m1'), WEB1);
+    const approvalToken = ledger.issue(OWNER, 'conv-1', 'f1_form1', waiting, approved);
+    await ledger.submit({
+      ...{ principal: OWNER, conversationId: 'conv-1', toolCallId: 'f1_form1', approvalToken },
+      ...{ decision: 'approve', command: waiting, stepUpMethod: null },
+      ...{ destructive: false, grand: false },
+    });
+    return { ledger, command: waiting, approved };
+  }
 });

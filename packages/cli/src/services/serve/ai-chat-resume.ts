@@ -39,6 +39,7 @@ import type { ModelMessage, ToolSet } from 'ai';
 import type { AiApprovals } from '../ai/approvals.js';
 import { formAsksOf } from '../ai/form-blueprints.js';
 import type { AiForms } from '../ai/form-ledger.js';
+import { stateOnceMade } from '../ai/guards/state.js';
 import { modelOutputOf } from '../ai/tool-results.js';
 import {
   type AiToolResult,
@@ -58,6 +59,7 @@ import { createSessionRedactor, scrubSecrets } from './ai-redactor.js';
 import { entriesOfForm, secretAnswers } from './form-install.js';
 import type { PlannedCommand } from './form-plan.js';
 import type { SessionPrincipal } from './sessions.js';
+import { currentRunConfig } from './sliced-config.js';
 
 /** The code of a resumed call whose approval grant is gone, so nothing ran. */
 export const AI_APPROVAL_SPENT = 'AI_APPROVAL_SPENT';
@@ -219,6 +221,8 @@ export interface FormResumeHost {
   emit: (event: AiEvent) => void;
   /** Told the form whose answer the resume runs, so the stored reply keeps it (never its token). */
   onAnswered?: (asked: AiAskedForm) => void;
+  /** One command of the form ran to its end: what it made is expected by the ones after it. */
+  onRan?: (ran: PlannedCommand, after: readonly PlannedCommand[]) => Promise<void>;
   /** Told which commands of the form did not succeed, by index, so that the next form gets their values back. */
   onSettled?: (toolCallId: string, open: number[]) => void;
   abortSignal?: AbortSignal;
@@ -438,6 +442,7 @@ async function runAnswered(
       if (host.abortSignal?.aborted) stopped ??= 'not run, since the turn was stopped';
       const run = await runInTurn(host, toolCallId, index, planned, stopped);
       if (!planned.skipped && !isDone(run)) stopped ??= stoppedBy(planned, run);
+      if (isDone(run)) await host.onRan?.(planned, plan.slice(index + 1));
       runs.push(run);
     }
   } finally {
@@ -496,12 +501,38 @@ export async function runFormResume(
 }
 
 /**
+ * What a command of a form made is no surprise to the ones after it: they were approved together, when it was not there yet.
+ * Read right after the command, so that whatever moves later still stops them.
+ */
+async function expectMade(
+  approvals: Pick<AiApprovals, 'expectState'>,
+  { session, conversationId }: ChatToolHost,
+  { masked }: PlannedCommand,
+  after: readonly PlannedCommand[]
+): Promise<void> {
+  const entry = masked && getCommand(masked.pathKey);
+  if (!masked || !entry) return;
+  const { principal } = session.handle;
+  const config = currentRunConfig(session.handle.config);
+  for (const later of after) {
+    if (!later.approved || !later.masked) continue;
+    const { call, state: seen } = later.approved;
+    const now = await stateOnceMade({ entry, command: masked }, { ...call, config }, seen);
+    if (now) approvals.expectState?.(principal, conversationId, later.masked, { seen, now });
+  }
+}
+
+/**
  * The form card's part of one chat turn: whether it offers `ask_form` (a page answers the card, on
  * the caller's own config only), the token issuer of a card it shows, and the resume of an answered
  * form through the turn's own tool host.
  */
 export function formTurnOf(
-  ledgers: { forms: AiForms; answers: AiFormAnswers; approvals: Pick<AiApprovals, 'revokeGrant'> },
+  ledgers: {
+    forms: AiForms;
+    answers: AiFormAnswers;
+    approvals: Pick<AiApprovals, 'revokeGrant' | 'expectState'>;
+  },
   streamed: boolean,
   host: ChatToolHost,
   io: Pick<FormResumeHost, 'emit' | 'onAnswered' | 'onSettled' | 'abortSignal'>
@@ -517,6 +548,7 @@ export function formTurnOf(
     answers,
     run: (spec, input, call, options) => runFormCommand(host, spec, input, call, options),
     revokeGrant: (command) => approvals.revokeGrant(principal, conversationId, command),
+    onRan: (ran, after) => expectMade(approvals, host, ran, after),
     ...io,
   };
   const issueForm: FormIssuer = ({ toolCallId, form }) =>

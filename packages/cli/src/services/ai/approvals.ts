@@ -152,6 +152,16 @@ export interface AiApprovals {
     conversationId: string,
     command: AiApprovalCommand
   ): ApprovalState | undefined;
+  /**
+   * The state a waiting grant is compared with, once an earlier command of the same approval made its target
+   * (guards/state.ts `stateOnceMade`): `now` in place of `seen`, and nothing when the grant recorded another state.
+   */
+  expectState?(
+    principal: SessionPrincipal,
+    conversationId: string,
+    command: AiApprovalCommand,
+    change: { seen: ApprovalState; now: ApprovalState }
+  ): void;
 }
 
 export class AiApprovalLedger implements AiApprovals {
@@ -339,6 +349,16 @@ export class AiApprovalLedger implements AiApprovals {
     const spent = this.spentStates.get(key);
     this.spentStates.delete(key);
     return spent?.state;
+  }
+
+  expectState(
+    principal: SessionPrincipal,
+    conversationId: string,
+    command: AiApprovalCommand,
+    { seen, now }: { seen: ApprovalState; now: ApprovalState }
+  ): void {
+    const grant = this.grants.get(this.grantKey(principal, conversationId, command));
+    if (grant?.state?.digest === seen.digest) grant.state = now;
   }
 
   revokeGrant(
