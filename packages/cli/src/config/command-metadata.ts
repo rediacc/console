@@ -464,7 +464,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       repoArg: 'ref',
       requiredArgs: ['ref'],
       descriptionOverride:
-        'Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). It takes seconds at any repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). CROSS-MACHINE: fork locally first, then use repo_push to transfer fork to target machine, then backup_restore to start it there.',
+        'Create a near-instant fork of a repository with a NEW GUID and its own network (fully independent copy). It takes seconds at any repo size. Fork shares the parent name with a different tag (name:tag model, like Docker images). Online forking supported (parent can stay running). Fork gets new auto-route domain. After fork, deploy with repo_up. Fork-of-fork allowed (same base name, different tag). ANOTHER MACHINE: set `to` to the machine (and `up` to start it). This one call makes the fork, sends it, starts it there as a copy and answers with its address; it is recorded as <app>-<machine>:<tag>. All data of the app, stored passwords included, goes to that machine. Never use repo_push and backup_restore for this.',
       excludeOptions: ['debug', 'skip-router-restart'],
     },
   },
@@ -492,7 +492,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       timeout: 'write',
       repoArg: 'ref',
       descriptionOverride:
-        'Push a repository backup to storage or directly to another machine. WARNING: machine-to-machine push copies with the SAME GUID (backup/migration). To create an independent fork on another machine, use repo_fork first, then push the fork. A pushed copy is a backup artifact: boot it with backup_restore, not with push',
+        'Push a repository backup to storage or directly to another machine. WARNING: machine-to-machine push copies with the SAME GUID (backup/migration). For a fork on another machine use repo_fork with `to`. A pushed copy is a backup artifact: backup_restore boots it as an app of its own, not as a fork',
       requiredArgs: ['ref'],
       excludeOptions: ['debug', 'skip-router-restart'],
     },
