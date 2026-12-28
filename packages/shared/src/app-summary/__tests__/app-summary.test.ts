@@ -14,7 +14,7 @@ const FACTS: AppSummaryFacts = {
     name: 'ghcr.io/maker/notes',
     version: '2.1.0',
     digest: `sha256:${'a'.repeat(64)}`,
-    origin: { link: 'same_owner', needsOwnYes: true },
+    origin: { link: 'same_owner' },
     project: {
       ...{ repository: 'maker/notes', stars: 4000, createdAt: '2020-01-02' },
       website: 'https://notes.example/',
@@ -26,6 +26,7 @@ const FACTS: AppSummaryFacts = {
     ...{ commit: 'c'.repeat(40), isOtherVersion: false },
   },
   ...{ leftOut: [], secretNames: ['DB_PASSWORD'], needsSettings: [], testedAt: '2026-12-28' },
+  ...{ otherPrograms: [], machineId: 'f'.repeat(64) },
   ...{ machine: 'prod-1', repository: 'notes', address: 'notes.example.com', webPort: 8080 },
   ...{ audience: 'signed_in', memoryGb: 2, diskGb: 10 },
   ...{ keptFolders: ['/data'], helpers: ['postgresql'], otherPorts: ['22000/tcp'] },
@@ -43,20 +44,19 @@ const keysOf = (change: Partial<AppSummaryFacts> = {}) => linesOf(change).map(({
 describe('what a person has to learn', () => {
   it.each<[string, Partial<AppSummaryFacts>]>([
     ['image.notChecked', {}],
-    ['image.unknown', { image: imageOf({ origin: { why: 'fork', needsOwnYes: true } }) }],
-    ['image.why.fork', { image: imageOf({ origin: { why: 'fork', needsOwnYes: true } }) }],
-    [
-      'image.why.only_named',
-      { image: imageOf({ origin: { why: 'only_named', needsOwnYes: true } }) },
-    ],
+    ['image.unknown', { image: imageOf({ origin: { why: 'fork' } }) }],
+    ['image.why.fork', { image: imageOf({ origin: { why: 'fork' } }) }],
+    ['image.why.only_named', { image: imageOf({ origin: { why: 'only_named' } }) }],
     ['image.newerVersion', { image: projectOf({ newerVersion: '3.0.0' }) }],
     ['image.young', { image: projectOf({ createdAt: '2026-11-30' }) }],
     ['image.fewStars', { image: projectOf({ stars: 3 }) }],
     ['image.otherPlace', { image: imageOf({ otherPlace: 'maker/notes' }) }],
     ['image.searchCut', { isSearchComplete: false }],
     ['image.moreProjects', { hasMoreProjects: true }],
-    ['source.why.privileged', { sample: { state: 'refused', why: ['privileged'] } }],
-    ['source.why.unknown_option', { sample: { state: 'refused', why: ['unknown_option'] } }],
+    ['source.unclear', { sample: { state: 'unclear', why: ['privileged'] } }],
+    ['source.why.privileged', { sample: { state: 'unclear', why: ['privileged'] } }],
+    ['source.unavailable', { sample: { state: 'unavailable' } }],
+    ['notGiven.other_program', { leftOut: ['other_program'], otherPrograms: ['quay.io/a/b'] }],
     ['source.other_image', { sample: { state: 'other_image' } }],
     ['source.needsSettings', { needsSettings: ['API_KEY'] }],
     ['notGiven.command', { leftOut: ['command'] }],
@@ -76,11 +76,25 @@ describe('what a person has to learn', () => {
     expect(keys).not.toContain('afterwards.testIsNoProof');
   });
 
+  it.each(['no_source', 'other_source', 'not_named', 'only_named', 'fork'] as const)(
+    'says why no project is tied to the image, also beside a checked publisher: %s',
+    (why) => {
+      for (const mark of [undefined, 'docker_verified' as const]) {
+        const image = imageOf({ name: 'maker/notes', origin: { ...(mark ? { mark } : {}), why } });
+        expect(keysOf({ image })).toContain(`image.why.${why}`);
+      }
+    }
+  );
+
   it('asks no own yes for an official image alone', () => {
-    const origin = { mark: 'docker_official', why: 'no_source', needsOwnYes: false } as const;
-    expect(keysOf({ image: imageOf({ origin }) })).not.toContain('image.notChecked');
-    expect(summaryOf({ ...FACTS, image: imageOf({ origin }) }).ticks).toEqual([]);
+    const image = imageOf({
+      ...{ name: 'notes', origin: { mark: 'docker_official', why: 'no_source' } },
+    });
+    expect(keysOf({ image })).not.toContain('image.notChecked');
+    expect(summaryOf({ ...FACTS, image }).ticks).toEqual([]);
     expect(summaryOf(FACTS).ticks).toEqual(['image']);
+    const verified = imageOf({ name: 'maker/notes', origin: { mark: 'docker_verified' } });
+    expect(summaryOf({ ...FACTS, image: verified }).ticks).toEqual(['image']);
   });
 });
 
@@ -98,6 +112,20 @@ describe('a fact without its form', () => {
     ['sample.file', { sample: { ...FACTS.sample, file: 'a/../b.yml' } }],
     ['app', { app: 'Notes: checked by us!' }],
     ['image.name', { image: imageOf({ name: said }) }],
+    ['app', { app: 'Notes is checked by us' }],
+    ['app', { app: 'Safe by Rediacc' }],
+    ['app', { app: 'N\u043etes' }],
+    ['app', { app: '\u3164' }],
+    ['app', { app: 'Notes\u200b' }],
+    ['image.name', { image: imageOf({ name: 'quay.io/maker/notes' }) }],
+    ['image.name', { image: imageOf({ name: 'maker/notes:1' }) }],
+    ['image.origin', { image: imageOf({ origin: { mark: 'docker_official' } }) }],
+    ['machineId', { machineId: 'prod-1' }],
+    ['otherPorts', { otherPorts: ['99999/tcp'] }],
+    ['otherPorts', { otherPorts: ['80/tcp', '80/tcp'] }],
+    ['keptFolders', { keptFolders: [`/${'a'.repeat(300)}`] }],
+    ['sample.why', { sample: { state: 'unclear', why: ['text', 'text'] } }],
+    ['leftOut', { leftOut: ['user', 'user'] }],
     ['image.version', { image: imageOf({ version: '1 (safe)' }) }],
     ['image.project.website', { image: projectOf({ website: 'https://user@a.example/' }) }],
     ['image.project.website', { image: projectOf({ website: 'javascript:alert(1)' }) }],
@@ -131,10 +159,7 @@ describe('the mark', () => {
   it.each<[string, Partial<AppSummaryFacts>]>([
     ['the name of the app', { app: 'Other' }],
     ['the end of the digest', { image: imageOf({ digest: `sha256:${'a'.repeat(63)}b` }) }],
-    [
-      'the reason of a missing link',
-      { image: imageOf({ origin: { why: 'not_named', needsOwnYes: true } }) },
-    ],
+    ['the reason of a missing link', { image: imageOf({ origin: { why: 'not_named' } }) }],
     ['the website', { image: projectOf({ website: 'https://other.example/' }) }],
     [
       'the end of the commit',
@@ -142,6 +167,7 @@ describe('the mark', () => {
     ],
     ['the eleventh name', { secretNames: Array.from({ length: 11 }, (_, at) => `S${at}`) }],
     ['the machine', { machine: 'prod-2' }],
+    ['the machine behind the same name', { machineId: 'e'.repeat(64) }],
     ['the day of the test', { testedAt: null }],
   ])('changes with %s', async (_what, change) => {
     const secretNames = Array.from({ length: 10 }, (_, at) => `S${at}`);

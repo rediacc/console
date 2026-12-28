@@ -68,14 +68,18 @@ function doubts({ stars, createdAt }: { stars: number; createdAt: string }, toda
 
 /** Where the setup comes from. */
 function sourceLines({ sample, needsSettings }: AppSummaryFacts): SummaryLine[] {
-  if (sample.state === 'refused') {
-    return [line('source.refused'), ...sample.why.map((why) => line(`source.why.${why}`))];
+  if (sample.state === 'unclear') {
+    return [
+      line('source.unclear', undefined, 'warn'),
+      ...sample.why.map((why) => line(`source.why.${why}`)),
+    ];
   }
   if (sample.state !== 'read') return [line(`source.${sample.state}`)];
-  const { repository, file, commit, isOtherVersion } = sample;
+  const { repository, file, commit, isOtherVersion, version } = sample;
   return [
     line('source.file', { repository, commit: commit.slice(0, 10) }),
     ...named('source.fileName', [file]),
+    ...(version ? [line('source.fileVersion', { version })] : []),
     ...(isOtherVersion ? [line('source.otherVersion', undefined, 'warn')] : []),
     line('source.ownSetup'),
     ...named('source.needsSettings', needsSettings, 'warn'),
@@ -83,9 +87,14 @@ function sourceLines({ sample, needsSettings }: AppSummaryFacts): SummaryLine[] 
 }
 
 /** What the file wanted and does not get, with the plain word that the app may miss it. */
-function notGivenLines({ leftOut, missingDatabase }: AppSummaryFacts): SummaryLine[] {
+function notGivenLines({
+  leftOut,
+  missingDatabase,
+  otherPrograms,
+}: AppSummaryFacts): SummaryLine[] {
   const lines = [
-    ...leftOut.map((what) => line(`notGiven.${what}`)),
+    ...leftOut.filter((what) => what !== 'other_program').map((what) => line(`notGiven.${what}`)),
+    ...named('notGiven.other_program', otherPrograms),
     ...(missingDatabase ? [line(`notGiven.database.${missingDatabase}`)] : []),
   ];
   return lines.length === 0 ? [] : [...lines, line('notGiven.mayNotWork', undefined, 'warn')];
@@ -102,25 +111,24 @@ function projectLines({ image: { project }, today }: AppSummaryFacts): SummaryLi
   ];
 }
 
-/** What is known of the origin, each as a fact. */
+/** What is known of the origin, each as a fact. A missing link has its reason, whatever mark stands beside it. */
 const originLines = ({ image: { origin } }: AppSummaryFacts): SummaryLine[] => {
   const { mark, link, why } = origin;
-  if (!mark && !link) {
-    const isTold = why === 'fork' || why === 'only_named';
-    return [
-      line('image.unknown', undefined, 'warn'),
-      ...(isTold ? [line(`image.why.${why}`, undefined, 'warn')] : []),
-    ];
-  }
+  const isOfficial = mark === 'docker_official';
   return [
+    ...(mark || link ? [] : [line('image.unknown', undefined, 'warn')]),
     ...(mark ? [line(`image.mark.${mark}`)] : []),
     ...(link ? [line(`image.link.${link}`)] : []),
+    ...(why && !link && !isOfficial ? [line(`image.why.${why}`, undefined, 'warn')] : []),
   ];
 };
+/** Everybody but Docker's own official images needs the person's own yes; that is judged here and never told from outside. */
+const needsOwnYes = ({ image }: AppSummaryFacts): boolean =>
+  image.origin.mark !== 'docker_official';
 
 /** The image, its origin, and the plain sentence that nobody has checked it. */
 function imageLines(facts: AppSummaryFacts): SummaryLine[] {
-  const { name, version = '', digest, origin, otherPlace } = facts.image;
+  const { name, version = '', digest, otherPlace } = facts.image;
   return [
     line(version === '' ? 'image.name' : 'image.nameAndVersion', { name, version }),
     line(name.startsWith('ghcr.io/') ? 'image.at.github' : 'image.at.docker'),
@@ -130,7 +138,7 @@ function imageLines(facts: AppSummaryFacts): SummaryLine[] {
     ...(otherPlace ? [line('image.otherPlace', { name: otherPlace })] : []),
     ...(facts.isSearchComplete ? [] : [line('image.searchCut', undefined, 'warn')]),
     ...(facts.hasMoreProjects ? [line('image.moreProjects')] : []),
-    ...(origin.needsOwnYes ? [line('image.notChecked', undefined, 'warn')] : []),
+    ...(needsOwnYes(facts) ? [line('image.notChecked', undefined, 'warn')] : []),
   ];
 }
 
@@ -197,7 +205,7 @@ export function summaryOf(given: AppSummaryFacts): AppSummary {
   return {
     parts: parts.filter(({ lines }) => lines.length > 0),
     ticks: [
-      ...(facts.image.origin.needsOwnYes ? (['image'] as const) : []),
+      ...(needsOwnYes(facts) ? (['image'] as const) : []),
       ...(facts.licence === 'none' ? [] : (['licence'] as const)),
     ],
   };

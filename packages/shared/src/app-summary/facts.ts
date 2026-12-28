@@ -3,42 +3,68 @@
  * it would speak in our voice: what does not fit makes the whole summary fail and is never repaired.
  */
 import { z } from 'zod';
+import { parseImageRef } from '../app-lookup/index.js';
 
 const plain = (pattern: RegExp) => z.string().regex(pattern);
-const names = (pattern: RegExp) => z.array(plain(pattern)).max(200).readonly();
+const names = (pattern: RegExp) =>
+  z
+    .array(plain(pattern).max(200))
+    .max(200)
+    .refine((all) => new Set(all).size === all.length)
+    .readonly();
 const repository = plain(/^[A-Za-z0-9_.-]{1,100}\/[A-Za-z0-9_.-]{1,100}$/);
 const imageName = plain(/^[a-z0-9][a-z0-9._/-]{0,199}$/);
+/** An image in one of the two registries that the search reads, without version and digest. */
+const foundImage = imageName.refine((name) => {
+  const image = parseImageRef(name);
+  return image !== undefined && image.tag === undefined;
+});
 const version = plain(/^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$/);
 const settingName = /^[A-Za-z_][A-Za-z0-9_]{0,99}$/;
 const slug = plain(/^[a-z0-9][a-z0-9._-]{0,62}$/i);
 
+/** What a maker's file wanted, was understood, and is not given to the app. */
 export const SAMPLE_LEFT_OUT = [
-  ...['command', 'device', 'extra_rights', 'host_folder', 'host_time', 'network', 'other_file'],
-  ...['other_program', 'port', 'secret_file', 'settings', 'special_volume', 'system_folder'],
-  ...['unknown_setting', 'user'],
+  ...(['command', 'host_folder', 'host_time', 'other_program'] as const),
+  ...(['settings', 'system_folder', 'user'] as const),
 ] as const;
-export type SampleLeftOut =
-  | ('command' | 'device' | 'extra_rights' | 'host_folder' | 'host_time' | 'network')
-  | ('other_file' | 'other_program' | 'port' | 'secret_file' | 'settings' | 'special_volume')
-  | ('system_folder' | 'unknown_setting' | 'user');
+export type SampleLeftOut = (typeof SAMPLE_LEFT_OUT)[number];
+/** Why a maker's file was not used: what in it is not understood, or is more than any app gets. */
+export const SAMPLE_UNCLEAR = [
+  ...(['command_line', 'device', 'docker_socket', 'extra_rights', 'host_folder'] as const),
+  ...(['host_network', 'image_name', 'network', 'other_file', 'port', 'privileged'] as const),
+  ...(['several_programs', 'text', 'unknown_setting', 'volume'] as const),
+] as const;
+export type SampleUnclear = (typeof SAMPLE_UNCLEAR)[number];
+
+/** Each word once. */
+const wordsOf = <T extends string>(words: readonly [T, ...T[]]) =>
+  z
+    .array(z.enum(words))
+    .max(words.length)
+    .refine((all) => new Set(all).size === all.length)
+    .readonly();
+/** At most four plain words in one script, none of them our own name: it stands beside our words. */
+const APP_NAME =
+  /^(?=.{1,40}$)(?!.*rediacc)[A-Za-z0-9\u00c0-\u024f][\w\u00c0-\u024f.+-]*(?: [A-Za-z0-9\u00c0-\u024f][\w\u00c0-\u024f.+-]*){0,3}$/i;
+const port = (text: string) => Number(text.split('/')[0]) <= 65_535;
 
 const website = z
   .url({ protocol: /^https$/ })
   .max(200)
   .refine((text) => new URL(text).username === '' && new URL(text).password === '');
 
-export const appSummaryFacts = z.strictObject({
-  /** The name the person gave or the search found: letters, digits and a few signs of names. */
-  app: plain(/^[\p{L}\p{N}][\p{L}\p{N} ._+-]{0,59}$/u),
+const facts = z.strictObject({
+  /** The name the person gave, or the last name of the image where that one has no such form. */
+  app: plain(APP_NAME),
   image: z.strictObject({
-    name: imageName,
+    name: foundImage,
     version: version.optional(),
     digest: plain(/^sha256:[a-f0-9]{64}$/),
     origin: z.strictObject({
       mark: z.enum(['docker_official', 'docker_verified']).optional(),
       link: z.enum(['same_owner', 'both_directions']).optional(),
       why: z.enum(['no_source', 'other_source', 'not_named', 'only_named', 'fork']).optional(),
-      needsOwnYes: z.boolean(),
     }),
     project: z
       .strictObject({
@@ -50,7 +76,7 @@ export const appSummaryFacts = z.strictObject({
         newerVersion: version.optional(),
       })
       .optional(),
-    otherPlace: imageName.optional(),
+    otherPlace: foundImage.optional(),
   }),
   isSearchComplete: z.boolean(),
   hasMoreProjects: z.boolean(),
@@ -62,21 +88,15 @@ export const appSummaryFacts = z.strictObject({
       file: plain(/^(?!.*\.\.)[\w./-]{1,120}$/),
       commit: plain(/^[a-f0-9]{40}$/),
       isOtherVersion: z.boolean(),
+      /** The version that the file itself names. */
+      version: version.optional(),
     }),
-    z.strictObject({
-      state: z.literal('refused'),
-      why: z
-        .array(
-          z.enum(['docker_socket', 'host_folder', 'host_network', 'privileged', 'unknown_option'])
-        )
-        .min(1)
-        .readonly(),
-    }),
-    z.strictObject({ state: z.enum(['other_image', 'unclear_program', 'none']) }),
+    z.strictObject({ state: z.literal('unclear'), why: wordsOf(SAMPLE_UNCLEAR) }),
+    z.strictObject({ state: z.enum(['other_image', 'none', 'unavailable']) }),
   ]),
-  leftOut: z
-    .array(z.enum(SAMPLE_LEFT_OUT as unknown as [SampleLeftOut, ...SampleLeftOut[]]))
-    .readonly(),
+  leftOut: wordsOf(SAMPLE_LEFT_OUT),
+  /** Images beside the app that it does not get. */
+  otherPrograms: names(/^[a-z0-9][a-z0-9._/:-]{0,199}$/),
   secretNames: names(settingName),
   /** Settings of the maker's file that have no value there. */
   needsSettings: names(settingName),
@@ -85,6 +105,8 @@ export const appSummaryFacts = z.strictObject({
   /** The day of the test start; null when none ran, and then nothing is said about one. */
   testedAt: z.iso.date().nullable(),
   machine: slug,
+  /** The machine itself: a name can be given to another one. It is in the mark and not on the page. */
+  machineId: plain(/^[a-f0-9]{64}$/),
   repository: slug,
   address: plain(/^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$/).optional(),
   audience: z.enum(['nobody', 'signed_in']),
@@ -96,10 +118,16 @@ export const appSummaryFacts = z.strictObject({
     .array(z.enum(['postgresql', 'mariadb', 'redis']))
     .max(3)
     .readonly(),
-  otherPorts: names(/^[1-9]\d{0,4}\/(?:tcp|udp)$/),
+  otherPorts: names(/^[1-9]\d{0,4}\/(?:tcp|udp)$/).refine((all) => all.every(port)),
   licence: z.enum(['none', 'terms', 'paid', 'unknown']),
   hasOpenSetupPage: z.boolean(),
 });
+
+/** Docker keeps the official images under names without an account, and no other image is one. */
+export const appSummaryFacts = facts.refine(
+  ({ image }) => image.origin.mark !== 'docker_official' || !/\//.test(image.name),
+  { path: ['image', 'origin'] }
+);
 
 export interface AppSummaryFacts extends z.infer<typeof appSummaryFacts> {}
 
