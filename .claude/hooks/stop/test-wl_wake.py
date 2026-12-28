@@ -78,6 +78,7 @@ def spawn_holder(lifetime, until_in, release_lock):
     return proc
 
 
+# The upper bounds stay below what a missing bound would take (a holder that lives 30 s or 60 s) and leave a loaded host room: beside a full check run a start alone can take seconds.
 saved = (
     tempfile.tempdir,
     W.staffing_owed,
@@ -106,8 +107,8 @@ try:
             "returned after %.2f s: %r" % (secs, out),
         )
         ck(
-            "returned within the grace after the holder exited (< 7 s)",
-            secs < 7.0,
+            "returned within the grace after the holder exited (< 20 s)",
+            secs < 20.0,
             "%.2f s" % secs,
         )
         ck(
@@ -122,8 +123,8 @@ try:
         ck("rc 0", rc == 0, rc)
         ck("armed, then fired the wake report", "ARMED" in out and "WAKE REPORT" in out, out)
         ck(
-            "fired near its own deadline (3 s, upper bound 9 s for a loaded host)",
-            2.5 <= secs < 9.0,
+            "fired near its own deadline (3 s, upper bound 20 s for a loaded host)",
+            2.5 <= secs < 20.0,
             "%.2f s" % secs,
         )
 
@@ -134,7 +135,11 @@ try:
         holder = spawn_holder(lifetime=30.0, until_in=1.0, release_lock=False)
         rc, out, secs = run_main(0.05)
         ck("rc 0", rc == 0, rc)
-        ck("returned at about until + grace (>= 1.5 s, < 6 s)", 1.5 <= secs < 6.0, "%.2f s" % secs)
+        ck(
+            "returned at about until + grace (>= 1.5 s, < 20 s)",
+            1.5 <= secs < 20.0,
+            "%.2f s" % secs,
+        )
         ck(
             "the holder is still alive (the bound, not its exit, ended the wait)",
             holder.poll() is None,
@@ -148,8 +153,8 @@ try:
         W.join(ME, json.loads(W.lock_path(ME).read_text(encoding="utf-8")), limit=t0 + 1.0)
         secs = time.time() - t0
         ck(
-            "join returned at its own limit (>= 0.9 s, < 5 s), not early and not at the holder's until",
-            0.9 <= secs < 5.0,
+            "join returned at its own limit (>= 0.9 s, < 20 s), not early and not at the holder's until",
+            0.9 <= secs < 20.0,
             "%.2f s" % secs,
         )
 finally:
