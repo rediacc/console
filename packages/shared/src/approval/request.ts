@@ -39,6 +39,7 @@ import type { SealedApproval } from '../config-crypto/exec-transport.js';
 import { handoffPollVerifier } from '../config-crypto/handoff.js';
 import { parseRef } from '../ref/index.js';
 import { backupDeleteSlotReadable, isBackupDeletePath } from './backup-delete.js';
+import { BackupDeleteFactsSchema } from './backup-facts.js';
 import { isKeyChangePath, keyChangeSlotReadable } from './key-change.js';
 
 const encoder = new TextEncoder();
@@ -364,6 +365,8 @@ export const ActionRequestViewSchema = z.object({
    * and recomputes `hashedStepDigest` before it signs. Null for a row stored before the step was kept.
    */
   step: DigestStepSchema.nullable(),
+  /** What a delete of hosted backups would remove, from the server's own database; null for every other request. */
+  facts: BackupDeleteFactsSchema.nullable().optional(),
   matchCode: z.string(),
   createdAt: z.string(),
   expiresAt: z.string(),

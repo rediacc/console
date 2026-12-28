@@ -23,7 +23,7 @@ export const BACKUP_DELETE_APPROVAL_REQUIRED = 'BACKUP_DELETE_APPROVAL_REQUIRED'
 /** The refusal of a receipt that does not admit the request it came with; its details carry the `reason`. */
 export const BACKUP_DELETE_APPROVAL_REFUSED = 'BACKUP_DELETE_APPROVAL_REFUSED';
 
-const RETENTION_KNOBS = [
+export const RETENTION_KNOBS = [
   'keepLast',
   'keepHourly',
   'keepDaily',
