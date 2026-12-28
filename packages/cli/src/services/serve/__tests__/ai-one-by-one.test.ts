@@ -2,6 +2,8 @@
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { simulateReadableStream } from 'ai';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AiToolResult } from '../../ai/tools.js';
+import type { Fenced } from '../../ai/untrusted.js';
 import type { PreparedCommand } from '../command-dispatch.js';
 import { OneByOne } from '../one-by-one.js';
 import { CONFIG, conversation, says } from './form-conversation.js';
@@ -114,7 +116,7 @@ describe('a change behind one that has not run', () => {
 });
 
 const A = { step: {}, pathKey: 'a' };
-const ok = { status: 'ok', exitCode: 0, output: '' } as const;
+const ok: AiToolResult = { status: 'ok', exitCode: 0, output: '' as Fenced };
 
 it('hands on what each work answers and throws', async () => {
   const line = new OneByOne();
