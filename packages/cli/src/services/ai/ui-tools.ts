@@ -45,7 +45,7 @@ import { type AiEvent, AiPresentCardSchema } from '@rediacc/shared/cli-contract/
 import { type StopCondition, type ToolSet, tool } from 'ai';
 import { z } from 'zod';
 import { formAsksOf } from './form-blueprints.js';
-import { type EmptiedField, isFormShown } from './form-tool.js';
+import { type EmptiedField, isFormShown, type KeptValues, withKept } from './form-tool.js';
 import {
   SUGGEST_DESCRIPTION,
   SuggestInputSchema,
@@ -303,7 +303,8 @@ function formEventOf(
   if (!issueForm || !isFormShown(part.output)) return null;
   const parsed = AskFormInputSchema.safeParse(part.input);
   if (!parsed.success) return null;
-  const form = withoutEmptied(parsed.data, part.output);
+  const { kept = [] } = part.output as { kept?: KeptValues[] };
+  const form = withKept(withoutEmptied(parsed.data, part.output), kept);
   return {
     type: 'form',
     toolCallId: part.toolCallId,

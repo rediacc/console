@@ -18,6 +18,11 @@
  *   - A name no config holds needs no naming when the command creates a repo (`createsGrand`, such as
  *     `backup restore --as <new>`): nobody could have named it. Any other command on such a name still
  *     does, since `backup repair` and its like reach the backups of a repo the config lost.
+ *   - The same holds for a command that makes a machine, a cluster or a datastore (`MAKES_RESOURCE`): which existing one is
+ *     meant is no question for a new one. A name that the config holds is asked for as always.
+ *   - A form that the user sent says what they mean: a target they typed or changed there is named like an answer on a
+ *     card, and one that the assistant had filled in is named for the commands of that form alone. The host tells it from
+ *     the submit it received (`AiConversationFacts.submittedFor`), never from the model.
  *   - A ref a dispatched call of this turn created (the turn ledger, ledger.ts) counts as named, so
  *     work on a fork the conversation made draws no question.
  *
@@ -32,7 +37,7 @@ import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/flat-repositories.js';
 import { deleteWithCopiesStop } from './delete-with-copies.js';
-import { normalisedRef, turnLedgerOf } from './ledger.js';
+import { MAKES_RESOURCE, normalisedRef, turnLedgerOf } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
 import { wordsOf } from './said-words.js';
 
@@ -134,7 +139,7 @@ function questionsOf(
   const asked = `The assistant asked to run "rdc ${pathKey}" on ${target}`;
   const why = ambiguous
     ? `${asked}, and the words so far match several ${pluralOf(kind)}.`
-    : `${asked}, which this conversation has not named.`;
+    : `${asked}, and it is not clear that this one is meant.`;
   const listed = candidateList(shown, more).replace('The candidates in this config', 'Candidates');
   const question = `${why} Which ${kind} is meant? ${listed}`.slice(0, CARD_QUESTION_MAX);
   const ordered = pool.includes(target) ? [target, ...pool.filter((n) => n !== target)] : pool;
@@ -252,11 +257,16 @@ function otherTargetOf(call: GuardCall): { name: string; kind: string; all: stri
 function provenanceCheck(call: GuardCall): GuardStop | null {
   const { facts } = call;
   if (facts.turnId === null || call.risk === 'safe') return null;
-  const words = [...facts.userTexts.map(wordsOf), ...facts.answers];
+  const words = [
+    ...facts.userTexts.map(wordsOf),
+    ...facts.answers,
+    ...(facts.submittedFor?.(call.toolCallId) ?? []),
+  ];
   const repo = call.target.repo?.name;
   if (repo !== undefined) return repoStop(call, repo, words);
   const other = otherTargetOf(call);
   if (other === null) return null;
+  if (MAKES_RESOURCE.has(call.entry.pathKey) && !other.all.includes(other.name)) return null;
   const named = namedBy(words, () => undefined);
   if (named.names.has(other.name)) return null;
   const created = turnLedgerOf(call)?.created ?? new Set<string>();

@@ -457,6 +457,8 @@ export function registerAiRoutes(
       {
         emit,
         onAnswered: (asked) => reply.answeredForm(asked),
+        onSettled: (toolCallId, open) =>
+          heard.leaveOpen(session.handle.principal.orgId, body.conversationId, toolCallId, open),
         abortSignal: io.signal,
       }
     );
@@ -634,7 +636,7 @@ export function registerAiRoutes(
 
   const tasks = registerTaskRoutes(app, { deps, helpers, refusal, prepare: prepareTask });
   registerApprovalRoutes(app, { deps, helpers, ai, admit, refusal, tasks });
-  registerFormRoute(app, { deps, helpers, ai, forms, answers, admit, refusal });
+  registerFormRoute(app, { deps, helpers, ai, forms, answers, heard, admit, refusal });
 
   registerProfileRoutes(app, {
     helpers,

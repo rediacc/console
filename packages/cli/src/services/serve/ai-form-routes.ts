@@ -61,9 +61,11 @@ import { judgeApproval, recordApproval, recordRefusal } from './ai-approval.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { filledCommandOf } from './ai-chat-resume.js';
 import { chatRedactorOf, NO_GRANT_OVERRIDES } from './ai-chat-tools.js';
+import { heardFormOf, isEmpty, kept } from './ai-form-heard.js';
 import type { SessionRedactor } from './ai-redactor.js';
 import { AI_FIELD_NOT_ATTESTED } from './ai-request-schemas.js';
 import type { AiRouteDeps, ApprovalRequest } from './ai-route-types.js';
+import type { HeardConversations } from './ai-routes-heard.js';
 import { formSecretsOf } from './ai-sealed-relay.js';
 import type { ServeDeps } from './deps.js';
 import { commandToRun, entriesOfForm, installRefusal } from './form-install.js';
@@ -174,17 +176,6 @@ export class AiFormAnswers {
 }
 
 // ─── Submit ──────────────────────────────────────────────────────────────────
-
-const isEmpty = (value: unknown): boolean =>
-  value === undefined ||
-  value === null ||
-  value === '' ||
-  (Array.isArray(value) && value.length === 0);
-
-/** A bag without its empty values and without the fields `drop` names. */
-function kept<V>(bag: Record<string, V>, drop: (field: string) => boolean): Record<string, V> {
-  return Object.fromEntries(Object.entries(bag).filter(([k, v]) => !isEmpty(v) && !drop(k)));
-}
 
 /** The command as submitted, with each secret field holding the mask when the user filled it. */
 function maskedCommandOf(
@@ -473,6 +464,7 @@ export interface FormRouteContext {
   ai: AiRouteDeps;
   forms: AiForms;
   answers: AiFormAnswers;
+  heard: Pick<HeardConversations, 'hearForm'>;
   admit: <T>(
     c: Context,
     schema: z.ZodType<T>
@@ -576,7 +568,7 @@ function openedSubmit(
 }
 
 export function registerFormRoute(app: Hono, ctx: FormRouteContext): void {
-  const { deps, helpers, ai, forms, answers, admit, refusal: refuse } = ctx;
+  const { deps, helpers, ai, forms, answers, heard, admit, refusal: refuse } = ctx;
 
   async function submit(c: Context): Promise<Response> {
     const { principal, body, config } = await admit(c, FormRequestSchema);
@@ -599,6 +591,7 @@ export function registerFormRoute(app: Hono, ctx: FormRouteContext): void {
       redactor,
     };
     const plan = cancelled ? [] : await planForm(sc, asked);
+    if (!cancelled) heard.hearForm(principal.orgId, body.conversationId, heardFormOf(body, asked));
     answers.put(principal, body.conversationId, body.toolCallId, {
       asked,
       record: formAnswerRecord(

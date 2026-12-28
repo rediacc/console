@@ -15,6 +15,7 @@
  */
 
 import { type AiQuestion, AiQuestionsSchema } from '@rediacc/shared/ai/question';
+import { CLI_CONTRACT } from '@rediacc/shared/cli-contract';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
@@ -23,7 +24,7 @@ import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { clearAskedDeletes } from '../guards/delete-with-copies.js';
-import { clearTurnLedgers } from '../guards/ledger.js';
+import { clearTurnLedgers, MAKES_RESOURCE } from '../guards/ledger.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { AI_TARGET_AMBIGUOUS, AI_TARGET_NOT_NAMED, provenanceGuard } from '../guards/provenance.js';
 import { GUARD_MODULES } from '../guards/registry.js';
@@ -132,6 +133,71 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+describe('a command that makes something', () => {
+  const machine = (name: string) => ({ name, ip: '10.9.9.9', user: 'root' });
+
+  it('never asks which existing one is meant, for a name that no config holds', async () => {
+    const { runs, run } = recorder();
+    const ctx = contextOf(run, said(['add a new server please']));
+    await runAiTool(ctx, spec('machine_add'), machine('linode-interim'), nextCall());
+    expect(runs).toHaveLength(1);
+    // The config holds it now, and it can be worked on in the same turn without a question.
+    const config = configOf(WORLD);
+    const machines = {
+      ...config.resources?.machines,
+      'linode-interim': { ip: '10.9.9.9', user: 'root' },
+    };
+    const after = { ...config, resources: { ...config.resources, machines } } as RdcConfig;
+    const then = contextOf(run, said(['add a new server please']), after);
+    await runAiTool(then, spec('machine_setup'), { name: 'linode-interim' }, nextCall());
+    expect(runs).toHaveLength(2);
+  });
+
+  it('asks as always for a name that the config holds', async () => {
+    const { runs, run } = recorder();
+    const ctx = contextOf(run, said(['add a new server please']));
+    const answer = await runAiTool(ctx, spec('machine_add'), machine('m1'), nextCall());
+    expect(answer).toMatchObject({ status: 'refused', code: AI_TARGET_NOT_NAMED });
+    expect(runs).toHaveLength(0);
+  });
+
+  it('is on the list, for every such command that this check could stop', () => {
+    const makes = CLI_CONTRACT.commands.filter(
+      ({ domain, path, severity, createsGrand }) =>
+        ['machine', 'cluster', 'datastore'].includes(domain) &&
+        path.length === 2 &&
+        /^(?:add|create|import|init|new|provision|register)$/.test(path.at(-1) ?? '') &&
+        severity !== 'safe' &&
+        !createsGrand
+    );
+    expect(new Set(makes.map(({ pathKey }) => pathKey))).toEqual(new Set(MAKES_RESOURCE.keys()));
+    for (const { pathKey, positionals } of makes) {
+      expect(positionals.map(({ name }) => name)).toContain(MAKES_RESOURCE.get(pathKey));
+    }
+  });
+});
+
+describe('a form that the user sent', () => {
+  const form = (names: Record<string, string[]>): AiConversationFacts => ({
+    ...said(['set up a server']),
+    submittedFor: (toolCallId) => names[toolCallId] ?? [],
+  });
+
+  it('names its targets for its own commands and for no other call', async () => {
+    const { runs, run } = recorder();
+    const ctx = contextOf(run, form({ f1_form0: ['m1'] }));
+    await runAiTool(ctx, spec('machine_setup'), { name: 'm1' }, { toolCallId: 'f1_form0' });
+    expect(runs).toHaveLength(1);
+    const other = await runAiTool(ctx, spec('machine_setup'), { name: 'm1' }, nextCall());
+    expect(other).toMatchObject({ code: AI_TARGET_NOT_NAMED });
+    const wrong = { toolCallId: 'f1_form0' };
+    expect(await runAiTool(ctx, spec('machine_setup'), { name: 'm2' }, wrong)).toMatchObject({
+      code: AI_TARGET_NOT_NAMED,
+    });
+    expect(runs).toHaveLength(1);
+  });
 });
 
 describe('named targets', () => {

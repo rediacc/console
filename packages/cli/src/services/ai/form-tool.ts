@@ -27,6 +27,7 @@
 
 import {
   AI_ASK_FORM_TOOL,
+  type AiFormValue,
   type AskFormInput,
   AskFormInputSchema,
   type FormCommandEntry,
@@ -80,8 +81,20 @@ const PERMIT_WITHHELD_OPTIONS: Readonly<Record<string, Readonly<Record<string, s
 /** What `ask_form` answers the model. */
 export type AskFormResult =
   | typeof FORM_SHOWN
-  | { status: 'form_shown'; permit: number[]; emptied?: EmptiedField[] }
+  | {
+      status: 'form_shown';
+      permit?: number[];
+      emptied?: EmptiedField[];
+      /** What the user had entered before for a command that did not succeed, by the index of the command. */
+      kept?: KeptValues[];
+    }
   | { status: 'refused'; code: typeof AI_FORM_REFUSED; problems: string[] };
+
+/** Values the user had entered themselves, for the fields that the model left empty. */
+export interface KeptValues {
+  command: number;
+  values: Record<string, AiFormValue>;
+}
 
 /** A prefilled target the form shows empty, by the index of its command. */
 export interface EmptiedField {
@@ -380,6 +393,33 @@ function unnamedTargets(
   });
 }
 
+/** What the user had entered for these commands in a form that did not succeed, for every field the model left empty. */
+function keptValues(
+  ctx: AiFormToolContext,
+  input: AskFormInput,
+  permit: ReadonlySet<string>
+): KeptValues[] {
+  const before = [...(ctx.facts?.unfinished ?? [])];
+  const kept = input.commands.flatMap(({ pathKey, values = {} }, command) => {
+    const at = before.findIndex((one) => one.pathKey === pathKey);
+    if (at === -1) return [];
+    const [one] = before.splice(at, 1);
+    const missing = Object.entries(one.values).filter(([field]) => values[field] === undefined);
+    return missing.length > 0 ? [{ command, values: Object.fromEntries(missing) }] : [];
+  });
+  // A value that the card itself would refuse stays out, and all with it: the form shows either way.
+  return contractProblems(ctx, withKept(input, kept), permit).length > 0 ? [] : kept;
+}
+
+/** The form with what the user had entered before. */
+export const withKept = (input: AskFormInput, kept: readonly KeptValues[]): AskFormInput => ({
+  ...input,
+  commands: input.commands.map((command, index) => {
+    const own = kept.find((one) => one.command === index);
+    return own ? { ...command, values: { ...command.values, ...own.values } } : command;
+  }),
+});
+
 /** Why the config or the policy refuses one command of a contract-clean form. */
 async function sessionProblems(
   ctx: AiFormToolContext,
@@ -476,13 +516,14 @@ export function buildFormTool(
           ...(opensForEverybody(input) ? [PUBLIC_IS_THEIRS] : []),
         ];
         if (problems.length > 0) return { status: 'refused', code: AI_FORM_REFUSED, problems };
+        const kept = keptValues(ctx, input, permit);
         const permits = askFormPermits(input, permit);
-        if (permits.length === 0) return FORM_SHOWN;
         const emptied = unnamedTargets(ctx, input, permits);
         return {
-          status: 'form_shown',
-          permit: permits,
+          ...FORM_SHOWN,
+          ...(permits.length > 0 ? { permit: permits } : {}),
           ...(emptied.length > 0 ? { emptied } : {}),
+          ...(kept.length > 0 ? { kept } : {}),
         };
       },
     }),

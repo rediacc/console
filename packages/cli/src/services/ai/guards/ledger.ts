@@ -131,24 +131,35 @@ export function repoOf(call: Pick<GuardCall, 'target'>): string | null {
   return name === undefined ? null : (normalisedRef(name) ?? name);
 }
 
-/** The ref a successful call created: the fork `repo fork` makes, or the repo a create names. */
+/**
+ * The commands that make a machine, a cluster or a datastore, by the positional that names it. A new repository is known by
+ * `createsGrand` of the contract. guard-provenance.test.ts compares this list with the contract.
+ */
+export const MAKES_RESOURCE: ReadonlyMap<string, string> = new Map([
+  ['machine add', 'name'],
+  ['machine provision', 'name'],
+  ['cluster create', 'cluster'],
+  ['datastore create', 'datastore'],
+]);
+
+const namedText = (value: unknown): string | null =>
+  typeof value === 'string' && value !== '' ? value : null;
+
+/** The fork that a `repo fork` makes. */
+function forkRefOf({ positionals, params }: GuardCall['command']): string | null {
+  const source = namedText(positionals.ref) ?? namedText(params.ref);
+  const tag = namedText(params.tag);
+  const family = source === null ? undefined : normalisedRef(source)?.split(':')[0];
+  return family === undefined || tag === null ? null : normalisedRef(`${family}:${tag}`);
+}
+
+/** The ref a successful call created: the fork `repo fork` makes, or what a command that makes something names. */
 export function createdRefOf(call: Pick<GuardCall, 'entry' | 'command'>): string | null {
   const { entry, command } = call;
-  const named = (value: unknown): string | null =>
-    typeof value === 'string' && value !== '' ? value : null;
-  if (entry.pathKey === 'repo fork') {
-    const source = named(command.positionals.ref) ?? named(command.params.ref);
-    const tag = named(command.params.tag);
-    if (source === null || tag === null) return null;
-    const family = normalisedRef(source)?.split(':')[0];
-    return family === undefined ? null : normalisedRef(`${family}:${tag}`);
-  }
-  const positional = entry.createsGrand?.namePositional;
-  if (positional) {
-    const name = named(command.positionals[positional]);
-    return name === null ? null : normalisedRef(name);
-  }
-  return null;
+  if (entry.pathKey === 'repo fork') return forkRefOf(command);
+  const positional = entry.createsGrand?.namePositional ?? MAKES_RESOURCE.get(entry.pathKey);
+  const name = positional === undefined ? null : namedText(command.positionals[positional]);
+  return name === null ? null : normalisedRef(name);
 }
 
 /**

@@ -16,6 +16,7 @@
  * hold to be approvable (GR9's typed confirmation) does that in its own slot.
  */
 
+import type { AiFormValue } from '@rediacc/shared/ai/form';
 import type { AiQuestion } from '@rediacc/shared/ai/question';
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand, AiApprovalRisk } from '@rediacc/shared/cli-contract/wire';
@@ -42,6 +43,12 @@ export const COMMAND_REJECTED = 'COMMAND_REJECTED';
 /** The code of a call refused because a guard slot threw: nothing ran. */
 export const GUARD_FAILED = 'GUARD_FAILED';
 
+/** One command of a form as the user sent it, without any secret. */
+export interface SubmittedCommand {
+  pathKey: string;
+  values: Readonly<Record<string, AiFormValue>>;
+}
+
 /**
  * The conversation facts later guards read (Design 4, 6, 8): what the user authored this
  * conversation, the turn, and the clock. Set by the chat host from stored texts, never from the
@@ -50,8 +57,15 @@ export const GUARD_FAILED = 'GUARD_FAILED';
 export interface AiConversationFacts {
   /** Texts the user typed or pasted into the composer, oldest first. */
   readonly userTexts: readonly string[];
-  /** Answers the user chose on question cards, oldest first. */
+  /** Answers the user chose on question cards, and the targets they typed into a form they sent, oldest first. */
   readonly answers: readonly string[];
+  /**
+   * The targets that stood in the form the user sent, for the one command of it that runs under `toolCallId`: also those
+   * that the assistant had filled in and the user left, since the card showed them and the user sent it.
+   */
+  readonly submittedFor?: (toolCallId: string) => readonly string[];
+  /** What the user had entered in the last form for commands of it that did not succeed; never a secret. */
+  readonly unfinished?: readonly SubmittedCommand[];
   /** The id of the user turn the call belongs to; null for a host with no turns. */
   readonly turnId: string | null;
   /**

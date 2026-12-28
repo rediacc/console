@@ -218,8 +218,17 @@ export interface FormResumeHost {
   emit: (event: AiEvent) => void;
   /** Told the form whose answer the resume runs, so the stored reply keeps it (never its token). */
   onAnswered?: (asked: AiAskedForm) => void;
+  /** Told which commands of the form did not succeed, by index, so that the next form gets their values back. */
+  onSettled?: (toolCallId: string, open: number[]) => void;
   abortSignal?: AbortSignal;
 }
+
+const isDone = (run: AiFormCommandRun | undefined): boolean =>
+  run?.outcome === 'ok' || run?.outcome === 'warnings';
+
+/** What the model reads beside a form of which something did not succeed. */
+const KEPT =
+  'What the user entered is kept. If they should try again, call ask_form with the same commands and leave out what they entered: it is filled in for them, all but a secret. Never ask them to type it again.';
 
 /** How a run ended, as the form's result names it. */
 function runOf(result: AiToolResult): AiFormCommandRun {
@@ -412,7 +421,15 @@ export async function runFormResume(
       ...layoutAsks(answered.asked, formAsksOf),
     };
     host.onAnswered?.({ toolCallId, form: answered.asked, layout });
-    output = formToolResult(answered.record, await runAnswered(host, toolCallId, answered.plan));
+    const runs = await runAnswered(host, toolCallId, answered.plan);
+    const open = answered.record.commands.flatMap(({ skipped }, index) =>
+      skipped || isDone(runs[index]) ? [] : [index]
+    );
+    host.onSettled?.(toolCallId, open);
+    output = {
+      ...formToolResult(answered.record, runs),
+      ...(answered.record.status === 'submitted' && open.length > 0 ? { note: KEPT } : {}),
+    };
   }
   const input = answered?.asked ?? {};
   return [
@@ -443,7 +460,7 @@ export function formTurnOf(
   ledgers: { forms: AiForms; answers: AiFormAnswers; approvals: Pick<AiApprovals, 'revokeGrant'> },
   streamed: boolean,
   host: ChatToolHost,
-  io: Pick<FormResumeHost, 'emit' | 'onAnswered' | 'abortSignal'>
+  io: Pick<FormResumeHost, 'emit' | 'onAnswered' | 'onSettled' | 'abortSignal'>
 ) {
   const { forms, answers, approvals } = ledgers;
   const { principal } = host.session.handle;
