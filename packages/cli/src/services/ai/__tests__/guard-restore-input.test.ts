@@ -13,7 +13,18 @@ const repo = (n: number) => ({
 const CONFIG = {
   resources: {
     machines: { m1: {}, m2: {} },
-    repositories: { nextcloud: repo(1), 'shop-restored': repo(2), shop: repo(3) },
+    repositories: {
+      nextcloud: repo(1),
+      'shop-restored': repo(2),
+      shop: repo(3),
+      bao: {
+        ...repo(4),
+        tags: {
+          latest: { repositoryGuid: guid(4) },
+          work: { repositoryGuid: guid(5), grandGuid: guid(4), parentGuid: guid(4) },
+        },
+      },
+    },
   },
 } as unknown as RdcConfig;
 const ID = '20261205T030000Z-ae65c04967f9b48e';
@@ -126,5 +137,22 @@ describe('a restore that can run', () => {
     expect(stop('unknown')).toBeNull();
     expect(stop('shop@m9')).toBeNull();
     expect(stop('*')).toBeNull();
+  });
+});
+
+describe('a fork that should run on another machine', () => {
+  it('names the one command for it, and never a new name for a restore', () => {
+    const answer = stop('bao:work@m2', { machine: 'm2', as: 'bao-restored', up: true });
+    expect(answer).toMatchObject({ verdict: 'refused', code: RESTORE_INPUT });
+    expect(offered(answer)).toEqual({ ref: 'bao:work', tag: 'work', to: 'm2', up: true });
+    expect(answer?.reason).toContain('repo_fork');
+    expect(answer?.reason).not.toContain('-restored');
+  });
+
+  it('control: an original, one backup of a day, single files, and the machine it is on stay a restore', () => {
+    expect(stop('bao@m1', { machine: 'm2', as: 'bao-two' })).toBeNull();
+    expect(stop('bao:work@m1', { machine: 'm2', as: 'bao-two', at: ID })).toBeNull();
+    expect(stop('bao:work@m1', { machine: 'm2', path: 'notes.txt' })).toBeNull();
+    expect(stop('bao:work@m1', { machine: 'm1', as: 'bao-two' })).toBeNull();
   });
 });

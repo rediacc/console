@@ -83,7 +83,8 @@ function namesOf(config: GuardCall['config']) {
       machineOfPlacement(record.placement, config.resources?.datastores ?? {}).machine ?? undefined
     );
   };
-  return { exists: (name: string) => keyOf(name) !== undefined, homeOf };
+  const isFork = (name: string) => repos[keyOf(name) ?? '']?.parentGuid !== undefined;
+  return { exists: (name: string) => keyOf(name) !== undefined, homeOf, isFork };
 }
 
 /** Null for a ref no config entry stands behind: the target check names that problem better. */
@@ -164,9 +165,33 @@ function correctedOf(
   return { input, why, overLive: target === name && exists(target) };
 }
 
+/**
+ * The refusal of a restore that is meant to run a fork on another machine, or null for any other. A restore makes a new
+ * original out of it, which the policy refuses the assistant, and the copies made for it stay behind; `repo fork --to` does it
+ * in one command and it stays a fork. One backup of a day (`at`) and single files are a restore, and go on.
+ */
+function forkElsewhereStop(call: Restore): GuardStop | null {
+  const { params } = call.command;
+  const { homeOf, isFork } = namesOf(call.config);
+  const artifact = artifactOf(call, homeOf);
+  const to = text(params.machine);
+  if (!artifact || to === undefined || !isFork(artifact.name)) return null;
+  const isRestore = artifact.snapshot ?? text(params.at) ?? text(params.path);
+  if (isRestore !== undefined || homeOf(artifact.name) === to) return null;
+  const tag = parsed(artifact.name)?.tag;
+  const input = { ref: artifact.name, tag, to, ...(params.up === true ? { up: true } : {}) };
+  return {
+    verdict: 'refused',
+    code: RESTORE_INPUT,
+    reason: `Nothing was restored: a restore makes a new original out of the fork ${artifact.name}. To have a copy on ${to} call repo_fork with \`to\`, and with \`up\` when it should run; it sends the copy itself, so no push comes before it. The input: ${JSON.stringify(input)}`,
+  };
+}
+
 /** The refusal of a restore whose input cannot run, or null for any other call and a restore that can. */
 export function restoreInputStop(call: Restore): GuardStop | null {
   if (call.entry.pathKey !== 'backup restore') return null;
+  const elsewhere = forkElsewhereStop(call);
+  if (elsewhere) return elsewhere;
   const corrected = correctedOf(call);
   if (!corrected || corrected.why.length === 0) return null;
   const ask = corrected.overLive ? ASK_TO_REPLACE : '';

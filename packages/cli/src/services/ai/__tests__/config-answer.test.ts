@@ -150,6 +150,8 @@ it('says that a removed machine keeps running, and which tool destroys one', () 
 it('says that a pushed copy is only a backup, and what makes it run there', () => {
   // The order for a copy that also runs on server-1 ended after the push, reported as done (W15b).
   const said = chatDescriptionOf({ name: 'repo_push', description: 'Push it.' });
-  expect(said).toMatch(/^Leaves only a backup .*backup_restore/);
+  expect(said).toMatch(/^Leaves only a backup .*nothing runs there.*repo_fork with `to` and `up`/);
+  // Named here, the restore made a new original of the copy, which the policy then refused.
+  expect(said).not.toContain('backup_restore');
   expect(said.endsWith(' Push it.')).toBe(true);
 });

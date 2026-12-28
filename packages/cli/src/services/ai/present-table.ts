@@ -118,6 +118,10 @@ export function presentedCard(input: unknown, held?: Held): Filled {
   return writtenTable(card, held?.results);
 }
 
+/** A copy of a record without one field. */
+const without = (record: object, field: string) =>
+  Object.fromEntries(Object.entries(record).filter(([key]) => key !== field));
+
 /** What the call answers: `card` is for the page, and the model reads the rest, which is nothing it could take for data. */
 interface Shown {
   shown: boolean;
@@ -137,10 +141,7 @@ export function presentTool(held?: Held): Tool<z.infer<typeof PresentInputSchema
         'problem' in made ? { shown: false, ...made } : { shown: true, ...made }
       );
     },
-    toModelOutput: ({ output: { card: _card, ...told } }) => ({
-      type: 'json',
-      value: { ...told },
-    }),
+    toModelOutput: ({ output }) => ({ type: 'json', value: without(output, 'card') }),
   });
 }
 
@@ -158,6 +159,5 @@ export function cardOfOutput(input: unknown, output: unknown): AiPresentCard | n
 export function askedCard(input: Record<string, unknown>): Record<string, unknown> {
   const { card } = input;
   if (typeof card !== 'object' || card === null || !Object.hasOwn(card, 'run')) return input;
-  const { run: _run, ...asked } = card as { run?: unknown };
-  return { ...input, card: asked };
+  return { ...input, card: without(card, 'run') };
 }

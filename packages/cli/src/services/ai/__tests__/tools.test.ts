@@ -293,6 +293,18 @@ describe('callTargetRef on a command that names its created repo by option or po
   });
 });
 
+it('callTargetRef names the other machine a fork goes to, so that a policy judges it too', () => {
+  const fork = getCommand('repo fork') as ContractCommand;
+  const refOf = (input: Record<string, unknown>) =>
+    callTargetRef(
+      fork,
+      requestOf(spec('repo_fork'), fork, { ref: 'shop', tag: 'try', ...input }),
+      'm1'
+    );
+  expect(refOf({ to: 'm2' })).toMatchObject({ ref: 'shop', machine: 'm1', destination: 'm2' });
+  expect(refOf({})).toMatchObject({ destination: null });
+});
+
 describe('callTargetRef on a command that acts on the account', () => {
   const onAccount = (pathKey: string, params: Record<string, unknown>) =>
     callTargetRef(getCommand(pathKey) as ContractCommand, { params, positionals: {} }, undefined)

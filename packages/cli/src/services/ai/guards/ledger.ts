@@ -145,12 +145,14 @@ export const MAKES_RESOURCE: ReadonlyMap<string, string> = new Map([
 const namedText = (value: unknown): string | null =>
   typeof value === 'string' && value !== '' ? value : null;
 
-/** The fork that a `repo fork` makes. */
+/** The fork that a `repo fork` makes; on another machine (`to`) it gets a family of its own (`elsewhereKey` of the command). */
 function forkRefOf({ positionals, params }: GuardCall['command']): string | null {
   const source = namedText(positionals.ref) ?? namedText(params.ref);
   const tag = namedText(params.tag);
+  const to = namedText(params.to);
   const family = source === null ? undefined : normalisedRef(source)?.split(':')[0];
-  return family === undefined || tag === null ? null : normalisedRef(`${family}:${tag}`);
+  if (family === undefined || tag === null) return null;
+  return normalisedRef(`${to === null ? family : `${family}-${to}`}:${tag}`);
 }
 
 /** The ref a successful call created: the fork `repo fork` makes, or what a command that makes something names. */

@@ -24,7 +24,7 @@ import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
 import { clearAskedDeletes } from '../guards/delete-with-copies.js';
-import { clearTurnLedgers, MAKES_RESOURCE } from '../guards/ledger.js';
+import { clearTurnLedgers, createdRefOf, MAKES_RESOURCE } from '../guards/ledger.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { AI_TARGET_AMBIGUOUS, AI_TARGET_NOT_NAMED, provenanceGuard } from '../guards/provenance.js';
 import { GUARD_MODULES } from '../guards/registry.js';
@@ -133,6 +133,16 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.restoreAllMocks();
+});
+
+it('a fork on another machine counts as made under the name that the command gives it', () => {
+  const made = (params: Record<string, unknown>) =>
+    createdRefOf({
+      entry: { pathKey: 'repo fork' },
+      command: { positionals: { ref: 'shop' }, params },
+    } as unknown as Parameters<typeof createdRefOf>[0]);
+  expect(made({ tag: 'try', to: 'm2' })).toBe('shop-m2:try');
+  expect(made({ tag: 'try' })).toBe('shop:try');
 });
 
 describe('a command that makes something', () => {
