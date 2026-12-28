@@ -78,11 +78,11 @@ For every box of this plan the failing test and its fix land in one commit; the 
   Depends on: none.
   Accept: `test -s agent/programs/small-model-ai/05-threat-model.md && grep -c '#[0-9a-f]\{8\}' agent/programs/small-model-ai/05-threat-model.md` rc 0
     (ticked) 2026-12-19T13:49:59Z by d778be9d: agent/programs/small-model-ai/05-threat-model.md written: eight actors, nine input classes (typed user text, tool output, docs and index, cards, model output, runner, catalog, hosted MCP route, provider seam) each with the writers and the guard boxes that stop what, nine residual risks, 74 box citations by label and signature, no trigger-level detail (private/ai-lab, L2a); test -s and grep -c '#[0-9a-f]\{8\}' print 54, rc 0; check_prose_style.py check rc 0.
-- [x] LP-bench [live] Deploy the branch's executor to the eu bench, then: a chat turn whose tool output carries a canary secret shows the model only the placeholder; a hosted MCP call of an X-class command answers the coded refusal; a form proposing an excluded command is refused before it shows; an unresolvable target on a state-changing call is refused before any card.
+- [ ] LP-bench [live] Deploy the branch's executor to the eu bench, then: a chat turn whose tool output carries a canary secret shows the model only the placeholder; a hosted MCP call of an X-class command answers the coded refusal; a form proposing an excluded command is refused before it shows; an unresolvable target on a state-changing call is refused before any card.
   Depends on: GR1, GR2, GR3, GR18, SC2, SC3, SC4.
   Accept: live-proof bench cli-bench
   Needs: bench-deploy
-    (ticked) 2026-12-07T03:37:00Z by d778be9d: tick-proven: live-proof lp-dd741de2d390 bench cli-bench rc=0 v=cli:f2d22e346b9f825e76b0b1607c325601aa3193f0
+  (corrected 2026-12-28) Opened again. The proof lp-dd741de2d390 of 2026-12-07 ran one reading of the plan alone, and not what this step names.
 
 ## Risks
 

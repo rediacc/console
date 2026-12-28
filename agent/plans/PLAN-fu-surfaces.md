@@ -65,14 +65,14 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] UXL1 [live] Bench crawl of the board, the cards and the popups for every role; a two-admin loosening held, then approved by the second admin.
   Depends on: UXV1.
   Owns: none. Accept: the crawl's per-role results and the held-then-approved loosening recorded in the tick evidence
-- [x] LP-bench [live] The bench account Worker serves the branch with the board and the maintenance-policy route.
+- [ ] LP-bench [live] The bench account Worker serves the branch with the board and the maintenance-policy route.
   Depends on: UXV1.
   Accept: live-proof bench account-smoke
-    (ticked) 2026-12-09T17:11:57Z by d778be9d: tick-proven: live-proof lp-d6be61cccf1c bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
-- [x] LP-hostinger [live] The built renet runs on hostinger with the exposure check present.
+  (corrected 2026-12-28) Opened again. The proof lp-d6be61cccf1c of 2026-12-09 ran two calls to the account server alone, and not what this step names.
+- [ ] LP-hostinger [live] The built renet runs on hostinger with the exposure check present.
   Depends on: UXV1.
   Accept: live-proof hostinger renet-live
-    (ticked) 2026-12-14T22:49:14Z by d778be9d: tick-proven: live-proof lp-113758b53892 hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
+  (corrected 2026-12-28) Opened again. The proof lp-113758b53892 of 2026-12-14 ran the state of a machine and the hash of the engine alone, and not what this step names.
 
 ## Risks
 

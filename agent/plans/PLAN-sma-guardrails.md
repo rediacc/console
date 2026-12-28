@@ -191,16 +191,16 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] GR23 [writer] Translations of the human-facing keys this plan adds (the `repo recovery` help in cli.json, the aiGuards namespace) into the 12 other locales per docs/i18n/CONVENTIONS.md, so nothing merges half-translated (R2, L1b); these strings are not tuning text (R7).
   Depends on: GR13, GR10, GR20.
   Accept: the retired i18n aggregate check && npm run check:ci-cli-contract-coverage` rc 0
-- [x] LP-bench [live] Deploy the branch's account Worker and executor to the eu bench, then in the bench chat in Skip mode, on a disposable original repo created for the run and removed after (never on a bench repo another check reads): ask to delete it and see the recovery-point refusal, the model's commit, the run without a card and the way back; ask to deprovision a machine and see the off-machine copy check and the typed confirmation; propose a `permit` command and run it after one tap; read a file through exec and see the refusal naming `repo cat`.
+- [ ] LP-bench [live] Deploy the branch's account Worker and executor to the eu bench, then in the bench chat in Skip mode, on a disposable original repo created for the run and removed after (never on a bench repo another check reads): ask to delete it and see the recovery-point refusal, the model's commit, the run without a card and the way back; ask to deprovision a machine and see the off-machine copy check and the typed confirmation; propose a `permit` command and run it after one tap; read a file through exec and see the refusal naming `repo cat`.
   Depends on: GR9, GR12, GR16, GR19, GR20, GR26.
   Accept: live-proof bench account-smoke
   Needs: bench-deploy
-    (ticked) 2026-12-09T20:11:29Z by d778be9d: tick-proven: live-proof lp-9f1e4f8cf9d7 bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
-- [x] LP-hostinger [live] Through `./rdc.sh --config eu-bench` on hostinger, on a disposable test repo: make a recovery point, run `rdc repo recovery list` and `prune` and see each removed point printed, and see `repo gc --apply` refuse while a live point exists.
+  (corrected 2026-12-28) Opened again. The proof lp-9f1e4f8cf9d7 of 2026-12-09 ran two calls to the account server alone, and not what this step names.
+- [ ] LP-hostinger [live] Through `./rdc.sh --config eu-bench` on hostinger, on a disposable test repo: make a recovery point, run `rdc repo recovery list` and `prune` and see each removed point printed, and see `repo gc --apply` refuse while a live point exists.
   Depends on: GR12, GR13.
   Accept: live-proof hostinger renet-live
   Needs: verified-vmcheck
-    (ticked) 2026-12-14T22:49:11Z by d778be9d: tick-proven: live-proof lp-0f4a9ff8e4b6 hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
+  (corrected 2026-12-28) Opened again. The proof lp-0f4a9ff8e4b6 of 2026-12-14 ran the state of a machine and the hash of the engine alone, and not what this step names.
 
 ## Risks
 

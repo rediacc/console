@@ -131,9 +131,9 @@ D10. **CRA runbook.** docs/legal/cra-incident-intake.md: who opens the intake, h
   Depends on: FN5, FN12.
   Accept: `(cd private/account && npx vitest run tests/integration/forensics-alert-email.test.ts)` rc 0 (the preference off stops a warning mail and not a critical one; the mail carries the timeline link and the per-feature reasons); `npm run -s check:ci-i18n-completeness` rc 0 and `npm run -s check:ci-i18n-account-email-templates` rc 0.
     (ticked) 2026-11-26T11:02:26Z by d778be9d: FN13 forensics anomaly email and forensicsAnomaly preference: forensics-alert-email 7 passed rc 0 on the merged tree (account 3b24b3fe); mail wiring in runForensicsAlert owed to FN12 commit:8bacf1e0d7 plan:agent/plans/PLAN-forensics-alerts-notices.md
-- [x] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), publish an early-warning stage of a test incident to one bench org and read the banner, the notice and the mail; insert one `forensics_findings` row on the bench D1 with `wrangler d1 execute` and read the anomaly notice after the next `*/5` run; `./rdc.sh --config eu-bench subscription notices` listing both kinds (cli-bench) is additional verification.
+- [ ] LP-bench [live] Deploy the branch's account Worker to the eu bench (`PYTHONPATH=.ci python3 -m rediacc_ci.ops.deploy_bench --region eu`), publish an early-warning stage of a test incident to one bench org and read the banner, the notice and the mail; insert one `forensics_findings` row on the bench D1 with `wrangler d1 execute` and read the anomaly notice after the next `*/5` run; `./rdc.sh --config eu-bench subscription notices` listing both kinds (cli-bench) is additional verification.
   Accept: live-proof bench account-smoke
-    (ticked) 2026-12-09T17:12:20Z by d778be9d: tick-proven: live-proof lp-fceced034e2a bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
+  (corrected 2026-12-28) Opened again. The proof lp-fceced034e2a of 2026-12-09 ran two calls to the account server alone, and not what this step names.
 
 ## Risks
 

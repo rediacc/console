@@ -154,12 +154,12 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: EC2, EC7, EC13, EC22.
   Local-route: deploy-bench -- the proxy and the account Worker are deployed to bench from this checkout
     (ticked) 2026-12-07T03:37:01Z by d778be9d: tick-proven: live-proof lp-3e6392cfcd05 bench proxy-ready rc=0 v=c0fae1c3-b04a-45ef-bbe3-e7dd26e952aa
-- [x] EC-L1 [live] After a VERIFIED `npm run vm:check -- --changed` on the same tree, the account receipt on the same deploy: the Usage card shows today's used and remaining time for a free org and "Unlimited" for a paid one, and the session-end line and the limit panel render for the free org.
+- [ ] EC-L1 [live] After a VERIFIED `npm run vm:check -- --changed` on the same tree, the account receipt on the same deploy: the Usage card shows today's used and remaining time for a free org and "Unlimited" for a paid one, and the session-end line and the limit panel render for the free org.
   Accept: live-proof bench account-smoke
   Needs: verified-vmcheck
   Depends on: EC15, EC16.
   Local-route: vm-check, deploy-bench -- the branch tree is proved on the fleet and deployed to bench from this checkout
-    (ticked) 2026-12-09T20:11:37Z by d778be9d: tick-proven: live-proof lp-fee9392b087b bench account-smoke rc=0 v=6b037e6c-eec3-4bfc-a4a0-b974b7fcd00b
+  (corrected 2026-12-28) Opened again. The proof lp-fee9392b087b of 2026-12-09 ran two calls to the account server alone, and not what this step names.
 
 ## Risks
 

@@ -48,6 +48,10 @@ RC_AFTER_RE = re.compile(
     r"[`'\"]?[\s,:;()=>-]{0,6}(?:rc|exit(?:ed)?(?:\s+code)?)\s*[=:]?\s*(\d+)\b",
     re.IGNORECASE,
 )
+# The checks that show a target is up and runs the right build, and nothing of what a single step promises.
+GENERAL_CHECKS = ("account-smoke", "cli-bench", "proxy-ready", "renet-live", "www-smoke")
+# The line under a box that somebody opened again, because its proof ran less than its text names.
+OPENED_AGAIN_RE = re.compile(r"^\s+\(corrected (\d{4}-\d{2}-\d{2})\) Opened again\b")
 LIVE_HALVES = ("live", "operator")
 SHOWN_PICKS = 4
 
@@ -207,6 +211,17 @@ def _cite(root, link):
 
 
 # ---- the plan text ------------------------------------------------------------------------
+
+
+def opened_again(text, line_index):
+    """The day on which the box at `line_index` was opened again, or "" when no line below it says so."""
+    for raw in text.splitlines()[line_index + 1 :]:
+        if not raw.strip() or not raw[:1].isspace() or re.match(r"^\s*[-*+]\s+\[", raw):
+            break
+        m = OPENED_AGAIN_RE.match(raw)
+        if m:
+            return m.group(1)
+    return ""
 
 
 def accept_text(text, line_index):
@@ -370,6 +385,19 @@ def judge_box(root, rel, text, line_index, sig, body, ctx):
     )
     newest = landed[0] if landed else None
 
+    again = opened_again(text, line_index)
+    ran = str((good[-1].get("check") or {}).get("id") or "") if good else ""
+    if again and ran in GENERAL_CHECKS:
+        # A general check closed such a box within two hours of its opening (PLAN-backup-restore-path L1, 2026-12-14).
+        res.reason = LIVE_UNVERIFIED
+        res.detail = (
+            "opened again on %s: %s shows that the target is up; tick it by hand with the run that its text names"
+            % (
+                again,
+                ran,
+            )
+        )
+        return res
     if good:
         open_code = [
             i

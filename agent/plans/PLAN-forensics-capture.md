@@ -118,9 +118,9 @@ D14. **Budget.** Basic and Standard cost at most 3% throughput on an iperf3 run 
   Depends on: FC1, FC2, FC3, FC4, FC5, FC6, FC7, FC8, FC9, FC10.
   Accept: `npm run vm:check -- --changed` VERIFIED receipt; `npm run check:ci-renet` rc 0.
     (ticked) 2026-12-24T19:33:43Z by d778be9d: npm run vm:check VERIFIED 2026-12-24T07:45Z, 291 steps, run vmc-12240659-aff04b, commit:b1e4d24044 on 1121-1; npm run check:ci-renet exit 0 in the full check of the same commit
-- [x] LP-hostinger [live] On hostinger, set one paid repo to Full, generate outbound traffic and a `.env` read inside it, and show the flow, DNS name, file open and a valid chain through `renet netaudit status` and the spool verifier.
+- [ ] LP-hostinger [live] On hostinger, set one paid repo to Full, generate outbound traffic and a `.env` read inside it, and show the flow, DNS name, file open and a valid chain through `renet netaudit status` and the spool verifier.
   Accept: live-proof hostinger renet-live machine=hostinger
-    (ticked) 2026-11-24T00:03:01Z by ace763dd: live-proof lp-bd3af689b84a VERIFIED rc=0 on hostinger at head commit d5c8422010, vm:check vmc-11232310-742652 VERIFIED (278 assertions, renet phase); PLAN-forensics-capture.md box f2169bfa proven live on hostinger
+  (corrected 2026-12-28) Opened again. The proof lp-bd3af689b84a of 2026-11-24 ran a general check alone, and not what this step names.
 - [x] LP-bench [live] Deploy the branch's account Worker to the eu bench and confirm the regenerated list-types contract serves machine status; `cli-bench` is the additional check.
   Accept: live-proof bench account-smoke
     (ticked) 2026-12-09T17:12:13Z by d778be9d: tick-proven: live-proof lp-d777748bb9ef bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d

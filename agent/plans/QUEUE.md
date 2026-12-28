@@ -379,9 +379,9 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
-- Plans done: 63 of 219.
-- Boxes done: 2945 of 3713 (79%).
-- Boxes open: 768.
+- Plans done: 57 of 219.
+- Boxes done: 2916 of 3713 (78%).
+- Boxes open: 797.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -446,7 +446,7 @@ Promoted, from the plan files:
 | 59 | PLAN-console-command-line.md | 15/16 | 1 open |
 | 60 | PLAN-console-ia.md | 10/10 | done |
 | 61 | PLAN-console-animations.md | 8/9 | 1 open |
-| 62 | PLAN-rmcp-policy-record.md | 24/26 | 2 open |
+| 62 | PLAN-rmcp-policy-record.md | 21/26 | 5 open |
 | 63 | PLAN-rmcp-decide.md | 8/9 | 1 open |
 | 64 | PLAN-rmcp-writeback.md | 16/17 | 1 open |
 | 65 | PLAN-rmcp-executor-hardening.md | 19/21 | 2 open |
@@ -461,12 +461,12 @@ Promoted, from the plan files:
 | 74 | PLAN-rmcp-orphan-recovery.md | 7/8 | 1 open |
 | 75 | PLAN-rmcp-remote-worker.md | 19/27 | 8 open |
 | 76 | PLAN-rmcp-docs.md | 20/20 | done |
-| 77 | PLAN-forensics-capture.md | 13/13 | done |
-| 78 | PLAN-forensics-shipping.md | 15/16 | 1 open |
-| 79 | PLAN-forensics-detection.md | 13/15 | 2 open |
-| 80 | PLAN-forensics-investigation.md | 17/17 | done |
-| 81 | PLAN-forensics-alerts-notices.md | 14/15 | 1 open |
-| 82 | PLAN-forensics-reports.md | 14/14 | done |
+| 77 | PLAN-forensics-capture.md | 12/13 | 1 open |
+| 78 | PLAN-forensics-shipping.md | 13/16 | 3 open |
+| 79 | PLAN-forensics-detection.md | 11/15 | 4 open |
+| 80 | PLAN-forensics-investigation.md | 15/17 | 2 open |
+| 81 | PLAN-forensics-alerts-notices.md | 13/15 | 2 open |
+| 82 | PLAN-forensics-reports.md | 13/14 | 1 open |
 | 83 | PLAN-forensics-docs-legal.md | 13/13 | done |
 | 84 | PLAN-unlimited-writers.md | 4/5 | 1 open |
 | 85 | PLAN-drain-throughput.md | 11/15 | 4 open |
@@ -498,7 +498,7 @@ Promoted, from the plan files:
 | 111 | PLAN-cloud-inventory.md | 21/30 | 9 open |
 | 112 | PLAN-preprod-simulation.md | 8/11 | 3 open |
 | 113 | PLAN-ciquick-gate-contract.md | 17/18 | 1 open |
-| 114 | PLAN-netaudit-cost.md | 8/11 | 3 open |
+| 114 | PLAN-netaudit-cost.md | 7/11 | 4 open |
 | 115 | PLAN-ui-defect-classes.md | 16/17 | 1 open |
 | 116 | PLAN-cli-vocabulary.md | 16/17 | 1 open |
 | 117 | PLAN-ai-composer.md | 7/7 | done |
@@ -508,9 +508,9 @@ Promoted, from the plan files:
 | 121 | PLAN-console-form-layout.md | 6/6 | done |
 | 122 | PLAN-console-run-timings.md | 6/6 | done |
 | 123 | PLAN-portal-shell.md | 8/8 | done |
-| 124 | PLAN-chat-sync-share.md | 7/7 | done |
+| 124 | PLAN-chat-sync-share.md | 6/7 | 1 open |
 | 125 | PLAN-canary-on-clusters.md | 8/10 | 2 open |
-| 126 | PLAN-ai-security-fixes-mobile.md | 56/61 | 5 open |
+| 126 | PLAN-ai-security-fixes-mobile.md | 55/61 | 6 open |
 | 127 | PLAN-config-unlock-security.md | 64/70 | 6 open |
 | 128 | PLAN-agent-tree-lifecycle.md | 7/7 | done |
 | 129 | PLAN-legal-wording-consistency.md | 10/10 | done |
@@ -535,7 +535,7 @@ Promoted, from the plan files:
 | 148 | PLAN-zot-manifest-list-commit.md | 9/9 | done |
 | 149 | PLAN-first-release-checks.md | 9/30 | 21 open |
 | 150 | PLAN-funnel-metrics.md | 9/9 | done |
-| 151 | PLAN-ai-ask-form.md | 9/9 | done |
+| 151 | PLAN-ai-ask-form.md | 8/9 | 1 open |
 | 152 | PLAN-config-modes.md | 29/34 | 5 open |
 | 153 | PLAN-org-security-levels.md | 48/55 | 7 open |
 | 154 | PLAN-config-change-awareness.md | 19/20 | 1 open |
@@ -554,13 +554,13 @@ Promoted, from the plan files:
 | 167 | PLAN-run-result-store.md | 8/8 | done |
 | 168 | PLAN-chat-surface.md | 13/15 | 2 open |
 | 169 | PLAN-sma-foundation.md | 11/12 | 1 open |
-| 170 | PLAN-sma-security-first.md | 10/10 | done |
-| 171 | PLAN-sma-guardrails.md | 13/26 | 13 open |
-| 172 | PLAN-sma-secrets.md | 6/11 | 5 open |
+| 170 | PLAN-sma-security-first.md | 9/10 | 1 open |
+| 171 | PLAN-sma-guardrails.md | 11/26 | 15 open |
+| 172 | PLAN-sma-secrets.md | 5/11 | 6 open |
 | 173 | PLAN-sma-command-knowledge.md | 13/22 | 9 open |
-| 174 | PLAN-sma-chat-loop.md | 9/20 | 11 open |
+| 174 | PLAN-sma-chat-loop.md | 8/20 | 12 open |
 | 175 | PLAN-sma-gpu-check.md | 3/13 | 10 open |
-| 176 | PLAN-sma-executor-cost.md | 10/24 | 14 open |
+| 176 | PLAN-sma-executor-cost.md | 9/24 | 15 open |
 | 177 | PLAN-sma-onprem-ai.md | 11/19 | 8 open |
 | 178 | PLAN-sma-byo-relay.md | 4/23 | 19 open |
 | 179 | PLAN-sma-content-translation.md | 10/20 | 10 open |
@@ -574,8 +574,8 @@ Promoted, from the plan files:
 | 187 | PLAN-fu-rehearsal.md | 5/16 | 11 open |
 | 188 | PLAN-fu-cluster-rehearsal.md | 2/5 | 3 open |
 | 189 | PLAN-fu-approvals.md | 3/11 | 8 open |
-| 190 | PLAN-fu-apply.md | 3/14 | 11 open |
-| 191 | PLAN-fu-surfaces.md | 2/14 | 12 open |
+| 190 | PLAN-fu-apply.md | 2/14 | 12 open |
+| 191 | PLAN-fu-surfaces.md | 0/14 | 14 open |
 | 192 | PLAN-fu-cluster-apply.md | 2/5 | 3 open |
 | 193 | PLAN-fu-docs-translation.md | 1/5 | 4 open |
 | 194 | PLAN-openbao-migration.md | 4/12 | 8 open |
@@ -583,9 +583,9 @@ Promoted, from the plan files:
 | 196 | PLAN-machine-access-approvals.md | 11/31 | 20 open |
 | 197 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 198 | PLAN-route-selftests-through-controls-lib.md | 5/5 | done |
-| 199 | PLAN-dora-incident-reporting.md | 16/32 | 16 open |
-| 200 | PLAN-post-quantum.md | 4/28 | 24 open |
-| 201 | PLAN-cli-approval-tap.md | 13/19 | 6 open |
+| 199 | PLAN-dora-incident-reporting.md | 15/32 | 17 open |
+| 200 | PLAN-post-quantum.md | 2/28 | 26 open |
+| 201 | PLAN-cli-approval-tap.md | 12/19 | 7 open |
 | 202 | PLAN-free-tier-org-binding.md | 8/16 | 8 open |
 | 203 | PLAN-account-deadline-jobs.md | 2/5 | 3 open |
 | 204 | PLAN-d1-recovery-readiness.md | 5/7 | 2 open |

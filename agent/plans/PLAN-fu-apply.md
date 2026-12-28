@@ -74,10 +74,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
   Depends on: FAV1.
   Accept: live-proof hostinger renet-live
     (ticked) 2026-12-14T22:49:22Z by d778be9d: tick-proven: live-proof lp-462147bcba1e hostinger renet-live rc=0 v=renet@sha256:25d963cac0ef76c7c7879a85520b30cf5516b2fcc46c4edd3d098ff78843b7b0
-- [x] LP-bench [live] The bench account Worker serves the branch: "Fix with AI" opens a fix turn with the case context.
+- [ ] LP-bench [live] The bench account Worker serves the branch: "Fix with AI" opens a fix turn with the case context.
   Depends on: FAV1.
   Accept: live-proof bench account-smoke
-    (ticked) 2026-12-09T17:12:00Z by d778be9d: tick-proven: live-proof lp-97878bdfa9bd bench account-smoke rc=0 v=a9957850-d4fb-4dcd-8da0-29c906d65c8d
+  (corrected 2026-12-28) Opened again. The proof lp-97878bdfa9bd of 2026-12-09 ran two calls to the account server alone, and not what this step names.
 
 ## Risks
 

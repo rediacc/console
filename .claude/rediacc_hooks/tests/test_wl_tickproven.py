@@ -9,6 +9,8 @@ import json
 import os
 import sys
 
+import pytest
+
 from rediacc_hooks.tests import wlfix
 
 PR = wlfix.import_wl("wl_planrec")
@@ -55,7 +57,7 @@ def land(wl, path, trailers, verified="Verified: `true` rc 0."):
     return wl.git("rev-parse", "HEAD").stdout.strip()
 
 
-def live_row(wl, plan, sig, head, status="VERIFIED", ident="lp-0000000001"):
+def live_row(wl, plan, sig, head, status="VERIFIED", ident="lp-0000000001", check="ready-check"):
     path = wl.proj / "agent" / "ledgers" / "live-proof.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     row = {
@@ -65,7 +67,7 @@ def live_row(wl, plan, sig, head, status="VERIFIED", ident="lp-0000000001"):
         "target": "bench",
         "head": head,
         "status": status,
-        "check": {"id": "ready-check", "rc": 0 if status == "VERIFIED" else 1},
+        "check": {"id": check, "rc": 0 if status == "VERIFIED" else 1},
         "deploy": {"version_id": "v1"},
     }
     with path.open("a", encoding="utf-8") as handle:
@@ -139,6 +141,27 @@ def test_verified_live_row_on_an_ancestor_ticks(wl):
     assert "TICKED  PLAN-lp.md#%s (live)" % sig in got.out, got.out
     assert "- [x] LP-bench" in text_of(wl, "PLAN-lp.md")
     assert "live-proof lp-0000000001 bench ready-check rc=0" in text_of(wl, "PLAN-lp.md")
+
+
+OPENED_AGAIN = "  (corrected 2026-12-28) Opened again. The proof read a health page alone.\n"
+
+
+@pytest.mark.parametrize(
+    ("line", "check", "ticks"),
+    [
+        (OPENED_AGAIN, "account-smoke", False),
+        (OPENED_AGAIN, "ready-check", True),
+        ("", "account-smoke", True),
+        ("  (corrected 2026-12-28) The path moved.\n", "account-smoke", True),
+    ],
+)
+def test_a_box_that_was_opened_again_is_not_closed_by_a_general_check(wl, line, check, ticks):
+    sigs = seed(wl, {"PLAN-lp.md": [LP_BOX % "ready" + line]})
+    sig = sigs["PLAN-lp.md"]["LP-bench"]
+    live_row(wl, "agent/plans/PLAN-lp.md", sig, head(wl), check=check)
+    got = wl.cli("--tick-proven", ME, "--write")
+    assert ("- [x] LP-bench" in text_of(wl, "PLAN-lp.md")) is ticks, got.out
+    assert ("opened again on 2026-12-28" in got.out) is not ticks, got.out
 
 
 def test_control_unverified_live_row_does_not_tick(wl):
