@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '92006bbf37a9a3aa';
+export const CLI_CONTRACT_VERSION = 'b215cdbbcaa0d213';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "92006bbf37a9a3aa",
+  "version": "b215cdbbcaa0d213",
   "languages": [
     "en"
   ],
@@ -24423,7 +24423,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.vault.enable.optionForce",
-          "label": "Replace differing local content with the server copy without confirmation"
+          "label": "Replace differing content on this computer with the config in your account without confirmation"
         },
         {
           "flags": "--upload-local",
@@ -24434,7 +24434,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.vault.enable.optionUploadLocal",
-          "label": "Upload this computer's config into a server copy that is still empty, without a question"
+          "label": "Upload this computer's config when the config in your account is still empty, without a question"
         },
         {
           "flags": "--reseal",

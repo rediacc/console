@@ -106,7 +106,7 @@ describe('REDIACC_NO_PROVISION holds the machine renet', () => {
     });
     expect(warnMock).toHaveBeenCalledTimes(1);
     const warned = String(warnMock.mock.calls[0]?.[0]);
-    expect(warned).toContain('REDIACC_NO_PROVISION=1 holds it');
+    expect(warned).toContain('REDIACC_NO_PROVISION=1 keeps it');
     expect(warned).toContain('rdc machine setup hostinger');
   });
 
@@ -163,7 +163,7 @@ describe('a development build holds the machine renet by default', () => {
     expect(confirmMock).not.toHaveBeenCalled();
     expect(got.uploaded).toBe(false);
     const warned = String(warnMock.mock.calls[0]?.[0]);
-    expect(warned).toContain('A development build does not replace it');
+    expect(warned).toContain('A development build does not update it');
     expect(warned).toContain('rdc machine setup hostinger');
   });
 

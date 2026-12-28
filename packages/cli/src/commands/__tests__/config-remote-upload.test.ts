@@ -197,7 +197,9 @@ describe('an empty server copy', () => {
     await enable();
 
     expect(mockAskConfirm).toHaveBeenCalledTimes(1);
-    expect(question()).toMatch(/server copy is empty.*1 machine/i);
+    expect(question()).toMatch(
+      /in your account is still empty.*1 machine.*Upload it to your account/
+    );
     expect(mockAskConfirm.mock.calls[0]?.[1], 'the default answer').toBe(true);
     const [sent, version] = mockAdapterInstance.push.mock.calls[0] as [RdcConfig, number];
     expect(version).toBe(4);
@@ -331,7 +333,7 @@ describe('a server copy that holds anything', () => {
   it.each(cases)('%s: the enable asks as it always did', async (_name, arrange, remote) => {
     arrange();
     await enable({}, remote);
-    expect(question()).toMatch(/will be replaced by the server copy/);
+    expect(question()).toMatch(/will be replaced by the config in your account/);
     expect(mockAskConfirm.mock.calls[0]?.[1]).toBe(false);
     expect(mockAdapterInstance.push).not.toHaveBeenCalled();
   });

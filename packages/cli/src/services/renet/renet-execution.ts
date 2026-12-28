@@ -138,15 +138,15 @@ function shortHash(hash: string | null): string {
 /** The last sentence of the drift warning: who may replace the remote renet, and how. */
 function driftRemedy(machineName: string, executor: boolean, held: RenetHold): string {
   if (executor) {
-    return `An executor never replaces it: run 'rdc machine setup ${machineName}' without --proxy to update it.`;
+    return `The web console never updates it. To update it, run on a computer with rdc, without --proxy: rdc machine setup ${machineName}`;
   }
   if (held === 'env') {
-    return `REDIACC_NO_PROVISION=1 holds it: run 'rdc machine setup ${machineName}' to update it.`;
+    return `REDIACC_NO_PROVISION=1 keeps it. To update it: rdc machine setup ${machineName}`;
   }
   if (held === 'dev') {
-    return `A development build does not replace it as a side effect: run 'rdc machine setup ${machineName}' to update it.`;
+    return `A development build does not update it by itself. To update it: rdc machine setup ${machineName}`;
   }
-  return `Run 'rdc machine setup ${machineName}' or any mutating command to update it.`;
+  return `The next command that changes something updates it, or now: rdc machine setup ${machineName}`;
 }
 
 async function acquireReadOnly(
@@ -180,8 +180,8 @@ async function acquireReadOnly(
     if (!driftWarned.has(hostKey)) {
       driftWarned.add(hostKey);
       outputService.warn(
-        `renet on ${machineName} differs from this CLI (remote v${inspected.remoteVersion ?? STATUS_DEFAULTS.UNKNOWN_PLACEHOLDER} ${shortHash(inspected.remoteHash)}, ` +
-          `local v${inspected.localVersion} ${shortHash(inspected.localHash)}); running the remote binary as-is. ` +
+        `The server agent on ${machineName} is another version than this rdc brings (there ${inspected.remoteVersion ?? STATUS_DEFAULTS.UNKNOWN_PLACEHOLDER} ${shortHash(inspected.remoteHash)}, ` +
+          `here ${inspected.localVersion} ${shortHash(inspected.localHash)}). The command uses the one on the server. ` +
           driftRemedy(machineName, executor, held)
       );
     }

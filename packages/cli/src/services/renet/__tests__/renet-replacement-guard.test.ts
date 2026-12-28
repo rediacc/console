@@ -600,7 +600,7 @@ describe('an executor (a served request)', () => {
     await acquire('provision', remote(null, { hash: 'older', version: '2.3.0' }));
     expect(warn).toHaveBeenCalledTimes(1);
     expect(warn.mock.calls[0]?.[0]).toContain('without --proxy');
-    expect(warn.mock.calls[0]?.[0]).not.toContain('any mutating command');
+    expect(warn.mock.calls[0]?.[0]).not.toContain('The next command');
     warn.mockRestore();
   });
 
