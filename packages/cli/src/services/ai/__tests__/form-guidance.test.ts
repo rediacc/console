@@ -51,6 +51,7 @@ describe('the ask_form guidance (D9)', () => {
     expect(SYSTEM_PROMPT).toContain(ASK_FORM_RULE);
     // A form alone left a beginner with fields and no word on them (bench eu, 2026-12-28).
     expect(ASK_FORM_DESCRIPTION).toMatch(/^First write the user one or two sentences/);
+    expect(ASK_FORM_DESCRIPTION).toMatch(/no `machine scan-keys` goes with it/);
     expect(ASK_FORM_RULE).toContain('ask_form');
     expect(ASK_FORM_RULE).toMatch(/never ask for a password/i);
     expect(ASK_USER_RULE).toContain('between options');
