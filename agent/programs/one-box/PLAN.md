@@ -65,6 +65,10 @@ These names are fixed, so that the tracks meet without waiting for each other. A
 - Track B step 1 covers every place that starts a run today: the Terminal, the form page, "Run again", recipes, the secrets tab and "Check now".
 - A reload or a closed browser tab still ends the listening. While a run goes that can change something, leaving the page asks first. A lock during a run never loses a change in silence: it is saved, or the page says what is done on the server and not yet in the settings, with the way to repair it.
 - The provider drops the values and the approval of a run once it has ended.
+- `ChangeList` takes `steps` (`ListStep`: `entry`, `params`, `positionals`), `check` (what is in the way and worth to know, or "checking", or failed), `runs` (the run id of each step once it started), `leaves`, `onStart`, `onChange` and `onCancel`.
+- A list made without the assistant is checked by the executor through one route and started by the page itself, step by step, each with the question it has today. The assistant's list keeps its stricter road.
+- One runner for several commands, `lib/runs/run-list.ts`, made from the runner of the team's recipes, whose single approval stays as it is. It lives above the panels; a lock or a reload stops it before the next step, and the list says what ran.
+- The form popup gets a second way in, for a half command and for the first server.
 - `RunCard` has two open places, `badges` and `actions`, for what only the chat knows.
 - The unlock that a run needs is part of `Confirm`.
 - After a run that changed the config the pages behind it show the new state.
