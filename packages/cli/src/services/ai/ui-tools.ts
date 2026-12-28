@@ -94,6 +94,26 @@ export const stopOnGuardQuestion =
   ({ steps }) =>
     steps.at(-1)?.toolResults.some((part) => asked(part.toolCallId)) ?? false;
 
+/** The tools that only show something, after which nothing is left to say. */
+const SHOWS_ONLY: ReadonlySet<string> = new Set([PRESENT_TOOL, SUGGEST_TOOL]);
+
+/**
+ * A stop condition that ends the turn after a step that wrote its words and showed its card: a further call of the model
+ * would only say the same again. A turn with a plan goes on, since its card may be a report on the way, and so does a step
+ * whose words lead on (a colon, no end of a sentence) or whose card was refused.
+ */
+export const stopAfterCard: StopCondition<ToolSet> = ({ steps }) => {
+  const last = steps.at(-1);
+  if (!last || !/[.!?。！？।؟]["')\]*_]*$/u.test(last.text.trim())) return false;
+  const { toolCalls, toolResults } = last;
+  return (
+    toolCalls.some(({ toolName }) => toolName === PRESENT_TOOL) &&
+    toolCalls.every(({ toolName }) => SHOWS_ONLY.has(toolName)) &&
+    toolResults.length === toolCalls.length &&
+    !steps.some((step) => step.toolCalls.some(({ toolName }) => toolName === PLAN_TOOL))
+  );
+};
+
 const PlanInputSchema = z.strictObject({
   steps: z
     .array(z.strictObject({ title: z.string().min(1).max(500) }))

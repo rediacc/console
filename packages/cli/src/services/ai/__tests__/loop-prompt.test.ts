@@ -6,13 +6,17 @@
 import { describe, expect, it } from 'vitest';
 import { HANDOFF_RULE, QUESTION_RULE, SEARCH_RULE, SYSTEM_PROMPT } from '../loop.js';
 import { estimateTokens } from '../result-view.js';
+import { docsPages } from '../search/tool.js';
+import { WORDS_RULE } from '../system-prompt.js';
 import { ASK_USER_RULE } from '../ui-tools.js';
 
 /**
  * The most tokens the system prompt may take, by the executor's own estimate. 700 until 2026-12-27; the rule for ready-made
- * apps earned its 80: with it the small model was right in 28 of 28 requests, in a shorter wording twice in 25.
+ * apps earned its 80: with it the small model was right in 28 of 28 requests, in a shorter wording twice in 25. The words
+ * a person meets first earned 180 on 2026-12-28: "what is a fork?" takes one call of the model with them and two without,
+ * 1.8 s and not 3.5 s.
  */
-const PROMPT_MAX_TOKENS = 780;
+const PROMPT_MAX_TOKENS = 960;
 
 describe('the rules for a question', () => {
   it('are in the prompt, and the retired tool is not', () => {
@@ -31,6 +35,16 @@ describe('the rules for a question', () => {
     expect(SEARCH_RULE).toMatch(/few English words/);
     expect(SEARCH_RULE).toMatch(/in the user's language, with the docs link/);
     expect(SEARCH_RULE).toMatch(/say you found nothing/);
+  });
+
+  it('explain the first words themselves, each with a docs page that exists', async () => {
+    expect(SYSTEM_PROMPT).toContain(WORDS_RULE);
+    const named = [...WORDS_RULE.matchAll(/(\w+) = [^;]*\(([a-z-]+)\)[;.]/g)];
+    expect(named.map(([, word]) => word)).toEqual([
+      ...['machine', 'repository', 'fork', 'backup', 'datastore', 'config'],
+    ]);
+    const pages = await docsPages();
+    for (const [, , page] of named) expect(pages?.has(page ?? '')).toBe(true);
   });
 
   it('say first what cannot be done, give the line, and run nothing in its place', () => {

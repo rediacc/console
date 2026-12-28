@@ -49,6 +49,8 @@ const CONFIG = {
 describe('the ask_form guidance (D9)', () => {
   it('the system prompt carries the rule, and ask_user keeps to choices between options', () => {
     expect(SYSTEM_PROMPT).toContain(ASK_FORM_RULE);
+    // A form alone left a beginner with fields and no word on them (bench eu, 2026-12-28).
+    expect(ASK_FORM_DESCRIPTION).toMatch(/^First write the user one or two sentences/);
     expect(ASK_FORM_RULE).toContain('ask_form');
     expect(ASK_FORM_RULE).toMatch(/never ask for a password/i);
     expect(ASK_USER_RULE).toContain('between options');

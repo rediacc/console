@@ -52,7 +52,7 @@ import { stopOnApproval } from './tools.js';
 import { clockLine } from './turn-clock.js';
 import { MAX_TOOL_STEPS, TurnFold } from './turn-fold.js';
 import type { AiTurnInput } from './turn-input.js';
-import { stopOnGuardQuestion, stopOnQuestion, uiTools } from './ui-tools.js';
+import { stopAfterCard, stopOnGuardQuestion, stopOnQuestion, uiTools } from './ui-tools.js';
 
 export {
   CLI_FORM_RULE,
@@ -306,6 +306,7 @@ async function turnRuns(
         isStepCount(MAX_TOOL_STEPS - before.length),
         stopOnApproval,
         stopOnQuestion,
+        stopAfterCard,
         stopOnGuardQuestion(input.askedByExecutor ?? (() => false)),
         stopOnForm,
         ({ steps }) => repeatStateOf([...before, ...steps], MAX_TOOL_STEPS) === 'end',
