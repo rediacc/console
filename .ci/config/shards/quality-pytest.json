@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-26T22:08:42.113Z",
+  "generatedAt": "2026-12-28T13:36:39.257Z",
   "legs": [
     {
       "index": 1,
@@ -1087,6 +1087,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_githook_land_pick_commit.py",
         "pytest:.claude/rediacc_hooks/tests/test_githook_timing.py",
         "pytest:.claude/rediacc_hooks/tests/test_golden_drift.py",
+        "pytest:.claude/rediacc_hooks/tests/test_guard_unverified_push_runner_data.py",
         "pytest:.claude/rediacc_hooks/tests/test_hooks_wiring.py",
         "pytest:.claude/rediacc_hooks/tests/test_lifecycle_inprocess.py",
         "pytest:.claude/rediacc_hooks/tests/test_post_bash_commit_landed.py",
