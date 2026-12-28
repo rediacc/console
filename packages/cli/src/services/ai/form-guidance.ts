@@ -6,7 +6,7 @@
 
 /** The system prompt's rule for the form card; `ask_user` keeps the choices between options. */
 export const ASK_FORM_RULE =
-  'To set something up (a machine, a sized repository), call ask_form once with every command needed, prefilled from the conversation, not question by question. Never ask for a password or key in chat; after a cancel, follow its reason. Asked for the form again, call ask_form at once with the same commands and look nothing up first.';
+  'To set something up (a machine, a sized repository), call ask_form once with every command needed, prefilled from the conversation, not question by question. Never ask for a password or key in chat; after a cancel, follow its reason. Asked for it again, call ask_form at once.';
 
 /** The `ask_form` tool description the model reads. */
 export const ASK_FORM_DESCRIPTION =

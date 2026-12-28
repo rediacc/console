@@ -21,6 +21,13 @@ export const SUGGEST_RULE =
 export const QUESTION_RULE =
   'A question gets an answer, never a change: use only search and read-only commands, then offer the change with suggest. "Can you ...?" is a request only when it names its target.';
 
+/**
+ * The rule that starts a plain order at once: a health check of 28 s ran before a setup the person had asked for by name
+ * (2026-12-28). It names only what leaves everything in place; what deletes or overwrites may be looked at first.
+ */
+export const ORDER_RULE =
+  'Told to set up, start, stop, copy or back up a named target, do it; look only if it fails.';
+
 /** The rule that sends a term, a how-to or a possibility to `search`, and an unanswered one to the user. */
 export const SEARCH_RULE =
   "To explain something, also a why or what you may do, call search with kind docs, for how to do it or if it is possible without kind; use a few English words, answer only from hits, in the user's language, with the docs link; if none fits, say you found nothing. Explain your own words from the conversation.";
@@ -48,8 +55,9 @@ export const SYSTEM_PROMPT = [
   SEARCH_RULE,
   WORDS_RULE,
   HANDOFF_RULE,
+  ORDER_RULE,
   'Run read-only commands without asking first.',
-  'A command result is a table with a row count and a handle: query it with result_query for the rest; never rerun the command or guess rows.',
+  'A command result is a table with a handle: query the rest with result_query; never rerun the command or guess rows.',
   "State facts about the user's machines and repositories only from tool results of this conversation; with none, run it.",
   'A tool result shown as cleared, partial or not retained really ran, never call it invented: query a handle the stored-results ledger lists, else rerun the command.',
   TOOL_OUTPUT_RULE,
