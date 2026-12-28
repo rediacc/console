@@ -180,7 +180,7 @@ async function acquireReadOnly(
     if (!driftWarned.has(hostKey)) {
       driftWarned.add(hostKey);
       outputService.warn(
-        `The server agent on ${machineName} is another version than this rdc brings (there ${inspected.remoteVersion ?? STATUS_DEFAULTS.UNKNOWN_PLACEHOLDER} ${shortHash(inspected.remoteHash)}, ` +
+        `The server agent on ${machineName} is another version than this CLI has (there ${inspected.remoteVersion ?? STATUS_DEFAULTS.UNKNOWN_PLACEHOLDER} ${shortHash(inspected.remoteHash)}, ` +
           `here ${inspected.localVersion} ${shortHash(inspected.localHash)}). The command uses the one on the server. ` +
           driftRemedy(machineName, executor, held)
       );
