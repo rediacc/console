@@ -20,6 +20,7 @@ import {
   SHORT_ANSWER_MAX_OUTPUT_TOKENS,
   shortAnswerOptions,
 } from './provider.js';
+import { withoutUrlSecrets } from './url-secrets.js';
 
 export const SMOKE_TOOL_NAME = 'echo_nonce';
 
@@ -87,9 +88,9 @@ function systemPrompt(nonce: string): string {
 
 function failureOf(error: unknown): { message: string; status?: number } {
   if (APICallError.isInstance(error)) {
-    return { message: error.message, status: error.statusCode };
+    return { message: withoutUrlSecrets(error.message), status: error.statusCode };
   }
-  return { message: error instanceof Error ? error.message : String(error) };
+  return { message: withoutUrlSecrets(error instanceof Error ? error.message : String(error)) };
 }
 
 function observe(state: TurnState, part: StreamPart): void {

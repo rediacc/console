@@ -95,15 +95,22 @@ export interface ProfileRouteContext {
   refusal: (c: Context, error: unknown) => Response;
 }
 
+/** What went wrong in a way nobody foresaw: its own words could carry an address or a part of a key, so they stay here. */
+const LISTED_NOTHING: ModelListResult = {
+  ok: false,
+  reason: 'provider-error',
+  message: 'The provider listed no models.',
+};
+
 /**
  * A JSON answer whose head leaves at once and whose body follows when `work` is done. The sealed requests of a page leave
  * one after the other, each once the head of the one before is back: a question sent while the models are listed waited
  * for the provider's list, 1.7 s on bench (2026-12-28).
  */
-function laterJson<T>(work: Promise<T>, failed: (error: unknown) => T): Response {
+function laterJson<T>(work: Promise<T>, failed: T): Response {
   const body = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const answer = await work.catch(failed);
+      const answer = await work.catch(() => failed);
       controller.enqueue(new TextEncoder().encode(JSON.stringify(answer)));
       controller.close();
     },
@@ -178,11 +185,7 @@ export function registerProfileRoutes(app: Hono, ctx: ProfileRouteContext): void
         abortSignal: c.req.raw.signal,
         ...(ai.chat?.modelsFetch ? { fetch: ai.chat.modelsFetch } : {}),
       }).then((listed) => namedListing(listed, profile.profile));
-      return laterJson<ModelListResult>(listing, (error) => ({
-        ok: false,
-        reason: 'provider-error',
-        message: error instanceof Error ? error.message : 'The provider listed no models.',
-      }));
+      return laterJson<ModelListResult>(listing, LISTED_NOTHING);
     } catch (error) {
       return refusal(c, error);
     }

@@ -1353,9 +1353,13 @@ describe('POST /v1/ai/models', () => {
       body: '{}',
     });
     expect(answer.status).toBe(200);
-    list(new Error('no route to the provider'));
+    list(new Error('no route to https://user:s3cret@provider.test/v1?key=s3cret2 at all'));
     // What goes wrong after the head is told in the answer, as every listing that listed nothing is.
-    expect(await answer.json()).toMatchObject({ ok: false, reason: 'provider-error' });
+    const told = await answer.text();
+    expect(JSON.parse(told)).toMatchObject({ ok: false, reason: 'provider-error' });
+    // The address stays, since it is what a person can act on; what opens it does not.
+    expect(told).toContain('no route to https://provider.test/v1 at all');
+    expect(told).not.toContain('s3cret');
   });
 
   it('asks an OpenAI-compatible endpoint once, with the bearer key and Unix-second dates', async () => {

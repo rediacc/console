@@ -14,6 +14,7 @@ import {
   TranscriptionFailed,
   transcribeAudio,
 } from '../ai/transcribe.js';
+import { withoutUrlSecrets } from '../ai/url-secrets.js';
 import { BadAiRequest } from './ai-approval.js';
 import { AI_PROFILE_UNRESOLVED } from './ai-route-types.js';
 
@@ -37,7 +38,10 @@ function transcriptionRefusal(error: unknown): { body: Record<string, string>; s
     return { status: 422, body: { error: error.message, code: AI_PROFILE_UNRESOLVED } };
   }
   if (!(error instanceof TranscriptionFailed)) throw error;
-  return { status: 502, body: { error: error.message, code: AI_TRANSCRIBE_FAILED } };
+  return {
+    status: 502,
+    body: { error: withoutUrlSecrets(error.message), code: AI_TRANSCRIBE_FAILED },
+  };
 }
 
 /** The recording of a transcription request, or the refusal of a malformed one. */

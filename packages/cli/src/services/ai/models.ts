@@ -23,6 +23,7 @@ import {
 } from '@rediacc/shared/ai';
 import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import { guardedFetch, ProviderProfileError } from './provider.js';
+import { withoutUrlSecrets } from './url-secrets.js';
 
 type FetchFunction = typeof globalThis.fetch;
 
@@ -79,7 +80,7 @@ function redacted(message: string, profile: Profile): string {
   const secrets = [profile.key, ...Object.values(profile.headers ?? {})].filter(
     (value): value is string => typeof value === 'string' && value.length > 0
   );
-  let out = message;
+  let out = withoutUrlSecrets(message);
   for (const secret of secrets) out = out.split(secret).join('[redacted]');
   return out.length > MAX_MESSAGE_LENGTH ? `${out.slice(0, MAX_MESSAGE_LENGTH)}...` : out;
 }

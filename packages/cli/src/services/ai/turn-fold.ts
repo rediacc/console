@@ -33,6 +33,7 @@ import { SuggestionBudget } from './suggest.js';
 import { approvalResultOf, toolResultEventOf } from './tools.js';
 import type { AiTurnInput } from './turn-input.js';
 import { UI_TOOL_NAMES, uiEventOf } from './ui-tools.js';
+import { withoutUrlSecrets } from './url-secrets.js';
 import type { AiModelCall } from './usage.js';
 
 /** D11: tool steps per turn. */
@@ -81,11 +82,14 @@ function errorEvent(error: unknown): AiEvent {
   if (APICallError.isInstance(error)) {
     return {
       type: 'error',
-      message: `The AI provider answered ${error.statusCode ? String(error.statusCode) : 'with an error'}: ${error.message}`,
+      message: `The AI provider answered ${error.statusCode ? String(error.statusCode) : 'with an error'}: ${withoutUrlSecrets(error.message)}`,
       code: AI_PROVIDER_ERROR,
     };
   }
-  return { type: 'error', message: error instanceof Error ? error.message : String(error) };
+  return {
+    type: 'error',
+    message: withoutUrlSecrets(error instanceof Error ? error.message : String(error)),
+  };
 }
 
 function numberOf(value: unknown): number {
