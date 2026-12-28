@@ -485,6 +485,8 @@ export function registerAiRoutes(
       );
     }
     turn.stations.pass('turn_begins');
+    // The first line of the answer leaves at once: until it arrives the page cannot tell a turn that runs from one that is on its way.
+    await io.emitLine?.(turn.stations.line());
     await runAiTurn({
       onStation: (station) => turn.stations.pass(station),
       model,

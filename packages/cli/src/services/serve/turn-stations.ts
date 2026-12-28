@@ -1,7 +1,8 @@
 /**
  * When a chat turn passed each of its stations in the executor: milliseconds from the account server's receipt of the
- * request, and nothing else, so that a slow answer tells by itself where the time went. The turn's last line carries
- * them to the page that asked (`{ kind: 'stations' }`), which puts them on the browser's own performance timeline.
+ * request, and nothing else, so that a slow answer tells by itself where the time went. The first line of a turn carries
+ * those passed so far to the page that asked (`{ kind: 'stations' }`), the last one all of them, which the page puts on
+ * the browser's own performance timeline.
  */
 import type { Context, Next } from 'hono';
 import type { RequestTiming } from './request-timing.js';
@@ -50,7 +51,7 @@ export class TurnStations {
     this.at(station, Date.now());
   }
 
-  /** The last line of a turn. */
+  /** The stations passed so far, as a line of the turn. */
   line(): { kind: 'stations'; stations: [Station, number][] } {
     return { kind: 'stations', stations: [...this.passed] };
   }

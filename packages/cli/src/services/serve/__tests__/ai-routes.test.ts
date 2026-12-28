@@ -789,8 +789,11 @@ describe('POST /v1/ai/chat', () => {
       signal: abort.signal,
     });
     const reader = (response.body as ReadableStream<Uint8Array>).getReader();
+    // The stations passed so far open the stream, before the model has said anything.
     const first = await reader.read();
-    expect(new TextDecoder().decode(first.value)).toContain('text_delta');
+    expect(new TextDecoder().decode(first.value)).toMatch(/^\{"kind":"stations".*turn_begins/);
+    const second = await reader.read();
+    expect(new TextDecoder().decode(second.value)).toContain('text_delta');
     abort.abort();
     await vi.waitFor(() => expect(cancelled).toBe(true));
     expect(mock.doStreamCalls[0]?.abortSignal?.aborted).toBe(true);
