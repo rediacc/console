@@ -537,12 +537,14 @@ describe('POST /v1/mcp/call', () => {
     expect(world.audited).toEqual([]);
   });
 
-  it('answers the job handle of a run that outlived the window, and keeps the dispatch counted', async () => {
+  it.each([
+    ['a run that outlived the window', { success: true, exitCode: 0 }],
+    ['a job that rdc lost sight of', { success: false, exitCode: 16, error: 'lost sight' }],
+  ])('answers the job handle of %s, and keeps the dispatch counted', async (_what, end) => {
     const world = await boot([{ grantId: 'g_a', configId: 'cfg-a', machine: 'machine-a' }]);
     world.setExecutor(() =>
       Promise.resolve({
-        success: true,
-        exitCode: 0,
+        ...end,
         durationMs: 1,
         state: 'running',
         jobId: 'job-9',

@@ -126,16 +126,18 @@ describe('the result envelope', () => {
 
   // Every command that runs as a job answers this way once its job outlives the watch, or when it was asked for in the background.
   it.each([
-    ['repo_up', { ref: 'shop:trial' }],
-    ['repo_down', { ref: 'shop:trial' }],
-    ['machine_setup', { name: 'm1' }],
+    ['repo_up', { ref: 'shop:trial' }, { success: true, exitCode: 0 }],
+    ['repo_down', { ref: 'shop:trial' }, { success: true, exitCode: 0 }],
+    ['machine_setup', { name: 'm1' }, { success: true, exitCode: 0 }],
+    // rdc lost sight of the job, which is no failure of it.
+    ['repo_up', { ref: 'shop:trial' }, { success: false, exitCode: 16, error: 'lost sight' }],
   ])(
-    '%s: a job that goes on is told as running with its id, never as ended',
-    async (tool, input) => {
+    '%s: a job that goes on is told as running with its id, never as ended (%#)',
+    async (tool, input, end) => {
       const { ctx } = silent();
       ctx.run = () =>
         Promise.resolve({
-          result: { success: true, exitCode: 0, durationMs: 1, state: 'running', jobId: 'job-7' },
+          result: { ...end, durationMs: 1, state: 'running', jobId: 'job-7' },
           stdout: '',
           stderr: '',
           machineName: 'm1',
@@ -145,7 +147,7 @@ describe('the result envelope', () => {
       const read = JSON.stringify(modelOutputOf(result));
       expect(read).toContain('still runs as job job-7 on m1');
       expect(read).toContain('It has NOT ended');
-      expect(read).not.toMatch(/ended ok|exitCode|"status":"ok"/);
+      expect(read).not.toMatch(/ended ok|failed|exitCode|"status":"ok"/);
       expect(toolResultEventOf({ toolCallId: 'c', output: result })).toMatchObject({
         ok: false,
         running: true,
