@@ -18,7 +18,7 @@ import { dispatchCommand, type PreparedCommand } from '../command-dispatch.js';
 import { routeAgentPrincipals } from '../container-config.js';
 import { serveCrypto } from '../crypto.js';
 import type { ServeDeps } from '../deps.js';
-import { cleanedError } from '../mcp-call-route.js';
+import { cleanedError } from '../mcp-error-words.js';
 import { authorize } from '../policy.js';
 import { createServeApp } from '../server.js';
 import { SessionStore } from '../sessions.js';
@@ -572,8 +572,9 @@ describe('a failure that nobody foresaw', () => {
   it('of the call itself is told the same way', () => {
     const told = (scope: object) =>
       cleanedError(new TypeError('no way from shop@m1 to bank on m2'), {
-        handle: { config: CONFIG, scope } as unknown as AgentGrantHandle,
-      });
+        config: CONFIG,
+        scope,
+      } as unknown as AgentGrantHandle);
     const { name, message } = told({ readOnly: false, machines: ['m1'] });
     expect(`${name}: ${message}`).toBe(
       'TypeError: no way from shop@m1 to another app on another machine'
