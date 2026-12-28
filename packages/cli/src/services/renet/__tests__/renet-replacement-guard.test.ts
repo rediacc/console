@@ -571,7 +571,7 @@ describe('an executor (a served request)', () => {
 
   it('a new machine with another processor is told where its setup runs', async () => {
     await expect(acquire('provision', otherProcessor(null, null), true)).rejects.toThrow(
-      /web console cannot install renet .* on a computer with rdc installed/
+      /web console cannot install renet .* on a computer of your own/
     );
     expect(stageMock).not.toHaveBeenCalled();
   });

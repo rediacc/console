@@ -12,7 +12,7 @@ export class RenetBinaryForArchMissing extends Error {
   constructor(arch: RenetArch, wanted: string) {
     super(
       inExecutor()
-        ? `The web console cannot install renet on a machine with an ${arch} processor. Run 'rdc machine setup <name>' on a computer with rdc installed; the console works with the machine afterwards.`
+        ? `The web console cannot install renet on a machine with an ${arch} processor. Run 'rdc machine setup <name>' on a computer of your own; the console works with the machine afterwards.`
         : `Cross-compiled Linux binary not found at ${wanted}. Rebuild renet with ./rdc.sh or ./build.sh dev to generate Linux binaries.`
     );
     this.name = 'RenetBinaryForArchMissing';

@@ -130,7 +130,7 @@ describe('the loop tells each model call', () => {
     const start = performance.now();
     await turn(model, (call) => calls.push(call));
     const whole = performance.now() - start;
-    const [first, second] = calls.map((call) => call.latencyMs ?? 0);
+    const [first, second] = calls.map((call) => call.latencyMs);
     expect(first).toBeGreaterThanOrEqual(115);
     expect(second).toBeGreaterThanOrEqual(35);
     // No wait counts twice, on a busy machine as well: both calls fit in the turn (each is rounded).
