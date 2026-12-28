@@ -249,7 +249,12 @@ describe('every exit of a form resume withdraws the grants (review b481489e.1)',
       host
     );
     expect(runs).toBe(0);
-    expect(events).toEqual([]);
+    // Neither ran, and the page shows both with the reason.
+    expect(events.map(({ type }) => type)).toEqual([
+      ...['tool_call', 'tool_result', 'tool_call', 'tool_result'],
+    ]);
+    expect(JSON.stringify(events[1])).toContain('"status":"refused"');
+    expect(JSON.stringify(events[3])).toContain('before it did not run');
     expect(JSON.stringify(messages)).toContain('"outcome":"refused"');
     expect(revoked).toEqual(EXIT_REVOKES);
   });

@@ -53,9 +53,10 @@ import { fenceUntrusted } from '../ai/untrusted.js';
 import type { RequestProof } from '../core/request-context.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { type ChatToolHost, judgeArgvOf, runFormCommand } from './ai-chat-tools.js';
-import type { AiFormAnswers, PlannedCommand } from './ai-form-routes.js';
+import type { AiFormAnswers } from './ai-form-routes.js';
 import { createSessionRedactor, scrubSecrets } from './ai-redactor.js';
 import { entriesOfForm, secretAnswers } from './form-install.js';
+import type { PlannedCommand } from './form-plan.js';
 import type { SessionPrincipal } from './sessions.js';
 
 /** The code of a resumed call whose approval grant is gone, so nothing ran. */
@@ -301,7 +302,7 @@ async function runWithSecrets(
 ): Promise<AiFormCommandRun> {
   const { masked } = planned;
   const values = takenSecrets(host, toolCallId, index, planned);
-  if (!(values instanceof Map)) return values;
+  if (!(values instanceof Map)) return tellNotRun(host, toolCallId, index, planned, values);
   const entry = getCommand(masked.pathKey) as ContractCommand;
   const secrets = [...values.values()];
   const redactor = createSessionRedactor({
@@ -355,10 +356,31 @@ const NOT_ANSWERED = {
     'No answer to this form is waiting, so nothing ran: it was already used, has expired, or the executor restarted. Ask with the form again.',
 };
 
-const AFTER_FAILURE: AiFormCommandRun = {
-  outcome: 'not_run',
-  why: 'not run: an earlier command of this form did not succeed',
-};
+/** The code of a form command that never started: a field is empty, it was refused, or one before it did not succeed. */
+const AI_FORM_COMMAND_NOT_RUN = 'AI_FORM_COMMAND_NOT_RUN';
+
+/** Show a command that never started with its reason, live and in the stored reply, as a run shows its end. */
+function tellNotRun(
+  host: FormResumeHost,
+  toolCallId: string,
+  index: number,
+  { masked, shown = masked }: PlannedCommand,
+  run: AiFormCommandRun
+): AiFormCommandRun {
+  const entry = shown && getCommand(shown.pathKey);
+  if (!shown || !entry || !run.why) return run;
+  const subId = formSubCallId(toolCallId, index);
+  host.emit({
+    type: 'tool_call',
+    toolCallId: subId,
+    name: formSpecOf(entry).name,
+    input: inputOf(shown),
+    commandLine: `rdc ${judgeArgvOf(shown).join(' ')}`,
+  });
+  const output = { status: 'refused', code: AI_FORM_COMMAND_NOT_RUN, reason: run.why };
+  host.emit(toolResultEventOf({ toolCallId: subId, output }));
+  return run;
+}
 
 /** One planned command's run: its settled outcome, or its run with its secrets. */
 function runOne(
@@ -369,14 +391,38 @@ function runOne(
 ): Promise<AiFormCommandRun> {
   const { masked } = planned;
   if (planned.settled || !masked) {
-    return Promise.resolve(planned.settled ?? { outcome: 'not_run' });
+    const run = planned.settled ?? { outcome: 'not_run' as const };
+    return Promise.resolve(tellNotRun(host, toolCallId, index, planned, run));
   }
   return runPlanned(host, toolCallId, index, { ...planned, masked });
+}
+
+/** Why the commands after one that did not succeed are not tried. */
+function stoppedBy(planned: PlannedCommand, { outcome }: AiFormCommandRun): string {
+  const { pathKey } = planned.masked ?? planned.shown ?? {};
+  const name = pathKey ? `"rdc ${pathKey}"` : 'the command';
+  return `not run, since ${name} before it did not ${outcome === 'failed' ? 'succeed' : 'run'}`;
 }
 
 /** Withdraw the grant of every command of a plan; withdrawing a spent grant changes nothing. */
 function revokeAll(host: FormResumeHost, plan: readonly PlannedCommand[]): void {
   for (const { masked } of plan) if (masked) host.revokeGrant(masked);
+}
+
+/** One command of a form when its turn comes: left out by the person, held up by one before it, or run. */
+function runInTurn(
+  host: FormResumeHost,
+  toolCallId: string,
+  index: number,
+  planned: PlannedCommand,
+  stopped: string | undefined
+): Promise<AiFormCommandRun> {
+  const { skipped, settled } = planned;
+  if (skipped && settled) return Promise.resolve(settled);
+  if (stopped === undefined) return runOne(host, toolCallId, index, planned);
+  // An empty field of its own is the nearer reason.
+  const run = settled ?? { outcome: 'not_run' as const, why: stopped };
+  return Promise.resolve(tellNotRun(host, toolCallId, index, planned, run));
 }
 
 /** Each command of an answered form in order; the first that does not succeed stops the rest. */
@@ -386,14 +432,12 @@ async function runAnswered(
   plan: readonly PlannedCommand[]
 ): Promise<AiFormCommandRun[]> {
   const runs: AiFormCommandRun[] = [];
-  let going = true;
+  let stopped: string | undefined;
   try {
     for (const [index, planned] of plan.entries()) {
-      const run =
-        going && !host.abortSignal?.aborted
-          ? await runOne(host, toolCallId, index, planned)
-          : AFTER_FAILURE;
-      if (run.outcome === 'failed' || run.outcome === 'refused') going = false;
+      if (host.abortSignal?.aborted) stopped ??= 'not run, since the turn was stopped';
+      const run = await runInTurn(host, toolCallId, index, planned, stopped);
+      if (!planned.skipped && !isDone(run)) stopped ??= stoppedBy(planned, run);
       runs.push(run);
     }
   } finally {

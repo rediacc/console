@@ -32,7 +32,6 @@
 import {
   AI_FORM_ANSWERED,
   type AiFormAnswerRecord,
-  type AiFormCommandRun,
   AiFormOpenSchema,
   AiFormSubmitSchema,
   type AskFormInput,
@@ -56,7 +55,6 @@ import { type AiForms, FORM_ANSWERED } from '../ai/form-ledger.js';
 import { checkAskForm } from '../ai/form-tool.js';
 import { NO_CONVERSATION_FACTS } from '../ai/guards/pipeline.js';
 import { stateDigest } from '../ai/guards/state.js';
-import type { RequestProof } from '../core/request-context.js';
 import { judgeApproval, recordApproval, recordRefusal } from './ai-approval.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { filledCommandOf } from './ai-chat-resume.js';
@@ -69,6 +67,7 @@ import type { HeardConversations } from './ai-routes-heard.js';
 import { formSecretsOf } from './ai-sealed-relay.js';
 import type { ServeDeps } from './deps.js';
 import { commandToRun, entriesOfForm, installRefusal } from './form-install.js';
+import { type PlannedCommand, settledAs } from './form-plan.js';
 import type { JobRouteHelpers } from './job-routes.js';
 import { sealedContextOf } from './sealed-channel.js';
 import type { SessionPrincipal } from './sessions.js';
@@ -112,18 +111,6 @@ type FormRequest = z.infer<typeof FormRequestSchema>;
 type FormSecret = NonNullable<FormRequest['secrets']>[number];
 
 const SecretsSchema = AiFormSubmitSchema.shape.secrets;
-
-/** One command of an answered form as the resume runs it. */
-export interface PlannedCommand {
-  /** The masked command its grant and handles are bound to; absent when it does not run. */
-  masked?: AiApprovalCommand;
-  /** The handle of each secret field the user filled. */
-  secrets: { field: string; handle: string }[];
-  /** What the submit proved about this command: whether its secrets came sealed, and whether a person stepped up for it. */
-  proof?: RequestProof;
-  /** The outcome decided at submit: skipped, missing a value, or refused. */
-  settled?: AiFormCommandRun;
-}
 
 interface AnsweredForm {
   asked: AskFormInput;
@@ -273,15 +260,6 @@ interface SubmitContext {
   redactor: SessionRedactor;
 }
 
-const refused = (why: string): PlannedCommand => ({
-  secrets: [],
-  settled: { outcome: 'refused', why },
-});
-const notRun = (why: string): PlannedCommand => ({
-  secrets: [],
-  settled: { outcome: 'not_run', why },
-});
-
 /**
  * The state of the target a form command changes as the submit finds it, read by the state guard's
  * own `held` step (GR25), so the token records it as a chat card's does. A command that changes
@@ -348,7 +326,7 @@ async function approve(
     stepUpMethod,
   };
   const verdict = await sc.ai.approvals.submit({ ...answer, principal, ...judged });
-  if (!verdict.ok) return refused(sc.redactor.redact(verdict.message));
+  if (!verdict.ok) return settledAs('refused', sc.redactor.redact(verdict.message));
   await recordApproval(sc.deps.audit, sc.ai.approvals, principal, answer, judged);
   const secrets = [...typed].map(([field, value]) => ({
     field,
@@ -402,18 +380,27 @@ async function planCommand(
 ): Promise<PlannedCommand> {
   const submitted = sc.body.commands[index] as FormRequest['commands'][number];
   const entry = entriesOfForm(asked)(submitted.pathKey);
-  const refuse = (why: string) => refused(sc.redactor.redact(why));
-  if (submitted.skipped) return notRun('skipped by the user');
+  let shown: AiApprovalCommand | undefined;
+  const refuse = (why: string) => settledAs('refused', sc.redactor.redact(why), shown);
+  if (submitted.skipped) return { ...settledAs('not_run', 'skipped by the user'), skipped: true };
   if (!entry) return refuse(`"rdc ${submitted.pathKey}" is not a command of the CLI`);
+  // A value under a wrong field may be anything, so until the fields are checked only the command itself is shown.
+  shown = { pathKey: entry.pathKey, params: {}, positionals: {} };
   const typed = new Map(
     sc.secrets.filter((s) => s.command === index).map((s) => [s.field, s.value] as const)
   );
   const foreign = foreignField(entry, asked.commands[index], submitted, typed);
   if (foreign) return refuse(foreign);
   const masked = maskedCommandOf(entry, submitted, typed);
+  shown = commandToRun(masked);
   const missing = missingFields(entry, masked);
-  if (missing.length > 0)
-    return notRun(`needs ${missing.join(', ')} to run; the field was left empty`);
+  if (missing.length > 0) {
+    return settledAs(
+      'not_run',
+      `needs ${missing.join(', ')} to run, left empty by the user`,
+      shown
+    );
+  }
   const why =
     problems.join('; ') ||
     installRefusal(asked, masked, typed) ||

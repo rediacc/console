@@ -241,3 +241,23 @@ describe('a form of which nothing ran', () => {
     expect(second.form.commands[0].values ?? {}).toEqual({});
   });
 });
+
+describe('a form of which the first command cannot run', () => {
+  const ADD = { pathKey: 'machine add', values: { name: 'prod' } };
+  const SCAN = { pathKey: 'machine scan-keys', values: { name: 'prod' } };
+
+  it('tries nothing after it, and says of each command why it did not run', async () => {
+    const asked = form(ADD, SCAN);
+    const talk = conversation([calls('f1', ASK_FORM, asked), says('Two fields are empty.')]);
+    const said = await talk.say('set up prod');
+    const { events } = await talk.send(formOf(said), []);
+    const results = events.filter(({ type }) => type === 'tool_result');
+    expect(results.map(({ toolCallId }) => toolCallId)).toEqual(['f1_form0', 'f1_form1']);
+    expect(JSON.stringify(results[0])).toContain('needs ip, user to run');
+    expect(JSON.stringify(results[1])).toContain('machine add');
+    expect(JSON.stringify(results[1])).toContain('before it did not run');
+    const heard = talk.heardByModel();
+    expect(heard).toContain('needs ip, user to run');
+    expect(heard).not.toContain('There is no machine');
+  });
+});
