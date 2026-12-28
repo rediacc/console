@@ -22,4 +22,4 @@ Body-Sig: ba003786087a74c7
 Anchor: in-diff
 Claim: The non-stepped branch now passes headingRef to every CommandFields, so with several commands the one shared ref ends on the last section's heading, and start() then focuses that last heading instead of the first; no test covers a multi-command form with nothing missing.
 Class: missing-control-test
-Resolution: open
+Resolution: not-a-bug | web/src/lib/ai/form-steps.ts:58 every form with more than one command has steps, so the branch without steps draws one command only | d778be9d 2026-12-28T14:06:53Z
