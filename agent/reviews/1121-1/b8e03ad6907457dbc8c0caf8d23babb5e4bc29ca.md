@@ -22,4 +22,4 @@ Body-Sig: 4be32e9e2d3743ae
 Anchor: in-diff
 Claim: If the chat's own request entry is not found, `chat?.startTime ?? 0` makes the filter keep nothing, so `before` silently reports an empty list instead of the requests the page made before the question.
 Class: other
-Resolution: open
+Resolution: fixed e7c45ed733ca29ff0d14270bfbcbda1bc380e221 | d778be9d 2026-12-28T11:02:12Z
