@@ -538,6 +538,9 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
   describe('repo exec and repo logs', () => {
     const container = (repo: CommandT) => registerRepoContainerCommands(repo);
+    // Without a named container the verb first reads which ones there are: one read, no job.
+    const look = 'container_list';
+    const calls = () => plain.calls.map((c) => c.functionName);
 
     it('exec is one job with no steps, and the remote exit code is the result', async () => {
       answer = { ...FAILED, exitCode: 7 };
@@ -545,7 +548,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
       expect(executed.map((o) => o.functionName)).toEqual(['container_exec']);
       expect(stepNames(executed[0])).toEqual([]);
-      expect(plain.calls).toEqual([]);
+      expect(calls()).toEqual([look]);
       expect(process.exitCode).toBe(7);
     });
 
@@ -553,18 +556,19 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       await runVerb(container, 'exec', 'shop:latest', '-i', '--', 'sh');
 
       expect(executed).toEqual([]);
-      expect(plain.calls.map((c) => c.functionName)).toEqual(['container_exec']);
+      expect(calls()).toEqual([look, 'container_exec']);
     });
 
     it('logs is one read job, and the -f form streams without one', async () => {
       await runVerb(container, 'logs', 'shop:latest');
       expect(executed.map((o) => o.functionName)).toEqual(['container_logs']);
-      expect(plain.calls).toEqual([]);
+      expect(calls()).toEqual([look]);
 
       executed = [];
+      plain.calls.length = 0;
       await runVerb(container, 'logs', 'shop:latest', '-f');
       expect(executed).toEqual([]);
-      expect(plain.calls.map((c) => c.functionName)).toEqual(['container_logs']);
+      expect(calls()).toEqual([look, 'container_logs']);
     });
   });
 

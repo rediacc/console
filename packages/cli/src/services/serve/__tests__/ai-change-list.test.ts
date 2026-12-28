@@ -25,7 +25,9 @@ vi.mock('../mcp-call-dispatch.js', async (original) => ({
         prepared.argv.join(' ').replace('--output json --yes ', ''),
         handle
       );
-      sliceRecorderOf(handle.config)?.markSaved(2);
+      const recorder = sliceRecorderOf(handle.config);
+      const sent = recorder?.intents();
+      if (sent) recorder?.markSaved(2, sent);
       const result = { success, exitCode: success ? 0 : 1, durationMs: 1 };
       return { result, stdout: JSON.stringify({ success }), stderr: '' };
     },
