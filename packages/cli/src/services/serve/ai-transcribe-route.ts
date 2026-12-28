@@ -14,7 +14,7 @@ import {
   TranscriptionFailed,
   transcribeAudio,
 } from '../ai/transcribe.js';
-import { withoutUrlSecrets } from '../ai/url-secrets.js';
+import { withoutProfileSecrets } from '../ai/url-secrets.js';
 import { BadAiRequest } from './ai-approval.js';
 import { AI_PROFILE_UNRESOLVED } from './ai-route-types.js';
 
@@ -33,14 +33,17 @@ export interface Recording {
 }
 
 /** The answer to a profile the transcription guard refused or a provider refusal; anything else is rethrown. */
-function transcriptionRefusal(error: unknown): { body: Record<string, string>; status: 422 | 502 } {
+function transcriptionRefusal(
+  error: unknown,
+  profile: Profile
+): { body: Record<string, string>; status: 422 | 502 } {
   if (error instanceof ProviderProfileError) {
     return { status: 422, body: { error: error.message, code: AI_PROFILE_UNRESOLVED } };
   }
   if (!(error instanceof TranscriptionFailed)) throw error;
   return {
     status: 502,
-    body: { error: withoutUrlSecrets(error.message), code: AI_TRANSCRIBE_FAILED },
+    body: { error: withoutProfileSecrets(error.message, profile), code: AI_TRANSCRIBE_FAILED },
   };
 }
 
@@ -95,6 +98,6 @@ export async function transcription(
     });
     return { status: 200, body: { text } };
   } catch (error) {
-    return transcriptionRefusal(error);
+    return transcriptionRefusal(error, profile);
   }
 }

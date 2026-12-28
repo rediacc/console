@@ -53,7 +53,7 @@ async function modelFor(
   try {
     // The note's prompt carries conversation text: the second net masks the values of the request's
     // newest config, as a chat turn's redactor does (a slice's document may be newer than `session.config`).
-    const net = chatRedactorOf(session.config);
+    const net = chatRedactorOf(session.config, sources);
     return { model: ctx.modelOf(profile, ctx.rediaccOf(principal, body.conversationId, net)) };
   } catch (error) {
     if (!(error instanceof ProviderProfileError)) throw error;

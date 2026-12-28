@@ -1205,6 +1205,23 @@ describe('POST /v1/ai/test, provider failures (operator order 2026-11-29: a bare
       },
     });
 
+  it('never repeats the key when the provider writes it into its error, in the test and in a chat', async () => {
+    const quoting = {
+      chat: { createModel: () => failing(401, 'invalid x-api-key: sk-test (sent)') },
+    };
+    const tested = await post(app(withAi('m'), quoting), AI_ROUTES.test, {});
+    expect(tested.body).toMatchObject({ ok: false, status: 401 });
+    const events = aiEvents(await lines(await chat(app(withAi('m'), quoting))));
+    const said = [
+      JSON.stringify(tested.body),
+      JSON.stringify(events.filter((e) => e.type === 'error')),
+    ];
+    for (const text of said) {
+      expect(text).toContain('invalid x-api-key');
+      expect(text).not.toContain('sk-test');
+    }
+  });
+
   it('tells 429, 401 and success apart and carries the provider message to the page', async () => {
     const rateLimited = await post(
       app(withAi('m'), {

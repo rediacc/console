@@ -50,6 +50,7 @@ import {
   type SessionRedactor,
   secretNamesOfConfig,
   secretsOfConfig,
+  secretsOfProviders,
 } from './ai-redactor.js';
 import { type BusyCounter } from './busy.js';
 import { archiveRefusal } from './chat-archive.js';
@@ -88,9 +89,13 @@ export interface ChatSession {
   redactor: SessionRedactor;
 }
 
-/** A chat session's redactor over its newest config: its secret values and registered secret names. */
-export function chatRedactorOf(config: RdcConfig): SessionRedactor {
-  return createSessionRedactor({ config: currentRunConfig(config) });
+/**
+ * A chat session's redactor over its newest config: its secret values and registered secret names. A team config's turn
+ * may call the provider with a key of the shared config, so the keys of its `sources` are masked as well.
+ */
+export function chatRedactorOf(config: RdcConfig, sources: AiConfigs = {}): SessionRedactor {
+  const secrets = Object.values(sources).flatMap(secretsOfProviders);
+  return createSessionRedactor({ config: currentRunConfig(config), secrets });
 }
 
 /**

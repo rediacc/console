@@ -35,6 +35,7 @@ import {
   ProviderProfileError,
 } from '../ai/provider.js';
 import { runSmoke } from '../ai/smoke.js';
+import { withoutProfileSecrets } from '../ai/url-secrets.js';
 import { refusedSmoke } from './ai-chat-tools.js';
 import { CONTEXT_NOTE_ROUTE, registerContextNoteRoute } from './ai-context-note-route.js';
 import { createSessionRedactor } from './ai-redactor.js';
@@ -120,6 +121,14 @@ function laterJson<T>(work: Promise<T>, failed: T): Response {
   });
 }
 
+/** The verdict of the test, without the key that some providers quote when they refuse it. */
+async function smokeOf(model: LanguageModel, profile: Profile, abortSignal: AbortSignal) {
+  const result = await runSmoke(model, { abortSignal });
+  return result.ok
+    ? result
+    : { ...result, message: withoutProfileSecrets(result.message, profile) };
+}
+
 export function registerProfileRoutes(app: Hono, ctx: ProfileRouteContext): void {
   const { helpers, ai, refusal } = ctx;
 
@@ -166,7 +175,7 @@ export function registerProfileRoutes(app: Hono, ctx: ProfileRouteContext): void
       try {
         const net = createSessionRedactor({ config: session.config });
         const model = ctx.modelOf(profile.profile, ctx.rediaccOf(principal, 'smoke-test', net));
-        return c.json(await runSmoke(model, { abortSignal: c.req.raw.signal }));
+        return c.json(await smokeOf(model, profile.profile, c.req.raw.signal));
       } catch (error) {
         if (!(error instanceof ProviderProfileError)) throw error;
         return c.json(refusedSmoke(error));

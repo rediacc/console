@@ -97,6 +97,7 @@ import { SuggestionBudget } from '../ai/suggest.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
 import { callerFor, callerLine } from '../ai/turn-caller.js';
 import { modelLine } from '../ai/turn-model.js';
+import { keylessEvent } from '../ai/url-secrets.js';
 import { turnUsage } from '../ai/usage.js';
 import { outputService } from '../core/output.js';
 import { ForensicsTicket } from '../forensics/client.js';
@@ -123,7 +124,6 @@ import {
 import { chatFeedbackHost } from './ai-feedback-host.js';
 import { AI_FORM_ROUTES, AiFormAnswers, registerFormRoute } from './ai-form-routes.js';
 import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
-import { secretsOfProviders } from './ai-redactor.js';
 import {
   type ChatRequest,
   ChatRequestSchema,
@@ -245,9 +245,7 @@ export function registerAiRoutes(
     const sources = await profileSources(principal, config, configSessionId);
     // The turn request's sealed keys seal each run's tail under the conversation's scope key.
     const keySource = request && { request, sessions: deps.sessions, principal, configSessionId };
-    const redactor = chatRedactorOf(handle.config);
-    // A team config's turn may call the provider with a key of the shared config, which is masked as well.
-    for (const ai of Object.values(sources)) redactor.learn(secretsOfProviders(ai));
+    const redactor = chatRedactorOf(handle.config, sources);
     const session = { handle, sources, redactor, ...(configSessionId ? { configSessionId } : {}) };
     return { session: keySource ? { ...session, keySource } : session };
   }
@@ -521,7 +519,7 @@ export function registerAiRoutes(
       ...turnEffortOf(body, profile),
       ...(maxOutputTokens ? { maxOutputTokens } : {}),
       abortSignal: io.signal,
-      emit,
+      emit: (event) => emit(keylessEvent(event, profile)),
       issueApproval: ({ toolCallId, command }) =>
         ai.approvals.issue(
           principal,
