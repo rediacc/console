@@ -4,9 +4,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { Command } from 'commander';
-import { expect, it, vi } from 'vitest';
+import { afterAll, expect, it, vi } from 'vitest';
 
-process.env.XDG_CONFIG_HOME = mkdtempSync(join(tmpdir(), 'edit-meanwhile-'));
+// Before the imports below, which read it.
+vi.stubEnv('XDG_CONFIG_HOME', mkdtempSync(join(tmpdir(), 'edit-meanwhile-')));
+afterAll(() => void vi.unstubAllEnvs());
 const editor = vi.hoisted(() => ({ open: vi.fn<(file: string) => Promise<void>>() }));
 vi.mock('../../../utils/agent-guard.js', async (original) => ({
   ...(await original<Record<string, unknown>>()),

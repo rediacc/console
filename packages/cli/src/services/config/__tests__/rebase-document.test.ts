@@ -63,6 +63,16 @@ describe('an edit that others have written beside', () => {
     ]);
   });
 
+  it('writes a question mark where the version is not known', () => {
+    const at = (port: number, version?: number) => {
+      const doc = { ...config({}), version } as RdcConfig;
+      Object.assign(doc.resources?.machines?.m1 ?? {}, { port });
+      return doc;
+    };
+    rebaseDocument('c', { read: at(1), mine: at(2), newest: at(3) });
+    expect(warned.mock.calls.flat()).toEqual([expect.stringContaining('v?')]);
+  });
+
   it('gives no new app the name of a live one, and says what the config does not say', () => {
     const versions = { read: config({}), mine: config({ mail: family(2) }), newest: READ };
     const write = () => rebaseDocument('c', versions);

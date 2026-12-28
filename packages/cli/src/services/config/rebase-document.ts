@@ -99,7 +99,7 @@ export function rebaseDocument(
       t('commands.vault.mergeKeptLocal', {
         config: configName,
         pointer,
-        version: String(version),
+        version: version === undefined ? '?' : String(version),
       })
     );
   }

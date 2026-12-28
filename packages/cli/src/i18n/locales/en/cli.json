@@ -6000,7 +6000,7 @@
     "resourceState": {
       "entryTaken": "The config was not changed: \"{{name}}\" is the entry of repository {{guid}}, the only place that has its disk key, and {{other}} would have taken its place. Choose another name.",
       "entryChanged": "The config was not changed: another command, or another computer, has changed \"{{name}}\" while this one ran, and the two changes do not go together{{fields}}. The config does not say this: {{wanted}}. Look at \"{{name}}\" with rdc repo list, and run the command again if its change is still needed.",
-      "notesLeftOut": "Another command, or another computer, has changed {{names}} while this one ran, so the notes of this command there (such as the network ID or the last push) were not saved. Everything else was",
+      "notesLeftOut": "Another command, or another computer, has changed {{names}} while this one ran, so the notes of this command there (such as the network ID or the last push) were not saved. Everything else this command changed was saved",
       "nameTaken": "Another command, or another computer, has renamed \"{{from}}\" to \"{{to}}\" while this one ran. It stays in the config under that name, beside the new \"{{from}}\""
     },
     "prune": {

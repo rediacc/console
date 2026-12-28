@@ -340,7 +340,7 @@ function rebaseOnto(
       t('commands.vault.mergeKeptLocal', {
         config: configName,
         pointer: '/credentials/ssh',
-        version: String(version),
+        version: version === undefined ? '?' : String(version),
       })
     );
   }
