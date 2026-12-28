@@ -47,8 +47,8 @@ const decoder = new TextDecoder();
 
 // ─── Vocabulary ──────────────────────────────────────────────────────────────
 
-/** Who raised a request: a person at the CLI, the portal AI chat agent, or an MCP agent grant. */
-export const REQUESTER_KINDS = ['cli', 'ai-chat', 'mcp-grant'] as const;
+/** Who raised a request: a person at the CLI or on a page of the portal, the portal AI chat agent, or an MCP agent grant. */
+export const REQUESTER_KINDS = ['cli', 'portal', 'ai-chat', 'mcp-grant'] as const;
 export type RequesterKind = (typeof REQUESTER_KINDS)[number];
 export const RequesterKindSchema = z.enum(REQUESTER_KINDS);
 
