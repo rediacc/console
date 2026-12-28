@@ -5871,6 +5871,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/cli/src/services/ai/turn-model.ts',
       'packages/cli/src/services/ai/ui-tools.ts',
       'packages/cli/src/services/ai/untrusted.ts',
+      'packages/cli/src/services/ai/url-secrets.ts',
       'packages/cli/src/services/ai/usage.ts',
       'packages/cli/src/services/approval/action-request-client.ts',
       'packages/cli/src/services/approval/device-half-store.ts',

@@ -3767,13 +3767,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 2.5,
   },
   'check:test-workers': {
-    tracedAt: '2026-12-28T09:01Z',
-    tree: 'b52d671f7b93511e9a3434423a96a31f9f24e028',
+    tracedAt: '2026-12-28T11:02Z',
+    tree: 'a42db20ebfe44bd35d499bf82d1e42962d49adf1',
     verdict: 'paths',
-    reads: 1759,
+    reads: 1760,
     listed: 121,
     coveragePct: 9,
-    seconds: 63.8,
+    seconds: 47,
   },
   'check:test-www': {
     tracedAt: '2026-12-25T00:40Z',
