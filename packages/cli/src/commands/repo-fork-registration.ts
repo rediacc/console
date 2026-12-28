@@ -80,7 +80,9 @@ export async function registerFork(
   machineName: string,
   parentConfig: NonNullable<Awaited<ReturnType<typeof configService.getRepository>>>,
   immutable: boolean,
-  timeline: TimelineStep[]
+  timeline: TimelineStep[],
+  /** The other machine that the fork goes to (`--to`): its record names that one from the start. */
+  to?: string
 ): Promise<{ repositoryGuid: string; networkId: number; reattached?: true }> {
   const existing = await configService.getRepository(forkKey);
   // A POST retried with the same body id, machine and immutability finds the row its first attempt registered (the guid derives from all three): attach to it, so the fork job dedupes on the request id instead of the retry failing as a duplicate. The same id asking for another machine or immutability is a different request, and a row with no network ID cannot run a fork, so both meet the duplicate error.
@@ -105,9 +107,11 @@ export async function registerFork(
   const repositoryGuid = servedGuid ?? randomUUID();
   // D3(a): the floor is the fork machine's used set, so a lagging counter skips IDs other devices placed there.
   // The floor read is a whole `network_used` session on the machine (connect, renet check, verify), so it is timed.
-  const floor = await recordTimelineStep(timeline, 'network_floor', () =>
-    targetFloor({ machine: machineName })
-  );
+  // A fork that goes to another machine is on both for a while, so its ID is free on both.
+  const floor = await recordTimelineStep(timeline, 'network_floor', async () => [
+    ...(await targetFloor({ machine: machineName })),
+    ...(to === undefined ? [] : await targetFloor({ machine: to })),
+  ]);
   const networkId = await configService.allocateNetworkId({ floor });
   const { privateKey: sshPrivateKey, publicKey: sshPublicKey } = generateSSHKeyPair();
 
@@ -122,6 +126,7 @@ export async function registerFork(
     parentGuid: parentConfig.repositoryGuid,
     ...(immutable ? { immutable: true } : {}),
     ...(secrets === undefined ? {} : { secrets }),
+    ...(to === undefined ? {} : { placement: { machine: to } }),
     sshPrivateKey,
     sshPublicKey,
   });
