@@ -64,7 +64,6 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   'datastore attach --to': ['machine'],
   'datastore fork --attach-to': ['machine'],
   'repo import-check --to': ['machine'],
-  'repo fork --to': ['machine'],
   'repo push --to': ['machine'],
   'repo pull --from': ['machine'],
   'repo migrate --to': ['machine', 'cluster'],
