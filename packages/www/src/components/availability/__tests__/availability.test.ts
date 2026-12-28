@@ -482,10 +482,9 @@ describe('the page', () => {
   // Its first button only writes to us, as a setup expert, which no country limits; the program begins with the roles.
   it('names the open countries before the first way into the program on the careers page', () => {
     const source = read('pages/[lang]/work-with-us.astro');
-    const line = source.indexOf('<PartnerCountries');
-    expect(line).toBeGreaterThan(-1);
-    expect(source.indexOf('href={careersHref(lang, role.id)}')).toBeGreaterThan(line);
-    const before = source.slice(source.indexOf('<h1>'), line);
+    const [head = '', program] = source.split('<PartnerCountries');
+    expect(program).toContain('href={careersHref(lang, role.id)}');
+    const before = head.slice(head.indexOf('<h1>'));
     expect(before).toMatch(/contact\?interest=partnership/);
     expect(before).not.toMatch(/careersHref|partnerJoinUrl/);
   });

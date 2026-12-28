@@ -1,5 +1,6 @@
 /** What opens an address stays out of an error text; the address itself is told. */
 import type { Profile } from '@rediacc/shared/ai';
+import { WK_OPENAI_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import { expect, it } from 'vitest';
 import { transcription } from '../../serve/ai-transcribe-route.js';
 import { withoutProfileSecrets, withoutUrlSecrets } from '../url-secrets.js';
@@ -33,7 +34,7 @@ it('cuts out the key and the header values of the profile, also from what the ru
 
 it('a transcription that is refused repeats no key', async () => {
   const profile = {
-    ...{ format: 'openai-chat', baseURL: 'https://api.openai.com/v1', key: 'sk-spoken' },
+    ...{ format: 'openai-chat', baseURL: WK_OPENAI_API_BASE, key: 'sk-spoken' },
     ...{ authScheme: 'bearer', model: 'm' },
     capabilities: { tools: true, streaming: true, parallelToolCalls: false, vision: false },
   } as Profile;
