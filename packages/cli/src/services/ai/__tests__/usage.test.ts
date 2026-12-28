@@ -112,6 +112,27 @@ describe('the loop tells each model call', () => {
     for (const call of calls) expect(call.latencyMs).toBeGreaterThanOrEqual(0);
   });
 
+  it('counts the wait for the first word of each call in its time', async () => {
+    const calls: AiModelCall[] = [];
+    const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+    const answers = [
+      { after: 120, step: toolStep() },
+      { after: 40, step: textStep() },
+    ];
+    const model = new MockLanguageModelV4({
+      doStream: async () => {
+        const next = answers.shift();
+        if (!next) throw new Error('asked once too often');
+        await wait(next.after);
+        return next.step;
+      },
+    });
+    await turn(model, (call) => calls.push(call));
+    expect(calls[0]?.latencyMs).toBeGreaterThanOrEqual(115);
+    expect(calls[1]?.latencyMs).toBeGreaterThanOrEqual(35);
+    expect(calls[1]?.latencyMs).toBeLessThan(calls[0]?.latencyMs ?? 0);
+  });
+
   it('maps the cache writes beside the cache reads, per call and in the turn usage event', async () => {
     const calls: AiModelCall[] = [];
     const written = step([

@@ -184,6 +184,7 @@ async function secondTry(
 ): Promise<void> {
   fold.speaks = (text) => withoutRawCalls(text) || CUT_OFF_TEXT;
   fold.shortTry = 'running';
+  fold.callBegins();
   const result = streamText({
     model: input.model,
     system: turnSystem(input.model, prompt.system),
@@ -296,6 +297,7 @@ async function turnRuns(
         fold.speaks = due ? (text) => spokenOf(text, steps) : null;
         asked = { messages: sent, steps };
         const ready = readyFor(sent, steps);
+        fold.callBegins();
         return { ...afterRepeats(state, ready.messages), ...offeredOf(steps, ready.activeTools) };
       },
       tools,

@@ -135,7 +135,7 @@ export class TurnFold {
   private stepFailed: boolean | undefined;
   /** Failed model calls told to `onModelCall` so far. */
   private failedCalls = 0;
-  /** When the model call in flight started: the turn's start, then each step's. */
+  /** When the model call in flight was sent ({@link callBegins}), so its time holds the wait for the first word too. */
   private callStartedAt = Date.now();
   /** Set for a step that has to speak (repeat-stop.ts): its text is held to the step's end and shown through this. */
   speaks: ((text: string) => string) | null = null;
@@ -173,6 +173,11 @@ export class TurnFold {
     this.suggestions = input.suggestions ?? new SuggestionBudget();
   }
 
+  /** The next model call is about to be sent. */
+  callBegins(): void {
+    this.callStartedAt = Date.now();
+  }
+
   /** Fold a whole stream, or as much of it as comes before the client leaves. */
   async read(stream: AsyncIterable<unknown>): Promise<void> {
     for await (const part of stream) {
@@ -187,7 +192,6 @@ export class TurnFold {
     if (part.type !== 'text-delta') this.show(this.links?.flush() ?? '');
     switch (part.type) {
       case 'start-step':
-        this.callStartedAt = Date.now();
         this.stepSpoke = false;
         this.stepFailed = false;
         break;
