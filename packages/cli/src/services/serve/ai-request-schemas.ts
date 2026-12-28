@@ -237,8 +237,9 @@ export const ChatRequestSchema = z.object({
   /**
    * The organization keeps every command that its members type by hand from the assistant (console-ai.ts adds it, since it
    * cannot read a sealed turn itself). Whoever else says so only gives less away, so anybody may.
+   * A value that is neither yes nor no counts as yes: it never costs the turn, and never lets a command through.
    */
-  keepsOwnRuns: z.boolean().optional(),
+  keepsOwnRuns: z.boolean().optional().catch(true),
   /** The two bug-report offer switches (D5 of agent/plans/PLAN-console-ai-feedback.md); absent means on. */
   feedbackOffers: z
     .object({ offerBugReports: z.boolean().optional(), offersOff: z.boolean().optional() })

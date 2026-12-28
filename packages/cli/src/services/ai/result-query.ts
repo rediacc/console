@@ -361,18 +361,21 @@ function redactedJson(value: Json, redactor: FenceRedactor): Json {
 /** Evaluate one query over a stored result, read through `redactor`. */
 export function runResultQuery(
   results: ResultScope,
-  asked: Query,
+  input: Query,
   redactor: FenceRedactor,
   budget = RESULT_TOKEN_BUDGET
 ): QueryAnswer {
-  const stored = results.get(asked.handle);
-  if (!stored) return missingHandle(results, asked.handle);
-  if (stored.json === undefined) return textQuery(redactor.redact(stored.raw), asked, budget);
-  const picked = pickedOf(redactedJson(stored.json, redactor), asked);
+  const stored = results.get(input.handle);
+  if (!stored) return missingHandle(results, input.handle);
+  if (stored.json === undefined) return textQuery(redactor.redact(stored.raw), input, budget);
+  const picked = pickedOf(redactedJson(stored.json, redactor), input);
   if (typeof picked === 'string') return { ok: false, text: picked };
-  const input = { ...asked, select: shownFields(picked.list, asked.select) };
   const unknown = unknownFields(picked.list, input);
-  const known = input.select?.filter((field) => !unknown.names.includes(field)) ?? [];
+  const asked = input.select?.filter((field) => !unknown.names.includes(field)) ?? [];
+  // A list of plain values has one thing to show, whatever name or place in it was asked for: it is shown, with the word
+  // that there is no such field.
+  const isPlain = fieldsOf(picked.list).join() === PLAIN_FIELD;
+  const known = asked.length === 0 && isPlain ? [PLAIN_FIELD] : asked;
   if (unknown.names.length > 0) {
     const onlySelected = askedFields({ ...input, select: [] }).every(
       (field) => !unknown.names.includes(field)
@@ -410,10 +413,6 @@ const PLAIN_FIELD = 'value';
 /** Rows with fields to ask for: a list of plain values (addresses, tags) has one, `value`. */
 const asRows = (list: readonly Json[]): Json[] =>
   list.some(isRecord) ? [...list] : list.map((value) => ({ [PLAIN_FIELD]: value }));
-
-/** The fields to show. Of plain values there is one, whatever name or place in the list was asked for. */
-const shownFields = (list: readonly Json[], select: Query['select']): Query['select'] =>
-  select && fieldsOf(list).join() === PLAIN_FIELD ? [PLAIN_FIELD] : select;
 
 /** The list a query asks about. A result that is one record is its own only row, for a query of the whole or of fields. */
 function pickedOf(json: Json, input: Query): { list: Json[]; label: string } | string {

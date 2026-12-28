@@ -195,6 +195,7 @@ describe('the container a verb acts on', () => {
   it('is the only one there is, crashed or not, when none is named', async () => {
     for (const argv of [
       ['logs', 'shop'],
+      ['logs', 'shop', '-c', ''],
       ['exec', 'shop', '--', 'whoami'],
     ]) {
       listed('g1-app-1');

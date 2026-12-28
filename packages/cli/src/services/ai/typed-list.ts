@@ -76,6 +76,7 @@ export async function checkTypedList(
     const name = nameProblem(config, one, command);
     if (name) list.blocked.push(name);
     list.notes.push(...domainNote(config, one, command));
+    // Also behind a line that is stopped: it says so itself, and the lines about what it makes are not wrong for that.
     config = configAfter(config, one, command);
   }
   return { problems, list };

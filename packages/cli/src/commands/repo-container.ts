@@ -101,7 +101,7 @@ function containerOfService(service: string, names: readonly string[]): string |
 
 /**
  * Which container the verb acts on: the one that is named, by its name, its ID or its compose service, or the only one there is,
- * running or not, since the log of a crashed app is the one that is needed. Several without a choice is an error that lists them,
+ * running or not, since the log of a crashed app is the one that is needed. Several without a choice, an empty one included, is an error that lists them,
  * because picking one is how the wrong log gets read or a command runs in the wrong process. When the listing cannot be read the
  * call proceeds and renet decides.
  */
@@ -122,7 +122,7 @@ async function containerFor(
   if (names.length === 0) return requested;
   const repository = String(call.params?.repository ?? '');
   const containers = names.join(', ');
-  if (requested === undefined) {
+  if (!requested) {
     if (names.length === 1) return names[0];
     throw new ValidationError(t('errors.container.several', { repository, containers }));
   }

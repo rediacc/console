@@ -35,6 +35,12 @@ it('takes them out of every message once the account says that the organization 
   expect(opened({ keepsOwnRuns: true }, false)).not.toContain('userRuns');
 });
 
+it('counts a word it cannot read as yes, and still answers the message', () => {
+  for (const odd of ['yes', 1, null, {}]) {
+    expect(opened({ keepsOwnRuns: odd }, true), String(odd)).not.toContain('userRuns');
+  }
+});
+
 it('control: leaves them where nobody keeps them', () => {
   expect(opened({}, true)).toContain('secret line');
   expect(opened({ keepsOwnRuns: false }, true)).toContain('secret line');

@@ -63,6 +63,25 @@ describe('the check of typed lines', () => {
     expect(await check(lines)).toMatchObject(closed);
   });
 
+  it('reports a line that a rule stops, and not the lines behind it for its sake', async () => {
+    const deny = (rule: string) =>
+      withShop({ version: 1, defaults: { commands: { allow: ['*'], deny: [rule] } } });
+    const up = (ref: string) => line('repo up', { ref });
+    // The app is still there, since its delete will not run; the copy is not, which the first line has said already.
+    const cases: [object[], RdcConfig][] = [
+      [[line('repo delete', { ref: 'shop' }), up('shop')], deny('repo delete')],
+      [[FORK, up('shop:try')], deny('repo fork')],
+    ];
+    for (const [lines, config] of cases) {
+      const { problems, list } = AiListCheckSchema.parse(await check(lines, config));
+      expect(problems).toEqual([]);
+      expect(list.blocked.map(({ command }) => command)).toContain(0);
+    }
+    // One that no line makes stays a problem.
+    const gone = await check([FORK, up('shop:other')], deny('repo fork'));
+    expect(gone).toMatchObject({ problems: [{ command: 1 }] });
+  });
+
   it('names a line that is none, a rule of the organization, and a name in use, each at its line', async () => {
     const rule = { version: 1, defaults: { commands: { allow: ['*'], deny: ['repo down'] } } };
     const lines = [

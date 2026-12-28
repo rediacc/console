@@ -89,6 +89,9 @@ it('reads a list of plain values as rows with one field, and never answers a bla
     expect(ok).toBe(true);
     expect(text).toContain('wiki2.example.com');
     expect(text).toContain('10.0.0.7');
+    // What was asked for is not there, and the answer says so beside the values.
+    const isWrong = select !== undefined && select[0] !== 'value';
+    expect(text.includes('Its fields: value')).toBe(isWrong);
   }
   const where = [{ field: 'value', op: 'contains', value: 'example' }];
   expect(askPlain({ where, count: true }).text).toBe('count: 1');
