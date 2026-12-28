@@ -67,7 +67,13 @@ function commandRow(
   );
 }
 
-function runOutcome(run: { ok?: boolean; warnings?: boolean }): Outcome | undefined {
+function runOutcome(run: {
+  ok?: boolean;
+  warnings?: boolean;
+  running?: boolean;
+}): Outcome | undefined {
+  // Its job went on after the reply, so the replay claims no end for it.
+  if (run.running) return undefined;
   if (run.warnings) return 'warnings';
   if (run.ok === undefined) return undefined;
   return run.ok ? 'ok' : 'failed';
@@ -138,7 +144,8 @@ function assistantBody(body: AiMessageBody, l: ReplayLabels): string {
   // Calls of the steps that no run ref covers (read-only tools and refused calls) keep their own row.
   for (const call of (body.steps ?? []).flatMap((s) => s.calls ?? [])) {
     if (known.has(call.toolCallId)) continue;
-    rows.push(commandRow(call.toolName, call.outcome, call.rows, l));
+    const outcome = call.outcome === 'running' ? undefined : call.outcome;
+    rows.push(commandRow(call.toolName, outcome, call.rows, l));
   }
   return rows.join('');
 }

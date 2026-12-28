@@ -6,7 +6,7 @@
 
 import { AI_ASK_FORM_TOOL as ASK_FORM } from '@rediacc/shared/ai/form';
 import { describe, expect, it } from 'vitest';
-import { calls, conversation, form, formOf, says } from './form-conversation.js';
+import { type Command, calls, conversation, form, formOf, says } from './form-conversation.js';
 
 const NOT_NAMED = /has not named|AI_TARGET_NOT_NAMED/;
 
