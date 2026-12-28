@@ -10915,7 +10915,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Le dépôt attaqué reste tel quel ; une copie conservée de celui-ci, qui contient les données attaquées, est faite en dessous pour l'enquête, et les enregistrements de l'incident sont conservés à côté.",
+        "alt": "Le dépôt attaqué reste tel quel ; une copie conservée de celui-ci, qui contient les données attaquées, est faite en dessous pour l'enquête.",
         "legend": [
           {
             "tone": "failed",
@@ -10924,10 +10924,6 @@
           {
             "tone": "fork",
             "text": "Une copie conservée de celui-ci, pour l'enquête"
-          },
-          {
-            "tone": "muted",
-            "text": "Les enregistrements de l'incident, conservés aussi"
           }
         ]
       },

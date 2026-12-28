@@ -2,7 +2,7 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 7099,
+    "keyCount": 7097,
     "sourceCommit": "f5451e038dd1af973b1f17e01121e3b3b7ce44bb"
   },
   "hashes": {
@@ -6827,13 +6827,11 @@
     "visual.diagrams.rapidRecovery.legend.1.tone": "102de0ab",
     "visual.diagrams.rapidRecovery.legend.2.text": "67048005",
     "visual.diagrams.rapidRecovery.legend.2.tone": "bbeb587a",
-    "visual.diagrams.rapidRecoveryEvidence.alt": "a96c678b",
+    "visual.diagrams.rapidRecoveryEvidence.alt": "d9f30322",
     "visual.diagrams.rapidRecoveryEvidence.legend.0.text": "4e3a32eb",
     "visual.diagrams.rapidRecoveryEvidence.legend.0.tone": "9e8ba377",
     "visual.diagrams.rapidRecoveryEvidence.legend.1.text": "13b81ce2",
     "visual.diagrams.rapidRecoveryEvidence.legend.1.tone": "bbeb587a",
-    "visual.diagrams.rapidRecoveryEvidence.legend.2.text": "4c300348",
-    "visual.diagrams.rapidRecoveryEvidence.legend.2.tone": "faccee60",
     "visual.diagrams.repoKeys.alt": "9afc29a0",
     "visual.diagrams.repoKeys.legend.0.mark": "8a90aba9",
     "visual.diagrams.repoKeys.legend.0.text": "2e8d3bc0",

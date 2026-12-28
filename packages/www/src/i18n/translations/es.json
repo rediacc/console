@@ -10910,7 +10910,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "El repositorio atacado se queda como estaba; debajo se hace una copia retenida, con los datos atacados, para la investigación, y los registros del incidente se conservan a su lado.",
+        "alt": "El repositorio atacado se queda como estaba; debajo se hace una copia retenida, con los datos atacados, para la investigación.",
         "legend": [
           {
             "tone": "failed",
@@ -10919,10 +10919,6 @@
           {
             "tone": "fork",
             "text": "Una copia retenida de él, para la investigación"
-          },
-          {
-            "tone": "muted",
-            "text": "Los registros del incidente, también conservados"
           }
         ]
       },

@@ -10903,7 +10903,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "O repositório atacado fica como estava; uma cópia retida dele, com os dados atacados, é feita por baixo para a investigação, e os registos do incidente ficam guardados ao lado.",
+        "alt": "O repositório atacado fica como estava; uma cópia retida dele, com os dados atacados, é feita por baixo para a investigação.",
         "legend": [
           {
             "tone": "failed",
@@ -10912,10 +10912,6 @@
           {
             "tone": "fork",
             "text": "Uma cópia retida dele, para a investigação"
-          },
-          {
-            "tone": "muted",
-            "text": "Os registos do incidente, também retidos"
           }
         ]
       },

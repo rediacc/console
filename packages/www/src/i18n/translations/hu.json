@@ -10901,7 +10901,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "A megtámadott adattár marad, ahogy volt; alatta a vizsgálathoz egy megőrzött másolat készül a megtámadott adatokkal, mellette az incidens feljegyzései is megmaradnak.",
+        "alt": "A megtámadott adattár marad, ahogy volt; alatta a vizsgálathoz egy megőrzött másolat készül a megtámadott adatokkal.",
         "legend": [
           {
             "tone": "failed",
@@ -10910,10 +10910,6 @@
           {
             "tone": "fork",
             "text": "Megőrzött másolata a vizsgálathoz"
-          },
-          {
-            "tone": "muted",
-            "text": "Az incidens feljegyzései is megmaradnak"
           }
         ]
       },

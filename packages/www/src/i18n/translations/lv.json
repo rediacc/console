@@ -10891,7 +10891,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Uzbrukumā skartais repozitorijs paliek, kā bija; zem tā izmeklēšanai izveidota saglabāta tā kopija ar uzbrukumā skartajiem datiem, un blakus tiek glabāti incidenta ieraksti.",
+        "alt": "Uzbrukumā skartais repozitorijs paliek, kā bija; zem tā izmeklēšanai izveidota saglabāta tā kopija ar uzbrukumā skartajiem datiem.",
         "legend": [
           {
             "tone": "failed",
@@ -10900,10 +10900,6 @@
           {
             "tone": "fork",
             "text": "Saglabāta tā kopija izmeklēšanai"
-          },
-          {
-            "tone": "muted",
-            "text": "Arī incidenta ieraksti tiek saglabāti"
           }
         ]
       },

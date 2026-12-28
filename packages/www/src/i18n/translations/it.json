@@ -10917,7 +10917,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Il repository attaccato resta com'era; sotto di esso viene creata una copia conservata, con i dati attaccati, per l'indagine, e accanto vengono conservati i registri dell'incidente.",
+        "alt": "Il repository attaccato resta com'era; sotto di esso viene creata una copia conservata, con i dati attaccati, per l'indagine.",
         "legend": [
           {
             "tone": "failed",
@@ -10926,10 +10926,6 @@
           {
             "tone": "fork",
             "text": "Una sua copia conservata, per l'indagine"
-          },
-          {
-            "tone": "muted",
-            "text": "Anche i registri dell'incidente, conservati"
           }
         ]
       },

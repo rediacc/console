@@ -10898,7 +10898,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "De aangevallen repository blijft zoals ze was; een vastgehouden kopie ervan, met de aangevallen gegevens, wordt eronder gemaakt voor het onderzoek, en de registraties van het incident worden ernaast bewaard.",
+        "alt": "De aangevallen repository blijft zoals ze was; een vastgehouden kopie ervan, met de aangevallen gegevens, wordt eronder gemaakt voor het onderzoek.",
         "legend": [
           {
             "tone": "failed",
@@ -10907,10 +10907,6 @@
           {
             "tone": "fork",
             "text": "Een vastgehouden kopie, voor het onderzoek"
-          },
-          {
-            "tone": "muted",
-            "text": "Ook de incidentregistraties bewaard"
           }
         ]
       },

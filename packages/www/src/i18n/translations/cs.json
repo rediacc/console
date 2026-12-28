@@ -10878,7 +10878,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Napadený repozitář zůstává, jak byl; pod ním vzniká pro vyšetřování jeho uchovaná kopie s napadenými daty a vedle ní se uchovávají záznamy o incidentu.",
+        "alt": "Napadený repozitář zůstává, jak byl; pod ním vzniká pro vyšetřování jeho uchovaná kopie s napadenými daty.",
         "legend": [
           {
             "tone": "failed",
@@ -10887,10 +10887,6 @@
           {
             "tone": "fork",
             "text": "Jeho uchovaná kopie pro vyšetřování"
-          },
-          {
-            "tone": "muted",
-            "text": "Záznamy o incidentu, také uchované"
           }
         ]
       },

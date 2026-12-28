@@ -10909,7 +10909,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Das angegriffene Repository bleibt, wie es war; darunter wird für die Untersuchung eine zurückgehaltene Kopie davon mit den angegriffenen Daten erstellt, und die Aufzeichnungen des Vorfalls werden daneben aufbewahrt.",
+        "alt": "Das angegriffene Repository bleibt, wie es war; darunter wird für die Untersuchung eine zurückgehaltene Kopie davon mit den angegriffenen Daten erstellt.",
         "legend": [
           {
             "tone": "failed",
@@ -10918,10 +10918,6 @@
           {
             "tone": "fork",
             "text": "Eine zurückgehaltene Kopie davon, für die Untersuchung"
-          },
-          {
-            "tone": "muted",
-            "text": "Die Aufzeichnungen des Vorfalls, ebenfalls aufbewahrt"
           }
         ]
       },

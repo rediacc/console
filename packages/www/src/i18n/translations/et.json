@@ -10877,7 +10877,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Rünnatud hoidla jääb selliseks, nagu oli; selle all tehakse uurimiseks hoitud koopia, mis kannab rünnatud andmeid, ja intsidendi kirjed hoitakse selle kõrval.",
+        "alt": "Rünnatud hoidla jääb selliseks, nagu oli; selle all tehakse uurimiseks hoitud koopia, mis kannab rünnatud andmeid.",
         "legend": [
           {
             "tone": "failed",
@@ -10886,10 +10886,6 @@
           {
             "tone": "fork",
             "text": "Selle hoitud koopia uurimiseks"
-          },
-          {
-            "tone": "muted",
-            "text": "Intsidendi kirjed, samuti hoitud"
           }
         ]
       },

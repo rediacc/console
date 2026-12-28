@@ -10876,7 +10876,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Det angrebne repository bliver, som det var; en bevaret kopi af det med de angrebne data laves nedenunder til undersøgelsen, og hændelsens optegnelser opbevares ved siden af.",
+        "alt": "Det angrebne repository bliver, som det var; en bevaret kopi af det med de angrebne data laves nedenunder til undersøgelsen.",
         "legend": [
           {
             "tone": "failed",
@@ -10885,10 +10885,6 @@
           {
             "tone": "fork",
             "text": "En bevaret kopi af det til undersøgelsen"
-          },
-          {
-            "tone": "muted",
-            "text": "Hændelsens optegnelser, også bevaret"
           }
         ]
       },

@@ -10907,7 +10907,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Atakuota saugykla lieka tokia, kokia buvo; po ja padaroma tyrimui laikoma jos kopija su atakos paveiktais duomenimis, o šalia laikomi incidento įrašai.",
+        "alt": "Atakuota saugykla lieka tokia, kokia buvo; po ja padaroma tyrimui laikoma jos kopija su atakos paveiktais duomenimis.",
         "legend": [
           {
             "tone": "failed",
@@ -10916,10 +10916,6 @@
           {
             "tone": "fork",
             "text": "Jos kopija, laikoma tyrimui"
-          },
-          {
-            "tone": "muted",
-            "text": "Incidento įrašai taip pat saugomi"
           }
         ]
       },

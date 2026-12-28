@@ -10880,7 +10880,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "The attacked repository stays as it was; a held copy of it, carrying the attacked data, is made below it for the investigation, and the incident's records are held beside it.",
+        "alt": "The attacked repository stays as it was; a held copy of it, carrying the attacked data, is made below it for the investigation.",
         "legend": [
           {
             "tone": "failed",
@@ -10889,10 +10889,6 @@
           {
             "tone": "fork",
             "text": "A held copy of it, for the investigation"
-          },
-          {
-            "tone": "muted",
-            "text": "The incident's records, held too"
           }
         ]
       },

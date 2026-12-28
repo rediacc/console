@@ -10887,7 +10887,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Napadnutý repozitár zostáva, ako bol; pod ním vznikne jeho zadržaná kópia s napadnutými údajmi na vyšetrovanie a vedľa nej sa uchovávajú záznamy o incidente.",
+        "alt": "Napadnutý repozitár zostáva, ako bol; pod ním vznikne jeho zadržaná kópia s napadnutými údajmi na vyšetrovanie.",
         "legend": [
           {
             "tone": "failed",
@@ -10896,10 +10896,6 @@
           {
             "tone": "fork",
             "text": "Jeho zadržaná kópia na vyšetrovanie"
-          },
-          {
-            "tone": "muted",
-            "text": "Aj záznamy o incidente sú zadržané"
           }
         ]
       },

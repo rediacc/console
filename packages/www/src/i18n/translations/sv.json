@@ -10882,7 +10882,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Det angripna repositoryt står kvar som det var; en bevarad kopia av det, med de angripna data, görs under det för utredningen, och incidentens uppgifter bevaras bredvid.",
+        "alt": "Det angripna repositoryt står kvar som det var; en bevarad kopia av det, med de angripna data, görs under det för utredningen.",
         "legend": [
           {
             "tone": "failed",
@@ -10891,10 +10891,6 @@
           {
             "tone": "fork",
             "text": "En bevarad kopia av det, för utredningen"
-          },
-          {
-            "tone": "muted",
-            "text": "Incidentens uppgifter bevaras också"
           }
         ]
       },

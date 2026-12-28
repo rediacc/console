@@ -10895,7 +10895,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Repositori yang diserang tetap seperti semula; salinan yang ditahan, berisi data yang diserang, dibuat di bawahnya untuk penyelidikan, dan catatan insiden ditahan di sampingnya.",
+        "alt": "Repositori yang diserang tetap seperti semula; salinan yang ditahan, berisi data yang diserang, dibuat di bawahnya untuk penyelidikan.",
         "legend": [
           {
             "tone": "failed",
@@ -10904,10 +10904,6 @@
           {
             "tone": "fork",
             "text": "Salinan yang ditahan, untuk penyelidikan"
-          },
-          {
-            "tone": "muted",
-            "text": "Catatan insiden, juga ditahan"
           }
         ]
       },

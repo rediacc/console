@@ -10885,7 +10885,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Hyökkäyksen kohteeksi joutunut säilö pysyy ennallaan. Sen alle tehdään tutkintaa varten säilytettävä kopio, jossa on sama hyökkäyksen kohteeksi joutunut data, ja poikkeaman tallenteet säilytetään sen vierellä.",
+        "alt": "Hyökkäyksen kohteeksi joutunut säilö pysyy ennallaan. Sen alle tehdään tutkintaa varten säilytettävä kopio, jossa on sama hyökkäyksen kohteeksi joutunut data.",
         "legend": [
           {
             "tone": "failed",
@@ -10894,10 +10894,6 @@
           {
             "tone": "fork",
             "text": "Säilytetty kopio tutkintaa varten"
-          },
-          {
-            "tone": "muted",
-            "text": "Myös poikkeaman tallenteet säilytetään"
           }
         ]
       },

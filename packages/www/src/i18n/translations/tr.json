@@ -10893,7 +10893,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Saldırıya uğrayan depo olduğu gibi kalır; soruşturma için altında, saldırıya uğrayan verileri taşıyan, korunan bir kopyası oluşturulur ve olayın kayıtları da yanında saklanır.",
+        "alt": "Saldırıya uğrayan depo olduğu gibi kalır; soruşturma için altında, saldırıya uğrayan verileri taşıyan, korunan bir kopyası oluşturulur.",
         "legend": [
           {
             "tone": "failed",
@@ -10902,10 +10902,6 @@
           {
             "tone": "fork",
             "text": "Soruşturma için korunan kopyası"
-          },
-          {
-            "tone": "muted",
-            "text": "Olayın kayıtları da saklanır"
           }
         ]
       },

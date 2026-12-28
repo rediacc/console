@@ -10893,7 +10893,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Zaatakowane repozytorium zostaje, jak było; pod nim powstaje zachowana kopia z zaatakowanymi danymi do śledztwa, a obok niej przechowywane są zapisy incydentu.",
+        "alt": "Zaatakowane repozytorium zostaje, jak było; pod nim powstaje zachowana kopia z zaatakowanymi danymi do śledztwa.",
         "legend": [
           {
             "tone": "failed",
@@ -10902,10 +10902,6 @@
           {
             "tone": "fork",
             "text": "Jego zachowana kopia do śledztwa"
-          },
-          {
-            "tone": "muted",
-            "text": "Zapisy incydentu, też zachowane"
           }
         ]
       },

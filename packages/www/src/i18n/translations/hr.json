@@ -10890,7 +10890,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Napadnuti repozitorij ostaje kakav je bio; ispod njega izrađuje se njegova zadržana kopija s napadnutim podacima za istragu, a uz nju se čuvaju zapisi o incidentu.",
+        "alt": "Napadnuti repozitorij ostaje kakav je bio; ispod njega izrađuje se njegova zadržana kopija s napadnutim podacima za istragu.",
         "legend": [
           {
             "tone": "failed",
@@ -10899,10 +10899,6 @@
           {
             "tone": "fork",
             "text": "Njegova zadržana kopija, za istragu"
-          },
-          {
-            "tone": "muted",
-            "text": "Zapisi o incidentu, također sačuvani"
           }
         ]
       },

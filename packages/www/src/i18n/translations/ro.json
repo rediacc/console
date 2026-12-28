@@ -10897,7 +10897,7 @@
         ]
       },
       "rapidRecoveryEvidence": {
-        "alt": "Depozitul atacat rămâne cum era; sub el se creează, pentru investigație, o copie păstrată a lui, cu datele atacate, iar înregistrările incidentului sunt păstrate alături.",
+        "alt": "Depozitul atacat rămâne cum era; sub el se creează, pentru investigație, o copie păstrată a lui, cu datele atacate.",
         "legend": [
           {
             "tone": "failed",
@@ -10906,10 +10906,6 @@
           {
             "tone": "fork",
             "text": "O copie păstrată a lui, pentru investigație"
-          },
-          {
-            "tone": "muted",
-            "text": "Păstrate și înregistrările incidentului"
           }
         ]
       },
