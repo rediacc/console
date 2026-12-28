@@ -1341,6 +1341,23 @@ describe('POST /v1/ai/models', () => {
     expect(seen[0].headers['anthropic-version']).toBe('2026-10-21');
   });
 
+  it('answers its head before the provider has listed, so the next sealed request need not wait for the list', async () => {
+    let list: (error: Error) => void = () => undefined;
+    const modelsFetch = (() =>
+      new Promise((_, reject) => {
+        list = reject;
+      })) as unknown as typeof fetch;
+    const answer = await app(withAi('m'), { chat: { modelsFetch } }).request(AI_ROUTES.models, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${OWNER_TOKEN}` },
+      body: '{}',
+    });
+    expect(answer.status).toBe(200);
+    list(new Error('no route to the provider'));
+    // What goes wrong after the head is told in the answer, as every listing that listed nothing is.
+    expect(await answer.json()).toMatchObject({ ok: false, reason: 'provider-error' });
+  });
+
   it('asks an OpenAI-compatible endpoint once, with the bearer key and Unix-second dates', async () => {
     const { fetch, seen } = scripted([
       Response.json({

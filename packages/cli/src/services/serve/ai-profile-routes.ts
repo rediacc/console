@@ -95,6 +95,24 @@ export interface ProfileRouteContext {
   refusal: (c: Context, error: unknown) => Response;
 }
 
+/**
+ * A JSON answer whose head leaves at once and whose body follows when `work` is done. The sealed requests of a page leave
+ * one after the other, each once the head of the one before is back: a question sent while the models are listed waited
+ * for the provider's list, 1.7 s on bench (2026-12-28).
+ */
+function laterJson<T>(work: Promise<T>, failed: (error: unknown) => T): Response {
+  const body = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      const answer = await work.catch(failed);
+      controller.enqueue(new TextEncoder().encode(JSON.stringify(answer)));
+      controller.close();
+    },
+  });
+  return new Response(body, {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+  });
+}
+
 export function registerProfileRoutes(app: Hono, ctx: ProfileRouteContext): void {
   const { helpers, ai, refusal } = ctx;
 
@@ -156,11 +174,15 @@ export function registerProfileRoutes(app: Hono, ctx: ProfileRouteContext): void
       const { principal, body, ...session } = await ctx.admit(c);
       const profile = await resolved(principal, session, body.profile);
       if (!profile.ok) return unresolved(c, profile.message);
-      const listed = await listProviderModels(profile.profile, {
+      const listing = listProviderModels(profile.profile, {
         abortSignal: c.req.raw.signal,
         ...(ai.chat?.modelsFetch ? { fetch: ai.chat.modelsFetch } : {}),
-      });
-      return c.json(namedListing(listed, profile.profile), 200, { 'Cache-Control': 'no-store' });
+      }).then((listed) => namedListing(listed, profile.profile));
+      return laterJson<ModelListResult>(listing, (error) => ({
+        ok: false,
+        reason: 'provider-error',
+        message: error instanceof Error ? error.message : 'The provider listed no models.',
+      }));
     } catch (error) {
       return refusal(c, error);
     }
