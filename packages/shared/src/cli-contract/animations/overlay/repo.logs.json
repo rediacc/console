@@ -55,7 +55,7 @@
     "files": [
       "packages/cli/src/commands/repo-container.ts:157",
       "packages/cli/src/commands/repo-container.ts:201",
-      "packages/cli/src/services/executor/command-kind-session.ts:54",
+      "packages/cli/src/services/executor/command-kind-session.ts:49",
       "private/renet/pkg/functions/commands/container.go:442"
     ]
   }

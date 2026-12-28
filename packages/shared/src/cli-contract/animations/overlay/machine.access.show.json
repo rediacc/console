@@ -50,7 +50,6 @@
   "source": {
     "files": [
       "packages/cli/src/commands/machine/access.ts:86",
-      "packages/cli/src/commands/machine/access.ts:192",
       "packages/cli/src/commands/machine/access.ts:192"
     ]
   }

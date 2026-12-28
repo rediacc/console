@@ -1,5 +1,5 @@
 {
-  "version": "b215cdbbcaa0d213",
+  "version": "19803b0377f4434b",
   "languages": [
     "en"
   ],
@@ -24415,7 +24415,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.vault.enable.optionForce",
-          "label": "Replace differing content on this computer with the config in your account without confirmation"
+          "label": "Replace differing content on this computer with the config of the account without confirmation"
         },
         {
           "flags": "--upload-local",
@@ -24426,7 +24426,7 @@
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.vault.enable.optionUploadLocal",
-          "label": "Upload this computer's config when the config in your account is still empty, without a question"
+          "label": "Upload this computer's config when the config of the account is still empty, without a question"
         },
         {
           "flags": "--reseal",

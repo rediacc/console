@@ -73,11 +73,11 @@
       "private/renet/cmd/renet/repository_apply_template.go:70",
       "private/renet/cmd/renet/repository_apply_template.go:97",
       "private/renet/cmd/renet/repository_apply_template.go:105",
-      "packages/cli/src/services/executor/local-executor.ts:353",
+      "packages/cli/src/services/executor/local-executor.ts:354",
       "packages/cli/src/services/executor/local-executor.ts:480",
-      "packages/cli/src/services/executor/local-executor-provision.ts:65",
-      "packages/cli/src/services/executor/local-executor-provision.ts:86",
-      "packages/cli/src/services/executor/command-kind-session.ts:46"
+      "packages/cli/src/services/executor/local-executor-provision.ts:66",
+      "packages/cli/src/services/executor/local-executor-provision.ts:82",
+      "packages/cli/src/services/executor/command-kind-session.ts:55"
     ]
   }
 }

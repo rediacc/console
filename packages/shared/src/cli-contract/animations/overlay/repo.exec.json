@@ -66,11 +66,11 @@
       "packages/cli/src/commands/repo-container.ts:254",
       "packages/cli/src/commands/repo-container.ts:272",
       "packages/cli/src/commands/repo-container.ts:152",
-      "packages/cli/src/services/executor/local-executor.ts:353",
+      "packages/cli/src/services/executor/local-executor.ts:354",
       "packages/cli/src/services/executor/local-executor.ts:480",
-      "packages/cli/src/services/executor/local-executor-provision.ts:65",
-      "packages/cli/src/services/executor/local-executor-provision.ts:86",
-      "packages/cli/src/services/executor/command-kind-session.ts:46"
+      "packages/cli/src/services/executor/local-executor-provision.ts:66",
+      "packages/cli/src/services/executor/local-executor-provision.ts:82",
+      "packages/cli/src/services/executor/command-kind-session.ts:55"
     ]
   }
 }
