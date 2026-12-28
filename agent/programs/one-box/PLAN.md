@@ -27,6 +27,16 @@ These names are fixed, so that the tracks meet without waiting for each other. A
 | `Goal`, `stepsFor(goal, system)` | `lib/goals/goals.ts` | A recipe from Rediacc: what must be there first, how to make it so, what stays behind. |
 | `GoalQuestion` | `components/goals/GoalQuestion.tsx` | One question at a time, "Yes" and "Not now", with the dots. |
 
+## What exists already and is reused
+
+Most of the parts are in the product today. The work is to join them and to delete the copies, not to write them again. Each track names in its report what it reused, changed, wrote new and deleted.
+
+- **Commands in a text box:** suggestions, the reading of a half line, its faults and the history are in `packages/shared/src/command-line`; the box with its keys and its explaining card is in `components/console/command-line`. Track A brings them into the chat's own box, `components/ai/chat/Composer.tsx`, and the separate prompts go.
+- **The search for commands:** `components/console/CommandPalette.tsx` stays and gains one entry.
+- **The run card:** `components/ai/timeline/RunCardTabs.tsx` and the parts beside it move to `components/run-card` with the look they have. The older displays are deleted.
+- **Commands typed by hand in a conversation:** `components/ai/chat/user-runs.tsx` works today and becomes a user of `RunsProvider`.
+- **Really new:** the checked list, the one place where runs live, the standing thread with its sign and setting, and the goals with their questions.
+
 ## Track A: the text box
 
 1. The checked list for the assistant, as it is being built, with `ChangeList` as its page.
