@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: ko
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,6 +38,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## 서버 추가와 설정
+
+계정이 있다면 서버를 추가하기 전에 `rdc auth login`을 실행한 다음 [`rdc vault enable`](/ko/docs/config-storage-sync)을 실행합니다. 그러면 계정 포털에 이 컴퓨터의 서버와 앱이 표시됩니다.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

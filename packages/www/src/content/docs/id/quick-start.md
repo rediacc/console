@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: id
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Mulai Cepat
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Menambahkan dan menyiapkan server
+
+Jika Anda punya akun, jalankan `rdc auth login` lalu [`rdc vault enable`](/id/docs/config-storage-sync) sebelum menambahkan server. Setelah itu, portal akun menampilkan daftar server dan aplikasi dari komputer ini.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: hr
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Zahtjev istječe nakon 10 minuta, a Ctrl+C ga otkazuje. CLI i preglednik nikada ne komuniciraju izravno, pa ovo radi na poslužitelju bez preglednika, u WSL-u s preglednikom u sustavu Windows ili s telefonom. Zamijenjena poveznica ne prolazi usporedbu koda za uparivanje i ništa se ne predaje.
 
-Kada je spremište prazno, uključivanje ga puni iz lokalne konfiguracije i povlači je natrag da potvrdi cijeli put. Kada spremište već ima sadržaj, uključivanje ga usklađuje s lokalnim i prekida se pri stvarnom razilaženju, osim ako se ne zada `--force`. `--config-id <id>` priključuje se na postojeću konfiguraciju.
+Kada je spremište prazno, uključivanje ga puni iz lokalne konfiguracije i povlači je natrag da potvrdi cijeli put. Kada je kopija na poslužitelju još prazna, primjerice nakon prvog postavljanja na portalu, CLI nudi da u nju prenese lokalnu konfiguraciju. Kada spremište već ima sadržaj, uključivanje ga usklađuje s lokalnim i prekida se pri stvarnom razilaženju, osim ako se ne zada `--force`. `--config-id <id>` priključuje se na postojeću konfiguraciju.
 
 ## Strojevi bez sučelja
 

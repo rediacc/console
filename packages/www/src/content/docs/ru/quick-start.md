@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: ru
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,6 +38,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Добавление и настройка сервера
+
+Если у вас есть аккаунт, перед добавлением сервера выполните `rdc auth login`, а затем [`rdc vault enable`](/ru/docs/config-storage-sync). После этого на портале аккаунта будут видны серверы и приложения этого компьютера.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

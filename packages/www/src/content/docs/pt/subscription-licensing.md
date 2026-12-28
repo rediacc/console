@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: pt
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
@@ -51,7 +51,7 @@ Definir `REDIACC_TOKEN` e `REDIACC_ACCOUNT_SERVER` no ambiente também funciona.
 
 ## O que a verificação da licença envia
 
-O `rdc` pede uma licença ao servidor de conta quando uma aplicação é criada, copiada, movida ou restaurada. A máquina renova-a por si, aproximadamente a cada 30 dias, ou aproximadamente a cada 4 dias para uma cópia. As aplicações em execução nunca precisam deste contacto.
+O `rdc` pede uma licença ao servidor de conta quando uma aplicação é criada, copiada, movida ou restaurada. A máquina renova-a por si, aproximadamente a cada 30 dias, ou aproximadamente a cada 4 dias para uma cópia. A licença sem conta é renovada a cada 48 horas. As aplicações em execução nunca precisam deste contacto.
 
 | Enviado | Finalidade | Conservado |
 |---|---|---|

@@ -98,7 +98,7 @@
       "getTheTool": "De tool downloaden"
     },
     "getStartedMenu": {
-      "accountLine": "Dashboard, licenties, back-upopslag, browserconsole, AI-chat",
+      "accountLine": "Dashboard, licenties, back-upopslag",
       "installCli": "De CLI installeren",
       "installLine": "Geen account nodig, gratis licentie"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Klaar om uw eerste stack te klonen?",
-    "subtitle": "De meeste teams testen in een nagebootste stagingomgeving en hopen dan het beste. Kopieer uw live systeem in seconden. Voer de riskante wijziging uit op echte gegevens. Productie merkt er niets van. Begin op één server en voeg er meer toe wanneer u ze nodig heeft.",
+    "subtitle": "Een stagingomgeving lijkt zelden op het live systeem. Kopieer uw live systeem in seconden. Voer de riskante wijziging uit op echte gegevens. Het origineel blijft draaien. Begin op één server en voeg er meer toe wanneer u ze nodig heeft.",
     "cta": {
       "primary": "Gratis account aanmaken",
       "secondary": "Praat met sales"
@@ -1008,7 +1008,7 @@
           {
             "id": "contact",
             "question": "Maakt de software contact met Rediacc?",
-            "answer": "Ja, om licenties te halen en te verlengen: wanneer u een app aanmaakt, kopieert, verplaatst of herstelt, en ongeveer elke 30 dagen (ongeveer elke 4 dagen voor een kopie). Apps die draaien, hebben dat nooit nodig. U kunt ook uw eigen accountserver draaien, met of zonder internettoegang."
+            "answer": "Ja, om licenties te halen en te verlengen: wanneer u een app aanmaakt, kopieert, verplaatst of herstelt, en ongeveer elke 30 dagen (ongeveer elke 4 dagen voor een kopie). De licentie zonder account wordt elke 48 uur verlengd. Apps die draaien, hebben dat nooit nodig. U kunt ook uw eigen accountserver draaien, met of zonder internettoegang."
           }
         ]
       },
@@ -1052,7 +1052,7 @@
       },
       "ui": {
         "taxDisclaimer": "Prijzen voor bedrijven, in USD, zonder btw. Bestellingen uit de EU en enkele andere Europese landen zijn in euro's. Koopt u als particulier? Kies hierboven “Particulier”: voor EU-landen ziet u de totaalprijs met btw, voor andere landen toont de bestelpagina die.",
-        "licenseContact": "De software maakt contact met Rediacc om licenties te halen en te verlengen: wanneer u een app aanmaakt, kopieert, verplaatst of herstelt, en ongeveer elke 30 dagen (ongeveer elke 4 dagen voor een kopie). Apps die draaien, hebben dit contact nooit nodig. U kunt ook uw eigen accountserver draaien, met of zonder internettoegang.",
+        "licenseContact": "De software maakt contact met Rediacc om licenties te halen en te verlengen: wanneer u een app aanmaakt, kopieert, verplaatst of herstelt, en ongeveer elke 30 dagen (ongeveer elke 4 dagen voor een kopie). De licentie zonder account wordt elke 48 uur verlengd. Apps die draaien, hebben dit contact nooit nodig. U kunt ook uw eigen accountserver draaien, met of zonder internettoegang.",
         "licenseContactLink": "Wat er wordt verzonden, en wanneer",
         "cta": {
           "enterprise": {
@@ -1545,6 +1545,10 @@
             "label": "Door Rediacc gehoste console en AI-chat",
             "tip": "Voert rdc-opdrachten en de AI-chat uit vanuit de browser, in een container die Rediacc beheert. Los van het gratis webaccount."
           },
+          "awake": {
+            "label": "AI-chat blijft klaarstaan",
+            "tip": "Zo lang blijft de assistent klaarstaan na het laatste gebruik. Bij betaalde abonnementen start hij wanneer u de chat opent, en de tijd geldt zolang de chat open en in beeld is. Bij het gratis Professional-abonnement start hij wanneer u begint te typen. Zolang hij klaarstaat, hoeft u bij het volgende antwoord niet op het opstarten te wachten."
+          },
           "agents": {
             "label": "Door Rediacc gehoste AI-agents (MCP)",
             "tip": "Laat AI-agents Rediacc bedienen via een eindpunt dat Rediacc host, gemeten zoals de console. De lokale MCP-server (rdc mcp serve) werkt bij elk abonnement, met of zonder account."
@@ -1609,6 +1613,7 @@
           "hours": "{{n}} uur",
           "minutesPerDay": "{{n}} minuten per dag",
           "noTimeLimit": "Geen tijdslimiet",
+          "onType": "Start zodra u typt",
           "container": "Container met {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Uw eigen AI-sleutel",
           "credits": "Modellen van Rediacc: gepland",
@@ -4912,7 +4917,7 @@
         },
         "hero": {
           "title": "Migreren zonder de gegevens te riskeren",
-          "line": "Eén opdracht verplaatst de versleutelde repository naar een andere server, en de oude kopie wordt pas verwijderd nadat de nieuwe is gestart."
+          "line": "Eén opdracht verplaatst de versleutelde repository naar een andere server, en de oude server bewaart zijn schijf minstens 7 dagen."
         },
         "problem": {
           "title": "Bij migratie zijn gegevens het meest blootgesteld",
@@ -4979,7 +4984,7 @@
             },
             {
               "title": "Controleren",
-              "description": "Mislukt er iets vóór de omschakeling, dan blijft de bron waar die was, met al haar gegevens. De oude kopie wordt pas verwijderd nadat de nieuwe server is gestart, en één opdracht controleert de gezondheid van de verplaatste app.",
+              "description": "Mislukt er iets vóór de omschakeling, dan blijft de bron waar die was, met al haar gegevens. Na de verhuizing bewaart de oude server de schijf minstens 7 dagen, en één opdracht controleert de gezondheid van de verplaatste app.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5067,7 +5072,7 @@
           },
           "failsafe": {
             "heading": "Een mislukte verhuizing laat de bron zoals die was",
-            "body": "Mislukt er iets vóór de omschakeling, dan heeft de bron nog al haar gegevens. De oude kopie wordt pas verwijderd nadat de app op de nieuwe server is gestart."
+            "body": "Mislukt er iets vóór de omschakeling, dan heeft de bron nog al haar gegevens. Na de verhuizing bewaart de oude server de schijf minstens 7 dagen."
           },
           "status": {
             "heading": "Eén opdracht toont de machine en de grootte",
@@ -9598,7 +9603,7 @@
         "title": "Met een account",
         "for": "U werkt graag in de browser.",
         "points": [
-          "Console en AI-assistent in uw browser",
+          "Dashboard en back-ups in uw browser",
           "Apps van maximaal {{gb}} GB, op {{machines}} servers",
           "Voor één persoon",
           "Back-ups gaan naar uw eigen S3-opslag"
@@ -12811,7 +12816,7 @@
       "forgeManagedCopy": "Een dagelijkse back-up van een beheerde database kan naar een nieuw cluster worden hersteld. Voor een site met zijn bestanden vonden we geen uitspraak in de documentatie van Laravel Forge.",
       "ploiBackups": "Databaseback-ups en bestandsback-ups, in de abonnementen Pro en Unlimited.",
       "oneCommandMove": "Eén opdracht kopieert de app terwijl die draait en start die op de andere server.",
-      "oneCommandMoveLimit": "De app stopt voor de laatste wijzigingen. Na een geslaagde verhuizing wordt de kopie op de oude server verwijderd, tenzij --keep-source is opgegeven.",
+      "oneCommandMoveLimit": "De app stopt voor de laatste wijzigingen. De oude server bewaart de oude schijf minstens {{days}} dagen, of met --keep-source totdat iemand die verwijdert.",
       "coolifyClone": "Een app, een service of een database kan naar een andere server van dezelfde Coolify worden gekloond, op verzoek met named volumes. Die stopt terwijl de gegevens worden gekopieerd. Bind mounts worden niet gekopieerd.",
       "forgeMove": "Een hele DigitalOcean-server met Ubuntu 24.04 kan naar Laravel VPS worden gemigreerd. Voor andere verhuizingen raadt Forge een nieuwe server aan en het verplaatsen van de sites. We vonden geen opdracht voor één enkele site.",
       "ploiClone": "Een sitekloon naar een andere server, in de abonnementen Pro en Unlimited. Databases worden in een tweede stap gekloond; bij WordPress-sites in dezelfde.",
@@ -13121,7 +13126,7 @@
       },
       "cluster": {
         "value": "99,96%",
-        "label": "Gezondheidscontroles beantwoord tijdens een fork",
+        "label": "Gezondheidscontroles beantwoord tijdens een clusterfork",
         "source": "Praktijknotities"
       }
     },

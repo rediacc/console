@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: de
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Die Anfrage läuft nach 10 Minuten ab, und Strg+C bricht sie ab. CLI und Browser sprechen nie direkt miteinander, daher funktioniert das auf einem Server ohne Browser, in WSL mit dem Browser unter Windows oder mit einem Telefon. Ein ausgetauschter Link besteht den Vergleich des Kopplungscodes nicht, und nichts wird freigegeben.
 
-Ist der Store leer, befüllt das Aktivieren ihn aus der lokalen Config und holt sie zurück, um den Rundlauf zu beweisen. Hat der Store schon Inhalt, gleicht das Aktivieren damit ab und bricht bei einer echten Abweichung ab, außer `--force` wird übergeben. `--config-id <id>` hängt an eine vorhandene Config an.
+Ist der Store leer, befüllt das Aktivieren ihn aus der lokalen Config und holt sie zurück, um den Rundlauf zu beweisen. Ist die Serverkopie noch leer, etwa nach der Ersteinrichtung im Portal, bietet die CLI an, die lokale Config dorthin hochzuladen. Hat der Store schon Inhalt, gleicht das Aktivieren damit ab und bricht bei einer echten Abweichung ab, außer `--force` wird übergeben. `--config-id <id>` hängt an eine vorhandene Config an.
 
 ## Maschinen ohne Bildschirm
 

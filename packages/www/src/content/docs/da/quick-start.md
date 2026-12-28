@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: da
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Hurtig start
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Tilføj og opsæt serveren
+
+Har du en konto, så kør `rdc auth login` og derefter [`rdc vault enable`](/da/docs/config-storage-sync), før du tilføjer en server. Kontoportalen viser derefter denne computers servere og apps.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

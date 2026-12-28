@@ -104,7 +104,7 @@ export const MAIN_ROWS = [
  *   15 awake minutes a day; paid plans have no limit (R56). The Free plan (COMMUNITY) is refused
  *   (PLAN_METADATA webConsole, console-entitlement.service.ts).
  *   Container sizes: workers/proxy/src/sizing.ts and executor-issuer.service.ts HIGH_TIER_PLANS
- *   (LIGHT 0.25 vCPU and 1 GiB; HEAVY `standard-1`, 0.5 vCPU and 4 GiB, for BUSINESS and
+ *   (LIGHT 1 vCPU and 1 GiB; HEAVY 1 vCPU and 4 GiB, for BUSINESS and
  *   ENTERPRISE when a heavy slot is free).
  * - aiCredits: ENTERPRISE buys prepaid credits, no other plan (PLAN_METADATA rediaccAiCredits).
  * - sla: the Service Level Agreement (pages.serviceLevelAgreement in en.json): 99.5% monthly
@@ -114,8 +114,8 @@ export const SERVICE_TERMS = {
   backupStores: { COMMUNITY: 2, PROFESSIONAL: 3, BUSINESS: 5, ENTERPRISE: 10 },
   console: {
     freeMinutesPerDay: 15,
-    light: { vcpu: 0.25, gib: 1 },
-    heavy: { vcpu: 0.5, gib: 4 },
+    light: { vcpu: 1, gib: 1 },
+    heavy: { vcpu: 1, gib: 4 },
     heavyPlans: ['BUSINESS', 'ENTERPRISE'],
   },
   aiCreditPlans: ['ENTERPRISE'],
@@ -211,6 +211,7 @@ export type RowId =
   | 'retention'
   | 'window'
   | 'console'
+  | 'awake'
   | 'agents'
   | 'ai'
   | 'offline'
@@ -238,7 +239,7 @@ export const FOLD_SECTION_ROWS: Readonly<Record<FoldSection, readonly RowId[]>> 
   byo: ['byoBackup', 'byoAiKey'],
   // Storage for forensic records is planned, so it has no row.
   backup: ['backupStorage', 'destinations', 'retention', 'window'],
-  console: ['agents', 'console', 'ai'],
+  console: ['agents', 'console', 'awake', 'ai'],
   // Sign-in with an own identity provider, required sign-in through it and verified domains are planned, so they have no row.
   // Repository ownership protection holds on every plan with an organization.
   access: ['auditLog', 'repoOwnership'],
@@ -279,6 +280,8 @@ export type Fact =
   | { kind: 'defaultDays'; days: number }
   | { kind: 'minutesPerDay'; n: number }
   | { kind: 'noTimeLimit' }
+  | { kind: 'minutes'; n: number }
+  | { kind: 'onType' }
   | { kind: 'container'; vcpu: number; gib: number; upTo: boolean }
   | { kind: 'ownKey' }
   | { kind: 'credits' }

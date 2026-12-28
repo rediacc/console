@@ -98,7 +98,7 @@
       "getTheTool": "Dapatkan alatnya"
     },
     "getStartedMenu": {
-      "accountLine": "Dasbor, lisensi, penyimpanan cadangan, konsol di browser, obrolan AI",
+      "accountLine": "Dasbor, lisensi, penyimpanan cadangan",
       "installCli": "Instal CLI",
       "installLine": "Tanpa akun, lisensi gratis"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Siap Mengkloning Stack Pertama Anda?",
-    "subtitle": "Kebanyakan tim menguji di staging tiruan, lalu berharap saja. Salin sistem aktif Anda dalam hitungan detik. Jalankan perubahan berisiko pada data asli. Produksi tidak merasakannya sama sekali. Mulai dari satu server dan tambahkan server lain saat Anda membutuhkannya.",
+    "subtitle": "Sistem staging jarang sama dengan sistem aktif. Salin sistem aktif Anda dalam hitungan detik. Jalankan perubahan berisiko pada data asli. Sistem asli tetap berjalan. Mulai dari satu server dan tambahkan server lain saat Anda membutuhkannya.",
     "cta": {
       "primary": "Buat akun gratis",
       "secondary": "Hubungi Tim Penjualan"
@@ -1011,7 +1011,7 @@
           {
             "id": "contact",
             "question": "Apakah perangkat lunaknya menghubungi Rediacc?",
-            "answer": "Ya, untuk mendapatkan dan memperpanjang lisensi: saat Anda membuat, menyalin, memindahkan, atau memulihkan aplikasi, dan kira-kira setiap 30 hari (kira-kira setiap 4 hari untuk salinan). Aplikasi yang berjalan tidak pernah memerlukannya. Anda juga dapat menjalankan server akun sendiri, dengan atau tanpa akses internet."
+            "answer": "Ya, untuk mendapatkan dan memperpanjang lisensi: saat Anda membuat, menyalin, memindahkan, atau memulihkan aplikasi, dan kira-kira setiap 30 hari (kira-kira setiap 4 hari untuk salinan). Lisensi tanpa akun diperpanjang setiap 48 jam. Aplikasi yang berjalan tidak pernah memerlukannya. Anda juga dapat menjalankan server akun sendiri, dengan atau tanpa akses internet."
           }
         ]
       },
@@ -1055,7 +1055,7 @@
       },
       "ui": {
         "taxDisclaimer": "Harga untuk bisnis, dalam USD, belum termasuk PPN. Pesanan dari Uni Eropa dan beberapa negara Eropa lain dalam euro. Membeli sebagai perorangan? Pilih “Perorangan” di atas: untuk negara Uni Eropa Anda melihat total harga termasuk PPN, untuk negara lain halaman pesanan yang menampilkannya.",
-        "licenseContact": "Perangkat lunak menghubungi Rediacc untuk mendapatkan dan memperpanjang lisensinya: saat Anda membuat, menyalin, memindahkan, atau memulihkan aplikasi, dan kira-kira setiap 30 hari (kira-kira setiap 4 hari untuk salinan). Aplikasi yang berjalan tidak pernah memerlukan kontak ini. Anda juga dapat menjalankan server akun sendiri, dengan atau tanpa akses internet.",
+        "licenseContact": "Perangkat lunak menghubungi Rediacc untuk mendapatkan dan memperpanjang lisensinya: saat Anda membuat, menyalin, memindahkan, atau memulihkan aplikasi, dan kira-kira setiap 30 hari (kira-kira setiap 4 hari untuk salinan). Lisensi tanpa akun diperpanjang setiap 48 jam. Aplikasi yang berjalan tidak pernah memerlukan kontak ini. Anda juga dapat menjalankan server akun sendiri, dengan atau tanpa akses internet.",
         "licenseContactLink": "Apa yang dikirim, dan kapan",
         "cta": {
           "enterprise": {
@@ -1548,6 +1548,10 @@
             "label": "Konsol dan obrolan AI yang di-hosting Rediacc",
             "tip": "Menjalankan perintah rdc dan obrolan AI dari browser, di dalam kontainer yang dioperasikan Rediacc. Terpisah dari akun web gratis."
           },
+          "awake": {
+            "label": "Lama obrolan AI tetap siap",
+            "tip": "Berapa lama asisten tetap siap setelah terakhir dipakai. Pada paket berbayar, asisten mulai berjalan saat Anda membuka obrolan, dan waktu ini berlaku selama obrolan terbuka dan terlihat di layar. Dengan Professional gratis, asisten mulai berjalan saat Anda mulai mengetik. Selama asisten siap, jawaban berikutnya datang tanpa perlu menunggunya mulai berjalan."
+          },
           "agents": {
             "label": "Agen AI yang di-hosting Rediacc (MCP)",
             "tip": "Memungkinkan agen AI mengoperasikan Rediacc lewat endpoint yang di-hosting Rediacc, diukur seperti konsol. Server MCP lokal (rdc mcp serve) berfungsi pada setiap paket, dengan atau tanpa akun."
@@ -1612,6 +1616,7 @@
           "hours": "{{n}} jam",
           "minutesPerDay": "{{n}} menit per hari",
           "noTimeLimit": "Tanpa batas waktu",
+          "onType": "Mulai saat Anda mengetik",
           "container": "{{vcpu}} vCPU, kontainer {{gib}} GiB",
           "ownKey": "Kunci AI Anda sendiri",
           "credits": "Model dari Rediacc: direncanakan",
@@ -4913,7 +4918,7 @@
         },
         "hero": {
           "title": "Migrasi tanpa mempertaruhkan data",
-          "line": "Satu perintah memindahkan repositori terenkripsi ke server lain, dan salinan lama baru dihapus setelah yang baru berjalan."
+          "line": "Satu perintah memindahkan repositori terenkripsi ke server lain, dan server lama menyimpan disknya setidaknya 7 hari."
         },
         "problem": {
           "title": "Saat migrasi, data paling rentan terpapar",
@@ -4980,7 +4985,7 @@
             },
             {
               "title": "Verifikasi",
-              "description": "Jika ada yang gagal sebelum peralihan, sumber tetap di tempatnya dengan semua datanya. Salinan lama baru dihapus setelah server baru berjalan, dan satu perintah memeriksa kesehatan aplikasi yang dipindahkan.",
+              "description": "Jika ada yang gagal sebelum peralihan, sumber tetap di tempatnya dengan semua datanya. Setelah pemindahan, server lama menyimpan disk setidaknya 7 hari, dan satu perintah memeriksa kesehatan aplikasi yang dipindahkan.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5068,7 +5073,7 @@
           },
           "failsafe": {
             "heading": "Pemindahan yang gagal membiarkan sumber seperti semula",
-            "body": "Jika ada yang gagal sebelum peralihan, sumber masih memiliki semua datanya. Salinan lama baru dihapus setelah aplikasi berjalan di server baru."
+            "body": "Jika ada yang gagal sebelum peralihan, sumber masih memiliki semua datanya. Setelah pemindahan, server lama menyimpan disk setidaknya 7 hari."
           },
           "status": {
             "heading": "Satu perintah menampilkan mesin dan ukurannya",
@@ -9595,7 +9600,7 @@
         "title": "Dengan akun",
         "for": "Anda suka bekerja di browser.",
         "points": [
-          "Konsol dan asisten AI di browser Anda",
+          "Dasbor dan cadangan di browser Anda",
           "Aplikasi berukuran maksimal {{gb}} GB, di {{machines}} server",
           "Untuk satu orang",
           "Cadangan disimpan di penyimpanan S3 milik Anda sendiri"
@@ -12808,7 +12813,7 @@
       "forgeManagedCopy": "Cadangan harian database terkelola bisa dipulihkan ke klaster baru. Untuk situs beserta filenya, kami tidak menemukan pernyataan di dokumentasi Laravel Forge.",
       "ploiBackups": "Cadangan database dan cadangan file, pada paket Pro dan Unlimited.",
       "oneCommandMove": "Satu perintah menyalinnya saat berjalan dan menjalankannya di server lain.",
-      "oneCommandMoveLimit": "Aplikasi berhenti untuk perubahan terakhir. Setelah pemindahan berhasil, salinan di server lama dihapus kecuali --keep-source diberikan.",
+      "oneCommandMoveLimit": "Aplikasi berhenti untuk perubahan terakhir. Server lama menyimpan disk lama setidaknya {{days}} hari, atau dengan --keep-source sampai seseorang menghapusnya.",
       "coolifyClone": "Aplikasi, layanan, atau database bisa dikloning ke server lain pada Coolify yang sama, named volume ikut jika diminta. Yang dikloning berhenti selagi datanya disalin. Bind mount tidak disalin.",
       "forgeMove": "Seluruh server DigitalOcean dengan Ubuntu 24.04 bisa dimigrasikan ke Laravel VPS. Untuk pemindahan lain, Forge menyarankan server baru dan memindahkan situsnya. Kami tidak menemukan perintah untuk satu situs.",
       "ploiClone": "Kloning situs ke server lain, pada paket Pro dan Unlimited. Database dikloning pada langkah kedua; untuk situs WordPress pada langkah yang sama.",
@@ -13118,7 +13123,7 @@
       },
       "cluster": {
         "value": "99,96%",
-        "label": "Pemeriksaan kesehatan terjawab saat fork",
+        "label": "Pemeriksaan kesehatan terjawab saat fork klaster",
         "source": "Catatan lapangan"
       }
     },

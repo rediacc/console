@@ -350,6 +350,7 @@ export const FACTS: readonly Fact[] = [
     value: 'worded',
     textKey: 'market.values.oneCommandMove',
     limitKey: 'market.values.oneCommandMoveLimit',
+    params: { days: 7 },
     source: 'rediacc-migrate',
   },
   {

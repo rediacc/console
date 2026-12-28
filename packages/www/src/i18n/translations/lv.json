@@ -98,7 +98,7 @@
       "getTheTool": "Iegūt rīku"
     },
     "getStartedMenu": {
-      "accountLine": "Informācijas panelis, licences, rezerves kopiju krātuves, pārlūka konsole, MI tērzēšana",
+      "accountLine": "Informācijas panelis, licences, rezerves kopiju krātuves",
       "installCli": "Instalēt CLI",
       "installLine": "Konts nav vajadzīgs, bezmaksas licence"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Vai esat gatavi klonēt savu pirmo sistēmu?",
-    "subtitle": "Vairums komandu testē neīstā testa vidē un tad cer uz labāko. Nokopējiet darbojošos sistēmu dažās sekundēs. Veiciet riskantās izmaiņas ar īstiem datiem. Produkcijas vide to nemaz nejūt. Sāciet ar vienu serveri un pievienojiet citus, kad tie ir vajadzīgi.",
+    "subtitle": "Testa vide reti ir tāda pati kā darba vide. Nokopējiet darbojošos sistēmu dažās sekundēs. Veiciet riskantās izmaiņas ar īstiem datiem. Oriģināls turpina darboties. Sāciet ar vienu serveri un pievienojiet citus, kad tie ir vajadzīgi.",
     "cta": {
       "primary": "Izveidot bezmaksas kontu",
       "secondary": "Sazināties ar pārdošanas komandu"
@@ -1011,7 +1011,7 @@
           {
             "id": "contact",
             "question": "Vai programmatūra sazinās ar Rediacc?",
-            "answer": "Jā, lai saņemtu un pagarinātu licences: kad izveidojat, kopējat, pārceļat vai atjaunojat lietotni, un aptuveni ik pēc 30 dienām (kopijai aptuveni ik pēc 4 dienām). Strādājošām lietotnēm tas nekad nav vajadzīgs. Varat uzturēt arī savu kontu serveri ar interneta piekļuvi vai bez tās."
+            "answer": "Jā, lai saņemtu un pagarinātu licences: kad izveidojat, kopējat, pārceļat vai atjaunojat lietotni, un aptuveni ik pēc 30 dienām (kopijai aptuveni ik pēc 4 dienām). Licence bez konta tiek pagarināta ik pēc 48 stundām. Strādājošām lietotnēm tas nekad nav vajadzīgs. Varat uzturēt arī savu kontu serveri ar interneta piekļuvi vai bez tās."
           }
         ]
       },
@@ -1055,7 +1055,7 @@
       },
       "ui": {
         "taxDisclaimer": "Cenas uzņēmumiem ASV dolāros, bez PVN. Pasūtījumi no ES un dažām citām Eiropas valstīm ir eiro. Vai pērkat kā privātpersona? Augstāk izvēlieties „Privātpersona”: ES valstīm redzēsiet kopējo cenu ar PVN, citām valstīm to parāda pasūtījuma lapa.",
-        "licenseContact": "Programmatūra sazinās ar Rediacc, lai saņemtu un pagarinātu licences: kad izveidojat, kopējat, pārceļat vai atjaunojat lietotni, un aptuveni ik pēc 30 dienām (kopijai aptuveni ik pēc 4 dienām). Strādājošām lietotnēm šī saziņa nekad nav vajadzīga. Varat uzturēt arī savu kontu serveri ar interneta piekļuvi vai bez tās.",
+        "licenseContact": "Programmatūra sazinās ar Rediacc, lai saņemtu un pagarinātu licences: kad izveidojat, kopējat, pārceļat vai atjaunojat lietotni, un aptuveni ik pēc 30 dienām (kopijai aptuveni ik pēc 4 dienām). Licence bez konta tiek pagarināta ik pēc 48 stundām. Strādājošām lietotnēm šī saziņa nekad nav vajadzīga. Varat uzturēt arī savu kontu serveri ar interneta piekļuvi vai bez tās.",
         "licenseContactLink": "Kas tiek nosūtīts un kad",
         "cta": {
           "enterprise": {
@@ -1548,6 +1548,10 @@
             "label": "Rediacc mitināta konsole un MI tērzēšana",
             "tip": "Ļauj pārlūkā izpildīt rdc komandas un tērzēt ar MI; darbojas konteinerā, ko uztur Rediacc. Nav tas pats, kas bezmaksas tīmekļa konts."
           },
+          "awake": {
+            "label": "MI tērzēšana paliek gatava",
+            "tip": "Cik ilgi asistents paliek gatavs pēc pēdējās lietošanas. Maksas plānos tas tiek palaists, kad atverat tērzēšanu, un norādītais laiks ir spēkā, kamēr tērzēšana ir atvērta un redzama ekrānā. Ar bezmaksas Professional tas tiek palaists, kad sākat rakstīt. Kamēr tas ir gatavs, nākamā atbilde pienāk bez palaišanas gaidīšanas."
+          },
           "agents": {
             "label": "Rediacc mitināti MI aģenti (MCP)",
             "tip": "Ļauj MI aģentiem darboties ar Rediacc, izmantojot Rediacc mitinātu galapunktu, ar tādu pašu uzskaiti kā konsolei. Vietējais MCP serveris (rdc mcp serve) darbojas visos plānos, ar kontu vai bez tā."
@@ -1612,6 +1616,7 @@
           "hours": "{{n}} stundas",
           "minutesPerDay": "{{n}} minūtes dienā",
           "noTimeLimit": "Bez laika ierobežojuma",
+          "onType": "Tiek palaists rakstot",
           "container": "Konteiners ar {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Jūsu pašu MI atslēga",
           "credits": "Rediacc modeļi: plānots",
@@ -4909,7 +4914,7 @@
         },
         "hero": {
           "title": "Migrējiet, neriskējot ar datiem",
-          "line": "Viena komanda pārceļ šifrēto repozitoriju uz citu serveri, un veco kopiju izdzēš tikai pēc jaunās palaišanas."
+          "line": "Viena komanda pārceļ šifrēto repozitoriju uz citu serveri, un vecais serveris patur savu disku vismaz 7 dienas."
         },
         "problem": {
           "title": "Migrācijas laikā dati ir visneaizsargātākie",
@@ -4976,7 +4981,7 @@
             },
             {
               "title": "Pārbaude",
-              "description": "Ja kaut kas neizdodas pirms pārslēgšanas, avots paliek, kur bija, ar visiem datiem. Veco kopiju izdzēš tikai pēc tam, kad palaists jaunais serveris, un viena komanda pārbauda pārceltās lietotnes darbspēju.",
+              "description": "Ja kaut kas neizdodas pirms pārslēgšanas, avots paliek, kur bija, ar visiem datiem. Pēc pārcelšanas vecais serveris patur disku vismaz 7 dienas, un viena komanda pārbauda pārceltās lietotnes darbspēju.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5064,7 +5069,7 @@
           },
           "failsafe": {
             "heading": "Neizdevusies pārcelšana atstāj avotu, kāds bija",
-            "body": "Ja kaut kas neizdodas pirms pārslēgšanas, avotā joprojām ir visi dati. Veco kopiju noņem tikai pēc tam, kad lietotne palaista jaunajā serverī."
+            "body": "Ja kaut kas neizdodas pirms pārslēgšanas, avotā joprojām ir visi dati. Pēc pārcelšanas vecais serveris patur disku vismaz 7 dienas."
           },
           "status": {
             "heading": "Viena komanda parāda ierīci un izmēru",
@@ -9591,7 +9596,7 @@
         "title": "Ar kontu",
         "for": "Jums patīk strādāt pārlūkā.",
         "points": [
-          "Konsole un MI asistents jūsu pārlūkā",
+          "Informācijas panelis un rezerves kopijas jūsu pārlūkā",
           "Lietotnes līdz {{gb}} GB, uz {{machines}} serveriem",
           "Vienai personai",
           "Rezerves kopijas nonāk jūsu pašu S3 krātuvē"
@@ -12804,7 +12809,7 @@
       "forgeManagedCopy": "Pārvaldītas datubāzes ikdienas rezerves kopiju var atjaunot jaunā klasterī. Par vietni ar tās failiem Laravel Forge dokumentācijā apgalvojumu neatradām.",
       "ploiBackups": "Datubāzu un failu rezerves kopijas, Pro un Unlimited plānos.",
       "oneCommandMove": "Viena komanda to nokopē, kamēr tā darbojas, un palaiž otrā serverī.",
-      "oneCommandMoveLimit": "Pēdējo izmaiņu pārnešanai tā apstājas. Pēc sekmīgas pārcelšanas kopiju vecajā serverī dzēš, ja vien nav norādīts --keep-source.",
+      "oneCommandMoveLimit": "Pēdējo izmaiņu pārnešanai tā apstājas. Vecais serveris patur veco disku vismaz {{days}} dienas vai, ja norādīts --keep-source, līdz cilvēks to izdzēš.",
       "coolifyClone": "Lietotni, pakalpojumu vai datubāzi var klonēt uz citu tā paša Coolify serveri, nosauktos sējumus pēc pieprasījuma. Datu kopēšanas laikā tā ir apturēta. Piesaistītās mapes (bind mounts) netiek kopētas.",
       "forgeMove": "Veselu DigitalOcean serveri ar Ubuntu 24.04 var migrēt uz Laravel VPS. Citos gadījumos Forge iesaka jaunu serveri un vietņu pārcelšanu. Komandu vienai vietnei neatradām.",
       "ploiClone": "Vietnes klons uz citu serveri, Pro un Unlimited plānos. Datubāzes klonē otrā solī; WordPress vietnēm tajā pašā.",
@@ -13114,7 +13119,7 @@
       },
       "cluster": {
         "value": "99,96%",
-        "label": "Atbildētas darbspējas pārbaudes atzarošanas laikā",
+        "label": "Atbildētas darbspējas pārbaudes klastera atzarošanas laikā",
         "source": "Piezīmes no prakses"
       }
     },

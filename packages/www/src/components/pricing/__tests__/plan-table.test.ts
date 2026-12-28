@@ -3,8 +3,10 @@
  * row to the constant (or the mirrored service term) it reads, so a change in packages/shared
  * moves the page with it, and a hand-typed number on the page has nowhere to live.
  */
+
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { AI_KEPT_AWAKE_MINUTES } from '@rediacc/shared/ai/kept-awake';
 import {
   FREE_ACCOUNT_MACHINES,
   FREE_PROFESSIONAL_LIMITS,
@@ -256,7 +258,7 @@ describe('the fold', () => {
 
   it('keeps only rows a plan or the code backs, in a staircase per section', () => {
     const rows = Object.values(FOLD_SECTIONS).flat();
-    expect(rows).toHaveLength(22);
+    expect(rows).toHaveLength(23);
     for (const gone of [
       'permissionGroups',
       'ceph',
@@ -330,25 +332,38 @@ describe('the fold', () => {
     ]);
   });
 
+  it('names the sizes that the containers start with', () => {
+    const sizing = readFileSync(
+      fileURLToPath(new URL('../../../../../../workers/proxy/src/sizing.ts', import.meta.url)),
+      'utf8'
+    );
+    for (const size of ['light', 'heavy'] as const) {
+      const found = new RegExp(
+        `${size}: \\{ instance: \\{ vcpu: ([\\d.]+), memoryMib: (\\d+)`
+      ).exec(sizing);
+      expect(SERVICE_TERMS.console[size], size).toEqual({
+        vcpu: Number(found?.[1]),
+        gib: Number(found?.[2]) / 1024,
+      });
+    }
+  });
+
   it('has no hosted console on the Free plan, meters it on free Professional and sizes it up on Business and Enterprise', () => {
     // The flag that the account server refuses by (console-entitlement.service.ts).
     expect(PLAN_METADATA.COMMUNITY.webConsole).toBe(false);
     for (const col of ['free', 'community'] as const) {
-      for (const row of ['console', 'agents', 'ai'] as const) {
+      for (const row of ['console', 'awake', 'agents', 'ai'] as const) {
         expect(renderCell(row, col, t, en).type, `${row}/${col}`).toBe('no');
       }
     }
     expect(lines('console', 'professionalFree')).toEqual([
       '15 minutes a day',
-      '0.25 vCPU, 1 GiB container',
+      '1 vCPU, 1 GiB container',
     ]);
-    expect(lines('console', 'professional')).toEqual([
-      'No time limit',
-      '0.25 vCPU, 1 GiB container',
-    ]);
+    expect(lines('console', 'professional')).toEqual(['No time limit', '1 vCPU, 1 GiB container']);
     expect(lines('console', 'business')).toEqual([
       'No time limit',
-      'Up to 0.5 vCPU, 4 GiB container',
+      'Up to 1 vCPU, 4 GiB container',
     ]);
     // The Rediacc-hosted AI agents follow the console's meter; the local rdc mcp is in the row tip.
     expect(FOLD_COLUMNS.map((col) => words('agents', col))).toEqual([
@@ -363,7 +378,12 @@ describe('the fold', () => {
       expect(lines('console', col)[0], col).toBe(words('agents', col));
     }
     // Hosted agents, console and AI all start on free Professional, so the stable staircase keeps their order.
-    expect(FOLD_SECTIONS.console).toEqual(['agents', 'console', 'ai']);
+    expect(FOLD_SECTIONS.console).toEqual(['agents', 'console', 'awake', 'ai']);
+    // The number is the one the chat works with. Free Professional is promised no time.
+    expect(FOLD_COLUMNS.map((col) => words('awake', col))).toEqual([
+      ...['Not included', 'Not included', 'Starts when you type'],
+      ...Array(3).fill(`${AI_KEPT_AWAKE_MINUTES} minutes`),
+    ]);
     expect(firstTier('agents')).toBe(FOLD_COLUMNS.indexOf('professionalFree'));
     expect(lines('ai', 'professional')).toEqual(['Your own AI key']);
     // Only the plans that the account server entitles have the credits.

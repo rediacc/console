@@ -28,7 +28,7 @@ proofs:
 
 The request expires after 10 minutes, and Ctrl+C cancels it. The CLI and the browser never talk directly, so this works on a server with no browser, in WSL with the browser on Windows, or with a phone. A link that was swapped fails the pairing-code comparison and nothing is released.
 
-When the store is empty, enabling seeds it from the local config and pulls it back to prove the round trip. When the store already has content, enable reconciles against it and aborts on a genuine divergence unless `--force` is passed. `--config-id <id>` attaches to an existing config.
+When the store is empty, enabling seeds it from the local config and pulls it back to prove the round trip. When the server copy is still empty, as after the first setup in the portal, the CLI offers to upload the local config into it. When the store already has content, enable reconciles against it and aborts on a genuine divergence unless `--force` is passed. `--config-id <id>` attaches to an existing config.
 
 ## Headless machines
 

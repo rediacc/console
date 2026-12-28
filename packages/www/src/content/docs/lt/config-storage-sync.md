@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: lt
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Užklausa baigia galioti po 10 minučių, o Ctrl+C ją atšaukia. CLI ir naršyklė tiesiogiai niekada nebendrauja, todėl tai veikia serveryje be naršyklės, WSL su naršykle sistemoje Windows arba naudojant telefoną. Jei nuoroda buvo sukeista, susiejimo kodas nesutampa, ir niekas neatskleidžiama.
 
-Kai duomenų saugykla tuščia, įjungimas ją užpildo vietine konfigūracija ir parsisiunčia atgal, kad patikrintų visą ciklą. Kai duomenų saugykloje jau yra turinio, įjungimas suderina su juo ir nutraukia darbą esant tikram skirtumui, nebent nurodyta `--force`. `--config-id <id>` prisijungia prie esamos konfigūracijos.
+Kai duomenų saugykla tuščia, įjungimas ją užpildo vietine konfigūracija ir parsisiunčia atgal, kad patikrintų visą ciklą. Kai serveryje esanti kopija dar tuščia, pavyzdžiui, po pirminės sąrankos portale, CLI pasiūlo į ją įkelti vietinę konfigūraciją. Kai duomenų saugykloje jau yra turinio, įjungimas suderina su juo ir nutraukia darbą esant tikram skirtumui, nebent nurodyta `--force`. `--config-id <id>` prisijungia prie esamos konfigūracijos.
 
 ## Įrenginiai be grafinės aplinkos
 

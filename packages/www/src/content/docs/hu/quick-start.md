@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: hu
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Gyors kezdés
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## A kiszolgáló hozzáadása és beállítása
+
+Ha van fiókja, a kiszolgáló hozzáadása előtt futtassa az `rdc auth login`, majd az [`rdc vault enable`](/hu/docs/config-storage-sync) parancsot. Ezután a fiókportál megjeleníti ennek a számítógépnek a kiszolgálóit és alkalmazásait.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

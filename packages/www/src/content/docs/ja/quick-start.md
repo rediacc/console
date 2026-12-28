@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: ja
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,6 +38,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## サーバーを追加してセットアップする
+
+アカウントがある場合は、サーバーを追加する前に、`rdc auth login`を実行してから[`rdc vault enable`](/ja/docs/config-storage-sync)を実行します。これで、このコンピューターのサーバーとアプリがアカウントポータルに一覧表示されます。
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

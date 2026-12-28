@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: da
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Anmodningen udløber efter 10 minutter, og Ctrl+C annullerer den. CLI'en og browseren taler aldrig direkte sammen, så det virker på en server uden browser, i WSL med browseren på Windows eller med en telefon. Et link, der er blevet byttet ud, består ikke sammenligningen af parringskoden, og intet frigives.
 
-Når lageret er tomt, fylder kommandoen det med den lokale konfiguration og henter den tilbage igen som bevis på, at det virker begge veje. Når lageret allerede har indhold, afstemmer kommandoen konfigurationen med det og afbryder ved en reel uoverensstemmelse, medmindre `--force` er angivet. `--config-id <id>` knytter sig til en eksisterende konfiguration.
+Når lageret er tomt, fylder kommandoen det med den lokale konfiguration og henter den tilbage igen som bevis på, at det virker begge veje. Når serverkopien stadig er tom, f.eks. efter den første opsætning i portalen, tilbyder CLI'en at uploade den lokale konfiguration til den. Når lageret allerede har indhold, afstemmer kommandoen konfigurationen med det og afbryder ved en reel uoverensstemmelse, medmindre `--force` er angivet. `--config-id <id>` knytter sig til en eksisterende konfiguration.
 
 ## Maskiner uden skærm
 

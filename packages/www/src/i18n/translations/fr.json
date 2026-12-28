@@ -212,7 +212,7 @@
       "primary": "Créer un compte gratuit",
       "secondary": "Parler à nos commerciaux"
     },
-    "subtitle": "La plupart des équipes testent sur un faux environnement de préproduction, puis croisent les doigts. Copiez votre système en production en quelques secondes. Lancez le changement risqué sur de vraies données. La production n'en sent rien. Commencez avec un serveur et ajoutez-en quand il le faut.",
+    "subtitle": "Un environnement de préproduction ressemble rarement à la production. Copiez votre système en production en quelques secondes. Lancez le changement risqué sur de vraies données. L'original continue de fonctionner. Commencez avec un serveur et ajoutez-en quand il le faut.",
     "title": "Êtes-vous prêt à cloner votre première infrastructure ?"
   },
   "hero": {
@@ -286,7 +286,7 @@
       "getTheTool": "Obtenir l'outil"
     },
     "getStartedMenu": {
-      "accountLine": "Dashboard, licences, stockages de sauvegarde, console dans le navigateur, chat IA",
+      "accountLine": "Dashboard, licences, stockages de sauvegarde",
       "installCli": "Installer la CLI",
       "installLine": "Sans compte, licence gratuite"
     },
@@ -2996,6 +2996,10 @@
             "label": "Console et chat IA hébergés par Rediacc",
             "tip": "Exécute les commandes rdc et le chat IA depuis le navigateur, dans un conteneur exploité par Rediacc. Distinct du compte web gratuit."
           },
+          "awake": {
+            "label": "Le chat IA reste prêt",
+            "tip": "Durée pendant laquelle l'assistant reste prêt après la dernière utilisation. Avec les forfaits payants, il démarre à l'ouverture du chat, et la durée s'applique tant que le chat est ouvert et visible à l'écran. Avec Professional gratuit, il démarre dès que vous commencez à écrire. Tant qu'il est prêt, la réponse suivante arrive sans attendre le démarrage."
+          },
           "agents": {
             "label": "Agents IA hébergés par Rediacc (MCP)",
             "tip": "Permet à des agents IA de piloter Rediacc via un point de terminaison hébergé par Rediacc, décompté comme la console. Le serveur MCP local (rdc mcp serve) fonctionne avec tous les forfaits, avec ou sans compte."
@@ -3060,6 +3064,7 @@
           "hours": "{{n}} heures",
           "minutesPerDay": "{{n}} minutes par jour",
           "noTimeLimit": "Sans limite de durée",
+          "onType": "Démarre dès la saisie",
           "container": "Conteneur {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Votre propre clé d'IA",
           "credits": "Modèles de Rediacc : en projet",
@@ -3322,7 +3327,7 @@
           {
             "id": "contact",
             "question": "Le logiciel contacte-t-il Rediacc ?",
-            "answer": "Oui, pour obtenir et renouveler des licences : quand vous créez, copiez, déplacez ou restaurez une application, et tous les 30 jours environ (tous les 4 jours environ pour une copie). Les applications en marche n'en ont jamais besoin. Vous pouvez aussi exploiter votre propre serveur de compte, avec ou sans accès à internet."
+            "answer": "Oui, pour obtenir et renouveler des licences : quand vous créez, copiez, déplacez ou restaurez une application, et tous les 30 jours environ (tous les 4 jours environ pour une copie). La licence sans compte se renouvelle toutes les 48 heures. Les applications en marche n'en ont jamais besoin. Vous pouvez aussi exploiter votre propre serveur de compte, avec ou sans accès à internet."
           }
         ]
       },
@@ -3528,7 +3533,7 @@
         },
         "perLicense": "par licence",
         "taxDisclaimer": "Prix pour les entreprises, en USD, hors TVA. Les commandes depuis l'UE et quelques autres pays européens sont en euros. Vous achetez en tant que particulier ? Choisissez « Particulier » ci-dessus : pour les pays de l'UE, vous voyez le prix total, TVA comprise ; pour les autres pays, la page de commande l'affiche.",
-        "licenseContact": "Le logiciel contacte Rediacc pour obtenir et renouveler ses licences : quand vous créez, copiez, déplacez ou restaurez une application, et tous les 30 jours environ (tous les 4 jours environ pour une copie). Les applications en marche n'ont jamais besoin de ce contact. Vous pouvez aussi exploiter votre propre serveur de compte, avec ou sans accès à internet.",
+        "licenseContact": "Le logiciel contacte Rediacc pour obtenir et renouveler ses licences : quand vous créez, copiez, déplacez ou restaurez une application, et tous les 30 jours environ (tous les 4 jours environ pour une copie). La licence sans compte se renouvelle toutes les 48 heures. Les applications en marche n'ont jamais besoin de ce contact. Vous pouvez aussi exploiter votre propre serveur de compte, avec ou sans accès à internet.",
         "licenseContactLink": "Ce qui est envoyé, et quand",
         "price": {
           "perMonth": "/mois",
@@ -5209,7 +5214,7 @@
         "title": "Avec un compte",
         "for": "Vous aimez travailler dans le navigateur.",
         "points": [
-          "Console et assistant IA dans votre navigateur",
+          "Dashboard et sauvegardes dans votre navigateur",
           "Des applications de {{gb}} GB au maximum, sur {{machines}} serveurs",
           "Pour une seule personne",
           "Les sauvegardes vont dans votre propre stockage S3"
@@ -7676,7 +7681,7 @@
         },
         "hero": {
           "title": "Migrez sans risquer vos données",
-          "line": "Une seule commande déplace le dépôt chiffré vers un autre serveur, et l'ancienne copie n'est supprimée qu'une fois la nouvelle démarrée."
+          "line": "Une seule commande déplace le dépôt chiffré vers un autre serveur, et l'ancien serveur conserve son disque au moins 7 jours."
         },
         "howItWorks": {
           "steps": [
@@ -7694,7 +7699,7 @@
             },
             {
               "title": "Vérifier",
-              "description": "Si quelque chose échoue avant la bascule, la source reste en place avec toutes ses données. L'ancienne copie n'est supprimée qu'une fois le nouveau serveur démarré, et une commande vérifie la santé de l'application déplacée.",
+              "description": "Si quelque chose échoue avant la bascule, la source reste en place avec toutes ses données. Après le déplacement, l'ancien serveur conserve le disque au moins 7 jours, et une commande vérifie la santé de l'application déplacée.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -7773,7 +7778,7 @@
           },
           "failsafe": {
             "heading": "Un déplacement en échec laisse la source intacte",
-            "body": "Si quelque chose échoue avant la bascule, la source possède toujours toutes ses données. L'ancienne copie n'est retirée qu'une fois l'application démarrée sur le nouveau serveur."
+            "body": "Si quelque chose échoue avant la bascule, la source possède toujours toutes ses données. Après le déplacement, l'ancien serveur conserve le disque au moins 7 jours."
           },
           "status": {
             "heading": "Une seule commande indique la machine et la taille",
@@ -12780,7 +12785,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Contrôles de santé réussis pendant un fork",
+        "label": "Contrôles de santé réussis pendant un fork de cluster",
         "source": "Notes de terrain"
       }
     },
@@ -12878,7 +12883,7 @@
       "forgeManagedCopy": "Une sauvegarde quotidienne d'une base de données gérée peut être restaurée dans un nouveau cluster. Pour un site avec ses fichiers, nous n'avons trouvé aucune mention dans la documentation de Laravel Forge.",
       "ploiBackups": "Des sauvegardes de base de données et de fichiers, avec les forfaits Pro et Unlimited.",
       "oneCommandMove": "Une seule commande la copie pendant qu'elle tourne et la démarre sur l'autre serveur.",
-      "oneCommandMoveLimit": "Elle s'arrête pour les derniers changements. Après un déplacement réussi, la copie sur l'ancien serveur est supprimée, sauf si --keep-source est indiqué.",
+      "oneCommandMoveLimit": "Elle s'arrête pour les derniers changements. L'ancien serveur conserve l'ancien disque au moins {{days}} jours, ou, avec --keep-source, jusqu'à ce qu'une personne le supprime.",
       "coolifyClone": "Une application, un service ou une base de données peut être cloné sur un autre serveur du même Coolify, avec les volumes nommés sur demande. L'élément cloné s'arrête pendant la copie de ses données. Les bind mounts ne sont pas copiés.",
       "forgeMove": "Un serveur DigitalOcean entier sous Ubuntu 24.04 peut être migré vers Laravel VPS. Pour les autres déplacements, Forge conseille de prendre un nouveau serveur et d'y déplacer les sites. Nous n'avons trouvé aucune commande pour un seul site.",
       "ploiClone": "Un clone de site vers un autre serveur, avec les forfaits Pro et Unlimited. Les bases de données sont clonées dans une seconde étape ; pour les sites WordPress, dans la même.",

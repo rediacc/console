@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: fi
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Tilaus ja lisensointi
@@ -50,7 +50,7 @@ Voit myös asettaa ympäristömuuttujat `REDIACC_TOKEN` ja `REDIACC_ACCOUNT_SERV
 
 ## Mitä lisenssitarkistus lähettää
 
-`rdc` pyytää tilipalvelimelta lisenssin, kun sovellus luodaan, kopioidaan, siirretään tai palautetaan. Kone uusii sen itse noin 30 päivän välein, kopion kohdalla noin 4 päivän välein. Käynnissä olevat sovellukset eivät koskaan tarvitse tätä yhteyttä.
+`rdc` pyytää tilipalvelimelta lisenssin, kun sovellus luodaan, kopioidaan, siirretään tai palautetaan. Kone uusii sen itse noin 30 päivän välein, kopion kohdalla noin 4 päivän välein. Ilman tiliä saatava lisenssi uusitaan 48 tunnin välein. Käynnissä olevat sovellukset eivät koskaan tarvitse tätä yhteyttä.
 
 | Lähetetään | Tarkoitus | Säilytys |
 |---|---|---|

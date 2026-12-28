@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: id
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Permintaan kedaluwarsa setelah 10 menit, dan Ctrl+C membatalkannya. CLI dan browser tidak pernah berkomunikasi langsung, sehingga cara ini berfungsi di server tanpa browser, di WSL dengan browser di Windows, atau dengan ponsel. Jika tautan diganti orang lain, pencocokan kode penyandingan gagal dan tidak ada apa pun yang diserahkan.
 
-Jika penyimpanan kosong, perintah ini mengisinya dari konfigurasi lokal, lalu menariknya kembali untuk memastikan pengiriman dan pengambilan berhasil. Jika penyimpanan sudah berisi, perintah ini mencocokkan keduanya dan berhenti jika isinya benar-benar berbeda, kecuali `--force` diberikan. `--config-id <id>` menghubungkan ke konfigurasi yang sudah ada.
+Jika penyimpanan kosong, perintah ini mengisinya dari konfigurasi lokal, lalu menariknya kembali untuk memastikan pengiriman dan pengambilan berhasil. Jika salinan di server masih kosong, misalnya setelah penyiapan pertama di portal, CLI menawarkan untuk mengunggah konfigurasi lokal ke salinan tersebut. Jika penyimpanan sudah berisi, perintah ini mencocokkan keduanya dan berhenti jika isinya benar-benar berbeda, kecuali `--force` diberikan. `--config-id <id>` menghubungkan ke konfigurasi yang sudah ada.
 
 ## Mesin headless
 

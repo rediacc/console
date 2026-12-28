@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: et
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,6 +38,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Serveri lisamine ja seadistamine
+
+Kui sul on konto, käivita enne serveri lisamist `rdc auth login` ja seejärel [`rdc vault enable`](/et/docs/config-storage-sync). Siis näitab kontoportaal selle arvuti servereid ja rakendusi.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

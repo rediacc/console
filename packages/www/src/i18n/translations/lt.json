@@ -98,7 +98,7 @@
       "getTheTool": "Gaukite įrankį"
     },
     "getStartedMenu": {
-      "accountLine": "Apžvalga, licencijos, atsarginių kopijų duomenų saugyklos, konsolė naršyklėje, DI pokalbis",
+      "accountLine": "Apžvalga, licencijos, atsarginių kopijų duomenų saugyklos",
       "installCli": "Įdiegti CLI",
       "installLine": "Paskyros nereikia, licencija nemokama"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Pasiruošę klonuoti pirmąją sistemą?",
-    "subtitle": "Dauguma komandų testuoja netikroje bandomojoje aplinkoje ir tikisi geriausio. Nukopijuokite veikiančią sistemą per kelias sekundes. Rizikingą pakeitimą išbandykite su tikrais duomenimis. Gamybinė aplinka to nė nepajus. Pradėkite nuo vieno serverio ir pridėkite daugiau, kai prireiks.",
+    "subtitle": "Bandomoji aplinka retai būna tokia pati kaip veikianti. Nukopijuokite veikiančią sistemą per kelias sekundes. Rizikingą pakeitimą išbandykite su tikrais duomenimis. Originalas veikia toliau. Pradėkite nuo vieno serverio ir pridėkite daugiau, kai prireiks.",
     "cta": {
       "primary": "Sukurti nemokamą paskyrą",
       "secondary": "Susisiekti su pardavimais"
@@ -1011,7 +1011,7 @@
           {
             "id": "contact",
             "question": "Ar programinė įranga susisiekia su Rediacc?",
-            "answer": "Taip, kad gautų ir pratęstų licencijas: kai sukuriate, kopijuojate, perkeliate ar atkuriate programą ir maždaug kas 30 dienų (kopijai maždaug kas 4 dienas). Veikiančioms programoms to niekada nereikia. Taip pat galite naudoti savo paskyrų serverį, su interneto ryšiu arba be jo."
+            "answer": "Taip, kad gautų ir pratęstų licencijas: kai sukuriate, kopijuojate, perkeliate ar atkuriate programą ir maždaug kas 30 dienų (kopijai maždaug kas 4 dienas). Licencija be paskyros pratęsiama kas 48 valandas. Veikiančioms programoms to niekada nereikia. Taip pat galite naudoti savo paskyrų serverį, su interneto ryšiu arba be jo."
           }
         ]
       },
@@ -1055,7 +1055,7 @@
       },
       "ui": {
         "taxDisclaimer": "Kainos verslui nurodytos USD, be PVM. Užsakymai iš ES ir kai kurių kitų Europos šalių atliekami eurais. Perkate kaip privatus asmuo? Viršuje pasirinkite „Privatus asmuo“: ES šalims matysite visą kainą su PVM, kitoms šalims ji rodoma užsakymo puslapyje.",
-        "licenseContact": "Programinė įranga susisiekia su Rediacc, kad gautų ir pratęstų licencijas: kai sukuriate, kopijuojate, perkeliate ar atkuriate programą ir maždaug kas 30 dienų (kopijai maždaug kas 4 dienas). Veikiančioms programoms šio ryšio niekada nereikia. Taip pat galite naudoti savo paskyrų serverį, su interneto ryšiu arba be jo.",
+        "licenseContact": "Programinė įranga susisiekia su Rediacc, kad gautų ir pratęstų licencijas: kai sukuriate, kopijuojate, perkeliate ar atkuriate programą ir maždaug kas 30 dienų (kopijai maždaug kas 4 dienas). Licencija be paskyros pratęsiama kas 48 valandas. Veikiančioms programoms šio ryšio niekada nereikia. Taip pat galite naudoti savo paskyrų serverį, su interneto ryšiu arba be jo.",
         "licenseContactLink": "Kas siunčiama ir kada",
         "cta": {
           "enterprise": {
@@ -1548,6 +1548,10 @@
             "label": "Rediacc debesijos konsolė ir DI pokalbis",
             "tip": "Vykdo rdc komandas ir DI pokalbį iš naršyklės Rediacc valdomame konteineryje. Atskirai nuo nemokamos žiniatinklio paskyros."
           },
+          "awake": {
+            "label": "DI pokalbis lieka parengtas",
+            "tip": "Kiek laiko asistentas lieka parengtas po paskutinio naudojimo. Mokamuose planuose jis paleidžiamas atidarius pokalbį, o nurodytas laikas galioja, kol pokalbis atidarytas ir matomas ekrane. Su nemokamu Professional jis paleidžiamas, kai pradedate rašyti. Kol jis parengtas, kitas atsakymas ateina nelaukiant paleidimo."
+          },
           "agents": {
             "label": "Rediacc debesijos DI agentai (MCP)",
             "tip": "Leidžia DI agentams valdyti Rediacc per Rediacc debesijoje veikiantį prieigos tašką; matuojama kaip konsolė. Vietinis MCP serveris (rdc mcp serve) veikia kiekviename plane, su paskyra ar be jos."
@@ -1612,6 +1616,7 @@
           "hours": "{{n}} val.",
           "minutesPerDay": "{{n}} min. per dieną",
           "noTimeLimit": "Be laiko ribos",
+          "onType": "Paleidžiama pradėjus rašyti",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteineris",
           "ownKey": "Jūsų DI raktas",
           "credits": "Rediacc modeliai: planuojama",
@@ -4909,7 +4914,7 @@
         },
         "hero": {
           "title": "Perkelkite nerizikuodami duomenimis",
-          "line": "Viena komanda perkelia užšifruotą saugyklą į kitą serverį, o senoji kopija ištrinama tik paleidus naująją."
+          "line": "Viena komanda perkelia užšifruotą saugyklą į kitą serverį, o senasis serveris savo diską saugo bent 7 dienas."
         },
         "problem": {
           "title": "Per migraciją duomenys labiausiai pažeidžiami",
@@ -4976,7 +4981,7 @@
             },
             {
               "title": "Patikra",
-              "description": "Jei kas nors nepavyksta iki perjungimo, šaltinis lieka ten, kur buvo, su visais duomenimis. Senoji kopija ištrinama tik pasileidus naujajam serveriui, o viena komanda patikrina perkeltos programos būklę.",
+              "description": "Jei kas nors nepavyksta iki perjungimo, šaltinis lieka ten, kur buvo, su visais duomenimis. Po perkėlimo senasis serveris diską saugo bent 7 dienas, o viena komanda patikrina perkeltos programos būklę.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5064,7 +5069,7 @@
           },
           "failsafe": {
             "heading": "Nepavykęs perkėlimas palieka šaltinį, koks buvo",
-            "body": "Jei kas nors nepavyksta iki perjungimo, šaltinis vis dar turi visus duomenis. Senoji kopija pašalinama tik programai pasileidus naujame serveryje."
+            "body": "Jei kas nors nepavyksta iki perjungimo, šaltinis vis dar turi visus duomenis. Po perkėlimo senasis serveris diską saugo bent 7 dienas."
           },
           "status": {
             "heading": "Viena komanda parodo įrenginį ir dydį",
@@ -9607,7 +9612,7 @@
         "title": "Su paskyra",
         "for": "Jums patinka dirbti naršyklėje.",
         "points": [
-          "Konsolė ir DI asistentas jūsų naršyklėje",
+          "Apžvalga ir atsarginės kopijos jūsų naršyklėje",
           "Programos iki {{gb}} GB, {{machines}} serveriuose",
           "Vienam asmeniui",
           "Atsarginės kopijos keliauja į jūsų pačių S3 saugyklą"
@@ -12820,7 +12825,7 @@
       "forgeManagedCopy": "Valdomos duomenų bazės kasdienę kopiją galima atkurti į naują klasterį. Apie svetainę su failais Laravel Forge dokumentacijoje teiginio neradome.",
       "ploiBackups": "Duomenų bazių ir failų atsarginės kopijos Pro ir Unlimited planuose.",
       "oneCommandMove": "Viena komanda nukopijuoja ją veikiančią ir paleidžia kitame serveryje.",
-      "oneCommandMoveLimit": "Paskutiniams pakeitimams ji sustoja. Sėkmingai perkėlus, kopija sename serveryje ištrinama, nebent nurodyta --keep-source.",
+      "oneCommandMoveLimit": "Paskutiniams pakeitimams ji sustoja. Senasis serveris saugo senąjį diską bent {{days}} dienas arba, nurodžius --keep-source, tol, kol žmogus jį ištrins.",
       "coolifyClone": "Programą, paslaugą ar duomenų bazę galima klonuoti į kitą to paties Coolify serverį, su įvardytais tomais pagal pageidavimą. Duomenų kopijavimo metu ji sustoja. Susietieji aplankai (bind mounts) nekopijuojami.",
       "forgeMove": "Visą DigitalOcean serverį su Ubuntu 24.04 galima perkelti į Laravel VPS. Kitiems perkėlimams Forge pataria imti naują serverį ir perkelti svetaines. Komandos vienai svetainei neradome.",
       "ploiClone": "Svetainės klonas į kitą serverį Pro ir Unlimited planuose. Duomenų bazės klonuojamos antru žingsniu; WordPress svetainėms tuo pačiu.",
@@ -13130,7 +13135,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Atsakytos būklės patikros kuriant atšaką",
+        "label": "Atsakytos būklės patikros kuriant klasterio atšaką",
         "source": "Užrašai iš praktikos"
       }
     },

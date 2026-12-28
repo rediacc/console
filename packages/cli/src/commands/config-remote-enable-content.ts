@@ -9,6 +9,9 @@ export function countResources(config: RdcConfig): { machines: number; repos: nu
   };
 }
 
+/** Sections that hold preferences, not data: a login writes `account` by itself, and `defaults` is a language or a size. */
+export const PREFERENCE_SECTIONS: ReadonlySet<string> = new Set(['account', 'defaults']);
+
 /** Envelope fields toFullConfig adds; they say nothing about the content an enable would replace. */
 const ENVELOPE_KEYS = new Set([
   'envelopeVersion',

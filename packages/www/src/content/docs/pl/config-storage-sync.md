@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: pl
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Żądanie wygasa po 10 minutach, a Ctrl+C je anuluje. CLI i przeglądarka nigdy nie komunikują się bezpośrednio, więc działa to na serwerze bez przeglądarki, w WSL z przeglądarką w Windows lub z telefonem. Podmieniony link nie przejdzie porównania kodu parowania i nic nie zostanie udostępnione.
 
-Gdy magazyn jest pusty, włączenie zapełnia go lokalną konfiguracją i pobiera ją z powrotem, aby sprawdzić pełny obieg. Gdy magazyn ma już zawartość, włączenie uzgadnia ją z lokalną i przerywa przy faktycznej rozbieżności, chyba że podano `--force`. `--config-id <id>` dołącza do istniejącej konfiguracji.
+Gdy magazyn jest pusty, włączenie zapełnia go lokalną konfiguracją i pobiera ją z powrotem, aby sprawdzić pełny obieg. Gdy kopia na serwerze jest jeszcze pusta, na przykład po pierwszej konfiguracji w portalu, CLI proponuje przesłać do niej lokalną konfigurację. Gdy magazyn ma już zawartość, włączenie uzgadnia ją z lokalną i przerywa przy faktycznej rozbieżności, chyba że podano `--force`. `--config-id <id>` dołącza do istniejącej konfiguracji.
 
 ## Maszyny bez interfejsu
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: sl
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Naročnina in licenciranje
@@ -50,7 +50,7 @@ Deluje tudi nastavitev `REDIACC_TOKEN` in `REDIACC_ACCOUNT_SERVER` v okolju. Obs
 
 ## Kaj pošlje preverjanje licence
 
-`rdc` od strežnika uporabniških računov zahteva licenco, ko se aplikacija ustvari, kopira, preseli ali obnovi. Stroj jo podaljša sam, približno vsakih 30 dni, pri kopiji pa približno vsake 4 dni. Aplikacije, ki tečejo, tega stika nikoli ne potrebujejo.
+`rdc` od strežnika uporabniških računov zahteva licenco, ko se aplikacija ustvari, kopira, preseli ali obnovi. Stroj jo podaljša sam, približno vsakih 30 dni, pri kopiji pa približno vsake 4 dni. Licenca brez računa se podaljša vsakih 48 ur. Aplikacije, ki tečejo, tega stika nikoli ne potrebujejo.
 
 | Poslano | Namen | Hramba |
 |---|---|---|

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: zh
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,6 +38,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## 添加并设置服务器
+
+如果你有账户，请在添加服务器之前先运行 `rdc auth login`，再运行 [`rdc vault enable`](/zh/docs/config-storage-sync)。之后，账户门户会列出这台电脑上的服务器和应用。
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

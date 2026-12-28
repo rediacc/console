@@ -212,7 +212,7 @@
       "primary": "Kostenloses Konto erstellen",
       "secondary": "Vertrieb kontaktieren"
     },
-    "subtitle": "Die meisten Teams testen in einem Schein-Staging und hoffen dann das Beste. Kopieren Sie Ihr Live-System in Sekunden. Führen Sie die riskante Änderung mit echten Daten aus. Die Produktion merkt nichts davon. Starten Sie mit einem Server und fügen Sie weitere hinzu, wenn Sie sie brauchen.",
+    "subtitle": "Ein Staging-System gleicht selten dem Live-System. Kopieren Sie Ihr Live-System in Sekunden. Führen Sie die riskante Änderung mit echten Daten aus. Das Original läuft weiter. Starten Sie mit einem Server und fügen Sie weitere hinzu, wenn Sie sie brauchen.",
     "title": "Bereit, Ihren ersten Stack zu klonen?"
   },
   "hero": {
@@ -286,7 +286,7 @@
       "getTheTool": "Das Tool holen"
     },
     "getStartedMenu": {
-      "accountLine": "Dashboard, Lizenzen, Backup-Speicher, Browser-Konsole, KI-Chat",
+      "accountLine": "Dashboard, Lizenzen, Backup-Speicher",
       "installCli": "CLI installieren",
       "installLine": "Kein Konto nötig, Kostenlose Lizenz"
     },
@@ -3000,6 +3000,10 @@
             "label": "Von Rediacc gehostete Konsole und KI-Chat",
             "tip": "Führt rdc-Befehle und den KI-Chat im Browser aus, in einem Container, den Rediacc betreibt. Unabhängig vom kostenlosen Webkonto."
           },
+          "awake": {
+            "label": "KI-Chat bleibt bereit",
+            "tip": "So lange bleibt der Assistent nach der letzten Nutzung bereit. In kostenpflichtigen Tarifen startet er, wenn Sie den Chat öffnen, und die Zeit gilt, solange der Chat geöffnet und sichtbar ist. Beim kostenlosen Professional startet er, wenn Sie zu tippen beginnen. Solange er bereit ist, kommt die nächste Antwort, ohne dass Sie auf den Start warten müssen."
+          },
           "agents": {
             "label": "Von Rediacc gehostete KI-Agenten (MCP)",
             "tip": "Lässt KI-Agenten Rediacc über einen von Rediacc gehosteten Endpunkt bedienen, abgerechnet wie die Konsole. Der lokale MCP-Server (rdc mcp serve) funktioniert in jedem Tarif, mit oder ohne Konto."
@@ -3064,6 +3068,7 @@
           "hours": "{{n}} Stunden",
           "minutesPerDay": "{{n}} Minuten pro Tag",
           "noTimeLimit": "Ohne Zeitlimit",
+          "onType": "Startet beim Tippen",
           "container": "Container mit {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Eigener KI-Schlüssel",
           "credits": "Modelle von Rediacc: geplant",
@@ -3326,7 +3331,7 @@
           {
             "id": "contact",
             "question": "Meldet sich die Software bei Rediacc?",
-            "answer": "Ja, um Lizenzen zu holen und zu verlängern: wenn Sie eine App erstellen, kopieren, verschieben oder wiederherstellen, und etwa alle 30 Tage (etwa alle 4 Tage bei einer Kopie). Laufende Apps brauchen das nie. Sie können auch einen eigenen Account-Server betreiben, mit oder ohne Internetzugang."
+            "answer": "Ja, um Lizenzen zu holen und zu verlängern: wenn Sie eine App erstellen, kopieren, verschieben oder wiederherstellen, und etwa alle 30 Tage (etwa alle 4 Tage bei einer Kopie). Die Lizenz ohne Konto wird alle 48 Stunden erneuert. Laufende Apps brauchen das nie. Sie können auch einen eigenen Account-Server betreiben, mit oder ohne Internetzugang."
           }
         ]
       },
@@ -3532,7 +3537,7 @@
         },
         "perLicense": "pro Lizenz",
         "taxDisclaimer": "Preise für Unternehmen, in USD, ohne USt. Bestellungen aus der EU und einigen anderen europäischen Ländern laufen in Euro. Sie kaufen als Privatperson? Wählen Sie oben „Privatperson“: Für EU-Länder sehen Sie den Gesamtpreis mit USt., für andere Länder zeigt ihn die Bestellseite.",
-        "licenseContact": "Die Software meldet sich bei Rediacc, um ihre Lizenzen zu holen und zu verlängern: wenn Sie eine App erstellen, kopieren, verschieben oder wiederherstellen, und etwa alle 30 Tage (etwa alle 4 Tage bei einer Kopie). Laufende Apps brauchen diesen Kontakt nie. Sie können auch einen eigenen Account-Server betreiben, mit oder ohne Internetzugang.",
+        "licenseContact": "Die Software meldet sich bei Rediacc, um ihre Lizenzen zu holen und zu verlängern: wenn Sie eine App erstellen, kopieren, verschieben oder wiederherstellen, und etwa alle 30 Tage (etwa alle 4 Tage bei einer Kopie). Die Lizenz ohne Konto wird alle 48 Stunden erneuert. Laufende Apps brauchen diesen Kontakt nie. Sie können auch einen eigenen Account-Server betreiben, mit oder ohne Internetzugang.",
         "licenseContactLink": "Was gesendet wird und wann",
         "price": {
           "perMonth": "/Monat",
@@ -5213,7 +5218,7 @@
         "title": "Mit Konto",
         "for": "Sie arbeiten gern im Browser.",
         "points": [
-          "Konsole und KI-Assistent in Ihrem Browser",
+          "Dashboard und Backups in Ihrem Browser",
           "Apps mit höchstens {{gb}} GB, auf {{machines}} Servern",
           "Für eine Person",
           "Backups gehen in Ihren eigenen S3-Speicher"
@@ -7676,7 +7681,7 @@
         },
         "hero": {
           "title": "Sicher migrieren – ohne Datenverlust",
-          "line": "Ein Befehl verschiebt das verschlüsselte Repository auf einen anderen Server, und die alte Kopie wird erst gelöscht, nachdem die neue läuft."
+          "line": "Ein Befehl verschiebt das verschlüsselte Repository auf einen anderen Server, und der alte Server behält seine Festplatte mindestens 7 Tage."
         },
         "howItWorks": {
           "steps": [
@@ -7694,7 +7699,7 @@
             },
             {
               "title": "Verifizieren",
-              "description": "Schlägt vor der Umschaltung etwas fehl, bleibt die Quelle samt aller Daten, wo sie war. Die alte Kopie wird erst gelöscht, nachdem der neue Server gestartet ist, und ein Befehl prüft den Zustand der umgezogenen App.",
+              "description": "Schlägt vor der Umschaltung etwas fehl, bleibt die Quelle samt aller Daten, wo sie war. Nach dem Umzug behält der alte Server die Festplatte mindestens 7 Tage, und ein Befehl prüft den Zustand der umgezogenen App.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -7773,7 +7778,7 @@
           },
           "failsafe": {
             "heading": "Ein fehlgeschlagener Umzug lässt die Quelle, wie sie war",
-            "body": "Schlägt vor der Umschaltung etwas fehl, hat die Quelle weiterhin alle Daten. Die alte Kopie wird erst entfernt, nachdem die App auf dem neuen Server gestartet ist."
+            "body": "Schlägt vor der Umschaltung etwas fehl, hat die Quelle weiterhin alle Daten. Nach dem Umzug behält der alte Server die Festplatte mindestens 7 Tage."
           },
           "status": {
             "heading": "Ein Befehl zeigt Maschine und Größe",
@@ -12774,7 +12779,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Health-Checks beantwortet, mitten im Fork",
+        "label": "Health-Checks beantwortet, mitten im Cluster-Fork",
         "source": "Praxisnotizen"
       }
     },
@@ -12872,7 +12877,7 @@
       "forgeManagedCopy": "Ein tägliches Backup einer verwalteten Datenbank kann in einem neuen Cluster wiederhergestellt werden. Für eine Site mit ihren Dateien haben wir in der Dokumentation von Laravel Forge keine Angabe gefunden.",
       "ploiBackups": "Datenbank-Backups und Datei-Backups, in den Tarifen Pro und Unlimited.",
       "oneCommandMove": "Ein Befehl kopiert sie, während sie läuft, und startet sie auf dem anderen Server.",
-      "oneCommandMoveLimit": "Für die letzten Änderungen stoppt sie. Nach einem erfolgreichen Umzug wird die Kopie auf dem alten Server gelöscht, sofern nicht --keep-source angegeben ist.",
+      "oneCommandMoveLimit": "Für die letzten Änderungen stoppt sie. Der alte Server behält die alte Festplatte mindestens {{days}} Tage, oder mit --keep-source so lange, bis jemand sie löscht.",
       "coolifyClone": "Eine App, ein Dienst oder eine Datenbank kann auf einen anderen Server desselben Coolify geklont werden, mit benannten Volumes auf Wunsch. Während die Daten kopiert werden, stoppt das Kopierte. Bind-Mounts werden nicht kopiert.",
       "forgeMove": "Ein ganzer DigitalOcean-Server mit Ubuntu 24.04 kann zu Laravel VPS migriert werden. Für andere Umzüge rät Forge zu einem neuen Server und zum Umziehen der Sites. Einen Befehl für eine einzelne Site haben wir nicht gefunden.",
       "ploiClone": "Ein Site-Klon auf einen anderen Server, in den Tarifen Pro und Unlimited. Datenbanken werden in einem zweiten Schritt geklont, bei WordPress-Sites im selben.",

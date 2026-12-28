@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: sv
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Abonnemang och licensiering
@@ -50,7 +50,7 @@ Det fungerar också att sätta `REDIACC_TOKEN` och `REDIACC_ACCOUNT_SERVER` i mi
 
 ## Vad licenskontrollen skickar
 
-`rdc` begär en licens av kontoservern när en app skapas, kopieras, flyttas eller återställs. Maskinen förnyar den själv, ungefär var 30:e dag, eller ungefär var 4:e dag för en kopia. Appar som körs behöver aldrig den kontakten.
+`rdc` begär en licens av kontoservern när en app skapas, kopieras, flyttas eller återställs. Maskinen förnyar den själv, ungefär var 30:e dag, eller ungefär var 4:e dag för en kopia. Licensen utan konto förnyas var 48:e timme. Appar som körs behöver aldrig den kontakten.
 
 | Skickas | Syfte | Sparas |
 |---|---|---|

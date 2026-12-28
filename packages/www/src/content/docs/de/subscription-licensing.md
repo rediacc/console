@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: de
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
@@ -51,7 +51,7 @@ Das Setzen von `REDIACC_TOKEN` und `REDIACC_ACCOUNT_SERVER` in der Umgebung funk
 
 ## Was die Lizenzprüfung sendet
 
-`rdc` fordert beim Account-Server eine Lizenz an, wenn eine App erstellt, kopiert, verschoben oder wiederhergestellt wird. Die Maschine erneuert sie selbst, etwa alle 30 Tage oder etwa alle 4 Tage bei einer Kopie. Laufende Apps brauchen diesen Kontakt nie.
+`rdc` fordert beim Account-Server eine Lizenz an, wenn eine App erstellt, kopiert, verschoben oder wiederhergestellt wird. Die Maschine erneuert sie selbst, etwa alle 30 Tage oder etwa alle 4 Tage bei einer Kopie. Die Lizenz ohne Konto wird alle 48 Stunden erneuert. Laufende Apps brauchen diesen Kontakt nie.
 
 | Gesendet | Zweck | Aufbewahrt |
 |---|---|---|

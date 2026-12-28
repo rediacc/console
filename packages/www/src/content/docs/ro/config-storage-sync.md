@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: ro
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Cererea expiră după 10 minute, iar Ctrl+C o anulează. CLI-ul și browserul nu comunică niciodată direct, așa că metoda funcționează pe un server fără browser, în WSL cu browserul pe Windows sau cu un telefon. Un link înlocuit nu trece de compararea codului de asociere și nu se eliberează nimic.
 
-Când spațiul este gol, activarea îl populează din configurația locală și o preia înapoi, pentru a dovedi că drumul dus-întors funcționează. Când spațiul are deja conținut, activarea îl compară cu configurația și se oprește la o divergență reală, cu excepția cazului în care folosiți `--force`. `--config-id <id>` se atașează la o configurație existentă.
+Când spațiul este gol, activarea îl populează din configurația locală și o preia înapoi, pentru a dovedi că drumul dus-întors funcționează. Când copia de pe server este încă goală, cum se întâmplă după prima configurare în portal, CLI-ul propune să încarce în ea configurația locală. Când spațiul are deja conținut, activarea îl compară cu configurația și se oprește la o divergență reală, cu excepția cazului în care folosiți `--force`. `--config-id <id>` se atașează la o configurație existentă.
 
 ## Sisteme fără interfață
 

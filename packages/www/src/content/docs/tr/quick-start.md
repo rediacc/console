@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: tr
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,6 +38,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Sunucuyu ekleme ve kurma
+
+Hesabınız varsa, sunucu eklemeden önce `rdc auth login` ve ardından [`rdc vault enable`](/tr/docs/config-storage-sync) komutlarını çalıştırın. Böylece hesap portalı bu bilgisayarın sunucularını ve uygulamalarını listeler.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

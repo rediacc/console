@@ -16,6 +16,8 @@
  * - pull succeeds but the store's synced content differs from non-empty local
  *   synced content → confirm before replacing it (`--force` skips; non-TTY
  *   aborts naming --force).
+ * - that store copy is still empty and local content is not → offer to upload the local config into it
+ *   (config-remote-upload.ts).
  * - any other error → abort with the local file untouched (the cache write is
  *   the LAST step).
  */
@@ -40,8 +42,14 @@ import { askConfirm } from '../utils/prompt.js';
 import type { SecureStorage } from '../utils/secure-storage.js';
 import { nextPreEnableBackupName, writePreEnableBackup } from './config-remote-backup.js';
 import { addressAndPull, type PendingRemoteConfig } from './config-remote-enable-address.js';
-import { canonicalJson, countResources, syncedContent } from './config-remote-enable-content.js';
+import {
+  canonicalJson,
+  countResources,
+  PREFERENCE_SECTIONS,
+  syncedContent,
+} from './config-remote-enable-content.js';
 import { type DeviceCredentials, handoffStepKeyOf } from './config-remote-handoff.js';
+import { uploadIntoEmpty } from './config-remote-upload.js';
 
 export { type PendingRemoteConfig, seed } from './config-remote-enable-address.js';
 
@@ -252,8 +260,6 @@ async function cleanupHandoffCredentials(
   await remoteTokenStorage.delete(configName).catch(() => {});
 }
 
-const PREFERENCE_SECTIONS = new Set(['account', 'defaults']);
-
 function localContentWouldBeReplaced(local: RdcConfig, pulled: RdcConfig): boolean {
   const mine = syncedContent(local);
   const hasContent = Object.keys(mine).some((key) => !PREFERENCE_SECTIONS.has(key));
@@ -292,7 +298,7 @@ async function confirmOverwrite(
 export async function finalizeEnable(
   remote: PendingRemoteConfig,
   configName: string,
-  opts: { force?: boolean; configId?: string; name?: string } = {}
+  opts: { force?: boolean; uploadLocal?: boolean; configId?: string; name?: string } = {}
 ): Promise<void> {
   const { configFileStorage } = await import('../adapters/config-file-storage.js');
   const local = await configFileStorage.loadDecrypted(configName);
@@ -317,7 +323,14 @@ export async function finalizeEnable(
   const counts = countResources(local);
   const configPath = configFileStorage.getConfigPath(configName);
   const startedAt = new Date();
-  if (!seeded && !opts.force && localContentWouldBeReplaced(local, pulled.config)) {
+  const mustAsk = !seeded && !opts.force && localContentWouldBeReplaced(local, pulled.config);
+  const uploaded = mustAsk
+    ? await uploadIntoEmpty({
+        ...{ adapter: buildAdapter(pointer), pointer, pulled, local, configName, configPath },
+        ...{ startedAt, uploadLocal: opts.uploadLocal === true },
+      })
+    : null;
+  if (mustAsk && !uploaded) {
     await confirmOverwrite(
       configName,
       counts,
@@ -326,11 +339,18 @@ export async function finalizeEnable(
   }
 
   // The generic `.bak` the save below writes is last-save-wins, so a second enable would replace the only record of the config as it stood before the first: keep a copy no later save touches.
-  const preEnableCopy = await writePreEnableBackup(configPath, startedAt);
+  const preEnableCopy = uploaded
+    ? uploaded.backup
+    : await writePreEnableBackup(configPath, startedAt);
 
+  const current = uploaded?.pulled ?? pulled;
   // The pointer file write IS the cache write: full server content, host-local sections (encryption mode included) preserved from the pre-enable config.
   const { mergeRemoteIntoCache } = await import('../services/config/remote-cache.js');
-  const cached = mergeRemoteIntoCache({ ...local, remote: pointer }, pulled.config, pulled.version);
+  const cached = mergeRemoteIntoCache(
+    { ...local, remote: pointer },
+    current.config,
+    current.version
+  );
   // An attached config takes the store entry's identity: the local id and remote.configId name the same config.
   if (target) cached.id = target.configId;
   await configFileStorage.save(cached, configName);
@@ -347,7 +367,7 @@ export async function finalizeEnable(
 export async function applyHandoff(
   payload: DeviceCredentials,
   configName: string,
-  opts: { force?: boolean; configId?: string; name?: string }
+  opts: { force?: boolean; uploadLocal?: boolean; configId?: string; name?: string }
 ): Promise<void> {
   const { getSecureStorage } = await import('../utils/secure-storage.js');
   const secretExisted = (await getSecureStorage().get(payload.storageKeyId)) !== null;

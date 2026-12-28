@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: lv
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Abonements un licencēšana
@@ -50,7 +50,7 @@ Darbojas arī `REDIACC_TOKEN` un `REDIACC_ACCOUNT_SERVER` iestatīšana vidē. I
 
 ## Ko nosūta licences pārbaude
 
-`rdc` pieprasa licenci kontu serverim, kad lietotne tiek izveidota, nokopēta, pārcelta vai atjaunota. Ierīce to pagarina pati, apmēram ik pēc 30 dienām, bet kopijai apmēram ik pēc 4 dienām. Lietotnēm, kas darbojas, šī saziņa nekad nav vajadzīga.
+`rdc` pieprasa licenci kontu serverim, kad lietotne tiek izveidota, nokopēta, pārcelta vai atjaunota. Ierīce to pagarina pati, apmēram ik pēc 30 dienām, bet kopijai apmēram ik pēc 4 dienām. Licence bez konta tiek pagarināta ik pēc 48 stundām. Lietotnēm, kas darbojas, šī saziņa nekad nav vajadzīga.
 
 | Nosūtītais | Mērķis | Glabāšana |
 |---|---|---|

@@ -40,6 +40,7 @@ const TEMPLATES: Record<string, string> = {
   hours: '{{n}} hours',
   minutesPerDay: '{{n}} minutes a day',
   noTimeLimit: 'No time limit',
+  onType: 'Starts when you type',
   container: '{{vcpu}} vCPU, {{gib}} GiB container',
   containerUpTo: 'Up to {{vcpu}} vCPU, {{gib}} GiB container',
   ownKey: 'Your own AI key',

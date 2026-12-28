@@ -98,7 +98,7 @@
       "getTheTool": "Získať nástroj"
     },
     "getStartedMenu": {
-      "accountLine": "Prehľad, licencie, úložiská záloh, konzola v prehliadači, AI chat",
+      "accountLine": "Prehľad, licencie, úložiská záloh",
       "installCli": "Nainštalovať CLI",
       "installLine": "Bez účtu, bezplatná licencia"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Ste pripravení naklonovať svoj prvý stack?",
-    "subtitle": "Väčšina tímov testuje na umelom testovacom prostredí a potom už len dúfa. Skopírujte svoj ostrý systém za pár sekúnd. Rizikovú zmenu spustite na skutočných údajoch. Produkcia to nepocíti. Začnite na jednom serveri a ďalšie pridajte, keď ich budete potrebovať.",
+    "subtitle": "Testovacie prostredie je málokedy také ako ostrý systém. Skopírujte svoj ostrý systém za pár sekúnd. Rizikovú zmenu spustite na skutočných údajoch. Originál beží ďalej. Začnite na jednom serveri a ďalšie pridajte, keď ich budete potrebovať.",
     "cta": {
       "primary": "Vytvoriť bezplatný účet",
       "secondary": "Kontaktovať predaj"
@@ -1011,7 +1011,7 @@
           {
             "id": "contact",
             "question": "Spája sa softvér s Rediacc?",
-            "answer": "Áno, aby získal a predĺžil licencie: keď vytvoríte, skopírujete, presuniete alebo obnovíte aplikáciu a približne každých 30 dní (pri kópii približne každé 4 dni). Aplikácie, ktoré bežia, to nikdy nepotrebujú. Môžete tiež prevádzkovať vlastný server účtov, s prístupom na internet alebo bez neho."
+            "answer": "Áno, aby získal a predĺžil licencie: keď vytvoríte, skopírujete, presuniete alebo obnovíte aplikáciu, a približne každých 30 dní (pri kópii približne každé 4 dni). Licencia bez účtu sa obnovuje každých 48 hodín. Aplikácie, ktoré bežia, to nikdy nepotrebujú. Môžete tiež prevádzkovať vlastný server účtov, s prístupom na internet alebo bez neho."
           }
         ]
       },
@@ -1055,7 +1055,7 @@
       },
       "ui": {
         "taxDisclaimer": "Ceny pre firmy, v USD, bez DPH. Objednávky z EÚ a niektorých ďalších európskych krajín sú v eurách. Kupujete ako súkromná osoba? Vyberte vyššie „Súkromná osoba“: pre krajiny EÚ uvidíte celkovú cenu s DPH, pre ostatné krajiny ju ukáže stránka objednávky.",
-        "licenseContact": "Softvér kontaktuje Rediacc, aby získal a predĺžil licencie: keď vytvoríte, skopírujete, presuniete alebo obnovíte aplikáciu a približne každých 30 dní (pri kópii približne každé 4 dni). Aplikácie, ktoré bežia, tento kontakt nikdy nepotrebujú. Môžete tiež prevádzkovať vlastný server účtov, s prístupom na internet alebo bez neho.",
+        "licenseContact": "Softvér kontaktuje Rediacc, aby získal a predĺžil licencie: keď vytvoríte, skopírujete, presuniete alebo obnovíte aplikáciu, a približne každých 30 dní (pri kópii približne každé 4 dni). Licencia bez účtu sa obnovuje každých 48 hodín. Aplikácie, ktoré bežia, tento kontakt nikdy nepotrebujú. Môžete tiež prevádzkovať vlastný server účtov, s prístupom na internet alebo bez neho.",
         "licenseContactLink": "Čo sa posiela a kedy",
         "cta": {
           "enterprise": {
@@ -1548,6 +1548,10 @@
             "label": "Konzola a AI chat hosťované v Rediacc",
             "tip": "Spúšťa príkazy rdc a AI chat z prehliadača v kontajneri, ktorý prevádzkuje Rediacc. Oddelené od bezplatného webového účtu."
           },
+          "awake": {
+            "label": "AI chat zostáva pripravený",
+            "tip": "Ako dlho zostáva asistent po poslednom použití pripravený. V platených balíkoch sa spustí pri otvorení chatu a tento čas platí, kým je chat otvorený a viditeľný na obrazovke. V bezplatnom balíku Professional sa spustí, keď začnete písať. Kým je pripravený, ďalšia odpoveď príde bez čakania na spustenie."
+          },
           "agents": {
             "label": "AI agenti hosťovaní v Rediacc (MCP)",
             "tip": "AI agenti môžu ovládať Rediacc cez koncový bod, ktorý hostuje Rediacc, s meraním ako pri konzole. Lokálny server MCP (rdc mcp serve) funguje v každom balíku, s účtom aj bez neho."
@@ -1612,6 +1616,7 @@
           "hours": "{{n}} h",
           "minutesPerDay": "{{n}} min denne",
           "noTimeLimit": "Bez časového limitu",
+          "onType": "Spustí sa pri písaní",
           "container": "Kontajner: {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Vlastný kľúč k AI",
           "credits": "Modely od Rediacc: plánované",
@@ -4901,7 +4906,7 @@
         },
         "hero": {
           "title": "Migrujte bez rizika pre údaje",
-          "line": "Jeden príkaz presunie šifrovaný repozitár na iný server a stará kópia sa odstráni až po spustení novej."
+          "line": "Jeden príkaz presunie šifrovaný repozitár na iný server a starý server si svoj disk ponechá aspoň 7 dní."
         },
         "problem": {
           "title": "Pri migrácii sú údaje najzraniteľnejšie",
@@ -4968,7 +4973,7 @@
             },
             {
               "title": "Overenie",
-              "description": "Ak pred prepnutím čokoľvek zlyhá, zdroj zostane na pôvodnom mieste so všetkými údajmi. Stará kópia sa odstráni až po spustení na novom serveri a jeden príkaz skontroluje stav presunutej aplikácie.",
+              "description": "Ak pred prepnutím čokoľvek zlyhá, zdroj zostane na pôvodnom mieste so všetkými údajmi. Po presune si starý server disk ponechá aspoň 7 dní a jeden príkaz skontroluje stav presunutej aplikácie.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5056,7 +5061,7 @@
           },
           "failsafe": {
             "heading": "Neúspešný presun nechá zdroj bez zmeny",
-            "body": "Ak pred prepnutím čokoľvek zlyhá, zdroj má stále všetky údaje. Stará kópia sa odstráni až po spustení aplikácie na novom serveri."
+            "body": "Ak pred prepnutím čokoľvek zlyhá, zdroj má stále všetky údaje. Po presune si starý server disk ponechá aspoň 7 dní."
           },
           "status": {
             "heading": "Jeden príkaz ukáže stroj aj veľkosť",
@@ -9587,7 +9592,7 @@
         "title": "S účtom",
         "for": "Radi pracujete v prehliadači.",
         "points": [
-          "Konzola a AI asistent vo vašom prehliadači",
+          "Prehľad a zálohy vo vašom prehliadači",
           "Aplikácie do {{gb}} GB, na {{machines}} serveroch",
           "Pre jednu osobu",
           "Zálohy sa ukladajú do vášho vlastného úložiska S3"
@@ -12800,7 +12805,7 @@
       "forgeManagedCopy": "Dennú zálohu spravovanej databázy možno obnoviť do nového klastra. K webu aj so súbormi sme v dokumentácii Laravel Forge nič nenašli.",
       "ploiBackups": "Zálohy databáz a zálohy súborov v balíkoch Pro a Unlimited.",
       "oneCommandMove": "Jeden príkaz ju skopíruje za behu a spustí na druhom serveri.",
-      "oneCommandMoveLimit": "Na prenos posledných zmien sa zastaví. Po úspešnom presune sa kópia na starom serveri odstráni, ak nezadáte --keep-source.",
+      "oneCommandMoveLimit": "Na prenos posledných zmien sa zastaví. Starý server si starý disk ponechá aspoň {{days}} dní, s prepínačom --keep-source až dovtedy, kým ho niekto neodstráni.",
       "coolifyClone": "Aplikáciu, službu alebo databázu možno naklonovať na iný server toho istého Coolify, na požiadanie s pomenovanými zväzkami. Počas kopírovania údajov sa zastaví. Bind mounty sa nekopírujú.",
       "forgeMove": "Celý server DigitalOcean s Ubuntu 24.04 možno migrovať na Laravel VPS. Pri iných presunoch Forge odporúča nový server a presun webov. Príkaz pre jediný web sme nenašli.",
       "ploiClone": "Klon webu na iný server v balíkoch Pro a Unlimited. Databázy sa klonujú v druhom kroku, pri weboch WordPress v tom istom.",
@@ -13110,7 +13115,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Kontroly stavu odpovedali počas forku",
+        "label": "Zodpovedané kontroly stavu počas forku klastra",
         "source": "Poznámky z praxe"
       }
     },

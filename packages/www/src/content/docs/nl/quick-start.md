@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: nl
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Snel aan de slag
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## De server toevoegen en inrichten
+
+Hebt u een account, voer dan `rdc auth login` en daarna [`rdc vault enable`](/nl/docs/config-storage-sync) uit voordat u een server toevoegt. Het accountportaal toont daarna de servers en apps van deze computer.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

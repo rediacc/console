@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: fi
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Pika-aloitus
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Palvelimen lisääminen ja käyttöönotto
+
+Jos sinulla on tili, aja `rdc auth login` ja sitten [`rdc vault enable`](/fi/docs/config-storage-sync), ennen kuin lisäät palvelimen. Sen jälkeen tiliportaali näyttää tämän tietokoneen palvelimet ja sovellukset.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

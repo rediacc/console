@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: hu
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ Az `rdc vault enable` az aktív CLI-konfigurációt a titkosított tárhoz kapcs
 
 A kérés 10 perc után lejár, a Ctrl+C pedig megszakítja. A CLI és a böngésző soha nem kommunikál közvetlenül, ezért ez böngésző nélküli kiszolgálón, WSL-ben Windows alatti böngészővel vagy telefonnal is működik. Ha a linket kicserélték, a párosítási kód nem egyezik, és a rendszer semmit nem ad ki.
 
-Ha a tár üres, a bekapcsolás a helyi konfigurációval tölti fel, majd vissza is olvassa, hogy igazolja a feltöltés és a letöltés működését. Ha a tárban már van tartalom, a bekapcsolás egyezteti vele, és valódi eltérés esetén megszakad, hacsak nem adja meg a `--force` kapcsolót. A `--config-id <id>` meglévő konfigurációhoz csatlakozik.
+Ha a tár üres, a bekapcsolás a helyi konfigurációval tölti fel, majd vissza is olvassa, hogy igazolja a feltöltés és a letöltés működését. Ha a kiszolgálón lévő másolat még üres, például a portálon végzett első beállítás után, a CLI felajánlja, hogy feltölti oda a helyi konfigurációt. Ha a tárban már van tartalom, a bekapcsolás egyezteti vele, és valódi eltérés esetén megszakad, hacsak nem adja meg a `--force` kapcsolót. A `--config-id <id>` meglévő konfigurációhoz csatlakozik.
 
 ## Képernyő nélküli gépek
 

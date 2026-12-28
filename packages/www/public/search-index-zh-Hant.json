@@ -6205,7 +6205,7 @@
   {
     "id": "search-69826",
     "content": "連接 CLI",
-    "body": "用 rdc auth login 登入。 執行 rdc vault enable。CLI 會印出一個連結和一組配對碼，例如 7KQ2-M9XD-P4RT。 在已登入同一帳戶的瀏覽器中開啟連結，輸入終端機上的配對碼。 用解鎖金鑰解鎖。 CLI 會把裝置金鑰存入作業系統的鑰匙圈，並回報成功。 此請求 10 分鐘後過期，按 Ctrl+C 可取消。CLI 與瀏覽器不會直接通訊，因此在沒有瀏覽器的伺服器上、在瀏覽器位於 Windows 端的 WSL 中，或用手機，都可以完成。被掉包的連結通不過配對碼比對，不會釋出任何內容。 儲存區是空的時候，啟用作業會以本機設定檔寫入初始內容，再拉回來以證明往返無誤。儲存區已有內容時，啟用作業會與其比對，若有實質分歧就中止，除非加上 --force。--config-id <id> 可接上既有的設定檔。",
+    "body": "用 rdc auth login 登入。 執行 rdc vault enable。CLI 會印出一個連結和一組配對碼，例如 7KQ2-M9XD-P4RT。 在已登入同一帳戶的瀏覽器中開啟連結，輸入終端機上的配對碼。 用解鎖金鑰解鎖。 CLI 會把裝置金鑰存入作業系統的鑰匙圈，並回報成功。 此請求 10 分鐘後過期，按 Ctrl+C 可取消。CLI 與瀏覽器不會直接通訊，因此在沒有瀏覽器的伺服器上、在瀏覽器位於 Windows 端的 WSL 中，或用手機，都可以完成。被掉包的連結通不過配對碼比對，不會釋出任何內容。 儲存區是空的時候，啟用作業會以本機設定檔寫入初始內容，再拉回來以證明往返無誤。當伺服器副本仍是空的時候（例如剛在入口網站完成首次設定後），CLI 會詢問是否要將本機設定檔上傳到其中。儲存區已有內容時，啟用作業會與其比對，若有實質分歧就中止，除非加上 --force。--config-id <id> 可接上既有的設定檔。",
     "excerpt": "用 rdc auth login 登入。 執行 rdc vault enable。CLI 會印出一個連結和一組配對碼，例如 7KQ2-M9XD-P4RT。 在已登入同一帳戶的瀏覽器中開啟連結，輸入終端機上的配對碼。 用解鎖金鑰解鎖。 CLI 會把裝置金鑰存入作業系統的鑰匙圈，並回報成功。 此請求 1...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/config-storage-sync",
@@ -13950,8 +13950,8 @@
   {
     "id": "search-70516",
     "content": "新增並建置伺服器",
-    "body": "rdc machine add my-server --ip 192.168.1.100 --user admin rdc machine setup my-server 建置時會掃描主機金鑰、安裝 Rediacc 代理程式，並建立加密的資料儲存區。選項請參閱機器建置。",
-    "excerpt": "rdc machine add my-server --ip 192.168.1.100 --user admin rdc machine setup my-server 建置時會掃描主機金鑰、安裝 Rediacc 代理程式，並建立加密的資料儲存區。選項請參閱機器建置。",
+    "body": "如果您有帳戶，請在新增伺服器之前先執行 rdc auth login，再執行 rdc vault enable。之後，帳戶入口網站會列出這台電腦的伺服器與應用程式。 rdc machine add my-server --ip 192.168.1.100 --user admin rdc machine setup my-server 建置時會掃描主機金鑰、安裝 Rediacc 代理程式，並建立加密的資料儲存區。選項請參閱機器建置。",
+    "excerpt": "如果您有帳戶，請在新增伺服器之前先執行 rdc auth login，再執行 rdc vault enable。之後，帳戶入口網站會列出這台電腦的伺服器與應用程式。 rdc machine add my-server --ip 192.168.1.100 --user admin rdc machi...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/quick-start",
     "fragment": "add-and-set-up-the-server",
@@ -19225,8 +19225,8 @@
   {
     "id": "search-70987",
     "content": "授權檢查會傳送什麼",
-    "body": "建立、複製、搬移或還原應用程式時，rdc 會向帳戶伺服器請求授權。機器會自行續期，大約每 30 天一次，副本則大約每 4 天一次。執行中的應用程式永遠不需要這項連線。 | 傳送內容 | 目的 | 保存期限 | |---|---|---| | 機器代碼：硬體 ID、系統 ID 與網路卡位址的雜湊值 | 將授權綁定機器並計算機器數量 | 最後一次使用後 13 個月 | | CPU 數量 | 檢查方案的機器規格上限 | 400 天 | | 應用程式及其原始版本的 ID、它是原始版本還是副本，以及要求的大小 | 核發正確的授權 | 在授權歷史紀錄中保存至應用程式最後一份授權後 13 個月；若該應用程式未記錄任何組織，則與歷史紀錄保存同樣久。其餘部分 400 天 | | 應用程式的 ID，連同所屬組織一起儲存 | 讓客戶隨時能還原自己的資料，並防止濫用 | 帳戶存在期間，之後不含帳戶資訊的 ID 校驗碼再保存 24 個月。使用免費授權時，該 ID 沒有結束日期：每個應用程式一份此類授權 | | 儲存空間的 ID | 將授權綁定該儲存空間 | 400 天 | | 對於不是單一加密磁碟的應用程式（例如 Kubernetes）：儲存空間的類型、大小、變更時間與存取權限。否則為加密磁碟的 ID | 察覺授權在其他地方被使用 | 不保存 | | 目前登入的帳戶 | 知道是誰提出請求 | 400 天 | | 該工作是新建還是還原，以及屬於哪個應用程式 | 確保還原永遠不需等待 | 不保存 | | rdc 是否為 AI 代理程式執行 | 將機器記錄為代理程式的機器 | 與機器保存同樣久 | | 續期時：目前的授權或其日期 | 證明續期，並略過尚未到期的項目 | 不保存 | | rdc 的版本 | 拒絕過舊的版本 | 不保存。使用免費授權時保存 3 年，連同同意紀錄 | | 僅限免費授權：對服務條款的同意以及關於禁止提供之國家／地區的聲明 | 作為證明 | 同意紀錄 3 年，聲明自作成該年年底起 5 年 | IP 位址不會與授權一起儲存。使用免費授權時，會將其加金鑰的雜湊值保存 72 小時。位址所屬的國家／地區決定該處能否取得新授權。我們保存該國家／地區的期限與聲明相同。請參閱禁止提供的國家／地區。 授權請求不包含機器和應用程式的名稱，也不包含檔案內容。另外，rdc 會寫入組織的活動紀錄：機器和應用程式的名稱、指令、其結果與錯誤訊息，保存三個月。使用自架的帳戶伺服器時，機器只與該伺服器通訊。",
-    "excerpt": "建立、複製、搬移或還原應用程式時，rdc 會向帳戶伺服器請求授權。機器會自行續期，大約每 30 天一次，副本則大約每 4 天一次。執行中的應用程式永遠不需要這項連線。 | 傳送內容 | 目的 | 保存期限 | |---|---|---| | 機器代碼：硬體 ID、系統 ID 與網路卡位址的雜湊值 |...",
+    "body": "建立、複製、搬移或還原應用程式時，rdc 會向帳戶伺服器請求授權。機器會自行續期，大約每 30 天一次，副本則大約每 4 天一次。不需帳戶的授權每 48 小時續期一次。執行中的應用程式永遠不需要這項連線。 | 傳送內容 | 目的 | 保存期限 | |---|---|---| | 機器代碼：硬體 ID、系統 ID 與網路卡位址的雜湊值 | 將授權綁定機器並計算機器數量 | 最後一次使用後 13 個月 | | CPU 數量 | 檢查方案的機器規格上限 | 400 天 | | 應用程式及其原始版本的 ID、它是原始版本還是副本，以及要求的大小 | 核發正確的授權 | 在授權歷史紀錄中保存至應用程式最後一份授權後 13 個月；若該應用程式未記錄任何組織，則與歷史紀錄保存同樣久。其餘部分 400 天 | | 應用程式的 ID，連同所屬組織一起儲存 | 讓客戶隨時能還原自己的資料，並防止濫用 | 帳戶存在期間，之後不含帳戶資訊的 ID 校驗碼再保存 24 個月。使用免費授權時，該 ID 沒有結束日期：每個應用程式一份此類授權 | | 儲存空間的 ID | 將授權綁定該儲存空間 | 400 天 | | 對於不是單一加密磁碟的應用程式（例如 Kubernetes）：儲存空間的類型、大小、變更時間與存取權限。否則為加密磁碟的 ID | 察覺授權在其他地方被使用 | 不保存 | | 目前登入的帳戶 | 知道是誰提出請求 | 400 天 | | 該工作是新建還是還原，以及屬於哪個應用程式 | 確保還原永遠不需等待 | 不保存 | | rdc 是否為 AI 代理程式執行 | 將機器記錄為代理程式的機器 | 與機器保存同樣久 | | 續期時：目前的授權或其日期 | 證明續期，並略過尚未到期的項目 | 不保存 | | rdc 的版本 | 拒絕過舊的版本 | 不保存。使用免費授權時保存 3 年，連同同意紀錄 | | 僅限免費授權：對服務條款的同意以及關於禁止提供之國家／地區的聲明 | 作為證明 | 同意紀錄 3 年，聲明自作成該年年底起 5 年 | IP 位址不會與授權一起儲存。使用免費授權時，會將其加金鑰的雜湊值保存 72 小時。位址所屬的國家／地區決定該處能否取得新授權。我們保存該國家／地區的期限與聲明相同。請參閱禁止提供的國家／地區。 授權請求不包含機器和應用程式的名稱，也不包含檔案內容。另外，rdc 會寫入組織的活動紀錄：機器和應用程式的名稱、指令、其結果與錯誤訊息，保存三個月。使用自架的帳戶伺服器時，機器只與該伺服器通訊。",
+    "excerpt": "建立、複製、搬移或還原應用程式時，rdc 會向帳戶伺服器請求授權。機器會自行續期，大約每 30 天一次，副本則大約每 4 天一次。不需帳戶的授權每 48 小時續期一次。執行中的應用程式永遠不需要這項連線。 | 傳送內容 | 目的 | 保存期限 | |---|---|---| | 機器代碼：硬體 ID...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/subscription-licensing",
     "fragment": "what-the-license-check-sends",
@@ -25247,7 +25247,7 @@
   {
     "id": "search-71510",
     "content": "18.1 enable",
-    "body": "Link this config to remote encrypted storage rdc vault enable [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --machine-secret <id> | Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line | No | - | | --api-url <url> | Account server URL | No | - | | --force | Replace differing local content with the server copy without confirmation | No | - | | --reseal | Re-seal this device's copy over an older envelope on the server without confirmation | No | - | | --config-id <id> | Attach to this existing config of the store instead of creating a new entry | No | - | | --name <name> | Name the config is registered under in the store (default: the local config name). With --config-id, that config gets this name | No | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "Link this config to remote encrypted storage rdc vault enable [options] | Flag | Description | Required | Default | |------|-------------|----------|---------| | --machine-secret <id> | Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line | No | - | | --api-url <url> | Account server URL | No | - | | --force | Replace differing local content with the server copy without confirmation | No | - | | --upload-local | Upload this computer's config into a server copy that is still empty, without a question | No | - | | --reseal | Re-seal this device's copy over an older envelope on the server without confirmation | No | - | | --config-id <id> | Attach to this existing config of the store instead of creating a new entry | No | - | | --name <name> | Name the config is registered under in the store (default: the local config name). With --config-id, that config gets this name | No | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "Link this config to remote encrypted storage rdc vault enable [options] | Flag | Description | Required | Default | |------|-------------|----------|-...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/cli-application",

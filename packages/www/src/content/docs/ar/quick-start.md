@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: ar
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,6 +38,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## إضافة الخادم وإعداده
+
+إذا كان لديك حساب، فشغّل `rdc auth login` ثم [`rdc vault enable`](/ar/docs/config-storage-sync) قبل إضافة خادم. بعدها تعرض بوابة الحساب خوادم هذا الحاسوب وتطبيقاته.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

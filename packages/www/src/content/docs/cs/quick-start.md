@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: cs
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Rychlý start
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Přidání a nastavení serveru
+
+Máte-li účet, spusťte před přidáním serveru `rdc auth login` a potom [`rdc vault enable`](/cs/docs/config-storage-sync). Portál účtu pak zobrazí servery a aplikace z tohoto počítače.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

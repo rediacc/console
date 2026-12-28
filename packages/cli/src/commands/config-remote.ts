@@ -384,16 +384,18 @@ async function restoreVersion(
 
 /** The finalize options the `enable` flags carry. Exported for its test. */
 export function enableOptions(
-  options: { force?: boolean; configId?: string; name?: string },
+  options: { force?: boolean; uploadLocal?: boolean; configId?: string; name?: string },
   configName: string
 ): {
   force: boolean;
+  uploadLocal: boolean;
   configId?: string;
   name: string;
   nameTyped: boolean;
 } {
   return {
     force: Boolean(options.force),
+    uploadLocal: Boolean(options.uploadLocal),
     name: options.name ?? configName,
     // A typed name outranks the config the portal made the member pick; the default name does not.
     nameTyped: options.name !== undefined,
@@ -407,6 +409,7 @@ async function enableFirst(
   options: {
     apiUrl?: string;
     force?: boolean;
+    uploadLocal?: boolean;
     configId?: string;
     name?: string;
     machineSecret?: string;
@@ -478,6 +481,7 @@ export function registerVaultCommands(program: Command): void {
     .option('--machine-secret <id>', t('commands.vault.enable.optionMachineSecret'))
     .option('--api-url <url>', t('commands.vault.enable.optionApiUrl'))
     .option('--force', t('commands.vault.enable.optionForce'))
+    .option('--upload-local', t('commands.vault.enable.optionUploadLocal'))
     .option('--reseal', t('commands.vault.enable.optionReseal'))
     .option('--config-id <id>', t('commands.vault.enable.optionConfigId'))
     .option('--name <name>', t('commands.vault.enable.optionName'))
@@ -486,6 +490,9 @@ export function registerVaultCommands(program: Command): void {
         // The machine secret's scope names the config; a second selector could only disagree with it.
         if (options.machineSecret && options.configId) {
           throw new ValidationError(t('commands.vault.enable.machineSecretConfigIdConflict'));
+        }
+        if (options.uploadLocal && options.force) {
+          throw new ValidationError(t('commands.vault.enable.uploadForceConflict'));
         }
         const configName = configService.getEffectiveConfigName();
         const { configFileStorage } = await import('../adapters/config-file-storage.js');

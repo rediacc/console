@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: es
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 La solicitud caduca a los 10 minutos, y Ctrl+C la cancela. La CLI y el navegador nunca hablan directamente, así que esto funciona en un servidor sin navegador, en WSL con el navegador en Windows o con un teléfono. Un enlace que haya sido sustituido falla en la comparación del código de emparejamiento y no se libera nada.
 
-Cuando el almacén está vacío, al activarlo se siembra desde la configuración local y se descarga de nuevo para comprobar el recorrido completo. Cuando el almacén ya tiene contenido, la activación se concilia con él y se aborta ante una divergencia real salvo que se pase `--force`. `--config-id <id>` se asocia a una configuración existente.
+Cuando el almacén está vacío, al activarlo se siembra desde la configuración local y se descarga de nuevo para comprobar el recorrido completo. Cuando la copia del servidor aún está vacía, como ocurre tras la primera configuración en el portal, la CLI ofrece subir a ella la configuración local. Cuando el almacén ya tiene contenido, la activación se concilia con él y se aborta ante una divergencia real salvo que se pase `--force`. `--config-id <id>` se asocia a una configuración existente.
 
 ## Máquinas sin interfaz
 

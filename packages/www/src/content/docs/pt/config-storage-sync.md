@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: pt
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ O `rdc vault enable` liga a configuração ativa da CLI ao armazenamento encript
 
 O pedido expira ao fim de 10 minutos, e o Ctrl+C cancela-o. A CLI e o navegador nunca comunicam diretamente, pelo que isto funciona num servidor sem navegador, no WSL com o navegador no Windows, ou com um telemóvel. Uma ligação que tenha sido trocada falha a comparação do código de emparelhamento e nada é libertado.
 
-Quando o armazenamento está vazio, ativar semeia-o a partir da configuração local e volta a obtê-la para comprovar a viagem de ida e volta. Quando o armazenamento já tem conteúdo, o enable reconcilia com ele e aborta perante uma divergência real, a menos que se passe `--force`. O `--config-id <id>` associa a uma configuração existente.
+Quando o armazenamento está vazio, ativar semeia-o a partir da configuração local e volta a obtê-la para comprovar a viagem de ida e volta. Quando a cópia no servidor ainda está vazia, como acontece após a primeira configuração no portal, a CLI propõe carregar para lá a configuração local. Quando o armazenamento já tem conteúdo, o enable reconcilia com ele e aborta perante uma divergência real, a menos que se passe `--force`. O `--config-id <id>` associa a uma configuração existente.
 
 ## Máquinas sem interface
 

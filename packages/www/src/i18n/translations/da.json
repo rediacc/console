@@ -98,7 +98,7 @@
       "getTheTool": "Hent værktøjet"
     },
     "getStartedMenu": {
-      "accountLine": "Dashboard, licenser, backuplagre, browserkonsol, AI-chat",
+      "accountLine": "Dashboard, licenser, backuplagre",
       "installCli": "Installer CLI'en",
       "installLine": "Kræver ingen konto, gratis licens"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Klar til at klone din første stak?",
-    "subtitle": "De fleste teams tester i et kunstigt testmiljø og håber på det bedste. Kopiér dit system i drift på få sekunder. Kør den risikable ændring på rigtige data. Produktionen mærker det aldrig. Start på én server, og tilføj flere, når du får brug for dem.",
+    "subtitle": "Et testmiljø ligner sjældent systemet i drift. Kopiér dit system i drift på få sekunder. Kør den risikable ændring på rigtige data. Originalen kører videre. Start på én server, og tilføj flere, når du får brug for dem.",
     "cta": {
       "primary": "Opret gratis konto",
       "secondary": "Kontakt salg"
@@ -1008,7 +1008,7 @@
           {
             "id": "contact",
             "question": "Kontakter softwaren Rediacc?",
-            "answer": "Ja, for at hente og forny licenser: når du opretter, kopierer, flytter eller gendanner en app, og omtrent hver 30. dag (omtrent hver 4. dag for en kopi). Apps, der kører, har aldrig brug for det. Du kan også køre din egen kontoserver, med eller uden internetadgang."
+            "answer": "Ja, for at hente og forny licenser: når du opretter, kopierer, flytter eller gendanner en app, og omtrent hver 30. dag (omtrent hver 4. dag for en kopi). Licensen uden konto fornys hver 48. time. Apps, der kører, har aldrig brug for det. Du kan også køre din egen kontoserver, med eller uden internetadgang."
           }
         ]
       },
@@ -1052,7 +1052,7 @@
       },
       "ui": {
         "taxDisclaimer": "Priser til virksomheder, i USD, uden moms. Bestillinger fra EU og nogle andre europæiske lande er i euro. Køber du som privatperson? Vælg ”Privat” ovenfor: For EU-lande ser du den samlede pris med moms, for andre lande viser bestillingssiden den.",
-        "licenseContact": "Softwaren kontakter Rediacc for at hente og forny sine licenser: når du opretter, kopierer, flytter eller gendanner en app, og omtrent hver 30. dag (omtrent hver 4. dag for en kopi). Apps, der kører, har aldrig brug for denne kontakt. Du kan også køre din egen kontoserver, med eller uden internetadgang.",
+        "licenseContact": "Softwaren kontakter Rediacc for at hente og forny sine licenser: når du opretter, kopierer, flytter eller gendanner en app, og omtrent hver 30. dag (omtrent hver 4. dag for en kopi). Licensen uden konto fornys hver 48. time. Apps, der kører, har aldrig brug for denne kontakt. Du kan også køre din egen kontoserver, med eller uden internetadgang.",
         "licenseContactLink": "Hvad der sendes, og hvornår",
         "cta": {
           "enterprise": {
@@ -1545,6 +1545,10 @@
             "label": "Konsol og AI-chat hostet af Rediacc",
             "tip": "Kører rdc-kommandoer og AI-chatten fra browseren i en container, som Rediacc driver. Adskilt fra den gratis webkonto."
           },
+          "awake": {
+            "label": "AI-chatten forbliver klar",
+            "tip": "Så længe forbliver assistenten klar efter seneste brug. På betalte planer starter den, når du åbner chatten, og tiden gælder, mens chatten er åben og synlig på skærmen. Med gratis Professional starter den, når du begynder at skrive. Så længe den er klar, kommer det næste svar uden ventetid på opstart."
+          },
           "agents": {
             "label": "AI-agenter hostet af Rediacc (MCP)",
             "tip": "Lader AI-agenter betjene Rediacc gennem et endpoint, som Rediacc hoster, målt som konsollen. Den lokale MCP-server (rdc mcp serve) virker på alle planer, med eller uden konto."
@@ -1609,6 +1613,7 @@
           "hours": "{{n}} timer",
           "minutesPerDay": "{{n}} minutter om dagen",
           "noTimeLimit": "Ingen tidsgrænse",
+          "onType": "Starter, når du skriver",
           "container": "Container med {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Din egen AI-nøgle",
           "credits": "Modeller fra Rediacc: planlagt",
@@ -4898,7 +4903,7 @@
         },
         "hero": {
           "title": "Migrer uden at sætte data på spil",
-          "line": "Én kommando flytter det krypterede repository til en anden server, og den gamle kopi slettes først, når den nye er startet."
+          "line": "Én kommando flytter det krypterede repository til en anden server, og den gamle server beholder sin disk i mindst 7 dage."
         },
         "problem": {
           "title": "Data er mest udsatte under en migrering",
@@ -4961,7 +4966,7 @@
             },
             {
               "title": "Verificer",
-              "description": "Går noget galt før omskiftningen, bliver kilden, hvor den var, med alle sine data. Den gamle kopi slettes først, når den nye server er startet, og én kommando tjekker den flyttede apps tilstand.",
+              "description": "Går noget galt før omskiftningen, bliver kilden, hvor den var, med alle sine data. Efter flytningen beholder den gamle server disken i mindst 7 dage, og én kommando tjekker den flyttede apps tilstand.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5049,7 +5054,7 @@
           },
           "failsafe": {
             "heading": "En mislykket flytning lader kilden være, som den var",
-            "body": "Går noget galt før omskiftningen, har kilden stadig alle sine data. Den gamle kopi fjernes først, når appen er startet på den nye server."
+            "body": "Går noget galt før omskiftningen, har kilden stadig alle sine data. Efter flytningen beholder den gamle server disken i mindst 7 dage."
           },
           "status": {
             "heading": "Én kommando viser maskinen og størrelsen",
@@ -9576,7 +9581,7 @@
         "title": "Med en konto",
         "for": "Du arbejder gerne i browseren.",
         "points": [
-          "Konsol og AI-assistent i din browser",
+          "Dashboard og sikkerhedskopier i din browser",
           "Apps på højst {{gb}} GB, på {{machines}} servere",
           "Til én person",
           "Sikkerhedskopier gemmes i dit eget S3-lager"
@@ -12789,7 +12794,7 @@
       "forgeManagedCopy": "En daglig sikkerhedskopi af en administreret database kan gendannes til en ny klynge. For et site med filer fandt vi intet i Laravel Forges dokumentation.",
       "ploiBackups": "Sikkerhedskopier af databaser og filer på planerne Pro og Unlimited.",
       "oneCommandMove": "Én kommando kopierer den, mens den kører, og starter den på den anden server.",
-      "oneCommandMoveLimit": "Den stopper for de sidste ændringer. Efter en vellykket flytning slettes kopien på den gamle server, medmindre --keep-source angives.",
+      "oneCommandMoveLimit": "Den stopper for de sidste ændringer. Den gamle server beholder den gamle disk i mindst {{days}} dage, eller med --keep-source, indtil en person sletter den.",
       "coolifyClone": "En app, en tjeneste eller en database kan klones til en anden server under samme Coolify, med navngivne volumener efter ønske. Den stopper, mens dataene kopieres. Bind mounts kopieres ikke.",
       "forgeMove": "En hel DigitalOcean-server med Ubuntu 24.04 kan migreres til Laravel VPS. Ved andre flytninger anbefaler Forge en ny server og flytning af sitene. Vi fandt ingen kommando til et enkelt site.",
       "ploiClone": "En site-klon til en anden server på planerne Pro og Unlimited. Databaser klones i et andet trin; for WordPress-sites i det samme.",
@@ -13099,7 +13104,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Sundhedstjek besvaret under en fork",
+        "label": "Sundhedstjek besvaret under en fork af en klynge",
         "source": "Noter fra praksis"
       }
     },

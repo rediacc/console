@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: pl
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Subskrypcja i licencjonowanie
@@ -50,7 +50,7 @@ Działa również ustawienie `REDIACC_TOKEN` i `REDIACC_ACCOUNT_SERVER` w środo
 
 ## Co wysyła sprawdzenie licencji
 
-`rdc` prosi serwer kont o licencję, gdy aplikacja jest tworzona, kopiowana, przenoszona lub przywracana. Maszyna sama ją odnawia mniej więcej co 30 dni, a w przypadku kopii mniej więcej co 4 dni. Działające aplikacje nigdy nie potrzebują tego kontaktu.
+`rdc` prosi serwer kont o licencję, gdy aplikacja jest tworzona, kopiowana, przenoszona lub przywracana. Maszyna sama ją odnawia mniej więcej co 30 dni, a w przypadku kopii mniej więcej co 4 dni. Licencja bez konta odnawia się co 48 godzin. Działające aplikacje nigdy nie potrzebują tego kontaktu.
 
 | Wysyłane | Cel | Przechowywanie |
 |---|---|---|

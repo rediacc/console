@@ -2,6 +2,7 @@
  * The plan table's facts: one function per row reads the shared plan constants for one column
  * and answers a language-free fact (plan-table.ts holds the columns, rows, terms and fact types).
  */
+import { AI_KEPT_AWAKE_MINUTES } from '@rediacc/shared/ai/kept-awake';
 import type { PlanCode } from '@rediacc/shared/subscription';
 import {
   FREE_PROFESSIONAL_SPECIAL_USER_CAP,
@@ -268,6 +269,17 @@ function consoleFact({ code, column }: FactContext): Fact {
   );
 }
 
+/**
+ * How long the assistant stays ready after the last use (the chat keeps it awake). Free Professional names no time: its
+ * assistant starts with the first typed letter and sleeps soon, to spare the minutes of the day.
+ */
+function awakeFact({ code, column }: FactContext): Fact {
+  if (!hasConsole(code)) return { kind: 'notIncluded' };
+  return consoleMinutes(column) === null
+    ? { kind: 'minutes', n: AI_KEPT_AWAKE_MINUTES }
+    : { kind: 'onType' };
+}
+
 function agentsFact({ code, column }: FactContext): Fact {
   // Hosted MCP runs in the console's container and follows its plan, so it is metered like the
   // console (consoleMinutes). The local `rdc mcp` runs on every plan; the row's tip says so.
@@ -334,6 +346,7 @@ const FACTS: Readonly<Record<RowId, (ctx: FactContext) => Fact>> = {
   window: windowFact,
   offline: offlineFact,
   console: consoleFact,
+  awake: awakeFact,
   agents: agentsFact,
   ai: aiFact,
   sla: slaFact,

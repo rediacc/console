@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: sv
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Begäran går ut efter 10 minuter, och Ctrl+C avbryter den. CLI:t och webbläsaren pratar aldrig direkt med varandra, så detta fungerar på en server utan webbläsare, i WSL med webbläsaren i Windows eller med en telefon. En utbytt länk klarar inte jämförelsen av parkopplingskoden, och ingenting lämnas ut.
 
-När lagret är tomt fylls det vid aktiveringen från den lokala konfigurationen, som sedan hämtas tillbaka för att visa att hela vägen fungerar. När lagret redan har innehåll stämmer aktiveringen av mot det och avbryter vid en verklig avvikelse, om inte `--force` anges. `--config-id <id>` ansluter till en befintlig konfiguration.
+När lagret är tomt fylls det vid aktiveringen från den lokala konfigurationen, som sedan hämtas tillbaka för att visa att hela vägen fungerar. När serverkopian fortfarande är tom, till exempel efter den första konfigureringen i portalen, erbjuder CLI:t att ladda upp den lokala konfigurationen till den. När lagret redan har innehåll stämmer aktiveringen av mot det och avbryter vid en verklig avvikelse, om inte `--force` anges. `--config-id <id>` ansluter till en befintlig konfiguration.
 
 ## Maskiner utan skärm
 

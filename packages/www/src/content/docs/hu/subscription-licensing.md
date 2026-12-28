@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: hu
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Előfizetés és licencelés
@@ -50,7 +50,7 @@ A `REDIACC_TOKEN` és a `REDIACC_ACCOUNT_SERVER` környezeti változó beállít
 
 ## Mit küld a licencellenőrzés
 
-Az `rdc` akkor kér licencet a fiókkiszolgálótól, amikor egy alkalmazást létrehoznak, másolnak, átköltöztetnek vagy visszaállítanak. A gép magától megújítja, körülbelül 30 naponta, másolat esetén körülbelül 4 naponta. A futó alkalmazásoknak soha nincs szükségük erre a kapcsolatra.
+Az `rdc` akkor kér licencet a fiókkiszolgálótól, amikor egy alkalmazást létrehoznak, másolnak, átköltöztetnek vagy visszaállítanak. A gép magától megújítja, körülbelül 30 naponta, másolat esetén körülbelül 4 naponta. A fiók nélküli licenc 48 óránként újul meg. A futó alkalmazásoknak soha nincs szükségük erre a kapcsolatra.
 
 | Elküldött adat | Cél | Megőrzés |
 |---|---|---|

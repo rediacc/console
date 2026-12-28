@@ -7,7 +7,7 @@ order: 2
 language: it
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "34bfed7aa92e5f84"
+sourceHash: "3b52ad29c5757413"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -6434,6 +6434,7 @@ rdc vault enable [options]
 | `--machine-secret <id>` | {{t:cli.commands.vault.enable.optionMachineSecret}} | {{t:cliReference.optionLabels.no}} | - |
 | `--api-url <url>` | {{t:cli.options.serverUrl}} | {{t:cliReference.optionLabels.no}} | - |
 | `--force` | {{t:cli.commands.vault.enable.optionForce}} | {{t:cliReference.optionLabels.no}} | - |
+| `--upload-local` | {{t:cli.commands.vault.enable.optionUploadLocal}} | {{t:cliReference.optionLabels.no}} | - |
 | `--reseal` | {{t:cli.commands.vault.enable.optionReseal}} | {{t:cliReference.optionLabels.no}} | - |
 | `--config-id <id>` | {{t:cli.commands.vault.enable.optionConfigId}} | {{t:cliReference.optionLabels.no}} | - |
 | `--name <name>` | {{t:cli.commands.vault.enable.optionName}} | {{t:cliReference.optionLabels.no}} | - |

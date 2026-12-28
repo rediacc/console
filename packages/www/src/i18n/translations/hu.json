@@ -98,7 +98,7 @@
       "getTheTool": "Az eszköz beszerzése"
     },
     "getStartedMenu": {
-      "accountLine": "Irányítópult, licencek, mentési tárak, böngészős konzol, AI-csevegés",
+      "accountLine": "Irányítópult, licencek, mentési tárak",
       "installCli": "A CLI telepítése",
       "installLine": "Fiók nem kell, ingyenes licenc"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Klónozná az első rendszerét?",
-    "subtitle": "A legtöbb csapat hamis tesztkörnyezetben próbál, aztán reménykedik. Másolja le az éles rendszert másodpercek alatt. A kockázatos változtatást futtassa valós adatokon. Az éles rendszer meg sem érzi. Kezdje egy kiszolgálóval, és bővítsen, amikor szüksége van rá.",
+    "subtitle": "A tesztkörnyezet ritkán olyan, mint az éles. Másolja le az éles rendszert másodpercek alatt. A kockázatos változtatást futtassa valós adatokon. Az eredeti közben tovább fut. Kezdje egy kiszolgálóval, és bővítsen, amikor szüksége van rá.",
     "cta": {
       "primary": "Ingyenes fiók létrehozása",
       "secondary": "Kapcsolat az értékesítéssel"
@@ -1011,7 +1011,7 @@
           {
             "id": "contact",
             "question": "Kapcsolatba lép a szoftver a Rediacc céggel?",
-            "answer": "Igen, a licencek beszerzéséhez és megújításához: amikor alkalmazást hoz létre, másol, áthelyez vagy visszaállít, és körülbelül 30 naponta (másolatnál körülbelül 4 naponta). A futó alkalmazásoknak erre soha nincs szükségük. Saját fiókkiszolgálót is futtathat, internet-hozzáféréssel vagy anélkül."
+            "answer": "Igen, a licencek beszerzéséhez és megújításához: amikor alkalmazást hoz létre, másol, áthelyez vagy visszaállít, és körülbelül 30 naponta (másolatnál körülbelül 4 naponta). A fiók nélküli licenc 48 óránként újul meg. A futó alkalmazásoknak erre soha nincs szükségük. Saját fiókkiszolgálót is futtathat, internet-hozzáféréssel vagy anélkül."
           }
         ]
       },
@@ -1055,7 +1055,7 @@
       },
       "ui": {
         "taxDisclaimer": "Vállalkozásoknak szóló árak USD-ben, áfa nélkül. Az EU-ból és néhány más európai országból érkező megrendelések pénzneme az euró. Magánszemélyként vásárol? Válassza fent a „Magánszemély” lehetőséget: EU-országoknál az áfás végösszeget látja, más országoknál a rendelési oldal mutatja.",
-        "licenseContact": "A szoftver a licencek beszerzéséhez és megújításához lép kapcsolatba a Rediacc céggel: amikor alkalmazást hoz létre, másol, áthelyez vagy visszaállít, és körülbelül 30 naponta (másolatnál körülbelül 4 naponta). A futó alkalmazásoknak erre soha nincs szükségük. Saját fiókkiszolgálót is futtathat, internet-hozzáféréssel vagy anélkül.",
+        "licenseContact": "A szoftver a licencek beszerzéséhez és megújításához lép kapcsolatba a Rediacc céggel: amikor alkalmazást hoz létre, másol, áthelyez vagy visszaállít, és körülbelül 30 naponta (másolatnál körülbelül 4 naponta). A fiók nélküli licenc 48 óránként újul meg. A futó alkalmazásoknak erre soha nincs szükségük. Saját fiókkiszolgálót is futtathat, internet-hozzáféréssel vagy anélkül.",
         "licenseContactLink": "Mit küld a szoftver, és mikor",
         "cta": {
           "enterprise": {
@@ -1548,6 +1548,10 @@
             "label": "Rediacc által üzemeltetett konzol és AI-csevegés",
             "tip": "Az rdc parancsokat és az AI-csevegést a böngészőből futtatja, egy Rediacc által üzemeltetett konténerben. Az ingyenes webes fióktól külön szolgáltatás."
           },
+          "awake": {
+            "label": "Az AI-csevegés készenlétben marad",
+            "tip": "Mennyi ideig marad készenlétben az asszisztens az utolsó használat után. Fizetős csomagokban az asszisztens a csevegés megnyitásakor indul el, és ez az idő addig érvényes, amíg a csevegés nyitva van és látható a képernyőn. Az ingyenes Professional csomagban az asszisztens akkor indul el, amikor Ön gépelni kezd. Amíg készenlétben van, a következő válaszhoz nem kell megvárni az indulást."
+          },
           "agents": {
             "label": "Rediacc által üzemeltetett AI-ügynökök (MCP)",
             "tip": "Az AI-ügynökök egy Rediacc által üzemeltetett végponton keresztül kezelhetik a Rediacc rendszerét; a használatot a konzolhoz hasonlóan mérjük. A helyi MCP-kiszolgáló (rdc mcp serve) minden csomagban működik, fiókkal vagy anélkül."
@@ -1612,6 +1616,7 @@
           "hours": "{{n}} óra",
           "minutesPerDay": "Napi {{n}} perc",
           "noTimeLimit": "Nincs időkorlát",
+          "onType": "Gépeléskor indul",
           "container": "{{vcpu}} vCPU-s, {{gib}} GiB-os konténer",
           "ownKey": "Saját AI-kulcs",
           "credits": "Modellek a Rediacctól: tervben",
@@ -4911,7 +4916,7 @@
         },
         "hero": {
           "title": "Migráljon az adatok kockáztatása nélkül",
-          "line": "Egyetlen parancs átköltözteti a titkosított adattárat egy másik kiszolgálóra, a régi példány pedig csak az új elindulása után törlődik."
+          "line": "Egyetlen parancs átköltözteti a titkosított adattárat egy másik kiszolgálóra, a régi kiszolgáló pedig legalább 7 napig megőrzi a lemezét."
         },
         "problem": {
           "title": "Migráció közben a legkitettebbek az adatok",
@@ -4978,7 +4983,7 @@
             },
             {
               "title": "Ellenőrzés",
-              "description": "Ha az átállás előtt bármi meghiúsul, a forrás minden adatával együtt a helyén marad. A régi példány csak az új kiszolgáló elindulása után törlődik, és egyetlen parancs ellenőrzi az átköltöztetett alkalmazás állapotát.",
+              "description": "Ha az átállás előtt bármi meghiúsul, a forrás minden adatával együtt a helyén marad. A költöztetés után a régi kiszolgáló legalább 7 napig megőrzi a lemezt, és egyetlen parancs ellenőrzi az átköltöztetett alkalmazás állapotát.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5066,7 +5071,7 @@
           },
           "failsafe": {
             "heading": "Sikertelen költözés után a forrás változatlan marad",
-            "body": "Ha az átállás előtt bármi meghiúsul, a forrásban továbbra is megvan minden adat. A régi példány csak akkor törlődik, miután az alkalmazás elindult az új kiszolgálón."
+            "body": "Ha az átállás előtt bármi meghiúsul, a forrásban továbbra is megvan minden adat. A költöztetés után a régi kiszolgáló legalább 7 napig megőrzi a lemezt."
           },
           "status": {
             "heading": "Egy parancs megmutatja a gépet és a méretet",
@@ -9601,7 +9606,7 @@
         "title": "Fiókkal",
         "for": "Ha szívesen dolgozik böngészőben.",
         "points": [
-          "Konzol és AI-asszisztens a böngészőben",
+          "Irányítópult és mentések a böngészőben",
           "Legfeljebb {{gb}} GB-os alkalmazások, {{machines}} kiszolgálón",
           "Egy személy részére",
           "A mentések az Ön saját S3 tárhelyére kerülnek"
@@ -12814,7 +12819,7 @@
       "forgeManagedCopy": "A menedzselt adatbázis napi mentése új fürtbe állítható vissza. Fájlokkal együtt egy webhelyre nem találtunk erre vonatkozó állítást a Laravel Forge dokumentációjában.",
       "ploiBackups": "Adatbázis- és fájlmentés a Pro és Unlimited csomagokban.",
       "oneCommandMove": "Egy parancs átmásolja futás közben, és elindítja a másik kiszolgálón.",
-      "oneCommandMoveLimit": "Az utolsó módosításokhoz leáll. Sikeres költöztetés után a régi kiszolgálón lévő másolat törlődik, hacsak a --keep-source nincs megadva.",
+      "oneCommandMoveLimit": "Az utolsó módosításokhoz leáll. A régi kiszolgáló legalább {{days}} napig megőrzi a régi lemezt, a --keep-source megadásával pedig addig, amíg valaki nem törli.",
       "coolifyClone": "Egy alkalmazás, szolgáltatás vagy adatbázis klónozható ugyanazon Coolify másik kiszolgálójára, kérésre a nevesített kötetekkel. Az adatok másolása alatt leáll. A bind mountok nem másolódnak.",
       "forgeMove": "Egy teljes, Ubuntu 24.04-et futtató DigitalOcean-kiszolgáló átköltöztethető Laravel VPS-re. Más költöztetésekhez a Forge új kiszolgálót és a webhelyek átvitelét javasolja. Egyetlen webhelyre nem találtunk parancsot.",
       "ploiClone": "Webhelyklón másik kiszolgálóra, a Pro és Unlimited csomagokban. Az adatbázisok második lépésben klónozhatók; WordPress-webhelyeknél ugyanabban.",
@@ -13124,7 +13129,7 @@
       },
       "cluster": {
         "value": "99,96%",
-        "label": "Megválaszolt állapotellenőrzések forkolás közben",
+        "label": "Megválaszolt állapotellenőrzések egy fürt forkolása közben",
         "source": "Terepi jegyzetek"
       }
     },

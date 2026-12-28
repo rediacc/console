@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: fr
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 La demande expire après 10 minutes, et Ctrl+C l'annule. La CLI et le navigateur ne communiquent jamais directement : cela fonctionne donc sur un serveur sans navigateur, dans WSL avec le navigateur sous Windows, ou avec un téléphone. Un lien qui a été échangé échoue à la comparaison du code d'appairage et rien n'est libéré.
 
-Lorsque le magasin est vide, l'activation l'alimente à partir de la configuration locale et la relit pour prouver l'aller-retour. Lorsque le magasin a déjà du contenu, l'activation se réconcilie avec lui et s'interrompt en cas de divergence réelle, sauf si `--force` est passé. `--config-id <id>` rattache à une configuration existante.
+Lorsque le magasin est vide, l'activation l'alimente à partir de la configuration locale et la relit pour prouver l'aller-retour. Lorsque la copie sur le serveur est encore vide, comme après la première configuration dans le portail, la CLI propose d'y téléverser la configuration locale. Lorsque le magasin a déjà du contenu, l'activation se réconcilie avec lui et s'interrompt en cas de divergence réelle, sauf si `--force` est passé. `--config-id <id>` rattache à une configuration existante.
 
 ## Machines sans interface
 

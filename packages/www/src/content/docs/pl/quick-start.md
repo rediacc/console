@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: pl
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Szybki start
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Dodanie i przygotowanie serwera
+
+Jeśli masz konto, przed dodaniem serwera uruchom `rdc auth login`, a potem [`rdc vault enable`](/pl/docs/config-storage-sync). Portal konta pokaże wtedy serwery i aplikacje z tego komputera.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

@@ -102,6 +102,7 @@ async function entry(configId: string, name: string) {
     isDefault: true,
     updatedBy: null,
     labelSealed: await sealConfigLabel(cek, { storeId: STORE_ID, configId }, name),
+    hasAgentGrant: false,
   });
 }
 

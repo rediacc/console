@@ -212,7 +212,7 @@
       "primary": "Ücretsiz hesap oluşturun",
       "secondary": "Satış Ekibiyle Konuş"
     },
-    "subtitle": "Çoğu ekip sahte bir test ortamında dener, sonra dua eder. Canlı sisteminizi saniyeler içinde kopyalayın. Riskli değişikliği gerçek veride çalıştırın. Canlı ortam bunu hissetmez bile. Tek sunucuyla başlayın, gerektikçe yenilerini ekleyin.",
+    "subtitle": "Test ortamı canlı ortama nadiren benzer. Canlı sisteminizi saniyeler içinde kopyalayın. Riskli değişikliği gerçek veride çalıştırın. Asıl sistem çalışmaya devam eder. Tek sunucuyla başlayın, gerektikçe yenilerini ekleyin.",
     "title": "İlk stack'inizi klonlamaya hazır mısınız?"
   },
   "hero": {
@@ -265,7 +265,7 @@
       "getTheTool": "Aracı edinin"
     },
     "getStartedMenu": {
-      "accountLine": "Dashboard, lisanslar, yedekleme depolaması, tarayıcı konsolu, yapay zekâ sohbeti",
+      "accountLine": "Dashboard, lisanslar, yedekleme depolaması",
       "installCli": "CLI'ı kurun",
       "installLine": "Hesap gerekmez, Ücretsiz Lisans"
     },
@@ -2975,6 +2975,10 @@
             "label": "Rediacc tarafından barındırılan konsol ve yapay zekâ sohbeti",
             "tip": "rdc komutlarını ve yapay zekâ sohbetini tarayıcıdan, Rediacc'ın işlettiği bir konteynerde çalıştırır. Ücretsiz web hesabından ayrıdır."
           },
+          "awake": {
+            "label": "Yapay zekâ sohbeti hazır bekler",
+            "tip": "Asistanın son kullanımdan sonra ne kadar süre hazır kaldığı. Ücretli planlarda asistan, sohbeti açtığınızda başlar ve süre, sohbet açık ve ekranda görünür olduğu sürece geçerlidir. Ücretsiz Professional'da ise yazmaya başladığınızda başlar. Asistan hazır olduğu sürece sonraki yanıt, başlamasını beklemeden gelir."
+          },
           "agents": {
             "label": "Rediacc tarafından barındırılan yapay zekâ ajanları (MCP)",
             "tip": "Yapay zekâ ajanlarının Rediacc'ı, Rediacc'ın barındırdığı bir uç nokta üzerinden yönetmesini sağlar; konsol gibi ölçülür. Yerel MCP sunucusu (rdc mcp serve), hesapla veya hesapsız, her planda çalışır."
@@ -3039,6 +3043,7 @@
           "hours": "{{n}} saat",
           "minutesPerDay": "Günde {{n}} dakika",
           "noTimeLimit": "Süre sınırı yok",
+          "onType": "Yazınca başlar",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteyner",
           "ownKey": "Kendi yapay zekâ anahtarınız",
           "credits": "Rediacc modelleri: planlanıyor",
@@ -3301,7 +3306,7 @@
           {
             "id": "contact",
             "question": "Yazılım Rediacc ile iletişim kurar mı?",
-            "answer": "Evet, lisans almak ve yenilemek için: bir uygulamayı oluşturduğunuzda, kopyaladığınızda, taşıdığınızda veya geri yüklediğinizde ve yaklaşık 30 günde bir (bir kopya için yaklaşık 4 günde bir). Çalışan uygulamalar buna hiçbir zaman gerek duymaz. İnternet erişimi olsun ya da olmasın kendi hesap sunucunuzu da çalıştırabilirsiniz."
+            "answer": "Evet, lisans almak ve yenilemek için: bir uygulamayı oluşturduğunuzda, kopyaladığınızda, taşıdığınızda veya geri yüklediğinizde ve yaklaşık 30 günde bir (bir kopya için yaklaşık 4 günde bir). Hesapsız lisans 48 saatte bir yenilenir. Çalışan uygulamalar buna hiçbir zaman gerek duymaz. İnternet erişimi olsun ya da olmasın kendi hesap sunucunuzu da çalıştırabilirsiniz."
           }
         ]
       },
@@ -3507,7 +3512,7 @@
         },
         "perLicense": "lisans başına",
         "taxDisclaimer": "İşletmeler için fiyatlar, USD, KDV hariç. AB'den ve bazı diğer Avrupa ülkelerinden verilen siparişler euro üzerindendir. Bireysel olarak mı satın alıyorsunuz? Yukarıda \"Bireysel\" seçeneğini seçin: AB ülkeleri için KDV dahil toplam fiyatı görürsünüz, diğer ülkeler için bunu sipariş sayfası gösterir.",
-        "licenseContact": "Yazılım, lisanslarını almak ve yenilemek için Rediacc ile iletişim kurar: bir uygulamayı oluşturduğunuzda, kopyaladığınızda, taşıdığınızda veya geri yüklediğinizde ve yaklaşık 30 günde bir (bir kopya için yaklaşık 4 günde bir). Çalışan uygulamalar bu iletişime hiçbir zaman gerek duymaz. İnternet erişimi olsun ya da olmasın kendi hesap sunucunuzu da çalıştırabilirsiniz.",
+        "licenseContact": "Yazılım, lisanslarını almak ve yenilemek için Rediacc ile iletişim kurar: bir uygulamayı oluşturduğunuzda, kopyaladığınızda, taşıdığınızda veya geri yüklediğinizde ve yaklaşık 30 günde bir (bir kopya için yaklaşık 4 günde bir). Hesapsız lisans 48 saatte bir yenilenir. Çalışan uygulamalar bu iletişime hiçbir zaman gerek duymaz. İnternet erişimi olsun ya da olmasın kendi hesap sunucunuzu da çalıştırabilirsiniz.",
         "licenseContactLink": "Ne, ne zaman gönderilir",
         "price": {
           "perMonth": "/ay",
@@ -5186,7 +5191,7 @@
         "title": "Hesapla",
         "for": "Tarayıcıda çalışmayı seviyorsanız.",
         "points": [
-          "Konsol ve yapay zekâ asistanı tarayıcınızda",
+          "Dashboard ve yedekler tarayıcınızda",
           "{{machines}} sunucuda, {{gb}} GB'a kadar uygulamalar",
           "Tek kişi için",
           "Yedekler kendi S3 depolama alanınıza gider"
@@ -7645,7 +7650,7 @@
         },
         "hero": {
           "title": "Veri kaybı riskine girmeden göç yapın",
-          "line": "Tek komut şifrelenmiş repository'yi başka bir sunucuya taşır ve eski kopya yalnızca yenisi başladıktan sonra silinir."
+          "line": "Tek komut şifrelenmiş repository'yi başka bir sunucuya taşır ve eski sunucu diskini en az 7 gün saklar."
         },
         "howItWorks": {
           "steps": [
@@ -7663,7 +7668,7 @@
             },
             {
               "title": "Doğrula",
-              "description": "Geçişten önce bir şey başarısız olursa kaynak tüm verisiyle olduğu yerde kalır. Eski kopya yalnızca yeni sunucu başladıktan sonra silinir ve tek bir komut taşınan uygulamanın sağlığını denetler.",
+              "description": "Geçişten önce bir şey başarısız olursa kaynak tüm verisiyle olduğu yerde kalır. Taşımadan sonra eski sunucu diski en az 7 gün saklar ve tek bir komut taşınan uygulamanın sağlığını denetler.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -7742,7 +7747,7 @@
           },
           "failsafe": {
             "heading": "Başarısız bir taşıma kaynağı olduğu gibi bırakır",
-            "body": "Geçişten önce bir şey başarısız olursa kaynak tüm verisini korur. Eski kopya yalnızca uygulama yeni sunucuda başladıktan sonra kaldırılır."
+            "body": "Geçişten önce bir şey başarısız olursa kaynak tüm verisini korur. Taşımadan sonra eski sunucu diski en az 7 gün saklar."
           },
           "status": {
             "heading": "Tek komut makineyi ve boyutu gösterir",
@@ -12758,7 +12763,7 @@
       },
       "cluster": {
         "value": "%99,96",
-        "label": "Fork sırasında yanıtlanan sağlık kontrolleri",
+        "label": "Küme fork'u sırasında yanıtlanan sağlık kontrolleri",
         "source": "Saha notları"
       }
     },
@@ -12856,7 +12861,7 @@
       "forgeManagedCopy": "Yönetilen bir veritabanının günlük yedeği yeni bir kümeye geri yüklenebilir. Dosyalarıyla birlikte bir site için Laravel Forge dokümantasyonunda bir ifade bulamadık.",
       "ploiBackups": "Pro ve Unlimited planlarında veritabanı yedekleri ve dosya yedekleri.",
       "oneCommandMove": "Tek komut, uygulamayı çalışırken kopyalar ve diğer sunucuda başlatır.",
-      "oneCommandMoveLimit": "Son değişiklikler için durur. Başarılı bir taşımadan sonra, --keep-source verilmedikçe eski sunucudaki kopya silinir.",
+      "oneCommandMoveLimit": "Son değişiklikler için durur. Eski sunucu eski diski en az {{days}} gün, --keep-source ile ise bir kişi silene kadar saklar.",
       "coolifyClone": "Bir uygulama, hizmet veya veritabanı, istek üzerine adlandırılmış birimlerle aynı Coolify'ın başka bir sunucusuna klonlanabilir. Verileri kopyalanırken durur. Bind mount'lar kopyalanmaz.",
       "forgeMove": "Ubuntu 24.04 kullanan bir DigitalOcean sunucusunun tamamı Laravel VPS'e taşınabilir. Diğer taşımalar için Forge yeni bir sunucu kurup siteleri taşımayı önerir. Tek bir site için bir komut bulamadık.",
       "ploiClone": "Pro ve Unlimited planlarında başka bir sunucuya site klonu. Veritabanları ikinci bir adımda klonlanır; WordPress sitelerinde aynı adımda.",

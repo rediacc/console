@@ -212,7 +212,7 @@
       "primary": "Crear cuenta gratuita",
       "secondary": "Hablar con ventas"
     },
-    "subtitle": "La mayoría de los equipos prueba en un staging de mentira y luego reza. Copia tu sistema en vivo en segundos. Ejecuta el cambio arriesgado con datos reales. Producción ni se entera. Empieza con un servidor y añade más cuando los necesites.",
+    "subtitle": "Un entorno de staging rara vez se parece al de producción. Copia tu sistema en vivo en segundos. Ejecuta el cambio arriesgado con datos reales. El original sigue en marcha. Empieza con un servidor y añade más cuando los necesites.",
     "title": "¿Listo para clonar tu primer stack?"
   },
   "hero": {
@@ -286,7 +286,7 @@
       "getTheTool": "Consigue la herramienta"
     },
     "getStartedMenu": {
-      "accountLine": "Dashboard, licencias, almacenes de copias, consola en el navegador, chat de IA",
+      "accountLine": "Dashboard, licencias, almacenes de copias",
       "installCli": "Instala la CLI",
       "installLine": "Sin cuenta, con licencia gratuita"
     },
@@ -2996,6 +2996,10 @@
             "label": "Consola y chat de IA alojados por Rediacc",
             "tip": "Ejecuta comandos rdc y el chat de IA desde el navegador, en un contenedor que opera Rediacc. Es independiente de la cuenta web gratuita."
           },
+          "awake": {
+            "label": "El chat de IA sigue listo",
+            "tip": "Cuánto tiempo sigue listo el asistente después del último uso. En los planes de pago, arranca cuando abres el chat, y ese tiempo se aplica mientras el chat está abierto y a la vista. Con Professional gratis, arranca cuando empiezas a escribir. Mientras está listo, la siguiente respuesta llega sin esperar al arranque."
+          },
           "agents": {
             "label": "Agentes de IA alojados por Rediacc (MCP)",
             "tip": "Permite que agentes de IA operen Rediacc mediante un endpoint alojado por Rediacc, medido como la consola. El servidor MCP local (rdc mcp serve) funciona en todos los planes, con o sin cuenta."
@@ -3060,6 +3064,7 @@
           "hours": "{{n}} horas",
           "minutesPerDay": "{{n}} minutos al día",
           "noTimeLimit": "Sin límite de tiempo",
+          "onType": "Arranca al escribir",
           "container": "Contenedor de {{vcpu}} vCPU y {{gib}} GiB",
           "ownKey": "Tu propia clave de IA",
           "credits": "Modelos de Rediacc: en proyecto",
@@ -3322,7 +3327,7 @@
           {
             "id": "contact",
             "question": "¿El software contacta con Rediacc?",
-            "answer": "Sí, para obtener y renovar licencias: cuando creas, copias, mueves o restauras una app, y cada 30 días aproximadamente (cada 4 días aproximadamente para una copia). Las apps en marcha nunca lo necesitan. También puedes usar tu propio servidor de cuentas, con o sin acceso a internet."
+            "answer": "Sí, para obtener y renovar licencias: cuando creas, copias, mueves o restauras una app, y cada 30 días aproximadamente (cada 4 días aproximadamente para una copia). La licencia sin cuenta se renueva cada 48 horas. Las apps en marcha nunca lo necesitan. También puedes usar tu propio servidor de cuentas, con o sin acceso a internet."
           }
         ]
       },
@@ -3528,7 +3533,7 @@
         },
         "perLicense": "por licencia",
         "taxDisclaimer": "Precios para empresas, en USD, sin IVA. Los pedidos desde la UE y algunos otros países europeos son en euros. ¿Compras como particular? Elige «Particular» arriba: para los países de la UE ves el precio total con IVA, y para los demás lo muestra la página del pedido.",
-        "licenseContact": "El software contacta con Rediacc para obtener y renovar sus licencias: cuando creas, copias, mueves o restauras una app, y cada 30 días aproximadamente (cada 4 días aproximadamente para una copia). Las apps en marcha nunca necesitan este contacto. También puedes usar tu propio servidor de cuentas, con o sin acceso a internet.",
+        "licenseContact": "El software contacta con Rediacc para obtener y renovar sus licencias: cuando creas, copias, mueves o restauras una app, y cada 30 días aproximadamente (cada 4 días aproximadamente para una copia). La licencia sin cuenta se renueva cada 48 horas. Las apps en marcha nunca necesitan este contacto. También puedes usar tu propio servidor de cuentas, con o sin acceso a internet.",
         "licenseContactLink": "Qué se envía y cuándo",
         "price": {
           "perMonth": "/mes",
@@ -5209,7 +5214,7 @@
         "title": "Con cuenta",
         "for": "Te gusta trabajar en el navegador.",
         "points": [
-          "Consola y asistente de IA en tu navegador",
+          "Dashboard y copias de seguridad en tu navegador",
           "Aplicaciones de {{gb}} GB como máximo, en {{machines}} servidores",
           "Para una sola persona",
           "Las copias de seguridad van a tu propio almacenamiento S3"
@@ -7679,7 +7684,7 @@
         },
         "hero": {
           "title": "Migra sin arriesgar tus datos",
-          "line": "Un comando traslada el repositorio cifrado a otro servidor, y la copia antigua se elimina solo después de que arranque la nueva."
+          "line": "Un comando traslada el repositorio cifrado a otro servidor, y el servidor antiguo conserva su disco al menos 7 días."
         },
         "howItWorks": {
           "steps": [
@@ -7697,7 +7702,7 @@
             },
             {
               "title": "Verificar",
-              "description": "Si algo falla antes del corte, el origen se queda donde estaba con todos sus datos. La copia antigua se elimina solo después de que arranque el servidor nuevo, y un comando comprueba el estado de la app trasladada.",
+              "description": "Si algo falla antes del corte, el origen se queda donde estaba con todos sus datos. Tras el traslado, el servidor antiguo conserva el disco al menos 7 días, y un comando comprueba el estado de la app trasladada.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -7776,7 +7781,7 @@
           },
           "failsafe": {
             "heading": "Un traslado fallido deja el origen como estaba",
-            "body": "Si algo falla antes del corte, el origen sigue teniendo todos sus datos. La copia antigua se elimina solo después de que la app arranque en el servidor nuevo."
+            "body": "Si algo falla antes del corte, el origen sigue teniendo todos sus datos. Tras el traslado, el servidor antiguo conserva el disco al menos 7 días."
           },
           "status": {
             "heading": "Un comando muestra la máquina y el tamaño",
@@ -12775,7 +12780,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Comprobaciones de salud respondidas durante el fork",
+        "label": "Comprobaciones de salud respondidas durante el fork de un clúster",
         "source": "Notas de campo"
       }
     },
@@ -12873,7 +12878,7 @@
       "forgeManagedCopy": "Una copia diaria de una base de datos gestionada se puede restaurar en un clúster nuevo. Para un sitio con sus archivos, no encontramos ninguna mención en la documentación de Laravel Forge.",
       "ploiBackups": "Copias de bases de datos y de archivos, en los planes Pro y Unlimited.",
       "oneCommandMove": "Un solo comando la copia mientras funciona y la arranca en el otro servidor.",
-      "oneCommandMoveLimit": "Se detiene para los últimos cambios. Tras un traslado correcto, la copia del servidor antiguo se elimina salvo que se indique --keep-source.",
+      "oneCommandMoveLimit": "Se detiene para los últimos cambios. El servidor antiguo conserva el disco antiguo al menos {{days}} días, o, con --keep-source, hasta que una persona lo elimine.",
       "coolifyClone": "Una app, un servicio o una base de datos se puede clonar en otro servidor del mismo Coolify, con volúmenes con nombre si se solicita. Se detiene mientras se copian sus datos. Los bind mounts no se copian.",
       "forgeMove": "Un servidor DigitalOcean entero con Ubuntu 24.04 se puede migrar a Laravel VPS. Para otros traslados, Forge aconseja un servidor nuevo y trasladar los sitios. No encontramos ningún comando para un solo sitio.",
       "ploiClone": "Un clon de sitio en otro servidor, en los planes Pro y Unlimited. Las bases de datos se clonan en un segundo paso; en sitios WordPress, en el mismo.",

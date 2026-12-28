@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: lt
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Greita pradžia
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Serverio pridėjimas ir sąranka
+
+Jei turite paskyrą, prieš pridėdami serverį įvykdykite `rdc auth login`, o tada [`rdc vault enable`](/lt/docs/config-storage-sync). Po to paskyros portale matysite šio kompiuterio serverius ir programas.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

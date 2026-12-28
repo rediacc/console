@@ -98,7 +98,7 @@
       "getTheTool": "Get the tool"
     },
     "getStartedMenu": {
-      "accountLine": "Dashboard, licenses, backup stores, browser console, AI chat",
+      "accountLine": "Dashboard, licenses, backup stores",
       "installCli": "Install the CLI",
       "installLine": "No account needed, free license"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Ready to Clone Your First Stack?",
-    "subtitle": "Most teams test in fake staging, then pray. Copy your live system in seconds. Run the risky change on real data. Production never feels it. Start on one server and add more when you need them.",
+    "subtitle": "A staging system is seldom like the live one. Copy your live system in seconds. Run the risky change on real data. The original keeps running. Start on one server and add more when you need them.",
     "cta": {
       "primary": "Create free account",
       "secondary": "Talk to Sales"
@@ -1008,7 +1008,7 @@
           {
             "id": "contact",
             "question": "Does the software contact Rediacc?",
-            "answer": "Yes, to get and renew licenses: when you create, copy, move or restore an app, and about every 30 days (about every 4 days for a copy). Apps that run never need it. You can also run your own account server, with or without internet access."
+            "answer": "Yes, to get and renew licenses: when you create, copy, move or restore an app, and about every 30 days (about every 4 days for a copy). The license without an account renews every 48 hours. Apps that run never need it. You can also run your own account server, with or without internet access."
           }
         ]
       },
@@ -1052,7 +1052,7 @@
       },
       "ui": {
         "taxDisclaimer": "Prices for businesses, in USD, without VAT. Orders from the EU and some other European countries are in euros. Do you buy as a private person? Choose \"Private\" above: for EU countries you see the total price with VAT, for other countries the order page shows it.",
-        "licenseContact": "The software contacts Rediacc to get and renew its licenses: when you create, copy, move or restore an app, and about every 30 days (about every 4 days for a copy). Apps that run never need this contact. You can also run your own account server, with or without internet access.",
+        "licenseContact": "The software contacts Rediacc to get and renew its licenses: when you create, copy, move or restore an app, and about every 30 days (about every 4 days for a copy). The license without an account renews every 48 hours. Apps that run never need this contact. You can also run your own account server, with or without internet access.",
         "licenseContactLink": "What is sent, and when",
         "cta": {
           "enterprise": {
@@ -1545,6 +1545,10 @@
             "label": "Rediacc-hosted console and AI chat",
             "tip": "Runs rdc commands and the AI chat from the browser, in a container Rediacc operates. Separate from the free web account."
           },
+          "awake": {
+            "label": "AI chat stays ready",
+            "tip": "How long the assistant stays ready after the last use. On paid plans it starts when you open the chat, and the time holds while the chat is open and in view. With free Professional it starts when you begin to type. While it is ready, the next answer comes without waiting for the start."
+          },
           "agents": {
             "label": "Rediacc-hosted AI agents (MCP)",
             "tip": "Lets AI agents operate Rediacc through an endpoint Rediacc hosts, metered like the console. The local MCP server (rdc mcp serve) works on every plan, with or without an account."
@@ -1609,6 +1613,7 @@
           "hours": "{{n}} hours",
           "minutesPerDay": "{{n}} minutes a day",
           "noTimeLimit": "No time limit",
+          "onType": "Starts when you type",
           "container": "{{vcpu}} vCPU, {{gib}} GiB container",
           "ownKey": "Your own AI key",
           "credits": "Models from Rediacc: planned",
@@ -4898,7 +4903,7 @@
         },
         "hero": {
           "title": "Migrate without risking the data",
-          "line": "One command moves the encrypted repository to another server, and the old copy is deleted only after the new one starts."
+          "line": "One command moves the encrypted repository to another server, and the old server keeps its disk for at least 7 days."
         },
         "problem": {
           "title": "Migration is when data is most exposed",
@@ -4965,7 +4970,7 @@
             },
             {
               "title": "Verify",
-              "description": "If anything fails before the cutover, the source stays where it was with all its data. The old copy is deleted only after the new server starts, and one command checks the moved app’s health.",
+              "description": "If anything fails before the cutover, the source stays where it was with all its data. After the move, the old server keeps the disk for at least 7 days, and one command checks the moved app’s health.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5053,7 +5058,7 @@
           },
           "failsafe": {
             "heading": "A failed move leaves the source as it was",
-            "body": "If anything fails before the cutover, the source still has all its data. The old copy is removed only after the app starts on the new server."
+            "body": "If anything fails before the cutover, the source still has all its data. After the move, the old server keeps the disk for at least 7 days."
           },
           "status": {
             "heading": "One command shows the machine and the size",
@@ -9580,7 +9585,7 @@
         "title": "With an account",
         "for": "You like to work in the browser.",
         "points": [
-          "Console and AI assistant in your browser",
+          "Dashboard and backups in your browser",
           "Apps of at most {{gb}} GB, on {{machines}} servers",
           "For one person",
           "Backups go to your own S3 storage"
@@ -12793,7 +12798,7 @@
       "forgeManagedCopy": "A daily backup of a managed database can be restored to a new cluster. For a site with its files, we found no statement in Laravel Forge's docs.",
       "ploiBackups": "Database backups and file backups, on the Pro and Unlimited plans.",
       "oneCommandMove": "One command copies it while it runs and starts it on the other server.",
-      "oneCommandMoveLimit": "It stops for the last changes. After a successful move, the copy on the old server is deleted unless --keep-source is given.",
+      "oneCommandMoveLimit": "It stops for the last changes. The old server keeps the old disk for at least {{days}} days, or with --keep-source until a person deletes it.",
       "coolifyClone": "An app, a service or a database can be cloned to another server of the same Coolify, with named volumes on request. It stops while its data is copied. Bind mounts are not copied.",
       "forgeMove": "A whole DigitalOcean server with Ubuntu 24.04 can be migrated to Laravel VPS. For other moves, Forge advises a new server and moving the sites. We found no command for a single site.",
       "ploiClone": "A site clone to another server, on the Pro and Unlimited plans. Databases are cloned in a second step; for WordPress sites in the same one.",
@@ -13103,7 +13108,7 @@
       },
       "cluster": {
         "value": "99.96%",
-        "label": "Health checks answered during a fork",
+        "label": "Health checks answered during a cluster fork",
         "source": "Field notes"
       }
     },

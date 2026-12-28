@@ -98,7 +98,7 @@
       "getTheTool": "Nabavite alat"
     },
     "getStartedMenu": {
-      "accountLine": "Nadzorna ploča, licence, spremišta kopija, konzola u pregledniku, AI chat",
+      "accountLine": "Nadzorna ploča, licence, spremišta kopija",
       "installCli": "Instalirajte CLI",
       "installLine": "Bez korisničkog računa, besplatna licenca"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Spremni za kloniranje svojeg prvog sustava?",
-    "subtitle": "Većina timova testira u okruženju koje samo glumi produkciju i nada se najboljem. Kopirajte produkcijski sustav u nekoliko sekundi. Rizičnu promjenu pokrenite na stvarnim podacima. Produkcija to ne osjeti. Počnite na jednom poslužitelju i dodajte nove kad vam zatrebaju.",
+    "subtitle": "Testni sustav rijetko je isti kao produkcijski. Kopirajte produkcijski sustav u nekoliko sekundi. Rizičnu promjenu pokrenite na stvarnim podacima. Izvornik i dalje radi. Počnite na jednom poslužitelju i dodajte nove kad vam zatrebaju.",
     "cta": {
       "primary": "Besplatni korisnički račun",
       "secondary": "Razgovor s prodajom"
@@ -1008,7 +1008,7 @@
           {
             "id": "contact",
             "question": "Kontaktira li softver Rediacc?",
-            "answer": "Da, radi preuzimanja i produljenja licenci: kad stvarate, kopirate, premještate ili obnavljate aplikaciju te otprilike svakih 30 dana (otprilike svaka 4 dana za kopiju). Aplikacijama koje rade to nikad nije potrebno. Možete koristiti i vlastiti poslužitelj korisničkih računa, s pristupom internetu ili bez njega."
+            "answer": "Da, radi preuzimanja i produljenja licenci: kad stvarate, kopirate, premještate ili obnavljate aplikaciju te otprilike svakih 30 dana (otprilike svaka 4 dana za kopiju). Licenca bez korisničkog računa obnavlja se svakih 48 sati. Aplikacijama koje rade to nikad nije potrebno. Možete koristiti i vlastiti poslužitelj korisničkih računa, s pristupom internetu ili bez njega."
           }
         ]
       },
@@ -1052,7 +1052,7 @@
       },
       "ui": {
         "taxDisclaimer": "Cijene za tvrtke, u USD, bez PDV-a. Narudžbe iz EU-a i nekih drugih europskih država su u eurima. Kupujete li kao privatna osoba? Gore odaberite „Privatno”: za države EU-a vidite ukupnu cijenu s PDV-om, za ostale države prikazuje je stranica narudžbe.",
-        "licenseContact": "Softver kontaktira Rediacc radi preuzimanja i produljenja licenci: kad stvarate, kopirate, premještate ili obnavljate aplikaciju te otprilike svakih 30 dana (otprilike svaka 4 dana za kopiju). Aplikacijama koje rade taj kontakt nikad nije potreban. Možete koristiti i vlastiti poslužitelj korisničkih računa, s pristupom internetu ili bez njega.",
+        "licenseContact": "Softver kontaktira Rediacc radi preuzimanja i produljenja licenci: kad stvarate, kopirate, premještate ili obnavljate aplikaciju te otprilike svakih 30 dana (otprilike svaka 4 dana za kopiju). Licenca bez korisničkog računa obnavlja se svakih 48 sati. Aplikacijama koje rade taj kontakt nikad nije potreban. Možete koristiti i vlastiti poslužitelj korisničkih računa, s pristupom internetu ili bez njega.",
         "licenseContactLink": "Što se šalje i kada",
         "cta": {
           "enterprise": {
@@ -1545,6 +1545,10 @@
             "label": "Konzola i AI chat koje hostira Rediacc",
             "tip": "Pokreće rdc naredbe i AI chat iz preglednika, u spremniku kojim upravlja Rediacc. Odvojeno od besplatnog korisničkog računa na webu."
           },
+          "awake": {
+            "label": "AI chat ostaje spreman",
+            "tip": "Koliko dugo asistent ostaje spreman nakon posljednje upotrebe. Na plaćenim paketima pokreće se kad otvorite chat, a to vrijeme vrijedi dok je chat otvoren i vidljiv na zaslonu. Na besplatnom paketu Professional pokreće se kad počnete tipkati. Dok je spreman, sljedeći odgovor stiže bez čekanja na pokretanje."
+          },
           "agents": {
             "label": "AI agenti koje hostira Rediacc (MCP)",
             "tip": "Omogućuje AI agentima da upravljaju sustavom Rediacc preko krajnje točke koju hostira Rediacc, a mjeri se kao i konzola. Lokalni MCP poslužitelj (rdc mcp serve) radi na svakom paketu, s korisničkim računom ili bez njega."
@@ -1609,6 +1613,7 @@
           "hours": "{{n}} h",
           "minutesPerDay": "{{n}} min dnevno",
           "noTimeLimit": "Bez vremenskog ograničenja",
+          "onType": "Pokreće se kad tipkate",
           "container": "{{vcpu}} vCPU, spremnik od {{gib}} GiB",
           "ownKey": "Vaš vlastiti AI ključ",
           "credits": "Rediacc modeli: planirano",
@@ -4896,7 +4901,7 @@
         },
         "hero": {
           "title": "Migrirajte bez rizika za podatke",
-          "line": "Jedna naredba premješta šifrirani repozitorij na drugi poslužitelj, a stara se kopija briše tek nakon što se nova pokrene."
+          "line": "Jedna naredba premješta šifrirani repozitorij na drugi poslužitelj, a stari poslužitelj čuva svoj disk najmanje 7 dana."
         },
         "problem": {
           "title": "Tijekom migracije podaci su najizloženiji",
@@ -4963,7 +4968,7 @@
             },
             {
               "title": "Provjera",
-              "description": "Ako išta zakaže prije prebacivanja, izvor ostaje gdje je bio, sa svim svojim podacima. Stara se kopija briše tek nakon što se novi poslužitelj pokrene, a jedna naredba provjerava ispravnost preseljene aplikacije.",
+              "description": "Ako išta zakaže prije prebacivanja, izvor ostaje gdje je bio, sa svim svojim podacima. Nakon premještanja stari poslužitelj čuva disk najmanje 7 dana, a jedna naredba provjerava ispravnost preseljene aplikacije.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5051,7 +5056,7 @@
           },
           "failsafe": {
             "heading": "Neuspjela selidba ostavlja izvor kakav je bio",
-            "body": "Ako išta zakaže prije prebacivanja, izvor i dalje ima sve svoje podatke. Stara se kopija uklanja tek nakon što se aplikacija pokrene na novom poslužitelju."
+            "body": "Ako išta zakaže prije prebacivanja, izvor i dalje ima sve svoje podatke. Nakon premještanja stari poslužitelj čuva disk najmanje 7 dana."
           },
           "status": {
             "heading": "Jedna naredba pokazuje stroj i veličinu",
@@ -9590,7 +9595,7 @@
         "title": "S korisničkim računom",
         "for": "Volite raditi u pregledniku.",
         "points": [
-          "Konzola i AI asistent u vašem pregledniku",
+          "Nadzorna ploča i sigurnosne kopije u vašem pregledniku",
           "Aplikacije do {{gb}} GB, na {{machines}} poslužitelja",
           "Za jednu osobu",
           "Sigurnosne kopije spremaju se u vašu vlastitu S3 pohranu"
@@ -12803,7 +12808,7 @@
       "forgeManagedCopy": "Dnevna kopija upravljane baze podataka može se obnoviti u novi klaster. Za web-mjesto s datotekama u dokumentaciji usluge Laravel Forge nismo našli podatak.",
       "ploiBackups": "Sigurnosne kopije baza podataka i datoteka, u paketima Pro i Unlimited.",
       "oneCommandMove": "Jedna naredba kopira je dok radi i pokreće na drugom poslužitelju.",
-      "oneCommandMoveLimit": "Zaustavlja se zbog posljednjih promjena. Nakon uspješnog premještanja kopija na starom poslužitelju briše se, osim ako se zada --keep-source.",
+      "oneCommandMoveLimit": "Zaustavlja se zbog posljednjih promjena. Stari poslužitelj čuva stari disk najmanje {{days}} dana, a uz --keep-source dok ga netko ne izbriše.",
       "coolifyClone": "Aplikacija, usluga ili baza podataka može se klonirati na drugi poslužitelj iste instance Coolify, s imenovanim volumenima na zahtjev. Zaustavlja se dok se njezini podaci kopiraju. Bind montiranja se ne kopiraju.",
       "forgeMove": "Cijeli DigitalOcean poslužitelj sa sustavom Ubuntu 24.04 može se migrirati na Laravel VPS. Za ostala premještanja Forge savjetuje novi poslužitelj i selidbu web-mjesta. Naredbu za jedno web-mjesto nismo našli.",
       "ploiClone": "Klon web-mjesta na drugi poslužitelj, u paketima Pro i Unlimited. Baze podataka kloniraju se u drugom koraku; za WordPress web-mjesta u istom.",
@@ -13113,7 +13118,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Odgovorene provjere ispravnosti tijekom forka",
+        "label": "Odgovorene provjere ispravnosti tijekom forka klastera",
         "source": "Bilješke s terena"
       }
     },

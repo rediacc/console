@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: hr
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Pretplata i licenciranje
@@ -50,7 +50,7 @@ Možete i postaviti `REDIACC_TOKEN` i `REDIACC_ACCOUNT_SERVER` u okruženju. Ops
 
 ## Što šalje provjera licence
 
-`rdc` traži licencu od poslužitelja korisničkih računa kada se aplikacija stvara, kopira, premješta ili obnavlja. Stroj je sam produljuje, otprilike svakih 30 dana, a za kopiju otprilike svaka 4 dana. Aplikacijama koje rade taj kontakt nikada nije potreban.
+`rdc` traži licencu od poslužitelja korisničkih računa kada se aplikacija stvara, kopira, premješta ili obnavlja. Stroj je sam produljuje, otprilike svakih 30 dana, a za kopiju otprilike svaka 4 dana. Licenca bez korisničkog računa obnavlja se svakih 48 sati. Aplikacijama koje rade taj kontakt nikada nije potreban.
 
 | Šalje se | Svrha | Čuva se |
 |---|---|---|

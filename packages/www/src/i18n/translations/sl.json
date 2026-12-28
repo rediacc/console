@@ -98,7 +98,7 @@
       "getTheTool": "Pridobite orodje"
     },
     "getStartedMenu": {
-      "accountLine": "Nadzorna plošča, licence, shrambe varnostnih kopij, konzola v brskalniku, klepet z UI",
+      "accountLine": "Nadzorna plošča, licence, shrambe varnostnih kopij",
       "installCli": "Namestite CLI",
       "installLine": "Brez uporabniškega računa, brezplačna licenca"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Ste pripravljeni klonirati svoj prvi sklad?",
-    "subtitle": "Večina ekip preizkuša v lažnem testnem okolju in nato upa na najboljše. Kopirajte delujoči sistem v nekaj sekundah. Tvegano spremembo izvedite na pravih podatkih. Produkcija tega ne občuti. Začnite na enem strežniku in dodajte nove, ko jih potrebujete.",
+    "subtitle": "Testno okolje je redko takšno kot delujoči sistem. Kopirajte delujoči sistem v nekaj sekundah. Tvegano spremembo izvedite na pravih podatkih. Izvirnik teče naprej. Začnite na enem strežniku in dodajte nove, ko jih potrebujete.",
     "cta": {
       "primary": "Ustvari brezplačen račun",
       "secondary": "Pogovor s prodajo"
@@ -1008,7 +1008,7 @@
           {
             "id": "contact",
             "question": "Ali programska oprema vzpostavlja stik z Rediacc?",
-            "answer": "Da, za pridobitev in podaljšanje licenc: ko ustvarite, kopirate, preselite ali obnovite aplikacijo, in približno vsakih 30 dni (pri kopiji približno vsake 4 dni). Aplikacije, ki tečejo, tega nikoli ne potrebujejo. Zaženete lahko tudi svoj strežnik uporabniških računov, z dostopom do interneta ali brez njega."
+            "answer": "Da, za pridobitev in podaljšanje licenc: ko ustvarite, kopirate, preselite ali obnovite aplikacijo, in približno vsakih 30 dni (pri kopiji približno vsake 4 dni). Licenca brez računa se podaljša vsakih 48 ur. Aplikacije, ki tečejo, tega nikoli ne potrebujejo. Zaženete lahko tudi svoj strežnik uporabniških računov, z dostopom do interneta ali brez njega."
           }
         ]
       },
@@ -1052,7 +1052,7 @@
       },
       "ui": {
         "taxDisclaimer": "Cene za podjetja v USD, brez DDV. Naročila iz EU in nekaterih drugih evropskih držav so v evrih. Kupujete kot zasebna oseba? Zgoraj izberite »Zasebna oseba«: za države EU vidite skupno ceno z DDV, za druge države jo pokaže stran za naročilo.",
-        "licenseContact": "Programska oprema vzpostavi stik z Rediacc, da pridobi in podaljša svoje licence: ko ustvarite, kopirate, preselite ali obnovite aplikacijo, in približno vsakih 30 dni (pri kopiji približno vsake 4 dni). Aplikacije, ki tečejo, tega stika nikoli ne potrebujejo. Zaženete lahko tudi svoj strežnik uporabniških računov, z dostopom do interneta ali brez njega.",
+        "licenseContact": "Programska oprema vzpostavi stik z Rediacc, da pridobi in podaljša svoje licence: ko ustvarite, kopirate, preselite ali obnovite aplikacijo, in približno vsakih 30 dni (pri kopiji približno vsake 4 dni). Licenca brez računa se podaljša vsakih 48 ur. Aplikacije, ki tečejo, tega stika nikoli ne potrebujejo. Zaženete lahko tudi svoj strežnik uporabniških računov, z dostopom do interneta ali brez njega.",
         "licenseContactLink": "Kaj se pošlje in kdaj",
         "cta": {
           "enterprise": {
@@ -1545,6 +1545,10 @@
             "label": "Konzola in klepet z UI, ki ju gosti Rediacc",
             "tip": "Ukaze rdc in klepet z UI izvaja iz brskalnika, v vsebniku, ki ga upravlja Rediacc. Ločeno od brezplačnega spletnega računa."
           },
+          "awake": {
+            "label": "Klepet z UI ostane pripravljen",
+            "tip": "Kako dolgo pomočnik po zadnji uporabi ostane pripravljen. Pri plačljivih paketih se zažene, ko odprete klepet, čas pa velja, dokler je klepet odprt in viden na zaslonu. Pri brezplačnem paketu Professional se zažene, ko začnete tipkati. Dokler je pripravljen, naslednji odgovor pride brez čakanja na zagon."
+          },
           "agents": {
             "label": "Agenti UI, ki jih gosti Rediacc (MCP)",
             "tip": "Agentom UI omogoča upravljanje Rediacc prek končne točke, ki jo gosti Rediacc, z merjenjem kot pri konzoli. Lokalni strežnik MCP (rdc mcp serve) deluje v vsakem paketu, z uporabniškim računom ali brez."
@@ -1609,6 +1613,7 @@
           "hours": "{{n}} h",
           "minutesPerDay": "{{n}} min na dan",
           "noTimeLimit": "Brez časovne omejitve",
+          "onType": "Zažene se ob tipkanju",
           "container": "Vsebnik: {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Vaš lastni ključ za UI",
           "credits": "Modeli Rediacc: načrtovano",
@@ -4902,7 +4907,7 @@
         },
         "hero": {
           "title": "Selitev brez tveganja za podatke",
-          "line": "En ukaz preseli šifrirani repozitorij na drug strežnik, stara kopija pa se izbriše šele, ko se nova zažene."
+          "line": "En ukaz preseli šifrirani repozitorij na drug strežnik, stari strežnik pa svoj disk hrani vsaj 7 dni."
         },
         "problem": {
           "title": "Med selitvijo so podatki najbolj izpostavljeni",
@@ -4969,7 +4974,7 @@
             },
             {
               "title": "Preverjanje",
-              "description": "Če pred preklopom kar koli ne uspe, izvor ostane, kjer je bil, z vsemi podatki. Stara kopija se izbriše šele, ko se novi strežnik zažene, en ukaz pa preveri stanje preseljene aplikacije.",
+              "description": "Če pred preklopom kar koli ne uspe, izvor ostane, kjer je bil, z vsemi podatki. Po selitvi stari strežnik hrani disk vsaj 7 dni, en ukaz pa preveri stanje preseljene aplikacije.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5057,7 +5062,7 @@
           },
           "failsafe": {
             "heading": "Neuspešna selitev pusti izvor, kakršen je bil",
-            "body": "Če pred preklopom kar koli ne uspe, ima izvor še vedno vse podatke. Stara kopija se odstrani šele, ko se aplikacija zažene na novem strežniku."
+            "body": "Če pred preklopom kar koli ne uspe, ima izvor še vedno vse podatke. Po selitvi stari strežnik hrani disk vsaj 7 dni."
           },
           "status": {
             "heading": "En ukaz pokaže stroj in velikost",
@@ -9592,7 +9597,7 @@
         "title": "Z uporabniškim računom",
         "for": "Radi delate v brskalniku.",
         "points": [
-          "Konzola in pomočnik z umetno inteligenco v vašem brskalniku",
+          "Nadzorna plošča in varnostne kopije v vašem brskalniku",
           "Aplikacije do {{gb}} GB, na {{machines}} strežnikih",
           "Za eno osebo",
           "Varnostne kopije se shranjujejo v vašo lastno shrambo S3"
@@ -12805,7 +12810,7 @@
       "forgeManagedCopy": "Dnevno kopijo upravljane podatkovne zbirke je mogoče obnoviti v novo gručo. Za spletišče z datotekami v dokumentaciji Laravel Forge nismo našli navedbe.",
       "ploiBackups": "Varnostne kopije podatkovnih zbirk in datotek v paketih Pro in Unlimited.",
       "oneCommandMove": "En ukaz jo med delovanjem kopira in zažene na drugem strežniku.",
-      "oneCommandMoveLimit": "Za zadnje spremembe se ustavi. Po uspešni selitvi se kopija na starem strežniku izbriše, razen če je podana možnost --keep-source.",
+      "oneCommandMoveLimit": "Za zadnje spremembe se ustavi. Stari strežnik hrani stari disk vsaj {{days}} dni, z možnostjo --keep-source pa, dokler ga nekdo ne izbriše.",
       "coolifyClone": "Aplikacijo, storitev ali podatkovno zbirko je mogoče klonirati na drug strežnik istega Coolify, s poimenovanimi nosilci na zahtevo. Med kopiranjem podatkov se ustavi. Vezani priklopi (bind mounts) se ne kopirajo.",
       "forgeMove": "Cel strežnik DigitalOcean z Ubuntu 24.04 je mogoče preseliti na Laravel VPS. Za druge selitve Forge svetuje nov strežnik in selitev spletišč. Ukaza za posamezno spletišče nismo našli.",
       "ploiClone": "Klon spletišča na drug strežnik v paketih Pro in Unlimited. Podatkovne zbirke se klonirajo v drugem koraku; pri spletiščih WordPress v istem.",
@@ -13115,7 +13120,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Preverjanj stanja z odgovorom med forkom",
+        "label": "Preverjanj stanja z odgovorom med forkom gruče",
         "source": "Zapiski iz prakse"
       }
     },

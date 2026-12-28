@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: it
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -38,6 +38,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Aggiungere e configurare il server
+
+Se hai un account, esegui `rdc auth login` e poi [`rdc vault enable`](/it/docs/config-storage-sync) prima di aggiungere un server. Da quel momento il portale dell'account elenca i server e le app di questo computer.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

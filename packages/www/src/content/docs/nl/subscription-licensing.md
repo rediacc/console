@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: nl
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Abonnement en licenties
@@ -50,7 +50,7 @@ Het instellen van `REDIACC_TOKEN` en `REDIACC_ACCOUNT_SERVER` in de omgeving wer
 
 ## Wat de licentiecontrole verzendt
 
-`rdc` vraagt de accountserver om een licentie wanneer een app wordt aangemaakt, gekopieerd, verplaatst of hersteld. De machine verlengt die zelf, ongeveer elke 30 dagen, of ongeveer elke 4 dagen voor een kopie. Apps die draaien, hebben dit contact nooit nodig.
+`rdc` vraagt de accountserver om een licentie wanneer een app wordt aangemaakt, gekopieerd, verplaatst of hersteld. De machine verlengt die zelf, ongeveer elke 30 dagen, of ongeveer elke 4 dagen voor een kopie. De licentie zonder account wordt elke 48 uur verlengd. Apps die draaien, hebben dit contact nooit nodig.
 
 | Verzonden | Doel | Bewaard |
 |---|---|---|

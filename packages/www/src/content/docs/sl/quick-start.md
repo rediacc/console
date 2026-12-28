@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: sl
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Hitri začetek
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Dodajte in nastavite strežnik
+
+Če imate račun, pred dodajanjem strežnika zaženite `rdc auth login` in nato [`rdc vault enable`](/sl/docs/config-storage-sync). Portal računa bo potem prikazoval strežnike in aplikacije tega računalnika.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

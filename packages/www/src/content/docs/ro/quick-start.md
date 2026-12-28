@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: ro
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Pornire rapidă
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Adăugarea și configurarea serverului
+
+Dacă aveți un cont, rulați `rdc auth login` și apoi [`rdc vault enable`](/ro/docs/config-storage-sync) înainte de a adăuga un server. Portalul contului va afișa apoi serverele și aplicațiile acestui calculator.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

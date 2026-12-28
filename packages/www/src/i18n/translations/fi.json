@@ -98,7 +98,7 @@
       "getTheTool": "Hanki työkalu"
     },
     "getStartedMenu": {
-      "accountLine": "Koontinäyttö, lisenssit, varmuuskopiovarastot, selainkonsoli, tekoälychat",
+      "accountLine": "Koontinäyttö, lisenssit, varmuuskopiovarastot",
       "installCli": "Asenna CLI",
       "installLine": "Ei tiliä, maksuton lisenssi"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Oletko valmis kloonaamaan ensimmäisen järjestelmäsi?",
-    "subtitle": "Useimmat tiimit testaavat valeympäristössä ja toivovat parasta. Kopioi käytössä oleva järjestelmäsi sekunneissa. Aja riskialtis muutos oikealla datalla. Tuotanto ei huomaa mitään. Aloita yhdellä palvelimella ja lisää tarpeen mukaan.",
+    "subtitle": "Testiympäristö vastaa harvoin käytössä olevaa järjestelmää. Kopioi käytössä oleva järjestelmäsi sekunneissa. Aja riskialtis muutos oikealla datalla. Alkuperäinen pysyy käynnissä. Aloita yhdellä palvelimella ja lisää tarpeen mukaan.",
     "cta": {
       "primary": "Luo maksuton tili",
       "secondary": "Ota yhteys myyntiin"
@@ -1011,7 +1011,7 @@
           {
             "id": "contact",
             "question": "Ottaako ohjelmisto yhteyttä Rediacciin?",
-            "answer": "Kyllä, lisenssien hakemiseksi ja uusimiseksi: kun luot, kopioit, siirrät tai palautat sovelluksen, ja noin 30 päivän välein (kopiolle noin 4 päivän välein). Käynnissä olevat sovellukset eivät koskaan tarvitse sitä. Voit myös käyttää omaa tilipalvelinta, internetyhteydellä tai ilman."
+            "answer": "Kyllä, lisenssien hakemiseksi ja uusimiseksi: kun luot, kopioit, siirrät tai palautat sovelluksen, ja noin 30 päivän välein (kopiolle noin 4 päivän välein). Ilman tiliä saatava lisenssi uusitaan 48 tunnin välein. Käynnissä olevat sovellukset eivät koskaan tarvitse sitä. Voit myös käyttää omaa tilipalvelinta, internetyhteydellä tai ilman."
           }
         ]
       },
@@ -1055,7 +1055,7 @@
       },
       "ui": {
         "taxDisclaimer": "Yritysten hinnat, USD, ilman arvonlisäveroa. EU:sta ja joistakin muista Euroopan maista tehdyt tilaukset ovat euroissa. Ostatko yksityishenkilönä? Valitse yltä ”Yksityinen”: EU-maissa näet kokonaishinnan arvonlisäveroineen, muissa maissa sen näyttää tilaussivu.",
-        "licenseContact": "Ohjelmisto ottaa yhteyttä Rediacciin hakeakseen ja uusiakseen lisenssinsä: kun luot, kopioit, siirrät tai palautat sovelluksen, ja noin 30 päivän välein (kopiolle noin 4 päivän välein). Käynnissä olevat sovellukset eivät koskaan tarvitse tätä yhteyttä. Voit myös käyttää omaa tilipalvelinta, internetyhteydellä tai ilman.",
+        "licenseContact": "Ohjelmisto ottaa yhteyttä Rediacciin hakeakseen ja uusiakseen lisenssinsä: kun luot, kopioit, siirrät tai palautat sovelluksen, ja noin 30 päivän välein (kopiolle noin 4 päivän välein). Ilman tiliä saatava lisenssi uusitaan 48 tunnin välein. Käynnissä olevat sovellukset eivät koskaan tarvitse tätä yhteyttä. Voit myös käyttää omaa tilipalvelinta, internetyhteydellä tai ilman.",
         "licenseContactLink": "Mitä lähetetään ja milloin",
         "cta": {
           "enterprise": {
@@ -1548,6 +1548,10 @@
             "label": "Rediaccin ylläpitämä konsoli ja tekoälychat",
             "tip": "Ajaa rdc-komentoja ja tekoälychatia selaimesta kontissa, jota Rediacc ylläpitää. Erillinen maksuttomasta verkkotilistä."
           },
+          "awake": {
+            "label": "Tekoälychat pysyy valmiina",
+            "tip": "Näin kauan avustaja pysyy valmiina viimeisimmän käytön jälkeen. Maksullisissa paketeissa se käynnistyy, kun avaat chatin, ja aika pätee, kun chat on auki ja näkyvissä. Maksuttomassa Professionalissa se käynnistyy, kun alat kirjoittaa. Kun se on valmiina, seuraavaa vastausta varten ei tarvitse odottaa käynnistymistä."
+          },
           "agents": {
             "label": "Rediaccin ylläpitämät tekoälyagentit (MCP)",
             "tip": "Antaa tekoälyagenttien käyttää Rediaccia Rediaccin ylläpitämän päätepisteen kautta, mitattuna kuten konsoli. Paikallinen MCP-palvelin (rdc mcp serve) toimii kaikissa paketeissa, tilin kanssa tai ilman."
@@ -1612,6 +1616,7 @@
           "hours": "{{n}} tuntia",
           "minutesPerDay": "{{n}} minuuttia päivässä",
           "noTimeLimit": "Ei aikarajaa",
+          "onType": "Käynnistyy, kun kirjoitat",
           "container": "{{vcpu}} vCPU:n ja {{gib}} GiB:n kontti",
           "ownKey": "Oma tekoälyavaimesi",
           "credits": "Mallit Rediaccilta: suunnitteilla",
@@ -4903,7 +4908,7 @@
         },
         "hero": {
           "title": "Siirrä vaarantamatta tietoja",
-          "line": "Yksi komento siirtää salatun säilön toiselle palvelimelle, ja vanha kopio poistetaan vasta, kun uusi on käynnistynyt."
+          "line": "Yksi komento siirtää salatun säilön toiselle palvelimelle, ja vanha palvelin säilyttää levynsä vähintään 7 päivää."
         },
         "problem": {
           "title": "Siirron aikana tiedot ovat alttiimmillaan",
@@ -4966,7 +4971,7 @@
             },
             {
               "title": "Todenna",
-              "description": "Jos jokin epäonnistuu ennen vaihtoa, lähde pysyy paikallaan kaikkine tietoineen. Vanha kopio poistetaan vasta, kun uusi palvelin käynnistyy, ja yksi komento tarkistaa siirretyn sovelluksen kunnon.",
+              "description": "Jos jokin epäonnistuu ennen vaihtoa, lähde pysyy paikallaan kaikkine tietoineen. Siirron jälkeen vanha palvelin säilyttää levyn vähintään 7 päivää, ja yksi komento tarkistaa siirretyn sovelluksen kunnon.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5054,7 +5059,7 @@
           },
           "failsafe": {
             "heading": "Epäonnistunut siirto jättää lähteen ennalleen",
-            "body": "Jos jokin epäonnistuu ennen vaihtoa, lähteessä ovat edelleen kaikki tiedot. Vanha kopio poistetaan vasta, kun sovellus käynnistyy uudella palvelimella."
+            "body": "Jos jokin epäonnistuu ennen vaihtoa, lähteessä ovat edelleen kaikki tiedot. Siirron jälkeen vanha palvelin säilyttää levyn vähintään 7 päivää."
           },
           "status": {
             "heading": "Yksi komento näyttää koneen ja koon",
@@ -9585,7 +9590,7 @@
         "title": "Tilin kanssa",
         "for": "Työskentelet mielelläsi selaimessa.",
         "points": [
-          "Konsoli ja tekoälyavustaja selaimessasi",
+          "Koontinäyttö ja varmuuskopiot selaimessasi",
           "Enintään {{gb}} Gt:n sovellukset, {{machines}} palvelimella",
           "Yhdelle henkilölle",
           "Varmuuskopiot tallentuvat omaan S3-tallennustilaasi"
@@ -12798,7 +12803,7 @@
       "forgeManagedCopy": "Hallinnoidun tietokannan päivittäinen varmuuskopio voidaan palauttaa uuteen klusteriin. Sivustosta tiedostoineen emme löytäneet mainintaa Laravel Forgen dokumentaatiosta.",
       "ploiBackups": "Tietokantojen ja tiedostojen varmuuskopiot Pro- ja Unlimited-paketeissa.",
       "oneCommandMove": "Yksi komento kopioi sen, kun se on käynnissä, ja käynnistää sen toisella palvelimella.",
-      "oneCommandMoveLimit": "Se pysähtyy viimeisten muutosten ajaksi. Onnistuneen siirron jälkeen vanhan palvelimen kopio poistetaan, ellei valitsinta --keep-source anneta.",
+      "oneCommandMoveLimit": "Se pysähtyy viimeisten muutosten ajaksi. Vanha palvelin säilyttää vanhan levyn vähintään {{days}} päivää, tai jos käytät valitsinta --keep-source, kunnes ihminen poistaa sen.",
       "coolifyClone": "Sovellus, palvelu tai tietokanta voidaan kloonata saman Coolifyn toiselle palvelimelle, pyydettäessä nimettyjen taltioiden kanssa. Se pysähtyy, kun sen tiedot kopioidaan. Bind mount -liitoksia ei kopioida.",
       "forgeMove": "Kokonainen DigitalOcean-palvelin, jossa on Ubuntu 24.04, voidaan siirtää Laravel VPS:ään. Muissa siirroissa Forge neuvoo ottamaan uuden palvelimen ja siirtämään sivustot. Emme löytäneet komentoa yksittäiselle sivustolle.",
       "ploiClone": "Sivuston klooni toiselle palvelimelle Pro- ja Unlimited-paketeissa. Tietokannat kloonataan toisessa vaiheessa; WordPress-sivustoissa samassa vaiheessa.",
@@ -13108,7 +13113,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Vastatut kuntotarkistukset haarautuksen aikana",
+        "label": "Vastatut kuntotarkistukset klusterin haarautuksen aikana",
         "source": "Kenttämuistiinpanot"
       }
     },

@@ -98,7 +98,7 @@
       "getTheTool": "Obțineți instrumentul"
     },
     "getStartedMenu": {
-      "accountLine": "Tablou de bord, licențe, spații de backup, consolă în browser, chat AI",
+      "accountLine": "Tablou de bord, licențe, spații de backup",
       "installCli": "Instalați CLI",
       "installLine": "Fără cont, licență gratuită"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Sunteți gata să clonați primul sistem?",
-    "subtitle": "Majoritatea echipelor testează într-un mediu de probă fictiv și apoi speră. Copiați sistemul live în câteva secunde. Rulați modificarea riscantă pe date reale. Producția nu simte nimic. Începeți cu un server și adăugați altele când aveți nevoie.",
+    "subtitle": "Un mediu de probă seamănă rareori cu cel live. Copiați sistemul live în câteva secunde. Rulați modificarea riscantă pe date reale. Originalul rulează în continuare. Începeți cu un server și adăugați altele când aveți nevoie.",
     "cta": {
       "primary": "Creare cont gratuit",
       "secondary": "Contactați vânzările"
@@ -1011,7 +1011,7 @@
           {
             "id": "contact",
             "question": "Software-ul contactează Rediacc?",
-            "answer": "Da, pentru a obține și reînnoi licențele: când creați, copiați, mutați sau restaurați o aplicație și aproximativ la fiecare 30 de zile (aproximativ la fiecare 4 zile pentru o copie). Aplicațiile care rulează nu au niciodată nevoie de acest contact. Puteți rula și propriul server de conturi, cu sau fără acces la internet."
+            "answer": "Da, pentru a obține și reînnoi licențele: când creați, copiați, mutați sau restaurați o aplicație și aproximativ la fiecare 30 de zile (aproximativ la fiecare 4 zile pentru o copie). Licența fără cont se reînnoiește la fiecare 48 de ore. Aplicațiile care rulează nu au niciodată nevoie de acest contact. Puteți rula și propriul server de conturi, cu sau fără acces la internet."
           }
         ]
       },
@@ -1055,7 +1055,7 @@
       },
       "ui": {
         "taxDisclaimer": "Prețuri pentru firme, în USD, fără TVA. Comenzile din UE și din alte câteva țări europene sunt în euro. Cumpărați ca persoană fizică? Alegeți „Persoană fizică” mai sus: pentru țările UE vedeți prețul total cu TVA, pentru alte țări îl arată pagina de comandă.",
-        "licenseContact": "Software-ul contactează Rediacc pentru a obține și reînnoi licențele: când creați, copiați, mutați sau restaurați o aplicație și aproximativ la fiecare 30 de zile (aproximativ la fiecare 4 zile pentru o copie). Aplicațiile care rulează nu au niciodată nevoie de acest contact. Puteți rula și propriul server de conturi, cu sau fără acces la internet.",
+        "licenseContact": "Software-ul contactează Rediacc pentru a obține și reînnoi licențele: când creați, copiați, mutați sau restaurați o aplicație și aproximativ la fiecare 30 de zile (aproximativ la fiecare 4 zile pentru o copie). Licența fără cont se reînnoiește la fiecare 48 de ore. Aplicațiile care rulează nu au niciodată nevoie de acest contact. Puteți rula și propriul server de conturi, cu sau fără acces la internet.",
         "licenseContactLink": "Ce se trimite și când",
         "cta": {
           "enterprise": {
@@ -1548,6 +1548,10 @@
             "label": "Consolă și chat AI găzduite de Rediacc",
             "tip": "Rulează comenzi rdc și chatul AI din browser, într-un container operat de Rediacc. Separat de contul web gratuit."
           },
+          "awake": {
+            "label": "Chatul AI rămâne pregătit",
+            "tip": "Cât timp rămâne asistentul pregătit după ultima utilizare. În planurile plătite, pornește când deschideți chatul, iar durata este valabilă atât timp cât chatul este deschis și vizibil pe ecran. În planul Professional gratuit, pornește când începeți să scrieți. Cât timp este pregătit, următorul răspuns vine fără să mai așteptați pornirea."
+          },
           "agents": {
             "label": "Agenți AI găzduiți de Rediacc (MCP)",
             "tip": "Permite agenților AI să opereze Rediacc printr-un endpoint găzduit de Rediacc, contorizat ca și consola. Serverul MCP local (rdc mcp serve) funcționează în orice plan, cu sau fără cont."
@@ -1612,6 +1616,7 @@
           "hours": "{{n}} de ore",
           "minutesPerDay": "{{n}} minute pe zi",
           "noTimeLimit": "Fără limită de timp",
+          "onType": "Pornește când scrieți",
           "container": "container cu {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Cheia dumneavoastră AI",
           "credits": "Modele de la Rediacc: planificate",
@@ -4911,7 +4916,7 @@
         },
         "hero": {
           "title": "Migrați fără să riscați datele",
-          "line": "O singură comandă mută depozitul criptat pe alt server, iar copia veche este ștearsă abia după ce pornește cea nouă."
+          "line": "O singură comandă mută depozitul criptat pe alt server, iar serverul vechi își păstrează discul cel puțin 7 zile."
         },
         "problem": {
           "title": "La migrare datele sunt cel mai expuse",
@@ -4978,7 +4983,7 @@
             },
             {
               "title": "Verificare",
-              "description": "Dacă ceva eșuează înainte de comutare, sursa rămâne unde era, cu toate datele. Copia veche este ștearsă abia după ce pornește serverul nou, iar o singură comandă verifică starea aplicației mutate.",
+              "description": "Dacă ceva eșuează înainte de comutare, sursa rămâne unde era, cu toate datele. După mutare, serverul vechi păstrează discul cel puțin 7 zile, iar o singură comandă verifică starea aplicației mutate.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5066,7 +5071,7 @@
           },
           "failsafe": {
             "heading": "O mutare eșuată lasă sursa așa cum era",
-            "body": "Dacă ceva eșuează înainte de comutare, sursa are în continuare toate datele. Copia veche este eliminată abia după ce aplicația pornește pe serverul nou."
+            "body": "Dacă ceva eșuează înainte de comutare, sursa are în continuare toate datele. După mutare, serverul vechi păstrează discul cel puțin 7 zile."
           },
           "status": {
             "heading": "O comandă arată sistemul și dimensiunea",
@@ -9597,7 +9602,7 @@
         "title": "Cu cont",
         "for": "Vă place să lucrați în browser.",
         "points": [
-          "Consolă și asistent AI în browserul dumneavoastră",
+          "Tablou de bord și copii de siguranță în browserul dumneavoastră",
           "Aplicații de cel mult {{gb}} GB, pe {{machines}} servere",
           "Pentru o singură persoană",
           "Backupurile ajung în propriul dumneavoastră spațiu de stocare S3"
@@ -12810,7 +12815,7 @@
       "forgeManagedCopy": "Un backup zilnic al unei baze de date gestionate poate fi restaurat într-un cluster nou. Pentru un site cu fișierele sale, nu am găsit nicio mențiune în documentația Laravel Forge.",
       "ploiBackups": "Backupuri de baze de date și de fișiere, în planurile Pro și Unlimited.",
       "oneCommandMove": "O comandă o copiază cât timp rulează și o pornește pe celălalt server.",
-      "oneCommandMoveLimit": "Se oprește pentru ultimele modificări. După o mutare reușită, copia de pe serverul vechi este ștearsă, dacă nu se dă --keep-source.",
+      "oneCommandMoveLimit": "Se oprește pentru ultimele modificări. Serverul vechi păstrează discul vechi cel puțin {{days}} zile sau, cu --keep-source, până când îl șterge o persoană.",
       "coolifyClone": "O aplicație, un serviciu sau o bază de date poate fi clonată pe alt server din același Coolify, cu volumele denumite la cerere. Se oprește cât i se copiază datele. Montările de tip bind nu se copiază.",
       "forgeMove": "Un server DigitalOcean întreg cu Ubuntu 24.04 poate fi migrat pe Laravel VPS. Pentru alte mutări, Forge recomandă un server nou și mutarea site-urilor. Nu am găsit nicio comandă pentru un singur site.",
       "ploiClone": "O clonă de site pe alt server, în planurile Pro și Unlimited. Bazele de date se clonează într-un al doilea pas; pentru site-urile WordPress, în același.",
@@ -13120,7 +13125,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Verificări de stare cu răspuns în timpul unui fork",
+        "label": "Verificări de stare cu răspuns în timpul unui fork de cluster",
         "source": "Note din teren"
       }
     },

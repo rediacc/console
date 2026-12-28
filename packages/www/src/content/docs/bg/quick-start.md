@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: bg
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Бърз старт
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Добавяне и настройване на сървъра
+
+Ако имате акаунт, преди да добавите сървър, изпълнете `rdc auth login` и след това [`rdc vault enable`](/bg/docs/config-storage-sync). Тогава порталът на акаунта ще показва сървърите и приложенията на този компютър.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

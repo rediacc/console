@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: th
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # เริ่มต้นอย่างรวดเร็ว
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## เพิ่มและตั้งค่าเซิร์ฟเวอร์
+
+หากมีบัญชี ให้รัน `rdc auth login` แล้วรัน [`rdc vault enable`](/th/docs/config-storage-sync) ก่อนเพิ่มเซิร์ฟเวอร์ จากนั้นพอร์ทัลบัญชีจะแสดงรายการเซิร์ฟเวอร์และแอปของคอมพิวเตอร์เครื่องนี้
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

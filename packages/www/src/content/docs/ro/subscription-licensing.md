@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: ro
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Abonament și licențiere
@@ -50,7 +50,7 @@ Puteți seta și variabilele de mediu `REDIACC_TOKEN` și `REDIACC_ACCOUNT_SERVE
 
 ## Ce trimite verificarea licenței
 
-`rdc` cere o licență de la serverul de conturi când o aplicație este creată, copiată, mutată sau restaurată. Sistemul o reînnoiește singur, cam la 30 de zile, sau cam la 4 zile pentru o copie. Aplicațiile care rulează nu au niciodată nevoie de acest contact.
+`rdc` cere o licență de la serverul de conturi când o aplicație este creată, copiată, mutată sau restaurată. Sistemul o reînnoiește singur, cam la 30 de zile, sau cam la 4 zile pentru o copie. Licența fără cont se reînnoiește la fiecare 48 de ore. Aplicațiile care rulează nu au niciodată nevoie de acest contact.
 
 | Ce se trimite | Scop | Cât se păstrează |
 |---|---|---|

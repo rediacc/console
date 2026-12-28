@@ -110,6 +110,8 @@ export { clearPrfHalf, deviceHalfSlotValue, holdPrfHalf, isDeviceHalfSlot, Remot
 /** A list entry with the display name of whoever pushed its current version (null when unknown). */
 export type RemoteConfigHead = RemoteConfigEntry & {
   updatedBy?: string | null;
+  /** Whether an AI is connected to this config; absent from a server that does not say it. */
+  hasAgentGrant?: boolean;
 };
 
 // ─── Adapter ────────────────────────────────────────────────────────────

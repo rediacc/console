@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: da
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Abonnement og licenser
@@ -50,7 +50,7 @@ Du kan også sætte `REDIACC_TOKEN` og `REDIACC_ACCOUNT_SERVER` i miljøet. Begr
 
 ## Hvad licenskontrollen sender
 
-`rdc` anmoder kontoserveren om en licens, når en app oprettes, kopieres, flyttes eller gendannes. Maskinen fornyer den selv, cirka hver 30. dag, eller cirka hver 4. dag for en kopi. Apps, der kører, har aldrig brug for denne kontakt.
+`rdc` anmoder kontoserveren om en licens, når en app oprettes, kopieres, flyttes eller gendannes. Maskinen fornyer den selv, cirka hver 30. dag, eller cirka hver 4. dag for en kopi. Licensen uden konto fornys hver 48. time. Apps, der kører, har aldrig brug for denne kontakt.
 
 | Sendes | Formål | Opbevares |
 |---|---|---|

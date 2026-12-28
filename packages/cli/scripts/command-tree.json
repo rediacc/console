@@ -6626,6 +6626,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--upload-local",
+              "descriptionKey": "commands.vault.enable.optionUploadLocal",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--reseal",
               "descriptionKey": "commands.vault.enable.optionReseal",
               "mandatory": false,

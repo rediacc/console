@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: nl
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Het verzoek verloopt na 10 minuten, en met Ctrl+C annuleert u het. De CLI en de browser praten nooit rechtstreeks met elkaar, dus dit werkt op een server zonder browser, in WSL met de browser op Windows of met een telefoon. Bij een verwisselde link klopt de koppelcode niet en wordt er niets vrijgegeven.
 
-Als de opslag leeg is, vult de opdracht die vanuit de lokale configuratie en haalt ze de inhoud weer op, om te bewijzen dat beide richtingen werken. Als de opslag al inhoud heeft, vergelijkt de opdracht die met de lokale configuratie en breekt ze af bij een echt verschil, tenzij u `--force` meegeeft. `--config-id <id>` koppelt aan een bestaande configuratie.
+Als de opslag leeg is, vult de opdracht die vanuit de lokale configuratie en haalt ze de inhoud weer op, om te bewijzen dat beide richtingen werken. Als de kopie op de server nog leeg is, zoals na het eerste instellen in het portaal, biedt de CLI aan om de lokale configuratie daarheen te uploaden. Als de opslag al inhoud heeft, vergelijkt de opdracht die met de lokale configuratie en breekt ze af bij een echt verschil, tenzij u `--force` meegeeft. `--config-id <id>` koppelt aan een bestaande configuratie.
 
 ## Servers zonder scherm
 

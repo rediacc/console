@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: cs
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Předplatné a licencování
@@ -51,7 +51,7 @@ Funguje také nastavení `REDIACC_TOKEN` a `REDIACC_ACCOUNT_SERVER` v prostřed�
 ## Co odesílá kontrola licence
 
 
-`rdc` si od serveru účtů vyžádá licenci, když se aplikace vytváří, kopíruje, přesouvá nebo obnovuje. Stroj ji prodlužuje sám, přibližně každých 30 dní, u kopie přibližně každé 4 dny. Běžící aplikace tento kontakt nikdy nepotřebují.
+`rdc` si od serveru účtů vyžádá licenci, když se aplikace vytváří, kopíruje, přesouvá nebo obnovuje. Stroj ji prodlužuje sám, přibližně každých 30 dní, u kopie přibližně každé 4 dny. Licence bez účtu se obnovuje každých 48 hodin. Běžící aplikace tento kontakt nikdy nepotřebují.
 
 | Odesílá se | Účel | Uchovává se |
 |---|---|---|

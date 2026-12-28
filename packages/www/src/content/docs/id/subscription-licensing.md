@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: id
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Langganan & Lisensi
@@ -50,7 +50,7 @@ Mengatur `REDIACC_TOKEN` dan `REDIACC_ACCOUNT_SERVER` di lingkungan juga bisa. B
 
 ## Yang dikirim saat pemeriksaan lisensi
 
-`rdc` meminta lisensi ke server akun saat sebuah aplikasi dibuat, disalin, dipindahkan, atau dipulihkan. Mesin memperpanjangnya sendiri, kira-kira setiap 30 hari, atau kira-kira setiap 4 hari untuk salinan. Aplikasi yang sudah berjalan tidak pernah memerlukan kontak ini.
+`rdc` meminta lisensi ke server akun saat sebuah aplikasi dibuat, disalin, dipindahkan, atau dipulihkan. Mesin memperpanjangnya sendiri, kira-kira setiap 30 hari, atau kira-kira setiap 4 hari untuk salinan. Lisensi tanpa akun diperpanjang setiap 48 jam. Aplikasi yang sudah berjalan tidak pernah memerlukan kontak ini.
 
 | Dikirim | Tujuan | Disimpan |
 |---|---|---|

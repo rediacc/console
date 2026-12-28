@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: tr
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 İstek 10 dakika sonra sona erer ve Ctrl+C onu iptal eder. CLI ile tarayıcı hiçbir zaman doğrudan konuşmaz; bu yüzden tarayıcısı olmayan bir sunucuda, tarayıcının Windows'ta olduğu WSL'de ya da bir telefonla çalışır. Değiştirilmiş bir bağlantı eşleştirme kodu karşılaştırmasında başarısız olur ve hiçbir şey serbest bırakılmaz.
 
-Depo boşken etkinleştirme, depoyu yerel yapılandırmadan tohumlar ve gidiş dönüşü kanıtlamak için geri çeker. Depoda zaten içerik varsa enable onunla uzlaşır ve `--force` verilmedikçe gerçek bir ayrışmada iptal eder. `--config-id <id>` mevcut bir yapılandırmaya bağlanır.
+Depo boşken etkinleştirme, depoyu yerel yapılandırmadan tohumlar ve gidiş dönüşü kanıtlamak için geri çeker. Portaldaki ilk kurulumdan sonra olduğu gibi, sunucudaki kopya henüz boşsa CLI yerel yapılandırmayı bu kopyaya yüklemeyi önerir. Depoda zaten içerik varsa enable onunla uzlaşır ve `--force` verilmedikçe gerçek bir ayrışmada iptal eder. `--config-id <id>` mevcut bir yapılandırmaya bağlanır.
 
 ## Başsız makineler
 

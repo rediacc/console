@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: sk
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Platnosť žiadosti vyprší po 10 minútach a Ctrl+C ju zruší. CLI a prehliadač spolu nikdy nekomunikujú priamo, takže to funguje na serveri bez prehliadača, vo WSL s prehliadačom vo Windows alebo s telefónom. Podvrhnutý odkaz neprejde porovnaním párovacieho kódu a nič sa nevydá.
 
-Ak je úložisko prázdne, zapnutie ho naplní z lokálnej konfigurácie a stiahne ju späť, čím overí odoslanie aj stiahnutie. Ak už úložisko obsah má, zapnutie ho zosúladí a pri skutočnom rozdiele sa preruší, ak nezadáte `--force`. `--config-id <id>` pripojí k existujúcej konfigurácii.
+Ak je úložisko prázdne, zapnutie ho naplní z lokálnej konfigurácie a stiahne ju späť, čím overí odoslanie aj stiahnutie. Ak je kópia na serveri ešte prázdna, napríklad po prvom nastavení na portáli, CLI ponúkne, že do nej nahrá lokálnu konfiguráciu. Ak už úložisko obsah má, zapnutie ho zosúladí a pri skutočnom rozdiele sa preruší, ak nezadáte `--force`. `--config-id <id>` pripojí k existujúcej konfigurácii.
 
 ## Stroje bez obrazovky
 

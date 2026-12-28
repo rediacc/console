@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: el
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # Γρήγορη εκκίνηση
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## Προσθήκη και ρύθμιση του διακομιστή
+
+Αν έχετε λογαριασμό, εκτελέστε `rdc auth login` και έπειτα [`rdc vault enable`](/el/docs/config-storage-sync) πριν προσθέσετε διακομιστή. Έτσι, η πύλη του λογαριασμού θα εμφανίζει τους διακομιστές και τις εφαρμογές αυτού του υπολογιστή.
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

@@ -98,7 +98,7 @@
       "getTheTool": "Získat nástroj"
     },
     "getStartedMenu": {
-      "accountLine": "Řídicí panel, licence, úložiště záloh, konzole v prohlížeči, AI chat",
+      "accountLine": "Řídicí panel, licence, úložiště záloh",
       "installCli": "Nainstalovat CLI",
       "installLine": "Bez účtu, licence zdarma"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Chcete naklonovat svůj první stack?",
-    "subtitle": "Většina týmů testuje na napodobenině produkce a pak doufá. Zkopírujte ostrý systém během několika sekund. Rizikovou změnu spusťte na skutečných datech. Produkce to vůbec nepocítí. Začněte na jednom serveru a další přidejte, až je budete potřebovat.",
+    "subtitle": "Testovací prostředí málokdy odpovídá ostrému systému. Zkopírujte ostrý systém během několika sekund. Rizikovou změnu spusťte na skutečných datech. Originál běží dál. Začněte na jednom serveru a další přidejte, až je budete potřebovat.",
     "cta": {
       "primary": "Vytvořit bezplatný účet",
       "secondary": "Obrátit se na obchod"
@@ -1008,7 +1008,7 @@
           {
             "id": "contact",
             "question": "Kontaktuje software Rediacc?",
-            "answer": "Ano, kvůli získání a prodlužování licencí: když vytváříte, kopírujete, přesouváte nebo obnovujete aplikaci, a přibližně každých 30 dní (u kopie přibližně každé 4 dny). Běžící aplikace to nikdy nepotřebují. Můžete také provozovat vlastní server účtů, s přístupem k internetu i bez něj."
+            "answer": "Ano, kvůli získání a prodlužování licencí: když vytváříte, kopírujete, přesouváte nebo obnovujete aplikaci, a přibližně každých 30 dní (u kopie přibližně každé 4 dny). Licence bez účtu se obnovuje každých 48 hodin. Běžící aplikace to nikdy nepotřebují. Můžete také provozovat vlastní server účtů, s přístupem k internetu i bez něj."
           }
         ]
       },
@@ -1052,7 +1052,7 @@
       },
       "ui": {
         "taxDisclaimer": "Ceny pro firmy v USD, bez DPH. Objednávky ze zemí EU a některých dalších evropských zemí jsou v eurech. Kupujete jako soukromá osoba? Zvolte nahoře „Soukromá osoba“: u zemí EU uvidíte celkovou cenu s DPH, u ostatních zemí ji ukáže objednávková stránka.",
-        "licenseContact": "Software kontaktuje Rediacc kvůli získání a prodlužování licencí: když vytváříte, kopírujete, přesouváte nebo obnovujete aplikaci, a přibližně každých 30 dní (u kopie přibližně každé 4 dny). Běžící aplikace tento kontakt nikdy nepotřebují. Můžete také provozovat vlastní server účtů, s přístupem k internetu i bez něj.",
+        "licenseContact": "Software kontaktuje Rediacc kvůli získání a prodlužování licencí: když vytváříte, kopírujete, přesouváte nebo obnovujete aplikaci, a přibližně každých 30 dní (u kopie přibližně každé 4 dny). Licence bez účtu se obnovuje každých 48 hodin. Běžící aplikace tento kontakt nikdy nepotřebují. Můžete také provozovat vlastní server účtů, s přístupem k internetu i bez něj.",
         "licenseContactLink": "Co se odesílá a kdy",
         "cta": {
           "enterprise": {
@@ -1545,6 +1545,10 @@
             "label": "Konzole a AI chat hostované u Rediacc",
             "tip": "Spouští příkazy rdc a AI chat z prohlížeče v kontejneru, který provozuje Rediacc. Je to něco jiného než bezplatný webový účet."
           },
+          "awake": {
+            "label": "AI chat zůstává připravený",
+            "tip": "Jak dlouho zůstává asistent po posledním použití připravený. V placených tarifech se spustí při otevření chatu a tato doba platí, dokud je chat otevřený a viditelný na obrazovce. V tarifu Professional zdarma se spustí, když začnete psát. Dokud je připravený, další odpověď přijde bez čekání na spuštění."
+          },
           "agents": {
             "label": "AI agenti hostovaní u Rediacc (MCP)",
             "tip": "Umožňuje AI agentům ovládat Rediacc přes koncový bod hostovaný u Rediacc, měří se stejně jako konzole. Místní MCP server (rdc mcp serve) funguje v každém tarifu, s účtem i bez něj."
@@ -1609,6 +1613,7 @@
           "hours": "{{n}} hodin",
           "minutesPerDay": "{{n}} minut denně",
           "noTimeLimit": "Bez časového limitu",
+          "onType": "Spustí se, když píšete",
           "container": "Kontejner {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Váš vlastní AI klíč",
           "credits": "Modely od Rediacc: plánované",
@@ -4896,7 +4901,7 @@
         },
         "hero": {
           "title": "Migrujte bez rizika pro data",
-          "line": "Jeden příkaz přesune šifrovaný repozitář na jiný server a stará kopie se odstraní až po spuštění nové."
+          "line": "Jeden příkaz přesune šifrovaný repozitář na jiný server a starý server si svůj disk ponechá nejméně 7 dní."
         },
         "problem": {
           "title": "Při migraci jsou data nejzranitelnější",
@@ -4963,7 +4968,7 @@
             },
             {
               "title": "Ověření",
-              "description": "Pokud před přepnutím cokoli selže, zdroj zůstane na místě se všemi daty. Stará kopie se odstraní až po spuštění nového serveru a jeden příkaz zkontroluje stav přesunuté aplikace.",
+              "description": "Pokud před přepnutím cokoli selže, zdroj zůstane na místě se všemi daty. Po přesunu si starý server disk ponechá nejméně 7 dní a jeden příkaz zkontroluje stav přesunuté aplikace.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5051,7 +5056,7 @@
           },
           "failsafe": {
             "heading": "Nezdařený přesun nechá zdroj beze změny",
-            "body": "Pokud před přepnutím cokoli selže, zdroj má stále všechna data. Stará kopie se odstraní až po spuštění aplikace na novém serveru."
+            "body": "Pokud před přepnutím cokoli selže, zdroj má stále všechna data. Po přesunu si starý server disk ponechá nejméně 7 dní."
           },
           "status": {
             "heading": "Jeden příkaz ukáže stroj a velikost",
@@ -9578,7 +9583,7 @@
         "title": "S účtem",
         "for": "Rádi pracujete v prohlížeči.",
         "points": [
-          "Konzole a AI asistent ve vašem prohlížeči",
+          "Řídicí panel a zálohy ve vašem prohlížeči",
           "Aplikace do {{gb}} GB, na {{machines}} serverech",
           "Pro jednu osobu",
           "Zálohy se ukládají do vašeho vlastního úložiště S3"
@@ -12791,7 +12796,7 @@
       "forgeManagedCopy": "Denní zálohu spravované databáze lze obnovit do nového clusteru. Pro web se soubory jsme v dokumentaci Laravel Forge žádné vyjádření nenašli.",
       "ploiBackups": "Zálohy databází a zálohy souborů, v tarifech Pro a Unlimited.",
       "oneCommandMove": "Jeden příkaz ji zkopíruje za běhu a spustí na druhém serveru.",
-      "oneCommandMoveLimit": "Zastaví se kvůli posledním změnám. Po úspěšném přesunu se kopie na starém serveru odstraní, pokud není zadáno --keep-source.",
+      "oneCommandMoveLimit": "Zastaví se kvůli posledním změnám. Starý server si starý disk ponechá nejméně {{days}} dní, s přepínačem --keep-source pak do doby, než ho někdo smaže.",
       "coolifyClone": "Aplikaci, službu nebo databázi lze naklonovat na jiný server téže instalace Coolify, s pojmenovanými svazky na vyžádání. Během kopírování dat se zastaví. Bind mounty se nekopírují.",
       "forgeMove": "Celý server DigitalOcean s Ubuntu 24.04 lze migrovat na Laravel VPS. Pro jiné přesuny Forge doporučuje nový server a přesun webů. Příkaz pro jeden web jsme nenašli.",
       "ploiClone": "Klon webu na jiný server, v tarifech Pro a Unlimited. Databáze se klonují ve druhém kroku; u webů WordPress v tomtéž.",
@@ -13101,7 +13106,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "zodpovězené kontroly stavu během forku",
+        "label": "zodpovězené kontroly stavu během forku clusteru",
         "source": "Poznámky z praxe"
       }
     },

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: lt
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 ---
 
 # Prenumerata ir licencijavimas
@@ -50,7 +50,7 @@ Taip pat galima aplinkoje nustatyti `REDIACC_TOKEN` ir `REDIACC_ACCOUNT_SERVER`.
 
 ## Ką siunčia licencijos patikra
 
-`rdc` paprašo licencijos iš paskyrų serverio, kai programa sukuriama, kopijuojama, perkeliama ar atkuriama. Įrenginys ją pratęsia pats, maždaug kas 30 dienų, o kopijos atveju maždaug kas 4 dienas. Veikiančioms programoms šio ryšio niekada nereikia.
+`rdc` paprašo licencijos iš paskyrų serverio, kai programa sukuriama, kopijuojama, perkeliama ar atkuriama. Įrenginys ją pratęsia pats, maždaug kas 30 dienų, o kopijos atveju maždaug kas 4 dienas. Licencija be paskyros pratęsiama kas 48 valandas. Veikiančioms programoms šio ryšio niekada nereikia.
 
 | Siunčiama | Tikslas | Saugoma |
 |---|---|---|

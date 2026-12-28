@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: tr
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
@@ -51,7 +51,7 @@ Ortamda `REDIACC_TOKEN` ve `REDIACC_ACCOUNT_SERVER` ayarlamak da çalışır. To
 
 ## Lisans denetimi ne gönderir
 
-`rdc`, bir uygulama oluşturulduğunda, kopyalandığında, taşındığında veya geri yüklendiğinde hesap sunucusundan lisans ister. Makine lisansı kendisi yeniler: yaklaşık 30 günde bir, bir kopya için yaklaşık 4 günde bir. Çalışan uygulamalar bu iletişime hiçbir zaman gerek duymaz.
+`rdc`, bir uygulama oluşturulduğunda, kopyalandığında, taşındığında veya geri yüklendiğinde hesap sunucusundan lisans ister. Makine lisansı kendisi yeniler: yaklaşık 30 günde bir, bir kopya için yaklaşık 4 günde bir. Hesapsız lisans 48 saatte bir yenilenir. Çalışan uygulamalar bu iletişime hiçbir zaman gerek duymaz.
 
 | Gönderilen | Amaç | Saklama süresi |
 |---|---|---|

@@ -15,6 +15,7 @@ import {
   RemoteConfigExistsForTeamError,
   RemoteConfigNameTakenError,
 } from '../adapters/remote-config-adapter.js';
+import type { PullResult } from '../adapters/remote-config-types.js';
 import { t } from '../i18n/index.js';
 import { assertStoredKeyConsent } from '../services/config/stored-key-consent.js';
 import { outputService } from '../services/core/output.js';
@@ -32,7 +33,7 @@ export type PendingRemoteConfig = Omit<RemoteConfig, 'configId'> & {
   configId?: string;
 };
 
-type Pulled = { config: RdcConfig; version: number };
+type Pulled = Pick<PullResult, 'config' | 'version' | 'policy'>;
 
 /** The store's copy, or null for a 404 (which by itself proves nothing about the store being empty). */
 async function pullOrNull(adapter: RemoteConfigAdapter): Promise<Pulled | null> {

@@ -98,7 +98,7 @@
       "getTheTool": "Hämta verktyget"
     },
     "getStartedMenu": {
-      "accountLine": "Instrumentpanel, licenser, lagring för säkerhetskopior, konsol i webbläsaren, AI-chatt",
+      "accountLine": "Instrumentpanel, licenser, lagring för säkerhetskopior",
       "installCli": "Installera CLI:t",
       "installLine": "Inget konto behövs, gratislicens"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Redo att klona din första stack?",
-    "subtitle": "De flesta team testar i en låtsasmiljö och håller sedan tummarna. Kopiera ditt system i drift på sekunder. Kör den riskabla ändringen på riktiga data. Produktionen märker ingenting. Börja med en server och lägg till fler när du behöver.",
+    "subtitle": "En testmiljö liknar sällan systemet i drift. Kopiera ditt system i drift på sekunder. Kör den riskabla ändringen på riktiga data. Originalet fortsätter att köras. Börja med en server och lägg till fler när du behöver.",
     "cta": {
       "primary": "Skapa gratiskonto",
       "secondary": "Prata med försäljning"
@@ -1008,7 +1008,7 @@
           {
             "id": "contact",
             "question": "Kontaktar programvaran Rediacc?",
-            "answer": "Ja, för att hämta och förnya licenser: när du skapar, kopierar, flyttar eller återställer en app, och ungefär var 30:e dag (ungefär var 4:e dag för en kopia). Appar som körs behöver aldrig det. Du kan också köra en egen kontoserver, med eller utan internetåtkomst."
+            "answer": "Ja, för att hämta och förnya licenser: när du skapar, kopierar, flyttar eller återställer en app, och ungefär var 30:e dag (ungefär var 4:e dag för en kopia). Licensen utan konto förnyas var 48:e timme. Appar som körs behöver aldrig det. Du kan också köra en egen kontoserver, med eller utan internetåtkomst."
           }
         ]
       },
@@ -1052,7 +1052,7 @@
       },
       "ui": {
         "taxDisclaimer": "Priser för företag, i USD, utan moms. Beställningar från EU och vissa andra europeiska länder sker i euro. Köper du som privatperson? Välj ”Privat” ovan: för EU-länder ser du totalpriset med moms, för andra länder visar beställningssidan det.",
-        "licenseContact": "Programvaran kontaktar Rediacc för att hämta och förnya sina licenser: när du skapar, kopierar, flyttar eller återställer en app, och ungefär var 30:e dag (ungefär var 4:e dag för en kopia). Appar som körs behöver aldrig den kontakten. Du kan också köra en egen kontoserver, med eller utan internetåtkomst.",
+        "licenseContact": "Programvaran kontaktar Rediacc för att hämta och förnya sina licenser: när du skapar, kopierar, flyttar eller återställer en app, och ungefär var 30:e dag (ungefär var 4:e dag för en kopia). Licensen utan konto förnyas var 48:e timme. Appar som körs behöver aldrig den kontakten. Du kan också köra en egen kontoserver, med eller utan internetåtkomst.",
         "licenseContactLink": "Vad som skickas, och när",
         "cta": {
           "enterprise": {
@@ -1545,6 +1545,10 @@
             "label": "Konsol och AI-chatt hos Rediacc",
             "tip": "Kör rdc-kommandon och AI-chatten från webbläsaren, i en container som Rediacc driver. Skilt från det kostnadsfria webbkontot."
           },
+          "awake": {
+            "label": "AI-chatten håller sig redo",
+            "tip": "Så länge håller sig assistenten redo efter den senaste användningen. I betalda planer startar den när du öppnar chatten, och tiden gäller medan chatten är öppen och syns på skärmen. Med gratis Professional startar den när du börjar skriva. Så länge den är redo kommer nästa svar utan att du behöver vänta på start."
+          },
           "agents": {
             "label": "AI-agenter hos Rediacc (MCP)",
             "tip": "Låter AI-agenter styra Rediacc via en slutpunkt hos Rediacc, mätt på samma sätt som konsolen. Den lokala MCP-servern (rdc mcp serve) fungerar i alla planer, med eller utan konto."
@@ -1609,6 +1613,7 @@
           "hours": "{{n}} timmar",
           "minutesPerDay": "{{n}} minuter om dagen",
           "noTimeLimit": "Ingen tidsgräns",
+          "onType": "Startar när du skriver",
           "container": "Container med {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Din egen AI-nyckel",
           "credits": "Modeller från Rediacc: planerade",
@@ -4900,7 +4905,7 @@
         },
         "hero": {
           "title": "Migrera utan att riskera data",
-          "line": "Ett kommando flyttar det krypterade repositoryt till en annan server, och den gamla kopian tas bort först när den nya har startat."
+          "line": "Ett kommando flyttar det krypterade repositoryt till en annan server, och den gamla servern behåller sin disk i minst 7 dagar."
         },
         "problem": {
           "title": "Under en migrering är data som mest utsatta",
@@ -4963,7 +4968,7 @@
             },
             {
               "title": "Verifiera",
-              "description": "Om något går fel före omkopplingen ligger källan kvar där den var med alla sina data. Den gamla kopian tas bort först när den nya servern har startat, och ett kommando kontrollerar den flyttade appens hälsa.",
+              "description": "Om något går fel före omkopplingen ligger källan kvar där den var med alla sina data. Efter flytten behåller den gamla servern disken i minst 7 dagar, och ett kommando kontrollerar den flyttade appens hälsa.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5051,7 +5056,7 @@
           },
           "failsafe": {
             "heading": "En misslyckad flytt lämnar källan som den var",
-            "body": "Om något går fel före omkopplingen har källan fortfarande alla sina data. Den gamla kopian tas bort först när appen har startat på den nya servern."
+            "body": "Om något går fel före omkopplingen har källan fortfarande alla sina data. Efter flytten behåller den gamla servern disken i minst 7 dagar."
           },
           "status": {
             "heading": "Ett kommando visar maskinen och storleken",
@@ -9582,7 +9587,7 @@
         "title": "Med ett konto",
         "for": "Du arbetar gärna i webbläsaren.",
         "points": [
-          "Konsol och AI-assistent i din webbläsare",
+          "Instrumentpanel och säkerhetskopior i din webbläsare",
           "Appar på högst {{gb}} GB, på {{machines}} servrar",
           "För en person",
           "Säkerhetskopiorna går till din egen S3-lagring"
@@ -12795,7 +12800,7 @@
       "forgeManagedCopy": "En daglig säkerhetskopia av en hanterad databas kan återställas till ett nytt kluster. För en webbplats med dess filer hittade vi ingen uppgift i Laravel Forges dokumentation.",
       "ploiBackups": "Säkerhetskopior av databaser och filer, i planerna Pro och Unlimited.",
       "oneCommandMove": "Ett kommando kopierar den medan den körs och startar den på den andra servern.",
-      "oneCommandMoveLimit": "Den stoppar för de sista ändringarna. Efter en lyckad flytt tas kopian på den gamla servern bort om inte --keep-source anges.",
+      "oneCommandMoveLimit": "Den stoppar för de sista ändringarna. Den gamla servern behåller den gamla disken i minst {{days}} dagar, eller med --keep-source tills en person tar bort den.",
       "coolifyClone": "En app, en tjänst eller en databas kan klonas till en annan server i samma Coolify, med namngivna volymer på begäran. Den stoppas medan dess data kopieras. Bind mounts kopieras inte.",
       "forgeMove": "En hel DigitalOcean-server med Ubuntu 24.04 kan migreras till Laravel VPS. För andra flyttar råder Forge till en ny server och att flytta webbplatserna. Vi hittade inget kommando för en enskild webbplats.",
       "ploiClone": "En klon av webbplatsen till en annan server, i planerna Pro och Unlimited. Databaser klonas i ett andra steg, för WordPress-webbplatser i samma steg.",
@@ -13105,7 +13110,7 @@
       },
       "cluster": {
         "value": "99,96 %",
-        "label": "Hälsokontroller besvarade under en fork",
+        "label": "Hälsokontroller besvarade under en fork av ett kluster",
         "source": "Anteckningar från praktiken"
       }
     },

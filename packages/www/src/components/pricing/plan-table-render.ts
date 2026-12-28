@@ -25,6 +25,8 @@ export type Translate = (key: string, params?: Record<string, string | number>) 
 
 export interface Formatters {
   number: (n: number) => string;
+  /** "10 minutes", with the plural of the page's language. */
+  minutes: (n: number) => string;
   money: (usd: number) => string;
   /** A UTC calendar date (YYYY-MM-DD) in the page's language, e.g. "January 17, 2027". */
   date: (iso: string) => string;
@@ -33,9 +35,13 @@ export interface Formatters {
 export function formattersFor(lang: string): Formatters {
   const locale = lang === 'en' ? 'en-US' : lang;
   const num = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const minute = new Intl.NumberFormat(locale, {
+    ...{ style: 'unit', unit: 'minute', unitDisplay: 'long' },
+  } as const);
   const day = new Intl.DateTimeFormat(dateTag(locale), { dateStyle: 'long', timeZone: 'UTC' });
   return {
     number: (n) => num.format(n),
+    minutes: (n) => minute.format(n),
     money: moneyFormatter(lang),
     date: (iso) => day.format(new Date(`${iso}T00:00:00Z`)),
   };
@@ -153,6 +159,10 @@ export function renderFact(fact: Fact, t: Translate, f: Formatters): string {
       return t(`${V}.minutesPerDay`, { n: f.number(fact.n) });
     case 'noTimeLimit':
       return t(`${V}.noTimeLimit`);
+    case 'minutes':
+      return f.minutes(fact.n);
+    case 'onType':
+      return t(`${V}.onType`);
     case 'container':
       return fact.upTo
         ? t(`${V}.containerUpTo`, {
@@ -337,6 +347,10 @@ export function rowLabel(row: RowId, t: Translate, f: Formatters): RowText {
     console: () => ({
       label: t(`${R}.console.label`),
       tip: t(`${R}.console.tip`),
+    }),
+    awake: () => ({
+      label: t(`${R}.awake.label`),
+      tip: t(`${R}.awake.tip`),
     }),
     agents: () => ({
       label: t(`${R}.agents.label`),

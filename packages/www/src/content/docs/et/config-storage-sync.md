@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: et
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Päring aegub 10 minuti pärast ja Ctrl+C tühistab selle. CLI ja brauser ei räägi kunagi otse, seega töötab see serveris ilma brauserita, WSL-is, kus brauser on Windowsis, või telefoniga. Vahetatud link ebaõnnestub sidumiskoodi võrdlusel ja midagi ei vabastata.
 
-Kui salv on tühi, külvab lubamine selle kohalikust konfiguratsioonist ja tõmbab tagasi, et tõestada edasi-tagasi teekond. Kui salves on juba sisu, ühitab lubamine sellega ja katkestab tõelise lahknevuse korral, kui pole antud `--force`. `--config-id <id>` ühendub olemasoleva konfiguratsiooniga.
+Kui salv on tühi, külvab lubamine selle kohalikust konfiguratsioonist ja tõmbab tagasi, et tõestada edasi-tagasi teekond. Kui serveris olev koopia on veel tühi, näiteks pärast esmast seadistamist portaalis, pakub CLI võimalust laadida kohalik konfiguratsioon sinna üles. Kui salves on juba sisu, ühitab lubamine sellega ja katkestab tõelise lahknevuse korral, kui pole antud `--force`. `--config-id <id>` ühendub olemasoleva konfiguratsiooniga.
 
 ## Peata masinad
 

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: -1
 language: zh-Hant
-sourceHash: "4291ab1fa67d8839"
+sourceHash: "221846a8e7bff970"
 ---
 
 # 快速入門
@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 ```
 
 ## 新增並建置伺服器
+
+如果您有帳戶，請在新增伺服器之前先執行 `rdc auth login`，再執行 [`rdc vault enable`](/zh-Hant/docs/config-storage-sync)。之後，帳戶入口網站會列出這台電腦的伺服器與應用程式。
 
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin

@@ -6696,7 +6696,13 @@
       "heading": "Enrollment and sync",
       "about": "Connect the CLI to config storage, also on a server without a browser (with a machine secret), read offline and restore versions.",
       "url": "/en/docs/config-storage-sync#enrollment-and-sync",
-      "text": "`rdc vault enable` connects the active CLI config to the encrypted store. Once connected, the config syncs on every command, reads work offline and old versions can be restored.\n\nConnect the CLI: 1. Sign in with `rdc auth login`.\n2. Run `rdc vault enable`. The CLI prints a link and a **pairing code** such as `7KQ2-M9XD-P4RT`.\n3. Open the link in a browser signed in to the same account and type the pairing code from the terminal.\n4. Unlock with an unlock key.\n5. The CLI stores its device key in the OS keyring and reports success.\n\nThe request expires after 10 minutes, and Ctrl+C cancels it. The CLI and the browser never talk directly, so this works on a server with no browser, in WSL with the browser on Windows, or with a phone. A link that was swapped fails the pairing-code comparison and nothing is released.\n\nWhen the store is empty, enabling seeds it from the local config and pulls it back to prove the round trip. When the store already has content, enable reconciles against it and aborts on a genuine divergence unless `--force` is passed. `--config-id <id>` attaches to an existing config."
+      "text": "`rdc vault enable` connects the active CLI config to the encrypted store. Once connected, the config syncs on every command, reads work offline and old versions can be restored."
+    },
+    {
+      "title": "Config Storage Enrollment and Sync",
+      "heading": "Connect the CLI",
+      "url": "/en/docs/config-storage-sync#connect-the-cli",
+      "text": "1. Sign in with `rdc auth login`.\n2. Run `rdc vault enable`. The CLI prints a link and a **pairing code** such as `7KQ2-M9XD-P4RT`.\n3. Open the link in a browser signed in to the same account and type the pairing code from the terminal.\n4. Unlock with an unlock key.\n5. The CLI stores its device key in the OS keyring and reports success.\n\nThe request expires after 10 minutes, and Ctrl+C cancels it. The CLI and the browser never talk directly, so this works on a server with no browser, in WSL with the browser on Windows, or with a phone. A link that was swapped fails the pairing-code comparison and nothing is released.\n\nWhen the store is empty, enabling seeds it from the local config and pulls it back to prove the round trip. When the server copy is still empty, as after the first setup in the portal, the CLI offers to upload the local config into it. When the store already has content, enable reconciles against it and aborts on a genuine divergence unless `--force` is passed. `--config-id <id>` attaches to an existing config."
     },
     {
       "title": "Config Storage Enrollment and Sync",
@@ -8906,7 +8912,13 @@
       "title": "Quick Start",
       "heading": "Give rdc an SSH key",
       "url": "/en/docs/quick-start#give-rdc-an-ssh-key",
-      "text": "The server must trust the workstation's public key.\n\n```bash\nssh-keygen -t ed25519 -f ~/.ssh/id_ed25519\nssh-copy-id -i ~/.ssh/id_ed25519 user@your-server-ip\nrdc config ssh set --key ~/.ssh/id_ed25519\n```\n\nAdd and set up the server: ```bash\nrdc machine add my-server --ip 192.168.1.100 --user admin\nrdc machine setup my-server\n```\n\nSetup scans the host keys, installs the Rediacc agent and creates the encrypted datastore. Options are in [Machine Setup](/en/docs/setup).\n\nCreate and start a repository: 1. Create a 2 GB repository. It is mounted and its Docker daemon starts:\n\n   ```bash\n   rdc repo create my-app -m my-server --size 2G\n   ```\n\n2. List the templates and apply one. A repository needs a `docker-compose.yml` and a `Rediaccfile` before anything can start:\n\n   ```bash\n   rdc repo admin template list\n   rdc repo admin template apply my-app --template app-postgres\n   ```\n\n3. Start the services, then check the state:\n\n   ```bash\n   rdc repo up my-app\n   rdc repo status my-app\n   ```\n\n`repo up` mounts the repository when needed."
+      "text": "The server must trust the workstation's public key.\n\n```bash\nssh-keygen -t ed25519 -f ~/.ssh/id_ed25519\nssh-copy-id -i ~/.ssh/id_ed25519 user@your-server-ip\nrdc config ssh set --key ~/.ssh/id_ed25519\n```\n\nAdd and set up the server: With an account, run `rdc auth login` and then [`rdc vault enable`](/en/docs/config-storage-sync) before adding a server. The account portal then lists the servers and apps of this computer.\n\n```bash\nrdc machine add my-server --ip 192.168.1.100 --user admin\nrdc machine setup my-server\n```\n\nSetup scans the host keys, installs the Rediacc agent and creates the encrypted datastore. Options are in [Machine Setup](/en/docs/setup)."
+    },
+    {
+      "title": "Quick Start",
+      "heading": "Create and start a repository",
+      "url": "/en/docs/quick-start#create-and-start-a-repository",
+      "text": "1. Create a 2 GB repository. It is mounted and its Docker daemon starts:\n\n   ```bash\n   rdc repo create my-app -m my-server --size 2G\n   ```\n\n2. List the templates and apply one. A repository needs a `docker-compose.yml` and a `Rediaccfile` before anything can start:\n\n   ```bash\n   rdc repo admin template list\n   rdc repo admin template apply my-app --template app-postgres\n   ```\n\n3. Start the services, then check the state:\n\n   ```bash\n   rdc repo up my-app\n   rdc repo status my-app\n   ```\n\n`repo up` mounts the repository when needed."
     },
     {
       "title": "Quick Start",
@@ -10295,7 +10307,7 @@
       "title": "Subscription & Licensing",
       "heading": "What the license check sends",
       "url": "/en/docs/subscription-licensing#what-the-license-check-sends",
-      "text": "`rdc` asks the account server for a license when an app is created, copied, moved or restored. The machine renews it by itself, about every 30 days, or about every 4 days for a copy. Apps that run never need this contact."
+      "text": "`rdc` asks the account server for a license when an app is created, copied, moved or restored. The machine renews it by itself, about every 30 days, or about every 4 days for a copy. The license without an account renews every 48 hours. Apps that run never need this contact."
     },
     {
       "title": "Subscription & Licensing",

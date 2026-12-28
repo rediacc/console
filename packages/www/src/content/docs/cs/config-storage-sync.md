@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: cs
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Platnost žádosti vyprší po 10 minutách a Ctrl+C ji zruší. CLI a prohlížeč spolu nikdy nekomunikují přímo, takže to funguje i na serveru bez prohlížeče, ve WSL s prohlížečem ve Windows nebo s telefonem. Podvržený odkaz neprojde porovnáním párovacího kódu a nic se nevydá.
 
-Když je úložiště prázdné, příkaz ho naplní z místní konfigurace a stáhne ji zpět, aby se ověřil celý přenos tam i zpět. Když úložiště už obsah má, příkaz s ním konfiguraci porovná a při skutečném rozporu se přeruší, pokud není zadáno `--force`. `--config-id <id>` připojí existující konfiguraci.
+Když je úložiště prázdné, příkaz ho naplní z místní konfigurace a stáhne ji zpět, aby se ověřil celý přenos tam i zpět. Když je kopie na serveru ještě prázdná, například po prvním nastavení v portálu, CLI nabídne, že do ní nahraje místní konfiguraci. Když úložiště už obsah má, příkaz s ním konfiguraci porovná a při skutečném rozporu se přeruší, pokud není zadáno `--force`. `--config-id <id>` připojí existující konfiguraci.
 
 ## Stroje bez obsluhy
 

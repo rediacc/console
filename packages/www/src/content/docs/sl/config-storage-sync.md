@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: sl
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Zahteva poteče po 10 minutah, s Ctrl+C pa jo prekličete. CLI in brskalnik se nikoli ne pogovarjata neposredno, zato to deluje na strežniku brez brskalnika, v WSL z brskalnikom v sistemu Windows ali s telefonom. Zamenjana povezava ne prestane primerjave kode za seznanitev in nič se ne izroči.
 
-Če je shramba prazna, jo ukaz napolni iz lokalne konfiguracije in vsebino prenese nazaj, da preveri prenos v obe smeri. Če shramba že ima vsebino, ukaz konfiguraciji uskladi in se ob resničnem razhajanju prekine, razen če podate `--force`. `--config-id <id>` se priklopi na obstoječo konfiguracijo.
+Če je shramba prazna, jo ukaz napolni iz lokalne konfiguracije in vsebino prenese nazaj, da preveri prenos v obe smeri. Če je kopija na strežniku še prazna, na primer po prvi nastavitvi v portalu, CLI ponudi, da vanjo naloži lokalno konfiguracijo. Če shramba že ima vsebino, ukaz konfiguraciji uskladi in se ob resničnem razhajanju prekine, razen če podate `--force`. `--config-id <id>` se priklopi na obstoječo konfiguracijo.
 
 ## Stroji brez zaslona
 

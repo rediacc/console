@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: lv
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Pieprasījuma derīgums beidzas pēc 10 minūtēm, un Ctrl+C to atceļ. CLI un pārlūks nekad nesazinās tieši, tāpēc tas darbojas serverī bez pārlūka, WSL vidē ar pārlūku sistēmā Windows vai ar tālruni. Ja saite ir viltota, savienošanas pārī kodi nesakrīt un nekas netiek izsniegts.
 
-Ja krātuve ir tukša, ieslēgšana to aizpilda no lokālās konfigurācijas un nolasa atpakaļ, lai pārbaudītu pilno ciklu. Ja krātuvē jau ir saturs, ieslēgšana salīdzina abus un, ja tie patiešām atšķiras, pārtrauc darbu, ja vien nav norādīts `--force`. `--config-id <id>` pievienojas esošai konfigurācijai.
+Ja krātuve ir tukša, ieslēgšana to aizpilda no lokālās konfigurācijas un nolasa atpakaļ, lai pārbaudītu pilno ciklu. Ja serverī esošā kopija vēl ir tukša, piemēram, pēc pirmās iestatīšanas portālā, CLI piedāvā tajā augšupielādēt lokālo konfigurāciju. Ja krātuvē jau ir saturs, ieslēgšana salīdzina abus un, ja tie patiešām atšķiras, pārtrauc darbu, ja vien nav norādīts `--force`. `--config-id <id>` pievienojas esošai konfigurācijai.
 
 ## Ierīces bez pārlūka
 

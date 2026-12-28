@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: it
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 La richiesta scade dopo 10 minuti, e Ctrl+C la annulla. La CLI e il browser non comunicano mai direttamente, quindi funziona su un server senza browser, in WSL con il browser su Windows o con un telefono. Un link sostituito non supera il confronto del codice di abbinamento e non viene rilasciato nulla.
 
-Quando lo store è vuoto, l'attivazione lo popola dalla configurazione locale e la riscarica per dimostrare il ciclo completo. Quando lo store ha già contenuto, l'attivazione lo riconcilia e si interrompe in caso di vera divergenza, a meno che non si passi `--force`. `--config-id <id>` si collega a una configurazione esistente.
+Quando lo store è vuoto, l'attivazione lo popola dalla configurazione locale e la riscarica per dimostrare il ciclo completo. Quando la copia sul server è ancora vuota, come dopo la prima configurazione nel portale, la CLI propone di caricarvi la configurazione locale. Quando lo store ha già contenuto, l'attivazione lo riconcilia e si interrompe in caso di vera divergenza, a meno che non si passi `--force`. `--config-id <id>` si collega a una configurazione esistente.
 
 ## Macchine headless
 

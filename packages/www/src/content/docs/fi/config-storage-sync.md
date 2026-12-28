@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8.2
 language: fi
-sourceHash: "09df6b4678348c0f"
+sourceHash: "50ffdebcaf94c566"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -26,7 +26,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Pyyntö vanhenee 10 minuutissa, ja Ctrl+C peruuttaa sen. CLI ja selain eivät koskaan keskustele suoraan, joten tämä toimii palvelimella ilman selainta, WSL:ssä selaimen ollessa Windowsissa tai puhelimella. Jos linkki on vaihdettu toiseen, parituskoodien vertailu epäonnistuu eikä mitään luovuteta.
 
-Kun varasto on tyhjä, käyttöönotto alustaa sen paikallisesta konfiguraatiosta ja noutaa sisällön takaisin todistaakseen, että edestakainen siirto toimii. Kun varastossa on jo sisältöä, käyttöönotto sovittaa sen yhteen paikallisen kanssa ja keskeytyy, jos niiden välillä on todellinen ristiriita, ellei `--force`-valitsinta anneta. `--config-id <id>` liittyy olemassa olevaan konfiguraatioon.
+Kun varasto on tyhjä, käyttöönotto alustaa sen paikallisesta konfiguraatiosta ja noutaa sisällön takaisin todistaakseen, että edestakainen siirto toimii. Kun palvelimella oleva kopio on vielä tyhjä, kuten portaalissa tehdyn ensimmäisen määrityksen jälkeen, CLI tarjoutuu lähettämään paikallisen konfiguraation siihen. Kun varastossa on jo sisältöä, käyttöönotto sovittaa sen yhteen paikallisen kanssa ja keskeytyy, jos niiden välillä on todellinen ristiriita, ellei `--force`-valitsinta anneta. `--config-id <id>` liittyy olemassa olevaan konfiguraatioon.
 
 ## Näytöttömät koneet
 

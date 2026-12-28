@@ -98,7 +98,7 @@
       "getTheTool": "Pobierz narzędzie"
     },
     "getStartedMenu": {
-      "accountLine": "Pulpit, licencje, magazyny kopii, konsola w przeglądarce, czat AI",
+      "accountLine": "Pulpit, licencje, magazyny kopii",
       "installCli": "Zainstaluj CLI",
       "installLine": "Bez konta, bezpłatna licencja"
     },
@@ -270,7 +270,7 @@
   },
   "getStarted": {
     "title": "Chcesz sklonować swój pierwszy stos?",
-    "subtitle": "Większość zespołów testuje na udawanym środowisku testowym i trzyma kciuki. Skopiuj działający system w kilka sekund. Przeprowadź ryzykowną zmianę na prawdziwych danych. Produkcja tego nie odczuje. Zacznij od jednego serwera i dodaj kolejne, gdy będą potrzebne.",
+    "subtitle": "Środowisko testowe rzadko jest takie jak działający system. Skopiuj działający system w kilka sekund. Przeprowadź ryzykowną zmianę na prawdziwych danych. Oryginał działa dalej. Zacznij od jednego serwera i dodaj kolejne, gdy będą potrzebne.",
     "cta": {
       "primary": "Utwórz bezpłatne konto",
       "secondary": "Porozmawiaj z działem sprzedaży"
@@ -1011,7 +1011,7 @@
           {
             "id": "contact",
             "question": "Czy oprogramowanie łączy się z Rediacc?",
-            "answer": "Tak, aby pobierać i odnawiać licencje: gdy tworzysz, kopiujesz, przenosisz lub przywracasz aplikację oraz mniej więcej co 30 dni (dla kopii mniej więcej co 4 dni). Działające aplikacje nigdy tego nie potrzebują. Możesz też prowadzić własny serwer kont, z dostępem do internetu lub bez."
+            "answer": "Tak, aby pobierać i odnawiać licencje: gdy tworzysz, kopiujesz, przenosisz lub przywracasz aplikację oraz mniej więcej co 30 dni (dla kopii mniej więcej co 4 dni). Licencja bez konta odnawia się co 48 godzin. Działające aplikacje nigdy tego nie potrzebują. Możesz też prowadzić własny serwer kont, z dostępem do internetu lub bez."
           }
         ]
       },
@@ -1055,7 +1055,7 @@
       },
       "ui": {
         "taxDisclaimer": "Ceny dla firm, w USD, bez VAT. Zamówienia z UE i niektórych innych krajów europejskich są w euro. Kupujesz jako osoba prywatna? Wybierz powyżej „Prywatnie”: dla krajów UE zobaczysz cenę całkowitą z VAT, dla innych krajów pokazuje ją strona zamówienia.",
-        "licenseContact": "Oprogramowanie łączy się z Rediacc, aby pobierać i odnawiać swoje licencje: gdy tworzysz, kopiujesz, przenosisz lub przywracasz aplikację oraz mniej więcej co 30 dni (dla kopii mniej więcej co 4 dni). Działające aplikacje nigdy nie potrzebują tego połączenia. Możesz też prowadzić własny serwer kont, z dostępem do internetu lub bez.",
+        "licenseContact": "Oprogramowanie łączy się z Rediacc, aby pobierać i odnawiać swoje licencje: gdy tworzysz, kopiujesz, przenosisz lub przywracasz aplikację oraz mniej więcej co 30 dni (dla kopii mniej więcej co 4 dni). Licencja bez konta odnawia się co 48 godzin. Działające aplikacje nigdy nie potrzebują tego połączenia. Możesz też prowadzić własny serwer kont, z dostępem do internetu lub bez.",
         "licenseContactLink": "Co i kiedy jest wysyłane",
         "cta": {
           "enterprise": {
@@ -1548,6 +1548,10 @@
             "label": "Konsola i czat AI hostowane przez Rediacc",
             "tip": "Uruchamia polecenia rdc i czat AI z przeglądarki, w kontenerze prowadzonym przez Rediacc. Oddzielne od bezpłatnego konta internetowego."
           },
+          "awake": {
+            "label": "Czat AI pozostaje gotowy",
+            "tip": "Jak długo asystent pozostaje gotowy po ostatnim użyciu. W płatnych planach uruchamia się po otwarciu czatu, a ten czas obowiązuje, dopóki czat jest otwarty i widoczny na ekranie. W bezpłatnym planie Professional uruchamia się, gdy zaczynasz pisać. Dopóki jest gotowy, kolejna odpowiedź przychodzi bez czekania na uruchomienie."
+          },
           "agents": {
             "label": "Agenci AI hostowani przez Rediacc (MCP)",
             "tip": "Pozwala agentom AI obsługiwać Rediacc przez punkt końcowy hostowany przez Rediacc, mierzony tak jak konsola. Lokalny serwer MCP (rdc mcp serve) działa w każdym planie, z kontem lub bez."
@@ -1612,6 +1616,7 @@
           "hours": "{{n}} godz.",
           "minutesPerDay": "{{n}} min dziennie",
           "noTimeLimit": "Bez limitu czasu",
+          "onType": "Uruchamia się, gdy piszesz",
           "container": "kontener {{vcpu}} vCPU, {{gib}} GiB",
           "ownKey": "Twój własny klucz AI",
           "credits": "Modele od Rediacc: planowane",
@@ -4907,7 +4912,7 @@
         },
         "hero": {
           "title": "Migruj bez ryzyka dla danych",
-          "line": "Jedno polecenie przenosi zaszyfrowane repozytorium na inny serwer, a stara kopia jest usuwana dopiero po uruchomieniu nowej."
+          "line": "Jedno polecenie przenosi zaszyfrowane repozytorium na inny serwer, a stary serwer przechowuje swój dysk przez co najmniej 7 dni."
         },
         "problem": {
           "title": "Podczas migracji dane są najbardziej narażone",
@@ -4974,7 +4979,7 @@
             },
             {
               "title": "Weryfikacja",
-              "description": "Jeśli coś zawiedzie przed przełączeniem, źródło zostaje na miejscu ze wszystkimi danymi. Stara kopia jest usuwana dopiero po uruchomieniu nowego serwera, a jedno polecenie sprawdza stan przeniesionej aplikacji.",
+              "description": "Jeśli coś zawiedzie przed przełączeniem, źródło zostaje na miejscu ze wszystkimi danymi. Po przeniesieniu stary serwer przechowuje dysk przez co najmniej 7 dni, a jedno polecenie sprawdza stan przeniesionej aplikacji.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -5062,7 +5067,7 @@
           },
           "failsafe": {
             "heading": "Nieudane przeniesienie zostawia źródło bez zmian",
-            "body": "Jeśli coś zawiedzie przed przełączeniem, źródło nadal ma wszystkie dane. Stara kopia jest usuwana dopiero po uruchomieniu aplikacji na nowym serwerze."
+            "body": "Jeśli coś zawiedzie przed przełączeniem, źródło nadal ma wszystkie dane. Po przeniesieniu stary serwer przechowuje dysk przez co najmniej 7 dni."
           },
           "status": {
             "heading": "Jedno polecenie pokazuje maszynę i rozmiar",
@@ -9593,7 +9598,7 @@
         "title": "Z kontem",
         "for": "Lubisz pracować w przeglądarce.",
         "points": [
-          "Konsola i asystent AI w przeglądarce",
+          "Pulpit i kopie zapasowe w przeglądarce",
           "Aplikacje do {{gb}} GB, na {{machines}} serwerach",
           "Dla jednej osoby",
           "Kopie zapasowe trafiają do twojego własnego magazynu S3"
@@ -12806,7 +12811,7 @@
       "forgeManagedCopy": "Codzienną kopię zarządzanej bazy danych można przywrócić do nowego klastra. W sprawie witryny z plikami nie znaleźliśmy informacji w dokumentacji Laravel Forge.",
       "ploiBackups": "Kopie baz danych i plików, w planach Pro i Unlimited.",
       "oneCommandMove": "Jedno polecenie kopiuje ją, gdy działa, i uruchamia na drugim serwerze.",
-      "oneCommandMoveLimit": "Zatrzymuje się na czas ostatnich zmian. Po udanym przeniesieniu kopia na starym serwerze jest usuwana, chyba że podano --keep-source.",
+      "oneCommandMoveLimit": "Zatrzymuje się na czas ostatnich zmian. Stary serwer przechowuje stary dysk przez co najmniej {{days}} dni, a z opcją --keep-source do czasu, aż ktoś go usunie.",
       "coolifyClone": "Aplikację, usługę lub bazę danych można sklonować na inny serwer tego samego Coolify, z nazwanymi woluminami na życzenie. Zatrzymuje się na czas kopiowania danych. Bind mounts nie są kopiowane.",
       "forgeMove": "Cały serwer DigitalOcean z Ubuntu 24.04 można zmigrować do Laravel VPS. Przy innych przenosinach Forge zaleca nowy serwer i przeniesienie witryn. Nie znaleźliśmy polecenia dla pojedynczej witryny.",
       "ploiClone": "Klon witryny na inny serwer, w planach Pro i Unlimited. Bazy danych klonuje się w drugim kroku; w przypadku witryn WordPress w tym samym.",
@@ -13116,7 +13121,7 @@
       },
       "cluster": {
         "value": "99,96%",
-        "label": "Kontrole stanu z odpowiedzią podczas forka",
+        "label": "Kontrole stanu z odpowiedzią podczas forka klastra",
         "source": "Notatki z praktyki"
       }
     },

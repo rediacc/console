@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 7
 language: fr
-sourceHash: "8bfb061220aa0996"
+sourceHash: "bbce4734116655b2"
 sourceCommit: "612c7de65eaa8450b73331c1b75d83ba6e9d26a2"
 ---
 
@@ -51,7 +51,7 @@ Définir `REDIACC_TOKEN` et `REDIACC_ACCOUNT_SERVER` dans l'environnement foncti
 
 ## Ce qu'envoie le contrôle de licence
 
-`rdc` demande une licence au serveur de compte quand une application est créée, copiée, déplacée ou restaurée. La machine la renouvelle elle-même, tous les 30 jours environ, ou tous les 4 jours environ pour une copie. Les applications en marche n'ont jamais besoin de ce contact.
+`rdc` demande une licence au serveur de compte quand une application est créée, copiée, déplacée ou restaurée. La machine la renouvelle elle-même, tous les 30 jours environ, ou tous les 4 jours environ pour une copie. La licence sans compte se renouvelle toutes les 48 heures. Les applications en marche n'ont jamais besoin de ce contact.
 
 | Envoyé | But | Conservé |
 |---|---|---|

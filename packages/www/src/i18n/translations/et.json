@@ -212,7 +212,7 @@
       "primary": "Loo tasuta konto",
       "secondary": "Räägi müügiga"
     },
-    "subtitle": "Enamik meeskondi testib näilises vaheetapis ja loodab siis parimat. Kopeeri oma töötav süsteem sekunditega. Tee riskantne muudatus päris andmetel. Tootmine ei märkagi seda. Alusta ühest serverist ja lisa neid juurde, kui vaja.",
+    "subtitle": "Testsüsteem on päris süsteemiga harva sarnane. Kopeeri oma töötav süsteem sekunditega. Tee riskantne muudatus päris andmetel. Originaal töötab edasi. Alusta ühest serverist ja lisa neid juurde, kui vaja.",
     "title": "Valmis kloonima oma esimest stacki?"
   },
   "hero": {
@@ -265,7 +265,7 @@
       "getTheTool": "Hangi tööriist"
     },
     "getStartedMenu": {
-      "accountLine": "Dashboard, litsentsid, varunduse salvestuskohad, brauserikonsool, AI-vestlus",
+      "accountLine": "Dashboard, litsentsid, varunduse salvestuskohad",
       "installCli": "Paigalda CLI",
       "installLine": "Kontot pole vaja, tasuta litsents"
     },
@@ -2975,6 +2975,10 @@
             "label": "Rediacci majutatud konsool ja AI-vestlus",
             "tip": "Käivitab rdc käske ja AI-vestlust otse brauserist, Rediacci käitatavas konteineris. Eraldi tasuta veebikontost."
           },
+          "awake": {
+            "label": "AI-vestlus püsib valmis",
+            "tip": "Nii kaua püsib assistent pärast viimast kasutust valmis. Tasulistes pakettides käivitub see, kui avad vestluse, ja aeg kehtib siis, kui vestlus on avatud ja ekraanil näha. Tasuta Professional paketis käivitub see, kui hakkad tippima. Kuni see on valmis, ei pea järgmise vastuse saamiseks käivitumist ootama."
+          },
           "agents": {
             "label": "Rediacci majutatud AI-agendid (MCP)",
             "tip": "Laseb AI-agentidel Rediacci käitada Rediacci majutatud lõpp-punkti kaudu, mida mõõdetakse nagu konsooli. Kohalik MCP-server (rdc mcp serve) töötab igas paketis, kontoga või ilma."
@@ -3039,6 +3043,7 @@
           "hours": "{{n}} tundi",
           "minutesPerDay": "{{n}} minutit päevas",
           "noTimeLimit": "Ajapiiranguta",
+          "onType": "Käivitub tippimisel",
           "container": "{{vcpu}} vCPU, {{gib}} GiB konteiner",
           "ownKey": "Sinu enda AI-võti",
           "credits": "Rediacci mudelid: kavas",
@@ -3301,7 +3306,7 @@
           {
             "id": "contact",
             "question": "Kas tarkvara võtab Rediacciga ühendust?",
-            "answer": "Jah, litsentside saamiseks ja uuendamiseks: kui lood, kopeerid, teisaldad või taastad rakenduse, ning umbes iga 30 päeva järel (koopia puhul umbes iga 4 päeva järel). Töötavad rakendused seda ei vaja. Võid käitada ka oma kontoserverit, internetiühendusega või ilma."
+            "answer": "Jah, litsentside saamiseks ja uuendamiseks: kui lood, kopeerid, teisaldad või taastad rakenduse, ning umbes iga 30 päeva järel (koopia puhul umbes iga 4 päeva järel). Ilma kontota saadav litsents uueneb iga 48 tunni järel. Töötavad rakendused seda ei vaja. Võid käitada ka oma kontoserverit, internetiühendusega või ilma."
           }
         ]
       },
@@ -3507,7 +3512,7 @@
         },
         "perLicense": "litsentsi kohta",
         "taxDisclaimer": "Hinnad ettevõtetele, USA dollarites, ilma käibemaksuta. Tellimused ELi riikidest ja mõnest muust Euroopa riigist on eurodes. Ostad eraisikuna? Vali ülal „Eraisik“: ELi riikide puhul näed koguhinda koos käibemaksuga, muude riikide puhul näitab seda tellimisleht.",
-        "licenseContact": "Tarkvara võtab Rediacciga ühendust, et litsentse saada ja uuendada: kui lood, kopeerid, teisaldad või taastad rakenduse, ning umbes iga 30 päeva järel (koopia puhul umbes iga 4 päeva järel). Töötavad rakendused seda ühendust ei vaja. Võid käitada ka oma kontoserverit, internetiühendusega või ilma.",
+        "licenseContact": "Tarkvara võtab Rediacciga ühendust, et litsentse saada ja uuendada: kui lood, kopeerid, teisaldad või taastad rakenduse, ning umbes iga 30 päeva järel (koopia puhul umbes iga 4 päeva järel). Ilma kontota saadav litsents uueneb iga 48 tunni järel. Töötavad rakendused seda ühendust ei vaja. Võid käitada ka oma kontoserverit, internetiühendusega või ilma.",
         "licenseContactLink": "Mida ja millal saadetakse",
         "price": {
           "perMonth": "/kuu",
@@ -5186,7 +5191,7 @@
         "title": "Kontoga",
         "for": "Sulle meeldib töötada brauseris.",
         "points": [
-          "Konsool ja tehisaru abiline sinu brauseris",
+          "Dashboard ja varukoopiad sinu brauseris",
           "Kuni {{gb}} GB rakendused, {{machines}} serveris",
           "Ühele inimesele",
           "Varukoopiad lähevad sinu enda S3 salvestusruumi"
@@ -7637,7 +7642,7 @@
         },
         "hero": {
           "title": "Migreeri turvaliselt – andmeid ei paljastuks",
-          "line": "Üks käsk liigutab krüpteeritud hoidla teise serverisse ja vana koopia kustutatakse alles pärast uue käivitumist."
+          "line": "Üks käsk liigutab krüpteeritud hoidla teise serverisse ja vana server hoiab oma ketast alles vähemalt 7 päeva."
         },
         "howItWorks": {
           "steps": [
@@ -7655,7 +7660,7 @@
             },
             {
               "title": "Tõenda",
-              "description": "Kui midagi ebaõnnestub enne ümberlülitust, jääb allikas kõigi oma andmetega sinna, kus ta oli. Vana koopia kustutatakse alles pärast uue serveri käivitumist ja üks käsk kontrollib liigutatud rakenduse tervist.",
+              "description": "Kui midagi ebaõnnestub enne ümberlülitust, jääb allikas kõigi oma andmetega sinna, kus ta oli. Pärast teisaldamist hoiab vana server ketast alles vähemalt 7 päeva ja üks käsk kontrollib liigutatud rakenduse tervist.",
               "icon": "check-circle",
               "command": "rdc repo health accounting@hel-1"
             }
@@ -7734,7 +7739,7 @@
           },
           "failsafe": {
             "heading": "Ebaõnnestunud liigutamine jätab allika samaks",
-            "body": "Kui midagi ebaõnnestub enne ümberlülitust, on allikal kõik andmed alles. Vana koopia eemaldatakse alles pärast rakenduse käivitumist uues serveris."
+            "body": "Kui midagi ebaõnnestub enne ümberlülitust, on allikal kõik andmed alles. Pärast teisaldamist hoiab vana server ketast alles vähemalt 7 päeva."
           },
           "status": {
             "heading": "Üks käsk näitab masinat ja suurust",
@@ -12742,7 +12747,7 @@
       },
       "cluster": {
         "value": "99,96%",
-        "label": "Tervisekontrollidele vastati forkimise ajal",
+        "label": "Tervisekontrollidele vastati klastri forkimise ajal",
         "source": "Välimärkmed"
       }
     },
@@ -12840,7 +12845,7 @@
       "forgeManagedCopy": "Hallatud andmebaasi igapäevase varukoopia saab taastada uude klastrisse. Saidi ja selle failide kohta me Laravel Forge'i dokumentatsioonist märget ei leidnud.",
       "ploiBackups": "Andmebaaside ja failide varukoopiad pakettides Pro ja Unlimited.",
       "oneCommandMove": "Üks käsk kopeerib töötava rakenduse ja käivitab selle teises serveris.",
-      "oneCommandMoveLimit": "Viimaste muudatuste ajaks rakendus peatub. Pärast edukat teisaldamist kustutatakse vanas serveris olev koopia, kui pole antud --keep-source.",
+      "oneCommandMoveLimit": "Viimaste muudatuste ajaks rakendus peatub. Vana server hoiab vana ketast alles vähemalt {{days}} päeva või valikuga --keep-source seni, kuni inimene selle kustutab.",
       "coolifyClone": "Rakenduse, teenuse või andmebaasi saab kloonida sama Coolify teise serverisse, nimega köited soovi korral kaasas. Andmete kopeerimise ajaks see peatub. Bind mount'e ei kopeerita.",
       "forgeMove": "Terve DigitalOceani serveri, millel on Ubuntu 24.04, saab migreerida Laravel VPS-i. Muude teisalduste puhul soovitab Forge uut serverit ja saitide teisaldamist. Ühe saidi jaoks me käsku ei leidnud.",
       "ploiClone": "Saidi kloon teise serverisse pakettides Pro ja Unlimited. Andmebaasid kloonitakse teises sammus, WordPressi saitidel samas.",

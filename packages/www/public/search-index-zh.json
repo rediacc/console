@@ -8705,7 +8705,7 @@
   {
     "id": "search-67892",
     "content": "18.1 enable",
-    "body": "Link this config to remote encrypted storage rdc vault enable [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --machine-secret <id> | Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line | 否 | - | | --api-url <url> | Account server URL | 否 | - | | --force | Replace differing local content with the server copy without confirmation | 否 | - | | --reseal | Re-seal this device's copy over an older envelope on the server without confirmation | 否 | - | | --config-id <id> | Attach to this existing config of the store instead of creating a new entry | 否 | - | | --name <name> | Name the config is registered under in the store (default: the local config name). With --config-id, that config gets this name | 否 | - | <a id=\"cli-local-vault-disable\"></a>",
+    "body": "Link this config to remote encrypted storage rdc vault enable [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --machine-secret <id> | Enroll headlessly with the machine secret of this id, minted in the portal (no browser); the secret itself comes from REDIACC_MACHINE_SECRET, piped stdin or a hidden terminal prompt, never the command line | 否 | - | | --api-url <url> | Account server URL | 否 | - | | --force | Replace differing local content with the server copy without confirmation | 否 | - | | --upload-local | Upload this computer's config into a server copy that is still empty, without a question | 否 | - | | --reseal | Re-seal this device's copy over an older envelope on the server without confirmation | 否 | - | | --config-id <id> | Attach to this existing config of the store instead of creating a new entry | 否 | - | | --name <name> | Name the config is registered under in the store (default: the local config name). With --config-id, that config gets this name | 否 | - | <a id=\"cli-local-vault-disable\"></a>",
     "excerpt": "Link this config to remote encrypted storage rdc vault enable [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --machine...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
@@ -9710,7 +9710,7 @@
   {
     "id": "search-67978",
     "content": "连接 CLI",
-    "body": "用 rdc auth login 登录。 运行 rdc vault enable。CLI 会打印一个链接和一个配对码，例如 7KQ2-M9XD-P4RT。 在已登录同一账户的浏览器中打开该链接，并输入终端中的配对码。 用解锁密钥解锁。 CLI 把其设备密钥存入操作系统的密钥环，并报告成功。 请求会在 10 分钟后过期，按 Ctrl+C 可取消。CLI 和浏览器从不直接通信，所以它在没有浏览器的服务器上、在浏览器位于 Windows 的 WSL 中，或使用手机时都能工作。被调包的链接会无法通过配对码比对，不会释放任何内容。 当存储为空时，启用会用本地配置为其填充，并拉取回来以证明往返正常。当存储已有内容时，启用会与其对账，遇到真正的分歧时会中止，除非传入 --force。--config-id <id> 会连接到已有的配置。",
+    "body": "用 rdc auth login 登录。 运行 rdc vault enable。CLI 会打印一个链接和一个配对码，例如 7KQ2-M9XD-P4RT。 在已登录同一账户的浏览器中打开该链接，并输入终端中的配对码。 用解锁密钥解锁。 CLI 把其设备密钥存入操作系统的密钥环，并报告成功。 请求会在 10 分钟后过期，按 Ctrl+C 可取消。CLI 和浏览器从不直接通信，所以它在没有浏览器的服务器上、在浏览器位于 Windows 的 WSL 中，或使用手机时都能工作。被调包的链接会无法通过配对码比对，不会释放任何内容。 当存储为空时，启用会用本地配置为其填充，并拉取回来以证明往返正常。当服务器副本仍为空时（例如刚在门户中完成首次设置后），CLI 会询问是否将本地配置上传到其中。当存储已有内容时，启用会与其对账，遇到真正的分歧时会中止，除非传入 --force。--config-id <id> 会连接到已有的配置。",
     "excerpt": "用 rdc auth login 登录。 运行 rdc vault enable。CLI 会打印一个链接和一个配对码，例如 7KQ2-M9XD-P4RT。 在已登录同一账户的浏览器中打开该链接，并输入终端中的配对码。 用解锁密钥解锁。 CLI 把其设备密钥存入操作系统的密钥环，并报告成功。 请求会在...",
     "category": "Documentation",
     "page": "/zh/docs/config-storage-sync",
@@ -17455,8 +17455,8 @@
   {
     "id": "search-68668",
     "content": "添加并设置服务器",
-    "body": "rdc machine add my-server --ip 192.168.1.100 --user admin rdc machine setup my-server 设置会扫描主机密钥、安装 Rediacc 代理并创建加密的数据存储。各选项见机器设置。",
-    "excerpt": "rdc machine add my-server --ip 192.168.1.100 --user admin rdc machine setup my-server 设置会扫描主机密钥、安装 Rediacc 代理并创建加密的数据存储。各选项见机器设置。",
+    "body": "如果你有账户，请在添加服务器之前先运行 rdc auth login，再运行 rdc vault enable。之后，账户门户会列出这台电脑上的服务器和应用。 rdc machine add my-server --ip 192.168.1.100 --user admin rdc machine setup my-server 设置会扫描主机密钥、安装 Rediacc 代理并创建加密的数据存储。各选项见机器设置。",
+    "excerpt": "如果你有账户，请在添加服务器之前先运行 rdc auth login，再运行 rdc vault enable。之后，账户门户会列出这台电脑上的服务器和应用。 rdc machine add my-server --ip 192.168.1.100 --user admin rdc machine...",
     "category": "Documentation",
     "page": "/zh/docs/quick-start",
     "fragment": "add-and-set-up-the-server",
@@ -22867,8 +22867,8 @@
   {
     "id": "search-69151",
     "content": "许可证检查发送的内容",
-    "body": "创建、复制、迁移或恢复应用时，rdc 会向账户服务器请求许可证。机器会自行续期，大约每 30 天一次，副本大约每 4 天一次。运行中的应用从不需要这种联系。 | 发送内容 | 用途 | 保存时间 | |---|---|---| | 机器代码：硬件 ID、系统 ID 和网卡地址的哈希 | 将许可证绑定到机器并统计机器 | 最后一次使用后 13 个月 | | CPU 数量 | 核对方案的机器规格 | 400 天 | | 应用及其原始应用的 ID、是原始应用还是副本，以及所请求的大小 | 签发正确的许可证 | 在许可证历史中保存至该应用最后一个许可证之后 13 个月；如果没有为该应用记录组织，则与历史保存同样久。其余 400 天 | | 应用 ID，与其所属组织一起存储 | 随时恢复客户自己的数据，并防止滥用 | 只要账户存在；之后 24 个月仅保存不含账户的 ID 校验和。使用 Free License 时，ID 没有结束日期：每个应用一个此类许可证 | | 存储的 ID | 将许可证绑定到该存储 | 400 天 | | 对于不是单个加密磁盘的应用（例如 Kubernetes）：存储的类型、大小、更改时间和访问权限。其他应用：加密磁盘的 ID | 发现在别处使用的许可证 | 不保存 | | 已登录的账户 | 了解是谁发出的请求 | 400 天 | | 是新工作还是恢复，以及属于哪个应用 | 恢复从不等待 | 不保存 | | rdc 是否在为 AI 智能体运行 | 将机器记录为智能体的机器 | 与机器记录同样久 | | 续期时，当前许可证或其日期 | 证明续期，并跳过尚未到期的部分 | 不保存 | | rdc 的版本 | 拒绝过旧的版本 | 不保存。使用 Free License 时，与同意记录一起保存 3 年 | | 仅限 Free License：对条款的同意以及关于禁止提供的国家/地区的声明 | 证明 | 同意记录 3 年，声明自当年年底起 5 年 | IP 地址不会随许可证保存。对于 Free License，会将用密钥计算的 IP 地址哈希保存 72 小时。能否在当地签发新许可证，取决于该地址所在的国家/地区。该国家/地区的保存时间与声明相同。参见禁止提供的国家/地区。 许可证请求不包含机器和应用的名称，也不包含文件内容。此外，rdc 会写入你所在组织的活动日志：机器和应用的名称、命令、其结果和错误文本，保存三个月。使用你自己的账户服务器时，机器只与该服务器通信。",
-    "excerpt": "创建、复制、迁移或恢复应用时，rdc 会向账户服务器请求许可证。机器会自行续期，大约每 30 天一次，副本大约每 4 天一次。运行中的应用从不需要这种联系。 | 发送内容 | 用途 | 保存时间 | |---|---|---| | 机器代码：硬件 ID、系统 ID 和网卡地址的哈希 | 将许可证绑定...",
+    "body": "创建、复制、迁移或恢复应用时，rdc 会向账户服务器请求许可证。机器会自行续期，大约每 30 天一次，副本大约每 4 天一次。无需账户的许可证每 48 小时续期一次。运行中的应用从不需要这种联系。 | 发送内容 | 用途 | 保存时间 | |---|---|---| | 机器代码：硬件 ID、系统 ID 和网卡地址的哈希 | 将许可证绑定到机器并统计机器 | 最后一次使用后 13 个月 | | CPU 数量 | 核对方案的机器规格 | 400 天 | | 应用及其原始应用的 ID、是原始应用还是副本，以及所请求的大小 | 签发正确的许可证 | 在许可证历史中保存至该应用最后一个许可证之后 13 个月；如果没有为该应用记录组织，则与历史保存同样久。其余 400 天 | | 应用 ID，与其所属组织一起存储 | 随时恢复客户自己的数据，并防止滥用 | 只要账户存在；之后 24 个月仅保存不含账户的 ID 校验和。使用 Free License 时，ID 没有结束日期：每个应用一个此类许可证 | | 存储的 ID | 将许可证绑定到该存储 | 400 天 | | 对于不是单个加密磁盘的应用（例如 Kubernetes）：存储的类型、大小、更改时间和访问权限。其他应用：加密磁盘的 ID | 发现在别处使用的许可证 | 不保存 | | 已登录的账户 | 了解是谁发出的请求 | 400 天 | | 是新工作还是恢复，以及属于哪个应用 | 恢复从不等待 | 不保存 | | rdc 是否在为 AI 智能体运行 | 将机器记录为智能体的机器 | 与机器记录同样久 | | 续期时，当前许可证或其日期 | 证明续期，并跳过尚未到期的部分 | 不保存 | | rdc 的版本 | 拒绝过旧的版本 | 不保存。使用 Free License 时，与同意记录一起保存 3 年 | | 仅限 Free License：对条款的同意以及关于禁止提供的国家/地区的声明 | 证明 | 同意记录 3 年，声明自当年年底起 5 年 | IP 地址不会随许可证保存。对于 Free License，会将用密钥计算的 IP 地址哈希保存 72 小时。能否在当地签发新许可证，取决于该地址所在的国家/地区。该国家/地区的保存时间与声明相同。参见禁止提供的国家/地区。 许可证请求不包含机器和应用的名称，也不包含文件内容。此外，rdc 会写入你所在组织的活动日志：机器和应用的名称、命令、其结果和错误文本，保存三个月。使用你自己的账户服务器时，机器只与该服务器通信。",
+    "excerpt": "创建、复制、迁移或恢复应用时，rdc 会向账户服务器请求许可证。机器会自行续期，大约每 30 天一次，副本大约每 4 天一次。无需账户的许可证每 48 小时续期一次。运行中的应用从不需要这种联系。 | 发送内容 | 用途 | 保存时间 | |---|---|---| | 机器代码：硬件 ID、系统...",
     "category": "Documentation",
     "page": "/zh/docs/subscription-licensing",
     "fragment": "what-the-license-check-sends",

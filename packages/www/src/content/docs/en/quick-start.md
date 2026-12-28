@@ -37,6 +37,8 @@ rdc config ssh set --key ~/.ssh/id_ed25519
 
 ## Add and set up the server
 
+With an account, run `rdc auth login` and then [`rdc vault enable`](/en/docs/config-storage-sync) before adding a server. The account portal then lists the servers and apps of this computer.
+
 ```bash
 rdc machine add my-server --ip 192.168.1.100 --user admin
 rdc machine setup my-server
