@@ -37,6 +37,22 @@ Most of the parts are in the product today. The work is to join them and to dele
 - **Commands typed by hand in a conversation:** `components/ai/chat/user-runs.tsx` works today and becomes a user of `RunsProvider`.
 - **Really new:** the checked list, the one place where runs live, the standing thread with its sign and setting, and the goals with their questions.
 
+## Nothing stays twice
+
+A step that brings a new part removes the old one in the same step, or names the step that does. The end of the program is one of each.
+
+| Double | Stays | Goes with |
+|---|---|---|
+| `lib/runs/run-list.ts` and `useRecipeRunner.ts` | `run-list.ts` | the next step of track A; the single approval of a team recipe is kept |
+| `ChangeList` and the list in `RecipesDialog.tsx` | `ChangeList` | track A |
+| `GoalProgress` and `FormSteps` | `FormSteps`, moved out of the chat, with one more state for a finished step | track C, before a page shows a goal |
+| the look of `GoalQuestion` and the frame of the existing cards | the frame; the question is one sentence and two buttons in it, since `QuestionCard` is made for the questions of a model | track C, before a page shows a goal |
+| the goals and the list of steps in `Onboarding.tsx` | the goals | track C, "Get started" |
+| the list of runs in `RunPanelContext` and `RunsProvider`, the live part of `RunBlock` and the card | `RunsProvider`, `RunCard` | track B, the card in the Terminal |
+| the step list and result frame of the form page and the run page | `RunCard` | track B, the card there |
+| the two dialogs that confirm | `Confirm` | track B |
+| `RunPanel`, `RunDock`, `TerminalRuns`, `PanelPrompt` | the one box and the drawer | track B, the drawer |
+
 ## Track A: the text box
 
 1. The checked list for the assistant, as it is being built, with `ChangeList` as its page.
