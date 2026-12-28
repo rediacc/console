@@ -378,13 +378,15 @@ describe('inside a container dispatch: each served backup caller', () => {
     expectExecutorRequest(sent(), 'DELETE', `backups/lineages/${LINEAGE}`);
   });
 
-  it('repo delete marks nothing where no person can approve, and looks whether there are backups', async () => {
-    answers.push(json({ manifests: [], total: 0 }));
+  it('repo delete marks nothing where no person can approve: it ends the expectation and looks for backups', async () => {
+    answers.push(json({ ended: 1 }), json({ manifests: [], total: 0 }));
     await inDispatch(() => settleCloudBackups('repo', { repositoryGuid: LINEAGE } as never, false));
-    expectExecutorRequest(sent(), 'GET', 'backups/manifests', {
+    expectExecutorRequest(sent(0), 'POST', 'backups/expectations');
+    expectExecutorRequest(sent(1), 'GET', 'backups/manifests', {
       lineage: LINEAGE,
       limit: '1',
     });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it('every command above surfaced no error from the request itself', () => {
