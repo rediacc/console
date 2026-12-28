@@ -36,6 +36,8 @@ const NoteSchema = z.strictObject({
 export const AiChangeListSchema = z.strictObject({
   blocked: z.array(BlockedSchema).max(24),
   notes: z.array(NoteSchema).max(24),
+  /** Apps that the person named and that no step is about: a small model takes one app for another. */
+  unused: z.array(z.string().max(NAME_MAX)).max(5).optional(),
 });
 
 type AiChangeList = z.infer<typeof AiChangeListSchema>;
