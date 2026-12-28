@@ -209,6 +209,13 @@ export const NOT_SERVED: readonly NotServed[] = [
       'server status',
       'version',
     ],
+    never: [
+      {
+        unit: 'services/account/delete-approval.ts#accountAsksForDeletes',
+        because:
+          'A dispatch is judged by the executor, so enforceTap has no judgement and returns before it asks.',
+      },
+    ],
   },
   {
     reason: 'Setting up the config store of an organization from a computer.',
