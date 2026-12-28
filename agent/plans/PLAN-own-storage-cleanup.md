@@ -104,6 +104,7 @@ Live-Proof: vm, bench -- the engine takes the answer of a locked bucket, and the
 
 - [ ] CU12 [writer] private/account/src/services/backup-refset.ts, private/account/src/services/backup-replicate.service.ts: the accounting objects of an own store live in the main store, and a replication into it puts with a condition. Control: a store stub that refuses every second write at a key passes a visit, a recount and a resumed replication. Accept: `cd private/account && npx vitest run tests/integration/backup-own-store-writes.test.ts` (2 days)
 - [ ] CU13 [writer] private/renet/pkg/chunkstore/grants.go: a 409 with the code `ObjectLockedByBucketPolicy` on a create-only PUT counts as "is there already", any other 409 stays an error. Control: a 409 with another code fails. Accept: `cd private/renet && go test ./pkg/chunkstore/ -run TestCreateOnlyPutLocked` (0.5 days)
+- [ ] CU14 [writer] private/account/src/services/backup-expectation-end.service.ts (new), private/account/src/routes/backup-expectations.ts, private/account/src/routes/account-closure.ts, packages/cli/src/commands/repo-delete-settle.ts, packages/cli/src/utils/command-policy.ts: a delete by a script ends only the expectation of new backups, rdc keeps its own passkey question where the server does not ask, and closing an account that holds backups asks for the passkey (R7). Control: the ended expectation deletes nothing through a clean-up. Accept: `cd private/account && npx vitest run tests/integration/account-closure-passkey.test.ts tests/integration/backup-expectation-end.test.ts` (2 days)
 
 ### Phase B: CLI
 
@@ -154,7 +155,7 @@ Wire: none -- runs that show the phases above on real targets
 
 ## Order and size
 
-CU1, CU5, CU8 and CU9 start together. CU3 follows CU1, CU2 follows CU3, CU6 follows CU3 and CU5, CU7 follows CU6. CU4 and CU10 run beside them. The boxes sum to about 31 days of one writer, and about 12 working days with three writers side by side, plus 3 days for the live boxes.
+CU1, CU5, CU8 and CU9 start together. CU3 follows CU1, CU2 follows CU3, CU6 follows CU3 and CU5, CU7 follows CU6. CU4 and CU10 run beside them, and CU14 beside CU4. The boxes sum to about 31 days of one writer, and about 12 working days with three writers side by side, plus 3 days for the live boxes.
 
 Three places to stop, each whole:
 1. CU1, CU2, CU8, CU9, CU10, CU11, CV1, CV2, CV5: the hosted service holds no key that can delete or replace, own stores grow, and the reminder says so. About 11 days.
