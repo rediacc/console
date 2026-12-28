@@ -426,6 +426,54 @@ describe('fetch handler — /account/api/* routing', () => {
     expect(env.ACCOUNT?.fetch).not.toHaveBeenCalled();
   });
 
+  // The page behind the button of the mail about a partner, and the yes its form sends to the same address.
+  const QUOTE_PARTNER = `${QUOTE_PDF.slice(0, -4)}/partner`;
+  const PARTNER_QUERY = `token=${QUOTE_TOKEN}&words=2026-12-23`;
+
+  test.each(['GET', 'POST'])(
+    "a quote's partner page forwards %s to the ACCOUNT binding, uncached and without a referrer",
+    async (method) => {
+      const env = mkEnv(
+        () => new Response('not found', { status: 404 }),
+        (req) =>
+          new Response(`${req.method} ${req.url}`, {
+            headers: { 'content-type': 'text/html', 'cache-control': 'public, max-age=60' },
+          })
+      );
+      const url = `https://${SITE_HOST}${QUOTE_PARTNER}?utm_source=mail&${PARTNER_QUERY}`;
+      const res = await worker.fetch(
+        new Request(url, { method }),
+        env as unknown as Parameters<typeof worker.fetch>[1]
+      );
+      expect(res.status).toBe(200);
+      expect(await res.text()).toBe(`${method} ${WK_SITE_ORIGIN}${QUOTE_PARTNER}?${PARTNER_QUERY}`);
+      expect(res.headers.get('cache-control')).toBe('private, no-store');
+      expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+      expect(res.headers.get('x-robots-tag')).toBe('noindex, nofollow');
+    }
+  );
+
+  // CONTROL: nothing beside the exact link opens.
+  test.each([
+    ['no words', 'GET', `${QUOTE_PARTNER}?token=${QUOTE_TOKEN}`],
+    ['no token', 'POST', `${QUOTE_PARTNER}?words=2026-12-23`],
+    ['malformed words', 'GET', `${QUOTE_PARTNER}?token=${QUOTE_TOKEN}&words=newest`],
+    ['words twice', 'POST', `${QUOTE_PARTNER}?${PARTNER_QUERY}&words=2026-12-23`],
+    ['PUT', 'PUT', `${QUOTE_PARTNER}?${PARTNER_QUERY}`],
+    ['HEAD', 'HEAD', `${QUOTE_PARTNER}?${PARTNER_QUERY}`],
+    ['a longer path', 'GET', `${QUOTE_PARTNER}/x?${PARTNER_QUERY}`],
+    ['another number', 'GET', `/account/api/v1/pricing/quotes/1/partner?${PARTNER_QUERY}`],
+  ])('a partner page request with %s still answers 410', async (_name, method, path) => {
+    const env = mkEnv(
+      () => new Response('not found', { status: 404 }),
+      () => new Response('should not be called', { status: 500 })
+    );
+    const req = new Request(`https://${SITE_HOST}${path}`, { method });
+    const res = await worker.fetch(req, env as unknown as Parameters<typeof worker.fetch>[1]);
+    expect(res.status).toBe(410);
+    expect(env.ACCOUNT?.fetch).not.toHaveBeenCalled();
+  });
+
   test('non-marketing /account/api endpoints still 410 even with ACCOUNT bound', async () => {
     // /auth/login etc. is the SPA's responsibility — region picker decides which regional worker to hit. Forwarding it from www would skip that selection.
     const env = mkEnv(
