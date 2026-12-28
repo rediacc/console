@@ -15,10 +15,10 @@
   "that shrank by 29 can still hide one brand-new violation. Comparing sizes is not",
   "the same claim as diffing the sets."
  ],
- "count": 1907,
- "files": 534,
+ "count": 1906,
+ "files": 533,
  "by_rule": {
-  "R1": 880,
+  "R1": 879,
   "R11": 93,
   "R18": 1,
   "R2": 546,
@@ -3652,11 +3652,6 @@
    "R1": [
     "21053aea466fc1a6",
     "a3ae17c0bf1d4678"
-   ]
-  },
-  "packages/cli/src/commands/repo-container.ts": {
-   "R1": [
-    "cfd44b41cb4463f3"
    ]
   },
   "packages/cli/src/commands/repo-maintenance.ts": {

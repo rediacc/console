@@ -1504,6 +1504,7 @@
       "GROUP_B_NET",
       "GROUP_B_NET_BASE",
       "GROUP_B_WORKER",
+      "HISTORIES",
       "HOOK_LABEL_DIR",
       "HOST_TEMP_LOCK_HANDOFF",
       "HTTPS_PORT",
