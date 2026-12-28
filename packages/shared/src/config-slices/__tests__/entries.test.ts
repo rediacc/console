@@ -3,7 +3,8 @@
  * and a disk key goes only with a writer that itself saw its last holder go.
  */
 import { describe, expect, it } from 'vitest';
-import { type Json, LateResultRefusedError, mergeEntries } from '../entries.js';
+import { mergeEntries } from '../entries.js';
+import { type Json, LateResultRefusedError } from '../entry-view.js';
 import {
   beforeMachineCall,
   diffSections,

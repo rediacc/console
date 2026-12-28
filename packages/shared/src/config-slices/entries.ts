@@ -17,221 +17,38 @@
  */
 
 import { leafPointer } from '../config-crypto/leaf-keys.js';
-import { type Merge3Result, merge3, resolve } from '../config-schema/merge3.js';
-import type { ArchivedRepository } from '../config-schema/schemas.js';
+import { merge3 } from '../config-schema/merge3.js';
 import { grandTagFor } from '../policy/grand-tag.js';
+import { omitKey } from '../utils/omit-key.js';
+import { assertKeysKept, mergeArchive, withBoundArchive } from './entry-archive.js';
 import {
-  archivedRecordOf,
-  archiveKeyOf,
-  asideFieldsOf,
-  boundArchive,
-  liveKeyHolders,
-} from './archive.js';
-
-export interface Json {
-  [key: string]: unknown;
-}
-
-/** Three states of the settings, as wire sections. None of them is mutated. */
-export interface Versions {
-  /** What the writer read. */
-  read: Json;
-  /** What the writer ended with. */
-  mine: Json;
-  /** The newest settings. */
-  newest: Json;
-}
-
-/**
- * What happens where the writer and somebody else changed one field in different ways: a run that answers late is refused
- * (`refuse`), a person's own command keeps its value and says so (`mine`).
- */
-export type OnConflict = 'refuse' | 'mine';
-
-/** The settings moved on in a way a change cannot be merged into. Nothing of the change was saved. */
-export class LateResultRefusedError extends Error {
-  constructor(
-    /** What the settings call it: an app (`mail:latest`) or a part of the config. */
-    readonly subject: string,
-    /** The fields the writer wanted to write there. */
-    readonly fields: readonly string[] = [],
-    /** Everything the change wanted to note, in words: names and places, never a key or a secret. */
-    readonly wanted: readonly string[] = [],
-    /** The whole sentence, where it is not that the settings were changed. */
-    readonly sentence?: string
-  ) {
-    super(
-      sentence ??
-        `The settings of "${subject}" were changed while this command ran, so its result was not saved${
-          fields.length > 0 ? `: ${fields.join(', ')}` : ''
-        }.${wanted.length > 0 ? ` The settings do not say this: ${wanted.join('; ')}.` : ''} Look at "${subject}" in the settings, and run the command again if the note is still needed.`
-    );
-    this.name = 'LateResultRefusedError';
-  }
-}
-
-export const refuse = (subject: string, fields?: readonly string[]): never => {
-  throw new LateResultRefusedError(subject, fields);
-};
-
-// ---------------------------------------------------------------------------------------------------------------------
-// Values
-
-export function isPlainObject(value: unknown): value is Json {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-export const objectOr = (value: unknown): Json => (isPlainObject(value) ? value : {});
-
-/** A value's JSON with sorted object keys: a document rebuilt in another key order is no change. */
-export const canonical = (value: unknown): string =>
-  JSON.stringify(value, (_key, inner: unknown) =>
-    isPlainObject(inner)
-      ? Object.fromEntries(
-          Object.keys(inner)
-            .sort((a, b) => (a < b ? -1 : 1))
-            .map((key) => [key, inner[key]])
-        )
-      : inner
-  );
-
-export const isSame = (a: unknown, b: unknown): boolean => canonical(a) === canonical(b);
-
-const union = <T>(...lists: Iterable<T>[]): T[] => [...new Set(lists.flatMap((list) => [...list]))];
-
-/** The keys of `after` that differ from `before`, for a sentence. */
-export const changedKeys = (before: unknown, after: unknown): string[] => {
-  const [a, b] = [objectOr(before), objectOr(after)];
-  return union(Object.keys(a), Object.keys(b)).filter((key) => !isSame(a[key], b[key]));
-};
-
-/** A merge with the writer's own value wherever two values contradict each other. */
-export const withMine = (result: Merge3Result): unknown =>
-  resolve(result, Object.fromEntries(result.conflicts.map(({ pointer }) => [pointer, 'local'])));
-
-/** The first segment of a pointer into an entry: the field it lies in. */
-const fieldOf = (pointer: string): string => pointer.split('/')[1] ?? '';
-
-// ---------------------------------------------------------------------------------------------------------------------
-// One document, by repository
-
-const REPOSITORIES = 'repositories';
-const ARCHIVE = 'deletedRepositories';
-const STATE = 'state';
-const RUNTIMES = 'repos';
-
-const guidOf = (entry: unknown): unknown => objectOr(entry).repositoryGuid;
-
-/** A disk key as something to compare, or undefined where there is none. */
-const keyOf = (entry: unknown): string | undefined => {
-  const key = objectOr(entry).credential;
-  return key === undefined || key === null || key === '' ? undefined : canonical(key);
-};
-
-/** A live repository: its name, its record, its runtime and where its family lies. */
-interface Live {
-  name: string;
-  tag: string;
-  entry: Json;
-  runtime: unknown;
-  placement: unknown;
-}
-
-/** A runtime under a name that no repository has. */
-interface Loose {
-  name: string;
-  tag: string;
-  runtime: unknown;
-}
-
-interface View {
-  families: Json;
-  live: Map<string, Live>;
-  loose: Map<string, Loose>;
-  records: Map<string, Json>;
-}
-
-const placeOf = ({ name, tag }: { name: string; tag: string }): string => `${name}:${tag}`;
-
-const familiesOf = (sections: Json): Json => objectOr(sections[REPOSITORIES]);
-const runtimesOf = (sections: Json): Json => objectOr(objectOr(sections[STATE])[RUNTIMES]);
-const tagsOf = (family: unknown): Json => objectOr(objectOr(family).tags);
-const recordsOf = (sections: Json): Json[] => {
-  const records = sections[ARCHIVE];
-  return Array.isArray(records) ? records.filter(isPlainObject) : [];
-};
-const recordKey = (record: Json): string =>
-  archiveKeyOf({
-    repositoryGuid: String(record.repositoryGuid),
-    deletedAt: String(record.deletedAt),
-  });
-
-/** The GUIDs that stand under two names in one of these documents. An older rdc could leave such a pair. */
-function doubledGuids(...documents: readonly Json[]): ReadonlySet<string> {
-  return new Set(
-    documents.flatMap((sections) => {
-      const guids = Object.values(familiesOf(sections)).flatMap((family) =>
-        Object.values(tagsOf(family)).map((entry) => String(guidOf(entry)))
-      );
-      return guids.filter((guid, i) => guids.indexOf(guid) !== i);
-    })
-  );
-}
-
-/** What a live repository goes by: its GUID, and for a doubled one its name as well, in every document alike. */
-const idOf = (guid: string, place: string, doubled: ReadonlySet<string>): string =>
-  doubled.has(guid) ? `${guid} ${place}` : guid;
-
-function viewOf(sections: Json, doubled: ReadonlySet<string>): View {
-  const runtimes = runtimesOf(sections);
-  const live = new Map<string, Live>();
-  const loose = new Map<string, Loose>();
-  for (const [name, tags] of Object.entries(runtimes)) {
-    for (const [tag, runtime] of Object.entries(objectOr(tags))) {
-      loose.set(placeOf({ name, tag }), { name, tag, runtime });
-    }
-  }
-  for (const [name, family] of Object.entries(familiesOf(sections))) {
-    const { placement } = objectOr(family);
-    for (const [tag, entry] of Object.entries(tagsOf(family))) {
-      const place = placeOf({ name, tag });
-      const runtime = loose.get(place)?.runtime;
-      live.set(idOf(String(guidOf(entry)), place, doubled), {
-        ...{ name, tag, entry: objectOr(entry), runtime, placement },
-      });
-      loose.delete(place);
-    }
-  }
-  const records = new Map(recordsOf(sections).map((record) => [recordKey(record), record]));
-  return { families: familiesOf(sections), live, loose, records };
-}
-
-/** The merge under way. */
-interface Merge {
-  read: View;
-  mine: View;
-  newest: View;
-  onConflict: OnConflict;
-  doubled: ReadonlySet<string>;
-  leftOut: Set<string>;
-  stayed: { from: string; to: string }[];
-  kept: string[];
-}
-
-/** One value both sides may have changed, field by field. `at` is its pointer in the settings. */
-function mergeFields(
-  merge: Merge,
-  subject: string,
-  at: string,
-  [read, mine, newest]: readonly [unknown, unknown, unknown]
-): unknown {
-  const result = merge3(read, mine, newest);
-  if (result.conflicts.length > 0 && merge.onConflict === 'refuse') {
-    refuse(subject, union(result.conflicts.map(({ pointer }) => fieldOf(pointer))));
-  }
-  merge.kept.push(...result.conflicts.map(({ pointer }) => `${at}${pointer}`));
-  return withMine(result);
-}
+  ARCHIVE,
+  changedKeys,
+  doubledGuids,
+  fieldOf,
+  guidOf,
+  isPlainObject,
+  isSame,
+  type Json,
+  keyOf,
+  type Live,
+  type Loose,
+  type Merge,
+  mergeFields,
+  type OnConflict,
+  objectOr,
+  placeOf,
+  REPOSITORIES,
+  RUNTIMES,
+  refuse,
+  STATE,
+  tagsOf,
+  union,
+  type Versions,
+  type View,
+  viewOf,
+  withMine,
+} from './entry-view.js';
 
 // ---------------------------------------------------------------------------------------------------------------------
 // One live repository
@@ -445,8 +262,7 @@ function assertNetworkIds(merge: Merge, live: Map<string, Live>): void {
 
 const withoutOwn = (family: unknown): Json | undefined => {
   if (!isPlainObject(family)) return undefined;
-  const { tags: _tags, placement: _placement, ...rest } = family;
-  return rest;
+  return omitKey(omitKey(family, 'tags'), 'placement');
 };
 
 /** The family in one document that became `name`: the one with that name, else the one its first repository was in. */
@@ -531,164 +347,6 @@ function mergeRuntimes(merge: Merge, live: ReadonlyMap<string, Live>): Json {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// The archive
-
-const nameOfRecord = (record: Json): string => `${String(record.name)}:${String(record.tag)}`;
-
-/** The record a delete makes of a live repository, with the name, the time and the kept disk that `like` says. */
-function recordOf(live: Live, like: Json): Json {
-  const flat = {
-    ...live.entry,
-    ...(live.placement === undefined ? {} : { placement: live.placement }),
-    ...objectOr(live.runtime),
-  } as unknown as ArchivedRepository;
-  return archivedRecordOf(flat, String(like.name), String(like.tag), String(like.deletedAt), {
-    aside: asideFieldsOf(like),
-    isDeleted: like.secrets === undefined,
-  }) as unknown as Json;
-}
-
-/** The record of a repository the writer archived, built from what the newest settings say of it. */
-function archivedNow(merge: Merge, guid: string, mine: Json): Json | undefined {
-  const id = idOf(guid, nameOfRecord(mine), merge.doubled);
-  const [read, newest] = [merge.read.live.get(id), merge.newest.live.get(id)];
-  if (!read || merge.mine.live.has(id)) return mine;
-  if (newest) {
-    return objectOr(withMine(merge3(recordOf(read, mine), mine, recordOf(newest, mine))));
-  }
-  // Somebody else has removed it first. Their record of it stands, if it holds this key; without one this keeps the key.
-  const theirs = [...merge.newest.records.values()].filter((record) => guidOf(record) === guid);
-  if (theirs.some((record) => keyOf(record) !== keyOf(mine))) {
-    refuse(nameOfRecord(mine), ['credential']);
-  }
-  return theirs.length > 0 ? undefined : mine;
-}
-
-/** A record the writer changed or dropped. */
-function changedRecord(
-  merge: Merge,
-  read: Json,
-  mine: Json | undefined,
-  newest: Json | undefined
-): Json | undefined {
-  const isKeyMoved = [mine ?? read, newest ?? read].some((other) => keyOf(other) !== keyOf(read));
-  if (isKeyMoved) refuse(nameOfRecord(read), ['credential']);
-  if (!mine) return undefined;
-  if (!newest) {
-    merge.leftOut.add(nameOfRecord(read));
-    return undefined;
-  }
-  return objectOr(withMine(merge3(read, mine, newest)));
-}
-
-/** The records a delete drops by age beside the one it adds. That is decided again on the newest settings. */
-function droppedByAge({ read, mine }: Merge): ReadonlySet<string> {
-  const added = [...mine.records].filter(([key]) => !read.records.has(key));
-  if (added.length === 0) return new Set();
-  const all = [...read.records.values(), ...added.map(([, record]) => record)];
-  const kept = new Set(boundRecords(all, mine.families).map(recordKey));
-  return new Set([...read.records.keys()].filter((key) => !kept.has(key)));
-}
-
-const boundRecords = (records: readonly Json[], families: Json): Json[] =>
-  boundArchive(
-    records as unknown as ArchivedRepository[],
-    liveKeyHolders(families)
-  ) as unknown as Json[];
-
-/**
- * The archive bounded, once and last: a record stays as long as nothing that is live in the end holds its key. A late
- * result that archived something has it done here, since no run on a slice sees the whole archive. A person's own command
- * has bounded it itself or left it alone on purpose (`config prune`), so its choice stands.
- */
-function withBoundArchive({ read, mine }: Versions, merged: Json, onConflict: OnConflict): Json {
-  const [before, after] = [read, mine].map((doc) => new Set(recordsOf(doc).map(recordKey)));
-  const isAdded = [...after].some((key) => !before.has(key));
-  const isBounded = onConflict === 'refuse' || [...before].some((key) => !after.has(key));
-  if (!isAdded || !isBounded) return merged;
-  return { ...merged, [ARCHIVE]: boundRecords(recordsOf(merged), familiesOf(merged)) };
-}
-
-function mergeRecord(merge: Merge, key: string, byAge: ReadonlySet<string>): Json | undefined {
-  const [read, mine, newest] = [merge.read, merge.mine, merge.newest].map(({ records }) =>
-    records.get(key)
-  );
-  if (isSame(read, mine) || (!mine && byAge.has(key))) return newest;
-  if (read) return changedRecord(merge, read, mine, newest);
-  const added = mine as Json;
-  if (newest && keyOf(newest) !== keyOf(added)) return refuse(nameOfRecord(added), ['credential']);
-  return newest ?? archivedNow(merge, String(guidOf(added)), added);
-}
-
-function mergeArchive(merge: Merge): Json[] {
-  const { read, mine, newest } = merge;
-  const byAge = droppedByAge(merge);
-  return union(newest.records.keys(), mine.records.keys(), read.records.keys()).flatMap(
-    (key): Json[] => {
-      const record = mergeRecord(merge, key, byAge);
-      return record ? [record] : [];
-    }
-  );
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
-// The disk keys
-
-interface KeyHolder {
-  subject: string;
-  guid: unknown;
-  key: string;
-}
-
-/** Every disk key a document holds, live or in the archive. */
-function keyHolders(sections: Json): KeyHolder[] {
-  const live = Object.entries(familiesOf(sections)).flatMap(([name, family]) =>
-    Object.entries(tagsOf(family)).map(([tag, entry]) => ({ subject: `${name}:${tag}`, entry }))
-  );
-  const archived = recordsOf(sections).map((entry) => ({ subject: nameOfRecord(entry), entry }));
-  return [...live, ...archived].flatMap(({ subject, entry }) => {
-    const key = keyOf(entry);
-    return key === undefined ? [] : [{ subject, guid: guidOf(entry), key }];
-  });
-}
-
-const keysOfGuid = (sections: Json, guid: unknown): string[] =>
-  keyHolders(sections).flatMap((holder) => (holder.guid === guid ? [holder.key] : []));
-
-/** A result that comes from a server or the portal gives no app another disk key, also when nobody else wrote. */
-function refuseNewKey(subject: string, isOwnChange: boolean): never {
-  if (!isOwnChange) return refuse(subject, ['credential']);
-  throw new LateResultRefusedError(
-    ...[subject, ['credential'], []],
-    `This command would give "${subject}" another disk key, which only a computer that has the config may do, so its result was not saved. Run \`rdc config edit\` there.`
-  );
-}
-
-/**
- * The last word, whatever was merged. A key of the newest settings is still there, unless the writer read it and its own
- * document holds it nowhere: only a removal that itself saw the last holder ends a key. A repository that is still there
- * has the key it had; a person's own command may give it a new one (`mine`), a late result may not.
- */
-export function assertKeysKept(
-  { read, mine, newest }: Versions,
-  merged: Json,
-  onConflict: OnConflict
-): void {
-  const [before, ended, after] = [read, mine, merged].map(keyHolders);
-  const [keysBefore, keysEnded, keysAfter] = [before, ended, after].map(
-    (holders) => new Set(holders.map(({ key }) => key))
-  );
-  for (const { subject, guid, key } of keyHolders(newest)) {
-    const own = after.filter((holder) => holder.guid === guid);
-    const isReplaced = own.length > 0 && !own.some((holder) => holder.key === key);
-    if (isReplaced && onConflict === 'refuse')
-      refuseNewKey(subject, isSame(keysOfGuid(newest, guid), keysOfGuid(read, guid)));
-    const isEndedByWriter = keysBefore.has(key) && !keysEnded.has(key);
-    if (!keysAfter.has(key) && !isEndedByWriter) refuse(subject);
-  }
-}
-
-// ---------------------------------------------------------------------------------------------------------------------
 // The whole
 
 /** The parts of the settings that say what repositories there are. */
@@ -707,7 +365,7 @@ function withParts(newest: Json, mine: Json, parts: Json): Json {
       ? parts[name]
       : undefined;
   const set = (target: Json, name: string, value: unknown): Json => {
-    const { [name]: _old, ...rest } = target;
+    const rest = omitKey(target, name);
     return value === undefined ? rest : { ...rest, [name]: value };
   };
   const state = set(objectOr(newest[STATE]), RUNTIMES, keep(RUNTIMES));

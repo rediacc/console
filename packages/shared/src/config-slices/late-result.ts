@@ -19,7 +19,7 @@ import {
   refuse,
   type Versions,
   withMine,
-} from './entries.js';
+} from './entry-view.js';
 
 const STATE = 'state';
 const NEXT_NETWORK_ID = 'networkIds';

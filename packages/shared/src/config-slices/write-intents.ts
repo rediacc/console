@@ -31,14 +31,8 @@
 import { leafPointer, leafSegments } from '../config-crypto/leaf-keys.js';
 import type { ArchivedRepository } from '../config-schema/schemas.js';
 import { type AsideFields, archivedRecordOf, archiveKeyOf, asideFieldsOf } from './archive.js';
-import {
-  canonical,
-  entriesInWords,
-  isPlainObject,
-  LateResultRefusedError,
-  mergeEntries,
-  objectOr,
-} from './entries.js';
+import { entriesInWords, mergeEntries } from './entries.js';
+import { canonical, isPlainObject, LateResultRefusedError, objectOr } from './entry-view.js';
 import { isEntryLeaf, mergeLeaf } from './late-result.js';
 import { leafPointersOf } from './resolve.js';
 

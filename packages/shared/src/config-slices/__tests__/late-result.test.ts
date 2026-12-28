@@ -3,7 +3,8 @@
  * nothing else. What an entry is has its own cases (entries.test.ts), and so has any order of answers (histories.test.ts).
  */
 import { describe, expect, it } from 'vitest';
-import { assertKeysKept, LateResultRefusedError } from '../entries.js';
+import { assertKeysKept } from '../entry-archive.js';
+import { LateResultRefusedError } from '../entry-view.js';
 import { diffSections, mergeWriteIntents, type WriteIntent } from '../write-intents.js';
 
 type Json = Record<string, unknown>;

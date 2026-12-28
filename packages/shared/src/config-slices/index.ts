@@ -20,13 +20,8 @@ export {
   withAside,
 } from './archive.js';
 export { documentFromSections, wireSections } from './document.js';
-export {
-  entriesInWords,
-  LateResultRefusedError,
-  type MergedEntries,
-  mergeEntries,
-  type Versions,
-} from './entries.js';
+export { entriesInWords, type MergedEntries, mergeEntries } from './entries.js';
+export { LateResultRefusedError, type Versions } from './entry-view.js';
 export {
   cuttableLeaves,
   leafPointersOf,

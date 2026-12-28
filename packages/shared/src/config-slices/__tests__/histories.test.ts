@@ -5,6 +5,7 @@
  * The numbers are the same on every run of the test. `HISTORIES=25000` takes longer and finds more.
  */
 import { describe, expect, it } from 'vitest';
+import { omitKey } from '../../utils/omit-key.js';
 import { boundArchive } from '../archive.js';
 import {
   diffSections,
@@ -17,7 +18,7 @@ import {
 type Doc = ReturnType<typeof JSON.parse>;
 
 const HISTORIES = Number(process.env.HISTORIES ?? 700);
-const NAMES = ['mail', 'blog', 'shop', 'wiki'];
+const NAMES = ['mail', 'blog', 'shop', 'wiki'] as const;
 const PLACES = [{ machine: 'm1' }, { machine: 'm2' }, { datastore: 'fast' }, undefined];
 
 /** Numbers that are the same on every run of the test (mulberry32). */
@@ -117,15 +118,9 @@ class Writer {
     restore: () => {
       const record = this.random.pick(archiveIn(this.doc));
       if (!record) return;
-      const {
-        name: _n,
-        tag: _t,
-        deletedAt: _d,
-        placement,
-        networkId: _i,
-        push: _p,
-        ...entry
-      } = record;
+      const { placement } = record;
+      const rest = ['name', 'tag', 'deletedAt', 'placement', 'networkId', 'push'];
+      const entry = rest.reduce((left: Doc, name) => omitKey(left, name), record);
       if (liveIn(this.doc).some((live) => live.entry.repositoryGuid === entry.repositoryGuid))
         return;
       if (!this.add(this.random.pick(NAMES), 'latest', entry, placement)) return;
@@ -173,7 +168,7 @@ class Writer {
     archive: (live) => {
       const { placement } = this.doc.repositories[live.name];
       const runtime = this.runtimes()[live.name]?.[live.tag];
-      const { secrets: _secrets, ...entry } = live.entry;
+      const entry = omitKey(live.entry as Doc, 'secrets');
       const ms = String(count % 1000).padStart(3, '0');
       const year = this.random.next() < 0.4 ? 2000 : 2026;
       this.drop(live);
@@ -419,7 +414,7 @@ describe('three runs and a person at one config', () => {
       new Writer(random, mine).steps(3);
       const { sections, leftOut } = mergeWriteIntents(read, diffSections(read, mine), read);
       // The client builds an archive record itself, and drops by age: so of those only the keys are compared.
-      const live = ({ deletedRepositories: _records, ...rest }: Doc) => rest;
+      const live = (doc: Doc) => omitKey(doc, 'deletedRepositories');
       expect(live(sections)).toEqual(live(mine));
       expect(keysIn(sections)).toEqual(keysIn(mine));
       expect(leftOut).toEqual([]);
