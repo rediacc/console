@@ -206,6 +206,18 @@ log_startup() {
 }
 
 # =============================================================================
+# Configure the account server backend (default: embedded 127.0.0.1:3000)
+# =============================================================================
+configure_account_backend() {
+    [ -n "${ACCOUNT_BACKEND:-}" ] || return 0
+    # https.conf is there only when certificates are mounted (configure_https)
+    for _conf in /etc/nginx/http.d/default.conf /etc/nginx/http.d/https.conf; do
+        [ -f "$_conf" ] || continue
+        sed -i "s|set \$account_backend \"127.0.0.1:3000\"|set \$account_backend \"${ACCOUNT_BACKEND}\"|" "$_conf"
+    done
+}
+
+# =============================================================================
 # Main
 # =============================================================================
 main() {
@@ -289,11 +301,7 @@ main() {
         fi
     fi
 
-    # Configure account server backend (default: embedded 127.0.0.1:3000)
-    if [ -n "$ACCOUNT_BACKEND" ]; then
-        sed -i "s|set \$account_backend \"127.0.0.1:3000\"|set \$account_backend \"${ACCOUNT_BACKEND}\"|" \
-            /etc/nginx/http.d/default.conf
-    fi
+    configure_account_backend
 
     # Log startup info
     log_startup

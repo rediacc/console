@@ -104,3 +104,76 @@ def test_the_mcp_address_the_portal_shows_reaches_the_account_server() -> None:
         ]
         * 2
     )
+
+
+# Both server blocks again, with the account server moved to another port by the function of the entrypoint itself.
+_OWN_INSTALL_PROBE = """
+set -e
+apk add --no-cache -q '%s' openssl curl >/dev/null
+mkdir -p /etc/nginx/certs
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj /CN=localhost \
+  -keyout /etc/nginx/certs/key.pem -out /etc/nginx/certs/cert.pem 2>/dev/null
+cp /conf/nginx.conf /etc/nginx/http.d/default.conf
+cp /conf/nginx-https.conf /etc/nginx/http.d/https.conf
+%s
+ACCOUNT_BACKEND=127.0.0.1:3100 configure_account_backend
+node -e 'require("http").createServer((q,s)=>{let n=0;q.on("data",d=>n+=d.length);q.on("end",()=>s.end("got "+n))}).listen(3100,"127.0.0.1")' &
+curl -s --retry 20 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:3100/
+nginx
+head -c %d /dev/zero > /tmp/largest
+head -c 7000000 /dev/zero > /tmp/larger
+for origin in http://localhost https://localhost; do
+  curl -sk -o /dev/null -D - "$origin/" | tr -d '\\r' | grep -iE '^(HTTP|location)' | cut -d' ' -f2
+  curl -sk --data-binary @/tmp/largest "$origin/account/api/v1/configs"; echo
+  curl -sk -o /dev/null -w '%%{http_code}\\n' --data-binary @/tmp/larger "$origin/account/api/v1/configs"
+done
+"""
+
+
+def _largest_config_push() -> int:
+    text = (ROOT / "private/account/src/dto/config.dto.ts").read_text()
+    blob = re.search(r"MAX_CONFIG_BLOB_BASE64_CHARS = (\d+) \* 1024 \* 1024;", text)
+    rest = re.search(
+        r"MAX_CONFIG_PUSH_BODY_BYTES = MAX_CONFIG_BLOB_BASE64_CHARS \+ (\d+)? ?\*? ?1024 \* 1024;",
+        text,
+    )
+    assert blob, (
+        "config.dto.ts states MAX_CONFIG_BLOB_BASE64_CHARS in another form: read it here again"
+    )
+    assert rest, (
+        "config.dto.ts states MAX_CONFIG_PUSH_BODY_BYTES in another form: read it here again"
+    )
+    return (int(blob.group(1)) + int(rest.group(1) or 1)) * 1024 * 1024
+
+
+def test_an_own_installation_opens_the_portal_and_takes_the_largest_configuration() -> None:
+    """Over HTTP and HTTPS alike: `/` leads to the portal, the largest configuration the account server takes gets through to the backend that ACCOUNT_BACKEND names, and a larger body stops at nginx."""
+    _docker_or_fail()
+    largest = _largest_config_push()
+    entrypoint = CONF.with_name("entrypoint.sh").read_text()
+    backend = re.search(
+        r"^configure_account_backend\(\) \{\n.*?^\}$", entrypoint, re.MULTILINE | re.DOTALL
+    )
+    assert backend, "entrypoint.sh has no configure_account_backend"
+    assert re.search(r"^    configure_account_backend$", entrypoint, re.MULTILINE), (
+        "main does not call it"
+    )
+    result = subprocess.run(
+        [
+            "docker",
+            "run",
+            "--rm",
+            "-v",
+            f"{CONF.parent}:/conf:ro",
+            _node_image(),
+            "sh",
+            "-c",
+            _OWN_INSTALL_PROBE % (_nginx_floor(), backend.group(0), largest),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=300,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.splitlines() == ["302", "/account/", f"got {largest}", "413"] * 2
