@@ -3450,6 +3450,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--to <machine>",
+              "descriptionKey": "commands.repo.fork.toOption",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--up",
               "descriptionKey": "commands.repo.fork.upOption",
               "mandatory": false,

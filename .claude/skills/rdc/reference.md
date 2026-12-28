@@ -1414,7 +1414,7 @@ Read a bounded window of a file in a repository to stdout (diagnostics go to std
 
 ### rdc repo fork <ref>
 
-Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. --checkpoint is not accepted in this version: the fork starts from its disk. CROSS-MACHINE FORK: fork locally first, then transfer: (1) rdc repo fork <parent-ref> --tag <name>, (2) rdc repo push <fork-ref> --to <target-machine>, (3) rdc backup restore <fork-ref> --as <fork-name> -m <target-machine> --up. WARNING: do NOT use "repo push" alone to fork, it creates a raw copy with the SAME GUID (not an independent fork). Always fork first to get a new identity. Auto-routes use the repo name, so each fork gets a unique domain automatically.
+Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. --checkpoint is not accepted in this version: the fork starts from its disk. FORK ON ANOTHER MACHINE: rdc repo fork <parent-ref> --tag <name> --to <machine> --up makes the fork, sends it, starts it there as a copy and prints its address. It is recorded as <app>-<machine>:<tag>, and all data of the app, stored passwords included, goes to that machine. "repo push" makes no fork: its copy has the SAME GUID. Auto-routes use the repo name, so each fork gets a unique domain automatically.
 
 **Options:**
 
@@ -1423,6 +1423,7 @@ Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME r
 - `--immutable`: Mark the fork read-only: it refuses to mount, keeping its image byte-stable forever (a frozen commit/base for cross-machine delta push)
 - `--read-only`: Run the fork's containers on a read-only view of its data
 - `--writable <path>`: With --read-only: a path relative to the repository mount, or volume:<name>, that containers may write into temporarily; the writes are discarded when the fork stops (repeatable)
+- `--to <machine>`: Make the fork on this machine: all data of the app goes there, stored passwords included
 - `--up`: Mount and start services after forking (fork + mount + up in one command)
 - `--no-wait`: With --up: return once containers are started; health checks continue in the background (ideal for throwaway forks)
 - `--debug`: Enable debug output
@@ -1787,7 +1788,7 @@ Show the stored machine default, the repository override (with a ref), and the e
 
 ### rdc repo push <ref>
 
-Push repository to another machine. Storage destinations are retired; use `rdc backup snapshot` for point-in-time backup. For machine-to-machine transfer, the encrypted repo image is copied with the SAME GUID, so this is a backup/migration, not a fork. To create an independent fork, use 'repo fork' first, then push. A pushed copy lands as a backup ARTIFACT: boot it on the target with 'backup restore <ref> --as <name> -m <target> --up'
+Push repository to another machine. Storage destinations are retired; use `rdc backup snapshot` for point-in-time backup. For machine-to-machine transfer, the encrypted repo image is copied with the SAME GUID, so this is a backup/migration, not a fork. For a fork on another machine use 'repo fork <ref> --tag <tag> --to <machine> --up'. A pushed copy lands as a backup ARTIFACT: 'backup restore <ref> --as <name> -m <target> --up' boots it there as an app of its own, not as a fork
 
 **Options:**
 

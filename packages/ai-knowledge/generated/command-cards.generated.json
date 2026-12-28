@@ -3613,9 +3613,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "eaad320848f9a8808b96420a5be9696a792c85fbb7f65881a0b1cc630dfa582f"
+        "sourceHash": "9ef7541006322924c63f31ec48211342b09b8dfb02c9818711bf260c2d3eafe4"
       },
-      "sourcesHash": "7c8f3d5ed6602051613399c5fabe2db8d81442f37ab6d059c80b558b8eb81a80"
+      "sourcesHash": "461cf899926764da8fee79ac7751cb3f709276aa5c6afe20ccb220e1f40c3d35"
     },
     "repo freeze": {
       "purpose": "Freezes the writes of a repository behind a 503 maintenance answer.",
@@ -4158,9 +4158,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "574196cf7d6640e402179c87d93a7db6ac6c1b547064af4db4305a380d69e044"
+        "sourceHash": "741d81d19f02728e771c1629291404d2aecc74ce9e16ce3d1495902272489328"
       },
-      "sourcesHash": "4b3a6ee67eed6983a4236c5b09888e8e306a5d15ab695efd17ace9f28837ac9d"
+      "sourcesHash": "824f890a93ed994b3b7ebe1cae905ada22759129325922bea707a3939cdaad16"
     },
     "repo push": {
       "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
@@ -4194,9 +4194,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "574196cf7d6640e402179c87d93a7db6ac6c1b547064af4db4305a380d69e044"
+        "sourceHash": "741d81d19f02728e771c1629291404d2aecc74ce9e16ce3d1495902272489328"
       },
-      "sourcesHash": "13963bdb77fa99b64d398a332e114bb27959154c4926c1d37b1c2a81e09143fd"
+      "sourcesHash": "94c54110ad8953a0537f6b3076abbe5a1bc59e04d9aa3788d847e549cc7cffaa"
     },
     "repo repair": {
       "purpose": "Runs the allowed repair functions of a repository, then checks its health again.",

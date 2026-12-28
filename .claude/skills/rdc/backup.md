@@ -39,10 +39,8 @@ The app and its databases start fresh and recover from their disk (WAL, LDF, AOF
 ### Fork to another machine
 
 ```bash
-# Fork, then push the fork to the target and deploy it there
-rdc repo fork <parent> --tag <tag>
-rdc repo push <parent>:<tag> --to <target>
-rdc backup restore <parent>:<tag>@<target> --as <parent> -m <target> --up
+# One command: makes the fork, sends it, starts it there and prints its address
+rdc repo fork <parent> --tag <tag> --to <target> --up
 ```
 
 ### Stop and start again
@@ -107,25 +105,18 @@ File transfer between local machine and remote repositories. See [sync.md](sync.
 
 | Goal | Command | Result |
 |------|---------|--------|
-| **Independent copy** on another machine | `repo fork <ref> --tag <tag>`, `repo push <ref>:<tag> --to <m>`, then `backup restore ... --up` | New GUID, new networkId, new IPs |
+| **Independent copy** on another machine | `repo fork <ref> --tag <tag> --to <m> --up` | New GUID, new networkId, new IPs, named `<ref>-<m>:<tag>` |
 | **Migrate/backup** same repo to another machine | `repo push <ref> --to <m>`, then `backup restore ... --up` | Same GUID, same identity |
 | **Move** a repo to another machine | `repo migrate <ref> --to <m>` | Same GUID, placement follows |
 | **Test copy** on same machine | `repo fork <ref> --tag <tag>` then `repo up <ref>:<tag>` | New GUID, shares encryption cred |
 
 ### Cross-machine fork (independent copy)
 
-The fork uses the name:tag model — `<parent>:<tag>` (e.g., `my-app:staging`). It's an independent repo with its own GUID and networkId. Both parent and fork can run simultaneously on different machines.
-
 ```bash
-# 1. Fork (creates new identity; runs where the parent lives, the machine is derived)
-rdc repo fork <parent> --tag <tag>
-
-# 2. Push the fork to target and deploy it there
-rdc repo push <parent>:<tag> --to <target-machine>
-rdc backup restore <parent>:<tag>@<target-machine> --as <parent> -m <target-machine> --up
+rdc repo fork <parent> --tag <tag> --to <target-machine> --up
 ```
 
-**Note**: The CLI automatically resolves the parent repo's LUKS credential for forks. This is handled internally because forks inherit the parent's encryption key.
+The parent keeps running and is not changed. The copy is named `<parent>-<target-machine>:<tag>` (for example `my-app-server2:staging`), because an app and its forks have one place in the config. It has its own GUID and networkId. The temporary fork beside the parent is removed once the target has the copy. All data of the app goes along, stored passwords included. After a break the same command goes on from where it stopped. Without `--up` the copy stays stopped. A target without a domain gives the copy no public address, and the command says so before it copies.
 
 ### Simple migration (same identity)
 ```bash

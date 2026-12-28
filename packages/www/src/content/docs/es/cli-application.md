@@ -7,7 +7,7 @@ order: 2
 language: es
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "fc12f6b9ea7c5214"
+sourceHash: "34bfed7aa92e5f84"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -2711,6 +2711,7 @@ rdc repo fork <ref> [options]
 | `--immutable` | {{t:cli.commands.repo.fork.immutableOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--read-only` | {{t:cli.commands.repo.fork.readOnlyOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--writable <path>` | {{t:cli.commands.repo.fork.writableOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--to <machine>` | {{t:cli.commands.repo.fork.toOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--up` | {{t:cli.commands.repo.fork.upOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--no-wait` | {{t:cli.commands.repo.fork.detachOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
