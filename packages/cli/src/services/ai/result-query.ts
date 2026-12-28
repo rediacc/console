@@ -383,6 +383,26 @@ export function runResultQuery(
   return answerOver(picked, input, budget);
 }
 
+/** The rows of a stored result that a query asks for, as they are, or why there are none to give. */
+export function queriedRows(
+  results: ResultScope,
+  input: Query,
+  redactor: FenceRedactor
+): { rows: Json[]; total: number } | { problem: string } {
+  const stored = results.get(input.handle);
+  if (!stored) return { problem: missingHandle(results, input.handle).text };
+  if (stored.json === undefined) return { problem: `${input.handle} is a text and has no fields.` };
+  const picked = pickedOf(redactedJson(stored.json, redactor), input);
+  if (typeof picked === 'string') return { problem: picked };
+  const unknown = unknownFields(picked.list, input);
+  if (unknown.names.length > 0) return { problem: unknown.text };
+  const rows = picked.list.filter((row) => (input.where ?? []).every((c) => matches(row, c)));
+  return {
+    rows: sortRows(rows, input.sort).slice(0, input.limit ?? TABLE_PAGE_ROWS),
+    total: rows.length,
+  };
+}
+
 /** The list a query asks about. A result that is one record is its own only row, for a query of the whole or of fields. */
 function pickedOf(json: Json, input: Query): { list: Json[]; label: string } | string {
   const picked = listOf(json, input.path);

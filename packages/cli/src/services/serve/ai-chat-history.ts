@@ -45,6 +45,7 @@ import {
   suggestedReplyNote,
   userRunNote,
 } from '../ai/context-trim.js';
+import { askedCard } from '../ai/present-table.js';
 import { recheckedSuggestions } from '../ai/suggest.js';
 import type { FenceRedactor } from '../ai/untrusted.js';
 import {
@@ -243,7 +244,10 @@ function oneStepMessages(
       type: 'tool-call',
       toolCallId: call.toolCallId,
       toolName: call.toolName,
-      input: maskedStepInput(call.toolName, call.input ?? {}),
+      input: maskedStepInput(
+        call.toolName,
+        call.toolName === AI_PRESENT_TOOL ? askedCard(call.input ?? {}) : (call.input ?? {})
+      ),
     });
   }
   if (content.length === 0) return [];

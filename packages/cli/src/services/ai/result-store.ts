@@ -18,6 +18,8 @@ export interface StoredResult {
   handle: string;
   /** The registry tool that produced it, e.g. "repo_list". */
   tool: string;
+  /** The model's id of the call, by which the page knows its card. */
+  toolCallId?: string | undefined;
   /** The model's input of the call, as given. */
   input: Record<string, unknown>;
   status: 'ok' | 'warnings' | 'failed';

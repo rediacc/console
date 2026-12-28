@@ -2865,6 +2865,34 @@ describe('the approval token, end to end', () => {
     await vi.waitFor(() => expect(usagePosted).toHaveLength(2));
   });
 
+  it('fills a table from the result of the turn, and names the run whose card it belongs to', async () => {
+    let handle = '';
+    const model = new MockLanguageModelV4({
+      doStream: (options) => {
+        handle = /handle: (r\d+)/.exec(JSON.stringify(options.prompt))?.[1] ?? '';
+        const card = { type: 'table', columns: ['Machine'], fields: ['name'], result: handle };
+        return Promise.resolve(
+          handle ? toolCallStep('present', { card }) : toolCallStep('machine_list', {})
+        );
+      },
+    });
+    const { hono } = flow(OPEN, { chat: { createModel: () => model } });
+    const events = await turnEvents(hono);
+    expect(handle).not.toBe('');
+    const ran = events.find((e) => e.type === 'tool_call' && e.name === 'machine_list');
+    const shown = events.find((e) => e.type === 'present');
+    expect(shown).toMatchObject({
+      card: {
+        ...{ type: 'table', columns: ['Machine'] },
+        run: { toolCallId: (ran as { toolCallId: string }).toolCallId, handle, filled: true },
+      },
+    });
+    const { rows } = (shown as unknown as { card: { rows: string[][] } }).card;
+    expect(rows.flat()).toEqual(Object.keys(fleetConfig(OPEN).resources?.machines ?? {}));
+    // The model reads that its table is shown, and not its cells.
+    expect(JSON.stringify(model.doStreamCalls.at(-1)?.prompt)).not.toContain('"filled"');
+  });
+
   it('reports the turn usage once, after the turn, naming the profile and each model call', async () => {
     // A read of the live state, which fails here for a reason no error code names, so the classifier is asked.
     toolOf = { name: 'repo_status', input: { ref: 'shop:trial' } };

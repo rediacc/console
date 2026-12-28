@@ -18,6 +18,7 @@ import { nameIdsOfInput } from '../../utils/ids-as-names.js';
 import { chatDescriptionOf, chatSchemaOf } from '../ai/config-answer.js';
 import { buildFormTool } from '../ai/form-tool.js';
 import type { AiConversationFacts } from '../ai/guards/pipeline.js';
+import { presentTool } from '../ai/present-table.js';
 import { ProviderProfileError } from '../ai/provider.js';
 import {
   chatResultStore,
@@ -36,6 +37,7 @@ import {
   requestOf,
   runAiTool,
 } from '../ai/tools.js';
+import { PRESENT_TOOL } from '../ai/ui-tools.js';
 import type { RequestProof } from '../core/request-context.js';
 import type { ForensicsTicket } from '../forensics/client.js';
 import { JOB_ATTACH_WINDOW_MS } from '../jobs/attach.js';
@@ -517,7 +519,12 @@ export function chatTools(host: ChatToolHost): ToolSet {
   const results = host.results ?? chatResultsOf(host.session, host.conversationId);
   const turnHost = { ...host, results };
   const { redactor } = host.session;
-  const tools: ToolSet = { ...resultQueryTool(results, redactor), ...searchTool(redactor) };
+  const tools: ToolSet = {
+    ...resultQueryTool(results, redactor),
+    ...searchTool(redactor),
+    // The loop's own one knows no results (ui-tools.ts).
+    [PRESENT_TOOL]: presentTool({ results, redactor }),
+  };
   const reads = new Set<string>();
   for (const entry of listProxyTools()) {
     if (!scopeAdmitsTool(host.session.handle.scope, entry)) continue;

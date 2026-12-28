@@ -258,6 +258,7 @@ function fromConfig(
   const known = configAnswer(call.command, ctx.config);
   if (known === null) return null;
   const shaped = shapeOutput(known, {
+    toolCallId: call.toolCallId,
     tool: spec.name,
     input,
     status: 'ok',
@@ -332,6 +333,7 @@ function settledAnswer(
   const status = runStatusOf(outcome);
   const printed = printedOutput(outcome, status);
   const shaped = shapeOutput(printed, {
+    toolCallId: call.toolCallId,
     tool: spec.name,
     input,
     status,

@@ -41,11 +41,12 @@ import {
 } from '@rediacc/shared/ai/question';
 import { AI_PLAN_TOOL, AI_PRESENT_TOOL, AI_SUGGEST_TOOL } from '@rediacc/shared/ai/suggestion';
 import { getCommand } from '@rediacc/shared/cli-contract';
-import { type AiEvent, AiPresentCardSchema } from '@rediacc/shared/cli-contract/wire';
+import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { type StopCondition, type ToolSet, tool } from 'ai';
 import { z } from 'zod';
 import { formAsksOf } from './form-blueprints.js';
 import { type EmptiedField, isFormShown, type KeptValues, withKept } from './form-tool.js';
+import { cardOfOutput, presentTool } from './present-table.js';
 import {
   SUGGEST_DESCRIPTION,
   SuggestInputSchema,
@@ -106,7 +107,11 @@ export const stopAfterCard: StopCondition<ToolSet> = ({ steps }) => {
   const last = steps.at(-1);
   if (!last || !/[.!?。！？।؟]["')\]*_]*$/u.test(last.text.trim())) return false;
   const { toolCalls, toolResults } = last;
+  const isShown = toolResults.every(
+    ({ output }) => (output as { shown?: boolean } | undefined)?.shown !== false
+  );
   return (
+    isShown &&
     toolCalls.some(({ toolName }) => toolName === PRESENT_TOOL) &&
     toolCalls.every(({ toolName }) => SHOWS_ONLY.has(toolName)) &&
     toolResults.length === toolCalls.length &&
@@ -120,8 +125,6 @@ const PlanInputSchema = z.strictObject({
     .min(1)
     .max(30),
 });
-
-const PresentInputSchema = z.strictObject({ card: AiPresentCardSchema });
 
 const AskedOptionSchema = z.strictObject({
   label: z.string().trim().min(1).max(AI_QUESTION_LABEL_MAX),
@@ -173,12 +176,7 @@ export function uiTools(budget: SuggestionBudget = new SuggestionBudget()): Tool
       inputSchema: PlanInputSchema,
       execute: () => Promise.resolve(SHOWN),
     }),
-    [PRESENT_TOOL]: tool({
-      description:
-        'Shows the user a structured answer: a table, a status line, or choice chips to pick from. Runs nothing.',
-      inputSchema: PresentInputSchema,
-      execute: () => Promise.resolve(SHOWN),
-    }),
+    [PRESENT_TOOL]: presentTool(),
     [SUGGEST_TOOL]: tool({
       description: SUGGEST_DESCRIPTION,
       inputSchema: SuggestInputSchema,
@@ -276,6 +274,7 @@ function cardEventOf(
     toolCallId: string;
     toolName: string;
     input: unknown;
+    output?: unknown;
   },
   originals: ReadonlySet<string>
 ): AiEvent | null {
@@ -286,10 +285,8 @@ function cardEventOf(
       : null;
   }
   if (part.toolName === PRESENT_TOOL) {
-    const parsed = PresentInputSchema.safeParse(part.input);
-    return parsed.success
-      ? { type: 'present', toolCallId: part.toolCallId, card: parsed.data.card }
-      : null;
+    const card = cardOfOutput(part.input, part.output);
+    return card ? { type: 'present', toolCallId: part.toolCallId, card } : null;
   }
   if (part.toolName === ASK_USER_TOOL) {
     const questions = questionsOf(part.input, originals);

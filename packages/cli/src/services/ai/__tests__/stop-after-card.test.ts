@@ -23,6 +23,12 @@ describe('a step with words and a card', () => {
     expect(stops(step('', ['machine_list']), step(text, tools))).toBe(true);
   });
 
+  it('goes on after a card that was not shown, so that the model asks for it anew', () => {
+    const refused = step('Two machines.', [PRESENT_TOOL]);
+    Object.assign(refused.toolResults[0] ?? {}, { output: { shown: false, problem: 'No field.' } });
+    expect(stops(refused)).toBe(false);
+  });
+
   it.each<[string, StepResult<ToolSet>[]]>([
     ['that says nothing yet', [step('', [PRESENT_TOOL])]],
     ['whose words lead on', [step('Now the backups:', [PRESENT_TOOL])]],

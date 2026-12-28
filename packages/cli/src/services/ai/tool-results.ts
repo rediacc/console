@@ -120,6 +120,7 @@ export function shapeOutput(
   printed: string,
   call: {
     tool: string;
+    toolCallId?: string | undefined;
     input: Record<string, unknown>;
     status: 'ok' | 'warnings' | 'failed';
     redactor: FenceRedactor;
@@ -136,6 +137,7 @@ export function shapeOutput(
   const redacted = call.redactor.redactWithSpans(modelText);
   const stored = call.results?.put({
     tool: call.tool,
+    toolCallId: call.toolCallId,
     input: call.input,
     status: call.status,
     raw: redacted.text,
