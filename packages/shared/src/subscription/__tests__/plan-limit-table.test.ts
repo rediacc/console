@@ -212,7 +212,8 @@ describe('the stale per-plan machine constant is gone', () => {
     // Control: the walk read the tree, so an empty hit list is a real answer, not a missed root.
     expect(scanned).toBeGreaterThan(100);
     expect(hits).toEqual([]);
-  });
+    // It reads every source file: 1 s alone, over 5 s beside a full check run.
+  }, 60_000);
 
   it('control: the search finds a planted reference', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'plan-limit-plant-'));
