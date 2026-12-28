@@ -261,8 +261,15 @@ export function formAnswerRecord(
   });
 }
 
-/** How one form command ended. */
-export const AI_FORM_OUTCOMES = ['ok', 'warnings', 'failed', 'not_run', 'refused'] as const;
+/** How one form command ended; `running` when its job went on after the answer. */
+export const AI_FORM_OUTCOMES = [
+  'ok',
+  'warnings',
+  'failed',
+  'not_run',
+  'refused',
+  'running',
+] as const;
 
 type AiFormOutcome = (typeof AI_FORM_OUTCOMES)[number];
 

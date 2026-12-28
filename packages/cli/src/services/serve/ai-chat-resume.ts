@@ -247,6 +247,8 @@ function runOf(result: AiToolResult): AiFormCommandRun {
         ...(result.errorCode ? { why: result.errorCode } : {}),
         output: result.output,
       };
+    case 'running':
+      return { outcome: 'running', why: result.note, output: result.output };
     default:
       return { outcome: 'refused', why: result.reason };
   }
@@ -405,6 +407,7 @@ function runOne(
 function stoppedBy(planned: PlannedCommand, { outcome }: AiFormCommandRun): string {
   const { pathKey } = planned.masked ?? planned.shown ?? {};
   const name = pathKey ? `"rdc ${pathKey}"` : 'the command';
+  if (outcome === 'running') return `not run, since ${name} before it still runs`;
   return `not run, since ${name} before it did not ${outcome === 'failed' ? 'succeed' : 'run'}`;
 }
 

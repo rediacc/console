@@ -100,6 +100,20 @@ export type AiToolResult =
       unasked?: true;
     }
   | {
+      /** The command handed its job over: it goes on, and how it ends is not known. */
+      status: 'running';
+      job: { id?: string; machine?: string };
+      /** What the model has to know about it, outside the fence. */
+      note: string;
+      /** What it printed so far, fenced. */
+      output: Fenced;
+      raw?: string;
+      redactions?: RedactionSpan[];
+      /** The run index id, by which the page follows the run to its end; for the page only. */
+      runId?: string;
+      unasked?: true;
+    }
+  | {
       /** `decide()` refused it, or `prepareCommand` did (`COMMAND_REJECTED`); nothing ran. */
       status: 'refused';
       code: string;

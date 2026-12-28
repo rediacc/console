@@ -79,6 +79,8 @@ export interface RanCommand {
   ok?: boolean;
   /** It exited non-zero only because its result reports warnings. */
   warnings?: boolean;
+  /** Its job still ran when the reply ended. */
+  running?: boolean;
   rows?: number;
   /** The bounded first lines of its result (tool-results.ts `runSummaryOf`), when kept. */
   summary?: string;
@@ -119,6 +121,7 @@ function oneLineOf(commandLine: string): string {
  */
 export function runRecordOf(runs: readonly RanCommand[], redactor: FenceRedactor): string {
   const outcomeOf = (run: RanCommand): string => {
+    if (run.running) return 'started, its job was still running when that reply ended';
     if (run.warnings) return 'finished with warnings';
     if (run.ok === undefined) return 'ran';
     return run.ok ? 'succeeded' : 'failed';
@@ -146,6 +149,26 @@ function keptOutputLine(output: string): string {
     : 'its output as kept follows as data.';
 }
 
+/** What stands for a call that has no result to quote; undefined for one that ended. */
+function withoutResult(call: AiReplyCall): string | undefined {
+  const tool = call.toolName;
+  const reason = call.reason ? `: ${oneLineOf(call.reason)}` : '';
+  switch (call.outcome) {
+    case undefined:
+      return `[No result: the turn ended before ${tool} answered, so it may not have finished]`;
+    case 'held':
+      return `[${tool} was held for the user's approval and has not run]`;
+    case 'rejected':
+      return `[The user declined ${tool} at its approval, so it did not run]`;
+    case 'refused':
+      return `[${tool} was refused before it ran${reason}]`;
+    case 'running':
+      return `[${tool} had started and still ran when that reply ended, so how it ended is not known here${reason}]`;
+    default:
+      return undefined;
+  }
+}
+
 /**
  * What an earlier reply's tool call answered, as the next turn's history carries it (operator
  * reports 2026-12-02): how it ended, that it really ran, and the head of the output view the model
@@ -161,20 +184,8 @@ export function stepResultText(
   summary?: string
 ): string {
   const tool = call.toolName;
-  switch (call.outcome) {
-    case undefined:
-      return `[No result: the turn ended before ${tool} answered, so it may not have finished]`;
-    case 'held':
-      return `[${tool} was held for the user's approval and has not run]`;
-    case 'rejected':
-      return `[The user declined ${tool} at its approval, so it did not run]`;
-    case 'refused': {
-      const reason = call.reason ? `: ${oneLineOf(call.reason)}` : '';
-      return `[${tool} was refused before it ran${reason}]`;
-    }
-    default:
-      break;
-  }
+  const without = withoutResult(call);
+  if (without !== undefined) return without;
   const said = [
     call.outcome,
     call.exitCode === undefined ? undefined : `exit ${call.exitCode}`,

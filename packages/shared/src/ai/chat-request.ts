@@ -31,6 +31,8 @@ export const AI_CHAT_RUN_FIELDS = {
   ok: z.boolean().optional(),
   /** The run exited non-zero only because its result reports warnings. */
   warnings: z.boolean().optional(),
+  /** Its job still ran when the turn answered, so no outcome is known. */
+  running: z.boolean().optional(),
   rows: z.number().int().nonnegative().optional(),
   /** The bounded first lines of its result, from the turn it streamed or the stored reply. */
   summary: z.string().min(1).max(AI_RUN_SUMMARY_MAX).optional(),

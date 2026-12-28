@@ -184,6 +184,28 @@ describe('runFormResume', () => {
     expect(revoked).toEqual(EXIT_REVOKES);
   });
 
+  it('does not go on past a command whose job still runs, and calls it neither done nor failed', async () => {
+    let runs = 0;
+    const { host, events } = setup(() => {
+      runs += 1;
+      return Promise.resolve({
+        status: 'running',
+        job: { id: 'job-7' },
+        note: 'still runs as job job-7',
+        output: '' as Fenced,
+      } satisfies AiToolResult);
+    });
+    const messages = await runFormResume(
+      { toolCallId: 'call-1', tool: AI_ASK_FORM_TOOL, input: {} },
+      host
+    );
+    expect(runs).toBe(1);
+    const read = JSON.stringify(messages);
+    expect(read).toMatch(/"outcome":"running","why":"still runs as job job-7"/);
+    expect(read).toMatch(/"outcome":"not_run","why":"[^}]*before it still runs"/);
+    expect(events).toContainEqual(expect.objectContaining({ ok: false, running: true }));
+  });
+
   it('runs a form once: a second resume runs nothing and says so', async () => {
     let runs = 0;
     const { host } = setup((spec, input, call, options) => {

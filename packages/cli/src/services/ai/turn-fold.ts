@@ -419,8 +419,8 @@ export class TurnFold {
     if (!approval) {
       const event = toolResultEventOf({ toolCallId, output: part.output });
       this.input.emit(event);
-      // A warnings-only result ran to its end and reports findings: no failure to offer a report for.
-      if (event.type === 'tool_result' && !event.ok && !event.warnings) {
+      // A warnings-only result ran to its end and reports findings, and a run that goes on has no end yet: no failure to offer a report for.
+      if (event.type === 'tool_result' && !event.ok && !event.warnings && !event.running) {
         this.offerFor(toolCallId, part.output);
       }
       return;

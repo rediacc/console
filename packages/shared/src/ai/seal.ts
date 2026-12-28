@@ -111,6 +111,8 @@ const AiRunRefSchema = z.strictObject({
   ok: z.boolean().optional(),
   /** The command exited non-zero only because its result reports warnings. */
   warnings: z.boolean().optional(),
+  /** Its job still ran when the turn answered: the run index knows how it ended. */
+  running: z.boolean().optional(),
   /** The row count of its result view, when it had one. */
   rows: z.number().int().nonnegative().optional(),
   /**

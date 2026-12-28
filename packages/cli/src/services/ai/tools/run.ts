@@ -278,6 +278,78 @@ function keptText(
   return kept;
 }
 
+/** What the model is told about a command whose job goes on after its answer. */
+function runningNote(job: { id?: string; machine?: string }): string {
+  const named = job.id ? ` as job ${job.id}` : '';
+  const where = job.machine ? ` on ${job.machine}` : '';
+  return `The command has started and still runs${named}${where}. It has NOT ended and how it ends is not known: say that it is still running, never that something is done, set up or ready. job_wait with that job id tells how it ended.`;
+}
+
+/** The answer of a command that handed its job over: neither a success nor a failure. */
+function stillRunning(
+  ctx: AiToolContext,
+  call: GuardCall,
+  outcome: DispatchOutcome,
+  mark: { unasked?: true }
+): AiToolResult {
+  const machine = outcome.machineName ?? call.target.machine;
+  const job = {
+    ...(outcome.result.jobId ? { id: outcome.result.jobId } : {}),
+    ...(machine ? { machine } : {}),
+  };
+  const { output, raw, redactions } = shapeOutput(printedOf(outcome) ?? '', {
+    tool: call.entry.pathKey,
+    input: {},
+    status: 'ok',
+    redactor: ctx.redactor,
+  });
+  return shapeGuardResult(call, {
+    status: 'running',
+    job,
+    note: runningNote(job),
+    output,
+    ...(raw === undefined ? {} : { raw }),
+    ...(redactions ? { redactions } : {}),
+    ...mark,
+  });
+}
+
+/** The answer of a command that ended: how, what it printed, and the text the store kept of it. */
+function settledAnswer(
+  ctx: AiToolContext,
+  run: {
+    spec: AiToolSpec;
+    input: Record<string, unknown>;
+    call: GuardCall;
+    mark: { unasked?: true };
+    keep: (raw: string | undefined) => void;
+  },
+  ran: DispatchOutcome
+): AiToolResult {
+  const { spec, input, call, mark, keep } = run;
+  const outcome = pieceOf(call.entry.pathKey, call.command.params, ran, ctx.redactor);
+  const { result } = outcome;
+  const status = runStatusOf(outcome);
+  const printed = printedOutput(outcome, status);
+  const shaped = shapeOutput(printed, {
+    tool: spec.name,
+    input,
+    status,
+    redactor: ctx.redactor,
+    ...envelopeFor(call, status, result),
+    ...(ctx.results ? { results: ctx.results } : {}),
+  });
+  keep(keptText(ctx, call, shaped));
+  return shapeGuardResult(call, {
+    status,
+    exitCode: result.exitCode,
+    ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+    ...noteBeside(printed, call, ctx.config),
+    ...mark,
+    ...shaped,
+  });
+}
+
 /** Run one tool call through the executor's path. */
 export async function runAiTool(
   ctx: AiToolContext,
@@ -324,27 +396,9 @@ export async function runAiTool(
       ...(call.abortSignal ? { abortSignal: call.abortSignal } : {}),
       stored,
     });
-    const outcome = pieceOf(entry.pathKey, command.params, ran, ctx.redactor);
-    const { result } = outcome;
-    const status = runStatusOf(outcome);
-    const printed = printedOutput(outcome, status);
-    const shaped = shapeOutput(printed, {
-      tool: spec.name,
-      input,
-      status,
-      redactor: ctx.redactor,
-      ...envelopeFor(decided.call, status, result),
-      ...(ctx.results ? { results: ctx.results } : {}),
-    });
-    settleStored(keptText(ctx, decided.call, shaped));
-    return shapeGuardResult(decided.call, {
-      status,
-      exitCode: result.exitCode,
-      ...(result.errorCode ? { errorCode: result.errorCode } : {}),
-      ...noteBeside(printed, decided.call, ctx.config),
-      ...mark,
-      ...shaped,
-    });
+    // The run's row keeps its own output once the job is over, so nothing is stored for it here.
+    if (ran.result.state === 'running') return stillRunning(ctx, decided.call, ran, mark);
+    return settledAnswer(ctx, { spec, input, call: decided.call, mark, keep: settleStored }, ran);
   } finally {
     // A call that threw (a handed-back job, a refused change) made no entry: the run ends on its fallback.
     settleStored(undefined);

@@ -188,8 +188,7 @@ class ReplyFold {
     else if (event.type === 'finish') this.finishReason = event.reason;
     else if (event.type === 'tool_call') {
       this.called(event.toolCallId, event.name, event.commandLine);
-    } else if (event.type === 'tool_result')
-      this.answered(event.toolCallId, event.ok, event.output, event.warnings === true);
+    } else if (event.type === 'tool_result') this.answered(event);
     else if (event.type === 'approval_required') this.held.add(true);
     else if (event.type === 'present' && event.toolCallId === UNVERIFIED_CARD_ID) {
       this.unverified.add(true);
@@ -228,14 +227,16 @@ class ReplyFold {
     });
   }
 
-  private answered(toolCallId: string, ok: boolean, output: unknown, warnings: boolean): void {
+  private answered(event: Extract<AiEvent, { type: 'tool_result' }>): void {
+    const { toolCallId, ok, output, warnings, running } = event;
     const run = this.runs.get(toolCallId);
     if (!run) return;
     const rows = rowsOf(output);
     const summary = summaryOf(output);
     this.runs.set(toolCallId, {
       ...run,
-      ok,
+      // How a run that goes on ends is the run index's to say.
+      ...(running ? { running: true } : { ok }),
       ...(warnings ? { warnings: true } : {}),
       ...(rows === undefined ? {} : { rows }),
       ...(summary === undefined ? {} : { summary }),

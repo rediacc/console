@@ -170,6 +170,7 @@ export function createdRefOf(call: Pick<GuardCall, 'entry' | 'command'>): string
 function replayReason(result: AiToolResult): string {
   const said =
     'This exact call already ran in this turn, so it was not run again, and calling it once more gives this same answer.';
+  if (result.status === 'running') return `${said} ${result.note}`;
   if (!('exitCode' in result)) return said;
   const next =
     result.status === 'failed'
@@ -198,10 +199,13 @@ function repeatCheck(call: GuardCall): GuardStop | null {
 }
 
 function repeatShape(call: GuardCall, result: AiToolResult): AiToolResult {
-  if (!changesState(call) || !('exitCode' in result)) return result;
+  const isRunning = result.status === 'running';
+  if (!changesState(call) || !(isRunning || 'exitCode' in result)) return result;
   const ledger = turnLedgerOf(call);
   if (!ledger) return result;
   ledger.outcomes.set(argvHashOf(call.command), result);
+  // It made nothing yet that a later call could count on.
+  if (isRunning) return result;
   const repo = repoOf(call);
   if (result.status === 'failed') {
     if (repo !== null) ledger.failedRepos.add(repo);

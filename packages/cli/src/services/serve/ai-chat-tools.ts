@@ -36,9 +36,9 @@ import {
   requestOf,
   runAiTool,
 } from '../ai/tools.js';
-import { fenceUntrusted } from '../ai/untrusted.js';
 import type { RequestProof } from '../core/request-context.js';
 import type { ForensicsTicket } from '../forensics/client.js';
+import { JOB_ATTACH_WINDOW_MS } from '../jobs/attach.js';
 import { secretSpellings } from '../redact/spellings.js';
 import {
   type AgentGrantHandle,
@@ -54,6 +54,7 @@ import {
 import { type BusyCounter } from './busy.js';
 import { archiveRefusal } from './chat-archive.js';
 import { readUntilOver } from './chat-job-wait.js';
+import type { DispatchOutcome } from './command-dispatch.js';
 import type { ServeDeps } from './deps.js';
 import { type IntentAcks, intentFlusher } from './intent-flush.js';
 import { type DispatchCall, dispatcher, HandedBack } from './mcp-call-dispatch.js';
@@ -144,7 +145,7 @@ export interface StartedJob {
  * aborted, every job the still-running command announces is cancelled on arrival.
  */
 class ToolCallJobs {
-  private readonly jobs: StartedJob[] = [];
+  private readonly jobs: (StartedJob & { startedAt: number })[] = [];
   /** Empty while the call runs, then `aborted` or `settled`, whichever came first. */
   private readonly phase = new Set<'aborted' | 'settled'>();
 
@@ -156,7 +157,9 @@ class ToolCallJobs {
     const abort = () => {
       if (this.phase.size > 0) return;
       this.phase.add('aborted');
-      for (const job of this.jobs) this.cancel(job);
+      // A job past the attach window is the user's to follow: a closed tab ends no setup that has run for a minute.
+      const since = Date.now() - JOB_ATTACH_WINDOW_MS;
+      for (const job of this.jobs) if (job.startedAt > since) this.cancel(job);
     };
     if (signal.aborted) abort();
     else signal.addEventListener('abort', abort, { once: true });
@@ -165,7 +168,7 @@ class ToolCallJobs {
   started(jobId: string, machine: string | undefined): void {
     if (this.phase.has('settled') || !machine) return;
     const job = { jobId, machine };
-    this.jobs.push(job);
+    this.jobs.push({ ...job, startedAt: Date.now() });
     if (this.phase.has('aborted')) this.cancel(job);
   }
 
@@ -396,6 +399,18 @@ function dispatchOptionsOf(
   };
 }
 
+/** The outcome of a call whose job goes on past the window: the job, and no end. */
+function goingOn(error: unknown): DispatchOutcome {
+  if (!(error instanceof HandedBack)) throw error;
+  const { jobId, machine } = error;
+  return {
+    result: { success: true, exitCode: 0, durationMs: TOOL_WINDOW_MS, state: 'running', jobId },
+    stdout: '',
+    stderr: '',
+    ...(machine ? { machineName: machine } : {}),
+  };
+}
+
 /** One model-requested call: the grant's globs, then `runAiTool` (prepare, decide, dispatch with audit). */
 async function runChatTool(
   host: ChatToolHost,
@@ -425,18 +440,19 @@ async function runChatTool(
       handle,
       requestId: toolRequestId(host.conversationId, call.toolCallId),
       windowMs: TOOL_WINDOW_MS,
+      attachWhole: true,
       ...dispatchOptionsOf(host),
       onJobStarted: (jobId, machine) => jobs.started(jobId, machine),
     },
     request
   );
   try {
-    return await runAiTool(
+    const result = await runAiTool(
       {
         ...unrunnable(host),
         run: (run) => {
           const prepared = proof ? { ...run.prepared, proof } : run.prepared;
-          const read = () => dispatch({ ...run, prepared });
+          const read = () => dispatch({ ...run, prepared }).catch(goingOn);
           const { abortSignal: signal } = call;
           return untilAborted(
             readUntilOver(read, {
@@ -452,17 +468,8 @@ async function runChatTool(
       input,
       call
     );
-  } catch (error) {
-    if (!(error instanceof HandedBack)) throw error;
-    const where = error.machine ? ` on ${error.machine}` : '';
-    return {
-      status: 'ok',
-      exitCode: 0,
-      output: fenceUntrusted(
-        `The command started job ${error.jobId}${where} and keeps running; follow it with the job tools.`,
-        host.session.redactor
-      ).text,
-    };
+    if (result.status !== 'running') return result;
+    return { ...result, runId: toolRequestId(host.conversationId, call.toolCallId) };
   } finally {
     jobs.settled();
   }

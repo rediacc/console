@@ -347,12 +347,16 @@ function assistantContentOf(
     .join('\n\n');
 }
 
+const RAN_OUTCOMES: ReadonlySet<AiReplyCall['outcome']> = new Set([
+  'ok',
+  'warnings',
+  'failed',
+  'running',
+]);
+
 /** Whether a step's call ran a contract command (refused, held and declined calls never ran). */
 function ranCommandCall(call: AiReplyCall): boolean {
-  return (
-    (call.outcome === 'ok' || call.outcome === 'warnings' || call.outcome === 'failed') &&
-    pathKeyOfTool(call.toolName) !== undefined
-  );
+  return RAN_OUTCOMES.has(call.outcome) && pathKeyOfTool(call.toolName) !== undefined;
 }
 
 /** Whether the history already holds a command result: an earlier reply that ran a command. */

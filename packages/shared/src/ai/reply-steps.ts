@@ -36,8 +36,8 @@ const OUTPUT_MIN_KEPT_BYTES = 512;
 
 /**
  * How one call of a step ended: it ran (`ok`, `warnings`, `failed`), the executor refused it
- * before it ran, it waits on the user's approval (`held`), or the user declined that approval
- * (`rejected`). Absent: the turn ended before the call answered.
+ * before it ran, it waits on the user's approval (`held`), the user declined that approval
+ * (`rejected`), or its job still ran when the call answered (`running`). Absent: the turn ended before the call answered.
  */
 export const AI_REPLY_CALL_OUTCOMES = [
   'ok',
@@ -46,6 +46,7 @@ export const AI_REPLY_CALL_OUTCOMES = [
   'refused',
   'held',
   'rejected',
+  'running',
 ] as const;
 
 /**
@@ -292,7 +293,8 @@ function withNewCall(steps: readonly AiReplyStep[], call: AiReplyCall): AiReplyS
 function resultFacts(event: Extract<AiEvent, { type: 'tool_result' }>): Partial<AiReplyCall> {
   const output = plainRecord(event.output);
   const refused = output.status === 'refused';
-  const reason = refused ? refusalOf(output) : undefined;
+  // A run that goes on keeps the executor's note, which names its job for a later turn.
+  const reason = refused ? refusalOf(output) : event.running && refusalOf({ reason: output.note });
   const exitCode = integerOf(output.exitCode);
   const rows = integerOf(output.rows);
   return {
@@ -306,8 +308,13 @@ function resultFacts(event: Extract<AiEvent, { type: 'tool_result' }>): Partial<
   };
 }
 
-/** How a run that was not refused ended. */
-function outcomeOf(event: { ok: boolean; warnings?: boolean }): AiReplyCall['outcome'] {
+/** How a run that was not refused ended, or that it goes on. */
+function outcomeOf(event: {
+  ok: boolean;
+  warnings?: boolean;
+  running?: boolean;
+}): AiReplyCall['outcome'] {
+  if (event.running === true) return 'running';
   if (event.ok) return 'ok';
   return event.warnings === true ? 'warnings' : 'failed';
 }

@@ -15,7 +15,13 @@ import type { SessionPrincipal } from '../../serve/sessions.js';
 import { buildEnvelope, envelopeText } from '../guards/envelope.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { modelOutputOf } from '../tool-results.js';
-import { type AiToolContext, type AiToolGate, type AiToolRun, runAiTool } from '../tools.js';
+import {
+  type AiToolContext,
+  type AiToolGate,
+  type AiToolRun,
+  runAiTool,
+  toolResultEventOf,
+} from '../tools.js';
 
 const OWNER: SessionPrincipal = {
   orgId: 'org-1',
@@ -116,6 +122,46 @@ describe('the result envelope', () => {
       wayBack: null,
     });
     expect(envelopeText(env)).toContain('"exitCode": 0');
+  });
+
+  // Every command that runs as a job answers this way once its job outlives the watch, or when it was asked for in the background.
+  it.each([
+    ['repo_up', { ref: 'shop:trial' }],
+    ['repo_down', { ref: 'shop:trial' }],
+    ['machine_setup', { name: 'm1' }],
+  ])(
+    '%s: a job that goes on is told as running with its id, never as ended',
+    async (tool, input) => {
+      const { ctx } = silent();
+      ctx.run = () =>
+        Promise.resolve({
+          result: { success: true, exitCode: 0, durationMs: 1, state: 'running', jobId: 'job-7' },
+          stdout: '',
+          stderr: '',
+          machineName: 'm1',
+        });
+      const result = await runAiTool(ctx, spec(tool), { ...input }, nextCall());
+      expect(result).toMatchObject({ status: 'running', job: { id: 'job-7', machine: 'm1' } });
+      const read = JSON.stringify(modelOutputOf(result));
+      expect(read).toContain('still runs as job job-7 on m1');
+      expect(read).toContain('It has NOT ended');
+      expect(read).not.toMatch(/ended ok|exitCode|"status":"ok"/);
+      expect(toolResultEventOf({ toolCallId: 'c', output: result })).toMatchObject({
+        ok: false,
+        running: true,
+      });
+      // Asked for once more in the same turn, it is not started a second time.
+      const again = await runAiTool(ctx, spec(tool), { ...input }, nextCall());
+      expect(again).toMatchObject({ status: 'refused', reason: expect.stringContaining('job-7') });
+    }
+  );
+
+  it('gives the envelope to the model alone: the page hears that nothing was printed', async () => {
+    const { ctx } = silent();
+    const result = await runAiTool(ctx, spec('repo_up'), { ref: 'shop:trial' }, nextCall());
+    expect(modelText(result)).toContain('printed nothing');
+    expect(result).toMatchObject({ status: 'ok', raw: '' });
+    expect(result).not.toHaveProperty('summary');
   });
 
   for (const [tool, input] of [

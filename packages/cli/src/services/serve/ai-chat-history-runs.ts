@@ -26,11 +26,12 @@ export function pathKeyOfRun(run: ChatRun): string | undefined {
 /** The line, outcome, rows and summary a page-sent run carries, each only when present. */
 export function outcomeFieldsOf(
   run: ChatRun
-): Pick<RanCommand, 'commandLine' | 'ok' | 'warnings' | 'rows' | 'summary'> {
+): Pick<RanCommand, 'commandLine' | 'ok' | 'warnings' | 'running' | 'rows' | 'summary'> {
   return {
     ...(run.commandLine ? { commandLine: run.commandLine } : {}),
     ...(run.ok === undefined ? {} : { ok: run.ok }),
     ...(run.warnings ? { warnings: true } : {}),
+    ...(run.running ? { running: true } : {}),
     ...(run.rows === undefined ? {} : { rows: run.rows }),
     ...(run.summary ? { summary: run.summary } : {}),
   };

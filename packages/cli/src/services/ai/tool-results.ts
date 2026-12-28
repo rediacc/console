@@ -66,7 +66,6 @@ function pageFieldsOf(
   raw: string,
   spans: readonly RedactionSpan[]
 ): Pick<ShapedOutput, 'raw' | 'redactions'> {
-  if (raw === '') return {};
   const kept = Math.min(raw.length, RAW_FOR_PAGE_LIMIT);
   const pageRaw =
     raw.length > RAW_FOR_PAGE_LIMIT
@@ -102,6 +101,16 @@ export function runSummaryOf(viewText: string, limit = AI_RUN_SUMMARY_MAX): stri
   return summary.slice(0, limit);
 }
 
+/** The page's fields of an output that was printed: its raw copy, and the summary that is kept of it. */
+function shownFieldsOf(
+  raw: string,
+  spans: readonly RedactionSpan[],
+  viewText: string
+): Pick<ShapedOutput, 'raw' | 'redactions' | 'summary'> {
+  const summary = runSummaryOf(viewText);
+  return { ...pageFieldsOf(raw, spans), ...(summary === undefined ? {} : { summary }) };
+}
+
 /**
  * Store one printed output and build the view the model reads. The redactor runs on the whole
  * output before the store, the view and its cut, so the stored copy and everything the model reads
@@ -121,7 +130,9 @@ export function shapeOutput(
   }
 ): ShapedOutput {
   const raw = stripAnsi(printed);
-  const modelText = call.envelope && raw.trim() === '' ? envelopeText(call.envelope) : raw;
+  // The envelope is for the model alone: the page shows that nothing was printed.
+  const standIn = raw.trim() === '' ? call.envelope : undefined;
+  const modelText = standIn ? envelopeText(standIn) : raw;
   const redacted = call.redactor.redactWithSpans(modelText);
   const stored = call.results?.put({
     tool: call.tool,
@@ -135,21 +146,20 @@ export function shapeOutput(
   });
   if (stored && view.rows !== undefined) stored.rows = view.rows;
   const lead = stored ? [`handle: ${stored.handle}`] : [];
-  const summary = runSummaryOf(view.text);
   return {
     output: fenceUntrusted([...lead, view.text].join('\n'), call.redactor).text,
     ...(stored ? { handle: stored.handle } : {}),
     ...(view.rows === undefined ? {} : { rows: view.rows }),
-    ...pageFieldsOf(raw, redacted.spans),
-    ...(summary === undefined ? {} : { summary }),
+    ...(standIn ? { raw: '' } : shownFieldsOf(raw, redacted.spans, view.text)),
   };
 }
 
 /**
  * The keys of a tool result the page reads and the model never does: the raw copy, its redaction
- * spans, the summary, the facts of an approval card and the mark of a run that was not asked about.
+ * spans, the summary, the facts of an approval card, the mark of a run that was not asked about and
+ * the run's id.
  */
-const PAGE_ONLY_KEYS = new Set(['raw', 'redactions', 'summary', 'card', 'unasked']);
+const PAGE_ONLY_KEYS = new Set(['raw', 'redactions', 'summary', 'card', 'unasked', 'runId']);
 
 /** What the model reads of a tool result: everything but the page-only keys. */
 export function modelOutputOf(output: unknown): ToolResultOutput {

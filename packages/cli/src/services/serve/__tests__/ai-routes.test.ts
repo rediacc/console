@@ -47,6 +47,7 @@ import { DEFAULT_MAX_OUTPUT_TOKENS, MAX_TOOL_STEPS, STEP_LIMIT_REASON } from '..
 import { createProviderModel, type ProviderModelOptions } from '../../ai/provider.js';
 import { AiTranscripts, createAiRecorder } from '../../ai/recorder.js';
 import { outputService } from '../../core/output.js';
+import { JOB_ATTACH_WINDOW_MS } from '../../jobs/attach.js';
 import {
   type AgentGrantHandle,
   AgentSessionRefused,
@@ -2461,7 +2462,7 @@ describe('the approval token, end to end', () => {
     }
   });
 
-  it('hands a started job back as an ok result once the answer window passes', async () => {
+  it('says that a started job still runs once the answer window passes, never that it ended', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       const { hono, store } = flow(OPEN, {
@@ -2477,10 +2478,14 @@ describe('the approval token, end to end', () => {
       for (let i = 0; i < 40; i += 1) await vi.advanceTimersByTimeAsync(10_000);
       const events = aiEvents(await turn);
       expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
-        ok: true,
-        output: { status: 'ok', exitCode: 0 },
+        ok: false,
+        running: true,
+        output: {
+          status: 'running',
+          job: { id: 'job-7', machine: 'm1' },
+          runId: expect.stringContaining(CHAT.conversationId),
+        },
       });
-      expect(JSON.stringify(events)).toContain('job-7');
     } finally {
       vi.useRealTimers();
     }
@@ -2909,6 +2914,41 @@ describe('the approval token, end to end', () => {
         { commandPath: 'job cancel', success: true },
       ])
     );
+  });
+
+  it('leaves a job alone that ran past the attach window when the client aborts', async () => {
+    const cancelled: [string, string][] = [];
+    let announce: () => void = () => undefined;
+    const announced = new Promise<void>((resolve) => {
+      announce = resolve;
+    });
+    const { hono, store, audited } = flow(OPEN, {
+      executor: {
+        execute: (options) =>
+          new Promise(() => {
+            options.onJobStarted?.('job-1', options.machineName);
+            announce();
+          }),
+      },
+      chat: {
+        cancelJob: (machine, jobId) => {
+          cancelled.push([machine, jobId]);
+          return Promise.resolve();
+        },
+      },
+    });
+    store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
+    const abort = new AbortController();
+    const response = await chat(hono, CHAT, { signal: abort.signal });
+    expect(response.status).toBe(200);
+    await announced;
+    expect(cancelled).toEqual([]);
+    const clock = vi.spyOn(Date, 'now').mockReturnValue(Date.now() + JOB_ATTACH_WINDOW_MS + 1);
+    abort.abort();
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    clock.mockRestore();
+    expect(cancelled).toEqual([]);
+    expect(audited.filter((a) => a.commandPath === 'job cancel')).toEqual([]);
   });
 });
 

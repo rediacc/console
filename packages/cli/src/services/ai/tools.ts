@@ -107,6 +107,7 @@ export function toolResultEventOf(part: { toolCallId: string; output: unknown })
     toolCallId: part.toolCallId,
     ok: status === 'ok',
     ...(status === 'warnings' ? { warnings: true } : {}),
+    ...(status === 'running' ? { running: true } : {}),
     output: part.output,
   };
 }
