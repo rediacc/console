@@ -37,13 +37,26 @@ describe('a table of a result', () => {
     const asked = { columns: ['App', 'Runs', 'Size', 'Tags', 'Note'], result: handle };
     expect(ask({ ...asked, fields: ['name', 'running', 'disk.total', 'tags', 'note'] })).toEqual({
       card: {
-        ...{ type: 'table', columns: asked.columns, run },
+        ...{ type: 'table', columns: asked.columns, run: { ...run, nameColumn: 0 } },
         rows: [
           ['mail', 'true', '15.6G', 'a, b', ''],
           ['shop', 'false', '4G', '', ''],
         ],
       },
     });
+  });
+
+  it('says which column holds the name, wherever it stands, and none when the table does not show it', () => {
+    const columnOf = (fields: string[]) =>
+      (ask({ columns: fields, fields, result: handle }) as { card: { run: object } }).card.run;
+    expect(columnOf(['running', 'name'])).toEqual({ ...run, nameColumn: 1 });
+    expect(columnOf(['running', 'note'])).toEqual(run);
+  });
+
+  it('is still read by a page that does not know a newer field of its run', () => {
+    const card = { type: 'table', columns: ['App'], rows: [['mail']] };
+    const output = { shown: true, card: { ...card, run: { ...run, fromTheFuture: 1 } } };
+    expect(cardOfOutput({}, output)).toEqual({ ...card, run });
   });
 
   it('takes an order, a filter and a number of rows', () => {

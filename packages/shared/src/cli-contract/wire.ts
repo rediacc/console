@@ -299,12 +299,15 @@ export const AiPresentCardSchema = z.discriminatedUnion('type', [
     /**
      * The run whose result the table is, set by the executor from the handle the model named: the page shows it on that
      * run's card. `filled`: the executor took the cells from the stored result; without it the model wrote them.
+     * `nameColumn`: the column that holds the name of each record, when the table shows it.
+     * A field this page does not know is left out: a tab that was open before an update still shows the table.
      */
     run: z
-      .strictObject({
+      .object({
         toolCallId: z.string().min(1).max(200),
         handle: z.string().min(1).max(200).optional(),
         filled: z.literal(true).optional(),
+        nameColumn: z.number().int().min(0).max(19).optional(),
       })
       .optional(),
   }),

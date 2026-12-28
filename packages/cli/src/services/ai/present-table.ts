@@ -19,6 +19,9 @@ const query = ResultQueryInputSchema.pick({ where: true, sort: true, limit: true
 const ROWS_MAX = 200;
 const CELL_MAX = 2000;
 
+/** The field of a record that is its name: of an app, a server, a storage. */
+const NAME_FIELD = 'name';
+
 /** A table as the model asks for it: the fields of a result, or its own cells. */
 const AskedTableSchema = TableSchema.omit({ run: true, rows: true }).extend({
   result: z.string().min(1).max(16).optional(),
@@ -90,9 +93,11 @@ function filledTable(asked: AskedTable, { results, redactor }: Held): Filled {
     rows.push(made.cells);
   }
   const run = runOf(results, handle);
+  const nameColumn = fields.indexOf(NAME_FIELD);
+  const filled = { filled: true as const, ...(nameColumn < 0 ? {} : { nameColumn }) };
   const isCut = asked.limit === undefined && found.total > rows.length;
   return {
-    card: { type: 'table', columns, rows, ...(run ? { run: { ...run, filled: true } } : {}) },
+    card: { type: 'table', columns, rows, ...(run ? { run: { ...run, ...filled } } : {}) },
     ...(isCut ? { note: `The table shows ${rows.length} of ${found.total} rows.` } : {}),
   };
 }
