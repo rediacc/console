@@ -421,7 +421,7 @@ def test_a_re_time_on_a_busy_machine_is_named_as_read_under_load(gate, capsys) -
     """Every re-time ran with 6 of 8 cores busy elsewhere: the slow reading still fails (unchecked is not a pass) and names the load."""
     _root, monkeypatch, emitted, _allow = gate
     _machine(monkeypatch, busy_per_tick=6)
-    rc, _calls = _run_retimed_phased(gate, 33.5, [12.3, 11.0, 10.8])
+    rc, _calls = _run_retimed_phased(gate, 33.5, [16.3, 15.0, 14.8])
     out = capsys.readouterr()
     assert rc == check_pytest.EXIT_FAIL
     assert emitted == ["pytest-slow:%s" % ON_DISK]
