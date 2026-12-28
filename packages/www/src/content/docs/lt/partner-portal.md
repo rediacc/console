@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: lt
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partnerių portalas
@@ -126,11 +126,9 @@ Kartais klientas ateina dėl agento darbo, bet be nuorodos ar kodo, arba prisid�
 
 ## Agento pokalbis
 
-Puslapis **/account/partner-program/interview** skirtas pakviestam kandidatui, o nuoroda į jį yra agento puslapyje. Pasveikinimo puslapyje paaiškinama, kas vyks, o prieš pirmąjį klausimą pateikiamas sutikimo tekstas. Atsakyti galima žodžiu arba raštu. Abiem būdais klausimai tie patys ir vertinami vienodai.
+Puslapis **/account/partner-program/interview** skirtas pakviestam kandidatui, o nuoroda į jį yra agento puslapyje. Pasveikinimo puslapyje paaiškinama, kas vyks, o prieš pirmąjį klausimą pateikiamas tekstas apie duomenis. Kandidatas atsako raštu. Juodraštis išsaugomas rašant, o išsiųstų atsakymų pakeisti negalima.
 
-Pokalbyje su kandidatu kalbasi DI, o ne žmogus. Pirmiausia patikrinamas mikrofonas, o pokalbį galima bet kada sustabdyti ir tęsti raštu. Rašomas juodraštis išsaugomas rašant, o išsiųstų atsakymų pakeisti negalima.
-
-Atsakymus skaito ir sprendimą priima žmogus. Balų nėra. Atsakymai saugomi kaip tekstas iki puslapyje nurodytos datos, o garsas nesaugomas. Tame pačiame puslapyje juos galima atsisiųsti arba ištrinti. Jei sprendimas dėl paraiškos dar nepriimtas, ji grįžta žmogui, kuris gali pakviesti kandidatą į naują pokalbį. Po pokalbio žodžiu kandidatas iki sprendimo gali perskaityti užrašytą tekstą ir nurodyti, kas jame neteisinga.
+Atsakymus skaito ir sprendimą priima žmogus. Balų nėra. Atsakymai saugomi iki puslapyje nurodytos datos. Tame pačiame puslapyje juos galima atsisiųsti arba ištrinti. Jei sprendimas dėl paraiškos dar nepriimtas, ji grįžta žmogui, kuris gali pakviesti kandidatą į naują pokalbį.
 
 ## Pranešimas apie nutraukimą
 

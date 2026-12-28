@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: sv
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partnerportalen
@@ -126,11 +126,9 @@ Ibland kommer en kund genom en agents arbete, men utan länken eller koden, elle
 
 ## Agentintervjun
 
-Sidan på **/account/partner-program/interview** är för en inbjuden kandidat, och agentsidan länkar till den. En välkomstsida förklarar vad som händer, och en samtyckestext kommer före alla frågor. Svaren kan talas in eller skrivas. Båda sätten använder samma frågor och räknas lika.
+Sidan på **/account/partner-program/interview** är för en inbjuden kandidat, och agentsidan länkar till den. En välkomstsida förklarar vad som händer, och en text om uppgifterna kommer före alla frågor. Kandidaten svarar skriftligt. Ett utkast sparas medan det skrivs, och skickade svar kan inte ändras.
 
-I samtalet är det en AI som pratar med kandidaten, inte en person. Först görs ett mikrofontest, och samtalet kan när som helst stoppas och fortsättas skriftligt. Ett skriftligt utkast sparas medan det skrivs, och skickade svar kan inte ändras.
-
-En person läser svaren och beslutar. Det finns ingen poäng. Svaren sparas som text till det datum som visas på sidan, och ljudet sparas inte. Från samma sida kan de laddas ned eller raderas. Om ansökan ännu inte har avgjorts går den tillbaka till en person, som kan bjuda in kandidaten till en ny intervju. Efter ett samtal kan kandidaten fram till beslutet läsa den nedskrivna texten och påpeka vad som är fel i den.
+En person läser svaren och beslutar. Det finns ingen poäng. Svaren sparas till det datum som visas på sidan. Från samma sida kan de laddas ned eller raderas. Om ansökan ännu inte har avgjorts går den tillbaka till en person, som kan bjuda in kandidaten till en ny intervju.
 
 ## Säga upp avtalet
 

@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: de
-sourceHash: "4b54a5a125460a9c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "06dc7212816c76d5"
+sourceCommit: "6196602d2507863953997456e6aa15686388d6e5"
 ---
 
 # Partner-Portal
@@ -127,11 +127,9 @@ Manchmal kommt ein Kunde durch die Arbeit eines Agenten, aber ohne Link oder Cod
 
 ## Agenten-Interview
 
-Die Seite unter **/account/partner-program/interview** ist für eingeladene Kandidaten, und die Agentenseite verlinkt sie. Eine Willkommensseite erklärt den Ablauf, und vor der ersten Frage steht ein Einwilligungstext. Die Antworten können gesprochen oder geschrieben werden. Beide Wege stellen dieselben Fragen und zählen gleich.
+Die Seite unter **/account/partner-program/interview** ist für eingeladene Kandidaten, und die Agentenseite verlinkt sie. Eine Willkommensseite erklärt den Ablauf, und vor der ersten Frage steht ein Text zu den Daten. Der Kandidat antwortet schriftlich. Ein schriftlicher Entwurf wird beim Tippen gespeichert, abgeschickte Antworten lassen sich nicht mehr ändern.
 
-Im Gespräch spricht eine KI mit dem Kandidaten, kein Mensch. Zuerst wird das Mikrofon getestet, und das Gespräch kann jederzeit beendet und schriftlich fortgesetzt werden. Ein schriftlicher Entwurf wird beim Tippen gespeichert, abgeschickte Antworten lassen sich nicht mehr ändern.
-
-Eine Person liest die Antworten und entscheidet. Es gibt keine Punktzahl. Die Antworten werden bis zu dem auf der Seite genannten Datum als Text aufbewahrt, der Ton wird nicht gespeichert. Auf derselben Seite lassen sie sich herunterladen oder löschen. Ist über die Bewerbung noch nicht entschieden, geht sie zurück an eine Person, die zu einem neuen Interview einladen kann. Nach einem Gespräch kann der Kandidat den mitgeschriebenen Text lesen und bis zur Entscheidung angeben, was darin falsch ist.
+Eine Person liest die Antworten und entscheidet. Es gibt keine Punktzahl. Die Antworten werden bis zu dem auf der Seite genannten Datum aufbewahrt. Auf derselben Seite lassen sie sich herunterladen oder löschen. Ist über die Bewerbung noch nicht entschieden, geht sie zurück an eine Person, die zu einem neuen Interview einladen kann.
 
 ## Kündigung
 

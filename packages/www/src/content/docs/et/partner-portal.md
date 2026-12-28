@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: et
-sourceHash: "4b54a5a125460a9c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "06dc7212816c76d5"
+sourceCommit: "6196602d2507863953997456e6aa15686388d6e5"
 ---
 
 # Partnerportaal
@@ -127,11 +127,9 @@ Mõnikord tuleb klient agendi töö kaudu, kuid ilma lingi või koodita, või os
 
 ## Agendi intervjuu
 
-Leht **/account/partner-program/interview** on kutsutud kandidaadile ja agendi leht viitab sellele. Tervitusleht selgitab, mis toimub, ja enne esimest küsimust on nõusolekutekst. Vastata saab suuliselt või kirjalikult. Mõlemal viisil on samad küsimused ja need loevad võrdselt.
+Leht **/account/partner-program/interview** on kutsutud kandidaadile ja agendi leht viitab sellele. Tervitusleht selgitab, mis toimub, ja enne esimest küsimust on tekst andmete kohta. Kandidaat vastab kirjalikult. Mustand salvestub kirjutamise ajal ja saadetud vastuseid muuta ei saa.
 
-Vestluses räägib kandidaadiga tehisaru, mitte inimene. Kõigepealt kontrollitakse mikrofoni ning vestluse saab igal hetkel peatada ja jätkata kirjalikult. Kirjalik mustand salvestub kirjutamise ajal ja saadetud vastuseid muuta ei saa.
-
-Vastused loeb läbi ja otsustab inimene. Punktisummat pole. Vastused säilitatakse tekstina lehel näidatud kuupäevani, heli ei säilitata. Samal lehel saab neid alla laadida või kustutada. Kui taotluse üle pole veel otsustatud, läheb see tagasi inimese kätte, kes võib kandidaadi uuele intervjuule kutsuda. Pärast vestlust saab kandidaat kirja pandud teksti lugeda ja kuni otsuseni märkida, mis selles valesti on.
+Vastused loeb läbi ja otsustab inimene. Punktisummat pole. Vastused säilitatakse lehel näidatud kuupäevani. Samal lehel saab neid alla laadida või kustutada. Kui taotluse üle pole veel otsustatud, läheb see tagasi inimese kätte, kes võib kandidaadi uuele intervjuule kutsuda.
 
 ## Lõpetamisest teatamine
 

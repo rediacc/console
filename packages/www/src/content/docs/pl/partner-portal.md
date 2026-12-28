@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: pl
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Portal partnera
@@ -126,11 +126,9 @@ Czasem klient trafia do Rediacc dzięki pracy agenta, ale bez linku ani kodu, al
 
 ## Rozmowa kwalifikacyjna agenta
 
-Strona **/account/partner-program/interview** jest dla zaproszonego kandydata, a prowadzi do niej link ze strony agenta. Strona powitalna wyjaśnia, co będzie się działo, a tekst zgody pojawia się przed pierwszym pytaniem. Odpowiedzi można mówić lub pisać. Obie formy mają te same pytania i liczą się tak samo.
+Strona **/account/partner-program/interview** jest dla zaproszonego kandydata, a prowadzi do niej link ze strony agenta. Strona powitalna wyjaśnia, co będzie się działo, a tekst o danych pojawia się przed pierwszym pytaniem. Kandydat odpowiada pisemnie. Szkic zapisuje się w trakcie pisania, a wysłanych odpowiedzi nie można zmienić.
 
-W rozmowie z kandydatem mówi AI, a nie człowiek. Najpierw odbywa się test mikrofonu, a rozmowę można w każdej chwili przerwać i kontynuować pisemnie. Pisany szkic zapisuje się w trakcie pisania, a wysłanych odpowiedzi nie można zmienić.
-
-Odpowiedzi czyta człowiek i to on decyduje. Nie ma punktacji. Odpowiedzi są przechowywane jako tekst do daty podanej na stronie, a nagranie dźwięku nie jest przechowywane. Na tej samej stronie można je pobrać lub usunąć. Jeśli zgłoszenie nie zostało jeszcze rozstrzygnięte, wraca do człowieka, który może zaprosić kandydata na nową rozmowę. Po rozmowie kandydat może przeczytać spisany tekst i wskazać, co jest w nim błędne, do czasu decyzji.
+Odpowiedzi czyta człowiek i to on decyduje. Nie ma punktacji. Odpowiedzi są przechowywane do daty podanej na stronie. Na tej samej stronie można je pobrać lub usunąć. Jeśli zgłoszenie nie zostało jeszcze rozstrzygnięte, wraca do człowieka, który może zaprosić kandydata na nową rozmowę.
 
 ## Wypowiedzenie umowy
 

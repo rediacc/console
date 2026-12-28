@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: lv
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partneru portāls
@@ -126,11 +126,9 @@ Dažreiz klients atnāk, pateicoties aģenta darbam, bet bez saites vai koda, va
 
 ## Aģenta intervija
 
-Lapa **/account/partner-program/interview** ir uzaicinātam kandidātam, un uz to ved saite aģenta lapā. Sveiciena lapa paskaidro, kas notiek, un pirms jebkura jautājuma ir piekrišanas teksts. Atbildēt var mutiski vai rakstiski. Abos veidos jautājumi ir vieni un tie paši, un abi tiek vērtēti vienādi.
+Lapa **/account/partner-program/interview** ir uzaicinātam kandidātam, un uz to ved saite aģenta lapā. Sveiciena lapa paskaidro, kas notiek, un pirms jebkura jautājuma ir teksts par datiem. Kandidāts atbild rakstiski. Melnraksts tiek saglabāts rakstīšanas laikā, un nosūtītas atbildes mainīt nevar.
 
-Sarunā ar kandidātu runā MI, nevis cilvēks. Vispirms ir mikrofona pārbaude, un sarunu var jebkurā brīdī pārtraukt un turpināt rakstiski. Rakstītais melnraksts tiek saglabāts rakstīšanas laikā, un nosūtītas atbildes mainīt nevar.
-
-Atbildes izlasa un lēmumu pieņem cilvēks. Punktu vērtējuma nav. Atbildes glabā kā tekstu līdz lapā norādītajam datumam, un skaņu neglabā. Tajā pašā lapā tās var lejupielādēt vai dzēst. Ja par pieteikumu vēl nav nolemts, to atkal izskata cilvēks, kurš var uzaicināt kandidātu uz jaunu interviju. Pēc sarunas kandidāts līdz lēmuma pieņemšanai var izlasīt pierakstīto tekstu un norādīt, kas tajā nav pareizi.
+Atbildes izlasa un lēmumu pieņem cilvēks. Punktu vērtējuma nav. Atbildes glabā līdz lapā norādītajam datumam. Tajā pašā lapā tās var lejupielādēt vai dzēst. Ja par pieteikumu vēl nav nolemts, to atkal izskata cilvēks, kurš var uzaicināt kandidātu uz jaunu interviju.
 
 ## Līguma uzteikšana
 

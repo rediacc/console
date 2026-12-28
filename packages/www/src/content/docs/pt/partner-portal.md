@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: pt
-sourceHash: "4b54a5a125460a9c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "06dc7212816c76d5"
+sourceCommit: "6196602d2507863953997456e6aa15686388d6e5"
 ---
 
 # Portal de Parceiros
@@ -127,11 +127,9 @@ Por vezes um cliente chega graças ao trabalho de um agente, mas sem a ligação
 
 ## Entrevista de agente
 
-A página **/account/partner-program/interview** destina-se a um candidato convidado, e a página de agente liga para ela. Uma página de boas-vindas explica o que acontece, e antes de qualquer pergunta surge um texto de consentimento. As respostas podem ser faladas ou escritas. As duas vias usam as mesmas perguntas e contam o mesmo.
+A página **/account/partner-program/interview** destina-se a um candidato convidado, e a página de agente liga para ela. Uma página de boas-vindas explica o que acontece, e antes de qualquer pergunta surge um texto sobre os dados. O candidato responde por escrito. O rascunho é guardado enquanto se escreve, e as respostas enviadas não podem ser alteradas.
 
-Na conversa fala uma IA, não uma pessoa. Primeiro testa-se o microfone, e a conversa pode parar a qualquer momento e continuar por escrito. O rascunho escrito é guardado enquanto se escreve, e as respostas enviadas não podem ser alteradas.
-
-Uma pessoa lê as respostas e decide. Não há pontuação. As respostas são guardadas como texto até à data indicada na página, e o som não é guardado. Na mesma página podem ser descarregadas ou eliminadas. Se a candidatura ainda não estiver decidida, volta a uma pessoa, que pode convidar o candidato para uma nova entrevista. Depois de uma conversa, o candidato pode ler o texto transcrito e indicar o que está errado, até à decisão.
+Uma pessoa lê as respostas e decide. Não há pontuação. As respostas são guardadas até à data indicada na página. Na mesma página podem ser descarregadas ou eliminadas. Se a candidatura ainda não estiver decidida, volta a uma pessoa, que pode convidar o candidato para uma nova entrevista.
 
 ## Aviso de cessação
 

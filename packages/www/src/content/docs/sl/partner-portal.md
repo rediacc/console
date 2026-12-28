@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: sl
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partnerski portal
@@ -126,11 +126,9 @@ Včasih stranka pride zaradi dela zastopnika, vendar brez povezave ali kode, ali
 
 ## Razgovor za zastopnike
 
-Stran na **/account/partner-program/interview** je namenjena povabljenemu kandidatu, stran zastopnika pa vodi nanjo. Pozdravna stran razloži, kaj se zgodi, pred prvim vprašanjem pa je besedilo privolitve. Odgovore lahko povete ali napišete. Oba načina uporabljata ista vprašanja in štejeta enako.
+Stran na **/account/partner-program/interview** je namenjena povabljenemu kandidatu, stran zastopnika pa vodi nanjo. Pozdravna stran razloži, kaj se zgodi, pred prvim vprašanjem pa je besedilo o podatkih. Kandidat odgovarja pisno. Osnutek se shranjuje med tipkanjem, poslanih odgovorov pa ni mogoče spremeniti.
 
-V pogovoru s kandidatom govori UI, ne oseba. Najprej je na vrsti preizkus mikrofona, pogovor pa lahko kadar koli ustavite in nadaljujete pisno. Pisni osnutek se shranjuje med tipkanjem, poslanih odgovorov pa ni mogoče spremeniti.
-
-Odgovore prebere oseba in odloči. Točk ni. Odgovori se do datuma, navedenega na strani, hranijo kot besedilo, zvok pa se ne hrani. Na isti strani jih lahko prenesete ali izbrišete. Če o prijavi še ni odločeno, se vrne osebi, ki lahko kandidata povabi na nov razgovor. Po pogovoru lahko kandidat do odločitve prebere zapisano besedilo in pove, kaj je v njem napačno.
+Odgovore prebere oseba in odloči. Točk ni. Odgovori se do datuma, navedenega na strani, hranijo. Na isti strani jih lahko prenesete ali izbrišete. Če o prijavi še ni odločeno, se vrne osebi, ki lahko kandidata povabi na nov razgovor.
 
 ## Odpoved pogodbe
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: fi
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Kumppaniportaali
@@ -126,11 +126,9 @@ Joskus asiakas tulee myyntiedustajan työn ansiosta mutta ilman linkkiä tai koo
 
 ## Myyntiedustajan haastattelu
 
-Sivu **/account/partner-program/interview** on kutsutulle hakijalle, ja myyntiedustajan sivu linkittää siihen. Tervetulosivu kertoo, mitä tapahtuu, ja suostumusteksti näytetään ennen yhtäkään kysymystä. Vastaukset voi antaa puhuen tai kirjoittaen. Molemmissa tavoissa on samat kysymykset, ja ne lasketaan samalla tavalla.
+Sivu **/account/partner-program/interview** on kutsutulle hakijalle, ja myyntiedustajan sivu linkittää siihen. Tervetulosivu kertoo, mitä tapahtuu, ja tietoja koskeva teksti näytetään ennen yhtäkään kysymystä. Hakija vastaa kirjallisesti. Luonnos tallentuu kirjoittaessa, eikä lähetettyjä vastauksia voi muuttaa.
 
-Keskustelussa hakijan kanssa puhuu tekoäly, ei ihminen. Ensin testataan mikrofoni, ja keskustelun voi keskeyttää milloin tahansa ja jatkaa kirjoittamalla. Kirjoitettu luonnos tallentuu kirjoittaessa, eikä lähetettyjä vastauksia voi muuttaa.
-
-Ihminen lukee vastaukset ja päättää. Pisteytystä ei ole. Vastaukset säilytetään tekstinä sivulla näkyvään päivämäärään asti, eikä ääntä säilytetä. Samalta sivulta ne voi ladata tai poistaa. Jos hakemusta ei ole vielä ratkaistu, se palaa ihmisen käsiteltäväksi, ja hän voi kutsua hakijan uuteen haastatteluun. Keskustelun jälkeen hakija voi päätökseen asti lukea kirjoitetun tekstin ja kertoa, mikä siinä on väärin.
+Ihminen lukee vastaukset ja päättää. Pisteytystä ei ole. Vastaukset säilytetään sivulla näkyvään päivämäärään asti. Samalta sivulta ne voi ladata tai poistaa. Jos hakemusta ei ole vielä ratkaistu, se palaa ihmisen käsiteltäväksi, ja hän voi kutsua hakijan uuteen haastatteluun.
 
 ## Irtisanominen
 

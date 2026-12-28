@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "4b54a5a125460a9c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "06dc7212816c76d5"
+sourceCommit: "6196602d2507863953997456e6aa15686388d6e5"
 ---
 
 # Partner Portalı
@@ -127,11 +127,9 @@ Bazen bir müşteri temsilcinin çalışmasıyla gelir, ama bağlantı veya kod 
 
 ## Temsilci görüşmesi
 
-**/account/partner-program/interview** sayfası davet edilen aday içindir ve temsilci sayfası buraya bağlanır. Karşılama sayfası süreci anlatır; herhangi bir sorudan önce bir onay metni gelir. Yanıtlar sözlü veya yazılı olabilir. İki yol da aynı soruları kullanır ve eşit sayılır.
+**/account/partner-program/interview** sayfası davet edilen aday içindir ve temsilci sayfası buraya bağlanır. Karşılama sayfası süreci anlatır; herhangi bir sorudan önce verilerle ilgili bir metin gelir. Aday yazılı olarak yanıt verir. Taslak yazılırken kaydedilir ve gönderilen yanıtlar değiştirilemez.
 
-Sözlü görüşmede adayla bir insan değil, bir yapay zekâ konuşur. Önce mikrofon denenir; görüşme istendiği anda durdurulup yazılı sürdürülebilir. Yazılı taslak yazılırken kaydedilir ve gönderilen yanıtlar değiştirilemez.
-
-Yanıtları bir kişi okur ve karar verir. Puan yoktur. Yanıtlar sayfada gösterilen tarihe kadar metin olarak saklanır, ses saklanmaz. Aynı sayfadan indirilebilir veya silinebilir. Başvuru hakkında henüz karar verilmediyse başvuru yeniden bir kişinin önüne gelir ve bu kişi adayı yeni bir görüşmeye davet edebilir. Sözlü görüşmeden sonra aday yazıya geçirilen metni okuyabilir ve karara kadar metindeki yanlışları bildirebilir.
+Yanıtları bir kişi okur ve karar verir. Puan yoktur. Yanıtlar sayfada gösterilen tarihe kadar saklanır. Aynı sayfadan indirilebilir veya silinebilir. Başvuru hakkında henüz karar verilmediyse başvuru yeniden bir kişinin önüne gelir ve bu kişi adayı yeni bir görüşmeye davet edebilir.
 
 ## Fesih bildirimi
 

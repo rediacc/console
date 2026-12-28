@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: sk
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partnerský portál
@@ -126,11 +126,9 @@ Niekedy zákazník príde vďaka práci zástupcu, ale bez odkazu alebo kódu, a
 
 ## Rozhovor so zástupcom
 
-Stránka **/account/partner-program/interview** je určená pozvanému uchádzačovi a vedie na ňu odkaz zo stránky zástupcu. Uvítacia stránka vysvetlí, čo sa bude diať, a pred prvou otázkou je text súhlasu. Odpovedať môžete ústne alebo písomne. Oba spôsoby používajú tie isté otázky a majú rovnakú váhu.
+Stránka **/account/partner-program/interview** je určená pozvanému uchádzačovi a vedie na ňu odkaz zo stránky zástupcu. Uvítacia stránka vysvetlí, čo sa bude diať, a pred prvou otázkou je text o údajoch. Uchádzač odpovedá písomne. Rozpísaný text sa počas písania ukladá a odoslané odpovede sa nedajú meniť.
 
-V rozhovore sa s uchádzačom zhovára AI, nie človek. Najprv prebehne skúška mikrofónu a rozhovor sa dá kedykoľvek zastaviť a pokračovať písomne. Rozpísaný text sa počas písania ukladá a odoslané odpovede sa nedajú meniť.
-
-Odpovede číta a rozhoduje o nich človek. Neprideľuje sa žiadne skóre. Odpovede sa uchovávajú ako text do dátumu uvedeného na stránke a zvuk sa neuchováva. Na tej istej stránke ich môžete stiahnuť alebo odstrániť. Ak sa o žiadosti ešte nerozhodlo, vráti sa k človeku, ktorý môže uchádzača pozvať na nový rozhovor. Po ústnom rozhovore si uchádzač môže prečítať prepísaný text a uviesť, čo v ňom nesedí, a to až do rozhodnutia.
+Odpovede číta a rozhoduje o nich človek. Neprideľuje sa žiadne skóre. Odpovede sa uchovávajú do dátumu uvedeného na stránke. Na tej istej stránke ich môžete stiahnuť alebo odstrániť. Ak sa o žiadosti ešte nerozhodlo, vráti sa k človeku, ktorý môže uchádzača pozvať na nový rozhovor.
 
 ## Výpoveď
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: id
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Portal Mitra
@@ -126,11 +126,9 @@ Kadang pelanggan datang berkat pekerjaan agen, tetapi tanpa tautan atau kode, at
 
 ## Wawancara agen
 
-Halaman di **/account/partner-program/interview** ditujukan bagi calon yang diundang, dan halaman agen menautkan ke sana. Halaman sambutan menjelaskan apa yang terjadi, dan teks persetujuan muncul sebelum pertanyaan apa pun. Jawaban dapat diucapkan atau ditulis. Kedua cara memakai pertanyaan yang sama dan bernilai sama.
+Halaman di **/account/partner-program/interview** ditujukan bagi calon yang diundang, dan halaman agen menautkan ke sana. Halaman sambutan menjelaskan apa yang terjadi, dan teks tentang data muncul sebelum pertanyaan apa pun. Calon menjawab secara tertulis. Draf disimpan sambil diketik, dan jawaban yang sudah dikirim tidak dapat diubah.
 
-Dalam percakapan lisan, sebuah AI yang berbicara dengan calon, bukan manusia. Uji mikrofon dilakukan lebih dulu, dan percakapan dapat dihentikan kapan saja lalu dilanjutkan secara tertulis. Draf tertulis disimpan sambil diketik, dan jawaban yang sudah dikirim tidak dapat diubah.
-
-Seseorang membaca jawaban dan memutuskan. Tidak ada skor. Jawaban disimpan sebagai teks sampai tanggal yang ditampilkan di halaman, dan suaranya tidak disimpan. Halaman yang sama mengunduh atau menghapusnya. Jika permohonan belum diputuskan, permohonan kembali ke seseorang, yang dapat mengundang calon ke wawancara baru. Setelah percakapan lisan, calon dapat membaca teks tertulisnya dan menyampaikan apa yang salah di dalamnya, sampai keputusan diambil.
+Seseorang membaca jawaban dan memutuskan. Tidak ada skor. Jawaban disimpan sampai tanggal yang ditampilkan di halaman. Halaman yang sama mengunduh atau menghapusnya. Jika permohonan belum diputuskan, permohonan kembali ke seseorang, yang dapat mengundang calon ke wawancara baru.
 
 ## Pemberitahuan pengakhiran
 

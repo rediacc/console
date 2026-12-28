@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: hr
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partnerski portal
@@ -133,11 +133,9 @@ Ponekad kupac dođe zahvaljujući radu zastupnika, ali bez poveznice ili koda, i
 ## Razgovor za zastupnike
 <!-- proof: interview-page, interview-delete -->
 
-Stranica **/account/partner-program/interview** namijenjena je pozvanom kandidatu, a na nju vodi stranica zastupnika. Stranica dobrodošlice objašnjava što slijedi, a prije bilo kojeg pitanja prikazuje se tekst privole. Odgovori se mogu izgovoriti ili napisati. Oba načina koriste ista pitanja i jednako se računaju.
+Stranica **/account/partner-program/interview** namijenjena je pozvanom kandidatu, a na nju vodi stranica zastupnika. Stranica dobrodošlice objašnjava što slijedi, a prije bilo kojeg pitanja prikazuje se tekst o podacima. Kandidat odgovara pisanim putem. Skica se sprema dok se tipka, a poslani odgovori ne mogu se mijenjati.
 
-U razgovoru s kandidatom govori AI, a ne osoba. Najprije se testira mikrofon, a razgovor se može prekinuti u bilo kojem trenutku i nastaviti pisanim putem. Pisana se skica sprema dok se tipka, a poslani odgovori ne mogu se mijenjati.
-
-Osoba čita odgovore i odlučuje. Nema bodovanja. Odgovori se čuvaju kao tekst do datuma prikazanog na stranici, a zvuk se ne čuva. Na istoj se stranici mogu preuzeti ili izbrisati. Ako o prijavi još nije odlučeno, vraća se osobi koja može pozvati kandidata na novi razgovor. Nakon govornog razgovora kandidat do odluke može pročitati zapisani tekst i navesti što je u njemu pogrešno.
+Osoba čita odgovore i odlučuje. Nema bodovanja. Odgovori se čuvaju do datuma prikazanog na stranici. Na istoj se stranici mogu preuzeti ili izbrisati. Ako o prijavi još nije odlučeno, vraća se osobi koja može pozvati kandidata na novi razgovor.
 
 ## Otkaz ugovora
 <!-- proof: notice-card, close-blockers, close-account -->

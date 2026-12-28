@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: hu
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partnerportál
@@ -126,11 +126,9 @@ Előfordul, hogy egy ügyfél egy ügynök munkájának köszönhetően érkezik
 
 ## Ügynöki interjú
 
-A **/account/partner-program/interview** oldal a meghívott jelöltnek szól, és az ügynöki oldalról is elérhető. Egy üdvözlő oldal elmagyarázza, mi történik, és minden kérdés előtt megjelenik egy hozzájárulási szöveg. A válaszok szóban vagy írásban adhatók. Mindkét mód ugyanazokat a kérdéseket használja, és ugyanannyit ér.
+A **/account/partner-program/interview** oldal a meghívott jelöltnek szól, és az ügynöki oldalról is elérhető. Egy üdvözlő oldal elmagyarázza, mi történik, és minden kérdés előtt megjelenik egy szöveg az adatokról. A jelölt írásban válaszol. A vázlat gépelés közben mentődik, az elküldött válaszok pedig nem módosíthatók.
 
-A beszélgetésben egy AI beszél a jelölttel, nem egy ember. Előbb mikrofonpróba következik, a beszélgetés pedig bármikor leállítható és írásban folytatható. Az írásbeli vázlat gépelés közben mentődik, az elküldött válaszok pedig nem módosíthatók.
-
-A válaszokat egy munkatárs olvassa el, és ő dönt. Nincs pontszám. A válaszokat szövegként őrizzük meg az oldalon megjelölt dátumig, a hangot nem. Ugyanazon az oldalon a válaszok letölthetők vagy törölhetők. Ha a jelentkezésről még nem született döntés, visszakerül egy munkatárshoz, aki új interjúra hívhatja meg a jelöltet. Beszélgetés után a jelölt a döntésig elolvashatja a leírt szöveget, és jelezheti, ha valami hibás benne.
+A válaszokat egy munkatárs olvassa el, és ő dönt. Nincs pontszám. A válaszokat az oldalon megjelölt dátumig őrizzük meg. Ugyanazon az oldalon a válaszok letölthetők vagy törölhetők. Ha a jelentkezésről még nem született döntés, visszakerül egy munkatárshoz, aki új interjúra hívhatja meg a jelöltet.
 
 ## Felmondás
 

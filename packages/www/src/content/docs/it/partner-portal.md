@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "4b54a5a125460a9c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "06dc7212816c76d5"
+sourceCommit: "6196602d2507863953997456e6aa15686388d6e5"
 ---
 
 # Portale partner
@@ -127,11 +127,9 @@ A volte un cliente arriva grazie al lavoro di un agente, ma senza link né codic
 
 ## Colloquio per agenti
 
-La pagina **/account/partner-program/interview** è per un candidato invitato, e la pagina agente vi rimanda. Un benvenuto spiega cosa accadrà, e prima di ogni domanda c'è un testo di consenso. Le risposte possono essere a voce o scritte. Entrambe le modalità usano le stesse domande e valgono allo stesso modo.
+La pagina **/account/partner-program/interview** è per un candidato invitato, e la pagina agente vi rimanda. Un benvenuto spiega cosa accadrà, e prima di ogni domanda c'è un testo sui dati. Il candidato risponde per iscritto. La bozza si salva durante la digitazione, e le risposte inviate non si possono modificare.
 
-Nel colloquio a voce parla un'IA, non una persona. Prima si prova il microfono, e il colloquio si può interrompere in qualsiasi momento e proseguire per iscritto. La bozza scritta si salva durante la digitazione, e le risposte inviate non si possono modificare.
-
-Una persona legge le risposte e decide. Non c'è alcun punteggio. Le risposte sono conservate come testo fino alla data mostrata nella pagina, e l'audio non viene conservato. La stessa pagina permette di scaricarle o cancellarle. Se la candidatura non è ancora decisa, torna a una persona, che può invitare il candidato a un nuovo colloquio. Dopo un colloquio a voce, il candidato può leggere il testo trascritto e indicare che cosa è sbagliato, fino alla decisione.
+Una persona legge le risposte e decide. Non c'è alcun punteggio. Le risposte sono conservate fino alla data mostrata nella pagina. La stessa pagina permette di scaricarle o cancellarle. Se la candidatura non è ancora decisa, torna a una persona, che può invitare il candidato a un nuovo colloquio.
 
 ## Preavviso di recesso
 

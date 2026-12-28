@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: da
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partnerportal
@@ -126,11 +126,9 @@ Nogle gange kommer en kunde gennem en agents arbejde, men uden link eller kode, 
 
 ## Agentinterview
 
-Siden på **/account/partner-program/interview** er til inviterede kandidater, og agentsiden linker til den. En velkomstside forklarer, hvad der sker, og en samtykketekst kommer før alle spørgsmål. Svarene kan gives mundtligt eller skriftligt. Begge måder bruger de samme spørgsmål og tæller lige meget.
+Siden på **/account/partner-program/interview** er til inviterede kandidater, og agentsiden linker til den. En velkomstside forklarer, hvad der sker, og en tekst om dataene kommer før alle spørgsmål. Kandidaten svarer skriftligt. Et skriftligt udkast gemmes, mens du skriver, og sendte svar kan ikke ændres.
 
-I samtalen taler en AI med kandidaten, ikke et menneske. Først testes mikrofonen, og samtalen kan stoppes når som helst og fortsættes skriftligt. Et skriftligt udkast gemmes, mens du skriver, og sendte svar kan ikke ændres.
-
-En medarbejder læser svarene og træffer afgørelsen. Der gives ingen point. Svarene gemmes som tekst indtil den dato, der vises på siden, og lyden gemmes ikke. På samme side kan de downloades eller slettes. Er ansøgningen endnu ikke afgjort, går den tilbage til en medarbejder, som kan invitere kandidaten til et nyt interview. Efter en samtale kan kandidaten læse den skrevne tekst og sige, hvad der er forkert i den, indtil afgørelsen er truffet.
+En medarbejder læser svarene og træffer afgørelsen. Der gives ingen point. Svarene gemmes indtil den dato, der vises på siden. På samme side kan de downloades eller slettes. Er ansøgningen endnu ikke afgjort, går den tilbage til en medarbejder, som kan invitere kandidaten til et nyt interview.
 
 ## Opsigelse
 

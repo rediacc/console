@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: nl
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partnerportaal
@@ -133,11 +133,9 @@ Soms komt een klant door het werk van een agent, maar zonder de link of code, of
 ## Interview voor agenten
 <!-- proof: interview-page, interview-delete -->
 
-De pagina op **/account/partner-program/interview** is bedoeld voor een uitgenodigde kandidaat, en de agentpagina verwijst ernaar. Een welkomstpagina legt uit wat er gebeurt, en vóór de eerste vraag komt een toestemmingstekst. De antwoorden kunnen worden ingesproken of geschreven. Beide manieren gebruiken dezelfde vragen en tellen even zwaar.
+De pagina op **/account/partner-program/interview** is bedoeld voor een uitgenodigde kandidaat, en de agentpagina verwijst ernaar. Een welkomstpagina legt uit wat er gebeurt, en vóór de eerste vraag komt een tekst over de gegevens. De kandidaat antwoordt schriftelijk. Een concept wordt tijdens het typen opgeslagen, en verzonden antwoorden kunnen niet worden gewijzigd.
 
-In het gesprek praat een AI met de kandidaat, geen mens. Eerst is er een microfoontest, en het gesprek kan op elk moment worden gestopt en schriftelijk worden voortgezet. Een geschreven concept wordt tijdens het typen opgeslagen, en verzonden antwoorden kunnen niet worden gewijzigd.
-
-Een medewerker van Rediacc leest de antwoorden en beslist. Er is geen score. De antwoorden worden als tekst bewaard tot de datum die op de pagina staat, en het geluid wordt niet bewaard. Op dezelfde pagina kunt u ze downloaden of verwijderen. Is er nog niet over de aanvraag beslist, dan gaat die terug naar een mens, die de kandidaat voor een nieuw interview kan uitnodigen. Na een gesprek kan de kandidaat tot de beslissing de uitgeschreven tekst lezen en aangeven wat er niet klopt.
+Een medewerker van Rediacc leest de antwoorden en beslist. Er is geen score. De antwoorden worden bewaard tot de datum die op de pagina staat. Op dezelfde pagina kunt u ze downloaden of verwijderen. Is er nog niet over de aanvraag beslist, dan gaat die terug naar een mens, die de kandidaat voor een nieuw interview kan uitnodigen.
 
 ## Opzeggen
 <!-- proof: notice-card, close-blockers, close-account -->

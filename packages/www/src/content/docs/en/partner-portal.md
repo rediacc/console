@@ -208,11 +208,9 @@ Sometimes a customer comes through the work of an agent, but without the link or
 ## Agent interview
 <!-- proof: interview-page, interview-delete -->
 
-The page at **/account/partner-program/interview** is for an invited candidate, and the agent page links to it. A welcome page explains what happens, and a consent text comes before any question. The answers can be spoken or written. Both ways use the same questions and count the same.
+The page at **/account/partner-program/interview** is for an invited candidate, and the agent page links to it. A welcome page explains what happens, and a text about the data comes before any question. The candidate answers in writing. A draft is saved while it is typed, and sent answers cannot be changed.
 
-In the talk, an AI speaks with the candidate, not a person. A microphone test comes first, and the talk can be stopped at any time and continued in writing. A written draft is saved while it is typed, and sent answers cannot be changed.
-
-A person reads the answers and decides. There is no score. The answers are kept as text until the date shown on the page, and the sound is not kept. The same page downloads or deletes them. If the application is not yet decided, it goes back to a person, who can invite the candidate to a new interview. After a talk, the candidate can read the written text and say what is wrong in it, until the decision.
+A person reads the answers and decides. There is no score. The answers are kept until the date shown on the page. The same page downloads or deletes them. If the application is not yet decided, it goes back to a person, who can invite the candidate to a new interview.
 
 ## Giving notice
 <!-- proof: notice-card, close-blockers, close-account -->

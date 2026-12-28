@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: cs
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Partnerský portál
@@ -126,11 +126,9 @@ Někdy zákazník přijde díky práci zástupce, ale bez odkazu či kódu, nebo
 
 ## Pohovor na obchodního zástupce
 
-Stránka **/account/partner-program/interview** je pro pozvaného uchazeče a vede na ni odkaz ze stránky zástupce. Uvítací stránka vysvětlí, co bude následovat, a před první otázkou se zobrazí text souhlasu. Odpovídat lze hlasem nebo písemně. Oba způsoby používají stejné otázky a mají stejnou váhu.
+Stránka **/account/partner-program/interview** je pro pozvaného uchazeče a vede na ni odkaz ze stránky zástupce. Uvítací stránka vysvětlí, co bude následovat, a před první otázkou se zobrazí text o údajích. Uchazeč odpovídá písemně. Rozepsaný text se během psaní ukládá a odeslané odpovědi nelze měnit.
 
-Při hovoru s uchazečem mluví AI, ne člověk. Nejprve se otestuje mikrofon a hovor lze kdykoli zastavit a pokračovat písemně. Rozepsaný text se během psaní ukládá a odeslané odpovědi nelze měnit.
-
-Odpovědi čte a rozhoduje o nich člověk. Žádné skóre neexistuje. Odpovědi se uchovávají jako text do data uvedeného na stránce a zvuk se neukládá. Na téže stránce je lze stáhnout nebo odstranit. Pokud o žádosti ještě nebylo rozhodnuto, vrátí se k člověku, který může uchazeče pozvat na nový pohovor. Po hovoru si uchazeč může až do rozhodnutí přečíst přepsaný text a uvést, co je v něm špatně.
+Odpovědi čte a rozhoduje o nich člověk. Žádné skóre neexistuje. Odpovědi se uchovávají do data uvedeného na stránce. Na téže stránce je lze stáhnout nebo odstranit. Pokud o žádosti ještě nebylo rozhodnuto, vrátí se k člověku, který může uchazeče pozvat na nový pohovor.
 
 ## Výpověď
 

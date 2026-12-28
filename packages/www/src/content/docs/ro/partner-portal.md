@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: ro
-sourceHash: "4b54a5a125460a9c"
+sourceHash: "06dc7212816c76d5"
 ---
 
 # Portalul partenerilor
@@ -126,11 +126,9 @@ Uneori un client vine datorită muncii unui agent, dar fără link sau cod, ori 
 
 ## Interviul agentului
 
-Pagina de la **/account/partner-program/interview** este pentru un candidat invitat, iar pagina agentului trimite la ea. O pagină de întâmpinare explică ce urmează, iar un text de consimțământ apare înaintea oricărei întrebări. Răspunsurile pot fi spuse sau scrise. Ambele variante folosesc aceleași întrebări și contează la fel.
+Pagina de la **/account/partner-program/interview** este pentru un candidat invitat, iar pagina agentului trimite la ea. O pagină de întâmpinare explică ce urmează, iar un text despre date apare înaintea oricărei întrebări. Candidatul răspunde în scris. O ciornă se salvează pe măsură ce este tastată, iar răspunsurile trimise nu mai pot fi modificate.
 
-În conversație, candidatul vorbește cu un AI, nu cu o persoană. Mai întâi se face un test de microfon, iar conversația poate fi oprită în orice moment și continuată în scris. O ciornă scrisă se salvează pe măsură ce este tastată, iar răspunsurile trimise nu mai pot fi modificate.
-
-O persoană citește răspunsurile și decide. Nu există un punctaj. Răspunsurile se păstrează ca text până la data afișată pe pagină, iar sunetul nu se păstrează. Aceeași pagină permite descărcarea sau ștergerea lor. Dacă cererea nu are încă o decizie, ea revine la o persoană, care îl poate invita pe candidat la un nou interviu. După o conversație, candidatul poate citi textul transcris și poate spune ce este greșit în el, până la decizie.
+O persoană citește răspunsurile și decide. Nu există un punctaj. Răspunsurile se păstrează până la data afișată pe pagină. Aceeași pagină permite descărcarea sau ștergerea lor. Dacă cererea nu are încă o decizie, ea revine la o persoană, care îl poate invita pe candidat la un nou interviu.
 
 ## Preavizul
 

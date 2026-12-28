@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: es
-sourceHash: "4b54a5a125460a9c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "06dc7212816c76d5"
+sourceCommit: "6196602d2507863953997456e6aa15686388d6e5"
 ---
 
 # Portal de partners
@@ -127,11 +127,9 @@ A veces un cliente llega gracias al trabajo de un agente, pero sin el enlace ni 
 
 ## Entrevista de agente
 
-La página **/account/partner-program/interview** es para un candidato invitado, y la página de agente enlaza a ella. Una bienvenida explica lo que ocurrirá, y antes de cualquier pregunta hay un texto de consentimiento. Las respuestas pueden ser habladas o escritas. Ambas vías usan las mismas preguntas y cuentan igual.
+La página **/account/partner-program/interview** es para un candidato invitado, y la página de agente enlaza a ella. Una bienvenida explica lo que ocurrirá, y antes de cualquier pregunta hay un texto sobre los datos. El candidato responde por escrito. El borrador se guarda mientras se teclea, y las respuestas enviadas no se pueden cambiar.
 
-En la conversación habla una IA, no una persona. Primero se prueba el micrófono, y la conversación puede detenerse en cualquier momento y continuar por escrito. El borrador escrito se guarda mientras se teclea, y las respuestas enviadas no se pueden cambiar.
-
-Una persona lee las respuestas y decide. No hay puntuación. Las respuestas se conservan como texto hasta la fecha que muestra la página, y el sonido no se conserva. En la misma página se pueden descargar o borrar. Si la solicitud aún no está decidida, vuelve a una persona, que puede invitar al candidato a una nueva entrevista. Después de una conversación, el candidato puede leer el texto transcrito e indicar qué está mal, hasta la decisión.
+Una persona lee las respuestas y decide. No hay puntuación. Las respuestas se conservan hasta la fecha que muestra la página. En la misma página se pueden descargar o borrar. Si la solicitud aún no está decidida, vuelve a una persona, que puede invitar al candidato a una nueva entrevista.
 
 ## Preaviso de baja
 

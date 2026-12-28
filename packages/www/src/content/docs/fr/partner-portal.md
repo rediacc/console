@@ -7,8 +7,8 @@ tags:
 subcategory: account
 order: 15
 language: fr
-sourceHash: "4b54a5a125460a9c"
-sourceCommit: "a401390da0819dea7debf32403c6eaf629da5d8a"
+sourceHash: "06dc7212816c76d5"
+sourceCommit: "6196602d2507863953997456e6aa15686388d6e5"
 ---
 
 # Portail partenaire
@@ -127,11 +127,9 @@ Parfois, un client vient grâce au travail d'un agent, mais sans le lien ni le c
 
 ## Entretien d'agent
 
-La page **/account/partner-program/interview** s'adresse à un candidat invité, et la page agent y renvoie. Un accueil explique le déroulement, et un texte de consentement précède toute question. Les réponses peuvent être orales ou écrites. Les deux voies posent les mêmes questions et comptent autant.
+La page **/account/partner-program/interview** s'adresse à un candidat invité, et la page agent y renvoie. Un accueil explique le déroulement, et un texte sur les données précède toute question. Le candidat répond par écrit. Le brouillon est enregistré pendant la saisie, et les réponses envoyées ne peuvent plus être modifiées.
 
-À l'oral, une IA parle avec le candidat, pas une personne. Un test du micro vient d'abord, et l'entretien peut s'arrêter à tout moment pour continuer par écrit. Le brouillon écrit est enregistré pendant la saisie, et les réponses envoyées ne peuvent plus être modifiées.
-
-Une personne lit les réponses et décide. Il n'y a pas de note. Les réponses sont conservées sous forme de texte jusqu'à la date indiquée, et le son n'est pas conservé. La même page permet de les télécharger ou de les supprimer. Si la candidature n'est pas encore tranchée, elle revient à une personne, qui peut inviter le candidat à un nouvel entretien. Après un entretien oral, le candidat peut lire le texte transcrit et signaler ce qui y est faux, jusqu'à la décision.
+Une personne lit les réponses et décide. Il n'y a pas de note. Les réponses sont conservées jusqu'à la date indiquée. La même page permet de les télécharger ou de les supprimer. Si la candidature n'est pas encore tranchée, elle revient à une personne, qui peut inviter le candidat à un nouvel entretien.
 
 ## Préavis
 
