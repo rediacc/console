@@ -18957,8 +18957,8 @@
   {
     "id": "search-19507",
     "content": "Validate and apply a template",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate checks filesystem integrity. template list shows available templates.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate checks filesystem inte...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate checks filesystem integrity. template list shows available templates.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate checks filesystem integr...",
     "category": "Documentation",
     "page": "/en/docs/repositories",
     "fragment": "validate-and-apply-a-template",

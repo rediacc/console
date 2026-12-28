@@ -18957,8 +18957,8 @@
   {
     "id": "search-66631",
     "content": "Doğrulama ve şablon uygulama",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate dosya sistemi bütünlüğünü denetler. template list kullanılabilir şablonları gösterir.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate dosya sistemi bütünlüğ...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate dosya sistemi bütünlüğünü denetler. template list kullanılabilir şablonları gösterir.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate dosya sistemi bütünlüğün...",
     "category": "Documentation",
     "page": "/tr/docs/repositories",
     "fragment": "validate-and-apply-a-template",

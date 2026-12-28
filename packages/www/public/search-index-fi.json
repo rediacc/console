@@ -15315,8 +15315,8 @@
   {
     "id": "search-25626",
     "content": "Tarkista ja käytä mallipohjaa",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate tarkistaa tiedostojärjestelmän eheyden. template list näyttää saatavilla olevat mallipohjat.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate tarkistaa tiedostojärj...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate tarkistaa tiedostojärjestelmän eheyden. template list näyttää saatavilla olevat mallipohjat.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate tarkistaa tiedostojärjes...",
     "category": "Documentation",
     "page": "/fi/docs/repositories",
     "fragment": "validate-and-apply-a-template",

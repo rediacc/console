@@ -15315,8 +15315,8 @@
   {
     "id": "search-64182",
     "content": "ตรวจสอบและใช้เทมเพลต",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate ตรวจความสมบูรณ์ของระบบไฟล์ template list แสดงเทมเพลตที่มีให้ใช้",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate ตรวจความสมบูรณ์ของระบบ...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate ตรวจความสมบูรณ์ของระบบไฟล์ template list แสดงเทมเพลตที่มีให้ใช้",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate ตรวจความสมบูรณ์ของระบบไฟ...",
     "category": "Documentation",
     "page": "/th/docs/repositories",
     "fragment": "validate-and-apply-a-template",

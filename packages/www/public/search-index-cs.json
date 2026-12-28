@@ -15315,8 +15315,8 @@
   {
     "id": "search-10632",
     "content": "Kontrola a použití šablony",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate kontroluje integritu souborového systému. template list zobrazí dostupné šablony.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate kontroluje integritu s...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate kontroluje integritu souborového systému. template list zobrazí dostupné šablony.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate kontroluje integritu sou...",
     "category": "Documentation",
     "page": "/cs/docs/repositories",
     "fragment": "validate-and-apply-a-template",

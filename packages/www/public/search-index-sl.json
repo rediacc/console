@@ -15315,8 +15315,8 @@
   {
     "id": "search-59898",
     "content": "Preverite in uporabite predlogo",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate preveri celovitost datotečnega sistema. template list pokaže razpoložljive predloge.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate preveri celovitost dat...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate preveri celovitost datotečnega sistema. template list pokaže razpoložljive predloge.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate preveri celovitost datot...",
     "category": "Documentation",
     "page": "/sl/docs/repositories",
     "fragment": "validate-and-apply-a-template",

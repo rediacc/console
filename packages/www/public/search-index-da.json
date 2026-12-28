@@ -15315,8 +15315,8 @@
   {
     "id": "search-12774",
     "content": "Validér og anvend en skabelon",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate kontrollerer filsystemets integritet. template list viser de tilgængelige skabeloner.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate kontrollerer filsystem...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate kontrollerer filsystemets integritet. template list viser de tilgængelige skabeloner.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate kontrollerer filsystemet...",
     "category": "Documentation",
     "page": "/da/docs/repositories",
     "fragment": "validate-and-apply-a-template",

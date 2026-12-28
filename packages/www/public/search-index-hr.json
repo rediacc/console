@@ -15315,8 +15315,8 @@
   {
     "id": "search-29910",
     "content": "Provjera i primjena predloška",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate provjerava cjelovitost datotečnog sustava. template list prikazuje dostupne predloške.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate provjerava cjelovitost...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate provjerava cjelovitost datotečnog sustava. template list prikazuje dostupne predloške.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate provjerava cjelovitost d...",
     "category": "Documentation",
     "page": "/hr/docs/repositories",
     "fragment": "validate-and-apply-a-template",

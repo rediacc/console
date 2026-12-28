@@ -15315,8 +15315,8 @@
   {
     "id": "search-44904",
     "content": "Validācija un veidnes piemērošana",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate pārbauda failu sistēmas integritāti. template list rāda pieejamās veidnes.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate pārbauda failu sistēma...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate pārbauda failu sistēmas integritāti. template list rāda pieejamās veidnes.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate pārbauda failu sistēmas...",
     "category": "Documentation",
     "page": "/lv/docs/repositories",
     "fragment": "validate-and-apply-a-template",

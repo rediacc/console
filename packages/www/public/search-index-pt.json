@@ -18957,8 +18957,8 @@
   {
     "id": "search-51637",
     "content": "Validar e aplicar um modelo",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz O validate verifica a integridade do sistema de ficheiros. O template list mostra os modelos disponíveis.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz O validate verifica a integrida...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json O validate verifica a integridade do sistema de ficheiros. O template list mostra os modelos disponíveis.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json O validate verifica a integridade...",
     "category": "Documentation",
     "page": "/pt/docs/repositories",
     "fragment": "validate-and-apply-a-template",

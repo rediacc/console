@@ -9278,7 +9278,7 @@
       "title": "Repositories",
       "heading": "Fix ownership",
       "url": "/en/docs/repositories#fix-ownership",
-      "text": "Files uploaded from a workstation keep the local user's ownership. Hand them to the universal `rediacc` user:\n\n```bash\nrdc repo admin ownership my-app\n```\n\n`--uid <uid>` sets a different owner. `--root-owned` hands root-owned files to that owner, with `--dry-run` to preview and `--undo` to revert. The [Migration guide](/en/docs/migration) shows when to use it.\n\nValidate and apply a template: ```bash\nrdc repo admin validate my-app\nrdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz\n```\n\n`validate` checks filesystem integrity. `template list` shows available templates."
+      "text": "Files uploaded from a workstation keep the local user's ownership. Hand them to the universal `rediacc` user:\n\n```bash\nrdc repo admin ownership my-app\n```\n\n`--uid <uid>` sets a different owner. `--root-owned` hands root-owned files to that owner, with `--dry-run` to preview and `--undo` to revert. The [Migration guide](/en/docs/migration) shows when to use it.\n\nValidate and apply a template: ```bash\nrdc repo admin validate my-app\nrdc repo admin template apply my-app --template my-template --file ./my-template.json\n```\n\n`validate` checks filesystem integrity. `template list` shows available templates."
     },
     {
       "title": "Repositories",

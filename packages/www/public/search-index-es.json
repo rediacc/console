@@ -18957,8 +18957,8 @@
   {
     "id": "search-21649",
     "content": "Validar y aplicar una plantilla",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate comprueba la integridad del sistema de archivos. template list muestra las plantillas disponibles.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate comprueba la integrida...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate comprueba la integridad del sistema de archivos. template list muestra las plantillas disponibles.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate comprueba la integridad...",
     "category": "Documentation",
     "page": "/es/docs/repositories",
     "fragment": "validate-and-apply-a-template",

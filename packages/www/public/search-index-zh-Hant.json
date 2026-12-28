@@ -15315,8 +15315,8 @@
   {
     "id": "search-70608",
     "content": "驗證與套用範本",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate 檢查檔案系統完整性。template list 顯示可用的範本。",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate 檢查檔案系統完整性。template lis...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate 檢查檔案系統完整性。template list 顯示可用的範本。",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate 檢查檔案系統完整性。template list...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/repositories",
     "fragment": "validate-and-apply-a-template",

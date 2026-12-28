@@ -15315,8 +15315,8 @@
   {
     "id": "search-47046",
     "content": "Controleren en een sjabloon toepassen",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate controleert de integriteit van het bestandssysteem. template list toont de beschikbare sjablonen.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate controleert de integri...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate controleert de integriteit van het bestandssysteem. template list toont de beschikbare sjablonen.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate controleert de integrite...",
     "category": "Documentation",
     "page": "/nl/docs/repositories",
     "fragment": "validate-and-apply-a-template",

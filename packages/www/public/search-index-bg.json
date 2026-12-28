@@ -15315,8 +15315,8 @@
   {
     "id": "search-8490",
     "content": "Проверка и прилагане на шаблон",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate проверява целостта на файловата система. template list показва наличните шаблони.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate проверява целостта на...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate проверява целостта на файловата система. template list показва наличните шаблони.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate проверява целостта на фа...",
     "category": "Documentation",
     "page": "/bg/docs/repositories",
     "fragment": "validate-and-apply-a-template",

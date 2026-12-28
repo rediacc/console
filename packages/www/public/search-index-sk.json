@@ -15315,8 +15315,8 @@
   {
     "id": "search-57756",
     "content": "Overenie a použitie šablóny",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate kontroluje integritu súborového systému. template list zobrazí dostupné šablóny.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate kontroluje integritu s...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate kontroluje integritu súborového systému. template list zobrazí dostupné šablóny.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate kontroluje integritu súb...",
     "category": "Documentation",
     "page": "/sk/docs/repositories",
     "fragment": "validate-and-apply-a-template",

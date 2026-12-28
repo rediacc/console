@@ -15315,8 +15315,8 @@
   {
     "id": "search-53472",
     "content": "Validarea și aplicarea unui șablon",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate verifică integritatea sistemului de fișiere. template list arată șabloanele disponibile.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate verifică integritatea...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate verifică integritatea sistemului de fișiere. template list arată șabloanele disponibile.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate verifică integritatea si...",
     "category": "Documentation",
     "page": "/ro/docs/repositories",
     "fragment": "validate-and-apply-a-template",

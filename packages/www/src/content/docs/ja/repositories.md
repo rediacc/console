@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: ja
-sourceHash: "3664bcfcbee99f05"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "8144c389e3ec55ff"
+sourceCommit: "585de64f51d344ef064482bb25a6542a82350d9b"
 ---
 
 # リポジトリ
@@ -87,7 +87,7 @@ rdc repo admin ownership my-app
 
 ```bash
 rdc repo admin validate my-app
-rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz
+rdc repo admin template apply my-app --template my-template --file ./my-template.json
 ```
 
 `validate`は、ファイルシステムの完全性を確認します。`template list`は、利用可能なテンプレートを表示します。

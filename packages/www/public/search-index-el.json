@@ -15315,8 +15315,8 @@
   {
     "id": "search-17058",
     "content": "Επικύρωση και εφαρμογή προτύπου",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz Το validate ελέγχει την ακεραιότητα του συστήματος αρχείων. Το template list εμφανίζει τα διαθέσιμα πρότυπα.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz Το validate ελέγχει την ακεραιό...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json Το validate ελέγχει την ακεραιότητα του συστήματος αρχείων. Το template list εμφανίζει τα διαθέσιμα πρότυπα.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json Το validate ελέγχει την ακεραιότη...",
     "category": "Documentation",
     "page": "/el/docs/repositories",
     "fragment": "validate-and-apply-a-template",

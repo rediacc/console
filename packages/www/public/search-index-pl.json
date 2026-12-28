@@ -15315,8 +15315,8 @@
   {
     "id": "search-49188",
     "content": "Sprawdź i zastosuj szablon",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate sprawdza integralność systemu plików. template list pokazuje dostępne szablony.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate sprawdza integralność...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate sprawdza integralność systemu plików. template list pokazuje dostępne szablony.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate sprawdza integralność sy...",
     "category": "Documentation",
     "page": "/pl/docs/repositories",
     "fragment": "validate-and-apply-a-template",

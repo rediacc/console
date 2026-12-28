@@ -15315,8 +15315,8 @@
   {
     "id": "search-34194",
     "content": "Memvalidasi dan menerapkan templat",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate memeriksa integritas sistem file. template list menampilkan templat yang tersedia.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate memeriksa integritas s...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate memeriksa integritas sistem file. template list menampilkan templat yang tersedia.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate memeriksa integritas sis...",
     "category": "Documentation",
     "page": "/id/docs/repositories",
     "fragment": "validate-and-apply-a-template",

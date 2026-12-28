@@ -18957,8 +18957,8 @@
   {
     "id": "search-38785",
     "content": "検証とテンプレートの適用",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validateは、ファイルシステムの完全性を確認します。template listは、利用可能なテンプレートを表示します。",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validateは、ファイルシステムの完全性を確認します。te...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validateは、ファイルシステムの完全性を確認します。template listは、利用可能なテンプレートを表示します。",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validateは、ファイルシステムの完全性を確認します。temp...",
     "category": "Documentation",
     "page": "/ja/docs/repositories",
     "fragment": "validate-and-apply-a-template",

@@ -15315,8 +15315,8 @@
   {
     "id": "search-62040",
     "content": "Validera och tillämpa en mall",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate kontrollerar filsystemets integritet. template list visar tillgängliga mallar.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate kontrollerar filsystem...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate kontrollerar filsystemets integritet. template list visar tillgängliga mallar.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate kontrollerar filsystemet...",
     "category": "Documentation",
     "page": "/sv/docs/repositories",
     "fragment": "validate-and-apply-a-template",

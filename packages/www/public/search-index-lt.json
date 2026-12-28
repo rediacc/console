@@ -15315,8 +15315,8 @@
   {
     "id": "search-42762",
     "content": "Tikrinimas ir šablono pritaikymas",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate patikrina failų sistemos vientisumą. template list parodo galimus šablonus.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz validate patikrina failų sistem...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate patikrina failų sistemos vientisumą. template list parodo galimus šablonus.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json validate patikrina failų sistemos...",
     "category": "Documentation",
     "page": "/lt/docs/repositories",
     "fragment": "validate-and-apply-a-template",

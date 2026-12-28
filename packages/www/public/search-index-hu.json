@@ -15315,8 +15315,8 @@
   {
     "id": "search-32052",
     "content": "Ellenőrzés és sablon alkalmazása",
-    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz A validate a fájlrendszer épségét ellenőrzi. A template list az elérhető sablonokat mutatja.",
-    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz A validate a fájlrendszer épség...",
+    "body": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json A validate a fájlrendszer épségét ellenőrzi. A template list az elérhető sablonokat mutatja.",
+    "excerpt": "rdc repo admin validate my-app rdc repo admin template apply my-app --template my-template --file ./my-template.json A validate a fájlrendszer épségét...",
     "category": "Documentation",
     "page": "/hu/docs/repositories",
     "fragment": "validate-and-apply-a-template",

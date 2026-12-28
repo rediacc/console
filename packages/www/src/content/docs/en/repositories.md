@@ -85,7 +85,7 @@ rdc repo admin ownership my-app
 
 ```bash
 rdc repo admin validate my-app
-rdc repo admin template apply my-app --template my-template --file ./my-template.tar.gz
+rdc repo admin template apply my-app --template my-template --file ./my-template.json
 ```
 
 `validate` checks filesystem integrity. `template list` shows available templates.
