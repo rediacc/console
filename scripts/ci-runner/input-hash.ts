@@ -16,6 +16,8 @@
  *   - `names`: globs in the `paths` grammar. Each matching tracked entry contributes `name\t<mode>\t<path>`: the set of names, not their bytes.
  *   - `refs`: ref names (`HEAD`, `origin/main`). Each contributes `ref\t<name>\t<sha>`, the commit it resolves to in the checkout; a ref that resolves to nothing makes the hash null (`ref-unresolved:<name>`), never a quiet empty line.
  * These EXTRA lines are deduplicated, sorted by their whole UTF-8 bytes, and appended to the files preimage after an `extra\n` marker (`filesHash`). A gate declaring none of the three has no extra lines, so its preimage, and every hash built on it, is byte-identical to the contract before W2.4. A gate that declares `lists` or `names` and no `paths` is NOT whole-tree: it reads those names plus the GLOBAL_INPUTS. `refs` alone does not scope a gate, because a ref is not a tree read. block_unverified_push.py (`v2_extra_lines`, `v2_files_hash`) implements the same bytes.
+ *
+ * THE RUNNER'S DATA FILES (2026-12-28). `scripts/ci-runner/**` is a global input because the runner's code can change what any gate does. Three files in it are data about single gates: gates.lock.json, manifest.ts and trace-ledger.ts (RUNNER_DATA). `path-trace.ts --write` changes them several times a day, and each change moved every gate's hash (0 of 365 carried between two receipts whose lock differed in one row). A traced gate that cannot read them (`mayReadRunnerData`) hashes the rest of the directory, file by file, and not these three; every other gate hashes the whole directory as before. What the three say about a gate reaches its hash another way: its lock entry is `defHash`, and a manifest entry that differs from the lock entry leaves the gate with no hash at all (`manifest-drift`), since the runner runs the manifest. The ledger is read by no code that runs or judges a gate in a receipt. The guard needs no second rule: the narrower set is recorded in `inputs.files`, which it re-hashes. An older receipt cannot be misread, because its preimage holds the three files' lines and the new one does not.
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -35,6 +37,17 @@ export const GLOBAL_INPUTS: readonly string[] = [
   'pyproject.toml',
   'scripts/ci-runner/**',
 ];
+/** The GLOBAL_INPUTS entry that holds the runner's code and its data files. */
+export const RUNNER_GLOB = 'scripts/ci-runner/**';
+const RUNNER_DIR = 'scripts/ci-runner';
+/** The runner's files that hold data about single gates and no code that runs or judges one. */
+export const RUNNER_DATA: readonly string[] = [
+  `${RUNNER_DIR}/gates.lock.json`,
+  `${RUNNER_DIR}/manifest.ts`,
+  `${RUNNER_DIR}/trace-ledger.ts`,
+];
+/** What a program must name to open a data file, or to start or import runner code that may. */
+const RUNNER_MENTION = 'ci-runner|gates\\.lock|trace-ledger';
 /** The lockfile names a nested workspace carries. */
 export const LOCKFILE_NAMES: readonly string[] = ['package-lock.json', 'uv.lock'];
 
@@ -144,10 +157,101 @@ export function matchGlob(glob: string, p: string): boolean {
   return globRe(glob).test(p);
 }
 
-function entryMatches(globs: RegExp[], rawGlobs: readonly string[], e: LsEntry): boolean {
-  if (globs.some((re) => re.test(e.path))) return true;
-  // A glob naming a gitlink directory (bare or `/**`) reaches the gitlink entry itself.
-  return e.mode === '160000' && rawGlobs.some((g) => g === e.path || g === `${e.path}/**`);
+/** The entries of one tree that a glob reaches, each glob worked out once: a literal glob is a lookup, any other is tested on the paths under its literal start. Testing every glob of every gate on every entry took 57 s of CPU per receipt (2026-12-28). */
+function entryMatcher(entries: readonly LsEntry[]): (glob: string) => readonly LsEntry[] {
+  const byPath = new Map(entries.map((e) => [e.path, e]));
+  const memo = new Map<string, readonly LsEntry[]>();
+  return (glob) => {
+    let hit = memo.get(glob);
+    if (hit !== undefined) return hit;
+    const star = glob.indexOf('*');
+    if (star < 0) {
+      const e = byPath.get(glob);
+      hit = e === undefined ? [] : [e];
+    } else {
+      const re = globRe(glob);
+      const start = glob.slice(0, star);
+      const found = entries.filter((e) => e.path.startsWith(start) && re.test(e.path));
+      // A glob naming a gitlink directory (bare or `/**`) reaches the gitlink entry itself.
+      const link = glob.endsWith('/**') ? byPath.get(glob.slice(0, -3)) : undefined;
+      hit = link?.mode === '160000' && !found.includes(link) ? [...found, link] : found;
+    }
+    memo.set(glob, hit);
+    return hit;
+  };
+}
+
+/** Whether a line is nothing but a comment in a file of that name; anything unclear is code. A block comment with code after its end, and a Python docstring, are code here. */
+function isCommentLine(file: string, line: string): boolean {
+  const s = line.trim();
+  if (/\.(?:[mc]?[jt]sx?|astro|go)$/.test(file))
+    return s.startsWith('//') || (/^(?:\/\*|\*(?:\s|\/|$))/.test(s) && !/\*\/\s*\S/.test(s));
+  return /\.(?:py|sh|bash|ya?ml|toml)$/.test(file) && s.startsWith('#');
+}
+
+/**
+ * The tracked files whose code names the runner directory or one of its data files, and every file of the directory itself: a gate that hashes none of them opens no data file. package.json is left out, because its scripts name the runner for everyone: a gate's own scripts are judged by their text, and a program that starts another one runs TypeScript of the directory, whose missed lookups the trace records as a listing of it.
+ */
+function runnerMentions(
+  root: string,
+  tree: string,
+  entries: readonly LsEntry[]
+): ReadonlySet<string> {
+  const out = new Set(entries.map((e) => e.path).filter((p) => p.startsWith(`${RUNNER_DIR}/`)));
+  let text = '';
+  try {
+    text = git(root, ['grep', '--no-color', '-z', '-n', '-a', '-E', RUNNER_MENTION, tree, '--']);
+  } catch (err) {
+    // Exit 1 is "no line matches". Anything else is no answer, and no answer must not free a gate.
+    if ((err as { status?: unknown }).status !== 1) throw err;
+  }
+  for (const rec of text.split('\n')) {
+    const [name, , line] = rec.split('\0');
+    if (line === undefined) continue;
+    const file = name.slice(tree.length + 1);
+    if (file !== 'package.json' && !isCommentLine(file, line)) out.add(file);
+  }
+  return out;
+}
+
+/**
+ * Whether a gate may read RUNNER_DATA, true whenever that is not ruled out. The declared `paths` alone cannot say it: until 2026-12-28 path-trace.ts dropped a read of these files from what it wrote, as covered by GLOBAL_INPUTS. Ruled out only for a traced gate (its `paths` and leaves then hold every other file its programs opened) that starts nothing of the runner in its command, scripts or leaves, lists neither the runner's directory nor its names, and hashes no file that names it. The one reader this does not see is a program that builds the name out of pieces; trace-honest.ts reds that read (`traceFindings`).
+ */
+function mayReadRunnerData(
+  entry: LockEntry,
+  scripts: Readonly<Record<string, string>>,
+  leaf: { files: readonly string[]; capped: boolean },
+  mentions: ReadonlySet<string>,
+  reached: (glob: string) => readonly LsEntry[]
+): boolean {
+  if (entry.pathsOrigin !== 'traced' || leaf.capped) return true;
+  if (new RegExp(RUNNER_MENTION).test(canon([entry.run, entry.leaves, scripts]))) return true;
+  const { lists, names } = nameInputsOf(entry);
+  if (lists.some((d) => d === RUNNER_DIR || d.startsWith(`${RUNNER_DIR}/`))) return true;
+  if (names.some((n) => RUNNER_DATA.some((p) => matchGlob(n, p)))) return true;
+  return (
+    leaf.files.some((f) => mentions.has(f)) ||
+    (entry.paths ?? []).some((g) => reached(g).some((e) => mentions.has(e.path)))
+  );
+}
+
+/** The ids of `lock` that hash RUNNER_DATA at `tree`: the whole-tree gates and every gate that may read them. trace-honest.ts holds the others to it. */
+export function runnerDataReaders(
+  root: string,
+  tree: string,
+  lock: Record<string, LockEntry>,
+  opts: Pick<HashOpts, 'scriptsOf' | 'leafFilesOf'>
+): Set<string> {
+  const entries = lsTree(root, tree);
+  const mentions = runnerMentions(root, tree, entries);
+  const reached = entryMatcher(entries);
+  return new Set(
+    Object.keys(lock).filter(
+      (id) =>
+        isWholeTree(lock[id]) ||
+        mayReadRunnerData(lock[id], opts.scriptsOf(id), opts.leafFilesOf(id), mentions, reached)
+    )
+  );
 }
 
 function hasFloat(x: unknown): boolean {
@@ -387,6 +491,8 @@ export interface HashOpts {
   exempt: Set<string> | ReadonlyMap<string, string | null>;
   scriptsOf: (id: string) => Record<string, string>;
   leafFilesOf: (id: string) => { files: string[]; capped: boolean };
+  /** The entry the runner really schedules for an id (manifest.ts). Where it differs from the lock entry, the verdict is of another command than the one hashed, so the gate gets no hash. Absent for a caller that schedules nothing itself. */
+  scheduledOf?: (id: string) => unknown;
   /** The commit a `refs` name resolves to, null when it does not; `gitResolveRef` in `root` when absent. */
   resolveRef?: (ref: string) => string | null;
 }
@@ -418,7 +524,19 @@ export function computeGateHashes(
   const entries = lsTree(root, tree);
   const salt = saltHash(root, tree);
   const result = new Map<string, GateHash>();
+  const mentions = runnerMentions(root, tree, entries);
+  const reached = entryMatcher(entries);
+  const byPath = new Map(entries.map((e) => [e.path, e]));
+  const runnerCode = entries
+    .map((e) => e.path)
+    .filter((p) => p.startsWith(`${RUNNER_DIR}/`) && !RUNNER_DATA.includes(p));
+  /** Whether the runner schedules another entry than the lock holds. JSON drops the unset keys a lock never writes. */
+  const drifted = (id: string): boolean => {
+    const spec = opts.scheduledOf?.(id);
+    return spec !== undefined && canon(JSON.parse(JSON.stringify(spec))) !== canon(lock[id]);
+  };
   const inProgress = new Set<string>();
+  let wholeTreeHash: string | undefined;
   const refMemo = new Map<string, string | null>();
   const resolveRef = (r: string): string | null => {
     if (!refMemo.has(r)) refMemo.set(r, (opts.resolveRef ?? ((x) => gitResolveRef(root, x)))(r));
@@ -434,10 +552,17 @@ export function computeGateHashes(
     const badNames = entry ? nameInputProblem(entry) : null;
     const wholeTree = isWholeTree(entry);
     const leaf = opts.leafFilesOf(id);
+    const scripts = opts.scriptsOf(id);
+    // THE RUNNER'S DATA FILES: a gate that cannot read them hashes the runner's code by name instead of the whole directory.
+    const freed =
+      !wholeTree &&
+      entry !== undefined &&
+      !mayReadRunnerData(entry, scripts, leaf, mentions, reached);
+    const global = freed ? GLOBAL_INPUTS.filter((x) => x !== RUNNER_GLOB) : GLOBAL_INPUTS;
     // THE PER-GATE LOCKFILES (K8): the nested workspace lockfiles its paths or leaves reach, as literal globs after GLOBAL_INPUTS.
     const globs = wholeTree
       ? [WHOLE_TREE_GLOB]
-      : [...paths, ...GLOBAL_INPUTS, ...workspaceLockfiles(entries, paths, leaf.files)];
+      : [...paths, ...global, ...workspaceLockfiles(entries, paths, leaf.files)];
     // THE NAME-SHAPED LINES (W2.4). Empty for a gate declaring none of lists/names/refs, which keeps its filesHash byte-identical.
     const extras: string[] = [];
     let unresolvedRef: string | null = null;
@@ -452,17 +577,22 @@ export function computeGateHashes(
         extras.push(`ref\t${r}\t${at}`);
       }
     }
-    const scripts = opts.scriptsOf(id);
-    const rawGlobs = globs;
-    const res = rawGlobs.map(globRe);
     // `**` already names every leaf, so listing them would only make each gate's hash input differ for nothing, and cost the guard one whole-tree hash per gate.
-    const files = wholeTree ? [] : [...new Set(leaf.files)];
-    const fileSet = new Set(files);
-    const lines = entries
-      .filter((e) => fileSet.has(e.path) || entryMatches(res, rawGlobs, e))
-      .map((e) => `${e.mode} ${e.oid}\t${e.path}`);
+    const files = wholeTree ? [] : [...new Set([...leaf.files, ...(freed ? runnerCode : [])])];
+    const hashFiles = (): string => {
+      const inputs = new Set(globs.flatMap((g) => reached(g)));
+      for (const f of files) {
+        const e = byPath.get(f);
+        if (e !== undefined) inputs.add(e);
+      }
+      return filesHash(
+        [...inputs].map((e) => `${e.mode} ${e.oid}\t${e.path}`),
+        extras
+      );
+    };
     const def = defHash(entry, scripts);
-    const fh = filesHash(lines, extras);
+    // Every whole-tree gate that names no ref hashes the same bytes, so they are hashed once.
+    const fh = wholeTree && extras.length === 0 ? (wholeTreeHash ??= hashFiles()) : hashFiles();
     const gh: GateHash = {
       id,
       inputHash: null,
@@ -497,7 +627,8 @@ export function computeGateHashes(
     const capped = !wholeTree && leaf.capped;
     // Inputs that cannot be named (a malformed lists/names/refs, a ref resolving to nothing) are unknown inputs: no artifact hash, no input hash.
     const namesUnknown = badNames !== null || unresolvedRef !== null;
-    if (!forbidden && !floats && !capped && !namesUnknown) {
+    const drift = drifted(id);
+    if (!forbidden && !floats && !capped && !namesUnknown && !drift) {
       // The artifact hash first: it holds for an exempt or env producer too, so it is computed whatever reason is named below.
       const artifactNeeds: string[] = [];
       for (const n of needs) {
@@ -512,6 +643,8 @@ export function computeGateHashes(
       gh.reason = 'forbidden-glob';
     } else if (floats) {
       gh.reason = 'float-in-entry';
+    } else if (drift) {
+      gh.reason = 'manifest-drift';
     } else if (badNames !== null) {
       gh.reason = 'bad-name-inputs';
     } else if (unresolvedRef !== null) {
@@ -754,6 +887,175 @@ function workspaceLockfileSelftest(tmpDir: string): void {
   }
 }
 
+/** The runner data rule: a refreshed row of ONE gate moves that gate and every possible reader of the data files, and leaves the others carried; a change to the runner's code still moves all. */
+function runnerDataSelftest(tmpDir: string): void {
+  const root = fs.mkdtempSync(path.join(tmpDir, 'input-hash-runner-'));
+  const g = (...a: string[]): string => git(root, a).trim();
+  g('init', '-q');
+  g('config', 'user.email', 't@example.invalid');
+  g('config', 'user.name', 't');
+  g('config', 'commit.gpgsign', 'false');
+  const w = (rel: string, body: string): void => {
+    fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true });
+    fs.writeFileSync(path.join(root, rel), body);
+  };
+  const commit = (m: string): string => {
+    g('add', '-A');
+    g('commit', '-q', '-m', m);
+    return g('rev-parse', 'HEAD^{tree}');
+  };
+  const [LOCK, MANIFEST, LEDGER] = [
+    'scripts/ci-runner/gates.lock.json',
+    'scripts/ci-runner/manifest.ts',
+    'scripts/ci-runner/trace-ledger.ts',
+  ];
+  w(LOCK, '[1]\n');
+  w(MANIFEST, 'export const GATES = [1];\n');
+  w(LEDGER, "export const L = { 'g:a': { seconds: 1 } };\n");
+  w('scripts/ci-runner/run.ts', 'run 1\n');
+  w('scripts/ci-runner/other.ts', 'other 1\n');
+  w('package.json', '{"scripts":{"ci":"tsx scripts/ci-runner/run.ts"}}\n');
+  w('a/x.py', 'a\n');
+  w('a/new.py', 'new\n');
+  w('b/y.py', '# scripts/ci-runner/gates.lock.json is named by a comment line only\nprint("b")\n');
+  w('b/z.ts', '/**\n * scripts/ci-runner/manifest.ts, a comment line\n */\n// ci-runner\nz();\n');
+  w('m/lock.py', 'LOCK = ROOT / "gates.lock.json"\n');
+  w('m/code.ts', "import { emit } from '../scripts/ci-runner/findings.js';\n");
+  w('m/tail.ts', "/* note */ read('scripts/ci-runner/manifest.ts');\n");
+  const t0 = commit('base');
+
+  const traced = (id: string, more: Partial<LockEntry>): LockEntry => ({
+    id,
+    run: 'x',
+    pathsOrigin: 'traced',
+    ...more,
+  });
+  const lock: Record<string, LockEntry> = {};
+  for (const e of [
+    traced('g:a', { paths: ['a/x.py'] }),
+    traced('g:b', { paths: ['b/**', 'package.json'] }),
+    traced('g:needsb', { paths: ['a/x.py'], needs: ['g:b'] }),
+    traced('g:declares', { paths: ['a/x.py', LOCK] }),
+    traced('g:leaf', { paths: ['a/x.py'] }),
+    traced('g:lists', { paths: ['a/x.py'], lists: ['scripts/ci-runner'] }),
+    traced('g:names', { paths: ['a/x.py'], names: ['**'] }),
+    traced('g:mentionlock', { paths: ['m/lock.py'] }),
+    traced('g:mentioncode', { paths: ['m/code.ts'] }),
+    traced('g:mentiontail', { paths: ['m/tail.ts'] }),
+    traced('g:runs', { run: 'tsx scripts/ci-runner/run.ts --list', paths: ['a/x.py'] }),
+    traced('g:script', { run: 'npm run list', paths: ['a/x.py'] }),
+    { id: 'g:hand', run: 'x', pathsOrigin: 'declared', paths: ['a/x.py'] },
+    { id: 'g:whole', run: 'x' },
+  ])
+    lock[e.id] = e;
+  const opts = (more: Partial<HashOpts> = {}): HashOpts => ({
+    exempt: new Map(),
+    scriptsOf: (id): Record<string, string> =>
+      id === 'g:script' ? { list: 'tsx scripts/ci-runner/run.ts' } : {},
+    leafFilesOf: (id) => ({ files: id === 'g:leaf' ? [LEDGER] : [], capped: false }),
+    ...more,
+  });
+  const all = Object.keys(lock);
+  const FREE = ['g:a', 'g:b', 'g:needsb'];
+  const READERS = all.filter((id) => !FREE.includes(id));
+  const moved = (
+    t: string,
+    u: string,
+    l: Record<string, LockEntry> = lock
+  ): { moved: string[]; held: string[] } => {
+    const before = computeGateHashes(root, t, lock, opts());
+    const after = computeGateHashes(root, u, l, opts());
+    const out = { moved: [] as string[], held: [] as string[] };
+    for (const id of all) {
+      const [x, y] = [before.get(id)?.inputHash, after.get(id)?.inputHash];
+      must(
+        typeof x === 'string' && typeof y === 'string',
+        `${id} must be carriable in the fixture`
+      );
+      (x === y ? out.held : out.moved).push(id);
+    }
+    return out;
+  };
+  const same = (x: string[], y: string[]): boolean =>
+    x.length === y.length && x.every((v) => y.includes(v));
+
+  // (b), (d), (g): the ledger, the lock and the manifest move the possible readers and the whole-tree gate, and nothing else.
+  let prev = t0;
+  for (const [file, body] of [
+    [LEDGER, "export const L = { 'g:a': { seconds: 2 } };\n"],
+    [LOCK, '[2]\n'],
+    [MANIFEST, 'export const GATES = [2];\n'],
+  ]) {
+    w(file, body);
+    const next = commit(file);
+    const r = moved(prev, next);
+    must(
+      same(r.held, FREE) && same(r.moved, READERS),
+      `a change to ${file} must move exactly the possible readers; held ${r.held.join()}, moved ${r.moved.join()}`
+    );
+    prev = next;
+  }
+  // (a), (e): a changed entry moves its own gate (and what needs it), with the lock's bytes moving too.
+  for (const [what, id, entry, want] of [
+    ['a new path', 'g:a', { paths: ['a/x.py', 'a/new.py'] }, ['g:a']],
+    ['a new run string', 'g:a', { run: 'y' }, ['g:a']],
+    ['a new needs edge', 'g:a', { needs: ['g:b'] }, ['g:a']],
+    ['a new budget', 'g:b', { slow: true, budgetS: 60 }, ['g:b', 'g:needsb']],
+  ] as [string, string, Partial<LockEntry>, string[]][]) {
+    w(LOCK, `[${JSON.stringify(what)}]\n`);
+    const next = commit(what);
+    const r = moved(prev, next, { ...lock, [id]: { ...lock[id], ...entry } });
+    must(
+      same(r.moved, [...READERS, ...want]),
+      `${what} of ${id} must move ${want.join()} beside the possible readers, moved ${r.moved.join()}`
+    );
+    prev = next;
+  }
+  // (c): the runner's code, an added and a removed runner file move every gate.
+  for (const step of ['edit', 'add', 'remove']) {
+    if (step === 'edit') w('scripts/ci-runner/run.ts', 'run 2\n');
+    else if (step === 'add') w('scripts/ci-runner/added.ts', 'new\n');
+    else fs.rmSync(path.join(root, 'scripts/ci-runner/added.ts'));
+    const next = commit(step);
+    must(moved(prev, next).held.length === 0, `(${step}) a change to the runner's code moves all`);
+    prev = next;
+  }
+  // What a carried entry records is what it hashed: the runner's code by name and no data file, so the push guard re-hashes the same set.
+  const at = computeGateHashes(root, prev, lock, opts());
+  const rec = at.get('g:a')?.inputs;
+  must(
+    rec !== undefined &&
+      !rec.globs.includes(RUNNER_GLOB) &&
+      same(rec.files, ['scripts/ci-runner/other.ts', 'scripts/ci-runner/run.ts']),
+    `a gate that cannot read the data files records the runner's code files, got ${JSON.stringify(rec)}`
+  );
+  must(
+    at.get('g:hand')?.inputs.globs.includes(RUNNER_GLOB) === true,
+    'a possible reader records the whole runner glob, as before'
+  );
+  // THE RUNNER RUNS THE MANIFEST, THE HASH READS THE LOCK. Where the two disagree on a gate, the verdict belongs to another command, so the gate has no hash, and neither has what builds on it.
+  const drift = computeGateHashes(
+    root,
+    prev,
+    lock,
+    opts({
+      scheduledOf: (id) =>
+        id === 'g:b' ? { ...lock[id], run: 'true' } : { ...lock[id], unset: undefined },
+    })
+  );
+  must(
+    drift.get('g:b')?.reason === 'manifest-drift' &&
+      drift.get('g:b')?.inputHash === null &&
+      drift.get('g:b')?.artifactHash === null &&
+      drift.get('g:needsb')?.reason === 'needs-null:g:b',
+    'a gate scheduled from another entry than the lock holds is never hashed'
+  );
+  must(
+    drift.get('g:a')?.inputHash === at.get('g:a')?.inputHash,
+    'CONTROL: an equal scheduled entry (key order and unset keys aside) changes nothing'
+  );
+}
+
 export function inputHashSelftest(tmpDir: string): void {
   const root = fs.mkdtempSync(path.join(tmpDir, 'input-hash-'));
   try {
@@ -796,6 +1098,7 @@ export function inputHashSelftest(tmpDir: string): void {
         `K8: a nested lockfile ${f} is a per-gate input, never a GLOBAL_INPUTS one`
       );
     }
+    runnerDataSelftest(tmpDir);
     workspaceLockfileSelftest(tmpDir);
     must(
       !GLOBAL_INPUTS.some((g) => matchGlob(g, 'src/unrelated.ts')),

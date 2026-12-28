@@ -43,7 +43,14 @@ import { shared as runRoot } from '../lib/runtmp.js';
 import { LEASE_HELD_ENV, spawnWatched } from './exec.js';
 import { GateCores, gateCoresSelftest } from './gate-cores.js';
 import { catBlobs, gainedImports, makeNewImports } from './import-drift.js';
-import { CARRY_EXEMPT_REL, exemptIdsOf, matchGlob } from './input-hash.js';
+import {
+  CARRY_EXEMPT_REL,
+  exemptIdsOf,
+  matchGlob,
+  RUNNER_DATA,
+  runnerDataReaders,
+  scriptsMapOf,
+} from './input-hash.js';
 import { openLease, type RunnerLease } from './lease-client.js';
 import {
   attribute,
@@ -1157,6 +1164,27 @@ async function main(argv: string[]): Promise<number> {
     }
     return s;
   };
+  // Which gates hash the runner's data files, worked out once and only when a trace read one of them.
+  let dataReaders: Set<string> | undefined;
+  const hashesRunnerData = (id: string, reads: ReadonlySet<string>): boolean => {
+    if (!RUNNER_DATA.some((p) => reads.has(p))) return true;
+    if (dataReaders === undefined) {
+      const scripts =
+        (
+          JSON.parse(fs.readFileSync(path.join(args.root, 'package.json'), 'utf8')) as {
+            scripts?: Record<string, string>;
+          }
+        ).scripts ?? {};
+      dataReaders = runnerDataReaders(args.root, 'HEAD', Object.fromEntries(lockById), {
+        scriptsOf: (x) => scriptsMapOf(lockById.get(x)?.run ?? '', scripts),
+        leafFilesOf: (x) => {
+          const closure = leafClosure(args.root, lockById.get(x)?.leaves ?? []);
+          return { files: [...closure.files], capped: closure.capped };
+        },
+      });
+    }
+    return dataReaders.has(id);
+  };
   // ALREADY JUDGED: the trace receipts (trace-receipt.ts) are read by --quick and written after a clean trace; a named run is the seed's and touches neither.
   let receiptsFile: string | undefined;
   let judge: string | undefined;
@@ -1372,14 +1400,16 @@ async function main(argv: string[]): Promise<number> {
           console.error(`  trace  CUT   ${id} (${why}; the ${args.budgetS}s budget ran out)`);
           return;
         }
+        const attr = attribute(run.access, view);
         const f = run.capped
           ? capFindings(id, run, args.maxLogMb)
           : traceFindings(
               e,
-              attribute(run.access, view),
+              attr,
               run.exit,
               leafFilesOf(e),
-              needsClosure(e.id, lockById)
+              needsClosure(e.id, lockById),
+              hashesRunnerData(id, attr.reads)
             );
         traced++;
         findings.push(...f);
@@ -1540,6 +1570,20 @@ async function selftest(): Promise<number> {
     traceFindings(entry, attr(['package-lock.json']), 0, new Set()).length === 0,
     'the root lockfile is a global input, so reading it needs no declaration'
   );
+  // A runner data file is a global input only of the gates whose hash holds it.
+  for (const p of RUNNER_DATA) {
+    const freed = traceFindings(entry, attr([p, 'scripts/ci-runner/run.ts']), 0, new Set());
+    check(
+      freed.length === 1 && freed[0].what.includes(p),
+      `a read of ${p} by a gate whose hash leaves it out is a finding`
+    );
+    check(
+      traceFindings(entry, attr([p]), 0, new Set(), new Set(), true).length === 0 &&
+        traceFindings({ ...entry, paths: [p] }, attr([p]), 0, new Set()).length === 0 &&
+        traceFindings(entry, attr([p]), 0, new Set([p])).length === 0,
+      `CONTROL: ${p} is declared by the hash of a possible reader, by a path and by a leaf`
+    );
+  }
   const f1 = traceFindings(entry, attr(['a/x.ts', 'c.txt']), 0, new Set());
   check(
     f1.length === 1 &&

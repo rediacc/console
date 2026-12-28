@@ -3,7 +3,13 @@
  *
  * WHY A MODULE OF ITS OWN. check:ci-gate-contract's selftest proves trace-honest's `traceFindings` fires on a fixture read outside the declared paths. Importing it from trace-honest.ts dragged trace-honest.ts and path-trace.ts, with every tree write and agent/** read they hold, into that gate's reach (check:ci-gate-tree-writes, check:ci-record-paths). The judgement, the lock entry and attribution shapes it reads, and the build-producer table now live here, and path-trace.ts and trace-honest.ts import them, so a reader of the judgement reaches nothing heavier than input-hash.ts.
  */
-import { CARRY_EXEMPT_REL, GLOBAL_INPUTS, lockfileReachedBy, matchGlob } from './input-hash.js';
+import {
+  CARRY_EXEMPT_REL,
+  GLOBAL_INPUTS,
+  lockfileReachedBy,
+  matchGlob,
+  RUNNER_DATA,
+} from './input-hash.js';
 
 export interface LockEntry {
   id: string;
@@ -154,7 +160,9 @@ export function traceFindings(
   exit: number,
   leafFiles: ReadonlySet<string>,
   /** Every node the gate reaches through needs (path-trace.ts needsClosure); defaults to its direct needs. */
-  closure: ReadonlySet<string> = new Set(entry.needs ?? [])
+  closure: ReadonlySet<string> = new Set(entry.needs ?? []),
+  /** Whether the gate's hash holds the runner's data files (input-hash.ts `runnerDataReaders`). A gate it leaves out must name the ones it reads. */
+  hashesRunnerData = false
 ): Finding[] {
   const out: Finding[] = [];
   const fix = fixFor(entry);
@@ -226,6 +234,16 @@ export function traceFindings(
     );
   const globs = declaredGlobs(entry);
   const reads = [...attr.reads].filter((p) => !isDeclared(p, globs, leafFiles)).sort(byteOrder);
+  if (!hashesRunnerData)
+    for (const p of RUNNER_DATA)
+      if (
+        attr.reads.has(p) &&
+        !leafFiles.has(p) &&
+        !(entry.paths ?? []).some((g) => matchGlob(g, p))
+      )
+        add(
+          `reads ${p}, which its hash leaves out: no file it declares names it, so its verdict would be carried over a change to that file`
+        );
   const shown = reads.slice(0, 20);
   for (const p of shown) add(`reads ${p}, outside its paths`);
   if (reads.length > shown.length)

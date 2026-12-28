@@ -13,7 +13,7 @@
  *   - a directory with at least FOLD_MIN_FILES tracked files of which more than half were read becomes `dir/**`, or, when every read under it shares one extension, `dir/*.ext` plus `dir/**\/*.ext` (F2 B6);
  *   - a read inside a submodule names the bare gitlink path, which reaches the gitlink entry exactly as `<gitlink>/**` does (input-hash.ts `entryMatches`);
  *   - a path holding a glob metacharacter the hasher refuses (`?`, `[`, `{`, or `*`) folds to its nearest clean ancestor directory;
- *   - reads already inside GLOBAL_INPUTS are dropped, since every gate with `paths` hashes those anyway.
+ *   - reads already inside GLOBAL_INPUTS are dropped, since every gate with `paths` hashes those anyway; a read of one of the runner's data files (input-hash.ts RUNNER_DATA) is kept, since not every gate hashes them.
  *
  * WHEN THE ANSWER IS "WHOLE TREE", and it is written down with its reason rather than guessed: a gate that connects to an address that is neither loopback nor a unix socket (reason `network`: its verdict can move with nothing in the tree moving), a gate that touches git metadata (its verdict depends on history, on what files hold through the index, or on an index command other than a name-only `git ls-files`), reaches more than WHOLE_TREE_FRACTION of the tracked entries through its content globs (`lists` and `names` hash names, so they do not count toward that line), reads, lists and names nothing tracked at all, or exits non-zero under the trace (a red run may have stopped before reading everything). Under `--all-whole-tree`, non-gate entries and carry-exempt rows with no `kind` are not traced; an explicit `--gate <id>` traces the entry it names. A carry-exempt row WITH a kind (carry-exempt.json `network`, `history` or `cache`) is traced, and that kind waives its own whole-tree reason and no other (F2 B7).
  *
@@ -47,6 +47,7 @@ import {
   GLOBAL_INPUTS,
   matchGlob,
   nameInputProblem,
+  RUNNER_DATA,
 } from './input-hash.js';
 import { openLease, type RunnerLease } from './lease-client.js';
 import {
@@ -1613,7 +1614,9 @@ export function fold(
       `reads untracked build output with no needs edge naming its producer (${shown}), so no input hash would move when that output does; add the producer to needs, then re-trace`
     );
   }
-  const isGlobal = (f: string): boolean => GLOBAL_INPUTS.some((g) => matchGlob(g, f));
+  // The runner's data files are written when read: a gate that names none of them does not hash them (input-hash.ts `mayReadRunnerData`).
+  const isGlobal = (f: string): boolean =>
+    !RUNNER_DATA.includes(f) && GLOBAL_INPUTS.some((g) => matchGlob(g, f));
   const files = [...attr.reads].filter((f) => !isGlobal(f));
   const dirGlobs = new Set<string>();
   const fileGlobs = new Set<string>();
@@ -3572,6 +3575,18 @@ async function selftest(): Promise<number> {
   check(
     v7.kind === 'paths' && v7.paths.join(',') === 'package.json',
     'a read inside GLOBAL_INPUTS is dropped, an ordinary root file is kept'
+  );
+  const vData = fold(
+    attribute(mk(['package.json', 'scripts/ci-runner/gates.lock.json']), {
+      ...view,
+      files: [...view.files, 'scripts/ci-runner/gates.lock.json'],
+    }),
+    view
+  );
+  check(
+    vData.kind === 'paths' &&
+      vData.paths.join(',') === 'package.json,scripts/ci-runner/gates.lock.json',
+    `a read of a runner data file is written, since not every gate hashes it (got ${vData.kind === 'paths' ? vData.paths.join(',') : vData.reason})`
   );
   const v8 = fold(attribute(mk(['scripts/ci-runner/run.ts']), view), view);
   check(

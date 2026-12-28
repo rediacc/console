@@ -7358,6 +7358,8 @@ interface IncrementalInput {
   disposable: boolean;
   /** The gate ids the run selected. */
   selected: string[];
+  /** The entry the runner schedules for an id (manifest.ts); a gate whose lock entry differs is never hashed (`manifest-drift`). Undefined is said out loud, so a caller cannot forget it. */
+  scheduledOf: ((id: string) => unknown) | undefined;
 }
 
 /**
@@ -7392,6 +7394,7 @@ function incrementalPlan(input: IncrementalInput): {
       const closure = leafClosure(input.root, Array.isArray(leaves) ? (leaves as string[]) : []);
       return { files: [...closure.files], capped: closure.capped };
     },
+    scheduledOf: input.scheduledOf,
   });
   return { ...decideCarry({ ...input, hashes, salt }), hashes, salt };
 }
@@ -7408,7 +7411,9 @@ function incrementalInputOf(
   if (lockText === undefined || pkgText === undefined) return undefined;
   const lock: Record<string, LockEntry> = {};
   for (const entry of JSON.parse(lockText) as LockEntry[]) lock[entry.id] = entry;
+  const scheduled = new Map(GATES.map((spec) => [spec.id, spec]));
   return {
+    scheduledOf: (id) => scheduled.get(id),
     root: REPO_ROOT,
     tree,
     lock,
@@ -7633,9 +7638,14 @@ function incrementalSelftest(tmpDir: string): { failures: string[]; assertions: 
     const plan = (
       tree: string,
       prior: PriorReceipt | readonly PriorReceipt[] | null,
-      opts: { lock?: Record<string, LockEntry>; disposable?: boolean } = {}
+      opts: {
+        lock?: Record<string, LockEntry>;
+        disposable?: boolean;
+        scheduledOf?: (id: string) => unknown;
+      } = {}
     ) =>
       incrementalPlan({
+        scheduledOf: opts.scheduledOf,
         root,
         tree,
         lock: opts.lock ?? lockOf('true'),
@@ -7710,6 +7720,16 @@ function incrementalSelftest(tmpDir: string): { failures: string[]; assertions: 
     check(
       identical.hashes.get('g:none')?.inputs.globs[0] === WHOLE_TREE_GLOB,
       'a gate declaring no paths records the whole tree as its input, which is what the push guard recomputes'
+    );
+    // A verdict of a command the lock does not hold is neither carried nor left for a later run to carry.
+    const drifting = plan(t1, r1, {
+      scheduledOf: (id) => ({ ...lockOf('true')[id], ...(id === 'g:b' ? { run: 'exit 0' } : {}) }),
+    });
+    check(
+      drifting.run.join() === 'g:b' &&
+        drifting.hashes.get('g:b')?.reason === 'manifest-drift' &&
+        receiptOf(t1, drifting, {}).gates['g:b'].inputHash === null,
+      `a gate whose manifest entry differs from its lock entry must run and record no hash, ran ${drifting.run.join()}`
     );
     const r2 = receiptOf(t2, second, {});
     check(
