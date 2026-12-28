@@ -219,14 +219,15 @@ const ACCOUNT_WEB_EXTRA_UNTRANSLATED_PATTERNS = [
 /** Same-as-English values a single locale genuinely shares with English, keyed by locale. Each applies to that locale's files only, so the same word left untranslated in another locale is still refused. */
 export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> = {
   de: [
-    '^App$', // the German word for an application, spelled as in English (deletedApps.app)
+    '^Apps?$', // the German word for an application and its plural, spelled as in English (deletedApps.app, approve action.facts.apps)
+    '^Backups$', // the word of the German portal and help pages (approve action.facts.backups)
     '^(Terminal|Repositories)$', // the same words in German (the console terminal pill; the plural German uses for repositories, statements.metric.repositories)
     '^(Version|Website|Bank|Partner|Bonus)$', // ordinary German words, spelled as in English
     '^BIC \\(optional\\)$', // the bank code and the German word for "optional" (earnings tax.bic)
     '^(Tallinn|Berlin)$', // names of cities in German (offers.hours)
   ],
   es: [
-    '^App$', // the Spanish word for an application, spelled as in English (deletedApps.app)
+    '^Apps?$', // the Spanish word for an application and its plural, spelled as in English (deletedApps.app, approve action.facts.apps)
     '^Terminal$', // the same word in Spanish (the console terminal pill)
     '^Partners?$', // the loanword the Spanish portal uses for our partners in every text
     '^Asia$', // the Spanish name of the continent
@@ -249,6 +250,7 @@ export const ACCOUNT_WEB_LOCALE_UNTRANSLATED_PATTERNS: Record<string, string[]> 
   ],
   pt: [
     '^Terminal$', // the same word in Portuguese (the console terminal pill)
+    '^Backups$', // the word of the Portuguese portal and help pages (approve action.facts.backups)
     '^Tallinn$', // the name of the city in the Portuguese portal
   ],
   tr: [
