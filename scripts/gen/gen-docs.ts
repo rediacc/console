@@ -240,8 +240,7 @@ interface Rendered {
 }
 
 /** The page `--selftest` lays into the working tree for a moment. Checks run beside each other, so a second run of this script can list that page and find it gone, or read a provider that does not exist: it is no document of the repo, and only `--could-affect` answers for it. */
-const isSelftestProbe = (f: string): boolean =>
-  path.basename(f).startsWith('.selftest-untracked-');
+const isSelftestProbe = (f: string): boolean => path.basename(f).startsWith('.selftest-untracked-');
 
 function build(root: string): { rendered: Rendered[] } | { errors: string[] } {
   const cache = new Map<string, string[]>();
