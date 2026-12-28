@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: de
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Jeder Befehl wirkt auf ein Repository, das per Ref adressiert wird (`name`, `name:tag` oder `name@machine`). Eine Form für alle Repositories gibt es nicht.
 
+## Ein Fork auf einer anderen Maschine
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Dabei entsteht ein temporärer Fork. Er wird an `server-1` gesendet und von der ersten Maschine entfernt. Danach wird die Kopie auf der anderen Maschine gestartet. Die Config führt sie als `my-app-server-1:staging`. Ohne `--up` wird die Kopie nicht gestartet.
+
+- Das Original läuft weiter und bleibt unverändert.
+- Alle Daten der App gehen mit, auch gespeicherte Passwörter. Ressourcenlimits nicht.
+- Nach einer Unterbrechung führen Sie denselben Befehl erneut aus. Er macht da weiter, wo er aufgehört hat.
+
+Hat `server-1` keine Domain, dann hat die Kopie keine öffentliche Adresse. So geben Sie ihr eine:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Das Image wird mit derselben GUID kopiert, es ist also ein Backup oder eine Migration, kein Fork. Für eine unabhängige Kopie führen Sie zuerst `rdc repo fork` aus und pushen den Fork. Der erste Push überträgt das ganze Image. Spätere Pushes senden nur geänderte Blöcke gegen ein aufbewahrtes Basis-Image, ohne Flags. Die Kopie landet als Backup-Artefakt, nicht als laufendes Repository. So machen Sie daraus eines:
+Das Image wird mit derselben GUID kopiert, es ist also ein Backup oder eine Migration, kein Fork. Für eine unabhängige Kopie [erstellen Sie einen Fork auf der anderen Maschine](#a-fork-on-another-machine). Der erste Push überträgt das ganze Image. Spätere Pushes senden nur geänderte Blöcke gegen ein aufbewahrtes Basis-Image, ohne Flags. Die Kopie landet als Backup-Artefakt, nicht als laufendes Repository. So machen Sie daraus eines:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

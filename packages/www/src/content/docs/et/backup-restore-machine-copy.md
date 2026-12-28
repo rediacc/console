@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: et
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Iga käsk töötab ühe hoidlaga, mida adresseeritakse viitega (`name`, `name:tag` või `name@machine`). Kõigi hoidlate vormi pole.
 
+## Hargnemine teises masinas
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+See teeb ajutise hargnemise, saadab selle masinasse `server-1`, eemaldab ajutise hargnemise esimesest masinast ja käivitab koopia teises masinas. Seadistuses on see kirjas nimega `my-app-server-1:staging`. Ilma liputa `--up` koopiat ei käivitata.
+
+- Originaal töötab edasi ja seda ei muudeta.
+- Kaasa lähevad kõik rakenduse andmed, ka salvestatud paroolid. Ressursipiiranguid kaasa ei võeta.
+- Kui töö katkeb, käivita sama käsk uuesti. See jätkab sealt, kus pooleli jäi.
+
+Kui masinal `server-1` pole domeeni, pole koopial avalikku aadressi. Nii saad sellele aadressi anda:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Tõmmis kopeeritakse sama GUID-iga, seega on see varukoopia või migratsioon, mitte hargnemine. Sõltumatu koopia jaoks käivita esmalt `rdc repo fork` ja tee push hargnemisest. Esimene push kannab kogu tõmmist. Hilisemad pushid saadavad ainult muutunud plokid säilitatud aluse suhtes, ilma lippudeta. Koopia maandub varukoopia artefaktina, mitte töötava hoidlana. Muuda see selliseks käsuga:
+Tõmmis kopeeritakse sama GUID-iga, seega on see varukoopia või migratsioon, mitte hargnemine. Sõltumatu koopia saamiseks [tee hargnemine teise masinasse](#a-fork-on-another-machine). Esimene push kannab kogu tõmmist. Hilisemad pushid saadavad ainult muutunud plokid säilitatud aluse suhtes, ilma lippudeta. Koopia maandub varukoopia artefaktina, mitte töötava hoidlana. Muuda see selliseks käsuga:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: nl
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Elke opdracht werkt op één repository, aangeduid met een ref (`name`, `name:tag` of `name@machine`). U kunt niet alle repository's in één keer opgeven.
 
+## Een fork op een andere machine
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Hiermee wordt een tijdelijke fork gemaakt en naar `server-1` gestuurd. Daarna wordt de tijdelijke fork van de eerste machine verwijderd en wordt de kopie op de andere machine gestart. In de configuratie staat de kopie als `my-app-server-1:staging`. Zonder `--up` wordt de kopie niet gestart.
+
+- Het origineel blijft draaien en verandert niet.
+- Alle gegevens van de app gaan mee, ook opgeslagen wachtwoorden. Resourcelimieten niet.
+- Na een onderbreking voert u dezelfde opdracht opnieuw uit. Die gaat verder waar hij gebleven was.
+
+Heeft `server-1` geen domein, dan heeft de kopie geen openbaar adres. Zo geeft u de kopie een adres:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-De image wordt met dezelfde GUID gekopieerd, dus dit is een back-up of migratie, geen fork. Voer voor een onafhankelijke kopie eerst `rdc repo fork` uit en push de fork. De eerste push neemt de hele image mee. Latere pushes sturen alleen de gewijzigde blokken ten opzichte van een bewaarde basisimage, zonder opties. De kopie komt aan als back-upartefact, niet als draaiende repository. Maak er zo een draaiende repository van:
+De image wordt met dezelfde GUID gekopieerd, dus dit is een back-up of migratie, geen fork. Voor een onafhankelijke kopie [maakt u een fork op de andere machine](#a-fork-on-another-machine). De eerste push neemt de hele image mee. Latere pushes sturen alleen de gewijzigde blokken ten opzichte van een bewaarde basisimage, zonder opties. De kopie komt aan als back-upartefact, niet als draaiende repository. Maak er zo een draaiende repository van:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

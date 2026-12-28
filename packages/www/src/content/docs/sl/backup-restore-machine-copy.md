@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sl
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Vsak ukaz deluje na enem repozitoriju, podanem s sklicem (`name`, `name:tag` ali `name@machine`). Oblike za vse repozitorije ni.
 
+## Fork na drugem stroju
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Ukaz naredi začasen fork, ga pošlje na `server-1`, odstrani začasni fork s prvega stroja in zažene kopijo na drugem. Konfiguracija jo zabeleži kot `my-app-server-1:staging`. Brez `--up` se kopija ne zažene.
+
+- Izvirnik teče naprej in ostane nespremenjen.
+- Prenesejo se vsi podatki aplikacije, tudi shranjena gesla. Omejitve virov se ne prenesejo.
+- Po prekinitvi znova zaženite isti ukaz. Nadaljuje tam, kjer je ostal.
+
+Če `server-1` nima domene, kopija nima javnega naslova. Dodelite ga tako:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Potiskanje
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Slika se kopira z istim GUID, zato je to varnostna kopija ali selitev, ne fork. Za neodvisno kopijo najprej zaženite `rdc repo fork` in potisnite fork. Prvo potiskanje prenese celotno sliko. Poznejša potiskanja brez dodatnih zastavic pošljejo samo spremenjene bloke glede na ohranjeno osnovno sliko. Kopija pristane kot artefakt varnostne kopije, ne kot tekoč repozitorij. V repozitorij ga spremenite z:
+Slika se kopira z istim GUID, zato je to varnostna kopija ali selitev, ne fork. Za neodvisno kopijo [naredite fork na drugem stroju](#a-fork-on-another-machine). Prvo potiskanje prenese celotno sliko. Poznejša potiskanja brez dodatnih zastavic pošljejo samo spremenjene bloke glede na ohranjeno osnovno sliko. Kopija pristane kot artefakt varnostne kopije, ne kot tekoč repozitorij. V repozitorij ga spremenite z:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

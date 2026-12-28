@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: da
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Hver kommando virker på ét repository, angivet ved ref (`name`, `name:tag` eller `name@machine`). Der findes ingen variant, der tager alle repositories på én gang.
 
+## En fork på en anden maskine
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Dette opretter en midlertidig fork, sender den til `server-1`, fjerner den midlertidige fork fra den første maskine og starter kopien på den anden. Konfigurationen registrerer den som `my-app-server-1:staging`. Uden `--up` bliver kopien ikke startet.
+
+- Originalen kører videre og bliver ikke ændret.
+- Alle appens data følger med, også gemte adgangskoder. Det gør ressourcegrænserne ikke.
+- Efter en afbrydelse kører du den samme kommando igen. Den fortsætter, hvor den slap.
+
+Hvis `server-1` ikke har noget domæne, har kopien ingen offentlig adresse. Sådan giver du den en:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Imaget kopieres med samme GUID, så det er en sikkerhedskopi eller en migrering, ikke en fork. Vil du have en uafhængig kopi, så kør først `rdc repo fork`, og push forken. Det første push overfører hele imaget. Senere pushes sender kun ændrede blokke mod et bevaret basisimage, uden flag. Kopien lander som et backupartefakt, ikke som et kørende repository. Gør den til et repository med:
+Imaget kopieres med samme GUID, så det er en sikkerhedskopi eller en migrering, ikke en fork. Vil du have en uafhængig kopi, så [lav en fork på den anden maskine](#a-fork-on-another-machine). Det første push overfører hele imaget. Senere pushes sender kun ændrede blokke mod et bevaret basisimage, uden flag. Kopien lander som et backupartefakt, ikke som et kørende repository. Gør den til et repository med:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

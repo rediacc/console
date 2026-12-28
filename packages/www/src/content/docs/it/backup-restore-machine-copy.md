@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: it
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Ogni comando agisce su un solo repository, indicato con un ref (`name`, `name:tag` o `name@machine`). Non esiste una forma per tutti i repository.
 
+## Un fork su un'altra macchina
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Questo comando crea un fork temporaneo, lo invia a `server-1`, rimuove il fork temporaneo dalla prima macchina e avvia la copia sull'altra macchina. La configurazione la registra come `my-app-server-1:staging`. Senza `--up`, la copia non viene avviata.
+
+- L'originale continua a funzionare e non viene modificato.
+- Tutti i dati dell'app vengono copiati, comprese le password memorizzate. I limiti di risorse no.
+- Dopo un'interruzione, esegui di nuovo lo stesso comando. Riprende da dove si era fermato.
+
+Se `server-1` non ha un dominio, la copia non ha un indirizzo pubblico. Per assegnargliene uno:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-L'immagine viene copiata con lo stesso GUID, quindi si tratta di un backup o di una migrazione, non di un fork. Per una copia indipendente, esegui prima `rdc repo fork` e invia il fork. Il primo push trasferisce l'intera immagine. Con i push successivi vengono inviati solo i blocchi modificati rispetto a un'immagine di base conservata, senza alcun flag. La copia arriva come artefatto di backup, non come repository in esecuzione. Per trasformarla in un repository:
+L'immagine viene copiata con lo stesso GUID, quindi si tratta di un backup o di una migrazione, non di un fork. Per una copia indipendente, [crea un fork sull'altra macchina](#a-fork-on-another-machine). Il primo push trasferisce l'intera immagine. Con i push successivi vengono inviati solo i blocchi modificati rispetto a un'immagine di base conservata, senza alcun flag. La copia arriva come artefatto di backup, non come repository in esecuzione. Per trasformarla in un repository:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

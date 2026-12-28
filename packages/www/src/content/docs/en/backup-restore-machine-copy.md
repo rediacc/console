@@ -12,6 +12,9 @@ proofs:
   - id: put-aside
     ref: packages/cli/src/services/repo/put-aside.ts#putAsideSentence
     hash: 69ffa4048e31
+  - id: fork-elsewhere
+    ref: packages/cli/src/commands/repo-fork-elsewhere.ts#finish
+    hash: 9a3ec692fe5a
 ---
 
 # Machine-to-Machine Copies
@@ -20,13 +23,35 @@ proofs:
 
 Each command acts on one repository, addressed by ref (`name`, `name:tag` or `name@machine`). There is no all-repositories form.
 
+## A fork on another machine
+
+<!-- proof: fork-elsewhere -->
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+This makes a temporary fork, sends it to `server-1`, removes the temporary fork from the first machine and starts the copy there. The config records it as `my-app-server-1:staging`. Without `--up`, the copy is not started.
+
+- The original keeps running and is not changed.
+- All data of the app goes along, stored passwords included. Resource limits do not.
+- After a break, run the same command again. It goes on from there.
+
+If `server-1` has no domain, the copy has no public address. To give it one:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-The image is copied with the same GUID, so this is a backup or migration, not a fork. For an independent copy, run `rdc repo fork` first and push the fork. The first push carries the whole image. Later pushes send only changed blocks against a retained base image, with no flags. The copy lands as a backup artifact, not a running repository. Turn it into one with:
+The image is copied with the same GUID, so this is a backup or migration, not a fork. For an independent copy, [make a fork on the other machine](#a-fork-on-another-machine). The first push carries the whole image. Later pushes send only changed blocks against a retained base image, with no flags. The copy lands as a backup artifact, not a running repository. Turn it into one with:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

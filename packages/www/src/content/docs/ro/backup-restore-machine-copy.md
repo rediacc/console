@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ro
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Fiecare comandă acționează asupra unui singur depozit, adresat printr-o referință (`name`, `name:tag` sau `name@machine`). Nu există o formă pentru toate depozitele.
 
+## Un fork pe alt sistem
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Comanda creează un fork temporar, îl trimite la `server-1`, elimină forkul temporar de pe primul sistem și pornește copia pe celălalt sistem. Configurația o înregistrează ca `my-app-server-1:staging`. Fără `--up`, copia nu este pornită.
+
+- Originalul continuă să ruleze și nu este modificat.
+- Toate datele aplicației sunt copiate, inclusiv parolele stocate. Limitele de resurse, nu.
+- După o întrerupere, rulați din nou aceeași comandă. Continuă de unde a rămas.
+
+Dacă `server-1` nu are domeniu, copia nu are adresă publică. Pentru a-i atribui una:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Imaginea este copiată cu același GUID, deci este un backup sau o migrare, nu un fork. Pentru o copie independentă, rulați mai întâi `rdc repo fork` și trimiteți forkul. Primul push transferă întreaga imagine. Cele următoare trimit numai blocurile modificate față de o imagine de bază păstrată, fără opțiuni suplimentare. Copia ajunge ca artefact de backup, nu ca depozit în funcțiune. Pentru a o transforma într-un depozit în funcțiune, rulați:
+Imaginea este copiată cu același GUID, deci este un backup sau o migrare, nu un fork. Pentru o copie independentă, [creați un fork pe celălalt sistem](#a-fork-on-another-machine). Primul push transferă întreaga imagine. Cele următoare trimit numai blocurile modificate față de o imagine de bază păstrată, fără opțiuni suplimentare. Copia ajunge ca artefact de backup, nu ca depozit în funcțiune. Pentru a o transforma într-un depozit în funcțiune, rulați:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

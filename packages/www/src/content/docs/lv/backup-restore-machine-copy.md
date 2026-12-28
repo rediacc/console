@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lv
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Katra komanda darbojas ar vienu repozitoriju, ko norāda ar atsauci (`name`, `name:tag` vai `name@machine`). Varianta, kas aptvertu visus repozitorijus, nav.
 
+## Atzarojums citā ierīcē
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Tiek izveidots pagaidu atzarojums un nosūtīts uz `server-1`. Tad pagaidu atzarojumu noņem no pirmās ierīces un kopiju palaiž otrā ierīcē. Konfigurācijā tā ir ierakstīta kā `my-app-server-1:staging`. Bez `--up` kopija netiek palaista.
+
+- Oriģināls turpina darboties un netiek mainīts.
+- Tiek pārnesti visi lietotnes dati, arī saglabātās paroles. Resursu ierobežojumi netiek pārnesti.
+- Ja darbība tiek pārtraukta, izpildiet to pašu komandu vēlreiz. Tā turpinās no vietas, kur apstājās.
+
+Ja ierīcei `server-1` nav domēna, kopijai nav publiskas adreses. Lai piešķirtu adresi:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Nosūtīšana (push)
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Attēlu kopē ar to pašu GUID, tāpēc tā ir rezerves kopija vai migrācija, nevis atzarojums. Neatkarīgai kopijai vispirms izpildiet `rdc repo fork` un nosūtiet atzarojumu. Pirmā nosūtīšana pārnes visu attēlu. Nākamās nosūta tikai mainītos blokus attiecībā pret paturēto bāzes attēlu, bez karodziņiem. Galamērķī kopija ir rezerves kopijas artefakts, nevis strādājošs repozitorijs. Par repozitoriju to pārvērš ar:
+Attēlu kopē ar to pašu GUID, tāpēc tā ir rezerves kopija vai migrācija, nevis atzarojums. Ja vajadzīga neatkarīga kopija, [izveidojiet atzarojumu otrā ierīcē](#a-fork-on-another-machine). Pirmā nosūtīšana pārnes visu attēlu. Nākamās nosūta tikai mainītos blokus attiecībā pret paturēto bāzes attēlu, bez karodziņiem. Galamērķī kopija ir rezerves kopijas artefakts, nevis strādājošs repozitorijs. Par repozitoriju to pārvērš ar:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

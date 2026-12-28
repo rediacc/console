@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: cs
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Každý příkaz pracuje s jedním repozitářem, který se zadává odkazem (`name`, `name:tag` nebo `name@machine`). Podoba pro všechny repozitáře neexistuje.
 
+## Fork na jiném stroji
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Příkaz vytvoří dočasný fork, odešle ho na `server-1`, odstraní dočasný fork z prvního stroje a spustí kopii na druhém. Konfigurace ji zaznamená jako `my-app-server-1:staging`. Bez `--up` se kopie nespustí.
+
+- Původní aplikace běží dál a nemění se.
+- Přenesou se všechna data aplikace, včetně uložených hesel. Limity prostředků se nepřenesou.
+- Po přerušení spusťte stejný příkaz znovu. Naváže tam, kde skončil.
+
+Pokud `server-1` nemá doménu, kopie nemá veřejnou adresu. Přidělíte ji takto:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Obraz se zkopíruje se stejným GUID, jde tedy o zálohu nebo migraci, ne o fork. Potřebujete-li nezávislou kopii, spusťte nejdřív `rdc repo fork` a odešlete fork. První odeslání přenese celý obraz. Další odeslání posílají jen změněné bloky oproti uchovanému základnímu obrazu, bez jakýchkoli přepínačů. Kopie na cíli vznikne jako zálohový artefakt, ne jako běžící repozitář. Běžící repozitář z ní vytvoříte takto:
+Obraz se zkopíruje se stejným GUID, jde tedy o zálohu nebo migraci, ne o fork. Potřebujete-li nezávislou kopii, [vytvořte fork na druhém stroji](#a-fork-on-another-machine). První odeslání přenese celý obraz. Další odeslání posílají jen změněné bloky oproti uchovanému základnímu obrazu, bez jakýchkoli přepínačů. Kopie na cíli vznikne jako zálohový artefakt, ne jako běžící repozitář. Běžící repozitář z ní vytvoříte takto:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

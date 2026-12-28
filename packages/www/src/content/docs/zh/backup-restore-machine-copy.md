@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: zh
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 每条命令作用于一个仓库，用引用指定（`name`、`name:tag` 或 `name@machine`）。没有针对所有仓库的形式。
 
+## 在另一台机器上分叉
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+该命令会创建一个临时分叉，将它发送到 `server-1`，从第一台机器上删除这个临时分叉，并在目标机器上启动副本。配置中将它记为 `my-app-server-1:staging`。如果不加 `--up`，副本不会启动。
+
+- 原应用继续运行，不会有任何改动。
+- 应用的所有数据都会一起带过去，包括已保存的密码。资源限制不会带过去。
+- 如果操作中断，请再次运行同一条命令。它会从中断处继续。
+
+如果 `server-1` 没有域名，副本就没有公网地址。要为它分配一个地址：
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## 推送
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-镜像以相同的 GUID 复制，所以这是备份或迁移，而不是分叉。若要得到独立的副本，请先运行 `rdc repo fork`，再推送该分叉。首次推送会传输整个镜像。之后的推送无需任何参数，只针对保留的基础镜像发送变化的块。副本以备份产物的形式存放，而不是运行中的仓库。用下面的命令把它变成仓库：
+镜像以相同的 GUID 复制，所以这是备份或迁移，而不是分叉。若要得到独立的副本，请[在另一台机器上创建分叉](#a-fork-on-another-machine)。首次推送会传输整个镜像。之后的推送无需任何参数，只针对保留的基础镜像发送变化的块。副本以备份产物的形式存放，而不是运行中的仓库。用下面的命令把它变成仓库：
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

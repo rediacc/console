@@ -62,6 +62,7 @@ A fork is a new, independent repository with its own GUID and its own network ra
 ```bash
 rdc repo fork my-app --tag staging         # creates my-app:staging
 rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
+rdc repo fork my-app --tag staging --to server-1 --up    # the same on another machine
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: pt
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ O `rdc repo push` e o `rdc repo pull` copiam um repositório encriptado entre du
 
 Cada comando atua sobre um repositório, indicado por ref (`name`, `name:tag` ou `name@machine`). Não existe uma forma para todos os repositórios.
 
+## Um fork noutra máquina
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Isto cria um fork temporário, envia-o para `server-1`, remove o fork temporário da primeira máquina e arranca a cópia na outra máquina. A configuração regista-a como `my-app-server-1:staging`. Sem `--up`, a cópia não é arrancada.
+
+- O original continua a funcionar e não é alterado.
+- Todos os dados da aplicação vão junto, incluindo as palavras-passe guardadas. Os limites de recursos, não.
+- Após uma interrupção, execute novamente o mesmo comando. Continua a partir de onde ficou.
+
+Se `server-1` não tiver domínio, a cópia não tem endereço público. Para lhe atribuir um:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-A imagem é copiada com o mesmo GUID, pelo que isto é um backup ou uma migração, não um fork. Para uma cópia independente, execute primeiro `rdc repo fork` e envie o fork. O primeiro envio leva a imagem inteira. Os envios seguintes enviam apenas os blocos alterados em relação a uma imagem base retida, sem opções. A cópia fica como artefacto de backup, não como repositório em execução. Transforme-a num com:
+A imagem é copiada com o mesmo GUID, pelo que isto é um backup ou uma migração, não um fork. Para uma cópia independente, [crie um fork na outra máquina](#a-fork-on-another-machine). O primeiro envio leva a imagem inteira. Os envios seguintes enviam apenas os blocos alterados em relação a uma imagem base retida, sem opções. A cópia fica como artefacto de backup, não como repositório em execução. Transforme-a num com:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

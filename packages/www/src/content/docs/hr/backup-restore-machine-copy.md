@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hr
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Svaka naredba djeluje na jedan repozitorij, naveden referencom (`name`, `name:tag` ili `name@machine`). Ne postoji oblik za sve repozitorije.
 
+## Fork na drugom stroju
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Naredba izrađuje privremeni fork, šalje ga na `server-1`, uklanja privremeni fork s prvog stroja i pokreće kopiju na drugom. Konfiguracija je bilježi kao `my-app-server-1:staging`. Bez `--up` kopija se ne pokreće.
+
+- Izvornik nastavlja raditi i ne mijenja se.
+- Prenose se svi podaci aplikacije, uključujući pohranjene lozinke. Ograničenja resursa ne prenose se.
+- Nakon prekida ponovno pokrenite istu naredbu. Nastavlja ondje gdje je stala.
+
+Ako `server-1` nema domenu, kopija nema javnu adresu. Dodijelite je ovako:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Slika se kopira s istim GUID-om, pa je to sigurnosna kopija ili premještanje, a ne fork. Za neovisnu kopiju najprije pokrenite `rdc repo fork` pa pošaljite fork. Prvi push prenosi cijelu sliku. Kasniji pushevi šalju samo promijenjene blokove u odnosu na zadržanu osnovnu sliku, bez ikakvih zastavica. Kopija na odredište stiže kao artefakt sigurnosne kopije, a ne kao pokrenuti repozitorij. U repozitorij je pretvorite ovako:
+Slika se kopira s istim GUID-om, pa je to sigurnosna kopija ili premještanje, a ne fork. Za neovisnu kopiju [napravite fork na drugom stroju](#a-fork-on-another-machine). Prvi push prenosi cijelu sliku. Kasniji pushevi šalju samo promijenjene blokove u odnosu na zadržanu osnovnu sliku, bez ikakvih zastavica. Kopija na odredište stiže kao artefakt sigurnosne kopije, a ne kao pokrenuti repozitorij. U repozitorij je pretvorite ovako:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

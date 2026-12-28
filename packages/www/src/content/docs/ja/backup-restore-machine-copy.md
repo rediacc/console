@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ja
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 各コマンドは、参照（`name`、`name:tag`、`name@machine`）で指定した1つのリポジトリに対して動作します。すべてのリポジトリを対象にする形式はありません。
 
+## 別のマシンにフォークする
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+このコマンドは一時的なフォークを作り、`server-1`に送り、最初のマシンから一時的なフォークを削除して、送り先でコピーを起動します。configには`my-app-server-1:staging`として記録されます。`--up`がなければ、コピーは起動しません。
+
+- 元のアプリはそのまま稼働し、変更されません。
+- 保存されたパスワードを含め、アプリのすべてのデータが一緒に送られます。リソース制限は引き継がれません。
+- 中断した場合は、同じコマンドをもう一度実行してください。中断したところから続きます。
+
+`server-1`にドメインがない場合、コピーには公開アドレスがありません。アドレスを割り当てるには、次のコマンドを使います：
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## プッシュ
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-イメージは同じGUIDでコピーされるため、これはフォークではなく、バックアップまたは移行です。独立したコピーが必要な場合は、先に`rdc repo fork`を実行して、そのフォークをプッシュします。最初のプッシュはイメージ全体を送ります。以降のプッシュは、保持されているベースイメージとの差分のブロックだけを、フラグなしで送ります。コピーは、稼働中のリポジトリではなく、バックアップのアーティファクトとして置かれます。リポジトリにするには、次のコマンドを使います。
+イメージは同じGUIDでコピーされるため、これはフォークではなく、バックアップまたは移行です。独立したコピーが必要な場合は、[別のマシンにフォークを作成してください](#a-fork-on-another-machine)。最初のプッシュはイメージ全体を送ります。以降のプッシュは、保持されているベースイメージとの差分のブロックだけを、フラグなしで送ります。コピーは、稼働中のリポジトリではなく、バックアップのアーティファクトとして置かれます。リポジトリにするには、次のコマンドを使います。
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: zh-Hant
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 每個指令只作用於一個儲存庫，以參照指定（`name`、`name:tag` 或 `name@machine`）。沒有一次處理所有儲存庫的形式。
 
+## 在另一台機器上分叉
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+這個指令會建立一個暫時的分叉，將它傳送到 `server-1`，從第一台機器上移除這個暫時分叉，並在目的地機器上啟動副本。設定檔會將它記錄為 `my-app-server-1:staging`。如果沒有加上 `--up`，副本不會啟動。
+
+- 原本的應用程式會繼續執行，不會有任何變更。
+- 應用程式的所有資料都會一併帶過去，包括已儲存的密碼。資源限制則不會。
+- 如果操作中斷，請再次執行同一個指令。它會從中斷處繼續。
+
+如果 `server-1` 沒有網域，副本就沒有公開位址。若要為它指定一個：
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## 推送
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-映像檔以相同的 GUID 複製，因此這是備份或遷移，不是分叉。若需要獨立的副本，請先執行 `rdc repo fork`，再推送分叉。第一次推送會傳送整個映像檔。之後的推送只會依保留的基底映像檔傳送變更的區塊，不需要任何旗標。副本以備份成品的形式落地，並不是執行中的儲存庫。用下列指令將它轉為儲存庫：
+映像檔以相同的 GUID 複製，因此這是備份或遷移，不是分叉。若需要獨立的副本，請[在另一台機器上建立分叉](#a-fork-on-another-machine)。第一次推送會傳送整個映像檔。之後的推送只會依保留的基底映像檔傳送變更的區塊，不需要任何旗標。副本以備份成品的形式落地，並不是執行中的儲存庫。用下列指令將它轉為儲存庫：
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sk
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Každý príkaz pracuje s jedným repozitárom, ktorý určíte odkazom (`name`, `name:tag` alebo `name@machine`). Variant pre všetky repozitáre neexistuje.
 
+## Fork na inom stroji
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Príkaz vytvorí dočasný fork, odošle ho na `server-1`, odstráni dočasný fork z prvého stroja a spustí kópiu na druhom. Konfigurácia ju zaznamená ako `my-app-server-1:staging`. Bez `--up` sa kópia nespustí.
+
+- Pôvodná aplikácia beží ďalej a nemení sa.
+- Prenesú sa všetky údaje aplikácie vrátane uložených hesiel. Limity zdrojov sa neprenesú.
+- Po prerušení spustite ten istý príkaz znova. Bude pokračovať tam, kde skončil.
+
+Ak `server-1` nemá doménu, kópia nemá verejnú adresu. Pridelíte ju takto:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Obraz sa skopíruje s rovnakým GUID, takže ide o zálohu alebo migráciu, nie o fork. Ak chcete nezávislú kópiu, najprv spustite `rdc repo fork` a odošlite fork. Prvý push prenesie celý obraz. Ďalšie posielajú voči ponechanému základnému obrazu iba zmenené bloky, bez akýchkoľvek prepínačov. Kópia sa uloží ako artefakt zálohy, nie ako bežiaci repozitár. Na repozitár ju zmeníte takto:
+Obraz sa skopíruje s rovnakým GUID, takže ide o zálohu alebo migráciu, nie o fork. Ak chcete nezávislú kópiu, [vytvorte fork na druhom stroji](#a-fork-on-another-machine). Prvý push prenesie celý obraz. Ďalšie posielajú voči ponechanému základnému obrazu iba zmenené bloky, bez akýchkoľvek prepínačov. Kópia sa uloží ako artefakt zálohy, nie ako bežiaci repozitár. Na repozitár ju zmeníte takto:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

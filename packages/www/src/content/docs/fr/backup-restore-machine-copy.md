@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: fr
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Chaque commande agit sur un seul dépôt, désigné par une référence (`name`, `name:tag` ou `name@machine`). Il n'existe pas de forme pour tous les dépôts.
 
+## Un fork sur une autre machine
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Cette commande crée un fork temporaire, l'envoie vers `server-1`, le supprime de la première machine et démarre la copie sur l'autre machine. La configuration l'enregistre sous le nom `my-app-server-1:staging`. Sans `--up`, la copie n'est pas démarrée.
+
+- L'original continue de fonctionner et n'est pas modifié.
+- Toutes les données de l'application suivent, y compris les mots de passe stockés. Les limites de ressources, non.
+- Après une interruption, relancez la même commande. Elle reprend là où elle s'est arrêtée.
+
+Si `server-1` n'a pas de domaine, la copie n'a pas d'adresse publique. Pour lui en donner une :
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-L'image est copiée avec le même GUID : il s'agit donc d'une sauvegarde ou d'une migration, pas d'un fork. Pour une copie indépendante, exécutez d'abord `rdc repo fork` et envoyez le fork. Le premier envoi transporte l'image entière. Les envois suivants n'envoient que les blocs modifiés par rapport à une image de base conservée, sans option. La copie arrive comme un artefact de sauvegarde, pas comme un dépôt en cours d'exécution. Transformez-la en dépôt avec :
+L'image est copiée avec le même GUID : il s'agit donc d'une sauvegarde ou d'une migration, pas d'un fork. Pour une copie indépendante, [créez un fork sur l'autre machine](#a-fork-on-another-machine). Le premier envoi transporte l'image entière. Les envois suivants n'envoient que les blocs modifiés par rapport à une image de base conservée, sans option. La copie arrive comme un artefact de sauvegarde, pas comme un dépôt en cours d'exécution. Transformez-la en dépôt avec :
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

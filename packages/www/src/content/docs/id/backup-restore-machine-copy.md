@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: id
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Setiap perintah bekerja pada satu repositori, yang dirujuk dengan ref (`name`, `name:tag`, atau `name@machine`). Tidak ada bentuk untuk semua repositori sekaligus.
 
+## Fork di mesin lain
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Perintah ini membuat fork sementara, mengirimnya ke `server-1`, menghapus fork sementara itu dari mesin pertama, lalu menjalankan salinannya di sana. Konfigurasi mencatatnya sebagai `my-app-server-1:staging`. Tanpa `--up`, salinan tidak dijalankan.
+
+- Aplikasi asli tetap berjalan dan tidak diubah.
+- Semua data aplikasi ikut terbawa, termasuk kata sandi yang tersimpan. Batas sumber daya tidak ikut.
+- Jika proses terputus, jalankan lagi perintah yang sama. Proses akan dilanjutkan dari titik terakhir.
+
+Jika `server-1` tidak memiliki domain, salinan tidak memiliki alamat publik. Untuk memberinya alamat:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Image disalin dengan GUID yang sama, jadi ini adalah cadangan atau migrasi, bukan fork. Untuk salinan yang independen, jalankan `rdc repo fork` terlebih dahulu lalu push fork tersebut. Push pertama membawa seluruh image. Push berikutnya hanya mengirim blok yang berubah terhadap image dasar yang disimpan, tanpa flag. Salinan tiba sebagai artefak cadangan, bukan repositori yang berjalan. Ubah menjadi repositori dengan:
+Image disalin dengan GUID yang sama, jadi ini adalah cadangan atau migrasi, bukan fork. Untuk salinan yang independen, [buat fork di mesin lain](#a-fork-on-another-machine). Push pertama membawa seluruh image. Push berikutnya hanya mengirim blok yang berubah terhadap image dasar yang disimpan, tanpa flag. Salinan tiba sebagai artefak cadangan, bukan repositori yang berjalan. Ubah menjadi repositori dengan:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

@@ -8,8 +8,8 @@ tags:
 subcategory: workloads
 order: 4
 language: et
-sourceHash: "8144c389e3ec55ff"
-sourceCommit: "585de64f51d344ef064482bb25a6542a82350d9b"
+sourceHash: "94cbfa44c159155a"
+sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
 # Repositooriumid
@@ -64,6 +64,7 @@ Hargnemine on uus, iseseisev hoidla oma GUID-i ja oma võrguvahemikuga. See jaga
 ```bash
 rdc repo fork my-app --tag staging         # creates my-app:staging
 rdc repo fork my-app --tag staging --up    # fork, mount and start in one step
+rdc repo fork my-app --tag staging --to server-1 --up    # the same on another machine
 rdc repo fork my-app --tag scratch --up --no-wait
 ```
 

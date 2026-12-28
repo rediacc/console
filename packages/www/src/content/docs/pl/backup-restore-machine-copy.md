@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: pl
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Każde polecenie działa na jednym repozytorium, wskazanym przez ref (`name`, `name:tag` lub `name@machine`). Nie ma wersji dla wszystkich repozytoriów.
 
+## Fork na innej maszynie
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+To polecenie tworzy tymczasowy fork, wysyła go na `server-1`, usuwa tymczasowy fork z pierwszej maszyny i uruchamia kopię na drugiej. Konfiguracja zapisuje ją jako `my-app-server-1:staging`. Bez `--up` kopia nie jest uruchamiana.
+
+- Oryginał działa dalej i pozostaje bez zmian.
+- Przenoszone są wszystkie dane aplikacji, także zapisane hasła. Limity zasobów nie są przenoszone.
+- Po przerwaniu uruchom to samo polecenie jeszcze raz. Ruszy od miejsca, w którym stanęło.
+
+Jeśli `server-1` nie ma domeny, kopia nie ma publicznego adresu. Aby go nadać:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Wysyłanie (push)
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Obraz jest kopiowany z tym samym GUID, więc to kopia zapasowa lub migracja, a nie fork. Jeśli potrzebujesz niezależnej kopii, najpierw uruchom `rdc repo fork` i wyślij fork. Pierwszy push przenosi cały obraz. Kolejne wysyłają tylko zmienione bloki względem zachowanego obrazu bazowego, bez dodatkowych opcji. Kopia trafia na miejsce jako artefakt kopii zapasowej, a nie jako działające repozytorium. Zamienisz ją w repozytorium poleceniem:
+Obraz jest kopiowany z tym samym GUID, więc to kopia zapasowa lub migracja, a nie fork. Jeśli potrzebujesz niezależnej kopii, [zrób fork na drugiej maszynie](#a-fork-on-another-machine). Pierwszy push przenosi cały obraz. Kolejne wysyłają tylko zmienione bloki względem zachowanego obrazu bazowego, bez dodatkowych opcji. Kopia trafia na miejsce jako artefakt kopii zapasowej, a nie jako działające repozytorium. Zamienisz ją w repozytorium poleceniem:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

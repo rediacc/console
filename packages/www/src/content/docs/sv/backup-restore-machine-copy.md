@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sv
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Varje kommando arbetar med ett repository, angivet med en referens (`name`, `name:tag` eller `name@machine`). Kommandona kan inte köras för alla repositoryn på en gång.
 
+## En fork på en annan maskin
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Det här skapar en tillfällig fork, skickar den till `server-1`, tar bort den tillfälliga forken från den första maskinen och startar kopian på den andra. Konfigurationen registrerar den som `my-app-server-1:staging`. Utan `--up` startas inte kopian.
+
+- Originalet fortsätter att köras och ändras inte.
+- All data i appen följer med, även sparade lösenord. Det gör inte resursgränserna.
+- Efter ett avbrott kör du samma kommando igen. Det fortsätter där det slutade.
+
+Om `server-1` inte har någon domän får kopian ingen offentlig adress. Så här ger du den en:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Push
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Avbildningen kopieras med samma GUID, så det här är en säkerhetskopia eller migrering, inte en fork. Vill du ha en fristående kopia kör du `rdc repo fork` först och skickar forken. Den första överföringen innehåller hela avbildningen. Senare överföringar skickar bara ändrade block mot en sparad basavbildning, utan några flaggor. Kopian blir en säkerhetskopiefil, inte ett repository som körs. Så här gör du den till ett sådant:
+Avbildningen kopieras med samma GUID, så det här är en säkerhetskopia eller migrering, inte en fork. Vill du ha en fristående kopia kan du [skapa en fork på den andra maskinen](#a-fork-on-another-machine). Den första överföringen innehåller hela avbildningen. Senare överföringar skickar bara ändrade block mot en sparad basavbildning, utan några flaggor. Kopian blir en säkerhetskopiefil, inte ett repository som körs. Så här gör du den till ett sådant:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: tr
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Her komut, bir referansla (`name`, `name:tag` veya `name@machine`) adreslenen tek bir depo üzerinde çalışır. Tüm depoları kapsayan bir biçim yoktur.
 
+## Başka bir makinede fork
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Bu komut geçici bir fork oluşturur, onu `server-1` makinesine gönderir, geçici fork'u ilk makineden kaldırır ve kopyayı diğer makinede başlatır. Kopya yapılandırmaya `my-app-server-1:staging` adıyla kaydedilir. `--up` olmadan kopya başlatılmaz.
+
+- Asıl uygulama çalışmaya devam eder ve değişmez.
+- Kayıtlı parolalar dahil uygulamanın tüm verileri birlikte gider. Kaynak sınırları gitmez.
+- Bir kesintiden sonra aynı komutu yeniden çalıştırın. Kaldığı yerden devam eder.
+
+`server-1` makinesinin bir alan adı yoksa kopyanın herkese açık bir adresi olmaz. Ona bir adres vermek için:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Gönderme
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-İmaj aynı GUID ile kopyalanır; bu bir yedek veya taşımadır, fork değildir. Bağımsız bir kopya için önce `rdc repo fork` çalıştırın ve fork'u gönderin. İlk gönderim imajın tamamını taşır. Sonraki gönderimler, korunan bir temel imaja göre yalnızca değişen blokları gönderir ve bayrak gerektirmez. Kopya çalışan bir depo olarak değil, yedek yapıtı olarak iner. Onu çalışan bir depoya şöyle dönüştürün:
+İmaj aynı GUID ile kopyalanır; bu bir yedek veya taşımadır, fork değildir. Bağımsız bir kopya için [diğer makinede bir fork oluşturun](#a-fork-on-another-machine). İlk gönderim imajın tamamını taşır. Sonraki gönderimler, korunan bir temel imaja göre yalnızca değişen blokları gönderir ve bayrak gerektirmez. Kopya çalışan bir depo olarak değil, yedek yapıtı olarak iner. Onu çalışan bir depoya şöyle dönüştürün:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

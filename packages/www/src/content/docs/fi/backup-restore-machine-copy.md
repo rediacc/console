@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: fi
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Jokainen komento koskee yhtä säilöä, johon viitataan viitteellä (`name`, `name:tag` tai `name@machine`). Kaikki säilöt kerralla kattavaa muotoa ei ole.
 
+## Haarauma toisella koneella
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Tämä tekee väliaikaisen haarauman, lähettää sen koneelle `server-1`, poistaa väliaikaisen haarauman ensimmäiseltä koneelta ja käynnistää kopion toisella koneella. Konfiguraatioon se merkitään nimellä `my-app-server-1:staging`. Ilman valitsinta `--up` kopiota ei käynnistetä.
+
+- Alkuperäinen pysyy käynnissä eikä muutu.
+- Kaikki sovelluksen data siirtyy mukana, myös tallennetut salasanat. Resurssirajat eivät siirry.
+- Jos ajo keskeytyy, aja sama komento uudelleen. Se jatkaa siitä, mihin jäi.
+
+Jos koneella `server-1` ei ole verkkotunnusta, kopiolla ei ole julkista osoitetta. Näin annat sille osoitteen:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Lähetys
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Levykuva kopioidaan samalla GUID-tunnuksella, joten kyseessä on varmuuskopio tai siirto, ei haarauma. Jos haluat itsenäisen kopion, aja ensin `rdc repo fork` ja lähetä haarauma. Ensimmäinen lähetys siirtää koko levykuvan. Myöhemmät lähetykset siirtävät vain muuttuneet lohkot säilytettyyn peruslevykuvaan verrattuna, ilman erillisiä valitsimia. Kopio saapuu varmuuskopiona, ei käynnissä olevana säilönä. Muuta se säilöksi näin:
+Levykuva kopioidaan samalla GUID-tunnuksella, joten kyseessä on varmuuskopio tai siirto, ei haarauma. Jos haluat itsenäisen kopion, [tee haarauma toiselle koneelle](#a-fork-on-another-machine). Ensimmäinen lähetys siirtää koko levykuvan. Myöhemmät lähetykset siirtävät vain muuttuneet lohkot säilytettyyn peruslevykuvaan verrattuna, ilman erillisiä valitsimia. Kopio saapuu varmuuskopiona, ei käynnissä olevana säilönä. Muuta se säilöksi näin:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

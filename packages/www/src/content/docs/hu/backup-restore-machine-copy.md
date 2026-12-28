@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hu
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ Az `rdc repo push` és az `rdc repo pull` SSH-n keresztül másol titkosított a
 
 Mindegyik parancs egyetlen adattárra hat, amelyet hivatkozással címez meg (`name`, `name:tag` vagy `name@machine`). Nincs olyan formája, amely az összes adattárra vonatkozna.
 
+## Fork egy másik gépen
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+A parancs ideiglenes forkot készít, elküldi a `server-1` gépre, eltávolítja az ideiglenes forkot az első gépről, és a másik gépen elindítja a másolatot. A konfiguráció `my-app-server-1:staging` néven rögzíti. `--up` nélkül a másolat nem indul el.
+
+- Az eredeti tovább fut, és nem változik.
+- Az alkalmazás minden adata átkerül, a tárolt jelszavak is. Az erőforráskorlátok nem kerülnek át.
+- Megszakadás után futtassa újra ugyanazt a parancsot. Onnan folytatja, ahol abbamaradt.
+
+Ha a `server-1` gépnek nincs domainje, a másolatnak nincs nyilvános címe. Így adhat neki címet:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Küldés
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-A lemezkép azonos GUID-dal másolódik, tehát ez biztonsági mentés vagy költöztetés, nem fork. Független másolathoz először futtassa az `rdc repo fork` parancsot, és a forkot küldje el. Az első küldés a teljes lemezképet viszi át. A későbbi küldések csak a megváltozott blokkokat küldik egy megtartott alaplemezképhez képest, kapcsolók nélkül. A másolat mentési artefaktumként érkezik meg, nem futó adattárként. Futó adattár így lesz belőle:
+A lemezkép azonos GUID-dal másolódik, tehát ez biztonsági mentés vagy költöztetés, nem fork. Független másolathoz [készítsen forkot a másik gépen](#a-fork-on-another-machine). Az első küldés a teljes lemezképet viszi át. A későbbi küldések csak a megváltozott blokkokat küldik egy megtartott alaplemezképhez képest, kapcsolók nélkül. A másolat mentési artefaktumként érkezik meg, nem futó adattárként. Futó adattár így lesz belőle:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up

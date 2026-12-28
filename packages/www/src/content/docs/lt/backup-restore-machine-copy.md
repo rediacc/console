@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lt
-sourceHash: "e8fe68936cf9a641"
+sourceHash: "6b4e354e9c6350ca"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -18,13 +18,33 @@ sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 
 Kiekviena komanda veikia su viena saugykla, kuri nurodoma kaip `name`, `name:tag` arba `name@machine`. Visų saugyklų iš karto nurodyti negalima.
 
+## Atšaka kitame įrenginyje
+
+```bash
+rdc repo fork my-app --tag staging --to server-1 --up
+```
+
+Taip sukuriama laikina atšaka ir išsiunčiama į `server-1`. Tada laikina atšaka pašalinama iš pirmojo įrenginio, o kopija paleidžiama antrajame. Konfigūracijoje ji įrašoma kaip `my-app-server-1:staging`. Be `--up` kopija nepaleidžiama.
+
+- Originalas veikia toliau ir nekeičiamas.
+- Perkeliami visi programos duomenys, taip pat ir išsaugoti slaptažodžiai. Išteklių apribojimai neperkeliami.
+- Jei vykdymas nutrūko, įvykdykite tą pačią komandą dar kartą. Ji tęs nuo tos vietos, kur sustojo.
+
+Jei `server-1` neturi domeno, kopija neturi viešo adreso. Norėdami suteikti adresą:
+
+```bash
+rdc machine infra set server-1 --base-domain example.com
+rdc machine infra push server-1
+rdc repo up my-app-server-1:staging
+```
+
 ## Siuntimas (push)
 
 ```bash
 rdc repo push my-app --to server-1
 ```
 
-Atvaizdas nukopijuojamas su tuo pačiu GUID, todėl tai atsarginė kopija arba perkėlimas, o ne atšaka. Jei reikia nepriklausomos kopijos, pirmiausia įvykdykite `rdc repo fork` ir išsiųskite atšaką. Pirmas siuntimas perduoda visą atvaizdą. Vėlesni siuntimai be jokių parinkčių perduoda tik pasikeitusius blokus, palyginti su išsaugotu baziniu atvaizdu. Kopija atsiranda kaip atsarginės kopijos artefaktas, o ne kaip veikianti saugykla. Saugykla ją paverskite taip:
+Atvaizdas nukopijuojamas su tuo pačiu GUID, todėl tai atsarginė kopija arba perkėlimas, o ne atšaka. Jei reikia nepriklausomos kopijos, [sukurkite atšaką kitame įrenginyje](#a-fork-on-another-machine). Pirmas siuntimas perduoda visą atvaizdą. Vėlesni siuntimai be jokių parinkčių perduoda tik pasikeitusius blokus, palyginti su išsaugotu baziniu atvaizdu. Kopija atsiranda kaip atsarginės kopijos artefaktas, o ne kaip veikianti saugykla. Saugykla ją paverskite taip:
 
 ```bash
 rdc backup restore my-app@server-1 --as my-app --machine server-1 --up
