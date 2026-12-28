@@ -152,7 +152,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
   - `components/ai-credits/LotsTable.tsx`
   - `components/ai-credits/RecentCallsTable.tsx`
   - `components/ai-credits/UsageSumsTable.tsx`
-  - `components/ai/timeline/Cards.tsx`
+  - `components/run-card/Cards.tsx`
   - `components/config-editor/MergeConflictsDialog.tsx`
   - `components/config-editor/ReviewChangesDialog.tsx`
   - `components/config/RecoveryUsageTable.tsx`
@@ -288,7 +288,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
   - `components/ai/chat/AttachPicker.tsx`
   - `components/ai/chat/Composer.tsx`
   - `components/ai/chat/UserRunCard.tsx`
-  - `components/ai/timeline/RunCardTabs.tsx`
+  - `components/run-card/RunCardTabs.tsx`
   - `components/config-editor/ConfigOutline.tsx`
   - `components/config-editor/NodeDetail.tsx`
   - `components/config-editor/VersionHistoryDialog.tsx`
@@ -334,7 +334,7 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
   - `components/ai/chat/SessionRunsPanel.tsx`
   - `components/ai/speech/SpeechInput.tsx`
   - `components/ai/tasks/TaskPills.tsx`
-  - `components/ai/timeline/Cards.tsx`
+  - `components/run-card/Cards.tsx`
   - `components/config-editor/VersionHistoryDialog.tsx`
   - `components/config/keys/KeyChangeWizard.tsx`
   - `components/console/Combobox.tsx`
@@ -508,8 +508,8 @@ Raw grep hit counts (lines, whole tree including `components/ui`): `<table` 39, 
   - `components/ai/chat/SessionRunsPanel.tsx`
   - `components/ai/pages/AskBar.tsx`
   - `components/ai/tasks/TaskPills.tsx`
-  - `components/ai/timeline/NextSteps.tsx`
-  - `components/ai/timeline/SecretChip.tsx`
+  - `components/run-card/NextSteps.tsx`
+  - `components/run-card/SecretChip.tsx`
   - `components/config-editor/ConfigOutline.tsx`
   - `components/config-editor/NodeDetail.tsx`
   - `components/config-editor/PointerCrumbs.tsx`

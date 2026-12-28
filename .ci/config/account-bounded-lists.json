@@ -619,7 +619,7 @@
       "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
     },
     {
-      "file": "components/ai/timeline/Cards.tsx",
+      "file": "components/run-card/Cards.tsx",
       "site": "ResultTable <table> rows:fixed",
       "kind": "debt",
       "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-ME of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
