@@ -253,7 +253,7 @@ describe('rdc completion bash: driven for real', () => {
   it('completes domains, subcommands and flags from the static words', () => {
     expect(bashComplete(script, 'rdc rep')).toEqual(['repo']);
     expect(bashComplete(script, 'rdc repo f')).toContain('fork');
-    expect(bashComplete(script, 'rdc repo fork --t')).toEqual(['--tag']);
+    expect(bashComplete(script, 'rdc repo fork --t')).toEqual(['--tag', '--to']);
     expect(bashComplete(script, 'rdc -o json repo fo')).toEqual(['fork']);
   });
 

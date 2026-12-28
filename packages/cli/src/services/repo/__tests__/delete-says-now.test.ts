@@ -34,10 +34,11 @@ describe('every delete of an image says whether it is at once', () => {
     .map((path) => ({ file: relative(SRC, path), calls: callsIn(readFileSync(path, 'utf8')) }))
     .filter(({ file, calls }) => calls.length > 0 && !DECIDES_ITSELF.includes(file));
 
-  it('finds the callers: the restore test, and the old disk of a moved app', () => {
+  it('finds the callers: the restore test, the old disk of a moved app, and the temporary fork of a fork elsewhere', () => {
     expect(calls.map(({ file }) => file).sort((a, b) => a.localeCompare(b))).toEqual([
       'commands/backup-restore-test.ts',
       'commands/repo-delete-aside.ts',
+      'commands/repo-fork-elsewhere.ts',
     ]);
   });
 
