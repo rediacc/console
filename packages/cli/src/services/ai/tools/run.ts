@@ -399,8 +399,13 @@ export async function runAiTool(
       stored,
     });
     // The run's row keeps its own output once the job is over, so nothing is stored for it here.
-    if (ran.result.state === 'running') return stillRunning(ctx, decided.call, ran, mark);
-    return settledAnswer(ctx, { spec, input, call: decided.call, mark, keep: settleStored }, ran);
+    const settled = { spec, input, call: decided.call, mark, keep: settleStored };
+    const answer =
+      ran.result.state === 'running'
+        ? stillRunning(ctx, decided.call, ran, mark)
+        : await settledAnswer(ctx, settled, ran);
+    ctx.onEnded?.(entry.pathKey, ran.machineName ?? decided.call.target.machine, answer.status);
+    return answer;
   } finally {
     // A call that threw (a handed-back job, a refused change) made no entry: the run ends on its fallback.
     settleStored(undefined);

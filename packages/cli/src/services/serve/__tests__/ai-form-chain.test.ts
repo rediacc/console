@@ -124,3 +124,88 @@ describe('a form that makes a machine and works on it', () => {
     expect(text).toContain('There is no machine');
   });
 });
+
+describe('what a command of the turn has made', () => {
+  const guid = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+  const SHOP = {
+    ...{ grand: 'latest', placement: { machine: 'prod' } },
+    tags: { latest: { repositoryGuid: guid(1) } },
+  };
+  /** A config with one app, and a fork that writes its new tag into it, as the command does. */
+  const withShop = () => {
+    const base = structuredClone(CONFIG);
+    Object.assign(base.resources ?? {}, { repositories: { shop: structuredClone(SHOP) } });
+    return new SliceIntentRecorder(base, target, 1, {} as never).config;
+  };
+  const forks = async (path: string, args: unknown) => {
+    if (path !== 'repo fork') return true;
+    const { config } = args as DispatchCall['handle'];
+    const copy = { repositoryGuid: guid(2), grandGuid: guid(1), parentGuid: guid(1) };
+    await sliceRecorderOf(config)?.write((c) => ({
+      ...c,
+      resources: {
+        ...c.resources,
+        repositories: { shop: { ...SHOP, tags: { ...SHOP.tags, try: copy } } },
+      },
+    }));
+    return true;
+  };
+  // Anew for each test: a scripted answer is read once.
+  const fork = () => calls('k1', 'repo_fork', { ref: 'shop', tag: 'try' });
+
+  it('can be offered on a button in the same turn', async () => {
+    ran.step.mockImplementation(forks);
+    const up = { suggestions: [{ tool: 'repo_up', input: { ref: 'shop:try' } }] };
+    const talk = conversation([fork(), calls('s1', 'suggest', up), says('Done.')], withShop);
+    const events = await talk.say('fork shop as try');
+    expect(ran.step.mock.calls.map(([path]) => path)).toEqual(['repo fork']);
+    const offered = events.find(({ type }) => type === 'suggest');
+    expect(JSON.stringify(offered)).toContain('rdc repo up shop:try');
+  });
+
+  it('can be named in a form of the same turn', async () => {
+    ran.step.mockImplementation(forks);
+    const asks = form({ pathKey: 'repo up', values: { ref: 'shop:try' } });
+    const talk = conversation([fork(), calls('f1', ASK_FORM, asks), says('Done.')], withShop);
+    const events = await talk.say('fork shop as try and ask me before it starts');
+    expect(formOf(events)).toBeDefined();
+  });
+
+  it('control: a copy that nobody made is still refused on a button', async () => {
+    ran.step.mockImplementation(async () => true);
+    const up = { suggestions: [{ tool: 'repo_up', input: { ref: 'shop:try' } }] };
+    const talk = conversation([fork(), calls('s1', 'suggest', up), says('Done.')], withShop);
+    const events = await talk.say('fork shop as try');
+    expect(events.find(({ type }) => type === 'suggest')).toBeUndefined();
+    expect(talk.heardByModel()).toContain('shop:try');
+    expect(ran.step).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('an update of the server software', () => {
+  const SETUP = { suggestions: [{ tool: 'machine_setup', input: { name: 'prod' } }] };
+  const offered = async (tool: string, input: object, success = true) => {
+    ran.step.mockImplementation(async () => success);
+    const talk = conversation([
+      calls('k1', tool, input),
+      calls('s1', 'suggest', SETUP),
+      says('Done.'),
+    ]);
+    const events = await talk.say('look at prod');
+    expect(ran.step).toHaveBeenCalledTimes(1);
+    const heard = talk.heardByModel();
+    return { isOffered: events.some(({ type }) => type === 'suggest'), heard };
+  };
+
+  it('is not offered under a list that the machine just gave', async () => {
+    const { isOffered, heard } = await offered('repo_list', { machine: 'prod' });
+    expect(isOffered).toBe(false);
+    expect(heard).toContain('prod just did what was asked');
+  });
+
+  it('control: is offered where the command failed, and after a look at the machine itself', async () => {
+    expect((await offered('repo_list', { machine: 'prod' }, false)).isOffered).toBe(true);
+    ran.step.mockReset();
+    expect((await offered('machine_health', { name: 'prod' })).isOffered).toBe(true);
+  });
+});

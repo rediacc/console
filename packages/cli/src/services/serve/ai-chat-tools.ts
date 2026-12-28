@@ -28,6 +28,7 @@ import {
 } from '../ai/result-store.js';
 import { searchTool } from '../ai/search/tool.js';
 import { type SmokeResult } from '../ai/smoke.js';
+import { SuggestionBudget } from '../ai/suggest.js';
 import { isMemoRead, modelOutputOf, resultQueryTool, withTurnMemo } from '../ai/tool-results.js';
 import {
   type AiToolContext,
@@ -218,6 +219,8 @@ export interface ChatToolHost {
    * sliced runs (intent-flush.ts); absent for a turn nobody streams (an AI task).
    */
   intents?: { emit: (line: StreamLine) => Promise<void>; acks: IntentAcks };
+  /** The next steps of the turn: they are judged by which machines did their work in it, so each run is noted there. */
+  suggestions?: SuggestionBudget;
   /** Offer the `ask_form` tool (form-tool.ts): a streamed chat on the caller's own config only. */
   offerForm?: boolean;
   /** The page draws the questions of an app (`knowsAsks` of the turn's sealed body). */
@@ -491,6 +494,7 @@ function unrunnable(host: ChatToolHost): AiToolContext {
       : { results: host.results ?? chatResultsOf(host.session, host.conversationId) }),
     principal: handle.principal,
     config: currentRunConfig(handle.config),
+    onEnded: (...ended) => host.suggestions?.machines.note(...ended),
     // The agent principal: set here from the verified session, never from the request body.
     agentGrant: handle.overrides,
     ...(handle.grantId === '' ? { askForOriginals: true as const } : {}),
@@ -553,7 +557,10 @@ export function chatTools(host: ChatToolHost): ToolSet {
     ...memoized,
     ...buildFormTool({
       principal: handle.principal,
-      config: currentRunConfig(handle.config),
+      // Read at each call: a command of this turn can have made what the form names.
+      get config() {
+        return currentRunConfig(handle.config);
+      },
       agentGrant: handle.overrides,
       ...(handle.grantId === '' ? { askForOriginals: true as const } : {}),
       authorize: host.deps.authorize,
@@ -562,6 +569,10 @@ export function chatTools(host: ChatToolHost): ToolSet {
     }),
   };
 }
+
+/** The next steps of one turn, checked against the session's newest config: a fork of this turn can be offered in it. */
+export const suggestionsOf = ({ handle }: ChatSession): SuggestionBudget =>
+  new SuggestionBudget(() => currentRunConfig(handle.config));
 
 /**
  * The effort of one turn: the conversation's choice, else the profile's, else none, which leaves it to the model. Sonnet 5.6

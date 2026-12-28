@@ -239,7 +239,7 @@ describe('a suggested command', () => {
   };
 
   it('naming a repository the session config does not hold is not shown', () => {
-    const admitted = new SuggestionBudget(configWith()).admit('call-1', unknownRepo);
+    const admitted = new SuggestionBudget(() => configWith()).admit('call-1', unknownRepo);
     expect(admitted.shown).toHaveLength(0);
     expect(admitted.rejected[0]?.reason).toMatch(/^There is no repository "shpo" in this config\./);
     expect(checkSuggestions(unknownRepo, configWith()).valid).toHaveLength(0);
@@ -252,7 +252,7 @@ describe('a suggested command', () => {
 
   it('control: the same suggestion is shown for a known repository, and without a config', () => {
     const known = { suggestions: [{ tool: 'repo_up', input: { ref: 'shop:trial' } }] };
-    expect(new SuggestionBudget(configWith()).admit('call-1', known).shown).toHaveLength(1);
+    expect(new SuggestionBudget(() => configWith()).admit('call-1', known).shown).toHaveLength(1);
     expect(new SuggestionBudget().admit('call-1', unknownRepo).shown).toHaveLength(1);
   });
 });

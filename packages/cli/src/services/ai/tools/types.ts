@@ -53,6 +53,8 @@ export interface AiToolContext {
   run: (run: AiToolRun) => Promise<DispatchOutcome>;
   /** The enforcement point of `decide`; the executor's own (`ServeDeps.authorize`) when a route passes it, else `authorize`. */
   authorize?: typeof authorize;
+  /** Told how each command that ran has ended, and on which machine. */
+  onEnded?: (pathKey: string, machine: string | undefined, status: AiToolResult['status']) => void;
   /** Receives every renet event a call streams, with the call's id. */
   onEvent?: (toolCallId: string, event: RenetEvent) => void;
   /**

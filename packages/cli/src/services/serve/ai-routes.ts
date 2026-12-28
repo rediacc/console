@@ -93,7 +93,6 @@ import { AiFormLedger } from '../ai/form-ledger.js';
 import { createJudgeTally } from '../ai/judge.js';
 import { runAiTurn } from '../ai/loop.js';
 import { localEndpointPolicyOf, promptCacheKeyOf } from '../ai/provider.js';
-import { SuggestionBudget } from '../ai/suggest.js';
 import { type AiGateCall, type AiToolGate } from '../ai/tools.js';
 import { callerFor, callerLine } from '../ai/turn-caller.js';
 import { modelLine } from '../ai/turn-model.js';
@@ -118,6 +117,7 @@ import {
   type OpenedChat,
   openGrant,
   type StartedJob,
+  suggestionsOf,
   ToolRunLog,
   turnEffortOf,
 } from './ai-chat-tools.js';
@@ -465,10 +465,11 @@ export function registerAiRoutes(
         abortSignal: io.signal,
       }
     );
+    const suggestions = suggestionsOf(session);
     const tools = chatTools({
       ...host,
-      offerForm: form.offered,
-      knowsAsks: body.knowsAsks,
+      suggestions,
+      ...{ offerForm: form.offered, knowsAsks: body.knowsAsks },
     });
     // The approved calls run first, each on its own grant, so the model reads their results.
     if (body.resume) {
@@ -513,7 +514,7 @@ export function registerAiRoutes(
         priorEvidence: stored.length > 0 || historyRanCommands(body) || body.resume !== undefined,
         names: resourceNamesOf(session.handle.config),
       },
-      suggestions: new SuggestionBudget(session.handle.config),
+      suggestions,
       askedByExecutor: guards.askedByExecutor,
       commandLineOf,
       ...turnEffortOf(body, profile),

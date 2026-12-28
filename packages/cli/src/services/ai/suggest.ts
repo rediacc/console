@@ -29,6 +29,7 @@ import { deletesWhole } from './approval-card.js';
 import { shownRepositories } from './config-answer.js';
 import { restoreInputStop } from './guards/restore-input.js';
 import { checkedCommandOf, targetFrom } from './tools.js';
+import { WorkingMachines } from './working-machines.js';
 
 export const SuggestInputSchema = z.strictObject({
   suggestions: z
@@ -142,21 +143,33 @@ export interface AdmittedSuggestions {
 export class SuggestionBudget {
   private shown = 0;
   private readonly calls = new Map<string, AdmittedSuggestions>();
-  /** The original repositories of the config, which a question card never puts first for a loss (ui-tools.ts). */
-  readonly originals: ReadonlySet<string>;
 
-  /** `config`: the session config the suggested commands would run against; absent, the contract alone is checked. */
-  constructor(private readonly config?: RdcConfig) {
+  /**
+   * `configNow`: the config the suggested commands would run against, read anew for each call, since a command of this turn
+   * can have made what the next one names; without one the contract alone is checked.
+   */
+  constructor(
+    private readonly configNow: () => RdcConfig | undefined = () => undefined,
+    /** Which machines did their work in this turn. */
+    readonly machines: WorkingMachines = new WorkingMachines()
+  ) {}
+
+  /** The original repositories of the config, which a question card never puts first for a loss (ui-tools.ts). */
+  get originals(): ReadonlySet<string> {
+    const config = this.configNow();
     const repos = config ? shownRepositories(config) : [];
-    this.originals = new Set(repos.filter((r) => r.kind === 'original').map((r) => r.name));
+    return new Set(repos.filter((r) => r.kind === 'original').map((r) => r.name));
   }
 
   admit(toolCallId: string, input: SuggestInput): AdmittedSuggestions {
     const known = this.calls.get(toolCallId);
     if (known) return known;
     const admitted: AdmittedSuggestions = { shown: [], rejected: [] };
+    const config = this.configNow();
     for (const suggestion of input.suggestions) {
-      const checked = checkOne(suggestion, this.config);
+      const allowed = checkOne(suggestion, config);
+      const checked =
+        typeof allowed === 'string' ? allowed : (this.machines.problem(allowed) ?? allowed);
       if (typeof checked === 'string') {
         admitted.rejected.push({ tool: suggestion.tool, reason: checked });
       } else if (this.shown >= AI_SUGGESTIONS_MAX) {
