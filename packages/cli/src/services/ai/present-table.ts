@@ -34,7 +34,7 @@ export const PresentInputSchema = z.strictObject({
 
 const DESCRIPTION = [
   'Shows the user a structured answer: a table, a status line, or choice chips to pick from. Runs nothing.',
-  "For a table of a command's result name its handle in result and in fields one field for each column, dotted for nested ones, and leave rows out: the cells are filled from the result. where, sort and limit work as in result_query. Write rows only for a table that no single result holds.",
+  "For a table of a command's result name its handle in result and in fields one field for each column, dotted for nested ones, and leave rows out: the cells are filled from the result. where, sort and limit work as in result_query. A short result is named too, and a field that the view says is the same in every row is a field like the others. Write rows only for a table that no single result holds.",
 ].join(' ');
 
 /** What a table is filled from: the results of this conversation, read through its redactor. */
@@ -97,10 +97,41 @@ function filledTable(asked: AskedTable, { results, redactor }: Held): Filled {
   };
 }
 
-/** The table with the cells of the model, beside the run it says they are from. */
-function writtenTable({ columns, rows, result }: AskedTable, results?: ResultScope): Filled {
+/** The texts of the values of one record, those of a group in it included. */
+function textsOf(record: Json, field = ''): string[] {
+  const cell = cellOf(record, field);
+  if ('text' in cell) return [cell.text];
+  return Object.values(record as Record<string, Json>).flatMap((value) => textsOf(value));
+}
+
+/** Whether every row of a table that the model wrote has its cells from one record of a result. */
+function isWrittenFrom(rows: readonly string[][], records: readonly Json[]): boolean {
+  const known = records.map((record) => new Set(textsOf(record)));
+  return rows.every((row) => {
+    const cells = row.filter((cell) => cell !== '');
+    return cells.length > 1 && known.some((texts) => cells.every((cell) => texts.has(cell)));
+  });
+}
+
+/**
+ * The result that the rows of the model are from when it names none: a short one it copies out by hand. The newest of one
+ * command; rows that fit the results of two commands say nothing certain.
+ */
+function sourceOf(rows: readonly string[][], held: Held | undefined): string | undefined {
+  if (!held || rows.length === 0) return undefined;
+  const fitting = held.results.list().filter(({ handle }) => {
+    const found = queriedRows(held.results, { handle }, held.redactor);
+    return 'rows' in found && isWrittenFrom(rows, found.rows);
+  });
+  return new Set(fitting.map(({ tool: name }) => name)).size === 1
+    ? fitting.at(-1)?.handle
+    : undefined;
+}
+
+/** The table with the cells of the model, beside the run they are from. */
+function writtenTable({ columns, rows, result }: AskedTable, held?: Held): Filled {
   if (!rows) return { problem: 'Name a result and its fields, or write the rows.' };
-  const run = runOf(results, result);
+  const run = runOf(held?.results, result ?? sourceOf(rows, held));
   return { card: { type: 'table', columns, rows, ...(run ? { run } : {}) } };
 }
 
@@ -115,7 +146,7 @@ export function presentedCard(input: unknown, held?: Held): Filled {
     // What the model wrote stands in where the result cannot fill the table.
     if ('card' in filled || !card.rows) return filled;
   }
-  return writtenTable(card, held?.results);
+  return writtenTable(card, held);
 }
 
 /** A copy of a record without one field. */

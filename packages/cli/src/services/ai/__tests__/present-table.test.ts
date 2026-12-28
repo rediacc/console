@@ -153,3 +153,49 @@ describe('the card of a call', () => {
     expect(PresentInputSchema.safeParse({ card: { ...input.card, run } }).success).toBe(false);
   });
 });
+
+describe('rows that the model copied out without a word about the result', () => {
+  const scope = (entries: [tool: string, id: string, data: unknown][]) => {
+    const own = new ResultStore();
+    const results = {
+      put: (entry: Parameters<ResultStore['put']>[1]) => own.put('t', entry),
+      get: (name: string) => own.get('t', name),
+      list: () => own.list('t'),
+    };
+    for (const [tool, toolCallId, data] of entries)
+      results.put({ tool, toolCallId, input: {}, status: 'ok', raw: JSON.stringify(data) });
+    return { results, redactor: createSessionRedactor() };
+  };
+  const SHOPS = {
+    source: 'config',
+    repositories: [{ name: 'shop', machine: 'm1', kind: 'original' }],
+  };
+  const written = (rows: string[][], from: ReturnType<typeof scope>) =>
+    (
+      presentedCard({ card: { type: 'table', columns: ['App', 'Machine'], rows } }, from) as {
+        card: { run?: object };
+      }
+    ).card.run;
+
+  it('go to the newest run of the command they are from, and do not count as filled', () => {
+    const from = scope([
+      ['repo_list', 'old', SHOPS],
+      ['machine_list', 'other', [{ name: 'm1', ip: '10.0.0.1' }]],
+      ['repo_list', 'new', SHOPS],
+    ]);
+    expect(written([['shop', 'm1']], from)).toEqual({ toolCallId: 'new', handle: 'r3' });
+  });
+
+  it('control: a cell of its own, one from another row, a single cell and two commands name no run', () => {
+    const two = { repositories: [...SHOPS.repositories, { name: 'mail', machine: 'm2' }] };
+    const from = scope([['repo_list', 'a', two]]);
+    expect(written([['shop', 'soon m1']], from)).toBeUndefined();
+    expect(written([['shop', 'm2']], from)).toBeUndefined();
+    expect(written([['shop', '']], from)).toBeUndefined();
+    const both = scope([
+      ['repo_list', 'a', SHOPS],
+      ['repo_status', 'b', SHOPS],
+    ]);
+    expect(written([['shop', 'm1']], both)).toBeUndefined();
+  });
+});
