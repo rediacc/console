@@ -152,7 +152,10 @@ describe('the suggest tool', () => {
       })),
     };
     const budget = new SuggestionBudget();
-    expect(suggestAnswer(three, budget, 's1')).toEqual({ shown: 3 });
+    expect(suggestAnswer(three, budget, 's1')).toEqual({
+      shown: 3,
+      where: 'as buttons below your reply',
+    });
     const second = suggestAnswer(three, budget, 's2');
     expect(second.shown).toBe(1);
     expect(second.rejected).toEqual([

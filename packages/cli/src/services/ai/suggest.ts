@@ -178,10 +178,16 @@ export function suggestAnswer(
   toolCallId = ''
 ): {
   shown: number;
+  /** Said here and not in the instructions, which every request pays for. */
+  where?: string;
   rejected?: RejectedSuggestion[];
 } {
   const { shown, rejected } = budget.admit(toolCallId, input);
-  return { shown: shown.length, ...(rejected.length > 0 ? { rejected } : {}) };
+  return {
+    shown: shown.length,
+    ...(shown.length > 0 ? { where: 'as buttons below your reply' } : {}),
+    ...(rejected.length > 0 ? { rejected } : {}),
+  };
 }
 
 /**
