@@ -122,7 +122,8 @@ import {
   turnEffortOf,
 } from './ai-chat-tools.js';
 import { chatFeedbackHost } from './ai-feedback-host.js';
-import { AI_FORM_ROUTES, AiFormAnswers, registerFormRoute } from './ai-form-routes.js';
+import { AiFormAnswers } from './ai-form-answers.js';
+import { AI_FORM_ROUTES, registerFormRoute } from './ai-form-routes.js';
 import { AI_PROFILE_ROUTES, registerProfileRoutes } from './ai-profile-routes.js';
 import {
   type ChatRequest,
@@ -149,8 +150,6 @@ import { type RequestTiming, requestTimingOf } from './request-timing.js';
 import { aiConfig } from './run-config.js';
 import { type SessionPrincipal } from './sessions.js';
 import { TurnStations } from './turn-stations.js';
-
-export { UNRECORDED_CARD_ID } from './ai-turn-record.js';
 
 /** The issue text when the schema names none. */
 const UNNAMED_ISSUE = 'invalid';
@@ -469,7 +468,7 @@ export function registerAiRoutes(
     const tools = chatTools({
       ...host,
       suggestions,
-      ...{ offerForm: form.offered, knowsAsks: body.knowsAsks },
+      ...{ offerForm: form.offered, offerList: ai.offerList, knowsAsks: body.knowsAsks },
     });
     // The approved calls run first, each on its own grant, so the model reads their results.
     if (body.resume) {

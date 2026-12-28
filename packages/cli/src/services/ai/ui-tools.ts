@@ -20,6 +20,7 @@
  * `ask_user` or `ask_form`, and a test holds that.
  */
 
+import { AI_CHANGE_LIST_TOOL } from '@rediacc/shared/ai/change-list';
 import {
   AI_ASK_FORM_TOOL,
   type AskFormInput,
@@ -44,6 +45,7 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { type StopCondition, type ToolSet, tool } from 'ai';
 import { z } from 'zod';
+import { shownListOf } from './change-list.js';
 import { formAsksOf } from './form-blueprints.js';
 import { type EmptiedField, isFormShown, type KeptValues, withKept } from './form-tool.js';
 import { cardOfOutput, presentTool } from './present-table.js';
@@ -70,6 +72,7 @@ export const UI_TOOL_NAMES: ReadonlySet<string> = new Set([
   SUGGEST_TOOL,
   ASK_USER_TOOL,
   ASK_FORM_TOOL,
+  AI_CHANGE_LIST_TOOL,
 ]);
 
 /** The system prompt's rule for the question card. */
@@ -206,6 +209,7 @@ export function uiEventOf(
   issueForm?: FormIssuer
 ): AiEvent | null {
   if (part.toolName === ASK_FORM_TOOL) return formEventOf(part, issueForm);
+  if (part.toolName === AI_CHANGE_LIST_TOOL) return listEventOf(part, issueForm);
   if (part.toolName === SUGGEST_TOOL) return suggestEventOf(part.toolCallId, part.input, budget);
   return cardEventOf(part, budget.originals);
 }
@@ -331,6 +335,21 @@ function formEventOf(
       ...formLayoutOf(form, entryOfForm(form, getCommand, formAsksOf)),
       ...layoutAsks(form, formAsksOf),
     },
+  };
+}
+
+/** The `form` event of a shown list of changes: a form of its own kind, with what its check found. */
+function listEventOf(
+  part: { toolCallId: string; output?: unknown },
+  issueForm: FormIssuer | undefined
+): AiEvent | null {
+  const shown = shownListOf(part.output);
+  if (!issueForm || !shown) return null;
+  const { form, list } = shown;
+  const { toolCallId } = part;
+  return {
+    ...{ type: 'form', toolCallId, formToken: issueForm({ toolCallId, form }), form, list },
+    layout: formLayoutOf(form, getCommand),
   };
 }
 

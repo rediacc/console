@@ -33,7 +33,7 @@ import {
   runResumedCalls,
   scrubSecrets,
 } from '../ai-chat-resume.js';
-import { AiFormAnswers } from '../ai-form-routes.js';
+import { AiFormAnswers } from '../ai-form-answers.js';
 import { ChatRequestSchema } from '../ai-request-schemas.js';
 import type { SessionPrincipal } from '../sessions.js';
 

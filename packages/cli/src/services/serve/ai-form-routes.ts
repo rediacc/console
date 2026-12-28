@@ -31,7 +31,6 @@
 
 import {
   AI_FORM_ANSWERED,
-  type AiFormAnswerRecord,
   AiFormOpenSchema,
   AiFormSubmitSchema,
   type AskFormInput,
@@ -50,7 +49,7 @@ import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Context, Hono } from 'hono';
 import { z } from 'zod';
-import { APPROVAL_TTL_MS, type ApprovalState } from '../ai/approvals.js';
+import type { ApprovalState } from '../ai/approvals.js';
 import { type AiForms, FORM_ANSWERED } from '../ai/form-ledger.js';
 import { checkAskForm } from '../ai/form-tool.js';
 import { type GuardCall, NO_CONVERSATION_FACTS } from '../ai/guards/pipeline.js';
@@ -59,6 +58,7 @@ import { judgeApproval, recordApproval, recordRefusal } from './ai-approval.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { filledCommandOf } from './ai-chat-resume.js';
 import { chatRedactorOf, NO_GRANT_OVERRIDES } from './ai-chat-tools.js';
+import type { AiFormAnswers } from './ai-form-answers.js';
 import { heardFormOf, isEmpty, kept } from './ai-form-heard.js';
 import type { SessionRedactor } from './ai-redactor.js';
 import { AI_FIELD_NOT_ATTESTED } from './ai-request-schemas.js';
@@ -67,6 +67,7 @@ import type { HeardConversations } from './ai-routes-heard.js';
 import { formSecretsOf } from './ai-sealed-relay.js';
 import type { ServeDeps } from './deps.js';
 import { commandToRun, entriesOfForm, installRefusal } from './form-install.js';
+import { hasValues, isList, planList, problemsOf } from './form-list.js';
 import { type PlannedCommand, settledAs } from './form-plan.js';
 import type { JobRouteHelpers } from './job-routes.js';
 import { sealedContextOf } from './sealed-channel.js';
@@ -86,9 +87,6 @@ export const AI_FORM_STALE = 'AI_FORM_STALE';
 export const AI_FORM_MISMATCH = 'AI_FORM_MISMATCH';
 /** The options the MCP registry hides from the model; a form may not set them either (AF2's open question). */
 const HIDDEN_FIELDS = ['yes', 'debug'] as const;
-
-/** Answered forms kept at once; the oldest is dropped beyond this. */
-const MAX_ANSWERED = 10_000;
 
 /** The submit as the route reads it: the shared submit, plus the account's per-command step-up claim. */
 const FormRequestSchema = z
@@ -111,56 +109,6 @@ type FormRequest = z.infer<typeof FormRequestSchema>;
 type FormSecret = NonNullable<FormRequest['secrets']>[number];
 
 const SecretsSchema = AiFormSubmitSchema.shape.secrets;
-
-interface AnsweredForm {
-  asked: AskFormInput;
-  record: AiFormAnswerRecord;
-  plan: PlannedCommand[];
-  expiresAtMs: number;
-}
-
-const answerKeyOf = (principal: SessionPrincipal, conversationId: string, toolCallId: string) =>
-  [principal.orgId, principal.userId, conversationId, toolCallId].join('\u0000');
-
-/**
- * The answered forms waiting for their resume, RAM only with the approval TTL: the resume takes one
- * once, under the principal, conversation and tool call that answered it.
- */
-export class AiFormAnswers {
-  private readonly answered = new Map<string, AnsweredForm>();
-
-  constructor(private readonly now: () => number = Date.now) {}
-
-  put(
-    principal: SessionPrincipal,
-    conversationId: string,
-    toolCallId: string,
-    form: Omit<AnsweredForm, 'expiresAtMs'>
-  ): void {
-    const now = this.now();
-    for (const [key, entry] of this.answered)
-      if (entry.expiresAtMs <= now) this.answered.delete(key);
-    if (this.answered.size >= MAX_ANSWERED) {
-      const oldest = this.answered.keys().next().value;
-      if (oldest !== undefined) this.answered.delete(oldest);
-    }
-    this.answered.set(answerKeyOf(principal, conversationId, toolCallId), {
-      ...form,
-      expiresAtMs: now + APPROVAL_TTL_MS,
-    });
-  }
-
-  take(
-    principal: SessionPrincipal,
-    conversationId: string,
-    toolCallId: string
-  ): Omit<AnsweredForm, 'expiresAtMs'> | undefined {
-    const key = answerKeyOf(principal, conversationId, toolCallId);
-    const entry = this.answered.get(key);
-    this.answered.delete(key);
-    return entry && entry.expiresAtMs > this.now() ? entry : undefined;
-  }
-}
 
 // ─── Submit ──────────────────────────────────────────────────────────────────
 
@@ -382,7 +330,9 @@ async function planCommand(
   sc: SubmitContext,
   asked: AskFormInput,
   index: number,
-  problems: readonly string[]
+  problems: readonly string[],
+  /** The config that decides which approval the command needs; in a list, the one that the steps before it would leave. */
+  judgedOn: RdcConfig = currentRunConfig(sc.config)
 ): Promise<PlannedCommand> {
   const submitted = sc.body.commands[index] as FormRequest['commands'][number];
   const entry = entriesOfForm(asked)(submitted.pathKey);
@@ -417,7 +367,7 @@ async function planCommand(
   try {
     const judged = await judgeApproval(
       { ...approvalLike(sc.body, index, run), command: filledCommandOf(run, typed) },
-      currentRunConfig(sc.config)
+      judgedOn
     );
     if ('refusal' in judged) {
       await recordRefusal(
@@ -483,7 +433,12 @@ const STEP_UP_NOT_ATTESTED = {
 function sameCommands(body: FormRequest, asked: AskFormInput): boolean {
   return (
     body.commands.length === asked.commands.length &&
-    body.commands.every((command, i) => command.pathKey === asked.commands[i]?.pathKey)
+    body.commands.every((command, i) => {
+      const own = asked.commands[i];
+      if (command.pathKey !== own?.pathKey) return false;
+      // A list of changes has no questions: what starts is what was checked, to the last value.
+      return !isList(asked) || (command.skipped !== true && hasValues(command, own.values ?? {}));
+    })
   );
 }
 
@@ -519,6 +474,15 @@ const checkContext = (
 
 /** Every command of a submit, judged in form order against the D2 recheck of its final values. */
 async function planForm(sc: SubmitContext, asked: AskFormInput): Promise<PlannedCommand[]> {
+  if (isList(asked)) {
+    return await planList(checkContext(sc.deps, sc.principal, sc.config), sc.body.commands, {
+      config: sc.config,
+      plan: (index, judgedOn) => planCommand(sc, asked, index, [], judgedOn),
+      withdraw: (command) =>
+        sc.ai.approvals.revokeGrant(sc.principal, sc.body.conversationId, command),
+      redact: (why) => sc.redactor.redact(why),
+    });
+  }
   const checked = await recheck(checkContext(sc.deps, sc.principal, sc.config), asked, sc.body);
   const plan: PlannedCommand[] = [];
   for (let index = 0; index < sc.body.commands.length; index++) {
@@ -612,7 +576,7 @@ export function registerFormRoute(app: Hono, ctx: FormRouteContext): void {
     if (state === 'held') return answer(formToken);
     if (state === 'answered') return c.json({ error: FORM_ANSWERED, code: AI_FORM_ANSWERED }, 409);
     const scoped = helpers.requestScopedConfig(config) ?? config;
-    const problems = await checkAskForm(checkContext(deps, principal, scoped), form);
+    const problems = await problemsOf(checkContext(deps, principal, scoped), form);
     if (problems.length > 0) {
       const why = chatRedactorOf(scoped).redact(problems.join('; '));
       return c.json({ error: why, code: AI_FORM_STALE }, 422);

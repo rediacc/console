@@ -33,6 +33,7 @@ import {
   streamText,
   type ToolSet,
 } from 'ai';
+import { CHANGE_LIST_TOOL } from './change-list.js';
 import { ContextBudget, type Fitted, outputCapOf } from './context-budget.js';
 import { clearConsumedToolResults } from './context-trim.js';
 import { type Deferral, deferralOf, moreToolsNote, withReferences } from './defer-tools.js';
@@ -160,8 +161,8 @@ export function withLedger(
 
 /** The host's tools; `ask_form` only when the host can mint the form token, since a card no event carries would end the turn silent. */
 function formToolsOf(input: AiTurnInput): ToolSet {
-  if (input.issueForm || !(ASK_FORM_TOOL in input.tools)) return input.tools;
-  return omitKey(input.tools, ASK_FORM_TOOL);
+  if (input.issueForm) return input.tools;
+  return omitKey(omitKey(input.tools, ASK_FORM_TOOL), CHANGE_LIST_TOOL);
 }
 
 /** The most tokens of the short try after a reply that was cut off before its first word. */

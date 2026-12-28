@@ -7,11 +7,24 @@ import { type AskFormInput, AskFormInputSchema } from '@rediacc/shared/ai/form';
 import { asSchema, jsonSchema } from 'ai';
 import { type KnownNames, meantForm } from './form-meant.js';
 
+type Schema = Awaited<ReturnType<typeof asSchema>['jsonSchema']>;
+
+/** A list of changes has a tool of its own (change-list.ts), so a form says nothing of its kind. */
+function withoutKind(schema: Schema): Schema {
+  const own = Object.entries(schema.properties ?? {}).filter(([name]) => name !== 'kind');
+  return { ...schema, properties: Object.fromEntries(own) };
+}
+
+const withoutKindValue = (value: unknown): unknown =>
+  typeof value === 'object' && value !== null
+    ? Object.fromEntries(Object.entries(value).filter(([key]) => key !== 'kind'))
+    : value;
+
 /** The schema of one chat's form. `known` is asked for each form, since a name can be taken in between. */
 export const askFormSchemaFor = (known: () => KnownNames) =>
-  jsonSchema<AskFormInput>(() => asSchema(AskFormInputSchema).jsonSchema, {
+  jsonSchema<AskFormInput>(async () => withoutKind(await asSchema(AskFormInputSchema).jsonSchema), {
     validate: (value) => {
-      const read = AskFormInputSchema.safeParse(meantForm(value, known()));
+      const read = AskFormInputSchema.safeParse(withoutKindValue(meantForm(value, known())));
       return read.success
         ? { success: true, value: read.data }
         : { success: false, error: read.error };

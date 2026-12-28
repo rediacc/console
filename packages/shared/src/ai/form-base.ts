@@ -110,6 +110,8 @@ const AskFormCommandSchema = z.strictObject({
  */
 export const AskFormInputSchema = z
   .strictObject({
+    /** A list of changes to start with one press (change-list.ts); absent for a form with questions. The executor sets it. */
+    kind: z.literal('changes').optional(),
     title: z.string().trim().min(1).max(AI_FORM_TITLE_MAX),
     intro: z.string().max(AI_FORM_INTRO_MAX).optional(),
     commands: z.array(AskFormCommandSchema).min(1).max(AI_FORM_COMMANDS_MAX),

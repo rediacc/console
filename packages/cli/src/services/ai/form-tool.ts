@@ -25,6 +25,7 @@
  * form route rechecks the user's final values (AF3).
  */
 
+import { AI_CHANGE_LIST_TOOL } from '@rediacc/shared/ai/change-list';
 import {
   AI_ASK_FORM_TOOL,
   type AiFormValue,
@@ -539,5 +540,8 @@ export function isFormShown(output: unknown): boolean {
 export const stopOnForm: StopCondition<ToolSet> = ({ steps }) =>
   steps
     .at(-1)
-    ?.toolResults.some((part) => part.toolName === ASK_FORM_TOOL && isFormShown(part.output)) ??
-  false;
+    ?.toolResults.some(
+      (part) =>
+        (part.toolName === ASK_FORM_TOOL || part.toolName === AI_CHANGE_LIST_TOOL) &&
+        isFormShown(part.output)
+    ) ?? false;

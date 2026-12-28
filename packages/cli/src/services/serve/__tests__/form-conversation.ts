@@ -4,6 +4,7 @@
  */
 import type { AiConfig } from '@rediacc/shared/ai';
 import { AI_ASK_FORM_TOOL as ASK_FORM } from '@rediacc/shared/ai/form';
+import { getCommand } from '@rediacc/shared/cli-contract';
 import { WK_ANTHROPIC_API_BASE } from '@rediacc/shared/config/well-known.generated';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { simulateReadableStream } from 'ai';
@@ -26,6 +27,8 @@ const OWNER = {
   tokenId: 'tok-owner',
 };
 /** The executor's own token, which writes the audit record a command needs before it runs. */
+/** The account server's own token: only it can say that a passkey was used. */
+const ACCOUNT = { ...OWNER, tokenId: 'tok-leg', scopes: ['proxy:exec', 'proxy:attest'] };
 const EXECUTOR = { ...OWNER, tokenId: 'tok-executor', scopes: ['proxy:exec', 'audit:write'] };
 export const CONFIG = {
   ...{ schemaVersion: 3, id: '00000000-0000-4000-8000-0000000000cc', version: 1 },
@@ -100,7 +103,9 @@ export function conversation(
   const model = new MockLanguageModelV4({ doStream: steps });
   const fetchImpl = ((_url: string | URL, init?: RequestInit) => {
     const { token } = JSON.parse(String(init?.body ?? '{}')) as { token?: string };
-    const known: Record<string, unknown> = { rdt_owner: OWNER, rdt_executor: EXECUTOR };
+    const known: Record<string, unknown> = {
+      ...{ rdt_owner: OWNER, rdt_account: ACCOUNT, rdt_executor: EXECUTOR },
+    };
     return Promise.resolve(Response.json(known[token ?? ''] ?? { active: false }));
   }) as typeof fetch;
   const auth = new AuthVerifier({
@@ -129,11 +134,11 @@ export function conversation(
     },
     {
       ...{ modes: new AiConversationStore(), approvals: new AiApprovalLedger() },
-      ...{ forms: new AiFormLedger(), chat: { createModel: () => model } },
+      ...{ forms: new AiFormLedger(), chat: { createModel: () => model }, offerList: true },
     }
   );
-  const post = async (route: string, body: unknown) => {
-    const headers = { 'content-type': 'application/json', authorization: 'Bearer rdt_owner' };
+  const post = async (route: string, body: unknown, token = 'rdt_owner') => {
+    const headers = { 'content-type': 'application/json', authorization: `Bearer ${token}` };
     const init = { method: 'POST', headers, body: JSON.stringify(body) };
     return await (await hono.request(route, init)).text();
   };
@@ -151,20 +156,34 @@ export function conversation(
     return chat({});
   };
   /** The person sends the card `asked` with `typed` values over the ones that stand there, by command. */
-  const send = async (asked: Event | undefined, typed: Values[], password?: string) => {
+  const send = async (
+    asked: Event | undefined,
+    typed: Values[],
+    password?: string,
+    /** The account's word for each command that the person confirmed with a passkey. */
+    stepUpMethod?: (string | null)[]
+  ) => {
     const { formToken, toolCallId, form } = asked as {
       formToken: string;
       toolCallId: string;
       form: { commands: Command[] };
     };
     const commands = form.commands.map(({ pathKey, values = {} }, at) => {
-      const { name, ...params } = { ...values, ...typed[at] };
-      return { pathKey, params, positionals: name ? { name } : {} };
+      const own = new Set(getCommand(pathKey)?.positionals.map(({ name }) => name));
+      const given = Object.entries({ ...values, ...typed[at] });
+      const pick = (isOwn: boolean) =>
+        Object.fromEntries(given.filter(([field]) => own.has(field) === isOwn));
+      return { pathKey, params: pick(false), positionals: pick(true) };
     });
-    const answer = await post(AI_ROUTES.form, {
-      ...{ conversationId, toolCallId, formToken, commands },
-      ...(password ? { secrets: [{ command: 0, field: 'password', value: password }] } : {}),
-    });
+    const answer = await post(
+      AI_ROUTES.form,
+      {
+        ...{ conversationId, toolCallId, formToken, commands },
+        ...(stepUpMethod ? { stepUpMethod } : {}),
+        ...(password ? { secrets: [{ command: 0, field: 'password', value: password }] } : {}),
+      },
+      stepUpMethod ? 'rdt_account' : 'rdt_owner'
+    );
     const events = await chat({ resume: { calls: [{ toolCallId, tool: ASK_FORM, input: {} }] } });
     return { answer, events };
   };

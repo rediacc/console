@@ -15,8 +15,9 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type LanguageModel, type ToolSet, tool } from 'ai';
 import { nameIdsOfInput } from '../../utils/ids-as-names.js';
+import { buildChangeListTool } from '../ai/change-list.js';
 import { chatDescriptionOf, chatSchemaOf } from '../ai/config-answer.js';
-import { buildFormTool } from '../ai/form-tool.js';
+import { type AiFormToolContext, buildFormTool } from '../ai/form-tool.js';
 import type { AiConversationFacts } from '../ai/guards/pipeline.js';
 import { presentTool } from '../ai/present-table.js';
 import { ProviderProfileError } from '../ai/provider.js';
@@ -224,6 +225,8 @@ export interface ChatToolHost {
   suggestions?: SuggestionBudget;
   /** Offer the `ask_form` tool (form-tool.ts): a streamed chat on the caller's own config only. */
   offerForm?: boolean;
+  /** Offer the `change_list` tool beside it (change-list.ts). Off until the page draws a list and the tools ask for one. */
+  offerList?: boolean;
   /** The page draws the questions of an app (`knowsAsks` of the turn's sealed body). */
   knowsAsks?: boolean;
   /** Keep no stored result of a run: a form command that carried a secret (ai-form-routes.ts). */
@@ -514,6 +517,27 @@ function unrunnable(host: ChatToolHost): AiToolContext {
   };
 }
 
+/** The tools that put commands to the person: the form, and the list of changes where the host offers it. */
+function formToolsOf(host: ChatToolHost): ToolSet {
+  const { handle } = host.session;
+  const context: AiFormToolContext = {
+    principal: handle.principal,
+    // Read at each call: a command of this turn can have made what the form names.
+    get config() {
+      return currentRunConfig(handle.config);
+    },
+    agentGrant: handle.overrides,
+    ...(handle.grantId === '' ? { askForOriginals: true as const } : {}),
+    authorize: host.deps.authorize,
+    ...(host.facts ? { facts: host.facts } : {}),
+    ...(host.knowsAsks ? { knowsAsks: true } : {}),
+  };
+  return {
+    ...buildFormTool(context),
+    ...(host.offerList ? buildChangeListTool(context) : {}),
+  };
+}
+
 /**
  * The AI SDK tool set of one chat turn: the proxy-surface registry tools the session's scope
  * admits, `result_query` over the conversation's stored results, and `search` over the CLI commands
@@ -562,22 +586,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
   }
   const memoized = withTurnMemo(tools, (name) => reads.has(name), redactor);
   if (!host.offerForm) return memoized;
-  const { handle } = host.session;
-  return {
-    ...memoized,
-    ...buildFormTool({
-      principal: handle.principal,
-      // Read at each call: a command of this turn can have made what the form names.
-      get config() {
-        return currentRunConfig(handle.config);
-      },
-      agentGrant: handle.overrides,
-      ...(handle.grantId === '' ? { askForOriginals: true as const } : {}),
-      authorize: host.deps.authorize,
-      ...(host.facts ? { facts: host.facts } : {}),
-      ...(host.knowsAsks ? { knowsAsks: true } : {}),
-    }),
-  };
+  return { ...memoized, ...formToolsOf(host) };
 }
 
 /** The next steps of one turn, checked against the session's newest config: a fork of this turn can be offered in it. */

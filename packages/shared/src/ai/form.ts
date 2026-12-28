@@ -23,6 +23,7 @@
 
 import { z } from 'zod';
 import { isSensitiveKey } from '../telemetry/utils.js';
+import { AiChangeListSchema } from './change-list.js';
 import {
   type AiFormFieldRef,
   type AiFormValue,
@@ -192,6 +193,8 @@ export const AiAskedFormSchema = z.strictObject({
   toolCallId: z.string().min(1).max(TOOL_CALL_ID_MAX),
   form: AskFormInputSchema,
   layout: AiFormLayoutSchema,
+  /** What the check of a list of changes found; only beside a form of that kind. */
+  list: AiChangeListSchema.optional(),
 });
 
 type AiAskedForm = z.infer<typeof AiAskedFormSchema>;

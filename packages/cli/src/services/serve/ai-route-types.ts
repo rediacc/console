@@ -138,6 +138,8 @@ export interface AiChatRecording {
 }
 
 export interface AiRouteDeps {
+  /** Offer the list of changes (ai/change-list.ts) in the chat; off until every part of it is there. */
+  offerList?: boolean;
   modes: AiConversationModes;
   approvals: AiApprovals;
   chat?: AiChatDeps;

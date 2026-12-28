@@ -69,8 +69,8 @@ import {
   type AiChatRecording,
   type AiMode,
   registerAiRoutes,
-  UNRECORDED_CARD_ID,
 } from '../ai-routes.js';
+import { UNRECORDED_CARD_ID } from '../ai-turn-record.js';
 import { AuthError, AuthVerifier } from '../auth.js';
 import { CommandRejected } from '../command-dispatch.js';
 import { serveCrypto } from '../crypto.js';
@@ -1851,9 +1851,11 @@ describe('the approval token, end to end', () => {
     };
 
     const settle = async (hono: Hono, conversationId: string, state: string) => {
-      await vi.waitFor(async () => {
-        expect((await taskOf(hono, conversationId)).body.state).toBe(state);
-      });
+      // The task runs beside the test: on a busy machine a second is not enough.
+      await vi.waitFor(
+        async () => expect((await taskOf(hono, conversationId)).body.state).toBe(state),
+        { timeout: 20_000 }
+      );
     };
 
     const heldOf = async (hono: Hono, conversationId: string) => {

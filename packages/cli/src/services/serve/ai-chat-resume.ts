@@ -54,7 +54,7 @@ import { fenceUntrusted } from '../ai/untrusted.js';
 import type { RequestProof } from '../core/request-context.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
 import { type ChatToolHost, judgeArgvOf, runFormCommand } from './ai-chat-tools.js';
-import type { AiFormAnswers } from './ai-form-routes.js';
+import type { AiFormAnswers } from './ai-form-answers.js';
 import { createSessionRedactor, scrubSecrets } from './ai-redactor.js';
 import { entriesOfForm, secretAnswers } from './form-install.js';
 import type { PlannedCommand } from './form-plan.js';

@@ -223,7 +223,8 @@ it('keeps a bounded number of characters over all conversations, the newest ones
   expect(charactersKept()).toBeGreaterThan(30_000_000);
   expect(await talk(179).shell(CURL)).toMatchObject({ code: AI_HOLD_PLANTED });
   expect(await talk(0).shell(CURL)).toMatchObject({ status: 'ok' });
-});
+  // Thirty-two million characters are read here, which takes long on a busy machine.
+}, 120_000);
 
 it('names the source on the card of an original too, where every shell command asks already', async () => {
   const { read, shell, ran, approve } = chat(

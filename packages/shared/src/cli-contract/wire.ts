@@ -32,6 +32,7 @@
 
 import { z } from 'zod';
 import { AiApprovalCardSchema } from '../ai/approval-card.js';
+import { AiChangeListSchema } from '../ai/change-list.js';
 import { AiFormLayoutSchema, AskFormInputSchema } from '../ai/form.js';
 import { AiQuestionsSchema } from '../ai/question.js';
 import { AiSuggestionsSchema } from '../ai/suggestion.js';
@@ -416,6 +417,8 @@ export const AiEventSchema = z.discriminatedUnion('type', [
     formToken: z.string().min(1).max(4096),
     form: AskFormInputSchema,
     layout: AiFormLayoutSchema,
+    /** What the check of a list of changes found (ai/change-list.ts); only beside a form of that kind. */
+    list: AiChangeListSchema.optional(),
   }),
   /**
    * The turn's tokens. `inputTokens` counts every input token; the prompt cache reads and writes

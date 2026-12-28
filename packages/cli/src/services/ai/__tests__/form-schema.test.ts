@@ -11,9 +11,12 @@ const askFormSchema = askFormSchemaFor(() => ({
 }));
 
 describe('the schema of a form', () => {
-  it('is the one of the check, word for word', async () => {
+  it('is the one of the check, without the kind, which the executor sets', async () => {
     const read = await asSchema(askFormSchema).jsonSchema;
-    expect(read).toEqual(await asSchema(AskFormInputSchema).jsonSchema);
+    const whole = await asSchema(AskFormInputSchema).jsonSchema;
+    const { kind, ...properties } = whole.properties ?? {};
+    expect(kind).toBeDefined();
+    expect(read).toEqual({ ...whole, properties });
     expect(Object.keys(read.properties ?? {})).toEqual(['title', 'intro', 'commands', 'links']);
   });
 
