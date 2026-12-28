@@ -59,6 +59,18 @@ These names are fixed, so that the tracks meet without waiting for each other. A
 - Texts are written in English first and translated once per larger step into all languages.
 - Each step lands alone, works alone and goes to the test system, where the operator tries it.
 
+## Added after the first reading by the two building sessions
+
+- `start` answers `{ runId, ended }`, since the form page, recipes and secrets wait for the end. The stored list hook is renamed to `useRunIndex`.
+- Track B step 1 covers every place that starts a run today: the Terminal, the form page, "Run again", recipes, the secrets tab and "Check now".
+- A reload or a closed browser tab still ends the listening. While a run goes that can change something, leaving the page asks first. A lock during a run never loses a change in silence: it is saved, or the page says what is done on the server and not yet in the settings, with the way to repair it.
+- The provider drops the values and the approval of a run once it has ended.
+- `RunCard` has two open places, `badges` and `actions`, for what only the chat knows.
+- The unlock that a run needs is part of `Confirm`.
+- After a run that changed the config the pages behind it show the new state.
+- `UserRunCard` stays for the website until the website moves in a step of its own.
+- The menu word changes in the portal only; the help pages follow in a step of their own, and addresses stay.
+
 ## Order
 
 Track A continues with its first step, track B starts with the provider and the card, and track C starts with the plain functions. They meet twice: when `RunCard` and `ChangeList` stand (the box and the recipes use them), and at the drawer, which needs the box. The full check runs once per larger round, and each round goes to the test system before the next one begins.
