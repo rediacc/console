@@ -33,11 +33,11 @@
     },
     "./app-lookup": {
       "types": "./dist/app-lookup/index.d.ts",
-      "import": "./dist/app-lookup/index.js"
+      "default": "./dist/app-lookup/index.js"
     },
     "./app-summary": {
       "types": "./dist/app-summary/index.d.ts",
-      "import": "./dist/app-summary/index.js"
+      "default": "./dist/app-summary/index.js"
     },
     "./blueprint": {
       "types": "./dist/blueprint/index.d.ts",
