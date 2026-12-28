@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: pl
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Pojedynczą migawkę usuwa `rdc backup snapshots delete my-app <snapshot-id>`. D
 |---------|-------------------|
 | Aplikację, a człowiek zatwierdził to kluczem dostępu | Pozostają bez zmian do 7 dni po tym, jak maszyna przestanie przechowywać dysk, albo do końca [opóźnienia usuwania](#delayed-destruction), jeśli to później. Potem 3 najnowsze z każdego strumienia są przechowywane przez 90 dni, a następnie wygasają |
 | Aplikację, a zrobił to skrypt lub AI, albo bez takiego zatwierdzenia | Pozostają i wliczają się do limitu planu, dopóki nie usunie ich człowiek |
-| Aplikację poleceniem `rdc repo delete my-app --now --purge-backups` | Wszystkie są usuwane po upływie opóźnienia, także kopie jej forków. Może to zrobić tylko człowiek |
+| Aplikację poleceniem `rdc repo delete my-app --now --purge-backups` | Wszystkie są usuwane po upływie opóźnienia, także kopie jej forków. Może to zrobić tylko człowiek. W skrypcie aplikacja zostaje usunięta, jej kopie zapasowe pozostają, a polecenie kończy się błędem, który podaje polecenie, jakim człowiek może je usunąć |
 | Fork | Pozostają i wliczają się do limitu planu, dopóki nie usunie ich człowiek albo nie usuną ich zasady retencji aplikacji |
 
 Maszyna przechowuje dysk aplikacji przez co najmniej 7 dni, a z `--now` nie przechowuje go wcale.

@@ -6342,7 +6342,13 @@
       "title": "Backup Retention and Storage",
       "heading": "After a repository is deleted",
       "url": "/en/docs/backup-restore-retention#after-a-repository-is-deleted",
-      "text": "| Deleted | Its cloud backups |\n|---------|-------------------|\n| An app, by a person who approves it with a passkey | They stay as they are until 7 days after the machine lets the disk go, or until the [delay for deletions](#delayed-destruction) ends if that is later. Then the newest 3 of each stream are kept for 90 days, and then they expire |\n| An app, by a script or an AI, or without that approval | They stay, and count against the plan quota, until a person deletes them |\n| An app, with `rdc repo delete my-app --now --purge-backups` | All of them are deleted when the delay ends, those of its forks too. Only a person can do this |\n| A fork | They stay, and count against the plan quota, until a person deletes them or the retention policy of the app removes them |\n\nThe machine keeps the disk of an app for at least 7 days, or not at all with `--now`.\n\nThe snapshots of a deleted fork are stored with those of its app. A person deletes them one by one, as above. `rdc backup purge my-app` deletes all of them together, with every backup of the app, when the delay for deletions ends."
+      "text": "| Deleted | Its cloud backups |\n|---------|-------------------|\n| An app, by a person who approves it with a passkey | They stay as they are until 7 days after the machine lets the disk go, or until the [delay for deletions](#delayed-destruction) ends if that is later. Then the newest 3 of each stream are kept for 90 days, and then they expire |\n| An app, by a script or an AI, or without that approval | They stay, and count against the plan quota, until a person deletes them |\n| An app, with `rdc repo delete my-app --now --purge-backups` | All of them are deleted when the delay ends, those of its forks too. Only a person can do this. In a script, the app is deleted, its backups stay, and the command ends with an error that names the command for them |\n| A fork | They stay, and count against the plan quota, until a person deletes them or the retention policy of the app removes them |\n\nThe machine keeps the disk of an app for at least 7 days, or not at all with `--now`."
+    },
+    {
+      "title": "Backup Retention and Storage",
+      "heading": "After a repository is deleted",
+      "url": "/en/docs/backup-restore-retention#after-a-repository-is-deleted",
+      "text": "The snapshots of a deleted fork are stored with those of its app. A person deletes them one by one, as above. `rdc backup purge my-app` deletes all of them together, with every backup of the app, when the delay for deletions ends."
     },
     {
       "title": "Backup Retention and Storage",
@@ -7575,7 +7581,13 @@
       "title": "GDPR Compliance",
       "heading": "Erasure",
       "url": "/en/docs/legal-gdpr#erasure",
-      "text": "- **Cloud backups** expire on their own schedule. A person adds `--now --purge-backups` to have them deleted sooner: the deletion starts when the account's [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction) ends, after 7 days by default. With a delay of 0 it starts at once.\n- **Config entries.** The config entry of a deleted app or fork stays, with the disk key that opens its backups, until it is purged, for example with `rdc repo admin archive purge <name>`. After `--now`, the command shows how to erase the key as well.\n- **Old disks after a move.** `rdc repo migrate` leaves the old disk on the old machine for at least 7 days, and with `--keep-source` until a person deletes it. `rdc repo deleted list` shows every disk that is kept, with the earliest time of its removal.\n- **Copies that were put aside.** A copy that a push or a pull [put aside](/en/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) stays until a person deletes it.\n\nCopies on other machines, backups at other destinations and exports remain the customer's to remove."
+      "text": "- **Cloud backups** expire some time after the delete, if a person approved that. After a delete without that approval, for example by a script or an AI, they stay until a person deletes them with `rdc backup purge`. A person adds `--now --purge-backups` to have them deleted sooner: the deletion starts when the account's [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction) ends, after 7 days by default. With a delay of 0 it starts at once.\n- **Config entries.** The config entry of a deleted app or fork stays, with the disk key that opens its backups, until it is purged, for example with `rdc repo admin archive purge <name>`. After `--now`, the command shows how to erase the key as well.\n- **Old disks after a move.** `rdc repo migrate` leaves the old disk on the old machine for at least 7 days, and with `--keep-source` until a person deletes it. `rdc repo deleted list` shows every disk that is kept, with the earliest time of its removal.\n- **Copies that were put aside.** A copy that a push or a pull [put aside](/en/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) stays until a person deletes it."
+    },
+    {
+      "title": "GDPR Compliance",
+      "heading": "Erasure",
+      "url": "/en/docs/legal-gdpr#erasure",
+      "text": "Copies on other machines, backups at other destinations and exports remain the customer's to remove."
     },
     {
       "title": "GDPR Compliance",

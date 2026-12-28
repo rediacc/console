@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: pl
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Rediacc działa na własnych serwerach klienta, więc dane repozytoriów zostaj�
 
 Te rzeczy istnieją dłużej niż wolumin, jeśli się nimi nie zajmiesz:
 
-- **Kopie zapasowe w chmurze** wygasają według własnego harmonogramu. Człowiek dodaje `--now --purge-backups`, aby usunąć je wcześniej: usuwanie zaczyna się, gdy kończy się okres [opóźnionego usuwania](/pl/docs/backup-restore-retention#delayed-destruction) ustawiony na koncie, domyślnie po 7 dniach. Przy opóźnieniu 0 zaczyna się od razu.
+- **Kopie zapasowe w chmurze** wygasają po pewnym czasie od usunięcia, jeśli to usunięcie zatwierdził człowiek. Po usunięciu bez takiego zatwierdzenia, na przykład przez skrypt lub AI, pozostają, dopóki człowiek nie usunie ich poleceniem `rdc backup purge`. Człowiek dodaje `--now --purge-backups`, aby usunąć je wcześniej: usuwanie zaczyna się, gdy kończy się okres [opóźnionego usuwania](/pl/docs/backup-restore-retention#delayed-destruction) ustawiony na koncie, domyślnie po 7 dniach. Przy opóźnieniu 0 zaczyna się od razu.
 - **Wpisy konfiguracji.** Wpis konfiguracji usuniętej aplikacji lub forka pozostaje, razem z kluczem dysku, który otwiera jego kopie zapasowe, dopóki nie zostanie trwale usunięty, na przykład poleceniem `rdc repo admin archive purge <name>`. Po `--now` polecenie pokazuje, jak wymazać także klucz.
 - **Stare dyski po przeniesieniu.** `rdc repo migrate` zostawia stary dysk na starej maszynie przez co najmniej 7 dni, a z `--keep-source` do czasu, aż usunie go człowiek. `rdc repo deleted list` pokazuje każdy przechowywany dysk z najwcześniejszym terminem jego usunięcia.
 - **Kopie odłożone na bok.** Kopia, którą push lub pull [odłożył na bok](/pl/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), zostaje, dopóki nie usunie jej człowiek.

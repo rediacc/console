@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: tr
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Tek bir anlık görüntü `rdc backup snapshots delete my-app <snapshot-id>` ile
 |---------|-------------------|
 | Bir uygulama, silmeyi geçiş anahtarıyla onaylayan bir kişi tarafından | Makine diski bıraktıktan 7 gün sonrasına kadar ya da [silme gecikmesi](#delayed-destruction) daha geç bitiyorsa o bitene kadar oldukları gibi kalırlar. Sonra her akışın yalnızca en yeni 3 anlık görüntüsü 90 gün saklanır, ardından bunların süresi dolar |
 | Bir uygulama, bir betik veya yapay zekâ tarafından ya da bu onay olmadan | Kalırlar ve bir kişi onları silene kadar plan kotasına sayılırlar |
-| Bir uygulama, `rdc repo delete my-app --now --purge-backups` ile | Gecikme sona erdiğinde, fork'larınınkiler de dahil tümü silinir. Bunu yalnızca bir kişi yapabilir |
+| Bir uygulama, `rdc repo delete my-app --now --purge-backups` ile | Gecikme sona erdiğinde, fork'larınınkiler de dahil tümü silinir. Bunu yalnızca bir kişi yapabilir. Bir betikte uygulama silinir, yedekleri kalır ve komut, bir kişinin bu yedekleri sileceği komutu gösteren bir hatayla sona erer |
 | Bir fork | Bir kişi onları silene ya da uygulamanın saklama politikası kaldırana kadar kalırlar ve plan kotasına sayılırlar |
 
 Makine bir uygulamanın diskini en az 7 gün saklar; `--now` kullanılırsa hiç saklamaz.

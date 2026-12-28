@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: et
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Kaitstakse ka kõige uuemaid kontrolli läbinud hetktõmmiseid, vaata [Kontrolli
 |---------|-------------------|
 | Rakendus, kui selle kustutab inimene, kes kinnitab selle pääsuvõtmega | Need jäävad nii, nagu on, kuni 7 päeva pärast seda, kui masin kettast loobub, või kuni [kustutamise viivituse](#delayed-destruction) lõpuni, kui see on hilisem. Seejärel hoitakse iga voo 3 uusimat 90 päeva ja siis need aeguvad |
 | Rakendus, kui selle kustutab skript või tehisaru, või ilma selle kinnituseta | Need jäävad alles ja lähevad paketi kvooti, kuni inimene need kustutab |
-| Rakendus, käsuga `rdc repo delete my-app --now --purge-backups` | Kõik kustutatakse, kui viivitus lõpeb, ka selle hargnemiste omad. Seda saab teha ainult inimene |
+| Rakendus, käsuga `rdc repo delete my-app --now --purge-backups` | Kõik kustutatakse, kui viivitus lõpeb, ka selle hargnemiste omad. Seda saab teha ainult inimene. Skriptis kustutatakse rakendus, selle varukoopiad jäävad alles ja käsk lõpeb veaga, mis näitab käsku, millega inimene need kustutab |
 | Hargnemine | Need jäävad alles ja lähevad paketi kvooti, kuni inimene need kustutab või rakenduse säilituspoliitika need eemaldab |
 
 Masin hoiab rakenduse ketast vähemalt 7 päeva, või `--now` korral üldse mitte.

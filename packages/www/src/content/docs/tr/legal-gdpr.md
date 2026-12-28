@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: tr
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Bir talep genellikle tek bir kişiyle ilgilidir. O kişinin kayıtlarını uygul
 
 Şunlar, ele alınmazsa birimden sonra da kalır:
 
-- **Bulut yedekleri** kendi takvimlerine göre sona erer. Daha erken silinmeleri için bir kişi `--now --purge-backups` ekler: silme, hesapta ayarlı [silme gecikmesi](/tr/docs/backup-restore-retention#delayed-destruction) sona erdiğinde, varsayılan olarak 7 gün sonra başlar. Gecikme 0 ise hemen başlar.
+- **Bulut yedekleri**, silmeyi bir kişi onayladıysa, silme işleminden bir süre sonra sona erer. Bu onay olmadan yapılan bir silmeden sonra, örneğin bir betik veya yapay zekâ sildiğinde, bir kişi onları `rdc backup purge` ile silene kadar kalırlar. Daha erken silinmeleri için bir kişi `--now --purge-backups` ekler: silme, hesapta ayarlı [silme gecikmesi](/tr/docs/backup-restore-retention#delayed-destruction) sona erdiğinde, varsayılan olarak 7 gün sonra başlar. Gecikme 0 ise hemen başlar.
 - **Yapılandırma girdileri.** Silinmiş bir uygulamanın veya fork'un yapılandırma girdisi, yedeklerini açan disk anahtarıyla birlikte, örneğin `rdc repo admin archive purge <name>` ile temizlenene kadar kalır. `--now` sonrasında komut, anahtarın da nasıl silineceğini gösterir.
 - **Taşımadan sonra kalan eski diskler.** `rdc repo migrate`, eski diski eski makinede en az 7 gün, `--keep-source` ile ise bir kişi silene kadar bırakır. `rdc repo deleted list`, saklanan her diski en erken kaldırılma zamanıyla birlikte gösterir.
 - **Kenara ayrılan kopyalar.** Bir push veya pull işleminin [kenara ayırdığı](/tr/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) bir kopya, bir kişi silene kadar kalır.

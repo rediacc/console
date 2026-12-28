@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: sv
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ En begäran gäller oftast en enda person. Radera den personens poster i själva
 
 Följande lever kvar efter volymen om du inte hanterar det:
 
-- **Säkerhetskopior i molnet** går ut enligt sitt eget schema. En person lägger till `--now --purge-backups` för att få dem borttagna tidigare: borttagningen börjar när kontots tid för [fördröjd radering](/sv/docs/backup-restore-retention#delayed-destruction) löper ut, som standard efter 7 dagar. Med en fördröjning på 0 börjar den direkt.
+- **Säkerhetskopior i molnet** går ut en tid efter borttagningen, om en person har godkänt den. Efter en borttagning utan det godkännandet, till exempel av ett skript eller en AI, ligger de kvar tills en person tar bort dem med `rdc backup purge`. En person lägger till `--now --purge-backups` för att få dem borttagna tidigare: borttagningen börjar när kontots tid för [fördröjd radering](/sv/docs/backup-restore-retention#delayed-destruction) löper ut, som standard efter 7 dagar. Med en fördröjning på 0 börjar den direkt.
 - **Konfigurationsposter.** Konfigurationsposten för en borttagen app eller fork finns kvar, med disknyckeln som öppnar dess säkerhetskopior, tills den rensas, till exempel med `rdc repo admin archive purge <name>`. Efter `--now` visar kommandot hur du även raderar nyckeln.
 - **Gamla diskar efter en flytt.** `rdc repo migrate` lämnar kvar den gamla disken på den gamla maskinen i minst 7 dagar, och med `--keep-source` tills en person tar bort den. `rdc repo deleted list` visar varje disk som sparas, med den tidigaste tidpunkten för när den tas bort.
 - **Kopior som lagts undan.** En kopia som en push eller en pull [lade undan](/sv/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) ligger kvar tills en person tar bort den.

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: zh
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ rdc backup retention clear my-app
 |---------|-------------------|
 | 应用，由人删除并用通行密钥批准 | 快照原样保留，直到机器释放磁盘后满 7 天；如果[删除延迟](#delayed-destruction)结束得更晚，则保留到延迟结束。之后每个流只保留最新的 3 个快照，保留 90 天，然后过期 |
 | 应用，由脚本或 AI 删除，或未经上述批准 | 快照会保留并计入方案配额，直到由人删除 |
-| 应用，使用 `rdc repo delete my-app --now --purge-backups` | 延迟结束时删除全部快照，包括其分叉的快照。只有人可以执行此操作 |
+| 应用，使用 `rdc repo delete my-app --now --purge-backups` | 延迟结束时删除全部快照，包括其分叉的快照。只有人可以执行此操作。在脚本中，应用会被删除，其备份会保留，命令以错误结束，错误信息中会给出由人删除这些备份所用的命令 |
 | 分叉 | 快照会保留并计入方案配额，直到由人删除，或被应用的保留策略移除 |
 
 机器会将应用的磁盘保留至少 7 天；使用 `--now` 时则完全不保留。

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: et
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Taotlus puudutab tavaliselt ühte inimest. Kustuta selle inimese kirjed rakendus
 
 Need elavad köitest üle, kui neid ei käsitleta:
 
-- **Pilvevarukoopiad** aeguvad oma ajakava järgi. Inimene lisab `--now --purge-backups`, et need varem kustutataks: kustutamine algab, kui kontole määratud [kustutamise viivitus](/et/docs/backup-restore-retention#delayed-destruction) lõpeb, vaikimisi 7 päeva pärast. Viivituse 0 korral algab see kohe.
+- **Pilvevarukoopiad** aeguvad mõni aeg pärast kustutamist, kui selle kinnitas inimene. Pärast kustutamist ilma selle kinnituseta, näiteks kui kustutab skript või tehisaru, jäävad need alles, kuni inimene need käsuga `rdc backup purge` kustutab. Inimene lisab `--now --purge-backups`, et need varem kustutataks: kustutamine algab, kui kontole määratud [kustutamise viivitus](/et/docs/backup-restore-retention#delayed-destruction) lõpeb, vaikimisi 7 päeva pärast. Viivituse 0 korral algab see kohe.
 - **Konfiguratsioonikirjed.** Kustutatud rakenduse või hargnemise konfiguratsioonikirje jääb alles koos kettavõtmega, mis avab selle varukoopiad, kuni see puhastatakse, näiteks käsuga `rdc repo admin archive purge <name>`. Pärast lippu `--now` näitab käsk, kuidas hävitada ka võti.
 - **Vanad kettad pärast liigutamist.** `rdc repo migrate` jätab vana ketta vanasse masinasse vähemalt 7 päevaks ja lipuga `--keep-source` seni, kuni inimene selle kustutab. `rdc repo deleted list` näitab iga alles hoitavat ketast koos selle eemaldamise varaseima ajaga.
 - **Kõrvale tõstetud koopiad.** Koopia, mille push või pull [kõrvale tõstis](/et/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), jääb alles, kuni inimene selle kustutab.

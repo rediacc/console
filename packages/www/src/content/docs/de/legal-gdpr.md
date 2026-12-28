@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: de
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Eine Anfrage betrifft meist eine einzelne Person. Löschen Sie die Datensätze d
 
 Folgendes überdauert das Volume, wenn man sich nicht darum kümmert:
 
-- **Cloud-Backups** laufen nach ihrem eigenen Zeitplan ab. Mit `--now --purge-backups` lässt ein Mensch sie früher löschen: Das Löschen beginnt, wenn die im Konto eingestellte Frist für die [verzögerte Zerstörung](/de/docs/backup-restore-retention#delayed-destruction) abgelaufen ist, standardmäßig nach 7 Tagen. Bei einer Frist von 0 beginnt es sofort.
+- **Cloud-Backups** laufen einige Zeit nach dem Löschen ab, wenn ein Mensch das bestätigt hat. Nach einem Löschen ohne diese Bestätigung, etwa durch ein Skript oder eine KI, bleiben sie, bis ein Mensch sie mit `rdc backup purge` löscht. Mit `--now --purge-backups` lässt ein Mensch sie früher löschen: Das Löschen beginnt, wenn die im Konto eingestellte Frist für die [verzögerte Zerstörung](/de/docs/backup-restore-retention#delayed-destruction) abgelaufen ist, standardmäßig nach 7 Tagen. Bei einer Frist von 0 beginnt es sofort.
 - **Config-Einträge.** Der Config-Eintrag einer gelöschten App oder eines gelöschten Forks bleibt, samt dem Datenträgerschlüssel, der die zugehörigen Backups öffnet, bis er endgültig entfernt wird, zum Beispiel mit `rdc repo admin archive purge <name>`. Nach `--now` zeigt der Befehl, wie sich auch der Schlüssel löschen lässt.
 - **Alte Datenträger nach einem Umzug.** `rdc repo migrate` lässt den alten Datenträger mindestens 7 Tage auf der alten Maschine, und mit `--keep-source`, bis ein Mensch ihn löscht. `rdc repo deleted list` zeigt jeden aufbewahrten Datenträger mit dem frühesten Zeitpunkt seiner Entfernung.
 - **Beiseitegelegte Kopien.** Eine Kopie, die ein Push oder ein Pull [beiseitegelegt](/de/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) hat, bleibt, bis ein Mensch sie löscht.

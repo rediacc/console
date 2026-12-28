@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: nl
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Een enkele snapshot verwijdert u met `rdc backup snapshots delete my-app <snapsh
 |---------|-------------------|
 | Een app, door een mens die dit goedkeurt met een passkey | Ze blijven zoals ze zijn tot 7 dagen nadat de machine de schijf loslaat, of tot het [uitstel voor verwijderingen](#delayed-destruction) afloopt als dat later is. Dan worden de nieuwste 3 van elke stroom 90 dagen bewaard, en daarna verlopen ze |
 | Een app, door een script of een AI, of zonder die goedkeuring | Ze blijven bestaan en tellen mee voor het quotum van het abonnement, totdat een mens ze verwijdert |
-| Een app, met `rdc repo delete my-app --now --purge-backups` | Ze worden allemaal verwijderd wanneer het uitstel afloopt, ook die van de forks. Alleen een mens kan dit doen |
+| Een app, met `rdc repo delete my-app --now --purge-backups` | Ze worden allemaal verwijderd wanneer het uitstel afloopt, ook die van de forks. Alleen een mens kan dit doen. In een script wordt de app verwijderd, blijven de back-ups ervan bestaan en eindigt de opdracht met een foutmelding die de opdracht noemt waarmee een mens ze verwijdert |
 | Een fork | Ze blijven bestaan en tellen mee voor het quotum van het abonnement, totdat een mens ze verwijdert of het bewaarbeleid van de app ze weghaalt |
 
 De machine bewaart de schijf van een app minstens 7 dagen, of helemaal niet met `--now`.

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: id
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Satu snapshot dapat dihapus dengan `rdc backup snapshots delete my-app <snapshot
 |---------|-------------------|
 | Aplikasi, oleh orang yang menyetujuinya dengan passkey | Cadangan tetap seperti adanya sampai 7 hari setelah mesin melepaskan disk, atau sampai [masa tunggu penghapusan](#delayed-destruction) berakhir jika itu lebih lambat. Setelah itu, 3 snapshot terbaru dari setiap aliran disimpan selama 90 hari, lalu kedaluwarsa |
 | Aplikasi, oleh skrip atau AI, atau tanpa persetujuan tersebut | Cadangan tetap ada dan dihitung terhadap kuota paket, sampai orang menghapusnya |
-| Aplikasi, dengan `rdc repo delete my-app --now --purge-backups` | Semuanya dihapus saat masa tunggu berakhir, termasuk milik fork-nya. Hanya orang yang dapat melakukan ini |
+| Aplikasi, dengan `rdc repo delete my-app --now --purge-backups` | Semuanya dihapus saat masa tunggu berakhir, termasuk milik fork-nya. Hanya orang yang dapat melakukan ini. Di dalam skrip, aplikasi dihapus, cadangannya tetap ada, dan perintah berakhir dengan kesalahan yang menyebutkan perintah untuk menghapus cadangan tersebut |
 | Fork | Cadangan tetap ada dan dihitung terhadap kuota paket, sampai orang menghapusnya atau kebijakan retensi aplikasinya membuangnya |
 
 Mesin menyimpan disk aplikasi setidaknya 7 hari, atau tidak sama sekali dengan `--now`.

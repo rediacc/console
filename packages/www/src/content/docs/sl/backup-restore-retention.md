@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: sl
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Posamezen posnetek stanja izbrišete z `rdc backup snapshots delete my-app <snap
 |---------|-------------------|
 | Aplikacija, ki jo izbriše človek in to odobri s ključem za dostop | Ostanejo, kakršne so, še 7 dni po tem, ko stroj sprosti disk, ali do izteka [zakasnitve brisanja](#delayed-destruction), če je to pozneje. Nato se najnovejši 3 posnetki stanja vsakega toka hranijo 90 dni, potem potečejo |
 | Aplikacija, ki jo izbriše skript ali UI, ali brez te odobritve | Ostanejo in se štejejo v kvoto paketa, dokler jih ne izbriše človek |
-| Aplikacija, z `rdc repo delete my-app --now --purge-backups` | Vse se izbrišejo, ko se zakasnitev izteče, tudi varnostne kopije njenih forkov. To lahko stori samo človek |
+| Aplikacija, z `rdc repo delete my-app --now --purge-backups` | Vse se izbrišejo, ko se zakasnitev izteče, tudi varnostne kopije njenih forkov. To lahko stori samo človek. V skriptu se aplikacija izbriše, njene varnostne kopije ostanejo, ukaz pa se konča z napako, ki navede ukaz za njihov izbris |
 | Fork | Ostanejo in se štejejo v kvoto paketa, dokler jih ne izbriše človek ali jih ne odstranijo pravila hrambe aplikacije |
 
 Stroj hrani disk aplikacije vsaj 7 dni, z `--now` pa ga sploh ne hrani.

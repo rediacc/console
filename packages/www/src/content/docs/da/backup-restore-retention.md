@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: da
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Et enkelt snapshot slettes med `rdc backup snapshots delete my-app <snapshot-id>
 |---------|-------------------|
 | En app, slettet af en person, der godkender det med en adgangsnøgle | De bliver, som de er, indtil 7 dage efter at maskinen har sluppet disken, eller indtil [ventetiden før sletning](#delayed-destruction) udløber, hvis det er senere. Derefter gemmes de 3 nyeste i hver strøm i 90 dage, og så udløber de |
 | En app, slettet af et script eller en AI, eller uden den godkendelse | De bliver liggende og tæller med i planens kvote, indtil en person sletter dem |
-| En app, slettet med `rdc repo delete my-app --now --purge-backups` | De slettes alle, når ventetiden udløber, også dem fra dens forks. Kun en person kan gøre det |
+| En app, slettet med `rdc repo delete my-app --now --purge-backups` | De slettes alle, når ventetiden udløber, også dem fra dens forks. Kun en person kan gøre det. I et script slettes appen, dens sikkerhedskopier bliver liggende, og kommandoen slutter med en fejl, der viser kommandoen til at slette dem |
 | En fork | De bliver liggende og tæller med i planens kvote, indtil en person sletter dem, eller appens opbevaringspolitik fjerner dem |
 
 Maskinen gemmer en apps disk i mindst 7 dage, eller slet ikke med `--now`.

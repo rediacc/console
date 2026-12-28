@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: da
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ En anmodning drejer sig normalt om én person. Slet den persons poster i selve a
 
 Følgende består efter volumenet, medmindre det håndteres:
 
-- **Sikkerhedskopier i skyen** udløber efter deres egen tidsplan. Et menneske tilføjer `--now --purge-backups` for at få dem slettet tidligere: sletningen begynder, når den [ventetid før sletning](/da/docs/backup-restore-retention#delayed-destruction), der gælder for kontoen, udløber, som standard efter 7 dage. Med en ventetid på 0 begynder sletningen med det samme.
+- **Sikkerhedskopier i skyen** udløber et stykke tid efter sletningen, hvis et menneske har godkendt det. Efter en sletning uden den godkendelse, for eksempel udført af et script eller en AI, bliver de liggende, indtil et menneske sletter dem med `rdc backup purge`. Et menneske tilføjer `--now --purge-backups` for at få dem slettet tidligere: sletningen begynder, når den [ventetid før sletning](/da/docs/backup-restore-retention#delayed-destruction), der gælder for kontoen, udløber, som standard efter 7 dage. Med en ventetid på 0 begynder sletningen med det samme.
 - **Konfigurationsposter.** Konfigurationsposten for en slettet app eller fork bliver liggende, med den disknøgle, der åbner dens sikkerhedskopier, indtil den fjernes permanent, for eksempel med `rdc repo admin archive purge <name>`. Efter `--now` viser kommandoen, hvordan nøglen også slettes.
 - **Gamle diske efter en flytning.** `rdc repo migrate` lader den gamle disk blive på den gamle maskine i mindst 7 dage, og med `--keep-source` indtil et menneske sletter den. `rdc repo deleted list` viser hver disk, der gemmes, med det tidligste tidspunkt for, hvornår den fjernes.
 - **Kopier, der blev lagt til side.** En kopi, som et push eller et pull har [lagt til side](/da/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), bliver liggende, indtil et menneske sletter den.

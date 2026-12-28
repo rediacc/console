@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: fr
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Un seul instantané se supprime avec `rdc backup snapshots delete my-app <snapsh
 |---------|-------------------|
 | Une application, par une personne qui l'approuve avec une clé d'accès | Elles restent telles quelles jusqu'à 7 jours après que la machine a libéré le disque, ou jusqu'à la fin du délai de [destruction différée](#delayed-destruction) si elle est plus tardive. Ensuite, les 3 instantanés les plus récents de chaque flux sont conservés 90 jours, puis ils expirent |
 | Une application, par un script ou une IA, ou sans cette approbation | Elles restent et comptent dans le quota du forfait, jusqu'à ce qu'une personne les supprime |
-| Une application, avec `rdc repo delete my-app --now --purge-backups` | Elles sont toutes supprimées à la fin du délai, celles de ses forks aussi. Seule une personne peut le faire |
+| Une application, avec `rdc repo delete my-app --now --purge-backups` | Elles sont toutes supprimées à la fin du délai, celles de ses forks aussi. Seule une personne peut le faire. Dans un script, l'application est supprimée, ses sauvegardes restent, et la commande se termine par une erreur qui indique la commande avec laquelle une personne peut les supprimer |
 | Un fork | Elles restent et comptent dans le quota du forfait, jusqu'à ce qu'une personne les supprime ou que la politique de rétention de l'application les retire |
 
 La machine garde le disque d'une application au moins 7 jours, ou pas du tout avec `--now`.

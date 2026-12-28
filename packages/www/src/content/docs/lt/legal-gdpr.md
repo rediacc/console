@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: lt
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Prašymas paprastai susijęs su vienu asmeniu. Ištrinkite to asmens įrašus pa
 
 Šie dalykai lieka ir pašalinus tomą, jei jais nepasirūpinama:
 
-- **Debesijos atsarginės kopijos** baigia galioti pagal savo tvarkaraštį. Kad jos būtų ištrintos anksčiau, žmogus prideda `--now --purge-backups`: trynimas prasideda, kai baigiasi paskyrai taikomas [trynimo atidėjimas](/lt/docs/backup-restore-retention#delayed-destruction), pagal numatytuosius nustatymus po 7 dienų. Kai atidėjimas yra 0, trynimas prasideda iš karto.
+- **Debesijos atsarginės kopijos** baigia galioti praėjus tam tikram laikui po ištrynimo, jei tai patvirtino žmogus. Ištrynus be tokio patvirtinimo, pavyzdžiui, kai tai padaro skriptas ar DI, jos lieka, kol jas su `rdc backup purge` ištrina žmogus. Kad jos būtų ištrintos anksčiau, žmogus prideda `--now --purge-backups`: trynimas prasideda, kai baigiasi paskyrai taikomas [trynimo atidėjimas](/lt/docs/backup-restore-retention#delayed-destruction), pagal numatytuosius nustatymus po 7 dienų. Kai atidėjimas yra 0, trynimas prasideda iš karto.
 - **Konfigūracijos įrašai.** Ištrintos programos ar atšakos konfigūracijos įrašas su disko raktu, atveriančiu jos atsargines kopijas, lieka, kol negrįžtamai nepašalinamas, pavyzdžiui, su `rdc repo admin archive purge <name>`. Po `--now` komanda parodo, kaip ištrinti ir raktą.
 - **Seni diskai po perkėlimo.** `rdc repo migrate` palieka seną diską sename įrenginyje bent 7 dienas, o su `--keep-source` tol, kol jį ištrina žmogus. `rdc repo deleted list` parodo kiekvieną saugomą diską ir anksčiausią jo pašalinimo laiką.
 - **Į šalį atidėtos kopijos.** Kopija, kurią siuntimas ar atsisiuntimas [atidėjo į šalį](/lt/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), lieka tol, kol ją ištrina žmogus.

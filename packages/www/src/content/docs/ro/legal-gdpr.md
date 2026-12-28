@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: ro
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ O cerere privește de obicei o singură persoană. Ștergeți înregistrările a
 
 Acestea rămân și după volum, dacă nu vă ocupați de ele:
 
-- **Backupurile din cloud** expiră după propriul program. O persoană adaugă `--now --purge-backups` pentru ca acestea să fie șterse mai devreme: ștergerea începe când se încheie [termenul de așteptare pentru ștergeri](/ro/docs/backup-restore-retention#delayed-destruction) al contului, implicit după 7 zile. Cu un termen de 0, ștergerea începe imediat.
+- **Backupurile din cloud** expiră la un timp după ștergere, dacă o persoană a aprobat ștergerea. După o ștergere fără această aprobare, de exemplu făcută de un script sau de un AI, ele rămân până când o persoană le șterge cu `rdc backup purge`. O persoană adaugă `--now --purge-backups` pentru ca acestea să fie șterse mai devreme: ștergerea începe când se încheie [termenul de așteptare pentru ștergeri](/ro/docs/backup-restore-retention#delayed-destruction) al contului, implicit după 7 zile. Cu un termen de 0, ștergerea începe imediat.
 - **Intrările de configurație.** Intrarea de configurație a unei aplicații șterse sau a unui fork șters rămâne, împreună cu cheia de disc care îi deschide backupurile, până când este eliminată definitiv, de exemplu cu `rdc repo admin archive purge <name>`. După `--now`, comanda arată cum se șterge și cheia.
 - **Discurile vechi după o mutare.** `rdc repo migrate` lasă discul vechi pe sistemul vechi cel puțin 7 zile, iar cu `--keep-source` până când o persoană îl șterge. `rdc repo deleted list` arată fiecare disc păstrat, cu cel mai devreme moment al eliminării lui.
 - **Copiile puse deoparte.** O copie pe care un push sau un pull a [pus-o deoparte](/ro/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) rămâne până când o persoană o șterge.

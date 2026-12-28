@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: id
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Sebuah permintaan biasanya menyangkut satu orang. Hapus catatan orang tersebut d
 
 Hal-hal berikut tetap ada setelah volume hilang kecuali ditangani:
 
-- **Cadangan cloud** kedaluwarsa sesuai jadwalnya sendiri. Seseorang menambahkan `--now --purge-backups` agar dihapus lebih cepat: penghapusan dimulai saat [masa tunggu penghapusan](/id/docs/backup-restore-retention#delayed-destruction) yang berlaku untuk akun berakhir, secara default setelah 7 hari. Dengan masa tunggu 0, penghapusan langsung dimulai.
+- **Cadangan cloud** kedaluwarsa beberapa waktu setelah penghapusan, jika seseorang menyetujui penghapusan itu. Setelah penghapusan tanpa persetujuan tersebut, misalnya oleh skrip atau AI, cadangan tidak pernah hilang dengan sendirinya: cadangan tetap ada sampai seseorang menghapusnya dengan `rdc backup purge`. Seseorang menambahkan `--now --purge-backups` agar dihapus lebih cepat: penghapusan dimulai saat [masa tunggu penghapusan](/id/docs/backup-restore-retention#delayed-destruction) yang berlaku untuk akun berakhir, secara default setelah 7 hari. Dengan masa tunggu 0, penghapusan langsung dimulai.
 - **Entri konfigurasi.** Entri konfigurasi dari aplikasi atau fork yang dihapus tetap ada, beserta kunci disk yang membuka cadangannya, sampai dibersihkan, misalnya dengan `rdc repo admin archive purge <name>`. Setelah `--now`, perintah tersebut juga menunjukkan cara menghapus kuncinya.
 - **Disk lama setelah pemindahan.** `rdc repo migrate` meninggalkan disk lama di mesin lama selama setidaknya 7 hari, dan dengan `--keep-source` sampai seseorang menghapusnya. `rdc repo deleted list` menampilkan setiap disk yang disimpan, beserta waktu paling awal penghapusannya.
 - **Salinan yang disisihkan.** Salinan yang [disisihkan](/id/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) oleh push atau pull tetap ada sampai seseorang menghapusnya.

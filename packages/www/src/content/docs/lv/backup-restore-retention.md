@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: lv
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Atsevišķu momentuzņēmumu dzēš ar `rdc backup snapshots delete my-app <snap
 |---------|-------------------|
 | Lietotne, ko izdzēš cilvēks, apstiprinot ar piekļuves atslēgu | Tās paliek, kādas ir, līdz pagājušas 7 dienas, kopš ierīce atbrīvojusi disku, vai līdz beidzas [dzēšanas atlikšana](#delayed-destruction), ja tas notiek vēlāk. Pēc tam 90 dienas glabā tikai 3 jaunākos katras plūsmas momentuzņēmumus, un tad to termiņš beidzas |
 | Lietotne, ko izdzēš skripts vai MI, vai bez šāda apstiprinājuma | Tās paliek un tiek ieskaitītas plāna kvotā, līdz cilvēks tās izdzēš |
-| Lietotne, ko izdzēš ar `rdc repo delete my-app --now --purge-backups` | Tās visas tiek izdzēstas, kad atlikšana beidzas, arī tās atzarojumu kopijas. To var izdarīt tikai cilvēks |
+| Lietotne, ko izdzēš ar `rdc repo delete my-app --now --purge-backups` | Tās visas tiek izdzēstas, kad atlikšana beidzas, arī tās atzarojumu kopijas. To var izdarīt tikai cilvēks. Skriptā lietotne tiek izdzēsta, tās rezerves kopijas paliek, un komanda beidzas ar kļūdu, kurā nosaukta komanda to dzēšanai |
 | Atzarojums | Tās paliek un tiek ieskaitītas plāna kvotā, līdz cilvēks tās izdzēš vai lietotnes glabāšanas politika tās noņem |
 
 Ierīce glabā lietotnes disku vismaz 7 dienas, bet ar `--now` neglabā nemaz.

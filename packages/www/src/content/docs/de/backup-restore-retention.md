@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: de
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Ein einzelner Snapshot verschwindet mit `rdc backup snapshots delete my-app <sna
 |---------|-------------------|
 | Eine App, von einem Menschen, der das mit einem Passkey bestätigt | Sie bleiben, wie sie sind, bis 7 Tage nachdem die Maschine den Datenträger freigegeben hat, oder bis die Frist für die [verzögerte Zerstörung](#delayed-destruction) endet, falls das später ist. Danach werden die neuesten 3 jedes Streams 90 Tage aufbewahrt, dann laufen sie ab |
 | Eine App, durch ein Skript oder eine KI, oder ohne diese Bestätigung | Sie bleiben und zählen auf das Kontingent des Tarifs, bis ein Mensch sie löscht |
-| Eine App, mit `rdc repo delete my-app --now --purge-backups` | Alle werden gelöscht, wenn die Frist endet, auch die ihrer Forks. Das kann nur ein Mensch |
+| Eine App, mit `rdc repo delete my-app --now --purge-backups` | Alle werden gelöscht, wenn die Frist endet, auch die ihrer Forks. Das kann nur ein Mensch. In einem Skript wird die App gelöscht, ihre Backups bleiben, und der Befehl endet mit einem Fehler, der den Befehl zum Löschen der Backups nennt |
 | Ein Fork | Sie bleiben und zählen auf das Kontingent des Tarifs, bis ein Mensch sie löscht oder die Aufbewahrungsrichtlinie der App sie entfernt |
 
 Die Maschine behält den Datenträger einer App mindestens 7 Tage, mit `--now` gar nicht.

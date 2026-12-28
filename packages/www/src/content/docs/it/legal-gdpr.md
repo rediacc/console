@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: it
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Una richiesta riguarda di solito una sola persona. Elimina i record di quella pe
 
 Queste cose sopravvivono al volume se non gestite:
 
-- **Un backup cloud** scade secondo il proprio calendario. Una persona aggiunge `--now --purge-backups` per farlo eliminare prima: l'eliminazione inizia quando termina il periodo di [eliminazione ritardata](/it/docs/backup-restore-retention#delayed-destruction) impostato nell'account, per impostazione predefinita dopo 7 giorni. Con un periodo di 0 inizia subito.
+- **Un backup cloud** scade qualche tempo dopo l'eliminazione, se una persona l'ha approvata. Dopo un'eliminazione senza questa approvazione, per esempio da parte di uno script o di un'IA, resta finché una persona non lo elimina con `rdc backup purge`. Una persona aggiunge `--now --purge-backups` per farlo eliminare prima: l'eliminazione inizia quando termina il periodo di [eliminazione ritardata](/it/docs/backup-restore-retention#delayed-destruction) impostato nell'account, per impostazione predefinita dopo 7 giorni. Con un periodo di 0 inizia subito.
 - **Le voci di configurazione.** La voce di configurazione di un'app o di un fork eliminati resta, con la chiave del disco che apre i suoi backup, finché non viene eliminata definitivamente, per esempio con `rdc repo admin archive purge <name>`. Dopo `--now`, il comando mostra come cancellare anche la chiave.
 - **I vecchi dischi dopo uno spostamento.** `rdc repo migrate` lascia il vecchio disco sulla vecchia macchina per almeno 7 giorni, e con `--keep-source` finché una persona non lo elimina. `rdc repo deleted list` mostra ogni disco conservato, con il primo momento in cui può essere rimosso.
 - **Le copie messe da parte.** Una copia che un push o un pull ha [messo da parte](/it/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) resta finché una persona non la elimina.

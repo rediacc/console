@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: hu
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Egyetlen pillanatképet az `rdc backup snapshots delete my-app <snapshot-id>` pa
 |---------|-------------------|
 | Alkalmazás, ha egy ember törli, és passkey-vel hagyja jóvá | Úgy maradnak, ahogy vannak, addig, amíg 7 nap el nem telik azután, hogy a gép elengedte a lemezt, vagy a [törlési késleltetés](#delayed-destruction) végéig, ha az későbbi. Ezután minden folyam 3 legújabb pillanatképe 90 napig megmarad, majd lejár |
 | Alkalmazás, ha szkript vagy AI törli, vagy e jóváhagyás nélkül | Megmaradnak, és beleszámítanak a csomag kvótájába, amíg egy ember nem törli őket |
-| Alkalmazás, az `rdc repo delete my-app --now --purge-backups` paranccsal | A késleltetés leteltekor mind törlődik, a forkjaié is. Ezt csak ember teheti meg |
+| Alkalmazás, az `rdc repo delete my-app --now --purge-backups` paranccsal | A késleltetés leteltekor mind törlődik, a forkjaié is. Ezt csak ember teheti meg. Szkriptben az alkalmazás törlődik, a mentései megmaradnak, a parancs pedig olyan hibával ér véget, amely megnevezi azt a parancsot, amellyel egy ember törölheti őket |
 | Fork | Megmaradnak, és beleszámítanak a csomag kvótájába, amíg egy ember nem törli őket, vagy az alkalmazás megőrzési irányelve el nem távolítja őket |
 
 A gép az alkalmazás lemezét legalább 7 napig megőrzi, a `--now` kapcsolóval viszont egyáltalán nem.

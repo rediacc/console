@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: zh
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Rediacc 是自托管的，所以仓库数据保留在客户的机器上，其中
 
 除非另行处理，以下内容在卷移除之后仍会留存：
 
-- **云备份**按自己的时间表过期。由人添加 `--now --purge-backups` 可让它们更早删除：删除在账户的[延迟销毁](/zh/docs/backup-restore-retention#delayed-destruction)期限结束时开始，默认为 7 天后。延迟为 0 时立即开始。
+- **云备份**会在删除一段时间后过期，前提是该删除经过人批准。未经这一批准的删除（例如由脚本或 AI 删除）之后，云备份会一直保留，直到由人用 `rdc backup purge` 将其删除。由人添加 `--now --purge-backups` 可让它们更早删除：删除在账户的[延迟销毁](/zh/docs/backup-restore-retention#delayed-destruction)期限结束时开始，默认为 7 天后。延迟为 0 时立即开始。
 - **配置条目。** 被删除的应用或分叉的配置条目会连同可打开其备份的磁盘密钥一起保留，直到被清除，例如使用 `rdc repo admin archive purge <name>`。使用 `--now` 之后，该命令还会说明如何一并擦除密钥。
 - **迁移后的旧磁盘。** `rdc repo migrate` 会将旧磁盘在旧机器上保留至少 7 天，使用 `--keep-source` 时则保留到有人将其删除为止。`rdc repo deleted list` 会列出所有被保留的磁盘，以及各自最早的移除时间。
 - **移到一旁保留的副本。** 被推送或拉取[移到一旁保留](/zh/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer)的副本会一直保留，直到有人将其删除。

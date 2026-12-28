@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: cs
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Rediacc je self-hosted, takže data repozitářů zůstávají na strojích zák
 
 Tyto věci svazek přežijí, pokud se o ně nepostaráte:
 
-- **Cloudové zálohy** vyprší podle vlastního plánu. Chce-li je člověk odstranit dříve, přidá `--now --purge-backups`: odstraňování začne, až uplyne [čekací doba před odstraněním](/cs/docs/backup-restore-retention#delayed-destruction) nastavená u účtu, ve výchozím nastavení po 7 dnech. Při čekací době 0 začne hned.
+- **Cloudové zálohy** vyprší určitou dobu po odstranění, pokud to schválil člověk. Po odstranění bez tohoto schválení, například skriptem nebo AI, zůstávají, dokud je člověk neodstraní pomocí `rdc backup purge`. Chce-li je člověk odstranit dříve, přidá `--now --purge-backups`: odstraňování začne, až uplyne [čekací doba před odstraněním](/cs/docs/backup-restore-retention#delayed-destruction) nastavená u účtu, ve výchozím nastavení po 7 dnech. Při čekací době 0 začne hned.
 - **Položky konfigurace.** Položka konfigurace odstraněné aplikace nebo forku zůstává, spolu s klíčem disku, který otevírá jejich zálohy, dokud ji nepročistíte, například pomocí `rdc repo admin archive purge <name>`. Po `--now` příkaz ukáže, jak vymazat i klíč.
 - **Staré disky po přesunu.** `rdc repo migrate` ponechá starý disk na starém stroji nejméně 7 dní, s `--keep-source` až do doby, než ho člověk odstraní. `rdc repo deleted list` ukazuje každý uchovávaný disk s nejdřívějším časem jeho odstranění.
 - **Kopie odložené stranou.** Kopie, kterou push nebo pull [odložil stranou](/cs/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), zůstane, dokud ji člověk neodstraní.

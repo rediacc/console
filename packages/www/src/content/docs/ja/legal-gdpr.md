@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: ja
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Rediaccはセルフホスト型なので、リポジトリデータはお客様�
 
 次のものは、対処しない限り、ボリュームがなくなった後も残ります。
 
-- **クラウドバックアップ**は、独自のスケジュールで期限切れになります。より早く削除するには、人が`--now --purge-backups`を追加します。削除は、アカウントの[破壊の遅延](/ja/docs/backup-restore-retention#delayed-destruction)が終了した時点で始まります。デフォルトでは7日後です。遅延が0の場合は、すぐに始まります。
+- **クラウドバックアップ**は、人が削除を承認した場合、削除からしばらく後に期限切れになります。スクリプトやAIによる削除など、その承認なしで削除した後は、人が`rdc backup purge`で削除するまで残ります。より早く削除するには、人が`--now --purge-backups`を追加します。削除は、アカウントの[破壊の遅延](/ja/docs/backup-restore-retention#delayed-destruction)が終了した時点で始まります。デフォルトでは7日後です。遅延が0の場合は、すぐに始まります。
 - **configのエントリ。** 削除されたアプリやフォークのconfigのエントリは、そのバックアップを開くディスク鍵とともに、消去するまで残ります。消去は、たとえば`rdc repo admin archive purge <name>`で行います。`--now`の後は、鍵も消去する方法をコマンドが表示します。
 - **移動後の古いディスク。** `rdc repo migrate`は、古いディスクを古いマシンに少なくとも7日間残し、`--keep-source`を付けた場合は、人が削除するまで残します。`rdc repo deleted list`は、保持されているすべてのディスクを、削除される最も早い日時とともに表示します。
 - **退避されたコピー。** プッシュやプルで[退避された](/ja/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer)コピーは、人が削除するまで残ります。

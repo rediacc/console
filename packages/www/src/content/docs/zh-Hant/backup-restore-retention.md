@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: zh-Hant
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ rdc backup retention clear my-app
 |---------|-------------------|
 | 應用程式，由人刪除並用通行密鑰核准 | 快照維持原狀，直到機器放掉磁碟後滿 7 天；若[延遲刪除期間](#delayed-destruction)結束得更晚，則維持到該期間結束。之後每個串流只保留最新的 3 個快照 90 天，之後到期 |
 | 應用程式，由指令稿或 AI 刪除，或未經上述核准 | 快照會保留並計入方案配額，直到由人刪除為止 |
-| 應用程式，使用 `rdc repo delete my-app --now --purge-backups` | 延遲刪除期間結束時刪除全部快照，包括其分叉的快照。只有人可以執行此操作 |
+| 應用程式，使用 `rdc repo delete my-app --now --purge-backups` | 延遲刪除期間結束時刪除全部快照，包括其分叉的快照。只有人可以執行此操作。在指令稿中，應用程式會被刪除，其備份會保留，指令以錯誤結束，錯誤訊息中會列出由人刪除這些備份所用的指令 |
 | 分叉 | 快照會保留並計入方案配額，直到由人刪除，或被應用程式的保留政策移除為止 |
 
 機器會保留應用程式的磁碟至少 7 天；使用 `--now` 時則完全不保留。

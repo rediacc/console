@@ -67,7 +67,7 @@ A single snapshot goes with `rdc backup snapshots delete my-app <snapshot-id>`. 
 |---------|-------------------|
 | An app, by a person who approves it with a passkey | They stay as they are until 7 days after the machine lets the disk go, or until the [delay for deletions](#delayed-destruction) ends if that is later. Then the newest 3 of each stream are kept for 90 days, and then they expire |
 | An app, by a script or an AI, or without that approval | They stay, and count against the plan quota, until a person deletes them |
-| An app, with `rdc repo delete my-app --now --purge-backups` | All of them are deleted when the delay ends, those of its forks too. Only a person can do this |
+| An app, with `rdc repo delete my-app --now --purge-backups` | All of them are deleted when the delay ends, those of its forks too. Only a person can do this. In a script, the app is deleted, its backups stay, and the command ends with an error that names the command for them |
 | A fork | They stay, and count against the plan quota, until a person deletes them or the retention policy of the app removes them |
 
 The machine keeps the disk of an app for at least 7 days, or not at all with `--now`.

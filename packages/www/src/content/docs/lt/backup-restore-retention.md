@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: lt
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Viena momentinė kopija pašalinama su `rdc backup snapshots delete my-app <snap
 |---------|-------------------|
 | Programa, kurią ištrina žmogus ir patvirtina prieigos raktu | Jos lieka, kokios yra, kol praeis 7 dienos nuo tada, kai įrenginys atlaisvina diską, arba kol baigsis [trynimo atidėjimas](#delayed-destruction), jei tai įvyksta vėliau. Tada tik 3 naujausios kiekvieno srauto kopijos saugomos 90 dienų ir po to nustoja galioti |
 | Programa, kurią ištrina skriptas ar DI arba kuri ištrinama be tokio patvirtinimo | Jos lieka ir įskaičiuojamos į plano kvotą, kol jas ištrina žmogus |
-| Programa, ištrinta su `rdc repo delete my-app --now --purge-backups` | Visos jos ištrinamos, kai atidėjimas baigiasi, taip pat ir jos atšakų kopijos. Tai gali padaryti tik žmogus |
+| Programa, ištrinta su `rdc repo delete my-app --now --purge-backups` | Visos jos ištrinamos, kai atidėjimas baigiasi, taip pat ir jos atšakų kopijos. Tai gali padaryti tik žmogus. Skripte programa ištrinama, jos atsarginės kopijos lieka, o komanda baigiasi klaida, kurioje nurodoma komanda joms ištrinti |
 | Atšaka | Jos lieka ir įskaičiuojamos į plano kvotą, kol jas ištrina žmogus arba pašalina programos saugojimo politika |
 
 Įrenginys saugo programos diską bent 7 dienas, o su `--now` visai nesaugo.

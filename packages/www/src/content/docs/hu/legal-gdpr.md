@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: hu
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Az `rdc repo delete` leállítja az alkalmazást, a gépe pedig legalább 7 napi
 
 Ezek túlélik a kötetet, ha nem kezeli őket külön:
 
-- A **felhőben lévő biztonsági mentések** a saját ütemük szerint járnak le. Korábbi törlésükhöz egy ember a `--now --purge-backups` kapcsolókat adja meg: a törlés akkor kezdődik, amikor a fiókhoz beállított [törlési késleltetés](/hu/docs/backup-restore-retention#delayed-destruction) letelik, alapértelmezés szerint 7 nap múlva. 0 késleltetés esetén a törlés azonnal kezdődik.
+- A **felhőben lévő biztonsági mentések** a törlés után egy idővel maguktól lejárnak, ha a törlést egy ember jóváhagyta. Az e jóváhagyás nélküli törlés után, például ha szkript vagy AI töröl, megmaradnak, amíg egy ember nem törli őket az `rdc backup purge` paranccsal. Korábbi törlésükhöz egy ember a `--now --purge-backups` kapcsolókat adja meg: a törlés akkor kezdődik, amikor a fiókhoz beállított [törlési késleltetés](/hu/docs/backup-restore-retention#delayed-destruction) letelik, alapértelmezés szerint 7 nap múlva. 0 késleltetés esetén a törlés azonnal kezdődik.
 - **Konfigurációs bejegyzések.** Egy törölt alkalmazás vagy fork konfigurációs bejegyzése a mentéseit megnyitó lemezkulccsal együtt megmarad, amíg véglegesen nem törlik, például az `rdc repo admin archive purge <name>` paranccsal. A `--now` után a parancs megmutatja, hogyan törölhető a kulcs is.
 - **Régi lemezek költöztetés után.** Az `rdc repo migrate` a régi lemezt legalább 7 napig a régi gépen hagyja, a `--keep-source` kapcsolóval pedig addig, amíg egy ember nem törli. Az `rdc repo deleted list` minden megtartott lemezt felsorol, az eltávolításának legkorábbi időpontjával együtt.
 - **Félretett másolatok.** Az a másolat, amelyet egy küldés vagy lekérés [félretett](/hu/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), megmarad, amíg egy ember nem törli.

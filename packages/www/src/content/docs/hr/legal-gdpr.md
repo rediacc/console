@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: hr
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Zahtjev se obično odnosi na jednu osobu. Izbrišite zapise o toj osobi u samoj 
 
 Ovo ostaje i nakon volumena ako se za to ne pobrinete:
 
-- **Sigurnosne kopije u oblaku** istječu prema vlastitom rasporedu. Osoba dodaje `--now --purge-backups` da bi se izbrisale ranije: brisanje počinje kada završi [odgoda brisanja](/hr/docs/backup-restore-retention#delayed-destruction) koja vrijedi za korisnički račun, prema zadanim postavkama nakon 7 dana. Uz odgodu 0 brisanje počinje odmah.
+- **Sigurnosne kopije u oblaku** istječu same neko vrijeme nakon brisanja ako je osoba to brisanje odobrila. Nakon brisanja bez tog odobrenja, primjerice kada briše skripta ili AI, ostaju dok ih osoba ne izbriše naredbom `rdc backup purge`. Osoba dodaje `--now --purge-backups` da bi se izbrisale ranije: brisanje počinje kada završi [odgoda brisanja](/hr/docs/backup-restore-retention#delayed-destruction) koja vrijedi za korisnički račun, prema zadanim postavkama nakon 7 dana. Uz odgodu 0 brisanje počinje odmah.
 - **Konfiguracijski zapisi.** Konfiguracijski zapis izbrisane aplikacije ili forka ostaje, zajedno s ključem diska koji otvara njegove sigurnosne kopije, dok se ne očisti, primjerice naredbom `rdc repo admin archive purge <name>`. Nakon `--now` naredba pokazuje kako izbrisati i ključ.
 - **Stari diskovi nakon premještanja.** `rdc repo migrate` ostavlja stari disk na starom stroju najmanje 7 dana, a uz `--keep-source` dok ga osoba ne izbriše. `rdc repo deleted list` prikazuje svaki disk koji se čuva, s najranijim vremenom njegova uklanjanja.
 - **Kopije sklonjene na stranu.** Kopija koju je push ili pull [sklonio na stranu](/hr/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) ostaje dok je osoba ne izbriše.

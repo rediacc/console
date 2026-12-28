@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: sv
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ En enskild ögonblicksbild tar du bort med `rdc backup snapshots delete my-app <
 |---------|-------------------|
 | En app, borttagen av en människa som godkänner det med en passkey | De ligger kvar som de är till 7 dagar efter att maskinen har släppt disken, eller till dess att [fördröjningen för borttagningar](#delayed-destruction) löper ut om det är senare. Därefter sparas de 3 nyaste i varje ström i 90 dagar och går sedan ut |
 | En app, borttagen av ett skript eller en AI, eller utan det godkännandet | De ligger kvar och räknas mot planens kvot tills en människa tar bort dem |
-| En app, med `rdc repo delete my-app --now --purge-backups` | Alla tas bort när fördröjningen löper ut, även forkarnas. Bara en människa kan göra detta |
+| En app, med `rdc repo delete my-app --now --purge-backups` | Alla tas bort när fördröjningen löper ut, även forkarnas. Bara en människa kan göra detta. I ett skript tas appen bort, dess säkerhetskopior ligger kvar och kommandot slutar med ett fel som anger kommandot för att ta bort dem |
 | En fork | De ligger kvar och räknas mot planens kvot tills en människa tar bort dem eller appens policy för lagringstid gallrar bort dem |
 
 Maskinen sparar en apps disk i minst 7 dagar, eller inte alls med `--now`.

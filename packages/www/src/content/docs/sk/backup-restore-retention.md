@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: sk
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Jednu snímku odstránite príkazom `rdc backup snapshots delete my-app <snapsho
 |---------|-------------------|
 | Aplikácia odstránená človekom, ktorý to schváli prístupovým kľúčom | Zostávajú tak, ako sú, až kým neuplynie 7 dní od chvíle, keď stroj uvoľní disk, alebo kým neskončí [čakacia doba pred odstránením](#delayed-destruction), ak to nastane neskôr. Potom sa 3 najnovšie z každého prúdu uchovávajú 90 dní a potom ich platnosť vyprší |
 | Aplikácia odstránená skriptom alebo AI, prípadne bez tohto schválenia | Zostávajú a započítavajú sa do kvóty balíka, kým ich neodstráni človek |
-| Aplikácia, príkazom `rdc repo delete my-app --now --purge-backups` | Po uplynutí čakacej doby sa odstránia všetky, aj zálohy jej forkov. Urobiť to môže len človek |
+| Aplikácia, príkazom `rdc repo delete my-app --now --purge-backups` | Po uplynutí čakacej doby sa odstránia všetky, aj zálohy jej forkov. Urobiť to môže len človek. V skripte sa aplikácia odstráni, jej zálohy zostanú a príkaz sa skončí chybou, ktorá uvádza príkaz, ktorým ich človek odstráni |
 | Fork | Zostávajú a započítavajú sa do kvóty balíka, kým ich neodstráni človek alebo pravidlá uchovávania aplikácie |
 
 Stroj uchováva disk aplikácie aspoň 7 dní, s `--now` ho neuchováva vôbec.

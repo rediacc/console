@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: zh-Hant
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Rediacc 是自架軟體，因此儲存庫資料留在客戶的機器上，內容
 
 若不另外處理，以下項目在磁碟區移除後仍會存在：
 
-- **雲端備份**依各自的排程到期。由人加上 `--now --purge-backups` 可讓它們更早刪除：刪除在帳戶的[延遲刪除期間](/zh-Hant/docs/backup-restore-retention#delayed-destruction)結束時開始，預設為 7 天後。延遲刪除期間為 0 時，刪除立即開始。
+- **雲端備份**會在刪除一段時間後到期，前提是該刪除經過人核准。未經這項核准的刪除（例如由指令稿或 AI 刪除）之後，雲端備份會一直保留，直到由人使用 `rdc backup purge` 將其刪除為止。由人加上 `--now --purge-backups` 可讓它們更早刪除：刪除在帳戶的[延遲刪除期間](/zh-Hant/docs/backup-restore-retention#delayed-destruction)結束時開始，預設為 7 天後。延遲刪除期間為 0 時，刪除立即開始。
 - **設定項目。** 已刪除的應用程式或分叉的設定項目會連同可開啟其備份的磁碟金鑰一起保留，直到被清除為止，例如使用 `rdc repo admin archive purge <name>`。使用 `--now` 之後，該指令也會說明如何一併抹除金鑰。
 - **遷移後的舊磁碟。** `rdc repo migrate` 會將舊磁碟在舊機器上保留至少 7 天，使用 `--keep-source` 時則保留到有人將它刪除為止。`rdc repo deleted list` 會列出每一個保留中的磁碟，以及其最早的移除時間。
 - **移到一旁保留的副本。** 被推送或拉取[移到一旁保留](/zh-Hant/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer)的副本會一直保留，直到有人將它刪除。

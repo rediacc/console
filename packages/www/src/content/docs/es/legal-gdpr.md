@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: es
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Una solicitud suele referirse a una sola persona. Elimina los registros de esa p
 
 Lo siguiente sobrevive al volumen si no se trata:
 
-- **Las copias de seguridad en la nube** caducan según su propio calendario. Una persona añade `--now --purge-backups` para que se eliminen antes: la eliminación empieza cuando termina el plazo de [destrucción diferida](/es/docs/backup-restore-retention#delayed-destruction) fijado en la cuenta, de 7 días por defecto. Con un plazo de 0 empieza de inmediato.
+- **Las copias de seguridad en la nube** caducan un tiempo después de la eliminación, si una persona la aprobó. Tras una eliminación sin esa aprobación, por ejemplo hecha por un script o una IA, se quedan hasta que una persona las elimina con `rdc backup purge`. Una persona añade `--now --purge-backups` para que se eliminen antes: la eliminación empieza cuando termina el plazo de [destrucción diferida](/es/docs/backup-restore-retention#delayed-destruction) fijado en la cuenta, de 7 días por defecto. Con un plazo de 0 empieza de inmediato.
 - **Las entradas de configuración.** La entrada de configuración de una aplicación o de un fork eliminados permanece, con la clave de disco que abre sus copias de seguridad, hasta que se purga, por ejemplo con `rdc repo admin archive purge <name>`. Después de `--now`, el comando muestra cómo borrar también la clave.
 - **Discos antiguos después de un traslado.** `rdc repo migrate` deja el disco antiguo en la máquina antigua al menos 7 días, y con `--keep-source` hasta que una persona lo elimina. `rdc repo deleted list` muestra cada disco que se conserva, con el momento más temprano en que se quitará.
 - **Copias que se apartaron.** Una copia que un push o un pull [apartó](/es/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) se conserva hasta que una persona la elimina.

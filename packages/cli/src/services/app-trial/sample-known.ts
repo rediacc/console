@@ -78,7 +78,7 @@ const user: Known = (value, place) => {
 };
 
 const CLOCK = /^\/etc\/(?:localtime|timezone)$/;
-/** A folder beside the maker's file, and the places that stand in a sample for "a folder of yours". */
+/** A folder beside the maker's file, and the places that stand in a sample for a folder of the person. */
 const OWN_PLACE =
   /^(?:\.\/?|\.(?:\/[A-Za-z0-9_][\w.-]*)+\/?|\/(?:path|your|srv|opt|mnt|docker|share|volume\d?|[\w-]*data)(?:\/[A-Za-z0-9_][\w.-]*)*\/?)$/;
 /** `~/.notes` for the app `notes`; every other folder of a home is a stranger's. */
@@ -127,7 +127,7 @@ interface Kept {
   unclear?: SampleUnclear;
 }
 
-/** A name of a volume, a new one without a name, or a folder that stands for "one of yours". */
+/** A name of a volume, a new one without a name, or a folder that stands for one of the person. */
 const isOwnVolume = (source: string): boolean => source === '' || NAME.test(source);
 const isOwnFolder = (source: string, appName: string): boolean =>
   OWN_PLACE.test(source) || isOwnHome(source, appName);

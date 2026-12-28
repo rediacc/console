@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: pt
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ O `rdc repo delete` pára uma aplicação, e a sua máquina conserva o volume en
 
 O seguinte sobrevive ao volume, a menos que seja tratado:
 
-- **Os backups na nuvem** expiram pela sua própria agenda. Uma pessoa acrescenta `--now --purge-backups` para que sejam eliminados mais cedo: a eliminação começa quando termina o [atraso das eliminações](/pt/docs/backup-restore-retention#delayed-destruction) definido na conta, por omissão após 7 dias. Com um atraso de 0, começa de imediato.
+- **Os backups na nuvem** expiram algum tempo depois da eliminação, se uma pessoa a tiver aprovado. Depois de uma eliminação sem essa aprovação, por exemplo por um script ou uma IA, ficam até que uma pessoa os elimine com `rdc backup purge`. Uma pessoa acrescenta `--now --purge-backups` para que sejam eliminados mais cedo: a eliminação começa quando termina o [atraso das eliminações](/pt/docs/backup-restore-retention#delayed-destruction) definido na conta, por omissão após 7 dias. Com um atraso de 0, começa de imediato.
 - **As entradas de configuração.** A entrada de configuração de uma aplicação ou de um fork eliminados permanece, com a chave de disco que abre os seus backups, até ser purgada, por exemplo com `rdc repo admin archive purge <name>`. Depois de `--now`, o comando mostra como apagar também a chave.
 - **Discos antigos depois de uma mudança.** O `rdc repo migrate` deixa o disco antigo na máquina antiga durante pelo menos 7 dias, e com `--keep-source` até que uma pessoa o elimine. O `rdc repo deleted list` mostra cada disco que é conservado, com o momento mais cedo da sua remoção.
 - **Cópias que foram postas de lado.** Uma cópia que um push ou um pull [pôs de lado](/pt/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) fica até que uma pessoa a elimine.

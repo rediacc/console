@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: lv
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Pieprasījums parasti attiecas uz vienu personu. Izdzēsiet šīs personas ierak
 
 Šīs lietas paliek arī pēc sējuma noņemšanas, ja par tām neparūpējas atsevišķi:
 
-- **Rezerves kopijām mākonī** termiņš beidzas pēc sava grafika. Lai tās dzēstu agrāk, cilvēks pievieno `--now --purge-backups`: dzēšana sākas, kad beidzas kontam noteiktā [dzēšanas atlikšana](/lv/docs/backup-restore-retention#delayed-destruction), pēc noklusējuma pēc 7 dienām. Ja atlikšana ir 0, dzēšana sākas uzreiz.
+- **Rezerves kopijām mākonī** termiņš beidzas kādu laiku pēc dzēšanas, ja to ir apstiprinājis cilvēks. Pēc dzēšanas bez šāda apstiprinājuma, piemēram, ja dzēsis skripts vai MI, tās paliek, līdz cilvēks tās izdzēš ar `rdc backup purge`. Lai tās dzēstu agrāk, cilvēks pievieno `--now --purge-backups`: dzēšana sākas, kad beidzas kontam noteiktā [dzēšanas atlikšana](/lv/docs/backup-restore-retention#delayed-destruction), pēc noklusējuma pēc 7 dienām. Ja atlikšana ir 0, dzēšana sākas uzreiz.
 - **Konfigurācijas ieraksti.** Izdzēstas lietotnes vai atzarojuma konfigurācijas ieraksts kopā ar diska atslēgu, kas atver tā rezerves kopijas, paliek, līdz to neatgriezeniski izdzēš, piemēram, ar `rdc repo admin archive purge <name>`. Pēc `--now` komanda parāda, kā izdzēst arī atslēgu.
 - **Vecie diski pēc pārvietošanas.** `rdc repo migrate` atstāj veco disku vecajā ierīcē vismaz 7 dienas, bet ar `--keep-source`, līdz cilvēks to izdzēš. `rdc repo deleted list` parāda katru paturēto disku un agrāko tā noņemšanas laiku.
 - **Malā noliktās kopijas.** Kopija, ko nosūtīšana vai ielāde [nolika malā](/lv/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), paliek, līdz cilvēks to izdzēš.

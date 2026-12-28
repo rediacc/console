@@ -33,7 +33,7 @@ A request usually concerns one person. Delete the records of that person in the 
 
 These outlive the volume unless handled:
 
-- **Cloud backups** expire on their own schedule. A person adds `--now --purge-backups` to have them deleted sooner: the deletion starts when the account's [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction) ends, after 7 days by default. With a delay of 0 it starts at once.
+- **Cloud backups** expire some time after the delete, if a person approved that. After a delete without that approval, for example by a script or an AI, they stay until a person deletes them with `rdc backup purge`. A person adds `--now --purge-backups` to have them deleted sooner: the deletion starts when the account's [delay for deletions](/en/docs/backup-restore-retention#delayed-destruction) ends, after 7 days by default. With a delay of 0 it starts at once.
 - **Config entries.** The config entry of a deleted app or fork stays, with the disk key that opens its backups, until it is purged, for example with `rdc repo admin archive purge <name>`. After `--now`, the command shows how to erase the key as well.
 - **Old disks after a move.** `rdc repo migrate` leaves the old disk on the old machine for at least 7 days, and with `--keep-source` until a person deletes it. `rdc repo deleted list` shows every disk that is kept, with the earliest time of its removal.
 - **Copies that were put aside.** A copy that a push or a pull [put aside](/en/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) stays until a person deletes it.

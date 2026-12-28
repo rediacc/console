@@ -430,7 +430,7 @@ describe('the question of rdc itself', () => {
     'backup retention set',
     'backup retention clear',
     'backup immutability set',
-  ];
+  ] as const;
   it.each(DELETES)(
     'is left out for %s, also in a script, since the account asks',
     async (pathKey) => {

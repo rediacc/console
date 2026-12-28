@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: nl
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Een verzoek gaat meestal over één persoon. Verwijder de records van die persoo
 
 Het volgende blijft na het volume bestaan, tenzij u er iets aan doet:
 
-- **Cloudback-ups** verlopen volgens hun eigen planning. Een persoon voegt `--now --purge-backups` toe om ze eerder te laten verwijderen: het verwijderen begint wanneer de termijn voor [uitgestelde vernietiging](/nl/docs/backup-restore-retention#delayed-destruction) van het account afloopt, standaard na 7 dagen. Bij een uitstel van 0 begint het meteen.
+- **Cloudback-ups** verlopen enige tijd na het verwijderen vanzelf, als een persoon dat verwijderen heeft goedgekeurd. Na een verwijdering zonder die goedkeuring, bijvoorbeeld door een script of een AI, blijven ze bestaan totdat een persoon ze met `rdc backup purge` verwijdert. Een persoon voegt `--now --purge-backups` toe om ze eerder te laten verwijderen: het verwijderen begint wanneer de termijn voor [uitgestelde vernietiging](/nl/docs/backup-restore-retention#delayed-destruction) van het account afloopt, standaard na 7 dagen. Bij een uitstel van 0 begint het meteen.
 - **Configuratie-items.** Het configuratie-item van een verwijderde app of fork blijft bestaan, met de schijfsleutel die de bijbehorende back-ups opent, totdat het wordt gewist, bijvoorbeeld met `rdc repo admin archive purge <name>`. Na `--now` toont de opdracht hoe u ook de sleutel wist.
 - **Oude schijven na een verplaatsing.** `rdc repo migrate` laat de oude schijf minstens 7 dagen op de oude machine staan, en met `--keep-source` totdat een persoon die verwijdert. `rdc repo deleted list` toont elke schijf die wordt bewaard, met het vroegste tijdstip van verwijdering.
 - **Opzij gezette kopieën.** Een kopie die een push of een pull [opzij heeft gezet](/nl/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), blijft bestaan totdat een persoon die verwijdert.

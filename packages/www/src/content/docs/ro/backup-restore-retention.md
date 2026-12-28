@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: ro
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Un singur instantaneu se șterge cu `rdc backup snapshots delete my-app <snapsho
 |---------|-------------------|
 | O aplicație, de către o persoană care aprobă ștergerea cu o cheie de acces | Rămân așa cum sunt până la 7 zile după ce sistemul renunță la disc sau până la încheierea [termenului de așteptare pentru ștergeri](#delayed-destruction), dacă aceasta are loc mai târziu. Apoi cele mai noi 3 din fiecare flux se păstrează 90 de zile, după care expiră |
 | O aplicație, de către un script sau un AI, ori fără acea aprobare | Rămân și se contorizează în cota planului până când le șterge o persoană |
-| O aplicație, cu `rdc repo delete my-app --now --purge-backups` | Toate se șterg când se încheie termenul de așteptare, inclusiv cele ale forkurilor ei. Numai o persoană poate face acest lucru |
+| O aplicație, cu `rdc repo delete my-app --now --purge-backups` | Toate se șterg când se încheie termenul de așteptare, inclusiv cele ale forkurilor ei. Numai o persoană poate face acest lucru. Într-un script, aplicația este ștearsă, backupurile ei rămân, iar comanda se încheie cu o eroare care arată comanda cu care o persoană le șterge |
 | Un fork | Rămân și se contorizează în cota planului până când le șterge o persoană sau le elimină politica de păstrare a aplicației |
 
 Sistemul păstrează discul unei aplicații cel puțin 7 zile, sau deloc cu `--now`.

@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: ko
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Rediacc는 셀프 호스팅이므로 리포지터리 데이터는 고객의 머�
 
 다음은 처리하지 않으면 볼륨이 없어진 뒤에도 남습니다.
 
-- **클라우드 백업**은 자체 일정에 따라 만료됩니다. 더 일찍 삭제하려면 사람이 `--now --purge-backups`를 추가합니다. 삭제는 계정의 [지연된 파기](/ko/docs/backup-restore-retention#delayed-destruction) 기간이 끝나면 시작되며, 기본값은 7일 후입니다. 지연이 0이면 바로 시작됩니다.
+- **클라우드 백업**은 사람이 승인한 경우 삭제 후 일정 시간이 지나면 만료됩니다. 예를 들어 스크립트나 AI가 삭제한 것처럼 그 승인 없이 삭제하면, 사람이 `rdc backup purge`로 삭제할 때까지 남습니다. 더 일찍 삭제하려면 사람이 `--now --purge-backups`를 추가합니다. 삭제는 계정의 [지연된 파기](/ko/docs/backup-restore-retention#delayed-destruction) 기간이 끝나면 시작되며, 기본값은 7일 후입니다. 지연이 0이면 바로 시작됩니다.
 - **구성 항목.** 삭제된 앱이나 포크의 구성 항목은 그 백업을 여는 디스크 키와 함께, 퍼지하기 전까지 남습니다. 예를 들어 `rdc repo admin archive purge <name>`로 퍼지합니다. `--now` 후에는 명령이 키까지 지우는 방법을 보여 줍니다.
 - **이동 후의 이전 디스크.** `rdc repo migrate`는 이전 디스크를 이전 머신에 최소 7일 동안 남기며, `--keep-source`를 주면 사람이 삭제할 때까지 남깁니다. `rdc repo deleted list`는 보관 중인 모든 디스크를 가장 이른 제거 시각과 함께 보여 줍니다.
 - **따로 보관된 복사본.** 푸시나 풀이 [따로 보관한](/ko/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) 복사본은 사람이 삭제할 때까지 남습니다.

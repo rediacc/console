@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: fi
-sourceHash: "9a7cb6113e10dbe7"
+sourceHash: "5ef695053596d4e2"
 sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
@@ -54,7 +54,7 @@ Yksittäisen tilannevedoksen voi poistaa komennolla `rdc backup snapshots delete
 |---------|-------------------|
 | Sovellus, kun sen poistaa ihminen, joka hyväksyy poiston pääsyavaimella | Ne säilyvät ennallaan, kunnes on kulunut 7 päivää siitä, kun kone luopuu levystä, tai kunnes [poistojen viive](#delayed-destruction) päättyy, jos se on myöhemmin. Sen jälkeen kunkin virran 3 uusinta säilytetään 90 päivää, ja sitten ne vanhenevat |
 | Sovellus, kun sen poistaa skripti tai tekoäly, tai ilman tätä hyväksyntää | Ne säilyvät ja lasketaan paketin kiintiöön, kunnes ihminen poistaa ne |
-| Sovellus, komennolla `rdc repo delete my-app --now --purge-backups` | Ne kaikki poistetaan viiveen päättyessä, myös sen haaraumien varmuuskopiot. Vain ihminen voi tehdä tämän |
+| Sovellus, komennolla `rdc repo delete my-app --now --purge-backups` | Ne kaikki poistetaan viiveen päättyessä, myös sen haaraumien varmuuskopiot. Vain ihminen voi tehdä tämän. Skriptissä sovellus poistetaan, sen varmuuskopiot säilyvät ja komento päättyy virheeseen, joka näyttää komennon, jolla ihminen poistaa ne |
 | Haarauma | Ne säilyvät ja lasketaan paketin kiintiöön, kunnes ihminen poistaa ne tai sovelluksen säilytyskäytäntö poistaa ne |
 
 Kone säilyttää sovelluksen levyn vähintään 7 päivää, tai ei lainkaan valitsimella `--now`.

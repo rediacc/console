@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: sl
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Zahteva se običajno nanaša na eno osebo. Zapise o tej osebi izbrišite v sami 
 
 Naslednje stvari ostanejo tudi po odstranitvi nosilca, če zanje ne poskrbite:
 
-- **Varnostne kopije v oblaku** potečejo po lastnem urniku. Da se izbrišejo prej, oseba doda `--now --purge-backups`: brisanje se začne, ko se izteče [zakasnitev brisanja](/sl/docs/backup-restore-retention#delayed-destruction), ki velja za uporabniški račun, privzeto po 7 dneh. Pri zakasnitvi 0 se brisanje začne takoj.
+- **Varnostne kopije v oblaku** potečejo nekaj časa po izbrisu, če je to odobrila oseba. Po izbrisu brez te odobritve, na primer s skriptom ali UI, ostanejo, dokler jih oseba ne izbriše z `rdc backup purge`. Da se izbrišejo prej, oseba doda `--now --purge-backups`: brisanje se začne, ko se izteče [zakasnitev brisanja](/sl/docs/backup-restore-retention#delayed-destruction), ki velja za uporabniški račun, privzeto po 7 dneh. Pri zakasnitvi 0 se brisanje začne takoj.
 - **Vnosi konfiguracije.** Konfiguracijski vnos izbrisane aplikacije ali forka ostane skupaj s ključem diska, ki odpira njegove varnostne kopije, dokler ga trajno ne odstranite, na primer z `rdc repo admin archive purge <name>`. Po `--now` ukaz pokaže, kako izbrisati tudi ključ.
 - **Stari diski po selitvi.** `rdc repo migrate` pusti stari disk na starem stroju vsaj 7 dni, z `--keep-source` pa, dokler ga oseba ne izbriše. `rdc repo deleted list` prikaže vsak hranjeni disk z najzgodnejšim časom njegove odstranitve.
 - **Kopije, umaknjene na stran.** Kopija, ki jo je potiskanje ali vlečenje [umaknilo na stran](/sl/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), ostane, dokler je oseba ne izbriše.

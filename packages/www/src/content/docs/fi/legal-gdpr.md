@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: fi
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Pyyntö koskee yleensä yhtä henkilöä. Poista kyseisen henkilön tietueet its
 
 Nämä jäävät jäljelle taltion jälkeen, ellei niitä hoideta:
 
-- **Pilvivarmuuskopiot** vanhenevat oman aikataulunsa mukaan. Jos ne halutaan poistettaviksi aiemmin, ihminen lisää `--now --purge-backups`: poistaminen alkaa, kun tiliä koskeva [poistojen viive](/fi/docs/backup-restore-retention#delayed-destruction) päättyy, oletuksena 7 päivän kuluttua. Jos viive on 0, poistaminen alkaa heti.
+- **Pilvivarmuuskopiot** vanhenevat jonkin ajan kuluttua poistosta, jos ihminen on hyväksynyt poiston. Jos poistolta puuttuu tämä hyväksyntä, esimerkiksi kun sen tekee skripti tai tekoäly, ne säilyvät, kunnes ihminen poistaa ne komennolla `rdc backup purge`. Jos ne halutaan poistettaviksi aiemmin, ihminen lisää `--now --purge-backups`: poistaminen alkaa, kun tiliä koskeva [poistojen viive](/fi/docs/backup-restore-retention#delayed-destruction) päättyy, oletuksena 7 päivän kuluttua. Jos viive on 0, poistaminen alkaa heti.
 - **Konfiguraatiomerkinnät.** Poistetun sovelluksen tai haarauman konfiguraatiomerkintä säilyy yhdessä sen varmuuskopiot avaavan levyavaimen kanssa, kunnes se siivotaan pois, esimerkiksi komennolla `rdc repo admin archive purge <name>`. Valitsimen `--now` jälkeen komento näyttää, miten myös avain hävitetään.
 - **Vanhat levyt siirron jälkeen.** `rdc repo migrate` jättää vanhan levyn vanhalle koneelle vähintään 7 päiväksi, ja valitsimella `--keep-source` siihen asti, että ihminen poistaa sen. `rdc repo deleted list` näyttää jokaisen säilytettävän levyn ja sen aikaisimman poistoajan.
 - **Syrjään siirretyt kopiot.** Kopio, jonka lähetys tai haku [siirsi syrjään](/fi/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer), säilyy, kunnes ihminen poistaa sen.

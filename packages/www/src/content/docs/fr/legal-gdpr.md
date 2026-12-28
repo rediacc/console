@@ -7,7 +7,7 @@ tags:
 subcategory: regulations
 order: 1
 language: fr
-sourceHash: "c498fe15196e0b7e"
+sourceHash: "85ffe488263b846f"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -35,7 +35,7 @@ Une demande concerne généralement une seule personne. Supprimez les enregistre
 
 Les éléments suivants survivent au volume si on ne s'en occupe pas :
 
-- **Les sauvegardes cloud** expirent selon leur propre calendrier. Une personne ajoute `--now --purge-backups` pour les faire supprimer plus tôt : la suppression commence à la fin du délai de [destruction différée](/fr/docs/backup-restore-retention#delayed-destruction) réglé dans le compte, 7 jours par défaut. Avec un délai de 0, elle commence immédiatement.
+- **Les sauvegardes cloud** expirent d'elles-mêmes quelque temps après la suppression, si une personne a approuvé celle-ci. Après une suppression sans cette approbation, par exemple par un script ou une IA, elles restent jusqu'à ce qu'une personne les supprime avec `rdc backup purge`. Une personne ajoute `--now --purge-backups` pour les faire supprimer plus tôt : la suppression commence à la fin du délai de [destruction différée](/fr/docs/backup-restore-retention#delayed-destruction) réglé dans le compte, 7 jours par défaut. Avec un délai de 0, elle commence immédiatement.
 - **Les entrées de configuration.** L'entrée de configuration d'une application ou d'un fork supprimés reste, avec la clé de disque qui ouvre ses sauvegardes, jusqu'à sa purge, par exemple avec `rdc repo admin archive purge <name>`. Après `--now`, la commande montre comment effacer aussi la clé.
 - **Les anciens disques après un déplacement.** `rdc repo migrate` laisse l'ancien disque sur l'ancienne machine au moins 7 jours, et avec `--keep-source` jusqu'à ce qu'une personne le supprime. `rdc repo deleted list` affiche chaque disque conservé, avec le moment le plus tôt où il peut être retiré.
 - **Les copies qui ont été mises de côté.** Une copie qu'un push ou un pull a [mise de côté](/fr/docs/backup-restore-machine-copy#when-the-copy-at-the-destination-may-be-newer) reste jusqu'à ce qu'une personne la supprime.
