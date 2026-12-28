@@ -79,7 +79,7 @@ const DEFINITIONS: StepDefinition[] = [
     params: ['repo', 'machine'],
     load: async () => {
       const { postRepoUpTasks } = await import('../../commands/repo-batch-utils.js');
-      return (ctx) => postRepoUpTasks(str(ctx.params, 'repo'), ctx.machine);
+      return async (ctx) => void (await postRepoUpTasks(str(ctx.params, 'repo'), ctx.machine));
     },
   },
   {
@@ -421,6 +421,18 @@ const DEFINITIONS: StepDefinition[] = [
       params: ['repo', 'grand', 'detach', 'datastore', 'cluster', 'debug'],
     },
     () => import('../../commands/repo-fork.js')
+  ),
+  boundStep(
+    {
+      // `repo fork --to`: the copy is on the other machine. It is prepared there, the temporary one goes, and it starts.
+      name: 'forkArrived',
+      on: 'success',
+      params: [
+        ...['repo', 'guid', 'parent', 'tag', 'source', 'target', 'datastore'],
+        ...['up', 'detach', 'person', 'format', 'debug'],
+      ],
+    },
+    () => import('../../commands/repo-fork-elsewhere.js')
   ),
   boundStep(
     {

@@ -379,6 +379,8 @@ describe('what a refusal tells the person to run', () => {
       commit: 'c1',
       member: 'm1',
       fork: 'shop',
+      parent: 'shop',
+      tag: 'try',
       plan: '{"setName":"s1","repoKey":"shop"}',
     },
   };

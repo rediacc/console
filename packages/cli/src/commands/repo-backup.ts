@@ -223,7 +223,7 @@ export async function postPushDeploy(
 }
 
 /** Attach CoW seed lineage to params if available. */
-function attachSeedLineage(
+export function attachSeedLineage(
   params: Record<string, unknown>,
   repoConfig: { parentGuid?: string; grandGuid?: string }
 ): void {

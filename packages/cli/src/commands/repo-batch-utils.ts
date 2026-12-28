@@ -84,7 +84,7 @@ async function maybeSyncCertCache(
 }
 
 /** Read the machine's baseDomain from local config (cert sync does not need DNS to settle). */
-async function getBaseDomain(machineName: string): Promise<string | undefined> {
+export async function getBaseDomain(machineName: string): Promise<string | undefined> {
   try {
     const machineConfig = await configService.getLocalMachine(machineName);
     return machineConfig.infra?.baseDomain;
@@ -109,11 +109,12 @@ export interface PostRepoUpTasksOptions {
   steps?: TimelineStep[];
 }
 
+/** What follows a start: DNS, certificates, and the addresses, which it prints and returns. */
 export async function postRepoUpTasks(
   repoName: string,
   machineName: string,
   options: PostRepoUpTasksOptions = {}
-): Promise<void> {
+): Promise<string[]> {
   const { steps } = options;
 
   // DNS-await ∥ cert sync: cert sync only needs the baseDomain from local config, so it does not wait for DNS record creation to settle.
@@ -135,11 +136,10 @@ export async function postRepoUpTasks(
   const [dnsSettled] = await Promise.allSettled([dnsPromise, certPromise]);
   const baseDomain = dnsSettled.status === 'fulfilled' ? dnsSettled.value : undefined;
 
-  if (baseDomain) {
-    await recordTimelineStep(steps, 'service_urls', () =>
-      printResolvedServiceUrls(repoName, machineName, `${machineName}.${baseDomain}`)
-    );
-  }
+  if (!baseDomain) return [];
+  return await recordTimelineStep(steps, 'service_urls', () =>
+    printResolvedServiceUrls(repoName, machineName, `${machineName}.${baseDomain}`)
+  );
 }
 
 // Containers carry a partial-rediacc-label shape on the JSON wire; this local
@@ -196,31 +196,31 @@ function extractCustomHosts(matched: LabeledContainer[]): Set<string> {
 }
 
 // emitResolvedLines prints one Exposed: line per service_port container and
-// one per custom Traefik / rediacc.domain host. Returns true if it printed
-// anything (so the caller can decide whether to fall back to the template).
+// one per custom Traefik / rediacc.domain host. Returns the addresses it printed
+// (so the caller can decide whether to fall back to the template).
 function emitResolvedLines(
   matched: LabeledContainer[],
   parentName: string,
   tag: string | undefined,
   machineDomain: string
-): boolean {
+): string[] {
   const serviceContainers = matched.filter((c) => c.labels?.['rediacc.service_port'] !== undefined);
-  for (const c of serviceContainers) {
-    const host = autoRouteHost(c, parentName, tag, machineDomain);
+  const hosts = serviceContainers.map((c) => autoRouteHost(c, parentName, tag, machineDomain));
+  for (const host of hosts) {
     outputService.info(`Exposed: https://${host}`);
   }
   const customHosts = extractCustomHosts(matched);
   for (const host of customHosts) {
     outputService.info(`Exposed: https://${host}  (custom)`);
   }
-  return serviceContainers.length > 0 || customHosts.size > 0;
+  return [...hosts, ...customHosts].map((host) => `https://${host}`);
 }
 
 export async function printResolvedServiceUrls(
   repoName: string,
   machineName: string,
   machineDomain: string
-): Promise<void> {
+): Promise<string[]> {
   try {
     const [parentName, tag] = repoName.includes(':') ? repoName.split(':') : [repoName, undefined];
 
@@ -235,11 +235,13 @@ export async function printResolvedServiceUrls(
     );
 
     const emitted = emitResolvedLines(matched, parentName, tag, machineDomain);
-    if (!emitted) {
+    if (emitted.length === 0) {
       printServiceUrlPattern(repoName, machineDomain);
     }
+    return emitted;
   } catch {
     printServiceUrlPattern(repoName, machineDomain);
+    return [];
   }
 }
 

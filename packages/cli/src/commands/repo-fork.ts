@@ -64,6 +64,7 @@ import { recordTimelineStep, type TimelineStep } from '../utils/timeline.js';
 import { assertMachineExists } from './_validate.js';
 import { ensureDns, postRepoUpTasks } from './repo-batch-utils.js';
 import { knownRepoKeys } from './repo-create-delete.js';
+import { forkElsewhere } from './repo-fork-elsewhere.js';
 import { type ForkKeyState, registerFork, rollbackFork } from './repo-fork-registration.js';
 import {
   createForkEventHandler,
@@ -528,8 +529,8 @@ export async function handleForkAction(
  * Register `repo fork <ref>` (spec/03 §5.4). The parent repo is the positional
  * ref; its config placement derives the execution machine and, for a
  * kubernetes-world parent, the datastore's cluster backref (KUBECONFIG). There
- * is no `-m`/`--cluster`/`--parent`: cross-machine forking is `fork` then
- * `push`. Boolean flags are forwarded to the shared fork orchestration, which
+ * is no `-m`/`--cluster`/`--parent`: `--to` makes the fork on another machine
+ * (repo-fork-elsewhere.ts). Boolean flags are forwarded to the shared fork orchestration, which
  * also drives `repo checkout`.
  */
 export function registerRepoForkCommand(repo: Command): void {
@@ -554,6 +555,7 @@ export function registerRepoForkCommand(repo: Command): void {
           .filter(Boolean),
       ]
     )
+    .option('--to <machine>', t('commands.repo.fork.toOption'))
     .option('--up', t('commands.repo.fork.upOption'))
     .option('--no-wait', t('commands.repo.fork.noWaitOption'))
     .option('--debug', t('options.debug'))
@@ -563,6 +565,7 @@ export function registerRepoForkCommand(repo: Command): void {
         ref: string,
         options: {
           tag: string;
+          to?: string;
           checkpoint?: boolean;
           immutable?: boolean;
           readOnly?: boolean;
@@ -580,6 +583,17 @@ export function registerRepoForkCommand(repo: Command): void {
           // placement (spec/03 §2.3). No resolve options => step-5 mount
           // verification is skipped, matching the pre-reshape fork behavior.
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
+          if (options.to !== undefined) {
+            const isPlain = !options.immutable && !options.readOnly && !options.writable?.length;
+            await forkElsewhere(repoKey, {
+              ...{ tag: options.tag, from: machineName, to: options.to, isPlain },
+              isInCluster: kubeCluster !== undefined,
+              up: options.up === true,
+              detach: options.wait === false,
+              debug: options.debug === true,
+            });
+            return;
+          }
           await ensureRecordedNetworkId(repoKey, machineName, kubeCluster);
           await handleForkAction(repoKey, options.tag, {
             machine: machineName,
@@ -602,5 +616,6 @@ export function registerRepoForkCommand(repo: Command): void {
   rulesOn(repo, 'fork', [
     excludes('immutable', ['up', 'read-only']),
     requires('writable', 'read-only'),
+    excludes('to', ['immutable', 'read-only', 'writable', 'checkpoint']),
   ]);
 }

@@ -26,6 +26,7 @@ const GUARDED: Record<string, string> = {
   settlePromote: 'moves config entries',
   promoteStart: 'starts a repository',
   forkUp: 'starts a repository',
+  forkArrived: 'removes the temporary fork by its GUID and starts a repository',
   pullDeploy: 'starts a repository',
   restoreDeploy: 'starts a repository',
   markRestoredCopy:

@@ -282,6 +282,10 @@ export const LATER_GUARDS: Record<string, StepGuard> = {
   promoteStart: up,
   forkUp: up,
   pullDeploy: up,
+  forkArrived: start(
+    (p) =>
+      `rdc repo fork ${str(p, 'parent')} --tag ${str(p, 'tag')} --to ${str(p, 'target')}${p.up === true ? ' --up' : ''}`
+  ),
   // With `copyOf` it calls the repository a copy before it starts it.
   restoreDeploy: start(upCommand, async (p) => {
     const repo = await repoIdentity(str(p, 'repo'));

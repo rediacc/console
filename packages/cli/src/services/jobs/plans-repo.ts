@@ -23,10 +23,14 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
   'repo fork': {
     form: 'precondition',
     fn: 'repository_fork',
+    orFn: ['backup_push'],
     lock: 'repo-shared',
     timeout: '24h',
     box: 'J4',
+    note: 'with --to the fork runs attached and backup_push is the job; its forkArrived step prepares the copy, removes the temporary one and starts it',
     steps: [
+      'reportPushStats',
+      'forkArrived',
       'identityRefresh',
       'reconcileBackupSchedules',
       'rollbackFork',
