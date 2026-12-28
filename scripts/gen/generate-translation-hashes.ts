@@ -76,14 +76,13 @@ const SOURCE_LANG = 'en';
  * Sort object keys alphabetically
  */
 function sortObjectKeys(obj: Record<string, string>): Record<string, string> {
-  const sorted: Record<string, string> = {};
-  const keys = Object.keys(obj).sort((a, b) =>
-    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  // Code unit order, as the merge of two sides writes it (.ci/rediacc_ci/dev/land_resolvers.py); a second order rewrites the file at each change of hands.
+  return Object.fromEntries(
+    Object.entries(obj).sort(([a], [b]) => {
+      if (a === b) return 0;
+      return a < b ? -1 : 1;
+    })
   );
-  for (const key of keys) {
-    sorted[key] = obj[key];
-  }
-  return sorted;
 }
 
 /**
