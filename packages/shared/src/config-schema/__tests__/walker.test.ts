@@ -12,6 +12,7 @@ import {
   buildPointer,
   canonicalJson,
   getByPointer,
+  metaForPointer,
   pathsToCommit,
   setByPointer,
   walkSensitive,
@@ -194,5 +195,60 @@ describe('setByPointer', () => {
     expect(({} as Record<string, unknown>).polluted).toBeUndefined();
     expect(getByPointer({ a: {} }, '/a/__proto__')).toBeUndefined();
     expect(getByPointer({}, '/constructor')).toBeUndefined();
+  });
+});
+
+describe('the meta of a pointer', () => {
+  const partsOf = (pointer: string) => pointer.split('/').slice(1);
+
+  /** What the lookup has to answer: the pointer itself, else the first registered template that matches it. */
+  function byTryingAll(table: readonly (readonly [string, string[]])[], pointer: string) {
+    const segments = partsOf(pointer);
+    const fits = (parts: string[]) =>
+      parts.length === segments.length &&
+      parts.every((part, at) => part === '*' || part === segments[at]);
+    const found = SENSITIVITY_REGISTRY.has(pointer)
+      ? pointer
+      : table.find(([, parts]) => fits(parts))?.[0];
+    return found === undefined ? undefined : SENSITIVITY_REGISTRY.get(found);
+  }
+
+  /** A template with a name in each open place, and what stands close to it: longer, shorter, with another word in a place. */
+  function neighboursOf(parts: string[], wordsAt: readonly Set<string>[]): string[][] {
+    const filled = parts.map((part) => (part === '*' ? 'web~1x' : part));
+    const near = [filled, parts, [...filled, 'more'], filled.slice(0, -1), ['x', ...filled]];
+    return [
+      ...near,
+      ...filled.flatMap((_, at) => [...wordsAt[at]].map((word) => filled.with(at, word))),
+    ];
+  }
+
+  it('is the one that trying every template in turn finds, for each template and its neighbours', () => {
+    const table = listSensitivityTemplates().map((one) => [one, partsOf(one)] as const);
+    const wordsAt = Array.from(
+      { length: Math.max(...table.map(([, parts]) => parts.length)) },
+      (_, at) => new Set(table.flatMap(([, parts]) => parts.slice(at, at + 1)))
+    );
+    const open = table.filter(([one]) => one.includes('*'));
+    const near = table.flatMap(([, parts]) => neighboursOf(parts, wordsAt));
+    const pointers = [...new Set(['', '/', ...near.map((one) => `/${one.join('/')}`)])];
+    const wrong = pointers.filter((one) => metaForPointer(one) !== byTryingAll(open, one));
+    expect(wrong).toEqual([]);
+    expect(pointers.length).toBeGreaterThan(2000);
+    expect(pointers.filter((one) => metaForPointer(one)).length).toBeGreaterThan(400);
+  });
+
+  it('knows a template that was registered after the first lookup', () => {
+    const template = '/later/*/secret';
+    expect(metaForPointer('/later/x/secret')).toBeUndefined();
+    const meta = [...SENSITIVITY_REGISTRY.values()].find(({ kind }) => kind === 'secret');
+    if (!meta) throw new Error('no secret is registered');
+    SENSITIVITY_REGISTRY.set(template, meta);
+    try {
+      expect(metaForPointer('/later/x/secret')).toBe(meta);
+    } finally {
+      SENSITIVITY_REGISTRY.delete(template);
+    }
+    expect(metaForPointer('/later/x/secret')).toBeUndefined();
   });
 });

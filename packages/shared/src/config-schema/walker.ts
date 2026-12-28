@@ -35,17 +35,53 @@ export function buildPointer(segments: string[]): string {
   return `/${segments.map(escapePointerSegment).join('/')}`;
 }
 
+/** One segment of the templates with a `*`, by the segment that follows it. */
+interface TemplateNode {
+  next: Map<string, TemplateNode>;
+  /** The template that ends here, and its place in the registry. */
+  ends?: { template: PointerTemplate; order: number };
+}
+
+const newNode = (): TemplateNode => ({ next: new Map() });
+
 /**
- * Match a concrete pointer against a registry template. A template segment `*`
- * matches any single segment. All other segments must match exactly (after
- * RFC 6901 escape normalization).
+ * The templates with a `*` as a tree of their segments, so a pointer walks down its own segments and is not held against
+ * every template: a walk asks for each value of a config, and an answer of the assistant walks the config several times.
  */
-function matchTemplate(concrete: string, template: PointerTemplate): boolean {
-  if (concrete === template) return true;
-  const concreteSegments = concrete.split('/').slice(1);
-  const templateSegments = template.split('/').slice(1);
-  if (concreteSegments.length !== templateSegments.length) return false;
-  return templateSegments.every((t, i) => t === '*' || t === concreteSegments[i]);
+let templates: { root: TemplateNode; size: number } | undefined;
+
+function templateTree(): TemplateNode {
+  if (templates?.size === SENSITIVITY_REGISTRY.size) return templates.root;
+  const root = newNode();
+  let order = 0;
+  for (const template of SENSITIVITY_REGISTRY.keys()) {
+    order += 1;
+    if (!template.includes('*')) continue;
+    let node = root;
+    for (const segment of template.split('/').slice(1)) {
+      const child = node.next.get(segment) ?? newNode();
+      node.next.set(segment, child);
+      node = child;
+    }
+    node.ends = { template, order };
+  }
+  templates = { root, size: SENSITIVITY_REGISTRY.size };
+  return root;
+}
+
+/**
+ * The template that matches `segments` from `at` on, the one registered first where several do. A segment `*` of a template
+ * matches any single segment; every other one matches exactly.
+ */
+function endOf(node: TemplateNode, segments: readonly string[], at: number): TemplateNode['ends'] {
+  if (at === segments.length) return node.ends;
+  const ways = new Set([node.next.get(segments[at]), node.next.get('*')]);
+  let first: TemplateNode['ends'];
+  for (const way of ways) {
+    const end = way && endOf(way, segments, at + 1);
+    if (end && (!first || end.order < first.order)) first = end;
+  }
+  return first;
 }
 
 /**
@@ -55,12 +91,8 @@ function matchTemplate(concrete: string, template: PointerTemplate): boolean {
 export function metaForPointer(pointer: string): SensitivityMeta | undefined {
   const direct = SENSITIVITY_REGISTRY.get(pointer);
   if (direct) return direct;
-  for (const [template, meta] of SENSITIVITY_REGISTRY) {
-    if (template.includes('*') && matchTemplate(pointer, template)) {
-      return meta;
-    }
-  }
-  return undefined;
+  const end = endOf(templateTree(), pointer.split('/').slice(1), 0);
+  return end && SENSITIVITY_REGISTRY.get(end.template);
 }
 
 export interface WalkEntry {
