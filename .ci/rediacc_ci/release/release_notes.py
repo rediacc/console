@@ -667,12 +667,14 @@ def document(
 
 
 def render_markdown(doc: dict[str, Any]) -> str:
-    """The Release body of D6 from a notes document."""
+    """The Release body of D6 from a notes document. A text that somebody wrote keeps its own order."""
     version = "v" + str(doc["version"]).removeprefix("v")
     groups = doc.get("groups") or {}
     names = [n for n in GROUP_ORDER if groups.get(n)] + [
         n for n in groups if n not in GROUP_ORDER and groups.get(n)
     ]
+    if doc.get("written"):
+        names = [n for n in groups if groups[n]]
     parts = ["## %s\n\n%s" % (name, "\n".join("- " + n for n in groups[name])) for name in names]
     if not names:
         parts.append(EMPTY_LINE)

@@ -21,6 +21,7 @@ sides, because bash sorts glob results with `strcoll` and the port sorts by code
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 import shutil
@@ -28,6 +29,8 @@ import subprocess
 import sys
 import typing
 from typing import Any
+
+import pytest
 
 from rediacc_ci import paths
 from rediacc_ci.release import create_github_release as port
@@ -738,6 +741,78 @@ def test_the_collector_feeds_the_body_when_no_file_is_given(
     assert start == "v4.0.1"
     assert doc["groups"]["Added"] == ["Backups can be scheduled."]
     assert doc["stable"] == "4.0.1"
+
+
+def _release_root(tmp_path: pathlib.Path, monkeypatch) -> pathlib.Path:
+    monkeypatch.setattr(port, "release_state", lambda _repo: (["v4.0.1"], ["v4.0.1"], "v4.0.1"))
+    monkeypatch.setattr(port, "_ROOT", str(tmp_path))
+    (tmp_path / ".ci/config/release-notes").mkdir(parents=True)
+    return tmp_path / (port.WRITTEN_REL % "5.0.0")
+
+
+def _no_collect(*_args: Any, **_kw: Any) -> Any:
+    raise AssertionError("the commits are read although the version has a written text")
+
+
+def test_a_written_text_stands_in_place_of_the_commits_and_keeps_its_order(
+    tmp_path: pathlib.Path, monkeypatch
+) -> None:
+    written = _release_root(tmp_path, monkeypatch)
+    groups = {"Before the update": ["Do this first."], "Added": ["A thing."], "Backups": ["More."]}
+    written.write_text(json.dumps({"groups": groups}))
+    monkeypatch.setattr(port.release_notes, "collect", _no_collect)
+    out = tmp_path / "notes.json"
+    args = argparse.Namespace(write_notes_json=str(out), upload_notes=False)
+    port._write_notes(args, "5.0.0", "0" * 40, "acme/widget")
+    doc, start = port.render_notes("5.0.0", "acme/widget", "0" * 40, str(out))
+    assert start == "v4.0.1"
+    assert list(doc["groups"]) == list(groups)
+    body = port.fitting_body(doc)
+    assert body.index("## Before the update") < body.index("## Added") < body.index("## Backups")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "{",
+        "[]",
+        '{"groups": {}}',
+        '{"groups": {"Added": []}}',
+        '{"groups": {"Added": ["a\\nb"]}}',
+        '{"groups": {"Added": "a"}}',
+        '{"groups": {"Added": ["a"]}, "stable": "9.9.9"}',
+    ],
+)
+def test_a_written_text_of_another_shape_is_refused(
+    tmp_path: pathlib.Path, monkeypatch, text: str
+) -> None:
+    _release_root(tmp_path, monkeypatch).write_text(text)
+    with pytest.raises(port.NotesError):
+        port.render_notes("v5.0.0", "acme/widget", "0" * 40, None)
+
+
+def test_notes_that_github_would_refuse_are_never_uploaded(
+    tmp_path: pathlib.Path, monkeypatch
+) -> None:
+    _release_root(tmp_path, monkeypatch)
+    many = port.release_notes.Collection(
+        commits=[],
+        notes=[
+            port.release_notes.CommitNote(
+                "console", "0" * 40, "feat: x", "feat", False, 0, "n" * 190, False, ""
+            )
+            for _ in range(700)
+        ],
+        none_count=0,
+        warnings=[],
+    )
+    monkeypatch.setattr(port.release_notes, "collect", lambda *_a, **_k: many)
+    monkeypatch.setattr(port, "upload_notes", _no_collect)
+    out = tmp_path / "notes.json"
+    args = argparse.Namespace(write_notes_json=str(out), upload_notes=True)
+    with pytest.raises(port.NotesError, match=r"v5\.0\.0\.json"):
+        port._write_notes(args, "5.0.0", "0" * 40, "acme/widget")
+    assert not out.exists()
 
 
 def test_dry_run_against_an_orphan_prints_the_warning_and_exits_zero(

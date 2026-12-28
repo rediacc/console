@@ -49,6 +49,10 @@ NO_ASSETS = "::error::No release assets matched dist/{cli,packages}/**/*"
 # Where the rendered body is written for `--notes-file`: relative to the repo root, outside both asset patterns, and the same path on every run.
 BODY_REL = "dist/release-notes.md"
 NOTES_KEY = "cli/v%s/release-notes.json"
+# The text of a version that somebody wrote: `{"groups": {"<heading>": ["<line>", ...]}}`, in the order of the page. It stands in place of the lines of the commits.
+WRITTEN_REL = ".ci/config/release-notes/v%s.json"
+# GitHub refuses a body of more than 125,000 characters. The refusal here comes before the upload, which cannot be repeated, and leaves room for the lines that are added around the notes.
+BODY_LIMIT = 120_000
 IMMUTABLE = "public, max-age=31536000, immutable"
 _SEMVER = re.compile(r"^v(\d+)\.(\d+)\.(\d+)$")
 
@@ -168,6 +172,41 @@ def orphan_warning(tag: str, version: str) -> str:
     )
 
 
+def written_groups(version: str) -> dict[str, list[str]] | None:
+    """The groups that somebody wrote for this version, or None when it has no written text."""
+    rel = WRITTEN_REL % version.removeprefix("v")
+    try:
+        with open(os.path.join(_ROOT, rel), encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except FileNotFoundError:
+        return None
+    except ValueError as exc:
+        msg = "%s is no JSON: %s" % (rel, exc)
+        raise NotesError(msg) from exc
+    groups = doc.get("groups") if isinstance(doc, dict) and set(doc) == {"groups"} else None
+    good = isinstance(groups, dict) and bool(groups)
+    for name, lines in (groups or {}).items() if good else ():
+        good = good and bool(name.strip()) and isinstance(lines, list) and bool(lines)
+        good = good and all(isinstance(n, str) and n.strip() and "\n" not in n for n in lines)
+    if not good:
+        msg = '%s has to be {"groups": {"<heading>": ["<line>", ...]}}, each line one line' % rel
+        raise NotesError(msg)
+    return groups
+
+
+def fitting_body(doc: dict) -> str:
+    """The Release body, or a refusal when GitHub would not take it."""
+    body = release_notes.render_markdown(doc)
+    if len(body) > BODY_LIMIT:
+        msg = "the notes of v%s have %d characters and GitHub takes 125000; write them in %s" % (
+            doc["version"],
+            len(body),
+            WRITTEN_REL % doc["version"],
+        )
+        raise NotesError(msg)
+    return body
+
+
 def render_notes(
     version: str, repo: str, sha: str, notes_json: str | None
 ) -> tuple[dict, str | None]:
@@ -188,18 +227,20 @@ def render_notes(
         doc["orphans"] = orphans
         doc["stable"] = latest.removeprefix("v") if latest else None
         return doc, start
-    if start is None:
+    written = written_groups(version)
+    if start is None or written is not None:
         collection = release_notes.Collection(commits=[], notes=[], none_count=0, warnings=[])
     else:
         collection = release_notes.collect(start, sha, _ROOT)
         for warning in collection.warnings:
             log.warn(warning)
-    return (
-        release_notes.document(
-            version, start or "", collection, orphans=orphans, stable=latest, repo=repo
-        ),
-        start,
+    doc = release_notes.document(
+        version, start or "", collection, orphans=orphans, stable=latest, repo=repo
     )
+    if written is not None:
+        doc["groups"] = written
+        doc["written"] = True
+    return doc, start
 
 
 def tag_commit(repo: str, version: str) -> str | None:
@@ -274,8 +315,9 @@ def upload_notes(path: str, version: str) -> None:
 
 def _write_notes(args: argparse.Namespace, version: str, sha: str, repo: str) -> None:
     doc, _start = render_notes(version, repo, sha, None)
+    fitting_body(doc)
     with open(args.write_notes_json, "w", encoding="utf-8") as fh:
-        json.dump(doc, fh, indent=2, sort_keys=True)
+        json.dump(doc, fh, indent=2)
         fh.write("\n")
     if args.upload_notes:
         upload_notes(args.write_notes_json, version.removeprefix("v"))
@@ -312,7 +354,7 @@ def main(argv: list[str]) -> int:
             print(NO_ASSETS)
             return 1
         doc, start = render_notes(version, github_repository, github_sha, args.notes_json)
-        body = release_notes.render_markdown(doc)
+        body = fitting_body(doc)
         at = tag_commit(github_repository, version.removeprefix("v"))
     except (NotesError, release_notes.ReleaseNotesError, common.RefusalError) as exc:
         print("%s: %s" % (SELF, exc), file=sys.stderr)
