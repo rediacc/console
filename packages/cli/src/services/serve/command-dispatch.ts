@@ -118,6 +118,8 @@ export interface DispatchArgs {
   requestId?: string;
   /** The client asked for `--background` (CommandRequest.background): each job returns its ticket at once. */
   background?: boolean;
+  /** Follow each job to its end (CommandRequestContext.attachWhole). */
+  attachWhole?: boolean;
   /**
    * Called once per job with its id, machine and the overlaps the start met,
    * the instant it starts and before any event. The route emits its
@@ -656,6 +658,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     onEvent,
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
+    ...(args.attachWhole ? { attachWhole: true } : {}),
     ...(args.principalTokenId ? { caller: args.principalTokenId } : {}),
     ...(args.agent === undefined ? {} : { agent: args.agent }),
     ...(args.limits ? { limits: args.limits } : {}),

@@ -249,6 +249,19 @@ async function recordAllocatedNetworkId(
   await recordNetworkId(repo, result.networkId);
 }
 
+/** How long a call is followed: what its caller set, else what its entry point has. */
+function windowOf(options: ExecuteOptions): number | undefined {
+  if (options.attachWindowMs !== undefined) return options.attachWindowMs;
+  const context = currentRequestContext();
+  // Inside a dispatch the request's own flag decides (CommandRequest.background); the process global would leak across concurrent requests.
+  const background = context ? context.background === true : isBackgroundRequested();
+  return attachWindowMs({
+    background: background && options.probe !== true,
+    served: context !== undefined && context.attachWhole !== true,
+    client: clientKindFromEnv(),
+  });
+}
+
 /**
  * Stamp every call with its entry point's attach window and its request id
  * (agent/plans/PLAN-detached-jobs.md sections 15 and 17). The window comes from
@@ -271,18 +284,7 @@ async function recordAllocatedNetworkId(
 export function attachDecorator(inner: Executor): Executor {
   return {
     async execute(options) {
-      const context = currentRequestContext();
-      const served = context !== undefined;
-      // Inside a dispatch the request's own flag decides (CommandRequest.background); the process global would leak across concurrent requests.
-      const background = served ? context.background === true : isBackgroundRequested();
-      const window =
-        options.attachWindowMs === undefined
-          ? attachWindowMs({
-              background: background && options.probe !== true,
-              served,
-              client: clientKindFromEnv(),
-            })
-          : options.attachWindowMs;
+      const window = windowOf(options);
       const directive = claimDirective(options);
       const stamped = await stampDirective(options, directive);
       const call = {

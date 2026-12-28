@@ -116,6 +116,11 @@ export interface CommandRequestContext {
    * request, never from the process global, which concurrent requests share.
    */
   background?: boolean;
+  /**
+   * Whoever asked watches the whole run (an AI chat, whose turn stays open): a job of this request is followed to its end,
+   * its last steps included, and never handed back after JOB_ATTACH_WINDOW_MS.
+   */
+  attachWhole?: boolean;
   /** The id of the token of whoever asked (command-dispatch.ts): who polls with it goes on waiting for this very command. */
   caller?: string;
   /**

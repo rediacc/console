@@ -61,6 +61,8 @@ export interface DispatchCall {
   requestId: string;
   /** How long the call waits for the dispatch, in milliseconds. */
   windowMs: number;
+  /** Follow each job to its end, also past `windowMs`: the call answers then, and the dispatch goes on here. */
+  attachWhole?: boolean;
   /** Told of every machine job the dispatch starts, also after the call answered (an AI chat cancels them on abort). */
   onJobStarted?: (jobId: string, machine: string | undefined) => void;
   /** The request's single-use forensics read ticket, handed to the dispatch (PLAN-forensics-investigation D8). */
@@ -271,6 +273,7 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
         requestId: startId,
         ...(call.forensicsTicket ? { forensicsTicket: call.forensicsTicket } : {}),
         ...(run.background ? { background: true } : {}),
+        ...present('attachWhole', call.attachWhole),
         agent: true,
         ...(isLimited(handle.scope)
           ? { limits: { machines: handle.scope.machines, repos: handle.scope.repos } }

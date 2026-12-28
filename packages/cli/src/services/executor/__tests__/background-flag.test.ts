@@ -71,6 +71,16 @@ describe('attach decorator', () => {
     expect(calls[0].attachWindowMs).toBe(JOB_ATTACH_WINDOW_MS);
   });
 
+  it('follows a job to its end for a caller that watches the whole run, unless it asked for the background', async () => {
+    const { calls, executor } = recordingExecutor();
+    const watched = { output: createOutputState(), stdout: [], stderr: [], attachWhole: true };
+    await runInRequestContext(watched, () => attachDecorator(executor).execute(call));
+    await runInRequestContext({ ...watched, background: true }, () =>
+      attachDecorator(executor).execute(call)
+    );
+    expect(calls.map((made) => made.attachWindowMs)).toEqual([undefined, 0]);
+  });
+
   it('gives an MCP child the MCP window', async () => {
     const { calls, executor } = recordingExecutor();
     process.env[JOB_CLIENT_ENV] = 'mcp';
