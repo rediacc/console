@@ -156,10 +156,9 @@ function foldStreamLine(
     foldResultLine(line, state);
     return;
   }
-  // A heartbeat only keeps a quiet attach window's connection alive.
-  if (line.kind === 'heartbeat') return;
-  // An AI line belongs to the console AI routes (aiChat, aiTest); it carries no renet event for a command stream.
-  if (line.kind === 'ai') return;
+  // A heartbeat only keeps a quiet attach window's connection alive. An AI line and a turn's times belong to the console
+  // AI routes (aiChat, aiTest); a command stream has neither.
+  if (line.kind !== 'event') return;
   // An event. Dedupe on the spool-line ordinal so a resumed boundary line renders exactly once.
   if (line.line != null && line.line <= state.highestLine) return;
   if (line.line == null) {

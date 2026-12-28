@@ -599,6 +599,11 @@ export const StreamLineSchema = z.discriminatedUnion('kind', [
     kind: z.literal('ai'),
     ai: AiEventSchema,
   }),
+  // The last line of a chat turn: when it passed each station, in milliseconds from the account server's receipt.
+  z.object({
+    kind: z.literal('stations'),
+    stations: z.array(z.tuple([z.string().max(40), z.number().int().nonnegative()])).max(100),
+  }),
   z.object({
     kind: z.literal('result'),
     result: WireResultSchema,

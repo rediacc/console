@@ -3,7 +3,7 @@
  * server did not take, told to the page as one warning card per batch of fresh reasons.
  */
 
-import type { AiEvent } from '@rediacc/shared/cli-contract/wire';
+import type { AiEvent, StreamLine } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { type TurnRecord, turnRecordOf } from './ai-chat-history.js';
 import type { BuiltModel, ChatSession } from './ai-chat-tools.js';
@@ -11,6 +11,7 @@ import type { ChatRequest } from './ai-request-schemas.js';
 import type { AiChatRecording } from './ai-route-types.js';
 import type { RequestTiming } from './request-timing.js';
 import type { SessionPrincipal } from './sessions.js';
+import type { TurnStations } from './turn-stations.js';
 
 /** The id prefix of the warning card a turn emits when it went unrecorded; numbered per card. */
 export const UNRECORDED_CARD_ID = 'conversation-not-saved';
@@ -31,6 +32,8 @@ export interface RecordedTurn {
   told?: number;
   /** The turn request's account and routing legs, which its tool runs open with. */
   timing?: RequestTiming;
+  /** When the turn passed its stations. */
+  stations: TurnStations;
 }
 
 /**
@@ -82,4 +85,14 @@ export function warnUnrecorded(turn: RecordedTurn, emit: (event: AiEvent) => voi
     },
   });
   turn.told = turn.unrecorded.length;
+}
+
+/** The end of a turn: what the store did not take of it, then the times of its stations for the client that reads it. */
+export async function closeTurn(
+  turn: RecordedTurn,
+  io: { emit: (event: AiEvent) => void; emitLine?: (line: StreamLine) => Promise<void> }
+): Promise<void> {
+  turn.stations.pass('stored');
+  warnUnrecorded(turn, io.emit);
+  await io.emitLine?.(turn.stations.line());
 }

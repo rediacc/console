@@ -123,13 +123,13 @@ function conversation(steps: ReturnType<typeof step>[]) {
     const init = { method: 'POST', headers, body: JSON.stringify(body) };
     return await (await hono.request(route, init)).text();
   };
+  let lastLine: Event = {};
   const messages: { role: string; content: string }[] = [];
   const chat = async (more: object): Promise<Event[]> => {
     const text = await post(AI_ROUTES.chat, { conversationId: 'conv-1', messages, ...more });
-    return text
-      .split('\n')
-      .filter(Boolean)
-      .map((line) => (JSON.parse(line) as { ai?: Event }).ai ?? {});
+    const lines = text.split('\n').filter(Boolean);
+    lastLine = JSON.parse(lines.at(-1) ?? '{}') as Event;
+    return lines.map((line) => (JSON.parse(line) as { ai?: Event }).ai ?? {});
   };
   const say = (content: string) => {
     if (messages.length > 0) messages.push({ role: 'assistant', content: 'Yes.' });
@@ -155,7 +155,7 @@ function conversation(steps: ReturnType<typeof step>[]) {
     return { answer, events };
   };
   const heardByModel = () => JSON.stringify(model.doStreamCalls.at(-1)?.prompt);
-  return { say, send, heardByModel };
+  return { say, send, heardByModel, lastLine: () => lastLine };
 }
 
 const formOf = (events: Event[]) => events.find(({ type }) => type === 'form');
@@ -278,4 +278,18 @@ describe('the note that nothing was verified', () => {
     const talk = conversation([says(SAID)]);
     expect(JSON.stringify(await talk.say('how is prod?'))).toContain(NOTE);
   });
+});
+
+it('ends a turn with the times of its stations, a model call each time it is made', async () => {
+  const asked = form({ pathKey: 'machine add', values: { name: 'prod' } });
+  const talk = conversation([calls('f1', ASK_FORM, asked), says('Good.')]);
+  await talk.send(formOf(await talk.say('set up prod')), []);
+  const { kind, stations } = talk.lastLine() as { kind: string; stations: [string, number][] };
+  expect(kind).toBe('stations');
+  expect(stations.map(([name]) => name)).toEqual([
+    ...['received', 'opened', 'signed_in', 'config_read', 'session_ready', 'turn_begins'],
+    ...['call_sent', 'call_answered', 'model_done', 'stored'],
+  ]);
+  const times = stations.map(([, at]) => at);
+  expect(times).toEqual([...times].sort((a, b) => a - b));
 });

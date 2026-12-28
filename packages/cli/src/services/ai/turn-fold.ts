@@ -176,6 +176,7 @@ export class TurnFold {
   /** The next model call is about to be sent. */
   callBegins(): void {
     this.callStartedAt = Date.now();
+    this.input.onStation?.('call_sent');
   }
 
   /** Fold a whole stream, or as much of it as comes before the client leaves. */
@@ -192,6 +193,7 @@ export class TurnFold {
     if (part.type !== 'text-delta') this.show(this.links?.flush() ?? '');
     switch (part.type) {
       case 'start-step':
+        this.input.onStation?.('call_answered');
         this.stepSpoke = false;
         this.stepFailed = false;
         break;

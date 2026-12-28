@@ -76,6 +76,7 @@ import { proofOf, refuseUnboundSealedRun, sealedChannelMiddleware } from './seal
 import { auditOutcome, checkAuditCapability } from './server-audit.js';
 import { registerSessionRoutes } from './session-routes.js';
 import { currentRunConfig, sliceRecorderOf } from './sliced-config.js';
+import { noteArrival } from './turn-stations.js';
 import { registerUnattendedRoute } from './unattended.js';
 
 /**
@@ -117,6 +118,7 @@ export function createServeApp(deps: ServeDeps): Hono {
   // The config changes of sliced runs waiting for their client to save them (intent-flush.ts).
   const intentAcks = new IntentAcks();
 
+  app.use('*', noteArrival);
   // Ahead of every route: a request naming a sealed session is opened here and its answer sealed (box E7).
   app.use(
     '*',

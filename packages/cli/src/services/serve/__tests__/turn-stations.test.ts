@@ -1,0 +1,37 @@
+/** A chat turn ends with the times it passed its stations, the steps before the route included. */
+import { Hono } from 'hono';
+import { describe, expect, it } from 'vitest';
+import { requestTimingOf } from '../request-timing.js';
+import { noteArrival, rebindArrival, TurnStations } from '../turn-stations.js';
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+describe('the stations of a turn', () => {
+  it('count from the receipt of the account server, with what came before the route', async () => {
+    const app = new Hono();
+    app.use('*', noteArrival);
+    app.use('*', async (c, next) => {
+      // A sealed request is opened here, which takes its time and leaves another request behind.
+      await wait(40);
+      const opened = new Request(c.req.raw);
+      rebindArrival(c.req.raw, opened);
+      c.req.raw = opened;
+      await next();
+    });
+    app.post('/chat', async (c) => {
+      const stations = new TurnStations(c.req.raw, requestTimingOf(c.req.raw.headers));
+      await wait(20);
+      stations.pass('call_sent');
+      return c.json(stations.line());
+    });
+    const legs = { 'x-rediacc-leg-account-ms': '300', 'x-rediacc-leg-routing-ms': '200' };
+    const answer = await app.request('/chat', { method: 'POST', headers: legs });
+    const { kind, stations } = (await answer.json()) as ReturnType<TurnStations['line']>;
+    expect(kind).toBe('stations');
+    const at = Object.fromEntries(stations);
+    expect(stations.map(([name]) => name)).toEqual(['received', 'opened', 'call_sent']);
+    expect(at.received).toBe(500);
+    expect(at.opened).toBeGreaterThanOrEqual(535);
+    expect(at.call_sent).toBeGreaterThanOrEqual((at.opened ?? 0) + 15);
+  });
+});

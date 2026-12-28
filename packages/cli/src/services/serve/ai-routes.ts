@@ -141,13 +141,14 @@ import {
   taskResumeMessage,
 } from './ai-task-routes.js';
 import { turnGuardsOf } from './ai-turn-guards.js';
-import { type RecordedTurn, recordedTurnOf, warnUnrecorded } from './ai-turn-record.js';
+import { closeTurn, type RecordedTurn, recordedTurnOf, warnUnrecorded } from './ai-turn-record.js';
 import { createBusyCounter } from './busy.js';
 import { type ServeDeps } from './deps.js';
 import { type JobRouteHelpers } from './job-routes.js';
 import { type RequestTiming, requestTimingOf } from './request-timing.js';
 import { aiConfig } from './run-config.js';
 import { type SessionPrincipal } from './sessions.js';
+import { TurnStations } from './turn-stations.js';
 
 export { UNRECORDED_CARD_ID } from './ai-turn-record.js';
 
@@ -194,15 +195,18 @@ export function registerAiRoutes(
   const forms = ai.forms ?? new AiFormLedger();
   const answers = new AiFormAnswers();
   /** Authenticate, parse, and open the config of the request's session. */
-  async function admit<T>(c: Context, schema: z.ZodType<T>) {
+  async function admit<T>(c: Context, schema: z.ZodType<T>, stations?: TurnStations) {
     const principal = await helpers.authenticate(c.req.header('authorization'));
+    stations?.pass('signed_in');
     const parsed = schema.safeParse(await c.req.json().catch(() => null));
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       const where = issue?.path.length ? `${issue.path.join('.')}: ` : '';
       throw new BadAiRequest(`Malformed AI request: ${where}${issue?.message ?? UNNAMED_ISSUE}`);
     }
-    return { principal, body: parsed.data, ...(await sessionOf(c, principal)) };
+    const session = await sessionOf(c, principal);
+    stations?.pass('config_read');
+    return { principal, body: parsed.data, ...session };
   }
 
   /**
@@ -480,7 +484,9 @@ export function registerAiRoutes(
         }))
       );
     }
+    turn.stations.pass('turn_begins');
     await runAiTurn({
+      onStation: (station) => turn.stations.pass(station),
       model,
       tools,
       feedback: chatFeedbackHost({
@@ -525,12 +531,13 @@ export function registerAiRoutes(
       ...form.issuer,
       onModelCall: usage.take,
     });
+    turn.stations.pass('model_done');
     // Fire and forget: the usage report never holds the turn.
     ai.chat?.recording?.transcripts.usage(session.handle.principal, usage.report());
     // The reply hangs on the question, so it is stored after it.
     await opened;
     await record.reply(reply.text(), profile.model, reply.extras());
-    warnUnrecorded(turn, io.emit);
+    await closeTurn(turn, io);
   }
 
   /** Stream one turn as NDJSON; the client leaving aborts the provider stream and the running tools. */
@@ -556,8 +563,9 @@ export function registerAiRoutes(
   app.post(AI_ROUTES.chat, async (c) => {
     // The turn's account and routing legs, measured from this receipt (request-timing.ts).
     const timing = requestTimingOf(c.req.raw.headers);
+    const stations = new TurnStations(c.req.raw, timing);
     try {
-      const admitted = await admit(c, ChatRequestSchema);
+      const admitted = await admit(c, ChatRequestSchema, stations);
       const { principal, config, configSessionId } = admitted;
       const answered = answeredTurn({ cards, heard }, principal, admitted.body);
       if ('refusal' in answered) return c.json(answered.refusal, answered.status);
@@ -572,7 +580,9 @@ export function registerAiRoutes(
         body.model
       );
       if ('refusal' in built) return c.json(built.refusal, built.status);
+      stations.pass('session_ready');
       return streamChat(c, {
+        stations,
         built,
         session,
         body,
@@ -592,7 +602,8 @@ export function registerAiRoutes(
 
   /** The turn a task starts from the request body, or the refusal that answers it. */
   async function prepareTask(c: Context): Promise<PreparedTask | Response> {
-    const admitted = await admit(c, TaskRequestSchema);
+    const stations = new TurnStations(c.req.raw, requestTimingOf(c.req.raw.headers));
+    const admitted = await admit(c, TaskRequestSchema, stations);
     const { principal, config, configSessionId } = admitted;
     const answered = answeredTurn({ cards, heard }, principal, admitted.body);
     if ('refusal' in answered) return c.json(answered.refusal, answered.status);
@@ -608,6 +619,7 @@ export function registerAiRoutes(
     );
     if ('refusal' in built) return c.json(built.refusal, built.status);
     const turn = {
+      stations,
       built,
       session,
       body,

@@ -54,6 +54,7 @@ import type { RequestProof } from '../core/request-context.js';
 import { bearerOf } from './auth.js';
 import { statusFor } from './error-status.js';
 import type { SessionPrincipal, SessionStore } from './sessions.js';
+import { rebindArrival } from './turn-stations.js';
 
 /** What a route learns about the sealed request it serves. */
 export interface SealedRequestContext {
@@ -159,13 +160,15 @@ function openedRequest(c: Context, payload: ReturnType<typeof parseSealedRequest
   headers.delete(SEALED_REQUEST_HEADER);
   if (payload.contentType) headers.set('content-type', payload.contentType);
   const body = payload.body === undefined ? undefined : fromBase64(payload.body);
-  return new Request(new URL(payload.path, c.req.url), {
+  const request = new Request(new URL(payload.path, c.req.url), {
     method: payload.method,
     headers,
     ...(body && payload.method !== 'GET' && payload.method !== 'HEAD'
       ? { body: body as Uint8Array<ArrayBuffer> }
       : {}),
   });
+  rebindArrival(c.req.raw, request);
+  return request;
 }
 
 const NULL_BODY_STATUSES: ReadonlySet<number> = new Set([204, 205, 304]);

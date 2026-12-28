@@ -40,6 +40,7 @@ import type { Context, MiddlewareHandler } from 'hono';
 import { bearerOf } from './auth.js';
 import { rebindSealedRequest, sealedContextOf } from './sealed-channel.js';
 import type { SessionPrincipal } from './sessions.js';
+import { rebindArrival } from './turn-stations.js';
 
 const JSON_ROUTES = new Set<string>([
   AI_SEALED_ROUTES.chat,
@@ -152,6 +153,7 @@ function replaceBody(c: Context, body: Record<string, unknown>): void {
     body: JSON.stringify(body),
   });
   rebindSealedRequest(previous, request);
+  rebindArrival(previous, request);
   c.req.raw = request;
   c.req.bodyCache = {};
 }
