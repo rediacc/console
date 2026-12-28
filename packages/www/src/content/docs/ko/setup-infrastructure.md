@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: ko
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -31,7 +31,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | 머신 | 공인 IPv4 주소 |
 | `--public-ipv6 <ip>` | 머신 | 공인 IPv6 주소 |
 | `--base-domain <domain>` | 머신 | 애플리케이션의 기본 도메인 |
-| `--cert-email <email>` | 구성 | TLS 인증서 알림 연락처 |
+| `--cert-email <email>` | 구성 | 인증서를 위해 Let's Encrypt에 전달되는 주소. 만료 알림은 보내지 않습니다 |
 | `--cf-dns-token <token>` | 구성 | 인증서 챌린지용 Cloudflare DNS API 토큰 |
 | `--tcp-ports <ports>` | 머신 | 포워딩할 추가 TCP 포트, 쉼표로 구분(`25,143,993`) |
 | `--udp-ports <ports>` | 머신 | 포워딩할 추가 UDP 포트(`53`) |

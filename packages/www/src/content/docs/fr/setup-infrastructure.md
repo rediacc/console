@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: fr
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -31,7 +31,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Machine | Adresse IPv4 publique |
 | `--public-ipv6 <ip>` | Machine | Adresse IPv6 publique |
 | `--base-domain <domain>` | Machine | Domaine de base des applications |
-| `--cert-email <email>` | Configuration | Contact pour les avis de certificats TLS |
+| `--cert-email <email>` | Configuration | Adresse que reçoit Let's Encrypt pour les certificats. Il n'envoie pas d'avis d'expiration |
 | `--cf-dns-token <token>` | Configuration | Token d'API DNS Cloudflare pour le défi de certificat |
 | `--tcp-ports <ports>` | Machine | Ports TCP supplémentaires à rediriger, séparés par des virgules (`25,143,993`) |
 | `--udp-ports <ports>` | Machine | Ports UDP supplémentaires à rediriger (`53`) |

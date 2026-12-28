@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: es
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Retención y almacenamiento de copias de seguridad
@@ -46,16 +46,34 @@ Cuando dos estrategias con políticas distintas cubren la misma aplicación, no 
 
 Las instantáneas más recientes que han superado una comprobación también están protegidas, consulta [Verificar y reparar](/es/docs/backup-restore-verify).
 
-Una sola instantánea se elimina con `rdc backup snapshots delete my-app <snapshot-id>`, y los datos que solo ella usaba se liberan en la siguiente recolección de basura. Una instantánea de un fork se rechaza bajo el nombre de su aplicación, así que indica el fork, como `my-app:test`. Cuando el repositorio de una instantánea ya no está en la configuración, la elimina una persona en una terminal escribiendo su id. Lo mismo vale para `rdc backup purge --lineage <id>` cuando de la aplicación solo quedan forks.
+Una sola instantánea se elimina con `rdc backup snapshots delete my-app <snapshot-id>`. Los datos que solo ella usaba se eliminan 7 días después del plazo de [destrucción diferida](#delayed-destruction). Una instantánea de un fork se rechaza bajo el nombre de su aplicación, así que indica el fork, como `my-app:test`. Cuando el repositorio de una instantánea ya no está en la configuración, la elimina una persona en una terminal escribiendo su id.
 
 ## Después de eliminar un repositorio
 
 | Eliminado | Sus copias de seguridad en la nube |
 |---------|-------------------|
-| Una aplicación | Mientras su máquina conserva el disco, al menos 7 días, se quedan como están. Después de ese tiempo y del plazo de [destrucción diferida](#delayed-destruction), las instantáneas más recientes se conservan durante 90 días y después caducan. Con `rdc repo delete my-app --now --purge-backups`, todas se eliminan cuando termina el plazo |
-| Un fork | Se quedan y cuentan para la cuota del plan hasta que se eliminan |
+| Una aplicación, por una persona que lo aprueba con una passkey | Se quedan como están hasta 7 días después de que la máquina suelte el disco, o hasta que termine el plazo de [destrucción diferida](#delayed-destruction) si eso ocurre más tarde. Después, las 3 más recientes de cada flujo se conservan durante 90 días y luego caducan |
+| Una aplicación, por un script o una IA, o sin esa aprobación | Se quedan y cuentan para la cuota del plan hasta que una persona las elimina |
+| Una aplicación, con `rdc repo delete my-app --now --purge-backups` | Todas se eliminan cuando termina el plazo, también las de sus forks. Solo una persona puede hacerlo |
+| Un fork | Se quedan y cuentan para la cuota del plan hasta que una persona las elimina o la política de retención de la aplicación las quita |
+
+La máquina conserva el disco de una aplicación al menos 7 días; con `--now`, no lo conserva.
 
 Las instantáneas de un fork eliminado se almacenan junto con las de su aplicación. Una persona las elimina una por una, como se indica arriba. `rdc backup purge my-app` las elimina todas juntas, con todas las copias de seguridad de la aplicación, cuando termina el plazo de destrucción diferida.
+
+### La aplicación ya está eliminada
+
+Después de una eliminación con `--now`, `rdc backup purge my-app` sigue funcionando. Después de cualquier otra eliminación, el nombre de la aplicación ya no está en la configuración, así que sus copias de seguridad se eliminan por su id:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Toma el comando con el id de la salida de la eliminación, o ejecuta `rdc backup purge my-app`, que lo indica. `rdc backup usage` también muestra los id.
+2. Escribe el id una vez más cuando el comando lo pida.
+3. Para anularlo antes de que termine el plazo, ejecuta el mismo comando con `--cancel`.
+
+Cuando todavía hay forks de la aplicación en la configuración, sus copias de seguridad se eliminan también, y solo puede hacerlo una persona en una terminal. Sin sus copias de seguridad, una aplicación todavía se puede recuperar con `rdc repo undelete` mientras su máquina conserve el disco.
 
 ## Destrucción diferida
 

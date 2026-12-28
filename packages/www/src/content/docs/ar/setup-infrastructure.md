@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: ar
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -31,7 +31,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | الجهاز | عنوان IPv4 العام |
 | `--public-ipv6 <ip>` | الجهاز | عنوان IPv6 العام |
 | `--base-domain <domain>` | الجهاز | نطاق القاعدة للتطبيقات |
-| `--cert-email <email>` | الإعدادات | جهة الاتصال لإشعارات شهادات TLS |
+| `--cert-email <email>` | الإعدادات | العنوان الذي تتلقاه Let's Encrypt من أجل الشهادات. وهي لا ترسل إشعارات الانتهاء |
 | `--cf-dns-token <token>` | الإعدادات | رمز Cloudflare DNS API لتحدي الشهادة |
 | `--tcp-ports <ports>` | الجهاز | منافذ TCP إضافية للتحويل، مفصولة بفواصل (`25,143,993`) |
 | `--udp-ports <ports>` | الجهاز | منافذ UDP إضافية للتحويل (`53`) |

@@ -18,7 +18,12 @@ import { outputService } from '../services/core/output.js';
 import { personIsHere } from '../utils/person-here.js';
 import { purgeLineageRounds } from './backup-purge.js';
 import type { BackupManifestsResponse } from './backup-storage.js';
-import { purgeCommand, sayWhatStays, sayWhoStays } from './repo-delete-backups-left.js';
+import {
+  purgeByIdCommand,
+  purgeCommand,
+  sayWhatStays,
+  sayWhoStays,
+} from './repo-delete-backups-left.js';
 
 export type DeletedRepoConfig = {
   repositoryGuid: string;
@@ -117,7 +122,7 @@ export async function settleCloudBackups(
         t('commands.backup.purge.delayed', {
           name,
           when: purged.purgeAfter?.replace('T', ' ').slice(0, 16) ?? '-',
-          cancel: `rdc backup purge --lineage ${lineage} --cancel`,
+          cancel: `${purgeByIdCommand(lineage)} --cancel`,
         })
       );
       return;
@@ -136,9 +141,7 @@ export async function settleCloudBackups(
 
 /** The command that deletes the backups later. An app whose disk is kept leaves the config, so its id is named. */
 const laterCommand = async (lineage: string, keptUntil: string | undefined): Promise<string> =>
-  keptUntil === undefined
-    ? (await purgeCommand(lineage)).command
-    : `rdc backup purge --lineage ${lineage}`;
+  keptUntil === undefined ? (await purgeCommand(lineage)).command : purgeByIdCommand(lineage);
 
 /** Nobody is here to approve, so nothing is sent. Without an account token or without backups there is nothing to say. */
 async function sayNeedsPerson(
@@ -234,13 +237,15 @@ async function markOrphaned(
     const orphan = await sendMark(name, path, keptUntil);
     if (orphan === undefined) return;
     const expires = orphan.orphanExpiresAt.slice(0, 10);
+    const command = await laterCommand(lineage, keptUntil);
     outputService.info(
       keptUntil === undefined
-        ? t('commands.repo.delete.backupsOrphaned', { repository: name, expires })
+        ? t('commands.repo.delete.backupsOrphaned', { repository: name, expires, command })
         : t('commands.repo.delete.backupsOrphanedLater', {
             repository: name,
             from: orphan.orphanedAt.slice(0, 10),
             expires,
+            command,
           })
     );
     await sayWhoStays(name, lineage);

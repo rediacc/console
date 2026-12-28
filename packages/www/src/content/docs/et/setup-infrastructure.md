@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: et
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -31,7 +31,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Masin | Avalik IPv4-aadress |
 | `--public-ipv6 <ip>` | Masin | Avalik IPv6-aadress |
 | `--base-domain <domain>` | Masin | Rakenduste baasdomeen |
-| `--cert-email <email>` | Konfiguratsioon | TLS-sertifikaadi teadete kontakt |
+| `--cert-email <email>` | Konfiguratsioon | Aadress, mille Let's Encrypt saab sertifikaatide jaoks. Aegumisteateid see ei saada |
 | `--cf-dns-token <token>` | Konfiguratsioon | Cloudflare'i DNS API token sertifikaadi väljakutse jaoks |
 | `--tcp-ports <ports>` | Masin | Lisaks edastatavad TCP-pordid, komadega eraldatud (`25,143,993`) |
 | `--udp-ports <ports>` | Masin | Lisaks edastatavad UDP-pordid (`53`) |

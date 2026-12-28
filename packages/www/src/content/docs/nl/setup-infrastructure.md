@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: nl
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Openbaar verkeer instellen
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Machine | Openbaar IPv4-adres |
 | `--public-ipv6 <ip>` | Machine | Openbaar IPv6-adres |
 | `--base-domain <domain>` | Machine | Basisdomein voor applicaties |
-| `--cert-email <email>` | Configuratie | Contact voor meldingen over TLS-certificaten |
+| `--cert-email <email>` | Configuratie | Adres dat Let's Encrypt krijgt voor de certificaten. Meldingen over het verlopen stuurt het niet |
 | `--cf-dns-token <token>` | Configuratie | Cloudflare DNS API-token voor de certificaatcontrole (challenge) |
 | `--tcp-ports <ports>` | Machine | Extra TCP-poorten om door te sturen, gescheiden door komma's (`25,143,993`) |
 | `--udp-ports <ports>` | Machine | Extra UDP-poorten om door te sturen (`53`) |

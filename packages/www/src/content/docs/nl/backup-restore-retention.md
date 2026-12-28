@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: nl
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Bewaarbeleid en opslag van back-ups
@@ -46,16 +46,34 @@ Wanneer twee strategieën met verschillend beleid dezelfde app omvatten, wordt g
 
 De nieuwste snapshots die een controle hebben doorstaan, zijn ook beschermd, zie [Verifiëren en repareren](/nl/docs/backup-restore-verify).
 
-Een enkele snapshot verwijdert u met `rdc backup snapshots delete my-app <snapshot-id>`, en gegevens die alleen door die snapshot werden gebruikt, komen vrij bij de volgende opruimronde. Een snapshot van een fork wordt onder de naam van de app geweigerd, geef dus de fork op, als `my-app:test`. Staat de repository van een snapshot niet meer in de configuratie, dan moet een mens die snapshot aan een terminal verwijderen en het id ervan typen. Hetzelfde geldt voor `rdc backup purge --lineage <id>` als er alleen nog forks van de app zijn.
+Een enkele snapshot verwijdert u met `rdc backup snapshots delete my-app <snapshot-id>`. Gegevens die alleen door die snapshot werden gebruikt, worden 7 dagen na afloop van het [uitstel voor verwijderingen](#delayed-destruction) verwijderd. Een snapshot van een fork wordt onder de naam van de app geweigerd, geef dus de fork op, als `my-app:test`. Staat de repository van een snapshot niet meer in de configuratie, dan moet een mens die snapshot aan een terminal verwijderen en het id ervan typen.
 
 ## Nadat een repository is verwijderd
 
 | Verwijderd | De bijbehorende cloudback-ups |
 |---------|-------------------|
-| Een app | Zolang de machine van de app de schijf bewaart, minstens 7 dagen, blijven ze zoals ze zijn. Na die tijd en het [uitstel voor verwijderingen](#delayed-destruction) worden de nieuwste snapshots 90 dagen bewaard en verlopen dan. Met `rdc repo delete my-app --now --purge-backups` worden ze allemaal verwijderd wanneer het uitstel afloopt |
-| Een fork | Ze blijven bestaan en tellen mee voor het quotum van het abonnement totdat ze worden verwijderd |
+| Een app, door een mens die dit goedkeurt met een passkey | Ze blijven zoals ze zijn tot 7 dagen nadat de machine de schijf loslaat, of tot het [uitstel voor verwijderingen](#delayed-destruction) afloopt als dat later is. Dan worden de nieuwste 3 van elke stroom 90 dagen bewaard, en daarna verlopen ze |
+| Een app, door een script of een AI, of zonder die goedkeuring | Ze blijven bestaan en tellen mee voor het quotum van het abonnement, totdat een mens ze verwijdert |
+| Een app, met `rdc repo delete my-app --now --purge-backups` | Ze worden allemaal verwijderd wanneer het uitstel afloopt, ook die van de forks. Alleen een mens kan dit doen |
+| Een fork | Ze blijven bestaan en tellen mee voor het quotum van het abonnement, totdat een mens ze verwijdert of het bewaarbeleid van de app ze weghaalt |
+
+De machine bewaart de schijf van een app minstens 7 dagen, of helemaal niet met `--now`.
 
 De snapshots van een verwijderde fork worden bij die van zijn app opgeslagen. Een mens verwijdert ze een voor een, zoals hierboven. `rdc backup purge my-app` verwijdert ze allemaal samen, met elke back-up van de app, wanneer het uitstel voor verwijderingen afloopt.
+
+### De app is al verwijderd
+
+Na een verwijdering met `--now` werkt `rdc backup purge my-app` nog. Na elke andere verwijdering staat de naam van de app niet meer in de configuratie. De back-ups verwijdert u dan met het id van de app:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Neem de opdracht met het id over uit de uitvoer van de verwijdering, of voer `rdc backup purge my-app` uit, die de opdracht noemt. `rdc backup usage` toont de id's ook.
+2. Typ het id nog een keer wanneer de opdracht erom vraagt.
+3. Wilt u dit terugdraaien voordat het uitstel afloopt, voer dan dezelfde opdracht uit met `--cancel`.
+
+Staan er nog forks van de app in de configuratie, dan worden hun back-ups ook verwijderd, en alleen een mens aan een terminal kan dit doen. Zonder zijn back-ups kan een app nog worden teruggehaald met `rdc repo undelete` zolang de machine de schijf bewaart.
 
 ## Uitgestelde vernietiging
 

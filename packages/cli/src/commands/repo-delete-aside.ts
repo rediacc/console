@@ -209,7 +209,7 @@ async function assertMayPurge({ record, machine }: AsideRecord, now: boolean): P
   if (isFork(record)) {
     throw new ValidationError(t('commands.repo.delete.purgeForkRefused', { repository }));
   }
-  if (!now) throw purgeNeedsNow(repository);
+  if (!now) throw purgeNeedsNow(repository, record);
   const { live, kept } = await otherPlaces(guid, machine);
   const place = live ?? kept.at(0)?.machine;
   if (place !== undefined) {

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: hr
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Čuvanje sigurnosnih kopija i pohrana
@@ -46,16 +46,34 @@ Kad dvije strategije s različitim pravilima obuhvaćaju istu aplikaciju, ne ša
 
 Zaštićene su i najnovije snimke stanja koje su prošle provjeru, pogledajte [Provjera i popravak](/hr/docs/backup-restore-verify).
 
-Jednu snimku stanja uklanjate pomoću `rdc backup snapshots delete my-app <snapshot-id>`, a podatke koje je koristila samo ona oslobađa sljedeće čišćenje otpada (garbage collection). Brisanje snimke stanja forka pod nazivom njegove aplikacije odbija se, pa navedite fork, primjerice `my-app:test`. Kada repozitorij snimke stanja više nije u konfiguraciji, briše je osoba u terminalu i upisuje njezin ID. Isto vrijedi za `rdc backup purge --lineage <id>` kada su od aplikacije ostali samo forkovi.
+Jednu snimku stanja uklanjate pomoću `rdc backup snapshots delete my-app <snapshot-id>`. Podaci koje je koristila samo ona uklanjaju se 7 dana nakon [odgode brisanja](#delayed-destruction). Brisanje snimke stanja forka pod nazivom njegove aplikacije odbija se, pa navedite fork, primjerice `my-app:test`. Kada repozitorij snimke stanja više nije u konfiguraciji, briše je osoba u terminalu i upisuje njezin ID.
 
 ## Nakon brisanja repozitorija
 
 | Izbrisano | Sigurnosne kopije u oblaku |
 |---------|-------------------|
-| Aplikacija | Dok njezin stroj čuva disk, najmanje 7 dana, one ostaju kakve jesu. Nakon toga i nakon [odgode brisanja](#delayed-destruction) najnovije snimke stanja čuvaju se 90 dana, a zatim istječu. Uz `rdc repo delete my-app --now --purge-backups` sve se brišu kada odgoda završi |
-| Fork | Ostaju i ubrajaju se u kvotu paketa dok se ne izbrišu |
+| Aplikacija, kada je briše osoba koja to odobrava pristupnim ključem | One ostaju kakve jesu sve dok ne prođe 7 dana nakon što stroj oslobodi disk, ili do završetka [odgode brisanja](#delayed-destruction) ako je to kasnije. Zatim se 3 najnovije snimke stanja svakog toka čuvaju 90 dana, a onda istječu |
+| Aplikacija, kada je briše skripta ili AI, ili bez tog odobrenja | Ostaju i ubrajaju se u kvotu paketa dok ih osoba ne izbriše |
+| Aplikacija, uz `rdc repo delete my-app --now --purge-backups` | Sve se brišu kada odgoda završi, i one njezinih forkova. To može učiniti samo osoba |
+| Fork | Ostaju i ubrajaju se u kvotu paketa dok ih osoba ne izbriše ili ih ne uklone pravila čuvanja aplikacije |
+
+Stroj čuva disk aplikacije najmanje 7 dana, a uz `--now` ga uopće ne čuva.
 
 Snimke stanja izbrisanog forka pohranjene su zajedno sa snimkama njegove aplikacije. Osoba ih briše jednu po jednu, kao što je opisano gore. `rdc backup purge my-app` briše ih sve zajedno, sa svim sigurnosnim kopijama aplikacije, kada završi odgoda brisanja.
+
+### Aplikacija je već izbrisana
+
+Nakon brisanja uz `--now`, `rdc backup purge my-app` i dalje radi. Nakon svakog drugog brisanja naziv aplikacije više nije u konfiguraciji, pa se njezine sigurnosne kopije brišu prema njezinu ID-u:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Uzmite naredbu s ID-om iz ispisa brisanja ili pokrenite `rdc backup purge my-app`, koja je navodi. ID-ove prikazuje i `rdc backup usage`.
+2. Upišite ID još jednom kada ga naredba zatraži.
+3. Da biste to poništili prije nego što odgoda završi, pokrenite istu naredbu uz `--cancel`.
+
+Kada su forkovi aplikacije još u konfiguraciji, brišu se i njihove sigurnosne kopije, a to može učiniti samo osoba za terminalom. Bez svojih sigurnosnih kopija aplikacija se i dalje može vratiti pomoću `rdc repo undelete` dok njezin stroj čuva disk.
 
 ## Odgođeno uništavanje
 

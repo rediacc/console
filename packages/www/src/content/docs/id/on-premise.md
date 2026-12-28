@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: id
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Instalasi On-Premise
@@ -36,7 +36,7 @@ Mesinnya harus sudah ada: server di pusat data atau perangkat di LAN. VM cloud d
 
    | Metode | Memerlukan |
    |---|---|
-   | `letsencrypt` | Port 80 dan 443 dapat dijangkau dari internet. `--cert-email` menerima pemberitahuan kedaluwarsa. |
+   | `letsencrypt` | Port 443 dapat dijangkau dari internet. Let's Encrypt menerima alamat di `--cert-email`, tetapi tidak mengirim pemberitahuan kedaluwarsa. |
    | `cloudflare` | `--cf-token`, untuk challenge DNS-01 |
    | `byo` | `--tls-cert` dan `--tls-key` untuk sertifikat PEM yang mencakup kedua domain. `--tls-ca` menyebut CA yang dipakai oleh health check. |
 

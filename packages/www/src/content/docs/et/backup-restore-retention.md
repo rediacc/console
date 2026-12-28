@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: et
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Varukoopiate säilitus ja salvestus
@@ -46,16 +46,34 @@ Kui sama rakendust katavad kaks erineva poliitikaga strateegiat, ei saadeta kumb
 
 Kaitstakse ka kõige uuemaid kontrolli läbinud hetktõmmiseid, vaata [Kontrollimine ja parandamine](/et/docs/backup-restore-verify).
 
-Üksik hetktõmmis kustutatakse käsuga `rdc backup snapshots delete my-app <snapshot-id>` ja andmed, mida kasutas ainult see, vabastab järgmine prügikoristus. Hargnemise hetktõmmisest keeldutakse selle rakenduse nime all, seega nimeta hargnemine kujul `my-app:test`. Kui hetktõmmise hoidlat konfiguratsioonis enam pole, kustutab hetktõmmise inimene terminalis ja trükib selle ID. Sama kehtib käsu `rdc backup purge --lineage <id>` kohta, kui rakendusest on alles ainult hargnemised.
+Üksik hetktõmmis kustutatakse käsuga `rdc backup snapshots delete my-app <snapshot-id>`. Andmed, mida kasutas ainult see, eemaldatakse 7 päeva pärast [kustutamise viivitust](#delayed-destruction). Hargnemise hetktõmmisest keeldutakse selle rakenduse nime all, seega nimeta hargnemine kujul `my-app:test`. Kui hetktõmmise hoidlat konfiguratsioonis enam pole, kustutab hetktõmmise inimene terminalis ja trükib selle ID.
 
 ## Pärast hoidla kustutamist
 
 | Kustutatud | Selle pilvevarukoopiad |
 |---------|-------------------|
-| Rakendus | Seni, kuni selle masin ketast hoiab, vähemalt 7 päeva, jäävad need nii, nagu on. Pärast seda ja [kustutamise viivitust](#delayed-destruction) hoitakse uusimaid hetktõmmiseid 90 päeva, seejärel need aeguvad. Käsuga `rdc repo delete my-app --now --purge-backups` kustutatakse need kõik, kui viivitus lõpeb |
-| Hargnemine | Need jäävad alles ja lähevad paketi kvooti, kuni need kustutatakse |
+| Rakendus, kui selle kustutab inimene, kes kinnitab selle pääsuvõtmega | Need jäävad nii, nagu on, kuni 7 päeva pärast seda, kui masin kettast loobub, või kuni [kustutamise viivituse](#delayed-destruction) lõpuni, kui see on hilisem. Seejärel hoitakse iga voo 3 uusimat 90 päeva ja siis need aeguvad |
+| Rakendus, kui selle kustutab skript või tehisaru, või ilma selle kinnituseta | Need jäävad alles ja lähevad paketi kvooti, kuni inimene need kustutab |
+| Rakendus, käsuga `rdc repo delete my-app --now --purge-backups` | Kõik kustutatakse, kui viivitus lõpeb, ka selle hargnemiste omad. Seda saab teha ainult inimene |
+| Hargnemine | Need jäävad alles ja lähevad paketi kvooti, kuni inimene need kustutab või rakenduse säilituspoliitika need eemaldab |
+
+Masin hoiab rakenduse ketast vähemalt 7 päeva, või `--now` korral üldse mitte.
 
 Kustutatud hargnemise hetktõmmised on salvestatud koos rakenduse enda hetktõmmistega. Inimene kustutab need ükshaaval, nagu eespool kirjeldatud. `rdc backup purge my-app` kustutab need kõik koos, ühes rakenduse kõigi varukoopiatega, kui kustutamise viivitus lõpeb.
+
+### Rakendus on juba kustutatud
+
+Pärast kustutamist lipuga `--now` töötab `rdc backup purge my-app` endiselt. Pärast mis tahes muud kustutamist pole rakenduse nime enam konfiguratsioonis, seega kustutatakse selle varukoopiad ID järgi:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Võta ID-ga käsk kustutamise väljundist või käivita `rdc backup purge my-app`, mis selle nimetab. Ka `rdc backup usage` loetleb ID-d.
+2. Trüki ID veel kord, kui käsk seda küsib.
+3. Et see enne viivituse lõppu tagasi võtta, käivita sama käsk lipuga `--cancel`.
+
+Kui rakenduse hargnemised on veel konfiguratsioonis, kustutatakse ka nende varukoopiad, ja seda saab teha ainult inimene terminalis. Ilma varukoopiateta saab rakenduse siiski tagasi tuua käsuga `rdc repo undelete`, kuni selle masin ketast hoiab.
 
 ## Viivitatud hävitamine
 

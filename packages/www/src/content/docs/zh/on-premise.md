@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: zh
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -37,7 +37,7 @@ Rediacc 可以把账户服务器、Web 门户和 CLI 分发运行在客户控制
 
    | 方式 | 需要 |
    |---|---|
-   | `letsencrypt` | 80 和 443 端口可从互联网访问。`--cert-email` 接收到期通知。 |
+   | `letsencrypt` | 443 端口可从互联网访问。Let's Encrypt 会收到 `--cert-email` 中的地址，但不发送到期通知。 |
    | `cloudflare` | `--cf-token`，用于 DNS-01 验证 |
    | `byo` | `--tls-cert` 和 `--tls-key`，提供涵盖两个域名的 PEM 证书。`--tls-ca` 指定健康检查使用的 CA。 |
 

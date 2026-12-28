@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: id
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Retensi dan Penyimpanan Cadangan
@@ -46,16 +46,34 @@ Jika dua strategi dengan kebijakan berbeda mencakup aplikasi yang sama, tidak sa
 
 Snapshot terbaru yang lolos pemeriksaan juga dilindungi, lihat [Verifikasi dan perbaikan](/id/docs/backup-restore-verify).
 
-Satu snapshot dapat dihapus dengan `rdc backup snapshots delete my-app <snapshot-id>`, dan data yang hanya dipakai snapshot itu dibebaskan pada pengumpulan sampah (garbage collection) berikutnya. Penghapusan snapshot milik fork ditolak jika memakai nama aplikasinya, jadi sebut fork-nya, misalnya `my-app:test`. Jika repositori sebuah snapshot sudah tidak ada di konfigurasi, snapshot itu harus dihapus oleh orang di terminal, yang mengetik id snapshot tersebut. Hal yang sama berlaku untuk `rdc backup purge --lineage <id>` jika hanya fork dari aplikasi itu yang tersisa.
+Satu snapshot dapat dihapus dengan `rdc backup snapshots delete my-app <snapshot-id>`. Data yang hanya dipakai snapshot itu dihapus 7 hari setelah [masa tunggu penghapusan](#delayed-destruction). Penghapusan snapshot milik fork ditolak jika memakai nama aplikasinya, jadi sebut fork-nya, misalnya `my-app:test`. Jika repositori sebuah snapshot sudah tidak ada di konfigurasi, snapshot itu harus dihapus oleh orang di terminal, yang mengetik id snapshot tersebut.
 
 ## Setelah repositori dihapus
 
 | Yang dihapus | Cadangan cloud-nya |
 |---------|-------------------|
-| Aplikasi | Selama mesinnya menyimpan disk, setidaknya 7 hari, snapshot tetap seperti adanya. Setelah itu dan setelah [masa tunggu penghapusan](#delayed-destruction), snapshot terbaru disimpan selama 90 hari, lalu kedaluwarsa. Dengan `rdc repo delete my-app --now --purge-backups`, semuanya dihapus saat masa tunggu itu berakhir |
-| Fork | Tetap ada dan dihitung terhadap kuota paket sampai dihapus |
+| Aplikasi, oleh orang yang menyetujuinya dengan passkey | Cadangan tetap seperti adanya sampai 7 hari setelah mesin melepaskan disk, atau sampai [masa tunggu penghapusan](#delayed-destruction) berakhir jika itu lebih lambat. Setelah itu, 3 snapshot terbaru dari setiap aliran disimpan selama 90 hari, lalu kedaluwarsa |
+| Aplikasi, oleh skrip atau AI, atau tanpa persetujuan tersebut | Cadangan tetap ada dan dihitung terhadap kuota paket, sampai orang menghapusnya |
+| Aplikasi, dengan `rdc repo delete my-app --now --purge-backups` | Semuanya dihapus saat masa tunggu berakhir, termasuk milik fork-nya. Hanya orang yang dapat melakukan ini |
+| Fork | Cadangan tetap ada dan dihitung terhadap kuota paket, sampai orang menghapusnya atau kebijakan retensi aplikasinya membuangnya |
+
+Mesin menyimpan disk aplikasi setidaknya 7 hari, atau tidak sama sekali dengan `--now`.
 
 Snapshot milik fork yang sudah dihapus disimpan bersama snapshot aplikasinya. Snapshot itu harus dihapus oleh orang, satu per satu, seperti dijelaskan di atas. `rdc backup purge my-app` menghapus semuanya sekaligus, bersama setiap cadangan aplikasi tersebut, saat masa tunggu penghapusan berakhir.
+
+### Aplikasi sudah dihapus
+
+Setelah penghapusan dengan `--now`, `rdc backup purge my-app` masih berfungsi. Setelah penghapusan dengan cara lain, nama aplikasi sudah tidak ada di konfigurasi, jadi cadangannya dihapus berdasarkan id-nya:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Ambil perintah berisi id dari keluaran penghapusan, atau jalankan `rdc backup purge my-app`, yang menyebutkannya. `rdc backup usage` juga menampilkan daftar id.
+2. Ketik id itu sekali lagi saat perintah memintanya.
+3. Untuk membatalkannya sebelum masa tunggu berakhir, jalankan perintah yang sama dengan `--cancel`.
+
+Jika fork dari aplikasi itu masih ada di konfigurasi, cadangan fork tersebut ikut dihapus, dan hanya orang di terminal yang dapat melakukannya. Tanpa cadangannya, aplikasi masih dapat dikembalikan dengan `rdc repo undelete` selama mesinnya menyimpan disk.
 
 ## Penghapusan tertunda
 

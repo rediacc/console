@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: de
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Backup-Aufbewahrung und Speicher
@@ -46,16 +46,34 @@ Decken zwei Strategien mit unterschiedlichen Richtlinien dieselbe App ab, wird k
 
 Die neuesten Snapshots, die eine Prüfung bestanden haben, sind zusätzlich geschützt, siehe [Verifizieren und reparieren](/de/docs/backup-restore-verify).
 
-Ein einzelner Snapshot verschwindet mit `rdc backup snapshots delete my-app <snapshot-id>`, und Daten, die nur er nutzte, gibt die nächste Garbage Collection frei. Ein Snapshot eines Forks wird unter dem Namen seiner App abgelehnt, nennen Sie also den Fork, als `my-app:test`. Steht das Repository eines Snapshots nicht mehr in der Config, löscht ihn ein Mensch an einem Terminal und tippt dabei seine ID ein. Dasselbe gilt für `rdc backup purge --lineage <id>`, wenn von der App nur noch Forks übrig sind.
+Ein einzelner Snapshot verschwindet mit `rdc backup snapshots delete my-app <snapshot-id>`. Daten, die nur er nutzte, werden 7 Tage nach der Frist für die [verzögerte Zerstörung](#delayed-destruction) entfernt. Ein Snapshot eines Forks wird unter dem Namen seiner App abgelehnt, nennen Sie also den Fork, als `my-app:test`. Steht das Repository eines Snapshots nicht mehr in der Config, löscht ihn ein Mensch an einem Terminal und tippt dabei seine ID ein.
 
 ## Nach dem Löschen eines Repositorys
 
 | Gelöscht | Seine Cloud-Backups |
 |---------|-------------------|
-| Eine App | Solange ihre Maschine den Datenträger behält, mindestens 7 Tage, bleiben sie, wie sie sind. Nach dieser Zeit und der Frist für die [verzögerte Zerstörung](#delayed-destruction) werden die neuesten Snapshots 90 Tage aufbewahrt, dann laufen sie ab. Mit `rdc repo delete my-app --now --purge-backups` werden alle gelöscht, wenn die Frist endet |
-| Ein Fork | Sie bleiben und zählen auf das Kontingent des Tarifs, bis sie gelöscht werden |
+| Eine App, von einem Menschen, der das mit einem Passkey bestätigt | Sie bleiben, wie sie sind, bis 7 Tage nachdem die Maschine den Datenträger freigegeben hat, oder bis die Frist für die [verzögerte Zerstörung](#delayed-destruction) endet, falls das später ist. Danach werden die neuesten 3 jedes Streams 90 Tage aufbewahrt, dann laufen sie ab |
+| Eine App, durch ein Skript oder eine KI, oder ohne diese Bestätigung | Sie bleiben und zählen auf das Kontingent des Tarifs, bis ein Mensch sie löscht |
+| Eine App, mit `rdc repo delete my-app --now --purge-backups` | Alle werden gelöscht, wenn die Frist endet, auch die ihrer Forks. Das kann nur ein Mensch |
+| Ein Fork | Sie bleiben und zählen auf das Kontingent des Tarifs, bis ein Mensch sie löscht oder die Aufbewahrungsrichtlinie der App sie entfernt |
+
+Die Maschine behält den Datenträger einer App mindestens 7 Tage, mit `--now` gar nicht.
 
 Die Snapshots eines gelöschten Forks sind zusammen mit denen seiner App gespeichert. Ein Mensch löscht sie einzeln, wie oben beschrieben. `rdc backup purge my-app` löscht alle gemeinsam, zusammen mit jedem Backup der App, wenn die Frist für die verzögerte Zerstörung abgelaufen ist.
+
+### Die App ist schon gelöscht
+
+Nach einem Löschen mit `--now` funktioniert `rdc backup purge my-app` noch. Nach jedem anderen Löschen steht der Name der App nicht mehr in der Config, deshalb werden ihre Backups über ihre ID gelöscht:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Übernehmen Sie den Befehl mit der ID aus der Ausgabe des Löschens, oder führen Sie `rdc backup purge my-app` aus, das ihn nennt. `rdc backup usage` listet die IDs auch auf.
+2. Tippen Sie die ID noch einmal ein, wenn der Befehl danach fragt.
+3. Um es vor Ende der Frist zurückzunehmen, führen Sie denselben Befehl mit `--cancel` aus.
+
+Stehen noch Forks der App in der Config, werden deren Backups mitgelöscht, und das kann nur ein Mensch an einem Terminal. Ohne ihre Backups lässt sich eine App noch mit `rdc repo undelete` zurückholen, solange ihre Maschine den Datenträger behält.
 
 ## Verzögerte Zerstörung
 

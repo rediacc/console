@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: hr
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Postavljanje javnog prometa
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Stroj | Javna IPv4 adresa |
 | `--public-ipv6 <ip>` | Stroj | Javna IPv6 adresa |
 | `--base-domain <domain>` | Stroj | Osnovna domena za aplikacije |
-| `--cert-email <email>` | Konfiguracija | Kontakt za obavijesti o TLS certifikatima |
+| `--cert-email <email>` | Konfiguracija | Adresa koju Let's Encrypt dobiva za certifikate. Obavijesti o isteku ne šalje |
 | `--cf-dns-token <token>` | Konfiguracija | Cloudflare DNS API token za provjeru pri izdavanju certifikata |
 | `--tcp-ports <ports>` | Stroj | Dodatni TCP portovi za prosljeđivanje, odvojeni zarezom (`25,143,993`) |
 | `--udp-ports <ports>` | Stroj | Dodatni UDP portovi za prosljeđivanje (`53`) |

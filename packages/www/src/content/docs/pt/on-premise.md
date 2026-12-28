@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: pt
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -37,7 +37,7 @@ A máquina tem de existir já: um servidor num centro de dados ou um dispositivo
 
    | Método | Precisa de |
    |---|---|
-   | `letsencrypt` | Portas 80 e 443 acessíveis a partir da internet. O `--cert-email` recebe os avisos de expiração. |
+   | `letsencrypt` | Porta 443 acessível a partir da internet. O Let's Encrypt recebe o endereço de `--cert-email`, mas não envia avisos de expiração. |
    | `cloudflare` | `--cf-token`, para o desafio DNS-01 |
    | `byo` | `--tls-cert` e `--tls-key` para um certificado PEM que cubra ambos os domínios. O `--tls-ca` indica a CA usada pela verificação de saúde. |
 

@@ -1,5 +1,5 @@
 import { Command } from 'commander';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mockTCalls = vi.hoisted(() => [] as { key: string; params: Record<string, unknown> }[]);
 vi.mock('../../i18n/index.js', () => ({
@@ -19,6 +19,7 @@ const mockPolicy = vi.hoisted(() => vi.fn());
 const repos = vi.hoisted(() => new Map<string, { repositoryGuid: string; grandGuid?: string }>());
 // Every configService call other than the one read is recorded here: the purge must never write the repo record.
 const configWrites = vi.hoisted(() => [] as string[]);
+const archived = vi.hoisted(() => ({ list: [] as object[] }));
 
 // These verbs read the hosted backup plane, which needs a login (PLAN-free-license R13); a logged-in operator is the case under test.
 vi.mock('../../services/account/subscription-auth.js', () => ({
@@ -39,30 +40,24 @@ vi.mock('../../services/core/output.js', () => ({
     print: vi.fn(),
   },
 }));
-vi.mock('../../services/config/config-resources.js', () => ({
-  configService: new Proxy(
-    {},
-    {
-      get: (_target, prop: string | symbol) => {
-        if (typeof prop !== 'string' || prop === 'then') return undefined;
-        if (prop === 'getRepository') {
-          // A bare "desk" means the original that its family points at.
-          return async (key: string) => repos.get(key === 'desk' ? 'desk:live' : key);
-        }
-        if (prop === 'getRepositoryGuidMap') {
-          return async () =>
-            Object.fromEntries([...repos].map(([name, r]) => [r.repositoryGuid, name]));
-        }
-        if (prop === 'listRepositories') {
-          return async () => [...repos].map(([name, config]) => ({ name, config }));
-        }
-        return (...args: unknown[]) => {
-          configWrites.push(`${prop}(${JSON.stringify(args)})`);
-        };
-      },
-    }
-  ),
-}));
+vi.mock('../../services/config/config-resources.js', () => {
+  const reads: Record<string, unknown> = {
+    // A bare "desk" means the original that its family points at.
+    getRepository: async (key: string) => repos.get(key === 'desk' ? 'desk:live' : key),
+    getRepositoryGuidMap: async () =>
+      Object.fromEntries([...repos].map(([name, r]) => [r.repositoryGuid, name])),
+    listRepositories: async () => [...repos].map(([name, config]) => ({ name, config })),
+    listArchivedRepositories: async () => archived.list,
+  };
+  const get = (_target: object, prop: string | symbol) => {
+    if (typeof prop !== 'string' || prop === 'then') return undefined;
+    if (prop in reads) return reads[prop];
+    return (...args: unknown[]) => {
+      configWrites.push(`${prop}(${JSON.stringify(args)})`);
+    };
+  };
+  return { configService: new Proxy({}, { get }) };
+});
 vi.mock('../../utils/errors.js', () => {
   class ValidationError extends Error {}
   return {
@@ -86,10 +81,17 @@ import { registerBackupPurge } from '../backup-purge.js';
 
 const LINEAGE = 'grand-guid-1';
 
+/** What GET /backups/immutability answers; undefined for a server that does not. */
+let windowDays: number | undefined = 7;
+const undoOf = () => mockTCalls.filter((c) => c.key.startsWith('commands.backup.purge.undo.'));
+
 /** What GET /backups/status answers: whose stream lies in which lineage. */
 let streams: { streamId: string; lineageGuid: string; repositoryGuid: string }[] = [];
 
 function answerStatus(path: string): Promise<unknown> {
+  if (path === '/account/api/v1/backups/immutability' && windowDays !== undefined) {
+    return Promise.resolve({ immutableDays: windowDays, pendingDays: null, shortenAfter: null });
+  }
   return path === '/account/api/v1/backups/status'
     ? Promise.resolve({ streams })
     : Promise.reject(new Error(`unexpected account call ${path}`));
@@ -391,6 +393,62 @@ describe('backup purge', () => {
     await run(['shop']);
 
     expect(deleteCalls()).toHaveLength(1);
+  });
+
+  describe('the question says whether it can be taken back', () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ now: new Date('2026-12-28T09:00:00Z'), toFake: ['Date'] });
+      mockAskInput.mockResolvedValue('no');
+    });
+    afterEach(() => {
+      windowDays = 7;
+      vi.useRealTimers();
+    });
+
+    it('with a delay: until when, and with which command', async () => {
+      windowDays = 5;
+      await run(['shop']);
+      expect(undoOf()).toEqual([
+        {
+          key: 'commands.backup.purge.undo.until',
+          params: { when: '2027-01-02', cancel: 'rdc backup purge shop --cancel' },
+        },
+      ]);
+    });
+
+    it('without a delay: never', async () => {
+      windowDays = 0;
+      await run(['shop']);
+      expect(undoOf().map((c) => c.key)).toEqual(['commands.backup.purge.undo.never']);
+    });
+
+    it('nobody can tell: that is said, and the question is asked all the same', async () => {
+      windowDays = undefined;
+      await run(['shop']);
+      expect(undoOf().map((c) => c.key)).toEqual(['commands.backup.purge.undo.unread']);
+      expect(mockAskInput).toHaveBeenCalledTimes(1);
+      expect(deleteCalls()).toHaveLength(0);
+    });
+  });
+
+  it('an app that was deleted: the command by its id, once the policy allows a purge', async () => {
+    archived.list = [
+      { name: 'ghost:latest', repositoryGuid: 'g9' },
+      { name: 'ghost:test', repositoryGuid: 'f9', grandGuid: 'g9' },
+    ];
+    mockResolveRef.mockRejectedValue(new Error('repository "ghost" is not in this config.'));
+    try {
+      await expect(run(['ghost', '-y'])).rejects.toThrow('commands.backup.purge.deleted');
+      expect(mockTCalls.at(-1)?.params).toEqual({
+        name: 'ghost',
+        command: 'rdc backup purge --lineage g9',
+      });
+      mockPolicy.mockRejectedValueOnce(new Error('not for an agent'));
+      await expect(run(['ghost', '-y'])).rejects.toThrow('not for an agent');
+      expect(mockFetch).not.toHaveBeenCalled();
+    } finally {
+      archived.list = [];
+    }
   });
 
   it('an unknown repo is refused before any account call', async () => {

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: fi
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Varmuuskopioiden säilytys ja tallennustila
@@ -46,16 +46,34 @@ Kun kaksi strategiaa, joilla on eri käytännöt, kattaa saman sovelluksen, kump
 
 Myös uusimmat tarkistuksen läpäisseet tilannevedokset ovat suojattuja, katso [Varmuuskopioiden todentaminen ja korjaaminen](/fi/docs/backup-restore-verify).
 
-Yksittäisen tilannevedoksen voi poistaa komennolla `rdc backup snapshots delete my-app <snapshot-id>`, ja vain sen käyttämät tiedot vapautetaan seuraavassa roskienkeruussa. Haarauman tilannevedoksen poisto sovelluksen nimellä hylätään, joten nimeä haarauma, esimerkiksi `my-app:test`. Kun tilannevedoksen säilö ei ole enää konfiguraatiossa, ihminen poistaa tilannevedoksen päätteessä ja kirjoittaa sen tunnisteen. Sama koskee komentoa `rdc backup purge --lineage <id>`, kun sovelluksesta on jäljellä vain haaraumia.
+Yksittäisen tilannevedoksen voi poistaa komennolla `rdc backup snapshots delete my-app <snapshot-id>`. Vain sen käyttämät tiedot poistetaan 7 päivää [poistojen viiveen](#delayed-destruction) jälkeen. Haarauman tilannevedoksen poisto sovelluksen nimellä hylätään, joten nimeä haarauma, esimerkiksi `my-app:test`. Kun tilannevedoksen säilö ei ole enää konfiguraatiossa, ihminen poistaa tilannevedoksen päätteessä ja kirjoittaa sen tunnisteen.
 
 ## Säilön poistamisen jälkeen
 
 | Poistettu | Sen pilvivarmuuskopiot |
 |---------|-------------------|
-| Sovellus | Niin kauan kuin sen kone säilyttää levyn, vähintään 7 päivää, ne säilyvät ennallaan. Sen ja [poistojen viiveen](#delayed-destruction) jälkeen uusimmat tilannevedokset säilytetään 90 päivää, sitten ne vanhenevat. Kun käytät komentoa `rdc repo delete my-app --now --purge-backups`, ne kaikki poistetaan viiveen päättyessä |
-| Haarauma | Ne säilyvät ja lasketaan paketin kiintiöön, kunnes ne poistetaan |
+| Sovellus, kun sen poistaa ihminen, joka hyväksyy poiston pääsyavaimella | Ne säilyvät ennallaan, kunnes on kulunut 7 päivää siitä, kun kone luopuu levystä, tai kunnes [poistojen viive](#delayed-destruction) päättyy, jos se on myöhemmin. Sen jälkeen kunkin virran 3 uusinta säilytetään 90 päivää, ja sitten ne vanhenevat |
+| Sovellus, kun sen poistaa skripti tai tekoäly, tai ilman tätä hyväksyntää | Ne säilyvät ja lasketaan paketin kiintiöön, kunnes ihminen poistaa ne |
+| Sovellus, komennolla `rdc repo delete my-app --now --purge-backups` | Ne kaikki poistetaan viiveen päättyessä, myös sen haaraumien varmuuskopiot. Vain ihminen voi tehdä tämän |
+| Haarauma | Ne säilyvät ja lasketaan paketin kiintiöön, kunnes ihminen poistaa ne tai sovelluksen säilytyskäytäntö poistaa ne |
+
+Kone säilyttää sovelluksen levyn vähintään 7 päivää, tai ei lainkaan valitsimella `--now`.
 
 Poistetun haarauman tilannevedokset säilytetään yhdessä sen sovelluksen tilannevedosten kanssa. Ihminen poistaa ne yksi kerrallaan, kuten edellä. `rdc backup purge my-app` poistaa ne kaikki kerralla yhdessä sovelluksen kaikkien varmuuskopioiden kanssa, kun poistojen viive päättyy.
+
+### Sovellus on jo poistettu
+
+Valitsimella `--now` tehdyn poiston jälkeen `rdc backup purge my-app` toimii edelleen. Minkä tahansa muun poiston jälkeen sovelluksen nimi ei ole enää konfiguraatiossa, joten sen varmuuskopiot poistetaan sen tunnisteella:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Ota tunnisteen sisältävä komento poiston tulosteesta tai suorita `rdc backup purge my-app`, joka nimeää sen. Myös `rdc backup usage` luettelee tunnisteet.
+2. Kirjoita tunniste vielä kerran, kun komento pyytää sitä.
+3. Jos haluat perua poiston ennen viiveen päättymistä, suorita sama komento valitsimella `--cancel`.
+
+Kun sovelluksen haaraumia on vielä konfiguraatiossa, myös niiden varmuuskopiot poistetaan, ja sen voi tehdä vain ihminen päätteessä. Ilman varmuuskopioitaankin sovelluksen voi yhä palauttaa komennolla `rdc repo undelete`, kun sen kone säilyttää levyn.
 
 ## Viivästetty tuhoaminen
 

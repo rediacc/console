@@ -16,16 +16,19 @@ import { fetchWithDeleteApproval } from '../services/account/delete-approval.js'
 import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { configService } from '../services/config/config-resources.js';
 import { carriesOtherLineage } from '../services/config/grand-tag.js';
+import { shortArchived } from '../services/config/short-name.js';
 import { outputService } from '../services/core/output.js';
 import type { OutputFormat } from '../types/index.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { personIsHere } from '../utils/person-here.js';
 import { resolveRepoRefLocal } from '../utils/repo-ref-local.js';
+import { readWindow } from './backup-immutability.js';
 import { earlierOf, guestsOf, sayEarlier, warnOfGuests } from './backup-purge-others.js';
 import type { BackupManifestsResponse } from './backup-storage.js';
 import { lineageOf } from './backup-storage-browse.js';
 import { assertOneOriginal } from './one-original.js';
+import { purgeByIdCommand } from './repo-delete-backups-left.js';
 
 /** The slice of GET /backups/usage this command reads: one lineage's stored bytes and chunks. */
 interface LineageUsageRow {
@@ -137,7 +140,7 @@ interface PurgeTarget {
 /** The command that cancels a delayed purge of this target, as the operator types it. */
 function cancelCommand(target: PurgeTarget): string {
   return target.byLineage
-    ? `rdc backup purge --lineage ${target.lineage} --cancel`
+    ? `${purgeByIdCommand(target.lineage)} --cancel`
     : `rdc backup purge ${target.repoKey} --cancel`;
 }
 
@@ -148,9 +151,26 @@ const appIsGone = (name: string, lineage: string): string =>
   `"${name}" is a fork, and its backups lie with those of its app, which is not in this config any more. Nothing was deleted. ` +
   `To delete all of them, those of "${name}" too, a person runs this at a terminal, and types the id once more: rdc backup purge --lineage ${lineage}`;
 
+/**
+ * A delete moves the entry of an app to the archive, and its backups stay under its id. So its name finds nothing any more, and
+ * the command that does is said, to whoever may purge.
+ */
+async function deletedApp(repoRef: string): Promise<ValidationError | undefined> {
+  const [name] = repoRef.split('@');
+  const ids = (await configService.listArchivedRepositories())
+    .filter((r) => !carriesOtherLineage(r) && [r.name, shortArchived(r)].includes(name))
+    .map(lineageOf);
+  if (ids.length === 0) return undefined;
+  await enforceResolvedTarget(CMD.BACKUP_PURGE, { ref: name, onAccount: true });
+  const command = [...new Set(ids)].map(purgeByIdCommand).join(', ');
+  return new ValidationError(t('commands.backup.purge.deleted', { name, command }));
+}
+
 /** The config record behind the ref, read only. Unknown repos and forks are refused here, before any account call. */
 async function resolvePurgeTarget(repoRef: string, options: PurgeOptions): Promise<PurgeTarget> {
-  const { repoKey } = await resolveRepoRefLocal(repoRef);
+  const { repoKey } = await resolveRepoRefLocal(repoRef).catch(async (error: unknown) => {
+    throw (await deletedApp(repoRef)) ?? error;
+  });
   const repo = await configService.getRepository(repoKey);
   if (!repo) {
     throw new ValidationError(t('commands.backup.purge.notFound', { name: repoKey }));
@@ -198,6 +218,19 @@ function purgeTarget(repoRef: string | undefined, options: PurgeOptions): Promis
     : resolvePurgeTarget(repoRef ?? '', options);
 }
 
+/** Whether the purge can be taken back, and until when. An account that does not say it stops nobody: the question says so. */
+async function undoSentence(target: PurgeTarget): Promise<string> {
+  try {
+    const { immutableDays } = await readWindow();
+    if (immutableDays === 0) return t('commands.backup.purge.undo.never');
+    const when = new Date(Date.now() + immutableDays * 86_400_000).toISOString().slice(0, 10);
+    return t('commands.backup.purge.undo.until', { when, cancel: cancelCommand(target) });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    return t('commands.backup.purge.undo.unread', { reason });
+  }
+}
+
 /** Typed-name confirmation: anything but the exact repository name (or lineage id) cancels. */
 async function confirmByName(
   target: PurgeTarget,
@@ -208,8 +241,9 @@ async function confirmByName(
   const key = target.byLineage
     ? 'commands.backup.purge.confirmLineage'
     : 'commands.backup.purge.confirm';
+  const undo = await undoSentence(target);
   const answer = await askInput(
-    t(key, { name: target.repoKey, count: snapshots, bytes }),
+    t(key, { name: target.repoKey, count: snapshots, bytes, undo }),
     /[\s\S]*/
   );
   return answer === target.repoKey;

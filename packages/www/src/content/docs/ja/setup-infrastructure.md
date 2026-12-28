@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: ja
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -31,7 +31,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | マシン | パブリックなIPv4アドレス |
 | `--public-ipv6 <ip>` | マシン | パブリックなIPv6アドレス |
 | `--base-domain <domain>` | マシン | アプリケーションのベースドメイン |
-| `--cert-email <email>` | config | TLS証明書の通知の連絡先 |
+| `--cert-email <email>` | config | 証明書のためにLet's Encryptに渡されるアドレス。有効期限の通知は送られません |
 | `--cf-dns-token <token>` | config | 証明書のチャレンジに使う、CloudflareのDNS APIトークン |
 | `--tcp-ports <ports>` | マシン | 転送する追加のTCPポート。カンマ区切り（`25,143,993`） |
 | `--udp-ports <ports>` | マシン | 転送する追加のUDPポート（`53`） |

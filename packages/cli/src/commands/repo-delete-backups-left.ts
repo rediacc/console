@@ -15,13 +15,17 @@ const amount = ({ count, atLeast }: GuestSnapshots): string => `${count}${atLeas
 const reasonOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
+/** The command that deletes the lineage whole by its id. It works also when no entry of the config has the app any more. */
+export const purgeByIdCommand = (lineage: string): string =>
+  `rdc backup purge --lineage ${lineage}`;
+
 /** The command that deletes the lineage whole: by the name of its app, or by the id once that is not in the config. */
 export async function purgeCommand(
   lineage: string
 ): Promise<{ command: string; app: string | undefined }> {
   const all = await configService.listRepositories();
   const app = all.find((r) => r.config.repositoryGuid === lineage)?.name;
-  if (app === undefined) return { command: `rdc backup purge --lineage ${lineage}`, app };
+  if (app === undefined) return { command: purgeByIdCommand(lineage), app };
   const name = shortName(app);
   const [family] = app.split(':');
   const originals = all.filter((r) => r.name.split(':')[0] === family && isOriginalKey(r.name));

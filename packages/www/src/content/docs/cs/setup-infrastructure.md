@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: cs
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Nastavení veřejného provozu
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Stroj | Veřejná adresa IPv4 |
 | `--public-ipv6 <ip>` | Stroj | Veřejná adresa IPv6 |
 | `--base-domain <domain>` | Stroj | Základní doména pro aplikace |
-| `--cert-email <email>` | Konfigurace | Kontakt pro upozornění k certifikátům TLS |
+| `--cert-email <email>` | Konfigurace | Adresa, kterou Let's Encrypt dostane kvůli certifikátům. Upozornění na konec platnosti neposílá |
 | `--cf-dns-token <token>` | Konfigurace | API token Cloudflare DNS pro ověření při vydání certifikátu |
 | `--tcp-ports <ports>` | Stroj | Další porty TCP k přesměrování, oddělené čárkou (`25,143,993`) |
 | `--udp-ports <ports>` | Stroj | Další porty UDP k přesměrování (`53`) |

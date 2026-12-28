@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: lt
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Diegimas savo serveriuose
@@ -36,7 +36,7 @@ Kiekviena reikšmė turi savo parinktį. Terminale trūkstamos reikšmės paklau
 
    | Būdas | Ko reikia |
    |---|---|
-   | `letsencrypt` | Iš interneto pasiekiamų 80 ir 443 prievadų. `--cert-email` adresu siunčiami pranešimai apie galiojimo pabaigą. |
+   | `letsencrypt` | Iš interneto pasiekiamo 443 prievado. Let's Encrypt gauna adresą, nurodytą su `--cert-email`, bet pranešimų apie galiojimo pabaigą nesiunčia. |
    | `cloudflare` | `--cf-token`, DNS-01 patikrai |
    | `byo` | `--tls-cert` ir `--tls-key` PEM sertifikatui, apimančiam abu domenus. `--tls-ca` nurodo CA, naudojamą būklės patikroje. |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: ru
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -31,7 +31,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Машина | Публичный адрес IPv4 |
 | `--public-ipv6 <ip>` | Машина | Публичный адрес IPv6 |
 | `--base-domain <domain>` | Машина | Базовый домен приложений |
-| `--cert-email <email>` | Конфигурация | Контакт для уведомлений о сертификатах TLS |
+| `--cert-email <email>` | Конфигурация | Адрес, который Let's Encrypt получает для сертификатов. Уведомлений об истечении он не присылает |
 | `--cf-dns-token <token>` | Конфигурация | Токен API DNS Cloudflare для проверки сертификата |
 | `--tcp-ports <ports>` | Машина | Дополнительные порты TCP для проброса через запятую (`25,143,993`) |
 | `--udp-ports <ports>` | Машина | Дополнительные порты UDP для проброса (`53`) |

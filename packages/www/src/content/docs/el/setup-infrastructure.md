@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: el
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Ρύθμιση δημόσιας κίνησης
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Μηχάνημα | Δημόσια διεύθυνση IPv4 |
 | `--public-ipv6 <ip>` | Μηχάνημα | Δημόσια διεύθυνση IPv6 |
 | `--base-domain <domain>` | Μηχάνημα | Βασικός τομέας για τις εφαρμογές |
-| `--cert-email <email>` | Διαμόρφωση | Επαφή για ειδοποιήσεις πιστοποιητικών TLS |
+| `--cert-email <email>` | Διαμόρφωση | Διεύθυνση που λαμβάνει το Let's Encrypt για τα πιστοποιητικά. Δεν στέλνει ειδοποιήσεις λήξης |
 | `--cf-dns-token <token>` | Διαμόρφωση | Token του Cloudflare DNS API για την επαλήθευση πιστοποιητικού |
 | `--tcp-ports <ports>` | Μηχάνημα | Πρόσθετες θύρες TCP προς προώθηση, χωρισμένες με κόμμα (`25,143,993`) |
 | `--udp-ports <ports>` | Μηχάνημα | Πρόσθετες θύρες UDP προς προώθηση (`53`) |

@@ -54,7 +54,7 @@ The machine must already exist: a server in a data center or a device on the LAN
 
    | Method | Needs |
    |---|---|
-   | `letsencrypt` | Ports 80 and 443 reachable from the internet. `--cert-email` receives expiry notices. |
+   | `letsencrypt` | Port 443 reachable from the internet. Let's Encrypt gets the address in `--cert-email`, but sends no expiry notices. |
    | `cloudflare` | `--cf-token`, for the DNS-01 challenge |
    | `byo` | `--tls-cert` and `--tls-key` for a PEM certificate covering both domains. `--tls-ca` names the CA used by the health check. |
 

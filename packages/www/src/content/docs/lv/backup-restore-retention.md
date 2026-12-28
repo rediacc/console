@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: lv
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Rezerves kopiju glabāšana un krātuve
@@ -46,16 +46,34 @@ Ja vienu un to pašu lietotni aptver divas stratēģijas ar atšķirīgām polit
 
 Aizsargāti ir arī jaunākie momentuzņēmumi, kas izturējuši pārbaudi, skatiet [Pārbaude un labošana](/lv/docs/backup-restore-verify).
 
-Atsevišķu momentuzņēmumu dzēš ar `rdc backup snapshots delete my-app <snapshot-id>`, un datus, ko izmantoja tikai tas, atbrīvo nākamā atkritumu savākšana. Atzarojuma momentuzņēmumu ar tā lietotnes nosaukumu dzēst neļauj, tāpēc norādiet atzarojumu, piemēram, `my-app:test`. Ja momentuzņēmuma repozitorija konfigurācijā vairs nav, šādu momentuzņēmumu izdzēš cilvēks terminālī, ierakstot momentuzņēmuma ID. Tas pats attiecas uz `rdc backup purge --lineage <id>`, ja no lietotnes palikuši tikai atzarojumi.
+Atsevišķu momentuzņēmumu dzēš ar `rdc backup snapshots delete my-app <snapshot-id>`. Datus, ko izmantoja tikai tas, noņem 7 dienas pēc [dzēšanas atlikšanas](#delayed-destruction). Atzarojuma momentuzņēmumu ar tā lietotnes nosaukumu dzēst neļauj, tāpēc norādiet atzarojumu, piemēram, `my-app:test`. Ja momentuzņēmuma repozitorija konfigurācijā vairs nav, šādu momentuzņēmumu izdzēš cilvēks terminālī, ierakstot momentuzņēmuma ID.
 
 ## Pēc repozitorija izdzēšanas
 
 | Izdzēsts | Tā rezerves kopijas mākonī |
 |---------|-------------------|
-| Lietotne | Kamēr tās ierīce glabā disku, vismaz 7 dienas, tās paliek, kādas ir. Pēc tam un pēc [dzēšanas atlikšanas](#delayed-destruction) jaunākos momentuzņēmumus glabā 90 dienas, pēc tam to termiņš beidzas. Ar `rdc repo delete my-app --now --purge-backups` tie visi tiek izdzēsti, kad atlikšana beidzas |
-| Atzarojums | Tās paliek un tiek ieskaitītas plāna kvotā, līdz tiek izdzēstas |
+| Lietotne, ko izdzēš cilvēks, apstiprinot ar piekļuves atslēgu | Tās paliek, kādas ir, līdz pagājušas 7 dienas, kopš ierīce atbrīvojusi disku, vai līdz beidzas [dzēšanas atlikšana](#delayed-destruction), ja tas notiek vēlāk. Pēc tam 90 dienas glabā tikai 3 jaunākos katras plūsmas momentuzņēmumus, un tad to termiņš beidzas |
+| Lietotne, ko izdzēš skripts vai MI, vai bez šāda apstiprinājuma | Tās paliek un tiek ieskaitītas plāna kvotā, līdz cilvēks tās izdzēš |
+| Lietotne, ko izdzēš ar `rdc repo delete my-app --now --purge-backups` | Tās visas tiek izdzēstas, kad atlikšana beidzas, arī tās atzarojumu kopijas. To var izdarīt tikai cilvēks |
+| Atzarojums | Tās paliek un tiek ieskaitītas plāna kvotā, līdz cilvēks tās izdzēš vai lietotnes glabāšanas politika tās noņem |
+
+Ierīce glabā lietotnes disku vismaz 7 dienas, bet ar `--now` neglabā nemaz.
 
 Izdzēsta atzarojuma momentuzņēmumi tiek glabāti kopā ar tā lietotnes momentuzņēmumiem. Cilvēks tos izdzēš pa vienam, kā aprakstīts iepriekš. `rdc backup purge my-app` izdzēš tos visus kopā ar visām lietotnes rezerves kopijām, kad beidzas dzēšanas atlikšana.
+
+### Lietotne jau ir izdzēsta
+
+Pēc dzēšanas ar `--now` komanda `rdc backup purge my-app` joprojām darbojas. Pēc jebkuras citas dzēšanas lietotnes nosaukuma konfigurācijā vairs nav, tāpēc tās rezerves kopijas dzēš pēc tās ID:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Paņemiet komandu ar ID no dzēšanas komandas izvades vai palaidiet `rdc backup purge my-app`, kas to nosauc. `rdc backup usage` arī uzskaita ID.
+2. Kad komanda to prasa, ierakstiet ID vēlreiz.
+3. Lai to atsauktu, pirms beidzas atlikšana, palaidiet to pašu komandu ar `--cancel`.
+
+Ja lietotnes atzarojumi vēl ir konfigurācijā, tiek izdzēstas arī to rezerves kopijas, un to var izdarīt tikai cilvēks terminālī. Arī bez rezerves kopijām lietotni vēl var atgūt ar `rdc repo undelete`, kamēr tās ierīce glabā disku.
 
 ## Atliktā iznīcināšana
 

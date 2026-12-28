@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: lv
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Lokālā instalācija
@@ -36,7 +36,7 @@ Ierīcei jau jāpastāv: serverim datu centrā vai iekārtai lokālā tīklā. M
 
    | Metode | Kas vajadzīgs |
    |---|---|
-   | `letsencrypt` | Porti 80 un 443, kas sasniedzami no interneta. `--cert-email` saņem paziņojumus par derīguma beigām. |
+   | `letsencrypt` | Ports 443, kas sasniedzams no interneta. Let's Encrypt saņem adresi no `--cert-email`, bet paziņojumus par derīguma beigām nesūta. |
    | `cloudflare` | `--cf-token` DNS-01 pārbaudei |
    | `byo` | `--tls-cert` un `--tls-key` PEM sertifikātam, kas aptver abus domēnus. `--tls-ca` norāda CA, ko izmanto darbspējas pārbaude. |
 

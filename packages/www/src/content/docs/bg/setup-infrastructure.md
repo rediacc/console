@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: bg
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Настройка за публичен трафик
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Машина | Публичен IPv4 адрес |
 | `--public-ipv6 <ip>` | Машина | Публичен IPv6 адрес |
 | `--base-domain <domain>` | Машина | Основен домейн за приложенията |
-| `--cert-email <email>` | Конфигурация | Контакт за известия за TLS сертификати |
+| `--cert-email <email>` | Конфигурация | Адрес, който Let's Encrypt получава за сертификатите. Известия за изтичане не се изпращат |
 | `--cf-dns-token <token>` | Конфигурация | API токен за Cloudflare DNS за проверката при издаване на сертификат |
 | `--tcp-ports <ports>` | Машина | Допълнителни TCP портове за препращане, разделени със запетая (`25,143,993`) |
 | `--udp-ports <ports>` | Машина | Допълнителни UDP портове за препращане (`53`) |

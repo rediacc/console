@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: sv
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Installation i egen drift
@@ -36,7 +36,7 @@ Maskinen måste redan finnas: en server i ett datacenter eller en enhet i det lo
 
    | Metod | Kräver |
    |---|---|
-   | `letsencrypt` | Att portarna 80 och 443 nås från internet. `--cert-email` får meddelanden om utgångsdatum. |
+   | `letsencrypt` | Att port 443 nås från internet. Let's Encrypt får adressen i `--cert-email` men skickar inga meddelanden om utgångsdatum. |
    | `cloudflare` | `--cf-token`, för DNS-01-utmaningen |
    | `byo` | `--tls-cert` och `--tls-key` för ett PEM-certifikat som täcker båda domänerna. `--tls-ca` anger den CA som hälsokontrollen använder. |
 

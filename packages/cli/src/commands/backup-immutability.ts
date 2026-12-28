@@ -65,11 +65,13 @@ function reportWindow(state: ImmutabilityResponse): void {
   }
 }
 
+/** The window in force, as the account has it. */
+export const readWindow = (): Promise<ImmutabilityResponse> =>
+  accountServerFetch<ImmutabilityResponse>('/account/api/v1/backups/immutability');
+
 async function runShow(): Promise<void> {
   assertHostedBackupAccount();
-  const state = await accountServerFetch<ImmutabilityResponse>(
-    '/account/api/v1/backups/immutability'
-  );
+  const state = await readWindow();
   const format = getOutputFormat();
   if (format !== 'table') {
     outputService.print(state, format);
@@ -81,9 +83,7 @@ async function runShow(): Promise<void> {
 /** A longer wait only protects. A shorter one is for whoever may delete the backups, and the account says how long it is now. */
 async function assertAgentMayShorten(days: number): Promise<void> {
   if (!isAgentEnvironment()) return;
-  const now = await accountServerFetch<ImmutabilityResponse>(
-    '/account/api/v1/backups/immutability'
-  );
+  const now = await readWindow();
   if (days < now.immutableDays) await assertAgentMayTakeBackups();
 }
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: ro
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Păstrarea și stocarea backupurilor
@@ -46,16 +46,34 @@ Când două strategii cu politici diferite acoperă aceeași aplicație, nu se t
 
 Sunt protejate și cele mai noi instantanee care au trecut o verificare, consultați [Verificarea și repararea](/ro/docs/backup-restore-verify).
 
-Un singur instantaneu se șterge cu `rdc backup snapshots delete my-app <snapshot-id>`, iar datele folosite numai de el sunt eliberate la următoarea colectare a datelor nefolosite. Un instantaneu al unui fork este refuzat sub numele aplicației lui, deci indicați forkul, de exemplu `my-app:test`. Când depozitul unui instantaneu nu mai este în configurație, instantaneul trebuie șters de o persoană, dintr-un terminal, tastând id-ul instantaneului. La fel se procedează cu `rdc backup purge --lineage <id>` când din aplicație au mai rămas doar forkuri.
+Un singur instantaneu se șterge cu `rdc backup snapshots delete my-app <snapshot-id>`. Datele folosite numai de el sunt eliminate la 7 zile după [termenul de așteptare pentru ștergeri](#delayed-destruction). Un instantaneu al unui fork este refuzat sub numele aplicației lui, deci indicați forkul, de exemplu `my-app:test`. Când depozitul unui instantaneu nu mai este în configurație, instantaneul trebuie șters de o persoană, dintr-un terminal, tastând id-ul instantaneului.
 
 ## După ștergerea unui depozit
 
 | Ce s-a șters | Backupurile sale din cloud |
 |---------|-------------------|
-| O aplicație | Cât timp sistemul ei păstrează discul, cel puțin 7 zile, ele rămân așa cum sunt. După aceea și după [termenul de așteptare pentru ștergeri](#delayed-destruction), cele mai noi instantanee se păstrează 90 de zile, apoi expiră. Cu `rdc repo delete my-app --now --purge-backups`, toate se șterg când se încheie termenul |
-| Un fork | Rămân și se contorizează în cota planului până când sunt șterse |
+| O aplicație, de către o persoană care aprobă ștergerea cu o cheie de acces | Rămân așa cum sunt până la 7 zile după ce sistemul renunță la disc sau până la încheierea [termenului de așteptare pentru ștergeri](#delayed-destruction), dacă aceasta are loc mai târziu. Apoi cele mai noi 3 din fiecare flux se păstrează 90 de zile, după care expiră |
+| O aplicație, de către un script sau un AI, ori fără acea aprobare | Rămân și se contorizează în cota planului până când le șterge o persoană |
+| O aplicație, cu `rdc repo delete my-app --now --purge-backups` | Toate se șterg când se încheie termenul de așteptare, inclusiv cele ale forkurilor ei. Numai o persoană poate face acest lucru |
+| Un fork | Rămân și se contorizează în cota planului până când le șterge o persoană sau le elimină politica de păstrare a aplicației |
+
+Sistemul păstrează discul unei aplicații cel puțin 7 zile, sau deloc cu `--now`.
 
 Instantaneele unui fork șters sunt stocate împreună cu cele ale aplicației lui. O persoană le șterge unul câte unul, ca mai sus. `rdc backup purge my-app` le șterge pe toate deodată, împreună cu toate backupurile aplicației, când se încheie termenul de așteptare pentru ștergeri.
+
+### Aplicația este deja ștearsă
+
+După o ștergere cu `--now`, `rdc backup purge my-app` funcționează în continuare. După orice altă ștergere, numele aplicației nu mai este în configurație, așa că backupurile ei se șterg după id:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Luați comanda cu id-ul din rezultatul afișat la ștergere sau rulați `rdc backup purge my-app`, care o indică. `rdc backup usage` listează și el id-urile.
+2. Tastați id-ul încă o dată când vi-l cere comanda.
+3. Ca să anulați înainte de încheierea termenului de așteptare, rulați aceeași comandă cu `--cancel`.
+
+Când forkuri ale aplicației sunt încă în configurație, backupurile lor se șterg și ele, iar acest lucru îl poate face numai o persoană, dintr-un terminal. Fără backupurile ei, o aplicație poate fi totuși readusă cu `rdc repo undelete` cât timp sistemul ei păstrează discul.
 
 ## Ștergere amânată
 

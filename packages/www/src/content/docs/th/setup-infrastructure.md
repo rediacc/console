@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: th
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # การตั้งค่าการรับส่งข้อมูลสาธารณะ
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | เครื่อง | ที่อยู่ IPv4 สาธารณะ |
 | `--public-ipv6 <ip>` | เครื่อง | ที่อยู่ IPv6 สาธารณะ |
 | `--base-domain <domain>` | เครื่อง | โดเมนหลักของแอปพลิเคชัน |
-| `--cert-email <email>` | คอนฟิก | อีเมลติดต่อสำหรับประกาศเรื่องใบรับรอง TLS |
+| `--cert-email <email>` | คอนฟิก | ที่อยู่อีเมลที่ Let's Encrypt ได้รับสำหรับใบรับรอง โดยไม่ส่งการแจ้งเตือนใกล้หมดอายุ |
 | `--cf-dns-token <token>` | คอนฟิก | โทเค็น API DNS ของ Cloudflare สำหรับการตรวจสอบเพื่อออกใบรับรอง |
 | `--tcp-ports <ports>` | เครื่อง | พอร์ต TCP เพิ่มเติมที่ต้องส่งต่อ คั่นด้วยจุลภาค (`25,143,993`) |
 | `--udp-ports <ports>` | เครื่อง | พอร์ต UDP เพิ่มเติมที่ต้องส่งต่อ (`53`) |

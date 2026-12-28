@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: sl
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Namestitev na lastni infrastrukturi
@@ -36,7 +36,7 @@ Stroj mora že obstajati: strežnik v podatkovnem centru ali naprava v lokalnem 
 
    | Način | Kaj potrebuje |
    |---|---|
-   | `letsencrypt` | Vrata 80 in 443, dosegljiva z interneta. `--cert-email` prejema obvestila o poteku. |
+   | `letsencrypt` | Vrata 443, dosegljiva z interneta. Let's Encrypt prejme naslov iz `--cert-email`, obvestil o poteku pa ne pošilja. |
    | `cloudflare` | `--cf-token`, za izziv DNS-01 |
    | `byo` | `--tls-cert` in `--tls-key` za potrdilo PEM, ki pokriva obe domeni. `--tls-ca` navede CA, ki ga uporablja preverjanje stanja. |
 

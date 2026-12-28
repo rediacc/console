@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: sl
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Hramba varnostnih kopij in prostor
@@ -46,16 +46,34 @@ Kadar isto aplikacijo zajemata dve strategiji z različnimi pravili, se ne pošl
 
 Zaščiteni so tudi najnovejši posnetki stanja, ki so uspešno prestali preverjanje, glejte [Preverjanje in popravilo](/sl/docs/backup-restore-verify).
 
-Posamezen posnetek stanja izbrišete z `rdc backup snapshots delete my-app <snapshot-id>`, podatke, ki jih je uporabljal samo on, pa sprosti naslednje čiščenje neuporabljenih podatkov. Brisanje posnetka stanja forka pod imenom njegove aplikacije je zavrnjeno, zato navedite fork, na primer `my-app:test`. Kadar repozitorija posnetka ni več v konfiguraciji, mora posnetek izbrisati človek v terminalu in vpisati ID posnetka. Enako velja za `rdc backup purge --lineage <id>`, kadar od aplikacije ostanejo samo forki.
+Posamezen posnetek stanja izbrišete z `rdc backup snapshots delete my-app <snapshot-id>`. Podatki, ki jih je uporabljal samo on, se odstranijo 7 dni po [zakasnitvi brisanja](#delayed-destruction). Brisanje posnetka stanja forka pod imenom njegove aplikacije je zavrnjeno, zato navedite fork, na primer `my-app:test`. Kadar repozitorija posnetka ni več v konfiguraciji, mora posnetek izbrisati človek v terminalu in vpisati ID posnetka.
 
 ## Po izbrisu repozitorija
 
 | Izbrisano | Njegove varnostne kopije v oblaku |
 |---------|-------------------|
-| Aplikacija | Dokler njen stroj hrani disk, vsaj 7 dni, ostanejo, kakršne so. Po tem in po [zakasnitvi brisanja](#delayed-destruction) se najnovejši posnetki stanja hranijo 90 dni, nato potečejo. Z `rdc repo delete my-app --now --purge-backups` se vsi izbrišejo, ko se zakasnitev izteče |
-| Fork | Ostanejo in se štejejo v kvoto paketa, dokler niso izbrisane |
+| Aplikacija, ki jo izbriše človek in to odobri s ključem za dostop | Ostanejo, kakršne so, še 7 dni po tem, ko stroj sprosti disk, ali do izteka [zakasnitve brisanja](#delayed-destruction), če je to pozneje. Nato se najnovejši 3 posnetki stanja vsakega toka hranijo 90 dni, potem potečejo |
+| Aplikacija, ki jo izbriše skript ali UI, ali brez te odobritve | Ostanejo in se štejejo v kvoto paketa, dokler jih ne izbriše človek |
+| Aplikacija, z `rdc repo delete my-app --now --purge-backups` | Vse se izbrišejo, ko se zakasnitev izteče, tudi varnostne kopije njenih forkov. To lahko stori samo človek |
+| Fork | Ostanejo in se štejejo v kvoto paketa, dokler jih ne izbriše človek ali jih ne odstranijo pravila hrambe aplikacije |
+
+Stroj hrani disk aplikacije vsaj 7 dni, z `--now` pa ga sploh ne hrani.
 
 Posnetki stanja izbrisanega forka so shranjeni skupaj s posnetki njegove aplikacije. Človek jih izbriše enega za drugim, kot je opisano zgoraj. `rdc backup purge my-app` izbriše vse skupaj, z vsemi varnostnimi kopijami aplikacije, ko se izteče zakasnitev brisanja.
+
+### Aplikacija je že izbrisana
+
+Po izbrisu z `--now` ukaz `rdc backup purge my-app` še vedno deluje. Po vsakem drugem izbrisu imena aplikacije ni več v konfiguraciji, zato njene varnostne kopije izbrišete z njenim ID-jem:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Ukaz z ID-jem vzemite iz izpisa ob izbrisu ali zaženite `rdc backup purge my-app`, ki ga navede. ID-je našteje tudi `rdc backup usage`.
+2. Ko ukaz to zahteva, še enkrat vpišite ID.
+3. Če želite to preklicati, preden se zakasnitev izteče, zaženite isti ukaz z `--cancel`.
+
+Kadar so forki aplikacije še v konfiguraciji, se izbrišejo tudi njihove varnostne kopije, in to lahko stori samo človek v terminalu. Brez varnostnih kopij lahko aplikacijo še vedno vrnete z `rdc repo undelete`, dokler njen stroj hrani disk.
 
 ## Zakasnjeno uničenje
 

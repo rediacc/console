@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: sv
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Konfigurera publik trafik
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Maskin | Publik IPv4-adress |
 | `--public-ipv6 <ip>` | Maskin | Publik IPv6-adress |
 | `--base-domain <domain>` | Maskin | Basdomän för applikationerna |
-| `--cert-email <email>` | Konfiguration | Kontakt för meddelanden om TLS-certifikat |
+| `--cert-email <email>` | Konfiguration | Adress som Let's Encrypt får för certifikaten. Inga meddelanden om utgångsdatum skickas |
 | `--cf-dns-token <token>` | Konfiguration | API-token för Cloudflare DNS till certifikatkontrollen |
 | `--tcp-ports <ports>` | Maskin | Extra TCP-portar att vidarebefordra, kommaseparerade (`25,143,993`) |
 | `--udp-ports <ports>` | Maskin | Extra UDP-portar att vidarebefordra (`53`) |

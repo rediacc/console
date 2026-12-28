@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: ar
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -37,7 +37,7 @@ sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 
    | الطريقة | تحتاج إلى |
    |---|---|
-   | `letsencrypt` | المنفذان 80 و443 قابلان للوصول من الإنترنت. يتلقى `--cert-email` إشعارات الانتهاء. |
+   | `letsencrypt` | المنفذ 443 قابل للوصول من الإنترنت. تتلقى Let's Encrypt العنوان المذكور في `--cert-email`، لكنها لا ترسل إشعارات الانتهاء. |
    | `cloudflare` | `--cf-token`، لتحدي DNS-01 |
    | `byo` | `--tls-cert` و`--tls-key` لشهادة PEM تغطي النطاقين. ويسمّي `--tls-ca` المرجع الذي يستخدمه فحص الصحة. |
 

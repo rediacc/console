@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: zh
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # 备份保留与存储
@@ -46,16 +46,34 @@ rdc backup retention clear my-app
 
 通过检查的最新快照也会受到保护，参见[验证与修复](/zh/docs/backup-restore-verify)。
 
-单个快照用 `rdc backup snapshots delete my-app <snapshot-id>` 删除，只有它使用的数据会在下一次垃圾回收时释放。以应用的名称操作分叉的快照会被拒绝，因此请指定分叉本身，例如 `my-app:test`。当快照所属的仓库已不在配置中时，需要由人在终端中输入快照 ID 来删除它。当应用只剩下分叉时，`rdc backup purge --lineage <id>` 也是如此。
+单个快照用 `rdc backup snapshots delete my-app <snapshot-id>` 删除。只有它使用的数据，会在[删除延迟](#delayed-destruction)之后 7 天移除。以应用的名称操作分叉的快照会被拒绝，因此请指定分叉本身，例如 `my-app:test`。当快照所属的仓库已不在配置中时，需要由人在终端中输入快照 ID 来删除它。
 
 ## 删除仓库之后
 
 | 删除的对象 | 其云备份 |
 |---------|-------------------|
-| 应用 | 在其机器保留磁盘期间（至少 7 天），快照原样保留。之后再经过[删除延迟](#delayed-destruction)后，最新的快照保留 90 天，然后过期。使用 `rdc repo delete my-app --now --purge-backups` 时，所有快照在延迟结束时删除 |
-| 分叉 | 它们会保留并计入方案配额，直到被删除 |
+| 应用，由人删除并用通行密钥批准 | 快照原样保留，直到机器释放磁盘后满 7 天；如果[删除延迟](#delayed-destruction)结束得更晚，则保留到延迟结束。之后每个流只保留最新的 3 个快照，保留 90 天，然后过期 |
+| 应用，由脚本或 AI 删除，或未经上述批准 | 快照会保留并计入方案配额，直到由人删除 |
+| 应用，使用 `rdc repo delete my-app --now --purge-backups` | 延迟结束时删除全部快照，包括其分叉的快照。只有人可以执行此操作 |
+| 分叉 | 快照会保留并计入方案配额，直到由人删除，或被应用的保留策略移除 |
+
+机器会将应用的磁盘保留至少 7 天；使用 `--now` 时则完全不保留。
 
 已删除分叉的快照与其应用的快照存储在一起。需要由人按上述方法逐个删除。`rdc backup purge my-app` 会在删除延迟结束时，将它们连同该应用的所有备份一起删除。
+
+### 应用已经删除
+
+使用 `--now` 删除之后，`rdc backup purge my-app` 仍然可用。以其他任何方式删除之后，应用的名称已不在配置中，因此要按 ID 删除其备份：
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. 从删除操作的输出中复制带 ID 的命令，或运行 `rdc backup purge my-app`，它会给出该命令。`rdc backup usage` 也会列出这些 ID。
+2. 当命令提示时，再输入一次 ID。
+3. 要在延迟结束前撤回，请带 `--cancel` 运行同一命令。
+
+如果配置中仍有该应用的分叉，它们的备份也会一并删除，并且只能由人在终端中执行。即使没有备份，只要应用所在的机器仍保留着磁盘，仍可用 `rdc repo undelete` 找回应用。
 
 ## 延迟销毁
 

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: fr
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Rétention et stockage des sauvegardes
@@ -46,16 +46,34 @@ Lorsque deux stratégies avec des politiques différentes couvrent la même appl
 
 Les instantanés les plus récents qui ont réussi une vérification sont aussi protégés, voir [Vérification et réparation](/fr/docs/backup-restore-verify).
 
-Un seul instantané se supprime avec `rdc backup snapshots delete my-app <snapshot-id>`, et les données qu'il était seul à utiliser sont libérées par la prochaine collecte des déchets. Un instantané d'un fork est refusé sous le nom de son application : nommez donc le fork, sous la forme `my-app:test`. Quand le dépôt d'un instantané n'est plus dans la configuration, c'est une personne qui le supprime dans un terminal en saisissant son identifiant. Il en va de même pour `rdc backup purge --lineage <id>` quand il ne reste que des forks de l'application.
+Un seul instantané se supprime avec `rdc backup snapshots delete my-app <snapshot-id>`. Les données qu'il était seul à utiliser sont supprimées 7 jours après le délai de [destruction différée](#delayed-destruction). Un instantané d'un fork est refusé sous le nom de son application : nommez donc le fork, sous la forme `my-app:test`. Quand le dépôt d'un instantané n'est plus dans la configuration, c'est une personne qui le supprime dans un terminal en saisissant son identifiant.
 
 ## Après la suppression d'un dépôt
 
 | Supprimé | Ses sauvegardes cloud |
 |---------|-------------------|
-| Une application | Tant que sa machine conserve le disque, au moins 7 jours, ils restent tels quels. Après cette période et le délai de [destruction différée](#delayed-destruction), les instantanés les plus récents sont conservés 90 jours, puis ils expirent. Avec `rdc repo delete my-app --now --purge-backups`, ils sont tous supprimés à la fin du délai |
-| Un fork | Elles restent et comptent dans le quota du forfait jusqu'à leur suppression |
+| Une application, par une personne qui l'approuve avec une clé d'accès | Elles restent telles quelles jusqu'à 7 jours après que la machine a libéré le disque, ou jusqu'à la fin du délai de [destruction différée](#delayed-destruction) si elle est plus tardive. Ensuite, les 3 instantanés les plus récents de chaque flux sont conservés 90 jours, puis ils expirent |
+| Une application, par un script ou une IA, ou sans cette approbation | Elles restent et comptent dans le quota du forfait, jusqu'à ce qu'une personne les supprime |
+| Une application, avec `rdc repo delete my-app --now --purge-backups` | Elles sont toutes supprimées à la fin du délai, celles de ses forks aussi. Seule une personne peut le faire |
+| Un fork | Elles restent et comptent dans le quota du forfait, jusqu'à ce qu'une personne les supprime ou que la politique de rétention de l'application les retire |
+
+La machine garde le disque d'une application au moins 7 jours, ou pas du tout avec `--now`.
 
 Les instantanés d'un fork supprimé sont stockés avec ceux de son application. Une personne les supprime un par un, comme ci-dessus. `rdc backup purge my-app` les supprime tous ensemble, avec toutes les sauvegardes de l'application, à la fin du délai de destruction différée.
+
+### L'application est déjà supprimée
+
+Après une suppression avec `--now`, `rdc backup purge my-app` fonctionne encore. Après toute autre suppression, le nom de l'application n'est plus dans la configuration : ses sauvegardes se suppriment donc avec son identifiant :
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Reprenez la commande avec l'identifiant dans la sortie de la suppression, ou exécutez `rdc backup purge my-app`, qui l'indique. `rdc backup usage` liste aussi les identifiants.
+2. Saisissez l'identifiant une nouvelle fois quand la commande le demande.
+3. Pour annuler avant la fin du délai, exécutez la même commande avec `--cancel`.
+
+Quand des forks de l'application sont encore dans la configuration, leurs sauvegardes sont supprimées aussi, et seule une personne dans un terminal peut le faire. Sans ses sauvegardes, une application peut encore être rétablie avec `rdc repo undelete` tant que sa machine garde le disque.
 
 ## Destruction différée
 

@@ -43,6 +43,7 @@ import { isOpsVmMachine } from '../utils/ops-vm.js';
 import { personOnly } from '../utils/person-only.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { utcTime } from '../utils/utc-time.js';
+import { purgeByIdCommand } from './repo-delete-backups-left.js';
 import { type DeletedRepoConfig, isFork } from './repo-delete-settle.js';
 
 /** The machine's part of a delete: one call, or none when the machine has nothing of it any more. */
@@ -92,9 +93,10 @@ export async function assertPersonDeletesNow(
   throw personOnly(t('commands.repo.delete.nowServedRefused', { repository }));
 }
 
-/** The backups stay for as long as the repository can come back. */
-export function purgeNeedsNow(repository: string): ValidationError {
-  return new ValidationError(t('commands.repo.delete.purgeNeedsNow', { repository }));
+/** The backups stay for as long as the repository can come back. The delete moves its entry to the archive, so the id is named. */
+export function purgeNeedsNow(repository: string, record: DeletedRepoConfig): ValidationError {
+  const command = purgeByIdCommand(record.grandGuid ?? record.repositoryGuid);
+  return new ValidationError(t('commands.repo.delete.purgeNeedsNow', { repository, command }));
 }
 
 interface DeleteTarget {

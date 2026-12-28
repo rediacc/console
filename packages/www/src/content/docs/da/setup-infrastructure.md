@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: da
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Opsætning af offentlig trafik
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Maskine | Offentlig IPv4-adresse |
 | `--public-ipv6 <ip>` | Maskine | Offentlig IPv6-adresse |
 | `--base-domain <domain>` | Maskine | Basisdomæne for applikationer |
-| `--cert-email <email>` | Konfiguration | Kontakt for meddelelser om TLS-certifikater |
+| `--cert-email <email>` | Konfiguration | Adresse, som Let's Encrypt får til certifikaterne. Der sendes ingen meddelelser om udløb |
 | `--cf-dns-token <token>` | Konfiguration | API-token til Cloudflare DNS, der bruges til domænekontrollen (challenge) ved udstedelse af certifikatet |
 | `--tcp-ports <ports>` | Maskine | Ekstra TCP-porte, der videresendes, adskilt med komma (`25,143,993`) |
 | `--udp-ports <ports>` | Maskine | Ekstra UDP-porte, der videresendes (`53`) |

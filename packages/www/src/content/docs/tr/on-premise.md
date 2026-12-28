@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: tr
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -37,7 +37,7 @@ Makine zaten var olmalıdır: bir veri merkezindeki sunucu ya da yerel ağdaki b
 
    | Yöntem | Gerektirdiği |
    |---|---|
-   | `letsencrypt` | 80 ve 443 numaralı bağlantı noktalarına internetten erişilebilmesi. `--cert-email` sona erme bildirimlerini alır. |
+   | `letsencrypt` | 443 numaralı bağlantı noktasına internetten erişilebilmesi. Let's Encrypt `--cert-email` adresini alır, ancak sona erme bildirimi göndermez. |
    | `cloudflare` | DNS-01 sınaması için `--cf-token` |
    | `byo` | Her iki alan adını da kapsayan bir PEM sertifikası için `--tls-cert` ve `--tls-key`. `--tls-ca`, sağlık denetiminin kullandığı CA'yı adlandırır. |
 

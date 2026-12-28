@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: da
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Opbevaring af sikkerhedskopier og lagerplads
@@ -46,16 +46,34 @@ Når to strategier med forskellige politikker dækker den samme app, sendes inge
 
 De nyeste snapshots, der har bestået en kontrol, er også beskyttet, se [Verificer og reparer](/da/docs/backup-restore-verify).
 
-Et enkelt snapshot slettes med `rdc backup snapshots delete my-app <snapshot-id>`, og data, som kun det brugte, frigøres ved næste garbage collection. Et snapshot af en fork afvises under appens navn, så angiv forken, som `my-app:test`. Når et snapshots repository ikke længere findes i konfigurationen, skal en person slette snapshottet i en terminal og skrive snapshottets id. Det samme gælder `rdc backup purge --lineage <id>`, når der kun er forks af appen tilbage.
+Et enkelt snapshot slettes med `rdc backup snapshots delete my-app <snapshot-id>`. Data, som kun det brugte, fjernes 7 dage efter [ventetiden før sletning](#delayed-destruction). Et snapshot af en fork afvises under appens navn, så angiv forken, som `my-app:test`. Når et snapshots repository ikke længere findes i konfigurationen, skal en person slette snapshottet i en terminal og skrive snapshottets id.
 
 ## Efter at et repository er slettet
 
 | Slettet | Dets sikkerhedskopier i skyen |
 |---------|-------------------|
-| En app | Så længe dens maskine gemmer disken, mindst 7 dage, bliver de, som de er. Efter det og [ventetiden før sletning](#delayed-destruction) gemmes de nyeste snapshots i 90 dage, derefter udløber de. Med `rdc repo delete my-app --now --purge-backups` slettes de alle, når ventetiden udløber |
-| En fork | De bliver liggende og tæller med i planens kvote, indtil de slettes |
+| En app, slettet af en person, der godkender det med en adgangsnøgle | De bliver, som de er, indtil 7 dage efter at maskinen har sluppet disken, eller indtil [ventetiden før sletning](#delayed-destruction) udløber, hvis det er senere. Derefter gemmes de 3 nyeste i hver strøm i 90 dage, og så udløber de |
+| En app, slettet af et script eller en AI, eller uden den godkendelse | De bliver liggende og tæller med i planens kvote, indtil en person sletter dem |
+| En app, slettet med `rdc repo delete my-app --now --purge-backups` | De slettes alle, når ventetiden udløber, også dem fra dens forks. Kun en person kan gøre det |
+| En fork | De bliver liggende og tæller med i planens kvote, indtil en person sletter dem, eller appens opbevaringspolitik fjerner dem |
+
+Maskinen gemmer en apps disk i mindst 7 dage, eller slet ikke med `--now`.
 
 Snapshots af en slettet fork gemmes sammen med dens apps egne snapshots. En person sletter dem ét ad gangen, som beskrevet ovenfor. `rdc backup purge my-app` sletter dem alle på én gang, sammen med alle sikkerhedskopier af appen, når ventetiden før sletning udløber.
+
+### Appen er allerede slettet
+
+Efter en sletning med `--now` virker `rdc backup purge my-app` stadig. Efter enhver anden sletning findes appens navn ikke længere i konfigurationen, så dens sikkerhedskopier slettes med appens id:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Tag kommandoen med id'et fra det, sletningen skrev ud, eller kør `rdc backup purge my-app`, som nævner den. `rdc backup usage` viser også id'erne.
+2. Skriv id'et en gang til, når kommandoen beder om det.
+3. Vil du fortryde, før ventetiden udløber, så kør den samme kommando med `--cancel`.
+
+Når der stadig er forks af appen i konfigurationen, slettes deres sikkerhedskopier med, og kun en person i en terminal kan gøre det. Uden sine sikkerhedskopier kan en app stadig hentes tilbage med `rdc repo undelete`, så længe dens maskine gemmer disken.
 
 ## Forsinket sletning
 

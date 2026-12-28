@@ -142,10 +142,6 @@ export async function handleDeleteSuccess(
   });
   await settleRepoLicense(name, repoConfig);
   if (now) sayEraseKey(name, repoConfig.repositoryGuid, archiveConfig);
-  // --purge-backups just freed them: the hint that they outlive the repository would contradict that.
-  if (!purgeBackups) {
-    outputService.info(t('commands.repo.delete.cloudBackupHint', { machine: machineName }));
-  }
 }
 
 /** What the settlement of a delete knows: the ticket carries it, so another process can settle it later. */
@@ -352,7 +348,7 @@ export async function handleRepoDelete(
     const now = !!options.now;
     if (kind !== 'copy' && now) await assertPersonDeletesNow(target, machineName, options.dryRun);
     if (kind === 'original' && !now && !imageAbsent && options.purgeBackups)
-      throw purgeNeedsNow(target);
+      throw purgeNeedsNow(target, repoConfig);
     if (now && parseRef(ref).place === undefined) {
       await assertOnePlace(target, machineName, repoConfig.repositoryGuid);
     }
@@ -430,7 +426,7 @@ export async function handleRepoDelete(
     };
     let call =
       kind === 'copy' ? await copyDeleteCall(about) : await originalDeleteCall({ ...about, now });
-    if (call?.keeps && options.purgeBackups) throw purgeNeedsNow(target);
+    if (call?.keeps && options.purgeBackups) throw purgeNeedsNow(target, repoConfig);
 
     // The image is really gone, neither in its place nor aside: converge straight to the config-side completion (retention/archive messaging).
     if (call === undefined) {

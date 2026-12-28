@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: sv
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Lagringstid och lagring för säkerhetskopior
@@ -46,16 +46,34 @@ När två strategier med olika policyer omfattar samma app skickas ingen av poli
 
 De nyaste ögonblicksbilderna som har klarat en kontroll skyddas också, se [Verifiera och reparera](/sv/docs/backup-restore-verify).
 
-En enskild ögonblicksbild tar du bort med `rdc backup snapshots delete my-app <snapshot-id>`, och data som bara den använde frigörs vid nästa skräpinsamling. En ögonblicksbild av en fork nekas under appens namn, så ange forken, som `my-app:test`. När en ögonblicksbilds repository inte längre finns i konfigurationen tar en människa bort den vid en terminal och skriver in dess id. Detsamma gäller `rdc backup purge --lineage <id>` när bara forkar av appen finns kvar.
+En enskild ögonblicksbild tar du bort med `rdc backup snapshots delete my-app <snapshot-id>`. Data som bara den använde raderas 7 dagar efter [fördröjningen för borttagningar](#delayed-destruction). En ögonblicksbild av en fork nekas under appens namn, så ange forken, som `my-app:test`. När en ögonblicksbilds repository inte längre finns i konfigurationen tar en människa bort den vid en terminal och skriver in dess id.
 
 ## När ett repository har raderats
 
 | Raderat | Dess säkerhetskopior i molnet |
 |---------|-------------------|
-| En app | Så länge appens maskin sparar disken, minst 7 dagar, ligger de kvar som de är. Efter den tiden och [fördröjningen för borttagningar](#delayed-destruction) sparas de nyaste ögonblicksbilderna i 90 dagar och går sedan ut. Med `rdc repo delete my-app --now --purge-backups` tas alla bort när fördröjningen löper ut |
-| En fork | De ligger kvar och räknas mot planens kvot tills de tas bort |
+| En app, borttagen av en människa som godkänner det med en passkey | De ligger kvar som de är till 7 dagar efter att maskinen har släppt disken, eller till dess att [fördröjningen för borttagningar](#delayed-destruction) löper ut om det är senare. Därefter sparas de 3 nyaste i varje ström i 90 dagar och går sedan ut |
+| En app, borttagen av ett skript eller en AI, eller utan det godkännandet | De ligger kvar och räknas mot planens kvot tills en människa tar bort dem |
+| En app, med `rdc repo delete my-app --now --purge-backups` | Alla tas bort när fördröjningen löper ut, även forkarnas. Bara en människa kan göra detta |
+| En fork | De ligger kvar och räknas mot planens kvot tills en människa tar bort dem eller appens policy för lagringstid gallrar bort dem |
+
+Maskinen sparar en apps disk i minst 7 dagar, eller inte alls med `--now`.
 
 Ögonblicksbilderna av en raderad fork lagras tillsammans med appens. En människa tar bort dem en i taget, enligt beskrivningen ovan. `rdc backup purge my-app` tar bort alla tillsammans, med alla säkerhetskopior av appen, när fördröjningen för borttagningar löper ut.
+
+### Appen är redan borttagen
+
+Efter en borttagning med `--now` fungerar `rdc backup purge my-app` fortfarande. Efter alla andra borttagningar finns appens namn inte längre i konfigurationen, så dess säkerhetskopior tar du bort med appens id:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Ta kommandot med id:t från utdatan vid borttagningen, eller kör `rdc backup purge my-app`, som anger det. `rdc backup usage` listar också id:n.
+2. Skriv in id:t en gång till när kommandot frågar.
+3. Vill du ångra innan fördröjningen löper ut, kör samma kommando med `--cancel`.
+
+När forkar av appen fortfarande finns i konfigurationen tas även deras säkerhetskopior bort, och bara en människa vid en terminal kan göra det. Utan sina säkerhetskopior kan en app ändå hämtas tillbaka med `rdc repo undelete` så länge maskinen sparar disken.
 
 ## Fördröjd radering
 

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: th
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # การติดตั้งในองค์กร
@@ -36,7 +36,7 @@ Rediacc รันเซิร์ฟเวอร์บัญชี เว็บ�
 
    | วิธี | สิ่งที่ต้องมี |
    |---|---|
-   | `letsencrypt` | พอร์ต 80 และ 443 เข้าถึงได้จากอินเทอร์เน็ต `--cert-email` รับการแจ้งเตือนใกล้หมดอายุ |
+   | `letsencrypt` | พอร์ต 443 เข้าถึงได้จากอินเทอร์เน็ต Let's Encrypt ได้รับที่อยู่ใน `--cert-email` แต่ไม่ส่งการแจ้งเตือนใกล้หมดอายุ |
    | `cloudflare` | `--cf-token` สำหรับ DNS-01 challenge |
    | `byo` | `--tls-cert` และ `--tls-key` สำหรับใบรับรองแบบ PEM ที่ครอบคลุมทั้งสองโดเมน `--tls-ca` ระบุ CA ที่การตรวจสุขภาพใช้ |
 

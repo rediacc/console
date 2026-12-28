@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: lv
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Publiskās datplūsmas iestatīšana
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Ierīce | Publiskā IPv4 adrese |
 | `--public-ipv6 <ip>` | Ierīce | Publiskā IPv6 adrese |
 | `--base-domain <domain>` | Ierīce | Lietotņu bāzes domēns |
-| `--cert-email <email>` | Konfigurācija | Kontaktadrese TLS sertifikātu paziņojumiem |
+| `--cert-email <email>` | Konfigurācija | Adrese, ko Let's Encrypt saņem sertifikātiem. Paziņojumi par derīguma beigām netiek sūtīti |
 | `--cf-dns-token <token>` | Konfigurācija | Cloudflare DNS API pilnvara sertifikāta pārbaudei |
 | `--tcp-ports <ports>` | Ierīce | Papildu pārsūtāmie TCP porti, atdalīti ar komatiem (`25,143,993`) |
 | `--udp-ports <ports>` | Ierīce | Papildu pārsūtāmie UDP porti (`53`) |

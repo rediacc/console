@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: pl
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Konfiguracja ruchu publicznego
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Maszyna | Publiczny adres IPv4 |
 | `--public-ipv6 <ip>` | Maszyna | Publiczny adres IPv6 |
 | `--base-domain <domain>` | Maszyna | Domena bazowa dla aplikacji |
-| `--cert-email <email>` | Konfiguracja | Kontakt do powiadomień o certyfikatach TLS |
+| `--cert-email <email>` | Konfiguracja | Adres, który Let's Encrypt otrzymuje na potrzeby certyfikatów. Powiadomień o wygaśnięciu nie wysyła |
 | `--cf-dns-token <token>` | Konfiguracja | Token API DNS Cloudflare do weryfikacji przy wydawaniu certyfikatu |
 | `--tcp-ports <ports>` | Maszyna | Dodatkowe porty TCP do przekierowania, oddzielone przecinkami (`25,143,993`) |
 | `--udp-ports <ports>` | Maszyna | Dodatkowe porty UDP do przekierowania (`53`) |

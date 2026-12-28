@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: cs
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Uchovávání záloh a úložiště
@@ -46,16 +46,34 @@ Když stejnou aplikaci zahrnují dvě strategie s různými pravidly, neodešlou
 
 Chráněny jsou také nejnovější snímky, které prošly kontrolou, viz [Ověření a oprava záloh](/cs/docs/backup-restore-verify).
 
-Jeden snímek odstraníte pomocí `rdc backup snapshots delete my-app <snapshot-id>` a data, která používal jen on, uvolní příští úklid nepoužívaných dat (garbage collection). Snímek forku je pod názvem jeho aplikace odmítnut, proto uveďte fork, například `my-app:test`. Když repozitář snímku už v konfiguraci není, musí snímek odstranit člověk v terminálu a zadat id tohoto snímku. Totéž platí pro `rdc backup purge --lineage <id>`, když z aplikace zbývají jen forky.
+Jeden snímek odstraníte pomocí `rdc backup snapshots delete my-app <snapshot-id>`. Data, která používal jen on, se odstraní 7 dní po uplynutí [čekací doby před odstraněním](#delayed-destruction). Snímek forku je pod názvem jeho aplikace odmítnut, proto uveďte fork, například `my-app:test`. Když repozitář snímku už v konfiguraci není, musí snímek odstranit člověk v terminálu a zadat id tohoto snímku.
 
 ## Po odstranění repozitáře
 
 | Odstraněno | Jeho zálohy v cloudu |
 |---------|-------------------|
-| Aplikace | Dokud její stroj uchovává disk, nejméně 7 dní, zůstávají snímky tak, jak jsou. Potom a po uplynutí [čekací doby před odstraněním](#delayed-destruction) se nejnovější snímky uchovávají 90 dní a potom vyprší. S `rdc repo delete my-app --now --purge-backups` se po uplynutí této doby odstraní všechny |
-| Fork | Zůstávají a započítávají se do kvóty tarifu, dokud nejsou odstraněny |
+| Aplikace, kterou odstraní člověk a schválí to přístupovým klíčem | Zůstávají tak, jak jsou, dokud neuplyne 7 dní od chvíle, kdy stroj disk uvolní, nebo dokud neskončí [čekací doba před odstraněním](#delayed-destruction), pokud je to později. Potom se 3 nejnovější snímky každého proudu uchovávají 90 dní a potom vyprší |
+| Aplikace, kterou odstraní skript nebo AI, případně bez tohoto schválení | Zůstávají a započítávají se do kvóty tarifu, dokud je neodstraní člověk |
+| Aplikace, pomocí `rdc repo delete my-app --now --purge-backups` | Po uplynutí čekací doby se odstraní všechny, i zálohy jejích forků. Udělat to může jen člověk |
+| Fork | Zůstávají a započítávají se do kvóty tarifu, dokud je neodstraní člověk nebo pravidla uchovávání aplikace |
+
+Stroj uchovává disk aplikace nejméně 7 dní, s `--now` ho neuchovává vůbec.
 
 Snímky odstraněného forku jsou uloženy spolu se snímky jeho aplikace. Člověk je odstraňuje po jednom, jak je popsáno výše. `rdc backup purge my-app` je po uplynutí čekací doby před odstraněním odstraní všechny najednou spolu se všemi zálohami aplikace.
+
+### Aplikace už je odstraněná
+
+Po odstranění s `--now` příkaz `rdc backup purge my-app` stále funguje. Po jakémkoli jiném odstranění už název aplikace v konfiguraci není, proto se její zálohy odstraňují podle jejího id:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Vezměte příkaz s id z výstupu odstranění, nebo spusťte `rdc backup purge my-app`, který ho uvede. Id vypisuje také `rdc backup usage`.
+2. Až se příkaz zeptá, zadejte id ještě jednou.
+3. Chcete-li to vzít zpět před uplynutím čekací doby, spusťte stejný příkaz s `--cancel`.
+
+Když jsou forky aplikace stále v konfiguraci, odstraní se i jejich zálohy a udělat to může jen člověk v terminálu. I bez záloh lze aplikaci obnovit pomocí `rdc repo undelete`, dokud její stroj uchovává disk.
 
 ## Odložené odstranění
 

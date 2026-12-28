@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: lt
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Viešojo srauto sąranka
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Įrenginys | Viešasis IPv4 adresas |
 | `--public-ipv6 <ip>` | Įrenginys | Viešasis IPv6 adresas |
 | `--base-domain <domain>` | Įrenginys | Bazinis programų domenas |
-| `--cert-email <email>` | Konfigūracija | Kontaktas pranešimams apie TLS sertifikatus |
+| `--cert-email <email>` | Konfigūracija | Adresas, kurį Let's Encrypt gauna sertifikatams. Pranešimai apie galiojimo pabaigą nesiunčiami |
 | `--cf-dns-token <token>` | Konfigūracija | Cloudflare DNS API žetonas sertifikato patikrai |
 | `--tcp-ports <ports>` | Įrenginys | Papildomi persiunčiami TCP prievadai, atskirti kableliais (`25,143,993`) |
 | `--udp-ports <ports>` | Įrenginys | Papildomi persiunčiami UDP prievadai (`53`) |

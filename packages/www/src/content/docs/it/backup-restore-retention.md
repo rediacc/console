@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: it
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Retention e storage dei backup
@@ -46,16 +46,34 @@ Quando due strategie con policy diverse coprono la stessa applicazione, non vien
 
 Sono protetti anche gli snapshot più recenti che hanno superato un controllo, vedi [Verifica e riparazione](/it/docs/backup-restore-verify).
 
-Un singolo snapshot si elimina con `rdc backup snapshots delete my-app <snapshot-id>`, e i dati che usava solo quello vengono liberati dalla successiva garbage collection. Uno snapshot di un fork viene rifiutato sotto il nome della sua applicazione, quindi indica il fork, come `my-app:test`. Quando il repository di uno snapshot non è più nella configurazione, lo elimina una persona da un terminale digitandone l'id. Lo stesso vale per `rdc backup purge --lineage <id>` quando dell'applicazione restano solo dei fork.
+Un singolo snapshot si elimina con `rdc backup snapshots delete my-app <snapshot-id>`. I dati che usava solo quello vengono rimossi 7 giorni dopo il periodo di [eliminazione ritardata](#delayed-destruction). Uno snapshot di un fork viene rifiutato sotto il nome della sua applicazione, quindi indica il fork, come `my-app:test`. Quando il repository di uno snapshot non è più nella configurazione, lo elimina una persona da un terminale digitandone l'id.
 
 ## Dopo l'eliminazione di un repository
 
 | Eliminato | I suoi backup cloud |
 |---------|-------------------|
-| Un'applicazione | Finché la sua macchina conserva il disco, almeno 7 giorni, restano così come sono. Dopo di che, e dopo il periodo di [eliminazione ritardata](#delayed-destruction), gli snapshot più recenti vengono conservati per 90 giorni, poi scadono. Con `rdc repo delete my-app --now --purge-backups` vengono eliminati tutti al termine del periodo |
-| Un fork | Restano e contano nella quota del piano finché non vengono eliminati |
+| Un'applicazione, da una persona che approva con una passkey | I backup restano così come sono fino a 7 giorni dopo che la macchina ha lasciato il disco, o fino alla fine del periodo di [eliminazione ritardata](#delayed-destruction) se è più tardi. Poi i 3 snapshot più recenti di ogni flusso vengono conservati per 90 giorni, e poi scadono |
+| Un'applicazione, da uno script o da un'IA, o senza quell'approvazione | I backup restano, e contano nella quota del piano, finché una persona non li elimina |
+| Un'applicazione, con `rdc repo delete my-app --now --purge-backups` | Vengono eliminati tutti al termine del periodo di attesa, anche quelli dei suoi fork. Solo una persona può farlo |
+| Un fork | I backup restano, e contano nella quota del piano, finché una persona non li elimina o la policy di retention dell'applicazione non li rimuove |
+
+La macchina conserva il disco di un'applicazione per almeno 7 giorni, o per niente con `--now`.
 
 Gli snapshot di un fork eliminato sono memorizzati insieme a quelli della sua applicazione. Una persona li elimina uno per uno, come sopra. `rdc backup purge my-app` li elimina tutti insieme, con ogni backup dell'applicazione, quando termina il periodo di eliminazione ritardata.
+
+### L'applicazione è già stata eliminata
+
+Dopo un'eliminazione con `--now`, `rdc backup purge my-app` funziona ancora. Dopo qualsiasi altra eliminazione il nome dell'applicazione non è più nella configurazione, quindi i suoi backup si eliminano tramite il suo id:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Prendi il comando con l'id dall'output dell'eliminazione, oppure esegui `rdc backup purge my-app`, che lo indica. Anche `rdc backup usage` elenca gli id.
+2. Digita ancora una volta l'id quando il comando lo chiede.
+3. Per annullare prima che termini il periodo di attesa, esegui lo stesso comando con `--cancel`.
+
+Quando i fork dell'applicazione sono ancora nella configurazione, vengono eliminati anche i loro backup, e può farlo solo una persona da un terminale. Senza i suoi backup, un'applicazione si può ancora recuperare con `rdc repo undelete` finché la sua macchina conserva il disco.
 
 ## Eliminazione ritardata
 

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: nl
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # On-premise-installatie
@@ -36,7 +36,7 @@ De machine moet al bestaan: een server in een datacenter of een apparaat in het 
 
    | Methode | Nodig |
    |---|---|
-   | `letsencrypt` | Poorten 80 en 443 bereikbaar vanaf internet. `--cert-email` ontvangt meldingen over het verlopen. |
+   | `letsencrypt` | Poort 443 bereikbaar vanaf internet. Let's Encrypt krijgt het adres van `--cert-email`, maar stuurt geen meldingen over het verlopen. |
    | `cloudflare` | `--cf-token`, voor de DNS-01-challenge |
    | `byo` | `--tls-cert` en `--tls-key` voor een PEM-certificaat dat beide domeinen dekt. `--tls-ca` noemt de CA die de gezondheidscontrole gebruikt. |
 

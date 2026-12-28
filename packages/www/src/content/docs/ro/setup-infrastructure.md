@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: ro
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Configurarea traficului public
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Sistem | Adresa IPv4 publică |
 | `--public-ipv6 <ip>` | Sistem | Adresa IPv6 publică |
 | `--base-domain <domain>` | Sistem | Domeniul de bază pentru aplicații |
-| `--cert-email <email>` | Configurație | Contactul pentru notificările despre certificatele TLS |
+| `--cert-email <email>` | Configurație | Adresa pe care Let's Encrypt o primește pentru certificate. Nu trimite anunțuri de expirare |
 | `--cf-dns-token <token>` | Configurație | Token API Cloudflare DNS pentru verificarea certificatului |
 | `--tcp-ports <ports>` | Sistem | Porturi TCP suplimentare de redirecționat, separate prin virgulă (`25,143,993`) |
 | `--udp-ports <ports>` | Sistem | Porturi UDP suplimentare de redirecționat (`53`) |

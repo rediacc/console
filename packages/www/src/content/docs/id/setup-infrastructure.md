@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: id
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Penyiapan Lalu Lintas Publik
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Mesin | Alamat IPv4 publik |
 | `--public-ipv6 <ip>` | Mesin | Alamat IPv6 publik |
 | `--base-domain <domain>` | Mesin | Domain dasar untuk aplikasi |
-| `--cert-email <email>` | Konfigurasi | Kontak untuk pemberitahuan sertifikat TLS |
+| `--cert-email <email>` | Konfigurasi | Alamat yang diterima Let's Encrypt untuk sertifikat. Pemberitahuan kedaluwarsa tidak dikirim |
 | `--cf-dns-token <token>` | Konfigurasi | Token API DNS Cloudflare untuk tantangan sertifikat |
 | `--tcp-ports <ports>` | Mesin | Port TCP tambahan yang diteruskan, dipisahkan koma (`25,143,993`) |
 | `--udp-ports <ports>` | Mesin | Port UDP tambahan yang diteruskan (`53`) |

@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: hu
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Biztonsági mentések megőrzése és tárhelye
@@ -46,16 +46,34 @@ Ha két eltérő irányelvű stratégia fedi le ugyanazt az alkalmazást, egyik 
 
 Az ellenőrzésen átment legújabb pillanatképek szintén védettek, lásd: [Ellenőrzés és javítás](/hu/docs/backup-restore-verify).
 
-Egyetlen pillanatképet az `rdc backup snapshots delete my-app <snapshot-id>` paranccsal törölhet, a csak általa használt adatokat pedig a következő szemétgyűjtés szabadítja fel. Egy fork pillanatképének törlését az alkalmazás neve alatt a parancs elutasítja, ezért a forkot nevezze meg, például `my-app:test`. Ha egy pillanatkép adattára már nem szerepel a konfigurációban, akkor egy ember törli terminálon, az azonosítója begépelésével. Ugyanez érvényes az `rdc backup purge --lineage <id>` parancsra, ha az alkalmazásból már csak forkok maradtak.
+Egyetlen pillanatképet az `rdc backup snapshots delete my-app <snapshot-id>` paranccsal törölhet. A csak általa használt adatok a [törlési késleltetés](#delayed-destruction) után 7 nappal törlődnek. Egy fork pillanatképének törlését az alkalmazás neve alatt a parancs elutasítja, ezért a forkot nevezze meg, például `my-app:test`. Ha egy pillanatkép adattára már nem szerepel a konfigurációban, akkor egy ember törli terminálon, az azonosítója begépelésével.
 
 ## Egy adattár törlése után
 
 | Törölt elem | A felhőben lévő mentései |
 |---------|-------------------|
-| Alkalmazás | Amíg a gépe megtartja a lemezt, legalább 7 napig, úgy maradnak, ahogy vannak. Ezt és a [törlési késleltetést](#delayed-destruction) követően a legújabb pillanatképek 90 napig megmaradnak, utána lejárnak. Az `rdc repo delete my-app --now --purge-backups` esetén a késleltetés leteltekor mind törlődik |
-| Fork | Megmaradnak, és törlésükig beleszámítanak a csomag kvótájába |
+| Alkalmazás, ha egy ember törli, és passkey-vel hagyja jóvá | Úgy maradnak, ahogy vannak, addig, amíg 7 nap el nem telik azután, hogy a gép elengedte a lemezt, vagy a [törlési késleltetés](#delayed-destruction) végéig, ha az későbbi. Ezután minden folyam 3 legújabb pillanatképe 90 napig megmarad, majd lejár |
+| Alkalmazás, ha szkript vagy AI törli, vagy e jóváhagyás nélkül | Megmaradnak, és beleszámítanak a csomag kvótájába, amíg egy ember nem törli őket |
+| Alkalmazás, az `rdc repo delete my-app --now --purge-backups` paranccsal | A késleltetés leteltekor mind törlődik, a forkjaié is. Ezt csak ember teheti meg |
+| Fork | Megmaradnak, és beleszámítanak a csomag kvótájába, amíg egy ember nem törli őket, vagy az alkalmazás megőrzési irányelve el nem távolítja őket |
+
+A gép az alkalmazás lemezét legalább 7 napig megőrzi, a `--now` kapcsolóval viszont egyáltalán nem.
 
 Egy törölt fork pillanatképei az alkalmazásának pillanatképeivel együtt tárolódnak. Ezeket embernek kell egyenként törölnie, a fent leírt módon. Az `rdc backup purge my-app` a törlési késleltetés leteltekor egyszerre törli mindet, az alkalmazás összes mentésével együtt.
+
+### Az alkalmazás már törölve van
+
+A `--now` kapcsolóval végzett törlés után az `rdc backup purge my-app` továbbra is működik. Minden más törlés után az alkalmazás neve már nem szerepel a konfigurációban, ezért a mentéseit az azonosítója alapján lehet törölni:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Vegye ki az azonosítót tartalmazó parancsot a törlés kimenetéből, vagy futtassa az `rdc backup purge my-app` parancsot, amely megadja. Az azonosítókat az `rdc backup usage` is listázza.
+2. Amikor a parancs kéri, gépelje be még egyszer az azonosítót.
+3. Ha a késleltetés letelte előtt vissza szeretné vonni, futtassa ugyanezt a parancsot a `--cancel` kapcsolóval.
+
+Ha az alkalmazás forkjai még szerepelnek a konfigurációban, azok mentései is törlődnek, és ezt csak egy ember teheti meg terminálon. Egy alkalmazás a mentései nélkül is visszahozható az `rdc repo undelete` paranccsal, amíg a gépe megtartja a lemezt.
 
 ## Késleltetett törlés
 

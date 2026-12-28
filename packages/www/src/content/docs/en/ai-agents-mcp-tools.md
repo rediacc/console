@@ -102,7 +102,7 @@ Scans: the tools in `packages/shared/src/mcp/tools.generated.json` a remote MCP 
 | `repo_checkout` | yes | Instantly clone an immutable commit (or branch tip) into a fresh writable working fork and point HEAD at it. |
 | `repo_commit` | no | Freeze a mounted working fork into a new immutable commit (git-like). |
 | `repo_create` | yes | Create a new repository. |
-| `repo_delete` | yes | Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. |
+| `repo_delete` | yes | Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. 'repo undelete' brings the original back with its data. |
 | `repo_deleted_list` | no | List the deleted repositories that machines still keep, with the machine, the name, the GUID, the size and the earliest time at which each one is deleted for good. |
 | `repo_diff` | no | Git-style file-level diff between two forked repositories. |
 | `repo_down` | yes | Stop repository Docker containers (runs Rediaccfile down). |

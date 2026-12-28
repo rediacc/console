@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: pl
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Retencja kopii zapasowych i pamięć masowa
@@ -46,16 +46,34 @@ Gdy dwie strategie z różnymi zasadami obejmują tę samą aplikację, nie są 
 
 Chronione są również najnowsze migawki, które przeszły weryfikację, zobacz [Weryfikacja i naprawa](/pl/docs/backup-restore-verify).
 
-Pojedynczą migawkę usuwa `rdc backup snapshots delete my-app <snapshot-id>`, a dane używane tylko przez nią zwalnia następne odśmiecanie. Usunięcie migawki forka pod nazwą jego aplikacji jest odrzucane, więc podaj nazwę forka, na przykład `my-app:test`. Gdy repozytorium migawki nie ma już w konfiguracji, usuwa ją człowiek przy terminalu, wpisując jej identyfikator. To samo dotyczy `rdc backup purge --lineage <id>`, gdy z aplikacji zostały tylko forki.
+Pojedynczą migawkę usuwa `rdc backup snapshots delete my-app <snapshot-id>`. Dane używane tylko przez nią są usuwane 7 dni po upływie [opóźnienia usuwania](#delayed-destruction). Usunięcie migawki forka pod nazwą jego aplikacji jest odrzucane, więc podaj nazwę forka, na przykład `my-app:test`. Gdy repozytorium migawki nie ma już w konfiguracji, usuwa ją człowiek przy terminalu, wpisując jej identyfikator.
 
 ## Po usunięciu repozytorium
 
 | Usunięto | Jego kopie zapasowe w chmurze |
 |---------|-------------------|
-| Aplikację | Dopóki jej maszyna przechowuje dysk, co najmniej 7 dni, migawki pozostają bez zmian. Po tym czasie i po upływie [opóźnienia usuwania](#delayed-destruction) najnowsze migawki są przechowywane przez 90 dni, a potem wygasają. Z `rdc repo delete my-app --now --purge-backups` wszystkie są usuwane po upływie opóźnienia |
-| Fork | Pozostają i wliczają się do limitu planu, dopóki nie zostaną usunięte |
+| Aplikację, a człowiek zatwierdził to kluczem dostępu | Pozostają bez zmian do 7 dni po tym, jak maszyna przestanie przechowywać dysk, albo do końca [opóźnienia usuwania](#delayed-destruction), jeśli to później. Potem 3 najnowsze z każdego strumienia są przechowywane przez 90 dni, a następnie wygasają |
+| Aplikację, a zrobił to skrypt lub AI, albo bez takiego zatwierdzenia | Pozostają i wliczają się do limitu planu, dopóki nie usunie ich człowiek |
+| Aplikację poleceniem `rdc repo delete my-app --now --purge-backups` | Wszystkie są usuwane po upływie opóźnienia, także kopie jej forków. Może to zrobić tylko człowiek |
+| Fork | Pozostają i wliczają się do limitu planu, dopóki nie usunie ich człowiek albo nie usuną ich zasady retencji aplikacji |
+
+Maszyna przechowuje dysk aplikacji przez co najmniej 7 dni, a z `--now` nie przechowuje go wcale.
 
 Migawki usuniętego forka są przechowywane razem z migawkami jego aplikacji. Człowiek usuwa je pojedynczo, tak jak opisano wyżej. `rdc backup purge my-app` usuwa je wszystkie razem, ze wszystkimi kopiami zapasowymi aplikacji, gdy upłynie opóźnienie usuwania.
+
+### Aplikacja jest już usunięta
+
+Po usunięciu z `--now` polecenie `rdc backup purge my-app` nadal działa. Po każdym innym usunięciu nazwy aplikacji nie ma już w konfiguracji, więc jej kopie zapasowe usuwa się po identyfikatorze:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Weź polecenie z identyfikatorem z tego, co wypisało usuwanie, albo uruchom `rdc backup purge my-app`, które je poda. `rdc backup usage` też wypisuje identyfikatory.
+2. Wpisz identyfikator jeszcze raz, gdy polecenie o to poprosi.
+3. Aby to cofnąć przed upływem opóźnienia, uruchom to samo polecenie z `--cancel`.
+
+Gdy w konfiguracji są jeszcze forki aplikacji, ich kopie zapasowe też są usuwane i może to zrobić tylko człowiek przy terminalu. Aplikację bez kopii zapasowych można jeszcze przywrócić poleceniem `rdc repo undelete`, dopóki jej maszyna przechowuje dysk.
 
 ## Opóźnione usuwanie
 

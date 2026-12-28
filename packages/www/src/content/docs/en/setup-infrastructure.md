@@ -29,7 +29,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Machine | Public IPv4 address |
 | `--public-ipv6 <ip>` | Machine | Public IPv6 address |
 | `--base-domain <domain>` | Machine | Base domain for applications |
-| `--cert-email <email>` | Config | Contact for TLS certificate notices |
+| `--cert-email <email>` | Config | Address that Let's Encrypt gets for the certificates. It sends no expiry notices |
 | `--cf-dns-token <token>` | Config | Cloudflare DNS API token for the certificate challenge |
 | `--tcp-ports <ports>` | Machine | Extra TCP ports to forward, comma-separated (`25,143,993`) |
 | `--udp-ports <ports>` | Machine | Extra UDP ports to forward (`53`) |

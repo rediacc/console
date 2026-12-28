@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: zh-Hant
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # 備份保留期限與儲存空間
@@ -46,16 +46,34 @@ rdc backup retention clear my-app
 
 最新幾份通過檢查的快照也會受到保護，請參閱[驗證與修復](/zh-Hant/docs/backup-restore-verify)。
 
-單一快照可用 `rdc backup snapshots delete my-app <snapshot-id>` 刪除，只有它使用的資料會在下一次垃圾回收時釋放。以應用程式名稱刪除分叉的快照會被拒絕，因此請指定分叉的名稱，例如 `my-app:test`。當快照所屬的儲存庫已不在設定檔中時，須由人在終端機上刪除該快照，並輸入快照 id。只剩下應用程式的分叉時，`rdc backup purge --lineage <id>` 也是如此。
+單一快照可用 `rdc backup snapshots delete my-app <snapshot-id>` 刪除。只有它使用的資料，會在[延遲刪除期間](#delayed-destruction)之後 7 天移除。以應用程式名稱刪除分叉的快照會被拒絕，因此請指定分叉的名稱，例如 `my-app:test`。當快照所屬的儲存庫已不在設定檔中時，須由人在終端機上刪除該快照，並輸入快照 id。
 
 ## 刪除儲存庫之後
 
 | 刪除的對象 | 其雲端備份 |
 |---------|-------------------|
-| 應用程式 | 在其機器保留磁碟期間（至少 7 天），快照維持原狀。之後再經過[延遲刪除期間](#delayed-destruction)後，最新的快照保留 90 天，之後到期。使用 `rdc repo delete my-app --now --purge-backups` 時，所有快照會在該期間結束時刪除 |
-| 分叉 | 備份會保留並計入方案配額，直到被刪除為止 |
+| 應用程式，由人刪除並用通行密鑰核准 | 快照維持原狀，直到機器放掉磁碟後滿 7 天；若[延遲刪除期間](#delayed-destruction)結束得更晚，則維持到該期間結束。之後每個串流只保留最新的 3 個快照 90 天，之後到期 |
+| 應用程式，由指令稿或 AI 刪除，或未經上述核准 | 快照會保留並計入方案配額，直到由人刪除為止 |
+| 應用程式，使用 `rdc repo delete my-app --now --purge-backups` | 延遲刪除期間結束時刪除全部快照，包括其分叉的快照。只有人可以執行此操作 |
+| 分叉 | 快照會保留並計入方案配額，直到由人刪除，或被應用程式的保留政策移除為止 |
+
+機器會保留應用程式的磁碟至少 7 天；使用 `--now` 時則完全不保留。
 
 已刪除分叉的快照與其應用程式的快照存放在一起。須由人依上述方式逐一刪除。`rdc backup purge my-app` 會在延遲刪除期間結束時，一併刪除全部快照，連同該應用程式的所有備份。
+
+### 應用程式已經刪除
+
+使用 `--now` 刪除之後，`rdc backup purge my-app` 仍然可用。以其他任何方式刪除之後，應用程式的名稱已不在設定檔中，因此要依 id 刪除其備份：
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. 從刪除操作的輸出中取得帶有 id 的指令，或執行 `rdc backup purge my-app`，它會告訴您該指令。`rdc backup usage` 也會列出這些 id。
+2. 當指令要求時，再輸入一次 id。
+3. 若要在延遲刪除期間結束前撤回，請加上 `--cancel` 執行同一個指令。
+
+如果設定檔中仍有該應用程式的分叉，它們的備份也會一併刪除，而且只能由人在終端機上執行。即使沒有備份，只要應用程式所在的機器仍保留磁碟，仍可用 `rdc repo undelete` 將應用程式找回。
 
 ## 延遲銷毀
 

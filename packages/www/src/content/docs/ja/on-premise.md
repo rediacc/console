@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: ja
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -37,7 +37,7 @@ Rediaccは、アカウントサーバー、Webポータル、CLIの配布を、�
 
    | 方法 | 必要なもの |
    |---|---|
-   | `letsencrypt` | インターネットから、80番と443番のポートに到達できること。`--cert-email`が、有効期限の通知を受け取ります。 |
+   | `letsencrypt` | インターネットから、443番のポートに到達できること。Let's Encryptは`--cert-email`のアドレスを受け取りますが、有効期限の通知は送りません。 |
    | `cloudflare` | DNS-01チャレンジ用の`--cf-token` |
    | `byo` | 両方のドメインを対象とする、PEM形式の証明書のための`--tls-cert`と`--tls-key`。`--tls-ca`は、ヘルスチェックが使うCAを指定します。 |
 

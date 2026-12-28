@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: pt
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Retenção e Armazenamento de Backups
@@ -46,16 +46,34 @@ Quando duas estratégias com políticas diferentes abrangem a mesma aplicação,
 
 Os snapshots mais recentes que passaram numa verificação também ficam protegidos, consulte [Verificar e reparar](/pt/docs/backup-restore-verify).
 
-Um único snapshot elimina-se com `rdc backup snapshots delete my-app <snapshot-id>`, e os dados que só ele usava são libertados pela recolha de lixo seguinte. Um snapshot de um fork é recusado sob o nome da sua aplicação, por isso indique o fork, como `my-app:test`. Quando o repositório de um snapshot já não está na configuração, é uma pessoa que o elimina num terminal, escrevendo o seu id. O mesmo se aplica a `rdc backup purge --lineage <id>` quando da aplicação só restam forks.
+Um único snapshot elimina-se com `rdc backup snapshots delete my-app <snapshot-id>`. Os dados que só ele usava são removidos 7 dias depois do [atraso das eliminações](#delayed-destruction). Um snapshot de um fork é recusado sob o nome da sua aplicação, por isso indique o fork, como `my-app:test`. Quando o repositório de um snapshot já não está na configuração, é uma pessoa que o elimina num terminal, escrevendo o seu id.
 
 ## Depois de um repositório ser eliminado
 
 | Eliminado | Os seus backups na nuvem |
 |---------|-------------------|
-| Uma aplicação | Enquanto a sua máquina conserva o disco, pelo menos 7 dias, ficam como estão. Depois desse período e do [atraso das eliminações](#delayed-destruction), os snapshots mais recentes são mantidos durante 90 dias e depois expiram. Com `rdc repo delete my-app --now --purge-backups`, são todos eliminados quando o atraso termina |
-| Um fork | Ficam e contam para a quota do plano até serem eliminados |
+| Uma aplicação, por uma pessoa que o aprova com uma chave de acesso | Ficam como estão até 7 dias depois de a máquina deixar de guardar o disco, ou até terminar o [atraso das eliminações](#delayed-destruction), se for mais tarde. Depois, os 3 mais recentes de cada stream são mantidos durante 90 dias e a seguir expiram |
+| Uma aplicação, por um script ou uma IA, ou sem essa aprovação | Ficam e contam para a quota do plano até uma pessoa os eliminar |
+| Uma aplicação, com `rdc repo delete my-app --now --purge-backups` | São todos eliminados quando o atraso termina, também os dos seus forks. Só uma pessoa o pode fazer |
+| Um fork | Ficam e contam para a quota do plano até uma pessoa os eliminar ou a política de retenção da aplicação os remover |
+
+A máquina guarda o disco de uma aplicação pelo menos 7 dias, ou não o guarda de todo com `--now`.
 
 Os snapshots de um fork eliminado são guardados com os da sua aplicação. É uma pessoa que os elimina um a um, como acima. O `rdc backup purge my-app` elimina-os todos em conjunto, com todos os backups da aplicação, quando termina o atraso das eliminações.
+
+### A aplicação já foi eliminada
+
+Depois de uma eliminação com `--now`, o `rdc backup purge my-app` continua a funcionar. Depois de qualquer outra eliminação, o nome da aplicação já não está na configuração, por isso os seus backups eliminam-se pelo id:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Copie o comando com o id do resultado da eliminação, ou execute `rdc backup purge my-app`, que o indica. O `rdc backup usage` também lista os ids.
+2. Escreva o id mais uma vez quando o comando o pedir.
+3. Para anular antes de o atraso terminar, execute o mesmo comando com `--cancel`.
+
+Quando ainda há forks da aplicação na configuração, os backups deles também são eliminados, e só uma pessoa num terminal o pode fazer. Sem os seus backups, uma aplicação ainda pode ser recuperada com `rdc repo undelete` enquanto a sua máquina guardar o disco.
 
 ## Destruição atrasada
 

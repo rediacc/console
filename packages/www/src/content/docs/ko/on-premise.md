@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: ko
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -37,7 +37,7 @@ Rediacc는 고객이 통제하는 인프라에서 계정 서버, 웹 포털, CLI
 
    | 방법 | 필요한 것 |
    |---|---|
-   | `letsencrypt` | 인터넷에서 접근 가능한 80번과 443번 포트. `--cert-email`이 만료 알림을 받습니다. |
+   | `letsencrypt` | 인터넷에서 접근 가능한 443번 포트. Let's Encrypt는 `--cert-email`의 주소를 받지만 만료 알림은 보내지 않습니다. |
    | `cloudflare` | DNS-01 챌린지를 위한 `--cf-token` |
    | `byo` | 두 도메인을 모두 다루는 PEM 인증서를 위한 `--tls-cert`와 `--tls-key`. `--tls-ca`는 상태 점검에 쓰는 CA를 지정합니다. |
 

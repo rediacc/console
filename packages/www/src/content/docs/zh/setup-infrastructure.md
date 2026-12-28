@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: zh
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -31,7 +31,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | 机器 | 公网 IPv4 地址 |
 | `--public-ipv6 <ip>` | 机器 | 公网 IPv6 地址 |
 | `--base-domain <domain>` | 机器 | 应用的基础域名 |
-| `--cert-email <email>` | 配置 | TLS 证书通知的联系人 |
+| `--cert-email <email>` | 配置 | Let's Encrypt 为证书收到的地址。它不发送到期通知 |
 | `--cf-dns-token <token>` | 配置 | 用于证书验证的 Cloudflare DNS API 令牌 |
 | `--tcp-ports <ports>` | 机器 | 要转发的额外 TCP 端口，以逗号分隔（`25,143,993`） |
 | `--udp-ports <ports>` | 机器 | 要转发的额外 UDP 端口（`53`） |

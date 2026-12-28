@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: lt
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Atsarginių kopijų saugojimo trukmė ir vieta
@@ -46,16 +46,34 @@ Kai tą pačią programą apima dvi strategijos su skirtingomis taisyklėmis, ne
 
 Naujausios patikrą išlaikiusios momentinės kopijos taip pat apsaugotos, žr. [Atsarginių kopijų patikra ir taisymas](/lt/docs/backup-restore-verify).
 
-Viena momentinė kopija pašalinama su `rdc backup snapshots delete my-app <snapshot-id>`, o tik jos naudotus duomenis atlaisvina kitas šiukšlių surinkimas. Ištrinti atšakos momentinę kopiją nurodant jos programos pavadinimą neleidžiama, todėl nurodykite atšaką, pavyzdžiui, `my-app:test`. Kai momentinės kopijos saugyklos nebėra konfigūracijoje, tokią momentinę kopiją ištrina žmogus terminale, įvesdamas momentinės kopijos ID. Tas pats galioja ir `rdc backup purge --lineage <id>`, kai lieka tik programos atšakos.
+Viena momentinė kopija pašalinama su `rdc backup snapshots delete my-app <snapshot-id>`. Tik jos naudoti duomenys pašalinami praėjus 7 dienoms po [trynimo atidėjimo](#delayed-destruction). Ištrinti atšakos momentinę kopiją nurodant jos programos pavadinimą neleidžiama, todėl nurodykite atšaką, pavyzdžiui, `my-app:test`. Kai momentinės kopijos saugyklos nebėra konfigūracijoje, tokią momentinę kopiją ištrina žmogus terminale, įvesdamas momentinės kopijos ID.
 
 ## Ištrynus saugyklą
 
 | Kas ištrinta | Jos atsarginės kopijos debesyje |
 |---------|-------------------|
-| Programa | Kol jos įrenginys saugo diską, bent 7 dienas, momentinės kopijos lieka tokios, kokios yra. Po to ir pasibaigus [trynimo atidėjimui](#delayed-destruction), naujausios momentinės kopijos saugomos 90 dienų, tada nustoja galioti. Su `rdc repo delete my-app --now --purge-backups` visos jos ištrinamos, kai atidėjimas baigiasi |
-| Atšaka | Jos lieka ir įskaičiuojamos į plano kvotą, kol ištrinamos |
+| Programa, kurią ištrina žmogus ir patvirtina prieigos raktu | Jos lieka, kokios yra, kol praeis 7 dienos nuo tada, kai įrenginys atlaisvina diską, arba kol baigsis [trynimo atidėjimas](#delayed-destruction), jei tai įvyksta vėliau. Tada tik 3 naujausios kiekvieno srauto kopijos saugomos 90 dienų ir po to nustoja galioti |
+| Programa, kurią ištrina skriptas ar DI arba kuri ištrinama be tokio patvirtinimo | Jos lieka ir įskaičiuojamos į plano kvotą, kol jas ištrina žmogus |
+| Programa, ištrinta su `rdc repo delete my-app --now --purge-backups` | Visos jos ištrinamos, kai atidėjimas baigiasi, taip pat ir jos atšakų kopijos. Tai gali padaryti tik žmogus |
+| Atšaka | Jos lieka ir įskaičiuojamos į plano kvotą, kol jas ištrina žmogus arba pašalina programos saugojimo politika |
+
+Įrenginys saugo programos diską bent 7 dienas, o su `--now` visai nesaugo.
 
 Ištrintos atšakos momentinės kopijos saugomos kartu su jos programos kopijomis. Žmogus jas ištrina po vieną, kaip aprašyta aukščiau. `rdc backup purge my-app` ištrina jas visas kartu su visomis programos atsarginėmis kopijomis, kai baigiasi trynimo atidėjimas.
+
+### Programa jau ištrinta
+
+Ištrynus su `--now`, `rdc backup purge my-app` vis dar veikia. Po bet kokio kito ištrynimo programos pavadinimo konfigūracijoje nebėra, todėl jos atsarginės kopijos ištrinamos pagal jos ID:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Paimkite komandą su ID iš ištrynimo komandos išvesties arba įvykdykite `rdc backup purge my-app`, kuri ją nurodo. `rdc backup usage` taip pat išvardija ID.
+2. Kai komanda paprašys, įveskite ID dar kartą.
+3. Norėdami tai atšaukti, kol atidėjimas nesibaigė, įvykdykite tą pačią komandą su `--cancel`.
+
+Kai programos atšakos dar yra konfigūracijoje, ištrinamos ir jų atsarginės kopijos, o tai gali padaryti tik žmogus terminale. Ir be atsarginių kopijų programą dar galima susigrąžinti su `rdc repo undelete`, kol jos įrenginys saugo diską.
 
 ## Atidėtas naikinimas
 

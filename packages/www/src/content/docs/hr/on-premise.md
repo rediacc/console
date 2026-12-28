@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: hr
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Instalacija na vlastitoj infrastrukturi
@@ -36,7 +36,7 @@ Stroj mora već postojati: poslužitelj u podatkovnom centru ili uređaj na LAN-
 
    | Način | Potrebno |
    |---|---|
-   | `letsencrypt` | Portovi 80 i 443 dostupni s interneta. `--cert-email` prima obavijesti o isteku. |
+   | `letsencrypt` | Port 443 dostupan s interneta. Let's Encrypt dobiva adresu iz `--cert-email`, ali ne šalje obavijesti o isteku. |
    | `cloudflare` | `--cf-token`, za DNS-01 izazov |
    | `byo` | `--tls-cert` i `--tls-key` za PEM certifikat koji pokriva obje domene. `--tls-ca` imenuje CA koji koristi provjera ispravnosti. |
 

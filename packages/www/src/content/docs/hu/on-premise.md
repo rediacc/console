@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: hu
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Helyszíni telepítés
@@ -36,7 +36,7 @@ A gépnek már léteznie kell: kiszolgáló egy adatközpontban vagy eszköz a h
 
    | Módszer | Amire szüksége van |
    |---|---|
-   | `letsencrypt` | A 80-as és 443-as port elérhető az internetről. A lejárati értesítéseket a `--cert-email` cím kapja. |
+   | `letsencrypt` | A 443-as port elérhető az internetről. A Let's Encrypt megkapja a `--cert-email` címét, de lejárati értesítést nem küld. |
    | `cloudflare` | `--cf-token`, a DNS-01 kihíváshoz |
    | `byo` | `--tls-cert` és `--tls-key`, mindkét domaint lefedő PEM-tanúsítvánnyal. A `--tls-ca` az állapotellenőrzés által használt hitelesítésszolgáltatót adja meg. |
 

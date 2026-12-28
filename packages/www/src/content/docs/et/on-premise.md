@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: et
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -37,7 +37,7 @@ Masin peab juba olemas olema: server andmekeskuses või seade kohtvõrgus. Pilve
 
    | Meetod | Vajab |
    |---|---|
-   | `letsencrypt` | Pordid 80 ja 443 internetist kättesaadavad. `--cert-email` saab aegumisteated. |
+   | `letsencrypt` | Port 443 internetist kättesaadav. Let's Encrypt saab aadressi, mis on antud valikuga `--cert-email`, kuid ei saada aegumisteateid. |
    | `cloudflare` | `--cf-token` DNS-01 väljakutse jaoks |
    | `byo` | `--tls-cert` ja `--tls-key` mõlemat domeeni katva PEM-sertifikaadi jaoks. `--tls-ca` nimetab tervisekontrolli kasutatava CA. |
 

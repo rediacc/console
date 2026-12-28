@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: zh-Hant
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # 公開流量設定
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | 機器 | 公開 IPv4 位址 |
 | `--public-ipv6 <ip>` | 機器 | 公開 IPv6 位址 |
 | `--base-domain <domain>` | 機器 | 應用程式的基礎網域 |
-| `--cert-email <email>` | 設定檔 | TLS 憑證通知的聯絡人 |
+| `--cert-email <email>` | 設定檔 | Let's Encrypt 為憑證收到的地址。它不會寄送到期通知 |
 | `--cf-dns-token <token>` | 設定檔 | 用於憑證驗證的 Cloudflare DNS API 權杖 |
 | `--tcp-ports <ports>` | 機器 | 額外轉送的 TCP 連接埠，以逗號分隔（`25,143,993`） |
 | `--udp-ports <ports>` | 機器 | 額外轉送的 UDP 連接埠（`53`） |

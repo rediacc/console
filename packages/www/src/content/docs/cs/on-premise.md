@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: cs
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Instalace on-premise
@@ -36,7 +36,7 @@ Stroj už musí existovat: server v datovém centru nebo zařízení v místní 
 
    | Metoda | Vyžaduje |
    |---|---|
-   | `letsencrypt` | Porty 80 a 443 dostupné z internetu. Na adresu v `--cert-email` chodí upozornění na konec platnosti. |
+   | `letsencrypt` | Port 443 dostupný z internetu. Let's Encrypt dostane adresu z `--cert-email`, ale upozornění na konec platnosti neposílá. |
    | `cloudflare` | `--cf-token` pro ověření DNS-01 |
    | `byo` | `--tls-cert` a `--tls-key` pro certifikát PEM pokrývající obě domény. `--tls-ca` určuje CA použitou při kontrole stavu. |
 

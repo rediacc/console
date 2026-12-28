@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: tr
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -31,7 +31,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Makine | Genel IPv4 adresi |
 | `--public-ipv6 <ip>` | Makine | Genel IPv6 adresi |
 | `--base-domain <domain>` | Makine | Uygulamalar için temel alan adı |
-| `--cert-email <email>` | Yapılandırma | TLS sertifika bildirimleri için iletişim |
+| `--cert-email <email>` | Yapılandırma | Let's Encrypt'in sertifikalar için aldığı adres. Sona erme bildirimi göndermez |
 | `--cf-dns-token <token>` | Yapılandırma | Sertifika sınaması için Cloudflare DNS API token'ı |
 | `--tcp-ports <ports>` | Makine | Yönlendirilecek ek TCP bağlantı noktaları, virgülle ayrılmış (`25,143,993`) |
 | `--udp-ports <ports>` | Makine | Yönlendirilecek ek UDP bağlantı noktaları (`53`) |

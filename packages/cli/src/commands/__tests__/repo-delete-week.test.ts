@@ -133,7 +133,11 @@ vi.mock('../../services/account/subscription-auth.js', () => ({
   getSubscriptionTokenState: () => ({ kind: 'ready' }),
 }));
 vi.mock('../backup-purge-others.js', () => ({ guestsOf: () => [], warnOfGuests: vi.fn() }));
-vi.mock('../repo-delete-backups-left.js', () => ({ sayWhatStays: vi.fn(), sayWhoStays: vi.fn() }));
+vi.mock('../repo-delete-backups-left.js', async (orig) => ({
+  ...(await orig<object>()),
+  sayWhatStays: vi.fn(),
+  sayWhoStays: vi.fn(),
+}));
 vi.mock('../../utils/prompt.js', () => ({
   askConfirm: (question: string) => {
     h.asked.push(question);
@@ -379,6 +383,8 @@ describe('an original is set aside for the week', () => {
     expect(said()).toContain('"when":"2027-01-01T20:15:00Z"');
     expect(said()).toContain('keptRoomSize:{"size":"12.0 GB"}');
     expect(said()).toContain('"from":"2027-01-10","expires":"2027-04-10"');
+    // Its entry is in the archive by now, so its name would not be found.
+    expect(said()).toContain(`"command":"rdc backup purge --lineage ${GUID}"`);
     expect(said()).toContain('keptRoomNow:{"command":"rdc repo delete shop:latest@m1 --now"}');
     expect(said()).not.toContain('delete.completed');
     expect(said()).not.toContain('configRetained');
@@ -425,6 +431,10 @@ describe('an original is set aside for the week', () => {
   it('refuses --purge-backups, also as a dry run, before the machine is asked', async () => {
     await expect(run('--purge-backups', '-y')).rejects.toThrow('purgeNeedsNow');
     await expect(run('--purge-backups', '--dry-run')).rejects.toThrow('purgeNeedsNow');
+    // The one that works after the delete, which moves the entry to the archive.
+    await expect(run('--purge-backups', '-y')).rejects.toThrow(
+      `rdc backup purge --lineage ${GUID}`
+    );
     expect(h.calls).toEqual([]);
   });
 });

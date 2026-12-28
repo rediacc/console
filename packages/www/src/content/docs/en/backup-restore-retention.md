@@ -11,7 +11,16 @@ language: en
 proofs:
   - id: after-delete
     ref: packages/cli/src/commands/repo-delete-backups-left.ts#sayWhatStays
-    hash: 1c8bd9b3b4f4
+    hash: c1d4c4e906f1
+  - id: kept-newest
+    ref: private/account/src/services/backup-gc.service.ts#BACKUP_ORPHAN_KEEP_LAST
+    hash: 2bc724d75215
+  - id: kept-margin
+    ref: private/account/src/services/backup-gc.service.ts#BACKUP_KEPT_DISK_MARGIN_DAYS
+    hash: ede054a54da1
+  - id: purge-by-id
+    ref: packages/cli/src/commands/backup-purge.ts#deletedApp
+    hash: 5c5d7bdddd93
 ---
 
 # Backup Retention and Storage
@@ -48,18 +57,38 @@ When two strategies with different policies cover the same app, neither is sent,
 
 The newest snapshots that passed a check are also protected, see [Verify and repair](/en/docs/backup-restore-verify).
 
-A single snapshot goes with `rdc backup snapshots delete my-app <snapshot-id>`, and data only it used is freed by the next garbage collection. A snapshot of a fork is refused under the name of its app, so name the fork, as `my-app:test`. When the repository of a snapshot is not in the config any more, a person deletes it at a terminal and types its id. The same goes for `rdc backup purge --lineage <id>` when only forks of the app are left.
+A single snapshot goes with `rdc backup snapshots delete my-app <snapshot-id>`. Data that only it used is removed 7 days after the [delay for deletions](#delayed-destruction). A snapshot of a fork is refused under the name of its app, so name the fork, as `my-app:test`. When the repository of a snapshot is not in the config any more, a person deletes it at a terminal and types its id.
 
 ## After a repository is deleted
 
-<!-- proof: after-delete -->
+<!-- proof: after-delete, kept-newest, kept-margin -->
 
 | Deleted | Its cloud backups |
 |---------|-------------------|
-| An app | While its machine keeps the disk, at least 7 days, they stay as they are. After that and the [delay for deletions](#delayed-destruction), the newest snapshots are kept for 90 days, then they expire. With `rdc repo delete my-app --now --purge-backups`, all of them are deleted when the delay ends |
-| A fork | They stay and count against the plan quota until they are deleted |
+| An app, by a person who approves it with a passkey | They stay as they are until 7 days after the machine lets the disk go, or until the [delay for deletions](#delayed-destruction) ends if that is later. Then the newest 3 of each stream are kept for 90 days, and then they expire |
+| An app, by a script or an AI, or without that approval | They stay, and count against the plan quota, until a person deletes them |
+| An app, with `rdc repo delete my-app --now --purge-backups` | All of them are deleted when the delay ends, those of its forks too. Only a person can do this |
+| A fork | They stay, and count against the plan quota, until a person deletes them or the retention policy of the app removes them |
+
+The machine keeps the disk of an app for at least 7 days, or not at all with `--now`.
 
 The snapshots of a deleted fork are stored with those of its app. A person deletes them one by one, as above. `rdc backup purge my-app` deletes all of them together, with every backup of the app, when the delay for deletions ends.
+
+### The app is already deleted
+
+<!-- proof: purge-by-id -->
+
+After a delete with `--now`, `rdc backup purge my-app` still works. After any other delete the name of the app is not in the config any more, so its backups are deleted by its id:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Take the command with the id from the output of the delete, or run `rdc backup purge my-app`, which names it. `rdc backup usage` lists the ids too.
+2. Type the id once more when the command asks.
+3. To take it back before the delay ends, run the same command with `--cancel`.
+
+When forks of the app are still in the config, their backups go along, and only a person at a terminal can do it. Without its backups, an app can still be brought back with `rdc repo undelete` while its machine keeps the disk.
 
 ## Delayed destruction
 

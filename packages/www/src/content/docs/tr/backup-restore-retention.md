@@ -8,8 +8,8 @@ tags:
 subcategory: data-protection
 order: 7.4
 language: tr
-sourceHash: "c50ad125a89c5353"
-sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
+sourceHash: "9a7cb6113e10dbe7"
+sourceCommit: "2b7e2262646f40d6290054e42390a0b76cbdde64"
 ---
 
 # Yedek Saklama ve Depolama
@@ -46,16 +46,34 @@ Farklı politikalara sahip iki strateji aynı uygulamayı kapsadığında iki po
 
 Bir denetimi geçen en yeni anlık görüntüler de korunur, bkz. [Doğrulama ve onarım](/tr/docs/backup-restore-verify).
 
-Tek bir anlık görüntü `rdc backup snapshots delete my-app <snapshot-id>` ile silinir ve yalnızca onun kullandığı veriler bir sonraki çöp toplamayla serbest bırakılır. Bir fork'un anlık görüntüsünü uygulamasının adıyla silme isteği reddedilir; bu yüzden fork'u `my-app:test` olarak adlandırın. Bir anlık görüntünün deposu artık yapılandırmada yoksa, onu bir insan terminalde kimliğini yazarak siler. Uygulamadan yalnızca fork'lar kaldığında `rdc backup purge --lineage <id>` için de aynısı geçerlidir.
+Tek bir anlık görüntü `rdc backup snapshots delete my-app <snapshot-id>` ile silinir. Yalnızca onun kullandığı veriler, [silme gecikmesinden](#delayed-destruction) 7 gün sonra kaldırılır. Bir fork'un anlık görüntüsünü uygulamasının adıyla silme isteği reddedilir; bu yüzden fork'u `my-app:test` olarak adlandırın. Bir anlık görüntünün deposu artık yapılandırmada yoksa, onu bir insan terminalde kimliğini yazarak siler.
 
 ## Bir depo silindikten sonra
 
 | Silinen | Bulut yedekleri |
 |---------|-------------------|
-| Bir uygulama | Makinesi diski sakladığı sürece, yani en az 7 gün, oldukları gibi kalırlar. Bunun ve [silme gecikmesinin](#delayed-destruction) ardından en yeni anlık görüntüler 90 gün saklanır, ardından süreleri dolar. `rdc repo delete my-app --now --purge-backups` kullanılırsa, gecikme sona erdiğinde tümü silinir |
-| Bir fork | Silinene kadar kalır ve plan kotasına sayılır |
+| Bir uygulama, silmeyi geçiş anahtarıyla onaylayan bir kişi tarafından | Makine diski bıraktıktan 7 gün sonrasına kadar ya da [silme gecikmesi](#delayed-destruction) daha geç bitiyorsa o bitene kadar oldukları gibi kalırlar. Sonra her akışın yalnızca en yeni 3 anlık görüntüsü 90 gün saklanır, ardından bunların süresi dolar |
+| Bir uygulama, bir betik veya yapay zekâ tarafından ya da bu onay olmadan | Kalırlar ve bir kişi onları silene kadar plan kotasına sayılırlar |
+| Bir uygulama, `rdc repo delete my-app --now --purge-backups` ile | Gecikme sona erdiğinde, fork'larınınkiler de dahil tümü silinir. Bunu yalnızca bir kişi yapabilir |
+| Bir fork | Bir kişi onları silene ya da uygulamanın saklama politikası kaldırana kadar kalırlar ve plan kotasına sayılırlar |
+
+Makine bir uygulamanın diskini en az 7 gün saklar; `--now` kullanılırsa hiç saklamaz.
 
 Silinen bir fork'un anlık görüntüleri, uygulamasınınkilerle birlikte saklanır. Bunları yukarıdaki gibi bir kişi tek tek siler. `rdc backup purge my-app`, silme gecikmesi sona erdiğinde, uygulamanın tüm yedekleriyle birlikte hepsini topluca siler.
+
+### Uygulama zaten silinmişse
+
+`--now` ile silmeden sonra `rdc backup purge my-app` hâlâ çalışır. Başka herhangi bir silmeden sonra uygulamanın adı artık yapılandırmada yoktur; bu yüzden yedekleri kimliğiyle silinir:
+
+```bash
+rdc backup purge --lineage <id>
+```
+
+1. Kimliği içeren komutu silme işleminin çıktısından alın ya da komutu size söyleyen `rdc backup purge my-app` komutunu çalıştırın. `rdc backup usage` da kimlikleri listeler.
+2. Komut istediğinde kimliği bir kez daha yazın.
+3. Gecikme bitmeden geri almak için aynı komutu `--cancel` ile çalıştırın.
+
+Uygulamanın fork'ları hâlâ yapılandırmadaysa onların yedekleri de birlikte silinir ve bunu yalnızca terminaldeki bir kişi yapabilir. Yedekleri olmasa da bir uygulama, makinesi diski sakladığı sürece `rdc repo undelete` ile geri getirilebilir.
 
 ## Geciktirilmiş yok etme
 

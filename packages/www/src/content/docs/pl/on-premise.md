@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: pl
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Instalacja on-premise
@@ -36,7 +36,7 @@ Maszyna musi już istnieć: serwer w centrum danych albo urządzenie w sieci LAN
 
    | Metoda | Wymaga |
    |---|---|
-   | `letsencrypt` | Portów 80 i 443 dostępnych z internetu. `--cert-email` otrzymuje powiadomienia o wygaśnięciu. |
+   | `letsencrypt` | Portu 443 dostępnego z internetu. Let's Encrypt otrzymuje adres z `--cert-email`, ale nie wysyła powiadomień o wygaśnięciu. |
    | `cloudflare` | `--cf-token`, dla weryfikacji DNS-01 |
    | `byo` | `--tls-cert` i `--tls-key` dla certyfikatu PEM obejmującego obie domeny. `--tls-ca` wskazuje urząd certyfikacji używany przy kontroli stanu. |
 

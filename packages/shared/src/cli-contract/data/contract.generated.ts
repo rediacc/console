@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'ed60835359e9af31';
+export const CLI_CONTRACT_VERSION = 'c4e94c61a9de4a87';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "ed60835359e9af31",
+  "version": "c4e94c61a9de4a87",
   "languages": [
     "en"
   ],
@@ -1348,7 +1348,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "INFRASTRUCTURE",
       "plane": "other",
       "descriptionKey": "commands.backup.purge.description",
-      "label": "Delete every stored backup snapshot of a repository from the backup store, after the account's delay for deletions (7 days by default). The repository itself is kept.",
+      "label": "Delete every stored backup snapshot of a repository and of its forks from the backup store, after the account's delay for deletions (7 days by default). Until then --cancel takes it back. The repository itself is kept. For a repository that was deleted, name the id with --lineage.",
       "summaryKey": "commands.backup.purge.descriptionShort",
       "summary": "Delete every stored backup snapshot of a repository",
       "severity": "destructive",
@@ -16282,7 +16282,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.delete.description",
-      "label": "Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. Then its containers, volumes and image on the machine are destroyed. A fork's config entry moves to deletedRepositories, which frees the name; 'repo admin archive restore' brings back that entry, which a restore from a backup needs, but not the deleted data. A grand repo's entry, or one pushed to other machines, is kept unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
+      "label": "Delete a repository: an original is kept for at least seven days and can be brought back; a copy goes at once. 'repo undelete' brings the original back with its data. After the seven days its containers, volumes and image on the machine are destroyed. A copy goes at once and cannot come back. Cloud backups are not deleted with it. Those of an original stay as they are for that time and expire later if a person approves that now; otherwise they stay until a person deletes them with 'backup purge'. Those of a fork stay stored with its app. The config entry moves to the archive (deletedRepositories), which frees the name and keeps the disk key that a restore from a backup needs. The entry of an original that a person deletes at once stays in the config, and so does the one of a fork that was pushed to other machines, unless --archive-config is passed. Takes a positional <ref>; a bare name resolves to the grand line and is refused when several repos share the base name, so pass name:tag to target a fork.",
       "summaryKey": "commands.repo.delete.descriptionShort",
       "summary": "Delete a repository; an original is kept for at least seven days",
       "severity": "destructive",
@@ -16311,7 +16311,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.delete.purgeBackupsOption",
-          "label": "Also delete the repository's cloud backups after the account's delay for deletions (7 days by default), instead of letting them expire"
+          "label": "With --now: also delete the repository's cloud backups, those of its forks too, after the account's delay for deletions (7 days by default), instead of letting them expire. A person only, and not for a fork"
         },
         {
           "flags": "--now",

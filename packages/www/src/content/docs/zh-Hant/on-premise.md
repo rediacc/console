@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: zh-Hant
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # 地端部署安裝
@@ -36,7 +36,7 @@ Rediacc 可以在客戶掌控的基礎架構上執行帳戶伺服器、入口網
 
    | 方式 | 需要 |
    |---|---|
-   | `letsencrypt` | 網際網路可連到 80 與 443 連接埠。`--cert-email` 用於接收到期通知。 |
+   | `letsencrypt` | 網際網路可連到 443 連接埠。Let's Encrypt 會收到 `--cert-email` 中的地址，但不會寄送到期通知。 |
    | `cloudflare` | `--cf-token`，用於 DNS-01 驗證 |
    | `byo` | `--tls-cert` 與 `--tls-key`，提供涵蓋兩個網域的 PEM 憑證。`--tls-ca` 指定健康檢查使用的 CA。 |
 

@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: fi
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # On-premise-asennus
@@ -36,7 +36,7 @@ Koneen täytyy olla jo olemassa: palvelin konesalissa tai laite lähiverkossa. P
 
    | Menetelmä | Vaatimukset |
    |---|---|
-   | `letsencrypt` | Portit 80 ja 443 tavoitettavissa internetistä. `--cert-email` saa ilmoitukset vanhenemisesta. |
+   | `letsencrypt` | Portti 443 tavoitettavissa internetistä. Let's Encrypt saa osoitteen, joka annetaan valitsimella `--cert-email`, mutta ei lähetä ilmoituksia vanhenemisesta. |
    | `cloudflare` | `--cf-token` DNS-01-haastetta varten |
    | `byo` | `--tls-cert` ja `--tls-key` PEM-varmenteelle, joka kattaa molemmat verkkotunnukset. `--tls-ca` nimeää kuntotarkistuksen käyttämän CA:n. |
 

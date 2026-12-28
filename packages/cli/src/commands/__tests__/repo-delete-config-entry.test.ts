@@ -198,9 +198,17 @@ describe('repo delete settles the cloud backups (F8)', () => {
       account('g1', 'f1', 'b1');
       await settleCloudBackups('lva', grand, false);
       expect(joined()).toContain('backupsOrphaned');
+      expect(joined()).toContain('"command":"rdc backup purge lva"');
       expect(warns.join()).toMatch(
         /stay, and count .*: lva:m1 \(1\), back \(1\)\. .*: rdc backup purge lva$/
       );
+    });
+
+    it('the app whose entry is in the archive already: the command by the id', async () => {
+      repos.list = [];
+      account('g1');
+      await settleCloudBackups('lva', grand, false);
+      expect(joined()).toContain('"command":"rdc backup purge --lineage g1"');
     });
 
     it('the app alone: nothing more is said', async () => {

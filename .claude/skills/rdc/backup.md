@@ -82,7 +82,7 @@ rdc backup retention clear <repo-ref>                          # keep every snap
 rdc backup retention clear <repo-ref> --stream <id>               # keep every snapshot of one stream
 rdc backup snapshots delete <repo-ref> <snapshot-id>              # data only that snapshot used is freed by the next GC
 ```
-`retention set` replaces every knob rather than merging, so pass the whole policy. `retention set`, `retention clear` and `snapshots delete` are excluded from the MCP tools. `rdc repo delete <ref> --purge-backups` also deletes the repository's cloud backups at once instead of letting them expire.
+`retention set` replaces every knob rather than merging, so pass the whole policy. `retention set`, `retention clear` and `snapshots delete` are excluded from the MCP tools. `rdc repo delete <ref> --now --purge-backups` also deletes the repository's cloud backups, after the account's delay for deletions; a person only, never for a fork.
 
 ### Deploy backup schedule to machine (systemd timer)
 ```bash

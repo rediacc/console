@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: da
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # On-premise-installation
@@ -36,7 +36,7 @@ Maskinen skal findes i forvejen: en server i et datacenter eller en enhed på de
 
    | Metode | Kræver |
    |---|---|
-   | `letsencrypt` | Port 80 og 443, der kan nås fra internettet. `--cert-email` modtager meddelelser om udløb. |
+   | `letsencrypt` | Port 443, der kan nås fra internettet. Let's Encrypt får adressen i `--cert-email`, men sender ingen meddelelser om udløb. |
    | `cloudflare` | `--cf-token` til DNS-01-challengen |
    | `byo` | `--tls-cert` og `--tls-key` til et PEM-certifikat, der dækker begge domæner. `--tls-ca` angiver den CA, som sundhedstjekket bruger. |
 

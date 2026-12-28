@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: ro
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 ---
 
 # Instalare on-premise
@@ -36,7 +36,7 @@ Sistemul trebuie să existe deja: un server într-un centru de date sau un dispo
 
    | Metodă | Necesită |
    |---|---|
-   | `letsencrypt` | Porturile 80 și 443 accesibile de pe internet. `--cert-email` primește anunțurile de expirare. |
+   | `letsencrypt` | Portul 443 accesibil de pe internet. Let's Encrypt primește adresa din `--cert-email`, dar nu trimite anunțuri de expirare. |
    | `cloudflare` | `--cf-token`, pentru verificarea DNS-01 |
    | `byo` | `--tls-cert` și `--tls-key` pentru un certificat PEM care acoperă ambele domenii. `--tls-ca` numește CA folosită de verificarea de stare. |
 

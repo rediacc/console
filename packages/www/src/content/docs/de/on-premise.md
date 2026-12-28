@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 5
 language: de
-sourceHash: "c44159d67df3648e"
+sourceHash: "1dd0a3795414c4d9"
 sourceCommit: "079f0b93db1aa6c2dc92e6057931bdde7660b1c4"
 ---
 
@@ -37,7 +37,7 @@ Die Maschine muss bereits existieren: ein Server in einem Rechenzentrum oder ein
 
    | Methode | Braucht |
    |---|---|
-   | `letsencrypt` | Ports 80 und 443 aus dem Internet erreichbar. `--cert-email` erhält Ablaufbenachrichtigungen. |
+   | `letsencrypt` | Port 443 aus dem Internet erreichbar. Let's Encrypt erhält die Adresse aus `--cert-email`, verschickt aber keine Ablaufbenachrichtigungen. |
    | `cloudflare` | `--cf-token`, für die DNS-01-Challenge |
    | `byo` | `--tls-cert` und `--tls-key` für ein PEM-Zertifikat, das beide Domains abdeckt. `--tls-ca` nennt die CA, die die Zustandsprüfung nutzt. |
 

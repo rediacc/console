@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: hu
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Nyilvános forgalom beállítása
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Gép | Nyilvános IPv4-cím |
 | `--public-ipv6 <ip>` | Gép | Nyilvános IPv6-cím |
 | `--base-domain <domain>` | Gép | Az alkalmazások alapdomainje |
-| `--cert-email <email>` | Konfiguráció | Kapcsolattartó a TLS-tanúsítványokkal kapcsolatos értesítésekhez |
+| `--cert-email <email>` | Konfiguráció | Az a cím, amelyet a Let's Encrypt a tanúsítványokhoz megkap. Lejárati értesítést nem küld |
 | `--cf-dns-token <token>` | Konfiguráció | Cloudflare DNS API-token a tanúsítvány kiállításához szükséges ellenőrzéshez |
 | `--tcp-ports <ports>` | Gép | További továbbítandó TCP-portok, vesszővel elválasztva (`25,143,993`) |
 | `--udp-ports <ports>` | Gép | További továbbítandó UDP-portok (`53`) |

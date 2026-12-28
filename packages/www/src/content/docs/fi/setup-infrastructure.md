@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: fi
-sourceHash: "7716071c86ec060a"
+sourceHash: "632be752dfb9661a"
 ---
 
 # Julkisen liikenteen määritys
@@ -30,7 +30,7 @@ printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
 | `--public-ipv4 <ip>` | Kone | Julkinen IPv4-osoite |
 | `--public-ipv6 <ip>` | Kone | Julkinen IPv6-osoite |
 | `--base-domain <domain>` | Kone | Sovellusten perusverkkotunnus |
-| `--cert-email <email>` | Konfiguraatio | TLS-varmenteita koskevien ilmoitusten yhteysosoite |
+| `--cert-email <email>` | Konfiguraatio | Osoite, jonka Let's Encrypt saa varmenteita varten. Se ei lähetä ilmoituksia vanhenemisesta |
 | `--cf-dns-token <token>` | Konfiguraatio | Cloudflaren DNS-API-tunnus varmenteen haastetta varten |
 | `--tcp-ports <ports>` | Kone | Lisäksi välitettävät TCP-portit, pilkuilla erotettuina (`25,143,993`) |
 | `--udp-ports <ports>` | Kone | Lisäksi välitettävät UDP-portit (`53`) |
