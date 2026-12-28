@@ -405,9 +405,10 @@ export function registerAiRoutes(
     const { built, session, body, record } = turn;
     const { model, profile } = built;
     const maxOutputTokens = profile.maxOutputTokens ?? ai.chat?.maxOutputTokens;
-    // Before the model runs, so a page that reloads mid-turn finds the question stored.
-    if (!io.continuation) await record.opening();
-    warnUnrecorded(turn, io.emit);
+    // Sent before the model is asked, so a page that reloads mid-turn finds the question; the answer does not wait for it.
+    const opened = (io.continuation ? Promise.resolve() : record.opening()).then(() =>
+      warnUnrecorded(turn, io.emit)
+    );
     const reply = replyFold(body.conversationId);
     const messages = messagesOf(body, session.redactor);
     if (io.continuation) messages.push({ role: 'user', content: io.continuation });
@@ -525,6 +526,8 @@ export function registerAiRoutes(
     });
     // Fire and forget: the usage report never holds the turn.
     ai.chat?.recording?.transcripts.usage(session.handle.principal, usage.report());
+    // The reply hangs on the question, so it is stored after it.
+    await opened;
     await record.reply(reply.text(), profile.model, reply.extras());
     warnUnrecorded(turn, io.emit);
   }

@@ -2661,6 +2661,34 @@ describe('the approval token, end to end', () => {
     return post(hono, AI_ROUTES.approval, answer(held, remember === undefined ? {} : { remember }));
   }
 
+  it('asks the model while the question is still being stored, and stores the answer after it', async () => {
+    const { rows, recording } = accountStore();
+    const order: string[] = [];
+    let store: () => void = () => undefined;
+    const isStored = new Promise<void>((resolve) => {
+      store = resolve;
+    });
+    const { transcripts } = recording;
+    const opening = transcripts.opening.bind(transcripts);
+    vi.spyOn(transcripts, 'opening').mockImplementation(async (turn) => {
+      await isStored;
+      order.push('question stored');
+      await opening(turn);
+    });
+    vi.spyOn(transcripts, 'reporting').mockReturnValue(transcripts);
+    const model = new MockLanguageModelV4({
+      doStream: () => {
+        order.push('model asked');
+        store();
+        return Promise.resolve(textStep('Hello.'));
+      },
+    });
+    const { hono } = flow(OPEN, { chat: { recording, createModel: () => model } });
+    await turnEvents(hono);
+    expect(order).toEqual(['model asked', 'question stored']);
+    expect((rows.get(CHAT.conversationId) ?? []).map((m) => m.seq)).toEqual([0, 1]);
+  });
+
   it('approves a held call from the page: the turn recorded the conversation the account looks up', async () => {
     const { rows, recording } = accountStore();
     const { hono, started } = flow(OPEN, { chat: { recording } });
