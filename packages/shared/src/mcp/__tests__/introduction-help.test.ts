@@ -150,6 +150,18 @@ describe('the words of a tool as a client gets them', () => {
     }
   });
 
+  it('say of each tool that destroys an app or a machine to wait for a backup asked for before it', () => {
+    const waits = listMcpTools()
+      .filter(({ name, description }) =>
+        wireDescription(name, description).includes('only after its result says')
+      )
+      .map(({ name }) => name);
+    expect(waits.sort((a, b) => a.localeCompare(b))).toEqual([
+      'machine_deprovision',
+      'repo_delete',
+    ]);
+  });
+
   it('are shorter by the texts that repeat, so a changed source text shows here', () => {
     const fields = listMcpTools().flatMap(({ inputSchema }) =>
       Object.values((inputSchema.properties ?? {}) as Record<string, { description?: string }>)
