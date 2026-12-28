@@ -139,8 +139,7 @@ interface Way {
 const commandOf = ({ parent, tag, to, up }: Pick<Way, 'parent' | 'tag' | 'to' | 'up'>): string =>
   `rdc repo fork ${parent} --tag ${tag} --to ${to}${up ? ' --up' : ''}`;
 
-const say = (key: string, vars: Record<string, string>): void =>
-  outputService.info(t(`commands.repo.fork.${key}`, vars));
+const say = (key: string, vars: Record<string, string>): void => outputService.info(t(key, vars));
 
 const sayRepeat = (way: Way): void =>
   outputService.warn(t('commands.repo.fork.elsewhereRepeat', { command: commandOf(way) }));
@@ -183,7 +182,7 @@ async function attached(options: ExecuteOptions): Promise<ExecuteResult> {
 /** Make the temporary fork beside its parent. A record that this run wrote goes again when the machine certainly has no copy. */
 async function makeCopy(way: Way, parentKey: string, isNew: boolean): Promise<void> {
   const { name, guid, from, datastore, debug } = way;
-  say('elsewhereMaking', { machine: from });
+  say('commands.repo.fork.elsewhereMaking', { machine: from });
   try {
     await assertTargetTakesRepo(way.to, guid);
     const record = await configService.getRepository(name);
@@ -233,7 +232,7 @@ async function onFreeNumber(
 /** Send it. This is the long part, so it is the job that `--background` hands back, and the rest is on its ticket. */
 async function send(way: Way, config: RepositoryConfig): Promise<void> {
   const { name, guid, from, to, datastore, debug } = way;
-  say('elsewhereSending', { machine: to });
+  say('commands.repo.fork.elsewhereSending', { machine: to });
   const { params } = buildPushParams(name, guid, 'machine', to, {});
   attachSeedLineage(params, {
     parentGuid: config.repositoryGuid,
@@ -270,7 +269,7 @@ async function send(way: Way, config: RepositoryConfig): Promise<void> {
 /** The key, the license and the settings of a fork, before its first start: the machine has to know that it is one. */
 async function prepare(way: Way, isHere: boolean): Promise<void> {
   const { name, guid, from, to, datastore, person, debug } = way;
-  say('elsewherePreparing', { machine: to });
+  say('commands.repo.fork.elsewherePreparing', { machine: to });
   await deployRepoKeyIfNeeded(name, to);
   await ensureTargetRepoLicense(name, to);
   // Once the temporary fork is gone, an earlier run has handed them over.
@@ -286,7 +285,7 @@ async function prepare(way: Way, isHere: boolean): Promise<void> {
  */
 async function removeTemporary(way: Way): Promise<void> {
   const { name, from, datastore, debug } = way;
-  say('elsewhereRemoving', { machine: from });
+  say('commands.repo.fork.elsewhereRemoving', { machine: from });
   const isGone = await attached({
     functionName: 'repository_delete',
     machineName: from,
@@ -304,7 +303,7 @@ async function removeTemporary(way: Way): Promise<void> {
 
 async function start(way: Way): Promise<void> {
   const { name, to, detach, debug } = way;
-  say('elsewhereStarting', { machine: to });
+  say('commands.repo.fork.elsewhereStarting', { machine: to });
   const grand = (await configService.getRepository(name))?.grandGuid;
   const up = () =>
     attached({
@@ -320,7 +319,10 @@ async function start(way: Way): Promise<void> {
 /** The end of the command: where the copy is, and its address or why it has none. */
 async function sayWhere(way: Way, isStarted: boolean): Promise<void> {
   const { name, guid, parent, to, format } = way;
-  say(isStarted ? 'elsewhereStarted' : 'elsewhereStopped', { name, machine: to });
+  say(isStarted ? 'commands.repo.fork.elsewhereStarted' : 'commands.repo.fork.elsewhereStopped', {
+    name,
+    machine: to,
+  });
   const addresses = isStarted ? await postRepoUpTasks(name, to) : [];
   const reason = await noDomain(way);
   if (reason !== undefined) outputService.warn(reason);
@@ -412,7 +414,7 @@ export async function forkElsewhere(parent: string, options: ForkElsewhereOption
   const [there, here] = [await appsOn(to), await appsOn(from, datastore)];
 
   const shown = repoDisplayKey(parent);
-  say('elsewhereData', { name, parent: shown, machine: to });
+  say('commands.repo.fork.elsewhereData', { name, parent: shown, machine: to });
   const reason = await noDomain({ name, to });
   if (reason !== undefined) outputService.warn(reason);
 
