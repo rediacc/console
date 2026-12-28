@@ -60,6 +60,7 @@ import { filledCommandOf } from './ai-chat-resume.js';
 import { chatRedactorOf, NO_GRANT_OVERRIDES } from './ai-chat-tools.js';
 import type { AiFormAnswers } from './ai-form-answers.js';
 import { heardFormOf, isEmpty, kept } from './ai-form-heard.js';
+import { registerListRoute } from './ai-list-route.js';
 import type { SessionRedactor } from './ai-redactor.js';
 import { AI_FIELD_NOT_ATTESTED } from './ai-request-schemas.js';
 import type { AiRouteDeps, ApprovalRequest } from './ai-route-types.js';
@@ -591,6 +592,8 @@ export function registerFormRoute(app: Hono, ctx: FormRouteContext): void {
       return refuse(c, error);
     }
   });
+
+  registerListRoute(app, ctx);
 
   app.post(AI_FORM_ROUTES.form, async (c) => {
     try {

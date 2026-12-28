@@ -41,3 +41,19 @@ export const AiChangeListSchema = z.strictObject({
 type AiChangeList = z.infer<typeof AiChangeListSchema>;
 
 export type { AiChangeList };
+
+/** The most lines of a list that a person made. */
+export const AI_TYPED_LIST_MAX = 12;
+
+/** What the check of a list without an assistant answers: a list with problems or something blocked cannot be started. */
+export const AiListCheckSchema = z.strictObject({
+  /** A line that is no command that runs here, or that names nothing of the config. */
+  problems: z
+    .array(z.strictObject({ command: commandIndex, text: z.string().max(4000) }))
+    .max(AI_TYPED_LIST_MAX),
+  list: AiChangeListSchema,
+});
+
+type AiListCheck = z.infer<typeof AiListCheckSchema>;
+
+export type { AiListCheck };

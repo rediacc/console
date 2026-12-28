@@ -12,7 +12,7 @@ import { type AskFormInput, AskFormInputSchema } from '@rediacc/shared/ai/form';
 import { isPreviewRun } from '@rediacc/shared/auth';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
-import { machineOfPlacement, type RdcConfig } from '@rediacc/shared/config-schema';
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import { type ToolSet, tool } from 'ai';
@@ -21,7 +21,8 @@ import { ACCOUNT_ASKS_PASSKEY } from '../../config/command-safety.js';
 import { approvalCardOf } from './approval-card.js';
 import { type AiFormToolContext, checkAskForm, FORM_SHOWN } from './form-tool.js';
 import { changesState } from './guards/ledger.js';
-import { appOf, configAfter, forkNameOf } from './planned-config.js';
+import { domainNote, nameProblem } from './list-findings.js';
+import { appOf, configAfter } from './planned-config.js';
 import { checkedCommandOf } from './tools/request.js';
 
 export const CHANGE_LIST_TOOL = AI_CHANGE_LIST_TOOL;
@@ -102,80 +103,43 @@ function ownCardProblem(ctx: AiFormToolContext, command: AiApprovalCommand): str
 
 const POLICY = / is refused by policy: (.*)$/s;
 
-const homeOf = ({ resources }: RdcConfig, app: ReturnType<typeof appOf>): string | undefined =>
-  (app && machineOfPlacement(app.record.placement, resources?.datastores ?? {}).machine) ??
-  undefined;
-
-const taken = (command: number, name: string, machine: string | undefined): Blocked => ({
-  ...{ command, kind: 'taken' as const, name },
-  ...(machine === undefined ? {} : { machine }),
-});
-
-/** A fork whose name is in use, or one for the machine where its app is already. */
-function forkProblem(config: RdcConfig, command: AiApprovalCommand, index: number): Blocked | null {
-  const { ref } = command.positionals;
-  const { to } = command.params;
-  const source = appOf(config, ref);
-  if (typeof to === 'string' && source && homeOf(config, source) === to) {
-    return { command: index, kind: 'here', name: String(ref), machine: to };
-  }
-  const made = forkNameOf(command);
-  const other = made && appOf(config, `${made.family}:${made.tag}`);
-  return other ? taken(index, `${made.family}:${made.tag}`, homeOf(config, other)) : null;
+/**
+ * The checks of a form on step `index`, among all steps of its list, since some rules look at what comes before or after:
+ * what the model has to write better, and what a rule forbids.
+ */
+async function formProblems(ctx: AiFormToolContext, form: AskFormInput, index: number) {
+  const own = (await checkAskForm(ctx, form)).filter((one) => stepOf(one) === index);
+  const reasons = own.map((one) => ({ one, reason: POLICY.exec(one)?.[1] }));
+  return {
+    fix: reasons
+      .filter(({ reason }) => reason === undefined)
+      .map(({ one }) => OF_COMMAND.exec(one)?.[2] ?? one),
+    blocked: reasons.flatMap(({ reason }): Blocked[] =>
+      reason === undefined ? [] : [{ command: index, kind: 'policy', text: reason.slice(0, 600) }]
+    ),
+  };
 }
 
-/** A name that the step would make and that is in use, or a machine where the app is already. */
-function nameProblem(
-  { config }: AiFormToolContext,
-  command: AiApprovalCommand,
-  index: number
-): Blocked | null {
-  if (command.pathKey === 'repo fork') return forkProblem(config, command, index);
-  const { name } = command.positionals;
-  if (typeof name !== 'string') return null;
-  if (command.pathKey === 'repo create') {
-    const other = appOf(config, name);
-    return other ? taken(index, name, homeOf(config, other)) : null;
-  }
-  const makesMachine = command.pathKey === 'machine add' || command.pathKey === 'machine provision';
-  const isKnown = Object.hasOwn(config.resources?.machines ?? {}, name);
-  return makesMachine && isKnown ? taken(index, name, undefined) : null;
-}
+/** A problem of one command, as the check of a form words it. */
+const OF_COMMAND = /^command (\d+) \([^)]*\):?\s*(.*)$/s;
 
-/** The machine on which a step starts an app, where that has no domain: the app gets no address there. */
-function domainNote(
-  { config }: AiFormToolContext,
-  { pathKey, params, positionals }: AiApprovalCommand,
-  command: number
-): AiChangeList['notes'] {
-  const starts = pathKey === 'repo up' || (pathKey === 'repo fork' && params.up === true);
-  if (!starts) return [];
-  const machine =
-    typeof params.to === 'string' ? params.to : homeOf(config, appOf(config, positionals.ref));
-  if (!machine) return [];
-  const known = config.resources?.machines?.[machine];
-  return known && !known.infra?.baseDomain ? [{ command, kind: 'no-domain', machine }] : [];
-}
-
-/** The checks of a form on one command alone: what the model has to write better, and what a rule forbids. */
-async function formProblems(ctx: AiFormToolContext, command: AiApprovalCommand, index: number) {
-  const values = { ...command.positionals, ...command.params };
-  const said = await checkAskForm(ctx, {
-    title: LIST_TITLE,
-    commands: [{ pathKey: command.pathKey, values }],
-  });
-  const fix: string[] = [];
-  const blocked: Blocked[] = [];
-  for (const one of said) {
-    const reason = POLICY.exec(one)?.[1];
-    if (reason === undefined) fix.push(one.replace(/^command 1 \([^)]*\):?\s*/, ''));
-    else blocked.push({ command: index, kind: 'policy', text: reason.slice(0, 600) });
-  }
-  return { fix, blocked };
-}
+/** The step a problem is about; one of the whole form belongs to the first. */
+const stepOf = (problem: string): number => Number(OF_COMMAND.exec(problem)?.[1] ?? 1) - 1;
 
 /** A form has a title; that of a list is the page's own. */
 const LIST_TITLE = 'changes';
+
+/** The form that carries these commands. */
+const formOf = (commands: readonly AiApprovalCommand[]): AskFormInput => ({
+  kind: 'changes',
+  title: LIST_TITLE,
+  commands: commands.map(({ pathKey, params, positionals }) => ({
+    pathKey,
+    values: { ...positionals, ...params } as NonNullable<
+      AskFormInput['commands'][number]['values']
+    >,
+  })),
+});
 
 /** Checks commands in order, each on the config as the ones before it would leave it. */
 export async function checkCommands(
@@ -184,15 +148,16 @@ export async function checkCommands(
 ): Promise<{ fix: { command: number; text: string }[]; list: AiChangeList }> {
   const list: AiChangeList = { blocked: [], notes: [] };
   const fix: { command: number; text: string }[] = [];
+  const form = formOf(commands);
   let { config } = ctx;
   for (const [index, command] of commands.entries()) {
     const now = { ...ctx, config };
-    const said = await formProblems(now, command, index);
+    const said = await formProblems(now, form, index);
     const own = ownCardProblem(now, command);
     fix.push(...[...said.fix, ...(own ? [own] : [])].map((text) => ({ command: index, text })));
-    const name = nameProblem(now, command, index);
+    const name = nameProblem(now.config, command, index);
     list.blocked.push(...said.blocked, ...(name ? [name] : []));
-    list.notes.push(...domainNote(now, command, index));
+    list.notes.push(...domainNote(now.config, command, index));
     config = configAfter(config, command, index);
   }
   return { fix, list };
@@ -253,22 +218,12 @@ export async function checkChangeList(
   if (commands.length < 2) {
     return { problems: ['a list has two or more changes; call the tool of a single one itself'] };
   }
-  const { fix, list } = await checkCommands(
-    ctx,
-    commands.map(({ command }) => command)
-  );
+  const own = commands.map(({ command }) => command);
+  const { fix, list } = await checkCommands(ctx, own);
   if (fix.length > 0) {
     return { problems: fix.map(({ command, text }) => `${commands[command]?.at}: ${text}`) };
   }
-  const form = AskFormInputSchema.parse({
-    kind: 'changes',
-    title: LIST_TITLE,
-    commands: commands.map(({ command: { pathKey, params, positionals } }) => ({
-      pathKey,
-      values: { ...positionals, ...params },
-    })),
-  });
-  return { form, list };
+  return { form: AskFormInputSchema.parse(formOf(own)), list };
 }
 
 /** The `change_list` tool of one chat; its shown list ends the turn as a form does. */

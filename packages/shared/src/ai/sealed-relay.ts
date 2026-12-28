@@ -60,6 +60,8 @@ export const AI_SEALED_ROUTES = {
   form: '/v1/ai/form',
   /** A card asks, before its submit and any passkey, that its form is held; sealed, since it names the form. */
   formOpen: '/v1/ai/form/open',
+  /** The check of several lines before the first one runs (ai/change-list.ts); sealed, since a line can hold a secret. */
+  listCheck: '/v1/ai/list/check',
 } as const;
 
 /**

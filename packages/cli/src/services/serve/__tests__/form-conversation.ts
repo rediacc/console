@@ -26,9 +26,9 @@ const OWNER = {
   ...{ createdByUserId: 'user-owner', userEmail: 'owner@example.com', orgRole: 'owner' },
   tokenId: 'tok-owner',
 };
-/** The executor's own token, which writes the audit record a command needs before it runs. */
 /** The account server's own token: only it can say that a passkey was used. */
 const ACCOUNT = { ...OWNER, tokenId: 'tok-leg', scopes: ['proxy:exec', 'proxy:attest'] };
+/** The executor's own token, which writes the audit record a command needs before it runs. */
 const EXECUTOR = { ...OWNER, tokenId: 'tok-executor', scopes: ['proxy:exec', 'audit:write'] };
 export const CONFIG = {
   ...{ schemaVersion: 3, id: '00000000-0000-4000-8000-0000000000cc', version: 1 },
@@ -95,7 +95,9 @@ let conversations = 0;
 export function conversation(
   steps: ReturnType<typeof step>[],
   /** The config of each request, as the client seals it anew. */
-  loadConfig: () => RdcConfig = () => ({ ...CONFIG })
+  loadConfig: () => RdcConfig = () => ({ ...CONFIG }),
+  /** `ai: false` is a config in which no assistant is set up. */
+  world: { ai?: boolean } = {}
 ) {
   // The stored results of a conversation outlive a test, so each has its own.
   conversations += 1;
@@ -114,7 +116,7 @@ export function conversation(
   const deps = {
     ...{ mode: 'container', auth, authorize, crypto: serveCrypto, sessions: new SessionStore() },
     executor: { execute: () => Promise.reject(new Error('no machine here')) },
-    loadConfig: () => Promise.resolve(withAi(loadConfig())),
+    loadConfig: () => Promise.resolve(world.ai === false ? loadConfig() : withAi(loadConfig())),
     audit: () => Promise.resolve(),
   } as unknown as ServeDeps;
   const hono = new Hono();
@@ -188,7 +190,7 @@ export function conversation(
     return { answer, events };
   };
   const heardByModel = () => JSON.stringify(model.doStreamCalls.at(-1)?.prompt);
-  return { say, send, heardByModel, lastLine: () => lastLine };
+  return { say, send, post, heardByModel, lastLine: () => lastLine };
 }
 
 export const formOf = (events: Event[]) => events.find(({ type }) => type === 'form');

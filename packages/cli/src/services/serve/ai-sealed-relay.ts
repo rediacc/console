@@ -51,6 +51,7 @@ const JSON_ROUTES = new Set<string>([
   AI_SEALED_ROUTES.models,
   AI_SEALED_ROUTES.form,
   AI_SEALED_ROUTES.formOpen,
+  AI_SEALED_ROUTES.listCheck,
 ]);
 
 /** The secrets a sealed form submit carried, by the request the form route reads. */
