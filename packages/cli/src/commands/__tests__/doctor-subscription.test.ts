@@ -51,6 +51,7 @@ import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_BENCH_ORIGIN,
   WK_DATASTORE_PATH,
+  WK_SITE_ORIGIN,
 } from '@rediacc/shared/config/well-known.generated';
 import { planMachines } from '../../services/account/__tests__/plan-machines-fixture.js';
 import { checkSubscription } from '../doctor-subscription.js';
@@ -110,6 +111,17 @@ describe('the doctor plan status check', () => {
     report.current = base('EXPIRED');
     expect((await statusRow())?.status).toBe('fail');
   });
+
+  it.each(['EXPIRED', 'GRACE', 'INACTIVE'])(
+    'sends a plan that is %s to the portal of the server this config uses',
+    async (status) => {
+      report.current = base(status);
+      expectedOrigin.current = WK_BENCH_ORIGIN;
+      expect((await statusRow())?.hint).toMatch(new RegExp(` at ${WK_BENCH_ORIGIN}/account$`));
+      expectedOrigin.current = undefined;
+      expect((await statusRow())?.hint).toMatch(new RegExp(` at ${WK_SITE_ORIGIN}/account$`));
+    }
+  );
 
   it('points a suspended subscription at the account owner or Rediacc, not billing', async () => {
     report.current = base('SUSPENDED');

@@ -1,4 +1,5 @@
 import { drizzle } from 'drizzle-orm/d1';
+import { portalFragment } from '../../../packages/shared/src/config/portal-page.js';
 import { previewWorkerLabel } from '../../../packages/shared/src/config/preview-host.js';
 import { createApp } from '../../../private/account/src/app.js';
 import type { Database } from '../../../private/account/src/db/index.js';
@@ -334,7 +335,7 @@ function routeAccountBackend(
   return null;
 }
 
-/** Serve the account SPA for /account/* routes. */
+/** The pages under /account: the portal itself on a preview, the choice of the region on the website. */
 function handleAccountSpa(
   request: Request,
   env: Env,
@@ -345,6 +346,19 @@ function handleAccountSpa(
   // Static files (JS, CSS, SVG, etc.): serve from assets directly
   if (/\.\w+$/.test(url.pathname)) {
     return env.ASSETS.fetch(request);
+  }
+  // The production website has no portal of its own: its home page asks for the region and carries the address on.
+  if (!isPreview && !env.DB) {
+    return Promise.resolve(
+      new Response(null, {
+        status: 302,
+        headers: {
+          Location: `${url.origin}/${DEFAULT_LANG}${portalFragment(url.pathname + url.search)}`,
+          'X-Redirect-Reason': 'portal-by-region',
+          'Cache-Control': 'private, no-store',
+        },
+      })
+    );
   }
   // SPA routes: rewrite to /account/ so assets serves index.html. Don't use /account/index.html — Cloudflare pretty URLs 307-redirects it.
   if (url.pathname !== '/account' && url.pathname !== '/account/') {

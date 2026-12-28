@@ -1,4 +1,5 @@
 import { Turnstile } from '@marsidev/react-turnstile';
+import { portalPageOf } from '@rediacc/shared/config/portal-page';
 import { withChoice } from '@rediacc/shared/locale/visitor-place';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { REGIONS, type Region } from '../config/regions';
@@ -430,6 +431,12 @@ const RegionPickerModal: React.FC<RegionPickerModalProps> = ({ lang }) => {
   useEffect(() => {
     window.openRegionPicker = (path?: string, mode?: PickerMode) => begin(path, false, mode);
     window.forceOpenRegionPicker = (path?: string) => begin(path, true);
+    // The gateway sends a portal address opened on the website here. The visitor chooses: nothing forwards on its own.
+    const asked = portalPageOf(window.location.hash);
+    if (asked !== null) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      begin(asked, true);
+    }
     return () => {
       delete window.openRegionPicker;
       delete window.forceOpenRegionPicker;

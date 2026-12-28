@@ -721,9 +721,9 @@
       "rationale": "OTLP traces ingest endpoint, not a web content page; no live content heir exists."
     },
     "/partner1st": {
-      "to": "/account/partner/",
+      "to": "/partners",
       "status": 301,
-      "rationale": "Memorable marketing shortlink for The Rediacc Partner 1st Program; forwards to the partner portal, which the account Worker serves as an SPA route (not in the www route manifest)."
+      "rationale": "Memorable marketing shortlink for The Rediacc Partner 1st Program; leads to the public page about the program."
     },
     "/partnerships": {
       "to": null,
@@ -929,7 +929,6 @@
   ],
   "allowed_non_manifest_targets": [
     "/account",
-    "/account/partner/",
     "/downloads",
     "/install",
     "/contact",

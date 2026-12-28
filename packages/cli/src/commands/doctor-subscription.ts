@@ -21,10 +21,13 @@ const SUBSCRIPTION_CHECK_TIMEOUT_MS = 8000;
 const TIMEOUT_SENTINEL = Symbol('timeout');
 type LicenseReport = Awaited<ReturnType<typeof fetchSubscriptionLicenseReport>> & object;
 
+/** The portal of the server this config uses; the website asks for the region where that is unknown. */
+const portalUrl = () => `${expectedAccountServerOrigin() ?? WK_SITE_ORIGIN}/account`;
+
 function getInactiveStatusHint(status: string): string {
-  if (status === 'EXPIRED') return `Subscription expired. Renew at ${WK_SITE_ORIGIN}/account`;
+  if (status === 'EXPIRED') return `Subscription expired. Renew at ${portalUrl()}`;
   if (status === 'SUSPENDED') return 'Subscription suspended. Contact the account owner or Rediacc';
-  return `Subscription inactive. Activate at ${WK_SITE_ORIGIN}/account`;
+  return `Subscription inactive. Activate at ${portalUrl()}`;
 }
 
 function checkSubscriptionStatus(checks: CheckResult[], report: LicenseReport): void {
@@ -45,7 +48,7 @@ function checkSubscriptionStatus(checks: CheckResult[], report: LicenseReport): 
       name: t('commands.doctor.checks.subscriptionStatus'),
       value: `${plan} (GRACE)`,
       status: 'warn',
-      hint: `Subscription is in grace period. Renew at ${WK_SITE_ORIGIN}/account`,
+      hint: `Subscription is in grace period. Renew at ${portalUrl()}`,
     });
   } else {
     checks.push({
