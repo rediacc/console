@@ -40,9 +40,13 @@ export class OneByOne {
       const before = this.unfinished.get(step);
       // Several of one kind are one decision, such as the delete of three copies: the page shows them together.
       if (before && before.pathKey !== pathKey) return earlierFirst(before);
+      // Until it has answered nobody knows how it ended, and a throw or a stop leaves it at that.
+      if (!before) this.unfinished.set(step, { pathKey, why: 'ended without an answer' });
       const result = await work();
+      if (before) return result;
       const why = NOT_RUN[result.status];
-      if (why && !before) this.unfinished.set(step, { pathKey, why });
+      if (why) this.unfinished.set(step, { pathKey, why });
+      else this.unfinished.delete(step);
       return result;
     });
     this.last = mine.catch(() => undefined);

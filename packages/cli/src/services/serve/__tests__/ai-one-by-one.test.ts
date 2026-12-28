@@ -139,6 +139,19 @@ it('starts nothing that waits when the person stops the reply', async () => {
   expect(second).not.toHaveBeenCalled();
 });
 
+it('holds the later change also where the first one threw, or was stopped in the middle', async () => {
+  const other = { pathKey: 'b', step: A.step };
+  for (const cause of [new Error('no line'), new DOMException('stopped', 'AbortError')]) {
+    const line = new OneByOne();
+    const first = line.run(A, () => Promise.reject(cause));
+    const later = vi.fn(() => Promise.resolve(ok));
+    const second = line.run(other, later);
+    await expect(first).rejects.toBe(cause);
+    expect(await second).toMatchObject({ code: 'AI_EARLIER_FIRST' });
+    expect(later).not.toHaveBeenCalled();
+  }
+});
+
 it('forgets a change that did not run with its step: the next step may go on without it', async () => {
   const line = new OneByOne();
   const refused = { status: 'refused', code: 'X', reason: 'no' } as const;
