@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Kumppaniohjelma",
-        "title": "Ryhdy Rediaccin kumppaniksi ja pidä kate",
-        "subtitle": "Rediacc Partner 1st -ohjelma on tehty jälleenmyyjille, hallinnoitujen palvelujen tarjoajille ja konsulteille. Rekisteröi kauppoja, sertifioi tiimi maksutta ja myönnä testilisenssejä asiakkaille, jotka harkitsevat Enterprisea tosissaan.",
+        "title": "Myykää Rediaccia omissa nimissänne",
+        "subtitle": "Ostatte meiltä, päätätte hintanne, ja asiakkaanne maksaa teille. Jälleenmyyjille, hallinnoitujen palvelujen tarjoajille ja konsulteille.",
         "primaryCta": "Ryhdy kumppaniksi",
         "secondaryCta": "Kumppanikirjautuminen",
         "note": "Liittyminen on maksutonta. Ihminen käy läpi jokaisen hakemuksen."
       },
-      "benefits": {
-        "title": "Miksi ryhtyä kumppaniksemme",
-        "lede": "Kolme asiaa tekee Partner 1st -ohjelmasta vaivan arvoisen.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "tekee ohjelmiston",
+        "licenses": "lisenssit",
+        "paysUs": "maksatte meille",
+        "you": "Yrityksenne",
+        "youNote": "teidän nimenne ja hintanne",
+        "offer": "tarjouksenne",
+        "paysYou": "maksaa teille",
+        "customer": "Asiakkaanne",
+        "customerNote": "ylläpitää palvelimia",
+        "help": "Lisenssi on asiakkaanne omalla tilillä."
+      },
+      "promises": {
+        "title": "Näin toimimme kanssanne",
         "items": [
           {
-            "title": "Rekisteröi kaupat, suojaa kate",
-            "body": "Tuo meille asiakas ja rekisteröi kauppa. Kun hyväksymme sen, kauppa on suojattu 90 päivää: emme hyväksy toisen kumppanin rekisteröintiä samasta asiakkaasta sinun rekisteröintisi ollessa voimassa, ja rekisteröidyn kaupan alennus koskee siihen liitettyjä tarjouksia."
+            "title": "Hinta on teidän",
+            "body": "Te yksin päätätte, mitä asiakkaanne maksaa. Listahintamme ovat vain suositus."
           },
           {
-            "title": "Sertifioi tiimi maksutta",
-            "body": "Kolme lyhyttä polkua: myynti, tekniikka ja klusterointi. Opiskelu tapahtuu kumppaniportaalissa, eikä koe maksa mitään. Registered-tasoa ylempi taso pysyy voimassa vain, kun tiimillä on voimassa olevat sertifikaatit."
+            "title": "Ei myyntitavoitteita",
+            "body": "Teillä ei ole myyntitavoitetta eikä myyntialuetta, ja voitte myydä myös muita tuotteita. Tarjous alkaa {{min}} lisenssistä."
           },
           {
-            "title": "Myönnä testilisenssit itse",
-            "body": "Harkitseeko asiakas Enterprisea tosissaan? Myönnä testilisenssi meitä odottamatta: enintään 30 päivää enintään 10 koneelle, yksi asiakasta kohti, ja 3 voi olla käytössä samaan aikaan."
+            "title": "Lukunne pysyvät yksityisinä",
+            "body": "Kukaan meille myyntityötä tekevä ei näe hintojanne tai katettanne. Emme käytä näitä tietoja asiakkaidenne hankkimiseen suoramyyntiin."
+          },
+          {
+            "title": "Myymme myös itse, ja sanomme sen suoraan",
+            "body": "Rediacc myy myös suoraan, kaikille asiakkaille ja omilla hinnoillaan. Tiedätte sen ensimmäisestä päivästä alkaen."
           }
         ]
       },
@@ -655,8 +671,7 @@
         }
       },
       "growth": {
-        "title": "Mitä kumppanit saavat",
-        "lede": "Neljä asiaa, joiden vuoksi Rediaccin myyminen kannattaa kumppanille.",
+        "title": "Mitä saatte",
         "items": [
           {
             "title": "Kaupat suojattu 90 päivää",
@@ -741,12 +756,6 @@
           "link": "Ryhdy kumppaniksi"
         }
       },
-      "finalCta": {
-        "title": "Oletko valmis myymään Rediaccia?",
-        "subtitle": "Liity Partner 1st -ohjelmaan ja ala rekisteröidä kauppojasi.",
-        "button": "Ryhdy kumppaniksi",
-        "note": "Onko sinut jo hyväksytty? Kirjaudu kumppaniportaaliin."
-      },
       "reseller": {
         "cta": "Haluatko jälleenmyyjäksi?",
         "lede": "Kerro yrityksestäsi. Ihminen lukee jokaisen hakemuksen ja vastaa sähköpostitse.",
@@ -798,6 +807,14 @@
             "body": "Ihminen lukee sen ja vastaa sinulle sähköpostitse."
           }
         }
+      },
+      "found": {
+        "title": "Miten asiakkaat löytävät teidät"
+      },
+      "other": {
+        "title": "Haluatteko vain esitellä meille jonkun?",
+        "body": "Suosittelukumppanina tuotte meille asiakkaan, ja me hoidamme loput. Saatte palkkion, kun asiakas maksaa.",
+        "link": "Katsokaa muut tavat tehdä yhteistyötä kanssamme"
       }
     },
     "professionalServices": {

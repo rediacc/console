@@ -1521,29 +1521,126 @@
       "title": "Sayfa Bulunamadı"
     },
     "partners": {
-      "apply": {
-        "lede": "Bize işletmenizden bahsedin. Her başvuruyu okuruz ve e-posta ile yanıtlarız.",
-        "title": "Partner 1st Programı'na Başvurun"
+      "meta": {
+        "title": "Rediacc Partner 1st Programı | Bayiler İçin",
+        "description": "Rediacc Partner 1st Programı'na katılın. Anlaşmalarınızı kaydedin, ücretsiz sertifika kazanın, Enterprise'ı düşünen müşterilere test lisansı verin."
       },
-      "benefits": {
+      "hero": {
+        "eyebrow": "Ortaklık Programı",
+        "title": "Rediacc'ı kendi adınıza satın",
+        "subtitle": "Bizden alırsınız, fiyatınızı siz belirlersiniz, ödemeyi müşteriniz size yapar. Bayiler, yönetilen hizmet sağlayıcılar ve danışmanlar için.",
+        "primaryCta": "Ortak Olun",
+        "secondaryCta": "Ortak Girişi",
+        "note": "Katılım ücretsiz. Her başvuruyu bir kişi inceler."
+      },
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "yazılımı geliştirir",
+        "licenses": "lisanslar",
+        "paysUs": "bize ödersiniz",
+        "you": "Şirketiniz",
+        "youNote": "sizin adınız, sizin fiyatınız",
+        "offer": "teklifiniz",
+        "paysYou": "size öder",
+        "customer": "Müşteriniz",
+        "customerNote": "sunucuları işletir",
+        "help": "Lisans, müşterinizin kendi hesabında durur."
+      },
+      "promises": {
+        "title": "Sizinle nasıl çalışıyoruz",
         "items": [
           {
-            "body": "Bize bir müşteri getirin ve anlaşmayı kaydedin. Onayladığımızda anlaşma 90 gün korunur: sizin kaydınız sürerken aynı müşteri için başka bir iş ortağının kaydını onaylamayız ve kayıtlı anlaşma indirimi bu anlaşmaya bağlı tekliflere uygulanır.",
-            "title": "Anlaşmaları Kaydedin, Kârınızı Koruyun"
+            "title": "Fiyatınız size aittir",
+            "body": "Müşterinizin ne ödeyeceğine yalnızca siz karar verirsiniz. Liste fiyatlarımız yalnızca bir tavsiyedir."
           },
           {
-            "body": "Üç kısa program var: satış, teknik ve kümeleme. Ders çalışma iş ortağı portalında yapılır ve sınav ücretsizdir. Registered üzerindeki bir kademe, yalnızca ekipte geçerli sertifikalar olduğu sürece geçerlidir.",
-            "title": "Ekibinizi Ücretsiz Sertifikalandırın"
+            "title": "Satış hedefi yok",
+            "body": "Satış hedefiniz ve bölge sınırınız yoktur, başka ürünler de satabilirsiniz. Bir teklif {{min}} lisanstan başlar."
           },
           {
-            "body": "Bir müşteriniz Enterprise'ı ciddi olarak mı düşünüyor? Bizi beklemeden test lisansı verin: en fazla 10 makinede 30 güne kadar, her müşteriye bir tane ve aynı anda 3 tane.",
-            "title": "Test lisanslarını kendiniz verin"
+            "title": "Rakamlarınız gizli kalır",
+            "body": "Bizim adımıza satış yapan hiç kimse fiyatlarınızı veya kâr payınızı görmez. Bu verileri, doğrudan satış yoluyla müşterilerinizi kendimize çekmek için kullanmayız."
+          },
+          {
+            "title": "Biz de satıyoruz ve bunu açıkça söylüyoruz",
+            "body": "Rediacc, her müşteriye kendi fiyatlarıyla doğrudan da satış yapar. Bunu ilk günden bilirsiniz."
           }
-        ],
-        "lede": "Partner 1st Programı'nı değerli kılan üç şey var.",
-        "title": "Neden Rediacc ile Ortak Olmalısınız"
+        ]
+      },
+      "tiers": {
+        "title": "Ortaklık Kademeleri",
+        "lede": "Her iş ortağı, başvurusunu onayladığımız gün Registered olarak katılır. İş büyüdükçe daha yüksek kademeler veririz ve yüksek kademe daha büyük indirim alır. Registered üzerindeki bir kademe, yalnızca ekipte iki geçerli sertifika varken geçerlidir.",
+        "requirementsLabel": "Nasıl Ulaşırsınız",
+        "benefitsLabel": "Neler Kazanırsınız",
+        "cards": [
+          {
+            "name": "Registered",
+            "tagline": "Her ortağın başladığı yer",
+            "requirements": ["Başvurun ve onaylanın"],
+            "benefits": [
+              "Ortak portalına erişim",
+              "Kâr korumalı anlaşma kaydı",
+              "Ücretsiz satış, teknik ve kümeleme sertifikası",
+              "Enterprise'ı düşünen müşteriler için test lisansları"
+            ]
+          },
+          {
+            "name": "Silver",
+            "tagline": "Sertifikalı ve satışta",
+            "requirements": [
+              "Ekipte iki geçerli sertifika",
+              "Sertifikalar 6 ay geçerlidir",
+              "Bizdeki ödenmiş siparişler yeterli olduğunda kademeyi veririz"
+            ],
+            "benefits": [
+              "Registered kademesindeki her şey",
+              "Kayıtlı anlaşmalarda daha yüksek indirim"
+            ]
+          },
+          {
+            "name": "Gold",
+            "tagline": "Bizimle büyüyor",
+            "requirements": [
+              "Silver ortağın yaptığı her şey",
+              "Kademeyi, bizimle işiniz büyüdükçe veririz"
+            ],
+            "benefits": ["Silver kademesindeki her şey", "Daha yüksek bir indirim kademesi"]
+          },
+          {
+            "name": "Platinum",
+            "tagline": "En yakın ortaklarımız",
+            "requirements": [
+              "Gold ortağın yaptığı her şey",
+              "Bu kademeyi en aktif iş ortaklarımıza veririz"
+            ],
+            "benefits": ["Gold kademesindeki her şey", "En iyi ortak indirimimiz"]
+          }
+        ]
+      },
+      "how": {
+        "title": "Nasıl Çalışır",
+        "steps": [
+          {
+            "title": "Başvurun",
+            "body": "Aşağıdaki kısa formu doldurun, nasıl sattığınızı ve kime hizmet verdiğinizi anlatın."
+          },
+          {
+            "title": "Onaylanın",
+            "body": "Her başvuruyu elle inceleriz. Kabul edildiğinizde bir giriş bilgisi ve ortak portalına erişim alırsınız."
+          },
+          {
+            "title": "Çalışın ve Sertifika Alın",
+            "body": "Satış, teknik ve kümeleme programlarını kendi hızınızda tamamlayın, ardından sınavları geçip sertifikaları alın."
+          },
+          {
+            "title": "Anlaşma Kaydedin ve Satın",
+            "body": "Müşteri anlaşmalarını kaydedin, Enterprise'ı düşünen müşterilere test lisansı verin ve teklifler hazırlayın."
+          }
+        ]
       },
       "certification": {
+        "title": "Ücretsiz sertifika, üç program",
+        "lede": "Her iş ortağı ücretsiz sertifika alabilir. Kişiye uygun programı seçin: satış, teknik ya da kümeleme. Çalışma programı portalda yer alır, böylece ekip sınava girmeden önce hazırlanabilir.",
         "facts": [
           "Üç program: satış, teknik ve kümeleme",
           "Ortak portalına yerleşik bir çalışma programı",
@@ -1552,13 +1649,68 @@
           "10 veya daha fazla doğruyla geçersiniz; 17 veya daha fazlası Pro sertifikası kazandırır",
           "Sertifikalar 6 ay geçerlidir",
           "Girmek her zaman ücretsiz"
-        ],
-        "lede": "Her iş ortağı ücretsiz sertifika alabilir. Kişiye uygun programı seçin: satış, teknik ya da kümeleme. Çalışma programı portalda yer alır, böylece ekip sınava girmeden önce hazırlanabilir.",
-        "title": "Ücretsiz sertifika, üç program"
+        ]
+      },
+      "apply": {
+        "title": "Partner 1st Programı'na Başvurun",
+        "lede": "Bize işletmenizden bahsedin. Her başvuruyu okuruz ve e-posta ile yanıtlarız."
+      },
+      "form": {
+        "fields": {
+          "contactName": "Adınız",
+          "contactNamePlaceholder": "Ad ve soyad",
+          "jobTitle": "Unvan",
+          "jobTitlePlaceholder": "Göreviniz",
+          "email": "İş e-postası",
+          "emailPlaceholder": "siz@sirket.com",
+          "phone": "Telefon",
+          "phonePlaceholder": "İsteğe bağlı",
+          "company": "Şirket adı",
+          "companyPlaceholder": "Şirketiniz",
+          "website": "Web sitesi",
+          "websitePlaceholder": "https://example.com",
+          "country": "Ülke",
+          "countryPlaceholder": "Ülkenizi seçin",
+          "partnerTypes": "Nasıl satış yapıyorsunuz? Uygun olanların hepsini seçin.",
+          "isDistributor": "Distribütör olarak çalışıyoruz ve diğer ortaklar aracılığıyla yeniden satış yapıyoruz.",
+          "howHeard": "Bizi nereden duydunuz?",
+          "howHeardPlaceholder": "Bir seçenek seçin",
+          "message": "Eklemek istediğiniz bir şey var mı?",
+          "messagePlaceholder": "İşletmenizden ve hizmet verdiğiniz müşterilerden bahsedin.",
+          "consent": "Rediacc ortaklık programı hakkında benimle iletişime geçilmesini kabul ediyorum."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Bayi",
+          "msp": "Yönetilen hizmet sağlayıcı",
+          "consultant": "Danışman",
+          "distributor": "Distribütör",
+          "referral": "Yönlendirme ortağı"
+        },
+        "howHeardOptions": {
+          "search": "Arama motoru",
+          "referral": "Bir meslektaş veya arkadaş",
+          "event": "Bir etkinlik veya webinar",
+          "socialMedia": "Sosyal medya",
+          "blog": "Blog veya makale",
+          "other": "Başka bir şey"
+        },
+        "submit": "Başvuruyu Gönder",
+        "sending": "Gönderiliyor...",
+        "success": {
+          "title": "Başvurunuz Alındı",
+          "body": "İlginiz için teşekkürler. Her başvuruyu okuyoruz ve yakında e-posta ile yanıt vereceğiz."
+        },
+        "errors": {
+          "requiredFields": "Lütfen adınızı, iş e-postanızı, şirketinizi, ülkenizi ve en az bir satış yönteminizi girin.",
+          "consent": "Başvurunuza yanıt verebilmemiz için lütfen iletişime geçilmesini kabul edin.",
+          "captcha": "Devam etmek için lütfen captcha'yı tamamlayın.",
+          "captchaUnavailable": "Doğrulama yüklenemedi: Bağlantınızı veya reklam engelleyicinizi kontrol edin.",
+          "captchaRetry": "Doğrulamayı yeniden yükle",
+          "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+        }
       },
       "growth": {
-        "title": "İş ortaklarının kazandıkları",
-        "lede": "Rediacc satmanın bir iş ortağına neden değdiğini gösteren dört şey.",
+        "title": "Neler kazanırsınız",
         "items": [
           {
             "title": "90 gün korunan anlaşmalar",
@@ -1643,149 +1795,6 @@
           "link": "İş ortağı olun"
         }
       },
-      "finalCta": {
-        "button": "Ortak Olun",
-        "note": "Zaten onaylandınız mı? Ortak portalına giriş yapın.",
-        "subtitle": "Partner 1st Programı'na katılın ve anlaşmalarınızı kaydetmeye başlayın.",
-        "title": "Rediacc Satmaya Hazır mısınız?"
-      },
-      "form": {
-        "errors": {
-          "captcha": "Devam etmek için lütfen captcha'yı tamamlayın.",
-          "captchaUnavailable": "Doğrulama yüklenemedi: Bağlantınızı veya reklam engelleyicinizi kontrol edin.",
-          "captchaRetry": "Doğrulamayı yeniden yükle",
-          "consent": "Başvurunuza yanıt verebilmemiz için lütfen iletişime geçilmesini kabul edin.",
-          "generic": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
-          "requiredFields": "Lütfen adınızı, iş e-postanızı, şirketinizi, ülkenizi ve en az bir satış yönteminizi girin."
-        },
-        "fields": {
-          "company": "Şirket adı",
-          "companyPlaceholder": "Şirketiniz",
-          "consent": "Rediacc ortaklık programı hakkında benimle iletişime geçilmesini kabul ediyorum.",
-          "contactName": "Adınız",
-          "contactNamePlaceholder": "Ad ve soyad",
-          "country": "Ülke",
-          "countryPlaceholder": "Ülkenizi seçin",
-          "email": "İş e-postası",
-          "emailPlaceholder": "siz@sirket.com",
-          "howHeard": "Bizi nereden duydunuz?",
-          "howHeardPlaceholder": "Bir seçenek seçin",
-          "isDistributor": "Distribütör olarak çalışıyoruz ve diğer ortaklar aracılığıyla yeniden satış yapıyoruz.",
-          "jobTitle": "Unvan",
-          "jobTitlePlaceholder": "Göreviniz",
-          "message": "Eklemek istediğiniz bir şey var mı?",
-          "messagePlaceholder": "İşletmenizden ve hizmet verdiğiniz müşterilerden bahsedin.",
-          "partnerTypes": "Nasıl satış yapıyorsunuz? Uygun olanların hepsini seçin.",
-          "phone": "Telefon",
-          "phonePlaceholder": "İsteğe bağlı",
-          "website": "Web sitesi",
-          "websitePlaceholder": "https://example.com"
-        },
-        "howHeardOptions": {
-          "blog": "Blog veya makale",
-          "event": "Bir etkinlik veya webinar",
-          "other": "Başka bir şey",
-          "referral": "Bir meslektaş veya arkadaş",
-          "search": "Arama motoru",
-          "socialMedia": "Sosyal medya"
-        },
-        "partnerTypeOptions": {
-          "consultant": "Danışman",
-          "distributor": "Distribütör",
-          "msp": "Yönetilen hizmet sağlayıcı",
-          "referral": "Yönlendirme ortağı",
-          "reseller": "Bayi"
-        },
-        "sending": "Gönderiliyor...",
-        "submit": "Başvuruyu Gönder",
-        "success": {
-          "body": "İlginiz için teşekkürler. Her başvuruyu okuyoruz ve yakında e-posta ile yanıt vereceğiz.",
-          "title": "Başvurunuz Alındı"
-        }
-      },
-      "hero": {
-        "eyebrow": "Ortaklık Programı",
-        "note": "Katılım ücretsiz. Her başvuruyu bir kişi inceler.",
-        "primaryCta": "Ortak Olun",
-        "secondaryCta": "Ortak Girişi",
-        "subtitle": "Rediacc Partner 1st Programı bayiler, yönetilen hizmet sağlayıcılar ve danışmanlar için tasarlandı. Anlaşmalarınızı kaydedin, ekibinizi ücretsiz sertifikalandırın ve Enterprise'ı ciddi olarak düşünen müşterilere test lisansı verin.",
-        "title": "Rediacc ile Ortak Olun, Kârınızı Koruyun"
-      },
-      "how": {
-        "steps": [
-          {
-            "body": "Aşağıdaki kısa formu doldurun, nasıl sattığınızı ve kime hizmet verdiğinizi anlatın.",
-            "title": "Başvurun"
-          },
-          {
-            "body": "Her başvuruyu elle inceleriz. Kabul edildiğinizde bir giriş bilgisi ve ortak portalına erişim alırsınız.",
-            "title": "Onaylanın"
-          },
-          {
-            "body": "Satış, teknik ve kümeleme programlarını kendi hızınızda tamamlayın, ardından sınavları geçip sertifikaları alın.",
-            "title": "Çalışın ve Sertifika Alın"
-          },
-          {
-            "body": "Müşteri anlaşmalarını kaydedin, Enterprise'ı düşünen müşterilere test lisansı verin ve teklifler hazırlayın.",
-            "title": "Anlaşma Kaydedin ve Satın"
-          }
-        ],
-        "title": "Nasıl Çalışır"
-      },
-      "meta": {
-        "description": "Rediacc Partner 1st Programı'na katılın. Anlaşmalarınızı kaydedin, ücretsiz sertifika kazanın, Enterprise'ı düşünen müşterilere test lisansı verin.",
-        "title": "Rediacc Partner 1st Programı | Bayiler İçin"
-      },
-      "tiers": {
-        "benefitsLabel": "Neler Kazanırsınız",
-        "cards": [
-          {
-            "benefits": [
-              "Ortak portalına erişim",
-              "Kâr korumalı anlaşma kaydı",
-              "Ücretsiz satış, teknik ve kümeleme sertifikası",
-              "Enterprise'ı düşünen müşteriler için test lisansları"
-            ],
-            "name": "Registered",
-            "requirements": ["Başvurun ve onaylanın"],
-            "tagline": "Her ortağın başladığı yer"
-          },
-          {
-            "benefits": [
-              "Registered kademesindeki her şey",
-              "Kayıtlı anlaşmalarda daha yüksek indirim"
-            ],
-            "name": "Silver",
-            "requirements": [
-              "Ekipte iki geçerli sertifika",
-              "Sertifikalar 6 ay geçerlidir",
-              "Bizdeki ödenmiş siparişler yeterli olduğunda kademeyi veririz"
-            ],
-            "tagline": "Sertifikalı ve satışta"
-          },
-          {
-            "benefits": ["Silver kademesindeki her şey", "Daha yüksek bir indirim kademesi"],
-            "name": "Gold",
-            "requirements": [
-              "Silver ortağın yaptığı her şey",
-              "Kademeyi, bizimle işiniz büyüdükçe veririz"
-            ],
-            "tagline": "Bizimle büyüyor"
-          },
-          {
-            "benefits": ["Gold kademesindeki her şey", "En iyi ortak indirimimiz"],
-            "name": "Platinum",
-            "requirements": [
-              "Gold ortağın yaptığı her şey",
-              "Bu kademeyi en aktif iş ortaklarımıza veririz"
-            ],
-            "tagline": "En yakın ortaklarımız"
-          }
-        ],
-        "lede": "Her iş ortağı, başvurusunu onayladığımız gün Registered olarak katılır. İş büyüdükçe daha yüksek kademeler veririz ve yüksek kademe daha büyük indirim alır. Registered üzerindeki bir kademe, yalnızca ekipte iki geçerli sertifika varken geçerlidir.",
-        "requirementsLabel": "Nasıl Ulaşırsınız",
-        "title": "Ortaklık Kademeleri"
-      },
       "reseller": {
         "cta": "Bayi olmak ister misiniz?",
         "lede": "Bize şirketinizden bahsedin. Her başvuruyu bir kişi okur ve e-posta ile yanıtlar.",
@@ -1837,6 +1846,14 @@
             "body": "Bir kişi okuyacak ve size e-posta ile yanıt verecek."
           }
         }
+      },
+      "found": {
+        "title": "Müşteriler sizi nasıl bulur"
+      },
+      "other": {
+        "title": "Yalnızca birini bizimle tanıştırmak mı istiyorsunuz?",
+        "body": "Yönlendirme ortağı olarak bize bir müşteri getirirsiniz, gerisini biz yaparız. Müşteri ödeme yaptığında bir ücret alırsınız.",
+        "link": "Bizimle çalışmanın diğer yollarına bakın"
       }
     },
     "personaPages": {

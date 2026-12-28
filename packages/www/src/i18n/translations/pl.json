@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Program partnerski",
-        "title": "Zostań partnerem Rediacc i zachowaj marżę",
-        "subtitle": "Program Rediacc Partner 1st jest dla resellerów, dostawców usług zarządzanych i konsultantów. Rejestruj transakcje, certyfikuj zespół za darmo i wydawaj licencje testowe klientom, którzy poważnie rozważają Enterprise.",
+        "title": "Sprzedawaj Rediacc we własnym imieniu",
+        "subtitle": "Kupujesz od nas, ustalasz własną cenę, a klient płaci twojej firmie. Dla resellerów, dostawców usług zarządzanych i konsultantów.",
         "primaryCta": "Zostań partnerem",
         "secondaryCta": "Logowanie partnera",
         "note": "Udział jest bezpłatny. Każde zgłoszenie sprawdza człowiek."
       },
-      "benefits": {
-        "title": "Dlaczego warto być naszym partnerem",
-        "lede": "Trzy rzeczy sprawiają, że program Partner 1st jest wart twojego czasu.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "tworzy oprogramowanie",
+        "licenses": "licencje",
+        "paysUs": "płacisz nam",
+        "you": "Twoja firma",
+        "youNote": "Twoja nazwa i cena",
+        "offer": "Twoja oferta",
+        "paysYou": "płaci ci",
+        "customer": "Twój klient",
+        "customerNote": "prowadzi serwery",
+        "help": "Licencja jest przypisana do własnego konta klienta."
+      },
+      "promises": {
+        "title": "Jak z tobą współpracujemy",
         "items": [
           {
-            "title": "Rejestruj transakcje, chroń marżę",
-            "body": "Przyprowadź klienta i zarejestruj transakcję. Po naszym zatwierdzeniu jest chroniona przez 90 dni: dopóki trwa twoja rejestracja, nie zatwierdzamy rejestracji innego partnera dla tego samego klienta, a rabat za zarejestrowaną transakcję obejmuje powiązane z nią oferty."
+            "title": "Cenę ustalasz ty",
+            "body": "O tym, ile płaci klient, decydujesz wyłącznie ty. Nasze ceny katalogowe to tylko rekomendacja."
           },
           {
-            "title": "Certyfikuj zespół za darmo",
-            "body": "Trzy krótkie ścieżki: sprzedażowa, techniczna i klastrowa. Nauka odbywa się w portalu partnera, a egzamin nic nie kosztuje. Poziom wyższy niż Registered obowiązuje tylko wtedy, gdy w zespole są ważne certyfikaty."
+            "title": "Bez planów sprzedaży",
+            "body": "Nie masz planu sprzedaży ani przydzielonego terytorium i możesz sprzedawać także inne produkty. Oferta zaczyna się od {{min}} licencji."
           },
           {
-            "title": "Sam wydawaj licencje testowe",
-            "body": "Klient poważnie rozważa Enterprise? Wydaj licencję testową bez czekania na nas: do 30 dni i do 10 maszyn, jedną na klienta, a jednocześnie mogą działać 3."
+            "title": "Twoje liczby pozostają poufne",
+            "body": "Nikt, kto u nas sprzedaje, nie widzi twoich cen ani marży. Nie wykorzystujemy tych danych, aby przejmować twoich klientów do sprzedaży bezpośredniej."
+          },
+          {
+            "title": "My też sprzedajemy i mówimy o tym",
+            "body": "Rediacc sprzedaje również bezpośrednio, każdemu klientowi i po własnych cenach. Wiesz o tym od pierwszego dnia."
           }
         ]
       },
@@ -655,8 +671,7 @@
         }
       },
       "growth": {
-        "title": "Co dostają partnerzy",
-        "lede": "Cztery rzeczy, dla których warto poświęcić czas na sprzedaż Rediacc.",
+        "title": "Co zyskujesz",
         "items": [
           {
             "title": "Transakcje chronione przez 90 dni",
@@ -741,12 +756,6 @@
           "link": "Zostań partnerem"
         }
       },
-      "finalCta": {
-        "title": "Chcesz sprzedawać Rediacc?",
-        "subtitle": "Dołącz do programu Partner 1st i zacznij rejestrować transakcje.",
-        "button": "Zostań partnerem",
-        "note": "Masz już zatwierdzenie? Zaloguj się do portalu partnera."
-      },
       "reseller": {
         "cta": "Chcesz zostać resellerem?",
         "lede": "Opowiedz nam o swojej firmie. Każde zgłoszenie czyta człowiek i odpowiada e-mailem.",
@@ -798,6 +807,14 @@
             "body": "Przeczyta je człowiek i odpowie ci e-mailem."
           }
         }
+      },
+      "found": {
+        "title": "Jak klienci cię znajdują"
+      },
+      "other": {
+        "title": "Chcesz tylko kogoś nam przedstawić?",
+        "body": "Jako partner polecający przyprowadzasz klienta, a resztę robimy my. Gdy klient zapłaci, dostajesz prowizję.",
+        "link": "Zobacz inne sposoby współpracy z nami"
       }
     },
     "professionalServices": {

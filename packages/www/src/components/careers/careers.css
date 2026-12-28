@@ -89,6 +89,11 @@
   text-align: center;
 }
 
+.cw-section .cw-lede.cw-after-grid {
+  margin-top: var(--space-8);
+  margin-bottom: 0;
+}
+
 .cw-section .cw-lede {
   max-width: var(--container-sm);
   margin: calc(var(--space-4) * -1) auto var(--space-8);
@@ -622,6 +627,81 @@
   padding: var(--space-5) 0 0;
   border-top: 1px solid var(--color-border);
   list-style: none;
+}
+
+/* The ladder: one more bar for each level */
+.cw-levels {
+  align-items: stretch;
+}
+
+.cw-level {
+  padding: var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
+}
+
+.cw-level-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-1);
+  margin-bottom: var(--space-5);
+}
+
+.cw-level-bar i {
+  height: 0.5rem;
+  border-radius: var(--radius-full);
+  background: var(--color-border);
+}
+
+.cw-level-bar .on {
+  background: var(--color-brand-fill);
+}
+
+.cw-level h3 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.cw-level p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-secondary);
+}
+
+.cw-level h4 {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.cw-level ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.cw-side p {
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-secondary);
+}
+
+.cw-list--two {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  max-width: var(--container-lg);
+  margin: 0 auto;
+}
+
+/* The form of the partners: a link leads here, below the bar at the top */
+.cw-apply {
+  scroll-margin-top: 4rem;
+}
+
+.cw-apply-card {
+  max-width: var(--container-sm);
+  margin: var(--space-8) auto 0;
 }
 
 /* What the partner gets, and what we ask */

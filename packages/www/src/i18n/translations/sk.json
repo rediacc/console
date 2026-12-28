@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Partnerský program",
-        "title": "Staňte sa partnerom Rediacc a ponechajte si maržu",
-        "subtitle": "Program The Rediacc Partner 1st Program je určený resellerom, poskytovateľom spravovaných služieb a konzultantom. Registrujte obchodné prípady, bezplatne certifikujte tím a vydávajte skúšobné licencie zákazníkom, ktorí vážne zvažujú Enterprise.",
+        "title": "Predávajte Rediacc vo vlastnom mene",
+        "subtitle": "Nakupujete od nás, cenu určujete vy a zákazník platí vám. Pre resellerov, poskytovateľov spravovaných služieb a konzultantov.",
         "primaryCta": "Stať sa partnerom",
         "secondaryCta": "Prihlásenie partnera",
         "note": "Vstup je bezplatný. Každú žiadosť posudzuje človek."
       },
-      "benefits": {
-        "title": "Prečo sa stať naším partnerom",
-        "lede": "Tri veci, pre ktoré sa program Partner 1st Program oplatí.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "vyvíja softvér",
+        "licenses": "licencie",
+        "paysUs": "platíte nám",
+        "you": "Vaša firma",
+        "youNote": "vaše meno aj cena",
+        "offer": "vaša ponuka",
+        "paysYou": "platí vám",
+        "customer": "Váš zákazník",
+        "customerNote": "prevádzkuje servery",
+        "help": "Licencia je vedená na vlastnom účte zákazníka."
+      },
+      "promises": {
+        "title": "Ako s vami spolupracujeme",
         "items": [
           {
-            "title": "Registrujte obchodné prípady, chráňte maržu",
-            "body": "Priveďte nám zákazníka a potom zaregistrujte obchodný prípad. Po našom schválení je prípad chránený 90 dní: kým vaša registrácia trvá, neschválime registráciu iného partnera pre toho istého zákazníka a na ponuky prepojené s prípadom sa uplatňuje zľava za registrovaný prípad."
+            "title": "Cenu určujete vy",
+            "body": "O tom, koľko váš zákazník zaplatí, rozhodujete len vy. Naše cenníkové ceny sú iba odporúčaním."
           },
           {
-            "title": "Certifikujte tím zadarmo",
-            "body": "Tri krátke okruhy: predaj, technika a klastre. Študuje sa v partnerskom portáli a skúška nič nestojí. Úroveň vyššia ako Registrovaný platí len vtedy, keď má tím platné certifikáty."
+            "title": "Žiadne predajné ciele",
+            "body": "Nemáte predajný cieľ ani vymedzené územie a môžete predávať aj iné produkty. Ponuka sa začína od {{min}} licencií."
           },
           {
-            "title": "Vydávajte skúšobné licencie sami",
-            "body": "Zákazník vážne zvažuje Enterprise? Vydajte skúšobnú licenciu bez čakania na nás: až na 30 dní a až na 10 strojov, jednu na zákazníka, pričom naraz môžu bežať 3."
+            "title": "Vaše čísla zostávajú dôverné",
+            "body": "Nikto, kto u nás predáva, nevidí vaše ceny ani vašu maržu. Tieto údaje nepoužívame na to, aby sme vašich zákazníkov získavali pre priamy predaj."
+          },
+          {
+            "title": "Predávame aj my a hovoríme to",
+            "body": "Rediacc predáva aj priamo, každému zákazníkovi a za vlastné ceny. Viete to od prvého dňa."
           }
         ]
       },
@@ -655,8 +671,7 @@
         }
       },
       "growth": {
-        "title": "Čo získajú partneri",
-        "lede": "Štyri veci, pre ktoré sa partnerovi oplatí predávať Rediacc.",
+        "title": "Čo získate",
         "items": [
           {
             "title": "Obchodné prípady chránené 90 dní",
@@ -741,12 +756,6 @@
           "link": "Staňte sa partnerom"
         }
       },
-      "finalCta": {
-        "title": "Ste pripravení predávať Rediacc?",
-        "subtitle": "Pridajte sa do programu Partner 1st Program a začnite registrovať obchodné prípady.",
-        "button": "Stať sa partnerom",
-        "note": "Už máte schválenie? Prihláste sa do partnerského portálu."
-      },
       "reseller": {
         "cta": "Chcete byť resellerom?",
         "lede": "Predstavte nám svoju spoločnosť. Každú žiadosť číta človek a odpovie e-mailom.",
@@ -798,6 +807,14 @@
             "body": "Prečíta si ju človek a odpovie vám e-mailom."
           }
         }
+      },
+      "found": {
+        "title": "Ako vás zákazníci nájdu"
+      },
+      "other": {
+        "title": "Chcete nám niekoho iba predstaviť?",
+        "body": "Ako odporúčajúci partner nám privediete zákazníka a o zvyšok sa postaráme my. Keď zákazník zaplatí, dostanete odmenu.",
+        "link": "Pozrite si ďalšie spôsoby spolupráce s nami"
       }
     },
     "professionalServices": {

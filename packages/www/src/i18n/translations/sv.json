@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Partnerprogram",
-        "title": "Bli partner till Rediacc och behåll marginalen",
-        "subtitle": "Rediacc Partner 1st Program är byggt för återförsäljare, leverantörer av driftstjänster och konsulter. Registrera affärer, certifiera teamet gratis och utfärda testlicenser till kunder som allvarligt överväger Enterprise.",
+        "title": "Sälj Rediacc i ert eget namn",
+        "subtitle": "Ni köper av oss, ni sätter ert pris och er kund betalar er. För återförsäljare, leverantörer av driftstjänster och konsulter.",
         "primaryCta": "Bli partner",
         "secondaryCta": "Partnerinloggning",
         "note": "Det är gratis att gå med. Varje ansökan granskas av en människa."
       },
-      "benefits": {
-        "title": "Därför ska du bli partner",
-        "lede": "Tre saker gör Partner 1st Program värt tiden.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "gör programvaran",
+        "licenses": "licenser",
+        "paysUs": "ni betalar oss",
+        "you": "Ert företag",
+        "youNote": "ert namn, ert pris",
+        "offer": "er offert",
+        "paysYou": "betalar er",
+        "customer": "Er kund",
+        "customerNote": "driver servrarna",
+        "help": "Licensen finns på er kunds eget konto."
+      },
+      "promises": {
+        "title": "Så här arbetar vi med er",
         "items": [
           {
-            "title": "Registrera affärer, skydda marginalen",
-            "body": "Kom till oss med en kund och registrera affären. När vi har godkänt den är den skyddad i 90 dagar: vi godkänner ingen annan partners registrering för samma kund så länge din gäller, och rabatten för registrerade affärer gäller för de offerter som är kopplade till den."
+            "title": "Priset är ert",
+            "body": "Bara ni bestämmer vad er kund betalar. Våra listpriser är endast en rekommendation."
           },
           {
-            "title": "Certifiera teamet gratis",
-            "body": "Tre korta spår: försäljning, teknik och klustring. Studierna sker i partnerportalen och provet kostar ingenting. En nivå över Registrerad gäller bara så länge teamet har giltiga certifikat."
+            "title": "Inga säljmål",
+            "body": "Ni har inget säljmål och inget distrikt, och ni får sälja andra produkter också. En offert börjar vid {{min}} licenser."
           },
           {
-            "title": "Utfärda testlicenser själv",
-            "body": "Överväger en kund allvarligt Enterprise? Utfärda en testlicens utan att vänta på oss: upp till 30 dagar på upp till 10 maskiner, en per kund, och 3 kan vara igång samtidigt."
+            "title": "Era siffror förblir privata",
+            "body": "Ingen som säljer för oss ser era priser eller er marginal. Vi använder inte dessa uppgifter för att vinna era kunder till direktförsäljning."
+          },
+          {
+            "title": "Vi säljer också, och det säger vi öppet",
+            "body": "Rediacc säljer också direkt, till alla kunder och till egna priser. Det vet ni från första dagen."
           }
         ]
       },
@@ -652,8 +668,7 @@
         }
       },
       "growth": {
-        "title": "Det här får partner",
-        "lede": "Fyra saker som gör det värt en partners tid att sälja Rediacc.",
+        "title": "Det här får ni",
         "items": [
           {
             "title": "Affärer skyddade i 90 dagar",
@@ -738,12 +753,6 @@
           "link": "Bli partner"
         }
       },
-      "finalCta": {
-        "title": "Redo att sälja Rediacc?",
-        "subtitle": "Gå med i Partner 1st Program och börja registrera dina affärer.",
-        "button": "Bli partner",
-        "note": "Redan godkänd? Logga in i partnerportalen."
-      },
       "reseller": {
         "cta": "Vill du bli återförsäljare?",
         "lede": "Berätta om ditt företag. En människa läser varje ansökan och svarar med e-post.",
@@ -795,6 +804,14 @@
             "body": "En människa läser den och svarar dig med e-post."
           }
         }
+      },
+      "found": {
+        "title": "Så hittar kunderna er"
+      },
+      "other": {
+        "title": "Vill ni bara introducera någon?",
+        "body": "Som hänvisningspartner kommer ni till oss med en kund, och vi gör resten. Ni får en ersättning när kunden betalar.",
+        "link": "Se de andra sätten att samarbeta med oss"
       }
     },
     "professionalServices": {

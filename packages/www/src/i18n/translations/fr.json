@@ -1542,29 +1542,126 @@
       "title": "Page introuvable"
     },
     "partners": {
-      "apply": {
-        "lede": "Parlez-nous de votre entreprise. Nous lisons chaque candidature et répondons par e-mail.",
-        "title": "Postulez au Partner 1st Program"
+      "meta": {
+        "title": "Partner 1st Program de Rediacc pour les revendeurs",
+        "description": "Rejoignez le Partner 1st Program de Rediacc : enregistrez vos affaires, certifiez-vous gratuitement et délivrez des licences de test Enterprise."
       },
-      "benefits": {
+      "hero": {
+        "eyebrow": "Programme partenaire",
+        "title": "Vendez Rediacc en votre propre nom",
+        "subtitle": "Vous achetez chez nous, vous fixez votre prix et c'est vous que votre client paie. Pour les revendeurs, les prestataires de services managés et les consultants.",
+        "primaryCta": "Devenir partenaire",
+        "secondaryCta": "Connexion partenaire",
+        "note": "Gratuit. Chaque candidature est étudiée par une vraie personne."
+      },
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "crée le logiciel",
+        "licenses": "licences",
+        "paysUs": "vous nous payez",
+        "you": "Votre entreprise",
+        "youNote": "votre nom, votre prix",
+        "offer": "votre offre",
+        "paysYou": "vous paie",
+        "customer": "Votre client",
+        "customerNote": "exploite les serveurs",
+        "help": "La licence se trouve dans le propre compte de votre client."
+      },
+      "promises": {
+        "title": "Comment nous travaillons avec vous",
         "items": [
           {
-            "body": "Amenez-nous un client, puis enregistrez l'opportunité. Une fois approuvée, elle est protégée pendant 90 jours : tant que votre enregistrement court, nous n'approuvons aucun enregistrement d'un autre partenaire pour ce même client, et la remise sur opportunité enregistrée s'applique aux offres qui y sont liées.",
-            "title": "Enregistrez vos opportunités, protégez votre marge"
+            "title": "Votre prix vous appartient",
+            "body": "Vous seul décidez de ce que paie votre client. Nos tarifs publics ne sont qu'une recommandation."
           },
           {
-            "body": "Trois parcours courts : commercial, technique et clustering. La formation se fait dans le portail partenaire et l'examen ne coûte rien. Un niveau au-dessus d'Enregistré ne reste en vigueur qu'avec des certificats valides dans l'équipe.",
-            "title": "Certifiez votre équipe gratuitement"
+            "title": "Aucun objectif imposé",
+            "body": "Vous n'avez ni objectif de vente ni territoire, et vous pouvez aussi vendre d'autres produits. Une offre commence à {{min}} licences."
           },
           {
-            "body": "Un client envisage sérieusement Enterprise ? Délivrez-lui une licence de test sans nous attendre : jusqu'à 30 jours sur 10 machines au maximum, une par client, et 3 peuvent être actives en même temps.",
-            "title": "Délivrez vous-même les licences de test"
+            "title": "Vos chiffres restent confidentiels",
+            "body": "Aucune des personnes qui vendent pour nous ne voit vos prix ni votre marge. Nous n'utilisons pas ces données pour gagner vos clients en vente directe."
+          },
+          {
+            "title": "Nous vendons aussi, et nous le disons",
+            "body": "Rediacc vend également en direct, à tous les clients et à ses propres prix. Vous le savez dès le premier jour."
           }
-        ],
-        "lede": "Trois raisons de rejoindre le Partner 1st Program.",
-        "title": "Pourquoi devenir notre partenaire"
+        ]
+      },
+      "tiers": {
+        "title": "L'échelle des partenaires",
+        "lede": "Tout partenaire commence au niveau Enregistré le jour où sa candidature est approuvée. Nous accordons les niveaux supérieurs à mesure que l'activité grandit, et un niveau plus élevé donne une remise plus forte. Un niveau au-dessus d'Enregistré ne s'applique que si l'équipe détient deux certificats valides.",
+        "requirementsLabel": "Comment y arriver",
+        "benefitsLabel": "Ce que vous obtenez",
+        "cards": [
+          {
+            "name": "Enregistré",
+            "tagline": "Le point de départ de tous les partenaires",
+            "requirements": ["Postulez et soyez approuvé"],
+            "benefits": [
+              "Accès au portail partenaire",
+              "Enregistrement des opportunités avec protection de marge",
+              "Certification commerciale, technique et clustering gratuite",
+              "Licences de test pour les clients qui envisagent Enterprise"
+            ]
+          },
+          {
+            "name": "Argent",
+            "tagline": "Certifié et actif sur le terrain",
+            "requirements": [
+              "Deux certificats valides dans l'équipe",
+              "Les certificats restent valables 6 mois",
+              "Nous accordons le niveau dès que les commandes payées chez nous sont suffisantes"
+            ],
+            "benefits": [
+              "Tout le niveau Enregistré",
+              "Une remise plus importante sur les opportunités enregistrées"
+            ]
+          },
+          {
+            "name": "Or",
+            "tagline": "En pleine croissance avec nous",
+            "requirements": [
+              "Tout ce que fait un partenaire Argent",
+              "Nous accordons le niveau à mesure que l'activité avec nous grandit"
+            ],
+            "benefits": ["Tout le niveau Argent", "Un palier de remise supérieur"]
+          },
+          {
+            "name": "Platine",
+            "tagline": "Nos partenaires les plus proches",
+            "requirements": [
+              "Tout ce que fait un partenaire Or",
+              "Nous accordons le niveau à nos partenaires les plus actifs"
+            ],
+            "benefits": ["Tout le niveau Or", "Notre meilleure remise partenaire"]
+          }
+        ]
+      },
+      "how": {
+        "title": "Comment ça marche",
+        "steps": [
+          {
+            "title": "Postulez",
+            "body": "Remplissez le formulaire ci-dessous et dites-nous comment vous vendez et qui sont vos clients."
+          },
+          {
+            "title": "Obtenez votre approbation",
+            "body": "Nous étudions chaque candidature à la main. Une fois accepté, vous recevez un accès au portail partenaire."
+          },
+          {
+            "title": "Formez-vous et certifiez-vous",
+            "body": "Suivez les parcours commercial, technique et clustering à votre rythme, puis réussissez les examens pour obtenir les certificats."
+          },
+          {
+            "title": "Enregistrez vos opportunités et vendez",
+            "body": "Enregistrez les opportunités clients, délivrez des licences de test à ceux qui envisagent Enterprise et préparez des offres."
+          }
+        ]
       },
       "certification": {
+        "title": "Certification gratuite, trois parcours",
+        "lede": "Tous les partenaires peuvent se certifier gratuitement. Choisissez le parcours adapté à chaque personne : commercial, technique ou clustering. Le programme de formation est disponible dans le portail, votre équipe peut donc se préparer avant de passer l'examen.",
         "facts": [
           "Trois parcours : commercial, technique et clustering",
           "Un programme de formation intégré au portail partenaire",
@@ -1573,13 +1670,68 @@
           "Réussite à partir de 10 bonnes réponses ; 17 ou plus donnent le certificat Pro",
           "Les certificats restent valables 6 mois",
           "Toujours gratuit"
-        ],
-        "lede": "Tous les partenaires peuvent se certifier gratuitement. Choisissez le parcours adapté à chaque personne : commercial, technique ou clustering. Le programme de formation est disponible dans le portail, votre équipe peut donc se préparer avant de passer l'examen.",
-        "title": "Certification gratuite, trois parcours"
+        ]
+      },
+      "apply": {
+        "title": "Postulez au Partner 1st Program",
+        "lede": "Parlez-nous de votre entreprise. Nous lisons chaque candidature et répondons par e-mail."
+      },
+      "form": {
+        "fields": {
+          "contactName": "Votre nom",
+          "contactNamePlaceholder": "Prénom et nom",
+          "jobTitle": "Fonction",
+          "jobTitlePlaceholder": "Votre poste",
+          "email": "E-mail professionnel",
+          "emailPlaceholder": "vous@entreprise.com",
+          "phone": "Téléphone",
+          "phonePlaceholder": "Facultatif",
+          "company": "Nom de l'entreprise",
+          "companyPlaceholder": "Votre entreprise",
+          "website": "Site web",
+          "websitePlaceholder": "https://exemple.com",
+          "country": "Pays",
+          "countryPlaceholder": "Sélectionnez votre pays",
+          "partnerTypes": "Comment vendez-vous ? Cochez toutes les réponses qui s'appliquent.",
+          "isDistributor": "Nous travaillons comme distributeur et revendons via d'autres partenaires.",
+          "howHeard": "Comment avez-vous entendu parler de nous ?",
+          "howHeardPlaceholder": "Sélectionnez une option",
+          "message": "Autre chose à ajouter ?",
+          "messagePlaceholder": "Parlez-nous de votre activité et des clients que vous servez.",
+          "consent": "J'accepte d'être contacté au sujet du programme partenaire Rediacc."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Revendeur",
+          "msp": "Prestataire de services managés",
+          "consultant": "Consultant indépendant",
+          "distributor": "Distributeur",
+          "referral": "Partenaire apporteur d'affaires"
+        },
+        "howHeardOptions": {
+          "search": "Moteur de recherche",
+          "referral": "Un collègue ou un ami",
+          "event": "Un événement ou un webinaire",
+          "socialMedia": "Réseaux sociaux",
+          "blog": "Blog ou article",
+          "other": "Autre chose"
+        },
+        "submit": "Envoyer la candidature",
+        "sending": "Envoi en cours...",
+        "success": {
+          "title": "Candidature reçue",
+          "body": "Merci pour votre intérêt. Nous lisons chaque candidature et vous répondrons bientôt par e-mail."
+        },
+        "errors": {
+          "requiredFields": "Merci de renseigner votre nom, votre e-mail professionnel, votre entreprise, votre pays et au moins un mode de vente.",
+          "consent": "Merci de cocher la case pour que nous puissions répondre à votre candidature.",
+          "captcha": "Merci de compléter le captcha pour continuer.",
+          "captchaUnavailable": "La vérification n'a pas pu se charger : vérifiez votre connexion ou un bloqueur de publicités.",
+          "captchaRetry": "Recharger la vérification",
+          "generic": "Une erreur s'est produite. Merci de réessayer."
+        }
       },
       "growth": {
-        "title": "Ce que les partenaires obtiennent",
-        "lede": "Quatre raisons pour lesquelles vendre Rediacc vaut le coup pour un partenaire.",
+        "title": "Ce que vous obtenez",
         "items": [
           {
             "title": "Des opportunités protégées 90 jours",
@@ -1664,149 +1816,6 @@
           "link": "Devenir partenaire"
         }
       },
-      "finalCta": {
-        "button": "Devenir partenaire",
-        "note": "Déjà approuvé ? Connectez-vous au portail partenaire.",
-        "subtitle": "Rejoignez le Partner 1st Program et commencez à enregistrer vos opportunités.",
-        "title": "Prêt à vendre Rediacc ?"
-      },
-      "form": {
-        "errors": {
-          "captcha": "Merci de compléter le captcha pour continuer.",
-          "captchaUnavailable": "La vérification n'a pas pu se charger : vérifiez votre connexion ou un bloqueur de publicités.",
-          "captchaRetry": "Recharger la vérification",
-          "consent": "Merci de cocher la case pour que nous puissions répondre à votre candidature.",
-          "generic": "Une erreur s'est produite. Merci de réessayer.",
-          "requiredFields": "Merci de renseigner votre nom, votre e-mail professionnel, votre entreprise, votre pays et au moins un mode de vente."
-        },
-        "fields": {
-          "company": "Nom de l'entreprise",
-          "companyPlaceholder": "Votre entreprise",
-          "consent": "J'accepte d'être contacté au sujet du programme partenaire Rediacc.",
-          "contactName": "Votre nom",
-          "contactNamePlaceholder": "Prénom et nom",
-          "country": "Pays",
-          "countryPlaceholder": "Sélectionnez votre pays",
-          "email": "E-mail professionnel",
-          "emailPlaceholder": "vous@entreprise.com",
-          "howHeard": "Comment avez-vous entendu parler de nous ?",
-          "howHeardPlaceholder": "Sélectionnez une option",
-          "isDistributor": "Nous travaillons comme distributeur et revendons via d'autres partenaires.",
-          "jobTitle": "Fonction",
-          "jobTitlePlaceholder": "Votre poste",
-          "message": "Autre chose à ajouter ?",
-          "messagePlaceholder": "Parlez-nous de votre activité et des clients que vous servez.",
-          "partnerTypes": "Comment vendez-vous ? Cochez toutes les réponses qui s'appliquent.",
-          "phone": "Téléphone",
-          "phonePlaceholder": "Facultatif",
-          "website": "Site web",
-          "websitePlaceholder": "https://exemple.com"
-        },
-        "howHeardOptions": {
-          "blog": "Blog ou article",
-          "event": "Un événement ou un webinaire",
-          "other": "Autre chose",
-          "referral": "Un collègue ou un ami",
-          "search": "Moteur de recherche",
-          "socialMedia": "Réseaux sociaux"
-        },
-        "partnerTypeOptions": {
-          "consultant": "Consultant indépendant",
-          "distributor": "Distributeur",
-          "msp": "Prestataire de services managés",
-          "referral": "Partenaire apporteur d'affaires",
-          "reseller": "Revendeur"
-        },
-        "sending": "Envoi en cours...",
-        "submit": "Envoyer la candidature",
-        "success": {
-          "body": "Merci pour votre intérêt. Nous lisons chaque candidature et vous répondrons bientôt par e-mail.",
-          "title": "Candidature reçue"
-        }
-      },
-      "hero": {
-        "eyebrow": "Programme partenaire",
-        "note": "Gratuit. Chaque candidature est étudiée par une vraie personne.",
-        "primaryCta": "Devenir partenaire",
-        "secondaryCta": "Connexion partenaire",
-        "subtitle": "Le Partner 1st Program de Rediacc est fait pour les revendeurs, les prestataires de services managés et les consultants. Enregistrez vos opportunités, faites certifier votre équipe gratuitement et délivrez des licences de test aux clients qui envisagent sérieusement Enterprise.",
-        "title": "Devenez partenaire Rediacc et gardez votre marge"
-      },
-      "how": {
-        "steps": [
-          {
-            "body": "Remplissez le formulaire ci-dessous et dites-nous comment vous vendez et qui sont vos clients.",
-            "title": "Postulez"
-          },
-          {
-            "body": "Nous étudions chaque candidature à la main. Une fois accepté, vous recevez un accès au portail partenaire.",
-            "title": "Obtenez votre approbation"
-          },
-          {
-            "body": "Suivez les parcours commercial, technique et clustering à votre rythme, puis réussissez les examens pour obtenir les certificats.",
-            "title": "Formez-vous et certifiez-vous"
-          },
-          {
-            "body": "Enregistrez les opportunités clients, délivrez des licences de test à ceux qui envisagent Enterprise et préparez des offres.",
-            "title": "Enregistrez vos opportunités et vendez"
-          }
-        ],
-        "title": "Comment ça marche"
-      },
-      "meta": {
-        "description": "Rejoignez le Partner 1st Program de Rediacc : enregistrez vos affaires, certifiez-vous gratuitement et délivrez des licences de test Enterprise.",
-        "title": "Partner 1st Program de Rediacc pour les revendeurs"
-      },
-      "tiers": {
-        "benefitsLabel": "Ce que vous obtenez",
-        "cards": [
-          {
-            "benefits": [
-              "Accès au portail partenaire",
-              "Enregistrement des opportunités avec protection de marge",
-              "Certification commerciale, technique et clustering gratuite",
-              "Licences de test pour les clients qui envisagent Enterprise"
-            ],
-            "name": "Enregistré",
-            "requirements": ["Postulez et soyez approuvé"],
-            "tagline": "Le point de départ de tous les partenaires"
-          },
-          {
-            "benefits": [
-              "Tout le niveau Enregistré",
-              "Une remise plus importante sur les opportunités enregistrées"
-            ],
-            "name": "Argent",
-            "requirements": [
-              "Deux certificats valides dans l'équipe",
-              "Les certificats restent valables 6 mois",
-              "Nous accordons le niveau dès que les commandes payées chez nous sont suffisantes"
-            ],
-            "tagline": "Certifié et actif sur le terrain"
-          },
-          {
-            "benefits": ["Tout le niveau Argent", "Un palier de remise supérieur"],
-            "name": "Or",
-            "requirements": [
-              "Tout ce que fait un partenaire Argent",
-              "Nous accordons le niveau à mesure que l'activité avec nous grandit"
-            ],
-            "tagline": "En pleine croissance avec nous"
-          },
-          {
-            "benefits": ["Tout le niveau Or", "Notre meilleure remise partenaire"],
-            "name": "Platine",
-            "requirements": [
-              "Tout ce que fait un partenaire Or",
-              "Nous accordons le niveau à nos partenaires les plus actifs"
-            ],
-            "tagline": "Nos partenaires les plus proches"
-          }
-        ],
-        "lede": "Tout partenaire commence au niveau Enregistré le jour où sa candidature est approuvée. Nous accordons les niveaux supérieurs à mesure que l'activité grandit, et un niveau plus élevé donne une remise plus forte. Un niveau au-dessus d'Enregistré ne s'applique que si l'équipe détient deux certificats valides.",
-        "requirementsLabel": "Comment y arriver",
-        "title": "L'échelle des partenaires"
-      },
       "reseller": {
         "cta": "Envie de devenir revendeur ?",
         "lede": "Parlez-nous de votre entreprise. Une personne lit chaque candidature et répond par e-mail.",
@@ -1858,6 +1867,14 @@
             "body": "Une personne la lit et vous répond par e-mail."
           }
         }
+      },
+      "found": {
+        "title": "Comment les clients vous trouvent"
+      },
+      "other": {
+        "title": "Vous souhaitez seulement nous présenter quelqu'un ?",
+        "body": "Comme partenaire apporteur d'affaires, vous nous amenez un client et nous faisons le reste. Quand le client paie, vous touchez une commission.",
+        "link": "Voir les autres façons de travailler avec nous"
       }
     },
     "personaPages": {

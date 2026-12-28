@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Partnerski program",
-        "title": "Postanite Rediacc partner i zadržite maržu",
-        "subtitle": "Program Rediacc Partner 1st namijenjen je resellerima, pružateljima upravljanih usluga i konzultantima. Registrirajte poslove, besplatno certificirajte tim i izdajte probne licence kupcima koji ozbiljno razmatraju Enterprise.",
+        "title": "Prodajte Rediacc u svoje ime",
+        "subtitle": "Kupujete od nas, sami određujete cijenu, a vaš kupac plaća vama. Za resellere, pružatelje upravljanih usluga i konzultante.",
         "primaryCta": "Postanite partner",
         "secondaryCta": "Prijava za partnere",
         "note": "Pridruživanje je besplatno. Svaku prijavu pregledava osoba."
       },
-      "benefits": {
-        "title": "Zašto biti naš partner",
-        "lede": "Tri razloga zbog kojih se program Partner 1st isplati.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "razvija softver",
+        "licenses": "licence",
+        "paysUs": "plaćate nam",
+        "you": "Vaša tvrtka",
+        "youNote": "vaše ime, vaša cijena",
+        "offer": "vaša ponuda",
+        "paysYou": "plaća vama",
+        "customer": "Vaš kupac",
+        "customerNote": "vodi poslužitelje",
+        "help": "Licenca se nalazi na vlastitom računu vašeg kupca."
+      },
+      "promises": {
+        "title": "Kako radimo s vama",
         "items": [
           {
-            "title": "Registrirajte poslove, zaštitite maržu",
-            "body": "Dovedite nam kupca i registrirajte posao. Kad ga odobrimo, posao je zaštićen 90 dana: dok traje vaša registracija, ne odobravamo registraciju drugog partnera za istog kupca, a na ponude povezane s poslom primjenjuje se popust za registrirane poslove."
+            "title": "Cijena je vaša",
+            "body": "Samo vi odlučujete koliko vaš kupac plaća. Cijene iz našeg cjenika samo su preporuka."
           },
           {
-            "title": "Besplatno certificirajte tim",
-            "body": "Tri kratka smjera: prodaja, tehnika i klasteri. Učenje se odvija u partnerskom portalu, a ispit ne košta ništa. Razina iznad Registered ostaje na snazi samo uz važeće certifikate u timu."
+            "title": "Bez prodajnih ciljeva",
+            "body": "Nemate prodajni cilj ni zadano područje, a smijete prodavati i druge proizvode. Ponuda počinje od {{min}} licenci."
           },
           {
-            "title": "Sami izdajte probne licence",
-            "body": "Kupac ozbiljno razmatra Enterprise? Izdajte probnu licencu bez čekanja na nas: do 30 dana na najviše 10 strojeva, jedna po kupcu, a 3 mogu biti aktivne istodobno."
+            "title": "Vaši brojevi ostaju povjerljivi",
+            "body": "Nitko tko prodaje za nas ne vidi vaše cijene ni vašu maržu. Te podatke ne koristimo kako bismo vaše kupce preuzeli za izravnu prodaju."
+          },
+          {
+            "title": "I mi prodajemo, i to otvoreno kažemo",
+            "body": "Rediacc prodaje i izravno, svakom kupcu i po vlastitim cijenama. To znate od prvog dana."
           }
         ]
       },
@@ -652,8 +668,7 @@
         }
       },
       "growth": {
-        "title": "Što partneri dobivaju",
-        "lede": "Četiri razloga zbog kojih se partneru isplati prodavati Rediacc.",
+        "title": "Što dobivate",
         "items": [
           {
             "title": "Poslovi zaštićeni 90 dana",
@@ -738,12 +753,6 @@
           "link": "Postanite partner"
         }
       },
-      "finalCta": {
-        "title": "Spremni prodavati Rediacc?",
-        "subtitle": "Pridružite se programu Partner 1st i počnite registrirati poslove.",
-        "button": "Postanite partner",
-        "note": "Već ste odobreni? Prijavite se u partnerski portal."
-      },
       "reseller": {
         "cta": "Želite postati reseller?",
         "lede": "Recite nam nešto o svojoj tvrtki. Svaku prijavu čita osoba i odgovara e-poštom.",
@@ -795,6 +804,14 @@
             "body": "Pročitat će je osoba i odgovoriti vam e-poštom."
           }
         }
+      },
+      "found": {
+        "title": "Kako vas kupci pronalaze"
+      },
+      "other": {
+        "title": "Želite samo nekoga predstaviti?",
+        "body": "Kao partner za preporuke dovodite nam kupca, a ostalo radimo mi. Kada kupac plati, dobivate naknadu.",
+        "link": "Pogledajte druge načine suradnje s nama"
       }
     },
     "professionalServices": {

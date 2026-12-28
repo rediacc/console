@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Partnerprogram",
-        "title": "Legyen Rediacc-partner, tartsa meg az árrést",
-        "subtitle": "A Rediacc Partner 1st program viszonteladóknak, menedzselt szolgáltatóknak és tanácsadóknak készült. Regisztráljon ügyleteket, minősíttesse csapatát ingyen, és adjon tesztlicencet azoknak az ügyfeleknek, akik komolyan fontolgatják az Enterprise csomagot.",
+        "title": "Értékesítse a Rediacc szoftvert saját nevében",
+        "subtitle": "Tőlünk vásárol, az árat Ön határozza meg, és az ügyfél Önnek fizet. Viszonteladóknak, menedzselt szolgáltatóknak és tanácsadóknak.",
         "primaryCta": "Legyen partner",
         "secondaryCta": "Partnerbejelentkezés",
         "note": "A csatlakozás ingyenes. Minden jelentkezést ember bírál el."
       },
-      "benefits": {
-        "title": "Miért legyen a partnerünk",
-        "lede": "Három dolog miatt éri meg a Partner 1st programra időt szánni.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "a szoftver készítője",
+        "licenses": "licencek",
+        "paysUs": "Ön fizet nekünk",
+        "you": "Az Ön cége",
+        "youNote": "saját név, saját ár",
+        "offer": "az Ön ajánlata",
+        "paysYou": "fizet Önnek",
+        "customer": "Az Ön ügyfele",
+        "customerNote": "üzemelteti a kiszolgálókat",
+        "help": "A licenc az ügyfél saját fiókjában van."
+      },
+      "promises": {
+        "title": "Így dolgozunk Önnel",
         "items": [
           {
-            "title": "Regisztrálja az ügyletet, védje az árrést",
-            "body": "Hozzon nekünk ügyfelet, majd regisztrálja az ügyletet. Jóváhagyás után az ügylet 90 napig védett: amíg az Ön regisztrációja érvényes, ugyanarra az ügyfélre más partner regisztrációját nem hagyjuk jóvá, és a regisztrált ügyletekre járó kedvezmény a hozzá kapcsolt ajánlatokra érvényes."
+            "title": "Az árat Ön szabja meg",
+            "body": "Egyedül Ön dönti el, mennyit fizet az ügyfele. A listaáraink csak ajánlások."
           },
           {
-            "title": "Minősíttesse csapatát ingyen",
-            "body": "Három rövid képzési irány: értékesítés, műszaki ismeretek és fürtözés. A tanulás a partnerportálon zajlik, a vizsga ingyenes. A Registered feletti szint csak addig marad érvényben, amíg a csapatnak érvényes tanúsítványai vannak."
+            "title": "Nincsenek célszámok",
+            "body": "Nincs értékesítési célszáma és kijelölt területe, és más termékeket is árulhat. Az ajánlat {{min}} licenctől indul."
           },
           {
-            "title": "Adjon tesztlicencet közvetlenül",
-            "body": "Egy ügyfél komolyan fontolgatja az Enterprise csomagot? Adjon tesztlicencet anélkül, hogy ránk várna: legfeljebb 30 napra, legfeljebb 10 gépre, ügyfelenként egyet, és egyszerre 3 lehet aktív."
+            "title": "Az Ön számai bizalmasak maradnak",
+            "body": "Nálunk senki, aki értékesít, nem látja az Ön árait vagy árrését. Ezeket az adatokat nem használjuk arra, hogy ügyfeleit a közvetlen értékesítésünkhöz szerezzük meg."
+          },
+          {
+            "title": "Mi is értékesítünk, és ezt megmondjuk",
+            "body": "A Rediacc közvetlenül is értékesít, minden ügyfélnek és a saját árain. Ezt Ön az első naptól tudja."
           }
         ]
       },
@@ -655,8 +671,7 @@
         }
       },
       "growth": {
-        "title": "Mit kapnak a partnerek",
-        "lede": "Négy dolog, amiért a Rediacc értékesítése megéri a partner idejét.",
+        "title": "Mit kap",
         "items": [
           {
             "title": "90 napig védett ügyletek",
@@ -741,12 +756,6 @@
           "link": "Legyen partner"
         }
       },
-      "finalCta": {
-        "title": "Készen áll a Rediacc értékesítésére?",
-        "subtitle": "Csatlakozzon a Partner 1st programhoz, és kezdje el regisztrálni ügyleteit.",
-        "button": "Legyen partner",
-        "note": "Már jóváhagyták? Jelentkezzen be a partnerportálra."
-      },
       "reseller": {
         "cta": "Viszonteladó lenne?",
         "lede": "Meséljen a cégéről. Minden jelentkezést ember olvas el, és e-mailben válaszol.",
@@ -798,6 +807,14 @@
             "body": "Egy munkatársunk elolvassa, és e-mailben válaszol."
           }
         }
+      },
+      "found": {
+        "title": "Hogyan találnak Önre az ügyfelek"
+      },
+      "other": {
+        "title": "Csak be szeretne mutatni nekünk valakit?",
+        "body": "Ajánlópartnerként Ön hoz nekünk egy ügyfelet, a többit mi intézzük. Amikor az ügyfél fizet, Ön díjat kap.",
+        "link": "Ismerje meg az együttműködés további módjait"
       }
     },
     "professionalServices": {

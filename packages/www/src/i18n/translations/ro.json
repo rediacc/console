@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Program de parteneriat",
-        "title": "Fiți partener Rediacc și păstrați marja",
-        "subtitle": "Programul Rediacc Partner 1st este creat pentru revânzători, furnizori de servicii administrate și consultanți. Înregistrați oportunități, certificați echipa gratuit și emiteți licențe de test pentru clienții care iau în calcul serios Enterprise.",
+        "title": "Vindeți Rediacc în nume propriu",
+        "subtitle": "Cumpărați de la noi, stabiliți prețul, iar clientul vă plătește pe dumneavoastră. Pentru revânzători, furnizori de servicii administrate și consultanți.",
         "primaryCta": "Deveniți partener",
         "secondaryCta": "Conectare parteneri",
         "note": "Înscrierea este gratuită. Fiecare cerere este verificată de un om."
       },
-      "benefits": {
-        "title": "De ce să fiți partener",
-        "lede": "Trei lucruri fac ca programul Partner 1st să merite timpul.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "creează software-ul",
+        "licenses": "licențe",
+        "paysUs": "ne plătiți",
+        "you": "Firma dumneavoastră",
+        "youNote": "numele și prețul dumneavoastră",
+        "offer": "oferta dumneavoastră",
+        "paysYou": "vă plătește",
+        "customer": "Clientul dumneavoastră",
+        "customerNote": "are serverele",
+        "help": "Licența se află în contul propriu al clientului dumneavoastră."
+      },
+      "promises": {
+        "title": "Cum lucrăm cu dumneavoastră",
         "items": [
           {
-            "title": "Înregistrați oportunități, protejați marja",
-            "body": "Aduceți un client, apoi înregistrați oportunitatea. După aprobare, ea este protejată 90 de zile: cât timp protecția dumneavoastră este activă, nu aprobăm înregistrarea altui partener pentru același client, iar reducerea pentru oportunități înregistrate se aplică ofertelor legate de ea."
+            "title": "Prețul este al dumneavoastră",
+            "body": "Numai dumneavoastră hotărâți cât plătește clientul. Prețurile noastre de listă sunt doar o recomandare."
           },
           {
-            "title": "Certificați echipa gratuit",
-            "body": "Trei parcursuri scurte: vânzări, tehnic și clustering. Studiul are loc în portalul partenerilor, iar examenul nu costă nimic. Un nivel peste Registered rămâne valabil doar dacă echipa are certificate valide."
+            "title": "Fără ținte impuse",
+            "body": "Nu aveți țintă de vânzări și nici teritoriu și puteți vinde și alte produse. O ofertă începe de la {{min}} de licențe."
           },
           {
-            "title": "Emiteți direct licențe de test",
-            "body": "Un client ia în calcul serios Enterprise? Emiteți o licență de test fără să ne așteptați: până la 30 de zile pe până la 10 sisteme, una pentru fiecare client, iar 3 pot fi active în același timp."
+            "title": "Cifrele dumneavoastră rămân private",
+            "body": "Niciunul dintre cei care vând pentru noi nu vă vede prețurile sau marja. Nu folosim aceste date ca să vă atragem clienții spre vânzarea directă."
+          },
+          {
+            "title": "Vindem și noi, și o spunem",
+            "body": "Rediacc vinde și direct, oricărui client și la propriile prețuri. Știți acest lucru din prima zi."
           }
         ]
       },
@@ -655,8 +671,7 @@
         }
       },
       "growth": {
-        "title": "Ce primesc partenerii",
-        "lede": "Patru lucruri care fac ca vânzarea Rediacc să merite timpul unui partener.",
+        "title": "Ce primiți",
         "items": [
           {
             "title": "Oportunități protejate 90 de zile",
@@ -741,12 +756,6 @@
           "link": "Deveniți partener"
         }
       },
-      "finalCta": {
-        "title": "Sunteți gata să vindeți Rediacc?",
-        "subtitle": "Intrați în programul Partner 1st și începeți să vă înregistrați oportunitățile.",
-        "button": "Deveniți partener",
-        "note": "Aveți deja aprobarea? Conectați-vă la portalul partenerilor."
-      },
       "reseller": {
         "cta": "Vreți să fiți revânzător?",
         "lede": "Spuneți-ne despre compania dumneavoastră. Un om citește fiecare cerere și răspunde prin e-mail.",
@@ -798,6 +807,14 @@
             "body": "Un om o citește și vă răspunde prin e-mail."
           }
         }
+      },
+      "found": {
+        "title": "Cum vă găsesc clienții"
+      },
+      "other": {
+        "title": "Vreți doar să ne prezentați pe cineva?",
+        "body": "Ca partener de recomandare ne aduceți un client, iar restul facem noi. Când clientul plătește, primiți un comision.",
+        "link": "Vedeți celelalte moduri de a lucra cu noi"
       }
     },
     "professionalServices": {

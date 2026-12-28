@@ -1521,29 +1521,132 @@
       "title": "Página Não Encontrada"
     },
     "partners": {
-      "apply": {
-        "lede": "Conte-nos sobre o seu negócio. Lemos todas as candidaturas e respondemos por e-mail.",
-        "title": "Candidate-se ao Programa Partner 1st"
+      "meta": {
+        "title": "Programa Rediacc Partner 1st para Revendedores",
+        "description": "Junte-se ao Programa Rediacc Partner 1st. Registe negócios, certifique-se gratuitamente e emita licenças de teste a clientes que ponderam o Enterprise."
       },
-      "benefits": {
+      "hero": {
+        "eyebrow": "Programa de Parceiros",
+        "title": "Venda o Rediacc em seu próprio nome",
+        "subtitle": "A sua empresa compra-nos as licenças, define o preço e é a ela que o cliente paga. Para revendedores, prestadores de serviços geridos e consultores.",
+        "primaryCta": "Tornar-se parceiro",
+        "secondaryCta": "Acesso de parceiros",
+        "note": "Grátis para aderir. Todas as candidaturas são revistas por uma pessoa."
+      },
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "faz o software",
+        "licenses": "licenças",
+        "paysUs": "paga-nos",
+        "you": "A sua empresa",
+        "youNote": "o seu nome e preço",
+        "offer": "a sua oferta",
+        "paysYou": "paga-lhe",
+        "customer": "O seu cliente",
+        "customerNote": "gere os servidores",
+        "help": "A licença fica na própria conta do seu cliente."
+      },
+      "promises": {
+        "title": "Como trabalhamos consigo",
         "items": [
           {
-            "body": "Traga-nos um cliente e registe o negócio. Assim que o aprovamos, fica protegido durante 90 dias: enquanto o seu registo estiver em vigor, não aprovamos o registo de outro parceiro para o mesmo cliente, e o desconto de negócio registado aplica-se às ofertas ligadas a ele.",
-            "title": "Registe negócios, proteja a sua margem"
+            "title": "O preço é seu",
+            "body": "Só a sua empresa decide quanto paga o seu cliente. Os nossos preços de tabela são apenas uma recomendação."
           },
           {
-            "body": "Três percursos curtos: vendas, técnico e clustering. O estudo faz-se no portal de parceiros e o exame não custa nada. Um nível acima de Registered só se mantém com certificações válidas na equipa.",
-            "title": "Certifique a sua equipa gratuitamente"
+            "title": "Sem objetivos impostos",
+            "body": "Não tem objetivo de vendas nem território atribuído, e também pode vender outros produtos. Uma oferta começa nas {{min}} licenças."
           },
           {
-            "body": "Um cliente pondera seriamente o Enterprise? Emita uma licença de teste sem esperar por nós: até 30 dias em até 10 máquinas, uma por cliente, e podem estar ativas 3 ao mesmo tempo.",
-            "title": "Emita diretamente licenças de teste"
+            "title": "Os seus números continuam privados",
+            "body": "Ninguém que venda para nós vê os seus preços nem a sua margem. Não usamos estes dados para conquistar os seus clientes para a venda direta."
+          },
+          {
+            "title": "Também vendemos, e dizemo-lo",
+            "body": "A Rediacc também vende diretamente, a todos os clientes e aos seus próprios preços. Fica a sabê-lo desde o primeiro dia."
           }
-        ],
-        "lede": "Três razões fazem o Programa Partner 1st valer a pena.",
-        "title": "Porquê ser nosso parceiro"
+        ]
+      },
+      "tiers": {
+        "title": "Os níveis de parceiro",
+        "lede": "Cada parceiro começa como Registered no dia em que aprovamos a candidatura. Atribuímos níveis mais altos conforme o negócio cresce, e quanto mais alto o nível, maior o desconto. Um nível acima de Registered só vale enquanto a equipa tiver duas certificações válidas.",
+        "requirementsLabel": "Como chegar aqui",
+        "benefitsLabel": "O que recebe",
+        "cards": [
+          {
+            "name": "Registered",
+            "tagline": "Onde todos os parceiros começam",
+            "requirements": ["Candidate-se e seja aprovado"],
+            "benefits": [
+              "Acesso ao portal de parceiros",
+              "Registo de negócios com proteção de margem",
+              "Certificação gratuita de vendas, técnica e de clustering",
+              "Licenças de teste para clientes que ponderam o Enterprise"
+            ]
+          },
+          {
+            "name": "Silver",
+            "tagline": "Certificado e a vender",
+            "requirements": [
+              "Duas certificações válidas na equipa",
+              "As certificações mantêm-se válidas durante 6 meses",
+              "Atribuímos o nível quando há encomendas pagas suficientes connosco"
+            ],
+            "benefits": [
+              "Tudo o que está incluído no nível Registered",
+              "Um desconto maior nos negócios registados"
+            ]
+          },
+          {
+            "name": "Gold",
+            "tagline": "A crescer connosco",
+            "requirements": [
+              "Tudo o que um parceiro Silver faz",
+              "Atribuímos o nível à medida que o negócio connosco cresce"
+            ],
+            "benefits": [
+              "Tudo o que está incluído no nível Silver",
+              "Um nível de desconto mais alto"
+            ]
+          },
+          {
+            "name": "Platinum",
+            "tagline": "Os nossos parceiros mais próximos",
+            "requirements": [
+              "Tudo o que um parceiro Gold faz",
+              "Atribuímos o nível aos nossos parceiros mais ativos"
+            ],
+            "benefits": [
+              "Tudo o que está incluído no nível Gold",
+              "O nosso melhor desconto para parceiros"
+            ]
+          }
+        ]
+      },
+      "how": {
+        "title": "Como funciona",
+        "steps": [
+          {
+            "title": "Candidate-se",
+            "body": "Preencha o formulário breve abaixo e conte-nos como vende e quem são os seus clientes."
+          },
+          {
+            "title": "Seja aprovado",
+            "body": "Revemos cada candidatura pessoalmente. Assim que é aceite, recebe acesso e entra no portal de parceiros."
+          },
+          {
+            "title": "Estude e certifique-se",
+            "body": "Faça os percursos de vendas, técnico e clustering ao seu ritmo e depois passe nos exames para obter as certificações."
+          },
+          {
+            "title": "Registe negócios e venda",
+            "body": "Registe negócios de clientes, emita licenças de teste a quem pondera o Enterprise e prepare ofertas."
+          }
+        ]
       },
       "certification": {
+        "title": "Certificação gratuita, três percursos",
+        "lede": "Qualquer parceiro pode certificar-se sem qualquer custo. Escolha o percurso certo para cada pessoa: vendas, técnico ou clustering. O programa de estudo está no portal, para que a equipa se possa preparar antes do exame.",
         "facts": [
           "Três percursos: vendas, técnico e clustering",
           "Um programa de estudo integrado no portal de parceiros",
@@ -1552,13 +1655,68 @@
           "Aprovação com 10 respostas certas ou mais; 17 ou mais dão o certificado Pro",
           "As certificações mantêm-se válidas durante 6 meses",
           "Sempre gratuito"
-        ],
-        "lede": "Qualquer parceiro pode certificar-se sem qualquer custo. Escolha o percurso certo para cada pessoa: vendas, técnico ou clustering. O programa de estudo está no portal, para que a equipa se possa preparar antes do exame.",
-        "title": "Certificação gratuita, três percursos"
+        ]
+      },
+      "apply": {
+        "title": "Candidate-se ao Programa Partner 1st",
+        "lede": "Conte-nos sobre o seu negócio. Lemos todas as candidaturas e respondemos por e-mail."
+      },
+      "form": {
+        "fields": {
+          "contactName": "O seu nome",
+          "contactNamePlaceholder": "Nome e apelido",
+          "jobTitle": "Cargo",
+          "jobTitlePlaceholder": "A sua função",
+          "email": "E-mail profissional",
+          "emailPlaceholder": "nome@empresa.com",
+          "phone": "Telefone",
+          "phonePlaceholder": "Opcional",
+          "company": "Nome da empresa",
+          "companyPlaceholder": "A sua empresa",
+          "website": "Sítio web",
+          "websitePlaceholder": "https://exemplo.com",
+          "country": "País",
+          "countryPlaceholder": "Selecione o seu país",
+          "partnerTypes": "Como vende? Selecione todas as opções aplicáveis.",
+          "isDistributor": "Trabalhamos como distribuidor e revendemos através de outros parceiros.",
+          "howHeard": "Como soube de nós?",
+          "howHeardPlaceholder": "Selecione uma opção",
+          "message": "Mais alguma coisa?",
+          "messagePlaceholder": "Conte-nos sobre o seu negócio e os clientes que serve.",
+          "consent": "Concordo ser contactado sobre o programa de parceiros da Rediacc."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Revendedor",
+          "msp": "Prestador de serviços geridos",
+          "consultant": "Consultor",
+          "distributor": "Distribuidor",
+          "referral": "Parceiro de indicação"
+        },
+        "howHeardOptions": {
+          "search": "Motor de busca",
+          "referral": "Um colega ou amigo",
+          "event": "Um evento ou webinar",
+          "socialMedia": "Redes sociais",
+          "blog": "Blogue ou artigo",
+          "other": "Outra coisa"
+        },
+        "submit": "Enviar candidatura",
+        "sending": "A enviar...",
+        "success": {
+          "title": "Candidatura recebida",
+          "body": "Obrigado pelo seu interesse. Lemos todas as candidaturas e responderemos por e-mail em breve."
+        },
+        "errors": {
+          "requiredFields": "Preencha o seu nome, e-mail profissional, empresa, país e pelo menos uma forma de venda.",
+          "consent": "Aceite ser contactado para podermos responder à sua candidatura.",
+          "captcha": "Complete o captcha para continuar.",
+          "captchaUnavailable": "Não foi possível carregar a verificação: verifique sua conexão ou algum bloqueador de anúncios.",
+          "captchaRetry": "Recarregar verificação",
+          "generic": "Ocorreu um erro. Tente novamente."
+        }
       },
       "growth": {
-        "title": "O que os parceiros recebem",
-        "lede": "Quatro motivos pelos quais vender o Rediacc compensa para um parceiro.",
+        "title": "O que recebe",
         "items": [
           {
             "title": "Negócios protegidos durante 90 dias",
@@ -1643,155 +1801,6 @@
           "link": "Seja um parceiro"
         }
       },
-      "finalCta": {
-        "button": "Tornar-se parceiro",
-        "note": "Já foi aprovado? Inicie sessão no portal de parceiros.",
-        "subtitle": "Junte-se ao Programa Partner 1st e comece a registar os seus negócios.",
-        "title": "Pronto para vender Rediacc?"
-      },
-      "form": {
-        "errors": {
-          "captcha": "Complete o captcha para continuar.",
-          "captchaUnavailable": "Não foi possível carregar a verificação: verifique sua conexão ou algum bloqueador de anúncios.",
-          "captchaRetry": "Recarregar verificação",
-          "consent": "Aceite ser contactado para podermos responder à sua candidatura.",
-          "generic": "Ocorreu um erro. Tente novamente.",
-          "requiredFields": "Preencha o seu nome, e-mail profissional, empresa, país e pelo menos uma forma de venda."
-        },
-        "fields": {
-          "company": "Nome da empresa",
-          "companyPlaceholder": "A sua empresa",
-          "consent": "Concordo ser contactado sobre o programa de parceiros da Rediacc.",
-          "contactName": "O seu nome",
-          "contactNamePlaceholder": "Nome e apelido",
-          "country": "País",
-          "countryPlaceholder": "Selecione o seu país",
-          "email": "E-mail profissional",
-          "emailPlaceholder": "nome@empresa.com",
-          "howHeard": "Como soube de nós?",
-          "howHeardPlaceholder": "Selecione uma opção",
-          "isDistributor": "Trabalhamos como distribuidor e revendemos através de outros parceiros.",
-          "jobTitle": "Cargo",
-          "jobTitlePlaceholder": "A sua função",
-          "message": "Mais alguma coisa?",
-          "messagePlaceholder": "Conte-nos sobre o seu negócio e os clientes que serve.",
-          "partnerTypes": "Como vende? Selecione todas as opções aplicáveis.",
-          "phone": "Telefone",
-          "phonePlaceholder": "Opcional",
-          "website": "Sítio web",
-          "websitePlaceholder": "https://exemplo.com"
-        },
-        "howHeardOptions": {
-          "blog": "Blogue ou artigo",
-          "event": "Um evento ou webinar",
-          "other": "Outra coisa",
-          "referral": "Um colega ou amigo",
-          "search": "Motor de busca",
-          "socialMedia": "Redes sociais"
-        },
-        "partnerTypeOptions": {
-          "consultant": "Consultor",
-          "distributor": "Distribuidor",
-          "msp": "Prestador de serviços geridos",
-          "referral": "Parceiro de indicação",
-          "reseller": "Revendedor"
-        },
-        "sending": "A enviar...",
-        "submit": "Enviar candidatura",
-        "success": {
-          "body": "Obrigado pelo seu interesse. Lemos todas as candidaturas e responderemos por e-mail em breve.",
-          "title": "Candidatura recebida"
-        }
-      },
-      "hero": {
-        "eyebrow": "Programa de Parceiros",
-        "note": "Grátis para aderir. Todas as candidaturas são revistas por uma pessoa.",
-        "primaryCta": "Tornar-se parceiro",
-        "secondaryCta": "Acesso de parceiros",
-        "subtitle": "O Programa Rediacc Partner 1st foi feito para revendedores, prestadores de serviços geridos e consultores. Registe os seus negócios, certifique a sua equipa gratuitamente e emita licenças de teste a clientes que ponderam seriamente o Enterprise.",
-        "title": "Seja parceiro da Rediacc e mantenha a sua margem"
-      },
-      "how": {
-        "steps": [
-          {
-            "body": "Preencha o formulário breve abaixo e conte-nos como vende e quem são os seus clientes.",
-            "title": "Candidate-se"
-          },
-          {
-            "body": "Revemos cada candidatura pessoalmente. Assim que é aceite, recebe acesso e entra no portal de parceiros.",
-            "title": "Seja aprovado"
-          },
-          {
-            "body": "Faça os percursos de vendas, técnico e clustering ao seu ritmo e depois passe nos exames para obter as certificações.",
-            "title": "Estude e certifique-se"
-          },
-          {
-            "body": "Registe negócios de clientes, emita licenças de teste a quem pondera o Enterprise e prepare ofertas.",
-            "title": "Registe negócios e venda"
-          }
-        ],
-        "title": "Como funciona"
-      },
-      "meta": {
-        "description": "Junte-se ao Programa Rediacc Partner 1st. Registe negócios, certifique-se gratuitamente e emita licenças de teste a clientes que ponderam o Enterprise.",
-        "title": "Programa Rediacc Partner 1st para Revendedores"
-      },
-      "tiers": {
-        "benefitsLabel": "O que recebe",
-        "cards": [
-          {
-            "benefits": [
-              "Acesso ao portal de parceiros",
-              "Registo de negócios com proteção de margem",
-              "Certificação gratuita de vendas, técnica e de clustering",
-              "Licenças de teste para clientes que ponderam o Enterprise"
-            ],
-            "name": "Registered",
-            "requirements": ["Candidate-se e seja aprovado"],
-            "tagline": "Onde todos os parceiros começam"
-          },
-          {
-            "benefits": [
-              "Tudo o que está incluído no nível Registered",
-              "Um desconto maior nos negócios registados"
-            ],
-            "name": "Silver",
-            "requirements": [
-              "Duas certificações válidas na equipa",
-              "As certificações mantêm-se válidas durante 6 meses",
-              "Atribuímos o nível quando há encomendas pagas suficientes connosco"
-            ],
-            "tagline": "Certificado e a vender"
-          },
-          {
-            "benefits": [
-              "Tudo o que está incluído no nível Silver",
-              "Um nível de desconto mais alto"
-            ],
-            "name": "Gold",
-            "requirements": [
-              "Tudo o que um parceiro Silver faz",
-              "Atribuímos o nível à medida que o negócio connosco cresce"
-            ],
-            "tagline": "A crescer connosco"
-          },
-          {
-            "benefits": [
-              "Tudo o que está incluído no nível Gold",
-              "O nosso melhor desconto para parceiros"
-            ],
-            "name": "Platinum",
-            "requirements": [
-              "Tudo o que um parceiro Gold faz",
-              "Atribuímos o nível aos nossos parceiros mais ativos"
-            ],
-            "tagline": "Os nossos parceiros mais próximos"
-          }
-        ],
-        "lede": "Cada parceiro começa como Registered no dia em que aprovamos a candidatura. Atribuímos níveis mais altos conforme o negócio cresce, e quanto mais alto o nível, maior o desconto. Um nível acima de Registered só vale enquanto a equipa tiver duas certificações válidas.",
-        "requirementsLabel": "Como chegar aqui",
-        "title": "Os níveis de parceiro"
-      },
       "reseller": {
         "cta": "Quer ser revendedor?",
         "lede": "Fale-nos da sua empresa. Uma pessoa lê cada candidatura e responde por e-mail.",
@@ -1843,6 +1852,14 @@
             "body": "Uma pessoa lê a candidatura e responde-lhe por e-mail."
           }
         }
+      },
+      "found": {
+        "title": "Como os clientes encontram a sua empresa"
+      },
+      "other": {
+        "title": "Quer apenas apresentar-nos alguém?",
+        "body": "Como parceiro de indicação, traz-nos um cliente e nós fazemos o resto. Quando o cliente paga, recebe uma comissão.",
+        "link": "Ver as outras formas de trabalhar connosco"
       }
     },
     "personaPages": {

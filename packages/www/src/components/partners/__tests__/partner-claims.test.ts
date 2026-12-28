@@ -58,7 +58,6 @@ describe('partner page claims match the code', () => {
     expect(page.certification.title).toContain(`${words[tracks.length]} tracks`);
     for (const track of tracks) {
       expect(page.certification.lede.toLowerCase()).toContain(track);
-      expect(page.benefits.items[1].body.toLowerCase()).toContain(track);
       expect(page.growth.items[2].body.toLowerCase()).toContain(track);
     }
     expect(text).not.toContain(`${words[tracks.length - 1]} tracks`);
@@ -66,22 +65,19 @@ describe('partner page claims match the code', () => {
   });
 
   it('states the protection window and only what it protects', () => {
-    for (const body of [page.benefits.items[0].body, page.growth.items[0].body]) {
-      expect(body).toContain(`${protectionDays} days`);
-      expect(body).toContain('same customer');
-    }
+    expect(page.growth.items[0].body).toContain(`${protectionDays} days`);
+    expect(page.growth.items[0].body).toContain('same customer');
     expect(text).not.toContain('undercut');
     expect(text).not.toContain('locked');
   });
 
   it('states the limits of a test license and whom it is for', () => {
-    for (const body of [page.benefits.items[2].body, page.growth.items[3].body]) {
-      expect(body).toContain(`up to ${testDays} days`);
-      expect(body).toContain(`${testsAtOnce} can run at the same time`);
-      expect(body).toContain(`${testMachines} machines`);
-      expect(body).toContain('one per customer');
-      expect(body).toContain('seriously considering Enterprise');
-    }
+    const { body } = page.growth.items[3];
+    expect(body).toContain(`up to ${testDays} days`);
+    expect(body).toContain(`${testsAtOnce} can run at the same time`);
+    expect(body).toContain(`${testMachines} machines`);
+    expect(body).toContain('one per customer');
+    expect(body).toContain('seriously considering Enterprise');
     expect(text).not.toMatch(/\btrials?\b/i);
   });
 
@@ -99,6 +95,31 @@ describe('partner page claims match the code', () => {
     expect(page.stance).not.toMatch(/\d|%|percent/);
     expect(JSON.stringify(en)).not.toMatch(/only where no partner|where no partner (serves|does)/i);
     expect(text).not.toMatch(/\d+\s*(%|percent)/);
+  });
+
+  it('promises what the reseller agreement says, and takes the smallest order from the plans', () => {
+    const [price, targets, numbers, direct] = page.promises.items.map(({ body }) => body);
+    const agreement = readFileSync(
+      fileURLToPath(
+        new URL(
+          '../../../../../../private/account/docs/partner-program/legal/reseller-agreement.html',
+          import.meta.url
+        )
+      ),
+      'utf8'
+    )
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ');
+    expect(price).toContain('only a recommendation');
+    expect(agreement).toContain('You alone set the prices for your customers');
+    expect(targets).toContain('{{min}} licenses');
+    expect(targets).toMatch(/no sales target and no territory/);
+    expect(agreement).toMatch(/no sales target, no minimum purchase, no territory/);
+    expect(numbers).toContain('win your customers for direct sales');
+    expect(agreement).toContain('We do not use this data to win your customers for direct sales');
+    expect(agreement).toContain('Nobody who sells for us sees your customer prices or your margin');
+    expect(direct).toContain('also sells directly');
+    expect(agreement).toMatch(/we also sell directly ?, to every customer and at our own prices/);
   });
 
   it('claims no local-currency invoicing, which nothing provides', () => {

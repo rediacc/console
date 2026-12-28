@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Partneru programma",
-        "title": "Kļūstiet par Rediacc partneri un saglabājiet peļņu",
-        "subtitle": "Rediacc programma „Partner 1st” ir radīta tālākpārdevējiem, pārvaldīto pakalpojumu sniedzējiem un konsultantiem. Reģistrējiet darījumus, bez maksas sertificējiet komandu un izsniedziet testa licences klientiem, kuri nopietni apsver Enterprise.",
+        "title": "Pārdodiet Rediacc savā vārdā",
+        "subtitle": "Jūs pērkat no mums, paši nosakāt cenu, un klients maksā jums. Tālākpārdevējiem, pārvaldīto pakalpojumu sniedzējiem un konsultantiem.",
         "primaryCta": "Kļūt par partneri",
         "secondaryCta": "Partneru pierakstīšanās",
         "note": "Dalība ir bez maksas. Katru pieteikumu izskata cilvēks."
       },
-      "benefits": {
-        "title": "Kāpēc sadarboties ar mums",
-        "lede": "Trīs iemesli, kāpēc programma „Partner 1st” ir jūsu laika vērta.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "veido programmatūru",
+        "licenses": "licences",
+        "paysUs": "maksājat mums",
+        "you": "Jūsu uzņēmums",
+        "youNote": "jūsu vārds, jūsu cena",
+        "offer": "jūsu piedāvājums",
+        "paysYou": "maksā jums",
+        "customer": "Jūsu klients",
+        "customerNote": "uztur serverus",
+        "help": "Licence atrodas jūsu klienta paša kontā."
+      },
+      "promises": {
+        "title": "Kā mēs sadarbojamies ar jums",
         "items": [
           {
-            "title": "Reģistrējiet darījumus, aizsargājiet peļņu",
-            "body": "Atvediet mums klientu un pēc tam reģistrējiet darījumu. Kad to apstiprinām, darījums ir aizsargāts 90 dienas: kamēr ir spēkā jūsu reģistrācija, neapstiprinām cita partnera reģistrāciju tam pašam klientam, un reģistrētā darījuma atlaide attiecas uz ar to saistītajiem piedāvājumiem."
+            "title": "Cenu nosakāt jūs",
+            "body": "Tikai jūs izlemjat, cik maksā jūsu klients. Mūsu cenrāža cenas ir tikai ieteikums."
           },
           {
-            "title": "Sertificējiet komandu bez maksas",
-            "body": "Trīs īsi virzieni: pārdošana, tehniskais un klasterizācija. Mācības notiek partneru portālā, un eksāmens neko nemaksā. Līmenis virs „Reģistrēts” ir spēkā tikai tad, ja komandai ir derīgi sertifikāti."
+            "title": "Bez pārdošanas mērķiem",
+            "body": "Jums nav pārdošanas mērķa un noteiktas teritorijas, un drīkstat pārdot arī citus produktus. Piedāvājums sākas no {{min}} licencēm."
           },
           {
-            "title": "Izsniedziet testa licences paši",
-            "body": "Klients nopietni apsver Enterprise? Izsniedziet testa licenci, negaidot mūs: līdz 30 dienām un līdz 10 ierīcēm, viena katram klientam, un vienlaikus var darboties 3."
+            "title": "Jūsu skaitļi paliek konfidenciāli",
+            "body": "Neviens, kas pārdod mūsu labā, neredz jūsu cenas un peļņu. Mēs neizmantojam šos datus, lai pārvilinātu jūsu klientus uz tiešo pārdošanu."
+          },
+          {
+            "title": "Arī mēs pārdodam, un to sakām atklāti",
+            "body": "Rediacc pārdod arī tieši, ikvienam klientam un par savām cenām. Jūs to zināt no pirmās dienas."
           }
         ]
       },
@@ -655,8 +671,7 @@
         }
       },
       "growth": {
-        "title": "Ko saņem partneri",
-        "lede": "Četri iemesli, kāpēc partnerim ir vērts pārdot Rediacc.",
+        "title": "Ko jūs saņemat",
         "items": [
           {
             "title": "Darījumi aizsargāti 90 dienas",
@@ -741,12 +756,6 @@
           "link": "Kļūt par partneri"
         }
       },
-      "finalCta": {
-        "title": "Gatavi pārdot Rediacc?",
-        "subtitle": "Pievienojieties programmai „Partner 1st” un sāciet reģistrēt darījumus.",
-        "button": "Kļūt par partneri",
-        "note": "Jau saņēmāt apstiprinājumu? Pierakstieties partneru portālā."
-      },
       "reseller": {
         "cta": "Vēlaties kļūt par tālākpārdevēju?",
         "lede": "Pastāstiet par savu uzņēmumu. Katru pieteikumu izlasa cilvēks un atbild pa e-pastu.",
@@ -798,6 +807,14 @@
             "body": "To izlasīs cilvēks un atbildēs jums pa e-pastu."
           }
         }
+      },
+      "found": {
+        "title": "Kā klienti jūs atrod"
+      },
+      "other": {
+        "title": "Vai vēlaties tikai kādu iepazīstināt ar mums?",
+        "body": "Kā ieteikumu partneris jūs atvedat mums klientu, un pārējo darām mēs. Kad klients samaksā, jūs saņemat atlīdzību.",
+        "link": "Skatīt citus sadarbības veidus"
       }
     },
     "professionalServices": {

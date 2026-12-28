@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Partnerių programa",
-        "title": "Tapkite Rediacc partneriu ir išsaugokite maržą",
-        "subtitle": "Programa „Rediacc Partner 1st“ skirta perpardavėjams, valdomų paslaugų teikėjams ir konsultantams. Registruokite sandorius, nemokamai sertifikuokite komandą ir išduokite bandomąsias licencijas klientams, kurie rimtai svarsto Enterprise.",
+        "title": "Parduokite Rediacc savo vardu",
+        "subtitle": "Perkate iš mūsų, patys nustatote kainą, o klientas moka jums. Perpardavėjams, valdomų paslaugų teikėjams ir konsultantams.",
         "primaryCta": "Tapti partneriu",
         "secondaryCta": "Partnerio prisijungimas",
         "note": "Prisijungti nemokama. Kiekvieną paraišką peržiūri žmogus."
       },
-      "benefits": {
-        "title": "Kodėl verta tapti partneriu",
-        "lede": "Trys dalykai, dėl kurių programai „Partner 1st“ verta skirti laiko.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "kuria programinę įrangą",
+        "licenses": "licencijos",
+        "paysUs": "mokate mums",
+        "you": "Jūsų įmonė",
+        "youNote": "jūsų vardas, jūsų kaina",
+        "offer": "jūsų pasiūlymas",
+        "paysYou": "moka jums",
+        "customer": "Jūsų klientas",
+        "customerNote": "valdo serverius",
+        "help": "Licencija yra paties jūsų kliento paskyroje."
+      },
+      "promises": {
+        "title": "Kaip su jumis dirbame",
         "items": [
           {
-            "title": "Registruokite sandorius, apsaugokite maržą",
-            "body": "Atveskite klientą ir užregistruokite sandorį. Kai jį patvirtinsime, sandoris apsaugomas 90 dienų: kol galioja jūsų registracija, netvirtiname kito partnerio registracijos tam pačiam klientui, o su sandoriu susietiems pasiūlymams taikoma registruoto sandorio nuolaida."
+            "title": "Kainą nustatote jūs",
+            "body": "Tik jūs sprendžiate, kiek moka jūsų klientas. Mūsų kainoraščio kainos yra tik rekomendacija."
           },
           {
-            "title": "Nemokamai sertifikuokite komandą",
-            "body": "Trys trumpos kryptys: pardavimai, technika ir klasterizacija. Mokomasi partnerių portale, o egzaminas nieko nekainuoja. Aukštesnis nei Registruotas lygis galioja tik tol, kol komanda turi galiojančius sertifikatus."
+            "title": "Jokių pardavimo planų",
+            "body": "Neturite nei pardavimo plano, nei priskirtos teritorijos, be to, galite parduoti ir kitus produktus. Pasiūlymas prasideda nuo {{min}} licencijų."
           },
           {
-            "title": "Patys išduokite bandomąsias licencijas",
-            "body": "Klientas rimtai svarsto Enterprise? Išduokite bandomąją licenciją nelaukdami mūsų: iki 30 dienų, iki 10 įrenginių, po vieną kiekvienam klientui, o vienu metu gali galioti 3."
+            "title": "Jūsų skaičiai lieka konfidencialūs",
+            "body": "Niekas, kas parduoda mūsų vardu, nemato jūsų kainų ar maržos. Šių duomenų nenaudojame siekdami perimti jūsų klientus tiesioginiams pardavimams."
+          },
+          {
+            "title": "Parduodame ir patys, to neslepiame",
+            "body": "Rediacc parduoda ir tiesiogiai, kiekvienam klientui ir savo kainomis. Tai žinote nuo pirmos dienos."
           }
         ]
       },
@@ -655,8 +671,7 @@
         }
       },
       "growth": {
-        "title": "Ką gauna partneriai",
-        "lede": "Keturi dalykai, dėl kurių partneriui verta parduoti Rediacc.",
+        "title": "Ką gaunate",
         "items": [
           {
             "title": "Sandoriai apsaugoti 90 dienų",
@@ -741,12 +756,6 @@
           "link": "Tapkite partneriu"
         }
       },
-      "finalCta": {
-        "title": "Norite parduoti Rediacc?",
-        "subtitle": "Prisijunkite prie programos „Partner 1st“ ir pradėkite registruoti sandorius.",
-        "button": "Tapti partneriu",
-        "note": "Paraiška jau patvirtinta? Prisijunkite prie partnerių portalo."
-      },
       "reseller": {
         "cta": "Norite tapti perpardavėju?",
         "lede": "Papasakokite apie savo įmonę. Kiekvieną paraišką perskaito žmogus ir atsako el. paštu.",
@@ -798,6 +807,14 @@
             "body": "Ją perskaitys žmogus ir atsakys jums el. paštu."
           }
         }
+      },
+      "found": {
+        "title": "Kaip klientai jus randa"
+      },
+      "other": {
+        "title": "Norite tik ką nors su mumis supažindinti?",
+        "body": "Kaip rekomenduojantis partneris atvedate mums klientą, o visa kita padarome mes. Kai klientas sumoka, gaunate atlygį.",
+        "link": "Peržiūrėkite kitus bendradarbiavimo būdus"
       }
     },
     "professionalServices": {

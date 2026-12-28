@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Program Kemitraan",
-        "title": "Bermitra dengan Rediacc, pertahankan margin",
-        "subtitle": "Program Rediacc Partner 1st dibuat untuk reseller, penyedia layanan terkelola, dan konsultan. Daftarkan transaksi, sertifikasi tim secara gratis, dan terbitkan lisensi uji coba kepada pelanggan yang serius mempertimbangkan Enterprise.",
+        "title": "Jual Rediacc atas nama perusahaan Anda",
+        "subtitle": "Anda membeli dari kami, menetapkan harga sendiri, dan pelanggan membayar kepada Anda. Untuk reseller, penyedia layanan terkelola, dan konsultan.",
         "primaryCta": "Menjadi Mitra",
         "secondaryCta": "Masuk Mitra",
         "note": "Gratis bergabung. Setiap permohonan ditinjau langsung oleh staf kami."
       },
-      "benefits": {
-        "title": "Mengapa bermitra dengan kami",
-        "lede": "Tiga hal yang membuat program Partner 1st sepadan dengan waktu Anda.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "pembuat perangkat lunak",
+        "licenses": "lisensi",
+        "paysUs": "Anda membayar kami",
+        "you": "Perusahaan Anda",
+        "youNote": "nama Anda, harga Anda",
+        "offer": "penawaran Anda",
+        "paysYou": "membayar Anda",
+        "customer": "Pelanggan Anda",
+        "customerNote": "menjalankan server",
+        "help": "Lisensi berada di akun milik pelanggan Anda sendiri."
+      },
+      "promises": {
+        "title": "Cara kami bekerja dengan Anda",
         "items": [
           {
-            "title": "Daftarkan transaksi, lindungi margin",
-            "body": "Bawa pelanggan kepada kami, lalu daftarkan transaksinya. Setelah kami setujui, transaksi dilindungi selama 90 hari: kami tidak menyetujui pendaftaran mitra lain untuk pelanggan yang sama selama pendaftaran Anda berlaku, dan diskon transaksi terdaftar berlaku untuk penawaran yang ditautkan dengannya."
+            "title": "Harga Anda, keputusan Anda",
+            "body": "Hanya Anda yang menentukan berapa yang dibayar pelanggan Anda. Harga daftar kami hanya rekomendasi."
           },
           {
-            "title": "Sertifikasi tim secara gratis",
-            "body": "Tiga jalur singkat: penjualan, teknis, dan clustering. Belajar dilakukan di portal mitra dan ujiannya gratis. Tingkat di atas Registered tetap berlaku hanya jika tim memiliki sertifikat yang masih valid."
+            "title": "Tanpa target",
+            "body": "Tidak ada target penjualan dan tidak ada pembagian wilayah, dan Anda boleh menjual produk lain juga. Penawaran dimulai dari {{min}} lisensi."
           },
           {
-            "title": "Terbitkan lisensi uji coba langsung",
-            "body": "Pelanggan serius mempertimbangkan Enterprise? Terbitkan lisensi uji coba tanpa menunggu kami: hingga 30 hari pada maksimal 10 mesin, satu per pelanggan, dan 3 dapat berjalan bersamaan."
+            "title": "Angka Anda tetap tertutup",
+            "body": "Tidak seorang pun yang menjual untuk kami dapat melihat harga atau margin Anda. Kami tidak memakai data ini untuk merebut pelanggan Anda lewat penjualan langsung."
+          },
+          {
+            "title": "Kami juga menjual, dan kami mengatakannya",
+            "body": "Rediacc juga menjual langsung, kepada setiap pelanggan dan dengan harganya sendiri. Anda mengetahuinya sejak hari pertama."
           }
         ]
       },
@@ -655,8 +671,7 @@
         }
       },
       "growth": {
-        "title": "Yang didapat mitra",
-        "lede": "Empat hal yang membuat menjual Rediacc sepadan dengan waktu mitra.",
+        "title": "Yang Anda dapatkan",
         "items": [
           {
             "title": "Transaksi dilindungi selama 90 hari",
@@ -741,12 +756,6 @@
           "link": "Menjadi mitra"
         }
       },
-      "finalCta": {
-        "title": "Siap menjual Rediacc?",
-        "subtitle": "Bergabunglah dengan program Partner 1st dan mulai daftarkan transaksi Anda.",
-        "button": "Menjadi Mitra",
-        "note": "Sudah disetujui? Masuk ke portal mitra."
-      },
       "reseller": {
         "cta": "Ingin menjadi reseller?",
         "lede": "Ceritakan perusahaan Anda. Staf kami membaca setiap permohonan dan menjawab lewat email.",
@@ -798,6 +807,14 @@
             "body": "Staf kami akan membacanya dan menjawab Anda lewat email."
           }
         }
+      },
+      "found": {
+        "title": "Cara pelanggan menemukan Anda"
+      },
+      "other": {
+        "title": "Hanya ingin memperkenalkan seseorang?",
+        "body": "Sebagai mitra referal, Anda membawa pelanggan kepada kami, dan kami mengurus selebihnya. Anda mendapat komisi saat pelanggan membayar.",
+        "link": "Lihat cara lain bekerja sama dengan kami"
       }
     },
     "professionalServices": {

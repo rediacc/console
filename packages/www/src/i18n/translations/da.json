@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Partnerprogram",
-        "title": "Bliv partner med Rediacc, og behold avancen",
-        "subtitle": "Rediacc Partner 1st Program er lavet til forhandlere, udbydere af administrerede tjenester og konsulenter. Registrer salg, certificer teamet gratis, og udsted testlicenser til kunder, der seriøst overvejer Enterprise.",
+        "title": "Sælg Rediacc i jeres eget navn",
+        "subtitle": "I køber hos os, I fastsætter jeres pris, og jeres kunde betaler jer. For forhandlere, udbydere af administrerede tjenester og konsulenter.",
         "primaryCta": "Bliv partner",
         "secondaryCta": "Partnerlogin",
         "note": "Det er gratis at være med. Hver ansøgning gennemgås af en medarbejder."
       },
-      "benefits": {
-        "title": "Hvorfor blive partner med os",
-        "lede": "Tre ting gør Partner 1st Program tiden værd.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "laver softwaren",
+        "licenses": "licenser",
+        "paysUs": "I betaler os",
+        "you": "Jeres virksomhed",
+        "youNote": "jeres navn, jeres pris",
+        "offer": "jeres tilbud",
+        "paysYou": "betaler jer",
+        "customer": "Jeres kunde",
+        "customerNote": "driver serverne",
+        "help": "Licensen ligger på jeres kundes egen konto."
+      },
+      "promises": {
+        "title": "Sådan arbejder vi sammen med jer",
         "items": [
           {
-            "title": "Registrer salg, beskyt avancen",
-            "body": "Bring os en kunde, og registrer salget. Når vi har godkendt det, er det beskyttet i 90 dage: Vi godkender ingen anden partners registrering for samme kunde, så længe din løber, og rabatten for registrerede salg gælder for de tilbud, der er knyttet til det."
+            "title": "Prisen er jeres",
+            "body": "Kun I bestemmer, hvad jeres kunde betaler. Vores listepriser er kun vejledende."
           },
           {
-            "title": "Certificer teamet gratis",
-            "body": "Tre korte forløb: salg, teknik og clustering. Undervisningen foregår i partnerportalen, og eksamen koster ikke noget. Et niveau over Registered gælder kun, så længe teamet har gyldige certifikater."
+            "title": "Ingen salgsmål",
+            "body": "I har intet salgsmål og intet distrikt, og I må også sælge andre produkter. Et tilbud starter ved {{min}} licenser."
           },
           {
-            "title": "Udsted testlicenser direkte",
-            "body": "Overvejer en kunde seriøst Enterprise? Udsted en testlicens uden at vente på os: op til 30 dage på op til 10 maskiner, én pr. kunde, og 3 kan køre på samme tid."
+            "title": "Jeres tal forbliver private",
+            "body": "Ingen, der sælger for os, ser jeres priser eller jeres avance. Vi bruger ikke disse data til at vinde jeres kunder til direkte salg."
+          },
+          {
+            "title": "Vi sælger også selv, og det siger vi åbent",
+            "body": "Rediacc sælger også direkte, til alle kunder og til egne priser. Det ved I fra første dag."
           }
         ]
       },
@@ -652,8 +668,7 @@
         }
       },
       "growth": {
-        "title": "Det får partnere",
-        "lede": "Fire ting, der gør det værd for en partner at sælge Rediacc.",
+        "title": "Det får I",
         "items": [
           {
             "title": "Salg beskyttet i 90 dage",
@@ -738,12 +753,6 @@
           "link": "Bliv partner"
         }
       },
-      "finalCta": {
-        "title": "Klar til at sælge Rediacc?",
-        "subtitle": "Kom med i Partner 1st Program, og begynd at registrere dine salg.",
-        "button": "Bliv partner",
-        "note": "Allerede godkendt? Log ind i partnerportalen."
-      },
       "reseller": {
         "cta": "Vil du være forhandler?",
         "lede": "Fortæl os om din virksomhed. En medarbejder læser hver ansøgning og svarer pr. e-mail.",
@@ -795,6 +804,14 @@
             "body": "En medarbejder læser den og svarer dig pr. e-mail."
           }
         }
+      },
+      "found": {
+        "title": "Sådan finder kunderne jer"
+      },
+      "other": {
+        "title": "Vil I kun henvise nogen til os?",
+        "body": "Som henvisningspartner bringer I os en kunde, og vi klarer resten. Når kunden betaler, får I et honorar.",
+        "link": "Se de andre måder at samarbejde med os på"
       }
     },
     "professionalServices": {

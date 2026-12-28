@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Partnerprogramma",
-        "title": "Word partner van Rediacc en behoud uw marge",
-        "subtitle": "Het Rediacc Partner 1st Program is gemaakt voor resellers, managed service providers en consultants. Registreer deals, certificeer uw team gratis en geef testlicenties uit aan klanten die Enterprise serieus overwegen.",
+        "title": "Verkoop Rediacc onder uw eigen naam",
+        "subtitle": "U koopt bij ons in, u bepaalt uw prijs en uw klant betaalt u. Voor resellers, managed service providers en consultants.",
         "primaryCta": "Partner worden",
         "secondaryCta": "Partnerlogin",
         "note": "Deelname is gratis. Elke aanvraag wordt door een mens beoordeeld."
       },
-      "benefits": {
-        "title": "Waarom partner van ons worden",
-        "lede": "Drie dingen maken het Partner 1st Program de tijd waard.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "maakt de software",
+        "licenses": "licenties",
+        "paysUs": "u betaalt ons",
+        "you": "Uw bedrijf",
+        "youNote": "uw naam, uw prijs",
+        "offer": "uw offerte",
+        "paysYou": "betaalt u",
+        "customer": "Uw klant",
+        "customerNote": "heeft de servers",
+        "help": "De licentie staat in het eigen account van uw klant."
+      },
+      "promises": {
+        "title": "Zo werken we met u samen",
         "items": [
           {
-            "title": "Registreer deals, bescherm de marge",
-            "body": "Breng ons een klant en registreer de deal. Na onze goedkeuring is de deal 90 dagen beschermd: zolang uw registratie loopt, keuren we geen registratie van een andere partner voor dezelfde klant goed, en de korting voor geregistreerde deals geldt voor de offertes die eraan gekoppeld zijn."
+            "title": "U bepaalt de prijs",
+            "body": "Alleen u bepaalt wat uw klant betaalt. Onze catalogusprijzen zijn slechts een advies."
           },
           {
-            "title": "Certificeer uw team gratis",
-            "body": "Drie korte trajecten: verkoop, techniek en clustering. U studeert in het partnerportaal en het examen kost niets. Een niveau boven Registered blijft alleen geldig met geldige certificaten in het team."
+            "title": "Geen targets",
+            "body": "U hebt geen verkoopdoel en geen vast gebied, en u mag ook andere producten verkopen. Een offerte begint bij {{min}} licenties."
           },
           {
-            "title": "Geef zelf testlicenties uit",
-            "body": "Overweegt een klant Enterprise serieus? Geef een testlicentie uit zonder op ons te wachten: tot 30 dagen op maximaal 10 machines, één per klant, en er kunnen er 3 tegelijk lopen."
+            "title": "Uw cijfers blijven privé",
+            "body": "Niemand die voor ons verkoopt, ziet uw prijzen of uw marge. We gebruiken deze gegevens niet om uw klanten te winnen voor directe verkoop."
+          },
+          {
+            "title": "Wij verkopen ook, en dat zeggen we erbij",
+            "body": "Rediacc verkoopt ook rechtstreeks, aan elke klant en tegen eigen prijzen. Dat weet u vanaf de eerste dag."
           }
         ]
       },
@@ -652,8 +668,7 @@
         }
       },
       "growth": {
-        "title": "Wat partners krijgen",
-        "lede": "Vier dingen die de verkoop van Rediacc de tijd van een partner waard maken.",
+        "title": "Wat u krijgt",
         "items": [
           {
             "title": "Deals 90 dagen beschermd",
@@ -738,12 +753,6 @@
           "link": "Word partner"
         }
       },
-      "finalCta": {
-        "title": "Klaar om Rediacc te verkopen?",
-        "subtitle": "Doe mee met het Partner 1st Program en begin met het registreren van uw deals.",
-        "button": "Partner worden",
-        "note": "Al goedgekeurd? Log in op het partnerportaal."
-      },
       "reseller": {
         "cta": "Wilt u reseller worden?",
         "lede": "Vertel ons over uw bedrijf. Een mens leest elke aanvraag en antwoordt per e-mail.",
@@ -795,6 +804,14 @@
             "body": "Een mens leest de aanvraag en antwoordt u per e-mail."
           }
         }
+      },
+      "found": {
+        "title": "Hoe klanten u vinden"
+      },
+      "other": {
+        "title": "Wilt u alleen iemand introduceren?",
+        "body": "Als verwijzingspartner brengt u ons een klant aan, en wij doen de rest. Als de klant betaalt, krijgt u een vergoeding.",
+        "link": "Bekijk de andere manieren om met ons samen te werken"
       }
     },
     "professionalServices": {

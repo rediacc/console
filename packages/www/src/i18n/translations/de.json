@@ -1542,29 +1542,126 @@
       "title": "Seite nicht gefunden"
     },
     "partners": {
-      "apply": {
-        "lede": "Erzählen Sie uns von Ihrem Unternehmen. Wir lesen jede Bewerbung und antworten per E-Mail.",
-        "title": "Jetzt für das Partner 1st Program bewerben"
+      "meta": {
+        "title": "Rediacc Partner 1st Program für Reseller",
+        "description": "Treten Sie dem Rediacc Partner 1st Program bei: Deals registrieren, kostenlos zertifizieren, Testlizenzen an Kunden vergeben, die Enterprise in Betracht ziehen."
       },
-      "benefits": {
+      "hero": {
+        "eyebrow": "Partnerprogramm",
+        "title": "Verkaufen Sie Rediacc im eigenen Namen",
+        "subtitle": "Sie kaufen bei uns ein, Sie legen Ihren Preis fest, und Ihr Kunde bezahlt Sie. Für Reseller, Managed-Service-Provider und Berater.",
+        "primaryCta": "Partner werden",
+        "secondaryCta": "Partner-Login",
+        "note": "Kostenlos. Jede Bewerbung wird persönlich geprüft."
+      },
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "entwickelt die Software",
+        "licenses": "Lizenzen",
+        "paysUs": "Sie zahlen uns",
+        "you": "Ihr Unternehmen",
+        "youNote": "Ihr Name, Ihr Preis",
+        "offer": "Ihr Angebot",
+        "paysYou": "bezahlt Sie",
+        "customer": "Ihr Kunde",
+        "customerNote": "betreibt die Server",
+        "help": "Die Lizenz liegt im eigenen Konto Ihres Kunden."
+      },
+      "promises": {
+        "title": "So arbeiten wir mit Ihnen zusammen",
         "items": [
           {
-            "body": "Bringen Sie uns einen Kunden und registrieren Sie den Deal. Sobald wir ihn genehmigen, ist der Deal 90 Tage geschützt: Solange Ihre Registrierung läuft, genehmigen wir für denselben Kunden keine Registrierung eines anderen Partners, und der Rabatt für registrierte Deals gilt für die damit verknüpften Angebote.",
-            "title": "Deals registrieren, Marge schützen"
+            "title": "Den Preis bestimmen Sie",
+            "body": "Allein Sie entscheiden, was Ihr Kunde bezahlt. Unsere Listenpreise sind nur eine Empfehlung."
           },
           {
-            "body": "Drei kurze Tracks: Vertrieb, Technik und Clustering. Gelernt wird im Partnerportal, und die Prüfung kostet nichts. Eine Stufe über „Registriert“ bleibt nur bestehen, wenn Ihr Team gültige Zertifikate hat.",
-            "title": "Ihr Team kostenlos zertifizieren"
+            "title": "Keine Verkaufsziele",
+            "body": "Sie haben kein Verkaufsziel und kein Verkaufsgebiet und dürfen auch andere Produkte verkaufen. Ein Angebot beginnt bei {{min}} Lizenzen."
           },
           {
-            "body": "Ein Kunde zieht Enterprise ernsthaft in Betracht? Stellen Sie eine Testlizenz aus, ohne auf uns zu warten: bis zu 30 Tage auf bis zu 10 Maschinen, eine pro Kunde, und 3 können gleichzeitig laufen.",
-            "title": "Testlizenzen selbst ausstellen"
+            "title": "Ihre Zahlen bleiben vertraulich",
+            "body": "Niemand, der für uns verkauft, sieht Ihre Preise oder Ihre Marge. Wir nutzen diese Daten nicht, um Ihre Kunden für den Direktvertrieb zu gewinnen."
+          },
+          {
+            "title": "Wir verkaufen auch selbst und sagen es offen",
+            "body": "Rediacc verkauft auch direkt, an jeden Kunden und zu eigenen Preisen. Das wissen Sie vom ersten Tag an."
           }
-        ],
-        "lede": "Drei Gründe, warum sich das Partner 1st Program für Sie lohnt.",
-        "title": "Warum mit uns zusammenarbeiten"
+        ]
+      },
+      "tiers": {
+        "title": "Die Partner-Stufen",
+        "lede": "Jeder Partner startet am Tag der Freigabe seiner Bewerbung als „Registriert“. Höhere Stufen vergeben wir, wenn das Geschäft wächst, und eine höhere Stufe bringt einen höheren Rabatt. Eine Stufe über „Registriert“ gilt nur, solange das Team zwei gültige Zertifikate hat.",
+        "requirementsLabel": "So erreichen Sie diese Stufe",
+        "benefitsLabel": "Das bekommen Sie",
+        "cards": [
+          {
+            "name": "Registriert",
+            "tagline": "Hier startet jeder Partner",
+            "requirements": ["Bewerben und freigeschaltet werden"],
+            "benefits": [
+              "Zugang zum Partnerportal",
+              "Deal-Registrierung mit Margenschutz",
+              "Kostenlose Zertifizierung für Vertrieb, Technik und Clustering",
+              "Testlizenzen für Kunden, die Enterprise in Betracht ziehen"
+            ]
+          },
+          {
+            "name": "Silber",
+            "tagline": "Zertifiziert und im Verkauf",
+            "requirements": [
+              "Zwei gültige Zertifikate im Team",
+              "Zertifikate bleiben 6 Monate gültig",
+              "Wir vergeben die Stufe, sobald es genug bezahlte Bestellungen bei uns gibt"
+            ],
+            "benefits": [
+              "Alles aus der Stufe Registriert",
+              "Ein höherer Rabatt auf registrierte Deals"
+            ]
+          },
+          {
+            "name": "Gold",
+            "tagline": "Wachstum mit uns",
+            "requirements": [
+              "Alles, was ein Silber-Partner tut",
+              "Wir vergeben die Stufe, wenn das Geschäft mit uns wächst"
+            ],
+            "benefits": ["Alles aus der Stufe Silber", "Eine höhere Rabattstufe"]
+          },
+          {
+            "name": "Platin",
+            "tagline": "Unsere engsten Partner",
+            "requirements": [
+              "Alles, was ein Gold-Partner tut",
+              "Wir vergeben die Stufe an unsere aktivsten Partner"
+            ],
+            "benefits": ["Alles aus der Stufe Gold", "Unser bester Partnerrabatt"]
+          }
+        ]
+      },
+      "how": {
+        "title": "So funktioniert's",
+        "steps": [
+          {
+            "title": "Bewerben",
+            "body": "Füllen Sie das kurze Formular unten aus und erzählen Sie uns, wie Sie verkaufen und wen Sie betreuen."
+          },
+          {
+            "title": "Freigabe erhalten",
+            "body": "Wir prüfen jede Bewerbung persönlich. Sobald Sie dabei sind, erhalten Sie einen Login und Zugang zum Partnerportal."
+          },
+          {
+            "title": "Lernen und zertifizieren",
+            "body": "Arbeiten Sie die Tracks Vertrieb, Technik und Clustering in Ihrem Tempo durch und bestehen Sie dann die Prüfungen, um die Zertifikate zu erhalten."
+          },
+          {
+            "title": "Deals registrieren und verkaufen",
+            "body": "Registrieren Sie Kundendeals, vergeben Sie Testlizenzen an Kunden, die Enterprise in Betracht ziehen, und erstellen Sie Angebote."
+          }
+        ]
       },
       "certification": {
+        "title": "Kostenlose Zertifizierung, drei Tracks",
+        "lede": "Jeder Partner kann sich kostenlos zertifizieren. Wählen Sie den passenden Track: Vertrieb, Technik oder Clustering. Das Lernprogramm liegt im Portal, sodass sich Ihr Team vor der Prüfung vorbereiten kann.",
         "facts": [
           "Drei Tracks: Vertrieb, Technik und Clustering",
           "Ein Lernprogramm direkt im Partnerportal",
@@ -1573,13 +1670,68 @@
           "Bestanden ab 10 richtigen Antworten; ab 17 gibt es das Pro-Zertifikat",
           "Zertifikate bleiben 6 Monate gültig",
           "Immer kostenlos"
-        ],
-        "lede": "Jeder Partner kann sich kostenlos zertifizieren. Wählen Sie den passenden Track: Vertrieb, Technik oder Clustering. Das Lernprogramm liegt im Portal, sodass sich Ihr Team vor der Prüfung vorbereiten kann.",
-        "title": "Kostenlose Zertifizierung, drei Tracks"
+        ]
+      },
+      "apply": {
+        "title": "Jetzt für das Partner 1st Program bewerben",
+        "lede": "Erzählen Sie uns von Ihrem Unternehmen. Wir lesen jede Bewerbung und antworten per E-Mail."
+      },
+      "form": {
+        "fields": {
+          "contactName": "Ihr Name",
+          "contactNamePlaceholder": "Vor- und Nachname",
+          "jobTitle": "Position",
+          "jobTitlePlaceholder": "Ihre Rolle",
+          "email": "Geschäftliche E-Mail",
+          "emailPlaceholder": "you@company.com",
+          "phone": "Telefon",
+          "phonePlaceholder": "Freiwillig",
+          "company": "Firmenname",
+          "companyPlaceholder": "Ihr Unternehmen",
+          "website": "Webseite",
+          "websitePlaceholder": "https://example.com",
+          "country": "Land",
+          "countryPlaceholder": "Land auswählen",
+          "partnerTypes": "Wie verkaufen Sie? Wählen Sie alles Zutreffende aus.",
+          "isDistributor": "Wir arbeiten als Distributor und verkaufen über andere Partner weiter.",
+          "howHeard": "Wie sind Sie auf uns aufmerksam geworden?",
+          "howHeardPlaceholder": "Bitte auswählen",
+          "message": "Möchten Sie uns noch etwas mitteilen?",
+          "messagePlaceholder": "Erzählen Sie uns von Ihrem Unternehmen und den Kunden, die Sie betreuen.",
+          "consent": "Ich bin damit einverstanden, zum Rediacc-Partnerprogramm kontaktiert zu werden."
+        },
+        "partnerTypeOptions": {
+          "reseller": "Wiederverkäufer",
+          "msp": "Managed-Service-Provider",
+          "consultant": "Berater",
+          "distributor": "Vertriebshändler",
+          "referral": "Empfehlungspartner"
+        },
+        "howHeardOptions": {
+          "search": "Suchmaschine",
+          "referral": "Ein Kollege oder Freund",
+          "event": "Eine Veranstaltung oder ein Webinar",
+          "socialMedia": "Soziale Medien",
+          "blog": "Blog oder Artikel",
+          "other": "Etwas anderes"
+        },
+        "submit": "Bewerbung absenden",
+        "sending": "Wird gesendet...",
+        "success": {
+          "title": "Bewerbung erhalten",
+          "body": "Danke für Ihr Interesse. Wir lesen jede Bewerbung und melden uns bald per E-Mail."
+        },
+        "errors": {
+          "requiredFields": "Bitte geben Sie Ihren Namen, Ihre geschäftliche E-Mail-Adresse, Ihr Unternehmen, Ihr Land und mindestens eine Vertriebsart an.",
+          "consent": "Bitte stimmen Sie der Kontaktaufnahme zu, damit wir auf Ihre Bewerbung antworten können.",
+          "captcha": "Bitte lösen Sie das Captcha, um fortzufahren.",
+          "captchaUnavailable": "Die Verifizierung konnte nicht geladen werden: Bitte überprüfen Sie Ihre Verbindung oder einen Werbeblocker.",
+          "captchaRetry": "Verifizierung neu laden",
+          "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+        }
       },
       "growth": {
-        "title": "Was Partner bekommen",
-        "lede": "Vier Gründe, warum sich der Vertrieb von Rediacc für Partner lohnt.",
+        "title": "Was Sie bekommen",
         "items": [
           {
             "title": "Deals 90 Tage geschützt",
@@ -1664,149 +1816,6 @@
           "link": "Partner werden"
         }
       },
-      "finalCta": {
-        "button": "Partner werden",
-        "note": "Bereits freigeschaltet? Melden Sie sich im Partnerportal an.",
-        "subtitle": "Werden Sie Teil des Partner 1st Program und registrieren Sie Ihre ersten Deals.",
-        "title": "Bereit, Rediacc zu verkaufen?"
-      },
-      "form": {
-        "errors": {
-          "captcha": "Bitte lösen Sie das Captcha, um fortzufahren.",
-          "captchaUnavailable": "Die Verifizierung konnte nicht geladen werden: Bitte überprüfen Sie Ihre Verbindung oder einen Werbeblocker.",
-          "captchaRetry": "Verifizierung neu laden",
-          "consent": "Bitte stimmen Sie der Kontaktaufnahme zu, damit wir auf Ihre Bewerbung antworten können.",
-          "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
-          "requiredFields": "Bitte geben Sie Ihren Namen, Ihre geschäftliche E-Mail-Adresse, Ihr Unternehmen, Ihr Land und mindestens eine Vertriebsart an."
-        },
-        "fields": {
-          "company": "Firmenname",
-          "companyPlaceholder": "Ihr Unternehmen",
-          "consent": "Ich bin damit einverstanden, zum Rediacc-Partnerprogramm kontaktiert zu werden.",
-          "contactName": "Ihr Name",
-          "contactNamePlaceholder": "Vor- und Nachname",
-          "country": "Land",
-          "countryPlaceholder": "Land auswählen",
-          "email": "Geschäftliche E-Mail",
-          "emailPlaceholder": "you@company.com",
-          "howHeard": "Wie sind Sie auf uns aufmerksam geworden?",
-          "howHeardPlaceholder": "Bitte auswählen",
-          "isDistributor": "Wir arbeiten als Distributor und verkaufen über andere Partner weiter.",
-          "jobTitle": "Position",
-          "jobTitlePlaceholder": "Ihre Rolle",
-          "message": "Möchten Sie uns noch etwas mitteilen?",
-          "messagePlaceholder": "Erzählen Sie uns von Ihrem Unternehmen und den Kunden, die Sie betreuen.",
-          "partnerTypes": "Wie verkaufen Sie? Wählen Sie alles Zutreffende aus.",
-          "phone": "Telefon",
-          "phonePlaceholder": "Freiwillig",
-          "website": "Webseite",
-          "websitePlaceholder": "https://example.com"
-        },
-        "howHeardOptions": {
-          "blog": "Blog oder Artikel",
-          "event": "Eine Veranstaltung oder ein Webinar",
-          "other": "Etwas anderes",
-          "referral": "Ein Kollege oder Freund",
-          "search": "Suchmaschine",
-          "socialMedia": "Soziale Medien"
-        },
-        "partnerTypeOptions": {
-          "consultant": "Berater",
-          "distributor": "Vertriebshändler",
-          "msp": "Managed-Service-Provider",
-          "referral": "Empfehlungspartner",
-          "reseller": "Wiederverkäufer"
-        },
-        "sending": "Wird gesendet...",
-        "submit": "Bewerbung absenden",
-        "success": {
-          "body": "Danke für Ihr Interesse. Wir lesen jede Bewerbung und melden uns bald per E-Mail.",
-          "title": "Bewerbung erhalten"
-        }
-      },
-      "hero": {
-        "eyebrow": "Partnerprogramm",
-        "note": "Kostenlos. Jede Bewerbung wird persönlich geprüft.",
-        "primaryCta": "Partner werden",
-        "secondaryCta": "Partner-Login",
-        "subtitle": "Das Rediacc Partner 1st Program wurde für Reseller, Managed-Service-Provider und Berater entwickelt. Registrieren Sie Ihre Deals, lassen Sie Ihr Team kostenlos zertifizieren und vergeben Sie Testlizenzen an Kunden, die Enterprise ernsthaft in Betracht ziehen.",
-        "title": "Werden Sie Partner von Rediacc und behalten Sie Ihre Marge"
-      },
-      "how": {
-        "steps": [
-          {
-            "body": "Füllen Sie das kurze Formular unten aus und erzählen Sie uns, wie Sie verkaufen und wen Sie betreuen.",
-            "title": "Bewerben"
-          },
-          {
-            "body": "Wir prüfen jede Bewerbung persönlich. Sobald Sie dabei sind, erhalten Sie einen Login und Zugang zum Partnerportal.",
-            "title": "Freigabe erhalten"
-          },
-          {
-            "body": "Arbeiten Sie die Tracks Vertrieb, Technik und Clustering in Ihrem Tempo durch und bestehen Sie dann die Prüfungen, um die Zertifikate zu erhalten.",
-            "title": "Lernen und zertifizieren"
-          },
-          {
-            "body": "Registrieren Sie Kundendeals, vergeben Sie Testlizenzen an Kunden, die Enterprise in Betracht ziehen, und erstellen Sie Angebote.",
-            "title": "Deals registrieren und verkaufen"
-          }
-        ],
-        "title": "So funktioniert's"
-      },
-      "meta": {
-        "description": "Treten Sie dem Rediacc Partner 1st Program bei: Deals registrieren, kostenlos zertifizieren, Testlizenzen an Kunden vergeben, die Enterprise in Betracht ziehen.",
-        "title": "Rediacc Partner 1st Program für Reseller"
-      },
-      "tiers": {
-        "benefitsLabel": "Das bekommen Sie",
-        "cards": [
-          {
-            "benefits": [
-              "Zugang zum Partnerportal",
-              "Deal-Registrierung mit Margenschutz",
-              "Kostenlose Zertifizierung für Vertrieb, Technik und Clustering",
-              "Testlizenzen für Kunden, die Enterprise in Betracht ziehen"
-            ],
-            "name": "Registriert",
-            "requirements": ["Bewerben und freigeschaltet werden"],
-            "tagline": "Hier startet jeder Partner"
-          },
-          {
-            "benefits": [
-              "Alles aus der Stufe Registriert",
-              "Ein höherer Rabatt auf registrierte Deals"
-            ],
-            "name": "Silber",
-            "requirements": [
-              "Zwei gültige Zertifikate im Team",
-              "Zertifikate bleiben 6 Monate gültig",
-              "Wir vergeben die Stufe, sobald es genug bezahlte Bestellungen bei uns gibt"
-            ],
-            "tagline": "Zertifiziert und im Verkauf"
-          },
-          {
-            "benefits": ["Alles aus der Stufe Silber", "Eine höhere Rabattstufe"],
-            "name": "Gold",
-            "requirements": [
-              "Alles, was ein Silber-Partner tut",
-              "Wir vergeben die Stufe, wenn das Geschäft mit uns wächst"
-            ],
-            "tagline": "Wachstum mit uns"
-          },
-          {
-            "benefits": ["Alles aus der Stufe Gold", "Unser bester Partnerrabatt"],
-            "name": "Platin",
-            "requirements": [
-              "Alles, was ein Gold-Partner tut",
-              "Wir vergeben die Stufe an unsere aktivsten Partner"
-            ],
-            "tagline": "Unsere engsten Partner"
-          }
-        ],
-        "lede": "Jeder Partner startet am Tag der Freigabe seiner Bewerbung als „Registriert“. Höhere Stufen vergeben wir, wenn das Geschäft wächst, und eine höhere Stufe bringt einen höheren Rabatt. Eine Stufe über „Registriert“ gilt nur, solange das Team zwei gültige Zertifikate hat.",
-        "requirementsLabel": "So erreichen Sie diese Stufe",
-        "title": "Die Partner-Stufen"
-      },
       "reseller": {
         "cta": "Reseller werden?",
         "lede": "Erzählen Sie uns von Ihrem Unternehmen. Ein Mensch liest jede Bewerbung und antwortet per E-Mail.",
@@ -1858,6 +1867,14 @@
             "body": "Ein Mensch liest sie und antwortet Ihnen per E-Mail."
           }
         }
+      },
+      "found": {
+        "title": "Wie Kunden Sie finden"
+      },
+      "other": {
+        "title": "Möchten Sie nur jemanden empfehlen?",
+        "body": "Als Empfehlungspartner bringen Sie uns einen Kunden, und den Rest übernehmen wir. Wenn der Kunde zahlt, bekommen Sie eine Vergütung.",
+        "link": "Andere Wege der Zusammenarbeit ansehen"
       }
     },
     "personaPages": {

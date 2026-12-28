@@ -488,27 +488,43 @@
       },
       "hero": {
         "eyebrow": "Partnerský program",
-        "title": "Staňte se partnerem Rediacc a ponechte si marži",
-        "subtitle": "Program Rediacc Partner 1st je určen resellerům, poskytovatelům spravovaných služeb a konzultantům. Registrujte obchody, certifikujte tým zdarma a vydávejte testovací licence zákazníkům, kteří vážně zvažují Enterprise.",
+        "title": "Prodávejte Rediacc pod vlastním jménem",
+        "subtitle": "Nakupujete u nás, cenu určujete vy a zákazník platí vám. Pro resellery, poskytovatele spravovaných služeb a konzultanty.",
         "primaryCta": "Stát se partnerem",
         "secondaryCta": "Přihlášení partnerů",
         "note": "Vstup je zdarma. Každou žádost posuzuje člověk."
       },
-      "benefits": {
-        "title": "Proč se stát naším partnerem",
-        "lede": "Tři věci, díky kterým se program Partner 1st vyplatí.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "vyvíjí software",
+        "licenses": "licence",
+        "paysUs": "platíte nám",
+        "you": "Vaše firma",
+        "youNote": "vaše jméno i cena",
+        "offer": "vaše nabídka",
+        "paysYou": "platí vám",
+        "customer": "Váš zákazník",
+        "customerNote": "provozuje servery",
+        "help": "Licence je vedena na vlastním účtu zákazníka."
+      },
+      "promises": {
+        "title": "Jak s vámi spolupracujeme",
         "items": [
           {
-            "title": "Registrujte obchody, chraňte marži",
-            "body": "Přiveďte zákazníka a obchod zaregistrujte. Po našem schválení je obchod chráněn 90 dní: dokud vaše registrace běží, neschválíme registraci jiného partnera pro stejného zákazníka a na nabídky s ní spojené se uplatní sleva za registrovaný obchod."
+            "title": "Cenu určujete vy",
+            "body": "O tom, kolik váš zákazník zaplatí, rozhodujete jen vy. Naše ceníkové ceny jsou pouze doporučení."
           },
           {
-            "title": "Certifikujte tým zdarma",
-            "body": "Tři krátké kurzy: obchodní, technický a clustering. Studuje se v partnerském portálu a zkouška nic nestojí. Úroveň vyšší než Registered platí jen tehdy, když má tým platné certifikáty."
+            "title": "Žádné prodejní cíle",
+            "body": "Nemáte prodejní cíl ani vymezené území a můžete prodávat i jiné produkty. Nabídka začíná na {{min}} licencích."
           },
           {
-            "title": "Vydávejte testovací licence sami",
-            "body": "Zákazník vážně zvažuje Enterprise? Vydejte testovací licenci bez čekání na nás: až na 30 dní, až pro 10 strojů, jednu na zákazníka, a současně mohou běžet 3."
+            "title": "Vaše čísla zůstávají důvěrná",
+            "body": "Nikdo, kdo u nás prodává, nevidí vaše ceny ani vaši marži. Tato data nepoužíváme k tomu, abychom vaše zákazníky získávali pro přímý prodej."
+          },
+          {
+            "title": "Také prodáváme a říkáme to",
+            "body": "Rediacc prodává i přímo, každému zákazníkovi a za vlastní ceny. Víte to od prvního dne."
           }
         ]
       },
@@ -652,8 +668,7 @@
         }
       },
       "growth": {
-        "title": "Co partneři získají",
-        "lede": "Čtyři věci, díky kterým se partnerovi vyplatí prodávat Rediacc.",
+        "title": "Co získáte",
         "items": [
           {
             "title": "Obchody chráněné 90 dní",
@@ -738,12 +753,6 @@
           "link": "Staňte se partnerem"
         }
       },
-      "finalCta": {
-        "title": "Chcete prodávat Rediacc?",
-        "subtitle": "Vstupte do programu Partner 1st a začněte registrovat obchody.",
-        "button": "Stát se partnerem",
-        "note": "Už máte schválení? Přihlaste se do partnerského portálu."
-      },
       "reseller": {
         "cta": "Chcete být resellerem?",
         "lede": "Popište nám svou firmu. Každou žádost čte člověk a odpovídá e-mailem.",
@@ -795,6 +804,14 @@
             "body": "Přečte ji člověk a odpoví vám e-mailem."
           }
         }
+      },
+      "found": {
+        "title": "Jak vás zákazníci najdou"
+      },
+      "other": {
+        "title": "Chcete nám jen někoho doporučit?",
+        "body": "Jako doporučující partner nám přivedete zákazníka a zbytek uděláme my. Když zákazník zaplatí, dostanete odměnu.",
+        "link": "Podívejte se na další způsoby spolupráce s námi"
       }
     },
     "professionalServices": {

@@ -1534,29 +1534,120 @@
       "title": "找不到页面"
     },
     "partners": {
-      "apply": {
-        "lede": "告诉我们您的业务情况，我们会逐一查看每份申请并通过邮件回复。",
-        "title": "申请加入 Partner 1st 合作伙伴计划"
+      "meta": {
+        "title": "面向经销商的 Rediacc Partner 1st 合作伙伴计划",
+        "description": "加入 Rediacc Partner 1st 合作伙伴计划。报备商机保护您的利润，免费获得认证，并向考虑 Enterprise 的客户签发测试许可证。"
       },
-      "benefits": {
+      "hero": {
+        "eyebrow": "合作伙伴计划",
+        "title": "以贵公司的名义销售 Rediacc",
+        "subtitle": "您从我们这里采购，价格由您决定，客户向您付款。面向经销商、托管服务提供商和顾问。",
+        "primaryCta": "成为合作伙伴",
+        "secondaryCta": "合作伙伴登录",
+        "note": "免费加入，每份申请都有专人审核。"
+      },
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "开发软件",
+        "licenses": "许可证",
+        "paysUs": "向我们付款",
+        "you": "贵公司",
+        "youNote": "您的名义和价格",
+        "offer": "您的报价",
+        "paysYou": "向您付款",
+        "customer": "您的客户",
+        "customerNote": "运行服务器",
+        "help": "许可证保存在您客户自己的账户中。"
+      },
+      "promises": {
+        "title": "我们如何与您合作",
         "items": [
           {
-            "body": "为我们带来客户，然后报备商机。经我们批准后，该商机受保护 90 天：在您的报备有效期间，我们不会批准其他合作伙伴对同一客户的报备，商机报备折扣适用于与该商机关联的报价。",
-            "title": "报备商机，保护利润"
+            "title": "价格由您决定",
+            "body": "客户支付多少，只由您决定。我们的目录价仅为建议价。"
           },
           {
-            "body": "三个简短的方向：销售、技术和集群。学习在合作伙伴门户中进行，考试免费。高于 Registered 的等级，只有在团队持有有效证书期间才保持有效。",
-            "title": "免费认证您的团队"
+            "title": "没有销售指标",
+            "body": "没有销售指标，也没有区域限制，您还可以销售其他产品。报价从 {{min}} 个许可证起。"
           },
           {
-            "body": "客户正在认真考虑 Enterprise？无需等待我们，直接签发测试许可证：最长 30 天、最多 10 台机器，每个客户限一份，可同时有效 3 份。",
-            "title": "自主签发测试许可证"
+            "title": "您的价格和利润保密",
+            "body": "为我们做销售的任何人都看不到您的价格和利润。我们不会利用这些数据为直销争取您的客户。"
+          },
+          {
+            "title": "我们也直接销售，并明确告知",
+            "body": "Rediacc 也按自己的价格向所有客户直接销售。这一点您从第一天就知道。"
           }
-        ],
-        "lede": "三个理由，让 Partner 1st 合作伙伴计划值得您加入。",
-        "title": "为什么要和我们合作"
+        ]
+      },
+      "tiers": {
+        "title": "合作伙伴等级阶梯",
+        "lede": "每位合作伙伴在申请获批当天以 Registered 身份加入。随着业务增长，我们会授予更高等级，等级越高折扣越大。高于 Registered 的等级，仅在团队持有两张有效证书期间适用。",
+        "requirementsLabel": "如何达到",
+        "benefitsLabel": "您能获得什么",
+        "cards": [
+          {
+            "name": "Registered",
+            "tagline": "每位合作伙伴的起点",
+            "requirements": ["提交申请并通过审核"],
+            "benefits": [
+              "使用合作伙伴门户",
+              "商机报备，保护利润",
+              "免费的销售、技术和集群认证",
+              "面向考虑 Enterprise 的客户的测试许可证"
+            ]
+          },
+          {
+            "name": "Silver",
+            "tagline": "已认证，正在开单",
+            "requirements": [
+              "团队持有两张有效证书",
+              "证书有效期为 6 个月",
+              "当与我们的已付订单足够多时，我们授予该等级"
+            ],
+            "benefits": ["Registered 等级的所有权益", "报备商机享受更大折扣"]
+          },
+          {
+            "name": "Gold",
+            "tagline": "与我们共同成长",
+            "requirements": [
+              "拥有 Silver 合作伙伴的所有权益",
+              "随着与我们的业务增长，由我们授予该等级"
+            ],
+            "benefits": ["Silver 等级的所有权益", "更高一档的折扣"]
+          },
+          {
+            "name": "Platinum",
+            "tagline": "我们最紧密的合作伙伴",
+            "requirements": ["拥有 Gold 合作伙伴的所有权益", "我们将该等级授予最活跃的合作伙伴"],
+            "benefits": ["Gold 等级的所有权益", "我们最优的合作伙伴折扣"]
+          }
+        ]
+      },
+      "how": {
+        "title": "运作方式",
+        "steps": [
+          {
+            "title": "提交申请",
+            "body": "填写下方的简短表单，告诉我们您的销售方式和服务对象。"
+          },
+          {
+            "title": "获得批准",
+            "body": "我们会逐一人工审核每份申请。通过后，您将获得登录账号和合作伙伴门户的使用权限。"
+          },
+          {
+            "title": "学习并认证",
+            "body": "按自己的节奏学完销售、技术和集群方向的课程，然后通过考试即可获得证书。"
+          },
+          {
+            "title": "报备商机，开始销售",
+            "body": "报备客户商机，向考虑 Enterprise 的客户签发测试许可证，并制作报价。"
+          }
+        ]
       },
       "certification": {
+        "title": "免费认证，三个方向",
+        "lede": "每位合作伙伴都能免费认证。根据人员情况选择方向：销售、技术或集群。学习课程就在门户里，团队可以在考试前充分准备。",
         "facts": [
           "三个方向：销售、技术和集群",
           "学习课程内置于合作伙伴门户",
@@ -1565,13 +1656,68 @@
           "答对 10 题及以上即可通过；答对 17 题及以上可获得 Pro 证书",
           "证书有效期为 6 个月",
           "始终免费"
-        ],
-        "lede": "每位合作伙伴都能免费认证。根据人员情况选择方向：销售、技术或集群。学习课程就在门户里，团队可以在考试前充分准备。",
-        "title": "免费认证，三个方向"
+        ]
+      },
+      "apply": {
+        "title": "申请加入 Partner 1st 合作伙伴计划",
+        "lede": "告诉我们您的业务情况，我们会逐一查看每份申请并通过邮件回复。"
+      },
+      "form": {
+        "fields": {
+          "contactName": "您的姓名",
+          "contactNamePlaceholder": "姓和名",
+          "jobTitle": "职位",
+          "jobTitlePlaceholder": "您的职务",
+          "email": "工作邮箱",
+          "emailPlaceholder": "you@company.com",
+          "phone": "电话",
+          "phonePlaceholder": "选填",
+          "company": "公司名称",
+          "companyPlaceholder": "您的公司",
+          "website": "网站",
+          "websitePlaceholder": "https://example.com",
+          "country": "国家/地区",
+          "countryPlaceholder": "选择您的国家/地区",
+          "partnerTypes": "您如何销售？可多选。",
+          "isDistributor": "我们是分销商，通过其他合作伙伴转售。",
+          "howHeard": "您是如何了解到我们的？",
+          "howHeardPlaceholder": "请选择",
+          "message": "还有什么想告诉我们的？",
+          "messagePlaceholder": "介绍一下您的业务和您服务的客户。",
+          "consent": "我同意接收有关 Rediacc 合作伙伴计划的联系。"
+        },
+        "partnerTypeOptions": {
+          "reseller": "经销商",
+          "msp": "托管服务提供商",
+          "consultant": "顾问",
+          "distributor": "分销商",
+          "referral": "推荐合作伙伴"
+        },
+        "howHeardOptions": {
+          "search": "搜索引擎",
+          "referral": "同事或朋友介绍",
+          "event": "活动或网络研讨会",
+          "socialMedia": "社交媒体",
+          "blog": "博客或文章",
+          "other": "其他"
+        },
+        "submit": "提交申请",
+        "sending": "发送中...",
+        "success": {
+          "title": "申请已收到",
+          "body": "感谢您的关注。我们会仔细查看每份申请，并尽快通过邮件回复。"
+        },
+        "errors": {
+          "requiredFields": "请填写姓名、工作邮箱、公司、国家/地区，并至少选择一种销售方式。",
+          "consent": "请同意接收联系，以便我们回复您的申请。",
+          "captcha": "请完成验证码后继续。",
+          "captchaUnavailable": "验证加载失败，请检查网络连接或广告拦截程序。",
+          "captchaRetry": "重新加载验证",
+          "generic": "出了点问题，请重试。"
+        }
       },
       "growth": {
-        "title": "合作伙伴能得到什么",
-        "lede": "销售 Rediacc 值得合作伙伴投入时间的四个理由。",
+        "title": "您能获得什么",
         "items": [
           {
             "title": "商机受保护 90 天",
@@ -1656,143 +1802,6 @@
           "link": "成为合作伙伴"
         }
       },
-      "finalCta": {
-        "button": "成为合作伙伴",
-        "note": "已经通过审核？登录合作伙伴门户。",
-        "subtitle": "加入 Partner 1st 合作伙伴计划，开始报备您的商机。",
-        "title": "准备好销售 Rediacc 了吗？"
-      },
-      "form": {
-        "errors": {
-          "captcha": "请完成验证码后继续。",
-          "captchaUnavailable": "验证加载失败，请检查网络连接或广告拦截程序。",
-          "captchaRetry": "重新加载验证",
-          "consent": "请同意接收联系，以便我们回复您的申请。",
-          "generic": "出了点问题，请重试。",
-          "requiredFields": "请填写姓名、工作邮箱、公司、国家/地区，并至少选择一种销售方式。"
-        },
-        "fields": {
-          "company": "公司名称",
-          "companyPlaceholder": "您的公司",
-          "consent": "我同意接收有关 Rediacc 合作伙伴计划的联系。",
-          "contactName": "您的姓名",
-          "contactNamePlaceholder": "姓和名",
-          "country": "国家/地区",
-          "countryPlaceholder": "选择您的国家/地区",
-          "email": "工作邮箱",
-          "emailPlaceholder": "you@company.com",
-          "howHeard": "您是如何了解到我们的？",
-          "howHeardPlaceholder": "请选择",
-          "isDistributor": "我们是分销商，通过其他合作伙伴转售。",
-          "jobTitle": "职位",
-          "jobTitlePlaceholder": "您的职务",
-          "message": "还有什么想告诉我们的？",
-          "messagePlaceholder": "介绍一下您的业务和您服务的客户。",
-          "partnerTypes": "您如何销售？可多选。",
-          "phone": "电话",
-          "phonePlaceholder": "选填",
-          "website": "网站",
-          "websitePlaceholder": "https://example.com"
-        },
-        "howHeardOptions": {
-          "blog": "博客或文章",
-          "event": "活动或网络研讨会",
-          "other": "其他",
-          "referral": "同事或朋友介绍",
-          "search": "搜索引擎",
-          "socialMedia": "社交媒体"
-        },
-        "partnerTypeOptions": {
-          "consultant": "顾问",
-          "distributor": "分销商",
-          "msp": "托管服务提供商",
-          "referral": "推荐合作伙伴",
-          "reseller": "经销商"
-        },
-        "sending": "发送中...",
-        "submit": "提交申请",
-        "success": {
-          "body": "感谢您的关注。我们会仔细查看每份申请，并尽快通过邮件回复。",
-          "title": "申请已收到"
-        }
-      },
-      "hero": {
-        "eyebrow": "合作伙伴计划",
-        "note": "免费加入，每份申请都有专人审核。",
-        "primaryCta": "成为合作伙伴",
-        "secondaryCta": "合作伙伴登录",
-        "subtitle": "Rediacc Partner 1st 合作伙伴计划专为经销商、托管服务提供商和顾问打造。报备商机、免费认证团队，并向认真考虑 Enterprise 的客户签发测试许可证。",
-        "title": "与 Rediacc 合作，利润稳稳到手"
-      },
-      "how": {
-        "steps": [
-          {
-            "body": "填写下方的简短表单，告诉我们您的销售方式和服务对象。",
-            "title": "提交申请"
-          },
-          {
-            "body": "我们会逐一人工审核每份申请。通过后，您将获得登录账号和合作伙伴门户的使用权限。",
-            "title": "获得批准"
-          },
-          {
-            "body": "按自己的节奏学完销售、技术和集群方向的课程，然后通过考试即可获得证书。",
-            "title": "学习并认证"
-          },
-          {
-            "body": "报备客户商机，向考虑 Enterprise 的客户签发测试许可证，并制作报价。",
-            "title": "报备商机，开始销售"
-          }
-        ],
-        "title": "运作方式"
-      },
-      "meta": {
-        "description": "加入 Rediacc Partner 1st 合作伙伴计划。报备商机保护您的利润，免费获得认证，并向考虑 Enterprise 的客户签发测试许可证。",
-        "title": "面向经销商的 Rediacc Partner 1st 合作伙伴计划"
-      },
-      "tiers": {
-        "benefitsLabel": "您能获得什么",
-        "cards": [
-          {
-            "benefits": [
-              "使用合作伙伴门户",
-              "商机报备，保护利润",
-              "免费的销售、技术和集群认证",
-              "面向考虑 Enterprise 的客户的测试许可证"
-            ],
-            "name": "Registered",
-            "requirements": ["提交申请并通过审核"],
-            "tagline": "每位合作伙伴的起点"
-          },
-          {
-            "benefits": ["Registered 等级的所有权益", "报备商机享受更大折扣"],
-            "name": "Silver",
-            "requirements": [
-              "团队持有两张有效证书",
-              "证书有效期为 6 个月",
-              "当与我们的已付订单足够多时，我们授予该等级"
-            ],
-            "tagline": "已认证，正在开单"
-          },
-          {
-            "benefits": ["Silver 等级的所有权益", "更高一档的折扣"],
-            "name": "Gold",
-            "requirements": [
-              "拥有 Silver 合作伙伴的所有权益",
-              "随着与我们的业务增长，由我们授予该等级"
-            ],
-            "tagline": "与我们共同成长"
-          },
-          {
-            "benefits": ["Gold 等级的所有权益", "我们最优的合作伙伴折扣"],
-            "name": "Platinum",
-            "requirements": ["拥有 Gold 合作伙伴的所有权益", "我们将该等级授予最活跃的合作伙伴"],
-            "tagline": "我们最紧密的合作伙伴"
-          }
-        ],
-        "lede": "每位合作伙伴在申请获批当天以 Registered 身份加入。随着业务增长，我们会授予更高等级，等级越高折扣越大。高于 Registered 的等级，仅在团队持有两张有效证书期间适用。",
-        "requirementsLabel": "如何达到",
-        "title": "合作伙伴等级阶梯"
-      },
       "reseller": {
         "cta": "想成为经销商吗？",
         "lede": "请介绍您的公司。每份申请都有专人阅读，并通过邮件回复。",
@@ -1844,6 +1853,14 @@
             "body": "会有专人阅读，并通过邮件回复您。"
           }
         }
+      },
+      "found": {
+        "title": "客户如何找到您"
+      },
+      "other": {
+        "title": "您只想引荐客户？",
+        "body": "作为推荐合作伙伴，您把客户介绍给我们，其余由我们来做。客户付款后，您即可获得报酬。",
+        "link": "查看其他合作方式"
       }
     },
     "personaPages": {

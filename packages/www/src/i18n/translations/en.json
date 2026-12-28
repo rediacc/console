@@ -487,28 +487,44 @@
         "description": "Join The Rediacc Partner 1st Program. Register deals to protect margin, earn free certification, and issue test licenses to customers considering Enterprise."
       },
       "hero": {
-        "eyebrow": "Partner Program",
-        "title": "Partner with Rediacc, keep the margin",
-        "subtitle": "The Rediacc Partner 1st Program is built for resellers, managed service providers, and consultants. Register deals, certify the team for free, and issue test licenses to customers who are seriously considering Enterprise.",
-        "primaryCta": "Become a Partner",
-        "secondaryCta": "Partner Login",
+        "eyebrow": "Partner program",
+        "title": "Sell Rediacc in your own name",
+        "subtitle": "You buy from us, you set your price, and your customer pays you. For resellers, managed service providers and consultants.",
+        "primaryCta": "Become a partner",
+        "secondaryCta": "Partner login",
         "note": "Free to join. Every application is reviewed by a person."
       },
-      "benefits": {
-        "title": "Why partner with us",
-        "lede": "Three things make the Partner 1st Program worth the time.",
+      "flow": {
+        "rediacc": "Rediacc",
+        "rediaccNote": "makes the software",
+        "licenses": "licenses",
+        "paysUs": "you pay us",
+        "you": "Your company",
+        "youNote": "your name, your price",
+        "offer": "your offer",
+        "paysYou": "pays you",
+        "customer": "Your customer",
+        "customerNote": "runs the servers",
+        "help": "The license stands in your customer's own account."
+      },
+      "promises": {
+        "title": "How we work with you",
         "items": [
           {
-            "title": "Register deals, protect the margin",
-            "body": "Bring us a customer, then register the deal. Once we approve it, the deal is protected for 90 days: we approve no other partner's registration for the same customer while yours runs, and the registered-deal discount applies to the offers linked to it."
+            "title": "Your price is yours",
+            "body": "You alone decide what your customer pays. Our list prices are only a recommendation."
           },
           {
-            "title": "Certify the team for free",
-            "body": "Three short tracks: sales, technical and clustering. Study happens in the partner portal and the exam costs nothing. A tier above Registered stays in force only with valid certificates on the team."
+            "title": "No targets",
+            "body": "You have no sales target and no territory, and you may sell other products too. An offer starts at {{min}} licenses."
           },
           {
-            "title": "Issue test licenses directly",
-            "body": "A customer is seriously considering Enterprise? Issue a test license without waiting on us: up to 30 days on up to 10 machines, one per customer, and 3 can run at the same time."
+            "title": "Your numbers stay private",
+            "body": "Nobody who sells for us sees your prices or your margin. We do not use this data to win your customers for direct sales."
+          },
+          {
+            "title": "We sell too, and we say so",
+            "body": "Rediacc also sells directly, to every customer and at its own prices. You know that from the first day."
           }
         ]
       },
@@ -652,8 +668,7 @@
         }
       },
       "growth": {
-        "title": "What partners get",
-        "lede": "Four things that make selling Rediacc worth a partner's time.",
+        "title": "What you get",
         "items": [
           {
             "title": "Deals protected for 90 days",
@@ -738,12 +753,6 @@
           "link": "Become a partner"
         }
       },
-      "finalCta": {
-        "title": "Ready to sell Rediacc?",
-        "subtitle": "Join the Partner 1st Program and start registering your deals.",
-        "button": "Become a Partner",
-        "note": "Already approved? Log in to the partner portal."
-      },
       "reseller": {
         "cta": "Want to be a reseller?",
         "lede": "Tell us about your company. A person reads every application and answers by email.",
@@ -795,6 +804,14 @@
             "body": "A person reads it and answers you by email."
           }
         }
+      },
+      "found": {
+        "title": "How customers find you"
+      },
+      "other": {
+        "title": "Do you only want to introduce somebody?",
+        "body": "As a referral partner you bring us a customer, and we do the rest. You get a fee when the customer pays.",
+        "link": "See the other ways to work with us"
       }
     },
     "professionalServices": {
