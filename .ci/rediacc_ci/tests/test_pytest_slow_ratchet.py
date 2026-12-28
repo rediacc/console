@@ -651,8 +651,8 @@ def test_control_a_slow_reading_from_busy_re_times_still_fails_and_names_the_loa
     """Unchecked is not a pass: every re-time ran with 9 and 7 cores busy elsewhere, so the reading may be contention, and the test still fails with the load named."""
     parallel = _phased_run(tmp_path / "p.xml", 33.5)
     retimes = [
-        _loaded_run(tmp_path / "c1.xml", 12.0, 9.0),
-        _loaded_run(tmp_path / "c2.xml", 11.0, 7.0),
+        _loaded_run(tmp_path / "c1.xml", 16.0, 9.0),
+        _loaded_run(tmp_path / "c2.xml", 15.0, 7.0),
     ]
     rc, out = _run(
         tmp_path, capsys, [parallel], [], *[a for j in retimes for a in ("--confirm", str(j))]
@@ -670,15 +670,17 @@ def test_control_a_slow_reading_from_busy_re_times_still_fails_and_names_the_loa
     ("seconds", "loads", "rc"),
     [
         (10.1, [9.0, 7.0], 0),
-        (10.6, [9.0, 7.0], 1),
+        (13.4, [9.0, 7.0], 0),
+        (13.6, [9.0, 7.0], 1),
         (10.1, [9.0, 0.5], 1),
+        (13.0, [9.0, 0.5], 1),
         (10.1, [9.0, None], 1),
     ],
 )
 def test_a_reading_barely_over_needs_one_quiet_re_time_to_be_a_finding(
     tmp_path, capsys, seconds, loads, rc
 ):
-    """2026-12-25: one test at 10.1 s beside another job cost a full run of 45 minutes. Further over, one quiet re-time or an unknown load keep the finding."""
+    """2026-12-25: one test at 10.1 s beside another job cost a full run of 45 minutes, and on 2026-12-28 ten at up to 13.0 s did. Further over, one quiet re-time or an unknown load keep the finding."""
     parallel = _phased_run(tmp_path / "p.xml", 33.5)
     retimes = [
         _loaded_run(tmp_path / ("c%d.xml" % i), seconds, load) for i, load in enumerate(loads)
@@ -862,8 +864,9 @@ def _clocked_run(
     path: pathlib.Path, cpu: float, share: float | None, wall: float = 30.0
 ) -> pathlib.Path:
     junit = _cpu_run(path, cpu, wall)
-    wait = quiet.Wait(quiet=False, waited_s=0.0, busy=9.0, limit=2.0)
-    quiet.write_load(junit, 9.0, 2.0, wait, share)
+    # A quiet machine, so that the clock alone decides.
+    wait = quiet.Wait(quiet=True, waited_s=0.0, busy=0.5, limit=2.0)
+    quiet.write_load(junit, 0.5, 2.0, wait, share)
     return junit
 
 
@@ -890,8 +893,8 @@ def test_a_re_times_cpu_seconds_count_at_the_full_clock(tmp_path, capsys, cpu, s
 
 def test_control_wall_seconds_are_never_corrected_by_the_clock(tmp_path, capsys):
     retime = _phased_run(tmp_path / "c1.xml", 12.9)
-    wait = quiet.Wait(quiet=False, waited_s=0.0, busy=9.0, limit=2.0)
-    quiet.write_load(retime, 9.0, 2.0, wait, 0.62)
+    wait = quiet.Wait(quiet=True, waited_s=0.0, busy=0.5, limit=2.0)
+    quiet.write_load(retime, 0.5, 2.0, wait, 0.62)
     parallel = _phased_run(tmp_path / "p.xml", 33.5)
     rc, _out = _run(tmp_path, capsys, [parallel], [], "--confirm", str(retime))
     assert rc == 1

@@ -36,8 +36,8 @@ if typing.TYPE_CHECKING:
     from xml.etree import ElementTree
 
 THRESHOLD_S = 10.0
-# How far over the threshold a reading may lie that only busy re-times support, before it is a finding all the same.
-UNCONFIRMED_SLACK = 0.05
+# How far over the threshold a reading may lie that only busy re-times support, before it is a finding all the same. Below the measured effect: a busy SMT sibling alone stretches the CPU seconds of the same work by half or more after the clock is taken out (`pytest_slow_quiet`, WHY). On 2026-12-28 ten tests that no change had touched read 10.6 to 13.0 s beside 14 busy cores and cost a full run.
+UNCONFIRMED_SLACK = 0.35
 ALLOW_NAME = "pytest-slow-allow.json"
 JUNIT_RELPATH = ".ci/cache/quality-pytest/junit.xml"
 # A file whose shared fixture setup totals more than this is named in the information lines; below it the line is noise.
@@ -374,7 +374,7 @@ def describe_load(node: str, timing: Timing) -> str:
 def split_unconfirmed(
     slow: list[tuple[str, float]], timing: Timing, threshold: float
 ) -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
-    """`(findings, readings that prove nothing)`. A reading at most `UNCONFIRMED_SLACK` over the threshold whose every re-time ran under a recorded load is contention or a test at the limit, and a full run is not repeated for it. One quiet re-time, an unknown load or a larger reading keeps the finding."""
+    """`(findings, readings that prove nothing)`. A reading at most `UNCONFIRMED_SLACK` over the threshold whose every re-time ran under a recorded load is as likely contention as a slow test, and a full run is not repeated for it. One quiet re-time, an unknown load or a larger reading keeps the finding."""
 
     def unproven(node: str, seconds: float) -> bool:
         loads = timing.retime_loads.get(node) or []
