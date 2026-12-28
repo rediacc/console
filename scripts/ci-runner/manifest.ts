@@ -39215,6 +39215,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/cli/src/services/core/vscode-server-remote.ts',
       'packages/cli/src/services/executor/command-kind-session.ts',
       'packages/cli/src/services/executor/job-remote.ts',
+      'packages/cli/src/services/executor/live-steps.ts',
       'packages/cli/src/services/executor/local-executor-provision.ts',
       'packages/cli/src/services/executor/local-executor.ts',
       'packages/cli/src/services/feedback/list.ts',

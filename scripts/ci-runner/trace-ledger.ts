@@ -2817,13 +2817,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 93.6,
   },
   'check:ci-run-animation-coverage': {
-    tracedAt: '2026-12-27T21:42Z',
-    tree: 'e6afc23e3b0ce9c6e03638c6b7cb599752cc0afd',
+    tracedAt: '2026-12-28T19:52Z',
+    tree: '398afa3f7c6597b3c7e751ca7f369ec9e5fb14f0',
     verdict: 'paths',
-    reads: 322,
+    reads: 323,
     listed: 6,
     coveragePct: 1.4,
-    seconds: 4.2,
+    seconds: 5.4,
   },
   'check:ci-runner-advice': {
     tracedAt: '2026-11-24T09:06Z',
