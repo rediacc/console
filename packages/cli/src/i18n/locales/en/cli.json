@@ -849,7 +849,7 @@
         "optionPassword": "Login password of a new server, used once. Only a sealed request may carry it; in a terminal use --ask-password or --password-env",
         "optionPasswordEnv": "Read the login password from this environment variable, use it once and put the SSH key of the config on the machine",
         "optionAskPassword": "Ask for the login password, use it once and put the SSH key of the config on the machine",
-        "optionHostKey": "SSH host key fingerprint of the server (SHA256:...). Every login of this run accepts this key and no other",
+        "optionHostKey": "Fingerprint of the server's SSH key (SHA256:...), only together with a password. Left empty, it is shown to a person for comparison before the password is sent",
         "passwordPrompt": "Login password (used once, not saved)",
         "confirmHostKey": "{{type}} host key of {{ip}}: {{fingerprint}}. Compare it with the one your provider shows. Is it the same?",
         "hostKeyNotConfirmed": "The host key was not confirmed. Nothing was sent to the server.",

@@ -1465,7 +1465,7 @@
   "commands.machine.add.keyAlreadyThere": "The SSH key of this config was accepted already. The password was not used.",
   "commands.machine.add.keyInstalled": "The public SSH key of this config is on the machine. The password is no longer needed.",
   "commands.machine.add.optionAskPassword": "Ask for the login password, use it once and put the SSH key of the config on the machine",
-  "commands.machine.add.optionHostKey": "SSH host key fingerprint of the server (SHA256:...). Every login of this run accepts this key and no other",
+  "commands.machine.add.optionHostKey": "Fingerprint of the server's SSH key (SHA256:...), only together with a password. Left empty, it is shown to a person for comparison before the password is sent",
   "commands.machine.add.optionPassword": "Login password of a new server, used once. Only a sealed request may carry it; in a terminal use --ask-password or --password-env",
   "commands.machine.add.optionPasswordEnv": "Read the login password from this environment variable, use it once and put the SSH key of the config on the machine",
   "commands.machine.add.passwordPrompt": "Login password (used once, not saved)",

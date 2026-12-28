@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'c4e94c61a9de4a87';
+export const CLI_CONTRACT_VERSION = 'a90378235202e60d';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "c4e94c61a9de4a87",
+  "version": "a90378235202e60d",
   "languages": [
     "en"
   ],
@@ -10521,7 +10521,7 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "common",
           "display": "readable",
           "descriptionKey": "commands.machine.add.optionHostKey",
-          "label": "SSH host key fingerprint of the server (SHA256:...). Every login of this run accepts this key and no other"
+          "label": "Fingerprint of the server's SSH key (SHA256:...), only together with a password. Left empty, it is shown to a person for comparison before the password is sent"
         }
       ],
       "positionals": [

@@ -108,7 +108,7 @@ Register an existing machine that is reachable over SSH. For a new server that o
 - `--ask-password`: Ask for the login password, use it once and put the SSH key of the config on the machine
 - `--password-env <var>`: Read the login password from this environment variable, use it once and put the SSH key of the config on the machine
 - `--password <value>`: Login password of a new server, used once. Only a sealed request may carry it; in a terminal use --ask-password or --password-env
-- `--host-key <fingerprint>`: SSH host key fingerprint of the server (SHA256:...). Every login of this run accepts this key and no other
+- `--host-key <fingerprint>`: Fingerprint of the server's SSH key (SHA256:...), only together with a password. Left empty, it is shown to a person for comparison before the password is sent
 
 > MCP tool
 
