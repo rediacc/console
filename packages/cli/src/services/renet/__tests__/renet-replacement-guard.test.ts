@@ -485,7 +485,11 @@ describe('an executor (a served request)', () => {
     return runInRequestContext({ output: createOutputState(), stdout: [], stderr: [] }, fn);
   }
 
-  async function acquire(access: 'provision' | 'read-only', sftp: ReturnType<typeof remote>) {
+  async function acquire(
+    access: 'provision' | 'read-only',
+    sftp: ReturnType<typeof remote>,
+    explicitSetup?: boolean
+  ) {
     state.version = '0.0.0-dev';
     const { acquireRemoteRenet } = await import('../renet-execution.js');
     const { renetProvisioner } = await import('../renet-provisioner.js');
@@ -496,11 +500,55 @@ describe('an executor (a served request)', () => {
         { renetPath: writeBinary(renetBytes('2.4.0')) },
         MACHINE,
         'key',
-        { machineName: 'hostinger' },
+        { machineName: 'hostinger', explicitSetup },
         sftp as never
       )
     );
   }
+
+  it('an explicit setup puts the first renet on a machine that has none', async () => {
+    const result = await acquire('provision', remote(null, null), true);
+    expect(result.uploaded).toBe(true);
+    expect(stageMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('an explicit setup replaces no renet a machine has, older, newer or a dev build', async () => {
+    for (const version of ['2.3.0', '9.0.0', '0.0.0-dev']) {
+      for (const [slot, current] of [
+        [null, { hash: 'theirs', version }],
+        [{ hash: 'theirs', version }, null],
+      ]) {
+        const result = await acquire('provision', remote(slot, current), true);
+        expect(result.uploaded).toBe(false);
+      }
+    }
+    expect(stageMock).not.toHaveBeenCalled();
+  });
+
+  it('a look that failed is no empty machine: the setup stops and uploads nothing', async () => {
+    const sftp = remote(null, { hash: 'theirs', version: '9.0.0' });
+    const original = sftp.exec.getMockImplementation();
+    sftp.exec.mockImplementation((command: string) =>
+      command.includes('uname -m')
+        ? (original?.(command) ?? Promise.resolve(''))
+        : Promise.reject(new Error('connection reset'))
+    );
+    await expect(acquire('provision', sftp, true)).rejects.toThrow('connection reset');
+    expect(stageMock).not.toHaveBeenCalled();
+  });
+
+  it('a renet that appears between the look and the install is kept', async () => {
+    const sftp = remote(null, null);
+    const original = sftp.exec.getMockImplementation();
+    sftp.exec.mockImplementation((command: string) =>
+      command.includes('/current/renet') && !command.includes('SLOT_HASH')
+        ? Promise.resolve('theirs\nrenet version 9.0.0')
+        : (original?.(command) ?? Promise.resolve(''))
+    );
+    const error = await acquire('provision', sftp, true).catch((caught: unknown) => caught);
+    expect((error as CliExitError).code).toBe('RENET_UPLOAD_REFUSED_IN_EXECUTOR');
+    expect(stageMock).not.toHaveBeenCalled();
+  });
 
   it('the incident: runs the renet the machine has and uploads nothing', async () => {
     const dev = { hash: 'branch', version: '0.0.0-dev' };
@@ -534,7 +582,6 @@ describe('an executor (a served request)', () => {
     const error = await acquire('provision', remote(null, null)).catch((caught: unknown) => caught);
     expect((error as CliExitError).code).toBe('RENET_NOT_ON_MACHINE');
     expect((error as Error).message).toContain('rdc machine setup hostinger');
-    expect((error as Error).message).toContain('without --proxy');
     expect(stageMock).not.toHaveBeenCalled();
   });
 

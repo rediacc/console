@@ -88,6 +88,17 @@ const CACHE_TTL_MS = 60 * 60 * 1000;
 /** A provision's result; a refusal carries its code. */
 type GuardedProvisionResult = ProvisionResult & { code?: RenetRefusalCode };
 
+/** What a served request gets for a machine that has a renet: the machine keeps it. */
+function refusedInExecutor(host: string): GuardedProvisionResult {
+  return {
+    success: false,
+    action: 'failed',
+    remotePath: REMOTE_INSTALL_PATH,
+    code: 'RENET_UPLOAD_REFUSED_IN_EXECUTOR',
+    error: `An executor never replaces a machine's renet: ${host} keeps the one it has. Run \`rdc machine setup\` without --proxy to update it.`,
+  };
+}
+
 /**
  * Service for provisioning renet binaries to remote Linux machines.
  *
@@ -127,18 +138,16 @@ class RenetProvisionerService {
     options?: ProvisionOptions,
     sharedSftp?: SFTPClient
   ): Promise<GuardedProvisionResult> {
-    // `acquireRemoteRenet` routes a served request away from here. This is the last line, ahead of the verified cache and any exec, so no other route inside a request can reach a machine's renet.
-    if (currentRequestContext() !== undefined) {
-      return {
-        success: false,
-        action: 'failed',
-        remotePath: REMOTE_INSTALL_PATH,
-        code: 'RENET_UPLOAD_REFUSED_IN_EXECUTOR',
-        error: `An executor never replaces a machine's renet: ${config.host} keeps the one it has. Run \`rdc machine setup\` without --proxy to update it.`,
-      };
+    // `acquireRemoteRenet` routes a served request away from here, except the first install of an explicit setup. This is the last line, ahead of the verified cache and any exec, so no other route inside a request can reach a machine's renet.
+    const firstInstallOnly = options?.firstInstallOnly === true;
+    if (currentRequestContext() !== undefined && !firstInstallOnly) {
+      return refusedInExecutor(config.host);
     }
     const cacheKey = this.buildCacheKey(config);
-    const verified = await this.lookupVerified(cacheKey, options?.localBinaryPath);
+    // A first install looks at the machine itself: a remembered match would answer for a machine that has renet.
+    const verified = firstInstallOnly
+      ? null
+      : await this.lookupVerified(cacheKey, options?.localBinaryPath);
     const router =
       verified && (await this.confirmRemoteSlot(config, cacheKey, verified, sharedSftp, options));
     if (verified && router) {
@@ -388,6 +397,9 @@ class RenetProvisionerService {
     const current = await getRemoteHashAndVersion(sftp, REMOTE_CURRENT_PATH, {
       strict: true,
     });
+    if (options?.firstInstallOnly === true && (remote.hash || current.hash)) {
+      return refusedInExecutor(config.host);
+    }
     const versionRejected = this.buildVersionRejectedResult(config.host, remote, current, context);
     if (versionRejected) return versionRejected;
     // The only point where a binary is about to leave this workstation: the guard runs here, ahead of the pin and its record so a refusal leaves neither behind, and a no-op provision (hashes already match) never pays for it.

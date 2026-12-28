@@ -34,6 +34,7 @@ import type { RenetDrift } from './renet-inspect.js';
 import { renetProvisioner } from './renet-provisioner.js';
 import {
   inExecutor,
+  mayInstallFirst,
   mayOfferReplacement,
   type RenetHold,
   renetHold,
@@ -113,7 +114,8 @@ export function resolveRenetPath(configuredPath: string): string {
  *
  * Required at every call site: a default is how every read-only verb once came
  * to replace the production binary. An executor gets `'read-only'` whatever it
- * asks for: {@link inExecutor}.
+ * asks for ({@link inExecutor}), except that an explicit setup puts the first
+ * renet on a machine that has none ({@link mayInstallFirst}).
  */
 export type RenetAccess = 'read-only' | 'provision';
 
@@ -165,7 +167,7 @@ async function acquireReadOnly(
     if (executor) {
       throw new CliExitError(
         'RENET_NOT_ON_MACHINE',
-        `renet is not installed on ${machineName}, and an executor never installs it. Run 'rdc machine setup ${machineName}' without --proxy to provision it.`,
+        `renet is not installed on ${machineName}, and this command does not install it. Run 'rdc machine setup ${machineName}' first.`,
         { exitCode: EXIT_CODES.STATE_MISMATCH }
       );
     }
@@ -185,6 +187,22 @@ async function acquireReadOnly(
     }
   }
   return { remotePath: inspected.remotePath, uploaded: false, drift: inspected.drift };
+}
+
+/** Whether a fresh look finds no renet. A look that failed answers the same; the provisioner then asks again and stops. */
+async function hasNoRenet(
+  machine: MachineConfig,
+  machineName: string,
+  sshPrivateKey: string,
+  localBinaryPath: string | undefined,
+  sftp?: SFTPClient
+): Promise<boolean> {
+  const { drift } = await renetProvisioner.inspect(
+    sftpConfigForMachine(machine, sshPrivateKey, machineName),
+    { localBinaryPath, fresh: true },
+    sftp
+  );
+  return drift === 'missing';
 }
 
 /** Answers already given this process, per host: a verb that connects twice asks once. */
@@ -274,7 +292,10 @@ export async function acquireRemoteRenet(
       sftp
     );
   }
-  if (!mayUpload) {
+  const firstInstallOnly =
+    mayInstallFirst(access, options.explicitSetup) &&
+    (await hasNoRenet(machine, machineName, sshPrivateKey, localBinaryPath, sftp));
+  if (!mayUpload && !firstInstallOnly) {
     return acquireReadOnly(machine, machineName, sshPrivateKey, localBinaryPath, sftp, held);
   }
 
@@ -295,6 +316,7 @@ export async function acquireRemoteRenet(
       deferRouterRefresh: options.deferRouterRefresh,
       machineName,
       debug: options.debug,
+      ...(firstInstallOnly && { firstInstallOnly }),
       ...previewTouchOption(options.machineName),
       ...(selection?.guarded === true && {
         uploadGuard: () => assertRenetSourceClean(selection.localBinaryPath, machine),

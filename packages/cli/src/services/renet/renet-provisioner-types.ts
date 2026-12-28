@@ -82,6 +82,11 @@ export interface ProvisionOptions {
    * reaches the machine.
    */
   uploadGuard?: () => void | Promise<void>;
+  /**
+   * Install only on a machine that has no renet, neither in the slot nor under `current`, and refuse any
+   * other. The one provision a served request may ask for: an explicit `machine setup` of a new machine.
+   */
+  firstInstallOnly?: boolean;
 }
 
 export interface ProvisionContext {
