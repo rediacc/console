@@ -29,7 +29,7 @@ import {
   getFreshProvisionEntry,
   recordProvisionVerified,
 } from './provision-state.js';
-import { resolveRenetBinary } from './renet-binary-source.js';
+import { RenetBinaryForArchMissing, resolveRenetBinary } from './renet-binary-source.js';
 import { stageRenetBinary } from './renet-binary-transfer.js';
 import {
   classifyInspect,
@@ -198,8 +198,7 @@ class RenetProvisionerService {
 
     return withSharedOrPooledSftp(sharedSftp, config, async (sftp) => {
       const arch = await this.resolveArch(sftp, cacheKey);
-      const { binary, sourcePath } = await resolveRenetBinary(arch, options?.localBinaryPath);
-      const localHash = await this.computeLocalHash(arch, binary, sourcePath);
+      const localHash = await this.localHashFor(arch, options?.localBinaryPath);
       const { result, bothMatch } = classifyInspect(
         arch,
         localHash,
@@ -481,6 +480,20 @@ class RenetProvisionerService {
     const arch = await detectRemoteArch(sftp);
     this.archByHost.set(cacheKey, arch);
     return arch;
+  }
+
+  /** The hash of this rdc's renet for a processor, or '' when it holds none: a look needs no binary. */
+  private async localHashFor(
+    arch: RenetArch,
+    localBinaryPath: string | undefined
+  ): Promise<string> {
+    try {
+      const { binary, sourcePath } = await resolveRenetBinary(arch, localBinaryPath);
+      return await this.computeLocalHash(arch, binary, sourcePath);
+    } catch (error) {
+      if (error instanceof RenetBinaryForArchMissing) return '';
+      throw error;
+    }
   }
 
   /**

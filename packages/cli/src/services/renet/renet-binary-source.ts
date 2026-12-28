@@ -5,6 +5,19 @@
 import * as fs from 'node:fs/promises';
 import * as path from 'node:path';
 import { getEmbeddedRenetBinary, isSEA, type RenetArch } from '../core/embedded-assets.js';
+import { inExecutor } from './renet-upload-decision.js';
+
+/** This rdc holds no renet for the machine's processor. A look at the machine still runs what is there. */
+export class RenetBinaryForArchMissing extends Error {
+  constructor(arch: RenetArch, wanted: string) {
+    super(
+      inExecutor()
+        ? `The web console cannot install renet on a machine with an ${arch} processor. Run 'rdc machine setup <name>' on a computer with rdc installed; the console works with the machine afterwards.`
+        : `Cross-compiled Linux binary not found at ${wanted}. Rebuild renet with ./rdc.sh or ./build.sh dev to generate Linux binaries.`
+    );
+    this.name = 'RenetBinaryForArchMissing';
+  }
+}
 
 /**
  * Get the binary data from either embedded assets or a local file.
@@ -31,10 +44,7 @@ export async function resolveRenetBinary(
       try {
         return { binary: await fs.readFile(linuxBinaryPath), sourcePath: linuxBinaryPath };
       } catch {
-        throw new Error(
-          `Cross-compiled Linux binary not found at ${linuxBinaryPath}. ` +
-            'Rebuild renet with ./rdc.sh or ./build.sh dev to generate Linux binaries.'
-        );
+        throw new RenetBinaryForArchMissing(arch, linuxBinaryPath);
       }
     }
     return { binary: await fs.readFile(localBinaryPath), sourcePath: localBinaryPath };

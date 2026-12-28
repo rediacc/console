@@ -550,6 +550,32 @@ describe('an executor (a served request)', () => {
     expect(stageMock).not.toHaveBeenCalled();
   });
 
+  /** The remote with the processor this host does not have, so the CLI holds no renet for it. */
+  function otherProcessor(slot: RemoteRenet | null, current: RemoteRenet | null) {
+    const sftp = remote(slot, current);
+    const original = sftp.exec.getMockImplementation();
+    sftp.exec.mockImplementation((command: string) =>
+      command.includes('uname -m')
+        ? Promise.resolve(process.arch === 'arm64' ? 'x86_64\n' : 'aarch64\n')
+        : (original?.(command) ?? Promise.resolve(''))
+    );
+    return sftp;
+  }
+
+  it('runs the renet of a machine with another processor, though it carries none for it', async () => {
+    const theirs = { hash: 'theirs', version: '2.4.0' };
+    const result = await acquire('provision', otherProcessor(null, theirs));
+    expect(result.remotePath).toBe('/usr/lib/rediacc/renet/current/renet');
+    expect(result.uploaded).toBe(false);
+  });
+
+  it('a new machine with another processor is told where its setup runs', async () => {
+    await expect(acquire('provision', otherProcessor(null, null), true)).rejects.toThrow(
+      /web console cannot install renet .* on a computer with rdc installed/
+    );
+    expect(stageMock).not.toHaveBeenCalled();
+  });
+
   it('the incident: runs the renet the machine has and uploads nothing', async () => {
     const dev = { hash: 'branch', version: '0.0.0-dev' };
     const sftp = remote(dev, dev);
