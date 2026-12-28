@@ -249,8 +249,9 @@ describe('a repository change through the hosted executor', () => {
     );
     await expect(afterChange(doc)).resolves.toBe(false);
     expect(mocks.warn).toHaveBeenCalledOnce();
-    expect(warned()).toContain('/repositories/gitlab');
-    expect(warned()).not.toContain('/repositories/mail');
+    expect(warned()).toContain('also needs gitlab.');
+    expect(warned()).not.toContain('mail');
+    expect(warned()).not.toContain('/repositories');
     expect(warned()).toContain('rdc backup schedule -m hostinger');
     expect(warned()).toContain('--proxy');
     expect(warned()).not.toContain('config that owns it');
@@ -263,7 +264,7 @@ describe('a repository change through the hosted executor', () => {
     const doc = sliceDocument({ mail: family({ latest: MAIL }) }, { include: ['mail'] });
     await expect(afterChange(doc)).resolves.toBe(false);
     expect(mocks.warn).toHaveBeenCalledOnce();
-    expect(warned()).toContain('/datastores/pool');
+    expect(warned()).toContain('the datastore pool');
     expect(mocks.acquireRemoteRenet).not.toHaveBeenCalled();
     expect(applied()).toBeUndefined();
   });
@@ -292,7 +293,7 @@ describe('a schedule for every original, through the hosted executor', () => {
     const moves = () => repoChangeMovesSchedule('hostinger', DRILL);
     await expect(onSlice(doc, [], moves)).resolves.toBe(true);
     await expect(afterChange(doc)).resolves.toBe(false);
-    expect(warned()).toContain('/repositories/gitlab');
+    expect(warned()).toContain('also needs the list of all apps.');
   });
 
   it('a fork that became the original of its app is still excluded there, so the command is named', async () => {
@@ -324,7 +325,7 @@ describe('a schedule for every original, through the hosted executor', () => {
     });
     Object.assign(resources.machines?.hostinger ?? {}, { backupStrategies: ['nightly', 'wide'] });
     await expect(afterChange(doc, ['/backupStrategies/wide'])).resolves.toBe(false);
-    expect(warned()).toContain('/repositories');
+    expect(warned()).toContain('the list of all apps');
     expect(applied()).toBeUndefined();
   });
 });
@@ -469,7 +470,7 @@ describe('backup schedule through the hosted executor', () => {
     machineHolds(WK_BENCH_ORIGIN);
     const doc = sliceDocument({}, { include: ['mail:latest'] });
     await expect(onSlice(doc, [], () => pushBackupSchedule('hostinger'))).rejects.toThrow(
-      '/repositories/mail'
+      'also needs mail.'
     );
     expect(mocks.exec).not.toHaveBeenCalled();
     expect(applied()).toBeUndefined();
@@ -479,7 +480,7 @@ describe('backup schedule through the hosted executor', () => {
     machineHolds(WK_BENCH_ORIGIN);
     await expect(
       onSlice(sliceDocument({}), [], () => pushBackupSchedule('hostinger'))
-    ).rejects.toThrow('/repositories');
+    ).rejects.toThrow('also needs the list of all apps.');
     expect(mocks.acquireRemoteRenet).not.toHaveBeenCalled();
   });
 

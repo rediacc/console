@@ -64,7 +64,11 @@ import {
   resolveMachineCpuCount,
 } from './backup-schedule-reconcile.js';
 import { scheduleSliceOf } from './backup-schedule-slice.js';
-import { assertSliceHoldsSchedule, ScheduleSliceError } from './backup-schedule-slice-guard.js';
+import {
+  assertSliceHoldsSchedule,
+  missingInWords,
+  ScheduleSliceError,
+} from './backup-schedule-slice-guard.js';
 import {
   machineUnitSpecs,
   type ScheduledStrategy,
@@ -316,7 +320,7 @@ export async function reconcileSchedulesAfterRepoChange(
       outputService.warn(
         t('commands.backup.schedule.sliceAfterChange', {
           machine: machineName,
-          missing: error.missing.join(', '),
+          missing: missingInWords(error.missing),
         })
       );
       return false;
