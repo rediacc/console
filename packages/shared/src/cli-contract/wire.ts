@@ -295,6 +295,17 @@ export const AiPresentCardSchema = z.discriminatedUnion('type', [
     type: z.literal('table'),
     columns: z.array(z.string().max(200)).min(1).max(20),
     rows: z.array(z.array(z.string().max(2000)).max(20)).max(200),
+    /**
+     * The run whose result the table is, set by the executor from the handle the model named: the page shows it on that
+     * run's card. `filled`: the executor took the cells from the stored result; without it the model wrote them.
+     */
+    run: z
+      .strictObject({
+        toolCallId: z.string().min(1).max(200),
+        handle: z.string().min(1).max(200).optional(),
+        filled: z.literal(true).optional(),
+      })
+      .optional(),
   }),
   z.strictObject({
     type: z.literal('status'),
