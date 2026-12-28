@@ -564,6 +564,22 @@
         "de"
       ],
       "reason": "The German subject of the mail already names a \"Testlizenz\" for the company."
+    },
+    {
+      "file": "packages/www/src/i18n/translations/en.json",
+      "key": [
+        "pages",
+        "company",
+        "cta",
+        "buttons",
+        "contact"
+      ],
+      "english": "5d95990512da",
+      "languages": [
+        "ja",
+        "ko"
+      ],
+      "reason": "The button leads to the same contact form as before. The Japanese and the Korean word is the usual name of such a button there, \"inquiry\", and says \"write to us\" as well as \"get in touch\"."
     }
   ]
 }
