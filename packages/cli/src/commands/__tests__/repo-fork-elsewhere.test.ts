@@ -236,7 +236,7 @@ const go = (more: object = {}) =>
 const said = () => [...w.info.mock.calls, ...w.warn.mock.calls].flat().join('\n');
 const guidOf = () =>
   (w.repos['shop-dst:try'] as { repositoryGuid: string } | undefined)?.repositoryGuid ?? '-';
-const AFTER_THE_COPY = ['key dst', 'settings of src to dst', 'delete src', 'up dst'];
+const AFTER_THE_COPY = ['key dst', 'settings of src to dst', 'delete src', 'up dst'] as const;
 const ALL = ['fork src', 'backup_push src', ...AFTER_THE_COPY];
 
 describe('the way of a fork to another machine', () => {

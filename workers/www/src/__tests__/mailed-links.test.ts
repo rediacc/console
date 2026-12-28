@@ -10,9 +10,7 @@ import { describe, expect, test, vi } from 'vitest';
 import { WK_SITE_ORIGIN } from '../../../../packages/shared/src/config/well-known.generated.js';
 import worker from '../index';
 
-const source = fileURLToPath(
-  new URL('../../../../private/account/src/', import.meta.url).href
-);
+const source = fileURLToPath(new URL('../../../../private/account/src/', import.meta.url).href);
 
 function* filesOf(folder: string): Generator<string> {
   for (const name of readdirSync(join(source, folder))) {
@@ -48,7 +46,7 @@ const ON_THE_PORTAL = [
   'account-lifecycle/data-copy/*',
   'contract-transfer/*', // no transfer starts without the origin of the portal
   'statements/unsubscribe/*',
-];
+] as const;
 
 describe('the links the account server mails', () => {
   test('are all known here', () => {

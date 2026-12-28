@@ -364,7 +364,8 @@ describe('a fork that goes to another machine', () => {
     const { params = {}, positionals = {} } = call;
     const config = twoMachines(policy);
     // Without what the caller of the assistant may add by itself: each case says here what was told.
-    const { destination: _own, ...ref } = callTargetRef(entry, { params, positionals }, undefined);
+    const ref = { ...callTargetRef(entry, { params, positionals }, undefined) };
+    ref.destination = undefined;
     const told = unsaid ? {} : destinationOf(commandPath, params);
     const target = await resolveExecutorTarget(entry, { ...ref, ...told }, config);
     return outcome({ principal: OWNER, commandPath, config, target, agentGrant });

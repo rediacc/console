@@ -48,6 +48,9 @@ import { isPersonAtTerminal } from './repo-policy-lineage.js';
 /** The longest label that a name in the config, and in an address, can be. */
 const LONGEST_LABEL = 63;
 
+/** What is said of a machine that answered without a list and without an error. */
+const NO_LIST = 'no list';
+
 /** What a fork on another machine is made from and where it goes. */
 export interface Elsewhere {
   /** The parent, by its key in the config. */
@@ -157,7 +160,7 @@ async function appsOn(machine: string, datastore?: string): Promise<Map<string, 
       quietSpinners: true,
       probe: true,
     });
-    if (!result.success || !result.stdout) throw callFailed(result, result.error ?? 'no list');
+    if (!result.success || !result.stdout) throw callFailed(result, result.error ?? NO_LIST);
     return new Map(
       parseRepositoryListOutput(result.stdout).map((one) => [
         String(one.name),

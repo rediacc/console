@@ -5,6 +5,7 @@
  * path of ours under /account and its parameters, never a host, a scheme, a double slash or an address of the API.
  */
 const FRAGMENT = '#portal=';
+const FRONT_PAGE = '/account/';
 const LONGEST = 512;
 const PAGE = /^\/account(?:\/[A-Za-z0-9_-][A-Za-z0-9._~-]*)*\/?(?:\?[A-Za-z0-9._~%&=+-]*)?$/;
 const API = /^\/account\/api(?:[/?]|$)/;
@@ -15,7 +16,7 @@ export const portalPage = (address: string): string | null =>
 
 /** The fragment that carries a portal page; an address of another shape becomes the front page of the portal. */
 export const portalFragment = (address: string): string =>
-  `${FRAGMENT}${portalPage(address) ?? '/account/'}`;
+  `${FRAGMENT}${portalPage(address) ?? FRONT_PAGE}`;
 
 /** The portal page a fragment carries, or null. */
 export const portalPageOf = (fragment: string): string | null =>
