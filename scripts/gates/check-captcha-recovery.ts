@@ -37,7 +37,11 @@ import process from 'node:process';
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const SRC = path.join(ROOT, 'packages/www/src');
 
-const TURNSTILE_IMPORT = '@marsidev/react-turnstile';
+/** The one place that mounts the vendor's widget: it also hears of a blocked script, which the vendor's `onError` does not. */
+const WRAPPER = 'packages/www/src/components/RobotWidget.tsx';
+const LOADER = 'loadRobotCheck';
+const RAW_MOUNT = /<Turnstile\b/;
+const MOUNT = /<(?:Turnstile|RobotWidget)\b/;
 /** The shared state machine. Its whole point is that failure is representable. */
 const GUARD = 'useCaptchaGuard';
 /** The old shape: a component minting its own token state instead of using the guard. */
@@ -54,11 +58,22 @@ export interface Verdict {
  */
 export function judgeSource(file: string, src: string): Verdict {
   const problems: string[] = [];
-  if (!src.includes(TURNSTILE_IMPORT)) return { file, problems };
+  if (!MOUNT.test(src)) return { file, problems };
+  if (file === WRAPPER) {
+    if (!src.includes(`${LOADER}(`)) {
+      problems.push(`loads the script without ${LOADER}, so nobody hears of a blocked one`);
+    }
+    return { file, problems };
+  }
 
+  if (RAW_MOUNT.test(src)) {
+    problems.push(
+      'mounts <Turnstile> itself, which is silent when the script is blocked: use <RobotWidget>'
+    );
+  }
   if (!src.includes(GUARD)) {
     problems.push(
-      `mounts <Turnstile> without ${GUARD}: its failure state cannot be represented, ` +
+      `mounts the captcha without ${GUARD}: its failure state cannot be represented, ` +
         'so a widget that never mounts leaves the submit guard unsatisfiable'
     );
   }
@@ -92,36 +107,56 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 /** Controls, each the real defect reconstructed. */
-const CONTROLS: { name: string; src: string; expect: string | null }[] = [
+const CONTROLS: { name: string; src: string; expect: string | null; file?: string }[] = [
   {
     name: 'a form with its own token state and no guard is reported',
-    src: `import { Turnstile } from '${TURNSTILE_IMPORT}';
+    src: `<RobotWidget onError={captcha.fail} />
       const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
       onError={() => setTurnstileToken(null)}`,
     expect: 'useCaptchaGuard',
   },
   {
     name: 'a form using the guard but offering no retry is reported',
-    src: `import { Turnstile } from '${TURNSTILE_IMPORT}';
+    src: `<RobotWidget onError={captcha.fail} />
       const captcha = useCaptchaGuard();
       if (captchaEnabled && !captcha.token) setErrorMsg(captcha.failed ? a : b);`,
     expect: 'captcha.retry',
   },
   {
     name: 'a form that cannot distinguish unsolved from never-loaded is reported',
-    src: `import { Turnstile } from '${TURNSTILE_IMPORT}';
+    src: `<RobotWidget onError={captcha.fail} />
       const captcha = useCaptchaGuard();
       <button onClick={captcha.retry}>x</button>`,
     expect: 'captcha.failed',
   },
   {
-    name: 'a file that never mounts Turnstile is not judged at all',
+    name: 'a file that never mounts a captcha is not judged at all',
     src: `const [turnstileToken, setTurnstileToken] = useState(null);`,
     expect: null,
   },
   {
+    name: 'a complete form that mounts the widget of the vendor itself is reported',
+    src: `<Turnstile onError={captcha.fail} />
+      const captcha = useCaptchaGuard();
+      setErrorMsg(captcha.failed ? a : b);
+      <button onClick={captcha.retry}>x</button>`,
+    expect: '<RobotWidget>',
+  },
+  {
+    name: 'a wrapper that does not hear of a blocked script is reported',
+    file: WRAPPER,
+    src: `const RobotWidget = (props) => <Turnstile {...props} />;`,
+    expect: 'loadRobotCheck',
+  },
+  {
+    name: 'the wrapper as it should be produces no findings',
+    file: WRAPPER,
+    src: `useEffect(() => loadRobotCheck(failed), []); <Turnstile {...props} injectScript={false} />`,
+    expect: null,
+  },
+  {
     name: 'a complete form produces no findings',
-    src: `import { Turnstile } from '${TURNSTILE_IMPORT}';
+    src: `<RobotWidget onError={captcha.fail} />
       const captcha = useCaptchaGuard();
       setErrorMsg(captcha.failed ? t('captchaUnavailable') : t('captchaRequired'));
       <button onClick={captcha.retry}>{t('captchaRetry')}</button>`,
@@ -135,7 +170,7 @@ function main(): void {
   if (selftest) {
     let ok = true;
     for (const c of CONTROLS) {
-      const { problems } = judgeSource('control.tsx', c.src);
+      const { problems } = judgeSource(c.file ?? 'control.tsx', c.src);
       const fired =
         c.expect === null ? problems.length === 0 : problems.some((p) => p.includes(c.expect!));
       ok &&= fired;
@@ -150,16 +185,20 @@ function main(): void {
   const files = walk(SRC);
   const consumers = files
     .map((f) => ({ f, src: readFileSync(f, 'utf8') }))
-    .filter(({ src }) => src.includes(TURNSTILE_IMPORT));
+    .filter(({ f, src }) => MOUNT.test(src) && path.relative(ROOT, f) !== WRAPPER);
 
   // FLOOR. If the scan finds no consumers the loop below is vacuous and would report a confident green having verified nothing -- the exact failure this repo gates against.
   if (consumers.length === 0) {
-    console.error(`\x1b[31m✗\x1b[0m no ${TURNSTILE_IMPORT} consumers found under ${SRC}`);
-    console.error('    the scan is broken, or the import moved: this green would be vacuous');
+    console.error(`\x1b[31m✗\x1b[0m no form with a captcha found under ${SRC}`);
+    console.error('    the scan is broken, or the widget was renamed: this green would be vacuous');
     process.exit(1);
   }
 
-  const verdicts = consumers
+  const wrapper = {
+    f: path.join(ROOT, WRAPPER),
+    src: readFileSync(path.join(ROOT, WRAPPER), 'utf8'),
+  };
+  const verdicts = [wrapper, ...consumers]
     .map(({ f, src }) => judgeSource(path.relative(ROOT, f), src))
     .filter((v) => v.problems.length > 0);
 

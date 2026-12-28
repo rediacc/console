@@ -171,9 +171,9 @@
       "packages/cli/src/commands/repo-migrate-job.ts:68",
       "packages/cli/src/commands/repo-migrate-finish.ts:159",
       "packages/cli/src/commands/repo-migrate-finish.ts:287",
-      "packages/cli/src/commands/repo-batch-utils.ts:122",
-      "packages/cli/src/commands/repo-batch-utils.ts:125",
-      "packages/cli/src/commands/repo-batch-utils.ts:139"
+      "packages/cli/src/commands/repo-batch-utils.ts:123",
+      "packages/cli/src/commands/repo-batch-utils.ts:126",
+      "packages/cli/src/commands/repo-batch-utils.ts:140"
     ]
   }
 }

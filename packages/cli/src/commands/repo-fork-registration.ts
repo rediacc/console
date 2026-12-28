@@ -105,9 +105,8 @@ export async function registerFork(
   }
 
   const repositoryGuid = servedGuid ?? randomUUID();
-  // D3(a): the floor is the fork machine's used set, so a lagging counter skips IDs other devices placed there.
+  // D3(a): the floor is the fork machine's used set, so a lagging counter skips IDs other devices placed there. A fork that goes to another machine is on both for a while, so its ID is free on both.
   // The floor read is a whole `network_used` session on the machine (connect, renet check, verify), so it is timed.
-  // A fork that goes to another machine is on both for a while, so its ID is free on both.
   const floor = await recordTimelineStep(timeline, 'network_floor', async () => [
     ...(await targetFloor({ machine: machineName })),
     ...(to === undefined ? [] : await targetFloor({ machine: to })),
