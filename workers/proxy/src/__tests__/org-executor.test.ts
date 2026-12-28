@@ -27,6 +27,7 @@ import {
   executorTarget,
   READY_TIMEOUT_MS,
 } from '../org-executor-support';
+import { INSTANCE_BY_SIZE } from '../sizing';
 import { flush, harness, IMAGE_V1, IMAGE_V2, LEASE, ORG, T0 } from './helpers/org-executor-harness';
 
 beforeEach(() => {
@@ -105,7 +106,7 @@ describe('start', () => {
     expect(h.container.starts[0]).toMatchObject({
       image: IMAGE_V1,
       enableInternet: true,
-      instance: { vcpu: 0.25, memoryMib: 1024, diskMb: 4000 },
+      instance: { vcpu: 1, memoryMib: 1024, diskMb: 4000 },
     });
     expect(h.capacity.acquire).toHaveBeenCalledWith(LEASE, 'light');
     expect(h.storage.get('executor')).toEqual({
@@ -123,7 +124,10 @@ describe('start', () => {
       size: 'heavy',
       egressUnreachableRecent: false,
     });
-    expect(heavy.container.starts[0]).toMatchObject({ image: IMAGE_V1, instance: 'standard-1' });
+    expect(heavy.container.starts[0]).toMatchObject({
+      image: IMAGE_V1,
+      instance: INSTANCE_BY_SIZE.heavy.instance,
+    });
   });
 
   it('registers the intercept before start, with props naming this org and this instance', async () => {

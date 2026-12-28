@@ -51,9 +51,12 @@ HEAVY_MONTHLY_USD = 27.37
 MAX_CONFIG_MONTHLY_USD = 300
 MAX_TOTAL_MONTHLY_USD = 2100
 DURABLE_POLICY = "durable_object"
-# The one custom size LIGHT may use (Spike S1, DU3); every other `instance:` is `lite` or `standard-1`.
+# The two custom sizes, LIGHT and HEAVY of workers/proxy/src/sizing.ts; every other `instance:` is `lite` or `standard-1`. A whole CPU costs what a quarter costs for the same work, since CPU is billed by use.
 ALLOWED_INSTANCE_NAMES = ("lite", "standard-1")
-ALLOWED_CUSTOM_INSTANCE = {"vcpu": 0.25, "memoryMib": 1024, "diskMb": 4000}
+ALLOWED_CUSTOM_INSTANCES = (
+    {"vcpu": 1, "memoryMib": 1024, "diskMb": 4000},
+    {"vcpu": 1, "memoryMib": 4096, "diskMb": 8000},
+)
 CAPACITY_REL = ("workers", "proxy", "src", "capacity.ts")
 CAP_VARS = (("EXECUTOR_CAP", MAX_INSTANCES_BUDGET), ("EXECUTOR_HEAVY_CAP", HEAVY_BUDGET))
 HARD_CAP_NAMES = (("HARD_CAP", MAX_INSTANCES_BUDGET), ("HARD_HEAVY_CAP", HEAVY_BUDGET))
@@ -337,7 +340,9 @@ def parse_instance(raw: str) -> bool:
             if not sep or not NUMBER_RE.match(num.strip()):
                 return False
             fields[key.strip()] = float(num.strip())
-        return fields == {k: float(v) for k, v in ALLOWED_CUSTOM_INSTANCE.items()}
+        return any(
+            fields == {k: float(v) for k, v in size.items()} for size in ALLOWED_CUSTOM_INSTANCES
+        )
     return False
 
 
@@ -366,7 +371,7 @@ def instance_findings(sources: dict[str, str]) -> tuple[int, list[str]]:
                         rel,
                         line_of(text, match.start()),
                         " ".join(value.split()),
-                        "{ vcpu: 0.25, memoryMib: 1024, diskMb: 4000 }",
+                        "{ vcpu: 1, memoryMib: 1024, diskMb: 4000 } or { vcpu: 1, memoryMib: 4096, diskMb: 8000 }",
                     )
                 )
     return judged, findings
@@ -707,15 +712,15 @@ def selftest() -> bool:
         )
         == 1,
     )
-    clean = "const A = { light: { instance: { vcpu: 0.25, memoryMib: 1024, diskMb: 4000 } }, heavy: { instance: 'standard-1' }, x: { instance: 'lite' } };\n"
-    control("the three allowed sizes are clean", instance_findings({"s.ts": clean}) == (3, []))
+    clean = "const A = { light: { instance: { vcpu: 1, memoryMib: 1024, diskMb: 4000 } }, heavy: { instance: { vcpu: 1, memoryMib: 4096, diskMb: 8000 } }, x: { instance: 'lite' }, y: { instance: 'standard-1' } };\n"
+    control("the four allowed sizes are clean", instance_findings({"s.ts": clean}) == (4, []))
     for label, src in (
         ("standard-2", "x = { instance: 'standard-2' };"),
         ("a variable", "x = { instance: SIZE };"),
-        ("a second custom object", "x = { instance: { vcpu: 1, memoryMib: 1024, diskMb: 4000 } };"),
+        ("another custom object", "x = { instance: { vcpu: 2, memoryMib: 1024, diskMb: 4000 } };"),
         (
             "an extra custom field",
-            "x = { instance: { vcpu: 0.25, memoryMib: 1024, diskMb: 4000, extra: 1 } };",
+            "x = { instance: { vcpu: 1, memoryMib: 1024, diskMb: 4000, extra: 1 } };",
         ),
     ):
         control("instance: %s fires" % label, len(instance_findings({"s.ts": src})[1]) == 1)

@@ -18,6 +18,7 @@ vi.mock('cloudflare:workers', () => {
 });
 
 import { durationMs, type ExecutorRecord, RENEW_THROTTLE_MS } from '../org-executor-support';
+import { INSTANCE_BY_SIZE } from '../sizing';
 import {
   flush,
   harness,
@@ -375,7 +376,10 @@ describe('image drift', () => {
     });
     expect(h.container.destroys).toEqual(['image-drift']);
     expect(h.container.starts).toHaveLength(2);
-    expect(h.container.starts[1]).toMatchObject({ image: IMAGE_V2, instance: 'standard-1' });
+    expect(h.container.starts[1]).toMatchObject({
+      image: IMAGE_V2,
+      instance: INSTANCE_BY_SIZE.heavy.instance,
+    });
     expect((h.storage.get('executor') as ExecutorRecord).image).toBe(IMAGE_V2);
     // The restart re-registers the intercept for the new container before it starts.
     expect(h.container.log.slice(-4)).toEqual(['destroy', 'intercept', 'start', 'monitor']);
