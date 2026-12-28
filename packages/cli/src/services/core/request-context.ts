@@ -32,6 +32,7 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { NextAction } from '../../types/errors.js';
+import type { StepListener } from '../executor/live-steps.js';
 import type { Executor, RenetEvent } from '../executor/types.js';
 
 /**
@@ -104,6 +105,8 @@ export interface CommandRequestContext {
    * it, exactly as ExecuteOptions.onEvent does.
    */
   onEvent?: (event: RenetEvent, line?: number) => void;
+  /** Hears of the steps that rdc does itself while they happen (executor/live-steps.ts); absent in a terminal. */
+  steps?: StepListener;
   /**
    * The executor this request's commands must use, overriding the process
    * default. The serve layer injects the one from its deps, which is how the

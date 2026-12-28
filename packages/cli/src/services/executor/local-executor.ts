@@ -44,6 +44,7 @@ import {
   refreshRepoIdentityFor,
   resolveLicenseFailure,
 } from './license-recovery.js';
+import { beginStep, type CliStep, keepStep, RENET_RUN_STEP } from './live-steps.js';
 import { provisionAndVerify } from './local-executor-provision.js';
 import { shouldEchoRelayLive } from './output-lines.js';
 import {
@@ -304,7 +305,7 @@ class LocalExecutorService {
   private async loadConfigAndBuildVault(
     options: ExecuteOptions,
     startTime: number,
-    cliSteps: { name: string; duration_ms: number; startedAtMs?: number }[]
+    cliSteps: CliStep[]
   ) {
     const config = await configService.getLocalConfig();
     const machine = await configService.getLocalMachine(options.machineName);
@@ -350,7 +351,7 @@ class LocalExecutorService {
           repositoryConfigs,
           asksNetworkId(options) ? (await configService.getCurrent())?.state?.repos : undefined
         );
-    cliSteps.push({ name: 'config', duration_ms: Date.now() - startTime, startedAtMs: startTime });
+    keepStep(cliSteps, 'config', startTime);
     return { config, machine, sshPrivateKey, vault, vaultInputs };
   }
 
@@ -361,7 +362,7 @@ class LocalExecutorService {
     sshPrivateKey: string,
     built: { vault: string; vaultInputs: VaultInputs },
     options: ExecuteOptions,
-    cliSteps: { name: string; duration_ms: number; startedAtMs?: number }[],
+    cliSteps: CliStep[],
     quiet: boolean,
     startTime: number
   ): Promise<ExecuteResult> {
@@ -397,7 +398,7 @@ class LocalExecutorService {
       routerRefreshDue,
     });
 
-    const runStart = Date.now();
+    const runStart = beginStep(RENET_RUN_STEP);
     const result = await this.executeWithConnectedSftp(
       sftp,
       options,
@@ -456,9 +457,9 @@ class LocalExecutorService {
     // KUBECONFIG is the k8s analog of DOCKER_HOST, and DOCKER_HOST never reroutes the machine either: it is still injected from options.kubeCluster in runRemoteExecution. The caller's derived machineName now stands, and a verb that genuinely must run FROM the control node resolves that machine
     // explicitly at its call site (resolveExecutionTarget({ cluster })) rather
     // than relying on an ambient rewrite.
-    const startTime = Date.now();
+    const startTime = beginStep('config');
     const configSpinner = options.quietSpinners ? null : startSpinner(t('timing.step.loading'));
-    const cliSteps: { name: string; duration_ms: number; startedAtMs?: number }[] = [];
+    const cliSteps: CliStep[] = [];
 
     let isSent = false;
     try {
@@ -471,16 +472,12 @@ class LocalExecutorService {
       else if (!options.quietSpinners) outputService.info(configText);
 
       const quiet = options.quietSpinners ?? false;
-      const sshStart = Date.now();
+      const sshStart = beginStep('ssh_connect');
       const acquireFn = () => machineConnections.acquireFor(machine, sshPrivateKey);
       const lease = quiet
         ? await acquireFn()
         : await timedStep(t('timing.step.connecting'), 'timing.step.connected', acquireFn);
-      cliSteps.push({
-        name: 'ssh_connect',
-        duration_ms: Date.now() - sshStart,
-        startedAtMs: sshStart,
-      });
+      keepStep(cliSteps, 'ssh_connect', sshStart);
 
       isSent = true;
       try {

@@ -63,14 +63,12 @@ import {
 } from '../telemetry/request-telemetry.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { missingMandatoryProblem, optionValueProblem } from './contract-values.js';
+import { LiveStepEvents } from './live-step-events.js';
 import { stampedStep } from './request-timing.js';
 import { currentRunConfig } from './sliced-config.js';
 
 /** The source a Commander option reports when no flag, env or config set it. */
 const DEFAULT_OPTION_SOURCE = 'cli';
-
-/** The place a step runs when no table row names one. */
-const DEFAULT_STEP_PLACE = 'executor';
 
 /** A request the executor refuses before running anything. Answered as a 400. */
 export class CommandRejected extends Error {
@@ -541,45 +539,21 @@ function withCallerPrincipal<T>(args: DispatchArgs, fn: () => T): T {
   return withExecutorPrincipal(principal, fn);
 }
 
-/** Where an executor-side step of a call spends its time; a step not named here is the executor's. */
-const CLI_STEP_PLACES: Readonly<Record<string, NonNullable<RenetEvent['place']>>> = {
-  ssh_connect: 'network',
-  renet_provision: 'network',
-  machine_verify: 'machine',
-  // The machine time of a renet run that streamed no step of its own (command-kind-session.ts).
-  renet_run: 'machine',
-};
-
-/**
- * The executor-side steps of one machine call (config, SSH connect, provisioning, licence) as step
- * events with their measured start and place, so a run's timing names them beside renet's steps
- * (operator report 2026-12-01).
- */
-export function cliStepEvents(result: Pick<ExecuteResult, 'cliSteps'>): RenetEvent[] {
-  return (result.cliSteps ?? []).flatMap((step) => {
-    if (typeof step.startedAtMs !== 'number') return [];
-    return [
-      {
-        type: 'step_done' as const,
-        name: step.name,
-        duration_ms: step.duration_ms,
-        started_at_ms: step.startedAtMs,
-        place: CLI_STEP_PLACES[step.name] ?? DEFAULT_STEP_PLACE,
-        ts: new Date(step.startedAtMs + step.duration_ms).toISOString(),
-      },
-    ];
-  });
-}
-
 export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutcome> {
   const { argv } = args.prepared;
   const started = Date.now();
   // Every relayed step carries its start on this executor's clock, so the run's timing draws
   // renet's steps and the executor's own on one axis.
   // This, `stderr` and `machineWords` below are the ways out for what a machine and a program write, so the names outside of the limits stay here.
-  const onEvent: DispatchArgs['onEvent'] = (event, line) => {
+  const relay: DispatchArgs['onEvent'] = (event, line) => {
     const within = runInRequestContext(context, () => eventWithinLimits(event));
     args.onEvent(stampedStep(within), line);
+  };
+  const steps = new LiveStepEvents((event) => relay(event));
+  // What comes this way is the machine's.
+  const onEvent: DispatchArgs['onEvent'] = (event, line) => {
+    if (event.type === 'step_start' || event.type === 'step_done') steps.machineStep();
+    relay(event, line);
   };
 
   // Per-dispatch config freshness: configService memoizes a ResourceState view per process, which in a long-lived serve process freezes the repository/machine world at first use while clients may rewrite the config between dispatches, the same staleness class the executor daemon hit (it built vaults from a boot snapshot). Reset both layers up front.
@@ -640,7 +614,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
         ...(error && { error: lineWithinLimits(error) }),
         ...(errorGuidance && { errorGuidance: lineWithinLimits(errorGuidance) }),
       };
-      for (const step of cliStepEvents(result)) onEvent(step);
+      for (const step of steps.rest(result.cliSteps)) relay(step);
       const probe = options.probe === true;
       if (!probe || lastResult === undefined || lastResultFromProbe) {
         lastResult = result;
@@ -656,6 +630,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     stdout: [],
     stderr: [],
     onEvent,
+    steps,
     executor: recordingExecutor,
     ...(args.background ? { background: true } : {}),
     ...(args.attachWhole ? { attachWhole: true } : {}),

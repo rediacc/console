@@ -16,10 +16,10 @@ import {
   buildArgv,
   buildPositionals,
   CommandRejected,
-  cliStepEvents,
   isConfirmed,
   prepareCommand,
 } from '../command-dispatch.js';
+import { LiveStepEvents } from '../live-step-events.js';
 
 function entryFor(pathKey: string) {
   const entry = getCommand(pathKey);
@@ -273,16 +273,14 @@ describe('prepareCommand enforces proxyCapable (SEC-1)', () => {
 
 describe('the executor-side steps of a machine call (operator report 2026-12-01)', () => {
   it('reports config, SSH connect and licence with their start and place', () => {
-    const events = cliStepEvents({
-      cliSteps: [
-        { name: 'config', duration_ms: 20, startedAtMs: 1_000 },
-        { name: 'ssh_connect', duration_ms: 300, startedAtMs: 1_020 },
-        { name: 'machine_verify', duration_ms: 40, startedAtMs: 1_320 },
-        { name: 'license', duration_ms: 15, startedAtMs: 1_360 },
-        // A step with no measured start cannot be placed on the axis, so it is not reported.
-        { name: 'unplaced', duration_ms: 5 },
-      ],
-    });
+    const events = new LiveStepEvents(() => undefined).rest([
+      { name: 'config', duration_ms: 20, startedAtMs: 1_000 },
+      { name: 'ssh_connect', duration_ms: 300, startedAtMs: 1_020 },
+      { name: 'machine_verify', duration_ms: 40, startedAtMs: 1_320 },
+      { name: 'license', duration_ms: 15, startedAtMs: 1_360 },
+      // A step with no measured start cannot be placed on the axis, so it is not reported.
+      { name: 'unplaced', duration_ms: 5 },
+    ]);
     expect(events.map((e) => [e.name, e.started_at_ms, e.duration_ms, e.place])).toEqual([
       ['config', 1_000, 20, 'executor'],
       ['ssh_connect', 1_020, 300, 'network'],
