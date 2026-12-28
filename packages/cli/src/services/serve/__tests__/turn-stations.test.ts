@@ -34,4 +34,21 @@ describe('the stations of a turn', () => {
     expect(at.opened).toBeGreaterThanOrEqual(535);
     expect(at.call_sent).toBeGreaterThanOrEqual((at.opened ?? 0) + 15);
   });
+
+  it('say how busy the process was while it waited for the first model call, and only for that', async () => {
+    const stations = new TurnStations(new Request('http://x'), { originMs: 0, receivedAtMs: 0 });
+    stations.pass('call_sent');
+    expect(stations.line().first_call).toBeUndefined();
+    await wait(30);
+    const until = Date.now() + 120;
+    while (Date.now() < until);
+    await wait(30);
+    stations.pass('call_answered');
+    const first = stations.line().first_call;
+    expect(first?.blocked_ms).toBeGreaterThanOrEqual(90);
+    expect(first?.cpu_ms).toBeGreaterThan(0);
+    stations.pass('call_sent');
+    stations.pass('call_answered');
+    expect(stations.line().first_call).toEqual(first);
+  });
 });

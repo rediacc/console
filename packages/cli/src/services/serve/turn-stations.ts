@@ -4,6 +4,7 @@
  * those passed so far to the page that asked (`{ kind: 'stations' }`), the last one all of them, which the page puts on
  * the browser's own performance timeline.
  */
+import { monitorEventLoopDelay } from 'node:perf_hooks';
 import type { Context, Next } from 'hono';
 import type { RequestTiming } from './request-timing.js';
 
@@ -38,6 +39,10 @@ export function rebindArrival(from: Request, to: Request): void {
 export class TurnStations {
   private readonly passed: [Station, number][] = [];
   private readonly origin: number;
+  private watch:
+    | { cpu: NodeJS.CpuUsage; loop: ReturnType<typeof monitorEventLoopDelay> }
+    | undefined;
+  private firstCall: { cpu_ms: number; blocked_ms: number } | undefined;
 
   constructor(request: Request, timing: Pick<RequestTiming, 'originMs' | 'receivedAtMs'>) {
     const arrived = arrivals.get(request) ?? timing.receivedAtMs;
@@ -49,11 +54,41 @@ export class TurnStations {
 
   pass(station: Station): void {
     this.at(station, Date.now());
+    if (station === 'call_sent') this.watchFirstCall();
+    if (station === 'call_answered') this.endWatch();
   }
 
   /** The stations passed so far, as a line of the turn. */
-  line(): { kind: 'stations'; stations: [Station, number][] } {
-    return { kind: 'stations', stations: [...this.passed] };
+  line(): {
+    kind: 'stations';
+    stations: [Station, number][];
+    first_call?: { cpu_ms: number; blocked_ms: number };
+  } {
+    return {
+      kind: 'stations',
+      stations: [...this.passed],
+      ...(this.firstCall ? { first_call: this.firstCall } : {}),
+    };
+  }
+
+  /** From the first call on: a small processor that is busy with something else reads the answer late. */
+  private watchFirstCall(): void {
+    if (this.watch || this.firstCall) return;
+    const loop = monitorEventLoopDelay({ resolution: 10 });
+    loop.enable();
+    this.watch = { cpu: process.cpuUsage(), loop };
+  }
+
+  private endWatch(): void {
+    if (!this.watch) return;
+    const { cpu, loop } = this.watch;
+    this.watch = undefined;
+    loop.disable();
+    const { user, system } = process.cpuUsage(cpu);
+    this.firstCall = {
+      cpu_ms: Math.round((user + system) / 1_000),
+      blocked_ms: Math.round(loop.max / 1_000_000),
+    };
   }
 
   private at(station: Station, ms: number): void {

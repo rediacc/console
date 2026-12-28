@@ -605,6 +605,15 @@ export const StreamLineSchema = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('stations'),
     stations: z.array(z.tuple([z.string().max(40), z.number().int().nonnegative()])).max(100),
+    /** What this process did while it waited for the first model call: a busy one notices the answer late. */
+    first_call: z
+      .object({
+        /** Processor time it used. */
+        cpu_ms: z.number().int().nonnegative(),
+        /** The longest it could not react to anything. */
+        blocked_ms: z.number().int().nonnegative(),
+      })
+      .optional(),
   }),
   z.object({
     kind: z.literal('result'),
