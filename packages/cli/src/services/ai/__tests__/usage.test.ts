@@ -127,10 +127,14 @@ describe('the loop tells each model call', () => {
         return next.step;
       },
     });
+    const start = performance.now();
     await turn(model, (call) => calls.push(call));
-    expect(calls[0]?.latencyMs).toBeGreaterThanOrEqual(115);
-    expect(calls[1]?.latencyMs).toBeGreaterThanOrEqual(35);
-    expect(calls[1]?.latencyMs).toBeLessThan(calls[0]?.latencyMs ?? 0);
+    const whole = performance.now() - start;
+    const [first, second] = calls.map((call) => call.latencyMs ?? 0);
+    expect(first).toBeGreaterThanOrEqual(115);
+    expect(second).toBeGreaterThanOrEqual(35);
+    // No wait counts twice, on a busy machine as well: both calls fit in the turn (each is rounded).
+    expect(first + second).toBeLessThanOrEqual(whole + 2);
   });
 
   it('maps the cache writes beside the cache reads, per call and in the turn usage event', async () => {
