@@ -261,3 +261,21 @@ describe('a form of which the first command cannot run', () => {
     expect(heard).not.toContain('There is no machine');
   });
 });
+
+describe('the note that nothing was verified', () => {
+  const NOTE = 'unverified-facts';
+  const SAID = 'The machine prod is not running yet.';
+  const asked = form({ pathKey: 'machine add', values: { name: 'prod' } });
+
+  it('does not stand under an answer to a form, which repeats what the form said', async () => {
+    const talk = conversation([calls('f1', ASK_FORM, asked), says(SAID)]);
+    const { events } = await talk.send(formOf(await talk.say('set up prod')), []);
+    expect(JSON.stringify(events)).toContain(SAID);
+    expect(JSON.stringify(events)).not.toContain(NOTE);
+  });
+
+  it('control: stands under the same words where no form and no command came before', async () => {
+    const talk = conversation([says(SAID)]);
+    expect(JSON.stringify(await talk.say('how is prod?'))).toContain(NOTE);
+  });
+});

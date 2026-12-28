@@ -503,7 +503,8 @@ export function registerAiRoutes(
       contextTokens: windows.of(body.conversationId, profile.contextTokens),
       onWindow: (window) => windows.set(body.conversationId, window),
       factGuard: {
-        priorEvidence: stored.length > 0 || historyRanCommands(body),
+        // A resumed turn answers what an approved call or a sent form led to, so it repeats what stands there.
+        priorEvidence: stored.length > 0 || historyRanCommands(body) || body.resume !== undefined,
         names: resourceNamesOf(session.handle.config),
       },
       suggestions: new SuggestionBudget(session.handle.config),
