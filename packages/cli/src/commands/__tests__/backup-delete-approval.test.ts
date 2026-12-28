@@ -31,6 +31,7 @@ const state = vi.hoisted(() => ({
   /** The server-info of the account server; null when it cannot be read. */
   info: { asksPasskeyForBackupDeletes: true } as object | null,
   infoOf: [] as string[],
+  archived: [] as object[],
 }));
 const fetchMock = vi.hoisted(() => vi.fn());
 vi.mock('../../services/account/account-client.js', () => ({
@@ -86,6 +87,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getRepository: () => Promise.resolve({ repositoryGuid: LINEAGE }),
     getRepositoryGuidMap: () => Promise.resolve({}),
     listRepositories: () => Promise.resolve([]),
+    listArchivedRepositories: () => Promise.resolve(state.archived),
     getBackupStrategy: () => Promise.resolve(strategy),
     getCurrent: () =>
       Promise.resolve({
@@ -110,6 +112,7 @@ const { registerBackupSnapshots, registerBackupRetention } = await import(
 const { registerBackupImmutability } = await import('../backup-immutability.js');
 const { purgeLineageRounds } = await import('../backup-purge.js');
 const { settleCloudBackups } = await import('../repo-delete-settle.js');
+const { settleBackupsOf } = await import('../repo-delete-places.js');
 const { applyRetentionNow } = await import('../backup-strategy-apply.js');
 const { pushStrategyRetention } = await import('../../services/backup/backup-retention.js');
 const { setDeleteApprovalSeam } = await import('../../services/account/delete-approval.js');
@@ -184,6 +187,7 @@ beforeEach(() => {
     endRefusal: null,
     info: { asksPasskeyForBackupDeletes: true },
     infoOf: [],
+    archived: [],
   });
   state.answers = [
     () => Promise.resolve({ status: 'pending' }),
@@ -388,6 +392,30 @@ describe('the backups of an app that is deleted', () => {
     expect(state.ended).toEqual([{ deletedRepository: LINEAGE }]);
     expect(warned()).toContain('declined');
     expect(warned()).toContain('rdc backup purge');
+  });
+});
+
+describe('an app whose backups are stored under another app', () => {
+  const GUEST = '22222222-2222-4222-8222-222222222222';
+  const about = {
+    repository: 'shop2',
+    record: { repositoryGuid: GUEST, grandGuid: LINEAGE },
+    machine: 'm1',
+    purgeBackups: false,
+    isInUse: false,
+  };
+
+  it('a person who deletes it ends what is expected of it, and nothing else', async () => {
+    await settleBackupsOf(about);
+    expect(state.ended).toEqual([{ deletedRepository: GUEST }]);
+    expect(changes()).toEqual([]);
+    expect(state.raised).toEqual([]);
+  });
+
+  it('nothing ends while a machine still has a disk of it', async () => {
+    state.archived = [{ repositoryGuid: GUEST, asideOn: 'm2' }];
+    await settleBackupsOf(about);
+    expect(state.ended).toEqual([]);
   });
 });
 

@@ -17,7 +17,6 @@ import { purgeIsForPerson } from '../services/repo/purge-for-person.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { type CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { isOpsVmMachine } from '../utils/ops-vm.js';
-import { personIsHere } from '../utils/person-here.js';
 import { type DeletedRepoConfig, isFork, settleCloudBackups } from './repo-delete-settle.js';
 import { expectNoMoreBackups } from './repo-delete-unattended.js';
 
@@ -115,10 +114,10 @@ export async function settleBackupsOf(ended: EndedDisk): Promise<void> {
   const { live, kept } = await otherPlaces(record.repositoryGuid, machine);
   const endless = kept.filter((one) => one.until === undefined).map((one) => one.machine);
   const staying = live === undefined || isInUse ? endless : [live, ...endless];
-  // The backups of a fork are its parent's, and nothing happens to them.
+  // They lie under another app: they stay, whoever deletes, and only no new one is expected of this app.
   if (isFork(record)) {
     await settleCloudBackups(repository, record, purgeBackups, until);
-    if (staying.length === 0 && !personIsHere()) {
+    if (staying.length === 0) {
       await expectNoMoreBackups(repository, record.repositoryGuid);
     }
     return;
