@@ -1,23 +1,30 @@
 /**
- * What a maker's own sample file answers of the fixed questions about an app (PLAN-unknown-apps.md, Design 8). The image is
- * the one that was looked up before; a file for another one answers nothing. What comes out has one of our own forms
- * (sample-forms.ts): the text itself goes to nobody, to a model least of all, and what the file wanted beyond the questions
- * is told by a fixed word.
+ * What a maker's own sample file answers of the fixed questions about an app (PLAN-unknown-apps.md, Design 8). A file answers
+ * only when every part of it that starts a program is understood whole, by the closed list of sample-known.ts; else it says
+ * by a fixed word what was not. The image is the one that was looked up before. What comes out has one of our own forms; the
+ * text itself goes to nobody, to a model least of all.
  */
 import { type ImageRef, isSameImage, parseImageRef } from '@rediacc/shared/app-lookup';
-import type { SampleLeftOut } from '@rediacc/shared/app-summary';
-import { isSettingName, portOf, type RefusedWhat, textOf, Wishes } from './sample-forms.js';
+import type { SampleLeftOut, SampleUnclear } from '@rediacc/shared/app-summary';
+import { isSettingName, Notes, portOf, scalarOf } from './sample-forms.js';
 import {
-  type ComposeFile,
-  composeOf,
+  keptBy,
+  type Place,
+  SERVICE,
+  serviceOf,
+  settingOf,
+  TOP,
+  understand,
+} from './sample-known.js';
+import {
+  commandsIn,
+  composeTexts,
   isObject,
   isShort,
   type Json,
-  listOf,
-  runServices,
-  UNREADABLE,
+  wordsOf,
+  yamlOf,
 } from './sample-text.js';
-import { judgeFields, judgeTop, keptFolders } from './sample-wishes.js';
 
 const DATABASES: Readonly<Record<string, Database>> = {
   ...{ postgres: 'postgresql', postgresql: 'postgresql', pgvector: 'postgresql' },
@@ -42,18 +49,24 @@ export interface SampleAnswers {
   secretNames: string[];
   /** The version of the image that the file is for, when it names one. */
   version?: string;
+  /** Names of images beside the app that it does not get. */
+  otherPrograms: string[];
 }
 
 export type SampleReading =
-  /** `partly`: the file wanted more than it gets, and the app may not work without it. */
+  /** `partly`: understood whole, and the app does not get all of it, so it may not work without that. */
   | {
       state: 'read' | 'partly';
       answers: SampleAnswers;
       needsSettings: string[];
       leftOut: SampleLeftOut[];
     }
-  | { state: 'refused'; why: RefusedWhat[] }
-  | { state: 'other_image' | 'unclear_program' | 'none' };
+  /** Something in the text is not understood, so nothing of it is used and no other file may stand in for it. */
+  | { state: 'unclear'; why: SampleUnclear[] }
+  /** Understood, and it starts another image. */
+  | { state: 'other_image' }
+  /** The text starts no program at all. */
+  | { state: 'none' };
 
 /** The settings of the maker's example, `NAME=value` a line. */
 export function settingsOf(text: string): Record<string, string> {
@@ -67,7 +80,6 @@ export function settingsOf(text: string): Record<string, string> {
   return Object.fromEntries([...lines].map(([, name, value]) => [name, bare(value.trim())]));
 }
 
-const byName = (one: string, other: string) => one.localeCompare(other, 'en');
 const VARIABLE = /\$\$|\$([A-Za-z_]\w*)|\$\{([A-Za-z_]\w*)(?:(:?[-?+])([^{}]*))?\}/g;
 /** Stands for `$$` until every variable is filled, so that nothing takes the sign for the start of a name. */
 const DOLLAR = '\u0000';
@@ -82,12 +94,13 @@ class Settings {
 
   constructor(private readonly known: Readonly<Record<string, string>>) {}
 
-  /** The filled value; an empty text for one that grows beyond every use. */
-  readonly fill = (value: unknown): string => {
+  /** The filled value; undefined for what is no single text and for one that grows beyond every use. */
+  readonly fill = (value: unknown): string | undefined => {
+    const text = scalarOf(value);
     try {
-      return this.filled(textOf(value));
+      return text === undefined ? undefined : this.filled(text);
     } catch (error) {
-      if (error instanceof TooLong) return '';
+      if (error instanceof TooLong) return undefined;
       throw error;
     }
   };
@@ -122,11 +135,11 @@ class Settings {
   environment({ environment, env_file }: Json): Record<string, string> {
     const pairs = isObject(environment)
       ? Object.entries(environment)
-      : listOf(environment).map((line): [string, unknown] => {
-          const [name, ...value] = textOf(line).split('=');
-          return [name, value.length > 0 ? value.join('=') : this.known[name]];
+      : (Array.isArray(environment) ? environment : []).map((line): [string, unknown] => {
+          const [name, value] = settingOf(line) ?? [''];
+          return [name, value ?? this.known[name]];
         });
-    const own = pairs.map(([name, value]): [string, string] => [name, this.fill(value)]);
+    const own = pairs.map(([name, value]): [string, string] => [name, this.fill(value) ?? '']);
     const beside = env_file ? Object.entries(this.known) : [];
     return Object.fromEntries([...beside, ...own].filter(([name]) => isSettingName(name)));
   }
@@ -183,122 +196,195 @@ function addressName(app: Record<string, string>, taken: Names, beside: string[]
 
 type Service = [name: string, service: Json];
 
+/** The name of an image without version and digest. */
+const plainImage = (image: string): string => image.replace(/@.*$/, '').replace(/:[^/:]*$/, '');
+
 /** The kind of a program beside the app, by the exact last name of its image; undefined for every other program. */
 function kindOf(image: string): Database | 'redis' | undefined {
-  const last = parseImageRef(image)?.repository.split('/').at(-1) ?? '';
+  const last = plainImage(image).split('/').at(-1) ?? '';
   if (REDIS.has(last)) return 'redis';
   return Object.hasOwn(DATABASES, last) ? DATABASES[last] : undefined;
 }
 
-function portsOf(app: Json, { fill }: Settings, wishes: Wishes): string[] {
-  const ports = listOf(app.ports).map((port) =>
-    isObject(port)
-      ? portOf(fill(port.target), fill(port.protocol) || undefined)
-      : portOf(fill(port).split(':').at(-1) ?? '')
-  );
-  if (ports.includes(undefined)) wishes.leaveOut('port');
-  return [...new Set(ports.filter((port) => port !== undefined))];
+const isKept = (value: string | undefined): value is string => value !== undefined;
+const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
+
+/** A name whose last word means a secret, and that is no switch such as `ALLOW_EMPTY_PASSWORD`. */
+const SECRET = new Set('pass password passwd passphrase secret token key'.split(' '));
+const NO_SECRET = new Set(
+  'allow disable enable skip no empty require use min max public license licence'.split(' ')
+);
+function isSecret([name, value]: [string, string]): boolean {
+  const words = name
+    .replaceAll(/([a-z])([A-Z])/g, '$1_$2')
+    .toLowerCase()
+    .split(/_+/);
+  const isSwitch = /^(?:true|false|yes|no|on|off|0|1)$/i.test(value);
+  return SECRET.has(words.at(-1) ?? '') && !words.some((word) => NO_SECRET.has(word)) && !isSwitch;
 }
 
 /** What stands beside the app: databases and helpers of a known kind, which our own code sets up from images of ours. */
-function besideOf(others: readonly Service[], { fill }: Settings, wishes: Wishes) {
+function besideOf(others: readonly Service[], { fill, notes }: Place) {
   const databases: [string, Json, Database][] = [];
   const helpers: string[] = [];
+  const programs: string[] = [];
   for (const [name, service] of others) {
-    const kind = kindOf(fill(service.image));
+    const image = fill(service.image) ?? '';
+    const kind = kindOf(image);
     if (kind === 'redis') helpers.push(name);
     else if (kind) databases.push([name, service, kind]);
-    else wishes.leaveOut('other_program');
+    else programs.push(plainImage(image));
   }
-  return { databases, helpers };
+  if (programs.length > 0) notes.leaveOut('other_program');
+  return { databases, helpers, programs };
 }
 
-function answersOf(app: Json, others: readonly Service[], settings: Settings, wishes: Wishes) {
-  const { databases, helpers } = besideOf(others, settings, wishes);
+function answersOf(
+  app: Json,
+  others: readonly Service[],
+  settings: Settings,
+  place: Place
+): SampleAnswers {
+  const { notes } = place;
+  const { databases, helpers, programs } = besideOf(others, place);
   const environment = settings.environment(app);
   const [database] = databases;
   const names =
     database && databaseNames(environment, settings.environment(database[1]), database[0]);
   const beside = [...databases.map(([name]) => name), ...helpers];
   const kinds = [...new Set(databases.map(([, , kind]) => kind))];
-  const secretNames = Object.keys(environment).filter((name) =>
-    /pass|secret|token|key$/i.test(name)
-  );
+  const secretNames = Object.entries(environment)
+    .filter(isSecret)
+    .map(([name]) => name);
   const answered = { ...names, ...(names ? addressName(environment, names, beside) : {}) };
   const isAnswered = (name: string) =>
     secretNames.includes(name) || Object.values(answered).includes(name);
-  if (!Object.keys(environment).every(isAnswered)) wishes.leaveOut('settings');
-  const version = parseImageRef(settings.fill(app.image))?.tag;
-  const answers: SampleAnswers = {
+  if (!Object.keys(environment).every(isAnswered)) notes.leaveOut('settings');
+  const version = parseImageRef(settings.fill(app.image) ?? '')?.tag;
+  const folders = listOf(app.volumes).map((volume) => keptBy(volume, place).folder);
+  const ports = listOf(app.ports).map((port) => portOf(settings.fill(port) ?? ''));
+  return {
     database: kinds.length > 0 ? kinds : ['none'],
     helpers: helpers.length > 0 ? ['redis'] : [],
-    data: keptFolders(app.volumes, settings.fill, wishes),
-    ports: portsOf(app, settings, wishes),
+    data: [...new Set(folders.filter(isKept))],
+    ports: [...new Set(ports.filter(isKept))],
     ...(names ? { names: answered } : {}),
     secretNames,
     ...(version ? { version } : {}),
+    otherPrograms: [...new Set(programs)],
   };
-  return answers;
 }
 
-function readServices(
-  { services, top }: ComposeFile,
-  image: ImageRef,
-  known: Record<string, string>
-): SampleReading {
-  const settings = new Settings(known);
-  const isApp = ([, service]: Service) => {
-    const ref = parseImageRef(settings.fill(service.image));
-    return ref !== undefined && isSameImage(ref, image);
-  };
-  const [app, ...more] = services.filter(isApp);
-  if (!app) return { state: 'other_image' };
-  if (more.length > 0) return { state: 'unclear_program' };
-  settings.missing.clear();
-  const wishes = new Wishes();
-  judgeTop(top, settings.fill, wishes);
-  judgeFields(app[1], settings.fill, wishes);
-  const others = services.filter((service) => service !== app);
-  const answers = answersOf(app[1], others, settings, wishes);
-  const { leftOut, refused } = wishes;
-  if (refused.length > 0) return { state: 'refused', why: refused };
-  const needsSettings = [...settings.missing].filter(isSettingName);
-  return { state: leftOut.length > 0 ? 'partly' : 'read', answers, needsSettings, leftOut };
+/** The programs of one compose file, or undefined when it is none that is understood; its other fields go to the notes. */
+function servicesOf(text: string | undefined, place: Place): Service[] | undefined {
+  const file = text === undefined ? undefined : yamlOf(text);
+  if (!file || !isObject(file.services)) {
+    place.notes.unclear('text');
+    return undefined;
+  }
+  const { services, ...top } = file;
+  const own = Object.entries(top).filter(([field]) => !field.startsWith('x-'));
+  understand(Object.fromEntries(own), TOP, place);
+  // A program without fields has no image, and that is told as what is not understood.
+  return Object.entries(services as Json).map(([name, service]) => [
+    name,
+    isObject(service) ? service : {},
+  ]);
 }
 
 /** One command says nothing of a database or a helper beside it. */
-function readRun(text: string, image: ImageRef): SampleReading {
-  const wishes = new Wishes();
-  const services = runServices(text, wishes);
-  if (wishes.refused.length > 0) return { state: 'refused', why: wishes.refused };
-  if (services.length === 0) return { state: 'none' };
-  const own = services.filter((service) => {
-    const ref = parseImageRef(textOf(service.image));
-    return ref !== undefined && isSameImage(ref, image);
-  });
-  const readings = own.map((app) => readServices({ services: [['app', app]], top: {} }, image, {}));
-  const without = readings.find((reading) => !('answers' in reading));
-  if (without) return without;
-  const read = readings.filter((reading) => 'answers' in reading);
-  const [first] = read;
+function commandService(rest: string | undefined, notes: Notes): Service[] | undefined {
+  const words = rest === undefined ? undefined : wordsOf(rest);
+  if (!words) {
+    notes.unclear('command_line');
+    return undefined;
+  }
+  // "Use `docker run` for that" names the command and starts nothing.
+  if (words.length === 0) return undefined;
+  const service = serviceOf(words, notes);
+  if (!service && notes.why.length === 0) notes.unclear('command_line');
+  return service && [['app', service]];
+}
+
+/** The programs of one part of the text, and those among them that are the app. */
+interface Part {
+  isFile: boolean;
+  services: Service[];
+  apps: Service[];
+}
+
+function partsOf(text: string, isPage: boolean, images: readonly ImageRef[], place: Place): Part[] {
+  const isApp = ([, service]: Service) => {
+    const ref = parseImageRef(place.fill(service.image) ?? '');
+    return ref !== undefined && images.some((image) => isSameImage(ref, image));
+  };
+  const files = composeTexts(text, isPage).map((one) => servicesOf(one, place));
+  const commands = commandsIn(text).map(({ rest }) => commandService(rest, place.notes));
+  const parts = [
+    ...files.map((services) => ({ isFile: true, services })),
+    ...commands.map((services) => ({ isFile: false, services })),
+  ];
+  return parts.flatMap(({ isFile, services }) =>
+    services ? [{ isFile, services, apps: services.filter(isApp) }] : []
+  );
+}
+
+/** What all parts together say: the first one about the app answers, and what any of them wants is told. */
+function together(parts: readonly Part[], settings: Settings, place: Place): SampleReading {
+  const { notes } = place;
+  const about = parts.filter(({ apps }) => apps.length > 0);
+  if (about.some(({ apps }) => apps.length > 1)) notes.unclear('several_programs');
+  if (notes.why.length > 0) return { state: 'unclear', why: notes.why };
+  if (parts.length === 0) return { state: 'none' };
+  const [first] = about;
   if (!first) return { state: 'other_image' };
-  // The first line answers, and what any of them wants is told.
-  const leftOut = [...new Set(read.flatMap((reading) => reading.leftOut))].sort(byName);
-  const needsSettings = [...new Set(read.flatMap((reading) => reading.needsSettings))];
-  const { data, ports, secretNames, version } = first.answers;
-  const answers = { data, ports, secretNames, ...(version ? { version } : {}) };
-  return { state: leftOut.length > 0 ? 'partly' : 'read', answers, needsSettings, leftOut };
+  settings.missing.clear();
+  const [answers] = about.map(({ apps: [app], services }) =>
+    answersOf(
+      app[1],
+      services.filter((service) => service !== app),
+      settings,
+      place
+    )
+  );
+  const { leftOut } = notes;
+  const { database, helpers, ...ofCommand } = answers;
+  return {
+    state: leftOut.length > 0 ? 'partly' : 'read',
+    answers: first.isFile ? answers : ofCommand,
+    needsSettings: [...settings.missing].filter(isSettingName),
+    leftOut,
+  };
+}
+
+/** Whether a file is a compose file itself, and no page that shows one. */
+const isPageName = (file: string): boolean => !/\.ya?ml$/i.test(file);
+
+export interface SampleOf {
+  image: ImageRef;
+  /** The same app in the other registry, as the search named it. Makers write one of the two into their files. */
+  also?: ImageRef;
+  file: string;
+  settings?: string;
 }
 
 /**
- * Reads the text of a compose file, or of a README with one or with a `docker run` line, for the image that was looked up,
- * with the maker's settings beside it.
+ * Reads a file of the makers for the image that was looked up, with their example of the settings beside it. A page can show
+ * several files and commands; all of them have to be understood.
  */
 export function readSample(
   text: string,
-  { image, settings = '' }: { image: ImageRef; settings?: string }
+  { image, also, file, settings: beside = '' }: SampleOf
 ): SampleReading {
-  const file = composeOf(text);
-  if (file === UNREADABLE) return { state: 'none' };
-  return file ? readServices(file, image, settingsOf(settings)) : readRun(text, image);
+  if (!isShort(text)) return { state: 'unclear', why: ['text'] };
+  const settings = new Settings(settingsOf(beside));
+  const notes = new Notes();
+  const appName = image.repository.split('/').at(-1) ?? '';
+  const place = { appName, fill: settings.fill, notes };
+  const images = also ? [image, also] : [image];
+  const parts = partsOf(text, isPageName(file), images, place);
+  for (const [, service] of parts.flatMap(({ services }) => services)) {
+    understand('image' in service ? service : { ...service, image: '' }, SERVICE, place);
+  }
+  return together(parts, settings, place);
 }

@@ -36,43 +36,66 @@ const answerSchema = z.discriminatedUnion('status', [
 type FoundSample = Extract<z.infer<typeof answerSchema>, { status: 'found' }>;
 type UsefulReading = Extract<SampleReading, { answers: unknown }>;
 
+type Sought = Pick<FoundApp, 'image' | 'version' | 'otherPlace'>;
+
 export interface MakersSample {
   /** As the summary for the person says it. */
   sample: AppSummaryFacts['sample'];
   /** What the file answers, when it answers something. */
   reading?: UsefulReading;
-  /** The server could not look now. Then nothing is known, which is not the same as no file. */
-  isUnavailable?: true;
 }
 
 const NONE: MakersSample = { sample: { state: 'none' } };
+/** The server could not look now. Then nothing is known, which is not the same as no file. */
+const UNAVAILABLE: MakersSample = { sample: { state: 'unavailable' } };
 
-/** The first file that is about this image decides, also when it wants what no app gets; a kinder one behind it does not count. */
-export function sampleFrom({ files, ...from }: FoundSample, imageName: string): MakersSample {
-  const image = parseImageRef(imageName);
+/** Whether a file that names the version `named` is for another one than `installed`; `latest` and the like say nothing. */
+function isForAnother(named: string | undefined, installed: string | undefined): boolean {
+  const [file, own] = [named, installed].map((text) => text?.replace(/^v/, '') ?? '');
+  if (!/^\d/.test(file) || !/^\d/.test(own)) return false;
+  return own !== file && !own.startsWith(`${file}.`);
+}
+
+/**
+ * The first file that starts any program decides. When it is not understood, or starts another image, no file behind it may
+ * stand in for it: a kinder one would hide what the first one wants.
+ */
+export function sampleFrom(
+  { files, ...from }: FoundSample,
+  { image: name, version: installed, otherPlace }: Sought
+): MakersSample {
+  const image = parseImageRef(name);
   if (!image) return NONE;
-  const states = new Set<SampleReading['state']>();
+  const also = otherPlace ? parseImageRef(otherPlace) : undefined;
   for (const { file, text, settings } of files) {
-    const reading = readSample(text, { image, settings });
-    if (reading.state === 'refused') return { sample: { state: 'refused', why: reading.why } };
-    if ('answers' in reading) {
-      const { repository, commit, isOtherVersion } = from;
-      return {
-        sample: { state: 'read', repository, file, commit, isOtherVersion },
-        reading,
-      };
-    }
-    states.add(reading.state);
+    const reading = readSample(text, { image, also, file, settings });
+    if (reading.state === 'none') continue;
+    if (!('answers' in reading)) return { sample: reading };
+    return { sample: readFrom(from, file, reading, installed), reading };
   }
-  if (states.has('unclear_program')) return { sample: { state: 'unclear_program' } };
-  return states.has('other_image') ? { sample: { state: 'other_image' } } : NONE;
+  return NONE;
+}
+
+/** Where a file that answers comes from, with the version that it names itself. */
+function readFrom(
+  { repository, commit, isOtherVersion }: Omit<FoundSample, 'files'>,
+  file: string,
+  { answers: { version } }: UsefulReading,
+  installed: string | undefined
+): AppSummaryFacts['sample'] {
+  return {
+    ...{ state: 'read', repository, file, commit },
+    isOtherVersion: isOtherVersion || isForAnother(version, installed),
+    ...(version ? { version } : {}),
+  };
 }
 
 /** The makers' sample for an app that the search found. */
 export async function makersSample(
-  { image, version, digest }: Pick<FoundApp, 'image' | 'version' | 'digest'>,
+  app: Sought & Pick<FoundApp, 'digest'>,
   principal: ExecutorPrincipal
 ): Promise<MakersSample> {
+  const { image, version, digest } = app;
   const named = `${image}${version ? `:${version}` : ''}@${digest}`;
   try {
     const answer = answerSchema.parse(
@@ -80,9 +103,9 @@ export async function makersSample(
         accountServerFetch(ROUTE, { method: 'POST', body: { image: named }, ipRebind: false })
       )
     );
-    if (answer.status === 'unavailable') return { ...NONE, isUnavailable: true };
-    return answer.status === 'found' ? sampleFrom(answer, named) : NONE;
+    if (answer.status === 'unavailable') return UNAVAILABLE;
+    return answer.status === 'found' ? sampleFrom(answer, app) : NONE;
   } catch {
-    return { ...NONE, isUnavailable: true };
+    return UNAVAILABLE;
   }
 }

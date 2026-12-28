@@ -18,7 +18,7 @@ const FROM = {
 const read = (...texts: string[]) =>
   sampleFrom(
     { ...FROM, files: texts.map((text, at) => ({ file: `deploy/${at}.yml`, text })) },
-    APP.image
+    APP
   );
 
 beforeEach(() => {
@@ -27,33 +27,55 @@ beforeEach(() => {
 
 describe('of several files', () => {
   it('the first one about this image answers, and the summary names it with its state', () => {
-    const other = 'services: { x: { image: maker/other } }';
     const { sample, reading } = read(
       '# no file',
-      other,
+      'a: 1',
       compose(),
       compose('    privileged: true')
     );
     expect(sample).toEqual({
       ...{ state: 'read', repository: 'maker/notes', file: 'deploy/2.yml' },
-      ...{ commit: 'c'.repeat(40), isOtherVersion: false },
+      ...{ commit: 'c'.repeat(40), isOtherVersion: false, version: '2.1.0' },
     });
     expect(reading?.answers.data).toEqual(['/data']);
   });
 
   it('a file that wants the machine ends it, whatever a kinder one behind it says', () => {
     const { sample, reading } = read(compose('    privileged: true'), compose());
-    expect(sample).toEqual({ state: 'refused', why: ['privileged'] });
+    expect(sample).toEqual({ state: 'unclear', why: ['privileged'] });
     expect(reading).toBeUndefined();
   });
 
   it.each([
     ['none', ['# Notes']],
     ['none', []],
-    ['other_image', ['# Notes', 'services: { x: { image: maker/other } }']],
-    ['unclear_program', [`${compose()}  two: { image: ghcr.io/maker/notes }`]],
-  ])('none that helps says why: %s', (state, texts) => {
-    expect(read(...texts)).toEqual({ sample: { state } });
+    ['other_image', ['# Notes', 'services: { x: { image: maker/other } }', compose()]],
+    ['unclear', [`${compose()}\n---\n${compose()}`, compose()]],
+    ['unclear', [`${compose()}  two: { image: ghcr.io/maker/notes }`, compose()]],
+    ['unclear', ['services: { n: { image: "ghcr.io/maker/notes:${TAG}" } }', compose()]],
+  ])('one that does not help ends it too, and no file behind it stands in: %s', (state, texts) => {
+    const { sample, reading } = read(...texts);
+    expect(sample.state).toBe(state);
+    expect(reading).toBeUndefined();
+  });
+
+  it.each([
+    ['0.1', true],
+    ['2.1', false],
+    ['v2.1.0', false],
+    ['2.1.0-rc1', true],
+    ['latest', false],
+    ['2.10', true],
+  ])('a file for the version %s says so', (version, isOtherVersion) => {
+    const text = `services: { n: { image: "ghcr.io/maker/notes:${version}" } }`;
+    expect(read(text).sample).toMatchObject({ version, isOtherVersion });
+  });
+
+  it('a file that names the same app in the other registry counts', () => {
+    const files = [{ file: 'compose.yml', text: 'services: { n: { image: hubmaker/notes } }' }];
+    const app = { ...APP, otherPlace: 'hubmaker/notes' };
+    expect(sampleFrom({ ...FROM, files }, app).sample.state).toBe('read');
+    expect(sampleFrom({ ...FROM, files }, APP).sample.state).toBe('other_image');
   });
 });
 
@@ -86,21 +108,29 @@ describe('the question to the account server', () => {
     ['names a file outside the project', { ...FROM, files: [{ file: '../a.yml', text: '' }] }],
   ])('that %s says so, and is never read as "there is no file"', async (_what, answer) => {
     fetched.mockResolvedValue(answer);
-    expect(await makersSample(APP, PRINCIPAL)).toMatchObject({ isUnavailable: true });
+    expect(await makersSample(APP, PRINCIPAL)).toEqual({ sample: { state: 'unavailable' } });
   });
 
   it('that gets no answer at all says so too', async () => {
     fetched.mockRejectedValue(new Error('away'));
-    expect(await makersSample(APP, PRINCIPAL)).toMatchObject({ isUnavailable: true });
+    expect(await makersSample(APP, PRINCIPAL)).toEqual({ sample: { state: 'unavailable' } });
   });
 });
 
 it('gives the summary a sample in the very form that it takes', () => {
   const facts = {
     app: 'Notes',
-    image: { name: APP.image, digest: DIGEST, origin: { link: 'same_owner', needsOwnYes: true } },
+    image: { name: APP.image, digest: DIGEST, origin: { link: 'same_owner' } },
     ...{ isSearchComplete: true, hasMoreProjects: false, today: '2026-12-28', testedAt: null },
-    ...{ leftOut: [], secretNames: [], needsSettings: [], machine: 'm', repository: 'notes' },
+    ...{
+      leftOut: [],
+      secretNames: [],
+      needsSettings: [],
+      machine: 'm',
+      machineId: 'f'.repeat(64),
+      otherPrograms: [],
+      repository: 'notes',
+    },
     ...{ audience: 'nobody', memoryGb: 1, diskGb: 1, keptFolders: [], helpers: [] },
     ...{ otherPorts: [], licence: 'none', hasOpenSetupPage: false },
   };

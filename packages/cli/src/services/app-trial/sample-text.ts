@@ -1,14 +1,14 @@
-/** The compose file or the `docker run` lines in the text of a project, parsed and never run. */
-import { parse } from 'yaml';
-import { Wishes } from './sample-forms.js';
+/**
+ * The parts of a maker's text that say how a program is run: every compose file and every command that starts a container.
+ * They are parsed and never run. Nothing here decides what is harmless; it only takes care that no part is passed over.
+ */
+import { parseAllDocuments } from 'yaml';
 
 export interface Json {
   [field: string]: unknown;
 }
-
 export const isObject = (value: unknown): value is Json =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
-export const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 /** No sample of a maker comes near these, and the time to parse YAML grows faster than its length. */
 const MAX_TEXT = 32 * 1024;
@@ -17,151 +17,124 @@ const MAX_ALIASES = 50;
 export const isShort = (text: string): boolean =>
   text.length <= MAX_TEXT && text.split('\n', MAX_LINES + 1).length <= MAX_LINES;
 
-const FENCED = /```ya?ml[^\n]*\n([\s\S]*?)```/g;
-/** Blanks of one line only: over line ends the time would grow with the square of a text. */
-const HAS_SERVICES = /^[ \t]*services:/m;
-/** `%YAML 1.1` gives the same words another meaning. */
-const DIRECTIVE = /^%/m;
+/** Line ends of one kind, and a command over several lines as one. */
+export const linesOf = (text: string): string[] =>
+  text
+    .replaceAll(/\r\n?/g, '\n')
+    .replaceAll(/\\[ \t]*\n[ \t]*/g, ' ')
+    .split('\n');
 
-/** A text that speaks of services and cannot be read answers nothing, also not by a harmless line behind it. */
-export const UNREADABLE = 'unreadable';
+const FENCE = /^([ \t>]*)(`{3,}|~{3,})[ \t]*([^`\s]*)/;
+const YAML_KIND = /^(?:ya?ml|compose|docker-?compose)\b/i;
+/** Services in block form, in quotes and in the form of JSON. */
+const SERVICES = /(?:^|[{,\s])["']?services["']?\s*:/;
+const SERVICES_AT_START = /^[ \t>]*[{"']*services["']?[ \t]*:/;
 
-/** The pieces of a README that hold a compose file, or the whole text when it is one. */
-function composeTexts(text: string): string[] {
-  const fenced = [...text.matchAll(FENCED)].map((hit) => hit[1]);
-  const pieces = text.includes('```') ? fenced : [text];
-  return pieces.filter((piece) => HAS_SERVICES.test(piece));
+interface Block {
+  kind: string;
+  lines: string[];
 }
 
-export interface ComposeFile {
-  services: [name: string, service: Json][];
-  /** The other fields at the top of the file. */
-  top: Json;
+/** The code blocks of a page and the lines around them. A block without an end goes on to the end of the page. */
+function blocksOf(lines: readonly string[]): { blocks: Block[]; around: string[] } {
+  const blocks: Block[] = [];
+  const around: string[] = [];
+  let open: { lines: string[]; mark: string; indent: string } | undefined;
+  for (const line of lines) {
+    const [, indent = '', mark = '', kind = ''] = FENCE.exec(line) ?? [];
+    if (open && mark.startsWith(open.mark) && kind === '') open = undefined;
+    else if (open) open.lines.push(withoutIndent(line, open.indent));
+    else if (mark) {
+      open = { lines: [], mark, indent };
+      blocks.push({ kind, lines: open.lines });
+    } else around.push(line);
+  }
+  return { blocks, around };
+}
+/** A block in a list stands to the right with all its lines. */
+const withoutIndent = (line: string, indent: string): string =>
+  line.startsWith(indent) ? line.slice(indent.length) : line;
+
+/** A compose file as text, or undefined where services are named in a place that no compose file has. */
+export function composeTexts(text: string, isPage: boolean): (string | undefined)[] {
+  const lines = text.replaceAll(/\r\n?/g, '\n').split('\n');
+  if (!isPage) return SERVICES.test(text) ? [lines.join('\n')] : [];
+  const { blocks, around } = blocksOf(lines);
+  const found = blocks
+    .map((block) => ({ kind: block.kind, body: block.lines.join('\n') }))
+    .filter(({ kind, body }) => YAML_KIND.test(kind) || SERVICES.test(body))
+    .map(({ body }) => body);
+  return around.some((line) => SERVICES_AT_START.test(line)) ? [...found, undefined] : found;
 }
 
-function composeFile(text: string): ComposeFile | typeof UNREADABLE | undefined {
-  if (DIRECTIVE.test(text)) return UNREADABLE;
+/** One document without a tag, a directive or a doubled name; undefined for every other text. */
+export function yamlOf(text: string): Json | undefined {
+  if (/^%/m.test(text)) return undefined;
   try {
-    const file: unknown = parse(text, {
-      maxAliasCount: MAX_ALIASES,
-      merge: true,
-      logLevel: 'error',
-    });
-    if (!isObject(file)) return UNREADABLE;
-    if (!isObject(file.services)) return undefined;
-    const top = Object.fromEntries(Object.entries(file).filter(([field]) => field !== 'services'));
-    const services = Object.entries(file.services).filter((entry): entry is [string, Json] =>
-      isObject(entry[1])
-    );
-    return services.some(([, { image }]) => image) ? { services, top } : undefined;
+    const documents = parseAllDocuments(text, { merge: true, logLevel: 'error' });
+    const [document, ...more] = Array.isArray(documents) ? documents : [];
+    if (!document || more.length > 0) return undefined;
+    if (document.errors.length > 0 || document.warnings.length > 0) return undefined;
+    const file: unknown = document.toJS({ maxAliasCount: MAX_ALIASES });
+    return isObject(file) ? file : undefined;
   } catch {
-    return UNREADABLE;
+    return undefined;
   }
 }
 
-/** The first whole compose file of a text: a page shows pieces too, and a piece names no image. */
-export function composeOf(text: string): ComposeFile | typeof UNREADABLE | undefined {
-  if (!isShort(text)) return UNREADABLE;
-  for (const piece of composeTexts(text)) {
-    const file = composeFile(piece);
-    if (file) return file;
-  }
-  return undefined;
-}
-
-const RUN = /(?:^|[$#`>]\s*|sudo\s+)docker (?:container )?run\s([^\n`]*)/gm;
+const ENGINES = new Set(['docker', 'podman', 'nerdctl']);
+const STARTS = new Set(['run', 'create']);
+/** What can stand before a command in a list, at a prompt and in a remark. */
+const BEFORE = /^[ \t]*(?:(?:\d{1,3}[.)]|[-*])[ \t]+)?(?:[$#>][ \t]*)?(?:sudo[ \t]+)?$/;
 const MAX_LINE = 4000;
-const ALONE = new Set(
-  `-d --detach -it -i -t -ti --rm --init --interactive --tty --read-only --no-healthcheck --sig-proxy
-  --disable-content-trust -q --quiet`.split(/\s+/)
-);
-/** Options with a value that says nothing about our questions. */
-const IGNORED = new Set(
-  `--name --restart --hostname -h --memory -m --memory-swap --memory-reservation --cpus --shm-size --pull --platform --label
-  -l --log-opt --log-driver --stop-timeout --stop-signal --health-cmd --health-interval --health-retries --health-timeout
-  --health-start-period --network-alias --ip --ip6 --add-host --dns --expose --pids-limit --tmpfs`.split(
-    /\s+/
-  )
-);
-/** Options as the fields that compose has for them, so that both are judged by one rule. */
-const FIELDS: Readonly<Record<string, string>> = {
-  ...{ '-p': 'ports', '--publish': 'ports', '-v': 'volumes', '--volume': 'volumes' },
-  ...{
-    '-e': 'environment',
-    '--env': 'environment',
-    '--mount': 'volumes',
-    '--env-file': 'env_file',
-  },
-  ...{ '--network': 'network_mode', '--net': 'network_mode', '--pid': 'pid', '--ipc': 'ipc' },
-  ...{ '--device': 'devices', '--gpus': 'gpus', '--cap-add': 'cap_add', '--user': 'user' },
-  ...{ '-u': 'user', '--entrypoint': 'entrypoint', '--security-opt': 'security_opt' },
-  ...{ '--sysctl': 'sysctls', '--ulimit': 'ulimits', '--group-add': 'group_add', '--uts': 'uts' },
-  ...{ '--userns': 'userns_mode', '--volumes-from': 'volumes_from', '--cap-drop': 'cap_drop' },
-};
-const SINGLE = new Set(['network_mode', 'pid', 'ipc', 'uts', 'userns_mode']);
+const MAX_OPTIONS = 8;
 
-/** The words of a command line; undefined for an open quote and for a line without end. Nothing in it is replaced or run. */
-function wordsOf(line: string): string[] | undefined {
-  if (line.length > MAX_LINE) return undefined;
-  const words = line.match(/(?:[^\s"']|"[^"]*"|'[^']*')+/g) ?? [];
-  const plain = words.map((word) => word.replaceAll(/"([^"]*)"|'([^']*)'/g, '$1$2'));
-  return /["']/.test(line.replaceAll(/"[^"]*"|'[^']*'/g, '')) ? undefined : plain;
+/** The words behind `run`, or undefined when the word at `at` starts no container. */
+function startAt(words: readonly { word: string; end: number }[], at: number): number | undefined {
+  const rest = words.slice(at + 1, at + 2 + MAX_OPTIONS).map(({ word }) => word);
+  const isOption = rest[0]?.startsWith('-') === true;
+  const run = rest.findIndex((word) => STARTS.has(word));
+  const isDirect = run === 0 || (run === 1 && rest[0] === 'container');
+  return run !== -1 && (isDirect || isOption) ? words[at + 1 + run].end : undefined;
 }
 
-function mountOf(value: string): Json {
-  const parts = Object.fromEntries(value.split(',').map((part) => part.split('=', 2)));
-  return {
-    type: parts.type,
-    source: parts.source ?? parts.src,
-    target: parts.target ?? parts.destination ?? parts.dst,
-    read_only: 'readonly' in parts || 'ro' in parts,
-  };
+export interface Command {
+  /** What stands behind `docker run`; undefined for a command in a form that is not read here. */
+  rest?: string;
 }
 
-/** An option in its three spellings: `-p 80:80`, `-p80:80` and `--publish=80:80`. */
-function optionOf(word: string): { flag: string; value?: string } {
-  const joined = /^(-[pveu])(.+)$/.exec(word);
-  if (joined) return { flag: joined[1], value: joined[2] };
-  const at = word.indexOf('=');
-  return at === -1 ? { flag: word } : { flag: word.slice(0, at), value: word.slice(at + 1) };
+/** The command from the engine at `start` to `run` at `end`, as far as its form is read here. */
+function commandAt(line: string, start: number, end: number): Command {
+  const before = line.slice(0, start);
+  const isPlain = /^docker\s+(?:container\s+)?run$/.test(line.slice(start, end));
+  if (!isPlain || line.length > MAX_LINE) return {};
+  const behind = line.slice(end);
+  const isInQuotes = /`(?:[$#][ \t]*)?(?:sudo[ \t]+)?$/.test(before);
+  if (isInQuotes) return { rest: behind.split('`', 1)[0] };
+  return BEFORE.test(before) ? { rest: behind } : {};
 }
 
-function setField(service: Json, flag: string, value: string): void {
-  const field = FIELDS[flag];
-  if (SINGLE.has(field)) service[field] = value;
-  else service[field] = [...listOf(service[field]), flag === '--mount' ? mountOf(value) : value];
+const isEngine = (word: string): boolean => ENGINES.has(word.split('/').at(-1) ?? '');
+
+/** Every command of a line that starts a container, a stray one in the middle of a sentence too. */
+function commandsOf(line: string): Command[] {
+  const words = [...line.matchAll(/[^\s`"'()]+/g)].map(({ 0: word, index: start }) => ({
+    ...{ word, start },
+    end: start + word.length,
+  }));
+  return words.flatMap(({ word, start }, at) => {
+    const end = isEngine(word) ? startAt(words, at) : undefined;
+    return end === undefined ? [] : [commandAt(line, start, end)];
+  });
 }
 
-/** Takes one option from the front of `words` into `service`; false for one that is not known. */
-function takeOption(words: string[], service: Json): boolean {
-  const { flag, value: joined } = optionOf(words.shift() ?? '');
-  if (flag === '--privileged') service.privileged = joined !== 'false';
-  if (flag === '--privileged' || ALONE.has(flag)) return true;
-  if (!FIELDS[flag] && !IGNORED.has(flag)) return false;
-  const value = joined ?? words.shift() ?? '';
-  if (FIELDS[flag]) setField(service, flag, value);
-  return true;
-}
+export const commandsIn = (text: string): Command[] => linesOf(text).flatMap(commandsOf);
 
-/** Takes all options; false at one that is not known, since what follows it could be anything. */
-function takeOptions(words: string[], service: Json): boolean {
-  while (words[0]?.startsWith('-')) if (!takeOption(words, service)) return false;
-  return true;
-}
-
-/** Every `docker run` line of a text as a service, up to the first one that cannot be read; that one refuses the text. */
-export function runServices(text: string, wishes: Wishes): Json[] {
-  if (!isShort(text)) return [];
-  const services: Json[] = [];
-  for (const [, line] of text.replaceAll(/\\[ \t]*\n[ \t]*/g, ' ').matchAll(RUN)) {
-    const words = wordsOf(line);
-    const service: Json = {};
-    if (!words || !takeOptions(words, service)) {
-      wishes.refuse('unknown_option');
-      return services;
-    }
-    const [image, ...command] = words;
-    if (image) services.push({ ...service, image, ...(command.length > 0 ? { command } : {}) });
-  }
-  return services;
+/** The words of a command; undefined for an open quote and for any sign that a shell gives a meaning. */
+export function wordsOf(line: string): string[] | undefined {
+  const inFolder = line.replaceAll(/(?<=^|[\s"'])(?:\$PWD|\$\{PWD\}|\$\(pwd\))(?=\/)/g, '.');
+  const words = inFolder.match(/(?:[^\s"']|"[^"]*"|'[^']*')+/g) ?? [];
+  const isOpen = /["']/.test(inFolder.replaceAll(/"[^"]*"|'[^']*'/g, ''));
+  if (isOpen || /[$;&|<>()`\\]/.test(inFolder)) return undefined;
+  return words.map((word) => word.replaceAll(/"([^"]*)"|'([^']*)'/g, '$1$2'));
 }

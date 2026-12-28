@@ -1,9 +1,9 @@
 /** The forms that anything out of a maker's file has to fit. What does not fit is left out and never cut to fit. */
-import type { SampleLeftOut } from '@rediacc/shared/app-summary';
+import type { SampleLeftOut, SampleUnclear } from '@rediacc/shared/app-summary';
 
-/** Text and numbers alone; every other value of a parsed file is an empty text. */
-export const textOf = (value: unknown): string =>
-  typeof value === 'string' || typeof value === 'number' ? String(value) : '';
+/** Text, numbers and yes or no; undefined for a list, a group of fields and nothing at all. */
+export const scalarOf = (value: unknown): string | undefined =>
+  ['string', 'number', 'boolean'].includes(typeof value) ? String(value) : undefined;
 
 const FOLDER = /^(?:\/[A-Za-z0-9_][A-Za-z0-9._-]*)+$/;
 /** The system's own places in a container, and the top ones that hold programs. */
@@ -11,45 +11,43 @@ const SYSTEM =
   /^\/(?:(?:proc|sys|dev|run|var\/run)(?:\/.*)?|bin|boot|etc|home|lib|lib64|root|sbin|tmp|usr|var)$/;
 const MAX_FOLDER = 200;
 
-/** A folder in a container that can hold data: a plain path without steps back, and no place of the system. */
-export function folderOf(text: string): string | undefined {
-  const folder = text.replace(/(?<=.)\/$/, '');
-  const isPlain = folder.length <= MAX_FOLDER && FOLDER.test(folder);
-  return isPlain && !SYSTEM.test(folder) ? folder : undefined;
+/** A plain path without steps back; undefined for every other text. */
+export function pathOf(text: string): string | undefined {
+  const path = text.replace(/(?<=.)\/$/, '');
+  return path.length <= MAX_FOLDER && FOLDER.test(path) ? path : undefined;
 }
+/** Whether a folder in a container can hold data: it is no place of the system. */
+export const holdsData = (path: string): boolean => !SYSTEM.test(path);
 
-const PORT = /^([1-9]\d{0,4})(?:\/(tcp|udp))?$/;
 const MAX_PORT = 65_535;
+const PORT =
+  /^(?:(?:(?:\d{1,3}(?:\.\d{1,3}){3}|localhost):)?\d{1,5}:)?([1-9]\d{0,4})(?:\/(tcp|udp))?$/;
 
-/** `80/tcp` for `80`; undefined for a range and for every other text. */
-export function portOf(text: string, protocol = 'tcp'): string | undefined {
-  const [, number, own] = PORT.exec(text) ?? [];
-  const kind = own ?? protocol;
-  const isPort = Number(number) <= MAX_PORT && (kind === 'tcp' || kind === 'udp');
-  return isPort ? `${number}/${kind}` : undefined;
+/** `80/tcp` for `80`, `8080:80` and `127.0.0.1:8080:80`; undefined for a range and for every other text. */
+export function portOf(text: string): string | undefined {
+  const [, number, kind = 'tcp'] = PORT.exec(text) ?? [];
+  return Number(number) <= MAX_PORT ? `${number}/${kind}` : undefined;
 }
 
 export const isSettingName = (text: string): boolean => /^[A-Za-z_][A-Za-z0-9_]{0,99}$/.test(text);
 
-/** What ends the reading of a file: a program that asks for it is not the one to set up from this file. */
-export type RefusedWhat =
-  'docker_socket' | 'host_folder' | 'host_network' | 'privileged' | 'unknown_option';
+const byName = (one: string, other: string): number => one.localeCompare(other, 'en');
 
-/** Collects what is left out, each once, and what refuses the file. */
-export class Wishes {
+/** Collects what the app does not get and what was not understood, each once. */
+export class Notes {
   private readonly out = new Set<SampleLeftOut>();
-  private readonly no = new Set<RefusedWhat>();
+  private readonly not = new Set<SampleUnclear>();
 
   leaveOut(what: SampleLeftOut): void {
     this.out.add(what);
   }
-  refuse(what: RefusedWhat): void {
-    this.no.add(what);
+  unclear(what: SampleUnclear): void {
+    this.not.add(what);
   }
   get leftOut(): SampleLeftOut[] {
-    return [...this.out].sort((one, other) => one.localeCompare(other, 'en'));
+    return [...this.out].sort(byName);
   }
-  get refused(): RefusedWhat[] {
-    return [...this.no].sort((one, other) => one.localeCompare(other, 'en'));
+  get why(): SampleUnclear[] {
+    return [...this.not].sort(byName);
   }
 }
