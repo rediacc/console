@@ -169,7 +169,7 @@ describe('a command that makes something', () => {
         ['machine', 'cluster', 'datastore'].includes(domain) &&
         path.length === 2 &&
         /^(?:add|create|import|init|new|provision|register)$/.test(path.at(-1) ?? '') &&
-        severity !== 'safe' &&
+        severity !== 'none' &&
         !createsGrand
     );
     expect(new Set(makes.map(({ pathKey }) => pathKey))).toEqual(new Set(MAKES_RESOURCE.keys()));
