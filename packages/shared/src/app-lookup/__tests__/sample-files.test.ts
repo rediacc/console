@@ -1,6 +1,6 @@
 /** Which files of a project can show how its makers run it: the simplest compose file first, and none for building or testing. */
 import { expect, it } from 'vitest';
-import { MAX_SAMPLE_FILES, sampleFiles } from '../index.js';
+import { MAX_SAMPLE_FILES, projectFiles, sampleFiles } from '../index.js';
 
 const names = (paths: string[]) => sampleFiles(paths).map(({ file }) => file);
 
@@ -60,4 +60,15 @@ it('takes the file that compose joins to another one by itself', () => {
     'docker-compose.yml',
     'docker-compose.override.yml',
   ]);
+});
+
+it('puts the file with which a program is run before those for its makers, also in the search', () => {
+  const paths = [
+    'docker/docker-compose.dev.yml',
+    'docker/docker-compose.prod.yml',
+    'docker/docker-compose.yml',
+    'docs/developer-guide/docker.md',
+  ];
+  expect(projectFiles(paths)[0]).toBe('docker/docker-compose.yml');
+  expect(projectFiles(paths)).not.toContain('docs/developer-guide/docker.md');
 });
