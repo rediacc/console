@@ -19405,6 +19405,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/cli/src/commands/repo-delete-backups-left.ts',
       'packages/cli/src/commands/repo-diff.ts',
       'packages/cli/src/commands/repo-exact-browse.ts',
+      'packages/cli/src/commands/repo-fork-elsewhere.ts',
       'packages/cli/src/commands/repo-maintenance.ts',
       'packages/cli/src/commands/repo-migrate-abandon.ts',
       'packages/cli/src/commands/repo-migrate-finish.ts',
