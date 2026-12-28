@@ -10,7 +10,7 @@ import {
   boundArchive,
   liveKeyHolders,
 } from '../archive.js';
-import { applyWriteIntents } from '../write-intents.js';
+import { mergeWriteIntents, type WriteIntent } from '../write-intents.js';
 
 const NOW = Date.parse('2026-12-25T00:00:00.000Z');
 const DAY = 24 * 60 * 60 * 1000;
@@ -88,6 +88,8 @@ describe('the bound of the archive', () => {
 });
 
 describe('an archive intent', () => {
+  const save = (read: Record<string, unknown>, intents: WriteIntent[]) =>
+    mergeWriteIntents(read, intents, read).sections;
   const sections = (archived: ArchivedRepository[], credential: string) => ({
     repositories: {
       shop: {
@@ -99,7 +101,7 @@ describe('an archive intent', () => {
     deletedRepositories: archived,
   });
   const run = (archived: ArchivedRepository[], credential = 'shop') =>
-    applyWriteIntents(sections(archived, credential), [
+    save(sections(archived, credential), [
       {
         op: 'archive',
         pointer: '/repositories/shop',
@@ -130,13 +132,13 @@ describe('an archive intent', () => {
         deletedAt: new Date().toISOString(),
       },
     ];
-    const out = applyWriteIntents(sections([old(1, 'blog')], 'shop'), intents);
+    const out = save(sections([old(1, 'blog')], 'shop'), intents);
     expect(ids(out.deletedRepositories as ArchivedRepository[])).toEqual([guid(1), guid(5)]);
   });
 
   it('does not count the entry it archives as a live holder', () => {
     // The tag is gone when the archive is bounded, so its key has one holder: the new record.
-    const out = applyWriteIntents(sections([], 'shop'), [
+    const out = save(sections([], 'shop'), [
       {
         op: 'archive',
         pointer: '/repositories/shop',

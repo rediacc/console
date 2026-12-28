@@ -113,6 +113,10 @@ export class SliceIntentRecorder implements ConfigWriteback {
   private document: RdcConfig;
   /** The document as the client last saved it: the slice's own, then each acknowledged flush's. */
   private saved: RdcConfig;
+  /** Whether `saved` is a save of this run, or the settings as it read them. */
+  private base: WriteIntents['base'] = 'read';
+  /** The document each change was taken from: the run may write on while the change is on its way. */
+  private readonly taken = new WeakMap<WriteIntents, RdcConfig>();
 
   constructor(
     base: RdcConfig,
@@ -132,12 +136,15 @@ export class SliceIntentRecorder implements ConfigWriteback {
   }
 
   /**
-   * The client saved the change up to the current document (it acknowledged a flush, at
-   * `version`): later intents are diffed from here and apply to that version.
+   * The client saved `intents` as `version` (it acknowledged a flush): later intents are diffed from the document they were
+   * taken from. What the run wrote while it waited for the answer is not among them, and leaves with the next ones.
    */
-  markSaved(version: number): void {
-    this.saved = this.document;
+  markSaved(version: number, intents: WriteIntents): void {
+    const taken = this.taken.get(intents);
+    if (!taken) throw new Error('A change that this run did not send cannot be marked as saved.');
+    this.saved = taken;
     this.baseVersion = version;
+    this.base = 'saved';
   }
 
   write(edit: (config: RdcConfig) => RdcConfig): Promise<RdcConfig> {
@@ -152,14 +159,17 @@ export class SliceIntentRecorder implements ConfigWriteback {
   intents(): WriteIntents | undefined {
     const intents = diffSections(wireSections(this.saved), wireSections(this.document));
     if (intents.length === 0) return undefined;
-    return {
-      v: 1,
+    const change: WriteIntents = {
+      v: 2,
       storeId: this.target.storeId,
       configId: this.target.configId,
       teamId: this.target.teamId,
       baseVersion: this.baseVersion,
+      base: this.base,
       intents,
     };
+    this.taken.set(change, this.document);
+    return change;
   }
 
   private bind(config: RdcConfig): void {
@@ -267,7 +277,8 @@ export async function openSlicedConfig(
   return new SliceIntentRecorder(
     config,
     target,
-    slice.baseVersion,
+    // What the run read, which can be newer than what the slice was cut from: its change is compared with that version.
+    version,
     effective,
     runSlicePointers(slice)
   );

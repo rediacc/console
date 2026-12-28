@@ -41,6 +41,8 @@ export interface FakeStore extends SliceStore {
   /** Pushes another device lands just before each of the next n pushes. */
   raceNext: number;
   failPush?: string;
+  /** The earlier versions the store still keeps. */
+  earlier: Map<number, RdcConfig>;
 }
 
 export async function fakeStore(
@@ -64,6 +66,13 @@ export async function fakeStore(
     version: 4,
     pushes: [],
     raceNext: 0,
+    earlier: new Map([[4, structuredClone(doc)]]),
+    pullVersion(version) {
+      const kept = version === store.version ? store.doc : store.earlier.get(version);
+      return kept
+        ? Promise.resolve(structuredClone(kept))
+        : Promise.reject(new Error(`no version ${version}`));
+    },
     pull() {
       return Promise.resolve({
         config: structuredClone(store.doc),
@@ -85,6 +94,7 @@ export async function fakeStore(
       if (currentVersion !== store.version) {
         return Promise.resolve({ ok: false, conflict: 'version', message: 'version conflict' });
       }
+      store.earlier.set(store.version, store.doc);
       store.version += 1;
       store.doc = config;
       store.pushes.push({ version: store.version, config });
@@ -101,12 +111,24 @@ export function intentsFor(
   over: Record<string, unknown> = {}
 ): unknown {
   return {
-    v: 1,
+    v: 2,
     storeId: store.storeId,
     configId: store.configId,
     teamId: store.teamId,
     baseVersion: 4,
+    base: 'read',
     intents,
     ...over,
   };
+}
+
+/** Another device writes: the next version, with `repositories` as the new ones. */
+export function writeMeanwhile(store: FakeStore, repositories: Record<string, unknown>): void {
+  store.earlier.set(store.version, structuredClone(store.doc));
+  store.version += 1;
+  store.doc = {
+    ...store.doc,
+    version: store.version,
+    resources: { ...store.doc.resources, repositories },
+  } as RdcConfig;
 }

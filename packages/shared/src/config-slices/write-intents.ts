@@ -11,6 +11,10 @@
  * (`/repositories` as `{}`) is structure, not data, and may be replaced by its first child or come
  * back when the last child goes. Any other leaf is out of reach, and the browser refuses the whole
  * set: a compromised executor cannot rewrite a machine or a credential the run never read.
+ *
+ * HOW IT IS SAVED. A result comes late: the newest copy is rarely the one the run read. So the client merges the change
+ * into it, against the document the run made it on ({@link mergeWriteIntents}, late-result.ts), and never lays
+ * a leaf of the run over a newer one.
  * A section that holds entries is no leaf, so an intent on the whole of it is refused, and so is a
  * child of a section that is one leaf (the archive, a token): either would replace what is there.
  *
@@ -26,14 +30,16 @@
 
 import { leafPointer, leafSegments } from '../config-crypto/leaf-keys.js';
 import type { ArchivedRepository } from '../config-schema/schemas.js';
+import { type AsideFields, archivedRecordOf, archiveKeyOf, asideFieldsOf } from './archive.js';
 import {
-  type AsideFields,
-  archivedRecordOf,
-  archiveKeyOf,
-  asideFieldsOf,
-  boundArchive,
-  liveKeyHolders,
-} from './archive.js';
+  canonical,
+  entriesInWords,
+  isPlainObject,
+  LateResultRefusedError,
+  mergeEntries,
+  objectOr,
+} from './entries.js';
+import { isEntryLeaf, mergeLeaf } from './late-result.js';
 import { leafPointersOf } from './resolve.js';
 
 /** Move one tag of a repository family into the archive. */
@@ -74,12 +80,19 @@ const RUNTIME_POINTER = leafPointer('state', 'repos');
 
 /** The intents of one run, bound to the config and the version its slice was cut from. */
 export interface WriteIntents {
-  v: 1;
+  /** 2: `base` is new. A client of 1 laid a run's leaves over newer ones, so the two do not take each other's. */
+  v: 2;
   storeId: string;
   configId: string;
   teamId: string | null;
-  /** The config version the slice was cut from. */
+  /** The version the run made its change on. The client merges against that document. */
   baseVersion: number;
+  /**
+   * What the run had at that version. `read`: the settings as the store keeps them. `saved`: its own document, which its
+   * last save made that version of. The store's copy of it holds what others wrote as well, and compared with that one the
+   * run would seem to have removed all of it. So the client takes the document it saved itself, or refuses.
+   */
+  base: 'read' | 'saved';
   intents: WriteIntent[];
 }
 
@@ -91,15 +104,6 @@ export class WriteIntentRefusedError extends Error {
     );
     this.name = 'WriteIntentRefusedError';
   }
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function byCodeUnit(a: string, b: string): number {
-  if (a === b) return 0;
-  return a < b ? -1 : 1;
 }
 
 /** A pointer's section and child. Another spelling of a leaf's pointer is refused: it would not be found among the leaves. */
@@ -115,18 +119,6 @@ function valueAt(sections: Record<string, unknown>, pointer: string): unknown {
   if (child === undefined) return parent;
   return isPlainObject(parent) ? parent[child] : undefined;
 }
-
-/** A value's JSON with sorted object keys: a document rebuilt in another key order is no change. */
-const canonical = (value: unknown): string =>
-  JSON.stringify(value, (_key, inner: unknown) =>
-    isPlainObject(inner)
-      ? Object.fromEntries(
-          Object.keys(inner)
-            .sort(byCodeUnit)
-            .map((key) => [key, inner[key]])
-        )
-      : inner
-  );
 
 /** Sections without the empty-object ones: an empty section and an absent one mean the same document. */
 function withoutEmptySections(sections: Record<string, unknown>): Record<string, unknown> {
@@ -317,8 +309,124 @@ function isStructural(intent: LeafIntent, cut: Record<string, unknown>): boolean
   );
 }
 
+/** The settings after a run's change, and the apps whose notes were left out because they changed meanwhile. */
+export interface MergedIntents {
+  sections: Record<string, unknown>;
+  leftOut: string[];
+}
+
+/** What a run wanted to note, in words, for the sentence of a refusal. */
+function changeInWords(
+  read: Record<string, unknown>,
+  mine: Record<string, unknown>,
+  intents: readonly WriteIntent[]
+): string[] {
+  const leaves = intents
+    .map(({ pointer }) => segmentsOf(pointer))
+    .filter(([section, child]) => section !== 'state' && !isEntryLeaf(section, child))
+    .map((segments) => `"${leafPointer(...segments).slice(1)}" was changed`);
+  return [...entriesInWords(read, mine), ...leaves];
+}
+
 /**
- * Apply intents to sections, purges first, then archives, then deletes; the input is not mutated. An `archive` of
+ * The newest settings with the change of a run merged in (entries.ts, late-result.ts); the inputs are not mutated. `read` is
+ * the document the intents were made on ({@link settingsReadBy}), as the client itself has it and never as the run says it.
+ * Throws {@link LateResultRefusedError} when the change cannot be merged; then nothing is to be saved.
+ */
+export function mergeWriteIntents(
+  newest: Record<string, unknown>,
+  intents: readonly WriteIntent[],
+  read: Record<string, unknown>
+): MergedIntents {
+  const mine = applyWriteIntents(read, intents);
+  const versions = { read, mine, newest };
+  try {
+    const { sections, leftOut } = mergeEntries(versions, 'refuse');
+    for (const { pointer } of intents) {
+      const [section, child] = segmentsOf(pointer);
+      if (!isEntryLeaf(section, child)) mergeLeaf(versions, sections, section, child);
+    }
+    return { sections, leftOut };
+  } catch (error) {
+    if (!(error instanceof LateResultRefusedError)) throw error;
+    const { subject, fields, sentence } = error;
+    const wanted = changeInWords(read, mine, intents);
+    throw new LateResultRefusedError(subject, fields, wanted, sentence);
+  }
+}
+
+/** The outcome of a save, as every client answers it. */
+type Saved = { ok: true; leftOut?: string[] } | { ok: false; message: string };
+
+/**
+ * The answer to a run that saves its change BEFORE it calls a machine. A note that was left out is one the machine would act
+ * on all the same (a network ID that is another app's now), so the run hears that it is not saved, and stops. What was saved
+ * beside it stays, and said again it changes nothing.
+ */
+export function beforeMachineCall<T extends Saved>(saved: T): T | { ok: false; message: string } {
+  if (!saved.ok || !saved.leftOut) return saved;
+  const names = saved.leftOut.map((name) => `"${name}"`).join(', ');
+  return {
+    ok: false,
+    message: `${names} changed in the settings while this command ran, so what it noted there is not in them. Look at ${names}, and run the command again`,
+  };
+}
+
+/** One version of the settings, as the client itself has it. */
+export interface ReadSettings {
+  version: number;
+  sections: Record<string, unknown>;
+}
+
+/** What a client has of one run: the settings its slice was cut from, and what each of its saves left the run with. */
+export interface RunSettings {
+  cut?: ReadSettings;
+  /** Every one, not the last alone: an answer that does not reach the run has it say a change again, made on an older save. */
+  saves: ReadonlyMap<number, Record<string, unknown>>;
+}
+
+/**
+ * The settings a run's intents were made on. After a save they are the run's own ones, and only this client has them: the
+ * store's copy of that version holds what others wrote too. Before the first save they are a version of the store, which can
+ * be newer than the one the slice was cut from, since a run opens the newest copy itself. Throws when they cannot be had:
+ * then nothing can be compared or saved.
+ */
+export async function settingsReadBy(
+  { baseVersion, base }: Pick<WriteIntents, 'baseVersion' | 'base'>,
+  { cut, saves }: RunSettings,
+  fetchVersion: (version: number) => Promise<Record<string, unknown>>
+): Promise<ReadSettings> {
+  const notCompared = (reason: string) =>
+    new Error(
+      `Version ${baseVersion} of the settings, which this command worked on, could not be opened to compare its change with the newest settings, so the change was not saved: ${reason}`
+    );
+  if (base === 'saved') {
+    const own = saves.get(baseVersion);
+    if (!own) throw notCompared('the page or command that saved it before is not open any more.');
+    return { version: baseVersion, sections: own };
+  }
+  if (cut?.version === baseVersion) return cut;
+  try {
+    return { version: baseVersion, sections: await fetchVersion(baseVersion) };
+  } catch (error) {
+    throw notCompared((error as Error).message);
+  }
+}
+
+/** The settings a run goes on with after its change was saved: its own document, without what others wrote. */
+export function settingsAfterSave(
+  read: ReadSettings,
+  intents: readonly WriteIntent[]
+): Record<string, unknown> {
+  return applyWriteIntents(read.sections, intents);
+}
+
+/**
+ * Apply intents to the sections they were made from: what a run ended with, given what it read. A newer document takes
+ * them through {@link mergeWriteIntents} alone, so the package does not export this one.
+ *
+ * Purges first, then archives, then deletes; the input is not mutated. The archive is not bounded here: what the run dropped
+ * from it is among the intents, and the merge bounds it once, last. An `archive` of
  * a tag that holds another GUID in these sections is refused, unless the archive already has the
  * named one; a tag they no longer hold was removed by another writer first, and is no change.
  */
@@ -334,15 +442,7 @@ export function applyWriteIntents(
     ...intents.filter((intent) => intent.op === 'set'),
   ];
   for (const intent of ordered) applyOne(out, intent);
-  if (intents.some((intent) => intent.op === 'archive')) boundTheArchive(out);
   return out;
-}
-
-/** Last of all, in place: an entry that these intents archive or delete holds no disk key for an old record any more. */
-function boundTheArchive(out: Record<string, unknown>): void {
-  const archive = archiveOf(out);
-  if (archive.length === 0) return;
-  out[ARCHIVE_SECTION] = boundArchive(archive, liveKeyHolders(out[REPOSITORIES_SECTION]));
 }
 
 /**
@@ -472,24 +572,37 @@ function applyToChild(
 
 /** Parse intents from JSON input, or throw naming what is wrong. */
 export function parseWriteIntents(raw: unknown): WriteIntents {
-  if (!isPlainObject(raw) || raw.v !== 1) throw new Error('Write intents must be a v1 object.');
-  const { storeId, configId, teamId, baseVersion, intents } = raw;
+  if (!isPlainObject(raw)) throw new Error('Write intents must be an object.');
+  if (raw.v !== 2) {
+    throw new Error(
+      'This page or command and the executor are of two different versions, so the config change was not saved. Load the page again or update rdc, then look at the settings of what the command changed.'
+    );
+  }
+  if (!Array.isArray(raw.intents)) throw new Error('Write intents must list their intents.');
+  const intents = (raw.intents as unknown[]).map(parseIntent);
+  return { v: 2, ...parseTarget(raw), ...parseBase(raw), intents };
+}
+
+function parseTarget(
+  raw: Record<string, unknown>
+): Pick<WriteIntents, 'storeId' | 'configId' | 'teamId'> {
+  const { storeId, configId, teamId } = raw;
   const named = typeof storeId === 'string' && typeof configId === 'string';
   if (!named || (teamId !== null && typeof teamId !== 'string')) {
     throw new Error('Write intents must name their store, config and team (or null).');
   }
+  return { storeId, configId, teamId };
+}
+
+function parseBase(raw: Record<string, unknown>): Pick<WriteIntents, 'baseVersion' | 'base'> {
+  const { baseVersion, base } = raw;
   if (typeof baseVersion !== 'number' || !Number.isInteger(baseVersion)) {
-    throw new Error('Write intents must name the version their slice was cut from.');
+    throw new Error('Write intents must name the version they were made on.');
   }
-  if (!Array.isArray(intents)) throw new Error('Write intents must list their intents.');
-  return {
-    v: 1,
-    storeId,
-    configId,
-    teamId,
-    baseVersion,
-    intents: (intents as unknown[]).map(parseIntent),
-  };
+  if (base !== 'read' && base !== 'saved') {
+    throw new Error('Write intents must say whether the run read that version or saved it.');
+  }
+  return { baseVersion, base };
 }
 
 function parseIntent(intent: unknown): WriteIntent {
@@ -527,11 +640,20 @@ function parseArchive(pointer: string, raw: Record<string, unknown>): ArchiveInt
 }
 
 function parseAside(raw: unknown): AsideFields {
-  const { asideUntil, asideOn, asideIn } = isPlainObject(raw) ? raw : {};
-  const named =
-    typeof asideOn === 'string' && (asideIn === undefined || typeof asideIn === 'string');
+  const { asideUntil, asideOn, asideIn, asideLeft } = objectOr(raw);
+  const isTextOrNone = (value: unknown): value is string | undefined =>
+    value === undefined || typeof value === 'string';
+  const named = typeof asideOn === 'string';
   if (typeof asideUntil !== 'string' || Number.isNaN(Date.parse(asideUntil)) || !named) {
     throw new Error('A kept disk names its time and its machine.');
   }
-  return { asideUntil, asideOn, ...(asideIn === undefined ? {} : { asideIn }) };
+  if (!isTextOrNone(asideIn) || !isTextOrNone(asideLeft)) {
+    throw new Error('A kept disk names its place and what was left in words.');
+  }
+  return {
+    asideUntil,
+    asideOn,
+    ...(asideIn === undefined ? {} : { asideIn }),
+    ...(asideLeft === undefined ? {} : { asideLeft }),
+  };
 }

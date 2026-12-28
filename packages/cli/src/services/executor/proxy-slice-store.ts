@@ -75,6 +75,9 @@ export async function activeSliceStore(): Promise<SliceStore> {
         cekGeneration: seen?.cekGeneration,
       };
     },
+    async pullVersion(version) {
+      return (await adapter.pullVersion(version)).config;
+    },
     async orgConfigId() {
       return (await adapter.listConfigs()).find((entry) => !entry.teamId)?.configId;
     },

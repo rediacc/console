@@ -16,12 +16,10 @@
  */
 
 import {
-  merge3,
   normalizeV3Document,
   parseConfig,
   type RdcConfig,
   RdcConfigSchema,
-  resolve,
   stringifyConfig,
 } from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
@@ -48,6 +46,7 @@ import {
 } from './flat-repositories.js';
 import { isCommitFamily } from './grand-tag.js';
 import { announcePush, isNoopPush } from './push-visibility.js';
+import { rebaseDocument } from './rebase-document.js';
 import { formatConflictExhausted, mergeRemoteIntoCache, writeRemoteCache } from './remote-cache.js';
 import { rememberFamilies } from './short-name.js';
 import { assertStoredKeyConsent } from './stored-key-consent.js';
@@ -311,15 +310,9 @@ function sameJson(a: unknown, b: unknown): boolean {
  * Rebase this process's edit (`mine`, made on `base`) onto `fresh`, the document as it is now (the
  * file inside its lock, or the fresh server copy after a 409), and return the document to write.
  *
- * The merge runs on documents, through the one 3-way merge the portal uses (`merge3`, D1): `base`
- * and `mine` are written over `fresh` the way a persist writes them, so the three differ only where
- * a process changed something and every pointer names a real config path. Disjoint leaves merge by
- * themselves, so another writer's edit of another field of the same machine survives; the archive
- * list merges by identity (`CONFIG_KEYED_LISTS`). A leaf both sides changed keeps this process's
- * value, as the per-record rebase did at record grain, and one stderr line names the pointer and the
- * version it overrode. A record deleted here and edited there is such a leaf: the deletion stands.
- * The ssh pair is one credential, never a mix of two: this process's pair if it changed, else the
- * fresh one.
+ * The merge runs on documents (`rebaseDocument`): `base` and `mine` are written over `fresh` the way a persist writes them,
+ * so the three differ only where a process changed something and every pointer names a real config path.
+ * The ssh pair is one credential, never a mix of two: this process's pair if it changed, else the fresh one.
  *
  * On a remote config the push base is `fresh`, so each deletion is proven by a tombstone built from
  * the value the server holds now (T9), never from the copy this process edited.
@@ -337,24 +330,20 @@ function rebaseOnto(
   // The ssh pair leaves the leaf merge: every side carries the same pair and the rule above picks it.
   const docOf = (state: LocalState): RdcConfig =>
     persistPatch({ ...state, sshContent: freshState.sshContent }, fresh, true);
-  const result = merge3(docOf(base), docOf(mine), docOf(freshState));
-  const conflicts = result.conflicts.map((c) => c.pointer);
-  if (!sshKept && !sameJson(freshState.sshContent, base.sshContent)) {
-    if (!sameJson(freshState.sshContent, mine.sshContent)) conflicts.push('/credentials/ssh');
-  }
-  for (const pointer of conflicts) {
+  const versions = { read: docOf(base), mine: docOf(mine), newest: docOf(freshState) };
+  const merged = rebaseDocument(configName, versions, version);
+  const isOverridden = [base, mine].every(
+    ({ sshContent }) => !sameJson(sshContent, freshState.sshContent)
+  );
+  if (!sshKept && isOverridden) {
     outputService.warn(
       t('commands.vault.mergeKeptLocal', {
         config: configName,
-        pointer,
-        version: version === undefined ? '?' : String(version),
+        pointer: '/credentials/ssh',
+        version: String(version),
       })
     );
   }
-  const merged = resolve(
-    result,
-    Object.fromEntries(result.conflicts.map((c) => [c.pointer, 'local' as const]))
-  ) as RdcConfig;
   // Written as a persist writes it, so the family keys (`grand`) are derived from the merged tags.
   const written = persistPatch({ ...loadLocalState(merged), sshContent: ssh }, merged);
   return withoutLostEntry(written, fresh);

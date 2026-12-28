@@ -1,6 +1,7 @@
 export * from './decide.js';
 export * from './decision-codes.js';
 export * from './evaluate.js';
+export * from './grand-tag.js';
 export * from './merge.js';
 export * from './repo-lineage.js';
 export * from './schema.js';

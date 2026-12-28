@@ -533,6 +533,130 @@ describe('RemoteResourceState persist', () => {
       expect(guidsOf(doc).sort()).toEqual([`mail:latest ${MAIL}`, `r-old:latest ${OLD}`]);
     });
 
+    describe('an app that another device has deleted and made again under its name', () => {
+      const entry = (repositoryGuid: string, credential: string, more: object = {}) => ({
+        repositoryGuid,
+        credential,
+        ...more,
+      });
+      const withApp = (tags: object, more: object = {}) => {
+        const config = structuredClone(baseConfig);
+        const repositories = { 'r-old': { grand: 'latest', tags }, ...more };
+        return { ...config, resources: { ...config.resources, repositories } } as RdcConfig;
+      };
+      const READ = withApp({ latest: entry(OLD, 'KEY-1') });
+      const REMADE = withApp({ latest: entry(NEW, 'KEY-NEW') });
+
+      /** This device read `READ`; the server has `theirs` by the time it saves. */
+      function saving(theirs: RdcConfig) {
+        const adapter = createAdapter();
+        adapter.push
+          .mockRejectedValueOnce(new RemoteVersionConflictError('Version conflict: current is 5'))
+          .mockResolvedValue({ version: 6 });
+        adapter.pull.mockResolvedValue({
+          config: structuredClone(theirs),
+          version: 5,
+          sdkEpoch: 1,
+        });
+        let disk = structuredClone(READ);
+        mockConfigFileStorage.loadDecrypted.mockImplementation(() =>
+          Promise.resolve(structuredClone(disk))
+        );
+        mockConfigFileStorage.updateCache.mockImplementation(
+          (_name: string, updater: (c: RdcConfig) => RdcConfig) => {
+            disk = updater(structuredClone(disk));
+            return Promise.resolve(disk);
+          }
+        );
+        const state = RemoteResourceState.load(
+          structuredClone(READ),
+          CONFIG_NAME,
+          adapter as unknown as RemoteConfigAdapter,
+          4,
+          1
+        );
+        const pushed = () => adapter.push.mock.calls.at(-1)?.[0] as RdcConfig;
+        return { state, adapter, pushed, repos: state.getRepositories() };
+      }
+      const keysOf = (doc: RdcConfig) =>
+        Object.values(doc.resources?.repositories ?? {}).flatMap((family) =>
+          Object.values(family.tags).map((tag) => tag.credential)
+        );
+      const record = { ...entry(OLD, 'KEY-1'), name: 'r-old', tag: 'latest', deletedAt: 'now' };
+
+      it('keeps its new entry when the old one is removed late', async () => {
+        const theirs = withApp({ latest: entry(NEW, 'KEY-NEW') }, { mail: mails() });
+        const { state, adapter } = saving(theirs);
+        await state.setRepositories({});
+        // Nothing is left to remove, so the settings stay as the other device wrote them.
+        expect(adapter.push).toHaveBeenCalledTimes(1);
+        const guids = Object.values(state.getRepositories()).map((one) => one.repositoryGuid);
+        expect(guids).toEqual([NEW, MAIL]);
+      });
+
+      it('keeps its new entry when the old one is archived late, and archives the old one', async () => {
+        const { state, pushed } = saving(REMADE);
+        await state.setRepositoriesAndArchive({}, [record as never]);
+        expect(guidsOf(pushed())).toEqual([`r-old:latest ${NEW}`]);
+        expect(keysOf(pushed())).toEqual(['KEY-NEW']);
+        expect(pushed().resources?.deletedRepositories).toMatchObject([{ credential: 'KEY-1' }]);
+      });
+
+      it('refuses to remove an entry that has another key now', async () => {
+        const { state, adapter } = saving(withApp({ latest: entry(OLD, 'KEY-NEW') }));
+        await expect(state.setRepositories({})).rejects.toThrow('"r-old:latest"');
+        expect(adapter.push).toHaveBeenCalledTimes(1);
+      });
+
+      it.each([
+        ['made again', REMADE],
+        ['deleted', { ...baseConfig, resources: { repositories: {} } } as RdcConfig],
+      ])(
+        'gets no note of the old one, whether it was %s, and the command says so',
+        async (_w, theirs) => {
+          const { outputService } = await import('../core/output.js');
+          const warned = vi.spyOn(outputService, 'warn').mockImplementation(() => undefined);
+          const { state, adapter, repos } = saving(theirs);
+          repos['r-old:latest'] = { ...repos['r-old:latest'], networkId: 77 };
+          await state.setRepositories(repos);
+          expect(warned.mock.calls.flat()).toContainEqual(expect.stringContaining('r-old:latest'));
+          // Nothing else was in the write, so nothing is pushed on the server's copy.
+          expect(adapter.push).toHaveBeenCalledTimes(1);
+          expect(Object.values(state.getRepositories()).some((one) => one.networkId)).toBe(false);
+          warned.mockRestore();
+        }
+      );
+
+      it('has the note follow the old one to the name it has now', async () => {
+        const theirs = withApp({ latest: entry(NEW, 'KEY-NEW'), old: entry(OLD, 'KEY-1') });
+        const { state, pushed, repos } = saving(theirs);
+        repos['r-old:latest'] = { ...repos['r-old:latest'], networkId: 77 };
+        await state.setRepositories(repos);
+        expect(pushed().state?.repos).toEqual({ 'r-old': { old: { networkId: 77 } } });
+      });
+
+      it('is not brought back by a rename', async () => {
+        const { state, adapter, repos } = saving(REMADE);
+        await expect(
+          state.setRepositories({ 'r-new:latest': repos['r-old:latest'] })
+        ).rejects.toThrow('"r-new:latest"');
+        expect(adapter.push).toHaveBeenCalledTimes(1);
+      });
+
+      it('leaves a removal and a rename alone when it is still the same app (control)', async () => {
+        const same = withApp({ latest: entry(OLD, 'KEY-1'), copy: entry(NEW, 'KEY-1') });
+        const removes = saving(same);
+        await removes.state.setRepositories({});
+        expect(guidsOf(removes.pushed())).toEqual([`r-old:copy ${NEW}`]);
+        const renames = saving(same);
+        await renames.state.setRepositories({ 'r-new:latest': renames.repos['r-old:latest'] });
+        expect(guidsOf(renames.pushed()).sort()).toEqual([
+          `r-new:latest ${OLD}`,
+          `r-old:copy ${NEW}`,
+        ]);
+      });
+    });
+
     it('nor does the replay, when another device has given the same name first', async () => {
       const adapter = createAdapter();
       adapter.push.mockRejectedValue(
@@ -546,7 +670,7 @@ describe('RemoteResourceState persist', () => {
       const repos = state.getRepositories();
       repos['blog:latest'] = { repositoryGuid: NEW };
       await expect(state.setRepositories(repos)).rejects.toThrow(
-        `"blog:latest" is the entry of repository ${OLD_BLOG}`
+        /"blog:latest" while this one ran.*"blog:latest" is new/s
       );
       expect(adapter.push).toHaveBeenCalledTimes(1);
     });
@@ -554,4 +678,5 @@ describe('RemoteResourceState persist', () => {
 });
 
 const MAIL = '55555555-5555-4555-8555-555555555555';
+const mails = () => ({ grand: 'latest', tags: { latest: { repositoryGuid: MAIL } } });
 const OLD_BLOG = '11111111-1111-4111-8111-cccccccccccc';

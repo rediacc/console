@@ -476,9 +476,9 @@ export async function reconcileState(
 
     const repositories = { ...(cfg.resources?.repositories ?? {}) };
     for (const [name, placement] of pendingPlacement) {
-      // pendingPlacement keys are family names observed this run, so the family is present; only fill when it still declares no placement.
-      const family = repositories[name];
-      if (!family.placement) repositories[name] = { ...family, placement };
+      // Only while it is still there and declares no placement: another command can have written since the fleet was read.
+      const family: RepoFamily | undefined = repositories[name];
+      if (family && !family.placement) repositories[name] = { ...family, placement };
     }
 
     return {
@@ -493,8 +493,9 @@ export async function reconcileState(
     await deps.writeResources((cfg) => {
       const repositories = { ...(cfg.resources?.repositories ?? {}) };
       for (const [name, placement] of pendingAccept) {
-        // pendingAccept keys are family names classified this run, so present.
-        repositories[name] = { ...repositories[name], placement };
+        // An app that another command has deleted since does not come back as a name without a repository.
+        const family: RepoFamily | undefined = repositories[name];
+        if (family) repositories[name] = { ...family, placement };
       }
       return { ...cfg, resources: { ...(cfg.resources ?? {}), repositories } };
     });

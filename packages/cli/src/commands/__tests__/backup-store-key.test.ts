@@ -8,9 +8,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createEmptyRdcConfig } from '@rediacc/shared/config-schema';
 import {
-  applyWriteIntents,
   checkWriteIntents,
   documentFromSections,
+  mergeWriteIntents,
   resolveSlice,
   wireSections,
 } from '@rediacc/shared/config-slices';
@@ -296,7 +296,7 @@ describe('who may do it', () => {
     );
     const intents = recorder.intents()?.intents ?? [];
     checkWriteIntents(intents, new Set(pointers), whole);
-    const after = applyWriteIntents(whole, intents);
+    const { sections: after } = mergeWriteIntents(whole, intents, whole);
     expect(after.cfDnsApiToken).toBe('other-secret');
     return after.backupStores;
   }

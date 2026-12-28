@@ -39,13 +39,16 @@ import {
   type StoredConfigKeyWrap,
 } from '@rediacc/shared/config-schema';
 import {
-  applyWriteIntents,
   checkWriteIntents,
   cuttableLeaves,
   documentFromSections,
+  mergeWriteIntents,
   parseWriteIntents,
+  type ReadSettings,
   resolveSlice,
   type SliceRequest,
+  settingsAfterSave,
+  settingsReadBy,
   type WriteIntent,
   type WriteIntents,
   wireSections,
@@ -80,6 +83,8 @@ export type SlicePushResult =
 /** The config storage a slicer reads and writes: one config, pulled fresh on each call. */
 export interface SliceStore extends SliceTarget {
   pull(): Promise<PulledSliceConfig>;
+  /** One earlier version of the config, as the store keeps it. */
+  pullVersion(version: number): Promise<RdcConfig>;
   /** The org-level config of the store, whose policy record a team config's run also reads. */
   orgConfigId(): Promise<string | undefined>;
   /** Push `config` as `currentVersion + 1`; the server refuses it when another push came first. */
@@ -93,12 +98,21 @@ export interface ProxySliceHandle extends SliceTarget {
   pointers: ReadonlySet<string>;
   /** The document's wire sections when the slice was cut. */
   cut: Record<string, unknown>;
+  /** What each of its saves left the run with, by the version it made (shared `settingsReadBy`). */
+  saves: Map<number, Record<string, unknown>>;
   /** The store's CEK generation the slice was cut under; the run result key is derived at it. */
   cekGeneration?: number;
 }
 
 /** The outcome of saving a run's write intents. */
-export type IntentsSaved = { ok: true; version: number } | { ok: false; message: string };
+export type IntentsSaved =
+  | {
+      ok: true;
+      version: number;
+      /** The apps that changed meanwhile, whose notes were left out. */
+      leftOut?: string[];
+    }
+  | { ok: false; message: string };
 
 export interface ProxySlicer {
   /** Cut the slice of one request from the newest copy of the config. */
@@ -182,16 +196,26 @@ export function createProxySlicer(
     );
   }
 
-  /** Apply `intents` to the newest copy and push it, replaying a version conflict on a fresh pull. */
-  async function pushOnNewest(intents: WriteIntent[]): Promise<IntentsSaved> {
+  /** Merge `intents` into the newest copy and push it, replaying a version conflict on a fresh pull. */
+  async function pushOnNewest(
+    intents: readonly WriteIntent[],
+    read: ReadSettings
+  ): Promise<IntentsSaved> {
     for (let replay = 0; ; replay++) {
       const current = await store.pull();
-      const next = documentFromSections(applyWriteIntents(wireSections(current.config), intents), {
+      const { sections, leftOut } = mergeWriteIntents(
+        wireSections(current.config),
+        intents,
+        read.sections
+      );
+      const next = documentFromSections(sections, {
         id: current.config.id,
         version: current.version,
       });
       const pushed = await store.push(next, current.version, current.config);
-      if (pushed.ok) return { ok: true, version: pushed.version };
+      if (pushed.ok) {
+        return { ok: true, version: pushed.version, ...(leftOut.length > 0 && { leftOut }) };
+      }
       if (pushed.conflict !== 'version' || replay === INTENT_CONFLICT_REPLAYS) {
         return { ok: false, message: pushed.message };
       }
@@ -235,6 +259,7 @@ export function createProxySlicer(
         },
         pointers: new Set(pointers),
         cut,
+        saves: new Map(),
         cekGeneration: generation,
       };
     },
@@ -249,7 +274,14 @@ export function createProxySlicer(
           };
         }
         checkWriteIntents(intents.intents, handle.pointers, handle.cut);
-        return await pushOnNewest(intents.intents);
+        const cut = { version: handle.slice.baseVersion, sections: handle.cut };
+        const known = { cut, saves: handle.saves };
+        const read = await settingsReadBy(intents, known, async (version) =>
+          wireSections(await store.pullVersion(version))
+        );
+        const saved = await pushOnNewest(intents.intents, read);
+        if (saved.ok) handle.saves.set(saved.version, settingsAfterSave(read, intents.intents));
+        return saved;
       } catch (error) {
         return { ok: false, message: (error as Error).message };
       }

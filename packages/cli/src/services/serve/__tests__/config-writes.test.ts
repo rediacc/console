@@ -10,10 +10,10 @@
 import { CLI_CONTRACT } from '@rediacc/shared/cli-contract';
 import { type RdcConfig, RdcConfigSchema } from '@rediacc/shared/config-schema';
 import {
-  applyWriteIntents,
   checkWriteIntents,
   cuttableLeaves,
   documentFromSections,
+  mergeWriteIntents,
   resolveSlice,
   WriteIntentRefusedError,
   type WriteIntents,
@@ -175,14 +175,17 @@ const stored = (config: RdcConfig) =>
     )
   );
 
-/** What the client saves: the intents checked against the slice, applied to `newest`. */
+/** What the client saves: the intents checked against the slice, merged into `newest`. */
 function saved(
   run: { intents: WriteIntents | undefined; slice: Set<string>; sections: Record<string, unknown> },
   newest = run.sections
 ) {
   const intents = run.intents?.intents ?? [];
   checkWriteIntents(intents, run.slice, run.sections);
-  return documentFromSections(applyWriteIntents(newest, intents), { id: CONFIG, version: 4 });
+  return documentFromSections(mergeWriteIntents(newest, intents, run.sections).sections, {
+    id: CONFIG,
+    version: 4,
+  });
 }
 
 const repo = (n: number) => ({
@@ -565,11 +568,12 @@ describe('the delete of a fork', () => {
     const gone = structuredClone(served.sections) as Record<string, Record<string, unknown>>;
     delete (gone.repositories.shop as { tags: Record<string, unknown> }).tags.f1;
     const after = saved(served, gone);
-    expect(after.resources?.deletedRepositories).toHaveLength(2);
+    // It left no record of it, so this one keeps the disk key.
+    expect(after.resources?.deletedRepositories?.at(-1)).toMatchObject({ repositoryGuid: guid(3) });
     expect(after.state?.repos?.shop).not.toHaveProperty('f1');
 
     delete gone.repositories;
-    expect(saved(served, gone).resources?.deletedRepositories).toHaveLength(2);
+    expect(saved(served, gone).resources?.deletedRepositories).toHaveLength(3);
 
     const { state, ...bare } = served.sections;
     expect(state).toBeDefined();
@@ -627,9 +631,9 @@ describe('the delete of a fork', () => {
         WriteIntentRefusedError
       );
     }
-    expect(() => applyWriteIntents(sections, [archive('/repositories/shop', guid(9))])).toThrow(
-      WriteIntentRefusedError
-    );
+    expect(() =>
+      mergeWriteIntents(sections, [archive('/repositories/shop', guid(9))], sections)
+    ).toThrow(WriteIntentRefusedError);
     // Control: the list written whole, as the run used to, is refused.
     expect(() =>
       checkWriteIntents(

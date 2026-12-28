@@ -24,6 +24,7 @@ import {
   unwrapEnvelopeConfigKey,
 } from '@rediacc/shared/config-crypto';
 import { buildConfigPushPayload, type RdcConfig } from '@rediacc/shared/config-schema';
+import type { WriteIntents } from '@rediacc/shared/config-slices';
 import { describe, expect, it } from 'vitest';
 import { boundEffectivePolicy, memoryPolicyHighWater } from '../../config/policy-record.js';
 import { createRequestConfigScope } from '../../core/request-context.js';
@@ -151,11 +152,12 @@ describe('a run on a config slice (E12)', () => {
     expect(written.version).toBe(3);
     expect(sliceRecorderOf(written)).toBe(recorder);
     expect(recorder.intents()).toEqual({
-      v: 1,
+      v: 2,
       storeId: STORE,
       configId: CONFIG,
       teamId: null,
       baseVersion: 3,
+      base: 'read',
       intents: [
         {
           op: 'set',
@@ -203,6 +205,23 @@ describe('a run on a config slice (E12)', () => {
     const moved: RunSlice = { ...slice, slice: { ...slice.slice, configId: 'other-config' } };
     await expect(w.open(moved)).rejects.toThrow(/cut for config "other-config"/);
     expect(w.requests).toHaveLength(0);
+  });
+
+  it('sends what a run wrote while its last change was on its way', async () => {
+    const w = await world();
+    const recorder = await w.open(await w.cut(['/machines/prod']));
+    const note = (next: number) =>
+      recorder.write((config) => ({ ...config, state: { networkIds: { next } } }));
+    await note(2880);
+    const sent = recorder.intents() as WriteIntents;
+    await note(2944);
+    recorder.markSaved(4, sent);
+    expect(recorder.intents()).toMatchObject({
+      ...{ baseVersion: 4, base: 'saved' },
+      intents: [{ op: 'set', pointer: '/state/networkIds', value: { next: 2944 } }],
+    });
+    // Only a change of this run can have been saved.
+    expect(() => recorder.markSaved(5, { ...sent })).toThrow('did not send');
   });
 
   it('reads the policy record with the slice policy key, and refuses a slice without it', async () => {

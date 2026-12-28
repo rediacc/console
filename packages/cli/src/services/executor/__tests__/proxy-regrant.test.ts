@@ -96,6 +96,7 @@ const STEP_KEY_SLICER: ProxySlicer = {
       },
       pointers: new Set<string>(),
       cut: {},
+      saves: new Map(),
       cekGeneration: 1,
     }),
   apply: () => Promise.resolve({ ok: true, version: 1 }),

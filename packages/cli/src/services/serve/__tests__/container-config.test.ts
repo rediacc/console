@@ -326,6 +326,7 @@ describe('container-tier config loading', () => {
           wrap,
           cekGeneration: 1,
         }),
+      pullVersion: () => Promise.reject(new Error('this test keeps no earlier version')),
       orgConfigId: () => Promise.resolve(undefined),
       push: () =>
         Promise.resolve({ ok: false, conflict: 'other', message: 'this test saves no change' }),

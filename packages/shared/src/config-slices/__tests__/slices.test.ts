@@ -23,12 +23,12 @@ import {
 } from '../../config-schema/payload.js';
 import type { RdcConfig } from '../../config-schema/schemas.js';
 import {
-  applyWriteIntents,
   checkWriteIntents,
   cuttableLeaves,
   diffSections,
   documentFromSections,
   leafPointersOf,
+  mergeWriteIntents,
   missingSlicePointers,
   parseWriteIntents,
   planeDefault,
@@ -42,6 +42,7 @@ import {
   WriteIntentRefusedError,
   wireSections,
 } from '../index.js';
+import { applyWriteIntents } from '../write-intents.js';
 
 const CONFIG_ID = '00000000-0000-0000-0000-0000000005c1';
 
@@ -342,13 +343,16 @@ describe('write intents', () => {
       asideUntil: '2027-01-01T20:15:00Z',
       asideOn: 'm1',
       asideIn: WK_DATASTORE_PATH,
+      asideLeft: 'the disk was busy',
     };
     const deletedAt = new Date().toISOString();
     const record = { ...live, name: 'shop', tag: 'latest', deletedAt, ...aside };
     const intents = diffSections(cut, { deletedRepositories: [record] });
     expect(intents).toEqual([expect.objectContaining({ op: 'archive', aside })]);
     expect(JSON.stringify(intents)).not.toMatch(/key-1|sealed-1/);
-    const raw = { v: 1, storeId: 's', configId: 'c', teamId: null, baseVersion: 1, intents };
+    const raw = {
+      ...{ v: 2, storeId: 's', configId: 'c', teamId: null, baseVersion: 1, base: 'read', intents },
+    };
     const parsed = parseWriteIntents(JSON.parse(JSON.stringify(raw))).intents;
     expect(applyWriteIntents(cut, parsed)).toEqual({ deletedRepositories: [record] });
     // Without a kept disk the deploy secrets stay behind.
@@ -383,12 +387,14 @@ describe('write intents', () => {
         deletedAt: '2026-01-01T00:00:00.000Z',
       },
     ]);
-    const raw = { v: 1, storeId: 's', configId: 'c', teamId: null, baseVersion: 1, intents };
+    const raw = {
+      ...{ v: 2, storeId: 's', configId: 'c', teamId: null, baseVersion: 1, base: 'read', intents },
+    };
     expect(parseWriteIntents(JSON.parse(JSON.stringify(raw))).intents).toEqual(intents);
     checkWriteIntents(intents, new Set(['/deletedRepositories']), cut);
     expect(() => checkWriteIntents(intents, slice, cut)).toThrow(WriteIntentRefusedError);
     const newest = { deletedRepositories: [record(1), record(2), record(3)] };
-    expect(applyWriteIntents(newest, intents)).toEqual({
+    expect(mergeWriteIntents(newest, intents, cut).sections).toEqual({
       deletedRepositories: [record(2), record(3)],
     });
     // The last record goes with its section, and a record already gone is no change.
@@ -405,6 +411,7 @@ describe('write intents', () => {
       { op: 'set' as const, pointer: '/clusters', value: {} },
     ]) {
       expect(applyWriteIntents(newest, [intent])).toEqual(newest);
+      expect(mergeWriteIntents(newest, [intent], { clusters: {} }).sections).toEqual(newest);
     }
     for (const intent of [
       { op: 'set' as const, pointer: '/clusters', value: { mine: {} } },
@@ -437,15 +444,19 @@ describe('write intents', () => {
 
   it('parses only well-formed intent sets', () => {
     const good = {
-      v: 1,
+      v: 2,
       storeId: 's',
       configId: 'c',
       teamId: null,
       baseVersion: 4,
+      base: 'saved',
       intents: [{ op: 'delete', pointer: '/machines/dev' }],
     };
     expect(parseWriteIntents(good)).toEqual(good);
     expect(() => parseWriteIntents({ ...good, intents: [{ op: 'set', pointer: '/x' }] })).toThrow();
+    expect(() => parseWriteIntents({ ...good, base: undefined })).toThrow('read that version');
+    // One of the two is older: the change is refused, and the person is told what to do.
+    expect(() => parseWriteIntents({ ...good, v: 1 })).toThrow('two different versions');
   });
 });
 

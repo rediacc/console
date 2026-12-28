@@ -255,7 +255,8 @@ export class AgentGrantSessions {
       const config = new SliceIntentRecorder(
         structuredClone(opened.config),
         { storeId: record.storeId, configId: record.configId, teamId: record.teamId },
-        record.baseVersion,
+        // The version this call reads; the grant's slice was cut from an older one, weeks ago perhaps.
+        opened.config.version,
         opened.effective
       ).config;
       record.live = config;

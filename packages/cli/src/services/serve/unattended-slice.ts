@@ -124,7 +124,7 @@ export async function openSliceConfigs(
       highWater,
     });
     const base: RdcConfig = { ...fullConfigToRdcConfig(decrypted), version };
-    const recorder = new SliceIntentRecorder(base, binding, entry.baseVersion, effective);
+    const recorder = new SliceIntentRecorder(base, binding, version, effective);
     opened.push({ configId, teamId, config: recorder.config });
   }
   return opened;

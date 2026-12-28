@@ -20,8 +20,10 @@ import {
   type StreamLine,
 } from '@rediacc/shared/cli-contract/wire';
 import type { RequestKeys, RunSlice } from '@rediacc/shared/config-crypto';
-import type { SliceRequest } from '@rediacc/shared/config-slices';
+import { beforeMachineCall, type SliceRequest } from '@rediacc/shared/config-slices';
+import { t } from '../../i18n/index.js';
 import { EXIT_CODES } from '../../types/index.js';
+import { outputService } from '../core/output.js';
 import { deleteCommand, typedRef } from '../repo/exact-ref.js';
 import { describeProxyFailure } from './proxy-client-support.js';
 import type { ProxyCommandOutcome } from './proxy-follow.js';
@@ -94,6 +96,15 @@ export class ProxyRunSlicing {
 
   /** Save write intents on the command's slice, or on the poll slice `handle`. */
   async save(raw: unknown, handle = this.handle): Promise<IntentsSaved> {
+    const saved = await this.apply(raw, handle);
+    if (saved.ok && saved.leftOut) {
+      const names = saved.leftOut.join(', ');
+      outputService.warn(t('services.resourceState.notesLeftOut', { names }));
+    }
+    return saved;
+  }
+
+  private async apply(raw: unknown, handle: ProxySliceHandle | undefined): Promise<IntentsSaved> {
     const saved: IntentsSaved =
       handle && this.deps.slicer
         ? await this.deps.slicer.apply(handle, raw)
@@ -107,7 +118,8 @@ export class ProxyRunSlicing {
 
   /** Save a `config-intents` line's change, then answer it on `session`, the run's own. */
   async answer(line: ConfigIntentsLine, session: SealedProxySession): Promise<void> {
-    const saved = await this.save(line.intents);
+    const saved = beforeMachineCall(await this.apply(line.intents, this.handle));
+    if (!saved.ok) this.failure ??= saved.message;
     const ack: ConfigIntentsAck = saved.ok
       ? { flushId: line.flushId, ok: true, version: saved.version }
       : { flushId: line.flushId, ok: false, message: saved.message.slice(0, ACK_MESSAGE_MAX) };

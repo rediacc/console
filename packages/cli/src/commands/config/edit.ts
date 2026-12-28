@@ -37,7 +37,6 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { isatty } from 'node:tty';
 import {
-  canonicalJson,
   parseConfig,
   type RdcConfig,
   RdcConfigSchema,
@@ -53,7 +52,8 @@ import {
   shortFingerprint,
 } from '../../schema/fingerprint.js';
 import { configService } from '../../services/config/config-resources.js';
-import { isRemoteConfigFile, updateSyncedConfig } from '../../services/config/synced-write.js';
+import { rebaseDocument } from '../../services/config/rebase-document.js';
+import { updateSyncedConfig } from '../../services/config/synced-write.js';
 import { auditLog } from '../../services/core/audit-log.js';
 import { outputService } from '../../services/core/output.js';
 import { writeStdout } from '../../services/core/request-context.js';
@@ -150,11 +150,10 @@ async function applyEdit(
   configIdForAudit: string,
   configVersionForAudit: number
 ): Promise<void> {
-  // Replace the entire config with the reconciled v2-validated value. A remote config's push replays onto the newer server copy after a version conflict, so there only the top-level sections this edit changed are carried over: another device's concurrent edit to a section left alone here survives.
+  // Only what was changed in the editor is written. Another command, or another computer, can have written since it was opened.
   const validated = parseConfig(RdcConfigSchema, reconciled, 'rdc config edit');
-  const remote = await isRemoteConfigFile(configName);
-  await updateSyncedConfig(configName, (base) =>
-    remote ? applyChangedSections(base, parsed, validated) : validated
+  await updateSyncedConfig(configName, (newest) =>
+    rebaseDocument(configName, { read: parsed, mine: validated, newest })
   );
   auditLog(configDir(), {
     command: 'config edit',
@@ -163,19 +162,6 @@ async function applyEdit(
     configId: configIdForAudit,
     configVersion: configVersionForAudit,
   });
-}
-
-/** `base` with every top-level section that differs between `before` and `after` taken from `after`. */
-function applyChangedSections(base: RdcConfig, before: RdcConfig, after: RdcConfig): RdcConfig {
-  const out: Record<string, unknown> = { ...base };
-  const was = before as Record<string, unknown>;
-  const now = after as Record<string, unknown>;
-  for (const key of new Set([...Object.keys(was), ...Object.keys(now)])) {
-    if (canonicalJson(was[key] ?? null) === canonicalJson(now[key] ?? null)) continue;
-    if (now[key] === undefined) delete out[key];
-    else out[key] = now[key];
-  }
-  return out as RdcConfig;
 }
 
 /** Handle `--apply <file>` mode: parse, reconcile, and apply without interaction. */

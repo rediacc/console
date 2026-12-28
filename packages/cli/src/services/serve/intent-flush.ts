@@ -132,10 +132,10 @@ export function intentFlusher(options: IntentFlushOptions): () => Promise<void> 
     const ack = await answer;
     if (!ack.ok) {
       throw new IntentSaveError(
-        `The config change was not saved (${ack.message}), so the machine was not touched.`
+        `The config change was not saved (${ack.message}), so the run stopped before its next step on the machine.`
       );
     }
-    recorder.markSaved(ack.version);
+    recorder.markSaved(ack.version, intents);
   };
 }
 

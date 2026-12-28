@@ -21,6 +21,13 @@ export {
 } from './archive.js';
 export { documentFromSections, wireSections } from './document.js';
 export {
+  entriesInWords,
+  LateResultRefusedError,
+  type MergedEntries,
+  mergeEntries,
+  type Versions,
+} from './entries.js';
+export {
   cuttableLeaves,
   leafPointersOf,
   missingSlicePointers,
@@ -53,10 +60,15 @@ export {
   sliceRuleFor,
 } from './slice-map.js';
 export {
-  applyWriteIntents,
+  beforeMachineCall,
   checkWriteIntents,
   diffSections,
+  mergeWriteIntents,
   parseWriteIntents,
+  type ReadSettings,
+  type RunSettings,
+  settingsAfterSave,
+  settingsReadBy,
   type WriteIntent,
   WriteIntentRefusedError,
   type WriteIntents,

@@ -59,9 +59,11 @@ import {
   type RdcConfig,
 } from '@rediacc/shared/config-schema';
 import {
-  applyWriteIntents,
   documentFromSections,
   leafPointersOf,
+  mergeWriteIntents,
+  settingsAfterSave,
+  settingsReadBy,
   type WriteIntents,
   wireSections,
 } from '@rediacc/shared/config-slices';
@@ -152,6 +154,8 @@ export interface FakeConfigStore {
   /** The config as the store holds it, decrypted with the session key. */
   current(): Promise<RdcConfig>;
   version(): number;
+  /** One earlier version, as the store keeps it. */
+  at(version: number): Promise<RdcConfig>;
   puts: PutRecord[];
   pulls: number;
   /** GET /configs listings, the version check a warm session makes before each command. */
@@ -232,6 +236,7 @@ export async function createFakeConfigStore(
     return token;
   };
 
+  const earlier = new Map<number, RdcConfig>();
   const decryptStored = async (): Promise<RdcConfig> => {
     const decrypted = await decryptConfigPullPayload(
       {
@@ -463,8 +468,14 @@ export async function createFakeConfigStore(
     exhausted: 0,
     sessionCekGeneration: FAKE_CEK_GENERATION,
     storedEnvelope: () => stored.envelope,
+    async at(version) {
+      const kept = version === stored.version ? await decryptStored() : earlier.get(version);
+      if (!kept) throw new Error(`the store keeps no version ${version}`);
+      return structuredClone(kept);
+    },
     async externalPush(edit) {
       const base = await decryptStored();
+      earlier.set(stored.version, base);
       const next = edit(structuredClone(base));
       const payload = await buildConfigPushPayload(next, {
         storeId: STORE_ID,
@@ -710,17 +721,29 @@ export function savedOf(response: Response): Promise<void> {
   return runSaves.get(response) ?? Promise.resolve();
 }
 
-/** Apply a run's write intents to the store the way the console does: on its newest copy, pushed. */
+/** The settings each run of a store was left with by its last save, by the version that save made. */
+const afterSaves = new WeakMap<FakeConfigStore, Map<number, Record<string, unknown>>>();
+
+/** Save a run's write intents the way the console does: merged into the newest copy of the store, pushed. */
 function applyToStore(store: FakeConfigStore, intents: WriteIntents): Promise<void> {
   // One save at a time per store, as the console's compare-and-swap push allows: each applies to the newest copy.
-  const save = (clientSaves.get(store) ?? Promise.resolve()).then(() =>
-    store.externalPush((base) =>
-      documentFromSections(applyWriteIntents(wireSections(base), intents.intents), {
-        id: base.id,
-        version: base.version,
-      })
-    )
-  );
+  const own = afterSaves.get(store) ?? new Map<number, Record<string, unknown>>();
+  afterSaves.set(store, own);
+  const save = (clientSaves.get(store) ?? Promise.resolve()).then(async () => {
+    const read = await settingsReadBy(intents, { saves: own }, async (version) =>
+      wireSections(await store.at(version))
+    );
+    await store.externalPush((newest) =>
+      documentFromSections(
+        mergeWriteIntents(wireSections(newest), intents.intents, read.sections).sections,
+        {
+          id: newest.id,
+          version: newest.version,
+        }
+      )
+    );
+    own.set(store.version(), settingsAfterSave(read, intents.intents));
+  });
   clientSaves.set(
     store,
     save.catch(() => undefined)
