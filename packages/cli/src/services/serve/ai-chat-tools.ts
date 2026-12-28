@@ -63,6 +63,7 @@ import type { ServeDeps } from './deps.js';
 import { type IntentAcks, intentFlusher } from './intent-flush.js';
 import { type DispatchCall, dispatcher, HandedBack } from './mcp-call-dispatch.js';
 import { globRefusal, scopeAdmitsTool } from './mcp-call-scope.js';
+import { OneByOne } from './one-by-one.js';
 import type { KeySource } from './request-keys.js';
 import type { RequestTiming } from './request-timing.js';
 import type { JobFollow } from './run-index.js';
@@ -530,6 +531,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
     [PRESENT_TOOL]: presentTool({ results, redactor }),
   };
   const reads = new Set<string>();
+  const changes = new OneByOne();
   for (const entry of listProxyTools()) {
     if (!scopeAdmitsTool(host.session.handle.scope, entry)) continue;
     if (isMemoRead(getCommand(entry.command))) reads.add(entry.name);
@@ -537,10 +539,14 @@ export function chatTools(host: ChatToolHost): ToolSet {
       description: chatDescriptionOf(entry),
       inputSchema: jsonSchema<Record<string, unknown>>(chatSchemaOf(entry)),
       execute: async (input, options) => {
-        const result = await runChatTool(turnHost, entry, input, {
-          toolCallId: options.toolCallId,
-          ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
-        });
+        const run = () =>
+          runChatTool(turnHost, entry, input, {
+            toolCallId: options.toolCallId,
+            ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
+          });
+        const result = await (reads.has(entry.name)
+          ? run()
+          : changes.run(run, options.abortSignal));
         const record = host.runLog ? runRecordOf(entry.command, result, redactor) : undefined;
         if (record) {
           host.runLog?.record(toolRequestId(host.conversationId, options.toolCallId), record);
