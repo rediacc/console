@@ -39,6 +39,7 @@ import { deleteAsMeant, type Meant } from './repo-delete-expected.js';
 import { keepLeftDisk } from './repo-delete-left.js';
 import { hasOther, otherPlaces, settleBackupsOf } from './repo-delete-places.js';
 import { isFork } from './repo-delete-settle.js';
+import { endWherePurgeIsLeft } from './repo-delete-unattended.js';
 import {
   answerFor,
   assertPersonDeletesNow,
@@ -200,6 +201,7 @@ async function settleEnded(aside: AsideRecord, purgeBackups: boolean): Promise<v
   await configService.setArchivedAside([{ guid, machine }]);
   const repository = shortArchived(record);
   await settleBackupsOf({ repository, record, machine, purgeBackups, isInUse: false });
+  if (purgeBackups) await endWherePurgeIsLeft(repository, record);
 }
 
 /** Backups go only with the last disk that they are of, and never by a fork: its snapshots are in the line of its app. */

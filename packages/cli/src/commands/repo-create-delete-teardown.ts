@@ -48,6 +48,7 @@ import {
   settleConfigEntry,
   settleRepoLicense,
 } from './repo-delete-settle.js';
+import { endWherePurgeIsLeft } from './repo-delete-unattended.js';
 import {
   answerFor,
   assertPersonDeletesNow,
@@ -440,6 +441,7 @@ export async function handleRepoDelete(
         !!options.purgeBackups,
         now
       );
+      if (options.purgeBackups) await endWherePurgeIsLeft(target, repoConfig);
       printResult();
       return;
     }
@@ -495,6 +497,7 @@ export async function handleRepoDelete(
       if (renderDeleteRefusal(target, machineName, refused, true)) return;
     }
     if (settleRepoJob('repo delete', outcome, t('commands.repo.delete.failed'))) {
+      if (options.purgeBackups) await endWherePurgeIsLeft(target, repoConfig);
       const { stdout } = outcome.result;
       const next = call.now && {
         next: eraseKeyNext(target, repoConfig.repositoryGuid, !!options.archiveConfig),

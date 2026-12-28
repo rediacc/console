@@ -46,6 +46,7 @@ const h = vi.hoisted(() => ({
   config: undefined as object | undefined,
   /** When the next marks take effect; a server that ignores `keptUntil` says today. */
   marksAt: [] as string[],
+  backups: 2,
   noCancel: false,
   reconciled: 0,
   said: [] as string[],
@@ -53,6 +54,9 @@ const h = vi.hoisted(() => ({
   asked: [] as string[],
   confirm: true,
   agent: false,
+  person: true,
+  /** What `partLeft` was told, with what was settled by then. */
+  left: [] as object[],
   served: undefined as { agent?: boolean; proof?: object; config?: object } | undefined,
   json: true,
 }));
@@ -111,15 +115,16 @@ vi.mock('../../remote/vscode/index.js', () => ({
 vi.mock('../../services/backup/repo-change-hook.js', () => ({
   reconcileBackupSchedules: () => Promise.resolve(void (h.reconciled += 1)),
 }));
-// The mark and the purge take the passkey of a person, so one is here; without one: backup-delete-approval.test.ts.
+// The mark and the purge take the passkey of a person, so one is here unless a test says otherwise.
 vi.mock('../../utils/person-here.js', async (original) => ({
   ...(await original<object>()),
-  personIsHere: () => true,
+  personIsHere: () => h.person,
 }));
 vi.mock('../../services/account/account-client.js', () => ({
   accountServerFetch: (path: string, init?: { body?: unknown }) => {
     h.fetched.push(path);
     if (path.endsWith('/cancel') && h.noCancel) return Promise.reject(new Error('HTTP 404'));
+    if (path.includes('/manifests')) return Promise.resolve({ manifests: [], total: h.backups });
     if (!path.endsWith('/orphan')) return Promise.resolve({});
     h.marks.push(init?.body);
     if (h.markFails) {
@@ -160,6 +165,8 @@ vi.mock('../../services/core/output.js', () => ({
     success: (text: string) => void h.said.push(text),
     warn: (text: string) => void h.said.push(text),
     error: (text: string) => void h.said.push(text),
+    partLeft: (message: string, next: object) =>
+      void h.left.push({ message, next, archived: [...h.archived], fetched: [...h.fetched] }),
     print: (value: Record<string, unknown>) => void h.printed.push(value),
     setTimelineRendered: vi.fn(),
     getCommandName: () => 'repo delete',
@@ -220,6 +227,7 @@ beforeEach(() => {
     marks: [],
     markFails: undefined,
     marksAt: [],
+    backups: 2,
     noCancel: false,
     config: undefined,
     others: [{ name: 'app:latest', config: { repositoryGuid: 'g1' } }],
@@ -229,6 +237,8 @@ beforeEach(() => {
     asked: [],
     confirm: true,
     agent: false,
+    person: true,
+    left: [],
     served: undefined,
     json: true,
   });
@@ -517,6 +527,63 @@ describe('--purge-backups while another machine keeps an old disk of the app', (
     h.records = [{ ...OLD, asideUntil: '2026-01-01T00:00:00Z' }];
     await run('-y');
     expect(h.marks).toEqual([{ keptUntil: '2027-01-01T20:15:00Z' }]);
+  });
+});
+
+describe('a delete by a script, with nobody there to approve', () => {
+  const ENDED = '/account/api/v1/backups/expectations';
+  const purge = `rdc backup purge --lineage ${GUID}`;
+  beforeEach(() => {
+    h.person = false;
+    h.answers.repository_deleted_list = list(NOTHING_ASIDE);
+  });
+
+  it('keeps the backups, ends only the expectation, and ends well', async () => {
+    await run('-y');
+    expect(h.fetched.filter((path) => path === ENDED)).toHaveLength(1);
+    expect(orphaned()).toEqual([]);
+    expect(said()).toContain('backupsNeedPerson');
+    expect(h.left).toEqual([]);
+  });
+
+  it.each([
+    ['of a disk that is gone', true],
+    ['of a disk that the machine deletes', false],
+  ])(
+    '%s with --purge-backups settles all of it first, and ends with what is left',
+    async (_n, imageAbsent) => {
+      h.resolved = { ...h.resolved, imageAbsent };
+      await run('--now', '--purge-backups', '--archive-config', '-y');
+      expect(h.left).toHaveLength(1);
+      expect(h.left[0]).toMatchObject({
+        message: expect.stringContaining(purge),
+        next: { options: [{ run: purge }] },
+        archived: ['shop:latest'],
+        fetched: expect.arrayContaining([ENDED, expect.stringMatching(/\/retire$/)]),
+      });
+      expect(said()).toContain('backupsPurgeLeft');
+      expect(h.fetched.filter((path) => path.endsWith('/purge'))).toEqual([]);
+    }
+  );
+
+  it('with --purge-backups and no backups there is nothing left', async () => {
+    Object.assign(h, { backups: 0, resolved: { ...h.resolved, imageAbsent: true } });
+    await run('--purge-backups', '-y');
+    expect(h.left).toEqual([]);
+  });
+
+  it.each([
+    ['a fork ends its own expectation', undefined, 1],
+    ['a fork that lives on another machine keeps it', 'm2', 0],
+  ])('%s', async (_n, elsewhere, times) => {
+    const { settleBackupsOf } = await import('../repo-delete-places.js');
+    const record = { repositoryGuid: GUID, grandGuid: 'g1' };
+    if (elsewhere) {
+      h.others = [{ name: 'shop:t1', config: { ...record, placement: { machine: elsewhere } } }];
+    }
+    const about = { repository: 'shop:t1', record, machine: 'm1', purgeBackups: false };
+    await settleBackupsOf({ ...about, isInUse: false });
+    expect(h.fetched.filter((path) => path === ENDED)).toHaveLength(times);
   });
 });
 

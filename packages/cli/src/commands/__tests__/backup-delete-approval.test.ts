@@ -26,6 +26,8 @@ const state = vi.hoisted(() => ({
   person: true,
   marks: [] as string[],
   backups: 3,
+  ended: [] as unknown[],
+  endRefusal: null as object | null,
 }));
 const fetchMock = vi.hoisted(() => vi.fn());
 vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: fetchMock }));
@@ -137,6 +139,11 @@ function raise(body: unknown) {
 function answerWithoutReceipt(path: string, options: Options): object | undefined {
   if (path.includes('/manifests')) return { manifests: [], total: state.backups };
   if (path.endsWith('/orphan/cancel')) return {};
+  if (path.endsWith('/backups/expectations')) {
+    state.ended.push(options.body);
+    if (state.endRefusal) throw Object.assign(new Error('not now'), state.endRefusal);
+    return { ended: 1 };
+  }
   return options.method === undefined ? { policies: [], immutableDays: 7 } : undefined;
 }
 
@@ -164,6 +171,8 @@ beforeEach(() => {
     person: true,
     marks: [],
     backups: 3,
+    ended: [],
+    endRefusal: null,
   });
   state.answers = [
     () => Promise.resolve({ status: 'pending' }),
@@ -201,9 +210,12 @@ function run(...args: string[]) {
   return backup.parseAsync(args, { from: 'user' });
 }
 
-/** The requests that change backups, not the raise, the polls and the reads. */
+/** The requests that change backups, not the raise, the polls, the reads and the end of an expectation. */
 const changes = () =>
-  state.calls.filter(({ path, options }) => options.method && !path.includes('/action-requests'));
+  state.calls.filter(
+    ({ path, options }) =>
+      options.method && !path.includes('/action-requests') && !path.endsWith('/expectations')
+  );
 
 const COMMANDS: [string, () => Promise<unknown>][] = [
   ['the snapshot delete', () => run('snapshots', 'delete', 'shop', 's1')],
@@ -329,17 +341,40 @@ describe('the backups of an app that is deleted', () => {
     expect(state.raised).toEqual([]);
     expect(warned()).toMatch(/cloud backups of "shop" stay/);
     expect(warned()).toContain('rdc backup purge');
+    expect(state.ended).toEqual([{ deletedRepository: LINEAGE }]);
+  });
+
+  it('a purge without a person says that the app is deleted, and names the command by the id', async () => {
+    state.person = false;
+    await settle(true);
+    expect(warned()).toContain('"shop" is deleted');
+    expect(warned()).toContain(`rdc backup purge --lineage ${LINEAGE}`);
   });
 
   it('without a person and without backups nothing is said', async () => {
     Object.assign(state, { person: false, backups: 0 });
+    state.endRefusal = { status: 404, code: 'BACKUP_EXPECTATION_UNKNOWN' };
     await settle(false);
     expect(warned()).toBe('');
+  });
+
+  it('a server that was not told is named, and the delete goes on', async () => {
+    state.person = false;
+    state.endRefusal = { status: 403, code: 'INSUFFICIENT_ORG_ROLE' };
+    await settle(false);
+    expect(warned()).toMatch(/not told that no new backups of "shop" are due \(not now\)/);
+    expect(warned()).toContain('rdc backup purge');
+  });
+
+  it('a person who approves ends nothing beside the mark, which does it', async () => {
+    await settle(false);
+    expect(state.ended).toEqual([]);
   });
 
   it.each([false, true])('a decline does not fail the delete (purge %s)', async (purge) => {
     state.answers = [() => Promise.resolve({ status: 'declined' })];
     await settle(purge);
+    expect(state.ended).toEqual([{ deletedRepository: LINEAGE }]);
     expect(warned()).toContain('declined');
     expect(warned()).toContain('rdc backup purge');
   });

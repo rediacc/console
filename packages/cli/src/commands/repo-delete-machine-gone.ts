@@ -20,6 +20,7 @@ import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { guestsOf, warnOfGuests } from './backup-purge-others.js';
 import { assertPurgeHitsNoOther, settleBackupsOf } from './repo-delete-places.js';
 import { isFork, settleRepoLicense } from './repo-delete-settle.js';
+import { endWherePurgeIsLeft } from './repo-delete-unattended.js';
 import { printRepoResult } from './repo-job-outcome.js';
 
 /**
@@ -112,6 +113,7 @@ export async function deleteOnGoneMachine(
     isInUse: true,
   });
   await settleRepoLicense(target, repoConfig);
+  if (options.purgeBackups) await endWherePurgeIsLeft(target, repoConfig);
   printRepoResult({
     repository: target,
     repositoryGuid: repoConfig.repositoryGuid,

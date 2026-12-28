@@ -17,13 +17,13 @@ import { carriesOtherLineage } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { personIsHere } from '../utils/person-here.js';
 import { purgeLineageRounds } from './backup-purge.js';
-import type { BackupManifestsResponse } from './backup-storage.js';
 import {
   purgeByIdCommand,
   purgeCommand,
   sayWhatStays,
   sayWhoStays,
 } from './repo-delete-backups-left.js';
+import { expectNoMoreBackups, hasBackups, warnPurgeLeft } from './repo-delete-unattended.js';
 
 export type DeletedRepoConfig = {
   repositoryGuid: string;
@@ -88,7 +88,7 @@ export async function settleConfigEntry(
  * alone, a purge is refused before anything is deleted, and it is said what stays.
  *
  * Both take the passkey of a person. Without one at a terminal neither is sent, and nobody is waited for; without the passkey the
- * backups stay, which is said and does not fail the delete.
+ * backups stay, which is said and does not fail the delete. The account server then only stops expecting new ones.
  */
 export async function settleCloudBackups(
   name: string,
@@ -104,65 +104,70 @@ export async function settleCloudBackups(
   const path = `/account/api/v1/backups/lineages/${encodeURIComponent(lineage)}`;
   // Before an open cancel is dropped: with no new mark, an earlier one still has to be taken back.
   if (!personIsHere()) {
-    await sayNeedsPerson(name, lineage, keptUntil);
+    await leaveBackups(name, lineage, purgeBackups, keptUntil);
     return;
   }
   // Deleted again, the mark is right again: an open request to take it back must not be sent any more.
   await dropOpenCancel(lineage);
-  if (purgeBackups) {
-    const { formatSizeBytes } = await import('@rediacc/shared/renet-contract');
-    const purged = await purgeLineageRounds(name, lineage, formatSizeBytes).catch(async (error) => {
-      if (await isNotApproved(error, name, lineage, keptUntil)) return undefined;
-      throw error;
-    });
-    if (!purged) return;
-    if (purged.delayed) {
-      // The repository is gone from the config once this delete settles, so the cancel names the lineage.
-      outputService.warn(
-        t('commands.backup.purge.delayed', {
-          name,
-          when: purged.purgeAfter?.replace('T', ' ').slice(0, 16) ?? '-',
-          cancel: `${purgeByIdCommand(lineage)} --cancel`,
-        })
-      );
-      return;
-    }
-    outputService.info(
-      t('commands.repo.delete.backupsPurged', {
-        repository: name,
-        count: purged.deletedSnapshots,
-        bytes: formatSizeBytes(purged.freedBytes),
-      })
-    );
-    return;
-  }
-  await markOrphaned(name, lineage, `${path}/orphan`, keptUntil);
+  if (purgeBackups) await purgeNow(name, lineage, keptUntil);
+  else await markOrphaned(name, lineage, `${path}/orphan`, keptUntil);
 }
 
 /** The command that deletes the backups later. An app whose disk is kept leaves the config, so its id is named. */
 const laterCommand = async (lineage: string, keptUntil: string | undefined): Promise<string> =>
   keptUntil === undefined ? (await purgeCommand(lineage)).command : purgeByIdCommand(lineage);
 
-/** Nobody is here to approve, so nothing is sent. Without an account token or without backups there is nothing to say. */
-async function sayNeedsPerson(
+/** Delete the backups of the lineage, and say what went or when it goes. */
+async function purgeNow(
   name: string,
   lineage: string,
   keptUntil: string | undefined
 ): Promise<void> {
-  if (getSubscriptionTokenState().kind !== 'ready') return;
-  try {
-    const { total, manifests } = await accountServerFetch<BackupManifestsResponse>(
-      `/account/api/v1/backups/manifests?lineage=${encodeURIComponent(lineage)}&limit=1`
+  const { formatSizeBytes } = await import('@rediacc/shared/renet-contract');
+  const purged = await purgeLineageRounds(name, lineage, formatSizeBytes).catch(async (error) => {
+    if (await isNotApproved(error, name, lineage, keptUntil)) return undefined;
+    throw error;
+  });
+  if (!purged) return;
+  if (purged.delayed) {
+    // The repository is gone from the config once this delete settles, so the cancel names the lineage.
+    outputService.warn(
+      t('commands.backup.purge.delayed', {
+        name,
+        when: purged.purgeAfter?.replace('T', ' ').slice(0, 16) ?? '-',
+        cancel: `${purgeByIdCommand(lineage)} --cancel`,
+      })
     );
-    if ((total ?? manifests.length) === 0) return;
-  } catch {
-    // Whether there are any cannot be read, so the sentence is said: it is true of none as well.
+    return;
+  }
+  outputService.info(
+    t('commands.repo.delete.backupsPurged', {
+      repository: name,
+      count: purged.deletedSnapshots,
+      bytes: formatSizeBytes(purged.freedBytes),
+    })
+  );
+}
+
+/** Nobody is here to approve, so nothing is sent that lets the backups expire. They stay, and no new one is expected. */
+async function leaveBackups(
+  name: string,
+  lineage: string,
+  purgeBackups: boolean,
+  keptUntil: string | undefined
+): Promise<void> {
+  // The lineage of an app that is no fork is its own id.
+  await expectNoMoreBackups(name, lineage);
+  if (!(await hasBackups(lineage))) return;
+  if (purgeBackups) {
+    warnPurgeLeft(name, lineage);
+    return;
   }
   const command = await laterCommand(lineage, keptUntil);
   outputService.warn(t('commands.repo.delete.backupsNeedPerson', { repository: name, command }));
 }
 
-/** Whether the error is a person who did not approve, which is said then. */
+/** Whether the error is a person who did not approve. That is said then, and no new backup is expected all the same. */
 async function isNotApproved(
   error: unknown,
   name: string,
@@ -176,6 +181,7 @@ async function isNotApproved(
   outputService.warn(
     t('commands.repo.delete.backupsNotApproved', { repository: name, reason, command })
   );
+  await expectNoMoreBackups(name, lineage);
   return true;
 }
 
