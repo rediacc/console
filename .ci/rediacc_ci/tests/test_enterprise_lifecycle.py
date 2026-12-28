@@ -118,6 +118,9 @@ class World:
     def revoke_tokens(self, company):
         self.calls.append(("revoke_tokens", company.id))
 
+    def delete_mail_user(self, company):
+        self.calls.append(("delete_mail_user", company.id))
+
     def drop_lookup(self, company):
         self.calls.append(("drop_lookup", company.id))
 
@@ -725,6 +728,7 @@ def test_remove_with_delete_data_deletes_everything_after_undeploy(w):
     assert w.mutating()[0] == ("undeploy", ACME)
     assert ("delete_d1", ACME) in w.calls
     assert ("revoke_tokens", ACME) in w.calls
+    assert ("delete_mail_user", ACME) in w.calls
     assert {c[1] for c in w.calls if c[0] == "delete_bucket"} == {
         "configs-acme",
         "backups-acme",

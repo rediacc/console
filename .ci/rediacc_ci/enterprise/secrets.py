@@ -1049,6 +1049,7 @@ Aws = Callable[[list[str]], tuple[int, str]]
 
 # The managed policy every `rediacc-ses-*` user carries as its permissions boundary: SES send only. The ops IAM user that runs this minter (rediacc-ops-automation, bound by the enterprise-mint profile) may create such a user or put its inline policy ONLY with this boundary attached (an `iam:PermissionsBoundary` condition), so the key cannot mint a user stronger than SES send.
 SES_BOUNDARY_POLICY = "policy/rediacc/rediacc-ses-send-boundary"
+SES_POLICY_NAME = "ses-send-only"
 
 
 class IamMinter:
@@ -1130,7 +1131,7 @@ class IamMinter:
         self._call(
             [
                 *(awscli.AWS, "iam", "put-user-policy", *user),
-                *("--policy-name", "ses-send-only", "--policy-document", self.policy()),
+                *("--policy-name", SES_POLICY_NAME, "--policy-document", self.policy()),
             ]
         )
         for key_id in self._key_ids(user):
@@ -1150,6 +1151,49 @@ class IamMinter:
         """The live transport: the pinned aws CLI, stdout captured, stderr captured and dropped."""
         proc = awscli.run(argv, capture_output=True, text=True)
         return proc.returncode, proc.stdout
+
+
+# The mail user of one company, and of nothing else: the regional senders and the ops user carry other names.
+COMPANY_SES_USER = re.compile(r"rediacc-ses-c[0-9a-f]{16}")
+NO_SUCH_ENTITY = "NoSuchEntity"
+
+
+def live_aws_code(argv: list[str]) -> tuple[int, str]:
+    """The live transport of a delete: stdout on success, on a failure the error code alone (`NoSuchEntity`), never the message."""
+    proc = awscli.run(argv, capture_output=True, text=True)
+    if proc.returncode == 0:
+        return 0, proc.stdout
+    code = re.search(r"\((\w+)\) when calling", proc.stderr or "")
+    return proc.returncode, code.group(1) if code else ""
+
+
+def delete_ses_user(aws: Aws, user_name: str) -> bool:
+    """Delete the mail user of a removed company with its keys and its policy; False when no such user exists. A rerun after a cut-off goes on where it stopped."""
+    if not COMPANY_SES_USER.fullmatch(user_name):
+        raise SecretsError("refusing to delete a user that is not the mail user of a company")
+    user = ["--user-name", user_name]
+
+    def call(verb: str, *more: str) -> str | None:
+        rc, out = aws([awscli.AWS, "iam", verb, *user, *more])
+        if rc == 0:
+            return out
+        if out == NO_SUCH_ENTITY:
+            return None
+        raise SecretsError("aws iam %s exited %d (%s)" % (verb, rc, out or "no error code"))
+
+    listed = call("list-access-keys", "--output", "json")
+    if listed is None:
+        return False
+    try:
+        key_ids = [str(k["AccessKeyId"]) for k in json.loads(listed)["AccessKeyMetadata"]]
+    except (ValueError, KeyError, TypeError):
+        key_ids = None
+    if key_ids is None:
+        raise SecretsError("aws iam list-access-keys answered an unexpected shape")
+    for key_id in key_ids:
+        call("delete-access-key", "--access-key-id", key_id)
+    call("delete-user-policy", "--policy-name", SES_POLICY_NAME)
+    return call("delete-user") is not None
 
 
 def wrangler_push(

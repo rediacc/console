@@ -109,6 +109,7 @@ class Rig:
         self.credentials: list[tuple[str, str]] = []
         self.deleted: list[str] = []
         self.kv: list[list[str]] = []
+        self.aws_calls: list[str] = []
         self.seams = cli.LiveSeams(
             wrangler=lambda _cwd, _env: self._wrangler,
             s3=self._s3_factory,
@@ -116,6 +117,7 @@ class Rig:
             http=self._http_factory,
             bao=lambda _path, _env: (self._exists, self._delete),
             lookup_run=self._kv,
+            aws=self._aws,
         )
 
     def query(self, database: str, sql: str, params: Any) -> list[dict]:
@@ -124,6 +126,10 @@ class Rig:
         rows = [dict(r) for r in cur.fetchall()] if cur.description else []
         conn.commit()
         return rows
+
+    def _aws(self, argv: list[str]) -> tuple[int, str]:
+        self.aws_calls.append("%s %s" % (argv[2], argv[4]))
+        return (0, '{"AccessKeyMetadata": []}') if argv[2] == "list-access-keys" else (0, "")
 
     def _wrangler(self, argv: list[str]) -> int:
         self.wrangler_argvs.append(list(argv))
@@ -290,7 +296,7 @@ def test_export_without_the_company_key_in_the_store_names_the_entry(rig, capsys
     assert not any(p.startswith("backups-acme") for _m, p in rig.company_s3_calls)
 
 
-REMOVE_ENV = {**CF_ENV, "CF_MANAGEMENT_TOKEN": "mgmt-token"}
+REMOVE_ENV = {**CF_ENV, "CF_MANAGEMENT_TOKEN": "mgmt-token", "AWS_ACCESS_KEY_ID": "ops"}
 
 
 def test_remove_delete_data_without_the_company_key_names_the_entry(rig, capsys, monkeypatch):
@@ -411,6 +417,7 @@ def test_remove_reaches_a_real_cloudflare_teardown(rig, monkeypatch):
     assert user == {"Authorization: Bearer mgmt-token"}
     assert account == {"Authorization: Bearer cf-token"}
     assert any("/accounts/%s/" % ACCOUNT in p for _m, p in rig.http_calls)
+    assert rig.aws_calls[-1] == "delete-user rediacc-ses-%s" % ACME
     assert rig.kv
     assert rig.kv[0][:3] == ["kv", "key", "delete"]
 

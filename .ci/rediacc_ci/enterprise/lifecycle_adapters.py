@@ -313,12 +313,14 @@ class CloudflareTeardown:
         lookup_namespace: str = enterprise_lookup.NAMESPACE_ID,
         r2_jurisdiction: str | None = None,
         token_http: Http | None = None,
+        aws: secrets.Aws | None = None,
     ) -> None:
         if not account_id:
             raise LifecycleError("no Cloudflare account id")
         self.account_id = account_id
         self._http = http
         self._token_http = token_http
+        self._aws = aws
         self._s3 = s3
         self._company_s3 = company_s3
         self._secrets = secrets
@@ -531,6 +533,20 @@ class CloudflareTeardown:
             return None if stale else GONE
 
         self._do("revoke backup token", company.id, step)
+
+    def delete_mail_user(self, company: Target) -> None:
+        aws = self._aws
+
+        def step() -> str | None:
+            if aws is None:
+                raise LifecycleError(
+                    "AWS_ACCESS_KEY_ID is not set (bound by --profile %s); without it the mail user of the company stays at Amazon with a live key"
+                    % secrets.MINT_PROFILE
+                )
+            gone = not secrets.delete_ses_user(aws, "rediacc-ses-%s" % company.id)
+            return GONE if gone else None
+
+        self._do("delete mail user", company.id, step)
 
     def delete_bucket(self, company: Target, bucket: str) -> None:
         if bucket not in company.buckets:

@@ -285,6 +285,7 @@ class LiveSeams:
     http: Callable[..., Any] | None = None  # (headers) -> Http
     bao: Callable[..., Any] | None = None  # (bao_path, env) -> (exists, delete)
     lookup_run: Callable[..., Any] | None = None
+    aws: secrets.Aws | None = None
 
 
 class Lazy:
@@ -452,6 +453,7 @@ def _live_teardown(
             lookup_domains=lambda _company: tuple(lookup_domains),
             lookup_run=seams.lookup_run,
             r2_jurisdiction=jurisdiction,
+            aws=(seams.aws or secrets.live_aws_code) if env.get("AWS_ACCESS_KEY_ID") else None,
         )
 
     return Lazy(error, build)

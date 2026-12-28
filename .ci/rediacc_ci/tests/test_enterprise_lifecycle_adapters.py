@@ -305,6 +305,7 @@ class Rig:
         )
         self.cf = FakeCloudflare(self.s3)
         self.bao = FakeBao()
+        self.iam = FakeIam({OWN_MAIL_USER: ["AKIA1"]})
         self.kv: list[tuple[list[str], dict]] = []
         self.kv_rc = 0
         self.domains = list(domains)
@@ -312,6 +313,7 @@ class Rig:
             account_id=ACCOUNT,
             http=AccountScoped(self.cf),
             token_http=self.cf,
+            aws=self.iam,
             s3=self.s3,
             secrets=la.BaoDeleter(PROJECT, exists=self.bao.exists, delete=self.bao.delete),
             lookup_domains=lambda _company: self.domains,
@@ -724,6 +726,83 @@ def test_drop_lookup_nonzero_wrangler_exit_fails(monkeypatch):
         rig.teardown.drop_lookup(_company())
 
 
+class FakeIam:
+    """The IAM verbs a delete uses, over users with keys and one policy each."""
+
+    def __init__(self, users: dict[str, list[str]]) -> None:
+        self.users = users
+        self.policies = set(users)
+        self.refuse = ""
+        self.calls: list[list[str]] = []
+
+    def __call__(self, argv: list[str]) -> tuple[int, str]:
+        self.calls.append(argv[2:])
+        verb, user = argv[2], argv[argv.index("--user-name") + 1]
+        if verb == self.refuse:
+            return 254, "AccessDenied"
+        if user not in self.users:
+            return 254, "NoSuchEntity"
+        if verb == "list-access-keys":
+            keys = [{"AccessKeyId": k} for k in self.users[user]]
+            return 0, json.dumps({"AccessKeyMetadata": keys})
+        if verb == "delete-access-key":
+            self.users[user].remove(argv[argv.index("--access-key-id") + 1])
+        elif verb == "delete-user-policy":
+            if user not in self.policies:
+                return 254, "NoSuchEntity"
+            self.policies.discard(user)
+        elif verb == "delete-user":
+            if self.users[user] or user in self.policies:
+                return 254, "DeleteConflict"
+            del self.users[user]
+        return 0, ""
+
+
+OWN_MAIL_USER = "rediacc-ses-%s" % ACME
+
+
+def _mail_rig(monkeypatch, iam) -> Rig:
+    rig = Rig(monkeypatch)
+    rig.teardown._aws = iam
+    return rig
+
+
+def test_the_mail_user_of_a_removed_company_goes_with_its_keys_and_no_other_user_does(monkeypatch):
+    iam = FakeIam({OWN_MAIL_USER: ["AKIA1", "AKIA2"], "rediacc-ses-eu": ["AKIA3"]})
+    rig = _mail_rig(monkeypatch, iam)
+    rig.teardown.delete_mail_user(_company())
+    assert iam.users == {"rediacc-ses-eu": ["AKIA3"]}
+    assert rig.teardown.done == ["delete mail user"]
+    rig.teardown.delete_mail_user(_company())
+    assert rig.teardown.done[-1] == "delete mail user (already gone)"
+
+
+def test_a_cut_off_delete_of_the_mail_user_goes_on_at_the_next_run(monkeypatch):
+    iam = FakeIam({OWN_MAIL_USER: ["AKIA1"]})
+    iam.refuse = "delete-user"
+    rig = _mail_rig(monkeypatch, iam)
+    with pytest.raises(lifecycle.LifecycleError, match="delete mail user failed"):
+        rig.teardown.delete_mail_user(_company())
+    assert iam.users == {OWN_MAIL_USER: []}
+    iam.refuse = ""
+    rig.teardown.delete_mail_user(_company())
+    assert iam.users == {}
+
+
+def test_without_the_amazon_key_the_removal_says_so_instead_of_leaving_the_user(monkeypatch):
+    rig = _mail_rig(monkeypatch, None)
+    with pytest.raises(lifecycle.LifecycleError, match="AWS_ACCESS_KEY_ID is not set"):
+        rig.teardown.delete_mail_user(_company())
+
+
+@pytest.mark.parametrize("name", ["rediacc-ses-eu", "rediacc-ops-automation", OWN_MAIL_USER + "x"])
+def test_only_the_mail_user_of_a_company_is_ever_deleted(name):
+    iam = FakeIam({name: []})
+    with pytest.raises(secrets.SecretsError, match="refusing"):
+        secrets.delete_ses_user(iam, name)
+    assert iam.calls == []
+
+
 def test_revoke_tokens_deletes_only_this_companys_backup_token_across_pages(monkeypatch):
     rig = Rig(monkeypatch)
     rig.cf.tokens.insert(0, {"id": "t-pad", "name": "unrelated"})
@@ -1007,6 +1086,7 @@ def test_a_failing_step_stops_the_rest_names_what_ran_and_a_rerun_resumes(tmp_pa
     rig.cf.fail.clear()
     rig2 = la.CloudflareTeardown(
         account_id=ACCOUNT,
+        aws=rig.iam,
         http=rig.cf,
         token_http=rig.cf,
         s3=rig.s3,

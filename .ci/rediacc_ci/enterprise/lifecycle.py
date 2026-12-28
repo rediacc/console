@@ -99,6 +99,8 @@ class Teardown(Protocol):
 
     def revoke_tokens(self, company: Target) -> None: ...
 
+    def delete_mail_user(self, company: Target) -> None: ...
+
     def drop_lookup(self, company: Target) -> None: ...
 
 
@@ -642,6 +644,7 @@ def remove(
             run("delete bucket", ctx.teardown.delete_bucket, company, bucket)
         # After the buckets: the company's backups key lists and empties its bucket, and the revoke ends it.
         run("revoke tokens", ctx.teardown.revoke_tokens, company)
+        run("delete mail user", ctx.teardown.delete_mail_user, company)
         run("delete d1", ctx.teardown.delete_d1, company)
         for secret in _secret_names(company):
             run("delete secret", ctx.teardown.delete_secret, secret)
