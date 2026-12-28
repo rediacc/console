@@ -85,8 +85,12 @@ export const ACTION_REQUEST_TTL_MS = 10 * 60_000;
 export const ACTION_REQUEST_LIMITS = {
   /** Raises one user may make in a minute; the next answers 429. */
   raisesPerUserPerMinute: 10,
+  /** Requests of one person that an org may hold pending at once. */
+  pendingPerPerson: 5,
   /** Requests one org may hold pending at once. */
   pendingPerOrg: 30,
+  /** Of these, the ones that only an owner can take, so that nobody else keeps an owner from approving. */
+  pendingKeptForOwner: 5,
   /** The shortest interval between two polls of one request. */
   pollIntervalMs: 1_000,
 } as const;
