@@ -503,6 +503,7 @@ Wire: none -- the CLI and renet releases ship it
   Depends on: LF1.
   Waits for: RK4 of PLAN-restore-kinds.md
   Accept: the three cases as tests, red before.
+  (corrected ASKED:2026-12-28T14:24Z) The operator asked for one command, so the part for an existing machine is built now, without LF1 and RK4: `rdc repo fork <app> --tag <tag> --to <machine> [--up]` (d953003ae0 and the eight commits before it; `packages/cli/src/commands/repo-fork-elsewhere.ts`). It keeps the GUID of the fork, records the copy as `<app>-<machine>:<tag>`, removes the temporary fork once both machines name the copy, and goes on after a break. Still open in this step: `--provision` for a new machine, and the live proof on two VMs with a domain, without one, and with a break while it sends.
 - [ ] LF3 [writer] `--delete-after`: the machine's own timer deletes the copy and its keys, reports the end and shuts the machine down; the next `rdc` run deletes the server at the provider; a mail names a server that still exists. An agent must give the time, at most 24 hours. Cases S9, F3, F4, F5.
   Depends on: LF2.
   Accept: the four cases as tests, red before.
