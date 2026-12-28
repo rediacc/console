@@ -11874,7 +11874,7 @@
   {
     "id": "search-70302",
     "content": "設定憑證核發",
-    "body": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:Zone:Read 和 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 沒有權杖時，只要 Let's Encrypt 能連到該機器的 443 連接埠，指向該機器的每個網址都能使用 HTTPS。萬用字元憑證無法核發，因此每個新網址都要申請自己的憑證，分叉則為每個網頁服務各申請一張。Let's Encrypt 允許每個網域每週 50 張。",
+    "body": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:Zone:Read 和 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email <your-email-address> --cf-dns-token - rdc machine infra push server-1 `` 沒有權杖時，只要 Let's Encrypt 能連到該機器的 443 連接埠，指向該機器的每個網址都能使用 HTTPS。萬用字元憑證無法核發，因此每個新網址都要申請自己的憑證，分叉則為每個網頁服務各申請一張。Let's Encrypt 允許每個網域每週 50 張。",
     "excerpt": "建立 Cloudflare API 權杖，並授予該權杖對要保護網域的 Zone:Zone:Read 和 Zone:DNS:Edit 權限。 儲存權杖並推送設定： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 -...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/networking-tls",
@@ -12009,7 +12009,7 @@
   {
     "id": "search-70314",
     "content": "部署網頁應用程式",
-    "body": "以下在 app.example.com 部署一個啟用 TLS 的應用程式。資料庫沒有 Traefik 標籤，保持僅內部存取。 為機器做一次性設定（機器建置）： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \\ --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 ` 將 app.example.com 的 A 紀錄指向機器的公開 IP（DNS 與連接埠）。 在 docker-compose.yml 中為服務加上標籤： `yaml services: webapp: image: myregistry/webapp:latest labels: \"traefik.enable=true\" \"traefik.http.routers.webapp.rule=Host(app.example.com)\" \"traefik.http.routers.webapp.entrypoints=websecure,websecure-v6\" \"traefik.http.routers.webapp.tls.certresolver=letsencrypt\" \"traefik.http.services.webapp.loadbalancer.server.port=3000\" postgres: image: postgres:17 ` 從 up() 中執行 renet compose -- up -d 的 Rediaccfile 啟動儲存庫： `bash rdc repo up my-app ` 幾秒內路由就會被發現並申請憑證，https://app.example.com` 隨即上線。",
+    "body": "以下在 app.example.com 部署一個啟用 TLS 的應用程式。資料庫沒有 Traefik 標籤，保持僅內部存取。 為機器做一次性設定（機器建置）： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \\ --cert-email <your-email-address> --cf-dns-token - rdc machine infra push server-1 ` 將 app.example.com 的 A 紀錄指向機器的公開 IP（DNS 與連接埠）。 在 docker-compose.yml 中為服務加上標籤： `yaml services: webapp: image: myregistry/webapp:latest labels: \"traefik.enable=true\" \"traefik.http.routers.webapp.rule=Host(app.example.com)\" \"traefik.http.routers.webapp.entrypoints=websecure,websecure-v6\" \"traefik.http.routers.webapp.tls.certresolver=letsencrypt\" \"traefik.http.services.webapp.loadbalancer.server.port=3000\" postgres: image: postgres:17 ` 從 up() 中執行 renet compose -- up -d 的 Rediaccfile 啟動儲存庫： `bash rdc repo up my-app ` 幾秒內路由就會被發現並申請憑證，https://app.example.com` 隨即上線。",
     "excerpt": "以下在 app.example.com 部署一個啟用 TLS 的應用程式。資料庫沒有 Traefik 標籤，保持僅內部存取。 為機器做一次性設定（機器建置）： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/networking",
@@ -18380,8 +18380,8 @@
   {
     "id": "search-70882",
     "content": "設定機器",
-    "body": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email admin@example.com \\ --cf-dns-token - | 選項 | 範圍 | 說明 | |--------|-------|-------------| | --public-ipv4 <ip> | 機器 | 公開 IPv4 位址 | | --public-ipv6 <ip> | 機器 | 公開 IPv6 位址 | | --base-domain <domain> | 機器 | 應用程式的基礎網域 | | --cert-email <email> | 設定檔 | Let's Encrypt 為憑證收到的地址。它不會寄送到期通知 | | --cf-dns-token <token> | 設定檔 | 用於憑證驗證的 Cloudflare DNS API 權杖 | | --tcp-ports <ports> | 機器 | 額外轉送的 TCP 連接埠，以逗號分隔（25,143,993） | | --udp-ports <ports> | 機器 | 額外轉送的 UDP 連接埠（53） | 機器範圍的選項只套用於一台機器。設定檔範圍的選項（--cert-email、--cf-dns-token）設定一次，由設定檔中的所有機器共用。代理伺服器的進入點只會為已設定的位址類型建立。 檢視結果： rdc machine infra show server-1",
-    "excerpt": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email admin@example.com...",
+    "body": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email <your-email-address> \\ --cf-dns-token - | 選項 | 範圍 | 說明 | |--------|-------|-------------| | --public-ipv4 <ip> | 機器 | 公開 IPv4 位址 | | --public-ipv6 <ip> | 機器 | 公開 IPv6 位址 | | --base-domain <domain> | 機器 | 應用程式的基礎網域 | | --cert-email <email> | 設定檔 | Let's Encrypt 為憑證收到的地址。它不會寄送到期通知 | | --cf-dns-token <token> | 設定檔 | 用於憑證驗證的 Cloudflare DNS API 權杖 | | --tcp-ports <ports> | 機器 | 額外轉送的 TCP 連接埠，以逗號分隔（25,143,993） | | --udp-ports <ports> | 機器 | 額外轉送的 UDP 連接埠（53） | 機器範圍的選項只套用於一台機器。設定檔範圍的選項（--cert-email、--cf-dns-token）設定一次，由設定檔中的所有機器共用。代理伺服器的進入點只會為已設定的位址類型建立。 檢視結果： rdc machine infra show server-1",
+    "excerpt": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email <your-email-addre...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/setup-infrastructure",
     "fragment": "configure-a-machine",

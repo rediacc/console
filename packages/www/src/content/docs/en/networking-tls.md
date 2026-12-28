@@ -20,7 +20,7 @@ Certificates are issued automatically through Let's Encrypt. With a Cloudflare t
 2. Store it and push the configuration:
 
    ```bash
-   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token -
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email <your-email-address> --cf-dns-token -
    rdc machine infra push server-1
    ```
 

@@ -15379,7 +15379,7 @@
   {
     "id": "search-38467",
     "content": "発行を設定する",
-    "body": "保護したいドメインに対して、Zone:Zone:ReadとZone:DNS:Editの権限を持つCloudflareのAPIトークンを作成します。 保存して、設定をプッシュします。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` トークンがなくても、そのマシンを指すすべてのアドレスでHTTPSが使えます。ただし、Let's Encryptがそのマシンのポート443に到達できることが必要です。ワイルドカード証明書は発行できないため、新しいアドレスごとに専用の証明書が要求され、フォークはWebサービスごとに1枚を要求します。Let's Encryptの上限は、ドメインごとに週50枚です。",
+    "body": "保護したいドメインに対して、Zone:Zone:ReadとZone:DNS:Editの権限を持つCloudflareのAPIトークンを作成します。 保存して、設定をプッシュします。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email <your-email-address> --cf-dns-token - rdc machine infra push server-1 `` トークンがなくても、そのマシンを指すすべてのアドレスでHTTPSが使えます。ただし、Let's Encryptがそのマシンのポート443に到達できることが必要です。ワイルドカード証明書は発行できないため、新しいアドレスごとに専用の証明書が要求され、フォークはWebサービスごとに1枚を要求します。Let's Encryptの上限は、ドメインごとに週50枚です。",
     "excerpt": "保護したいドメインに対して、Zone:Zone:ReadとZone:DNS:Editの権限を持つCloudflareのAPIトークンを作成します。 保存して、設定をプッシュします。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set...",
     "category": "Documentation",
     "page": "/ja/docs/networking-tls",
@@ -15514,7 +15514,7 @@
   {
     "id": "search-38479",
     "content": "Webアプリケーションをデプロイする",
-    "body": "ここでは、TLSつきでapp.example.comにアプリをデプロイします。データベースにはTraefikのラベルがなく、内部にとどまります。 マシンを一度だけ設定します（マシンのセットアップ）。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \\ --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 ` app.example.comのAレコードを、マシンのパブリックIPに向けます（DNSとポート）。 docker-compose.ymlのサービスにラベルを追加します。 `yaml services: webapp: image: myregistry/webapp:latest labels: \"traefik.enable=true\" \"traefik.http.routers.webapp.rule=Host(app.example.com)\" \"traefik.http.routers.webapp.entrypoints=websecure,websecure-v6\" \"traefik.http.routers.webapp.tls.certresolver=letsencrypt\" \"traefik.http.services.webapp.loadbalancer.server.port=3000\" postgres: image: postgres:17 ` up()でrenet compose -- up -dを実行するRediaccfileから、リポジトリを起動します。 `bash rdc repo up my-app ` 数秒以内にルートが検出され、証明書が要求されて、https://app.example.com`が有効になります。",
+    "body": "ここでは、TLSつきでapp.example.comにアプリをデプロイします。データベースにはTraefikのラベルがなく、内部にとどまります。 マシンを一度だけ設定します（マシンのセットアップ）。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \\ --cert-email <your-email-address> --cf-dns-token - rdc machine infra push server-1 ` app.example.comのAレコードを、マシンのパブリックIPに向けます（DNSとポート）。 docker-compose.ymlのサービスにラベルを追加します。 `yaml services: webapp: image: myregistry/webapp:latest labels: \"traefik.enable=true\" \"traefik.http.routers.webapp.rule=Host(app.example.com)\" \"traefik.http.routers.webapp.entrypoints=websecure,websecure-v6\" \"traefik.http.routers.webapp.tls.certresolver=letsencrypt\" \"traefik.http.services.webapp.loadbalancer.server.port=3000\" postgres: image: postgres:17 ` up()でrenet compose -- up -dを実行するRediaccfileから、リポジトリを起動します。 `bash rdc repo up my-app ` 数秒以内にルートが検出され、証明書が要求されて、https://app.example.com`が有効になります。",
     "excerpt": "ここでは、TLSつきでapp.example.comにアプリをデプロイします。データベースにはTraefikのラベルがなく、内部にとどまります。 マシンを一度だけ設定します（マシンのセットアップ）。 ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine i...",
     "category": "Documentation",
     "page": "/ja/docs/networking",
@@ -22022,8 +22022,8 @@
   {
     "id": "search-39059",
     "content": "マシンを設定する",
-    "body": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email admin@example.com \\ --cf-dns-token - | オプション | 範囲 | 説明 | |--------|-------|-------------| | --public-ipv4 <ip> | マシン | パブリックなIPv4アドレス | | --public-ipv6 <ip> | マシン | パブリックなIPv6アドレス | | --base-domain <domain> | マシン | アプリケーションのベースドメイン | | --cert-email <email> | config | 証明書のためにLet's Encryptに渡されるアドレス。有効期限の通知は送られません | | --cf-dns-token <token> | config | 証明書のチャレンジに使う、CloudflareのDNS APIトークン | | --tcp-ports <ports> | マシン | 転送する追加のTCPポート。カンマ区切り（25,143,993） | | --udp-ports <ports> | マシン | 転送する追加のUDPポート（53） | マシンの範囲のオプションは、1台のマシンに適用されます。configの範囲のオプション（--cert-email、--cf-dns-token）は、一度設定すれば、configのすべてのマシンで共有されます。プロキシのエントリポイントは、設定されたアドレスファミリーに対してだけ存在します。 結果を確認します。 rdc machine infra show server-1",
-    "excerpt": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email admin@example.com...",
+    "body": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email <your-email-address> \\ --cf-dns-token - | オプション | 範囲 | 説明 | |--------|-------|-------------| | --public-ipv4 <ip> | マシン | パブリックなIPv4アドレス | | --public-ipv6 <ip> | マシン | パブリックなIPv6アドレス | | --base-domain <domain> | マシン | アプリケーションのベースドメイン | | --cert-email <email> | config | 証明書のためにLet's Encryptに渡されるアドレス。有効期限の通知は送られません | | --cf-dns-token <token> | config | 証明書のチャレンジに使う、CloudflareのDNS APIトークン | | --tcp-ports <ports> | マシン | 転送する追加のTCPポート。カンマ区切り（25,143,993） | | --udp-ports <ports> | マシン | 転送する追加のUDPポート（53） | マシンの範囲のオプションは、1台のマシンに適用されます。configの範囲のオプション（--cert-email、--cf-dns-token）は、一度設定すれば、configのすべてのマシンで共有されます。プロキシのエントリポイントは、設定されたアドレスファミリーに対してだけ存在します。 結果を確認します。 rdc machine infra show server-1",
+    "excerpt": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email <your-email-addre...",
     "category": "Documentation",
     "page": "/ja/docs/setup-infrastructure",
     "fragment": "configure-a-machine",

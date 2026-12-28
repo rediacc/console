@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: fi
-sourceHash: "632be752dfb9661a"
+sourceHash: "3458c86c13ab5afb"
 ---
 
 # Julkisen liikenteen määritys
@@ -21,7 +21,7 @@ Kone, jonka säilöt ovat käytettävissä internetissä, tarvitsee perusverkkot
 printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
   --public-ipv4 203.0.113.50 \
   --base-domain example.com \
-  --cert-email admin@example.com \
+  --cert-email <your-email-address> \
   --cf-dns-token -
 ```
 

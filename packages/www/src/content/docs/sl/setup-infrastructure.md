@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: sl
-sourceHash: "632be752dfb9661a"
+sourceHash: "3458c86c13ab5afb"
 ---
 
 # Nastavitev javnega prometa
@@ -21,7 +21,7 @@ Stroj, ki streže repozitorije na internetu, potrebuje osnovno domeno, svoje jav
 printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
   --public-ipv4 203.0.113.50 \
   --base-domain example.com \
-  --cert-email admin@example.com \
+  --cert-email <your-email-address> \
   --cf-dns-token -
 ```
 

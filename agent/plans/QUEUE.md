@@ -380,8 +380,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 63 of 219.
-- Boxes done: 2946 of 3713 (79%).
-- Boxes open: 767.
+- Boxes done: 2945 of 3713 (79%).
+- Boxes open: 768.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -510,7 +510,7 @@ Promoted, from the plan files:
 | 123 | PLAN-portal-shell.md | 8/8 | done |
 | 124 | PLAN-chat-sync-share.md | 7/7 | done |
 | 125 | PLAN-canary-on-clusters.md | 8/10 | 2 open |
-| 126 | PLAN-ai-security-fixes-mobile.md | 57/61 | 4 open |
+| 126 | PLAN-ai-security-fixes-mobile.md | 56/61 | 5 open |
 | 127 | PLAN-config-unlock-security.md | 64/70 | 6 open |
 | 128 | PLAN-agent-tree-lifecycle.md | 7/7 | done |
 | 129 | PLAN-legal-wording-consistency.md | 10/10 | done |

@@ -15379,7 +15379,7 @@
   {
     "id": "search-68455",
     "content": "配置签发",
-    "body": "创建一个对要保护的域名具有 Zone:Zone:Read 和 Zone:DNS:Edit 权限的 Cloudflare API 令牌。 保存它并推送配置： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 `` 没有该令牌时，只要 Let's Encrypt 能访问机器的 443 端口，指向该机器的每个地址都可以使用 HTTPS。通配符证书无法签发，因此每个新地址都要申请自己的证书，分叉则为每个 Web 服务申请一份。Let's Encrypt 允许每个域名每周 50 份。",
+    "body": "创建一个对要保护的域名具有 Zone:Zone:Read 和 Zone:DNS:Edit 权限的 Cloudflare API 令牌。 保存它并推送配置： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --cert-email <your-email-address> --cf-dns-token - rdc machine infra push server-1 `` 没有该令牌时，只要 Let's Encrypt 能访问机器的 443 端口，指向该机器的每个地址都可以使用 HTTPS。通配符证书无法签发，因此每个新地址都要申请自己的证书，分叉则为每个 Web 服务申请一份。Let's Encrypt 允许每个域名每周 50 份。",
     "excerpt": "创建一个对要保护的域名具有 Zone:Zone:Read 和 Zone:DNS:Edit 权限的 Cloudflare API 令牌。 保存它并推送配置： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --ce...",
     "category": "Documentation",
     "page": "/zh/docs/networking-tls",
@@ -15514,7 +15514,7 @@
   {
     "id": "search-68467",
     "content": "部署 Web 应用",
-    "body": "下面在 app.example.com 部署一个带 TLS 的应用。数据库不带 Traefik 标签，保持在内部。 一次性配置机器（机器设置）： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \\ --cert-email admin@example.com --cf-dns-token - rdc machine infra push server-1 ` 把 app.example.com 的 A 记录指向机器的公网 IP（DNS 与端口）。 在 docker-compose.yml 中为服务添加标签： `yaml services: webapp: image: myregistry/webapp:latest labels: \"traefik.enable=true\" \"traefik.http.routers.webapp.rule=Host(app.example.com)\" \"traefik.http.routers.webapp.entrypoints=websecure,websecure-v6\" \"traefik.http.routers.webapp.tls.certresolver=letsencrypt\" \"traefik.http.services.webapp.loadbalancer.server.port=3000\" postgres: image: postgres:17 ` 通过 up() 运行 renet compose -- up -d 的 Rediaccfile 启动仓库： `bash rdc repo up my-app ` 几秒钟之内，路由就会被发现并申请证书，https://app.example.com` 随即上线。",
+    "body": "下面在 app.example.com 部署一个带 TLS 的应用。数据库不带 Traefik 标签，保持在内部。 一次性配置机器（机器设置）： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \\ --cert-email <your-email-address> --cf-dns-token - rdc machine infra push server-1 ` 把 app.example.com 的 A 记录指向机器的公网 IP（DNS 与端口）。 在 docker-compose.yml 中为服务添加标签： `yaml services: webapp: image: myregistry/webapp:latest labels: \"traefik.enable=true\" \"traefik.http.routers.webapp.rule=Host(app.example.com)\" \"traefik.http.routers.webapp.entrypoints=websecure,websecure-v6\" \"traefik.http.routers.webapp.tls.certresolver=letsencrypt\" \"traefik.http.services.webapp.loadbalancer.server.port=3000\" postgres: image: postgres:17 ` 通过 up() 运行 renet compose -- up -d 的 Rediaccfile 启动仓库： `bash rdc repo up my-app ` 几秒钟之内，路由就会被发现并申请证书，https://app.example.com` 随即上线。",
     "excerpt": "下面在 app.example.com 部署一个带 TLS 的应用。数据库不带 Traefik 标签，保持在内部。 一次性配置机器（机器设置）： ``bash printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 --public-...",
     "category": "Documentation",
     "page": "/zh/docs/networking",
@@ -22022,8 +22022,8 @@
   {
     "id": "search-69047",
     "content": "配置机器",
-    "body": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email admin@example.com \\ --cf-dns-token - | 选项 | 范围 | 描述 | |--------|-------|-------------| | --public-ipv4 <ip> | 机器 | 公网 IPv4 地址 | | --public-ipv6 <ip> | 机器 | 公网 IPv6 地址 | | --base-domain <domain> | 机器 | 应用的基础域名 | | --cert-email <email> | 配置 | Let's Encrypt 为证书收到的地址。它不发送到期通知 | | --cf-dns-token <token> | 配置 | 用于证书验证的 Cloudflare DNS API 令牌 | | --tcp-ports <ports> | 机器 | 要转发的额外 TCP 端口，以逗号分隔（25,143,993） | | --udp-ports <ports> | 机器 | 要转发的额外 UDP 端口（53） | 机器范围的选项只适用于一台机器。配置范围的选项（--cert-email、--cf-dns-token）设置一次，由配置中的每台机器共用。只有已配置的地址族才有代理入口点。 查看结果： rdc machine infra show server-1",
-    "excerpt": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email admin@example.com...",
+    "body": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email <your-email-address> \\ --cf-dns-token - | 选项 | 范围 | 描述 | |--------|-------|-------------| | --public-ipv4 <ip> | 机器 | 公网 IPv4 地址 | | --public-ipv6 <ip> | 机器 | 公网 IPv6 地址 | | --base-domain <domain> | 机器 | 应用的基础域名 | | --cert-email <email> | 配置 | Let's Encrypt 为证书收到的地址。它不发送到期通知 | | --cf-dns-token <token> | 配置 | 用于证书验证的 Cloudflare DNS API 令牌 | | --tcp-ports <ports> | 机器 | 要转发的额外 TCP 端口，以逗号分隔（25,143,993） | | --udp-ports <ports> | 机器 | 要转发的额外 UDP 端口（53） | 机器范围的选项只适用于一台机器。配置范围的选项（--cert-email、--cf-dns-token）设置一次，由配置中的每台机器共用。只有已配置的地址族才有代理入口点。 查看结果： rdc machine infra show server-1",
+    "excerpt": "printf '%s' \"$CF_DNS_TOKEN\" | rdc machine infra set server-1 \\ --public-ipv4 203.0.113.50 \\ --base-domain example.com \\ --cert-email <your-email-addre...",
     "category": "Documentation",
     "page": "/zh/docs/setup-infrastructure",
     "fragment": "configure-a-machine",

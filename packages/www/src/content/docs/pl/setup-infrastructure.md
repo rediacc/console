@@ -8,7 +8,7 @@ tags:
 subcategory: setup
 order: 3.2
 language: pl
-sourceHash: "632be752dfb9661a"
+sourceHash: "3458c86c13ab5afb"
 ---
 
 # Konfiguracja ruchu publicznego
@@ -21,7 +21,7 @@ Maszyna, która udostępnia repozytoria w internecie, potrzebuje domeny bazowej,
 printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 \
   --public-ipv4 203.0.113.50 \
   --base-domain example.com \
-  --cert-email admin@example.com \
+  --cert-email <your-email-address> \
   --cf-dns-token -
 ```
 

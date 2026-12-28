@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: cs
-sourceHash: "ed96c710386c227c"
+sourceHash: "c501ddc0cf9286f5"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -46,7 +46,7 @@ Takto nasadíte aplikaci na `app.example.com` s TLS. Databáze nemá žádné š
 
    ```bash
    printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --public-ipv4 203.0.113.50 --base-domain example.com \
-     --cert-email admin@example.com --cf-dns-token -
+     --cert-email <your-email-address> --cf-dns-token -
    rdc machine infra push server-1
    ```
 

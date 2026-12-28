@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6.2
 language: it
-sourceHash: "7d5c69ea81d44c90"
+sourceHash: "df7f4003a063739f"
 sourceCommit: "1d8a28a9cb2e8251a4cc8cbcebdc5078eea77428"
 ---
 
@@ -22,7 +22,7 @@ I certificati vengono emessi automaticamente tramite Let's Encrypt. Con un token
 2. Memorizzalo e invia la configurazione:
 
    ```bash
-   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email admin@example.com --cf-dns-token -
+   printf '%s' "$CF_DNS_TOKEN" | rdc machine infra set server-1 --cert-email <your-email-address> --cf-dns-token -
    rdc machine infra push server-1
    ```
 
