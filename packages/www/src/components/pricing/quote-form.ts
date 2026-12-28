@@ -124,6 +124,10 @@ export function quoteForm({
         'error-callback': dropToken,
       });
     };
+    script.onerror = () => {
+      captchaAsked = false;
+      script.remove();
+    };
     document.head.appendChild(script);
   }
 
@@ -198,6 +202,7 @@ export function quoteForm({
   form.addEventListener('submit', async () => {
     if (!form.reportValidity()) return;
     if (captchaKey && !captchaToken) {
+      loadCaptcha();
       statusEl.textContent = labels.quoteCaptcha;
       return;
     }

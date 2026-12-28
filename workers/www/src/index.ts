@@ -234,11 +234,14 @@ function isAccountApiPath(pathname: string): boolean {
 
 /** The public endpoints the website's own pages call, each by its exact path: `/partner/` also holds the signed-in partner routes, which stay with the regional workers. */
 const PUBLIC_SITE_ENDPOINTS = new Set([
+  '/account/api/v1/availability',
+  '/account/api/v1/contract-notices',
   '/account/api/v1/partner/apply',
   '/account/api/v1/partners/directory',
   '/account/api/v1/pricing/estimate',
   '/account/api/v1/pricing/quote',
   '/account/api/v1/pricing/vat',
+  '/account/api/v1/reseller-applications',
 ]);
 
 /** A public quote's number and its PDF token, in the exact shape private/account/src/routes/pricing-public.ts issues. */

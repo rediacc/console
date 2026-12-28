@@ -337,7 +337,10 @@ describe('fetch handler — /account/api/* routing', () => {
 
   // 2026-12-22: the partner form, the partner directory and the price calculator call their own origin and got a 410 on the live site.
   // 2026-12-24: so did the prices with VAT and the price lists of the price page.
+  // 2026-12-28: so would three pages of 5.0.0. packages/www/src/utils/__tests__/public-endpoints.test.ts reads the pages now.
   test.each([
+    '/account/api/v1/contract-notices',
+    '/account/api/v1/reseller-applications',
     '/account/api/v1/partner/apply',
     '/account/api/v1/partners/directory',
     '/account/api/v1/pricing/estimate',
@@ -359,6 +362,9 @@ describe('fetch handler — /account/api/* routing', () => {
     '/account/api/v1/partner/apply/extra',
     '/account/api/v1/partners',
     '/account/api/v1/pricing',
+    '/account/api/v1/contract-notices/confirm',
+    '/account/api/v1/admin/contract-notices',
+    '/account/api/v1/admin/reseller-applications',
   ])('%s still answers 410 with ACCOUNT bound', async (path) => {
     const env = mkEnv(
       () => new Response('not found', { status: 404 }),
