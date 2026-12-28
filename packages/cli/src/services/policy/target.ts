@@ -22,11 +22,13 @@ import {
   repoStateOfRecord,
 } from '@rediacc/shared/policy';
 import { isBenchServer } from '@rediacc/shared/regions';
+import type { RepositoryConfig } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { isOpsVmMachine, isOpsVmPlacement } from '../../utils/ops-vm.js';
 import { expectedAccountServerOrigin } from '../account/account-origin.js';
 import { type ParsedRef, parseRef } from '../addressing/ref-parser.js';
 import { configService } from '../config/config-resources.js';
+import { machineOf } from '../repo/machine-of.js';
 import { reachesOnlyOpsVms } from './cluster-reach.js';
 
 export interface TargetRef {
@@ -59,6 +61,10 @@ export interface TargetRef {
   identified?: { name: string; state: RepoState };
 }
 
+/** The name under which Commander has the value of a long option. */
+const camelCase = (option: string): string =>
+  option.replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase());
+
 /**
  * The machine that a call sends its repo to, for a command that can (`repo fork --to`): its name, or null for a call that stays
  * where the repo is. Nothing for a value that is no name, which `decide` then counts as not said. `options`: the values by the
@@ -68,9 +74,14 @@ export function destinationOf(
   pathKey: string,
   options: Readonly<Record<string, unknown>>
 ): Pick<TargetRef, 'destination'> {
-  const option = DESTINATION_OPTIONS.get(pathKey);
-  if (option === undefined) return {};
-  const value = options[option] ?? null;
+  const names = DESTINATION_OPTIONS.get(pathKey);
+  if (names === undefined) return {};
+  const values = names
+    .flatMap((name) => [options[name], options[camelCase(name)]])
+    .filter((value) => value !== undefined && value !== null);
+  const [value = null, ...others] = new Set(values);
+  // Two options that name two machines say nothing certain.
+  if (others.length > 0) return {};
   return value === null || (typeof value === 'string' && value !== '')
     ? { destination: value }
     : {};
@@ -113,6 +124,14 @@ async function reachOf({ clusterOp }: TargetRef): Promise<Pick<DecisionTarget, '
   return { onlyOpsVms: await reachesOnlyOpsVms(pathKey, params, positionals) };
 }
 
+/** Where a command goes that names its repo without a place. */
+async function recordedAt({
+  placement,
+}: RepositoryConfig): Promise<Pick<DecisionTarget, 'recordedMachine'>> {
+  const recordedMachine = await machineOf(placement);
+  return recordedMachine ? { recordedMachine } : {};
+}
+
 async function resolvePlaced(input: TargetRef): Promise<DecisionTarget> {
   const { ref } = input;
   const parsed = ref ? tryParseRef(ref) : null;
@@ -140,6 +159,7 @@ async function resolvePlaced(input: TargetRef): Promise<DecisionTarget> {
   }
   return {
     ...base,
+    ...(await recordedAt(repo)),
     repo: { name: key, state: repoStateOfRecord(repo) },
     isOpsVm: await isOpsVmPlacement(repo.placement),
   };

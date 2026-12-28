@@ -245,6 +245,12 @@ const PARITY: { path: string; rule: number; argv: string[]; message: string }[] 
     message: '--writable needs --read-only.',
   },
   {
+    path: 'repo fork',
+    rule: 2,
+    argv: ['shop', '--tag', 't', '--to', 'm2', '--immutable'],
+    message: '--to cannot be combined with --immutable.',
+  },
+  {
     path: 'repo diff',
     rule: 0,
     argv: ['shop', '--stat', '--name-only'],

@@ -423,6 +423,39 @@ describe('a fork that goes to another machine', () => {
   );
 
   it.each([
+    ['repo push', { to: 'm2' }],
+    ['repo push', { 'to-machine': 'm2' }],
+    ['repo push', { toMachine: 'm2' }],
+    ['repo push', { to: 'm1', 'to-machine': 'm2' }],
+    ['repo migrate', { to: 'm2' }],
+  ])('judges the destination of %s %o', async (command, params) => {
+    const call = { params, positionals: shop };
+    const got = await judged(command, call, { policy: limitedTo('m1') });
+    expect(got).toMatchObject({ verdict: 'deny', code: 'POLICY_DENIED' });
+    expect(await judged(command, call, { policy: limitedTo('m1', 'm2') })).toEqual(
+      Object.keys(params).length === 1 ? 'allow' : got
+    );
+    expect(await judged(command, call, { policy: GRAND_OK })).toBe('allow');
+  });
+
+  it('judges an app that is named without a place by its recorded place', async () => {
+    const call = { positionals: shop };
+    const got = await judged('repo up', call, { policy: limitedTo('m2') });
+    expect(got).toMatchObject({ verdict: 'deny', code: 'POLICY_DENIED' });
+    expect((got as Decision).reason).toContain('the machine that "shop" is on');
+    expect(await judged('repo up', call, { policy: limitedTo('m1') })).toBe('allow');
+    expect(await judged('repo up', call, { policy: GRAND_OK })).toBe('allow');
+  });
+
+  it('refuses an app whose machine nobody knows only where the policy limits the machines', async () => {
+    const call = { positionals: { ref: 'nosuchrepo' } };
+    const got = await judged('repo up', call, { policy: limitedTo('m1') });
+    expect(got).toMatchObject({ verdict: 'deny', code: 'POLICY_DENIED' });
+    expect((got as Decision).reason).toContain('which machine');
+    expect(await judged('repo up', call, { policy: GRAND_OK })).toBe('allow');
+  });
+
+  it.each([
     [
       'the artifact of an original as a fork',
       { from: 'shop@m2' },

@@ -161,7 +161,7 @@ describe('a human', () => {
   it('is refused a fork on a machine that a local-file policy does not allow', async () => {
     const defaults = { commands: { allow: ['*'] }, machines: ['m1'] };
     state.config = { policy: { version: 1, defaults } };
-    mockGetRepo.mockResolvedValue(GRAND);
+    mockGetRepo.mockResolvedValue({ ...GRAND, placement: { machine: 'm1' } });
     const run = (...argv: string[]) => {
       const fork = new Command('fork').argument('<ref>').option('--tag <t>').option('--to <m>');
       fork.parse(['mail', '--tag', 't', ...argv], { from: 'user' });
