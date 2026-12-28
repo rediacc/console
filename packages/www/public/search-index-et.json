@@ -8117,7 +8117,7 @@
   {
     "id": "search-22840",
     "content": "11.7 run",
-    "body": "Run a backup now. rdc backup run [strategy] [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Jah | - | | --repo <name> | Back up only this repository (name or name:tag) | Ei | - | | --debug | Enable debug output | Ei | - | <a id=\"cli-local-backup-run-card\"></a> Küsimused, millele see käsk vastab back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Sobib selleks, et back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Run a backup now. rdc backup run [strategy] [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Jah | - | | --repo <name> | Back up only this repository (name or name:tag) | Ei | - | | --debug | Enable debug output | Ei | - | <a id=\"cli-local-backup-run-card\"></a> Küsimused, millele see käsk vastab back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something secure a repository save the data of an app Sobib selleks, et back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Run a backup now. rdc backup run [strategy] [options] | Lipuke | Kirjeldus | Kohustuslik | Vaikimisi | |------|-------------|----------|---------| | -...",
     "category": "Documentation",
     "page": "/et/docs/cli-application",

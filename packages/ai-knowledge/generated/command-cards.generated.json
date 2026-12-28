@@ -3534,9 +3534,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "e9acf7ff02b6805079cd7cf5b7c1513a396b14a505f8c705dff1c0d68a1e0e59"
+        "sourceHash": "ea4c2a434cbbebde6b8da4f56e432046078996e916686ebb005c929548eb3eec"
       },
-      "sourcesHash": "37df47c3ddbb5c1a6cc6c360e653cbffb8914ceefbdb3421fa0af5c2c7236563"
+      "sourcesHash": "87b5ffccc86391dc16d4b42a50475a0e11cde6acf5bdb5a10df3e4b131c82701"
     },
     "repo expand": {
       "purpose": "Expands a mounted repository online with zero downtime. It can only grow.",
@@ -3831,9 +3831,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "e9acf7ff02b6805079cd7cf5b7c1513a396b14a505f8c705dff1c0d68a1e0e59"
+        "sourceHash": "ea4c2a434cbbebde6b8da4f56e432046078996e916686ebb005c929548eb3eec"
       },
-      "sourcesHash": "1bff0787f4fcbc012e83da1554deb90166ba3c83262385ee8ada6278919c210d"
+      "sourcesHash": "77dda313a003ede47f2d7eb59c4ed52cf4af8640d8f4d39c17e343173b2383ed"
     },
     "repo merge": {
       "purpose": "Merges a commit or fork into a working fork, safe for the lifecycle.",

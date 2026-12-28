@@ -8117,7 +8117,7 @@
   {
     "id": "search-37841",
     "content": "11.7 run",
-    "body": "Run a backup now. rdc backup run [strategy] [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | はい | - | | --repo <name> | Back up only this repository (name or name:tag) | いいえ | - | | --debug | Enable debug output | いいえ | - | <a id=\"cli-local-backup-run-card\"></a> このコマンドが答える質問 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something 用途 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Run a backup now. rdc backup run [strategy] [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | はい | - | | --repo <name> | Back up only this repository (name or name:tag) | いいえ | - | | --debug | Enable debug output | いいえ | - | <a id=\"cli-local-backup-run-card\"></a> このコマンドが答える質問 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something secure a repository save the data of an app 用途 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Run a backup now. rdc backup run [strategy] [options] | フラグ | 説明 | 必須 | デフォルト | |------|-------------|----------|---------| | -m, --machine <name> | M...",
     "category": "Documentation",
     "page": "/ja/docs/cli-application",

@@ -8117,7 +8117,7 @@
   {
     "id": "search-54985",
     "content": "11.7 run",
-    "body": "Run a backup now. rdc backup run [strategy] [options] | Флаг | Описание | Обязательно | По умолчанию | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Да | - | | --repo <name> | Back up only this repository (name or name:tag) | Нет | - | | --debug | Enable debug output | Нет | - | <a id=\"cli-local-backup-run-card\"></a> Вопросы, на которые отвечает эта команда back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Подходит для back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Run a backup now. rdc backup run [strategy] [options] | Флаг | Описание | Обязательно | По умолчанию | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Да | - | | --repo <name> | Back up only this repository (name or name:tag) | Нет | - | | --debug | Enable debug output | Нет | - | <a id=\"cli-local-backup-run-card\"></a> Вопросы, на которые отвечает эта команда back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something secure a repository save the data of an app Подходит для back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Run a backup now. rdc backup run [strategy] [options] | Флаг | Описание | Обязательно | По умолчанию | |------|-------------|----------|---------| | -...",
     "category": "Documentation",
     "page": "/ru/docs/cli-application",

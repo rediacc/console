@@ -8117,7 +8117,7 @@
   {
     "id": "search-5696",
     "content": "11.7 run",
-    "body": "Run a backup now. rdc backup run [strategy] [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | نعم | - | | --repo <name> | Back up only this repository (name or name:tag) | لا | - | | --debug | Enable debug output | لا | - | <a id=\"cli-local-backup-run-card\"></a> أسئلة يجيب عنها هذا الأمر back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something استخدمه من أجل back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Run a backup now. rdc backup run [strategy] [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | نعم | - | | --repo <name> | Back up only this repository (name or name:tag) | لا | - | | --debug | Enable debug output | لا | - | <a id=\"cli-local-backup-run-card\"></a> أسئلة يجيب عنها هذا الأمر back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something secure a repository save the data of an app استخدمه من أجل back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Run a backup now. rdc backup run [strategy] [options] | العلامة | الوصف | مطلوب | افتراضي | |------|-------------|----------|---------| | -m, --machin...",
     "category": "Documentation",
     "page": "/ar/docs/cli-application",

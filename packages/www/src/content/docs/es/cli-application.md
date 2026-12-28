@@ -7,7 +7,7 @@ order: 2
 language: es
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "3b52ad29c5757413"
+sourceHash: "429ac1b7d5cc7cb0"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -5200,6 +5200,8 @@ rdc backup run [strategy] [options]
 - take a backup of the repo
 - start a backup right away
 - make a backup before changing something
+- secure a repository
+- save the data of an app
 
 **{{t:cliReference.cardLabels.for}}**
 

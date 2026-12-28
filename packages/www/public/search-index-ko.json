@@ -8117,7 +8117,7 @@
   {
     "id": "search-39984",
     "content": "11.7 run",
-    "body": "Run a backup now. rdc backup run [strategy] [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | 예 | - | | --repo <name> | Back up only this repository (name or name:tag) | 아니오 | - | | --debug | Enable debug output | 아니오 | - | <a id=\"cli-local-backup-run-card\"></a> 이 명령이 답하는 질문 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something 용도 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Run a backup now. rdc backup run [strategy] [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | 예 | - | | --repo <name> | Back up only this repository (name or name:tag) | 아니오 | - | | --debug | Enable debug output | 아니오 | - | <a id=\"cli-local-backup-run-card\"></a> 이 명령이 답하는 질문 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something secure a repository save the data of an app 용도 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Run a backup now. rdc backup run [strategy] [options] | 플래그 | 설명 | 필수 | 기본값 | |------|-------------|----------|---------| | -m, --machine <name> | Mac...",
     "category": "Documentation",
     "page": "/ko/docs/cli-application",

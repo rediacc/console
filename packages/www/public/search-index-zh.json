@@ -8117,7 +8117,7 @@
   {
     "id": "search-67843",
     "content": "11.7 run",
-    "body": "Run a backup now. rdc backup run [strategy] [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | 是 | - | | --repo <name> | Back up only this repository (name or name:tag) | 否 | - | | --debug | Enable debug output | 否 | - | <a id=\"cli-local-backup-run-card\"></a> 此命令回答的问题 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something 适用于 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Run a backup now. rdc backup run [strategy] [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | 是 | - | | --repo <name> | Back up only this repository (name or name:tag) | 否 | - | | --debug | Enable debug output | 否 | - | <a id=\"cli-local-backup-run-card\"></a> 此命令回答的问题 back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something secure a repository save the data of an app 适用于 back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Run a backup now. rdc backup run [strategy] [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | -m, --machine <name> | Mach...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",

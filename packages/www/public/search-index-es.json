@@ -8117,7 +8117,7 @@
   {
     "id": "search-20697",
     "content": "11.7 run",
-    "body": "Run a backup now. rdc backup run [strategy] [options] | Opción | Descripción | Obligatorio | Predeterminado | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Sí | - | | --repo <name> | Back up only this repository (name or name:tag) | No | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-backup-run-card\"></a> Preguntas que responde este comando back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Sirve para back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Run a backup now. rdc backup run [strategy] [options] | Opción | Descripción | Obligatorio | Predeterminado | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Sí | - | | --repo <name> | Back up only this repository (name or name:tag) | No | - | | --debug | Enable debug output | No | - | <a id=\"cli-local-backup-run-card\"></a> Preguntas que responde este comando back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something secure a repository save the data of an app Sirve para back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Run a backup now. rdc backup run [strategy] [options] | Opción | Descripción | Obligatorio | Predeterminado | |------|-------------|----------|-------...",
     "category": "Documentation",
     "page": "/es/docs/cli-application",

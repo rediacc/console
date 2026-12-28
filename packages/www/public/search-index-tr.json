@@ -8117,7 +8117,7 @@
   {
     "id": "search-65700",
     "content": "11.7 run",
-    "body": "Run a backup now. rdc backup run [strategy] [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Evet | - | | --repo <name> | Back up only this repository (name or name:tag) | Hayır | - | | --debug | Enable debug output | Hayır | - | <a id=\"cli-local-backup-run-card\"></a> Bu komutun yanıtladığı sorular back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something Şunun için kullanılır back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
+    "body": "Run a backup now. rdc backup run [strategy] [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | -m, --machine <name> | Machine name | Evet | - | | --repo <name> | Back up only this repository (name or name:tag) | Hayır | - | | --debug | Enable debug output | Hayır | - | <a id=\"cli-local-backup-run-card\"></a> Bu komutun yanıtladığı sorular back up now run a backup immediately take a backup of the repo start a backup right away make a backup before changing something secure a repository save the data of an app Şunun için kullanılır back up now run a backup immediately <a id=\"cli-local-backup-schedule\"></a>",
     "excerpt": "Run a backup now. rdc backup run [strategy] [options] | Bayrak | Açıklama | Gerekli | Varsayılan | |------|-------------|----------|---------| | -m, -...",
     "category": "Documentation",
     "page": "/tr/docs/cli-application",
