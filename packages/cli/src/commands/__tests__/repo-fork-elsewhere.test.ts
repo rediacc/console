@@ -178,6 +178,9 @@ beforeEach(() => {
   Object.assign(w, { domain: 'example.com', format: 'table' });
 });
 
+const register = () =>
+  registerFork('shop:latest', 'shop-dst:try', 'try', 'src', APP as never, false, [], 'dst');
+
 describe('the name and the record of a fork on another machine', () => {
   it('names it after the app, the machine and the tag', () => {
     expect(elsewhereKey(meant)).toBe('shop-dst:try');
@@ -185,10 +188,7 @@ describe('the name and the record of a fork on another machine', () => {
   });
 
   it('records the parent, the grand and the new place, above the numbers of both machines', async () => {
-    const made = await registerFork(
-      ...(['shop:latest', 'shop-dst:try', 'try', 'src', APP as never, false, []] as const),
-      'dst'
-    );
+    const made = await register();
     expect(w.repos['shop-dst:try']).toMatchObject({
       repositoryGuid: made.repositoryGuid,
       parentGuid: 'app',
@@ -200,12 +200,7 @@ describe('the name and the record of a fork on another machine', () => {
 
   it('writes nothing when one of the machines does not say its numbers', async () => {
     w.floors = { src: [1] };
-    await expect(
-      registerFork(
-        ...(['shop:latest', 'shop-dst:try', 'try', 'src', APP as never, false, []] as const),
-        'dst'
-      )
-    ).rejects.toThrow('no answer');
+    await expect(register()).rejects.toThrow('no answer');
     expect(Object.keys(w.repos)).toEqual(['shop:latest']);
   });
 
