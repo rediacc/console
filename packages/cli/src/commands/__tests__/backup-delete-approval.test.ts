@@ -28,9 +28,18 @@ const state = vi.hoisted(() => ({
   backups: 3,
   ended: [] as unknown[],
   endRefusal: null as object | null,
+  /** The server-info of the account server; null when it cannot be read. */
+  info: { asksPasskeyForBackupDeletes: true } as object | null,
+  infoOf: [] as string[],
 }));
 const fetchMock = vi.hoisted(() => vi.fn());
-vi.mock('../../services/account/account-client.js', () => ({ accountServerFetch: fetchMock }));
+vi.mock('../../services/account/account-client.js', () => ({
+  accountServerFetch: fetchMock,
+  fetchServerInfo: (url: string) => {
+    state.infoOf.push(url);
+    return state.info ? Promise.resolve(state.info) : Promise.reject(new Error('unreachable'));
+  },
+}));
 vi.mock('../../services/account/subscription-auth.js', async (original) => ({
   ...(await original<object>()),
   getSubscriptionTokenState: () => ({
@@ -173,6 +182,8 @@ beforeEach(() => {
     backups: 3,
     ended: [],
     endRefusal: null,
+    info: { asksPasskeyForBackupDeletes: true },
+    infoOf: [],
   });
   state.answers = [
     () => Promise.resolve({ status: 'pending' }),
@@ -413,17 +424,42 @@ describe('the question of rdc itself', () => {
     policy.setPersonAtTerminal(restoreTerminal);
   });
 
-  it.each([
+  const DELETES = [
     'backup purge',
     'backup snapshots delete',
     'backup retention set',
     'backup retention clear',
     'backup immutability set',
-  ])('is left out for %s, also in a script, since the account asks', async (pathKey) => {
-    await expect(enforce(pathKey)).resolves.toBeNull();
+  ];
+  it.each(DELETES)(
+    'is left out for %s, also in a script, since the account asks',
+    async (pathKey) => {
+      await expect(enforce(pathKey)).resolves.toBeNull();
+      expect(state.infoOf).toEqual(['https://a']);
+    }
+  );
+
+  describe.each([
+    ['says nothing of it, as an older one', { apiVersion: 1 }],
+    ['says that it does not ask', { asksPasskeyForBackupDeletes: false }],
+    ['cannot be read', null],
+  ])('where the server %s', (_n, info) => {
+    beforeEach(() => {
+      state.info = info;
+    });
+    it.each(DELETES)('stays for %s', async (pathKey) => {
+      await expect(enforce(pathKey)).rejects.toThrow('asks for a passkey');
+    });
+    it('stays also where the session cannot be opened', async () => {
+      const unjudged = { unjudged: true, error: new Error('no session'), adapter: null };
+      const run = { params: {}, positionals: {} };
+      const refused = policy.enforceTap(unjudged as never, getCommand('backup purge'), run);
+      await expect(refused).rejects.toMatchObject({ details: ['APPROVAL_TAP_UNAVAILABLE'] });
+    });
   });
 
-  it('stays for a delete that the account does not ask about', async () => {
+  it('stays for a delete that the account does not ask about, whatever the server says', async () => {
     await expect(enforce('repo delete')).rejects.toThrow('asks for a passkey');
+    expect(state.infoOf).toEqual([]);
   });
 });

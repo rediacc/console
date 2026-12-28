@@ -454,6 +454,13 @@ async function refuseOwedTap(
   );
 }
 
+/** Whether the account server asks for this command itself, bound to the request it gets (services/account/delete-approval.ts). */
+async function isAskedByAccount(entry: ContractCommand): Promise<boolean> {
+  if (!ACCOUNT_ASKS_PASSKEY.has(entry.pathKey)) return false;
+  const { accountAsksForDeletes } = await import('../services/account/delete-approval.js');
+  return accountAsksForDeletes();
+}
+
 /**
  * Turn a `needs_tap` verdict into the tap: raise, print the approve URL and match code, poll, and keep the
  * checked receipt for the run. A decline, an expiry or a receipt for another command throws before the action
@@ -465,11 +472,11 @@ export async function enforceTap(
   entry: ContractCommand | undefined,
   run: GatedRun
 ): Promise<TapReceipt | null> {
-  // The account server asks for these itself, bound to the request it gets (services/account/delete-approval.ts).
-  if (entry && ACCOUNT_ASKS_PASSKEY.has(entry.pathKey)) return null;
-  if (isUnjudged(judgement)) return refuseOwedTap(judgement, entry, run);
-  if (!judgement?.tap || !entry) return null;
-  if (tapVerdict(entry, run, true).verdict === 'allow') return null;
+  if (!entry || tapVerdict(entry, run, true).verdict === 'allow') return null;
+  if (isUnjudged(judgement)) {
+    return (await isAskedByAccount(entry)) ? null : refuseOwedTap(judgement, entry, run);
+  }
+  if (!judgement?.tap || (await isAskedByAccount(entry))) return null;
   // A script has nobody to answer: it is told at once, and not after the ten minutes that a request stands open.
   if (!personAtTerminal()) {
     throw new CliExitError(

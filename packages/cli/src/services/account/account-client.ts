@@ -108,6 +108,8 @@ export interface ServerInfo {
   warnCliVersion: string | null;
   environment: string;
   updateChannel?: string;
+  /** The server takes a delete of backups only with a passkey receipt. Absent on a customer's own server and on an older one. */
+  asksPasskeyForBackupDeletes?: boolean;
 }
 
 export async function fetchServerInfo(serverUrl: string): Promise<ServerInfo> {

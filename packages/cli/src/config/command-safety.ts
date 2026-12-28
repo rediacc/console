@@ -26,8 +26,9 @@ export interface CommandPreview {
 }
 
 /**
- * Commands for which the account server itself asks for the passkey, for exactly the request it got. rdc asks no question of its
- * own for them, so that a person taps once, and a script waits for that person where it would be refused otherwise.
+ * Commands for which the account server itself asks for the passkey, for exactly the request it got. Where its server-info says
+ * that it does, rdc asks no question of its own for them, so that a person taps once, and a script waits for that person where it
+ * would be refused otherwise. A customer's own server does not ask, and rdc keeps its question there.
  */
 export const ACCOUNT_ASKS_PASSKEY: ReadonlySet<string> = new Set([
   'backup immutability set',

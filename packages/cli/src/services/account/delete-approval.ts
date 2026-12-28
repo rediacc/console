@@ -26,7 +26,9 @@ import {
   type AccountFetchError,
   type AccountFetchOptions,
   accountServerFetch,
+  fetchServerInfo,
 } from './account-client.js';
+import { getSubscriptionTokenState } from './subscription-auth.js';
 
 type Seam = Pick<TapDeps, 'write' | 'qr' | 'sleep' | 'now'>;
 
@@ -41,6 +43,20 @@ export function setDeleteApprovalSeam(next: Seam): Seam {
   const previous = seam;
   seam = next;
   return previous;
+}
+
+/**
+ * Whether the account server asks for the passkey before a delete of backups, so that rdc leaves its own question out. One that
+ * does not say so counts as one that does not ask, and so does one that cannot be read: rather asked twice than not at all.
+ */
+export async function accountAsksForDeletes(): Promise<boolean> {
+  const account = getSubscriptionTokenState();
+  if (account.kind !== 'ready') return false;
+  try {
+    return (await fetchServerInfo(account.serverUrl)).asksPasskeyForBackupDeletes === true;
+  } catch {
+    return false;
+  }
 }
 
 /** The step the server wants approved, or undefined for any other error and for a step that is no delete of backups. */
