@@ -1,9 +1,9 @@
-import { Turnstile } from '@marsidev/react-turnstile';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EXTERNAL_LINKS } from '../../config/links';
 import { captchaMessage, useCaptchaGuard } from '../../hooks/useCaptchaGuard';
 import { useTranslation } from '../../i18n/react';
 import type { Language } from '../../i18n/types';
+import RobotWidget from '../RobotWidget';
 import {
   ADVANCED_SLIDERS,
   type CompanySize,
@@ -325,7 +325,7 @@ const SPRoiCalculator: React.FC<Props> = ({ lang, content }) => {
                     </button>
                   </form>
                   {captchaEnabled && (
-                    <Turnstile
+                    <RobotWidget
                       siteKey={turnstileSiteKey}
                       options={{ action: 'newsletter_lead_magnet' }}
                       key={captcha.nonce}

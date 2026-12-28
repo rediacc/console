@@ -1,4 +1,4 @@
-import { Turnstile, type TurnstileInstance } from '@marsidev/react-turnstile';
+import type { TurnstileInstance } from '@marsidev/react-turnstile';
 import React, { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { type CaptchaGuard, captchaMessage, useCaptchaGuard } from '../hooks/useCaptchaGuard';
 // Route-scoped translations: this island hydrates on ONE page, so its strings ride this component's chunk instead of the catalog every route downloads.
@@ -6,6 +6,7 @@ import { useRouteTranslation } from '../i18n/react-route';
 import type { Language } from '../i18n/types';
 import { COUNTRIES } from '../utils/countries';
 import { countryName } from '../utils/country-name';
+import RobotWidget from './RobotWidget';
 import '../styles/partner-form.css';
 
 /**
@@ -444,7 +445,7 @@ const PartnerApplicationForm: React.FC<{ lang: Language }> = ({ lang }) => {
       )}
 
       {captchaEnabled && (
-        <Turnstile
+        <RobotWidget
           ref={turnstileRef}
           siteKey={turnstileSiteKey}
           options={{ action: 'partner_apply' }}

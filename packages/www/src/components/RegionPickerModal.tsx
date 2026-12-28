@@ -1,4 +1,3 @@
-import { Turnstile } from '@marsidev/react-turnstile';
 import { portalPageOf } from '@rediacc/shared/config/portal-page';
 import { withChoice } from '@rediacc/shared/locale/visitor-place';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
@@ -58,6 +57,8 @@ export {
   regionForCountry,
   regionForTimeZone,
 } from './region-picker/geo';
+
+import RobotWidget from './RobotWidget';
 
 /** Captured utm_* params from the behavioral tracker, if it has any. */
 function capturedUtm(): Record<string, string> {
@@ -201,7 +202,7 @@ const LookupForm: React.FC<LookupFormProps> = ({ t, lang, targetPath, onBack }) 
         </p>
       )}
       {captchaEnabled && (
-        <Turnstile
+        <RobotWidget
           key={captcha.nonce}
           siteKey={turnstileSiteKey}
           options={{ action: 'enterprise_lookup' }}

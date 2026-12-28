@@ -1,10 +1,10 @@
-import { Turnstile } from '@marsidev/react-turnstile';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { captchaMessage, useCaptchaGuard } from '../hooks/useCaptchaGuard';
 import { useTranslation } from '../i18n/react';
 import type { Language } from '../i18n/types';
 import { sendContact } from '../utils/contact-submit';
 import Overlay from './Overlay';
+import RobotWidget from './RobotWidget';
 
 declare global {
   interface Window {
@@ -252,7 +252,7 @@ const ContactModal: React.FC<ContactModalProps> = ({ lang }) => {
           )}
 
           {captchaEnabled && (
-            <Turnstile
+            <RobotWidget
               key={captcha.nonce}
               siteKey={turnstileSiteKey}
               options={{ action: 'contact_submit' }}

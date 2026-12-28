@@ -2,8 +2,10 @@
  * The offer form of the calculator (PricingCalculator.astro) at work: the check against robots, the request for a quote and
  * its answer. Most visitors never open the form, so this file is fetched when somebody reaches for its button.
  */
+
 import { dateTag } from '@rediacc/shared/i18n/types';
 import { OFFER_CONSENT } from '@rediacc/shared/legal/offer-consent';
+import { loadRobotCheck } from '@rediacc/shared/security/robot-check-script';
 import type { ListCurrency } from '@rediacc/shared/subscription/price-lists';
 import { pricedOnRequest, type QuoteReason } from './quote-reasons';
 import { refusalHref, refusalMessage, replyMessage } from './quote-request';
@@ -47,7 +49,12 @@ const isOffer = (reply: Partial<Offered> | null): reply is Offered =>
 
 type QuoteLabels = Parameters<typeof refusalMessage>[1] &
   Record<
-    'quoteCaptcha' | 'quoteWorking' | 'quoteNumber' | 'quoteNumberQuoted' | 'quoteSeeCountry',
+    | 'quoteCaptcha'
+    | 'quoteCaptchaUnavailable'
+    | 'quoteWorking'
+    | 'quoteNumber'
+    | 'quoteNumberQuoted'
+    | 'quoteSeeCountry',
     string
   > & {
     next: Parameters<typeof replyMessage>[1];
@@ -108,10 +115,7 @@ export function quoteForm({
   function loadCaptcha(): void {
     if (!captchaKey || captchaAsked) return;
     captchaAsked = true;
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    script.async = true;
-    script.onload = () => {
+    const show = () => {
       const widget = turnstile();
       if (!widget) return;
       widgetId = widget.render(captchaEl, {
@@ -124,11 +128,10 @@ export function quoteForm({
         'error-callback': dropToken,
       });
     };
-    script.onerror = () => {
+    loadRobotCheck(() => {
       captchaAsked = false;
-      script.remove();
-    };
-    document.head.appendChild(script);
+      statusEl.textContent = labels.quoteCaptchaUnavailable;
+    }, show);
   }
 
   // The partner share needs a company (the server refuses the share without one).
@@ -202,8 +205,9 @@ export function quoteForm({
   form.addEventListener('submit', async () => {
     if (!form.reportValidity()) return;
     if (captchaKey && !captchaToken) {
-      loadCaptcha();
+      // First the request, then the loader: one that cannot load says so in its place.
       statusEl.textContent = labels.quoteCaptcha;
+      loadCaptcha();
       return;
     }
     statusEl.textContent = labels.quoteWorking;

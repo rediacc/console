@@ -299,6 +299,7 @@ const labels = {
   quoteTextChanged: t(`${ns}.quote.textChanged`),
   quoteSeeCountry: t('pages.pricing.notSold.button'),
   quoteCaptcha: t(`${ns}.quote.captcha`),
+  quoteCaptchaUnavailable: t('captchaUnavailable'),
   next: {
     partner: t(`${ns}.offer.done.nextPartner`),
     rediacc: t(`${ns}.offer.done.nextRediacc`),
@@ -579,6 +580,7 @@ const captchaKey = ciMode ? '' : siteKey;
     quoteYearlyOnly: string;
     quoteTextChanged: string;
     quoteCaptcha: string;
+    quoteCaptchaUnavailable: string;
     next: { partner: string; rediacc: string; none: string };
   }
   interface Price {
