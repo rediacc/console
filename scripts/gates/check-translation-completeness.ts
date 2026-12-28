@@ -414,6 +414,8 @@ const ALLOWED_IDENTICAL_BY_KEY: Readonly<Record<string, ReadonlySet<string>>> = 
   'pages.blog.words.scenario': new Set(['Scenario']),
   'pages.blog.words.selfHosted': new Set(['Self-hosted']),
   'pages.blog.words.tutorial': new Set(['Tutorial']),
+  // An id behind the letters ID, which are the word itself in most languages.
+  'action.facts.appId': new Set(['ID {{id}}']),
 };
 
 const ALLOWED_IDENTICAL_BY_LOCALE: Readonly<Record<string, ReadonlySet<string>>> = {
@@ -452,6 +454,8 @@ const ALLOWED_IDENTICAL_BY_LOCALE: Readonly<Record<string, ReadonlySet<string>>>
     'Tallinn',
     'Berlin',
     'BIC (optional)',
+    // The word of the German help pages for backups, with the same plural.
+    'Backups',
     'Bonus',
     // The usual German label of a button that opens more about one row.
     'Details',
@@ -464,8 +468,9 @@ const ALLOWED_IDENTICAL_BY_LOCALE: Readonly<Record<string, ReadonlySet<string>>>
   // "Agent" and "partner" are Estonian words.
   et: new Set(['Tallinn', 'Agent', 'Partner', '{{count}} partner', 'Number']),
   tr: new Set(['Tallinn', 'Berlin', 'Bonus']),
+  // "Backups" is the word of the Portuguese help pages.
   // "Freelancer" is the usual Portuguese word beside "trabalhador independente".
-  pt: new Set(['Tallinn', 'Freelancer', 'Freelancers', 'Total']),
+  pt: new Set(['Tallinn', 'Backups', 'Freelancer', 'Freelancers', 'Total']),
   // 'Account' is the established Italian UI word (the settings dialog's Account tab, 2026-11-30); Italian portal
   // copy already says "account" in running text.
   it: new Set([
