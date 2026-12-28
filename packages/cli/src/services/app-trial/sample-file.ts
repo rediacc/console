@@ -20,7 +20,7 @@ import {
   commandsIn,
   composeTexts,
   isObject,
-  isShort,
+  isReadable,
   type Json,
   wordsOf,
   yamlOf,
@@ -49,12 +49,16 @@ export interface SampleAnswers {
   secretNames: string[];
   /** The version of the image that the file is for, when it names one. */
   version?: string;
+  /** The image as the file names it, without version. */
+  image: string;
   /** Names of images beside the app that it does not get. */
   otherPrograms: string[];
+  /** Folders of the machine and storage of others that it wants to share. */
+  hostFolders: string[];
 }
 
 export type SampleReading =
-  /** `partly`: understood whole, and the app does not get all of it, so it may not work without that. */
+  /** `partly`: the app does not get all of it, or it is a page: prose has no form that could be understood whole. */
   | {
       state: 'read' | 'partly';
       answers: SampleAnswers;
@@ -70,7 +74,7 @@ export type SampleReading =
 
 /** The settings of the maker's example, `NAME=value` a line. */
 export function settingsOf(text: string): Record<string, string> {
-  if (!isShort(text)) return {};
+  if (!isReadable(text)) return {};
   const lines = text.matchAll(/^[ \t]*(?:export[ \t]+)?([A-Za-z_]\w*)=(.*)$/gm);
   const bare = (value: string) =>
     /^(?:"(.*)"|'(.*)')$/
@@ -80,6 +84,7 @@ export function settingsOf(text: string): Record<string, string> {
   return Object.fromEntries([...lines].map(([, name, value]) => [name, bare(value.trim())]));
 }
 
+const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 const VARIABLE = /\$\$|\$([A-Za-z_]\w*)|\$\{([A-Za-z_]\w*)(?:(:?[-?+])([^{}]*))?\}/g;
 /** Stands for `$$` until every variable is filled, so that nothing takes the sign for the start of a name. */
 const DOLLAR = '\u0000';
@@ -131,11 +136,17 @@ class Settings {
     return '';
   }
 
+  /** Every name that a program sets, one of an odd form too. */
+  namesOf({ environment }: Json): string[] {
+    if (isObject(environment)) return Object.keys(environment);
+    return listOf(environment).map((line) => settingOf(line)?.[0] ?? '');
+  }
+
   /** The settings of a program with plain names; `- NAME` alone hands the value of the file beside it on. */
   environment({ environment, env_file }: Json): Record<string, string> {
     const pairs = isObject(environment)
       ? Object.entries(environment)
-      : (Array.isArray(environment) ? environment : []).map((line): [string, unknown] => {
+      : listOf(environment).map((line): [string, unknown] => {
           const [name, value] = settingOf(line) ?? [''];
           return [name, value ?? this.known[name]];
         });
@@ -207,7 +218,6 @@ function kindOf(image: string): Database | 'redis' | undefined {
 }
 
 const isKept = (value: string | undefined): value is string => value !== undefined;
-const listOf = (value: unknown): unknown[] => (Array.isArray(value) ? value : []);
 
 /** A name whose last word means a secret, and that is no switch such as `ALLOW_EMPTY_PASSWORD`. */
 const SECRET = new Set('pass password passwd passphrase secret token key'.split(' '));
@@ -224,7 +234,7 @@ function isSecret([name, value]: [string, string]): boolean {
 }
 
 /** What stands beside the app: databases and helpers of a known kind, which our own code sets up from images of ours. */
-function besideOf(others: readonly Service[], { fill, notes }: Place) {
+function besideOf(others: readonly Service[], { fill }: Place) {
   const databases: [string, Json, Database][] = [];
   const helpers: string[] = [];
   const programs: string[] = [];
@@ -235,7 +245,6 @@ function besideOf(others: readonly Service[], { fill, notes }: Place) {
     else if (kind) databases.push([name, service, kind]);
     else programs.push(plainImage(image));
   }
-  if (programs.length > 0) notes.leaveOut('other_program');
   return { databases, helpers, programs };
 }
 
@@ -259,7 +268,7 @@ function answersOf(
   const answered = { ...names, ...(names ? addressName(environment, names, beside) : {}) };
   const isAnswered = (name: string) =>
     secretNames.includes(name) || Object.values(answered).includes(name);
-  if (!Object.keys(environment).every(isAnswered)) notes.leaveOut('settings');
+  if (!settings.namesOf(app).every(isAnswered)) notes.leaveOut('settings');
   const version = parseImageRef(settings.fill(app.image) ?? '')?.tag;
   const folders = listOf(app.volumes).map((volume) => keptBy(volume, place).folder);
   const ports = listOf(app.ports).map((port) => portOf(settings.fill(port) ?? ''));
@@ -271,22 +280,22 @@ function answersOf(
     ...(names ? { names: answered } : {}),
     secretNames,
     ...(version ? { version } : {}),
+    image: plainImage(settings.fill(app.image) ?? '').replace(/^docker\.io\//, ''),
     otherPrograms: [...new Set(programs)],
+    hostFolders: notes.hostFolders,
   };
 }
 
 /** The programs of one compose file, or undefined when it is none that is understood; its other fields go to the notes. */
 function servicesOf(text: string | undefined, place: Place): Service[] | undefined {
-  const file = text === undefined ? undefined : yamlOf(text);
-  if (!file || !isObject(file.services)) {
+  const { services, ...top } = (text === undefined ? undefined : yamlOf(text)) ?? {};
+  understand(top, TOP, place);
+  if (!isObject(services)) {
     place.notes.unclear('text');
     return undefined;
   }
-  const { services, ...top } = file;
-  const own = Object.entries(top).filter(([field]) => !field.startsWith('x-'));
-  understand(Object.fromEntries(own), TOP, place);
   // A program without fields has no image, and that is told as what is not understood.
-  return Object.entries(services as Json).map(([name, service]) => [
+  return Object.entries(services).map(([name, service]) => [
     name,
     isObject(service) ? service : {},
   ]);
@@ -318,7 +327,7 @@ function partsOf(text: string, isPage: boolean, images: readonly ImageRef[], pla
     const ref = parseImageRef(place.fill(service.image) ?? '');
     return ref !== undefined && images.some((image) => isSameImage(ref, image));
   };
-  const files = composeTexts(text, isPage).map((one) => servicesOf(one, place));
+  const files = (isPage ? composeTexts(text) : [text]).map((one) => servicesOf(one, place));
   const commands = commandsIn(text).map(({ rest }) => commandService(rest, place.notes));
   const parts = [
     ...files.map((services) => ({ isFile: true, services })),
@@ -329,8 +338,16 @@ function partsOf(text: string, isPage: boolean, images: readonly ImageRef[], pla
   );
 }
 
+const isLess = ({ otherPrograms, hostFolders }: SampleAnswers): boolean =>
+  otherPrograms.length > 0 || hostFolders.length > 0;
+
 /** What all parts together say: the first one about the app answers, and what any of them wants is told. */
-function together(parts: readonly Part[], settings: Settings, place: Place): SampleReading {
+function together(
+  parts: readonly Part[],
+  isPage: boolean,
+  settings: Settings,
+  place: Place
+): SampleReading {
   const { notes } = place;
   const about = parts.filter(({ apps }) => apps.length > 0);
   if (about.some(({ apps }) => apps.length > 1)) notes.unclear('several_programs');
@@ -338,7 +355,6 @@ function together(parts: readonly Part[], settings: Settings, place: Place): Sam
   if (parts.length === 0) return { state: 'none' };
   const [first] = about;
   if (!first) return { state: 'other_image' };
-  settings.missing.clear();
   const [answers] = about.map(({ apps: [app], services }) =>
     answersOf(
       app[1],
@@ -350,7 +366,7 @@ function together(parts: readonly Part[], settings: Settings, place: Place): Sam
   const { leftOut } = notes;
   const { database, helpers, ...ofCommand } = answers;
   return {
-    state: leftOut.length > 0 ? 'partly' : 'read',
+    state: isPage || leftOut.length > 0 || isLess(answers) ? 'partly' : 'read',
     answers: first.isFile ? answers : ofCommand,
     needsSettings: [...settings.missing].filter(isSettingName),
     leftOut,
@@ -358,7 +374,7 @@ function together(parts: readonly Part[], settings: Settings, place: Place): Sam
 }
 
 /** Whether a file is a compose file itself, and no page that shows one. */
-const isPageName = (file: string): boolean => !/\.ya?ml$/i.test(file);
+export const isPageName = (file: string): boolean => !/\.ya?ml$/i.test(file);
 
 export interface SampleOf {
   image: ImageRef;
@@ -376,15 +392,22 @@ export function readSample(
   text: string,
   { image, also, file, settings: beside = '' }: SampleOf
 ): SampleReading {
-  if (!isShort(text)) return { state: 'unclear', why: ['text'] };
+  if (!isReadable(text) || !isReadable(beside)) return { state: 'unclear', why: ['text'] };
+  const isPage = isPageName(file);
   const settings = new Settings(settingsOf(beside));
   const notes = new Notes();
-  const appName = image.repository.split('/').at(-1) ?? '';
-  const place = { appName, fill: settings.fill, notes };
-  const images = also ? [image, also] : [image];
-  const parts = partsOf(text, isPageName(file), images, place);
-  for (const [, service] of parts.flatMap(({ services }) => services)) {
-    understand('image' in service ? service : { ...service, image: '' }, SERVICE, place);
-  }
-  return together(parts, settings, place);
+  const place = { fill: settings.fill, notes };
+  const parts = partsOf(text, isPage, also ? [image, also] : [image], place);
+  const appName = image.repository.split('/').at(-1);
+  const judge = (part: Part, isApp: boolean) => {
+    const own = part.isFile ? place : { ...place, commandOf: appName };
+    for (const service of part.services.filter((one) => part.apps.includes(one) === isApp)) {
+      understand('image' in service[1] ? service[1] : { ...service[1], image: '' }, SERVICE, own);
+    }
+  };
+  for (const part of parts) judge(part, false);
+  // What has no value counts for the app alone.
+  settings.missing.clear();
+  for (const part of parts) judge(part, true);
+  return together(parts, isPage, settings, place);
 }

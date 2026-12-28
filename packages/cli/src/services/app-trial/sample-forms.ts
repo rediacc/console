@@ -37,15 +37,23 @@ const byName = (one: string, other: string): number => one.localeCompare(other, 
 export class Notes {
   private readonly out = new Set<SampleLeftOut>();
   private readonly not = new Set<SampleUnclear>();
+  private readonly shared = new Set<string>();
 
   leaveOut(what: SampleLeftOut): void {
     this.out.add(what);
+  }
+  /** A folder of the machine, or storage of another app, by its plain name. */
+  shareFolder(name: string): void {
+    this.shared.add(name);
   }
   unclear(what: SampleUnclear): void {
     this.not.add(what);
   }
   get leftOut(): SampleLeftOut[] {
     return [...this.out].sort(byName);
+  }
+  get hostFolders(): string[] {
+    return [...this.shared].sort(byName);
   }
   get why(): SampleUnclear[] {
     return [...this.not].sort(byName);

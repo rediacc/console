@@ -3,12 +3,12 @@
  * reader takes out goes on; the texts end here, and no model ever sees one.
  */
 import { parseImageRef } from '@rediacc/shared/app-lookup';
-import type { AppSummaryFacts } from '@rediacc/shared/app-summary';
+import type { AppSummaryFacts, SampleUnclear } from '@rediacc/shared/app-summary';
 import { z } from 'zod';
 import { accountServerFetch } from '../account/account-client.js';
 import { type ExecutorPrincipal, withExecutorPrincipal } from '../account/executor-principal.js';
 import type { FoundApp } from './lookup-client.js';
-import { readSample, type SampleReading } from './sample-file.js';
+import { isPageName, readSample, type SampleOf, type SampleReading } from './sample-file.js';
 
 const ROUTE = '/account/api/v1/app-lookup/sample';
 const MAX_TEXT = 32 * 1024;
@@ -24,7 +24,8 @@ const answerSchema = z.discriminatedUnion('status', [
       .array(
         z.object({
           file: z.string().regex(/^(?!.*\.\.)[\w./-]{1,120}$/),
-          text: textSchema,
+          /** Absent for a file that the server could not read or that is too long. */
+          text: textSchema.optional(),
           settings: textSchema.optional(),
         })
       )
@@ -56,9 +57,35 @@ function isForAnother(named: string | undefined, installed: string | undefined):
   return own !== file && !own.startsWith(`${file}.`);
 }
 
+/** A file that compose joins to another one by itself: neither of the two alone is what runs. */
+const isJoined = (file: string): boolean => /override/i.test(file.split('/').at(-1) ?? '');
+
+/** One file as it is judged; one without a text cannot be. */
+function readingOf(
+  { file, text, settings }: FoundSample['files'][number],
+  images: Pick<SampleOf, 'image' | 'also'>
+): SampleReading {
+  if (isJoined(file)) return { state: 'unclear', why: ['other_file'] };
+  if (text === undefined) return { state: 'unclear', why: ['text'] };
+  return readSample(text, { ...images, file, settings });
+}
+
+const whyOf = (readings: readonly SampleReading[]): SampleUnclear[] =>
+  [
+    ...new Set(readings.flatMap((reading) => (reading.state === 'unclear' ? reading.why : []))),
+  ].sort((one, other) => one.localeCompare(other, 'en'));
+
+/** What the files say when none of them answers. */
+function withoutAnswer(readings: readonly SampleReading[]): MakersSample {
+  const why = whyOf(readings);
+  if (why.length > 0) return { sample: { state: 'unclear', why } };
+  const isOther = readings.some(({ state }) => state === 'other_image');
+  return isOther ? { sample: { state: 'other_image' } } : NONE;
+}
+
 /**
- * The first file that starts any program decides. When it is not understood, or starts another image, no file behind it may
- * stand in for it: a kinder one would hide what the first one wants.
+ * All files are judged. What any of them wants, or what of it is not understood, is told, whatever a kinder one says. Then
+ * only a compose file that is understood whole still answers, since a page never is.
  */
 export function sampleFrom(
   { files, ...from }: FoundSample,
@@ -66,27 +93,30 @@ export function sampleFrom(
 ): MakersSample {
   const image = parseImageRef(name);
   if (!image) return NONE;
-  const also = otherPlace ? parseImageRef(otherPlace) : undefined;
-  for (const { file, text, settings } of files) {
-    const reading = readSample(text, { image, also, file, settings });
-    if (reading.state === 'none') continue;
-    if (!('answers' in reading)) return { sample: reading };
-    return { sample: readFrom(from, file, reading, installed), reading };
+  const images = { image, also: otherPlace ? parseImageRef(otherPlace) : undefined };
+  const readings = files.map((one) => readingOf(one, images));
+  const why = whyOf(readings);
+  for (const [at, reading] of readings.entries()) {
+    const { file } = files[at];
+    if (!('answers' in reading) || (why.length > 0 && isPageName(file))) continue;
+    const sample = readFrom(from, file, reading, { name, installed });
+    return { sample: { ...sample, ...(why.length > 0 ? { alsoUnclear: why } : {}) }, reading };
   }
-  return NONE;
+  return withoutAnswer(readings);
 }
 
-/** Where a file that answers comes from, with the version that it names itself. */
+/** Where a file that answers comes from, with the version and the name that it uses itself. */
 function readFrom(
   { repository, commit, isOtherVersion }: Omit<FoundSample, 'files'>,
   file: string,
-  { answers: { version } }: UsefulReading,
-  installed: string | undefined
-): AppSummaryFacts['sample'] {
+  { answers: { version, image } }: UsefulReading,
+  { name, installed }: { name: string; installed?: string }
+): Extract<AppSummaryFacts['sample'], { state: 'read' }> {
   return {
     ...{ state: 'read', repository, file, commit },
     isOtherVersion: isOtherVersion || isForAnother(version, installed),
     ...(version ? { version } : {}),
+    ...(image === name ? {} : { namesOther: image }),
   };
 }
 

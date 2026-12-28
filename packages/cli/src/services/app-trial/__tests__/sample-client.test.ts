@@ -26,35 +26,65 @@ beforeEach(() => {
 });
 
 describe('of several files', () => {
-  it('the first one about this image answers, and the summary names it with its state', () => {
-    const { sample, reading } = read(
-      '# no file',
-      'a: 1',
-      compose(),
-      compose('    privileged: true')
-    );
+  it('the first compose file about this image answers, and the summary names it with its state', () => {
+    const other = 'services: { x: { image: maker/other } }';
+    const { sample, reading } = read(other, compose());
     expect(sample).toEqual({
-      ...{ state: 'read', repository: 'maker/notes', file: 'deploy/2.yml' },
+      ...{ state: 'read', repository: 'maker/notes', file: 'deploy/1.yml' },
       ...{ commit: 'c'.repeat(40), isOtherVersion: false, version: '2.1.0' },
     });
     expect(reading?.answers.data).toEqual(['/data']);
   });
 
-  it('a file that wants the machine ends it, whatever a kinder one behind it says', () => {
-    const { sample, reading } = read(compose('    privileged: true'), compose());
-    expect(sample).toEqual({ state: 'unclear', why: ['privileged'] });
-    expect(reading).toBeUndefined();
+  it('what one of them wants is told, before or behind a kinder one', () => {
+    for (const texts of [
+      [compose(), compose('    privileged: true')],
+      [compose('    privileged: true'), compose()],
+    ]) {
+      const { sample, reading } = read(...texts);
+      expect(sample).toMatchObject({ state: 'read', alsoUnclear: ['privileged'] });
+      expect(reading?.answers.data).toEqual(['/data']);
+    }
+  });
+
+  const RUN = 'docker run -v notes:/data ghcr.io/maker/notes';
+  const files = (...all: [file: string, text?: string][]) =>
+    sampleFrom({ ...FROM, files: all.map(([file, text]) => ({ file, text })) }, APP);
+
+  it('a page answers alone, and never beside something that is not understood', () => {
+    expect(files(['README.md', RUN]).reading?.state).toBe('partly');
+    const bad = files(['compose.yml', compose('    pid: host')], ['README.md', RUN]);
+    expect(bad).toEqual({ sample: { state: 'unclear', why: ['privileged'] } });
+    const behind = files(
+      ['compose.yml', compose()],
+      ['README.md', `${RUN}\ndocker run --privileged x`]
+    );
+    expect(behind.sample).toMatchObject({ file: 'compose.yml', alsoUnclear: ['privileged'] });
+  });
+
+  it('one that could not be read, or that compose joins by itself, is told', () => {
+    expect(files(['compose.yml'], ['README.md', RUN])).toEqual({
+      sample: { state: 'unclear', why: ['text'] },
+    });
+    const joined = files(['compose.yml', compose()], ['docker-compose.override.yml', compose()]);
+    expect(joined.sample).toMatchObject({ alsoUnclear: ['other_file'] });
   });
 
   it.each([
-    ['none', ['# Notes']],
+    ['none', [['README.md', '# Notes']]],
     ['none', []],
-    ['other_image', ['# Notes', 'services: { x: { image: maker/other } }', compose()]],
-    ['unclear', [`${compose()}\n---\n${compose()}`, compose()]],
-    ['unclear', [`${compose()}  two: { image: ghcr.io/maker/notes }`, compose()]],
-    ['unclear', ['services: { n: { image: "ghcr.io/maker/notes:${TAG}" } }', compose()]],
-  ])('one that does not help ends it too, and no file behind it stands in: %s', (state, texts) => {
-    const { sample, reading } = read(...texts);
+    [
+      'other_image',
+      [
+        ['a.yml', 'services: { x: { image: maker/other } }'],
+        ['README.md', '#'],
+      ],
+    ],
+    ['unclear', [['a.yml', `${compose()}\n---\n${compose()}`]]],
+    ['unclear', [['a.yml', `${compose()}  two: { image: ghcr.io/maker/notes }`]]],
+    ['unclear', [['a.yml', 'services: { n: { image: "ghcr.io/maker/notes:${TAG}" } }']]],
+  ] as [string, [string, string][]][])('none that answers says why: %s', (state, all) => {
+    const { sample, reading } = files(...all);
     expect(sample.state).toBe(state);
     expect(reading).toBeUndefined();
   });
@@ -74,7 +104,9 @@ describe('of several files', () => {
   it('a file that names the same app in the other registry counts', () => {
     const files = [{ file: 'compose.yml', text: 'services: { n: { image: hubmaker/notes } }' }];
     const app = { ...APP, otherPlace: 'hubmaker/notes' };
-    expect(sampleFrom({ ...FROM, files }, app).sample.state).toBe('read');
+    expect(sampleFrom({ ...FROM, files }, app).sample).toMatchObject({
+      ...{ state: 'read', namesOther: 'hubmaker/notes' },
+    });
     expect(sampleFrom({ ...FROM, files }, APP).sample.state).toBe('other_image');
   });
 });
@@ -120,7 +152,7 @@ describe('the question to the account server', () => {
 it('gives the summary a sample in the very form that it takes', () => {
   const facts = {
     app: 'Notes',
-    image: { name: APP.image, digest: DIGEST, origin: { link: 'same_owner' } },
+    image: { name: APP.image, digest: DIGEST, origin: { why: 'no_source' } },
     ...{ isSearchComplete: true, hasMoreProjects: false, today: '2026-12-28', testedAt: null },
     ...{
       leftOut: [],
@@ -129,12 +161,18 @@ it('gives the summary a sample in the very form that it takes', () => {
       machine: 'm',
       machineId: 'f'.repeat(64),
       otherPrograms: [],
+      hostFolders: [],
       repository: 'notes',
     },
     ...{ audience: 'nobody', memoryGb: 1, diskGb: 1, keptFolders: [], helpers: [] },
     ...{ otherPorts: [], licence: 'none', hasOpenSetupPage: false },
   };
-  for (const { sample } of [read(compose()), read(compose('    pid: host')), read()]) {
+  for (const { sample } of [
+    read(compose()),
+    read(compose('    pid: host')),
+    read(compose(), 'a: 1'),
+    read(),
+  ]) {
     expect(factsOf({ ...facts, sample }).sample).toEqual(sample);
   }
 });

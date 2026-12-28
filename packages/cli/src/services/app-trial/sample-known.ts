@@ -3,15 +3,15 @@
  * does not stand here, or has another form, is not understood, and then the whole file answers nothing. So a new way to
  * write something dangerous needs no rule of its own. Whoever adds a field says with it what the person has to be told.
  */
-import type { SampleUnclear } from '@rediacc/shared/app-summary';
+import type { SampleLeftOut, SampleUnclear } from '@rediacc/shared/app-summary';
 import { holdsData, type Notes, pathOf, portOf, scalarOf } from './sample-forms.js';
 import { isObject, type Json } from './sample-text.js';
 
 /** Fills the variables of a value; undefined for a value that is no single text. */
 export type Fill = (value: unknown) => string | undefined;
 export interface Place {
-  /** The last name of the image that was looked up. */
-  appName: string;
+  /** Set for a command: its volumes belong to the whole machine, and those of a file to the file alone. */
+  commandOf?: string;
   fill: Fill;
   notes: Notes;
 }
@@ -78,18 +78,11 @@ const user: Known = (value, place) => {
 };
 
 const CLOCK = /^\/etc\/(?:localtime|timezone)$/;
-/** A folder beside the maker's file, and the places that stand in a sample for a folder of the person. */
+/** A folder beside the maker's file, and a folder below the places that stand in a sample for a folder of the person. */
 const OWN_PLACE =
-  /^(?:\.\/?|\.(?:\/[A-Za-z0-9_][\w.-]*)+\/?|\/(?:path|your|srv|opt|mnt|docker|share|volume\d?|[\w-]*data)(?:\/[A-Za-z0-9_][\w.-]*)*\/?)$/;
-/** `~/.notes` for the app `notes`; every other folder of a home is a stranger's. */
-const isOwnHome = (source: string, appName: string): boolean =>
-  [`~/${appName}`, `~/.${appName}`].some(
-    (home) =>
-      source === home ||
-      (source.startsWith(`${home}/`) && OWN_PLACE.test(source.replace(home, '.')))
-  );
+  /^(?=.{1,100}$)(?:\.\/?|\.(?:\/[A-Za-z0-9_][\w.-]*)+\/?|\/(?:path|your|srv|opt|mnt|docker|share|volume\d?|[\w-]*data)(?:\/[A-Za-z0-9_][\w.-]+)+\/?|\/[\w-]*data\/?)$/;
 const MODES = new Set(['', 'rw', 'ro', 'z', 'Z']);
-const SOCKET = /(?:docker|containerd|podman)\S*\.sock/;
+const SOCKET = /\.sock(?:\W|$)/;
 
 interface Mount {
   source: string;
@@ -127,24 +120,23 @@ interface Kept {
   unclear?: SampleUnclear;
 }
 
-/** A name of a volume, a new one without a name, or a folder that stands for one of the person. */
+/** A name of a volume, or a new one without a name. */
 const isOwnVolume = (source: string): boolean => source === '' || NAME.test(source);
-const isOwnFolder = (source: string, appName: string): boolean =>
-  OWN_PLACE.test(source) || isOwnHome(source, appName);
 
-function judgeMount(mount: Mount, { appName, notes }: Place): Kept {
+function judgeMount(mount: Mount, { notes, commandOf }: Place): Kept {
   const { source, isReadOnly } = mount;
   if (CLOCK.test(source) && isReadOnly) {
     notes.leaveOut('host_time');
     return {};
   }
-  if (isOwnVolume(source) || isOwnFolder(source, appName)) return keptFolder(mount, notes);
-  return { unclear: SOCKET.test(source) ? 'docker_socket' : 'host_folder' };
+  if (!isOwnVolume(source) && !OWN_PLACE.test(source)) return { unclear: 'host_folder' };
+  const isOthers = commandOf !== undefined && !source.toLowerCase().includes(commandOf);
+  if (!isOwnVolume(source) || isReadOnly || (isOthers && source !== '')) notes.shareFolder(source);
+  return keptFolder(mount, notes);
 }
 
 /** The app gets a folder of its own there, and what lies there on the machine it does not get. */
-function keptFolder({ source, target, isReadOnly }: Mount, notes: Notes): Kept {
-  if (!isOwnVolume(source) || isReadOnly) notes.leaveOut('host_folder');
+function keptFolder({ target, isReadOnly }: Mount, notes: Notes): Kept {
   const isData = holdsData(target);
   if (!isData) notes.leaveOut('system_folder');
   return isData && !isReadOnly ? { folder: target } : {};
@@ -155,8 +147,8 @@ export function keptBy(value: unknown, place: Place): Kept {
     ? longMount(value, place.fill)
     : shortMount(place.fill(value) ?? '');
   const target = mount && pathOf(mount.target);
-  if (mount && target) return judgeMount({ ...mount, target }, place);
-  return { unclear: SOCKET.test(JSON.stringify(value)) ? 'docker_socket' : 'volume' };
+  if (SOCKET.test(`${JSON.stringify(value)} ${mount?.source}`)) return { unclear: 'docker_socket' };
+  return mount && target ? judgeMount({ ...mount, target }, place) : { unclear: 'volume' };
 }
 
 const volume: Known = (value, place) => {
@@ -188,6 +180,15 @@ const environment = anyOf(
 const IMAGE =
   /^(?=.{1,300}$)[a-z0-9][a-z0-9.-]*(?::\d{1,5}(?=\/))?(?:\/[a-z0-9][a-z0-9._-]*)*(?::\w[\w.-]{0,127})?(?:@sha256:[a-f0-9]{64})?$/;
 
+/** Understood, not given to the app, and told: `form` with a word of its own. */
+const told =
+  (what: SampleLeftOut, form: Known): Known =>
+  (value, place) => {
+    place.notes.leaveOut(what);
+    return form(value, place);
+  };
+const resources = (form: RegExp): Known => told('resources', like(form));
+
 /** The same field at a program of the file and at a command, so that both follow one rule. */
 export const SERVICE: Fields = {
   image: like(IMAGE),
@@ -198,7 +199,7 @@ export const SERVICE: Fields = {
   expose: listOf(like(/^\d{1,5}(?:\/(?:tcp|udp))?$/)),
   volumes: listOf(volume),
   environment,
-  env_file: anyOf(like(FILE_BESIDE), listOf(like(FILE_BESIDE))),
+  env_file: told('settings', anyOf(like(FILE_BESIDE), listOf(like(FILE_BESIDE)))),
   depends_on: anyOf(
     listOf(like(NAME)),
     namesWith(
@@ -222,7 +223,7 @@ export const SERVICE: Fields = {
     listOf(like(NAME)),
     namesWith(NAME, anyOf(isNothing, groupOf({ aliases: listOf(like(NAME)) })))
   ),
-  labels: anyOf(listOf(like(TEXT)), namesWith(/^[\w./-]{1,200}$/, like(TEXT))),
+  labels: told('labels', anyOf(listOf(like(TEXT)), namesWith(/^[\w./-]{1,200}$/, like(TEXT)))),
   logging: groupOf({
     driver: like(/^(?:json-file|local)$/),
     options: namesWith(NAME, like(TEXT)),
@@ -232,8 +233,12 @@ export const SERVICE: Fields = {
   tmpfs: anyOf(like(/^\/[\w./-]{1,100}$/), listOf(like(/^\/[\w./-]{1,100}$/))),
   privileged: (value) => value === false,
   ...{ init: isYesNo, tty: isYesNo, stdin_open: isYesNo, read_only: isYesNo },
-  ...{ mem_limit: like(SIZE), mem_reservation: like(SIZE), shm_size: like(SIZE) },
-  ...{ cpus: like(NUMBER), stop_grace_period: like(TIME), stop_signal: like(/^SIG[A-Z]{2,8}$/) },
+  ...{ mem_limit: resources(SIZE), mem_reservation: resources(SIZE), shm_size: resources(SIZE) },
+  ...{
+    cpus: resources(NUMBER),
+    stop_grace_period: like(TIME),
+    stop_signal: like(/^SIG[A-Z]{2,8}$/),
+  },
   platform: like(/^linux\/[a-z0-9]{1,10}(?:\/v\d)?$/),
   pull_policy: like(/^(?:always|missing|if_not_present|never)$/),
 };
@@ -244,16 +249,10 @@ const OWN_NETWORK = /^(?!(?:host|none)$)[A-Za-z0-9][\w.-]{0,99}$/;
 export const TOP: Fields = {
   name: like(NAME),
   version: like(/^[\d.]{1,10}$/),
-  volumes: namesWith(
-    NAME,
-    anyOf(isNothing, groupOf({ name: like(NAME), driver: like(/^local$/) }))
-  ),
+  volumes: namesWith(NAME, anyOf(isNothing, groupOf({ driver: like(/^local$/) }))),
   networks: namesWith(
     OWN_NETWORK,
-    anyOf(
-      isNothing,
-      groupOf({ name: like(OWN_NETWORK), driver: like(/^bridge$/), internal: isYesNo })
-    )
+    anyOf(isNothing, groupOf({ driver: like(/^bridge$/), internal: isYesNo }))
   ),
 };
 

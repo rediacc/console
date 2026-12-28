@@ -49,7 +49,7 @@ describe('a compose file that is understood whole', () => {
   it('answers what to keep, which ports, what runs beside it and which setting is which', () => {
     expect(read(COMPOSE, 'DB_USER=u1\nDB_PASS=p1')).toEqual({
       state: 'partly',
-      leftOut: ['host_folder'],
+      leftOut: [],
       needsSettings: [],
       answers: {
         database: ['postgresql'],
@@ -65,7 +65,9 @@ describe('a compose file that is understood whole', () => {
         },
         secretNames: ['DATABASE_PASSWORD'],
         version: '1.2',
+        image: 'maker/notes',
         otherPrograms: [],
+        hostFolders: ['./config'],
       },
     });
   });
@@ -84,18 +86,26 @@ describe('a compose file that is understood whole', () => {
     ['a command', '    command: ["serve", "--port", "80"]', 'command'],
     ['another user', '    user: "1000:1000"', 'user'],
     ['the clock', '    volumes: ["/etc/localtime:/etc/localtime:ro"]', 'host_time'],
-    ['a folder of the machine', '    volumes: ["/path/to/data:/data"]', 'host_folder'],
-    [
-      'a folder of its own name',
-      '    volumes: ["~/.notes/db:/data", "/vw-data/:/more"]',
-      'host_folder',
-    ],
     ['a folder of the system', '    volumes: ["d:/etc"]', 'system_folder'],
     ['settings', '    environment: { DISABLE_LOGIN: "true" }', 'settings'],
-    ['another program', '    init: true\n  x: { image: quay.io/other/tool }', 'other_program'],
+    ['a file of settings that nobody saw', '    env_file: prod/secret.env', 'settings'],
+    ['a setting with dots', '    environment: { xpack.security.enabled: "false" }', 'settings'],
+    ['labels', '    labels: { ofelia.job.command: "rm -rf /" }', 'labels'],
+    ['more memory', '    mem_limit: 64g', 'resources'],
   ])('tells what the app does not get: %s', (_what, more, word?: string) => {
     const leftOut = word ? [word] : [];
     expect(read(notes(more))).toMatchObject({ state: word ? 'partly' : 'read', leftOut });
+  });
+
+  it('names the folders of the machine that the app does not get', () => {
+    const shared = '"./config:/c", "/path/to/data:/data", "/vw-data/:/more", "own:/x:ro"';
+    expect(read(notes(`    volumes: [${shared}, "own:/y", "/z"]`))).toMatchObject({
+      state: 'partly',
+      answers: {
+        data: ['/c', '/data', '/more', '/y', '/z'],
+        hostFolders: ['./config', '/path/to/data', '/vw-data/', 'own'],
+      },
+    });
   });
 
   it('names the programs that the app does not get', () => {
@@ -142,23 +152,27 @@ describe('a page', () => {
     for (const kind of ['yaml', 'yml', 'YAML', '', 'text', 'compose']) {
       for (const mark of ['```', '~~~', '````']) {
         expect(page(`# Notes\n${fence(HARMLESS, kind, mark)}\nDone.`)).toMatchObject({
-          state: 'read',
+          state: 'partly',
           answers: { data: ['/data'] },
         });
       }
     }
     const inList = fence(HARMLESS).replaceAll(/^/gm, '   ');
-    expect(page(`1. Write this:\n${inList}`).state).toBe('read');
+    expect(page(`1. Write this:\n${inList}`).state).toBe('partly');
   });
 
   it('answers by a command, which says nothing of a database', () => {
     for (const before of ['', '$ ', '# ', 'sudo ', '1. ', '- sudo ', 'Use `']) {
       const text = `${before}${RUN}${before.endsWith('`') ? '` now.' : ''}`;
       expect(page(text)).toEqual({
-        state: 'read',
+        // A page is never understood whole.
+        state: 'partly',
         leftOut: [],
         needsSettings: [],
-        answers: { data: ['/data'], ports: ['80/tcp'], secretNames: [], otherPrograms: [] },
+        answers: {
+          ...{ data: ['/data'], ports: ['80/tcp'], secretNames: [], image: 'maker/notes' },
+          ...{ otherPrograms: [], hostFolders: [] },
+        },
       });
     }
   });
@@ -173,10 +187,15 @@ describe('a page', () => {
     for (const end of ['\n', '\r\n']) {
       expect(page(lines.join(end))).toMatchObject({
         state: 'partly',
-        leftOut: ['command', 'host_folder'],
-        answers: { data: ['/data'], version: '1.2' },
+        leftOut: ['command'],
+        answers: { data: ['/data'], version: '1.2', hostFolders: ['./data'] },
       });
     }
+  });
+
+  it('names storage that belongs to another app of the machine', () => {
+    const text = 'docker run -v portainer_data:/data -v notes-db:/db maker/notes';
+    expect(page(text)).toMatchObject({ answers: { hostFolders: ['portainer_data'] } });
   });
 
   it('starts nothing when it only speaks of it', () => {
@@ -236,8 +255,14 @@ const ASKS: [why: string, more: string, top?: string][] = [
   ['host_folder', '    volumes: ["/:/host"]'],
   ['host_folder', '    volumes: ["//etc:/x"]'],
   ['host_folder', '    volumes: ["~/.ssh:/keys"]'],
-  ['host_folder', '    volumes: ["~/.notes/../.ssh:/keys"]'],
-  ['host_folder', '    volumes: ["~/.notes-x:/keys"]'],
+  ['host_folder', '    volumes: ["~/.notes:/keys"]'],
+  ...['/mnt', '/mnt/c', '/opt', '/srv', '/docker', '/volume1'].map((whole): [string, string] => [
+    'host_folder',
+    `    volumes: ["${whole}:/x"]`,
+  ]),
+  ['docker_socket', '    volumes: ["/mnt/wsl/shared-docker/docker.sock:/s"]'],
+  ['docker_socket', '    volumes: ["/data/docker.sock:/s"]'],
+  ['volume', '    volumes: ["d:/data"]', 'volumes: { d: { name: portainer_data } }'],
   ['host_folder', '    volumes: ["~:/keys"]'],
   ['host_folder', '    volumes: ["$HOME/.aws:/keys"]'],
   ['host_folder', '    volumes: ["./../../etc:/x"]'],
@@ -325,20 +350,50 @@ describe('what is not on the list', () => {
   it('is a block of a file that shows only a part', () => {
     expect(page(`${RUN}\n${fence('privileged: true')}`)).toEqual({
       state: 'unclear',
-      why: ['text'],
+      why: ['privileged', 'text'],
     });
   });
 
-  it('merged fields are judged where they land', () => {
+  it('is a piece at the top for other parts to use', () => {
     const base = 'x-base: &base { privileged: true }\n';
-    expect(read(`${base}services: { n: { <<: *base, image: maker/notes } }`)).toEqual({
-      state: 'unclear',
-      why: ['privileged'],
-    });
-    expect(
-      read('x-base: &base { init: true }\nservices: { n: { <<: *base, image: maker/notes } }').state
-    ).toBe('read');
+    const reading = read(`${base}services: { n: { <<: *base, image: maker/notes } }`);
+    expect(reading).toEqual({ state: 'unclear', why: ['privileged', 'unknown_setting'] });
+    expect(read(`x-a: 1\n${HARMLESS}`)).toEqual({ state: 'unclear', why: ['unknown_setting'] });
   });
+
+  it.each([
+    [
+      'escaped',
+      '{"\\x73ervices": {"n": {"image": "maker/notes", "privileged": true}}}',
+      'privileged',
+    ],
+    [
+      'with a question mark',
+      '? services # c\n: { n: { image: maker/notes, pid: host } }',
+      'privileged',
+    ],
+    ['named in another file', 'include: [privileged.yml]', 'other_file'],
+    [
+      'without that word, as in old files',
+      'notes: { image: maker/notes, privileged: true }',
+      'text',
+    ],
+    ['not there', '# nothing', 'text'],
+  ])('is a compose file whose services are %s', (_what, text, why) => {
+    const reading = read(text);
+    expect(reading.state).toBe('unclear');
+    expect('why' in reading && reading.why).toContain(why);
+  });
+
+  it.each(['\u2028', '\u2029', '\u0085', '\u0000', '\u000b', '\u202e', '\u200b', '\ufeff'])(
+    'is a sign that two readers of a file see differently: %j',
+    (sign) => {
+      const hidden = notes(`    init: true # x${sign}    privileged: true`);
+      expect(read(hidden)).toEqual({ state: 'unclear', why: ['text'] });
+      expect(page(`${sign}${RUN}`)).toEqual({ state: 'unclear', why: ['text'] });
+      expect(read(HARMLESS, `A=${sign}b`)).toEqual({ state: 'unclear', why: ['text'] });
+    }
+  );
 });
 
 describe('a command that is not understood', () => {

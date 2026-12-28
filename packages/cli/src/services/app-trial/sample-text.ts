@@ -14,8 +14,13 @@ export const isObject = (value: unknown): value is Json =>
 const MAX_TEXT = 32 * 1024;
 const MAX_LINES = 1000;
 const MAX_ALIASES = 50;
-export const isShort = (text: string): boolean =>
-  text.length <= MAX_TEXT && text.split('\n', MAX_LINES + 1).length <= MAX_LINES;
+/** Signs that end a line for one reader of a file and not for another, and every other one that nobody sees. */
+const UNSEEN = /(?![\t\n\r])[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
+/** A text of a common length, in which all readers see the same lines. */
+export const isReadable = (text: string): boolean =>
+  !UNSEEN.test(text) &&
+  text.length <= MAX_TEXT &&
+  text.split('\n', MAX_LINES + 1).length <= MAX_LINES;
 
 /** Line ends of one kind, and a command over several lines as one. */
 export const linesOf = (text: string): string[] =>
@@ -55,10 +60,9 @@ function blocksOf(lines: readonly string[]): { blocks: Block[]; around: string[]
 const withoutIndent = (line: string, indent: string): string =>
   line.startsWith(indent) ? line.slice(indent.length) : line;
 
-/** A compose file as text, or undefined where services are named in a place that no compose file has. */
-export function composeTexts(text: string, isPage: boolean): (string | undefined)[] {
+/** The compose files of a page as text, and undefined where services are named in a place that no compose file has. */
+export function composeTexts(text: string): (string | undefined)[] {
   const lines = text.replaceAll(/\r\n?/g, '\n').split('\n');
-  if (!isPage) return SERVICES.test(text) ? [lines.join('\n')] : [];
   const { blocks, around } = blocksOf(lines);
   const found = blocks
     .map((block) => ({ kind: block.kind, body: block.lines.join('\n') }))
