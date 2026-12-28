@@ -546,7 +546,11 @@ export function chatTools(host: ChatToolHost): ToolSet {
           });
         const result = await (reads.has(entry.name)
           ? run()
-          : changes.run(run, options.abortSignal));
+          : changes.run(
+              { step: options.messages, pathKey: entry.command },
+              run,
+              options.abortSignal
+            ));
         const record = host.runLog ? runRecordOf(entry.command, result, redactor) : undefined;
         if (record) {
           host.runLog?.record(toolRequestId(host.conversationId, options.toolCallId), record);
