@@ -1724,7 +1724,7 @@ def _peer_live(start):
         return None
     # THE TRANSCRIPT SOURCE NEEDS ITS DIRECTORY (2026-12-07): with no `projects_dir` session_liveness skips a peer's transcript, so a running peer whose worklist artifacts were older than LIVE_MIN read `idle` and its 8 writer reports blocked another session's stop.
     projects = C.projects_dirs(C.project_root(start))
-    return lambda owner: S.session_liveness(worklist, owner, projects)[0] == "live"
+    return lambda owner: S.session_reads_its_reports(worklist, owner, projects)
 
 
 def _hook_path():

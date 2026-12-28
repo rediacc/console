@@ -9028,9 +9028,7 @@ def _stop_big_pieces(ns):
             agent_branch or wl_report.NO_BRANCH,
             session_id,
             # With its projects directories, or a running peer whose worklist artifacts are older than LIVE_MIN reads `idle` off a skipped transcript and its reports block this stop (2026-12-07, wl_report._peer_live).
-            peer_live=lambda owner: (
-                S.session_liveness(worklist, owner, _report_projects)[0] == "live"
-            ),
+            peer_live=lambda owner: S.session_reads_its_reports(worklist, owner, _report_projects),
         )
         # AUTO-READ WHAT THE LEAD ALREADY RECEIVED (agent/plans/PLAN-stop-hook-continuity.md P1.5): a completed task notification with a non-empty result in this session's own transcript is the report delivered, so demanding `--read` for it was restating a fact the hook holds. [SILENT] reports are never auto-read.
         if _unread:

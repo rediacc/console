@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import datetime
 import json
+import os
+import pathlib
 
 import pytest
 
@@ -143,3 +145,50 @@ def test_pl5_a_session_in_a_lease_is_seen_alive(tmp_path, folder, expected):
     worklist = tmp_path / "worklist.md"
     verdict, why = store.session_liveness(worklist, "7bd53fb0", [str(tmp_path / "-repo")])
     assert (verdict == "live") == (expected == "live"), why
+
+
+def _session_row(tmp_path, **over):
+    """The harness row of a session whose process is this test's own."""
+    start = (
+        pathlib.Path("/proc/self/stat").read_text(encoding="utf-8").rpartition(")")[2].split()[19]
+    )
+    row = {
+        "sessionId": PEER + "-1111-2222-3333-444455556666",
+        "pid": os.getpid(),
+        "procStart": start,
+    }
+    (tmp_path / "1.json").write_text(json.dumps(row | over), encoding="utf-8")
+    return wlfix.import_wl("wl_store").session_process_runs(PEER, tmp_path)
+
+
+def test_sp1_a_quiet_session_whose_process_runs_is_there(tmp_path):
+    """2026-12-28: 75 reports of a session that had written nothing for 40 min blocked another session's stop."""
+    assert _session_row(tmp_path) is True
+
+
+@pytest.mark.parametrize(
+    "over",
+    [{"procStart": "1"}, {"pid": 2**22 + 7}, {"sessionId": "ffffffff-1"}, {"pid": None}],
+    ids=["reused-pid", "ended", "another-session", "broken-row"],
+)
+def test_sp2_control_any_other_row_says_nothing(tmp_path, over):
+    assert _session_row(tmp_path, **over) is False
+
+
+def test_sp3_control_no_directory_and_no_json_say_nothing(tmp_path):
+    runs = wlfix.import_wl("wl_store").session_process_runs
+    assert runs(PEER, tmp_path / "absent") is False
+    (tmp_path / "x.json").write_text("{", encoding="utf-8")
+    assert runs(PEER, tmp_path) is False
+
+
+def test_sp4_the_report_scope_asks_for_the_process_too(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setenv("WORKLIST_PROJECTS_DIR", str(tmp_path / "none"))
+    sessions = tmp_path / "sessions"
+    sessions.mkdir()
+    monkeypatch.setenv("WORKLIST_SESSIONS_DIR", str(sessions))
+    live = wlfix.import_wl("wl_report")._peer_live(str(tmp_path))
+    assert live(PEER) is False
+    _session_row(sessions)
+    assert live(PEER) is True

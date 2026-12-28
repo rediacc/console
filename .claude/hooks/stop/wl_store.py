@@ -2096,6 +2096,37 @@ def default_projects_dir(root=None):
     return C.projects_dirs(root if root is not None else C.project_root(C.project_start()))
 
 
+def session_process_runs(prefix, sessions=None):
+    """Whether the harness process of a session still runs, from its own row `<sessions>/<pid>.json` (`sessionId`, `pid`, `procStart`).
+
+    A session that waits for its peers or its operator writes nothing for longer than LIVE_MIN, yet it is there and reads its own reports (2026-12-28: 75 reports of a session quiet for 40 min blocked another session's stop). The start time guards against a reused pid. A row that cannot be read says nothing."""
+    p = str(prefix or "")[:8]
+    if len(p) < 8:
+        return False
+    where = pathlib.Path(
+        sessions or os.environ.get("WORKLIST_SESSIONS_DIR") or "~/.claude/sessions"
+    )
+    for path in where.expanduser().glob("*.json"):
+        try:
+            row = json.loads(path.read_text(encoding="utf-8"))
+            if not str(row.get("sessionId") or "").startswith(p):
+                continue
+            stat = pathlib.Path("/proc/%d/stat" % int(row["pid"])).read_text(encoding="utf-8")
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+        # Field 22, counted behind the command name, which may hold spaces and brackets.
+        if stat.rpartition(")")[2].split()[19] == str(row.get("procStart")):
+            return True
+    return False
+
+
+def session_reads_its_reports(worklist, prefix, projects_dir):
+    """Whether a session is there to read the reports of its own agents: it wrote lately, or its process runs."""
+    return session_liveness(worklist, prefix, projects_dir)[0] == "live" or session_process_runs(
+        prefix
+    )
+
+
 def session_liveness(worklist, prefix, projects_dir, events=None):
     """(verdict, evidence). Evidence names the artifact and its age, never a bare verdict: a refusal a reader cannot check is a refusal they will route around.
 
