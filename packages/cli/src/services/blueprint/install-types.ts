@@ -93,8 +93,8 @@ export interface HoldAnswer {
   reason?: string;
   /** Said by `certificate` when the certificate is there and a browser may still warn. */
   certificate?: 'unknown_authority';
-  /** The name leads to another machine, so no visitor comes here yet. */
-  leads_elsewhere?: boolean;
+  /** The names that lead to another machine, so no visitor comes here by them yet. */
+  leads_elsewhere?: string[];
   /** The day on which the certificate ends, said only when it is near. */
   certificate_ends?: string;
 }

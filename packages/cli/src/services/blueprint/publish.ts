@@ -148,7 +148,7 @@ async function publishHeld(
     public: true,
     ...(host ? { address: `https://${host}` } : {}),
     ...(ordered?.certificate ? { browserMayWarn: true as const } : {}),
-    ...(ordered?.leads_elsewhere ? { leadsElsewhere: true as const } : {}),
+    ...(ordered?.leads_elsewhere?.length ? { leadsElsewhere: true as const } : {}),
     ...(ordered?.certificate_ends ? { certificateEnds: ordered.certificate_ends } : {}),
   };
 }

@@ -14,6 +14,7 @@ vi.mock('@rediacc/shared/blueprint', () => import('../../../../../shared/src/blu
 
 import { type CatalogueEntry, readPackages } from '../catalogue.js';
 import { installBlueprint } from '../install.js';
+import { holdAnswer } from '../install-live.js';
 import type {
   BlueprintEngine,
   HoldAnswer,
@@ -619,9 +620,9 @@ describe('publish', () => {
 
   it('passes the two warnings of a certificate on, and opens the app', async () => {
     const ends = '2027-01-02T00:00:00Z';
-    certificateAnswers(() =>
-      Promise.resolve({ held: true, leads_elsewhere: true, certificate_ends: ends })
-    );
+    // As the engine prints it: the names are a list, and the time is in UTC.
+    const printed = { held: true, leads_elsewhere: ['app.example.com'], certificate_ends: ends };
+    certificateAnswers(() => Promise.resolve(holdAnswer.parse(printed)));
     await expect(publish()).resolves.toMatchObject({
       public: true,
       leadsElsewhere: true,

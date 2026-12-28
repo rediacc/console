@@ -365,11 +365,12 @@ function quiet(loud: InstallMachine): InstallMachine {
   return Object.fromEntries(entries) as InstallMachine;
 }
 
-const holdAnswer = z.object({
+/** The answer of `repository_route_hold`, by the names and shapes of the engine (cmd/renet/repository_route_hold.go). */
+export const holdAnswer = z.object({
   held: z.boolean(),
   reason: z.string().optional(),
   certificate: z.literal('unknown_authority').optional().catch(undefined),
-  leads_elsewhere: z.boolean().optional().catch(undefined),
+  leads_elsewhere: z.array(z.string()).optional().catch(undefined),
   certificate_ends: z.iso.datetime().optional().catch(undefined),
 });
 /** The functions that the machine has to know. */
