@@ -1126,6 +1126,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/shared/src/cli-contract/load.ts',
       'packages/shared/src/cli-contract/mask.ts',
       'packages/shared/src/cli-contract/ndjson.ts',
+      'packages/shared/src/cli-contract/result-columns.ts',
       'packages/shared/src/cli-contract/validation.ts',
       'packages/shared/src/cli-contract/wire-run.ts',
       'packages/shared/src/cli-contract/wire.ts',

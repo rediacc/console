@@ -189,13 +189,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 0.6,
   },
   'check:ci-account-raw-keys': {
-    tracedAt: '2026-12-27T21:41Z',
-    tree: 'e6afc23e3b0ce9c6e03638c6b7cb599752cc0afd',
+    tracedAt: '2026-12-28T15:01Z',
+    tree: '0492e81126cb551c03ff788fb88d1a0b3a9ed28a',
     verdict: 'paths',
-    reads: 332,
+    reads: 335,
     listed: 16,
     coveragePct: 1.8,
-    seconds: 101.6,
+    seconds: 52.1,
   },
   'check:ci-account-scope-audit': {
     tracedAt: '2026-12-28T05:39Z',
