@@ -83,6 +83,15 @@ export function withOptions(
   return { ...base, optionLevels };
 }
 
+/** `--to` of a fork: all data of the app goes to another machine. */
+export const LEAVES_MACHINE: OptionLevel = {
+  options: ['to'],
+  class: 'R',
+  severity: 'caution',
+  permitKind: CLICK,
+  reason: 'Puts all data of the app, stored passwords included, on another machine.',
+};
+
 /** `--provision` of a transfer: the target machine is made at a cloud provider first. */
 export const PROVISIONS: OptionLevel = {
   options: ['provision'],

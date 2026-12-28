@@ -8,6 +8,7 @@ import {
   CLICK_ON_GRAND,
   DESTRUCTIVE,
   FREE,
+  LEAVES_MACHINE,
   PROVISIONS,
   PUSH,
   type ReversibilityRow,
@@ -181,10 +182,13 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
     FREE,
     "List a repository's recorded network flows. Reads only."
   ),
-  'repo fork': row(
-    'R source-only tool',
-    FREE,
-    'Near-instant fork of a repository (new GUID, own network and domain). Writes something new; the named repo is unchanged.'
+  'repo fork': withOptions(
+    row(
+      'R source-only tool',
+      FREE,
+      'Near-instant fork of a repository (new GUID, own network and domain). Writes something new; the named repo is unchanged.'
+    ),
+    LEAVES_MACHINE
   ),
   'repo freeze': row(
     'R target handoff',

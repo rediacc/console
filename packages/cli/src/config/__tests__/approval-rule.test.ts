@@ -149,6 +149,12 @@ describe('the operator said', () => {
     expect(tierOf('repo push', 'fork')).toBe('none');
   });
 
+  it('a fork for another machine takes a click, and one that stays takes nothing', () => {
+    expect(tierOf('repo fork', 'grand', { to: 'm2' })).toBe('click');
+    expect(tierOf('repo fork', 'fork', { to: 'm2' })).toBe('click');
+    expect(tierOf('repo fork', 'grand')).toBe('none');
+  });
+
   it('every key change that a terminal asks the passkey for takes it everywhere', () => {
     const keys = commands.filter((command) =>
       gateReasons(command, { params: {}, positionals: {} }).includes('key-change')
