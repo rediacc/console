@@ -29,7 +29,6 @@ it('leaves out what the makers use to build and test, and names of no plain form
   const aside = [
     'docker-compose.dev.yml',
     'compose-test.yaml',
-    'compose.override.yml',
     'tests/compose.yml',
     '.github/compose.yml',
   ];
@@ -54,4 +53,11 @@ it('puts the example of the settings beside a compose file of the same folder al
 it('takes at most four, also of very many', () => {
   const many = Array.from({ length: 5000 }, (_, at) => `docker/compose.a${at}.yml`);
   expect(names(many)).toHaveLength(MAX_SAMPLE_FILES);
+});
+
+it('takes the file that compose joins to another one by itself', () => {
+  expect(names(['docker-compose.override.yml', 'docker-compose.yml'])).toEqual([
+    'docker-compose.yml',
+    'docker-compose.override.yml',
+  ]);
 });

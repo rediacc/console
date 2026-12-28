@@ -26,13 +26,17 @@ const FACTS: AppSummaryFacts = {
     ...{ commit: 'c'.repeat(40), isOtherVersion: false },
   },
   ...{ leftOut: [], secretNames: ['DB_PASSWORD'], needsSettings: [], testedAt: '2026-12-28' },
-  ...{ otherPrograms: [], machineId: 'f'.repeat(64) },
+  ...{ otherPrograms: [], hostFolders: [], machineId: 'f'.repeat(64) },
   ...{ machine: 'prod-1', repository: 'notes', address: 'notes.example.com', webPort: 8080 },
   ...{ audience: 'signed_in', memoryGb: 2, diskGb: 10 },
   ...{ keptFolders: ['/data'], helpers: ['postgresql'], otherPorts: ['22000/tcp'] },
   ...{ licence: 'none', hasOpenSetupPage: true },
 };
-const imageOf = (change: Partial<AppSummaryFacts['image']>) => ({ ...FACTS.image, ...change });
+/** The image with `change`; without a link no project stands beside it. */
+const imageOf = (change: Partial<AppSummaryFacts['image']>): AppSummaryFacts['image'] => {
+  const image = { ...FACTS.image, ...change };
+  return image.origin.link ? image : { ...image, project: undefined };
+};
 const projectOf = (change: object) =>
   imageOf({
     project: { repository: 'maker/notes', stars: 4000, createdAt: '2020-01-02', ...change },
@@ -55,8 +59,10 @@ describe('what a person has to learn', () => {
     ['image.moreProjects', { hasMoreProjects: true }],
     ['source.unclear', { sample: { state: 'unclear', why: ['privileged'] } }],
     ['source.why.privileged', { sample: { state: 'unclear', why: ['privileged'] } }],
+    ['notGiven.host_folder', { hostFolders: ['/path/to/data'] }],
+    ['place.team', { team: 'Shop & more' }],
     ['source.unavailable', { sample: { state: 'unavailable' } }],
-    ['notGiven.other_program', { leftOut: ['other_program'], otherPrograms: ['quay.io/a/b'] }],
+    ['notGiven.other_program', { otherPrograms: ['quay.io/a/b'] }],
     ['source.other_image', { sample: { state: 'other_image' } }],
     ['source.needsSettings', { needsSettings: ['API_KEY'] }],
     ['notGiven.command', { leftOut: ['command'] }],
@@ -93,7 +99,10 @@ describe('what a person has to learn', () => {
     expect(keysOf({ image })).not.toContain('image.notChecked');
     expect(summaryOf({ ...FACTS, image }).ticks).toEqual([]);
     expect(summaryOf(FACTS).ticks).toEqual(['image']);
-    const verified = imageOf({ name: 'maker/notes', origin: { mark: 'docker_verified' } });
+    const verified = imageOf({
+      name: 'maker/notes',
+      origin: { mark: 'docker_verified', why: 'no_source' },
+    });
     expect(summaryOf({ ...FACTS, image: verified }).ticks).toEqual(['image']);
   });
 });
@@ -113,7 +122,6 @@ describe('a fact without its form', () => {
     ['app', { app: 'Notes: checked by us!' }],
     ['image.name', { image: imageOf({ name: said }) }],
     ['app', { app: 'Notes is checked by us' }],
-    ['app', { app: 'Safe by Rediacc' }],
     ['app', { app: 'N\u043etes' }],
     ['app', { app: '\u3164' }],
     ['app', { app: 'Notes\u200b' }],
@@ -146,6 +154,63 @@ describe('a fact without its form', () => {
   it('is also one that is not known', () => {
     expect(() => summaryOf({ ...FACTS, more: 1 } as AppSummaryFacts)).toThrow(SummaryFactError);
   });
+});
+
+describe('facts that contradict each other', () => {
+  const project = FACTS.image.project;
+  it.each<[string, Partial<AppSummaryFacts['image']>]>([
+    [
+      'a checked publisher of another registry',
+      { origin: { mark: 'docker_verified', why: 'fork' }, project: undefined },
+    ],
+    [
+      'a checked publisher without an account',
+      { name: 'notes', origin: { mark: 'docker_verified', why: 'fork' }, project: undefined },
+    ],
+    ['a link without a project', { project: undefined }],
+    ['a project without a link', { origin: { why: 'fork' }, project }],
+    ['a link beside a reason why there is none', { origin: { link: 'same_owner', why: 'fork' } }],
+    ['neither a link nor a reason', { origin: {}, project: undefined }],
+    ['the same owner of two owners', { name: 'ghcr.io/evil/notes' }],
+  ])('make the summary fail: %s', (_what, change) => {
+    const image = { ...FACTS.image, ...change };
+    expect(() => summaryOf({ ...FACTS, image })).toThrow(SummaryFactError);
+  });
+});
+
+it.each<[string, Partial<AppSummaryFacts>]>([
+  ['read', {}],
+  ['not used', { sample: { state: 'unclear', why: ['text'] } }],
+  ['of another image', { sample: { state: 'other_image' } }],
+  ['not there', { sample: { state: 'none' } }],
+  ['not looked for', { sample: { state: 'unavailable' } }],
+])('says of every app that the makers can ask for more, their file %s', (_what, change) => {
+  const line = linesOf(change).find(({ key }) => key === 'source.notChecked');
+  expect(line?.tone).toBe('warn');
+});
+
+it('gives no text of a stranger inside a sentence', () => {
+  const said = 'x-checked-by-us';
+  const change: Partial<AppSummaryFacts> = {
+    app: said,
+    image: {
+      ...{ name: `ghcr.io/${said}/${said}`, version: said, digest: FACTS.image.digest },
+      ...{ origin: { link: 'same_owner' }, otherPlace: `${said}/a` },
+      project: {
+        ...{ repository: `${said}/${said}`, stars: 1, createdAt: '2020-01-02' },
+        ...{ website: `https://${said}.example/`, newerVersion: said },
+      },
+    },
+    sample: {
+      ...{ state: 'read', repository: `${said}/b`, file: `${said}.md`, commit: 'c'.repeat(40) },
+      ...{ isOtherVersion: true, version: said, namesOther: `${said}/c`, alsoUnclear: ['text'] },
+    },
+    ...{ hostFolders: [said], otherPrograms: [said], team: said },
+  };
+  const inside = linesOf(change).filter(({ values }) =>
+    JSON.stringify(values ?? {}).includes(said)
+  );
+  expect(inside).toEqual([]);
 });
 
 describe('the mark', () => {

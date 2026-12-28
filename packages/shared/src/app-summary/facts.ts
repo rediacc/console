@@ -3,7 +3,7 @@
  * it would speak in our voice: what does not fit makes the whole summary fail and is never repaired.
  */
 import { z } from 'zod';
-import { parseImageRef } from '../app-lookup/index.js';
+import { accountOf, parseImageRef } from '../app-lookup/index.js';
 
 const plain = (pattern: RegExp) => z.string().regex(pattern);
 const names = (pattern: RegExp) =>
@@ -25,11 +25,11 @@ const slug = plain(/^[a-z0-9][a-z0-9._-]{0,62}$/i);
 
 /** What a maker's file wanted, was understood, and is not given to the app. */
 export const SAMPLE_LEFT_OUT = [
-  ...(['command', 'host_folder', 'host_time', 'other_program'] as const),
-  ...(['settings', 'system_folder', 'user'] as const),
+  ...(['command', 'host_time', 'labels', 'resources', 'settings'] as const),
+  ...(['system_folder', 'user'] as const),
 ] as const;
 export type SampleLeftOut = (typeof SAMPLE_LEFT_OUT)[number];
-/** Why a maker's file was not used: what in it is not understood, or is more than any app gets. */
+/** What of a maker's file is not understood, or is more than any app gets. Its absence says nothing: no reader finds all. */
 export const SAMPLE_UNCLEAR = [
   ...(['command_line', 'device', 'docker_socket', 'extra_rights', 'host_folder'] as const),
   ...(['host_network', 'image_name', 'network', 'other_file', 'port', 'privileged'] as const),
@@ -44,9 +44,9 @@ const wordsOf = <T extends string>(words: readonly [T, ...T[]]) =>
     .max(words.length)
     .refine((all) => new Set(all).size === all.length)
     .readonly();
-/** At most four plain words in one script, none of them our own name: it stands beside our words. */
+/** At most four plain words in one script. What they say is not judged: the page shows them as code, apart from our words. */
 const APP_NAME =
-  /^(?=.{1,40}$)(?!.*rediacc)[A-Za-z0-9\u00c0-\u024f][\w\u00c0-\u024f.+-]*(?: [A-Za-z0-9\u00c0-\u024f][\w\u00c0-\u024f.+-]*){0,3}$/i;
+  /^(?=.{1,40}$)[A-Za-z0-9\u00c0-\u024f][\w\u00c0-\u024f.+-]*(?: [A-Za-z0-9\u00c0-\u024f][\w\u00c0-\u024f.+-]*){0,3}$/i;
 const port = (text: string) => Number(text.split('/')[0]) <= 65_535;
 
 const website = z
@@ -90,11 +90,17 @@ const facts = z.strictObject({
       isOtherVersion: z.boolean(),
       /** The version that the file itself names. */
       version: version.optional(),
+      /** The name under which the file starts the app, when that is its place in the other registry. */
+      namesOther: foundImage.optional(),
+      /** What the makers' other files want or what of them is not understood. */
+      alsoUnclear: wordsOf(SAMPLE_UNCLEAR).optional(),
     }),
     z.strictObject({ state: z.literal('unclear'), why: wordsOf(SAMPLE_UNCLEAR) }),
     z.strictObject({ state: z.enum(['other_image', 'none', 'unavailable']) }),
   ]),
   leftOut: wordsOf(SAMPLE_LEFT_OUT),
+  /** Folders of the machine, and storage of others, that the file wants to share with the app. */
+  hostFolders: names(/^[\w./-]{1,200}$/),
   /** Images beside the app that it does not get. */
   otherPrograms: names(/^[a-z0-9][a-z0-9._/:-]{0,199}$/),
   secretNames: names(settingName),
@@ -105,6 +111,8 @@ const facts = z.strictObject({
   /** The day of the test start; null when none ran, and then nothing is said about one. */
   testedAt: z.iso.date().nullable(),
   machine: slug,
+  /** The name of the team of the machine, for a person who belongs to more than one. */
+  team: plain(/^[^\p{C}\p{Default_Ignorable_Code_Point}\p{Zl}\p{Zp}]{1,60}$/u).optional(),
   /** The machine itself: a name can be given to another one. It is in the mark and not on the page. */
   machineId: plain(/^[a-f0-9]{64}$/),
   repository: slug,
@@ -123,11 +131,44 @@ const facts = z.strictObject({
   hasOpenSetupPage: z.boolean(),
 });
 
-/** Docker keeps the official images under names without an account, and no other image is one. */
-export const appSummaryFacts = facts.refine(
-  ({ image }) => image.origin.mark !== 'docker_official' || !/\//.test(image.name),
-  { path: ['image', 'origin'] }
-);
+type Facts = z.infer<typeof facts>;
+type Image = Facts['image'];
+
+/** What the parts say of each other. A fact that contradicts another one was not found by our search. */
+const AGREEMENTS: [path: string[], holds: (image: Image) => boolean][] = [
+  // Docker keeps the official images under names without an account, and no other image is one.
+  [
+    ['image', 'origin'],
+    ({ name, origin: { mark } }) => mark !== 'docker_official' || !name.includes('/'),
+  ],
+  // Docker Hub checks publishers of its own registry alone.
+  [
+    ['image', 'origin'],
+    ({ name, origin: { mark } }) =>
+      mark !== 'docker_verified' ||
+      (parseImageRef(name)?.registry === 'docker' && name.includes('/')),
+  ],
+  // A project is tied to the image, or there is a reason why none is.
+  [['image', 'project'], ({ project, origin: { link } }) => (project === undefined) === !link],
+  [
+    ['image', 'origin'],
+    ({ origin: { link, why } }) => (link === undefined) === (why !== undefined),
+  ],
+  [
+    ['image', 'project'],
+    ({ name, project, origin: { link } }) => {
+      const image = parseImageRef(name);
+      const owner = project?.repository.split('/')[0].toLowerCase();
+      return link !== 'same_owner' || (image !== undefined && accountOf(image) === owner);
+    },
+  ],
+];
+
+export const appSummaryFacts = facts.superRefine(({ image }, context) => {
+  for (const [path, holds] of AGREEMENTS) {
+    if (!holds(image)) context.addIssue({ code: 'custom', path });
+  }
+});
 
 export interface AppSummaryFacts extends z.infer<typeof appSummaryFacts> {}
 

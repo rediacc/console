@@ -36,9 +36,8 @@ export interface SampleFile {
 const PLAIN_PATH = /^[\w./-]{1,120}$/;
 const COMPOSE = /^(?:docker-)?compose(?:[._-][\w.-]*)?\.ya?ml$/i;
 const WHOLE_NAME = /^(?:docker-)?compose\.ya?ml$/i;
-/** Compose files with which the makers build and test, not run. */
-const FOR_MAKERS =
-  /[._-](?:build|ci|debug|dev|devel|development|local|override|tests?|testing)[._-]/i;
+/** Compose files with which the makers build and test, not run. One named `override` is taken: compose joins it by itself. */
+const FOR_MAKERS = /[._-](?:build|ci|debug|dev|devel|development|local|tests?|testing)[._-]/i;
 const SETTINGS = /^(?:\.?env[._-](?:dist|example|sample|template)|(?:example|sample)\.env|\.env)$/i;
 const GUIDE = /(?:docker|compose|container|install)[\w.-]*\.mdx?$/i;
 export const MAX_SAMPLE_FILES = 4;

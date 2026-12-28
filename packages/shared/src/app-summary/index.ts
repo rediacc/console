@@ -4,7 +4,7 @@
  * the lines in the person's language. A yes belongs to exactly these facts ({@link summaryMark}): the server builds them again
  * from its own facts, so a page that shows less, or a fact that changed in between, makes the yes void.
  */
-import { type AppSummaryFacts, factsOf } from './facts.js';
+import { type AppSummaryFacts, factsOf, type SampleUnclear } from './facts.js';
 
 export * from './facts.js';
 
@@ -66,34 +66,55 @@ function doubts({ stars, createdAt }: { stars: number; createdAt: string }, toda
   ];
 }
 
-/** Where the setup comes from. */
-function sourceLines({ sample, needsSettings }: AppSummaryFacts): SummaryLine[] {
-  if (sample.state === 'unclear') {
-    return [
-      line('source.unclear', undefined, 'warn'),
-      ...sample.why.map((why) => line(`source.why.${why}`)),
-    ];
-  }
-  if (sample.state !== 'read') return [line(`source.${sample.state}`)];
-  const { repository, file, commit, isOtherVersion, version } = sample;
+const isPage = (file: string): boolean => !/\.ya?ml$/i.test(file);
+const whyLines = (why: readonly SampleUnclear[]): SummaryLine[] =>
+  why.map((one) => line(`source.why.${one}`));
+
+/** The file that answered, every name of the makers apart from our words. */
+function fileLines(sample: Extract<AppSummaryFacts['sample'], { state: 'read' }>): SummaryLine[] {
+  const {
+    repository,
+    file,
+    commit,
+    isOtherVersion,
+    version,
+    namesOther,
+    alsoUnclear = [],
+  } = sample;
   return [
-    line('source.file', { repository, commit: commit.slice(0, 10) }),
-    ...named('source.fileName', [file]),
-    ...(version ? [line('source.fileVersion', { version })] : []),
+    ...named('source.file', [repository, file, commit.slice(0, 10)]),
+    ...named('source.otherPlace', namesOther ? [namesOther] : []),
+    ...named('source.fileVersion', version ? [version] : []),
     ...(isOtherVersion ? [line('source.otherVersion', undefined, 'warn')] : []),
     line('source.ownSetup'),
-    ...named('source.needsSettings', needsSettings, 'warn'),
+    ...(isPage(file) ? [line('source.page', undefined, 'warn')] : []),
+    ...(alsoUnclear.length > 0 ? [line('source.alsoUnclear', undefined, 'warn')] : []),
+    ...whyLines(alsoUnclear),
   ];
 }
 
+function sampleLines(sample: AppSummaryFacts['sample']): SummaryLine[] {
+  if (sample.state === 'read') return fileLines(sample);
+  if (sample.state !== 'unclear') return [line(`source.${sample.state}`)];
+  return [line('source.unclear', undefined, 'warn'), ...whyLines(sample.why)];
+}
+
+/**
+ * Where the setup comes from. The last line stands there for every app, whatever was read: no reader finds everything that a
+ * maker asks for, so its silence must never look like a clean bill.
+ */
+const sourceLines = ({ sample, needsSettings }: AppSummaryFacts): SummaryLine[] => [
+  ...sampleLines(sample),
+  ...named('source.needsSettings', needsSettings, 'warn'),
+  line('source.notChecked', undefined, 'warn'),
+];
+
 /** What the file wanted and does not get, with the plain word that the app may miss it. */
-function notGivenLines({
-  leftOut,
-  missingDatabase,
-  otherPrograms,
-}: AppSummaryFacts): SummaryLine[] {
+function notGivenLines(facts: AppSummaryFacts): SummaryLine[] {
+  const { leftOut, missingDatabase, hostFolders, otherPrograms } = facts;
   const lines = [
-    ...leftOut.filter((what) => what !== 'other_program').map((what) => line(`notGiven.${what}`)),
+    ...leftOut.map((what) => line(`notGiven.${what}`)),
+    ...named('notGiven.host_folder', hostFolders),
     ...named('notGiven.other_program', otherPrograms),
     ...(missingDatabase ? [line(`notGiven.database.${missingDatabase}`)] : []),
   ];
@@ -104,9 +125,9 @@ function projectLines({ image: { project }, today }: AppSummaryFacts): SummaryLi
   if (!project) return [];
   const { repository, stars, createdAt, newerVersion } = project;
   return [
-    line('image.project', { repository }),
+    ...named('image.project', [`github.com/${repository}`]),
     line('image.projectFacts', { stars, createdAt }),
-    ...(newerVersion ? [line('image.newerVersion', { newerVersion }, 'warn')] : []),
+    ...named('image.newerVersion', newerVersion ? [newerVersion] : [], 'warn'),
     ...doubts(project, today),
   ];
 }
@@ -128,14 +149,14 @@ const needsOwnYes = ({ image }: AppSummaryFacts): boolean =>
 
 /** The image, its origin, and the plain sentence that nobody has checked it. */
 function imageLines(facts: AppSummaryFacts): SummaryLine[] {
-  const { name, version = '', digest, otherPlace } = facts.image;
+  const { name, version, digest, otherPlace } = facts.image;
   return [
-    line(version === '' ? 'image.name' : 'image.nameAndVersion', { name, version }),
+    ...named('image.name', [version ? `${name}:${version}` : name]),
     line(name.startsWith('ghcr.io/') ? 'image.at.github' : 'image.at.docker'),
     line('image.digest', { digest: digest.slice(0, 19) }),
     ...originLines(facts),
     ...projectLines(facts),
-    ...(otherPlace ? [line('image.otherPlace', { name: otherPlace })] : []),
+    ...named('image.otherPlace', otherPlace ? [otherPlace] : []),
     ...(facts.isSearchComplete ? [] : [line('image.searchCut', undefined, 'warn')]),
     ...(facts.hasMoreProjects ? [line('image.moreProjects')] : []),
     ...(needsOwnYes(facts) ? [line('image.notChecked', undefined, 'warn')] : []),
@@ -170,8 +191,10 @@ const placeLines = ({
   audience,
   webPort,
   secretNames,
+  team,
 }: AppSummaryFacts): SummaryLine[] => [
   line('place.machine', { machine, repository }),
+  ...named('place.team', team ? [team] : []),
   ...(address ? [line('place.address', { address })] : []),
   line(`place.audience.${audience}`),
   ...(webPort ? [line('place.webPort', { port: webPort })] : []),
