@@ -234,6 +234,11 @@ export const ChatRequestSchema = z.object({
    * model is told it with this one message; nothing is stored or permitted by it.
    */
   caller: AiCallerSchema.optional(),
+  /**
+   * The organization keeps every command that its members type by hand from the assistant (console-ai.ts adds it, since it
+   * cannot read a sealed turn itself). Whoever else says so only gives less away, so anybody may.
+   */
+  keepsOwnRuns: z.boolean().optional(),
   /** The two bug-report offer switches (D5 of agent/plans/PLAN-console-ai-feedback.md); absent means on. */
   feedbackOffers: z
     .object({ offerBugReports: z.boolean().optional(), offersOff: z.boolean().optional() })

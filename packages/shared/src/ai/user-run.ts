@@ -17,6 +17,9 @@ export const AI_USER_RUN_OUTPUT_MAX = 4000;
 /** The most user runs one message carries. */
 export const AI_USER_RUNS_MAX = 10;
 
+/** On the answer to a message: `kept` where the organization keeps the commands typed by hand, so none reached the model. */
+export const AI_OWN_RUNS_HEADER = 'X-Own-Runs';
+
 /** The longest command line a user run names. */
 const COMMAND_LINE_MAX = 4000;
 

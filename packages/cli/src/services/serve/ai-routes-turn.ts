@@ -7,6 +7,7 @@
 
 import { type StepKey } from '@rediacc/shared/advisory';
 import { stepKeyOfSlice } from '@rediacc/shared/config-crypto';
+import { omitKey } from '@rediacc/shared/utils/omit-key';
 import { type FixQuestionCards } from '../ai/fix-question-cards.js';
 import { type ChatSession } from './ai-chat-tools.js';
 import { type ChatRequest, screenAttestedFields } from './ai-request-schemas.js';
@@ -14,6 +15,13 @@ import { type HeardConversations } from './ai-routes-heard.js';
 import { heldAnswers, judgeHistory } from './ai-routes-judge.js';
 import { sealedContextOf } from './sealed-channel.js';
 import { type SessionPrincipal } from './sessions.js';
+
+/** The turn without the commands typed by hand, in all of its messages, where the organization keeps them. */
+function withoutKeptRuns<B extends ChatRequest>(body: B): B {
+  if (!body.keepsOwnRuns) return body;
+  const messages = body.messages.map((message) => omitKey(message, 'userRuns'));
+  return { ...body, messages };
+}
 
 /**
  * The turn as the caller may send it, its answer to a question card re-read against the card this
@@ -30,7 +38,7 @@ export function answeredTurn<B extends ChatRequest>(
   // The fields only the account's own leg sets are screened first (ai-request-schemas.ts).
   const screened = screenAttestedFields(requested, attested);
   if ('refusal' in screened) return screened;
-  const { body } = screened;
+  const body = withoutKeptRuns(screened.body);
   const judged = judgeHistory(cards, principal, body, attested);
   if ('refusal' in judged) return judged;
   // The turn's newest message is what the user says now; an answer or a form answer is not typed text.
