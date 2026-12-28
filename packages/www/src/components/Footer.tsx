@@ -207,24 +207,13 @@ const Footer: React.FC<FooterProps> = ({
             <ul className="footer-list">
               <li>
                 <a
-                  href={`/${lang}/contact`}
+                  href={`/${lang}/company`}
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-org"
                   data-track-dest="about"
                 >
                   {t('footer.organizationLinks.aboutUs')}
-                </a>
-              </li>
-              <li>
-                <a
-                  href={`/${lang}/company`}
-                  className="footer-link"
-                  data-track="cta_click"
-                  data-track-label="footer-org"
-                  data-track-dest="company"
-                >
-                  {t('footer.organizationLinks.company')}
                 </a>
               </li>
               <li>
@@ -254,6 +243,7 @@ const Footer: React.FC<FooterProps> = ({
               <li>
                 <a
                   href={`/${lang}/contact`}
+                  data-contact-page
                   className="footer-link"
                   data-track="cta_click"
                   data-track-label="footer-org"

@@ -1,0 +1,22 @@
+---
+/** The price of a design partner, as a band. */
+import Sentences from '../Sentences.astro';
+import { calmHeadings } from '../../config/page-culture';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import './careers.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+---
+
+<section class="cw-final">
+  <div class="container cw-center">
+    <h2 class:list={{ 'cw-display': !calmHeadings(lang) }}>{t('pages.designPartners.price.title')}</h2>
+    <p class="cw-final-note"><Sentences text={t('pages.designPartners.price.note')} lang={lang} /></p>
+  </div>
+</section>

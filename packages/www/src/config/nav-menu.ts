@@ -244,7 +244,7 @@ function resourcesPanel(lang: string, careers: boolean): NavPanel {
     ],
     seeAll: { id: 'docs', href: `/${lang}/docs`, labelKey: 'navigation.browseAllDocs' },
     footer: [
-      { id: 'company', href: `/${lang}/company`, labelKey: 'footer.organizationLinks.company' },
+      { id: 'company', href: `/${lang}/company`, labelKey: 'footer.organizationLinks.aboutUs' },
       ...(careers
         ? [
             {

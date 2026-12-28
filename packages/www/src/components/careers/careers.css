@@ -1,4 +1,4 @@
-/* The careers area: /<lang>/work-with-us and its role listings. Same rhythm as the partner page; buttons, cards
+/* The careers area: /<lang>/work-with-us and its role listings, the design partner page and the company page. Same rhythm as the partner page; buttons, cards
    and eyebrows are the primitives of main.css. Logical properties only, for the right-to-left locale. */
 
 .cw-page {
@@ -18,9 +18,15 @@
 .cw-hero h1 {
   max-width: var(--container-md);
   margin: var(--space-4) auto;
-  font-size: var(--font-size-4xl);
+  font-size: clamp(var(--font-size-3xl), 6vw, 4rem);
+  letter-spacing: var(--tracking-tight);
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-tight);
+}
+
+/* A line of Japanese ends between phrases, not inside a word. */
+.cw-page :is(h1, h2, h3):lang(ja) {
+  word-break: auto-phrase;
 }
 
 .cw-hero-sub {
@@ -45,6 +51,23 @@
   background: var(--color-bg-alt);
 }
 
+.cw-section--tint {
+  background: var(--color-brand-tint);
+}
+
+/* Two sections that read as one: no gap between them. */
+.cw-section--lead {
+  padding-bottom: 0;
+}
+
+.cw-section--lead + .vk-showcase {
+  padding-top: 0;
+}
+
+.cw-section--end {
+  padding-top: 0;
+}
+
 .cw-section--alt .card:not(.card--raised) {
   background: var(--color-bg);
 }
@@ -58,11 +81,7 @@
   background: var(--color-bg);
 }
 
-.cw-facts {
-  padding-top: var(--space-8);
-}
-
-.cw-section h2:not(.cw-card-title) {
+.cw-section h2:not(.cw-card-title, .eyebrow) {
   margin: 0 0 var(--space-8);
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
@@ -134,6 +153,63 @@
 .cw-role-link {
   align-self: flex-start;
   margin-top: auto;
+}
+
+/* Points: an icon, a title and a text, without a box */
+.cw-points {
+  gap: var(--space-10);
+}
+
+.cw-point h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+}
+
+.cw-point p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}
+
+.cw-icon,
+.cw-flow-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-lg);
+  background: var(--color-brand-tint);
+  color: var(--color-brand-primary);
+}
+
+.cw-icon {
+  margin-bottom: var(--space-4);
+}
+
+.cw-icon svg,
+.cw-flow-icon svg {
+  width: 2rem;
+  height: 2rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.cw-point p a {
+  display: block;
+  margin-top: var(--space-2);
+  text-decoration: underline;
+}
+
+.cw-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  justify-content: center;
 }
 
 .cw-after-grid {
@@ -268,6 +344,371 @@
   color: var(--color-text-secondary);
 }
 
+/* The light green area in the head of the page */
+.cw-panel {
+  max-width: var(--container-lg);
+  margin: var(--space-12) auto 0;
+  padding: var(--space-10) var(--space-8);
+  border-radius: var(--radius-xl);
+  background: var(--color-brand-tint);
+}
+
+.cw-flow-icon {
+  position: relative;
+  margin: 0 auto var(--space-2);
+  border-radius: var(--radius-full);
+}
+
+.cw-flow-badge {
+  position: absolute;
+  inset-inline-end: -4px;
+  bottom: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: var(--radius-full);
+  background: var(--color-brand-fill);
+  color: var(--color-on-brand);
+}
+
+.cw-flow-badge svg {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2;
+}
+
+/* Who works for whom and who pays whom: boxes in a row, on a phone in a column. The arrows are drawn by the borders. */
+.cw-flow {
+  display: grid;
+  grid-template-columns: 1fr minmax(8rem, 0.7fr) 1fr minmax(8rem, 0.7fr) 1fr;
+  align-items: center;
+  max-width: var(--container-lg);
+  margin: 0 auto;
+}
+
+.cw-flow-box {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-4);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.cw-flow-box--main {
+  border-color: var(--color-brand-primary);
+}
+
+.cw-flow-box strong {
+  font-size: var(--font-size-lg);
+}
+
+.cw-flow-box > span:last-child,
+.cw-flow-help,
+.cw-line li > span:last-child {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.cw-flow-links {
+  display: grid;
+  gap: var(--space-4);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.cw-flow-to,
+.cw-flow-back {
+  position: relative;
+  padding-bottom: var(--space-2);
+  border-bottom: 2px solid var(--color-brand-primary);
+}
+
+.cw-flow-to::after,
+.cw-flow-back::after {
+  position: absolute;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  border-top: 2px solid var(--color-brand-primary);
+  content: '';
+}
+
+.cw-flow-to::after {
+  inset-inline-end: 0;
+  border-inline-end: 2px solid var(--color-brand-primary);
+  transform: rotate(45deg);
+}
+
+.cw-flow-back::after {
+  inset-inline-start: 0;
+  border-inline-start: 2px solid var(--color-brand-primary);
+  transform: rotate(-45deg);
+}
+
+[dir='rtl'] .cw-flow-to::after {
+  transform: rotate(-45deg);
+}
+
+[dir='rtl'] .cw-flow-back::after {
+  transform: rotate(45deg);
+}
+
+.cw-flow-help {
+  margin: var(--space-6) 0 0;
+  text-align: center;
+}
+
+/* Six months as one line */
+.cw-line {
+  display: grid;
+  grid-template-columns: 1fr 3fr 1fr;
+  max-width: var(--container-lg);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.cw-line li {
+  display: grid;
+  gap: var(--space-1);
+  align-content: start;
+}
+
+.cw-line-marks {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 2.5rem;
+  margin-bottom: var(--space-2);
+}
+
+.cw-line-marks::before {
+  position: absolute;
+  inset-inline: 0;
+  height: 6px;
+  background: var(--color-brand-fill);
+  content: '';
+}
+
+.cw-line li:first-child .cw-line-marks::before {
+  inset-inline-start: 50%;
+}
+
+.cw-line li:last-child .cw-line-marks::before {
+  inset-inline-end: 50%;
+}
+
+.cw-line-marks i {
+  position: relative;
+  width: 1.75rem;
+  height: 1.75rem;
+  border: 6px solid var(--color-brand-fill);
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+}
+
+.cw-line-marks .cw-line-stop {
+  width: 2.75rem;
+  height: 2.75rem;
+  background: var(--color-brand-fill);
+}
+
+.cw-line strong {
+  font-size: var(--font-size-lg);
+}
+
+/* Two ways to begin, side by side */
+.cw-ways {
+  margin-top: var(--space-10);
+}
+
+.cw-way {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-8);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.cw-way--first {
+  border-color: transparent;
+  background: var(--color-brand-tint);
+}
+
+.cw-way--first .cw-icon {
+  background: var(--color-surface);
+}
+
+.cw-way .cw-icon {
+  margin: 0;
+}
+
+.cw-way h2,
+.cw-way p {
+  margin: 0;
+}
+
+.cw-way h2 {
+  font-size: var(--font-size-xl);
+}
+
+.cw-way p {
+  color: var(--color-text-secondary);
+}
+
+.cw-way .btn {
+  margin-top: auto;
+}
+
+/* The form, and the ways around it */
+.cw-contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+  max-width: var(--container-lg);
+  margin: var(--space-10) auto 0;
+  text-align: start;
+}
+
+.cw-contact-form,
+.cw-contact-direct {
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+}
+
+.cw-contact-form {
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.cw-contact-direct {
+  background: var(--color-brand-tint);
+}
+
+.cw-contact-direct h2 {
+  margin: 0 0 var(--space-5);
+  font-size: var(--font-size-xl);
+}
+
+.cw-contact-direct dt {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.cw-contact-direct dd {
+  margin: 0 0 var(--space-5);
+  overflow-wrap: anywhere;
+}
+
+.cw-contact-direct a {
+  text-decoration: underline;
+}
+
+.cw-contact-links {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-5) 0 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+}
+
+/* What the partner gets, and what we ask */
+.cw-side {
+  padding: var(--space-8);
+}
+
+.cw-side--get {
+  border-radius: var(--radius-xl);
+  background: var(--color-brand-tint);
+}
+
+.cw-side .cw-card-title {
+  margin-bottom: var(--space-5);
+  font-size: var(--font-size-xl);
+}
+
+/* Label and value in rows, on a phone one below the other */
+.cw-factlist {
+  max-width: var(--container-md);
+  margin: 0 auto;
+}
+
+.cw-factlist > div {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  gap: var(--space-1) var(--space-6);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.cw-factlist dt {
+  color: var(--color-text-secondary);
+}
+
+.cw-factlist dd {
+  margin: 0;
+  font-weight: var(--font-weight-medium);
+}
+
+/* The contact */
+.cw-person {
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  gap: var(--space-12);
+  align-items: center;
+  max-width: var(--container-md);
+  margin: 0 auto;
+}
+
+.cw-quote {
+  margin: var(--space-3) 0 var(--space-6);
+  padding: 0;
+  border: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  font-style: normal;
+  line-height: var(--leading-tight);
+}
+
+.cw-person .eyebrow {
+  padding: 0;
+  background: none;
+}
+
+.cw-person img {
+  flex: 0 0 auto;
+  width: 8.75rem;
+  height: 8.75rem;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+}
+
+.cw-person h3,
+.cw-person h3 ~ p {
+  margin: 0 0 var(--space-2);
+}
+
+.cw-person a {
+  text-decoration: underline;
+}
+
+.cw-person-role {
+  color: var(--color-text-secondary);
+}
+
 /* Closing band. The fill keeps its colour in dark theme, so the button on it is white in both. */
 .cw-final {
   padding: var(--space-16) 0;
@@ -280,6 +721,26 @@
   color: inherit;
   font-size: var(--font-size-3xl);
   font-weight: var(--font-weight-bold);
+}
+
+/* A sentence that is meant to be seen from afar */
+.cw-final .cw-display {
+  max-width: 60rem;
+  margin-inline: auto;
+  font-size: clamp(var(--font-size-3xl), 6vw, 4.5rem);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+/* Marks above and below the letters need room. */
+.cw-final .cw-display:lang(ar, th) {
+  line-height: 1.35;
+}
+
+.cw-final .cw-final-note {
+  margin-bottom: 0;
+  font-size: var(--font-size-xl);
 }
 
 .cw-final p {
@@ -303,8 +764,110 @@
 }
 
 @media (max-width: 48rem) {
-  .cw-hero h1 {
-    font-size: var(--font-size-3xl);
+  .cw-flow {
+    grid-template-columns: 1fr;
+    gap: var(--space-4);
+    max-width: 18rem;
+  }
+
+  .cw-flow-links {
+    grid-template-columns: 1fr 1fr;
+    padding: 0;
+  }
+
+  .cw-flow-to,
+  .cw-flow-back {
+    padding: 0 0 var(--space-5);
+    border: 0;
+  }
+
+  .cw-flow .cw-flow-to::after,
+  .cw-flow .cw-flow-back::after {
+    inset-inline: calc(50% - 5px) auto;
+    bottom: 2px;
+    border: 0;
+    border-right: 2px solid var(--color-brand-primary);
+    border-bottom: 2px solid var(--color-brand-primary);
+    transform: rotate(45deg);
+  }
+
+  .cw-flow .cw-flow-back::after {
+    bottom: -4px;
+    transform: rotate(-135deg);
+  }
+
+  .cw-line {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  .cw-line-marks::before {
+    display: none;
+  }
+
+  .cw-line-marks {
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  .cw-panel {
+    padding: var(--space-8) var(--space-4);
+  }
+
+  /* The icon stands beside its text, which keeps a long page short. */
+  .cw-points {
+    gap: var(--space-8);
+  }
+
+  .cw-point {
+    display: grid;
+    grid-template-columns: 3rem 1fr;
+    column-gap: var(--space-4);
+  }
+
+  .cw-point > * {
+    grid-column: 2;
+  }
+
+  .cw-point .cw-icon {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    width: 3rem;
+    height: 3rem;
+    margin: 0;
+  }
+
+  .cw-point .cw-icon svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .cw-final .cw-final-note {
+    font-size: var(--font-size-lg);
+  }
+
+  .cw-factlist > div,
+  .cw-contact {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cw-contact-form,
+  .cw-contact-direct {
+    padding: var(--space-6);
+  }
+
+  .cw-side {
+    padding: var(--space-6);
+  }
+
+  .cw-side:not(.cw-side--get) {
+    padding-inline: 0;
+  }
+
+  .cw-person {
+    flex-direction: column;
+    gap: var(--space-6);
+    text-align: center;
   }
 
   .cw-section {

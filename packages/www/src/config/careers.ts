@@ -1,6 +1,16 @@
 /** The roles listed under /<lang>/work-with-us. The build switch that opens the area is careers-switch.ts. */
 import { CAREERS_SEGMENT } from './careers-switch';
 
+/** The page of the design partners, /<lang>/design-partners. */
+export const DESIGN_PARTNERS_SEGMENT = 'design-partners';
+
+/** The person who answers, as they chose to appear on both pages. */
+export const FOUNDER = {
+  name: 'Muhammed Fatih Bayraktar',
+  photo: '/assets/images/founder.webp',
+  profile: 'https://www.linkedin.com/in/muhammed-fatih-bayraktar/',
+} as const;
+
 export interface CareersRole {
   /** The role's branch in the catalog: `pages.workWithUs.roles.<id>`. */
   id: 'referral' | 'agent';

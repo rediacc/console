@@ -1,0 +1,63 @@
+---
+/** The setup expert: who does what, the product at work, how it starts, what to know. */
+import ItemCards from './ItemCards.astro';
+import Sentences from '../Sentences.astro';
+import HomeChatStage from '../live/HomeChatStage.astro';
+import SPHowItWorks from '../solution-pages/SPHowItWorks.astro';
+import ProductStage from '../stage/ProductStage.astro';
+import { HOME_RECENTS } from '../stage/stage-data';
+import type { CareersItem } from '../../config/careers';
+import { homeChats } from '../../data/sample-chats';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import '../../styles/solution-pages.css';
+import './careers.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t, ta } = createTranslator(lang);
+const ns = 'pages.workWithUs';
+const parts = ta(`${ns}.setup.parts.items`) as unknown as CareersItem[];
+const start = ta(`${ns}.setup.start.items`) as unknown as CareersItem[];
+const know = ta(`${ns}.setup.know.items`) as unknown as CareersItem[];
+
+/** Two chats of the home page, as they are: a copy and a backup. */
+const SHOWN = ['fork-a-repo', 'back-up-now'];
+const chats = homeChats.filter((chat) => SHOWN.includes(chat.id));
+const recents = HOME_RECENTS.filter((recent) => SHOWN.includes(recent.chat));
+
+const START_ICONS = ['file-text', 'flask', 'users'];
+---
+
+<section class="cw-section cw-section--alt cw-section--lead">
+  <div class="container cw-center">
+    <h2>{t(`${ns}.setup.title`)}</h2>
+    <p class="cw-lede"><Sentences text={t(`${ns}.setup.lede`)} lang={lang} /></p>
+  </div>
+</section>
+<ItemCards lang={lang} title={t(`${ns}.setup.parts.title`)} items={parts} icons={['person', 'terminal', 'package']} alt />
+
+<section class="cw-section">
+  <div class="cw-center container">
+    <h2>{t(`${ns}.product.title`)}</h2>
+    <p class="cw-lede"><Sentences text={t(`${ns}.product.body`)} lang={lang} /></p>
+  </div>
+  <ProductStage lang={lang} id="careers" label={t('aiPage.hero.stageLabel')} recents={recents}>
+    <HomeChatStage lang={lang} chats={chats} />
+  </ProductStage>
+  <p class="cw-center cw-after-grid">
+    <a href={`/${lang}/solutions`} class="btn btn--secondary">{t(`${ns}.product.cta`)}</a>
+  </p>
+</section>
+
+<SPHowItWorks
+  visuals={false}
+  howItWorks={{
+    title: t(`${ns}.setup.start.title`),
+    steps: start.map((step, i) => ({ title: step.title, description: step.body, icon: START_ICONS[i] })),
+  }}
+/>
+<ItemCards lang={lang} title={t(`${ns}.setup.know.title`)} items={know} icons={['dollar', 'person-plus', 'tag']} />

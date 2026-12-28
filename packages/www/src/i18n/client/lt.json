@@ -150,7 +150,8 @@
     "noMatch": "Nieko nerasta",
     "stored": "Jūsų pasirinkimą saugome šiame įrenginyje.",
     "loading": "Įkeliama",
-    "failed": "Meniu neįsikėlė. Patikrinkite ryšį ir bandykite dar kartą arba pasirinkite kalbą čia."
+    "failed": "Meniu neįsikėlė. Patikrinkite ryšį ir bandykite dar kartą arba pasirinkite kalbą čia.",
+    "continueIn": "Tęsti kalba: {{language}}"
   },
   "regionPicker": {
     "title": "Pasirinkite paskyros regioną",

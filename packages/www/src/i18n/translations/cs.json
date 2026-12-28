@@ -126,7 +126,8 @@
     "noMatch": "Nic nenalezeno",
     "stored": "Vaši volbu ukládáme v tomto zařízení.",
     "loading": "Načítání",
-    "failed": "Menu se nenačetlo. Zkontrolujte připojení a zkuste to znovu, nebo si jazyk vyberte zde."
+    "failed": "Menu se nenačetlo. Zkontrolujte připojení a zkuste to znovu, nebo si jazyk vyberte zde.",
+    "continueIn": "Pokračovat v jazyce: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "O nás",
-      "company": "Firma",
       "contact": "Kontakt",
       "workWithUs": "Spolupracujte s námi",
       "availability": "Dostupné země"
@@ -374,74 +374,110 @@
         "description": "Obraťte se na tým Rediacc s dotazy na obnovu po havárii, partnerství nebo techniku. Odpovídáme do 48 hodin.",
         "keywords": "kontakt Rediacc, platforma pro obnovu po havárii, ověřené zálohy"
       },
-      "info": {
-        "title": "Co získáte",
-        "description": "Přímý kontakt na vývojový tým. Odpovídáme do 48 hodin.",
-        "methods": {
-          "general": {
-            "title": "Máte dotazy?"
+      "title": "Napište nám",
+      "subtitle": "Řekněte nám vlastními slovy, co potřebujete. Odpovídáme do 48 hodin.",
+      "topics": {
+        "title": "Co nám pomůže dobře odpovědět",
+        "items": [
+          {
+            "title": "Máte dotaz",
+            "body": "Co to umí, kolik to stojí nebo jestli se to hodí k vašim systémům: ptejte se tak, jak byste se zeptali kolegy."
           },
-          "technicalSupport": {
-            "title": "Stávající zákazníci",
-            "description": "Obraťte se přímo na svůj tým podpory."
+          {
+            "title": "Něco nefunguje",
+            "body": "Pište z e-mailové adresy svého účtu. Napište, co jste udělali a co jste viděli. Nikdy nám neposílejte heslo ani přístupový klíč."
+          },
+          {
+            "title": "Chcete s námi spolupracovat",
+            "body": "Jako specialista na nasazení, vývojový partner nebo reseller. Stačí o sobě napsat tři věty."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Bez formuláře",
+        "email": "E-mail",
+        "post": "Poštou"
       }
     },
     "company": {
       "meta": {
-        "title": "Firma | Rediacc - zálohy, které přežijí ransomware",
-        "description": "Rediacc vyvíjí software pro zálohování a obnovu po havárii na vlastních serverech: naklonujete produkci, bezpečně testujete a obnovíte ze záloh.",
+        "title": "Firma | Rediacc: kopie a zálohy na vašich serverech",
+        "description": "Rediacc vyvíjí software, který kopíruje, zálohuje a obnovuje celé aplikace i s daty na vašich serverech. Přečtěte si, co děláme a jak pracujeme.",
         "keywords": "firma Rediacc, zálohování na vlastních serverech, software pro obnovu po havárii, spolehlivost infrastruktury"
       },
       "hero": {
-        "title": "Software pro zálohování a obnovu, který máte pod kontrolou",
-        "subtitle": "Rediacc je určen týmům, které provozují produkční systémy a nemohou si dovolit o ně přijít."
+        "title": "Vaše systémy, které můžete bezpečně měnit",
+        "subtitle": "Rediacc vyvíjíme pro týmy, jejichž systémy musí běžet. Funguje na vašich vlastních serverech a kontrola zůstává u vás."
       },
       "overview": {
         "title": "Co děláme",
-        "description": "Rediacc je software pro zálohování, klonování a obnovu po havárii na vlastních serverech. Běží na vašich serverech, během několika sekund zkopíruje celé produkční systémy a obnoví aplikace i s daty ze záloh."
-      },
-      "mission": {
-        "title": "Naše poslání: aby havárie nebyly možné",
-        "description": "Každých 47 dní smaže AI produkční databázi. Každý rok selže 1,71 % disků. 75 % ransomwaru cílí na zálohy.",
-        "belief": "Tarif Free umí všechno, co placené tarify. Stejné klonování btrfs. Stejné šifrování LUKS. Stejné uzamčené zálohy, do kterých lze zapsat jen jednou. Jen s menšími limity. Žádné zamčené funkce. Žádné lákání na něco, co pak nedostanete."
-      },
-      "values": {
-        "title": "Naše hodnoty",
         "items": {
-          "simplicity": {
-            "title": "Jednoduchost na prvním místě",
-            "description": "Jedním příkazem zkopírujete 241 GB ostrých dat. Víc složitosti si nedovolíme."
+          "copy": {
+            "title": "Kopie",
+            "body": "Jedním příkazem během několika sekund zkopírujete celou běžící aplikaci i s daty. Zkoušíte na kopii a ostrý systém běží dál."
           },
-          "security": {
-            "title": "Bezpečnost už v návrhu",
-            "description": "Šifrování LUKS na disku. TLS po síti. Samostatný engine Docker pro každou aplikaci. Zabezpečená je každá vrstva."
+          "backUp": {
+            "title": "Záloha",
+            "body": "Zálohy opouštějí váš server zašifrované vaším klíčem. Po první záloze se přenášejí už jen změny."
           },
-          "success": {
-            "title": "Úspěch zákazníků",
-            "description": "Úspěch měříme tím, jak rychle obnovíte provoz, ne počtem funkcí."
-          },
-          "innovation": {
-            "title": "Průběžné inovace",
-            "description": "Nové verze vydáváme každý týden. Každá řeší skutečný problém s nasazením, který nahlásili naši uživatelé."
-          },
-          "global": {
-            "title": "Globální myšlení",
-            "description": "Mnoho jazyků. Údaje o používání zůstávají v EU. Firma se sídlem v EU s ochranou podle GDPR od základu."
-          },
-          "transparency": {
-            "title": "Transparentnost",
-            "description": "Otevřená komunikace, férové ceny a srozumitelná dokumentace. Žádné skryté poplatky, žádná překvapení, nic drobným písmem."
+          "bringBack": {
+            "title": "Obnova",
+            "body": "Záloha se vrátí jako nová kopie s kontejnery, daty i nastavením. Nejdřív ji zkontrolujete, pak ji začnete používat."
           }
         }
       },
+      "mission": {
+        "title": "Žádný tým by se neměl bát další aktualizace",
+        "description": "Nejdřív kopie, potom změna. Záloha dřív, než ji budete potřebovat. A vyzkoušet dřív, než tomu uvěříte."
+      },
+      "values": {
+        "title": "Jak pracujeme",
+        "items": {
+          "simplicity": {
+            "title": "Jednoduchá slova, jednoduché kroky",
+            "description": "Stačí jeden příkaz, nebo jedna otázka našemu AI asistentovi normální řečí. Stránky nápovědy říkají totéž v mnoha jazycích."
+          },
+          "security": {
+            "title": "Zabezpečení od začátku",
+            "description": "Každá aplikace má vlastní šifrovaný disk a vlastní engine Docker. Zálohy odcházejí z vašeho serveru zašifrované."
+          },
+          "success": {
+            "title": "Rozhodujete vy",
+            "description": "Náš AI asistent připraví příkazy a vysvětlí je. Vy je zkontrolujete a řeknete ano."
+          },
+          "innovation": {
+            "title": "Vyvíjíme s vámi",
+            "description": "Ptáme se firem, co je trápí, a podle toho vyvíjíme dál. Pět z nich se stane našimi vývojovými partnery.",
+            "link": "Stát se vývojovým partnerem"
+          },
+          "global": {
+            "title": "Doma v EU",
+            "description": "Jsme firma se sídlem v EU. Údaje o používání ukládáme v EU a odesílají se až s vaším souhlasem."
+          },
+          "transparency": {
+            "title": "Otevřeně o cenách i mezích",
+            "description": "Ceny najdete na našem webu. A řekneme vám také, co software neumí."
+          }
+        }
+      },
+      "facts": {
+        "title": "Údaje o firmě",
+        "founder": "Zakladatel",
+        "business": "Co vyvíjíme",
+        "businessValue": "Software, který kopíruje, zálohuje a obnovuje serverové aplikace",
+        "madeFor": "Pro koho",
+        "madeForValue": "Pro týmy, které provozují vlastní servery",
+        "since": "Rediacc vyvíjíme od",
+        "registered": "Datum zápisu",
+        "contact": "Kontakt",
+        "legal": "Úplné právní údaje"
+      },
       "cta": {
-        "title": "Vyzkoušejte zdarma",
-        "subtitle": "Vytvořte si bezplatný účet a nainstalujte CLI.",
+        "title": "Vyzkoušejte to na vlastním serveru",
+        "subtitle": "Tarif Free kopíruje, šifruje a zálohuje stejně jako placené tarify, jen s menšími limity. Úložiště pro zálohy si zajistíte vlastní.",
         "buttons": {
-          "contact": "Napište nám",
-          "learnMore": "Jak to funguje"
+          "start": "Začít zdarma",
+          "contact": "Napište nám"
         }
       }
     },
@@ -9518,17 +9554,135 @@
       "meta": {
         "title": "Začněte s Rediacc | Bezplatný účet nebo CLI",
         "description": "Dvě bezplatné cesty: vytvořte si účet s řídicím panelem, licencemi a úložišti záloh, nebo si nainstalujte CLI bez účtu."
+      },
+      "title": "Začněte zdarma",
+      "subtitle": "Cesty jsou dvě. Obě jsou zdarma a nechceme po vás žádné platební údaje.",
+      "account": {
+        "title": "S účtem",
+        "for": "Rádi pracujete v prohlížeči.",
+        "points": [
+          "Konzole a AI asistent ve vašem prohlížeči",
+          "Aplikace do {{gb}} GB, na {{machines}} serverech",
+          "Pro jednu osobu",
+          "Zálohy se ukládají do vašeho vlastního úložiště S3"
+        ]
+      },
+      "cli": {
+        "title": "Bez účtu",
+        "for": "Máte rádi příkazový řádek.",
+        "points": [
+          "Náš nástroj příkazového řádku pro Linux, macOS a Windows",
+          "Jedna bezplatná licence pro každou aplikaci do {{gb}} GB",
+          "Není potřeba jméno ani e-mailová adresa",
+          "Účet si můžete vytvořit později"
+        ]
+      },
+      "hint": "Nevíte, co vybrat? Vytvořte si účet. Nástroj pro příkazový řádek funguje i s ním.",
+      "next": {
+        "title": "Vaše první kroky",
+        "items": [
+          {
+            "title": "Přidejte server",
+            "body": "Linuxový server, který vlastníte nebo si pronajímáte. Software běží na něm, ne u nás."
+          },
+          {
+            "title": "Vytvořte kopii",
+            "body": "Vezměte malou aplikaci, zkopírujte ji a něco v ní změňte. Originál zůstane, jak byl."
+          },
+          {
+            "title": "Obnovte zálohu",
+            "body": "Aplikaci jednou zazálohujte a obnovte ji jako novou kopii. Pak víte, že to funguje."
+          }
+        ]
+      },
+      "help": {
+        "title": "Potřebujete pomoc?",
+        "body": "Náš návod ukazuje každý krok i s příkazem. Pokud se někde zaseknete, napište nám.",
+        "guide": "Přečíst rychlý start"
       }
     },
     "workWithUs": {
       "breadcrumb": "Spolupracujte s námi",
       "meta": {
         "title": "Spolupracujte s námi jako nezávislý partner",
-        "description": "Znáte firmu, která potřebuje bezpečné kopie svých systémů? Představte jí Rediacc nebo prodávejte s námi. Nezávislá práce pro registrované podnikatele."
+        "description": "Nasazujte Rediacc u svých zákazníků, doporučte nám firmu, nebo prodávejte s námi. Nezávislá spolupráce pro registrované podnikatele."
       },
       "hero": {
         "title": "Dobrá práce za vašich podmínek",
-        "subtitle": "Znáte firmy, kterým by se Rediacc hodil? Doporučte je nám, nebo prodávejte s námi. Zůstáváte nezávislí a sami rozhodujete, kdy pracujete."
+        "subtitle": "Staráte se o servery jiných firem. Dejte jim bezpečné kopie a vyzkoušené zálohy. Zůstáváte nezávislí.",
+        "cta": "Stát se specialistou na nasazení"
+      },
+      "setup": {
+        "title": "Specialista na nasazení: váš zákazník, vaše práce, vaše cena",
+        "lede": "Rediacc zákazníkům nainstalujete a staráte se o něj. Oni vám za práci platí cenu, kterou si určíte. Licence je vedená na zákazníka a ten vám dá přístup.",
+        "flow": {
+          "you": "Vy",
+          "youNote": "specialista na nasazení",
+          "customer": "Váš zákazník",
+          "customerNote": "provozuje servery",
+          "rediacc": "Rediacc",
+          "rediaccNote": "vyvíjí software",
+          "work": "vaše práce",
+          "paysYou": "platí vám",
+          "software": "dodává software",
+          "paysPlan": "platí za tarif",
+          "help": "Od Rediacc dostanete návody a odpovědi"
+        },
+        "parts": {
+          "title": "Kdo co dělá",
+          "items": [
+            {
+              "title": "Vy",
+              "body": "Znáte zákazníka, vyberete, co se mu hodí, a jste po ruce, když zavolá."
+            },
+            {
+              "title": "Náš AI asistent",
+              "body": "Připraví příkazy a vysvětlí je. Vy je zkontrolujete a potvrdíte. Nikdy nerozhoduje za vás."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Produkt vám ukážou naše návody a videa. Zkoušíte si ho na bezplatném účtu a na otázky odpovídáme."
+            }
+          ]
+        },
+        "start": {
+          "title": "Jak to začíná",
+          "items": [
+            {
+              "title": "Napište nám, kdo jste",
+              "body": "Stačí tři věty: vaše podnikání, vaši zákazníci, vaše systémy."
+            },
+            {
+              "title": "Udělejte první úkol",
+              "body": "Dejte jednu aplikaci na testovací server, udělejte její kopii a obnovte zálohu."
+            },
+            {
+              "title": "Začněte s jedním zákazníkem",
+              "body": "Sami určíte, u koho, kdy a za kolik. S prvním nasazením pomůžeme."
+            }
+          ]
+        },
+        "know": {
+          "title": "Co by měl specialista na nasazení vědět",
+          "items": [
+            {
+              "title": "Platí vám váš zákazník",
+              "body": "Za práci na nasazení neplatíme a z vaší ceny si nic nebereme."
+            },
+            {
+              "title": "Odměna za doporučení je zvlášť",
+              "body": "Můžete se přidat i jako doporučující partner. Pokud vám zákazník platí za poradenství nebo práci, musí jeho vedení před první objednávkou písemně souhlasit. Odměnu nedostanete, pokud o nákupu rozhodujete vy nebo objednávku vyřizujete."
+            },
+            {
+              "title": "Chcete prodávat sami?",
+              "body": "Od 40 licencí to jde. Jako reseller nakupujete u nás a prodáváte pod svým jménem za vlastní cenu. Jak na to, ukazuje naše partnerská stránka."
+            }
+          ]
+        },
+        "final": {
+          "title": "Vy znáte servery. My zálohy.",
+          "body": "Napište nám, kdo jste. Tři věty stačí."
+        }
       },
       "facts": {
         "title": "Co je dobré vědět předem",
@@ -9556,8 +9710,8 @@
         }
       },
       "list": {
-        "title": "Dva způsoby spolupráce s námi",
-        "lede": "Jste tu poprvé? Začněte doporučováním. Je to jednoduché a zdarma.",
+        "title": "Další možnosti spolupráce",
+        "lede": "O servery se nestaráte? Začněte doporučováním. Je to jednoduché a zdarma.",
         "cta": "Číst dál"
       },
       "product": {
@@ -9754,7 +9908,7 @@
             },
             {
               "title": "Řekněte nám o své práci",
-              "body": "Odpovězte písemně na několik otázek o svých zkušenostech. Pokud vám nabídneme rozhovor s AI, můžete si zvolit ten."
+              "body": "Odpovězte písemně na několik otázek o svých zkušenostech."
             },
             {
               "title": "Rozhoduje člověk",
@@ -9765,24 +9919,6 @@
               "body": "Smlouvu a všechny odměny uvidíte před podpisem. Když zákazník zaplatí, vzniká vám odměna a my ji vyplatíme do konce následujícího měsíce."
             }
           ],
-          "talk": {
-            "title": "Krátký rozhovor, nebo písemně",
-            "lede": "Chceme slyšet, jak pracujete. Pokud vám nabídneme obě možnosti, vyberete si.",
-            "items": [
-              {
-                "title": "Rozhovor s AI",
-                "body": "Rozhovor probíhá ve vašem prohlížeči. Hlas vám na začátku řekne, že je to AI. Zvuk neuchováváme, jen text po stanovenou dobu."
-              },
-              {
-                "title": "Písemná odpověď",
-                "body": "Dostanete stejné otázky a můžete si dát na čas. Pokud vám rozhovor nenabídneme, odpovídáte písemně."
-              },
-              {
-                "title": "Rozhoduje člověk",
-                "body": "AI nepřiděluje žádné body a nic nerozhoduje. Vaše odpovědi čte člověk a ten rozhodne."
-              }
-            ]
-          },
           "who": [
             "Máte firmu s alespoň třemi zaměstnanci",
             "Vaše podnikání je registrované a má daňové identifikační číslo",
@@ -9832,12 +9968,8 @@
               "answer": "Pokud se peníze vracejí kvůli naší chybě nebo z naší vstřícnosti, odměna vám zůstane. Pokud důvod není na naší straně, z těchto peněz odměna není. Tuto odměnu odečteme od vašich pozdějších odměn a to, co pak ještě zbývá, nám vrátíte."
             },
             {
-              "question": "Musím mluvit s AI?",
-              "answer": "Ne. Na stejné otázky můžete vždy odpovědět písemně."
-            },
-            {
-              "question": "Rozhoduje o mně AI?",
-              "answer": "Ne. Vaše odpovědi čte člověk a ten rozhodne. AI nepřiděluje žádné body."
+              "question": "Kdo o mně rozhoduje?",
+              "answer": "Člověk. Někdo z našeho týmu si vaše odpovědi přečte a rozhodne."
             },
             {
               "question": "Můžu pracovat i pro jiné firmy?",
@@ -9854,6 +9986,113 @@
             "cta": "Zobrazit roli doporučujícího partnera"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Vývojoví partneři",
+      "meta": {
+        "title": "Vývojoví partneři: tvořte Rediacc s námi",
+        "description": "Vybíráme pět firem a s každou úzce spolupracujeme. Tarif Business za poloviční cenu po dobu, co s námi zůstanete, nejvýše pro 10 licencí."
+      },
+      "hero": {
+        "eyebrow": "Vývojoví partneři",
+        "title": "Tvořte Rediacc s námi",
+        "subtitle": "Vybíráme pět firem a s každou úzce spolupracujeme. Rediacc provozujete na skutečném systému a vaše potřeby určují, co budeme vyvíjet dál.",
+        "cta": "Popište nám své systémy"
+      },
+      "time": {
+        "title": "Šest měsíců bok po boku",
+        "lede": "Bereme pět firem, víc ne. Každá tak dostane skutečnou odpověď od skutečného člověka.",
+        "start": "Nastavíme to spolu",
+        "startNote": "Váš první systém",
+        "talks": "Jednou měsíčně upřímný rozhovor",
+        "talksNote": "30 minut, šestkrát",
+        "end": "Ohlédneme se",
+        "endNote": "A co dál"
+      },
+      "price": {
+        "title": "Poloviční cena po celou dobu, co s námi zůstanete",
+        "note": "Platí pro tarif Business, nejvýše pro 10 licencí, od prvního dne. Od vás za to potřebujeme čas a zpětnou vazbu."
+      },
+      "deal": {
+        "title": "Co dostanete a o co vás prosíme",
+        "getTitle": "Dostanete",
+        "get": [
+          "Tarif Business za poloviční cenu po dobu, co s námi zůstanete, nejvýše pro 10 licencí",
+          "Nastavení prvního systému, které uděláme spolu s vámi",
+          "Přímou linku na lidi, kteří Rediacc vyvíjejí",
+          "Vaše přání projdeme přednostně. Otevřeně řekneme, co vyvineme a co ne"
+        ],
+        "askTitle": "O co prosíme",
+        "ask": [
+          "Používejte Rediacc na jednom skutečném systému, nejen na zkušebním",
+          "Jednou měsíčně si s námi 30 minut promluvte",
+          "Řekněte nám i to, co je špatně, nejen co se povedlo",
+          "Pokud chcete, dovolte nám popsat váš příběh. Nejdřív si ho přečtete"
+        ]
+      },
+      "fit": {
+        "title": "Pro koho to je",
+        "items": [
+          {
+            "title": "Provozujete vlastní servery",
+            "body": "Ve vlastních prostorách nebo pronajaté, se systémy, které musí běžet."
+          },
+          {
+            "title": "Potřebujete bezpečné testy nebo kopie",
+            "body": "Aktualizaci chcete nejdřív vyzkoušet na úplné kopii, než se dotkne ostrého systému."
+          },
+          {
+            "title": "Můžete rozhodnout",
+            "body": "Jeden člověk na vaší straně může říct ano a jeden s námi může pracovat."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Otevřená pravidla",
+        "items": [
+          {
+            "title": "Jasná cena",
+            "body": "Polovina naší aktuální ceníkové ceny, nejvýše pro 10 licencí, od prvního dne. Další licence stojí běžnou cenu. Nelze kombinovat s jinou slevou, například pro startupy."
+          },
+          {
+            "title": "O svém příběhu rozhodujete vy",
+            "body": "Když řeknete ne, všechny výhody vám zůstanou. Pokud příběh zveřejníme, uvedeme, že platíte polovinu."
+          },
+          {
+            "title": "Obyčejná smlouva",
+            "body": "Než se rozhodnete, dostanete osobní nabídku písemně. Máte všechna práva tarifu Business a zrušit ho můžete ke konci každého zaplaceného období. Nabídka platí jen pro vaši firmu a zaniká, pokud je firma prodána."
+          }
+        ]
+      },
+      "start": {
+        "title": "Jak začít",
+        "items": [
+          {
+            "title": "Napište nám",
+            "body": "Popište, co provozujete, co vás trápí nejvíc a co by byl dobrý výsledek. Odpovídáme každému, i když je odpověď ne."
+          },
+          {
+            "title": "První rozhovor",
+            "body": "30 minut, abychom zjistili, jestli to sedí oběma stranám."
+          },
+          {
+            "title": "Vaše osobní nabídka",
+            "body": "Přečtete si ji, zeptáte se na cokoli a teprve pak se rozhodnete."
+          }
+        ]
+      },
+      "person": {
+        "title": "Váš kontakt",
+        "quote": "Co vás na vašich serverech trápí? Napište nám a dostanete odpověď.",
+        "role": "Zakladatel společnosti Rediacc",
+        "photo": "Portrét: {{name}}",
+        "link": "Profil na LinkedIn"
+      },
+      "band": {
+        "title": "Tvořte Rediacc s námi",
+        "body": "Vybíráme pět firem jako vývojové partnery. Dostanou tarif Business za poloviční cenu a přímou linku k nám.",
+        "cta": "Co nabízíme"
       }
     },
     "businessGuide": {
@@ -9992,6 +10231,7 @@
       },
       "breadcrumb": "Dostupnost",
       "title": "Kde je Rediacc k dispozici",
+      "subtitle": "Zjistěte, co je dnes ve vaší zemi možné a proč něco možné není.",
       "choice": {
         "label": "Moje země",
         "placeholder": "Vyberte",
@@ -10003,6 +10243,12 @@
         "companies": "Placené tarify pro firmy",
         "privatePeople": "Placené tarify pro soukromé osoby",
         "partners": "Spolupráce s námi jako partner"
+      },
+      "about": {
+        "free": "Na vyzkoušení Rediacc a pro malé aplikace. Bez platebních údajů.",
+        "companies": "Pro firmy, veřejné instituce a další organizace.",
+        "privatePeople": "Pro lidi, kteří objednávají sami pro sebe.",
+        "partners": "Přivedete nám zákazníky a dostanete odměnu, když zaplatí."
       },
       "short": {
         "free": "Bezplatný tarif",
@@ -10076,6 +10322,10 @@
         "title": "Všechny země",
         "hint": "Čísla ukazují, v kolika zemích je to dnes možné, i na vyžádání nebo na nabídku.",
         "count": "{{count}} z {{total}}"
+      },
+      "help": {
+        "title": "Chybí ve vaší zemi něco?",
+        "body": "Napište nám, co potřebujete. Pomůže nám to určit další kroky a vy dostanete odpověď."
       },
       "regions": {
         "eu": "Evropská unie",

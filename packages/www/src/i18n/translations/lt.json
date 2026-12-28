@@ -126,7 +126,8 @@
     "noMatch": "Nieko nerasta",
     "stored": "Jūsų pasirinkimą saugome šiame įrenginyje.",
     "loading": "Įkeliama",
-    "failed": "Meniu neįsikėlė. Patikrinkite ryšį ir bandykite dar kartą arba pasirinkite kalbą čia."
+    "failed": "Meniu neįsikėlė. Patikrinkite ryšį ir bandykite dar kartą arba pasirinkite kalbą čia.",
+    "continueIn": "Tęsti kalba: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Apie mus",
-      "company": "Įmonė",
       "contact": "Kontaktai",
       "workWithUs": "Dirbkite su mumis",
       "availability": "Kur galima įsigyti"
@@ -374,74 +374,110 @@
         "description": "Susisiekite su Rediacc komanda dėl atkūrimo po avarijos, partnerystės ar techninių klausimų. Atsakome per 48 valandas.",
         "keywords": "Rediacc kontaktai, atkūrimo po avarijos platforma, patikrintos atsarginės kopijos"
       },
-      "info": {
-        "title": "Ką gausite",
-        "description": "Tiesioginis ryšys su inžinierių komanda. Atsakome per 48 valandas.",
-        "methods": {
-          "general": {
-            "title": "Turite klausimų?"
+      "title": "Parašykite mums",
+      "subtitle": "Savais žodžiais papasakokite, ko jums reikia. Atsakome per 48 valandas.",
+      "topics": {
+        "title": "Kas padeda mums gerai atsakyti",
+        "items": [
+          {
+            "title": "Turite klausimą",
+            "body": "Ką produktas daro, kiek kainuoja, ar tinka jūsų sistemoms: klauskite taip, kaip klaustumėte kolegos."
           },
-          "technicalSupport": {
-            "title": "Esami klientai",
-            "description": "Kreipkitės tiesiai į savo pagalbos komandą."
+          {
+            "title": "Kažkas neveikia",
+            "body": "Rašykite iš savo paskyros el. pašto adreso. Parašykite, ką darėte ir ką matėte. Niekada nesiųskite mums slaptažodžio ar prieigos rakto."
+          },
+          {
+            "title": "Norite dirbti su mumis",
+            "body": "Kaip diegimo specialistas, kūrimo partneris ar perpardavėjas. Pakanka trijų sakinių apie jus."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Be formos",
+        "email": "El. paštas",
+        "post": "Paštu"
       }
     },
     "company": {
       "meta": {
-        "title": "Įmonė | Rediacc: kopijos, atlaikančios išpirkos ataką",
-        "description": "Rediacc kuria atsarginių kopijų ir atkūrimo programinę įrangą jūsų serveriams: klonuokite gamybinę aplinką, saugiai testuokite ir atkurkite iš kopijų.",
+        "title": "Įmonė | Rediacc: programų ir atsarginės kopijos",
+        "description": "Rediacc programinė įranga kopijuoja ištisas programas su duomenimis, daro atsargines jų kopijas ir atkuria jas jūsų serveriuose. Ką darome ir kaip dirbame.",
         "keywords": "Rediacc įmonė, atsarginės kopijos savo serveriuose, atkūrimo po avarijos programinė įranga, infrastruktūros patikimumas"
       },
       "hero": {
-        "title": "Atsarginių kopijų ir atkūrimo programinė įranga, kurią valdote jūs",
-        "subtitle": "Rediacc skirta komandoms, kurios prižiūri gamybines sistemas ir negali jų prarasti."
+        "title": "Pirma išbandykite, tada keiskite",
+        "subtitle": "Rediacc kuria programinę įrangą komandoms, kurių sistemos negali sustoti. Ji veikia jūsų pačių serveriuose, o viską valdote jūs."
       },
       "overview": {
         "title": "Ką darome",
-        "description": "Rediacc yra savo serveriuose diegiama programinė įranga atsarginėms kopijoms, klonavimui ir atkūrimui po avarijos. Ji veikia jūsų serveriuose, per kelias sekundes nukopijuoja ištisas gamybines sistemas ir atkuria programas su duomenimis iš atsarginių kopijų."
-      },
-      "mission": {
-        "title": "Mūsų misija: kad avarijos taptų neįmanomos",
-        "description": "Kas 47 dienas DI ištrina gamybinę duomenų bazę. Kasmet sugenda 1,71 % diskų. 75 % išpirkos programų taikosi į atsargines kopijas.",
-        "belief": "Free planas daro viską, ką ir mokami planai. Tas pats btrfs klonavimas. Tas pats LUKS šifravimas. Tos pačios užrakintos, vieną kartą įrašomos atsarginės kopijos. Tik mažesnės ribos. Jokių užrakintų funkcijų. Jokių spąstų."
-      },
-      "values": {
-        "title": "Mūsų vertybės",
         "items": {
-          "simplicity": {
-            "title": "Pirmiausia paprastumas",
-            "description": "Viena komanda nukopijuoja 241 GB veikiančios sistemos duomenų. Tai visas sudėtingumas."
+          "copy": {
+            "title": "Kopijavimas",
+            "body": "Viena komanda per kelias sekundes nukopijuoja visą veikiančią programą su duomenimis. Bandote kopijoje, o tikroji sistema veikia toliau."
           },
-          "security": {
-            "title": "Saugumas nuo pat pradžių",
-            "description": "LUKS šifravimas diske. TLS tinkle. Atskiras Docker variklis kiekvienai programai. Apsaugotas kiekvienas sluoksnis."
+          "backUp": {
+            "title": "Atsarginis kopijavimas",
+            "body": "Atsarginės kopijos iš serverio išsiunčiamos užšifruotos jūsų raktu. Po pirmosios keliauja tik pakeitimai."
           },
-          "success": {
-            "title": "Klientų sėkmė",
-            "description": "Save vertiname pagal jūsų atkūrimo laiką, o ne pagal funkcijų skaičių."
-          },
-          "innovation": {
-            "title": "Nuolatinės naujovės",
-            "description": "Naujas versijas išleidžiame kas savaitę. Kiekviena išsprendžia tikrą diegimo problemą, apie kurią pranešė naudotojai."
-          },
-          "global": {
-            "title": "Globalus mąstymas",
-            "description": "Daug kalbų. Naudojimo duomenys lieka ES. Įmonė ES, o BDAR įdiegtas nuo pat pradžių."
-          },
-          "transparency": {
-            "title": "Skaidrumas",
-            "description": "Atviras bendravimas, sąžiningos kainos ir aiški dokumentacija. Jokių paslėptų mokesčių, netikėtumų ar smulkaus šrifto."
+          "bringBack": {
+            "title": "Atkūrimas",
+            "body": "Iš atsarginės kopijos gaunama nauja kopija su konteineriais, duomenimis ir nustatymais. Prieš naudodami ją patikrinate."
           }
         }
       },
+      "mission": {
+        "title": "Nė viena komanda neturėtų bijoti artėjančio atnaujinimo",
+        "description": "Prieš keisdami nusikopijuokite. Atsarginę kopiją pasidarykite, kol jos dar nereikia. Pasitikėkite tik patikrinę."
+      },
+      "values": {
+        "title": "Kaip dirbame",
+        "items": {
+          "simplicity": {
+            "title": "Paprasti žodžiai, paprasti žingsniai",
+            "description": "Užtenka vienos komandos arba vieno paprastais žodžiais užduoto klausimo mūsų DI asistentui. Pagalbos puslapiai tą patį paaiškina daugeliu kalbų."
+          },
+          "security": {
+            "title": "Saugu nuo pat pradžių",
+            "description": "Kiekviena programa turi savo užšifruotą diską ir savo Docker variklį. Atsarginės kopijos iš jūsų serverio išeina užšifruotos."
+          },
+          "success": {
+            "title": "Sprendžiate jūs",
+            "description": "Mūsų DI asistentas parengia komandas ir jas paaiškina. Jūs jas patikrinate ir patvirtinate."
+          },
+          "innovation": {
+            "title": "Kuriame kartu su jumis",
+            "description": "Klausiame įmonių, kas joms kelia rūpesčių, ir toliau kuriame būtent tai. Penkios iš jų tampa mūsų kūrimo partnerėmis.",
+            "link": "Tapti kūrimo partneriu"
+          },
+          "global": {
+            "title": "Įsikūrę ES",
+            "description": "Esame įmonė iš ES. Naudojimo duomenys saugomi ES ir siunčiami tik jums sutikus."
+          },
+          "transparency": {
+            "title": "Atvirai apie kainas ir ribas",
+            "description": "Mūsų kainos skelbiamos svetainėje. Pasakome ir tai, ko programinė įranga negali."
+          }
+        }
+      },
+      "facts": {
+        "title": "Faktai apie įmonę",
+        "founder": "Įkūrėjas",
+        "business": "Ką kuriame",
+        "businessValue": "Programinę įrangą, kuri kopijuoja serverių programas, daro atsargines jų kopijas ir jas atkuria",
+        "madeFor": "Kam skirta",
+        "madeForValue": "Komandoms, turinčioms savo serverius",
+        "since": "Prie Rediacc dirbame nuo",
+        "registered": "Registracijos data",
+        "contact": "Kontaktai",
+        "legal": "Visa teisinė informacija"
+      },
       "cta": {
-        "title": "Išbandykite nemokamai",
-        "subtitle": "Susikurkite nemokamą paskyrą ir įdiekite CLI.",
+        "title": "Išbandykite savo serveryje",
+        "subtitle": "Free planas kopijuoja, šifruoja ir daro atsargines kopijas taip pat kaip mokami planai, tik ribos mažesnės. Saugykla atsarginėms kopijoms pasirūpinate patys.",
         "buttons": {
-          "contact": "Susisiekti",
-          "learnMore": "Kaip tai veikia"
+          "start": "Pradėti nemokamai",
+          "contact": "Parašyti mums"
         }
       }
     },
@@ -9547,17 +9583,135 @@
       "meta": {
         "title": "Pradėkite su Rediacc | Nemokama paskyra arba CLI",
         "description": "Du nemokami būdai pradėti: susikurkite paskyrą su apžvalga, licencijomis ir kopijų saugyklomis arba įdiekite CLI be paskyros."
+      },
+      "title": "Pradėkite nemokamai",
+      "subtitle": "Yra du būdai. Abu nemokami, o mokėjimo duomenų neprašome.",
+      "account": {
+        "title": "Su paskyra",
+        "for": "Jums patinka dirbti naršyklėje.",
+        "points": [
+          "Konsolė ir DI asistentas jūsų naršyklėje",
+          "Programos iki {{gb}} GB, {{machines}} serveriuose",
+          "Vienam asmeniui",
+          "Atsarginės kopijos keliauja į jūsų pačių S3 saugyklą"
+        ]
+      },
+      "cli": {
+        "title": "Be paskyros",
+        "for": "Jums patinka komandinė eilutė.",
+        "points": [
+          "Mūsų komandinės eilutės įrankis, skirtas Linux, macOS ir Windows",
+          "Po vieną nemokamą licenciją kiekvienai programai iki {{gb}} GB",
+          "Nereikia nei vardo, nei el. pašto adreso",
+          "Paskyrą galėsite susikurti vėliau"
+        ]
+      },
+      "hint": "Nežinote, ką rinktis? Rinkitės paskyrą. Komandinės eilutės įrankis veikia ir su ja.",
+      "next": {
+        "title": "Jūsų pirmieji žingsniai",
+        "items": [
+          {
+            "title": "Pridėkite serverį",
+            "body": "Linux serveris, kuris priklauso jums arba kurį nuomojate. Programinė įranga veikia jame, o ne pas mus."
+          },
+          {
+            "title": "Nukopijuokite programą",
+            "body": "Paimkite nedidelę programą, nukopijuokite ją ir ką nors pakeiskite. Originalas lieka toks, koks buvo."
+          },
+          {
+            "title": "Atkurkite iš atsarginės kopijos",
+            "body": "Vieną kartą pasidarykite atsarginę programos kopiją ir iš jos atkurkite programą kaip naują kopiją. Tada žinosite, kad tai veikia."
+          }
+        ]
+      },
+      "help": {
+        "title": "Reikia pagalbos?",
+        "body": "Mūsų vadove parodytas kiekvienas žingsnis ir jo komanda. Jei įstrigsite, parašykite mums.",
+        "guide": "Skaityti greitos pradžios vadovą"
       }
     },
     "workWithUs": {
       "breadcrumb": "Dirbkite su mumis",
       "meta": {
         "title": "Dirbkite su mumis kaip nepriklausomas partneris",
-        "description": "Žinote įmonę, kuriai reikia saugių sistemų kopijų? Supažindinkite ją su Rediacc arba parduokite su mumis. Nepriklausoma veikla registruotam verslui."
+        "description": "Diekite Rediacc savo klientams, supažindinkite mus su įmone arba parduokite kartu su mumis. Savarankiškas darbas registruotam verslui."
       },
       "hero": {
         "title": "Geras darbas jūsų sąlygomis",
-        "subtitle": "Pažįstate įmonių, kurioms praverstų Rediacc? Supažindinkite jas su mumis arba parduokite kartu su mumis. Liekate nepriklausomi ir patys sprendžiate, kada dirbti."
+        "subtitle": "Prižiūrite kitų įmonių serverius. Suteikite joms saugias kopijas ir patikrintas atsargines kopijas. Liekate savarankiški.",
+        "cta": "Tapti diegimo specialistu"
+      },
+      "setup": {
+        "title": "Diegimo specialistas: jūsų klientas, jūsų darbas, jūsų kaina",
+        "lede": "Jūs įdiegiate Rediacc savo klientams ir jį prižiūrite. Klientai moka jums už darbą jūsų nustatyta kaina. Licencija išduodama kliento vardu, o klientas suteikia jums prieigą.",
+        "flow": {
+          "you": "Jūs",
+          "youNote": "diegimo specialistas",
+          "customer": "Jūsų klientas",
+          "customerNote": "valdo serverius",
+          "rediacc": "Rediacc",
+          "rediaccNote": "kuria programinę įrangą",
+          "work": "jūsų darbas",
+          "paysYou": "moka jums",
+          "software": "programinė įranga",
+          "paysPlan": "moka už planą",
+          "help": "Rediacc teikia jums instrukcijas ir atsakymus"
+        },
+        "parts": {
+          "title": "Kas ką daro",
+          "items": [
+            {
+              "title": "Jūs",
+              "body": "Pažįstate klientą, parenkate, kas jam tinka, ir atsiliepiate, kai jis skambina."
+            },
+            {
+              "title": "Mūsų DI asistentas",
+              "body": "Jis parengia komandas ir jas paaiškina. Jūs jas patikrinate ir patvirtinate. Už jus jis niekada nesprendžia."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Mūsų instrukcijos ir vaizdo įrašai supažindina su produktu. Praktikuojatės nemokamoje paskyroje, o mes atsakome į klausimus."
+            }
+          ]
+        },
+        "start": {
+          "title": "Nuo ko viskas prasideda",
+          "items": [
+            {
+              "title": "Papasakokite apie save",
+              "body": "Užtenka trijų sakinių: jūsų verslas, jūsų klientai, jūsų sistemos."
+            },
+            {
+              "title": "Atlikite pirmą užduotį",
+              "body": "Įkelkite vieną programą į bandomąjį serverį, pasidarykite jos kopiją ir atkurkite programą iš atsarginės kopijos."
+            },
+            {
+              "title": "Pradėkite nuo vieno kliento",
+              "body": "Jūs sprendžiate, su kuo, kada ir už kokią kainą. Su pirmuoju diegimu padėsime."
+            }
+          ]
+        },
+        "know": {
+          "title": "Ką verta žinoti diegimo specialistui",
+          "items": [
+            {
+              "title": "Jums moka jūsų klientas",
+              "body": "Už diegimo darbą mes nemokame ir iš jūsų kainos dalies neimame."
+            },
+            {
+              "title": "Atlygis už rekomendaciją skaičiuojamas atskirai",
+              "body": "Taip pat galite tapti rekomenduojančiu partneriu. Jei klientas moka jums už patarimus ar darbą, jo vadovybė turi raštu sutikti prieš pirmąjį užsakymą. Atlygio nėra, jei sprendimą pirkti priimate jūs arba jūs tvarkote užsakymą."
+            },
+            {
+              "title": "Norite parduoti patys?",
+              "body": "Nuo 40 licencijų tai galima. Perpardavėjas perka iš mūsų ir parduoda savo vardu už savo kainą. Kaip tai vyksta, rodo mūsų partnerių puslapis."
+            }
+          ]
+        },
+        "final": {
+          "title": "Jūs išmanote serverius. Mes išmanome atsargines kopijas.",
+          "body": "Papasakokite apie save. Užtenka trijų sakinių."
+        }
       },
       "facts": {
         "title": "Ką verta žinoti iš pradžių",
@@ -9585,8 +9739,8 @@
         }
       },
       "list": {
-        "title": "Du būdai dirbti su mumis",
-        "lede": "Pirmą kartą? Pradėkite nuo rekomendacijų. Tai paprasta ir nemokama.",
+        "title": "Kiti būdai dirbti su mumis",
+        "lede": "Serverių neprižiūrite? Pradėkite nuo rekomendacijų. Tai paprasta ir nemokama.",
         "cta": "Skaityti daugiau"
       },
       "product": {
@@ -9783,7 +9937,7 @@
             },
             {
               "title": "Papasakokite apie savo darbą",
-              "body": "Raštu atsakykite į kelis klausimus apie savo patirtį. Jei pasiūlysime pokalbį su DI, galite rinktis jį."
+              "body": "Raštu atsakykite į kelis klausimus apie savo patirtį."
             },
             {
               "title": "Sprendžia žmogus",
@@ -9794,24 +9948,6 @@
               "body": "Prieš pasirašydami matote sutartį ir visus atlygius. Kai klientas sumoka, uždirbate atlygį, o mes jį išmokame iki kito mėnesio pabaigos."
             }
           ],
-          "talk": {
-            "title": "Trumpas pokalbis arba raštu",
-            "lede": "Norime išgirsti, kaip dirbate. Jei pasiūlome abu būdus, renkatės jūs.",
-            "items": [
-              {
-                "title": "Pokalbis su DI",
-                "body": "Pokalbis vyksta jūsų naršyklėje. Balsas pradžioje pasako, kad tai DI. Garso nesaugome, tik tekstą nustatytą laiką."
-              },
-              {
-                "title": "Atsakykite raštu",
-                "body": "Gaunate tuos pačius klausimus ir galite neskubėti. Jei pokalbio nepasiūlome, atsakote raštu."
-              },
-              {
-                "title": "Sprendžia žmogus",
-                "body": "DI neskiria balų ir nieko nesprendžia. Jūsų atsakymus perskaito žmogus ir nusprendžia."
-              }
-            ]
-          },
           "who": [
             "Turite įmonę su bent trimis darbuotojais",
             "Jūsų verslas įregistruotas ir turi mokesčių mokėtojo kodą",
@@ -9861,12 +9997,8 @@
               "answer": "Jei pinigai grąžinami dėl mūsų klaidos ar geranoriškumo, atlygis lieka jums. Jei priežastis ne mūsų, už tuos pinigus atlygio nėra. Tą atlygį išskaičiuojame iš vėlesnių jūsų atlygių, o tai, kas tada dar lieka neišskaičiuota, grąžinate."
             },
             {
-              "question": "Ar privalau kalbėti su DI?",
-              "answer": "Ne. Į tuos pačius klausimus visada galite atsakyti raštu."
-            },
-            {
-              "question": "Ar DI sprendžia dėl manęs?",
-              "answer": "Ne. Jūsų atsakymus perskaito žmogus ir nusprendžia. DI balų neskiria."
+              "question": "Kas priima sprendimą dėl manęs?",
+              "answer": "Žmogus. Vienas iš mūsų komandos perskaito jūsų atsakymus ir priima sprendimą."
             },
             {
               "question": "Ar galiu dirbti ir kitoms įmonėms?",
@@ -9883,6 +10015,113 @@
             "cta": "Peržiūrėti rekomenduojančio partnerio vaidmenį"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Kūrimo partneriai",
+      "meta": {
+        "title": "Kūrimo partneriai: kurkite Rediacc kartu su mumis",
+        "description": "Pasirenkame penkias įmones ir glaudžiai dirbame su kiekviena. Business planas už pusę kainos, kol liekate klientai, iki 10 licencijų."
+      },
+      "hero": {
+        "eyebrow": "Kūrimo partneriai",
+        "title": "Kurkite Rediacc kartu su mumis",
+        "subtitle": "Pasirenkame penkias įmones ir glaudžiai dirbame su kiekviena. Jūs naudojate Rediacc tikroje sistemoje, o jūsų poreikiai lemia, ką kursime toliau.",
+        "cta": "Papasakoti apie savo sistemas"
+      },
+      "time": {
+        "title": "Šeši mėnesiai petys į petį",
+        "lede": "Priimame penkias įmones, ne daugiau. Todėl kiekviena gauna tikrą atsakymą iš tikro žmogaus.",
+        "start": "Įdiegiame kartu",
+        "startNote": "Jūsų pirmąją sistemą",
+        "talks": "Atviras pokalbis kas mėnesį",
+        "talksNote": "30 minučių, šešis kartus",
+        "end": "Apžvelgiame, kas padaryta",
+        "endNote": "Kas bus toliau"
+      },
+      "price": {
+        "title": "Pusė kainos visą laiką, kol esate mūsų klientas",
+        "note": "Penkios įmonės padeda mums kurti produktą. Joms ši kaina taikoma Business planui, ne daugiau kaip 10 licencijų, nuo pirmos dienos."
+      },
+      "deal": {
+        "title": "Ką gaunate jūs ir ko prašome mes",
+        "getTitle": "Jūs gaunate",
+        "get": [
+          "Business planą už pusę kainos visą laiką, kol esate mūsų klientas, ne daugiau kaip 10 licencijų",
+          "Pirmosios sistemos įdiegimą, kurį atliekame kartu su jumis",
+          "Tiesioginį ryšį su žmonėmis, kurie kuria Rediacc",
+          "Jūsų pageidavimus apsvarstome pirmiausia. Atvirai pasakome, ką darysime, o ko ne"
+        ],
+        "askTitle": "Mes prašome",
+        "ask": [
+          "Naudoti produktą bent vienoje tikroje sistemoje, ne tik bandomojoje",
+          "Kartą per mėnesį skirti mums 30 minučių pokalbiui",
+          "Pasakyti, kas blogai, ne tik kas gerai",
+          "Jei norėsite, leisti mums papasakoti jūsų istoriją. Pirmiausia ją perskaitysite jūs"
+        ]
+      },
+      "fit": {
+        "title": "Kam tai tinka",
+        "items": [
+          {
+            "title": "Turite savo serverius",
+            "body": "Savo patalpose ar nuomojamus, su sistemomis, kurios negali sustoti."
+          },
+          {
+            "title": "Jums reikia saugių bandymų ar kopijų",
+            "body": "Norite išbandyti atnaujinimą pilnoje kopijoje, kol jis dar nepalietė tikrosios sistemos."
+          },
+          {
+            "title": "Galite priimti sprendimus",
+            "body": "Jūsų pusėje vienas žmogus gali pasakyti „taip“, o vienas gali dirbti su mumis."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Aiškios taisyklės",
+        "items": [
+          {
+            "title": "Aiški kaina",
+            "body": "Pusė dabartinės mūsų kainoraščio kainos, ne daugiau kaip 10 licencijų, nuo pirmos dienos. Kitos licencijos kainuoja įprastą kainą. Ši nuolaida nesumuojama su kitomis, pavyzdžiui, su nuolaida startuoliams."
+          },
+          {
+            "title": "Ar pasakoti jūsų istoriją, sprendžiate jūs",
+            "body": "Atsisakę neprarandate jokios naudos. Jei istoriją paskelbiame, nurodome, kad mokate pusę kainos."
+          },
+          {
+            "title": "Įprasta sutartis",
+            "body": "Prieš apsispręsdami gaunate asmeninį pasiūlymą raštu. Turite visas Business plano teises ir galite jo atsisakyti kiekvieno apmokėto laikotarpio pabaigoje. Pasiūlymas skirtas tik jūsų įmonei ir nustoja galioti, jei įmonė parduodama."
+          }
+        ]
+      },
+      "start": {
+        "title": "Kaip pradėti",
+        "items": [
+          {
+            "title": "Parašykite mums",
+            "body": "Papasakokite, kokios sistemos pas jus veikia, kas kelia didžiausią nerimą ir koks rezultatas būtų geras. Atsakome visiems, ir tada, kai atsakymas neigiamas."
+          },
+          {
+            "title": "Pirmas pokalbis",
+            "body": "30 minučių, kad pamatytume, ar tinkame vieni kitiems."
+          },
+          {
+            "title": "Jūsų asmeninis pasiūlymas",
+            "body": "Perskaitote jį, paklausiate, ko tik norite, ir tada apsisprendžiate."
+          }
+        ]
+      },
+      "person": {
+        "title": "Jūsų kontaktas",
+        "quote": "Kas jums kelia nerimą dėl serverių? Parašykite mums ir gausite atsakymą.",
+        "role": "Rediacc įkūrėjas",
+        "photo": "Portretas: {{name}}",
+        "link": "LinkedIn profilis"
+      },
+      "band": {
+        "title": "Kurkite Rediacc kartu su mumis",
+        "body": "Kūrimo partnerėmis pasirenkame penkias įmones. Jos gauna Business planą už pusę kainos ir tiesioginį ryšį su mumis.",
+        "cta": "Peržiūrėti pasiūlymą"
       }
     },
     "businessGuide": {
@@ -10021,6 +10260,7 @@
       },
       "breadcrumb": "Prieinamumas",
       "title": "Kur prieinamas Rediacc",
+      "subtitle": "Sužinokite, kas jūsų šalyje šiandien įmanoma ir kodėl kai kas neįmanoma.",
       "choice": {
         "label": "Mano šalis",
         "placeholder": "Pasirinkite",
@@ -10032,6 +10272,12 @@
         "companies": "Mokami planai įmonėms",
         "privatePeople": "Mokami planai privatiems asmenims",
         "partners": "Dirbkite su mumis kaip partneris"
+      },
+      "about": {
+        "free": "Rediacc išbandyti ir mažoms programėlėms. Mokėjimo duomenų nereikia.",
+        "companies": "Įmonėms, viešojo sektoriaus įstaigoms ir kitoms organizacijoms.",
+        "privatePeople": "Žmonėms, kurie užsisako sau.",
+        "partners": "Atvedate mums klientų ir gaunate atlygį, kai šie klientai sumoka."
       },
       "short": {
         "free": "Nemokamas planas",
@@ -10105,6 +10351,10 @@
         "title": "Visos šalys",
         "hint": "Skaičiai rodo, keliose šalyse tai šiandien įmanoma, įskaitant pagal užklausą ar pasiūlymą.",
         "count": "{{count}} iš {{total}}"
+      },
+      "help": {
+        "title": "Ar jūsų šalyje ko nors trūksta?",
+        "body": "Parašykite, ko jums reikia. Tai padeda mums nuspręsti, kur eiti toliau, ir gausite atsakymą."
       },
       "regions": {
         "eu": "Europos Sąjunga",

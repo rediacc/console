@@ -126,7 +126,8 @@
     "noMatch": "Tidak ada yang ditemukan",
     "stored": "Kami menyimpan pilihan Anda di perangkat ini.",
     "loading": "Memuat",
-    "failed": "Menu tidak dapat dimuat. Periksa koneksi Anda dan coba lagi, atau pilih bahasa di sini."
+    "failed": "Menu tidak dapat dimuat. Periksa koneksi Anda dan coba lagi, atau pilih bahasa di sini.",
+    "continueIn": "Lanjutkan dalam {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Tentang Kami",
-      "company": "Perusahaan",
       "contact": "Kontak",
       "workWithUs": "Bekerja sama dengan kami",
       "availability": "Negara yang tersedia"
@@ -374,74 +374,110 @@
         "description": "Hubungi tim Rediacc tentang pemulihan bencana, kemitraan, atau pertanyaan teknis. Kami membalas dalam 48 jam.",
         "keywords": "kontak Rediacc, platform pemulihan bencana, cadangan terverifikasi"
       },
-      "info": {
-        "title": "Yang Anda Dapatkan",
-        "description": "Jalur langsung ke tim engineering. Kami membalas dalam 48 jam.",
-        "methods": {
-          "general": {
-            "title": "Ada pertanyaan?"
+      "title": "Hubungi kami",
+      "subtitle": "Sampaikan kebutuhan Anda dengan kata-kata Anda sendiri. Kami membalas dalam 48 jam.",
+      "topics": {
+        "title": "Yang membantu kami menjawab dengan baik",
+        "items": [
+          {
+            "title": "Anda punya pertanyaan",
+            "body": "Apa fungsinya, berapa biayanya, atau apakah cocok dengan sistem Anda: tanyakan saja seperti Anda bertanya kepada rekan kerja."
           },
-          "technicalSupport": {
-            "title": "Sudah Menjadi Pelanggan",
-            "description": "Hubungi tim dukungan Anda secara langsung."
+          {
+            "title": "Ada yang tidak berfungsi",
+            "body": "Tulislah dari alamat email akun Anda. Ceritakan apa yang Anda lakukan dan apa yang Anda lihat. Jangan pernah mengirimkan kata sandi atau kunci akses kepada kami."
+          },
+          {
+            "title": "Anda ingin bekerja sama dengan kami",
+            "body": "Sebagai ahli penyiapan, mitra desain, atau reseller. Tiga kalimat tentang Anda sudah cukup."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Tanpa formulir",
+        "email": "Email",
+        "post": "Lewat pos"
       }
     },
     "company": {
       "meta": {
-        "title": "Perusahaan | Rediacc - Cadangan yang Tahan Ransomware",
-        "description": "Rediacc membuat perangkat lunak pencadangan dan pemulihan bencana self-hosted: kloning produksi, uji dengan aman, dan pulihkan dari cadangan.",
+        "title": "Perusahaan | Rediacc: salinan dan cadangan di server sendiri",
+        "description": "Perangkat lunak Rediacc menyalin, mencadangkan, dan memulihkan aplikasi beserta datanya di server Anda. Kenali apa yang kami buat dan cara kami bekerja.",
         "keywords": "perusahaan Rediacc, pencadangan self-hosted, perangkat lunak pemulihan bencana, keandalan infrastruktur"
       },
       "hero": {
-        "title": "Perangkat Lunak Pencadangan dan Pemulihan di Bawah Kendali Anda",
-        "subtitle": "Rediacc dibuat untuk tim yang menjalankan sistem produksi dan tidak boleh kehilangannya."
+        "title": "Ubah sistem Anda dengan lebih tenang",
+        "subtitle": "Rediacc membuat perangkat lunak untuk tim yang sistemnya tidak boleh gagal. Perangkat lunak ini berjalan di server Anda sendiri, dan kendali tetap di tangan Anda."
       },
       "overview": {
-        "title": "Yang Kami Lakukan",
-        "description": "Rediacc adalah perangkat lunak self-hosted untuk pencadangan, kloning, dan pemulihan bencana. Perangkat lunak ini berjalan di server Anda sendiri, menyalin seluruh sistem produksi dalam hitungan detik, dan memulihkan aplikasi beserta datanya dari cadangan."
-      },
-      "mission": {
-        "title": "Misi Kami: Membuat Bencana Mustahil",
-        "description": "Setiap 47 hari, AI menghapus sebuah database produksi. Setiap tahun, 1,71% drive rusak. 75% ransomware menyasar cadangan.",
-        "belief": "Paket Free bisa melakukan semua yang bisa dilakukan paket berbayar. Kloning btrfs yang sama. Enkripsi LUKS yang sama. Cadangan terkunci sekali tulis yang sama. Hanya batasnya lebih kecil. Tanpa pembatasan fitur. Tanpa janji yang menjebak."
-      },
-      "values": {
-        "title": "Nilai Kami",
+        "title": "Apa yang kami kerjakan",
         "items": {
-          "simplicity": {
-            "title": "Kesederhanaan Utama",
-            "description": "Satu perintah untuk menyalin 241 GB data aktif. Itulah seluruh jatah kerumitannya."
+          "copy": {
+            "title": "Salin",
+            "body": "Satu perintah menyalin seluruh aplikasi aktif beserta datanya dalam hitungan detik. Silakan uji pada salinan, sementara sistem asli tetap berjalan."
           },
-          "security": {
-            "title": "Keamanan Sejak Perancangan",
-            "description": "Enkripsi LUKS pada disk. TLS di jaringan. Mesin Docker terpisah untuk tiap aplikasi. Setiap lapisan dikunci."
+          "backUp": {
+            "title": "Cadangkan",
+            "body": "Cadangan dienkripsi dengan kunci Anda sebelum keluar dari server. Setelah yang pertama, hanya perubahan yang dikirim."
           },
-          "success": {
-            "title": "Keberhasilan Pelanggan",
-            "description": "Kami mengukur diri dari waktu pemulihan Anda, bukan dari jumlah fitur kami."
-          },
-          "innovation": {
-            "title": "Inovasi Berkelanjutan",
-            "description": "Kami merilis setiap minggu. Setiap rilis menyelesaikan masalah deployment nyata yang dilaporkan pengguna kami."
-          },
-          "global": {
-            "title": "Berpikir Global",
-            "description": "Banyak bahasa. Data penggunaan tetap berada di Uni Eropa. Perusahaan di Uni Eropa, dengan GDPR sudah tertanam."
-          },
-          "transparency": {
-            "title": "Transparansi",
-            "description": "Komunikasi terbuka, harga yang jujur, dan dokumentasi yang jelas. Tanpa biaya tersembunyi, tanpa kejutan, tanpa syarat berhuruf kecil."
+          "bringBack": {
+            "title": "Pulihkan",
+            "body": "Cadangan kembali sebagai salinan baru, lengkap dengan kontainer, data, dan pengaturan. Periksa dulu, baru dipakai."
           }
         }
       },
+      "mission": {
+        "title": "Tim mana pun tidak perlu cemas menghadapi pembaruan berikutnya",
+        "description": "Salin sebelum mengubah. Cadangkan sebelum dibutuhkan. Uji sebelum dipercaya."
+      },
+      "values": {
+        "title": "Cara kami bekerja",
+        "items": {
+          "simplicity": {
+            "title": "Bahasa sederhana, langkah sederhana",
+            "description": "Cukup satu perintah, atau satu pertanyaan dengan bahasa sehari-hari kepada asisten AI kami. Halaman bantuan kami menjelaskan hal yang sama dalam banyak bahasa."
+          },
+          "security": {
+            "title": "Aman sejak awal",
+            "description": "Setiap aplikasi punya disk terenkripsi dan mesin Docker sendiri. Cadangan Anda keluar dari server dalam keadaan terenkripsi."
+          },
+          "success": {
+            "title": "Anda yang memutuskan",
+            "description": "Asisten AI kami menyiapkan perintah dan menjelaskannya. Anda memeriksa, lalu menyetujui."
+          },
+          "innovation": {
+            "title": "Dibangun bersama Anda",
+            "description": "Kami bertanya kepada perusahaan apa yang mereka khawatirkan, lalu itu yang kami kerjakan berikutnya. Lima di antaranya menjadi mitra desain kami.",
+            "link": "Jadi mitra desain"
+          },
+          "global": {
+            "title": "Berbasis di Uni Eropa",
+            "description": "Kami perusahaan di Uni Eropa. Data penggunaan disimpan di Uni Eropa dan baru dikirim setelah Anda setuju."
+          },
+          "transparency": {
+            "title": "Terbuka soal harga dan batasan",
+            "description": "Harga kami tercantum di situs web. Kami juga memberi tahu apa yang tidak bisa dilakukan perangkat lunak ini."
+          }
+        }
+      },
+      "facts": {
+        "title": "Sekilas perusahaan",
+        "founder": "Pendiri",
+        "business": "Produk kami",
+        "businessValue": "Perangkat lunak untuk menyalin, mencadangkan, dan memulihkan aplikasi server",
+        "madeFor": "Dibuat untuk",
+        "madeForValue": "Tim yang mengelola server sendiri",
+        "since": "Rediacc dikembangkan sejak",
+        "registered": "Terdaftar sejak",
+        "contact": "Kontak",
+        "legal": "Informasi hukum lengkap"
+      },
       "cta": {
-        "title": "Coba Gratis",
-        "subtitle": "Buat akun gratis dan instal CLI.",
+        "title": "Silakan coba di server Anda sendiri",
+        "subtitle": "Paket Free menyalin, mengenkripsi, dan mencadangkan seperti paket berbayar, hanya batasnya lebih kecil. Penyimpanan untuk cadangan Anda sediakan sendiri.",
         "buttons": {
-          "contact": "Hubungi Kami",
-          "learnMore": "Lihat Cara Kerjanya"
+          "start": "Mulai gratis",
+          "contact": "Hubungi kami"
         }
       }
     },
@@ -9535,17 +9571,135 @@
       "meta": {
         "title": "Mulai dengan Rediacc | Akun Gratis atau CLI",
         "description": "Dua jalan masuk gratis: buat akun untuk dasbor, lisensi, dan penyimpanan cadangan, atau pasang CLI tanpa akun."
+      },
+      "title": "Mulai gratis",
+      "subtitle": "Ada dua cara. Keduanya gratis, dan kami tidak meminta data pembayaran.",
+      "account": {
+        "title": "Dengan akun",
+        "for": "Anda suka bekerja di browser.",
+        "points": [
+          "Konsol dan asisten AI di browser Anda",
+          "Aplikasi berukuran maksimal {{gb}} GB, di {{machines}} server",
+          "Untuk satu orang",
+          "Cadangan disimpan di penyimpanan S3 milik Anda sendiri"
+        ]
+      },
+      "cli": {
+        "title": "Tanpa akun",
+        "for": "Anda suka baris perintah.",
+        "points": [
+          "Alat baris perintah kami untuk Linux, macOS, dan Windows",
+          "Satu lisensi gratis untuk setiap aplikasi berukuran maksimal {{gb}} GB",
+          "Tidak perlu nama maupun alamat email",
+          "Anda bisa membuat akun nanti"
+        ]
+      },
+      "hint": "Masih ragu? Pilih akun. Alat baris perintah juga bisa dipakai dengannya.",
+      "next": {
+        "title": "Langkah pertama Anda",
+        "items": [
+          {
+            "title": "Tambahkan server",
+            "body": "Server Linux yang Anda miliki atau sewa. Perangkat lunak berjalan di sana, bukan di tempat kami."
+          },
+          {
+            "title": "Buat salinan",
+            "body": "Ambil satu aplikasi kecil, salin, lalu ubah sesuatu. Yang asli tetap seperti semula."
+          },
+          {
+            "title": "Pulihkan cadangan",
+            "body": "Cadangkan aplikasi sekali, lalu pulihkan sebagai salinan baru. Dengan begitu Anda tahu bahwa cara ini berfungsi."
+          }
+        ]
+      },
+      "help": {
+        "title": "Perlu bantuan?",
+        "body": "Panduan kami menunjukkan setiap langkah beserta perintahnya. Jika menemui kendala, silakan tulis kepada kami.",
+        "guide": "Baca panduan memulai cepat"
       }
     },
     "workWithUs": {
       "breadcrumb": "Kerja sama",
       "meta": {
         "title": "Bekerja sama dengan kami sebagai mitra independen",
-        "description": "Kenal bisnis yang butuh salinan aman dari sistemnya? Kenalkan ke Rediacc atau jual bersama kami. Kerja independen untuk bisnis terdaftar."
+        "description": "Siapkan Rediacc untuk pelanggan Anda, kenalkan sebuah bisnis kepada kami, atau jual bersama kami. Kerja independen untuk usaha yang terdaftar."
       },
       "hero": {
         "title": "Pekerjaan yang baik, dengan cara Anda sendiri",
-        "subtitle": "Kenal bisnis yang bisa memakai Rediacc? Kenalkan kepada kami, atau jual bersama kami. Anda tetap independen dan menentukan sendiri kapan bekerja."
+        "subtitle": "Anda mengurus server untuk bisnis lain. Bantu mereka punya salinan yang aman dan cadangan yang teruji. Anda tetap independen.",
+        "cta": "Jadi ahli penyiapan"
+      },
+      "setup": {
+        "title": "Ahli penyiapan: pelanggan Anda, jasa Anda, harga Anda",
+        "lede": "Anda menginstal Rediacc untuk pelanggan dan merawatnya. Mereka membayar jasa Anda sesuai harga yang Anda tetapkan. Lisensi atas nama pelanggan, dan pelanggan yang memberi Anda akses.",
+        "flow": {
+          "you": "Anda",
+          "youNote": "ahli penyiapan",
+          "customer": "Pelanggan Anda",
+          "customerNote": "menjalankan server",
+          "rediacc": "Rediacc",
+          "rediaccNote": "membuat perangkat lunak",
+          "work": "jasa Anda",
+          "paysYou": "membayar Anda",
+          "software": "perangkat lunak",
+          "paysPlan": "membayar paket",
+          "help": "Rediacc memberi Anda panduan dan jawaban"
+        },
+        "parts": {
+          "title": "Pembagian peran",
+          "items": [
+            {
+              "title": "Anda",
+              "body": "Anda mengenal pelanggan, memilih yang cocok, dan siap saat mereka menelepon."
+            },
+            {
+              "title": "Asisten AI kami",
+              "body": "Ia menyiapkan perintah dan menjelaskannya. Anda memeriksa dan menyetujui. Ia tidak pernah memutuskan untuk Anda."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Panduan dan video kami mengenalkan produknya. Anda berlatih dengan akun gratis, dan pertanyaan Anda kami jawab."
+            }
+          ]
+        },
+        "start": {
+          "title": "Cara memulai",
+          "items": [
+            {
+              "title": "Perkenalkan diri Anda",
+              "body": "Tiga kalimat sudah cukup: usaha Anda, pelanggan Anda, sistem yang Anda urus."
+            },
+            {
+              "title": "Kerjakan tugas pertama",
+              "body": "Pasang satu aplikasi di server uji, buat salinannya, lalu pulihkan sebuah cadangan."
+            },
+            {
+              "title": "Mulai dengan satu pelanggan",
+              "body": "Anda yang menentukan siapa, kapan, dan berapa harganya. Kami bantu pada penyiapan pertama."
+            }
+          ]
+        },
+        "know": {
+          "title": "Yang perlu diketahui ahli penyiapan",
+          "items": [
+            {
+              "title": "Pelanggan yang membayar Anda",
+              "body": "Kami tidak membayar pekerjaan penyiapan, dan kami tidak mengambil bagian dari harga Anda."
+            },
+            {
+              "title": "Komisi referal diatur terpisah",
+              "body": "Anda juga bisa bergabung sebagai mitra referal. Jika pelanggan membayar Anda untuk saran atau pekerjaan, manajemennya harus setuju secara tertulis sebelum pesanan pertama. Tidak ada komisi jika Anda yang memutuskan pembelian atau mengurus pesanannya."
+            },
+            {
+              "title": "Ingin menjualnya sendiri?",
+              "body": "Bisa, mulai dari 40 lisensi. Sebagai reseller, Anda membeli dari kami dan menjual atas nama sendiri dengan harga sendiri. Caranya ada di halaman mitra kami."
+            }
+          ]
+        },
+        "final": {
+          "title": "Anda paham server. Kami paham cadangan.",
+          "body": "Silakan perkenalkan diri Anda. Tiga kalimat sudah cukup."
+        }
       },
       "facts": {
         "title": "Perlu diketahui dulu",
@@ -9573,8 +9727,8 @@
         }
       },
       "list": {
-        "title": "Dua cara bekerja sama",
-        "lede": "Baru di sini? Mulai dengan perkenalan. Sederhana dan gratis.",
+        "title": "Cara lain bekerja sama",
+        "lede": "Tidak mengurus server? Anda bisa mulai dengan mengenalkan pelanggan. Mudah dan gratis.",
         "cta": "Baca selengkapnya"
       },
       "product": {
@@ -9771,7 +9925,7 @@
             },
             {
               "title": "Ceritakan pekerjaan Anda",
-              "body": "Jawab beberapa pertanyaan tentang pengalaman Anda secara tertulis. Jika kami menawarkan percakapan dengan AI, Anda bisa memilih itu sebagai gantinya."
+              "body": "Jawab beberapa pertanyaan tentang pengalaman Anda secara tertulis."
             },
             {
               "title": "Seseorang memutuskan",
@@ -9782,24 +9936,6 @@
               "body": "Anda melihat perjanjian dan semua komisi sebelum menandatangani. Saat pelanggan membayar, Anda memperoleh komisi, dan kami membayarnya paling lambat akhir bulan berikutnya."
             }
           ],
-          "talk": {
-            "title": "Percakapan singkat, atau tertulis",
-            "lede": "Kami ingin mendengar cara Anda bekerja. Jika kami menawarkan kedua cara, Anda yang memilih.",
-            "items": [
-              {
-                "title": "Bicara dengan AI",
-                "body": "Percakapan berjalan di browser Anda. Suara itu memberi tahu di awal bahwa ia adalah AI. Kami tidak menyimpan suaranya, hanya teksnya untuk jangka waktu tertentu."
-              },
-              {
-                "title": "Jawab secara tertulis",
-                "body": "Anda mendapat pertanyaan yang sama dan bisa menjawab tanpa terburu-buru. Jika kami tidak menawarkan percakapan, Anda menjawab secara tertulis."
-              },
-              {
-                "title": "Seseorang memutuskan",
-                "body": "AI tidak memberi skor dan tidak mengambil keputusan. Seseorang membaca jawaban Anda dan memutuskan."
-              }
-            ]
-          },
           "who": [
             "Anda punya perusahaan dengan minimal tiga karyawan",
             "Usaha Anda terdaftar dan punya nomor pajak",
@@ -9849,12 +9985,8 @@
               "answer": "Jika pengembalian dana itu karena kesalahan kami atau kemurahan hati kami, Anda tetap mendapat komisi Anda. Jika alasannya bukan dari kami, tidak ada komisi untuk uang itu. Kami memotong komisi itu dari komisi Anda berikutnya, dan yang masih terutang setelah itu Anda bayar kembali."
             },
             {
-              "question": "Apakah saya harus bicara dengan AI?",
-              "answer": "Tidak. Anda selalu bisa menjawab pertanyaan yang sama secara tertulis."
-            },
-            {
-              "question": "Apakah AI memutuskan tentang saya?",
-              "answer": "Tidak. Seseorang membaca jawaban Anda dan memutuskan. AI tidak memberi skor."
+              "question": "Siapa yang memutuskan tentang saya?",
+              "answer": "Manusia yang memutuskan. Seseorang dari tim kami membaca jawaban Anda lalu memutuskan."
             },
             {
               "question": "Bisakah saya juga bekerja untuk perusahaan lain?",
@@ -9871,6 +10003,113 @@
             "cta": "Lihat peran mitra referal"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Mitra desain",
+      "meta": {
+        "title": "Mitra desain: ikut membentuk Rediacc bersama kami",
+        "description": "Kami memilih lima perusahaan dan bekerja erat dengan masing-masing. Paket Business setengah harga selama Anda berlangganan, maksimal 10 lisensi."
+      },
+      "hero": {
+        "eyebrow": "Mitra desain",
+        "title": "Mari ikut membentuk Rediacc",
+        "subtitle": "Kami memilih lima perusahaan dan bekerja erat dengan masing-masing. Anda menjalankan Rediacc di sistem nyata, dan kebutuhan Anda ikut menentukan apa yang kami bangun berikutnya.",
+        "cta": "Ceritakan sistem Anda"
+      },
+      "time": {
+        "title": "Enam bulan, berjalan bersama",
+        "lede": "Kami menerima lima perusahaan saja, agar setiap perusahaan mendapat jawaban yang nyata dari orang yang nyata.",
+        "start": "Kami siapkan bersama Anda",
+        "startNote": "Sistem pertama Anda",
+        "talks": "Perbincangan jujur setiap bulan",
+        "talksNote": "30 menit, enam kali",
+        "end": "Meninjau bersama",
+        "endNote": "Langkah selanjutnya"
+      },
+      "price": {
+        "title": "Setengah harga selama Anda tetap berlangganan",
+        "note": "Berlaku untuk paket Business, maksimal 10 lisensi, sejak hari pertama."
+      },
+      "deal": {
+        "title": "Yang Anda dapatkan, dan yang kami harapkan",
+        "getTitle": "Anda mendapat",
+        "get": [
+          "Paket Business setengah harga selama Anda tetap berlangganan, maksimal 10 lisensi",
+          "Penyiapan sistem pertama Anda, dikerjakan bersama kami",
+          "Jalur langsung ke orang-orang yang membangun Rediacc",
+          "Keinginan Anda kami tinjau lebih dulu. Kami sampaikan terus terang mana yang akan dibuat dan mana yang tidak"
+        ],
+        "askTitle": "Kami harapkan",
+        "ask": [
+          "Pakai di satu sistem nyata, tidak hanya untuk uji coba",
+          "Berbincang dengan kami 30 menit, sebulan sekali",
+          "Sampaikan juga apa yang kurang, bukan hanya yang baik",
+          "Jika berkenan, izinkan kami menceritakan pengalaman Anda. Anda membacanya lebih dulu"
+        ]
+      },
+      "fit": {
+        "title": "Siapa yang cocok",
+        "items": [
+          {
+            "title": "Anda mengelola server sendiri",
+            "body": "Di gedung sendiri atau sewa, dengan sistem yang tidak boleh gagal."
+          },
+          {
+            "title": "Anda perlu pengujian atau salinan yang aman",
+            "body": "Anda ingin mencoba pembaruan di salinan lengkap sebelum menyentuh sistem asli."
+          },
+          {
+            "title": "Anda bisa mengambil keputusan",
+            "body": "Di pihak Anda ada orang yang bisa memberi persetujuan, dan ada yang bisa bekerja bersama kami."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Aturan yang terbuka",
+        "items": [
+          {
+            "title": "Harga yang jelas",
+            "body": "Setengah dari harga resmi kami saat ini untuk maksimal 10 lisensi, sejak hari pertama. Lisensi tambahan dikenai harga normal. Tidak dapat digabung dengan diskon lain, misalnya diskon untuk startup."
+          },
+          {
+            "title": "Cerita Anda, pilihan Anda",
+            "body": "Semua manfaat tetap Anda terima meskipun Anda tidak bersedia. Jika kami menerbitkannya, kami menyebutkan bahwa Anda membayar setengah harga."
+          },
+          {
+            "title": "Kontrak biasa",
+            "body": "Anda menerima penawaran pribadi secara tertulis sebelum memutuskan. Anda mendapat semua hak paket Business, dan dapat berhenti pada akhir setiap periode yang sudah dibayar. Penawaran ini hanya untuk perusahaan Anda dan berakhir jika perusahaan dijual."
+          }
+        ]
+      },
+      "start": {
+        "title": "Cara memulai",
+        "items": [
+          {
+            "title": "Hubungi kami",
+            "body": "Ceritakan apa yang Anda jalankan, apa yang paling mengkhawatirkan, dan hasil seperti apa yang Anda anggap baik. Setiap pesan kami balas, juga bila jawabannya tidak."
+          },
+          {
+            "title": "Perbincangan pertama",
+            "body": "30 menit untuk melihat apakah cocok bagi kedua pihak."
+          },
+          {
+            "title": "Penawaran pribadi Anda",
+            "body": "Silakan baca, tanyakan apa saja, lalu putuskan."
+          }
+        ]
+      },
+      "person": {
+        "title": "Kontak Anda",
+        "quote": "Apa yang membuat Anda khawatir soal server Anda? Silakan tulis kepada kami, dan Anda akan mendapat jawaban.",
+        "role": "Pendiri Rediacc",
+        "photo": "Foto {{name}}",
+        "link": "Profil di LinkedIn"
+      },
+      "band": {
+        "title": "Mari ikut membentuk Rediacc",
+        "body": "Kami memilih lima perusahaan sebagai mitra desain. Mereka mendapat paket Business setengah harga dan jalur langsung kepada kami.",
+        "cta": "Lihat penawaran kami"
       }
     },
     "businessGuide": {
@@ -10009,6 +10248,7 @@
       },
       "breadcrumb": "Ketersediaan",
       "title": "Di mana Rediacc tersedia",
+      "subtitle": "Lihat apa yang bisa dilakukan di negara Anda saat ini, dan mengapa ada yang belum bisa.",
       "choice": {
         "label": "Negara saya",
         "placeholder": "Silakan pilih",
@@ -10020,6 +10260,12 @@
         "companies": "Paket berbayar untuk perusahaan",
         "privatePeople": "Paket berbayar untuk perorangan",
         "partners": "Bekerja sama sebagai mitra"
+      },
+      "about": {
+        "free": "Untuk mencoba Rediacc dan untuk aplikasi kecil. Tidak perlu data pembayaran.",
+        "companies": "Untuk perusahaan, lembaga publik, dan organisasi lainnya.",
+        "privatePeople": "Untuk perorangan yang memesan bagi diri sendiri.",
+        "partners": "Anda membawa pelanggan, dan Anda mendapat komisi saat mereka membayar."
       },
       "short": {
         "free": "Paket gratis",
@@ -10093,6 +10339,10 @@
         "title": "Semua negara",
         "hint": "Angka menunjukkan di berapa negara hal itu dimungkinkan saat ini, termasuk atas permintaan atau lewat penawaran.",
         "count": "{{count}} dari {{total}}"
+      },
+      "help": {
+        "title": "Ada yang masih kurang di negara Anda?",
+        "body": "Ceritakan kebutuhan Anda. Ini membantu kami menentukan tujuan berikutnya, dan Anda pasti mendapat jawaban."
       },
       "regions": {
         "eu": "Uni Eropa",

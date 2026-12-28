@@ -6,7 +6,6 @@ import FAQSection from '../FAQSection.astro';
 import Sentences from '../Sentences.astro';
 import PartnerCountries from '../availability/PartnerCountries.astro';
 import AgentInvitation from './AgentInvitation.astro';
-import AgentTalk from './AgentTalk.astro';
 import CareersFacts from './CareersFacts.astro';
 import ReferralExample from './ReferralExample.astro';
 import { type CareersItem, type CareersRole, careersHref } from '../../config/careers';
@@ -139,9 +138,7 @@ const breadcrumbItems = [
       </div>
     </section>
 
-    {!isReferral && <AgentTalk lang={lang} />}
-
-    <section class:list={['cw-section', { 'cw-section--alt': !isReferral }]}>
+    <section class="cw-section">
       <div class="container">
         <h2>{t(`${ns}.listing.whoTitle`)}</h2>
         <ul class="cw-list cw-list--yes cw-who" role="list">
@@ -159,7 +156,7 @@ const breadcrumbItems = [
       </div>
     </section>
 
-    <section class:list={['cw-section', { 'cw-section--alt': isReferral }]}>
+    <section class="cw-section cw-section--alt">
       <div class="container">
         <h2>{t(`${ns}.listing.rulesTitle`)}</h2>
         <p class="cw-lede">

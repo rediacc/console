@@ -126,7 +126,8 @@
     "noMatch": "Nincs találat",
     "stored": "A választását ezen az eszközön tároljuk.",
     "loading": "Betöltés",
-    "failed": "A menü nem töltődött be. Ellenőrizze az internetkapcsolatot, és próbálja újra, vagy itt válasszon nyelvet."
+    "failed": "A menü nem töltődött be. Ellenőrizze az internetkapcsolatot, és próbálja újra, vagy itt válasszon nyelvet.",
+    "continueIn": "Folytatás ezen a nyelven: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Rólunk",
-      "company": "Cég",
       "contact": "Kapcsolat",
       "workWithUs": "Dolgozzon velünk",
       "availability": "Elérhető országok"
@@ -374,74 +374,110 @@
         "description": "Forduljon a Rediacc csapatához katasztrófa utáni helyreállítással, partnerséggel vagy műszaki kérdésekkel. 48 órán belül válaszolunk.",
         "keywords": "Rediacc kapcsolat, katasztrófa utáni helyreállítási platform, ellenőrzött mentések"
       },
-      "info": {
-        "title": "Amit kap",
-        "description": "Közvetlen kapcsolat a fejlesztőcsapattal. 48 órán belül válaszolunk.",
-        "methods": {
-          "general": {
-            "title": "Kérdése van?"
+      "title": "Írjon nekünk",
+      "subtitle": "Írja meg a saját szavaival, mire van szüksége. 48 órán belül válaszolunk.",
+      "topics": {
+        "title": "Mi segít, hogy jól válaszoljunk",
+        "items": [
+          {
+            "title": "Kérdése van",
+            "body": "Mit csinál, mennyibe kerül, vagy illik-e a rendszereihez: kérdezzen úgy, ahogy egy kollégát kérdezne."
           },
-          "technicalSupport": {
-            "title": "Meglévő ügyfelek",
-            "description": "Forduljon közvetlenül a támogatási csapatához."
+          {
+            "title": "Valami nem működik",
+            "body": "Írjon a fiókjához tartozó e-mail-címről. Írja meg, mit csinált és mit látott. Jelszót vagy hozzáférési kulcsot soha ne küldjön nekünk."
+          },
+          {
+            "title": "Együtt szeretne működni velünk",
+            "body": "Telepítő szakértőként, társfejlesztő partnerként vagy viszonteladóként. Elég három bemutatkozó mondat."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Űrlap nélkül",
+        "email": "E-mail",
+        "post": "Postán"
       }
     },
     "company": {
       "meta": {
-        "title": "Cég | Rediacc - Mentések, amelyek túlélik a zsarolóvírust",
-        "description": "A Rediacc saját üzemeltetésű mentési és helyreállítási szoftvert fejleszt: klónozza az éles rendszert, teszteljen biztonságosan, állítson vissza mentésből.",
+        "title": "Cég | Rediacc: másolatok és mentések saját kiszolgálón",
+        "description": "A Rediacc teljes alkalmazásokat másol, ment és állít helyre az adataikkal együtt, az Ön kiszolgálóin. Ismerje meg, mit csinálunk és hogyan dolgozunk.",
         "keywords": "Rediacc cég, saját üzemeltetésű mentés, katasztrófa utáni helyreállítási szoftver, megbízható infrastruktúra"
       },
       "hero": {
-        "title": "Mentő- és helyreállító szoftver az Ön kezében",
-        "subtitle": "A Rediacc azoknak a csapatoknak készült, amelyek éles rendszereket üzemeltetnek, és nem engedhetik meg, hogy elveszítsék őket."
+        "title": "Nyugodtan változtathat a rendszerein",
+        "subtitle": "Olyan csapatoknak készítünk szoftvert, amelyek rendszerei nem állhatnak le. A szoftver az Ön kiszolgálóin fut, és az irányítás Önnél marad."
       },
       "overview": {
-        "title": "Mivel foglalkozunk",
-        "description": "A Rediacc saját üzemeltetésű szoftver biztonsági mentéshez, klónozáshoz és katasztrófa utáni helyreállításhoz. A saját kiszolgálóin fut, teljes éles rendszereket másol le másodpercek alatt, és mentésekből adataikkal együtt állítja vissza az alkalmazásokat."
-      },
-      "mission": {
-        "title": "Küldetésünk: a katasztrófa legyen lehetetlen",
-        "description": "47 naponta egy AI töröl egy éles adatbázist. Évente a meghajtók 1,71%-a meghibásodik. A zsarolóvírusok 75%-a a mentéseket célozza.",
-        "belief": "A Free csomag mindent tud, amit a fizetős csomagok. Ugyanaz a btrfs-klónozás. Ugyanaz a LUKS-titkosítás. Ugyanazok a zárolt, egyszer írható mentések. Csak a korlátok szűkebbek. Nincsenek elzárt funkciók. Nincsenek trükkök."
-      },
-      "values": {
-        "title": "Értékeink",
+        "title": "Mit csinálunk",
         "items": {
-          "simplicity": {
-            "title": "Az egyszerűség az első",
-            "description": "Egyetlen parancs 241 GB éles adat lemásolásához. Ennél bonyolultabb nem lehet."
+          "copy": {
+            "title": "Másolás",
+            "body": "Egyetlen parancs, és másodpercek alatt kész egy futó alkalmazás teljes másolata, adatokkal együtt. Ön a másolaton tesztel, az éles rendszer közben dolgozik tovább."
           },
-          "security": {
-            "title": "Biztonság a tervezéstől",
-            "description": "LUKS-titkosítás a lemezen. TLS a hálózaton. Minden alkalmazásnak külön Docker-motor. Minden réteg lezárva."
+          "backUp": {
+            "title": "Mentés",
+            "body": "A mentés az Ön kulcsával titkosítva hagyja el a kiszolgálót. Az első után már csak a változás utazik."
           },
-          "success": {
-            "title": "Az ügyfél sikere",
-            "description": "Magunkat az Ön helyreállítási idejével mérjük, nem a funkcióink számával."
-          },
-          "innovation": {
-            "title": "Folyamatos fejlesztés",
-            "description": "Hetente adunk ki új verziót. Minden kiadás a felhasználóink által jelzett, valós telepítési gondot old meg."
-          },
-          "global": {
-            "title": "Globális gondolkodás",
-            "description": "Sok nyelv. A használati adatok az EU-ban maradnak. EU-s cég, beépített adatvédelemmel (GDPR)."
-          },
-          "transparency": {
-            "title": "Átláthatóság",
-            "description": "Nyílt kommunikáció, őszinte árak és világos dokumentáció. Nincsenek rejtett díjak, meglepetések vagy apró betűs részek."
+          "bringBack": {
+            "title": "Helyreállítás",
+            "body": "A mentésből új másolat lesz, konténerekkel, adatokkal és beállításokkal. Használat előtt átnézheti."
           }
         }
       },
+      "mission": {
+        "title": "Ne kelljen félni a következő frissítéstől",
+        "description": "Változtatás előtt másolat. Mentés, még mielőtt kellene. És próba, mielőtt megbízna benne."
+      },
+      "values": {
+        "title": "Így dolgozunk",
+        "items": {
+          "simplicity": {
+            "title": "Egyszerű szavak, egyszerű lépések",
+            "description": "Elég egy parancs, vagy egy hétköznapi nyelven feltett kérdés az AI-asszisztensünknek. Súgóoldalaink ugyanezt sok nyelven elmondják."
+          },
+          "security": {
+            "title": "Biztonság az alapoktól",
+            "description": "Minden alkalmazás saját titkosított lemezt és saját Docker-motort kap. A mentések titkosítva hagyják el a kiszolgálót."
+          },
+          "success": {
+            "title": "A döntés az Öné",
+            "description": "Az AI-asszisztens előkészíti és elmagyarázza a parancsokat. Ön ellenőrzi őket, és jóváhagyja."
+          },
+          "innovation": {
+            "title": "Önökkel együtt épül",
+            "description": "Megkérdezzük a cégeket, mi okoz nekik gondot, és legközelebb azt fejlesztjük. Közülük öt cég lesz a társfejlesztő partnerünk.",
+            "link": "Legyen társfejlesztő partner"
+          },
+          "global": {
+            "title": "Otthonunk az EU",
+            "description": "EU-s cég vagyunk. A használati adatokat az EU-ban tároljuk, és csak az Ön hozzájárulása után küldi el a szoftver."
+          },
+          "transparency": {
+            "title": "Nyíltan az árakról és a korlátokról",
+            "description": "Áraink megtalálhatók a honlapon. Azt is megmondjuk, mire nem képes a szoftver."
+          }
+        }
+      },
+      "facts": {
+        "title": "Cégadatok",
+        "founder": "Alapító",
+        "business": "Termékünk",
+        "businessValue": "Szoftver, amely kiszolgálóalkalmazásokat másol, ment és állít helyre",
+        "madeFor": "Kiknek készül",
+        "madeForValue": "Saját kiszolgálót üzemeltető csapatoknak",
+        "since": "A Rediacc fejlesztésének kezdete",
+        "registered": "Bejegyzés ideje",
+        "contact": "Kapcsolat",
+        "legal": "Teljes jogi tájékoztató"
+      },
       "cta": {
-        "title": "Próbálja ki ingyen",
-        "subtitle": "Hozzon létre ingyenes fiókot, és telepítse a CLI eszközt.",
+        "title": "Próbálja ki a saját kiszolgálóján",
+        "subtitle": "A Free csomag ugyanúgy másol, titkosít és ment, mint a fizetős csomagok, csak szűkebb korlátokkal. A mentésekhez a tárhelyet Ön adja.",
         "buttons": {
-          "contact": "Kapcsolatfelvétel",
-          "learnMore": "Így működik"
+          "start": "Kezdje ingyen",
+          "contact": "Írjon nekünk"
         }
       }
     },
@@ -9541,17 +9577,135 @@
       "meta": {
         "title": "Kezdje el: ingyenes fiók vagy CLI | Rediacc",
         "description": "Két ingyenes belépő: fiók az irányítópulthoz, licencekhez és mentési tárakhoz, vagy a CLI fiók nélkül."
+      },
+      "title": "Kezdje ingyen",
+      "subtitle": "Kétféleképpen indulhat. Mindkettő ingyenes, és fizetési adatot nem kérünk.",
+      "account": {
+        "title": "Fiókkal",
+        "for": "Ha szívesen dolgozik böngészőben.",
+        "points": [
+          "Konzol és AI-asszisztens a böngészőben",
+          "Legfeljebb {{gb}} GB-os alkalmazások, {{machines}} kiszolgálón",
+          "Egy személy részére",
+          "A mentések az Ön saját S3 tárhelyére kerülnek"
+        ]
+      },
+      "cli": {
+        "title": "Fiók nélkül",
+        "for": "Ha kedveli a parancssort.",
+        "points": [
+          "Parancssori eszközünk Linuxra, macOS-re és Windowsra",
+          "Minden legfeljebb {{gb}} GB-os alkalmazáshoz egy ingyenes licenc",
+          "Sem név, sem e-mail-cím nem kell",
+          "Fiókot később is létrehozhat"
+        ]
+      },
+      "hint": "Nem tudja eldönteni? Válassza a fiókot. A parancssori eszköz azzal is működik.",
+      "next": {
+        "title": "Az első lépések",
+        "items": [
+          {
+            "title": "Adjon hozzá egy kiszolgálót",
+            "body": "Egy saját vagy bérelt Linux-kiszolgáló. A szoftver ott fut, nem nálunk."
+          },
+          {
+            "title": "Készítsen másolatot",
+            "body": "Vegyen egy kisebb alkalmazást, másolja le, és változtasson rajta valamit. Az eredeti változatlan marad."
+          },
+          {
+            "title": "Állítson helyre egy mentést",
+            "body": "Mentse le egyszer az alkalmazást, majd állítsa helyre új másolatként. Így meggyőződhet róla, hogy működik."
+          }
+        ]
+      },
+      "help": {
+        "title": "Segítségre van szüksége?",
+        "body": "Útmutatónk minden lépést a hozzá tartozó paranccsal együtt mutat be. Ha elakad, írjon nekünk.",
+        "guide": "Gyorsindítási útmutató"
       }
     },
     "workWithUs": {
       "breadcrumb": "Dolgozzon velünk",
       "meta": {
         "title": "Dolgozzon velünk független partnerként",
-        "description": "Ismer céget, amelynek biztonságos másolat kell a rendszereiről? Mutassa be nekünk, vagy értékesítsen velünk. Független munka bejegyzett vállalkozásoknak."
+        "description": "Állítsa be a Rediacc szoftvert saját ügyfeleinek, mutasson be nekünk egy vállalkozást, vagy értékesítsen velünk. Független munka bejegyzett vállalkozásoknak."
       },
       "hero": {
         "title": "Jó munka, a saját feltételei szerint",
-        "subtitle": "Ismer olyan vállalkozásokat, amelyek hasznát vennék a Rediacc megoldásának? Mutassa be őket nekünk, vagy értékesítsen velünk. Független marad, és Ön dönti el, mikor dolgozik."
+        "subtitle": "Más vállalkozások kiszolgálóit gondozza? Adjon nekik biztonságos másolatokat és kipróbált mentéseket. Ön közben független marad.",
+        "cta": "Legyen telepítő szakértő"
+      },
+      "setup": {
+        "title": "Telepítő szakértő: az Ön ügyfele, munkája és ára",
+        "lede": "Ön telepíti és gondozza a Rediacc szoftvert az ügyfeleinél, ők pedig az Ön által megszabott áron fizetik a munkáját. A licenc az ügyfél nevére szól, a hozzáférést ő adja meg Önnek.",
+        "flow": {
+          "you": "Ön",
+          "youNote": "a telepítő szakértő",
+          "customer": "Az Ön ügyfele",
+          "customerNote": "üzemelteti a kiszolgálókat",
+          "rediacc": "Rediacc",
+          "rediaccNote": "a szoftver készítője",
+          "work": "az Ön munkája",
+          "paysYou": "fizet Önnek",
+          "software": "szoftver",
+          "paysPlan": "csomagdíjat fizet",
+          "help": "A Rediacc útmutatókat és válaszokat ad Önnek"
+        },
+        "parts": {
+          "title": "Kinek mi a dolga",
+          "items": [
+            {
+              "title": "Ön",
+              "body": "Ismeri az ügyfelet, kiválasztja, mi illik hozzá, és elérhető, amikor keresik."
+            },
+            {
+              "title": "AI-asszisztensünk",
+              "body": "Előkészíti és elmagyarázza a parancsokat. Ön ellenőrzi és jóváhagyja őket. Ön helyett soha nem dönt."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Útmutatóink és videóink bemutatják a terméket. Ingyenes fiókkal gyakorolhat, mi pedig válaszolunk a kérdéseire."
+            }
+          ]
+        },
+        "start": {
+          "title": "Így indul",
+          "items": [
+            {
+              "title": "Mutatkozzon be",
+              "body": "Három mondat elég: a vállalkozása, az ügyfelei, a rendszerei."
+            },
+            {
+              "title": "Végezzen el egy első feladatot",
+              "body": "Tegyen fel egy alkalmazást egy tesztkiszolgálóra, készítsen róla másolatot, és állítson vissza egy mentést."
+            },
+            {
+              "title": "Kezdje egyetlen ügyféllel",
+              "body": "Ön dönti el, kivel, mikor és milyen áron. Az első beállításnál segítünk."
+            }
+          ]
+        },
+        "know": {
+          "title": "Amit telepítő szakértőként tudni érdemes",
+          "items": [
+            {
+              "title": "Önt az ügyfele fizeti",
+              "body": "A telepítési munkáért mi nem fizetünk, és az Ön árából nem kérünk részt."
+            },
+            {
+              "title": "Az ajánlási díj külön ügy",
+              "body": "Ajánlópartnerként is csatlakozhat. Ha az ügyfél tanácsadásért vagy munkáért fizet Önnek, a vezetésének az első megrendelés előtt írásban kell hozzájárulnia. Nincs díj, ha Ön dönt a vásárlásról, vagy Ön intézi a megrendelést."
+            },
+            {
+              "title": "Saját maga értékesítené?",
+              "body": "40 licenctől megteheti. Viszonteladóként tőlünk vásárol, és a saját nevében, saját áron adja tovább. A részletek a partneroldalunkon vannak."
+            }
+          ]
+        },
+        "final": {
+          "title": "Ön a kiszolgálókhoz ért, mi a mentésekhez.",
+          "body": "Mutatkozzon be. Három mondat is elég."
+        }
       },
       "facts": {
         "title": "Amit jó előre tudni",
@@ -9579,8 +9733,8 @@
         }
       },
       "list": {
-        "title": "Kétféle együttműködés",
-        "lede": "Új nálunk? Kezdje ajánlásokkal. Egyszerű és ingyenes.",
+        "title": "Más együttműködési lehetőségek",
+        "lede": "Nem kiszolgálókkal foglalkozik? Kezdje ajánlásokkal. Egyszerű és ingyenes.",
         "cta": "Tovább olvasom"
       },
       "product": {
@@ -9777,7 +9931,7 @@
             },
             {
               "title": "Meséljen a munkájáról",
-              "body": "Válaszoljon írásban néhány kérdésre a tapasztalatairól. Ha felajánljuk az AI-val folytatott beszélgetést, választhatja azt is."
+              "body": "Válaszoljon írásban néhány kérdésre a tapasztalatairól."
             },
             {
               "title": "Egy ember dönt",
@@ -9788,24 +9942,6 @@
               "body": "Aláírás előtt látja a megállapodást és az összes díjat. Amikor az ügyfél fizet, jár Önnek a díj, és a következő hónap végéig kifizetjük."
             }
           ],
-          "talk": {
-            "title": "Rövid beszélgetés, vagy írásban",
-            "lede": "Szeretnénk tudni, hogyan dolgozik. Ha mindkét módot felajánljuk, Ön választ.",
-            "items": [
-              {
-                "title": "Beszélgetés AI-val",
-                "body": "A beszélgetés a böngészőben zajlik. A hang az elején közli, hogy AI. A hangfelvételt nem őrizzük meg, csak a szöveget, meghatározott ideig."
-              },
-              {
-                "title": "Válasz írásban",
-                "body": "Ugyanazokat a kérdéseket kapja, és nem kell sietnie. Ha nem ajánljuk fel a beszélgetést, írásban válaszol."
-              },
-              {
-                "title": "Egy ember dönt",
-                "body": "Az AI nem pontoz, és nem dönt. Egy ember olvassa el a válaszait, és ő dönt."
-              }
-            ]
-          },
           "who": [
             "Legalább három alkalmazottat foglalkoztató cége van",
             "Vállalkozása be van jegyezve, és van adószáma",
@@ -9855,12 +9991,8 @@
               "answer": "Ha a visszatérítés oka a mi hibánk vagy gesztusunk, megtartja a díját. Ha az ok nem nálunk van, arra a pénzre nem jár díj. Ezt a díjat levonjuk a későbbi díjaiból, az ezután még fennmaradó részt pedig Ön fizeti vissza."
             },
             {
-              "question": "Muszáj AI-val beszélnem?",
-              "answer": "Nem. Ugyanazokra a kérdésekre mindig válaszolhat írásban."
-            },
-            {
-              "question": "Az AI dönt rólam?",
-              "answer": "Nem. Egy ember olvassa el a válaszait, és ő dönt. Az AI nem pontoz."
+              "question": "Ki dönt rólam?",
+              "answer": "Egy ember. Csapatunk egyik tagja elolvassa a válaszait, és dönt."
             },
             {
               "question": "Dolgozhatok más cégeknek is?",
@@ -9877,6 +10009,113 @@
             "cta": "Az ajánlópartner szerep megtekintése"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Társfejlesztő partnerek",
+      "meta": {
+        "title": "Társfejlesztő partnerek: alakítsa velünk a Rediacc jövőjét",
+        "description": "Öt céget választunk, és mindegyikkel szorosan együtt dolgozunk. Business csomag féláron, amíg velünk maradnak, legfeljebb 10 licencig."
+      },
+      "hero": {
+        "eyebrow": "Társfejlesztő partnerek",
+        "title": "Alakítsuk együtt a Rediacc jövőjét",
+        "subtitle": "Öt céget választunk, és mindegyikkel szorosan együtt dolgozunk. Ön éles rendszeren használja a Rediacc szoftvert, és az Ön igényei alakítják, mit építünk legközelebb.",
+        "cta": "Meséljen a rendszereiről"
+      },
+      "time": {
+        "title": "Hat hónap közös munka",
+        "lede": "Öt céget veszünk fel, többet nem. Így mindenki valódi választ kap, valódi embertől.",
+        "start": "Együtt állítjuk be",
+        "startNote": "Az első rendszerét",
+        "talks": "Havonta egy őszinte beszélgetés",
+        "talksNote": "30 perc, hat alkalommal",
+        "end": "Visszatekintünk",
+        "endNote": "Hogyan tovább"
+      },
+      "price": {
+        "title": "Féláron, amíg velünk marad",
+        "note": "A Business csomagra, legfeljebb 10 licencig, az első naptól. Ön cserébe velünk együtt alakítja a terméket."
+      },
+      "deal": {
+        "title": "Mit kap, és mit kérünk",
+        "getTitle": "Amit kap",
+        "get": [
+          "A Business csomag féláron, amíg velünk marad, legfeljebb 10 licencig",
+          "Az első rendszerét közösen állítjuk be",
+          "Közvetlen kapcsolat azokkal, akik a Rediacc szoftvert fejlesztik",
+          "Az Ön kéréseit nézzük meg először, és nyíltan megmondjuk, mit építünk meg és mit nem"
+        ],
+        "askTitle": "Amit kérünk",
+        "ask": [
+          "Használja legalább egy éles rendszeren, ne csak teszten",
+          "Beszéljünk havonta egyszer 30 percet",
+          "Mondja el azt is, ami rossz, ne csak azt, ami jó",
+          "Ha szeretné, engedje, hogy elmeséljük a történetét. Előtte Ön elolvassa"
+        ]
+      },
+      "fit": {
+        "title": "Kinek való",
+        "items": [
+          {
+            "title": "Saját kiszolgálókat üzemeltet",
+            "body": "Házon belül vagy bérelve, olyan rendszerekkel, amelyek nem állhatnak le."
+          },
+          {
+            "title": "Biztonságos tesztre vagy másolatra van szüksége",
+            "body": "A frissítést egy teljes másolaton szeretné kipróbálni, mielőtt az éles rendszerhez érne."
+          },
+          {
+            "title": "Tud dönteni",
+            "body": "Van Önöknél valaki, aki igent mondhat, és valaki, aki velünk tud dolgozni."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Nyílt szabályok",
+        "items": [
+          {
+            "title": "Világos ár",
+            "body": "Jelenlegi listaárunk fele, legfeljebb 10 licencig, az első naptól. A további licencek a rendes áron vehetők meg. Nem vonható össze más kedvezménnyel, például az induló vállalkozásoknak járóval."
+          },
+          {
+            "title": "A történetéről Ön dönt",
+            "body": "Ha nemet mond, minden előnye megmarad. Ha közzétesszük, odaírjuk, hogy Ön félárat fizet."
+          },
+          {
+            "title": "Rendes szerződés",
+            "body": "A döntés előtt személyre szóló, írásos ajánlatot kap. A Business csomag minden joga megilleti, és minden kifizetett időszak végén felmondhat. Az ajánlat csak az Ön cégének szól, és a cég eladásával megszűnik."
+          }
+        ]
+      },
+      "start": {
+        "title": "Hogyan kezdjen hozzá",
+        "items": [
+          {
+            "title": "Írjon nekünk",
+            "body": "Írja le, mit üzemeltet, mi aggasztja leginkább, és mi lenne jó eredmény. Mindenkinek válaszolunk, akkor is, ha a válasz nem."
+          },
+          {
+            "title": "Első beszélgetés",
+            "body": "30 perc, hogy kiderüljön, mindkét félnek megfelel-e."
+          },
+          {
+            "title": "Személyre szóló ajánlat",
+            "body": "Elolvassa, megkérdezi, amit szeretne, és utána dönt."
+          }
+        ]
+      },
+      "person": {
+        "title": "Az Ön kapcsolattartója",
+        "quote": "Mi aggasztja a kiszolgálóival kapcsolatban? Írjon nekünk, és választ kap.",
+        "role": "A Rediacc alapítója",
+        "photo": "{{name}} portréja",
+        "link": "LinkedIn-profil"
+      },
+      "band": {
+        "title": "Alakítsuk együtt a Rediacc jövőjét",
+        "body": "Öt céget választunk társfejlesztő partnernek. Féláron kapják a Business csomagot, és közvetlenül elérnek minket.",
+        "cta": "Nézze meg, mit kínálunk"
       }
     },
     "businessGuide": {
@@ -10015,6 +10254,7 @@
       },
       "breadcrumb": "Elérhetőség",
       "title": "Hol érhető el a Rediacc",
+      "subtitle": "Nézze meg, mi lehetséges ma az Ön országában, és mi miért nem.",
       "choice": {
         "label": "Az országom",
         "placeholder": "Kérjük, válasszon",
@@ -10026,6 +10266,12 @@
         "companies": "Fizetős csomagok cégeknek",
         "privatePeople": "Fizetős csomagok magánszemélyeknek",
         "partners": "Legyen a partnerünk"
+      },
+      "about": {
+        "free": "A Rediacc kipróbálásához és kis alkalmazásokhoz. Fizetési adatok nélkül.",
+        "companies": "Cégeknek, közintézményeknek és más szervezeteknek.",
+        "privatePeople": "Azoknak, akik saját maguknak rendelnek.",
+        "partners": "Ön ügyfeleket hoz nekünk, és díjat kap, amikor ők fizetnek."
       },
       "short": {
         "free": "Ingyenes csomag",
@@ -10099,6 +10345,10 @@
         "title": "Minden ország",
         "hint": "A számok azt mutatják, hány országban lehetséges ma, kérésre vagy ajánlattal is.",
         "count": "{{count}} / {{total}}"
+      },
+      "help": {
+        "title": "Hiányzik valami az országában?",
+        "body": "Írja meg, mire van szüksége. Segít eldöntenünk a következő lépést, és választ is kap."
       },
       "regions": {
         "eu": "Európai Unió",

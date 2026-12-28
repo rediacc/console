@@ -479,8 +479,18 @@ describe('the page', () => {
     ).not.toMatch(/from '.*(\.json|availability-data)'/);
   });
 
+  // Its first button only writes to us, as a setup expert, which no country limits; the program begins with the roles.
+  it('names the open countries before the first way into the program on the careers page', () => {
+    const source = read('pages/[lang]/work-with-us.astro');
+    const line = source.indexOf('<PartnerCountries');
+    expect(line).toBeGreaterThan(-1);
+    expect(source.indexOf('href={careersHref(lang, role.id)}')).toBeGreaterThan(line);
+    const before = source.slice(source.indexOf('<h1>'), line);
+    expect(before).toMatch(/contact\?interest=partnership/);
+    expect(before).not.toMatch(/careersHref|partnerJoinUrl/);
+  });
+
   it.each([
-    'pages/[lang]/work-with-us.astro',
     'pages/[lang]/partners.astro',
     'pages/[lang]/work-with-us/start-a-business/index.astro',
     'pages/[lang]/work-with-us/start-a-business/[country].astro',

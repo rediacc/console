@@ -150,7 +150,8 @@
     "noMatch": "Nič sa nenašlo",
     "stored": "Váš výber uchováme v tomto zariadení.",
     "loading": "Načítava sa",
-    "failed": "Menu sa nenačítalo. Skontrolujte pripojenie a skúste to znova alebo tu vyberte jazyk."
+    "failed": "Menu sa nenačítalo. Skontrolujte pripojenie a skúste to znova alebo tu vyberte jazyk.",
+    "continueIn": "Pokračovať v jazyku: {{language}}"
   },
   "regionPicker": {
     "title": "Vyberte región účtu",

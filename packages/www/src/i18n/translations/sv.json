@@ -126,7 +126,8 @@
     "noMatch": "Inga träffar",
     "stored": "Vi sparar ditt val på den här enheten.",
     "loading": "Läser in",
-    "failed": "Menyn lästes inte in. Kontrollera anslutningen och försök igen, eller välj språk här."
+    "failed": "Menyn lästes inte in. Kontrollera anslutningen och försök igen, eller välj språk här.",
+    "continueIn": "Fortsätt på: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Om oss",
-      "company": "Företaget",
       "contact": "Kontakt",
       "workWithUs": "Samarbeta med oss",
       "availability": "Tillgängliga länder"
@@ -374,74 +374,110 @@
         "description": "Kontakta teamet bakom Rediacc om katastrofåterställning, partnerskap eller tekniska frågor. Vi svarar inom 48 timmar.",
         "keywords": "Kontakta Rediacc, plattform för katastrofåterställning, verifierade säkerhetskopior"
       },
-      "info": {
-        "title": "Det här får du",
-        "description": "Direktkontakt med utvecklingsteamet. Vi svarar inom 48 timmar.",
-        "methods": {
-          "general": {
-            "title": "Frågor?"
+      "title": "Skriv till oss",
+      "subtitle": "Berätta med egna ord vad du behöver. Vi svarar inom 48 timmar.",
+      "topics": {
+        "title": "Det här hjälper oss att ge ett bra svar",
+        "items": [
+          {
+            "title": "Du har en fråga",
+            "body": "Vad det gör, vad det kostar eller om det passar era system: fråga så som du skulle fråga en kollega."
           },
-          "technicalSupport": {
-            "title": "Befintliga kunder",
-            "description": "Kontakta ditt supportteam direkt."
+          {
+            "title": "Något fungerar inte",
+            "body": "Skriv från e-postadressen för ditt konto. Berätta vad du gjorde och vad du såg. Skicka aldrig ett lösenord eller en åtkomstnyckel till oss."
+          },
+          {
+            "title": "Du vill arbeta med oss",
+            "body": "Som installationsexpert, designpartner eller återförsäljare. Det räcker med tre meningar om dig."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Utan formuläret",
+        "email": "E-post",
+        "post": "Med post"
       }
     },
     "company": {
       "meta": {
-        "title": "Företaget | Rediacc - säkerhetskopior som klarar ransomware",
-        "description": "Rediacc utvecklar program för säkerhetskopiering och katastrofåterställning i egen drift: klona produktionen, testa säkert och återställ från kopior.",
+        "title": "Företaget | Rediacc: kopior och backup på egna servrar",
+        "description": "Rediaccs programvara kopierar, säkerhetskopierar och återställer hela appar med data, på era egna servrar. Läs vad vi gör och hur vi arbetar.",
         "keywords": "Rediacc företag, säkerhetskopiering i egen drift, programvara för katastrofåterställning, driftsäker infrastruktur"
       },
       "hero": {
-        "title": "Programvara för säkerhetskopiering och återställning som du styr själv",
-        "subtitle": "Rediacc är byggt för team som kör system i produktion och inte har råd att förlora dem."
+        "title": "System ni vågar ändra",
+        "subtitle": "Rediacc gör programvara för team vars system måste fungera. Den körs på era egna servrar, och det är ni som bestämmer."
       },
       "overview": {
         "title": "Vad vi gör",
-        "description": "Rediacc är programvara i egen drift för säkerhetskopiering, kloning och katastrofåterställning. Den körs på dina egna servrar, kopierar hela produktionssystem på sekunder och återställer applikationer med deras data från säkerhetskopior."
-      },
-      "mission": {
-        "title": "Vårt uppdrag: att göra katastrofer omöjliga",
-        "description": "Var 47:e dag raderar AI en produktionsdatabas. Varje år går 1,71 % av alla diskar sönder. 75 % av all ransomware riktas mot säkerhetskopior.",
-        "belief": "Free-planen gör allt som de betalda planerna gör. Samma btrfs-kloning. Samma LUKS-kryptering. Samma låsta säkerhetskopior som bara kan skrivas en gång. Bara med lägre gränser. Inga spärrade funktioner. Inga lockpriser."
-      },
-      "values": {
-        "title": "Våra värderingar",
         "items": {
-          "simplicity": {
-            "title": "Enkelheten först",
-            "description": "Ett kommando för att kopiera 241 GB levande data. Mer komplexitet än så behövs inte."
+          "copy": {
+            "title": "Kopiera",
+            "body": "Ett kommando kopierar en hel app i drift, med data, på några sekunder. Ni testar på kopian medan det riktiga systemet fortsätter att köra."
           },
-          "security": {
-            "title": "Säkerhet från grunden",
-            "description": "LUKS-kryptering på disken. TLS över nätverket. En egen Docker-motor för varje app. Varje lager är låst."
+          "backUp": {
+            "title": "Säkerhetskopiera",
+            "body": "Säkerhetskopiorna krypteras med er nyckel innan de lämnar servern. Efter den första skickas bara det som har ändrats."
           },
-          "success": {
-            "title": "Kundens framgång",
-            "description": "Vi mäter oss efter din återställningstid, inte efter antalet funktioner."
-          },
-          "innovation": {
-            "title": "Ständig förnyelse",
-            "description": "Vi släpper nytt varje vecka. Varje version löser ett verkligt driftsättningsproblem som våra användare har rapporterat."
-          },
-          "global": {
-            "title": "Globalt tänkande",
-            "description": "Många språk. Användningsdata stannar i EU. Ett företag i EU, med GDPR inbyggt."
-          },
-          "transparency": {
-            "title": "Öppenhet",
-            "description": "Öppen kommunikation, ärliga priser och tydlig dokumentation. Inga dolda avgifter, inga överraskningar, inget finstilt."
+          "bringBack": {
+            "title": "Återställ",
+            "body": "En säkerhetskopia kommer tillbaka som en ny kopia med containrar, data och inställningar. Ni kontrollerar den innan ni börjar använda den."
           }
         }
       },
+      "mission": {
+        "title": "Inget team ska behöva oroa sig för nästa uppdatering",
+        "description": "Kopiera först och ändra sedan. Ha säkerhetskopian klar innan den behövs. Testa, så vet ni vad ni kan lita på."
+      },
+      "values": {
+        "title": "Så arbetar vi",
+        "items": {
+          "simplicity": {
+            "title": "Enkla ord, enkla steg",
+            "description": "Det räcker med ett kommando, eller en fråga med vanliga ord till vår AI-assistent. Våra hjälpsidor finns på många språk och säger samma sak."
+          },
+          "security": {
+            "title": "Säkerheten finns med från början",
+            "description": "Varje app har en egen krypterad disk och en egen Docker-motor. Säkerhetskopiorna är krypterade när de lämnar servern."
+          },
+          "success": {
+            "title": "Du bestämmer",
+            "description": "Vår AI-assistent förbereder kommandon och förklarar dem. Du kontrollerar och säger ja."
+          },
+          "innovation": {
+            "title": "Vi bygger tillsammans med er",
+            "description": "Vi frågar företag vad som oroar dem, och det bygger vi härnäst. Fem av dem blir våra designpartner.",
+            "link": "Bli designpartner"
+          },
+          "global": {
+            "title": "Hemma i EU",
+            "description": "Vi är ett företag i EU. Användningsdata lagras i EU och skickas bara om du har sagt ja först."
+          },
+          "transparency": {
+            "title": "Öppna om priser och begränsningar",
+            "description": "Priserna står på vår webbplats. Vi berättar också vad programmet inte klarar."
+          }
+        }
+      },
+      "facts": {
+        "title": "Fakta om företaget",
+        "founder": "Grundare",
+        "business": "Det här gör vi",
+        "businessValue": "Programvara som kopierar, säkerhetskopierar och återställer serverappar",
+        "madeFor": "Gjort för",
+        "madeForValue": "Team som driver egna servrar",
+        "since": "Rediacc utvecklas sedan",
+        "registered": "Registrerat sedan",
+        "contact": "Kontakt",
+        "legal": "Fullständiga juridiska uppgifter"
+      },
       "cta": {
-        "title": "Prova gratis",
-        "subtitle": "Skapa ett gratiskonto och installera CLI:t.",
+        "title": "Prova på en egen server",
+        "subtitle": "Free-planen kopierar, krypterar och säkerhetskopierar på samma sätt som de betalda planerna, bara med lägre gränser. Lagringen för säkerhetskopiorna står du för själv.",
         "buttons": {
-          "contact": "Hör av dig",
-          "learnMore": "Se hur det fungerar"
+          "start": "Börja gratis",
+          "contact": "Skriv till oss"
         }
       }
     },
@@ -9522,17 +9558,135 @@
       "meta": {
         "title": "Kom igång med Rediacc | Gratiskonto eller CLI",
         "description": "Två gratis vägar in: ett konto för instrumentpanel, licenser och lager för kopior, eller CLI:t utan konto."
+      },
+      "title": "Börja gratis",
+      "subtitle": "Det finns två vägar. Båda är gratis, och vi ber inte om några betalningsuppgifter.",
+      "account": {
+        "title": "Med ett konto",
+        "for": "Du arbetar gärna i webbläsaren.",
+        "points": [
+          "Konsol och AI-assistent i din webbläsare",
+          "Appar på högst {{gb}} GB, på {{machines}} servrar",
+          "För en person",
+          "Säkerhetskopiorna går till din egen S3-lagring"
+        ]
+      },
+      "cli": {
+        "title": "Utan konto",
+        "for": "Du arbetar gärna på kommandoraden.",
+        "points": [
+          "Vårt kommandoradsverktyg för Linux, macOS och Windows",
+          "En gratislicens för varje app på högst {{gb}} GB",
+          "Inget namn och ingen e-postadress behövs",
+          "Du kan skapa ett konto senare"
+        ]
+      },
+      "hint": "Osäker? Välj kontot. Kommandoradsverktyget fungerar med det också.",
+      "next": {
+        "title": "Dina första steg",
+        "items": [
+          {
+            "title": "Lägg till en server",
+            "body": "En Linux-server som du äger eller hyr. Programvaran körs där, inte hos oss."
+          },
+          {
+            "title": "Gör en kopia",
+            "body": "Ta en liten app, kopiera den och ändra något. Originalet förblir som det är."
+          },
+          {
+            "title": "Återställ en säkerhetskopia",
+            "body": "Säkerhetskopiera appen en gång och återställ den som en ny kopia. Då vet du att det fungerar."
+          }
+        ]
+      },
+      "help": {
+        "title": "Behöver du hjälp?",
+        "body": "Vår guide visar varje steg med tillhörande kommando. Om du kör fast, skriv till oss.",
+        "guide": "Läs snabbstarten"
       }
     },
     "workWithUs": {
       "breadcrumb": "Samarbeta med oss",
       "meta": {
         "title": "Samarbeta med oss som fristående partner",
-        "description": "Känner du ett företag som behöver säkra kopior av sina system? Introducera det för Rediacc eller sälj med oss. Självständigt uppdrag för registrerade företag."
+        "description": "Sätt upp Rediacc åt dina egna kunder, introducera ett företag för oss eller sälj med oss. Självständigt arbete för registrerade företag."
       },
       "hero": {
         "title": "Bra arbete på dina egna villkor",
-        "subtitle": "Känner du företag som skulle ha nytta av Rediacc? Introducera dem för oss eller sälj med oss. Du förblir självständig och bestämmer när du arbetar."
+        "subtitle": "Du sköter servrar åt andra företag. Ge dem säkra kopior och testade säkerhetskopior. Du förblir självständig.",
+        "cta": "Bli installationsexpert"
+      },
+      "setup": {
+        "title": "Installationsexpert: din kund, ditt arbete, ditt pris",
+        "lede": "Du installerar Rediacc hos dina kunder och sköter det åt dem. De betalar dig för arbetet, till det pris du sätter. Licensen står i kundens namn, och det är kunden som ger dig åtkomst.",
+        "flow": {
+          "you": "Du",
+          "youNote": "installationsexperten",
+          "customer": "Din kund",
+          "customerNote": "driver servrarna",
+          "rediacc": "Rediacc",
+          "rediaccNote": "gör programvaran",
+          "work": "ditt arbete",
+          "paysYou": "betalar dig",
+          "software": "programvara",
+          "paysPlan": "betalar för planen",
+          "help": "Rediacc ger dig guider och svar"
+        },
+        "parts": {
+          "title": "Vem gör vad",
+          "items": [
+            {
+              "title": "Du",
+              "body": "Du känner kunden, väljer det som passar och finns där när kunden ringer."
+            },
+            {
+              "title": "Vår AI-assistent",
+              "body": "Den förbereder kommandon och förklarar dem. Du kontrollerar och säger ja. Den bestämmer aldrig åt dig."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Våra guider och videor visar hur produkten fungerar. Du övar med ett gratiskonto, och vi svarar på dina frågor."
+            }
+          ]
+        },
+        "start": {
+          "title": "Så kommer du igång",
+          "items": [
+            {
+              "title": "Berätta vem du är",
+              "body": "Tre meningar räcker: din verksamhet, dina kunder, dina system."
+            },
+            {
+              "title": "Gör en första uppgift",
+              "body": "Lägg upp en app på en testserver, gör en kopia av den och återställ en säkerhetskopia."
+            },
+            {
+              "title": "Börja med en kund",
+              "body": "Du väljer vem, när och till vilket pris. Vi hjälper till med den första installationen."
+            }
+          ]
+        },
+        "know": {
+          "title": "Bra att veta som installationsexpert",
+          "items": [
+            {
+              "title": "Kunden betalar dig",
+              "body": "Vi betalar inte för installationsarbetet, och vi tar ingen del av ditt pris."
+            },
+            {
+              "title": "Hänvisningsersättningen är en egen sak",
+              "body": "Du kan också gå med som hänvisningspartner. Om kunden betalar dig för råd eller arbete måste kundens ledning godkänna det skriftligt före den första beställningen. Ingen ersättning betalas om du beslutar om köpet eller hanterar beställningen."
+            },
+            {
+              "title": "Vill du sälja själv?",
+              "body": "Från 40 licenser går det. Som återförsäljare köper du av oss och säljer i eget namn, till ditt eget pris. Vår partnersida visar hur."
+            }
+          ]
+        },
+        "final": {
+          "title": "Du kan servrarna. Vi kan säkerhetskopiering.",
+          "body": "Hör av dig och berätta vem du är. Tre meningar räcker."
+        }
       },
       "facts": {
         "title": "Bra att veta först",
@@ -9560,8 +9714,8 @@
         }
       },
       "list": {
-        "title": "Två sätt att samarbeta med oss",
-        "lede": "Ny här? Börja med introduktioner. Det är enkelt och gratis.",
+        "title": "Fler sätt att samarbeta med oss",
+        "lede": "Sköter du inga servrar? Börja med introduktioner. Det är enkelt och gratis.",
         "cta": "Läs mer"
       },
       "product": {
@@ -9758,7 +9912,7 @@
             },
             {
               "title": "Berätta om ditt arbete",
-              "body": "Svara skriftligt på några frågor om din erfarenhet. Om vi erbjuder dig ett samtal med en AI kan du välja det i stället."
+              "body": "Svara skriftligt på några frågor om din erfarenhet."
             },
             {
               "title": "En person avgör",
@@ -9769,24 +9923,6 @@
               "body": "Du får se avtalet och alla ersättningar innan du signerar. När en kund betalar tjänar du in din ersättning, och vi betalar ut den före utgången av nästa månad."
             }
           ],
-          "talk": {
-            "title": "Ett kort samtal eller skriftligt",
-            "lede": "Vi vill höra hur du arbetar. Erbjuder vi dig båda sätten väljer du.",
-            "items": [
-              {
-                "title": "Prata med en AI",
-                "body": "Samtalet sker i din webbläsare. Rösten säger direkt i början att den är en AI. Vi sparar inte ljudet, bara texten under en bestämd tid."
-              },
-              {
-                "title": "Svara skriftligt",
-                "body": "Du får samma frågor och kan ta den tid du behöver. Om vi inte erbjuder dig samtalet svarar du skriftligt."
-              },
-              {
-                "title": "En person avgör",
-                "body": "AI:n ger inget betyg och gör inget val. En person läser dina svar och bestämmer."
-              }
-            ]
-          },
           "who": [
             "Du har ett företag med minst tre anställda",
             "Din verksamhet är registrerad och har ett skattenummer",
@@ -9836,12 +9972,8 @@
               "answer": "Beror återbetalningen på ett fel hos oss eller på goodwill från vår sida behåller du din ersättning. Ligger orsaken inte hos oss blir det ingen ersättning för de pengarna. Vi drar av den ersättningen från dina senare ersättningar, och du betalar tillbaka det som då återstår."
             },
             {
-              "question": "Måste jag prata med en AI?",
-              "answer": "Nej. Du kan alltid svara skriftligt på samma frågor."
-            },
-            {
-              "question": "Fattar AI:n beslut om mig?",
-              "answer": "Nej. En person läser dina svar och bestämmer. AI:n ger inget betyg."
+              "question": "Vem fattar beslut om mig?",
+              "answer": "En människa. Någon i vårt team läser dina svar och bestämmer."
             },
             {
               "question": "Får jag arbeta åt andra företag också?",
@@ -9858,6 +9990,113 @@
             "cta": "Se rollen som hänvisningspartner"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Designpartner",
+      "meta": {
+        "title": "Designpartner: forma Rediacc tillsammans med oss",
+        "description": "Vi väljer fem företag och arbetar nära vart och ett. Halva priset på Business-planen så länge ni är kunder, för upp till 10 licenser."
+      },
+      "hero": {
+        "eyebrow": "Designpartner",
+        "title": "Forma Rediacc tillsammans med oss",
+        "subtitle": "Vi väljer fem företag och arbetar nära vart och ett. Ni kör Rediacc i ett riktigt system, och era behov påverkar vad vi bygger härnäst.",
+        "cta": "Berätta om era system"
+      },
+      "time": {
+        "title": "Sex månader tillsammans",
+        "lede": "Vi tar in fem företag, inte fler. Då får alla ett ordentligt svar från en riktig människa.",
+        "start": "Vi installerar tillsammans",
+        "startNote": "Ert första system",
+        "talks": "Ett öppet samtal varje månad",
+        "talksNote": "30 minuter, sex gånger",
+        "end": "Vi ser tillbaka",
+        "endNote": "Och vad som händer sedan"
+      },
+      "price": {
+        "title": "Halva priset så länge ni är kunder",
+        "note": "Gäller Business-planen, för högst 10 licenser, från första dagen."
+      },
+      "deal": {
+        "title": "Vad ni får och vad vi ber om",
+        "getTitle": "Ni får",
+        "get": [
+          "Business-planen till halva priset så länge ni är kunder, för upp till 10 licenser",
+          "En installation av ert första system, som vi gör tillsammans med er",
+          "Direktkontakt med dem som bygger Rediacc",
+          "Era önskemål tittar vi på först. Vi säger öppet vad vi tänker bygga och vad vi inte bygger"
+        ],
+        "askTitle": "Vi ber er att",
+        "ask": [
+          "använda Rediacc i ett skarpt system, inte bara i test",
+          "prata med oss i 30 minuter en gång i månaden",
+          "berätta även vad som inte fungerar, inte bara vad som är bra",
+          "låta oss berätta er historia, om ni vill. Ni får läsa den först"
+        ]
+      },
+      "fit": {
+        "title": "Vem det passar",
+        "items": [
+          {
+            "title": "Ni driver egna servrar",
+            "body": "I egna lokaler eller hyrda, med system som måste fungera."
+          },
+          {
+            "title": "Ni behöver kunna testa och kopiera tryggt",
+            "body": "Ni vill prova en uppdatering på en fullständig kopia innan den når det riktiga systemet."
+          },
+          {
+            "title": "Ni kan fatta beslut",
+            "body": "Någon hos er kan säga ja, och någon kan arbeta med oss."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Tydliga regler",
+        "items": [
+          {
+            "title": "Ett klart pris",
+            "body": "Halva vårt nuvarande listpris för upp till 10 licenser, från första dagen. Fler licenser kostar ordinarie pris. Erbjudandet kan inte kombineras med någon annan rabatt, till exempel den för nystartade företag."
+          },
+          {
+            "title": "Ni väljer själva om er historia berättas",
+            "body": "Ni behåller alla förmåner även om ni säger nej. Om vi publicerar den skriver vi att ni betalar halva priset."
+          },
+          {
+            "title": "Ett vanligt avtal",
+            "body": "Ni får en egen offert skriftligt innan ni bestämmer er. Ni har alla rättigheter i Business-planen och kan säga upp vid slutet av varje betald period. Erbjudandet gäller bara ert företag och upphör om företaget säljs."
+          }
+        ]
+      },
+      "start": {
+        "title": "Så börjar det",
+        "items": [
+          {
+            "title": "Skriv till oss",
+            "body": "Berätta vad ni kör, vad som oroar er mest och vad som vore ett bra resultat. Alla får svar, även när svaret är nej."
+          },
+          {
+            "title": "Ett första samtal",
+            "body": "30 minuter för att se om det passar för båda parter."
+          },
+          {
+            "title": "Er egen offert",
+            "body": "Läs den, fråga om det ni undrar över och bestäm sedan."
+          }
+        ]
+      },
+      "person": {
+        "title": "Din kontaktperson",
+        "quote": "Vad oroar dig med era servrar? Skriv till oss, så får du svar.",
+        "role": "Grundare av Rediacc",
+        "photo": "Porträtt av {{name}}",
+        "link": "Profil på LinkedIn"
+      },
+      "band": {
+        "title": "Forma Rediacc tillsammans med oss",
+        "body": "Vi väljer fem företag som designpartner. De får Business-planen till halva priset och direktkontakt med oss.",
+        "cta": "Se vad vi erbjuder"
       }
     },
     "businessGuide": {
@@ -9996,6 +10235,7 @@
       },
       "breadcrumb": "Tillgänglighet",
       "title": "Här finns Rediacc",
+      "subtitle": "Se vad som går i ditt land i dag, och varför något inte går.",
       "choice": {
         "label": "Mitt land är",
         "placeholder": "Välj",
@@ -10007,6 +10247,12 @@
         "companies": "Betalda planer för företag",
         "privatePeople": "Betalda planer för privatpersoner",
         "partners": "Samarbeta med oss som partner"
+      },
+      "about": {
+        "free": "För att prova Rediacc och för små appar. Inga betalningsuppgifter krävs.",
+        "companies": "För företag, offentliga organ och andra organisationer.",
+        "privatePeople": "För personer som beställer för egen del.",
+        "partners": "Du introducerar kunder för oss och får en ersättning när de betalar."
       },
       "short": {
         "free": "Gratisplan",
@@ -10080,6 +10326,10 @@
         "title": "Alla länder",
         "hint": "Siffrorna visar i hur många länder det är möjligt i dag, även på förfrågan eller med offert.",
         "count": "{{count}} av {{total}}"
+      },
+      "help": {
+        "title": "Saknas något i ditt land?",
+        "body": "Berätta vad du behöver. Det hjälper oss att bestämma vart vi går härnäst, och du får ett svar."
       },
       "regions": {
         "eu": "Europeiska unionen",

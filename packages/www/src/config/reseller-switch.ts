@@ -3,7 +3,7 @@
  * PUBLIC_RESELLER_FORM_ENABLED to `true` or `1`; the partner page then keeps its form of today, and no page links to the
  * new one. Set it after the switch `resellers` of the account server, which refuses every application while it is off.
  */
-import { careersEnabled as isOn } from './careers-switch';
+import { switchedOn as isOn } from './careers-switch';
 
 export const resellerFormOn = (
   value: unknown = import.meta.env.PUBLIC_RESELLER_FORM_ENABLED

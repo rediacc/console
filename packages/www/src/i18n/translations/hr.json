@@ -126,7 +126,8 @@
     "noMatch": "Ništa nije pronađeno",
     "stored": "Vaš odabir čuvamo na ovom uređaju.",
     "loading": "Učitavanje",
-    "failed": "Izbornik se nije učitao. Provjerite vezu i pokušajte ponovno ili ovdje odaberite jezik."
+    "failed": "Izbornik se nije učitao. Provjerite vezu i pokušajte ponovno ili ovdje odaberite jezik.",
+    "continueIn": "Nastavi na jeziku: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "O nama",
-      "company": "Tvrtka",
       "contact": "Kontakt",
       "workWithUs": "Surađujte s nama",
       "availability": "Dostupne države"
@@ -374,74 +374,110 @@
         "description": "Obratite se Rediacc timu u vezi s oporavkom od katastrofe, partnerstvom ili tehničkim pitanjima. Odgovaramo u roku od 48 sati.",
         "keywords": "Rediacc kontakt, platforma za oporavak od katastrofe, provjerene sigurnosne kopije"
       },
-      "info": {
-        "title": "Što dobivate",
-        "description": "Izravna veza s inženjerskim timom. Odgovaramo u roku od 48 sati.",
-        "methods": {
-          "general": {
-            "title": "Pitanja?"
+      "title": "Pišite nam",
+      "subtitle": "Recite nam svojim riječima što vam treba. Odgovaramo u roku od 48 sati.",
+      "topics": {
+        "title": "Što nam pomaže da dobro odgovorimo",
+        "items": [
+          {
+            "title": "Imate pitanje",
+            "body": "Što proizvod radi, koliko košta ili odgovara li vašim sustavima: pitajte kao što biste pitali kolegu."
           },
-          "technicalSupport": {
-            "title": "Postojeći kupci",
-            "description": "Obratite se izravno svom timu za podršku."
+          {
+            "title": "Nešto ne radi",
+            "body": "Pišite s adrese e-pošte svog računa. Napišite što ste učinili i što ste vidjeli. Nikada nam nemojte slati lozinku ni pristupni ključ."
+          },
+          {
+            "title": "Želite raditi s nama",
+            "body": "Kao stručnjak za postavljanje, razvojni partner ili reseller. Dovoljne su tri rečenice o vama."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Bez obrasca",
+        "email": "E-pošta",
+        "post": "Poštom"
       }
     },
     "company": {
       "meta": {
-        "title": "Tvrtka | Rediacc - Kopije koje preživljavaju ransomware",
-        "description": "Rediacc razvija softver za sigurnosno kopiranje i oporavak na vlastitim poslužiteljima: klonirajte produkciju, sigurno testirajte i obnovite iz kopija.",
+        "title": "Tvrtka | Rediacc: kopiranje i sigurnosne kopije kod vas",
+        "description": "Rediacc kopira, sigurnosno sprema i vraća cijele aplikacije s podacima, na vašim poslužiteljima. Pročitajte što radimo i kako radimo.",
         "keywords": "tvrtka Rediacc, sigurnosne kopije na vlastitom hostingu, softver za oporavak od katastrofe, pouzdanost infrastrukture"
       },
       "hero": {
-        "title": "Softver za sigurnosne kopije i oporavak pod vašom kontrolom",
-        "subtitle": "Rediacc je napravljen za timove koji vode produkcijske sustave i ne smiju ih izgubiti."
+        "title": "Sustavi koje možete mirno mijenjati",
+        "subtitle": "Rediacc razvija softver za timove čiji sustavi ne smiju zakazati. Radi na vašim poslužiteljima, a kontrola ostaje kod vas."
       },
       "overview": {
         "title": "Čime se bavimo",
-        "description": "Rediacc je softver na vlastitom hostingu za sigurnosno kopiranje, kloniranje i oporavak od katastrofe. Radi na vašim poslužiteljima, u nekoliko sekundi kopira cijele produkcijske sustave i obnavlja aplikacije s njihovim podacima iz sigurnosnih kopija."
-      },
-      "mission": {
-        "title": "Naša misija: onemogućiti katastrofe",
-        "description": "Svakih 47 dana AI izbriše produkcijsku bazu podataka. Svake godine otkaže 1,71 % diskova. 75 % ransomwarea cilja sigurnosne kopije.",
-        "belief": "Paket Free radi sve što i plaćeni paketi. Isto btrfs kloniranje. Isto LUKS šifriranje. Iste zaključane sigurnosne kopije koje se zapisuju samo jednom. Samo su granice niže. Nijedna značajka nije zaključana. Bez mamaca i podvala."
-      },
-      "values": {
-        "title": "Naše vrijednosti",
         "items": {
-          "simplicity": {
-            "title": "Jednostavnost na prvom mjestu",
-            "description": "Jedna naredba kopira 241 GB produkcijskih podataka. To je sva složenost koju dopuštamo."
+          "copy": {
+            "title": "Kopiranje",
+            "body": "Jedna naredba u nekoliko sekundi kopira cijelu aplikaciju u radu, zajedno s podacima. Testirate na kopiji, a pravi sustav radi dalje."
           },
-          "security": {
-            "title": "Sigurnost ugrađena od početka",
-            "description": "LUKS šifriranje na disku. TLS preko mreže. Zaseban Docker engine za svaku aplikaciju. Svaki je sloj zaključan."
+          "backUp": {
+            "title": "Sigurnosno spremanje",
+            "body": "Sigurnosna kopija napušta vaš poslužitelj šifrirana vašim ključem. Nakon prve putuju samo promjene."
           },
-          "success": {
-            "title": "Uspjeh kupaca",
-            "description": "Mjerimo se vašim vremenom oporavka, a ne brojem naših značajki."
-          },
-          "innovation": {
-            "title": "Stalne inovacije",
-            "description": "Nova izdanja objavljujemo svaki tjedan. Svako rješava stvaran problem pri postavljanju koji su prijavili naši korisnici."
-          },
-          "global": {
-            "title": "Globalno razmišljanje",
-            "description": "Mnogo jezika. Podaci o korištenju ostaju u EU-u. Tvrtka iz EU-a, s ugrađenim GDPR-om."
-          },
-          "transparency": {
-            "title": "Transparentnost",
-            "description": "Otvorena komunikacija, poštene cijene i jasna dokumentacija. Bez skrivenih naknada, iznenađenja i sitnih slova."
+          "bringBack": {
+            "title": "Vraćanje",
+            "body": "Sigurnosna kopija vraća se kao nova kopija s kontejnerima, podacima i postavkama. Provjerite je prije uporabe."
           }
         }
       },
+      "mission": {
+        "title": "Nijedan tim ne bi trebao strahovati od sljedećeg ažuriranja",
+        "description": "Prije promjene napravite kopiju. Sigurnosnu kopiju izradite prije nego što zatreba. I testirajte prije nego što joj povjerujete."
+      },
+      "values": {
+        "title": "Kako radimo",
+        "items": {
+          "simplicity": {
+            "title": "Jednostavne riječi, jednostavni koraci",
+            "description": "Jedna naredba ili jedno pitanje našem AI pomoćniku, običnim riječima. Naše stranice pomoći objašnjavaju isto na mnogo jezika."
+          },
+          "security": {
+            "title": "Sigurnost od samog početka",
+            "description": "Svaka aplikacija ima vlastiti šifrirani disk i vlastiti Docker engine. Sigurnosne kopije napuštaju poslužitelj šifrirane."
+          },
+          "success": {
+            "title": "Odluka je vaša",
+            "description": "Naš AI asistent priprema naredbe i objašnjava ih. Vi ih provjeravate i potvrđujete."
+          },
+          "innovation": {
+            "title": "Razvija se zajedno s vama",
+            "description": "Pitamo tvrtke što ih brine i rješenje za to razvijamo sljedeće. Pet njih postaje našim razvojnim partnerima.",
+            "link": "Postanite razvojni partner"
+          },
+          "global": {
+            "title": "Kod kuće u EU-u",
+            "description": "Mi smo tvrtka iz EU-a. Podaci o korištenju pohranjuju se u EU-u, a šalju se tek nakon vašeg pristanka."
+          },
+          "transparency": {
+            "title": "Otvoreno o cijenama i ograničenjima",
+            "description": "Cijene su objavljene na našem web-mjestu. Kažemo i što softver ne može."
+          }
+        }
+      },
+      "facts": {
+        "title": "Podaci o tvrtki",
+        "founder": "Osnivač",
+        "business": "Što razvijamo",
+        "businessValue": "Softver koji kopira, sigurnosno sprema i vraća poslužiteljske aplikacije",
+        "madeFor": "Korisnici",
+        "madeForValue": "Timovi koji vode vlastite poslužitelje",
+        "since": "Rad na Rediaccu od",
+        "registered": "Datum registracije",
+        "contact": "Kontakt",
+        "legal": "Potpuni pravni podaci"
+      },
       "cta": {
-        "title": "Isprobajte besplatno",
-        "subtitle": "Stvorite besplatni korisnički račun i instalirajte CLI.",
+        "title": "Isprobajte na vlastitom poslužitelju",
+        "subtitle": "Paket Free kopira, šifrira i izrađuje sigurnosne kopije kao i plaćeni paketi, samo s nižim ograničenjima. Prostor za sigurnosne kopije osiguravate sami.",
         "buttons": {
-          "contact": "Javite nam se",
-          "learnMore": "Pogledajte kako radi"
+          "start": "Počnite besplatno",
+          "contact": "Pišite nam"
         }
       }
     },
@@ -9530,17 +9566,135 @@
       "meta": {
         "title": "Prvi koraci: Rediacc | Besplatni korisnički račun ili CLI",
         "description": "Dva besplatna načina: izradite korisnički račun za nadzornu ploču, licence i spremišta kopija ili instalirajte CLI bez korisničkog računa."
+      },
+      "title": "Počnite besplatno",
+      "subtitle": "Postoje dva načina. Oba su besplatna i ne tražimo podatke o plaćanju.",
+      "account": {
+        "title": "S korisničkim računom",
+        "for": "Volite raditi u pregledniku.",
+        "points": [
+          "Konzola i AI asistent u vašem pregledniku",
+          "Aplikacije do {{gb}} GB, na {{machines}} poslužitelja",
+          "Za jednu osobu",
+          "Sigurnosne kopije spremaju se u vašu vlastitu S3 pohranu"
+        ]
+      },
+      "cli": {
+        "title": "Bez korisničkog računa",
+        "for": "Volite naredbeni redak.",
+        "points": [
+          "Naš alat naredbenog retka za Linux, macOS i Windows",
+          "Po jedna besplatna licenca za svaku aplikaciju do {{gb}} GB",
+          "Ne trebaju ni ime ni e-adresa",
+          "Korisnički račun možete izraditi kasnije"
+        ]
+      },
+      "hint": "Niste sigurni? Odaberite korisnički račun. Alat naredbenog retka radi i s njim.",
+      "next": {
+        "title": "Vaši prvi koraci",
+        "items": [
+          {
+            "title": "Dodajte poslužitelj",
+            "body": "Linux poslužitelj koji posjedujete ili unajmljujete. Softver radi na njemu, a ne kod nas."
+          },
+          {
+            "title": "Napravite kopiju",
+            "body": "Uzmite malu aplikaciju, kopirajte je i nešto promijenite. Izvornik ostaje kakav jest."
+          },
+          {
+            "title": "Vratite sigurnosnu kopiju",
+            "body": "Jednom izradite sigurnosnu kopiju aplikacije i vratite je kao novu kopiju. Tada znate da radi."
+          }
+        ]
+      },
+      "help": {
+        "title": "Trebate pomoć?",
+        "body": "Naš vodič prikazuje svaki korak s pripadajućom naredbom. Ako zapnete, pišite nam.",
+        "guide": "Pročitajte vodič za brzi početak"
       }
     },
     "workWithUs": {
       "breadcrumb": "Surađujte s nama",
       "meta": {
         "title": "Surađujte s nama kao neovisni partner",
-        "description": "Poznajete tvrtku kojoj trebaju sigurne kopije sustava? Preporučite joj Rediacc ili prodajte s nama. Neovisan rad za registrirane poduzetnike."
+        "description": "Postavite Rediacc svojim kupcima, predstavite nam tvrtku ili prodajte s nama. Neovisan rad za registrirane tvrtke i obrte."
       },
       "hero": {
         "title": "Dobar posao, pod vašim uvjetima",
-        "subtitle": "Poznajete tvrtke kojima bi Rediacc koristio? Predstavite ih nama ili prodajte s nama. Ostajete neovisni i sami odlučujete kada radite."
+        "subtitle": "Brinete se o poslužiteljima drugih tvrtki? Omogućite im kopije za sigurno testiranje i provjerene sigurnosne kopije. Pritom ostajete neovisni.",
+        "cta": "Postanite stručnjak za postavljanje"
+      },
+      "setup": {
+        "title": "Stručnjak za postavljanje: vaš kupac, vaš rad, vaša cijena",
+        "lede": "Vi instalirate Rediacc svojim kupcima i brinete se o njemu. Oni vam plaćaju rad po vašoj cijeni. Licenca glasi na ime kupca, koji vam daje pristup.",
+        "flow": {
+          "you": "Vi",
+          "youNote": "stručnjak za postavljanje",
+          "customer": "Vaš kupac",
+          "customerNote": "vodi poslužitelje",
+          "rediacc": "Rediacc",
+          "rediaccNote": "razvija softver",
+          "work": "vaš rad",
+          "paysYou": "plaća vas",
+          "software": "softver",
+          "paysPlan": "plaća paket",
+          "help": "Rediacc vam daje upute i odgovore"
+        },
+        "parts": {
+          "title": "Tko što radi",
+          "items": [
+            {
+              "title": "Vi",
+              "body": "Poznajete kupca, birate što mu odgovara i tu ste kada nazove."
+            },
+            {
+              "title": "Naš AI asistent",
+              "body": "Priprema naredbe i objašnjava ih. Vi ih provjeravate i potvrđujete. Nikada ne odlučuje umjesto vas."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Naše upute i videozapisi pokazuju vam proizvod. Vježbate s besplatnim korisničkim računom, a mi odgovaramo na vaša pitanja."
+            }
+          ]
+        },
+        "start": {
+          "title": "Kako počinje",
+          "items": [
+            {
+              "title": "Predstavite nam se",
+              "body": "Dovoljne su tri rečenice: vaša djelatnost, vaši kupci, vaši sustavi."
+            },
+            {
+              "title": "Riješite prvi zadatak",
+              "body": "Postavite jednu aplikaciju na testni poslužitelj, napravite njezinu kopiju i vratite podatke iz sigurnosne kopije."
+            },
+            {
+              "title": "Počnite s jednim kupcem",
+              "body": "Vi odlučujete s kim, kada i po kojoj cijeni. Pri prvom postavljanju pomažemo."
+            }
+          ]
+        },
+        "know": {
+          "title": "Što stručnjaci za postavljanje trebaju znati",
+          "items": [
+            {
+              "title": "Plaća vas vaš kupac",
+              "body": "Mi ne plaćamo rad na postavljanju i ne uzimamo udio od vaše cijene."
+            },
+            {
+              "title": "Naknada za preporuku je zasebna",
+              "body": "Možete se pridružiti i kao partner za preporuke. Ako vam kupac plaća savjetovanje ili rad, njegovo vodstvo mora pisano pristati prije prve narudžbe. Naknade nema ako vi odlučujete o kupnji ili vodite narudžbu."
+            },
+            {
+              "title": "Želite sami prodavati?",
+              "body": "Od 40 licenci to možete. Kao reseller kupujete od nas i prodajete u svoje ime, po svojoj cijeni. Kako, pokazuje naša partnerska stranica."
+            }
+          ]
+        },
+        "final": {
+          "title": "Vi poznajete poslužitelje. Mi poznajemo sigurnosne kopije.",
+          "body": "Recite nam tko ste. Dovoljne su tri rečenice."
+        }
       },
       "facts": {
         "title": "Dobro je znati unaprijed",
@@ -9568,8 +9722,8 @@
         }
       },
       "list": {
-        "title": "Dva načina suradnje s nama",
-        "lede": "Novi ste ovdje? Počnite s preporukama. Jednostavno je i besplatno.",
+        "title": "Drugi načini suradnje s nama",
+        "lede": "Ne brinete se o poslužiteljima? Počnite s preporukama. Jednostavno je i besplatno.",
         "cta": "Pročitajte više"
       },
       "product": {
@@ -9766,7 +9920,7 @@
             },
             {
               "title": "Ispričajte nam o svom radu",
-              "body": "Pisano odgovorite na nekoliko pitanja o svom iskustvu. Ako vam ponudimo razgovor s umjetnom inteligencijom, možete umjesto toga odabrati njega."
+              "body": "Pisano odgovorite na nekoliko pitanja o svom iskustvu."
             },
             {
               "title": "Odlučuje osoba",
@@ -9777,24 +9931,6 @@
               "body": "Prije potpisa vidite ugovor i sve naknade. Kada kupac plati, zarađujete naknadu, a mi je isplaćujemo do kraja sljedećeg mjeseca."
             }
           ],
-          "talk": {
-            "title": "Kratak razgovor ili pisani odgovor",
-            "lede": "Želimo čuti kako radite. Ako vam ponudimo oba načina, birate vi.",
-            "items": [
-              {
-                "title": "Razgovor s umjetnom inteligencijom",
-                "body": "Razgovor se odvija u vašem pregledniku. Glas vam na početku kaže da je umjetna inteligencija. Zvuk ne čuvamo, a tekst čuvamo samo određeno vrijeme."
-              },
-              {
-                "title": "Odgovorite pisano",
-                "body": "Dobivate ista pitanja i imate vremena koliko vam treba. Ako vam ne ponudimo razgovor, odgovarate pisano."
-              },
-              {
-                "title": "Odlučuje osoba",
-                "body": "Umjetna inteligencija ne ocjenjuje i ne donosi odluku. Osoba čita vaše odgovore i odlučuje."
-              }
-            ]
-          },
           "who": [
             "Imate tvrtku s najmanje tri zaposlenika",
             "Vaša je djelatnost registrirana i ima porezni broj",
@@ -9844,12 +9980,8 @@
               "answer": "Ako je razlog povrata novca naša pogreška ili naša dobra volja, naknada vam ostaje. Ako razlog nije na našoj strani, za taj novac nema naknade. Tu naknadu odbijamo od vaših kasnijih naknada, a vi vraćate ono što tada ostane nepodmireno."
             },
             {
-              "question": "Moram li razgovarati s umjetnom inteligencijom?",
-              "answer": "Ne. Uvijek možete pisano odgovoriti na ista pitanja."
-            },
-            {
-              "question": "Odlučuje li o meni umjetna inteligencija?",
-              "answer": "Ne. Osoba čita vaše odgovore i odlučuje. Umjetna inteligencija ne ocjenjuje."
+              "question": "Tko odlučuje o meni?",
+              "answer": "Čovjek. Netko iz našeg tima pročita vaše odgovore i odluči."
             },
             {
               "question": "Mogu li raditi i za druge tvrtke?",
@@ -9866,6 +9998,113 @@
             "cta": "Pogledajte ulogu partnera za preporuke"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Razvojni partneri",
+      "meta": {
+        "title": "Razvojni partneri: oblikujte Rediacc s nama",
+        "description": "Biramo pet tvrtki i sa svakom blisko surađujemo. Paket Business po pola cijene dok god ste s nama, za najviše 10 licenci."
+      },
+      "hero": {
+        "eyebrow": "Razvojni partneri",
+        "title": "Oblikujte Rediacc s nama",
+        "subtitle": "Biramo pet tvrtki i sa svakom blisko surađujemo. Vi koristite Rediacc na pravom sustavu, a vaše potrebe utječu na to što ćemo sljedeće razviti.",
+        "cta": "Opišite nam svoje sustave"
+      },
+      "time": {
+        "title": "Šest mjeseci rame uz rame",
+        "lede": "Primamo pet tvrtki, ne više. Tako svaka dobiva pravi odgovor od stvarne osobe.",
+        "start": "Zajedno postavljamo",
+        "startNote": "Vaš prvi sustav",
+        "talks": "Jedan iskren razgovor mjesečno",
+        "talksNote": "30 minuta, šest puta",
+        "end": "Osvrćemo se",
+        "endNote": "Što slijedi"
+      },
+      "price": {
+        "title": "Pola cijene dok god ste s nama",
+        "note": "Za paket Business, za najviše 10 licenci, od prvog dana. Vi zauzvrat s nama oblikujete proizvod."
+      },
+      "deal": {
+        "title": "Što dobivate i za što vas molimo",
+        "getTitle": "Dobivate",
+        "get": [
+          "Paket Business po pola cijene dok god ste s nama, za najviše 10 licenci",
+          "Postavljanje vašeg prvog sustava, koje radimo zajedno s vama",
+          "Izravnu vezu s ljudima koji razvijaju Rediacc",
+          "Vaše želje razmatramo najprije i otvoreno kažemo što ćemo napraviti, a što ne"
+        ],
+        "askTitle": "Molimo vas",
+        "ask": [
+          "Koristite ga na barem jednom pravom sustavu, ne samo na testnom",
+          "Razgovarajte s nama 30 minuta jednom mjesečno",
+          "Recite nam i što ne valja, ne samo što je dobro",
+          "Ako želite, dopustite nam da ispričamo vašu priču. Prije toga je pročitate"
+        ]
+      },
+      "fit": {
+        "title": "Kome odgovara",
+        "items": [
+          {
+            "title": "Vodite vlastite poslužitelje",
+            "body": "U vlastitim prostorima ili unajmljene, sa sustavima koji ne smiju zakazati."
+          },
+          {
+            "title": "Trebate sigurne testove ili kopije",
+            "body": "Ažuriranje želite isprobati na potpunoj kopiji prije nego što dotakne pravi sustav."
+          },
+          {
+            "title": "Možete odlučivati",
+            "body": "Kod vas netko može reći da, a netko može raditi s nama."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Otvorena pravila",
+        "items": [
+          {
+            "title": "Jasna cijena",
+            "body": "Polovica naše trenutačne cijene iz cjenika za najviše 10 licenci, od prvog dana. Dodatne licence plaćaju se po redovnoj cijeni. Ova se pogodnost ne može spojiti s drugim popustom, primjerice onim za startupove."
+          },
+          {
+            "title": "O svojoj priči odlučujete vi",
+            "body": "Ako kažete ne, zadržavate sve pogodnosti. Ako priču objavimo, navodimo da plaćate pola."
+          },
+          {
+            "title": "Uobičajen ugovor",
+            "body": "Prije odluke dobivate osobnu ponudu u pisanom obliku. Imate sva prava paketa Business i možete otkazati na kraju svakog plaćenog razdoblja. Ponuda vrijedi samo za vašu tvrtku i prestaje ako se tvrtka proda."
+          }
+        ]
+      },
+      "start": {
+        "title": "Kako početi",
+        "items": [
+          {
+            "title": "Pišite nam",
+            "body": "Napišite koje sustave vodite, što vas najviše brine i što bi za vas bio dobar rezultat. Odgovaramo svima, i kad je odgovor ne."
+          },
+          {
+            "title": "Prvi razgovor",
+            "body": "30 minuta, da vidimo odgovara li objema stranama."
+          },
+          {
+            "title": "Vaša osobna ponuda",
+            "body": "Pročitate je, pitate što god želite i zatim odlučite."
+          }
+        ]
+      },
+      "person": {
+        "title": "Vaš kontakt",
+        "quote": "Što vas brine kad je riječ o vašim poslužiteljima? Pišite nam i dobit ćete odgovor.",
+        "role": "Osnivač Rediacca",
+        "photo": "Portret: {{name}}",
+        "link": "Profil na LinkedInu"
+      },
+      "band": {
+        "title": "Oblikujte Rediacc s nama",
+        "body": "Biramo pet tvrtki za razvojne partnere. Dobivaju paket Business po pola cijene i izravnu vezu s nama.",
+        "cta": "Pogledajte što nudimo"
       }
     },
     "businessGuide": {
@@ -10004,6 +10243,7 @@
       },
       "breadcrumb": "Dostupnost",
       "title": "Gdje je Rediacc dostupan",
+      "subtitle": "Pogledajte što je danas moguće u vašoj državi i zašto nešto nije.",
       "choice": {
         "label": "Moja je država",
         "placeholder": "Odaberite",
@@ -10015,6 +10255,12 @@
         "companies": "Plaćeni paketi za tvrtke",
         "privatePeople": "Plaćeni paketi za privatne osobe",
         "partners": "Surađujte s nama kao partner"
+      },
+      "about": {
+        "free": "Za isprobavanje Rediacca i za male aplikacije. Podaci o plaćanju nisu potrebni.",
+        "companies": "Za tvrtke, javna tijela i druge organizacije.",
+        "privatePeople": "Za osobe koje naručuju za sebe.",
+        "partners": "Vi nam dovodite kupce i dobivate naknadu kada oni plate."
       },
       "short": {
         "free": "Besplatni paket",
@@ -10088,6 +10334,10 @@
         "title": "Sve države",
         "hint": "Brojke pokazuju u koliko je država to danas moguće, uključujući i države u kojima je moguće na upit ili uz ponudu.",
         "count": "{{count}} od {{total}}"
+      },
+      "help": {
+        "title": "Nedostaje li nešto u vašoj državi?",
+        "body": "Recite nam što vam treba. To nam pomaže odlučiti kamo dalje, a vi ćete dobiti odgovor."
       },
       "regions": {
         "eu": "Europska unija",

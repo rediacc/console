@@ -28,18 +28,18 @@ afterEach(() => {
 });
 
 describe('the careers build switch', () => {
-  it('is on only for an explicit true or 1; anything else is off', () => {
-    for (const value of ['true', 'TRUE', '1']) expect(careersEnabled(value), value).toBe(true);
-    for (const value of [undefined, '', 'false', '0', 'yes', 'on']) {
-      expect(careersEnabled(value), String(value)).toBe(false);
+  it('is off only for an explicit false or 0; anything else is on', () => {
+    for (const value of ['false', 'FALSE', '0']) expect(careersEnabled(value), value).toBe(false);
+    for (const value of [undefined, '', 'true', '1', 'yes']) {
+      expect(careersEnabled(value), String(value)).toBe(true);
     }
   });
 
-  it('reads PUBLIC_CAREERS_ENABLED and defaults to off', () => {
+  it('reads PUBLIC_CAREERS_ENABLED and defaults to on', () => {
     vi.stubEnv('PUBLIC_CAREERS_ENABLED', '');
-    expect(careersOn()).toBe(false);
-    vi.stubEnv('PUBLIC_CAREERS_ENABLED', 'true');
     expect(careersOn()).toBe(true);
+    vi.stubEnv('PUBLIC_CAREERS_ENABLED', 'false');
+    expect(careersOn()).toBe(false);
   });
 
   it('builds no careers page while off', () => {
@@ -83,7 +83,7 @@ describe('the sitemap filter', () => {
 
 describe('the footer', () => {
   it('holds no careers link while off', () => {
-    vi.stubEnv('PUBLIC_CAREERS_ENABLED', '');
+    vi.stubEnv('PUBLIC_CAREERS_ENABLED', 'false');
     expect(footer()).not.toContain('work-with-us');
   });
 

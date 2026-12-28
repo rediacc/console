@@ -126,7 +126,8 @@
     "noMatch": "Ni zadetkov",
     "stored": "Vašo izbiro hranimo na tej napravi.",
     "loading": "Nalaganje",
-    "failed": "Meni se ni naložil. Preverite povezavo in poskusite znova ali pa jezik izberite tukaj."
+    "failed": "Meni se ni naložil. Preverite povezavo in poskusite znova ali pa jezik izberite tukaj.",
+    "continueIn": "Nadaljuj v jeziku: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "O nas",
-      "company": "Podjetje",
       "contact": "Stik",
       "workWithUs": "Sodelujte z nami",
       "availability": "Kje je na voljo"
@@ -374,74 +374,110 @@
         "description": "Obrnite se na ekipo Rediacc glede obnovitve po katastrofi, partnerstev ali tehničnih vprašanj. Odgovorimo v 48 urah.",
         "keywords": "Rediacc stik, platforma za obnovitev po katastrofi, preverjene varnostne kopije"
       },
-      "info": {
-        "title": "Kaj dobite",
-        "description": "Neposredna povezava z inženirsko ekipo. Odgovorimo v 48 urah.",
-        "methods": {
-          "general": {
-            "title": "Vprašanja?"
+      "title": "Pišite nam",
+      "subtitle": "Povejte nam s svojimi besedami, kaj potrebujete. Odgovorimo v 48 urah.",
+      "topics": {
+        "title": "Kaj nam pomaga dobro odgovoriti",
+        "items": [
+          {
+            "title": "Imate vprašanje",
+            "body": "Kaj počne, koliko stane in ali se prilega vašim sistemom: vprašajte tako, kot bi vprašali sodelavca."
           },
-          "technicalSupport": {
-            "title": "Obstoječe stranke",
-            "description": "Obrnite se neposredno na svojo ekipo za podporo."
+          {
+            "title": "Nekaj ne deluje",
+            "body": "Pišite z e-poštnega naslova svojega računa. Napišite, kaj ste naredili in kaj ste videli. Nikoli nam ne pošiljajte gesla ali ključa za dostop."
+          },
+          {
+            "title": "Želite sodelovati z nami",
+            "body": "Kot strokovnjak za postavitev, razvojni partner ali preprodajalec. Dovolj so trije stavki o vas."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Brez obrazca",
+        "email": "E-pošta",
+        "post": "Po pošti"
       }
     },
     "company": {
       "meta": {
-        "title": "Podjetje | Rediacc: kopije, ki preživijo izsiljevalski napad",
-        "description": "Rediacc razvija programsko opremo za varnostne kopije in obnovitev na lastnih strežnikih: klonirajte produkcijo, varno preizkušajte in obnovite iz kopij.",
+        "title": "Podjetje | Rediacc: kopiranje in varnostne kopije pri vas",
+        "description": "Rediacc kopira, varnostno shrani in obnovi celotne aplikacije s podatki na vaših strežnikih. Preberite, kaj delamo in kako.",
         "keywords": "Rediacc podjetje, varnostne kopije z lastnim gostovanjem, programska oprema za obnovitev po katastrofi, zanesljivost infrastrukture"
       },
       "hero": {
-        "title": "Programska oprema za varnostno kopiranje in obnovitev, ki jo nadzirate",
-        "subtitle": "Rediacc je narejen za ekipe, ki upravljajo produkcijske sisteme in si ne morejo privoščiti, da bi jih izgubile."
+        "title": "Sisteme lahko spreminjate brez skrbi",
+        "subtitle": "Programsko opremo Rediacc razvijamo za ekipe, katerih sistemi ne smejo odpovedati. Teče na vaših strežnikih in nadzor ostane pri vas."
       },
       "overview": {
         "title": "Kaj delamo",
-        "description": "Rediacc je programska oprema z lastnim gostovanjem za varnostno kopiranje, kloniranje in obnovitev po katastrofi. Teče na vaših strežnikih, cele produkcijske sisteme kopira v nekaj sekundah in aplikacije z njihovimi podatki obnovi iz varnostnih kopij."
-      },
-      "mission": {
-        "title": "Naše poslanstvo: narediti katastrofe nemogoče",
-        "description": "Vsakih 47 dni UI izbriše produkcijsko podatkovno zbirko. Vsako leto odpove 1,71 % diskov. 75 % izsiljevalskih napadov cilja na varnostne kopije.",
-        "belief": "Paket Free zmore vse, kar zmorejo plačljivi paketi. Enako kloniranje z btrfs. Enako šifriranje LUKS. Enake zaklenjene varnostne kopije z enkratnim zapisom. Le omejitve so manjše. Nobenih zaklenjenih funkcij. Nobenih zavajajočih ponudb."
-      },
-      "values": {
-        "title": "Naše vrednote",
         "items": {
-          "simplicity": {
-            "title": "Najprej preprostost",
-            "description": "En ukaz za kopiranje 241 GB delujočih podatkov. To je vsa zapletenost."
+          "copy": {
+            "title": "Kopiranje",
+            "body": "En ukaz v nekaj sekundah skopira celotno delujočo aplikacijo s podatki. Preizkušate na kopiji, pravi sistem pa medtem teče naprej."
           },
-          "security": {
-            "title": "Varnost v zasnovi",
-            "description": "Šifriranje LUKS na disku. TLS prek omrežja. Ločen pogon Docker za vsako aplikacijo. Vsaka plast je zaklenjena."
+          "backUp": {
+            "title": "Varnostno shranjevanje",
+            "body": "Varnostna kopija zapusti vaš strežnik šifrirana z vašim ključem. Po prvi potujejo samo spremembe."
           },
-          "success": {
-            "title": "Uspeh strank",
-            "description": "Merimo se po vašem času obnovitve, ne po številu funkcij."
-          },
-          "innovation": {
-            "title": "Stalne izboljšave",
-            "description": "Izdaje objavljamo tedensko. Vsaka izdaja reši resnično težavo pri uvedbi, o kateri so poročali naši uporabniki."
-          },
-          "global": {
-            "title": "Globalno razmišljanje",
-            "description": "Veliko jezikov. Podatki o uporabi ostanejo v EU. Podjetje iz EU z vgrajeno skladnostjo z GDPR."
-          },
-          "transparency": {
-            "title": "Preglednost",
-            "description": "Odprta komunikacija, poštene cene in jasna dokumentacija. Brez skritih stroškov, brez presenečenj, brez drobnega tiska."
+          "bringBack": {
+            "title": "Obnovitev",
+            "body": "Iz varnostne kopije nastane nova kopija z vsebniki, podatki in nastavitvami. Pred uporabo jo preverite."
           }
         }
       },
+      "mission": {
+        "title": "Nobeni ekipi se ne bi bilo treba bati naslednje posodobitve",
+        "description": "Pred spremembo naredite kopijo. Za varnostno kopijo poskrbite, še preden jo potrebujete. In preizkusite, preden zaupate."
+      },
+      "values": {
+        "title": "Kako delamo",
+        "items": {
+          "simplicity": {
+            "title": "Preproste besede, preprosti koraki",
+            "description": "En ukaz ali eno vprašanje v vsakdanjem jeziku našemu pomočniku z umetno inteligenco. Naše strani za pomoč pojasnjujejo isto v številnih jezikih."
+          },
+          "security": {
+            "title": "Varnost od samega začetka",
+            "description": "Vsaka aplikacija ima svoj šifriran disk in svoj pogon Docker. Varnostne kopije zapustijo strežnik šifrirane."
+          },
+          "success": {
+            "title": "Odločate vi",
+            "description": "Pomočnik z umetno inteligenco pripravi ukaze in jih razloži. Vi jih preverite in potrdite."
+          },
+          "innovation": {
+            "title": "Nastaja skupaj z vami",
+            "description": "Podjetja vprašamo, kaj jih skrbi, in se tega lotimo v naslednjem koraku razvoja. Pet med njimi sprejmemo za razvojne partnerje.",
+            "link": "Postanite razvojni partner"
+          },
+          "global": {
+            "title": "Doma v EU",
+            "description": "Smo podjetje iz EU. Podatki o uporabi so shranjeni v EU in se pošljejo šele, ko v to privolite."
+          },
+          "transparency": {
+            "title": "Odkrito o cenah in omejitvah",
+            "description": "Cene so objavljene na spletnem mestu. Povemo tudi, česa programska oprema ne zmore."
+          }
+        }
+      },
+      "facts": {
+        "title": "Podatki o podjetju",
+        "founder": "Ustanovitelj",
+        "business": "Kaj razvijamo",
+        "businessValue": "Programsko opremo, ki kopira, varnostno shranjuje in obnavlja strežniške aplikacije",
+        "madeFor": "Komu je namenjena",
+        "madeForValue": "Ekipam, ki upravljajo lastne strežnike",
+        "since": "Rediacc razvijamo od leta",
+        "registered": "Datum registracije",
+        "contact": "Stik",
+        "legal": "Vsi pravni podatki"
+      },
       "cta": {
-        "title": "Preizkusite brezplačno",
-        "subtitle": "Ustvarite brezplačen uporabniški račun in namestite CLI.",
+        "title": "Preizkusite na svojem strežniku",
+        "subtitle": "Paket Free kopira, šifrira in varnostno shranjuje enako kot plačljivi paketi, le z nižjimi omejitvami. Prostor za varnostne kopije zagotovite sami.",
         "buttons": {
-          "contact": "Stopite v stik",
-          "learnMore": "Poglejte, kako deluje"
+          "start": "Začnite brezplačno",
+          "contact": "Pišite nam"
         }
       }
     },
@@ -9532,17 +9568,135 @@
       "meta": {
         "title": "Začnite z Rediacc | Brezplačen uporabniški račun ali CLI",
         "description": "Dve brezplačni poti: ustvarite uporabniški račun za nadzorno ploščo, licence in shrambe kopij ali namestite CLI brez uporabniškega računa."
+      },
+      "title": "Začnite brezplačno",
+      "subtitle": "Poti sta dve. Obe sta brezplačni in ne zahtevamo nobenih podatkov za plačilo.",
+      "account": {
+        "title": "Z uporabniškim računom",
+        "for": "Radi delate v brskalniku.",
+        "points": [
+          "Konzola in pomočnik z umetno inteligenco v vašem brskalniku",
+          "Aplikacije do {{gb}} GB, na {{machines}} strežnikih",
+          "Za eno osebo",
+          "Varnostne kopije se shranjujejo v vašo lastno shrambo S3"
+        ]
+      },
+      "cli": {
+        "title": "Brez uporabniškega računa",
+        "for": "Radi uporabljate ukazno vrstico.",
+        "points": [
+          "Naše orodje za ukazno vrstico v sistemih Linux, macOS in Windows",
+          "Ena brezplačna licenca za vsako aplikacijo do {{gb}} GB",
+          "Ime in e-poštni naslov nista potrebna",
+          "Uporabniški račun lahko ustvarite pozneje"
+        ]
+      },
+      "hint": "Niste prepričani? Izberite uporabniški račun. Orodje za ukazno vrstico deluje tudi z njim.",
+      "next": {
+        "title": "Vaši prvi koraki",
+        "items": [
+          {
+            "title": "Dodajte strežnik",
+            "body": "Strežnik z Linuxom, ki je vaš ali ga najemate. Programska oprema teče na njem, ne pri nas."
+          },
+          {
+            "title": "Naredite kopijo",
+            "body": "Vzemite manjšo aplikacijo, jo kopirajte in nekaj spremenite. Izvirnik ostane, kakršen je."
+          },
+          {
+            "title": "Obnovite iz varnostne kopije",
+            "body": "Aplikacijo enkrat varnostno shranite in jo obnovite kot novo kopijo. Tako veste, da deluje."
+          }
+        ]
+      },
+      "help": {
+        "title": "Potrebujete pomoč?",
+        "body": "Naš vodnik pokaže vsak korak skupaj z ukazom. Če se vam zatakne, nam pišite.",
+        "guide": "Preberite hitri začetek"
       }
     },
     "workWithUs": {
       "breadcrumb": "Sodelujte z nami",
       "meta": {
         "title": "Sodelujte z nami kot neodvisni partner",
-        "description": "Poznate podjetje, ki potrebuje varne kopije svojih sistemov? Priporočite mu Rediacc ali prodajajte z nami. Neodvisno delo za registrirana podjetja."
+        "description": "Postavite Rediacc za svoje stranke, priporočite nam podjetje ali prodajajte z nami. Neodvisno delo za registrirana podjetja."
       },
       "hero": {
         "title": "Dobro delo pod vašimi pogoji",
-        "subtitle": "Poznate podjetja, ki bi jim Rediacc koristil? Priporočite nam jih ali prodajajte z nami. Ostanete neodvisni in sami odločate, kdaj delate."
+        "subtitle": "Skrbite za strežnike drugih podjetij? Ponudite jim kopije za varne preizkuse in preverjene varnostne kopije. Pri tem ostanete neodvisni.",
+        "cta": "Postanite strokovnjak za postavitev"
+      },
+      "setup": {
+        "title": "Strokovnjak za postavitev: vaša stranka, vaše delo, vaša cena",
+        "lede": "Rediacc pri svojih strankah namestite in zanj skrbite. Delo vam plačajo po vaši ceni. Licenca se glasi na ime stranke, ki vam da dostop.",
+        "flow": {
+          "you": "Vi",
+          "youNote": "strokovnjak za postavitev",
+          "customer": "Vaša stranka",
+          "customerNote": "upravlja strežnike",
+          "rediacc": "Rediacc",
+          "rediaccNote": "razvija programsko opremo",
+          "work": "vaše delo",
+          "paysYou": "plača vam",
+          "software": "programska oprema",
+          "paysPlan": "plača paket",
+          "help": "Rediacc vam daje navodila in odgovore"
+        },
+        "parts": {
+          "title": "Kdo poskrbi za kaj",
+          "items": [
+            {
+              "title": "Vi",
+              "body": "Poznate stranko, izberete, kar ji ustreza, in ste na voljo, ko pokliče."
+            },
+            {
+              "title": "Naš pomočnik z umetno inteligenco",
+              "body": "Pripravi ukaze in jih razloži. Vi jih preverite in potrdite. Namesto vas nikoli ne odloča."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Navodila in videoposnetki vam pokažejo izdelek. Vadite z brezplačnim uporabniškim računom, na vprašanja pa odgovorimo mi."
+            }
+          ]
+        },
+        "start": {
+          "title": "Kako se začne",
+          "items": [
+            {
+              "title": "Predstavite se",
+              "body": "Trije stavki so dovolj: vaše podjetje, vaše stranke, vaši sistemi."
+            },
+            {
+              "title": "Opravite prvo nalogo",
+              "body": "Eno aplikacijo postavite na preizkusni strežnik, naredite njeno kopijo in obnovite podatke iz varnostne kopije."
+            },
+            {
+              "title": "Začnite z eno stranko",
+              "body": "Vi določite, s kom, kdaj in po kakšni ceni. Pri prvi postavitvi pomagamo."
+            }
+          ]
+        },
+        "know": {
+          "title": "Kaj naj vedo strokovnjaki za postavitev",
+          "items": [
+            {
+              "title": "Plača vas vaša stranka",
+              "body": "Dela pri postavitvi ne plačujemo mi in od vaše cene ne vzamemo deleža."
+            },
+            {
+              "title": "Provizija za priporočilo je ločena",
+              "body": "Lahko se pridružite tudi kot priporočitveni partner. Če vam stranka plačuje za svetovanje ali delo, se mora njeno vodstvo pisno strinjati pred prvim naročilom. Provizije ni, če o nakupu odločate vi ali sami urejate naročilo."
+            },
+            {
+              "title": "Bi radi prodajali sami?",
+              "body": "Od 40 licenc naprej lahko. Kot preprodajalec kupujete pri nas in prodajate v svojem imenu po svoji ceni. Kako, pokaže naša partnerska stran."
+            }
+          ]
+        },
+        "final": {
+          "title": "Vi poznate strežnike. Mi poznamo varnostne kopije.",
+          "body": "Povejte nam, kdo ste. Trije stavki zadoščajo."
+        }
       },
       "facts": {
         "title": "Dobro je vedeti vnaprej",
@@ -9570,8 +9724,8 @@
         }
       },
       "list": {
-        "title": "Dva načina sodelovanja z nami",
-        "lede": "Ste tu prvič? Začnite s priporočili. Preprosto in brezplačno je.",
+        "title": "Drugi načini sodelovanja z nami",
+        "lede": "Ne skrbite za strežnike? Začnite s priporočili. Preprosto in brezplačno je.",
         "cta": "Preberite več"
       },
       "product": {
@@ -9768,7 +9922,7 @@
             },
             {
               "title": "Povejte nam o svojem delu",
-              "body": "Pisno odgovorite na nekaj vprašanj o svojih izkušnjah. Če vam ponudimo pogovor z umetno inteligenco, lahko namesto tega izberete pogovor."
+              "body": "Pisno odgovorite na nekaj vprašanj o svojih izkušnjah."
             },
             {
               "title": "Odloči človek",
@@ -9779,24 +9933,6 @@
               "body": "Pred podpisom vidite pogodbo in vse provizije. Ko stranka plača, prislužite provizijo, mi pa jo izplačamo do konca naslednjega meseca."
             }
           ],
-          "talk": {
-            "title": "Kratek pogovor ali pisno",
-            "lede": "Želimo slišati, kako delate. Če vam ponudimo obe poti, izberete sami.",
-            "items": [
-              {
-                "title": "Pogovor z umetno inteligenco",
-                "body": "Pogovor poteka v vašem brskalniku. Glas vam na začetku pove, da je umetna inteligenca. Zvoka ne hranimo, samo besedilo za določen čas."
-              },
-              {
-                "title": "Odgovorite pisno",
-                "body": "Dobite ista vprašanja in si lahko vzamete čas. Če vam pogovora ne ponudimo, odgovorite pisno."
-              },
-              {
-                "title": "Odloči človek",
-                "body": "Umetna inteligenca ne daje ocene in ne izbira. Vaše odgovore prebere človek in odloči."
-              }
-            ]
-          },
           "who": [
             "Imate podjetje z vsaj tremi zaposlenimi",
             "Vaša dejavnost je registrirana in ima davčno številko",
@@ -9846,12 +9982,8 @@
               "answer": "Če je razlog za vračilo plačila naša napaka ali naša uslužnost, provizijo obdržite. Če razlog ni na naši strani, za ta denar ni provizije. To provizijo odštejemo od vaših poznejših, kar je potem še odprto, pa vrnete."
             },
             {
-              "question": "Ali se moram pogovarjati z umetno inteligenco?",
-              "answer": "Ne. Na ista vprašanja lahko vedno odgovorite pisno."
-            },
-            {
-              "question": "Ali o meni odloča umetna inteligenca?",
-              "answer": "Ne. Vaše odgovore prebere človek in odloči. Umetna inteligenca ne daje ocene."
+              "question": "Kdo odloča o meni?",
+              "answer": "Človek. Nekdo iz naše ekipe prebere vaše odgovore in odloči."
             },
             {
               "question": "Ali lahko delam tudi za druga podjetja?",
@@ -9868,6 +10000,113 @@
             "cta": "Oglejte si vlogo priporočitvenega partnerja"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Razvojni partnerji",
+      "meta": {
+        "title": "Razvojni partnerji: sooblikujte Rediacc",
+        "description": "Izberemo pet podjetij in z vsakim tesno sodelujemo. Paket Business za polovično ceno, dokler ostanete z nami, za največ 10 licenc."
+      },
+      "hero": {
+        "eyebrow": "Razvojni partnerji",
+        "title": "Sooblikujte Rediacc z nami",
+        "subtitle": "Izberemo pet podjetij in z vsakim tesno sodelujemo. Rediacc uporabljate na pravem sistemu, vaše potrebe pa vplivajo na to, kaj razvijemo naslednje.",
+        "cta": "Opišite svoje sisteme"
+      },
+      "time": {
+        "title": "Šest mesecev ramo ob rami",
+        "lede": "Sprejmemo pet podjetij, ne več. Tako vsakemu zares odgovori človek.",
+        "start": "Skupaj postavimo",
+        "startNote": "Vaš prvi sistem",
+        "talks": "En odkrit pogovor vsak mesec",
+        "talksNote": "30 minut, šestkrat",
+        "end": "Ozremo se nazaj",
+        "endNote": "Kaj sledi"
+      },
+      "price": {
+        "title": "Polovična cena, dokler ostanete z nami",
+        "note": "Za paket Business, za največ 10 licenc, od prvega dne. Vi pa z nami sooblikujete izdelek."
+      },
+      "deal": {
+        "title": "Kaj dobite in za kaj prosimo",
+        "getTitle": "Dobite",
+        "get": [
+          "Paket Business za polovično ceno, dokler ostanete z nami, za največ 10 licenc",
+          "Postavitev prvega sistema, ki jo opravimo skupaj z vami",
+          "Neposredno povezavo z ljudmi, ki razvijajo Rediacc",
+          "Vaše želje pogledamo najprej in odkrito povemo, kaj bomo razvili in česa ne"
+        ],
+        "askTitle": "Prosimo vas",
+        "ask": [
+          "Uporabljajte ga na vsaj enem pravem sistemu, ne le na preizkusnem",
+          "Enkrat na mesec se z nami pogovorite 30 minut",
+          "Povejte nam tudi, kaj je slabo, ne le, kaj je dobro",
+          "Če želite, nam dovolite povedati vašo zgodbo. Prej jo preberete"
+        ]
+      },
+      "fit": {
+        "title": "Komu ustreza",
+        "items": [
+          {
+            "title": "Upravljate lastne strežnike",
+            "body": "V lastnih prostorih ali najete, s sistemi, ki ne smejo odpovedati."
+          },
+          {
+            "title": "Potrebujete varne preizkuse ali kopije",
+            "body": "Posodobitev želite preizkusiti na popolni kopiji, preden se dotakne pravega sistema."
+          },
+          {
+            "title": "Lahko se odločate",
+            "body": "Pri vas je nekdo, ki lahko reče da, in nekdo, ki lahko dela z nami."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Jasna pravila",
+        "items": [
+          {
+            "title": "Jasna cena",
+            "body": "Polovica naše trenutne cene po ceniku za največ 10 licenc, od prvega dne. Dodatne licence so po običajni ceni. Te ugodnosti ni mogoče združiti z drugim popustom, na primer s tistim za zagonska podjetja."
+          },
+          {
+            "title": "O svoji zgodbi odločate vi",
+            "body": "Če rečete ne, obdržite vse ugodnosti. Če jo objavimo, napišemo, da plačujete polovico."
+          },
+          {
+            "title": "Običajna pogodba",
+            "body": "Pred odločitvijo dobite osebno pisno ponudbo. Imate vse pravice paketa Business in odpoveste lahko ob koncu vsakega plačanega obdobja. Ponudba velja samo za vaše podjetje in preneha, če je podjetje prodano."
+          }
+        ]
+      },
+      "start": {
+        "title": "Kako začeti",
+        "items": [
+          {
+            "title": "Pišite nam",
+            "body": "Povejte, kaj upravljate, kaj vas najbolj skrbi in kaj bi bil za vas dober izid. Odgovorimo vsakomur, tudi če je odgovor ne."
+          },
+          {
+            "title": "Prvi pogovor",
+            "body": "30 minut, da vidimo, ali ustreza obema stranema."
+          },
+          {
+            "title": "Vaša osebna ponudba",
+            "body": "Preberete jo, vprašate, kar želite, in se nato odločite."
+          }
+        ]
+      },
+      "person": {
+        "title": "Vaša kontaktna oseba",
+        "quote": "Kaj vas skrbi pri vaših strežnikih? Pišite nam in dobili boste odgovor.",
+        "role": "Ustanovitelj podjetja Rediacc",
+        "photo": "Portret: {{name}}",
+        "link": "Profil na LinkedInu"
+      },
+      "band": {
+        "title": "Sooblikujte Rediacc z nami",
+        "body": "Pet podjetij izberemo za razvojne partnerje. Dobijo paket Business za polovično ceno in neposredno povezavo z nami.",
+        "cta": "Poglejte, kaj ponujamo"
       }
     },
     "businessGuide": {
@@ -10006,6 +10245,7 @@
       },
       "breadcrumb": "Razpoložljivost",
       "title": "Kje je Rediacc na voljo",
+      "subtitle": "Preverite, kaj je danes mogoče v vaši državi in zakaj nekaj ni.",
       "choice": {
         "label": "Moja država je",
         "placeholder": "Izberite",
@@ -10017,6 +10257,12 @@
         "companies": "Plačljivi paketi za podjetja",
         "privatePeople": "Plačljivi paketi za zasebne osebe",
         "partners": "Sodelujte z nami kot partner"
+      },
+      "about": {
+        "free": "Za preizkus Rediacca in za majhne aplikacije. Podatki za plačilo niso potrebni.",
+        "companies": "Za podjetja, javne ustanove in druge organizacije.",
+        "privatePeople": "Za ljudi, ki naročajo zase.",
+        "partners": "Pripeljete nam stranke; ko plačajo, prejmete provizijo."
       },
       "short": {
         "free": "Brezplačni paket",
@@ -10090,6 +10336,10 @@
         "title": "Vse države",
         "hint": "Številke kažejo, v koliko državah je to danes mogoče, tudi na zahtevo ali s ponudbo.",
         "count": "{{count}} od {{total}}"
+      },
+      "help": {
+        "title": "Ali v vaši državi kaj manjka?",
+        "body": "Povejte nam, kaj potrebujete. Pomaga nam pri odločitvi, kam naprej, vi pa dobite odgovor."
       },
       "regions": {
         "eu": "Evropska unija",

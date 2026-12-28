@@ -1,7 +1,7 @@
 /**
  * The one build switch of the careers area: /<lang>/work-with-us and the role pages under it.
  *
- * Off unless the build's environment sets PUBLIC_CAREERS_ENABLED to `true` or `1`. While off, no careers page is
+ * On unless the build's environment sets PUBLIC_CAREERS_ENABLED to `false` or `0`. While off, no careers page is
  * built, and the header menu, footer and sitemap name none.
  *
  * Also imported by astro.config.mjs, so nothing here reads `import.meta.env` at module level and nothing imports a
@@ -11,9 +11,13 @@ import { LOCALE_FORM, SITE_LOCALES } from '@rediacc/locales';
 
 export const CAREERS_SEGMENT = 'work-with-us';
 
+/** A switch that is off until somebody writes `true` or `1`: the reseller form, the open price lists. */
+export const switchedOn = (value: unknown): boolean =>
+  ['true', '1'].includes(String(value ?? '').toLowerCase());
+
 export function careersEnabled(value: unknown): boolean {
   const flag = String(value ?? '').toLowerCase();
-  return flag === 'true' || flag === '1';
+  return flag !== 'false' && flag !== '0';
 }
 
 /** The switch as pages and components see it. */

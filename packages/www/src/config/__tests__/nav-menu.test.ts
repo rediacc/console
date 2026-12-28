@@ -178,8 +178,8 @@ describe('the careers entry', () => {
       .map((l) => l.href)
       .filter((href) => href.includes('/work-with-us'));
 
-  it('is absent from the menu while the build switch is off, which is the default', () => {
-    expect(careersHrefs()).toEqual([]);
+  it('is absent from the menu while the build switch is off, and in it by default', () => {
+    expect(careersHrefs()).toEqual(['/de/work-with-us']);
     expect(careersHrefs(false)).toEqual([]);
   });
 
@@ -189,7 +189,7 @@ describe('the careers entry', () => {
     );
     if (resources?.kind !== 'panel') throw new Error('no resources panel');
     expect(resources.panel.footer.slice(0, 2)).toEqual([
-      { id: 'company', href: '/de/company', labelKey: 'footer.organizationLinks.company' },
+      { id: 'company', href: '/de/company', labelKey: 'footer.organizationLinks.aboutUs' },
       { id: 'work-with-us', href: '/de/work-with-us', labelKey: 'navigation.workWithUs' },
     ]);
     expect(careersHrefs(true)).toEqual(['/de/work-with-us']);

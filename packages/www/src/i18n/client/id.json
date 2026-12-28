@@ -150,7 +150,8 @@
     "noMatch": "Tidak ada yang ditemukan",
     "stored": "Kami menyimpan pilihan Anda di perangkat ini.",
     "loading": "Memuat",
-    "failed": "Menu tidak dapat dimuat. Periksa koneksi Anda dan coba lagi, atau pilih bahasa di sini."
+    "failed": "Menu tidak dapat dimuat. Periksa koneksi Anda dan coba lagi, atau pilih bahasa di sini.",
+    "continueIn": "Lanjutkan dalam {{language}}"
   },
   "regionPicker": {
     "title": "Pilih wilayah akun Anda",

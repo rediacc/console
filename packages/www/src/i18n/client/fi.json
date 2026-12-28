@@ -150,7 +150,8 @@
     "noMatch": "Mitään ei löytynyt",
     "stored": "Säilytämme valintasi tällä laitteella.",
     "loading": "Ladataan",
-    "failed": "Valikko ei latautunut. Tarkista yhteys ja yritä uudelleen, tai valitse kieli tästä."
+    "failed": "Valikko ei latautunut. Tarkista yhteys ja yritä uudelleen, tai valitse kieli tästä.",
+    "continueIn": "Jatka kielellä: {{language}}"
   },
   "regionPicker": {
     "title": "Valitse tilisi alue",

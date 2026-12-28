@@ -150,7 +150,8 @@
     "noMatch": "Midagi ei leitud",
     "stored": "Jätame sinu valiku selles seadmes meelde.",
     "loading": "Laadimine",
-    "failed": "Menüü ei laadinud. Kontrolli ühendust ja proovi uuesti või vali keel siit."
+    "failed": "Menüü ei laadinud. Kontrolli ühendust ja proovi uuesti või vali keel siit.",
+    "continueIn": "Jätka keeles: {{language}}"
   },
   "regionPicker": {
     "title": "Vali oma konto piirkond",

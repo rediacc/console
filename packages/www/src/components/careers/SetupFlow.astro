@@ -1,0 +1,49 @@
+---
+/** Who works for whom and who pays whom, as the picture in the head of the page. */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { careersIcon } from './icons';
+import './careers.css';
+
+interface Props {
+  lang: Language;
+}
+
+const { lang } = Astro.props;
+const { t } = createTranslator(lang);
+const ns = 'pages.workWithUs';
+---
+
+<div class="cw-panel">
+  <div class="cw-flow">
+    <div class="cw-flow-box">
+      <span class="cw-flow-icon" aria-hidden="true">
+        <Fragment set:html={careersIcon('person')} />
+        <span class="cw-flow-badge"><Fragment set:html={careersIcon('wrench')} /></span>
+      </span>
+      <strong>{t(`${ns}.setup.flow.you`)}</strong>
+      <span>{t(`${ns}.setup.flow.youNote`)}</span>
+    </div>
+    <div class="cw-flow-links">
+      <span class="cw-flow-to">{t(`${ns}.setup.flow.work`)}</span>
+      <span class="cw-flow-back">{t(`${ns}.setup.flow.paysYou`)}</span>
+    </div>
+    <div class="cw-flow-box cw-flow-box--main">
+      <span class="cw-flow-icon" aria-hidden="true"><Fragment set:html={careersIcon('server')} /></span>
+      <strong>{t(`${ns}.setup.flow.customer`)}</strong>
+      <span>{t(`${ns}.setup.flow.customerNote`)}</span>
+    </div>
+    <div class="cw-flow-links">
+      <span class="cw-flow-back">{t(`${ns}.setup.flow.software`)}</span>
+      <span class="cw-flow-to">{t(`${ns}.setup.flow.paysPlan`)}</span>
+    </div>
+    <div class="cw-flow-box">
+      <span class="cw-flow-icon" aria-hidden="true">
+        <img src="/assets/images/icon-rediacc.svg" alt="" width="36" height="36" />
+      </span>
+      <strong>{t(`${ns}.setup.flow.rediacc`)}</strong>
+      <span>{t(`${ns}.setup.flow.rediaccNote`)}</span>
+    </div>
+  </div>
+  <p class="cw-flow-help">{t(`${ns}.setup.flow.help`)}</p>
+</div>

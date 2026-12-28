@@ -150,7 +150,8 @@
     "noMatch": "Niets gevonden",
     "stored": "We bewaren uw keuze op dit apparaat.",
     "loading": "Bezig met laden",
-    "failed": "Het menu is niet geladen. Controleer uw verbinding en probeer het opnieuw, of kies hier een taal."
+    "failed": "Het menu is niet geladen. Controleer uw verbinding en probeer het opnieuw, of kies hier een taal.",
+    "continueIn": "Verder in: {{language}}"
   },
   "regionPicker": {
     "title": "Kies de regio van uw account",

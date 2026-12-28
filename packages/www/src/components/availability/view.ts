@@ -44,6 +44,8 @@ export type Resellers = readonly ResellerName[] | 'failed' | null;
 export interface Words {
   lang: string;
   lines: Record<Line, string>;
+  /** What each line is, in the cards before a choice. */
+  about: Record<Line, string>;
   short: Record<Line, string>;
   states: Record<State, string>;
   headlines: Record<Headline, string>;
@@ -308,6 +310,7 @@ export function answerOf(
         'li',
         { class: 'av-card av-card--blank' },
         ...headTrees(line, words),
+        h('div', { class: 'av-notes av-notes--extra' }, h('p', {}, words.about[line])),
         h('div', { class: 'av-share' }, ...shareTrees(countOpen(all, line), words.countAll))
       )
     );

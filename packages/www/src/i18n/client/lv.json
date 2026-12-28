@@ -150,7 +150,8 @@
     "noMatch": "Nekas netika atrasts",
     "stored": "Jūsu izvēli glabājam šajā ierīcē.",
     "loading": "Notiek ielāde",
-    "failed": "Izvēlne netika ielādēta. Pārbaudiet savienojumu un mēģiniet vēlreiz vai izvēlieties valodu šeit."
+    "failed": "Izvēlne netika ielādēta. Pārbaudiet savienojumu un mēģiniet vēlreiz vai izvēlieties valodu šeit.",
+    "continueIn": "Turpināt valodā: {{language}}"
   },
   "regionPicker": {
     "title": "Izvēlieties konta reģionu",

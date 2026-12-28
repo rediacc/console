@@ -1,6 +1,10 @@
 /** The lists of the menu "Location and language": their names, the search in them, and what a key does. No DOM in here. */
 import { countryTerms, plainText, type SearchOption } from '@rediacc/shared/locale/place-search';
-import { PLACES_OF_THEIR_OWN } from '@rediacc/shared/locale/visitor-place';
+import {
+  languagesOfCountry,
+  matchSameScript,
+  PLACES_OF_THEIR_OWN,
+} from '@rediacc/shared/locale/visitor-place';
 import { getLanguageName, SUPPORTED_LANGUAGES } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
 import { countryName } from '../../utils/country-name';
@@ -50,11 +54,33 @@ export const placeToStore = (
   { id, country }: { id: string | null; country: string | null }
 ): string => (chosen === country && id && !PLACES_OF_THEIR_OWN.includes(id) ? id : chosen);
 
-/** The languages in their own words, in the order of the menus. */
-export function languageOptions(lang: Language): Option[] {
+/** The languages of the website that are spoken in a place, the likeliest first. */
+export function languagesOfPlace(place: string | null): Language[] {
+  const spoken = languagesOfCountry(place).map((tag) => matchSameScript(tag, SUPPORTED_LANGUAGES));
+  return [...new Set(spoken.filter((language) => language !== null))];
+}
+
+/** At most this many languages are offered beside a location (Belgium, Switzerland). */
+const OFFERS = 3;
+
+/**
+ * What a location offers a reader whose page speaks none of its languages. An offer and never a change: a company from
+ * one country works in another, and no other version opens without a yes (Regulation (EU) 2018/302, Art. 3(2)).
+ */
+export function languagesToOffer(place: string | null, lang: Language): Language[] {
+  const spoken = languagesOfPlace(place);
+  return spoken.includes(lang) ? [] : spoken.slice(0, OFFERS);
+}
+
+/** The languages in their own words: those of the place first, then in the order of the menus. */
+export function languageOptions(lang: Language, place: string | null = null): Option[] {
   const here = namer(lang, 'language');
   const english = namer('en', 'language');
-  return SUPPORTED_LANGUAGES.map((code) => {
+  const near = languagesOfPlace(place);
+  // The list opens at the language of the page, so that one stands right behind them.
+  const first = near.length > 0 ? [...new Set([...near, lang])] : [];
+  const rest = SUPPORTED_LANGUAGES.filter((code) => !first.includes(code));
+  return [...first, ...rest].map((code) => {
     const label = getLanguageName(code);
     const note = here(code);
     return {

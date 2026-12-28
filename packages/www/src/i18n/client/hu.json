@@ -150,7 +150,8 @@
     "noMatch": "Nincs találat",
     "stored": "A választását ezen az eszközön tároljuk.",
     "loading": "Betöltés",
-    "failed": "A menü nem töltődött be. Ellenőrizze az internetkapcsolatot, és próbálja újra, vagy itt válasszon nyelvet."
+    "failed": "A menü nem töltődött be. Ellenőrizze az internetkapcsolatot, és próbálja újra, vagy itt válasszon nyelvet.",
+    "continueIn": "Folytatás ezen a nyelven: {{language}}"
   },
   "regionPicker": {
     "title": "Válassza ki a fiók régióját",

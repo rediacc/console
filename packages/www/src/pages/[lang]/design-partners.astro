@@ -1,0 +1,142 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import HalfPrice from '../../components/careers/HalfPrice.astro';
+import ItemCards from '../../components/careers/ItemCards.astro';
+import SPHowItWorks from '../../components/solution-pages/SPHowItWorks.astro';
+import WhoAnswers from '../../components/careers/WhoAnswers.astro';
+import Sentences from '../../components/Sentences.astro';
+import { type CareersItem, DESIGN_PARTNERS_SEGMENT } from '../../config/careers';
+import { termsFirst } from '../../config/page-culture';
+import { getLanguagePaths } from '../../i18n/language-utils';
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import '../../styles/solution-pages.css';
+import '../../components/careers/careers.css';
+
+export const getStaticPaths = () => getLanguagePaths();
+
+const { lang } = Astro.params as { lang: Language };
+const { t, ta } = createTranslator(lang);
+const ns = 'pages.designPartners';
+const TALKS = 6;
+const START_ICONS = ['file-text', 'clock', 'clipboard-check'];
+const deal = [
+  { title: t(`${ns}.deal.getTitle`), lines: ta(`${ns}.deal.get`) },
+  { title: t(`${ns}.deal.askTitle`), lines: ta(`${ns}.deal.ask`) },
+];
+const fit = ta(`${ns}.fit.items`) as unknown as CareersItem[];
+const rules = ta(`${ns}.rules.items`) as unknown as CareersItem[];
+const start = ta(`${ns}.start.items`) as unknown as CareersItem[];
+
+const breadcrumbItems = [
+  { name: t('navigation.home'), url: `/${lang}` },
+  { name: t(`${ns}.breadcrumb`), url: `/${lang}/${DESIGN_PARTNERS_SEGMENT}` },
+];
+---
+
+<BaseLayout
+  lang={lang}
+  title={t(`${ns}.meta.title`)}
+  description={t(`${ns}.meta.description`)}
+  ogType="website"
+  ogImage={`${Astro.site}assets/images/share/design-partners.png`}
+>
+  <article class="cw-page">
+    <header class="cw-hero">
+      <div class="container">
+        <Breadcrumb items={breadcrumbItems} class="cw-breadcrumb" />
+        <span class="eyebrow">{t(`${ns}.hero.eyebrow`)}</span>
+        <h1>{t(`${ns}.hero.title`)}</h1>
+        <p class="cw-hero-sub"><Sentences text={t(`${ns}.hero.subtitle`)} lang={lang} /></p>
+        <a
+          href={`/${lang}/contact?interest=partnership`}
+          class="btn btn--bolt"
+          data-track="cta_click"
+          data-track-label="design-partners-hero"
+          data-track-dest="contact"
+        >
+          {t(`${ns}.hero.cta`)}
+        </a>
+      </div>
+    </header>
+
+    <section class="cw-section">
+      <div class="container">
+        <h2>{t(`${ns}.time.title`)}</h2>
+        <p class="cw-lede"><Sentences text={t(`${ns}.time.lede`)} lang={lang} /></p>
+        <ol class="cw-line" role="list">
+          <li>
+            <span class="cw-line-marks" aria-hidden="true"><i class="cw-line-stop"></i></span>
+            <strong>{t(`${ns}.time.start`)}</strong>
+            <span>{t(`${ns}.time.startNote`)}</span>
+          </li>
+          <li>
+            <span class="cw-line-marks" aria-hidden="true">
+              {Array.from({ length: TALKS }, () => <i />)}
+            </span>
+            <strong>{t(`${ns}.time.talks`)}</strong>
+            <span>{t(`${ns}.time.talksNote`)}</span>
+          </li>
+          <li>
+            <span class="cw-line-marks" aria-hidden="true"><i class="cw-line-stop"></i></span>
+            <strong>{t(`${ns}.time.end`)}</strong>
+            <span>{t(`${ns}.time.endNote`)}</span>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    {!termsFirst(lang) && <HalfPrice lang={lang} />}
+
+    <section class="cw-section cw-section--alt">
+      <div class="container">
+        <h2>{t(`${ns}.deal.title`)}</h2>
+        <div class="cw-grid cw-grid--two">
+          {
+            deal.map((side, index) => (
+              <div class:list={['cw-side', { 'cw-side--get': index === 0 }]}>
+                <h3 class="cw-card-title">{side.title}</h3>
+                <ul class="cw-list cw-list--yes" role="list">
+                  {side.lines.map((line) => (
+                    <li>
+                      <svg class="icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M5 10l3 3 7-7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {termsFirst(lang) && <HalfPrice lang={lang} />}
+    <ItemCards lang={lang} title={t(`${ns}.fit.title`)} items={fit} icons={['server', 'copy', 'check-circle']} />
+    <ItemCards lang={lang} title={t(`${ns}.rules.title`)} items={rules} icons={['tag', 'message', 'shield']} alt />
+    <WhoAnswers lang={lang} />
+    <SPHowItWorks
+      visuals={false}
+      howItWorks={{
+        title: t(`${ns}.start.title`),
+        steps: start.map((step, i) => ({ title: step.title, description: step.body, icon: START_ICONS[i] })),
+      }}
+    />
+    <section class="cw-section cw-section--alt cw-section--end">
+      <div class="container cw-center">
+        <a
+          href={`/${lang}/contact?interest=partnership`}
+          class="btn btn--primary"
+          data-track="cta_click"
+          data-track-label="design-partners-final"
+          data-track-dest="contact"
+        >
+          {t(`${ns}.hero.cta`)}
+        </a>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

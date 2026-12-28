@@ -150,7 +150,8 @@
     "noMatch": "Ništa nije pronađeno",
     "stored": "Vaš odabir čuvamo na ovom uređaju.",
     "loading": "Učitavanje",
-    "failed": "Izbornik se nije učitao. Provjerite vezu i pokušajte ponovno ili ovdje odaberite jezik."
+    "failed": "Izbornik se nije učitao. Provjerite vezu i pokušajte ponovno ili ovdje odaberite jezik.",
+    "continueIn": "Nastavi na jeziku: {{language}}"
   },
   "regionPicker": {
     "title": "Odaberite regiju korisničkog računa",

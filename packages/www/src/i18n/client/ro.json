@@ -150,7 +150,8 @@
     "noMatch": "Niciun rezultat",
     "stored": "Păstrăm alegerea pe acest dispozitiv.",
     "loading": "Se încarcă",
-    "failed": "Meniul nu s-a încărcat. Verificați conexiunea și încercați din nou sau alegeți o limbă aici."
+    "failed": "Meniul nu s-a încărcat. Verificați conexiunea și încercați din nou sau alegeți o limbă aici.",
+    "continueIn": "Continuare în: {{language}}"
   },
   "regionPicker": {
     "title": "Alegeți regiunea contului",

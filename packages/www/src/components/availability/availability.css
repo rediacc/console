@@ -4,7 +4,7 @@
   position: relative;
   isolation: isolate;
   padding-top: calc(var(--nav-top-offset, 3.5rem) + var(--space-8));
-  background: linear-gradient(180deg, var(--color-bg-alt) 0%, var(--color-bg) 40rem);
+  background: linear-gradient(180deg, var(--color-brand-tint) 0%, var(--color-bg) 44rem);
   color: var(--color-text);
 }
 
@@ -17,7 +17,7 @@
   width: min(100%, 58rem);
   aspect-ratio: 145 / 54;
   margin-inline: auto;
-  background: var(--color-text-secondary);
+  background: var(--color-brand-primary);
   mask:
     url('/assets/images/world-dots.svg') center / contain no-repeat,
     radial-gradient(ellipse 60% 80% at center, rgb(0 0 0 / 20%) 40%, #000 100%),
@@ -32,11 +32,21 @@
 }
 
 .av-page h1 {
-  max-width: var(--container-md);
+  max-width: var(--container-lg);
   margin: var(--space-8) auto 0;
-  font-size: var(--font-size-4xl);
+  font-size: clamp(var(--font-size-3xl), 5vw, 3.75rem);
   font-weight: var(--font-weight-bold);
   line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.av-sub {
+  max-width: var(--container-sm);
+  margin: var(--space-3) auto 0;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-lg);
   text-align: center;
   text-wrap: balance;
 }
@@ -226,7 +236,7 @@
   width: 2.75rem;
   height: 2.75rem;
   color: var(--color-brand-primary);
-  background: color-mix(in srgb, var(--color-brand-primary) 12%, transparent);
+  background: var(--color-brand-tint);
   border-radius: var(--radius-sm);
 }
 

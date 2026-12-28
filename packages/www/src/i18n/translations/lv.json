@@ -126,7 +126,8 @@
     "noMatch": "Nekas netika atrasts",
     "stored": "Jūsu izvēli glabājam šajā ierīcē.",
     "loading": "Notiek ielāde",
-    "failed": "Izvēlne netika ielādēta. Pārbaudiet savienojumu un mēģiniet vēlreiz vai izvēlieties valodu šeit."
+    "failed": "Izvēlne netika ielādēta. Pārbaudiet savienojumu un mēģiniet vēlreiz vai izvēlieties valodu šeit.",
+    "continueIn": "Turpināt valodā: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Par mums",
-      "company": "Uzņēmums",
       "contact": "Kontakti",
       "workWithUs": "Sadarbība ar mums",
       "availability": "Pieejamās valstis"
@@ -374,74 +374,110 @@
         "description": "Sazinieties ar Rediacc komandu par avārijas atkopšanu, partnerību vai tehniskiem jautājumiem. Atbildam 48 stundu laikā.",
         "keywords": "Rediacc kontakti, avārijas atkopšanas platforma, pārbaudītas rezerves kopijas"
       },
-      "info": {
-        "title": "Ko jūs saņemat",
-        "description": "Tiešs kontakts ar inženieru komandu. Atbildam 48 stundu laikā.",
-        "methods": {
-          "general": {
-            "title": "Ir jautājumi?"
+      "title": "Rakstiet mums",
+      "subtitle": "Pastāstiet saviem vārdiem, kas jums vajadzīgs. Atbildam 48 stundu laikā.",
+      "topics": {
+        "title": "Kas mums palīdz labi atbildēt",
+        "items": [
+          {
+            "title": "Jums ir jautājums",
+            "body": "Ko produkts dara, cik tas maksā, vai tas der jūsu sistēmām: jautājiet tā, kā jautātu kolēģim."
           },
-          "technicalSupport": {
-            "title": "Esošie klienti",
-            "description": "Sazinieties tieši ar savu atbalsta komandu."
+          {
+            "title": "Kaut kas nedarbojas",
+            "body": "Rakstiet no sava konta e-pasta adreses. Pastāstiet, ko darījāt un ko redzējāt. Nekad nesūtiet mums paroli vai piekļuves atslēgu."
+          },
+          {
+            "title": "Vēlaties sadarboties ar mums",
+            "body": "Kā ieviešanas speciālists, izstrādes partneris vai tālākpārdevējs. Pietiek ar trim teikumiem par jums."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Bez veidlapas",
+        "email": "E-pasts",
+        "post": "Pa pastu"
       }
     },
     "company": {
       "meta": {
-        "title": "Uzņēmums | Rediacc - kopijas, kas pārdzīvo izspiedējvīrusu",
-        "description": "Rediacc izstrādā rezerves kopiju un atkopšanas programmatūru jūsu serveriem: klonējiet produkcijas vidi, droši testējiet un atjaunojiet no kopijām.",
+        "title": "Uzņēmums | Rediacc: kopijas un rezerves kopijas serveros",
+        "description": "Rediacc programmatūra kopē veselas lietotnes ar datiem, veido to rezerves kopijas un atjauno tās jūsu pašu serveros. Uzziniet, ko darām un kā strādājam.",
         "keywords": "Rediacc uzņēmums, pašu uzturētas rezerves kopijas, avārijas atkopšanas programmatūra, infrastruktūras uzticamība"
       },
       "hero": {
-        "title": "Rezerves kopēšanas un atkopšanas programmatūra jūsu kontrolē",
-        "subtitle": "Rediacc ir radīts komandām, kas uztur produkcijas vides sistēmas un nevar atļauties tās zaudēt."
+        "title": "Vispirms pārbaudiet, tad mainiet",
+        "subtitle": "Rediacc veido programmatūru komandām, kuru sistēmas nedrīkst apstāties. Tā darbojas jūsu pašu serveros, un kontrole paliek jūsu rokās."
       },
       "overview": {
         "title": "Ko mēs darām",
-        "description": "Rediacc ir pašu uzturēta programmatūra rezerves kopijām, klonēšanai un avārijas atkopšanai. Tā darbojas jūsu serveros, dažās sekundēs nokopē veselas produkcijas vides sistēmas un atjauno lietotnes ar to datiem no rezerves kopijām."
-      },
-      "mission": {
-        "title": "Mūsu misija: padarīt katastrofas neiespējamas",
-        "description": "Ik pēc 47 dienām MI izdzēš kādu produkcijas vides datubāzi. Katru gadu sabojājas 1,71 % disku. 75 % izspiedējvīrusu uzbrūk rezerves kopijām.",
-        "belief": "Plāns Free dara visu to pašu, ko maksas plāni. Tā pati btrfs klonēšana. Tā pati LUKS šifrēšana. Tās pašas bloķētās, vienreiz ierakstāmās rezerves kopijas. Tikai ierobežojumi ir stingrāki. Neviena funkcija nav slēgta. Nekādu ēsmu un slēptu nosacījumu."
-      },
-      "values": {
-        "title": "Mūsu vērtības",
         "items": {
-          "simplicity": {
-            "title": "Vienkāršība pirmajā vietā",
-            "description": "Viena komanda, lai nokopētu 241 GB reālu datu. Vairāk sarežģītības te nav."
+          "copy": {
+            "title": "Kopēšana",
+            "body": "Ar vienu komandu dažās sekundēs tiek nokopēta visa strādājošā lietotne kopā ar datiem. Jūs testējat kopijā, bet īstā sistēma turpina darboties."
           },
-          "security": {
-            "title": "Drošība jau pamatos",
-            "description": "LUKS šifrēšana diskā. TLS tīklā. Atsevišķs Docker dzinējs katrai lietotnei. Aizsargāts katrs slānis."
+          "backUp": {
+            "title": "Rezerves kopēšana",
+            "body": "Rezerves kopijas no servera tiek nosūtītas jau šifrētas ar jūsu atslēgu. Pēc pirmās tiek pārsūtītas tikai izmaiņas."
           },
-          "success": {
-            "title": "Klientu panākumi",
-            "description": "Sevi vērtējam pēc jūsu atkopšanas laika, nevis pēc funkciju skaita."
-          },
-          "innovation": {
-            "title": "Nepārtraukta attīstība",
-            "description": "Izlaižam jaunumus katru nedēļu. Katrs laidiens atrisina reālu izvietošanas problēmu, par kuru ziņojuši lietotāji."
-          },
-          "global": {
-            "title": "Globāla domāšana",
-            "description": "Daudzas valodas. Lietošanas dati paliek ES. Uzņēmums ES, un GDPR prasības ir iestrādātas no sākuma."
-          },
-          "transparency": {
-            "title": "Caurspīdīgums",
-            "description": "Atklāta saziņa, godīgas cenas un skaidra dokumentācija. Nekādu slēptu maksu, pārsteigumu vai sīkā drukā paslēptu noteikumu."
+          "bringBack": {
+            "title": "Atjaunošana",
+            "body": "No rezerves kopijas izveidojas jauna kopija ar konteineriem, datiem un iestatījumiem. Pirms lietošanas jūs to pārbaudāt."
           }
         }
       },
+      "mission": {
+        "title": "Nevienai komandai nevajadzētu baidīties no nākamā atjauninājuma",
+        "description": "Pirms maināt, nokopējiet. Rezerves kopiju izveidojiet, pirms tā ir vajadzīga. Uzticieties tikai pēc pārbaudes."
+      },
+      "values": {
+        "title": "Kā mēs strādājam",
+        "items": {
+          "simplicity": {
+            "title": "Vienkārši vārdi, vienkārši soļi",
+            "description": "Pietiek ar vienu komandu vai vienu jautājumu mūsu MI asistentam parastiem vārdiem. Mūsu palīdzības lapas to pašu skaidro daudzās valodās."
+          },
+          "security": {
+            "title": "Drošība jau no paša sākuma",
+            "description": "Katrai lietotnei ir savs šifrēts disks un savs Docker dzinējs. Rezerves kopijas no jūsu servera tiek nosūtītas šifrētas."
+          },
+          "success": {
+            "title": "Izlemjat jūs",
+            "description": "Mūsu MI asistents sagatavo komandas un tās izskaidro. Jūs tās pārbaudāt un apstiprināt."
+          },
+          "innovation": {
+            "title": "Veidojam kopā ar jums",
+            "description": "Jautājam uzņēmumiem, kas tos satrauc, un nākamo veidojam tieši to. Pieci no tiem kļūst par mūsu izstrādes partneriem.",
+            "link": "Kļūt par izstrādes partneri"
+          },
+          "global": {
+            "title": "Mūsu mājas ir ES",
+            "description": "Esam uzņēmums Eiropas Savienībā. Lietošanas dati tiek glabāti ES un nosūtīti tikai pēc jūsu piekrišanas."
+          },
+          "transparency": {
+            "title": "Atklāti par cenām un ierobežojumiem",
+            "description": "Mūsu cenas ir publicētas tīmekļa vietnē. Pasakām arī to, ko programmatūra neprot."
+          }
+        }
+      },
+      "facts": {
+        "title": "Fakti par uzņēmumu",
+        "founder": "Dibinātājs",
+        "business": "Ko mēs veidojam",
+        "businessValue": "Programmatūru serveru lietotņu kopēšanai, rezerves kopēšanai un atjaunošanai",
+        "madeFor": "Kam paredzēta",
+        "madeForValue": "Komandām, kas uztur savus serverus",
+        "since": "Pie Rediacc strādājam kopš",
+        "registered": "Reģistrācijas datums",
+        "contact": "Saziņa",
+        "legal": "Pilna juridiskā informācija"
+      },
       "cta": {
-        "title": "Izmēģiniet bez maksas",
-        "subtitle": "Izveidojiet bezmaksas kontu un instalējiet CLI.",
+        "title": "Izmēģiniet savā serverī",
+        "subtitle": "Plāns Free kopē, šifrē un veido rezerves kopijas tāpat kā maksas plāni, tikai ar mazākiem ierobežojumiem. Krātuvi rezerves kopijām nodrošināt jūs.",
         "buttons": {
-          "contact": "Sazināties ar mums",
-          "learnMore": "Kā tas darbojas"
+          "start": "Sākt bez maksas",
+          "contact": "Rakstīt mums"
         }
       }
     },
@@ -9531,17 +9567,135 @@
       "meta": {
         "title": "Sāciet ar Rediacc | Bezmaksas konts vai CLI",
         "description": "Divi bezmaksas ceļi: izveidojiet kontu informācijas panelim, licencēm un rezerves kopiju krātuvēm vai uzstādiet CLI bez konta."
+      },
+      "title": "Sāciet bez maksas",
+      "subtitle": "Ir divi ceļi. Abi ir bez maksas, un maksājumu datus mēs neprasām.",
+      "account": {
+        "title": "Ar kontu",
+        "for": "Jums patīk strādāt pārlūkā.",
+        "points": [
+          "Konsole un MI asistents jūsu pārlūkā",
+          "Lietotnes līdz {{gb}} GB, uz {{machines}} serveriem",
+          "Vienai personai",
+          "Rezerves kopijas nonāk jūsu pašu S3 krātuvē"
+        ]
+      },
+      "cli": {
+        "title": "Bez konta",
+        "for": "Jums patīk komandrinda.",
+        "points": [
+          "Mūsu komandrindas rīks operētājsistēmām Linux, macOS un Windows",
+          "Viena bezmaksas licence katrai lietotnei līdz {{gb}} GB",
+          "Nav vajadzīgs ne vārds, ne e-pasta adrese",
+          "Kontu varat izveidot vēlāk"
+        ]
+      },
+      "hint": "Neesat pārliecināti? Izvēlieties kontu. Komandrindas rīks darbojas arī ar to.",
+      "next": {
+        "title": "Jūsu pirmie soļi",
+        "items": [
+          {
+            "title": "Pievienojiet serveri",
+            "body": "Linux serveris, kas jums pieder vai ko īrējat. Programmatūra darbojas tajā, nevis pie mums."
+          },
+          {
+            "title": "Izveidojiet kopiju",
+            "body": "Paņemiet nelielu lietotni, nokopējiet to un kaut ko mainiet. Oriģināls paliek, kāds bijis."
+          },
+          {
+            "title": "Atjaunojiet no rezerves kopijas",
+            "body": "Vienreiz izveidojiet lietotnes rezerves kopiju un no tās atjaunojiet lietotni kā jaunu kopiju. Tad zināsiet, ka tas darbojas."
+          }
+        ]
+      },
+      "help": {
+        "title": "Vai vajadzīga palīdzība?",
+        "body": "Mūsu pamācība parāda katru soli kopā ar tā komandu. Ja iestrēgstat, rakstiet mums.",
+        "guide": "Lasīt darba sākšanas pamācību"
       }
     },
     "workWithUs": {
       "breadcrumb": "Sadarbība ar mums",
       "meta": {
         "title": "Sadarbība ar mums: neatkarīgs partneris",
-        "description": "Zināt uzņēmumu, kam vajag drošas savu sistēmu kopijas? Iepazīstiniet to ar Rediacc vai pārdodiet kopā ar mums. Neatkarīgs darbs reģistrētiem uzņēmumiem."
+        "description": "Uzstādiet Rediacc saviem klientiem, iepazīstiniet mūs ar uzņēmumu vai pārdodiet kopā ar mums. Neatkarīgs darbs reģistrētiem uzņēmumiem."
       },
       "hero": {
         "title": "Labs darbs ar saviem noteikumiem",
-        "subtitle": "Vai zināt uzņēmumus, kuriem Rediacc noderētu? Iepazīstiniet mūs ar tiem vai pārdodiet kopā ar mums. Jūs saglabājat neatkarību un paši izlemjat, kad strādāt."
+        "subtitle": "Jūs rūpējaties par citu uzņēmumu serveriem. Nodrošiniet tiem drošas kopijas un pārbaudītas rezerves kopijas. Jūs paliekat neatkarīgi.",
+        "cta": "Kļūt par ieviešanas speciālistu"
+      },
+      "setup": {
+        "title": "Ieviešanas speciālists: jūsu klients, jūsu darbs, jūsu cena",
+        "lede": "Jūs uzstādāt Rediacc saviem klientiem un to uzturat. Klienti maksā jums par darbu pēc jūsu cenas. Licence ir uz klienta vārda, un klients piešķir jums piekļuvi.",
+        "flow": {
+          "you": "Jūs",
+          "youNote": "ieviešanas speciālists",
+          "customer": "Jūsu klients",
+          "customerNote": "uztur serverus",
+          "rediacc": "Rediacc",
+          "rediaccNote": "veido programmatūru",
+          "work": "jūsu darbs",
+          "paysYou": "maksā jums",
+          "software": "programmatūra",
+          "paysPlan": "maksā par plānu",
+          "help": "Rediacc sniedz jums pamācības un atbildes"
+        },
+        "parts": {
+          "title": "Kurš ko dara",
+          "items": [
+            {
+              "title": "Jūs",
+              "body": "Jūs pazīstat klientu, izvēlaties piemērotāko un esat klāt, kad viņš zvana."
+            },
+            {
+              "title": "Mūsu MI asistents",
+              "body": "Tas sagatavo komandas un tās izskaidro. Jūs tās pārbaudāt un apstiprināt. Tas nekad neizlemj jūsu vietā."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Mūsu pamācības un video iepazīstina ar produktu. Jūs vingrināties bezmaksas kontā, un mēs atbildam uz jautājumiem."
+            }
+          ]
+        },
+        "start": {
+          "title": "Kā viss sākas",
+          "items": [
+            {
+              "title": "Pastāstiet, kas jūs esat",
+              "body": "Pietiek ar trim teikumiem: jūsu uzņēmums, jūsu klienti, jūsu sistēmas."
+            },
+            {
+              "title": "Izpildiet pirmo uzdevumu",
+              "body": "Uzstādiet vienu lietotni testa serverī, izveidojiet tās kopiju un atjaunojiet lietotni no rezerves kopijas."
+            },
+            {
+              "title": "Sāciet ar vienu klientu",
+              "body": "Jūs izlemjat, ar ko, kad un par kādu cenu. Ar pirmo uzstādīšanu palīdzēsim."
+            }
+          ]
+        },
+        "know": {
+          "title": "Kas jāzina ieviešanas speciālistam",
+          "items": [
+            {
+              "title": "Jums maksā jūsu klients",
+              "body": "Par uzstādīšanas darbu mēs nemaksājam un no jūsu cenas daļu neņemam."
+            },
+            {
+              "title": "Ieteikuma atlīdzība ir atsevišķi",
+              "body": "Varat kļūt arī par ieteikumu partneri. Ja klients jums maksā par konsultācijām vai darbu, tā vadībai pirms pirmā pasūtījuma jādod rakstiska piekrišana. Atlīdzība nepienākas, ja par pirkumu izlemjat jūs vai jūs noformējat pasūtījumu."
+            },
+            {
+              "title": "Vēlaties pārdot paši?",
+              "body": "No 40 licencēm tas ir iespējams. Tālākpārdevējs pērk no mums un pārdod savā vārdā par savu cenu. Kā tas notiek, parāda mūsu partneru lapa."
+            }
+          ]
+        },
+        "final": {
+          "title": "Jūs pārzināt serverus. Mēs pārzinām rezerves kopēšanu.",
+          "body": "Pastāstiet, kas jūs esat. Pietiek ar trim teikumiem."
+        }
       },
       "facts": {
         "title": "Kas jāzina vispirms",
@@ -9569,8 +9723,8 @@
         }
       },
       "list": {
-        "title": "Divi veidi, kā strādāt ar mums",
-        "lede": "Esat šeit pirmo reizi? Sāciet ar iepazīstināšanu. Tas ir vienkārši un bez maksas.",
+        "title": "Citi veidi, kā sadarboties ar mums",
+        "lede": "Jūs nenodarbojaties ar serveriem? Sāciet ar ieteikumiem. Tas ir vienkārši un bez maksas.",
         "cta": "Lasīt vairāk"
       },
       "product": {
@@ -9767,7 +9921,7 @@
             },
             {
               "title": "Pastāstiet par savu darbu",
-              "body": "Rakstiski atbildiet uz dažiem jautājumiem par savu pieredzi. Ja piedāvāsim sarunu ar MI, varēsiet izvēlēties to."
+              "body": "Rakstiski atbildiet uz dažiem jautājumiem par savu pieredzi."
             },
             {
               "title": "Lemj cilvēks",
@@ -9778,24 +9932,6 @@
               "body": "Pirms parakstīšanas jūs redzat līgumu un visas atlīdzības. Kad klients samaksā, jūs nopelnāt atlīdzību, un mēs to izmaksājam līdz nākamā mēneša beigām."
             }
           ],
-          "talk": {
-            "title": "Īsa saruna vai rakstiski",
-            "lede": "Mēs gribam dzirdēt, kā jūs strādājat. Ja piedāvājam abus veidus, izvēlaties jūs.",
-            "items": [
-              {
-                "title": "Saruna ar MI",
-                "body": "Saruna notiek jūsu pārlūkā. Balss sākumā pasaka, ka tā ir MI. Skaņu mēs neglabājam, tikai tekstu noteiktu laiku."
-              },
-              {
-                "title": "Atbildēt rakstiski",
-                "body": "Jūs saņemat tos pašus jautājumus un varat atbildēt, nesteidzoties. Ja sarunu nepiedāvājam, atbildiet rakstiski."
-              },
-              {
-                "title": "Lemj cilvēks",
-                "body": "MI nedod vērtējumu un neizdara izvēli. Jūsu atbildes izlasa cilvēks un izlemj."
-              }
-            ]
-          },
           "who": [
             "Jums ir uzņēmums ar vismaz trim darbiniekiem",
             "Jūsu uzņēmējdarbība ir reģistrēta, un tai ir nodokļu maksātāja numurs",
@@ -9845,12 +9981,8 @@
               "answer": "Ja atmaksa ir mūsu kļūdas vai pretimnākšanas dēļ, atlīdzība paliek jums. Ja iemesls nav mūsu pusē, par šo naudu atlīdzības nav. Mēs šo atlīdzību ieturam no jūsu vēlākām atlīdzībām, un to, kas tad vēl ir atlicis, jūs atmaksājat."
             },
             {
-              "question": "Vai man jārunā ar MI?",
-              "answer": "Nē. Uz tiem pašiem jautājumiem vienmēr varat atbildēt rakstiski."
-            },
-            {
-              "question": "Vai MI lemj par mani?",
-              "answer": "Nē. Jūsu atbildes izlasa cilvēks un izlemj. MI nedod vērtējumu."
+              "question": "Kurš pieņem lēmumu par mani?",
+              "answer": "Cilvēks. Kāds no mūsu komandas izlasa jūsu atbildes un pieņem lēmumu."
             },
             {
               "question": "Vai varu strādāt arī citiem uzņēmumiem?",
@@ -9867,6 +9999,113 @@
             "cta": "Skatīt ieteikumu partnera lomu"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Izstrādes partneri",
+      "meta": {
+        "title": "Izstrādes partneri: veidojiet Rediacc kopā ar mums",
+        "description": "Izvēlamies piecus uzņēmumus un cieši sadarbojamies ar katru. Plāns Business par pus cenu, kamēr paliekat klients, līdz 10 licencēm."
+      },
+      "hero": {
+        "eyebrow": "Izstrādes partneri",
+        "title": "Veidojiet Rediacc kopā ar mums",
+        "subtitle": "Izvēlamies piecus uzņēmumus un cieši sadarbojamies ar katru. Jūs lietojat Rediacc īstā sistēmā, un jūsu vajadzības ietekmē to, ko veidosim tālāk.",
+        "cta": "Pastāstīt par savām sistēmām"
+      },
+      "time": {
+        "title": "Seši mēneši plecu pie pleca",
+        "lede": "Uzņemam piecus uzņēmumus, ne vairāk. Tāpēc katrs saņem īstu atbildi no īsta cilvēka.",
+        "start": "Uzstādām kopā",
+        "startNote": "Jūsu pirmo sistēmu",
+        "talks": "Atklāta saruna katru mēnesi",
+        "talksNote": "30 minūtes, sešas reizes",
+        "end": "Atskatāmies",
+        "endNote": "Kas būs tālāk"
+      },
+      "price": {
+        "title": "50 % atlaide visu laiku, kamēr esat mūsu klients",
+        "note": "Pieci uzņēmumi palīdz mums veidot produktu. Tiem atlaide ir spēkā plānam Business, ne vairāk kā 10 licencēm, no pirmās dienas."
+      },
+      "deal": {
+        "title": "Ko saņemat jūs un ko lūdzam mēs",
+        "getTitle": "Jūs saņemat",
+        "get": [
+          "Plānu Business par pus cenu visu laiku, kamēr esat mūsu klients, ne vairāk kā 10 licencēm",
+          "Pirmās sistēmas uzstādīšanu, ko paveicam kopā ar jums",
+          "Tiešu saziņu ar cilvēkiem, kas veido Rediacc",
+          "Jūsu vēlmes izskatām vispirms. Atklāti pasakām, ko veidosim un ko ne"
+        ],
+        "askTitle": "Mēs lūdzam",
+        "ask": [
+          "Lietot produktu vismaz vienā īstā sistēmā, ne tikai testā",
+          "Reizi mēnesī veltīt mums 30 minūtes sarunai",
+          "Pastāstīt mums ne tikai to, kas ir labi, bet arī to, kas nav labi",
+          "Ja vēlaties, atļaut mums pastāstīt par jūsu pieredzi. Vispirms to izlasāt jūs"
+        ]
+      },
+      "fit": {
+        "title": "Kam tas der",
+        "items": [
+          {
+            "title": "Jums ir savi serveri",
+            "body": "Savās telpās vai īrēti, ar sistēmām, kas nedrīkst apstāties."
+          },
+          {
+            "title": "Jums vajag drošus testus vai kopijas",
+            "body": "Vēlaties izmēģināt atjauninājumu pilnā kopijā, pirms tas skar īsto sistēmu."
+          },
+          {
+            "title": "Jūs varat pieņemt lēmumus",
+            "body": "Jūsu pusē viens cilvēks var pateikt „jā“, un viens var strādāt kopā ar mums."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Atklāti noteikumi",
+        "items": [
+          {
+            "title": "Skaidra cena",
+            "body": "Puse no mūsu pašreizējās cenrāža cenas, ne vairāk kā 10 licencēm, no pirmās dienas. Pārējās licences maksā parasto cenu. Šo atlaidi nevar apvienot ar citu, piemēram, jaunuzņēmumu atlaidi."
+          },
+          {
+            "title": "Par savu stāstu izlemjat jūs",
+            "body": "Ja atsakāties, visas priekšrocības saglabājas. Ja stāstu publicējam, norādām, ka jūs maksājat pusi."
+          },
+          {
+            "title": "Parasts līgums",
+            "body": "Pirms lēmuma saņemat personisku rakstisku piedāvājumu. Jums ir visas plāna Business tiesības, un līgumu varat izbeigt katra apmaksātā perioda beigās. Piedāvājums ir paredzēts tikai jūsu uzņēmumam un zaudē spēku, ja uzņēmumu pārdod."
+          }
+        ]
+      },
+      "start": {
+        "title": "Kā sākt",
+        "items": [
+          {
+            "title": "Rakstiet mums",
+            "body": "Pastāstiet, ko darbināt, kas jūs satrauc visvairāk un kāds būtu labs rezultāts. Atbildam visiem, arī tad, ja atbilde ir „nē“."
+          },
+          {
+            "title": "Pirmā saruna",
+            "body": "30 minūtes, lai saprastu, vai sadarbība der abām pusēm."
+          },
+          {
+            "title": "Jūsu personiskais piedāvājums",
+            "body": "Jūs to izlasāt, pajautājat visu, ko vēlaties, un tad izlemjat."
+          }
+        ]
+      },
+      "person": {
+        "title": "Jūsu kontaktpersona",
+        "quote": "Kas jūs satrauc saistībā ar serveriem? Rakstiet mums, un jūs saņemsiet atbildi.",
+        "role": "Rediacc dibinātājs",
+        "photo": "Portrets: {{name}}",
+        "link": "Profils vietnē LinkedIn"
+      },
+      "band": {
+        "title": "Veidojiet Rediacc kopā ar mums",
+        "body": "Izvēlamies piecus uzņēmumus par izstrādes partneriem. Tie saņem plānu Business par pus cenu un tiešu saziņu ar mums.",
+        "cta": "Skatīt piedāvājumu"
       }
     },
     "businessGuide": {
@@ -10005,6 +10244,7 @@
       },
       "breadcrumb": "Pieejamība",
       "title": "Kur Rediacc ir pieejams",
+      "subtitle": "Skatiet, kas jūsu valstī šodien ir iespējams un kāpēc kaut kas nav iespējams.",
       "choice": {
         "label": "Mana valsts ir",
         "placeholder": "Izvēlieties",
@@ -10016,6 +10256,12 @@
         "companies": "Maksas plāni uzņēmumiem",
         "privatePeople": "Maksas plāni privātpersonām",
         "partners": "Strādāt ar mums kā partnerim"
+      },
+      "about": {
+        "free": "Rediacc izmēģināšanai un mazām lietotnēm. Maksājumu informācija nav vajadzīga.",
+        "companies": "Uzņēmumiem, publiskām iestādēm un citām organizācijām.",
+        "privatePeople": "Cilvēkiem, kuri pasūta paši sev.",
+        "partners": "Jūs piesaistāt mums klientus un saņemat atlīdzību, kad šie klienti maksā."
       },
       "short": {
         "free": "Bezmaksas plāns",
@@ -10089,6 +10335,10 @@
         "title": "Visas valstis",
         "hint": "Skaitļi rāda, cik valstīs tas šodien ir iespējams, arī pēc pieprasījuma vai ar piedāvājumu.",
         "count": "{{count}} no {{total}}"
+      },
+      "help": {
+        "title": "Vai jūsu valstī kaut kā trūkst?",
+        "body": "Pastāstiet, kas jums vajadzīgs. Tas mums palīdz izlemt, kurp doties tālāk, un jūs saņemsiet atbildi."
       },
       "regions": {
         "eu": "Eiropas Savienība",

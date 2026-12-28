@@ -3,7 +3,7 @@
  * environment of the build turns it off, and without published lists only the two lists of the first day are named.
  */
 import { LIST_CURRENCIES, type ListSwitches } from '@rediacc/shared/subscription/open-lists';
-import { careersEnabled as isOn } from './careers-switch';
+import { switchedOn as isOn } from './careers-switch';
 
 /**
  * PUBLIC_LANGUAGE_QUESTION_ENABLED: the line "Read this page in English?" (components/LanguageSuggestion.astro). On since

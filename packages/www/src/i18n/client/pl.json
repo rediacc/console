@@ -150,7 +150,8 @@
     "noMatch": "Nic nie znaleziono",
     "stored": "Twój wybór przechowujemy na tym urządzeniu.",
     "loading": "Ładowanie",
-    "failed": "Menu się nie wczytało. Sprawdź połączenie i spróbuj ponownie albo wybierz język tutaj."
+    "failed": "Menu się nie wczytało. Sprawdź połączenie i spróbuj ponownie albo wybierz język tutaj.",
+    "continueIn": "Przejdź na język: {{language}}"
   },
   "regionPicker": {
     "title": "Wybierz region konta",

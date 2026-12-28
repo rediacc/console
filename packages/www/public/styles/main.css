@@ -805,7 +805,6 @@ a > .sentence {
   .featured-card,
   .pricing-card,
   .service-package-card,
-  .value-card,
   .faq-item {
     border: 2px solid ButtonText;
   }
@@ -833,7 +832,6 @@ a > .sentence {
   .featured-card,
   .pricing-card,
   .service-package-card,
-  .value-card,
   .faq-item {
     border-width: 2px;
   }

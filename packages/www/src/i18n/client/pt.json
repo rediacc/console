@@ -150,7 +150,8 @@
     "noMatch": "Nenhum resultado",
     "stored": "Guardamos a sua escolha neste dispositivo.",
     "loading": "A carregar",
-    "failed": "O menu não carregou. Verifique a ligação e tente de novo, ou escolha aqui um idioma."
+    "failed": "O menu não carregou. Verifique a ligação e tente de novo, ou escolha aqui um idioma.",
+    "continueIn": "Continuar em: {{language}}"
   },
   "regionPicker": {
     "title": "Escolha a região da sua conta",

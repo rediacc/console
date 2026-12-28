@@ -193,6 +193,12 @@ html:not(.js-anim) button.place-trigger {
   min-width: 0;
 }
 
+.place-offers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
 .place-label {
   display: block;
   margin-bottom: var(--space-2);

@@ -126,7 +126,8 @@
     "noMatch": "Mitään ei löytynyt",
     "stored": "Säilytämme valintasi tällä laitteella.",
     "loading": "Ladataan",
-    "failed": "Valikko ei latautunut. Tarkista yhteys ja yritä uudelleen, tai valitse kieli tästä."
+    "failed": "Valikko ei latautunut. Tarkista yhteys ja yritä uudelleen, tai valitse kieli tästä.",
+    "continueIn": "Jatka kielellä: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Tietoa meistä",
-      "company": "Yritys",
       "contact": "Yhteystiedot",
       "workWithUs": "Työskentele kanssamme",
       "availability": "Saatavuus maittain"
@@ -374,74 +374,110 @@
         "description": "Ota yhteyttä Rediaccin tiimiin katastrofipalautuksesta, kumppanuuksista tai teknisistä kysymyksistä. Vastaamme 48 tunnin kuluessa.",
         "keywords": "Rediacc yhteystiedot, katastrofipalautusalusta, todennetut varmuuskopiot"
       },
-      "info": {
-        "title": "Mitä saat",
-        "description": "Suora yhteys kehitystiimiin. Vastaamme 48 tunnin kuluessa.",
-        "methods": {
-          "general": {
-            "title": "Kysyttävää?"
+      "title": "Kirjoita meille",
+      "subtitle": "Kerro omin sanoin, mitä tarvitset. Vastaamme 48 tunnin kuluessa.",
+      "topics": {
+        "title": "Näin autat meitä vastaamaan hyvin",
+        "items": [
+          {
+            "title": "Sinulla on kysymys",
+            "body": "Mitä se tekee, mitä se maksaa tai sopiiko se järjestelmiinne: kysy niin kuin kysyisit työkaverilta."
           },
-          "technicalSupport": {
-            "title": "Nykyiset asiakkaat",
-            "description": "Ota suoraan yhteyttä tukitiimiisi."
+          {
+            "title": "Jokin ei toimi",
+            "body": "Kirjoita tilisi sähköpostiosoitteesta. Kerro, mitä teit ja mitä näit. Älä koskaan lähetä meille salasanaa tai käyttöavainta."
+          },
+          {
+            "title": "Haluat tehdä töitä kanssamme",
+            "body": "Käyttöönottajana, suunnittelukumppanina tai jälleenmyyjänä. Kolme lausetta itsestäsi riittää."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Ilman lomaketta",
+        "email": "Sähköposti",
+        "post": "Postitse"
       }
     },
     "company": {
       "meta": {
-        "title": "Yritys | Rediacc: varmuuskopiot kestävät kiristysohjelmat",
-        "description": "Rediacc tekee itse ylläpidettävää varmuuskopiointi- ja palautusohjelmistoa: kloonaa tuotanto, testaa turvallisesti ja palauta varmuuskopioista.",
+        "title": "Yritys | Rediacc: kopiot ja varmuuskopiot palvelimillanne",
+        "description": "Rediacc-ohjelmisto kopioi, varmuuskopioi ja palauttaa kokonaiset sovellukset tietoineen omilla palvelimillanne. Lue, mitä teemme ja miten työskentelemme.",
         "keywords": "Rediacc-yritys, itse ylläpidettävä varmuuskopiointi, katastrofipalautusohjelmisto, infrastruktuurin luotettavuus"
       },
       "hero": {
-        "title": "Varmuuskopiointi ja palautus omassa hallinnassasi",
-        "subtitle": "Rediacc on tehty tiimeille, jotka pyörittävät tuotantojärjestelmiä eikä niillä ole varaa menettää niitä."
+        "title": "Järjestelmät, joita uskaltaa muuttaa",
+        "subtitle": "Rediacc tekee ohjelmistoa tiimeille, joiden järjestelmien on pysyttävä toiminnassa. Se toimii omilla palvelimillanne, ja päätösvalta pysyy teillä."
       },
       "overview": {
         "title": "Mitä teemme",
-        "description": "Rediacc on itse ylläpidettävä ohjelmisto varmuuskopiointiin, kloonaukseen ja katastrofipalautukseen. Se toimii omilla palvelimillasi, kopioi kokonaisia tuotantojärjestelmiä sekunneissa ja palauttaa sovellukset tietoineen varmuuskopioista."
-      },
-      "mission": {
-        "title": "Tehtävämme: tehdä katastrofeista mahdottomia",
-        "description": "47 päivän välein tekoäly poistaa tuotantotietokannan. Vuosittain 1,71 % levyasemista hajoaa. 75 % kiristysohjelmista kohdistuu varmuuskopioihin.",
-        "belief": "Free-paketti tekee kaiken, mitä maksullisetkin paketit tekevät. Sama btrfs-kloonaus. Sama LUKS-salaus. Samat lukitut, kertakirjoitteiset varmuuskopiot. Vain pienemmät rajat. Ei lukittuja ominaisuuksia. Ei syöttitarjouksia."
-      },
-      "values": {
-        "title": "Arvomme",
         "items": {
-          "simplicity": {
-            "title": "Yksinkertaisuus ensin",
-            "description": "Yksi komento kopioi 241 Gt käytössä olevaa dataa. Siinä on koko monimutkaisuusbudjetti."
+          "copy": {
+            "title": "Kopiointi",
+            "body": "Yksi komento kopioi koko käynnissä olevan sovelluksen tietoineen sekunneissa. Testaatte kopiolla, ja oikea järjestelmä pyörii koko ajan."
           },
-          "security": {
-            "title": "Turvallisuus suunnittelusta alkaen",
-            "description": "LUKS-salaus levyllä. TLS verkossa. Jokaiselle sovellukselle oma Docker-moottori. Joka kerros lukittu."
+          "backUp": {
+            "title": "Varmuuskopiointi",
+            "body": "Varmuuskopiot salataan avaimellanne ennen kuin ne lähtevät palvelimelta. Ensimmäisen jälkeen siirtyvät vain muutokset."
           },
-          "success": {
-            "title": "Asiakkaan menestys",
-            "description": "Mittaamme itseämme palautusajallasi, emme ominaisuuksiemme määrällä."
-          },
-          "innovation": {
-            "title": "Jatkuva kehitys",
-            "description": "Julkaisemme joka viikko. Jokainen julkaisu ratkaisee todellisen käyttöönotto-ongelman, josta käyttäjämme ovat kertoneet."
-          },
-          "global": {
-            "title": "Maailmanlaajuinen ajattelu",
-            "description": "Monta kieltä. Käyttötiedot pysyvät EU:ssa. Yritys EU:ssa, jossa GDPR on sisäänrakennettu."
-          },
-          "transparency": {
-            "title": "Avoimuus",
-            "description": "Avoin viestintä, rehellinen hinnoittelu ja selkeä dokumentaatio. Ei piilokuluja, ei yllätyksiä, ei pientä pränttiä."
+          "bringBack": {
+            "title": "Palautus",
+            "body": "Varmuuskopio palautuu uutena kopiona, jossa ovat kontit, tiedot ja asetukset. Tarkistatte sen ennen käyttöönottoa."
           }
         }
       },
+      "mission": {
+        "title": "Yhdenkään tiimin ei pitäisi joutua pelkäämään seuraavaa päivitystä",
+        "description": "Ensin kopio, sitten muutos. Varmuuskopio valmiiksi ennen kuin sitä tarvitaan. Luottamus vasta testin jälkeen."
+      },
+      "values": {
+        "title": "Näin työskentelemme",
+        "items": {
+          "simplicity": {
+            "title": "Selvät sanat, selvät vaiheet",
+            "description": "Yksi komento tai yksi arkikielinen kysymys tekoälyavustajalle riittää. Ohjeemme kertovat saman monella kielellä."
+          },
+          "security": {
+            "title": "Turvallisuus alusta asti",
+            "description": "Jokaisella sovelluksella on oma salattu levynsä ja oma Docker-moottorinsa. Varmuuskopiot lähtevät palvelimelta salattuina."
+          },
+          "success": {
+            "title": "Sinä päätät",
+            "description": "Tekoälyavustajamme valmistelee komennot ja selittää ne. Sinä tarkistat ja hyväksyt."
+          },
+          "innovation": {
+            "title": "Tehty yhdessä käyttäjien kanssa",
+            "description": "Kysymme yrityksiltä, mikä niitä huolettaa, ja rakennamme sen seuraavaksi. Viidestä tulee suunnittelukumppaneitamme.",
+            "link": "Ryhdy suunnittelukumppaniksi"
+          },
+          "global": {
+            "title": "Kotipaikka EU",
+            "description": "Olemme EU:ssa toimiva yritys. Käyttötiedot säilytetään EU:ssa, ja niitä lähetetään vain suostumuksellasi."
+          },
+          "transparency": {
+            "title": "Hinnat ja rajat näkyvillä",
+            "description": "Hinnat ovat verkkosivuillamme. Kerromme myös, mihin ohjelmisto ei pysty."
+          }
+        }
+      },
+      "facts": {
+        "title": "Yrityksen tiedot",
+        "founder": "Perustaja",
+        "business": "Mitä teemme",
+        "businessValue": "Ohjelmisto, joka kopioi, varmuuskopioi ja palauttaa palvelinsovelluksia",
+        "madeFor": "Kenelle",
+        "madeForValue": "Tiimeille, jotka ylläpitävät omia palvelimia",
+        "since": "Rediaccia tehty vuodesta",
+        "registered": "Yritys rekisteröity",
+        "contact": "Yhteystiedot",
+        "legal": "Kaikki oikeudelliset tiedot"
+      },
       "cta": {
-        "title": "Kokeile maksutta",
-        "subtitle": "Luo maksuton tili ja asenna CLI.",
+        "title": "Kokeile omalla palvelimella",
+        "subtitle": "Free-paketti kopioi, salaa ja varmuuskopioi kuten maksullisetkin paketit, vain pienemmillä rajoilla. Varmuuskopioiden tallennustilan hankit itse.",
         "buttons": {
-          "contact": "Ota yhteyttä",
-          "learnMore": "Katso miten se toimii"
+          "start": "Aloita maksutta",
+          "contact": "Kirjoita meille"
         }
       }
     },
@@ -9525,17 +9561,135 @@
       "meta": {
         "title": "Aloita Rediaccin käyttö | Maksuton tili tai CLI",
         "description": "Kaksi maksutonta tapaa aloittaa: tili, jolla saat koontinäytön, lisenssit ja kopiovarastot, tai CLI ilman tiliä."
+      },
+      "title": "Aloita maksutta",
+      "subtitle": "Tapoja on kaksi. Molemmat ovat maksuttomia, emmekä pyydä maksutietoja.",
+      "account": {
+        "title": "Tilin kanssa",
+        "for": "Työskentelet mielelläsi selaimessa.",
+        "points": [
+          "Konsoli ja tekoälyavustaja selaimessasi",
+          "Enintään {{gb}} Gt:n sovellukset, {{machines}} palvelimella",
+          "Yhdelle henkilölle",
+          "Varmuuskopiot tallentuvat omaan S3-tallennustilaasi"
+        ]
+      },
+      "cli": {
+        "title": "Ilman tiliä",
+        "for": "Työskentelet mielelläsi komentorivillä.",
+        "points": [
+          "Komentorivityökalumme Linuxille, macOS:lle ja Windowsille",
+          "Yksi maksuton lisenssi jokaiselle enintään {{gb}} Gt:n sovellukselle",
+          "Nimeä tai sähköpostiosoitetta ei tarvita",
+          "Voit luoda tilin myöhemmin"
+        ]
+      },
+      "hint": "Etkö ole varma? Valitse tili. Komentorivityökalu toimii myös sen kanssa.",
+      "next": {
+        "title": "Ensimmäiset vaiheet",
+        "items": [
+          {
+            "title": "Lisää palvelin",
+            "body": "Linux-palvelin, jonka omistat tai vuokraat. Ohjelmisto toimii siellä, ei meillä."
+          },
+          {
+            "title": "Tee kopio",
+            "body": "Ota pieni sovellus, kopioi se ja muuta jotain. Alkuperäinen pysyy ennallaan."
+          },
+          {
+            "title": "Palauta varmuuskopio",
+            "body": "Varmuuskopioi sovellus kerran ja palauta se uutena kopiona. Silloin tiedät, että se toimii."
+          }
+        ]
+      },
+      "help": {
+        "title": "Tarvitsetko apua?",
+        "body": "Oppaamme näyttää jokaisen vaiheen komentoineen. Jos jäät jumiin, kirjoita meille.",
+        "guide": "Lue pikaopas"
       }
     },
     "workWithUs": {
       "breadcrumb": "Työskentele kanssamme",
       "meta": {
         "title": "Työskentele kanssamme itsenäisenä kumppanina",
-        "description": "Tunnetko yrityksen, joka tarvitsee turvallisia kopioita järjestelmistään? Esittele se tai myy kanssamme. Itsenäistä työtä rekisteröidyille yrityksille."
+        "description": "Ota Rediacc käyttöön omille asiakkaillesi, esittele meille yritys tai myy kanssamme. Itsenäistä työtä rekisteröidyille yrityksille."
       },
       "hero": {
         "title": "Hyvää työtä omilla ehdoillasi",
-        "subtitle": "Tunnetko yrityksiä, joille Rediaccista olisi hyötyä? Esittele ne meille tai myy kanssamme. Pysyt itsenäisenä ja päätät itse, milloin teet työtä."
+        "subtitle": "Hoidat muiden yritysten palvelimia. Anna niille turvalliset kopiot ja testatut varmuuskopiot. Pysyt itsenäisenä.",
+        "cta": "Ryhdy käyttöönottajaksi"
+      },
+      "setup": {
+        "title": "Käyttöönottaja: sinun asiakkaasi, työsi ja hintasi",
+        "lede": "Asennat Rediaccin asiakkaillesi ja pidät siitä huolta. He maksavat työstäsi määräämäsi hinnan. Lisenssi on asiakkaan nimissä, ja asiakas antaa sinulle käyttöoikeuden.",
+        "flow": {
+          "you": "Sinä",
+          "youNote": "käyttöönottaja",
+          "customer": "Asiakkaasi",
+          "customerNote": "ylläpitää palvelimia",
+          "rediacc": "Rediacc",
+          "rediaccNote": "tekee ohjelmiston",
+          "work": "sinun työsi",
+          "paysYou": "maksaa sinulle",
+          "software": "ohjelmisto",
+          "paysPlan": "maksaa paketista",
+          "help": "Rediaccilta saat oppaat ja vastaukset"
+        },
+        "parts": {
+          "title": "Kuka tekee mitä",
+          "items": [
+            {
+              "title": "Sinä",
+              "body": "Tunnet asiakkaan, valitset sopivan ratkaisun ja vastaat, kun asiakas soittaa."
+            },
+            {
+              "title": "Tekoälyavustajamme",
+              "body": "Se valmistelee komennot ja selittää ne. Sinä tarkistat ja hyväksyt. Se ei koskaan päätä puolestasi."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Oppaamme ja videomme näyttävät, miten tuote toimii. Harjoittelet maksuttomalla tilillä, ja vastaamme kysymyksiisi."
+            }
+          ]
+        },
+        "start": {
+          "title": "Näin pääset alkuun",
+          "items": [
+            {
+              "title": "Kerro, kuka olet",
+              "body": "Kolme lausetta riittää: yrityksesi, asiakkaasi, järjestelmäsi."
+            },
+            {
+              "title": "Tee ensimmäinen tehtävä",
+              "body": "Vie yksi sovellus testipalvelimelle, tee siitä kopio ja palauta varmuuskopio."
+            },
+            {
+              "title": "Aloita yhdestä asiakkaasta",
+              "body": "Sinä päätät asiakkaan, ajankohdan ja hinnan. Autamme ensimmäisessä käyttöönotossa."
+            }
+          ]
+        },
+        "know": {
+          "title": "Käyttöönottajan on hyvä tietää",
+          "items": [
+            {
+              "title": "Asiakas maksaa sinulle",
+              "body": "Emme maksa käyttöönottotyöstä, emmekä ota osuutta hinnastasi."
+            },
+            {
+              "title": "Suosittelupalkkio on eri asia",
+              "body": "Voit liittyä myös suosittelukumppaniksi. Jos asiakas maksaa sinulle neuvoista tai työstä, asiakkaan johdon on annettava kirjallinen hyväksyntä ennen ensimmäistä tilausta. Palkkiota ei makseta, jos päätät hankinnasta tai hoidat tilauksen."
+            },
+            {
+              "title": "Haluatko myydä itse?",
+              "body": "Se onnistuu 40 lisenssistä alkaen. Jälleenmyyjänä ostat meiltä ja myyt omissa nimissäsi omalla hinnallasi. Kumppanisivumme kertoo, miten."
+            }
+          ]
+        },
+        "final": {
+          "title": "Sinä tunnet palvelimet. Me tunnemme varmuuskopioinnin.",
+          "body": "Kerro, kuka olet. Kolme lausetta riittää."
+        }
       },
       "facts": {
         "title": "Hyvä tietää ensin",
@@ -9563,8 +9717,8 @@
         }
       },
       "list": {
-        "title": "Kaksi tapaa työskennellä kanssamme",
-        "lede": "Oletko uusi? Aloita esittelyistä. Se on helppoa ja maksutonta.",
+        "title": "Muita tapoja tehdä yhteistyötä",
+        "lede": "Etkö hoida palvelimia? Aloita esittelyistä. Se on helppoa ja maksutonta.",
         "cta": "Lue lisää"
       },
       "product": {
@@ -9761,7 +9915,7 @@
             },
             {
               "title": "Kerro työstäsi",
-              "body": "Vastaa kirjallisesti muutamaan kysymykseen kokemuksestasi. Jos tarjoamme sinulle keskustelua tekoälyn kanssa, voit valita sen kirjallisten vastausten sijaan."
+              "body": "Vastaa kirjallisesti muutamaan kysymykseen kokemuksestasi."
             },
             {
               "title": "Ihminen päättää",
@@ -9772,24 +9926,6 @@
               "body": "Näet sopimuksen ja kaikki palkkiot ennen allekirjoitusta. Kun asiakas maksaa, ansaitset palkkion, ja maksamme sen seuraavan kuukauden loppuun mennessä."
             }
           ],
-          "talk": {
-            "title": "Lyhyt keskustelu tai kirjallisesti",
-            "lede": "Haluamme kuulla, miten työskentelet. Jos tarjoamme sinulle molempia tapoja, sinä valitset.",
-            "items": [
-              {
-                "title": "Keskustele tekoälyn kanssa",
-                "body": "Keskustelu käydään selaimessasi. Ääni kertoo heti alussa olevansa tekoäly. Emme säilytä ääntä, vain tekstin määräajan."
-              },
-              {
-                "title": "Vastaa kirjallisesti",
-                "body": "Saat samat kysymykset ja voit miettiä rauhassa. Jos emme tarjoa sinulle keskustelua, vastaat kirjallisesti."
-              },
-              {
-                "title": "Ihminen päättää",
-                "body": "Tekoäly ei anna pisteitä eikä tee valintaa. Ihminen lukee vastauksesi ja päättää."
-              }
-            ]
-          },
           "who": [
             "Sinulla on yritys, jossa on vähintään kolme työntekijää",
             "Yrityksesi on rekisteröity, ja sillä on verotunniste",
@@ -9839,12 +9975,8 @@
               "answer": "Jos maksunpalautus johtuu meidän virheestämme tai hyvän tahdon eleestämme, pidät palkkiosi. Jos syy ei ole meidän, kyseisestä rahasta ei makseta palkkiota. Vähennämme tämän palkkion myöhemmistä palkkioistasi, ja maksat takaisin sen, mikä on sen jälkeen vielä maksamatta."
             },
             {
-              "question": "Onko minun pakko puhua tekoälylle?",
-              "answer": "Ei. Voit aina vastata samoihin kysymyksiin kirjallisesti."
-            },
-            {
-              "question": "Päättääkö tekoäly minusta?",
-              "answer": "Ei. Ihminen lukee vastauksesi ja päättää. Tekoäly ei anna pisteitä."
+              "question": "Kuka päättää minusta?",
+              "answer": "Ihminen. Joku tiimistämme lukee vastauksesi ja päättää."
             },
             {
               "question": "Voinko työskennellä myös muille yrityksille?",
@@ -9861,6 +9993,113 @@
             "cta": "Tutustu suosittelukumppanin rooliin"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Suunnittelukumppanit",
+      "meta": {
+        "title": "Suunnittelukumppanit: muotoile Rediaccia kanssamme",
+        "description": "Valitsemme viisi yritystä ja teemme kunkin kanssa tiivistä yhteistyötä. Business-paketti puoleen hintaan niin kauan kuin pysytte, enintään 10 lisenssiä."
+      },
+      "hero": {
+        "eyebrow": "Suunnittelukumppanit",
+        "title": "Muotoile Rediaccia kanssamme",
+        "subtitle": "Valitsemme viisi yritystä ja teemme kunkin kanssa tiivistä yhteistyötä. Käytätte Rediaccia oikeassa järjestelmässä, ja tarpeenne vaikuttavat siihen, mitä rakennamme seuraavaksi.",
+        "cta": "Kerro järjestelmistänne"
+      },
+      "time": {
+        "title": "Kuusi kuukautta yhdessä",
+        "lede": "Otamme mukaan viisi yritystä, emme enempää. Näin jokainen saa kunnollisen vastauksen oikealta ihmiseltä.",
+        "start": "Käyttöönotto yhdessä",
+        "startNote": "Ensimmäinen järjestelmänne",
+        "talks": "Suora keskustelu joka kuukausi",
+        "talksNote": "30 minuuttia, kuusi kertaa",
+        "end": "Katsomme taaksepäin",
+        "endNote": "Ja mitä seuraavaksi"
+      },
+      "price": {
+        "title": "Puoli hintaa niin kauan kuin pysytte asiakkaina",
+        "note": "Business-paketti, enintään 10 lisenssiä, ensimmäisestä päivästä alkaen."
+      },
+      "deal": {
+        "title": "Mitä saatte ja mitä pyydämme",
+        "getTitle": "Te saatte",
+        "get": [
+          "Business-paketin puoleen hintaan niin kauan kuin pysytte asiakkaina, enintään 10 lisenssiä",
+          "Ensimmäisen järjestelmänne käyttöönoton, jonka teemme yhdessä",
+          "Suoran yhteyden Rediaccin tekijöihin",
+          "Toiveenne käsitellään ensin. Kerromme avoimesti, mitä aiomme rakentaa ja mitä emme"
+        ],
+        "askTitle": "Me pyydämme",
+        "ask": [
+          "Käyttäkää sitä yhdessä oikeassa järjestelmässä, ei vain testissä",
+          "Keskustelkaa kanssamme 30 minuuttia kerran kuussa",
+          "Kertokaa myös, mikä ei toimi, ei vain sitä, mikä toimii",
+          "Jos haluatte, antakaa meidän kertoa tarinanne. Saatte lukea sen ensin"
+        ]
+      },
+      "fit": {
+        "title": "Kenelle tämä sopii",
+        "items": [
+          {
+            "title": "Ylläpidätte omia palvelimia",
+            "body": "Omissa tiloissa tai vuokrattuina, ja järjestelmien on pysyttävä toiminnassa."
+          },
+          {
+            "title": "Tarvitsette turvallisia testejä tai kopioita",
+            "body": "Haluatte kokeilla päivitystä täydellisellä kopiolla ennen kuin se koskee oikeaa järjestelmää."
+          },
+          {
+            "title": "Pystytte päättämään",
+            "body": "Teiltä löytyy ihminen, joka voi sanoa kyllä, ja ihminen, joka voi tehdä työtä kanssamme."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Säännöt näkyvillä",
+        "items": [
+          {
+            "title": "Selvä hinta",
+            "body": "Puolet nykyisestä listahinnastamme enintään 10 lisenssille ensimmäisestä päivästä alkaen. Lisälisenssit maksavat normaalin hinnan. Etua ei voi yhdistää muuhun alennukseen, esimerkiksi startup-alennukseen."
+          },
+          {
+            "title": "Tarinastanne päätätte te",
+            "body": "Kaikki edut säilyvät, vaikka sanoisitte ei. Jos julkaisemme tarinan, kerromme siinä, että maksatte puolet hinnasta."
+          },
+          {
+            "title": "Tavallinen sopimus",
+            "body": "Saatte oman kirjallisen tarjouksen ennen päätöstä. Teillä on kaikki Business-paketin oikeudet, ja voitte irtisanoa sopimuksen jokaisen maksetun kauden lopussa. Tarjous koskee vain teidän yritystänne ja päättyy, jos yritys myydään."
+          }
+        ]
+      },
+      "start": {
+        "title": "Näin aloitatte",
+        "items": [
+          {
+            "title": "Kirjoita meille",
+            "body": "Kerro, mitä pyöritätte, mikä huolettaa eniten ja mikä olisi hyvä lopputulos. Vastaamme kaikille, myös silloin kun vastaus on ei."
+          },
+          {
+            "title": "Ensimmäinen keskustelu",
+            "body": "30 minuuttia sen selvittämiseen, sopiiko yhteistyö kummallekin."
+          },
+          {
+            "title": "Oma tarjouksenne",
+            "body": "Lue se, kysy mitä haluat ja päätä sitten."
+          }
+        ]
+      },
+      "person": {
+        "title": "Yhteyshenkilösi",
+        "quote": "Mikä sinua huolettaa palvelimissanne? Kirjoita meille, niin saat vastauksen.",
+        "role": "Rediaccin perustaja",
+        "photo": "Muotokuva: {{name}}",
+        "link": "LinkedIn-profiili"
+      },
+      "band": {
+        "title": "Muotoile Rediaccia kanssamme",
+        "body": "Valitsemme viisi yritystä suunnittelukumppaneiksi. Ne saavat Business-paketin puoleen hintaan ja suoran yhteyden meihin.",
+        "cta": "Katso, mitä tarjoamme"
       }
     },
     "businessGuide": {
@@ -9999,6 +10238,7 @@
       },
       "breadcrumb": "Saatavuus",
       "title": "Missä Rediacc on saatavilla",
+      "subtitle": "Katso, mikä on maassasi nyt mahdollista ja miksi jokin ei ole.",
       "choice": {
         "label": "Maani on",
         "placeholder": "Valitse",
@@ -10010,6 +10250,12 @@
         "companies": "Maksulliset paketit yrityksille",
         "privatePeople": "Maksulliset paketit yksityishenkilöille",
         "partners": "Työskentele kanssamme kumppanina"
+      },
+      "about": {
+        "free": "Rediaccin kokeiluun ja pienille sovelluksille. Maksutietoja ei tarvita.",
+        "companies": "Yrityksille, julkisille toimijoille ja muille organisaatioille.",
+        "privatePeople": "Ihmisille, jotka tilaavat itselleen.",
+        "partners": "Tuot meille asiakkaita ja saat palkkion, kun nämä asiakkaat maksavat."
       },
       "short": {
         "free": "Maksuton paketti",
@@ -10083,6 +10329,10 @@
         "title": "Kaikki maat",
         "hint": "Luvut kertovat, kuinka monessa maassa se on nykyään mahdollista, myös pyynnöstä tai tarjouksella.",
         "count": "{{count}}/{{total}}"
+      },
+      "help": {
+        "title": "Puuttuuko maastasi jotain?",
+        "body": "Kerro, mitä tarvitset. Se auttaa meitä päättämään, minne etenemme seuraavaksi, ja saat vastauksen."
       },
       "regions": {
         "eu": "Euroopan unioni",

@@ -193,7 +193,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Über uns",
-      "company": "Unternehmen",
       "contact": "Kontakt",
       "workWithUs": "Mit uns arbeiten",
       "availability": "Verfügbare Länder"
@@ -350,7 +349,8 @@
     "noMatch": "Nichts gefunden",
     "stored": "Wir merken uns Ihre Wahl auf diesem Gerät.",
     "loading": "Wird geladen",
-    "failed": "Das Menü wurde nicht geladen. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal, oder wählen Sie hier eine Sprache."
+    "failed": "Das Menü wurde nicht geladen. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal, oder wählen Sie hier eine Sprache.",
+    "continueIn": "Weiter mit: {{language}}"
   },
   "newsletter": {
     "blogCta": {
@@ -555,78 +555,114 @@
     "company": {
       "cta": {
         "buttons": {
-          "contact": "Kontakt aufnehmen",
-          "learnMore": "So funktioniert's"
+          "start": "Kostenlos starten",
+          "contact": "Schreiben Sie uns"
         },
-        "subtitle": "Erstellen Sie ein kostenloses Konto und installieren Sie die CLI.",
-        "title": "Kostenlos testen"
+        "subtitle": "Der Gratis-Tarif kopiert, verschlüsselt und sichert wie die kostenpflichtigen Tarife, allerdings mit niedrigeren Limits. Den Speicher für die Backups stellen Sie selbst.",
+        "title": "Probieren Sie es auf Ihrem eigenen Server aus"
       },
       "hero": {
-        "subtitle": "Rediacc für Teams, die ihre Produktionssysteme nicht verlieren können.",
-        "title": "Backup- und Recovery-Software in Ihrer Hand"
+        "subtitle": "Rediacc entwickelt Software für Teams, deren Systeme nicht ausfallen dürfen. Sie läuft auf Ihren eigenen Servern, und die Kontrolle bleibt bei Ihnen.",
+        "title": "Erst an der Kopie, dann am System"
       },
       "meta": {
-        "description": "Rediacc entwickelt selbstgehostete Backup- und Disaster-Recovery-Software, mit der Sie Produktion klonen, sicher testen und aus Backups wiederherstellen können.",
+        "description": "Rediacc entwickelt Software, die ganze Apps samt Daten kopiert, sichert und zurückholt, auf Ihren eigenen Servern. Lesen Sie, was wir tun und wie wir arbeiten.",
         "keywords": "Rediacc Unternehmen, selbstgehostetes Backup, Disaster-Recovery-Software, Infrastruktur-Zuverlässigkeit",
-        "title": "Unternehmen | Rediacc - Ransomware-sichere Backups"
+        "title": "Unternehmen | Rediacc: Kopien und Backups auf Ihren Servern"
       },
       "mission": {
-        "belief": "Der Gratis-Tarif kann alles, was die kostenpflichtigen Tarife können. Dasselbe btrfs-Cloning. Dieselbe LUKS-Verschlüsselung. Dieselben gesperrten, nur einmal beschreibbaren Backups. Nur mit niedrigeren Limits. Keine gesperrten Funktionen. Keine bösen Überraschungen.",
-        "description": "Alle 47 Tage wird eine Produktionsdatenbank gelöscht. Jährlich fallen 1,71 % der Festplatten aus. 75 % der Ransomware-Angriffe zielen auf Backups.",
-        "title": "Unsere Mission: Katastrophen unmöglich machen"
+        "description": "Erst kopieren, dann ändern. Sichern, bevor das Backup gebraucht wird. Testen, bevor Sie sich darauf verlassen.",
+        "title": "Kein Team sollte sich vor dem nächsten Update fürchten müssen"
       },
       "overview": {
-        "description": "Rediacc ist selbstgehostete Software für Backup, Klonen und Disaster Recovery. Sie läuft auf Ihren Servern, klont die Produktion in Sekunden und stellt Anwendungen mit ihren Daten aus Backups wieder her.",
-        "title": "Was wir tun"
+        "title": "Was wir tun",
+        "items": {
+          "copy": {
+            "title": "Kopieren",
+            "body": "Ein Befehl kopiert in Sekunden eine ganze laufende App samt Daten. Sie testen auf der Kopie, während das echte System weiterläuft."
+          },
+          "backUp": {
+            "title": "Sichern",
+            "body": "Backups verlassen Ihren Server mit Ihrem Schlüssel verschlüsselt. Nach dem ersten wird nur noch übertragen, was sich geändert hat."
+          },
+          "bringBack": {
+            "title": "Zurückholen",
+            "body": "Ein Backup kommt als neue Kopie zurück, mit Containern, Daten und Einstellungen. Sie prüfen die Kopie, bevor Sie damit arbeiten."
+          }
+        }
       },
       "values": {
         "items": {
           "global": {
-            "description": "Viele Sprachen. Nutzungsdaten bleiben in der EU. EU-Unternehmen mit GDPR im Kern.",
-            "title": "Globales Denken"
+            "description": "Wir sind ein Unternehmen in der EU. Nutzungsdaten werden in der EU gespeichert und erst gesendet, wenn Sie zugestimmt haben.",
+            "title": "In der EU zu Hause"
           },
           "innovation": {
-            "description": "Wir releasen jede Woche. Jede Version löst ein echtes Problem, das unsere Nutzer berichten.",
-            "title": "Kontinuierliche Innovation"
+            "description": "Wir fragen Unternehmen, was ihnen Sorgen macht, und entwickeln das als Nächstes. Fünf von ihnen werden unsere Designpartner.",
+            "link": "Designpartner werden",
+            "title": "Mit Ihnen entwickelt"
           },
           "security": {
-            "description": "LUKS-Verschlüsselung auf der Festplatte. TLS im Netzwerk. Eine separate Docker-Engine pro App. Alles durchgehend gesichert.",
-            "title": "Sicherheit von Anfang an"
+            "description": "Jede App hat ihre eigene verschlüsselte Festplatte und ihre eigene Docker-Engine. Ihre Backups verlassen den Server verschlüsselt.",
+            "title": "Von Anfang an abgesichert"
           },
           "simplicity": {
-            "description": "Ein Befehl zum Kopieren von 241 GB Live-Daten. Das ist unser gesamtes Komplexitätsbudget.",
-            "title": "Einfachheit zuerst"
+            "description": "Ein Befehl genügt, oder eine Frage in normaler Sprache an unseren KI-Assistenten. Unsere Hilfeseiten erklären dasselbe in vielen Sprachen.",
+            "title": "Klare Worte, einfache Schritte"
           },
           "success": {
-            "description": "Wir messen uns an Ihrer Recovery-Zeit, nicht an unserer Feature-Liste.",
-            "title": "Kundenerfolg"
+            "description": "Unser KI-Assistent bereitet Befehle vor und erklärt sie. Sie prüfen sie und geben sie frei.",
+            "title": "Sie entscheiden"
           },
           "transparency": {
-            "description": "Offene Kommunikation, ehrliche Preise, klare Dokumentation. Keine versteckten Gebühren, keine Überraschungen, kein Kleingedrucktes.",
-            "title": "Transparenz"
+            "description": "Unsere Preise stehen auf unserer Website. Wir sagen Ihnen auch, was die Software nicht kann.",
+            "title": "Offen bei Preisen und Grenzen"
           }
         },
-        "title": "Unsere Werte"
+        "title": "Wie wir arbeiten"
+      },
+      "facts": {
+        "title": "Das Unternehmen in Fakten",
+        "founder": "Gründer",
+        "business": "Unser Produkt",
+        "businessValue": "Software, die Server-Apps kopiert, sichert und zurückholt",
+        "madeFor": "Entwickelt für",
+        "madeForValue": "Teams, die eigene Server betreiben",
+        "since": "Arbeit an Rediacc seit",
+        "registered": "Eingetragen seit",
+        "contact": "Kontakt",
+        "legal": "Alle rechtlichen Angaben"
       }
     },
     "contact": {
-      "info": {
-        "description": "Direkter Zugang zum Engineering-Team. Wir antworten innerhalb von 48 Stunden.",
-        "methods": {
-          "general": {
-            "title": "Fragen?"
-          },
-          "technicalSupport": {
-            "description": "Sprechen Sie direkt mit Ihrem Support-Team.",
-            "title": "Bestehende Kunden"
-          }
-        },
-        "title": "Das erwartet Sie"
-      },
       "meta": {
         "description": "Kontakt zum Rediacc-Team: Disaster Recovery, Partnerschaften, technische Fragen. Antwort innerhalb von 48 Stunden.",
         "keywords": "Rediacc Kontakt, Disaster-Recovery-Plattform, verifizierte Backups",
         "title": "Rediacc kontaktieren | Direkt zum Team"
+      },
+      "title": "Schreiben Sie uns",
+      "subtitle": "Sagen Sie uns in Ihren eigenen Worten, was Sie brauchen. Wir antworten innerhalb von 48 Stunden.",
+      "topics": {
+        "title": "Was uns hilft, gut zu antworten",
+        "items": [
+          {
+            "title": "Sie haben eine Frage",
+            "body": "Was die Software kann, was sie kostet oder ob sie zu Ihren Systemen passt: Fragen Sie so, wie Sie eine Kollegin oder einen Kollegen fragen würden."
+          },
+          {
+            "title": "Etwas funktioniert nicht",
+            "body": "Schreiben Sie von der E-Mail-Adresse Ihres Kontos aus. Sagen Sie, was Sie getan und was Sie gesehen haben. Senden Sie uns niemals ein Passwort oder einen Zugangsschlüssel."
+          },
+          {
+            "title": "Sie möchten mit uns arbeiten",
+            "body": "Als Setup-Experte, Designpartner oder Reseller. Drei Sätze über Sie genügen."
+          }
+        ]
+      },
+      "direct": {
+        "title": "Ohne Formular",
+        "email": "E-Mail",
+        "post": "Per Post"
       }
     },
     "cookiePolicy": {
@@ -5153,6 +5189,51 @@
       "meta": {
         "title": "Loslegen mit Rediacc | Kostenloses Konto oder CLI",
         "description": "Zwei kostenlose Wege zum Start: Konto für Dashboard, Lizenzen und Backup-Speicher anlegen oder die CLI ganz ohne Konto installieren."
+      },
+      "title": "Kostenlos starten",
+      "subtitle": "Es gibt zwei Wege. Beide sind kostenlos, und wir verlangen keine Zahlungsdaten.",
+      "account": {
+        "title": "Mit Konto",
+        "for": "Sie arbeiten gern im Browser.",
+        "points": [
+          "Konsole und KI-Assistent in Ihrem Browser",
+          "Apps mit höchstens {{gb}} GB, auf {{machines}} Servern",
+          "Für eine Person",
+          "Backups gehen in Ihren eigenen S3-Speicher"
+        ]
+      },
+      "cli": {
+        "title": "Ohne Konto",
+        "for": "Sie arbeiten gern mit der Kommandozeile.",
+        "points": [
+          "Unser Kommandozeilen-Tool für Linux, macOS und Windows",
+          "Eine Kostenlose Lizenz für jede App mit höchstens {{gb}} GB",
+          "Kein Name und keine E-Mail-Adresse nötig",
+          "Ein Konto können Sie später anlegen"
+        ]
+      },
+      "hint": "Nicht sicher? Nehmen Sie das Konto. Das Kommandozeilen-Tool funktioniert auch damit.",
+      "next": {
+        "title": "Ihre ersten Schritte",
+        "items": [
+          {
+            "title": "Server hinzufügen",
+            "body": "Ein Linux-Server, der Ihnen gehört oder den Sie mieten. Die Software läuft dort, nicht bei uns."
+          },
+          {
+            "title": "Eine Kopie erstellen",
+            "body": "Nehmen Sie eine kleine App, kopieren Sie sie und ändern Sie etwas. Das Original bleibt, wie es ist."
+          },
+          {
+            "title": "Ein Backup zurückholen",
+            "body": "Sichern Sie die App einmal und holen Sie sie als neue Kopie zurück. Dann wissen Sie, dass es funktioniert."
+          }
+        ]
+      },
+      "help": {
+        "title": "Brauchen Sie Hilfe?",
+        "body": "Unsere Anleitung zeigt jeden Schritt mit dem passenden Befehl. Wenn Sie nicht weiterkommen, schreiben Sie uns.",
+        "guide": "Schnellstart lesen"
       }
     },
     "serviceLevelAgreement": {
@@ -9577,11 +9658,84 @@
       "breadcrumb": "Mit uns arbeiten",
       "meta": {
         "title": "Als unabhängiger Partner mit uns arbeiten",
-        "description": "Kennen Sie ein Unternehmen, das sichere Kopien seiner Systeme braucht? Empfehlen Sie Rediacc oder verkaufen Sie mit uns. Für angemeldete Unternehmen."
+        "description": "Rediacc für eigene Kunden einrichten, uns ein Unternehmen empfehlen oder mit uns verkaufen. Selbstständige Arbeit für angemeldete Unternehmen."
       },
       "hero": {
         "title": "Gute Arbeit, zu Ihren eigenen Bedingungen",
-        "subtitle": "Kennen Sie Unternehmen, die Rediacc gut gebrauchen könnten? Empfehlen Sie uns weiter oder verkaufen Sie mit uns. Sie bleiben unabhängig und entscheiden, wann Sie arbeiten."
+        "subtitle": "Sie betreuen Server für andere Unternehmen. Geben Sie ihnen sichere Kopien und getestete Backups. Sie bleiben unabhängig.",
+        "cta": "Setup-Experte werden"
+      },
+      "setup": {
+        "title": "Setup-Experte: Ihr Kunde, Ihre Arbeit, Ihr Preis",
+        "lede": "Sie installieren Rediacc bei Ihren Kunden und kümmern sich darum. Die Kunden bezahlen Ihre Arbeit zu Ihrem Preis. Die Lizenz läuft auf den Namen des Kunden, und dieser gibt Ihnen Zugang.",
+        "flow": {
+          "you": "Sie",
+          "youNote": "Setup-Experte",
+          "customer": "Ihr Kunde",
+          "customerNote": "betreibt die Server",
+          "rediacc": "Rediacc",
+          "rediaccNote": "entwickelt die Software",
+          "work": "Ihre Arbeit",
+          "paysYou": "bezahlt Sie",
+          "software": "Software",
+          "paysPlan": "bezahlt den Tarif",
+          "help": "Von Rediacc bekommen Sie Anleitungen und Antworten"
+        },
+        "parts": {
+          "title": "Wer was übernimmt",
+          "items": [
+            {
+              "title": "Sie",
+              "body": "Sie kennen den Kunden, wählen aus, was passt, und sind da, wenn er anruft."
+            },
+            {
+              "title": "Unser KI-Assistent",
+              "body": "Er bereitet Befehle vor und erklärt sie. Sie prüfen sie und geben sie frei. Er entscheidet nie für Sie."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Unsere Anleitungen und Videos zeigen Ihnen das Produkt. Sie üben mit einem kostenlosen Konto, und wir beantworten Ihre Fragen."
+            }
+          ]
+        },
+        "start": {
+          "title": "So fängt es an",
+          "items": [
+            {
+              "title": "Stellen Sie sich vor",
+              "body": "Drei Sätze genügen: Ihr Unternehmen, Ihre Kunden, Ihre Systeme."
+            },
+            {
+              "title": "Lösen Sie eine erste Aufgabe",
+              "body": "Bringen Sie eine App auf einen Testserver, erstellen Sie eine Kopie davon und holen Sie ein Backup zurück."
+            },
+            {
+              "title": "Beginnen Sie mit einem Kunden",
+              "body": "Sie entscheiden, mit wem, wann und zu welchem Preis. Bei der ersten Einrichtung helfen wir."
+            }
+          ]
+        },
+        "know": {
+          "title": "Was Setup-Experten wissen sollten",
+          "items": [
+            {
+              "title": "Ihr Kunde bezahlt Sie",
+              "body": "Die Einrichtung bezahlen wir nicht, und von Ihrem Preis behalten wir keinen Anteil."
+            },
+            {
+              "title": "Die Empfehlungsvergütung ist eine eigene Sache",
+              "body": "Sie können zusätzlich Empfehlungspartner werden. Bezahlt Sie der Kunde für Beratung oder Arbeit, muss seine Geschäftsleitung vor der ersten Bestellung schriftlich zustimmen. Keine Vergütung gibt es, wenn Sie über den Kauf entscheiden oder die Bestellung abwickeln."
+            },
+            {
+              "title": "Sie möchten selbst verkaufen?",
+              "body": "Ab 40 Lizenzen ist das möglich. Als Reseller kaufen Sie bei uns ein und verkaufen im eigenen Namen zu Ihrem eigenen Preis. Unsere Partnerseite zeigt, wie es geht."
+            }
+          ]
+        },
+        "final": {
+          "title": "Sie kennen die Server. Wir kennen uns mit Backups aus.",
+          "body": "Stellen Sie sich kurz vor. Drei Sätze genügen."
+        }
       },
       "facts": {
         "title": "Gut zu wissen, bevor es losgeht",
@@ -9609,8 +9763,8 @@
         }
       },
       "list": {
-        "title": "Zwei Wege, mit uns zu arbeiten",
-        "lede": "Neu hier? Beginnen Sie mit Empfehlungen. Das ist einfach und kostenlos.",
+        "title": "Weitere Wege, mit uns zu arbeiten",
+        "lede": "Sie betreuen keine Server? Dann beginnen Sie mit Empfehlungen. Das ist einfach und kostenlos.",
         "cta": "Mehr lesen"
       },
       "product": {
@@ -9807,7 +9961,7 @@
             },
             {
               "title": "Erzählen Sie uns von Ihrer Arbeit",
-              "body": "Beantworten Sie schriftlich ein paar Fragen zu Ihrer Erfahrung. Bieten wir Ihnen das Gespräch mit einer KI an, können Sie auch dieses wählen."
+              "body": "Beantworten Sie schriftlich einige Fragen zu Ihrer Erfahrung."
             },
             {
               "title": "Ein Mensch entscheidet",
@@ -9818,24 +9972,6 @@
               "body": "Sie sehen die Vereinbarung und alle Provisionen, bevor Sie unterschreiben. Wenn ein Kunde zahlt, verdienen Sie Ihre Provision, und wir zahlen sie bis zum Ende des nächsten Monats aus."
             }
           ],
-          "talk": {
-            "title": "Ein kurzes Gespräch oder schriftlich",
-            "lede": "Wir möchten hören, wie Sie arbeiten. Bieten wir Ihnen beide Wege an, wählen Sie.",
-            "items": [
-              {
-                "title": "Gespräch mit einer KI",
-                "body": "Das Gespräch läuft in Ihrem Browser. Die Stimme sagt Ihnen gleich zu Beginn, dass sie eine KI ist. Den Ton speichern wir nicht, nur den Text für eine festgelegte Zeit."
-              },
-              {
-                "title": "Schriftlich antworten",
-                "body": "Sie bekommen dieselben Fragen und können sich Zeit lassen. Bieten wir Ihnen das Gespräch nicht an, antworten Sie schriftlich."
-              },
-              {
-                "title": "Ein Mensch entscheidet",
-                "body": "Die KI vergibt keine Punkte und trifft keine Wahl. Ein Mensch liest Ihre Antworten und entscheidet."
-              }
-            ]
-          },
           "who": [
             "Sie haben ein Unternehmen mit mindestens drei Arbeitnehmern",
             "Ihr Unternehmen ist angemeldet und hat eine Steuernummer",
@@ -9885,12 +10021,8 @@
               "answer": "Erfolgt die Erstattung wegen eines Fehlers von uns oder aus unserer Kulanz, behalten Sie Ihre Provision. Liegt der Grund nicht bei uns, gibt es für dieses Geld keine Provision. Wir ziehen diese Provision von Ihren späteren ab, und was dann noch offen ist, zahlen Sie zurück."
             },
             {
-              "question": "Muss ich mit einer KI sprechen?",
-              "answer": "Nein. Sie können dieselben Fragen immer schriftlich beantworten."
-            },
-            {
-              "question": "Entscheidet die KI über mich?",
-              "answer": "Nein. Ein Mensch liest Ihre Antworten und entscheidet. Die KI vergibt keine Punkte."
+              "question": "Wer entscheidet über mich?",
+              "answer": "Ein Mensch. Jemand aus unserem Team liest Ihre Antworten und entscheidet."
             },
             {
               "question": "Kann ich auch für andere Firmen arbeiten?",
@@ -9907,6 +10039,113 @@
             "cta": "Zur Rolle als Empfehlungspartner"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Designpartner",
+      "meta": {
+        "title": "Designpartner: Gestalten Sie Rediacc mit",
+        "description": "Wir wählen fünf Unternehmen und arbeiten eng mit jedem zusammen. Business-Tarif zum halben Preis, solange Sie Kunde bleiben, für bis zu 10 Lizenzen."
+      },
+      "hero": {
+        "eyebrow": "Designpartner",
+        "title": "Gestalten Sie Rediacc mit",
+        "subtitle": "Wir wählen fünf Unternehmen und arbeiten eng mit jedem zusammen. Sie setzen Rediacc auf einem echten System ein, und Ihr Bedarf prägt, was wir als Nächstes entwickeln.",
+        "cta": "Ihre Systeme beschreiben"
+      },
+      "time": {
+        "title": "Sechs Monate Seite an Seite",
+        "lede": "Wir nehmen fünf Unternehmen auf, nicht mehr. So bekommt jedes eine persönliche Antwort von einem Menschen.",
+        "start": "Wir richten es gemeinsam ein",
+        "startNote": "Ihr erstes System",
+        "talks": "Jeden Monat ein offenes Gespräch",
+        "talksNote": "30 Minuten, sechsmal",
+        "end": "Wir blicken zurück",
+        "endNote": "Wie es weitergeht"
+      },
+      "price": {
+        "title": "Halber Preis, solange Sie Kunde bleiben",
+        "note": "Im Business-Tarif, für bis zu 10 Lizenzen, ab dem ersten Tag."
+      },
+      "deal": {
+        "title": "Was Sie bekommen und worum wir bitten",
+        "getTitle": "Sie bekommen",
+        "get": [
+          "Den Business-Tarif zum halben Preis, solange Sie Kunde bleiben, für bis zu 10 Lizenzen",
+          "Die Einrichtung Ihres ersten Systems, gemeinsam mit uns",
+          "Einen direkten Draht zu den Menschen, die Rediacc entwickeln",
+          "Ihre Wünsche sehen wir uns zuerst an. Wir sagen Ihnen offen, was wir bauen werden und was nicht"
+        ],
+        "askTitle": "Wir bitten Sie",
+        "ask": [
+          "Setzen Sie Rediacc auf einem echten System ein, nicht nur zum Testen",
+          "Sprechen Sie einmal im Monat 30 Minuten mit uns",
+          "Sagen Sie uns nicht nur, was gut ist, sondern auch, was nicht gut ist",
+          "Wenn Sie mögen, lassen Sie uns Ihre Geschichte erzählen. Sie lesen sie vorher"
+        ]
+      },
+      "fit": {
+        "title": "Für wen es passt",
+        "items": [
+          {
+            "title": "Sie betreiben eigene Server",
+            "body": "Im eigenen Haus oder gemietet, mit Systemen, die nicht ausfallen dürfen."
+          },
+          {
+            "title": "Sie brauchen sichere Tests oder Kopien",
+            "body": "Sie möchten ein Update auf einer vollständigen Kopie ausprobieren, bevor es das echte System erreicht."
+          },
+          {
+            "title": "Sie können entscheiden",
+            "body": "Bei Ihnen kann eine Person Ja sagen, und eine kann mit uns arbeiten."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Offene Regeln",
+        "items": [
+          {
+            "title": "Ein klarer Preis",
+            "body": "Die Hälfte unseres aktuellen Listenpreises für bis zu 10 Lizenzen, ab dem ersten Tag. Weitere Lizenzen kosten den normalen Preis. Eine Kombination mit einem anderen Rabatt, etwa dem für Start-ups, ist nicht möglich."
+          },
+          {
+            "title": "Über Ihre Geschichte entscheiden Sie",
+            "body": "Auch wenn Sie Nein sagen, behalten Sie alle Vorteile. Wenn wir die Geschichte veröffentlichen, schreiben wir dazu, dass Sie den halben Preis zahlen."
+          },
+          {
+            "title": "Ein normaler Vertrag",
+            "body": "Bevor Sie sich entscheiden, bekommen Sie ein persönliches schriftliches Angebot. Sie haben alle Rechte des Business-Tarifs und können zum Ende jedes bezahlten Zeitraums kündigen. Das Angebot gilt nur für Ihr Unternehmen und endet, wenn das Unternehmen verkauft wird."
+          }
+        ]
+      },
+      "start": {
+        "title": "So beginnen Sie",
+        "items": [
+          {
+            "title": "Schreiben Sie uns",
+            "body": "Beschreiben Sie, was Sie betreiben, was Ihnen am meisten Sorgen macht und was für Sie ein gutes Ergebnis wäre. Jede Anfrage bekommt eine Antwort, auch wenn sie Nein lautet."
+          },
+          {
+            "title": "Ein erstes Gespräch",
+            "body": "30 Minuten, um zu sehen, ob es für beide Seiten passt."
+          },
+          {
+            "title": "Ihr persönliches Angebot",
+            "body": "Sie lesen es, fragen, was Sie wissen möchten, und entscheiden dann."
+          }
+        ]
+      },
+      "person": {
+        "title": "Ihr Ansprechpartner",
+        "quote": "Was bereitet Ihnen bei Ihren Servern Sorgen? Schreiben Sie uns, und Sie bekommen eine Antwort.",
+        "role": "Gründer von Rediacc",
+        "photo": "Porträt von {{name}}",
+        "link": "Profil auf LinkedIn"
+      },
+      "band": {
+        "title": "Gestalten Sie Rediacc mit",
+        "body": "Wir wählen fünf Unternehmen als Designpartner. Sie bekommen den Business-Tarif zum halben Preis und einen direkten Draht zu uns.",
+        "cta": "Unser Angebot ansehen"
       }
     },
     "businessGuide": {
@@ -10045,6 +10284,7 @@
       },
       "breadcrumb": "Verfügbarkeit",
       "title": "Wo Rediacc verfügbar ist",
+      "subtitle": "Sehen Sie, was in Ihrem Land heute möglich ist, und warum etwas nicht geht.",
       "choice": {
         "label": "Mein Land",
         "placeholder": "Bitte wählen",
@@ -10056,6 +10296,12 @@
         "companies": "Kostenpflichtige Tarife für Unternehmen",
         "privatePeople": "Kostenpflichtige Tarife für Privatpersonen",
         "partners": "Als Partner mit uns arbeiten"
+      },
+      "about": {
+        "free": "Zum Ausprobieren von Rediacc und für kleine Apps. Ganz ohne Zahlungsdaten.",
+        "companies": "Für Unternehmen, öffentliche Stellen und andere Organisationen.",
+        "privatePeople": "Für Menschen, die für sich selbst bestellen.",
+        "partners": "Sie bringen uns Kunden und bekommen eine Vergütung, wenn diese bezahlen."
       },
       "short": {
         "free": "Kostenlos",
@@ -10129,6 +10375,10 @@
         "title": "Alle Länder",
         "hint": "Die Zahlen zeigen, in wie vielen Ländern es heute möglich ist, auch auf Anfrage oder mit Angebot.",
         "count": "{{count}} von {{total}}"
+      },
+      "help": {
+        "title": "Fehlt etwas in Ihrem Land?",
+        "body": "Sagen Sie uns, was Sie brauchen. Das hilft uns bei der Entscheidung, wohin wir als Nächstes gehen, und Sie bekommen eine Antwort."
       },
       "regions": {
         "eu": "Europäische Union",

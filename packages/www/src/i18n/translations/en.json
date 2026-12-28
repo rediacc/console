@@ -126,7 +126,8 @@
     "noMatch": "Nothing found",
     "stored": "We keep your choice on this device.",
     "loading": "Loading",
-    "failed": "The menu did not load. Check your connection and try again, or choose a language here."
+    "failed": "The menu did not load. Check your connection and try again, or choose a language here.",
+    "continueIn": "Continue in {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "About Us",
-      "company": "Company",
       "contact": "Contact",
       "workWithUs": "Work with us",
       "availability": "Available countries"
@@ -374,74 +374,110 @@
         "description": "Contact the Rediacc team about disaster recovery, partnerships, or technical questions. We reply within 48 hours.",
         "keywords": "Rediacc contact, disaster recovery platform, verified backups"
       },
-      "info": {
-        "title": "What You Get",
-        "description": "Direct line to the engineering team. We reply within 48 hours.",
-        "methods": {
-          "general": {
-            "title": "Questions?"
+      "title": "Write to us",
+      "subtitle": "Tell us what you need, in your own words. We reply within 48 hours.",
+      "topics": {
+        "title": "What helps us to answer well",
+        "items": [
+          {
+            "title": "You have a question",
+            "body": "What it does, what it costs, or whether it fits your systems: ask as you would ask a colleague."
           },
-          "technicalSupport": {
-            "title": "Existing Customers",
-            "description": "Contact your support team directly."
+          {
+            "title": "Something does not work",
+            "body": "Write from the email address of your account. Say what you did and what you saw. Never send us a password or a key."
+          },
+          {
+            "title": "You want to work with us",
+            "body": "As a setup expert, design partner or reseller. Three sentences about you are enough."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Without the form",
+        "email": "Email",
+        "post": "By post"
       }
     },
     "company": {
       "meta": {
-        "title": "Company | Rediacc - Backups That Survive Ransomware",
-        "description": "Rediacc builds self-hosted backup and disaster recovery software that lets you clone production, test safely, and recover from backups.",
+        "title": "Company | Rediacc: copies and backups on your own servers",
+        "description": "Rediacc makes software that copies, backs up and brings back whole apps with their data, on servers you own. Read what we do and how we work.",
         "keywords": "Rediacc company, self-hosted backup, disaster recovery software, infrastructure reliability"
       },
       "hero": {
-        "title": "Backup and Recovery Software You Control",
-        "subtitle": "Rediacc is built for teams that run production systems and cannot afford to lose them."
+        "title": "Your systems, safe to change",
+        "subtitle": "Rediacc makes software for teams whose systems must not fail. It runs on your own servers, and you stay in control."
       },
       "overview": {
-        "title": "What We Do",
-        "description": "Rediacc is self-hosted software for backup, cloning, and disaster recovery. It runs on your own servers, copies entire production systems in seconds, and restores applications with their data from backups."
-      },
-      "mission": {
-        "title": "Our Mission: Make Disasters Impossible",
-        "description": "Every 47 days, AI deletes a production database. Every year, 1.71% of drives fail. 75% of ransomware targets backups.",
-        "belief": "The Free plan does everything the paid plans do. Same btrfs cloning. Same LUKS encryption. Same locked, write-once backups. Just smaller limits. No feature gates. No bait-and-switch."
-      },
-      "values": {
-        "title": "Our Values",
+        "title": "What we do",
         "items": {
-          "simplicity": {
-            "title": "Simplicity First",
-            "description": "One command to copy 241 GB of live data. That's the whole complexity budget."
+          "copy": {
+            "title": "Copy",
+            "body": "One command copies a whole live app with its data in seconds. You test on the copy, and the real system keeps running."
           },
-          "security": {
-            "title": "Security by Design",
-            "description": "LUKS encryption on disk. TLS over the network. A separate Docker engine for each app. Every layer locked down."
+          "backUp": {
+            "title": "Back up",
+            "body": "Backups leave your server encrypted with your key. After the first one, only what has changed travels."
           },
-          "success": {
-            "title": "Customer Success",
-            "description": "We measure ourselves by your recovery time, not our feature count."
-          },
-          "innovation": {
-            "title": "Continuous Innovation",
-            "description": "We ship weekly. Every release solves a real deployment problem our users reported."
-          },
-          "global": {
-            "title": "Global Thinking",
-            "description": "Many languages. Usage data stays in the EU. A company in the EU, with GDPR built in."
-          },
-          "transparency": {
-            "title": "Transparency",
-            "description": "Open communication, honest pricing, and clear documentation. No hidden fees, no surprises, no fine print."
+          "bringBack": {
+            "title": "Bring back",
+            "body": "A backup comes back as a new copy with containers, data and settings. You check it before you use it."
           }
         }
       },
+      "mission": {
+        "title": "No team should fear its next update",
+        "description": "Copy before you change. Back up before you need it. Test before you trust it."
+      },
+      "values": {
+        "title": "How we work",
+        "items": {
+          "simplicity": {
+            "title": "Simple words, simple steps",
+            "description": "One command, or one question to our AI assistant in plain words. Our help pages say the same in many languages."
+          },
+          "security": {
+            "title": "Secure from the start",
+            "description": "Each app has its own encrypted disk and its own Docker engine. Your backups leave your server encrypted."
+          },
+          "success": {
+            "title": "You decide",
+            "description": "Our AI assistant prepares commands and explains them. You check them and say yes."
+          },
+          "innovation": {
+            "title": "Built with you",
+            "description": "We ask companies what worries them, and build that next. Five of them become our design partners.",
+            "link": "Become a design partner"
+          },
+          "global": {
+            "title": "At home in the EU",
+            "description": "We are a company in the EU. Usage data is stored in the EU, and is sent only after you agree."
+          },
+          "transparency": {
+            "title": "Open about prices and limits",
+            "description": "Our prices are on our website. We also tell you what the software cannot do."
+          }
+        }
+      },
+      "facts": {
+        "title": "Company facts",
+        "founder": "Founder",
+        "business": "What we make",
+        "businessValue": "Software that copies, backs up and brings back server apps",
+        "madeFor": "Made for",
+        "madeForValue": "Teams that run their own servers",
+        "since": "Work on Rediacc since",
+        "registered": "Registered since",
+        "contact": "Contact",
+        "legal": "Full legal information"
+      },
       "cta": {
-        "title": "Try It Free",
-        "subtitle": "Create a free account and install the CLI.",
+        "title": "Try it on your own server",
+        "subtitle": "The Free plan copies, encrypts and backs up like the paid plans, only with smaller limits. You bring your own storage for the backups.",
         "buttons": {
-          "contact": "Get in Touch",
-          "learnMore": "See How It Works"
+          "start": "Start for free",
+          "contact": "Write to us"
         }
       }
     },
@@ -9520,17 +9556,135 @@
       "meta": {
         "title": "Get Started with Rediacc | Free Account or CLI",
         "description": "Two free ways in: create an account for the dashboard, licenses and backup stores, or install the CLI with no account."
+      },
+      "title": "Start free",
+      "subtitle": "There are two ways. Both cost nothing, and we ask for no payment details.",
+      "account": {
+        "title": "With an account",
+        "for": "You like to work in the browser.",
+        "points": [
+          "Console and AI assistant in your browser",
+          "Apps of at most {{gb}} GB, on {{machines}} servers",
+          "For one person",
+          "Backups go to your own S3 storage"
+        ]
+      },
+      "cli": {
+        "title": "Without an account",
+        "for": "You like the command line.",
+        "points": [
+          "Our command-line tool for Linux, macOS and Windows",
+          "One free license for each app of at most {{gb}} GB",
+          "No name and no email address needed",
+          "You can create an account later"
+        ]
+      },
+      "hint": "Not sure? Take the account. The command-line tool works with it too.",
+      "next": {
+        "title": "Your first steps",
+        "items": [
+          {
+            "title": "Add a server",
+            "body": "A Linux server that you own or rent. The software runs there, not with us."
+          },
+          {
+            "title": "Make a copy",
+            "body": "Take a small app, copy it and change something. The original stays as it is."
+          },
+          {
+            "title": "Bring a backup back",
+            "body": "Back the app up once and bring it back as a new copy. Then you know that it works."
+          }
+        ]
+      },
+      "help": {
+        "title": "Do you need help?",
+        "body": "Our guide shows every step with its command. If you get stuck, write to us.",
+        "guide": "Read the quick start"
       }
     },
     "workWithUs": {
       "breadcrumb": "Work with us",
       "meta": {
         "title": "Work with us as an independent partner",
-        "description": "Know a business that needs safe copies of its systems? Introduce it to Rediacc or sell with us. Independent work for registered businesses."
+        "description": "Set up Rediacc for your own customers, introduce a business to us, or sell with us. Independent work for registered businesses."
       },
       "hero": {
         "title": "Good work, on your own terms",
-        "subtitle": "Do you know businesses that could use Rediacc? Introduce them to us, or sell with us. You stay independent and decide when you work."
+        "subtitle": "You look after servers for other businesses. Give them safe copies and tested backups. You stay independent.",
+        "cta": "Become a setup expert"
+      },
+      "setup": {
+        "title": "Setup expert: your customer, your work, your price",
+        "lede": "You install Rediacc for your customers and look after it. They pay you for your work, at your price. The license runs in the name of your customer, who gives you access.",
+        "flow": {
+          "you": "You",
+          "youNote": "the setup expert",
+          "customer": "Your customer",
+          "customerNote": "runs the servers",
+          "rediacc": "Rediacc",
+          "rediaccNote": "makes the software",
+          "work": "your work",
+          "paysYou": "pays you",
+          "software": "software",
+          "paysPlan": "pays for a plan",
+          "help": "Rediacc gives you guides and answers"
+        },
+        "parts": {
+          "title": "Who does what",
+          "items": [
+            {
+              "title": "You",
+              "body": "You know the customer, choose what fits, and are there when they call."
+            },
+            {
+              "title": "Our AI assistant",
+              "body": "It prepares commands and explains them. You check them and say yes. It never decides for you."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Our guides and videos show you the product. You practise with a free account, and we answer your questions."
+            }
+          ]
+        },
+        "start": {
+          "title": "How it starts",
+          "items": [
+            {
+              "title": "Tell us who you are",
+              "body": "Three sentences are enough: your business, your customers, your systems."
+            },
+            {
+              "title": "Do a first task",
+              "body": "Put one app on a test server, make a copy of it, and bring a backup back."
+            },
+            {
+              "title": "Start with one customer",
+              "body": "You decide who, when and at what price. We help with the first setup."
+            }
+          ]
+        },
+        "know": {
+          "title": "What setup experts should know",
+          "items": [
+            {
+              "title": "Your customer pays you",
+              "body": "We do not pay for the setup work, and we take no share of your price."
+            },
+            {
+              "title": "A referral fee is separate",
+              "body": "You can also join as a referral partner. If the customer pays you for advice or work, its management must agree in writing before the first order. There is no fee if you decide about the purchase or handle the order."
+            },
+            {
+              "title": "You want to sell it yourself?",
+              "body": "From 40 licenses you can. As a reseller you buy from us and sell in your own name, at your own price. Our partner page shows how."
+            }
+          ]
+        },
+        "final": {
+          "title": "You know the servers. We know the backups.",
+          "body": "Tell us who you are. Three sentences are enough."
+        }
       },
       "facts": {
         "title": "Good to know first",
@@ -9558,8 +9712,8 @@
         }
       },
       "list": {
-        "title": "Two ways to work with us",
-        "lede": "New here? Start with introductions. It is simple and free.",
+        "title": "Other ways to work with us",
+        "lede": "You do not look after servers? Start with introductions. It is simple and free.",
         "cta": "Read more"
       },
       "product": {
@@ -9756,7 +9910,7 @@
             },
             {
               "title": "Tell us about your work",
-              "body": "Answer some questions about your experience in writing. If we offer you the talk with an AI, you can choose that instead."
+              "body": "Answer some questions about your experience in writing."
             },
             {
               "title": "A person decides",
@@ -9767,24 +9921,6 @@
               "body": "You see the agreement and all fees before you sign. When a customer pays, you earn your fee, and we pay it by the end of the next month."
             }
           ],
-          "talk": {
-            "title": "A short talk, or in writing",
-            "lede": "We want to hear how you work. If we offer you both ways, you choose.",
-            "items": [
-              {
-                "title": "Talk with an AI",
-                "body": "The talk runs in your browser. The voice tells you at the start that it is an AI. We do not keep the sound, only the text for a set time."
-              },
-              {
-                "title": "Answer in writing",
-                "body": "You get the same questions and can take your time. If we do not offer you the talk, you answer in writing."
-              },
-              {
-                "title": "A person decides",
-                "body": "The AI gives no score and makes no choice. A person reads your answers and decides."
-              }
-            ]
-          },
           "who": [
             "You have a company with at least three employees",
             "Your business is registered and has a tax number",
@@ -9834,12 +9970,8 @@
               "answer": "If the refund is because of our mistake or our goodwill, you keep your fee. If the reason is not ours, there is no fee for that money. We take that fee off your later ones, and you pay back what is then still open."
             },
             {
-              "question": "Do I have to talk to an AI?",
-              "answer": "No. You can always answer the same questions in writing."
-            },
-            {
-              "question": "Does the AI decide about me?",
-              "answer": "No. A person reads your answers and decides. The AI gives no score."
+              "question": "Who decides about me?",
+              "answer": "A person. Someone from our team reads your answers and decides."
             },
             {
               "question": "Can I work for other companies too?",
@@ -9856,6 +9988,113 @@
             "cta": "See the referral partner role"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Design partners",
+      "meta": {
+        "title": "Design partners: shape Rediacc with us",
+        "description": "We choose five companies and work closely with each of them. Half price on the Business plan for as long as you stay, for up to 10 licenses."
+      },
+      "hero": {
+        "eyebrow": "Design partners",
+        "title": "Shape Rediacc with us",
+        "subtitle": "We choose five companies and work closely with each of them. You run Rediacc on a real system, and your needs shape what we build next.",
+        "cta": "Tell us about your systems"
+      },
+      "time": {
+        "title": "Six months, side by side",
+        "lede": "We take five companies, not more. So everyone gets a real answer from a real person.",
+        "start": "We set it up together",
+        "startNote": "Your first system",
+        "talks": "One honest talk every month",
+        "talksNote": "30 minutes, six times",
+        "end": "We look back",
+        "endNote": "What comes next"
+      },
+      "price": {
+        "title": "Half price for as long as you stay",
+        "note": "On the Business plan, for up to 10 licenses, from the first day."
+      },
+      "deal": {
+        "title": "What you get, and what we ask",
+        "getTitle": "You get",
+        "get": [
+          "The Business plan at half price for as long as you stay, for up to 10 licenses",
+          "A setup of your first system that we do together with you",
+          "A direct line to the people who build Rediacc",
+          "Your wishes looked at first. We tell you openly what we will build and what not"
+        ],
+        "askTitle": "We ask",
+        "ask": [
+          "Use it on one real system, not only on a test",
+          "Talk with us for 30 minutes once a month",
+          "Tell us what is bad, not only what is good",
+          "If you like, let us tell your story. You read it first"
+        ]
+      },
+      "fit": {
+        "title": "Who fits",
+        "items": [
+          {
+            "title": "You run your own servers",
+            "body": "In your own building or rented, with systems that must not fail."
+          },
+          {
+            "title": "You need safe tests or copies",
+            "body": "You want to try an update on a full copy before it touches the real system."
+          },
+          {
+            "title": "You can decide",
+            "body": "One person at your side can say yes, and one can work with us."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Open rules",
+        "items": [
+          {
+            "title": "A clear price",
+            "body": "Half of our current list price for up to 10 licenses, from the first day. Further licenses cost the normal price. It cannot be combined with another discount, such as the one for startups."
+          },
+          {
+            "title": "Your story is your choice",
+            "body": "You keep every benefit when you say no. If we publish it, we say that you pay half."
+          },
+          {
+            "title": "A normal contract",
+            "body": "You get a personal offer in writing before you decide. You have all rights of the Business plan, and you can cancel at the end of each paid period. The offer is for your company only and ends if the company is sold."
+          }
+        ]
+      },
+      "start": {
+        "title": "How to start",
+        "items": [
+          {
+            "title": "Write to us",
+            "body": "Tell us what you run, what worries you most, and what a good result would be. We answer everyone, also with a no."
+          },
+          {
+            "title": "A first talk",
+            "body": "30 minutes, to see whether it fits for both sides."
+          },
+          {
+            "title": "Your personal offer",
+            "body": "You read it, ask what you like, and then decide."
+          }
+        ]
+      },
+      "person": {
+        "title": "Your contact",
+        "quote": "What worries you about your servers? Write to us, and you get an answer.",
+        "role": "Founder of Rediacc",
+        "photo": "Portrait of {{name}}",
+        "link": "Profile on LinkedIn"
+      },
+      "band": {
+        "title": "Shape Rediacc with us",
+        "body": "We choose five companies as design partners. They get the Business plan at half price and a direct line to us.",
+        "cta": "See what we offer"
       }
     },
     "businessGuide": {
@@ -9994,6 +10233,7 @@
       },
       "breadcrumb": "Availability",
       "title": "Where Rediacc is available",
+      "subtitle": "See what is possible in your country today, and why something is not.",
       "choice": {
         "label": "My country is",
         "placeholder": "Please choose",
@@ -10005,6 +10245,12 @@
         "companies": "Paid plans for companies",
         "privatePeople": "Paid plans for private people",
         "partners": "Work with us as a partner"
+      },
+      "about": {
+        "free": "To try Rediacc with apps of limited size. You need no payment details.",
+        "companies": "For companies, public bodies and other organizations.",
+        "privatePeople": "For people who order for themselves.",
+        "partners": "You bring us customers, and you get a fee when they pay."
       },
       "short": {
         "free": "Free plan",
@@ -10078,6 +10324,10 @@
         "title": "All countries",
         "hint": "The numbers show in how many countries it is possible today, also on request or by offer.",
         "count": "{{count}} of {{total}}"
+      },
+      "help": {
+        "title": "Is something missing in your country?",
+        "body": "Tell us what you need. It helps us to decide where to go next, and you get an answer."
       },
       "regions": {
         "eu": "European Union",

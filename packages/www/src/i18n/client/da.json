@@ -150,7 +150,8 @@
     "noMatch": "Intet fundet",
     "stored": "Vi gemmer dit valg på denne enhed.",
     "loading": "Indlæser",
-    "failed": "Menuen blev ikke indlæst. Tjek din forbindelse, og prøv igen, eller vælg et sprog her."
+    "failed": "Menuen blev ikke indlæst. Tjek din forbindelse, og prøv igen, eller vælg et sprog her.",
+    "continueIn": "Fortsæt på: {{language}}"
   },
   "regionPicker": {
     "title": "Vælg din kontos region",

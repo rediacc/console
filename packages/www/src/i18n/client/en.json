@@ -150,7 +150,8 @@
     "noMatch": "Nothing found",
     "stored": "We keep your choice on this device.",
     "loading": "Loading",
-    "failed": "The menu did not load. Check your connection and try again, or choose a language here."
+    "failed": "The menu did not load. Check your connection and try again, or choose a language here.",
+    "continueIn": "Continue in {{language}}"
   },
   "regionPicker": {
     "title": "Choose your account region",

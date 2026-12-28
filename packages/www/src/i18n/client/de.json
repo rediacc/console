@@ -150,7 +150,8 @@
     "noMatch": "Nichts gefunden",
     "stored": "Wir merken uns Ihre Wahl auf diesem Gerät.",
     "loading": "Wird geladen",
-    "failed": "Das Menü wurde nicht geladen. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal, oder wählen Sie hier eine Sprache."
+    "failed": "Das Menü wurde nicht geladen. Prüfen Sie Ihre Verbindung und versuchen Sie es noch einmal, oder wählen Sie hier eine Sprache.",
+    "continueIn": "Weiter mit: {{language}}"
   },
   "regionPicker": {
     "title": "Wählen Sie Ihre Konto-Region",

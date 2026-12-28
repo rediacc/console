@@ -1,0 +1,60 @@
+---
+/** The company in plain facts, from the same record as the legal information page. */
+import { FOUNDER } from '../config/careers';
+import { COMPANY_REGISTERED_ON, WORK_SINCE } from '../config/company-dates';
+import { COMPANY_REGISTERED_ADDRESS, CONTACT_EMAIL } from '../config/constants';
+import { createTranslator } from '../i18n/utils';
+import type { Language } from '../i18n/types';
+import { LEGAL_ENTITY } from '@rediacc/shared/legal/entity.generated';
+import './careers/careers.css';
+
+interface Props {
+  lang: Language;
+  alt?: boolean;
+}
+
+const { lang, alt = false } = Astro.props;
+const { t } = createTranslator(lang);
+const { ownCompanyDetails } = await import('../lib/own-company-details');
+const address = ownCompanyDetails(lang)?.address ?? COMPANY_REGISTERED_ADDRESS;
+const registered =
+  COMPANY_REGISTERED_ON &&
+  new Intl.DateTimeFormat(lang, { year: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(COMPANY_REGISTERED_ON));
+
+// A value the company record leaves out has no row.
+const rows = [
+  [t('pages.legalInformation.sections.companyDetails.labels.legalName'), LEGAL_ENTITY.legalName],
+  [t('pages.company.facts.business'), t('pages.company.facts.businessValue')],
+  [t('pages.company.facts.madeFor'), t('pages.company.facts.madeForValue')],
+  [t('pages.company.facts.founder'), FOUNDER.name],
+  [t('pages.company.facts.since'), WORK_SINCE],
+  [t('pages.company.facts.registered'), registered],
+  [t('pages.legalInformation.sections.companyDetails.labels.registeredOffice'), address],
+  [t('pages.legalInformation.sections.companyDetails.labels.register'), LEGAL_ENTITY.registerName],
+  [t('pages.legalInformation.sections.companyDetails.labels.registryCode'), LEGAL_ENTITY.registryCode],
+  [t('pages.legalInformation.sections.companyDetails.labels.vatNumber'), LEGAL_ENTITY.vatNumber],
+].filter(([, value]) => value);
+---
+
+<section id="facts" class:list={['cw-section', { 'cw-section--alt': alt }]}>
+  <div class="container">
+    <h2>{t('pages.company.facts.title')}</h2>
+    <dl class="cw-factlist">
+      {
+        rows.map(([label, value]) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))
+      }
+      <div>
+        <dt>{t('pages.company.facts.contact')}</dt>
+        <dd><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></dd>
+      </div>
+    </dl>
+    <p class="cw-center cw-after-grid">
+      <a href={`/${lang}/legal-information`}>{t('pages.company.facts.legal')}</a>
+    </p>
+  </div>
+</section>

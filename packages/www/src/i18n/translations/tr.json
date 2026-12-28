@@ -193,7 +193,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Hakkımızda",
-      "company": "Şirket",
       "contact": "İletişim",
       "workWithUs": "Bizimle çalışın",
       "availability": "Sunulan ülkeler"
@@ -210,7 +209,7 @@
   },
   "getStarted": {
     "cta": {
-      "primary": "Ücretsiz hesap oluştur",
+      "primary": "Ücretsiz hesap oluşturun",
       "secondary": "Satış Ekibiyle Konuş"
     },
     "subtitle": "Çoğu ekip sahte bir test ortamında dener, sonra dua eder. Canlı sisteminizi saniyeler içinde kopyalayın. Riskli değişikliği gerçek veride çalıştırın. Canlı ortam bunu hissetmez bile. Tek sunucuyla başlayın, gerektikçe yenilerini ekleyin.",
@@ -329,7 +328,8 @@
     "noMatch": "Sonuç bulunamadı",
     "stored": "Seçiminizi bu cihazda saklıyoruz.",
     "loading": "Yükleniyor",
-    "failed": "Menü yüklenmedi. Bağlantınızı kontrol edip yeniden deneyin veya buradan bir dil seçin."
+    "failed": "Menü yüklenmedi. Bağlantınızı kontrol edip yeniden deneyin veya buradan bir dil seçin.",
+    "continueIn": "Şu dilde devam edin: {{language}}"
   },
   "newsletter": {
     "blogCta": {
@@ -534,78 +534,114 @@
     "company": {
       "cta": {
         "buttons": {
-          "contact": "İletişime Geçin",
-          "learnMore": "Nasıl Çalıştığını Görün"
+          "start": "Ücretsiz başlayın",
+          "contact": "Bize yazın"
         },
-        "subtitle": "Ücretsiz bir hesap oluşturun ve CLI'ı kurun.",
-        "title": "Ücretsiz Deneyin"
+        "subtitle": "Ücretsiz plan, ücretli planlar gibi kopyalar, şifreler ve yedekler; yalnızca sınırları daha küçüktür. Yedekler için depolama alanını siz sağlarsınız.",
+        "title": "Kendi sunucunuzda deneyin"
       },
       "hero": {
-        "subtitle": "Rediacc, üretim sistemleri çalıştıran ve onları kaybetmeyi göze alamayan ekipler için yapılmıştır.",
-        "title": "Yedeklemeyi Kendin Kontrol Et"
+        "subtitle": "Rediacc, sistemleri aksamaması gereken ekipler için yazılım geliştirir. Kendi sunucularınızda çalışır, kontrol sizde kalır.",
+        "title": "Sistemlerinizi gönül rahatlığıyla değiştirin"
       },
       "meta": {
-        "description": "Rediacc, kendi sunucunuzda çalışan yedekleme ve felaket kurtarma yazılımıdır: üretimi klonlayın, güvenle test edin, yedeklerden geri yükleyin.",
+        "description": "Rediacc, uygulamaları verileriyle birlikte kendi sunucularınızda kopyalar, yedekler ve geri getirir. Ne yaptığımızı ve nasıl çalıştığımızı okuyun.",
         "keywords": "Rediacc şirketi, kendi barındırılan yedekleme, felaket kurtarma yazılımı, altyapı güvenilirliği",
-        "title": "Şirket | Rediacc - Fidye Yazılımından Koruma"
+        "title": "Şirket | Rediacc: kendi sunucunuzda kopya ve yedek"
       },
       "mission": {
-        "belief": "Ücretsiz plan, ücretli planların yaptığı her şeyi yapar. Aynı btrfs klonlama. Aynı LUKS şifreleme. Aynı kilitli, bir kez yazılan yedekler. Tek fark daha küçük limitler. Kilitli özellik yok. Kandırmaca yok.",
-        "description": "Her 47 günde bir yapay zekâ bir veritabanı siliyor. Her yıl disklerin %1,71'i çöküyor. Fidye yazılımlarının %75'i yedekleri hedef alıyor.",
-        "title": "Misyonumuz: Felaketleri İmkansız Kıl"
+        "description": "Önce kopya, sonra değişiklik. Yedek, ihtiyaçtan önce. Güven, denemeden sonra.",
+        "title": "Hiçbir ekip bir sonraki güncellemeden çekinmek zorunda kalmamalı"
       },
       "overview": {
-        "description": "Rediacc, kendi sunucunuzda çalışan yedekleme yazılımı. Üretim sistemlerinizi saniyeler içinde kopyalar, uygulamaları verileriyle birlikte yedeklerden geri yükler.",
-        "title": "Ne Yapıyoruz"
+        "title": "Ne yapıyoruz",
+        "items": {
+          "copy": {
+            "title": "Kopyalama",
+            "body": "Çalışan bir uygulamanın tamamı, verileriyle birlikte, tek komutla saniyeler içinde kopyalanır. Siz kopyada deneme yaparken gerçek sistem çalışmaya devam eder."
+          },
+          "backUp": {
+            "title": "Yedekleme",
+            "body": "Yedekler sunucunuzdan sizin anahtarınızla şifrelenmiş olarak çıkar. İlk yedekten sonra yalnızca değişenler aktarılır."
+          },
+          "bringBack": {
+            "title": "Geri getirme",
+            "body": "Yedek, konteynerleri, verileri ve ayarlarıyla yeni bir kopya olarak geri gelir. Kullanmadan önce kontrol edersiniz."
+          }
+        }
       },
       "values": {
         "items": {
           "global": {
-            "description": "Birçok dil. Kullanım verileri AB'de kalır. GDPR ile yapılmış, AB'de bir şirket.",
-            "title": "Küresel Düşünce"
+            "description": "AB'de bir şirketiz. Kullanım verileri AB'de saklanır ve yalnızca siz onay verdikten sonra gönderilir.",
+            "title": "Yerimiz AB"
           },
           "innovation": {
-            "description": "Haftada bir sürüm çıkarırız, her biri müşterilerin bildirdiği gerçek bir soruna çözüm getirir.",
-            "title": "Sürekli Yenilik"
+            "description": "Şirketlere onları neyin kaygılandırdığını sorar, sırada onu geliştiririz. Bunlardan beşi tasarım ortağımız olur.",
+            "link": "Tasarım ortağı olun",
+            "title": "Sizinle birlikte gelişiyor"
           },
           "security": {
-            "description": "Diskte LUKS şifreleme, ağda TLS, her app'e ayrı Docker motoru. Her katman kilitli.",
-            "title": "Tasarımda Güvenlik"
+            "description": "Her uygulamanın kendi şifreli diski ve kendi Docker motoru vardır. Yedekleriniz sunucunuzdan şifrelenmiş olarak çıkar.",
+            "title": "En baştan güvenli"
           },
           "simplicity": {
-            "description": "Tek komut: 241 GB data kopyalanıyor. Bu, tüm karmaşıklığımız.",
-            "title": "Sadelik Her Şeyden Önce"
+            "description": "Tek bir komut ya da yapay zekâ asistanımıza gündelik dille tek bir soru yeter. Yardım sayfalarımız aynı şeyi birçok dilde anlatır.",
+            "title": "Sade dil, kolay adımlar"
           },
           "success": {
-            "description": "Bizi ölçen şey feature sayısı değil, senin kurtarma süresidir.",
-            "title": "Müşteri Başarısı"
+            "description": "Yapay zekâ asistanımız komutları hazırlar ve açıklar. Siz kontrol edip onaylarsınız.",
+            "title": "Karar sizin"
           },
           "transparency": {
-            "description": "Açık konuşuruz, dürüst fiyat, açık belgeler. Gizli ücret yok, sürpriz yok, ince yazı yok.",
-            "title": "Şeffaflık"
+            "description": "Fiyatlarımız web sitemizde yazılı. Yazılımın neyi yapamadığını da söylüyoruz.",
+            "title": "Fiyat da sınırlar da açık"
           }
         },
-        "title": "Değerlerimiz"
+        "title": "Nasıl çalışıyoruz"
+      },
+      "facts": {
+        "title": "Şirket bilgileri",
+        "founder": "Kurucu",
+        "business": "Ne üretiyoruz",
+        "businessValue": "Sunucu uygulamalarını kopyalayan, yedekleyen ve geri getiren yazılım",
+        "madeFor": "Kimler için",
+        "madeForValue": "Kendi sunucularını işleten ekipler",
+        "since": "Rediacc çalışmalarının başlangıcı",
+        "registered": "Tescil tarihi",
+        "contact": "İletişim",
+        "legal": "Tüm yasal bilgiler"
       }
     },
     "contact": {
-      "info": {
-        "description": "Doğrudan mühendislik ekibine erişim. 48 saat içinde yanıt veririz.",
-        "methods": {
-          "general": {
-            "title": "Sorunuz mu var?"
-          },
-          "technicalSupport": {
-            "description": "Destek ekibinizle doğrudan iletişime geçin.",
-            "title": "Mevcut Müşteriler"
-          }
-        },
-        "title": "Neler Alırsınız"
-      },
       "meta": {
         "description": "Rediacc ekibine felaket kurtarma, iş ortaklığı veya teknik konularında ulaşın. 48 saat içinde yanıt alırsınız.",
         "keywords": "Rediacc iletişim, felaket kurtarma platformu, doğrulanmış yedeklemeler",
         "title": "Rediacc ile İletişime Geçin | Ekimizle Konuş"
+      },
+      "title": "Bize yazın",
+      "subtitle": "Neye ihtiyacınız olduğunu kendi sözlerinizle anlatın. 48 saat içinde yanıt veririz.",
+      "topics": {
+        "title": "İyi yanıt vermemize yardımcı olanlar",
+        "items": [
+          {
+            "title": "Bir sorunuz var",
+            "body": "Ne işe yaradığı, ne kadar tuttuğu veya sistemlerinize uyup uymadığı: bir iş arkadaşınıza sorar gibi sorun."
+          },
+          {
+            "title": "Bir şey çalışmıyor",
+            "body": "Hesabınızın e-posta adresinden yazın. Ne yaptığınızı ve ne gördüğünüzü anlatın. Bize asla parola veya erişim anahtarı göndermeyin."
+          },
+          {
+            "title": "Bizimle çalışmak istiyorsunuz",
+            "body": "Kurulum uzmanı, tasarım ortağı veya bayi olarak. Kendinizi anlatan üç cümle yeterli."
+          }
+        ]
+      },
+      "direct": {
+        "title": "Formu kullanmadan",
+        "email": "E-posta",
+        "post": "Posta yoluyla"
       }
     },
     "cookiePolicy": {
@@ -980,7 +1016,7 @@
       },
       "finalCta": {
         "buttons": {
-          "startFree": "Ücretsiz hesap oluştur",
+          "startFree": "Ücretsiz hesap oluşturun",
           "talkToSales": "Satışla Konuşun"
         },
         "description": "Rediacc'yı kurun ve ilk yedeklemeni 10 dakika içinde başlatın.",
@@ -2600,7 +2636,7 @@
           "offer": "Teklif alın",
           "request": "Teklif isteyin",
           "buyDirect": "Doğrudan hesabınızdan satın alın",
-          "createAccount": "Ücretsiz hesap oluştur",
+          "createAccount": "Ücretsiz hesap oluşturun",
           "installCli": "CLI'ı kurun",
           "apply": "Başvurun"
         },
@@ -3254,7 +3290,7 @@
       },
       "finalCta": {
         "buttons": {
-          "startFree": "Ücretsiz hesap oluştur",
+          "startFree": "Ücretsiz hesap oluşturun",
           "talkToSales": "Satışla Konuşun"
         },
         "description": "5 dakikada kurun. Başlamak için ücretsiz bir hesap oluşturun; ödeme bilgisi gerekmez.",
@@ -5126,6 +5162,51 @@
       "meta": {
         "title": "Rediacc ile Başlayın | Ücretsiz Hesap veya CLI",
         "description": "İki ücretsiz başlangıç yolu: Dashboard, lisanslar ve yedek depolama için hesap açın ya da hesapsız CLI'ı kurun."
+      },
+      "title": "Ücretsiz başlayın",
+      "subtitle": "İki yol var. İkisi de ücretsizdir ve ödeme bilgisi istemeyiz.",
+      "account": {
+        "title": "Hesapla",
+        "for": "Tarayıcıda çalışmayı seviyorsanız.",
+        "points": [
+          "Konsol ve yapay zekâ asistanı tarayıcınızda",
+          "{{machines}} sunucuda, {{gb}} GB'a kadar uygulamalar",
+          "Tek kişi için",
+          "Yedekler kendi S3 depolama alanınıza gider"
+        ]
+      },
+      "cli": {
+        "title": "Hesapsız",
+        "for": "Komut satırını seviyorsanız.",
+        "points": [
+          "Linux, macOS ve Windows için komut satırı aracımız",
+          "{{gb}} GB'a kadar her uygulama için bir ücretsiz lisans",
+          "Ad ve e-posta adresi gerekmez",
+          "Sonra hesap açabilirsiniz"
+        ]
+      },
+      "hint": "Emin değil misiniz? Hesabı seçin. Komut satırı aracı hesapla da çalışır.",
+      "next": {
+        "title": "İlk adımlarınız",
+        "items": [
+          {
+            "title": "Sunucu ekleyin",
+            "body": "Sahibi olduğunuz ya da kiraladığınız bir Linux sunucusu. Yazılım bizde değil, orada çalışır."
+          },
+          {
+            "title": "Bir kopya oluşturun",
+            "body": "Küçük bir uygulama seçin, kopyalayın ve kopyada bir şey değiştirin. Aslı olduğu gibi kalır."
+          },
+          {
+            "title": "Yedeği geri getirin",
+            "body": "Uygulamayı bir kez yedekleyin ve yeni bir kopya olarak geri getirin. Böylece çalıştığını görürsünüz."
+          }
+        ]
+      },
+      "help": {
+        "title": "Yardıma mı ihtiyacınız var?",
+        "body": "Kılavuzumuz her adımı komutuyla gösterir. Takılırsanız bize yazın.",
+        "guide": "Hızlı başlangıcı okuyun"
       }
     },
     "serviceLevelAgreement": {
@@ -9540,11 +9621,84 @@
       "breadcrumb": "Bizimle çalışın",
       "meta": {
         "title": "Bağımsız iş ortağı olarak bizimle çalışın",
-        "description": "Sistemlerinin güvenli kopyalarına ihtiyaç duyan bir işletme mi tanıyorsunuz? Rediacc ile tanıştırın ya da bizimle satış yapın. Kayıtlı işletmeler içindir."
+        "description": "Rediacc'ı kendi müşterilerinize kurun, bir işletmeyi bizimle tanıştırın ya da bizimle satış yapın. Kayıtlı işletmeler için bağımsız çalışma."
       },
       "hero": {
         "title": "İyi iş, kendi şartlarınızla",
-        "subtitle": "Rediacc'ın işine yarayacağı işletmeler tanıyor musunuz? Onları bizimle tanıştırın ya da bizimle satış yapın. Bağımsız kalırsınız, ne zaman çalışacağınıza siz karar verirsiniz."
+        "subtitle": "Başka işletmelerin sunucularıyla siz ilgileniyorsunuz. Onlara güvenli kopyalar ve denenmiş yedekler sunun. Bağımsızlığınız sizde kalsın.",
+        "cta": "Kurulum uzmanı olun"
+      },
+      "setup": {
+        "title": "Kurulum uzmanlığı: müşteri sizin, emek sizin, fiyat sizin",
+        "lede": "Rediacc'ı müşterilerinize siz kurar, bakımını siz yaparsınız. Emeğinizin karşılığını, sizin belirlediğiniz fiyatla müşteri öder. Lisans müşterinizin adınadır; erişimi size o verir.",
+        "flow": {
+          "you": "Siz",
+          "youNote": "kurulum uzmanı",
+          "customer": "Müşteriniz",
+          "customerNote": "sunucuları işletir",
+          "rediacc": "Rediacc",
+          "rediaccNote": "yazılımı geliştirir",
+          "work": "emeğiniz",
+          "paysYou": "size öder",
+          "software": "yazılım",
+          "paysPlan": "plan ücretini öder",
+          "help": "Rediacc size rehberler ve yanıtlar sunar"
+        },
+        "parts": {
+          "title": "Kim ne yapar",
+          "items": [
+            {
+              "title": "Siz",
+              "body": "Müşteriyi tanırsınız, uygun olanı seçersiniz ve aradığında yanındasınız."
+            },
+            {
+              "title": "Yapay zekâ asistanımız",
+              "body": "Komutları hazırlar ve açıklar. Siz kontrol edip onaylarsınız. Sizin yerinize asla karar vermez."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Ürünü rehberlerimiz ve videolarımızla tanırsınız. Ücretsiz bir hesapla alıştırma yaparsınız, sorularınızı da biz yanıtlarız."
+            }
+          ]
+        },
+        "start": {
+          "title": "Nasıl başlanır",
+          "items": [
+            {
+              "title": "Kendinizi tanıtın",
+              "body": "Üç cümle yeterli: işletmeniz, müşterileriniz, sistemleriniz."
+            },
+            {
+              "title": "İlk görevinizi yapın",
+              "body": "Bir test sunucusuna bir uygulama kurun, kopyasını çıkarın ve bir yedeği geri getirin."
+            },
+            {
+              "title": "Tek müşteriyle başlayın",
+              "body": "Kiminle, ne zaman ve hangi fiyatla olacağına siz karar verirsiniz. İlk kurulumda biz de yardım ederiz."
+            }
+          ]
+        },
+        "know": {
+          "title": "Kurulum uzmanlarının bilmesi gerekenler",
+          "items": [
+            {
+              "title": "Ödemeyi size müşteriniz yapar",
+              "body": "Kurulum işi için biz ödeme yapmayız, fiyatınızdan da pay almayız."
+            },
+            {
+              "title": "Yönlendirme ücreti ayrı bir konudur",
+              "body": "Yönlendirme ortağı olarak da katılabilirsiniz. Müşteri size danışmanlık ya da iş karşılığında ödeme yapıyorsa, yönetiminin ilk siparişten önce yazılı onay vermesi gerekir. Satın alma kararını siz veriyorsanız ya da siparişi siz yürütüyorsanız ücret ödenmez."
+            },
+            {
+              "title": "Kendiniz satmak mı istiyorsunuz?",
+              "body": "40 lisanstan itibaren satabilirsiniz. Bayi olarak bizden alır, kendi adınıza ve kendi fiyatınızla satarsınız. Ayrıntılar iş ortağı sayfamızda."
+            }
+          ]
+        },
+        "final": {
+          "title": "Sunucuları siz bilirsiniz. Yedeklemeyi biz.",
+          "body": "Kendinizi tanıtın. Üç cümle yeter."
+        }
       },
       "facts": {
         "title": "Baştan bilmeniz iyi olur",
@@ -9572,8 +9726,8 @@
         }
       },
       "list": {
-        "title": "Bizimle çalışmanın iki yolu",
-        "lede": "Burada yeni misiniz? Tanıştırmayla başlayın. Basit ve ücretsiz.",
+        "title": "Bizimle çalışmanın diğer yolları",
+        "lede": "Sunucu bakımıyla uğraşmıyor musunuz? Tanıştırmayla başlayın. Kolay ve ücretsiz.",
         "cta": "Devamını okuyun"
       },
       "product": {
@@ -9770,7 +9924,7 @@
             },
             {
               "title": "Bize çalışmalarınızı anlatın",
-              "body": "Deneyiminizle ilgili birkaç soruyu yazılı olarak yanıtlayın. Size bir yapay zekâyla görüşme sunarsak, onun yerine bunu seçebilirsiniz."
+              "body": "Deneyiminizle ilgili birkaç soruyu yazılı olarak yanıtlayın."
             },
             {
               "title": "Kararı bir insan verir",
@@ -9781,24 +9935,6 @@
               "body": "İmzalamadan önce sözleşmeyi ve tüm ücretleri görürsünüz. Bir müşteri ödeme yaptığında ücretinizi kazanırsınız ve bir sonraki ayın sonuna kadar öderiz."
             }
           ],
-          "talk": {
-            "title": "Kısa bir görüşme ya da yazılı yanıt",
-            "lede": "Nasıl çalıştığınızı duymak istiyoruz. Size iki yolu da sunarsak, seçim sizin.",
-            "items": [
-              {
-                "title": "Bir yapay zekâyla konuşun",
-                "body": "Görüşme tarayıcınızda yapılır. Ses en başta yapay zekâ olduğunu söyler. Ses kaydını saklamayız, yalnızca metni belirli bir süre saklarız."
-              },
-              {
-                "title": "Yazılı yanıtlayın",
-                "body": "Aynı soruları alırsınız ve acele etmeden yanıtlayabilirsiniz. Size görüşme sunmazsak yazılı yanıt verirsiniz."
-              },
-              {
-                "title": "Kararı bir insan verir",
-                "body": "Yapay zekâ puan vermez ve seçim yapmaz. Yanıtlarınızı bir insan okur ve karar verir."
-              }
-            ]
-          },
           "who": [
             "En az üç çalışanı olan bir şirketiniz var",
             "İşletmeniz kayıtlı ve vergi numarası var",
@@ -9848,12 +9984,8 @@
               "answer": "İade bizim hatamızdan veya iyi niyetimizden kaynaklanıyorsa ücretiniz sizde kalır. Neden bizden kaynaklanmıyorsa o para için ücret yoktur. O ücreti sonraki ücretlerinizden düşeriz; o zaman hâlâ açık kalan tutarı siz geri ödersiniz."
             },
             {
-              "question": "Bir yapay zekâyla konuşmak zorunda mıyım?",
-              "answer": "Hayır. Aynı soruları her zaman yazılı olarak yanıtlayabilirsiniz."
-            },
-            {
-              "question": "Benim hakkımda yapay zekâ mı karar veriyor?",
-              "answer": "Hayır. Yanıtlarınızı bir insan okur ve karar verir. Yapay zekâ puan vermez."
+              "question": "Hakkımda kim karar veriyor?",
+              "answer": "Bir insan. Ekibimizden biri yanıtlarınızı okur ve karar verir."
             },
             {
               "question": "Başka şirketlerle de çalışabilir miyim?",
@@ -9870,6 +10002,113 @@
             "cta": "Yönlendirme ortağı rolünü inceleyin"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Tasarım ortakları",
+      "meta": {
+        "title": "Tasarım ortakları: Rediacc'ı birlikte şekillendirelim",
+        "description": "Beş şirket seçiyor, her biriyle yakından çalışıyoruz. En fazla 10 lisansta, bizimle kaldığınız sürece Business planı yarı fiyatına."
+      },
+      "hero": {
+        "eyebrow": "Tasarım ortakları",
+        "title": "Rediacc'ı birlikte şekillendirelim",
+        "subtitle": "Beş şirket seçiyor, her biriyle yakından çalışıyoruz. Rediacc'ı gerçek bir sistemde kullanırsınız; sırada ne geliştireceğimizi ihtiyaçlarınız belirler.",
+        "cta": "Sistemlerinizi anlatın"
+      },
+      "time": {
+        "title": "Altı ay boyunca yan yana",
+        "lede": "Beş şirket alıyoruz, fazlasını değil. Böylece herkes gerçek bir insandan gerçek bir yanıt alır.",
+        "start": "Birlikte kuruyoruz",
+        "startNote": "İlk sisteminiz",
+        "talks": "Her ay açık sözlü bir görüşme",
+        "talksNote": "30 dakika, altı kez",
+        "end": "Geriye bakıyoruz",
+        "endNote": "Sırada ne var"
+      },
+      "price": {
+        "title": "Bizimle kaldığınız sürece yarı fiyat",
+        "note": "Tasarım ortaklarına özel: Business planında, en fazla 10 lisans için, ilk günden itibaren."
+      },
+      "deal": {
+        "title": "Size sunduklarımız, sizden beklediklerimiz",
+        "getTitle": "Size sunduklarımız",
+        "get": [
+          "Bizimle kaldığınız sürece, en fazla 10 lisans için yarı fiyatına Business planı",
+          "İlk sisteminiz için sizinle birlikte yaptığımız kurulum",
+          "Rediacc'ı geliştirenlere doğrudan ulaşma imkânı",
+          "İstekleriniz öncelikle ele alınır. Neyi yapıp neyi yapmayacağımızı açıkça söyleriz"
+        ],
+        "askTitle": "Sizden beklediklerimiz",
+        "ask": [
+          "Yalnızca testte değil, gerçek bir sistemde de kullanmanız",
+          "Ayda bir kez bizimle 30 dakika görüşmeniz",
+          "Sadece iyi yanları değil, eksikleri de söylemeniz",
+          "Dilerseniz hikâyenizi anlatmamıza izin vermeniz. Önce siz okursunuz"
+        ]
+      },
+      "fit": {
+        "title": "Kimlere uygun",
+        "items": [
+          {
+            "title": "Kendi sunucularınızı işletiyorsunuz",
+            "body": "Kendi binanızda ya da kiralık; üzerlerinde de aksamaması gereken sistemler var."
+          },
+          {
+            "title": "Güvenli denemelere ya da kopyalara ihtiyacınız var",
+            "body": "Bir güncellemeyi gerçek sisteme uygulamadan önce tam bir kopyada denemek istiyorsunuz."
+          },
+          {
+            "title": "Karar verebiliyorsunuz",
+            "body": "Sizin tarafta onay verebilecek bir kişi ve bizimle çalışabilecek bir kişi var."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Kurallar açık",
+        "items": [
+          {
+            "title": "Net bir fiyat",
+            "body": "İlk günden itibaren, en fazla 10 lisans için güncel liste fiyatımızın yarısı. Ek lisanslar normal fiyattandır. Girişimlere özel indirim gibi başka bir indirimle birleştirilemez."
+          },
+          {
+            "title": "Hikâyeniz sizin tercihiniz",
+            "body": "Hayır derseniz hiçbir avantajınızı kaybetmezsiniz. Yayımlarsak, yarı fiyat ödediğinizi de belirtiriz."
+          },
+          {
+            "title": "Olağan bir sözleşme",
+            "body": "Karar vermeden önce size özel, yazılı bir teklif alırsınız. Business planının tüm haklarına sahip olursunuz ve ödenen her dönemin sonunda iptal edebilirsiniz. Teklif yalnızca şirketiniz içindir; şirket satılırsa sona erer."
+          }
+        ]
+      },
+      "start": {
+        "title": "Nasıl başlanır",
+        "items": [
+          {
+            "title": "Bize yazın",
+            "body": "Neyi işlettiğinizi, sizi en çok neyin kaygılandırdığını ve nasıl bir sonucu iyi sayacağınızı anlatın. Yanıtımız olumsuz olsa da herkese dönüş yapıyoruz."
+          },
+          {
+            "title": "İlk görüşme",
+            "body": "İki taraf için de uygun olup olmadığını görmek üzere 30 dakika."
+          },
+          {
+            "title": "Size özel teklif",
+            "body": "Okur, merak ettiklerinizi sorar, sonra karar verirsiniz."
+          }
+        ]
+      },
+      "person": {
+        "title": "Muhatabınız",
+        "quote": "Sunucularınızla ilgili aklınızı kurcalayan ne? Bize yazın, yanıtsız kalmazsınız.",
+        "role": "Rediacc'ın kurucusu",
+        "photo": "{{name}} portresi",
+        "link": "LinkedIn profili"
+      },
+      "band": {
+        "title": "Rediacc'ı birlikte şekillendirelim",
+        "body": "Tasarım ortağı olarak beş şirket seçiyoruz. Business planını yarı fiyatına alıyor ve bize doğrudan ulaşıyorlar.",
+        "cta": "Neler sunduğumuza bakın"
       }
     },
     "businessGuide": {
@@ -10008,6 +10247,7 @@
       },
       "breadcrumb": "Ülkeler",
       "title": "Rediacc hangi ülkelerde sunuluyor",
+      "subtitle": "Ülkenizde bugün neyin mümkün olduğunu, neyin neden mümkün olmadığını görün.",
       "choice": {
         "label": "Ülkem",
         "placeholder": "Lütfen seçin",
@@ -10019,6 +10259,12 @@
         "companies": "Şirketler için ücretli planlar",
         "privatePeople": "Bireyler için ücretli planlar",
         "partners": "Ortak olarak bizimle çalışma"
+      },
+      "about": {
+        "free": "Rediacc'ı denemek ve küçük uygulamalar için. Ödeme bilgisi gerekmez.",
+        "companies": "Şirketler, kamu kurumları ve diğer kuruluşlar için.",
+        "privatePeople": "Kendi adına sipariş veren kişiler için.",
+        "partners": "Bize müşteri getirirsiniz; müşteri ödeme yaptığında ücret alırsınız."
       },
       "short": {
         "free": "Ücretsiz",
@@ -10092,6 +10338,10 @@
         "title": "Tüm ülkeler",
         "hint": "Sayılar, bugün kaç ülkede mümkün olduğunu gösterir; talep üzerine veya teklifle olanlar da dahildir.",
         "count": "{{count}} / {{total}}"
+      },
+      "help": {
+        "title": "Ülkenizde eksik olan bir şey mi var?",
+        "body": "Neye ihtiyacınız olduğunu yazın. Sıradaki adıma karar vermemize yardımcı olur; size yanıt veririz."
       },
       "regions": {
         "eu": "Avrupa Birliği",

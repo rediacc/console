@@ -126,7 +126,8 @@
     "noMatch": "Niciun rezultat",
     "stored": "Păstrăm alegerea pe acest dispozitiv.",
     "loading": "Se încarcă",
-    "failed": "Meniul nu s-a încărcat. Verificați conexiunea și încercați din nou sau alegeți o limbă aici."
+    "failed": "Meniul nu s-a încărcat. Verificați conexiunea și încercați din nou sau alegeți o limbă aici.",
+    "continueIn": "Continuare în: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Despre noi",
-      "company": "Companie",
       "contact": "Contact",
       "workWithUs": "Lucrați cu noi",
       "availability": "Țări disponibile"
@@ -374,74 +374,110 @@
         "description": "Contactați echipa Rediacc pentru recuperare după dezastru, parteneriate sau întrebări tehnice. Răspundem în cel mult 48 de ore.",
         "keywords": "contact Rediacc, platformă de recuperare după dezastru, backupuri verificate"
       },
-      "info": {
-        "title": "Ce primiți",
-        "description": "Legătură directă cu echipa de ingineri. Răspundem în 48 de ore.",
-        "methods": {
-          "general": {
-            "title": "Aveți întrebări?"
+      "title": "Scrieți-ne",
+      "subtitle": "Spuneți-ne de ce aveți nevoie, cu propriile cuvinte. Răspundem în cel mult 48 de ore.",
+      "topics": {
+        "title": "Ce ne ajută să răspundem bine",
+        "items": [
+          {
+            "title": "Aveți o întrebare",
+            "body": "Ce face, cât costă sau dacă se potrivește cu sistemele dumneavoastră: întrebați cum ați întreba un coleg."
           },
-          "technicalSupport": {
-            "title": "Clienți existenți",
-            "description": "Contactați direct echipa de asistență."
+          {
+            "title": "Ceva nu funcționează",
+            "body": "Scrieți de pe adresa de e-mail a contului dumneavoastră. Spuneți ce ați făcut și ce ați văzut. Nu ne trimiteți niciodată o parolă sau o cheie de acces."
+          },
+          {
+            "title": "Doriți să lucrați cu noi",
+            "body": "Ca specialist în instalare, partener de dezvoltare sau revânzător. Sunt de ajuns trei fraze despre dumneavoastră."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Fără formular",
+        "email": "E-mail",
+        "post": "Prin poștă"
       }
     },
     "company": {
       "meta": {
-        "title": "Companie | Rediacc - Backupuri care rezistă la ransomware",
-        "description": "Rediacc creează software găzduit propriu, de backup și recuperare după dezastru, cu care clonați producția, testați în siguranță și recuperați din backup.",
+        "title": "Companie | Rediacc: copii și backupuri pe serverele proprii",
+        "description": "Rediacc creează software care copiază, face backup și restaurează aplicații întregi cu datele lor, pe serverele dumneavoastră. Vedeți ce facem și cum lucrăm.",
         "keywords": "compania Rediacc, backup găzduit propriu, software de recuperare după dezastru, fiabilitatea infrastructurii"
       },
       "hero": {
-        "title": "Software de backup și recuperare aflat sub controlul dumneavoastră",
-        "subtitle": "Rediacc este creat pentru echipele care rulează sisteme de producție și nu își permit să le piardă."
+        "title": "Sisteme pe care le puteți modifica în siguranță",
+        "subtitle": "Rediacc creează software pentru echipe ale căror sisteme nu trebuie să cedeze. Rulează pe serverele dumneavoastră, iar controlul rămâne la dumneavoastră."
       },
       "overview": {
         "title": "Ce facem",
-        "description": "Rediacc este un software găzduit propriu, pentru backup, clonare și recuperare după dezastru. Rulează pe serverele dumneavoastră, copiază sisteme de producție întregi în câteva secunde și restaurează aplicațiile cu datele lor din backup."
-      },
-      "mission": {
-        "title": "Misiunea noastră: să facem dezastrele imposibile",
-        "description": "La fiecare 47 de zile, un AI șterge o bază de date de producție. În fiecare an, 1,71% din discuri se defectează. 75% din atacurile ransomware vizează backupurile.",
-        "belief": "Planul Free face tot ce fac planurile plătite. Aceeași clonare btrfs. Aceeași criptare LUKS. Aceleași backupuri blocate, scrise o singură dată. Doar limitele sunt mai mici. Fără funcții blocate. Fără capcane."
-      },
-      "values": {
-        "title": "Valorile noastre",
         "items": {
-          "simplicity": {
-            "title": "Simplitatea înainte de toate",
-            "description": "O singură comandă copiază 241 GB de date live. Aceasta este toată complexitatea."
+          "copy": {
+            "title": "Copiere",
+            "body": "O singură comandă copiază în câteva secunde o aplicație întreagă aflată în funcțiune, cu datele ei. Testați pe copie, iar sistemul real merge mai departe."
           },
-          "security": {
-            "title": "Securitate din proiectare",
-            "description": "Criptare LUKS pe disc. TLS în rețea. Un motor Docker separat pentru fiecare aplicație. Fiecare strat este securizat."
+          "backUp": {
+            "title": "Backup",
+            "body": "Backupurile pleacă de pe server criptate cu cheia dumneavoastră. După primul, se transferă doar ce s-a schimbat."
           },
-          "success": {
-            "title": "Succesul clienților",
-            "description": "Ne măsurăm după timpul dumneavoastră de recuperare, nu după numărul de funcții."
-          },
-          "innovation": {
-            "title": "Inovație continuă",
-            "description": "Livrăm săptămânal. Fiecare versiune rezolvă o problemă reală de implementare raportată de utilizatori."
-          },
-          "global": {
-            "title": "Gândire globală",
-            "description": "Multe limbi. Datele de utilizare rămân în UE. O companie din UE, cu GDPR integrat."
-          },
-          "transparency": {
-            "title": "Transparență",
-            "description": "Comunicare deschisă, prețuri corecte și documentație clară. Fără costuri ascunse, fără surprize, fără litere mici."
+          "bringBack": {
+            "title": "Restaurare",
+            "body": "Un backup este restaurat ca o copie nouă, cu containere, date și setări. O verificați înainte de a o folosi."
           }
         }
       },
+      "mission": {
+        "title": "Nicio echipă să nu se teamă de următoarea actualizare",
+        "description": "Copiați înainte de a modifica. Faceți backup înainte de a avea nevoie. Testați înainte de a avea încredere."
+      },
+      "values": {
+        "title": "Cum lucrăm",
+        "items": {
+          "simplicity": {
+            "title": "Cuvinte simple, pași simpli",
+            "description": "O comandă sau o întrebare în cuvinte obișnuite, adresată asistentului nostru AI. Paginile de ajutor spun același lucru în multe limbi."
+          },
+          "security": {
+            "title": "Securitate de la început",
+            "description": "Fiecare aplicație are propriul disc criptat și propriul motor Docker. Backupurile pleacă de pe server criptate."
+          },
+          "success": {
+            "title": "Dumneavoastră hotărâți",
+            "description": "Asistentul nostru AI pregătește comenzile și le explică. Le verificați și spuneți da."
+          },
+          "innovation": {
+            "title": "Construit împreună cu dumneavoastră",
+            "description": "Întrebăm firmele ce le îngrijorează și asta dezvoltăm în continuare. Cinci dintre ele devin partenerii noștri de dezvoltare.",
+            "link": "Deveniți partener de dezvoltare"
+          },
+          "global": {
+            "title": "Acasă în UE",
+            "description": "Suntem o companie din UE. Datele de utilizare sunt stocate în UE și sunt trimise numai cu acordul dumneavoastră."
+          },
+          "transparency": {
+            "title": "Transparență în prețuri și limite",
+            "description": "Prețurile sunt pe site. Vă spunem și ce nu poate face software-ul."
+          }
+        }
+      },
+      "facts": {
+        "title": "Date despre companie",
+        "founder": "Fondator",
+        "business": "Ce realizăm",
+        "businessValue": "Software pentru copierea, backupul și restaurarea aplicațiilor de server",
+        "madeFor": "Pentru cine",
+        "madeForValue": "Echipe care își administrează propriile servere",
+        "since": "Lucrăm la Rediacc din",
+        "registered": "Înregistrată din",
+        "contact": "Contact",
+        "legal": "Informații juridice complete"
+      },
       "cta": {
-        "title": "Încercați gratuit",
-        "subtitle": "Creați un cont gratuit și instalați CLI.",
+        "title": "Încercați pe propriul server",
+        "subtitle": "Planul Free copiază, criptează și face backup la fel ca planurile plătite, doar cu limite mai mici. Spațiul de stocare pentru backupuri este al dumneavoastră.",
         "buttons": {
-          "contact": "Luați legătura cu noi",
-          "learnMore": "Vedeți cum funcționează"
+          "start": "Începeți gratuit",
+          "contact": "Scrieți-ne"
         }
       }
     },
@@ -9537,17 +9573,135 @@
       "meta": {
         "title": "Începeți cu Rediacc | Cont gratuit sau CLI",
         "description": "Două moduri gratuite de a începe: creați un cont pentru tabloul de bord, licențe și spații de backup sau instalați CLI fără cont."
+      },
+      "title": "Începeți gratuit",
+      "subtitle": "Există două moduri. Ambele sunt gratuite și nu cerem date de plată.",
+      "account": {
+        "title": "Cu cont",
+        "for": "Vă place să lucrați în browser.",
+        "points": [
+          "Consolă și asistent AI în browserul dumneavoastră",
+          "Aplicații de cel mult {{gb}} GB, pe {{machines}} servere",
+          "Pentru o singură persoană",
+          "Backupurile ajung în propriul dumneavoastră spațiu de stocare S3"
+        ]
+      },
+      "cli": {
+        "title": "Fără cont",
+        "for": "Vă place linia de comandă.",
+        "points": [
+          "Instrumentul nostru în linie de comandă pentru Linux, macOS și Windows",
+          "O licență gratuită pentru fiecare aplicație de cel mult {{gb}} GB",
+          "Nu sunt necesare nici numele, nici adresa de e-mail",
+          "Puteți crea un cont mai târziu"
+        ]
+      },
+      "hint": "Aveți îndoieli? Alegeți contul. Instrumentul în linie de comandă funcționează și cu el.",
+      "next": {
+        "title": "Primii dumneavoastră pași",
+        "items": [
+          {
+            "title": "Adăugați un server",
+            "body": "Un server Linux propriu sau închiriat. Software-ul rulează acolo, nu la noi."
+          },
+          {
+            "title": "Faceți o copie",
+            "body": "Luați o aplicație mică, copiați-o și modificați ceva. Originalul rămâne așa cum este."
+          },
+          {
+            "title": "Restaurați un backup",
+            "body": "Faceți o dată un backup al aplicației și restaurați-l ca o copie nouă. Astfel știți că funcționează."
+          }
+        ]
+      },
+      "help": {
+        "title": "Aveți nevoie de ajutor?",
+        "body": "Ghidul nostru arată fiecare pas cu comanda lui. Dacă vă blocați, scrieți-ne.",
+        "guide": "Citiți ghidul de pornire rapidă"
       }
     },
     "workWithUs": {
       "breadcrumb": "Colaborați cu noi",
       "meta": {
         "title": "Colaborați cu noi ca partener independent",
-        "description": "Cunoașteți o firmă care are nevoie de copii sigure ale sistemelor sale? Recomandați-i Rediacc sau vindeți cu noi. Muncă independentă pentru firme înregistrate."
+        "description": "Instalați Rediacc pentru clienții dumneavoastră, faceți-ne cunoștință cu o firmă sau vindeți cu noi. Muncă independentă pentru afaceri înregistrate."
       },
       "hero": {
         "title": "Muncă bună, în condițiile dumneavoastră",
-        "subtitle": "Cunoașteți firme cărora le-ar prinde bine Rediacc? Faceți-ne cunoștință sau vindeți cu noi. Rămâneți independent și hotărâți când lucrați."
+        "subtitle": "Aveți în grijă serverele altor firme? Oferiți-le copii sigure și backupuri testate. Rămâneți independent.",
+        "cta": "Deveniți specialist în instalare"
+      },
+      "setup": {
+        "title": "Specialist în instalare: clientul, munca și prețul sunt ale dumneavoastră",
+        "lede": "Instalați Rediacc pentru clienții dumneavoastră și vă ocupați de el. Ei vă plătesc munca, la prețul stabilit de dumneavoastră. Licența este pe numele clientului, care vă dă acces.",
+        "flow": {
+          "you": "Dumneavoastră",
+          "youNote": "specialist în instalare",
+          "customer": "Clientul",
+          "customerNote": "are serverele",
+          "rediacc": "Rediacc",
+          "rediaccNote": "creează software-ul",
+          "work": "munca dumneavoastră",
+          "paysYou": "vă plătește",
+          "software": "software-ul",
+          "paysPlan": "plătește un plan",
+          "help": "Rediacc vă oferă ghiduri și răspunsuri"
+        },
+        "parts": {
+          "title": "Cine ce face",
+          "items": [
+            {
+              "title": "Dumneavoastră",
+              "body": "Cunoașteți clientul, alegeți ce i se potrivește și sunteți acolo când sună."
+            },
+            {
+              "title": "Asistentul nostru AI",
+              "body": "Pregătește comenzile și le explică. Dumneavoastră le verificați și spuneți da. Nu hotărăște niciodată în locul dumneavoastră."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Ghidurile și videoclipurile noastre vă arată produsul. Exersați cu un cont gratuit, iar noi vă răspundem la întrebări."
+            }
+          ]
+        },
+        "start": {
+          "title": "Cum începe",
+          "items": [
+            {
+              "title": "Spuneți-ne cine sunteți",
+              "body": "Trei propoziții ajung: afacerea, clienții, sistemele."
+            },
+            {
+              "title": "O primă sarcină",
+              "body": "Puneți o aplicație pe un server de test, faceți o copie a ei și restaurați un backup."
+            },
+            {
+              "title": "Începeți cu un client",
+              "body": "Hotărâți cine, când și la ce preț. Vă ajutăm la prima instalare."
+            }
+          ]
+        },
+        "know": {
+          "title": "Ce trebuie să știe un specialist în instalare",
+          "items": [
+            {
+              "title": "Clientul vă plătește pe dumneavoastră",
+              "body": "Nu plătim munca de instalare și nu luăm nicio parte din prețul dumneavoastră."
+            },
+            {
+              "title": "Comisionul de recomandare este separat",
+              "body": "Puteți intra și ca partener de recomandare. Dacă clientul vă plătește pentru consultanță sau muncă, conducerea lui trebuie să își dea acordul în scris înainte de prima comandă. Nu există comision dacă dumneavoastră decideți asupra achiziției sau vă ocupați de comandă."
+            },
+            {
+              "title": "Vreți să vindeți chiar dumneavoastră?",
+              "body": "Se poate de la 40 de licențe. Ca revânzător, cumpărați de la noi și vindeți în nume propriu, la prețul dumneavoastră. Pagina noastră pentru parteneri arată cum."
+            }
+          ]
+        },
+        "final": {
+          "title": "Dumneavoastră cunoașteți serverele. Noi cunoaștem backupurile.",
+          "body": "Spuneți-ne cine sunteți. Trei propoziții ajung."
+        }
       },
       "facts": {
         "title": "Bine de știut de la început",
@@ -9575,8 +9729,8 @@
         }
       },
       "list": {
-        "title": "Două moduri de a colabora cu noi",
-        "lede": "Sunteți nou aici? Începeți cu recomandările. Este simplu și gratuit.",
+        "title": "Alte moduri de a colabora cu noi",
+        "lede": "Nu vă ocupați de servere? Începeți cu recomandările. Este simplu și gratuit.",
         "cta": "Citiți mai mult"
       },
       "product": {
@@ -9773,7 +9927,7 @@
             },
             {
               "title": "Povestiți-ne despre munca dumneavoastră",
-              "body": "Răspundeți în scris la câteva întrebări despre experiența dumneavoastră. Dacă vă oferim discuția cu un AI, o puteți alege în locul răspunsurilor scrise."
+              "body": "Răspundeți în scris la câteva întrebări despre experiența dumneavoastră."
             },
             {
               "title": "Decide un om",
@@ -9784,24 +9938,6 @@
               "body": "Vedeți contractul și toate comisioanele înainte de a semna. Când un client plătește, câștigați comisionul, iar noi îl plătim până la sfârșitul lunii următoare."
             }
           ],
-          "talk": {
-            "title": "O discuție scurtă sau în scris",
-            "lede": "Vrem să aflăm cum lucrați. Dacă vă oferim ambele variante, alegeți dumneavoastră.",
-            "items": [
-              {
-                "title": "Discuție cu un AI",
-                "body": "Discuția are loc în browser. Vocea vă spune de la început că este un AI. Nu păstrăm sunetul, doar textul, pentru o perioadă stabilită."
-              },
-              {
-                "title": "Răspuns în scris",
-                "body": "Primiți aceleași întrebări și vă puteți lua timpul necesar. Dacă nu vă oferim discuția, răspundeți în scris."
-              },
-              {
-                "title": "Decide un om",
-                "body": "AI-ul nu dă niciun punctaj și nu alege nimic. Un om citește răspunsurile și decide."
-              }
-            ]
-          },
           "who": [
             "Aveți o societate cu cel puțin trei angajați",
             "Activitatea dumneavoastră este înregistrată și are un cod fiscal",
@@ -9851,12 +9987,8 @@
               "answer": "Dacă rambursarea se datorează unei greșeli a noastre sau unui gest de bunăvoință din partea noastră, păstrați comisionul. Dacă motivul nu ține de noi, nu există comision pentru acei bani. Scădem acel comision din comisioanele ulterioare, iar ce rămâne atunci neacoperit îl returnați."
             },
             {
-              "question": "Trebuie să vorbesc cu un AI?",
-              "answer": "Nu. Puteți răspunde oricând la aceleași întrebări în scris."
-            },
-            {
-              "question": "Decide AI-ul în privința mea?",
-              "answer": "Nu. Un om citește răspunsurile și decide. AI-ul nu dă niciun punctaj."
+              "question": "Cine decide în privința mea?",
+              "answer": "Un om. Cineva din echipa noastră citește răspunsurile dumneavoastră și decide."
             },
             {
               "question": "Pot lucra și pentru alte societăți?",
@@ -9873,6 +10005,113 @@
             "cta": "Vedeți rolul de recomandare"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Parteneri de dezvoltare",
+      "meta": {
+        "title": "Parteneri de dezvoltare: modelați Rediacc alături de noi",
+        "description": "Alegem cinci firme și lucrăm îndeaproape cu fiecare. Planul Business la jumătate de preț cât timp rămâneți client, pentru cel mult 10 licențe."
+      },
+      "hero": {
+        "eyebrow": "Parteneri de dezvoltare",
+        "title": "Modelați Rediacc alături de noi",
+        "subtitle": "Alegem cinci firme și lucrăm îndeaproape cu fiecare. Folosiți Rediacc pe un sistem real, iar nevoile dumneavoastră dau direcția pentru ce construim în continuare.",
+        "cta": "Povestiți-ne despre sisteme"
+      },
+      "time": {
+        "title": "Șase luni, umăr la umăr",
+        "lede": "Primim cinci firme, nu mai multe. Astfel, fiecare primește un răspuns atent, de la un om.",
+        "start": "Instalăm împreună",
+        "startNote": "Primul sistem",
+        "talks": "O discuție sinceră pe lună",
+        "talksNote": "30 de minute, de șase ori",
+        "end": "Facem bilanțul",
+        "endNote": "Ce urmează"
+      },
+      "price": {
+        "title": "La jumătate de preț, atât timp cât rămâneți client",
+        "note": "La planul Business, pentru cel mult 10 licențe, din prima zi."
+      },
+      "deal": {
+        "title": "Ce primiți și ce vă rugăm să faceți",
+        "getTitle": "Primiți",
+        "get": [
+          "Planul Business la jumătate de preț cât timp rămâneți client, pentru cel mult 10 licențe",
+          "Instalarea primului sistem, făcută împreună cu dumneavoastră",
+          "O legătură directă cu oamenii care construiesc Rediacc",
+          "Dorințele dumneavoastră sunt analizate primele. Vă spunem deschis ce vom construi și ce nu"
+        ],
+        "askTitle": "Vă rugăm",
+        "ask": [
+          "Să îl folosiți pe un sistem real, nu doar pe unul de test",
+          "Să discutați cu noi 30 de minute, o dată pe lună",
+          "Să ne spuneți și ce nu merge, nu doar ce merge bine",
+          "Dacă doriți, să ne lăsați să povestim experiența dumneavoastră. O citiți înainte"
+        ]
+      },
+      "fit": {
+        "title": "Cui i se potrivește",
+        "items": [
+          {
+            "title": "Aveți servere proprii",
+            "body": "La sediul dumneavoastră sau închiriate, cu sisteme care nu trebuie să cedeze."
+          },
+          {
+            "title": "Aveți nevoie de teste sigure sau de copii ale sistemelor",
+            "body": "Vreți să încercați o actualizare pe o copie completă înainte să ajungă la sistemul real."
+          },
+          {
+            "title": "Puteți lua decizia",
+            "body": "În echipa dumneavoastră, o persoană poate spune da și una poate lucra cu noi."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Reguli clare",
+        "items": [
+          {
+            "title": "Un preț clar",
+            "body": "Jumătate din prețul nostru de listă actual, pentru cel mult 10 licențe, din prima zi. Licențele în plus au prețul normal. Nu se cumulează cu o altă reducere, cum este cea pentru startupuri."
+          },
+          {
+            "title": "Povestea o publicăm doar dacă vreți",
+            "body": "Păstrați toate avantajele și dacă spuneți nu. Dacă o publicăm, menționăm că plătiți jumătate."
+          },
+          {
+            "title": "Un contract obișnuit",
+            "body": "Înainte de a hotărî, primiți o propunere personală în scris. Aveți toate drepturile planului Business și puteți renunța la sfârșitul fiecărei perioade plătite. Propunerea este doar pentru firma dumneavoastră și încetează dacă firma este vândută."
+          }
+        ]
+      },
+      "start": {
+        "title": "Cum începeți",
+        "items": [
+          {
+            "title": "Scrieți-ne",
+            "body": "Spuneți-ne ce sisteme aveți în funcțiune, ce vă îngrijorează cel mai mult și ce ar însemna un rezultat bun. Răspundem tuturor, și când răspunsul este nu."
+          },
+          {
+            "title": "O primă discuție",
+            "body": "30 de minute, ca să vedem dacă o colaborare se potrivește ambelor părți."
+          },
+          {
+            "title": "Propunerea dumneavoastră personală",
+            "body": "O citiți, întrebați ce doriți și apoi hotărâți."
+          }
+        ]
+      },
+      "person": {
+        "title": "Contactul dumneavoastră",
+        "quote": "Ce vă îngrijorează la serverele dumneavoastră? Scrieți-ne și veți primi un răspuns.",
+        "role": "Fondator Rediacc",
+        "photo": "Portret: {{name}}",
+        "link": "Profil pe LinkedIn"
+      },
+      "band": {
+        "title": "Modelați Rediacc alături de noi",
+        "body": "Alegem cinci firme ca parteneri de dezvoltare. Ele primesc planul Business la jumătate de preț și o legătură directă cu noi.",
+        "cta": "Vedeți ce oferim"
       }
     },
     "businessGuide": {
@@ -10011,6 +10250,7 @@
       },
       "breadcrumb": "Disponibilitate",
       "title": "Unde este disponibil Rediacc",
+      "subtitle": "Vedeți ce este posibil astăzi în țara dumneavoastră și de ce ceva nu este.",
       "choice": {
         "label": "Țara mea este",
         "placeholder": "Alegeți",
@@ -10022,6 +10262,12 @@
         "companies": "Planuri plătite pentru firme",
         "privatePeople": "Planuri plătite pentru persoane fizice",
         "partners": "Colaborați cu noi ca partener"
+      },
+      "about": {
+        "free": "Pentru a încerca Rediacc și pentru aplicații mici. Fără date de plată.",
+        "companies": "Pentru firme, instituții publice și alte organizații.",
+        "privatePeople": "Pentru persoane care comandă în nume propriu.",
+        "partners": "Ne aduceți clienți și primiți un comision când aceștia plătesc."
       },
       "short": {
         "free": "Plan gratuit",
@@ -10095,6 +10341,10 @@
         "title": "Toate țările",
         "hint": "Cifrele arată în câte țări este posibil astăzi, inclusiv la cerere sau prin ofertă.",
         "count": "{{count}} din {{total}}"
+      },
+      "help": {
+        "title": "Lipsește ceva în țara dumneavoastră?",
+        "body": "Spuneți-ne de ce aveți nevoie. Ne ajută să decidem pașii următori, iar dumneavoastră primiți un răspuns."
       },
       "regions": {
         "eu": "Uniunea Europeană",

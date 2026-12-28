@@ -12,6 +12,7 @@ import { languageHref, placeName } from './names';
 import {
   currencyOptions,
   languageOptions,
+  languagesToOffer,
   PLACE_COUNT,
   placeOptions,
   placeToStore,
@@ -42,10 +43,21 @@ export const PlaceFields: React.FC<PlaceFieldsProps> = ({
     noMatch: t('placeMenu.noMatch'),
   };
   const currencies = currencyOptions(lang, currency.open);
+  const offers = languagesToOffer(place.id, lang);
   const paid = currencies.find(({ value }) => value === currency.currency);
 
   return (
     <div className="place-fields">
+      <PlaceField
+        {...shared}
+        name="language"
+        label={t('placeMenu.language')}
+        options={() => languageOptions(lang, place.id)}
+        count={SUPPORTED_LANGUAGES.length}
+        value={lang}
+        shown={getLanguageName(lang)}
+        onChoose={(value) => onLanguage(value as Language)}
+      />
       <PlaceField
         {...shared}
         name="location"
@@ -57,16 +69,23 @@ export const PlaceFields: React.FC<PlaceFieldsProps> = ({
         note={place.source === 'guess' ? t('pages.availability.choice.guessed') : undefined}
         onChoose={onPlace}
       />
-      <PlaceField
-        {...shared}
-        name="language"
-        label={t('placeMenu.language')}
-        options={() => languageOptions(lang)}
-        count={SUPPORTED_LANGUAGES.length}
-        value={lang}
-        shown={getLanguageName(lang)}
-        onChoose={(value) => onLanguage(value as Language)}
-      />
+      {offers.length > 0 && (
+        <div className="place-offers">
+          {offers.map((language) => (
+            <button
+              key={language}
+              type="button"
+              className="btn btn--secondary btn--sm"
+              data-track="cta_click"
+              data-track-label="place-offer"
+              data-track-dest={language}
+              onClick={() => onLanguage(language)}
+            >
+              {t('placeMenu.continueIn', { language: getLanguageName(language) })}
+            </button>
+          ))}
+        </div>
+      )}
       {currencies.length > 1 && (
         <PlaceField
           {...shared}

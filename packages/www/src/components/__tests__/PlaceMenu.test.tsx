@@ -9,6 +9,7 @@ import { languageHref, placeName } from '../place-menu/names';
 import {
   keyAction,
   languageOptions,
+  languagesToOffer,
   matchOptions,
   placeOptions,
   placeToStore,
@@ -168,6 +169,43 @@ describe('the search', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids.length).toBeGreaterThan(230);
     expect(ids).toContain('DE');
+  });
+});
+
+describe('a location and the languages', () => {
+  it('puts the languages of the place first, then the one of the page, and loses none', () => {
+    const order = languageOptions('en', 'BE').map(({ value }) => value);
+    expect(order.slice(0, 4)).toEqual(['nl', 'fr', 'de', 'en']);
+    expect(order).toHaveLength(SUPPORTED_LANGUAGES.length);
+    expect(new Set(order)).toEqual(new Set(SUPPORTED_LANGUAGES));
+    expect(languageOptions('en', null).map(({ value }) => value)).toEqual([...SUPPORTED_LANGUAGES]);
+  });
+
+  it('offers a language of the place only where the page speaks none of them', () => {
+    expect(languagesToOffer('PL', 'en')).toEqual(['pl']);
+    expect(languagesToOffer('PL', 'pl')).toEqual([]);
+    expect(languagesToOffer('BE', 'fr')).toEqual([]);
+    expect(languagesToOffer(null, 'en')).toEqual([]);
+  });
+
+  it('shows the language first, and an offer changes nothing by itself', () => {
+    const onLanguage = vi.fn();
+    const html = renderToStaticMarkup(
+      <PlaceFields
+        lang="en"
+        state={STATE}
+        areaName={() => null}
+        onPlace={() => {}}
+        onCurrency={() => {}}
+        onLanguage={onLanguage}
+      />
+    );
+    expect([...html.matchAll(/data-field="(\w+)"/g)].map(([, name]) => name).slice(0, 2)).toEqual([
+      'language',
+      'location',
+    ]);
+    expect(html).toContain('Continue in Magyar');
+    expect(onLanguage).not.toHaveBeenCalled();
   });
 });
 

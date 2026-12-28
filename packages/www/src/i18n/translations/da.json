@@ -126,7 +126,8 @@
     "noMatch": "Intet fundet",
     "stored": "Vi gemmer dit valg på denne enhed.",
     "loading": "Indlæser",
-    "failed": "Menuen blev ikke indlæst. Tjek din forbindelse, og prøv igen, eller vælg et sprog her."
+    "failed": "Menuen blev ikke indlæst. Tjek din forbindelse, og prøv igen, eller vælg et sprog her.",
+    "continueIn": "Fortsæt på: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Om os",
-      "company": "Virksomheden",
       "contact": "Kontakt",
       "workWithUs": "Arbejd med os",
       "availability": "Tilgængelige lande"
@@ -374,74 +374,110 @@
         "description": "Kontakt Rediaccs team om katastrofegendannelse, partnerskaber eller tekniske spørgsmål. Vi svarer inden for 48 timer.",
         "keywords": "Rediacc kontakt, platform til katastrofegendannelse, verificerede sikkerhedskopier"
       },
-      "info": {
-        "title": "Det får du",
-        "description": "Direkte linje til udviklerteamet. Vi svarer inden for 48 timer.",
-        "methods": {
-          "general": {
-            "title": "Spørgsmål?"
+      "title": "Skriv til os",
+      "subtitle": "Fortæl os med dine egne ord, hvad du har brug for. Vi svarer inden for 48 timer.",
+      "topics": {
+        "title": "Det hjælper os med at give et godt svar",
+        "items": [
+          {
+            "title": "Du har et spørgsmål",
+            "body": "Hvad det kan, hvad det koster, eller om det passer til jeres systemer: Spørg, som du ville spørge en kollega."
           },
-          "technicalSupport": {
-            "title": "Eksisterende kunder",
-            "description": "Kontakt dit supportteam direkte."
+          {
+            "title": "Noget virker ikke",
+            "body": "Skriv fra den e-mailadresse, der hører til din konto. Fortæl, hvad du gjorde, og hvad du så. Send os aldrig en adgangskode eller en adgangsnøgle."
+          },
+          {
+            "title": "Du vil arbejde sammen med os",
+            "body": "Som opsætningsekspert, designpartner eller forhandler. Tre sætninger om dig selv er nok."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Uden formularen",
+        "email": "E-mail",
+        "post": "Med post"
       }
     },
     "company": {
       "meta": {
-        "title": "Firmaet | Rediacc - backup, der overlever ransomware",
-        "description": "Rediacc udvikler selvhostet software til backup og katastrofegendannelse, så du kan klone produktionen, teste sikkert og gendanne fra sikkerhedskopier.",
+        "title": "Firmaet | Rediacc: kopier og backup på jeres egne servere",
+        "description": "Rediacc laver software, der kopierer, sikkerhedskopierer og henter hele apps med data tilbage på jeres egne servere. Læs, hvad vi laver, og hvordan vi arbejder.",
         "keywords": "Rediacc virksomhed, selvhostet sikkerhedskopiering, software til katastrofegendannelse, pålidelig infrastruktur"
       },
       "hero": {
-        "title": "Software til sikkerhedskopiering og gendannelse, som du styrer",
-        "subtitle": "Rediacc er bygget til teams, der driver systemer i produktion og ikke har råd til at miste dem."
+        "title": "Først på en kopi, så i drift",
+        "subtitle": "Rediacc laver software til teams, hvis systemer ikke må gå ned. Den kører på jeres egne servere, og det er jer, der styrer."
       },
       "overview": {
         "title": "Det gør vi",
-        "description": "Rediacc er selvhostet software til sikkerhedskopiering, kloning og katastrofegendannelse. Den kører på dine egne servere, kopierer hele produktionssystemer på sekunder og gendanner applikationer med deres data fra sikkerhedskopier."
-      },
-      "mission": {
-        "title": "Vores mission: gør katastrofer umulige",
-        "description": "Hver 47. dag sletter AI en produktionsdatabase. Hvert år går 1,71 % af alle drev i stykker. 75 % af al ransomware går efter sikkerhedskopierne.",
-        "belief": "Free-planen kan alt det, de betalte planer kan. Samme btrfs-kloning. Samme LUKS-kryptering. Samme låste sikkerhedskopier, der kun kan skrives én gang. Bare mindre grænser. Ingen låste funktioner. Ingen lokketilbud."
-      },
-      "values": {
-        "title": "Vores værdier",
         "items": {
-          "simplicity": {
-            "title": "Enkelhed først",
-            "description": "Én kommando til at kopiere 241 GB data fra et system i drift. Mere kompleksitet er der ikke."
+          "copy": {
+            "title": "Kopiér",
+            "body": "Én kommando kopierer en hel app i drift med alle data på få sekunder. I tester på kopien, mens det rigtige system kører videre."
           },
-          "security": {
-            "title": "Sikkerhed fra bunden",
-            "description": "LUKS-kryptering på disken. TLS over netværket. En separat Docker-motor til hver app. Alle lag er låst ned."
+          "backUp": {
+            "title": "Sikkerhedskopiér",
+            "body": "Sikkerhedskopier forlader jeres server krypteret med jeres nøgle. Efter den første bliver kun ændringerne sendt af sted."
           },
-          "success": {
-            "title": "Kundernes succes",
-            "description": "Vi måler os selv på din gendannelsestid, ikke på antallet af vores funktioner."
-          },
-          "innovation": {
-            "title": "Løbende innovation",
-            "description": "Vi udgiver hver uge. Hver udgivelse løser et reelt udrulningsproblem, som vores brugere har meldt."
-          },
-          "global": {
-            "title": "Globalt udsyn",
-            "description": "Mange sprog. Brugsdata bliver i EU. En virksomhed i EU med GDPR indbygget."
-          },
-          "transparency": {
-            "title": "Gennemsigtighed",
-            "description": "Åben kommunikation, ærlige priser og klar dokumentation. Ingen skjulte gebyrer, ingen overraskelser, intet med småt."
+          "bringBack": {
+            "title": "Hent tilbage",
+            "body": "En sikkerhedskopi kommer tilbage som en ny kopi med containere, data og indstillinger. I tjekker den, før I tager den i brug."
           }
         }
       },
+      "mission": {
+        "title": "Ingen bør have ondt i maven over den næste opdatering",
+        "description": "Tag en kopi, før du ændrer noget. Tag en sikkerhedskopi, før du får brug for den. Og test, før du stoler på den."
+      },
+      "values": {
+        "title": "Sådan arbejder vi",
+        "items": {
+          "simplicity": {
+            "title": "Almindelige ord, enkle trin",
+            "description": "Én kommando, eller ét spørgsmål i almindeligt sprog til vores AI-assistent. Vores hjælpesider forklarer det samme på mange sprog."
+          },
+          "security": {
+            "title": "Sikkerhed fra start",
+            "description": "Hver app har sin egen krypterede disk og sin egen Docker-motor. Jeres sikkerhedskopier er krypteret, når de forlader serveren."
+          },
+          "success": {
+            "title": "Du bestemmer",
+            "description": "Vores AI-assistent gør kommandoerne klar og forklarer dem. Du tjekker dem og siger ja."
+          },
+          "innovation": {
+            "title": "Bygget sammen med jer",
+            "description": "Vi spørger virksomheder, hvad der bekymrer dem, og bygger det som det næste. Fem af dem bliver vores designpartnere.",
+            "link": "Bliv designpartner"
+          },
+          "global": {
+            "title": "Hjemme i EU",
+            "description": "Vi er en virksomhed i EU. Brugsdata gemmes i EU og bliver først sendt, når du har sagt ja."
+          },
+          "transparency": {
+            "title": "Åbne om priser og grænser",
+            "description": "Vores priser står på hjemmesiden. Vi fortæller også, hvad softwaren ikke kan."
+          }
+        }
+      },
+      "facts": {
+        "title": "Fakta om firmaet",
+        "founder": "Stifter",
+        "business": "Det laver vi",
+        "businessValue": "Software, der kopierer, sikkerhedskopierer og henter serverapps tilbage",
+        "madeFor": "Lavet til",
+        "madeForValue": "Teams, der driver deres egne servere",
+        "since": "Arbejdet på Rediacc siden",
+        "registered": "Registreret siden",
+        "contact": "Kontakt",
+        "legal": "Alle juridiske oplysninger"
+      },
       "cta": {
-        "title": "Prøv gratis",
-        "subtitle": "Opret en gratis konto, og installer CLI'en.",
+        "title": "Prøv det på jeres egen server",
+        "subtitle": "Free-planen kopierer, krypterer og sikkerhedskopierer ligesom de betalte planer, bare med mindre grænser. I sørger selv for lagerpladsen til sikkerhedskopierne.",
         "buttons": {
-          "contact": "Kontakt os",
-          "learnMore": "Se, hvordan det virker"
+          "start": "Start gratis",
+          "contact": "Skriv til os"
         }
       }
     },
@@ -9516,17 +9552,135 @@
       "meta": {
         "title": "Kom i gang med Rediacc | Gratis konto eller CLI",
         "description": "To gratis veje ind: opret en konto for at få dashboard, licenser og backuplagre, eller installer CLI uden konto."
+      },
+      "title": "Start gratis",
+      "subtitle": "Der er to veje. Begge er gratis, og vi beder ikke om betalingsoplysninger.",
+      "account": {
+        "title": "Med en konto",
+        "for": "Du arbejder gerne i browseren.",
+        "points": [
+          "Konsol og AI-assistent i din browser",
+          "Apps på højst {{gb}} GB, på {{machines}} servere",
+          "Til én person",
+          "Sikkerhedskopier gemmes i dit eget S3-lager"
+        ]
+      },
+      "cli": {
+        "title": "Uden konto",
+        "for": "Du arbejder gerne på kommandolinjen.",
+        "points": [
+          "Vores kommandolinjeværktøj til Linux, macOS og Windows",
+          "En gratis licens til hver app på højst {{gb}} GB",
+          "Hverken navn eller e-mailadresse er nødvendig",
+          "Du kan oprette en konto senere"
+        ]
+      },
+      "hint": "I tvivl? Vælg kontoen. Kommandolinjeværktøjet virker også med den.",
+      "next": {
+        "title": "Dine første trin",
+        "items": [
+          {
+            "title": "Tilføj en server",
+            "body": "En Linux-server, som du ejer eller lejer. Softwaren kører dér, ikke hos os."
+          },
+          {
+            "title": "Lav en kopi",
+            "body": "Tag en lille app, kopiér den, og ændr noget. Originalen forbliver, som den er."
+          },
+          {
+            "title": "Hent en sikkerhedskopi tilbage",
+            "body": "Tag en sikkerhedskopi af appen én gang, og hent den tilbage som en ny kopi. Så ved du, at det virker."
+          }
+        ]
+      },
+      "help": {
+        "title": "Har du brug for hjælp?",
+        "body": "Vores guide viser hvert trin med den tilhørende kommando. Hvis du går i stå, så skriv til os.",
+        "guide": "Læs startguiden"
       }
     },
     "workWithUs": {
       "breadcrumb": "Arbejd med os",
       "meta": {
         "title": "Arbejd med os som selvstændig partner",
-        "description": "Kender du en virksomhed, der har brug for sikre kopier af sine systemer? Introducér den til Rediacc, eller sælg med os, som selvstændig virksomhed."
+        "description": "Sæt Rediacc op for dine egne kunder, introducér en virksomhed til os, eller sælg sammen med os. Selvstændigt arbejde for registrerede virksomheder."
       },
       "hero": {
         "title": "Godt arbejde på dine egne vilkår",
-        "subtitle": "Kender du virksomheder, der kunne bruge Rediacc? Introducér dem til os, eller sælg sammen med os. Du er selvstændig og bestemmer selv, hvornår du arbejder."
+        "subtitle": "Du passer servere for andre virksomheder. Giv dem sikre kopier og afprøvede sikkerhedskopier. Du er fortsat selvstændig.",
+        "cta": "Bliv opsætningsekspert"
+      },
+      "setup": {
+        "title": "Opsætningsekspert: din kunde, dit arbejde, din pris",
+        "lede": "Du installerer Rediacc hos dine kunder og passer det. De betaler dig for arbejdet, til din pris. Licensen står i kundens navn, og kunden giver dig adgang.",
+        "flow": {
+          "you": "Du",
+          "youNote": "opsætningseksperten",
+          "customer": "Din kunde",
+          "customerNote": "driver serverne",
+          "rediacc": "Rediacc",
+          "rediaccNote": "laver softwaren",
+          "work": "dit arbejde",
+          "paysYou": "betaler dig",
+          "software": "softwaren",
+          "paysPlan": "betaler for en plan",
+          "help": "Rediacc giver dig vejledninger og svar"
+        },
+        "parts": {
+          "title": "Hvem gør hvad",
+          "items": [
+            {
+              "title": "Du",
+              "body": "Du kender kunden, vælger det, der passer, og er der, når kunden ringer."
+            },
+            {
+              "title": "Vores AI-assistent",
+              "body": "Den gør kommandoer klar og forklarer dem. Du tjekker dem og siger ja. Den bestemmer aldrig for dig."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Vores vejledninger og videoer viser dig produktet. Du øver dig med en gratis konto, og vi svarer på dine spørgsmål."
+            }
+          ]
+        },
+        "start": {
+          "title": "Sådan kommer du i gang",
+          "items": [
+            {
+              "title": "Fortæl, hvem du er",
+              "body": "Tre sætninger er nok: din virksomhed, dine kunder, dine systemer."
+            },
+            {
+              "title": "Løs en første opgave",
+              "body": "Læg en app på en testserver, lav en kopi af den, og hent en sikkerhedskopi tilbage."
+            },
+            {
+              "title": "Start med én kunde",
+              "body": "Du bestemmer hvem, hvornår og til hvilken pris. Vi hjælper med den første opsætning."
+            }
+          ]
+        },
+        "know": {
+          "title": "Godt at vide som opsætningsekspert",
+          "items": [
+            {
+              "title": "Din kunde betaler dig",
+              "body": "Vi betaler ikke for opsætningen, og vi tager ikke en del af din pris."
+            },
+            {
+              "title": "Henvisningshonoraret er en sag for sig",
+              "body": "Du kan også være henvisningspartner. Betaler kunden dig for rådgivning eller arbejde, skal kundens ledelse sige skriftligt ja før den første bestilling. Der er intet honorar, hvis det er dig, der træffer beslutningen om købet, eller du står for bestillingen."
+            },
+            {
+              "title": "Vil du selv sælge?",
+              "body": "Det kan du fra 40 licenser. Som forhandler køber du hos os og sælger i eget navn til din egen pris. Vores partnerside viser hvordan."
+            }
+          ]
+        },
+        "final": {
+          "title": "Du kender serverne. Vi kender til sikkerhedskopier.",
+          "body": "Fortæl os, hvem du er. Tre sætninger er nok."
+        }
       },
       "facts": {
         "title": "Godt at vide først",
@@ -9554,8 +9708,8 @@
         }
       },
       "list": {
-        "title": "To måder at arbejde med os på",
-        "lede": "Ny her? Start med introduktioner. Det er enkelt og gratis.",
+        "title": "Andre måder at arbejde med os på",
+        "lede": "Passer du ikke servere? Så start med introduktioner. Det er enkelt og gratis.",
         "cta": "Læs mere"
       },
       "product": {
@@ -9752,7 +9906,7 @@
             },
             {
               "title": "Fortæl os om dit arbejde",
-              "body": "Besvar nogle spørgsmål om din erfaring skriftligt. Tilbyder vi dig samtalen med en AI, kan du vælge den i stedet."
+              "body": "Besvar nogle spørgsmål om din erfaring skriftligt."
             },
             {
               "title": "Et menneske beslutter",
@@ -9763,24 +9917,6 @@
               "body": "Du ser aftalen og alle honorarer, før du skriver under. Når en kunde betaler, optjener du dit honorar, og vi udbetaler det senest ved udgangen af den følgende måned."
             }
           ],
-          "talk": {
-            "title": "En kort samtale eller skriftligt",
-            "lede": "Vi vil høre, hvordan du arbejder. Tilbyder vi dig begge måder, vælger du selv.",
-            "items": [
-              {
-                "title": "Tal med en AI",
-                "body": "Samtalen foregår i din browser. Stemmen fortæller dig fra starten, at den er en AI. Vi gemmer ikke lyden, kun teksten i en fastsat periode."
-              },
-              {
-                "title": "Svar skriftligt",
-                "body": "Du får de samme spørgsmål og kan tage dig god tid. Tilbyder vi dig ikke samtalen, svarer du skriftligt."
-              },
-              {
-                "title": "Et menneske beslutter",
-                "body": "AI'en giver ingen point og træffer intet valg. Et menneske læser dine svar og beslutter."
-              }
-            ]
-          },
           "who": [
             "Du har et selskab med mindst tre ansatte",
             "Din virksomhed er registreret og har et skattenummer",
@@ -9830,12 +9966,8 @@
               "answer": "Skyldes tilbagebetalingen en fejl hos os eller vores imødekommenhed, beholder du dit honorar. Ligger årsagen ikke hos os, er der intet honorar for de penge. Vi trækker det honorar fra dine senere honorarer, og du betaler det tilbage, der så stadig er udestående."
             },
             {
-              "question": "Skal jeg tale med en AI?",
-              "answer": "Nej. Du kan altid besvare de samme spørgsmål skriftligt."
-            },
-            {
-              "question": "Træffer AI'en afgørelsen om mig?",
-              "answer": "Nej. Et menneske læser dine svar og beslutter. AI'en giver ingen point."
+              "question": "Hvem træffer afgørelsen om mig?",
+              "answer": "Et menneske. En fra vores team læser dine svar og beslutter."
             },
             {
               "question": "Kan jeg også arbejde for andre virksomheder?",
@@ -9852,6 +9984,113 @@
             "cta": "Se rollen som henvisningspartner"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Designpartnere",
+      "meta": {
+        "title": "Designpartnere: vær med til at forme Rediacc",
+        "description": "Vi vælger fem virksomheder og arbejder tæt sammen med hver af dem. Business-planen til halv pris, så længe I er kunder, for op til 10 licenser."
+      },
+      "hero": {
+        "eyebrow": "Designpartnere",
+        "title": "Vær med til at forme Rediacc",
+        "subtitle": "Vi vælger fem virksomheder og arbejder tæt sammen med hver af dem. I bruger Rediacc på et rigtigt system, og jeres behov er med til at bestemme, hvad vi bygger som det næste.",
+        "cta": "Fortæl om jeres systemer"
+      },
+      "time": {
+        "title": "Seks måneder side om side",
+        "lede": "Vi tager fem virksomheder ind, ikke flere. Så får alle et ordentligt svar fra et rigtigt menneske.",
+        "start": "Vi sætter det op sammen",
+        "startNote": "Jeres første system",
+        "talks": "En ærlig snak hver måned",
+        "talksNote": "30 minutter, seks gange",
+        "end": "Vi ser tilbage",
+        "endNote": "Og hvad der så sker"
+      },
+      "price": {
+        "title": "Halv pris, så længe I er kunder",
+        "note": "På Business-planen, for op til 10 licenser, fra den første dag."
+      },
+      "deal": {
+        "title": "Det får I, og det beder vi om",
+        "getTitle": "I får",
+        "get": [
+          "Business-planen til halv pris, så længe I er kunder, for op til 10 licenser",
+          "Opsætning af jeres første system, som vi laver sammen med jer",
+          "Direkte kontakt til dem, der bygger Rediacc",
+          "Jeres ønsker ser vi på først. Vi siger åbent, hvad vi vil bygge, og hvad vi ikke vil"
+        ],
+        "askTitle": "Vi beder om",
+        "ask": [
+          "At I bruger det på ét rigtigt system, ikke kun på en test",
+          "At I taler med os i 30 minutter en gang om måneden",
+          "At I også fortæller, hvad der er skidt, ikke kun hvad der er godt",
+          "At vi må fortælle jeres historie, hvis I har lyst. I læser den først"
+        ]
+      },
+      "fit": {
+        "title": "Hvem det passer til",
+        "items": [
+          {
+            "title": "I har jeres egne servere",
+            "body": "I egen bygning eller lejet, med systemer, der ikke må gå ned."
+          },
+          {
+            "title": "I har brug for sikre test eller kopier",
+            "body": "I vil prøve en opdatering på en fuld kopi, før den rammer det rigtige system."
+          },
+          {
+            "title": "I kan træffe en beslutning",
+            "body": "Én hos jer kan sige ja, og én kan arbejde sammen med os."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Åbne spilleregler",
+        "items": [
+          {
+            "title": "En klar pris",
+            "body": "Halvdelen af vores nuværende listepris for op til 10 licenser, fra den første dag. Yderligere licenser koster normal pris. Den kan ikke kombineres med andre rabatter, for eksempel den til startups."
+          },
+          {
+            "title": "I bestemmer over jeres historie",
+            "body": "I beholder alle fordele, selv om I siger nej. Hvis vi offentliggør historien, skriver vi, at I betaler halv pris."
+          },
+          {
+            "title": "En almindelig kontrakt",
+            "body": "I får et personligt tilbud på skrift, før I beslutter jer. I har alle rettigheder i Business-planen og kan opsige ved udgangen af hver betalt periode. Tilbuddet gælder kun jeres virksomhed og bortfalder, hvis virksomheden bliver solgt."
+          }
+        ]
+      },
+      "start": {
+        "title": "Sådan kommer I i gang",
+        "items": [
+          {
+            "title": "Skriv til os",
+            "body": "Fortæl, hvad I har kørende, hvad der bekymrer jer mest, og hvad et godt resultat ville være. Alle får svar, også hvis det er et nej."
+          },
+          {
+            "title": "En første snak",
+            "body": "30 minutter til at se, om det passer for begge parter."
+          },
+          {
+            "title": "Jeres personlige tilbud",
+            "body": "I læser det, spørger om det, I vil, og beslutter jer bagefter."
+          }
+        ]
+      },
+      "person": {
+        "title": "Din kontakt",
+        "quote": "Hvad bekymrer dig ved jeres servere? Skriv til os, så får du svar.",
+        "role": "Stifter af Rediacc",
+        "photo": "Portræt af {{name}}",
+        "link": "Profil på LinkedIn"
+      },
+      "band": {
+        "title": "Vær med til at forme Rediacc",
+        "body": "Vi vælger fem virksomheder som designpartnere. De får Business-planen til halv pris og direkte kontakt til os.",
+        "cta": "Se, hvad vi tilbyder"
       }
     },
     "businessGuide": {
@@ -9990,6 +10229,7 @@
       },
       "breadcrumb": "Tilgængelighed",
       "title": "Hvor Rediacc er tilgængelig",
+      "subtitle": "Se, hvad der er muligt i dit land i dag, og hvorfor noget ikke er det.",
       "choice": {
         "label": "Mit land er",
         "placeholder": "Vælg",
@@ -10001,6 +10241,12 @@
         "companies": "Betalte planer for virksomheder",
         "privatePeople": "Betalte planer for privatpersoner",
         "partners": "Arbejd med os som partner"
+      },
+      "about": {
+        "free": "Til at prøve Rediacc og til små apps. Ingen betalingsoplysninger påkrævet.",
+        "companies": "Til virksomheder, offentlige institutioner og andre organisationer.",
+        "privatePeople": "Til personer, der bestiller til sig selv.",
+        "partners": "Du skaffer os kunder og får et honorar, når de betaler."
       },
       "short": {
         "free": "Gratis plan",
@@ -10074,6 +10320,10 @@
         "title": "Alle lande",
         "hint": "Tallene viser, i hvor mange lande det er muligt i dag, også på forespørgsel eller med tilbud.",
         "count": "{{count}} af {{total}}"
+      },
+      "help": {
+        "title": "Mangler der noget i dit land?",
+        "body": "Fortæl os, hvad du har brug for. Det hjælper os med at beslutte, hvor vi skal hen som det næste, og du får et svar."
       },
       "regions": {
         "eu": "Den Europæiske Union",

@@ -193,7 +193,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Meist",
-      "company": "Ettevõte",
       "contact": "Kontakt",
       "workWithUs": "Tee meiega koostööd",
       "availability": "Saadavus riigiti"
@@ -329,7 +328,8 @@
     "noMatch": "Midagi ei leitud",
     "stored": "Jätame sinu valiku selles seadmes meelde.",
     "loading": "Laadimine",
-    "failed": "Menüü ei laadinud. Kontrolli ühendust ja proovi uuesti või vali keel siit."
+    "failed": "Menüü ei laadinud. Kontrolli ühendust ja proovi uuesti või vali keel siit.",
+    "continueIn": "Jätka keeles: {{language}}"
   },
   "newsletter": {
     "blogCta": {
@@ -534,78 +534,114 @@
     "company": {
       "cta": {
         "buttons": {
-          "contact": "Võta ühendust",
-          "learnMore": "Kuidas see töötab"
+          "start": "Alusta tasuta",
+          "contact": "Kirjuta meile"
         },
-        "subtitle": "Loo tasuta konto ja paigalda CLI.",
-        "title": "Proovi tasuta"
+        "subtitle": "Tasuta pakett kopeerib, krüpteerib ja varundab nagu tasulised paketidki, ainult väiksemate piirangutega. Varukoopiate salvestusruumi hangid ise.",
+        "title": "Proovi oma serveris"
       },
       "hero": {
-        "subtitle": "Rediacc on loodud tiimidele, kes käitavad tootmissüsteeme ja neid kaotada ei saa.",
-        "title": "Sinu käes olev varundus ja taaste"
+        "subtitle": "Rediacc teeb tarkvara meeskondadele, kelle süsteemid peavad töötama. See töötab sinu enda serverites ja otsused jäävad sinu kätte.",
+        "title": "Süsteemid, mida julgeb muuta"
       },
       "meta": {
-        "description": "Rediacc pakub isemajutatud varundust ja avariitaastet: klooni tootmine, testi turvaliselt ja taasta varukoopiatest.",
+        "description": "Rediacci tarkvara kopeerib, varundab ja taastab terveid rakendusi koos andmetega sinu enda serverites. Loe, mida me teeme ja kuidas töötame.",
         "keywords": "Rediacc ettevõte, isemajutatud varundus, katastrofitaaste tarkvara, infrastruktuuri töökindlus",
-        "title": "Ettevõte | Rediacc - Rünnakute eest kaitstud varundused"
+        "title": "Ettevõte | Rediacc: koopiad ja varundus oma serverites"
       },
       "mission": {
-        "belief": "Tasuta pakett teeb kõike sedasama, mida tasulised paketid: sama btrfs kloonimine, sama LUKS krüpteerimine, samad lukustatud ja ühekordse kirjutusega varundused. Lihtsalt väiksemate piirangutega. Lukus funktsioone pole, peibutust ega trikke ka mitte.",
-        "description": "Iga 47 päeva järel kusagil andmebaas rikib. Aastas riknevad 1,71% kettaid. Ransomvara sihib 75% juhtudest varukoopiad.",
-        "title": "Meie missioon: muuta katastroofid võimatuks"
+        "description": "Enne muutmist tee koopia. Varukoopia olgu valmis enne, kui seda vaja läheb. Usalda seda, mida oled katsetanud.",
+        "title": "Ükski meeskond ei peaks järgmist uuendust kartma"
       },
       "overview": {
-        "description": "Rediacc on isemajutatud alus varundamiseks, kloonimiseks ja katastrofitaasteks. Töötab sinu serverites, kopeerib terveid tootmissüsteeme sekunditega ja taastab rakendused koos andmetega varukoopiatest.",
-        "title": "Mida me teeme"
+        "title": "Mida me teeme",
+        "items": {
+          "copy": {
+            "title": "Kopeerimine",
+            "body": "Üks käsk kopeerib sekunditega terve töötava rakenduse koos andmetega. Katsetad koopial ja päris süsteem töötab edasi."
+          },
+          "backUp": {
+            "title": "Varundamine",
+            "body": "Varukoopiad krüpteeritakse sinu võtmega enne, kui need serverist lahkuvad. Pärast esimest liiguvad ainult muudatused."
+          },
+          "bringBack": {
+            "title": "Taastamine",
+            "body": "Varukoopia taastub uue koopiana koos konteinerite, andmete ja seadistustega. Kontrollid selle üle enne kasutamist."
+          }
+        }
       },
       "values": {
         "items": {
           "global": {
-            "description": "Palju keeli. Kasutusandmed jäävad ELi. ELi ettevõte, GDPR sees.",
-            "title": "Globaalne mõtlemine"
+            "description": "Oleme Euroopa Liidu ettevõte. Kasutusandmeid hoitakse EL-is ja saadetakse ainult sinu nõusolekul.",
+            "title": "Meie kodu on EL"
           },
           "innovation": {
-            "description": "Tarnime iganädalaselt. Iga väljalase lahendab konkreetse juurutamise probleemi, mille kasutajad meile teatasid.",
-            "title": "Pidev innovatsioon"
+            "description": "Küsime ettevõtetelt, mis neile muret teeb, ja ehitame järgmisena selle. Viiest saavad meie disainipartnerid.",
+            "link": "Hakka disainipartneriks",
+            "title": "Ehitame koos sinuga"
           },
           "security": {
-            "description": "LUKS krüpteerimine puhkeolekus. TLS võrgus. Eraldi Docker mootor iga rakendusele. Kõik kihid lukustatud.",
-            "title": "Turvalisus disainis"
+            "description": "Igal rakendusel on oma krüpteeritud ketas ja oma Docker-mootor. Varukoopiad lahkuvad serverist krüpteeritult.",
+            "title": "Turvaline algusest peale"
           },
           "simplicity": {
-            "description": "Üks käsk – 241 GB tootmisandmeid kopeerida. Sellest piisab meie terve keerukuse eelarveks.",
-            "title": "Lihtsus esikohal"
+            "description": "Piisab ühest käsust või ühest tavakeelsest küsimusest meie tehisaru abilisele. Meie abilehed räägivad sama paljudes keeltes.",
+            "title": "Lihtsad sõnad, lihtsad sammud"
           },
           "success": {
-            "description": "Mõõdame edu teie taastumisajaga – mitte meie funktsioonide arvuga.",
-            "title": "Kliendi edu"
+            "description": "Meie tehisaru abiline valmistab käsud ette ja selgitab neid. Sina vaatad üle ja ütled jah.",
+            "title": "Sina otsustad"
           },
           "transparency": {
-            "description": "Avatud kommunikatsioon, aus hinnakujundus ja selge dokumentatsioon. Varjatud tasusid pole, üllatusi pole, peenkirja pole.",
-            "title": "Läbipaistvus"
+            "description": "Hinnad on meie veebilehel kirjas. Ütleme ka, mida tarkvara ei suuda.",
+            "title": "Hinnad ja piirid on avalikud"
           }
         },
-        "title": "Meie väärtused"
+        "title": "Kuidas me töötame"
+      },
+      "facts": {
+        "title": "Ettevõtte andmed",
+        "founder": "Asutaja",
+        "business": "Mida teeme",
+        "businessValue": "Tarkvara, mis kopeerib, varundab ja taastab serverirakendusi",
+        "madeFor": "Kellele",
+        "madeForValue": "Meeskondadele, kes haldavad oma servereid",
+        "since": "Rediacci arendame aastast",
+        "registered": "Registreeritud",
+        "contact": "Kontakt",
+        "legal": "Kogu juriidiline teave"
       }
     },
     "contact": {
-      "info": {
-        "description": "Otseühendus inseneerimeeskonnaga. Vastame 48 tunni jooksul.",
-        "methods": {
-          "general": {
-            "title": "Küsimused?"
-          },
-          "technicalSupport": {
-            "description": "Võta otse ühendust oma tugimeeskonnaga.",
-            "title": "Olemasolevad kliendid"
-          }
-        },
-        "title": "Mida sa saad"
-      },
       "meta": {
         "description": "Võta ühendust Rediacc meeskonnaga - katastroofitaaste, partnerlus või tehniline abi. Vastame 48 tunni jooksul.",
         "keywords": "Rediacc kontakt, katastroofitaaste platvorm, kinnitatud varukoopiad",
         "title": "Võta ühendust Rediacc-ga | Räägi meeskonnaga"
+      },
+      "title": "Kirjuta meile",
+      "subtitle": "Räägi oma sõnadega, mida sa vajad. Vastame 48 tunni jooksul.",
+      "topics": {
+        "title": "Mis aitab meil hästi vastata",
+        "items": [
+          {
+            "title": "Sul on küsimus",
+            "body": "Mida see teeb, kui palju maksab või kas see sobib sinu süsteemidega: küsi nii, nagu küsiksid kolleegilt."
+          },
+          {
+            "title": "Midagi ei tööta",
+            "body": "Kirjuta oma konto e-posti aadressilt. Kirjelda, mida tegid ja mida nägid. Ära kunagi saada meile parooli ega pääsuvõtit."
+          },
+          {
+            "title": "Soovid meiega koostööd teha",
+            "body": "Paigaldaja, disainipartneri või edasimüüjana. Piisab kolmest lausest sinu kohta."
+          }
+        ]
+      },
+      "direct": {
+        "title": "Ilma vormita",
+        "email": "E-post",
+        "post": "Postiga"
       }
     },
     "cookiePolicy": {
@@ -5126,6 +5162,51 @@
       "meta": {
         "title": "Alusta Rediacciga | Tasuta konto või CLI",
         "description": "Kaks tasuta viisi alustada: loo konto, et saada Dashboard, litsentsid ja varunduse salvestuskohad, või paigalda CLI ilma kontota."
+      },
+      "title": "Alusta tasuta",
+      "subtitle": "Selleks on kaks viisi. Mõlemad on tasuta ja makseandmeid me ei küsi.",
+      "account": {
+        "title": "Kontoga",
+        "for": "Sulle meeldib töötada brauseris.",
+        "points": [
+          "Konsool ja tehisaru abiline sinu brauseris",
+          "Kuni {{gb}} GB rakendused, {{machines}} serveris",
+          "Ühele inimesele",
+          "Varukoopiad lähevad sinu enda S3 salvestusruumi"
+        ]
+      },
+      "cli": {
+        "title": "Ilma kontota",
+        "for": "Sulle meeldib käsurida.",
+        "points": [
+          "Meie käsureatööriist Linuxile, macOS-ile ja Windowsile",
+          "Üks tasuta litsents iga kuni {{gb}} GB rakenduse kohta",
+          "Nime ega e-posti aadressi pole vaja",
+          "Konto saad luua hiljem"
+        ]
+      },
+      "hint": "Pole kindel? Vali konto. Käsureatööriist töötab ka sellega.",
+      "next": {
+        "title": "Sinu esimesed sammud",
+        "items": [
+          {
+            "title": "Lisa server",
+            "body": "Linuxi server, mis on sinu oma või mida rendid. Tarkvara töötab seal, mitte meie juures."
+          },
+          {
+            "title": "Tee koopia",
+            "body": "Võta väike rakendus, kopeeri see ja muuda midagi. Originaal jääb nii, nagu on."
+          },
+          {
+            "title": "Taasta varukoopia",
+            "body": "Varunda rakendus üks kord ja taasta see uue koopiana. Siis tead, et see toimib."
+          }
+        ]
+      },
+      "help": {
+        "title": "Vajad abi?",
+        "body": "Meie juhend näitab iga sammu koos käsuga. Kui jääd hätta, kirjuta meile.",
+        "guide": "Loe kiirjuhendit"
       }
     },
     "serviceLevelAgreement": {
@@ -9524,11 +9605,84 @@
       "breadcrumb": "Tee meiega koostööd",
       "meta": {
         "title": "Tee meiega koostööd sõltumatu partnerina",
-        "description": "Tead ettevõtet, mis vajab oma süsteemidest turvalisi koopiaid? Tutvusta seda Rediaccile või müü koos meiega. Sõltumatu töö registreeritud ettevõtetele."
+        "description": "Seadista Rediacc oma klientidele, tutvusta meile mõnd ettevõtet või müü koos meiega. Sõltumatu töö registreeritud ettevõtetele."
       },
       "hero": {
         "title": "Hea töö, sinu enda tingimustel",
-        "subtitle": "Kas tead ettevõtteid, kellele Rediacc ära kuluks? Tutvusta neid meile või müü koos meiega. Jääd sõltumatuks ja otsustad ise, millal töötad."
+        "subtitle": "Hoolitsed teiste ettevõtete serverite eest. Anna neile turvalised koopiad ja katsetatud varukoopiad. Jääd sõltumatuks.",
+        "cta": "Hakka paigaldajaks"
+      },
+      "setup": {
+        "title": "Paigaldaja: sinu klient, sinu töö, sinu hind",
+        "lede": "Paigaldad Rediacci oma klientidele ja hoolitsed selle eest. Nad maksavad sulle töö eest sinu määratud hinda. Litsents on kliendi nimel ja ligipääsu annab sulle klient.",
+        "flow": {
+          "you": "Sina",
+          "youNote": "paigaldaja",
+          "customer": "Sinu klient",
+          "customerNote": "haldab servereid",
+          "rediacc": "Rediacc",
+          "rediaccNote": "teeb tarkvara",
+          "work": "sinu töö",
+          "paysYou": "maksab sulle",
+          "software": "tarkvara",
+          "paysPlan": "maksab paketi eest",
+          "help": "Rediacc annab sulle juhendid ja vastused"
+        },
+        "parts": {
+          "title": "Kes mida teeb",
+          "items": [
+            {
+              "title": "Sina",
+              "body": "Tunned klienti, valid sobiva lahenduse ja oled olemas, kui ta helistab."
+            },
+            {
+              "title": "Meie tehisaru abiline",
+              "body": "See valmistab käsud ette ja selgitab neid. Sina vaatad üle ja ütled jah. Sinu eest see kunagi ei otsusta."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Meie juhendid ja videod näitavad, kuidas toode töötab. Harjutad tasuta kontoga ja meie vastame küsimustele."
+            }
+          ]
+        },
+        "start": {
+          "title": "Kuidas see algab",
+          "items": [
+            {
+              "title": "Räägi, kes sa oled",
+              "body": "Piisab kolmest lausest: sinu ettevõte, sinu kliendid, sinu süsteemid."
+            },
+            {
+              "title": "Tee esimene ülesanne",
+              "body": "Pane üks rakendus testserverisse, tee sellest koopia ja taasta üks varukoopia."
+            },
+            {
+              "title": "Alusta ühe kliendiga",
+              "body": "Sina otsustad, kellega, millal ja mis hinnaga. Esimese seadistamisega aitame."
+            }
+          ]
+        },
+        "know": {
+          "title": "Mida paigaldajal tasub teada",
+          "items": [
+            {
+              "title": "Klient maksab sulle",
+              "body": "Paigaldustöö eest me ei maksa ja sinu hinnast me osa ei võta."
+            },
+            {
+              "title": "Soovitustasu on eraldi asi",
+              "body": "Võid liituda ka soovituspartnerina. Kui klient maksab sulle nõu või töö eest, peab kliendi juhtkond andma kirjaliku nõusoleku enne esimest tellimust. Tasu ei maksta, kui otsustad ostu üle või vormistad tellimuse."
+            },
+            {
+              "title": "Tahad ise müüa?",
+              "body": "Alates 40 litsentsist on see võimalik. Edasimüüjana ostad meilt ja müüd enda nimel oma hinnaga. Meie partnerileht näitab, kuidas."
+            }
+          ]
+        },
+        "final": {
+          "title": "Sina tunned servereid. Meie tunneme varundust.",
+          "body": "Räägi, kes sa oled. Kolmest lausest piisab."
+        }
       },
       "facts": {
         "title": "Mida tasub enne teada",
@@ -9556,8 +9710,8 @@
         }
       },
       "list": {
-        "title": "Kaks võimalust meiega koostööd teha",
-        "lede": "Oled siin uus? Alusta tutvustustest. See on lihtne ja tasuta.",
+        "title": "Teised koostöövõimalused",
+        "lede": "Sa ei halda servereid? Alusta tutvustustest. See on lihtne ja tasuta.",
         "cta": "Loe edasi"
       },
       "product": {
@@ -9754,7 +9908,7 @@
             },
             {
               "title": "Räägi meile oma tööst",
-              "body": "Vasta kirjalikult mõnele küsimusele oma kogemuse kohta. Kui pakume sulle vestlust tehisaruga, võid valida selle."
+              "body": "Vasta kirjalikult mõnele küsimusele oma kogemuse kohta."
             },
             {
               "title": "Otsustab inimene",
@@ -9765,24 +9919,6 @@
               "body": "Näed kokkulepet ja kõiki tasusid enne allkirjastamist. Kui klient maksab, teenid oma tasu ja me maksame selle välja järgmise kuu lõpuks."
             }
           ],
-          "talk": {
-            "title": "Lühike vestlus või kirjalik vastus",
-            "lede": "Tahame kuulda, kuidas sa töötad. Kui pakume sulle mõlemat viisi, valid sina.",
-            "items": [
-              {
-                "title": "Räägi tehisaruga",
-                "body": "Vestlus toimub sinu brauseris. Hääl ütleb kohe alguses, et ta on tehisaru. Heli me ei säilita, ainult teksti kindlaksmääratud aja jooksul."
-              },
-              {
-                "title": "Vasta kirjalikult",
-                "body": "Saad samad küsimused ja võid võtta aega. Kui me sulle vestlust ei paku, vastad kirjalikult."
-              },
-              {
-                "title": "Otsustab inimene",
-                "body": "Tehisaru ei anna hinnet ega tee valikut. Inimene loeb sinu vastused ja otsustab."
-              }
-            ]
-          },
           "who": [
             "Sul on vähemalt kolme töötajaga ettevõte",
             "Sinu ettevõtlus on registreeritud ja sul on maksunumber",
@@ -9832,12 +9968,8 @@
               "answer": "Kui tagasimakse põhjus on meie viga või vastutulek, jääb tasu sulle. Kui põhjus ei ole meist tingitud, siis selle raha eest tasu ei saa. Arvame selle tasu maha sinu hilisematest tasudest ja selle, mis siis veel võlgu jääb, maksad tagasi."
             },
             {
-              "question": "Kas ma pean tehisaruga rääkima?",
-              "answer": "Ei. Samadele küsimustele saab alati vastata kirjalikult."
-            },
-            {
-              "question": "Kas tehisaru otsustab minu üle?",
-              "answer": "Ei. Inimene loeb sinu vastused ja otsustab. Tehisaru hinnet ei anna."
+              "question": "Kes minu üle otsustab?",
+              "answer": "Inimene. Keegi meie meeskonnast loeb sinu vastused ja otsustab."
             },
             {
               "question": "Kas võin töötada ka teistele ettevõtetele?",
@@ -9854,6 +9986,113 @@
             "cta": "Vaata soovituspartneri rolli"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Disainipartnerid",
+      "meta": {
+        "title": "Disainipartnerid: kujunda Rediacci koos meiega",
+        "description": "Valime viis ettevõtet ja teeme igaühega tihedat koostööd. Business-pakett poole hinnaga nii kaua, kuni olete klient, kuni 10 litsentsile."
+      },
+      "hero": {
+        "eyebrow": "Disainipartnerid",
+        "title": "Kujunda Rediacci koos meiega",
+        "subtitle": "Valime viis ettevõtet ja teeme igaühega tihedat koostööd. Kasutad Rediacci päris süsteemis ja sinu vajadused mõjutavad, mida me järgmisena ehitame.",
+        "cta": "Räägi oma süsteemidest"
+      },
+      "time": {
+        "title": "Kuus kuud kõrvuti",
+        "lede": "Võtame viis ettevõtet, mitte rohkem. Nii saab igaüks päris inimeselt sisulise vastuse.",
+        "start": "Seadistame koos",
+        "startNote": "Sinu esimene süsteem",
+        "talks": "Üks aus vestlus kuus",
+        "talksNote": "30 minutit, kuus korda",
+        "end": "Vaatame tagasi",
+        "endNote": "Mis edasi saab"
+      },
+      "price": {
+        "title": "Pool hinda nii kaua, kuni oled klient",
+        "note": "Business-paketil, kuni 10 litsentsile, esimesest päevast."
+      },
+      "deal": {
+        "title": "Mida saad ja mida palume",
+        "getTitle": "Sina saad",
+        "get": [
+          "Business-paketi poole hinnaga nii kaua, kuni oled klient, kuni 10 litsentsile",
+          "Esimese süsteemi seadistamise, mille teeme koos",
+          "Otseühenduse inimestega, kes Rediacci ehitavad",
+          "Sinu soovid vaatame üle esimesena. Ütleme ausalt, mida ehitame ja mida mitte"
+        ],
+        "askTitle": "Meie palume",
+        "ask": [
+          "Kasuta seda ühes päris süsteemis, mitte ainult katsetamiseks",
+          "Räägi meiega kord kuus 30 minutit",
+          "Ütle ka seda, mis on halvasti, mitte ainult seda, mis on hästi",
+          "Kui soovid, lase meil sinu lugu rääkida. Sina loed selle enne läbi"
+        ]
+      },
+      "fit": {
+        "title": "Kellele see sobib",
+        "items": [
+          {
+            "title": "Haldad oma servereid",
+            "body": "Oma majas või renditud, ja süsteemid neis peavad töötama."
+          },
+          {
+            "title": "Vajad turvalisi katsetusi või koopiaid",
+            "body": "Tahad uuendust täieliku koopia peal proovida enne, kui see puudutab päris süsteemi."
+          },
+          {
+            "title": "Saad otsustada",
+            "body": "Sinu poolel on inimene, kes saab öelda jah, ja inimene, kes saab meiega töötada."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Reeglid on lahti kirjutatud",
+        "items": [
+          {
+            "title": "Selge hind",
+            "body": "Pool meie kehtivast hinnakirjahinnast kuni 10 litsentsile, esimesest päevast. Lisalitsentsid maksavad tavahinna. Seda ei saa liita muu allahindlusega, näiteks idufirmade omaga."
+          },
+          {
+            "title": "Sinu loo üle otsustad sina",
+            "body": "Kõik eelised jäävad alles ka siis, kui ütled ei. Kui loo avaldame, kirjutame, et maksad poole hinnast."
+          },
+          {
+            "title": "Tavaline leping",
+            "body": "Saad enne otsustamist isikliku kirjaliku pakkumise. Sul on kõik Business-paketi õigused ja saad lepingu lõpetada iga tasutud perioodi lõpus. Pakkumine kehtib ainult sinu ettevõttele ja lõpeb, kui ettevõte müüakse."
+          }
+        ]
+      },
+      "start": {
+        "title": "Kuidas alustada",
+        "items": [
+          {
+            "title": "Kirjuta meile",
+            "body": "Räägi, mida käitad, mis teeb kõige rohkem muret ja milline oleks hea tulemus. Vastame kõigile, ka siis, kui vastus on ei."
+          },
+          {
+            "title": "Esimene vestlus",
+            "body": "30 minutit, et näha, kas koostöö sobib mõlemale."
+          },
+          {
+            "title": "Sinu isiklik pakkumine",
+            "body": "Loed selle läbi, küsid, mida soovid, ja siis otsustad."
+          }
+        ]
+      },
+      "person": {
+        "title": "Sinu kontakt",
+        "quote": "Mis teeb sulle serverite juures muret? Kirjuta meile ja saad vastuse.",
+        "role": "Rediacci asutaja",
+        "photo": "Portreefoto: {{name}}",
+        "link": "LinkedIni profiil"
+      },
+      "band": {
+        "title": "Kujunda Rediacci koos meiega",
+        "body": "Valime viis ettevõtet disainipartneriteks. Nad saavad Business-paketi poole hinnaga ja otseühenduse meiega.",
+        "cta": "Vaata, mida pakume"
       }
     },
     "businessGuide": {
@@ -9992,6 +10231,7 @@
       },
       "breadcrumb": "Saadavus",
       "title": "Kus Rediacc on saadaval",
+      "subtitle": "Vaata, mis on sinu riigis praegu võimalik ja miks miski seda pole.",
       "choice": {
         "label": "Minu riik",
         "placeholder": "Palun vali",
@@ -10003,6 +10243,12 @@
         "companies": "Tasulised paketid ettevõtetele",
         "privatePeople": "Tasulised paketid eraisikutele",
         "partners": "Koostöö partnerina"
+      },
+      "about": {
+        "free": "Rediacci proovimiseks ja väikestele rakendustele. Makseandmeid pole vaja.",
+        "companies": "Ettevõtetele, avaliku sektori asutustele ja teistele organisatsioonidele.",
+        "privatePeople": "Inimestele, kes tellivad iseendale.",
+        "partners": "Sa tood meile kliente ja saad tasu, kui need kliendid maksavad."
       },
       "short": {
         "free": "Tasuta",
@@ -10076,6 +10322,10 @@
         "title": "Kõik riigid",
         "hint": "Numbrid näitavad, mitmes riigis on see praegu võimalik, ka soovi korral või pakkumisega.",
         "count": "{{count}} / {{total}}"
+      },
+      "help": {
+        "title": "Kas sinu riigis on midagi puudu?",
+        "body": "Kirjuta, mida vajad. See aitab meil otsustada, kuhu järgmisena liikuda, ja sa saad vastuse."
       },
       "regions": {
         "eu": "Euroopa Liit",

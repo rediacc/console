@@ -150,7 +150,8 @@
     "noMatch": "Ni zadetkov",
     "stored": "Vašo izbiro hranimo na tej napravi.",
     "loading": "Nalaganje",
-    "failed": "Meni se ni naložil. Preverite povezavo in poskusite znova ali pa jezik izberite tukaj."
+    "failed": "Meni se ni naložil. Preverite povezavo in poskusite znova ali pa jezik izberite tukaj.",
+    "continueIn": "Nadaljuj v jeziku: {{language}}"
   },
   "regionPicker": {
     "title": "Izberite regijo uporabniškega računa",

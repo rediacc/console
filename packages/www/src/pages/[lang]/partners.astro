@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PartnerCountries from '../../components/availability/PartnerCountries.astro';
+import DesignPartnerBand from '../../components/careers/DesignPartnerBand.astro';
 import PartnerApplicationForm from '../../components/PartnerApplicationForm';
 import ResellerApplication from '../../components/ResellerApplication';
 import type { ResellerWords } from '../../components/reseller/application';
@@ -222,6 +223,8 @@ const tierSlugs = ['registered', 'silver', 'gold', 'platinum'];
     </section>
 
     <!-- Closing CTA -->
+    <DesignPartnerBand lang={lang} from="partners" />
+
     <section class="pt-final-cta">
       <div class="container">
         <h2>{t(`${ns}.finalCta.title`)}</h2>

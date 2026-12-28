@@ -10,8 +10,8 @@ describe.each([...SITE_LOCALES])('facts in %s', (lang) => {
   const pages = pagesOf(lang);
 
   it('the contact page promises an answer within 48 hours, as the form and the mail do', () => {
-    expect(pages.contact.info.description).toContain('48');
-    expect(pages.contact.info.description).not.toContain('24');
+    expect(pages.contact.subtitle).toContain('48');
+    expect(pages.contact.subtitle).not.toContain('24');
   });
 
   it('no typed number of languages', () => {

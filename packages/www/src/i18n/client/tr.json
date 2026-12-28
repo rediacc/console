@@ -150,7 +150,8 @@
     "noMatch": "Sonuç bulunamadı",
     "stored": "Seçiminizi bu cihazda saklıyoruz.",
     "loading": "Yükleniyor",
-    "failed": "Menü yüklenmedi. Bağlantınızı kontrol edip yeniden deneyin veya buradan bir dil seçin."
+    "failed": "Menü yüklenmedi. Bağlantınızı kontrol edip yeniden deneyin veya buradan bir dil seçin.",
+    "continueIn": "Şu dilde devam edin: {{language}}"
   },
   "regionPicker": {
     "title": "Hesap bölgenizi seçin",

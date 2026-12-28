@@ -3,10 +3,12 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AvailabilityBoard from '../../components/availability/AvailabilityBoard.astro';
+import Sentences from '../../components/Sentences.astro';
 import { createTranslator } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
 import { availabilityHref } from '../../utils/availability';
+import '../../components/careers/careers.css';
 
 export const getStaticPaths = getLanguagePaths;
 
@@ -25,12 +27,23 @@ const breadcrumbItems = [
   title={t(`${ns}.meta.title`)}
   description={t(`${ns}.meta.description`)}
   ogType="website"
+  ogImage={`${Astro.site}assets/images/share/availability.png`}
 >
   <article class="av-page">
     <header class="container">
       <Breadcrumb items={breadcrumbItems} class="av-breadcrumb" />
       <h1 id="av-title">{t(`${ns}.title`)}</h1>
+      <p class="av-sub"><Sentences text={t(`${ns}.subtitle`)} lang={lang} /></p>
     </header>
     <AvailabilityBoard lang={lang} />
+    <section class="cw-section cw-section--tint">
+      <div class="container cw-center">
+        <h2>{t(`${ns}.help.title`)}</h2>
+        <p class="cw-lede"><Sentences text={t(`${ns}.help.body`)} lang={lang} /></p>
+        <a href={`/${lang}/contact`} class="btn btn--primary" data-track="cta_click" data-track-label="availability-help" data-track-dest="contact">
+          {t('pages.company.cta.buttons.contact')}
+        </a>
+      </div>
+    </section>
   </article>
 </BaseLayout>

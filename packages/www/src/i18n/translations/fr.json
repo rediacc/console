@@ -193,7 +193,6 @@
     },
     "organizationLinks": {
       "aboutUs": "À propos de nous",
-      "company": "Entreprise",
       "contact": "Contact",
       "workWithUs": "Travailler avec nous",
       "availability": "Pays disponibles"
@@ -350,7 +349,8 @@
     "noMatch": "Aucun résultat",
     "stored": "Nous conservons votre choix sur cet appareil.",
     "loading": "Chargement",
-    "failed": "Le menu ne s’est pas chargé. Vérifiez votre connexion et réessayez, ou choisissez une langue ici."
+    "failed": "Le menu ne s’est pas chargé. Vérifiez votre connexion et réessayez, ou choisissez une langue ici.",
+    "continueIn": "Continuer en : {{language}}"
   },
   "newsletter": {
     "blogCta": {
@@ -555,78 +555,114 @@
     "company": {
       "cta": {
         "buttons": {
-          "contact": "Nous contacter",
-          "learnMore": "Voir comment ça marche"
+          "start": "Commencer gratuitement",
+          "contact": "Écrivez-nous"
         },
-        "subtitle": "Créez un compte gratuit et installez la CLI.",
-        "title": "Essayez gratuitement"
+        "subtitle": "Le forfait Gratuit copie, chiffre et sauvegarde comme les forfaits payants, avec seulement des limites plus basses. Vous apportez votre propre espace de stockage pour les sauvegardes.",
+        "title": "Essayez sur votre propre serveur"
       },
       "hero": {
-        "subtitle": "Rediacc est conçu pour les équipes qui font tourner des systèmes de production et ne peuvent pas se permettre de les perdre.",
-        "title": "Sauvegarde et Reprise sous votre contrôle"
+        "subtitle": "Rediacc crée un logiciel pour les équipes dont les systèmes n'ont pas droit à la panne. Il tourne sur vos propres serveurs, et vous gardez la main.",
+        "title": "Faites évoluer vos systèmes sereinement"
       },
       "meta": {
-        "description": "Rediacc crée des solutions de sauvegarde et de reprise auto-hébergées. Clonez la production, testez sans risque et restaurez depuis vos sauvegardes.",
+        "description": "Rediacc crée un logiciel qui copie, sauvegarde et rétablit des applications entières et leurs données, sur vos serveurs. Ce que nous faisons, et comment.",
         "keywords": "entreprise Rediacc, sauvegarde auto-hébergée, logiciel de reprise après sinistre, fiabilité infrastructure",
-        "title": "Entreprise | Rediacc - Sauvegardes face aux ransomwares"
+        "title": "Entreprise | Rediacc : copies et sauvegardes de serveurs"
       },
       "mission": {
-        "belief": "Le forfait Gratuit fait tout ce que font les forfaits payants. Même clonage btrfs. Même chiffrement LUKS. Mêmes sauvegardes verrouillées et immuables. Seules les limites sont plus basses. Aucune fonction bridée. Aucune mauvaise surprise.",
-        "description": "Tous les 47 jours, l'IA supprime une base en production. Chaque année, 1,71 % des disques défaillent. 75 % des ransomwares s'en prennent aux sauvegardes.",
-        "title": "Notre mission : rendre les catastrophes impossibles"
+        "description": "Faites une copie avant de modifier. Sauvegardez avant d'en avoir besoin. Testez avant de vous y fier.",
+        "title": "Une mise à jour ne devrait inquiéter aucune équipe"
       },
       "overview": {
-        "description": "Rediacc est un logiciel auto-hébergé de sauvegarde, clonage et reprise après sinistre. Il tourne sur vos propres serveurs, copie vos systèmes de production entiers en quelques secondes et restaure les applications avec leurs données depuis les sauvegardes.",
-        "title": "Ce que nous faisons"
+        "title": "Ce que nous faisons",
+        "items": {
+          "copy": {
+            "title": "Copier",
+            "body": "Une seule commande copie en quelques secondes une application entière en fonctionnement, avec ses données. Vous testez sur la copie pendant que le vrai système continue de tourner."
+          },
+          "backUp": {
+            "title": "Sauvegarder",
+            "body": "Les sauvegardes quittent votre serveur chiffrées avec votre clé. Après la première, seul ce qui a changé est transféré."
+          },
+          "bringBack": {
+            "title": "Rétablir",
+            "body": "Une sauvegarde revient sous forme de nouvelle copie, avec ses conteneurs, ses données et ses réglages. Vous la vérifiez avant de vous en servir."
+          }
+        }
       },
       "values": {
         "items": {
           "global": {
-            "description": "De nombreuses langues. Les données d'usage restent dans l'UE. Entreprise de l'UE, GDPR intégré de série.",
-            "title": "Pensée mondiale"
+            "description": "Nous sommes une entreprise établie dans l'UE. Les données d'usage sont conservées dans l'UE et ne sont envoyées qu'avec votre accord.",
+            "title": "Une entreprise de l'UE"
           },
           "innovation": {
-            "description": "Nous livrons chaque semaine. Chaque version résout un vrai problème que nos utilisateurs nous signalent.",
-            "title": "Innovation continue"
+            "description": "Nous demandons aux entreprises ce qui les préoccupe, et c'est ce que nous développons ensuite. Cinq d'entre elles deviennent nos partenaires de conception.",
+            "link": "Devenir partenaire de conception",
+            "title": "Construit avec vous"
           },
           "security": {
-            "description": "Chiffrement LUKS sur disque. TLS sur le réseau. Un moteur Docker distinct pour chaque app. Chaque couche verrouillée.",
-            "title": "Sécurité dès la conception"
+            "description": "Chaque application dispose de son propre disque chiffré et de son propre moteur Docker. Vos sauvegardes quittent votre serveur chiffrées.",
+            "title": "La sécurité dès le départ"
           },
           "simplicity": {
-            "description": "Une seule commande pour copier 241 Go de données en direct. C'est toute notre marge de complexité.",
-            "title": "La simplicité d'abord"
+            "description": "Une commande, ou une question posée en langage courant à notre assistant IA. Nos pages d'aide disent la même chose dans de nombreuses langues.",
+            "title": "Des mots simples, des étapes simples"
           },
           "success": {
-            "description": "On se mesure à votre temps de rétablissement, pas au nombre de nos fonctionnalités.",
-            "title": "Réussite client"
+            "description": "Notre assistant IA prépare les commandes et les explique. Vous les vérifiez et vous donnez votre accord.",
+            "title": "C'est vous qui décidez"
           },
           "transparency": {
-            "description": "Communication ouverte, tarification honnête et documentation claire. Pas de frais cachés, pas de surprises, pas de petits caractères.",
-            "title": "Transparence"
+            "description": "Nos tarifs sont publiés sur notre site. Nous vous disons aussi ce que le logiciel ne sait pas faire.",
+            "title": "Clairs sur les prix et les limites"
           }
         },
-        "title": "Nos valeurs"
+        "title": "Notre façon de travailler"
+      },
+      "facts": {
+        "title": "L'entreprise en bref",
+        "founder": "Fondateur",
+        "business": "Notre produit",
+        "businessValue": "Un logiciel qui copie, sauvegarde et rétablit des applications serveur",
+        "madeFor": "Conçu pour",
+        "madeForValue": "Les équipes qui gèrent leurs propres serveurs",
+        "since": "Rediacc en développement depuis",
+        "registered": "Immatriculée depuis",
+        "contact": "Contact",
+        "legal": "Mentions légales complètes"
       }
     },
     "contact": {
-      "info": {
-        "description": "Accès direct à l'équipe d'ingénierie. Nous répondons sous 48 heures.",
-        "methods": {
-          "general": {
-            "title": "Des questions ?"
-          },
-          "technicalSupport": {
-            "description": "Contactez directement votre équipe d'assistance.",
-            "title": "Clients existants"
-          }
-        },
-        "title": "Ce que vous obtenez"
-      },
       "meta": {
         "description": "Contactez l'équipe Rediacc pour la reprise après sinistre, les partenariats ou vos questions techniques. Nous répondons sous 48 heures.",
         "keywords": "Rediacc contact, plateforme de reprise après sinistre, sauvegardes vérifiées",
         "title": "Contactez Rediacc | Parlons avec l'équipe"
+      },
+      "title": "Écrivez-nous",
+      "subtitle": "Dites-nous ce qu'il vous faut, avec vos propres mots. Nous répondons sous 48 heures.",
+      "topics": {
+        "title": "Ce qui nous aide à bien répondre",
+        "items": [
+          {
+            "title": "Vous avez une question",
+            "body": "Ce que fait le produit, ce qu'il coûte ou s'il convient à vos systèmes : posez la question comme à un collègue."
+          },
+          {
+            "title": "Quelque chose ne fonctionne pas",
+            "body": "Écrivez depuis l'adresse e-mail de votre compte. Dites ce que vous avez fait et ce que vous avez vu. Ne nous envoyez jamais de mot de passe ni de clé d'accès."
+          },
+          {
+            "title": "Vous souhaitez travailler avec nous",
+            "body": "Comme expert en installation, partenaire de conception ou revendeur. Trois phrases à votre sujet suffisent."
+          }
+        ]
+      },
+      "direct": {
+        "title": "Sans le formulaire",
+        "email": "E-mail",
+        "post": "Par courrier"
       }
     },
     "cookiePolicy": {
@@ -5149,6 +5185,51 @@
       "meta": {
         "title": "Commencer avec Rediacc | Compte gratuit ou CLI",
         "description": "Deux accès gratuits : créez un compte (Dashboard, licences et stockages de sauvegarde) ou installez la CLI sans compte."
+      },
+      "title": "Commencer gratuitement",
+      "subtitle": "Il y a deux façons de faire. Les deux sont gratuites, et nous ne demandons aucune donnée de paiement.",
+      "account": {
+        "title": "Avec un compte",
+        "for": "Vous aimez travailler dans le navigateur.",
+        "points": [
+          "Console et assistant IA dans votre navigateur",
+          "Des applications de {{gb}} GB au maximum, sur {{machines}} serveurs",
+          "Pour une seule personne",
+          "Les sauvegardes vont dans votre propre stockage S3"
+        ]
+      },
+      "cli": {
+        "title": "Sans compte",
+        "for": "Vous aimez la ligne de commande.",
+        "points": [
+          "Notre outil en ligne de commande pour Linux, macOS et Windows",
+          "Une licence gratuite pour chaque application de {{gb}} GB au maximum",
+          "Ni nom ni adresse e-mail demandés",
+          "Vous pourrez créer un compte plus tard"
+        ]
+      },
+      "hint": "Vous hésitez ? Prenez le compte. L'outil en ligne de commande fonctionne aussi avec lui.",
+      "next": {
+        "title": "Vos premiers pas",
+        "items": [
+          {
+            "title": "Ajoutez un serveur",
+            "body": "Un serveur Linux que vous possédez ou louez. Le logiciel tourne sur ce serveur, pas chez nous."
+          },
+          {
+            "title": "Faites une copie",
+            "body": "Prenez une petite application, copiez-la et changez quelque chose. L'original reste tel quel."
+          },
+          {
+            "title": "Rétablissez une sauvegarde",
+            "body": "Sauvegardez l'application une fois et rétablissez-la sous forme de nouvelle copie. Vous saurez alors que cela fonctionne."
+          }
+        ]
+      },
+      "help": {
+        "title": "Besoin d'aide ?",
+        "body": "Notre guide montre chaque étape avec sa commande. Si vous êtes bloqué, écrivez-nous.",
+        "guide": "Lire le guide de démarrage rapide"
       }
     },
     "serviceLevelAgreement": {
@@ -9583,11 +9664,84 @@
       "breadcrumb": "Travailler avec nous",
       "meta": {
         "title": "Travailler avec nous en partenaire indépendant",
-        "description": "Une entreprise a besoin de copies sûres de ses systèmes ? Présentez-la à Rediacc ou vendez avec nous. Activité indépendante pour entreprises immatriculées."
+        "description": "Installez Rediacc chez vos clients, présentez-nous une entreprise ou vendez avec nous. Une activité indépendante pour les entreprises immatriculées."
       },
       "hero": {
         "title": "Du bon travail, à vos conditions",
-        "subtitle": "Vous connaissez des entreprises à qui Rediacc serait utile ? Présentez-les-nous, ou vendez avec nous. Vous restez indépendant et vous décidez quand vous travaillez."
+        "subtitle": "Vous gérez les serveurs d'autres entreprises. Apportez-leur des copies sûres et des sauvegardes testées. Vous restez indépendant.",
+        "cta": "Devenir expert en installation"
+      },
+      "setup": {
+        "title": "Expert en installation : votre client, votre travail, votre prix",
+        "lede": "Vous installez Rediacc chez vos clients et vous en assurez le suivi. Ils rémunèrent votre travail, au prix que vous fixez. La licence est au nom de votre client, qui vous donne l'accès.",
+        "flow": {
+          "you": "Vous",
+          "youNote": "l'expert en installation",
+          "customer": "Votre client",
+          "customerNote": "exploite les serveurs",
+          "rediacc": "Rediacc",
+          "rediaccNote": "crée le logiciel",
+          "work": "votre travail",
+          "paysYou": "vous paie",
+          "software": "logiciel",
+          "paysPlan": "paie un forfait",
+          "help": "Rediacc vous apporte des guides et des réponses"
+        },
+        "parts": {
+          "title": "Le rôle de chacun",
+          "items": [
+            {
+              "title": "Vous",
+              "body": "Vous connaissez le client, vous choisissez ce qui lui convient et vous êtes là quand il appelle."
+            },
+            {
+              "title": "Notre assistant IA",
+              "body": "Il prépare les commandes et les explique. Vous les vérifiez et vous donnez votre accord. Il ne décide jamais à votre place."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Nos guides et nos vidéos vous montrent le produit. Vous vous exercez avec un compte gratuit, et nous répondons à vos questions."
+            }
+          ]
+        },
+        "start": {
+          "title": "Pour commencer",
+          "items": [
+            {
+              "title": "Présentez-vous",
+              "body": "Trois phrases suffisent : votre entreprise, vos clients, vos systèmes."
+            },
+            {
+              "title": "Faites un premier essai",
+              "body": "Installez une application sur un serveur de test, faites-en une copie et rétablissez une sauvegarde."
+            },
+            {
+              "title": "Commencez avec un client",
+              "body": "Vous décidez avec qui, quand et à quel prix. Nous vous aidons pour la première installation."
+            }
+          ]
+        },
+        "know": {
+          "title": "Ce qu'un expert en installation doit savoir",
+          "items": [
+            {
+              "title": "C'est votre client qui vous paie",
+              "body": "Nous ne rémunérons pas le travail d'installation, et nous ne prenons aucune part sur votre prix."
+            },
+            {
+              "title": "La commission d'apport est à part",
+              "body": "Vous pouvez aussi devenir apporteur d'affaires. Si le client vous paie pour des conseils ou des travaux, sa direction doit donner son accord par écrit avant la première commande. Il n'y a pas de commission si vous décidez de l'achat ou si vous traitez la commande."
+            },
+            {
+              "title": "Vous préférez vendre vous-même ?",
+              "body": "C'est possible à partir de 40 licences. En tant que revendeur, vous achetez chez nous et vendez en votre nom, à votre prix. Notre page partenaires explique comment."
+            }
+          ]
+        },
+        "final": {
+          "title": "Vous connaissez les serveurs. Nous connaissons les sauvegardes.",
+          "body": "Présentez-vous en quelques mots : trois phrases suffisent."
+        }
       },
       "facts": {
         "title": "À savoir avant tout",
@@ -9615,8 +9769,8 @@
         }
       },
       "list": {
-        "title": "Deux façons de travailler avec nous",
-        "lede": "Vous découvrez ? Commencez par les mises en relation. C'est simple et gratuit.",
+        "title": "D'autres façons de travailler avec nous",
+        "lede": "Vous ne gérez pas de serveurs ? Commencez par les mises en relation. C'est simple et gratuit.",
         "cta": "En savoir plus"
       },
       "product": {
@@ -9813,7 +9967,7 @@
             },
             {
               "title": "Parlez-nous de votre travail",
-              "body": "Répondez par écrit à quelques questions sur votre expérience. Si nous vous proposons l'échange avec une IA, vous pouvez le choisir à la place."
+              "body": "Répondez par écrit à quelques questions sur votre expérience."
             },
             {
               "title": "Une personne décide",
@@ -9824,24 +9978,6 @@
               "body": "Vous voyez l'accord et toutes les commissions avant de signer. Quand un client paie, vous gagnez votre commission et nous la versons avant la fin du mois suivant."
             }
           ],
-          "talk": {
-            "title": "Un court échange, ou par écrit",
-            "lede": "Nous voulons savoir comment vous travaillez. Si nous vous proposons les deux façons, vous choisissez.",
-            "items": [
-              {
-                "title": "Échangez avec une IA",
-                "body": "L'échange se déroule dans votre navigateur. La voix vous dit dès le début qu'elle est une IA. Nous ne gardons pas le son, seulement le texte pendant une durée fixée."
-              },
-              {
-                "title": "Répondez par écrit",
-                "body": "Vous recevez les mêmes questions et pouvez prendre votre temps. Si nous ne vous proposons pas l'échange, vous répondez par écrit."
-              },
-              {
-                "title": "Une personne décide",
-                "body": "L'IA ne donne aucune note et ne fait aucun choix. Une personne lit vos réponses et décide."
-              }
-            ]
-          },
           "who": [
             "Vous avez une société d'au moins trois salariés",
             "Votre entreprise est immatriculée et dispose d'un numéro fiscal",
@@ -9891,12 +10027,8 @@
               "answer": "Si le remboursement est dû à une erreur de notre part ou à un geste commercial de notre part, vous gardez votre commission. Si la raison ne vient pas de nous, il n'y a pas de commission sur cet argent. Nous déduisons cette commission de vos commissions suivantes, et vous remboursez ce qui reste alors dû."
             },
             {
-              "question": "Dois-je parler à une IA ?",
-              "answer": "Non. Vous pouvez toujours répondre aux mêmes questions par écrit."
-            },
-            {
-              "question": "L'IA décide-t-elle à mon sujet ?",
-              "answer": "Non. Une personne lit vos réponses et décide. L'IA ne donne aucune note."
+              "question": "Qui décide à mon sujet ?",
+              "answer": "Une personne. Quelqu'un de notre équipe lit vos réponses et décide."
             },
             {
               "question": "Puis-je aussi travailler pour d'autres entreprises ?",
@@ -9913,6 +10045,113 @@
             "cta": "Voir le rôle d'apporteur d'affaires"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Partenaires de conception",
+      "meta": {
+        "title": "Partenaires de conception : façonnez Rediacc avec nous",
+        "description": "Nous choisissons cinq entreprises et travaillons de près avec chacune. Forfait Business à moitié prix tant que vous restez client, jusqu'à 10 licences."
+      },
+      "hero": {
+        "eyebrow": "Partenaires de conception",
+        "title": "Façonnez Rediacc avec nous",
+        "subtitle": "Nous choisissons cinq entreprises et travaillons de près avec chacune. Vous utilisez Rediacc sur un système réel, et vos besoins orientent la suite de nos développements.",
+        "cta": "Parlez-nous de vos systèmes"
+      },
+      "time": {
+        "title": "Six mois côte à côte",
+        "lede": "Nous retenons cinq entreprises, pas davantage. Chacune obtient ainsi une vraie réponse d'une vraie personne.",
+        "start": "Nous l'installons ensemble",
+        "startNote": "Votre premier système",
+        "talks": "Un échange franc chaque mois",
+        "talksNote": "30 minutes, six fois",
+        "end": "Nous faisons le bilan",
+        "endNote": "Et la suite"
+      },
+      "price": {
+        "title": "Un tarif réduit de moitié tant que vous restez client",
+        "note": "Pour les cinq entreprises qui nous font part de leurs retours : forfait Business, jusqu'à 10 licences, dès le premier jour."
+      },
+      "deal": {
+        "title": "Ce que vous recevez, et ce que nous demandons",
+        "getTitle": "Vous recevez",
+        "get": [
+          "Le forfait Business à moitié prix tant que vous restez client, jusqu'à 10 licences",
+          "L'installation de votre premier système, réalisée avec vous",
+          "Un accès direct aux personnes qui développent Rediacc",
+          "Vos souhaits examinés en priorité. Nous vous disons ouvertement ce que nous développerons et ce que nous ne développerons pas"
+        ],
+        "askTitle": "Nous vous demandons",
+        "ask": [
+          "De l'utiliser sur un système réel, pas seulement sur un système de test",
+          "De faire le point avec nous pendant 30 minutes une fois par mois",
+          "De nous dire aussi ce qui ne va pas, pas seulement ce qui va bien",
+          "Si vous le souhaitez, de nous laisser raconter votre expérience. Vous la lisez avant"
+        ]
+      },
+      "fit": {
+        "title": "Pour qui",
+        "items": [
+          {
+            "title": "Vous avez vos propres serveurs",
+            "body": "Dans vos locaux ou en location, avec des systèmes qui n'ont pas droit à la panne."
+          },
+          {
+            "title": "Vous avez besoin de tests sûrs ou de copies",
+            "body": "Vous voulez essayer une mise à jour sur une copie complète avant qu'elle ne touche le vrai système."
+          },
+          {
+            "title": "Vous pouvez décider",
+            "body": "Une personne chez vous peut dire oui, et une personne peut travailler avec nous."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Des règles claires",
+        "items": [
+          {
+            "title": "Un prix clair",
+            "body": "La moitié de notre tarif public actuel pour un maximum de 10 licences, dès le premier jour. Les licences supplémentaires sont au tarif normal. Cette réduction ne se cumule pas avec une autre, comme celle destinée aux startups."
+          },
+          {
+            "title": "Votre témoignage, votre choix",
+            "body": "Si vous refusez, vous conservez tous vos avantages. Si nous le publions, nous indiquons que vous payez moitié prix."
+          },
+          {
+            "title": "Un contrat normal",
+            "body": "Vous recevez une offre personnelle par écrit avant de vous décider. Vous avez tous les droits du forfait Business, et vous pouvez résilier à la fin de chaque période payée. L'offre vaut uniquement pour votre entreprise et prend fin si celle-ci est vendue."
+          }
+        ]
+      },
+      "start": {
+        "title": "Comment commencer",
+        "items": [
+          {
+            "title": "Écrivez-nous",
+            "body": "Dites-nous ce que vous exploitez, ce qui vous inquiète le plus et ce qui serait pour vous un bon résultat. Chaque message reçoit une réponse, même quand c'est non."
+          },
+          {
+            "title": "Un premier échange",
+            "body": "30 minutes pour voir si cela convient des deux côtés."
+          },
+          {
+            "title": "Votre offre personnelle",
+            "body": "Vous la lisez, vous posez toutes vos questions, puis vous décidez."
+          }
+        ]
+      },
+      "person": {
+        "title": "Votre contact",
+        "quote": "Qu'est-ce qui vous inquiète à propos de vos serveurs ? Écrivez-nous, vous aurez une réponse.",
+        "role": "Fondateur de Rediacc",
+        "photo": "Portrait de {{name}}",
+        "link": "Profil sur LinkedIn"
+      },
+      "band": {
+        "title": "Façonnez Rediacc avec nous",
+        "body": "Nous choisissons cinq entreprises comme partenaires de conception. Elles ont le forfait Business à moitié prix et un contact direct avec nous.",
+        "cta": "Voir notre proposition"
       }
     },
     "businessGuide": {
@@ -10051,6 +10290,7 @@
       },
       "breadcrumb": "Disponibilité",
       "title": "Où Rediacc est disponible",
+      "subtitle": "Voyez ce qui est possible dans votre pays aujourd'hui, et pourquoi certaines choses ne le sont pas.",
       "choice": {
         "label": "Mon pays",
         "placeholder": "Veuillez choisir",
@@ -10062,6 +10302,12 @@
         "companies": "Forfaits payants pour les entreprises",
         "privatePeople": "Forfaits payants pour les particuliers",
         "partners": "Travailler avec nous comme partenaire"
+      },
+      "about": {
+        "free": "Pour essayer Rediacc et pour de petites applications. Sans données de paiement.",
+        "companies": "Pour les entreprises, les organismes publics et les autres organisations.",
+        "privatePeople": "Pour les personnes qui commandent pour elles-mêmes.",
+        "partners": "Vous nous amenez des clients et touchez une commission quand ils paient."
       },
       "short": {
         "free": "Gratuit",
@@ -10135,6 +10381,10 @@
         "title": "Tous les pays",
         "hint": "Les chiffres montrent dans combien de pays c'est possible aujourd'hui, y compris sur demande ou sur offre.",
         "count": "{{count}} sur {{total}}"
+      },
+      "help": {
+        "title": "Il manque quelque chose dans votre pays ?",
+        "body": "Dites-nous ce qu'il vous faut. Cela nous aide à choisir la suite, et vous aurez une réponse."
       },
       "regions": {
         "eu": "Union européenne",

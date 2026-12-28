@@ -150,7 +150,8 @@
     "noMatch": "Inga träffar",
     "stored": "Vi sparar ditt val på den här enheten.",
     "loading": "Läser in",
-    "failed": "Menyn lästes inte in. Kontrollera anslutningen och försök igen, eller välj språk här."
+    "failed": "Menyn lästes inte in. Kontrollera anslutningen och försök igen, eller välj språk här.",
+    "continueIn": "Fortsätt på: {{language}}"
   },
   "regionPicker": {
     "title": "Välj region för ditt konto",

@@ -2,27 +2,55 @@
 /**
  * /<lang>/get-started: the header's "Get started" chooser as a page of its own, for a visitor without JavaScript
  * (the header button is a real link here, and the script turns it into the small chooser) and for deep links.
- * The same two choices and copy as the chooser (config/nav-menu.ts getStartedChoices).
+ * The same two choices as the chooser (config/nav-menu.ts getStartedChoices), with what each one holds.
  */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import { careersIcon } from '../../components/careers/icons';
+import { MACHINE_RULE } from '../../components/pricing/plan-table';
+import Sentences from '../../components/Sentences.astro';
+import SPHowItWorks from '../../components/solution-pages/SPHowItWorks.astro';
 import { getStartedChoices } from '../../config/nav-menu';
 import { createTranslator } from '../../i18n/utils';
 import { getLanguagePaths } from '../../i18n/language-utils';
 import type { Language } from '../../i18n/types';
+import { PLAN_LIMITS } from '@rediacc/shared/subscription';
 import '../../styles/solution-pages.css';
+import '../../components/careers/careers.css';
 
 export const getStaticPaths = getLanguagePaths;
 
 const { lang } = Astro.props as { lang: Language };
-const { t } = createTranslator(lang);
+const { t, ta } = createTranslator(lang);
 const ns = 'pages.getStarted';
-const choices = getStartedChoices(lang).map((choice) => ({
-  id: choice.id,
-  href: choice.href,
-  title: t(choice.labelKey),
-  line: choice.lineKey ? t(choice.lineKey) : '',
-}));
+const number = new Intl.NumberFormat(lang);
+
+const [accountChoice, cliChoice] = getStartedChoices(lang);
+/** What each way holds; the numbers come from the plans, so the words cannot fall behind them. */
+const ways = [
+  {
+    ...accountChoice,
+    icon: 'monitor',
+    title: t(`${ns}.account.title`),
+    who: t(`${ns}.account.for`),
+    points: ta(`${ns}.account.points`),
+    facts: { gb: PLAN_LIMITS.COMMUNITY.maxRepositorySizeGb, machines: MACHINE_RULE.freeAccount },
+  },
+  {
+    ...cliChoice,
+    icon: 'terminal',
+    title: t(`${ns}.cli.title`),
+    who: t(`${ns}.cli.for`),
+    points: ta(`${ns}.cli.points`),
+    facts: { gb: PLAN_LIMITS.FREE.maxRepositorySizeGb },
+  },
+];
+const fill = (text: string, facts: Record<string, number>) =>
+  Object.entries(facts).reduce((line, [name, value]) => line.replace(`{{${name}}}`, number.format(value)), text);
+
+const STEP_ICONS = ['server', 'copy', 'shield'];
+const steps = ta(`${ns}.next.items`) as unknown as { title: string; body: string }[];
+
 const breadcrumbItems = [
   { name: t('navigation.home'), url: `/${lang}` },
   { name: t('navigation.getStarted'), url: `/${lang}/get-started` },
@@ -34,83 +62,67 @@ const breadcrumbItems = [
   title={t(`${ns}.meta.title`)}
   description={t(`${ns}.meta.description`)}
   ogType="website"
+  ogImage={`${Astro.site}assets/images/share/company.png`}
 >
-  <div class="sp-page">
-    <Breadcrumb items={breadcrumbItems} class="sp-breadcrumb" />
-    <section class="gs-hero">
-      <h1>{t('navigation.getStarted')}</h1>
-    </section>
-    <ul class="gs-choices" role="list">
-      {
-        choices.map((choice, index) => (
-          <li>
-            <a
-              class={`card gs-choice${index === 0 ? ' card--raised' : ''}`}
-              href={choice.href}
-              data-track="cta_click"
-              data-track-label="get-started-choice"
-              data-track-dest={choice.id}
-            >
-              <h2 class="gs-choice-title">{choice.title}</h2>
-              <p class="gs-choice-line">{choice.line}</p>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
-</BaseLayout>
+  <article class="cw-page">
+    <header class="cw-hero">
+      <div class="container">
+        <Breadcrumb items={breadcrumbItems} class="cw-breadcrumb" />
+        <h1>{t(`${ns}.title`)}</h1>
+        <p class="cw-hero-sub"><Sentences text={t(`${ns}.subtitle`)} lang={lang} /></p>
+        <div class="cw-grid cw-grid--two cw-ways">
+          {
+            ways.map((way, index) => (
+              <section class:list={['cw-way', { 'cw-way--first': index === 0 }]}>
+                <span class="cw-icon" aria-hidden="true">
+                  <Fragment set:html={careersIcon(way.icon)} />
+                </span>
+                <h2>{way.title}</h2>
+                <p>{way.who}</p>
+                <ul class="cw-list cw-list--yes" role="list">
+                  {way.points.map((line) => (
+                    <li>
+                      <svg class="icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <path d="M5 10l3 3 7-7" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                      <span>{fill(line, way.facts)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <a
+                  class={`btn ${index === 0 ? 'btn--primary' : 'btn--secondary'}`}
+                  href={way.href}
+                  data-track="cta_click"
+                  data-track-label="get-started-choice"
+                  data-track-dest={way.id}
+                >
+                  {t(way.labelKey)}
+                </a>
+              </section>
+            ))
+          }
+        </div>
+        <p class="cw-hero-note"><Sentences text={t(`${ns}.hint`)} lang={lang} /></p>
+      </div>
+    </header>
 
-<style>
-  .gs-hero {
-    max-width: 48rem;
-    margin: 0 auto;
-    padding: var(--space-12) var(--space-6) var(--space-8);
-    text-align: center;
-  }
-  .gs-hero h1 {
-    margin: 0;
-    font-size: clamp(2.25rem, 5vw, 3.75rem);
-    font-weight: var(--font-weight-bold);
-    line-height: 1.05;
-    letter-spacing: var(--tracking-tight);
-    color: var(--color-heading);
-  }
-  .gs-choices {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-    gap: var(--space-6);
-    max-width: 48rem;
-    margin: 0 auto;
-    padding: 0 var(--space-6) var(--space-16);
-    list-style: none;
-  }
-  .gs-choices > li {
-    display: flex;
-  }
-  .gs-choice {
-    flex: 1;
-    color: var(--color-text);
-    text-decoration: none;
-    transition: border-color var(--transition-duration-fast) var(--ease-standard);
-  }
-  .gs-choice:hover {
-    border-color: var(--color-brand-primary);
-  }
-  .gs-choice:focus-visible {
-    outline: 2px solid var(--color-brand-primary);
-    outline-offset: 2px;
-  }
-  .gs-choice-title {
-    margin: 0;
-    font-size: var(--font-size-lg);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-heading);
-  }
-  .gs-choice-line {
-    margin: 0;
-    font-size: var(--font-size-sm);
-    line-height: var(--leading-normal);
-    color: var(--color-text-secondary);
-  }
-</style>
+    <SPHowItWorks
+      visuals={false}
+      howItWorks={{
+        title: t(`${ns}.next.title`),
+        steps: steps.map((step, i) => ({ title: step.title, description: step.body, icon: STEP_ICONS[i] })),
+      }}
+    />
+
+    <section class="cw-section cw-section--tint">
+      <div class="container cw-center">
+        <h2>{t(`${ns}.help.title`)}</h2>
+        <p class="cw-lede"><Sentences text={t(`${ns}.help.body`)} lang={lang} /></p>
+        <div class="cw-actions">
+          <a href={`/${lang}/docs/quick-start`} class="btn btn--secondary">{t(`${ns}.help.guide`)}</a>
+          <a href={`/${lang}/contact`} class="btn btn--secondary">{t('pages.company.cta.buttons.contact')}</a>
+        </div>
+      </div>
+    </section>
+  </article>
+</BaseLayout>

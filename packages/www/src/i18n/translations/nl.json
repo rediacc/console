@@ -126,7 +126,8 @@
     "noMatch": "Niets gevonden",
     "stored": "We bewaren uw keuze op dit apparaat.",
     "loading": "Bezig met laden",
-    "failed": "Het menu is niet geladen. Controleer uw verbinding en probeer het opnieuw, of kies hier een taal."
+    "failed": "Het menu is niet geladen. Controleer uw verbinding en probeer het opnieuw, of kies hier een taal.",
+    "continueIn": "Verder in: {{language}}"
   },
   "footer": {
     "columns": {
@@ -145,7 +146,6 @@
     },
     "organizationLinks": {
       "aboutUs": "Over ons",
-      "company": "Bedrijf",
       "contact": "Contact",
       "workWithUs": "Werk met ons",
       "availability": "Beschikbare landen"
@@ -374,74 +374,110 @@
         "description": "Neem contact op met het Rediacc-team over disaster recovery, partnerschappen of technische vragen. We antwoorden binnen 48 uur.",
         "keywords": "Rediacc contact, disaster-recoveryplatform, geverifieerde back-ups"
       },
-      "info": {
-        "title": "Wat u krijgt",
-        "description": "Rechtstreeks contact met het engineeringteam. We antwoorden binnen 48 uur.",
-        "methods": {
-          "general": {
-            "title": "Vragen?"
+      "title": "Schrijf ons",
+      "subtitle": "Vertel ons in uw eigen woorden wat u nodig heeft. We antwoorden binnen 48 uur.",
+      "topics": {
+        "title": "Wat ons helpt om goed te antwoorden",
+        "items": [
+          {
+            "title": "U heeft een vraag",
+            "body": "Wat het doet, wat het kost of of het bij uw systemen past: vraag het zoals u het aan een collega zou vragen."
           },
-          "technicalSupport": {
-            "title": "Bestaande klanten",
-            "description": "Neem rechtstreeks contact op met uw ondersteuningsteam."
+          {
+            "title": "Iets werkt niet",
+            "body": "Schrijf vanaf het e-mailadres van uw account. Vertel wat u deed en wat u zag. Stuur ons nooit een wachtwoord of een toegangssleutel."
+          },
+          {
+            "title": "U wilt met ons werken",
+            "body": "Als setup-expert, designpartner of reseller. Drie zinnen over uzelf zijn genoeg."
           }
-        }
+        ]
+      },
+      "direct": {
+        "title": "Zonder het formulier",
+        "email": "E-mail",
+        "post": "Per post"
       }
     },
     "company": {
       "meta": {
-        "title": "Bedrijf | Rediacc - Back-ups die ransomware overleven",
-        "description": "Rediacc bouwt self-hosted software voor back-up en disaster recovery waarmee u productie kloont, veilig test en herstelt uit back-ups.",
+        "title": "Bedrijf | Rediacc: kopieën en back-ups op uw eigen servers",
+        "description": "Rediacc maakt software die hele apps met hun gegevens kopieert, back-upt en terughaalt, op uw eigen servers. Lees wat we doen en hoe we werken.",
         "keywords": "Rediacc bedrijf, self-hosted back-up, disaster-recoverysoftware, betrouwbare infrastructuur"
       },
       "hero": {
-        "title": "Back-up- en herstelsoftware die u zelf beheert",
-        "subtitle": "Rediacc is gemaakt voor teams die productiesystemen draaien en het zich niet kunnen veroorloven die te verliezen."
+        "title": "Eerst op een kopie, dan pas in het echt",
+        "subtitle": "Rediacc maakt software voor teams waarvan de systemen niet mogen uitvallen. Het draait op uw eigen servers en u houdt zelf de regie."
       },
       "overview": {
         "title": "Wat we doen",
-        "description": "Rediacc is self-hosted software voor back-up, klonen en disaster recovery. De software draait op uw eigen servers, kopieert complete productiesystemen in seconden en herstelt applicaties met hun gegevens uit back-ups."
-      },
-      "mission": {
-        "title": "Onze missie: rampen onmogelijk maken",
-        "description": "Elke 47 dagen verwijdert AI een productiedatabase. Elk jaar valt 1,71% van de schijven uit. 75% van de ransomware richt zich op back-ups.",
-        "belief": "Het Free-abonnement doet alles wat de betaalde abonnementen doen. Dezelfde btrfs-klonen. Dezelfde LUKS-versleuteling. Dezelfde vergrendelde back-ups die maar één keer beschreven worden. Alleen kleinere limieten. Geen afgeschermde functies. Geen lokkertjes."
-      },
-      "values": {
-        "title": "Onze waarden",
         "items": {
-          "simplicity": {
-            "title": "Eenvoud voorop",
-            "description": "Eén opdracht om 241 GB aan live gegevens te kopiëren. Meer complexiteit is er niet."
+          "copy": {
+            "title": "Kopiëren",
+            "body": "Met één opdracht kopieert u in seconden een hele draaiende app met alle gegevens. U test op de kopie en het echte systeem draait gewoon door."
           },
-          "security": {
-            "title": "Beveiliging in het ontwerp",
-            "description": "LUKS-versleuteling op schijf. TLS over het netwerk. Een aparte Docker-engine voor elke app. Elke laag afgeschermd."
+          "backUp": {
+            "title": "Back-up maken",
+            "body": "Back-ups verlaten uw server versleuteld met uw sleutel. Na de eerste gaat alleen nog over de lijn wat is veranderd."
           },
-          "success": {
-            "title": "Succes van de klant",
-            "description": "We meten onszelf aan uw hersteltijd, niet aan ons aantal functies."
-          },
-          "innovation": {
-            "title": "Voortdurende innovatie",
-            "description": "We leveren wekelijks. Elke release lost een echt deploymentprobleem op dat onze gebruikers hebben gemeld."
-          },
-          "global": {
-            "title": "Wereldwijd denken",
-            "description": "Veel talen. Gebruiksgegevens blijven in de EU. Een bedrijf in de EU, met de AVG ingebouwd."
-          },
-          "transparency": {
-            "title": "Transparantie",
-            "description": "Open communicatie, eerlijke prijzen en duidelijke documentatie. Geen verborgen kosten, geen verrassingen, geen kleine lettertjes."
+          "bringBack": {
+            "title": "Terughalen",
+            "body": "Een back-up komt terug als een nieuwe kopie, met containers, gegevens en instellingen. U controleert hem voordat u hem gebruikt."
           }
         }
       },
+      "mission": {
+        "title": "Geen team zou tegen de volgende update op moeten zien",
+        "description": "Eerst kopiëren, dan pas aanpassen. Een back-up maken voordat u hem nodig heeft. En testen voordat u erop vertrouwt."
+      },
+      "values": {
+        "title": "Hoe we werken",
+        "items": {
+          "simplicity": {
+            "title": "Gewone woorden, simpele stappen",
+            "description": "Eén opdracht, of één vraag in gewone taal aan onze AI-assistent. Onze hulppagina’s leggen hetzelfde uit in veel talen."
+          },
+          "security": {
+            "title": "Vanaf het begin beveiligd",
+            "description": "Elke app heeft een eigen versleutelde schijf en een eigen Docker-engine. Uw back-ups verlaten uw server versleuteld."
+          },
+          "success": {
+            "title": "U beslist",
+            "description": "Onze AI-assistent zet opdrachten klaar en legt ze uit. U controleert ze en zegt ja."
+          },
+          "innovation": {
+            "title": "Samen met u gebouwd",
+            "description": "We vragen bedrijven waar ze zich zorgen over maken, en daar bouwen we vervolgens aan. Vijf van hen worden onze designpartner.",
+            "link": "Designpartner worden"
+          },
+          "global": {
+            "title": "Thuis in de EU",
+            "description": "We zijn een bedrijf in de EU. Gebruiksgegevens worden in de EU opgeslagen en pas verstuurd nadat u toestemming heeft gegeven."
+          },
+          "transparency": {
+            "title": "Open over prijzen en grenzen",
+            "description": "Onze prijzen staan op de website. We vertellen u ook wat de software niet kan."
+          }
+        }
+      },
+      "facts": {
+        "title": "Bedrijfsgegevens",
+        "founder": "Oprichter",
+        "business": "Wat we maken",
+        "businessValue": "Software die serverapps kopieert, back-upt en terughaalt",
+        "madeFor": "Gemaakt voor",
+        "madeForValue": "Teams die hun eigen servers beheren",
+        "since": "Werk aan Rediacc sinds",
+        "registered": "Ingeschreven sinds",
+        "contact": "Contact",
+        "legal": "Alle juridische gegevens"
+      },
       "cta": {
-        "title": "Probeer het gratis",
-        "subtitle": "Maak een gratis account aan en installeer de CLI.",
+        "title": "Probeer het op uw eigen server",
+        "subtitle": "Het Free-abonnement kopieert, versleutelt en maakt back-ups net als de betaalde abonnementen, alleen met lagere limieten. De opslag voor de back-ups regelt u zelf.",
         "buttons": {
-          "contact": "Neem contact op",
-          "learnMore": "Zo werkt het"
+          "start": "Gratis beginnen",
+          "contact": "Schrijf ons"
         }
       }
     },
@@ -9538,17 +9574,135 @@
       "meta": {
         "title": "Aan de slag met Rediacc | Gratis account of CLI",
         "description": "Twee gratis manieren om te beginnen: een account voor dashboard, licenties en back-upopslag, of de CLI zonder account."
+      },
+      "title": "Gratis beginnen",
+      "subtitle": "Er zijn twee manieren. Beide zijn gratis en we vragen geen betaalgegevens.",
+      "account": {
+        "title": "Met een account",
+        "for": "U werkt graag in de browser.",
+        "points": [
+          "Console en AI-assistent in uw browser",
+          "Apps van maximaal {{gb}} GB, op {{machines}} servers",
+          "Voor één persoon",
+          "Back-ups gaan naar uw eigen S3-opslag"
+        ]
+      },
+      "cli": {
+        "title": "Zonder account",
+        "for": "U werkt graag met de opdrachtregel.",
+        "points": [
+          "Onze opdrachtregeltool voor Linux, macOS en Windows",
+          "Eén gratis licentie voor elke app van maximaal {{gb}} GB",
+          "Geen naam en geen e-mailadres nodig",
+          "U kunt later een account aanmaken"
+        ]
+      },
+      "hint": "Twijfelt u? Neem dan het account. De opdrachtregeltool werkt daar ook mee.",
+      "next": {
+        "title": "Uw eerste stappen",
+        "items": [
+          {
+            "title": "Een server toevoegen",
+            "body": "Een Linux-server die van u is of die u huurt. De software draait daar, niet bij ons."
+          },
+          {
+            "title": "Een kopie maken",
+            "body": "Neem een kleine app, kopieer die en verander iets. Het origineel blijft zoals het is."
+          },
+          {
+            "title": "Een back-up terughalen",
+            "body": "Maak één keer een back-up van de app en haal die terug als een nieuwe kopie. Dan weet u dat het werkt."
+          }
+        ]
+      },
+      "help": {
+        "title": "Hulp nodig?",
+        "body": "Onze handleiding laat elke stap zien met de bijbehorende opdracht. Loopt u vast, schrijf ons dan.",
+        "guide": "Lees de snelstartgids"
       }
     },
     "workWithUs": {
       "breadcrumb": "Werk met ons",
       "meta": {
         "title": "Werk met ons als zelfstandige partner",
-        "description": "Kent u een bedrijf dat veilige kopieën van zijn systemen nodig heeft? Stel het voor of verkoop met ons. Zelfstandig werk voor ingeschreven bedrijven."
+        "description": "Richt Rediacc in voor uw eigen klanten, introduceer een bedrijf bij ons of verkoop samen met ons. Zelfstandig werk voor ingeschreven bedrijven."
       },
       "hero": {
         "title": "Goed werk, op uw eigen voorwaarden",
-        "subtitle": "Kent u bedrijven die Rediacc kunnen gebruiken? Stel ze aan ons voor, of verkoop met ons. U blijft zelfstandig en beslist wanneer u werkt."
+        "subtitle": "U beheert servers voor andere bedrijven. Geef ze veilige kopieën en geteste back-ups. U blijft zelfstandig.",
+        "cta": "Word setup-expert"
+      },
+      "setup": {
+        "title": "Setup-expert: uw klant, uw werk, uw prijs",
+        "lede": "U installeert Rediacc bij uw klanten en beheert het. Zij betalen u voor uw werk, tegen uw prijs. De licentie staat op naam van uw klant, en de klant geeft u toegang.",
+        "flow": {
+          "you": "U",
+          "youNote": "de setup-expert",
+          "customer": "Uw klant",
+          "customerNote": "heeft de servers",
+          "rediacc": "Rediacc",
+          "rediaccNote": "maakt de software",
+          "work": "uw werk",
+          "paysYou": "betaalt u",
+          "software": "de software",
+          "paysPlan": "betaalt een abonnement",
+          "help": "Rediacc geeft u handleidingen en antwoorden"
+        },
+        "parts": {
+          "title": "Wie doet wat",
+          "items": [
+            {
+              "title": "U",
+              "body": "U kent de klant, kiest wat past en bent er als de klant belt."
+            },
+            {
+              "title": "Onze AI-assistent",
+              "body": "Die zet opdrachten klaar en legt ze uit. U controleert ze en zegt ja. De assistent beslist nooit voor u."
+            },
+            {
+              "title": "Rediacc",
+              "body": "Onze handleidingen en video’s laten u het product zien. U oefent met een gratis account en wij beantwoorden uw vragen."
+            }
+          ]
+        },
+        "start": {
+          "title": "Zo begint het",
+          "items": [
+            {
+              "title": "Vertel wie u bent",
+              "body": "Drie zinnen zijn genoeg: uw bedrijf, uw klanten, uw systemen."
+            },
+            {
+              "title": "Doe een eerste opdracht",
+              "body": "Zet een app op een testserver, maak er een kopie van en haal een back-up terug."
+            },
+            {
+              "title": "Begin met één klant",
+              "body": "U bepaalt wie, wanneer en tegen welke prijs. Bij de eerste installatie helpen we mee."
+            }
+          ]
+        },
+        "know": {
+          "title": "Goed om te weten als setup-expert",
+          "items": [
+            {
+              "title": "Uw klant betaalt u",
+              "body": "Wij betalen het installatiewerk niet en we nemen geen deel van uw prijs."
+            },
+            {
+              "title": "De vergoeding voor een introductie staat hier los van",
+              "body": "U kunt ook verwijzingspartner worden. Betaalt de klant u voor advies of werk, dan moet de directie van de klant vóór de eerste bestelling schriftelijk akkoord gaan. Er is geen vergoeding als u over de aankoop beslist of de bestelling afhandelt."
+            },
+            {
+              "title": "Liever zelf verkopen?",
+              "body": "Dat kan vanaf 40 licenties. Als reseller koopt u bij ons in en verkoopt u onder uw eigen naam, tegen uw eigen prijs. Onze partnerpagina legt uit hoe."
+            }
+          ]
+        },
+        "final": {
+          "title": "U kent de servers. Wij weten hoe back-ups werken.",
+          "body": "Vertel ons wie u bent. Drie zinnen zijn genoeg."
+        }
       },
       "facts": {
         "title": "Goed om eerst te weten",
@@ -9576,8 +9730,8 @@
         }
       },
       "list": {
-        "title": "Twee manieren om met ons te werken",
-        "lede": "Nieuw hier? Begin met introducties. Het is eenvoudig en gratis.",
+        "title": "Andere manieren om met ons te werken",
+        "lede": "Beheert u geen servers? Begin dan met introducties. Dat is eenvoudig en gratis.",
         "cta": "Meer lezen"
       },
       "product": {
@@ -9774,7 +9928,7 @@
             },
             {
               "title": "Vertel over uw werk",
-              "body": "Beantwoord schriftelijk enkele vragen over uw ervaring. Als we u het gesprek met een AI aanbieden, kunt u in plaats daarvan dat kiezen."
+              "body": "Beantwoord schriftelijk enkele vragen over uw ervaring."
             },
             {
               "title": "Een mens beslist",
@@ -9785,24 +9939,6 @@
               "body": "U ziet de overeenkomst en alle vergoedingen voordat u tekent. Als een klant betaalt, verdient u uw vergoeding, en we betalen die uiterlijk aan het einde van de volgende maand."
             }
           ],
-          "talk": {
-            "title": "Een kort gesprek, of schriftelijk",
-            "lede": "We willen horen hoe u werkt. Als we u beide manieren aanbieden, kiest u.",
-            "items": [
-              {
-                "title": "Gesprek met een AI",
-                "body": "Het gesprek loopt in uw browser. De stem zegt aan het begin dat het een AI is. We bewaren het geluid niet, alleen de tekst gedurende een vaste tijd."
-              },
-              {
-                "title": "Schriftelijk antwoorden",
-                "body": "U krijgt dezelfde vragen en kunt de tijd nemen. Als we u het gesprek niet aanbieden, antwoordt u schriftelijk."
-              },
-              {
-                "title": "Een mens beslist",
-                "body": "De AI geeft geen score en maakt geen keuze. Een mens leest uw antwoorden en beslist."
-              }
-            ]
-          },
           "who": [
             "U heeft een bedrijf met minstens drie medewerkers",
             "Uw bedrijf is ingeschreven en heeft een fiscaal nummer",
@@ -9852,12 +9988,8 @@
               "answer": "Komt de terugbetaling door een fout van ons of uit coulance, dan houdt u uw vergoeding. Ligt de reden niet bij ons, dan is er voor dat geld geen vergoeding. We verrekenen die vergoeding met uw latere vergoedingen, en wat dan nog openstaat, betaalt u terug."
             },
             {
-              "question": "Moet ik met een AI praten?",
-              "answer": "Nee. U kunt dezelfde vragen altijd schriftelijk beantwoorden."
-            },
-            {
-              "question": "Beslist de AI over mij?",
-              "answer": "Nee. Een mens leest uw antwoorden en beslist. De AI geeft geen score."
+              "question": "Wie beslist over mij?",
+              "answer": "Een mens. Iemand van ons team leest uw antwoorden en beslist."
             },
             {
               "question": "Mag ik ook voor andere bedrijven werken?",
@@ -9874,6 +10006,113 @@
             "cta": "Bekijk de rol van verwijzingspartner"
           }
         }
+      }
+    },
+    "designPartners": {
+      "breadcrumb": "Designpartners",
+      "meta": {
+        "title": "Designpartners: bouw met ons mee aan Rediacc",
+        "description": "We kiezen vijf bedrijven en werken met ieder nauw samen. Het Business-abonnement voor de helft zolang u klant blijft, voor maximaal 10 licenties."
+      },
+      "hero": {
+        "eyebrow": "Designpartners",
+        "title": "Bouw mee aan Rediacc",
+        "subtitle": "We kiezen vijf bedrijven en werken met ieder nauw samen. U gebruikt Rediacc op een echt systeem, en wat u nodig heeft, bepaalt mede wat we hierna bouwen.",
+        "cta": "Vertel over uw systemen"
+      },
+      "time": {
+        "title": "Zes maanden samen optrekken",
+        "lede": "We werken met vijf bedrijven, niet meer. Zo krijgt iedereen een echt antwoord van een echt mens.",
+        "start": "We zetten het samen op",
+        "startNote": "Uw eerste systeem",
+        "talks": "Elke maand een eerlijk gesprek",
+        "talksNote": "30 minuten, zes keer",
+        "end": "We kijken terug",
+        "endNote": "En wat hierna komt"
+      },
+      "price": {
+        "title": "De helft van de prijs, zolang u klant blijft",
+        "note": "Op het Business-abonnement, voor maximaal 10 licenties, vanaf de eerste dag."
+      },
+      "deal": {
+        "title": "Wat u krijgt en wat we vragen",
+        "getTitle": "U krijgt",
+        "get": [
+          "Het Business-abonnement voor de helft zolang u klant blijft, voor maximaal 10 licenties",
+          "De inrichting van uw eerste systeem, die we samen met u doen",
+          "Een directe lijn met de mensen die Rediacc bouwen",
+          "Uw wensen bekijken we als eerste. We zeggen eerlijk wat we wel en niet gaan bouwen"
+        ],
+        "askTitle": "Wij vragen",
+        "ask": [
+          "Gebruik het op één echt systeem, niet alleen op een testsysteem",
+          "Praat eens per maand 30 minuten met ons",
+          "Vertel ons ook wat niet goed is, niet alleen wat wel goed gaat",
+          "Vindt u het goed, laat ons dan uw verhaal vertellen. U leest het eerst"
+        ]
+      },
+      "fit": {
+        "title": "Voor wie het past",
+        "items": [
+          {
+            "title": "U heeft eigen servers",
+            "body": "In eigen pand of gehuurd, met systemen die niet mogen uitvallen."
+          },
+          {
+            "title": "U wilt veilig testen of kopiëren",
+            "body": "U wilt een update op een volledige kopie proberen voordat hij het echte systeem raakt."
+          },
+          {
+            "title": "U kunt beslissen",
+            "body": "Bij u kan één persoon ja zeggen en kan één persoon met ons aan de slag."
+          }
+        ]
+      },
+      "rules": {
+        "title": "Open spelregels",
+        "items": [
+          {
+            "title": "Een duidelijke prijs",
+            "body": "De helft van onze huidige lijstprijs voor maximaal 10 licenties, vanaf de eerste dag. Extra licenties kosten de normale prijs. Combineren met een andere korting, zoals die voor start-ups, kan niet."
+          },
+          {
+            "title": "U gaat over uw eigen verhaal",
+            "body": "Zegt u nee, dan houdt u alle voordelen. Publiceren we het verhaal, dan vermelden we dat u de helft betaalt."
+          },
+          {
+            "title": "Een gewoon contract",
+            "body": "Voordat u beslist, krijgt u een schriftelijk persoonlijk aanbod. U heeft alle rechten van het Business-abonnement en kunt opzeggen aan het einde van elke betaalde periode. Het aanbod geldt alleen voor uw bedrijf en vervalt als het bedrijf wordt verkocht."
+          }
+        ]
+      },
+      "start": {
+        "title": "Zo begint u",
+        "items": [
+          {
+            "title": "Schrijf ons",
+            "body": "Vertel wat u draait, waar u zich het meest zorgen over maakt en wat voor u een goed resultaat zou zijn. U krijgt altijd antwoord, ook als het nee is."
+          },
+          {
+            "title": "Een eerste gesprek",
+            "body": "30 minuten om te zien of het voor beide kanten klopt."
+          },
+          {
+            "title": "Uw persoonlijke aanbod",
+            "body": "U leest het, vraagt wat u wilt en beslist daarna."
+          }
+        ]
+      },
+      "person": {
+        "title": "Uw contactpersoon",
+        "quote": "Waar maakt u zich zorgen over bij uw servers? Schrijf ons, dan krijgt u antwoord.",
+        "role": "Oprichter van Rediacc",
+        "photo": "Portret van {{name}}",
+        "link": "Profiel op LinkedIn"
+      },
+      "band": {
+        "title": "Bouw mee aan Rediacc",
+        "body": "We kiezen vijf bedrijven als designpartner. Zij krijgen het Business-abonnement voor de helft en een directe lijn met ons.",
+        "cta": "Bekijk ons aanbod"
       }
     },
     "businessGuide": {
@@ -10012,6 +10251,7 @@
       },
       "breadcrumb": "Beschikbaarheid",
       "title": "Waar Rediacc beschikbaar is",
+      "subtitle": "Bekijk wat vandaag in uw land kan, en waarom iets niet kan.",
       "choice": {
         "label": "Mijn land is",
         "placeholder": "Maak een keuze",
@@ -10023,6 +10263,12 @@
         "companies": "Betaalde abonnementen voor bedrijven",
         "privatePeople": "Betaalde abonnementen voor particulieren",
         "partners": "Werk met ons als partner"
+      },
+      "about": {
+        "free": "Om Rediacc te proberen en voor kleine apps. Geen betaalgegevens nodig.",
+        "companies": "Voor bedrijven, overheidsinstanties en andere organisaties.",
+        "privatePeople": "Voor mensen die voor zichzelf bestellen.",
+        "partners": "U brengt ons klanten en krijgt een vergoeding wanneer zij betalen."
       },
       "short": {
         "free": "Gratis abonnement",
@@ -10096,6 +10342,10 @@
         "title": "Alle landen",
         "hint": "De cijfers tonen in hoeveel landen het vandaag mogelijk is, ook op aanvraag of via een aanbod.",
         "count": "{{count}} van {{total}}"
+      },
+      "help": {
+        "title": "Ontbreekt er iets in uw land?",
+        "body": "Vertel ons wat u nodig heeft. Dat helpt ons bepalen waar we hierna naartoe gaan, en u krijgt antwoord."
       },
       "regions": {
         "eu": "Europese Unie",
