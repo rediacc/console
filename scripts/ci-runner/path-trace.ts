@@ -69,6 +69,10 @@ export const TRACE_SYSCALLS = '%file,getdents,getdents64,fchdir,connect,clone,cl
 export const FOLD_DIR_FRACTION = 0.5;
 /** ...and it holds at least this many tracked files, so a lone file stays exact. */
 export const FOLD_MIN_FILES = 4;
+/** Source trees that a gate loads as one: from this many files read below the directory it stands whole, `dir/**`. The commands of rdc import each other, so every new file of it was missing in each list by name. */
+export const LOADED_AS_ONE: ReadonlyArray<{ dir: string; from: number }> = [
+  { dir: 'packages/cli/src', from: 100 },
+];
 /** A gate whose folded globs reach more than this share of the tracked entries stays whole-tree. */
 export const WHOLE_TREE_FRACTION = 0.3;
 /** Paths a traced process reads for a reason that is not the gate's: each one named, counted and printed, never silently dropped. */
@@ -1628,6 +1632,8 @@ export function fold(
     dirGlobs.add(c);
     return true;
   };
+  for (const { dir, from } of LOADED_AS_ONE)
+    if (files.filter((f) => f.startsWith(`${dir}/`)).length >= from) addDir(dir);
   // A listing is names, not content: it goes to `lists` (the root included), which hashes the directory's tracked children and none of their bytes. A directory whose own name holds a glob character cannot be a `lists` item (input-hash.ts refuses it), so it keeps the content glob of its nearest clean ancestor.
   const listDirs = new Set<string>();
   for (const d of attr.listed) {
@@ -3265,6 +3271,19 @@ async function selftest(): Promise<number> {
   check(
     v3.kind === 'paths' && v3.paths.join(',') === 'b/x.ts,b/y.ts',
     'CONTROL: exactly half does not fold'
+  );
+  const cliFiles = (n: number) => Array.from({ length: n }, (_, i) => `packages/cli/src/c${i}.ts`);
+  const cliView: RepoView = {
+    ...view,
+    files: [...cliFiles(300), ...Array.from({ length: 2000 }, (_, i) => `z/${i}.md`)],
+  };
+  const pathsOf = (n: number): string => {
+    const v = fold(attribute(mk(cliFiles(n)), cliView), cliView);
+    return v.kind === 'paths' ? v.paths.join(',') : v.reason;
+  };
+  check(
+    pathsOf(100) === 'packages/cli/src/**' && pathsOf(99) === [...cliFiles(99)].sort().join(','),
+    `a hundred files of rdc stand as the whole tree, 99 stand by name (got ${pathsOf(100).slice(0, 80)})`
   );
   const v4 = fold(attribute(mk(['a/one.txt', '.git/index']), view), view);
   check(
