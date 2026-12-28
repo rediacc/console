@@ -221,13 +221,13 @@ function targets(root: string): string[] {
     // scanned a file that was never mine". Any future document explaining the idiom would have done the same.
     //
     // OPEN_RE is anchored to a whole line, so a quotation inside prose or a table cell is not a marker and a marker is never a quotation. That is the same predicate findRegions uses, which is the point: discovery and parsing must agree, or a file can be adopted by one and refused by the other.
-    if (
-      fs
-        .readFileSync(abs, 'utf-8')
-        .split('\n')
-        .some((l) => OPEN_RE.test(l))
-    )
-      found.push(f);
+    let text: string;
+    try {
+      text = fs.readFileSync(abs, 'utf-8');
+    } catch {
+      continue; // gone since the stat above: a check running beside this one removed its own file
+    }
+    if (text.split('\n').some((l) => OPEN_RE.test(l))) found.push(f);
   }
   return found;
 }
@@ -238,6 +238,10 @@ interface Rendered {
   next: string;
   providers: string[];
 }
+
+/** The page `--selftest` lays into the working tree for a moment. Checks run beside each other, so a second run of this script can list that page and find it gone, or read a provider that does not exist: it is no document of the repo, and only `--could-affect` answers for it. */
+const isSelftestProbe = (f: string): boolean =>
+  path.basename(f).startsWith('.selftest-untracked-');
 
 function build(root: string): { rendered: Rendered[] } | { errors: string[] } {
   const cache = new Map<string, string[]>();
@@ -254,6 +258,7 @@ function build(root: string): { rendered: Rendered[] } | { errors: string[] } {
   const rendered: Rendered[] = [];
   const errors: string[] = [];
   for (const f of targets(root)) {
+    if (isSelftestProbe(f)) continue;
     const current = readTargetContent(root, f);
     const res = rewriteRegions(current, renderProvider);
     if ('errors' in res) {
@@ -1624,6 +1629,15 @@ function selftest(): number {
       'the could-affect answer names an untracked www markdown page as a target',
       wp.paths === 1 && wp.targets.includes(`${WWW_FX}/.selftest-untracked-www-probe.md`),
       wp
+    );
+    const beside = build(ROOT);
+    ck(
+      'CONTROL: a check that runs while the selftest page lies in the tree neither reads nor judges it',
+      targets(ROOT).some(isSelftestProbe) &&
+        ('errors' in beside
+          ? !beside.errors.some((e) => e.includes('.selftest-untracked-'))
+          : !beside.rendered.some((x) => isSelftestProbe(x.file))),
+      'errors' in beside ? beside.errors : beside.rendered.length
     );
   } finally {
     fs.rmSync(wwwProbe, { force: true });
