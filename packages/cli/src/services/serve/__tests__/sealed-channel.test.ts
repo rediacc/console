@@ -373,6 +373,16 @@ describe('a sealed session (box E7)', () => {
     expect(s.calls).toHaveLength(0);
   });
 
+  it('refuses a run whose descriptor names the digest of another one, which the account service has let in', async () => {
+    const s = await bootSealed();
+    const other: Run = { ...READ, pathKey: 'repo list', params: { machine: 'm1' } };
+    const { digest } = await descriptorOf(s, { ...other, params: {} });
+    const { status, text } = await sealedRun(s, other, {}, undefined, { digest });
+    expect(status).toBe(403);
+    expect(JSON.parse(text)).toMatchObject({ code: 'EXEC_RUN_DESCRIPTOR_MISMATCH' });
+    expect(s.calls).toHaveLength(0);
+  });
+
   it('refuses a run whose descriptor does not match the sealed request', async () => {
     const s = await bootSealed();
     const lie = { ...(await descriptorOf(s, DELETE)), grand: false, preview: true };
