@@ -13,13 +13,12 @@ import {
   type StreamLine,
 } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { listProxyTools } from '@rediacc/shared/mcp/registry';
+import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import { jsonSchema, type LanguageModel, type ToolSet, tool } from 'ai';
 import { nameIdsOfInput } from '../../utils/ids-as-names.js';
-import { buildChangeListTool } from '../ai/change-list.js';
 import { chatDescriptionOf, chatSchemaOf } from '../ai/config-answer.js';
-import { type AiFormToolContext, buildFormTool } from '../ai/form-tool.js';
 import type { AiConversationFacts } from '../ai/guards/pipeline.js';
+import { askingForMore, withoutMore } from '../ai/list-first.js';
 import { presentTool } from '../ai/present-table.js';
 import { ProviderProfileError } from '../ai/provider.js';
 import {
@@ -56,6 +55,7 @@ import {
   AgentSessionRefused,
   AgentSessionUnavailable,
 } from './agent-grant-session.js';
+import { formToolsOf, netOf } from './ai-chat-form-tools.js';
 import {
   createSessionRedactor,
   type SessionRedactor,
@@ -232,10 +232,12 @@ export interface ChatToolHost {
   suggestions?: SuggestionBudget;
   /** Offer the `ask_form` tool (form-tool.ts): a streamed chat on the caller's own config only. */
   offerForm?: boolean;
-  /** Offer the `change_list` tool beside it (change-list.ts). Off until the page draws a list and the tools ask for one. */
+  /** Offer the `change_list` tool beside it (change-list.ts). */
   offerList?: boolean;
   /** The page draws the questions of an app (`knowsAsks` of the turn's sealed body). */
   knowsAsks?: boolean;
+  /** The page draws a list of changes; without its word none is offered. */
+  knowsLists?: boolean;
   /** Keep no stored result of a run: a form command that carried a secret (ai-form-routes.ts). */
   storeResults?: false;
 }
@@ -296,7 +298,7 @@ export function commandLineOf(name: string, input: unknown): string | undefined 
   const entry = listProxyTools().find((e) => e.name === name);
   const command = entry ? getCommand(entry.command) : undefined;
   if (!entry || !command) return undefined;
-  const request = requestOf(entry, command, (input ?? {}) as Record<string, unknown>);
+  const request = requestOf(entry, command, withoutMore((input ?? {}) as Record<string, unknown>));
   const words = judgeArgvOf({
     pathKey: command.pathKey,
     params: maskParams(command, request.params),
@@ -530,27 +532,6 @@ function unrunnable(host: ChatToolHost): AiToolContext {
   };
 }
 
-/** The tools that put commands to the person: the form, and the list of changes where the host offers it. */
-function formToolsOf(host: ChatToolHost): ToolSet {
-  const { handle } = host.session;
-  const context: AiFormToolContext = {
-    principal: handle.principal,
-    // Read at each call: a command of this turn can have made what the form names.
-    get config() {
-      return currentRunConfig(handle.config);
-    },
-    agentGrant: handle.overrides,
-    ...(handle.grantId === '' ? { askForOriginals: true as const } : {}),
-    authorize: host.deps.authorize,
-    ...(host.facts ? { facts: host.facts } : {}),
-    ...(host.knowsAsks ? { knowsAsks: true } : {}),
-  };
-  return {
-    ...buildFormTool(context),
-    ...(host.offerList ? buildChangeListTool(context) : {}),
-  };
-}
-
 /**
  * The AI SDK tool set of one chat turn: the proxy-surface registry tools the session's scope
  * admits, `result_query` over the conversation's stored results, and `search` over the CLI commands
@@ -569,18 +550,22 @@ export function chatTools(host: ChatToolHost): ToolSet {
   };
   const reads = new Set<string>();
   const changes = new OneByOne();
+  const net = netOf(host);
+  const schemaOf = (entry: McpToolEntry) =>
+    net ? askingForMore(entry, chatSchemaOf(entry)) : chatSchemaOf(entry);
   for (const entry of listProxyTools()) {
     if (!scopeAdmitsTool(host.session.handle.scope, entry)) continue;
     if (isMemoRead(getCommand(entry.command))) reads.add(entry.name);
     tools[entry.name] = tool({
       description: chatDescriptionOf(entry),
-      inputSchema: jsonSchema<Record<string, unknown>>(chatSchemaOf(entry)),
+      inputSchema: jsonSchema<Record<string, unknown>>(schemaOf(entry)),
       execute: async (input, options) => {
-        const run = () =>
-          runChatTool(turnHost, entry, input, {
+        const call = () =>
+          runChatTool(turnHost, entry, withoutMore(input), {
             toolCallId: options.toolCallId,
             ...(options.abortSignal ? { abortSignal: options.abortSignal } : {}),
           });
+        const run = () => (net ? net.run(entry, input, call) : call());
         const result = await (reads.has(entry.name)
           ? run()
           : changes.run(
@@ -599,7 +584,7 @@ export function chatTools(host: ChatToolHost): ToolSet {
   }
   const memoized = withTurnMemo(tools, (name) => reads.has(name), redactor);
   if (!host.offerForm) return memoized;
-  return { ...memoized, ...formToolsOf(host) };
+  return { ...memoized, ...formToolsOf(host, net) };
 }
 
 /** The next steps of one turn, checked against the session's newest config: a fork of this turn can be offered in it. */

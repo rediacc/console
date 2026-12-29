@@ -227,6 +227,8 @@ export const ChatRequestSchema = z.object({
   utcOffsetMinutes: z.number().int().min(-840).max(840).optional().catch(undefined),
   /** The page draws the questions of an app as fields of a form (shared ai/form-asks.ts); an older page does not say it. */
   knowsAsks: z.literal(true).optional().catch(undefined),
+  /** The page draws a list of changes (shared ai/change-list.ts); one that was open before it existed does not say it. */
+  knowsLists: z.literal(true).optional().catch(undefined),
   /** The language of the portal, for an answer to words that tell none; an unknown one is dropped. */
   language: z.enum(SUPPORTED_LANGUAGES).optional().catch(undefined),
   /**

@@ -442,10 +442,8 @@ export function registerAiRoutes(
       reply.take(event);
       // The card is kept as streamed, so its answer is judged against it, never the page's copy.
       if (event.type === 'question') {
-        cards.remember(session.handle.principal.orgId, body.conversationId, {
-          toolCallId: event.toolCallId,
-          questions: event.questions,
-        });
+        const { toolCallId, questions } = event;
+        cards.remember(principal.orgId, body.conversationId, { toolCallId, questions });
       }
       io.emit(toldTo(session, event));
       const card = guards.cardAfter(event);
@@ -468,7 +466,8 @@ export function registerAiRoutes(
     const tools = chatTools({
       ...host,
       suggestions,
-      ...{ offerForm: form.offered, offerList: ai.offerList, knowsAsks: body.knowsAsks },
+      ...{ offerForm: form.offered, offerList: ai.offerList },
+      ...{ knowsAsks: body.knowsAsks, knowsLists: body.knowsLists },
     });
     // The approved calls run first, each on its own grant, so the model reads their results.
     if (body.resume) {

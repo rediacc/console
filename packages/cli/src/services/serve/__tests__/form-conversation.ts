@@ -96,8 +96,9 @@ export function conversation(
   steps: ReturnType<typeof step>[],
   /** The config of each request, as the client seals it anew. */
   loadConfig: () => RdcConfig = () => ({ ...CONFIG }),
-  /** `ai: false` is a config in which no assistant is set up. */
-  world: { ai?: boolean } = {}
+  /** `ai: false` is a config in which no assistant is set up, `list: false` a chat that offers no list of changes,
+   * `oldPage` one of a page that was open before there were lists. */
+  world: { ai?: boolean; list?: boolean; oldPage?: boolean } = {}
 ) {
   // The stored results of a conversation outlive a test, so each has its own.
   conversations += 1;
@@ -136,7 +137,11 @@ export function conversation(
     },
     {
       ...{ modes: new AiConversationStore(), approvals: new AiApprovalLedger() },
-      ...{ forms: new AiFormLedger(), chat: { createModel: () => model }, offerList: true },
+      ...{
+        forms: new AiFormLedger(),
+        chat: { createModel: () => model },
+        offerList: world.list !== false,
+      },
     }
   );
   const post = async (route: string, body: unknown, token = 'rdt_owner') => {
@@ -147,7 +152,10 @@ export function conversation(
   let lastLine: Event = {};
   const messages: { role: string; content: string }[] = [];
   const chat = async (more: object): Promise<Event[]> => {
-    const text = await post(AI_ROUTES.chat, { conversationId, messages, ...more });
+    const text = await post(AI_ROUTES.chat, {
+      ...{ conversationId, messages, ...more },
+      ...(world.oldPage ? {} : { knowsLists: true }),
+    });
     const lines = text.split('\n').filter(Boolean);
     lastLine = JSON.parse(lines.at(-1) ?? '{}') as Event;
     return lines.map((line) => (JSON.parse(line) as { ai?: Event }).ai ?? {});
@@ -189,8 +197,9 @@ export function conversation(
     const events = await chat({ resume: { calls: [{ toolCallId, tool: ASK_FORM, input: {} }] } });
     return { answer, events };
   };
+  const offered = () => JSON.stringify(model.doStreamCalls.at(-1)?.tools);
   const heardByModel = () => JSON.stringify(model.doStreamCalls.at(-1)?.prompt);
-  return { say, send, post, heardByModel, lastLine: () => lastLine };
+  return { say, send, post, offered, heardByModel, lastLine: () => lastLine };
 }
 
 export const formOf = (events: Event[]) => events.find(({ type }) => type === 'form');

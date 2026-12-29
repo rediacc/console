@@ -8,19 +8,19 @@
  * approval for each command.
  */
 import { AI_CHANGE_LIST_TOOL, type AiChangeList } from '@rediacc/shared/ai/change-list';
-import { type AskFormInput, AskFormInputSchema } from '@rediacc/shared/ai/form';
+import { AI_FORM_INTRO_MAX, type AskFormInput, AskFormInputSchema } from '@rediacc/shared/ai/form';
 import { isPreviewRun } from '@rediacc/shared/auth';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
-import { omitKey } from '@rediacc/shared/utils/omit-key';
 import { type ToolSet, tool } from 'ai';
 import { z } from 'zod';
 import { ACCOUNT_ASKS_PASSKEY } from '../../config/command-safety.js';
-import { approvalCardOf } from './approval-card.js';
+import { approvalCardOf, deletesWhole } from './approval-card.js';
 import { type AiFormToolContext, checkAskForm, FORM_SHOWN } from './form-tool.js';
 import { changesState } from './guards/ledger.js';
+import { namedButUnused } from './guards/provenance.js';
 import { domainNote, nameProblem } from './list-findings.js';
 import { appOf, configAfter } from './planned-config.js';
 import { checkedCommandOf } from './tools/request.js';
@@ -48,7 +48,7 @@ export const ChangeListInputSchema = z.strictObject({
 });
 
 export const CHANGE_LIST_DESCRIPTION =
-  'For a request that needs two or more commands that change something: names all of them at once, in order, before the first one runs. They are checked together, shown to the user as what will happen, and run in order after the user presses Start. A step can name what an earlier one makes. Leave out reads, and a delete, which is asked for on its own. For one single change call its tool, without a list.';
+  'For a request that needs two or more commands that change something: names all of them at once, in order, before the first one runs. They are checked together, shown to the user as what will happen, and run in order after the user presses Start. A step can name what an earlier one makes. To restart an app, name repo_down and then repo_up: repo_up alone restarts nothing. Leave out reads. A delete comes after the list, on a card of its own. For one single change call its tool, without a list. When the user only asks how something would be done, or which steps it takes, answer in words and call nothing.';
 
 type Blocked = AiChangeList['blocked'][number];
 
@@ -64,13 +64,24 @@ export interface ShownList {
 
 type Step = z.infer<typeof ChangeListInputSchema>['steps'][number];
 
+/** What a step carries beside its command: a list runs in its own way, and has asked its question already. */
+const NOT_OF_THE_COMMAND: ReadonlySet<string> = new Set(['background', 'more_changes']);
+
+/** The input with its fields as the tool spells them: `artifact_ref` for `artifact-ref` is no reason to send a list back. */
+function spelledAs(properties: unknown, input: Record<string, unknown>): Record<string, unknown> {
+  const plain = (field: string) => field.replaceAll('-', '_');
+  const own = new Map(Object.keys(properties ?? {}).map((field) => [plain(field), field]));
+  const kept = Object.entries(input).filter(([field]) => !NOT_OF_THE_COMMAND.has(field));
+  return Object.fromEntries(kept.map(([field, value]) => [own.get(plain(field)) ?? field, value]));
+}
+
 /** One step as a command, `null` for one that changes nothing, or why it is none of a list. */
 function commandOfStep({ tool: name, input }: Step): AiApprovalCommand | null | { reason: string } {
   const spec = listProxyTools().find((entry) => entry.name === name);
   const entry = spec && getCommand(spec.command);
   if (!spec || !entry) return { reason: 'there is no such tool; name one of the command tools' };
   // A list runs its commands itself, one after the other.
-  const checked = checkedCommandOf(spec, omitKey(input, 'background'));
+  const checked = checkedCommandOf(spec, spelledAs(spec.inputSchema.properties, input));
   if ('reason' in checked) return checked;
   const { command } = checked;
   if (!changesState({ entry }) || isPreviewRun(entry, command.params)) return null;
@@ -80,12 +91,12 @@ function commandOfStep({ tool: name, input }: Step): AiApprovalCommand | null | 
 const ON_ITS_OWN =
   'its approval asks for more than one press; leave it out, and call the tool itself, the chat asks for it on a card of its own';
 
-/** Why a command has no place in a list although its input is right: its own card asks for more than a press. */
-function ownCardProblem(ctx: AiFormToolContext, command: AiApprovalCommand): string | null {
+/** Whether the approval of a command asks for more than a press: such a one has its own card and no place in a list. */
+export function hasOwnCard(config: RdcConfig, command: AiApprovalCommand): boolean {
   const entry = getCommand(command.pathKey);
-  if (!entry) return null;
-  if (ACCOUNT_ASKS_PASSKEY.has(command.pathKey)) return ON_ITS_OWN;
-  const app = appOf(ctx.config, command.positionals.ref ?? command.params.ref);
+  if (!entry) return false;
+  if (ACCOUNT_ASKS_PASSKEY.has(command.pathKey) || deletesWhole({ entry, command })) return true;
+  const app = appOf(config, command.positionals.ref ?? command.params.ref);
   const target = app
     ? {
         repo: {
@@ -95,10 +106,10 @@ function ownCardProblem(ctx: AiFormToolContext, command: AiApprovalCommand): str
       }
     : {};
   const card = approvalCardOf({
-    ...{ entry, command, config: ctx.config, userTexts: [] },
+    ...{ entry, command, config, userTexts: [] },
     target: { isOpsVm: false, ...target },
   });
-  return card.typedName === undefined ? null : ON_ITS_OWN;
+  return card.typedName !== undefined;
 }
 
 const POLICY = / is refused by policy: (.*)$/s;
@@ -153,8 +164,8 @@ export async function checkCommands(
   for (const [index, command] of commands.entries()) {
     const now = { ...ctx, config };
     const said = await formProblems(now, form, index);
-    const own = ownCardProblem(now, command);
-    fix.push(...[...said.fix, ...(own ? [own] : [])].map((text) => ({ command: index, text })));
+    const own = hasOwnCard(config, command) ? [ON_ITS_OWN] : [];
+    fix.push(...[...said.fix, ...own].map((text) => ({ command: index, text })));
     const name = nameProblem(now.config, command, index);
     list.blocked.push(...said.blocked, ...(name ? [name] : []));
     list.notes.push(...domainNote(now.config, command, index));
@@ -192,6 +203,31 @@ export function configsOf(config: RdcConfig, commands: readonly AiApprovalComman
   return out;
 }
 
+/**
+ * What the check found, as the introduction of the form. The page has its own words for it; these are for the model, which
+ * reads the form again when the person answers something else than Start.
+ */
+function saidOf(
+  { blocked, notes, unused = [] }: AiChangeList,
+  later: readonly Step[]
+): Pick<AskFormInput, 'intro'> {
+  const at = (command: number, text: string) => `step ${command + 1}: ${text}`;
+  const said = [
+    ...blocked.map((one) => at(one.command, blockedText(one))),
+    ...notes.map(({ command, machine }) => at(command, `${machine} has no domain, so no address`)),
+    ...unused.map((name) => `${name} was named, and no step is about it`),
+  ].join('; ');
+  const lead = blocked.length > 0 ? 'Cannot start, the user was told why' : 'The user was told';
+  const after = later.map(({ tool, input }) => `${tool} ${JSON.stringify(input)}`).join(', then ');
+  const intro = [
+    ...(said ? [`${lead}: ${said}.`] : []),
+    ...(after
+      ? [`Not part of this list, to be called itself once the list has run: ${after}.`]
+      : []),
+  ].join(' ');
+  return intro ? { intro: intro.slice(0, AI_FORM_INTRO_MAX) } : {};
+}
+
 /** Whether `output` is the answer of a list that is shown. */
 export function shownListOf(output: unknown): ShownList | null {
   const shown = output as Partial<ShownList> | null;
@@ -200,43 +236,79 @@ export function shownListOf(output: unknown): ShownList | null {
     : null;
 }
 
+/** The apps the person named and that no step is about, for the page: a model that was asked about it wrote the same again. */
+function unusedOf({ facts, config }: AiFormToolContext, steps: readonly Step[]) {
+  if (!facts) return {};
+  const used = steps.flatMap(({ input }) =>
+    Object.values(input).filter((value) => typeof value === 'string')
+  );
+  const unused = namedButUnused(facts, config ?? {}, used).slice(0, 5);
+  return unused.length > 0 ? { unused } : {};
+}
+
+/** The steps before the first one that has a card of its own, and what follows, which the chat asks for afterwards. */
+function untilOwnCard<T extends { command: AiApprovalCommand }>(config: RdcConfig, steps: T[]) {
+  const at = steps.findIndex(({ command }) => hasOwnCard(config, command));
+  return at < 0 ? { now: steps, later: [] } : { now: steps.slice(0, at), later: steps.slice(at) };
+}
+
 /** Every step of a list as the model wrote it, or what it has to change. */
 export async function checkChangeList(
   ctx: AiFormToolContext,
   { steps }: z.infer<typeof ChangeListInputSchema>
 ): Promise<CheckedList> {
   const problems: string[] = [];
-  const commands: { command: AiApprovalCommand; at: string }[] = [];
+  const commands: { command: AiApprovalCommand; at: string; step: Step }[] = [];
   steps.forEach((step, index) => {
     const at = `step ${index + 1} (${step.tool})`;
     const command = commandOfStep(step);
     if (command === null) return;
     if ('reason' in command) problems.push(`${at}: ${command.reason}`);
-    else commands.push({ command, at });
+    else commands.push({ command, at, step });
   });
   if (problems.length > 0) return { problems };
-  if (commands.length < 2) {
-    return { problems: ['a list has two or more changes; call the tool of a single one itself'] };
-  }
-  const own = commands.map(({ command }) => command);
+  // One step alone is taken: a model that was sent here with a single change would find no other way on.
+  if (commands.length === 0) return { problems: ['no step of the list changes anything'] };
+  const { now, later } = untilOwnCard(ctx.config ?? {}, commands);
+  if (now.length === 0) return { problems: [`${commands[0]?.at}: ${ON_ITS_OWN}`] };
+  const own = now.map(({ command }) => command);
   const { fix, list } = await checkCommands(ctx, own);
   if (fix.length > 0) {
-    return { problems: fix.map(({ command, text }) => `${commands[command]?.at}: ${text}`) };
+    return { problems: fix.map(({ command, text }) => `${now[command]?.at}: ${text}`) };
   }
-  return { form: AskFormInputSchema.parse(formOf(own)), list };
+  const found = { ...list, ...unusedOf(ctx, steps) };
+  const said = saidOf(
+    found,
+    later.map(({ step }) => step)
+  );
+  return { form: AskFormInputSchema.parse({ ...formOf(own), ...said }), list: found };
 }
 
+/** What holds the changes of a turn back until its list is shown (list-first.ts). */
+interface ListNet {
+  lost: (steps: readonly Step[]) => string[];
+  shown: () => void;
+}
+
+const lostProblem = (name: string): string =>
+  `${name} was called before this list and is not on it. Put it at its place; if the request does not need it, send the same list again.`;
+
 /** The `change_list` tool of one chat; its shown list ends the turn as a form does. */
-export function buildChangeListTool(ctx: AiFormToolContext): ToolSet {
+export function buildChangeListTool(ctx: AiFormToolContext, net?: ListNet): ToolSet {
   return {
     [CHANGE_LIST_TOOL]: tool({
       description: CHANGE_LIST_DESCRIPTION,
       inputSchema: ChangeListInputSchema,
       execute: async (input) => {
         const checked = await checkChangeList(ctx, input);
-        if ('problems' in checked) {
-          return { status: 'refused' as const, code: AI_LIST_REFUSED, ...checked };
+        // Asked alone, once the rest is right: among other corrections a small model passes over it.
+        const lost = () => (net?.lost(input.steps) ?? []).map(lostProblem);
+        const problems = 'problems' in checked ? checked.problems : lost();
+        if ('problems' in checked || problems.length > 0) {
+          const reason = `Nothing was shown. Correct this and call ${CHANGE_LIST_TOOL} again.`;
+          return { status: 'refused' as const, code: AI_LIST_REFUSED, reason, problems };
         }
+        net?.shown();
         return { ...FORM_SHOWN, ...checked } satisfies ShownList;
       },
     }),

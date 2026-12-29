@@ -525,6 +525,7 @@ export function createServeApp(deps: ServeDeps): Hono {
     modes: new AiConversationStore(),
     approvals,
     forms,
+    offerList: true,
     chat: {
       busy,
       ...(deps.aiConfigs ? { aiConfigs: deps.aiConfigs } : {}),

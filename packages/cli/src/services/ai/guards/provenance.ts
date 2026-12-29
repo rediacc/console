@@ -99,6 +99,20 @@ export function isNamedIn(facts: GuardCall['facts'], name: string): boolean {
   return namedBy(words, () => undefined).names.has(name);
 }
 
+/** The apps of the config that the user's last message names and that none of `used` means, as they are shown. */
+export function namedButUnused(
+  facts: GuardCall['facts'],
+  config: GuardCall['config'],
+  used: readonly string[]
+): string[] {
+  const { keys, display, keyOf } = reposOf(config);
+  const last = facts.userTexts.slice(-1).map(wordsOf);
+  const taken = namedBy(used, keyOf).repos;
+  return [...namedBy(last, keyOf).repos]
+    .filter((key) => keys.includes(key) && !taken.has(key))
+    .map(display);
+}
+
 /** The most options one question card offers (the card schema's bound). */
 const CARD_OPTIONS_MAX = 4;
 

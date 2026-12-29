@@ -13,7 +13,11 @@
  */
 
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
-import type { RdcConfig, RepositoryConfig } from '@rediacc/shared/config-schema';
+import {
+  machineOfPlacement,
+  type RdcConfig,
+  type RepositoryConfig,
+} from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
 import { grandTagsOf, resolveRepoKey } from '../config/config-resources-resolve.js';
 import { flattenRepositories } from '../config/flat-repositories.js';
@@ -59,6 +63,17 @@ function fieldValue(
   ];
 }
 
+/** Where an app is, for a call that gave its name as the machine: the next try needs no look then. */
+function homeHint(config: RdcConfig, name: string): string {
+  const families = config.resources?.repositories;
+  const repos = flattenRepositories(families, undefined);
+  const key = checkedRepoKey(name);
+  const found = key === undefined ? undefined : resolveRepoKey(repos, key, grandTagsOf(families));
+  const placement = found === undefined ? undefined : repos[found]?.placement;
+  const { machine } = machineOfPlacement(placement, config.resources?.datastores ?? {});
+  return machine ? ` "${name}" is a repository, on the machine ${machine}.` : '';
+}
+
 function unknownMachine(
   config: RdcConfig,
   names: readonly string[],
@@ -67,7 +82,8 @@ function unknownMachine(
   const machines = Object.keys(config.resources?.machines ?? {}).sort(byCodeUnit);
   const unknown = names.find((name) => !machines.includes(name));
   if (unknown === undefined) return undefined;
-  return `There is no machine "${unknown}" in this config.${namesHint('machines', machines, listed)}`;
+  const hint = `${namesHint('machines', machines, listed)}${listed ? homeHint(config, unknown) : ''}`;
+  return `There is no machine "${unknown}" in this config.${hint}`;
 }
 
 /** The config key a parseable, non-GUID ref names, or undefined when it is not to be checked. */

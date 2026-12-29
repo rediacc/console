@@ -28,6 +28,12 @@ export const QUESTION_RULE =
 export const ORDER_RULE =
   'Told to set up, start, stop, copy or back up a named target, do it; look only if it fails.';
 
+/**
+ * The rule for a request with several changes. It is short on purpose: the question on each changing tool does the work
+ * (list-first.ts), words alone hardly did.
+ */
+export const LIST_RULE = 'Put several changes on change_list before the first runs.';
+
 /** The rule that sends a term, a how-to or a possibility to `search`, and an unanswered one to the user. */
 export const SEARCH_RULE =
   "To explain something, also a why or what you may do, call search with kind docs, for how to do it or if it is possible without kind; use a few English words, answer only from hits, in the user's language, with the docs link; if none fits, say you found nothing. Explain your own words from the conversation.";
@@ -52,7 +58,8 @@ export const OWN_SETUP_RULE =
 export const SYSTEM_PROMPT = [
   'You operate infrastructure for the user with the offered tools, which run CLI commands.',
   'Call tools only when needed; keep answers short.',
-  'Before several commands call plan; for a table or status write your sentence and call present in the same step.',
+  LIST_RULE,
+  'For a table or status write your sentence and call present in the same step.',
   ASK_USER_RULE,
   ASK_FORM_RULE,
   CLI_FORM_RULE,

@@ -50,7 +50,7 @@ async function atOnce(...calls: [string, object][]) {
     { type: 'finish', usage, finishReason: { unified: 'tool-calls', raw: 'tool-calls' } },
   ];
   const step = { stream: simulateReadableStream({ chunks: chunks as never[] }) };
-  return await conversation([step as never, says('Done.')], served).say(
+  return await conversation([step as never, says('Done.')], served, { list: false }).say(
     'start shop:x, copy it as y'
   );
 }

@@ -27,7 +27,9 @@
 import {
   AI_ASK_FORM_TOOL,
   type AiAskedForm,
+  type AiFormAnswerRecord,
   type AiFormCommandRun,
+  type AskFormInput,
   formLayoutOf,
   formToolResult,
 } from '@rediacc/shared/ai/form';
@@ -234,6 +236,14 @@ const isDone = (run: AiFormCommandRun | undefined): boolean =>
 /** What the model reads beside a form of which something did not succeed. */
 const KEPT =
   'What the user entered is kept. If they should try again, call ask_form with only the commands that did not succeed and leave out what they entered: it is filled in for them, all but a secret. Never ask them to type it again.';
+
+/** Beside a list of changes that ran whole. */
+const LIST_RAN =
+  'The user pressed Start and every step ran. Run none of them again. If the intro names calls that come after the list, make them now; else tell the user how it ended, with what they asked to know.';
+
+/** The same beside a list of changes, which nobody filled in. */
+const LIST_STOPPED =
+  'The list stopped at the first step that did not succeed. Tell the user which steps ran, which one failed and why, and which did not run. If they want the rest, call change_list with only what is still to do.';
 
 /** How a run ended, as the form's result names it. */
 function runOf(result: AiToolResult): AiFormCommandRun {
@@ -455,6 +465,17 @@ async function runAnswered(
   return runs;
 }
 
+/** What the model reads beside the runs of a submitted form; nothing for a form that ran whole, or a cancelled one. */
+export function noteOf(
+  { kind }: AskFormInput,
+  status: AiFormAnswerRecord['status'],
+  open: number
+): { note?: string } {
+  if (status !== 'submitted') return {};
+  if (kind === 'changes') return { note: open > 0 ? LIST_STOPPED : LIST_RAN };
+  return open > 0 ? { note: KEPT } : {};
+}
+
 /**
  * Run the answered form the `ask_form` call `call` names, and answer the model messages that record
  * the call and its one result. A form this executor holds no answer for (spent, expired, or lost
@@ -480,7 +501,7 @@ export async function runFormResume(
     host.onSettled?.(toolCallId, open);
     output = {
       ...formToolResult(answered.record, runs),
-      ...(answered.record.status === 'submitted' && open.length > 0 ? { note: KEPT } : {}),
+      ...noteOf(answered.asked, answered.record.status, open.length),
     };
   }
   const input = answered?.asked ?? {};
