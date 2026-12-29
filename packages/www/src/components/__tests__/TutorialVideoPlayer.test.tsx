@@ -84,3 +84,13 @@ describe('TutorialVideoPlayer subtitles', () => {
     expect(scopes).toEqual([':has(.tvp-caption)', ':has(.tvp-caption)']);
   });
 });
+
+describe('a video in full screen', () => {
+  it('takes the whole screen, against the page-wide height of every video', () => {
+    const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
+    expect(read('../../../public/styles/main.css')).toMatch(/\bvideo \{[^}]*height: auto;/);
+    expect(read('../../styles/tutorial-video.css')).toMatch(
+      /\.tvp-root:not\(\.tvp-root--below\) \.tvp-skin:fullscreen video \{\s*height: 100%;\s*\}/
+    );
+  });
+});

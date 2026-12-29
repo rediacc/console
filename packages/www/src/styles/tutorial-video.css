@@ -37,6 +37,12 @@
   aspect-ratio: 16 / 9;
 }
 
+/* In full screen the picture takes the whole screen and stands in its middle. The page-wide `video { height: auto }`
+   beats the skin's own height: an upright phone showed the picture at the top, and one held sideways cut it off. */
+.tvp-root:not(.tvp-root--below) .tvp-skin:fullscreen video {
+  height: 100%;
+}
+
 /* The skin sets no aspect ratio of its own; the portrait cut needs the same
    9:16 on the skin root as on .tvp-root or the file letterboxes. */
 .tvp-root--portrait .media-skin {
