@@ -4,10 +4,10 @@
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { getOutputFormat } from '../utils/errors.js';
-import { formatStepDuration } from '../utils/timeline.js';
 import type { MigrateJobResult } from './repo-migrate-result.js';
 
 /** Below this, the time between the last copy and the start belongs to the start. */
@@ -71,7 +71,7 @@ export const sawTheCopyEnd = (): boolean => kept.getStore() !== undefined;
 export function sayAway(away: Away | undefined): void {
   if (!away) return;
   kept.getStore()?.push(away);
-  const time = (ms: number) => formatStepDuration(ms);
+  const time = (ms: number) => formatElapsed(ms);
   outputService.info(
     `  ${t(away.waitedMs > 0 ? 'commands.repo.migrate.awayWaited' : 'commands.repo.migrate.away', {
       name: away.repository,

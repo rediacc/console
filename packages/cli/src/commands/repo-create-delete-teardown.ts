@@ -4,6 +4,7 @@
  */
 
 import type { AsideFields } from '@rediacc/shared/config-slices';
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { findUnreachable, RemoteWriteFailedClosedError } from '../adapters/remote-config-errors.js';
 import { t } from '../i18n/index.js';
 import {
@@ -37,7 +38,6 @@ import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
-import { formatStepDuration } from '../utils/timeline.js';
 import { utcTime } from '../utils/utc-time.js';
 import { guestsOf, warnOfGuests } from './backup-purge-others.js';
 import { expectFor, type Meant, saysTheyAreMeant, withCode } from './repo-delete-expected.js';
@@ -86,7 +86,7 @@ async function cleanupSSH(machineName: string, name: string, originalRef?: strin
 /** Log total step duration and mark timeline as rendered. */
 export function renderTimelineTotal(steps: { duration_ms: number }[]): void {
   const totalMs = steps.reduce((sum, s) => sum + s.duration_ms, 0);
-  writeProgress(`\nTotal: ${formatStepDuration(totalMs)}\n`);
+  writeProgress(`\nTotal: ${formatElapsed(totalMs)}\n`);
   outputService.setTimelineRendered();
 }
 

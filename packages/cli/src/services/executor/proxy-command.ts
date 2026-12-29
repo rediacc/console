@@ -15,11 +15,11 @@
 
 import type { ContractCommand } from '@rediacc/shared/cli-contract';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import { getOutputFormat } from '../../utils/errors.js';
 import {
-  formatStepDuration,
   formatStepProgressLine,
   formatStepRetryLine,
   getActiveLabel,
@@ -243,7 +243,7 @@ export function renderEvent(event: RenetEvent): void {
     case 'step_done':
       if (!event.name || event.duration_ms === undefined) break;
       writeStep(
-        `\r✔ ${getDoneLine(event.name, event.detail)} (${formatStepDuration(event.duration_ms)})\n`
+        `\r✔ ${getDoneLine(event.name, event.detail)} (${formatElapsed(event.duration_ms)})\n`
       );
       break;
     case 'step_progress':

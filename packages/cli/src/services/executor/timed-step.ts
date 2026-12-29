@@ -2,8 +2,8 @@
  * The spinner-and-timing wrapper around one slow step of a call (see local-executor.ts).
  */
 
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../../i18n/index.js';
-import { formatDuration } from '../../utils/format.js';
 import { startSpinner, stopSpinner } from '../../utils/spinner.js';
 import { outputService } from '../core/output.js';
 
@@ -21,7 +21,7 @@ export async function timedStep<T>(
   try {
     const result = await fn();
     const successText = t(typeof successKey === 'function' ? successKey(result) : successKey, {
-      duration: formatDuration(Date.now() - start),
+      duration: formatElapsed(Date.now() - start),
     });
     if (spinner) {
       stopSpinner(true, successText);

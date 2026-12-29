@@ -2,6 +2,7 @@
  * Shared repository function executor.
  * Validates repo, executes via localExecutorService, renders unified timeline.
  */
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import {
@@ -19,7 +20,6 @@ import { oldCopyRefusal } from '../services/repo/old-copy-refusal.js';
 import { recordedDatastoreMount } from '../services/repo/repo-location.js';
 import { stateMismatch } from './cli-exit-error.js';
 import { renderLocalExecutionFailure } from './local-execution-failures.js';
-import { formatStepDuration } from './timeline.js';
 
 export { recordedDatastoreMount };
 
@@ -142,7 +142,7 @@ export async function executeRepoFunction(
 function renderSuccess(result: ExecuteResult, completed: string): void {
   if (result.allSteps && result.allSteps.length > 0) {
     const totalMs = result.allSteps.reduce((sum, s) => sum + s.duration_ms, 0);
-    outputService.info(`\nTotal: ${formatStepDuration(totalMs)}`);
+    outputService.info(`\nTotal: ${formatElapsed(totalMs)}`);
     outputService.setTimelineRendered();
   } else {
     outputService.success(completed);

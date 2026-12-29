@@ -4,6 +4,8 @@
  * (LUKS, Docker, compose) into a single timeline.
  */
 
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
+
 /** Labels shown while step is in progress (spinner). */
 const activeLabels: Record<string, string> = {
   config: 'Loading config',
@@ -135,12 +137,6 @@ export async function recordTimelineStep<T>(
   }
 }
 
-/** Format milliseconds as human-readable duration. */
-export function formatStepDuration(ms: number): string {
-  if (ms < 1000) return `${ms}ms`;
-  return `${(ms / 1000).toFixed(1)}s`;
-}
-
 /** Get human label for a step in progress (spinner). */
 export function getActiveLabel(name: string): string {
   return own(activeLabels, name) ?? name;
@@ -197,7 +193,7 @@ function stepSummaryLabel(step: { name: string; detail?: string }): string {
 /** The live line for a finished step: a check mark, or a cross for a failed one. */
 export function formatStepDoneLine(name: string, durationMs: number, detail?: string): string {
   const mark = detail === STEP_FAILED_DETAIL ? '✖' : '✔';
-  return `\r${mark} ${getDoneText(name, detail)} (${formatStepDuration(durationMs)})\n`;
+  return `\r${mark} ${getDoneText(name, detail)} (${formatElapsed(durationMs)})\n`;
 }
 
 /** A finished step's line text where parallel steps stay visible: a parallel step reads `Label (∥)`, any other detail follows as `Label: detail`. */
@@ -388,7 +384,7 @@ export function buildTimingBars(steps: TimelineStep[], wallMs: number): string {
     const len = Math.max(1, Math.round((row.durationMs / maxMs) * BAR_WIDTH));
     const bar = '█'.repeat(len).padEnd(BAR_WIDTH + 1);
     const mark = rowMark(row);
-    const duration = formatStepDuration(row.durationMs).padStart(7);
+    const duration = formatElapsed(row.durationMs).padStart(7);
     return `  ${padLabel(row.label, LABEL_WIDTH)} ${bar}${duration} ${pct(row.durationMs, wallMs)}${mark}`;
   });
   return lines.join('\n');
@@ -397,8 +393,8 @@ export function buildTimingBars(steps: TimelineStep[], wallMs: number): string {
 /** Axis line for the waterfall: 0s … mid … wall. */
 function waterfallAxis(wallMs: number): string {
   const left = '0s';
-  const mid = formatStepDuration(wallMs / 2);
-  const right = formatStepDuration(wallMs);
+  const mid = formatElapsed(wallMs / 2);
+  const right = formatElapsed(wallMs);
   const head = ' '.repeat(LABEL_WIDTH + 2);
   const half = Math.floor(WATERFALL_WIDTH / 2);
   const ruler = `├${'─'.repeat(Math.max(0, half - 1))}┼${'─'.repeat(Math.max(0, WATERFALL_WIDTH - half - 2))}┤`;
@@ -460,15 +456,15 @@ export function buildAttribution(
   const { platformMs, workloadMs } = workloadSplit(steps, wallMs);
   if (workloadMs === 0) return null;
   const line =
-    `  Rediacc pipeline ${formatStepDuration(platformMs)} (${Math.round((platformMs / wallMs) * 100)}%)` +
-    ` · service startup ${formatStepDuration(workloadMs)} (${Math.round((workloadMs / wallMs) * 100)}%)`;
+    `  Rediacc pipeline ${formatElapsed(platformMs)} (${Math.round((platformMs / wallMs) * 100)}%)` +
+    ` · service startup ${formatElapsed(workloadMs)} (${Math.round((workloadMs / wallMs) * 100)}%)`;
   if (workloadMs / wallMs < WORKLOAD_NOTE_THRESHOLD) return line;
   const note =
     `  ℹ Service startup is this repository's container boot (images, init,\n` +
     `    healthchecks, all defined by its Rediaccfile), so it varies per app.\n` +
-    `    The fork pipeline itself completed in ${formatStepDuration(platformMs)}.`;
+    `    The fork pipeline itself completed in ${formatElapsed(platformMs)}.`;
   const tip = suggestDetach
-    ? `\n  Tip: add --detach to return ~${formatStepDuration(workloadMs)} sooner and let services\n` +
+    ? `\n  Tip: add --detach to return ~${formatElapsed(workloadMs)} sooner and let services\n` +
       `    finish starting in the background (ideal for throwaway forks).`
     : '';
   return `${line}\n${note}${tip}`;

@@ -26,6 +26,7 @@
  */
 
 import type { BackgroundEnvelope, JobOverlap } from '@rediacc/shared/cli-contract/wire';
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { z } from 'zod';
 import { t } from '../../i18n/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
@@ -430,12 +431,7 @@ export function formatJobDuration(status: JobStatus, now: number = Date.now()): 
   const elapsed = jobDurationMs(status) ?? (isTerminalState(status.state) ? null : now - started);
   if (elapsed === null || elapsed < 0) return '-';
 
-  if (elapsed < 1000) return `${elapsed}ms`;
-  if (elapsed < 60_000) return `${(elapsed / 1000).toFixed(1)}s`;
-
-  const minutes = Math.floor(elapsed / 60_000);
-  const seconds = Math.round((elapsed % 60_000) / 1000);
-  return `${minutes}m${seconds}s`;
+  return formatElapsed(elapsed);
 }
 
 /** Whether a job has reached a final state. */

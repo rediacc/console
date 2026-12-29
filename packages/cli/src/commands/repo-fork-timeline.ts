@@ -3,6 +3,7 @@
  * timeline, timing summary and total. The fork orchestration lives in repo-fork.ts.
  */
 
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
@@ -16,7 +17,6 @@ import { debugEnabled } from '../utils/debug.js';
 import { getOutputFormat } from '../utils/errors.js';
 import {
   buildTimingSummary,
-  formatStepDuration,
   getActiveLabel,
   getDoneLine,
   recordTimelineStep,
@@ -26,14 +26,12 @@ import type { ForkActionOptions, ForkPlan } from './repo-fork.js';
 
 /** Print one completed-step line in the streamed timeline format. */
 function printStepLine(step: TimelineStep): void {
-  writeProgress(
-    `✔ ${getDoneLine(step.name, step.detail)} (${formatStepDuration(step.duration_ms)})\n`
-  );
+  writeProgress(`✔ ${getDoneLine(step.name, step.detail)} (${formatElapsed(step.duration_ms)})\n`);
 }
 
 /** Print "Total: <wall>" once at the true end and mark the timeline rendered. */
 function renderTimelineTotal(wallMs: number): void {
-  writeProgress(`\nTotal: ${formatStepDuration(wallMs)}\n`);
+  writeProgress(`\nTotal: ${formatElapsed(wallMs)}\n`);
   outputService.setTimelineRendered();
 }
 
@@ -52,7 +50,7 @@ function handleStepDoneEvent(
 ): void {
   if (!event.name || event.duration_ms === undefined) return;
   writeProgress(
-    `\r✔ ${getDoneLine(event.name, event.detail)} (${formatStepDuration(event.duration_ms)})\n`
+    `\r✔ ${getDoneLine(event.name, event.detail)} (${formatElapsed(event.duration_ms)})\n`
   );
   allSteps.push({
     name: event.name,

@@ -10,6 +10,7 @@
  */
 
 import { type RepoFamily } from '@rediacc/shared/config-schema';
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
 import { resolveExecutionTarget } from '../services/cluster/cluster-target.js';
@@ -30,7 +31,6 @@ import { resolveRemoteName } from '../utils/remote-resolve.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
-import { formatStepDuration } from '../utils/timeline.js';
 import { assertBwlimit, bwlimitParam } from './bwlimit-param.js';
 import { autoProvisionTarget, confirmContactOfNewTarget } from './repo-backup.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
@@ -437,6 +437,6 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
     if (!isJobOnly) {
       outputService.success(t('commands.repo.migrate.complete', { name, from, to }));
     }
-    outputService.info(`  Total: ${formatStepDuration(Date.now() - migrationStart)}`);
+    outputService.info(`  Total: ${formatElapsed(Date.now() - migrationStart)}`);
   });
 }

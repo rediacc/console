@@ -10,11 +10,11 @@
  * Delegates to shared utilities in renet-execution.ts.
  */
 
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../../i18n/index.js';
 import { SshConnectError } from '../../remote/sftp/connect-error.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
-import { formatDuration } from '../../utils/format.js';
 import { startSpinner, stopSpinner } from '../../utils/spinner.js';
 import { withExpectedAccountServer } from '../backup/backup-store-universe.js';
 import { clusterKubeconfigRemotePath } from '../cluster/cluster-target.js';
@@ -466,7 +466,7 @@ class LocalExecutorService {
       const { config, machine, sshPrivateKey, vault, vaultInputs } =
         await this.loadConfigAndBuildVault(options, startTime, cliSteps);
       const configText = t('timing.step.configLoaded', {
-        duration: formatDuration(cliSteps[0].duration_ms),
+        duration: formatElapsed(cliSteps[0].duration_ms),
       });
       if (configSpinner) stopSpinner(true, configText);
       else if (!options.quietSpinners) outputService.info(configText);

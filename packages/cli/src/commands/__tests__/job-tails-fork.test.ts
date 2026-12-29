@@ -430,7 +430,7 @@ describe('repo fork timeline (every phase of the wall time has a line)', () => {
       'License identity refreshed',
       'Backup schedule reconciled',
     ]) {
-      expect(text).toMatch(new RegExp(`✔ ${line} \\(\\d+(ms|\\.\\ds)\\)`));
+      expect(text).toMatch(new RegExp(`✔ ${line} \\(\\d+( ms|\\.\\ds)\\)`));
     }
     expect(text).toMatch(/Total: /);
   });

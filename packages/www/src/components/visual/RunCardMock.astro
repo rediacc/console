@@ -11,6 +11,7 @@
  * Status dots in the table: a cell that starts with "● " draws a filled green
  * dot, "○ " a hollow one; the glyph itself is not rendered.
  */
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import '../../styles/visual.css';
 import type { RunCardLabels } from './run-card-labels';
 
@@ -35,13 +36,9 @@ const statusClass = {
   held: 'vk-run__status--held',
 }[status];
 
-function formatMs(ms: number): string {
-  return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)}s`;
-}
-
 const totalMs = totalOverride ?? steps.reduce((sum, step) => sum + step.ms, 0);
 const maxMs = Math.max(1, ...steps.map((step) => step.ms));
-const stepsTab = steps.length > 0 ? `${labels.steps} · ${formatMs(totalMs)}` : labels.steps;
+const stepsTab = steps.length > 0 ? `${labels.steps} · ${formatElapsed(totalMs)}` : labels.steps;
 const rowsCount =
   rows.length > 0 ? labels.rowsCount.replaceAll('{{count}}', String(rows.length)) : null;
 
@@ -146,7 +143,7 @@ const tabs = [
                 style={`width:${Math.max(1.5, (step.ms / maxMs) * 100).toFixed(1)}%`}
               />
             </span>
-            <span class="vk-run__ms">{formatMs(step.ms)}</span>
+            <span class="vk-run__ms">{formatElapsed(step.ms)}</span>
           </li>
         ))}
       </ol>

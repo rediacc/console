@@ -91,7 +91,7 @@ describe('renderPushStats', () => {
     const msg = mockSuccess.mock.calls[0][0] as string;
     expect(msg).toContain('commands.repo.push.statsFull');
     expect(msg).toContain('"transferred":"1.0 GB"');
-    expect(msg).toContain('"duration":"41.0s"');
+    expect(msg).toContain('"duration":"41s"');
   });
 
   it('omits the byte figure when transferredBytes is -1', () => {

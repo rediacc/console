@@ -7,12 +7,13 @@
  * interleaved with log lines and carries a `[backup_push] `-style prefix.
  */
 
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import type { ExecuteResult } from '../services/executor/local-executor.js';
 import { sayArrived } from '../services/repo/arrived.js';
 import type { OutputFormat } from '../types/index.js';
-import { formatBytes, formatDuration } from '../utils/format.js';
+import { formatBytes } from '../utils/format.js';
 import { reportPutAside } from './repo-put-aside.js';
 
 /** Stats emitted by `renet backup push` as the `push_result` stdout line. */
@@ -81,7 +82,7 @@ function shortBase(guid: string | undefined): string {
  * Unknown byte counts (-1) omit the byte figure.
  */
 export function renderPushStats(repo: string, machine: string, stats: PushResultStats): void {
-  const duration = formatDuration(stats.transferMs);
+  const duration = formatElapsed(stats.transferMs);
   if (stats.transferredBytes < 0) {
     outputService.success(t('commands.repo.push.statsNoBytes', { repo, machine, duration }));
     return;

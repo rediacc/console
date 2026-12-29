@@ -1,9 +1,9 @@
+import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { bindStepHandler } from '../services/jobs/steps.js';
 import { telemetryService } from '../services/telemetry/telemetry.js';
 import { formatBytes } from '../utils/format.js';
-import { formatStepDuration } from '../utils/timeline.js';
 
 /** One transfer of the migrate as renet recorded it in the job's `migrate_result` line. */
 interface MigratePhaseResult {
@@ -68,7 +68,7 @@ function phaseStatsLine(key: string, phase: MigratePhaseResult | undefined): str
   if (!phase || phase.transferredBytes < 0) return undefined;
   return `  ${t(key, {
     transferred: formatBytes(phase.transferredBytes),
-    duration: formatStepDuration(phase.transferMs),
+    duration: formatElapsed(phase.transferMs),
   })}`;
 }
 
@@ -96,7 +96,7 @@ export function renderMigrateResult(output: string | undefined): void {
       result.downtimeMs === undefined ||
       (result.downtimeMs === 0 && !result.phases.some((p) => p.name === 'cutover'))
         ? undefined
-        : `  ${t('commands.repo.migrate.downtime', { duration: formatStepDuration(result.downtimeMs) })}`,
+        : `  ${t('commands.repo.migrate.downtime', { duration: formatElapsed(result.downtimeMs) })}`,
     ];
     for (const line of lines) if (line !== undefined) outputService.info(line);
   } catch (err) {
