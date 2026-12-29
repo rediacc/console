@@ -16,8 +16,13 @@ export interface FilmSource {
   poster: string;
   vertical?: string;
   vtt?: string;
-  /** Whether the subtitles show at the start: not on an English page, where they are there but off. */
-  captions: 'on' | 'off';
+  /**
+   * Where the subtitles start. A film's picture has words in the language it speaks: the subtitles of another language
+   * stand below it, and those of its own language are there but off.
+   */
+  captions: 'below' | 'off';
+  /** The film speaks English on a page in another language, which the button says. */
+  english: boolean;
 }
 
 /** The files recorded for a page in `lang`: its own voice where there is one, else the English one. */
@@ -26,8 +31,9 @@ function filesFor(films: SparseVideoManifest['films'], film: string, lang: strin
   const en = entry?.en;
   const own = entry?.[lang];
   // The portrait cut comes from the same language as the film: another one would speak another language.
-  const voice = own?.mp4 ? own : en;
-  return { voice, published: en?.mp4, poster: own?.poster ?? en?.poster, vtt: own?.vtt };
+  const english = lang !== 'en' && !own?.mp4;
+  const voice = english ? en : own;
+  return { english, voice, published: en?.mp4, poster: own?.poster ?? en?.poster, vtt: own?.vtt };
 }
 
 /**
@@ -43,7 +49,7 @@ export function resolveFilm(
   const manifest: SparseVideoManifest = opts
     ? { generatedAt: '', baseUrl: opts.cdnBase, films: opts.films }
     : loadManifest();
-  const { voice, published, poster, vtt } = filesFor(manifest.films, film, lang);
+  const { english, voice, published, poster, vtt } = filesFor(manifest.films, film, lang);
   if (!published || !voice?.mp4 || !poster) return null;
 
   const base = cdnBaseUrl(manifest.baseUrl);
@@ -53,6 +59,7 @@ export function resolveFilm(
     poster: url(poster),
     vertical: voice.vertical && url(voice.vertical),
     vtt: vtt && url(vtt),
-    captions: lang === 'en' ? 'off' : 'on',
+    captions: english ? 'below' : 'off',
+    english,
   };
 }

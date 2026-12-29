@@ -152,6 +152,79 @@
   }
 }
 
+/* THE SUBTITLES BELOW THE PICTURE (the player's `subtitles="below"`): a film whose picture has words in the language it
+ * speaks, on a page in another one. The strip is part of the skin, so full screen has it too, and what the skin lays
+ * over the picture ends where the picture does. Its height comes from where the film plays (video-theater.css). */
+.tvp-root--below,
+.tvp-root--below .tvp-skin {
+  aspect-ratio: auto;
+}
+
+.tvp-root--below .tvp-skin {
+  height: auto;
+  padding-bottom: var(--tvp-caption-strip);
+}
+
+.tvp-root--below .tvp-skin video {
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+
+.tvp-root--below.tvp-root--portrait .tvp-skin video {
+  aspect-ratio: 9 / 16;
+}
+
+/* In a narrow window the bar's buttons are placed one by one, not as a part of the bar. */
+.tvp-root--below .tvp-skin > :not(video, .tvp-caption, .media-popup),
+.tvp-root--below .video-controls-compact-primary {
+  margin-bottom: var(--tvp-caption-strip);
+}
+
+/* The skin gives its poster a height, which would win over the margin. */
+.tvp-root--below .tvp-skin > .media-poster {
+  height: auto;
+}
+
+/* Full screen: the picture and the line are one block in the middle, so on an upright phone the line stays with it. */
+.tvp-root--below .tvp-skin:fullscreen {
+  --tvp-picture: 16 / 9;
+  height: 100%;
+  padding-bottom: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+}
+
+.tvp-root--below.tvp-root--portrait .tvp-skin:fullscreen {
+  --tvp-picture: 9 / 16;
+}
+
+.tvp-root--below .tvp-skin:fullscreen video {
+  width: min(100vw, calc((100vh - var(--tvp-caption-strip)) * var(--tvp-picture)));
+}
+
+.tvp-root--below .media-skin .tvp-caption--below,
+.tvp-root--below .media-skin[data-controls-visible] .tvp-caption--below,
+.tvp-root--below .media-skin:fullscreen .tvp-caption--below,
+.tvp-root--below .media-skin:fullscreen[data-controls-visible] .tvp-caption--below {
+  bottom: 0;
+  width: 100%;
+  max-width: none;
+  height: var(--tvp-caption-strip);
+  display: grid;
+  place-items: center;
+  padding: 0 var(--space-3);
+  background: none;
+  font-size: var(--tvp-caption-size);
+  line-height: 1.35;
+  white-space: pre-line;
+}
+
+.tvp-root--below .media-skin:fullscreen .tvp-caption--below {
+  position: static;
+  transform: none;
+}
+
 /* Language picker row above the player.
  *
  * It sits OUTSIDE .tvp-root on purpose. .tvp-root is a 16/9 box with

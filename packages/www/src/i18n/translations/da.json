@@ -13112,6 +13112,7 @@
       "line": "Rediacc kopierer hele dit kørende system på få sekunder, på servere, du selv ejer.",
       "stageLabel": "Rediacc-konsollen, der svarer på et spørgsmål om en maskine",
       "film": "Se: Rediacc på 90 sekunder",
+      "filmEnglish": "(på engelsk, med undertekster)",
       "jobs": {
         "fork": "Test en opgradering sikkert",
         "backupNow": "Sikkerhedskopiér før en ændring",

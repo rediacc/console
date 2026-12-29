@@ -17,10 +17,12 @@ interface Props {
   /** The name of the film in the video manifest. */
   film: string;
   label: string;
+  /** Said after the label while the film speaks English on a page in another language. */
+  englishNote: string;
   trackLabel: string;
 }
 
-const { lang, film, label, trackLabel } = Astro.props as Props;
+const { lang, film, label, englishNote, trackLabel } = Astro.props as Props;
 const { t } = createTranslator(lang);
 const source = resolveFilm(film, lang);
 ---
@@ -46,7 +48,10 @@ const source = resolveFilm(film, lang);
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M8 5v14l11-7z" />
       </svg>
-      {label}
+      <span>
+        {label}
+        {source.english && <span class="sp-film-button-note">{englishNote}</span>}
+      </span>
     </a>
   )
 }
@@ -63,6 +68,17 @@ const source = resolveFilm(film, lang);
 <style>
   .sp-film-button[aria-busy='true'] {
     cursor: progress;
+  }
+
+  .sp-film-button-note {
+    font-weight: 400;
+  }
+
+  /* On a narrow window a line of its own, so the button is as wide as its label. */
+  @media (max-width: 640px) {
+    .sp-film-button-note {
+      display: block;
+    }
   }
 
   .sp-film-button svg {

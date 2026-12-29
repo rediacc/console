@@ -12671,6 +12671,7 @@
       "line": "Rediacc 在您自己的服务器上，几秒钟复制您的整个线上系统。",
       "stageLabel": "Rediacc 控制台回答一个关于机器的问题",
       "film": "观看：90 秒了解 Rediacc",
+      "filmEnglish": "（英语，配字幕）",
       "jobs": {
         "fork": "安全测试升级",
         "backupNow": "变更前先备份",

@@ -47,14 +47,16 @@ describe('resolveFilm', () => {
       vertical: undefined,
       vtt: `${CDN}/videos/films/en/demo.vtt`,
       captions: 'off',
+      english: false,
     });
   });
 
-  it('gives another page the English film with its own subtitles switched on', () => {
+  it('gives another page the English film with its own subtitles below the picture, and says that it is English', () => {
     expect(film('de')).toMatchObject({
       mp4: `${CDN}/videos/films/en/demo.mp4`,
       vtt: `${CDN}/videos/films/de/demo.vtt`,
-      captions: 'on',
+      captions: 'below',
+      english: true,
     });
   });
 
@@ -74,7 +76,10 @@ describe('resolveFilm', () => {
     expect(film('de', own)).toMatchObject({
       mp4: `${CDN}/videos/films/de/demo.mp4`,
       poster: `${CDN}/videos/films/en/demo.poster.jpg`,
+      captions: 'off',
+      english: false,
     });
+    expect(film('ar', own)).toMatchObject({ captions: 'below', english: true });
     expect(film('de', own)?.vertical).toBeUndefined();
     expect(film('ar', own)?.vertical).toBe(`${CDN}/videos/films/en/demo.vertical.mp4`);
   });
@@ -107,6 +112,13 @@ describe('the button in the hero of the home page', () => {
     expect(button).toContain('data-captions={source.captions}');
     expect(button).not.toMatch(/<(video|img)\b/);
     expect(read('SPHomeHero.astro')).toContain('film="lesson-one"');
+  });
+
+  it('says that the film is in English only while it is', () => {
+    expect(read('SPFilmButton.astro')).toMatch(
+      /\{\s*source\.english && <span[^>]*>\{englishNote\}<\/span>\s*\}/
+    );
+    expect(read('SPHomeHero.astro')).toContain("englishNote={t('home.hero.filmEnglish')}");
   });
 
   it('opens the theater the site has, and no second player', () => {

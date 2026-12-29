@@ -97,6 +97,10 @@ export function unmountPlayer(el: HTMLElement): void {
   delete el.dataset.hydrated;
 }
 
+/** `data-captions`, which only the films carry (utils/film-video.ts). */
+const subtitleStartOf = (value: string | undefined) =>
+  value === 'off' || value === 'below' ? value : 'on';
+
 function mountPlayer(
   el: HTMLElement,
   TutorialVideoPlayer: typeof import('../components/TutorialVideoPlayer').default
@@ -129,7 +133,7 @@ function mountPlayer(
       wordsSrc,
       captions,
       verticalSrc,
-      captionsOff: el.dataset.captions === 'off',
+      subtitles: subtitleStartOf(el.dataset.captions),
       title,
       lang,
       sources,

@@ -16,7 +16,7 @@ const mount = (dataset: Record<string, string>) =>
 const lastProps = () =>
   render.mock.calls.at(-1)?.[0].props as {
     pictureInPicture: string;
-    captionsOff: boolean;
+    subtitles: string;
   };
 
 describe('mountPlayers: data-pip', () => {
@@ -38,13 +38,13 @@ describe('mountPlayers: data-pip', () => {
 describe('mountPlayers: data-captions', () => {
   afterEach(() => render.mockReset());
 
-  it('switches the subtitles off at the start only where the mount says off', async () => {
+  it('hands on where the subtitles start: off, below the picture, or as usual', async () => {
     await mountPlayers([mount({ videoSrc: '/v.mp4', captions: 'off' })]);
-    expect(lastProps().captionsOff).toBe(true);
-    await mountPlayers([mount({ videoSrc: '/v.mp4', captions: 'on' })]);
-    expect(lastProps().captionsOff).toBe(false);
+    expect(lastProps().subtitles).toBe('off');
+    await mountPlayers([mount({ videoSrc: '/v.mp4', captions: 'below' })]);
+    expect(lastProps().subtitles).toBe('below');
     await mountPlayers([mount({ videoSrc: '/v.mp4' })]);
-    expect(lastProps().captionsOff).toBe(false);
+    expect(lastProps().subtitles).toBe('on');
   });
 });
 

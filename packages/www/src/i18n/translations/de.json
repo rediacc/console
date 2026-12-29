@@ -12787,6 +12787,7 @@
       "line": "Rediacc kopiert Ihr gesamtes Live-System in Sekunden, auf Servern, die Ihnen gehören.",
       "stageLabel": "Die Rediacc-Konsole beantwortet eine Frage zu einer Maschine",
       "film": "Video: Rediacc in 90 Sekunden",
+      "filmEnglish": "(auf Englisch, mit Untertiteln)",
       "jobs": {
         "fork": "Upgrade sicher testen",
         "backupNow": "Vor einer Änderung sichern",

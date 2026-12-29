@@ -32,6 +32,7 @@ import {
 import { ApproveButtonSlot } from './ApproveButtonSlot';
 import type { ChatHost } from './chat-host';
 import { useFollowNewest } from './chat-scroll';
+import { markEnglish } from './english-lines';
 import { FreshRows, freshRowsOf } from './fresh-rows';
 import type { PasskeyText } from './HomeChatPlayer';
 import { CLICK_REASON } from './hold-reasons';
@@ -220,6 +221,8 @@ export function ChatView({
     scrollRef.current?.querySelector('[role="log"]')?.setAttribute('aria-live', 'off');
   });
   useLayoutEffect(() => wordsOf(scrollRef.current));
+  // The whole chat: its question card and its bar stand beside this list.
+  useLayoutEffect(() => markEnglish(viewRef.current?.parentElement));
   // The newest step's rows: only their pictures may still play (cards fix 2026-12-14, item 1).
   const fresh = useMemo(() => freshRowsOf(messages), [messages]);
   return (

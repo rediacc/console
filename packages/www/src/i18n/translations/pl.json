@@ -13129,6 +13129,7 @@
       "line": "Rediacc kopiuje cały działający system w kilka sekund, na twoich własnych serwerach.",
       "stageLabel": "Konsola Rediacc odpowiada na pytanie o maszynę",
       "film": "Obejrzyj: Rediacc w 90 sekund",
+      "filmEnglish": "(po angielsku, z napisami)",
       "jobs": {
         "fork": "Bezpiecznie przetestuj aktualizację",
         "backupNow": "Kopia zapasowa przed zmianą",

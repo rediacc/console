@@ -13026,6 +13026,7 @@
       "line": "Rediacc 在您自己的伺服器上，幾秒內就能複製整套正式系統。",
       "stageLabel": "Rediacc 主控台正在回答關於某台機器的問題",
       "film": "觀看：90 秒認識 Rediacc",
+      "filmEnglish": "（英語，附字幕）",
       "jobs": {
         "fork": "安全地測試升級",
         "backupNow": "變更前先備份",

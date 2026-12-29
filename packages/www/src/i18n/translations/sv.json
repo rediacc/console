@@ -13118,6 +13118,7 @@
       "line": "Rediacc kopierar hela ditt skarpa system på några sekunder, på servrar du äger.",
       "stageLabel": "Rediaccs konsol svarar på en fråga om en maskin",
       "film": "Se: Rediacc på 90 sekunder",
+      "filmEnglish": "(på engelska, med undertexter)",
       "jobs": {
         "fork": "Testa en uppgradering säkert",
         "backupNow": "Säkerhetskopiera före en ändring",

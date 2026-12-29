@@ -13133,6 +13133,7 @@
       "line": "Rediacc vă copiază întregul sistem live în câteva secunde, pe servere care vă aparțin.",
       "stageLabel": "Consola Rediacc răspunzând la o întrebare despre un sistem",
       "film": "Video: Rediacc în 90 de secunde",
+      "filmEnglish": "(în engleză, cu subtitrare)",
       "jobs": {
         "fork": "Testare upgrade în siguranță",
         "backupNow": "Backup înaintea unei modificări",

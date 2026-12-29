@@ -13121,6 +13121,7 @@
       "line": "Rediacc kopioi koko käynnissä olevan järjestelmäsi sekunneissa omilla palvelimillasi.",
       "stageLabel": "Rediaccin konsoli vastaa konetta koskevaan kysymykseen",
       "film": "Katso: Rediacc 90 sekunnissa",
+      "filmEnglish": "(englanniksi, tekstitettynä)",
       "jobs": {
         "fork": "Testaa päivitys turvallisesti",
         "backupNow": "Varmuuskopioi ennen muutosta",

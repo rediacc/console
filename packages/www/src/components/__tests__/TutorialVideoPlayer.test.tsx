@@ -47,24 +47,34 @@ describe('the skin PiP button with pictureInPicture off', () => {
 });
 
 describe('TutorialVideoPlayer subtitles', () => {
-  const track = (captionsOff?: boolean) =>
-    /<track\b[^>]*>/.exec(
-      renderToStaticMarkup(
-        <TutorialVideoPlayer
-          src="/v.mp4"
-          posterSrc="/v.jpg"
-          subtitlesSrc="/v.vtt"
-          title="Video"
-          lang="en"
-          captionsOff={captionsOff}
-        />
-      )
-    )?.[0];
+  const player = (subtitles?: 'on' | 'off' | 'below') =>
+    renderToStaticMarkup(
+      <TutorialVideoPlayer
+        src="/v.mp4"
+        posterSrc="/v.jpg"
+        subtitlesSrc="/v.vtt"
+        title="Video"
+        lang="en"
+        subtitles={subtitles}
+      />
+    );
+  const track = (subtitles?: 'on' | 'off' | 'below') =>
+    /<track\b[^>]*>/.exec(player(subtitles))?.[0];
 
   it('are there and on, or there and off', () => {
     expect(track()).toMatch(/\sdefault=""/);
-    expect(track(true)).toContain('src="/v.vtt"');
-    expect(track(true)).not.toMatch(/\sdefault/);
+    expect(track('off')).toContain('src="/v.vtt"');
+    expect(track('off')).not.toMatch(/\sdefault/);
+  });
+
+  it('get a line of their own below the picture, inside the skin, so that full screen has it too', () => {
+    const html = player('below');
+    expect(track('below')).toMatch(/\sdefault=""/);
+    expect(html).toMatch(/class="tvp-root tvp-root--below"/);
+    const skin = html.indexOf('media-skin');
+    expect(skin).toBeGreaterThan(0);
+    expect(html.indexOf('class="tvp-caption tvp-caption--below"')).toBeGreaterThan(skin);
+    for (const other of [player(), player('off')]) expect(other).not.toContain('tvp-caption');
   });
 
   it("are painted by the browser unless the player's own word-by-word overlay paints them", () => {

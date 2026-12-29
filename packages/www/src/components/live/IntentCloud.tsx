@@ -8,9 +8,11 @@
  * from assistive technology: a screen reader meets the worry once per chat in a visually hidden line that changes
  * only when the chat does, never on each loop.
  */
+
 import { RADIUS } from '@rediacc/account-ui/visual-kit/tokens';
 import type { RefObject } from 'react';
 import { useEffect, useState } from 'react';
+import { ENGLISH } from './english-lines';
 import {
   type CloudMode,
   cloudModeOf,
@@ -132,7 +134,7 @@ export function IntentCloud({
       <ThinkingFigure />
       <p className="lv-cloud">
         {/* The chats are English on every locale: the full stop stays at the end on a right-to-left page. */}
-        <span className="lv-cloud__text" dir="auto">
+        <span className="lv-cloud__text" {...ENGLISH}>
           {text}
         </span>
       </p>
@@ -210,7 +212,11 @@ export function useIntent({
   return {
     hasResult: true,
     cloud: <IntentCloud text={intent.worry} typing={typing} mode={mode} canvasHeight={height} />,
-    srLine: <p className="sr-only">{intent.worry}</p>,
+    srLine: (
+      <p className="sr-only" {...ENGLISH}>
+        {intent.worry}
+      </p>
+    ),
     lead,
     resultShown,
   };

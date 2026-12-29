@@ -27,6 +27,7 @@ import type { Language } from '../i18n/types';
 import type { PipMode } from '../utils/picture-in-picture';
 import LanguageMenu from './LanguageMenu';
 import type { CaptionKit, WordsDoc } from './tutorial-video/captions';
+import { bindCaptionBelow } from './tutorial-video/captions-below';
 import { bindPreferences, subtitlesTrack } from './tutorial-video/preferences';
 // The player's stylesheets are NOT imported here. A module-scope import puts them in this chunk's importedCss, and Astro then links them on every page carrying the hydrator -- 794 pages with no player. They load at runtime instead; see ../scripts/tutorial-video-styles.ts, and check:ci-player-css-scope guards it.
 
@@ -60,8 +61,11 @@ interface TutorialVideoPlayerProps {
   captions?: CaptionKit;
   /** The portrait cut, shown below 768px. Absent means the landscape one is used at every width. */
   verticalSrc?: string;
-  /** The subtitles are there but off until the viewer switches them on. */
-  captionsOff?: boolean;
+  /**
+   * How the subtitles start: 'on' (the default), 'off' until the viewer switches them on, or 'below', on and in a line
+   * of their own below the picture (a film whose picture has words in another language).
+   */
+  subtitles?: 'on' | 'off' | 'below';
   title: string;
   lang: string;
   /**
@@ -269,6 +273,21 @@ const LanguagePicker: FC<{
   </div>
 );
 
+const rootClass = (portrait: boolean, below: boolean) =>
+  ['tvp-root', portrait && 'tvp-root--portrait', below && 'tvp-root--below']
+    .filter(Boolean)
+    .join(' ');
+
+/** A film without subtitles has no use for the room below its picture. */
+const isBelow = (subtitles: TutorialVideoPlayerProps['subtitles'], src: string | undefined) =>
+  subtitles === 'below' && Boolean(src);
+
+/** The class of the caption line, which only the player's own captions have. */
+const captionClass = (below: boolean, words: string | undefined) => {
+  if (below) return 'tvp-caption tvp-caption--below';
+  return words ? 'tvp-caption' : undefined;
+};
+
 /** The shell class and <video> props for the `pictureInPicture` prop. Absent is 'on'. */
 const PIP_ON = { shell: 'tvp-shell', video: {} };
 const PIP_OFF = { shell: 'tvp-shell tvp-shell--no-pip', video: { disablePictureInPicture: true } };
@@ -282,7 +301,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
   wordsSrc,
   captions,
   verticalSrc,
-  captionsOff,
+  subtitles = 'on',
   title,
   lang,
   sources,
@@ -346,6 +365,8 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
   const activeSubtitles = media.subtitles;
   const activeChapters = media.chapters;
   const activeWords = media.words;
+  const below = isBelow(subtitles, activeSubtitles);
+  const lineClass = captionClass(below, activeWords);
 
   const handleLanguageChange = useCallback(
     (next: Language) => {
@@ -378,15 +399,16 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
     // `activeSrc`, `activeLang` and `usePortrait` are what the root's `key` is built from, so they are what puts a NEW <video> behind videoRef; the effect has to rerun exactly then. They are not read inside, which is why they are named here rather than inferred.
   }, [activeSrc, activeLang, usePortrait]);
 
-  // Word-by-word caption overlay driven by RAF + media events.
+  // The caption line: word by word (RAF + media events), or the track's own cues below the picture.
   useEffect(() => {
     const video = videoRef.current;
     const caption = captionRef.current;
-    if (!video || !caption || !wordsDoc) return;
+    if (!video || !caption) return;
 
-    return captions?.bindCaptionOverlay(video, caption, wordsDoc.cues);
+    if (below) return bindCaptionBelow(video, caption);
+    if (wordsDoc) return captions?.bindCaptionOverlay(video, caption, wordsDoc.cues);
     // `activeSrc`, `activeLang` and `usePortrait` build the root's `key`, so a change puts a NEW <video> behind videoRef; the listeners must be rebound to it even when `wordsDoc` is unchanged (the same cue file serves both cuts). They are not read inside.
-  }, [wordsDoc, captions, activeSrc, activeLang, usePortrait]);
+  }, [wordsDoc, captions, below, activeSrc, activeLang, usePortrait]);
 
   const { base, langLabel } = describeLanguage(activeLang);
   const selectLabel = t('navigation.selectLanguage');
@@ -415,7 +437,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
       */}
       <div
         key={`${activeLang}:${usePortrait ? 'v' : 'h'}`}
-        className={`tvp-root${usePortrait ? ' tvp-root--portrait' : ''}`}
+        className={rootClass(usePortrait, below)}
       >
         <VideoPlayer poster={activePoster}>
           <I18nProvider locale={lang}>
@@ -437,7 +459,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
                     src={activeSubtitles}
                     srcLang={base}
                     label={langLabel}
-                    default={!captionsOff}
+                    default={subtitles !== 'off'}
                   />
                 )}
                 {/* `default` is what the skin reads to segment the time slider and title
@@ -452,13 +474,8 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
                   />
                 )}
               </Video>
-              {activeWords && (
-                <div
-                  ref={captionRef}
-                  className="tvp-caption"
-                  aria-live="polite"
-                  aria-atomic="true"
-                />
+              {lineClass && (
+                <div ref={captionRef} className={lineClass} aria-live="polite" aria-atomic="true" />
               )}
               {toolbar && <div className="tvp-toolbar-overlay">{toolbar}</div>}
             </VideoSkin>

@@ -49,6 +49,25 @@
   width: min(90vw, calc(90vh * 16 / 9));
 }
 
+/* The subtitles of a film stand below its picture (tutorial-video.css): two lines and their room, taken from the height
+   of the picture. The stand-in and the hold stay over the picture. */
+.video-theater-frame:has(> [data-captions='below']) {
+  --tvp-caption-size: clamp(min(1rem, 4.4vw), 1.7vw, 1.75rem);
+  --tvp-caption-strip: calc(var(--tvp-caption-size) * 2.7 + var(--space-4));
+}
+
+.video-theater-stage[data-captions='below'] {
+  width: min(90vw, calc((90vh - var(--tvp-caption-strip)) * 16 / 9));
+}
+
+.video-theater-stage[data-captions='below'] ~ * {
+  margin-bottom: var(--tvp-caption-strip);
+}
+
+.video-theater-stage[data-captions='below'] ~ .video-theater-poster {
+  width: min(90vw, calc((90vh - var(--tvp-caption-strip)) * 16 / 9));
+}
+
 /* UNTIL THE FILM STARTS, THE STAND-IN IS ALL THERE IS. The player is built during the hold, and on a phone its
    portrait cut is taller than the landscape stand-in, so it showed above and below it: two posters, one over the
    other (measured at 390 px). Hidden, not removed: visibility keeps the <video> able to play() the moment the
@@ -90,7 +109,7 @@
 @media (max-width: 768px) {
   /* Only a film that has a portrait cut. */
   .video-theater-stage[data-vertical-src] {
-    width: min(90vw, calc(90vh * 9 / 16));
+    width: min(90vw, calc((90vh - var(--tvp-caption-strip, 0px)) * 9 / 16));
   }
 
   .video-theater .tvp-root--portrait {

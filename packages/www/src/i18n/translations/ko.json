@@ -12730,6 +12730,7 @@
       "line": "Rediacc는 직접 소유한 서버에서 운영 중인 전체 시스템을 몇 초 만에 복사해요.",
       "stageLabel": "머신에 관한 질문에 답하는 Rediacc 콘솔",
       "film": "동영상: 90초로 보는 Rediacc",
+      "filmEnglish": "(영어, 자막 있음)",
       "jobs": {
         "fork": "업그레이드 안전하게 테스트",
         "backupNow": "변경 전에 백업",

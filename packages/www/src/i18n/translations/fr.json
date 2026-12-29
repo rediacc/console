@@ -12793,6 +12793,7 @@
       "line": "Rediacc copie tout votre système en production en quelques secondes, sur des serveurs qui vous appartiennent.",
       "stageLabel": "La console Rediacc répond à une question sur une machine",
       "film": "Vidéo : Rediacc en 90 secondes",
+      "filmEnglish": "(en anglais, sous-titré)",
       "jobs": {
         "fork": "Tester une mise à niveau",
         "backupNow": "Sauvegarder avant de changer",
