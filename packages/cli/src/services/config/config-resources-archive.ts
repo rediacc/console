@@ -176,6 +176,10 @@ export function meantArchived(
   return isLive ? [] : found;
 }
 
+/** Whether the time is past until which a machine keeps the disk at least. No time, or one that cannot be read, is not past. */
+export const asideIsOver = ({ asideUntil }: Pick<ArchivedRepository, 'asideUntil'>): boolean =>
+  asideUntil !== undefined && Date.parse(asideUntil) < Date.now();
+
 export {
   ARCHIVE_RETENTION_DAYS,
   ARCHIVED_FORKS_PER_NAME,

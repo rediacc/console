@@ -1,4 +1,5 @@
 /** Command-policy refusals: the decision command, the agent opt-in texts and the refusal error, split out of command-policy.ts. */
+import { isDeleteCommand } from '@rediacc/shared/auth';
 import { type ContractCommand } from '@rediacc/shared/cli-contract';
 import { POLICY_DEFAULTS } from '@rediacc/shared/config/defaults';
 import {
@@ -198,12 +199,13 @@ export function refusalError(
   );
 }
 
-/** {@link refusalError}, which names the way back too when the app is deleted and a machine still keeps it. */
+/** {@link refusalError}, which names the way back too when the app is deleted and a machine still keeps it, unless the command wants it gone. */
 export async function refusalFor(
   decision: Decision,
   command: DecisionCommand,
   target: DecisionTarget
 ): Promise<CliExitError> {
-  const name = refusedAsUnknown(decision, command, target) ? target.repo?.name : undefined;
+  const asksBack = refusedAsUnknown(decision, command, target) && !isDeleteCommand(command.pathKey);
+  const name = asksBack ? target.repo?.name : undefined;
   return refusalError(decision, command, target, name ? await wayBackOf(name) : undefined);
 }

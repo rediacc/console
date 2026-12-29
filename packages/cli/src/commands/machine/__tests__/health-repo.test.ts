@@ -158,6 +158,35 @@ describe('applyRepoHealth', () => {
     }
   });
 
+  it.each([[undefined], [[]]])('of such services without lines the names are said: %j', (lines) => {
+    const unowned_unit_names = ['rediacc-web'];
+    const answered = { repositories: [], unowned_unit_names, unowned_units_text: lines };
+    const fold = foldRepoHealthResult({ success: true, stdout: JSON.stringify(answered) });
+    const { unownedUnits } = fold as Extract<typeof fold, { status: 'ok' }>;
+    if (!unownedUnits) throw new Error('the services are lost');
+    // A person gets no empty list in place of the lines.
+    expect(unownedUnitsFields(unownedUnits)).toEqual({ unowned_units: 1, unowned_unit_names });
+    expect(unownedUnitsLines(unownedUnits)).toEqual([expect.stringMatching(/: rediacc-web$/)]);
+  });
+
+  it.each([[undefined], [[]], ['rediacc-web']])(
+    'no list of such services says nothing: %j',
+    (names) => {
+      const answered = {
+        repositories: [],
+        unowned_unit_names: names,
+        unowned_units_text: ['line'],
+      };
+      const fold = foldRepoHealthResult({ success: true, stdout: JSON.stringify(answered) });
+      expect(fold).toEqual({ status: 'ok', repositories: [] });
+    }
+  );
+
+  it('the count alone, as a connection with limits has it, is a line too', () => {
+    expect(unownedUnitsLines({ count: 2 })).toEqual([expect.stringMatching(/"count":2\}$/)]);
+    expect(unownedUnitsFields({ count: 2 })).toEqual({ unowned_units: 2 });
+  });
+
   it('an "unknown flag" answer (older renet) gives exit 1 with renet.repo-health.unsupported', () => {
     const fold = foldRepoHealthResult({
       success: false,

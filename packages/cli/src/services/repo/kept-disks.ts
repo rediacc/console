@@ -14,7 +14,7 @@ import type { ArchivedRepository } from '../../types/index.js';
 import { utcTime } from '../../utils/utc-time.js';
 import { namedDatastoreMount } from '../cluster/cluster-target.js';
 import { configService } from '../config/config-resources.js';
-import { type AsideNews, archiveKeyOf } from '../config/config-resources-archive.js';
+import { type AsideNews, archiveKeyOf, asideIsOver } from '../config/config-resources-archive.js';
 import { shortArchived } from '../config/short-name.js';
 import type { DeletedEntry, DeletedListAnswer } from './deleted-contract.js';
 import { entryOf, listDeleted } from './deleted-week.js';
@@ -200,8 +200,7 @@ function provesGone(
   datastore: string | undefined
 ): boolean {
   if (list.error !== null) return false;
-  const isOver = record.asideUntil !== undefined && Date.parse(record.asideUntil) < Date.now();
-  return isOver || (datastore !== undefined && datastore === record.asideIn);
+  return asideIsOver(record) || (datastore !== undefined && datastore === record.asideIn);
 }
 
 const isCopy = (record: ArchivedRepository): boolean =>

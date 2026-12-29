@@ -172,6 +172,7 @@ vi.mock('../../services/core/output.js', () => ({
 const { createRepoAdminCommand } = await import('../repo-admin.js');
 const { registerRepoCreateDeleteCommands } = await import('../repo-create-delete.js');
 const { registerRepoDeletedCommands } = await import('../repo-deleted.js');
+const { SENTENCES } = await import('../repo-deleted-reason.js');
 const { configService } = await import('../../services/config/config-resources.js');
 
 const run = async (...argv: string[]) => {
@@ -765,7 +766,7 @@ describe('the old disk of a moved app that could not be set aside', () => {
         { machine: 'm1', guid: SHOP, problem: 'not_set_aside', problemText: 'disk is broken' },
       ],
     });
-    expect(said()).toContain(`"command":"rdc repo delete ${SHOP}@m1"`);
+    expect(said()).toContain(`"again":"rdc repo delete ${SHOP}@m1"`);
     expect(h.archive).toHaveLength(1);
     await expect(purge('shop', '-y')).rejects.toThrow('purge.neverAside');
   });
@@ -824,7 +825,9 @@ describe('repo deleted list', () => {
     ['not_this_image', 'whyOtherDisk', [`${again} --now`]],
     ['ending_failed', 'whyEnding', []],
     ['runs_nowhere', 'whyRunsNowhere', ['of the machine']],
-    ['of_tomorrow', 'whyUnknown', ['"code":"of_tomorrow"', `${again} --now`]],
+    ['not_set_aside', 'neverAside', ['wayAgain', `"again":"${again}"`]],
+    // It can be a reason for which nobody may end the disk, so no delete is named to a person either.
+    ['of_tomorrow', 'whyUnknown', ['"code":"of_tomorrow"', 'wayUpdate', 'rdc update']],
   ];
   it.each(reasons)('says the reason %s in a sentence of its own', async (code, why, ways) => {
     const [shop] = (example('deleted_list') as { deleted: object[] }).deleted;
@@ -842,14 +845,47 @@ describe('repo deleted list', () => {
     await run('deleted', 'list');
     expect(said()).toContain(`list.${why}:`);
     expect(said().includes('finishPerson')).toBe(why === 'whyCutOff');
-    expect(said()).not.toMatch(/of the machine|rdc repo|wayCounted|wayAnew|wayFinish/);
+    expect(said()).not.toMatch(/of the machine|rdc repo|way[A-Z]/);
+  });
+
+  it.each([...Object.keys(SENTENCES), 'of_tomorrow'])(
+    'names no command to an AI for the reason %s',
+    async (problem) => {
+      const { default: texts } = await import('../../i18n/locales/en/cli.json');
+      const list: Record<string, string> = texts.commands.repo.deleted.list;
+      const [shop] = (example('deleted_list') as { deleted: object[] }).deleted;
+      h.agent = true;
+      for (const livesHere of [false, true]) {
+        h.said = [];
+        const entry = { ...shop, problem, problemText: 'rdc repo delete shop --now', livesHere };
+        h.lists.m1 = { deleted: [entry], error: null };
+        await run('deleted', 'list');
+        const keys = [...said().matchAll(/deleted\.list\.(\w+)/g)].map(([, key]) => key);
+        expect(keys.length).toBeGreaterThan(0);
+        // Neither in what is put into the sentence nor in the sentence itself.
+        expect(said()).not.toContain('rdc ');
+        for (const key of keys)
+          expect(list[key], key).not.toMatch(/rdc (repo|machine|update)|\{\{(again|back|command)/);
+      }
+    }
+  );
+
+  it('says a problem below the table, and not in it', async () => {
+    const [shop] = (example('deleted_list') as { deleted: object[] }).deleted;
+    h.lists.m1 = { deleted: [{ ...shop, problem: 'not_this_image' }], error: null };
+    h.format = 'table';
+    await run('deleted', 'list');
+    expect(h.printed).toHaveLength(1);
+    expect(JSON.stringify(h.printed)).not.toMatch(/problem|not_this_image|whyOtherDisk/);
+    expect(said()).toContain('list.whyOtherDisk:');
+    expect(said()).toContain(`${again} --now`);
   });
 
   it('ends each sentence about a reason as a sentence, or with the command that it names', async () => {
     const { default: texts } = await import('../../i18n/locales/en/cli.json');
     const list: Record<string, string> = texts.commands.repo.deleted.list;
     const said = Object.entries(list).filter(([key]) => /^(why|way|finish)[A-Z]/.test(key));
-    expect(said).toHaveLength(12);
+    expect(said).toHaveLength(15);
     for (const [key, text] of said) expect(text, key).toMatch(/(\.|\{\{(again|back)\}\})$/);
   });
 

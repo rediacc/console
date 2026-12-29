@@ -97,9 +97,9 @@ const CLASSIFIED: Record<string, Site> = {
     none: 'leaves the words of a machine out of the list, no option',
   },
   'repo-deleted-reason.ts': {
-    sites: 3,
+    sites: 5,
     refuses: [],
-    none: 'says that a person can end the week or finish the delete, without the command, no option',
+    none: 'says that a person can end the week, finish the delete or update rdc, without the command, no option',
   },
   'repo-migrate-before.ts': {
     sites: 1,

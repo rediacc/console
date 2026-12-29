@@ -450,7 +450,10 @@ function staysText({ guid, problem, livesHere }: DeletedEntry): string {
   }
 }
 
-/** Deleted repositories whose week never ends by itself: a warning each, exit code at least 1, until a person has ended it. */
+/**
+ * What a machine keeps and has a problem with: a warning each, and exit code at least 1 while it lasts. That is a disk that does not end by
+ * itself, an end that is not done, an unfinished move, and a datastore that takes no more notes.
+ */
 export function applyDeleted(
   health: MachineHealthResult,
   deleted: readonly DeletedEntry[],

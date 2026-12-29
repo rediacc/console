@@ -40,7 +40,7 @@ const machineSays = ({ problemText }: ReasonedEntry): string =>
   problemText ? ` ${problemText}` : '';
 
 /** One sentence for each reason. The type asks for one as soon as the contract has a new reason. */
-const SENTENCES: Record<Problem, (entry: ReasonedEntry) => string> = {
+export const SENTENCES: Record<Problem, (entry: ReasonedEntry) => string> = {
   // A delete finishes both, and so does the way back.
   no_end: (entry) => {
     const why = t('commands.repo.deleted.list.whyCutOff', about(entry));
@@ -72,14 +72,22 @@ const SENTENCES: Record<Problem, (entry: ReasonedEntry) => string> = {
     return t('commands.repo.deleted.list.notNoted', { ...about(entry), when });
   },
   not_set_aside: (entry) => {
-    const command = deleteCommand(keyRef(entry.guid), entry.machine);
-    return t('commands.repo.deleted.list.neverAside', { ...about(entry), command });
+    const why = t('commands.repo.deleted.list.neverAside', about(entry));
+    if (isAiAsking()) return `${why} ${t('commands.repo.deleted.list.problemPerson')}`;
+    const again = deleteCommand(keyRef(entry.guid), entry.machine);
+    return `${why} ${t('commands.repo.deleted.list.wayAgain', { again })}`;
   },
 };
 
-/** A newer renet can have a reason that this rdc does not know. Its code is then the one thing that can be looked up. */
+/**
+ * A newer renet can have a reason that this rdc does not know, and it can be one for which nobody may end the disk. So the code is said and
+ * no command that deletes: a newer rdc knows the reason.
+ */
 export function reasonOf(entry: ReasonedEntry, code: string): string {
   if (Object.hasOwn(SENTENCES, code)) return SENTENCES[code as Problem](entry);
   const why = t('commands.repo.deleted.list.whyUnknown', { ...about(entry), code });
-  return `${why} ${wayOut(entry)}`;
+  const next = isAiAsking()
+    ? t('commands.repo.deleted.list.finishNewer')
+    : t('commands.repo.deleted.list.wayUpdate', { again: 'rdc update' });
+  return `${why} ${next}`;
 }

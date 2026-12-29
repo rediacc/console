@@ -14,13 +14,13 @@ export interface UnownedUnits {
 export const unownedUnitsIn = (
   names: unknown,
   text: unknown
-): { unownedUnits?: Required<UnownedUnits> } =>
+): { unownedUnits?: UnownedUnits & { names: string[] } } =>
   Array.isArray(names) && names.length > 0
     ? {
         unownedUnits: {
           count: names.length,
           names: names.map(String),
-          text: Array.isArray(text) ? text.map(String) : [],
+          ...(Array.isArray(text) && text.length > 0 && { text: text.map(String) }),
         },
       }
     : {};
@@ -34,7 +34,7 @@ export const unownedUnitsFields = ({ count, names, text }: UnownedUnits): object
 
 /** The lines about them. They change no verdict: no app has a fault. */
 export function unownedUnitsLines({ count, names, text }: UnownedUnits): string[] {
-  if (text && text.length > 0 && !isAiAsking()) return text;
+  if (text && !isAiAsking()) return text;
   const line = t('commands.machine.health.unownedUnits', { count });
   return [names ? `${line}: ${names.join(', ')}` : line];
 }

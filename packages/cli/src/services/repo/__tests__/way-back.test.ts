@@ -14,6 +14,8 @@ import * as context from '../../core/request-context.js';
 const SHOP = '0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 const UNDELETE = 'rdc repo undelete';
 
+const inDays = (days: number): string => new Date(Date.now() + days * 86_400_000).toISOString();
+
 let archive: Partial<ArchivedRepository>[];
 
 function config(): RdcConfig {
@@ -37,7 +39,7 @@ const kept = (more: Partial<ArchivedRepository> = {}): Partial<ArchivedRepositor
   repositoryGuid: SHOP,
   deletedAt: '2026-12-28T00:00:00Z',
   asideOn: 'm1',
-  asideUntil: '2027-01-04T00:00:00Z',
+  asideUntil: inDays(5),
   ...more,
 });
 
@@ -50,26 +52,29 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
-/** What `repo up` answers to a name: to a person, and to an agent whose rule refuses what is not known. */
+/** What an agent hears whose rule refuses what is not known. */
+const refused = (name: string, pathKey: string): Promise<CliExitError> =>
+  refusalFor(
+    { verdict: 'deny', code: 'AGENT_OPT_IN_MISSING', reason: 'r' },
+    {
+      pathKey,
+      destructive: true,
+      grandGuard: true,
+      createsGrand: false,
+      forkBlocked: false,
+      agentBlocked: false,
+    },
+    { repo: { name, state: 'unresolved' }, isOpsVm: false }
+  );
+
+/** What `repo up` answers to a name: to a person, and to an agent. */
 const asked = {
   person: (ref: string): Promise<CliExitError> =>
     resolveRepoRef(ref).then(
       () => expect.unreachable('it was found'),
       (error: unknown) => error as CliExitError
     ),
-  agent: (name: string): Promise<CliExitError> =>
-    refusalFor(
-      { verdict: 'deny', code: 'AGENT_OPT_IN_MISSING', reason: 'r' },
-      {
-        pathKey: 'repo up',
-        destructive: true,
-        grandGuard: true,
-        createsGrand: false,
-        forkBlocked: false,
-        agentBlocked: false,
-      },
-      { repo: { name, state: 'unresolved' }, isOpsVm: false }
-    ),
+  agent: (name: string): Promise<CliExitError> => refused(name, 'repo up'),
 };
 
 describe.each(['person', 'agent'] as const)('a name that is not in the config, for a %s', (who) => {
@@ -83,6 +88,19 @@ describe.each(['person', 'agent'] as const)('a name that is not in the config, f
     archive = [kept({ tag: 'test', grandGuid: '33333333-3333-4333-8333-333333333333' })];
     const { next } = await asked[who]('shop:test');
     expect(next?.options?.at(0)?.run).toBe(`${UNDELETE} shop:test`);
+  });
+
+  it('is one that the machine does not have to keep any longer: the look is named, and no way back', async () => {
+    archive = [kept({ asideUntil: inDays(-1) })];
+    const { next } = await asked[who]('shop');
+    expect(next?.options?.map((one) => one.run)).toEqual(['rdc repo deleted list -m m1']);
+    expect(next?.summary).toContain('can be gone');
+  });
+
+  it.each([undefined, 'some day'])('is one whose time nobody can read: %s', async (asideUntil) => {
+    archive = [kept({ asideUntil })];
+    const { next } = await asked[who]('shop');
+    expect(next?.options?.at(0)?.run).toBe(`${UNDELETE} shop`);
   });
 
   it.each([
@@ -112,6 +130,11 @@ describe.each(['person', 'agent'] as const)('a name that is not in the config, f
     expect(JSON.stringify([error.message, error.details, error.next])).not.toContain('undelete');
     expect(configService.listArchivedRepositories).not.toHaveBeenCalled();
   });
+});
+
+it('names the way back for a command that needs the app, and for none that wants it gone', async () => {
+  expect((await refused('shop', 'repo up')).next?.options?.at(0)?.run).toBe(`${UNDELETE} shop`);
+  expect((await refused('shop', 'repo delete')).next).toBeUndefined();
 });
 
 it('leaves an app that is in the config, and a delete that is done already, as they are', async () => {

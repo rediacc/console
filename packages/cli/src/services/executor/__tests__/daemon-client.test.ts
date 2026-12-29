@@ -203,6 +203,9 @@ suite('daemon-backed executor', () => {
       expect(said).toContain('rdc job logs j1-00000001 -m m1 --follow');
       expect(process.listeners('SIGINT')).toEqual(others);
     } finally {
+      for (const one of process.listeners('SIGINT')) {
+        if (!others.includes(one)) process.removeListener('SIGINT', one);
+      }
       stderr.mockRestore();
       end();
     }
