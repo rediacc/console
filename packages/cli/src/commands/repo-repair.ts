@@ -23,7 +23,7 @@ import { getOutputFormat, handleError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
-import { inMaintenanceWindow } from './machine/repair.js';
+import { inMaintenanceWindow } from './machine/maintenance-window.js';
 import {
   REPO_HEALTH_LEVEL_EXIT,
   type RepoHealthLevel,

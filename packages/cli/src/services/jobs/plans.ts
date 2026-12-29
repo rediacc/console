@@ -19,6 +19,7 @@
 import { EDITOR_JOB_PLANS } from './plans-editor.js';
 import { MACHINE_JOB_PLANS } from './plans-machine.js';
 import { REPO_JOB_PLANS } from './plans-repo.js';
+import { REPO_GRANT_JOB_PLANS } from './plans-repo-grants.js';
 import type { JobPlan } from './plans-types.js';
 
 export {
@@ -29,6 +30,7 @@ export {
 
 export const JOB_PLANS: Readonly<Record<string, JobPlan>> = {
   ...REPO_JOB_PLANS,
+  ...REPO_GRANT_JOB_PLANS,
   ...EDITOR_JOB_PLANS,
   ...MACHINE_JOB_PLANS,
 };

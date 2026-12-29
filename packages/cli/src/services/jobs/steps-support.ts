@@ -1,6 +1,6 @@
 /** Types, param readers and binders shared by the step registry (steps.ts) and its definition modules. */
 
-import type { TicketState } from './ticket-store.js';
+import type { TicketState, TicketStep } from './ticket-store.js';
 
 export type Scalar = string | number | boolean;
 
@@ -69,6 +69,25 @@ export interface PlannedStep {
   on: StepTrigger;
   params: Record<string, Scalar>;
   needsOutput: boolean;
+}
+
+/** The `--steps` JSON form. */
+export function toSpoolSteps(steps: PlannedStep[]): SpoolStep[] {
+  return steps.map((s) => ({
+    name: s.name,
+    on: s.on,
+    ...(Object.keys(s.params).length > 0 ? { params: s.params } : {}),
+    ...(s.needsOutput ? { needs_output: true } : {}),
+  }));
+}
+
+/** The ticket mirror form. A marker step is mirrored as `success`; its trigger is re-read from the registry. */
+export function toTicketSteps(steps: PlannedStep[]): TicketStep[] {
+  return steps.map((s) => ({
+    name: s.name,
+    on: s.on === 'failure' ? 'failure' : 'success',
+    params: s.params,
+  }));
 }
 
 /** Drops one member record; only removeMachine's MachineNotFoundError is benign, any other failure leaves the record behind and must surface. */

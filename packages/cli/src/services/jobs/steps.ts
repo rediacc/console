@@ -30,7 +30,6 @@ import {
   optStr,
   type PlannedStep,
   type Scalar,
-  type SpoolStep,
   type StepDefinition,
   type StepHandler,
   type StepTrigger,
@@ -54,6 +53,8 @@ export {
   type StepHandler,
   StepHandlerUnboundError,
   type StepTrigger,
+  toSpoolSteps,
+  toTicketSteps,
 } from './steps-support.js';
 
 const STATUS_OK = 'ok';
@@ -514,25 +515,6 @@ export function planStep(name: string, params: Record<string, unknown> = {}): Pl
     }
   }
   return { name, on: def.on, params: clean, needsOutput: def.needsOutput === true };
-}
-
-/** The `--steps` JSON form. */
-export function toSpoolSteps(steps: PlannedStep[]): SpoolStep[] {
-  return steps.map((s) => ({
-    name: s.name,
-    on: s.on,
-    ...(Object.keys(s.params).length > 0 ? { params: s.params } : {}),
-    ...(s.needsOutput ? { needs_output: true } : {}),
-  }));
-}
-
-/** The ticket mirror form. A marker step is mirrored as `success`; its trigger is re-read from the registry. */
-export function toTicketSteps(steps: PlannedStep[]): TicketStep[] {
-  return steps.map((s) => ({
-    name: s.name,
-    on: s.on === 'failure' ? 'failure' : 'success',
-    params: s.params,
-  }));
 }
 
 /** A step's trigger: the registry's, falling back to the mirrored one for a name the registry no longer knows. */
