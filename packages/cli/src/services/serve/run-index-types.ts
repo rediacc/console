@@ -148,6 +148,8 @@ export interface RunOutcome {
   /** What the command printed; the last 8 KiB of both are sealed into the result object's tail. */
   stdout?: string;
   stderr?: string;
+  /** Why it failed, in the words of whoever stopped it; kept where the command itself printed nothing. */
+  error?: string;
   /** The structured result when it differs from stdout; absent, stdout is the result. */
   result?: string;
 }

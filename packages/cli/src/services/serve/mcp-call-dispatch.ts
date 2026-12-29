@@ -318,6 +318,7 @@ export function dispatcher(call: DispatchCall, request: ReturnType<typeof reques
             ...present('errorCode', outcome.result.errorCode),
             stdout: outcome.stdout,
             stderr: outcome.stderr,
+            ...present('error', outcome.result.error),
             ...present('result', stored),
           });
         },

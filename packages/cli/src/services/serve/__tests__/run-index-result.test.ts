@@ -76,6 +76,17 @@ async function setup(answer: (call: Call) => Response = () => Response.json({ ok
 }
 
 describe('run result upload', () => {
+  it('keeps the reason of a failure where the command printed nothing, and only there', async () => {
+    const error = 'linode1 did not answer';
+    const tailOf = async (stderr: string) => {
+      const { begin, uploads, open } = await setup();
+      await begin().end({ state: 'failed', exitCode: 1, stdout: '', stderr, error });
+      return ((await open(uploads()[0]?.body as string)) as { tail: string }).tail;
+    };
+    expect(await tailOf('')).toBe(error);
+    expect(await tailOf('the disk is full')).toBe('the disk is full');
+  });
+
   it('uploads one object holding the result and the tail, and the row post carries no tail', async () => {
     const { begin, posts, uploads, open } = await setup();
     // A sealed body is random ciphertext, so a short word shows up in it by chance. A 24-char random

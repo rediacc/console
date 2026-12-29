@@ -487,6 +487,7 @@ export function createServeApp(deps: ServeDeps): Hono {
         state: settledRunState(result, stdout, handedBack),
         exitCode: result.exitCode,
         ...(result.errorCode ? { errorCode: result.errorCode } : {}),
+        ...(result.error ? { error: result.error } : {}),
         stdout,
         stderr,
       });

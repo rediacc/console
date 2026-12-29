@@ -380,7 +380,8 @@ class Run implements RunHandle {
   private async sealedResult(
     outcome: RunOutcome
   ): Promise<{ sealed: string; partial: boolean } | undefined> {
-    const tail = [outcome.stdout, outcome.stderr].filter(Boolean).join('\n');
+    const printed = [outcome.stdout, outcome.stderr].filter(Boolean).join('\n');
+    const tail = printed.trim() === '' ? (outcome.error ?? printed) : printed;
     const result = outcome.result ?? outcome.stdout ?? null;
     if (!this.begun.resultKey || (tail === '' && !result)) return undefined;
     try {
