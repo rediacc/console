@@ -6,17 +6,16 @@ import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import type { DeletedEntry } from '../services/repo/deleted-contract.js';
-import { nowCommand } from '../services/repo/deleted-refusal.js';
 import { listDeleted } from '../services/repo/deleted-week.js';
-import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
 import { configMachines, leftOn, recordDeletedList } from '../services/repo/kept-disks.js';
-import { lastWrites, oldDiskCommand, untilWhen } from '../services/repo/two-disks.js';
+import { lastWrites, untilWhen } from '../services/repo/two-disks.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { formatBytes } from '../utils/format.js';
-import { utcMinute, utcTime } from '../utils/utc-time.js';
+import { utcMinute } from '../utils/utc-time.js';
 import { assertMachineExists } from './_validate.js';
 import { answerFor } from './repo-delete-week.js';
+import { type ReasonedEntry, reasonOf, wayOut } from './repo-deleted-reason.js';
 
 interface MachineList {
   machine: string;
@@ -37,7 +36,7 @@ async function ask(machine: string, debug: boolean | undefined): Promise<Machine
 }
 
 /** An entry, and whether this config has its record, live or in the archive. */
-type ListedEntry = DeletedEntry & { machine: string; inConfig: boolean };
+type ListedEntry = ReasonedEntry;
 
 /**
  * A person sees all that a machine keeps, and which of it another config deleted. An AI sees only what this config has a
@@ -82,39 +81,13 @@ function sayReservedPorts(deleted: readonly ListedEntry[]): void {
   }
 }
 
-function wayOut({ guid, machine, inConfig, livesHere }: ListedEntry): string {
-  if (isAiAsking()) return t('commands.repo.deleted.list.problemPerson');
-  const command = livesHere
-    ? oldDiskCommand(keyRef(guid), machine)
-    : nowCommand(keyRef(guid), machine);
-  return inConfig
-    ? t('commands.repo.deleted.list.problemEnd', { command })
-    : t('commands.repo.deleted.list.problemNoRecord');
-}
-
 /** The one problem with which an entry still ends by itself. */
 const STILL_ENDS = 'note_not_written';
 
-/** An entry with another problem never ends by itself, so it is said loudly, with what a person can do. */
+/** Said below the table, each reason in a sentence of its own, with what a person can do. */
 function warnOfProblems(deleted: readonly ListedEntry[]): void {
-  const broken = deleted.filter((entry) => entry.problem !== null);
-  for (const entry of broken) {
-    const { guid, name, machine, problem, problemText } = entry;
-    if (problem === STILL_ENDS) {
-      const when = orDash(entry.earliestEnd ?? entry.until, utcTime);
-      const about = { name: name ?? guid, guid, machine, when };
-      outputService.warn(t('commands.repo.deleted.list.notNoted', about));
-      continue;
-    }
-    if (problem === 'not_set_aside') {
-      const command = deleteCommand(keyRef(guid), machine);
-      outputService.warn(
-        t('commands.repo.deleted.list.neverAside', { name: name ?? guid, machine, command })
-      );
-      continue;
-    }
-    const about = { name: name ?? guid, guid, machine, problem: problemText ?? problem };
-    outputService.warn(`${t('commands.repo.deleted.list.problem', about)} ${wayOut(entry)}`);
+  for (const entry of deleted) {
+    if (entry.problem !== null) outputService.warn(reasonOf(entry, entry.problem));
   }
 }
 

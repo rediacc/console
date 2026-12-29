@@ -436,6 +436,20 @@ const withoutNotes = ({ guid }: DeletedEntry, machineName: string): HealthFindin
     detail: `The datastore of the deleted repository ${guid} takes no more notes, most likely because it is full. The repository is still deleted for good by itself. See: rdc repo deleted list --machine ${machineName}`,
   });
 
+/** What a machine keeps and why that needs a look. The reason in full is in the list that it names. */
+function staysText({ guid, problem, livesHere }: DeletedEntry): string {
+  switch (problem) {
+    case 'not_set_aside':
+      return `The old disk of the moved repository ${guid} could not be set aside, and still lies there.`;
+    case 'runs_nowhere':
+      return `The move of repository ${guid} is not finished, and it is stopped here.`;
+    case 'ending_failed':
+      return `The end of the deleted repository ${guid} has begun and is not done, so its space is not free yet. The machine goes on with it by itself.`;
+    default:
+      return `${livesHere ? 'An older disk of repository' : 'Deleted repository'} ${guid} is kept and does not end by itself, so its space is not freed.`;
+  }
+}
+
 /** Deleted repositories whose week never ends by itself: a warning each, exit code at least 1, until a person has ended it. */
 export function applyDeleted(
   health: MachineHealthResult,
@@ -445,16 +459,13 @@ export function applyDeleted(
   const added = deleted
     .filter((entry) => entry.problem !== null)
     .map((entry) => {
-      const { guid, problem, livesHere } = entry;
+      const { guid, problem } = entry;
       if (problem === 'note_not_written') return withoutNotes(entry, machineName);
       return withFix({
         code: 'deleted.never-ends',
         severity: 'warning',
         subject: guid,
-        detail:
-          problem === 'not_set_aside'
-            ? `The old disk of the moved repository ${guid} could not be set aside, and still lies there. See: rdc repo deleted list --machine ${machineName}`
-            : `${livesHere ? 'An older disk of repository' : 'Deleted repository'} ${guid} is kept and does not end by itself (${problem}), so its space is not freed. See: rdc repo deleted list --machine ${machineName}`,
+        detail: `${staysText(entry)} See: rdc repo deleted list --machine ${machineName}`,
       });
     });
   const beside = deleted.filter((entry) => entry.livesHere === true && entry.problem === null);

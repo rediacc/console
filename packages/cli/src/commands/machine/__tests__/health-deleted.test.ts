@@ -33,10 +33,20 @@ describe('machine health and the deleted repositories that a machine keeps', () 
     expect(health.findings).toMatchObject([{ code: 'deleted.never-ends', severity: 'warning' }]);
     expect(isKnownFindingCode('deleted.never-ends')).toBe(true);
     expect(health.issues).toHaveLength(1);
-    expect(health.issues[0]).toContain('note_unreadable');
+    expect(health.issues[0]).toContain('does not end by itself, so');
+    expect(health.issues[0]).not.toContain('note_unreadable');
     expect(health.issues[0]).toContain('rdc repo deleted list --machine m1');
     // It is read by an AI as well.
     expect(health.issues[0]).not.toContain('--now');
+  });
+
+  it.each([
+    ['runs_nowhere' as const, 'is not finished, and it is stopped here'],
+    ['ending_failed' as const, 'goes on with it by itself'],
+  ])('says of %s what it is, and not that it stays', (problem, said) => {
+    const [issue] = applyDeleted(healthy, [{ ...deleted[0], problem }], 'm1').issues;
+    expect(issue).toContain(said);
+    expect(issue).not.toMatch(/does not end by itself|_/);
   });
 
   it('warns of a datastore that takes no more notes, and does not say that the deleted app stays', () => {

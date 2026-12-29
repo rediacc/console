@@ -808,11 +808,49 @@ describe('repo deleted list', () => {
   it('is loud about an entry that never ends by itself, with what a person can do', async () => {
     const [, broken] = (example('deleted_list') as { deleted: { guid: string }[] }).deleted;
     await run('deleted', 'list');
-    expect(said()).toContain(`list.problem:{"name":"${broken.guid}"`);
+    expect(said()).toContain(`list.whyNoNote:{"name":"${broken.guid}"`);
     expect(said()).toContain('problemNoRecord');
     h.archive.push(row(broken.guid, 'lost'));
     await run('deleted', 'list');
-    expect(said()).toContain(`rdc repo delete ${broken.guid}@m1 --now`);
+    expect(said()).toContain(`"again":"rdc repo delete ${broken.guid}@m1"`);
+  });
+
+  const again = `rdc repo delete ${SHOP}@m1`;
+  const reasons: [code: string, why: string, ways: string[]][] = [
+    ['no_end', 'whyCutOff', [`"again":"${again}"`, `"back":"rdc repo undelete ${SHOP}@m1"`]],
+    ['note_unreadable', 'whyNoNote', ['wayAnew', `"again":"${again}"`]],
+    ['not_counted', 'whyNotCounted', ['of the machine', 'wayCounted', `"again":"${again}"`]],
+    ['not_this_datastore', 'whyOtherDatastore', [`${again} --now`]],
+    ['not_this_image', 'whyOtherDisk', [`${again} --now`]],
+    ['ending_failed', 'whyEnding', []],
+    ['runs_nowhere', 'whyRunsNowhere', ['of the machine']],
+    ['of_tomorrow', 'whyUnknown', ['"code":"of_tomorrow"', `${again} --now`]],
+  ];
+  it.each(reasons)('says the reason %s in a sentence of its own', async (code, why, ways) => {
+    const [shop] = (example('deleted_list') as { deleted: object[] }).deleted;
+    const entry = { ...shop, problem: code, problemText: 'of the machine' };
+    h.lists.m1 = { deleted: [entry], error: null };
+    await run('deleted', 'list');
+    for (const part of [`list.${why}:`, ...ways]) expect(said()).toContain(part);
+    // A code is said only when rdc has no sentence for it, and what cannot be ended or must not be is offered no end.
+    expect(said().includes(code)).toBe(why === 'whyUnknown');
+    expect(said().includes('--now')).toBe(ways.some((way) => way.includes('--now')));
+    expect(said().includes('rdc repo')).toBe(ways.some((way) => way.includes('rdc repo')));
+
+    h.said = [];
+    h.agent = true;
+    await run('deleted', 'list');
+    expect(said()).toContain(`list.${why}:`);
+    expect(said().includes('finishPerson')).toBe(why === 'whyCutOff');
+    expect(said()).not.toMatch(/of the machine|rdc repo|wayCounted|wayAnew|wayFinish/);
+  });
+
+  it('ends each sentence about a reason as a sentence, or with the command that it names', async () => {
+    const { default: texts } = await import('../../i18n/locales/en/cli.json');
+    const list: Record<string, string> = texts.commands.repo.deleted.list;
+    const said = Object.entries(list).filter(([key]) => /^(why|way|finish)[A-Z]/.test(key));
+    expect(said).toHaveLength(12);
+    for (const [key, text] of said) expect(text, key).toMatch(/(\.|\{\{(again|back)\}\})$/);
   });
 
   it.each([null, 'no_end'])(
@@ -826,7 +864,7 @@ describe('repo deleted list', () => {
       h.said = [];
       h.agent = true;
       await run('deleted', 'list');
-      expect(said()).toContain('problemPerson');
+      expect(said()).toContain(problem ? 'finishPerson' : 'problemPerson');
       expect(said()).not.toContain('--old-disk');
     }
   );
@@ -842,7 +880,7 @@ describe('repo deleted list', () => {
       await run('deleted', 'list');
       expect(said()).toContain('list.notNoted');
       expect(said()).toContain(`"when":"${earliestEnd}"`);
-      expect(said()).not.toMatch(/problemEnd|problemPerson|list\.problem:|--now/);
+      expect(said()).not.toMatch(/problemEnd|problemPerson|list\.why|--now/);
     }
   );
 
@@ -913,7 +951,7 @@ describe('repo deleted list', () => {
         ends: '-',
       },
     ]);
-    expect(said()).toContain('cannot be read');
+    expect(said()).toContain('list.whyNoNote');
     h.lists = {};
     await run('deleted', 'list');
     expect(said()).toContain('deleted.list.none');

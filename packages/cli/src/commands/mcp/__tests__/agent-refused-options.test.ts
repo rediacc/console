@@ -92,9 +92,14 @@ const CLASSIFIED: Record<string, Site> = {
   },
   'repo-delete-week.ts': { sites: 7, refuses: [{ command: 'repo delete', option: 'now' }] },
   'repo-deleted.ts': {
+    sites: 2,
+    refuses: [],
+    none: 'leaves the words of a machine out of the list, no option',
+  },
+  'repo-deleted-reason.ts': {
     sites: 3,
     refuses: [],
-    none: 'leaves the words of a machine and the way to end a week out of the list, no option',
+    none: 'says that a person can end the week or finish the delete, without the command, no option',
   },
   'repo-migrate-before.ts': {
     sites: 1,
