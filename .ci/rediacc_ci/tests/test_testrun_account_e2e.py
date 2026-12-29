@@ -425,6 +425,16 @@ def test_each_webauthn_spec_of_a_leg_has_passed_a_test(
     assert account_e2e.check_webauthn(report, 2, ["a.test.ts", "b.test.ts"]) == passes
 
 
+def test_a_silent_webauthn_spec_is_named_though_the_number_is_reached(
+    tmp_path: pathlib.Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    report = tmp_path / "results.json"
+    report.write_text(json.dumps(leg_report({"a.test.ts": "expected", "c.test.ts": "expected"})))
+    assert account_e2e.check_webauthn(report, 2)
+    assert not account_e2e.check_webauthn(report, 2, ["a.test.ts", "b.test.ts"])
+    assert "no @webauthn test of b.test.ts ran" in capsys.readouterr().err
+
+
 def test_a_leg_counts_its_own_webauthn_specs_without_the_live_ones(tmp_path: pathlib.Path) -> None:
     for name in ("20-14-key.test.ts", "20-94-live-key.test.ts"):
         (tmp_path / name).write_text("test.describe('Keys @webauthn', () => {})")
