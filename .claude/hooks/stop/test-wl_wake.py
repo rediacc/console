@@ -70,7 +70,11 @@ def spawn_holder(lifetime, until_in, release_lock):
     )
     # On a busy machine the command line of a process that has just started can still read as empty.
     ready = time.time() + 20
-    while not W.is_waker_pid(proc.pid) and time.time() < ready:
+    while not W.is_waker_pid(proc.pid):
+        if time.time() > ready:
+            proc.kill()
+            proc.wait()
+            raise SystemExit("the stand-in timer (pid %d) did not start within 20 s" % proc.pid)
         time.sleep(0.01)
     now = time.time()
     path.write_text(

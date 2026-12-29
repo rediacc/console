@@ -1080,21 +1080,12 @@ def lock_live(sha, now=None):
 
 
 def acquire_lock(sha, branch, pid=None, now=None):
-    """Take the per-sha lock (O_CREAT|O_EXCL); a stale one is replaced once. False when a live reviewer holds it."""
+    """Take the per-sha lock; a stale one is replaced. False when a live reviewer holds it."""
     path = lock_path(sha)
-    for _ in range(2):
-        try:
-            fd = os.open(str(path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o644)
-        except FileExistsError:
-            if lock_live(sha, now):
-                return False
-            with contextlib.suppress(OSError):
-                path.unlink()
-            continue
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
-            json.dump({"pid": pid, "start": now or time.time(), "branch": branch}, fh)
-        return True
-    return False
+    doc = {"pid": pid, "start": now or time.time(), "branch": branch}
+    # One guard for every commit's lock: it is held for a moment, and one file per commit would pile up.
+    guard = path.with_name("acquire.guard")
+    return wl_common.take_lock(path, doc, lambda: lock_live(sha, now), guard) is None
 
 
 def set_lock_pid(sha, pid):

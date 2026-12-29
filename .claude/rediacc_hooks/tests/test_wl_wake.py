@@ -5,6 +5,7 @@ A stop that waits on background work is re-invoked only when a task exits, so a 
 
 from __future__ import annotations
 
+import concurrent.futures
 import datetime
 import json
 import os
@@ -12,6 +13,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 
 import pytest
@@ -370,26 +372,36 @@ def test_a_new_lock_is_whole_from_the_moment_it_can_be_seen(monkeypatch, tmp_pat
     assert not list(wake.lock_dir().glob("*.tmp"))
 
 
-def test_a_dead_lock_replaced_since_it_was_read_is_kept(monkeypatch, tmp_path):
-    """Two starts meet one dead lock: the slower one must not remove the lock the faster one has just taken."""
+def test_of_many_starts_on_one_dead_lock_one_takes_it(monkeypatch, tmp_path):
     wake = _wake(monkeypatch, tmp_path)
+    monkeypatch.setattr(wake, "is_waker_pid", lambda pid: pid >= 1000)
     path = wake.lock_path(ME)
-    path.write_text(json.dumps({"pid": 1, "until": 5}), encoding="utf-8")
-    fresh = {"pid": 333, "until": time.time() + 600}
-    real, met = wake.is_waker_pid, []
+    for _ in range(40):
+        path.write_text(json.dumps({"pid": 1, "until": 5}), encoding="utf-8")
+        gate = threading.Barrier(8)
 
-    def is_waker_pid(pid):
-        if not met:
-            met.append(pid)
-            path.write_text(json.dumps(fresh), encoding="utf-8")
-            return False
-        return pid == 333 or real(pid)
+        def start(pid, gate=gate):
+            gate.wait()
+            return wake.acquire(ME, 5, pid=pid)
 
-    monkeypatch.setattr(wake, "is_waker_pid", is_waker_pid)
-    taken, holder = wake.acquire(ME, 20, pid=444)
-    assert met == [1]
-    assert not taken, "the second start removed the lock of the first"
-    assert holder["pid"] == 333
+        with concurrent.futures.ThreadPoolExecutor(8) as pool:
+            answers = list(pool.map(start, range(1000, 1008)))
+        winners = [doc["pid"] for taken, doc in answers if taken]
+        assert len(winners) == 1, answers
+        assert {doc["pid"] for _taken, doc in answers} == set(winners)
+        assert json.loads(path.read_text(encoding="utf-8"))["pid"] == winners[0]
+    assert not list(path.parent.glob("*.tmp"))
+
+
+def test_a_folder_without_hard_links_still_takes_the_lock(monkeypatch, tmp_path):
+    wake = _wake(monkeypatch, tmp_path)
+
+    def refused(*_args, **_kwargs):
+        raise PermissionError(1, "Operation not permitted")
+
+    monkeypatch.setattr(os, "link", refused)
+    assert wake.acquire(ME, 1, pid=111)[0]
+    assert json.loads(wake.lock_path(ME).read_text(encoding="utf-8"))["pid"] == 111
 
 
 def test_wk13_the_sleeper_reads_until_from_its_lock_on_every_tick(tmp_path):

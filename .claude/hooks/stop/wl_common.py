@@ -13,6 +13,7 @@ Stdlib only, so it imports when every other sibling is broken, and no module gai
 """
 
 import contextlib
+import fcntl
 import json
 import os
 import subprocess
@@ -64,6 +65,24 @@ class Checker:
         """Print the closing line every arrow-style selftest printed, and return its exit code."""
         print("  %s" % ("all %s controls passed" % name if self.ok else "*** FAILURES ***"))
         return 0 if self.ok else 1
+
+
+def take_lock(path, doc, holder, guard):
+    """Write `doc` as the lock file `path` unless a live process holds it. Returns None when taken, else what `holder()` said of the live one.
+
+    `holder` reads the lock as it stands and answers something true only for a live one; a dead or unreadable lock is replaced. Reading and writing run under a flock on `guard`, so of many starts on one dead lock exactly one takes it. The text arrives by a rename, so nobody ever reads an empty lock and takes it for a dead one, and no hard links are needed. The guard file stays: a flock belongs to the file and not to its name, so removing it would let two starts each hold a guard of their own."""
+    with open(guard, "a", encoding="utf-8") as held:
+        fcntl.flock(held, fcntl.LOCK_EX)
+        live = holder()
+        if live:
+            return live
+        draft = path.with_name("%s.%d.new.tmp" % (path.name, os.getpid()))
+        try:
+            draft.write_text(json.dumps(doc), encoding="utf-8")
+            os.replace(draft, path)
+        finally:
+            draft.unlink(missing_ok=True)
+    return None
 
 
 def run_quiet(argv, cwd=None, timeout=10):

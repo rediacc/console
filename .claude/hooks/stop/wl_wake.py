@@ -5,7 +5,7 @@ waits on are both stuck with no one looking. The hook's own 15-minute check-in (
 
 THE TIMER IS ONE MORE BACKGROUND TASK, one that is guaranteed to exit. Run in the background, it sleeps (WAKE_DEFAULT_MIN by default), then prints where to look and exits, and the harness's exit notification is the wake-up. The Stop hook requires one whenever it allows a stop with other background work still running (`wl_checks`, key `wake-timer`).
 
-ONE PER SESSION, enforced at the OS level and not by convention. The lock is `<tmp>/claude-worklist/wake/<me>.json`, linked into place whole (the link fails when one is there) and holding the timer's pid. A second start while a live timer holds it never postpones that timer: the earliest requested wake wins, so a shorter sleep brings the fire time forward and a longer one leaves it alone (2026-12-17: re-arming before each stop pushed the wake out by 30 minutes every time, so it never fired). The start then WAITS for the live timer and exits with it, printing one JOINED line, so the OS never carries two sleeping timers for one session. It must not exit at once: the harness wakes the session on ANY background exit, so an immediate ALREADY ARMED exit woke the session early on every re-arm (operator 2026-12-11). The wait is bounded by the lock's `until` plus JOIN_GRACE_S, so a holder whose pid lingers cannot hold the duplicate forever. A lock whose pid is gone, or is not a wl_wake process, is stale and replaced.
+ONE PER SESSION, enforced at the OS level and not by convention. The lock is `<tmp>/claude-worklist/wake/<me>.json`, put into place whole by `wl_common.take_lock` and holding the timer's pid. A second start while a live timer holds it never postpones that timer: the earliest requested wake wins, so a shorter sleep brings the fire time forward and a longer one leaves it alone (2026-12-17: re-arming before each stop pushed the wake out by 30 minutes every time, so it never fired). The start then WAITS for the live timer and exits with it, printing one JOINED line, so the OS never carries two sleeping timers for one session. It must not exit at once: the harness wakes the session on ANY background exit, so an immediate ALREADY ARMED exit woke the session early on every re-arm (operator 2026-12-11). The wait is bounded by the lock's `until` plus JOIN_GRACE_S, so a holder whose pid lingers cannot hold the duplicate forever. A lock whose pid is gone, or is not a wl_wake process, is stale and replaced.
 
   python3 .claude/hooks/stop/wl_wake.py <me> [--minutes N] [--owed-ok '<reason>']     (always with run_in_background, and a timeout of harness_timeout_ms(N))
 
@@ -103,33 +103,16 @@ def acquire(me: str, minutes: float, pid: int | None = None, now: float | None =
     now = time.time() if now is None else now
     doc = {"pid": pid, "start": now, "until": now + minutes * 60, "minutes": minutes}
     path = lock_path(me)
-    # Written in full under a name of its own, then linked: the link fails when a lock is there, and nobody ever reads an empty or half-written one, which a second start would replace as dead.
-    draft = path.with_name(path.name + ".%d.new.tmp" % os.getpid())
-    try:
-        draft.write_text(json.dumps(doc), encoding="utf-8")
-        for _ in range(2):
-            try:
-                os.link(draft, path)
-            except FileExistsError:
-                holder = read_lock(me)
-                if holder is not None and is_waker_pid(holder.get("pid")):
-                    return False, bring_forward(me, holder, doc["until"])
-                # Stale: its process is gone or is not a timer. Replaced once; a second collision means a live start raced this one.
-                _drop_stale(me, path, holder)
-                continue
-            return True, doc
-    finally:
-        draft.unlink(missing_ok=True)
-    holder = read_lock(me)
-    return False, holder or {}
 
+    def live_timer():
+        held = read_lock(me)
+        return held if held is not None and is_waker_pid(held.get("pid")) else None
 
-def _drop_stale(me: str, path: pathlib.Path, seen) -> None:
-    """Remove the dead lock `seen`, and only that one: another start may have replaced it since it was read."""
-    with open(path.with_name(path.name + ".guard"), "a", encoding="utf-8") as guard:
-        fcntl.flock(guard, fcntl.LOCK_EX)
-        if read_lock(me) == seen:
-            path.unlink(missing_ok=True)
+    holder = wl_common.take_lock(path, doc, live_timer, path.with_name(path.name + ".guard"))
+    if holder is None:
+        return True, doc
+    # Outside the guard, which bring_forward takes itself.
+    return False, bring_forward(me, holder, doc["until"])
 
 
 def bring_forward(me: str, holder: dict, requested_until: float) -> dict:
