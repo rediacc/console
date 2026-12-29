@@ -505,9 +505,9 @@
         }
       ],
       "review": {
-        "by": "cu5-writer",
-        "at": "2026-12-27",
-        "sourceHash": "7e9a08ba6991bf45613cf1cafb7d9ef63f5e4c7856d217c9c687598fa225f54f"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "70e7d7bbcaaa4512c2c0e098081bcf2dead82f88a8ae7d30c0a3d10cbc01450b"
       },
       "sourcesHash": "3d59a447e7606e4ffad8f7db2f9af4d92c13b235941ba1b4abbcb3a4d3cb9db0"
     },
@@ -543,9 +543,9 @@
         }
       ],
       "review": {
-        "by": "cu5-writer",
-        "at": "2026-12-27",
-        "sourceHash": "7e9a08ba6991bf45613cf1cafb7d9ef63f5e4c7856d217c9c687598fa225f54f"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "70e7d7bbcaaa4512c2c0e098081bcf2dead82f88a8ae7d30c0a3d10cbc01450b"
       },
       "sourcesHash": "2b43fcf5e57c86abb96a8fd7b0435c9f53dc6f088e2bd1000fe5c47de9207b74"
     },
@@ -3674,7 +3674,7 @@
       "sourcesHash": "2db7d577bfee479579d2578f4c86f3fa6a2ec48475b79023ad9656478cae8e17"
     },
     "repo gpu grant": {
-      "purpose": "Grants a CDI device to a repository.",
+      "purpose": "Grants a CDI device to a repository. A person confirms it with a passkey.",
       "for": ["give a repo a gpu", "grant a gpu"],
       "notFor": [],
       "questions": [
@@ -3685,7 +3685,7 @@
         "enable gpu for an app"
       ],
       "heldOut": [4],
-      "aiDescription": "Grants a CDI device to a repository.",
+      "aiDescription": "Grants a CDI device to a repository. A person confirms it with a passkey.",
       "cliOnly": null,
       "sources": [
         {
@@ -3694,9 +3694,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "2e1e5aecf2c9a8de5718768bfc980eca421c101e6bc614af7a8e9a29cccc31ad"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "e2c9cd87b18c5a612443e1ee1d3b554373c9ab9267a051520c165dce73b6ade9"
       },
       "sourcesHash": "748b9b6c7ef48d9a2d4db3112c9c723cfae2af336cdcc6d6fc3e3e80d5271d0d"
     },
@@ -3721,9 +3721,9 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "2e1e5aecf2c9a8de5718768bfc980eca421c101e6bc614af7a8e9a29cccc31ad"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "e2c9cd87b18c5a612443e1ee1d3b554373c9ab9267a051520c165dce73b6ade9"
       },
       "sourcesHash": "3596d858b8f11fa494c0dd8fa4f933540bc10454e75e778203c420c0983de325"
     },
@@ -3883,9 +3883,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "307804b75324cf14b2a5d9c30da8c71087eee616f8421396a017640af1ed5cc2"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "c58d729ba83636fa378c322428c50d90b4ad58370b3accb7bc959e100fa29944"
       },
       "sourcesHash": "c07af82787324a4fc503b6e7ad943e074fa2e715e42475b008633eb5fecbba73"
     },
@@ -3964,14 +3964,14 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "22fdd470f56761a42632fc49e962837bdfbfb4829c540d134d403862e3b22f1c"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "84302978874b62a9885109bb99c124b5caa9ba78a6d8e6da5ab86eac96e02fda"
       },
       "sourcesHash": "3819157a84b9f2d64d699d4daedd65bc124b57c12f5ccfe1ee5e6f45c423280b"
     },
     "repo policy set": {
-      "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
+      "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. More network for a fork needs the passkey of a person. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
       "for": ["set the size policy", "change the repo size limit"],
       "notFor": [],
       "questions": [
@@ -3982,7 +3982,7 @@
         "configure repo sizing"
       ],
       "heldOut": [4],
-      "aiDescription": "Sets the size policy, for the machine default or one repo, and for a fork its network. Only a person may let its mailers and workers run, or say whether a repo is a fork or an original.",
+      "aiDescription": "Sets the size policy of the machine or one repo, and a fork's network; more network needs a passkey. Only a person lets its mailers and workers run, or says whether a repo is a fork or an original.",
       "cliOnly": null,
       "sources": [
         {
@@ -3991,14 +3991,14 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "22fdd470f56761a42632fc49e962837bdfbfb4829c540d134d403862e3b22f1c"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "84302978874b62a9885109bb99c124b5caa9ba78a6d8e6da5ab86eac96e02fda"
       },
       "sourcesHash": "5654d36d7f25e7079e955559323e76fa65e011fe2cbbb86f3f0f5f0252fc0af2"
     },
     "repo privilege grant": {
-      "purpose": "Gives the up and down functions of a repository more reach.",
+      "purpose": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",
       "for": ["grant a privilege to a repo", "let the repo access a path"],
       "notFor": [],
       "questions": [
@@ -4009,7 +4009,7 @@
         "add a privilege grant"
       ],
       "heldOut": [4],
-      "aiDescription": "Gives the up and down functions of a repository more reach.",
+      "aiDescription": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",
       "cliOnly": null,
       "sources": [
         {
@@ -4018,9 +4018,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "f2dc1d7bc6aa48bd67ef19a31026db9a7b180c3c6f6bfb3ec7ef6367dc618392"
       },
       "sourcesHash": "b3be53d739617f4d316af4153531e32836fb5f499a5f5e9d5e311a44d6ffbbbb"
     },
@@ -4045,9 +4045,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "f2dc1d7bc6aa48bd67ef19a31026db9a7b180c3c6f6bfb3ec7ef6367dc618392"
       },
       "sourcesHash": "145ef7ff70ae39146d1d9ed5cae14c9813964630e722aea078879b035a31ca06"
     },
@@ -4072,9 +4072,9 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
+        "by": "re-review-1229",
+        "at": "2026-12-29",
+        "sourceHash": "f2dc1d7bc6aa48bd67ef19a31026db9a7b180c3c6f6bfb3ec7ef6367dc618392"
       },
       "sourcesHash": "da0079d18faac0f4c2a7c0b621abe6e40e9b1f74e4c1ffe5c066fa61461baebf"
     },

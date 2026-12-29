@@ -3950,7 +3950,7 @@
     },
     {
       "path": "repo gpu grant",
-      "purpose": "Grants a CDI device to a repository.",
+      "purpose": "Grants a CDI device to a repository. A person confirms it with a passkey.",
       "notFor": [],
       "signature": "<ref> --device <cdi-name>",
       "example": "rdc repo gpu grant <ref> --device <cdi-name>",
@@ -4188,7 +4188,7 @@
     },
     {
       "path": "repo policy set",
-      "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
+      "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. More network for a fork needs the passkey of a person. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
       "notFor": [],
       "signature": "[ref] [--auto-grow <bool>] [--auto-trim <bool>] [--egress-shells <mode>] [--lineage <kind>] [--workers <state>] [--machine <name>]",
       "example": "rdc repo policy set shop:fix --egress registry",
@@ -4209,7 +4209,7 @@
     },
     {
       "path": "repo privilege grant",
-      "purpose": "Gives the up and down functions of a repository more reach.",
+      "purpose": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",
       "notFor": [],
       "signature": "<ref> [--path <path>]",
       "example": "rdc repo privilege grant <ref> [--path <path>]",

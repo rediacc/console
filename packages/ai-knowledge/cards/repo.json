@@ -734,7 +734,7 @@
     }
   },
   "repo gpu grant": {
-    "purpose": "Grants a CDI device to a repository.",
+    "purpose": "Grants a CDI device to a repository. A person confirms it with a passkey.",
     "for": ["give a repo a gpu", "grant a gpu"],
     "notFor": [],
     "questions": [
@@ -745,7 +745,7 @@
       "enable gpu for an app"
     ],
     "heldOut": [4],
-    "aiDescription": "Grants a CDI device to a repository.",
+    "aiDescription": "Grants a CDI device to a repository. A person confirms it with a passkey.",
     "cliOnly": null,
     "sources": [
       {
@@ -754,9 +754,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "2e1e5aecf2c9a8de5718768bfc980eca421c101e6bc614af7a8e9a29cccc31ad"
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "e2c9cd87b18c5a612443e1ee1d3b554373c9ab9267a051520c165dce73b6ade9"
     }
   },
   "repo gpu revoke": {
@@ -780,9 +780,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "2e1e5aecf2c9a8de5718768bfc980eca421c101e6bc614af7a8e9a29cccc31ad"
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "e2c9cd87b18c5a612443e1ee1d3b554373c9ab9267a051520c165dce73b6ade9"
     }
   },
   "repo health": {
@@ -936,9 +936,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "307804b75324cf14b2a5d9c30da8c71087eee616f8421396a017640af1ed5cc2"
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "c58d729ba83636fa378c322428c50d90b4ad58370b3accb7bc959e100fa29944"
     }
   },
   "repo opens": {
@@ -1014,13 +1014,13 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "22fdd470f56761a42632fc49e962837bdfbfb4829c540d134d403862e3b22f1c"
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "84302978874b62a9885109bb99c124b5caa9ba78a6d8e6da5ab86eac96e02fda"
     }
   },
   "repo policy set": {
-    "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
+    "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. More network for a fork needs the passkey of a person. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
     "for": ["set the size policy", "change the repo size limit"],
     "notFor": [],
     "questions": [
@@ -1031,7 +1031,7 @@
       "configure repo sizing"
     ],
     "heldOut": [4],
-    "aiDescription": "Sets the size policy, for the machine default or one repo, and for a fork its network. Only a person may let its mailers and workers run, or say whether a repo is a fork or an original.",
+    "aiDescription": "Sets the size policy of the machine or one repo, and a fork's network; more network needs a passkey. Only a person lets its mailers and workers run, or says whether a repo is a fork or an original.",
     "cliOnly": null,
     "sources": [
       {
@@ -1040,13 +1040,13 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "22fdd470f56761a42632fc49e962837bdfbfb4829c540d134d403862e3b22f1c"
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "84302978874b62a9885109bb99c124b5caa9ba78a6d8e6da5ab86eac96e02fda"
     }
   },
   "repo privilege grant": {
-    "purpose": "Gives the up and down functions of a repository more reach.",
+    "purpose": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",
     "for": ["grant a privilege to a repo", "let the repo access a path"],
     "notFor": [],
     "questions": [
@@ -1057,7 +1057,7 @@
       "add a privilege grant"
     ],
     "heldOut": [4],
-    "aiDescription": "Gives the up and down functions of a repository more reach.",
+    "aiDescription": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",
     "cliOnly": null,
     "sources": [
       {
@@ -1066,9 +1066,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "f2dc1d7bc6aa48bd67ef19a31026db9a7b180c3c6f6bfb3ec7ef6367dc618392"
     }
   },
   "repo privilege revoke": {
@@ -1092,9 +1092,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "f2dc1d7bc6aa48bd67ef19a31026db9a7b180c3c6f6bfb3ec7ef6367dc618392"
     }
   },
   "repo privilege show": {
@@ -1118,9 +1118,9 @@
       }
     ],
     "review": {
-      "by": "rdc-set-1226",
-      "at": "2026-12-26",
-      "sourceHash": "c0d3611b27103c0b2eccbf4e2f02111a8e3760c59658b0fa3d9c5f9c0d3b1863"
+      "by": "re-review-1229",
+      "at": "2026-12-29",
+      "sourceHash": "f2dc1d7bc6aa48bd67ef19a31026db9a7b180c3c6f6bfb3ec7ef6367dc618392"
     }
   },
   "repo promote": {
