@@ -129,14 +129,21 @@ export {
 // Typed failures of opening a pulled config
 export { ConfigEnvelopeTooNewError, ConfigIntegrityError } from './errors.js';
 // Approvals under sealing (Design E3)
-export type { ApprovalAttestationClaims } from './exec-approval.js';
+export type {
+  ApprovalAttestationClaims,
+  RunAdmission,
+  RunAdmissionClaims,
+} from './exec-approval.js';
 export {
   APPROVAL_ATTESTATION_TTL_MS,
   APPROVAL_NONCE_BYTES,
   approvalChallenge,
   newApprovalNonce,
+  RUN_ADMISSIONS,
   signApprovalAttestation,
+  signRunAdmission,
   verifyApprovalAttestation,
+  verifyRunAdmission,
   verifySealedApproval,
 } from './exec-approval.js';
 // Sealed exec channel (PLAN-config-unlock-security Design E2-E3)
@@ -159,6 +166,7 @@ export {
   fromBase64Url,
   parseRequestFrame,
   parseResponseFrame,
+  RUN_ADMISSION_HEADER,
   SEALED_REQUEST_CONTENT_TYPE,
   SEALED_REQUEST_HEADER,
   SEALED_RESPONSE_CONTENT_TYPE,

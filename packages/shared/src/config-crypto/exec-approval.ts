@@ -77,16 +77,10 @@ export function isExecApprovalPurpose(value: unknown): value is ExecApprovalPurp
 }
 
 /** The signed claims of an approval attestation. */
-export interface ApprovalAttestationClaims {
+export interface ApprovalAttestationClaims extends AttestedRun {
   v: 1;
   /** The consumed challenge, base64url. */
   challenge: string;
-  userId: string;
-  orgId: string;
-  /** The executor session the approved request runs in. */
-  sessionId: string;
-  /** Epoch milliseconds. */
-  expiresAt: number;
 }
 
 /** How long an attestation admits its request: the relay hop, with room for a slow executor. */
@@ -95,12 +89,12 @@ export const APPROVAL_ATTESTATION_TTL_MS = 2 * 60_000;
 const ATTESTATION_INFO = 'rediacc-approval-attestation-v1';
 
 /**
- * The attestation key: HMAC-SHA256 under HKDF of the executor leg's bearer token. The account
- * server mints that token and the executor introspects it, so the two share it and the browser
- * never sees it. The attestation adds the account server's word that the passkey verified; the
- * binding that holds against a hostile hop is the challenge inside the sealed request.
+ * The key of a word of the account server: HMAC-SHA256 under HKDF of the executor leg's bearer token, one key per `info`.
+ * The account server mints that token and the executor introspects it, so the two share it. A browser never sees it; a
+ * caller that comes with a token of its own holds that token, so such a word counts only from a caller whom the account
+ * server has attested. The binding that holds against a hostile hop is the challenge inside the sealed request.
  */
-async function attestationKey(bearer: string): Promise<CryptoKey> {
+async function attestationKey(bearer: string, info: string): Promise<CryptoKey> {
   const ikm = await crypto.subtle.importKey('raw', buf(encoder.encode(bearer)), 'HKDF', false, [
     'deriveKey',
   ]);
@@ -109,7 +103,7 @@ async function attestationKey(bearer: string): Promise<CryptoKey> {
       name: 'HKDF',
       hash: 'SHA-256',
       salt: new ArrayBuffer(0),
-      info: buf(encoder.encode(ATTESTATION_INFO)),
+      info: buf(encoder.encode(info)),
     },
     ikm,
     { name: 'HMAC', hash: 'SHA-256', length: 256 },
@@ -118,82 +112,164 @@ async function attestationKey(bearer: string): Promise<CryptoKey> {
   ) as Promise<CryptoKey>;
 }
 
-function claimsBytes(claims: ApprovalAttestationClaims): Uint8Array {
-  return encoder.encode(
-    JSON.stringify([
-      ATTESTATION_INFO,
-      claims.v,
-      claims.challenge,
-      claims.userId,
-      claims.orgId,
-      claims.sessionId,
-      claims.expiresAt,
-    ])
-  );
+/** Whom a word of the account server is about, and until when it counts. */
+interface AttestedRun {
+  userId: string;
+  orgId: string;
+  /** The executor session the request runs in. */
+  sessionId: string;
+  /** Epoch milliseconds. */
+  expiresAt: number;
 }
 
-/** Sign an attestation; the token is base64url of `{claims, mac}`. */
-export async function signApprovalAttestation(
-  claims: Omit<ApprovalAttestationClaims, 'v'>,
+type Expected = Omit<AttestedRun, 'expiresAt'> & { now: number };
+
+const refusalOf =
+  (what: string, code: ConstructorParameters<typeof ExecChannelError>[1]) => (why: string) =>
+    new ExecChannelError(`${what} ${why}.`, code);
+
+/** What the MAC covers: the domain, the claims of the kind, and the four that every kind has. */
+const signedBytes = (info: string, own: readonly unknown[], run: AttestedRun): Uint8Array =>
+  encoder.encode(
+    JSON.stringify([info, ...own, run.userId, run.orgId, run.sessionId, run.expiresAt])
+  );
+
+/** A signed word; the token is base64url of `{claims, mac}`. */
+async function signWord(
+  info: string,
+  claims: AttestedRun,
+  own: readonly unknown[],
   bearer: string
 ): Promise<string> {
-  const full: ApprovalAttestationClaims = { v: 1, ...claims };
-  const mac = new Uint8Array(
-    await crypto.subtle.sign('HMAC', await attestationKey(bearer), buf(claimsBytes(full)))
-  );
-  return toBase64Url(encodeJson({ claims: full, mac: toBase64Url(mac) }));
+  const key = await attestationKey(bearer, info);
+  const mac = await crypto.subtle.sign('HMAC', key, buf(signedBytes(info, own, claims)));
+  return toBase64Url(encodeJson({ claims, mac: toBase64Url(new Uint8Array(mac)) }));
 }
 
-/**
- * Verify an attestation for the request the executor opened: the MAC under the leg bearer, then
- * the challenge, user, org and session, then the expiry. Throws EXEC_APPROVAL_ATTESTATION_INVALID.
- */
-export async function verifyApprovalAttestation(
-  token: string,
-  bearer: string,
-  expected: { challenge: string; userId: string; orgId: string; sessionId: string; now: number }
-): Promise<ApprovalAttestationClaims> {
-  const refuse = (why: string) =>
-    new ExecChannelError(`The approval attestation ${why}.`, 'EXEC_APPROVAL_ATTESTATION_INVALID');
-  let parsed: { claims?: Partial<ApprovalAttestationClaims>; mac?: unknown };
-  try {
-    parsed = JSON.parse(decoder.decode(fromBase64Url(token)));
-  } catch {
-    throw refuse('is malformed');
-  }
-  const c = parsed.claims;
-  if (
-    c?.v !== 1 ||
-    !isText(c.challenge) ||
-    !isText(c.userId) ||
-    !isText(c.orgId) ||
-    !isText(c.sessionId) ||
-    typeof c.expiresAt !== 'number' ||
-    !isText(parsed.mac)
-  ) {
-    throw refuse('is malformed');
-  }
-  const claims = c as ApprovalAttestationClaims;
+/** Read a signed word: its form, the MAC under the leg bearer, then whom it is about and its expiry. */
+async function readWord<T extends AttestedRun>(
+  { info, token, bearer }: { info: string; token: string; bearer: string },
+  { isOwn, ownOf }: { isOwn: (claims: Partial<T>) => boolean; ownOf: (claims: T) => unknown[] },
+  expected: Expected,
+  refuse: (why: string) => ExecChannelError
+): Promise<T> {
+  let claims: T;
   let mac: Uint8Array;
   try {
-    mac = fromBase64Url(parsed.mac as string);
+    const parsed = JSON.parse(decoder.decode(fromBase64Url(token)));
+    const read: Partial<T> = parsed.claims;
+    const texts = [read.userId, read.orgId, read.sessionId, parsed.mac];
+    if (!isOwn(read) || !texts.every(isText) || typeof read.expiresAt !== 'number') {
+      throw refuse('is malformed');
+    }
+    claims = read as T;
+    mac = fromBase64Url(parsed.mac);
   } catch {
     throw refuse('is malformed');
   }
-  const valid = await crypto.subtle.verify(
-    'HMAC',
-    await attestationKey(bearer),
-    buf(mac),
-    buf(claimsBytes(claims))
-  );
-  if (!valid) throw refuse('does not verify under this leg');
-  if (claims.challenge !== expected.challenge) throw refuse('names another challenge');
+  const key = await attestationKey(bearer, info);
+  const signed = buf(signedBytes(info, ownOf(claims), claims));
+  if (!(await crypto.subtle.verify('HMAC', key, buf(mac), signed))) {
+    throw refuse('does not verify under this leg');
+  }
   if (claims.userId !== expected.userId || claims.orgId !== expected.orgId) {
     throw refuse('names another user or organization');
   }
   if (claims.sessionId !== expected.sessionId) throw refuse('names another session');
   if (claims.expiresAt <= expected.now) throw refuse('has expired');
   return claims;
+}
+
+/** Sign an attestation: a passkey was used for the run whose challenge it names. */
+export async function signApprovalAttestation(
+  claims: Omit<ApprovalAttestationClaims, 'v'>,
+  bearer: string
+): Promise<string> {
+  const full: ApprovalAttestationClaims = { v: 1, ...claims };
+  return await signWord(ATTESTATION_INFO, full, [full.v, full.challenge], bearer);
+}
+
+/**
+ * Verify an attestation for the request the executor opened: the MAC under the leg bearer, the user, org and session, the
+ * expiry, then the challenge. Throws EXEC_APPROVAL_ATTESTATION_INVALID.
+ */
+export async function verifyApprovalAttestation(
+  token: string,
+  bearer: string,
+  expected: Expected & { challenge: string }
+): Promise<ApprovalAttestationClaims> {
+  const refuse = refusalOf('The approval attestation', 'EXEC_APPROVAL_ATTESTATION_INVALID');
+  const claims = await readWord<ApprovalAttestationClaims>(
+    { info: ATTESTATION_INFO, token, bearer },
+    {
+      isOwn: ({ v, challenge }) => v === 1 && isText(challenge),
+      ownOf: ({ v, challenge }) => [v, challenge],
+    },
+    expected,
+    refuse
+  );
+  if (claims.challenge !== expected.challenge) throw refuse('names another challenge');
+  return claims;
+}
+
+/** How a run that asks for the passkey can be let in without one of its own: by the touch for a whole recipe, or in an open window. */
+export const RUN_ADMISSIONS = ['recipe', 'window'] as const;
+export type RunAdmission = (typeof RUN_ADMISSIONS)[number];
+
+/** The claims of an admission: how the account server let this very run in. */
+export interface RunAdmissionClaims extends AttestedRun {
+  v: 1;
+  by: RunAdmission;
+  /** The step digest of the run, which the executor works out again from the request it opened. */
+  digest: string;
+  /** Fresh for each admission, so that no two are the same. */
+  nonce: string;
+}
+
+const ADMISSION_INFO = 'rediacc-run-admission-v1';
+
+/**
+ * Sign the word that a run was let in by the touch for its recipe or in an open window. It has a domain of its own, so it
+ * never passes for the attestation of a passkey. As that one it counts only from a caller whom the account server has
+ * attested: one that comes with a token of its own could sign it.
+ */
+export async function signRunAdmission(
+  claims: Omit<RunAdmissionClaims, 'v' | 'nonce'>,
+  bearer: string
+): Promise<string> {
+  const full: RunAdmissionClaims = { v: 1, nonce: newApprovalNonce(), ...claims };
+  return await signWord(ADMISSION_INFO, full, admissionFields(full), bearer);
+}
+
+const admissionFields = ({ v, by, digest, nonce }: RunAdmissionClaims): unknown[] => {
+  return [v, by, digest, nonce];
+};
+
+/**
+ * How a run was let in, by the word that came with it: checked like an attestation, and for exactly the run whose digest
+ * the executor worked out. Throws EXEC_RUN_ADMISSION_INVALID, for a way in that it does not know as well.
+ */
+export async function verifyRunAdmission(
+  token: string,
+  bearer: string,
+  expected: Expected & { digest: string }
+): Promise<RunAdmission> {
+  const refuse = refusalOf('The admission of the run', 'EXEC_RUN_ADMISSION_INVALID');
+  const { by, digest } = await readWord<RunAdmissionClaims>(
+    { info: ADMISSION_INFO, token, bearer },
+    {
+      isOwn: ({ v, by, digest, nonce }) =>
+        v === 1 &&
+        (RUN_ADMISSIONS as readonly unknown[]).includes(by) &&
+        isText(digest) &&
+        isText(nonce),
+      ownOf: admissionFields,
+    },
+    expected,
+    refuse
+  );
+  if (digest !== expected.digest) throw refuse('names another run');
+  return by;
 }
 
 /**

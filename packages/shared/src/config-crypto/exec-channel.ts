@@ -39,6 +39,8 @@ export const SEALED_RESPONSE_CONTENT_TYPE = 'application/x-rediacc-sealed+ndjson
 export const SEALED_REQUEST_HEADER = 'X-Exec-Sealed';
 /** The header the account server puts the approval attestation in, on the leg to the executor. */
 export const APPROVAL_ATTESTATION_HEADER = 'X-Exec-Approval-Attestation';
+/** The account server's word how it let a run in that carries no passkey of its own (exec-approval.ts `signRunAdmission`). */
+export const RUN_ADMISSION_HEADER = 'X-Exec-Run-Admission';
 
 /** The direction of a frame: client to executor, or executor to client. */
 export type ExecDirection = 'c2e' | 'e2c';
@@ -67,7 +69,8 @@ export type ExecChannelErrorCode =
   | 'EXEC_CHANNEL_ROUTE_MISMATCH'
   | 'EXEC_RUN_DESCRIPTOR_MISMATCH'
   | 'EXEC_APPROVAL_UNBOUND'
-  | 'EXEC_APPROVAL_ATTESTATION_INVALID';
+  | 'EXEC_APPROVAL_ATTESTATION_INVALID'
+  | 'EXEC_RUN_ADMISSION_INVALID';
 
 /** A refused frame or binding; `code` is stable and names the check that failed. */
 export class ExecChannelError extends Error {
