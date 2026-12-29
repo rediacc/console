@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: hr
-sourceHash: "73d9be2487ac4e27"
-sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
+sourceHash: "61018da1d104095c"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 # Sigurnosni model: agenti i pravila
@@ -46,7 +46,7 @@ Pravila su zaseban zapečaćeni zapis. Poslužitelj ih ne može pročitati, a po
 - **Kako.** Za upis su potrebni 2FA, sesija s povišenim ovlastima i odobrenje.
 - **Tko ih čita.** Svaki član i svaka usluga za naredbe koja ih poslužuje.
 - **Zaključavanja.** Postavka koju organizacija zaključa zanemaruje se u pravilima tima.
-- **Bez pravila.** Konfiguracija bez zapisa pravila koristi zadane vrijednosti prema ulozi: vlasnici i administratori smiju djelovati, članovi ne.
+- **Bez pravila.** Konfiguracija bez zapisa pravila koristi zadane vrijednosti prema ulozi: vlasnici i administratori smiju djelovati, članovi ne. Putem usluge za naredbe čak i vlasnik ili administrator mijenja izvornu aplikaciju samo uz pristupni ključ za taj jedan korak. Traži se u web-konzoli, i na kartici asistenta. Povezani AI ne mijenja nijedan izvornik, a `rdc --proxy` ne može prenijeti pristupni ključ.
 
 ## Povezano
 

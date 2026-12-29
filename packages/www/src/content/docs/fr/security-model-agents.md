@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: fr
-sourceHash: "73d9be2487ac4e27"
-sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
+sourceHash: "61018da1d104095c"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 # Modèle de sécurité : agents et politique
@@ -46,7 +46,7 @@ La politique est un enregistrement scellé distinct. Le serveur ne peut pas le l
 - **Comment.** Une écriture exige la 2FA, une session élevée et une approbation.
 - **Qui la lit.** Chaque membre et chaque service de commandes qui le sert.
 - **Verrous.** Un paramètre que l'organisation verrouille est ignoré dans une politique d'équipe.
-- **Pas de politique.** Une configuration sans enregistrement de politique utilise une valeur par défaut selon le rôle : les propriétaires et les administrateurs peuvent agir, les membres non.
+- **Pas de politique.** Une configuration sans enregistrement de politique utilise une valeur par défaut selon le rôle : les propriétaires et les administrateurs peuvent agir, les membres non. Par le service de commandes, même un propriétaire ou un administrateur ne modifie une application originale qu'avec une passkey pour cette seule étape. Elle est demandée dans la console web, y compris sur la carte de l'assistant. Une IA connectée ne modifie aucun original, et `rdc --proxy` ne peut pas transmettre la passkey.
 
 ## Voir aussi
 

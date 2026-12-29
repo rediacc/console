@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: da
-sourceHash: "73d9be2487ac4e27"
-sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
+sourceHash: "61018da1d104095c"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 # Sikkerhedsmodel: agenter og politik
@@ -46,7 +46,7 @@ Politikken er en særskilt forseglet post. Serveren kan ikke læse den, og en ge
 - **Hvordan.** En skrivning kræver 2FA, en session med ekstra bekræftelse og en godkendelse.
 - **Hvem læser den.** Hvert medlem og hver kommandotjeneste, der betjener dem.
 - **Låse.** En indstilling, som organisationen låser, ignoreres i et teams politik.
-- **Ingen politik.** En konfiguration uden politikpost bruger en standard efter rolle: ejere og administratorer må handle, medlemmer må ikke.
+- **Ingen politik.** En konfiguration uden politikpost bruger en standard efter rolle: ejere og administratorer må handle, medlemmer må ikke. Gennem kommandotjenesten ændrer selv en ejer eller administrator kun en original app med en adgangsnøgle til netop det trin. Der bedes om den i webkonsollen, også på assistentens kort. En tilsluttet AI ændrer ingen original, og `rdc --proxy` kan ikke videregive adgangsnøglen.
 
 ## Relateret
 

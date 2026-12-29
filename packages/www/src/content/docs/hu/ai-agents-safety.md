@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: hu
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Ha a Claude Code, a Cursor, a Gemini CLI, a Copilot CLI vagy hasonló asszisztens vezérli az `rdc` parancsot, a CLI ezt észleli, és szigorúbb szabályokat alkalmaz, mint a billentyűzetnél ülő embernél. A védőkorlátok akkor is érvényesek, ha az ügynök megpróbálja kimagyarázni magát alóluk.
@@ -34,7 +34,7 @@ A CLI ügynöknek tekinti a folyamatot, ha a `REDIACC_AGENT`, a `CLAUDECODE`, a 
 
 A CLI, mindkét MCP-kiszolgáló, az `rdc --proxy` és a webkonzol ugyanazt a döntést használja, ezért ugyanazt utasítják el és engedik meg. Az ügynök csak ott cselekedhet, ahol mindkét feltétel teljesül.
 
-1. **Az irányelv felső határa.** A szervezeti irányelv, a csapat irányelvével szűkítve, dönti el, hogy a hívó mely parancsokat, gépeket és adattárakat használhatja, és engedélyezett-e egyáltalán a grand adattárak módosítása és a fürtműveletek. Irányelvbejegyzés nélkül a tulajdonosok és az adminisztrátorok cselekedhetnek, a tagok nem. Egy tárolt konfiguráció szervezeti irányelvét csak tulajdonos és adminisztrátor írhatja, a csapatadminisztrátor az adott csapat irányelvét is írhatja, a helyi konfigurációs fájlnak pedig saját irányelve is lehet, amelyet az `rdc` csak embernek enged módosítani ([Biztonsági modell](/hu/docs/security-model#policy)).
+1. **Az irányelv felső határa.** A szervezeti irányelv, a csapat irányelvével szűkítve, dönti el, hogy a hívó mely parancsokat, gépeket és adattárakat használhatja, és engedélyezett-e egyáltalán a grand adattárak módosítása és a fürtműveletek. Irányelvbejegyzés nélkül a tulajdonosok és az adminisztrátorok cselekedhetnek, a tagok nem. A parancsszolgáltatáson keresztül egy eredeti alkalmazás módosításához ekkor egy ember passkey-je is kell az adott egyetlen lépéshez. Ilyen módosítást egyetlen csatlakoztatott MI sem végez, és ember nélkül futó feladat sem. Egy tárolt konfiguráció szervezeti irányelvét csak tulajdonos és adminisztrátor írhatja, a csapatadminisztrátor az adott csapat irányelvét is írhatja, a helyi konfigurációs fájlnak pedig saját irányelve is lehet, amelyet az `rdc` csak embernek enged módosítani ([Biztonsági modell](/hu/docs/security-model#policy)).
 2. **Az emberi hozzájárulás.** A felső határon belül egy ember nevezi meg azt a grand adattárat vagy fürtöt, amelyet az ügynök módosíthat.
    - **Helyi ügynökök:** exportálja a terminálban a `REDIACC_ALLOW_GRAND_REPO` (adattárnevek vagy `*`) vagy a `REDIACC_ALLOW_CLUSTER_OPS` (fürtnevek vagy `*`) változót, majd indítsa el az ügynököt. Az ügynök által munkamenet közben beállított változó nem számít.
    - **Távoli ügynökök:** a hozzájárulások az engedély részei ([Távoli MCP-kiszolgáló](/hu/docs/ai-agents-mcp-remote)).

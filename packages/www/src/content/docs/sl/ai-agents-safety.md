@@ -11,7 +11,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: sl
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Ko `rdc` upravljajo Claude Code, Cursor, Gemini CLI, Copilot CLI ali podoben pomočnik, CLI to zazna in uporabi strožja pravila kot za človeka za tipkovnico. Omejitve veljajo tudi, ko jih agent poskuša z besedami obiti.
@@ -33,7 +33,7 @@ CLI šteje proces za agenta, ko je `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI` a
 
 CLI, oba strežnika MCP, `rdc --proxy` in spletna konzola uporabljajo isto odločitev, zato zavračajo in dovoljujejo enake stvari. Agent deluje samo tam, kjer veljata oba pogoja.
 
-1. **Zgornja meja pravilnika.** Pravilnik organizacije, ki ga pravilnik ekipe dodatno zoži, določa, katere ukaze, stroje in repozitorije sme klicatelj uporabljati ter ali so spremembe glavnih repozitorijev in operacije na gručah sploh dovoljene. Brez zapisa pravilnika smejo delovati lastniki in skrbniki, člani pa ne. Pravilnik organizacije shranjene konfiguracije lahko pišejo samo lastniki in skrbniki, pravilnik ekipe lahko piše tudi skrbnik te ekipe, lokalna konfiguracijska datoteka pa lahko nosi lasten pravilnik, ki ga `rdc` dovoli spremeniti samo človeku ([Varnostni model](/sl/docs/security-model#policy)).
+1. **Zgornja meja pravilnika.** Pravilnik organizacije, ki ga pravilnik ekipe dodatno zoži, določa, katere ukaze, stroje in repozitorije sme klicatelj uporabljati ter ali so spremembe glavnih repozitorijev in operacije na gručah sploh dovoljene. Brez zapisa pravilnika smejo delovati lastniki in skrbniki, člani pa ne. Prek ukazne storitve sprememba izvirne aplikacije nato potrebuje človekov ključ za dostop za ta en korak. Take spremembe ne naredi nobena povezana UI in tudi nobena naloga, ki teče brez človeka. Pravilnik organizacije shranjene konfiguracije lahko pišejo samo lastniki in skrbniki, pravilnik ekipe lahko piše tudi skrbnik te ekipe, lokalna konfiguracijska datoteka pa lahko nosi lasten pravilnik, ki ga `rdc` dovoli spremeniti samo človeku ([Varnostni model](/sl/docs/security-model#policy)).
 2. **Privolitev človeka.** Znotraj zgornje meje človek navede glavni repozitorij ali gručo, ki jo agent sme spreminjati.
    - **Lokalni agenti:** v terminalu izvozite `REDIACC_ALLOW_GRAND_REPO` (imena repozitorijev ali `*`) ali `REDIACC_ALLOW_CLUSTER_OPS` (imena gruč ali `*`), nato zaženite agenta. Spremenljivka, ki jo agent nastavi med sejo, ne šteje.
    - **Oddaljeni agenti:** privolitve so del dovoljenja ([Oddaljeni strežnik MCP](/sl/docs/ai-agents-mcp-remote)).

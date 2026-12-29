@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: it
-sourceHash: "dbfb19471b54e633"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "deb45322557afc46"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 Quando Claude Code, Cursor, Gemini CLI, Copilot CLI o un assistente simile pilota `rdc`, la CLI lo rileva e applica regole più severe rispetto a una persona alla tastiera. Le protezioni reggono anche quando l'agente prova a convincere la CLI a ignorarle.
@@ -31,7 +31,7 @@ La CLI considera un processo un agente quando `REDIACC_AGENT`, `CLAUDECODE`, `GE
 
 La CLI, entrambi i server MCP, `rdc --proxy` e la console web condividono una sola decisione, quindi rifiutano e consentono le stesse cose. Un agente agisce solo dove valgono entrambe le condizioni.
 
-1. **Il tetto di policy.** La policy dell'organizzazione, ristretta da quella del team, decide quali comandi, macchine e repository può usare chi chiama, e se le modifiche ai repository grand e le operazioni sui cluster siano consentite. Senza un record di policy, proprietari e admin possono agire e i membri no. Solo proprietari e admin scrivono la policy dell'organizzazione di una configurazione memorizzata, un admin di team può scrivere anche la policy di quel team, e un file di configurazione locale può avere una propria policy, che `rdc` consente di modificare solo a una persona ([Modello di sicurezza](/it/docs/security-model#policy)).
+1. **Il tetto di policy.** La policy dell'organizzazione, ristretta da quella del team, decide quali comandi, macchine e repository può usare chi chiama, e se le modifiche ai repository grand e le operazioni sui cluster siano consentite. Senza un record di policy, proprietari e admin possono agire e i membri no. Attraverso il servizio di comando, una modifica a un'app originale richiede poi la passkey di una persona per quel singolo passaggio. Nessuna IA collegata fa una modifica del genere, e nemmeno un'attività che gira senza una persona. Solo proprietari e admin scrivono la policy dell'organizzazione di una configurazione memorizzata, un admin di team può scrivere anche la policy di quel team, e un file di configurazione locale può avere una propria policy, che `rdc` consente di modificare solo a una persona ([Modello di sicurezza](/it/docs/security-model#policy)).
 2. **L'abilitazione da parte di una persona.** All'interno del tetto, una persona indica il repository grand o il cluster che l'agente può modificare.
    - **Agenti locali:** esporta `REDIACC_ALLOW_GRAND_REPO` (nomi dei repository, oppure `*`) o `REDIACC_ALLOW_CLUSTER_OPS` (nomi dei cluster, oppure `*`) nel terminale, poi avvia l'agente. Una variabile impostata dall'agente a sessione in corso non vale.
    - **Agenti remoti:** le abilitazioni fanno parte del grant ([Server MCP remoto](/it/docs/ai-agents-mcp-remote)).

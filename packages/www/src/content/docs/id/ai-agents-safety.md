@@ -11,7 +11,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: id
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Saat Claude Code, Cursor, Gemini CLI, Copilot CLI, atau asisten serupa menjalankan `rdc`, CLI mendeteksinya dan menerapkan aturan yang lebih ketat daripada untuk manusia di depan keyboard. Pagar pengaman tetap berlaku walaupun agen mencoba berdalih untuk melewatinya.
@@ -33,7 +33,7 @@ CLI memperlakukan sebuah proses sebagai agen jika `REDIACC_AGENT`, `CLAUDECODE`,
 
 CLI, kedua server MCP, `rdc --proxy`, dan konsol web memakai satu keputusan yang sama, sehingga semuanya menolak dan mengizinkan hal yang sama. Agen hanya bertindak jika kedua syarat terpenuhi.
 
-1. **Batas atas kebijakan.** Kebijakan organisasi, yang dipersempit oleh kebijakan tim, menentukan perintah, mesin, dan repositori mana yang boleh dipakai pemanggil, serta apakah perubahan repositori grand dan operasi klaster diizinkan sama sekali. Tanpa catatan kebijakan, pemilik dan admin boleh bertindak dan anggota tidak. Hanya pemilik dan admin yang menulis kebijakan organisasi dari konfigurasi yang disimpan, admin tim juga dapat menulis kebijakan timnya, dan file konfigurasi lokal dapat membawa kebijakannya sendiri, yang oleh `rdc` hanya boleh diubah oleh manusia ([Model keamanan](/id/docs/security-model#policy)).
+1. **Batas atas kebijakan.** Kebijakan organisasi, yang dipersempit oleh kebijakan tim, menentukan perintah, mesin, dan repositori mana yang boleh dipakai pemanggil, serta apakah perubahan repositori grand dan operasi klaster diizinkan sama sekali. Tanpa catatan kebijakan, pemilik dan admin boleh bertindak dan anggota tidak. Melalui layanan perintah, perubahan pada aplikasi asli kemudian memerlukan passkey seseorang untuk satu langkah itu. Tidak ada AI terhubung yang melakukan perubahan semacam itu, begitu pula tugas yang berjalan tanpa orang. Hanya pemilik dan admin yang menulis kebijakan organisasi dari konfigurasi yang disimpan, admin tim juga dapat menulis kebijakan timnya, dan file konfigurasi lokal dapat membawa kebijakannya sendiri, yang oleh `rdc` hanya boleh diubah oleh manusia ([Model keamanan](/id/docs/security-model#policy)).
 2. **Opt-in dari manusia.** Di dalam batas atas tersebut, manusia menyebutkan repositori grand atau klaster yang boleh diubah agen.
    - **Agen lokal:** ekspor `REDIACC_ALLOW_GRAND_REPO` (nama repositori, atau `*`) atau `REDIACC_ALLOW_CLUSTER_OPS` (nama klaster, atau `*`) di terminal, lalu jalankan agen. Variabel yang diatur agen di tengah sesi tidak dihitung.
    - **Agen jarak jauh:** opt-in merupakan bagian dari izin akses ([Server MCP jarak jauh](/id/docs/ai-agents-mcp-remote)).

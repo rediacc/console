@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: lt
-sourceHash: "73d9be2487ac4e27"
-sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
+sourceHash: "61018da1d104095c"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 # Saugumo modelis: agentai ir politika
@@ -46,7 +46,7 @@ Politika yra atskiras užšifruotas įrašas. Serveris jo negali perskaityti, o 
 - **Kaip.** Įrašymui reikia 2FA, padidintų teisių seanso ir patvirtinimo.
 - **Kas skaito.** Kiekvienas narys ir kiekviena juos aptarnaujanti komandų paslauga.
 - **Užraktai.** Organizacijos užrakintas nustatymas komandos politikoje nepaisomas.
-- **Nėra politikos.** Konfigūracijoje be politikos įrašo galioja numatytoji taisyklė pagal vaidmenį: savininkai ir administratoriai gali veikti, nariai negali.
+- **Nėra politikos.** Konfigūracijoje be politikos įrašo galioja numatytoji taisyklė pagal vaidmenį: savininkai ir administratoriai gali veikti, nariai negali. Per komandų paslaugą net savininkas ar administratorius originalią programą pakeičia tik su prieigos raktu būtent tam vienam žingsniui. Jo prašoma žiniatinklio konsolėje, taip pat ir asistento kortelėje. Prijungtas DI nekeičia jokio originalo, o `rdc --proxy` negali perduoti prieigos rakto.
 
 ## Susiję puslapiai
 

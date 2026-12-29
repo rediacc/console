@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: tr
-sourceHash: "73d9be2487ac4e27"
-sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
+sourceHash: "61018da1d104095c"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 # Güvenlik modeli: ajanlar ve politika
@@ -46,7 +46,7 @@ Politika ayrı, mühürlü bir kayıttır. Sunucu onu okuyamaz ve yeniden oynat�
 - **Nasıl.** Bir yazma 2FA, yükseltilmiş bir oturum ve bir onay gerektirir.
 - **Kim okur.** Her üye ve onlara hizmet veren her komut servisi.
 - **Kilitler.** Kuruluşun kilitlediği bir ayar, bir ekip politikasında yok sayılır.
-- **Politika yok.** Politika kaydı olmayan bir yapılandırma role göre bir varsayılan kullanır: sahipler ve yöneticiler eylemde bulunabilir, üyeler bulunamaz.
+- **Politika yok.** Politika kaydı olmayan bir yapılandırma role göre bir varsayılan kullanır: sahipler ve yöneticiler eylemde bulunabilir, üyeler bulunamaz. Komut servisi üzerinden, bir sahip veya yönetici bile özgün bir uygulamayı yalnızca o tek adım için verilen bir passkey ile değiştirir. Passkey web konsolunda, asistanın kartında da istenir. Bağlı bir yapay zekâ hiçbir özgün uygulamayı değiştirmez ve `rdc --proxy` passkey'i taşıyamaz.
 
 ## İlgili sayfalar
 

@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: ro
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Când Claude Code, Cursor, Gemini CLI, Copilot CLI sau un asistent similar controlează `rdc`, CLI-ul detectează acest lucru și aplică un set de reguli mai strict decât pentru un om la tastatură. Măsurile de protecție rămân valabile chiar și când agentul încearcă să le ocolească prin argumente.
@@ -34,7 +34,7 @@ CLI-ul tratează un proces ca agent când `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI
 
 CLI-ul, ambele servere MCP, `rdc --proxy` și consola web folosesc aceeași decizie, așa că refuză și permit aceleași lucruri. Un agent acționează numai acolo unde sunt îndeplinite ambele condiții.
 
-1. **Plafonul de politică.** Politica organizației, restrânsă de politica echipei, stabilește ce comenzi, sisteme și depozite poate folosi un apelant și dacă modificările depozitelor grand și operațiunile pe clustere sunt permise. Fără o politică înregistrată, proprietarii și administratorii pot acționa, iar membrii nu. Numai proprietarii și administratorii pot scrie politica organizației pentru o configurație stocată, un administrator de echipă poate scrie și politica echipei lui, iar un fișier de configurație local poate avea propria politică, pe care `rdc` lasă doar un om să o modifice ([Modelul de securitate](/ro/docs/security-model#policy)).
+1. **Plafonul de politică.** Politica organizației, restrânsă de politica echipei, stabilește ce comenzi, sisteme și depozite poate folosi un apelant și dacă modificările depozitelor grand și operațiunile pe clustere sunt permise. Fără o politică înregistrată, proprietarii și administratorii pot acționa, iar membrii nu. Prin serviciul de comenzi, o modificare a unei aplicații originale necesită apoi cheia de acces a unei persoane pentru acel singur pas. Niciun AI conectat nu face o astfel de modificare și nicio sarcină care rulează fără o persoană. Numai proprietarii și administratorii pot scrie politica organizației pentru o configurație stocată, un administrator de echipă poate scrie și politica echipei lui, iar un fișier de configurație local poate avea propria politică, pe care `rdc` lasă doar un om să o modifice ([Modelul de securitate](/ro/docs/security-model#policy)).
 2. **Consimțământul explicit al omului.** În limitele plafonului, un om indică depozitul grand sau clusterul pe care agentul îl poate modifica.
    - **Agenți locali:** exportați `REDIACC_ALLOW_GRAND_REPO` (nume de depozite sau `*`) ori `REDIACC_ALLOW_CLUSTER_OPS` (nume de clustere sau `*`) în terminal, apoi porniți agentul. O variabilă setată de agent în timpul sesiunii nu contează.
    - **Agenți la distanță:** consimțământul face parte din autorizație ([Server MCP la distanță](/ro/docs/ai-agents-mcp-remote)).

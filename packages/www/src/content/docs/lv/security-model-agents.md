@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: lv
-sourceHash: "73d9be2487ac4e27"
-sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
+sourceHash: "61018da1d104095c"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 # Drošības modelis: aģenti un politika
@@ -46,7 +46,7 @@ Politika ir atsevišķs aizzīmogots ieraksts. Serveris to nevar izlasīt, un at
 - **Kā.** Ierakstīšanai vajadzīga 2FA, paaugstināta sesija un apstiprinājums.
 - **Kas to lasa.** Katrs dalībnieks un katrs komandu pakalpojums, kas apkalpo dalībniekus.
 - **Bloķējumi.** Iestatījums, ko organizācija bloķē, komandas politikā tiek ignorēts.
-- **Bez politikas.** Konfigurācija bez politikas ieraksta izmanto noklusējumu pēc lomas: īpašnieki un administratori drīkst rīkoties, dalībnieki nedrīkst.
+- **Bez politikas.** Konfigurācija bez politikas ieraksta izmanto noklusējumu pēc lomas: īpašnieki un administratori drīkst rīkoties, dalībnieki nedrīkst. Caur komandu pakalpojumu pat īpašnieks vai administrators maina oriģinālo lietotni tikai ar piekļuves atslēgu šim vienam solim. To prasa tīmekļa konsolē, arī asistenta kartītē. Pieslēgts MI nemaina nevienu oriģinālu, un `rdc --proxy` nevar nodot piekļuves atslēgu.
 
 ## Saistītās lapas
 

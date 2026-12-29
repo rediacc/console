@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: lv
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Kad `rdc` vada Claude Code, Cursor, Gemini CLI, Copilot CLI vai līdzīgs asistents, CLI to atpazīst un piemēro stingrākus noteikumus nekā cilvēkam pie tastatūras. Ierobežojumi ir spēkā arī tad, ja aģents mēģina tos apiet, mēģinot pārliecināt.
@@ -30,7 +30,7 @@ CLI uzskata procesu par aģentu, ja `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI` 
 
 CLI, abi MCP serveri, `rdc --proxy` un tīmekļa konsole izmanto vienu lēmumu, tāpēc tie noraida un atļauj vienu un to pašu. Aģents rīkojas tikai tur, kur izpildīti abi nosacījumi.
 
-1. **Politikas augšējā robeža.** Organizācijas politika, ko sašaurina komandas politika, nosaka, kuras komandas, ierīces un repozitorijus izsaucējs drīkst lietot un vai vispār atļautas pamatrepozitorija izmaiņas un klasteru darbības. Ja politikas ieraksta nav, īpašnieki un administratori drīkst rīkoties, bet dalībnieki nedrīkst. Glabātas konfigurācijas organizācijas politiku raksta tikai īpašnieki un administratori, komandas administrators var rakstīt arī savas komandas politiku, un lokālam konfigurācijas failam var būt sava politika, kuru `rdc` ļauj mainīt tikai cilvēkam ([Drošības modelis](/lv/docs/security-model#policy)).
+1. **Politikas augšējā robeža.** Organizācijas politika, ko sašaurina komandas politika, nosaka, kuras komandas, ierīces un repozitorijus izsaucējs drīkst lietot un vai vispār atļautas pamatrepozitorija izmaiņas un klasteru darbības. Ja politikas ieraksta nav, īpašnieki un administratori drīkst rīkoties, bet dalībnieki nedrīkst. Caur komandu pakalpojumu oriģinālās lietotnes izmaiņai tad ir vajadzīga cilvēka piekļuves atslēga šim vienam solim. Neviens pieslēgts MI šādu izmaiņu neveic, un to nedara arī neviens uzdevums, kas darbojas bez cilvēka. Glabātas konfigurācijas organizācijas politiku raksta tikai īpašnieki un administratori, komandas administrators var rakstīt arī savas komandas politiku, un lokālam konfigurācijas failam var būt sava politika, kuru `rdc` ļauj mainīt tikai cilvēkam ([Drošības modelis](/lv/docs/security-model#policy)).
 2. **Cilvēka piekrišana.** Augšējās robežas ietvaros cilvēks nosauc pamatrepozitoriju vai klasteri, ko aģents drīkst mainīt.
    - **Lokālie aģenti:** terminālī eksportējiet `REDIACC_ALLOW_GRAND_REPO` (repozitoriju nosaukumi vai `*`) vai `REDIACC_ALLOW_CLUSTER_OPS` (klasteru nosaukumi vai `*`), tad palaidiet aģentu. Mainīgais, ko aģents iestata sesijas vidū, neskaitās.
    - **Attālie aģenti:** piekrišana ir daļa no atļaujas ([Attālais MCP serveris](/lv/docs/ai-agents-mcp-remote)).

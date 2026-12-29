@@ -11,7 +11,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: sv
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 När Claude Code, Cursor, Gemini CLI, Copilot CLI eller en liknande assistent styr `rdc` upptäcker CLI:t det och tillämpar strängare regler än för en människa vid tangentbordet. Spärrarna håller även när agenten försöker prata sig förbi dem.
@@ -33,7 +33,7 @@ CLI:t behandlar en process som en agent när `REDIACC_AGENT`, `CLAUDECODE`, `GEM
 
 CLI:t, båda MCP-servrarna, `rdc --proxy` och webbkonsolen delar ett och samma beslut, så de nekar och tillåter samma saker. En agent får bara agera när båda villkoren är uppfyllda.
 
-1. **Policytaket.** Organisationens policy, begränsad av teamets policy, avgör vilka kommandon, maskiner och repositoryn en anropare får använda och om ändringar i grand-repositoryn och klusteråtgärder alls är tillåtna. Utan en policypost får ägare och administratörer agera, men inte medlemmar. Bara ägare och administratörer skriver organisationens policy för en lagrad konfiguration, en teamadministratör kan också skriva policyn för sitt team, och en lokal konfigurationsfil kan ha en egen policy, som `rdc` bara låter en människa ändra ([Säkerhetsmodell](/sv/docs/security-model#policy)).
+1. **Policytaket.** Organisationens policy, begränsad av teamets policy, avgör vilka kommandon, maskiner och repositoryn en anropare får använda och om ändringar i grand-repositoryn och klusteråtgärder alls är tillåtna. Utan en policypost får ägare och administratörer agera, men inte medlemmar. Via kommandotjänsten kräver en ändring av en originalapp sedan en människas passkey för just det steget. Ingen ansluten AI gör en sådan ändring, och det gör inte heller någon uppgift som körs utan en människa. Bara ägare och administratörer skriver organisationens policy för en lagrad konfiguration, en teamadministratör kan också skriva policyn för sitt team, och en lokal konfigurationsfil kan ha en egen policy, som `rdc` bara låter en människa ändra ([Säkerhetsmodell](/sv/docs/security-model#policy)).
 2. **Människans opt-in.** Inom taket anger en människa vilket grand-repository eller kluster agenten får ändra.
    - **Lokala agenter:** exportera `REDIACC_ALLOW_GRAND_REPO` (namn på repositoryn, eller `*`) eller `REDIACC_ALLOW_CLUSTER_OPS` (namn på kluster, eller `*`) i terminalen och starta sedan agenten. En variabel som agenten sätter under sessionen räknas inte.
    - **Fjärragenter:** opt-in ingår i behörigheten ([Fjärr-MCP-server](/sv/docs/ai-agents-mcp-remote)).

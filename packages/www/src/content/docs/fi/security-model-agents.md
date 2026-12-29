@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: fi
-sourceHash: "73d9be2487ac4e27"
-sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
+sourceHash: "61018da1d104095c"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 # Turvallisuusmalli: agentit ja käytäntö
@@ -46,7 +46,7 @@ Käytäntö on erillinen sinetöity tietue. Palvelin ei voi lukea sitä, ja uude
 - **Miten.** Kirjoittaminen vaatii 2FA:n, korotetun istunnon ja hyväksynnän.
 - **Kuka lukee sen.** Jokainen jäsen ja jokainen heitä palveleva komentopalvelu.
 - **Lukot.** Organisaation lukitsema asetus ohitetaan tiimin käytännössä.
-- **Ei käytäntöä.** Konfiguraatio, jossa ei ole käytäntötietuetta, käyttää roolikohtaista oletusta: omistajat ja ylläpitäjät saavat toimia, jäsenet eivät.
+- **Ei käytäntöä.** Konfiguraatio, jossa ei ole käytäntötietuetta, käyttää roolikohtaista oletusta: omistajat ja ylläpitäjät saavat toimia, jäsenet eivät. Komentopalvelun kautta omistaja tai ylläpitäjäkin muuttaa alkuperäistä sovellusta vain kyseistä yhtä vaihetta varten annetulla pääsyavaimella. Sitä pyydetään verkkokonsolissa, myös avustajan kortilla. Yhdistetty tekoäly ei muuta mitään alkuperäistä, eikä `rdc --proxy` pysty välittämään pääsyavainta.
 
 ## Aiheeseen liittyvää
 

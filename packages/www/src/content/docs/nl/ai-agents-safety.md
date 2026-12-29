@@ -11,7 +11,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: nl
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Wanneer Claude Code, Cursor, Gemini CLI, Copilot CLI of een vergelijkbare assistent `rdc` bestuurt, merkt de CLI dat en past hij strengere regels toe dan voor een mens aan het toetsenbord. De vangrails blijven gelden, ook als de agent zich eruit probeert te praten.
@@ -33,7 +33,7 @@ De CLI behandelt een proces als agent wanneer `REDIACC_AGENT`, `CLAUDECODE`, `GE
 
 De CLI, beide MCP-servers, `rdc --proxy` en de webconsole delen één beslissing, dus ze weigeren dezelfde dingen en staan dezelfde dingen toe. Een agent handelt alleen waar beide voorwaarden gelden.
 
-1. **Het beleidsplafond.** Het organisatiebeleid, verder ingeperkt door het teambeleid, bepaalt welke opdrachten, machines en repository's een aanroeper mag gebruiken, en of wijzigingen aan grand-repository's en clusterbewerkingen überhaupt zijn toegestaan. Zonder beleidsrecord mogen eigenaren en beheerders handelen en leden niet. Alleen eigenaren en beheerders schrijven het organisatiebeleid van een opgeslagen configuratie, een teambeheerder kan ook het beleid van dat team schrijven, en een lokaal configuratiebestand kan een eigen beleid bevatten, dat `rdc` alleen door een mens laat wijzigen ([Beveiligingsmodel](/nl/docs/security-model#policy)).
+1. **Het beleidsplafond.** Het organisatiebeleid, verder ingeperkt door het teambeleid, bepaalt welke opdrachten, machines en repository's een aanroeper mag gebruiken, en of wijzigingen aan grand-repository's en clusterbewerkingen überhaupt zijn toegestaan. Zonder beleidsrecord mogen eigenaren en beheerders handelen en leden niet. Via de opdrachtdienst vraagt een wijziging aan een originele app dan om de passkey van een mens voor die ene stap. Geen enkele verbonden AI doet zo'n wijziging, en ook geen taak die zonder mens draait. Alleen eigenaren en beheerders schrijven het organisatiebeleid van een opgeslagen configuratie, een teambeheerder kan ook het beleid van dat team schrijven, en een lokaal configuratiebestand kan een eigen beleid bevatten, dat `rdc` alleen door een mens laat wijzigen ([Beveiligingsmodel](/nl/docs/security-model#policy)).
 2. **De opt-in van een mens.** Binnen het plafond noemt een mens de grand-repository of het cluster dat de agent mag wijzigen.
    - **Lokale agents:** exporteer `REDIACC_ALLOW_GRAND_REPO` (namen van repository's, of `*`) of `REDIACC_ALLOW_CLUSTER_OPS` (namen van clusters, of `*`) in de terminal en start dan de agent. Een variabele die de agent halverwege de sessie instelt, telt niet.
    - **Externe agents:** de opt-ins horen bij de machtiging ([Externe MCP-server](/nl/docs/ai-agents-mcp-remote)).

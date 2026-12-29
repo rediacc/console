@@ -11,7 +11,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: da
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Når Claude Code, Cursor, Gemini CLI, Copilot CLI eller en lignende assistent styrer `rdc`, registrerer CLI'en det og anvender et strengere regelsæt end for et menneske ved tastaturet. Værnene holder, også når agenten prøver at argumentere sig uden om dem.
@@ -33,7 +33,7 @@ CLI'en behandler en proces som en agent, når `REDIACC_AGENT`, `CLAUDECODE`, `GE
 
 CLI'en, begge MCP-servere, `rdc --proxy` og webkonsollen deler én afgørelse, så de afviser og tillader det samme. En agent handler kun, hvor begge betingelser er opfyldt.
 
-1. **Politikloftet.** Organisationens politik, indsnævret af teamets politik, afgør, hvilke kommandoer, maskiner og repositories en kalder må bruge, og om ændringer af grand-repositories og klyngehandlinger overhovedet er tilladt. Uden en politikpost må ejere og administratorer handle, og medlemmer må ikke. Kun ejere og administratorer skriver organisationens politik for en gemt konfiguration, en teamadministrator kan også skrive teamets politik, og en lokal konfigurationsfil kan have sin egen politik, som `rdc` kun lader et menneske ændre ([Sikkerhedsmodel](/da/docs/security-model#policy)).
+1. **Politikloftet.** Organisationens politik, indsnævret af teamets politik, afgør, hvilke kommandoer, maskiner og repositories en kalder må bruge, og om ændringer af grand-repositories og klyngehandlinger overhovedet er tilladt. Uden en politikpost må ejere og administratorer handle, og medlemmer må ikke. Gennem kommandotjenesten kræver en ændring af en original app derefter et menneskes adgangsnøgle til netop det trin. Ingen tilsluttet AI foretager en sådan ændring, og det gør ingen opgave, der kører uden et menneske, heller. Kun ejere og administratorer skriver organisationens politik for en gemt konfiguration, en teamadministrator kan også skrive teamets politik, og en lokal konfigurationsfil kan have sin egen politik, som `rdc` kun lader et menneske ændre ([Sikkerhedsmodel](/da/docs/security-model#policy)).
 2. **Menneskets tilvalg.** Inden for loftet angiver et menneske det grand-repository eller den klynge, agenten må ændre.
    - **Lokale agenter:** eksportér `REDIACC_ALLOW_GRAND_REPO` (repository-navne eller `*`) eller `REDIACC_ALLOW_CLUSTER_OPS` (klyngenavne eller `*`) i terminalen, og start derefter agenten. En variabel, som agenten sætter midt i sessionen, tæller ikke.
    - **Fjernagenter:** tilvalgene er en del af tilladelsen ([Fjern-MCP-server](/da/docs/ai-agents-mcp-remote)).

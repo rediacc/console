@@ -12,8 +12,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "dbfb19471b54e633"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "deb45322557afc46"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 Wenn Claude Code, Cursor, Gemini CLI, Copilot CLI oder ein ähnlicher Assistent `rdc` steuert, erkennt die CLI das und wendet strengere Regeln an als bei einem Menschen an der Tastatur. Die Schutzmaßnahmen halten auch dann, wenn der Agent versucht, sich herauszureden.
@@ -35,7 +35,7 @@ Die CLI behandelt einen Prozess als Agenten, wenn `REDIACC_AGENT`, `CLAUDECODE`,
 
 Die CLI, beide MCP-Server, `rdc --proxy` und die Web-Konsole teilen eine Entscheidung, daher lehnen sie dasselbe ab und erlauben dasselbe. Ein Agent handelt nur, wo beide Bedingungen erfüllt sind.
 
-1. **Die Richtlinienobergrenze.** Die Organisationsrichtlinie, eingeengt durch die Teamrichtlinie, entscheidet, welche Befehle, Maschinen und Repositories ein Aufrufer nutzen darf und ob Änderungen an Grand-Repositories und Cluster-Operationen überhaupt erlaubt sind. Ohne Richtliniendatensatz dürfen Owner und Admins handeln, Member nicht. Nur Owner und Admins schreiben die Organisationsrichtlinie einer gespeicherten Config, ein Team-Admin kann auch die Richtlinie seines Teams schreiben, und eine lokale Config-Datei kann eine eigene Richtlinie enthalten, die `rdc` nur einen Menschen ändern lässt ([Sicherheitsmodell](/de/docs/security-model#policy)).
+1. **Die Richtlinienobergrenze.** Die Organisationsrichtlinie, eingeengt durch die Teamrichtlinie, entscheidet, welche Befehle, Maschinen und Repositories ein Aufrufer nutzen darf und ob Änderungen an Grand-Repositories und Cluster-Operationen überhaupt erlaubt sind. Ohne Richtliniendatensatz dürfen Owner und Admins handeln, Member nicht. Über den Befehlsdienst braucht eine Änderung an einer Original-App dann den Passkey eines Menschen für genau diesen Schritt. Keine verbundene KI nimmt eine solche Änderung vor, und auch keine Aufgabe, die ohne Menschen läuft. Nur Owner und Admins schreiben die Organisationsrichtlinie einer gespeicherten Config, ein Team-Admin kann auch die Richtlinie seines Teams schreiben, und eine lokale Config-Datei kann eine eigene Richtlinie enthalten, die `rdc` nur einen Menschen ändern lässt ([Sicherheitsmodell](/de/docs/security-model#policy)).
 2. **Die Zustimmung des Menschen.** Innerhalb der Obergrenze benennt ein Mensch das Grand-Repository oder den Cluster, den der Agent ändern darf.
    - **Lokale Agenten:** Exportieren Sie `REDIACC_ALLOW_GRAND_REPO` (Repository-Namen oder `*`) oder `REDIACC_ALLOW_CLUSTER_OPS` (Cluster-Namen oder `*`) im Terminal und starten Sie dann den Agenten. Eine Variable, die der Agent mitten in der Sitzung setzt, zählt nicht.
    - **Remote-Agenten:** Die Zustimmungen sind Teil des Grants ([Remote-MCP-Server](/de/docs/ai-agents-mcp-remote)).

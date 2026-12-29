@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: pl
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Gdy Claude Code, Cursor, Gemini CLI, Copilot CLI lub podobny asystent steruje `rdc`, CLI to wykrywa i stosuje ostrzejsze reguły niż wobec człowieka przy klawiaturze. Zabezpieczenia działają także wtedy, gdy agent próbuje je obejść perswazją.
@@ -34,7 +34,7 @@ CLI traktuje proces jako agenta, gdy `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI`
 
 CLI, oba serwery MCP, `rdc --proxy` i konsola internetowa korzystają z jednej wspólnej decyzji, więc odrzucają i dopuszczają to samo. Agent działa tylko tam, gdzie spełnione są oba warunki.
 
-1. **Górna granica zasad.** Zasady organizacji, zawężone przez zasady zespołu, decydują, z jakich poleceń, maszyn i repozytoriów wywołujący może korzystać oraz czy zmiany repozytoriów nadrzędnych i operacje na klastrach są w ogóle dozwolone. Bez zapisanych zasad właściciele i administratorzy mogą działać, a członkowie nie. Zasady organizacji dla przechowywanej konfiguracji zapisują tylko właściciele i administratorzy, administrator zespołu może też zapisać zasady tego zespołu, a lokalny plik konfiguracji może mieć własne zasady, które `rdc` pozwala zmieniać tylko człowiekowi ([Model bezpieczeństwa](/pl/docs/security-model#policy)).
+1. **Górna granica zasad.** Zasady organizacji, zawężone przez zasady zespołu, decydują, z jakich poleceń, maszyn i repozytoriów wywołujący może korzystać oraz czy zmiany repozytoriów nadrzędnych i operacje na klastrach są w ogóle dozwolone. Bez zapisanych zasad właściciele i administratorzy mogą działać, a członkowie nie. Przez usługę poleceń zmiana oryginalnej aplikacji wymaga wtedy klucza dostępu człowieka do tego jednego kroku. Takiej zmiany nie wprowadza żadna podłączona AI ani żadne zadanie działające bez człowieka. Zasady organizacji dla przechowywanej konfiguracji zapisują tylko właściciele i administratorzy, administrator zespołu może też zapisać zasady tego zespołu, a lokalny plik konfiguracji może mieć własne zasady, które `rdc` pozwala zmieniać tylko człowiekowi ([Model bezpieczeństwa](/pl/docs/security-model#policy)).
 2. **Zgoda człowieka (opt-in).** W tych granicach człowiek wskazuje repozytorium nadrzędne lub klaster, które agent może zmieniać.
    - **Agenci lokalni:** ustaw w terminalu `REDIACC_ALLOW_GRAND_REPO` (nazwy repozytoriów lub `*`) albo `REDIACC_ALLOW_CLUSTER_OPS` (nazwy klastrów lub `*`) poleceniem export, a potem uruchom agenta. Zmienna ustawiona przez agenta w trakcie sesji się nie liczy.
    - **Agenci zdalni:** zgody są częścią dostępu agenta ([Zdalny serwer MCP](/pl/docs/ai-agents-mcp-remote)).

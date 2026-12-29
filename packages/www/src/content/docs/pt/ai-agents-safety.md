@@ -12,8 +12,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: pt
-sourceHash: "dbfb19471b54e633"
-sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
+sourceHash: "deb45322557afc46"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 Quando o Claude Code, o Cursor, a Gemini CLI, a Copilot CLI ou um assistente semelhante conduz o `rdc`, a CLI deteta-o e aplica regras mais estritas do que para uma pessoa ao teclado. As salvaguardas mantêm-se mesmo que o agente tente argumentar para as contornar.
@@ -35,7 +35,7 @@ A CLI trata um processo como agente quando `REDIACC_AGENT`, `CLAUDECODE`, `GEMIN
 
 A CLI, os dois servidores MCP, o `rdc --proxy` e a consola web partilham uma só decisão, pelo que recusam e permitem as mesmas coisas. Um agente só atua onde as duas condições se verificam.
 
-1. **O teto de política.** A política da organização, restringida pela política da equipa, decide quais os comandos, máquinas e repositórios que quem chama pode usar, e se as alterações a repositórios grand e as operações de cluster são sequer permitidas. Sem registo de política, os proprietários e administradores podem atuar e os membros não. Só os proprietários e administradores escrevem a política da organização de uma configuração armazenada, um administrador de equipa pode também escrever a política dessa equipa, e um ficheiro de configuração local pode ter a sua própria política, que o `rdc` só deixa uma pessoa alterar ([Modelo de segurança](/pt/docs/security-model#policy)).
+1. **O teto de política.** A política da organização, restringida pela política da equipa, decide quais os comandos, máquinas e repositórios que quem chama pode usar, e se as alterações a repositórios grand e as operações de cluster são sequer permitidas. Sem registo de política, os proprietários e administradores podem atuar e os membros não. Através do serviço de comandos, uma alteração a uma aplicação original exige então a passkey de uma pessoa para esse único passo. Nenhuma IA ligada faz uma alteração dessas, nem nenhuma tarefa que corra sem uma pessoa. Só os proprietários e administradores escrevem a política da organização de uma configuração armazenada, um administrador de equipa pode também escrever a política dessa equipa, e um ficheiro de configuração local pode ter a sua própria política, que o `rdc` só deixa uma pessoa alterar ([Modelo de segurança](/pt/docs/security-model#policy)).
 2. **A autorização humana.** Dentro do teto, uma pessoa nomeia o repositório grand ou o cluster que o agente pode alterar.
    - **Agentes locais:** exporte `REDIACC_ALLOW_GRAND_REPO` (nomes de repositórios, ou `*`) ou `REDIACC_ALLOW_CLUSTER_OPS` (nomes de clusters, ou `*`) no terminal e depois inicie o agente. Uma variável que o agente defina a meio da sessão não conta.
    - **Agentes remotos:** as autorizações fazem parte da concessão ([Servidor MCP remoto](/pt/docs/ai-agents-mcp-remote)).

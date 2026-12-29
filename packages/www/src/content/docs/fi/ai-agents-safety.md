@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: fi
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Kun Claude Code, Cursor, Gemini CLI, Copilot CLI tai vastaava avustaja ohjaa `rdc`-komentoa, CLI tunnistaa sen ja soveltaa tiukempia sääntöjä kuin näppäimistön ääressä olevaan ihmiseen. Suojakaiteet pitävät, vaikka agentti yrittäisi puhua itsensä niistä läpi.
@@ -34,7 +34,7 @@ CLI pitää prosessia agenttina, kun `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI`
 
 CLI, molemmat MCP-palvelimet, `rdc --proxy` ja verkkokonsoli käyttävät samaa päätöstä, joten ne hylkäävät ja sallivat samat asiat. Agentti toimii vain, kun molemmat ehdot täyttyvät.
 
-1. **Käytännön yläraja.** Organisaation käytäntö, jota tiimin käytäntö kaventaa, päättää, mitä komentoja, koneita ja säilöjä kutsuja saa käyttää ja sallitaanko alkuperäisten säilöjen muutokset ja klusteritoiminnot lainkaan. Ilman käytäntötietuetta omistajat ja ylläpitäjät saavat toimia, jäsenet eivät. Vain omistajat ja ylläpitäjät kirjoittavat tallennetun konfiguraation organisaatiokäytännön, tiimin ylläpitäjä voi kirjoittaa myös kyseisen tiimin käytännön, ja paikallisessa konfiguraatiotiedostossa voi olla oma käytäntönsä, jonka `rdc` antaa vain ihmisen muuttaa ([Turvallisuusmalli](/fi/docs/security-model#policy)).
+1. **Käytännön yläraja.** Organisaation käytäntö, jota tiimin käytäntö kaventaa, päättää, mitä komentoja, koneita ja säilöjä kutsuja saa käyttää ja sallitaanko alkuperäisten säilöjen muutokset ja klusteritoiminnot lainkaan. Ilman käytäntötietuetta omistajat ja ylläpitäjät saavat toimia, jäsenet eivät. Komentopalvelun kautta alkuperäisen sovelluksen muutos vaatii silloin ihmisen pääsyavaimen juuri sitä vaihetta varten. Yksikään yhdistetty tekoäly ei tee tällaista muutosta, eikä mikään ilman ihmistä ajettava tehtävä. Vain omistajat ja ylläpitäjät kirjoittavat tallennetun konfiguraation organisaatiokäytännön, tiimin ylläpitäjä voi kirjoittaa myös kyseisen tiimin käytännön, ja paikallisessa konfiguraatiotiedostossa voi olla oma käytäntönsä, jonka `rdc` antaa vain ihmisen muuttaa ([Turvallisuusmalli](/fi/docs/security-model#policy)).
 2. **Ihmisen lupa.** Ylärajan sisällä ihminen nimeää alkuperäisen säilön tai klusterin, jota agentti saa muuttaa.
    - **Paikalliset agentit:** aseta päätteessä ympäristömuuttuja `REDIACC_ALLOW_GRAND_REPO` (säilöjen nimet tai `*`) tai `REDIACC_ALLOW_CLUSTER_OPS` (klustereiden nimet tai `*`) ja käynnistä sitten agentti. Muuttujaa, jonka agentti asettaa kesken istunnon, ei lasketa.
    - **Etäagentit:** luvat ovat osa valtuutusta ([MCP-etäpalvelin](/fi/docs/ai-agents-mcp-remote)).

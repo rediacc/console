@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: sk
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Keď `rdc` ovláda Claude Code, Cursor, Gemini CLI, Copilot CLI alebo podobný asistent, CLI to rozpozná a uplatní prísnejšie pravidlá než pre človeka pri klávesnici. Poistky platia, aj keď sa ich agent pokúša obísť.
@@ -34,7 +34,7 @@ CLI považuje proces za agenta, ak má `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CL
 
 CLI, oba servery MCP, `rdc --proxy` aj webová konzola zdieľajú jedno rozhodovanie, takže odmietajú a povoľujú to isté. Agent koná iba tam, kde platia obe podmienky.
 
-1. **Strop politiky.** Politika organizácie, zúžená politikou tímu, určuje, ktoré príkazy, stroje a repozitáre môže volajúci používať a či sú vôbec povolené zmeny hlavných (grand) repozitárov a operácie s klastrami. Bez záznamu politiky môžu konať vlastníci a správcovia, členovia nie. V uloženej konfigurácii môžu politiku organizácie zapisovať iba vlastníci a správcovia, politiku tímu môže zapisovať aj správca tohto tímu a lokálny konfiguračný súbor môže niesť vlastnú politiku, ktorú `rdc` dovolí zmeniť iba človeku ([Bezpečnostný model](/sk/docs/security-model#policy)).
+1. **Strop politiky.** Politika organizácie, zúžená politikou tímu, určuje, ktoré príkazy, stroje a repozitáre môže volajúci používať a či sú vôbec povolené zmeny hlavných (grand) repozitárov a operácie s klastrami. Bez záznamu politiky môžu konať vlastníci a správcovia, členovia nie. Cez príkazovú službu potom zmena originálnej aplikácie potrebuje prístupový kľúč človeka pre tento jeden krok. Takú zmenu neurobí žiadna pripojená AI ani žiadna úloha, ktorá beží bez človeka. V uloženej konfigurácii môžu politiku organizácie zapisovať iba vlastníci a správcovia, politiku tímu môže zapisovať aj správca tohto tímu a lokálny konfiguračný súbor môže niesť vlastnú politiku, ktorú `rdc` dovolí zmeniť iba človeku ([Bezpečnostný model](/sk/docs/security-model#policy)).
 2. **Výslovné povolenie od človeka.** V rámci stropu človek pomenuje hlavný (grand) repozitár alebo klaster, ktorý môže agent meniť.
    - **Lokálni agenti:** v termináli exportujte `REDIACC_ALLOW_GRAND_REPO` (názvy repozitárov alebo `*`) alebo `REDIACC_ALLOW_CLUSTER_OPS` (názvy klastrov alebo `*`) a až potom spustite agenta. Premenná, ktorú agent nastaví počas relácie, sa nepočíta.
    - **Vzdialení agenti:** výslovné povolenia sú súčasťou povolenia agenta ([Vzdialený server MCP](/sk/docs/ai-agents-mcp-remote)).

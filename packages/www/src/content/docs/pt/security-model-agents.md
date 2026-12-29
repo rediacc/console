@@ -8,8 +8,8 @@ tags:
 subcategory: account
 order: 14.1
 language: pt
-sourceHash: "73d9be2487ac4e27"
-sourceCommit: "17af20ad47fc4a104938625f3d37a9f462b7c00f"
+sourceHash: "61018da1d104095c"
+sourceCommit: "19a15edef582dde7a257d523b505dd7850e4657f"
 ---
 
 # Modelo de segurança: agentes e política
@@ -46,7 +46,7 @@ A política é um registo selado separado. O servidor não o consegue ler, e um 
 - **Como.** Uma escrita exige 2FA, uma sessão elevada e uma aprovação.
 - **Quem a lê.** Todos os membros e todos os serviços de comandos que os servem.
 - **Bloqueios.** Uma definição que a organização bloqueia é ignorada numa política de equipa.
-- **Sem política.** Uma configuração sem registo de política usa um valor predefinido por função: os proprietários e administradores podem atuar, os membros não.
+- **Sem política.** Uma configuração sem registo de política usa um valor predefinido por função: os proprietários e administradores podem atuar, os membros não. Através do serviço de comandos, mesmo um proprietário ou administrador só altera uma aplicação original com uma passkey para esse único passo. É pedida na consola web, também no cartão do assistente. Uma IA ligada não altera nenhum original, e o `rdc --proxy` não consegue transportar a passkey.
 
 ## Relacionado
 

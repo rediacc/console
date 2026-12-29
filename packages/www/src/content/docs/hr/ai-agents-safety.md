@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: hr
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Kad Claude Code, Cursor, Gemini CLI, Copilot CLI ili sličan asistent upravlja naredbom `rdc`, CLI to prepoznaje i primjenjuje stroža pravila nego za čovjeka za tipkovnicom. Zaštitne mjere vrijede i kad ih agent pokušava zaobići nagovaranjem.
@@ -34,7 +34,7 @@ CLI smatra proces agentom kad je `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI` ili
 
 CLI, oba MCP poslužitelja, `rdc --proxy` i web-konzola dijele jednu odluku, pa odbijaju i dopuštaju iste stvari. Agent djeluje samo tamo gdje vrijede oba uvjeta.
 
-1. **Gornja granica pravila.** Pravila organizacije, dodatno sužena pravilima tima, određuju koje naredbe, strojeve i repozitorije pozivatelj smije koristiti te jesu li uopće dopuštene promjene grand repozitorija i operacije nad klasterima. Bez zapisa pravila vlasnici i administratori smiju djelovati, a članovi ne smiju. Pravila organizacije za pohranjenu konfiguraciju pišu samo vlasnici i administratori, administrator tima može pisati i pravila svojeg tima, a lokalna konfiguracijska datoteka može nositi vlastita pravila, koja `rdc` dopušta mijenjati samo čovjeku ([Sigurnosni model](/hr/docs/security-model#policy)).
+1. **Gornja granica pravila.** Pravila organizacije, dodatno sužena pravilima tima, određuju koje naredbe, strojeve i repozitorije pozivatelj smije koristiti te jesu li uopće dopuštene promjene grand repozitorija i operacije nad klasterima. Bez zapisa pravila vlasnici i administratori smiju djelovati, a članovi ne smiju. Putem usluge za naredbe izmjena izvorne aplikacije tada treba i pristupni ključ čovjeka za taj jedan korak. Nijedan povezani AI ne radi takvu izmjenu, a ni zadatak koji se izvršava bez čovjeka. Pravila organizacije za pohranjenu konfiguraciju pišu samo vlasnici i administratori, administrator tima može pisati i pravila svojeg tima, a lokalna konfiguracijska datoteka može nositi vlastita pravila, koja `rdc` dopušta mijenjati samo čovjeku ([Sigurnosni model](/hr/docs/security-model#policy)).
 2. **Izričiti pristanak čovjeka.** Unutar gornje granice čovjek navodi grand repozitorij ili klaster koji agent smije mijenjati.
    - **Lokalni agenti:** u terminalu postavite naredbom export `REDIACC_ALLOW_GRAND_REPO` (nazivi repozitorija ili `*`) ili `REDIACC_ALLOW_CLUSTER_OPS` (nazivi klastera ili `*`), a zatim pokrenite agenta. Varijabla koju agent postavi usred sesije ne računa se.
    - **Udaljeni agenti:** izričiti pristanci dio su ovlaštenja ([Udaljeni MCP poslužitelj](/hr/docs/ai-agents-mcp-remote)).

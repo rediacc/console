@@ -12,7 +12,7 @@ tags:
 subcategory: ai-agents
 order: 35
 language: lt
-sourceHash: "dbfb19471b54e633"
+sourceHash: "deb45322557afc46"
 ---
 
 Kai `rdc` valdo Claude Code, Cursor, Gemini CLI, Copilot CLI ar panašus asistentas, CLI tai aptinka ir taiko griežtesnes taisykles nei žmogui prie klaviatūros. Apsaugos priemonės galioja net tada, kai agentas bando jas apeiti įkalbinėdamas.
@@ -34,7 +34,7 @@ CLI laiko procesą agentu, kai `REDIACC_AGENT`, `CLAUDECODE`, `GEMINI_CLI` ar `C
 
 CLI, abu MCP serveriai, `rdc --proxy` ir žiniatinklio konsolė naudoja vieną bendrą sprendimą, todėl atmeta ir leidžia tuos pačius dalykus. Agentas veikia tik ten, kur tenkinamos abi sąlygos.
 
-1. **Politikos viršutinė riba.** Organizacijos politika, susiaurinta komandos politikos, nustato, kokias komandas, įrenginius ir saugyklas gali naudoti iškvietėjas ir ar apskritai leidžiami pagrindinių saugyklų pakeitimai bei klasterio operacijos. Kai politikos įrašo nėra, veikti gali savininkai ir administratoriai, o nariai negali. Saugomos konfigūracijos organizacijos politiką rašo tik savininkai ir administratoriai, komandos administratorius gali rašyti ir savo komandos politiką, o vietinis konfigūracijos failas gali turėti savo politiką, kurią `rdc` leidžia keisti tik žmogui ([saugumo modelis](/lt/docs/security-model#policy)).
+1. **Politikos viršutinė riba.** Organizacijos politika, susiaurinta komandos politikos, nustato, kokias komandas, įrenginius ir saugyklas gali naudoti iškvietėjas ir ar apskritai leidžiami pagrindinių saugyklų pakeitimai bei klasterio operacijos. Kai politikos įrašo nėra, veikti gali savininkai ir administratoriai, o nariai negali. Per komandų paslaugą originalios programos pakeitimui tuomet reikia žmogaus prieigos rakto būtent tam vienam žingsniui. Joks prijungtas DI tokio pakeitimo nedaro, kaip ir jokia užduotis, vykdoma be žmogaus. Saugomos konfigūracijos organizacijos politiką rašo tik savininkai ir administratoriai, komandos administratorius gali rašyti ir savo komandos politiką, o vietinis konfigūracijos failas gali turėti savo politiką, kurią `rdc` leidžia keisti tik žmogui ([saugumo modelis](/lt/docs/security-model#policy)).
 2. **Žmogaus sutikimas.** Neperžengdamas šios ribos, žmogus nurodo, kurią pagrindinę saugyklą ar klasterį agentas gali keisti.
    - **Vietiniai agentai:** terminale eksportuokite `REDIACC_ALLOW_GRAND_REPO` (saugyklų pavadinimai arba `*`) ar `REDIACC_ALLOW_CLUSTER_OPS` (klasterių pavadinimai arba `*`), tada paleiskite agentą. Kintamasis, kurį agentas nustato seanso metu, neskaičiuojamas.
    - **Nuotoliniai agentai:** sutikimai yra leidimo (grant) dalis ([nuotolinis MCP serveris](/lt/docs/ai-agents-mcp-remote)).
