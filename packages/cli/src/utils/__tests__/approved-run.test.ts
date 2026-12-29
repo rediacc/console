@@ -65,6 +65,8 @@ describe('more reach for an app', () => {
     [{ egress: 'registry' }, ['--egress']],
     [{ egress: '' }, ['--egress']],
     [{ egressShells: 'bound' }, []],
+    [{ egressShells: ' Bound' }, []],
+    [{ egressShells: ' Exempt' }, ['--egress-shells']],
     [{ egress: 'none', egressShells: 'exempt' }, ['--egress-shells']],
   ])('of `repo policy set` with %o: %o', (options, counted) => {
     expect(wideningOptions(options)).toEqual(counted);

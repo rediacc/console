@@ -1,5 +1,9 @@
 import { t } from '../i18n/index.js';
 
+/** Whether a value says anything but the closed word, read the way renet reads both (pkg/egress `Parse`, `ParseShells`). */
+const asksForMore = (value: string | undefined, closed: string): boolean =>
+  value !== undefined && value.trim().toLowerCase() !== closed;
+
 /**
  * The options of `set` that let a copy reach more of the network than it was made with. A copy starts with the policy of its
  * parent where that is stricter, so `none` alone is never more. `--workers run` and `--lineage` are not here: only a person at a
@@ -8,8 +12,8 @@ import { t } from '../i18n/index.js';
 export function wideningOptions(options: { egress?: string; egressShells?: string }): string[] {
   const { egress, egressShells } = options;
   return [
-    ...(egress !== undefined && egress.trim().toLowerCase() !== 'none' ? ['--egress'] : []),
-    ...(egressShells === 'exempt' ? ['--egress-shells'] : []),
+    ...(asksForMore(egress, 'none') ? ['--egress'] : []),
+    ...(asksForMore(egressShells, 'bound') ? ['--egress-shells'] : []),
   ];
 }
 

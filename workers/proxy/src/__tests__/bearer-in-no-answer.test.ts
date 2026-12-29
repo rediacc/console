@@ -50,22 +50,36 @@ const request = () =>
 const quoting = () => Promise.reject(new Error(`no route for ${BEARER}`));
 const routed = () => Promise.resolve({ orgId: ORG, placement: 0 });
 
-function env(route: (bearer: string) => Promise<unknown>, pin: () => Promise<unknown>): Env {
-  const stub = {
-    oomAt: () => Promise.resolve(undefined),
-    oomHeavyAt: () => Promise.resolve(undefined),
-    pin,
-  };
+/** An executor that is never reached: its start answers `pin`. */
+const started = (pin: () => Promise<unknown>) => ({
+  oomAt: () => Promise.resolve(undefined),
+  oomHeavyAt: () => Promise.resolve(undefined),
+  pin,
+});
+
+function env(route: (bearer: string) => Promise<unknown>, executor: object): Env {
   return {
     ACCOUNT_URL: 'https://account.test',
     ISSUER: { route },
-    ORG_EXECUTOR: { idFromName: (name: string) => ({ name }), get: () => stub },
+    ORG_EXECUTOR: { idFromName: (name: string) => ({ name }), get: () => executor },
   } as unknown as Env;
 }
 
 /** Everything that leaves the Worker beside the forwarded request. */
-async function told(answer: Response, attributes: unknown = {}): Promise<string> {
+async function told(answer: Response, attributes: unknown): Promise<string> {
   return JSON.stringify([await answer.text(), [...answer.headers], logged, attributes]);
+}
+
+/** A context whose active span keeps what is written to it. */
+function traced(): { ctx: ExecutionContext; attributes: Record<string, unknown> } {
+  const attributes: Record<string, unknown> = {};
+  const span = {
+    setAttribute: (name: string, value: unknown) => {
+      attributes[name] = value;
+    },
+  };
+  const ctx = { tracing: { getActiveSpan: () => span } } as unknown as ExecutionContext;
+  return { ctx, attributes };
 }
 
 describe('the bearer of a request', () => {
@@ -81,14 +95,8 @@ describe('the bearer of a request', () => {
     ],
   ])('stands in no answer and no line after %s', async (_what, route, pin, status) => {
     const asked = vi.fn(route);
-    const attributes: Record<string, unknown> = {};
-    const span = {
-      setAttribute: (name: string, value: unknown) => {
-        attributes[name] = value;
-      },
-    };
-    const ctx = { tracing: { getActiveSpan: () => span } } as unknown as ExecutionContext;
-    const answer = await worker.fetch(request(), env(asked, pin), ctx);
+    const { ctx, attributes } = traced();
+    const answer = await worker.fetch(request(), env(asked, started(pin)), ctx);
     expect(answer.status).toBe(status);
     expect(asked).toHaveBeenCalledWith(BEARER);
     expect(logged.length).toBeGreaterThan(0);
@@ -104,11 +112,12 @@ describe('the bearer of a request', () => {
       forwarded = received.headers.get('authorization');
       throw new RangeError('port went away');
     };
-    await h.executor.pin(ORG, 0, 'light');
-    const answer = await h.executor.fetch(request());
+    const { ctx, attributes } = traced();
+    const answer = await worker.fetch(request(), env(routed, h.executor), ctx);
     expect(answer.status).toBe(502);
     expect(forwarded).toBe(`Bearer ${BEARER}`);
     expect(logged.join('\n')).toContain('org executor forward failed');
-    expect(await told(answer)).not.toContain(BEARER);
+    expect(attributes).toMatchObject({ 'rediacc.proxy.outcome': 'forwarded' });
+    expect(await told(answer, attributes)).not.toContain(BEARER);
   });
 });
