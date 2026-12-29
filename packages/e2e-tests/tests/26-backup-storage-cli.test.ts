@@ -57,6 +57,7 @@ import {
   resolvePrerequisites,
 } from '../src/utils/declaredSkip';
 import { assertLandlockSelected } from '../src/utils/landlock';
+import { installRepoLicence } from '../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
 
 /** `rdc backup verify --store -o json`: the server re-hashed every chunk the lineage references. */
@@ -829,7 +830,6 @@ test.describe
       const tag = String(stamp).slice(-8);
       const REPO_NAME = `e2ebk-scn-${tag}`;
       const SAME_NAME = `${REPO_NAME}-same`;
-      const PRIME_BACK = `${REPO_NAME}-prime`;
       const FORK_TAG = 'fk';
       const FORK_BACK = `${REPO_NAME}-forkback`;
       const COLD_NAME = `e2ebk-cold-${tag}`;
@@ -923,6 +923,24 @@ test.describe
         return (json?.data?.manifests ?? []).filter((m) => m.lineageGuid === lineage);
       };
 
+      /**
+       * File a licence for `guid` on `runner` that names the lineage of the suite's repository.
+       * A raw verb takes the lineage from the licence it finds on the machine. `rdc backup restore` leaves none of the
+       * source's there: the restored app has a licence, and so a lineage, of its own.
+       */
+      const licenseInLineage = async (
+        runner: RenetFunctionsTestRunner,
+        guid: string
+      ): Promise<void> => {
+        const licence = await installRepoLicence(runner.executeViaBridge.bind(runner), {
+          repositoryGuid: guid,
+          kind: 'fork',
+          grandGuid: repo.guid,
+          datastorePath: DS,
+        });
+        expect(licence.code, `licence of ${guid}: ${failureText(licence, 600)}`).toBe(0);
+      };
+
       const cliRestore = (source: string, as: string, machine: string, at: string) =>
         cli.run(['backup', 'restore', source, '--as', as, '-m', machine, '--at', at]);
 
@@ -986,12 +1004,6 @@ test.describe
 
       test('K2. a restore killed mid-flight resumes and still lands byte-identical', async () => {
         // Raw verb on the machine: a CLI restore mints a fresh GUID per call and the staging file is keyed by the target GUID, so only a fixed target can resume.
-        // The raw verb runs on a licence of the REQUESTED lineage only (resolveRestoreLicense, since 43aba35), and a licence of another lineage is never borrowed. A raw call cannot mint one for a target whose image does not exist yet, so a CLI restore onto this machine goes first: it issues this lineage's licence here, the way a user's restore does. Its copy is then removed with the other names.
-        const prime = await cliRestore(`${REPO_NAME}@${M1}`, PRIME_BACK, M2, seedSnapshotId);
-        expect(
-          prime.code,
-          `the CLI restore that licenses the lineage on the second machine: ${failureText(prime, 1000)}`
-        ).toBe(0);
         const target = randomUUID();
         rawGuids.push(target);
         cleanup.push(async () => {
@@ -999,16 +1011,18 @@ test.describe
             `sudo rm -f "${DS}/repositories/${target}" "${DS}/repositories/.restore-${target}"`
           );
         });
-        // --no-seed: the prime copy above is a same-lineage copy on this machine, and seeding from it would finish the restore inside the kill window.
+        await licenseInLineage(w2, target);
+        // --no-seed: a copy of the lineage on this machine would finish the restore inside the kill window.
         const args = `--repo "${target}" --lineage "${repo.guid}" --at "${seedSnapshotId}" --datastore "${DS}" --no-seed`;
         // A 1 MiB/s cap on a single worker stretches a seed of tens of MiB well past the 8 s kill.
         const killed = await w2.executeViaBridge(
           `sudo timeout -s KILL 8 renet backup restore ${args} --parallelism 1 --bwlimit 1048576`
         );
+        // A restore that ends by itself prints its record, whether it finished or was refused. Only a killed one prints none.
         expect(
-          killed.code,
-          'the restore finished before it was killed; nothing to resume'
-        ).not.toBe(0);
+          restoreRecordsOf(killed.stdout),
+          `the restore ended before it was killed (exit ${killed.code}); nothing to resume`
+        ).toEqual([]);
         expect(await imageSha(w2, target), 'the killed restore already placed an image').toBe('');
         const staging = await w2.executeViaBridge(
           `sudo test -e "${DS}/repositories/.restore-${target}" && echo present || echo missing`
@@ -1065,6 +1079,7 @@ test.describe
           forkIdentity && forkBack,
           'K4 produced no fork and no second-machine copy'
         ).toBeTruthy();
+        await licenseInLineage(w2, forkBack!.guid);
         const streams: { runner: RenetFunctionsTestRunner; target: ProvisionedRepo }[] = [
           { runner: w1, target: repo },
           { runner: w1, target: forkIdentity! },
@@ -1219,7 +1234,7 @@ test.describe
 
       test('L5. a machine holding a copy of the lineage seeds its restore from it', async () => {
         expect(forkBack, 'K4 left no copy of the lineage on the second machine').toBeDefined();
-        // w2 holds the restored fork (same lineage). One more change on the source, then a restore on w2 should reuse the copy's cells rather than download everything.
+        // w2 holds the restored fork (same lineage, by the licence of K3). One more change on the source, then a restore on w2 should reuse the copy's cells rather than download everything.
         await churnOn(w1, repo, 'l5.bin');
         const latest = await snapshotOf(w1, repo.guid);
         const target = randomUUID();
@@ -1229,6 +1244,7 @@ test.describe
             `sudo rm -f "${DS}/repositories/${target}" "${DS}/repositories/.restore-${target}"`
           );
         });
+        await licenseInLineage(w2, target);
         const run = await w2.executeViaBridge(
           `sudo renet backup restore --repo "${target}" --lineage "${repo.guid}" --at "${latest.snapshotId}" --datastore "${DS}"`
         );
