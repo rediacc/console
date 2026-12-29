@@ -120,6 +120,8 @@ describe('the shown line', () => {
     'ffa0',
     '034f',
     '2800',
+    '17b4',
+    'fe0f',
   ])('has a blank or a line end that is not the plain one as its number: %s', (code) => {
     const character = String.fromCodePoint(Number.parseInt(code, 16));
     expect(line({}, { ref: `a${character}b` })).toBe(`rdc thing do $'a\\u${code}b'`);

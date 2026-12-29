@@ -61,10 +61,12 @@ function parseContainerNames(stdout: string | undefined): string[] {
 /**
  * What the shell of the container gets (renet hands it to `/bin/sh -c` as it is). One word is the line for that shell, as
  * the person or the AI wrote it and as an approval shows it. Several words are the words of one command, and each is
- * quoted, so the shell splits none of them.
+ * quoted, so the shell splits none of them. An empty line would run nothing and end well, so it is refused.
  */
 function lineForShell(cmd: readonly string[]): string {
-  return cmd.length === 1 ? cmd[0] : cmd.map(shellQuote).join(' ');
+  if (cmd.length !== 1) return cmd.map(shellQuote).join(' ');
+  if (cmd[0].trim() === '') throw new ValidationError(t('commands.repo.exec.emptyLine'));
+  return cmd[0];
 }
 
 function editDistance(a: string, b: string): number {
@@ -263,9 +265,9 @@ export function registerRepoContainerCommands(repo: Command): void {
         }
       ) => {
         try {
+          const command = lineForShell(cmd);
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
           // The command runs inside the container (renet hands it to `/bin/sh -c` there), so it is judged in the container context.
-          const command = lineForShell(cmd);
           assertNotDedicatedWrapper(command, 'container');
 
           const call: ExecuteOptions = {

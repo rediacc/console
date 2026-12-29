@@ -13,6 +13,7 @@ const execute = vi.fn((_options: ExecuteOptions) =>
   Promise.resolve({ success: true, exitCode: 0, allSteps: [] })
 );
 const child = vi.hoisted(() => ({ argv: [] as string[] }));
+const refused = vi.hoisted(() => ({ by: undefined as unknown }));
 
 vi.mock('node:child_process', async (original) => ({
   ...(await original<object>()),
@@ -30,6 +31,12 @@ vi.mock('../../services/executor/executor-factory.js', async (original) => ({
   ...(await original<object>()),
   getExecutor: () => ({ execute }),
 }));
+vi.mock('../../utils/errors.js', async (original) => ({
+  ...(await original<object>()),
+  handleError: (error: unknown) => {
+    refused.by = error;
+  },
+}));
 vi.mock('../../utils/repo-target.js', async (original) => ({
   ...(await original<object>()),
   resolveRepoRef: (ref: string) =>
@@ -44,10 +51,12 @@ const { buildArgv } = await import('../../services/serve/command-dispatch.js');
 const { executeRdcCommand, resolveRdcBinary } = await import('../mcp/executor.js');
 const { buildAllTools } = await import('../mcp/tools.js');
 const { registerRepoContainerCommands } = await import('../repo-container.js');
+const { ValidationError } = await import('../../utils/errors.js');
 
 /** Run the words of a line through the real command, and hand back what the shell in the container would get. */
 async function sentBy(words: readonly string[]): Promise<unknown> {
   execute.mockClear();
+  refused.by = undefined;
   const rdc = new Command('rdc')
     .exitOverride()
     .option('-o, --output <format>')
@@ -135,6 +144,39 @@ it('shows a character that nobody sees as its number', () => {
   expect(shownOf("a\u001b[31m'\\")).toBe(String.raw`rdc repo exec shop $'a\x1b[31m\'\\'`);
   expect(shownOf('a\u202eb')).toBe(String.raw`rdc repo exec shop $'a\u202eb'`);
   expect(shownOf('ż 😀')).toBe("rdc repo exec shop 'ż 😀'");
+});
+
+describe.each([
+  ['no character', ''],
+  ['blanks alone', '   '],
+  ['line breaks and tabs alone', '\n\t\n'],
+])('a line of %s', (_, line) => {
+  it.each([
+    ['in a terminal', () => ['repo', 'exec', 'shop', '--', line]],
+    ['from the card', () => readAsShell(shownOf(line)).slice(1)],
+    ['through the executor', () => buildArgv(entry, {}, { ref: 'shop', cmd: line })],
+    ['through the local MCP server', () => childArgvOf({ ref: 'shop', cmd: line })],
+  ])('is refused before anything is sent, %s', async (_name, words) => {
+    expect(await sentBy(await words())).toBeUndefined();
+    expect(execute).not.toHaveBeenCalled();
+    expect(refused.by).toBeInstanceOf(ValidationError);
+    expect(String(refused.by)).toContain('The command for the container is empty.');
+  });
+});
+
+it('takes several words of which one is empty, or all of them', async () => {
+  expect(await sentBy(['repo', 'exec', 'shop', '--', 'printf', '%s', ''])).toBe("'printf' '%s' ''");
+  expect(await sentBy(['repo', 'exec', 'shop', '--', '', ''])).toBe("'' ''");
+  expect(refused.by).toBeUndefined();
+});
+
+it.each([
+  ['a sign of the Khmer script', 'printf \u17b4', '17b4'],
+  ['an emoji with the sign for its form', 'printf \u2764\ufe0f', 'fe0f'],
+])('shows %s as its number, and what is sent is unchanged', async (_, line, code) => {
+  const shown = shownOf(line);
+  expect(shown).toContain(`\\u${code}`);
+  expect(await sentBy(readAsShell(shown).slice(1))).toBe(line);
 });
 
 const SEVERAL: [string, string[]][] = [

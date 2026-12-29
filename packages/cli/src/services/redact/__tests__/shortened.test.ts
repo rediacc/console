@@ -220,6 +220,21 @@ describe('JSON over several lines', () => {
   });
 });
 
+describe('the short number behind a masked value', () => {
+  it.each([
+    ['a text without half a JSON', ['key <redacted:secret>:abc12345 end', 'and one more line']],
+    ['a text with half a JSON', ['key <redacted:secret>:abc12345 end', '  "a": 1', '}', 'end']],
+  ])('is away in %s, as a whole and line by line', async (_, given) => {
+    const [whole, lines] = await asRequest(CONFIG, () => [
+      masked(given.join('\n')),
+      maskedLines(given).filter((line) => line !== ''),
+    ]);
+    expect(whole).toBe((lines as string[]).join('\n'));
+    expect(whole).toContain('key <redacted:secret> end');
+    expect(whole).not.toContain('abc12345');
+  });
+});
+
 describe('the reason of a failure', () => {
   it('that is one line of many is masked by what the others say', async () => {
     const text = `password: |\n  ${SENTENCE}\n`;

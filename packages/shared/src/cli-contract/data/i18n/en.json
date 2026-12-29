@@ -2573,6 +2573,7 @@
   "commands.repo.exec.containerOption": "Container to run in (only needed when the repository runs more than one)",
   "commands.repo.exec.description": "Run a command inside a repository container. The command's own exit code is passed straight through, so this works in scripts and conditionals. Docker repositories run it through the repository's Docker daemon; kubernetes repositories run it in the repository's namespace.",
   "commands.repo.exec.descriptionShort": "Run a command inside a repository container",
+  "commands.repo.exec.emptyLine": "The command for the container is empty. Give the line that it should run, or a program and its arguments.",
   "commands.repo.exec.examples.basic": "Run a command inside a repository container.",
   "commands.repo.exec.examples.interactive": "Open an interactive shell in a container.",
   "commands.repo.exec.examples.separator": "Pass flags to the remote command: put them after --, and keep the CLI's own flags before it.",

@@ -2443,6 +2443,7 @@
         "descriptionShort": "Run a command inside a repository container",
         "description": "Run a command inside a repository container. The command's own exit code is passed straight through, so this works in scripts and conditionals. Docker repositories run it through the repository's Docker daemon; kubernetes repositories run it in the repository's namespace.",
         "cmdArgument": "The command to run in the container, as it is. In a terminal it follows --, and CLI flags (-c, -i, -u, --debug) come before --",
+        "emptyLine": "The command for the container is empty. Give the line that it should run, or a program and its arguments.",
         "containerOption": "Container to run in (only needed when the repository runs more than one)",
         "interactiveOption": "Allocate a terminal (for a command that expects one)",
         "userOption": "User to run the command as",
