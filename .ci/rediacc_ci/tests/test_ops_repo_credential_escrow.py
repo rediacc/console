@@ -926,6 +926,105 @@ def test_ctrl_c_on_a_terminal_locks_the_vault(tmp_path):
     assert world.db["session"] == ""
 
 
+# Asks 1500 times, each time with a stop that comes a little later than the time before, so that some land between the question and the read behind it. A stop that finds no read to break off must still end the question.
+STOPPED_QUESTIONS = """
+import os, signal, sys
+from rediacc_ci.ops import repo_credential_escrow as escrow
+os.close(os.open(os.ttyname(0), os.O_RDWR))
+for step in range(1500):
+    signal.signal(signal.SIGALRM, escrow._stop)
+    try:
+        signal.setitimer(signal.ITIMER_REAL, 2e-6 + step * 2e-7)
+        escrow._ask('?')
+        sys.exit('answered')
+    except KeyboardInterrupt:
+        pass
+print('all stopped')
+"""
+
+
+def test_a_stop_right_after_the_question_ends_it(tmp_path):
+    """2026-12-29: Ctrl-C between the question and its read was noted and then waited for an answer, with the vault open."""
+    terminal, inner = pty.openpty()
+    env = {**os.environ, "PYTHONPATH": str(paths.repo_root() / ".ci"), "HOME": str(tmp_path)}
+    child = subprocess.Popen(
+        [sys.executable, "-c", STOPPED_QUESTIONS],
+        env=env,
+        stdin=inner,
+        stdout=inner,
+        stderr=inner,
+        start_new_session=True,
+    )
+    os.close(inner)
+    screen = ""
+    try:
+        # Silence means a question that nothing ends: every other one is over within a millisecond.
+        while select.select([terminal], [], [], 30)[0]:
+            try:
+                data = os.read(terminal, 4096)
+            except OSError:
+                break
+            if not data:
+                break
+            screen += data.decode("utf-8", "replace")
+        else:
+            child.kill()
+        code = child.wait()
+    finally:
+        os.close(terminal)
+    assert code == 0, "hung or failed after %d questions: %s" % (screen.count("?"), screen[-300:])
+    assert "all stopped" in screen
+
+
+def test_a_question_on_a_terminal_answers_the_line_and_the_end_of_input():
+    program = (
+        "from rediacc_ci.ops import repo_credential_escrow as escrow\n"
+        "print([escrow._ask('one? '), escrow._ask('two? '), escrow._ask('three? ')])"
+    )
+    terminal, inner = pty.openpty()
+    env = {**os.environ, "PYTHONPATH": str(paths.repo_root() / ".ci")}
+    try:
+        # Two lines typed ahead, then Ctrl-D.
+        os.write(terminal, b"yes\nno\n\x04")
+        done = subprocess.run(
+            [sys.executable, "-c", program],
+            env=env,
+            stdin=inner,
+            stdout=subprocess.PIPE,
+            text=True,
+            check=False,
+            timeout=60,
+        )
+    finally:
+        os.close(inner)
+        os.close(terminal)
+    assert done.returncode == 0
+    assert done.stdout.endswith("['yes', 'no', '']\n"), done.stdout
+
+
+def test_a_second_stop_on_the_way_out_does_not_skip_the_lock(tmp_path, monkeypatch):
+    """A window that closes can send two signals at once: the second one lands while the first is still leaving the run."""
+    world = World(tmp_path, {"mail:latest": entry()})
+    real = escrow.Vault._lock
+
+    def second_stop(vault):
+        os.kill(os.getpid(), signal.SIGTERM)
+        return real(vault)
+
+    monkeypatch.setattr(escrow.Vault, "_lock", second_stop)
+
+    def first_stop(_question):
+        os.kill(os.getpid(), signal.SIGHUP)
+        return "y"
+
+    before = [signal.getsignal(number) for number in escrow.STOP_SIGNALS]
+    assert escrow.main([], dataclasses.replace(world.seams(), ask=first_stop)) == 1
+    assert world.added() == []
+    assert world.verbs[-1] == "lock"
+    assert world.db["session"] == ""
+    assert [signal.getsignal(number) for number in escrow.STOP_SIGNALS] == before
+
+
 # The comparison.
 
 

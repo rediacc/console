@@ -35,6 +35,7 @@ import os
 import pathlib
 import re
 import secrets
+import select
 import signal
 import subprocess
 import sys
@@ -922,10 +923,19 @@ def _status_names(seams: Seams) -> int:
 
 
 def _ask(question: str) -> str:
+    """One line from the terminal, "" at its end. `input()` waits in a read that a signal breaks off only once it has begun: a stop that lands between the question and that read was noted and then waited for an answer, with the vault open. The wait here also ends on the byte that every signal leaves in a pipe, before or during it."""
+    print(question, end="", flush=True)
+    woken, wake = os.pipe()
+    os.set_blocking(wake, False)
+    before = signal.set_wakeup_fd(wake, warn_on_full_buffer=False)
     try:
-        return input(question)
-    except EOFError:
-        return ""
+        while sys.stdin not in select.select([sys.stdin, woken], [], [])[0]:
+            os.read(woken, 512)
+        return sys.stdin.readline().rstrip("\n")
+    finally:
+        signal.set_wakeup_fd(before)
+        os.close(woken)
+        os.close(wake)
 
 
 def default_seams(env: Mapping[str, str]) -> Seams:
@@ -942,6 +952,9 @@ def default_seams(env: Mapping[str, str]) -> Seams:
 
 
 def _stop(_number: int, _frame: object) -> None:
+    """The first stop ends the run; a second one on the way out must not break off the locking of the vault. `main` puts the handlers back."""
+    for number in STOP_SIGNALS:
+        signal.signal(number, signal.SIG_IGN)
     raise KeyboardInterrupt
 
 
