@@ -344,7 +344,6 @@
         "!private/account/web/src/components/ai/chat/ChatShell.tsx",
         "!private/account/web/src/components/config-editor/ConfigOutline.tsx",
         "!private/account/web/src/components/config/SetupMethodChooser.tsx",
-        "!private/account/web/src/components/console/StepList.tsx",
         "!private/account/web/src/pages/ConfigMemberAccept.tsx",
         "!private/account/web/src/pages/ConfigRemote.tsx",
         "!private/account/web/src/pages/ConfigSetup.tsx",

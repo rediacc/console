@@ -67,12 +67,15 @@ export function firstSetup(
   };
 }
 
+/** What a switch reads as on, where the log of the app names no word of its own. */
+const SWITCHED_ON = 'true';
+
 /** The value of each setting, with a mark where the machine puts a password or the address in. */
 function valuesFor({ words = {} }: Setup, database: OwnDatabase | undefined) {
   const base = {
     own_key: '{{password:app_key}}',
     public_address: '{{address:url}}',
-    make_tables: words.tables ?? 'true',
+    make_tables: words.tables ?? SWITCHED_ON,
   };
   if (!database) return base;
   const { kind, port } = WORDS[database];
