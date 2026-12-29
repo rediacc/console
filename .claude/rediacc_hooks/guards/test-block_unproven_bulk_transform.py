@@ -337,6 +337,33 @@ case(
     True,
 )
 
+# A push is judged by the range of the repository it runs in, like a commit. Measured 2026-12-29: a push of a proven commit of another repository, spelled `git -C <it> push`, was refused for a commit of this one.
+quiet_repo = scratch_repo()
+quiet_remote = scratch_dir()
+git(quiet_remote, "init", "-q", "--bare")
+git(quiet_repo, "remote", "add", "origin", quiet_remote)
+git(quiet_repo, "push", "-q", "-u", "origin", "main")
+stage_files(quiet_repo, 1, prefix="q")
+git(quiet_repo, "commit", "-qm", "fix: a small thing")
+case(
+    "an unproven commit of the root does not refuse a `-C <other>` push",
+    "git -C %s push origin main" % quiet_repo,
+    push_repo,
+    False,
+)
+case(
+    "CONTROL: the other repository's own unproven commit is refused, though the root's range is clean",
+    "git -C %s push origin main" % push_repo,
+    quiet_repo,
+    True,
+)
+case(
+    "CONTROL: a push there chained with one of the root is judged by the root",
+    "git -C %s push origin main && git push" % quiet_repo,
+    push_repo,
+    True,
+)
+
 # A follow-up commit naming the unproven SHA and quoting proof clears it -- the module docstring's own promised remedy ("attach the proof in a follow-up commit naming the one being proven").
 followup_repo = scratch_repo()
 remote_f = scratch_dir()

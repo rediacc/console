@@ -939,6 +939,9 @@ def run(ev):
 
     # A DELETE-ONLY PUSH carries no commits, so there is no range to prove; block_unverified_push.every_push_deletes_only is the one definition both push guards read.
     if hookio.grep_q(PUSH.PUSH_AT_COMMAND_POS, scan) and not PUSH.every_push_deletes_only(scan):
+        # The range is read in the repository that is pushed: `git -C private/growth push` was refused on 2026-12-29 for a commit of this one. Pushes in two repositories, or one that cannot be placed, are judged by the `cwd`'s.
+        pushes = _repo_scope.text_matches(PUSH.PUSH_AT_COMMAND_POS, scan)
+        cwd = _repo_scope.placed_top(cmd, base, _repo_scope.verb_is("push"), pushes, cwd) or cwd
         target = _push_target(scan, cwd)
         if target is None:
             return hookio.ALLOW
