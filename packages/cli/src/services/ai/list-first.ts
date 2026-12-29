@@ -2,7 +2,8 @@
  * What brings a model to the checked list (change-list.ts) before the first of several changes runs. Each tool that changes
  * something asks whether the request needs further ones: in the experiment of 2026-12-28 words in the prompt alone hardly
  * ever did it, and this question nearly always. Under it lies a net: once a change ran in a turn, the next one goes through
- * a list. What a list refuses, a delete for example, is asked for on a card of its own and passes both.
+ * a list. What a list refuses, a delete for example, is asked for on a card of its own: it needs no list, and only waits
+ * for one that is still owed.
  */
 import { isPreviewRun } from '@rediacc/shared/auth';
 import { getCommand } from '@rediacc/shared/cli-contract';

@@ -11,6 +11,7 @@ import { AI_CHANGE_LIST_TOOL, type AiChangeList } from '@rediacc/shared/ai/chang
 import { AI_FORM_INTRO_MAX, type AskFormInput, AskFormInputSchema } from '@rediacc/shared/ai/form';
 import { isPreviewRun } from '@rediacc/shared/auth';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { MASKED, maskParams } from '@rediacc/shared/cli-contract/mask';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
@@ -63,6 +64,13 @@ export interface ShownList {
 }
 
 type Step = z.infer<typeof ChangeListInputSchema>['steps'][number];
+
+/** A step that changes something, as its command. `at` names it to the model. */
+interface ListedStep {
+  command: AiApprovalCommand;
+  at: string;
+  step: Step;
+}
 
 /** What a step carries beside its command: a list runs in its own way, and has asked its question already. */
 const NOT_OF_THE_COMMAND: ReadonlySet<string> = new Set(['background', 'more_changes']);
@@ -203,13 +211,24 @@ export function configsOf(config: RdcConfig, commands: readonly AiApprovalComman
   return out;
 }
 
+/** A step as the model wrote it, without a value that the command line of the step masks too. */
+function shownStep({ step: { tool: name, input }, command }: ListedStep): string {
+  const entry = getCommand(command.pathKey);
+  const own = { ...command.params, ...command.positionals };
+  const masked = maskParams(entry, own);
+  const hidden = Object.entries(own).flatMap(([key, value]) =>
+    masked[key] === MASKED ? [String(value)] : []
+  );
+  return `${name} ${JSON.stringify(maskParams(entry, input, hidden))}`;
+}
+
 /**
  * What the check found, as the introduction of the form. The page has its own words for it; these are for the model, which
  * reads the form again when the person answers something else than Start.
  */
 function saidOf(
   { blocked, notes, unused = [] }: AiChangeList,
-  later: readonly Step[]
+  later: readonly ListedStep[]
 ): Pick<AskFormInput, 'intro'> {
   const at = (command: number, text: string) => `step ${command + 1}: ${text}`;
   const said = [
@@ -218,7 +237,7 @@ function saidOf(
     ...unused.map((name) => `${name} was named, and no step is about it`),
   ].join('; ');
   const lead = blocked.length > 0 ? 'Cannot start, the user was told why' : 'The user was told';
-  const after = later.map(({ tool, input }) => `${tool} ${JSON.stringify(input)}`).join(', then ');
+  const after = later.map(shownStep).join(', then ');
   const intro = [
     ...(said ? [`${lead}: ${said}.`] : []),
     ...(after
@@ -248,7 +267,12 @@ function unusedOf({ facts, config }: AiFormToolContext, steps: readonly Step[]) 
 
 /** The steps before the first one that has a card of its own, and what follows, which the chat asks for afterwards. */
 function untilOwnCard<T extends { command: AiApprovalCommand }>(config: RdcConfig, steps: T[]) {
-  const at = steps.findIndex(({ command }) => hasOwnCard(config, command));
+  const configs = configsOf(
+    config,
+    steps.map(({ command }) => command)
+  );
+  // Each is judged as the steps before it leave the config: a later one can be about an app that an earlier one makes.
+  const at = steps.findIndex(({ command }, index) => hasOwnCard(configs[index] ?? config, command));
   return at < 0 ? { now: steps, later: [] } : { now: steps.slice(0, at), later: steps.slice(at) };
 }
 
@@ -258,7 +282,7 @@ export async function checkChangeList(
   { steps }: z.infer<typeof ChangeListInputSchema>
 ): Promise<CheckedList> {
   const problems: string[] = [];
-  const commands: { command: AiApprovalCommand; at: string; step: Step }[] = [];
+  const commands: ListedStep[] = [];
   steps.forEach((step, index) => {
     const at = `step ${index + 1} (${step.tool})`;
     const command = commandOfStep(step);
@@ -277,11 +301,8 @@ export async function checkChangeList(
     return { problems: fix.map(({ command, text }) => `${now[command]?.at}: ${text}`) };
   }
   const found = { ...list, ...unusedOf(ctx, steps) };
-  const said = saidOf(
-    found,
-    later.map(({ step }) => step)
-  );
-  return { form: AskFormInputSchema.parse({ ...formOf(own), ...said }), list: found };
+  const form = { ...formOf(own), ...saidOf(found, later) };
+  return { form: AskFormInputSchema.parse(form), list: found };
 }
 
 /** What holds the changes of a turn back until its list is shown (list-first.ts). */

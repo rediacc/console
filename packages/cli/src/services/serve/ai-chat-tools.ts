@@ -498,7 +498,10 @@ async function runChatTool(
   }
 }
 
-/** An event as the caller of a session hears it: whoever runs on a connection gets no text that is not masked. */
+/**
+ * An event as the caller of a session hears it. A result is the one event with text as a command printed it, for the
+ * person's own page; every other one is made of what the model has read or written, which is masked already.
+ */
 export function toldTo({ handle }: ChatSession, event: AiEvent): AiEvent {
   if (handle.grantId === '' || event.type !== 'tool_result') return event;
   return { ...event, output: heardByConnection(event.output) };

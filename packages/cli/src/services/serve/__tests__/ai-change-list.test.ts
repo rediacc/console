@@ -3,7 +3,9 @@
  * stands in the way is told to the person, and Start runs exactly what was checked. Driven through the real routes,
  * approvals and guards; only the run of a command is a stand-in, which writes to the run's config as the command does.
  */
+
 import { AI_CHANGE_LIST_TOOL as LIST } from '@rediacc/shared/ai/change-list';
+import { MASKED } from '@rediacc/shared/cli-contract/mask';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
@@ -259,6 +261,19 @@ describe('the way to the list', () => {
     const { shown } = await talk(calls('l1', LIST, { steps }));
     expect(shown?.form.commands[0]?.values).toEqual({ 'repo-ref': 'shop:x' });
     expect(shown?.form.intro).toMatch(/Cannot start.*step 2: the name shop:x is in use on prod/);
+  });
+
+  it('masks in a later step each field that can hold a secret', async () => {
+    const steps = [
+      { tool: 'repo_fork', input: { ref: 'shop:x', tag: 'y' } },
+      { tool: 'repo_delete', input: { ref: 'shop:x' } },
+      { tool: 'provider_add', input: { name: 'cloud', token_env: 'HCLOUD_S3NTINEL' } },
+    ];
+    const { events, shown } = await talk(calls('l1', LIST, { steps }));
+    expect(shown?.form.intro).toContain(
+      `run: repo_delete {"ref":"shop:x"}, then provider_add {"name":"cloud","token_env":"${MASKED}"}`
+    );
+    expect(JSON.stringify(events)).not.toContain('S3NTINEL');
   });
 
   it('ends before a delete, which gets its own card after the list has run', async () => {
