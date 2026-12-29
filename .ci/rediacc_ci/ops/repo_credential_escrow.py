@@ -74,7 +74,7 @@ BW_TIMEOUT = 180
 BW_KEPT = ("BITWARDENCLI_APPDATA_DIR",)
 STOP_SIGNALS = (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)
 
-# packages/cli/src/utils/agent-guard.ts AGENT_ENV_VARS and CURSOR_TRACE_ID.
+# packages/cli/src/utils/agent-environment.ts AGENT_ENV_VARS and CURSOR_TRACE_ID.
 AGENT_MARKERS = ("REDIACC_AGENT", "CLAUDECODE", "GEMINI_CLI", "COPILOT_CLI")
 AGENT_TRACE = "CURSOR_TRACE_ID"
 MAX_WALK_DEPTH = 64

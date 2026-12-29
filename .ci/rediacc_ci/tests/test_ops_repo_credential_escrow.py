@@ -396,7 +396,7 @@ def test_an_ancestry_that_cannot_be_followed_is_refused(tmp_path):
 
 
 def test_the_markers_are_the_cli_s():
-    source = (paths.repo_root() / "packages/cli/src/utils/agent-guard.ts").read_text()
+    source = (paths.repo_root() / "packages/cli/src/utils/agent-environment.ts").read_text()
     found = re.search(r"AGENT_ENV_VARS = \[([^\]]*)\]", source)
     assert found
     assert tuple(re.findall(r"'([A-Z_]+)'", found.group(1))) == escrow.AGENT_MARKERS
