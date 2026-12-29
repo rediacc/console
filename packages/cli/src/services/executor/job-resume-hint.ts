@@ -1,4 +1,8 @@
+import { EXIT_CODES } from '../../types/index.js';
+import { writeStderr } from '../core/request-context.js';
 import { mayOfferEnd } from './busy.js';
+import { isJobId } from './job-client.js';
+import type { ExecuteOptions, ExecuteResult } from './types.js';
 
 /**
  * The message shown when the operator interrupts a log tail (Ctrl-C).
@@ -18,4 +22,29 @@ export function resumeHint(jobId: string, machineName: string, work: string): st
     `  Check the result: rdc job status ${jobId} -m ${machineName}`,
     ...(mayOfferEnd(work) ? [`  Stop it:          rdc job cancel ${jobId} -m ${machineName}`] : []),
   ].join('\n');
+}
+
+/** Ctrl-C while a call is watched: says how to get back to the job (`id`, or its request id), which goes on, and is the result of the call. */
+export function detachedResult(
+  options: Pick<ExecuteOptions, 'machineName' | 'functionName' | 'commandKind' | 'requestId'>,
+  id: string,
+  startedAt: number
+): ExecuteResult {
+  const hint = resumeHint(
+    id,
+    options.machineName,
+    options.commandKind?.name ?? options.functionName
+  );
+  writeStderr(`\n${hint}\n`);
+  return {
+    ...(isJobId(id) && { jobId: id }),
+    ...(options.requestId !== undefined && { requestId: options.requestId }),
+    success: false,
+    exitCode: EXIT_CODES.DETACHED,
+    error: hint,
+    durationMs: Date.now() - startedAt,
+    outputEchoed: true,
+    state: 'running',
+    attached: false,
+  };
 }

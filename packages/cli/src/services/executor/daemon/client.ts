@@ -24,6 +24,7 @@ import { outputService } from '../../core/output.js';
 import { currentRequestContext, writeStderr } from '../../core/request-context.js';
 import { createAnswerFilter } from '../coded-answer.js';
 import { renderJobEvent, renderJobEventDebug } from '../job-remote.js';
+import { detachedResult } from '../job-resume-hint.js';
 import { shouldEchoRelayLive, writeWrappedToStderr } from '../output-lines.js';
 import type { ExecuteOptions, ExecuteResult, Executor, RenetEvent } from '../types.js';
 import {
@@ -260,8 +261,19 @@ async function runViaDaemon(options: ExecuteOptions, deps: ResolvedDeps): Promis
     const finish = (fn: () => void): void => {
       if (settled) return;
       settled = true;
+      forgetCtrlC();
       socket.destroy();
       fn();
+    };
+
+    // Ctrl-C ends the watching, as on the direct path. The daemon stays with the job, whose id is at hand from its start on.
+    const startedAt = Date.now();
+    let forgetCtrlC = (): void => undefined;
+    const watchCtrlC = (jobId: string): void => {
+      const onCtrlC = (): void => finish(() => resolve(detachedResult(options, jobId, startedAt)));
+      forgetCtrlC();
+      process.once('SIGINT', onCtrlC);
+      forgetCtrlC = () => process.removeListener('SIGINT', onCtrlC);
     };
 
     const read = createFrameReader<ServerFrame>((frame) => {
@@ -296,6 +308,7 @@ async function runViaDaemon(options: ExecuteOptions, deps: ResolvedDeps): Promis
           hearNotice(frame.notice);
           return;
         case 'jobStarted':
+          watchCtrlC(frame.jobId);
           options.onJobStarted?.(frame.jobId);
           return;
         case 'result':

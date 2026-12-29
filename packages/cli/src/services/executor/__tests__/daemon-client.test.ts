@@ -166,6 +166,48 @@ suite('daemon-backed executor', () => {
     expect(events.map((e) => e.msg)).toEqual(['from the daemon executor']);
   });
 
+  it('ends the watching at a Ctrl-C and says that the job goes on, as the direct path does', async () => {
+    const socketPath = tmpSocket();
+    let end = (): void => undefined;
+    const until = new Promise<void>((resolve) => {
+      end = resolve;
+    });
+    let isWatched = (): void => undefined;
+    const watched = new Promise<void>((resolve) => {
+      isWatched = resolve;
+    });
+    await startServer(socketPath, {
+      async execute(options) {
+        options.onJobStarted?.('j1-00000001');
+        await until;
+        return { success: true, exitCode: 0, durationMs: 1 };
+      },
+    });
+    const client = daemonClient(fallbackExecutor().executor, {
+      ...{ socketPath, identity: SERVER_IDENTITY, spawnDaemon: () => {} },
+    });
+    const others = process.listeners('SIGINT');
+    let said = '';
+    const stderr = vi.spyOn(process.stderr, 'write').mockImplementation((chunk) => {
+      said += String(chunk);
+      return true;
+    });
+    try {
+      const running = client.execute({ ...OPTIONS, onJobStarted: () => isWatched() });
+      await watched;
+      const mine = process.listeners('SIGINT').filter((one) => !others.includes(one));
+      expect(mine).toHaveLength(1);
+      mine[0]('SIGINT');
+      const result = await running;
+      expect(result).toMatchObject({ exitCode: 130, state: 'running', jobId: 'j1-00000001' });
+      expect(said).toContain('rdc job logs j1-00000001 -m m1 --follow');
+      expect(process.listeners('SIGINT')).toEqual(others);
+    } finally {
+      stderr.mockRestore();
+      end();
+    }
+  });
+
   it("carries the client's command name across the socket as the verb", async () => {
     const socketPath = tmpSocket();
     const daemon = fakeExecutor();

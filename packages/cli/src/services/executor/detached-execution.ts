@@ -71,7 +71,7 @@ import {
   readJobStatus,
   renderJobEventDebug,
 } from './job-remote.js';
-import { resumeHint } from './job-resume-hint.js';
+import { detachedResult } from './job-resume-hint.js';
 import { annotateJobSpan, followKindOf } from './job-span.js';
 import {
   buildRenetEnv,
@@ -510,22 +510,8 @@ class JobRun {
   /** Ctrl-C: the operator stopped watching; the job keeps running and the ticket is kept. */
   private detached(): ExecuteResult {
     this.markSeen();
-    const hint = resumeHint(
-      this.state.jobId ?? this.requestId,
-      this.options.machineName,
-      this.options.commandKind?.name ?? this.options.functionName
-    );
-    writeStderr(`\n${hint}\n`);
-    return {
-      ...this.base(),
-      success: false,
-      exitCode: EXIT_CODES.DETACHED,
-      error: hint,
-      durationMs: Date.now() - this.startedAt,
-      outputEchoed: true,
-      state: 'running',
-      attached: false,
-    };
+    const id = this.state.jobId ?? this.requestId;
+    return { ...detachedResult(this.options, id, this.startedAt), ...this.base() };
   }
 }
 
