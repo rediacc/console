@@ -72,6 +72,19 @@ export const writerCompose = (container: string): string =>
     '',
   ].join('\n');
 
+/**
+ * Look for keyctl on a worker and install its package where the image has none; apt, dnf and zypper all call it keyutils.
+ * Ends with 0 only when the program is there. renet itself asks the kernel without it, so no setup of a machine brings it.
+ */
+export const BRING_KEYCTL = [
+  'command -v keyctl >/dev/null || {',
+  'if command -v apt-get >/dev/null; then sudo timeout 300 apt-get update -qq;',
+  'sudo DEBIAN_FRONTEND=noninteractive timeout 300 apt-get -o DPkg::Lock::Timeout=200 install -y -qq keyutils;',
+  'elif command -v dnf >/dev/null; then sudo timeout 300 dnf install -y -q keyutils;',
+  'else sudo timeout 300 zypper --non-interactive install keyutils; fi; };',
+  'command -v keyctl',
+].join(' ');
+
 /** Register the exact-browse tests inside suite 27,on the CLI and the worker its own `beforeAll` sets up. */
 export function registerExactBrowseTests(host: {
   cli: () => CliRunner;
@@ -228,6 +241,12 @@ export function registerExactBrowseTests(host: {
       test.beforeAll(async () => {
         w1 = host.worker();
         cli = host.cli();
+        // Before any search: one that cannot run answers `gone`, which is what the first test expects.
+        const keyctl = await w1.executeViaBridge(BRING_KEYCTL, 660_000);
+        expect(
+          keyctl.code,
+          `the worker has no keyctl, and its package keyutils could not be installed: ${failureText(keyctl, 800)}`
+        ).toBe(0);
         repo = await provisionRepo(cli, w1, REPO_NAME, M1);
 
         const compose = writerCompose(container);
@@ -292,7 +311,7 @@ export function registerExactBrowseTests(host: {
         expect(enabled.code, `enable: ${failureText(enabled, 800)}`).toBe(0);
         await remount();
         expect(await status()).toMatchObject({ enabled: true, keyActive: true });
-        // The positive half of the two `gone` searches: without it a worker with no keyctl would pass them.
+        // The positive half of the two `gone` searches: a search that can never find the key would pass them.
         const linked = await keySearch();
         expect(linked.stdout, `keyctl search: ${linked.stderr.slice(-400)}`).toContain('found');
 
