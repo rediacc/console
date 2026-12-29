@@ -253,8 +253,10 @@ async function repairRepo(
   const machine = config.machines[machineName] as { maintenanceWindow?: string } | undefined;
   const inWindow = inMaintenanceWindow(machine?.maintenanceWindow, new Date());
   const deps = repoRepairDeps({ repoKey, machineName, datastore }, options.debug);
-  const starts = options.dryRun ? 'startsDryRun' : 'starts';
-  outputService.info(t(`commands.repo.repair.${starts}`, { name }));
+  const starts = options.dryRun
+    ? 'commands.repo.repair.startsDryRun'
+    : 'commands.repo.repair.starts';
+  outputService.info(t(starts, { name }));
   const outcome = await runRepoRepair(options, inWindow, deps);
   // Set before the print, so the JSON envelope of a failed repair says success:false.
   if (outcome.exitCode !== 0) setExitCode(outcome.exitCode);

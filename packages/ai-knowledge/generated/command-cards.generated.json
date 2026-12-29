@@ -2659,9 +2659,9 @@
       "review": {
         "by": "re-review-1229",
         "at": "2026-12-29",
-        "sourceHash": "6d0977eb745f1d8a078b25b3102668fab776f61d443cadf7557dcf223ee3a25a"
+        "sourceHash": "02e3effe104f4bb5c649cc0d34046d68119b1351592ffeb868514c509372aafb"
       },
-      "sourcesHash": "156a6b1ccff6718d87b7b09c36c9863805ec2e0aada1586a589ccda110dac20e"
+      "sourcesHash": "c39bcd0dee568704dcaac47be16df3cf5aeebfa71eec905cc2ae34378848c2d2"
     },
     "machine restart-services": {
       "purpose": "Restarts the Rediacc services that still run a replaced version, one at a time. --include-docker also restarts each repository's Docker environment and its containers. Exits with 1 when a service fails or an app that should run does not.",
@@ -4223,9 +4223,9 @@
       "review": {
         "by": "re-review-1229",
         "at": "2026-12-29",
-        "sourceHash": "0b48347aaf1a9101bf60bc8e83f7f6837ceea50151b6e0462bf1575d1a8e3722"
+        "sourceHash": "bacff6863c5309df5e4cdee71a65bc4f603de035e9088610657b3d45ce2830e6"
       },
-      "sourcesHash": "1203ccbd503598899b332e7049e421fabb6b4934eb30465eaf33b72602d995d6"
+      "sourcesHash": "ae67dc6eaf903b26c1d78f110d2a5e8f513ddb15c25008b67beeab3247df132f"
     },
     "repo replicate refresh": {
       "purpose": "Rolls the replicas onto a fresh snapshot.",

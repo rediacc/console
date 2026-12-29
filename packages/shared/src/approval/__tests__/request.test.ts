@@ -309,7 +309,7 @@ describe('the summary a raise carries (review 066acae1.3)', () => {
     const line = "rdc machine add one --user=-x --port=''";
     expect(summaryCommandLine(entry(pathKey), step)).toBe(line);
     const body = await raiseBody(step, line);
-    const targets = { machine: 'one', ...summaryTargets(entry(pathKey), step) };
+    const targets = summaryTargets(entry(pathKey), step);
     const asked = { ...body, summary: { ...body.summary, ...targets } };
     expect(RaiseActionRequestSchema.safeParse(asked).error?.issues ?? []).toEqual([]);
     expect(await statedDigestMatches(step, await runStepDigest(run, KEY))).toBe(true);
