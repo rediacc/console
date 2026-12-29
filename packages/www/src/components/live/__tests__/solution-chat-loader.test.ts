@@ -17,7 +17,7 @@ const SLUGS = readdirSync(dir)
   .filter((name) => name.endsWith('.json'))
   .map((name) => name.replace(/\.json$/, ''));
 
-const LABELS = { stepLabelSshConnect: 'Connect to the machine' };
+const LABELS = { stepNames: { connect: 'Connect to the server' } };
 
 /**
  * Names the shared package's fixtures report as run values; the site's invented ones replace them (a `result`
@@ -122,7 +122,7 @@ describe('loadSolutionChat (the real files)', () => {
     const loaded = await loadSolutionChat('rapid-recovery', LABELS);
     // The backup read comes first, so the restore's picture is keyed by its own row (c1).
     expect(loaded.runs?.['rapid-recovery/c1']?.stepLabels).toEqual({
-      ssh_connect: 'Connect to the machine',
+      ssh_connect: 'Connect to the server',
     });
   });
 

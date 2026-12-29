@@ -8,11 +8,11 @@ import type { WireEvent } from '@rediacc/shared/cli-contract/wire';
 import {
   inventRunData,
   pickScenario,
-  pickStepLabels,
   type ReplayFamily,
   type RunData,
   stepNamesOf,
 } from './family-replay-data';
+import { pickStepLabels } from './replay-step-labels';
 
 export interface ReplayRun {
   family: ReplayFamily;

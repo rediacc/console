@@ -10,11 +10,10 @@ import {
   paceOf,
   pickConsoleStrings,
   pickScenario,
-  pickStepLabels,
-  stepLabelKey,
   stepNamesOf,
 } from '../family-replay-data';
 import { firstCallIdOf } from '../live-sequence';
+import { pickStepLabels } from '../replay-step-labels';
 
 const FIXTURES = fileURLToPath(
   new URL(
@@ -55,15 +54,10 @@ describe('step names and labels', () => {
     expect(stepNamesOf(events)).toEqual(['ssh_connect', 'cow_reflink', 'preseed']);
   });
 
-  it('uses the console catalog key convention', () => {
-    expect(stepLabelKey('ssh_connect')).toBe('stepLabelSshConnect');
-    expect(stepLabelKey('backup-push')).toBe('stepLabelBackupPush');
-  });
-
-  it('picks only the labels of the given steps that exist', () => {
-    const catalog = { stepLabelSshConnect: 'SSH connect', stepLabelOther: 'Other', title: 'x' };
-    expect(pickStepLabels(catalog, ['ssh_connect', 'cow_reflink'])).toEqual({
-      ssh_connect: 'SSH connect',
+  it('picks the plain names of the given steps, and leaves out one that has none', () => {
+    const catalog = { stepNames: { connect: 'Connect to the server', other: 'Further step' } };
+    expect(pickStepLabels(catalog, ['ssh_connect', 'cow_reflink', 'something_new'])).toEqual({
+      ssh_connect: 'Connect to the server',
     });
   });
 });
@@ -77,7 +71,6 @@ describe('pickConsoleStrings', () => {
     runStateRunning: 'Running',
     runLeftBehind: 'Left behind',
     runAnimationSteps_other: '{{count}} steps',
-    stepLabelSshConnect: 'SSH connect',
     stepList: { retryFromHere: 'Retry from here', other: 'x' },
     unrelated: 'x',
   };

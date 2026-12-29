@@ -21,13 +21,17 @@ const DEFAULT_SCENARIO = 'succeeded';
 type Translate = (key: string, fallback?: string) => string;
 type Catalog = Readonly<Record<string, unknown>>;
 
+const namesIn = (words: Catalog | undefined): Catalog => (words?.stepNames ?? {}) as Catalog;
+
 /**
  * The portal strings for a page: its language over English, as the islands read them; the answered record's two
  * lines are the site's own (step-captions.ts ANSWER_TEXT).
  */
 export async function chatStrings(lang: string) {
   const [en, local] = await Promise.all([loadUiResources('en'), loadUiResources(lang)]);
-  const catalog: Catalog = { ...(en.console ?? {}), ...(local.console ?? {}) };
+  // The plain names of the steps stand with the words of the run card.
+  const stepNames = { ...namesIn(en.aiTimeline), ...namesIn(local.aiTimeline) };
+  const catalog: Catalog = { ...(en.console ?? {}), ...(local.console ?? {}), stepNames };
   const storage: Catalog = { ...(en.configStorage ?? {}), ...(local.configStorage ?? {}) };
   const { t } = createTranslator(lang as Language);
   const aiChat = {

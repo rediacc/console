@@ -26,7 +26,6 @@ import {
   isReplayFamily,
   paceOf,
   pickScenario,
-  pickStepLabels,
   type ReplayFamily,
   stepNamesOf,
 } from './family-replay-data';
@@ -34,6 +33,7 @@ import type { LiveChat } from './LiveChatDemo';
 import { firstCallIdOf } from './live-sequence';
 import { familyRunOf, pictureRunOf } from './picture-run';
 import { type PathCues, pathCuesOf, storyOf } from './question-captions';
+import { pickStepLabels } from './replay-step-labels';
 import type { CaptionSet } from './step-captions';
 
 const DEFAULT_SCENARIO = 'succeeded';

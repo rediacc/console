@@ -67,29 +67,6 @@ export function stepNamesOf(events: readonly WireEvent[]): string[] {
   return names;
 }
 
-/** `ssh_connect` as the console catalog key `stepLabelSshConnect` (the package's step-label.ts convention). */
-export function stepLabelKey(name: string): string {
-  const pascal = name
-    .split(/[^A-Za-z0-9]+/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join('');
-  return `stepLabel${pascal}`;
-}
-
-/** The catalog labels of the given steps; a step without one is left out (the island humanizes its name). */
-export function pickStepLabels(
-  catalog: Readonly<Record<string, unknown>>,
-  names: readonly string[]
-): Record<string, string> {
-  const out: Record<string, string> = {};
-  for (const name of names) {
-    const label = catalog[stepLabelKey(name)];
-    if (typeof label === 'string') out[name] = label;
-  }
-  return out;
-}
-
 /** The catalog prefix of a family's own strings (`animations.cowClone.source`). */
 function familyPrefix(family: ReplayFamily): string {
   const camel = family.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());

@@ -3,6 +3,14 @@ import { defineConfig } from 'vitest/config';
 import { vitestMaxWorkers } from '../../scripts/lib/host-memory.mjs';
 
 export default defineConfig({
+  resolve: {
+    // The shared parts of the portal, by the names that astro.config.mjs and tsconfig.json know them by.
+    alias: {
+      '@rediacc/account-ui': fileURLToPath(
+        new URL('../../private/account/ui/src', import.meta.url)
+      ),
+    },
+  },
   test: {
     // Half the cores, and no more workers than half the free memory holds at 512 MB each (scripts/lib/host-memory.mjs); VITEST_MAX_WORKERS, the ci runner's grant, still overrides it.
     maxWorkers: vitestMaxWorkers(),

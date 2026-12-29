@@ -52,13 +52,6 @@ export function videoOf(slug: string, lang: string): PlayerVideo | undefined {
   return urls ? { mp4: urls.landscape, poster: urls.poster } : undefined;
 }
 
-/** The console catalog's step labels (`stepLabel*`), for the runs' step names. */
-function stepLabelsOf(catalog: Readonly<Record<string, unknown>>): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(catalog).filter(([k, v]) => k.startsWith('stepLabel') && typeof v === 'string')
-  );
-}
-
 /** The modal's data for the solutions `slugs` (the map's linked nodes: the page's own is not one). */
 export async function constellationModalData(
   lang: Language,
@@ -70,7 +63,7 @@ export async function constellationModalData(
     Object.entries(PLAYER_TEXT).map(([name, [key, en]]) => [name, t(key, en)])
   ) as PlayerPageData['labels'];
   const storySets = new Set(Object.values(STORY_CAPTIONS).map((s) => s.set));
-  const stepLabels = stepLabelsOf(catalog);
+  const stepLabels = { stepNames: catalog.stepNames };
   const chats = Object.fromEntries(
     await Promise.all(
       slugs
