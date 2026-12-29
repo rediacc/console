@@ -102,6 +102,7 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   // dropped answer or a client that sent no slice is the client's or the network's, never rediacc's.
   EXEC_CHANNEL_TRUNCATED: 'environment',
   EXEC_CHANNEL_CLEAR_REFUSED: 'environment',
+  SEALED_SESSION_REQUIRED: 'environment',
   EXEC_SLICE_REQUIRED: 'environment',
   EXEC_SLICE_MISSING_LEAF: 'environment',
   CONFIG_INTENTS_NOT_SAVED: 'environment',

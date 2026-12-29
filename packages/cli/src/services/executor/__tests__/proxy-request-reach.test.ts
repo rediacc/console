@@ -100,7 +100,7 @@ describe('fetchWithTimeout', () => {
 describe('a command start across its retries', () => {
   const client = (fetchImpl: typeof fetch) =>
     new ProxyClient({
-      baseUrl: 'http://executor.test:8080',
+      baseUrl: 'https://executor.test:8080',
       getToken: () => Promise.resolve('rdt_x'),
       contractVersion: 'y',
       fetchImpl,

@@ -40,22 +40,25 @@ import { annotatePolled } from './job-span.js';
 import { grantExecutorSession, runDescriptorHeaders, sessionLost } from './proxy-client-grant.js';
 import type { ProxyClientOptions, ReattachTarget } from './proxy-client-options.js';
 import {
+  commandBody,
   deliverPage,
   describeProxyFailure,
   ExecutorSessionUnknownError,
   fetchWithTimeout,
+  isFinal,
   noteStartFailure,
   openProxyTicket,
   ProxyStreamTruncatedError,
   proxyRequestTimeoutMs,
+  proxyWayOf,
   recordTicket,
   recordTicketFinished,
-  throwIfSessionUnknown,
-  throwVersionMismatch,
+  sealedSessionRequired,
 } from './proxy-client-support.js';
 import {
   type ClientStreamState,
   emptyOutcome,
+  endedSilently,
   isTerminalState,
   jittered,
   lostOutcome,
@@ -99,6 +102,8 @@ export function resetProxySessions(): void {
 
 export class ProxyClient {
   private readonly baseUrl: string;
+  /** `sealed`: a run goes over a sealed session, or it does not go. Decided by the host, never by an answer. */
+  private readonly way: ReturnType<typeof proxyWayOf>;
   private readonly getToken: () => Promise<string>;
   private readonly contractVersion: string;
   private readonly fetchImpl: typeof fetch;
@@ -116,6 +121,7 @@ export class ProxyClient {
 
   constructor(options: ProxyClientOptions) {
     this.baseUrl = options.baseUrl.replace(/\/+$/, '');
+    this.way = proxyWayOf(this.baseUrl);
     this.getToken = options.getToken;
     this.contractVersion = options.contractVersion;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch;
@@ -161,7 +167,7 @@ export class ProxyClient {
    * Make sure a CONTAINER executor holds a sealed session for this caller, once
    * per process.
    *
-   * Ask the executor what it is; if it is a container, open a session (it mints
+   * A host of the product is granted one without a question (`executorWayOf`). Any other: ask the executor what it is; if it is a container, open a session (it mints
    * an X25519 keypair and returns the public half, signed by its identity) and
    * post a v3 grant to that key. The grant seals no key (Design E4): the CEK
    * never leaves this process, and each request carries the slice and scoped
@@ -181,8 +187,11 @@ export class ProxyClient {
 
   /** The process's sealed session for this caller, granted once; undefined for a daemon or a client with no key. */
   private async sealedSession(): Promise<SealedProxySession | undefined> {
-    // A client with no key to give (a test harness, a caller that manages its own sessions) leaves the grant to whoever holds one.
-    if (!this.getCek) return undefined;
+    if (!this.getCek) {
+      if (this.way === 'sealed') throw sealedSessionRequired(this.baseUrl);
+      // A client with no key to give (a test harness, a caller that manages its own sessions) leaves the grant to whoever holds one.
+      return undefined;
+    }
     const token = await this.getToken();
     const key = `${this.baseUrl}\u0000${token}`;
     let grant = grantedSessions.get(key);
@@ -206,19 +215,21 @@ export class ProxyClient {
     return this.sealedSession();
   }
 
-  /** A cached daemon skips the grant; a container is granted afresh, since a sealed session never leaves its process. */
+  /**
+   * Where the way is `sealed`, a grant or a refusal, whatever was kept or is answered. Else a cached daemon skips the grant; a
+   * container is granted afresh, since a sealed session never leaves its process.
+   */
   private async cachedOrGrantedSession(token: string): Promise<SealedProxySession | undefined> {
+    if (this.way === 'sealed') return this.grantSession();
     const cached = await this.sessionCache?.get(this.baseUrl, token);
     if (cached?.mode === 'daemon') return undefined;
-    const granted = await this.grantSession();
-    if (!granted) await this.sessionCache?.set(this.baseUrl, token, { mode: 'daemon' });
-    return granted;
+    if ((await this.serverInfo()).mode === 'container') return this.grantSession();
+    await this.sessionCache?.set(this.baseUrl, token, { mode: 'daemon' });
+    return undefined;
   }
 
-  /** Grant a container a v3 session and answer it; undefined for a daemon. */
-  private async grantSession(): Promise<SealedProxySession | undefined> {
-    const info = await this.serverInfo();
-    if (info.mode !== 'container' || !this.getCek) return undefined;
+  /** Grant a v3 session and answer it. */
+  private grantSession(): Promise<SealedProxySession> {
     return grantExecutorSession({
       baseUrl: this.baseUrl,
       getOrgId: this.getOrgId,
@@ -337,11 +348,12 @@ export class ProxyClient {
       response = await this.postCommand(request, session, extras);
     } catch (error) {
       const failure = noteStartFailure(error, state);
-      if (retriable) return 'retry';
+      // An answer that sends the run on is an answer: only what dropped is sent again.
+      if (retriable && !isFinal(failure)) return 'retry';
       throw failure;
     }
     state.reached = true;
-    const body = await this.commandBody(response);
+    const body = await commandBody(response, this.contractVersion);
     // A retried attempt replays from the start: what an earlier attempt rendered without an ordinal is skipped.
     state.unorderedSkip = state.unorderedSeen;
     const onIntents =
@@ -351,21 +363,13 @@ export class ProxyClient {
     try {
       await pumpCommandStream(body, onEvent, state, onIntents);
       // A clean close with neither a job line, a result nor any output (heartbeats only) dropped before the start was announced: a detachable command is retried like a broken stream. One that printed may have run a command the request id does not dedupe, so it is not re-sent.
-      const silentStart = !state.jobId && !state.outcome && state.eventsSeen === 0;
       // The request id dedupes machine job starts only, so another command that ran silently is never sent twice.
-      return silentStart && retriable && getCommand(request.pathKey)?.detachable ? 'retry' : 'done';
+      return endedSilently(state) && retriable && getCommand(request.pathKey)?.detachable
+        ? 'retry'
+        : 'done';
     } catch (error) {
       return recoverBrokenStream(error, state, fallbackMachine, retriable);
     }
-  }
-
-  /** The command response's body, or the refusal it carried. */
-  private async commandBody(response: Response): Promise<ReadableStream<Uint8Array>> {
-    if (response.status === 409) await throwVersionMismatch(response, this.contractVersion);
-    if (response.status === 404 || response.status === 400) await throwIfSessionUnknown(response);
-    if (!response.ok) throw new Error(await describeProxyFailure(response));
-    if (!response.body) throw new ProxyStreamTruncatedError(0);
-    return response.body;
   }
 
   /** Probe the executor. Used by `--proxy` startup checks and the loopback harness. */

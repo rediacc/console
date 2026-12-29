@@ -5,10 +5,12 @@
  * no client state (request timeout and fetchWithTimeout, the session-unknown
  * check, host and failure text for a wrapped network error and whether that
  * request can have reached the executor, the Web Crypto buffer view, page
- * delivery, and the ticket a followed job is noted on).
+ * delivery, the ticket a followed job is noted on, and the way to a service,
+ * which its host decides).
  */
 
 import { type JobPollResponse, VersionMismatchSchema } from '@rediacc/shared/cli-contract/wire';
+import { type ExecutorWay, executorWayOf } from '@rediacc/shared/config-crypto';
 import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
@@ -185,12 +187,46 @@ export function fetchMayHaveReached(error: unknown, timedOut: boolean): boolean 
 export class ProxyRequestError extends CliExitError {
   readonly mayHaveReached: boolean;
 
-  constructor(message: string, mayHaveReached: boolean, cause: unknown) {
-    super(ERROR_CODES.NETWORK_ERROR, message, { retryable: true });
+  constructor(message: string, mayHaveReached: boolean, cause: unknown, retryable = true) {
+    super(ERROR_CODES.NETWORK_ERROR, message, { retryable });
     this.mayHaveReached = mayHaveReached;
     this.cause = cause;
   }
 }
+
+/** Whether fetch stopped at an answer that sends the request on (`redirect: 'error'`): undici names it by these words alone. */
+const isSentOn = (error: unknown): boolean =>
+  error instanceof Error &&
+  error.cause instanceof Error &&
+  error.cause.message === 'unexpected redirect';
+
+/**
+ * How the service at `baseUrl` is spoken to, or the refusal of an address that rdc sends nothing to: one that is none, and one
+ * that is not encrypted although it leads to another computer.
+ */
+export function proxyWayOf(baseUrl: string): Extract<ExecutorWay, 'sealed' | 'by-answer'> {
+  const way = executorWayOf(baseUrl);
+  if (way === 'no-address') {
+    const words = t('errors.proxy.noAddress', { address: baseUrl });
+    throw new CliExitError(ERROR_CODES.VALIDATION_ERROR, words);
+  }
+  if (way === 'unencrypted') {
+    const words = t('errors.proxy.unencrypted', { host: new URL(baseUrl).host });
+    throw new CliExitError(ERROR_CODES.VALIDATION_ERROR, words);
+  }
+  return way;
+}
+
+/** The refusal of a client that holds no key, where a request goes sealed or not at all. */
+export const sealedSessionRequired = (baseUrl: string): CliExitError =>
+  new CliExitError(
+    'SEALED_SESSION_REQUIRED',
+    t('errors.proxy.sealedOnly', { host: new URL(baseUrl).host })
+  );
+
+/** Whether a failed request is not worth sending again. */
+export const isFinal = (error: unknown): boolean =>
+  error instanceof ProxyRequestError && !error.retryable;
 
 /** The same failure marked as possibly delivered: a last attempt that never connected does not undo an earlier attempt that may have. */
 export function asMayHaveReached(error: unknown): unknown {
@@ -208,7 +244,7 @@ export function noteStartFailure(error: unknown, reach: { reached: boolean }): u
   return reach.reached ? asMayHaveReached(error) : error;
 }
 
-/** `fetchImpl(url, init)` with a deadline; a timeout or a network failure becomes a retryable {@link ProxyRequestError} naming the host and saying whether the request can have reached the executor. */
+/** `fetchImpl(url, init)` with a deadline, which goes to no address but `url`: an answer that sends the request on is a refusal. A timeout or a network failure becomes a retryable {@link ProxyRequestError} naming the host and saying whether the request can have reached the executor. */
 export async function fetchWithTimeout(
   fetchImpl: typeof fetch,
   timeoutMs: number,
@@ -222,9 +258,12 @@ export async function fetchWithTimeout(
     controller.abort();
   }, timeoutMs);
   try {
-    return await fetchImpl(url, { ...init, signal: controller.signal });
+    return await fetchImpl(url, { ...init, redirect: 'error', signal: controller.signal });
   } catch (error) {
     const host = hostOf(url);
+    if (isSentOn(error)) {
+      throw new ProxyRequestError(t('errors.proxy.sentOn', { host }), true, error, false);
+    }
     const message = timedOut
       ? t('errors.proxy.timeout', { host, seconds: Math.ceil(timeoutMs / 1000) })
       : t('errors.proxy.unreachable', { host, reason: describeFetchFailure(error) });
@@ -251,6 +290,18 @@ export async function throwIfSessionUnknown(response: Response): Promise<void> {
     (response.status === 404 && code === SESSION_UNKNOWN_CODE) ||
     (response.status === 400 && typeof code === 'string' && CHANNEL_LOST_CODES.has(code));
   if (lost) throw new ExecutorSessionUnknownError(text.slice(0, 500));
+}
+
+/** The body of a command's answer, or the refusal it carried. */
+export async function commandBody(
+  response: Response,
+  contractVersion: string
+): Promise<ReadableStream<Uint8Array>> {
+  if (response.status === 409) await throwVersionMismatch(response, contractVersion);
+  if (response.status === 404 || response.status === 400) await throwIfSessionUnknown(response);
+  if (!response.ok) throw new Error(await describeProxyFailure(response));
+  if (!response.body) throw new ProxyStreamTruncatedError(0);
+  return response.body;
 }
 
 /** Turn a non-OK response into an operator-readable message. */

@@ -18,6 +18,7 @@ import {
   executorKeyFingerprint,
   executorSessionBinding,
   executorTargetForHost,
+  executorWayOf,
   loadExecutorIdentity,
   SESSION_OFFER_TTL_MS,
   type SignedSessionOffer,
@@ -245,6 +246,29 @@ describe('executorTargetForHost', () => {
       expect(executorTargetForHost(host)).toBeNull();
     }
   );
+});
+
+describe('executorWayOf', () => {
+  it.each([
+    [`https://${WK_PROXY_US_HOST}`, 'sealed'],
+    [`https://acme-proxy.${WK_PRODUCT_DOMAIN}`, 'sealed'],
+    [`https://${WK_PRODUCT_DOMAIN}:8443/path`, 'sealed'],
+    [`https://PROXY.EU.${WK_PRODUCT_DOMAIN.toUpperCase()}.`, 'sealed'],
+    [`https://evil${WK_PRODUCT_DOMAIN}`, 'by-answer'],
+    [`https://${WK_PRODUCT_DOMAIN}.example.com`, 'by-answer'],
+    [`https://${WK_PRODUCT_DOMAIN}@evil.example`, 'by-answer'],
+    ['https://10.0.0.1:8443', 'by-answer'],
+    ['http://localhost:8480', 'by-answer'],
+    ['http://[::1]:8480', 'by-answer'],
+    ['http://10.0.0.1:8480', 'unencrypted'],
+    [`http://${WK_PROXY_US_HOST}`, 'unencrypted'],
+    [WK_PROXY_US_HOST, 'no-address'],
+    ['localhost:8480', 'no-address'],
+    ['ws://localhost:8480', 'no-address'],
+    ['', 'no-address'],
+  ])('%s is %s', (address, way) => {
+    expect(executorWayOf(address)).toBe(way);
+  });
 });
 
 describe('bound handoff (v2)', () => {

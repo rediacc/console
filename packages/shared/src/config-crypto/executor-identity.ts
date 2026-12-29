@@ -59,7 +59,7 @@ export {
   type SignedSessionOffer,
   type VerifiedSessionOffer,
 } from './executor-identity-wire.js';
-export { executorTargetForHost } from './executor-target.js';
+export { type ExecutorWay, executorTargetForHost, executorWayOf } from './executor-target.js';
 
 function nonEmpty(value: unknown): value is string {
   return typeof value === 'string' && value !== '';

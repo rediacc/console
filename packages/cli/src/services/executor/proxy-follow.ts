@@ -105,6 +105,11 @@ export interface ClientStreamState extends StreamState {
   reached: boolean;
 }
 
+/** Whether a stream ended with neither a job line, a result nor any output. */
+export function endedSilently({ jobId, outcome, eventsSeen }: StreamState): boolean {
+  return !jobId && !outcome && eventsSeen === 0;
+}
+
 /** Answers a run's `config-intents` line; the stream is read on only once it returns. */
 export type ConfigIntentsHandler = (
   line: Extract<StreamLine, { kind: 'config-intents' }>

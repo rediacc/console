@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '9b861319dbb52f68';
+export const CLI_CONTRACT_VERSION = '04af8e029e12e00a';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "9b861319dbb52f68",
+  "version": "04af8e029e12e00a",
   "languages": [
     "en"
   ],
@@ -26020,6 +26020,10 @@ export const CLI_CONTRACT: CliContract = {
     {
       "code": "REPO_LICENSE_REPOSITORY_MISMATCH",
       "origin": "user"
+    },
+    {
+      "code": "SEALED_SESSION_REQUIRED",
+      "origin": "environment"
     },
     {
       "code": "SECOND_FACTOR",

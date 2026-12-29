@@ -242,9 +242,11 @@ export type {
 } from './executor-identity.js';
 export {
   ExecutorIdentityError,
+  type ExecutorWay,
   executorKeyFingerprint,
   executorSessionBinding,
   executorTargetForHost,
+  executorWayOf,
   loadExecutorIdentity,
   SESSION_OFFER_CLOCK_SKEW_MS,
   SESSION_OFFER_TTL_MS,

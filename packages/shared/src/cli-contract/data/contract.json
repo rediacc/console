@@ -1,5 +1,5 @@
 {
-  "version": "9b861319dbb52f68",
+  "version": "04af8e029e12e00a",
   "languages": [
     "en"
   ],
@@ -26012,6 +26012,10 @@
     {
       "code": "REPO_LICENSE_REPOSITORY_MISMATCH",
       "origin": "user"
+    },
+    {
+      "code": "SEALED_SESSION_REQUIRED",
+      "origin": "environment"
     },
     {
       "code": "SECOND_FACTOR",
