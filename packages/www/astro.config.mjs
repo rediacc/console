@@ -16,6 +16,7 @@ import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 import { LOCALE_HREFLANGS, SITE_LOCALES } from '@rediacc/locales';
 import { WK_ACCOUNT_DEV_PORT, WK_SITE_ORIGIN } from '../shared/src/config/well-known.generated.ts';
 import { careersEnabled, sitemapIncludes } from './src/config/careers-switch.ts';
+import assetSizeLimitIntegration from './src/integrations/asset-size-limit.ts';
 import consentCspIntegration from './src/integrations/consent-csp.ts';
 import jsonGeneratorIntegration from './src/integrations/json-generator.ts';
 import minifyPublicScriptsIntegration from './src/integrations/minify-public-scripts.ts';
@@ -77,6 +78,8 @@ export default defineConfig({
       changefreq: 'weekly',
       priority: 0.7,
       lastmod: new Date(),
+      // Pages per file. One file of all 8,502 pages, each with its 31 languages, had 26.9 MiB, and the host takes 25 (asset-size-limit.ts). The index names every part.
+      entryLimit: 3000,
 
       // The careers area is listed only while its build switch is on (src/config/careers-switch.ts).
       filter: (page) =>
@@ -167,6 +170,8 @@ export default defineConfig({
     minifyPublicScriptsIntegration(),
     // The hosts of the consent tools that are on (src/config/consent-tools.json), into dist/_headers only.
     consentCspIntegration(),
+    // Last, over everything the steps above wrote: no file the host would refuse.
+    assetSizeLimitIntegration(),
   ],
   output: 'static',
   // Astro 7 defaults to 'jsx', which drops whitespace that spans a line break between inline elements: a 'jsx' build of this site rendered the skip links as "Skip to main contentSkip to navigation" and the docs breadcrumb as "Home/". true keeps the HTML-collapsing behavior the templates were written against.

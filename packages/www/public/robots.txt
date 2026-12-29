@@ -3,7 +3,6 @@ Allow: /
 
 # Sitemap location
 Sitemap: https://www.rediacc.com/sitemap-index.xml
-Sitemap: https://www.rediacc.com/sitemap-0.xml
 
 # Crawl delay (optional - helps prevent server overload)
 Crawl-delay: 1
