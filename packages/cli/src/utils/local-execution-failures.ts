@@ -15,6 +15,7 @@ import { isAgentEnvironment } from './agent-guard.js';
 import type { CliExitError } from './cli-exit-error.js';
 import { getOutputFormat, showError } from './errors.js';
 import { namesAtHand } from './names-at-hand.js';
+import { errorTextForReader, machineTextForReader } from './text-for-ai.js';
 
 const LOCAL_EXECUTION_FAILED_CODE = 'LOCAL_EXECUTION_FAILED';
 
@@ -41,7 +42,10 @@ function failureOutputTail(message: string, stderr?: string, stdout?: string): s
   if (!said) return undefined;
   // A value can hold an id, so the names come after the masks. They come before the cut, which would break an id.
   const isLong = said.length > MAX_OUTPUT_TAIL_CHARS;
-  const tail = endOf(namesAtHand(isLong ? masked(said) : said), MAX_OUTPUT_TAIL_CHARS);
+  const tail = endOf(
+    namesAtHand(isLong ? masked(said) : machineTextForReader(said)),
+    MAX_OUTPUT_TAIL_CHARS
+  );
   // Single-line tails that the enriched error already carries add nothing.
   if (!tail.includes('\n') && message.includes(tail.replace(/^Error:\s*/, ''))) {
     return undefined;
@@ -76,7 +80,7 @@ function renderBusy(error: CliExitError): void {
 }
 
 const guidanceOf = ({ errorGuidance }: Pick<ExecuteResult, 'errorGuidance'>): string | undefined =>
-  errorGuidance === undefined ? undefined : namesAtHand(errorGuidance);
+  errorGuidance === undefined ? undefined : namesAtHand(errorTextForReader(errorGuidance));
 
 export function renderLocalExecutionFailure(
   result: Pick<
@@ -97,7 +101,7 @@ export function renderLocalExecutionFailure(
   fallbackMessage: string
 ): void {
   if (result.busyWith) return renderBusy(busyError(result.busyWith));
-  const message = namesAtHand(result.error ?? fallbackMessage);
+  const message = namesAtHand(errorTextForReader(result.error ?? fallbackMessage));
   const code = result.errorCode ?? LOCAL_EXECUTION_FAILED_CODE;
   const exitCode = failureExitCode(result.exitCode);
   const outputTail = tailOf(result, message);

@@ -98,6 +98,15 @@ function pieceWithout(text: string, start: number, end: number, spans: readonly 
   return out + text.slice(at, end);
 }
 
+/** `text` without the values of the config at hand, and nothing else hidden. */
+export function withoutConfigValues(text: string): string {
+  try {
+    return redactorAtHand().redactKnown(text).text;
+  } catch {
+    return SESSION_REDACTION_FAILED;
+  }
+}
+
 /** Lines that came one by one, masked as the one text they are. One that is a part of a value and no more is empty. */
 export function maskedLines(lines: readonly string[]): string[] {
   const text = lines.join('\n');

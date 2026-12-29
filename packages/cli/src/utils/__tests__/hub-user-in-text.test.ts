@@ -9,6 +9,11 @@ import type { RenetEvent } from '../../services/executor/types.js';
 import { withoutHubUser } from '../hub-user-in-text.js';
 import { namesAtHand } from '../names-at-hand.js';
 
+vi.mock('../agent-environment.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => false,
+}));
+
 const WORDS =
   'network ID 2816 is already in use on this machine (holder: hub-user alice, datastore /mnt/x/hub/alice); refusing to take it over';
 const DATA = JSON.stringify({

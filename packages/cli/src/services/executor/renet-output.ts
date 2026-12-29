@@ -5,6 +5,7 @@
  */
 
 import { getOutputFormat } from '../../utils/errors.js';
+import { machineTextForReader } from '../../utils/text-for-ai.js';
 import { formatStepDoneLine, getActiveLabel } from '../../utils/timeline.js';
 import { outputService } from '../core/output.js';
 import { lineWithinLimits } from '../core/outside-names.js';
@@ -102,7 +103,7 @@ export function echoRenetFailure(
   options: ExecuteOptions
 ): boolean {
   if (exitCode === 0 || options.debug || options.captureOutput) return false;
-  const output = combined.trim();
+  const output = machineTextForReader(combined.trim());
   if (!output) return false;
   writeStderr(`\n--- renet output (exit code ${exitCode}) ---\n`);
   writeStderr(`${output}\n`);
@@ -136,7 +137,7 @@ export function surfaceRenetWarnings(
       .exec(line)?.[1]
       ?.replaceAll('\\"', '"')
       .replaceAll('\\\\', '\\');
-    outputService.warn(msg ?? line.trim());
+    outputService.warn(machineTextForReader(msg ?? line.trim()));
   }
 }
 

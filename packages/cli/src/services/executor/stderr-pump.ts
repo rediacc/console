@@ -1,4 +1,5 @@
 import { withoutHubUser } from '../../utils/hub-user-in-text.js';
+import { isAiAtTerminal, machineTextForReader } from '../../utils/text-for-ai.js';
 import { writeStderr } from '../core/request-context.js';
 import { createAnswerFilter } from './coded-answer.js';
 import { isQuietLogrusLine, writeWrappedToStderr } from './output-lines.js';
@@ -30,7 +31,7 @@ export function createQuietStderrPump(options: { echoAll?: boolean } = {}) {
 
   /** The command says a refusal itself, and a quiet line is kept back until the outcome is known. */
   const showOrKeep = (said: string): void => {
-    const line = withoutHubUser(said);
+    const line = withoutHubUser(machineTextForReader(said));
     if (echoAll) writeStderr(`${line}\n`);
     else if (answers.hides(line)) return;
     else if (isQuietLogrusLine(line)) {
@@ -47,6 +48,8 @@ export function createQuietStderrPump(options: { echoAll?: boolean } = {}) {
       const lines = (pending + chunk).split('\n');
       pending = lines.pop() ?? '';
       for (const line of lines) showOrKeep(line);
+      // An AI watches no animation and gets whole lines.
+      if (isAiAtTerminal()) return;
       if (pending && !PARTIAL_LINES.some((start) => pending.trimStart().startsWith(start))) {
         writeStderr(withoutHubUser(pending));
         pending = '';
@@ -54,7 +57,7 @@ export function createQuietStderrPump(options: { echoAll?: boolean } = {}) {
     },
     /** Call once the outcome is known. On failure the withheld lines are replayed. */
     flush(failed: boolean): void {
-      if (pending && !isHeld(pending)) writeStderr(withoutHubUser(pending));
+      if (pending && !isHeld(pending)) writeStderr(withoutHubUser(machineTextForReader(pending)));
       pending = '';
       // WRAPPED on replay: a line of 115-358 columns that the terminal wraps itself shreds the layout, and here a person reads it.
       if (failed && !answers.found) for (const line of withheld) writeWrappedToStderr(line);

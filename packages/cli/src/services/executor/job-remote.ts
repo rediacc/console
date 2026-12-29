@@ -22,6 +22,7 @@ import { z } from 'zod';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { withoutHubUser } from '../../utils/hub-user-in-text.js';
 import { namesAtHand } from '../../utils/names-at-hand.js';
+import { machineTextForReader } from '../../utils/text-for-ai.js';
 import {
   formatStepDoneLine,
   formatStepProgressLine,
@@ -512,10 +513,11 @@ export function renderJobEvent(event: RenetEvent): void {
 
 /** The event with names in the words of renet. Each event is a whole line, so none waits for another. */
 function withNames(event: RenetEvent): RenetEvent {
-  if (event.type === 'log' && event.msg) return { ...event, msg: namesAtHand(event.msg) };
+  if (event.type === 'log' && event.msg)
+    return { ...event, msg: namesAtHand(machineTextForReader(event.msg)) };
   if (event.type === 'output' && event.msg) return { ...event, msg: withoutHubUser(event.msg) };
   if (event.type === 'step_done' && event.detail) {
-    return { ...event, detail: namesAtHand(event.detail) };
+    return { ...event, detail: namesAtHand(machineTextForReader(event.detail)) };
   }
   return event;
 }

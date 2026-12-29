@@ -27,6 +27,7 @@ import {
 } from '../types/errors.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
 import { CliExitError } from './cli-exit-error.js';
+import { errorTextForReader } from './text-for-ai.js';
 
 /**
  * Set the current output format for error handling.
@@ -193,9 +194,17 @@ function hintAfter(cliError: CliError, context: HintContext): void {
   if (!explainsItself(cliError)) printFeedbackHint(context);
 }
 
+/** The error in the words for whoever runs the command. */
+const forReader = (cliError: CliError): CliError => ({
+  ...cliError,
+  message: errorTextForReader(cliError.message),
+  ...(cliError.details && { details: cliError.details.map(errorTextForReader) }),
+  ...(cliError.guidance && { guidance: errorTextForReader(cliError.guidance) }),
+});
+
 /** Show a refusal in the format of the command, and leave the exit to the caller. */
 export function showError(error: CliExitError): void {
-  const cliError = normalizeError(error);
+  const cliError = forReader(normalizeError(error));
   if (currentOutputFormat() === 'json') outputJsonError(cliError);
   else outputTextError(cliError);
 }
@@ -207,7 +216,7 @@ export function showError(error: CliExitError): void {
  * - Other modes: outputs error message to stderr
  */
 export function handleError(error: unknown): never {
-  const cliError = normalizeError(error);
+  const cliError = forReader(normalizeError(error));
 
   // Track error in telemetry
   telemetryService.trackError(error, {

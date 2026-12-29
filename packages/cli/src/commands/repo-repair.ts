@@ -23,6 +23,7 @@ import { getOutputFormat, handleError } from '../utils/errors.js';
 import { askConfirm } from '../utils/prompt.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
+import { errorTextForReader } from '../utils/text-for-ai.js';
 import { inMaintenanceWindow } from './machine/maintenance-window.js';
 import {
   REPO_HEALTH_LEVEL_EXIT,
@@ -274,7 +275,9 @@ export function registerRepoRepairCommand(repo: Command): void {
         await repairRepo(ref, options);
       } catch (error) {
         if (getOutputFormat() === 'json') {
-          const message = error instanceof Error ? error.message : String(error);
+          const message = errorTextForReader(
+            error instanceof Error ? error.message : String(error)
+          );
           setExitCode(2);
           outputService.print({ repository: ref, error: message, exitCode: 2 }, 'json');
           return;

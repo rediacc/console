@@ -1,49 +1,21 @@
 import { createHash } from 'node:crypto';
 import { t } from '../i18n/index.js';
 import { type DedicatedContext, detectDedicated } from '../services/guard/shell/dedicated.js';
+import { _resetAgentEnvironment, isAgentEnvironment } from './agent-environment.js';
 import { ValidationError } from './errors.js';
 import { isGrandEnvWildcard } from './grand-env.js';
 import { isOpsVmMachine } from './ops-vm.js';
 import {
   _resetAncestryCache,
-  isAgentByAncestry,
   isOverrideLegitimate,
   OVERRIDE_VAR_GRAND,
   overrideOrigin,
 } from './process-ancestry.js';
 
-const AGENT_ENV_VARS = ['REDIACC_AGENT', 'CLAUDECODE', 'GEMINI_CLI', 'COPILOT_CLI'] as const;
+export { isAgentEnvironment };
 
-// Cache results, ancestry walk is expensive, only need to do once per process.
-let _isAgent: boolean | undefined;
+// Cached: the answer is read from /proc and stays the same.
 const _overrideLegit = new Map<string, boolean>();
-
-/** Check process.env for agent env vars (fast path). */
-function checkProcessEnvForAgent(): boolean {
-  for (const v of AGENT_ENV_VARS) {
-    if (process.env[v] === '1') return true;
-  }
-  return !!process.env.CURSOR_TRACE_ID;
-}
-
-/**
- * Detect if the current process is running inside an AI agent environment.
- * On Linux, also checks ancestor /proc/environ, catches agents that unset
- * their env vars to bypass detection.
- */
-export function isAgentEnvironment(): boolean {
-  if (_isAgent !== undefined) return _isAgent;
-
-  // Fast path: check process.env
-  if (checkProcessEnvForAgent()) {
-    _isAgent = true;
-    return true;
-  }
-
-  // Slow path: check ancestor chain (Linux only) Catches: unset CLAUDECODE, env -i, script-based bypass
-  _isAgent = isAgentByAncestry();
-  return _isAgent;
-}
 
 /**
  * Check if an override env var is legitimate: set by the user before the
@@ -125,7 +97,7 @@ export function assertNotDedicatedWrapper(command: string, context: DedicatedCon
 
 /** Reset cached state (for testing only). */
 export function _resetCache(): void {
-  _isAgent = undefined;
+  _resetAgentEnvironment();
   _overrideLegit.clear();
   _resetAncestryCache();
 }
