@@ -7,12 +7,20 @@ import type { PreviewOverlay } from '@rediacc/shared/config-schema';
 import { LICENSE_RULE_VALUES } from '@rediacc/shared/subscription/license-rule-values';
 import { t } from '../../i18n/index.js';
 import type { RepoBatchRecoveryFailureMode } from '../account/license.js';
+import { isMachineRefusal } from '../account/license-refusal.js';
 import { readPreviewOverlay, readRealAccountServer } from '../preview/state.js';
 import { previewExpiryMessage } from '../preview/switch.js';
 import type { RenetLicenseFailure } from '../renet/renet-license-contract.js';
 
+/** Why no licence came: how the recovery failed, and the account server's refusal with its code when there was one. */
+export interface RecoveryFailure {
+  failureMode: RepoBatchRecoveryFailureMode;
+  serverErrorSample?: string;
+  serverErrorCode?: string;
+}
+
 function buildMissingLicenseMessage(
-  outcome: { failureMode: RepoBatchRecoveryFailureMode; serverErrorSample?: string } | undefined,
+  outcome: RecoveryFailure | undefined,
   machineName: string
 ): string {
   const base = ((): string => {
@@ -59,7 +67,7 @@ function previewExpiryGuidance(
 export function resolveLicenseRecoveryGuidance(
   failure: RenetLicenseFailure,
   machineName: string,
-  outcome?: { failureMode: RepoBatchRecoveryFailureMode; serverErrorSample?: string },
+  outcome?: RecoveryFailure,
   preview: PreviewOverlay | undefined = readPreviewOverlay()
 ): {
   errorCode?: string;
@@ -72,6 +80,15 @@ export function resolveLicenseRecoveryGuidance(
   }
   switch (failure.reason) {
     case 'missing': {
+      // Another try is refused as well, so the sentence of the rule stands alone, and its code with it.
+      if (isMachineRefusal(outcome?.serverErrorCode) && outcome?.serverErrorSample) {
+        const text = outcome.serverErrorSample;
+        return {
+          errorCode: outcome.serverErrorCode,
+          guidance: text,
+          recoveryFailedMessage: text,
+        };
+      }
       const recoveryFailedMessage = buildMissingLicenseMessage(outcome, machineName);
       return {
         errorCode: 'REPO_LICENSE_ISSUANCE_REQUIRED',

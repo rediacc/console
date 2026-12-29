@@ -219,6 +219,39 @@ describe('FREE renewal with no login', () => {
   });
 });
 
+describe('a new app that the account server refuses', () => {
+  const refused = (code: string) => {
+    m.tokenState.mockReturnValue({ kind: 'ready' });
+    m.resolveAuthority.mockResolvedValue('token');
+    m.issueRepoLicense.mockRejectedValue(
+      Object.assign(new Error('New work waits.'), { status: 403, code })
+    );
+    return resolveLicenseFailure(
+      { success: false, exitCode: 10 } as never,
+      { reason: 'missing' } as never,
+      CREATE,
+      MACHINE,
+      'key',
+      '/usr/bin/renet',
+      SFTP,
+      Date.now()
+    );
+  };
+
+  it('ends with the sentence and the code of the machine rule', async () => {
+    expect(await refused('MACHINE_OVER_PLAN')).toMatchObject({
+      errorCode: 'MACHINE_OVER_PLAN',
+      error: 'New work waits.',
+    });
+  });
+
+  it('control: any other refusal is that a license is missing', async () => {
+    expect(await refused('SOMETHING_ELSE')).toMatchObject({
+      errorCode: 'REPO_LICENSE_ISSUANCE_REQUIRED',
+    });
+  });
+});
+
 describe('recovery of a refused repo', () => {
   const X = '11111111-2222-4333-8444-aaaaaaaaaaaa';
   const Y = '11111111-2222-4333-8444-bbbbbbbbbbbb';

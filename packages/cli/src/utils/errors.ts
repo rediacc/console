@@ -396,6 +396,17 @@ function namedCliError(error: unknown): CliError | undefined {
   return remoteConfigError(error) ?? sshConnectError(error) ?? accessError(error);
 }
 
+/**
+ * The account server's own code of a refusal (services/account/account-client.ts), or undefined. It has a status beside it, which an
+ * error of Node (`ECONNREFUSED`) has not. The code tells a caller what happened, and the exit code stays that of the error's class.
+ */
+function serverCodeOf(error: unknown): string | undefined {
+  const { status, code } = (error ?? {}) as { status?: unknown; code?: unknown };
+  return typeof status === 'number' && typeof code === 'string' && /^[A-Z][A-Z0-9_]+$/.test(code)
+    ? code
+    : undefined;
+}
+
 /** The fields a CliExitError sets beside its code, message and exit code. */
 function optionalFields(error: CliExitError): Partial<CliError> {
   return {
@@ -443,7 +454,7 @@ function normalizeError(error: unknown): CliError {
 
   if (error instanceof ValidationError) {
     return {
-      code: ERROR_CODES.VALIDATION_ERROR,
+      code: serverCodeOf(error) ?? ERROR_CODES.VALIDATION_ERROR,
       message: error.message,
       exitCode: EXIT_CODES.INVALID_ARGUMENTS,
     };
@@ -452,9 +463,9 @@ function normalizeError(error: unknown): CliError {
   const named = namedCliError(error);
   if (named) return named;
 
-  // Unknown error
+  // A refusal of the account server, or an unknown error
   return {
-    code: ERROR_CODES.GENERAL_ERROR,
+    code: serverCodeOf(error) ?? ERROR_CODES.GENERAL_ERROR,
     message: error instanceof Error ? error.message : String(error),
     exitCode: EXIT_CODES.GENERAL_ERROR,
   };

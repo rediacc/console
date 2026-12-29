@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '19803b0377f4434b';
+export const CLI_CONTRACT_VERSION = '43f0469f57955e11';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "19803b0377f4434b",
+  "version": "43f0469f57955e11",
   "languages": [
     "en"
   ],
@@ -25666,6 +25666,10 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "user"
     },
     {
+      "code": "ACCOUNT_OVER_PLAN",
+      "origin": "user"
+    },
+    {
       "code": "AI_TASK_EXISTS",
       "origin": "user"
     },
@@ -25750,6 +25754,14 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "user"
     },
     {
+      "code": "COUNTRY_CLOSED",
+      "origin": "user"
+    },
+    {
+      "code": "CPU_CEILING_EXCEEDED",
+      "origin": "user"
+    },
+    {
       "code": "DETACHED",
       "origin": "environment"
     },
@@ -25830,11 +25842,31 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "environment"
     },
     {
+      "code": "MACHINE_ADMIN_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "MACHINE_OVER_PLAN",
+      "origin": "user"
+    },
+    {
+      "code": "MACHINE_REMOVED",
+      "origin": "user"
+    },
+    {
       "code": "NETWORK_ERROR",
       "origin": "environment"
     },
     {
+      "code": "NEW_MACHINES_REACHED",
+      "origin": "user"
+    },
+    {
       "code": "NOT_FOUND",
+      "origin": "user"
+    },
+    {
+      "code": "ORG_SESSION_MISMATCH",
       "origin": "user"
     },
     {
@@ -25886,6 +25918,10 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "environment"
     },
     {
+      "code": "REPOSITORY_LIMIT_REACHED",
+      "origin": "user"
+    },
+    {
       "code": "REPO_LICENSE_CLOCK_ROLLBACK",
       "origin": "environment"
     },
@@ -25904,6 +25940,10 @@ export const CLI_CONTRACT: CliContract = {
     {
       "code": "REPO_LICENSE_INTEGRITY_ERROR",
       "origin": "environment"
+    },
+    {
+      "code": "REPO_LICENSE_ISSUANCE_LIMIT_REACHED",
+      "origin": "user"
     },
     {
       "code": "REPO_LICENSE_ISSUANCE_REQUIRED",
@@ -25942,6 +25982,10 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "rediacc"
     },
     {
+      "code": "SESSION_REBIND",
+      "origin": "user"
+    },
+    {
       "code": "SSH_AUTH_FAILED",
       "origin": "user"
     },
@@ -25958,11 +26002,35 @@ export const CLI_CONTRACT: CliContract = {
       "origin": "environment"
     },
     {
+      "code": "SSO_REQUIRED",
+      "origin": "user"
+    },
+    {
       "code": "STATE_MISMATCH",
       "origin": "user"
     },
     {
       "code": "STORED_KEY_CONSENT_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "SUBSCRIPTION_EXPIRED",
+      "origin": "user"
+    },
+    {
+      "code": "SUBSCRIPTION_SUSPENDED",
+      "origin": "user"
+    },
+    {
+      "code": "TERMS_ACCEPTANCE_REQUIRED",
+      "origin": "user"
+    },
+    {
+      "code": "TERMS_VERSION_NOT_PUBLISHED",
+      "origin": "user"
+    },
+    {
+      "code": "TEXT_VERSION_CHANGED",
       "origin": "user"
     },
     {

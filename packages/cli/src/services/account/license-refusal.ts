@@ -13,6 +13,18 @@ export const FREE_LIMITS_SUSPENDED = 'FREE_LIMITS_SUSPENDED';
 /** An older licence presented from a second machine (renet reports it as the renewal's code). */
 export const LICENSE_SUPERSEDED = 'LICENSE_SUPERSEDED';
 
+/** The refusals of new work by the number of machines (licensed-machines.ts has their sentences). */
+const MACHINE_RULE_CODES: ReadonlySet<string> = new Set([
+  'NEW_MACHINES_REACHED',
+  'MACHINE_OVER_PLAN',
+  'ACCOUNT_OVER_PLAN',
+  'MACHINE_REMOVED',
+]);
+
+/** Whether a refusal is one of the machine rule, which another try does not change. */
+export const isMachineRefusal = (code: string | undefined): code is string =>
+  code !== undefined && MACHINE_RULE_CODES.has(code);
+
 /**
  * The hint text for a refusal code, or null when the code has none here. Each key is a literal t() call so the CLI key
  * usage gate sees it.

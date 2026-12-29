@@ -456,6 +456,43 @@ describe('localExecutorService first-use onboarding', () => {
     expect(result.error).toContain('quota exceeded for plan');
   });
 
+  it('answers with the code and the sentence of the machine rule, and names no command that is refused as well', async () => {
+    mockGetSubscriptionTokenState.mockReturnValue({ kind: 'ready', token: { token: 'rdt_test' } });
+    const text = 'New work waits on all machines.';
+    mockRefreshRepoLicensesBatch.mockResolvedValueOnce({
+      scanned: 1,
+      issued: 0,
+      refreshed: 0,
+      unchanged: 0,
+      failed: 1,
+      valid: 0,
+      invalidSignatureDetected: 0,
+      failures: [{ repositoryGuid: 'abc-001', error: text, code: 'ACCOUNT_OVER_PLAN' }],
+      recoveryFailureMode: 'server_rejected_all',
+      serverErrorSample: text,
+      serverErrorCode: 'ACCOUNT_OVER_PLAN',
+    });
+    mockExecStreaming.mockImplementationOnce(
+      (_cmd: string, handlers: { onStderr?: (chunk: string) => void }) => {
+        handlers.onStderr?.(
+          '{"code":"LICENSE_REQUIRED","reason":"missing","message":"repo license required"}\n'
+        );
+        return Promise.resolve(10);
+      }
+    );
+    const result = await localExecutorService.execute({
+      functionName: 'backup_push',
+      machineName: 'hostinger',
+      captureOutput: true,
+    });
+    expect(result).toMatchObject({
+      success: false,
+      errorCode: 'ACCOUNT_OVER_PLAN',
+      error: text,
+      errorGuidance: text,
+    });
+  });
+
   it('reports token_not_ready guidance when recovery is blocked by missing token', async () => {
     mockGetSubscriptionTokenState.mockReturnValue({ kind: 'ready', token: { token: 'rdt_test' } });
     mockRefreshRepoLicensesBatch.mockResolvedValueOnce({

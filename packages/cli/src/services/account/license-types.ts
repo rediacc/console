@@ -59,6 +59,13 @@ interface RepoLicenseRenewal {
 export type RepoBatchRecoveryFailureMode =
   'token_not_ready' | 'no_known_repos' | 'server_rejected_all' | null; // null = success or partial success (valid > 0)
 
+/** One repository that a batch gave no licence, and the account server's code when it was refused there. */
+export interface RepoLicenseFailure {
+  repositoryGuid: string;
+  error: string;
+  code?: string;
+}
+
 export interface RepoBatchRefreshResult {
   scanned: number;
   issued: number;
@@ -67,9 +74,11 @@ export interface RepoBatchRefreshResult {
   failed: number;
   valid: number;
   invalidSignatureDetected: number;
-  failures: { repositoryGuid: string; error: string }[];
+  failures: RepoLicenseFailure[];
   recoveryFailureMode: RepoBatchRecoveryFailureMode;
   serverErrorSample?: string;
+  /** The code of the refusal that `serverErrorSample` is the text of. */
+  serverErrorCode?: string;
   /** The subscription is over its machines. The notice is printed already. */
   overPlan?: MachinesOverPlan;
 }

@@ -59,8 +59,28 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   SECRET_PROOF: 'user',
   SECRET_TERMINAL: 'user',
   LICENSE_REQUIRED: 'user',
+  // Refusals of the account server for new work, by the plan and by the number of machines (services/account/licensed-machines.ts).
+  NEW_MACHINES_REACHED: 'user',
+  MACHINE_OVER_PLAN: 'user',
+  ACCOUNT_OVER_PLAN: 'user',
+  MACHINE_REMOVED: 'user',
+  MACHINE_ADMIN_REQUIRED: 'user',
+  CPU_CEILING_EXCEEDED: 'user',
+  REPOSITORY_LIMIT_REACHED: 'user',
+  REPO_LICENSE_ISSUANCE_LIMIT_REACHED: 'user',
+  SUBSCRIPTION_EXPIRED: 'user',
+  SUBSCRIPTION_SUSPENDED: 'user',
   FREE_LICENSE_NO_BACKUP: 'user',
   FEEDBACK_DAILY_LIMIT: 'user',
+  // Refusals of the account server that rdc says in a sentence of its own (services/account/account-client-refusals.ts, terms-answers.ts):
+  // the place, the sign-in that the organization asks for, and the Terms.
+  COUNTRY_CLOSED: 'user',
+  ORG_SESSION_MISMATCH: 'user',
+  SSO_REQUIRED: 'user',
+  SESSION_REBIND: 'user',
+  TERMS_ACCEPTANCE_REQUIRED: 'user',
+  TERMS_VERSION_NOT_PUBLISHED: 'user',
+  TEXT_VERSION_CHANGED: 'user',
   // The organization requires two-factor and this member has not set it up: they do so in the portal.
   ORG_TWO_FACTOR_REQUIRED: 'user',
   CAMPAIGN_IP_LIMIT: 'user',

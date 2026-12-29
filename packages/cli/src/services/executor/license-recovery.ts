@@ -17,7 +17,6 @@ import {
 } from '../account/free-license.js';
 import {
   issueRepoLicense,
-  type RepoBatchRecoveryFailureMode,
   refreshRepoLicenseIdentity,
   refreshRepoLicensesBatch,
 } from '../account/license.js';
@@ -37,7 +36,10 @@ import {
 } from '../renet/renet-license-contract.js';
 import { renetHold } from '../renet/renet-upload-decision.js';
 import { telemetryService } from '../telemetry/telemetry.js';
-import { resolveLicenseRecoveryGuidance } from './license-recovery-guidance.js';
+import {
+  type RecoveryFailure,
+  resolveLicenseRecoveryGuidance,
+} from './license-recovery-guidance.js';
 import {
   RESTORE_TEST_PREFIX,
   type RepoLicenseContext,
@@ -65,9 +67,7 @@ export function needsLicenseRecovery(result: ExecuteResult): boolean {
   return !result.success && result.exitCode === RENET_LICENSE_REQUIRED_EXIT_CODE;
 }
 
-type LicenseIssuanceOutcome =
-  | { kind: 'success' }
-  | { kind: 'failure'; failureMode: RepoBatchRecoveryFailureMode; serverErrorSample?: string };
+type LicenseIssuanceOutcome = { kind: 'success' } | ({ kind: 'failure' } & RecoveryFailure);
 
 export async function resolveLicenseFailure(
   result: ExecuteResult,
@@ -172,6 +172,7 @@ async function maybeIssueLicense(
         kind: 'failure',
         failureMode: 'server_rejected_all',
         serverErrorSample: err instanceof Error ? err.message : String(err),
+        serverErrorCode: (err as { code?: string } | null)?.code,
       };
     }
   }
@@ -204,6 +205,7 @@ async function maybeIssueLicense(
     kind: 'failure',
     failureMode: batchResult.recoveryFailureMode,
     serverErrorSample: batchResult.serverErrorSample,
+    serverErrorCode: batchResult.serverErrorCode,
   };
 }
 

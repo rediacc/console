@@ -59,9 +59,9 @@ import { issueRepoLicense } from '../license.js';
 import { refreshRepoLicensesBatch } from '../license-batch.js';
 import { machineRefusal } from '../licensed-machines.js';
 
-const refresh = () =>
+const refresh = (machine = 'hostinger') =>
   refreshRepoLicensesBatch(
-    'hostinger',
+    machine,
     {} as never,
     'key',
     undefined,
@@ -161,7 +161,27 @@ describe('the refusals of the machine rule', () => {
         { repositoryGuid: GUID, status: 'failed', error: 'server text', code, details: DETAILS },
       ],
     });
-    expect((await refresh()).failures).toEqual([{ repositoryGuid: GUID, error: text }]);
+    expect((await refresh()).failures).toEqual([{ repositoryGuid: GUID, error: text, code }]);
+  });
+
+  it('gives a recovery the whole sentence with its code, and cuts only the text of the server', async () => {
+    const long = `${'x'.repeat(190)} ends here, after its limit`;
+    scanMock.mockResolvedValue([{ repositoryGuid: GUID, requestedSizeGb: 1 }]);
+    const machine = 'm'.repeat(200); // so that the sentence of rdc is longer than what is kept of a text of the server
+    const sampleOf = async (code: string) => {
+      fetchMock.mockReset().mockResolvedValue({
+        results: [{ repositoryGuid: GUID, status: 'failed', error: long, code, details: DETAILS }],
+      });
+      const { serverErrorSample, serverErrorCode } = await refresh(machine);
+      return { serverErrorSample, serverErrorCode };
+    };
+    const rule = await sampleOf('MACHINE_OVER_PLAN');
+    expect(rule.serverErrorCode).toBe('MACHINE_OVER_PLAN');
+    expect(rule.serverErrorSample).toMatch(/^\[errors\.license\.machineOverPlan .*m{200}.*\]$/);
+    expect(await sampleOf('OTHER')).toEqual({
+      serverErrorSample: `${'x'.repeat(190)} ends…`,
+      serverErrorCode: 'OTHER',
+    });
   });
 
   it('control: another refusal keeps the text of the server', async () => {

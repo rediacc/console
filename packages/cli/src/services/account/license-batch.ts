@@ -29,11 +29,12 @@ import {
   renewalOrigin,
   reposWithForeignLicenseOrigin,
 } from './license-origin.js';
-import { abuseRefusalHint } from './license-refusal.js';
+import { abuseRefusalHint, isMachineRefusal } from './license-refusal.js';
 import type {
   RemoteRepoLicenseScanEntry,
   RepoBatchRecoveryFailureMode,
   RepoBatchRefreshResult,
+  RepoLicenseFailure,
 } from './license-types.js';
 import { agentMark, machineRefusal, warnOverPlan } from './licensed-machines.js';
 import { rememberMachineCode } from './machine-codes.js';
@@ -66,9 +67,9 @@ function resolveKnownRemoteRepos(
     grandGuid?: string;
     kind: 'grand' | 'fork';
   })[];
-  unknownRepoFailures: { repositoryGuid: string; error: string }[];
+  unknownRepoFailures: RepoLicenseFailure[];
 } {
-  const unknownRepoFailures: { repositoryGuid: string; error: string }[] = [];
+  const unknownRepoFailures: RepoLicenseFailure[] = [];
   const knownRemoteRepos = remoteRepos.flatMap((repo) => {
     const resolved = resolveRepoBatchKind(repo.repositoryGuid, repoByGuid);
     if (!resolved) {
@@ -93,7 +94,7 @@ async function applyBatchRefreshResults(
     code?: string;
     details?: Record<string, unknown>;
   }[],
-  failures: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
   datastoreIdByGuid: Map<string, string | undefined>
 ): Promise<{
   issued: number;
@@ -132,7 +133,7 @@ async function applySingleBatchRefreshResult(
     code?: string;
     details?: Record<string, unknown>;
   },
-  failures: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
   datastoreId: string | undefined
 ): Promise<{
   issued: number;
@@ -159,6 +160,7 @@ async function applySingleBatchRefreshResult(
   failures.push({
     repositoryGuid: result.repositoryGuid,
     error: refused ?? (hint ? `${error} ${hint}` : error),
+    ...(result.code && { code: result.code }),
   });
   return { issued: 0, refreshed: 0, unchanged: 0, failed: 1 };
 }
@@ -178,24 +180,29 @@ function resolveRepoBatchKind(
   return { kind: 'grand', grandGuid: grandGuid ?? repositoryGuid };
 }
 
+type ServerErrorSample = Pick<RepoBatchRefreshResult, 'serverErrorSample' | 'serverErrorCode'>;
+
+/** What a batch says of one refusal. A sentence of the machine rule ends with what to do, so it is never cut. */
+const sampleOf = ({ error, code }: RepoLicenseFailure): ServerErrorSample => ({
+  serverErrorSample: isMachineRefusal(code) ? error : beginningOf(error, 200),
+  ...(code && { serverErrorCode: code }),
+});
+
 function pickServerErrorSample(
-  failures: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
   serverFailuresStart: number
-): string | undefined {
-  if (failures.length === 0) return undefined;
-  const idx = serverFailuresStart < failures.length ? serverFailuresStart : 0;
-  return beginningOf(failures[idx].error, 200);
+): ServerErrorSample {
+  if (failures.length === 0) return {};
+  return sampleOf(failures[serverFailuresStart < failures.length ? serverFailuresStart : 0]);
 }
 
 function requiredRepoErrorSample(
-  failures: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
   requiredGuid: string
-): string {
+): ServerErrorSample {
   const own = failures.find((f) => f.repositoryGuid.toLowerCase() === requiredGuid.toLowerCase());
-  return (own?.error ?? `Repository ${requiredGuid} was not licensed by the account server`).slice(
-    0,
-    200
-  );
+  const error = `Repository ${requiredGuid} was not licensed by the account server`;
+  return sampleOf(own ?? { repositoryGuid: requiredGuid, error });
 }
 
 /** How a batch treats licences another account server issued. */
@@ -246,13 +253,13 @@ function reposInUse(
 
 /** The refusal a batch that sent nothing reports: the foreign-origin skip, the required repo's own when it was one. */
 function foreignSkipSample(
-  failures: { repositoryGuid: string; error: string }[],
-  foreignSkips: { repositoryGuid: string; error: string }[],
+  failures: RepoLicenseFailure[],
+  foreignSkips: RepoLicenseFailure[],
   requiredGuid: string | undefined
-): string | undefined {
-  if (foreignSkips.length === 0) return undefined;
+): ServerErrorSample {
+  if (foreignSkips.length === 0) return {};
   if (requiredGuid) return requiredRepoErrorSample(failures, requiredGuid);
-  return beginningOf(foreignSkips[0].error, 200);
+  return sampleOf(foreignSkips[0]);
 }
 
 export function refreshRepoLicensesBatch(
@@ -333,9 +340,9 @@ function skipForeignOrigin<T extends RemoteRepoLicenseScanEntry>(
   repos: T[],
   foreignOrigin: Set<string>,
   nameByGuid: Map<string, string>
-): { kept: T[]; skipped: { repositoryGuid: string; error: string }[] } {
+): { kept: T[]; skipped: RepoLicenseFailure[] } {
   const configOrigin = configAccountOrigin(machineName);
-  const skipped: { repositoryGuid: string; error: string }[] = [];
+  const skipped: RepoLicenseFailure[] = [];
   const warned = new Set<string>();
   const kept = repos.filter((repo) => {
     if (!foreignOrigin.has(repo.repositoryGuid)) return true;
@@ -373,8 +380,8 @@ function selectBatchRepos(
   adoptOrigin: boolean
 ): {
   knownRemoteRepos: ReturnType<typeof resolveKnownRemoteRepos>['knownRemoteRepos'];
-  unknownRepoFailures: { repositoryGuid: string; error: string }[];
-  foreignSkips: { repositoryGuid: string; error: string }[];
+  unknownRepoFailures: RepoLicenseFailure[];
+  foreignSkips: RepoLicenseFailure[];
   forceReissueGuids: Set<string>;
 } {
   const foreignOrigin = reposWithForeignLicenseOrigin(remoteRepos, machineName);
@@ -422,8 +429,8 @@ function selectBatchRepos(
 /** The answer of a batch that sends nothing: no tracked repo, or every tracked repo licensed by another server. */
 function emptyBatchResult(
   scanned: number,
-  unknownRepoFailures: { repositoryGuid: string; error: string }[],
-  foreignSkips: { repositoryGuid: string; error: string }[],
+  unknownRepoFailures: RepoLicenseFailure[],
+  foreignSkips: RepoLicenseFailure[],
   invalidSignatureDetected: number,
   requiredGuid: string | undefined
 ): RepoBatchRefreshResult {
@@ -440,7 +447,7 @@ function emptyBatchResult(
     invalidSignatureDetected,
     failures,
     recoveryFailureMode,
-    serverErrorSample: foreignSkipSample(failures, foreignSkips, requiredGuid),
+    ...foreignSkipSample(failures, foreignSkips, requiredGuid),
   };
 }
 
@@ -553,10 +560,7 @@ async function runRepoLicenseBatch(
     knownRemoteRepos.map((repo) => [repo.repositoryGuid, repo.datastoreId])
   );
 
-  const failures: { repositoryGuid: string; error: string }[] = [
-    ...unknownRepoFailures,
-    ...foreignSkips,
-  ];
+  const failures: RepoLicenseFailure[] = [...unknownRepoFailures, ...foreignSkips];
   const serverFailuresBefore = failures.length;
   const { issued, refreshed, unchanged, failed } = await applyBatchRefreshResults(
     machineName,
@@ -578,10 +582,9 @@ async function runRepoLicenseBatch(
   const recoveryFailureMode: RepoBatchRecoveryFailureMode = recovered
     ? null
     : 'server_rejected_all';
-  const serverErrorSample = recovered
-    ? undefined
-    : ((requiredGuid ? requiredRepoErrorSample(failures, requiredGuid) : undefined) ??
-      pickServerErrorSample(failures, serverFailuresBefore));
+  const refused = requiredGuid
+    ? requiredRepoErrorSample(failures, requiredGuid)
+    : pickServerErrorSample(failures, serverFailuresBefore);
   return {
     scanned: remoteRepos.length,
     issued,
@@ -592,7 +595,7 @@ async function runRepoLicenseBatch(
     invalidSignatureDetected: forceReissueGuids.size,
     failures,
     recoveryFailureMode,
-    serverErrorSample,
+    ...(recovered ? {} : refused),
     ...(body.overPlan ? { overPlan: body.overPlan } : {}),
   };
 }
