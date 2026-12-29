@@ -15,14 +15,23 @@ function button() {
     removeAttribute: (name: string) => void attributes.delete(name),
     click: () => void press('click'),
   }) as unknown as FilmButton;
-  const parent = Object.assign(new EventTarget(), { querySelector: () => link });
+  const onError: { run: (event: object) => void; capture: boolean }[] = [];
+  const parent = {
+    querySelector: () => link,
+    addEventListener: (_type: string, run: (event: object) => void, capture = false) =>
+      void onError.push({ run, capture }),
+  };
+  /** A load error of something inside the parent: it does not bubble, so the parent hears it while capturing only. */
+  const fail = (child: object = { tagName: 'SCRIPT', type: 'module' }) => {
+    for (const { run, capture } of onError) if (capture) run({ target: child });
+  };
   /** True when the browser would follow the link. */
   const press = (type: string, init: object = {}) =>
     link.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), init));
   // Run as the page runs it: from its own source.
   vi.stubGlobal('document', { currentScript: { parentElement: parent } });
   new Function(bootScript(filmButtonBoot))();
-  return { link, press, attributes, fail: () => parent.dispatchEvent(new Event('error')) };
+  return { link, press, attributes, fail };
 }
 
 describe('filmButtonBoot: a press before the module of the theater has run', () => {
@@ -82,6 +91,18 @@ describe('filmButtonBoot: a press before the module of the theater has run', () 
     after.fail();
     expect(page.href).toBe('');
     expect(after.press('click')).toBe(true);
+  });
+
+  it('takes no notice of anything else that fails to load beside the button', () => {
+    const { link, press, fail } = button();
+    press('click');
+    fail({ tagName: 'IMG' });
+    fail({ tagName: 'SCRIPT', type: '' });
+    expect(page.href).toBe('');
+    const open = vi.fn();
+    link.filmReady?.(open);
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(press('click')).toBe(false);
   });
 
   it('leaves a press with a modifier key to the browser', () => {

@@ -41,10 +41,11 @@ export function filmButtonBoot(parent: HTMLElement): void {
     event.preventDefault();
     link.click();
   });
-  // The module's <script> stands beside the button, and its load error does not bubble.
+  // The module's <script> stands beside the button. Its load error does not bubble, and only it counts.
   parent.addEventListener(
     'error',
-    () => {
+    (event) => {
+      if ((event.target as HTMLScriptElement).type !== 'module') return;
       failed = true;
       follow();
     },
