@@ -8678,7 +8678,7 @@
       "vulnerabilityManagement": {
         "blurb": "Correggi le vulnerabilità prima che arrivino gli attaccanti",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag fix --up",
+          "command": "rdc repo fork orders --tag fix --up",
           "description": "Controlla l'esposizione e prova la prima correzione. Crea un account gratuito.",
           "primaryCta": "Crea un account gratuito",
           "title": "Prova prima la prossima patch su una copia"
@@ -8705,7 +8705,7 @@
                 "status": "Critica",
                 "items": [
                   "OpenSSL 3.0.8 - VULN",
-                  "shop :8443, interessato",
+                  "orders :8443, interessato",
                   "files :443, interessato",
                   "website :443, interessato"
                 ],
@@ -8716,7 +8716,7 @@
                 "status": "In test",
                 "items": [
                   "OpenSSL → 3.0.15 - APPLICATO",
-                  "shop riavviato, in salute",
+                  "orders riavviato, in salute",
                   "files riavviato, in salute",
                   "247 asserzioni - 0 fallimenti"
                 ],
@@ -8746,13 +8746,13 @@
               "title": "Clona + Patch",
               "description": "Copia la produzione, applica la correzione alla copia ed esegui i tuoi test su dati e impostazioni reali.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Verifica + Deploy",
               "description": "Verifica sulla copia che la falla sia chiusa e che nient'altro si sia rotto. Poi promuovi la copia a produzione, passaggio che attende una passkey; i vecchi dati restano come copia di backup.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "title": "Trovala, correggi una copia, poi applica"
@@ -12502,13 +12502,13 @@
       },
       "recents": {
         "backups": "I backup di ieri notte sono a posto?",
-        "fork": "Copia shop per un test di aggiornamento",
+        "fork": "Copia il gestionale ordini per un test di upgrade",
         "forkNextcloud": "Copia nextcloud per un test di aggiornamento",
         "forkGitlab": "Copia gitlab per un test di aggiornamento",
         "move": "Sposta files a {targetCity}",
         "cve": "Vulnerabilità note come sfruttate su Francoforte",
-        "backupNow": "Esegui subito il backup di shop",
-        "moveShop": "Sposta shop a {targetCity}",
+        "backupNow": "Esegui subito il backup del gestionale ordini",
+        "moveShop": "Sposta il gestionale ordini a {targetCity}",
         "debugCopy": "Esegui il debug di un bug su una copia di app",
         "deleteLoadtest": "Elimina la copia di shop per il test di carico",
         "attackCopy": "Una copia di shop da attaccare",
@@ -12543,10 +12543,10 @@
         "answer": "Mostra il risultato"
       },
       "fork": {
-        "source": "shop continua a girare senza modifiche",
-        "shared": "Il fork condivide gli stessi blocchi del disco",
+        "source": "L'originale continua a girare senza modifiche",
+        "shared": "La copia condivide gli stessi blocchi del disco",
         "reflink": "Copiato in 64 ms, completamento della configurazione",
-        "diverge": "Solo le modifiche del fork occupano spazio"
+        "diverge": "Solo le modifiche della copia occupano spazio"
       },
       "backup": {
         "changed": "Vengono caricate solo le celle da 4 MiB modificate",
@@ -12571,7 +12571,7 @@
         "snapshot": "Prima una copia salvata",
         "fixed": "Produzione corretta e ricontrollata",
         "asks": "Chiede prima di questo passaggio",
-        "paused": "Negozio in pausa dietro una pagina di manutenzione",
+        "paused": "Gestionale ordini in pausa dietro una pagina di manutenzione",
         "promoted": "La correzione è live, gli ordini riaprono",
         "switched": "I visitatori ora raggiungono la versione corretta",
         "reported": "Solo segnalato, nulla è cambiato",
@@ -12583,10 +12583,10 @@
         "promotedCopy": "La versione corretta è ora live",
         "skipped": "Saltato con un motivo, nulla è cambiato",
         "saved": "Prima la copia salvata, poi la tua passkey",
-        "restarted": "shop riparte sulla versione corretta"
+        "restarted": "Riavviato sulla versione corretta"
       },
       "forkWindows": {
-        "address": "Fork live al suo indirizzo",
+        "address": "Copia live al suo indirizzo",
         "upgrade": "Aggiorna solo la copia",
         "serving": "La produzione continua a servire",
         "blocked": "Le copie non possono inviare email né addebitare"
@@ -12649,7 +12649,7 @@
       "cow_sync": "Scrivi i dati su disco",
       "cow_reflink": "Condividi i blocchi del disco",
       "step_claim": "Avvia la copia",
-      "identity_refresh": "Dai al fork un nome proprio",
+      "identity_refresh": "Dai alla copia un nome proprio",
       "luks_unmount": "Blocca il disco cifrato",
       "compose_down": "Ferma l'app",
       "docker_stop": "Ferma i container",
@@ -12664,14 +12664,14 @@
       "cutover_complete": "Passaggio completato"
     },
     "forkWindows": {
-      "alt": "Due finestre del browser: il negozio live continua a ricevere ordini al suo indirizzo, mentre il suo fork, allo stesso indirizzo con -fork-upgrade aggiunto e HTTPS subito, riceve l'aggiornamento e un ordine di prova ma non può inviare email ai clienti né addebitare carte.",
-      "shop": "negozio acme",
+      "alt": "Due finestre del browser: il sistema live continua a ricevere ordini al suo indirizzo, mentre la sua copia, allo stesso indirizzo con -fork-upgrade aggiunto e HTTPS subito, riceve l'aggiornamento e un ordine di prova ma non può inviare email ai clienti né addebitare carte.",
+      "shop": "ordini acme",
       "live": "Live",
       "orders": "Ordini di oggi",
       "copied": "Copiato in 64 ms",
       "upgraded": "Aggiornamento applicato",
       "testOrder": "Ordine di prova effettuato",
-      "unchanged": "Negozio live invariato",
+      "unchanged": "Sistema live invariato",
       "email": "Invia email di conferma",
       "charge": "Addebita carta",
       "blocked": "Bloccato: le copie di test non possono inviare email ai clienti né accettare pagamenti",
@@ -12690,9 +12690,9 @@
         "severity": "Vulnerabilità nota come sfruttata · critica",
         "title": "Riepilogo",
         "exposed": "Era esposto: RDC-2026-0001 (noto come sfruttato, critico)",
-        "fixed": "Corretto: shop esegue la versione corretta (v2.4.1)",
+        "fixed": "Corretto: il gestionale ordini esegue la v2.4.1",
         "recheck": "Ricontrollo: non esposto",
-        "promoted": "Corretto: la copia con v2.4.1 ora serve come shop",
+        "promoted": "Corretto: la copia con v2.4.1 ora è live",
         "unchanged": "Modificato: nulla, come richiesto",
         "lostOrders": "Ordini dopo le 14:02: solo nella vecchia copia conservata"
       }
@@ -12802,10 +12802,10 @@
         "moveShop": "Sposta in un'altra regione",
         "cve": "Correggi una CVE sfruttata",
         "results": {
-          "fork": "Upgrade testato sulla copia. shop non è stato toccato.",
+          "fork": "Upgrade testato sulla copia. Il gestionale ordini non è stato toccato.",
           "backupNow": "Caricate solo le parti modificate, cifrate. Lo storage vede solo dati cifrati.",
-          "moveShop": "shop gira a {targetCity} dopo una passkey e 20,5 s di inattività.",
-          "cve": "Fix testato su una copia, poi shop corretto dopo una passkey."
+          "moveShop": "Gestionale ordini attivo a {targetCity}: una passkey, 20,5 s di inattività.",
+          "cve": "Fix testato su una copia, poi il gestionale ordini corretto con una passkey."
         }
       }
     },

@@ -6153,13 +6153,13 @@
               "title": "Kópia + záplata",
               "description": "Skopírujte produkciu, aplikujte opravu na kópiu a spustite testy so skutočnými údajmi a nastaveniami.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Overenie + nasadenie",
               "description": "Na kópii skontrolujte, že diera je zaplátaná a nič iné sa nepokazilo. Potom povýšte kópiu na produkciu, čo čaká na prístupový kľúč (passkey); staré údaje zostanú ako záložná kópia.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6169,7 +6169,7 @@
                 "status": "Kritické",
                 "items": [
                   "OpenSSL 3.0.8, VULN",
-                  "shop :8443, zasiahnuté",
+                  "orders :8443, zasiahnuté",
                   "files :443, zasiahnuté",
                   "website :443, zasiahnuté"
                 ],
@@ -6180,7 +6180,7 @@
                 "status": "Testuje sa",
                 "items": [
                   "OpenSSL → 3.0.15, APLIKOVANÉ",
-                  "reštart shop, v poriadku",
+                  "reštart orders, v poriadku",
                   "reštart files, v poriadku",
                   "247 overení, 0 zlyhaní"
                 ],
@@ -6238,7 +6238,7 @@
           "title": "Ďalšiu záplatu vyskúšajte najprv na kópii",
           "description": "Zistite ohrozenie a otestujte prvú opravu. Vytvorte si bezplatný účet.",
           "primaryCta": "Vytvoriť bezplatný účet",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12472,10 +12472,10 @@
       },
       "recents": {
         "backups": "Sú zálohy z minulej noci v poriadku?",
-        "fork": "Skopírovať shop na test aktualizácie",
+        "fork": "Skopírovať objednávkový systém na test aktualizácie",
         "move": "Presunúť files do lokality {targetCity}",
         "cve": "Známe zneužívané zraniteľnosti vo Frankfurte",
-        "backupNow": "Zálohovať shop teraz",
+        "backupNow": "Zálohovať objednávkový systém teraz",
         "debugCopy": "Odladiť chybu na kópii aplikácie",
         "deleteLoadtest": "Odstrániť záťažovú testovaciu kópiu shop",
         "attackCopy": "Kópia shop, na ktorú sa dá útočiť",
@@ -12500,7 +12500,7 @@
         "financialServices": "Spustiť štvrťročný test obnovy na payments",
         "forkGitlab": "Skopírovať gitlab na test aktualizácie",
         "forkNextcloud": "Skopírovať nextcloud na test aktualizácie",
-        "moveShop": "Presunúť shop do lokality {targetCity}",
+        "moveShop": "Presunúť objednávkový systém do lokality {targetCity}",
         "patientsDrill": "Obnoviť patients vedľa ostrého systému"
       }
     },
@@ -12513,10 +12513,10 @@
         "answer": "Ukáže výsledok"
       },
       "fork": {
-        "source": "shop beží ďalej bez zásahu",
-        "shared": "Fork zdieľa tie isté bloky disku",
+        "source": "Originál beží ďalej bez zásahu",
+        "shared": "Kópia zdieľa tie isté bloky disku",
         "reflink": "Skopírované za 64 ms, dokončuje sa",
-        "diverge": "Miesto zaberajú len zmeny vo forku"
+        "diverge": "Miesto zaberajú len zmeny v kópii"
       },
       "backup": {
         "changed": "Nahrajú sa len zmenené 4 MiB bunky",
@@ -12541,7 +12541,7 @@
         "snapshot": "Najprv uložená kópia",
         "fixed": "Produkcia opravená a znova skontrolovaná",
         "asks": "Pred týmto krokom sa opýta",
-        "paused": "Shop je pozastavený za stránkou údržby",
+        "paused": "Príjem objednávok pozastavený za stránkou údržby",
         "promoted": "Oprava je v ostrej prevádzke, objednávky opäť idú",
         "switched": "Návštevníci už vidia opravenú verziu",
         "reported": "Len nahlásené, nič sa nezmenilo",
@@ -12553,10 +12553,10 @@
         "promotedCopy": "Opravená verzia už beží naostro",
         "skipped": "Preskočené s dôvodom, nič sa nezmenilo",
         "saved": "Najprv uložená kópia, potom váš kľúč",
-        "restarted": "shop sa reštartuje na opravenej verzii"
+        "restarted": "Reštart na opravenej verzii"
       },
       "forkWindows": {
-        "address": "Fork beží na vlastnej adrese",
+        "address": "Kópia beží na vlastnej adrese",
         "upgrade": "Aktualizujte len kópiu",
         "serving": "Produkcia ďalej beží",
         "blocked": "Kópie neposielajú e-maily ani neúčtujú"
@@ -12619,7 +12619,7 @@
       "cow_sync": "Zapísať údaje na disk",
       "cow_reflink": "Zdieľať bloky disku",
       "step_claim": "Spustiť kópiu",
-      "identity_refresh": "Dať forku vlastný názov",
+      "identity_refresh": "Dať kópii vlastný názov",
       "luks_unmount": "Zamknúť šifrovaný disk",
       "compose_down": "Zastaviť aplikáciu",
       "docker_stop": "Zastaviť kontajnery",
@@ -12634,14 +12634,14 @@
       "cutover_complete": "Prepnutie hotové"
     },
     "forkWindows": {
-      "alt": "Dve okná prehliadača: ostrý shop ďalej prijíma objednávky na svojej adrese, zatiaľ čo jeho fork na tej istej adrese s pridaným -fork-upgrade a hneď s HTTPS dostane aktualizáciu a skúšobnú objednávku, ale nemôže posielať e-maily zákazníkom ani strhávať platby z kariet.",
-      "shop": "obchod acme",
+      "alt": "Dve okná prehliadača: ostrý systém ďalej prijíma objednávky na svojej adrese, zatiaľ čo jeho kópia na tej istej adrese s pridaným -fork-upgrade a hneď s HTTPS dostane aktualizáciu a skúšobnú objednávku, ale nemôže posielať e-maily zákazníkom ani strhávať platby z kariet.",
+      "shop": "objednávky acme",
       "live": "Naostro",
       "orders": "Dnešné objednávky",
       "copied": "Skopírované za 64 ms",
       "upgraded": "Aktualizácia nasadená",
       "testOrder": "Skúšobná objednávka zadaná",
-      "unchanged": "Ostrý shop bez zmeny",
+      "unchanged": "Ostrý systém bez zmeny",
       "email": "Poslať potvrdzovací e-mail",
       "charge": "Strhnúť z karty",
       "blocked": "Blokované: testovacie kópie neposielajú e-maily zákazníkom ani neprijímajú platby",
@@ -12660,9 +12660,9 @@
         "severity": "Známa zneužívaná zraniteľnosť · kritická",
         "title": "Súhrn",
         "exposed": "Bolo ohrozené: RDC-2026-0001 (známa zneužívaná, kritická)",
-        "fixed": "Opravené: shop beží na opravenej verzii (v2.4.1)",
+        "fixed": "Opravené: objednávkový systém beží na v2.4.1",
         "recheck": "Opätovná kontrola: bez ohrozenia",
-        "promoted": "Opravené: kópia s v2.4.1 teraz slúži ako shop",
+        "promoted": "Opravené: kópia s v2.4.1 je teraz ostrá",
         "unchanged": "Zmenené: nič, podľa zadania",
         "lostOrders": "Objednávky po 14:02: len v ponechanej starej kópii"
       }
@@ -13130,10 +13130,10 @@
         "moveShop": "Presunúť do iného regiónu",
         "cve": "Zaplátať zneužívanú CVE",
         "results": {
-          "fork": "Aktualizácia otestovaná na kópii. shop zostal nedotknutý.",
+          "fork": "Aktualizácia otestovaná na kópii. Objednávkový systém zostal nedotknutý.",
           "backupNow": "Nahrali sa len zmenené časti, zašifrované. Úložisko záloh vidí iba zašifrované údaje.",
-          "moveShop": "shop beží v lokalite {targetCity} po jednom schválení prístupovým kľúčom a 20,5 s výpadku.",
-          "cve": "Oprava otestovaná na kópii, potom shop opravený po jednom schválení prístupovým kľúčom."
+          "moveShop": "Objednávkový systém je v {targetCity}: jeden prístupový kľúč, 20,5 s výpadok.",
+          "cve": "Oprava otestovaná na kópii, systém opravený jedným prístupovým kľúčom."
         }
       }
     },

@@ -17,6 +17,7 @@ import {
   restTab,
   type TabState,
   tabPlanOf,
+  viewOfTab,
 } from '../tab-sequence';
 
 // The first frame at rest (pages review 2026-12-14: an empty bar under the worry read as a blank panel).
@@ -39,6 +40,23 @@ describe('a picture chat at rest', () => {
     expect(delayOfTab(rest, plan)).toBe(delayOfTab(initialTab(), plan));
     const sent: TabState = nextTab(rest, plan);
     expect(sent).toEqual({ phase: 'sent', n: plan.question.length, pos: 0, beat: 0 });
+  });
+
+  it('opens the first play on the question already asked, beside the worry, and then plays on as ever', () => {
+    const plan = tabPlanOf(backup.messages, track, [], true);
+    const opening = restTab(plan, true);
+    expect(viewOfTab(opening, plan)).toMatchObject({
+      messages: [backup.messages[0]],
+      value: '',
+      running: false,
+    });
+    // The worry's cloud shows while the question is not sent yet.
+    expect(opening.phase).toBe('typing');
+    expect(delayOfTab(opening, plan)).toBe(delayOfTab(restTab(plan), plan));
+    expect(nextTab(opening, plan)).toEqual(nextTab(restTab(plan), plan));
+    // Any later play, and the server's frame of a chat without an intent, stay as they were.
+    expect(viewOfTab(restTab(plan), plan)).toMatchObject({ messages: [], value: plan.question });
+    expect(restTab(tabPlanOf(backup.messages, track, [], false), true)).toEqual(initialTab());
   });
 
   it('types from nothing without an intent', () => {

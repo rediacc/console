@@ -6154,13 +6154,13 @@
               "title": "Kopija in popravek",
               "description": "Kopirajte produkcijo, popravek uveljavite na kopiji in zaženite svoje preizkuse na resničnih podatkih in nastavitvah.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Preverjanje in uvedba",
               "description": "Na kopiji preverite, ali je luknja zaprta in ali se ni pokvarilo nič drugega. Nato kopijo prenesite v produkcijo; ta korak čaka na ključ za dostop, stari podatki pa ostanejo kot varnostna kopija.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6170,7 +6170,7 @@
                 "status": "Kritično",
                 "items": [
                   "OpenSSL 3.0.8, RANLJIV",
-                  "shop :8443, prizadet",
+                  "orders :8443, prizadet",
                   "files :443, prizadet",
                   "website :443, prizadet"
                 ],
@@ -6181,7 +6181,7 @@
                 "status": "Preizkušanje",
                 "items": [
                   "OpenSSL → 3.0.15, NAMEŠČENO",
-                  "ponovni zagon shop, zdravo",
+                  "ponovni zagon orders, zdravo",
                   "ponovni zagon files, zdravo",
                   "247 preverjanj, 0 napak"
                 ],
@@ -6239,7 +6239,7 @@
           "title": "Naslednji popravek najprej preizkusite na kopiji",
           "description": "Preverite izpostavljenost in preizkusite prvi popravek. Ustvarite brezplačen uporabniški račun.",
           "primaryCta": "Ustvari brezplačen račun",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12477,10 +12477,10 @@
       },
       "recents": {
         "backups": "So sinočnje varnostne kopije v redu?",
-        "fork": "Kopija shop za preizkus nadgradnje",
+        "fork": "Kopija sistema naročil za preizkus nadgradnje",
         "move": "Preseli files v mesto {targetCity}",
         "cve": "Znane izkoriščane ranljivosti na stroju Frankfurt",
-        "backupNow": "Varnostno kopiraj shop zdaj",
+        "backupNow": "Varnostno kopiraj sistem naročil zdaj",
         "debugCopy": "Razhrošči napako na kopiji app",
         "deleteLoadtest": "Izbriši kopijo shop za obremenitveni test",
         "attackCopy": "Kopija shop za napad",
@@ -12505,7 +12505,7 @@
         "financialServices": "Četrtletni preizkus obnovitve za plačila",
         "forkGitlab": "Kopija gitlab za preizkus nadgradnje",
         "forkNextcloud": "Kopija nextcloud za preizkus nadgradnje",
-        "moveShop": "Preseli shop v mesto {targetCity}",
+        "moveShop": "Preseli sistem naročil v mesto {targetCity}",
         "patientsDrill": "Obnovi patients ob delujočem sistemu"
       }
     },
@@ -12518,10 +12518,10 @@
         "answer": "Pokaže rezultat"
       },
       "fork": {
-        "source": "shop teče naprej, nedotaknjen",
-        "shared": "Fork si deli iste diskovne bloke",
+        "source": "Izvirnik teče naprej, nedotaknjen",
+        "shared": "Kopija si deli iste diskovne bloke",
         "reflink": "Kopirano v 64 ms, sledi dokončanje",
-        "diverge": "Prostor zasedejo le spremembe v forku"
+        "diverge": "Prostor zasedejo le spremembe v kopiji"
       },
       "backup": {
         "changed": "Naložijo se le spremenjene celice 4 MiB",
@@ -12546,7 +12546,7 @@
         "snapshot": "Najprej shranjena kopija",
         "fixed": "Produkcija popravljena in znova preverjena",
         "asks": "Vpraša pred tem korakom",
-        "paused": "Trgovina za vzdrževalno stranjo",
+        "paused": "Sprejem naročil ustavljen za vzdrževalno stranjo",
         "promoted": "Popravek je v produkciji, naročila spet tečejo",
         "switched": "Obiskovalci zdaj dobijo popravljeno različico",
         "reported": "Samo poročilo, nič spremenjeno",
@@ -12558,10 +12558,10 @@
         "promotedCopy": "Popravljena različica je zdaj v produkciji",
         "skipped": "Preskočeno z razlogom, nič spremenjeno",
         "saved": "Najprej shranjena kopija, nato vaš ključ za dostop",
-        "restarted": "shop se znova zažene s popravkom"
+        "restarted": "Znova zagnan s popravljeno različico"
       },
       "forkWindows": {
-        "address": "Fork deluje na svojem naslovu",
+        "address": "Kopija deluje na svojem naslovu",
         "upgrade": "Nadgradi le kopijo",
         "serving": "Produkcija deluje naprej",
         "blocked": "Kopije ne morejo pošiljati e-pošte ali bremeniti kartic"
@@ -12624,7 +12624,7 @@
       "cow_sync": "Zapiši podatke na disk",
       "cow_reflink": "Deli diskovne bloke",
       "step_claim": "Zaženi kopijo",
-      "identity_refresh": "Daj forku svoje ime",
+      "identity_refresh": "Daj kopiji svoje ime",
       "luks_unmount": "Zakleni šifrirani disk",
       "compose_down": "Ustavi aplikacijo",
       "docker_stop": "Ustavi vsebnike",
@@ -12639,14 +12639,14 @@
       "cutover_complete": "Preklop končan"
     },
     "forkWindows": {
-      "alt": "Dve okni brskalnika: delujoča trgovina na svojem naslovu še naprej sprejema naročila, njen fork na istem naslovu z dodanim -fork-upgrade in takojšnjim HTTPS pa dobi nadgradnjo in preizkusno naročilo, vendar ne sme pošiljati e-pošte strankam ali bremeniti kartic.",
-      "shop": "trgovina acme",
+      "alt": "Dve okni brskalnika: delujoči sistem na svojem naslovu še naprej sprejema naročila, njegova kopija na istem naslovu z dodanim -fork-upgrade in takojšnjim HTTPS pa dobi nadgradnjo in preizkusno naročilo, vendar ne sme pošiljati e-pošte strankam ali bremeniti kartic.",
+      "shop": "naročila acme",
       "live": "V živo",
       "orders": "Današnja naročila",
       "copied": "Kopirano v 64 ms",
       "upgraded": "Nadgradnja uveljavljena",
       "testOrder": "Preizkusno naročilo oddano",
-      "unchanged": "Delujoča trgovina nespremenjena",
+      "unchanged": "Delujoči sistem nespremenjen",
       "email": "Pošlji potrditveno e-pošto",
       "charge": "Bremeni kartico",
       "blocked": "Blokirano: preizkusne kopije ne morejo pošiljati e-pošte strankam ali sprejemati plačil",
@@ -12665,9 +12665,9 @@
         "severity": "Znana izkoriščana ranljivost · kritična",
         "title": "Povzetek",
         "exposed": "Bila je izpostavljena: RDC-2026-0001 (znano izkoriščana, kritična)",
-        "fixed": "Popravljeno: shop teče s popravljeno različico (v2.4.1)",
+        "fixed": "Popravljeno: sistem naročil teče z v2.4.1",
         "recheck": "Ponovno preverjanje: ni izpostavljena",
-        "promoted": "Popravljeno: kopija z v2.4.1 zdaj deluje kot shop",
+        "promoted": "Popravljeno: kopija z v2.4.1 je zdaj v živo",
         "unchanged": "Spremenjeno: nič, kot zahtevano",
         "lostOrders": "Naročila po 14:02: le v ohranjeni stari kopiji"
       }
@@ -13135,10 +13135,10 @@
         "moveShop": "Selitev v drugo regijo",
         "cve": "Popravite izkoriščan CVE",
         "results": {
-          "fork": "Nadgradnja preizkušena na kopiji. shop je ostal nedotaknjen.",
+          "fork": "Nadgradnja preizkušena na kopiji. Sistem naročil je ostal nedotaknjen.",
           "backupNow": "Naloženi le spremenjeni deli, šifrirani. Shramba vidi samo šifrirane podatke.",
-          "moveShop": "shop teče v mestu {targetCity} po eni potrditvi s ključem za dostop in 20,5 s nedelovanja.",
-          "cve": "Popravek preizkušen na kopiji, nato shop popravljen po eni potrditvi s ključem za dostop."
+          "moveShop": "Sistem naročil je v mestu {targetCity}: en ključ za dostop, 20,5 s izpada.",
+          "cve": "Popravek preizkušen na kopiji, sistem popravljen z enim ključem za dostop."
         }
       }
     },

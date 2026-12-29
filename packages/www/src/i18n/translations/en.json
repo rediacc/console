@@ -6146,13 +6146,13 @@
               "title": "Copy + Patch",
               "description": "Copy production, apply the fix to the copy and run your tests against real data and settings.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Verify + Deploy",
               "description": "Check on the copy that the hole is closed and nothing else broke. Then promote the copy to production, which waits for a passkey; the old data stays as a backup copy.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6162,7 +6162,7 @@
                 "status": "Critical",
                 "items": [
                   "OpenSSL 3.0.8, VULN",
-                  "shop :8443, affected",
+                  "orders :8443, affected",
                   "files :443, affected",
                   "website :443, affected"
                 ],
@@ -6173,7 +6173,7 @@
                 "status": "Testing",
                 "items": [
                   "OpenSSL → 3.0.15, APPLIED",
-                  "shop restart, healthy",
+                  "orders restart, healthy",
                   "files restart, healthy",
                   "247 assertions, 0 failures"
                 ],
@@ -6231,7 +6231,7 @@
           "title": "Try the next patch on a copy first",
           "description": "Check exposure and test the first fix. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12465,10 +12465,10 @@
       },
       "recents": {
         "backups": "Are last night's backups OK?",
-        "fork": "Copy shop for an upgrade test",
+        "fork": "Copy orders for an upgrade test",
         "move": "Move files to {targetCity}",
         "cve": "Known exploited vulnerabilities on Frankfurt",
-        "backupNow": "Back up shop now",
+        "backupNow": "Back up orders now",
         "debugCopy": "Debug a bug on a copy of app",
         "deleteLoadtest": "Delete the shop load-test copy",
         "attackCopy": "A copy of shop to attack",
@@ -12493,7 +12493,7 @@
         "financialServices": "Run the quarterly recovery test on payments",
         "forkGitlab": "Copy gitlab for an upgrade test",
         "forkNextcloud": "Copy nextcloud for an upgrade test",
-        "moveShop": "Move shop to {targetCity}",
+        "moveShop": "Move orders to {targetCity}",
         "patientsDrill": "Restore patients beside the live system"
       }
     },
@@ -12506,10 +12506,10 @@
         "answer": "Shows the result"
       },
       "fork": {
-        "source": "shop keeps running untouched",
-        "shared": "Fork shares the same disk blocks",
+        "source": "The original keeps running untouched",
+        "shared": "Copy shares the same disk blocks",
         "reflink": "Copied in 64 ms, finishing setup",
-        "diverge": "Only fork changes take space"
+        "diverge": "Only the copy's changes take space"
       },
       "backup": {
         "changed": "Only changed 4 MiB cells upload",
@@ -12534,7 +12534,7 @@
         "snapshot": "A saved copy comes first",
         "fixed": "Production fixed and checked again",
         "asks": "Asks before this step",
-        "paused": "Shop paused behind a maintenance page",
+        "paused": "Orders paused behind a maintenance page",
         "promoted": "The fix is live, orders reopen",
         "switched": "Visitors now reach the fixed version",
         "reported": "Only reported, nothing changed",
@@ -12546,10 +12546,10 @@
         "promotedCopy": "The fixed version is now live",
         "skipped": "Skipped with a reason, nothing changed",
         "saved": "Saved copy first, then your passkey",
-        "restarted": "shop restarts on the fixed version"
+        "restarted": "Restarted on the fixed version"
       },
       "forkWindows": {
-        "address": "Fork live at its own address",
+        "address": "Copy live at its own address",
         "upgrade": "Upgrade only the copy",
         "serving": "Production keeps serving",
         "blocked": "Copies can't email or charge"
@@ -12612,7 +12612,7 @@
       "cow_sync": "Flush data to disk",
       "cow_reflink": "Share disk blocks",
       "step_claim": "Start the copy",
-      "identity_refresh": "Give fork its own name",
+      "identity_refresh": "Give the copy its own name",
       "luks_unmount": "Lock encrypted disk",
       "compose_down": "Stop the app",
       "docker_stop": "Stop containers",
@@ -12627,14 +12627,14 @@
       "cutover_complete": "Switch-over done"
     },
     "forkWindows": {
-      "alt": "Two browser windows: the live shop keeps taking orders at its address while its fork, at the same address with -fork-upgrade added and HTTPS at once, gets the upgrade and a test order but is blocked from emailing customers or charging cards.",
-      "shop": "acme shop",
+      "alt": "Two browser windows: the live system keeps taking orders at its address while its copy, at the same address with -fork-upgrade added and HTTPS at once, gets the upgrade and a test order but is blocked from emailing customers or charging cards.",
+      "shop": "acme orders",
       "live": "Live",
       "orders": "Orders today",
       "copied": "Copied in 64 ms",
       "upgraded": "Upgrade applied",
       "testOrder": "Test order placed",
-      "unchanged": "Live shop unchanged",
+      "unchanged": "Live system unchanged",
       "email": "Send confirmation email",
       "charge": "Charge card",
       "blocked": "Blocked: test copies can't email customers or take payments",
@@ -12653,9 +12653,9 @@
         "severity": "Known exploited vulnerability · critical",
         "title": "Summary",
         "exposed": "Was exposed: RDC-2026-0001 (known exploited, critical)",
-        "fixed": "Fixed: shop runs the fixed version (v2.4.1)",
+        "fixed": "Fixed: the orders system runs v2.4.1",
         "recheck": "Re-check: not exposed",
-        "promoted": "Fixed: the copy with v2.4.1 now serves as shop",
+        "promoted": "Fixed: the copy with v2.4.1 is now live",
         "unchanged": "Changed: nothing, as asked",
         "lostOrders": "Orders after 14:02: only in the kept old copy"
       }
@@ -13123,10 +13123,10 @@
         "moveShop": "Move to another region",
         "cve": "Patch an exploited CVE",
         "results": {
-          "fork": "Upgrade tested on the copy. shop was not touched.",
+          "fork": "Upgrade tested on the copy. The orders system was not touched.",
           "backupNow": "Only changed parts uploaded, encrypted. The store sees only encrypted data.",
-          "moveShop": "shop runs in {targetCity} after one passkey and 20.5 s of downtime.",
-          "cve": "Fix tested on a copy, then shop fixed after one passkey."
+          "moveShop": "The orders system runs in {targetCity} after one passkey and 20.5 s of downtime.",
+          "cve": "Fix tested on a copy, then applied after one passkey."
         }
       }
     },

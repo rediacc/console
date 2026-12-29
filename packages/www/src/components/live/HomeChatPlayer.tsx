@@ -170,6 +170,7 @@ export default function HomeChatPlayer({
     onScreen,
     prefix: total > 1 ? fill(chatCount, { current: at.index + 1, total }) : '',
     entry: at.entry,
+    opening: at.key === FIRST_AT.key,
     onEnd,
     onEdge,
     onFill: setValues,

@@ -127,8 +127,8 @@ describe('runDataOf', () => {
 
   it('keeps the names the hand-written table gave before', () => {
     expect(runDataOf(chat('fork-a-repo'), [])).toEqual({
-      parent: 'shop',
-      fork: 'shop:upgrade',
+      parent: 'orders',
+      fork: 'orders:upgrade',
     });
     // The move first checks its target: the picture names the move's run (picture-run.ts).
     const move = chat('move-a-repo');

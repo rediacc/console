@@ -6148,13 +6148,13 @@
               "title": "Kopiera + patcha",
               "description": "Kopiera produktionen, tillämpa rättningen på kopian och kör dina tester mot riktiga data och inställningar.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Verifiera + driftsätt",
               "description": "Kontrollera på kopian att hålet är tätat och att inget annat har gått sönder. Gör sedan kopian till ny produktion, ett steg som väntar på en passkey; gamla data finns kvar som en säkerhetskopia.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6164,7 +6164,7 @@
                 "status": "Kritiskt",
                 "items": [
                   "OpenSSL 3.0.8, SÅRBAR",
-                  "shop :8443, påverkad",
+                  "orders :8443, påverkad",
                   "files :443, påverkad",
                   "website :443, påverkad"
                 ],
@@ -6175,7 +6175,7 @@
                 "status": "Testas",
                 "items": [
                   "OpenSSL → 3.0.15, TILLÄMPAD",
-                  "shop omstartad, frisk",
+                  "orders omstartad, frisk",
                   "files omstartad, frisk",
                   "247 kontroller, 0 fel"
                 ],
@@ -6233,7 +6233,7 @@
           "title": "Prova nästa patch på en kopia först",
           "description": "Kontrollera exponeringen och testa den första rättningen. Skapa ett gratiskonto.",
           "primaryCta": "Skapa gratiskonto",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12467,10 +12467,10 @@
       },
       "recents": {
         "backups": "Gick nattens säkerhetskopior bra?",
-        "fork": "Kopiera shop för ett uppgraderingstest",
+        "fork": "Kopiera ordersystemet för ett uppgraderingstest",
         "move": "Flytta files till {targetCity}",
         "cve": "Kända utnyttjade sårbarheter i Frankfurt",
-        "backupNow": "Säkerhetskopiera shop nu",
+        "backupNow": "Säkerhetskopiera ordersystemet nu",
         "debugCopy": "Felsök en bugg på en kopia av app",
         "deleteLoadtest": "Ta bort lasttestkopian av shop",
         "attackCopy": "En kopia av shop att angripa",
@@ -12495,7 +12495,7 @@
         "financialServices": "Kör kvartalets återställningstest på payments",
         "forkGitlab": "Kopiera gitlab för ett uppgraderingstest",
         "forkNextcloud": "Kopiera nextcloud för ett uppgraderingstest",
-        "moveShop": "Flytta shop till {targetCity}",
+        "moveShop": "Flytta ordersystemet till {targetCity}",
         "patientsDrill": "Återställ patients bredvid det skarpa systemet"
       }
     },
@@ -12508,10 +12508,10 @@
         "answer": "Visar resultatet"
       },
       "fork": {
-        "source": "shop fortsätter att köras orörd",
-        "shared": "Forken delar samma diskblock",
+        "source": "Originalet fortsätter att köras orört",
+        "shared": "Kopian delar samma diskblock",
         "reflink": "Kopierad på 64 ms, slutför uppsättningen",
-        "diverge": "Bara forkens ändringar tar plats"
+        "diverge": "Bara kopians ändringar tar plats"
       },
       "backup": {
         "changed": "Bara ändrade 4 MiB-celler laddas upp",
@@ -12536,7 +12536,7 @@
         "snapshot": "En sparad kopia görs först",
         "fixed": "Produktionen rättad och kontrollerad igen",
         "asks": "Frågar före det här steget",
-        "paused": "Shop pausad bakom en underhållssida",
+        "paused": "Orderintaget pausat bakom en underhållssida",
         "promoted": "Rättningen är skarp, beställningar öppnas igen",
         "switched": "Besökare når nu den rättade versionen",
         "reported": "Bara rapporterat, inget ändrat",
@@ -12548,10 +12548,10 @@
         "promotedCopy": "Den rättade versionen är nu skarp",
         "skipped": "Överhoppat med skäl, inget ändrat",
         "saved": "Först sparad kopia, sedan din passkey",
-        "restarted": "shop startar om på rättad version"
+        "restarted": "Omstartad på rättad version"
       },
       "forkWindows": {
-        "address": "Forken är igång på egen adress",
+        "address": "Kopian är igång på egen adress",
         "upgrade": "Uppgradera bara kopian",
         "serving": "Produktionen fortsätter vara i drift",
         "blocked": "Kopior kan inte mejla eller debitera"
@@ -12614,7 +12614,7 @@
       "cow_sync": "Skriv data till disk",
       "cow_reflink": "Dela diskblock",
       "step_claim": "Starta kopian",
-      "identity_refresh": "Ge forken ett eget namn",
+      "identity_refresh": "Ge kopian ett eget namn",
       "luks_unmount": "Lås den krypterade disken",
       "compose_down": "Stoppa appen",
       "docker_stop": "Stoppa containrar",
@@ -12629,14 +12629,14 @@
       "cutover_complete": "Omkoppling klar"
     },
     "forkWindows": {
-      "alt": "Två webbläsarfönster: den skarpa butiken fortsätter att ta emot beställningar på sin adress, medan dess fork, på samma adress med tillägget -fork-upgrade och HTTPS direkt, får uppgraderingen och en testbeställning men hindras från att mejla kunder och debitera kort.",
-      "shop": "acme-butik",
+      "alt": "Två webbläsarfönster: det skarpa systemet fortsätter att ta emot beställningar på sin adress, medan dess kopia, på samma adress med tillägget -fork-upgrade och HTTPS direkt, får uppgraderingen och en testbeställning men hindras från att mejla kunder och debitera kort.",
+      "shop": "acme-order",
       "live": "Skarp",
       "orders": "Beställningar i dag",
       "copied": "Kopierad på 64 ms",
       "upgraded": "Uppgradering tillämpad",
       "testOrder": "Testbeställning lagd",
-      "unchanged": "Skarpa butiken oförändrad",
+      "unchanged": "Skarpa systemet oförändrat",
       "email": "Skicka bekräftelsemejl",
       "charge": "Debitera kortet",
       "blocked": "Blockerat: testkopior kan inte mejla kunder eller ta betalt",
@@ -12655,9 +12655,9 @@
         "severity": "Känd utnyttjad sårbarhet · kritisk",
         "title": "Sammanfattning",
         "exposed": "Var exponerad: RDC-2026-0001 (känd utnyttjad, kritisk)",
-        "fixed": "Rättat: shop kör den rättade versionen (v2.4.1)",
+        "fixed": "Rättat: ordersystemet kör v2.4.1",
         "recheck": "Ny kontroll: inte exponerad",
-        "promoted": "Rättat: kopian med v2.4.1 körs nu som shop",
+        "promoted": "Rättat: kopian med v2.4.1 är nu i drift",
         "unchanged": "Ändrat: ingenting, som du bad om",
         "lostOrders": "Beställningar efter 14:02: bara i den sparade gamla kopian"
       }
@@ -13125,10 +13125,10 @@
         "moveShop": "Flytta till en annan region",
         "cve": "Patcha en utnyttjad CVE",
         "results": {
-          "fork": "Uppgraderingen testades på kopian. shop rördes inte.",
+          "fork": "Uppgraderingen testades på kopian. Ordersystemet rördes inte.",
           "backupNow": "Bara ändrade delar laddades upp, krypterade. Lagret ser bara krypterade data.",
-          "moveShop": "shop körs i {targetCity} efter ett tryck med passkey och 20,5 s driftstopp.",
-          "cve": "Rättningen testades på en kopia, sedan rättades shop efter ett tryck med passkey."
+          "moveShop": "Ordersystemet körs i {targetCity} efter en passkey och 20,5 s driftstopp.",
+          "cve": "Rättning testad på en kopia, sedan rättades ordersystemet efter en passkey."
         }
       }
     },

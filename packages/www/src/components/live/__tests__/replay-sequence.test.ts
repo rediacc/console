@@ -118,7 +118,7 @@ describe('step captions', () => {
     const captions = captionsOf((_key, fallback) => fallback ?? '', 'fork');
     expect(progressOf(captions, 1)).toEqual({
       count: 'Step 2 of 4',
-      text: 'Fork shares the same disk blocks',
+      text: 'Copy shares the same disk blocks',
     });
     expect(progressOf(captions, 99).count).toBe('Step 4 of 4');
     expect(captions.intro).toBe('Ask in plain words');

@@ -6142,13 +6142,13 @@
               "title": "Kopiér + patch",
               "description": "Kopiér produktionen, læg rettelsen på kopien, og kør dine test mod rigtige data og indstillinger.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Tjek + udrul",
               "description": "Tjek på kopien, at hullet er lukket, og at intet andet er gået i stykker. Gør derefter kopien til produktion, hvilket venter på en adgangsnøgle; de gamle data bliver som en sikkerhedskopi.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6158,7 +6158,7 @@
                 "status": "Kritisk",
                 "items": [
                   "OpenSSL 3.0.8, SÅRBAR",
-                  "shop :8443, berørt",
+                  "orders :8443, berørt",
                   "files :443, berørt",
                   "website :443, berørt"
                 ],
@@ -6169,7 +6169,7 @@
                 "status": "Tester",
                 "items": [
                   "OpenSSL → 3.0.15, INSTALLERET",
-                  "shop genstartet, OK",
+                  "orders genstartet, OK",
                   "files genstartet, OK",
                   "247 assertions, 0 fejl"
                 ],
@@ -6227,7 +6227,7 @@
           "title": "Prøv den næste patch på en kopi først",
           "description": "Tjek eksponeringen, og test den første rettelse. Opret en gratis konto.",
           "primaryCta": "Opret gratis konto",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12461,10 +12461,10 @@
       },
       "recents": {
         "backups": "Er nattens sikkerhedskopier OK?",
-        "fork": "Kopiér shop til en opgraderingstest",
+        "fork": "Kopiér ordresystemet til en opgraderingstest",
         "move": "Flyt files til {targetCity}",
         "cve": "Kendte udnyttede sårbarheder på Frankfurt",
-        "backupNow": "Sikkerhedskopiér shop nu",
+        "backupNow": "Sikkerhedskopiér ordresystemet nu",
         "debugCopy": "Find en fejl på en kopi af app",
         "deleteLoadtest": "Slet belastningstestkopien af shop",
         "attackCopy": "En kopi af shop til angreb",
@@ -12489,7 +12489,7 @@
         "financialServices": "Kør den kvartalsvise gendannelsestest på payments",
         "forkGitlab": "Kopiér gitlab til en opgraderingstest",
         "forkNextcloud": "Kopiér nextcloud til en opgraderingstest",
-        "moveShop": "Flyt shop til {targetCity}",
+        "moveShop": "Flyt ordresystemet til {targetCity}",
         "patientsDrill": "Gendan patients ved siden af det kørende system"
       }
     },
@@ -12502,10 +12502,10 @@
         "answer": "Viser resultatet"
       },
       "fork": {
-        "source": "shop kører videre urørt",
-        "shared": "Forken deler de samme diskblokke",
+        "source": "Originalen kører videre urørt",
+        "shared": "Kopien deler de samme diskblokke",
         "reflink": "Kopieret på 64 ms, gør opsætningen færdig",
-        "diverge": "Kun forkens ændringer fylder"
+        "diverge": "Kun kopiens ændringer fylder"
       },
       "backup": {
         "changed": "Kun ændrede 4 MiB-celler uploades",
@@ -12530,7 +12530,7 @@
         "snapshot": "Først en gemt kopi",
         "fixed": "Produktionen rettet og tjekket igen",
         "asks": "Spørger før dette trin",
-        "paused": "Shop sat på pause bag en vedligeholdelsesside",
+        "paused": "Ordrer sat på pause bag en vedligeholdelsesside",
         "promoted": "Rettelsen er live, der kan bestilles igen",
         "switched": "Besøgende når nu den rettede version",
         "reported": "Kun rapporteret, intet ændret",
@@ -12542,10 +12542,10 @@
         "promotedCopy": "Den rettede version er nu live",
         "skipped": "Sprunget over med en begrundelse, intet ændret",
         "saved": "Først gemt kopi, derefter din adgangsnøgle",
-        "restarted": "shop genstarter på den rettede version"
+        "restarted": "Genstartet på den rettede version"
       },
       "forkWindows": {
-        "address": "Forken er live på sin egen adresse",
+        "address": "Kopien er live på sin egen adresse",
         "upgrade": "Opgradér kun kopien",
         "serving": "Produktionen kører videre",
         "blocked": "Kopier kan ikke sende mail eller trække betaling"
@@ -12608,7 +12608,7 @@
       "cow_sync": "Skriv data til disk",
       "cow_reflink": "Del diskblokke",
       "step_claim": "Start kopien",
-      "identity_refresh": "Giv forken sit eget navn",
+      "identity_refresh": "Giv kopien sit eget navn",
       "luks_unmount": "Lås krypteret disk",
       "compose_down": "Stop appen",
       "docker_stop": "Stop containere",
@@ -12623,14 +12623,14 @@
       "cutover_complete": "Omstilling gennemført"
     },
     "forkWindows": {
-      "alt": "To browservinduer: den kørende shop modtager fortsat ordrer på sin adresse, mens dens fork, på samme adresse med -fork-upgrade tilføjet og HTTPS med det samme, får opgraderingen og en testordre, men er blokeret for at sende mail til kunder eller trække penge på kort.",
-      "shop": "acme-butik",
+      "alt": "To browservinduer: det kørende system modtager fortsat ordrer på sin adresse, mens dets kopi, på samme adresse med -fork-upgrade tilføjet og HTTPS med det samme, får opgraderingen og en testordre, men er blokeret for at sende mail til kunder eller trække penge på kort.",
+      "shop": "acme-ordrer",
       "live": "Live",
       "orders": "Ordrer i dag",
       "copied": "Kopieret på 64 ms",
       "upgraded": "Opgradering udført",
       "testOrder": "Testordre afgivet",
-      "unchanged": "Kørende shop uændret",
+      "unchanged": "Kørende system uændret",
       "email": "Send bekræftelsesmail",
       "charge": "Træk beløb på kort",
       "blocked": "Blokeret: testkopier kan ikke sende mail til kunder eller modtage betalinger",
@@ -12649,9 +12649,9 @@
         "severity": "Kendt udnyttet sårbarhed · kritisk",
         "title": "Resumé",
         "exposed": "Var eksponeret: RDC-2026-0001 (kendt udnyttet, kritisk)",
-        "fixed": "Rettet: shop kører den rettede version (v2.4.1)",
+        "fixed": "Rettet: ordresystemet kører v2.4.1",
         "recheck": "Nyt tjek: ikke eksponeret",
-        "promoted": "Rettet: kopien med v2.4.1 kører nu som shop",
+        "promoted": "Rettet: kopien med v2.4.1 er nu live",
         "unchanged": "Ændret: intet, som ønsket",
         "lostOrders": "Ordrer efter 14:02: kun i den gemte gamle kopi"
       }
@@ -13119,10 +13119,10 @@
         "moveShop": "Flyt til en anden region",
         "cve": "Patch en udnyttet CVE",
         "results": {
-          "fork": "Opgraderingen testet på kopien. shop blev ikke rørt.",
+          "fork": "Opgraderingen testet på kopien. Ordresystemet blev ikke rørt.",
           "backupNow": "Kun ændrede dele uploadet, krypteret. Lageret ser kun krypterede data.",
-          "moveShop": "shop kører i {targetCity} efter én adgangsnøgle og 20,5 s nedetid.",
-          "cve": "Rettelsen testet på en kopi, derefter shop rettet efter én adgangsnøgle."
+          "moveShop": "Ordresystemet kører i {targetCity} efter én adgangsnøgle og 20,5 s nedetid.",
+          "cve": "Rettelsen testet på en kopi, så ordresystemet rettet efter én adgangsnøgle."
         }
       }
     },

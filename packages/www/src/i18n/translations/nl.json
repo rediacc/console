@@ -6160,13 +6160,13 @@
               "title": "Kopiëren + patchen",
               "description": "Kopieer productie, pas de oplossing toe op de kopie en voer uw tests uit met echte gegevens en instellingen.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Controleren + uitrollen",
               "description": "Controleer op de kopie dat het gat dicht is en dat niets anders stuk is. Promoveer de kopie daarna naar productie, wat op een passkey wacht; de oude gegevens blijven als back-upkopie staan.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6176,7 +6176,7 @@
                 "status": "Kritiek",
                 "items": [
                   "OpenSSL 3.0.8, VULN",
-                  "shop :8443, getroffen",
+                  "orders :8443, getroffen",
                   "files :443, getroffen",
                   "website :443, getroffen"
                 ],
@@ -6187,7 +6187,7 @@
                 "status": "Testen",
                 "items": [
                   "OpenSSL → 3.0.15, TOEGEPAST",
-                  "shop herstart, gezond",
+                  "orders herstart, gezond",
                   "files herstart, gezond",
                   "247 asserties, 0 fouten"
                 ],
@@ -6245,7 +6245,7 @@
           "title": "Probeer de volgende patch eerst op een kopie",
           "description": "Controleer de blootstelling en test de eerste oplossing. Maak een gratis account aan.",
           "primaryCta": "Gratis account aanmaken",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12483,10 +12483,10 @@
       },
       "recents": {
         "backups": "Zijn de back-ups van vannacht in orde?",
-        "fork": "shop kopiëren voor een upgradetest",
+        "fork": "Bestelsysteem kopiëren voor een upgradetest",
         "move": "files verplaatsen naar {targetCity}",
         "cve": "Bekende misbruikte kwetsbaarheden op Frankfurt",
-        "backupNow": "Nu een back-up van shop maken",
+        "backupNow": "Nu een back-up van het bestelsysteem maken",
         "debugCopy": "Een bug onderzoeken op een kopie van app",
         "deleteLoadtest": "De belastingtestkopie van shop verwijderen",
         "attackCopy": "Een kopie van shop om aan te vallen",
@@ -12511,7 +12511,7 @@
         "financialServices": "De hersteltest van payments per kwartaal uitvoeren",
         "forkGitlab": "gitlab kopiëren voor een upgradetest",
         "forkNextcloud": "nextcloud kopiëren voor een upgradetest",
-        "moveShop": "shop verplaatsen naar {targetCity}",
+        "moveShop": "Bestelsysteem verplaatsen naar {targetCity}",
         "patientsDrill": "patients herstellen naast het live systeem"
       }
     },
@@ -12524,10 +12524,10 @@
         "answer": "Toont het resultaat"
       },
       "fork": {
-        "source": "shop draait ongestoord door",
-        "shared": "Fork deelt dezelfde schijfblokken",
+        "source": "Het origineel draait ongestoord door",
+        "shared": "Kopie deelt dezelfde schijfblokken",
         "reflink": "Gekopieerd in 64 ms, nu afronden",
-        "diverge": "Alleen forkwijzigingen kosten ruimte"
+        "diverge": "Alleen wijzigingen in de kopie kosten ruimte"
       },
       "backup": {
         "changed": "Alleen gewijzigde cellen van 4 MiB",
@@ -12552,7 +12552,7 @@
         "snapshot": "Eerst een bewaarde kopie",
         "fixed": "Productie hersteld en opnieuw gecontroleerd",
         "asks": "Vraagt eerst vóór deze stap",
-        "paused": "Shop gepauzeerd achter onderhoudspagina",
+        "paused": "Bestelsysteem gepauzeerd achter onderhoudspagina",
         "promoted": "Oplossing live, bestellingen weer open",
         "switched": "Bezoekers zien nu de gepatchte versie",
         "reported": "Alleen gemeld, niets gewijzigd",
@@ -12564,10 +12564,10 @@
         "promotedCopy": "De gepatchte versie is nu live",
         "skipped": "Overgeslagen met reden, niets gewijzigd",
         "saved": "Eerst bewaarde kopie, dan uw passkey",
-        "restarted": "shop herstart op de gepatchte versie"
+        "restarted": "Herstart op de gepatchte versie"
       },
       "forkWindows": {
-        "address": "Fork live op eigen adres",
+        "address": "Kopie live op eigen adres",
         "upgrade": "Alleen de kopie upgraden",
         "serving": "Productie blijft werken",
         "blocked": "Kopieën: geen mail of betalingen"
@@ -12630,7 +12630,7 @@
       "cow_sync": "Data naar schijf schrijven",
       "cow_reflink": "Schijfblokken delen",
       "step_claim": "Kopie starten",
-      "identity_refresh": "Fork eigen naam geven",
+      "identity_refresh": "Kopie eigen naam geven",
       "luks_unmount": "Versleutelde schijf vergrendelen",
       "compose_down": "App stoppen",
       "docker_stop": "Containers stoppen",
@@ -12645,14 +12645,14 @@
       "cutover_complete": "Overschakeling klaar"
     },
     "forkWindows": {
-      "alt": "Twee browservensters: de live shop blijft bestellingen aannemen op zijn adres terwijl zijn fork, op hetzelfde adres met -fork-upgrade erbij en meteen HTTPS, de upgrade en een testbestelling krijgt maar geen klanten kan mailen of kaarten kan belasten.",
-      "shop": "acme-winkel",
+      "alt": "Twee browservensters: het live systeem blijft bestellingen aannemen op zijn adres terwijl de kopie, op hetzelfde adres met -fork-upgrade erbij en meteen HTTPS, de upgrade en een testbestelling krijgt maar geen klanten kan mailen of kaarten kan belasten.",
+      "shop": "acme-bestellingen",
       "live": "Live",
       "orders": "Bestellingen vandaag",
       "copied": "Gekopieerd in 64 ms",
       "upgraded": "Upgrade toegepast",
       "testOrder": "Testbestelling geplaatst",
-      "unchanged": "Live shop ongewijzigd",
+      "unchanged": "Live systeem ongewijzigd",
       "email": "Bevestigingsmail versturen",
       "charge": "Kaart belasten",
       "blocked": "Geblokkeerd: testkopieën kunnen geen klanten mailen of betalingen innen",
@@ -12671,9 +12671,9 @@
         "severity": "Bekende misbruikte kwetsbaarheid · kritiek",
         "title": "Samenvatting",
         "exposed": "Was blootgesteld: RDC-2026-0001 (bekend misbruikt, kritiek)",
-        "fixed": "Opgelost: shop draait de gepatchte versie (v2.4.1)",
+        "fixed": "Opgelost: het bestelsysteem draait v2.4.1",
         "recheck": "Hercontrole: niet blootgesteld",
-        "promoted": "Opgelost: de kopie met v2.4.1 werkt nu als shop",
+        "promoted": "Opgelost: de kopie met v2.4.1 is nu live",
         "unchanged": "Gewijzigd: niets, zoals gevraagd",
         "lostOrders": "Bestellingen na 14:02: alleen in de bewaarde oude kopie"
       }
@@ -13141,10 +13141,10 @@
         "moveShop": "Naar andere regio verhuizen",
         "cve": "Een misbruikte CVE patchen",
         "results": {
-          "fork": "Upgrade getest op de kopie. shop is niet aangeraakt.",
+          "fork": "Upgrade getest op de kopie. Het bestelsysteem is niet aangeraakt.",
           "backupNow": "Alleen gewijzigde delen geüpload, versleuteld. De opslag ziet alleen versleutelde gegevens.",
-          "moveShop": "shop draait in {targetCity} na één passkey en 20,5 s downtime.",
-          "cve": "Oplossing getest op een kopie, daarna shop hersteld na één passkey."
+          "moveShop": "Het bestelsysteem draait in {targetCity} na één passkey en 20,5 s downtime.",
+          "cve": "Oplossing getest op een kopie, daarna het bestelsysteem hersteld na één passkey."
         }
       }
     },

@@ -1,6 +1,6 @@
 /**
  * Two small browser windows that tell what a fork's address means (operator vote, 2026-12-13: the URL morph, then
- * the fork diverging with the safety beat inside it). Left: the live shop on its address, taking orders on its
+ * the fork diverging with the safety beat inside it). Left: the live system on its address, taking orders on its
  * own. Right: its fork, whose address gains the `-fork-{tag}` segment in the fork tone with the padlock shown at
  * once; the same page loads, then only the copy is upgraded, takes a test order, and has its email and card
  * charge blocked, while the left window keeps taking orders. The pure parts: fork-windows.ts.
@@ -8,7 +8,7 @@
  * Reusable: the home Fork tab drives `step` from its chat (TabChatDemo.tsx); another page can drive it from its
  * own control. Renders inside a `.rdui` root (the fork tone `--run-fork` and the portal's
  * surfaces). An illustration: the windows are one `role="img"` with a summary label, the note under them is text.
- * Motion (the address morph, the page load, the live shop's orders) runs only while `playing`; otherwise, and
+ * Motion (the address morph, the page load, the live system's orders) runs only while `playing`; otherwise, and
  * under prefers-reduced-motion, each step shows its settled picture.
  */
 import { useReducedMotion } from '@rediacc/account-ui/run-animations/useReducedMotion';
@@ -22,8 +22,8 @@ import {
   HOME_FORK_ADDRESS,
   LAST_FORK_STEP,
   ORDER_TICK_MS,
+  ORDERS_SYSTEM,
   ordersOf,
-  SHOP,
 } from './fork-windows';
 
 export interface ForkWindowsProps {
@@ -32,7 +32,7 @@ export interface ForkWindowsProps {
   /** Motion runs: on screen and autoplaying. Off, every part holds its settled state. */
   playing: boolean;
   labels: ForkWindowsLabels;
-  /** The original's address parts and the fork's tag; the home's invented shop by default. */
+  /** The original's address parts and the fork's tag; the home's invented orders system by default. */
   address?: ForkAddress;
   /** Formats the order counts. */
   lang?: string;
@@ -63,7 +63,7 @@ function useMorph(step: number, animate: boolean, length: number) {
   return { chars, loaded };
 }
 
-/** The live shop's own orders: one more every ORDER_TICK_MS while the story plays. */
+/** The live system's own orders: one more every ORDER_TICK_MS while the story plays. */
 function useTicks(animate: boolean) {
   const [ticks, setTicks] = useState(0);
   useEffect(() => {
@@ -99,8 +99,8 @@ function Chrome({ children }: { children: ReactNode }) {
   );
 }
 
-/** The shop's header: name, live dot, an optional tag and the version badge. */
-function ShopHead({
+/** The system's header: name, live dot, an optional tag and the version badge. */
+function SystemHead({
   labels,
   version,
   flipped,
@@ -162,7 +162,7 @@ export function ForkWindows({
         <div className="lv-fw__win" data-side="original" aria-hidden="true">
           <Chrome>{url.original}</Chrome>
           <div className="lv-fw__page">
-            <ShopHead labels={labels} version={SHOP.version} />
+            <SystemHead labels={labels} version={ORDERS_SYSTEM.version} />
             <div className="lv-fw__row">
               <div className="lv-fw__orders">
                 <span className="lv-fw__label">{labels.orders}</span>
@@ -187,15 +187,15 @@ export function ForkWindows({
             {url.tail}
           </Chrome>
           <div className="lv-fw__page" data-loaded={loaded ? 'true' : 'false'}>
-            <ShopHead
+            <SystemHead
               labels={labels}
-              version={at >= 1 ? SHOP.upgraded : SHOP.version}
+              version={at >= 1 ? ORDERS_SYSTEM.upgraded : ORDERS_SYSTEM.version}
               flipped={at >= 1}
             >
               <span className="lv-fw__tag" data-tone="fork" data-shown={at >= 1}>
                 {labels.upgraded}
               </span>
-            </ShopHead>
+            </SystemHead>
             <div className="lv-fw__row">
               <div className="lv-fw__orders">
                 <span className="lv-fw__label">{labels.orders}</span>

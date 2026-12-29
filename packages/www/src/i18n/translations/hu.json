@@ -6163,13 +6163,13 @@
               "title": "Másolás + javítás",
               "description": "Másolja le az éles rendszert, alkalmazza a javítást a másolaton, és futtassa a tesztjeit valós adatokon és beállításokkal.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Ellenőrzés + telepítés",
               "description": "Ellenőrizze a másolaton, hogy a rés bezárult, és semmi más nem romlott el. Ezután léptesse elő a másolatot élessé, ami passkey-jóváhagyásra vár; a régi adatok biztonsági példányként megmaradnak.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6179,7 +6179,7 @@
                 "status": "Kritikus",
                 "items": [
                   "OpenSSL 3.0.8, SEBEZHETŐ",
-                  "shop :8443, érintett",
+                  "orders :8443, érintett",
                   "files :443, érintett",
                   "website :443, érintett"
                 ],
@@ -6190,7 +6190,7 @@
                 "status": "Tesztelés",
                 "items": [
                   "OpenSSL → 3.0.15, ALKALMAZVA",
-                  "shop újraindítás, rendben",
+                  "orders újraindítás, rendben",
                   "files újraindítás, rendben",
                   "247 ellenőrzés, 0 hiba"
                 ],
@@ -6248,7 +6248,7 @@
           "title": "A következő javítást először másolaton próbálja ki",
           "description": "Ellenőrizze a kitettséget, és tesztelje az első javítást. Hozzon létre ingyenes fiókot.",
           "primaryCta": "Ingyenes fiók létrehozása",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12486,10 +12486,10 @@
       },
       "recents": {
         "backups": "Rendben vannak a tegnap éjjeli mentések?",
-        "fork": "A shop másolása frissítési teszthez",
+        "fork": "A rendeléskezelő másolása frissítési teszthez",
         "move": "A files költöztetése ide: {targetCity}",
         "cve": "Ismerten kihasznált sebezhetőségek: Frankfurt",
-        "backupNow": "A shop mentése most",
+        "backupNow": "A rendeléskezelő mentése most",
         "debugCopy": "Hibakeresés az app másolatán",
         "deleteLoadtest": "A shop terhelésteszt-másolatának törlése",
         "attackCopy": "A shop másolata támadáshoz",
@@ -12514,7 +12514,7 @@
         "financialServices": "A payments negyedéves helyreállítási tesztje",
         "forkGitlab": "A gitlab másolása frissítési teszthez",
         "forkNextcloud": "A nextcloud másolása frissítési teszthez",
-        "moveShop": "A shop költöztetése ide: {targetCity}",
+        "moveShop": "A rendeléskezelő költöztetése ide: {targetCity}",
         "patientsDrill": "A patients visszaállítása az éles mellé"
       }
     },
@@ -12527,10 +12527,10 @@
         "answer": "Megmutatja az eredményt"
       },
       "fork": {
-        "source": "A shop zavartalanul fut tovább",
-        "shared": "A fork ugyanazokat a blokkokat használja",
+        "source": "Az eredeti zavartalanul fut tovább",
+        "shared": "A másolat ugyanazokat a blokkokat használja",
         "reflink": "Másolva 64 ms alatt, a beállítás befejezése",
-        "diverge": "Csak a fork módosításai foglalnak helyet"
+        "diverge": "Csak a másolat módosításai foglalnak helyet"
       },
       "backup": {
         "changed": "Csak a módosult 4 MiB-os cellák töltődnek fel",
@@ -12555,7 +12555,7 @@
         "snapshot": "Először egy mentett másolat készül",
         "fixed": "Az éles rendszer javítva és újra ellenőrizve",
         "asks": "E lépés előtt megkérdezi",
-        "paused": "A shop karbantartási oldal mögött szünetel",
+        "paused": "A rendeléskezelő karbantartási oldal mögött szünetel",
         "promoted": "A javítás éles, újra lehet rendelni",
         "switched": "A látogatók már a javított verziót érik el",
         "reported": "Csak jelentés, semmi nem változott",
@@ -12567,10 +12567,10 @@
         "promotedCopy": "A javított verzió már éles",
         "skipped": "Indokkal kihagyva, semmi nem változott",
         "saved": "Előbb mentett másolat, majd a passkey-je",
-        "restarted": "A shop a javított verzióval indul újra"
+        "restarted": "Újraindult a javított verzióval"
       },
       "forkWindows": {
-        "address": "A fork a saját címén elérhető",
+        "address": "A másolat a saját címén elérhető",
         "upgrade": "Csak a másolat frissítése",
         "serving": "Az éles rendszer tovább működik",
         "blocked": "A másolat nem küld e-mailt, nem terhel kártyát"
@@ -12633,7 +12633,7 @@
       "cow_sync": "Adatok lemezre írása",
       "cow_reflink": "Lemezblokkok megosztása",
       "step_claim": "Másolat indítása",
-      "identity_refresh": "Saját név a forknak",
+      "identity_refresh": "Saját név a másolatnak",
       "luks_unmount": "Titkosított lemez zárolása",
       "compose_down": "Az alkalmazás leállítása",
       "docker_stop": "Konténerek leállítása",
@@ -12648,14 +12648,14 @@
       "cutover_complete": "Átállás kész"
     },
     "forkWindows": {
-      "alt": "Két böngészőablak: az éles bolt a saját címén tovább fogadja a rendeléseket, míg a forkja ugyanazon a címen, -fork-upgrade toldattal és azonnali HTTPS-sel megkapja a frissítést és egy próbarendelést, de nem küldhet e-mailt az ügyfeleknek, és nem terhelhet kártyát.",
-      "shop": "acme bolt",
+      "alt": "Két böngészőablak: az éles rendszer a saját címén tovább fogadja a rendeléseket, míg a másolata ugyanazon a címen, -fork-upgrade toldattal és azonnali HTTPS-sel megkapja a frissítést és egy próbarendelést, de nem küldhet e-mailt az ügyfeleknek, és nem terhelhet kártyát.",
+      "shop": "acme rendelések",
       "live": "Éles",
       "orders": "Mai rendelések",
       "copied": "Másolva 64 ms alatt",
       "upgraded": "Frissítés alkalmazva",
       "testOrder": "Próbarendelés leadva",
-      "unchanged": "Az éles bolt változatlan",
+      "unchanged": "Az éles rendszer változatlan",
       "email": "Visszaigazoló e-mail küldése",
       "charge": "Kártya terhelése",
       "blocked": "Letiltva: a tesztmásolat nem küldhet e-mailt az ügyfeleknek, és nem fogadhat fizetést",
@@ -12674,9 +12674,9 @@
         "severity": "Ismerten kihasznált sebezhetőség · kritikus",
         "title": "Összefoglaló",
         "exposed": "Kitett volt: RDC-2026-0001 (ismerten kihasznált, kritikus)",
-        "fixed": "Javítva: a shop a javított verziót futtatja (v2.4.1)",
+        "fixed": "Javítva: a rendeléskezelő a v2.4.1-et futtatja",
         "recheck": "Újraellenőrzés: nem kitett",
-        "promoted": "Javítva: a v2.4.1 verziójú másolat működik shop néven",
+        "promoted": "Javítva: a v2.4.1-es másolat lett az éles",
         "unchanged": "Változás: semmi, a kérés szerint",
         "lostOrders": "A 14:02 utáni rendelések csak a megtartott régi másolatban vannak"
       }
@@ -13144,10 +13144,10 @@
         "moveShop": "Költözés másik régióba",
         "cve": "Kihasznált CVE javítása",
         "results": {
-          "fork": "A frissítés a másolaton tesztelve. A shop érintetlen maradt.",
+          "fork": "A frissítés a másolaton tesztelve. A rendeléskezelő érintetlen maradt.",
           "backupNow": "Csak a módosult részek töltődtek fel, titkosítva. A mentési tár csak titkosított adatot lát.",
-          "moveShop": "A shop itt fut: {targetCity}, egyetlen passkey-jóváhagyás és 20,5 s leállás után.",
-          "cve": "A javítás másolaton tesztelve, majd egyetlen passkey-jóváhagyás után a shop is javítva."
+          "moveShop": "A rendeléskezelő itt fut: {targetCity}. Egy passkey, 20,5 s leállás.",
+          "cve": "Másolaton tesztelt javítás, majd egy passkey után a rendeléskezelő is javítva."
         }
       }
     },

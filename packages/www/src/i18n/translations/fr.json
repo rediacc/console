@@ -8670,7 +8670,7 @@
       "vulnerabilityManagement": {
         "blurb": "Corrigez les vulnérabilités avant l'arrivée des attaquants",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag fix --up",
+          "command": "rdc repo fork orders --tag fix --up",
           "description": "Vérifiez l'exposition et testez le premier correctif. Créez un compte gratuit.",
           "primaryCta": "Créer un compte gratuit",
           "title": "Essayez d'abord le prochain correctif sur une copie"
@@ -8697,7 +8697,7 @@
                 "status": "Critique",
                 "items": [
                   "OpenSSL 3.0.8 · VULNÉRABLE",
-                  "shop :8443, affecté",
+                  "orders :8443, affecté",
                   "files :443, affecté",
                   "website :443, affecté"
                 ],
@@ -8708,7 +8708,7 @@
                 "status": "En test",
                 "items": [
                   "OpenSSL → 3.0.15 · APPLIQUÉ",
-                  "Redémarrage de shop, en bonne santé",
+                  "Redémarrage de orders, en bonne santé",
                   "Redémarrage de files, en bonne santé",
                   "247 assertions · 0 échecs"
                 ],
@@ -8738,13 +8738,13 @@
               "title": "Cloner + corriger",
               "description": "Copiez la production, appliquez le correctif à la copie et lancez vos tests sur de vraies données et de vrais réglages.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Vérifier + déployer",
               "description": "Vérifiez sur la copie que la faille est fermée et que rien d'autre n'a cassé. Puis promouvez la copie en production, ce qui attend une passkey ; les anciennes données restent comme copie de sauvegarde.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "title": "La trouver, corriger une copie, puis appliquer"
@@ -12500,13 +12500,13 @@
       },
       "recents": {
         "backups": "Les sauvegardes de cette nuit sont-elles correctes ?",
-        "fork": "Copier shop pour un test de mise à niveau",
+        "fork": "Copier le système de commandes pour tester une mise à niveau",
         "forkNextcloud": "Copier nextcloud pour un test de mise à niveau",
         "forkGitlab": "Copier gitlab pour un test de mise à niveau",
         "move": "Déplacer files vers {targetCity}",
         "cve": "Vulnérabilités connues et exploitées à Francfort",
-        "backupNow": "Sauvegarder shop maintenant",
-        "moveShop": "Déplacer shop vers {targetCity}",
+        "backupNow": "Sauvegarder le système de commandes maintenant",
+        "moveShop": "Déplacer le système de commandes vers {targetCity}",
         "debugCopy": "Déboguer un bogue sur une copie de app",
         "deleteLoadtest": "Supprimer la copie de test de charge de shop",
         "attackCopy": "Une copie de shop à attaquer",
@@ -12541,10 +12541,10 @@
         "answer": "Affiche le résultat"
       },
       "fork": {
-        "source": "shop continue de tourner sans être touché",
-        "shared": "Le fork partage les mêmes blocs de disque",
+        "source": "L'original continue de tourner sans être touché",
+        "shared": "La copie partage les mêmes blocs de disque",
         "reflink": "Copié en 64 ms, finalisation de la mise en place",
-        "diverge": "Seules les modifications du fork prennent de la place"
+        "diverge": "Seules les modifications de la copie prennent de la place"
       },
       "backup": {
         "changed": "Seules les cellules de 4 Mio modifiées sont envoyées",
@@ -12569,7 +12569,7 @@
         "snapshot": "Une copie enregistrée vient d'abord",
         "fixed": "Production corrigée et revérifiée",
         "asks": "Demande avant cette étape",
-        "paused": "Boutique en pause derrière une page de maintenance",
+        "paused": "Commandes en pause derrière une page de maintenance",
         "promoted": "Le correctif est en production, les commandes rouvrent",
         "switched": "Les visiteurs atteignent maintenant la version corrigée",
         "reported": "Seulement signalé, rien n'a changé",
@@ -12581,10 +12581,10 @@
         "promotedCopy": "La version corrigée est maintenant en production",
         "skipped": "Ignoré avec une raison, rien n'a changé",
         "saved": "Copie enregistrée d'abord, puis votre passkey",
-        "restarted": "shop redémarre sur la version corrigée"
+        "restarted": "Redémarré sur la version corrigée"
       },
       "forkWindows": {
-        "address": "Fork actif à sa propre adresse",
+        "address": "Copie active à sa propre adresse",
         "upgrade": "Mettre à niveau uniquement la copie",
         "serving": "La production continue de servir",
         "blocked": "Les copies ne peuvent ni envoyer d'e-mails ni débiter"
@@ -12647,7 +12647,7 @@
       "cow_sync": "Vider les données sur le disque",
       "cow_reflink": "Partager les blocs de disque",
       "step_claim": "Démarrer la copie",
-      "identity_refresh": "Donner son propre nom au fork",
+      "identity_refresh": "Donner son propre nom à la copie",
       "luks_unmount": "Verrouiller le disque chiffré",
       "compose_down": "Arrêter l'application",
       "docker_stop": "Arrêter les conteneurs",
@@ -12662,14 +12662,14 @@
       "cutover_complete": "Bascule terminée"
     },
     "forkWindows": {
-      "alt": "Deux fenêtres de navigateur : la boutique en production continue de prendre des commandes à son adresse tandis que son fork, à la même adresse avec -fork-upgrade ajouté et HTTPS aussitôt, reçoit la mise à niveau et une commande de test mais ne peut ni envoyer d'e-mails aux clients ni débiter de cartes.",
-      "shop": "boutique acme",
+      "alt": "Deux fenêtres de navigateur : le système en production continue de prendre des commandes à son adresse tandis que sa copie, à la même adresse avec -fork-upgrade ajouté et HTTPS aussitôt, reçoit la mise à niveau et une commande de test mais ne peut ni envoyer d'e-mails aux clients ni débiter de cartes.",
+      "shop": "commandes acme",
       "live": "En production",
       "orders": "Commandes du jour",
       "copied": "Copié en 64 ms",
       "upgraded": "Mise à niveau appliquée",
       "testOrder": "Commande de test passée",
-      "unchanged": "Boutique en production inchangée",
+      "unchanged": "Système en production inchangé",
       "email": "Envoyer l'e-mail de confirmation",
       "charge": "Débiter la carte",
       "blocked": "Bloqué : les copies de test ne peuvent ni envoyer d'e-mails aux clients ni encaisser de paiements",
@@ -12688,9 +12688,9 @@
         "severity": "Vulnérabilité connue et exploitée · critique",
         "title": "Résumé",
         "exposed": "Était exposé : RDC-2026-0001 (connu et exploité, critique)",
-        "fixed": "Corrigé : shop exécute la version corrigée (v2.4.1)",
+        "fixed": "Corrigé : le système de commandes exécute la v2.4.1",
         "recheck": "Revérifié : non exposé",
-        "promoted": "Corrigé : la copie en v2.4.1 sert maintenant comme shop",
+        "promoted": "Corrigé : la copie en v2.4.1 est maintenant active",
         "unchanged": "Modifié : rien, comme demandé",
         "lostOrders": "Commandes après 14:02 : uniquement dans l'ancienne copie conservée"
       }
@@ -12800,10 +12800,10 @@
         "moveShop": "Migrer vers une autre région",
         "cve": "Corriger une CVE exploitée",
         "results": {
-          "fork": "Mise à niveau testée sur la copie. shop n'a pas été touché.",
+          "fork": "Mise à niveau testée sur la copie. Le système de commandes est intact.",
           "backupNow": "Seules les parties modifiées envoyées, chiffrées. Le stockage ne voit que des données chiffrées.",
-          "moveShop": "shop tourne à {targetCity} après une passkey et 20,5 s d'interruption.",
-          "cve": "Correctif testé sur une copie, puis shop corrigé après une passkey."
+          "moveShop": "Le système de commandes est à {targetCity} : une passkey, 20,5 s de coupure.",
+          "cve": "Testé sur une copie, puis système de commandes corrigé après une passkey."
         }
       }
     },

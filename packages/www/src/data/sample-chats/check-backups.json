@@ -15,7 +15,7 @@
     },
     {
       "role": "assistant",
-      "text": "shop and accounting have last night's snapshot, not yet verified. The newest of files is 3 days old, so it gets a fresh one now.",
+      "text": "orders and accounting have last night's snapshot, not yet verified. The newest of files is 3 days old, so it gets a fresh one now.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -23,7 +23,7 @@
           "pathKey": "backup status",
           "commandLine": "rdc backup status -m fra-1",
           "ok": true,
-          "summary": "shop ok 02:10 unverified; files ok 3 days ago verified; accounting ok 02:21 unverified"
+          "summary": "orders ok 02:10 unverified; files ok 3 days ago verified; accounting ok 02:21 unverified"
         },
         {
           "toolCallId": "c2",
@@ -46,12 +46,12 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-backup-c1",
-              "output": "repo         last run     result   newest snapshot   verify\nshop         02:10        ok       02:10             unverified\nfiles        3 days ago   ok       3 days ago        verified\naccounting   02:21        ok       02:21             unverified"
+              "output": "repo         last run     result   newest snapshot   verify\norders       02:10        ok       02:10             unverified\nfiles        3 days ago   ok       3 days ago        verified\naccounting   02:21        ok       02:21             unverified"
             }
           ]
         },
         {
-          "textChars": 128,
+          "textChars": 130,
           "calls": [
             {
               "toolCallId": "c2",
@@ -84,9 +84,9 @@
           "toolCallId": "c4",
           "runId": "run-backup-c4",
           "pathKey": "backup verify",
-          "commandLine": "rdc backup verify shop@fra-1",
+          "commandLine": "rdc backup verify orders@fra-1",
           "ok": true,
-          "summary": "shop@fra-1  verified (sampled cells match the store)"
+          "summary": "orders@fra-1  verified (sampled cells match the store)"
         },
         {
           "toolCallId": "c5",
@@ -116,12 +116,12 @@
               "toolCallId": "c4",
               "toolName": "backup_verify",
               "input": {
-                "repo-ref": "shop@fra-1"
+                "repo-ref": "orders@fra-1"
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-backup-c4",
-              "output": "shop@fra-1  verified (sampled cells match the store)"
+              "output": "orders@fra-1  verified (sampled cells match the store)"
             },
             {
               "toolCallId": "c5",

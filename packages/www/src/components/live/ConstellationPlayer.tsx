@@ -202,6 +202,7 @@ function usePlayerHost(rootRef: RefObject<HTMLElement | null>) {
     onScreen,
     prefix: '',
     entry: at.entry,
+    opening: false,
     onEnd,
     onEdge,
     onFill: noop,

@@ -8,8 +8,8 @@ import {
   forkCaptionsOf,
   forkWindowsLabelsOf,
   HOME_FORK_ADDRESS,
+  ORDERS_SYSTEM,
   ordersOf,
-  SHOP,
 } from '../fork-windows';
 
 const english = (_key: string, fallback?: string) => fallback ?? '';
@@ -17,25 +17,29 @@ const english = (_key: string, fallback?: string) => fallback ?? '';
 describe('the fork address windows', () => {
   it('inserts -fork-{tag} after the service, as the router names a fork', () => {
     const url = forkAddressOf(HOME_FORK_ADDRESS);
-    expect(url.original).toBe('https://www.shop.fra-1.acme.example');
-    expect(url.fork).toBe('https://www-fork-upgrade.shop.fra-1.acme.example');
+    expect(url.original).toBe('https://www.orders.fra-1.acme.example');
+    expect(url.fork).toBe('https://www-fork-upgrade.orders.fra-1.acme.example');
     expect(url.inserted).toBe('-fork-upgrade');
     expect(url.head + url.tail).toBe(url.original);
   });
 
-  it('keeps the copy at its count at the fork plus one test, while the live shop keeps taking orders', () => {
-    expect(ordersOf(0, 0)).toEqual({ original: SHOP.orders + 2, atFork: SHOP.orders, test: false });
+  it('keeps the copy at its count at the fork plus one test, while the live system keeps taking orders', () => {
+    expect(ordersOf(0, 0)).toEqual({
+      original: ORDERS_SYSTEM.orders + 2,
+      atFork: ORDERS_SYSTEM.orders,
+      test: false,
+    });
     expect(ordersOf(1, 0).test).toBe(false);
     expect(ordersOf(2, 0)).toMatchObject({
-      original: SHOP.orders + 4,
-      atFork: SHOP.orders,
+      original: ORDERS_SYSTEM.orders + 4,
+      atFork: ORDERS_SYSTEM.orders,
       test: true,
     });
-    // A jump to a later step still shows the live shop moved on; its own ticks count past that.
-    expect(ordersOf(3, 0).original).toBe(SHOP.orders + 5);
-    expect(ordersOf(3, 7).original).toBe(SHOP.orders + 9);
-    expect(ordersOf(3, 7).atFork).toBe(SHOP.orders);
-    expect(SHOP.upgraded).not.toBe(SHOP.version);
+    // A jump to a later step still shows the live system moved on; its own ticks count past that.
+    expect(ordersOf(3, 0).original).toBe(ORDERS_SYSTEM.orders + 5);
+    expect(ordersOf(3, 7).original).toBe(ORDERS_SYSTEM.orders + 9);
+    expect(ordersOf(3, 7).atFork).toBe(ORDERS_SYSTEM.orders);
+    expect(ORDERS_SYSTEM.upgraded).not.toBe(ORDERS_SYSTEM.version);
   });
 
   it('has a caption and a hold per step, six words or fewer, no em dash', () => {

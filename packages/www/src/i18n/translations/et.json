@@ -8619,7 +8619,7 @@
       "vulnerabilityManagement": {
         "blurb": "Paigake haavatavused enne ründajate saabumist",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag fix --up",
+          "command": "rdc repo fork orders --tag fix --up",
           "description": "Kontrolli kokkupuudet ja testi esimest parandust. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Proovi järgmist plaastrit esmalt koopial"
@@ -8646,7 +8646,7 @@
                 "status": "Kriitiline",
                 "items": [
                   "OpenSSL 3.0.8 - HAAVATAV",
-                  "shop :8443 - mõjutatud",
+                  "orders :8443 - mõjutatud",
                   "files :443 - mõjutatud",
                   "website :443 - mõjutatud"
                 ],
@@ -8657,7 +8657,7 @@
                 "status": "Testimine",
                 "items": [
                   "OpenSSL → 3.0.15 - RAKENDATUD",
-                  "shop taaskäivitus - terve",
+                  "orders taaskäivitus - terve",
                   "files taaskäivitus - terve",
                   "247 väidet - 0 ebaõnnestumist"
                 ],
@@ -8687,13 +8687,13 @@
               "title": "Klooni + paigake",
               "description": "Kopeeri toodang, rakenda parandus koopiale ja käivita oma testid päris andmete ja seadete vastu.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Kontrolli + paigalda",
               "description": "Kontrolli koopial, et auk on suletud ja midagi muud ei läinud katki. Seejärel tõsta koopia toodangusse, mis ootab pääsuvõtit; vanad andmed jäävad varukoopiaks.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "title": "Leia, paranda koopia, seejärel rakenda"
@@ -12462,13 +12462,13 @@
       },
       "recents": {
         "backups": "Kas eilsed öised varukoopiad on korras?",
-        "fork": "Kopeeri shop uuenduse testimiseks",
+        "fork": "Kopeeri tellimissüsteem uuenduse testimiseks",
         "forkNextcloud": "Kopeeri nextcloud uuenduse testimiseks",
         "forkGitlab": "Kopeeri gitlab uuenduse testimiseks",
         "move": "Vii files asukohta {targetCity}",
         "cve": "Teadaolevalt ärakasutatavad haavatavused Frankfurdis",
-        "backupNow": "Varunda shop nüüd",
-        "moveShop": "Vii shop asukohta {targetCity}",
+        "backupNow": "Varunda tellimissüsteem nüüd",
+        "moveShop": "Vii tellimissüsteem asukohta {targetCity}",
         "debugCopy": "Silu viga hoidla app koopial",
         "deleteLoadtest": "Kustuta shopi koormustesti koopia",
         "attackCopy": "Shopi koopia ründamiseks",
@@ -12503,10 +12503,10 @@
         "answer": "Näitab tulemust"
       },
       "fork": {
-        "source": "shop töötab puutumatult edasi",
-        "shared": "Fork jagab samu kettaplokke",
+        "source": "Originaal töötab puutumatult edasi",
+        "shared": "Koopia jagab samu kettaplokke",
         "reflink": "Kopeeritud 64 ms-ga, seadistus lõpeb",
-        "diverge": "Ruumi võtavad ainult forgi muudatused"
+        "diverge": "Ruumi võtavad ainult koopia muudatused"
       },
       "backup": {
         "changed": "Üles laaditakse ainult muutunud 4 MiB lahtrid",
@@ -12531,7 +12531,7 @@
         "snapshot": "Esmalt salvestatud koopia",
         "fixed": "Toodang parandatud ja uuesti kontrollitud",
         "asks": "Küsib enne seda sammu",
-        "paused": "Pood peatatud hoolduslehe taha",
+        "paused": "Tellimused peatatud hoolduslehe taga",
         "promoted": "Parandus on töös, tellimused avanevad uuesti",
         "switched": "Külastajad jõuavad nüüd parandatud versioonini",
         "reported": "Ainult teatatud, midagi ei muudetud",
@@ -12543,10 +12543,10 @@
         "promotedCopy": "Parandatud versioon on nüüd töös",
         "skipped": "Vahele jäetud põhjusega, midagi ei muudetud",
         "saved": "Esmalt salvestatud koopia, siis sinu pääsuvõti",
-        "restarted": "shop taaskäivitub parandatud versioonil"
+        "restarted": "Taaskäivitatud parandatud versioonil"
       },
       "forkWindows": {
-        "address": "Fork töötab oma aadressil",
+        "address": "Koopia töötab oma aadressil",
         "upgrade": "Uuenda ainult koopiat",
         "serving": "Toodang teenindab edasi",
         "blocked": "Koopiad ei saa e-kirju saata ega maksta võtta"
@@ -12609,7 +12609,7 @@
       "cow_sync": "Kirjuta andmed kettale",
       "cow_reflink": "Jaga kettaplokke",
       "step_claim": "Käivita koopia",
-      "identity_refresh": "Anna forgile oma nimi",
+      "identity_refresh": "Anna koopiale oma nimi",
       "luks_unmount": "Lukusta krüpteeritud ketas",
       "compose_down": "Peata rakendus",
       "docker_stop": "Peata konteinerid",
@@ -12624,14 +12624,14 @@
       "cutover_complete": "Ülelülitus tehtud"
     },
     "forkWindows": {
-      "alt": "Kaks brauseriakent: töötav pood võtab oma aadressil tellimusi vastu, samal ajal kui selle fork, samal aadressil lisandusega -fork-upgrade ja kohe HTTPS-iga, saab uuenduse ja testtellimuse, kuid tal on keelatud klientidele e-kirju saata või kaartidelt raha võtta.",
-      "shop": "acme pood",
+      "alt": "Kaks brauseriakent: töötav süsteem võtab oma aadressil tellimusi vastu, samal ajal kui selle koopia, samal aadressil lisandusega -fork-upgrade ja kohe HTTPS-iga, saab uuenduse ja testtellimuse, kuid tal on keelatud klientidele e-kirju saata või kaartidelt raha võtta.",
+      "shop": "acme tellimused",
       "live": "Töös",
       "orders": "Tellimused täna",
       "copied": "Kopeeritud 64 ms-ga",
       "upgraded": "Uuendus rakendatud",
       "testOrder": "Testtellimus esitatud",
-      "unchanged": "Töötav pood muutmata",
+      "unchanged": "Töötav süsteem muutmata",
       "email": "Saada kinnituskiri",
       "charge": "Võta kaardilt raha",
       "blocked": "Blokeeritud: testkoopiad ei saa klientidele e-kirju saata ega makseid vastu võtta",
@@ -12650,9 +12650,9 @@
         "severity": "Teadaolevalt ärakasutatav haavatavus · kriitiline",
         "title": "Kokkuvõte",
         "exposed": "Oli avatud: RDC-2026-0001 (teadaolevalt ärakasutatav, kriitiline)",
-        "fixed": "Parandatud: shop käitab parandatud versiooni (v2.4.1)",
+        "fixed": "Parandatud: tellimissüsteem käitab v2.4.1",
         "recheck": "Korduskontroll: pole avatud",
-        "promoted": "Parandatud: koopia versiooniga v2.4.1 töötab nüüd hoidlana shop",
+        "promoted": "Parandatud: v2.4.1 koopia on nüüd kasutusel",
         "unchanged": "Muudetud: mitte midagi, nagu palutud",
         "lostOrders": "Tellimused pärast 14:02: ainult hoitud vanas koopias"
       }
@@ -12762,10 +12762,10 @@
         "moveShop": "Koli teise piirkonda",
         "cve": "Paika rünnakutes kasutatud CVE",
         "results": {
-          "fork": "Uuendus testitud koopial. shop hoidlat ei puudutatud.",
+          "fork": "Uuendus testitud koopial. Tellimissüsteemi ei puudutatud.",
           "backupNow": "Üles laaditi ainult muutunud osad, krüptitult. Salvestuskoht näeb ainult krüpteeritud andmeid.",
-          "moveShop": "shop hoidla töötab asukohas {targetCity} pärast üht pääsuvõtit ja 20,5 s seisakut.",
-          "cve": "Parandus testiti koopial, seejärel parandati shop hoidla pärast üht pääsuvõtit."
+          "moveShop": "Tellimissüsteem on asukohas {targetCity}: üks pääsuvõti, 20,5 s seisakut.",
+          "cve": "Parandus testiti koopial, siis parandati tellimissüsteem ühe pääsuvõtmega."
         }
       }
     },

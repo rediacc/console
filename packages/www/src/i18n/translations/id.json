@@ -6161,13 +6161,13 @@
               "title": "Salin + Tambal",
               "description": "Salin produksi, terapkan perbaikan pada salinan, dan jalankan pengujian Anda terhadap data dan pengaturan asli.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Verifikasi + Deploy",
               "description": "Periksa di salinan bahwa celah sudah tertutup dan tidak ada hal lain yang rusak. Lalu promosikan salinan ke produksi, yang menunggu passkey; data lama tetap disimpan sebagai salinan cadangan.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6177,7 +6177,7 @@
                 "status": "Kritis",
                 "items": [
                   "OpenSSL 3.0.8, RENTAN",
-                  "shop :8443, terdampak",
+                  "orders :8443, terdampak",
                   "files :443, terdampak",
                   "website :443, terdampak"
                 ],
@@ -6188,7 +6188,7 @@
                 "status": "Diuji",
                 "items": [
                   "OpenSSL → 3.0.15, DITERAPKAN",
-                  "shop dimulai ulang, sehat",
+                  "orders dimulai ulang, sehat",
                   "files dimulai ulang, sehat",
                   "247 asersi, 0 kegagalan"
                 ],
@@ -6246,7 +6246,7 @@
           "title": "Coba patch berikutnya pada salinan dulu",
           "description": "Periksa paparan dan uji perbaikan pertama. Buat akun gratis.",
           "primaryCta": "Buat akun gratis",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12480,10 +12480,10 @@
       },
       "recents": {
         "backups": "Apakah cadangan semalam aman?",
-        "fork": "Salin shop untuk uji upgrade",
+        "fork": "Salin sistem pesanan untuk uji upgrade",
         "move": "Pindahkan files ke {targetCity}",
         "cve": "Kerentanan yang diketahui dieksploitasi di Frankfurt",
-        "backupNow": "Cadangkan shop sekarang",
+        "backupNow": "Cadangkan sistem pesanan sekarang",
         "debugCopy": "Debug bug pada salinan app",
         "deleteLoadtest": "Hapus salinan uji beban shop",
         "attackCopy": "Salinan shop untuk diserang",
@@ -12508,7 +12508,7 @@
         "financialServices": "Uji pemulihan triwulanan pada payments",
         "forkGitlab": "Salin gitlab untuk uji upgrade",
         "forkNextcloud": "Salin nextcloud untuk uji upgrade",
-        "moveShop": "Pindahkan shop ke {targetCity}",
+        "moveShop": "Pindahkan sistem pesanan ke {targetCity}",
         "patientsDrill": "Pulihkan patients di samping sistem aktif"
       }
     },
@@ -12521,10 +12521,10 @@
         "answer": "Menampilkan hasilnya"
       },
       "fork": {
-        "source": "shop tetap berjalan tanpa tersentuh",
-        "shared": "Fork memakai blok disk yang sama",
+        "source": "Yang asli tetap berjalan tanpa tersentuh",
+        "shared": "Salinan memakai blok disk yang sama",
         "reflink": "Disalin dalam 64 ms, menyelesaikan penyiapan",
-        "diverge": "Hanya perubahan pada fork yang makan ruang"
+        "diverge": "Hanya perubahan pada salinan yang makan ruang"
       },
       "backup": {
         "changed": "Hanya sel 4 MiB yang berubah diunggah",
@@ -12549,7 +12549,7 @@
         "snapshot": "Salinan tersimpan dibuat dulu",
         "fixed": "Produksi diperbaiki dan diperiksa lagi",
         "asks": "Bertanya sebelum langkah ini",
-        "paused": "Shop dijeda di balik halaman pemeliharaan",
+        "paused": "Sistem pesanan dijeda di balik halaman pemeliharaan",
         "promoted": "Perbaikan aktif, pesanan dibuka lagi",
         "switched": "Pengunjung kini masuk ke versi yang diperbaiki",
         "reported": "Hanya dilaporkan, tidak ada yang diubah",
@@ -12561,10 +12561,10 @@
         "promotedCopy": "Versi yang diperbaiki kini aktif",
         "skipped": "Dilewati beserta alasannya, tidak ada perubahan",
         "saved": "Simpan salinan dulu, lalu passkey Anda",
-        "restarted": "shop dimulai ulang dengan versi perbaikan"
+        "restarted": "Dimulai ulang dengan versi perbaikan"
       },
       "forkWindows": {
-        "address": "Fork aktif di alamatnya sendiri",
+        "address": "Salinan aktif di alamatnya sendiri",
         "upgrade": "Upgrade salinannya saja",
         "serving": "Produksi tetap melayani",
         "blocked": "Salinan tak bisa kirim email atau menagih"
@@ -12627,7 +12627,7 @@
       "cow_sync": "Tulis data ke disk",
       "cow_reflink": "Bagikan blok disk",
       "step_claim": "Mulai salinan",
-      "identity_refresh": "Beri fork nama sendiri",
+      "identity_refresh": "Beri salinan nama sendiri",
       "luks_unmount": "Kunci disk terenkripsi",
       "compose_down": "Hentikan aplikasi",
       "docker_stop": "Hentikan kontainer",
@@ -12642,14 +12642,14 @@
       "cutover_complete": "Peralihan selesai"
     },
     "forkWindows": {
-      "alt": "Dua jendela browser: shop aktif tetap menerima pesanan di alamatnya, sementara fork-nya, di alamat yang sama dengan tambahan -fork-upgrade dan langsung memakai HTTPS, mendapat upgrade dan pesanan uji tetapi diblokir sehingga tidak bisa mengirim email ke pelanggan atau menagih kartu.",
-      "shop": "toko acme",
+      "alt": "Dua jendela browser: sistem aktif tetap menerima pesanan di alamatnya, sementara salinannya, di alamat yang sama dengan tambahan -fork-upgrade dan langsung memakai HTTPS, mendapat upgrade dan pesanan uji tetapi diblokir sehingga tidak bisa mengirim email ke pelanggan atau menagih kartu.",
+      "shop": "pesanan acme",
       "live": "Aktif",
       "orders": "Pesanan hari ini",
       "copied": "Disalin dalam 64 ms",
       "upgraded": "Upgrade diterapkan",
       "testOrder": "Pesanan uji dibuat",
-      "unchanged": "Shop aktif tidak berubah",
+      "unchanged": "Sistem aktif tidak berubah",
       "email": "Kirim email konfirmasi",
       "charge": "Tagih kartu",
       "blocked": "Diblokir: salinan uji tak bisa kirim email ke pelanggan atau terima pembayaran",
@@ -12668,9 +12668,9 @@
         "severity": "Kerentanan yang diketahui dieksploitasi · kritis",
         "title": "Ringkasan",
         "exposed": "Sempat terpapar: RDC-2026-0001 (diketahui dieksploitasi, kritis)",
-        "fixed": "Diperbaiki: shop menjalankan versi perbaikan (v2.4.1)",
+        "fixed": "Diperbaiki: sistem pesanan menjalankan v2.4.1",
         "recheck": "Periksa ulang: tidak terpapar",
-        "promoted": "Diperbaiki: salinan dengan v2.4.1 kini melayani sebagai shop",
+        "promoted": "Diperbaiki: salinan dengan v2.4.1 kini aktif",
         "unchanged": "Diubah: tidak ada, sesuai permintaan",
         "lostOrders": "Pesanan setelah 14.02: hanya ada di salinan lama yang disimpan"
       }
@@ -13138,10 +13138,10 @@
         "moveShop": "Pindah ke wilayah lain",
         "cve": "Tambal CVE yang dieksploitasi",
         "results": {
-          "fork": "Upgrade diuji pada salinan. shop tidak disentuh.",
+          "fork": "Upgrade diuji pada salinan. Sistem pesanan tidak disentuh.",
           "backupNow": "Hanya bagian yang berubah diunggah, terenkripsi. Penyimpanan hanya melihat data terenkripsi.",
-          "moveShop": "shop berjalan di {targetCity} setelah satu passkey dan waktu henti 20,5 dtk.",
-          "cve": "Perbaikan diuji pada salinan, lalu shop diperbaiki setelah satu passkey."
+          "moveShop": "Sistem pesanan berjalan di {targetCity}: satu passkey, waktu henti 20,5 dtk.",
+          "cve": "Perbaikan diuji di salinan, lalu sistem pesanan diperbaiki dengan satu passkey."
         }
       }
     },

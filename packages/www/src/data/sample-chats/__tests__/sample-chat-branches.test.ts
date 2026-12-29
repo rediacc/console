@@ -338,11 +338,11 @@ describe('sample chats with a question card', () => {
     const question = chat ? questionOf(chat)?.questions[0] : undefined;
     expect(question?.header).toBe('Strategy');
     // Cards fix (2026-12-14): the "Also possible" line named options the card does not offer.
-    expect(question?.question).toBe('How should shop get the fix?');
+    expect(question?.question).toBe('How should the orders system get the fix?');
     expect(question?.options.map((o) => o.label)).toEqual([
       'Test the fix on a copy first',
       'Fix the live app, after a saved copy',
-      'Fix a copy, then switch shop to it',
+      'Fix a copy, then switch to it',
       'Pause orders, then switch to a fixed copy',
     ]);
     // S1 says why it is recommended; S1 and S2 go back to a saved copy (data loss possible); S3 leaves later orders
@@ -352,7 +352,7 @@ describe('sample chats with a question card', () => {
     expect(lines[0]).toMatch(/saved copy later loses newer orders/);
     expect(lines[1]).toMatch(/saved copy later loses newer orders/);
     expect(lines[2]).toMatch(/stay only in the kept old copy/);
-    expect(lines[3]).toMatch(/takes no orders until the switch is done/);
+    expect(lines[3]).toMatch(/no new ones come in until the switch is done/);
     // No jargon on the card: plain words with an example.
     const text = JSON.stringify(question);
     for (const word of [
@@ -434,7 +434,7 @@ describe('sample chats with a question card', () => {
       const answer = branch.messages.find((m) => m.questionAnswer?.toolCallId === 'q2');
       if (!answer) continue;
       const holds = branch.messages.reduce((sum, m) => sum + held(m), 0);
-      // Only a change to the live shop asks (a fork's start runs on its own), under either scope answered.
+      // Only a change to the live system asks (a fork's start runs on its own), under either scope answered.
       const changes = branch.messages
         .flatMap((m) => m.runs ?? [])
         .filter(

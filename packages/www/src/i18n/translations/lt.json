@@ -6165,13 +6165,13 @@
               "title": "Kopija + pataisa",
               "description": "Nukopijuokite gamybinę aplinką, pritaikykite pataisą kopijai ir paleiskite testus su tikrais duomenimis ir nustatymais.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Patikra + diegimas",
               "description": "Kopijoje patikrinkite, ar spraga užtaisyta ir niekas kitas nesugedo. Tada perkelkite kopiją į gamybinę aplinką, šis žingsnis laukia prieigos rakto (passkey); senieji duomenys lieka kaip atsarginė kopija.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6181,7 +6181,7 @@
                 "status": "Kritinė",
                 "items": [
                   "OpenSSL 3.0.8, PAŽEIDŽIAMA",
-                  "shop :8443, paveikta",
+                  "orders :8443, paveikta",
                   "files :443, paveikta",
                   "website :443, paveikta"
                 ],
@@ -6192,7 +6192,7 @@
                 "status": "Testuojama",
                 "items": [
                   "OpenSSL → 3.0.15, PRITAIKYTA",
-                  "shop paleista iš naujo, veikia gerai",
+                  "orders paleista iš naujo, veikia gerai",
                   "files paleista iš naujo, veikia gerai",
                   "247 tikrinimai, 0 nesėkmių"
                 ],
@@ -6250,7 +6250,7 @@
           "title": "Kitą pataisą pirma išbandykite kopijoje",
           "description": "Patikrinkite pažeidžiamumą ir išbandykite pirmąją pataisą. Susikurkite nemokamą paskyrą.",
           "primaryCta": "Sukurti nemokamą paskyrą",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12492,10 +12492,10 @@
       },
       "recents": {
         "backups": "Ar vakar nakties kopijos tvarkingos?",
-        "fork": "Nukopijuoti shop atnaujinimo testui",
+        "fork": "Nukopijuoti užsakymų sistemą atnaujinimo testui",
         "move": "Perkelti files į vietą: {targetCity}",
         "cve": "Žinomi išnaudojami pažeidžiamumai Frankfurt",
-        "backupNow": "Dabar padaryti shop kopiją",
+        "backupNow": "Dabar padaryti užsakymų sistemos kopiją",
         "debugCopy": "Derinti klaidą app kopijoje",
         "deleteLoadtest": "Ištrinti shop apkrovos bandymo kopiją",
         "attackCopy": "shop kopija atakos bandymui",
@@ -12520,7 +12520,7 @@
         "financialServices": "Ketvirtinis payments atkūrimo testas",
         "forkGitlab": "Nukopijuoti gitlab atnaujinimo testui",
         "forkNextcloud": "Nukopijuoti nextcloud atnaujinimo testui",
-        "moveShop": "Perkelti shop į vietą: {targetCity}",
+        "moveShop": "Perkelti užsakymų sistemą į vietą: {targetCity}",
         "patientsDrill": "Atkurti patients šalia veikiančios sistemos"
       }
     },
@@ -12533,10 +12533,10 @@
         "answer": "Parodo rezultatą"
       },
       "fork": {
-        "source": "shop toliau veikia nepaliesta",
-        "shared": "Atšaka dalijasi tais pačiais disko blokais",
+        "source": "Originalas toliau veikia nepaliestas",
+        "shared": "Kopija dalijasi tais pačiais disko blokais",
         "reflink": "Nukopijuota per 64 ms, baigiama sąranka",
-        "diverge": "Vietą užima tik atšakos pakeitimai"
+        "diverge": "Vietą užima tik kopijos pakeitimai"
       },
       "backup": {
         "changed": "Įkeliami tik pakeisti 4 MiB langeliai",
@@ -12561,7 +12561,7 @@
         "snapshot": "Pirmiausia išsaugoma kopija",
         "fixed": "Gamybinė aplinka pataisyta ir vėl patikrinta",
         "asks": "Klausia prieš šį žingsnį",
-        "paused": "shop sustabdyta, rodomas priežiūros puslapis",
+        "paused": "Užsakymų sistema sustabdyta, rodomas priežiūros puslapis",
         "promoted": "Pataisa veikia, užsakymai vėl priimami",
         "switched": "Lankytojai dabar mato pataisytą versiją",
         "reported": "Tik pranešta, niekas nepakeista",
@@ -12573,10 +12573,10 @@
         "promotedCopy": "Pataisyta versija jau veikia",
         "skipped": "Praleista nurodžius priežastį, nieko nepakeista",
         "saved": "Pirma išsaugota kopija, tada jūsų prieigos raktas",
-        "restarted": "shop paleidžiama iš naujo su pataisyta versija"
+        "restarted": "Paleista iš naujo su pataisyta versija"
       },
       "forkWindows": {
-        "address": "Atšaka veikia savo adresu",
+        "address": "Kopija veikia savo adresu",
         "upgrade": "Atnaujinama tik kopija",
         "serving": "Gamybinė aplinka toliau dirba",
         "blocked": "Kopijos negali siųsti laiškų ar nuskaityti pinigų"
@@ -12639,7 +12639,7 @@
       "cow_sync": "Įrašyti duomenis į diską",
       "cow_reflink": "Bendrinti disko blokus",
       "step_claim": "Paleisti kopiją",
-      "identity_refresh": "Suteikti atšakai vardą",
+      "identity_refresh": "Suteikti kopijai vardą",
       "luks_unmount": "Užrakinti šifruotą diską",
       "compose_down": "Sustabdyti programą",
       "docker_stop": "Sustabdyti konteinerius",
@@ -12654,14 +12654,14 @@
       "cutover_complete": "Perjungta"
     },
     "forkWindows": {
-      "alt": "Du naršyklės langai: veikianti parduotuvė toliau priima užsakymus savo adresu, o jos atšaka tuo pačiu adresu su pridėtu -fork-upgrade ir iškart su HTTPS gauna atnaujinimą bei bandomąjį užsakymą, bet jai neleidžiama siųsti laiškų klientams ar nuskaityti pinigų iš kortelių.",
-      "shop": "„acme“ parduotuvė",
+      "alt": "Du naršyklės langai: veikianti sistema toliau priima užsakymus savo adresu, o jos kopija tuo pačiu adresu su pridėtu -fork-upgrade ir iškart su HTTPS gauna atnaujinimą bei bandomąjį užsakymą, bet jai neleidžiama siųsti laiškų klientams ar nuskaityti pinigų iš kortelių.",
+      "shop": "„acme“ užsakymai",
       "live": "Veikia",
       "orders": "Šiandienos užsakymai",
       "copied": "Nukopijuota per 64 ms",
       "upgraded": "Atnaujinimas pritaikytas",
       "testOrder": "Pateiktas bandomasis užsakymas",
-      "unchanged": "Veikianti parduotuvė nepakeista",
+      "unchanged": "Veikianti sistema nepakeista",
       "email": "Siųsti patvirtinimo laišką",
       "charge": "Nuskaityti pinigus nuo kortelės",
       "blocked": "Užblokuota: bandomosios kopijos negali siųsti laiškų klientams ar priimti mokėjimų",
@@ -12680,9 +12680,9 @@
         "severity": "Išnaudojamas pažeidžiamumas · kritinis",
         "title": "Santrauka",
         "exposed": "Buvo pažeidžiama: RDC-2026-0001 (aktyviai išnaudojamas, kritinis)",
-        "fixed": "Pataisyta: shop veikia su pataisyta versija (v2.4.1)",
+        "fixed": "Pataisyta: užsakymų sistemoje veikia v2.4.1",
         "recheck": "Pakartotinė patikra: nepažeidžiama",
-        "promoted": "Pataisyta: kopija su v2.4.1 dabar veikia kaip shop",
+        "promoted": "Pataisyta: kopija su v2.4.1 dabar yra veikianti sistema",
         "unchanged": "Pakeista: nieko, kaip prašyta",
         "lostOrders": "Užsakymai po 14:02: tik išsaugotoje senoje kopijoje"
       }
@@ -13150,10 +13150,10 @@
         "moveShop": "Persikelti į kitą regioną",
         "cve": "Pašalinti išnaudojamą CVE",
         "results": {
-          "fork": "Atnaujinimas išbandytas kopijoje. shop nebuvo paliesta.",
+          "fork": "Atnaujinimas išbandytas kopijoje. Užsakymų sistema nepaliesta.",
           "backupNow": "Įkeltos tik pakeistos dalys, užšifruotos. Kopijų saugykla mato tik užšifruotus duomenis.",
-          "moveShop": "shop veikia čia: {targetCity}. Vienas patvirtinimas prieigos raktu, 20,5 s prastovos.",
-          "cve": "Pataisa išbandyta kopijoje, tada shop pataisyta vienu patvirtinimu prieigos raktu."
+          "moveShop": "{targetCity}: užsakymų sistema veikia. Vienas prieigos raktas, 20,5 s prastovos.",
+          "cve": "Pataisa išbandyta kopijoje, tada sistema pataisyta vienu prieigos raktu."
         }
       }
     },

@@ -6081,13 +6081,13 @@
               "title": "複製並修補",
               "description": "複製正式環境，把修正套用到副本，並用真實資料與設定執行您的測試。",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "驗證並部署",
               "description": "在副本上確認漏洞已補上、其他功能沒有壞掉。然後把副本提升為正式環境，這一步會等待通行密鑰；舊資料會保留為備份副本。",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6097,7 +6097,7 @@
                 "status": "嚴重",
                 "items": [
                   "OpenSSL 3.0.8，有漏洞",
-                  "shop :8443，受影響",
+                  "orders :8443，受影響",
                   "files :443，受影響",
                   "website :443，受影響"
                 ],
@@ -6108,7 +6108,7 @@
                 "status": "測試中",
                 "items": [
                   "OpenSSL → 3.0.15，已套用",
-                  "shop 重新啟動，健康",
+                  "orders 重新啟動，健康",
                   "files 重新啟動，健康",
                   "247 項斷言，0 項失敗"
                 ],
@@ -6166,7 +6166,7 @@
           "title": "下一次修補先在副本上試",
           "description": "檢查曝險並測試第一個修正。建立免費帳戶。",
           "primaryCta": "建立免費帳戶",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12375,10 +12375,10 @@
       },
       "recents": {
         "backups": "昨晚的備份正常嗎？",
-        "fork": "複製 shop 做升級測試",
+        "fork": "複製訂單系統做升級測試",
         "move": "將 files 搬到 {targetCity}",
         "cve": "Frankfurt 上的已知遭利用漏洞",
-        "backupNow": "立即備份 shop",
+        "backupNow": "立即備份訂單系統",
         "debugCopy": "在 app 副本上偵錯",
         "deleteLoadtest": "刪除 shop 壓力測試副本",
         "attackCopy": "供攻擊測試的 shop 副本",
@@ -12403,7 +12403,7 @@
         "financialServices": "對 payments 做每季復原測試",
         "forkGitlab": "複製 gitlab 做升級測試",
         "forkNextcloud": "複製 nextcloud 做升級測試",
-        "moveShop": "將 shop 搬到 {targetCity}",
+        "moveShop": "將訂單系統搬到 {targetCity}",
         "patientsDrill": "在正式系統旁還原 patients"
       }
     },
@@ -12416,10 +12416,10 @@
         "answer": "顯示結果"
       },
       "fork": {
-        "source": "shop 持續運作，不受影響",
-        "shared": "分叉（Fork）共用相同磁碟區塊",
+        "source": "原系統持續運作，不受影響",
+        "shared": "副本共用相同磁碟區塊",
         "reflink": "64 毫秒完成複製，收尾設定中",
-        "diverge": "只有分叉的變更佔用空間"
+        "diverge": "只有副本的變更佔用空間"
       },
       "backup": {
         "changed": "僅上傳變更的 4 MiB 資料格",
@@ -12444,7 +12444,7 @@
         "snapshot": "先建立保存副本",
         "fixed": "正式環境已修正並複查",
         "asks": "這一步之前先詢問",
-        "paused": "shop 暫停，顯示維護頁面",
+        "paused": "暫停接單，顯示維護頁面",
         "promoted": "修正已上線，重新接單",
         "switched": "訪客現在連到修正版",
         "reported": "僅回報，未做任何變更",
@@ -12456,10 +12456,10 @@
         "promotedCopy": "修正版已上線",
         "skipped": "已略過並附原因，未做任何變更",
         "saved": "先保存副本，再用您的通行密鑰",
-        "restarted": "shop 以修正版重新啟動"
+        "restarted": "已以修正版重新啟動"
       },
       "forkWindows": {
-        "address": "分叉已在自己的位址上線",
+        "address": "副本已在自己的位址上線",
         "upgrade": "只升級副本",
         "serving": "正式環境持續服務",
         "blocked": "副本無法寄信或扣款"
@@ -12522,7 +12522,7 @@
       "cow_sync": "將資料寫入磁碟",
       "cow_reflink": "共用磁碟區塊",
       "step_claim": "啟動副本",
-      "identity_refresh": "給分叉自己的名稱",
+      "identity_refresh": "給副本自己的名稱",
       "luks_unmount": "鎖定加密磁碟",
       "compose_down": "停止應用程式",
       "docker_stop": "停止容器",
@@ -12537,14 +12537,14 @@
       "cutover_complete": "切換完成"
     },
     "forkWindows": {
-      "alt": "兩個瀏覽器視窗：正式商店在其位址持續接單；它的分叉（Fork）位於加上 -fork-upgrade 的同一位址並立即支援 HTTPS，接受升級與一筆測試訂單，但無法寄信給客戶或向卡片扣款。",
-      "shop": "acme 商店",
+      "alt": "兩個瀏覽器視窗：正式系統在其位址持續接單；它的副本位於加上 -fork-upgrade 的同一位址並立即支援 HTTPS，接受升級與一筆測試訂單，但無法寄信給客戶或向卡片扣款。",
+      "shop": "acme 訂單",
       "live": "正式",
       "orders": "今日訂單",
       "copied": "64 毫秒完成複製",
       "upgraded": "已套用升級",
       "testOrder": "已下測試訂單",
-      "unchanged": "正式商店未變動",
+      "unchanged": "正式系統未變動",
       "email": "寄送確認信",
       "charge": "向卡片扣款",
       "blocked": "已封鎖：測試副本無法寄信給客戶或收款",
@@ -12563,9 +12563,9 @@
         "severity": "已知遭利用的漏洞 · 重大",
         "title": "摘要",
         "exposed": "曾暴露於：RDC-2026-0001（已知遭利用，重大）",
-        "fixed": "已修正：shop 執行修正版（v2.4.1）",
+        "fixed": "已修正：訂單系統執行 v2.4.1",
         "recheck": "複查：未暴露",
-        "promoted": "已修正：含 v2.4.1 的副本現在以 shop 提供服務",
+        "promoted": "已修正：含 v2.4.1 的副本現已上線",
         "unchanged": "依您要求，未做任何變更",
         "lostOrders": "14:02 之後的訂單：僅在保留的舊副本中"
       }
@@ -13033,10 +13033,10 @@
         "moveShop": "搬到另一個區域",
         "cve": "修補已遭利用的 CVE",
         "results": {
-          "fork": "升級已在副本上測試。shop 未受影響。",
+          "fork": "升級已在副本上測試。訂單系統未受影響。",
           "backupNow": "只上傳有變更的部分，並已加密。儲存區只看得到加密的資料。",
-          "moveShop": "只用一次通行密鑰、停機 20.5 秒，shop 已在 {targetCity} 執行。",
-          "cve": "先在副本上測試修正，再用一次通行密鑰修好 shop。"
+          "moveShop": "只用一次通行密鑰、停機 20.5 秒，訂單系統已在 {targetCity} 執行。",
+          "cve": "先在副本上測試修正，再用一次通行密鑰修好訂單系統。"
         }
       }
     },

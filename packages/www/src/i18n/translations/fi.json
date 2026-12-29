@@ -6151,13 +6151,13 @@
               "title": "Kopioi + paikkaa",
               "description": "Kopioi tuotanto, tee korjaus kopioon ja aja testisi oikeilla tiedoilla ja asetuksilla.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Todenna + ota käyttöön",
               "description": "Tarkista kopiolla, että aukko on tukittu eikä muuta ole rikkoutunut. Nosta kopio sitten tuotantoon, mikä odottaa pääsyavainta. Vanhat tiedot jäävät varmuuskopioksi.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6167,7 +6167,7 @@
                 "status": "Kriittinen",
                 "items": [
                   "OpenSSL 3.0.8, HAAVOITTUVA",
-                  "shop :8443, altistunut",
+                  "orders :8443, altistunut",
                   "files :443, altistunut",
                   "website :443, altistunut"
                 ],
@@ -6178,7 +6178,7 @@
                 "status": "Testataan",
                 "items": [
                   "OpenSSL → 3.0.15, ASENNETTU",
-                  "shop uudelleenkäynnistys, kunnossa",
+                  "orders uudelleenkäynnistys, kunnossa",
                   "files uudelleenkäynnistys, kunnossa",
                   "247 väitettä, 0 virhettä"
                 ],
@@ -6236,7 +6236,7 @@
           "title": "Kokeile seuraavaa korjausta ensin kopiolla",
           "description": "Tarkista altistus ja testaa ensimmäinen korjaus. Luo maksuton tili.",
           "primaryCta": "Luo maksuton tili",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12470,10 +12470,10 @@
       },
       "recents": {
         "backups": "Ovatko viime yön varmuuskopiot kunnossa?",
-        "fork": "Kopioi shop päivitystestiä varten",
+        "fork": "Kopioi tilausjärjestelmä päivitystestiä varten",
         "move": "Siirrä files kohteeseen {targetCity}",
         "cve": "Tunnetusti hyväksikäytetyt haavoittuvuudet: Frankfurt",
-        "backupNow": "Varmuuskopioi shop nyt",
+        "backupNow": "Varmuuskopioi tilausjärjestelmä nyt",
         "debugCopy": "Selvitä bugi app-kopiossa",
         "deleteLoadtest": "Poista shop-säilön kuormitustestikopio",
         "attackCopy": "Kopio shopista hyökkäystestiin",
@@ -12498,7 +12498,7 @@
         "financialServices": "Aja payments-säilön neljännesvuosittainen palautumistesti",
         "forkGitlab": "Kopioi gitlab päivitystestiä varten",
         "forkNextcloud": "Kopioi nextcloud päivitystestiä varten",
-        "moveShop": "Siirrä shop kohteeseen {targetCity}",
+        "moveShop": "Siirrä tilausjärjestelmä kohteeseen {targetCity}",
         "patientsDrill": "Palauta patients tuotantojärjestelmän rinnalle"
       }
     },
@@ -12511,10 +12511,10 @@
         "answer": "Näyttää tuloksen"
       },
       "fork": {
-        "source": "shop toimii edelleen koskemattomana",
-        "shared": "Haarauma käyttää samoja levylohkoja",
+        "source": "Alkuperäinen toimii edelleen koskemattomana",
+        "shared": "Kopio käyttää samoja levylohkoja",
         "reflink": "Kopioitu 64 ms:ssa, viimeistellään",
-        "diverge": "Vain haarauman muutokset vievät tilaa"
+        "diverge": "Vain kopion muutokset vievät tilaa"
       },
       "backup": {
         "changed": "Vain muuttuneet 4 MiB:n solut lähetetään",
@@ -12539,7 +12539,7 @@
         "snapshot": "Ensin tallennetaan kopio",
         "fixed": "Tuotanto korjattu ja tarkistettu uudelleen",
         "asks": "Kysyy ennen tätä vaihetta",
-        "paused": "Shop tauolla, huoltosivu näkyvissä",
+        "paused": "Tilaukset tauolla, huoltosivu näkyvissä",
         "promoted": "Korjaus on käytössä, tilaukset avautuvat",
         "switched": "Kävijät saavat nyt korjatun version",
         "reported": "Vain raportoitu, mitään ei muutettu",
@@ -12551,10 +12551,10 @@
         "promotedCopy": "Korjattu versio on nyt käytössä",
         "skipped": "Ohitettu perustellusti, mitään ei muutettu",
         "saved": "Ensin kopio talteen, sitten pääsyavaimesi",
-        "restarted": "shop käynnistyy korjattuna versiona"
+        "restarted": "Käynnistetty uudelleen korjattuna versiona"
       },
       "forkWindows": {
-        "address": "Haarauma käytössä omassa osoitteessaan",
+        "address": "Kopio käytössä omassa osoitteessaan",
         "upgrade": "Päivitä vain kopio",
         "serving": "Tuotanto palvelee edelleen",
         "blocked": "Kopiot eivät lähetä sähköpostia eivätkä veloita"
@@ -12617,7 +12617,7 @@
       "cow_sync": "Kirjoita tiedot levylle",
       "cow_reflink": "Jaa levylohkot",
       "step_claim": "Käynnistä kopio",
-      "identity_refresh": "Anna haaraumalle oma nimi",
+      "identity_refresh": "Anna kopiolle oma nimi",
       "luks_unmount": "Lukitse salattu levy",
       "compose_down": "Pysäytä sovellus",
       "docker_stop": "Pysäytä kontit",
@@ -12632,14 +12632,14 @@
       "cutover_complete": "Vaihto valmis"
     },
     "forkWindows": {
-      "alt": "Kaksi selainikkunaa: tuotantokauppa ottaa edelleen tilauksia omassa osoitteessaan, kun taas sen haarauma, samassa osoitteessa, johon on lisätty -fork-upgrade, ja heti HTTPS:llä, saa päivityksen ja testitilauksen, mutta sitä estetään lähettämästä asiakkaille sähköpostia tai veloittamasta kortteja.",
-      "shop": "acme-kauppa",
+      "alt": "Kaksi selainikkunaa: tuotantojärjestelmä ottaa edelleen tilauksia omassa osoitteessaan, kun taas sen kopio, samassa osoitteessa, johon on lisätty -fork-upgrade, ja heti HTTPS:llä, saa päivityksen ja testitilauksen, mutta sitä estetään lähettämästä asiakkaille sähköpostia tai veloittamasta kortteja.",
+      "shop": "acme-tilaukset",
       "live": "Tuotanto",
       "orders": "Tilaukset tänään",
       "copied": "Kopioitu 64 ms:ssa",
       "upgraded": "Päivitys tehty",
       "testOrder": "Testitilaus tehty",
-      "unchanged": "Tuotantokauppa ennallaan",
+      "unchanged": "Tuotantojärjestelmä ennallaan",
       "email": "Lähetä vahvistusviesti",
       "charge": "Veloita kortti",
       "blocked": "Estetty: testikopiot eivät voi lähettää asiakkaille sähköpostia eivätkä ottaa maksuja",
@@ -12658,9 +12658,9 @@
         "severity": "Tunnetusti hyväksikäytetty haavoittuvuus · kriittinen",
         "title": "Yhteenveto",
         "exposed": "Oli altis: RDC-2026-0001 (tunnetusti hyväksikäytetty, kriittinen)",
-        "fixed": "Korjattu: shop käyttää korjattua versiota (v2.4.1)",
+        "fixed": "Korjattu: tilausjärjestelmässä on v2.4.1",
         "recheck": "Uusi tarkistus: ei altis",
-        "promoted": "Korjattu: v2.4.1-kopio palvelee nyt nimellä shop",
+        "promoted": "Korjattu: v2.4.1-kopio on nyt käytössä",
         "unchanged": "Muutettu: ei mitään, kuten pyydettiin",
         "lostOrders": "Tilaukset klo 14.02 jälkeen: vain säilytetyssä vanhassa kopiossa"
       }
@@ -13128,10 +13128,10 @@
         "moveShop": "Siirrä toiselle alueelle",
         "cve": "Paikkaa hyväksikäytetty CVE",
         "results": {
-          "fork": "Päivitys testattu kopiossa. shop-säilöön ei koskettu.",
+          "fork": "Päivitys testattu kopiossa. Tilausjärjestelmään ei koskettu.",
           "backupNow": "Vain muuttuneet osat lähetettiin, salattuina. Kopiovarasto näkee vain salattua dataa.",
-          "moveShop": "shop toimii kohteessa {targetCity} yhden pääsyavaimen ja 20,5 s:n katkon jälkeen.",
-          "cve": "Korjaus testattiin kopiossa, sitten shop korjattiin yhden pääsyavaimen jälkeen."
+          "moveShop": "Tilausjärjestelmä toimii: {targetCity}, yksi pääsyavain, 20,5 s katko.",
+          "cve": "Korjaus testattiin kopiossa, sitten tilausjärjestelmä korjattiin pääsyavaimella."
         }
       }
     },

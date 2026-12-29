@@ -210,10 +210,10 @@ describe('the vulnerability story: rehearse on a safe copy, then production afte
     expect(marked('resolved')).toEqual([13]);
     const last = frames.at(-1)?.messages ?? [];
     // Strategy S1: the rehearsal fork, its start, the snapshot (an immutable fork), production waits.
-    expect(lineOf(last, 'c2')).toBe('rdc repo fork shop@fra-1 --tag fix');
-    expect(lineOf(last, 'c3')).toBe('rdc repo up shop:fix@fra-1');
-    expect(lineOf(last, 'c6')).toBe('rdc repo fork shop@fra-1 --immutable --tag before-fix');
-    expect(lineOf(last, 'c7')).toBe('rdc repo up shop@fra-1');
+    expect(lineOf(last, 'c2')).toBe('rdc repo fork orders@fra-1 --tag fix');
+    expect(lineOf(last, 'c3')).toBe('rdc repo up orders:fix@fra-1');
+    expect(lineOf(last, 'c6')).toBe('rdc repo fork orders@fra-1 --immutable --tag before-fix');
+    expect(lineOf(last, 'c7')).toBe('rdc repo up orders@fra-1');
     const production = frames[11]?.messages.flatMap(callsOf).find((c) => c.outcome === 'held');
     expect(production?.reason).toBe('Waiting for your passkey');
   });

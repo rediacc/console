@@ -110,7 +110,7 @@ describe('the sample regions', () => {
       expect(data).toMatchObject({
         source: pair.source.id,
         target: pair.target.id,
-        repo: 'shop',
+        repo: 'orders',
       });
     }
   });

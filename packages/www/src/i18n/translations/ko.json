@@ -8617,7 +8617,7 @@
       "vulnerabilityManagement": {
         "blurb": "공격자가 오기 전에 취약점을 수정",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag fix --up",
+          "command": "rdc repo fork orders --tag fix --up",
           "description": "노출 여부를 확인하고 첫 수정을 테스트하세요. 무료 계정을 만드세요.",
           "primaryCta": "무료 계정 만들기",
           "title": "다음 패치는 사본에서 먼저 해 보세요"
@@ -8644,7 +8644,7 @@
                 "status": "긴급",
                 "items": [
                   "OpenSSL 3.0.8 - 취약",
-                  "shop :8443, 영향받음",
+                  "orders :8443, 영향받음",
                   "files :443, 영향받음",
                   "website :443, 영향받음"
                 ],
@@ -8655,7 +8655,7 @@
                 "status": "테스트 중",
                 "items": [
                   "OpenSSL → 3.0.15 - 적용됨",
-                  "shop 재시작, 정상",
+                  "orders 재시작, 정상",
                   "files 재시작, 정상",
                   "247개 어서션 - 실패 0건"
                 ],
@@ -8685,13 +8685,13 @@
               "title": "복제 + 패치",
               "description": "프로덕션을 복사하고, 사본에 수정을 적용한 다음, 실제 데이터와 설정으로 테스트를 실행하세요.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "검증 + 배포",
               "description": "사본에서 취약점이 막혔고 다른 것이 깨지지 않았는지 확인하세요. 그런 다음 사본을 프로덕션으로 승격하세요. 이 단계는 패스키를 기다리며, 기존 데이터는 백업 사본으로 남아요.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "title": "찾고, 사본을 고치고, 적용하세요"
@@ -12437,13 +12437,13 @@
       },
       "recents": {
         "backups": "어젯밤 백업은 괜찮은가요?",
-        "fork": "업그레이드 테스트를 위해 shop 저장소 복사",
+        "fork": "업그레이드 테스트를 위해 주문 시스템 복사",
         "forkNextcloud": "업그레이드 테스트를 위해 nextcloud 저장소 복사",
         "forkGitlab": "업그레이드 테스트를 위해 gitlab 저장소 복사",
         "move": "files 저장소를 {targetCity} 서버로 이동",
         "cve": "프랑크푸르트의 알려진 악용 취약점",
-        "backupNow": "지금 shop 저장소 백업",
-        "moveShop": "shop 저장소를 {targetCity} 서버로 이동",
+        "backupNow": "지금 주문 시스템 백업",
+        "moveShop": "주문 시스템을 {targetCity} 서버로 이동",
         "debugCopy": "app 사본에서 버그 디버깅",
         "deleteLoadtest": "shop 부하 테스트 사본 삭제",
         "attackCopy": "공격해 볼 shop 사본",
@@ -12478,10 +12478,10 @@
         "answer": "결과를 보여 줘요"
       },
       "fork": {
-        "source": "shop 저장소는 그대로 계속 실행돼요",
-        "shared": "포크는 같은 디스크 블록을 공유해요",
+        "source": "원본은 그대로 계속 실행돼요",
+        "shared": "사본은 같은 디스크 블록을 공유해요",
         "reflink": "64 ms 만에 복사, 설정 마무리 중",
-        "diverge": "포크에서 바뀐 부분만 공간을 써요"
+        "diverge": "사본에서 바뀐 부분만 공간을 써요"
       },
       "backup": {
         "changed": "바뀐 4 MiB 셀만 업로드해요",
@@ -12506,7 +12506,7 @@
         "snapshot": "저장된 사본이 먼저예요",
         "fixed": "프로덕션 수정 후 다시 확인함",
         "asks": "이 단계 전에 물어봐요",
-        "paused": "점검 페이지 뒤로 쇼핑몰 일시 중지",
+        "paused": "점검 페이지 뒤로 주문 시스템 일시 중지",
         "promoted": "수정이 적용되어 주문이 다시 열려요",
         "switched": "방문자가 이제 수정된 버전에 접속해요",
         "reported": "보고만 하고 아무것도 바꾸지 않았어요",
@@ -12518,10 +12518,10 @@
         "promotedCopy": "수정된 버전이 이제 운영 중이에요",
         "skipped": "이유와 함께 건너뛰었고, 아무것도 바꾸지 않았어요",
         "saved": "먼저 사본을 저장하고, 그다음 패스키",
-        "restarted": "shop 저장소가 수정된 버전으로 다시 시작돼요"
+        "restarted": "수정된 버전으로 다시 시작됨"
       },
       "forkWindows": {
-        "address": "포크가 자체 주소로 실행 중",
+        "address": "사본이 자체 주소로 실행 중",
         "upgrade": "사본만 업그레이드",
         "serving": "프로덕션은 계속 서비스해요",
         "blocked": "사본은 이메일을 보내거나 결제할 수 없어요"
@@ -12584,7 +12584,7 @@
       "cow_sync": "데이터를 디스크에 기록",
       "cow_reflink": "디스크 블록 공유",
       "step_claim": "사본 시작",
-      "identity_refresh": "포크에 고유한 이름 부여",
+      "identity_refresh": "사본에 고유한 이름 부여",
       "luks_unmount": "암호화된 디스크 잠금",
       "compose_down": "앱 중지",
       "docker_stop": "컨테이너 중지",
@@ -12599,14 +12599,14 @@
       "cutover_complete": "전환 완료"
     },
     "forkWindows": {
-      "alt": "브라우저 창 두 개예요. 운영 중인 쇼핑몰은 자기 주소에서 계속 주문을 받고, 같은 주소에 -fork-upgrade가 붙고 곧바로 HTTPS가 적용된 포크는 업그레이드와 테스트 주문을 받지만 고객에게 이메일을 보내거나 카드를 결제하는 것은 차단돼요.",
-      "shop": "acme 쇼핑몰",
+      "alt": "브라우저 창 두 개예요. 운영 중인 시스템은 자기 주소에서 계속 주문을 받고, 같은 주소에 -fork-upgrade가 붙고 곧바로 HTTPS가 적용된 사본은 업그레이드와 테스트 주문을 받지만 고객에게 이메일을 보내거나 카드를 결제하는 것은 차단돼요.",
+      "shop": "acme 주문",
       "live": "운영 중",
       "orders": "오늘의 주문",
       "copied": "64 ms 만에 복사됨",
       "upgraded": "업그레이드 적용됨",
       "testOrder": "테스트 주문 접수됨",
-      "unchanged": "운영 중인 쇼핑몰은 그대로",
+      "unchanged": "운영 중인 시스템은 그대로",
       "email": "확인 이메일 보내기",
       "charge": "카드 결제",
       "blocked": "차단됨: 테스트 사본은 고객에게 이메일을 보내거나 결제를 받을 수 없어요",
@@ -12625,9 +12625,9 @@
         "severity": "알려진 악용 취약점 · 심각",
         "title": "요약",
         "exposed": "노출되어 있었음: RDC-2026-0001 (알려진 악용, 심각)",
-        "fixed": "수정됨: shop 저장소가 수정된 버전(v2.4.1)으로 실행 중",
+        "fixed": "수정됨: 주문 시스템이 v2.4.1로 실행 중",
         "recheck": "다시 확인: 노출되지 않음",
-        "promoted": "수정됨: v2.4.1이 적용된 사본이 이제 shop 저장소로 서비스 중",
+        "promoted": "수정됨: v2.4.1 사본이 이제 서비스 중",
         "unchanged": "변경: 요청대로 없음",
         "lostOrders": "14:02 이후 주문: 보관된 기존 사본에만 있음"
       }
@@ -12737,10 +12737,10 @@
         "moveShop": "다른 리전으로 이동",
         "cve": "악용된 CVE 패치",
         "results": {
-          "fork": "복사본에서 업그레이드를 테스트했어요. shop 저장소는 그대로예요.",
+          "fork": "사본에서 업그레이드를 테스트했어요. 주문 시스템은 그대로예요.",
           "backupNow": "변경된 부분만 암호화해 업로드했어요. 백업 저장소에는 암호화된 데이터만 보여요.",
-          "moveShop": "패스키 한 번, 다운타임 20.5초로 shop 저장소가 이제 {targetCity} 서버에서 실행 중이에요.",
-          "cve": "복사본에서 수정을 테스트한 뒤, 패스키 한 번으로 shop 저장소를 수정했어요."
+          "moveShop": "패스키 한 번, 다운타임 20.5초로 주문 시스템이 이제 {targetCity} 서버에서 실행 중이에요.",
+          "cve": "사본에서 수정을 테스트한 뒤, 패스키 한 번으로 주문 시스템을 수정했어요."
         }
       }
     },

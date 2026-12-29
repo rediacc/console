@@ -11,7 +11,7 @@
  * question stays in view while the picture plays (chat-scroll.ts).
  *
  * The Fork tab tells more once its picture settles: two small browser windows take the picture's place (the fork's
- * own address, the copy upgraded and blocked from email and payments while the live shop keeps serving;
+ * own address, the copy upgraded and blocked from email and payments while the live system keeps serving;
  * ForkWindows.tsx), with their captions after the picture's in the step control. On a narrow stage the card has
  * no room for them under the question, so they rise as a sheet over the reply and the idle bar, below the question.
  *
@@ -340,7 +340,7 @@ export function TabChat({
       next: (s) => nextTab(s, plan),
       delay: (s) => delayOfTab(s, plan),
       fading: (s) => s.phase === 'fade',
-      rest: () => restTab(plan),
+      rest: () => restTab(plan, host.opening),
       final: () => finalTab(plan),
       reducedStart: () => reducedTab(plan),
     },

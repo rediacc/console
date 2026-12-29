@@ -13,6 +13,8 @@ export interface ChatHost {
   prefix: string;
   /** Start at the first caption, or at the finished chat (a step back from the next chat). */
   entry: 'start' | 'end';
+  /** The player's first play: what a visitor sees first. */
+  opening: boolean;
   /** The chat would loop: the player moves on. */
   onEnd: () => void;
   /** A step went past the first (-1) or the last (1) caption. */

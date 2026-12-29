@@ -74,6 +74,8 @@ export interface TabState {
    * fade in and pause, then sends; a loop's next play types the question again from nothing.
    */
   rest?: boolean;
+  /** At rest, the question shows as already asked, and the bar is empty (the player's first play, restTab). */
+  asked?: boolean;
 }
 
 export const TAB_TIMING = {
@@ -146,11 +148,13 @@ export function initialTab(): TabState {
 /**
  * The first frame, what the server renders and a stage scrolled back into view shows (pages review 2026-12-14:
  * an empty bar under the worry read as a blank panel at rest): with an intent, the question in full beside the
- * worry, as reduced motion opens; else the question typing from nothing.
+ * worry, as reduced motion opens; else the question typing from nothing. `opening`: the first thing a visitor sees,
+ * where the chat starts with the question as asked (operator decision 2026-12-29); it plays on like any other.
  */
-export function restTab(plan: TabPlan): TabState {
+export function restTab(plan: TabPlan, opening = false): TabState {
   if (!plan.intent) return initialTab();
-  return { phase: 'typing', n: plan.question.length, pos: 0, beat: 0, rest: true };
+  const rest: TabState = { phase: 'typing', n: plan.question.length, pos: 0, beat: 0, rest: true };
+  return opening ? { ...rest, asked: true } : rest;
 }
 
 const lastPos = (plan: TabPlan) => positionsOf(plan.track) - 1;
@@ -284,6 +288,7 @@ export function viewOfTab(
   const { shown } = plan;
   switch (state.phase) {
     case 'typing':
+      if (state.asked) return { ...base, messages: [question], running: false };
       return { ...base, value: plan.question.slice(0, state.n), messages: [], running: false };
     case 'sent':
       return { ...base, messages: [question] };

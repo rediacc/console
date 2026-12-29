@@ -13,13 +13,13 @@
  * - A new fork starts with an empty secrets map and reaches only container registries, so it cannot email
  *   customers or take payments (src/content/docs/en/repositories-secrets.md, rules-of-rediacc-networking.md).
  *
- * The shop, its version numbers and its order counts are invented.
+ * The orders system, its version numbers and its order counts are invented.
  */
 
 export interface ForkAddress {
   /** The service, for example `www`. */
   svc: string;
-  /** The repo, for example `shop`. */
+  /** The repo, for example `orders`. */
   repo: string;
   /** The machine, for example `fra-1`. */
   machine: string;
@@ -29,10 +29,10 @@ export interface ForkAddress {
   tag: string;
 }
 
-/** The home's invented shop (the Fork tab's chat forks shop@fra-1 with --tag upgrade). */
+/** The home's invented orders system (its chat copies orders@fra-1 with --tag upgrade). */
 export const HOME_FORK_ADDRESS: ForkAddress = {
   svc: 'www',
-  repo: 'shop',
+  repo: 'orders',
   machine: 'fra-1',
   base: 'acme.example',
   tag: 'upgrade',
@@ -54,7 +54,7 @@ export function forkAddressOf(a: ForkAddress): {
 
 /**
  * The story's steps, in order: 0 the fork opens at its own address, 1 the upgrade lands on the copy only, 2 a
- * test order on the copy while the live shop keeps taking orders, 3 the copy's email and charge are blocked.
+ * test order on the copy while the live system keeps taking orders, 3 the copy's email and charge are blocked.
  */
 export const FORK_STEPS = ['address', 'upgrade', 'serving', 'blocked'] as const;
 export type ForkStep = (typeof FORK_STEPS)[number];
@@ -74,15 +74,15 @@ export const FORK_STEP_MS: Readonly<Record<ForkStep, number>> = {
  */
 export const FORK_MORPH_TIMING = { startMs: 80, perCharMs: 16, loadMs: 0 } as const;
 
-/** The live shop takes an order every this many ms while the story plays. */
+/** The live system takes an order every this many ms while the story plays. */
 export const ORDER_TICK_MS = 2600;
 
-/** The invented shop: its version before and after the upgrade, and its order count when the fork is made. */
-export const SHOP = { version: '2.4', upgraded: '3.0', orders: 1284 } as const;
+/** The invented orders system: its version before and after the upgrade, and its order count when the fork is made. */
+export const ORDERS_SYSTEM = { version: '2.4', upgraded: '3.0', orders: 1284 } as const;
 
 /**
  * The order counters: the fork copies the original's count at step 0 and keeps it (`atFork`), gaining only its
- * one test order; the live shop is already past it and keeps taking orders on its own (`ticks`, never fewer than
+ * one test order; the live system is already past it and keeps taking orders on its own (`ticks`, never fewer than
  * the step so a jump still shows it moving on). Round 3, item 5: a copy count that followed the live one read as
  * "falling behind".
  */
@@ -91,15 +91,15 @@ export function ordersOf(
   ticks: number
 ): { original: number; atFork: number; test: boolean } {
   return {
-    original: SHOP.orders + 2 + Math.max(ticks, step),
-    atFork: SHOP.orders,
+    original: ORDERS_SYSTEM.orders + 2 + Math.max(ticks, step),
+    atFork: ORDERS_SYSTEM.orders,
     test: step >= 2,
   };
 }
 
 /** The captions of the steps (the tab's StepNav, after the fork row's own), six words or fewer each. */
 export const FORK_STEP_CAPTIONS: Readonly<Record<ForkStep, readonly [string, string]>> = {
-  address: ['visual.captions.forkWindows.address', 'Fork live at its own address'],
+  address: ['visual.captions.forkWindows.address', 'Copy live at its own address'],
   upgrade: ['visual.captions.forkWindows.upgrade', 'Upgrade only the copy'],
   serving: ['visual.captions.forkWindows.serving', 'Production keeps serving'],
   blocked: ['visual.captions.forkWindows.blocked', "Copies can't email or charge"],
@@ -109,9 +109,9 @@ export const FORK_STEP_CAPTIONS: Readonly<Record<ForkStep, readonly [string, str
 export const FORK_WINDOWS_TEXT = {
   alt: [
     'visual.forkWindows.alt',
-    'Two browser windows: the live shop keeps taking orders at its address while its fork, at the same address with -fork-upgrade added and HTTPS at once, gets the upgrade and a test order but is blocked from emailing customers or charging cards.',
+    'Two browser windows: the live system keeps taking orders at its address while its copy, at the same address with -fork-upgrade added and HTTPS at once, gets the upgrade and a test order but is blocked from emailing customers or charging cards.',
   ],
-  shop: ['visual.forkWindows.shop', 'acme shop'],
+  shop: ['visual.forkWindows.shop', 'acme orders'],
   live: ['visual.forkWindows.live', 'Live'],
   orders: ['visual.forkWindows.orders', 'Orders today'],
   copied: ['visual.forkWindows.copied', 'Copied in 64 ms'],
@@ -120,7 +120,7 @@ export const FORK_WINDOWS_TEXT = {
   atFork: ['visual.forkWindows.atFork', '{{count}} when copied'],
   plusTest: ['visual.forkWindows.plusTest', '+ 1 test'],
   stillTaking: ['visual.forkWindows.stillTaking', 'still taking orders'],
-  unchanged: ['visual.forkWindows.unchanged', 'Live shop unchanged'],
+  unchanged: ['visual.forkWindows.unchanged', 'Live system unchanged'],
   email: ['visual.forkWindows.email', 'Send confirmation email'],
   charge: ['visual.forkWindows.charge', 'Charge card'],
   blocked: [

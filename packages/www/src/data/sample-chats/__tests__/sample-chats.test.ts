@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { parseRdcCommand } from '../../../../scripts/lib/cli-reference-catalog.js';
 import { fillRegions, REGIONS } from '../../../components/live/regions';
 import {
+  aiChats,
   HOME_CHAT_IDS,
   heroChats,
   homeChats,
@@ -41,6 +42,15 @@ function replyProblems(message: Message): string[] {
   return problems;
 }
 
+const SAID = ['title', 'text', 'worry', 'result', 'label', 'description', 'question'] as const;
+
+/** Every sentence and label of a chat, without its commands and their raw output. */
+function saidIn(value: unknown, key = ''): string[] {
+  if (typeof value === 'string') return (SAID as readonly string[]).includes(key) ? [value] : [];
+  if (Array.isArray(value)) return value.flatMap((item) => saidIn(item, key));
+  return Object.entries(value ?? {}).flatMap(([k, v]) => saidIn(v, k));
+}
+
 describe('sample chats', () => {
   it('exports every JSON file in the folder', () => {
     expect(sampleChats.map((chat) => `${chat.id}.json`).sort(byName)).toEqual(
@@ -53,6 +63,17 @@ describe('sample chats', () => {
       'move-a-repo',
       'fix-a-cve',
     ]);
+  });
+
+  it("follows the film on the home page: a company's orders system, and a copy, never a fork, in the words", () => {
+    for (const chat of [...homeChats, ...aiChats]) {
+      expect(JSON.stringify({ ...chat, id: '', source: '' }), chat.id).not.toMatch(/\bshop\b/i);
+      for (const said of saidIn(chat)) {
+        expect(said, chat.id).not.toMatch(/\bfork/i);
+        // The app's name as a subject reads as the things themselves: "orders takes no orders".
+        expect(said, chat.id).not.toMatch(/\borders (now )?(is|was|runs|stays|shows|takes)\b/i);
+      }
+    }
   });
 
   describe.each(files)('%s', (file) => {

@@ -6157,13 +6157,13 @@
               "title": "Kopija + ielāps",
               "description": "Nokopējiet produkcijas vidi, piemērojiet labojumu kopijā un palaidiet testus ar īstiem datiem un iestatījumiem.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Pārbaude + ieviešana",
               "description": "Pārbaudiet kopijā, ka caurums aizvērts un nekas cits nav salūzis. Tad pārceliet kopiju produkcijas vidē, un šis solis gaida piekļuves atslēgu; vecie dati paliek kā rezerves kopija.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6173,7 +6173,7 @@
                 "status": "Kritiska",
                 "items": [
                   "OpenSSL 3.0.8, IEVAINOJ.",
-                  "shop :8443, skarts",
+                  "orders :8443, skarts",
                   "files :443, skarts",
                   "website :443, skarts"
                 ],
@@ -6184,7 +6184,7 @@
                 "status": "Testē",
                 "items": [
                   "OpenSSL → 3.0.15, PIEMĒROTS",
-                  "shop restartēts, darbspējīgs",
+                  "orders restartēts, darbspējīgs",
                   "files restartēts, darbspējīgs",
                   "247 pārbaudes, 0 kļūmju"
                 ],
@@ -6242,7 +6242,7 @@
           "title": "Nākamo ielāpu vispirms izmēģiniet kopijā",
           "description": "Pārbaudiet apdraudējumu un pirmo labojumu. Izveidojiet bezmaksas kontu.",
           "primaryCta": "Izveidot bezmaksas kontu",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12476,10 +12476,10 @@
       },
       "recents": {
         "backups": "Vai nakts rezerves kopijas ir kārtībā?",
-        "fork": "Kopēt shop jauninājuma testam",
+        "fork": "Kopēt pasūtījumu sistēmu jauninājuma testam",
         "move": "Pārcelt files uz {targetCity}",
         "cve": "Uzbrukumos izmantotas ievainojamības ierīcē Frankfurt",
-        "backupNow": "Izveidot shop rezerves kopiju tagad",
+        "backupNow": "Izveidot pasūtījumu sistēmas rezerves kopiju tagad",
         "debugCopy": "Atkļūdot kļūdu app kopijā",
         "deleteLoadtest": "Dzēst shop slodzes testa kopiju",
         "attackCopy": "shop kopija, kurai uzbrukt",
@@ -12504,7 +12504,7 @@
         "financialServices": "Veikt payments ceturkšņa atkopšanas testu",
         "forkGitlab": "Kopēt gitlab jauninājuma testam",
         "forkNextcloud": "Kopēt nextcloud jauninājuma testam",
-        "moveShop": "Pārcelt shop uz {targetCity}",
+        "moveShop": "Pārcelt pasūtījumu sistēmu uz {targetCity}",
         "patientsDrill": "Atjaunot patients blakus strādājošai sistēmai"
       }
     },
@@ -12517,10 +12517,10 @@
         "answer": "Parāda rezultātu"
       },
       "fork": {
-        "source": "shop darbojas neskarts",
-        "shared": "Atzarojumam ir tie paši diska bloki",
+        "source": "Oriģināls darbojas neskarts",
+        "shared": "Kopijai ir tie paši diska bloki",
         "reflink": "Nokopēts 64 ms laikā, pabeidz sagatavošanu",
-        "diverge": "Vietu aizņem tikai izmaiņas"
+        "diverge": "Vietu aizņem tikai izmaiņas kopijā"
       },
       "backup": {
         "changed": "Augšupielādē tikai mainītās 4 MiB šūnas",
@@ -12545,7 +12545,7 @@
         "snapshot": "Vispirms saglabāta kopija",
         "fixed": "Produkcijas vide salabota un atkal pārbaudīta",
         "asks": "Jautā pirms šī soļa",
-        "paused": "Veikals apturēts, rāda apkopes lapu",
+        "paused": "Pasūtījumu sistēma apturēta, rāda apkopes lapu",
         "promoted": "Labojums darbojas, pasūtījumi atsākas",
         "switched": "Apmeklētāji nonāk salabotajā versijā",
         "reported": "Tikai ziņots, nekas nav mainīts",
@@ -12557,10 +12557,10 @@
         "promotedCopy": "Salabotā versija tagad darbojas",
         "skipped": "Izlaists ar pamatojumu, nekas nav mainīts",
         "saved": "Vispirms kopija, tad jūsu piekļuves atslēga",
-        "restarted": "shop restartējas salabotajā versijā"
+        "restarted": "Restartēts salabotajā versijā"
       },
       "forkWindows": {
-        "address": "Atzarojums darbojas savā adresē",
+        "address": "Kopija darbojas savā adresē",
         "upgrade": "Jauniniet tikai kopiju",
         "serving": "Produkcijas vide turpina strādāt",
         "blocked": "Kopijas nesūta e-pastus un neiekasē naudu"
@@ -12623,7 +12623,7 @@
       "cow_sync": "Ierakstīt datus diskā",
       "cow_reflink": "Koplietot diska blokus",
       "step_claim": "Palaist kopiju",
-      "identity_refresh": "Dot atzarojumam savu vārdu",
+      "identity_refresh": "Dot kopijai savu vārdu",
       "luks_unmount": "Aizslēgt šifrēto disku",
       "compose_down": "Apturēt lietotni",
       "docker_stop": "Apturēt konteinerus",
@@ -12638,14 +12638,14 @@
       "cutover_complete": "Pārslēgšana pabeigta"
     },
     "forkWindows": {
-      "alt": "Divi pārlūka logi: strādājošais veikals turpina pieņemt pasūtījumus savā adresē, bet tā atzarojums tajā pašā adresē ar pielikumu -fork-upgrade un uzreiz ar HTTPS saņem jauninājumu un testa pasūtījumu, taču tam ir liegts sūtīt e-pastus klientiem un iekasēt naudu no kartēm.",
-      "shop": "acme veikals",
+      "alt": "Divi pārlūka logi: strādājošā sistēma turpina pieņemt pasūtījumus savā adresē, bet tās kopija tajā pašā adresē ar pielikumu -fork-upgrade un uzreiz ar HTTPS saņem jauninājumu un testa pasūtījumu, taču tai ir liegts sūtīt e-pastus klientiem un iekasēt naudu no kartēm.",
+      "shop": "acme pasūtījumi",
       "live": "Darbojas",
       "orders": "Šodienas pasūtījumi",
       "copied": "Nokopēts 64 ms laikā",
       "upgraded": "Jauninājums uzlikts",
       "testOrder": "Testa pasūtījums veikts",
-      "unchanged": "Veikals nav mainīts",
+      "unchanged": "Strādājošā sistēma nav mainīta",
       "email": "Sūtīt apstiprinājuma e-pastu",
       "charge": "Iekasēt no kartes",
       "blocked": "Liegts: testa kopijas nesūta e-pastus klientiem un nepieņem maksājumus",
@@ -12664,9 +12664,9 @@
         "severity": "Uzbrukumos izmantota ievainojamība · kritiska",
         "title": "Kopsavilkums",
         "exposed": "Bija pakļauts: RDC-2026-0001 (uzbrukumos izmantota, kritiska)",
-        "fixed": "Salabots: shop darbojas ar salaboto versiju (v2.4.1)",
+        "fixed": "Salabots: pasūtījumu sistēmā darbojas v2.4.1",
         "recheck": "Atkārtota pārbaude: nav pakļauts",
-        "promoted": "Salabots: kopija ar v2.4.1 tagad darbojas kā shop",
+        "promoted": "Salabots: kopija ar v2.4.1 tagad ir strādājošā sistēma",
         "unchanged": "Mainīts: nekas, kā prasīts",
         "lostOrders": "Pasūtījumi pēc 14:02: tikai saglabātajā vecajā kopijā"
       }
@@ -13134,10 +13134,10 @@
         "moveShop": "Pārcelt uz citu reģionu",
         "cve": "Salabot uzbrukumos izmantotu CVE",
         "results": {
-          "fork": "Jauninājums pārbaudīts kopijā. shop netika aiztikts.",
+          "fork": "Jauninājums pārbaudīts kopijā. Pasūtījumu sistēma netika aiztikta.",
           "backupNow": "Augšupielādētas tikai mainītās daļas, šifrētas. Krātuve redz tikai šifrētus datus.",
-          "moveShop": "{targetCity}: shop darbojas pēc vienas piekļuves atslēgas un 20,5 s dīkstāves.",
-          "cve": "Labojums pārbaudīts kopijā, tad shop salabots pēc vienas piekļuves atslēgas."
+          "moveShop": "{targetCity}: pasūtījumu sistēma strādā. 1 piekļuves atslēga, 20,5 s dīkstāve.",
+          "cve": "Labojums pārbaudīts kopijā, tad sistēma salabota ar vienu piekļuves atslēgu."
         }
       }
     },

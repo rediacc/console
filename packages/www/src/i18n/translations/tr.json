@@ -8635,7 +8635,7 @@
       "vulnerabilityManagement": {
         "blurb": "Saldırganlar gelmeden güvenlik açıklarını düzeltin",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag fix --up",
+          "command": "rdc repo fork orders --tag fix --up",
           "description": "Maruziyeti denetleyin ve ilk düzeltmeyi test edin. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Bir sonraki yamayı önce bir kopyada deneyin"
@@ -8662,7 +8662,7 @@
                 "status": "Kritik",
                 "items": [
                   "OpenSSL 3.0.8, ZAFIYET",
-                  "shop :8443, etkilendi",
+                  "orders :8443, etkilendi",
                   "files :443, etkilendi",
                   "website :443, etkilendi"
                 ],
@@ -8673,7 +8673,7 @@
                 "status": "Test ediliyor",
                 "items": [
                   "OpenSSL → 3.0.15, UYGULANDI",
-                  "shop yeniden başlatıldı, sağlıklı",
+                  "orders yeniden başlatıldı, sağlıklı",
                   "files yeniden başlatıldı, sağlıklı",
                   "247 onay, 0 hata"
                 ],
@@ -8703,13 +8703,13 @@
               "title": "Klonla + Yamala",
               "description": "Üretimi kopyalayın, düzeltmeyi kopyaya uygulayın ve testlerinizi gerçek veri ve ayarlara karşı çalıştırın.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Doğrula + Dağıt",
               "description": "Kopyada açığın kapandığını ve başka hiçbir şeyin bozulmadığını denetleyin. Sonra kopyayı üretime terfi ettirin; bu bir passkey bekler ve eski veri yedek kopya olarak kalır.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "title": "Bulun, bir kopyada düzeltin, sonra uygulayın"
@@ -12478,13 +12478,13 @@
       },
       "recents": {
         "backups": "Dün geceki yedekler sağlam mı?",
-        "fork": "Yükseltme testi için shop deposunu kopyala",
+        "fork": "Yükseltme testi için sipariş sistemini kopyala",
         "forkNextcloud": "Yükseltme testi için nextcloud deposunu kopyala",
         "forkGitlab": "Yükseltme testi için gitlab deposunu kopyala",
         "move": "files deposunu {targetCity} şehrine taşı",
         "cve": "Frankfurt'taki bilinen istismar edilen güvenlik açıkları",
-        "backupNow": "shop deposunu şimdi yedekle",
-        "moveShop": "shop deposunu {targetCity} şehrine taşı",
+        "backupNow": "Sipariş sistemini şimdi yedekle",
+        "moveShop": "Sipariş sistemini {targetCity} şehrine taşı",
         "debugCopy": "app deposunun bir kopyasında hata ayıkla",
         "deleteLoadtest": "shop yük testi kopyasını sil",
         "attackCopy": "Saldırı denemesi için shop kopyası",
@@ -12519,10 +12519,10 @@
         "answer": "Sonucu gösterir"
       },
       "fork": {
-        "source": "shop dokunulmadan çalışmaya devam eder",
-        "shared": "Fork aynı disk bloklarını paylaşır",
+        "source": "Asıl sistem dokunulmadan çalışmaya devam eder",
+        "shared": "Kopya aynı disk bloklarını paylaşır",
         "reflink": "64 ms'de kopyalandı, kurulum bitiyor",
-        "diverge": "Yalnızca fork değişiklikleri yer kaplar"
+        "diverge": "Yalnızca kopyadaki değişiklikler yer kaplar"
       },
       "backup": {
         "changed": "Yalnızca değişen 4 MiB'lık hücreler yüklenir",
@@ -12547,7 +12547,7 @@
         "snapshot": "Önce kayıtlı bir kopya gelir",
         "fixed": "Üretim düzeltildi ve yeniden denetlendi",
         "asks": "Bu adımdan önce sorar",
-        "paused": "Mağaza bir bakım sayfasının arkasında duraklatıldı",
+        "paused": "Sipariş alımı duraklatıldı, bakım sayfası açık",
         "promoted": "Düzeltme yayında, siparişler yeniden açıldı",
         "switched": "Ziyaretçiler artık düzeltilmiş sürüme ulaşıyor",
         "reported": "Yalnızca bildirildi, hiçbir şey değişmedi",
@@ -12559,10 +12559,10 @@
         "promotedCopy": "Düzeltilmiş sürüm artık yayında",
         "skipped": "Gerekçeyle atlandı, hiçbir şey değişmedi",
         "saved": "Önce kayıtlı kopya, sonra passkey'iniz",
-        "restarted": "shop düzeltilmiş sürümde yeniden başlar"
+        "restarted": "Düzeltilmiş sürümde yeniden başlatıldı"
       },
       "forkWindows": {
-        "address": "Fork kendi adresinde yayında",
+        "address": "Kopya kendi adresinde yayında",
         "upgrade": "Yalnızca kopyayı yükseltin",
         "serving": "Üretim hizmet vermeye devam eder",
         "blocked": "Kopyalar e-posta gönderemez veya ücret çekemez"
@@ -12625,7 +12625,7 @@
       "cow_sync": "Veriyi diske yaz",
       "cow_reflink": "Disk bloklarını paylaş",
       "step_claim": "Kopyayı başlat",
-      "identity_refresh": "Fork'a kendi adını ver",
+      "identity_refresh": "Kopyaya kendi adını ver",
       "luks_unmount": "Şifreli diski kilitle",
       "compose_down": "Uygulamayı durdur",
       "docker_stop": "Kapsayıcıları durdur",
@@ -12640,14 +12640,14 @@
       "cutover_complete": "Geçiş tamamlandı"
     },
     "forkWindows": {
-      "alt": "İki tarayıcı penceresi: canlı mağaza kendi adresinde sipariş almaya devam eder; aynı adrese -fork-upgrade eklenmiş ve hemen HTTPS'li fork'u ise yükseltmeyi ve bir test siparişini alır, ancak müşterilere e-posta göndermesi veya kart çekmesi engellenir.",
-      "shop": "acme mağaza",
+      "alt": "İki tarayıcı penceresi: canlı sistem kendi adresinde sipariş almaya devam eder; aynı adrese -fork-upgrade eklenmiş ve hemen HTTPS'li kopyası ise yükseltmeyi ve bir test siparişini alır, ancak müşterilere e-posta göndermesi veya kart çekmesi engellenir.",
+      "shop": "acme siparişleri",
       "live": "Canlı",
       "orders": "Bugünkü siparişler",
       "copied": "64 ms'de kopyalandı",
       "upgraded": "Yükseltme uygulandı",
       "testOrder": "Test siparişi verildi",
-      "unchanged": "Canlı mağaza değişmedi",
+      "unchanged": "Canlı sistem değişmedi",
       "email": "Onay e-postası gönder",
       "charge": "Kartı çek",
       "blocked": "Engellendi: test kopyaları müşterilere e-posta gönderemez veya ödeme alamaz",
@@ -12666,9 +12666,9 @@
         "severity": "Bilinen istismar edilen güvenlik açığı · kritik",
         "title": "Özet",
         "exposed": "Açıktaydı: RDC-2026-0001 (bilinen istismar, kritik)",
-        "fixed": "Düzeltildi: shop düzeltilmiş sürümü (v2.4.1) çalıştırıyor",
+        "fixed": "Düzeltildi: sipariş sistemi v2.4.1 çalıştırıyor",
         "recheck": "Yeniden denetim: açıkta değil",
-        "promoted": "Düzeltildi: v2.4.1'li kopya artık shop olarak hizmet veriyor",
+        "promoted": "Düzeltildi: v2.4.1'li kopya artık yayında",
         "unchanged": "İstendiği gibi değişen: hiçbir şey",
         "lostOrders": "14:02'den sonraki siparişler: yalnızca saklanan eski kopyada"
       }
@@ -12778,10 +12778,10 @@
         "moveShop": "Başka bir bölgeye taşı",
         "cve": "İstismar edilen CVE'yi yamala",
         "results": {
-          "fork": "Yükseltme kopyada test edildi. shop deposuna dokunulmadı.",
+          "fork": "Yükseltme kopyada test edildi. Sipariş sistemine dokunulmadı.",
           "backupNow": "Yalnızca değişen kısımlar şifreli olarak yüklendi. Depolama alanı yalnızca şifreli veri görür.",
-          "moveShop": "shop deposu, tek passkey onayı ve 20,5 sn kesintiyle artık {targetCity} konumunda çalışıyor.",
-          "cve": "Düzeltme bir kopyada test edildi, ardından shop deposu tek passkey onayıyla düzeltildi."
+          "moveShop": "Sipariş sistemi tek passkey ve 20,5 sn kesintiyle {targetCity} konumunda.",
+          "cve": "Düzeltme kopyada test edildi, sipariş sistemi tek passkey ile düzeltildi."
         }
       }
     },

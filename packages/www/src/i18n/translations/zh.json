@@ -8566,7 +8566,7 @@
       "vulnerabilityManagement": {
         "blurb": "在攻击者到来之前修复漏洞",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag fix --up",
+          "command": "rdc repo fork orders --tag fix --up",
           "description": "检查暴露情况，并测试第一个修复。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "先在副本上试试下一个补丁"
@@ -8593,7 +8593,7 @@
                 "status": "严重",
                 "items": [
                   "OpenSSL 3.0.8，漏洞",
-                  "shop :8443，受影响",
+                  "orders :8443，受影响",
                   "files :443，受影响",
                   "website :443，受影响"
                 ],
@@ -8604,7 +8604,7 @@
                 "status": "测试中",
                 "items": [
                   "OpenSSL → 3.0.15，已应用",
-                  "shop 重启，正常",
+                  "orders 重启，正常",
                   "files 重启，正常",
                   "247 个断言，0 个失败"
                 ],
@@ -8634,13 +8634,13 @@
               "title": "克隆 + 打补丁",
               "description": "复制生产环境，把修复应用到副本上，并针对真实数据和设置运行您的测试。",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "验证 + 部署",
               "description": "在副本上确认漏洞已经堵上，且没有别的东西被弄坏。然后把副本提升为生产环境，这一步需要通行密钥确认；旧数据会作为备份副本保留。",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "title": "发现它，修复副本，再应用"
@@ -12378,13 +12378,13 @@
       },
       "recents": {
         "backups": "昨晚的备份正常吗？",
-        "fork": "为升级测试复制 shop",
+        "fork": "为升级测试复制订单系统",
         "forkNextcloud": "为升级测试复制 nextcloud",
         "forkGitlab": "为升级测试复制 gitlab",
         "move": "把 files 迁到 {targetCity}",
         "cve": "法兰克福上已知被利用的漏洞",
-        "backupNow": "立即备份 shop",
-        "moveShop": "把 shop 迁到 {targetCity}",
+        "backupNow": "立即备份订单系统",
+        "moveShop": "把订单系统迁到 {targetCity}",
         "debugCopy": "在 app 的副本上调试一个 bug",
         "deleteLoadtest": "删除 shop 的压测副本",
         "attackCopy": "一份用来攻击的 shop 副本",
@@ -12419,10 +12419,10 @@
         "answer": "显示结果"
       },
       "fork": {
-        "source": "shop 继续运行，不受影响",
-        "shared": "分叉共享同样的磁盘块",
+        "source": "原系统继续运行，不受影响",
+        "shared": "副本共享同样的磁盘块",
         "reflink": "64 毫秒复制完成，正在收尾设置",
-        "diverge": "只有分叉的变更才占用空间"
+        "diverge": "只有副本的变更才占用空间"
       },
       "backup": {
         "changed": "只上传变化的 4 MiB 单元",
@@ -12447,7 +12447,7 @@
         "snapshot": "先保存一份副本",
         "fixed": "生产环境已修复并再次检查",
         "asks": "此步骤之前先询问",
-        "paused": "商店已暂停，显示维护页面",
+        "paused": "暂停接单，显示维护页面",
         "promoted": "修复已上线，订单恢复",
         "switched": "访客现在访问的是修复后的版本",
         "reported": "仅作报告，未改动任何内容",
@@ -12459,10 +12459,10 @@
         "promotedCopy": "修复后的版本现已上线",
         "skipped": "已跳过并说明原因，未改动任何内容",
         "saved": "先保存副本，再用您的通行密钥确认",
-        "restarted": "shop 在修复后的版本上重启"
+        "restarted": "已在修复后的版本上重启"
       },
       "forkWindows": {
-        "address": "分叉在自己的地址上运行",
+        "address": "副本在自己的地址上运行",
         "upgrade": "只升级副本",
         "serving": "生产环境继续提供服务",
         "blocked": "副本无法发邮件或扣款"
@@ -12525,7 +12525,7 @@
       "cow_sync": "把数据刷写到磁盘",
       "cow_reflink": "共享磁盘块",
       "step_claim": "启动副本",
-      "identity_refresh": "给分叉一个自己的名字",
+      "identity_refresh": "给副本一个自己的名字",
       "luks_unmount": "锁定加密磁盘",
       "compose_down": "停止应用",
       "docker_stop": "停止容器",
@@ -12540,14 +12540,14 @@
       "cutover_complete": "切换完成"
     },
     "forkWindows": {
-      "alt": "两个浏览器窗口：线上商店继续在自己的地址上接收订单，而它的分叉位于同一地址并加上 -fork-upgrade，立即启用 HTTPS，得到了升级和一笔测试订单，但被禁止给客户发邮件或扣款。",
-      "shop": "acme 商店",
+      "alt": "两个浏览器窗口：线上系统继续在自己的地址上接收订单，而它的副本位于同一地址并加上 -fork-upgrade，立即启用 HTTPS，得到了升级和一笔测试订单，但被禁止给客户发邮件或扣款。",
+      "shop": "acme 订单",
       "live": "线上",
       "orders": "今日订单",
       "copied": "64 毫秒复制完成",
       "upgraded": "已应用升级",
       "testOrder": "已下测试订单",
-      "unchanged": "线上商店未变",
+      "unchanged": "线上系统未变",
       "email": "发送确认邮件",
       "charge": "扣款",
       "blocked": "已阻止：测试副本无法给客户发邮件或收款",
@@ -12566,9 +12566,9 @@
         "severity": "已知被利用的漏洞 · 严重",
         "title": "摘要",
         "exposed": "曾存在暴露：RDC-2026-0001（已知被利用，严重）",
-        "fixed": "已修复：shop 运行的是修复后的版本（v2.4.1）",
+        "fixed": "已修复：订单系统运行的是 v2.4.1",
         "recheck": "复查：无暴露",
-        "promoted": "已修复：带有 v2.4.1 的副本现在作为 shop 提供服务",
+        "promoted": "已修复：带有 v2.4.1 的副本现已上线",
         "unchanged": "已改动：无，按要求",
         "lostOrders": "14:02 之后的订单：只在保留的旧副本中"
       }
@@ -12678,10 +12678,10 @@
         "moveShop": "迁移到其他区域",
         "cve": "修补被利用的 CVE",
         "results": {
-          "fork": "已在副本上测试升级，shop 未受影响。",
+          "fork": "已在副本上测试升级，订单系统未受影响。",
           "backupNow": "仅上传变更部分，并已加密。备份存储只看到加密数据。",
-          "moveShop": "经一次通行密钥确认、停机 20.5 秒后，shop 已在 {targetCity} 运行。",
-          "cve": "先在副本上测试修复，再经一次通行密钥确认修复了 shop。"
+          "moveShop": "经一次通行密钥确认、停机 20.5 秒后，订单系统已在 {targetCity} 运行。",
+          "cve": "先在副本上测试修复，再经一次通行密钥确认修复了订单系统。"
         }
       }
     },

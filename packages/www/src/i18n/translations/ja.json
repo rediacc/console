@@ -8624,7 +8624,7 @@
       "vulnerabilityManagement": {
         "blurb": "攻撃者が到着する前に脆弱性を修正",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag fix --up",
+          "command": "rdc repo fork orders --tag fix --up",
           "description": "影響を確認し、最初の修正をテストしましょう。無料アカウントを作成してください。",
           "primaryCta": "無料アカウントを作成",
           "title": "次のパッチを、まずコピーで試す"
@@ -8651,7 +8651,7 @@
                 "status": "クリティカル",
                 "items": [
                   "OpenSSL 3.0.8、脆弱性",
-                  "shop :8443、影響あり",
+                  "orders :8443、影響あり",
                   "files :443、影響あり",
                   "website :443、影響あり"
                 ],
@@ -8662,7 +8662,7 @@
                 "status": "テスト中",
                 "items": [
                   "OpenSSL → 3.0.15、適用済み",
-                  "shop 再起動、正常",
+                  "orders 再起動、正常",
                   "files 再起動、正常",
                   "アサーション 247個、失敗 0件"
                 ],
@@ -8692,13 +8692,13 @@
               "title": "クローン + パッチ",
               "description": "本番をコピーし、コピーに修正を適用して、実データと実際の設定でテストを実行します。",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "検証 + デプロイ",
               "description": "脆弱性がふさがれ、ほかに壊れたものがないことを、コピーで確認します。その後、コピーを本番に昇格します。この手順はパスキーを待ち、古いデータはバックアップのコピーとして残ります。",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "title": "見つけて、コピーで直し、適用する"
@@ -12444,13 +12444,13 @@
       },
       "recents": {
         "backups": "昨夜のバックアップは問題ない?",
-        "fork": "アップグレードのテスト用にshopをコピーする",
+        "fork": "アップグレードのテスト用に受注システムをコピーする",
         "forkNextcloud": "アップグレードのテスト用にnextcloudをコピーする",
         "forkGitlab": "アップグレードのテスト用にgitlabをコピーする",
         "move": "filesを{targetCity}へ移す",
         "cve": "フランクフルトの、悪用が確認された既知の脆弱性",
-        "backupNow": "shopを今すぐバックアップする",
-        "moveShop": "shopを{targetCity}へ移す",
+        "backupNow": "受注システムを今すぐバックアップする",
+        "moveShop": "受注システムを{targetCity}へ移す",
         "debugCopy": "appのコピーでバグをデバッグする",
         "deleteLoadtest": "shopの負荷テスト用コピーを削除する",
         "attackCopy": "攻撃用のshopのコピー",
@@ -12485,10 +12485,10 @@
         "answer": "結果を表示"
       },
       "fork": {
-        "source": "shopは影響を受けず稼働を続ける",
-        "shared": "フォークは同じディスクブロックを共有",
+        "source": "元のシステムは影響を受けず稼働を続ける",
+        "shared": "コピーは同じディスクブロックを共有",
         "reflink": "64ミリ秒でコピー、セットアップを仕上げ中",
-        "diverge": "フォークの変更分だけが容量を使う"
+        "diverge": "コピーの変更分だけが容量を使う"
       },
       "backup": {
         "changed": "変更された4 MiBのセルだけをアップロード",
@@ -12513,7 +12513,7 @@
         "snapshot": "まず保存コピーを作成",
         "fixed": "本番を修正し、再度確認済み",
         "asks": "この手順の前に確認する",
-        "paused": "ショップはメンテナンスページの裏で一時停止",
+        "paused": "受注システムはメンテナンスページの裏で一時停止",
         "promoted": "修正が反映され、注文を再開",
         "switched": "訪問者は修正版に接続",
         "reported": "報告のみで、何も変更なし",
@@ -12525,10 +12525,10 @@
         "promotedCopy": "修正版が稼働中",
         "skipped": "理由を示してスキップ。変更なし",
         "saved": "まず保存コピー、次にパスキー",
-        "restarted": "shopが修正版で再起動"
+        "restarted": "修正版で再起動"
       },
       "forkWindows": {
-        "address": "フォークは専用のアドレスで稼働",
+        "address": "コピーは専用のアドレスで稼働",
         "upgrade": "コピーだけをアップグレード",
         "serving": "本番は配信を続ける",
         "blocked": "コピーからはメール送信も課金もできない"
@@ -12591,7 +12591,7 @@
       "cow_sync": "データをディスクへフラッシュ",
       "cow_reflink": "ディスクブロックを共有",
       "step_claim": "コピーを起動",
-      "identity_refresh": "フォークに専用の名前を付ける",
+      "identity_refresh": "コピーに専用の名前を付ける",
       "luks_unmount": "暗号化されたディスクをロック",
       "compose_down": "アプリを停止",
       "docker_stop": "コンテナを停止",
@@ -12606,14 +12606,14 @@
       "cutover_complete": "切り替え完了"
     },
     "forkWindows": {
-      "alt": "2つのブラウザウィンドウです。稼働中のショップは自分のアドレスで注文を受け付け続けます。そのフォークは、同じアドレスに-fork-upgradeが付き、すぐにHTTPSで開き、アップグレードとテスト注文を受けますが、顧客へのメール送信やカードへの課金はブロックされます。",
-      "shop": "acme ショップ",
+      "alt": "2つのブラウザウィンドウです。稼働中のシステムは自分のアドレスで注文を受け付け続けます。そのコピーは、同じアドレスに-fork-upgradeが付き、すぐにHTTPSで開き、アップグレードとテスト注文を受けますが、顧客へのメール送信やカードへの課金はブロックされます。",
+      "shop": "acme 受注",
       "live": "稼働中",
       "orders": "本日の注文",
       "copied": "64ミリ秒でコピー",
       "upgraded": "アップグレードを適用",
       "testOrder": "テスト注文を実行",
-      "unchanged": "稼働中のショップは変更なし",
+      "unchanged": "稼働中のシステムは変更なし",
       "email": "確認メールを送信",
       "charge": "カードに課金",
       "blocked": "ブロック:テスト用コピーは、顧客へのメール送信も支払いの受け付けもできない",
@@ -12632,9 +12632,9 @@
         "severity": "悪用が確認された既知の脆弱性 · 重大",
         "title": "概要",
         "exposed": "影響あり:RDC-2026-0001(悪用が確認済み、重大)",
-        "fixed": "修正済み:shopは修正版(v2.4.1)で稼働中",
+        "fixed": "修正済み:受注システムはv2.4.1で稼働中",
         "recheck": "再確認:影響なし",
-        "promoted": "修正済み:v2.4.1のコピーが、shopとして配信中",
+        "promoted": "修正済み:v2.4.1のコピーが本番稼働中",
         "unchanged": "変更:依頼どおり、何もなし",
         "lostOrders": "14:02以降の注文:保持された古いコピーにのみ存在"
       }
@@ -12744,10 +12744,10 @@
         "moveShop": "別のリージョンへ移動",
         "cve": "悪用されたCVEを修正",
         "results": {
-          "fork": "アップグレードはコピーで検証済み。shopには影響なし。",
+          "fork": "アップグレードはコピーで検証済み。受注システムには影響なし。",
           "backupNow": "変更部分だけを暗号化してアップロード。ストアに見えるのは暗号化されたデータだけです。",
-          "moveShop": "パスキー承認一回とダウンタイム20.5秒で、shopは{targetCity}で稼働中。",
-          "cve": "コピーで修正を検証し、パスキー承認一回でshopを修正。"
+          "moveShop": "パスキー承認一回とダウンタイム20.5秒で、受注システムは{targetCity}で稼働中。",
+          "cve": "コピーで修正を検証し、パスキー承認一回で受注システムを修正。"
         }
       }
     },

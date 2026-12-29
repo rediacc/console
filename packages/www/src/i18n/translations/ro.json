@@ -6159,13 +6159,13 @@
               "title": "Copiere + patch",
               "description": "Copiați producția, aplicați remedierea pe copie și rulați testele proprii cu date și setări reale.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag fix --up"
+              "command": "rdc repo fork orders --tag fix --up"
             },
             {
               "title": "Verificare + implementare",
               "description": "Verificați pe copie că breșa este închisă și că nimic altceva nu s-a stricat. Apoi promovați copia în producție, pas care așteaptă o cheie de acces; datele vechi rămân ca backup.",
               "icon": "check-circle",
-              "command": "rdc repo promote shop:fix"
+              "command": "rdc repo promote orders:fix"
             }
           ],
           "pipelineVisual": {
@@ -6175,7 +6175,7 @@
                 "status": "Critic",
                 "items": [
                   "OpenSSL 3.0.8, VULNERABIL",
-                  "shop :8443, afectat",
+                  "orders :8443, afectat",
                   "files :443, afectat",
                   "website :443, afectat"
                 ],
@@ -6186,7 +6186,7 @@
                 "status": "Se testează",
                 "items": [
                   "OpenSSL → 3.0.15, APLICAT",
-                  "shop repornit, în regulă",
+                  "orders repornit, în regulă",
                   "files repornit, în regulă",
                   "247 de aserțiuni, 0 eșecuri"
                 ],
@@ -6244,7 +6244,7 @@
           "title": "Încercați următorul patch întâi pe o copie",
           "description": "Verificați expunerea și testați prima remediere. Creați un cont gratuit.",
           "primaryCta": "Creare cont gratuit",
-          "command": "rdc repo fork shop --tag fix --up"
+          "command": "rdc repo fork orders --tag fix --up"
         },
         "references": {
           "items": [
@@ -12482,10 +12482,10 @@
       },
       "recents": {
         "backups": "Sunt în regulă backupurile de azi-noapte?",
-        "fork": "Copierea shop pentru un test de upgrade",
+        "fork": "Copierea sistemului de comenzi pentru un test de upgrade",
         "move": "Mutarea files în {targetCity}",
         "cve": "Vulnerabilități exploatate cunoscute pe Frankfurt",
-        "backupNow": "Backup pentru shop acum",
+        "backupNow": "Backup pentru sistemul de comenzi acum",
         "debugCopy": "Depanarea unui bug pe o copie a app",
         "deleteLoadtest": "Ștergerea copiei shop pentru testul de sarcină",
         "attackCopy": "O copie a shop de atacat",
@@ -12510,7 +12510,7 @@
         "financialServices": "Testul trimestrial de recuperare pe payments",
         "forkGitlab": "Copierea gitlab pentru un test de upgrade",
         "forkNextcloud": "Copierea nextcloud pentru un test de upgrade",
-        "moveShop": "Mutarea shop în {targetCity}",
+        "moveShop": "Mutarea sistemului de comenzi în {targetCity}",
         "patientsDrill": "Restaurarea patients lângă sistemul live"
       }
     },
@@ -12523,10 +12523,10 @@
         "answer": "Arată rezultatul"
       },
       "fork": {
-        "source": "shop rulează în continuare, neatins",
-        "shared": "Forkul partajează aceleași blocuri de disc",
+        "source": "Originalul rulează în continuare, neatins",
+        "shared": "Copia partajează aceleași blocuri de disc",
         "reflink": "Copiat în 64 ms, se finalizează configurarea",
-        "diverge": "Doar modificările din fork ocupă spațiu"
+        "diverge": "Doar modificările din copie ocupă spațiu"
       },
       "backup": {
         "changed": "Se încarcă doar celulele de 4 MiB modificate",
@@ -12551,7 +12551,7 @@
         "snapshot": "Mai întâi o copie salvată",
         "fixed": "Producția remediată și verificată din nou",
         "asks": "Întreabă înaintea acestui pas",
-        "paused": "Shop oprit în spatele unei pagini de mentenanță",
+        "paused": "Preluarea comenzilor oprită, cu pagină de mentenanță",
         "promoted": "Remedierea este live, comenzile se reiau",
         "switched": "Vizitatorii ajung acum la versiunea remediată",
         "reported": "Doar raportat, nimic modificat",
@@ -12563,10 +12563,10 @@
         "promotedCopy": "Versiunea remediată este acum live",
         "skipped": "Omis, cu un motiv; nimic modificat",
         "saved": "Mai întâi copia salvată, apoi cheia de acces",
-        "restarted": "shop repornește pe versiunea remediată"
+        "restarted": "Repornit pe versiunea remediată"
       },
       "forkWindows": {
-        "address": "Fork live la propria adresă",
+        "address": "Copie live la propria adresă",
         "upgrade": "Upgrade doar pe copie",
         "serving": "Producția continuă să funcționeze",
         "blocked": "Copiile nu pot trimite e-mailuri sau încasa plăți"
@@ -12629,7 +12629,7 @@
       "cow_sync": "Scriere date pe disc",
       "cow_reflink": "Partajare blocuri de disc",
       "step_claim": "Pornire copie",
-      "identity_refresh": "Nume propriu pentru fork",
+      "identity_refresh": "Nume propriu pentru copie",
       "luks_unmount": "Blocare disc criptat",
       "compose_down": "Oprire aplicație",
       "docker_stop": "Oprire containere",
@@ -12644,14 +12644,14 @@
       "cutover_complete": "Comutare finalizată"
     },
     "forkWindows": {
-      "alt": "Două ferestre de browser: magazinul live continuă să primească comenzi la adresa lui, în timp ce forkul, la aceeași adresă cu -fork-upgrade adăugat și cu HTTPS din start, primește upgrade-ul și o comandă de test, dar nu poate trimite e-mailuri clienților sau debita carduri.",
-      "shop": "magazin acme",
+      "alt": "Două ferestre de browser: sistemul live continuă să primească comenzi la adresa lui, în timp ce copia lui, la aceeași adresă cu -fork-upgrade adăugat și cu HTTPS din start, primește upgrade-ul și o comandă de test, dar nu poate trimite e-mailuri clienților sau debita carduri.",
+      "shop": "comenzi acme",
       "live": "Live",
       "orders": "Comenzi azi",
       "copied": "Copiat în 64 ms",
       "upgraded": "Upgrade aplicat",
       "testOrder": "Comandă de test plasată",
-      "unchanged": "Magazin live neschimbat",
+      "unchanged": "Sistem live neschimbat",
       "email": "Trimitere e-mail de confirmare",
       "charge": "Debitare card",
       "blocked": "Blocat: copiile de test nu pot trimite e-mailuri clienților sau încasa plăți",
@@ -12670,9 +12670,9 @@
         "severity": "Vulnerabilitate exploatată cunoscută · critică",
         "title": "Rezumat",
         "exposed": "A fost expus: RDC-2026-0001 (exploatată cunoscută, critică)",
-        "fixed": "Remediat: shop rulează versiunea remediată (v2.4.1)",
+        "fixed": "Remediat: sistemul de comenzi rulează v2.4.1",
         "recheck": "Verificare repetată: neexpus",
-        "promoted": "Remediat: copia cu v2.4.1 funcționează acum ca shop",
+        "promoted": "Remediat: copia cu v2.4.1 este acum live",
         "unchanged": "Modificări: niciuna, așa cum s-a cerut",
         "lostOrders": "Comenzi după 14:02: doar în copia veche păstrată"
       }
@@ -13140,10 +13140,10 @@
         "moveShop": "Mutare în altă regiune",
         "cve": "Remediere CVE exploatat",
         "results": {
-          "fork": "Upgrade testat pe copie. shop nu a fost atins.",
+          "fork": "Upgrade testat pe copie. Sistemul de comenzi nu a fost atins.",
           "backupNow": "Doar părțile modificate au fost încărcate, criptate. Spațiul de backup vede numai date criptate.",
-          "moveShop": "shop rulează în {targetCity} după o cheie de acces și 20,5 s de indisponibilitate.",
-          "cve": "Remedierea testată pe o copie, apoi shop remediat după o cheie de acces."
+          "moveShop": "Sistemul de comenzi e în {targetCity} după o cheie de acces și 20,5 s de pauză.",
+          "cve": "Remediere testată pe copie, apoi sistem de comenzi remediat cu o cheie de acces."
         }
       }
     },
