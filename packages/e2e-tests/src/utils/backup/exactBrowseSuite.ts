@@ -261,8 +261,23 @@ export function registerExactBrowseTests(host: {
       });
 
       test('2. enable without a terminal and without --yes is refused and changes nothing', async () => {
-        const refused = await cli.run(['repo', 'exact-browse', 'enable', `${REPO_NAME}@${M1}`]);
-        expect(refused.code, 'enable ran with nobody to confirm it').not.toBe(0);
+        // Every command of the runner has REDIACC_YES=1, which is --yes, so this one runs without it.
+        const child = cli.spawn(['repo', 'exact-browse', 'enable', `${REPO_NAME}@${M1}`], {
+          REDIACC_YES: undefined,
+        });
+        let output = '';
+        child.stdout?.resume();
+        child.stderr?.on('data', (d: Buffer) => {
+          output += d.toString();
+        });
+        const code = await new Promise<number | null>((resolve, reject) => {
+          child.on('error', reject);
+          child.on('close', resolve);
+        });
+        expect(code, `enable ran with nobody to confirm it: ${output.slice(-800)}`).not.toBe(0);
+        expect(output, 'the refusal is the missing confirmation').toContain(
+          'Confirmation required'
+        );
         expect(await status()).toMatchObject({ enabled: false, keyActive: false });
       });
 
