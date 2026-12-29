@@ -1922,11 +1922,11 @@ jobs:
     permissions:
       contents: read
     if: inputs.is_bot != 'true'
-    # One leg runs the gates, the others half of the portal suite each. The suite needs 1,320 to 1,850 s of CPU time (measured 2026-12-26 on a workstation); on a runner it took 7m30 in run 51745751279 and was cut after 11m34 in run 52009317304, with every later step of the job unread.
+    # One leg runs the gates, the others a third of the portal suite each. The suite needs 1,320 to 1,850 s of CPU time (measured 2026-12-26 on a workstation); on a runner the whole of it was cut after 11m34 in run 52009317304, and one half of it took 12.5 minutes in run 52449196660, over the 12 of a job.
     strategy:
       fail-fast: false
       matrix:
-        part: [gates, 1, 2]
+        part: [gates, 1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -1988,7 +1988,7 @@ jobs:
 
       - name: Account portal unit tests
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part != 'gates' }}
-        run: npm run check:ci-test-account-web -- --shard=${{ matrix.part }}/2
+        run: npm run check:ci-test-account-web -- --shard=${{ matrix.part }}/3
 
       - name: Check config-migration runner + fixtures
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
