@@ -51,9 +51,21 @@ import {
   type IncidentRegime,
 } from '../../services/forensics/client.js';
 import { runForensicsVerify } from '../forensics.js';
-import { runIncidentExport, runIncidentStatus } from '../incident.js';
+import {
+  type IncidentDeps,
+  runIncidentStatus,
+  runIncidentExport as writeExport,
+} from '../incident.js';
 
 const NOW = new Date('2026-11-25T12:00:00.000Z');
+
+/** The export of an app that this computer knows by no name, unless a case says one. */
+const runIncidentExport = (
+  id: string,
+  options: Parameters<typeof writeExport>[1],
+  deps: IncidentDeps,
+  names: string[] = []
+) => writeExport(id, options, deps, () => Promise.resolve(names));
 
 const record = (over: Partial<IncidentRecord> = {}): IncidentRecord => ({
   id: 'inc-aaaa1111',
@@ -132,6 +144,7 @@ function client(served: Served = DEFAULT_SERVED) {
   });
   return {
     calls,
+    answer,
     deps: { client: new ForensicsClient(fetchFn as unknown as ForensicsFetch), now: () => NOW },
   };
 }
@@ -242,6 +255,62 @@ describe('incident status', () => {
 });
 
 describe('incident export', () => {
+  /** A server that keeps commands by the name they were given, and all else by the id. */
+  function byScope() {
+    const kept: Record<string, { id: string; ts: string; kind: string }[]> = {
+      [INCIDENTS[0].scopeRef]: [
+        { id: 'audit:1', ts: '2026-11-24T10:00:00.000Z', kind: 'audit' },
+        { id: 'audit:2', ts: '2026-11-24T12:00:00.000Z', kind: 'audit' },
+      ],
+      shop: [
+        { id: 'run:2', ts: '2026-11-24T13:00:00.000Z', kind: 'run' },
+        { id: 'run:1', ts: '2026-11-24T11:00:00.000Z', kind: 'run' },
+        { id: 'audit:3', ts: '2026-11-24T14:00:00.000Z', kind: 'audit' },
+      ],
+      'shop@web1': [{ id: 'run:2', ts: '2026-11-24T13:00:00.000Z', kind: 'run' }],
+    };
+    const asked: string[] = [];
+    const base = client();
+    const fetchFn = (path: string, options?: { body?: { scopeRef?: string } }) => {
+      if (path.endsWith('/investigations')) return { id: options?.body?.scopeRef };
+      if (!path.includes('/timeline')) return base.answer(path);
+      const { pathname } = new URL(path, 'http://x');
+      const ref = decodeURIComponent(pathname.split('/').at(-2) ?? '');
+      asked.push(ref);
+      return { rows: kept[ref] ?? [], unreadable: 0 };
+    };
+    const deps = {
+      ...base.deps,
+      client: new ForensicsClient(fetchFn as unknown as ForensicsFetch),
+    };
+    return { asked, deps };
+  }
+  const written = (name: string) => JSON.parse(readFileSync(join(out, name), 'utf8'));
+
+  it('has the commands that ran on the app, by every name of it, once and in order', async () => {
+    const { asked, deps } = byScope();
+    await runIncidentExport('inc-aaaa1111', { out }, deps, ['shop', 'shop@web1']);
+    expect(asked).toEqual([INCIDENTS[0].scopeRef, 'shop', 'shop@web1']);
+    expect(written('timeline.json').rows.map(({ id }: { id: string }) => id)).toEqual([
+      'audit:1',
+      'run:1',
+      'audit:2',
+      'run:2',
+    ]);
+    expect(written('export.json')).toMatchObject({
+      timelineRows: 4,
+      runsBy: ['shop', 'shop@web1'],
+    });
+    expect(m.warn).not.toHaveBeenCalled();
+  });
+
+  it('says so when the name of the app is not known here', async () => {
+    const { deps } = byScope();
+    await runIncidentExport('inc-aaaa1111', { out }, deps);
+    expect(written('export.json')).toMatchObject({ timelineRows: 2, runsBy: [] });
+    expect(m.warn).toHaveBeenCalledWith(expect.stringContaining('incident.runsNotRead'));
+  });
+
   it('opens an investigation on the incident scope and writes the window to the directory', async () => {
     const { calls, deps } = client();
     await runIncidentExport('inc-aaaa1111', { out }, deps);

@@ -14,7 +14,13 @@ import { t } from '../../i18n/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { VERSION } from '../../version.js';
-import type { ForensicsClient, IncidentRecord, IncidentRegime, RawManifest } from './client.js';
+import type {
+  ForensicsClient,
+  IncidentRecord,
+  IncidentRegime,
+  RawManifest,
+  TimelineRow,
+} from './client.js';
 import {
   isChainKey,
   isSafeEvidenceKey,
@@ -144,6 +150,8 @@ export interface ExportResult {
   directory: string;
   files: string[];
   timelineRows: number;
+  /** The names the commands of the app were read by; empty when its name is not known here. A machine is asked by its own. */
+  runsBy: string[];
   unreadable: number;
   rawFiles: number;
   rawTooLarge: boolean;
@@ -244,19 +252,51 @@ export function assertSameIncident(directory: string, id: string): void {
   }
 }
 
+/** The names that a run on an app can be stored under, by the app's id; none when this computer does not know the app. */
+export type RunNames = (repositoryGuid: string) => Promise<string[]>;
+
+/**
+ * The commands that ran on the app. The server keeps a command under the name that it was given, and everything else under the
+ * app's id, so each name is asked for by itself. An app that had one of these names before is found by it too.
+ */
+async function runRows(
+  client: ForensicsClient,
+  names: readonly string[],
+  window: ForensicsWindow
+): Promise<TimelineRow[]> {
+  const rows: TimelineRow[] = [];
+  for (const ref of names) {
+    const investigationId = await client.openInvestigation({ kind: 'repo', ref });
+    const read = await client.timeline(investigationId, window);
+    rows.push(...read.rows.filter(({ kind }) => kind === 'run'));
+  }
+  return rows;
+}
+
+/** Rows without the repeated ones, in the order of the server: by time, then by id. */
+function inOrder(rows: readonly TimelineRow[]): TimelineRow[] {
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const order = (a: string, b: string) => (a < b ? -1 : Number(a > b));
+  return [...byId.values()].sort((a, b) => order(a.ts, b.ts) || order(a.id, b.id));
+}
+
 /** Write the incident's window to `directory`, download the raw files and verify both chains over them. */
 export async function exportIncident(
   client: ForensicsClient,
   incident: IncidentRecord,
   directory: string,
-  now: Date = new Date()
+  now: Date,
+  namesOf: RunNames
 ): Promise<ExportResult> {
   const window = { from: incident.windowFrom, to: incident.windowTo };
   const investigationId = await client.openInvestigation({
     kind: incident.scopeKind,
     ref: incident.scopeRef,
   });
-  const timeline = await client.timeline(investigationId, window);
+  const read = await client.timeline(investigationId, window);
+  const runsBy = incident.scopeKind === 'repo' ? await namesOf(incident.scopeRef) : [];
+  const runs = await runRows(client, runsBy, window);
+  const timeline = { ...read, rows: inOrder([...read.rows, ...runs]) };
   const aggregates = await client.aggregates(investigationId, window);
   const manifest = await client.rawManifest(investigationId, window);
 
@@ -287,6 +327,7 @@ export async function exportIncident(
       toolVersion: VERSION,
       files: [...files],
       timelineRows: timeline.rows.length,
+      runsBy,
       unreadable: timeline.unreadable,
       raw: { files: manifest.files.length, bytes: manifest.bytes, tooLarge: manifest.tooLarge },
       verified: verification === null ? null : verification.clean,
@@ -297,6 +338,7 @@ export async function exportIncident(
     directory: target,
     files,
     timelineRows: timeline.rows.length,
+    runsBy,
     unreadable: timeline.unreadable,
     rawFiles: raw.length,
     rawTooLarge: manifest.tooLarge,

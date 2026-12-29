@@ -5901,6 +5901,7 @@
     "clockRelaxed": "  Relaxed deadline {{at}}: {{rule}}",
     "regimesNotRead": "Only the NIS2 deadlines are shown; the incident may have deadlines under other regimes too.",
     "exported": "Incident {{id}} exported to {{dir}} ({{rows}} timeline rows).",
+    "runsNotRead": "The commands that ran on the app are missing from the timeline: no app with the ID {{id}} stands in this config, so its name is not known.",
     "rawTooLarge": "The raw chain material is over the manifest limit and is not listed.",
     "rawListed": "{{count}} raw file(s) downloaded; none is an audit day file or a forensics headers file for rdc forensics verify.",
     "rawVerified": "Raw evidence downloaded and verified: {{count}} chain file(s), no gap and no edit.",

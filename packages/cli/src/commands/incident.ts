@@ -18,6 +18,7 @@ import {
   incidentDetailLines,
   incidentListLines,
   incidentView,
+  type RunNames,
 } from '../services/forensics/incident.js';
 import { childMachineSteps } from '../services/forensics/machine-steps.js';
 import { type ExportedReport, exportReport } from '../services/forensics/report.js';
@@ -32,6 +33,19 @@ export interface IncidentDeps {
 }
 
 const defaultDeps = (): IncidentDeps => ({ client: new ForensicsClient(), now: () => new Date() });
+
+/** The names a command on this app can have been given, from the config: `shop` and `shop:latest`, each with its machine too. */
+export async function configRunNames(repositoryGuid: string): Promise<string[]> {
+  const { configService } = await import('../services/config/config-resources.js');
+  const { shortName } = await import('../services/config/short-name.js');
+  const { machineOf } = await import('../services/backup/backup-lines.js');
+  const all = await configService.listRepositories();
+  const own = all.find(({ config }) => config.repositoryGuid === repositoryGuid);
+  if (!own) return [];
+  const names = [...new Set([own.name, shortName(own.name)])];
+  const machine = await machineOf(own.config.placement);
+  return machine ? [...names, ...names.map((name) => `${name}@${machine}`)] : names;
+}
 
 /** `rdc incident status [id]`: every incident of the org, or one with its steps and deadline clocks. */
 export async function runIncidentStatus(
@@ -92,7 +106,8 @@ async function runReportExport(
 export async function runIncidentExport(
   id: string,
   options: ExportOptions,
-  deps: IncidentDeps = defaultDeps()
+  deps: IncidentDeps = defaultDeps(),
+  namesOf: RunNames = configRunNames
 ): Promise<void> {
   if (options.stage !== undefined) {
     await runReportExport(id, { ...options, stage: options.stage }, deps);
@@ -106,13 +121,16 @@ export async function runIncidentExport(
   // Evidence of two incidents in one directory proves nothing about either, so --force does not cover it.
   assertSameIncident(directory, incident.id);
   await claimOutput(directory, options);
-  const result = await exportIncident(deps.client, incident, directory, deps.now());
+  const result = await exportIncident(deps.client, incident, directory, deps.now(), namesOf);
   const failed = result.verification !== null && !result.verification.clean;
   if (failed) setExitCode(1);
   if (getOutputFormat() === 'json') {
     outputService.print(result, 'json');
   } else {
     printExport(result);
+    if (incident.scopeKind === 'repo' && result.runsBy.length === 0) {
+      outputService.warn(t('incident.runsNotRead', { id: incident.scopeRef }));
+    }
   }
 }
 
