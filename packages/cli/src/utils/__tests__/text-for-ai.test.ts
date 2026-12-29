@@ -12,6 +12,7 @@ const { maskValuesOf } = await import('../../services/redact/shortened.js');
 const { outputService } = await import('../../services/core/output.js');
 const { setCurrentOutputFormat } = await import('../../services/core/output-format.js');
 const { routeLogEvent } = await import('../../services/executor/daemon/client.js');
+const { parseJobHandle, parseJobList } = await import('../../services/executor/job-client.js');
 const { renderJobEvent } = await import('../../services/executor/job-remote.js');
 const { echoRenetFailure, surfaceRenetWarnings } = await import(
   '../../services/executor/renet-output.js'
@@ -107,6 +108,16 @@ describe('what a name or a shape shows to be a secret', () => {
     echoRenetFailure(1, `refused: ${ofTheApp}`, {} as never);
     expect(said).toContain('refused');
     expect(said).not.toContain('lanternlantern');
+  });
+
+  it.each([
+    ['an object', parseJobHandle],
+    ['a list', parseJobList],
+  ])('is masked in a short text that came in the place of %s', (_, read) => {
+    const words = `refused: ${ofTheApp}`;
+    expect(() => read(words)).toThrow(/^Expected JSON from renet, got: refused: PASSWORD=⟦secret:/);
+    reader.isAi = false;
+    expect(() => read(words)).toThrow(`Expected JSON from renet, got: ${words}`);
   });
 
   it('is no reason to hide a word of a sentence of rdc', () => {

@@ -66,7 +66,7 @@ const WORDS = [
   '--confirm-grand',
   '--config=other',
   '--proxy=http://x.invalid',
-];
+] as const;
 
 beforeEach(() => {
   child.calls = [];

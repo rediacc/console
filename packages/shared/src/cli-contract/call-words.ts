@@ -61,8 +61,12 @@ export function callWords(positionals: readonly string[], flags: readonly string
     : [...positionals, ...flags];
 }
 
-/** A character that nobody sees on a card or in a terminal; a line break and a tab are not among them. */
-const UNSEEN = /[^\P{C}\n\t]/u;
+/**
+ * A character that nobody sees on a card or in a terminal, or that looks like the plain blank: the control characters,
+ * every other blank and line end, those that Unicode lets a reader leave out, and the empty Braille sign. A line break
+ * and a tab are not among them.
+ */
+const UNSEEN = /[^\P{C}\n\t]|[^\P{Z} ]|\p{Default_Ignorable_Code_Point}|\u2800/u;
 
 /** How `$'...'` writes a character that is not seen, a quote or a backslash. */
 function seenForm(character: string): string {

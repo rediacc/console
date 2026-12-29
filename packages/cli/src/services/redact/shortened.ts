@@ -5,13 +5,14 @@
 
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { t } from '../../i18n/index.js';
+import { stripFingerprintSuffix } from '../../schema/fingerprint.js';
 import { currentRequestContext } from '../core/request-context.js';
 import {
   createSessionRedactor,
   SESSION_REDACTION_FAILED,
   type SessionRedactor,
 } from '../serve/ai-redactor.js';
-import { placeholderOf, type RedactedText } from './redactor.js';
+import { placedIn, type RedactedText } from './redactor.js';
 
 /** Outside a dispatch the process is one invocation; inside one, each request has its own config. */
 let ofProcess: RdcConfig | undefined;
@@ -55,29 +56,45 @@ function isWhole(lines: readonly string[]): boolean {
   return open.length === 0;
 }
 
+/** For each line whether it belongs to a JSON text over several lines that has lost its beginning or its end. */
+function halfJson(lines: readonly string[]): boolean[] {
+  const half = lines.map(() => false);
+  let first = 0;
+  const close = (end: number) => {
+    if (!isWhole(lines.slice(first, end))) half.fill(true, first, end);
+    first = end + 1;
+  };
+  lines.forEach((line, at) => {
+    if (!JSON_LINE.test(line) || !HAS_JSON_SIGN.test(line)) close(at);
+  });
+  close(lines.length);
+  return half;
+}
+
+/** The lines with one sign in the place of each half JSON: at its first line, and undefined at the others. */
+function withoutHalf(
+  lines: readonly (string | undefined)[],
+  half: readonly boolean[]
+): (string | undefined)[] {
+  const signAt = (at: number) => (half[at - 1] ? undefined : LEFT_OUT);
+  return lines.map((line, at) => (half[at] ? signAt(at) : line));
+}
+
+const asText = (lines: readonly (string | undefined)[]): string =>
+  lines.filter((line) => line !== undefined).join('\n');
+
 /** `text` without a JSON text over several lines that has lost its beginning or its end. */
 export function withoutHalfJson(text: string): string {
-  const out: string[] = [];
-  let run: string[] = [];
-  const close = () => {
-    out.push(...(isWhole(run) ? run : [LEFT_OUT]));
-    run = [];
-  };
-  for (const line of text.split('\n')) {
-    if (JSON_LINE.test(line) && HAS_JSON_SIGN.test(line)) run.push(line);
-    else {
-      close();
-      out.push(line);
-    }
-  }
-  close();
-  return out.join('\n');
+  const lines = text.split('\n');
+  return asText(withoutHalf(lines, halfJson(lines)));
 }
 
 /** `text` with every secret masked: the values of the config at hand, and what a name or a shape shows to be one. */
 export function masked(text: string): string {
   try {
-    return redactorAtHand().redact(withoutHalfJson(text));
+    const lines = text.split('\n');
+    const half = halfJson(lines);
+    return half.includes(true) ? asText(cleanLines(lines, half)) : redactorAtHand().redact(text);
   } catch {
     return SESSION_REDACTION_FAILED;
   }
@@ -92,7 +109,7 @@ function pieceWithout(text: string, start: number, end: number, spans: readonly 
   for (const span of spans) {
     if (span.end <= at || span.start >= end) continue;
     out += text.slice(at, Math.max(at, span.start));
-    if (span.start >= start) out += placeholderOf(span.label);
+    if (span.start >= start) out += placedIn(text, span);
     at = Math.min(end, span.end);
   }
   return out + text.slice(at, end);
@@ -107,21 +124,32 @@ export function withoutConfigValues(text: string): string {
   }
 }
 
-/** Lines that came one by one, masked as the one text they are. One that is a part of a value and no more is empty. */
-export function maskedLines(lines: readonly string[]): string[] {
+/**
+ * The lines masked as the one text they are, without the half JSON. A line of which nothing is left is undefined.
+ *
+ * The whole text is masked first and the half JSON left out after it: a value can begin in a line that is left out and go on behind it,
+ * and only the whole text shows it. Which lines are half JSON is judged on them as they came, since a mask can cover a bracket.
+ */
+function cleanLines(lines: readonly string[], half: readonly boolean[]): (string | undefined)[] {
   const text = lines.join('\n');
-  let spans: readonly Span[];
+  const { spans } = redactorAtHand().redactWithSpans(text);
+  let start = 0;
+  const clean = lines.map((line) => {
+    const from = start;
+    start += line.length + 1;
+    const piece = stripFingerprintSuffix(pieceWithout(text, from, from + line.length, spans));
+    return piece === '' && line !== '' ? undefined : piece;
+  });
+  return withoutHalf(clean, half);
+}
+
+/** Lines that came one by one, each cleaned in its place. One that is a part of a value or of half a JSON, and no more, is empty. */
+export function maskedLines(lines: readonly string[]): string[] {
   try {
-    spans = redactorAtHand().redactWithSpans(text).spans;
+    return cleanLines(lines, halfJson(lines)).map((line) => line ?? '');
   } catch {
     return lines.map((_, at) => (at === 0 ? SESSION_REDACTION_FAILED : ''));
   }
-  let start = 0;
-  return lines.map((line) => {
-    const from = start;
-    start += line.length + 1;
-    return pieceWithout(text, from, from + line.length, spans);
-  });
 }
 
 /** What stands for a text without a place to cut it. It takes the masked text, so the number is never the one of a masked value. */

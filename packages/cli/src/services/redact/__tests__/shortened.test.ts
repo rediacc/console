@@ -169,6 +169,50 @@ describe('JSON over several lines', () => {
     expect(withoutHalfJson(text)).toBe(text);
   });
 
+  const key = [fence('BEGIN'), ...BODY, fence('END')];
+
+  it.each([
+    ['begins in the middle of it', [...lines.slice(2), 'after'], ['…', '', '', 'after']],
+    ['ends in the middle of it', ['before', ...lines.slice(0, 3)], ['before', '…', '', '']],
+    ['holds it whole', ['before', ...lines, 'after'], ['before', ...lines, 'after']],
+  ])('lines whose text %s keep their number and their places', async (_, given, left) => {
+    expect(await asRequest(undefined, () => maskedLines(given))).toEqual(left);
+  });
+
+  it('beside a key over several lines, both are away', async () => {
+    const given = [...lines.slice(3), ...key, 'stopped', ...lines.slice(0, 2)];
+    const [each, whole] = await asRequest(undefined, () => [
+      maskedLines(given),
+      masked(given.join('\n')),
+    ]);
+    expect(each).toHaveLength(given.length);
+    const left = ['…', expect.stringMatching(/^⟦secret:[^⟧]*⟧$/), 'stopped', '…'];
+    expect((each as string[]).filter((line) => line !== '')).toEqual(left);
+    expect((whole as string).split('\n')).toEqual(left);
+  });
+
+  it('that is a part of a longer value does not hide the value from the masking', async () => {
+    const given = ['db_password: |', '  one', '  }', '  six oars', 'port: 1'];
+    const [each, whole] = await asRequest(undefined, () => [
+      maskedLines(given),
+      masked(given.join('\n')),
+    ]);
+    expect(`${(each as string[]).join('\n')}\n${whole as string}`).not.toMatch(/one|oars/);
+    expect(whole).toContain('port: 1');
+  });
+
+  it('has no line in the last lines of a job that has written more than is kept', async () => {
+    const stderr = await asRequest(undefined, () => {
+      const output = createJobOutputCollector();
+      const rows = Array.from({ length: 1990 }, (_, at) => `    "row ${at}": "${SENTENCE}",`);
+      for (const msg of ['{', ...Array(20).fill('  "a": "b",'), ...rows, '}', 'stopped']) {
+        output.consume({ type: 'log', level: 'info', msg });
+      }
+      return jobStatusToExecuteResult({ job_id: 'j', state: 'failed' } as never, 1, output).stderr;
+    });
+    expect(stderr).toBe('…\nstopped');
+  });
+
   it('a long line is judged in no time', () => {
     const started = performance.now();
     withoutHalfJson(`"${'\\'.repeat(200_000)}\n${' '.repeat(200_000)}x\n${'['.repeat(200_000)}`);

@@ -104,4 +104,30 @@ describe('the shown line', () => {
     expect(line({}, { ref: 'a\n\tb' })).toBe("rdc thing do 'a\n\tb'");
     expect(asSeen('\u{e0041}')).toBe('\\U000e0041');
   });
+
+  it.each([
+    '2028',
+    '2029',
+    '00a0',
+    '1680',
+    '2003',
+    '202f',
+    '205f',
+    '3000',
+    '3164',
+    '115f',
+    '1160',
+    'ffa0',
+    '034f',
+    '2800',
+  ])('has a blank or a line end that is not the plain one as its number: %s', (code) => {
+    const character = String.fromCodePoint(Number.parseInt(code, 16));
+    expect(line({}, { ref: `a${character}b` })).toBe(`rdc thing do $'a\\u${code}b'`);
+    expect(line({ label: character })).toBe(`rdc thing do --label $'\\u${code}'`);
+  });
+
+  it('has the letters of every language as they are, with plain blanks between them', () => {
+    const text = 'Größe 你好 한글 हिन्दी عربي';
+    expect(line({}, { ref: text })).toBe(`rdc thing do '${text}'`);
+  });
 });

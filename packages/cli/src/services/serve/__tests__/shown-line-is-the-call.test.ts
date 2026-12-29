@@ -32,7 +32,7 @@ const TEXTS = [
   'größe',
   'bell\u0007 and \u001b[0m',
   'zero\u200bwidth',
-];
+] as const;
 
 type Bag = Record<string, unknown>;
 

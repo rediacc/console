@@ -29,6 +29,7 @@ import type { BackgroundEnvelope, JobOverlap } from '@rediacc/shared/cli-contrac
 import { z } from 'zod';
 import { t } from '../../i18n/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
+import { machineTextForReader } from '../../utils/text-for-ai.js';
 import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStdout } from '../core/request-context.js';
 import { beginningOf } from '../redact/shortened.js';
@@ -733,6 +734,12 @@ export function createEventLineReader(
   return (chunk: Buffer) => splitter.push(chunk);
 }
 
+/** What the machine said in the place of JSON are its words and not a sentence of rdc, however short they are. */
+const noJson = (said: string): Error => {
+  const words = beginningOf(machineTextForReader(said), 200);
+  return new Error(`Expected JSON from renet, got: ${words || '(empty)'}`);
+};
+
 /**
  * Pull the JSON object out of a captured stdout.
  *
@@ -744,9 +751,7 @@ export function extractJsonObject(stdout: string): string {
   const start = stdout.indexOf('{');
   const end = stdout.lastIndexOf('}');
   if (start < 0 || end < start) {
-    throw new Error(
-      `Expected JSON from renet, got: ${beginningOf(stdout.trim(), 200) || '(empty)'}`
-    );
+    throw noJson(stdout.trim());
   }
   return stdout.slice(start, end + 1);
 }
@@ -760,7 +765,7 @@ function extractJsonValue(stdout: string): string {
   const trimmed = stdout.trim();
   const start = trimmed.search(/[[{]|null/);
   if (start < 0) {
-    throw new Error(`Expected JSON from renet, got: ${beginningOf(trimmed, 200) || '(empty)'}`);
+    throw noJson(trimmed);
   }
   return trimmed.slice(start);
 }

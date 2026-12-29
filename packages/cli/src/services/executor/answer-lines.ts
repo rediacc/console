@@ -1,5 +1,6 @@
 /** What a request hears of a machine call that failed. */
 
+import { omitKey } from '@rediacc/shared/utils/omit-key';
 import { isRenetFlagUnsupported, isRenetFunctionUnknown } from './job-client.js';
 import type { ExecuteOptions, ExecuteResult } from './types.js';
 
@@ -24,6 +25,6 @@ export function failureWithinLimits(
 ): ExecuteResult {
   if (result.success || params?.repository !== undefined || !hasMachineWords(result)) return result;
   if (isOldRenet(`${result.error}\n${result.stderr}`)) return result;
-  const { stderr: _stderr, errorGuidance: _guidance, ...rest } = result;
+  const rest = omitKey(omitKey(result, 'stderr'), 'errorGuidance');
   return { ...rest, error: endedWith(result), withheld: true };
 }

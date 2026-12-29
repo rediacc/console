@@ -3,6 +3,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { afterEach, expect, it, vi } from 'vitest';
 import { configService } from '../../services/config/config-resources.js';
 import { filterAnswers, outputService } from '../../services/core/output.js';
+import { createOutputState, runInRequestContext } from '../../services/core/request-context.js';
 import { maskValuesOf } from '../../services/redact/shortened.js';
 import { prepareNames } from '../names-at-hand.js';
 
@@ -41,6 +42,17 @@ it('holds no value for the local MCP server, and can still be read', async () =>
   expect(text).not.toContain(NUMBER);
   expect(data.state).toBe('running');
   expect(data.log).toMatch(/^it says ⟦secret:/);
+});
+
+it('leaves the answer of a request as it is: the values of this process are not those of the request', async () => {
+  filterAnswers(() => 'filtered by this process');
+  const request = { output: createOutputState(), stdout: [], stderr: [] };
+  const text = await runInRequestContext(request, () =>
+    Promise.resolve(outputService.formatJson(DATA))
+  );
+  expect(JSON.parse(text).data).toEqual(DATA);
+  // Control: outside of it the same answer is filtered.
+  expect(outputService.formatJson(DATA)).toBe('filtered by this process');
 });
 
 it('is as it was for everybody else', async () => {

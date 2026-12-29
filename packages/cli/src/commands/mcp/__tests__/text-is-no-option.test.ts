@@ -21,7 +21,7 @@ const TEXTS = [
   '--background',
   '--help',
   '--',
-];
+] as const;
 
 interface Read {
   path: string;
