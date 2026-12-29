@@ -6,9 +6,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('../tutorial-video-mount', () => ({
   mountPlayers: () => Promise.resolve(),
   whenVideoAppears: () => Promise.resolve(null),
+  unmountPlayer: () => {},
 }));
 
 const {
+  claimDataset,
   createStartGate,
   delayedPlayLosesSound,
   parseLead,
@@ -378,5 +380,18 @@ describe('unlockDuringHold: the hold depends on the answer to the unlock', () =>
     const { video, log } = webkitVideo(paused);
     unlockDuringHold(video, gate, () => true);
     expect(log).toEqual([]);
+  });
+});
+
+describe('claimDataset: a page with two films', () => {
+  it("leaves nothing of the first film on the stage, so the second never plays the first one's files", () => {
+    const stage: DOMStringMap = {
+      videoSrc: '/home.mp4',
+      verticalSrc: '/home.vertical.mp4',
+      sources: '{"en":{"mp4":"/home.mp4","poster":"/home.jpg"}}',
+      hydrated: 'true',
+    };
+    claimDataset(stage, { videoSrc: '/film.mp4', subtitlesSrc: '/film.vtt', clickToLoad: '' });
+    expect(stage).toEqual({ videoSrc: '/film.mp4', subtitlesSrc: '/film.vtt' });
   });
 });

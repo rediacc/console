@@ -45,3 +45,32 @@ describe('the skin PiP button with pictureInPicture off', () => {
     expect(css).toMatch(/\.tvp-shell--no-pip \.media-pip-button \{\s*display: none;\s*\}/);
   });
 });
+
+describe('TutorialVideoPlayer subtitles', () => {
+  const track = (captionsOff?: boolean) =>
+    /<track\b[^>]*>/.exec(
+      renderToStaticMarkup(
+        <TutorialVideoPlayer
+          src="/v.mp4"
+          posterSrc="/v.jpg"
+          subtitlesSrc="/v.vtt"
+          title="Video"
+          lang="en"
+          captionsOff={captionsOff}
+        />
+      )
+    )?.[0];
+
+  it('are there and on, or there and off', () => {
+    expect(track()).toMatch(/\sdefault=""/);
+    expect(track(true)).toContain('src="/v.vtt"');
+    expect(track(true)).not.toMatch(/\sdefault/);
+  });
+
+  it("are painted by the browser unless the player's own word-by-word overlay paints them", () => {
+    const css = readFileSync(new URL('../../styles/tutorial-video.css', import.meta.url), 'utf8');
+    const native = /\.tvp-root(\S*)\s+\.media-skin\s+video:not\(\[data-tvp-native-fs\]\)::/g;
+    const scopes = [...css.matchAll(native)].map((rule) => rule[1]);
+    expect(scopes).toEqual([':has(.tvp-caption)', ':has(.tvp-caption)']);
+  });
+});

@@ -1,0 +1,80 @@
+---
+/**
+ * A quiet button that opens a film in the site's video theater (scripts/video-theater.ts), large and with sound.
+ *
+ * Nothing of the film loads before the press: no player, no video, no poster. Without JavaScript it is a plain link to
+ * the film. Until the film is in the video manifest nothing is rendered (utils/film-video.ts).
+ */
+import { createTranslator } from '../../i18n/utils';
+import type { Language } from '../../i18n/types';
+import { resolveFilm } from '../../utils/film-video';
+import '../../styles/video-theater.css';
+
+interface Props {
+  lang: Language;
+  /** The name of the film in the video manifest. */
+  film: string;
+  label: string;
+  trackLabel: string;
+}
+
+const { lang, film, label, trackLabel } = Astro.props as Props;
+const { t } = createTranslator(lang);
+const source = resolveFilm(film, lang);
+---
+
+{
+  source && (
+    <a
+      class="btn btn--secondary sp-film-button"
+      href={source.mp4}
+      data-film-button
+      data-video-src={source.mp4}
+      data-poster-src={source.poster}
+      data-vertical-src={source.vertical}
+      data-subtitles-src={source.vtt}
+      data-captions={source.captions}
+      data-title={label}
+      data-close-label={t('common.buttons.close')}
+      data-lang={lang}
+      data-track="cta_click"
+      data-track-label={trackLabel}
+      data-track-dest="film"
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M8 5v14l11-7z" />
+      </svg>
+      {label}
+    </a>
+  )
+}
+
+<script>
+  import { openTheater } from '../../scripts/video-theater';
+
+  for (const link of document.querySelectorAll<HTMLElement>('[data-film-button]')) {
+    // With JavaScript it opens a dialog, so it is a button, and Space presses a button.
+    link.setAttribute('role', 'button');
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', (event) => {
+      // A press with a modifier key keeps its meaning: the film in a new tab.
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openTheater(link);
+    });
+    link.addEventListener('keydown', (event) => {
+      if (event.key !== ' ') return;
+      event.preventDefault();
+      link.click();
+    });
+  }
+</script>
+
+<style>
+  .sp-film-button svg {
+    flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    fill: currentColor;
+  }
+</style>

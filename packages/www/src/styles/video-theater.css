@@ -88,7 +88,8 @@
    The breakpoint mirrors the player's own `matchMedia('(max-width: 768px)')`; if one
    moves the other must, or the stage is the wrong shape for the cut that loads. */
 @media (max-width: 768px) {
-  .video-theater-stage {
+  /* Only a film that has a portrait cut. */
+  .video-theater-stage[data-vertical-src] {
     width: min(90vw, calc(90vh * 9 / 16));
   }
 

@@ -14,7 +14,7 @@
  */
 
 import { createElement } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, type Root } from 'react-dom/client';
 import type { TutorialSourceSet } from '../components/TutorialVideoPlayer';
 import type { CaptionKit } from '../components/tutorial-video/captions';
 import type { PipMode } from '../utils/picture-in-picture';
@@ -88,6 +88,15 @@ export async function mountPlayers(els: HTMLElement[]) {
   for (const el of containers) mountPlayer(el, TutorialVideoPlayer);
 }
 
+const roots = new WeakMap<HTMLElement, Root>();
+
+/** Takes the player down, so that the element can carry another video (the theater's stage on a page with two). */
+export function unmountPlayer(el: HTMLElement): void {
+  roots.get(el)?.unmount();
+  roots.delete(el);
+  delete el.dataset.hydrated;
+}
+
 function mountPlayer(
   el: HTMLElement,
   TutorialVideoPlayer: typeof import('../components/TutorialVideoPlayer').default
@@ -110,6 +119,7 @@ function mountPlayer(
   const pictureInPicture = pipModeOf(el.dataset.pip);
 
   const root = createRoot(el);
+  roots.set(el, root);
   root.render(
     createElement(TutorialVideoPlayer, {
       src,
@@ -119,6 +129,7 @@ function mountPlayer(
       wordsSrc,
       captions,
       verticalSrc,
+      captionsOff: el.dataset.captions === 'off',
       title,
       lang,
       sources,

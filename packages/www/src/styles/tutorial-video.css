@@ -53,17 +53,27 @@
 
 /* The skin renders captions with the BROWSER's cue renderer. Our .tvp-caption
  * overlay draws the same text with per-word highlighting, so the native one is
- * hidden or every line shows twice. The player sets data-tvp-native-fs on the
- * video between webkitbeginfullscreen and webkitendfullscreen (iOS), where the
- * native renderer is the only caption left. The subtitles track stays loaded so
- * the skin's CC button and the textTracks state keep working. */
-.tvp-root .media-skin video:not([data-tvp-native-fs])::cue {
+ * hidden wherever that overlay is, or every line shows twice. A film without a
+ * words sidecar has no overlay and keeps the browser's captions. The player
+ * sets data-tvp-native-fs on the video between webkitbeginfullscreen and
+ * webkitendfullscreen (iOS), where the native renderer is the only caption
+ * left. The subtitles track stays loaded so the skin's CC button and the
+ * textTracks state keep working. */
+.tvp-root:has(.tvp-caption) .media-skin video:not([data-tvp-native-fs])::cue {
   opacity: 0;
   background: transparent;
 }
 
-.tvp-root .media-skin video:not([data-tvp-native-fs])::-webkit-media-text-track-container {
+.tvp-root:has(.tvp-caption)
+  .media-skin
+  video:not([data-tvp-native-fs])::-webkit-media-text-track-container {
   display: none;
+}
+
+/* The browser's own size is a share of the picture's height: about 10px on a
+ * phone, and on a large screen two lines cover the words in the picture. */
+.tvp-root:not(:has(.tvp-caption)) .media-skin video::cue {
+  font-size: clamp(0.875rem, 1.7vw, 1.75rem);
 }
 
 .tvp-caption {

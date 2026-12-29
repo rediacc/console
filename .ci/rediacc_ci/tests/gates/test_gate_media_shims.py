@@ -53,6 +53,12 @@ UPLOAD_FLAGS_FROZEN = "--defer-manifest --engine --field --file --key --kind --l
 # 2026-12-16 (later): MEDIA_TTS_MING_MODEL_ID joins: English narrates on Ming-3.0-tts, and the offline-when-complete check names its snapshot (a caller may point it at another repo id).
 # 2026-12-16: MEDIA_HF_CACHE and MEDIA_MODELS_VOLUME left with the ~/.cache and named-volume mounts (no caller in private/generative or private/growth sets either); the weights now come from one host directory, MEDIA_TTS_MODELS_DIR (default private/generative/.models).
 # 2026-12-17: MEDIA_GPU_HELD joins: a GPU-budget holder's tokens forwarded to its children (gpu_lock.py NESTING), so a nested request inside the container never queues behind a partial waiter.
+# Each kind with the folder of its files in the bucket. The site builds its addresses from the same folders.
+UPLOAD_KINDS_FROZEN = {
+    "tutorials": "tutorials/video",
+    "solutions": "videos/solutions",
+    "films": "videos/films",
+}
 TTS_ENV_FROZEN = "MEDIA_GPU_HELD MEDIA_GPU_LOCK_DIR MEDIA_GPU_LOCK_FILE MEDIA_TTS_ MEDIA_TTS_MING_MODEL_ID MEDIA_TTS_MODELS_DIR REDIACC_NO_DOCKER"
 
 # ARGV WITH TEETH. An empty string and an argument holding spaces are the two shapes a careless forward destroys, and both are shapes a real caller passes.
@@ -333,7 +339,7 @@ def test_the_real_r2_chain_reaches_the_relocated_body(gate):
     gate.assert_exit(1, result, "an invalid --kind must be refused")
     gate.assert_contains(
         result.combined,
-        "--kind must be 'tutorials' or 'solutions', got 'not-a-kind'",
+        "--kind must be 'tutorials', 'solutions' or 'films', got 'not-a-kind'",
         "the diagnosis must come from the relocated body, which is what proves the shim reached it",
     )
     gate.log_pass(
@@ -358,6 +364,33 @@ def test_the_cross_repo_surfaces_are_frozen(gate):
     gate.log_pass(
         "the eight upload flags and the narration environment names match their frozen sets"
     )
+
+
+def test_each_kind_goes_to_its_own_folder(gate, tmp_path):
+    # aws and npx are recorders and the manifest row goes to a file, so nothing is uploaded and no manifest changes.
+    source = tmp_path / "lesson-one.vtt"
+    source.write_text("WEBVTT\n", encoding="utf-8")
+    for kind, folder in UPLOAD_KINDS_FROZEN.items():
+        rows = tmp_path / ("%s.tsv" % kind)
+        argv = ["--kind", kind, "--key", "lesson-one", "--lang", "de", "--field", "vtt"]
+        argv += ["--file", str(source), "--defer-manifest", str(rows)]
+        env = {
+            "AWS_BIN": "aws",
+            "CLOUDFLARE_R2_MEDIA_ACCESS_KEY_ID": "test",
+            "CLOUDFLARE_R2_MEDIA_SECRET_ACCESS_KEY": "test",
+            "CLOUDFLARE_R2_MEDIA_ENDPOINT": "https://r2.invalid",
+        }
+        with harness.fake_bin(
+            "aws npx +bash +dirname +basename +uname +stat +sha256sum +cut"
+        ) as fake:
+            result = harness.run([str(ROOT / R2_REAL), *argv], cwd="/", env=env)
+            calls = fake.record("aws")
+        gate.assert_exit(0, result, "--kind %s must be accepted" % kind)
+        key = "%s/de/lesson-one.vtt" % folder
+        gate.assert_contains(calls, "/%s " % key, "%s must be uploaded to its own folder" % kind)
+        row = rows.read_text(encoding="utf-8").split("\t")
+        gate.assert_eq(row[:5], [kind, "lesson-one", "de", "vtt", key], "the manifest row")
+    gate.log_pass("each kind is uploaded to its own folder and recorded under its own name")
 
 
 def test_the_surface_freeze_can_fail(gate, tmp_path):

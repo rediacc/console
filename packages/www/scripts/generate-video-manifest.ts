@@ -8,7 +8,7 @@
  * (private/growth/video_pipeline/processing/<slug>/video/) and records each
  * entry itself, so public/ holds no solution file to scan. The existing
  * manifest's `solutions` map is carried over unchanged; to rebuild it, re-run
- * the publish there.
+ * the publish there. The `films` map is carried over the same way.
  *
  * Two uses:
  *   1. One-time backfill (this migration): the 642 files were already synced
@@ -93,10 +93,10 @@ function scanTutorials(manifest: VideoManifest): { files: number } {
   return { files };
 }
 
-/** The current manifest's solutions, or none when the manifest itself is missing or unreadable (the disaster-recovery case). */
-function existingSolutions(): VideoManifest['solutions'] {
+/** What the current manifest holds of a kind that is not scanned, or none when the manifest itself is missing or unreadable (the disaster-recovery case). */
+function existing(kind: 'solutions' | 'films'): VideoManifest['solutions'] {
   try {
-    return loadManifest().solutions;
+    return loadManifest()[kind] ?? {};
   } catch {
     return {};
   }
@@ -116,7 +116,8 @@ function main(): void {
     baseUrl: WK_MEDIA_ORIGIN,
     tutorials: {},
     // Carried over, not rebuilt: see the header (publish.py owns these entries).
-    solutions: existingSolutions(),
+    solutions: existing('solutions'),
+    films: existing('films'),
   };
 
   const t = scanTutorials(manifest);

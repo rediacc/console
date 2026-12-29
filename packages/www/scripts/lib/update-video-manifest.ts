@@ -15,11 +15,13 @@
  *     "generatedAt": "<ISO8601>",
  *     "baseUrl": "https://media.rediacc.com",
  *     "tutorials": { "<castKey>": { "<lang>": { "<field>": { path, size, sha256 } } } },
- *     "solutions": { "<slug>":    { "<lang>": { "<field>": { path, size, sha256 } } } }
+ *     "solutions": { "<slug>":    { "<lang>": { "<field>": { path, size, sha256 } } } },
+ *     "films":     { "<film>":    { "<lang>": { "<field>": { path, size, sha256 } } } }
  *   }
  *
- * "field" is one of: mp4, poster, vtt, chaptersVtt, wordsJson (tutorials) or
- * mp4, vertical, poster (solutions). Bucket keys never include an "assets/"
+ * "field" is one of: mp4, poster, vtt, chaptersVtt, wordsJson (tutorials),
+ * mp4, vertical, poster (solutions) or mp4, vertical, poster, vtt (films; the map
+ * is absent until the first film is published). Bucket keys never include an "assets/"
  * prefix (see .ci/docs/r2-media-setup.md #1 — the backfill in Phase 1 mirrors
  * public/assets/{tutorials/video,videos}/... minus BOTH "public/" and "assets/").
  */
@@ -31,7 +33,8 @@ import { WWW_ROOT } from './repo-root.js';
 
 const MANIFEST_PATH = path.join(WWW_ROOT, 'src/data/video-manifest.json');
 
-type MediaKind = 'tutorials' | 'solutions';
+const MEDIA_KINDS = ['tutorials', 'solutions', 'films'] as const;
+type MediaKind = (typeof MEDIA_KINDS)[number];
 
 export interface ManifestAsset {
   path: string;
@@ -73,6 +76,7 @@ export interface VideoManifest {
   baseUrl: string;
   tutorials: Record<string, Record<string, Record<string, ManifestAsset>>>;
   solutions: Record<string, Record<string, Record<string, ManifestAsset>>>;
+  films?: Record<string, Record<string, Record<string, ManifestAsset>>>;
 }
 
 /**
@@ -104,6 +108,7 @@ export interface SparseVideoManifest {
    */
   tutorials?: SparseManifestTree;
   solutions?: SparseManifestTree;
+  films?: SparseManifestTree;
 }
 
 /**
@@ -150,9 +155,10 @@ export function setManifestEntryOn(
   field: string,
   asset: ManifestAsset
 ): void {
-  manifest[kind][key] ??= {};
-  manifest[kind][key][lang] ??= {};
-  manifest[kind][key][lang][field] = asset;
+  const entries = (manifest[kind] ??= {});
+  entries[key] ??= {};
+  entries[key][lang] ??= {};
+  entries[key][lang][field] = asset;
 }
 
 /** Read-modify-write one entry. Used by the per-file CLI path below. */
@@ -189,11 +195,12 @@ if (isMain) {
     console.error(`Missing required arguments: ${missing.join(', ')}`);
     process.exit(1);
   }
-  if (args.kind !== 'tutorials' && args.kind !== 'solutions') {
-    console.error(`--kind must be "tutorials" or "solutions", got "${args.kind}"`);
+  const kind = MEDIA_KINDS.find((known) => known === args.kind);
+  if (!kind) {
+    console.error(`--kind must be one of ${MEDIA_KINDS.join(', ')}, got "${args.kind}"`);
     process.exit(1);
   }
-  setManifestEntry(args.kind, args.key, args.lang, args.field, {
+  setManifestEntry(kind, args.key, args.lang, args.field, {
     path: args.path,
     size: Number(args.size),
     sha256: args.sha256,

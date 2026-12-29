@@ -35,11 +35,15 @@
  * the shown chat's result in one line under them. The results are catalog
  * keys `home.hero.jobs.results.*`, equal in English to the sample chats' own
  * `intent.result` (src/data/sample-chats; a test keeps them equal).
+ *
+ * Operator decision 2026-12-29: one quiet second button beside the first, the film for newcomers ("lesson one", 90
+ * seconds). It opens in the video theater, and it is not there until the film is published (SPFilmButton.astro).
  */
 import type { Language } from '../../i18n/types';
 import { createTranslator } from '../../i18n/utils';
 import { homeChats } from '../../data/sample-chats';
 import AccountLink from '../AccountLink.astro';
+import SPFilmButton from './SPFilmButton.astro';
 import ProductStage from '../stage/ProductStage.astro';
 import { HOME_JOBS } from '../stage/stage-data';
 import HomeChatStage from '../live/HomeChatStage.astro';
@@ -68,13 +72,16 @@ const jobs = HOME_JOBS.map((job) => ({
   <div class="sp-home-hero-inner">
     <h1>{t('hero.title')} <span class="sentence">{t('hero.titleHighlight').trim()}</span></h1>
     <p class="sp-home-hero-sub">{t('home.hero.line')}</p>
-    <AccountLink
-      label={t('getStarted.cta.primary')}
-      className="sp-btn-primary"
-      trackEvent="cta_click"
-      trackLabel="home-hero"
-      trackDest="account"
-    />
+    <div class="sp-home-hero-actions">
+      <AccountLink
+        label={t('getStarted.cta.primary')}
+        className="sp-btn-primary"
+        trackEvent="cta_click"
+        trackLabel="home-hero"
+        trackDest="account"
+      />
+      <SPFilmButton lang={lang} film="lesson-one" label={t('home.hero.film')} trackLabel="home-hero-film" />
+    </div>
   </div>
   <div class="sp-home-hero-stage">
     <ProductStage
@@ -132,6 +139,13 @@ const jobs = HOME_JOBS.map((job) => ({
     font-size: var(--font-size-lg);
     line-height: 1.5;
     color: var(--color-text-secondary);
+  }
+
+  .sp-home-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
   }
 
   @media (max-width: 900px) {

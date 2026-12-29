@@ -2,8 +2,8 @@
   "$meta": {
     "algorithm": "crc32",
     "sourceLanguage": "en",
-    "keyCount": 7249,
-    "sourceCommit": "8869c9cfbdeffe2cbc5ff42181efc6998a39cb4b"
+    "keyCount": 7250,
+    "sourceCommit": "a312510172f332c0d06d04315d39062ec54cca00"
   },
   "hashes": {
     "aiPage.cta.description": "8853beac",
@@ -272,6 +272,7 @@
     "hero.install.tabs.windows": "2c5abc07",
     "hero.title": "405bac50",
     "hero.titleHighlight": "2521d9aa",
+    "home.hero.film": "9c94cbdd",
     "home.hero.jobs.backupNow": "95d70f10",
     "home.hero.jobs.cve": "09a74742",
     "home.hero.jobs.fork": "6f71f58a",

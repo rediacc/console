@@ -76,7 +76,7 @@
 
 import { FOCUSABLE, lockScroll } from '../utils/overlay-lock';
 import { dialogPipMode, exitPip, watchPip } from '../utils/picture-in-picture';
-import { mountPlayers, whenVideoAppears } from './tutorial-video-mount';
+import { mountPlayers, unmountPlayer, whenVideoAppears } from './tutorial-video-mount';
 
 let root: HTMLElement | null = null;
 let stage: HTMLElement | null = null;
@@ -521,7 +521,7 @@ export function openTheater(mount: HTMLElement): void {
   root.setAttribute('aria-label', mount.dataset.title ?? '');
   closeButton?.setAttribute('aria-label', mount.dataset.closeLabel ?? '');
 
-  // REBUILD WHEN A DIFFERENT MOUNT CLAIMS THE STAGE. Every marketing page carries exactly one mount today, so this is defence rather than a live path -- but a stage still holding the previous mount's player would silently play the wrong video.
+  // REBUILD WHEN A DIFFERENT MOUNT CLAIMS THE STAGE: the home page has two films, the hero's (SPFilmButton.astro) and its own.
   const first = stageOwner !== mount;
   if (first) prepareStage(stage, mount);
 
@@ -541,21 +541,23 @@ export function openTheater(mount: HTMLElement): void {
   else gate?.reopen();
 }
 
+/** The stage's dataset becomes the mount's, with nothing left of the previous mount: a leftover file would be played. */
+export function claimDataset(stage: DOMStringMap, mount: DOMStringMap): void {
+  for (const key of Object.keys(stage)) delete stage[key];
+  Object.assign(stage, mount);
+  for (const key of ['hydrated', 'observed', 'clickToLoad']) delete stage[key];
+}
+
 /** The stage takes a new mount's video: its dataset, the poster stand-in, the hold glyph and a fresh start gate. */
 function prepareStage(target: HTMLElement, mount: HTMLElement): void {
   stageOwner = mount;
   gate?.close();
-  target.replaceChildren();
+  unmountPlayer(target);
   frameOf(target).querySelector('.video-theater-poster')?.remove();
   removeHold();
   showPlayerChrome();
   // The player reads its whole configuration off the dataset, so the stage becomes the mount for `mountPlayers`. The scheduling flags are deliberately not copied: they belong to the inline element's own lifecycle, not to this one.
-  Object.entries(mount.dataset).forEach(([key, value]) => {
-    if (value !== undefined) target.dataset[key] = value;
-  });
-  delete target.dataset.hydrated;
-  delete target.dataset.observed;
-  delete target.dataset.clickToLoad;
+  claimDataset(target.dataset, mount.dataset);
   // Picture-in-picture off in Firefox, whose own entries the theater cannot follow (utils/picture-in-picture.ts): the player builds its <video> with the attribute and without the PiP button.
   target.dataset.pip = dialogPipMode(document);
 

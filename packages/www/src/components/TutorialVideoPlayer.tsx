@@ -60,6 +60,8 @@ interface TutorialVideoPlayerProps {
   captions?: CaptionKit;
   /** The portrait cut, shown below 768px. Absent means the landscape one is used at every width. */
   verticalSrc?: string;
+  /** The subtitles are there but off until the viewer switches them on. */
+  captionsOff?: boolean;
   title: string;
   lang: string;
   /**
@@ -280,6 +282,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
   wordsSrc,
   captions,
   verticalSrc,
+  captionsOff,
   title,
   lang,
   sources,
@@ -434,7 +437,7 @@ const TutorialVideoPlayer: FC<TutorialVideoPlayerProps> = ({
                     src={activeSubtitles}
                     srcLang={base}
                     label={langLabel}
-                    default
+                    default={!captionsOff}
                   />
                 )}
                 {/* `default` is what the skin reads to segment the time slider and title

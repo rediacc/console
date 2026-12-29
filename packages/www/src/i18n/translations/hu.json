@@ -13136,6 +13136,7 @@
     "hero": {
       "line": "A Rediacc másodpercek alatt lemásolja az Ön teljes éles rendszerét, a saját kiszolgálóin.",
       "stageLabel": "A Rediacc konzol egy gépről szóló kérdésre válaszol",
+      "film": "Videó: a Rediacc 90 másodpercben",
       "jobs": {
         "fork": "Frissítés biztonságos tesztje",
         "backupNow": "Mentés változtatás előtt",

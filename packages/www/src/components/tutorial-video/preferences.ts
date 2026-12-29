@@ -112,6 +112,7 @@ export function bindPreferences(
 ): () => void {
   const prefs = readPrefs();
   let applied = false;
+  let captions: boolean | undefined;
 
   if (prefs.volume !== undefined) video.volume = prefs.volume;
   if (prefs.muted !== undefined) video.muted = prefs.muted;
@@ -119,7 +120,11 @@ export function bindPreferences(
 
   const applyCaptions = () => {
     const track = subtitlesTrack(video);
-    if (track && prefs.captions === false) track.mode = 'disabled';
+    if (track) {
+      // Without a choice of the viewer the `default` attribute decides. It is put into effect here, since WebKit ignores it.
+      captions = prefs.captions ?? video.querySelector('track[kind="subtitles"][default]') !== null;
+      track.mode = captions ? 'showing' : 'disabled';
+    }
     applied = true;
   };
   if (video.readyState >= HTMLMediaElement.HAVE_METADATA) applyCaptions();
@@ -134,7 +139,10 @@ export function bindPreferences(
   const onTracks = () => {
     if (!applied || isNativeFullscreen()) return;
     const track = subtitlesTrack(video);
-    if (track) writePrefs({ captions: track.mode === 'showing' });
+    // The event also follows the mode set above, which is no choice of the viewer.
+    if (!track || (track.mode === 'showing') === captions) return;
+    captions = track.mode === 'showing';
+    writePrefs({ captions });
   };
   video.addEventListener('volumechange', onVolume);
   video.addEventListener('ratechange', onRate);
