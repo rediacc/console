@@ -19,6 +19,10 @@ export interface Setup {
   memoryGb: number;
   database?: Database;
   names: Readonly<Partial<Record<SettingFor, string>>>;
+  /** The words of the maker's file for the values of those names; ours stand in where it has none. */
+  words?: { kind?: string; tables?: string; scheme?: string; tail?: string };
+  /** Settings that hold a password or a key of the app; each gets one that is made on the machine. */
+  secretNames?: readonly string[];
 }
 
 /** What is known of the image, beside its setup. */
@@ -119,13 +123,14 @@ export function correct(
 }
 
 /** The same setup, whatever the order in which its folders and settings were found. */
-const markOf = ({ port, folders, owner, memoryGb, database, names }: Setup): string =>
+const markOf = ({ port, folders, owner, memoryGb, database, names, words }: Setup): string =>
   JSON.stringify([
     port,
     [...folders].sort((one, other) => one.localeCompare(other, 'en')),
     owner,
     memoryGb,
     database,
+    words,
     Object.entries(names).sort(([one], [other]) => one.localeCompare(other, 'en')),
   ]);
 
@@ -138,3 +143,12 @@ export function mayStart(tried: readonly Setup[], next: Setup): boolean {
   const mark = markOf(next);
   return tried.length < MAX_STARTS && tried.every((setup) => markOf(setup) !== mark);
 }
+
+/**
+ * Whether the port of the setup is one on which the app was seen to listen. A page is opened on no other port: a guess can
+ * lead to nothing, or to a page of the app that is not meant for people.
+ *
+ * @public BLOCKER: the trial of step UA9 of agent/plans/PLAN-unknown-apps.md calls it once the test copy of UA6 to UA8 is in; until then only its tests do.
+ */
+export const isPortSeen = ({ port }: Setup, seen: readonly string[]): boolean =>
+  seen.includes(`${port}/tcp`);

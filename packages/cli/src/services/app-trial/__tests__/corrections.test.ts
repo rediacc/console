@@ -41,8 +41,7 @@ describe('the next setup', () => {
   });
 
   it('gives an app without a database none', () => {
-    const { database: _none, ...alone } = FIRST;
-    expect(nextFor('Invalid DB Type', [alone]).ask).toEqual([]);
+    expect(nextFor('Invalid DB Type', [{ ...FIRST, database: undefined }]).ask).toEqual([]);
   });
 
   it('keeps a folder that the app cannot write to, for the user of the image', () => {

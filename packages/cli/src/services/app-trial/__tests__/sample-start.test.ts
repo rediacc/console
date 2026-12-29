@@ -24,7 +24,7 @@ ${environment.map((line) => `      - ${line}`).join('\n')}
   if (reading.state !== 'read' && reading.state !== 'partly') throw new Error(reading.state);
   return reading;
 };
-const DB = ['DB_HOST=db', 'DB_USER=app', 'DB_PASSWORD=change-me', 'DB_NAME=appdb'];
+const DB = ['DB_HOST=db', 'DB_USER=app', 'DB_PASSWORD=change-me', 'DB_NAME=appdb'] as const;
 
 describe('the settings for a start', () => {
   it('are the kind and the port of the database, in the words of the maker', () => {

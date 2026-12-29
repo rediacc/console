@@ -1,6 +1,6 @@
 /** Fills the placeholders of a blueprint and quotes every value from outside for the place it goes to. */
 
-import type { Blueprint, BlueprintAsk, BlueprintText, TextPart } from '@rediacc/shared/blueprint';
+import type { AppSetup, BlueprintAsk, BlueprintText, TextPart } from '@rediacc/shared/blueprint';
 
 /** Everything the composer takes beside the manifest. A secret answer is not among it: the installer writes that one to the `.env` file of the repository. */
 export interface ComposeInput {
@@ -57,7 +57,7 @@ export class BlueprintValues {
   private readonly given: Record<string, string>;
   private readonly host: string | undefined;
 
-  constructor(blueprint: Blueprint, input: ComposeInput) {
+  constructor(blueprint: AppSetup, input: ComposeInput) {
     const answers = input.answers ?? {};
     this.secrets = new Set(blueprint.asks.filter((ask) => ask.secret).map((ask) => ask.id));
     this.given = input.given ?? {};

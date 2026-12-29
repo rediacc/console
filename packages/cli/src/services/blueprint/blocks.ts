@@ -4,7 +4,7 @@
  * Every program runs on the host network of its own repository with an address of its own. A program reaches another one by its name, so no block maps a port; the labels of a public web page and of an extra port ask renet for a route.
  */
 
-import type { BlockOf, Blueprint, BlueprintBlock } from '@rediacc/shared/blueprint';
+import type { AppSetup, BlockOf, BlueprintBlock } from '@rediacc/shared/blueprint';
 import {
   BlueprintComposeError,
   type BlueprintValues,
@@ -77,7 +77,7 @@ const joined = <T>(base: readonly T[] | undefined, own: readonly T[] | undefined
 ];
 
 /** A program with what it takes over from the one it follows. */
-export function wholeProgram(blueprint: Blueprint, program: Program): Program {
+export function wholeProgram(blueprint: AppSetup, program: Program): Program {
   const followed = 'sameAs' in program ? program.sameAs : undefined;
   if (!followed) return program;
   const base = blueprint.blocks.find(
@@ -306,7 +306,7 @@ export function healthBlock(block: BlockOf<'health'>, ctx: BlockContext): Fragme
 
 /** The piece of one block. Block 10, the Rediaccfile, belongs to every app and stands in no manifest. */
 export function blockFragment(
-  blueprint: Blueprint,
+  blueprint: AppSetup,
   block: BlueprintBlock,
   ctx: BlockContext
 ): Fragment {

@@ -4,7 +4,7 @@
  * It takes a manifest that the schema has accepted. The fields, labels, images and mounts that the blocks return are checked against a short list before anything is written, so a new block cannot ask for more rights by accident.
  */
 
-import type { Blueprint, BlueprintStep } from '@rediacc/shared/blueprint';
+import type { AppSetup, BlueprintStep } from '@rediacc/shared/blueprint';
 import { stringify } from 'yaml';
 import {
   type BlockContext,
@@ -145,7 +145,7 @@ const composeText = (services: Record<string, ComposeService>): string =>
   );
 
 /** Programs that report their health: those with a check, and the databases and caches, which bring their own. */
-function healthyPrograms(blueprint: Blueprint): Set<string> {
+function healthyPrograms(blueprint: AppSetup): Set<string> {
   return new Set(
     blueprint.blocks.flatMap((block) => {
       if (block.use === 'health') return [block.program];
@@ -178,7 +178,7 @@ function stepOf(
   };
 }
 
-function firstAdminOf(blueprint: Blueprint, values: BlueprintValues) {
+function firstAdminOf(blueprint: AppSetup, values: BlueprintValues) {
   const admin = blueprint.firstAdmin;
   if (admin.how === 'no_admin') return {};
   return {
@@ -186,7 +186,7 @@ function firstAdminOf(blueprint: Blueprint, values: BlueprintValues) {
   };
 }
 
-const fixedFiles = (blueprint: Blueprint): string[] => [
+const fixedFiles = (blueprint: AppSetup): string[] => [
   ...new Set(
     blueprint.blocks.flatMap((block) =>
       'files' in block ? (block.files ?? []).map((file) => file.file) : []
@@ -195,10 +195,7 @@ const fixedFiles = (blueprint: Blueprint): string[] => [
 ];
 
 /** Makes the compose file and the Rediaccfile of an app. No output holds a password or a secret answer. */
-export function composeBlueprint(
-  blueprint: Blueprint,
-  input: ComposeInput = {}
-): ComposedBlueprint {
+export function composeBlueprint(blueprint: AppSetup, input: ComposeInput = {}): ComposedBlueprint {
   const values = new BlueprintValues(blueprint, input);
   const ctx: BlockContext = { values, healthy: healthyPrograms(blueprint) };
   const joined = joinFragments(

@@ -181,7 +181,10 @@ const mayNotLines = ({ otherPorts }: AppSummaryFacts): SummaryLine[] => [
 function keptLines({ keptFolders, testedAt }: AppSummaryFacts): SummaryLine[] {
   if (keptFolders.length > 0)
     return [...named('keeps.folders', keptFolders), line('keeps.mayBeMore')];
-  return [line(testedAt ? 'keeps.nothingSeen' : 'keeps.unknown', undefined, 'warn')];
+  return [
+    line('keeps.nothing', undefined, 'warn'),
+    line(testedAt ? 'keeps.nothingSeen' : 'keeps.unknown', undefined, 'warn'),
+  ];
 }
 
 const placeLines = ({
@@ -207,6 +210,7 @@ const afterLines = ({ hasOpenSetupPage, licence, testedAt }: AppSummaryFacts): S
   line('afterwards.widerIsAnotherStep'),
   ...(licence === 'none' ? [] : [line(`afterwards.licence.${licence}`, undefined, 'warn')]),
   line('afterwards.noUpdates', undefined, 'warn'),
+  line('afterwards.noHealthCheck'),
   testedAt
     ? line('afterwards.testIsNoProof', { testedAt })
     : line('afterwards.notTested', undefined, 'warn'),

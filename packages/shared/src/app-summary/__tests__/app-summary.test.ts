@@ -70,6 +70,8 @@ describe('what a person has to learn', () => {
     ['notGiven.database.mongodb', { missingDatabase: 'mongodb' }],
     ['notGiven.mayNotWork', { missingDatabase: 'mongodb' }],
     ['afterwards.noUpdates', {}],
+    ['afterwards.noHealthCheck', {}],
+    ['keeps.nothing', { keptFolders: [] }],
     ['afterwards.notTested', { testedAt: null }],
     ['keeps.unknown', { testedAt: null, keptFolders: [] }],
     ['keeps.nothingSeen', { keptFolders: [] }],

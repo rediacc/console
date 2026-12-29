@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  appSetupSchema,
   type BlueprintSource,
   blueprintList,
   blueprintListRow,
@@ -64,6 +65,70 @@ describe('the three planted manifests', () => {
     const source = observabilitySource();
     for (const block of source.blocks) if ('kept' in block) delete block.kept;
     expect(refusals(source).join('\n')).toContain('A blueprint needs at least one kept folder.');
+  });
+});
+
+describe('a setup that code makes for an app outside the list', () => {
+  const setupOf = ({ asks, blocks, firstAdmin, steps }: BlueprintSource) => ({
+    ...{ asks, blocks, firstAdmin },
+    ...(steps ? { steps } : {}),
+  });
+  const saidOf = (source: BlueprintSource) => {
+    const result = appSetupSchema.safeParse(setupOf(source));
+    return result.success ? [] : result.error.issues.map((issue) => issue.message);
+  };
+
+  it('needs no health check and no kept folder', () => {
+    const source = observabilitySource();
+    source.blocks = source.blocks.filter((b) => b.use !== 'health');
+    for (const block of source.blocks) if ('kept' in block) delete block.kept;
+    expect(saidOf(source)).toEqual([]);
+  });
+
+  /** Its web program with one more field, or another value for one. */
+  const withField = (field: object) =>
+    changed((s) => {
+      for (const block of s.blocks) if (block.use === 'web') Object.assign(block, field);
+    });
+
+  it.each([
+    ['more rights', { privileged: true }],
+    ['a single right', { cap_add: ['NET_ADMIN'] }],
+    ['a device', { devices: ['/dev/kvm'] }],
+    ['the network of the machine', { network_mode: 'host' }],
+    ['the processes of the machine', { pid: 'host' }],
+    ['a mount of its own', { volumes: ['/:/host'] }],
+    ['a port of its own', { ports: ['22:22'] }],
+    ['a label of its own', { labels: { 'rediacc.tcp_ports': '22' } }],
+    ['a file of settings', { env_file: '/etc/environment' }],
+    ['the socket of Docker', { kept: [{ folder: 'x', in: '/var/run/docker.sock' }] }],
+    ['a folder of the system', { kept: [{ folder: 'x', in: '/proc/sys' }] }],
+    ['a way out of its folder', { kept: [{ folder: '../x', in: '/data' }] }],
+    ['an image without its digest', { image: 'maker/app:1.2' }],
+    ['a setting of the engine', { env: { REDIACC_NETWORK_ID: '1' } }],
+    ['a user by name', { user: 'root' }],
+  ])('is refused with %s, like a package', (_what, field) => {
+    expect(saidOf(withField(field))).not.toEqual([]);
+    expect(refusals(withField(field))).not.toEqual([]);
+  });
+
+  it('is refused with a second public page and with a port opened twice', () => {
+    const second = changed((s) => {
+      const web = s.blocks.find((block) => block.use === 'web');
+      if (web) s.blocks.push({ ...web, id: 'other', kept: undefined });
+    });
+    expect(saidOf(second).join()).toContain('Only one program may have the public web page.');
+    const twice = mailSource();
+    const open = twice.blocks.find((block) => block.use === 'extra_port' && block.public);
+    if (open) twice.blocks.push(open);
+    expect(saidOf(twice).join()).toContain('is used twice');
+  });
+
+  it('is held to every other rule', () => {
+    const source = changed((s) => {
+      s.blocks = s.blocks.filter((b) => b.use !== 'passwords');
+    });
+    expect(saidOf(source).join()).toContain('is not made by any block');
   });
 });
 

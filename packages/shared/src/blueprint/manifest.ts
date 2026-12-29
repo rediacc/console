@@ -5,7 +5,7 @@
  */
 
 import { z } from 'zod';
-import { checkBlueprint } from './checks.js';
+import { checkBlueprint, checkSetup } from './checks.js';
 import { examValues } from './exam.js';
 import { blueprintTextSchema, CONTROL_CHARACTERS } from './text.js';
 
@@ -299,12 +299,18 @@ const firstAdminSchema = z.discriminatedUnion('how', [
   z.strictObject({ how: z.literal('no_admin') }),
 ]);
 
-/** What a model never reads. */
-const builderFields = {
+/** What makes the app run: the composer reads this and nothing else of a manifest. */
+const setupFields = {
+  asks: modelFields.asks,
   blocks: z.array(blueprintBlockSchema).min(1).max(40),
   firstAdmin: firstAdminSchema,
   /** In this order after the start, each one once. */
   steps: z.array(stepSchema).min(1).max(20).optional(),
+};
+
+/** What a model never reads. */
+const builderFields = {
+  ...setupFields,
   /** Names of what the installer takes back after a failure, in this order. */
   undo: unique(slug, 10).min(1),
   /** The release and the day of the last live test; absent until there was one. */
@@ -324,12 +330,22 @@ export const blueprintSchema = z
     for (const message of checkBlueprint(blueprint)) ctx.addIssue({ code: 'custom', message });
   });
 
+/**
+ * The setup that code makes for an app outside the list. An image of a stranger can lack every tool for a health check, and
+ * an app can have nothing to keep, so it needs neither; the page before the install says both. A package still needs them.
+ */
+export const appSetupSchema = z.strictObject(setupFields).superRefine((setup, ctx) => {
+  for (const message of checkSetup(setup)) ctx.addIssue({ code: 'custom', message });
+});
+
 /** A manifest that passed the schema, its texts split into parts. */
 type Blueprint = z.output<typeof blueprintSchema>;
 /** A manifest as it stands in `blueprint.json`. */
 type BlueprintSource = z.input<typeof blueprintSchema>;
+type AppSetup = z.output<typeof appSetupSchema>;
+type AppSetupSource = z.input<typeof appSetupSchema>;
 
-export type { Blueprint, BlueprintSource };
+export type { AppSetup, AppSetupSource, Blueprint, BlueprintSource };
 export type BlueprintBlock = Blueprint['blocks'][number];
 export type BlockOf<Use extends BlueprintBlock['use']> = Extract<BlueprintBlock, { use: Use }>;
 export type BlueprintStep = NonNullable<Blueprint['steps']>[number];

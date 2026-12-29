@@ -1,21 +1,22 @@
 /** The rules of a manifest that look at more than one field. Each answers with one plain sentence per finding. */
 
 import { isSensitiveKey } from '../telemetry/utils.js';
-import type { BlockOf, Blueprint, BlueprintBlock } from './manifest.js';
+import type { AppSetup, BlockOf, Blueprint, BlueprintBlock } from './manifest.js';
 import type { BlueprintText, TextPart } from './text.js';
 
 type Program = BlockOf<'web' | 'process' | 'timer'>;
-type Check = (blueprint: Blueprint) => string[];
+type Check = (setup: AppSetup) => string[];
+type ManifestCheck = (blueprint: Blueprint) => string[];
 
-const blocksOf = <Use extends BlueprintBlock['use']>(b: Blueprint, ...uses: Use[]) =>
+const blocksOf = <Use extends BlueprintBlock['use']>(b: AppSetup, ...uses: Use[]) =>
   b.blocks.filter((block): block is BlockOf<Use> => (uses as string[]).includes(block.use));
 
-const programsOf = (b: Blueprint): Program[] => blocksOf(b, 'web', 'process', 'timer');
-const databasesOf = (b: Blueprint) => blocksOf(b, 'postgresql', 'mariadb');
-const servicesOf = (b: Blueprint) => [...programsOf(b), ...databasesOf(b), ...blocksOf(b, 'redis')];
-const publicWebOf = (b: Blueprint) => blocksOf(b, 'web').filter((block) => block.public);
-const publicPortsOf = (b: Blueprint) => blocksOf(b, 'extra_port').filter((block) => block.public);
-const madePasswordsOf = (b: Blueprint) => blocksOf(b, 'passwords').flatMap((block) => block.ids);
+const programsOf = (b: AppSetup): Program[] => blocksOf(b, 'web', 'process', 'timer');
+const databasesOf = (b: AppSetup) => blocksOf(b, 'postgresql', 'mariadb');
+const servicesOf = (b: AppSetup) => [...programsOf(b), ...databasesOf(b), ...blocksOf(b, 'redis')];
+const publicWebOf = (b: AppSetup) => blocksOf(b, 'web').filter((block) => block.public);
+const publicPortsOf = (b: AppSetup) => blocksOf(b, 'extra_port').filter((block) => block.public);
+const madePasswordsOf = (b: AppSetup) => blocksOf(b, 'passwords').flatMap((block) => block.ids);
 
 const repeated = (items: string[]) => [
   ...new Set(items.filter((item, i) => items.indexOf(item) !== i)),
@@ -142,7 +143,7 @@ const portsAreUnique: Check = (b) =>
     (port) => `The public port ${port} is used twice.`
   );
 
-const kindFits: Check = (b) => {
+const kindFits: ManifestCheck = (b) => {
   const web = publicWebOf(b).length === 1;
   const database = databasesOf(b).length > 0;
   const originals = programsOf(b).filter((p) => !('sameAs' in p) || !p.sameAs).length;
@@ -156,7 +157,7 @@ const kindFits: Check = (b) => {
   return fits[b.kind] ? [] : [`The kind "${b.kind}" does not fit the blocks.`];
 };
 
-const answersFit: Check = (b) => {
+const answersFit: ManifestCheck = (b) => {
   const { web_port: webPort, ports, data } = b.answers;
   const found: string[] = [];
   if (webPort !== (publicWebOf(b)[0]?.port ?? 'none')) {
@@ -200,20 +201,20 @@ const asksFit: Check = (b) =>
       : [];
   });
 
-function commandsOf(b: Blueprint): BlueprintText[][] {
+function commandsOf(b: AppSetup): BlueprintText[][] {
   const blocks = blocksOf(b, 'web', 'process', 'timer', 'health');
   return [...blocks, ...(b.steps ?? [])].flatMap((item) =>
     'command' in item && item.command ? [item.command] : []
   );
 }
 
-const settingsOf = (b: Blueprint): BlueprintText[] =>
+const settingsOf = (b: AppSetup): BlueprintText[] =>
   programsOf(b).flatMap((program) => Object.values(program.env ?? {}));
 
 const placeholders = (texts: BlueprintText[]) =>
   texts.flat().filter((part): part is Exclude<TextPart, { kind: 'text' }> => part.kind !== 'text');
 
-const adminUserOf = (b: Blueprint): BlueprintText[] =>
+const adminUserOf = (b: AppSetup): BlueprintText[] =>
   b.firstAdmin.how === 'no_admin' ? [] : [b.firstAdmin.user];
 
 const placeholdersExist: Check = (b) => {
@@ -274,9 +275,8 @@ const adminFits: Check = (b) => {
   return found;
 };
 
-const CHECKS: Check[] = [
-  publicPortHasHealth,
-  keepsAFolder,
+/** They hold for every setup, whoever wrote it. */
+const SETUP_CHECKS: Check[] = [
   namesAreUnique,
   reachIsKept,
   foldersAreUnique,
@@ -288,8 +288,6 @@ const CHECKS: Check[] = [
   stepProgramsStayInside,
   oneWebAddress,
   portsAreUnique,
-  kindFits,
-  answersFit,
   asksFit,
   secretsAreMarked,
   placeholdersExist,
@@ -297,5 +295,13 @@ const CHECKS: Check[] = [
   adminFits,
 ];
 
-export const checkBlueprint = (blueprint: Blueprint): string[] =>
-  CHECKS.flatMap((check) => check(blueprint));
+/** What a package that is offered promises beyond that. */
+const PACKAGE_CHECKS: ManifestCheck[] = [publicPortHasHealth, keepsAFolder, kindFits, answersFit];
+
+export const checkSetup = (setup: AppSetup): string[] =>
+  SETUP_CHECKS.flatMap((check) => check(setup));
+
+export const checkBlueprint = (blueprint: Blueprint): string[] => [
+  ...PACKAGE_CHECKS.flatMap((check) => check(blueprint)),
+  ...checkSetup(blueprint),
+];
