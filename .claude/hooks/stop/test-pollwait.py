@@ -192,6 +192,9 @@ def stop_with(command: str, silent_min: float, pending: bool = True):
     return stop_result(command, silent_min, pending).out
 
 
+FIRST_STATE: dict[bool, str] = {}
+
+
 def stop_result(command: str, silent_min: float, pending: bool = True):
     """Drive one due check-in on a sandbox whose only work is a live shell running `command`, its stream silent `silent_min` minutes."""
     base = pathlib.Path(tempfile.mkdtemp(prefix="pollwait-fix-"))
@@ -226,10 +229,14 @@ def stop_result(command: str, silent_min: float, pending: bool = True):
         if pending:
             wl.task(7, "pending", "thing")
         wl.say("doing the thing")
-        wl.run()
+        # The stop before the judged one leaves a state, of which this suite needs that the last check-in is long ago. One real stop per kind of sandbox makes it; the others start from a copy, since each stop costs about a second of CPU.
         state = wl.stem(".state-deadbeef.json")
-        doc = json.loads(state.read_text(encoding="utf-8"))
+        if pending not in FIRST_STATE:
+            wl.run()
+            FIRST_STATE[pending] = state.read_text(encoding="utf-8")
+        doc = json.loads(FIRST_STATE[pending])
         doc["bgwait"] = {"at": "2026-01-01T00:00:00Z"}
+        state.parent.mkdir(parents=True, exist_ok=True)
         state.write_text(json.dumps(doc), encoding="utf-8")
         wl.newturn()
         wl.say("doing the thing")
