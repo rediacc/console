@@ -124,7 +124,7 @@ def test_submodule_landed_tick_cites_the_console_gitlink_commit(wl):
     lease, landed = lease_then_land(
         wl, lambda *a: sgit(wl, *a), wl.proj / SUB / "src" / "feature.ts"
     )
-    row = queue(wl, sig, "a00000000000000c1", commits=lease[:10])
+    row = queue(wl, sig, "a00000000000000c1", commits=short(lease))
     # Landed in the submodule, but no console commit moves the gitlink to it yet: nothing in the console can cite it, so the row waits.
     verdict, detail, _picks = PB.readiness(wl.proj, row)
     assert verdict == "waiting", (verdict, detail)
@@ -175,7 +175,7 @@ def test_control_console_only_landing_cites_the_landed_console_commit(wl):
     sig = seed(wl)
     wl.git("branch", "-M", "main")
     lease, landed = lease_then_land(wl, wl.git, wl.proj / "src" / "work.txt")
-    queue(wl, sig, "a00000000000000c2", commits=lease[:10])
+    queue(wl, sig, "a00000000000000c2", commits=short(lease))
     dry = wl.cli("--apply-ticks", ME)
     assert dry.rc == 0, (dry.out, dry.err)
     assert "READY" in dry.out, dry.out
@@ -226,10 +226,10 @@ def test_control_a_close_sha_head_does_not_reach_adds_no_pointer(wl):
     wl.git("commit", "-qm", "feat: side")
     side = wl.git("rev-parse", "HEAD").stdout.strip()
     wl.git("switch", "-q", "-")
-    queue(wl, sig, "a00000000000000c5", state="present", close="held at %s" % side[:10])
+    queue(wl, sig, "a00000000000000c5", state="present", close="held at %s" % short(side))
     dry = wl.cli("--apply-ticks", ME)
     assert "REFUSED" in dry.out, dry.out
-    assert side[:10] not in plan_text(wl)
+    assert short(side) not in plan_text(wl)
 
 
 def test_an_accept_gate_npm_run_ci_never_reaches_is_dropped_not_fatal(wl):
@@ -237,7 +237,7 @@ def test_an_accept_gate_npm_run_ci_never_reaches_is_dropped_not_fatal(wl):
     sig = seed(wl, gate=True)
     wl.git("branch", "-M", "main")
     lease, landed = lease_then_land(wl, wl.git, wl.proj / "src" / "work.txt")
-    queue(wl, sig, "a00000000000000c6", commits=lease[:10])
+    queue(wl, sig, "a00000000000000c6", commits=short(lease))
     got = wl.cli("--apply-ticks", ME, "--write")
     assert got.rc == 0, (got.out, got.err)
     assert "1 ticked" in got.out, got.out
@@ -257,10 +257,10 @@ def test_repo_colon_sha_commit_resolves_in_the_named_submodule(wl):
     wl.git("add", SUB)
     wl.git("commit", "-qm", "feat(submodules): bump acct")
     bump = wl.git("rev-parse", "HEAD").stdout.strip()
-    assert PB.landing_of(wl.proj, "%s:%s" % (SUB, lease[:10])) == (SUB, landed)
-    assert PB.landing_of(wl.proj, "acct:%s" % lease[:10]) == (SUB, landed)
-    assert PB.landing_of(wl.proj, "private/other:%s" % lease[:10]) == (None, None)
-    row = queue(wl, sig, "a00000000000000c7", commits="%s:%s" % (SUB, lease[:10]))
+    assert PB.landing_of(wl.proj, "%s:%s" % (SUB, short(lease))) == (SUB, landed)
+    assert PB.landing_of(wl.proj, "acct:%s" % short(lease)) == (SUB, landed)
+    assert PB.landing_of(wl.proj, "private/other:%s" % short(lease)) == (None, None)
+    row = queue(wl, sig, "a00000000000000c7", commits="%s:%s" % (SUB, short(lease)))
     verdict, detail, picks = PB.readiness(wl.proj, row)
     assert (verdict, picks) == ("ready", [(SUB, landed)]), (verdict, detail)
     got = wl.cli("--apply-ticks", ME, "--write")
@@ -273,7 +273,7 @@ def test_a_landed_row_the_judge_calls_not_done_is_not_ticked_and_is_retired(wl):
     sig = seed(wl)
     wl.git("branch", "-M", "main")
     lease, _landed = lease_then_land(wl, wl.git, wl.proj / "src" / "work.txt")
-    queue(wl, sig, "a00000000000000c8", commits=lease[:10])
+    queue(wl, sig, "a00000000000000c8", commits=short(lease))
     wl.env["STUB_VERDICT"] = "not-done"
     got = wl.cli("--apply-ticks", ME, "--write")
     assert got.rc == 0, (got.out, got.err)
@@ -289,7 +289,7 @@ def test_control_an_unjudged_landed_row_is_kept_and_writes_nothing(wl):
     sig = seed(wl)
     wl.git("branch", "-M", "main")
     lease, _landed = lease_then_land(wl, wl.git, wl.proj / "src" / "work.txt")
-    queue(wl, sig, "a00000000000000c9", commits=lease[:10])
+    queue(wl, sig, "a00000000000000c9", commits=short(lease))
     wl.env["STUB_VERDICT"] = "invalid"
     got = wl.cli("--apply-ticks", ME, "--write")
     assert got.rc == 0, (got.out, got.err)
@@ -307,7 +307,7 @@ def test_a_row_with_no_commit_never_calls_the_judge(wl, judge_stub):
         sig,
         "a00000000000000ca",
         state="present",
-        close="held at %s, box #%s" % (head[:10], sig),
+        close="held at %s, box #%s" % (short(head), sig),
     )
     got = wl.cli("--apply-ticks", ME, "--write")
     assert got.rc == 0, (got.out, got.err)
