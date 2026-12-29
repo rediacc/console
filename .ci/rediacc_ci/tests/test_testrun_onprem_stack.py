@@ -900,12 +900,14 @@ def test_the_account_server_pulls_no_production_feed(layout: mod.Layout) -> None
 
 
 def test_seeding_mints_every_token_on_one_subscription(monkeypatch: pytest.MonkeyPatch) -> None:
-    calls: list[tuple[str, str, dict]] = []
+    calls: list[tuple[str, str, dict | None]] = []
 
     class Api:
         def __init__(self, *_unused) -> None: ...
 
-        def call(self, method: str, path: str, body: dict) -> tuple[int, str]:
+        def call(self, method: str, path: str, body: dict | None = None) -> tuple[int, str]:
+            if path == mod.terminal_question.ROUTE:
+                return 200, json.dumps({"orgId": "org-1", "on": False})
             calls.append((method, path, body))
             return 201, json.dumps({"token": "second"})
 
@@ -921,7 +923,9 @@ def test_a_refused_second_token_fails_the_seeding(monkeypatch: pytest.MonkeyPatc
     class Api:
         def __init__(self, *_unused) -> None: ...
 
-        def call(self, *_unused) -> tuple[int, str]:
+        def call(self, _method: str, path: str, _body: dict | None = None) -> tuple[int, str]:
+            if path == mod.terminal_question.ROUTE:
+                return 200, json.dumps({"orgId": "org-1", "on": False})
             return 403, "no"
 
     monkeypatch.setattr(mod.start_account, "Api", Api)

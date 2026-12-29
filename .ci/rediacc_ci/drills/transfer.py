@@ -268,6 +268,11 @@ class Transfer:
         d.step("Setup: dev user, subscription and a machine-secret-enrollable config store")
         d.account_ensure_login(self.email, DRILL_PASSWORD)
         d.account_ensure_subscription(self.email, "PROFESSIONAL")
+        # Before the store is seeded, which gives the account 2FA: this session then costs no TOTP step.
+        jar = http.cookiejar.CookieJar()
+        if not d.account_session(self.email, DRILL_PASSWORD, jar):
+            raise SystemExit(1)
+        d.account_terminal_question_off(jar)
         seed = d.api_post(
             "/test/seed-config-store",
             # emptyStore: no dev-fixture entry, so Phase 1 enrolls against a store that is really empty.

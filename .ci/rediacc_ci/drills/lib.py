@@ -46,7 +46,7 @@ import weakref
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths
-from rediacc_ci.core import https, resource_lock, terms_notice
+from rediacc_ci.core import https, resource_lock, terminal_question, terms_notice
 from rediacc_ci.drills import wire
 from rediacc_ci.ops import totp
 
@@ -984,6 +984,20 @@ class Drill:
             raise GatewayError("the 2FA enable was refused: %s" % json.dumps(answer)[:300])
         self.note("enrolled 2FA for the drill account %s" % email)
         return True
+
+    def account_terminal_question_off(self, jar: http.cookiejar.CookieJar) -> None:
+        """Turn the terminal's passkey question off for the organization of the account `jar` is logged in as: a drill runs gated commands on a vault config with nobody at a terminal. A refused step raises by name."""
+
+        def call(method: str, path: str, body: dict | None) -> tuple[int, str]:
+            data = None if body is None else json.dumps(body).encode()
+            return self._request_status(method, self.api_base() + path, data, jar)
+
+        try:
+            changed = terminal_question.turn_off(call, self.session_emails[jar])
+        except terminal_question.QuestionError as exc:
+            raise GatewayError(str(exc)) from None
+        if changed:
+            self.note("turned the terminal's passkey question off for the drill organization")
 
     def account_mint_token(
         self, jar: http.cookiejar.CookieJar, subscription_id: str, name: str, scopes: list[str]

@@ -1003,6 +1003,33 @@ def test_a_non_backup_mint_does_not_touch_two_factor(
     assert not any("/auth/2fa/" in p for _m, p, _b in _Account.seen)
 
 
+def test_the_terminal_question_goes_off_in_the_session_of_the_drill_account(
+    account: tuple[lib.Drill, http.cookiejar.CookieJar], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    drill, jar = account
+    assert drill.account_session("a@b.c", "pw", jar)
+    seen: list[tuple[str, str, object]] = []
+    on = True
+
+    def answer(method: str, url: str, data: bytes | None, used: object) -> tuple[int, str]:
+        nonlocal on
+        assert used is jar
+        seen.append((method, url.removeprefix(drill.api_base()), data and json.loads(data)))
+        on = on and method != "PUT"
+        return 200, json.dumps({"orgId": "org-1", "on": on, "elevated": True})
+
+    monkeypatch.setattr(drill, "_request_status", answer)
+    drill.account_terminal_question_off(jar)
+    assert seen[1:3] == [
+        ("POST", "/test/elevate", {"email": "a@b.c", "method": "passkey"}),
+        ("PUT", "/configs/terminal-approval", {"orgId": "org-1", "on": False}),
+    ]
+    on = True
+    monkeypatch.setattr(drill, "_request_status", lambda *_a: (403, '{"error": "no"}'))
+    with pytest.raises(lib.GatewayError, match="terminal-approval answered HTTP 403"):
+        drill.account_terminal_question_off(jar)
+
+
 def test_a_refused_two_factor_enable_fails_by_name(
     account: tuple[lib.Drill, http.cookiejar.CookieJar],
 ) -> None:

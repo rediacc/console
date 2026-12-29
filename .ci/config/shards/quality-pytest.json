@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-29T03:18:28.257Z",
+  "generatedAt": "2026-12-29T05:44:46.991Z",
   "legs": [
     {
       "index": 1,
@@ -983,6 +983,7 @@
         "pytest:.ci/rediacc_ci/tests/test_core_lease_heavy_lock.py",
         "pytest:.ci/rediacc_ci/tests/test_core_release_age.py",
         "pytest:.ci/rediacc_ci/tests/test_core_run_verbs.py",
+        "pytest:.ci/rediacc_ci/tests/test_core_terminal_question.py",
         "pytest:.ci/rediacc_ci/tests/test_core_xml_trusted.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_arg_refusal.py",
         "pytest:.ci/rediacc_ci/tests/test_deploy_deploy_proxy.py",

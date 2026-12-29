@@ -41,7 +41,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from rediacc_ci import log, paths
-from rediacc_ci.core import account, account_lifecycle, resource_lock
+from rediacc_ci.core import account, account_lifecycle, resource_lock, terminal_question
 from rediacc_ci.core.ops_fleet import ops_argv, rdc_ops
 from rediacc_ci.drills import vm_ssh, wire
 from rediacc_ci.testrun import onprem_license, start_account
@@ -366,6 +366,8 @@ class Runtime:
         api = start_account.Api(str(port), "/account/api/v1")
         try:
             token, subscription = start_account.seed_and_mint(api, opts)
+            # The stack enrols a vault config and runs gated commands on it with nobody at a terminal.
+            terminal_question.turn_off(api.call, email)
             tokens = [token]
             for name, scopes in others:
                 body = {"subscriptionId": subscription, "name": name, "scopes": scopes}
@@ -374,7 +376,7 @@ class Runtime:
                 if not isinstance(minted, str) or not minted:
                     raise StackError("minting %s for %s answered HTTP %d" % (name, email, code))
                 tokens.append(minted)
-        except start_account.LegError as exc:
+        except (start_account.LegError, terminal_question.QuestionError) as exc:
             raise StackError("seeding %s failed: %s" % (email, exc)) from None
         return tokens
 
