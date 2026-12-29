@@ -16,6 +16,8 @@ export interface RowsRead {
   rows: TimelineRow[];
   gaps: number;
   unreadable: number;
+  /** True when the server stopped at a limit, so the window holds more rows. */
+  truncated: boolean;
 }
 
 /** The rows of `kind` and every gap row, in the server's time order. */
@@ -70,10 +72,11 @@ function rowLine(row: TimelineRow): string {
 }
 
 export function rowLines(read: RowsRead): string {
-  if (read.rows.length === 0)
-    return t(read.kind === 'flow' ? 'forensics.noFlows' : 'forensics.noOpens');
-  const lines = read.rows.map(rowLine);
+  const none = t(read.kind === 'flow' ? 'forensics.noFlows' : 'forensics.noOpens');
+  const lines = read.rows.length === 0 ? [none] : read.rows.map(rowLine);
   if (read.unreadable > 0) lines.push(t('forensics.unreadable', { count: read.unreadable }));
+  if (read.truncated)
+    lines.push(t('forensics.windowTruncated', { from: read.window.from, to: read.window.to }));
   return lines.join('\n');
 }
 
@@ -94,5 +97,6 @@ export async function readRepoRows(
     rows,
     gaps: rows.filter((r) => r.kind === 'gap').length,
     unreadable: timeline.unreadable,
+    truncated: timeline.truncated,
   };
 }

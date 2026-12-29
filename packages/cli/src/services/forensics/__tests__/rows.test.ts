@@ -19,6 +19,7 @@ const read = (rows: TimelineRow[]) => ({
   rows,
   gaps: 0,
   unreadable: 0,
+  truncated: false,
 });
 
 describe('rdc repo flows rows', () => {

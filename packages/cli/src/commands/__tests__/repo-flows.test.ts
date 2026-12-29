@@ -61,7 +61,9 @@ const gap = {
   },
 };
 
-function deps(pages: { rows: unknown[]; nextCursor?: string; unreadable?: number }[]) {
+function deps(
+  pages: { rows: unknown[]; nextCursor?: string; unreadable?: number; truncated?: boolean }[]
+) {
   const calls: string[] = [];
   let page = 0;
   const fetchFn = vi.fn((path: string, options?: { method?: string }) => {
@@ -128,6 +130,7 @@ describe('repo flows and opens', () => {
       kind: 'flow',
       gaps: 1,
       unreadable: 2,
+      truncated: false,
     });
     expect((payload as { rows: unknown[] }).rows).toHaveLength(2);
   });
@@ -136,6 +139,19 @@ describe('repo flows and opens', () => {
     const { deps: d } = deps([{ rows: [] }]);
     await runRepoRows('flow', 'web', {}, d);
     expect(String(m.print.mock.calls[0]?.[0])).toBe('forensics.noFlows');
+  });
+
+  it.each([
+    ['rows', [flow]],
+    ['no rows', []],
+  ])('says beside %s what could not be read, and that the window holds more', async (_, rows) => {
+    const { deps: d } = deps([{ rows, unreadable: 2, truncated: true }]);
+    const read = await runRepoRows('flow', 'web', { since: '1h' }, d);
+    expect(read.truncated).toBe(true);
+    const lines = String(m.print.mock.calls[0]?.[0]).split('\n');
+    expect(lines).toHaveLength(3);
+    expect(lines[1]).toContain('forensics.unreadable');
+    expect(lines[2]).toContain('forensics.windowTruncated');
   });
 
   it('turns a refused step-up into the portal pointer', async () => {

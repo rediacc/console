@@ -19,6 +19,7 @@ import type {
   IncidentRecord,
   IncidentRegime,
   RawManifest,
+  TimelineRead,
   TimelineRow,
 } from './client.js';
 import {
@@ -153,6 +154,8 @@ export interface ExportResult {
   /** The names the commands of the app were read by; empty when its name is not known here. A machine is asked by its own. */
   runsBy: string[];
   unreadable: number;
+  /** True when a read of the window stopped at a limit of the server, so the export leaves rows out. */
+  truncated: boolean;
   rawFiles: number;
   rawTooLarge: boolean;
   verification: ExportVerification;
@@ -257,20 +260,23 @@ export type RunNames = (repositoryGuid: string) => Promise<string[]>;
 
 /**
  * The commands that ran on the app. The server keeps a command under the name that it was given, and everything else under the
- * app's id, so each name is asked for by itself. An app that had one of these names before is found by it too.
+ * app's id, so each name is asked for by itself. An app that had one of these names before is found by it too. What could not
+ * be read is counted by the read under the id: the server counts it for the window, and a command is always readable.
  */
 async function runRows(
   client: ForensicsClient,
   names: readonly string[],
   window: ForensicsWindow
-): Promise<TimelineRow[]> {
+): Promise<Pick<TimelineRead, 'rows' | 'truncated'>> {
   const rows: TimelineRow[] = [];
+  let truncated = false;
   for (const ref of names) {
     const investigationId = await client.openInvestigation({ kind: 'repo', ref });
     const read = await client.timeline(investigationId, window);
     rows.push(...read.rows.filter(({ kind }) => kind === 'run'));
+    truncated ||= read.truncated;
   }
-  return rows;
+  return { rows, truncated };
 }
 
 /** Rows without the repeated ones, in the order of the server: by time, then by id. */
@@ -296,8 +302,13 @@ export async function exportIncident(
   const read = await client.timeline(investigationId, window);
   const runsBy = incident.scopeKind === 'repo' ? await namesOf(incident.scopeRef) : [];
   const runs = await runRows(client, runsBy, window);
-  const timeline = { ...read, rows: inOrder([...read.rows, ...runs]) };
+  const timeline = {
+    ...read,
+    rows: inOrder([...read.rows, ...runs.rows]),
+    truncated: read.truncated || runs.truncated,
+  };
   const aggregates = await client.aggregates(investigationId, window);
+  const truncated = timeline.truncated || aggregates.truncated === true;
   const manifest = await client.rawManifest(investigationId, window);
 
   const target = resolve(directory);
@@ -329,6 +340,7 @@ export async function exportIncident(
       timelineRows: timeline.rows.length,
       runsBy,
       unreadable: timeline.unreadable,
+      truncated,
       raw: { files: manifest.files.length, bytes: manifest.bytes, tooLarge: manifest.tooLarge },
       verified: verification === null ? null : verification.clean,
     })
@@ -340,6 +352,7 @@ export async function exportIncident(
     timelineRows: timeline.rows.length,
     runsBy,
     unreadable: timeline.unreadable,
+    truncated,
     rawFiles: raw.length,
     rawTooLarge: manifest.tooLarge,
     verification,

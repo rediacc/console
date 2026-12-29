@@ -256,7 +256,7 @@ describe('incident status', () => {
 
 describe('incident export', () => {
   /** A server that keeps commands by the name they were given, and all else by the id. */
-  function byScope() {
+  function byScope(marked: string[] = []) {
     const kept: Record<string, { id: string; ts: string; kind: string }[]> = {
       [INCIDENTS[0].scopeRef]: [
         { id: 'audit:1', ts: '2026-11-24T10:00:00.000Z', kind: 'audit' },
@@ -269,6 +269,7 @@ describe('incident export', () => {
       ],
       'shop@web1': [{ id: 'run:2', ts: '2026-11-24T13:00:00.000Z', kind: 'run' }],
     };
+    const marks = Object.fromEntries(marked.map((ref) => [ref, { truncated: true }]));
     const asked: string[] = [];
     const base = client();
     const fetchFn = (path: string, options?: { body?: { scopeRef?: string } }) => {
@@ -277,7 +278,7 @@ describe('incident export', () => {
       const { pathname } = new URL(path, 'http://x');
       const ref = decodeURIComponent(pathname.split('/').at(-2) ?? '');
       asked.push(ref);
-      return { rows: kept[ref] ?? [], unreadable: 0 };
+      return { rows: kept[ref] ?? [], unreadable: 0, ...marks[ref] };
     };
     const deps = {
       ...base.deps,
@@ -302,6 +303,41 @@ describe('incident export', () => {
       runsBy: ['shop', 'shop@web1'],
     });
     expect(m.warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['the app', INCIDENTS[0].scopeRef, true],
+    ['a name of the app', 'shop@web1', true],
+    ['no scope', 'another', false],
+  ])(
+    'says that it is not complete when the server stopped at a limit for %s',
+    async (_, ref, truncated) => {
+      const { deps } = byScope([ref]);
+      await runIncidentExport('inc-aaaa1111', { out }, deps, ['shop', 'shop@web1']);
+      expect(written('export.json').truncated).toBe(truncated);
+      expect(written('timeline.json').truncated).toBe(truncated);
+      // The rows that were read are written either way.
+      expect(written('timeline.json').rows).toHaveLength(4);
+      const { windowFrom: from, windowTo: to } = INCIDENTS[0];
+      const line = `incident.exportTruncated ${JSON.stringify({ from, to })}`;
+      expect(m.warn.mock.calls).toEqual(truncated ? [[line]] : []);
+      expect(m.setExitCode.mock.calls).toEqual(truncated ? [[1]] : []);
+    }
+  );
+
+  it('carries the mark in the JSON result, and that of the sums as well', async () => {
+    m.format.current = 'json';
+    const { answer, deps } = client();
+    const marked = (path: string) =>
+      Promise.resolve(
+        path.includes('/aggregates')
+          ? { bytesOutPerMinute: [], topDestinations: [], truncated: true }
+          : answer(path)
+      );
+    deps.client = new ForensicsClient(marked as unknown as ForensicsFetch);
+    await runIncidentExport('inc-aaaa1111', { out }, deps, ['shop']);
+    expect(m.print.mock.calls[0]?.[0]).toMatchObject({ truncated: true });
+    expect(m.setExitCode).toHaveBeenCalledWith(1);
   });
 
   it('says so when the name of the app is not known here', async () => {
@@ -478,6 +514,7 @@ describe('the forensics timeline walk', () => {
     expect(urls[0]).not.toContain('cursor=');
     expect(urls[1]).toContain('cursor=c1');
     expect(read.rows.map((r) => (r as { id: string }).id)).toEqual(['a', 'b']);
-    expect(read.unreadable).toBe(3);
+    // The count is that of the window, on every page: the largest one holds, not the sum.
+    expect(read.unreadable).toBe(2);
   });
 });

@@ -132,6 +132,8 @@ export interface ReportKey {
 }
 
 export interface Aggregates {
+  /** True when the server stopped at a limit, so the sums leave rows out. */
+  truncated?: boolean;
   bytesOutPerMinute: { minute: string; bytesOut: number }[];
   topDestinations: Record<string, unknown>[];
 }
@@ -160,7 +162,10 @@ export interface RawManifest {
 
 export interface TimelineRead {
   rows: TimelineRow[];
+  /** Stored records of the window that could not be read. */
   unreadable: number;
+  /** True when the server stopped at a limit, so the window holds more than `rows`. */
+  truncated: boolean;
 }
 
 /** The redeemed agent investigation: the signed read token and the scope and window it binds. */
@@ -408,10 +413,14 @@ export class ForensicsClient {
     return opened.id;
   }
 
-  /** Every timeline row of the window, page after page, in the server's time order. */
+  /**
+   * Every timeline row of the window, page after page, in the server's time order. The server reads the whole window for each
+   * page, so each page carries the count and the mark of the window, not of itself.
+   */
   async timeline(investigationId: string, window: ForensicsWindow): Promise<TimelineRead> {
     const rows: TimelineRow[] = [];
     let unreadable = 0;
+    let truncated = false;
     let cursor: string | undefined;
     for (let page = 0; page < MAX_PAGES; page++) {
       const paging = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
@@ -419,12 +428,14 @@ export class ForensicsClient {
         rows: TimelineRow[];
         nextCursor?: string | null;
         unreadable: number;
+        truncated?: boolean;
       }>(
         `/forensics/investigations/${encodeURIComponent(investigationId)}/timeline?${windowQuery(window)}&sort=ts:asc&limit=${PAGE_LIMIT}${paging}`
       );
       rows.push(...read.rows);
-      unreadable += read.unreadable;
-      if (!read.nextCursor) return { rows, unreadable };
+      unreadable = Math.max(unreadable, read.unreadable);
+      truncated ||= read.truncated === true;
+      if (!read.nextCursor) return { rows, unreadable, truncated };
       cursor = read.nextCursor;
     }
     throw new CliExitError(ERROR_CODES.SERVER_ERROR, t('forensics.timelineNeverEnds'));

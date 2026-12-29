@@ -1870,7 +1870,7 @@
         "at": "2026-12-26",
         "sourceHash": "c921d7da2cb518db11a1aa9684d49c9cb9d852b27b0a262e4a6d503ef39ce41b"
       },
-      "sourcesHash": "82a329843a56ed6873ce8bfe9fd1b45a547419c899baa4de7032f719ecbe4e14"
+      "sourcesHash": "470186247e4212d3f9f395fccebb1e8edcd5c994eb09e406f6985f4d6d3d8cf2"
     },
     "job cancel": {
       "purpose": "Cancels a running detached job.",

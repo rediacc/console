@@ -2,7 +2,7 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
-import { ForensicsClient } from '../services/forensics/client.js';
+import { ForensicsClient, type IncidentRecord } from '../services/forensics/client.js';
 import {
   type DeclareDeps,
   type DeclareOptions,
@@ -100,7 +100,8 @@ async function runReportExport(
 
 /**
  * `rdc incident export <id> --out <dir>`: the incident's window written to a directory with its
- * raw files, verified on the way; exit 1 when the downloaded evidence shows a gap or an edit.
+ * raw files, verified on the way; exit 1 when the downloaded evidence shows a gap or an edit, or when the server stopped at a
+ * limit, so that the export leaves rows out. The files are written either way.
  * With `--stage` it writes a signed report instead (see `runReportExport`).
  */
 export async function runIncidentExport(
@@ -123,14 +124,22 @@ export async function runIncidentExport(
   await claimOutput(directory, options);
   const result = await exportIncident(deps.client, incident, directory, deps.now(), namesOf);
   const failed = result.verification !== null && !result.verification.clean;
-  if (failed) setExitCode(1);
+  if (failed || result.truncated) setExitCode(1);
   if (getOutputFormat() === 'json') {
     outputService.print(result, 'json');
   } else {
     printExport(result);
-    if (incident.scopeKind === 'repo' && result.runsBy.length === 0) {
-      outputService.warn(t('incident.runsNotRead', { id: incident.scopeRef }));
-    }
+    warnOfMissing(result, incident);
+  }
+}
+
+/** One line for each part of the window that the export does not hold. */
+function warnOfMissing({ truncated, runsBy }: ExportResult, incident: IncidentRecord): void {
+  const { scopeKind, scopeRef, windowFrom, windowTo } = incident;
+  if (truncated)
+    outputService.warn(t('incident.exportTruncated', { from: windowFrom, to: windowTo }));
+  if (scopeKind === 'repo' && runsBy.length === 0) {
+    outputService.warn(t('incident.runsNotRead', { id: scopeRef }));
   }
 }
 
