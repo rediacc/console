@@ -167,6 +167,8 @@ describe('repo up|down|delete|status stdout parity between a local run and --pro
       stderr: [],
       executor,
       config: createRequestConfigScope(configOf()),
+      // The words of a call within a context set no global option, so those of this terminal are named here.
+      rootOptions: { output: 'json', yes: true },
     };
     const localExit = await runInRequestContext(local, async () => {
       try {
@@ -195,7 +197,12 @@ describe('repo up|down|delete|status stdout parity between a local run and --pro
     };
     server = serve({ fetch: createServeApp(deps).fetch, port: 0 });
     const baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-    const proxied: CommandRequestContext = { output: createOutputState(), stdout: [], stderr: [] };
+    const proxied: CommandRequestContext = {
+      output: createOutputState(),
+      stdout: [],
+      stderr: [],
+      rootOptions: { proxy: baseUrl, output: 'json', yes: argv.includes('--yes') || undefined },
+    };
     const proxiedExit = await runInRequestContext(proxied, async () => {
       try {
         await createCli().parseAsync(['--proxy', baseUrl, '--output', 'json', ...argv], {
