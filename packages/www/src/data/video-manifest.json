@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:47:04.343Z",
+  "generatedAt": "2026-12-29T16:34:05.920Z",
   "baseUrl": "https://media.rediacc.com",
   "tutorials": {
     "tutorial-add-server": {
@@ -13347,9 +13347,19 @@
       },
       "de": {
         "vtt": {
-          "path": "videos/films/de/lesson-one.vtt",
-          "size": 1912,
-          "sha256": "544c5d5dbb1d11e4b829a94719b7883e1ad40c84267cc8fd2986b2bd4844d880"
+          "path": "videos/films/de/lesson-one.de2.vtt",
+          "size": 1914,
+          "sha256": "9df5bbf5e795ce600fc912ee458112e6a87c65946c90e9cc89b30de8e77e62f3"
+        },
+        "mp4": {
+          "path": "videos/films/de/lesson-one.mp4",
+          "size": 10947688,
+          "sha256": "f3be7dc0570646106e4ed42daba9318d906f0fae789525db8f70cf5b2d9b8580"
+        },
+        "poster": {
+          "path": "videos/films/de/lesson-one.poster.jpg",
+          "size": 128423,
+          "sha256": "409165e690cd686a8bfd0404a80a345d1472ffaf8a6972c1602553a6d41bbd7f"
         }
       },
       "el": {
