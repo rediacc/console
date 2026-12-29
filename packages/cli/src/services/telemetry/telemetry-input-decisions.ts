@@ -121,7 +121,6 @@ export const MASKED_OPTION_VALUES: ReadonlySet<string> = new Set([
   'from',
   'from-machine',
   'from-repo',
-  'grand',
   'grow-step',
   'grow-when-free-bytes',
   'hash-parallelism',

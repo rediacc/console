@@ -2936,7 +2936,7 @@
         "at": "2026-12-27",
         "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
-      "sourcesHash": "02efcce8b22204aa2ad2c5fc0ae81e71f8537eae4df76ea6a7ffc649202fe147"
+      "sourcesHash": "91fcf9a8d7070ce6f5fc8ec49843a870ce6874c951b828f6eaec942faea9b9fe"
     },
     "repo admin autostart enable": {
       "purpose": "Enables autostart for a repository, or for all of them when no name is given.",
@@ -2963,7 +2963,7 @@
         "at": "2026-12-27",
         "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
-      "sourcesHash": "553dd8ac0e3d194144a32add03dfa67811636290ace25618104bd28bf2b6ea4c"
+      "sourcesHash": "07797a03115baf7a71f27fb84b4bd888cf2f5aee4d2c02766a00f3fb0500c0cc"
     },
     "repo admin autostart list": {
       "purpose": "Lists the repositories that have autostart enabled.",
@@ -2990,7 +2990,7 @@
         "at": "2026-12-27",
         "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
-      "sourcesHash": "cdb964850a4ebe70653ac4b5554296dc65043b5806f068ad5da8d4de1c3a3ec0"
+      "sourcesHash": "044a5ffbd9a7dae99fbbf1e3a5d04d135011dd7a0054b00bd8e472746be1a2e3"
     },
     "repo admin fsck": {
       "purpose": "Checks the config references against the objects on the machine. Exits 1 when this config names no app although the machine holds some.",
@@ -3044,7 +3044,7 @@
         "at": "2026-12-27",
         "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
-      "sourcesHash": "88b0e5676f3cbae49d0db5583e935a59664397ee7b7763e6b54d185dc93581a3"
+      "sourcesHash": "65bdfc4a21f1ba3b27d0776eb57f3fec7db654136edf747bb9fa319af23c00a6"
     },
     "repo admin template apply": {
       "purpose": "Applies a template to a repository.",
@@ -3071,7 +3071,7 @@
         "at": "2026-12-27",
         "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
-      "sourcesHash": "2ab15a7fa683a12ce5e0f117858894f7e581016e79b76d06ed1891406736ba47"
+      "sourcesHash": "b882ce33e6303bbf22a56b656f78aaf13d34212f6c3573ada70302f6703d0997"
     },
     "repo admin validate": {
       "purpose": "Validates the integrity of a repository.",
@@ -3098,7 +3098,7 @@
         "at": "2026-12-27",
         "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
-      "sourcesHash": "30a32e0999d30a497f28f685ed4f01af2a7799357e9b123edb2fa19802647439"
+      "sourcesHash": "9de5fe183f2ffba90b7d88e6ecbddcf9d4e9eb2e6a5ec6c864f4519228f2f645"
     },
     "repo canary create": {
       "purpose": "Starts a canary: runs a new image on a share of the live traffic.",
@@ -3563,7 +3563,7 @@
         "at": "2026-12-27",
         "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
-      "sourcesHash": "e807a88e01d5f88167764163816c41222ceb0218374cea63cb6a5cb9e3cb68d5"
+      "sourcesHash": "3904f9af1b8b63000cafd0400559d7ed7197d0adffd9bc5d8a69cb76e4a06b17"
     },
     "repo flows": {
       "purpose": "Lists the network flows recorded for a repository.",
@@ -4333,7 +4333,7 @@
         "at": "2026-12-27",
         "sourceHash": "b46bbda48a8b19ba8525929861ba672d35a441dae1cfa6a85babcef3c929ef5a"
       },
-      "sourcesHash": "2aa93d1d3f97a5321e651530488a76d8f9179854cbbc668583dac3625e57db77"
+      "sourcesHash": "17c6f99f1181b93810c1ad0206af940bb8bcd9384feca7c005e0417b30e593a9"
     },
     "repo route reset": {
       "purpose": "Points the routes of a grand repository back at its own containers.",

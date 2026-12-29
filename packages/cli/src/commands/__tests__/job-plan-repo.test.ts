@@ -630,7 +630,9 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
       expect(executed.map((o) => o.functionName)).toEqual(['repository_template_apply']);
       expect(stepNames(executed[0])).toEqual([]);
-      expect(typeof executed[0].params?.tmpl).toBe('string');
+      // The app and its template are all that the engine takes.
+      const tmpl = Buffer.from('{}').toString('base64');
+      expect(executed[0].params).toEqual({ repository: 'shop:latest', tmpl });
     });
 
     it.each([

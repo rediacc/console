@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '04af8e029e12e00a';
+export const CLI_CONTRACT_VERSION = '6cf6178512bcb0ac';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "04af8e029e12e00a",
+  "version": "6cf6178512bcb0ac",
   "languages": [
     "en"
   ],
@@ -15258,20 +15258,6 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.repo.admin.template.fileOption",
           "label": "Path to custom template JSON file ({\"version\":\"2\",\"files\":{\"Rediaccfile\":\"...\",\"docker-compose.yml\":\"...\"}}): overrides the built-in template name"
-        },
-        {
-          "flags": "--grand <name>",
-          "long": "grand",
-          "valueTaking": true,
-          "variadic": false,
-          "mandatory": false,
-          "defaultValue": null,
-          "kinds": [
-            "repo"
-          ],
-          "tier": "common",
-          "descriptionKey": "commands.repo.up.grandOption",
-          "label": "Parent credential repository (auto-resolves name to GUID). Only for repos sharing secrets with a parent"
         },
         {
           "flags": "--debug",

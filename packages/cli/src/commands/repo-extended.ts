@@ -491,7 +491,6 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
     .argument('<ref>', t('options.repoRef'))
     .requiredOption('--template <name>', t('commands.repo.admin.template.apply.templateOption'))
     .option('--file <path>', t('commands.repo.admin.template.fileOption'))
-    .option('--grand <name>', t('commands.repo.admin.template.grandOption'))
     .option('--debug', t('options.debug'))
     .option('--skip-router-restart', t('options.skipRouterRestart'))
     .action(
@@ -500,7 +499,6 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
         options: {
           template: string;
           file?: string;
-          grand?: string;
           debug?: boolean;
           skipRouterRestart?: boolean;
         }
@@ -539,13 +537,7 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
             tmplBase64 = Buffer.from(JSON.stringify(templateJSON)).toString('base64');
           }
 
-          const params: Record<string, unknown> = { tmpl: tmplBase64 };
-
-          // Resolve grand repo friendly name -> GUID
-          if (options.grand) {
-            const grandRepo = await configService.getRepository(options.grand);
-            params.grand = grandRepo?.repositoryGuid ?? options.grand;
-          }
+          const params = { tmpl: tmplBase64 };
 
           await executeRepoFunction(
             'repository_template_apply',

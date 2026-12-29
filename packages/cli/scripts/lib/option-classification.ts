@@ -80,9 +80,6 @@ export const OPTION_KIND_OVERRIDES: Readonly<Record<string, OptionKindOverride>>
   // ── Longs outside the noun set that still bind a resource ─────────────── `--provision <provider>` names a configured cloudProviders entry to auto-provision the destination with.
   'repo push --provision': ['provider'],
   'repo migrate --provision': ['provider'],
-  // `--grand <name>` names the parent credential repository to share secrets
-  // with: a repo binding under a role name.
-  'repo admin template apply --grand': ['repo'],
 
   // ── Waivers: the long is in the noun set, the option binds no resource ──
   'provider add --provider': {

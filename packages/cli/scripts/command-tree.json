@@ -4051,12 +4051,6 @@
                       "defaultValue": null
                     },
                     {
-                      "flags": "--grand <name>",
-                      "descriptionKey": "commands.repo.up.grandOption",
-                      "mandatory": false,
-                      "defaultValue": null
-                    },
-                    {
                       "flags": "--debug",
                       "descriptionKey": "options.debug",
                       "mandatory": false,

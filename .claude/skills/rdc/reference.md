@@ -1633,7 +1633,6 @@ Each fork gets a unique domain. (B) Traefik labels (custom domain, NOT fork-frie
 
 - `--template <name>`: Template to apply
 - `--file <path>`: Path to custom template JSON file ({"version":"2","files":{"Rediaccfile":"...","docker-compose.yml":"..."}}): overrides the built-in template name
-- `--grand <name>`: Parent credential repository (auto-resolves name to GUID). Only for repos sharing secrets with a parent
 - `--debug`: Enable debug output
 - `--skip-router-restart`: Skip restarting the route server after binary update
 

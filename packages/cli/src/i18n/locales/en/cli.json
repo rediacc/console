@@ -1306,7 +1306,6 @@
         "description": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. Use --all --machine <m> to deploy every repository on a machine.",
         "descriptionShort": "Deploy or update a repository",
         "skipCheckpointOption": "No effect in this version: the app always starts from its disk",
-        "grandOption": "Parent credential repository (auto-resolves name to GUID). Only for repos sharing secrets with a parent",
         "tlsOption": "Request dedicated TLS cert for this repo (forks use shared machine cert by default)",
         "starting": "Starting services for \"{{repository}}\" on \"{{machine}}\"...",
         "completed": "Services started",
@@ -2386,7 +2385,6 @@
             "templateOption": "Template to apply"
           },
           "fileOption": "Path to custom template JSON file ({\"version\":\"2\",\"files\":{\"Rediaccfile\":\"...\",\"docker-compose.yml\":\"...\"}}): overrides the built-in template name",
-          "grandOption": "Parent credential repository (auto-resolves name to GUID). Only for repos sharing secrets with a parent",
           "fileNotFound": "Template file not found: {{path}}",
           "starting": "Applying template to \"{{repository}}\" on \"{{machine}}\"...",
           "completed": "Template applied to \"{{repository}}\" on \"{{machine}}\". Deploy with: rdc repo up {{repository}}",
