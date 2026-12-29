@@ -10,7 +10,11 @@
  * `result_query` tool (result-query.ts). Nothing here fences: the caller fences the view.
  */
 
-import { isPartLeftEnvelope, isWarningsEnvelope } from '@rediacc/shared/cli-contract/run-outcome';
+import {
+  isPartLeftEnvelope,
+  isProblemsEnvelope,
+  isWarningsEnvelope,
+} from '@rediacc/shared/cli-contract/run-outcome';
 
 /** The default per-result budget, in estimated tokens. */
 export const RESULT_TOKEN_BUDGET = 1500;
@@ -44,6 +48,10 @@ export const WARNINGS_ONLY_NOTE =
 /** The first line of the view of a command that did its work and left something for a person. */
 export const PART_LEFT_NOTE =
   'outcome: done, and something is left; the command did what it was asked for, so do not run it again. What is left, and the commands for it, stand below';
+
+/** The first line of the view of a check that ran to its end and found problems. */
+export const PROBLEMS_FOUND_NOTE =
+  'outcome: the check ran to its end and found problems; tell the user what it found, and do not run it again for the same answer';
 
 /** The envelope keys `rdc --output json` wraps every answer in. */
 const ENVELOPE_KEYS = ['success', 'command', 'data'] as const;
@@ -115,6 +123,7 @@ function envelopeNotes(value: { [key: string]: Json }): string[] {
   const notes: string[] = [];
   if (warningsOnly) notes.push(WARNINGS_ONLY_NOTE);
   else if (isPartLeftEnvelope(value)) notes.push(PART_LEFT_NOTE);
+  else if (isProblemsEnvelope(value)) notes.push(PROBLEMS_FOUND_NOTE);
   else if (value.success === false) notes.push('success: false');
   for (const key of warningsOnly ? ['warnings'] : ['errors', 'warnings']) {
     const list = value[key];

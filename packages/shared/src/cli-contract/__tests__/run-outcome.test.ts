@@ -3,7 +3,12 @@
  * structured fields, never from the command's name.
  */
 import { describe, expect, it } from 'vitest';
-import { isPartLeftEnvelope, isWarningsEnvelope, isWarningsOnlyRun } from '../run-outcome.js';
+import {
+  isPartLeftEnvelope,
+  isProblemsEnvelope,
+  isWarningsEnvelope,
+  isWarningsOnlyRun,
+} from '../run-outcome.js';
 
 function envelope(overrides: Record<string, unknown> = {}, data: Record<string, unknown> = {}) {
   return {
@@ -77,6 +82,31 @@ describe('a run that did its work and left something', () => {
     expect(isWarningsOnlyRun('the number is taken', 17)).toBe(false);
     expect(isWarningsOnlyRun(JSON.stringify(left('PART_LEFT')), 1)).toBe(false);
   });
+});
+
+describe('a check that found problems', () => {
+  const found = (...codes: string[]) =>
+    envelope(
+      { errors: codes.map((code) => ({ code, message: 'x', exitCode: 2 })) },
+      { findings: [{ severity: 'critical' }] }
+    );
+
+  it.each([1, 2, 5])('has finished, with exit code %i', (exitCode) => {
+    expect(isProblemsEnvelope(found('PROBLEMS_FOUND'))).toBe(true);
+    expect(isWarningsOnlyRun(JSON.stringify(found('PROBLEMS_FOUND')), exitCode)).toBe(true);
+  });
+
+  it('has finished too when it lists nothing', () => {
+    const none = { ...found('PROBLEMS_FOUND'), data: [] };
+    expect(isWarningsOnlyRun(JSON.stringify(none), 1)).toBe(true);
+  });
+
+  it.each([['NOT_CHECKED'], ['REPAIR_FAILED'], ['PROBLEMS_FOUND', 'NOT_CHECKED']])(
+    'control: %s is a failure',
+    (...codes) => {
+      expect(isWarningsOnlyRun(JSON.stringify(found(...codes)), 2)).toBe(false);
+    }
+  );
 });
 
 describe('isWarningsOnlyRun', () => {

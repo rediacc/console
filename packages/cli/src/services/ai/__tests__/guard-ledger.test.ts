@@ -29,7 +29,7 @@ import {
 } from '../guards/ledger.js';
 import { type AiConversationFacts, TEST_GATE } from '../guards/pipeline.js';
 import { GUARD_MODULES } from '../guards/registry.js';
-import { PART_LEFT_NOTE } from '../result-view.js';
+import { PART_LEFT_NOTE, PROBLEMS_FOUND_NOTE } from '../result-view.js';
 import {
   type AiToolContext,
   type AiToolGate,
@@ -196,6 +196,27 @@ describe('the repeat guard', () => {
       status: 'ok',
     });
     expect(runs).toHaveLength(2);
+  });
+
+  it.each([
+    ['PROBLEMS_FOUND', 'warnings'],
+    ['NOT_CHECKED', 'failed'],
+  ])('a check that ends as %s is %s, and what it found reaches the model', async (code, status) => {
+    const printed = JSON.stringify({
+      success: false,
+      command: 'machine health',
+      data: { findings: [{ severity: 'critical', message: 'the disk is full' }] },
+      errors: [{ code, message: 'see findings', retryable: false, exitCode: 2 }],
+      warnings: [],
+    });
+    const { run } = recorder(() => ({ success: false, exitCode: 2 }), printed);
+    const ctx = contextOf(run, turn('1'));
+    const args = { ref: 'shop:trial', cmd: 'true' };
+    const read = await runAiTool(ctx, spec('repo_exec'), args, nextCall());
+    expect(read).toMatchObject({ status, exitCode: 2 });
+    const { output } = read as { output: string };
+    expect(output).toContain('the disk is full');
+    expect(output.includes(PROBLEMS_FOUND_NOTE)).toBe(status === 'warnings');
   });
 
   it.each([
