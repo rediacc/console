@@ -341,6 +341,57 @@ def test_wk12_a_shorter_arm_brings_the_live_timer_forward_and_a_longer_one_chang
         proc.communicate()
 
 
+def test_a_new_lock_is_whole_from_the_moment_it_can_be_seen(monkeypatch, tmp_path):
+    """A start that met the lock while it was still empty took it for a dead one and replaced it, so two timers ran. The lock is looked at here at the moment its text is about to be written."""
+    wake = _wake(monkeypatch, tmp_path)
+    path = wake.lock_path(ME)
+    seen = []
+
+    def looking(real):
+        def call(*args, **kwargs):
+            seen.append(path.read_text(encoding="utf-8") if path.exists() else None)
+            return real(*args, **kwargs)
+
+        return call
+
+    with monkeypatch.context() as patch:
+        patch.setattr(wake.json, "dump", looking(json.dump))
+        patch.setattr(wake.json, "dumps", looking(json.dumps))
+        taken, doc = wake.acquire(ME, 1, pid=111)
+    assert taken
+    assert seen
+    assert set(seen) == {None}, "the lock could be seen before it was written: %r" % seen
+    assert json.loads(path.read_text(encoding="utf-8")) == doc
+    # CONTROL: a live timer's lock is still refused to a second start, and neither start leaves a draft behind.
+    monkeypatch.setattr(wake, "is_waker_pid", lambda _pid: True)
+    taken, holder = wake.acquire(ME, 5, pid=222)
+    assert not taken
+    assert holder["pid"] == 111
+    assert not list(wake.lock_dir().glob("*.tmp"))
+
+
+def test_a_dead_lock_replaced_since_it_was_read_is_kept(monkeypatch, tmp_path):
+    """Two starts meet one dead lock: the slower one must not remove the lock the faster one has just taken."""
+    wake = _wake(monkeypatch, tmp_path)
+    path = wake.lock_path(ME)
+    path.write_text(json.dumps({"pid": 1, "until": 5}), encoding="utf-8")
+    fresh = {"pid": 333, "until": time.time() + 600}
+    real, met = wake.is_waker_pid, []
+
+    def is_waker_pid(pid):
+        if not met:
+            met.append(pid)
+            path.write_text(json.dumps(fresh), encoding="utf-8")
+            return False
+        return pid == 333 or real(pid)
+
+    monkeypatch.setattr(wake, "is_waker_pid", is_waker_pid)
+    taken, holder = wake.acquire(ME, 20, pid=444)
+    assert met == [1]
+    assert not taken, "the second start removed the lock of the first"
+    assert holder["pid"] == 333
+
+
 def test_wk13_the_sleeper_reads_until_from_its_lock_on_every_tick(tmp_path):
     """A timer armed for 0.05 minutes whose lock is pushed out is still asleep after its first deadline."""
     proc, lock = _spawn_timer(tmp_path, minutes="0.05")
