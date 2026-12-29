@@ -20880,8 +20880,7 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-vocabulary-parity',
     run: 'npm run check:ci-vocabulary-parity',
-    slow: true, // 22-25 s measured 2026-11-30 at load 50 on 24 cores: --selftest runs the real gate five times on fixture repositories, then the real-tree scan reads ~7,700 files
-    budgetS: 45,
+    budgetS: 45, // 4.0 s on GitHub (2026-12-29); 22-25 s measured 2026-11-30 at load 50 on 24 cores: --selftest runs the real gate five times on fixture repositories, then the real-tree scan reads ~7,700 files
     gate: true,
     // DECLARED, not traced: the retired-path scan reads SCAN_ROOTS (scripts/gates/check-vocabulary-parity.ts) and both submodules (the portal nav lives in private/account), and the contract half reads the noun table in packages/shared. Traced, its reads sat one file over half of packages/www (1296 of 2590 on 2026-12-01), so path-trace folded the whole package and judged it whole-tree at 30.2%; every new localized doc page moves that ratio further over. These globs mirror SCAN_ROOTS less NOT_SCANNED_UNDER_ROOTS (the tests and quality directories), so a new doc page lands under a glob that already holds it. A change to SCAN_ROOTS changes this list in the same commit.
     paths: [

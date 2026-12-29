@@ -21865,7 +21865,6 @@
   {
     "id": "check:ci-vocabulary-parity",
     "run": "npm run check:ci-vocabulary-parity",
-    "slow": true,
     "budgetS": 45,
     "gate": true,
     "paths": [

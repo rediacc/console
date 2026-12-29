@@ -693,7 +693,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-root-grants.md` | approved | 336 | 3 | 16 | 37668 |
 | `agent/plans/PLAN-route-selftests-through-controls-lib.md` | executing | 36 | 0 | 5 | 7582 |
 | `agent/plans/PLAN-run-animations.md` | approved | 234 | 1 | 34 | 53625 |
-| `agent/plans/PLAN-run-result-store.md` | approved | 97 | 0 | 8 | 22712 |
+| `agent/plans/PLAN-run-result-store.md` | approved | 97 | 0 | 8 | 22692 |
 | `agent/plans/PLAN-runtime-caller-identity.md` | compacted | 39 | 0 | 0 | 2546 |
 | `agent/plans/PLAN-sandbox-tenant-separation.md` | approved | 123 | 1 | 7 | 25158 |
 | `agent/plans/PLAN-scope-bws-signing-key-to-consuming-step.md` | executing | 134 | 1 | 9 | 12472 |
@@ -701,7 +701,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-scope-gates-split.md` | compacted | 38 | 0 | 0 | 2608 |
 | `agent/plans/PLAN-sentence-aware-wrapping.md` | compacted | 38 | 0 | 0 | 2804 |
 | `agent/plans/PLAN-settings-ui-components.md` | approved | 55 | 0 | 7 | 16079 |
-| `agent/plans/PLAN-settings-ui-gates.md` | approved | 77 | 1 | 8 | 12979 |
+| `agent/plans/PLAN-settings-ui-gates.md` | approved | 77 | 1 | 8 | 12957 |
 | `agent/plans/PLAN-settings-ui-migration.md` | approved | 88 | 7 | 4 | 45281 |
 | `agent/plans/PLAN-shell-command-gate-regex-fix.md` | compacted | 39 | 0 | 0 | 3165 |
 | `agent/plans/PLAN-shell-resource-profiling.md` | compacted | 38 | 0 | 0 | 3311 |
@@ -747,8 +747,8 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-tutorial-rerecord.md` | proposed | 63 | 6 | 1 | 11445 |
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 372 | 2 | 42 | 79120 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 92 | 1 | 16 | 16043 |
-| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 428 | 6 | 38 | 95226 |
-| `agent/plans/PLAN-ui-themes.md` | approved | 95 | 0 | 7 | 21334 |
+| `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 428 | 6 | 38 | 95132 |
+| `agent/plans/PLAN-ui-themes.md` | approved | 95 | 0 | 7 | 21281 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
 | `agent/plans/PLAN-unknown-apps.md` | approved | 98 | 17 | 0 | 12949 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 48 | 1 | 4 | 6777 |

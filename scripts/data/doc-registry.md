@@ -423,7 +423,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-video-player-invariants | quality-content / Video player invariants | yes | no |
 | check:ci-viewport-unit-mixing | quality-content / Dead CSS | yes | no |
 | check:ci-visual-kit | quality-account / Product pictures draw from the visual kit | yes | no |
-| check:ci-vocabulary-parity | quality-account / Portal and CLI share one vocabulary | yes | yes |
+| check:ci-vocabulary-parity | quality-account / Portal and CLI share one vocabulary | yes | no |
 | check:ci-watch-recipe | quality-code / CI-watch recipe has one source | yes | no |
 | check:ci-windows-image-expiry | quality-static / Windows evaluation image expiry | yes | no |
 | check:ci-worker-observability-budget | quality-static / Worker observability budget | yes | no |

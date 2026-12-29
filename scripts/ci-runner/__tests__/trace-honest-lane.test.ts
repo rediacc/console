@@ -110,9 +110,9 @@ check(
 );
 check(
   'CONTROL: a missing leg and a changed part count are both found',
-  legGap(workflow.replace('part: [gates, 1, 2, 3]', 'part: [gates, 1, 2]')) ===
+  legGap(workflow.replaceAll('part: [gates, 1, 2, 3]', 'part: [gates, 1, 2]')) ===
     'legs gates,1,2 for parts gates,1,2,3' &&
-    legGap(workflow.replace('matrix.part }}/3"', 'matrix.part }}/4"')) ===
+    legGap(workflow.replaceAll('matrix.part }}/3"', 'matrix.part }}/4"')) ===
       'legs gates,1,2,3 for parts gates,1,2,3,4'
 );
 
