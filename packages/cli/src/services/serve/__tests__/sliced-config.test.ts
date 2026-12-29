@@ -89,7 +89,7 @@ async function world(withPolicy = false, ai?: AiConfig) {
   const contentKey = await unwrapEnvelopeConfigKey(payload.envelope, cek, TARGET);
   const cut = async (
     pointers: string[],
-    extra: { expiresAt?: number; withPolicyKey?: boolean } = {}
+    extra: { expiresAt?: number; withPolicyKey?: boolean; version?: number } = {}
   ): Promise<RunSlice> => {
     const slice = await cutSliceKeys(
       contentKey,
@@ -102,7 +102,7 @@ async function world(withPolicy = false, ai?: AiConfig) {
         ? []
         : [
             await runSlicePolicyKey(
-              pointer,
+              extra.version ? { ...pointer, version: extra.version } : pointer,
               await derivePolicyKey(cek, { storeId: STORE, ...pointer })
             ),
           ];
@@ -231,5 +231,19 @@ describe('a run on a config slice (E12)', () => {
     await expect(w.open(await w.cut(['/machines/prod'], { withPolicyKey: false }))).rejects.toThrow(
       /carries no policy key/
     );
+  });
+
+  it('refuses a run whose client has read a policy that is not there, or a newer one than it is given', async () => {
+    const none = await world();
+    await expect(none.open(await none.cut(['/machines/prod'], { version: 1 }))).rejects.toThrow(
+      /older than version 1/
+    );
+    const first = await world(true);
+    await expect(first.open(await first.cut(['/machines/prod'], { version: 2 }))).rejects.toThrow(
+      /older than version 2/
+    );
+    // Control: the version the client has read, and a client that has read none.
+    await first.open(await first.cut(['/machines/prod'], { version: 1 }));
+    await none.open(await none.cut(['/machines/prod']));
   });
 });

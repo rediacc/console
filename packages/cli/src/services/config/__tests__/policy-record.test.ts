@@ -176,6 +176,27 @@ describe('loadEffectivePolicy', () => {
     expect(fetched).toEqual(['cfg-team']);
     expect(effective).toEqual({ locked: [], ignoredLocked: [] });
   });
+  it('refuses an empty answer for a record it has read before, of the team and of the org', async () => {
+    const cek = await generateCek();
+    const load = (known: PolicyPointer | undefined) => {
+      const highWater = memoryPolicyHighWater();
+      if (known) void highWater.raise(policyPointerKey(known), 2);
+      return loadEffectivePolicy({
+        storeId: STORE,
+        config: TEAM_CONFIG,
+        pulled: null,
+        orgConfigId: ORG_CONFIG.configId,
+        fetchRecord: () => Promise.resolve(null),
+        key: cek,
+        highWater,
+      });
+    };
+    await expect(load(TEAM_CONFIG)).rejects.toBeInstanceOf(PolicyRollbackError);
+    await expect(load(ORG_CONFIG)).rejects.toBeInstanceOf(PolicyRollbackError);
+    // Control: nothing was ever read, so there is none.
+    await expect(load(undefined)).resolves.toEqual({ locked: [], ignoredLocked: [] });
+  });
+
   it('opens each pointer under the key a resolver answers for it, and fails where it has none', async () => {
     const cek = await generateCek();
     const keys = new Map<string, PolicyKey>([

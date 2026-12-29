@@ -11,7 +11,7 @@
  * ROLLBACK GUARD. A record's version is authenticated by its AAD, so a reader that has seen version
  * N of a record refuses any lower version: a server replaying an older, wider policy is caught. The
  * CLI keeps the high-water marks in its token file (`SyncRecord.policyHighWater`), the executor in
- * RAM for the life of its container.
+ * RAM for the life of its container. A record that was seen cannot vanish either: no record at all is version 0.
  *
  * KEYS. A CEK holder opens every record (the per-pointer policy key is derived from the CEK on the
  * spot). An agent grant holds no CEK: it carries one derived policy key per pointer it may read (its
@@ -156,6 +156,19 @@ export async function openPolicyRecord(
   return parsed.data;
 }
 
+/** Open what the server answered for one pointer: its document, or none where no record was ever seen. */
+async function documentOf(
+  record: PolicyRecord | null,
+  key: PolicyKeyResolver,
+  pointer: PolicyPointer,
+  highWater: PolicyHighWater
+): Promise<PolicyDocument | undefined> {
+  if (record) return await openPolicyRecord(record, await key(pointer), pointer, highWater);
+  const mark = highWater.get(policyPointerKey(pointer)) ?? 0;
+  if (mark > 0) throw new PolicyRollbackError(pointer, 0, mark);
+  return undefined;
+}
+
 /** What `loadEffectivePolicy` needs to reach the records. */
 export interface EffectivePolicySource {
   storeId: string;
@@ -186,9 +199,7 @@ export async function loadEffectivePolicy(source: EffectivePolicySource): Promis
     source.pulled === undefined
       ? await source.fetchRecord(config.configId, config.teamId)
       : source.pulled;
-  const ownDocument = ownRecord
-    ? await openPolicyRecord(ownRecord, await keyFor(own), own, highWater)
-    : undefined;
+  const ownDocument = await documentOf(ownRecord, keyFor, own, highWater);
 
   if (config.teamId === null) return mergePolicies(ownDocument);
 
@@ -196,14 +207,7 @@ export async function loadEffectivePolicy(source: EffectivePolicySource): Promis
   if (source.orgConfigId !== null) {
     const orgPointer: PolicyPointer = { storeId, configId: source.orgConfigId, teamId: null };
     const orgRecord = await source.fetchRecord(source.orgConfigId, null);
-    if (orgRecord) {
-      orgDocument = await openPolicyRecord(
-        orgRecord,
-        await keyFor(orgPointer),
-        orgPointer,
-        highWater
-      );
-    }
+    orgDocument = await documentOf(orgRecord, keyFor, orgPointer, highWater);
   }
   return mergePolicies(orgDocument, ownDocument);
 }

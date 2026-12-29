@@ -40,6 +40,7 @@ import {
   type PolicyHighWater,
   type PolicyPointer,
   parsePolicyRecordField,
+  policyPointerKey,
 } from '../config/policy-record.js';
 import { bindConfigWriteback, type ConfigWriteback } from '../core/request-context.js';
 import type { ChainOperation, ConfigChain } from './config-writeback.js';
@@ -253,7 +254,7 @@ export async function openSlicedConfig(
     storeId: target.storeId,
     config: { configId: target.configId, teamId: target.teamId },
     ...('policy' in pulled ? { pulled: parsePolicyRecordField(pulled.policy) } : {}),
-    orgConfigId: options.orgConfigId,
+    orgConfigId: options.orgConfigId ?? orgConfigOf(slice),
     fetchRecord: async (configId, teamId) => {
       const teamQuery = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';
       // The request path stays one literal template: the proxy's egress test scans every request call for a literal path.
@@ -270,7 +271,7 @@ export async function openSlicedConfig(
       return parsePolicyRecordField(record.body.policy);
     },
     key: (pointer: PolicyPointer) => policyKeyOf(slice, pointer),
-    highWater: options.policyHighWater,
+    highWater: raisedBy(slice, target.storeId, options.policyHighWater),
   });
   const version = pulled.envelope.version;
   const config: RdcConfig = { ...fullConfigToRdcConfig(decrypted), version };
@@ -282,6 +283,24 @@ export async function openSlicedConfig(
     effective,
     runSlicePointers(slice)
   );
+}
+
+/** The org-level config the slice brings a policy key for: its policy counts even where the store names no such config. */
+const orgConfigOf = (slice: RunSlice): string | null =>
+  slice.policy.find(({ teamId }) => teamId === null)?.configId ?? null;
+
+/** The marks of this container, and above them the newest version of each record the client has read itself. */
+function raisedBy(slice: RunSlice, storeId: string, marks: PolicyHighWater): PolicyHighWater {
+  const read = new Map(
+    slice.policy.map(({ configId, teamId, version }) => [
+      policyPointerKey({ storeId, configId, teamId }),
+      version ?? 0,
+    ])
+  );
+  return {
+    get: (key) => Math.max(marks.get(key) ?? 0, read.get(key) ?? 0),
+    raise: (key, version) => marks.raise(key, version),
+  };
 }
 
 /** The slice's policy key of one pointer; a slice without it cannot judge the run. */

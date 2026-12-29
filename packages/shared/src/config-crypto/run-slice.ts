@@ -29,6 +29,8 @@ export interface RunSlicePolicyKey {
   cekGeneration: number;
   /** base64 of the 32 key bytes. */
   key: string;
+  /** The newest version of the record that whoever cut the slice has read; the run accepts no older one, and not none. */
+  version?: number;
 }
 
 /**
@@ -125,7 +127,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 
 /** The wire form of a policy key (its bytes read once, here). */
 export async function runSlicePolicyKey(
-  pointer: { configId: string; teamId: string | null; cekGeneration: number },
+  pointer: Omit<RunSlicePolicyKey, 'key'>,
   policyKey: PolicyKey
 ): Promise<RunSlicePolicyKey> {
   const raw = await exportAesKey(policyKey.key);
@@ -153,13 +155,14 @@ function parsePolicyEntry(raw: unknown): RunSlicePolicyKey {
     (raw.teamId === null || typeof raw.teamId === 'string') &&
     typeof raw.cekGeneration === 'number' &&
     Number.isInteger(raw.cekGeneration) &&
+    (raw.version === undefined || (Number.isSafeInteger(raw.version) && Number(raw.version) > 0)) &&
     typeof raw.key === 'string' &&
     fromBase64(raw.key).byteLength === 32;
   if (!ok) {
     throw new RunSliceError('A run slice policy key is malformed.', 'RUN_SLICE_MALFORMED');
   }
-  const { configId, teamId, cekGeneration, key } = raw as unknown as RunSlicePolicyKey;
-  return { configId, teamId, cekGeneration, key };
+  const { configId, teamId, cekGeneration, key, version } = raw as unknown as RunSlicePolicyKey;
+  return { configId, teamId, cekGeneration, key, ...(version === undefined ? {} : { version }) };
 }
 
 function parseStepKey(raw: unknown): RunSliceStepKey {
