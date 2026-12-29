@@ -173,15 +173,15 @@ const reasonsIn = (stdout: string): string[] => {
 };
 
 /**
- * What an assertion says of a failed call: why it failed, then how it ended.
- * rdc prints its answer on stdout and its steps on stderr, so the end of both alone shows the last steps and never the reason.
- * The last `maxChars` chars follow the reasons; an output without a JSON answer is trimmed by `trimFailureOutput`.
+ * What an assertion says of a failed call. An output within `maxChars` is kept as it is.
+ * Of a longer one with a JSON answer the reasons stand first, then its last `maxChars` chars: rdc prints its answer on stdout and its steps on stderr, so the end alone shows the last steps and never the reason.
+ * The reasons, and a longer output without a JSON answer, are trimmed by `trimFailureOutput`.
  */
 export const failureText = (r: { stdout: string; stderr: string }, maxChars: number): string => {
   const output = bothChannels(r);
-  const reasons = reasonsIn(r.stdout);
-  if (reasons.length === 0 || output.length <= maxChars) return trimFailureOutput(output, maxChars);
-  return `${reasons.join('\n')}\n[...]\n${output.slice(-maxChars)}`;
+  const reasons = reasonsIn(r.stdout).join('\n');
+  if (reasons === '' || output.length <= maxChars) return trimFailureOutput(output, maxChars);
+  return `${trimFailureOutput(reasons, maxChars)}\n[...]\n${output.slice(-maxChars)}`;
 };
 
 /**

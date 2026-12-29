@@ -1018,18 +1018,19 @@ test.describe
         const killed = await w2.executeViaBridge(
           `sudo timeout -s KILL 8 renet backup restore ${args} --parallelism 1 --bwlimit 1048576`
         );
-        // A restore that ends by itself prints its record, whether it finished or was refused. Only a killed one prints none.
+        // No record: it did not finish, and renet's own checks did not refuse it. The staging file below says that it had begun.
         expect(
           restoreRecordsOf(killed.stdout),
           `the restore ended before it was killed (exit ${killed.code}); nothing to resume`
         ).toEqual([]);
         expect(await imageSha(w2, target), 'the killed restore already placed an image').toBe('');
+        // renet makes this file after every check of the call, so a call that was refused leaves none.
         const staging = await w2.executeViaBridge(
           `sudo test -e "${DS}/repositories/.restore-${target}" && echo present || echo missing`
         );
         expect(
           staging.stdout.trim(),
-          'the killed restore left no staging file to resume from'
+          `the restore had not begun, so there was nothing to kill: ${failureText(killed, 600)}`
         ).toBe('present');
 
         const resumed = await w2.executeViaBridge(`sudo renet backup restore ${args}`);
