@@ -198,6 +198,22 @@ def world_outside(_rv, repo, _sha):
     make_repo(repo.parent, "outside")
 
 
+def world_inside(_rv, repo, _sha):
+    """Two unreviewed repositories inside the project: `private/sub` is registered in `.gitmodules`, `private/own` only sits there."""
+    (repo / "private").mkdir()
+    (repo / ".gitmodules").write_text(
+        '[submodule "sub"]\n\tpath = private/sub\n\turl = ../sub.git\n', encoding="utf-8"
+    )
+    make_repo(repo / "private", "sub")
+    make_repo(repo / "private", "own")
+
+
+def world_inside_broken(rv, repo, sha):
+    """The same, with a `.gitmodules` nothing can be read from."""
+    world_inside(rv, repo, sha)
+    (repo / ".gitmodules").write_text("[submodule\n", encoding="utf-8")
+
+
 def world_failed_once(rv, repo, sha):
     rv.run_review(repo, "console", sha, BRANCH, reviewer=fake([], "fail"), log=lambda _m: None)
 
@@ -226,6 +242,25 @@ CASES = [
     ("prose naming a push", world_unreviewed, "echo 'git push later'", None),
     ("not a push", world_unreviewed, "git status", None),
     ("a push of a repository outside the project", world_outside, "git -C {outside} push", None),
+    # The reviews of this project are public, so a repository that only sits inside it has none here (operator 2026-10-08). Measured 2026-12-29: its push was refused for the lack of them.
+    (
+        "a repository inside that is no submodule",
+        world_inside,
+        "git -C private/own push",
+        None,
+    ),
+    (
+        "CONTROL: a submodule is judged",
+        world_inside,
+        "git -C private/sub push",
+        "UNREVIEWED private/sub",
+    ),
+    (
+        "CONTROL: with .gitmodules unreadable, every repository inside is judged",
+        world_inside_broken,
+        "git -C private/own push",
+        "UNREVIEWED private/own",
+    ),
     # A `cd` bash cannot perform leaves git in the project, so the push is judged there (#5810a9f3 sibling): skipping it let an unreviewed commit out.
     (
         "a failed cd leaves the push in the project",

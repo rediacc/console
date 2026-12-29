@@ -113,6 +113,14 @@ def _load_reviewer():
     return wl_review
 
 
+def _is_member(rv, tree, label):
+    """Whether this project's reviews may name the repository `label`. A `.gitmodules` that cannot be read makes every one a member, so nothing is let through on a guess."""
+    try:
+        return label in rv.registered_labels(tree)
+    except ValueError:
+        return True
+
+
 def run(ev):
     cmd = ev.field("tool_input", "command")
     if "push" not in cmd:
@@ -159,6 +167,9 @@ def run(ev):
         if not branch:
             continue
         label = rv.repo_label(tree, repo)
+        # The records are public and name the project's own repositories only (`wl_review.registered_labels`, operator 2026-10-08), so one that merely sits inside it, like private/growth, never has any.
+        if not _is_member(rv, tree, label):
+            continue
         # The state is read once per repository; each push of it is judged on its own, since only a draft push admits open findings.
         if top not in states:
             try:
