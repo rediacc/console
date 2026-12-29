@@ -22,6 +22,7 @@ from rediacc_hooks.tests import wlfix
 PB = wlfix.import_wl("wl_planbox")
 PR = wlfix.import_wl("wl_planrec")
 ME = wlfix.ME
+short = wlfix.short
 SUB = "private/acct"
 
 PLAN_TEXT = (
@@ -61,11 +62,6 @@ def seed(wl, gate=False):
     wl.git("add", "-A")
     wl.git("commit", "-qm", "chore: seed plan")
     return PR.open_boxes(plan.read_text(encoding="utf-8"))[0][3]
-
-
-def short(sha):
-    """The shortest form of at least ten characters that holds a letter: a run of digits alone reads as a number, never as a commit, and about one id in a hundred begins with ten digits."""
-    return next(sha[:n] for n in range(10, 41) if not sha[:n].isdigit())
 
 
 def sgit(wl, *args):

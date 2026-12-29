@@ -196,7 +196,7 @@ def test_r20_a_sibling_repo_sha_is_evidence(wl):
     """CONTROL, tick-refusals rows 5 and 6 (18:37:08Z, 18:37:16Z): real shas of private/generative and private/growth were refused, because only the console and its submodules were asked."""
     wl.reg_repo()
     sha = sibling_repo(wl, "private/sib")
-    assert evidence(wl, "landed in private/sib %s" % sha[:9]) is True
+    assert evidence(wl, "landed in private/sib %s" % wlfix.short(sha)) is True
     deep = sibling_repo(wl, "private/g/corporate/legal-tax/deep.example")
     assert evidence(wl, "landed %s" % deep) is True, "a depth-4 repo (maasikas.emta.ee's depth)"
 

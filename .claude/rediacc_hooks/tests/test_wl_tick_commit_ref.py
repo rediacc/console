@@ -194,6 +194,21 @@ def test_t6_an_all_digit_commit_ref_is_recorded_lengthened(wl):
     assert "commit:%s pytest" % sha[:9] not in events, "the bare all-digit sha9 was recorded"
 
 
+def test_r4_a_bare_landed_sha_of_digits_alone_is_named_in_the_refusal(wl):
+    """2026-12-29: `landed 123456789` was refused as naming no commit, although it did. It stays refused, since digits read as a number, and the refusal says which token and what to write."""
+    wl.reg_repo()
+    digits = _digit_head(wl.proj)[:9]
+    item = added(wl)
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s; gates rc=0" % digits)
+    assert got.rc != 0, got.out[:300]
+    assert "%s names a landed commit, but digits alone read as a number" % digits in got.err
+    assert state_of(wl, item) == "open"
+    # CONTROL: a number that is no commit is not called one.
+    got = wl.cli("--tick", wlfix.ME, item, "4242424242 rows; gates rc=0")
+    assert got.rc != 0, got.out[:300]
+    assert "names a landed commit" not in got.err, got.err[:400]
+
+
 def test_t6_inverse_an_all_digit_ref_nothing_resolves_is_refused_as_typed(wl):
     """CONTROL: lengthening needs a commit to lengthen along; a digit ref that names none is refused, and the refusal names the token as typed."""
     wl.reg_repo()
@@ -316,7 +331,7 @@ def test_r1_control_an_issue_beside_a_commit_ticks(wl):
         "--tick",
         wlfix.ME,
         item,
-        "filed https://github.com/x/y/issues/9 commit:%s" % head(wl.proj)[:10],
+        "filed https://github.com/x/y/issues/9 commit:%s" % wlfix.short(head(wl.proj)),
     )
     assert got.rc == 0, got.err[:400]
     assert state_of(wl, item) == "closed"
@@ -491,7 +506,7 @@ def test_r4_a_bare_landed_sha_in_the_evidence_ticks(wl):
     wl.reg_repo()
     item = added(wl)
     sha = head(wl.proj)
-    got = wl.cli("--tick", wlfix.ME, item, "U2+U7 landed %s; gates rc=0" % sha[:12])
+    got = wl.cli("--tick", wlfix.ME, item, "U2+U7 landed %s; gates rc=0" % wlfix.short(sha))
     assert got.rc == 0, got.err[:400]
     assert state_of(wl, item) == "closed"
 
@@ -506,7 +521,7 @@ def test_r4_inverse_a_real_sha_that_has_not_landed_is_unresolved(wl):
     off = head(wl.proj)
     wl.git("checkout", "-q", base)
     item = added(wl)
-    got = wl.cli("--tick", wlfix.ME, item, "U2+U7 landed %s; gates rc=0" % off[:12])
+    got = wl.cli("--tick", wlfix.ME, item, "U2+U7 landed %s; gates rc=0" % wlfix.short(off))
     assert got.rc != 0, got.out[:300]
     assert "is not a commit reachable from HEAD" in got.err, got.err[:400]
     assert state_of(wl, item) == "open"
@@ -536,7 +551,9 @@ def test_r4_control_a_bare_sha_beside_a_commit_ref_is_not_consulted(wl):
     """With a `commit:<sha>` present the bare tokens stay unread, so a fabricated one beside it changes nothing."""
     wl.reg_repo()
     item = added(wl)
-    got = wl.cli("--tick", wlfix.ME, item, "commit:%s id 22fe248d rc=0" % head(wl.proj)[:10])
+    got = wl.cli(
+        "--tick", wlfix.ME, item, "commit:%s id 22fe248d rc=0" % wlfix.short(head(wl.proj))
+    )
     # 22fe248d names no commit, so a read of it would refuse: the tick passing shows it stayed unread (review 8677b503.2).
     assert got.rc == 0, got.err[:400]
     assert "22fe248d" not in got.err, got.err[:400]
@@ -547,7 +564,9 @@ def test_r4_inverse_a_real_landed_sha_beside_a_fabricated_token_is_refused(wl):
     """Review 8677b503.1: one landed bare sha used to pass the whole line."""
     wl.reg_repo()
     item = added(wl)
-    got = wl.cli("--tick", wlfix.ME, item, "landed %s and 0123456789ab; rc=0" % head(wl.proj)[:12])
+    got = wl.cli(
+        "--tick", wlfix.ME, item, "landed %s and 0123456789ab; rc=0" % wlfix.short(head(wl.proj))
+    )
     assert got.rc != 0, got.out[:300]
     assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
     assert state_of(wl, item) == "open"
@@ -570,7 +589,7 @@ def test_r4_control_a_landed_sha_beside_ids_and_digit_runs_ticks(wl):
     item = added(wl)
     sig = _plant_plan(wl)
     text = "landed %s for #%s, box PLAN-x.md#%s, run 20261202 rc=0" % (
-        head(wl.proj)[:12],
+        wlfix.short(head(wl.proj)),
         item,
         sig,
     )
@@ -582,7 +601,9 @@ def test_r4_inverse_a_fabricated_hex_after_a_hash_is_still_probed(wl):
     """Review 77dddc25.1: `#<hex>` hid the token from the check."""
     wl.reg_repo()
     item = added(wl)
-    got = wl.cli("--tick", wlfix.ME, item, "landed %s #0123456789ab rc=0" % head(wl.proj)[:12])
+    got = wl.cli(
+        "--tick", wlfix.ME, item, "landed %s #0123456789ab rc=0" % wlfix.short(head(wl.proj))
+    )
     assert got.rc != 0, got.out[:300]
     assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
     assert state_of(wl, item) == "open"
@@ -591,7 +612,7 @@ def test_r4_inverse_a_fabricated_hex_after_a_hash_is_still_probed(wl):
 def test_r4_inverse_a_hash_hex_that_is_no_item_id_is_probed(wl):
     wl.reg_repo()
     item = added(wl)
-    got = wl.cli("--tick", wlfix.ME, item, "landed %s #deadbee1 rc=0" % head(wl.proj)[:12])
+    got = wl.cli("--tick", wlfix.ME, item, "landed %s #deadbee1 rc=0" % wlfix.short(head(wl.proj)))
     assert got.rc != 0, got.out[:300]
     assert "deadbee1 is not a commit reachable" in got.err, got.err[:400]
 
@@ -602,7 +623,10 @@ def test_r4_inverse_a_fabricated_hex_after_md_hash_is_probed(wl):
     item = added(wl)
     _plant_plan(wl)
     got = wl.cli(
-        "--tick", wlfix.ME, item, "landed %s PLAN-x.md#0123456789ab rc=0" % head(wl.proj)[:12]
+        "--tick",
+        wlfix.ME,
+        item,
+        "landed %s PLAN-x.md#0123456789ab rc=0" % wlfix.short(head(wl.proj)),
     )
     assert got.rc != 0, got.out[:300]
     assert "0123456789ab is not a commit reachable" in got.err, got.err[:400]
@@ -612,7 +636,9 @@ def test_r4_inverse_an_unknown_8_hex_sig_after_md_hash_is_probed(wl):
     wl.reg_repo()
     item = added(wl)
     _plant_plan(wl)
-    got = wl.cli("--tick", wlfix.ME, item, "landed %s PLAN-x.md#deadbee1 rc=0" % head(wl.proj)[:12])
+    got = wl.cli(
+        "--tick", wlfix.ME, item, "landed %s PLAN-x.md#deadbee1 rc=0" % wlfix.short(head(wl.proj))
+    )
     assert got.rc != 0, got.out[:300]
 
 
@@ -624,7 +650,7 @@ def test_r4_a_sig_of_a_done_box_is_not_a_sha_candidate(wl):
     plan = wl.proj / "agent" / "plans" / "PLAN-x.md"
     plan.write_text(plan.read_text(encoding="utf-8").replace("- [ ]", "- [x]"), encoding="utf-8")
     assert not wlfix.import_wl("wl_planrec").open_boxes(plan.read_text(encoding="utf-8"))
-    text = "landed %s, box PLAN-x.md#%s rc=0" % (head(wl.proj)[:12], sig)
+    text = "landed %s, box PLAN-x.md#%s rc=0" % (wlfix.short(head(wl.proj)), sig)
     got = wl.cli("--tick", wlfix.ME, item, text)
     assert got.rc == 0, got.err[:400]
 
@@ -646,7 +672,9 @@ def test_r4_a_letters_only_word_beside_a_landed_sha_is_not_a_claim(wl):
     """Review 77dddc25.3: `defaced` reads as a hex token and must not refuse a line a landed sha backs."""
     wl.reg_repo()
     item = added(wl)
-    got = wl.cli("--tick", wlfix.ME, item, "landed %s; defaced effaced rc=0" % head(wl.proj)[:12])
+    got = wl.cli(
+        "--tick", wlfix.ME, item, "landed %s; defaced effaced rc=0" % wlfix.short(head(wl.proj))
+    )
     assert got.rc == 0, got.err[:400]
 
 
@@ -665,7 +693,9 @@ def test_r4_inverse_a_fabricated_letters_only_token_beside_a_landed_sha_is_refus
     """Review 0b855d0b.2: `deadbeef` has no number in it but is no English word, so it is a claim and is named."""
     wl.reg_repo()
     item = added(wl)
-    got = wl.cli("--tick", wlfix.ME, item, "landed %s and deadbeef; rc=0" % head(wl.proj)[:12])
+    got = wl.cli(
+        "--tick", wlfix.ME, item, "landed %s and deadbeef; rc=0" % wlfix.short(head(wl.proj))
+    )
     assert got.rc != 0, got.out[:300]
     assert "deadbeef is not a commit reachable" in got.err, got.err[:400]
     assert state_of(wl, item) == "open"

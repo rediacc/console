@@ -4965,6 +4965,14 @@ def registered_labels(root):
     return labels
 
 
+def is_registered(root, label):
+    """Whether this project's reviews may name the repository `label`. A `.gitmodules` that cannot be read makes every one a member, so a push is never let through on a guess."""
+    try:
+        return label in registered_labels(root)
+    except ValueError:
+        return True
+
+
 def drop_foreign_reviews(root, branch, write):
     """(rc, text): the review records of `branch` naming a repository outside the project, listed, or deleted with `write`.
 

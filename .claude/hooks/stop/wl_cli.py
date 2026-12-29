@@ -2378,6 +2378,11 @@ CLI_TICK_COMMIT_REF_DETAIL = {
     "reason": " nocommit:%s is not one of the three reasons.",
     # A probe that failed is named, never read as `not landed` and never as a pass (R20261123.6).
     "probe": " commit:%s could not be checked, so the reference is not accepted.",
+    # A landed sha written bare whose short form happens to hold digits only (about 1 in 69 of nine characters): named, so the refusal does not read as if no sha were there.
+    "digits": (
+        " %s names a landed commit, but digits alone read as a number: write it with `commit:` "
+        "in front."
+    ),
     # `commit:` typed with nothing after it (R20261202.4): named, so a retry supplies the sha and not another guess.
     "empty": " %s names no sha of 7 to 40 hex characters right after it.",
 }
@@ -2459,7 +2464,7 @@ def _bare_sha_problem(root, text, known_ids=()):
     ("missing", "") when no token qualifies. A real plan box sig after `.md#`, a `#<id>` naming an item in `known_ids`, and an all-digit run are not sha candidates. A token that is neither is a claim, and one real sha beside a fabricated one is still a fabricated claim. Every distinct token costs one landed-probe per repository, uncapped on purpose (review 77dddc25.2): tick evidence is a line or two, and a cap would leave the tokens past it unread. A token that names no commit is refused, unless it is one of the English words in `HEX_LETTER_WORDS` (spelled in a-f only), which is skipped as a word."""
     import wl_git
 
-    cands = []
+    cands, numbers = [], []
     for m in BARE_SHA_RE.finditer(text or ""):
         tok = m.group(0).lower()
         before = (text or "")[: m.start()]
@@ -2468,9 +2473,10 @@ def _bare_sha_problem(root, text, known_ids=()):
             continue
         if before.endswith("#") and len(tok) in (8, 12) and tok in known_ids:
             continue
-        if not tok.isdigit() and tok not in cands:
-            cands.append(tok)
-    if not cands:
+        kind = numbers if tok.isdigit() else cands
+        if tok not in kind:
+            kind.append(tok)
+    if not cands and not numbers:
         return ("missing", "")
     repos = [str(root)]
     repos += [
@@ -2479,6 +2485,12 @@ def _bare_sha_problem(root, text, known_ids=()):
         if os.path.exists(os.path.join(str(root), p, ".git"))
     ]
     branch = (_local_landing_record(root) or {}).get("branch", "")
+    if not cands:
+        # Refused either way; the probe only finds out whether a number is a landed sha, which the refusal then names.
+        for tok in numbers:
+            if any(_commit_ref_landed(wl_git, repo, tok, branch)[0] for repo in repos):
+                return ("digits", tok)
+        return ("missing", "")
     landed_any = False
     for sha in cands:
         probe = None

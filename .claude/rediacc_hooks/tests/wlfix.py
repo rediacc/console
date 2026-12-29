@@ -109,6 +109,11 @@ def scrubbed_environ() -> dict[str, str]:
     return out
 
 
+def short(sha):
+    """The shortest form of at least ten characters that holds a letter: a run of digits alone reads as a number, never as a commit, and about one id in a hundred begins with ten digits. For every cut sha a test types into a sentence."""
+    return next(sha[:n] for n in range(10, 41) if not sha[:n].isdigit())
+
+
 def peer_id(prefix: str) -> str:
     """The full session id a fixture PREFIX stands for."""
     return "%s-1111-2222-3333-444444444444" % prefix
