@@ -1,4 +1,4 @@
-import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
+import { getCommand } from '@rediacc/shared/cli-contract';
 import { Command } from 'commander';
 import { registerAdvisoryCommand } from './commands/advisory.js';
 import { registerAuthCommands } from './commands/auth.js';
@@ -386,16 +386,7 @@ export function createCli(): Command {
         // Never returns: it ends the process with the executor's exit code.
         await runCommandThroughProxy(commandPath, actionCommand, {
           baseUrl: proxyUrl,
-          contractVersion: CLI_CONTRACT_VERSION,
           background: opts.background === true,
-          getToken: () => {
-            const state = getSubscriptionTokenState();
-            if (state.kind !== 'ready') {
-              throw new Error('Proxy mode needs an account login. Run "rdc auth login" first.');
-            }
-            return Promise.resolve(state.token.token);
-          },
-          getOrgId: async () => (await import('./services/account/license.js')).resolveLoginOrgId(),
         });
       }
 

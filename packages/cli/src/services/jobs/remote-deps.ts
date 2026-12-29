@@ -4,9 +4,7 @@
  * through `followProxy`; the notice cannot observe a proxy ticket yet.
  */
 
-import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
 import { shellQuote } from '../../utils/shell-quote.js';
-import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { writeStderr } from '../core/request-context.js';
 import { JobLogCursor, type JobStatus, parseJobList } from '../executor/job-client.js';
@@ -18,7 +16,9 @@ import {
   replayJobLogs,
   runJobCommand,
 } from '../executor/job-remote.js';
-import { ProxyClient } from '../executor/proxy-client.js';
+import type { ProxyClient } from '../executor/proxy-client.js';
+import { proxyClientOf } from '../executor/proxy-client-of-login.js';
+import type { FollowedRun } from '../executor/proxy-slice-run.js';
 import type { RenetEvent } from '../executor/types.js';
 import type { ConnectLimit } from '../machine/machine-connection.js';
 import {
@@ -52,21 +52,13 @@ async function withConnection<T>(
   }
 }
 
-/** The proxy client a ticket's `via.url` names, signed in with this device's account login. */
-function proxyClientFor(url: string): ProxyClient {
-  return new ProxyClient({
-    baseUrl: url,
-    contractVersion: CLI_CONTRACT_VERSION,
-    getToken: () => {
-      const state = getSubscriptionTokenState();
-      if (state.kind !== 'ready') {
-        return Promise.reject(
-          new Error('Following a proxied job needs an account login. Run "rdc auth login" first.')
-        );
-      }
-      return Promise.resolve(state.token.token);
-    },
-  });
+/**
+ * The run that a proxy ticket is of, by the names that it gave. Its slice goes with each poll: the poll that sees the end of the
+ * job settles what the run left open, and that reads and writes the entries of the run. A ticket that has no names yet takes
+ * the place of a run that names nothing, whose slice holds every entry.
+ */
+function runOf({ requestId, verb = 'job logs', names }: Ticket): FollowedRun {
+  return { requestId, pathKey: verb, params: {}, positionals: {}, ...names };
 }
 
 /** Follow a proxy ticket by polls and give the terminal state in renet's status shape. */
@@ -74,7 +66,7 @@ export async function followProxyTicket(
   ticket: Ticket,
   signal: AbortSignal,
   onEvent: (event: RenetEvent, line?: number) => void,
-  clientFor: (url: string) => Pick<ProxyClient, 'followJob'> = proxyClientFor
+  clientFor: (url: string) => Pick<ProxyClient, 'followJob'> = proxyClientOf
 ): Promise<JobStatus | undefined> {
   if (!(ticket.via?.url && ticket.machine && ticket.jobId)) return undefined;
   const status = await clientFor(ticket.via.url).followJob(
@@ -82,7 +74,8 @@ export async function followProxyTicket(
     ticket.jobId,
     ticket.lastSeenLine,
     onEvent,
-    signal
+    signal,
+    runOf(ticket)
   );
   if (!status) return undefined;
   return {

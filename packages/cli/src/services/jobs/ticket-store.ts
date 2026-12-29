@@ -28,6 +28,7 @@ import {
   writeSync,
 } from 'node:fs';
 import { join } from 'node:path';
+import type { RequestNames } from '@rediacc/shared/config-slices';
 import { getConfigDir } from '@rediacc/shared/paths';
 
 const STATE_RUNNING = 'running';
@@ -124,6 +125,8 @@ export interface TicketEvent {
   exitCode?: number;
   finishedAt?: string;
   then?: TicketThen;
+  /** The names that a proxied run gave (`started`): its slice is cut again from them. */
+  names?: RequestNames;
   /** The step plan mirror (`starting`/`started` events). */
   steps?: TicketStep[];
   /** The step a `step-done` event reports. */
@@ -152,6 +155,8 @@ export interface Ticket {
   exitCode?: number;
   finishedAt?: string;
   then?: TicketThen;
+  /** The names that a proxied run gave; absent for a job that this device reaches itself. */
+  names?: RequestNames;
   thenStarted: boolean;
   steps: TicketStep[];
   stepsDone: string[];
@@ -238,6 +243,19 @@ function cleanThen(raw: unknown): TicketThen | undefined {
   return { function: then.function, params: cleanParams(then.params) };
 }
 
+/** A name, a list of names, or a switch that is on; any other value is dropped. */
+function cleanNames(raw: unknown): RequestNames | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const { params, positionals } = raw as Partial<RequestNames>;
+  const isName = (value: unknown) =>
+    value === true ||
+    typeof value === 'string' ||
+    (Array.isArray(value) && value.every((one) => typeof one === 'string'));
+  const kept = (bag: object = {}) =>
+    Object.fromEntries(Object.entries(bag).filter(([, value]) => isName(value)));
+  return { params: kept(params), positionals: kept(positionals) };
+}
+
 function cleanSteps(raw: unknown): TicketStep[] | undefined {
   if (!Array.isArray(raw)) return undefined;
   return (raw as TicketStep[])
@@ -275,6 +293,7 @@ export function sanitizeEvent(
   event.unreached = oneOf(['host-key', 'no-answer'], input.unreached);
   event.via = cleanVia(input.via);
   event.then = cleanThen(input.then);
+  event.names = cleanNames(input.names);
   event.steps = cleanSteps(input.steps);
   // Drop the undefined keys so a line never carries a null placeholder.
   return JSON.parse(JSON.stringify(event)) as TicketEvent;
@@ -321,6 +340,7 @@ const COPIED_FIELDS = [
   'verb',
   'function',
   'repo',
+  'names',
   'startedAt',
 ] as const;
 

@@ -14,13 +14,19 @@
  * A change that could not be saved fails the run's outcome, naming why.
  */
 
+import { getCommand } from '@rediacc/shared/cli-contract';
 import {
   type ConfigIntentsAck,
   PROXY_ROUTES,
   type StreamLine,
 } from '@rediacc/shared/cli-contract/wire';
 import type { RequestKeys, RunSlice } from '@rediacc/shared/config-crypto';
-import { beforeMachineCall, type SliceRequest } from '@rediacc/shared/config-slices';
+import {
+  beforeMachineCall,
+  type RequestNames,
+  requestNames,
+  type SliceRequest,
+} from '@rediacc/shared/config-slices';
 import { t } from '../../i18n/index.js';
 import { EXIT_CODES } from '../../types/index.js';
 import { outputService } from '../core/output.js';
@@ -57,6 +63,9 @@ export interface RunSlicingDeps {
 
 export type ConfigIntentsLine = Extract<StreamLine, { kind: 'config-intents' }>;
 
+/** A run as its slice is cut for it: the command, and the names that it gave. */
+export type FollowedRun = SliceRequest & { requestId: string };
+
 export class ProxyRunSlicing {
   /** The command's slice, cut once per run: every attempt of the run carries the same one. */
   private handle: ProxySliceHandle | undefined;
@@ -66,7 +75,7 @@ export class ProxyRunSlicing {
 
   constructor(
     private readonly deps: RunSlicingDeps,
-    private readonly request: SliceRequest & { requestId: string }
+    private readonly request: FollowedRun
   ) {}
 
   /** The command's slice and its run tail scope key. */
@@ -142,14 +151,30 @@ export class ProxyRunSlicing {
     };
   }
 
+  /** The names that the run gave: what a later process needs to cut this slice again, and no other value of the run. */
+  get names(): RequestNames | undefined {
+    const entry = getCommand(this.request.pathKey);
+    return entry && requestNames(entry, this.request);
+  }
+
+  /** That a change of the run was not saved, and why; undefined when each was. */
+  private get unsaved(): string | undefined {
+    return this.failure && `The config change of this run was not saved: ${this.failure}`;
+  }
+
+  /** Throws when a change of the run was not saved. */
+  assertSaved(): void {
+    if (this.unsaved !== undefined) throw new Error(this.unsaved);
+  }
+
   /** The outcome, failed naming why when a change of the run was not saved. */
   settle(outcome: ProxyCommandOutcome): ProxyCommandOutcome {
-    if (this.failure === undefined) return outcome;
+    if (this.unsaved === undefined) return outcome;
     return {
       ...outcome,
       success: false,
       exitCode: outcome.exitCode === 0 ? EXIT_CODES.GENERAL_ERROR : outcome.exitCode,
-      error: `The config change of this run was not saved: ${this.failure}${this.deletedImageNote(outcome)}`,
+      error: `${this.unsaved}${this.deletedImageNote(outcome)}`,
     };
   }
 

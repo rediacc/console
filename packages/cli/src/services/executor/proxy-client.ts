@@ -76,7 +76,7 @@ import {
 import type { SealedProxySession } from './proxy-sealed-session.js';
 import type { ProxySessionCache } from './proxy-session-cache.js';
 import type { ProxySliceHandle, ProxySlicer } from './proxy-slice.js';
-import { ProxyRunSlicing, type SealedExtras } from './proxy-slice-run.js';
+import { type FollowedRun, ProxyRunSlicing, type SealedExtras } from './proxy-slice-run.js';
 import { traceProxyRequest } from './proxy-trace.js';
 
 import type { RenetEvent } from './types.js';
@@ -150,7 +150,7 @@ export class ProxyClient {
   }
 
   /** The slice side of one sealed run (proxy-slice-run.ts). */
-  private runSlicing(request: CommandRequest & { requestId: string }): ProxyRunSlicing {
+  private runSlicing(request: FollowedRun): ProxyRunSlicing {
     return new ProxyRunSlicing(
       {
         slicer: this.slicer,
@@ -417,6 +417,7 @@ export class ProxyClient {
       verb: pathKey,
       state: 'running',
       via: { kind: 'proxy', url: this.baseUrl },
+      names: slicing?.names,
     });
     // `-b`: the ticket is the answer. The job keeps running at the executor, and `rdc job wait <id>` follows it through the proxy later.
     if (background) {
@@ -438,20 +439,25 @@ export class ProxyClient {
    * short polls until it is terminal, from `fromLine`. Returns undefined when
    * `signal` aborts first, or when the executor stays unreachable past the lost
    * budget; the job keeps running either way.
+   *
+   * On a sealed session each poll carries the slice of `run`, the command that started the job, as the polls of the run
+   * itself do, and a change that the end of the job makes is saved; one that could not be saved is an error.
    */
   async followJob(
     machine: string,
     jobId: string,
     fromLine: number,
     onEvent: (event: RenetEvent, line?: number) => void,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    run?: FollowedRun
   ): Promise<JobPollResponse['status'] | undefined> {
-    await this.ensureSession();
+    const session = await this.sealedSession();
+    const slicing = session && run ? this.runSlicing(run) : undefined;
     const pace = { delay: POLL_FIRST_DELAY_MS };
     const failing: { since?: number } = {};
     let nextLine = fromLine;
     while (!signal?.aborted) {
-      const poll = await this.fetchPoll(machine, jobId, nextLine);
+      const poll = await this.fetchPoll(machine, jobId, nextLine, slicing);
       if (!poll) {
         if (await this.retryLostPoll(pace, failing)) continue;
         return undefined;
@@ -459,7 +465,10 @@ export class ProxyClient {
       failing.since = undefined;
       nextLine = poll.nextLine;
       const done = deliverPage(poll, onEvent);
-      if (done) return poll.status;
+      if (done) {
+        slicing?.assertSaved();
+        return poll.status;
+      }
       await this.pausePoll(pace, poll);
     }
     return undefined;
@@ -497,7 +506,7 @@ export class ProxyClient {
     const first = state.outcome;
     const pace = { delay: POLL_FIRST_DELAY_MS };
     let nextLine = 0;
-    let failingSince: number | undefined;
+    const failing: { since?: number } = {};
     let polls = 0;
     let fn = '';
     let lastState: string | undefined;
@@ -505,16 +514,11 @@ export class ProxyClient {
       const poll = await this.fetchPoll(machine, jobId, nextLine, slicing);
       polls += 1;
       if (!poll) {
-        failingSince ??= Date.now();
-        if (Date.now() - failingSince >= this.lostBudgetMs) {
-          annotatePolled(jobId, fn, lastState, polls);
-          return lostOutcome(jobId, machine, first);
-        }
-        await this.sleep(jittered(pace.delay, this.random));
-        pace.delay = nextPollDelayMs(pace.delay);
-        continue;
+        if (await this.retryLostPoll(pace, failing)) continue;
+        annotatePolled(jobId, fn, lastState, polls);
+        return lostOutcome(jobId, machine, first);
       }
-      failingSince = undefined;
+      failing.since = undefined;
       fn = poll.status.function;
       lastState = poll.status.state;
       this.deliver(poll, onEvent, state, ticket, requestId);

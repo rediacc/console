@@ -30,10 +30,9 @@ import {
 import { outputService } from '../core/output.js';
 import { exitProcess, writeStderr, writeStdout, yesGiven } from '../core/request-context.js';
 import { backgroundEnvelope, backgroundStartedHint } from './job-client.js';
-import { ProxyClient, type ProxyCommandOutcome } from './proxy-client.js';
-import { ProxySessionCache } from './proxy-session-cache.js';
-import { lazyProxySlicer, type ProxySlicer } from './proxy-slice.js';
-import { activeSliceStore, openActiveRemote } from './proxy-slice-store.js';
+import type { ProxyCommandOutcome } from './proxy-client.js';
+import { proxyClientOf } from './proxy-client-of-login.js';
+import type { ProxyClientOptions } from './proxy-client-options.js';
 import type { RenetEvent } from './types.js';
 
 /**
@@ -263,37 +262,11 @@ export function renderEvent(event: RenetEvent): void {
   }
 }
 
-export interface ProxyRunContext {
+/** Where a run goes and how; the rest is what this device's login holds (proxy-client-of-login.ts), unless it is given here. */
+export interface ProxyRunContext extends Partial<Omit<ProxyClientOptions, 'baseUrl'>> {
   baseUrl: string;
-  getToken: () => Promise<string>;
-  /** The organization of this login; see ProxyClientOptions.getOrgId. */
-  getOrgId?: () => Promise<string | undefined>;
-  contractVersion: string;
-  fetchImpl?: typeof fetch;
-  /** The config key a container run's slices and tail keys derive from. Defaults to the enrolled one. */
-  getCek?: () => Promise<CryptoKey>;
-  /** Cuts each sealed request's config slice and saves a run's write intents. Defaults to the active config's store. */
-  slicer?: ProxySlicer;
   /** `-b` / `--background`: ask the executor for the job's ticket at once instead of following the job. */
   background?: boolean;
-  /** Where the granted session is kept between runs. Defaults to the file cache beside the config tokens. */
-  sessionCache?: ProxySessionCache;
-}
-
-/**
- * This device's config key, unwrapped from its `vault` enrollment.
- *
- * Only a container executor's run reads it, and it never leaves this process:
- * the slices and run tail keys of each sealed request derive from it here.
- * Reads the local config POINTER only: the config itself is not pulled here.
- */
-async function loadEnrolledCek(): Promise<CryptoKey> {
-  return (await openActiveRemote()).adapter.unwrapCek();
-}
-
-/** The CEK provider for a run: the injected one, else the enrolled key. */
-function cekProviderFor(context: ProxyRunContext): () => Promise<CryptoKey> {
-  return context.getCek ?? loadEnrolledCek;
 }
 
 /**
@@ -314,18 +287,8 @@ export async function runCommandThroughProxy(
     throw new Error(`"rdc ${commandPath}" is not in the contract, so it cannot be proxied.`);
   }
 
-  const client = new ProxyClient({
-    baseUrl: context.baseUrl,
-    getToken: context.getToken,
-    contractVersion: context.contractVersion,
-    ...(context.fetchImpl ? { fetchImpl: context.fetchImpl } : {}),
-    getCek: cekProviderFor(context),
-    // Opened only when a container run first cuts a slice, so a daemon run never reads config storage.
-    slicer: context.slicer ?? lazyProxySlicer(activeSliceStore),
-    ...(context.getOrgId ? { getOrgId: context.getOrgId } : {}),
-    // Consecutive runs reuse the session granted by the last one (PLAN-rmcp-executor-hardening Design 7).
-    sessionCache: context.sessionCache ?? new ProxySessionCache(),
-  });
+  const { baseUrl, background = false, ...given } = context;
+  const client = proxyClientOf(baseUrl, given);
 
   const params = paramsFromCommand(entry, actionCommand);
   const positionals = positionalsFromCommand(entry, actionCommand);
@@ -333,7 +296,7 @@ export async function runCommandThroughProxy(
 
   const run = (confirmed: boolean) =>
     client.run(commandPath, params, positionals, renderEvent, machine ? { machine } : undefined, {
-      background: context.background === true,
+      background,
       confirmed,
     });
   const outcome = await runConfirmed(run);

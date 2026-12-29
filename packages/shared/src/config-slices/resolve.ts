@@ -177,6 +177,55 @@ function createdSeeds(rule: SliceRule, request: SliceRequest): [string, string][
   );
 }
 
+/** The names of a request: every value that its slice is resolved from, and no other one. */
+export type RequestNames = Pick<SliceRequest, 'params'> & { positionals: Record<string, unknown> };
+
+/** Whether a positional or an option takes the name of a resource. */
+function takesName({
+  kind = '',
+  kinds = [kind],
+}: {
+  kind?: string;
+  kinds?: readonly string[];
+}): boolean {
+  return kinds.some((one) => one === 'target' || REF_KINDS.has(one) || one in KIND_SECTIONS);
+}
+
+/** What is kept of an option: the value that names something, or that a switch is set which needs a section. */
+function keptOf(
+  option: SlicedCommand['options'][number],
+  { creates = {}, requiredWith = {} }: Exclude<SliceRule, { kind: 'whole' }>,
+  params: SliceRequest['params']
+): unknown {
+  const { long } = option;
+  if (takesName(option) || long in creates) return params[long] ?? params[camelCase(long)];
+  return long in requiredWith && isSet({ params }, long) ? true : undefined;
+}
+
+/**
+ * What of a request `resolveSlice` reads, for a caller that keeps it and cuts the slice again later: the resources that it
+ * names, the entries that it creates, and the switches that need a section. A rule for the whole document reads none.
+ */
+export function requestNames(
+  entry: SlicedCommand,
+  { params, positionals = {} }: SliceRequest
+): RequestNames {
+  const rule = sliceRuleFor(entry);
+  if (rule.kind === 'whole') return { params: {}, positionals: {} };
+  const creates = (field: string) => field in (rule.creates ?? {});
+  const kept: RequestNames = { params: {}, positionals: {} };
+  for (const positional of entry.positionals) {
+    const { name } = positional;
+    if (positionals[name] === undefined || !(takesName(positional) || creates(name))) continue;
+    kept.positionals[name] = positionals[name];
+  }
+  for (const option of entry.options) {
+    const value = keptOf(option, rule, params);
+    if (value !== undefined) kept.params[option.long] = value;
+  }
+  return kept;
+}
+
 /** The leaves of the entries a rule says the request creates (`creates`), present or not. */
 function createdPointers(rule: SliceRule, request: SliceRequest): string[] {
   return createdSeeds(rule, request).map(([section, name]) => leafPointer(section, name));
