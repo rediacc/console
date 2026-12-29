@@ -934,6 +934,8 @@ def _ask(question: str) -> str:
     try:
         os.set_blocking(wake, False)
         before = signal.set_wakeup_fd(wake, warn_on_full_buffer=False)
+        # A stop from before that line left no byte, and Python has not acted on it yet. This call does, and changes no mask.
+        signal.pthread_sigmask(signal.SIG_BLOCK, ())
         while sys.stdin not in select.select([sys.stdin, woken], [], [])[0]:
             os.read(woken, 512)
         return sys.stdin.readline().rstrip("\n")
