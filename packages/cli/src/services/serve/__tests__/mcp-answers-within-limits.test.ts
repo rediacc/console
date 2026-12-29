@@ -288,6 +288,20 @@ async function dispatched(
   return { outcome, live };
 }
 
+it('a service that no app can be told for is counted within limits, and named without', async () => {
+  const unowned = { unowned_unit_names: ['bank-web'], unowned_units_text: ['look at bank-web'] };
+  ANSWERS.repository_health = { ...HEALTH, ...unowned };
+  try {
+    const limited = await answerOf('machine_health', { name: 'm1' }, { machines: ['m1'] });
+    expect(limited.said).toMatch(/unowned_units\W+1\b/);
+    expect(limited.said).not.toMatch(/bank-web|unowned_unit_names|unowned_units_text/);
+    const whole = await answerOf('machine_health', { name: 'm1' }, {});
+    expect(whole.said).toMatch(/unowned_unit_names[^\]]*bank-web/);
+  } finally {
+    ANSWERS.repository_health = HEALTH;
+  }
+});
+
 /** Every word of an answer that has the name of the app in it. */
 const wordsOf = (said: string, name: Name): string[] =>
   [...new Set(said.match(new RegExp(`[\\w.-]*${name}[\\w.-]*`, 'g')))].sort((a, b) =>

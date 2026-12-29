@@ -673,6 +673,7 @@
         "exitCode": "\nExit Code: {{code}}",
         "repoHealthSection": "\nRepository health:",
         "leftDisks": "Disks on the machine that are no app: {{count}}, {{size}} at most: {{guids}}",
+        "unownedUnits": "Services of the machine with an open address that no app can be told for: {{count}}",
         "neverStarted": "\"{{name}}\" was brought to \"{{machine}}\", and nobody has started it there yet. {{way}}",
         "repoHealthNoCheck": "  No check (no health() defined): {{repositories}}"
       },

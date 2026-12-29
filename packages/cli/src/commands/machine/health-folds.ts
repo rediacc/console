@@ -35,6 +35,7 @@ import { omitKey } from '../../utils/omit-key.js';
 import { withRepoNames } from '../../utils/repo-names-in-text.js';
 import { utcTime } from '../../utils/utc-time.js';
 import type { RepoHealthFile, RepoHealthLevel } from '../repo-health.js';
+import { type UnownedUnits, unownedUnitsIn } from './unowned-units.js';
 
 /** One repository's report in renet's `repository health --all --strict` answer. */
 export interface RepoHealthEntry {
@@ -58,6 +59,7 @@ export type RepoHealthFold =
       repositories: RepoHealthEntry[];
       neverStarted?: string[];
       leftDisks?: LeftDisks;
+      unownedUnits?: UnownedUnits;
     }
   | { status: 'unsupported'; repositories: [] }
   | { status: 'failed'; repositories: []; error: string };
@@ -140,6 +142,8 @@ export function foldRepoHealthResult(
     never_started?: unknown;
     left_disks?: unknown;
     left_disks_text?: unknown;
+    unowned_unit_names?: unknown;
+    unowned_units_text?: unknown;
   };
   try {
     parsed = parseCapturedJson<typeof parsed>(result.stdout);
@@ -161,6 +165,7 @@ export function foldRepoHealthResult(
     repositories,
     ...neverStartedIn(parsed.never_started),
     ...leftDisksIn(parsed.left_disks, parsed.left_disks_text),
+    ...unownedUnitsIn(parsed.unowned_unit_names, parsed.unowned_units_text),
   };
 }
 
@@ -188,6 +193,7 @@ export function foldWithinLimits(fold: RepoHealthFold): RepoHealthFold {
         : { guid: r.guid, level: r.level, ...(r.network_id && { network_id: r.network_id }) }
     ),
     ...(fold.leftDisks && { leftDisks: disksWithinLimits(fold.leftDisks, isCovered) }),
+    ...(fold.unownedUnits && { unownedUnits: { count: fold.unownedUnits.count } }),
   };
 }
 

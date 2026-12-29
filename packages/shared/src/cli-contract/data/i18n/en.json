@@ -1613,6 +1613,7 @@
   "commands.machine.health.systemMemory": "  Memory: {{percent}}",
   "commands.machine.health.systemSection": "\nSystem:",
   "commands.machine.health.systemUptime": "  Uptime: {{uptime}}",
+  "commands.machine.health.unownedUnits": "Services of the machine with an open address that no app can be told for: {{count}}",
   "commands.machine.infra.description": "Manage infrastructure configuration (proxy, DNS, certificates)",
   "commands.machine.infra.push.description": "Push infrastructure config to machine (Traefik proxy, router, Cloudflare DNS). Run 'machine infra set <machine>' first",
   "commands.machine.infra.push.descriptionShort": "Push infrastructure config to machine",

@@ -56,6 +56,7 @@ import {
 } from './health-folds.js';
 import { applyInterrupted } from './health-interrupted.js';
 import { fetchMissedTargets, fetchStaleBackups, staleBinariesOf } from './status.js';
+import { unownedUnitsFields, unownedUnitsLines } from './unowned-units.js';
 
 const exitCodeStatusHandlers: Record<number, () => void> = {
   0: () => outputService.success(t('commands.machine.health.statusHealthy')),
@@ -453,12 +454,15 @@ const besideApps = (fold: RepoHealthFold): object =>
     ? {
         ...(fold.neverStarted && { never_started: fold.neverStarted }),
         ...(fold.leftDisks && leftDisksFields(fold.leftDisks)),
+        ...(fold.unownedUnits && unownedUnitsFields(fold.unownedUnits)),
       }
     : {};
 
-function sayLeftDisks(fold: RepoHealthFold): void {
-  if (fold.status !== 'ok' || !fold.leftDisks) return;
-  for (const line of leftDisksLines(fold.leftDisks)) outputService.info(line);
+function sayBesideApps(fold: RepoHealthFold): void {
+  if (fold.status !== 'ok') return;
+  const disks = fold.leftDisks ? leftDisksLines(fold.leftDisks) : [];
+  const units = fold.unownedUnits ? unownedUnitsLines(fold.unownedUnits) : [];
+  for (const line of [...disks, ...units]) outputService.info(line);
 }
 
 async function renderHealthFromJob(
@@ -492,7 +496,7 @@ async function renderHealthFromJob(
   } else {
     displayHealthReport(health, name, repoHealth, isConfigRead);
     await sayNeverStarted(repoHealth, name);
-    sayLeftDisks(repoHealth);
+    sayBesideApps(repoHealth);
   }
 }
 

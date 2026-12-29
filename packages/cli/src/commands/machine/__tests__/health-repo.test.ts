@@ -5,6 +5,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest';
+import type { CommandRequestContext } from '../../../services/core/request-context.js';
 
 vi.mock('../../../services/core/output.js', () => ({ outputService: { info: vi.fn() } }));
 vi.mock('../../../services/config/config-resources.js', () => ({ configService: {} }));
@@ -15,9 +16,10 @@ const ai = vi.hoisted(() => ({ asks: false }));
 vi.mock('../../../utils/ai-asking.js', () => ({ isAiAsking: () => ai.asks }));
 
 const { fetchRepoHealth } = await import('../health.js');
-const { applyRepoHealth, foldRepoHealthResult, leftDisksFields, leftDisksLines } = await import(
-  '../health-folds.js'
-);
+const { applyRepoHealth, foldRepoHealthResult, foldWithinLimits, leftDisksFields, leftDisksLines } =
+  await import('../health-folds.js');
+const { runInRequestContext } = await import('../../../services/core/request-context.js');
+const { unownedUnitsFields, unownedUnitsLines } = await import('../unowned-units.js');
 
 const clean = {
   healthy: true,
@@ -122,6 +124,35 @@ describe('applyRepoHealth', () => {
       expect(told).not.toContain('delete');
       for (const guid of ['g1', 'g2', 'g3']) expect(told.split(guid)).toHaveLength(3);
       expect(told).toContain('"kind":"waiting"');
+    } finally {
+      ai.asks = false;
+    }
+  });
+
+  it('services that no app can be told for change no verdict, and only a person hears the commands', () => {
+    const unowned_unit_names = ['rediacc-web', 'rediacc-db'];
+    const unowned_units_text = unowned_unit_names.map((unit) => `sudo systemctl stop ${unit}`);
+    const stdout = JSON.stringify({ repositories: [], unowned_unit_names, unowned_units_text });
+    const fold = foldRepoHealthResult({ success: true, stdout });
+    expect(applyRepoHealth(clean, fold, 'm1')).toMatchObject({ exitCode: 0, findings: [] });
+    const { unownedUnits } = fold as Extract<typeof fold, { status: 'ok' }>;
+    if (!unownedUnits) throw new Error('the services are lost');
+    const fields = { unowned_units: 2, unowned_unit_names };
+    expect(unownedUnitsLines(unownedUnits)).toEqual(unowned_units_text);
+    expect(unownedUnitsFields(unownedUnits)).toEqual({ ...fields, unowned_units_text });
+    // Without limits the fold stays as it is, and within them it has the count.
+    expect(foldWithinLimits(fold)).toBe(fold);
+    const limited = { limits: { machines: ['m1'] } } as unknown as CommandRequestContext;
+    expect(runInRequestContext(limited, () => foldWithinLimits(fold))).toEqual({
+      ...fold,
+      unownedUnits: { count: 2 },
+    });
+    ai.asks = true;
+    try {
+      expect(unownedUnitsFields(unownedUnits)).toEqual(fields);
+      expect(unownedUnitsLines(unownedUnits)).toEqual([
+        expect.stringMatching(/: rediacc-web, rediacc-db$/),
+      ]);
     } finally {
       ai.asks = false;
     }

@@ -116,6 +116,11 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'leaves the way to end the old disk at once out of the answer, no option',
   },
+  'machine/unowned-units.ts': {
+    sites: 2,
+    refuses: [],
+    none: 'gives the names in place of the lines of the machine, no option',
+  },
   'machine/health-folds.ts': {
     sites: 2,
     refuses: [],
