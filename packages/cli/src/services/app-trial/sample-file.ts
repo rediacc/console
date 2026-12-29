@@ -16,6 +16,7 @@ import {
   TOP,
   understand,
 } from './sample-known.js';
+import { type StartSettings, startNames, startSettings } from './sample-start.js';
 import {
   commandsIn,
   composeTexts,
@@ -45,6 +46,8 @@ export interface SampleAnswers {
   ports: string[];
   /** Which setting takes which value; only as a whole, since half of the names is no answer. */
   names?: Names;
+  /** What else the app needs to start beside its database. */
+  start?: StartSettings;
   /** Settings of the app that hold a password or a key, by name alone. */
   secretNames: string[];
   /** The version of the image that the file is for, when it names one. */
@@ -248,6 +251,25 @@ function besideOf(others: readonly Service[], { fill }: Place) {
   return { databases, helpers, programs };
 }
 
+/** The app's settings for its database, and what else it needs to start beside it. */
+function databaseSettings(
+  environment: Record<string, string>,
+  databases: readonly [string, Json, Database][],
+  beside: string[],
+  settings: Settings
+): { names?: Names; start: StartSettings } {
+  const [database] = databases;
+  if (!database) return { start: {} };
+  const [host, service, kind] = database;
+  const names = databaseNames(environment, settings.environment(service), host);
+  if (!names) return { start: startSettings(environment, kind) };
+  const line = names.db_host === names.db_name ? names.db_host : undefined;
+  return {
+    names: { ...names, ...addressName(environment, names, beside) },
+    start: startSettings(environment, kind, line),
+  };
+}
+
 function answersOf(
   app: Json,
   others: readonly Service[],
@@ -257,18 +279,14 @@ function answersOf(
   const { notes } = place;
   const { databases, helpers, programs } = besideOf(others, place);
   const environment = settings.environment(app);
-  const [database] = databases;
-  const names =
-    database && databaseNames(environment, settings.environment(database[1]), database[0]);
   const beside = [...databases.map(([name]) => name), ...helpers];
   const kinds = [...new Set(databases.map(([, , kind]) => kind))];
+  const { names, start } = databaseSettings(environment, databases, beside, settings);
   const secretNames = Object.entries(environment)
     .filter(isSecret)
     .map(([name]) => name);
-  const answered = { ...names, ...(names ? addressName(environment, names, beside) : {}) };
-  const isAnswered = (name: string) =>
-    secretNames.includes(name) || Object.values(answered).includes(name);
-  if (!settings.namesOf(app).every(isAnswered)) notes.leaveOut('settings');
+  const given = new Set([...secretNames, ...Object.values(names ?? {}), ...startNames(start)]);
+  if (!settings.namesOf(app).every((name) => given.has(name))) notes.leaveOut('settings');
   const version = parseImageRef(settings.fill(app.image) ?? '')?.tag;
   const folders = listOf(app.volumes).map((volume) => keptBy(volume, place).folder);
   const ports = listOf(app.ports).map((port) => portOf(settings.fill(port) ?? ''));
@@ -277,7 +295,8 @@ function answersOf(
     helpers: helpers.length > 0 ? ['redis'] : [],
     data: [...new Set(folders.filter(isKept))],
     ports: [...new Set(ports.filter(isKept))],
-    ...(names ? { names: answered } : {}),
+    ...(names ? { names } : {}),
+    ...(startNames(start).length > 0 ? { start } : {}),
     secretNames,
     ...(version ? { version } : {}),
     image: plainImage(settings.fill(app.image) ?? '').replace(/^docker\.io\//, ''),
