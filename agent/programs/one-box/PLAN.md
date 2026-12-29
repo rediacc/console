@@ -19,9 +19,9 @@ State of 2026-12-29. "Done" means on the branch with its tests; the test system 
 **Track A: the text box**
 
 - ✅ Step 1, the checked list: the assistant shows several changes as one list. With it 54 of 65 measured requests were right, without it 45.
-- 🔶 Step 2, commands in the box of the chat: built and shown to the operator, who approved it ("Great!"); it lands next. The Terminal panel and its own line go with it.
+- ✅ Step 2, commands in the box of the chat, on the test system since 2026-12-29 07:49 UTC. The Terminal panel and its own line are gone.
 - ✅ Step 3, the sign "The assistant can read this", the setting per person and the default of an organization.
-- 🔶 Step 3, "My commands": a filter of the list of runs and no second kind of conversation; it comes with the box. <!-- style-ok -->
+- ✅ Step 3, "My commands": a filter of the list of runs and no second kind of conversation. <!-- style-ok -->
 - 🔶 Step 4, phone, screen reader and the states without an assistant: built with the box, its four browser tests still have to run.
 
 **Track B: one card, one question, one drawer**
@@ -29,7 +29,7 @@ State of 2026-12-29. "Done" means on the branch with its tests; the test system 
 - ✅ Step 1, runs live above the panels, and a closed panel loses nothing.
 - ✅ Step 2, one card in the chat, on the form page, on the page of a run and on the pages of servers and apps.
 - ✅ Step 3, one question in place of the two dialogs. Who has to confirm what is unchanged.
-- 🔶 Step 4, the drawer: the Terminal panel goes with the box.
+- ✅ Step 4, the drawer: the same box on every page, without the Terminal panel.
 - ⬜ Step 4, the menu: "Commands" in place of "Console", as one page with the recipes, then the tiles, then all commands.
 
 **Track C: goals and recipes**
@@ -43,6 +43,7 @@ State of 2026-12-29. "Done" means on the branch with its tests; the test system 
 **Added by the operator on 2026-12-29**
 
 - ⬜ No button for the Terminal in the corner of the chat. While something runs, has failed unseen or waits for the person, one small sign stands beside Send; a press on it or `/runs` opens a small list above the box. On other pages the small opener of the assistant stays and carries the same sign. It replaces the pill of each run and the notices that say the same.
+- ⬜ `/` becomes one menu for everything the chat can do, and no longer the list of `rdc` alone. "Do" has Commands, Recipes and Runs; "This chat" has New chat, Context, Model and Share; "More" has Settings and Help. Typing on finds these first and the matching commands below them; a command that is chosen goes into the box and does not run. A slash inside a sentence and a path stay text. `rdc` and a space works as before.
 
 **Before the operator tries it:** all tests of the portal and of `rdc`, the browser tests of the box, then the shared package, the server, the command service and the page on the test system, in this order.
 
