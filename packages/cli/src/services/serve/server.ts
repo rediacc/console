@@ -255,9 +255,14 @@ export function createServeApp(deps: ServeDeps): Hono {
       );
       // The principal's team slug, resolved by the account server, picks the team tier of the policy.
       const { params, positionals, pathKey: commandPath } = request;
-      deps.authorize({ principal, commandPath, params, config, machineName, target });
+      const proof = proofOf(c.req.raw);
+      deps.authorize({
+        ...{ principal, commandPath, params, config, machineName, target },
+        // A run that calls itself an agent's is none that a person approved.
+        approvedByPasskey: proof.approved && request.agent !== true,
+      });
       watchApproval(
-        { entry, params, positionals, target, proof: proofOf(c.req.raw) },
+        { entry, params, positionals, target, proof },
         { org: telemetryOrgOf(principal), agent: request.agent === true }
       );
     } catch (error) {

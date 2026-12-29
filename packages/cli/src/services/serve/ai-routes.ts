@@ -116,6 +116,7 @@ import {
   NO_GRANT_OVERRIDES,
   type OpenedChat,
   openGrant,
+  readerOf,
   type StartedJob,
   suggestionsOf,
   ToolRunLog,
@@ -298,6 +299,8 @@ export function registerAiRoutes(
     return {
       unasked,
       takeGrant: (command) => ai.approvals.takeGrant(principal, conversationId, command),
+      isPasskeyGrant: (command) =>
+        ai.approvals.isPasskeyGrant?.(principal, conversationId, command) === true,
       hold: async (call) => {
         const fix = confirmedFix(cards, principal, body);
         return autonomyHold({
@@ -346,10 +349,10 @@ export function registerAiRoutes(
     forensicsTicket?: string,
     runLog?: ToolRunLog,
     timing?: RequestTiming,
-    intents?: ChatToolHost['intents']
+    reader?: ReturnType<typeof readerOf>
   ): ChatToolHost => ({
     ...(runLog ? { runLog } : {}),
-    ...(intents ? { intents } : {}),
+    ...reader,
     ...(timing ? { timing } : {}),
     ...followOf(session),
     ...(forensicsTicket ? { forensicsTicket: new ForensicsTicket(forensicsTicket) } : {}),
@@ -375,12 +378,6 @@ export function registerAiRoutes(
     if (!body.allowances) return;
     ai.modes.restoreAllowances(session.handle.principal, body.conversationId, body.allowances);
   }
-
-  /** The config change channel of a turn a client streams (intent-flush.ts); none for a task. */
-  const turnIntents = (
-    emitLine: ((line: StreamLine) => Promise<void>) | undefined
-  ): ChatToolHost['intents'] =>
-    emitLine && helpers.intentAcks ? { emit: emitLine, acks: helpers.intentAcks } : undefined;
 
   /** How one turn runs and where its events go. */
   interface TurnIo {
@@ -433,7 +430,7 @@ export function registerAiRoutes(
         body.forensicsTicket,
         runLog,
         turn.timing,
-        turnIntents(io.emitLine)
+        readerOf(io.emitLine, helpers.intentAcks)
       ),
       facts: guards.facts,
     };

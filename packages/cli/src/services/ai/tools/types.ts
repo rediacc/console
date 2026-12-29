@@ -49,6 +49,11 @@ export interface AiToolContext {
    * approval instead of refused for a missing opt-in (CL13). Never set for a grant-bound chat or a hosted call.
    */
   askForOriginals?: true;
+  /**
+   * The person reads this chat right now. Only then their passkey on a card stands in for a policy that is missing
+   * ({@link originalWithoutPolicy} of packages/shared); a task that runs on without them is refused as before.
+   */
+  isPersonPresent?: true;
   /** Dispatches an authorized command; the loop host passes `dispatchCommand` with its executor. */
   run: (run: AiToolRun) => Promise<DispatchOutcome>;
   /** The enforcement point of `decide`; the executor's own (`ServeDeps.authorize`) when a route passes it, else `authorize`. */

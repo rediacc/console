@@ -203,6 +203,8 @@ export interface ChatToolHost {
   conversationId: string;
   forward: (line: StreamLine) => void;
   gate: AiToolGate;
+  /** A page reads this turn as it runs. Absent for a task, which goes on without anybody. */
+  isAttended?: true;
   /** What the submit of a form proved about the command being run; absent for every call of the model. */
   proof?: RequestProof;
   /**
@@ -242,6 +244,16 @@ export interface ChatToolHost {
   /** Keep no stored result of a run: a form command that carried a secret (ai-form-routes.ts). */
   storeResults?: false;
 }
+
+/**
+ * What a turn has while a page reads it: somebody who answers, and the channel of config changes (intent-flush.ts). A task
+ * has neither: it runs on without its page, so nobody sits at it, whatever was approved before.
+ */
+export const readerOf = (
+  emit: ((line: StreamLine) => Promise<void>) | undefined,
+  acks: IntentAcks | undefined
+): Pick<ChatToolHost, 'isAttended' | 'intents'> | undefined =>
+  emit && { isAttended: true, ...(acks ? { intents: { emit, acks } } : {}) };
 
 /** One finished tool run, as the bug-report offer reads it: the outcome and the end of what it printed. */
 interface ToolRunRecord {
@@ -349,6 +361,7 @@ export function maskedGate(gate: AiToolGate, secrets: readonly string[] = []): A
   const unasked = gate.unasked?.bind(gate);
   return {
     takeGrant: (command) => gate.takeGrant(maskedCommand(command)),
+    isPasskeyGrant: (command) => gate.isPasskeyGrant?.(maskedCommand(command)) === true,
     hold: (call) => gate.hold({ ...call, command: shown(call.command) }),
     ...(fixHold ? { fixHold: (call) => fixHold({ ...call, command: shown(call.command) }) } : {}),
     ...(unasked ? { unasked: (call) => unasked({ ...call, command: shown(call.command) }) } : {}),
@@ -365,6 +378,7 @@ export function chatGateOf(host: Pick<ChatToolHost, 'gate' | 'facts'>): AiToolGa
   const unasked = gate.unasked?.bind(gate);
   return {
     takeGrant: (command) => gate.takeGrant(command),
+    isPasskeyGrant: (command) => gate.isPasskeyGrant?.(command) === true,
     hold: (call) => gate.hold(call),
     ...(fixHold ? { fixHold } : {}),
     ...(unasked ? { unasked } : {}),
@@ -520,6 +534,7 @@ function unrunnable(host: ChatToolHost): AiToolContext {
     // The agent principal: set here from the verified session, never from the request body.
     agentGrant: handle.overrides,
     ...(handle.grantId === '' ? { askForOriginals: true as const } : {}),
+    ...(handle.grantId === '' && host.isAttended ? { isPersonPresent: true as const } : {}),
     authorize: host.deps.authorize,
     run: () => Promise.reject(new Error('This tool call has no dispatcher.')),
     // A person sees what their own command prints; a connection hears it as it hears the answer, its values masked.

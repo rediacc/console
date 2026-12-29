@@ -106,8 +106,51 @@ describe('authorize: no policy document (the executor fails closed on a grand re
     const result = outcome({ ...base, target: GRAND });
     expect(result).toMatchObject({ verdict: 'deny', code: 'GRAND_REPO_DENIED' });
     expect((result as Decision).reason).toMatch(
-      /no policy: grand-repo changes need an org policy with allowGrandRepos/
+      /no policy: grand-repo changes need your passkey, or an org policy with allowGrandRepos/
     );
+  });
+
+  describe('with a passkey approval that the route has verified for this run', () => {
+    const approved = { ...base, target: GRAND, approvedByPasskey: true } as const;
+    const as = (orgRole: 'admin' | 'member') => ({ ...approved, principal: { ...OWNER, orgRole } });
+
+    it.each(['repo up', 'repo delete', 'repo admin template apply', 'repo migrate'])(
+      'lets an owner run %s on an original, and an admin',
+      (commandPath) => {
+        expect(outcome({ ...approved, commandPath })).toBe('allow');
+        expect(outcome({ ...as('admin'), commandPath })).toBe('allow');
+      }
+    );
+
+    it('refuses a member, an agent grant, and a repo that the settings do not know', () => {
+      expect(outcome(as('member'))).toMatchObject({ verdict: 'deny' });
+      const agentGrant = grantOf({ allowGrandRepos: true });
+      expect(outcome({ ...approved, agentGrant })).toMatchObject({ verdict: 'deny' });
+      const target: DecisionTarget = { ...GRAND, repo: { name: 'nope', state: 'unresolved' } };
+      expect(outcome({ ...approved, target })).toMatchObject({ code: 'GRAND_REPO_DENIED' });
+    });
+
+    it('refuses an owner where a policy says no, and where it says nothing of originals', () => {
+      const says = (allowGrandRepos?: boolean) =>
+        configWith({
+          version: 1,
+          defaults: {
+            commands: { allow: ['*'] },
+            ...(allowGrandRepos === undefined ? {} : { allowGrandRepos }),
+          },
+        });
+      for (const config of [says(false), says()]) {
+        expect(outcome({ ...approved, config })).toMatchObject({ code: 'GRAND_REPO_DENIED' });
+      }
+    });
+
+    it('names the passkey to whom it helps, and not to a member', () => {
+      const reasonOf = (args: AuthorizeArgs) => (outcome(args) as Decision).reason;
+      expect(reasonOf({ ...base, target: GRAND })).toMatch(/need your passkey, or an org policy/);
+      expect(reasonOf({ ...base, principal: as('member').principal, target: GRAND })).not.toMatch(
+        /passkey/
+      );
+    });
   });
 
   it('refuses an unresolved target and a route that names no repo', () => {

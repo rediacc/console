@@ -105,6 +105,8 @@ interface PendingApproval {
 /** An approved grant: its expiry, and the state its token recorded. */
 interface Grant {
   expiresAtMs: number;
+  /** The account service has verified the person's passkey for exactly this command. */
+  isByPasskey: boolean;
   state?: ApprovalState;
 }
 
@@ -131,6 +133,12 @@ export interface AiApprovals {
   submit(answer: AiApprovalSubmit): Promise<AiApprovalVerdict>;
   /** Consume the grant an approval left for exactly this command; false when there is none. */
   takeGrant(
+    principal: SessionPrincipal,
+    conversationId: string,
+    command: AiApprovalCommand
+  ): boolean;
+  /** Whether the grant that waits for exactly this command was given with the person's passkey; spends nothing. */
+  isPasskeyGrant?(
     principal: SessionPrincipal,
     conversationId: string,
     command: AiApprovalCommand
@@ -318,6 +326,7 @@ export class AiApprovalLedger implements AiApprovals {
     const key = this.grantKey(answer.principal, answer.conversationId, answer.command);
     this.grants.set(key, {
       expiresAtMs: this.now() + APPROVAL_TTL_MS,
+      isByPasskey: answer.stepUpMethod === 'passkey',
       ...(state ? { state } : {}),
     });
   }
@@ -335,6 +344,15 @@ export class AiApprovalLedger implements AiApprovals {
     if (grant.state) this.spentStates.set(key, grant);
     else this.spentStates.delete(key);
     return true;
+  }
+
+  isPasskeyGrant(
+    principal: SessionPrincipal,
+    conversationId: string,
+    command: AiApprovalCommand
+  ): boolean {
+    this.sweep();
+    return this.grants.get(this.grantKey(principal, conversationId, command))?.isByPasskey === true;
   }
 
   approvedState(

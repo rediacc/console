@@ -324,7 +324,7 @@ describe('executor pre-run refusals', () => {
         expect(error).toMatch(
           Object.values(positionals).includes('nosuchrepo')
             ? /was not found in this config .* with no policy\. Check the name/
-            : /no policy: grand-repo changes need an org policy with allowGrandRepos/
+            : /no policy: grand-repo changes need your passkey, or an org policy with allowGrandRepos/
         );
         expect(error).toMatch(/Next step: rdc repo fork \S+ --tag <tag>/);
         expect(executed).toHaveLength(0);

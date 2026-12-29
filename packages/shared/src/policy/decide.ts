@@ -277,16 +277,25 @@ function changesOriginal({
   return MUTATES_GRAND_BY_DEFINITION.has(command.pathKey) || target.repo?.state !== 'fork';
 }
 
+/** `free`: this rule has no say. `passkey`: it runs with an approval by passkey for exactly this run. */
+export type OriginalWithoutPolicy = 'free' | 'passkey' | 'refused';
+
 /**
- * The one deviation of the command service from `decide`: with NO policy document it refuses every change to an original,
- * whatever the role. The row null-human-owner-grand trusts the kind of the caller, and the service cannot tell an agent from
- * a human that calls it. The portal asks the same question before it offers a step.
+ * The one deviation of the command service from `decide` (operator ruling 2026-12-29, "Passkey per action"): with NO policy
+ * document an owner or admin changes an original only with their passkey, and nobody else changes one at all. The row
+ * null-human-owner-grand trusts the kind of the caller, and the service cannot tell an agent from a human that calls it with
+ * a token; a passkey is a proof of the person. A repo that the settings do not know stays refused, unless the command makes
+ * it. The portal asks the same question, so that it asks for the passkey before the run.
  */
-export function isRefusedWithoutPolicy(
-  ctx: Pick<DecisionContext, 'command' | 'target' | 'policy'>
-): boolean {
-  const hasPolicy = ctx.policy?.org !== undefined || ctx.policy?.team !== undefined;
-  return !hasPolicy && !ctx.target.isOpsVm && changesOriginal(ctx);
+export function originalWithoutPolicy(
+  ctx: Pick<DecisionContext, 'principal' | 'command' | 'target' | 'policy'>
+): OriginalWithoutPolicy {
+  const { principal, command, target, policy } = ctx;
+  const hasPolicy = policy?.org !== undefined || policy?.team !== undefined;
+  if (hasPolicy || target.isOpsVm || !changesOriginal(ctx)) return 'free';
+  const isUnknown = target.repo?.state === 'unresolved' && !command.createsGrand;
+  const isManager = principal.kind === 'human' && principal.orgRole !== 'member';
+  return isManager && !isUnknown ? 'passkey' : 'refused';
 }
 
 function clusterRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | null {

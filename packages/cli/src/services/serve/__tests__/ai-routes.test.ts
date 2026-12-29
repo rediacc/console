@@ -103,7 +103,7 @@ const OWNER = {
 };
 
 /** `shop` is a grand repo (tag latest); `shop:trial` is a fork of it. */
-function fleetConfig(policy?: PolicyDocument): RdcConfig {
+function fleetConfig(policy?: PolicyDocument | null): RdcConfig {
   return {
     schemaVersion: 3,
     id: '00000000-0000-4000-8000-0000000000cc',
@@ -824,17 +824,15 @@ describe('POST /v1/ai/chat', () => {
     );
     const events = aiEvents(await lines(response));
     // Judged as the chat's agent, then once more as if the person had approved this one repository, to
-    // learn whether asking them makes sense. Neither takes anything from the body, and no policy opens it.
+    // learn whether asking them makes sense. Neither takes anything from the body, which asserts a wide grant.
     expect(seen.map(({ agentGrant }) => agentGrant)).toEqual([
       { allowGrandRepos: false, allowClusterOps: false },
       { allowGrandRepos: ['shop'], allowClusterOps: false },
     ]);
     expect(new Set(seen.map(({ principal }) => principal.userId))).toEqual(new Set(['user-owner']));
-    expect(events.map((e) => e.type)).not.toContain('approval_required');
-    expect(events.find((e) => e.type === 'tool_result')).toMatchObject({
-      ok: false,
-      output: { status: 'refused', code: 'GRAND_REPO_DENIED' },
-    });
+    // So the person is asked, on a card that wants their passkey, and nothing has run.
+    expect(events.find((e) => e.type === 'approval_required')).toMatchObject({ risk: 'grand' });
+    expect(events.filter((e) => e.type === 'tool_result' && e.ok)).toEqual([]);
   });
 
   it('uses the team profile over the shared one, and the shared one when the team has none', async () => {
@@ -1576,7 +1574,8 @@ describe('the approval token, end to end', () => {
   }
 
   function flow(
-    policy: PolicyDocument = OPEN,
+    /** Null: the organization has none. */
+    policy: PolicyDocument | null = OPEN,
     extra: {
       judge?: AiChatDeps['judge'];
       failApprovalAudit?: boolean;
@@ -1926,6 +1925,59 @@ describe('the approval token, end to end', () => {
       const { hono } = flow(OPEN, { chat: { createModel: proposingTwice } });
       await startTask(hono, 'task-1');
       expect((await taskOf(hono, 'task-unknown')).status).toBe(404);
+    });
+  });
+
+  describe('a change to an original, where the organization has no policy', () => {
+    const starting = () =>
+      new MockLanguageModelV4({
+        doStream: [toolCallStep('repo_up', { ref: 'shop' }), textStep('Done.')],
+      });
+    const approveBy = (hono: Hono, held: Parameters<typeof answer>[0], more: object) =>
+      post(hono, AI_ROUTES.approval, answer(held, more), LEG_TOKEN);
+
+    it("runs it once on the person's passkey, and never without one", async () => {
+      const { hono, started } = flow(null, { chat: { createModel: starting } });
+      const held = await pendingApproval(hono);
+      expect(held.command).toMatchObject({ pathKey: 'repo up', positionals: { ref: 'shop' } });
+      expect((await approveBy(hono, held, {})).body).toMatchObject({
+        code: AI_APPROVAL_STEPUP_REQUIRED,
+      });
+      expect(started()).toBe(0);
+      // What stood on the card is what was approved: another command does not pass on it.
+      const other = {
+        pathKey: 'repo up',
+        params: { 'no-start': true },
+        positionals: { ref: 'shop' },
+      };
+      const swapped = { stepUpMethod: 'passkey', command: other };
+      expect((await approveBy(hono, held, swapped)).status).toBe(409);
+      expect((await approveBy(hono, held, { stepUpMethod: 'passkey' })).status).toBe(200);
+      // The same call again: it runs on that approval, and the one after it asks anew.
+      const typesOf = async () => (await turnEvents(hono)).map(({ type }) => type);
+      expect(await typesOf()).not.toContain('approval_required');
+      expect(started()).toBe(1);
+      expect(await typesOf()).toContain('approval_required');
+      expect(started()).toBe(1);
+    });
+
+    it('refuses it to a task, which goes on without anybody', async () => {
+      const { hono, started } = flow(null, { chat: { createModel: starting } });
+      const held = await pendingApproval(hono);
+      await approveBy(hono, held, { stepUpMethod: 'passkey' });
+      const task = await post(hono, AI_ROUTES.tasks, CHAT);
+      expect(task.status).toBe(202);
+      const state = async () => {
+        const read = await hono.request(`${AI_ROUTES.tasks}/${CHAT.conversationId}`, {
+          headers: { authorization: `Bearer ${OWNER_TOKEN}` },
+        });
+        return (await read.json()) as { state: string; events?: { type: string }[] };
+      };
+      await vi.waitFor(async () => expect((await state()).state).not.toBe('running'), {
+        timeout: 20_000,
+      });
+      expect((await state()).events?.map(({ type }) => type)).not.toContain('approval_required');
+      expect(started()).toBe(0);
     });
   });
 

@@ -158,6 +158,8 @@ export interface AiToolGate {
   hold(call: AiGateCall): Promise<{ code: string; reason: string } | null>;
   /** Consume the grant an approval left for exactly this command; false when there is none. */
   takeGrant(command: AiApprovalCommand): boolean;
+  /** Whether that grant was given with the person's passkey, read before it is spent; absent where nobody can give one. */
+  isPasskeyGrant?(command: AiApprovalCommand): boolean;
   /** The grant this gate lends is a person's yes to delete one original, given with their passkey and its typed name (serve/mcp-delete.ts). */
   readonly deletes?: true;
   /**

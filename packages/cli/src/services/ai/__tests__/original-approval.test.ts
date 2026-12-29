@@ -6,7 +6,7 @@
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { listProxyTools, type McpToolEntry } from '@rediacc/shared/mcp/registry';
 import type { PolicyDocument } from '@rediacc/shared/policy';
-import { beforeEach, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createRedactor } from '../../redact/redactor.js';
 import type { DispatchOutcome } from '../../serve/command-dispatch.js';
 import type { SessionPrincipal } from '../../serve/sessions.js';
@@ -62,9 +62,10 @@ beforeEach(() => {
 });
 
 /** A chat on the person's own config, with the grants approvals left in it. */
-function chat(policy: PolicyDocument | null = OPEN, own = true) {
+function chat(policy: PolicyDocument | null = OPEN, own = true, more: Partial<AiToolContext> = {}) {
   const runs: AiToolRun[] = [];
   const grants = new Set<string>();
+  const taps = new Set<string>();
   const run = (request: AiToolRun): Promise<DispatchOutcome> => {
     runs.push(request);
     return Promise.resolve({
@@ -89,16 +90,19 @@ function chat(policy: PolicyDocument | null = OPEN, own = true) {
       ...TEST_GATE,
       facts,
       takeGrant: (command) => grants.delete(argvHashOf(command)),
+      isPasskeyGrant: (command) => taps.has(argvHashOf(command)),
     },
     ...(own ? { askForOriginals: true as const } : {}),
+    ...more,
   };
   let calls = 0;
   const call = (tool: string, input: Record<string, unknown>) =>
     runAiTool(ctx, spec(tool), input, { toolCallId: `call-${++calls}` });
   /** What the approval route leaves once the person approved a held call. */
-  const approve = (held: Awaited<ReturnType<typeof call>>) => {
+  const approve = (held: Awaited<ReturnType<typeof call>>, withPasskey = false) => {
     if (held.status !== 'approval_required') throw new Error(`not held: ${held.status}`);
     grants.add(argvHashOf(held.command));
+    if (withPasskey) taps.add(argvHashOf(held.command));
   };
   return { call, approve, runs };
 }
@@ -161,9 +165,52 @@ it('opens nothing else: another repository, other details or a second run ask ag
   expect(runs).toHaveLength(1);
 });
 
+describe('where the organization has no policy', () => {
+  const PRESENT = { isPersonPresent: true } as const;
+
+  it("asks on the card, and runs it once with the person's passkey", async () => {
+    const { call, approve, runs } = chat(null, true, PRESENT);
+    const held = await call('repo_up', { ref: 'shop' });
+    expect(held).toMatchObject({ status: 'approval_required', code: ORIGINAL_NEEDS_APPROVAL });
+    expect(runs).toHaveLength(0);
+    approve(held, true);
+    expect(await call('repo_up', { ref: 'mail' })).toMatchObject({ status: 'approval_required' });
+    expect(await call('repo_up', { ref: 'shop' })).toMatchObject({ status: 'ok' });
+    clearTurnLedgers();
+    expect(await call('repo_up', { ref: 'shop' })).toMatchObject({ status: 'approval_required' });
+    expect(runs).toHaveLength(1);
+  });
+
+  it('runs nothing on an approval without the passkey', async () => {
+    const { call, approve, runs } = chat(null, true, PRESENT);
+    approve(await call('repo_up', { ref: 'shop' }));
+    expect(await call('repo_up', { ref: 'shop' })).toMatchObject({
+      status: 'refused',
+      code: 'GRAND_REPO_DENIED',
+    });
+    expect(runs).toHaveLength(0);
+  });
+
+  it('refuses a member, whatever they approve', async () => {
+    const { call } = chat(null, true, {
+      ...PRESENT,
+      principal: { ...OWNER, orgRole: 'member' },
+    });
+    expect(await call('repo_up', { ref: 'shop' })).toMatchObject({ status: 'refused' });
+  });
+
+  it('refuses a task that goes on without its page, also with an approval from before', async () => {
+    const { call, approve, runs } = chat(null);
+    const command = { pathKey: 'repo up', params: {}, positionals: { ref: 'shop' } };
+    approve({ status: 'approval_required', command } as never, true);
+    expect(await call('repo_up', { ref: 'shop' })).toMatchObject({ status: 'refused' });
+    expect(runs).toHaveLength(0);
+  });
+});
+
 it('goes never past the policy: what the organization closed is refused with no card', async () => {
-  for (const policy of [CLOSED, null]) {
-    const { call, runs } = chat(policy);
+  for (const policy of [CLOSED]) {
+    const { call, runs } = chat(policy, true, { isPersonPresent: true });
     for (const [tool, input] of [
       ['repo_up', { ref: 'shop' }],
       ['backup_restore', BESIDE],

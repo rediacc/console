@@ -147,8 +147,8 @@ afterEach(async () => {
 });
 
 /** Boot an executor and grant it a sealed (v3) session; answers the client half of its channel. */
-async function bootSealed(): Promise<Sealed> {
-  const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
+async function bootSealed(policy: typeof OPEN_POLICY | null = OPEN_POLICY): Promise<Sealed> {
+  const store = await createFakeConfigStore(storedConfig(), policy ?? undefined);
   const renet = fakeRenet(OK);
   const calls: ExecuteOptions[] = [];
   const executor = await bootContainerExecutor(store, {
@@ -280,13 +280,14 @@ async function sealedRun(
   s: Sealed,
   run: Run,
   extra: Record<string, string> = {},
-  approval?: SealedApproval
+  approval?: SealedApproval,
+  said: Partial<RunDescriptor> = {}
 ) {
   // A sealed session holds no key: every run carries its slice (PLAN-config-unlock-security E4).
   const slice = await sliceOf(s, run);
   const frame = await sealCommand(s.client, run, approval, PROXY_ROUTES.command, slice);
   const response = await postFrame(s, frame, {
-    [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(s, run)),
+    [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor({ ...(await descriptorOf(s, run)), ...said }),
     ...extra,
   });
   return { frame, response, ...(await openAnswer(s, frame.n, response)) };
@@ -424,6 +425,64 @@ describe('a sealed session (box E7)', () => {
     );
     expect(admitted.status).toBe(200);
     expect(resultOf(admitted.text)?.result.success).toBe(true);
+  });
+
+  describe('of a change to an original, where the organization has no policy', () => {
+    // The table asks a click of it, so the page names the passkey by itself: more than the rule may always be named.
+    const UP: Run = {
+      ...{ pathKey: 'repo up', params: {}, positionals: { ref: 'shop' } },
+      requestId: 'r-up',
+    };
+    const NAMED = { tier: 'tap' } as const;
+    const tapped = async (s: Sealed, run: Run, by = run) => {
+      const { approval, attestation } = await approve(s, by);
+      return sealedRun(s, run, { [APPROVAL_ATTESTATION_HEADER]: attestation }, approval, NAMED);
+    };
+    const upsOf = (s: Sealed) =>
+      s.calls.filter(({ functionName }) => functionName === 'repository_up').length;
+
+    it('runs it with the passkey, once for each touch', async () => {
+      const s = await bootSealed(null);
+      const { status, text } = await tapped(s, UP);
+      expect({ status, success: resultOf(text)?.result.success }).toEqual({
+        status: 200,
+        success: true,
+      });
+      expect(upsOf(s)).toBe(1);
+      const again = await sealedRun(s, { ...UP, requestId: 'r-up-2' });
+      expect(again.status).toBe(403);
+      expect(upsOf(s)).toBe(1);
+    });
+
+    it('refuses it without one, and says what helps', async () => {
+      const s = await bootSealed(null);
+      const { status, text } = await sealedRun(s, UP);
+      expect(status).toBe(403);
+      expect(JSON.parse(text)).toMatchObject({
+        code: 'GRAND_REPO_DENIED',
+        error: expect.stringContaining('need your passkey'),
+      });
+      expect(upsOf(s)).toBe(0);
+    });
+
+    it('refuses the passkey of another command', async () => {
+      const s = await bootSealed(null);
+      const { status, text } = await tapped(s, UP, { ...UP, params: { force: true } });
+      expect(status).toBe(403);
+      expect(JSON.parse(text)).toMatchObject({ code: 'EXEC_APPROVAL_UNBOUND' });
+      expect(upsOf(s)).toBe(0);
+    });
+
+    it('refuses it with the passkey where a policy keeps the originals', async () => {
+      const s = await bootSealed({
+        version: 1,
+        defaults: { commands: { allow: ['*'] }, allowGrandRepos: false },
+      });
+      const { status, text } = await tapped(s, UP);
+      expect(status).toBe(403);
+      expect(JSON.parse(text)).toMatchObject({ code: 'GRAND_REPO_DENIED' });
+      expect(upsOf(s)).toBe(0);
+    });
   });
 
   it('refuses an approval with no attestation, and an attestation for another session', async () => {

@@ -27,9 +27,9 @@ import {
   decide,
   type EffectivePolicy,
   findStaleCommandGlobs,
-  isRefusedWithoutPolicy,
   MUTATES_GRAND_BY_DEFINITION,
   mergePolicies,
+  originalWithoutPolicy,
   type PolicyDecision,
   type PolicyDocument,
   PolicyDocumentSchema,
@@ -186,6 +186,16 @@ export interface AuthorizeArgs {
   agentGrant?: AgentGrantOverrides;
   /** Set on the retry after a `needs_confirmation` answer was confirmed. */
   confirmation?: { granted: boolean };
+  /**
+   * The route has verified that the principal approved exactly this run with a passkey (`proofOf`, sealed-channel.ts). It
+   * stands in for a missing policy document on an original, and for nothing else: a policy that says no still says no.
+   */
+  approvedByPasskey?: boolean;
+  /**
+   * With {@link agentGrant}: the assistant in the portal, whose person reads the chat and approves on its card. Set by the
+   * chat host alone. Never for a connected AI, and never for a task that goes on without its page.
+   */
+  isPersonPresent?: true;
 }
 
 function principalOf(args: AuthorizeArgs): DecisionPrincipal {
@@ -230,8 +240,9 @@ export function authorize(args: AuthorizeArgs): PolicyDecision {
   const command = decisionCommandOf(entry, args.params);
   const target = args.target ?? machineOnly;
   const policy = effectivePolicyOf(args.config);
+  const principal = principalOf(args);
   const decision = decide({
-    principal: principalOf(args),
+    principal,
     command,
     target,
     policy,
@@ -239,19 +250,39 @@ export function authorize(args: AuthorizeArgs): PolicyDecision {
     confirmation: args.confirmation ?? { granted: false },
   });
   if (decision.verdict === 'deny') throw new PolicyDenied(decision);
-  if (isRefusedWithoutPolicy({ command, target, policy })) {
-    throw new PolicyDenied(noPolicyGrandRefusal(command, target));
-  }
+  refuseOriginalWithoutPolicy(args, { principal, command, target, policy });
   if (decision.verdict !== 'allow') throw new PolicyDenied(decision);
   return { allowed: true, reason: decision.reason };
 }
 
 /**
- * The refusal of a change to an original where there is no policy ({@link isRefusedWithoutPolicy}): the service fails closed,
+ * The refusal of a change to an original where there is no policy ({@link originalWithoutPolicy}): the service fails closed,
  * as it did before `decide` (security review finding b2f0bd2f.1), since the client-side agent check (enforceProxiedAgentCommand
- * in cli.ts) does not bind an agent that calls it directly. The way past is a policy that sets `allowGrandRepos`.
+ * in cli.ts) does not bind an agent that calls it directly. The way past is the passkey of an owner or admin for this very
+ * run, or a policy that sets `allowGrandRepos`.
  */
-function noPolicyGrandRefusal(command: DecisionCommand, target: DecisionTarget): Decision {
+function refuseOriginalWithoutPolicy(
+  { isPersonPresent, approvedByPasskey }: AuthorizeArgs,
+  ctx: Parameters<typeof originalWithoutPolicy>[0]
+): void {
+  // The person at the card is asked as themselves, and only their passkey counts.
+  const principal: DecisionPrincipal = isPersonPresent
+    ? { ...ctx.principal, kind: 'human' }
+    : ctx.principal;
+  const original = originalWithoutPolicy({ ...ctx, principal });
+  if (original === 'refused' || (original === 'passkey' && approvedByPasskey !== true)) {
+    throw new PolicyDenied(noPolicyGrandRefusal(ctx.command, ctx.target, original === 'passkey'));
+  }
+}
+
+const PASSKEY_OR_POLICY =
+  'your passkey, or an org policy with allowGrandRepos. The web console asks for the passkey before it runs the command; rdc --proxy cannot carry it, and rdc without --proxy does not need it. Or target a fork instead.';
+
+function noPolicyGrandRefusal(
+  command: DecisionCommand,
+  target: DecisionTarget,
+  helpsPasskey: boolean
+): Decision {
   const repoName = target.repo?.name;
   // The name of a repo the command would create resolves to nothing either, which is no wrong name.
   const creates = command.createsGrand === true && target.repo?.state === 'unresolved';
@@ -266,7 +297,7 @@ function noPolicyGrandRefusal(command: DecisionCommand, target: DecisionTarget):
     : known;
   const wayPast = unknown
     ? '. Check the name with "rdc repo list".'
-    : ': grand-repo changes need an org policy with allowGrandRepos. Target a fork instead, or author such a policy in the console under Permissions.';
+    : `: grand-repo changes need ${helpsPasskey ? PASSKEY_OR_POLICY : 'an org policy with allowGrandRepos. Target a fork instead, or author such a policy in the console under Permissions.'}`;
   return {
     verdict: 'deny',
     code: 'GRAND_REPO_DENIED',

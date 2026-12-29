@@ -69,7 +69,7 @@ function judged(
   ctx: AiToolContext,
   { entry, params, target, machineName }: Judged,
   agentGrant: AgentGrantOverrides,
-  granted: boolean
+  { granted, approvedByPasskey }: { granted: boolean; approvedByPasskey: boolean }
 ): PolicyDenied['decision'] | null {
   try {
     (ctx.authorize ?? authorize)({
@@ -82,6 +82,7 @@ function judged(
       // The agent principal: authorize() makes the principal an agent exactly when a grant is passed.
       agentGrant,
       ...(granted ? { confirmation: { granted: true } } : {}),
+      ...(ctx.isPersonPresent ? { isPersonPresent: true as const, approvedByPasskey } : {}),
     });
     return null;
   } catch (error) {
@@ -101,15 +102,23 @@ interface Judged {
 /**
  * Policy's answer for one call. In the person's own chat a missing opt-in for an original is a question to
  * them, not a refusal (CL13, Design 7): the call is held for its card, and an approval judges it again with
- * an opt-in naming that one repository. The policy is the ceiling in both: what it closes stays refused.
+ * an opt-in naming that one repository. The policy is the ceiling in both: what it closes stays refused. Where there is no
+ * policy at all, the approval has to be the person's passkey, which the card of an original asks for in any case.
  */
-function policyAnswer(ctx: AiToolContext, call: Judged, granted: boolean): PolicyAnswer | null {
+function policyAnswer(
+  ctx: AiToolContext,
+  call: Judged,
+  granted: boolean,
+  isByPasskey: boolean
+): PolicyAnswer | null {
   const own = ctx.agentGrant ?? NO_GRANT;
-  const decision = judged(ctx, call, own, granted);
+  const decision = judged(ctx, call, own, { granted, approvedByPasskey: isByPasskey });
   const name = call.target.repo?.name;
   if (decision?.code !== 'AGENT_OPT_IN_MISSING' || !ctx.askForOriginals || !name) return decision;
   const named = { allowGrandRepos: [name], allowClusterOps: false };
-  const opened = judged(ctx, call, named, true);
+  // Before the card, the question is whether the passkey would open it; after it, whether it was one.
+  const approvedByPasskey = !granted || isByPasskey;
+  const opened = judged(ctx, call, named, { granted: true, approvedByPasskey });
   if (opened || granted) return opened;
   return {
     verdict: 'needs_confirmation',
@@ -123,15 +132,17 @@ function policyAnswer(ctx: AiToolContext, call: Judged, granted: boolean): Polic
  * answers every slot that holds the call, so one approval lets the call through the repeat guard, the
  * turn budget, a policy confirmation and the mode's hold together.
  */
-function oneGrantGate(gate: AiToolGate): AiToolGate {
+function oneGrantGate(gate: AiToolGate): { gate: AiToolGate; isByPasskey: () => boolean } {
   let spent = false;
-  return {
-    ...gate,
-    takeGrant: (command) => {
-      spent ||= gate.takeGrant(command);
-      return spent;
-    },
+  let isByPasskey = false;
+  const takeGrant: AiToolGate['takeGrant'] = (command) => {
+    if (spent) return true;
+    const byPasskey = gate.isPasskeyGrant?.(command) === true;
+    spent = gate.takeGrant(command);
+    isByPasskey = spent && byPasskey;
+    return spent;
   };
+  return { gate: { ...gate, takeGrant }, isByPasskey: () => isByPasskey };
 }
 
 /**
@@ -150,7 +161,7 @@ async function decideCall(
   toolCallId: string
 ): Promise<{ answer: AiToolResult | null; call: GuardCall }> {
   const { entry } = prepared;
-  const gate = oneGrantGate(ctx.gate);
+  const { gate, isByPasskey } = oneGrantGate(ctx.gate);
   const { params, positionals } = request;
   const machineName = targetFrom(entry.machineOption, entry.machinePositional, params, positionals);
   const target = await resolveExecutorTarget(
@@ -187,7 +198,8 @@ async function decideCall(
       const stop = await decideStep(
         gate,
         call,
-        (granted) => policyAnswer(ctx, { entry, params, target, machineName }, granted),
+        (granted) =>
+          policyAnswer(ctx, { entry, params, target, machineName }, granted, isByPasskey()),
         ctx.config &&
           unknownRefProblem(entry, params, positionals, ctx.config, ctx.namesHidden !== true),
         policy
