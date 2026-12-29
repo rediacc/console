@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: hu
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Incidenskezelés
@@ -22,6 +22,8 @@ A vizsgálathoz fizetős csomag és tulajdonosi vagy adminisztrátori szerepkör
 A CLI-s olvasáshoz a `forensics:read` hatókör, a rögzítéshez és a lezáráshoz az `incident:manage` hatókör kell. A tulajdonosok és adminisztrátorok mindkettőt a portálon, emelt szintű böngészős jóváhagyás után kapják meg.
 
 ## Az idővonal olvasása
+
+A portálon a **Vizsgálat** először egy alkalmazást vagy kiszolgálót és egy időszakot kér. A lista megjelöli azokat, amelyek még nem küldtek bejegyzést. Az alkalmazás és a kiszolgáló oldalán is van **Vizsgálat** gomb, amely egyenesen az idővonalukra visz.
 
 A Vizsgálat oldal egy adattár vagy gép auditeseményeit, futásait, hálózati adatfolyamait, fájlmegnyitásait és rendellenességeit egyetlen idővonalba fűzi össze, legfeljebb 31 napos időablakra. A bizonyíték nélküli szakasz hiányt jelző sorként jelenik meg, a gép és az ok megnevezésével. Ugyanezek az adatok a CLI-ből is elérhetők:
 

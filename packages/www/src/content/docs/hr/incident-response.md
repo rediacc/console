@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: hr
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Odgovor na incident
@@ -22,6 +22,8 @@ Za istragu su potrebni plaćeni paket i uloga vlasnika ili administratora. Za ot
 Za čitanje iz CLI-ja potreban je opseg `forensics:read`, a za prijavu i zatvaranje `incident:manage`. Vlasnici i administratori dobivaju oba nakon pojačanog odobrenja u pregledniku na portalu.
 
 ## Čitanje vremenske crte
+
+**Istraga** u portalu najprije traži aplikaciju ili poslužitelj te razdoblje. Popis označava sve one koji nisu poslali nijedan zapis. Na stranici aplikacije i stranici poslužitelja nalazi se gumb **Istraga** koji vodi ravno na njihovu vremensku crtu.
 
 Stranica Istraga spaja jedan repozitorij ili stroj u vremensku crtu revizijskih događaja, pokretanja, mrežnih tokova, otvaranja datoteka i anomalija, za razdoblje do 31 dana. Dio bez dokaza prikazuje se kao redak praznine koji imenuje stroj i razlog. Isti su podaci dostupni iz CLI-ja:
 

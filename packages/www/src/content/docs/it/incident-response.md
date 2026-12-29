@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: it
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -23,6 +23,8 @@ L'indagine richiede un piano a pagamento e il ruolo di proprietario o admin. Apr
 Le letture dalla CLI richiedono l'ambito `forensics:read`, mentre dichiarare e chiudere richiedono `incident:manage`. Proprietari e admin ottengono entrambi dopo un'approvazione elevata nel browser, nel portale.
 
 ## Leggere la timeline
+
+**Indaga** nel portale chiede prima un'app o un server e un periodo. L'elenco segnala quelli che non hanno inviato record. La pagina di un'app e la pagina di un server hanno un pulsante **Indaga** che porta direttamente alla loro cronologia.
 
 La pagina Investigate unisce un repository o una macchina in una timeline di eventi di audit, esecuzioni, flussi di rete, aperture di file e anomalie, per una finestra fino a 31 giorni. Un intervallo senza prove compare come riga di vuoto, con il nome della macchina e il motivo. Gli stessi dati sono disponibili dalla CLI:
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: et
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -23,6 +23,8 @@ Uurimine vajab tasulist paketti ja omaniku või administraatori rolli. Uurimise 
 CLI lugemised vajavad ulatust `forensics:read` ning deklareerimine ja sulgemine `incident:manage`. Omanikud ja administraatorid saavad mõlemad pärast kõrgendatud brauseri kinnitust portaalis.
 
 ## Ajajoone lugemine
+
+**Uuri** küsib portaalis esmalt rakendust või serverit ning ajavahemikku. Loendis on märgitud need, mis pole kirjeid saatnud. Rakenduse lehel ja serveri lehel on nupp **Uuri**, mis viib otse nende ajajoonele.
 
 Leht Investigate liidab ühe hoidla või masina auditisündmuste, käivituste, võrguvoogude, failiavamiste ja anomaaliate ajajooneks kuni 31 päeva aknaga. Lõik ilma tõenditeta ilmub lünga reana, mis nimetab masina ja põhjuse. Samad andmed on saadaval CLI-st:
 

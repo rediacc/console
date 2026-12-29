@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: fi
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Poikkeamiin reagointi
@@ -22,6 +22,8 @@ Tutkinta edellyttää maksullista pakettia ja omistajan tai ylläpitäjän rooli
 CLI:n lukutoiminnot vaativat käyttöalueen `forensics:read`, ja ilmoittaminen ja sulkeminen vaativat käyttöalueen `incident:manage`. Omistajat ja ylläpitäjät saavat molemmat, kun pyyntö on hyväksytty selaimessa portaalin korotetussa istunnossa.
 
 ## Lue aikajana
+
+Portaalin **Tutki** kysyy ensin sovellusta tai palvelinta sekä aikaväliä. Luettelossa on merkitty ne, jotka eivät ole lähettäneet merkintöjä. Sovelluksen sivulla ja palvelimen sivulla on **Tutki**-painike, joka vie suoraan niiden aikajanalle.
 
 Tutki-sivu yhdistää yhden säilön tai koneen auditointitapahtumat, ajot, verkkovirrat, tiedostojen avaukset ja poikkeavuudet aikajanaksi enintään 31 päivän ajalta. Jakso, jolta näyttöä ei ole, näkyy aukkorivinä, jossa mainitaan kone ja syy. Samat tiedot saa CLI:stä:
 

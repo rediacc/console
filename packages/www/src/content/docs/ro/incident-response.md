@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: ro
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Răspunsul la incidente
@@ -22,6 +22,8 @@ Investigarea necesită un plan plătit și rolul de proprietar sau administrator
 Citirea din CLI necesită domeniul de acces `forensics:read`, iar declararea și închiderea necesită `incident:manage`. Proprietarii și administratorii le primesc pe ambele după o aprobare cu drepturi ridicate, dată în browser, în portal.
 
 ## Citirea cronologiei
+
+**Investigare** din portal cere mai întâi o aplicație sau un server și o perioadă. Lista marchează fiecare element care nu a trimis nicio înregistrare. Pagina unei aplicații și pagina unui server au un buton **Investigare** care duce direct la cronologia lor.
 
 Pagina Investigare reunește într-o cronologie evenimentele de audit, execuțiile, fluxurile de rețea, deschiderile de fișiere și anomaliile unui depozit sau ale unui sistem, pe un interval de cel mult 31 de zile. O perioadă fără dovezi apare ca un rând de tip gol, care indică sistemul și motivul. Aceleași date sunt disponibile din CLI:
 

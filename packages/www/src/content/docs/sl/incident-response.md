@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: sl
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Odziv na incidente
@@ -22,6 +22,8 @@ Za preiskavo potrebujete plačljivi paket ter vlogo lastnika ali skrbnika. Preis
 Za branje prek CLI potrebujete obseg `forensics:read`, za razglasitev in zaprtje pa `incident:manage`. Lastniki in skrbniki dobijo oba po odobritvi s povišanimi pravicami v portalu.
 
 ## Branje časovnice
+
+**Preišči** na portalu najprej vpraša po aplikaciji ali strežniku in po času. Seznam označi vse, kar ni poslalo nobenih zapisov. Stran aplikacije in stran strežnika imata gumb **Preišči**, ki vodi naravnost do njune časovnice.
 
 Stran Preiskava združi en repozitorij ali stroj v časovnico revizijskih dogodkov, zagonov, omrežnih tokov, odpiranj datotek in anomalij za okno do 31 dni. Obdobje brez dokazov je prikazano kot vrstica z vrzeljo, ki navede stroj in razlog. Isti podatki so na voljo prek CLI:
 

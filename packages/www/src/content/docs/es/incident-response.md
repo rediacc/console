@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: es
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -23,6 +23,8 @@ La investigación requiere un plan de pago y un rol de propietario o administrad
 Las lecturas de la CLI necesitan el ámbito `forensics:read`, y declarar y cerrar necesitan `incident:manage`. Los propietarios y administradores reciben ambos tras una aprobación elevada en el navegador del portal.
 
 ## Leer la línea de tiempo
+
+**Investigar**, en el portal, pide primero una app o un servidor y un periodo. La lista marca los que no han enviado registros. La página de una app y la página de un servidor tienen un botón **Investigar** que lleva directamente a su cronología.
 
 La página Investigate combina un repositorio o una máquina en una línea de tiempo de eventos de auditoría, ejecuciones, flujos de red, aperturas de archivos y anomalías, para una ventana de hasta 31 días. Un tramo sin pruebas aparece como una fila de hueco que nombra la máquina y el motivo. Los mismos datos están disponibles desde la CLI:
 

@@ -10,7 +10,7 @@ language: en
 proofs:
   - id: usage-strip
     ref: private/account/web/src/components/inventory/UsageStrip.tsx#UsageStrip
-    hash: '8197c491d953'
+    hash: 'ed32ee03265b'
   - id: machine-card
     ref: private/account/web/src/components/inventory/MachineCard.tsx#MachineCard
     hash: 'a1eed240e31c'

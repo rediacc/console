@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: sv
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Incidenthantering
@@ -22,6 +22,8 @@ Utredning kräver en betald plan och rollen ägare eller administratör. För at
 För att läsa med CLI:t krävs behörigheten `forensics:read`, och att deklarera och avsluta en incident kräver `incident:manage`. Ägare och administratörer får båda efter ett förstärkt godkännande i webbläsaren i portalen.
 
 ## Läs tidslinjen
+
+**Utred** i portalen frågar först efter en app eller en server och en tid. Listan markerar var och en som inte har skickat några poster. Sidan för en app och sidan för en server har en knapp, **Utred**, som leder direkt till dess tidslinje.
 
 Sidan **Utred** slår ihop ett repository eller en maskin till en tidslinje med granskningshändelser, körningar, nätverksflöden, filöppningar och avvikelser, för ett fönster på upp till 31 dagar. En period utan bevis visas som en lucka med maskinens namn och orsaken. Samma uppgifter finns i CLI:
 

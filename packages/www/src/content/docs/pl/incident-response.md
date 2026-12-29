@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: pl
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Reagowanie na incydenty
@@ -22,6 +22,8 @@ Dochodzenie wymaga płatnego planu i roli właściciela lub administratora. Otwa
 Odczyt przez CLI wymaga zakresu `forensics:read`, a ogłoszenie i zamknięcie wymagają `incident:manage`. Właściciele i administratorzy otrzymują oba zakresy po zatwierdzeniu w portalu, w przeglądarce, w sesji z podwyższonymi uprawnieniami.
 
 ## Przeczytaj oś czasu
+
+**Dochodzenie** w portalu najpierw prosi o wybór aplikacji lub serwera oraz czasu. Lista oznacza każdą aplikację i każdy serwer, które nie wysłały żadnych zapisów. Strona aplikacji i strona serwera mają przycisk **Dochodzenie**, który prowadzi prosto do ich osi czasu.
 
 Strona **Dochodzenie** łączy dane jednego repozytorium lub maszyny w oś czasu zdarzeń audytu, uruchomień, przepływów sieciowych, otwarć plików i anomalii, dla okresu do 31 dni. Odcinek bez dowodów pojawia się jako wiersz luki z nazwą maszyny i powodem. Te same dane są dostępne z CLI:
 

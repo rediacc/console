@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: tr
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -23,6 +23,8 @@ Soruşturma için ücretli bir plan ve sahip veya yönetici rolü gerekir. Bir s
 CLI okumaları için `forensics:read` kapsamı, bildirme ve kapatma için `incident:manage` gerekir. Sahipler ve yöneticiler, portalda yükseltilmiş bir tarayıcı onayından sonra ikisini de alır.
 
 ## Zaman çizelgesini okuma
+
+Portaldaki **İncele** önce bir uygulama veya sunucu ile bir zaman aralığı ister. Liste, hiç kayıt göndermemiş olanları işaretler. Uygulama sayfasında ve sunucu sayfasında, doğrudan kendi zaman çizelgesine götüren bir **İncele** düğmesi vardır.
 
 Investigate sayfası, bir depoyu veya makineyi denetim olaylarının, çalıştırmaların, ağ akışlarının, dosya açılışlarının ve anomalilerin 31 güne kadar bir pencere için zaman çizelgesinde birleştirir. Kanıtın olmadığı bir aralık, makineyi ve nedeni adlandıran bir boşluk satırı olarak görünür. Aynı veri CLI'dan da alınabilir:
 

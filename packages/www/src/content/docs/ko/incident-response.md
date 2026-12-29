@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: ko
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -23,6 +23,8 @@ sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 CLI 읽기에는 `forensics:read` 범위가 필요하고, 선언과 종료에는 `incident:manage`가 필요합니다. 소유자와 관리자는 포털에서 상승된 브라우저 승인을 거치면 둘 다 받습니다.
 
 ## 타임라인 읽기
+
+포털의 **조사**는 먼저 앱 또는 서버와 시간을 묻습니다. 목록에는 기록을 보낸 적이 없는 항목이 표시됩니다. 앱 페이지와 서버 페이지에는 해당 타임라인으로 바로 이동하는 **조사** 버튼이 있습니다.
 
 Investigate 페이지는 리포지터리나 머신 하나를 최대 31일 기간의 감사 이벤트, 실행, 네트워크 플로, 파일 열기, 이상 징후 타임라인으로 병합합니다. 증거가 없는 구간은 머신과 이유를 적은 공백 행으로 나타납니다. 같은 데이터를 CLI에서도 얻을 수 있습니다.
 

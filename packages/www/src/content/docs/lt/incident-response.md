@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: lt
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Reagavimas į incidentus
@@ -22,6 +22,8 @@ Tyrimui reikia mokamo plano ir savininko arba administratoriaus vaidmens. Praded
 CLI skaitymui reikia teisės `forensics:read`, o paskelbti ir užbaigti incidentą reikia `incident:manage`. Savininkai ir administratoriai abi gauna po padidintų teisių patvirtinimo naršyklėje, portale.
 
 ## Peržiūrėkite laiko juostą
+
+Portale **Tyrimas** pirmiausia paprašo nurodyti programą arba serverį ir laiką. Sąraše pažymėta kiekviena programa ir serveris, kurie neatsiuntė įrašų. Programos puslapyje ir serverio puslapyje yra mygtukas **Tyrimas**, atveriantis tiesiai jų laiko juostą.
 
 Puslapis **Tyrimas** sujungia vienos saugyklos ar įrenginio audito įvykius, vykdymus, tinklo srautus, failų atvėrimus ir anomalijas į vieną laiko juostą, ne ilgesniam kaip 31 dienos laikotarpiui. Atkarpa be įrodymų rodoma kaip spragos eilutė, nurodanti įrenginį ir priežastį. Tuos pačius duomenis galima gauti per CLI:
 

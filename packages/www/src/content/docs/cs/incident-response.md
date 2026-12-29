@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: cs
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Reakce na incident
@@ -22,6 +22,8 @@ Vyšetřování vyžaduje placený tarif a roli vlastníka nebo správce. K jeho
 Čtení přes CLI vyžaduje rozsah `forensics:read` a vyhlášení a uzavření vyžadují `incident:manage`. Vlastníci a správci oba dostanou po schválení se zvýšeným oprávněním v prohlížeči v portálu.
 
 ## Čtení časové osy
+
+**Vyšetřování** v portálu se nejprve zeptá na aplikaci nebo server a na období. Seznam označí všechny, které neposlaly žádné záznamy. Stránka aplikace a stránka serveru mají tlačítko **Vyšetřování**, které vede přímo na jejich časovou osu.
 
 Stránka Vyšetřování spojuje jeden repozitář nebo stroj do časové osy auditních událostí, běhů, síťových toků, otevření souborů a anomálií za časové okno až 31 dní. Úsek bez důkazů se zobrazí jako řádek mezery s názvem stroje a důvodem. Stejná data jsou dostupná z CLI:
 

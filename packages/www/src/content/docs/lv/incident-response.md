@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: lv
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Reaģēšana uz incidentiem
@@ -22,6 +22,8 @@ Izmeklēšanai vajag maksas plānu un īpašnieka vai administratora lomu. Sāko
 Lasīšanai no CLI vajag tvērumu `forensics:read`, bet pieteikšanai un slēgšanai vajag `incident:manage`. Īpašnieki un administratori abus saņem pēc paaugstināta apstiprinājuma pārlūkā portālā.
 
 ## Laika līnijas lasīšana
+
+**Izmeklēt** portālā vispirms prasa norādīt lietotni vai serveri un laiku. Sarakstā ir atzīmēta katra lietotne un serveris, kas nav atsūtījis ierakstus. Lietotnes lapā un servera lapā ir poga **Izmeklēt**, kas ved tieši uz to laika līniju.
 
 Lapa „Izmeklēt” par vienu repozitoriju vai ierīci vienā laika līnijā apkopo audita notikumus, izpildes, tīkla plūsmas, failu atvēršanu un anomālijas. Laika logs var būt līdz 31 dienai. Posms bez pierādījumiem parādās kā pārtraukuma rinda, kurā nosaukta ierīce un iemesls. Tie paši dati pieejami no CLI:
 

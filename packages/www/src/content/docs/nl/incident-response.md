@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: nl
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Incidentrespons
@@ -22,6 +22,8 @@ Voor onderzoek is een betaald abonnement en de rol van eigenaar of beheerder nod
 Lezen via de CLI vereist het recht `forensics:read`, en een incident melden en sluiten vereist `incident:manage`. Eigenaren en beheerders krijgen beide na een verhoogde goedkeuring in de browser in het portaal.
 
 ## De tijdlijn lezen
+
+**Onderzoeken** in het portaal vraagt eerst om een app of server en om een tijd. De lijst markeert elke app en server die geen gegevens heeft gestuurd. De pagina van een app en de pagina van een server hebben een knop **Onderzoeken** die direct naar de bijbehorende tijdlijn leidt.
 
 De pagina Onderzoeken voegt voor één repository of machine de auditgebeurtenissen, uitvoeringen, netwerkstromen, geopende bestanden en afwijkingen samen tot een tijdlijn, voor een periode van maximaal 31 dagen. Een periode zonder bewijs verschijnt als een regel met een hiaat, met de naam van de machine en de reden. Dezelfde gegevens zijn via de CLI beschikbaar:
 

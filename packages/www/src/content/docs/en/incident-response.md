@@ -22,6 +22,8 @@ CLI reads need the `forensics:read` scope, and declare and close need `incident:
 
 ## Read the timeline
 
+**Investigate** in the portal first asks for an app or a server and for a time. The list marks each one that has sent no records. The page of an app and the page of a server have an **Investigate** button that leads straight to their timeline.
+
 The Investigate page merges one repository or machine into a timeline of audit events, runs, network flows, file opens and anomalies, for a window of up to 31 days. A stretch with no evidence appears as a gap row naming the machine and the reason. The same data is available from the CLI:
 
 ```bash

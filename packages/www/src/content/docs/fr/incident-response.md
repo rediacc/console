@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: fr
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -23,6 +23,8 @@ L'investigation exige un forfait payant et le rôle de propriétaire ou d'admini
 Les lectures par la CLI exigent la portée `forensics:read`, et déclarer ou clôturer exige `incident:manage`. Les propriétaires et les administrateurs reçoivent les deux après une approbation élevée dans le navigateur du portail.
 
 ## Lire la chronologie
+
+**Enquêter**, dans le portail, demande d'abord une application ou un serveur, puis une période. La liste signale ceux qui n'ont envoyé aucun enregistrement. La page d'une application et celle d'un serveur ont un bouton **Enquêter** qui mène directement à leur chronologie.
 
 La page Investigation fusionne un dépôt ou une machine en une chronologie d'événements d'audit, d'exécutions, de flux réseau, d'ouvertures de fichiers et d'anomalies, sur une fenêtre pouvant atteindre 31 jours. Une période sans preuves apparaît comme une ligne de trou qui nomme la machine et la raison. Les mêmes données sont disponibles depuis la CLI :
 

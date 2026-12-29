@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: de
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -23,6 +23,8 @@ Eine Untersuchung braucht einen kostenpflichtigen Tarif und die Rolle Owner oder
 Lesezugriffe der CLI brauchen den Scope `forensics:read`, und Erklären und Schließen brauchen `incident:manage`. Owner und Admins erhalten beide nach einer erhöhten Browser-Genehmigung im Portal.
 
 ## Die Zeitleiste lesen
+
+**Untersuchen** im Portal fragt zuerst nach einer App oder einem Server und nach einem Zeitraum. Die Liste markiert alle, die keine Einträge gesendet haben. Die Seite einer App und die Seite eines Servers haben eine Schaltfläche **Untersuchen**, die direkt zur jeweiligen Zeitleiste führt.
 
 Die Seite Investigate führt ein Repository oder eine Maschine in einer Zeitleiste aus Audit-Ereignissen, Läufen, Netzwerk-Flows, Dateiöffnungen und Anomalien zusammen, für ein Zeitfenster von bis zu 31 Tagen. Eine Strecke ohne Beweise erscheint als Lückenzeile, die die Maschine und den Grund nennt. Dieselben Daten sind über die CLI verfügbar:
 

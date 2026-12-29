@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: id
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Respons insiden
@@ -22,6 +22,8 @@ Investigasi memerlukan paket berbayar dan peran pemilik atau admin. Untuk membuk
 Pembacaan lewat CLI memerlukan cakupan `forensics:read`, sedangkan menyatakan dan menutup insiden memerlukan `incident:manage`. Pemilik dan admin menerima keduanya setelah persetujuan di browser dalam sesi terverifikasi (autentikasi ulang) di portal.
 
 ## Baca lini masa
+
+**Investigasi** di portal lebih dulu meminta aplikasi atau server serta waktunya. Daftar menandai setiap aplikasi dan server yang belum mengirim catatan. Halaman aplikasi dan halaman server memiliki tombol **Investigasi** yang langsung membuka lini masanya.
 
 Halaman Investigasi menggabungkan satu repositori atau mesin ke dalam lini masa berisi peristiwa audit, proses, aliran jaringan, pembukaan file, dan anomali, untuk rentang waktu hingga 31 hari. Bagian tanpa bukti muncul sebagai baris celah yang menyebutkan mesin dan alasannya. Data yang sama tersedia dari CLI:
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: da
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 ---
 
 # Hændelseshåndtering
@@ -22,6 +22,8 @@ En undersøgelse kræver en betalt plan og rollen ejer eller administrator. Når
 Læsning fra CLI'en kræver rettigheden `forensics:read`, og det kræver `incident:manage` at erklære og lukke en hændelse. Ejere og administratorer får begge efter en skærpet godkendelse i browseren i portalen.
 
 ## Læs tidslinjen
+
+**Undersøg** i portalen beder først om en app eller en server og om et tidsrum. Listen markerer alle, der ikke har sendt poster. Siden for en app og siden for en server har en **Undersøg**-knap, der fører direkte til tidslinjen.
 
 Siden Undersøg samler ét repository eller én maskine i en tidslinje med revisionshændelser, kørsler, netværksflows, filåbninger og afvigelser for et tidsrum på op til 31 dage. En periode uden beviser vises som en række, der markerer hullet og angiver maskinen og årsagen. De samme data kan hentes fra CLI'en:
 

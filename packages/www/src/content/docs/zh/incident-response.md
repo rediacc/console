@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: zh
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -23,6 +23,8 @@ sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 CLI 读取需要 `forensics:read` 范围，宣布和关闭需要 `incident:manage`。所有者和管理员在门户中完成提升的浏览器批准后，会同时获得这两项。
 
 ## 阅读时间线
+
+门户中的**调查**会先让您选择一个应用或服务器，再选择时间。列表会标出所有尚未发送记录的应用和服务器。应用页面和服务器页面都有一个**调查**按钮，可直接进入对应的时间线。
 
 “调查”页面把一个仓库或机器的审计事件、运行、网络流量、文件打开和异常合并成一条时间线，时间窗口最长 31 天。没有证据的时段会显示为一个空缺行，并指明机器和原因。CLI 中也能获得同样的数据：
 

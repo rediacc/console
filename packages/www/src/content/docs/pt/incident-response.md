@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 10
 language: pt
-sourceHash: "2b2f2e3174c1cb70"
+sourceHash: "6d60d39c552007d6"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 ---
 
@@ -23,6 +23,8 @@ A investigação exige um plano pago e a função de proprietário ou administra
 As leituras pela CLI precisam do âmbito `forensics:read`, e declarar e fechar precisam de `incident:manage`. Os proprietários e administradores recebem ambos depois de uma aprovação elevada no navegador, no portal.
 
 ## Ler a linha cronológica
+
+**Investigar** no portal pede primeiro uma aplicação ou um servidor e um período. A lista assinala cada um que não enviou registos. A página de uma aplicação e a página de um servidor têm um botão **Investigar** que leva diretamente à respetiva linha do tempo.
 
 A página Investigate junta um repositório ou máquina numa linha cronológica de eventos de auditoria, execuções, fluxos de rede, aberturas de ficheiros e anomalias, para uma janela até 31 dias. Um período sem provas aparece como uma linha de lacuna com o nome da máquina e o motivo. Os mesmos dados estão disponíveis a partir da CLI:
 
