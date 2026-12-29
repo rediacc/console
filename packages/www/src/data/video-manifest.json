@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T21:55:49.706Z",
+  "generatedAt": "2026-12-29T13:35:07.622Z",
   "baseUrl": "https://media.rediacc.com",
   "tutorials": {
     "tutorial-add-server": {
@@ -13199,6 +13199,103 @@
           "path": "videos/solutions/it/financial-services.poster.jpg",
           "size": 95065,
           "sha256": "6b40f63add52d3905cdcd722dd6bf5cd07e9e09821ab5a32e1dc1443683a5bc2"
+        }
+      }
+    }
+  },
+  "films": {
+    "the-rehearsal": {
+      "en": {
+        "mp4": {
+          "path": "videos/films/en/the-rehearsal.mp4",
+          "size": 18292523,
+          "sha256": "1b04182fdf6030b60826d3bbe4858b473d6a3085af68880fcfd8c5e2f0d07338"
+        },
+        "poster": {
+          "path": "videos/films/en/the-rehearsal.poster.jpg",
+          "size": 362696,
+          "sha256": "f7f51a5ceed61c9d707d0211a30b95762223cf5d94eddfdc428f7a0076da54d8"
+        },
+        "vtt": {
+          "path": "videos/films/en/the-rehearsal.vtt",
+          "size": 1712,
+          "sha256": "1b330f33f982bf786cfbd9cbc08cfd1fa2b5fcba641b1b40cdb8c0a44a324842"
+        }
+      }
+    },
+    "parachute": {
+      "en": {
+        "mp4": {
+          "path": "videos/films/en/parachute.mp4",
+          "size": 12479152,
+          "sha256": "9cf20fcd3970e1507a52bcc229b2e104bfbb4539b16e4f7707f3c04a7b0ee911"
+        },
+        "poster": {
+          "path": "videos/films/en/parachute.poster.jpg",
+          "size": 205404,
+          "sha256": "c04d954266a6959f9f7c20604406f2f15434cddadeb60ae9e20ea9e5374556c4"
+        },
+        "vtt": {
+          "path": "videos/films/en/parachute.vtt",
+          "size": 902,
+          "sha256": "80b9083653feb31c6bbb9d243f9c15c1e3447758b913ec318a62cb6d518dcae4"
+        }
+      }
+    },
+    "the-double": {
+      "en": {
+        "mp4": {
+          "path": "videos/films/en/the-double.mp4",
+          "size": 13646301,
+          "sha256": "dab0f594faa69c8aaf6a99e8e0538e466494d2f9a5822e734d053fcdf6050136"
+        },
+        "poster": {
+          "path": "videos/films/en/the-double.poster.jpg",
+          "size": 334006,
+          "sha256": "50d9c3ed14e7976de93019749a73e6f154838b67eebf85ce193cb0b5d18e2311"
+        },
+        "vtt": {
+          "path": "videos/films/en/the-double.vtt",
+          "size": 772,
+          "sha256": "7441c9834187529a0c5caa9891dd38c8f655aa57ebab13ecc9d276141d49c10a"
+        }
+      }
+    },
+    "the-hacker-is-bored": {
+      "en": {
+        "mp4": {
+          "path": "videos/films/en/the-hacker-is-bored.mp4",
+          "size": 9413128,
+          "sha256": "10ee18e81dad118e675df21cb73abeb9d95a728aac536053ff53ea8903d3c5c1"
+        },
+        "poster": {
+          "path": "videos/films/en/the-hacker-is-bored.poster.jpg",
+          "size": 93064,
+          "sha256": "eed41fab6e129dfddcd6aaa2c61b00e235ea9ac27acf6cfbab4529a96ef93953"
+        },
+        "vtt": {
+          "path": "videos/films/en/the-hacker-is-bored.vtt",
+          "size": 779,
+          "sha256": "c9af4aa78a9504b4d072a43606ccf24ea34c786305429b72a97bed2d749c53f0"
+        }
+      }
+    },
+    "the-calm-breakfast": {
+      "en": {
+        "mp4": {
+          "path": "videos/films/en/the-calm-breakfast.mp4",
+          "size": 6484935,
+          "sha256": "215f4296f34f32925aedbda5991c5beed3ac524a2c8e89f2da035f33fcd13c88"
+        },
+        "poster": {
+          "path": "videos/films/en/the-calm-breakfast.poster.jpg",
+          "size": 141115,
+          "sha256": "24dc1e1f2b3148c85b5b5e5b3133f733b3a415c50d8fc331123b5c8ce9fa2740"
+        },
+        "vtt": {
+          "path": "videos/films/en/the-calm-breakfast.vtt",
+          "size": 805,
+          "sha256": "eacf07421a42311967c886cc0813caafee4348c5b027e1b87e46f3d8c87c4fbd"
         }
       }
     }
