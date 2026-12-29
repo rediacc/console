@@ -101,8 +101,10 @@ export interface ResolvedMachine {
 function resolveStoredTag(name: string, family: RepoFamily, parsedTag: string | undefined): string {
   if (parsedTag === undefined) return storedGrandTag(name, family);
   if (!(parsedTag in family.tags)) {
+    const message = `repository "${name}" has no tag "${parsedTag}".`;
+    if (areNamesHidden()) throw notFound(message);
     const known = Object.keys(family.tags).sort((a, b) => Number(a > b) - Number(a < b));
-    throw notFound(`repository "${name}" has no tag "${parsedTag}".`, {
+    throw notFound(message, {
       details:
         known.length > 0
           ? [`known tags for "${name}": ${known.join(', ')}`]

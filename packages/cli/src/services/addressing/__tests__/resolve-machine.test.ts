@@ -108,9 +108,12 @@ describe('resolveMachine: the id of an app', () => {
       await said(GUID, 5, { ...families, mail: families.shop }),
     ].join();
     expect(all).not.toMatch(/shop|mail/);
+    expect(await said('shop:nothing', 5)).toBe('repository "shop" has no tag "nothing".');
     // Any other caller is helped with the names.
     const err = await expectExit(() => resolveMachine('nothing', view({ families })), 5);
     expect(err.details).toEqual(['known repositories: mail, shop']);
+    const tag = await expectExit(() => resolveMachine('shop:nothing', view({ families })), 5);
+    expect(tag.details).toEqual([expect.stringContaining('known tags for "shop": ')]);
   });
 
   it('takes no id that two entries have', async () => {
