@@ -80,6 +80,8 @@ import { SessionStore } from '../sessions.js';
 import { offerClaims, sealToOfferWithChannel } from './grant-fixture.js';
 
 export const OWNER_TOKEN = 'rdt_owner';
+/** The token the account server itself sends the same owner's requests with (`proxy:attest`). */
+export const ACCOUNT_TOKEN = 'rdt_account_leg';
 export const EXECUTOR_TOKEN = 'rdt_executor';
 export const STORE_ID = 'store-1';
 export const CONFIG_ID = '00000000-0000-4000-8000-0000000000aa';
@@ -99,6 +101,15 @@ const PRINCIPALS: Record<string, unknown> = {
   [OWNER_TOKEN]: {
     active: true,
     scopes: ['proxy:exec'],
+    orgId: 'org-1',
+    teamId: null,
+    createdByUserId: 'user-owner',
+    userEmail: 'owner@example.com',
+    orgRole: 'owner',
+  },
+  [ACCOUNT_TOKEN]: {
+    active: true,
+    scopes: ['proxy:exec', 'proxy:attest'],
     orgId: 'org-1',
     teamId: null,
     createdByUserId: 'user-owner',

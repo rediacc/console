@@ -44,6 +44,26 @@ vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
   isAgentEnvironment: () => false,
 }));
 
+const seen = vi.hoisted(() => ({
+  /** The approval of each run that reached the dispatch. */
+  dispatched: [] as { pathKey: string; approved: boolean }[],
+  /** Answer the dispatch here, so that no command of a case below does its work. */
+  answered: false,
+}));
+vi.mock('../command-dispatch.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../command-dispatch.js')>();
+  return {
+    ...real,
+    dispatchCommand: (args: Parameters<typeof real.dispatchCommand>[0]) => {
+      const { entry, proof } = args.prepared;
+      seen.dispatched.push({ pathKey: entry.pathKey, approved: proof?.approved === true });
+      if (!seen.answered) return real.dispatchCommand(args);
+      const result = { success: true, exitCode: 0, durationMs: 1 };
+      return Promise.resolve({ result, stdout: '', stderr: '' });
+    },
+  };
+});
+
 await vi.hoisted(async () => {
   const { mkdtempSync } = await import('node:fs');
   const os = await import('node:os');
@@ -58,6 +78,7 @@ import type { ExecuteOptions } from '../../executor/types.js';
 import { offerClaims, sealToOfferWithChannel } from './grant-fixture.js';
 import { cutRunSlice } from './slice-fixture.js';
 import {
+  ACCOUNT_TOKEN,
   bootContainerExecutor,
   type ContainerExecutor,
   createFakeConfigStore,
@@ -119,6 +140,8 @@ interface Sealed {
 let booted: ContainerExecutor | undefined;
 
 afterEach(async () => {
+  seen.dispatched.length = 0;
+  seen.answered = false;
   await booted?.close();
   booted = undefined;
 });
@@ -219,7 +242,7 @@ function sealCommand(
   });
 }
 
-/** POST a sealed frame to the command route. */
+/** POST a sealed frame to the command route, as the account server relays it. */
 function postFrame(
   s: Sealed,
   frame: ExecRequestFrame,
@@ -228,7 +251,7 @@ function postFrame(
   return fetch(`${s.executor.baseUrl}${PROXY_ROUTES.command}`, {
     method: 'POST',
     headers: {
-      authorization: `Bearer ${OWNER_TOKEN}`,
+      authorization: `Bearer ${ACCOUNT_TOKEN}`,
       'content-type': SEALED_REQUEST_CONTENT_TYPE,
       'x-config-session': s.sessionId,
       ...headers,
@@ -286,7 +309,7 @@ async function approve(
       sessionId: overrides.sessionId ?? s.sessionId,
       expiresAt: Date.now() + APPROVAL_ATTESTATION_TTL_MS,
     },
-    overrides.bearer ?? OWNER_TOKEN
+    overrides.bearer ?? ACCOUNT_TOKEN
   );
   return { approval: { challenge, nonce }, attestation };
 }
@@ -459,5 +482,132 @@ describe('a sealed session (box E7)', () => {
     const response = await postFrame(s, frame, { 'x-config-session': 'unknown-session' });
     expect(response.status).toBe(404);
     expect(await response.json()).toMatchObject({ code: 'EXECUTOR_SESSION_UNKNOWN' });
+  });
+});
+
+/** The runs that rely on the word about an approval, one for each place that reads it. */
+const RELYING: [string, Run][] = [
+  [
+    'an original deleted at once',
+    { ...DELETE, params: { yes: true, now: true }, requestId: 'r-delete-now' },
+  ],
+  [
+    'the key of a backup store set',
+    {
+      pathKey: 'backup store key set',
+      params: { 'key-id': 'AKIDEXAMPLE', secret: 'secret-1' },
+      positionals: { store: 'store-7' },
+      requestId: 'r-key-set',
+    },
+  ],
+  [
+    'the key of a backup store removed',
+    {
+      pathKey: 'backup store key remove',
+      params: {},
+      positionals: { store: 'store-7' },
+      requestId: 'r-key-remove',
+    },
+  ],
+  [
+    'a machine added with a password',
+    {
+      pathKey: 'machine add',
+      params: {
+        ip: '8.8.8.8',
+        user: 'root',
+        password: 'pw-1',
+        'host-key': `SHA256:${'A'.repeat(43)}`,
+      },
+      positionals: { name: 'm2' },
+      requestId: 'r-machine-add',
+    },
+  ],
+  [
+    'a template with secret values',
+    {
+      pathKey: 'blueprint install',
+      params: { machine: 'm1', repo: 'blog' },
+      positionals: { app: 'wordpress' },
+      requestId: 'r-blueprint',
+    },
+  ],
+];
+
+/** The headers of a caller with a token of its own. */
+const OWN = { authorization: `Bearer ${OWNER_TOKEN}` };
+
+describe('the word of the account server about an approval', () => {
+  it.each(RELYING)('counts from the account server alone: %s', async (_what, run) => {
+    seen.answered = true;
+    const s = await bootSealed();
+    // Signed under the caller's own token, for exactly this run and session.
+    const own = await approve(s, run, { bearer: OWNER_TOKEN });
+    const refused = await sealedRun(
+      s,
+      run,
+      { ...OWN, [APPROVAL_ATTESTATION_HEADER]: own.attestation },
+      own.approval
+    );
+    expect(refused.status).toBe(403);
+    expect(JSON.parse(refused.text)).toMatchObject({ code: 'EXEC_APPROVAL_UNBOUND' });
+    expect(seen.dispatched).toEqual([]);
+    expect(s.calls).toHaveLength(0);
+
+    const given = await approve(s, run);
+    const admitted = await sealedRun(
+      s,
+      run,
+      { [APPROVAL_ATTESTATION_HEADER]: given.attestation },
+      given.approval
+    );
+    expect(admitted.status).toBe(200);
+    expect(resultOf(admitted.text)?.result.success).toBe(true);
+    expect(seen.dispatched).toEqual([{ pathKey: run.pathKey, approved: true }]);
+  });
+
+  it.each([
+    ['a sealed approval alone', { header: false, sealed: true }],
+    ['the header alone', { header: true, sealed: false }],
+  ])('refuses the run of any other caller that brings %s', async (_what, brings) => {
+    const s = await bootSealed();
+    const own = await approve(s, READ, { bearer: OWNER_TOKEN });
+    const refused = await sealedRun(
+      s,
+      READ,
+      { ...OWN, ...(brings.header ? { [APPROVAL_ATTESTATION_HEADER]: own.attestation } : {}) },
+      brings.sealed ? own.approval : undefined
+    );
+    expect(refused.status).toBe(403);
+    expect(JSON.parse(refused.text)).toMatchObject({
+      error: 'Only the account server says that a run was approved.',
+      code: 'EXEC_APPROVAL_UNBOUND',
+    });
+    expect(seen.dispatched).toEqual([]);
+  });
+
+  it('refuses the header on a clear run of any other caller', async () => {
+    const store = await createFakeConfigStore(storedConfig(), OPEN_POLICY);
+    booted = await bootContainerExecutor(store, fakeRenet(OK).executor);
+    const answer = await fetch(`${booted.baseUrl}${PROXY_ROUTES.command}`, {
+      method: 'POST',
+      headers: {
+        ...OWN,
+        'content-type': 'application/json',
+        [APPROVAL_ATTESTATION_HEADER]: 'a-word',
+      },
+      body: commandBody(READ),
+    });
+    expect(answer.status).toBe(403);
+    expect(await answer.json()).toMatchObject({ code: 'EXEC_APPROVAL_UNBOUND' });
+    expect(seen.dispatched).toEqual([]);
+  });
+
+  it('leaves a run without an approval as it was for any other caller', async () => {
+    const s = await bootSealed();
+    const { status, text } = await sealedRun(s, READ, OWN);
+    expect(status).toBe(200);
+    expect(resultOf(text)?.result.success).toBe(true);
+    expect(seen.dispatched).toEqual([{ pathKey: 'repo list', approved: false }]);
   });
 });

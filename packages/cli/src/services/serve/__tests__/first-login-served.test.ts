@@ -95,6 +95,7 @@ import { type ApprovalRequest } from '../ai-route-types.js';
 import { offerClaims, sealToOfferWithChannel } from './grant-fixture.js';
 import { cutRunSlice } from './slice-fixture.js';
 import {
+  ACCOUNT_TOKEN,
   bootContainerExecutor,
   type ContainerExecutor,
   createFakeConfigStore,
@@ -183,7 +184,7 @@ async function send(run: Run, tapFor?: Run): Promise<string> {
         sessionId: s.sessionId,
         expiresAt: Date.now() + 60_000,
       },
-      OWNER_TOKEN
+      ACCOUNT_TOKEN
     );
   }
   const body = JSON.stringify({ contractVersion: CLI_CONTRACT_VERSION, ...run });
@@ -198,7 +199,7 @@ async function send(run: Run, tapFor?: Run): Promise<string> {
   const response = await fetch(`${s.url}${PROXY_ROUTES.command}`, {
     method: 'POST',
     headers: {
-      authorization: `Bearer ${OWNER_TOKEN}`,
+      authorization: `Bearer ${ACCOUNT_TOKEN}`,
       'content-type': SEALED_REQUEST_CONTENT_TYPE,
       'x-config-session': s.sessionId,
       [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await describeRun(entry, run, key)),

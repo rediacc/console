@@ -375,8 +375,10 @@ function runStepKey(slice: RunSlice | undefined): StepKey {
 /**
  * The command route's check of a sealed run (Design E2-E3): the clear descriptor the account
  * server decided on must be the one recomputed from the opened request, and an approval sealed
- * beside it must be for this exact run and vouched for by the account server's attestation. A
- * clear run passes. Answers the refusal, or undefined when the run may go on.
+ * beside it must be for this exact run and vouched for by the account server's attestation. The
+ * word about an approval is taken from the account server alone (`principal.attested`): a run any
+ * other caller brings one with is refused. A clear run without one passes. Answers the refusal, or
+ * undefined when the run may go on.
  */
 export async function refuseUnboundSealedRun(
   c: Context,
@@ -401,8 +403,15 @@ export async function refuseUnboundSealedRun(
   principal: SessionPrincipal
 ): Promise<Response | undefined> {
   const sealed = sealedContextOf(c.req.raw);
-  if (!sealed) return undefined;
+  const attestation = c.req.header(APPROVAL_ATTESTATION_HEADER);
   try {
+    if ((sealed?.approval || attestation) && principal.attested !== true) {
+      throw new ExecChannelError(
+        'Only the account server says that a run was approved.',
+        'EXEC_APPROVAL_UNBOUND'
+      );
+    }
+    if (!sealed) return undefined;
     const descriptor = await verifyRunDescriptor(
       decodeRunDescriptor(c.req.header(RUN_DESCRIPTOR_HEADER)),
       entry,
@@ -416,7 +425,7 @@ export async function refuseUnboundSealedRun(
     );
     const approved = await verifySealedApproval({
       approval: sealed.approval,
-      attestation: c.req.header(APPROVAL_ATTESTATION_HEADER),
+      attestation,
       digest: descriptor.digest,
       bearer: bearerOf(c.req.header('authorization')),
       userId: principal.userId,
