@@ -937,6 +937,13 @@ describe('POST /v1/ai/chat', () => {
     expect(await asked(withAi('m'), {})).toEqual({
       anthropic: { cacheControl: history },
     });
+    // The profile set its effort for its own model: another one chosen for the chat may not take it.
+    expect(await asked(withEffort, { model: 'another' })).toEqual({
+      anthropic: { cacheControl: history },
+    });
+    expect(await asked(withEffort, { model: 'another', effort: 'low' })).toEqual({
+      anthropic: { effort: 'low', cacheControl: history },
+    });
   });
 
   it('answers 404 with a code when no profile is configured, and 401 without a token', async () => {

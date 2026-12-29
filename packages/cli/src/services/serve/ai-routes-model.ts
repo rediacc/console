@@ -4,6 +4,7 @@
  */
 
 import { type AiConfigs, type Profile, resolveProfile } from '@rediacc/shared/ai';
+import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { LanguageModel } from 'ai';
 import { type JudgeInput, type JudgeVerdict, judgeModelOf, runJudge } from '../ai/judge.js';
 import {
@@ -21,6 +22,16 @@ import type { SessionPrincipal } from './sessions.js';
 
 /** The options of a request's model, with who its helper calls are counted for (ai-helper-usage.ts). */
 type RoutedModelOptions = ProviderModelOptions & { caller?: HelperCaller };
+
+/**
+ * The profile with the model chosen for a turn, for this turn only; the judge stays on the profile's own. The effort of the
+ * profile was set for that one too, and another model may not take it.
+ */
+function withModel(own: Profile, modelId: string | undefined): Profile {
+  if (!modelId) return own;
+  const kept = modelId === own.model ? own : omitKey(own, 'effort');
+  return { ...kept, model: modelId, judgeModel: judgeModelOf(own) };
+}
 
 /** `local` is the executor's rules for an on-prem `local` profile (provider.ts `localEndpointPolicyOf`). */
 export function modelBuildersOf(ai: AiRouteDeps, local: LocalEndpoint = NO_LOCAL_ENDPOINT) {
@@ -84,10 +95,7 @@ export function modelBuildersOf(ai: AiRouteDeps, local: LocalEndpoint = NO_LOCAL
     if (!resolved.ok) {
       return { status: 404, refusal: { error: resolved.message, code: AI_PROFILE_UNRESOLVED } };
     }
-    // The turn's model choice replaces the profile's model for this turn only; the judge stays on the profile's own.
-    const profile: Profile = modelId
-      ? { ...resolved.profile, model: modelId, judgeModel: judgeModelOf(resolved.profile) }
-      : resolved.profile;
+    const profile = withModel(resolved.profile, modelId);
     names.set(profile, resolved.name);
     try {
       return { model: modelOf(profile, options), profile, name: resolved.name };
