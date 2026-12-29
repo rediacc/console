@@ -24,6 +24,7 @@ import { JOB_CLIENT_ENV } from '../../services/jobs/attach.js';
 import { PRINTS_A_FILE } from '../../services/redact/window.js';
 import { childTelemetryEnv } from '../../services/telemetry/telemetry-switch.js';
 import { CONFIRM_GRAND_FLAG } from '../../utils/command-policy.js';
+import { ANSWERS_FOR_AI_ENV } from '../../utils/text-for-ai.js';
 import { hasAttachWindow } from './tool-factory.js';
 
 const execFileAsync = promisify(execFile);
@@ -245,6 +246,7 @@ export async function executeRdcCommand(
         REDIACC_YES: '1',
         NO_COLOR: '1',
         REDIACC_AGENT: '1',
+        [ANSWERS_FOR_AI_ENV]: '1',
         ...childTelemetryEnv(),
         // The child attaches to a machine job for the attach window, then hands back the ticket.
         ...(windowed ? { [JOB_CLIENT_ENV]: 'mcp' } : {}),

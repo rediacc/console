@@ -17,6 +17,13 @@ import {
   setExitCode,
 } from './request-context.js';
 
+let answerFilter: ((json: string) => string) | undefined;
+
+/** What this process takes out of its JSON answers from now on. A request is filtered where its answer leaves. */
+export function filterAnswers(filter: ((json: string) => string) | undefined): void {
+  answerFilter = filter;
+}
+
 /** One entry of the JSON envelope's `errors[]`: the shape handleError writes, so a parser reads both the same way. */
 interface EnvelopeError {
   code: string;
@@ -345,7 +352,8 @@ class OutputService {
         }),
       },
     };
-    return JSON.stringify(answerWithinLimits(envelope), null, 2);
+    const json = JSON.stringify(answerWithinLimits(envelope), null, 2);
+    return answerFilter && !currentRequestContext() ? answerFilter(json) : json;
   }
 
   formatYaml<T>(data: T): string {

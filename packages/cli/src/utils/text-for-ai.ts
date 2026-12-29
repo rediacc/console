@@ -7,6 +7,11 @@ import { currentRequestContext } from '../services/core/request-context.js';
 import { masked, withoutConfigValues } from '../services/redact/shortened.js';
 import { isAgentEnvironment } from './agent-environment.js';
 
+/** Set by the local MCP server for the rdc it starts: the JSON answer goes to an AI as well, not only a failure. */
+export const ANSWERS_FOR_AI_ENV = 'REDIACC_ANSWERS_FOR_AI';
+
+export const isAnswerForAi = (): boolean => !!process.env.REDIACC_ANSWERS_FOR_AI;
+
 export const isAiAtTerminal = (): boolean =>
   currentRequestContext() === undefined && isAgentEnvironment();
 

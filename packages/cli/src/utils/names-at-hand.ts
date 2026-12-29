@@ -4,11 +4,13 @@
  */
 
 import { configService } from '../services/config/config-resources.js';
+import { filterAnswers } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
-import { maskValuesOf } from '../services/redact/shortened.js';
+import { maskValuesOf, withoutConfigValues } from '../services/redact/shortened.js';
 import { createGuidResolver, createRepoNameResolver, loadGuidMap } from './guid-resolver.js';
 import { withoutHubUser } from './hub-user-in-text.js';
 import { withRepoNames } from './repo-names-in-text.js';
+import { isAnswerForAi } from './text-for-ai.js';
 
 type InText = (text: string) => string;
 
@@ -48,6 +50,7 @@ export async function prepareNames(): Promise<void> {
   }
   ofProcess = names;
   maskValuesOf(await configService.getCurrent().catch(() => null));
+  if (isAnswerForAi()) filterAnswers(withoutConfigValues);
 }
 
 /** `text` with the names that {@link prepareNames} has read, or as it came when nothing has been read. */
