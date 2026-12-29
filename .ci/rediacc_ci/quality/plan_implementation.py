@@ -2336,22 +2336,33 @@ def absent_submodules(root):
     return sorted(out)
 
 
+def _git_text(root, *args):
+    """stdout of one git call in `root`, or None when it fails."""
+    try:
+        out = subprocess.run(
+            ["git", *args], cwd=str(root), capture_output=True, text=True, check=False
+        )
+    except OSError:
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
 def fileline_at_commit(root, commit, token):
-    """True when `path:line` names an existing line of `path` as it was at `commit` (`git show <commit>:<path>`). False on any git failure or a malformed token."""
+    """True when `path:line` names an existing line of `path` as it was at `commit`. A path inside a submodule is read at the submodule commit that `commit` points to. False on any git failure or a malformed token."""
     path, sep, line = str(token).rpartition(":")
     if not sep or not path or not line.isdigit():
         return False
-    try:
-        out = subprocess.run(
-            ["git", "show", "%s:%s" % (commit, path)],
-            cwd=str(root),
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-    except OSError:
-        return False
-    return out.returncode == 0 and 1 <= int(line) <= len(out.stdout.splitlines())
+    text = _git_text(root, "show", "%s:%s" % (commit, path))
+    parts = path.split("/")
+    for cut in range(1, len(parts)):
+        if text is not None:
+            break
+        sub, rest = "/".join(parts[:cut]), "/".join(parts[cut:])
+        entry = (_git_text(root, "ls-tree", str(commit), sub) or "").split()
+        if len(entry) > 2 and entry[1] == "commit" and os.path.isdir(os.path.join(root, sub)):
+            text = _git_text(os.path.join(root, sub), "show", "%s:%s" % (entry[2], rest))
+            break
+    return text is not None and 1 <= int(line) <= len(text.splitlines())
 
 
 def _orphan_commit_controls(planrec):

@@ -1387,7 +1387,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/prose-style-rules.json | 13 | JSON value |
 | .ci/config/retired-terms.json | 15 | JSON value |
 | .ci/config/secret-supply.json | 16 | JSON value |
-| .ci/config/settings-ui-lint-exclusions.json | 144 | JSON value |
+| .ci/config/settings-ui-lint-exclusions.json | 141 | JSON value |
 | .ci/config/syncpack-source-exclusions.json | 11 | JSON value |
 | .ci/config/theme-contrast-baseline.json | 1 | JSON value |
 | .ci/config/vocabulary-retired-paths.json | 1 | JSON value |
@@ -1502,7 +1502,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 19 | .py 19 |
 | .ci/rediacc_ci/testrun/onprem_suites | 10 | .py 10 |
-| .ci/rediacc_ci/tests | 908 | .py 908 |
+| .ci/rediacc_ci/tests | 909 | .py 909 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/enterprise | 3 | .py 3 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |

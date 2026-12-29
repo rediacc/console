@@ -134,16 +134,6 @@
     },
     {
       "plugin": "no-raw-button",
-      "file": "private/account/web/src/components/run-card/NextSteps.tsx",
-      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-button",
-      "file": "private/account/web/src/components/run-card/SecretChip.tsx",
-      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-button",
       "file": "private/account/web/src/components/config-editor/ConfigOutline.tsx",
       "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
     },
@@ -641,11 +631,6 @@
       "plugin": "no-raw-table",
       "file": "private/account/web/src/components/PartnerOffersSection.tsx",
       "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-table",
-      "file": "private/account/web/src/components/run-card/Cards.tsx",
-      "reason": "BLOCKER: still renders a raw <table> (seeded 2026-12-11). PLAN-chat-surface.md migrates it (taken out of PLAN-settings-ui-migration.md SU-ME by the 2026-12-06 correction) and deletes this entry with its biome.json exclusion."
     },
     {
       "plugin": "no-raw-table",

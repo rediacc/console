@@ -116,7 +116,6 @@
     "components/machines/IdentityBadge.tsx:palette:dark:text-amber-300",
     "components/machines/IdentityBadge.tsx:palette:text-amber-700",
     "components/org-security/LevelPicker.tsx:arbitrary:grid-cols-[1fr_repeat(3,minmax(0,1fr))]",
-    "components/run-card/SecretChip.tsx:arbitrary:text-[11px]",
     "components/settings/CodeTooltip.tsx:arbitrary:font-[inherit]",
     "components/sidebar/AdminBanner.tsx:palette:bg-amber-200",
     "components/sidebar/AdminBanner.tsx:palette:dark:bg-amber-900",
