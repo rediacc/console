@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T13:35:07.622Z",
+  "generatedAt": "2026-12-29T13:47:04.343Z",
   "baseUrl": "https://media.rediacc.com",
   "tutorials": {
     "tutorial-add-server": {
@@ -13296,6 +13296,235 @@
           "path": "videos/films/en/the-calm-breakfast.vtt",
           "size": 805,
           "sha256": "eacf07421a42311967c886cc0813caafee4348c5b027e1b87e46f3d8c87c4fbd"
+        }
+      }
+    },
+    "lesson-one": {
+      "en": {
+        "mp4": {
+          "path": "videos/films/en/lesson-one.mp4",
+          "size": 11010261,
+          "sha256": "265fda725d68abd0f7a0176cf02531f3f240df99a226d0d4133b9670862159de"
+        },
+        "poster": {
+          "path": "videos/films/en/lesson-one.poster.jpg",
+          "size": 121257,
+          "sha256": "cfc325919a1eaff13cb97315245c8281d61ef80e78b3682baf0da682514157ad"
+        },
+        "vtt": {
+          "path": "videos/films/en/lesson-one.vtt",
+          "size": 1775,
+          "sha256": "12181ae6be2319ba118ece23e82de751c3d21b7beae295bbbe79455213dcdde4"
+        }
+      },
+      "ar": {
+        "vtt": {
+          "path": "videos/films/ar/lesson-one.vtt",
+          "size": 2231,
+          "sha256": "0c2d399e2d0599f182afef25072edf3acacafe8c718c63fc2a67aa2450cb4e05"
+        }
+      },
+      "bg": {
+        "vtt": {
+          "path": "videos/films/bg/lesson-one.vtt",
+          "size": 2651,
+          "sha256": "6076e76ca4294ed36e50419cce366b8bee877517c66467b534f2e545405123f4"
+        }
+      },
+      "cs": {
+        "vtt": {
+          "path": "videos/films/cs/lesson-one.vtt",
+          "size": 1882,
+          "sha256": "2d31eb616014e8b07a93b581b2d5aaa3aaf82b7b6831ab26a44ede6d07325009"
+        }
+      },
+      "da": {
+        "vtt": {
+          "path": "videos/films/da/lesson-one.vtt",
+          "size": 1925,
+          "sha256": "6c52178cb64582aa07db44a23ef141cef7c37e698f40b9d66ef5490df031a139"
+        }
+      },
+      "de": {
+        "vtt": {
+          "path": "videos/films/de/lesson-one.vtt",
+          "size": 1912,
+          "sha256": "544c5d5dbb1d11e4b829a94719b7883e1ad40c84267cc8fd2986b2bd4844d880"
+        }
+      },
+      "el": {
+        "vtt": {
+          "path": "videos/films/el/lesson-one.vtt",
+          "size": 2862,
+          "sha256": "d38094a3c90d387c45f009c0ff5ac8a7b4652aedcb7a52bcaf7ca6fba6ab3f38"
+        }
+      },
+      "es": {
+        "vtt": {
+          "path": "videos/films/es/lesson-one.vtt",
+          "size": 1884,
+          "sha256": "1873b4f6fedabd276916a91f932c2c9ae49ff7242458f840422e342b926fba88"
+        }
+      },
+      "et": {
+        "vtt": {
+          "path": "videos/films/et/lesson-one.vtt",
+          "size": 1896,
+          "sha256": "4aa092883e6f42a983f9dca193276b3326de3bd70c0b16442d649dc75f93eea6"
+        }
+      },
+      "fi": {
+        "vtt": {
+          "path": "videos/films/fi/lesson-one.vtt",
+          "size": 1921,
+          "sha256": "c95763b96a96bd3179437d5742aa3f03b42392c81657ca1abd0349a87151e2a1"
+        }
+      },
+      "fr": {
+        "vtt": {
+          "path": "videos/films/fr/lesson-one.vtt",
+          "size": 1996,
+          "sha256": "e7f5cec092d714632306a1f60c689568471ac447d1914dc4ed72dbf92e751dfd"
+        }
+      },
+      "hr": {
+        "vtt": {
+          "path": "videos/films/hr/lesson-one.vtt",
+          "size": 1883,
+          "sha256": "721754239635aad7db3dca1956e3090acb8a7009f58e04054901c7697a95faea"
+        }
+      },
+      "hu": {
+        "vtt": {
+          "path": "videos/films/hu/lesson-one.vtt",
+          "size": 1944,
+          "sha256": "717e8dfc185d5a029b6eb45b73787d4f9bc29304d6812c5d814f1e70a5aa64c4"
+        }
+      },
+      "id": {
+        "vtt": {
+          "path": "videos/films/id/lesson-one.vtt",
+          "size": 1908,
+          "sha256": "67fc6333d01f176900a428c7076e93c3eca301448e6446760a59acaa18e337cc"
+        }
+      },
+      "it": {
+        "vtt": {
+          "path": "videos/films/it/lesson-one.vtt",
+          "size": 1878,
+          "sha256": "6f3f9567e4b44967d53a2e36cc17d4b171951cb73e2f31a3ce074ef46f9a785e"
+        }
+      },
+      "ja": {
+        "vtt": {
+          "path": "videos/films/ja/lesson-one.vtt",
+          "size": 2224,
+          "sha256": "52266db33562e3b7bdb2b66582e973b9fb3fb5542eef465a142a77ae23a04d43"
+        }
+      },
+      "ko": {
+        "vtt": {
+          "path": "videos/films/ko/lesson-one.vtt",
+          "size": 2171,
+          "sha256": "0e9ea431ce180ee66aa34c171344633f225eea55da8bc7746954fce9a429fe96"
+        }
+      },
+      "lt": {
+        "vtt": {
+          "path": "videos/films/lt/lesson-one.vtt",
+          "size": 1945,
+          "sha256": "72f75431adce76918a2d6410d5f84ce3541f27f381ce3c85e2d8797341c85d1a"
+        }
+      },
+      "lv": {
+        "vtt": {
+          "path": "videos/films/lv/lesson-one.vtt",
+          "size": 1944,
+          "sha256": "36ae8febe1601e85089e1335d6e5e0a0db443356b834d8144b40f66a01596bef"
+        }
+      },
+      "nl": {
+        "vtt": {
+          "path": "videos/films/nl/lesson-one.vtt",
+          "size": 1905,
+          "sha256": "a68e5d0e7d46e91e143cd3fa00c7f2924bed4199cb561c20ace3fc715d1b3c94"
+        }
+      },
+      "pl": {
+        "vtt": {
+          "path": "videos/films/pl/lesson-one.vtt",
+          "size": 1914,
+          "sha256": "3d2fe9a39aa23a47e33695730d4f1de5af5e1b3ef1c7412e51bd4580848cb003"
+        }
+      },
+      "pt": {
+        "vtt": {
+          "path": "videos/films/pt/lesson-one.vtt",
+          "size": 1881,
+          "sha256": "16cbcab3c3fcb4be85e8d69842f2a338b9b24d5e4df0a22645a5bde3b0730061"
+        }
+      },
+      "ro": {
+        "vtt": {
+          "path": "videos/films/ro/lesson-one.vtt",
+          "size": 1884,
+          "sha256": "ad879ca4532c2f489ce806ef85e0dc5e9f53344c0424e07fb3cb49e6b28d7094"
+        }
+      },
+      "ru": {
+        "vtt": {
+          "path": "videos/films/ru/lesson-one.vtt",
+          "size": 2659,
+          "sha256": "1d0c9a44b4947bf074c4968aec5b9fd2536382de9f119e96526098b64c48e6b0"
+        }
+      },
+      "sk": {
+        "vtt": {
+          "path": "videos/films/sk/lesson-one.vtt",
+          "size": 1920,
+          "sha256": "afeaed46d3834a1373972c810167763508b89dcec332c036fd7956088a25eeff"
+        }
+      },
+      "sl": {
+        "vtt": {
+          "path": "videos/films/sl/lesson-one.vtt",
+          "size": 1875,
+          "sha256": "760e08700dd09afbc509dd68f3b40b828595f5f784f95024a06e87582593c49f"
+        }
+      },
+      "sv": {
+        "vtt": {
+          "path": "videos/films/sv/lesson-one.vtt",
+          "size": 1918,
+          "sha256": "563c2d521fe38e244ca65fafbce6ecf2198f682390237562174a3912f2a3ac9f"
+        }
+      },
+      "th": {
+        "vtt": {
+          "path": "videos/films/th/lesson-one.vtt",
+          "size": 3101,
+          "sha256": "3bf0d167051c0b2f49f17987078a4dd506a33defd585ba218535bc5125893272"
+        }
+      },
+      "tr": {
+        "vtt": {
+          "path": "videos/films/tr/lesson-one.vtt",
+          "size": 1875,
+          "sha256": "cd67894319d38863e5b2e9b2176893d616f1aed90db561dd1ce6ece89c4c7acb"
+        }
+      },
+      "zh-Hant": {
+        "vtt": {
+          "path": "videos/films/zh-Hant/lesson-one.vtt",
+          "size": 1906,
+          "sha256": "0a4b93bbbd27d5e4c15d100e370d319e20c13cca1193dfd394225b420dc62b44"
+        }
+      },
+      "zh": {
+        "vtt": {
+          "path": "videos/films/zh/lesson-one.vtt",
+          "size": 1900,
+          "sha256": "967f3ddb3819445e02eee0837bf8fbe8bf425efc241766822d23214ca5217f7b"
         }
       }
     }
