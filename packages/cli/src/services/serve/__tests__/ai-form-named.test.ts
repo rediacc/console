@@ -32,7 +32,8 @@ describe('a target in a form that a person sent', () => {
       says('Asked.'),
     ]);
     const card = formOf(await talk.say('set up a server'));
-    const { answer, events } = await talk.send(card, [{ name: 'prod' }]);
+    // `machine setup` asks for the passkey, so the account names it for the one command of the form.
+    const { answer, events } = await talk.send(card, [{ name: 'prod' }], undefined, ['passkey']);
     expect(answer).toContain('"approved"');
     expect(JSON.stringify(events) + talk.heardByModel()).not.toMatch(NOT_NAMED);
     // They said it, so it holds for what comes after the form too.
@@ -48,7 +49,7 @@ describe('a target in a form that a person sent', () => {
       says('Asked.'),
     ]);
     const card = formOf(await talk.say('set up a server'));
-    const { answer, events } = await talk.send(card, [{}]);
+    const { answer, events } = await talk.send(card, [{}], undefined, ['passkey']);
     expect(answer).toContain('"approved"');
     expect(JSON.stringify(events) + talk.heardByModel()).not.toMatch(NOT_NAMED);
     const later = await talk.say('and once more');

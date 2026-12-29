@@ -224,7 +224,10 @@ describe('the config-plane commands the console runs through the executor', () =
     '%s comes back as write intents the client saves once, and the next pull sees it',
     async (_pathKey, c) => {
       const before = store.version();
-      const ran = await executor!.command(c.pathKey, c.params, c.positionals);
+      // As inside an open window, which lets in the ones that ask for a passkey.
+      const ran = await executor!.command(c.pathKey, c.params, c.positionals, {
+        admittedBy: 'window',
+      });
 
       expect(ran.result.success, `${ran.stdout ?? ''}${ran.stderr ?? ''}`).toBe(true);
       expect(renet.calls).toEqual([]);

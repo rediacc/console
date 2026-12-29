@@ -5948,7 +5948,19 @@
       "title": "AI Agent Safety & Guardrails",
       "heading": "One decision: opt-in and policy ceiling",
       "url": "/en/docs/ai-agents-safety#one-decision-opt-in-and-policy-ceiling",
-      "text": "The CLI, both MCP servers, `rdc --proxy` and the web console share one decision, so they refuse and allow the same things. An agent acts only where both conditions hold.\n\n1. **The policy ceiling.** The organization policy, narrowed by the team policy, decides which commands, machines and repositories a caller may use, and whether grand-repository changes and cluster operations are allowed at all. Without a policy record, owners and admins may act and members may not. Only owners and admins write the organization policy of a stored config, a team admin can also write the policy of that team, and a local config file can carry its own policy, which `rdc` lets only a person change ([Security model](/en/docs/security-model#policy)).\n2. **The human opt-in.** Inside the ceiling, a human names the grand repository or cluster the agent may change.\n   - **Local agents:** export `REDIACC_ALLOW_GRAND_REPO` (repository names, or `*`) or `REDIACC_ALLOW_CLUSTER_OPS` (cluster names, or `*`) in the terminal, then start the agent. A variable the agent sets mid-session does not count.\n   - **Remote agents:** the opt-ins are part of the grant ([Remote MCP server](/en/docs/ai-agents-mcp-remote))."
+      "text": "The CLI, both MCP servers, `rdc --proxy` and the web console share one decision, so they refuse and allow the same things. An agent acts only where both conditions hold."
+    },
+    {
+      "title": "AI Agent Safety & Guardrails",
+      "heading": "One decision: opt-in and policy ceiling",
+      "url": "/en/docs/ai-agents-safety#one-decision-opt-in-and-policy-ceiling",
+      "text": "1. **The policy ceiling.** The organization policy, narrowed by the team policy, decides which commands, machines and repositories a caller may use, and whether grand-repository changes and cluster operations are allowed at all. Without a policy record, owners and admins may act and members may not. Through the command service, a change to an original app then needs a person's passkey for that one step. No connected AI makes such a change, and no task that runs without a person does. Only owners and admins write the organization policy of a stored config, a team admin can also write the policy of that team, and a local config file can carry its own policy, which `rdc` lets only a person change ([Security model](/en/docs/security-model#policy)).\n2. **The human opt-in.** Inside the ceiling, a human names the grand repository or cluster the agent may change.\n   - **Local agents:** export `REDIACC_ALLOW_GRAND_REPO` (repository names, or `*`) or `REDIACC_ALLOW_CLUSTER_OPS` (cluster names, or `*`) in the terminal, then start the agent. A variable the agent sets mid-session does not count.\n   - **Remote agents:** the opt-ins are part of the grant ([Remote MCP server](/en/docs/ai-agents-mc"
+    },
+    {
+      "title": "AI Agent Safety & Guardrails",
+      "heading": "One decision: opt-in and policy ceiling",
+      "url": "/en/docs/ai-agents-safety#one-decision-opt-in-and-policy-ceiling",
+      "text": "p-remote))."
     },
     {
       "title": "AI Agent Safety & Guardrails",
@@ -9629,7 +9641,7 @@
       "heading": "On-premise",
       "above": "Agents and remote MCP",
       "url": "/en/docs/security-model-agents#on-premise",
-      "text": "On-premise installs have no hosted component in the path. Host access replaces the hosted-service boundary, and tool calls run on the customer's own command service.\n\nPolicy: ![Policy ceiling](/img/security-policy-ceiling.svg)\n\nAn agent acts only where the human opt-in and the intersected organization and team policy both allow it.\n\nThe policy is a separate sealed record. The server cannot read it, and a replayed or swapped record fails its integrity check.\n\n- **Who writes it.** Only an organization owner or admin writes the organization policy. A team admin, owner or admin writes that team's policy.\n- **How.** A write needs 2FA, an elevated session and an approval.\n- **Who reads it.** Every member and every command service serving them.\n- **Locks.** A setting the organization locks is ignored in a team policy.\n- **No policy.** A config with no policy record uses a default by role: owners and admins may act, members may not."
+      "text": "On-premise installs have no hosted component in the path. Host access replaces the hosted-service boundary, and tool calls run on the customer's own command service.\n\nPolicy: ![Policy ceiling](/img/security-policy-ceiling.svg)\n\nAn agent acts only where the human opt-in and the intersected organization and team policy both allow it.\n\nThe policy is a separate sealed record. The server cannot read it, and a replayed or swapped record fails its integrity check.\n\n- **Who writes it.** Only an organization owner or admin writes the organization policy. A team admin, owner or admin writes that team's policy.\n- **How.** A write needs 2FA, an elevated session and an approval.\n- **Who reads it.** Every member and every command service serving them.\n- **Locks.** A setting the organization locks is ignored in a team policy.\n- **No policy.** A config with no policy record uses a default by role: owners and admins may act, members may not. Through the command service, even an owner or admin changes an original app only with a passkey for that one step. It is asked for in the web console, on the assistant's card too. A connected AI changes no original, and `rdc --proxy` cannot carry the passkey."
     },
     {
       "title": "Security Model: Approvals, Key Change and Recovery",

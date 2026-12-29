@@ -162,7 +162,7 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'machine converge': row(
     'U machine tool',
-    CLICK,
+    TAP,
     'Move stale repository daemons onto the current runtime layout. Changes the machine in place.'
   ),
   'machine deprovision': row(
@@ -241,25 +241,53 @@ export const ROWS_D_P: Readonly<Record<string, ReversibilityRow>> = {
     TAP,
     'Remove a machine from the config. Irreversible: a machine, cluster or datastore change, or money.'
   ),
-  'machine repair': row(
-    'U machine handoff',
-    CLICK,
-    "Run the safe fixes for a machine's health findings, then re-check. Changes the machine in place."
+  'machine repair': withOptions(
+    row(
+      'U machine handoff',
+      CLICK,
+      "Run the safe fixes for a machine's health findings, then re-check. Changes the machine in place."
+    ),
+    {
+      options: ['with-backup', 'window-override'],
+      class: 'U',
+      severity: 'caution',
+      permitKind: TAP,
+      reason: 'Runs the fixes that wait for a backup or for the maintenance window of the machine.',
+    }
   ),
-  'machine restart-services': row(
-    'U machine tool',
-    CLICK,
-    'Restart the Rediacc services onto the installed version. Changes the machine in place.'
+  'machine restart-services': withOptions(
+    row(
+      'U machine tool',
+      CLICK,
+      'Restart the Rediacc services onto the installed version. Changes the machine in place.'
+    ),
+    {
+      options: ['include-docker'],
+      class: 'U',
+      severity: 'caution',
+      permitKind: TAP,
+      reason: 'Restarts the Docker daemons, and with them the apps that run in them.',
+    }
   ),
   'machine scan-keys': row(
     'U machine tool',
     CLICK,
     'Scan SSH host keys for machines in the current config. Replaces the recorded keys the machines are recognised by.'
   ),
-  'machine setup': row(
-    'U machine tool',
-    CLICK,
-    'Provision a remote machine for repositories. Changes the machine in place.'
+  'machine setup': withOptions(
+    row(
+      'U machine tool',
+      CLICK,
+      'Provision a remote machine for repositories. Changes the machine in place.'
+    ),
+    {
+      options: ['no-converge'],
+      unless: true,
+      class: 'U',
+      severity: 'caution',
+      permitKind: TAP,
+      reason: 'Moves the apps of the machine onto the installed version, as machine converge does.',
+    }
   ),
   'machine status': withOptions(row('R machine tool', FREE, 'Show machine status. Reads only.'), {
     options: ['sync-certs'],

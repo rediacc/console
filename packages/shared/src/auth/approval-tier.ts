@@ -11,7 +11,8 @@
  *      counts as an original. A command that names no repository at all takes the row's tier for originals too, since its
  *      row has one tier only;
  *   3. a condition of the row that holds replaces that tier (`permitKind.when`);
- *   4. an option that raises the level of the run raises the tier, never lowers it;
+ *   4. an option that raises the level of the run raises the tier, never lowers it; a level can also hold for each run that
+ *      leaves a switch out (`unless`);
  *   5. the answer to a secret question of an app asks for the passkey.
  *
  * WHO KNOWS THE REPOSITORY. Only a place that holds the config can tell a copy from an original: `shop:latest` may be the
@@ -69,6 +70,18 @@ function isSet(value: unknown): boolean {
   return value !== undefined && value !== null && value !== false && value !== '';
 }
 
+/**
+ * What makes an option level hold for a run, for a page to name; empty where it does not hold. A level with `unless` holds
+ * until every one of its switches is given as a plain `true`, so a doubtful value raises the level there too.
+ */
+export function heldBy(
+  { options, unless }: Pick<ContractOptionLevel, 'options' | 'unless'>,
+  params: Readonly<Record<string, unknown>>
+): string[] {
+  if (!unless) return options.filter((option) => isSet(params[option])).map((o) => `--${o}`);
+  return options.filter((option) => params[option] !== true).map((o) => `without --${o}`);
+}
+
 /** The conditions that hold for a run: what the caller saw, and what the run itself shows. */
 function conditionsOf(entry: TierEntry, { params, holds }: RunFacts): Set<ApprovalCondition> {
   const met = new Set(holds);
@@ -86,13 +99,13 @@ function raised(
   level: ContractOptionLevel,
   { params, repo }: RunFacts
 ): Approval {
-  const set = level.options.filter((option) => isSet(params[option]));
-  if (set.length === 0) return approval;
+  const by = heldBy(level, params);
+  if (by.length === 0) return approval;
   return {
     tier: higher(TIER_RANK, approval.tier, tierFor(level.permitKind, repo)),
     class: higher(CLASS_RANK, approval.class, level.class),
     severity: higher(SEVERITY_RANK, approval.severity, level.severity),
-    because: [...approval.because, ...set.map((option) => `--${option}`)],
+    because: [...approval.because, ...by],
   };
 }
 

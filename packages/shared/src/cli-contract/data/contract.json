@@ -1,5 +1,5 @@
 {
-  "version": "fb270347689e930e",
+  "version": "9b861319dbb52f68",
   "languages": [
     "en"
   ],
@@ -6010,8 +6010,8 @@
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Config value deletion: use CLI directly",
@@ -10716,8 +10716,8 @@
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "timeout": "write",
@@ -12146,7 +12146,21 @@
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "with-backup",
+              "window-override"
+            ],
+            "class": "U",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "mcpExcludeReason": "Runs fixes on a machine (restarts, prune, repository repair()); use the CLI, where the safety classes, the maintenance window and the journal apply",
       "interactive": false,
@@ -12239,7 +12253,20 @@
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "include-docker"
+            ],
+            "class": "U",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "timeout": "write",
       "timeoutMs": 300000,
@@ -12409,7 +12436,21 @@
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "no-converge"
+            ],
+            "unless": true,
+            "class": "U",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "timeout": "write",
       "timeoutMs": 300000,

@@ -25,6 +25,8 @@ export interface ReversibilityRow extends ContractReversibility {
 export interface OptionLevel {
   /** Long option names without dashes. */
   options: readonly string[];
+  /** The level holds for every run that leaves out one of these switches. */
+  unless?: true;
   class: ReversibilityClass;
   severity: CommandSeverity;
   permitKind: PermitKind;

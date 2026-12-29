@@ -106,6 +106,31 @@ describe('approvalOf', () => {
   });
 });
 
+it('a level can hold for every run that leaves a switch out, and only a plain yes keeps it off', () => {
+  const setup = entry({
+    severity: 'caution',
+    reversibility: {
+      ...rowOf({ class: 'U', permitKind: { grand: 'click', fork: 'click' } }),
+      optionLevels: [
+        {
+          options: ['no-converge'],
+          unless: true,
+          class: 'U',
+          severity: 'caution',
+          permitKind: { grand: 'tap', fork: 'tap' },
+        },
+      ],
+    },
+  });
+  for (const off of [undefined, null, false, '', 'false', 'true', 1]) {
+    expect(approvalOf(setup, run({ params: { 'no-converge': off } }))).toMatchObject({
+      tier: 'tap',
+      because: ['row', 'without --no-converge'],
+    });
+  }
+  expect(approvalOf(setup, run({ params: { 'no-converge': true } })).tier).toBe('click');
+});
+
 it('a proof is enough when it is at least as strong', () => {
   expect(satisfies('tap', 'click')).toBe(true);
   expect(satisfies('click', 'click')).toBe(true);

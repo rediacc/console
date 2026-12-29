@@ -333,7 +333,7 @@ export const ROWS_A_C: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'config clear': row(
     'U local handoff',
-    CLICK,
+    TAP,
     'Clear defaults (all or specific key). Changes or removes local state in place.'
   ),
   'config current': row(

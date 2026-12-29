@@ -38,6 +38,7 @@ import {
   fromBase64,
   parseSealedRequestPayload,
   type RequestKeys,
+  RUN_ADMISSION_HEADER,
   RUN_DESCRIPTOR_HEADER,
   type RunSlice,
   SEALED_REQUEST_CONTENT_TYPE,
@@ -46,13 +47,14 @@ import {
   type SealedApproval,
   sealResponseStream,
   stepKeyOfSlice,
+  verifyRunAdmission,
   verifyRunDescriptor,
   verifySealedApproval,
 } from '@rediacc/shared/config-crypto';
 import type { Context, MiddlewareHandler } from 'hono';
 import type { RequestProof } from '../core/request-context.js';
 import { bearerOf } from './auth.js';
-import { statusFor } from './error-status.js';
+import { channelRefusal, statusFor } from './error-status.js';
 import type { SessionPrincipal, SessionStore } from './sessions.js';
 import { rebindArrival } from './turn-stations.js';
 
@@ -67,6 +69,8 @@ export interface SealedRequestContext {
   relayClaims?: string;
   /** Set once the approval was verified for this exact run (refuseUnboundSealedRun). */
   approved?: true;
+  /** How the account server let this exact run in, once its word was verified (refuseUnboundSealedRun). */
+  admittedBy?: RequestProof['admittedBy'];
   /** The config slice the client sealed for this one run (PLAN-config-unlock-security E4, E12). */
   slice?: RunSlice;
   /** The `ai` leaves of the org's shared config, beside a team config's slice (an AI turn's profiles). */
@@ -85,7 +89,12 @@ export function sealedContextOf(request: Request): SealedRequestContext | undefi
 /** What the route proved about a request: that it came sealed, and that a person approved exactly this run with a passkey. */
 export function proofOf(raw: Request): RequestProof {
   const sealed = sealedContextOf(raw);
-  return { sealed: sealed !== undefined, approved: sealed?.approved === true };
+  const by = sealed?.admittedBy;
+  return {
+    sealed: sealed !== undefined,
+    approved: sealed?.approved === true,
+    ...(by ? { admittedBy: by } : {}),
+  };
 }
 
 /** Record the sealed context of a request opened in process (the middleware's own step; a test's seam). */
@@ -196,16 +205,6 @@ function sealAnswer(c: Context, channel: ExecChannelExecutor, n: number): void {
       ...(relayResult ? { [RELAY_RESULT_HEADER]: relayResult } : {}),
     },
   });
-}
-
-/** Statuses a refusal of an opened sealed request is answered with, by code. */
-function sealedStatus(error: ExecChannelError): 400 | 403 {
-  return error.code === 'EXEC_CHANNEL_ROUTE_MISMATCH' ||
-    error.code === 'EXEC_RUN_DESCRIPTOR_MISMATCH' ||
-    error.code === 'EXEC_APPROVAL_UNBOUND' ||
-    error.code === 'EXEC_APPROVAL_ATTESTATION_INVALID'
-    ? 403
-    : 400;
 }
 
 type Authenticate = (header: string | undefined) => Promise<SessionPrincipal>;
@@ -335,7 +334,8 @@ async function serveOpened(
         ? error
         : new ExecChannelError('The sealed request could not be served.', 'EXEC_CHANNEL_MALFORMED');
     c.res = undefined;
-    c.res = c.json({ error: refused.message, code: refused.code }, sealedStatus(refused));
+    const { status, message, code } = channelRefusal(refused);
+    c.res = c.json({ error: message, code }, status);
   }
 }
 
@@ -372,13 +372,34 @@ function runStepKey(slice: RunSlice | undefined): StepKey {
   }
 }
 
+/** A word about an approval comes from the account server alone, and a run brings one word, not two. */
+function checkWordOfAccount(
+  isApproval: boolean,
+  isAdmission: boolean,
+  { attested }: SessionPrincipal
+): void {
+  if ((isApproval || isAdmission) && attested !== true) {
+    throw new ExecChannelError(
+      'Only the account server says that a run was approved.',
+      'EXEC_APPROVAL_UNBOUND'
+    );
+  }
+  if (isApproval && isAdmission) {
+    throw new ExecChannelError(
+      'A run is let in by a passkey of its own or in another way, not by both.',
+      'EXEC_RUN_ADMISSION_INVALID'
+    );
+  }
+}
+
 /**
  * The command route's check of a sealed run (Design E2-E3): the clear descriptor the account
  * server decided on must be the one recomputed from the opened request, and an approval sealed
- * beside it must be for this exact run and vouched for by the account server's attestation. The
- * word about an approval is taken from the account server alone (`principal.attested`): a run any
- * other caller brings one with is refused. A clear run without one passes. Answers the refusal, or
- * undefined when the run may go on.
+ * beside it must be for this exact run and vouched for by the account server's attestation. A run
+ * that the touch for its recipe or an open window let in brings the account server's word about that
+ * instead, for exactly this run too, and never both. Either word is taken from the account server
+ * alone (`principal.attested`): a run any other caller brings one with is refused. A clear run
+ * without one passes. Answers the refusal, or undefined when the run may go on.
  */
 export async function refuseUnboundSealedRun(
   c: Context,
@@ -404,13 +425,10 @@ export async function refuseUnboundSealedRun(
 ): Promise<Response | undefined> {
   const sealed = sealedContextOf(c.req.raw);
   const attestation = c.req.header(APPROVAL_ATTESTATION_HEADER);
+  const admission = c.req.header(RUN_ADMISSION_HEADER);
+  const isApproval = sealed?.approval !== undefined || attestation !== undefined;
   try {
-    if ((sealed?.approval || attestation) && principal.attested !== true) {
-      throw new ExecChannelError(
-        'Only the account server says that a run was approved.',
-        'EXEC_APPROVAL_UNBOUND'
-      );
-    }
+    checkWordOfAccount(isApproval, admission !== undefined, principal);
     if (!sealed) return undefined;
     const descriptor = await verifyRunDescriptor(
       decodeRunDescriptor(c.req.header(RUN_DESCRIPTOR_HEADER)),
@@ -423,17 +441,23 @@ export async function refuseUnboundSealedRun(
       },
       runStepKey(sealed.slice)
     );
-    const approved = await verifySealedApproval({
-      approval: sealed.approval,
-      attestation,
+    const bearer = bearerOf(c.req.header('authorization'));
+    const run = {
       digest: descriptor.digest,
-      bearer: bearerOf(c.req.header('authorization')),
       userId: principal.userId,
       orgId: principal.orgId,
       sessionId: sealed.sessionId,
       now: Date.now(),
-    });
-    if (approved) sealed.approved = true;
+    };
+    if (admission) {
+      sealed.admittedBy = await verifyRunAdmission(admission, bearer, run);
+      return undefined;
+    }
+    const { approval } = sealed;
+    if (await verifySealedApproval({ approval, attestation, bearer, ...run })) {
+      sealed.approved = true;
+      sealed.admittedBy = 'passkey';
+    }
     return undefined;
   } catch (error) {
     const { status, message, code } = statusFor(error);

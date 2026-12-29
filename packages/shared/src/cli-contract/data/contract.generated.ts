@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'fb270347689e930e';
+export const CLI_CONTRACT_VERSION = '9b861319dbb52f68';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "fb270347689e930e",
+  "version": "9b861319dbb52f68",
   "languages": [
     "en"
   ],
@@ -6018,8 +6018,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "mcpExcludeReason": "Config value deletion: use CLI directly",
@@ -10724,8 +10724,8 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "tool",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
       "timeout": "write",
@@ -12154,7 +12154,21 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "with-backup",
+              "window-override"
+            ],
+            "class": "U",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "mcpExcludeReason": "Runs fixes on a machine (restarts, prune, repository repair()); use the CLI, where the safety classes, the maintenance window and the journal apply",
       "interactive": false,
@@ -12247,7 +12261,20 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "include-docker"
+            ],
+            "class": "U",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "timeout": "write",
       "timeoutMs": 300000,
@@ -12417,7 +12444,21 @@ export const CLI_CONTRACT: CliContract = {
         "permitKind": {
           "grand": "click",
           "fork": "click"
-        }
+        },
+        "optionLevels": [
+          {
+            "options": [
+              "no-converge"
+            ],
+            "unless": true,
+            "class": "U",
+            "severity": "caution",
+            "permitKind": {
+              "grand": "tap",
+              "fork": "tap"
+            }
+          }
+        ]
       },
       "timeout": "write",
       "timeoutMs": 300000,

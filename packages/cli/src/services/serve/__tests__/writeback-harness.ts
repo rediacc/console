@@ -24,6 +24,7 @@ import { configStepKey, type StepKey } from '@rediacc/shared/advisory';
 import { CLI_CONTRACT_VERSION, getCommand } from '@rediacc/shared/cli-contract';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
 import {
+  APPROVAL_ATTESTATION_TTL_MS,
   type ConfigEnvelope,
   cutSliceKeys,
   derivePolicyKey,
@@ -37,8 +38,10 @@ import {
   generateSdkMaster,
   openResponseStream,
   type RequestKeys,
+  RUN_ADMISSION_HEADER,
   RUN_DESCRIPTOR_HEADER,
   RUN_SLICE_TTL_MS,
+  type RunAdmission,
   type RunSlice,
   runSlicePolicyKey,
   runSliceStepKey,
@@ -47,6 +50,7 @@ import {
   type SignedSessionOffer,
   sdkDerive,
   sealRequest,
+  signRunAdmission,
   stepKeyOfSlice,
   toBase64,
   unwrapEnvelopeConfigKey,
@@ -571,6 +575,8 @@ export interface PostOptions {
   slice?: RunSlice | null;
   /** The scoped keys sealed beside the run (its tail key, its conversation key). */
   keys?: RequestKeys;
+  /** The run comes from the account server, which let it in by this way. */
+  admittedBy?: RunAdmission;
 }
 
 export interface ContainerExecutor {
@@ -599,7 +605,7 @@ export interface ContainerExecutor {
     pathKey: string,
     params: Record<string, unknown>,
     positionals: Record<string, unknown>,
-    extra?: { background?: boolean }
+    extra?: { background?: boolean; admittedBy?: RunAdmission }
   ): Promise<CommandResultLine>;
   close(): Promise<void>;
 }
@@ -666,6 +672,7 @@ export async function postSealed(call: {
   keys?: RequestKeys;
   signal?: AbortSignal;
   bearer?: string;
+  admittedBy?: RunAdmission;
   /**
    * The store the client saves the run's config change to, as the console does: each flush
    * (`config-intents` line) is applied and pushed, then confirmed to the executor, and the result
@@ -680,7 +687,19 @@ export async function postSealed(call: {
   if (!entry) throw new Error(`${body.pathKey} is not in the contract`);
   // AP17: the descriptor's digest is keyed under the step key the slice carries; a run sent with no slice is
   // keyed under a key the executor never sees, so it is refused as the console's would be.
-  const descriptor = encodeRunDescriptor(await describeRun(entry, body, descriptorKeyOf(slice)));
+  const described = await describeRun(entry, body, descriptorKeyOf(slice));
+  const descriptor = encodeRunDescriptor(described);
+  const bearer = call.bearer ?? (call.admittedBy ? ACCOUNT_TOKEN : OWNER_TOKEN);
+  const admission =
+    call.admittedBy &&
+    (await signRunAdmission(
+      {
+        ...{ digest: described.digest, by: call.admittedBy, sessionId: call.sessionId },
+        ...{ userId: 'user-owner', orgId: 'org-1' },
+        expiresAt: Date.now() + APPROVAL_ATTESTATION_TTL_MS,
+      },
+      bearer
+    ));
   const { frame, response } = await sendInOrder(client, async () => {
     const sealed = await sealRequest(client, {
       method: 'POST',
@@ -695,10 +714,11 @@ export async function postSealed(call: {
     const answered = await fetch(`${call.baseUrl}${PROXY_ROUTES.command}`, {
       method: 'POST',
       headers: {
-        authorization: `Bearer ${call.bearer ?? OWNER_TOKEN}`,
+        authorization: `Bearer ${bearer}`,
         'content-type': SEALED_REQUEST_CONTENT_TYPE,
         'x-config-session': call.sessionId,
         [RUN_DESCRIPTOR_HEADER]: descriptor,
+        ...(admission ? { [RUN_ADMISSION_HEADER]: admission } : {}),
       },
       body: JSON.stringify(sealed),
       ...(call.signal ? { signal: call.signal } : {}),
@@ -971,12 +991,10 @@ export function bootContainerExecutor(
       return pollSealed({ baseUrl, client, sessionId, jobId, query, slice, saveTo: store });
     },
     async command(pathKey, params, positionals, extra = {}) {
-      const response = await post({
-        pathKey,
-        params,
-        positionals,
-        ...(extra.background ? { background: true } : {}),
-      });
+      const response = await post(
+        { pathKey, params, positionals, ...(extra.background ? { background: true } : {}) },
+        extra.admittedBy ? { admittedBy: extra.admittedBy } : {}
+      );
       const text = await response.text();
       // The command answers once the client saved its change, as the console's run does.
       await savedOf(response);

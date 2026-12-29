@@ -51,7 +51,7 @@ import { actsOnAccount } from '../policy/account-effect.js';
 import { destinationOf } from '../policy/target.js';
 import { type AiChatRecording, registerAiRoutes } from './ai-routes.js';
 import { aiSealedRelayMiddleware } from './ai-sealed-relay.js';
-import { watchApproval } from './approval-watch.js';
+import { refuseUnadmittedServerRun, watchApproval } from './approval-watch.js';
 import { AUDIT_UNAVAILABLE, AuditUnavailableError } from './audit.js';
 import { type AuthVerifier, authenticateBearer } from './auth.js';
 import { createBusyCounter, registerBusyRoute } from './busy.js';
@@ -255,16 +255,15 @@ export function createServeApp(deps: ServeDeps): Hono {
       );
       // The principal's team slug, resolved by the account server, picks the team tier of the policy.
       const { params, positionals, pathKey: commandPath } = request;
-      const proof = proofOf(c.req.raw);
+      const agent = request.agent === true;
+      const run = { entry, params, positionals, target, proof: proofOf(c.req.raw) };
       deps.authorize({
         ...{ principal, commandPath, params, config, machineName, target },
         // A run that calls itself an agent's is none that a person approved.
-        approvedByPasskey: proof.approved && request.agent !== true,
+        approvedByPasskey: run.proof.approved && !agent,
       });
-      watchApproval(
-        { entry, params, positionals, target, proof },
-        { org: telemetryOrgOf(principal), agent: request.agent === true }
-      );
+      watchApproval(run, { org: telemetryOrgOf(principal), agent });
+      refuseUnadmittedServerRun(run, agent);
     } catch (error) {
       const { status, message, code } = statusFor(error);
       return c.json({ error: message, ...(code ? { code } : {}) }, status);

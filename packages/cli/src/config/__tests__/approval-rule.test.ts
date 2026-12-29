@@ -51,10 +51,9 @@ function changed(differs: (tier: string, before: boolean) => boolean): string[] 
 }
 
 describe('the one rule against the question before it', () => {
-  it('a click takes the place of the passkey for these thirteen, and for no other', () => {
+  it('a click takes the place of the passkey for these twelve, and for no other', () => {
     expect(changed((tier, before) => before && tier !== 'tap')).toEqual([
       'auth logout',
-      'config clear',
       'job cancel',
       'job dismiss',
       'job gc',
@@ -81,8 +80,10 @@ describe('the one rule against the question before it', () => {
       'config master-password change',
       'config master-password set',
       'machine access push',
+      'machine converge',
       'machine infra push',
       'machine infra set',
+      'machine setup',
       'repo gpu grant',
       'repo gpu grant (copy)',
       'repo merge',
@@ -95,7 +96,7 @@ describe('the one rule against the question before it', () => {
     ]);
   });
 
-  it('until the executor checks the tier, the console still asks for the passkey for the thirteen as well', () => {
+  it('until the executor checks the tier, the console still asks for the passkey for the twelve as well', () => {
     const quiet = commands.filter(
       (command) =>
         askedBefore(command, acting(command)) &&

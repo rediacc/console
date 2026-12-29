@@ -31,6 +31,7 @@ import {
   reversibilityProblems,
   signedOffOf,
 } from '../command-reversibility.js';
+import { TAP } from '../command-reversibility-builders.js';
 import { COMMAND_SEVERITY } from '../command-safety.js';
 
 const ROOT = resolve(__dirname, '../../../../..');
@@ -237,7 +238,7 @@ describe('the levels of what a command does', () => {
     ['cluster fork', 'destructive', 'X', 'tap'],
     ['cluster join', 'destructive', 'X', 'tap'],
     ['cluster migrate', 'destructive', 'X', 'tap'],
-    ['config clear', 'destructive', 'U', 'click'],
+    ['config clear', 'destructive', 'U', 'tap'],
     ['config ssh set', 'destructive', 'U', 'tap'],
     ['auth logout', 'destructive', 'U', 'click'],
     ['datastore attach', 'destructive', 'X', 'tap'],
@@ -266,6 +267,9 @@ describe('the options that raise a level', () => {
     ['backup verify', 'restore-test', 'caution', 'R', 'click'],
     ['config prune', 'orphan-repos', 'destructive', 'X', 'tap'],
     ['config prune', 'purge-archived', 'destructive', 'X', 'tap'],
+    ['machine repair', 'with-backup', 'caution', 'U', 'tap'],
+    ['machine repair', 'window-override', 'caution', 'U', 'tap'],
+    ['machine restart-services', 'include-docker', 'caution', 'U', 'tap'],
     ['machine status', 'sync-certs', 'caution', 'R', 'click'],
     ['ops up', 'discard-disks', 'destructive', 'X', 'tap'],
     ['ops up', 'discard-snapshots', 'destructive', 'X', 'tap'],
@@ -307,13 +311,14 @@ describe('the options that raise a level', () => {
     expect(unknownOptions({ 'repo trim': rowOf('repo push') })).toEqual(['repo trim --provision']);
   });
 
-  it('follows the drafting rule', () => {
+  it('follows the drafting rule, or asks for the passkey', () => {
     for (const [pathKey, row] of Object.entries(COMMAND_REVERSIBILITY)) {
       for (const level of row.optionLevels ?? []) {
         const { touches } = row;
-        expect(level.permitKind, `${pathKey} --${level.options.join(' --')}`).toEqual(
-          draftedTiers({ class: level.class, touches }, level.severity)
-        );
+        expect(
+          [draftedTiers({ class: level.class, touches }, level.severity), TAP],
+          `${pathKey} --${level.options.join(' --')}`
+        ).toContainEqual(level.permitKind);
       }
     }
   });
@@ -394,7 +399,7 @@ describe('approval tiers of the signed table', () => {
     ['repo push', 'click'],
     ['backup restore', 'tap'],
     ['machine restart-services', 'click'],
-    ['machine converge', 'click'],
+    ['machine converge', 'tap'],
     ['backup toc-key sync', 'tap'],
     ['config prune', 'tap'],
     ['machine provision', 'tap'],

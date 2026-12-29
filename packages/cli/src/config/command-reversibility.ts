@@ -16,14 +16,14 @@
  * grand `repo fork`, `repo checkout` and `repo commit` are free, `repo up`, `repo exec`,
  * `repo migrate`, `backup repair`, `backup reconcile` and `repo create` need an Approve click, and
  * `repo merge`, `repo pull`, `backup restore` and a `repo push` that overwrites an existing grand on
- * the other machine need a security-key tap. Machine-wide `machine restart-services`,
- * `machine converge`, `backup toc-key sync` and `config prune` (none as a preview) need a click,
- * `machine provision` a tap. Every other row follows the drafting rule: the stricter of
+ * the other machine need a security-key tap. Machine-wide `machine converge`, `backup toc-key sync`,
+ * `config prune` (none as a preview) and `machine provision` need a tap, `machine restart-services`
+ * a click, and a tap with `--include-docker`. Every other row follows the drafting rule: the stricter of
  * `COMMAND_SEVERITY` and the MCP `destructive` flag; destructive on a fork is a click, destructive
  * on a grand or irreversible (money, machine removal) a tap; a caution row is a click.
  *
  * A row can carry `optionLevels`: options that make a run cost more than the command's own level says
- * (`repo sync upload --mirror`). {@link dangerOf} answers for one run. {@link reversibilityProblems}
+ * (`repo sync upload --mirror`), or switches that a run has to give to stay at that level (`machine setup --no-converge`). {@link dangerOf} answers for one run. {@link reversibilityProblems}
  * keeps the tables together: the severity, the row and the MCP annotation of a command must agree, and
  * a command that stands apart on purpose is named in {@link KNOWN_APART} with its reason.
  *
@@ -33,6 +33,7 @@
  * commands; the contract generator copies each row into `ContractCommand.reversibility`.
  */
 
+import { heldBy } from '@rediacc/shared/auth';
 import type {
   ApprovalCondition,
   ApprovalTier,
@@ -83,12 +84,6 @@ const TIER_RANK: Record<ApprovalTier, number> = { none: 0, click: 1, tap: 2 };
 /** The level of one run: what an approval surface needs to know about it. */
 export interface Danger extends Pick<OptionLevel, 'class' | 'severity' | 'permitKind'> {}
 
-/** An option counts as set unless its value is plainly absent or off, so a doubtful one raises the level. */
-function isSet(value: unknown): boolean {
-  if (Array.isArray(value)) return value.length > 0;
-  return value !== undefined && value !== null && value !== false && value !== '';
-}
-
 const strictest = <T extends string>(rank: Record<T, number>, a: T, b: T): T =>
   rank[a] >= rank[b] ? a : b;
 
@@ -104,7 +99,7 @@ export function dangerOf(
 ): Danger {
   let danger: Danger = { class: rowOf.class, severity, permitKind: rowOf.permitKind };
   for (const level of rowOf.optionLevels ?? []) {
-    if (!level.options.some((option) => isSet(params[option]))) continue;
+    if (heldBy(level, params).length === 0) continue;
     danger = {
       class: strictest(CLASS_RANK, danger.class, level.class),
       severity: strictest(SEVERITY_RANK, danger.severity, level.severity),

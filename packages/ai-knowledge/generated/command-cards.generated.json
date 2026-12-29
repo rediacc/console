@@ -3887,7 +3887,7 @@
         "at": "2026-12-27",
         "sourceHash": "307804b75324cf14b2a5d9c30da8c71087eee616f8421396a017640af1ed5cc2"
       },
-      "sourcesHash": "c3e2f2c03a21a11ad1d48ab573d02e94e74115070db185956eb4c467d3074d19"
+      "sourcesHash": "c07af82787324a4fc503b6e7ad943e074fa2e715e42475b008633eb5fecbba73"
     },
     "repo opens": {
       "purpose": "Lists the file opens recorded for a repository.",

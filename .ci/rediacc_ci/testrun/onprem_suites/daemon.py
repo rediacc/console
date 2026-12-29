@@ -27,6 +27,8 @@ ALL_INTERFACES = str(ipaddress.IPv4Address(0))
 EXTRA_MACHINE = "scenario-extra"
 # The refusal text of `rdc serve` for a non-loopback host without TLS names the flag that fixes it (`commands.serve.errors.tlsRequired`).
 TLS_REFUSAL_MARK = "--tls-cert"
+# The words of the refusal of a command on a whole server that brings no passkey (`errors.approval.serverNeedsPasskey`).
+PASSKEY_MARK = "needs a passkey"
 
 
 def _names_daemon(body: str) -> bool:
@@ -109,14 +111,23 @@ def config_write_through_daemon(ctx: Context) -> Result:
             added.returncode,
         )
     listed = ctx.rdc("--output", "json", "machine", "list", token=token, proxy=proxy)
-    removed = ctx.rdc("machine", "remove", EXTRA_MACHINE, "--yes", token=token, proxy=proxy)
+    # A command on a whole server needs a passkey, which a request in clear cannot carry; on the host it runs.
+    remove = ("machine", "remove", EXTRA_MACHINE, "--yes")
+    refused = ctx.rdc(*remove, token=token, proxy=proxy)
+    removed = ctx.rdc(*remove)
     if listed.returncode != 0 or EXTRA_MACHINE not in listed.stdout:
         return failed(
             "the written machine is not in the next proxied machine list", listed.returncode
         )
+    if refused.returncode in (0, TIMEOUT_RC) or PASSKEY_MARK not in refused.stderr:
+        return failed(
+            "proxied machine remove was not refused for the passkey: %s"
+            % refused.stderr.strip()[-200:],
+            refused.returncode,
+        )
     if removed.returncode != 0:
         return failed(
-            "proxied machine remove exited %d: %s"
+            "machine remove on the host exited %d: %s"
             % (removed.returncode, removed.stderr.strip()[-200:]),
             removed.returncode,
         )

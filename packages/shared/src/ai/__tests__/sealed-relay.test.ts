@@ -205,7 +205,7 @@ describe('aiSummaryOf', () => {
           digest: await stepDigest({ pathKey: 'machine setup', positionals: { name: 'web1' } }),
           preview: false,
           firstLogin: false,
-          tier: 'click',
+          tier: 'tap',
           target: { name: 'web1' },
           skipped: true,
         },

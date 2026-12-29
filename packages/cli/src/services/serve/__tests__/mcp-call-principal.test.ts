@@ -5,6 +5,7 @@
  * Commander tree is replaced by one command that makes the licence call.
  */
 
+import { getCommand } from '@rediacc/shared/cli-contract';
 import { WK_ACCOUNT_EGRESS_HOST } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -20,6 +21,7 @@ vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
 vi.mock('../../../cli.js', async () => {
   const { retireRepoLicense } = await import('../../account/license-retire.js');
   const { agentMark } = await import('../../account/licensed-machines.js');
+  const { currentRequestContext } = await import('../../core/request-context.js');
   return {
     createCli: () => {
       const program = new Command('rdc');
@@ -27,6 +29,11 @@ vi.mock('../../../cli.js', async () => {
       program.command('retire-probe').action(async () => {
         marks.push(agentMark());
         await retireRepoLicense(GUID);
+      });
+      const server = program.command('machine');
+      server.command('prune <name>').action((name: string) => {
+        const { agent, proof } = currentRequestContext() ?? {};
+        marks.push({ prunes: name, agent, proof });
       });
       return program;
     },
@@ -49,7 +56,12 @@ import { dispatcher } from '../mcp-call-dispatch.js';
 
 const fetchMock = vi.fn();
 
-function run(tokenId: string | undefined) {
+const PROBE = {
+  entry: { pathKey: 'retire-probe', machineOption: null, machinePositional: null },
+  argv: ['retire-probe'],
+};
+
+function run(tokenId: string | undefined, prepared: object = PROBE) {
   const handle = {
     grantId: 'g',
     principal: { userId: 'u', orgId: 'o', userEmail: 'e@x', ...(tokenId ? { tokenId } : {}) },
@@ -62,10 +74,6 @@ function run(tokenId: string | undefined) {
     handle,
     requestId: 'r1',
     windowMs: 5000,
-  };
-  const prepared = {
-    entry: { pathKey: 'retire-probe', machineOption: null, machinePositional: null },
-    argv: ['retire-probe'],
   };
   return dispatcher(
     call as never,
@@ -106,6 +114,15 @@ describe('hosted MCP call in container mode', () => {
     marks.length = 0;
     await run('tok-1');
     expect(marks).toEqual([{ agent: true }]);
+  });
+
+  it('runs a step on a whole server that a person approved on its card, still as an agent', async () => {
+    marks.length = 0;
+    const entry = getCommand('machine prune');
+    const proof = { sealed: true, approved: true };
+    const outcome = await run('tok-1', { entry, argv: ['machine', 'prune', 'm1'], proof });
+    expect(outcome.result.success).toBe(true);
+    expect(marks).toEqual([{ prunes: 'm1', agent: true, proof }]);
   });
 
   it('control: a principal with no token id fails the call named and sends nothing', async () => {

@@ -67,14 +67,16 @@ const CHAIN: Command[] = [
 const LINKS = [0, 1, 2].map((command) => ({ command, field: 'name' }));
 
 /** Send the form and tell which commands ran, and what the page read of the others. */
-async function sent(commands = CHAIN) {
+async function sent(commands = CHAIN, passkey: string | null = 'passkey') {
   const links = commands.length === LINKS.length ? { links: [LINKS] } : {};
   const talk = conversation(
     [calls('f1', ASK_FORM, { ...form(...commands), ...links }), says('Good.')],
     served
   );
   const asked = formOf(await talk.say('add my new server web1 with 10.9.9.9 and root'));
-  const { events } = await talk.send(asked, []);
+  // `machine setup` asks for the passkey: the page takes one for each such command when the form is sent.
+  const confirmed = commands.map(({ pathKey }) => (pathKey === 'machine setup' ? passkey : null));
+  const { events } = await talk.send(asked, [], undefined, confirmed);
   const text = JSON.stringify(events);
   return { paths: ran.step.mock.calls.map(([path]) => path), text };
 }
@@ -88,6 +90,16 @@ describe('a form that makes a machine and works on it', () => {
     const { paths, text } = await sent();
     expect(text).not.toContain('The target changed');
     expect(paths).toEqual(['machine add', 'machine scan-keys', 'machine setup']);
+  });
+
+  it('says that the passkey is missing where a caller brought none for the setup', async () => {
+    ran.step.mockImplementation(async (path, args) => {
+      if (path === 'machine add') await adds(args);
+      return true;
+    });
+    const { paths, text } = await sent(CHAIN, null);
+    expect(paths).not.toContain('machine setup');
+    expect(text).toContain('Approving \\"rdc machine setup\\" needs a fresh re-authentication');
   });
 
   it('stops when something else took the machine away after it was made', async () => {

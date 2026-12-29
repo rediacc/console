@@ -22,6 +22,7 @@ import {
   encodeRunDescriptor,
   newApprovalNonce,
   openResponseStream,
+  RUN_ADMISSION_HEADER,
   RUN_DESCRIPTOR_HEADER,
   type RunDescriptor,
   type RunSlice,
@@ -32,12 +33,13 @@ import {
   type SignedSessionOffer,
   sealRequest,
   signApprovalAttestation,
+  signRunAdmission,
   stepKeyOfSlice,
   toBase64,
   toBase64Url,
 } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../../utils/agent-guard.js')>()),
@@ -49,7 +51,21 @@ const seen = vi.hoisted(() => ({
   dispatched: [] as { pathKey: string; approved: boolean }[],
   /** Answer the dispatch here, so that no command of a case below does its work. */
   answered: false,
+  /** What each run that passed or failed the check of its descriptor counted as. */
+  checked: [] as { approved: boolean; admittedBy?: string }[],
 }));
+vi.mock('../sealed-channel.js', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../sealed-channel.js')>();
+  return {
+    ...real,
+    refuseUnboundSealedRun: async (...args: Parameters<typeof real.refuseUnboundSealedRun>) => {
+      const refusal = await real.refuseUnboundSealedRun(...args);
+      const { approved, admittedBy } = real.proofOf(args[0].req.raw);
+      seen.checked.push({ approved, ...(admittedBy ? { admittedBy } : {}) });
+      return refusal;
+    },
+  };
+});
 vi.mock('../command-dispatch.js', async (importOriginal) => {
   const real = await importOriginal<typeof import('../command-dispatch.js')>();
   return {
@@ -711,5 +727,135 @@ describe('the word of the account server about an approval', () => {
     expect(status).toBe(200);
     expect(resultOf(text)?.result.success).toBe(true);
     expect(seen.dispatched).toEqual([{ pathKey: 'repo list', approved: false }]);
+  });
+});
+
+describe('how the account server let in a run of a whole server', () => {
+  const PRUNE: Run = {
+    pathKey: 'machine prune',
+    params: { yes: true },
+    positionals: { name: 'm1' },
+    requestId: 'r-prune',
+  };
+  beforeEach(() => {
+    seen.answered = true;
+  });
+
+  /** The word for `run`, as the account server signs it. */
+  async function admit(s: Sealed, run: Run, by: 'recipe' | 'window', bearer = ACCOUNT_TOKEN) {
+    const { digest } = await descriptorOf(s, run);
+    const who = { userId: 'user-owner', orgId: 'org-1', sessionId: s.sessionId };
+    const expiresAt = Date.now() + APPROVAL_ATTESTATION_TTL_MS;
+    return {
+      [RUN_ADMISSION_HEADER]: await signRunAdmission({ ...who, digest, by, expiresAt }, bearer),
+    };
+  }
+  const refusedWith = ({ status, text }: { status: number; text: string }, code: string) => {
+    expect(status).toBe(403);
+    expect(JSON.parse(text)).toMatchObject({ code });
+    expect(seen.dispatched).toEqual([]);
+  };
+
+  it.each(['recipe', 'window'] as const)('goes on with the word %s', async (by) => {
+    const s = await bootSealed();
+    const { status } = await sealedRun(s, PRUNE, await admit(s, PRUNE, by));
+    expect(status).toBe(200);
+    // It is no passkey for this run, and a command that asks for one still does.
+    expect(seen.dispatched).toEqual([{ pathKey: PRUNE.pathKey, approved: false }]);
+  });
+
+  it('goes on with a passkey', async () => {
+    const s = await bootSealed();
+    const { approval, attestation } = await approve(s, PRUNE);
+    const word = { [APPROVAL_ATTESTATION_HEADER]: attestation };
+    expect((await sealedRun(s, PRUNE, word, approval)).status).toBe(200);
+    expect(seen.dispatched).toEqual([{ pathKey: PRUNE.pathKey, approved: true }]);
+  });
+
+  it('is refused without a word, and its preview is not', async () => {
+    const s = await bootSealed();
+    refusedWith(await sealedRun(s, PRUNE), 'PASSKEY_REQUIRED');
+    const preview = { ...PRUNE, params: { 'dry-run': true }, requestId: 'r-preview' };
+    expect((await sealedRun(s, preview)).status).toBe(200);
+  });
+
+  it('is refused with a word for another run, and with one that another token signed', async () => {
+    const s = await bootSealed();
+    const other = await admit(s, { ...PRUNE, positionals: { name: 'm2' } }, 'window');
+    refusedWith(await sealedRun(s, PRUNE, other), 'EXEC_RUN_ADMISSION_INVALID');
+    const own = await admit(s, PRUNE, 'window', OWNER_TOKEN);
+    refusedWith(await sealedRun(s, PRUNE, own), 'EXEC_RUN_ADMISSION_INVALID');
+    refusedWith(await sealedRun(s, PRUNE, { ...OWN, ...own }), 'EXEC_APPROVAL_UNBOUND');
+  });
+
+  /** The word is for `PRUNE` and the clear descriptor names it; what is sealed is a prune of another machine. */
+  it.each(['passkey', 'recipe', 'window'] as const)(
+    'is refused when the word %s and the descriptor are for another run than the sealed one',
+    async (by) => {
+      const s = await bootSealed();
+      const sealed = { ...PRUNE, positionals: { name: 'm2' } };
+      const given = by === 'passkey' ? await approve(s, PRUNE) : undefined;
+      const word =
+        by === 'passkey'
+          ? { [APPROVAL_ATTESTATION_HEADER]: given?.attestation ?? '' }
+          : await admit(s, PRUNE, by);
+      const named = {
+        [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(s, PRUNE)),
+      };
+      seen.checked.length = 0;
+      refusedWith(
+        await sealedRun(s, sealed, { ...word, ...named }, given?.approval),
+        'EXEC_RUN_DESCRIPTOR_MISMATCH'
+      );
+      expect(seen.checked).toEqual([{ approved: false }]);
+      // Control: the same word and descriptor with the run that they are for.
+      const { status } = await sealedRun(s, PRUNE, { ...word, ...named }, given?.approval);
+      expect(status).toBe(200);
+      expect(seen.checked[1]).toEqual({ approved: by === 'passkey', admittedBy: by });
+    }
+  );
+
+  it('is refused with both words', async () => {
+    const s = await bootSealed();
+    const { approval, attestation } = await approve(s, PRUNE);
+    const both = {
+      ...(await admit(s, PRUNE, 'window')),
+      [APPROVAL_ATTESTATION_HEADER]: attestation,
+    };
+    refusedWith(await sealedRun(s, PRUNE, both, approval), 'EXEC_RUN_ADMISSION_INVALID');
+  });
+
+  it('is refused when the frame comes a second time', async () => {
+    const s = await bootSealed();
+    const word = await admit(s, PRUNE, 'window');
+    const { frame } = await sealedRun(s, PRUNE, word);
+    const again = await postFrame(s, frame, {
+      [RUN_DESCRIPTOR_HEADER]: encodeRunDescriptor(await descriptorOf(s, PRUNE)),
+      ...word,
+    });
+    expect(again.status).toBe(400);
+    expect(await again.json()).toMatchObject({ code: 'EXEC_CHANNEL_REPLAY' });
+    expect(seen.dispatched).toHaveLength(1);
+  });
+
+  it('is refused in clear, from the account server too', async () => {
+    const s = await bootSealed();
+    const word = await admit(s, PRUNE, 'window');
+    const inClear = async (headers: Record<string, string>) => {
+      const answer = await fetch(`${s.executor.baseUrl}${PROXY_ROUTES.command}`, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${ACCOUNT_TOKEN}`,
+          'content-type': 'application/json',
+          ...headers,
+        },
+        body: commandBody(PRUNE),
+      });
+      return { status: answer.status, text: await answer.text() };
+    };
+    refusedWith(await inClear({ ...OWN, ...word }), 'EXEC_APPROVAL_UNBOUND');
+    // Here a run in clear has no config to run on; approval-watch.test.ts has the one that would.
+    for (const headers of [{}, word]) expect((await inClear(headers)).status).toBe(404);
+    expect(seen.dispatched).toEqual([]);
   });
 });

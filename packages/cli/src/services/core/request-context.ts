@@ -30,6 +30,7 @@
  */
 
 import { AsyncLocalStorage } from 'node:async_hooks';
+import type { RunAdmission } from '@rediacc/shared/config-crypto';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { NextAction } from '../../types/errors.js';
 import type { StepListener } from '../executor/live-steps.js';
@@ -76,6 +77,8 @@ export interface RequestProof {
   sealed: boolean;
   /** A person approved this exact run: a tap bound to its digest, or a step-up on its section of a form. */
   approved: boolean;
+  /** How the account server let the run in: with that passkey, by the touch for its recipe, or in an open window. */
+  admittedBy?: 'passkey' | RunAdmission;
   /** The answers to an app's secret questions by their id, for the one install they were typed for (serve/form-install.ts). */
   secrets?: Readonly<Record<string, string>>;
 }

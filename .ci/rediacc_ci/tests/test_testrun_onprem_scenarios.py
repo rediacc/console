@@ -42,6 +42,7 @@ class FakeRuntime(onprem_stack.Runtime):
         self.killed: list[int] = []
         self.exit_codes: list[int | None] = []
         self.other_token_refused = False
+        self.proxied_remove = "That needs a passkey for exactly this command."
         self.lsof = "node 1 u 3u IPv4 TCP 127.0.0.1:8480 (LISTEN)"
 
     def run(self, argv, env=None, cwd=None, timeout=600) -> subprocess.CompletedProcess:
@@ -52,6 +53,8 @@ class FakeRuntime(onprem_stack.Runtime):
         if self.other_token_refused and env and env.get("REDIACC_TOKEN") == OTHER:
             return done(argv, 1, "", "forbidden")
         joined = " ".join(argv)
+        if "--proxy" in argv and "machine remove" in joined and self.proxied_remove:
+            return done(argv, 1, "", self.proxied_remove)
         for key, rc in self.rdc_rc.items():
             if key in joined:
                 return done(argv, rc, self.stdout.get(key, ""), "failure text" if rc else "")
@@ -354,6 +357,19 @@ def test_daemon_suite_passes_on_a_healthy_daemon(
     (stack_env.parent / "probe.log").write_text("Error: pass --tls-cert and --tls-key\n")
     assert _main(rt, stack_env, lines, "--suite", "daemon") == 0, lines
     assert len(lines) == 7
+
+
+@pytest.mark.parametrize("answer", ["", "connection refused"])
+def test_a_machine_remove_the_daemon_does_not_refuse_for_the_passkey_fails(
+    rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict], answer: str
+) -> None:
+    rt.stdout["machine list"] = '[{"name":"scenario-extra"}]'
+    rt.proxied_remove = answer
+    _main(rt, stack_env, lines, "--suite", "daemon")
+    assert _verdict(lines, "config_write_through_daemon")["ok"] is False
+    # The machine goes from the config all the same.
+    removes = [argv for argv, _ in rt.calls if "remove" in argv and "--proxy" not in argv]
+    assert len(removes) == 1
 
 
 def test_the_daemon_suite_names_the_machine_of_every_repo_list(

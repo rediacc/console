@@ -5,6 +5,8 @@
  */
 
 import { ExecChannelError, ExecutorIdentityError } from '@rediacc/shared/config-crypto';
+import { ERROR_CODES, PASSKEY_REQUIRED_CODE } from '../../types/errors.js';
+import { CliExitError } from '../../utils/cli-exit-error.js';
 import { InvalidJobIdError } from '../executor/job-client.js';
 import { AuthError } from './auth.js';
 import { CommandRejected } from './command-dispatch.js';
@@ -16,6 +18,12 @@ import {
   SliceRequiredError,
 } from './sessions.js';
 import { SliceMissingLeafError } from './sliced-config.js';
+
+/** The codes of `withoutPasskey`: with the passkey the run would go on, or it is no run that one opens. */
+const MISSES_PASSKEY: ReadonlySet<string> = new Set([
+  PASSKEY_REQUIRED_CODE,
+  ERROR_CODES.PERMISSION_DENIED,
+]);
 
 /** A refusal's reason followed by the step past it, when the decision names one (D21). */
 function decisionMessage(error: PolicyDenied): string {
@@ -46,24 +54,32 @@ function identityRefusal(
     return { status: 400, message: error.message, code: error.code };
   }
   if (error instanceof ExecChannelError) return channelRefusal(error);
+  // A run that lacks the passkey (utils/approved-run.ts).
+  if (error instanceof CliExitError && MISSES_PASSKEY.has(error.code)) {
+    return { status: 403, message: error.message, code: error.code };
+  }
   return undefined;
 }
 
+/** The refusals of a sealed request that opened and does not hold what was said about it. */
+const UNBOUND: ReadonlySet<ExecChannelError['code']> = new Set([
+  'EXEC_RUN_DESCRIPTOR_MISMATCH',
+  'EXEC_APPROVAL_UNBOUND',
+  'EXEC_APPROVAL_ATTESTATION_INVALID',
+  'EXEC_RUN_ADMISSION_INVALID',
+  'EXEC_CHANNEL_ROUTE_MISMATCH',
+]);
+
 /**
- * A sealed-channel refusal: a run whose descriptor or approval does not bind to the sealed request
- * is forbidden (403); a frame that does not open or is out of order is a bad request (400).
+ * A sealed-channel refusal: a run whose descriptor, approval or admission does not bind to the sealed request is forbidden
+ * (403); a frame that does not open or is out of order is a bad request (400).
  */
-function channelRefusal(error: ExecChannelError): {
+export function channelRefusal({ code, message }: ExecChannelError): {
   status: 400 | 403;
   message: string;
   code: string;
 } {
-  const forbidden =
-    error.code === 'EXEC_RUN_DESCRIPTOR_MISMATCH' ||
-    error.code === 'EXEC_APPROVAL_UNBOUND' ||
-    error.code === 'EXEC_APPROVAL_ATTESTATION_INVALID' ||
-    error.code === 'EXEC_CHANNEL_ROUTE_MISMATCH';
-  return { status: forbidden ? 403 : 400, message: error.message, code: error.code };
+  return { status: UNBOUND.has(code) ? 403 : 400, message, code };
 }
 
 /** Turn any thrown value into an HTTP status plus a message worth reading. */

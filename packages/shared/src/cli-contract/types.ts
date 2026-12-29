@@ -203,6 +203,8 @@ export interface ContractReversibility {
 export interface ContractOptionLevel {
   /** Long option names without dashes. */
   options: readonly string[];
+  /** Turns the level around: it holds for every run that leaves out one of these switches (`machine setup` without `--no-converge`). */
+  unless?: true;
   class: ReversibilityClass;
   severity: CommandSeverity;
   permitKind: PermitKind;
