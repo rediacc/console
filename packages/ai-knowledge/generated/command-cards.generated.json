@@ -158,11 +158,11 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-25",
-        "sourceHash": "e26e8e66bebe7a485b0af46e2a77ad4f3ffd0eaf98f2800877c959b4011a636c"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "b34f2ed1c2bff2bace16b91dcc795f5679134d877f7f6ddb90c4af007e74a9c3"
       },
-      "sourcesHash": "f1f1877fb7a4249ef523a7c329d69612bf6b5d9e69c14608cb5c09d56465783e"
+      "sourcesHash": "f2f384393d146f26bee39bc4b5c7b2d98500c5d7931d950cfd794d0693007ddb"
     },
     "backup immutability show": {
       "purpose": "Shows the delayed deletion window currently in force for stored backups.",
@@ -298,11 +298,11 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "b9f4540fcbeb2c95fb5f0a1e34fa90e28f3c8c194e09fd144458be797ece63af"
+        "by": "re-review-1227",
+        "at": "2026-12-27",
+        "sourceHash": "358d6f81bcc40b38d7dc53f54a20fb54f33fcc444b8e31324226461bf65c12c4"
       },
-      "sourcesHash": "3bd0cc7083f780de79f4602491e6b2c2e610dd3349be2826a23539d960ede2bd"
+      "sourcesHash": "977f7a8bb97f2a169546957a3eb38bfa9b940e744f38742d18bc8bcd11488630"
     },
     "backup restore": {
       "purpose": "Turns a backup into a live repository, also renamed or on another machine; --at picks a point in time. --path restores only one file or folder from that time. --lineage fork restores a copy whose mailers and workers are held back. A bare name means the app and is refused when only its fork is left; name a fork as name:tag. Refused when it would put an app and its forks in two places.",
@@ -2659,9 +2659,9 @@
       "review": {
         "by": "re-review-1229",
         "at": "2026-12-29",
-        "sourceHash": "85c3c315fb2a3c2fa98c086ba2e31f1e02bac6ae5e6257cfe8e39bd83b0e7054"
+        "sourceHash": "6d0977eb745f1d8a078b25b3102668fab776f61d443cadf7557dcf223ee3a25a"
       },
-      "sourcesHash": "a119865b51ac2766eb89e64933ead89a50ff61e738cf18a67c80287223cee1aa"
+      "sourcesHash": "156a6b1ccff6718d87b7b09c36c9863805ec2e0aada1586a589ccda110dac20e"
     },
     "machine restart-services": {
       "purpose": "Restarts the Rediacc services that still run a replaced version, one at a time. --include-docker also restarts each repository's Docker environment and its containers. Exits with 1 when a service fails or an app that should run does not.",
@@ -3015,9 +3015,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "1bbb6353bc7ab2f13da1919b98713e9acbe1873c8737b64ee29810c3c89159dc"
+        "sourceHash": "d484d07eeb0f25197bf0c865960db47c182f5f65124280e7747112a9836091ca"
       },
-      "sourcesHash": "113dc7186fe4fe2ef0a404e75f3a574bbaaa1b6040751dad4df59aa98e7dc487"
+      "sourcesHash": "701a37415adf85a8d1a22ccb4258cec70272730db83d331a06233a6d0d503903"
     },
     "repo admin ownership": {
       "purpose": "Changes the ownership UID of a repository directory.",
@@ -3669,9 +3669,9 @@
       "review": {
         "by": "re-review-1227",
         "at": "2026-12-27",
-        "sourceHash": "1bbb6353bc7ab2f13da1919b98713e9acbe1873c8737b64ee29810c3c89159dc"
+        "sourceHash": "d484d07eeb0f25197bf0c865960db47c182f5f65124280e7747112a9836091ca"
       },
-      "sourcesHash": "79f1be52e129a3e38dd08e85f1dfd05803e4c1637e80a9695bb4866c02f4e0b1"
+      "sourcesHash": "2db7d577bfee479579d2578f4c86f3fa6a2ec48475b79023ad9656478cae8e17"
     },
     "repo gpu grant": {
       "purpose": "Grants a CDI device to a repository.",
@@ -4223,9 +4223,9 @@
       "review": {
         "by": "re-review-1229",
         "at": "2026-12-29",
-        "sourceHash": "32e17cd4c06a51e431980aaa5b06ab646b8f8cb929fea9e88446305be81737c2"
+        "sourceHash": "0b48347aaf1a9101bf60bc8e83f7f6837ceea50151b6e0462bf1575d1a8e3722"
       },
-      "sourcesHash": "c0b2db7d05bf41c69625cbd10a306b5f1e659adedc5138c3cbfcc71f744c8905"
+      "sourcesHash": "1203ccbd503598899b332e7049e421fabb6b4934eb30465eaf33b72602d995d6"
     },
     "repo replicate refresh": {
       "purpose": "Rolls the replicas onto a fresh snapshot.",
