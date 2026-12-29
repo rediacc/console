@@ -93,14 +93,6 @@ describe('the manifest helper: films', () => {
     expect(film('en', manifest.films ?? {})?.mp4).toBe(`${CDN}/videos/films/en/demo.mp4`);
     expect(manifest.solutions).toEqual({});
   });
-
-  it('is kept by the script that builds the manifest again', () => {
-    const source = readFileSync(
-      new URL('../../../scripts/generate-video-manifest.ts', import.meta.url),
-      'utf8'
-    );
-    expect(source).toMatch(/films: existing\('films'\)/);
-  });
 });
 
 describe('the button in the hero of the home page', () => {

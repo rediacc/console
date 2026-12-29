@@ -60,4 +60,27 @@ describe('bindPreferences: subtitles', () => {
     change();
     expect(setItem).toHaveBeenCalledWith('tvp-prefs', '{"captions":false}');
   });
+
+  it('are saved after native fullscreen, whose own changes are undone on leaving (bindNativeFullscreen)', () => {
+    store({ captions: true });
+    let fullscreen = false;
+    const { track, video, change } = videoWith('showing', true);
+    bindPreferences(video, () => fullscreen);
+
+    fullscreen = true;
+    track.mode = 'disabled';
+    change();
+    // Leaving puts the mode from before back, and the event arrives afterwards.
+    track.mode = 'showing';
+    fullscreen = false;
+    change();
+    expect(setItem).not.toHaveBeenCalled();
+
+    track.mode = 'disabled';
+    change();
+    expect(setItem).toHaveBeenLastCalledWith('tvp-prefs', '{"captions":false}');
+    track.mode = 'showing';
+    change();
+    expect(setItem).toHaveBeenLastCalledWith('tvp-prefs', '{"captions":true}');
+  });
 });
