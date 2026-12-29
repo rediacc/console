@@ -58,7 +58,7 @@ describe('renderMigrateResult', () => {
   it('prints both transfers and the downtime with real numbers', () => {
     renderMigrateResult(RESULT_LINE);
     const lines = printed();
-    expect(lines[0]).toBe('  Transferred 1.0 GB in 41.0s, and the app kept running');
+    expect(lines[0]).toBe('  Transferred 1.0 GB in 41s, and the app kept running');
     expect(lines[1]).toBe('  Cutover (DOWNTIME): 50.0 MB in 6.2s');
     expect(lines[2]).toBe(
       '  Stop and last copy: 9.5s, and the app is away until it has started on the new machine'
@@ -71,7 +71,7 @@ describe('renderMigrateResult', () => {
     renderMigrateResult(
       JSON.stringify({ migrate_result: { phases, downtimeMs: 0, firstCopyOnly: true } })
     );
-    expect(printed()).toEqual(['  Transferred 1.0 KB in 5ms, and the app kept running']);
+    expect(printed()).toEqual(['  Transferred 1.0 KB in 5 ms, and the app kept running']);
   });
 
   it('omits a transfer whose bytes renet could not measure, and prints nothing without a result', () => {
@@ -107,7 +107,7 @@ describe('the time an app was away', () => {
     });
     sayAway(away);
     expect(printed()).toEqual([
-      '  "shop" was away for 29.5s: stopping 3.3s, last copy 6.2s, start 20.0s',
+      '  "shop" was away for 30s: stopping 3.3s, last copy 6.2s, start 20s',
     ]);
   });
 
@@ -115,7 +115,7 @@ describe('the time an app was away', () => {
     const away = awayOf('shop', result, at(31_000, 51_000));
     expect(away).toMatchObject({ awayMs: 59_500, waitedMs: 30_000, startMs: 20_000 });
     sayAway(away);
-    expect(printed()[0]).toContain('waiting for the start 30.0s, start 20.0s');
+    expect(printed()[0]).toContain('waiting for the start 30s, start 20s');
   });
 
   it('is never below zero by a clock that runs ahead, and is not said without a measured stop', () => {
@@ -181,7 +181,7 @@ describe('malformed phase entries', () => {
 
   it('prints a genuine zero-byte cutover (renet reports 0 when nothing was left to send, -1 when unmeasured)', () => {
     renderMigrateResult(wrap([{ name: 'cutover', transferredBytes: 0, transferMs: 300 }]));
-    expect(printed()[0]).toBe('  Cutover (DOWNTIME): 0 B in 300ms');
+    expect(printed()[0]).toBe('  Cutover (DOWNTIME): 0 B in 300 ms');
   });
 });
 
