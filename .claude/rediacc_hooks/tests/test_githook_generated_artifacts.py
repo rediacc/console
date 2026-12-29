@@ -628,7 +628,10 @@ def enrolled_allowed(w, entry: dict, tag: str) -> tuple[bool, str]:
 
 
 def _without_npm(repo: pathlib.Path, argv: list[str]) -> list[str]:
-    """`npm run <key> [-- args]` as the command npm would exec, when the script is one file in the tree: the npm start-up (about 0.6 s of CPU) is no part of what the case proves, and any other generator runs unchanged."""
+    """`npm run <key> [-- args]` as the command npm would exec, when the script is one file in the tree, and `npx <tool>` as the installed tool: the npm start-up (about 0.6 s of CPU) is no part of what the case proves, and any other generator runs unchanged."""
+    tool = repo / "node_modules" / ".bin" / argv[1] if len(argv) > 1 else None
+    if argv[0] == "npx" and tool is not None and tool.is_file():
+        return [str(tool), *argv[2:]]
     if argv[:2] != ["npm", "run"] or len(argv) < 3:
         return argv
     script = json.loads((repo / "package.json").read_text(encoding="utf-8"))["scripts"].get(argv[2])

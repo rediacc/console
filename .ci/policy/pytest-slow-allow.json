@@ -55,10 +55,6 @@
       "reason": "baseline 2026-11-17: 118.4 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".ci.rediacc_ci.tests.gates.test_gate_gh_retry_reads::test_a_claude_one_shot_read_reds_and_routing_it_greens",
-      "reason": "baseline 2026-11-17: 40.4 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
       "test": ".ci.rediacc_ci.tests.gates.test_gate_gh_retry_reads::test_baseline_is_shrink_only",
       "reason": "baseline 2026-11-17: 78.0 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -187,10 +183,6 @@
       "reason": "baseline 2026-11-17: 18.9 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".ci.rediacc_ci.tests.test_private_license_e2e::test_a_control_that_fails_for_the_wrong_reason_fails_the_run",
-      "reason": "baseline 2026-11-17: 31.4 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
       "test": ".ci.rediacc_ci.tests.test_private_license_e2e::test_jq_is_not_required",
       "reason": "baseline 2026-11-17: 80.3 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -209,10 +201,6 @@
     {
       "test": ".ci.rediacc_ci.tests.test_private_license_e2e::test_port_matches_the_twins_recorded_output[happy-path-both-controls-fail]",
       "reason": "baseline 2026-11-17: 44.0 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
-      "test": ".ci.rediacc_ci.tests.test_private_license_e2e::test_port_matches_the_twins_recorded_output[keyless-control-fails-at-the-wrong-scenario]",
-      "reason": "baseline 2026-11-17: 30.8 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
       "test": ".ci.rediacc_ci.tests.test_private_license_e2e::test_port_matches_the_twins_recorded_output[only-one-half-of-the-supplied-key-is-ignored]",
@@ -349,6 +337,10 @@
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_gen_docs::test_case_against_the_real_hook[case_stale_inputs]",
       "reason": "baseline 2026-11-17: 48.1 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
+    },
+    {
+      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-animation-specs]",
+      "reason": "measured 2026-12-29: 10.2 s of CPU (8.7 s wall) on a quiet GitHub runner, job 162560127919; the specs lie in the folder of the CLI contract, so the one commit makes the hook run two real checkers, the specs' own and the contract's, and that both admit it is what the case proves; the start-up of npx, 0.5 s, was taken out the same day; drop the entry once the test runs under 10 s"
     },
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-cli-contract]",

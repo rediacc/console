@@ -221,6 +221,15 @@ def _referenced(text: str, repo: pathlib.Path | None = None) -> list[tuple[str, 
     return _referenced_uncached(text, repo)
 
 
+@functools.cache
+def _repo_text(path: pathlib.Path) -> tuple[str, str] | None:
+    """`(repo-relative label, text)` of a file of this repository, None when it cannot be read. Read once per process: every job walks the same scripts and sweeps the same tests, which came to 72,000 reads of about 4,000 files."""
+    try:
+        return str(path.relative_to(REPO)), path.read_text(errors="replace")
+    except OSError:
+        return None
+
+
 def _foreign_private(rel: str) -> bool:
     """A path under private/ that is in no submodule: another repository that one computer keeps there (private/growth), which no job has."""
     return rel.startswith("private/") and not rel.startswith(_submodule_prefixes())
@@ -365,13 +374,13 @@ def reachable_text(commands: list[str], scripts: dict[str, str]) -> list[tuple[s
             if path in seen_files:
                 continue
             seen_files.add(path)
-            try:
-                body = path.read_text(errors="replace")
-            except OSError:
+            read = _repo_text(path)
+            if read is None:
                 continue
+            label, body = read
             # WALKED, NOT SCANNED. A shell library names paths as constants and is sourced almost everywhere: .ci/config/constants.sh defines a private/renet Dockerfile path and is reachable from ten jobs that never open it. Treating a definition as a read produced ten false positives at once, and a gate that cries wolf gets ignored the one time it is right. Bodies are still WALKED
             # for further commands, which is how `npm run test:unit` reaches `vitest`, and that hop is what catches the real defect.
-            out.append((str(path.relative_to(REPO)), body, False))
+            out.append((label, body, False))
             queue.append((body, depth + 1, False))
 
         # THE HOP THAT MATTERS. A test runner reaches files no step names. Only a command the job RUNS triggers the sweep. Letting a walked script body trigger it made every job that transitively mentions vitest sweep all 227 test files, which flagged eight jobs that never run a test.
@@ -388,13 +397,10 @@ def reachable_text(commands: list[str], scripts: dict[str, str]) -> list[tuple[s
                 scopes: list[str | None] = list(workspaces) or [None]
                 sweep = [path for ws in scopes for path in package_test_files(ws)]
             for path in sweep:
-                try:
+                read = _repo_text(path)
+                if read is not None:
                     # SCANNED: a test runner really does execute these.
-                    out.append(
-                        (str(path.relative_to(REPO)), path.read_text(errors="replace"), True)
-                    )
-                except OSError:
-                    continue
+                    out.append((*read, True))
 
     return out
 
