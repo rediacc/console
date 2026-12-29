@@ -363,13 +363,26 @@ function ranCommandCall(call: AiReplyCall): boolean {
   return RAN_OUTCOMES.has(call.outcome) && pathKeyOfTool(call.toolName) !== undefined;
 }
 
-/** Whether the history already holds a command result: an earlier reply that ran a command. */
-export function historyRanCommands(body: { messages: readonly ChatRequestMessage[] }): boolean {
-  return body.messages.some(
-    (m) =>
-      m.role === 'assistant' &&
-      (ranCommandsOf(m.runs).length > 0 ||
-        (m.steps ?? []).some((step) => (step.calls ?? []).some(ranCommandCall)))
+/** Whether a reply ran a command. */
+const replyRanCommands = ({ runs, steps }: ChatRequestMessage): boolean =>
+  ranCommandsOf(runs).length > 0 ||
+  (steps ?? []).some((step) => (step.calls ?? []).some(ranCommandCall));
+
+/**
+ * Whether the history already holds a command result that the model has read: of an earlier reply, or of a command that the
+ * person ran by hand. Such a run brings its output with the message that sends it first, so one of the newest message
+ * without any has told nothing.
+ */
+export function historyRanCommands({
+  messages,
+}: {
+  messages: readonly ChatRequestMessage[];
+}): boolean {
+  const newest = messages.at(-1);
+  return messages.some((m) =>
+    m.role === 'assistant'
+      ? replyRanCommands(m)
+      : (m.userRuns ?? []).some(({ ok, output }) => (m === newest ? !!output : ok))
   );
 }
 

@@ -91,6 +91,29 @@ async function turn(
   return { mock, events, fold };
 }
 
+describe('a command that the person ran by hand', () => {
+  const RUN = { commandLine: 'rdc machine list', ok: true, exitCode: 0 };
+  const asked = (userRuns: object[]) => ({ role: 'user', content: 'How many?', userRuns });
+  const says = async (...messages: object[]) => {
+    const history = messages as unknown as ChatRequestMessage[];
+    const { events } = await turn(history, [textStep('There are 4 machines.')]);
+    return JSON.stringify(events).includes('unverified-facts');
+  };
+
+  it('is what an answer about its result rests on, now and in the messages after it', async () => {
+    const shown = { ...RUN, output: 'linode1\nhostinger\nhome1\nhome2' };
+    expect(await says(asked([shown]))).toBe(false);
+    const later = { role: 'user', content: 'And again?' };
+    const reply = { role: 'assistant', content: 'There are 4.' };
+    expect(await says(asked([RUN]), reply, later)).toBe(false);
+  });
+
+  it('control: proves nothing while its output is not there, or where nothing ran', async () => {
+    expect(await says(asked([RUN]))).toBe(true);
+    expect(await says({ role: 'user', content: 'How many?' })).toBe(true);
+  });
+});
+
 describe('replyFold', () => {
   it('keeps the commands a reply ran with their outcome, and the failure its stream reported', () => {
     const fold = replyFold('conv-1');
