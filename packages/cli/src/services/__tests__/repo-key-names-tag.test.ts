@@ -128,7 +128,7 @@ describe('a write takes no entry over whose data it does not know', () => {
       return { ...cfg, resources: { ...cfg.resources, repositories } } as RdcConfig;
     });
     await expect(configService.addRepository('blog:latest', other)).rejects.toThrow(
-      `"blog:latest" is the entry of repository ${guid(5)}`
+      'another command, or another computer, has changed "blog:latest" while this one ran'
     );
     // The refused entry is not kept in memory either, so the next write of this process is not refused for it.
     await configService.removeRepository('shop:fork1');
