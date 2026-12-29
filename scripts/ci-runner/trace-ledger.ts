@@ -2501,13 +2501,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 1.1,
   },
   'check:ci-proxy-linux-packages': {
-    tracedAt: '2026-11-29T17:59Z',
-    tree: '02f31e7e2c66c47e32c57fbe95c198f426ebb40a',
+    tracedAt: '2026-12-29T20:54Z',
+    tree: 'bcc784d3c361e29b6efb018171e8ed97ba243622',
     verdict: 'paths',
-    reads: 25,
+    reads: 26,
     listed: 8,
-    coveragePct: 0.2,
-    seconds: 1.9,
+    coveragePct: 0.1,
+    seconds: 0.9,
   },
   'check:ci-proxy-ops-host-check': {
     tracedAt: '2026-11-29T18:17Z',

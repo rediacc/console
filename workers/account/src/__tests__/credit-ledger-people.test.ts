@@ -66,13 +66,13 @@ beforeEach(() => {
 describe('a deleted person', () => {
   it('is in no charge that is written later, and the one beside them is', async () => {
     const { object, written, d1, call } = ledger();
-    await call('open', 'ada');
-    await call('waiting', 'ada');
+    await call('open', 'mona');
+    await call('waiting', 'mona');
     await call('other', 'cleo');
     d1.write = down;
     await object.commit('org1', 'waiting', USAGE);
     await object.commit('org1', 'other', USAGE);
-    await object.forgetPerson('ada');
+    await object.forgetPerson('mona');
     d1.write = () => Promise.resolve();
     await object.commit('org1', 'open', USAGE);
     const names = written.map((row) => [row[5], row[USER], row[CONVERSATION]]);
@@ -87,7 +87,7 @@ describe('a deleted person', () => {
 
   it('is in none that was on its way: the answer waits for it, and a failed one is kept without the name', async () => {
     const { object, written, d1, call, all } = ledger();
-    await call('slow', 'ada');
+    await call('slow', 'mona');
     const sent = later();
     const answer = later();
     d1.write = () => {
@@ -97,14 +97,14 @@ describe('a deleted person', () => {
     const commit = object.commit('org1', 'slow', USAGE);
     await sent.promise;
     let told = false;
-    const forgotten = object.forgetPerson('ada').then(() => {
+    const forgotten = object.forgetPerson('mona').then(() => {
       told = true;
     });
     await new Promise((resolve) => setImmediate(resolve));
     expect(told).toBe(false);
     answer.reject(new Error('D1 is down'));
     await Promise.all([forgotten, commit]);
-    expect(JSON.stringify(all('history_outbox'))).not.toContain('ada');
+    expect(JSON.stringify(all('history_outbox'))).not.toContain('mona');
     d1.write = () => Promise.resolve();
     await object.alarm();
     expect(written.map((row) => row[USER])).toEqual([null]);
@@ -112,9 +112,9 @@ describe('a deleted person', () => {
 
   it('changes no number: neither the balance nor what an open call holds', async () => {
     const { object, call, all } = ledger();
-    await call('open', 'ada');
+    await call('open', 'mona');
     const before = [object.balance(), all('conversations'), all('lots')];
-    await object.forgetPerson('ada');
+    await object.forgetPerson('mona');
     expect([object.balance(), all('conversations'), all('lots')]).toEqual(before);
     expect(await object.commit('org1', 'open', USAGE)).toMatchObject({ ok: true });
   });
@@ -129,8 +129,8 @@ describe('a deleted org', () => {
       expiresAt: '2028-01-01T00:00:00.000Z',
       paymentReference: 'p',
     });
-    await call('open', 'ada');
-    await call('done', 'ada');
+    await call('open', 'mona');
+    await call('done', 'mona');
     const done = await object.commit('org1', 'done', USAGE);
     const used = done.ok ? done.charged : 0;
     expect(used).toBeGreaterThan(0);
@@ -150,7 +150,7 @@ describe('a deleted org', () => {
 
   it('writes nothing of a charge whose write failed while it was erased', async () => {
     const { object, all, call, d1 } = ledger();
-    await call('slow', 'ada');
+    await call('slow', 'mona');
     const answer = later();
     d1.write = () => answer.promise;
     const commit = object.commit('org1', 'slow', USAGE);
@@ -166,7 +166,7 @@ describe('a deleted org', () => {
     const lot = { expiresAt: '2028-01-01T00:00:00.000Z', paymentReference: 'p' };
     object.grant({ ...lot, id: 'back', credits: 50 });
     object.grant({ ...lot, id: 'over', credits: 70 });
-    await call('waiting', 'ada');
+    await call('waiting', 'mona');
     d1.write = down;
     const done = await object.commit('org1', 'waiting', USAGE);
     expect(object.refundLot('back')).toBe(50);
