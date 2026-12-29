@@ -163,6 +163,22 @@ describe('repo exec', () => {
     expect(execute).not.toHaveBeenCalled();
   });
 
+  it.each([
+    'docker logs app',
+    'docker logs app | tail -5',
+    'sudo docker logs app',
+    'cd /tmp && docker logs app',
+    'sh -c "docker logs app"',
+  ])('refuses the line "%s" as one word as well as behind sh -c', async (line) => {
+    setAgent(true);
+    for (const words of [[line], ['sh', '-c', line]]) {
+      handleError.mockClear();
+      await repo(['exec', 'shop:t1', '--', ...words]);
+      expect((caught() as Error).message).toContain('rdc repo logs <ref> --container app');
+    }
+    expect(execute).not.toHaveBeenCalled();
+  });
+
   it('judges file reads in the container context: the container reads its own files', async () => {
     setAgent(true);
     await repo(['exec', 'shop:t1', '-c', 'web', '--', 'cat', 'docker-compose.yml']);

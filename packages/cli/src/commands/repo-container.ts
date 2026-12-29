@@ -58,6 +58,15 @@ function parseContainerNames(stdout: string | undefined): string[] {
   return names.filter(Boolean);
 }
 
+/**
+ * What the shell of the container gets (renet hands it to `/bin/sh -c` as it is). One word is the line for that shell, as
+ * the person or the AI wrote it and as an approval shows it. Several words are the words of one command, and each is
+ * quoted, so the shell splits none of them.
+ */
+function lineForShell(cmd: readonly string[]): string {
+  return cmd.length === 1 ? cmd[0] : cmd.map(shellQuote).join(' ');
+}
+
 function editDistance(a: string, b: string): number {
   let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
   for (let i = 1; i <= a.length; i++) {
@@ -256,7 +265,7 @@ export function registerRepoContainerCommands(repo: Command): void {
         try {
           const { repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
           // The command runs inside the container (renet hands it to `/bin/sh -c` there), so it is judged in the container context.
-          const command = cmd.map(shellQuote).join(' ');
+          const command = lineForShell(cmd);
           assertNotDedicatedWrapper(command, 'container');
 
           const call: ExecuteOptions = {
@@ -266,7 +275,6 @@ export function registerRepoContainerCommands(repo: Command): void {
             datastore: await recordedDatastoreMount(repoKey),
             params: {
               repository: repoKey,
-              // Quote EACH argv element, then join. renet hands this string to `/bin/sh -c` as one argv element (pkg/functions/commands/ container.go), so a bare join let the container's shell re-split it: `-- sh -c "echo A B"` arrived as `sh -c echo A B`, silently running something the operator never typed.
               command,
               ...(options.user && { user: options.user }),
               ...(options.interactive && { tty: true }),
