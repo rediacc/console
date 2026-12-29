@@ -50,6 +50,18 @@ const final = {
 };
 
 describe('IncidentReportSchema', () => {
+  it.each([
+    [5000, true],
+    [5001, false],
+  ])('takes an action and a root cause of %i characters: %s', (length, taken) => {
+    const own = { basis: 'customer' as const, value: 'x'.repeat(length) };
+    const mitigation = [{ at: '2026-11-20T10:00:00.000Z', action: own }];
+    expect(IncidentReportSchema.safeParse({ ...final, mitigation }).success).toBe(taken);
+    expect(IncidentReportSchema.safeParse({ ...final, rootCause: { text: own } }).success).toBe(
+      taken
+    );
+  });
+
   it('accepts each stage with exactly its sections', () => {
     expect(IncidentReportSchema.safeParse(early).success).toBe(true);
     expect(IncidentReportSchema.safeParse(notification).success).toBe(true);

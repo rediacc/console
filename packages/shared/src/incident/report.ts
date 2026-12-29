@@ -106,7 +106,8 @@ const notification = {
 const final = {
   ...notification,
   rootCause: textSection,
-  mitigation: z.array(z.strictObject({ at: instant, action: fact(text(500)) })).max(200),
+  // As long as the other texts that a customer writes: what they enter about their actions stands here whole.
+  mitigation: z.array(z.strictObject({ at: instant, action: fact(text(5000)) })).max(200),
 };
 
 export const IncidentReportSchema = z.discriminatedUnion('stage', [
