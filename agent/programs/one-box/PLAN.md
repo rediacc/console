@@ -7,10 +7,44 @@ Ordered by the operator on 2026-12-28. This file is the whole plan: it carries n
 - A single text box on the screen. `rdc` and a space at the start turns it into a command line with suggestions and help; everything else goes to the assistant.
 - The assistant may read commands typed by hand, as today, with a visible sign on every card and a setting to turn it off.
 - A known command without `rdc` is only offered, never run.
-- Commands without an open conversation land in a standing thread, "My commands", which the assistant never reads. <!-- style-ok -->
+- Commands without an open conversation land in a standing thread, "My commands", which the assistant never reads. (2026-12-29: it is a filter of the list of runs.) <!-- style-ok -->
 - Recipes from Rediacc let early users discover the strong parts. On an empty system the page asks "There is no server here yet. Add one now?", and a plain yes goes forward. A recipe chosen on an empty system guides through what is missing.
 - One checked list before several changes. A warning is a triangle with a number and a popup. Order inside a card: drawing and steps, whole time, result.
 - Free use stays cheap, paid use comes first: a command typed by hand never costs a model call.
+
+## Where it stands
+
+State of 2026-12-29. "Done" means on the branch with its tests; the test system of the operator gets this round after the box is in.
+
+**Track A: the text box**
+
+- ✅ Step 1, the checked list: the assistant shows several changes as one list. With it 54 of 65 measured requests were right, without it 45.
+- 🔶 Step 2, commands in the box of the chat: built and shown to the operator, who approved it ("Great!"); it lands next. The Terminal panel and its own line go with it.
+- ✅ Step 3, the sign "The assistant can read this", the setting per person and the default of an organization.
+- 🔶 Step 3, "My commands": a filter of the list of runs and no second kind of conversation; it comes with the box. <!-- style-ok -->
+- 🔶 Step 4, phone, screen reader and the states without an assistant: built with the box, its four browser tests still have to run.
+
+**Track B: one card, one question, one drawer**
+
+- ✅ Step 1, runs live above the panels, and a closed panel loses nothing.
+- ✅ Step 2, one card in the chat, on the form page, on the page of a run and on the pages of servers and apps.
+- ✅ Step 3, one question in place of the two dialogs. Who has to confirm what is unchanged.
+- 🔶 Step 4, the drawer: the Terminal panel goes with the box.
+- ⬜ Step 4, the menu: "Commands" in place of "Console", as one page with the recipes, then the tiles, then all commands.
+
+**Track C: goals and recipes**
+
+- ✅ Step 1, the reading of a system and the steps from it, tested on made-up systems.
+- ✅ Step 2, the question, the dots, "Not now" kept with the account, "Continue setting up".
+- 🔶 Step 3, the first set: written, and each one still needs its real run on an empty and on a full test system before it is offered.
+- ✅ Step 4, the places on the pages and in the empty chat; behind `/` they come with the box. "Save as our recipe" is not in the first version.
+- ✅ Step 5, "Get started" shows the same goals.
+
+**Added by the operator on 2026-12-29**
+
+- ⬜ No button for the Terminal in the corner of the chat. While something runs, has failed unseen or waits for the person, one small sign stands beside Send; a press on it or `/runs` opens a small list above the box. On other pages the small opener of the assistant stays and carries the same sign. It replaces the pill of each run and the notices that say the same.
+
+**Before the operator tries it:** all tests of the portal and of `rdc`, the browser tests of the box, then the shared package, the server, the command service and the page on the test system, in this order.
 
 ## The pieces and their names
 
