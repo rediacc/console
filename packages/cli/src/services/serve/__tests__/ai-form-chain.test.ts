@@ -33,7 +33,7 @@ vi.mock('../mcp-call-dispatch.js', async (original) => ({
       const success = await ran.step(prepared.entry.pathKey, handle);
       const recorder = sliceRecorderOf(handle.config);
       const change = recorder?.intents();
-      if (change) recorder?.markSaved(2, change);
+      if (recorder && change) recorder.markSaved(2, change);
       const result = { success, exitCode: success ? 0 : 1, durationMs: 1 };
       return { result, stdout: JSON.stringify({ success }), stderr: '' };
     },

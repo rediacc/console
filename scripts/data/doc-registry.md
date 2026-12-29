@@ -395,7 +395,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-test-file-orphans | quality-security / Test-file orphan check | yes | no |
 | check:ci-test-gate-wiring | quality-content / Test-gate wiring | yes | no |
 | check:ci-test-scripts-reachable | quality-code / Test suites are CI-reachable | yes | no |
-| check:ci-texts-in-code | quality-i18n / Texts in code | yes | no |
+| check:ci-texts-in-code | quality-code / Texts in code | yes | no |
 | check:ci-theme-contrast | quality-account / Theme styles and default tokens keep their contrast | yes | no |
 | check:ci-timeout-headroom | quality-static / CI job timeout headroom | yes | no |
 | check:ci-tmpfs-health | quality-code / Tmpfs health | yes | no |

@@ -11,6 +11,12 @@ runs:
         PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain acquire shellcheck
         PYTHONPATH=.ci python3 -m rediacc_ci.core.toolchain acquire shfmt
         PYTHONPATH=.ci python3 -c "from rediacc_ci.security import actionlint as a; print(a.ensure_actionlint(a.actionlint_version(), a.actionlint_checksums()))"
+    # check:ci-proxy-linux-packages needs both: without nfpm it downloads it inside the trace, and without createrepo_c it exits 77.
+    - name: Package builders of the Linux package check
+      shell: bash
+      run: |
+        sudo apt-get update -qq && sudo apt-get install -y -qq createrepo-c
+        PYTHONPATH=.ci python3 -m rediacc_ci.build.ensure_nfpm >> "$GITHUB_PATH"
     - name: mypy at the pin
       shell: bash
       run: |

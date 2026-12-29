@@ -227,7 +227,14 @@ def has_webauthn_files(files: list[str], tests_dir: pathlib.Path) -> bool:
     """Whether the leg holds an `@webauthn` spec: always when unsharded, else derived from the leg's own files."""
     if not files:
         return True
-    return any(grep_has(tests_dir / name, "@webauthn") for name in files)
+    return bool(webauthn_files(files, tests_dir))
+
+
+def webauthn_files(files: list[str], tests_dir: pathlib.Path) -> list[str]:
+    """The `@webauthn` specs of a leg. The live specs are left out: playwright.config.ts runs none of them here."""
+    return [
+        name for name in files if "-live-" not in name and grep_has(tests_dir / name, "@webauthn")
+    ]
 
 
 def has_real_provider(files: list[str], tests_dir: pathlib.Path) -> bool:
@@ -273,11 +280,23 @@ def tag_report(report: dict, tag: str) -> tuple[dict[str, int], list[str]]:
     return counts, bad
 
 
-def check_webauthn(results_json: pathlib.Path, floor: int) -> bool:
+def webauthn_specs_without_a_pass(report: dict, files: list[str]) -> list[str]:
+    """The specs of `files` from which no `@webauthn` chromium test of the report passed."""
+    passed: set[str] = set()
+    for file_suite in report.get("suites") or []:
+        counts, _ = webauthn_report({"suites": [file_suite]})
+        if counts["expected"] > 0:
+            passed.add(str(file_suite.get("file") or file_suite.get("title") or ""))
+    return [name for name in files if name not in passed]
+
+
+def check_webauthn(results_json: pathlib.Path, floor: int, files: list[str] | None = None) -> bool:
+    """None skipped or failed, and at least `floor` ran. A leg gives its `@webauthn` specs as `files`: each of them must have passed a test."""
     if not results_json.exists():
         print(f"no Playwright JSON report at {results_json}", file=sys.stderr)
         return False
-    counts, bad = webauthn_report(json.loads(results_json.read_text(encoding="utf-8")))
+    report = json.loads(results_json.read_text(encoding="utf-8"))
+    counts, bad = webauthn_report(report)
     print(
         f"@webauthn chromium tests: {counts['expected']} expected, {counts['skipped']} skipped, {counts['other']} other"
     )
@@ -286,7 +305,10 @@ def check_webauthn(results_json: pathlib.Path, floor: int) -> bool:
     if counts["skipped"] > 0 or counts["other"] > 0 or counts["expected"] < floor:
         print(f"need >= {floor} expected and none skipped or failed", file=sys.stderr)
         return False
-    return True
+    silent = webauthn_specs_without_a_pass(report, files or [])
+    for name in silent:
+        print(f"  no @webauthn test of {name} ran", file=sys.stderr)
+    return not silent
 
 
 def check_real_provider(results_json: pathlib.Path) -> bool:
@@ -582,8 +604,11 @@ def main(argv: list[str]) -> int:
         # Phase 5: prove the WebAuthn virtual-authenticator tests RAN. They skip on any browser but Chromium, so a green run is no evidence on its own.
         if "chromium" in projects and (not opts.grep or "webauthn" in opts.grep) and has_webauthn:
             results = run.e2e_dir / "reports" / "e2e" / "results.json"
-            log.step(f"Checking @webauthn coverage in {results} (floor: {MIN_WEBAUTHN_TESTS})")
-            if not check_webauthn(results, MIN_WEBAUTHN_TESTS):
+            # The 5 legs share the specs, so the number for the whole suite is no measure for one of them.
+            specs = webauthn_files(files, run.e2e_dir / "tests")
+            floor = len(specs) if files else MIN_WEBAUTHN_TESTS
+            log.step(f"Checking @webauthn coverage in {results} (floor: {floor})")
+            if not check_webauthn(results, floor, specs):
                 log.error("WebAuthn virtual-authenticator coverage check failed")
                 return 1
             log.info("WebAuthn virtual-authenticator tests ran")

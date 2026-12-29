@@ -3513,10 +3513,9 @@ jobs:
       fail-fast: false
       matrix:
         # T2.13 (PLAN-ci-time-budget): 5 legs from the committed
-        # .ci/config/shards/test-account-e2e.json. Leg 2 carries
-        # the @webauthn coverage-floor bundle; rediacc_ci.testrun.account_e2e derives it
-        # from the leg's actual file list rather than trusting these numbers,
-        # so this comment is documentation, not a contract the script relies on.
+        # .ci/config/shards/test-account-e2e.json. The @webauthn specs are spread
+        # over the legs; rediacc_ci.testrun.account_e2e reads them from the leg's own
+        # file list and fails unless each of them passed a test, none skipped.
         # The leg holding the @real-provider spec (the pinned Bitwarden extension
         # against a throwaway Vaultwarden vault) is derived the same way, and
         # that leg fails unless the spec ran: none skipped, none retried.

@@ -29,7 +29,7 @@
  * step: Texts in code
  * needs: node, submodules
  * selftest: true
- * lane: quality-i18n
+ * lane: quality-code
  * ---- end gate ----
  */
 import { execFileSync } from 'node:child_process';

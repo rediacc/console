@@ -22,6 +22,8 @@ export default defineConfig({
       new URL('../../node_modules/.vitest-cache-shared', import.meta.url)
     ),
     globals: true,
+    // As in packages/cli: a test that makes real keys took 5.6 s on a loaded GitHub runner, above vitest's limit of 5 s.
+    testTimeout: 30_000,
     environment: 'node',
     include: ['src/**/__tests__/**/*.test.ts'],
     exclude: [...configDefaults.exclude, ...elsewhere],

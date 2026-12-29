@@ -143,13 +143,13 @@
         "account-e2e:20-config-storage/20-93-live-company.test.ts",
         "account-e2e:28-advisories/28-01-advisories.test.ts",
         "account-e2e:05-settings/05-03-axe.test.ts",
-        "account-e2e:18-notifications/18-02-popups-clear-of-controls.test.ts",
-        "account-e2e:05-settings/05-02-layout.test.ts"
+        "account-e2e:18-notifications/18-02-popups-clear-of-controls.test.ts"
       ]
     },
     {
       "index": 5,
       "ids": [
+        "account-e2e:05-settings/05-02-layout.test.ts",
         "account-e2e:20-config-storage/20-17-first-config.test.ts",
         "account-e2e:20-config-storage/20-18-approve-page.test.ts",
         "account-e2e:20-config-storage/20-19-new-customer.test.ts",

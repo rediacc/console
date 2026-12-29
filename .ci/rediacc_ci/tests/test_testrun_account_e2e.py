@@ -382,6 +382,58 @@ def test_webauthn_verdict_matches_the_embedded_node_program(
     assert (done.returncode == 0) == account_e2e.check_webauthn(report, 20)
 
 
+def leg_report(statuses: dict[str, str]) -> dict:
+    """A report as Playwright writes it: one suite per spec file, named by its path below the tests folder."""
+    return {
+        "suites": [
+            {
+                "title": name,
+                "file": name,
+                "suites": [
+                    {
+                        "title": "Keys @webauthn",
+                        "specs": [
+                            {
+                                "title": "t",
+                                "tests": [{"projectName": "chromium", "status": status}],
+                            }
+                        ],
+                    }
+                ],
+            }
+            for name, status in statuses.items()
+        ]
+    }
+
+
+@pytest.mark.parametrize(
+    ("statuses", "passes"),
+    [
+        ({"a.test.ts": "expected", "b.test.ts": "expected"}, True),
+        ({"a.test.ts": "expected"}, False),
+        ({"a.test.ts": "expected", "c.test.ts": "expected"}, False),
+        ({"a.test.ts": "expected", "b.test.ts": "skipped"}, False),
+        ({"a.test.ts": "expected", "b.test.ts": "unexpected"}, False),
+        ({}, False),
+    ],
+)
+def test_each_webauthn_spec_of_a_leg_has_passed_a_test(
+    tmp_path: pathlib.Path, statuses: dict[str, str], passes: bool
+) -> None:
+    report = tmp_path / "results.json"
+    report.write_text(json.dumps(leg_report(statuses)))
+    assert account_e2e.check_webauthn(report, 2, ["a.test.ts", "b.test.ts"]) == passes
+
+
+def test_a_leg_counts_its_own_webauthn_specs_without_the_live_ones(tmp_path: pathlib.Path) -> None:
+    for name in ("20-14-key.test.ts", "20-94-live-key.test.ts"):
+        (tmp_path / name).write_text("test.describe('Keys @webauthn', () => {})")
+    (tmp_path / "plain.test.ts").write_text("test('x')")
+    names = [path.name for path in tmp_path.iterdir()]
+    assert account_e2e.webauthn_files(names, tmp_path) == ["20-14-key.test.ts"]
+    assert not account_e2e.has_webauthn_files(["20-94-live-key.test.ts", "plain.test.ts"], tmp_path)
+
+
 # ---- intentional deltas ----------------------------------------------------------------------------------------------------
 
 

@@ -403,7 +403,7 @@ export async function runAiTool(
     const answer =
       ran.result.state === 'running'
         ? stillRunning(ctx, decided.call, ran, mark)
-        : await settledAnswer(ctx, settled, ran);
+        : settledAnswer(ctx, settled, ran);
     ctx.onEnded?.(entry.pathKey, ran.machineName ?? decided.call.target.machine, answer.status);
     return answer;
   } finally {
