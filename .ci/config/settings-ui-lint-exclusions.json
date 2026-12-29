@@ -204,17 +204,7 @@
     },
     {
       "plugin": "no-raw-button",
-      "file": "private/account/web/src/components/console/runs/RunBlock.tsx",
-      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-button",
       "file": "private/account/web/src/components/console/runs/RunFilters.tsx",
-      "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
-    },
-    {
-      "plugin": "no-raw-button",
-      "file": "private/account/web/src/components/console/runs/RunPanel.tsx",
       "reason": "BLOCKER: still renders a raw <button> (seeded 2026-12-11). PLAN-settings-ui-migration.md SU-ME (batch E) migrates it and deletes this entry with its biome.json exclusion."
     },
     {

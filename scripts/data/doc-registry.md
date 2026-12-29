@@ -1374,7 +1374,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | Mechanism | BLOCKER lines | Comment form |
 |---|---|---|
 | .ci/breakpoint/.breakpoint-drift-accept | 1 | prose only (no live entry) |
-| .ci/config/account-bounded-lists.json | 136 | JSON value |
+| .ci/config/account-bounded-lists.json | 135 | JSON value |
 | .ci/config/actions-vars.json | 1 | JSON value |
 | .ci/config/bws-pr-path.json | 286 | JSON value |
 | .ci/config/bws-step-scoped.json | 4 | JSON value |
@@ -1387,7 +1387,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/prose-style-rules.json | 13 | JSON value |
 | .ci/config/retired-terms.json | 15 | JSON value |
 | .ci/config/secret-supply.json | 16 | JSON value |
-| .ci/config/settings-ui-lint-exclusions.json | 141 | JSON value |
+| .ci/config/settings-ui-lint-exclusions.json | 139 | JSON value |
 | .ci/config/syncpack-source-exclusions.json | 11 | JSON value |
 | .ci/config/theme-contrast-baseline.json | 1 | JSON value |
 | .ci/config/vocabulary-retired-paths.json | 1 | JSON value |

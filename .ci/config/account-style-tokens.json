@@ -93,7 +93,6 @@
     "components/console/command-line/CommandLine.tsx:arbitrary:text-[10px]",
     "components/console/command-line/CommandLine.tsx:arbitrary:text-[10px]#2",
     "components/console/recipes/RecipesDialog.tsx:arbitrary:md:grid-cols-[12rem_1fr]",
-    "components/console/runs/RunPanel.tsx:arbitrary:max-h-[60vh]",
     "components/console/runs/RunStatusBar.tsx:arbitrary:max-w-[calc(100vw-1.5rem)]",
     "components/data-table/RowMenu.tsx:arbitrary:min-w-[12rem]",
     "components/forensics/IncidentClocks.tsx:palette:dark:text-green-400",

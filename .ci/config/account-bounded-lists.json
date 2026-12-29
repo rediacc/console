@@ -757,12 +757,6 @@
       "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
     },
     {
-      "file": "components/console/runs/RunPanel.tsx",
-      "site": "RunPanel listed.map",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
       "file": "components/console/runs/RunStatusBar.tsx",
       "site": "RunStatusBar live.map",
       "kind": "debt",

@@ -20,6 +20,12 @@ export const AI_USER_RUNS_MAX = 10;
 /** On the answer to a message: `kept` where the organization keeps the commands typed by hand, so none reached the model. */
 export const AI_OWN_RUNS_HEADER = 'X-Own-Runs';
 
+/**
+ * What the id of a run starts with that a person started while no conversation was open: no assistant ever reads such a
+ * run, and a filter of the runs shows them alone. The id of a call of the assistant starts with that of its conversation.
+ */
+export const APART_RUN_PREFIX = 'own-';
+
 /** The longest command line a user run names. */
 const COMMAND_LINE_MAX = 4000;
 
