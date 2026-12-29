@@ -196,17 +196,20 @@ function backfillMarkdownDocs(): BackfillResult[] {
   return results;
 }
 
+/** So many commits of an English page are searched. */
+const MAX_COMMITS = 50;
+
 /** The commits of an English page, newest first. Every language of a page asks for the same ones. */
 const commitsOf = new Map<string, string[]>();
 /** The source hash of an English page at a commit; null where it cannot be read. */
 const hashAt = new Map<string, string | null>();
 
-function englishCommits(enRelPath: string, maxDepth: number): string[] {
+function englishCommits(enRelPath: string): string[] {
   const known = commitsOf.get(enRelPath);
   if (known) return known;
   let commits: string[] = [];
   try {
-    commits = execSync(`git log --format=%H -${maxDepth} -- ${enRelPath}`, {
+    commits = execSync(`git log --format=%H -${MAX_COMMITS} -- ${enRelPath}`, {
       cwd: REPO_ROOT,
       encoding: 'utf-8',
       stdio: ['ignore', 'pipe', 'ignore'],
@@ -214,7 +217,7 @@ function englishCommits(enRelPath: string, maxDepth: number): string[] {
       .split('\n')
       .filter(Boolean);
   } catch {
-    // No history: the page is reported as not found.
+    // git gave no answer: the page is reported as not found, in every language.
   }
   commitsOf.set(enRelPath, commits);
   return commits;
@@ -238,11 +241,10 @@ function englishHashAt(enRelPath: string, commit: string): string | null {
   return hash;
 }
 
-function findCommitForHash(enRelPath: string, targetHash: string, maxDepth = 50): string | null {
+function findCommitForHash(enRelPath: string, targetHash: string): string | null {
   return (
-    englishCommits(enRelPath, maxDepth).find(
-      (commit) => englishHashAt(enRelPath, commit) === targetHash
-    ) ?? null
+    englishCommits(enRelPath).find((commit) => englishHashAt(enRelPath, commit) === targetHash) ??
+    null
   );
 }
 
