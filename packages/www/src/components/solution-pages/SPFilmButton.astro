@@ -3,11 +3,13 @@
  * A quiet button that opens a film in the site's video theater (scripts/video-theater.ts), large and with sound.
  *
  * Nothing of the film loads before the press: no player, no video, no poster. Without JavaScript it is a plain link to
- * the film. Until the film is in the video manifest nothing is rendered (utils/film-video.ts).
+ * the film; with it, a press before the theater has loaded is kept (film-button-boot.ts). Until the film is in the video manifest nothing is rendered (utils/film-video.ts).
  */
 import { createTranslator } from '../../i18n/utils';
 import type { Language } from '../../i18n/types';
 import { resolveFilm } from '../../utils/film-video';
+import { bootScript } from '../pricing/size-it-boot';
+import { filmButtonBoot } from './film-button-boot';
 import '../../styles/video-theater.css';
 
 interface Props {
@@ -48,29 +50,21 @@ const source = resolveFilm(film, lang);
     </a>
   )
 }
+{source && <script is:inline set:html={bootScript(filmButtonBoot)} />}
 
 <script>
   import { openTheater } from '../../scripts/video-theater';
+  import type { FilmButton } from './film-button-boot';
 
-  for (const link of document.querySelectorAll<HTMLElement>('[data-film-button]')) {
-    // With JavaScript it opens a dialog, so it is a button, and Space presses a button.
-    link.setAttribute('role', 'button');
-    link.setAttribute('aria-haspopup', 'dialog');
-    link.addEventListener('click', (event) => {
-      // A press with a modifier key keeps its meaning: the film in a new tab.
-      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      openTheater(link);
-    });
-    link.addEventListener('keydown', (event) => {
-      if (event.key !== ' ') return;
-      event.preventDefault();
-      link.click();
-    });
-  }
+  for (const link of document.querySelectorAll<FilmButton>('[data-film-button]'))
+    link.filmReady?.(() => openTheater(link));
 </script>
 
 <style>
+  .sp-film-button[aria-busy='true'] {
+    cursor: progress;
+  }
+
   .sp-film-button svg {
     flex: none;
     inline-size: 1.25rem;
