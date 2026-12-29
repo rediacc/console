@@ -265,9 +265,28 @@ function liftedByVm({ target, policy }: DecisionContext): boolean {
 
 /** Whether rule 5 (the grand-repo rule) applies to this command and target. */
 function targetsGrand(ctx: DecisionContext): boolean {
-  if (!ctx.command.grandGuard || liftedByVm(ctx)) return false;
-  if (MUTATES_GRAND_BY_DEFINITION.has(ctx.command.pathKey)) return true;
-  return ctx.target.repo?.state !== 'fork';
+  return !liftedByVm(ctx) && changesOriginal(ctx);
+}
+
+/** Whether a command would change an original. A repo that is not named or not known counts as one. */
+function changesOriginal({
+  command,
+  target,
+}: Pick<DecisionContext, 'command' | 'target'>): boolean {
+  if (!command.grandGuard) return false;
+  return MUTATES_GRAND_BY_DEFINITION.has(command.pathKey) || target.repo?.state !== 'fork';
+}
+
+/**
+ * The one deviation of the command service from `decide`: with NO policy document it refuses every change to an original,
+ * whatever the role. The row null-human-owner-grand trusts the kind of the caller, and the service cannot tell an agent from
+ * a human that calls it. The portal asks the same question before it offers a step.
+ */
+export function isRefusedWithoutPolicy(
+  ctx: Pick<DecisionContext, 'command' | 'target' | 'policy'>
+): boolean {
+  const hasPolicy = ctx.policy?.org !== undefined || ctx.policy?.team !== undefined;
+  return !hasPolicy && !ctx.target.isOpsVm && changesOriginal(ctx);
 }
 
 function clusterRule(ctx: DecisionContext, policyCtx: PolicyContext): Decision | null {

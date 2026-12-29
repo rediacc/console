@@ -27,6 +27,7 @@ import {
   decide,
   type EffectivePolicy,
   findStaleCommandGlobs,
+  isRefusedWithoutPolicy,
   MUTATES_GRAND_BY_DEFINITION,
   mergePolicies,
   type PolicyDecision,
@@ -238,7 +239,7 @@ export function authorize(args: AuthorizeArgs): PolicyDecision {
     confirmation: args.confirmation ?? { granted: false },
   });
   if (decision.verdict === 'deny') throw new PolicyDenied(decision);
-  if (policy === null && mutatesGrand(command, target)) {
+  if (isRefusedWithoutPolicy({ command, target, policy })) {
     throw new PolicyDenied(noPolicyGrandRefusal(command, target));
   }
   if (decision.verdict !== 'allow') throw new PolicyDenied(decision);
@@ -246,25 +247,9 @@ export function authorize(args: AuthorizeArgs): PolicyDecision {
 }
 
 /**
- * Whether a command would change a grand repo: the grand-repo rule's own test in `decide` (a
- * `grandGuard` command whose target is not a fork, an unresolved or absent repo counting as grand,
- * `repo promote` always landing on the grand, an ops-VM placement exempt).
- */
-function mutatesGrand(command: DecisionCommand, target: DecisionTarget): boolean {
-  if (!command.grandGuard || target.isOpsVm) return false;
-  if (MUTATES_GRAND_BY_DEFINITION.has(command.pathKey)) return true;
-  return target.repo?.state !== 'fork';
-}
-
-/**
- * The executor's one deviation from `decide`: with NO policy document, a grand-repo change is
- * refused whatever the principal's role, where the decision table's row null-human-owner-grand
- * lets an owner or admin through. That row trusts the principal kind, and the executor cannot tell
- * an agent from a human: every console and `--proxy` caller arrives as a human principal, and the
- * client-side agent check (enforceProxiedAgentCommand in cli.ts) does not bind an agent that calls
- * the executor API directly. So the executor fails closed, as it did before `decide` (security
- * review finding b2f0bd2f.1), and the way past is a policy that sets `allowGrandRepos`, which then
- * goes through `decide` like every other case with a document.
+ * The refusal of a change to an original where there is no policy ({@link isRefusedWithoutPolicy}): the service fails closed,
+ * as it did before `decide` (security review finding b2f0bd2f.1), since the client-side agent check (enforceProxiedAgentCommand
+ * in cli.ts) does not bind an agent that calls it directly. The way past is a policy that sets `allowGrandRepos`.
  */
 function noPolicyGrandRefusal(command: DecisionCommand, target: DecisionTarget): Decision {
   const repoName = target.repo?.name;
