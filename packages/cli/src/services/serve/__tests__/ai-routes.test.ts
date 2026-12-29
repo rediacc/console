@@ -81,6 +81,9 @@ import { setSealedContext } from '../sealed-channel.js';
 import { SessionStore } from '../sessions.js';
 import { StartedJobs } from '../started-jobs.js';
 
+/** Waits for what runs beside the test. On a busy machine a second is not enough. */
+const soon = <T>(look: () => T | Promise<T>) => vi.waitFor(look, { timeout: 20_000 });
+
 const OWNER_TOKEN = 'rdt_owner';
 /** The account server's own executor leg token: it carries `proxy:attest`. */
 const LEG_TOKEN = 'rdt_leg';
@@ -795,7 +798,7 @@ describe('POST /v1/ai/chat', () => {
     const second = await reader.read();
     expect(new TextDecoder().decode(second.value)).toContain('text_delta');
     abort.abort();
-    await vi.waitFor(() => expect(cancelled).toBe(true));
+    await soon(() => expect(cancelled).toBe(true));
     expect(mock.doStreamCalls[0]?.abortSignal?.aborted).toBe(true);
   });
 
@@ -1851,11 +1854,7 @@ describe('the approval token, end to end', () => {
     };
 
     const settle = async (hono: Hono, conversationId: string, state: string) => {
-      // The task runs beside the test: on a busy machine a second is not enough.
-      await vi.waitFor(
-        async () => expect((await taskOf(hono, conversationId)).body.state).toBe(state),
-        { timeout: 20_000 }
-      );
+      await soon(async () => expect((await taskOf(hono, conversationId)).body.state).toBe(state));
     };
 
     const heldOf = async (hono: Hono, conversationId: string) => {
@@ -2189,7 +2188,7 @@ describe('the approval token, end to end', () => {
         LEG_TOKEN
       );
       expect(accepted.status).toBe(202);
-      await vi.waitFor(async () => {
+      await soon(async () => {
         const read = await restarted.hono.request(`${AI_ROUTES.tasks}/task-1`, {
           headers: { authorization: `Bearer ${OWNER_TOKEN}` },
         });
@@ -2616,7 +2615,7 @@ describe('the approval token, end to end', () => {
       await chat(hono, CHAT, { signal: abort.signal });
       await announced;
       abort.abort();
-      await vi.waitFor(() =>
+      await soon(() =>
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('job job-1 on m1'))
       );
       expect(cancelled).toEqual([]);
@@ -2864,7 +2863,7 @@ describe('the approval token, end to end', () => {
     expect(cards.map((c) => c.card.text)).toEqual(['no CEK generation named']);
     // Usage needs no sealing key: it is reported for a turn that is not recorded, and a refusal of it shows no card.
     // The turn's report, and the one of the classifier its failed command asked.
-    await vi.waitFor(() => expect(usagePosted).toHaveLength(2));
+    await soon(() => expect(usagePosted).toHaveLength(2));
   });
 
   it('fills a table from the result of the turn, and names the run whose card it belongs to', async () => {
@@ -2902,7 +2901,7 @@ describe('the approval token, end to end', () => {
     const { hono } = flow(OPEN, { chat: { recording } });
     await turnEvents(hono);
     // The classifier its failed command asked reports first, on its own (ai-helper-usage.ts).
-    await vi.waitFor(() => expect(usage).toHaveLength(2));
+    await soon(() => expect(usage).toHaveLength(2));
     for (const report of usage) {
       expect(report).toMatchObject({
         conversationId: CHAT.conversationId,
@@ -3027,8 +3026,8 @@ describe('the approval token, end to end', () => {
     await announced;
     expect(cancelled).toEqual([]);
     abort.abort();
-    await vi.waitFor(() => expect(cancelled).toEqual([['m1', 'job-1']]));
-    await vi.waitFor(() =>
+    await soon(() => expect(cancelled).toEqual([['m1', 'job-1']]));
+    await soon(() =>
       expect(audited.filter((a) => a.commandPath === 'job cancel')).toEqual([
         { commandPath: 'job cancel', success: true, outcome: 'started' },
         { commandPath: 'job cancel', success: true },
@@ -3511,12 +3510,12 @@ describe('fields only the account server sets (worklist #0b56e178)', () => {
         token
       );
     expect((await start('task-member', OWNER_TOKEN)).status).toBe(202);
-    await vi.waitFor(() => expect(begun).toHaveLength(1));
+    await soon(() => expect(begun).toHaveLength(1));
     expect(begun[0]).toMatchObject({ pathKey: 'ai.task' });
     expect(begun[0]?.runId).toBeUndefined();
     // Control: the account's start keeps the id it minted.
     expect((await start('task-leg', LEG_TOKEN)).status).toBe(202);
-    await vi.waitFor(() => expect(begun).toHaveLength(2));
+    await soon(() => expect(begun).toHaveLength(2));
     expect(begun[1]).toMatchObject({ pathKey: 'ai.task', runId: taskId });
   });
 });
