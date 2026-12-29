@@ -65,7 +65,7 @@ jobs:
           OUT=$($RDC --config winguard term connect guard-probe -c "echo reached" 2>&1) && { echo "agent guard did not refuse term connect"; exit 1; }
           echo "$OUT"
           # The refusal itself must cause the nonzero exit; an unreachable host would fail the same way.
-          echo "$OUT" | grep -qF 'Direct machine access to "guard-probe" is not allowed' || { echo "no agent machine-access refusal"; exit 1; }
+          echo "$OUT" | tr -d '\\' | grep -qF 'Direct machine access to "guard-probe" is not allowed' || { echo "no agent machine-access refusal"; exit 1; }
 
       # The override is set below the agent boundary (the outer process carries REDIACC_AGENT, the inner one adds the override), so it is not proven and stays refused.
       - name: "Guard: an override injected below the agent boundary is refused"

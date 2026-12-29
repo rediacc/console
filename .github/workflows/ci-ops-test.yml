@@ -739,4 +739,7 @@ jobs:
 
       - name: "Test: on-premise lane"
         shell: bash
+        env:
+          # rdc.sh builds the renet it goes with, and a renet is built with this public key.
+          ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
         run: npm run test:onprem
