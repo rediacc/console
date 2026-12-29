@@ -34,6 +34,7 @@ import {
   formToolResult,
 } from '@rediacc/shared/ai/form';
 import { layoutAsks } from '@rediacc/shared/ai/form-asks';
+import { cliLineOf } from '@rediacc/shared/ai/suggestion';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand, AiEvent } from '@rediacc/shared/cli-contract/wire';
 import { listProxyTools } from '@rediacc/shared/mcp/registry';
@@ -55,7 +56,7 @@ import type { FormIssuer } from '../ai/ui-tools.js';
 import { fenceUntrusted } from '../ai/untrusted.js';
 import type { RequestProof } from '../core/request-context.js';
 import { formSubCallId } from './ai-chat-history-runs.js';
-import { type ChatToolHost, judgeArgvOf, runFormCommand } from './ai-chat-tools.js';
+import { type ChatToolHost, runFormCommand } from './ai-chat-tools.js';
 import type { AiFormAnswers } from './ai-form-answers.js';
 import { createSessionRedactor, scrubSecrets } from './ai-redactor.js';
 import { entriesOfForm, secretAnswers } from './form-install.js';
@@ -332,7 +333,7 @@ async function runWithSecrets(
     toolCallId: subId,
     name: spec.name,
     input: inputOf(masked),
-    commandLine: `rdc ${judgeArgvOf(masked).join(' ')}`,
+    commandLine: cliLineOf(masked),
   });
   let result: AiToolResult;
   try {
@@ -391,7 +392,7 @@ function tellNotRun(
     toolCallId: subId,
     name: formSpecOf(entry).name,
     input: inputOf(shown),
-    commandLine: `rdc ${judgeArgvOf(shown).join(' ')}`,
+    commandLine: cliLineOf(shown),
   });
   const output = { status: 'refused', code: AI_FORM_COMMAND_NOT_RUN, reason: run.why };
   host.emit(toolResultEventOf({ toolCallId: subId, output }));

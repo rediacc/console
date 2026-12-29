@@ -4,6 +4,7 @@
 
 import { type AiConfigs, type EffortLevel, type Profile } from '@rediacc/shared/ai';
 import { maskedFormCommand } from '@rediacc/shared/ai/form';
+import { cliLineOf } from '@rediacc/shared/ai/suggestion';
 import { getCommand } from '@rediacc/shared/cli-contract';
 import { maskParams } from '@rediacc/shared/cli-contract/mask';
 import {
@@ -299,12 +300,11 @@ export function commandLineOf(name: string, input: unknown): string | undefined 
   const command = entry ? getCommand(entry.command) : undefined;
   if (!entry || !command) return undefined;
   const request = requestOf(entry, command, withoutMore((input ?? {}) as Record<string, unknown>));
-  const words = judgeArgvOf({
+  return cliLineOf({
     pathKey: command.pathKey,
     params: maskParams(command, request.params),
     positionals: maskParams(command, request.positionals),
   });
-  return `rdc ${words.join(' ')}`;
 }
 
 /** The argv the judge reads: the path, the positionals in order, then each option as `--name value`. */
