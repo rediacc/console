@@ -431,6 +431,10 @@ def _bw_reason(stderr: str) -> str:
     return "it gave no reason this tool knows; its output is withheld because it may quote a key"
 
 
+def _held_off(_number: int, _frame: object) -> None:
+    """A stop signal that this process passes over. Not SIG_IGN: an ignored signal stays ignored across exec, and `bw lock` could then be ended by its time limit only."""
+
+
 class Vault:
     """The `bw` CLI. The session key lives in this object and in the environment of its children."""
 
@@ -529,7 +533,7 @@ class Vault:
             with contextlib.suppress(KeyboardInterrupt):
                 for number in STOP_SIGNALS:
                     before.setdefault(number, signal.getsignal(number))
-                    signal.signal(number, signal.SIG_IGN)
+                    signal.signal(number, _held_off)
                 held = True
         try:
             return self._run("lock", own_group=True).returncode == 0
@@ -925,10 +929,11 @@ def _status_names(seams: Seams) -> int:
 def _ask(question: str) -> str:
     """One line from the terminal, "" at its end. `input()` waits in a read that a signal breaks off only once it has begun: a stop that lands between the question and that read was noted and then waited for an answer, with the vault open. The wait here also ends on the byte that every signal leaves in a pipe, before or during it."""
     print(question, end="", flush=True)
+    before = -1
     woken, wake = os.pipe()
-    os.set_blocking(wake, False)
-    before = signal.set_wakeup_fd(wake, warn_on_full_buffer=False)
     try:
+        os.set_blocking(wake, False)
+        before = signal.set_wakeup_fd(wake, warn_on_full_buffer=False)
         while sys.stdin not in select.select([sys.stdin, woken], [], [])[0]:
             os.read(woken, 512)
         return sys.stdin.readline().rstrip("\n")
@@ -954,7 +959,7 @@ def default_seams(env: Mapping[str, str]) -> Seams:
 def _stop(_number: int, _frame: object) -> None:
     """The first stop ends the run; a second one on the way out must not break off the locking of the vault. `main` puts the handlers back."""
     for number in STOP_SIGNALS:
-        signal.signal(number, signal.SIG_IGN)
+        signal.signal(number, _held_off)
     raise KeyboardInterrupt
 
 

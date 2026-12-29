@@ -1,6 +1,6 @@
-"""The person who approves a delete of hosted backups, for a drill that has nobody at a screen.
+"""The approval of a delete of hosted backups, given by the drill itself in the place of a person: it has nobody at a screen.
 
-The account server refuses a request that deletes backups, or keeps them for a shorter time, with `BACKUP_DELETE_APPROVAL_REQUIRED` and the step to approve. A person then approves exactly that step with a passkey, and the same request goes out again with the receipt in `X-Console-Receipt` (private/account src/middleware/delete-receipt.ts). Nothing here goes around that: the drill enrols a passkey of its own on its throwaway account through the portal's own routes, signs the server's challenge with it, and the server checks the signature as it checks any other.
+The account server refuses a request that deletes backups, or keeps them for a shorter time, with `BACKUP_DELETE_APPROVAL_REQUIRED` and the step to approve. In real use a person then approves exactly that step with a passkey; here the drill does, and the same request goes out again with the receipt in `X-Console-Receipt` (private/account src/middleware/delete-receipt.ts). Nothing here goes around that: the drill enrols a passkey of its own on its throwaway account, with a code of that account's authenticator app, through the portal's own routes, signs the server's challenge with it, and the server checks the signature as it checks any other.
 
 The passkey is the software authenticator of `rediacc_ci.ops.agent_grant_proof`, a real P-256 key whose private half lives in this process for the length of the drill. The text of the request is the one `rdc` sends, built by the same shared function.
 """

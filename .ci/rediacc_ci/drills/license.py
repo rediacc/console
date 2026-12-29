@@ -1325,6 +1325,7 @@ class License:
         d, o = self.d, self.o
         d.step("Leg d: renewal refuses, by name, once the subscription has lapsed")
         # A plan that ran out. A stop is another thing: it has a form of its own, with a reason and a mail.
+        # This leg runs on the VM fleet only and was not run since `suspended` became `expired` here (2026-12-29). The server's half, that the renewal of an expired plan is refused as SUBSCRIPTION_LAPSED, is held by private/account/tests/integration/license-renew.test.ts ("refuses a lapsed subscription"), and the patch itself by leg k of the backup drill.
         self.patch_subscription({"status": "expired"})
         self.subscription_lapsed = True
         d.note("subscription expired")

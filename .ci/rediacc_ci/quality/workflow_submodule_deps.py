@@ -223,7 +223,7 @@ def _referenced(text: str, repo: pathlib.Path | None = None) -> list[tuple[str, 
 
 @functools.cache
 def _repo_text(path: pathlib.Path) -> tuple[str, str] | None:
-    """`(repo-relative label, text)` of a file of this repository, None when it cannot be read. Read once per process: every job walks the same scripts and sweeps the same tests, which came to 72,000 reads of about 4,000 files."""
+    """`(repo-relative label, text)` of a file of this repository, None when it cannot be read. Read once per process: every job walks the same scripts and sweeps the same tests, which came to 72,000 reads of about 4,000 files. Nothing in one process changes a file of the repository: the controls and the tests plant theirs in a temporary folder."""
     try:
         return str(path.relative_to(REPO)), path.read_text(errors="replace")
     except OSError:

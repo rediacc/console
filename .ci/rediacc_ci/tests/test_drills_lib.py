@@ -35,6 +35,7 @@ from rediacc_ci.well_known import ACCOUNT_DEV_PORT
 
 if typing.TYPE_CHECKING:
     import pathlib
+    import urllib.request
 
 ROOT = paths.repo_root()
 BASH = shutil.which("bash") or "/bin/bash"
@@ -1086,6 +1087,33 @@ def test_the_dev_only_routes_and_the_admin_chain(
         "/account/api/v1/admin/subscriptions/sub-1",
         '{"status": "expired"}',
     ) in _Account.seen
+
+
+def test_a_call_carries_the_token_it_is_given_and_none_otherwise(
+    account: tuple[lib.Drill, http.cookiejar.CookieJar], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    drill, jar = account
+    sent: list[tuple[str, str | None, object]] = []
+    real = lib.https.build_opener
+
+    def opener(*handlers: object, **options: object) -> object:
+        made = real(*handlers, **options)
+        opened = made.open
+
+        def open_(request: urllib.request.Request, **kwargs: object) -> object:
+            sent.append((request.selector, request.get_header("Authorization"), request.data))
+            return opened(request, **kwargs)
+
+        monkeypatch.setattr(made, "open", open_)
+        return made
+
+    monkeypatch.setattr(lib.https, "build_opener", opener)
+    body = {"email": "a@b.c"}
+    assert drill.account_call("POST", "/test/elevate", body, None, token="tok-1")[0] == 200
+    assert drill.account_call("POST", "/test/elevate", body, jar)[0] == 200
+    path = "/account/api/v1/test/elevate"
+    data = json.dumps(body).encode()
+    assert sent == [(path, "Bearer tok-1", data), (path, None, data)]
 
 
 def test_a_patch_the_account_refuses_raises_with_its_status(

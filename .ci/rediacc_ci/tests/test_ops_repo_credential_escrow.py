@@ -1025,6 +1025,59 @@ def test_a_second_stop_on_the_way_out_does_not_skip_the_lock(tmp_path, monkeypat
     assert [signal.getsignal(number) for number in escrow.STOP_SIGNALS] == before
 
 
+def test_a_child_started_after_a_stop_can_be_stopped(tmp_path):
+    """An ignored signal stays ignored across exec, so `bw lock` could not be ended by a signal of its own."""
+    world = World(tmp_path, {"mail:latest": entry()})
+    noted = tmp_path / "ignored.txt"
+    bw = tmp_path / "bw-noting.py"
+    bw.write_text(
+        "import os, runpy, signal, sys\n"
+        "if 'lock' in sys.argv:\n"
+        "    held = [s.name for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP)"
+        " if signal.getsignal(s) == signal.SIG_IGN]\n"
+        "    open(%r, 'w').write(repr(held))\n"
+        "runpy.run_path(%r, run_name='__main__')\n" % (str(noted), str(world.home / "bw.py"))
+    )
+
+    def stop(_question):
+        os.kill(os.getpid(), signal.SIGTERM)
+        return "y"
+
+    seams = dataclasses.replace(world.seams(), ask=stop, bw=(sys.executable, str(bw)))
+    assert escrow.main([], seams) == 1
+    assert noted.read_text() == "[]"
+    assert world.db["session"] == ""
+
+
+def test_a_lock_that_hangs_ends_at_the_time_limit(tmp_path, monkeypatch, capsys):
+    world = World(tmp_path, {"mail:latest": entry()})
+    bw = tmp_path / "bw-hanging.py"
+    bw.write_text(
+        "import runpy, sys, time\n"
+        "if 'lock' in sys.argv:\n"
+        "    time.sleep(120)\n"
+        "runpy.run_path(%r, run_name='__main__')\n" % str(world.home / "bw.py")
+    )
+    monkeypatch.setattr(escrow, "BW_TIMEOUT", 3)
+    world.answers = ["^C"]
+    began = time.monotonic()
+    assert escrow.main([], dataclasses.replace(world.seams(), bw=(sys.executable, str(bw)))) == 1
+    assert time.monotonic() - began < 60
+    assert "could NOT be locked" in capsys.readouterr().err
+
+
+def test_a_stop_while_the_question_is_being_set_up_leaves_nothing_behind(monkeypatch):
+    def stopped(*_args):
+        raise KeyboardInterrupt
+
+    before = sorted(os.listdir("/proc/self/fd"))
+    monkeypatch.setattr(escrow.os, "set_blocking", stopped)
+    with pytest.raises(KeyboardInterrupt):
+        escrow._ask("? ")
+    assert sorted(os.listdir("/proc/self/fd")) == before
+    assert signal.set_wakeup_fd(-1) == -1
+
+
 # The comparison.
 
 
