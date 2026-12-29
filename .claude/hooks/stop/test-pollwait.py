@@ -229,7 +229,7 @@ def stop_result(command: str, silent_min: float, pending: bool = True):
         if pending:
             wl.task(7, "pending", "thing")
         wl.say("doing the thing")
-        # The stop before the judged one leaves a state, of which this suite needs that the last check-in is long ago. One real stop per kind of sandbox makes it; the others start from a copy, since each stop costs about a second of CPU.
+        # The stop before the judged one leaves a state, of which this suite needs that the last check-in is long ago. One real stop with and one without a pending task make it; the others start from a copy, since each stop costs about a second of CPU. The command and the silence of that first stop do not matter: the judged stop reads both anew from the list of background tasks and from the stream.
         state = wl.stem(".state-deadbeef.json")
         if pending not in FIRST_STATE:
             wl.run()
