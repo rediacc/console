@@ -468,6 +468,49 @@ PRIVATE_KEY = (
 )
 
 
+class _StoreGateway:
+    """What `setup_store` asks of `lib.Drill`, in the order it asks; a login can be refused."""
+
+    def __init__(self, login: bool) -> None:
+        self.root = ROOT
+        self.login = login
+        self.asked: list[str] = []
+        self.jars: list[object] = []
+
+    def step(self, _text: str) -> None: ...
+    def note(self, _text: str) -> None: ...
+    def account_ensure_login(self, _email: str, _password: str) -> None: ...
+    def account_ensure_subscription(self, _email: str, _plan: str) -> None: ...
+
+    def account_session(self, _email: str, _password: str, jar: object) -> bool:
+        self.asked.append("login")
+        self.jars.append(jar)
+        return self.login
+
+    def account_terminal_question_off(self, jar: object) -> None:
+        self.asked.append("question off")
+        self.jars.append(jar)
+
+    def api_post(self, path: str, _body: dict) -> str:
+        self.asked.append(path)
+        return json.dumps({"storeId": "s", "machineSecretId": "i", "machineSecret": "x"})
+
+
+def test_the_store_is_seeded_after_the_terminal_question_went_off() -> None:
+    d = _StoreGateway(login=True)
+    transfer.Transfer(typing.cast("lib.Drill", d), True).setup_store()
+    assert d.asked == ["login", "question off", "/test/seed-config-store"]
+    assert d.jars[0] is d.jars[1]
+
+
+def test_a_refused_login_ends_the_drill_before_anything_is_seeded() -> None:
+    d = _StoreGateway(login=False)
+    with pytest.raises(SystemExit) as end:
+        transfer.Transfer(typing.cast("lib.Drill", d), True).setup_store()
+    assert end.value.code == 1
+    assert d.asked == ["login"]
+
+
 def test_key_marker_is_the_longest_body_line() -> None:
     marker = transfer.key_marker(PRIVATE_KEY)
     assert marker.startswith("b3BlbnNzaC1rZXktdjE")

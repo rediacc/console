@@ -985,6 +985,13 @@ class Drill:
         self.note("enrolled 2FA for the drill account %s" % email)
         return True
 
+    def _session_email(self, jar: http.cookiejar.CookieJar, what: str) -> str:
+        """The account `jar` is logged in as; a jar without a session raises, and names what needed it."""
+        email = self.session_emails.get(jar)
+        if not email:
+            raise GatewayError("%s needs a jar that account_session logged in" % what)
+        return email
+
     def account_terminal_question_off(self, jar: http.cookiejar.CookieJar) -> None:
         """Turn the terminal's passkey question off for the organization of the account `jar` is logged in as: a drill runs gated commands on a vault config with nobody at a terminal. A refused step raises by name."""
 
@@ -992,8 +999,9 @@ class Drill:
             data = None if body is None else json.dumps(body).encode()
             return self._request_status(method, self.api_base() + path, data, jar)
 
+        email = self._session_email(jar, "turning the terminal's passkey question off")
         try:
-            changed = terminal_question.turn_off(call, self.session_emails[jar])
+            changed = terminal_question.turn_off(call, email)
         except terminal_question.QuestionError as exc:
             raise GatewayError(str(exc)) from None
         if changed:
@@ -1004,12 +1012,7 @@ class Drill:
     ) -> str:
         """Mint an API token and return it; an empty answer raises. A token with a backup-storage scope first enrols 2FA for the session's account (idempotent), because the account requires it."""
         if TWO_FACTOR_TOKEN_SCOPES.intersection(scopes):
-            email = self.session_emails.get(jar)
-            if not email:
-                raise GatewayError(
-                    "a backup-scope token needs a jar that account_session logged in"
-                )
-            self.account_ensure_two_factor(jar, email)
+            self.account_ensure_two_factor(jar, self._session_email(jar, "a backup-scope token"))
         body = self.api_post(
             "/api-tokens",
             {"subscriptionId": subscription_id, "name": name, "scopes": scopes},

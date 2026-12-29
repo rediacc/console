@@ -1030,6 +1030,18 @@ def test_the_terminal_question_goes_off_in_the_session_of_the_drill_account(
         drill.account_terminal_question_off(jar)
 
 
+def test_the_terminal_question_needs_a_jar_account_session_logged_in(
+    account: tuple[lib.Drill, http.cookiejar.CookieJar],
+) -> None:
+    drill, jar = account
+    with pytest.raises(
+        lib.GatewayError,
+        match="passkey question off needs a jar that account_session logged in",
+    ):
+        drill.account_terminal_question_off(jar)
+    assert _Account.seen == []
+
+
 def test_a_refused_two_factor_enable_fails_by_name(
     account: tuple[lib.Drill, http.cookiejar.CookieJar],
 ) -> None:

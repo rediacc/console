@@ -365,7 +365,12 @@ BOTH = "-y --setopt=localpkg_gpgcheck=1 --setopt=gpgcheck=1 install https://cbs.
             m.Result(0, HISTORY.format(BOTH.replace("--setopt=gpgcheck=1 ", "")), ""),
             "missing: ['--setopt=gpgcheck=1']",
         ),
-        (m.Result(0, HISTORY.format("--nogpgcheck " + BOTH), ""), "--nogpgcheck"),
+        (m.Result(0, HISTORY.format("--nogpgcheck " + BOTH), ""), "off by: ['--nogpgcheck']"),
+        (m.Result(0, HISTORY.format("--nog " + BOTH), ""), "off by: ['--nog']"),
+        (
+            m.Result(0, HISTORY.format(BOTH + " --setopt=localpkg_gpgcheck=off"), ""),
+            "off by: ['--setopt=localpkg_gpgcheck=off']",
+        ),
         # A second transaction without the options is not hidden by the good one.
         (
             m.Result(0, HISTORY.format(BOTH) + HISTORY.format("-y install ceph-common"), ""),
@@ -396,6 +401,24 @@ def test_only_el10_reads_the_signature_options() -> None:
     name = "ceph install checked the signatures"
     assert name in names("oracle-10")
     assert name not in names("fedora-43")
+
+
+@pytest.mark.parametrize("profile", ["client", "fork-dest"])
+def test_an_unsigned_ceph_of_a_later_install_is_seen(profile: str) -> None:
+    """Every install before it was good; this one adds a transaction of its own to dnf's history."""
+    history = [HISTORY.format(BOTH)]
+
+    def run(argv: Sequence[str]) -> m.Result:
+        if list(argv) == ["renet", "ceph", "install", "--profile", profile]:
+            history.append(HISTORY.format("-y install https://cbs.centos.org/x.rpm"))
+        return m.Result(0, "".join(history) if "history" in argv else "", "")
+
+    verdicts = {
+        v.name: v for v in m.run_checks("rocky-10", _distro("rocky-10"), m.read_pins(PIN_TEXT), run)
+    }
+    found = verdicts["ceph install checked the signatures"]
+    assert not found.ok
+    assert "missing" in found.detail
 
 
 def test_the_el10_lock_is_judged_with_a_newer_build_on_offer() -> None:

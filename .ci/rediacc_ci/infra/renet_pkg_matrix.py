@@ -565,11 +565,8 @@ def check_signatures(run: Callable[[Sequence[str]], Result]) -> Verdict:
         )
     for c in commands:
         missing = [o for o in SIGNATURE_OPTIONS if o not in c]
-        off = [
-            a
-            for a in c
-            if a == "--nogpgcheck" or re.search(r"gpgcheck=(0|false|no)$", a, re.IGNORECASE)
-        ]
+        # dnf takes --nog as --nogpgcheck, and any value but a yes turns a check off (0, off and False tried on 2026-12-29 in the Rocky image).
+        off = [a for a in c if a.startswith("--nog") or re.search(r"gpgcheck=(?!1$)", a)]
         if missing or off:
             return Verdict(
                 name, False, f"missing: {missing}, turned off by: {off}\n{' '.join(c)[:2000]}"
@@ -648,8 +645,6 @@ def run_checks(
         )
     ]
     out.append(check_drift(distro_name, d, pin, run))
-    if d.repo == BY_ADDRESS:
-        out.append(check_signatures(run))
     out.extend(
         check_command(
             f"ceph install --profile {profile}",
@@ -666,6 +661,9 @@ def run_checks(
         check_command(f"gpu resolve-only ({vendor})", argv, run)
         for vendor, argv in GPU_RUNS.items()
     )
+    # Last, so that no step above can touch ceph-common after it was read.
+    if d.repo == BY_ADDRESS:
+        out.append(check_signatures(run))
     return out
 
 
