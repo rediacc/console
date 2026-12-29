@@ -1,3 +1,4 @@
+import { cliLineOf } from '@rediacc/shared/ai/suggestion';
 import { describe, expect, it } from 'vitest';
 import { truncateHeadTail, UNTRUSTED_OUTPUT_LIMIT_BYTES } from '../../ai/untrusted.js';
 import { createRedactor, type KnownSecret, placeholderOf } from '../redactor.js';
@@ -71,6 +72,22 @@ describe('the spellings of a known value', () => {
       expect(out, spelling).not.toContain(spelling);
       expect(out).toContain('echo [');
       expect(out).toContain('] done');
+    }
+  });
+
+  it.each([
+    ['a quote', "harbour'lantern"],
+    ['a line break', 'harbour\nlantern'],
+    ['a control character', 'harbour\u001blantern'],
+    ['all of them and a backslash', "harbour'\\\n\tlan\u0007tern"],
+  ])('masks a value with %s on the line shown for a command', (_, value) => {
+    const redactor = createRedactor({ secrets: [{ value, label: 'repo/shop/secrets/WORD' }] });
+    for (const text of [value, `echo ${value} | cat`, `echo ${value} \u001b[0m`, `it's ${value}`]) {
+      const shown = redactor.redact(
+        cliLineOf({ pathKey: 'repo exec', params: { user: text }, positionals: { cmd: text } })
+      );
+      expect(shown).not.toMatch(/harbour|tern/);
+      expect(shown.split(placeholderOf('repo/shop/secrets/WORD'))).toHaveLength(3);
     }
   });
 

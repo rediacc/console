@@ -107,7 +107,11 @@ describe('a grand-guarded destructive tool, end to end', () => {
     expect(mockExecFile).toHaveBeenCalledTimes(2);
     expect(argvOf(mockExecFile.mock.calls[0])).not.toContain('--confirm-grand');
     const second = argvOf(mockExecFile.mock.calls[1]);
-    expect(second.slice(second.indexOf('--confirm-grand'))).toEqual(['--confirm-grand', 'foo']);
+    const at = second.indexOf('--confirm-grand');
+    expect(second.slice(at, at + 2)).toEqual(['--confirm-grand', 'foo']);
+    // In front of the command path, where no word of the call can stand.
+    expect(at).toBeGreaterThan(-1);
+    expect(second.lastIndexOf('repo')).toBeGreaterThan(at);
   });
 
   it('a client that cannot elicit is told the confirm argument, and the retry with it runs', async () => {

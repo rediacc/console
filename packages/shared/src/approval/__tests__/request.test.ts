@@ -302,6 +302,27 @@ describe('the summary a raise carries (review 066acae1.3)', () => {
     expect(RaiseActionRequestSchema.safeParse(masked).success).toBe(true);
   });
 
+  it('takes the line with the words as they run, and refuses it in any other form', async () => {
+    const pathKey = 'machine add';
+    const run = { pathKey, params: { user: '-x', port: '' }, positionals: { name: 'one' } };
+    const step = await hashedRaiseStep(run, KEY);
+    const line = "rdc machine add one --user=-x --port=''";
+    expect(summaryCommandLine(entry(pathKey), step)).toBe(line);
+    const body = await raiseBody(step, line);
+    const targets = { machine: 'one', ...summaryTargets(entry(pathKey), step) };
+    const asked = { ...body, summary: { ...body.summary, ...targets } };
+    expect(RaiseActionRequestSchema.safeParse(asked).error?.issues ?? []).toEqual([]);
+    expect(await statedDigestMatches(step, await runStepDigest(run, KEY))).toBe(true);
+    for (const command of [
+      "rdc machine add one --user -x --port ''",
+      "rdc machine add one --port='' --user=-x",
+      'rdc machine add one',
+    ]) {
+      const other = { ...asked, summary: { ...asked.summary, command } };
+      expect(RaiseActionRequestSchema.safeParse(other).success, command).toBe(false);
+    }
+  });
+
   it('refuses a summary command that is not the command of the step the digest covers', async () => {
     // A benign line drawn over the digest of a delete of another repo.
     const swapped = await raiseBody(await hashStep(STEP_A, KEY), 'rdc repo delete app:t2');

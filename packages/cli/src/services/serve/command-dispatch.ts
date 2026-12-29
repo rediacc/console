@@ -33,6 +33,7 @@
 
 import type { ContractCommand, ContractOption } from '@rediacc/shared/cli-contract';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { callWords, dashProblem, flagWords } from '@rediacc/shared/cli-contract/call-words';
 import type { CommandRequest, JobOverlap } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
@@ -41,6 +42,7 @@ import { configFileStorage } from '../../adapters/config-file-storage.js';
 import { createCli } from '../../cli.js';
 import { namedFailureOf } from '../../utils/errors.js';
 import { CONFIRM_CONTEXT, promptRefusal } from '../../utils/prompt-refusal.js';
+import { leadWords, rootOptionsIn } from '../../utils/root-options.js';
 import { withExecutorPrincipal } from '../account/executor-principal.js';
 import { configService } from '../config/config-resources.js';
 import { eventWithinLimits, lineWithinLimits } from '../core/outside-names.js';
@@ -322,7 +324,7 @@ function valueFlag(
           : `--${option.long} does not take the secret value put into it.`
       );
     }
-    return [`--${option.long}`, text];
+    return flagWords(option.long, [text]);
   });
 }
 
@@ -378,8 +380,9 @@ export function buildPositionals(
  * root options, so they lead, exactly as `rdc --output json --yes repo fork ...`
  * does on a laptop.
  *
- * Positionals sit between the path and the flags, bare, so real Commander parses
- * them exactly as a laptop's shell would have handed them over.
+ * Positionals and flags follow the path in the one order every call has
+ * (callWords), so real Commander parses them exactly as a laptop's shell would
+ * have handed them over.
  */
 export function buildArgv(
   entry: ContractCommand,
@@ -388,13 +391,12 @@ export function buildArgv(
   secrets?: ReadonlyMap<string, string>,
   confirmed = true
 ): string[] {
+  const refused = dashProblem(entry, positionals, params);
+  if (refused !== undefined) throw new CommandRejected(refused);
   return [
-    '--output',
-    'json',
-    ...(confirmed ? ['--yes'] : []),
+    ...leadWords(confirmed),
     ...entry.path,
-    ...buildPositionals(entry, positionals),
-    ...buildFlags(entry, params, secrets),
+    ...callWords(buildPositionals(entry, positionals), buildFlags(entry, params, secrets)),
   ];
 }
 
@@ -643,6 +645,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     onEvent,
     steps,
     executor: recordingExecutor,
+    rootOptions: rootOptionsIn(argv),
     ...(args.background ? { background: true } : {}),
     ...(args.attachWhole ? { attachWhole: true } : {}),
     ...(args.principalTokenId ? { caller: args.principalTokenId } : {}),

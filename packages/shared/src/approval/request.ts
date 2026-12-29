@@ -30,6 +30,7 @@ import {
   targetsGrand,
 } from '../auth/approval.js';
 import { isPreviewRun } from '../auth/preview-run.js';
+import { callWords, flagWords, inDeclaredOrder, shownWord } from '../cli-contract/call-words.js';
 import { getCommand } from '../cli-contract/index.js';
 import { isSensitiveParam, MASKED, maskParams } from '../cli-contract/mask.js';
 import type { ContractCommand } from '../cli-contract/types.js';
@@ -137,10 +138,11 @@ type ActionRequestSummary = z.infer<typeof ActionRequestSummarySchema>;
 /** The base64url SHA-256 of a 32-byte poll secret: 43 characters. */
 export const PollVerifierSchema = z.string().length(43).regex(BASE64URL);
 
-function shellWord(value: unknown): string {
-  const text = typeof value === 'string' ? value : JSON.stringify(value);
-  return /^[A-Za-z0-9_./:@=-]+$/.test(text) ? text : `'${text.replaceAll("'", `'\\''`)}'`;
-}
+/** The words that need no quotes on the approve page. */
+const PLAIN_WORD = /^[A-Za-z0-9_./:@=-]+$/;
+
+const textOf = (value: unknown): string =>
+  typeof value === 'string' ? value : JSON.stringify(value);
 
 /** Whether a flag value shows on the command line: a set value, never an unset or false one. */
 function shown(value: unknown): boolean {
@@ -162,21 +164,24 @@ function drawnValue(value: unknown): unknown {
 /**
  * The command line the approve page draws for a step, with every sensitive value masked: an option by the
  * contract's `sensitive` flag (by its name when the contract does not know it, failing closed), a positional by its
- * name (`maskParams`), and any value sent in its hashed form. The requester builds `summary.command` with it, and
+ * name (`maskParams`), and any value sent in its hashed form. The words stand as they run (callWords). The requester builds `summary.command` with it, and
  * the raise schema refuses a summary whose command is anything else, so the page never draws a command the digest
  * does not cover, nor a secret.
  */
 export function summaryCommandLine(entry: ContractCommand | undefined, step: DigestStep): string {
-  const positionals = Object.values(maskParams(undefined, hashedAsMasked(step.positionals)))
+  const positionals = Object.values(
+    maskParams(undefined, hashedAsMasked(inDeclaredOrder(entry, step.positionals ?? {})))
+  )
     .filter((value) => value !== undefined && value !== null)
-    .map(shellWord);
+    .map(textOf);
   // An unset flag is judged on its raw value: masking turns a sensitive null or false into the placeholder,
   // which drew `--flag __redacted__` for a flag the run never passes (review 2a4eea79.3).
   const raw = hashedAsMasked(step.params);
   const flags = Object.entries(maskParams(entry, hashedAsMasked(step.params)))
     .filter(([key, value]) => shown(raw[key]) && shown(value))
-    .map(([key, value]) => (value === true ? `--${key}` : `--${key} ${shellWord(value)}`));
-  return ['rdc', step.pathKey, ...positionals, ...flags].join(' ');
+    .flatMap(([key, value]) => flagWords(key, value === true ? [] : [textOf(value)]));
+  const words = callWords(positionals, flags).map((word) => shownWord(word, PLAIN_WORD));
+  return ['rdc', step.pathKey, ...words].join(' ');
 }
 
 /**

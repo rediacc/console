@@ -3,6 +3,7 @@
 import { fieldsInstead } from '@rediacc/shared/ai/meant';
 import { AI_TOOL_VIEWS } from '@rediacc/shared/ai/suggestion';
 import { type ContractCommand, getCommand } from '@rediacc/shared/cli-contract';
+import { inDeclaredOrder } from '@rediacc/shared/cli-contract/call-words';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { parseRef } from '@rediacc/shared/ref';
@@ -56,16 +57,16 @@ export function requestOf(
   const positionalNames = new Set(entry.positionals.map((p) => p.name));
   const optionByKey = new Map(entry.options.map((o) => [o.long.replaceAll('-', '_'), o.long]));
   const params: Record<string, unknown> = { ...VIEW_SWITCHES[spec.name] };
-  const positionals: Record<string, unknown> = {};
+  const given: Record<string, unknown> = {};
   let background = false;
   for (const [key, value] of Object.entries(input)) {
-    if (positionalNames.has(key)) positionals[key] = value;
+    if (positionalNames.has(key)) given[key] = value;
     else if (optionByKey.has(key)) params[optionByKey.get(key) as string] = value;
     else if (key === BACKGROUND_FIELD && spec.attachWindow) background = value === true;
     // Declared in the schema but neither a positional, an option nor a usable background ask (an undeclared field never reaches here: prepareCall refuses it first); passed on under its own name so prepareCommand refuses it as a smuggled flag.
     else params[key] = value;
   }
-  return { params, positionals, background };
+  return { params, positionals: inDeclaredOrder(entry, given), background };
 }
 
 /** The ref or machine a command names, by flag or by positional (the executor route's own rule). */

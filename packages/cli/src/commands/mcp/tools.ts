@@ -5,6 +5,7 @@ import type {
   ServerContext,
 } from '@modelcontextprotocol/server';
 import { getCommand } from '@rediacc/shared/cli-contract';
+import { dashProblem } from '@rediacc/shared/cli-contract/call-words';
 import { shellQuote } from '@rediacc/shared/command-line/contract-index';
 import { answerHelp, HELP_KINDS, HELP_TOOL_WIRE, HELP_USAGE } from '@rediacc/shared/mcp/help';
 import { publicKnowledge } from '@rediacc/shared/mcp/knowledge/source';
@@ -134,20 +135,35 @@ function withFileText<R extends ExecutionResult | PolledResult>(
   return { ...result, data: pieceFor(args, Buffer.from(data, 'latin1'), createSessionRedactor()) };
 }
 
-/** The refusal of a call that would print a file of passwords (services/redact/settings-files.ts); undefined for any other call. */
-function settingsFileRefusal(
+/** Why this server does not run a call, before any child starts; undefined for a call it runs. */
+function notRunHere(
   tool: ToolDef,
-  args: Record<string, unknown>
-): CallToolResult | undefined {
+  args: Record<string, unknown>,
+  argv: string[]
+): { code: string; message: string } | undefined {
+  const entry = getCommand(tool.commandPath);
+  const byOption = Object.fromEntries(
+    (entry?.options ?? []).map(({ long }) => [long, args[long.replaceAll('-', '_')]])
+  );
+  const dash = entry && dashProblem(entry, args, byOption);
+  if (dash) return { code: 'VALIDATION_ERROR', message: dash };
+  // A file of passwords (services/redact/settings-files.ts).
   const file = settingsFileOf(tool.commandPath, args);
   if (file === undefined) return undefined;
-  const argv = tool.command(args);
   const line = ['rdc', ...argv].map(shellQuote).join(' ');
+  return { code: SETTINGS_FILE, message: settingsFileReason(file, line) };
+}
+
+/** The answer to a call that this server does not run. */
+function refusalOf(tool: ToolDef, args: Record<string, unknown>): CallToolResult | undefined {
+  const argv = tool.command(args);
+  const reason = notRunHere(tool, args, argv);
+  if (reason === undefined) return undefined;
   const refusal: ExecutionResult = {
     success: false,
     command: argv.join(' '),
     data: null,
-    errors: [{ code: SETTINGS_FILE, message: settingsFileReason(file, line) }],
+    errors: [reason],
     warnings: [],
     duration_ms: 0,
   };
@@ -172,7 +188,7 @@ async function executeTool(
   ctx: ServerContext,
   options: McpServerOptions
 ): Promise<CallToolResult | InputRequiredResult> {
-  const refused = settingsFileRefusal(tool, args);
+  const refused = refusalOf(tool, args);
   if (refused) return refused;
   const ahead = withLookBehind(tool.commandPath, args);
   const argv = tool.command(ahead ? { ...ahead, max_bytes: ahead['max-bytes'] } : args);

@@ -5,6 +5,7 @@
  * - Map one CLI command to multiple MCP tools (virtual tools for machine query views)
  * - Have completely custom schema/builder logic
  */
+import { callWords, flagWords } from '@rediacc/shared/cli-contract/call-words';
 import { z } from 'zod';
 import { type McpSurface, READ_TIMEOUT } from '../../config/command-metadata.js';
 import { isTerminalState, type JobStatus } from '../../services/executor/job-client.js';
@@ -25,7 +26,7 @@ const MACHINE_STATUS_VIEWS: ToolDef[] = [
       'List Docker containers on a machine. JSON includes full container details (labels, port_mappings, image), repository resolved to name (original in repository_guid), domain, and autoRoute ({service}.{repo}.{machine}.{baseDomain})',
     schema: { name: z.string().describe('Machine name') },
     commandPath: 'machine status',
-    command: (args) => ['machine', 'status', args.name as string, '--containers'],
+    command: (args) => ['machine', 'status', ...callWords([args.name as string], ['--containers'])],
     isDestructive: false,
     isIdempotent: true,
     timeoutMs: READ_TIMEOUT,
@@ -38,7 +39,7 @@ const MACHINE_STATUS_VIEWS: ToolDef[] = [
       'List the Rediacc-managed services on a machine (name, state, sub-state, restart count, memory, repository resolved to name with original in repository_guid)',
     schema: { name: z.string().describe('Machine name') },
     commandPath: 'machine status',
-    command: (args) => ['machine', 'status', args.name as string, '--services'],
+    command: (args) => ['machine', 'status', ...callWords([args.name as string], ['--services'])],
     isDestructive: false,
     isIdempotent: true,
     timeoutMs: READ_TIMEOUT,
@@ -51,7 +52,11 @@ const MACHINE_STATUS_VIEWS: ToolDef[] = [
       "List deployed repositories on a machine. JSON includes name (resolved from GUID, original in guid field), nests each repo's containers (with domain, autoRoute, repository resolved) and services for hierarchical view",
     schema: { name: z.string().describe('Machine name') },
     commandPath: 'machine status',
-    command: (args) => ['machine', 'status', args.name as string, '--repositories'],
+    command: (args) => [
+      'machine',
+      'status',
+      ...callWords([args.name as string], ['--repositories']),
+    ],
     isDestructive: false,
     isIdempotent: true,
     timeoutMs: READ_TIMEOUT,
@@ -88,8 +93,10 @@ const JOB_WAIT: ToolDef = {
   command: (args) => [
     'job',
     'status',
-    ...(args['job-id'] === undefined ? [] : [String(args['job-id'])]),
-    ...(args.machine === undefined ? [] : ['--machine', String(args.machine)]),
+    ...callWords(
+      args['job-id'] === undefined ? [] : [String(args['job-id'])],
+      args.machine === undefined ? [] : flagWords('machine', [String(args.machine)])
+    ),
   ],
   isDestructive: false,
   isIdempotent: true,

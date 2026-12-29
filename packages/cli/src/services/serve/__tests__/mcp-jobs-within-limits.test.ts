@@ -235,12 +235,12 @@ async function serve(scopes: object[], now = () => Date.now()) {
 
 /** A command as it runs once a person has agreed to it. */
 const agreed = (
-  argv: string[],
+  words: string[],
   limits?: { machines?: string[]; repos?: string[] },
   startedJobs?: { has(id: string): boolean }
 ) =>
   dispatchCommand({
-    prepared: { argv } as PreparedCommand,
+    prepared: { argv: ['--output', 'json', '--yes', ...words] } as PreparedCommand,
     config: structuredClone(CONFIG),
     executor: { execute: () => Promise.reject(new Error('no job starts here')) },
     onEvent: () => undefined,

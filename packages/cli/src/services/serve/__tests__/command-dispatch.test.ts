@@ -185,6 +185,17 @@ describe('positionals', () => {
 });
 
 describe('prepareCommand', () => {
+  it('refuses a name that begins with a dash, and takes any text where a command takes one', () => {
+    expect(() => prepareCommand('repo status', {}, { ref: '--yes' })).toThrow(
+      '<ref> of "rdc repo status" cannot begin with a dash.'
+    );
+    expect(() => prepareCommand('repo up', { machine: '-x' }, { ref: 'demo' })).toThrow(
+      '--machine of "rdc repo up" cannot begin with a dash.'
+    );
+    const { argv } = prepareCommand('repo exec', { user: '-x' }, { ref: 'demo', cmd: '-l' });
+    expect(argv.slice(-4)).toEqual(['--user=-x', '--', 'demo', '-l']);
+  });
+
   it('refuses a command that does not exist', () => {
     expect(() => prepareCommand('repo nonsense', {})).toThrow(/no "rdc repo nonsense" command/i);
   });

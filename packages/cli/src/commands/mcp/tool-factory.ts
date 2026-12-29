@@ -24,6 +24,7 @@ import {
   type ContractOption,
   type ContractPositional,
 } from '@rediacc/shared/cli-contract';
+import { callWords, flagWords } from '@rediacc/shared/cli-contract/call-words';
 import { z } from 'zod';
 import {
   COMMAND_METADATA,
@@ -234,21 +235,15 @@ function pushOptionArgs(
     if (argNames.has(key)) continue;
     const value = toolArgs[key];
     if (value === undefined || value === false) continue;
-    const flag = `--${opt.long}`;
-    if (value === true) {
-      argv.push(flag);
-    } else {
-      argv.push(flag, String(value));
-    }
+    argv.push(...flagWords(opt.long, value === true ? [] : [String(value)]));
   }
 }
 
 /**
  * Build a command factory function that converts MCP args to CLI argv.
  *
- * Positionals are emitted first in declared order, then the flags, the same
- * serialisation rule the contract documents, so the argv a laptop would have
- * typed is reproduced exactly.
+ * The positionals and the flags stand in the one order every call has (callWords), so the argv a laptop would
+ * have typed is reproduced exactly.
  */
 function buildCommandFactory(
   pathParts: string[],
@@ -257,11 +252,12 @@ function buildCommandFactory(
   appendArgs?: string[]
 ): (toolArgs: Record<string, unknown>) => string[] {
   return (toolArgs: Record<string, unknown>) => {
-    const argv = [...pathParts];
-    const argNames = pushPositionalArgs(argv, positionals, toolArgs);
-    pushOptionArgs(argv, options, argNames, toolArgs);
-    if (appendArgs) argv.push(...appendArgs);
-    return argv;
+    const words: string[] = [];
+    const flags: string[] = [];
+    const argNames = pushPositionalArgs(words, positionals, toolArgs);
+    pushOptionArgs(flags, options, argNames, toolArgs);
+    if (appendArgs) flags.push(...appendArgs);
+    return [...pathParts, ...callWords(words, flags)];
   };
 }
 

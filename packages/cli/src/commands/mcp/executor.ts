@@ -226,9 +226,11 @@ export async function executeRdcCommand(
   }
   // The refusals a child gives, the Terms one above all, are in the language this server was started with.
   args.push('--lang', consentLanguage());
-  args.push(...argv, '--output', 'json', '--yes', '--quiet');
+  args.push('--output', 'json', '--yes', '--quiet');
   if (options.background) args.push('--background');
   if (options.confirm !== undefined) args.push(CONFIRM_GRAND_FLAG, options.confirm);
+  // The call stands last: behind a `--` in it, everything belongs to the command.
+  args.push(...argv);
 
   const timeoutMs = options.timeoutMs ?? options.defaultTimeoutMs;
   const bin = resolveRdcBinary();

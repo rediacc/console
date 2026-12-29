@@ -12,10 +12,11 @@ import {
   runBackgroundUpdateWorker,
 } from './services/update/background-updater.js';
 import { handleError } from './utils/errors.js';
+import { ownArgs } from './utils/own-args.js';
 import { runWarmup } from './warmup.js';
 
 // Warmup check: validate bundle coherence before full CLI initialization. Static import required - dynamic import() segfaults in SEA binaries on macOS ARM64.
-if (process.argv.includes('--warmup')) {
+if (ownArgs().includes('--warmup')) {
   process.exit(runWarmup());
 }
 
@@ -40,7 +41,7 @@ if (isMcpServeFastPath(process.argv)) {
       );
       process.exit(1);
     });
-} else if (process.argv.includes('--background-update')) {
+} else if (ownArgs().includes('--background-update')) {
   // Background update worker mode (detached process entry point)
 
   runBackgroundUpdateWorker()

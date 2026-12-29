@@ -124,6 +124,8 @@ export interface CommandRequestContext {
    * its last steps included, and never handed back after JOB_ATTACH_WINDOW_MS.
    */
   attachWhole?: boolean;
+  /** The global options of rdc that the dispatch set for this request (utils/root-options.ts). Every other one is unset in it. */
+  rootOptions?: Readonly<Record<string, unknown>>;
   /** The id of the token of whoever asked (command-dispatch.ts): who polls with it goes on waiting for this very command. */
   caller?: string;
   /**

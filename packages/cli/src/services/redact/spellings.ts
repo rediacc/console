@@ -6,6 +6,8 @@
  * redactor in serve/ai-redactor.ts.
  */
 
+import { asSeen } from '@rediacc/shared/cli-contract/call-words';
+
 /** The value single-quoted for a POSIX shell: `'it'\''s'`. */
 function shellSingleQuoted(value: string): string {
   return `'${value.replace(/'/g, `'\\''`)}'`;
@@ -31,6 +33,9 @@ export function secretSpellings(secret: string): string[] {
     encodeURIComponent(secret),
     JSON.stringify(secret).slice(1, -1),
     shellSingleQuoted(secret),
+    // The value as a part of a longer word on a shown line, in both of its forms (cliLineOf).
+    shellSingleQuoted(secret).slice(1, -1),
+    asSeen(secret),
     shellDoubleEscaped(secret),
     bytes.toString('hex'),
     bytes.toString('hex').toUpperCase(),

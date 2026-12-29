@@ -105,6 +105,7 @@ import { getOutputFormat, handleError, setOutputFormat, ValidationError } from '
 import { nameIdsOfCommand } from './utils/ids-as-names.js';
 import { applyRegistry } from './utils/mode-guard.js';
 import { isDevBuild } from './utils/platform.js';
+import { rootOptionsOf } from './utils/root-options.js';
 import { VERSION } from './version.js';
 
 // Track if i18n has been initialized
@@ -269,7 +270,7 @@ export function createCli(): Command {
     .option('--allow-stored-key', t('options.allowStoredKey'))
     .option('-b, --background', t('options.background'))
     .hook('preAction', async (thisCommand, actionCommand) => {
-      const opts = thisCommand.opts();
+      const opts = rootOptionsOf(thisCommand);
       setInvocationCommand(commandPathOf(actionCommand));
       const effectiveFormat = resolveOutputFormat(
         opts.output as OutputFormat,

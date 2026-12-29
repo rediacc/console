@@ -95,7 +95,13 @@ describe('the background helper', () => {
 
 it('a command dispatched for one executor request leaves the process language alone', async () => {
   await languageOf(['--lang', 'fr']);
-  const context: CommandRequestContext = { output: createOutputState(), stdout: [], stderr: [] };
+  const context: CommandRequestContext = {
+    output: createOutputState(),
+    stdout: [],
+    stderr: [],
+    // The language comes from the dispatch: the words of a call within a context set no global option.
+    rootOptions: { lang: 'de' },
+  };
   expect(await runInRequestContext(context, () => languageOf(['--lang', 'de']))).toBe('de');
   expect(consentLanguage()).toBe('fr');
   expect(process.env.RDC_CONSENT_LANG).toBe('fr');

@@ -616,7 +616,13 @@ describe('container-tier config loading', () => {
       'rediacc'
     );
 
-    const context = { output: createOutputState(), stdout: [] as string[], stderr: [] as string[] };
+    const context = {
+      output: createOutputState(),
+      stdout: [] as string[],
+      stderr: [] as string[],
+      // The words of a call within a context set no global option, so the one of this terminal is named here.
+      rootOptions: { proxy: baseUrl },
+    };
     const exitCode = await runInRequestContext(context, async () => {
       try {
         await createCli().parseAsync(['--proxy', baseUrl, 'repo', 'status', 'demo'], {

@@ -79,7 +79,7 @@ describe('executeRdcCommand lifts the child policy refusal', () => {
     childExits(refusalEnvelope(['AGENT_BLOCKED', 'not for agents']));
     await executeRdcCommand(['repo', 'down', 'foo'], { ...baseOptions, confirm: 'foo' });
     const argv = mockExecFile.mock.calls[0][1] as string[];
-    expect(argv.slice(-2)).toEqual(['--confirm-grand', 'foo']);
+    expect(argv.slice(-5)).toEqual(['--confirm-grand', 'foo', 'repo', 'down', 'foo']);
   });
 });
 

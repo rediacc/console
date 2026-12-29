@@ -16,6 +16,7 @@
  */
 
 import { z } from 'zod';
+import { callWords, flagWords, shownWord } from '../cli-contract/call-words.js';
 import { AI_ASK_FORM_TOOL } from './form.js';
 import { AI_ASK_USER_TOOL } from './question.js';
 
@@ -124,32 +125,28 @@ export const AI_TOOL_VIEWS: Readonly<
   job_wait: { pathKey: 'job status', switches: {} },
 };
 
-/** POSIX-quote a token only when it needs it, so the line stays readable. */
-function shellQuote(token: string): string {
-  if (/^[A-Za-z0-9._/:@%+=,-]+$/.test(token)) return token;
-  return `'${token.replaceAll("'", `'\\''`)}'`;
-}
+/** The words that need no quotes on a shown line. */
+const PLAIN_WORD = /^[A-Za-z0-9._/:@%+=,-]+$/;
 
-/** The quoted words of one argument value; none for an unset one (false, empty, absent). */
+/** The words of one argument value; none for an unset one (false, absent). */
 function valueWords(value: unknown): string[] {
-  if (value === undefined || value === null || value === '' || value === false) return [];
-  if (Array.isArray(value)) return value.map((item) => shellQuote(String(item)));
-  return [shellQuote(String(value))];
+  if (value === undefined || value === null || value === false) return [];
+  return Array.isArray(value) ? value.map(String) : [String(value)];
 }
 
-/** The CLI form of a command: the path, the positionals in order, then each option as `--name value`. */
+/** The CLI form of a command: the path, then the positionals and each option as `--name value` (callWords). */
 export function cliLineOf(command: {
   pathKey: string;
   params: Record<string, unknown>;
   positionals: Record<string, unknown>;
 }): string {
-  const words = ['rdc', command.pathKey];
-  for (const value of Object.values(command.positionals)) words.push(...valueWords(value));
+  const flags: string[] = [];
   for (const [name, value] of Object.entries(command.params)) {
-    if (value === true) words.push(`--${name}`);
-    else if (valueWords(value).length > 0) words.push(`--${name}`, ...valueWords(value));
+    const values = value === true ? [] : valueWords(value);
+    if (value === true || values.length > 0) flags.push(...flagWords(name, values));
   }
-  return words.join(' ');
+  const words = callWords(Object.values(command.positionals).flatMap(valueWords), flags);
+  return ['rdc', command.pathKey, ...words.map((word) => shownWord(word, PLAIN_WORD))].join(' ');
 }
 
 /**
