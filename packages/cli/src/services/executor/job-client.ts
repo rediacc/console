@@ -31,6 +31,7 @@ import { t } from '../../i18n/index.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStdout } from '../core/request-context.js';
+import { beginningOf } from '../redact/shortened.js';
 import { codedAnswer } from './coded-answer.js';
 import { failedJobStderr, type JobOutputCollector } from './job-output-collector.js';
 import { type RenetEnv, type RenetLaunch, sudoRenet } from './renet-launch.js';
@@ -743,7 +744,9 @@ export function extractJsonObject(stdout: string): string {
   const start = stdout.indexOf('{');
   const end = stdout.lastIndexOf('}');
   if (start < 0 || end < start) {
-    throw new Error(`Expected JSON from renet, got: ${stdout.trim().slice(0, 200) || '(empty)'}`);
+    throw new Error(
+      `Expected JSON from renet, got: ${beginningOf(stdout.trim(), 200) || '(empty)'}`
+    );
   }
   return stdout.slice(start, end + 1);
 }
@@ -757,7 +760,7 @@ function extractJsonValue(stdout: string): string {
   const trimmed = stdout.trim();
   const start = trimmed.search(/[[{]|null/);
   if (start < 0) {
-    throw new Error(`Expected JSON from renet, got: ${trimmed.slice(0, 200) || '(empty)'}`);
+    throw new Error(`Expected JSON from renet, got: ${beginningOf(trimmed, 200) || '(empty)'}`);
   }
   return trimmed.slice(start);
 }

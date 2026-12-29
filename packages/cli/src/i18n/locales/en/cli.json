@@ -5290,6 +5290,7 @@
     "useHelpAll": "Use --help-all for extended descriptions"
   },
   "errors": {
+    "oneWordLeftOut": "({{characters}} characters are left out)",
     "machineAnswer": {
       "empty": "The answer of the machine could not be read: it is empty. The same command asks the machine again.",
       "unreadable": "The answer of the machine could not be read: it is not in the form that this rdc knows. The same command asks the machine again."

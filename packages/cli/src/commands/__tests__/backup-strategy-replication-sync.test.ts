@@ -22,6 +22,7 @@ const rules = vi.hoisted(() => ({
 
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    getCurrent: () => Promise.resolve(null),
     getBackupStrategy: () => Promise.resolve(store.strategy),
     setBackupStrategy: (_name: string, update: Record<string, unknown>) => {
       store.strategy = { ...(store.strategy as NonNullable<typeof store.strategy>), ...update };

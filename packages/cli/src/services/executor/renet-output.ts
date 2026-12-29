@@ -9,13 +9,14 @@ import { formatStepDoneLine, getActiveLabel } from '../../utils/timeline.js';
 import { outputService } from '../core/output.js';
 import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
+import { beginningOf, LEFT_OUT, masked } from '../redact/shortened.js';
 import {
   isRenetFlagUnsupported,
   isRenetFunctionUnknown,
   type JobOutputCollector,
   renetOlderThanCliMessage,
 } from './job-client.js';
-import { boundLine, PROBLEM_LINE_MAX_CHARS } from './job-output-collector.js';
+import { PROBLEM_LINE_MAX_CHARS } from './job-output-collector.js';
 import { cleanRelayLine, isLogrusLine, stripRelayPrefix } from './output-lines.js';
 import { createLineSplitter } from './stream-lines.js';
 import type { ExecuteOptions, RenetEvent } from './types.js';
@@ -80,11 +81,13 @@ export function buildRenetExitError(
     return renetOlderThanCliMessage(machineName);
   }
   const base = `renet exited with code ${exitCode}`;
+  // The whole text is masked, and then one line is picked out of it.
+  const [errors, said] = [masked(stderr), masked(stdout)];
   const reason =
-    extractErrorLine(stderr) ??
-    extractErrorLine(stdout) ??
-    lastInformativeLine(stderr) ??
-    lastInformativeLine(stdout);
+    extractErrorLine(errors) ??
+    extractErrorLine(said) ??
+    lastInformativeLine(errors) ??
+    lastInformativeLine(said);
   return reason ? `${base}: ${capReason(reason)}` : base;
 }
 
@@ -168,12 +171,14 @@ export function parseCapturedJson<T>(stdout: string | undefined): T {
     .join('\n');
   const start = stripped.search(/[[{]/);
   if (start === -1) {
-    throw new Error(`no JSON payload in captured output: ${(stdout ?? '').slice(0, 160)}`);
+    throw new Error(`no JSON payload in captured output: ${beginningOf(stdout ?? '', 160)}`);
   }
   const close = stripped[start] === '{' ? '}' : ']';
   const end = stripped.lastIndexOf(close);
   if (end < start) {
-    throw new Error(`unterminated JSON payload in captured output: ${stripped.slice(start, 160)}`);
+    throw new Error(
+      `unterminated JSON payload in captured output: ${beginningOf(stripped.slice(start), 160)}`
+    );
   }
   return JSON.parse(stripped.slice(start, end + 1)) as T;
 }
@@ -186,7 +191,7 @@ function cleanOutputLines(output: string): string[] {
   return output
     .split('\n')
     .map((line) => stripRelayPrefix(line).trim())
-    .filter((line) => line.length > 0 && !/^[{}\][",]/.test(line));
+    .filter((line) => line.length > 0 && line !== LEFT_OUT && !/^[{}\][",]/.test(line));
 }
 
 /** The last cobra-style "Error: ..." line, without the prefix. */
@@ -209,18 +214,19 @@ function lastInformativeLine(output: string): string | undefined {
  * The one line of a failed run's stderr that explains it: the last cobra "Error: ..." line, else the last line that is not log noise. `ignore` drops lines a caller knows are not renet's (ssh's own "Connection to ... closed.").
  */
 export function renetFailureReason(stderr: string, ignore?: RegExp): string | undefined {
+  const clean = masked(stderr);
   const kept = ignore
-    ? stderr
+    ? clean
         .split('\n')
         .filter((line) => !ignore.test(line.trim()))
         .join('\n')
-    : stderr;
+    : clean;
   const reason = extractErrorLine(kept) ?? lastInformativeLine(kept);
   return reason ? capReason(reason) : undefined;
 }
 
 export function capReason(reason: string): string {
-  return boundLine(reason, PROBLEM_LINE_MAX_CHARS);
+  return beginningOf(reason, PROBLEM_LINE_MAX_CHARS);
 }
 
 /**

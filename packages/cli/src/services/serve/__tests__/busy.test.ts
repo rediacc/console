@@ -31,7 +31,8 @@ await vi.hoisted(async () => {
 });
 
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
-import { AiApprovalLedger, APPROVAL_TTL_MS } from '../../ai/approvals.js';
+import { APPROVAL_TTL_MS } from '../../ai/approval-time.js';
+import { AiApprovalLedger } from '../../ai/approvals.js';
 import { AiConversationStore } from '../../ai/autonomy.js';
 import { AiFormLedger } from '../../ai/form-ledger.js';
 import { clearTurnLedgers } from '../../ai/guards/ledger.js';

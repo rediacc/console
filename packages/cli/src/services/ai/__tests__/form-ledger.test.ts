@@ -9,7 +9,7 @@ import { AI_FORM_ANSWERED, AI_FORM_HANDLE_SPENT, type AskFormInput } from '@redi
 import { MASKED } from '@rediacc/shared/cli-contract/mask';
 import { describe, expect, it } from 'vitest';
 import type { SessionPrincipal } from '../../serve/sessions.js';
-import { APPROVAL_TTL_MS } from '../approvals.js';
+import { APPROVAL_TTL_MS } from '../approval-time.js';
 import { AI_FORM_UNKNOWN, AiFormLedger, type FormHandleBinding } from '../form-ledger.js';
 
 const ALICE: SessionPrincipal = {

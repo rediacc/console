@@ -417,9 +417,11 @@ function resultOf(
   extra: Partial<Envelope> = {}
 ): CallToolResult {
   const page = typeof args.page === 'number' ? args.page : 1;
-  const foreign = handsOnForeignText(call.entry.name);
+  const said = envelopeOf(outcome, command);
+  // A failure hands on what the machine and its programs said, whatever the tool.
+  const foreign = handsOnForeignText(call.entry.name) || !said.success;
   const about = foreign ? { about: FOREIGN_TEXT_NOTE } : {};
-  const envelope = { ...about, ...envelopeOf(outcome, command), ...extra };
+  const envelope = { ...about, ...said, ...extra };
   // Cleaned as an object, so that it is still JSON, and before it is cut into pages, where half a value would pass.
   // Over the finished text only the known values go, for one that stands in a key or across two fields.
   const redactor = redactorOf(call);

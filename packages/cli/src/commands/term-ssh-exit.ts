@@ -52,14 +52,17 @@ export function buildSSHExitErrorMessage(
   return message;
 }
 
-/** The last STDERR_TAIL_CHARS of the stderr text added to it. */
+/** The last STDERR_TAIL_CHARS of the stderr text added to it, from the first whole word on. */
 export function createStderrTail(): { add(text: string): void; read(): string } {
   let tail = '';
+  let isCut = false;
   return {
     add(text) {
-      tail = (tail + text).slice(-STDERR_TAIL_CHARS);
+      const all = tail + text;
+      isCut ||= all.length > STDERR_TAIL_CHARS;
+      tail = all.slice(-STDERR_TAIL_CHARS);
     },
-    read: () => tail,
+    read: () => (isCut ? (/\s(.*)$/s.exec(tail)?.[1] ?? '') : tail),
   };
 }
 

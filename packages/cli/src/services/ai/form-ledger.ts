@@ -33,7 +33,8 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import { omitKey } from '@rediacc/shared/utils/omit-key';
 import type { SessionPrincipal } from '../serve/sessions.js';
-import { APPROVAL_TTL_MS, argvHashOf } from './approvals.js';
+import { APPROVAL_TTL_MS } from './approval-time.js';
+import { argvHashOf } from './approvals.js';
 
 /** The code of a form token that is not pending for the bindings presented. */
 export const AI_FORM_UNKNOWN = 'AI_FORM_UNKNOWN';

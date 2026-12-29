@@ -53,9 +53,11 @@ import {
   type RequestProof,
   runInRequestContext,
 } from '../core/request-context.js';
+import { failureWithinLimits } from '../executor/answer-lines.js';
 import type { ExecuteResult, Executor, RenetEvent } from '../executor/types.js';
 import { type ForensicsTicket, withForensicsTicket } from '../forensics/client.js';
 import { RequestIdMinter, withInvocationMinter } from '../jobs/attach.js';
+import { masked, withoutHalfJson } from '../redact/shortened.js';
 import {
   currentRequestTelemetry,
   runWithRequestTelemetry,
@@ -573,6 +575,11 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
 
   // Every machine call a served command makes is one job, attached for the window the executor seam sets and handed back as a ticket when it outlives it: the executor cannot assume the client's connection outlives the work. `onJobStarted` fires once per job so the route can announce the job line. A client-supplied request id is the invocation id: each call of the command mints `<id>:<machine>:<seq>` from it, so a retried POST attaches to the jobs the first one started and a second call of the same command is its own job.
   const minter = args.requestId ? new RequestIdMinter(args.requestId) : undefined;
+  // The values are masked first, and then the names go.
+  const spoken = (text: string): string => {
+    if (args.limits) return lineWithinLimits(masked(text));
+    return args.agent ? withoutHalfJson(text) : text;
+  };
   // Renet's raw `output` events reach the caller only for the call that asked for them (passthroughOutput or --debug): tapExecutor (services/executor/event-tap.ts) decides that per call.
   let refusedOverlaps: JobOverlap[] | undefined;
   const recordingExecutor: Executor = {
@@ -586,6 +593,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
         recordedRank = rank;
       }
       if (args.beforeMachineCall && options.probe !== true) await args.beforeMachineCall();
+      const written = context.stderr.length;
       let result: ExecuteResult;
       try {
         result = await args.executor.execute({
@@ -611,9 +619,12 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
       const { error, errorGuidance } = result;
       result = {
         ...result,
-        ...(error && { error: lineWithinLimits(error) }),
-        ...(errorGuidance && { errorGuidance: lineWithinLimits(errorGuidance) }),
+        ...(error && { error: spoken(error) }),
+        ...(errorGuidance && { errorGuidance: spoken(errorGuidance) }),
       };
+      if (args.limits) result = failureWithinLimits(result, options);
+      // The same words, as they came while the call ran.
+      if (result.withheld) context.stderr.length = Math.min(context.stderr.length, written);
       for (const step of steps.rest(result.cliSteps)) relay(step);
       const probe = options.probe === true;
       if (!probe || lastResult === undefined || lastResultFromProbe) {
@@ -667,7 +678,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   );
 
   const { text: stdout, bytes: stdoutBytes } = joinStdout(context.stdout);
-  const stderr = runInRequestContext(context, () => lineWithinLimits(context.stderr.join('\n')));
+  const stderr = runInRequestContext(context, () => spoken(context.stderr.join('\n')));
   const common = {
     stdout,
     ...(stdoutBytes ? { stdoutBytes } : {}),
@@ -677,13 +688,12 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     ...(functionParams ? { functionParams } : {}),
   };
   // A command that prints nothing is answered with the words of its last machine call.
-  const machineWords = (result: ExecuteResult): ExecuteResult =>
-    result.stdout && !isAnswer
-      ? {
-          ...result,
-          stdout: runInRequestContext(context, () => lineWithinLimits(result.stdout ?? '')),
-        }
-      : result;
+  const machineWords = (result: ExecuteResult): ExecuteResult => {
+    if (result.withheld) return { ...result, stdout: '' };
+    if (!result.stdout || isAnswer || !args.limits) return result;
+    const said = result.stdout;
+    return { ...result, stdout: runInRequestContext(context, () => spoken(said)) };
+  };
 
   if (!outcome.failed) {
     const result = lastResult ?? inertResult(Date.now() - started);

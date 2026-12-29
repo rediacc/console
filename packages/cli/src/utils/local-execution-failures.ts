@@ -2,6 +2,7 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { outputService } from '../services/core/output.js';
 import { answerWithinLimits, lineWithinLimits } from '../services/core/outside-names.js';
 import {
+  areNamesHidden,
   exitProcess,
   setExitCode,
   writeStderr,
@@ -9,6 +10,7 @@ import {
 } from '../services/core/request-context.js';
 import { busyError } from '../services/executor/busy.js';
 import type { ExecuteResult } from '../services/executor/local-executor.js';
+import { endOf, masked } from '../services/redact/shortened.js';
 import { isAgentEnvironment } from './agent-guard.js';
 import type { CliExitError } from './cli-exit-error.js';
 import { getOutputFormat, showError } from './errors.js';
@@ -37,10 +39,9 @@ function pickFailureStream(stderr?: string, stdout?: string): string | undefined
 function failureOutputTail(message: string, stderr?: string, stdout?: string): string | undefined {
   const said = pickFailureStream(stderr, stdout)?.trim();
   if (!said) return undefined;
-  const output = namesAtHand(said);
-
-  const tail =
-    output.length > MAX_OUTPUT_TAIL_CHARS ? `…${output.slice(-MAX_OUTPUT_TAIL_CHARS)}` : output;
+  // A value can hold an id, so the names come after the masks. They come before the cut, which would break an id.
+  const isLong = said.length > MAX_OUTPUT_TAIL_CHARS;
+  const tail = endOf(namesAtHand(isLong ? masked(said) : said), MAX_OUTPUT_TAIL_CHARS);
   // Single-line tails that the enriched error already carries add nothing.
   if (!tail.includes('\n') && message.includes(tail.replace(/^Error:\s*/, ''))) {
     return undefined;
@@ -56,13 +57,15 @@ function failureExitCode(exitCode: number | undefined): number {
     : 1;
 }
 
-/** Undefined when the executor already echoed the full output (non-capture failure path). */
+type Failed = Pick<ExecuteResult, 'outputEchoed' | 'withheld' | 'stderr' | 'stdout'>;
+
+/** Undefined when the executor already echoed the full output (non-capture failure path), or when the words are not for whoever asks. */
 const tailOf = (
-  { outputEchoed, stderr, stdout }: Pick<ExecuteResult, 'outputEchoed' | 'stderr' | 'stdout'>,
+  { outputEchoed, withheld, stderr, stdout }: Failed,
   message: string
 ): string | undefined => {
-  const tail = outputEchoed ? undefined : failureOutputTail(message, stderr, stdout);
-  return tail && lineWithinLimits(tail);
+  const tail = outputEchoed || withheld ? undefined : failureOutputTail(message, stderr, stdout);
+  return tail && areNamesHidden() ? lineWithinLimits(masked(tail)) : tail;
 };
 
 /** Something else has the app: said with its code and its next step. Like every rendered failure it does not end a batch. */
@@ -78,7 +81,14 @@ const guidanceOf = ({ errorGuidance }: Pick<ExecuteResult, 'errorGuidance'>): st
 export function renderLocalExecutionFailure(
   result: Pick<
     ExecuteResult,
-    'error' | 'errorCode' | 'errorGuidance' | 'stderr' | 'stdout' | 'outputEchoed' | 'busyWith'
+    | 'error'
+    | 'errorCode'
+    | 'errorGuidance'
+    | 'stderr'
+    | 'stdout'
+    | 'outputEchoed'
+    | 'withheld'
+    | 'busyWith'
   > & {
     exitCode?: number;
     /** The machine's own answer to a refused call, for `data` of the JSON envelope. */

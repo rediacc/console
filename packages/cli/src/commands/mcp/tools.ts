@@ -8,7 +8,12 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import { shellQuote } from '@rediacc/shared/command-line/contract-index';
 import { answerHelp, HELP_KINDS, HELP_TOOL_WIRE, HELP_USAGE } from '@rediacc/shared/mcp/help';
 import { publicKnowledge } from '@rediacc/shared/mcp/knowledge/source';
-import { wireDescription, wireFieldDescription, wireTitle } from '@rediacc/shared/mcp/wire';
+import {
+  FOREIGN_TEXT_NOTE,
+  wireDescription,
+  wireFieldDescription,
+  wireTitle,
+} from '@rediacc/shared/mcp/wire';
 import { z } from 'zod';
 import {
   SETTINGS_FILE,
@@ -196,8 +201,21 @@ async function executeTool(
   }
   const page = tool.pageable && typeof args.page === 'number' ? args.page : 1;
   result = withFileText(tool, args, result);
-  const text = JSON.stringify(createSessionRedactor().scrub(result), null, 2);
-  return pageOf(text, page, tool.pageable === true, !result.success);
+  return answerWith(result, page, tool.pageable === true);
+}
+
+/** The masked page. A failure hands on what the machine and its programs said, whatever the tool, so it has the note. */
+function answerWith(
+  result: ExecutionResult | PolledResult,
+  page: number,
+  isPageable: boolean
+): CallToolResult {
+  const said = result.success ? result : { about: FOREIGN_TEXT_NOTE, ...result };
+  const text = JSON.stringify(createSessionRedactor().scrub(said), null, 2);
+  const answer = pageOf(text, page, isPageable, !result.success);
+  // A later page starts in the middle of the text.
+  if (result.success || page === 1) return answer;
+  return { ...answer, content: [{ type: 'text', text: FOREIGN_TEXT_NOTE }, ...answer.content] };
 }
 
 /** A field with the short words both servers use (shared mcp/wire.ts); an optional one carries its text inside. */

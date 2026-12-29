@@ -4,6 +4,7 @@
  * synchronous run.
  */
 
+import { beginningOf, masked, maskedLines } from '../redact/shortened.js';
 import { codedAnswer } from './coded-answer.js';
 import type { RenetEvent } from './types.js';
 
@@ -20,7 +21,7 @@ import type { RenetEvent } from './types.js';
  * newline-terminated reproduces the non-events stdout, bridge relay prefixes and
  * all. That is precisely what `parseCapturedJson` expects.
  *
- * Kept dependency-free and separate from rendering on purpose: capturing the
+ * Kept separate from rendering on purpose: capturing the
  * output must not depend on whether, or how, the caller wants it drawn.
  */
 export interface JobOutputCollector {
@@ -58,15 +59,10 @@ const TAIL_MAX_LINES = 20;
 const TAIL_MAX_LINE_CHARS = 300;
 /** An error or a warning may be longer: what the machine waits for, and what to do about it, stand at its end. */
 export const PROBLEM_LINE_MAX_CHARS = 1000;
+/** So many lines are kept to be masked as one text. */
+const MASKED_LINES = 2000;
 
-/** Cut at the width, one unit earlier when the cut would split a surrogate pair into a lone high surrogate. */
-export const boundLine = (msg: string, width: number): string => {
-  if (msg.length <= width) return msg;
-  const last = msg.charCodeAt(width - 1);
-  const cut = last >= 0xd800 && last <= 0xdbff ? width - 1 : width;
-  return `${msg.slice(0, cut)}…`;
-};
-const boundProblemLine = (msg: string): string => boundLine(msg, PROBLEM_LINE_MAX_CHARS);
+const boundProblemLine = (msg: string): string => beginningOf(msg, PROBLEM_LINE_MAX_CHARS);
 
 const isProblem = ({ level }: RenetEvent): boolean => level === 'error' || level === 'warning';
 
@@ -80,7 +76,7 @@ const isCoded = (msg: string): boolean => /^\{"code":"\w+"/.test(msg);
  */
 export function failedJobStderr(stderr: string, tail: string): string {
   const inTail = new Set(tail.split('\n'));
-  const older = stderr
+  const older = masked(stderr)
     .split('\n')
     .filter((line) => line !== '' && !inTail.has(boundProblemLine(line)))
     .map(boundProblemLine)
@@ -89,16 +85,26 @@ export function failedJobStderr(stderr: string, tail: string): string {
   return older.length === 0 ? tail : `${older.join('\n')}\n${tail}`;
 }
 
-/** Keep the newest log lines of any level, bounded in count and width. */
-function rememberLogLine(tailLines: string[], event: RenetEvent): void {
-  if (event.type !== 'log' || !event.msg) return;
-  tailLines.push(
-    isProblem(event) || isCoded(event.msg)
-      ? boundProblemLine(event.msg)
-      : boundLine(event.msg, TAIL_MAX_LINE_CHARS)
-  );
-  if (tailLines.length > TAIL_MAX_LINES) tailLines.shift();
+interface LogLine {
+  msg: string;
+  width: number;
 }
+
+/** Keep the newest log lines of any level. */
+function rememberLogLine(lines: LogLine[], event: RenetEvent): void {
+  if (event.type !== 'log' || !event.msg) return;
+  const isWhole = isProblem(event) || isCoded(event.msg);
+  const width = isWhole ? PROBLEM_LINE_MAX_CHARS : TAIL_MAX_LINE_CHARS;
+  lines.push({ msg: event.msg, width });
+  if (lines.length > MASKED_LINES) lines.shift();
+}
+
+/** The last of the lines, bounded in count and width, and masked together before that. */
+const tailOf = (lines: readonly LogLine[]): string =>
+  maskedLines(lines.map(({ msg }) => msg))
+    .flatMap((msg, at) => (msg === '' ? [] : [beginningOf(msg, lines[at].width)]))
+    .slice(-TAIL_MAX_LINES)
+    .join('\n');
 
 /** The step timing a `step_done` event contributes, or null when incomplete. */
 function stepDoneEntry(
@@ -118,7 +124,7 @@ export function createJobOutputCollector(): JobOutputCollector {
   let stdout = '';
   let stderr = '';
   let refusal: string | undefined;
-  const tailLines: string[] = [];
+  const logLines: LogLine[] = [];
   const steps: { name: string; duration_ms: number; detail?: string }[] = [];
 
   return {
@@ -126,7 +132,7 @@ export function createJobOutputCollector(): JobOutputCollector {
       stdout += outputEventText(event);
       stderr += logEventText(event);
       if (event.type === 'log' && event.msg && codedAnswer(event.msg)) refusal ??= event.msg;
-      else rememberLogLine(tailLines, event);
+      else rememberLogLine(logLines, event);
       const step = stepDoneEntry(event);
       if (step) steps.push(step);
     },
@@ -140,7 +146,7 @@ export function createJobOutputCollector(): JobOutputCollector {
       return refusal;
     },
     get tail() {
-      return tailLines.join('\n');
+      return tailOf(logLines);
     },
     get steps() {
       return steps;

@@ -6,6 +6,7 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { optStr } from '../services/jobs/steps-support.js';
+import { endOf } from '../services/redact/shortened.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
@@ -109,7 +110,7 @@ function throwListFailure(result: ExecuteResult): never {
     result,
     t('commands.shortcuts.run.failedLocal', { error: result.error })
   );
-  const tail = (result.stderr ?? result.error ?? '').toString().trim().slice(-400);
+  const tail = endOf((result.stderr ?? result.error ?? '').toString().trim(), 400);
   throw new Error(tail ? `backup list failed: ${namesAtHand(tail)}` : 'backup list failed');
 }
 

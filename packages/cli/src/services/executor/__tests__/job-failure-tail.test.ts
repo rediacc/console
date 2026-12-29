@@ -63,11 +63,13 @@ describe('failed job result', () => {
     });
     const collector = createJobOutputCollector();
     collector.consume(infoLine(answer));
+    collector.consume(infoLine('word '.repeat(80)));
     collector.consume(infoLine(`{"level":"${'x'.repeat(400)}"}`));
     const lines = jobStatusToExecuteResult(status, 1, collector).stderr?.split('\n') ?? [];
     expect(lines).toContain(answer);
-    // CONTROL: any other line of that length is cut.
-    expect(lines.at(-1)).toHaveLength(301);
+    // CONTROL: any other line of that length is cut between two words, and one that is a single word is told.
+    expect(lines.at(-2)).toHaveLength(300);
+    expect(lines.at(-1)).toBe('… (412 characters are left out)');
   });
 
   it('carries the bounded tail of info-level log lines', () => {

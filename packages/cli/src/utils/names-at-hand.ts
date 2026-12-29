@@ -3,7 +3,9 @@
  * warnings and the lines of a running job from places that cannot wait for the config. So the names are read before the call.
  */
 
+import { configService } from '../services/config/config-resources.js';
 import { currentRequestContext } from '../services/core/request-context.js';
+import { maskValuesOf } from '../services/redact/shortened.js';
 import { createGuidResolver, createRepoNameResolver, loadGuidMap } from './guid-resolver.js';
 import { withoutHubUser } from './hub-user-in-text.js';
 import { withRepoNames } from './repo-names-in-text.js';
@@ -36,12 +38,16 @@ export async function repoNamesInText(): Promise<InText> {
 let ofProcess: InText = asItCame;
 const ofRequest = new WeakMap<object, InText>();
 
-/** Read the names for {@link namesAtHand}. */
+/** Read the names for {@link namesAtHand}, and the values that stay out of a shortened text. */
 export async function prepareNames(): Promise<void> {
   const context = currentRequestContext();
   const names = await repoNamesInText();
-  if (context) ofRequest.set(context, names);
-  else ofProcess = names;
+  if (context) {
+    ofRequest.set(context, names);
+    return;
+  }
+  ofProcess = names;
+  maskValuesOf(await configService.getCurrent().catch(() => null));
 }
 
 /** `text` with the names that {@link prepareNames} has read, or as it came when nothing has been read. */

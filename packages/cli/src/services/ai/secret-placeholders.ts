@@ -8,7 +8,7 @@
 
 import { createHmac, randomBytes } from 'node:crypto';
 import type { KnownSecret, RedactionSpan } from '../redact/redactor.js';
-import { APPROVAL_TTL_MS } from './approvals.js';
+import { APPROVAL_TTL_MS } from './approval-time.js';
 
 const PLACEHOLDER = /⟦secret:([A-Za-z0-9_./-]*)⟧/g;
 

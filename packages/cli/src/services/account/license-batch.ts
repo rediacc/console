@@ -11,6 +11,7 @@ import type { MachineConfig } from '../../types/index.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
+import { beginningOf } from '../redact/shortened.js';
 import { warnWithoutApps } from '../serve/apps-at-hand.js';
 import { telemetryService } from '../telemetry/telemetry.js';
 import { accountServerFetch } from './account-client.js';
@@ -183,7 +184,7 @@ function pickServerErrorSample(
 ): string | undefined {
   if (failures.length === 0) return undefined;
   const idx = serverFailuresStart < failures.length ? serverFailuresStart : 0;
-  return failures[idx].error.slice(0, 200);
+  return beginningOf(failures[idx].error, 200);
 }
 
 function requiredRepoErrorSample(
@@ -251,7 +252,7 @@ function foreignSkipSample(
 ): string | undefined {
   if (foreignSkips.length === 0) return undefined;
   if (requiredGuid) return requiredRepoErrorSample(failures, requiredGuid);
-  return foreignSkips[0].error.slice(0, 200);
+  return beginningOf(foreignSkips[0].error, 200);
 }
 
 export function refreshRepoLicensesBatch(

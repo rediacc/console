@@ -25,6 +25,7 @@ const strategy = vi.hoisted(() => ({
 }));
 vi.mock('../../config/config-resources.js', () => ({
   configService: {
+    getCurrent: () => Promise.resolve(null),
     getBackupStrategy: () => Promise.resolve(strategy),
     removeBackupDestination: () => Promise.resolve(),
     listBackupStrategies: () => Promise.resolve({}),

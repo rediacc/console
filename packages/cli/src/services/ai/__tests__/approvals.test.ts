@@ -6,12 +6,12 @@
 
 import { describe, expect, it } from 'vitest';
 import type { AiApprovalSubmit } from '../../serve/ai-routes.js';
+import { APPROVAL_TTL_MS } from '../approval-time.js';
 import {
   AI_APPROVAL_ANSWERED,
   AI_APPROVAL_COMMAND_MISMATCH,
   AI_APPROVAL_UNKNOWN,
   AiApprovalLedger,
-  APPROVAL_TTL_MS,
   argvHashOf,
 } from '../approvals.js';
 

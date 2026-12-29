@@ -33,9 +33,7 @@ import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import type { AiApprovalCommand } from '@rediacc/shared/cli-contract/wire';
 import type { AiApprovalSubmit, AiApprovalVerdict } from '../serve/ai-routes.js';
 import type { SessionPrincipal } from '../serve/sessions.js';
-
-/** How long a pending approval waits for its answer, and how long an approved grant waits for its run. */
-export const APPROVAL_TTL_MS = 15 * 60 * 1000;
+import { APPROVAL_TTL_MS } from './approval-time.js';
 
 /** Pending approvals kept at once; the oldest is dropped beyond this. */
 const MAX_PENDING = 10_000;

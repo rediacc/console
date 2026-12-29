@@ -260,6 +260,8 @@ export interface ExecuteResult {
   busyWith?: BusyWith;
   /** The call ended in rdc before it went to the machine, so nothing was done there and the machine said nothing. */
   neverSent?: true;
+  /** The words of the machine are not for whoever asks, and stand in no field that is shown. `stdout` is there for the command alone. */
+  withheld?: true;
   /** Whether execution succeeded */
   success: boolean;
   /** Exit code from renet */

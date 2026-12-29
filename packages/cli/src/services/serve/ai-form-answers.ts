@@ -1,5 +1,5 @@
 import type { AiFormAnswerRecord, AskFormInput } from '@rediacc/shared/ai/form';
-import { APPROVAL_TTL_MS } from '../ai/approvals.js';
+import { APPROVAL_TTL_MS } from '../ai/approval-time.js';
 import type { PlannedCommand } from './form-plan.js';
 import type { SessionPrincipal } from './sessions.js';
 

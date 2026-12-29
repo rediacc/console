@@ -32,6 +32,7 @@ import { askInput } from '../../utils/prompt.js';
 import { suspendSpinner } from '../../utils/spinner.js';
 import { getEffectiveConfigName } from '../config/config-name.js';
 import { writeStderr } from '../core/request-context.js';
+import { endOf } from '../redact/shortened.js';
 import type { AccountFetchError } from './account-client.js';
 
 /** Code entries allowed per process before giving up; the server's own lock sits at 5 failures. */
@@ -176,7 +177,7 @@ function judgeCodeOutcome(
 function codeFromCommand(command: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const fail = (detail: string, stderr: string): void => {
-      const tail = stderr.trim().slice(-CODE_COMMAND_STDERR_TAIL);
+      const tail = endOf(stderr.trim(), CODE_COMMAND_STDERR_TAIL);
       reject(
         mismatchError(
           t('errors.subscription.ipRebind.codeCommandFailed', {

@@ -12,6 +12,7 @@ import { DEFAULTS } from '@rediacc/shared/config';
 import { configService } from '../config/config-resources.js';
 import { extractRenetToLocal, isSEA } from '../core/embedded-assets.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
+import { beginningOf } from '../redact/shortened.js';
 import { childTelemetryEnv } from '../telemetry/telemetry-switch.js';
 
 /**
@@ -259,7 +260,7 @@ class OpsExecutorService {
       return JSON.parse(result.stdout) as T;
     } catch {
       throw new Error(
-        `Failed to parse JSON output from renet ops ${subcommand}: ${result.stdout.slice(0, 200)}`
+        `Failed to parse JSON output from renet ops ${subcommand}: ${beginningOf(result.stdout, 200)}`
       );
     }
   }

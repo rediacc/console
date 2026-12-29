@@ -23,6 +23,7 @@ import { notify } from '../core/notices.js';
 import { outputService } from '../core/output.js';
 import { isRenetFlagUnsupported, renetOlderThanCliMessage } from '../executor/job-client.js';
 import { parseCapturedJson } from '../executor/renet-output.js';
+import { beginningOf } from '../redact/shortened.js';
 
 /** The renet function that runs `renet runtime converge`. */
 export const CONVERGE_FUNCTION = 'machine_converge_runtime';
@@ -199,7 +200,7 @@ function isRuntimeStatus(value: unknown): value is RuntimeStatus {
 function parseRuntimeStatus(stdout: string): RuntimeStatus {
   const parsed = parseCapturedJson<unknown>(stdout);
   if (!isRuntimeStatus(parsed)) {
-    throw new Error(`unexpected runtime status payload: ${stdout.slice(0, 160)}`);
+    throw new Error(`unexpected runtime status payload: ${beginningOf(stdout, 160)}`);
   }
   return parsed;
 }
