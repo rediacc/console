@@ -218,7 +218,8 @@ function pathKind(child: PathChild, root: boolean): SuggestionKind {
 /** What most lines begin with; in the open list these groups stand before the others, which keep the order of the alphabet. */
 const FIRST_GROUPS = ['repo', 'machine', 'backup', 'blueprint', 'job'] as const;
 
-function placeOf(word: string, index: number): number {
+/** The place of a group among the groups, or of a command by its group: the common ones first, then by `index`. */
+export function placeOf(word: string, index: number): number {
   const place = FIRST_GROUPS.findIndex((name) => name === word);
   return place === -1 ? FIRST_GROUPS.length + index : place;
 }

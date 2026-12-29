@@ -3,7 +3,13 @@
  * ResourceSource, shared by the web command box, the panel prompt, Cmd+K
  * command mode, recipes and `rdc __complete`.
  */
-export { complete, matchRank, type Suggestion, type SuggestionKind } from './complete.js';
+export {
+  complete,
+  matchRank,
+  placeOf,
+  type Suggestion,
+  type SuggestionKind,
+} from './complete.js';
 export {
   editDistance,
   findFlag,
