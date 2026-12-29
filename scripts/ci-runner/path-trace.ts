@@ -3282,7 +3282,8 @@ async function selftest(): Promise<number> {
     return v.kind === 'paths' ? v.paths.join(',') : v.reason;
   };
   check(
-    pathsOf(100) === 'packages/cli/src/**' && pathsOf(99) === cliFiles(99).sort(byteOrder).join(','),
+    pathsOf(100) === 'packages/cli/src/**' &&
+      pathsOf(99) === cliFiles(99).sort(byteOrder).join(','),
     `a hundred files of rdc stand as the whole tree, 99 stand by name (got ${pathsOf(100).slice(0, 80)})`
   );
   const v4 = fold(attribute(mk(['a/one.txt', '.git/index']), view), view);
