@@ -13,7 +13,9 @@ import { ResultStore, resultScopeOf } from '../result-store.js';
 import { estimateTokens, RESULT_TOKEN_BUDGET, viewOf } from '../result-view.js';
 import {
   callKeyOf,
+  heardByConnection,
   modelOutputOf,
+  RAW_FOR_PAGE_LIMIT,
   runSummaryOf,
   shapeOutput,
   TurnMemo,
@@ -554,5 +556,37 @@ describe('the tool-result path', () => {
       /BEGIN UNTRUSTED TOOL OUTPUT [0-9a-f]{24}\nr1\trepo_list machine=hostinger\tok, 17 rows\n/
     );
     expect(ledgerOf([], createRedactor())).toBe('');
+  });
+});
+
+describe('a result as a connection hears it', () => {
+  const [first, second] = [`ghp_${'a1B2'.repeat(9)}`, `ghp_${'c3D4'.repeat(9)}`];
+  const shapedOf = (printed: string) =>
+    shapeOutput(printed, {
+      ...{ tool: 'repo logs', input: {}, status: 'ok' },
+      redactor: createRedactor(),
+    });
+
+  it('has every marked value masked and no mark, and the text between them as it was printed', () => {
+    const shaped = shapedOf(`one ${first} two ${second} three`);
+    expect(shaped.redactions).toHaveLength(2);
+    const heard = heardByConnection({ status: 'ok', ...shaped }) as { raw: string };
+    expect(heard).toMatchObject({ status: 'ok', output: shaped.output });
+    expect(heard).not.toHaveProperty('redactions');
+    expect(heard.raw).toMatch(/^one \S+ two \S+ three$/);
+    expect(heard.raw).not.toMatch(/ghp_/);
+  });
+
+  it('holds no part of a value that the cut of a long text runs through', () => {
+    const shaped = shapedOf(`${'x '.repeat(RAW_FOR_PAGE_LIMIT / 2 - 10)}${first} end`);
+    expect(shaped.raw).toContain(first.slice(0, 12));
+    expect((heardByConnection(shaped) as { raw: string }).raw).not.toContain('ghp_');
+  });
+
+  it('is the same where nothing was printed or nothing marked', () => {
+    const refused = { status: 'refused', reason: 'no' };
+    expect(heardByConnection(refused)).toBe(refused);
+    expect(heardByConnection(shapedOf('plain'))).toMatchObject({ raw: 'plain' });
+    expect(heardByConnection(null)).toBeNull();
   });
 });

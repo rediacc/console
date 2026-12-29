@@ -119,6 +119,7 @@ import {
   type StartedJob,
   suggestionsOf,
   ToolRunLog,
+  toldTo,
   turnEffortOf,
 } from './ai-chat-tools.js';
 import { chatFeedbackHost } from './ai-feedback-host.js';
@@ -163,7 +164,6 @@ export const AI_ROUTES = {
   ...AI_FORM_ROUTES,
 } as const;
 
-export { AI_ALLOWANCE_UNKNOWN } from './ai-approval-routes.js';
 export {
   AI_MODE_DISABLED,
   AI_PROFILE_UNRESOLVED,
@@ -447,7 +447,7 @@ export function registerAiRoutes(
           questions: event.questions,
         });
       }
-      io.emit(event);
+      io.emit(toldTo(session, event));
       const card = guards.cardAfter(event);
       if (card) emit(card);
     };

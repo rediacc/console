@@ -54,12 +54,12 @@ import {
   AgentSessionUnavailable,
 } from '../agent-grant-session.js';
 import { AI_APPROVAL_NAME_REQUIRED, AI_APPROVAL_STEPUP_REQUIRED } from '../ai-approval.js';
+import { AI_ALLOWANCE_UNKNOWN } from '../ai-approval-routes.js';
 import { AI_APPROVAL_SPENT } from '../ai-chat-resume.js';
 import { AI_GRANT_UNAVAILABLE } from '../ai-chat-tools.js';
 import { SessionRedactor } from '../ai-redactor.js';
 import { ACCOUNT_ATTESTED_FIELDS, AI_FIELD_NOT_ATTESTED } from '../ai-request-schemas.js';
 import {
-  AI_ALLOWANCE_UNKNOWN,
   AI_MODE_DISABLED,
   AI_PROFILE_UNRESOLVED,
   AI_ROUTES,
@@ -2950,7 +2950,7 @@ describe('the approval token, end to end', () => {
     expect(startedJobs.has('job-2')).toBe(false);
   });
 
-  it('masks a value in a live event for a connection, and shows a person what their own command prints', async () => {
+  it('masks a value for a connection, live and in the result, and shows a person what their own command prints', async () => {
     const value = `ghp_${'A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8'}`;
     const agentGrants = {
       acquire: () =>
@@ -2966,21 +2966,37 @@ describe('the approval token, end to end', () => {
       executor: {
         execute: (options) => {
           options.onEvent?.({ type: 'log', level: 'info', msg: `token ${value}` } as never);
-          return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout: '{}' });
+          const stdout = `before\ntoken ${value}\nafter`;
+          return Promise.resolve({ success: true, exitCode: 0, durationMs: 1, stdout });
         },
       },
     });
     store.set(OWNER_PRINCIPAL, CHAT.conversationId, 'skip');
     store.set(OWNER_PRINCIPAL, 'conv-own', 'skip');
-    const eventsOf = async (body: object) =>
-      (await lines(await chat(hono, body)))
-        .filter((line) => (line as { kind?: string }).kind === 'event')
-        .map((line) => JSON.stringify(line))
-        .join();
-    const heard = await eventsOf({ ...CHAT, grant: { grantId: 'g1', secret: 'secret' } });
-    expect(heard).toContain('token ');
-    expect(heard).not.toContain(value);
-    expect(await eventsOf({ ...CHAT, conversationId: 'conv-own' })).toContain(value);
+    /** All lines of the turn, and the result of its command among them. */
+    const heardOf = async (body: object) => {
+      const all = await lines(await chat(hono, body));
+      const results = all
+        .map((line) => (line as { ai?: { type?: string; output?: object } }).ai)
+        .filter((event) => event?.type === 'tool_result');
+      return {
+        live: JSON.stringify(all.filter((line) => (line as { kind?: string }).kind === 'event')),
+        all: JSON.stringify(all),
+        result: results[0]?.output as { raw?: string; redactions?: object[] } | undefined,
+      };
+    };
+    const heard = await heardOf({ ...CHAT, grant: { grantId: 'g1', secret: 'secret' } });
+    expect(heard.live).toContain('token ');
+    expect(heard.all).not.toContain(value);
+    // The rest of the text is there, and no mark says where a value stood in one that has none.
+    expect(heard.result?.raw).toMatch(/^before\ntoken ⟦secret:\S+⟧\nafter/);
+    expect(heard.result).not.toHaveProperty('redactions');
+
+    const own = await heardOf({ ...CHAT, conversationId: 'conv-own' });
+    expect(own.live).toContain(value);
+    expect(own.result?.raw).toContain(value);
+    // One mark for each place; the command says its text again in what it could not read.
+    expect(own.result?.redactions?.length).toBe((own.result?.raw ?? '').split(value).length - 1);
   });
 
   it('cancels the machine job of a running tool call when the client aborts', async () => {

@@ -8,6 +8,7 @@ import { getCommand } from '@rediacc/shared/cli-contract';
 import { maskParams } from '@rediacc/shared/cli-contract/mask';
 import {
   type AiApprovalCommand,
+  type AiEvent,
   MAX_RUN_ID_CHARS,
   type StreamLine,
 } from '@rediacc/shared/cli-contract/wire';
@@ -30,7 +31,13 @@ import {
 import { searchTool } from '../ai/search/tool.js';
 import { type SmokeResult } from '../ai/smoke.js';
 import { SuggestionBudget } from '../ai/suggest.js';
-import { isMemoRead, modelOutputOf, resultQueryTool, withTurnMemo } from '../ai/tool-results.js';
+import {
+  heardByConnection,
+  isMemoRead,
+  modelOutputOf,
+  resultQueryTool,
+  withTurnMemo,
+} from '../ai/tool-results.js';
 import {
   type AiToolContext,
   type AiToolGate,
@@ -487,6 +494,12 @@ async function runChatTool(
   } finally {
     jobs.settled();
   }
+}
+
+/** An event as the caller of a session hears it: whoever runs on a connection gets no text that is not masked. */
+export function toldTo({ handle }: ChatSession, event: AiEvent): AiEvent {
+  if (handle.grantId === '' || event.type !== 'tool_result') return event;
+  return { ...event, output: heardByConnection(event.output) };
 }
 
 /** The tool context minus a dispatcher: its `run` refuses, so a call that has none can never dispatch. */

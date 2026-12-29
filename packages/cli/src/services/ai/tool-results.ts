@@ -17,7 +17,7 @@ import { type ToolResultPart, type ToolSet, tool } from 'ai';
 
 type ToolResultOutput = ToolResultPart['output'];
 
-import type { RedactionSpan } from '../redact/redactor.js';
+import { placeholderOf, type RedactionSpan } from '../redact/redactor.js';
 import { envelopeText, type ResultEnvelope } from './guards/envelope.js';
 import {
   RESULT_QUERY_DESCRIPTION,
@@ -75,6 +75,22 @@ function pageFieldsOf(
     .filter((span) => span.start < kept)
     .map((span) => ({ ...span, end: Math.min(span.end, kept) }));
   return { raw: pageRaw, ...(redactions.length === 0 ? {} : { redactions }) };
+}
+
+/**
+ * A tool result as a caller on a connection hears it, whose answers are masked throughout: its printed text with each marked
+ * region masked, as the model reads it, and no marks. The person's own page gets the text as it was printed.
+ */
+export function heardByConnection(output: unknown): unknown {
+  const { raw, redactions = [], ...rest } = (output ?? {}) as Partial<ShapedOutput>;
+  if (raw === undefined) return output;
+  let text = '';
+  let at = 0;
+  for (const { start, end, label } of redactions) {
+    text += raw.slice(at, start) + placeholderOf(label);
+    at = end;
+  }
+  return { ...rest, raw: text + raw.slice(at) };
 }
 
 /**
