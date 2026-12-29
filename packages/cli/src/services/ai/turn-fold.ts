@@ -229,6 +229,7 @@ export class TurnFold {
         });
         break;
       case 'finish-step':
+        this.input.onStation?.('call_ended');
         this.finishStep(part);
         break;
       case 'finish':

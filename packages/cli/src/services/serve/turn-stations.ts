@@ -10,6 +10,8 @@ import type { RequestTiming } from './request-timing.js';
 
 /** One station and when it was passed. A model call is there once per call. */
 export type Station =
+  /** The routing service began to start this executor, which was asleep. */
+  | 'wake'
   | 'received'
   | 'opened'
   | 'signed_in'
@@ -18,6 +20,8 @@ export type Station =
   | 'turn_begins'
   | 'call_sent'
   | 'call_answered'
+  /** The model has said all of one call; what follows are its commands, or the end. */
+  | 'call_ended'
   | 'model_done'
   | 'stored';
 
@@ -44,10 +48,16 @@ export class TurnStations {
     | undefined;
   private firstCall: { cpu_ms: number; blocked_ms: number } | undefined;
 
-  constructor(request: Request, timing: Pick<RequestTiming, 'originMs' | 'receivedAtMs'>) {
+  constructor(
+    request: Request,
+    timing: Pick<RequestTiming, 'originMs' | 'receivedAtMs'> & Partial<Pick<RequestTiming, 'legs'>>
+  ) {
     const arrived = arrivals.get(request) ?? timing.receivedAtMs;
     // The account and routing legs lie before the arrival; the clock of the request was started after it was opened.
     this.origin = timing.originMs - (timing.receivedAtMs - arrived);
+    const woken = timing.legs?.find(({ name }) => name === 'executor_start')?.started_at_ms;
+    // The legs are counted back from the start of the request's clock, which lies the opening of the request later.
+    if (woken !== undefined) this.at('wake', woken - (timing.receivedAtMs - arrived));
     this.at('received', arrived);
     this.at('opened', timing.receivedAtMs);
   }

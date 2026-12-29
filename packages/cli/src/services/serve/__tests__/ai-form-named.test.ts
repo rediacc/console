@@ -136,7 +136,7 @@ it('ends a turn with the times of its stations, a model call each time it is mad
   expect(kind).toBe('stations');
   expect(stations.map(([name]) => name)).toEqual([
     ...['received', 'opened', 'signed_in', 'config_read', 'session_ready', 'turn_begins'],
-    ...['call_sent', 'call_answered', 'model_done', 'stored'],
+    ...['call_sent', 'call_answered', 'call_ended', 'model_done', 'stored'],
   ]);
   const times = stations.map(([, at]) => at);
   expect(times).toEqual([...times].sort((a, b) => a - b));

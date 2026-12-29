@@ -54,7 +54,7 @@ export interface AiTurnInput {
   /** Told each model call as it ends (usage.ts); a call cut short by an abort is not told. */
   onModelCall?: (call: AiModelCall) => void;
   /** Told when a model call is sent and when its answer begins. */
-  onStation?: (station: 'call_sent' | 'call_answered') => void;
+  onStation?: (station: 'call_sent' | 'call_answered' | 'call_ended') => void;
   /** The unverified-facts guard (fact-guard.ts); absent: no guard. */
   factGuard?: { priorEvidence: boolean; names: readonly string[] };
   /**
