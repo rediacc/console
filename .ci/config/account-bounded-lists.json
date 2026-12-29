@@ -319,8 +319,8 @@
       "reason": "BLOCKER: client-side schema parse issues of the one config being saved, not a server list; the gate's state-level taint sees setSaveState also take the save answer, and the count is bounded by that config's fields"
     },
     {
-      "file": "pages/console/Console.tsx",
-      "site": "ResourcesPanel hubTiles(resources, failedRuns).map",
+      "file": "components/console/ResourceTiles.tsx",
+      "site": "ResourceTiles hubTiles(resources, failedRuns).map",
       "kind": "bounded",
       "reason": "BLOCKER: hubTiles returns a literal array of the console hub tiles; the fetched resources only fill each tile's count"
     },

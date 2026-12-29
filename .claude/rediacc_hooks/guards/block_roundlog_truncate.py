@@ -230,27 +230,21 @@ def _word_could_name_log(word):
 # A PROGRAM IS INERT ONLY WHEN IT IS PROVABLY SO (review db54423c.1). The first version of this arm (81822af65) listed the things that EXPAND a glob literal and let a program holding none of them pass, and every library it did not list became a bypass: shelljs `rm('agent/*.md')`, ruby `Open3`, python `sh`, zx, execa, globby, and a directory listing filtered by the literal as a pattern. The direction is now the other one: a glob literal puts a log in play UNLESS every module the program imports is on a short inert list and its text holds none of the constructs below.
 # The modules whose import alone cannot expand a glob or run a shell: what they offer that could (`os.system`, `fs.globSync`, `Path.glob`, `os.listdir`) is named by a construct below, so the call still makes the program live.
 _INERT_MODULES = {
+    # PIL opens and saves the names it is given, letter by letter.
     "python": frozenset(
         (
-            "sys",
-            "os",
-            "os.path",
-            "posixpath",
-            "json",
-            "re",
-            "io",
-            "string",
-            "textwrap",
-            "math",
-            "collections",
-            "itertools",
-            "functools",
-            "datetime",
-            "time",
-            "typing",
-            "pathlib",
-            # Pictures: it opens and saves the names it is given, letter by letter.
-            "PIL",
+            *("sys", "os", "os.path", "posixpath", "json", "re", "io", "string", "textwrap"),
+            *(
+                "math",
+                "collections",
+                "itertools",
+                "functools",
+                "datetime",
+                "time",
+                "typing",
+                "pathlib",
+                "PIL",
+            ),
         )
     ),
     "js": frozenset(("fs", "node:fs", "path", "node:path", "os", "node:os", "util", "node:util")),
