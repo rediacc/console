@@ -9,7 +9,7 @@
  * names its contract kind names (repos and their forks as `name:tag`, datastores, ...); after it,
  * the places its kind accepts (machines, storages or both), each from the unlocked config.
  * Within the list a prefix match ranks before a subsequence match and ties keep
- * contract order.
+ * contract order, except that the groups most lines begin with stand first.
  */
 import type {
   CommandSeverity,
@@ -215,7 +215,7 @@ function pathKind(child: PathChild, root: boolean): SuggestionKind {
   return root && !child.command ? 'domain' : 'command';
 }
 
-/** What most lines begin with; in the open list these groups stand before the others, which keep the order of the alphabet. */
+/** What most lines begin with; in the open list these groups stand before the others, which keep the order of the contract. */
 const FIRST_GROUPS = ['repo', 'machine', 'backup', 'blueprint', 'job'] as const;
 
 /** The place of a group among the groups, or of a command by its group: the common ones first, then by `index`. */

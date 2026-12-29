@@ -45,7 +45,7 @@ describe('complete: command path', () => {
     expect(labels('xyz')).toEqual([]);
   });
 
-  it('offers domains after rdc, what most lines begin with first and then by the alphabet', () => {
+  it('offers domains after rdc, what most lines begin with first and the others in the order of the contract', () => {
     const rows = at('rdc ');
     const names = rows.map((r) => r.label);
     const first = names.slice(0, 5);

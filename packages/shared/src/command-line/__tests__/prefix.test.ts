@@ -30,8 +30,8 @@ describe('the fixed rdc prefix', () => {
     const roots = childrenOf(CLI_CONTRACT, []).map((c) => c.word);
     expect(roots.length).toBeGreaterThan(5);
     const labels = prefixed('').map((s) => s.label);
-    expect(labels).toHaveLength(roots.length);
-    expect(new Set(labels)).toEqual(new Set(roots));
+    const first = ['repo', 'machine', 'backup', 'blueprint', 'job'];
+    expect(labels).toEqual([...first, ...roots.filter((word) => !first.includes(word))]);
   });
 
   it('lists repo, never rdc, for the text r', () => {
