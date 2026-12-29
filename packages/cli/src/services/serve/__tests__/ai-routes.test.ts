@@ -1940,8 +1940,11 @@ describe('the approval token, end to end', () => {
       new MockLanguageModelV4({
         doStream: [toolCallStep('repo_up', { ref: 'shop' }), textStep('Done.')],
       });
-    const approveBy = (hono: Hono, held: Parameters<typeof answer>[0], more: object) =>
-      post(hono, AI_ROUTES.approval, answer(held, more), LEG_TOKEN);
+    const approveBy = (
+      hono: Hono,
+      held: Parameters<typeof answer>[0],
+      more: Record<string, unknown>
+    ) => post(hono, AI_ROUTES.approval, answer(held, more), LEG_TOKEN);
 
     it("runs it once on the person's passkey, and never without one", async () => {
       const { hono, started } = flow(null, { chat: { createModel: starting } });
