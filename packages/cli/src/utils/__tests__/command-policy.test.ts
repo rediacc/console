@@ -707,6 +707,21 @@ describe('an agent on a grand-guarded command', () => {
     await expect(connect('mail:t')).resolves.toBeUndefined();
   });
 
+  it.each([
+    [[], undefined],
+    [['--cold'], 'AGENT_OPT_IN_MISSING'],
+    [['--accept-identity-change'], 'AGENT_OPT_IN_MISSING'],
+  ])('is judged for a backup of a grand by what the run changes: %o', async (given, code) => {
+    mockGetRepo.mockResolvedValue(GRAND);
+    const entry = getCommand('backup snapshot');
+    const command = new Command('snapshot').exitOverride().argument('<repo-ref>');
+    for (const option of entry?.options ?? []) command.option(option.flags);
+    command.parse(['mail', ...given], { from: 'user' });
+    const judged = enforceRootCommand('backup snapshot', entry, command);
+    if (code) expect(await refusalCode(judged)).toBe(code);
+    else await expect(judged).resolves.toBeUndefined();
+  });
+
   it('is refused a repo the config does not name: unresolved counts as grand (fail closed)', async () => {
     mockGetRepo.mockResolvedValue(undefined);
     expect(await refusalCode(connect('nothere'))).toBe('AGENT_OPT_IN_MISSING');

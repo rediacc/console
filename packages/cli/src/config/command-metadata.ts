@@ -306,7 +306,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     mcp: { destructive: false, idempotent: true, timeout: 'read', excludeOptions: ['debug'] },
   },
   // Opts IN, unlike the strategy mutations: it is a machine-plane, non-interactive command an agent legitimately runs. NOT idempotent, because each run mints a new snapshot id and charges quota for whatever it uploads; not destructive, because it only ever adds objects (machine grants carry no delete).
-  // Reads the live repo and only adds objects to the store, so it runs without a passkey like a fork (operator ruling ASKED:2026-12-14T08:59Z).
+  // Reads the live repo and only adds objects to the store, so it runs without a passkey like a fork (operator ruling ASKED:2026-12-14T08:59Z). With --cold or --accept-identity-change it changes the app, and the guard judges that run like any other change (services/policy/grand-guard.ts).
   'backup snapshot': {
     readsGrandOnly: true,
     mcpSurface: PROXY,
@@ -895,6 +895,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
       'Changes evidence state: needs the incident:manage scope and a step-up of an owner or admin, so an assistant does not run it; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.',
   },
   'forensics level': {
+    grandGuard: true,
     mcpExcludeReason:
       'Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.',
   },
@@ -1060,6 +1061,7 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     },
   },
   'repo repair': {
+    grandGuard: true,
     mcpExcludeReason:
       "Runs a repository's own repair() code, operator-only ones after a prompt; use the CLI, where the classes and the prompt apply",
   },
@@ -1204,9 +1206,10 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
     forkBlocked: true,
     mcpExcludeReason: 'Storage expansion: destructive infrastructure operation, use CLI directly',
   },
-  // No grandGuard: trim only releases blocks the filesystem already freed (fstrim + dangling-image prune); repo data is untouched, safe on grands. --docker-volumes IS data-destructive (deletes unused volumes), so it is excluded from the MCP surface, CLI only. `ref` is REQUIRED for the MCP tool even though the CLI positional is optional: the no-ref form trims every mounted
-  // repository on the machine, and `repoArg` is what the grand guard resolves. Leaving ref omittable (and `machine` exposed) would let an agent run the machine-wide form unguarded across grands. The machine-wide trim stays CLI-only.
+  // It works on the disk and the images of the app it names, so an original is guarded like in every command that changes one. --docker-volumes deletes unused volumes, so it is excluded from the MCP surface, CLI only. `ref` is REQUIRED for the MCP tool even though the CLI positional is optional: the no-ref form trims every mounted
+  // repository on the machine, which the guard judges as an original. The machine-wide trim stays CLI-only.
   'repo trim': {
+    grandGuard: true,
     mcpSurface: PROXY,
     mcp: {
       destructive: true,
@@ -1227,33 +1230,43 @@ export const COMMAND_METADATA: Record<string, CommandMeta> = {
   'repo policy': {
     mcpExcludeReason: 'Size-policy management changes machine auto-grow behavior. Use CLI directly',
   },
-  // A write freeze answers 503 on a repository's hosts and pauses its write-capable containers, and a route switch serves a grand repository's public routes from a fork (PLAN-ai-security-fixes-mobile RV3, RV4). Both change what the repository's users reach, so they are the operator's call, CLI-only, and an agent is refused on a grand repository unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started. Thaw and route reset are the undo, left open to an agent like the licence tier leaves them open to a lapsed licence.
+  // Without a ref it sets the default of the whole machine, which the guard judges as an original.
+  'repo policy set': { grandGuard: true },
+  // A write freeze answers 503 on a repository's hosts and pauses its write-capable containers, and a route switch serves a grand repository's public routes from a fork (PLAN-ai-security-fixes-mobile RV3, RV4). Both change what the repository's users reach, so they are the operator's call, CLI-only, and an agent is refused on a grand repository unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started. Thaw starts the paused containers and ends the 503 answer, so it is guarded like freeze.
   'repo freeze': {
     grandGuard: true,
     mcpExcludeReason: 'Pauses a repository behind a 503 maintenance answer. Use CLI directly',
   },
   'repo thaw': {
+    grandGuard: true,
     mcpExcludeReason: 'Undo of the CLI-only repo freeze. Use CLI directly',
   },
   'repo route': {
     mcpExcludeReason: "Moves a grand repository's public routes to a fork. Use CLI directly",
   },
   'repo route switch': { grandGuard: true },
+  // It moves the public addresses of the app back, so it is guarded like the switch.
+  'repo route reset': { grandGuard: true },
   // A device grant widens what a repository's containers may reach on the host, so granting and revoking are the operator's call, CLI-only; the read-only `machine gpu list` is exposed.
   'repo gpu': {
     mcpExcludeReason: 'Device grants widen host access for a repository. Use CLI directly',
   },
-  // A lifecycle grant widens what a repository's Rediaccfile may reach on the host (a path, or root with no privilege drop), so it is the operator's call, CLI-only; `--root`, and `--path` on a grand repository, are further refused to an agent unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started.
+  'repo gpu grant': { grandGuard: true },
+  'repo gpu revoke': { grandGuard: true },
+  // A lifecycle grant widens what a repository's Rediaccfile may reach on the host (a path, or root with no privilege drop), so it is the operator's call, CLI-only. Grant and revoke are guarded on a grand repository; `--root` is refused to an agent on a fork too unless the operator set REDIACC_ALLOW_GRAND_REPO before the agent started, and a served grant needs a passkey for the exact run (utils/approved-run.ts).
   'repo privilege': {
     mcpExcludeReason: 'Lifecycle grants widen host access for a repository. Use CLI directly',
   },
+  'repo privilege grant': { grandGuard: true },
+  'repo privilege revoke': { grandGuard: true },
   // Gate B on the REPO arm of each connect leaf (the place arm is a machine shell,
   // class A). These were keyed 'term repo' / 'vscode repo', paths that never
   // existed in the command tree, so the policy layer and the tree disagreed on the string. Keyed to the real leaves now.
   'term connect': { grandGuard: true },
   'vscode connect': { grandGuard: true },
-  // Exposing the editor exposes a shell in the repo sandbox, so a grand repo is guarded like `vscode connect`; stopping it is always safe.
+  // Exposing the editor exposes a shell in the repo sandbox, so a grand repo is guarded like `vscode connect`. Stopping it ends the open editors and takes the public address away, so it is guarded too.
   'vscode expose': { grandGuard: true },
+  'vscode unexpose': { grandGuard: true },
 
   // Per-repo secrets, V2 write-only model.
   //

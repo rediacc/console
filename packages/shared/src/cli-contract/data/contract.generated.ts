@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '43f0469f57955e11';
+export const CLI_CONTRACT_VERSION = 'fb270347689e930e';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "43f0469f57955e11",
+  "version": "fb270347689e930e",
   "languages": [
     "en"
   ],
@@ -8983,6 +8983,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
+      "grandGuard": true,
       "mcpExcludeReason": "Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.",
       "interactive": false,
       "proxyCapable": true,
@@ -17918,10 +17919,11 @@ export const CLI_CONTRACT: CliContract = {
         "needsRecoveryPoint": false,
         "aiAccess": "handoff",
         "permitKind": {
-          "grand": "click",
-          "fork": "click"
+          "grand": "tap",
+          "fork": "tap"
         }
       },
+      "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -17990,6 +17992,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
+      "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -19419,6 +19422,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "tap"
         }
       },
+      "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -19499,6 +19503,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "tap"
         }
       },
+      "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -19579,6 +19584,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
+      "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -20422,6 +20428,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
+      "grandGuard": true,
       "mcpExcludeReason": "Runs a repository's own repair() code, operator-only ones after a prompt; use the CLI, where the classes and the prompt apply",
       "interactive": false,
       "proxyCapable": true,
@@ -20925,6 +20932,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
+      "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -22027,6 +22035,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
+      "grandGuard": true,
       "mcpExcludeReason": "Undo of the CLI-only repo freeze. Use CLI directly",
       "interactive": false,
       "proxyCapable": true,
@@ -22150,6 +22159,7 @@ export const CLI_CONTRACT: CliContract = {
       "timeout": "write",
       "timeoutMs": 300000,
       "repoArg": "ref",
+      "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -25381,6 +25391,7 @@ export const CLI_CONTRACT: CliContract = {
           "fork": "click"
         }
       },
+      "grandGuard": true,
       "interactive": false,
       "proxyCapable": true,
       "detachable": true,
@@ -25875,6 +25886,10 @@ export const CLI_CONTRACT: CliContract = {
     },
     {
       "code": "PART_LEFT",
+      "origin": "user"
+    },
+    {
+      "code": "PASSKEY_REQUIRED",
       "origin": "user"
     },
     {

@@ -767,6 +767,8 @@ describe('--now', () => {
       h.served = served;
       await expect(run('--now', '-y')).rejects.toThrow('Refused');
     }
+    h.served = { agent: false, proof: { sealed: true, approved: false } };
+    await expect(run('--now', '-y')).rejects.toMatchObject({ code: 'PASSKEY_REQUIRED' });
     expect(h.calls).toEqual([]);
     h.served = { agent: false, proof };
     await run('--now', '-y');

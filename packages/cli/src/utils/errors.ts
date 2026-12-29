@@ -23,6 +23,7 @@ import {
   FIRST_LOGIN_ERROR_CODES,
   isRetryableExitCode,
   type NextAction,
+  PASSKEY_REQUIRED_CODE,
   ValidationError,
 } from '../types/errors.js';
 import { EXIT_CODES, type OutputFormat } from '../types/index.js';
@@ -88,10 +89,12 @@ export function namedFailureOf(error: unknown): NamedFailure | undefined {
       ...(error.connectTarget && { connectTarget: error.connectTarget }),
     };
   }
-  // A provisioner refusal and a failed first login keep their code across `rdc serve`, so a served caller can act on it.
+  // A provisioner refusal, a failed first login and a run that lacks the passkey keep their code across `rdc serve`, so a served caller can act on it.
   if (
     error instanceof CliExitError &&
-    (error.code.startsWith('RENET_') || FIRST_LOGIN_ERROR_CODES.has(error.code))
+    (error.code.startsWith('RENET_') ||
+      error.code === PASSKEY_REQUIRED_CODE ||
+      FIRST_LOGIN_ERROR_CODES.has(error.code))
   ) {
     return { errorCode: error.code, guidance: error.guidance };
   }

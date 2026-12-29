@@ -11,6 +11,7 @@ import {
 import { COMMAND_METADATA } from '../config/command-metadata.js';
 import { t } from '../i18n/index.js';
 import { auditLog } from '../services/core/audit-log.js';
+import { isGrandGuarded } from '../services/policy/grand-guard.js';
 import { wayBackOf } from '../services/repo/way-back.js';
 import { ERROR_CODES, type NextAction } from '../types/errors.js';
 import { CliExitError } from './cli-exit-error.js';
@@ -33,15 +34,18 @@ export interface CreatedNameBinding {
 
 /**
  * The contract fields `decide` reads. A hidden command has no contract entry (`rdc run`), so its
- * guard flags come from COMMAND_METADATA, the source the contract is generated from.
+ * guard flags come from COMMAND_METADATA, the source the contract is generated from. `params` are the options of the run, which
+ * decide for a command that changes an original with some of them alone.
  */
 export function decisionCommandOf(
   commandPath: string,
-  entry: ContractCommand | undefined
+  entry: ContractCommand | undefined,
+  params?: Record<string, unknown>
 ): DecisionCommand {
   const meta = COMMAND_METADATA[commandPath] as
     | {
         grandGuard?: boolean;
+        readsGrandOnly?: boolean;
         createsGrand?: CreatedNameBinding;
         forkBlocked?: boolean;
         agentBlocked?: boolean;
@@ -51,7 +55,7 @@ export function decisionCommandOf(
   return {
     pathKey: commandPath,
     destructive: entry?.destructive === true,
-    grandGuard: source?.grandGuard === true,
+    grandGuard: isGrandGuarded(source, params),
     createsGrand: source?.createsGrand !== undefined,
     forkBlocked: source?.forkBlocked === true,
     agentBlocked: source?.agentBlocked === true,

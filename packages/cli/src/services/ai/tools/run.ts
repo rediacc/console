@@ -67,7 +67,7 @@ export const ORIGINAL_NEEDS_APPROVAL = 'ORIGINAL_NEEDS_APPROVAL';
 /** What `authorize()` answers one call under an agent's opt-ins: null on `allow`, the `PolicyDenied` decision otherwise. */
 function judged(
   ctx: AiToolContext,
-  { entry, target, machineName }: Judged,
+  { entry, params, target, machineName }: Judged,
   agentGrant: AgentGrantOverrides,
   granted: boolean
 ): PolicyDenied['decision'] | null {
@@ -75,6 +75,7 @@ function judged(
     (ctx.authorize ?? authorize)({
       principal: ctx.principal,
       commandPath: entry.pathKey,
+      params,
       config: ctx.config,
       target,
       machineName,
@@ -92,6 +93,7 @@ function judged(
 /** One call as policy judges it. */
 interface Judged {
   entry: ContractCommand;
+  params: Record<string, unknown>;
   target: DecisionTarget;
   machineName: string | undefined;
 }
@@ -185,7 +187,7 @@ async function decideCall(
       const stop = await decideStep(
         gate,
         call,
-        (granted) => policyAnswer(ctx, { entry: call.entry, target, machineName }, granted),
+        (granted) => policyAnswer(ctx, { entry, params, target, machineName }, granted),
         ctx.config &&
           unknownRefProblem(entry, params, positionals, ctx.config, ctx.namesHidden !== true),
         policy

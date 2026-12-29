@@ -83,6 +83,8 @@ describe('the one rule against the question before it', () => {
       'machine access push',
       'machine infra push',
       'machine infra set',
+      'repo gpu grant',
+      'repo gpu grant (copy)',
       'repo merge',
       'repo policy set',
       'repo policy set (copy)',

@@ -35,6 +35,7 @@ import { olderDiskOf, saysOlderDisk, twoDisksAtDelete } from '../services/repo/t
 import { askUnfinished } from '../services/repo/unfinished-move.js';
 import { type NextAction } from '../types/errors.js';
 import { isAiAsking } from '../utils/ai-asking.js';
+import { isApprovedRun, withoutPasskey } from '../utils/approved-run.js';
 import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { ValidationError } from '../utils/errors.js';
 import { formatBytes } from '../utils/format.js';
@@ -89,8 +90,8 @@ export async function assertPersonDeletesNow(
     });
   }
   if (request === undefined || preview) return;
-  if (request.agent === false && request.proof?.sealed && request.proof.approved) return;
-  throw personOnly(t('commands.repo.delete.nowServedRefused', { repository }));
+  if (request.agent === false && isApprovedRun(request)) return;
+  throw withoutPasskey(request, t('commands.repo.delete.nowServedRefused', { repository }));
 }
 
 /** The backups stay for as long as the repository can come back. The delete moves its entry to the archive, so the id is named. */

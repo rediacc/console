@@ -14,6 +14,7 @@ import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js'
 import { requireStepOutput } from '../services/jobs/step-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { assertReachApproved } from '../utils/approved-run.js';
 import { requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { isRepoAllowedByGrandEnv } from '../utils/grand-env.js';
@@ -24,7 +25,7 @@ import { executeRepoFunction, recordedDatastoreMount } from '../utils/repo-execu
 import { resolveRepoRef, resolveRepoTarget } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
 import { parseDatastorePruneOutput } from './datastore-prune-parser.js';
-import { egressLine, forkLines, forkWarnings } from './repo-policy-egress.js';
+import { egressLine, forkLines, forkWarnings, wideningOptions } from './repo-policy-egress.js';
 import {
   addLineage,
   assertLineageTaken,
@@ -471,6 +472,7 @@ async function handlePolicySet(ref: string | undefined, options: PolicySetOption
   const target = await resolvePolicyTarget(ref, options.machine, 'policy set', false);
   if (wantsLimits && target.repo) assertLimitsChangeAllowed(target.repo);
   const forkSettings = addForkParams(target, options);
+  assertReachApproved(target.repo?.name ?? '', wideningOptions(options));
   addSizeParams(target.params, options);
   // A fork that lost its mark on the machine gets it back here, without being started.
   await addLineage(target, options.lineage);

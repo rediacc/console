@@ -5380,7 +5380,8 @@
       "declinedFromNotification": "The approver declined this command from the notification; it did not run.",
       "receiptRefused": "The approval receipt does not admit this command ({{reason}}); it did not run.",
       "noTerminal": "\"rdc {{command}}\" asks for a passkey, and no person is at this terminal to give it, so nothing ran.\n\nRun it in a terminal. For a script, a schedule or a computer that was linked with a machine secret there is one way: an owner or admin turns the question off for the whole organization, in the portal on the Org security page.",
-      "tapUnavailable": "\"rdc {{command}}\" needs an approval tap, and the session that would raise it could not be opened, so nothing ran: {{error}}\n\nRestore access (`rdc auth login`, or rdc vault status), then run it again."
+      "tapUnavailable": "\"rdc {{command}}\" needs an approval tap, and the session that would raise it could not be opened, so nothing ran: {{error}}\n\nRestore access (`rdc auth login`, or rdc vault status), then run it again.",
+      "reachNeedsPasskey": "This gives \"{{repository}}\" more reach than it was made with ({{options}}). That needs a passkey for exactly this command, and the request carries none. Run it in the web portal, or with rdc without --proxy."
     },
     "authRequired": "Authentication required. Run: rdc auth login",
     "cluster": {

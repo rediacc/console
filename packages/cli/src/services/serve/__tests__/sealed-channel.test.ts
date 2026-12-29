@@ -603,6 +603,25 @@ describe('the word of the account server about an approval', () => {
     expect(seen.dispatched).toEqual([]);
   });
 
+  it('admits no other command than the one it was given for', async () => {
+    const s = await bootSealed();
+    const { approval, attestation } = await approve(s, DELETE);
+    const refused = await sealedRun(
+      s,
+      {
+        pathKey: 'repo policy set',
+        params: { egress: 'open' },
+        positionals: { ref: 'shop' },
+        requestId: 'r-policy',
+      },
+      { [APPROVAL_ATTESTATION_HEADER]: attestation },
+      approval
+    );
+    expect(refused.status).toBe(403);
+    expect(JSON.parse(refused.text)).toMatchObject({ code: 'EXEC_APPROVAL_UNBOUND' });
+    expect(seen.dispatched).toEqual([]);
+  });
+
   it('leaves a run without an approval as it was for any other caller', async () => {
     const s = await bootSealed();
     const { status, text } = await sealedRun(s, READ, OWN);

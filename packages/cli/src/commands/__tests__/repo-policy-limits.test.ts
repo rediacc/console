@@ -1,6 +1,11 @@
 import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  type CommandRequestContext,
+  createOutputState,
+  runInRequestContext,
+} from '../../services/core/request-context.js';
 import { VERSION } from '../../version.js';
 
 const mocks = vi.hoisted(() => ({
@@ -321,6 +326,47 @@ describe('rdc repo policy set --egress-shells (worklist b8c5a61b)', () => {
     });
     await expect(run(['set', 'x', '--egress-shells', 'open'])).rejects.toThrow();
     expect(mocks.runCommandJob).not.toHaveBeenCalled();
+  });
+});
+
+describe('rdc repo policy set in a served request', () => {
+  /** One served request, with the passkey of a person for this run or without it. */
+  function served(approved: boolean, argv: string[]): Promise<void> {
+    const context: CommandRequestContext = {
+      output: createOutputState(),
+      stdout: [],
+      stderr: [],
+      agent: true,
+      proof: { sealed: true, approved },
+    };
+    return runInRequestContext(context, () => run(argv));
+  }
+
+  beforeEach(() => {
+    mocks.getRepository.mockResolvedValue({
+      repositoryGuid: 'g-fork',
+      grandGuid: 'g-app',
+      parentGuid: 'g-app',
+    });
+  });
+
+  it.each([
+    ['--egress', 'registry'],
+    ['--egress-shells', 'exempt'],
+  ])('%s %s needs the passkey for this run', async (option, value) => {
+    const set = ['set', 'x', option, value];
+    await expect(served(false, set)).rejects.toThrow('reachNeedsPasskey');
+    expect(mocks.runCommandJob).not.toHaveBeenCalled();
+    await served(true, set);
+    expect(mocks.runCommandJob).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['--egress', 'none'],
+    ['--egress-shells', 'bound'],
+  ])('%s %s closes, and needs none', async (option, value) => {
+    await served(false, ['set', 'x', option, value]);
+    expect(mocks.runCommandJob).toHaveBeenCalledTimes(1);
   });
 });
 

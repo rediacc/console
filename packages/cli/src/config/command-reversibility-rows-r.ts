@@ -202,7 +202,7 @@ export const ROWS_R: Readonly<Record<string, ReversibilityRow>> = {
   ),
   'repo gpu grant': row(
     'R target handoff',
-    CLICK,
+    TAP,
     'Grant a CDI device to a repository. Changes state that its inverse command restores.'
   ),
   'repo gpu revoke': row(

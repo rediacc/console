@@ -1,6 +1,19 @@
 import { t } from '../i18n/index.js';
 
 /**
+ * The options of `set` that let a copy reach more of the network than it was made with. A copy starts with the policy of its
+ * parent where that is stricter, so `none` alone is never more. `--workers run` and `--lineage` are not here: only a person at a
+ * terminal can say them. The caps and the size settings share out the machine and open nothing.
+ */
+export function wideningOptions(options: { egress?: string; egressShells?: string }): string[] {
+  const { egress, egressShells } = options;
+  return [
+    ...(egress !== undefined && egress.trim().toLowerCase() !== 'none' ? ['--egress'] : []),
+    ...(egressShells === 'exempt' ? ['--egress-shells'] : []),
+  ];
+}
+
+/**
  * The egress lines of a policy payload: `set --egress`/`--egress-shells` reports the stored policy as a string and its
  * shells setting as `egress_shells`, `get` an object with the effective one and `shells`. The shells line follows the
  * policy line.

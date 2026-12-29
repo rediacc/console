@@ -4,6 +4,7 @@ import { configService } from '../services/config/config-resources.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { optStr } from '../services/jobs/steps-support.js';
+import { assertReachApproved } from '../utils/approved-run.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
@@ -41,6 +42,7 @@ async function handleGpuVerb(verb: GpuVerb, ref: string, options: GpuOptions): P
   if (kubeCluster) {
     throw new ValidationError(t('errors.cluster.dockerOnlyVerb', { verb: `gpu ${verb}` }));
   }
+  if (verb === 'grant') assertReachApproved(name, ['--device']);
   await assertMachineExists(machineName);
 
   const params: Record<string, unknown> = { device: options.device };

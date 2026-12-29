@@ -58,6 +58,8 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   // A password for an app that is being installed (commands/blueprint.ts): it is typed in a terminal, or comes from the form after a yes.
   SECRET_PROOF: 'user',
   SECRET_TERMINAL: 'user',
+  // A served run that a passkey for exactly this run would let in (utils/approved-run.ts): the person approves it.
+  PASSKEY_REQUIRED: 'user',
   LICENSE_REQUIRED: 'user',
   // Refusals of the account server for new work, by the plan and by the number of machines (services/account/licensed-machines.ts).
   NEW_MACHINES_REACHED: 'user',

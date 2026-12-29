@@ -326,6 +326,16 @@ describe('who may do it', () => {
     expect(m.fetch).not.toHaveBeenCalled();
   });
 
+  it('says that a passkey would do, to a person alone', async () => {
+    const open = { sealed: true, approved: false };
+    for (const [agent, code] of [
+      [false, 'PASSKEY_REQUIRED'],
+      [true, 'VALIDATION_ERROR'],
+    ] as const) {
+      await expect(served(SET, open, { agent })).rejects.toMatchObject({ code });
+    }
+  });
+
   it('refuses --stdin of a request, which would read the input of the executor', async () => {
     await expect(served(['set', 'office', '--stdin'], TAPPED)).rejects.toThrow(/stdinServed/);
     expect(m.stdin).not.toHaveBeenCalled();

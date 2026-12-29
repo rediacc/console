@@ -1358,7 +1358,7 @@ Run the repository's Rediaccfile repair() functions that their declared class al
 - `-y, --yes`: Run undeclared (operator-only) repair() functions without asking
 - `--debug`: Enable debug output
 
-> MCP excluded: Runs a repository's own repair() code, operator-only ones after a prompt; use the CLI, where the classes and the prompt apply
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Runs a repository's own repair() code, operator-only ones after a prompt; use the CLI, where the classes and the prompt apply
 
 ### rdc repo exact-browse enable <ref>
 
@@ -1731,7 +1731,7 @@ Reclaim datastore pool space from mounted repositories (online, zero downtime). 
 - `-m, --machine <name>`: Target machine name
 - `--debug`: Enable debug output
 
-> MCP tool
+> MCP tool | agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
 
 ### rdc repo prune [ref]
 
@@ -1776,6 +1776,8 @@ Set size policy fields. Only the flags you pass are changed; other stored fields
 - `--force`: Allow a memory cap below the repository's current memory use
 - `-m, --machine <name>`: Target machine name
 - `--debug`: Enable debug output
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
 
 ### rdc repo policy get [ref]
 
@@ -2066,6 +2068,8 @@ Allow the repository's containers to request a CDI device. Device names come fro
 - `--exclusive`: Reserve the device for this repository: no other repository can be granted it meanwhile
 - `--debug`: Enable debug output
 
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
 ### rdc repo gpu revoke <ref>
 
 Withdraw a CDI device from the repository's containers. Containers that already hold it keep it until they restart.
@@ -2074,6 +2078,8 @@ Withdraw a CDI device from the repository's containers. Containers that already 
 
 - `--device <cdi-name>`: Fully qualified CDI device name (e.g. nvidia.com/gpu=all)
 - `--debug`: Enable debug output
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
 
 ### rdc repo privilege grant <ref>
 
@@ -2085,6 +2091,8 @@ Let the repository's Rediaccfile up() and down() reach a path, or run as root. -
 - `--path <path>`: Absolute path up() and down() may reach, PATH[:ro|:rw] (read-only by default)
 - `--debug`: Enable debug output
 
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
+
 ### rdc repo privilege revoke <ref>
 
 Withdraw a lifecycle path grant, or the root grant, from the repository. The next up() and down() run with what remains.
@@ -2094,6 +2102,8 @@ Withdraw a lifecycle path grant, or the root grant, from the repository. The nex
 - `--root`: Withdraw the root grant
 - `--path <path>`: Absolute path to withdraw
 - `--debug`: Enable debug output
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
 
 ### rdc repo privilege show <ref>
 
@@ -2123,7 +2133,7 @@ Resume the containers 'rdc repo freeze' paused and restore the repository's rout
 
 - `--debug`: Enable debug output
 
-> MCP excluded: Undo of the CLI-only repo freeze. Use CLI directly
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Undo of the CLI-only repo freeze. Use CLI directly
 
 ### rdc repo route switch <parent>
 
@@ -2143,6 +2153,8 @@ Remove the route switch of the grand repository, so its own containers serve its
 **Options:**
 
 - `--debug`: Enable debug output
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
 
 ### rdc blueprint list
 
@@ -2635,7 +2647,7 @@ Recompute the audit day-file hash chain and the signed forensics batch chains of
 
 Set the forensic capture level of a repository through the forensics_level function on its machine: basic, standard or full. The collector caps the level at what the plan includes.
 
-> MCP excluded: Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt) | MCP excluded: Switches the forensic capture level of a repository on its machine, the containment step of an incident; PLAN-forensics-investigation D7 keeps it out until the rmcp program rules otherwise.
 
 ### rdc advisory list
 
@@ -2753,6 +2765,8 @@ Stop and remove the repository's exposed VS Code container at once, closing ever
 
 - `--debug`: Enable debug output
 - `--skip-router-restart`: Skip restarting the route server after binary update
+
+> agent: fork-only (a grand needs REDIACC_ALLOW_GRAND_REPO; ops VMs exempt)
 
 ### rdc vscode list
 

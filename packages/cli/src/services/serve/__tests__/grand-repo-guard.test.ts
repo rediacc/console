@@ -183,11 +183,15 @@ describe('executor pre-run refusals', () => {
     if (running) await new Promise<void>((resolve) => running.close(() => resolve()));
   });
 
-  async function run(pathKey: string, positionals: Record<string, unknown>): Promise<RunOutcome> {
+  async function run(
+    pathKey: string,
+    positionals: Record<string, unknown>,
+    params: Record<string, unknown> = {}
+  ): Promise<RunOutcome> {
     const response = await fetch(`${baseUrl}${PROXY_ROUTES.command}`, {
       method: 'POST',
       headers: { authorization: `Bearer ${OWNER_TOKEN}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ contractVersion: CLI_CONTRACT_VERSION, pathKey, positionals }),
+      body: JSON.stringify({ contractVersion: CLI_CONTRACT_VERSION, pathKey, positionals, params }),
     });
     if (response.status !== 200) {
       const body = (await response.json()) as { error: string; code?: string };
@@ -254,6 +258,19 @@ describe('executor pre-run refusals', () => {
       expect(status).toBe(200);
       expect(success).toBe(true);
       expect(executed).toHaveLength(1);
+    });
+
+    it.each([
+      ['shop', {}, 200],
+      ['shop', { cold: true }, 403],
+      ['shop', { 'accept-identity-change': true }, 403],
+      ['shop:trial', { cold: true }, 200],
+    ])('judges a backup of %s with %o by what it changes: %i', async (ref, params, status) => {
+      boot({ config: fleetConfig({ version: 1, defaults: { commands: { allow: ['*'] } } }) });
+      const answer = await run('backup snapshot', { 'repo-ref': ref }, params);
+      expect(answer.status).toBe(status);
+      expect(answer.code).toBe(status === 403 ? 'GRAND_REPO_DENIED' : undefined);
+      if (status === 403) expect(executed).toHaveLength(0);
     });
 
     it('fails closed on a ref it cannot identify', async () => {

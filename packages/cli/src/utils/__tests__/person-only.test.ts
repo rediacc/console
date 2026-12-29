@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import en from '../../i18n/locales/en/cli.json' with { type: 'json' };
 import { errorFromWire, errorToWire } from '../../services/executor/daemon/wire-error.js';
+import { withoutPasskey } from '../approved-run.js';
 import type { CliExitError } from '../cli-exit-error.js';
 import { handleError, setOutputFormat } from '../errors.js';
 import { personOnly, personOnlyValue } from '../person-only.js';
@@ -57,13 +58,14 @@ const sources = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
   .filter((name) => name.endsWith('.ts') && !name.includes('__tests__'))
   .map((name) => ({ name, code: readFileSync(join(SRC, name), 'utf8') }));
 
-/** The places that use the text `key`, each with the call around it. */
-const usesOf = (key: string) =>
-  sources.flatMap(({ name, code }) =>
-    [...code.matchAll(new RegExp(`(\\w+)\\(\\s*t\\(\\s*'${key.replaceAll('.', '\\.')}'`, 'g'))].map(
-      ([, call]) => ({ name, call })
-    )
+/** The places that use the text `key`, each with the call around it; `withoutPasskey` takes the request before the text. */
+const usesOf = (key: string) => {
+  const text = `t\\(\\s*'${key.replaceAll('.', '\\.')}'`;
+  const call = new RegExp(`(\\w+)\\(\\s*(?:request,\\s*)?${text}`, 'g');
+  return sources.flatMap(({ name, code }) =>
+    [...code.matchAll(call)].map(([, by]) => ({ name, call: by }))
   );
+};
 
 describe('the group of refusals for a person', () => {
   it('is found by its words', () => {
@@ -76,7 +78,16 @@ describe('the group of refusals for a person', () => {
     const uses = usesOf(key);
     expect(uses.length).toBeGreaterThan(0);
     for (const { name, call } of uses) {
-      expect(`${name}: ${call}`).toMatch(/: personOnly(Value)?$/);
+      expect(`${name}: ${call}`).toMatch(/: (personOnly(Value)?|withoutPasskey)$/);
+    }
+  });
+
+  it('holds for a served request without the passkey, whatever its code', () => {
+    const proof = { sealed: true, approved: false };
+    for (const agent of [false, true]) {
+      const refusal = withoutPasskey({ agent, proof }, 'words');
+      const { guidance, forPerson } = personOnly('words');
+      expect(refusal).toMatchObject({ guidance, forPerson });
     }
   });
 

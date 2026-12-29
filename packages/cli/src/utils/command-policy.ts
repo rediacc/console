@@ -331,14 +331,16 @@ async function enforceLocal(
   commandPath: string,
   entry: ContractCommand | undefined,
   target: TargetRef,
-  recovery: SessionRecovery = 'none'
+  recovery: SessionRecovery = 'none',
+  params?: Record<string, unknown>
 ): Promise<LocalJudgement | UnjudgedRun | null> {
   if (currentRequestContext() !== undefined) return null;
   const judgement = await localJudgement(recovery, commandPath);
   if (judgement === null || isUnjudged(judgement)) return judgement;
   const { principal, policy } = judgement;
   if (principal.kind === 'human' && policy === null) return judgement;
-  await judge({ principal, command: decisionCommandOf(commandPath, entry), target, policy });
+  const command = decisionCommandOf(commandPath, entry, params);
+  await judge({ principal, command, target, policy });
   return judgement;
 }
 
@@ -606,7 +608,7 @@ export async function enforceRootCommand(
     await enforceTap(await localJudgement(recovery, commandPath), entry, run);
     return;
   }
-  const judgement = await enforceLocal(commandPath, entry, target, recovery);
+  const judgement = await enforceLocal(commandPath, entry, target, recovery, run.params);
   await enforceTap(judgement, entry, run);
 }
 
@@ -652,18 +654,18 @@ export async function enforceProxiedAgentCommand(
   actionCommand: Command
 ): Promise<void> {
   const target = targetOf(entry, actionCommand);
-  if (isAgentEnvironment()) {
-    await judge({
-      principal: { kind: 'agent', userEmail: '', orgRole: 'owner' },
-      command: decisionCommandOf(commandPath, entry),
-      target,
-      policy: null,
-    });
-  }
   const run = {
     params: paramsFromCommand(entry, actionCommand),
     positionals: positionalsFromCommand(entry, actionCommand),
   };
+  if (isAgentEnvironment()) {
+    await judge({
+      principal: { kind: 'agent', userEmail: '', orgRole: 'owner' },
+      command: decisionCommandOf(commandPath, entry, run.params),
+      target,
+      policy: null,
+    });
+  }
   if (gateReasons(entry, run).length === 0) return;
   const recovery = sessionRecoveryOf(commandPath, actionCommand);
   await enforceTap(await localJudgement(recovery, commandPath), entry, run);

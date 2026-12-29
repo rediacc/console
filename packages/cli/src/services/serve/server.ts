@@ -254,8 +254,8 @@ export function createServeApp(deps: ServeDeps): Hono {
         requestConfig
       );
       // The principal's team slug, resolved by the account server, picks the team tier of the policy.
-      deps.authorize({ principal, commandPath: request.pathKey, config, machineName, target });
-      const { params, positionals } = request;
+      const { params, positionals, pathKey: commandPath } = request;
+      deps.authorize({ principal, commandPath, params, config, machineName, target });
       watchApproval(
         { entry, params, positionals, target, proof: proofOf(c.req.raw) },
         { org: telemetryOrgOf(principal), agent: request.agent === true }

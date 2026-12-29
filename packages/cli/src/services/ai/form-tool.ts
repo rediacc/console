@@ -180,6 +180,7 @@ async function policyProblem(
     (ctx.authorize ?? authorize)({
       principal: ctx.principal,
       commandPath: entry.pathKey,
+      params,
       config: ctx.config,
       target,
       machineName,

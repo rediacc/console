@@ -1,5 +1,10 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  type CommandRequestContext,
+  createOutputState,
+  runInRequestContext,
+} from '../../services/core/request-context.js';
 
 const mocks = vi.hoisted(() => ({
   executeRepoFunction: vi.fn(),
@@ -79,6 +84,18 @@ async function settleJobSteps(): Promise<void> {
       output: result.stdout,
     });
   }
+}
+
+/** One served request, with the passkey of a person for this run or without it. */
+function served(approved: boolean, argv: string[]): Promise<void> {
+  const context: CommandRequestContext = {
+    output: createOutputState(),
+    stdout: [],
+    stderr: [],
+    agent: true,
+    proof: { sealed: true, approved },
+  };
+  return runInRequestContext(context, () => run(argv));
 }
 
 const GRANT_STDOUT = JSON.stringify({
@@ -195,6 +212,24 @@ describe('rdc repo privilege grant|revoke|show', () => {
     mocks.executeRepoFunction.mockResolvedValue({ success: true, stdout: 'not json' });
     await expect(run(['grant', 'app', '--path', '/srv/a'])).rejects.toThrow('show.unreadable');
     expect(mocks.setRepositoryLifecycle).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [['--root'], '--root'],
+    [['--path', '/srv/a'], '--path'],
+    [['--root', '--path', '/srv/a'], '--root, --path'],
+  ])('a served grant of %o needs the passkey for this run, on a copy too', async (given, named) => {
+    mocks.getRepository.mockResolvedValue({ repositoryGuid: 'g-fork', grandGuid: 'g-app' });
+    const grant = ['grant', 'app', ...given];
+    await expect(served(false, grant)).rejects.toThrow(`"options":"${named}"`);
+    expect(mocks.executeRepoFunction).not.toHaveBeenCalled();
+    await served(true, grant);
+    expect(mocks.executeRepoFunction).toHaveBeenCalledTimes(1);
+  });
+
+  it('a served revoke needs none', async () => {
+    await served(false, ['revoke', 'app', '--root']);
+    expect(mocks.executeRepoFunction).toHaveBeenCalledTimes(1);
   });
 
   it('show prints the grant as one row', async () => {

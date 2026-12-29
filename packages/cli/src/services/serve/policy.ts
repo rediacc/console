@@ -43,6 +43,7 @@ import {
   runInRequestContext,
 } from '../core/request-context.js';
 import { DecisionError } from '../policy/enforce.js';
+import { isGrandGuarded } from '../policy/grand-guard.js';
 import { resolveTarget, type TargetRef } from '../policy/target.js';
 import type { SessionPrincipal } from './sessions.js';
 
@@ -166,6 +167,8 @@ export interface AuthorizeArgs {
   principal: SessionPrincipal;
   /** Space-separated contract path, e.g. "repo fork". */
   commandPath: string;
+  /** The options of the run, which decide for a command that changes an original with some of them alone. */
+  params?: Record<string, unknown>;
   config: RdcConfig;
   /**
    * The resolved target (`resolveExecutorTarget`), computed by the executor from the config the
@@ -192,11 +195,14 @@ function principalOf(args: AuthorizeArgs): DecisionPrincipal {
 }
 
 /** The contract fields `decide` reads. */
-function decisionCommandOf(entry: ContractCommand): DecisionCommand {
+function decisionCommandOf(
+  entry: ContractCommand,
+  params: Record<string, unknown> | undefined
+): DecisionCommand {
   return {
     pathKey: entry.pathKey,
     ...(entry.destructive ? { destructive: true } : {}),
-    ...(entry.grandGuard ? { grandGuard: true } : {}),
+    ...(isGrandGuarded(entry, params) ? { grandGuard: true } : {}),
     ...(entry.createsGrand ? { createsGrand: true } : {}),
     ...(entry.forkBlocked ? { forkBlocked: true } : {}),
     ...(entry.agentBlocked ? { agentBlocked: true } : {}),
@@ -217,7 +223,7 @@ export function authorize(args: AuthorizeArgs): PolicyDecision {
     ...(args.machineName ? { machine: args.machineName } : {}),
     isOpsVm: false,
   };
-  const command = decisionCommandOf(entry);
+  const command = decisionCommandOf(entry, args.params);
   const target = args.target ?? machineOnly;
   const policy = effectivePolicyOf(args.config);
   const decision = decide({

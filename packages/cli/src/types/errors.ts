@@ -73,6 +73,12 @@ export const FIRST_LOGIN_ERROR_CODES: ReadonlySet<string> = new Set(
   Object.keys(FIRST_LOGIN_EXIT_CODES)
 );
 
+/**
+ * Nothing ran, and a passkey for exactly this run would let it in (utils/approved-run.ts). A served answer carries it before the
+ * start and on the result alike, so that a client can ask for the passkey and send the run again.
+ */
+export const PASSKEY_REQUIRED_CODE = 'PASSKEY_REQUIRED';
+
 /** The exit codes a caller may retry as is: the network, a rate limit, the API. */
 const RETRYABLE_EXIT_CODES: ReadonlySet<number> = new Set([
   EXIT_CODES.NETWORK_ERROR,
@@ -123,6 +129,7 @@ export function errorToExitCode(code: string): number {
     [ERROR_CODES.INFRA_FAILED]: EXIT_CODES.INFRA_FAILED,
     [ERROR_CODES.BUSY]: EXIT_CODES.BUSY,
     [ERROR_CODES.DETACHED]: EXIT_CODES.DETACHED,
+    [PASSKEY_REQUIRED_CODE]: EXIT_CODES.PERMISSION_DENIED,
     ...FIRST_LOGIN_EXIT_CODES,
   };
   return map[code] ?? EXIT_CODES.GENERAL_ERROR;

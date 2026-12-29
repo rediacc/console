@@ -3155,6 +3155,10 @@
         "background": {
           "description": "Return the job id at once",
           "type": "boolean"
+        },
+        "confirm": {
+          "description": "Confirmation value a refusal of this tool named (the repository it would change); pass it to run the command on a grand repository.",
+          "type": "string"
         }
       },
       "required": ["ref"]

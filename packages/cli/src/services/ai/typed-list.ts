@@ -44,7 +44,7 @@ async function policyReason(
   const ref = callTargetRef(entry, { params, positionals }, machineName);
   const target = await resolveExecutorTarget(entry, ref, config);
   try {
-    judge({ principal, commandPath: entry.pathKey, config, machineName, target });
+    judge({ principal, commandPath: entry.pathKey, params, config, machineName, target });
     return undefined;
   } catch (error) {
     if (!(error instanceof PolicyDenied)) throw error;

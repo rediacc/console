@@ -7,6 +7,7 @@ import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { optStr } from '../services/jobs/steps-support.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { assertReachApproved } from '../utils/approved-run.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { isRepoAllowedByGrandEnv } from '../utils/grand-env.js';
 import { isOverrideLegitimate, overrideOrigin } from '../utils/process-ancestry.js';
@@ -127,6 +128,12 @@ async function assertGrantChangeAllowed(
 ): Promise<void> {
   if (!options.root && !options.path) {
     throw new ValidationError(t('commands.repo.privilege.nothingToChange', { verb }));
+  }
+  if (verb === 'grant') {
+    assertReachApproved(name, [
+      ...(options.root ? ['--root'] : []),
+      ...(options.path ? ['--path'] : []),
+    ]);
   }
   if (options.root) assertRootGrantAllowed(name);
   if (options.path) await assertPathGrantAllowed(name, repoKey);

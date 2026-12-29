@@ -17,8 +17,10 @@ import { assertHostedBackupAccount } from '../services/account/free-license.js';
 import { dropStoreKey, holdsStoreKey, saveStoreKey } from '../services/config/backup-store-keys.js';
 import { outputService } from '../services/core/output.js';
 import { currentRequestContext } from '../services/core/request-context.js';
+import { ERROR_CODES } from '../types/errors.js';
 import type { BackupStoreDeleteKey } from '../types/index.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
+import { withoutPasskey } from '../utils/approved-run.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { personOnlyValue } from '../utils/person-only.js';
 import { askConfirm, askPassword } from '../utils/prompt.js';
@@ -52,7 +54,11 @@ function assertPerson(): void {
   const isByPerson = request
     ? request.proof?.approved === true && request.agent !== true
     : !isAgentEnvironment();
-  if (!isByPerson) throw personOnlyValue(t('commands.backup.store.key.refused.person'));
+  if (isByPerson) return;
+  const words = t('commands.backup.store.key.refused.person');
+  throw request
+    ? withoutPasskey(request, words, ERROR_CODES.VALIDATION_ERROR)
+    : personOnlyValue(words);
 }
 
 /** The parser of an option that holds a value: only a sealed request carries one. The refusal never quotes it. */
