@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-29T10:40:54.451Z",
+  "generatedAt": "2026-12-29T18:40:45.343Z",
   "legs": [
     {
       "index": 1,
@@ -564,6 +564,7 @@
         "pytest:.claude/rediacc_hooks/tests/test_wl_queue_settings.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_ready_ticks_refused.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_check.py",
+        "pytest:.claude/rediacc_hooks/tests/test_wl_review_lock.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_review_two_trees.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_reviewclass.py",
         "pytest:.claude/rediacc_hooks/tests/test_wl_silent_b.py",
@@ -1014,6 +1015,7 @@
         "pytest:.ci/rediacc_ci/tests/test_doc_providers_unmerged.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_backup_leg_m.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_backup_leg_o.py",
+        "pytest:.ci/rediacc_ci/tests/test_drills_delete_approval.py",
         "pytest:.ci/rediacc_ci/tests/test_drills_identity.py",
         "pytest:.ci/rediacc_ci/tests/test_einvoice_samples.py",
         "pytest:.ci/rediacc_ci/tests/test_emergency_mail.py",

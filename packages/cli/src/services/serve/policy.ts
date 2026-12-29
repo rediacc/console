@@ -276,7 +276,7 @@ function refuseOriginalWithoutPolicy(
 }
 
 const PASSKEY_OR_POLICY =
-  'your passkey, or an org policy with allowGrandRepos. The web console asks for the passkey before it runs the command; rdc --proxy cannot carry it, and rdc without --proxy does not need it. Or target a fork instead.';
+  'your passkey, or an org policy with allowGrandRepos. The web console asks for the passkey before it runs the command; rdc --proxy cannot carry it, and a run without --proxy does not need it. Or target a fork instead.';
 
 function noPolicyGrandRefusal(
   command: DecisionCommand,

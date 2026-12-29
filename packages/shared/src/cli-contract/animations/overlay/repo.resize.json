@@ -76,7 +76,7 @@
       "private/renet/pkg/orchestration/resize_workflows.go:63",
       "private/renet/pkg/orchestration/resize_workflows.go:153",
       "private/renet/pkg/orchestration/resize_workflows.go:225",
-      "packages/cli/src/utils/timeline.ts:35"
+      "packages/cli/src/utils/timeline.ts:37"
     ]
   }
 }

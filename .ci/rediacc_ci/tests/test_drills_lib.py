@@ -1096,11 +1096,11 @@ def test_a_call_carries_the_token_it_is_given_and_none_otherwise(
     sent: list[tuple[str, str | None, object]] = []
     real = lib.https.build_opener
 
-    def opener(*handlers: object, **options: object) -> object:
+    def opener(*handlers: typing.Any, **options: typing.Any) -> object:
         made = real(*handlers, **options)
         opened = made.open
 
-        def open_(request: urllib.request.Request, **kwargs: object) -> object:
+        def open_(request: urllib.request.Request, **kwargs: typing.Any) -> object:
             sent.append((request.selector, request.get_header("Authorization"), request.data))
             return opened(request, **kwargs)
 

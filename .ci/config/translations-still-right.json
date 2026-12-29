@@ -580,6 +580,27 @@
         "ko"
       ],
       "reason": "The button leads to the same contact form as before. The Japanese and the Korean word is the usual name of such a button there, \"inquiry\", and says \"write to us\" as well as \"get in touch\"."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/notices.json",
+      "key": [
+        "refreshBy"
+      ],
+      "english": "3dc7e9f451bd",
+      "languages": [
+        "ar",
+        "de",
+        "es",
+        "et",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "pt",
+        "tr",
+        "zh"
+      ],
+      "reason": "The English said \"refresh\" and now says \"renew\". Each of these translations used the word for renewing a licence from the start, such as \"erneuern\" in German and \"renovar\" in Spanish."
     }
   ]
 }

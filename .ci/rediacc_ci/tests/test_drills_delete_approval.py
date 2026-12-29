@@ -9,6 +9,7 @@ from typing import Any, cast
 import pytest
 
 from rediacc_ci.drills import delete_approval, lib
+from rediacc_ci.well_known import ACCOUNT_DEV_PORT
 
 STEP = {"pathKey": "account backup retention set", "params": {"keepLast": {"$plain": "1"}}}
 REFUSAL = {"code": delete_approval.APPROVAL_REQUIRED, "step": STEP, "stepDigest": "digest"}
@@ -65,13 +66,13 @@ class FakeDrill:
 
 
 def _authenticator(request: dict) -> dict:
-    answers = {
+    answers: dict[str, dict] = {
         "enrol": {"passkey": {"credentialId": "cred", "jwk": {}}, "registration": {"id": "cred"}},
         "raise": {"command": "rdc words", "pollSecret": "secret", "pollVerifier": "verifier"},
         "sign": {"assertion": {"id": "cred"}},
     }
     if request["mode"] != "raise":
-        assert request["origin"] == "http://localhost:4800"
+        assert request["origin"] == "http://localhost:%s" % ACCOUNT_DEV_PORT
     return answers[request["mode"]]
 
 

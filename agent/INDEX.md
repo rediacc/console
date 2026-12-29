@@ -748,7 +748,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-two-track-merge-dev.md` | approved | 372 | 2 | 42 | 79120 |
 | `agent/plans/PLAN-ui-defect-classes.md` | approved | 92 | 1 | 16 | 16043 |
 | `agent/plans/PLAN-ui-findings-docs-proof.md` | approved | 428 | 6 | 38 | 95132 |
-| `agent/plans/PLAN-ui-themes.md` | approved | 95 | 0 | 7 | 21281 |
+| `agent/plans/PLAN-ui-themes.md` | approved | 95 | 0 | 7 | 21300 |
 | `agent/plans/PLAN-unify-trap-corpus.md` | compacted | 39 | 0 | 0 | 2772 |
 | `agent/plans/PLAN-unknown-apps.md` | approved | 98 | 17 | 0 | 12949 |
 | `agent/plans/PLAN-unlimited-writers.md` | approved | 48 | 1 | 4 | 6777 |

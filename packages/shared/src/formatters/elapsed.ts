@@ -6,7 +6,9 @@ export function formatElapsed(ms: number): string {
   const whole = Math.max(0, Math.round(ms));
   if (whole < 1000) return `${whole} ms`;
   const tenths = Math.round(whole / 100);
-  return tenths < 100 ? `${(tenths / 10).toFixed(1)}s` : formatElapsedSeconds(Math.round(whole / 1000) * 1000);
+  return tenths < 100
+    ? `${(tenths / 10).toFixed(1)}s`
+    : formatElapsedSeconds(Math.round(whole / 1000) * 1000);
 }
 
 /** The full seconds that have passed, for a time that still runs: a tenth that never stands still says nothing. */

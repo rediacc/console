@@ -10,6 +10,7 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { CLI_CONTRACT_VERSION } from '@rediacc/shared/cli-contract';
+import { WK_PROXY_EU_HOST } from '@rediacc/shared/config/well-known.generated';
 import { type RdcConfig, storedLeavesOf, toFullConfig } from '@rediacc/shared/config-schema';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -235,7 +236,7 @@ it('a host of the product is asked for a session, and nothing goes there in clea
     sent.push(`${init?.method ?? 'GET'} ${pathname} ${String(init?.body ?? '')}`);
     return Promise.resolve(Response.json({ sessionId: 's1', offer: {} }));
   });
-  const via = { kind: 'proxy' as const, url: 'https://proxy.eu.rediacc.cloud' };
+  const via = { kind: 'proxy' as const, url: `https://${WK_PROXY_EU_HOST}` };
   tickets.append('started', 'r', { jobId, machine: 'm1', verb: 'repo create', via });
   const [ticket] = tickets.tickets() as [Ticket];
   await expect(follow(ticket)).rejects.toMatchObject({

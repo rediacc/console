@@ -9,7 +9,7 @@ import {
   writeStdout,
 } from '../services/core/request-context.js';
 import { busyError } from '../services/executor/busy.js';
-import type { ExecuteResult } from '../services/executor/local-executor.js';
+import type { ExecuteResult } from '../services/executor/types.js';
 import { endOf, masked } from '../services/redact/shortened.js';
 import { isAgentEnvironment } from './agent-guard.js';
 import type { CliExitError } from './cli-exit-error.js';

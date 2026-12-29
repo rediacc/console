@@ -169,6 +169,17 @@ const OVERRIDES = new Map<
     },
   ],
   [
+    'vault',
+    {
+      expectMachineTouching: false,
+      reason:
+        'Graph says machine-touching via utils/command-policy.ts -> services/executor/proxy-client-of-login.ts -> ' +
+        'services/account/license.ts -> remote/sftp. It is the module that doctor names too: the login of a command ' +
+        'reads the HTTPS half of license.ts, and no vault command pushes a licence over SFTP. Drop this override if ' +
+        'license.ts is ever split into an HTTPS half and an SSH half.',
+    },
+  ],
+  [
     'mcp',
     {
       expectMachineTouching: false,

@@ -30,13 +30,13 @@ def run_both(argv: str) -> tuple[tuple[int, str, str], tuple[int, str, str]]:
 
 def test_no_args_rejects_kind_byte_for_byte() -> None:
     old, new = run_both("")
-    assert old == (1, "", "✗ --kind must be 'tutorials' or 'solutions', got ''\n")
+    assert old == (1, "", "✗ --kind must be 'tutorials', 'solutions' or 'films', got ''\n")
     assert new == old
 
 
 def test_bogus_kind_names_the_bad_value_byte_for_byte() -> None:
     old, new = run_both("--kind bogus")
-    assert old == (1, "", "✗ --kind must be 'tutorials' or 'solutions', got 'bogus'\n")
+    assert old == (1, "", "✗ --kind must be 'tutorials', 'solutions' or 'films', got 'bogus'\n")
     assert new == old
 
 

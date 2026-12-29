@@ -145,7 +145,7 @@ describe('authorize: no policy document (the executor fails closed on a grand re
     });
 
     it('names the passkey to whom it helps, and not to a member', () => {
-      const reasonOf = (args: AuthorizeArgs) => (outcome(args) as Decision).reason;
+      const reasonOf = (args: RunOf) => (outcome(args) as Decision).reason;
       expect(reasonOf({ ...base, target: GRAND })).toMatch(/need your passkey, or an org policy/);
       expect(reasonOf({ ...base, principal: as('member').principal, target: GRAND })).not.toMatch(
         /passkey/

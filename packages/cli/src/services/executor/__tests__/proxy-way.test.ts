@@ -7,6 +7,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PROXY_ROUTES } from '@rediacc/shared/cli-contract/wire';
+import { WK_PRODUCT_DOMAIN, WK_PROXY_EU_HOST } from '@rediacc/shared/config/well-known.generated';
 import { generateCek } from '@rediacc/shared/config-crypto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { followProxyTicket } from '../../jobs/remote-deps.js';
@@ -14,11 +15,11 @@ import { ProxyClient, resetProxySessions } from '../proxy-client.js';
 import { ProxySessionCache } from '../proxy-session-cache.js';
 
 const OF_THE_PRODUCT = [
-  'https://proxy.eu.rediacc.cloud',
+  `https://${WK_PROXY_EU_HOST}`,
   'https://acme-proxy.rediacc.cloud',
-  'https://Proxy.EU.Rediacc.Cloud:8443',
-  'https://proxy.eu.rediacc.cloud.',
-  'https://rediacc.cloud',
+  `https://${WK_PROXY_EU_HOST.replace('proxy.eu', 'Proxy.EU')}:8443`,
+  `https://${WK_PROXY_EU_HOST}.`,
+  `https://${WK_PRODUCT_DOMAIN}`,
 ] as const;
 const OF_OTHERS = [
   'https://executor.example.com',
@@ -127,7 +128,7 @@ describe('the address', () => {
   it.each([
     'http://executor.example.com',
     'http://192.168.111.11:8480',
-    'http://proxy.eu.rediacc.cloud',
+    `http://${WK_PROXY_EU_HOST}`,
     'http://localhost.example.com',
   ])('%s is refused, and the token stays here', async (baseUrl) => {
     const service = standIn();
@@ -138,7 +139,7 @@ describe('the address', () => {
     expect(getToken).not.toHaveBeenCalled();
   });
 
-  it.each(['proxy.eu.rediacc.cloud', 'localhost:8480', 'ftp://executor.example.com', 'shop'])(
+  it.each([WK_PROXY_EU_HOST, 'localhost:8480', 'ftp://executor.example.com', 'shop'])(
     '%s is refused as none',
     async (baseUrl) => {
       const service = standIn();
@@ -154,7 +155,7 @@ it('a job started through the product is not followed in clear', async () => {
   const service = standIn();
   const ticket = {
     ...{ requestId: 'r', jobId: 'j1', machine: 'm1', lastSeenLine: 0, state: 'running' as const },
-    ...{ via: { kind: 'proxy' as const, url: 'https://proxy.eu.rediacc.cloud' } },
+    ...{ via: { kind: 'proxy' as const, url: `https://${WK_PROXY_EU_HOST}` } },
     ...{ thenStarted: false, steps: [], stepsDone: [], acknowledged: false, announced: false },
   };
   const followed = followProxyTicket(
