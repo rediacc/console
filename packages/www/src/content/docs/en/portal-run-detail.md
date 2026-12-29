@@ -10,7 +10,7 @@ language: en
 proofs:
   - id: run-facts
     ref: private/account/web/src/pages/console/RunDetail.tsx#UnlockedRunDetail
-    hash: 'ff038630292a'
+    hash: 'b9628c1feb6b'
   - id: run-output
     ref: private/account/web/src/components/run-card/RunCardTabs.tsx#RunCardTabs
     hash: 'd880928b836f'

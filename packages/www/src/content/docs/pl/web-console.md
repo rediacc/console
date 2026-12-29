@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: pl
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Konsola internetowa
@@ -41,11 +41,11 @@ Wiele poleceń, które zmieniają konfigurację, takich jak `config set` czy `ma
 
 ## Wpisywanie polecenia
 
-Pole tekstowe asystenta przyjmuje także polecenia, na jego własnej stronie i w panelu obok każdej innej strony. Wiersz zaczynający się od `rdc` uruchamia się bezpośrednio i żaden model nie jest pytany. Zobacz [Polecenia w polu tekstowym](/pl/docs/ai-console#commands-in-the-text-box).
+Pole tekstowe asystenta przyjmuje także polecenia, na jego własnej stronie i w panelu obok każdej innej strony. Wiersz zaczynający się od `rdc` uruchamia się bezpośrednio i żaden model nie jest pytany. Wpisanie `/` otwiera menu z poleceniami i przepisami. Zobacz [Polecenia w polu tekstowym](/pl/docs/ai-console#commands-in-the-text-box).
 
 ## Przepisy
 
-Przepis prowadzi przez zadanie, zadając po jednym pytaniu, na przykład pierwszy serwer, kopia aplikacji albo kopia zapasowa z testem. Przepisy znajdują się nad listą wszystkich poleceń, na stronie **Rozpocznij** i w pustym czacie.
+Przepis prowadzi przez zadanie, zadając po jednym pytaniu, na przykład pierwszy serwer, kopia aplikacji albo kopia zapasowa z testem. Przepisy znajdują się nad listą wszystkich poleceń, na stronie **Rozpocznij**, w pustym czacie i w menu pod `/`.
 
 1. Wybierz przepis. Karta opisuje, co on robi, jakie polecenia tu uruchamia i co po nim zostaje.
 2. Na każde pytanie odpowiedz **Tak** lub **Nie teraz**. Pytania dotyczą tylko tego, czego brakuje w tym systemie, a każde polecenie prosi o zatwierdzenia, których zawsze wymaga.
@@ -69,6 +69,7 @@ Usługa poleceń łączy się tylko z maszynami z zapisaną tożsamością hosta
 
 ## Poruszanie się po konsoli
 
+- **Polecenia** w menu zawierają przepisy, po jednym kafelku dla każdego rodzaju zasobów oraz wszystkie polecenia.
 - **Strony zasobów** wypisują maszyny, repozytoria i zadania, z poleceniami dołączonymi jako działania.
 - **[Uruchomienia](/pl/docs/portal-runs)** przechowują polecenia z ostatnich 30 dni, aby przejrzeć wynik i uruchomić polecenie ponownie.
 

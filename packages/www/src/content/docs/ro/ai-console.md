@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: ro
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Un mesaj editat își păstrează versiunea anterioară, iar săgețile de versi
 
 Caseta de text a chatului acceptă atât cuvinte, cât și comenzi. O comandă rulează direct și niciun model nu este întrebat. Funcționează și acolo unde nu este configurat niciun furnizor AI.
 
-1. Tastați `rdc` și un spațiu sau tastați `/` pentru a alege din lista de comenzi. Caseta devine o linie de comandă cu sugestii.
+1. Tastați `rdc` și un spațiu. Caseta devine o linie de comandă cu sugestii. Sau tastați `/` pentru un meniu cu ce poate face chatul, cum ar fi comenzile, rețetele, execuțiile, un chat nou și ajutorul. Dacă tastați în continuare, este găsită și comanda potrivită.
 2. Apăsați Enter pentru a rula linia. O comandă care necesită o aprobare întreabă mai întâi, ca peste tot în consolă. O linie căreia îi lipsește ceva nu rulează, iar **Completați într-un formular** îi deschide formularul pe loc.
 3. Lipiți mai multe linii care încep fiecare cu `rdc` pentru a obține o singură listă. Aceasta arată fiecare pas și ce stă în cale înainte ca primul să ruleze, iar primul care eșuează le oprește pe celelalte.
 4. Apăsați săgeata în sus în caseta goală pentru a readuce ultima comandă.
@@ -43,6 +43,8 @@ O comandă cunoscută fără `rdc` este doar propusă ca o comandă. Enter o tri
 **Asistentul citește aceste comenzi?** Cu următorul mesaj, da: comanda și până la 4.000 de caractere din rezultatul ei ajung la furnizorul AI. Fiecare comandă spune acest lucru, iar o singură apăsare o ține departe de asistent. **Ascundeți comenzile mele față de asistent** din meniul de setări al chatului face acest lucru pentru toate comenzile unei persoane. Proprietarii și administratorii pot face acest lucru pentru toți membrii pe pagina furnizorilor AI.
 
 Comenzile rulate când nu este deschisă nicio conversație se află sub **Comenzile mele**. Asistentul nu le citește niciodată.
+
+**Ce rulează acum?** Cât timp o comandă rulează, a eșuat fără ca cineva să fi văzut sau așteaptă un răspuns, un mic semn de lângă butonul de trimitere arată acest lucru. O apăsare pe semn sau `/runs` în caseta goală deschide deasupra casetei o listă scurtă, din care se deschide fiecare execuție. Pe alte pagini, semnul stă lângă butonul asistentului. Toate execuțiile din ultimele 30 de zile se află sub [Execuții](/ro/docs/portal-runs).
 
 ## Setările portalului în chat
 

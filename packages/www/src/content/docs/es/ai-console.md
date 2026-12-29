@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: es
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Un mensaje editado conserva la versión anterior, y las flechas de versión perm
 
 El cuadro de texto del chat admite comandos además de palabras. Un comando se ejecuta directamente, y no se consulta a ningún modelo. Esto funciona también donde no hay ningún proveedor de IA configurado.
 
-1. Escribe `rdc` y un espacio, o escribe `/` para elegir de la lista de comandos. El cuadro se convierte en una línea de comandos con sugerencias.
+1. Escribe `rdc` y un espacio. El cuadro se convierte en una línea de comandos con sugerencias. O escribe `/` para ver un menú con lo que puede hacer el chat, como los comandos, las recetas, los trabajos, un chat nuevo y la ayuda. Si sigues escribiendo, también se encuentra el comando que coincide.
 2. Pulsa Intro para ejecutar la línea. Un comando que necesita una aprobación pregunta primero, como en toda la consola. Una línea a la que le falta algo no se ejecuta, y **Rellenar en un formulario** abre su formulario allí mismo.
 3. Pega varias líneas que empiecen cada una por `rdc` para obtener una lista. Muestra cada paso y lo que se interpone antes de que se ejecute el primero, y el primero que falla detiene los demás.
 4. Pulsa la flecha arriba en el cuadro vacío para recuperar el último comando.
@@ -43,6 +43,8 @@ Un comando conocido sin `rdc` solo se ofrece como comando. Intro lo envía al as
 **¿Lee el asistente estos comandos?** Con el siguiente mensaje, sí: el comando y hasta 4000 caracteres de su salida van al proveedor de IA. Cada comando lo indica, y una sola pulsación lo oculta al asistente. **Ocultar mis comandos al asistente**, en el menú de ajustes del chat, lo hace con todos los comandos de una persona. Los propietarios y administradores pueden hacerlo para todos los miembros en la página de proveedores de IA.
 
 Los comandos que se ejecutan sin ninguna conversación abierta están en **Mis comandos**. El asistente no los lee nunca.
+
+**¿Qué se está ejecutando?** Mientras un comando se ejecuta, ha fallado sin que nadie lo haya visto o espera una respuesta, un pequeño indicador junto al botón de enviar lo señala. Al pulsarlo, o al escribir `/runs` en el cuadro vacío, se abre sobre el cuadro una lista corta desde la que se abre cada trabajo. En otras páginas, el indicador está junto al botón del asistente. Todos los trabajos de los últimos 30 días están en [Trabajos](/es/docs/portal-runs).
 
 ## Ajustes del portal en el chat
 

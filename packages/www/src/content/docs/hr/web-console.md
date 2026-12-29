@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: hr
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Web-konzola
@@ -41,11 +41,11 @@ Mnoge naredbe koje mijenjaju konfiguraciju, poput `config set` ili `machine add`
 
 ## Upisivanje naredbe
 
-Tekstno polje asistenta prima i naredbe, na svojoj stranici i na ploči pokraj svake druge stranice. Redak koji počinje s `rdc` izvršava se izravno i nijedan se model ne pita. Pogledajte [Naredbe u tekstnom polju](/hr/docs/ai-console#commands-in-the-text-box).
+Tekstno polje asistenta prima i naredbe, na svojoj stranici i na ploči pokraj svake druge stranice. Redak koji počinje s `rdc` izvršava se izravno i nijedan se model ne pita. Upisivanjem `/` otvara se izbornik s naredbama i receptima. Pogledajte [Naredbe u tekstnom polju](/hr/docs/ai-console#commands-in-the-text-box).
 
 ## Recepti
 
-Recept vodi kroz zadatak jednim po jednim pitanjem, na primjer prvi poslužitelj, kopija aplikacije ili sigurnosna kopija s provjerom. Recepti se nalaze iznad popisa svih naredbi, pod **Započnite** i u praznom razgovoru.
+Recept vodi kroz zadatak jednim po jednim pitanjem, na primjer prvi poslužitelj, kopija aplikacije ili sigurnosna kopija s provjerom. Recepti se nalaze iznad popisa svih naredbi, pod **Započnite**, u praznom razgovoru i u izborniku iza `/`.
 
 1. Odaberite recept. Kartica kaže što radi, koje naredbe ovdje izvršava i što ostaje nakon toga.
 2. Na svako pitanje odgovorite s **Da** ili **Ne sada**. Pita se samo za ono što na ovom sustavu nedostaje, a svaka naredba traži odobrenja koja joj uvijek trebaju.
@@ -69,6 +69,7 @@ Usluga naredbi povezuje se samo sa strojevima sa zabilježenim identitetom poslu
 
 ## Kretanje po konzoli
 
+- **Naredbe** u izborniku sadrže recepte, po jednu pločicu za svaku vrstu resursa i sve naredbe.
 - **Stranice resursa** prikazuju strojeve, repozitorije i poslove, s pridruženim naredbama kao radnjama.
 - **[Pokretanja](/hr/docs/portal-runs)** čuvaju naredbe iz zadnjih 30 dana, za pregled rezultata i ponovno pokretanje naredbe.
 

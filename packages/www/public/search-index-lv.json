@@ -3743,7 +3743,7 @@
   {
     "id": "search-43944",
     "content": "Komandas teksta laukā",
-    "body": "Tērzēšanas teksta lauks pieņem gan vārdus, gan komandas. Komanda izpildās uzreiz, un nevienam modelim nejautā. Tas darbojas arī tur, kur nav iestatīts neviens MI sniedzējs. Ierakstiet rdc un atstarpi vai ierakstiet /, lai izvēlētos no komandu saraksta. Lauks pārvēršas par komandrindu ar ieteikumiem. Nospiediet Enter, lai izpildītu rindu. Komanda, kurai vajag apstiprinājumu, vispirms jautā, tāpat kā visur konsolē. Rinda, kurā kaut kā trūkst, netiek izpildīta, un Aizpildīt kā veidlapu turpat atver tās veidlapu. Ielīmējiet vairākas rindas, kas katra sākas ar rdc, un iegūsiet vienu sarakstu. Pirms pirmā soļa izpildes tas parāda visus soļus un to, kas traucē, un pirmais neizdevies solis aptur pārējos. Tukšā laukā nospiediet augšupvērsto bultiņu, lai atgūtu pēdējo komandu. Zināma komanda bez rdc tiek tikai piedāvāta kā komanda. Enter to nosūta asistentam kā vārdus. Tā vietā jautāt asistentam to pašu dara ar rindu, kas sākas ar rdc. Vai asistents lasa šīs komandas? Ar nākamo ziņu jā: komanda un līdz 4000 tās izvades rakstzīmēm tiek nosūtītas MI sniedzējam. Katra komanda to norāda, un ar vienu nospiešanu to var paturēt no asistenta. Slēpt manas komandas no asistenta tērzēšanas iestatījumu izvēlnē to dara ar visām viena cilvēka komandām. Īpašnieki un administratori to var izdarīt visiem dalībniekiem MI sniedzēju lapā. Komandas, kas izpildītas, kamēr nav atvērta neviena saruna, ir sadaļā Manas komandas. Asistents tās nekad nelasa.",
+    "body": "Tērzēšanas teksta lauks pieņem gan vārdus, gan komandas. Komanda izpildās uzreiz, un nevienam modelim nejautā. Tas darbojas arī tur, kur nav iestatīts neviens MI sniedzējs. Ierakstiet rdc un atstarpi. Lauks pārvēršas par komandrindu ar ieteikumiem. Vai ierakstiet /, lai atvērtu izvēlni ar to, ko tērzēšana spēj, piemēram, komandas, receptes, izpildes, jaunu tērzēšanu un palīdzību. Turpinot rakstīt, tiek atrasta arī atbilstoša komanda. Nospiediet Enter, lai izpildītu rindu. Komanda, kurai vajag apstiprinājumu, vispirms jautā, tāpat kā visur konsolē. Rinda, kurā kaut kā trūkst, netiek izpildīta, un Aizpildīt kā veidlapu turpat atver tās veidlapu. Ielīmējiet vairākas rindas, kas katra sākas ar rdc, un iegūsiet vienu sarakstu. Pirms pirmā soļa izpildes tas parāda visus soļus un to, kas traucē, un pirmais neizdevies solis aptur pārējos. Tukšā laukā nospiediet augšupvērsto bultiņu, lai atgūtu pēdējo komandu. Zināma komanda bez rdc tiek tikai piedāvāta kā komanda. Enter to nosūta asistentam kā vārdus. Tā vietā jautāt asistentam to pašu dara ar rindu, kas sākas ar rdc. Vai asistents lasa šīs komandas? Ar nākamo ziņu jā: komanda un līdz 4000 tās izvades rakstzīmēm tiek nosūtītas MI sniedzējam. Katra komanda to norāda, un ar vienu nospiešanu to var paturēt no asistenta. Slēpt manas komandas no asistenta tērzēšanas iestatījumu izvēlnē to dara ar visām viena cilvēka komandām. Īpašnieki un administratori to var izdarīt visiem dalībniekiem MI sniedzēju lapā. Komandas, kas izpildītas, kamēr nav atvērta neviena saruna, ir sadaļā Manas komandas. Asistents tās nekad nelasa. Kas pašlaik izpildās? Kamēr komanda izpildās, ir neizdevusies un to vēl neviens nav redzējis vai gaida atbildi, par to liecina maza zīme blakus sūtīšanas pogai. Nospiežot to vai tukšā laukā ierakstot /runs, virs lauka atveras īss saraksts, no kura var atvērt katru izpildi. Citās lapās zīme atrodas blakus asistenta pogai. Visas pēdējo 30 dienu izpildes ir sadaļā Izpildes.",
     "excerpt": "Tērzēšanas teksta lauks pieņem gan vārdus, gan komandas. Komanda izpildās uzreiz, un nevienam modelim nejautā. Tas darbojas arī tur, kur nav iestatīts...",
     "category": "Documentation",
     "page": "/lv/docs/ai-console",
@@ -22267,7 +22267,7 @@
   {
     "id": "search-45596",
     "content": "Ierakstiet komandu",
-    "body": "Asistenta teksta lauks pieņem arī komandas, gan savā lapā, gan panelī blakus katrai citai lapai. Rinda, kas sākas ar rdc, izpildās uzreiz, un nevienam modelim nejautā. Skatiet Komandas teksta laukā.",
+    "body": "Asistenta teksta lauks pieņem arī komandas, gan savā lapā, gan panelī blakus katrai citai lapai. Rinda, kas sākas ar rdc, izpildās uzreiz, un nevienam modelim nejautā. Ierakstot /, atveras izvēlne ar komandām un receptēm. Skatiet Komandas teksta laukā.",
     "excerpt": "Asistenta teksta lauks pieņem arī komandas, gan savā lapā, gan panelī blakus katrai citai lapai. Rinda, kas sākas ar rdc, izpildās uzreiz, un nevienam...",
     "category": "Documentation",
     "page": "/lv/docs/web-console",
@@ -22279,7 +22279,7 @@
   {
     "id": "search-45597",
     "content": "Receptes",
-    "body": "Recepte izved cauri uzdevumam, uzdodot pa vienam jautājumam, piemēram, pirmais serveris, lietotnes kopija vai rezerves kopija ar pārbaudi. Receptes atrodas virs visu komandu saraksta, lapā Sākt un tukšā tērzēšanā. Izvēlieties recepti. Kartītē ir rakstīts, ko tā dara, kādas komandas tā šeit izpilda un kas pēc tam paliek. Uz katru jautājumu atbildiet Jā vai Ne tagad. Tiek jautāts tikai par to, kā šajā sistēmā trūkst, un katra komanda prasa apstiprinājumus, kas tai vajadzīgi vienmēr. Beigās recepte piedāvā izdzēst to, ko izveidoja, vai paturēt. Atverot citu lapu, recepte turpinās. Ne tagad to beidz un nosauc, kas līdz šim izveidots.",
+    "body": "Recepte izved cauri uzdevumam, uzdodot pa vienam jautājumam, piemēram, pirmais serveris, lietotnes kopija vai rezerves kopija ar pārbaudi. Receptes atrodas virs visu komandu saraksta, lapā Sākt, tukšā tērzēšanā un izvēlnē, ko atver /. Izvēlieties recepti. Kartītē ir rakstīts, ko tā dara, kādas komandas tā šeit izpilda un kas pēc tam paliek. Uz katru jautājumu atbildiet Jā vai Ne tagad. Tiek jautāts tikai par to, kā šajā sistēmā trūkst, un katra komanda prasa apstiprinājumus, kas tai vajadzīgi vienmēr. Beigās recepte piedāvā izdzēst to, ko izveidoja, vai paturēt. Atverot citu lapu, recepte turpinās. Ne tagad to beidz un nosauc, kas līdz šim izveidots.",
     "excerpt": "Recepte izved cauri uzdevumam, uzdodot pa vienam jautājumam, piemēram, pirmais serveris, lietotnes kopija vai rezerves kopija ar pārbaudi. Receptes at...",
     "category": "Documentation",
     "page": "/lv/docs/web-console",
@@ -22315,8 +22315,8 @@
   {
     "id": "search-45600",
     "content": "Navigācija",
-    "body": "Resursu lapās ir ierīču, repozitoriju un darbu saraksti ar komandām kā darbībām. Izpildes glabā pēdējo 30 dienu komandas, lai pārskatītu rezultātu un izpildītu komandu vēlreiz.",
-    "excerpt": "Resursu lapās ir ierīču, repozitoriju un darbu saraksti ar komandām kā darbībām. Izpildes glabā pēdējo 30 dienu komandas, lai pārskatītu rezultātu un...",
+    "body": "Izvēlnes sadaļā Komandas ir receptes, pa vienai flīzei katram resursu veidam un visas komandas. Resursu lapās ir ierīču, repozitoriju un darbu saraksti ar komandām kā darbībām. Izpildes glabā pēdējo 30 dienu komandas, lai pārskatītu rezultātu un izpildītu komandu vēlreiz.",
+    "excerpt": "Izvēlnes sadaļā Komandas ir receptes, pa vienai flīzei katram resursu veidam un visas komandas. Resursu lapās ir ierīču, repozitoriju un darbu sarakst...",
     "category": "Documentation",
     "page": "/lv/docs/web-console",
     "fragment": "navigate",

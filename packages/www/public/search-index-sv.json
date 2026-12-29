@@ -3743,7 +3743,7 @@
   {
     "id": "search-61112",
     "content": "Kommandon i textrutan",
-    "body": "Chattens textruta tar emot både kommandon och ord. Ett kommando körs direkt, och ingen modell tillfrågas. Det fungerar även där ingen AI-leverantör är konfigurerad. Skriv rdc och ett blanksteg, eller skriv / för att välja ur listan med kommandon. Rutan blir en kommandorad med förslag. Tryck på Enter för att köra raden. Ett kommando som behöver ett godkännande frågar först, som överallt i konsolen. En rad där något saknas körs inte, och Fyll i som formulär öppnar dess formulär på plats. Klistra in flera rader som alla börjar med rdc för att få en enda lista. Den visar varje steg och vad som står i vägen innan det första körs, och det första som misslyckas stoppar resten. Tryck på uppåtpilen i den tomma rutan för att hämta tillbaka det senaste kommandot. Ett känt kommando utan rdc erbjuds bara som kommando. Enter skickar det till assistenten som ord. Fråga assistenten i stället gör samma sak med en rad som börjar med rdc. Läser assistenten de här kommandona? Med nästa meddelande, ja: kommandot och upp till 4 000 tecken av dess utdata skickas till AI-leverantören. Varje kommando anger detta, och ett tryck håller det borta från assistenten. Håll mina kommandon dolda för assistenten i chattens inställningsmeny gör detta för alla kommandon från en person. Ägare och administratörer kan göra det för alla medlemmar på sidan för AI-leverantörer. Kommandon som körs när ingen konversation är öppen finns under Mina kommandon. Assistenten läser dem aldrig.",
+    "body": "Chattens textruta tar emot både kommandon och ord. Ett kommando körs direkt, och ingen modell tillfrågas. Det fungerar även där ingen AI-leverantör är konfigurerad. Skriv rdc och ett blanksteg. Rutan blir en kommandorad med förslag. Eller skriv / för en meny över vad chatten kan göra, till exempel kommandona, recepten, körningarna, en ny chatt och hjälp. Om man skriver vidare hittas också ett kommando som matchar. Tryck på Enter för att köra raden. Ett kommando som behöver ett godkännande frågar först, som överallt i konsolen. En rad där något saknas körs inte, och Fyll i som formulär öppnar dess formulär på plats. Klistra in flera rader som alla börjar med rdc för att få en enda lista. Den visar varje steg och vad som står i vägen innan det första körs, och det första som misslyckas stoppar resten. Tryck på uppåtpilen i den tomma rutan för att hämta tillbaka det senaste kommandot. Ett känt kommando utan rdc erbjuds bara som kommando. Enter skickar det till assistenten som ord. Fråga assistenten i stället gör samma sak med en rad som börjar med rdc. Läser assistenten de här kommandona? Med nästa meddelande, ja: kommandot och upp till 4 000 tecken av dess utdata skickas till AI-leverantören. Varje kommando anger detta, och ett tryck håller det borta från assistenten. Håll mina kommandon dolda för assistenten i chattens inställningsmeny gör detta för alla kommandon från en person. Ägare och administratörer kan göra det för alla medlemmar på sidan för AI-leverantörer. Kommandon som körs när ingen konversation är öppen finns under Mina kommandon. Assistenten läser dem aldrig. Vad körs just nu? Medan ett kommando körs, har misslyckats utan att någon sett det eller väntar på svar, visar ett litet märke bredvid skicka-knappen det. Ett tryck på märket, eller /runs i den tomma rutan, öppnar en kort lista ovanför rutan där varje körning kan öppnas. På andra sidor sitter märket bredvid assistentens knapp. Alla körningar från de senaste 30 dagarna finns under Körningar.",
     "excerpt": "Chattens textruta tar emot både kommandon och ord. Ett kommando körs direkt, och ingen modell tillfrågas. Det fungerar även där ingen AI-leverantör är...",
     "category": "Documentation",
     "page": "/sv/docs/ai-console",
@@ -22267,7 +22267,7 @@
   {
     "id": "search-62764",
     "content": "Skriv ett kommando",
-    "body": "Assistentens textruta tar också emot kommandon, både på den egna sidan och i panelen bredvid alla andra sidor. En rad som börjar med rdc körs direkt, och ingen modell tillfrågas. Se Kommandon i textrutan.",
+    "body": "Assistentens textruta tar också emot kommandon, både på den egna sidan och i panelen bredvid alla andra sidor. En rad som börjar med rdc körs direkt, och ingen modell tillfrågas. Att skriva / öppnar en meny med kommandona och recepten. Se Kommandon i textrutan.",
     "excerpt": "Assistentens textruta tar också emot kommandon, både på den egna sidan och i panelen bredvid alla andra sidor. En rad som börjar med rdc körs direkt,...",
     "category": "Documentation",
     "page": "/sv/docs/web-console",
@@ -22279,7 +22279,7 @@
   {
     "id": "search-62765",
     "content": "Recept",
-    "body": "Ett recept leder genom en uppgift, en fråga i taget, till exempel en första server, en kopia av en app eller en säkerhetskopia med ett test. Recepten finns ovanför listan över alla kommandon, under Kom igång och i en tom chatt. Välj ett recept. Ett kort talar om vad det gör, vilka kommandon det kör här och vad som finns kvar efteråt. Svara på varje fråga med Ja eller Inte nu. Bara det som saknas i det här systemet efterfrågas, och varje kommando ber om de godkännanden som det alltid behöver. I slutet erbjuder receptet att ta bort det som det skapade, eller att behålla det. Ett recept fortsätter när en annan sida öppnas. Inte nu avslutar det och namnger vad som har skapats hittills.",
+    "body": "Ett recept leder genom en uppgift, en fråga i taget, till exempel en första server, en kopia av en app eller en säkerhetskopia med ett test. Recepten finns ovanför listan över alla kommandon, under Kom igång, i en tom chatt och i menyn bakom /. Välj ett recept. Ett kort talar om vad det gör, vilka kommandon det kör här och vad som finns kvar efteråt. Svara på varje fråga med Ja eller Inte nu. Bara det som saknas i det här systemet efterfrågas, och varje kommando ber om de godkännanden som det alltid behöver. I slutet erbjuder receptet att ta bort det som det skapade, eller att behålla det. Ett recept fortsätter när en annan sida öppnas. Inte nu avslutar det och namnger vad som har skapats hittills.",
     "excerpt": "Ett recept leder genom en uppgift, en fråga i taget, till exempel en första server, en kopia av en app eller en säkerhetskopia med ett test. Recepten...",
     "category": "Documentation",
     "page": "/sv/docs/web-console",
@@ -22315,8 +22315,8 @@
   {
     "id": "search-62768",
     "content": "Navigera",
-    "body": "Resurssidor listar maskiner, repositoryn och jobb, med kommandon som åtgärder. Körningar sparar kommandona från de senaste 30 dagarna, så att du kan granska ett resultat och köra ett kommando igen.",
-    "excerpt": "Resurssidor listar maskiner, repositoryn och jobb, med kommandon som åtgärder. Körningar sparar kommandona från de senaste 30 dagarna, så att du kan g...",
+    "body": "Kommandon i menyn rymmer recepten, en ruta för varje slags resurs och alla kommandon. Resurssidor listar maskiner, repositoryn och jobb, med kommandon som åtgärder. Körningar sparar kommandona från de senaste 30 dagarna, så att du kan granska ett resultat och köra ett kommando igen.",
+    "excerpt": "Kommandon i menyn rymmer recepten, en ruta för varje slags resurs och alla kommandon. Resurssidor listar maskiner, repositoryn och jobb, med kommandon...",
     "category": "Documentation",
     "page": "/sv/docs/web-console",
     "fragment": "navigate",

@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: pt
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -42,11 +42,11 @@ Muitos comandos que alteram a configuração, como `config set` ou `machine add`
 
 ## Escrever um comando
 
-A caixa de texto do assistente também aceita comandos, tanto na própria página como no painel ao lado de todas as outras páginas. Uma linha que começa por `rdc` é executada diretamente, e nenhum modelo é consultado. Consulte [Comandos na caixa de texto](/pt/docs/ai-console#commands-in-the-text-box).
+A caixa de texto do assistente também aceita comandos, tanto na própria página como no painel ao lado de todas as outras páginas. Uma linha que começa por `rdc` é executada diretamente, e nenhum modelo é consultado. Ao escrever `/`, abre-se um menu com os comandos e as receitas. Consulte [Comandos na caixa de texto](/pt/docs/ai-console#commands-in-the-text-box).
 
 ## Receitas
 
-Uma receita conduz uma tarefa, uma pergunta de cada vez, por exemplo um primeiro servidor, uma cópia de uma aplicação ou uma cópia de segurança com um teste. As receitas aparecem acima da lista de todos os comandos, em **Primeiros passos** e num chat vazio.
+Uma receita conduz uma tarefa, uma pergunta de cada vez, por exemplo um primeiro servidor, uma cópia de uma aplicação ou uma cópia de segurança com um teste. As receitas aparecem acima da lista de todos os comandos, em **Primeiros passos**, num chat vazio e no menu aberto com `/`.
 
 1. Escolha uma receita. Um cartão indica o que ela faz, que comandos executa aqui e o que fica depois.
 2. Responda a cada pergunta com **Sim** ou **Agora não**. Só é perguntado o que falta neste sistema, e cada comando pede as aprovações de que sempre precisa.
@@ -70,6 +70,7 @@ O serviço de comandos só se liga a máquinas com uma identidade de anfitrião 
 
 ## Navegar
 
+- **Comandos**, no menu, reúne as receitas, um mosaico para cada tipo de recurso e todos os comandos.
 - **As páginas de recursos** listam máquinas, repositórios e tarefas, com os comandos associados como ações.
 - **[Tarefas](/pt/docs/portal-runs)** guarda os comandos dos últimos 30 dias, para rever um resultado e executar novamente um comando.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hu
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ A szerkesztett üzenet korábbi változata megmarad, és a verziónyilakkal vál
 
 A csevegés szövegmezője a szavak mellett parancsokat is fogad. A parancs közvetlenül lefut, és egyetlen modell sem kap kérdést. Ez ott is működik, ahol nincs beállítva AI-szolgáltató.
 
-1. Írja be az `rdc` szót és egy szóközt, vagy a `/` jelet, hogy a parancsok listájából választhasson. A mező javaslatokat adó parancssorrá alakul.
+1. Írja be az `rdc` szót és egy szóközt. A mező javaslatokat adó parancssorrá alakul. Vagy írja be a `/` jelet egy menühöz arról, amire a csevegés képes, például a parancsok, a receptek, a futások, egy új csevegés és a súgó. Ha tovább ír, a megfelelő parancsot is megtalálja.
 2. A sor futtatásához nyomja meg az Entert. A jóváhagyást igénylő parancs előbb rákérdez, ahogy a konzolban mindenhol. Az a sor, amelyből hiányzik valami, nem fut le, a **Kitöltés űrlapként** pedig helyben megnyitja az űrlapját.
 3. Illesszen be több, egyenként `rdc` szóval kezdődő sort, és egy listát kap. Ez az első futtatása előtt megmutat minden lépést és azt, mi áll az útjában, az első sikertelen pedig leállítja a többit.
 4. Az utolsó parancs visszahozásához nyomja meg a felfelé nyilat az üres mezőben.
@@ -43,6 +43,8 @@ Az `rdc` nélkül beírt ismert parancsot a rendszer csak felajánlja parancské
 **Olvassa az asszisztens ezeket a parancsokat?** A következő üzenettel igen: a parancs és a kimenetének legfeljebb 4000 karaktere az AI-szolgáltatóhoz kerül. Ezt minden parancs jelzi, és egyetlen kattintás elrejti az asszisztens elől. A csevegés beállítási menüjében a **Parancsaim elrejtése az asszisztens elől** ezt egy személy összes parancsára megteszi. A tulajdonosok és a rendszergazdák az AI-szolgáltatók oldalán minden tagra beállíthatják.
 
 Azok a parancsok, amelyek nyitott beszélgetés nélkül futnak, a **Parancsaim** alatt találhatók. Az asszisztens ezeket soha nem olvassa.
+
+**Mi fut éppen?** Amíg egy parancs fut, észrevétlenül meghiúsult vagy válaszra vár, ezt egy kis jel mutatja a küldés gomb mellett. A jelre kattintva, vagy az üres mezőbe a `/runs` szöveget beírva a mező fölött egy rövid lista nyílik meg, amelyből minden futás megnyitható. A többi oldalon a jel az asszisztens gombja mellett áll. Az elmúlt 30 nap összes futása a [Futások](/hu/docs/portal-runs) alatt található.
 
 ## Portálbeállítások a csevegésben
 

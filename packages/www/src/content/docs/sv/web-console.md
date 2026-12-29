@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: sv
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Webbkonsolen
@@ -41,11 +41,11 @@ Många kommandon som ändrar konfigurationen, till exempel `config set` eller `m
 
 ## Skriv ett kommando
 
-Assistentens textruta tar också emot kommandon, både på den egna sidan och i panelen bredvid alla andra sidor. En rad som börjar med `rdc` körs direkt, och ingen modell tillfrågas. Se [Kommandon i textrutan](/sv/docs/ai-console#commands-in-the-text-box).
+Assistentens textruta tar också emot kommandon, både på den egna sidan och i panelen bredvid alla andra sidor. En rad som börjar med `rdc` körs direkt, och ingen modell tillfrågas. Att skriva `/` öppnar en meny med kommandona och recepten. Se [Kommandon i textrutan](/sv/docs/ai-console#commands-in-the-text-box).
 
 ## Recept
 
-Ett recept leder genom en uppgift, en fråga i taget, till exempel en första server, en kopia av en app eller en säkerhetskopia med ett test. Recepten finns ovanför listan över alla kommandon, under **Kom igång** och i en tom chatt.
+Ett recept leder genom en uppgift, en fråga i taget, till exempel en första server, en kopia av en app eller en säkerhetskopia med ett test. Recepten finns ovanför listan över alla kommandon, under **Kom igång**, i en tom chatt och i menyn bakom `/`.
 
 1. Välj ett recept. Ett kort talar om vad det gör, vilka kommandon det kör här och vad som finns kvar efteråt.
 2. Svara på varje fråga med **Ja** eller **Inte nu**. Bara det som saknas i det här systemet efterfrågas, och varje kommando ber om de godkännanden som det alltid behöver.
@@ -69,6 +69,7 @@ Kommandotjänsten ansluter bara till maskiner med en registrerad värdidentitet.
 
 ## Navigera
 
+- **Kommandon** i menyn rymmer recepten, en ruta för varje slags resurs och alla kommandon.
 - **Resurssidor** listar maskiner, repositoryn och jobb, med kommandon som åtgärder.
 - **[Körningar](/sv/docs/portal-runs)** sparar kommandona från de senaste 30 dagarna, så att du kan granska ett resultat och köra ett kommando igen.
 

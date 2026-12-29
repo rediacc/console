@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sk
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Pri upravenej správe zostáva zachovaná staršia verzia a šípkami verzií pr
 
 Textové pole chatu prijíma slová aj príkazy. Príkaz sa spustí priamo a žiadny model sa nepýta. Funguje to aj tam, kde nie je nastavený žiadny poskytovateľ AI.
 
-1. Napíšte `rdc` a medzeru alebo napíšte `/` a vyberte zo zoznamu príkazov. Pole sa zmení na príkazový riadok s návrhmi.
+1. Napíšte `rdc` a medzeru. Pole sa zmení na príkazový riadok s návrhmi. Alebo napíšte `/` a otvorí sa ponuka toho, čo chat dokáže, napríklad príkazy, recepty, spustenia, nový chat a pomocník. Keď budete písať ďalej, nájde sa aj zodpovedajúci príkaz.
 2. Stlačením klávesu Enter riadok spustíte. Príkaz, ktorý potrebuje schválenie, sa najprv opýta, ako všade v konzole. Riadok, v ktorom niečo chýba, sa nespustí a **Vyplniť ako formulár** otvorí jeho formulár priamo na mieste.
 3. Vložte viac riadkov, z ktorých sa každý začína na `rdc`, a získate jeden zoznam. Pred spustením prvého zobrazí každý krok a to, čo stojí v ceste, a prvý neúspešný zastaví ostatné.
 4. V prázdnom poli stlačte šípku nahor a vráti sa posledný príkaz.
@@ -43,6 +43,8 @@ Známy príkaz bez `rdc` sa iba ponúkne ako príkaz. Enter ho pošle asistentov
 **Číta asistent tieto príkazy?** S nasledujúcou správou áno: príkaz a najviac 4 000 znakov jeho výstupu sa odošlú poskytovateľovi AI. Pri každom príkaze je to uvedené a jedným stlačením ho pred asistentom skryjete. **Skrývať moje príkazy pred asistentom** v ponuke nastavení chatu to urobí pre všetky príkazy jednej osoby. Vlastníci a správcovia to môžu urobiť pre všetkých členov na stránke poskytovateľov AI.
 
 Príkazy spustené, keď nie je otvorená žiadna konverzácia, sú v časti **Moje príkazy**. Asistent ich nikdy nečíta.
+
+**Čo práve beží?** Kým nejaký príkaz beží, skončil sa neúspechom, ktorý ešte nikto nevidel, alebo čaká na odpoveď, oznamuje to malá značka vedľa tlačidla na odoslanie. Stlačenie značky alebo `/runs` v prázdnom poli otvorí nad poľom krátky zoznam, z ktorého sa otvorí každé spustenie. Na ostatných stránkach je značka vedľa tlačidla asistenta. Všetky spustenia za posledných 30 dní sú v časti [Spustenia](/sk/docs/portal-runs).
 
 ## Nastavenia portálu v chate
 

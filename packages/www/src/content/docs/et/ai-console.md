@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: et
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Muudetud sõnum säilitab varasema versiooni ning versiooninooled liiguvad harud
 
 Vestluse tekstikast võtab peale sõnade vastu ka käske. Käsk käivitub otse ja ühelt mudelilt ei küsita. See toimib ka seal, kus AI pakkujat pole seadistatud.
 
-1. Trüki `rdc` ja tühik või trüki `/`, et valida käskude loendist. Kast muutub soovitustega käsureaks.
+1. Trüki `rdc` ja tühik. Kast muutub soovitustega käsureaks. Või trüki `/`, et avada menüü sellest, mida vestlus oskab, näiteks käsud, retseptid, tööd, uus vestlus ja abi. Edasi trükkides leitakse ka sobiv käsk.
 2. Rea käivitamiseks vajuta Enter. Kinnitust vajav käsk küsib enne, nagu kõikjal konsoolis. Rida, millel midagi puudub, ei käivitu, ja **Täida vormina** avab selle vormi kohapeal.
 3. Kleebi mitu rida, millest igaüks algab sõnaga `rdc`, ja saad ühe loendi. See näitab iga sammu ja seda, mis on ees, enne kui esimene käivitub, ning esimene nurjunud samm peatab ülejäänud.
 4. Vajuta tühjas kastis ülesnoolt, et viimane käsk tagasi tuua.
@@ -43,6 +43,8 @@ Tuntud käsku ilma `rdc` sõnata ainult pakutakse käsuna. Enter saadab selle as
 **Kas assistent loeb neid käske?** Järgmise sõnumiga jah: käsk ja kuni 4000 märki selle väljundist lähevad AI pakkujale. Iga käsk ütleb seda ja üks vajutus varjab selle assistendi eest. **Varja minu käsud assistendi eest** vestluse seadete menüüs teeb seda ühe inimese kõigi käskudega. Omanikud ja administraatorid saavad seda teha kõigi liikmete jaoks AI pakkujate lehel.
 
 Käsud, mis käivituvad siis, kui ükski vestlus pole avatud, on jaotises **Minu käsud**. Assistent ei loe neid kunagi.
+
+**Mis praegu käib?** Kui mõni käsk töötab, on märkamatult nurjunud või ootab vastust, annab sellest teada väike märk saatmisnupu kõrval. Vajutus sellele või `/runs` tühjas kastis avab kasti kohal lühikese loendi, kust saab iga töö avada. Teistel lehtedel on märk assistendi nupu kõrval. Kõik viimase 30 päeva tööd on jaotises [Tööd](/et/docs/portal-runs).
 
 ## Portaali seaded vestluses
 

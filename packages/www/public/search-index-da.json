@@ -3743,7 +3743,7 @@
   {
     "id": "search-11754",
     "content": "Kommandoer i tekstfeltet",
-    "body": "Chattens tekstfelt tager imod både kommandoer og ord. En kommando køres direkte, og ingen model bliver spurgt. Det virker også, hvor der ikke er sat nogen AI-udbyder op. Skriv rdc og et mellemrum, eller skriv / for at vælge fra listen over kommandoer. Feltet bliver til en kommandolinje med forslag. Tryk på Enter for at køre linjen. En kommando, der kræver en godkendelse, spørger først, ligesom alle andre steder i konsollen. En linje, hvor noget mangler, køres ikke, og Udfyld som formular åbner dens formular på stedet. Indsæt flere linjer, der hver begynder med rdc, for at få én liste. Den viser hvert trin og hvad der står i vejen, før det første køres, og det første, der fejler, stopper resten. Tryk på pil op i det tomme felt for at hente den seneste kommando frem igen. En kendt kommando uden rdc bliver kun tilbudt som kommando. Enter sender den til assistenten som ord. Spørg assistenten i stedet gør det samme med en linje, der begynder med rdc. Læser assistenten disse kommandoer? Med den næste besked, ja: kommandoen og op til 4.000 tegn af dens output sendes til AI-udbyderen. Hver kommando oplyser det, og ét tryk holder den skjult for assistenten. Hold mine kommandoer skjult for assistenten i chattens indstillingsmenu gør det for alle en persons kommandoer. Ejere og administratorer kan gøre det for alle medlemmer på siden med AI-udbydere. Kommandoer, der køres, mens ingen samtale er åben, står under Mine kommandoer. Assistenten læser dem aldrig.",
+    "body": "Chattens tekstfelt tager imod både kommandoer og ord. En kommando køres direkte, og ingen model bliver spurgt. Det virker også, hvor der ikke er sat nogen AI-udbyder op. Skriv rdc og et mellemrum. Feltet bliver til en kommandolinje med forslag. Eller skriv / for at få en menu over det, chatten kan, for eksempel kommandoerne, opskrifterne, kørslerne, en ny chat og hjælp. Skriver man videre, findes der også en passende kommando. Tryk på Enter for at køre linjen. En kommando, der kræver en godkendelse, spørger først, ligesom alle andre steder i konsollen. En linje, hvor noget mangler, køres ikke, og Udfyld som formular åbner dens formular på stedet. Indsæt flere linjer, der hver begynder med rdc, for at få én liste. Den viser hvert trin og hvad der står i vejen, før det første køres, og det første, der fejler, stopper resten. Tryk på pil op i det tomme felt for at hente den seneste kommando frem igen. En kendt kommando uden rdc bliver kun tilbudt som kommando. Enter sender den til assistenten som ord. Spørg assistenten i stedet gør det samme med en linje, der begynder med rdc. Læser assistenten disse kommandoer? Med den næste besked, ja: kommandoen og op til 4.000 tegn af dens output sendes til AI-udbyderen. Hver kommando oplyser det, og ét tryk holder den skjult for assistenten. Hold mine kommandoer skjult for assistenten i chattens indstillingsmenu gør det for alle en persons kommandoer. Ejere og administratorer kan gøre det for alle medlemmer på siden med AI-udbydere. Kommandoer, der køres, mens ingen samtale er åben, står under Mine kommandoer. Assistenten læser dem aldrig. Hvad kører lige nu? Mens en kommando kører, er fejlet uden at være set eller venter på et svar, viser et lille tegn ved siden af send-knappen det. Et tryk på tegnet, eller /runs i det tomme felt, åbner en kort liste over feltet, hvorfra hver kørsel kan åbnes. På andre sider sidder tegnet ved siden af assistentens knap. Alle kørsler fra de seneste 30 dage står under Kørsler.",
     "excerpt": "Chattens tekstfelt tager imod både kommandoer og ord. En kommando køres direkte, og ingen model bliver spurgt. Det virker også, hvor der ikke er sat n...",
     "category": "Documentation",
     "page": "/da/docs/ai-console",
@@ -22267,7 +22267,7 @@
   {
     "id": "search-13406",
     "content": "Skriv en kommando",
-    "body": "Assistentens tekstfelt tager også imod kommandoer, både på sin egen side og i panelet ved siden af alle andre sider. En linje, der begynder med rdc, køres direkte, og ingen model bliver spurgt. Se Kommandoer i tekstfeltet.",
+    "body": "Assistentens tekstfelt tager også imod kommandoer, både på sin egen side og i panelet ved siden af alle andre sider. En linje, der begynder med rdc, køres direkte, og ingen model bliver spurgt. Når man skriver /, åbnes en menu med kommandoerne og opskrifterne. Se Kommandoer i tekstfeltet.",
     "excerpt": "Assistentens tekstfelt tager også imod kommandoer, både på sin egen side og i panelet ved siden af alle andre sider. En linje, der begynder med rdc, k...",
     "category": "Documentation",
     "page": "/da/docs/web-console",
@@ -22279,7 +22279,7 @@
   {
     "id": "search-13407",
     "content": "Opskrifter",
-    "body": "En opskrift fører gennem en opgave med ét spørgsmål ad gangen, for eksempel en første server, en kopi af en app eller en sikkerhedskopi med en test. Opskrifterne står over listen med alle kommandoer, under Kom i gang og i en tom chat. Vælg en opskrift. Et kort fortæller, hvad den gør, hvilke kommandoer den kører her, og hvad der står tilbage bagefter. Svar på hvert spørgsmål med Ja eller Ikke nu. Der spørges kun om det, der mangler på dette system, og hver kommando beder om de godkendelser, den altid kræver. Til sidst tilbyder opskriften at slette det, den har lavet, eller at beholde det. En opskrift fortsætter, når en anden side åbnes. Ikke nu afslutter den og nævner, hvad der er lavet indtil da.",
+    "body": "En opskrift fører gennem en opgave med ét spørgsmål ad gangen, for eksempel en første server, en kopi af en app eller en sikkerhedskopi med en test. Opskrifterne står over listen med alle kommandoer, under Kom i gang, i en tom chat og i menuen bag /. Vælg en opskrift. Et kort fortæller, hvad den gør, hvilke kommandoer den kører her, og hvad der står tilbage bagefter. Svar på hvert spørgsmål med Ja eller Ikke nu. Der spørges kun om det, der mangler på dette system, og hver kommando beder om de godkendelser, den altid kræver. Til sidst tilbyder opskriften at slette det, den har lavet, eller at beholde det. En opskrift fortsætter, når en anden side åbnes. Ikke nu afslutter den og nævner, hvad der er lavet indtil da.",
     "excerpt": "En opskrift fører gennem en opgave med ét spørgsmål ad gangen, for eksempel en første server, en kopi af en app eller en sikkerhedskopi med en test. O...",
     "category": "Documentation",
     "page": "/da/docs/web-console",
@@ -22315,8 +22315,8 @@
   {
     "id": "search-13410",
     "content": "Naviger",
-    "body": "Ressourcesider viser maskiner, repositories og jobs med tilknyttede kommandoer som handlinger. Kørsler gemmer kommandoerne fra de seneste 30 dage, så et resultat kan gennemgås, og en kommando kan køres igen.",
-    "excerpt": "Ressourcesider viser maskiner, repositories og jobs med tilknyttede kommandoer som handlinger. Kørsler gemmer kommandoerne fra de seneste 30 dage, så...",
+    "body": "Kommandoer i menuen rummer opskrifterne, en flise for hver slags ressource og alle kommandoer. Ressourcesider viser maskiner, repositories og jobs med tilknyttede kommandoer som handlinger. Kørsler gemmer kommandoerne fra de seneste 30 dage, så et resultat kan gennemgås, og en kommando kan køres igen.",
+    "excerpt": "Kommandoer i menuen rummer opskrifterne, en flise for hver slags ressource og alle kommandoer. Ressourcesider viser maskiner, repositories og jobs med...",
     "category": "Documentation",
     "page": "/da/docs/web-console",
     "fragment": "navigate",

@@ -3743,7 +3743,7 @@
   {
     "id": "search-41798",
     "content": "Komandos teksto laukelyje",
-    "body": "Pokalbio teksto laukelis priima ne tik žodžius, bet ir komandas. Komanda vykdoma iš karto, ir joks modelis neklausiamas. Tai veikia ir ten, kur nenustatytas joks DI tiekėjas. Įrašykite rdc ir tarpą arba įrašykite /, kad pasirinktumėte iš komandų sąrašo. Laukelis virsta komandų eilute su pasiūlymais. Paspauskite Enter, kad įvykdytumėte eilutę. Komanda, kuriai reikia patvirtinimo, pirmiausia paklausia, kaip ir visur konsolėje. Eilutė, kurioje ko nors trūksta, nevykdoma, o Pildyti kaip formą čia pat atveria jos formą. Įklijuokite kelias eilutes, kurių kiekviena prasideda rdc, ir gausite vieną sąrašą. Prieš įvykdant pirmąjį žingsnį jame rodomi visi žingsniai ir tai, kas trukdo, o pirmasis nepavykęs žingsnis sustabdo likusius. Tuščiame laukelyje paspauskite rodyklę aukštyn, kad sugrąžintumėte paskutinę komandą. Žinoma komanda be rdc tik pasiūloma kaip komanda. Enter ją nusiunčia asistentui kaip žodžius. Verčiau paklausti asistento tą patį padaro su eilute, prasidedančia rdc. Ar asistentas skaito šias komandas? Su kita žinute taip: komanda ir iki 4000 jos išvesties simbolių perduodami DI tiekėjui. Tai nurodyta prie kiekvienos komandos, ir vienu paspaudimu ją galima nuslėpti nuo asistento. Slėpti mano komandas nuo asistento pokalbio nustatymų meniu tai daro su visomis vieno žmogaus komandomis. Savininkai ir administratoriai tai gali padaryti visiems nariams DI tiekėjų puslapyje. Komandos, įvykdytos, kai neatvertas joks pokalbis, pateikiamos skiltyje Mano komandos. Asistentas jų niekada neskaito.",
+    "body": "Pokalbio teksto laukelis priima ne tik žodžius, bet ir komandas. Komanda vykdoma iš karto, ir joks modelis neklausiamas. Tai veikia ir ten, kur nenustatytas joks DI tiekėjas. Įrašykite rdc ir tarpą. Laukelis virsta komandų eilute su pasiūlymais. Arba įrašykite /, kad atsivertų meniu to, ką gali pokalbis, pavyzdžiui, komandos, receptai, vykdymai, naujas pokalbis ir pagalba. Rašant toliau randama ir atitinkanti komanda. Paspauskite Enter, kad įvykdytumėte eilutę. Komanda, kuriai reikia patvirtinimo, pirmiausia paklausia, kaip ir visur konsolėje. Eilutė, kurioje ko nors trūksta, nevykdoma, o Pildyti kaip formą čia pat atveria jos formą. Įklijuokite kelias eilutes, kurių kiekviena prasideda rdc, ir gausite vieną sąrašą. Prieš įvykdant pirmąjį žingsnį jame rodomi visi žingsniai ir tai, kas trukdo, o pirmasis nepavykęs žingsnis sustabdo likusius. Tuščiame laukelyje paspauskite rodyklę aukštyn, kad sugrąžintumėte paskutinę komandą. Žinoma komanda be rdc tik pasiūloma kaip komanda. Enter ją nusiunčia asistentui kaip žodžius. Verčiau paklausti asistento tą patį padaro su eilute, prasidedančia rdc. Ar asistentas skaito šias komandas? Su kita žinute taip: komanda ir iki 4000 jos išvesties simbolių perduodami DI tiekėjui. Tai nurodyta prie kiekvienos komandos, ir vienu paspaudimu ją galima nuslėpti nuo asistento. Slėpti mano komandas nuo asistento pokalbio nustatymų meniu tai daro su visomis vieno žmogaus komandomis. Savininkai ir administratoriai tai gali padaryti visiems nariams DI tiekėjų puslapyje. Komandos, įvykdytos, kai neatvertas joks pokalbis, pateikiamos skiltyje Mano komandos. Asistentas jų niekada neskaito. Kas dabar vykdoma? Kol komanda vykdoma, yra nepavykusi ir to dar niekas nematė arba laukia atsakymo, tai rodo mažas ženklas šalia siuntimo mygtuko. Paspaudus jį arba tuščiame laukelyje įrašius /runs, virš laukelio atsiveria trumpas sąrašas, iš kurio atveriamas kiekvienas vykdymas. Kituose puslapiuose ženklas yra šalia asistento mygtuko. Visi paskutinių 30 dienų vykdymai pateikiami skiltyje Vykdymai.",
     "excerpt": "Pokalbio teksto laukelis priima ne tik žodžius, bet ir komandas. Komanda vykdoma iš karto, ir joks modelis neklausiamas. Tai veikia ir ten, kur nenust...",
     "category": "Documentation",
     "page": "/lt/docs/ai-console",
@@ -22267,7 +22267,7 @@
   {
     "id": "search-43450",
     "content": "Komandos įrašymas",
-    "body": "Asistento teksto laukelis priima ir komandas, tiek asistento puslapyje, tiek skydelyje šalia kiekvieno kito puslapio. Eilutė, prasidedanti rdc, vykdoma iš karto, ir joks modelis neklausiamas. Žr. Komandos teksto laukelyje.",
+    "body": "Asistento teksto laukelis priima ir komandas, tiek asistento puslapyje, tiek skydelyje šalia kiekvieno kito puslapio. Eilutė, prasidedanti rdc, vykdoma iš karto, ir joks modelis neklausiamas. Įrašius / atsiveria meniu su komandomis ir receptais. Žr. Komandos teksto laukelyje.",
     "excerpt": "Asistento teksto laukelis priima ir komandas, tiek asistento puslapyje, tiek skydelyje šalia kiekvieno kito puslapio. Eilutė, prasidedanti rdc, vykdom...",
     "category": "Documentation",
     "page": "/lt/docs/web-console",
@@ -22279,7 +22279,7 @@
   {
     "id": "search-43451",
     "content": "Receptai",
-    "body": "Receptas veda per užduotį užduodamas po vieną klausimą, pavyzdžiui, pirmasis serveris, programos kopija arba atsarginė kopija su patikrinimu. Receptai pateikiami virš visų komandų sąrašo, puslapyje Pradėti ir tuščiame pokalbyje. Pasirinkite receptą. Kortelėje parašyta, ką jis daro, kurias komandas čia vykdo ir kas po to lieka. Į kiekvieną klausimą atsakykite Taip arba Ne dabar. Klausiama tik to, ko šioje sistemoje trūksta, o kiekviena komanda prašo patvirtinimų, kurių jai reikia visada. Pabaigoje receptas pasiūlo ištrinti tai, ką sukūrė, arba palikti. Atvėrus kitą puslapį receptas tęsiamas. Ne dabar jį užbaigia ir išvardija, kas iki tol sukurta.",
+    "body": "Receptas veda per užduotį užduodamas po vieną klausimą, pavyzdžiui, pirmasis serveris, programos kopija arba atsarginė kopija su patikrinimu. Receptai pateikiami virš visų komandų sąrašo, puslapyje Pradėti, tuščiame pokalbyje ir meniu, kurį atveria /. Pasirinkite receptą. Kortelėje parašyta, ką jis daro, kurias komandas čia vykdo ir kas po to lieka. Į kiekvieną klausimą atsakykite Taip arba Ne dabar. Klausiama tik to, ko šioje sistemoje trūksta, o kiekviena komanda prašo patvirtinimų, kurių jai reikia visada. Pabaigoje receptas pasiūlo ištrinti tai, ką sukūrė, arba palikti. Atvėrus kitą puslapį receptas tęsiamas. Ne dabar jį užbaigia ir išvardija, kas iki tol sukurta.",
     "excerpt": "Receptas veda per užduotį užduodamas po vieną klausimą, pavyzdžiui, pirmasis serveris, programos kopija arba atsarginė kopija su patikrinimu. Receptai...",
     "category": "Documentation",
     "page": "/lt/docs/web-console",
@@ -22315,8 +22315,8 @@
   {
     "id": "search-43454",
     "content": "Naršymas",
-    "body": "Išteklių puslapiuose išvardyti įrenginiai, saugyklos ir užduotys, o komandos prie jų pridėtos kaip veiksmai. Vykdymai saugo pastarųjų 30 dienų komandas, kad būtų galima peržiūrėti rezultatą ir įvykdyti komandą dar kartą.",
-    "excerpt": "Išteklių puslapiuose išvardyti įrenginiai, saugyklos ir užduotys, o komandos prie jų pridėtos kaip veiksmai. Vykdymai saugo pastarųjų 30 dienų komanda...",
+    "body": "Meniu skiltyje Komandos yra receptai, po vieną plytelę kiekvienai išteklių rūšiai ir visos komandos. Išteklių puslapiuose išvardyti įrenginiai, saugyklos ir užduotys, o komandos prie jų pridėtos kaip veiksmai. Vykdymai saugo pastarųjų 30 dienų komandas, kad būtų galima peržiūrėti rezultatą ir įvykdyti komandą dar kartą.",
+    "excerpt": "Meniu skiltyje Komandos yra receptai, po vieną plytelę kiekvienai išteklių rūšiai ir visos komandos. Išteklių puslapiuose išvardyti įrenginiai, saugyk...",
     "category": "Documentation",
     "page": "/lt/docs/web-console",
     "fragment": "navigate",

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: nl
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Bij een bewerkt bericht blijft de eerdere versie bewaard, en met de versiepijlen
 
 Het tekstvak van de chat neemt zowel opdrachten als woorden aan. Een opdracht wordt direct uitgevoerd, en er wordt geen model geraadpleegd. Dit werkt ook waar geen AI-provider is ingesteld.
 
-1. Typ `rdc` en een spatie, of typ `/` om uit de lijst met opdrachten te kiezen. Het vak verandert in een opdrachtregel met suggesties.
+1. Typ `rdc` en een spatie. Het vak verandert in een opdrachtregel met suggesties. Of typ `/` voor een menu met wat de chat kan, zoals de opdrachten, de recepten, de uitvoeringen, een nieuwe chat en hulp. Als u daarna doortypt, wordt ook een passende opdracht gevonden.
 2. Druk op Enter om de regel uit te voeren. Een opdracht die een goedkeuring nodig heeft, vraagt die eerst, zoals overal in de console. Een regel waaraan iets ontbreekt, wordt niet uitgevoerd, en **Als formulier invullen** opent ter plekke het formulier.
 3. Plak meerdere regels die elk met `rdc` beginnen om één lijst te krijgen. Die toont elke stap en wat er in de weg staat voordat de eerste wordt uitgevoerd, en de eerste die mislukt, stopt de rest.
 4. Druk in het lege vak op de pijl omhoog om de laatste opdracht terug te halen.
@@ -43,6 +43,8 @@ Een bekende opdracht zonder `rdc` wordt alleen als opdracht voorgesteld. Met Ent
 **Leest de assistent deze opdrachten?** Met het volgende bericht wel: de opdracht en tot 4.000 tekens van de uitvoer gaan naar de AI-provider. Elke opdracht meldt dit, en met één druk houdt u ze voor de assistent verborgen. **Mijn opdrachten voor de assistent verbergen** in het instellingenmenu van de chat doet dit voor alle opdrachten van één persoon. Eigenaren en beheerders kunnen dit voor alle leden doen op de pagina met AI-providers.
 
 Opdrachten die worden uitgevoerd terwijl er geen gesprek open is, staan onder **Mijn opdrachten**. De assistent leest ze nooit.
+
+**Wat wordt er nu uitgevoerd?** Zolang een opdracht wordt uitgevoerd, ongezien is mislukt of op een antwoord wacht, meldt een klein teken naast de verzendknop dat. Een druk erop, of `/runs` in het lege vak, opent boven het vak een korte lijst van waaruit elke uitvoering te openen is. Op andere pagina's staat het teken naast de knop van de assistent. Alle uitvoeringen van de laatste 30 dagen staan onder [Uitvoeringen](/nl/docs/portal-runs).
 
 ## Instellingen van het portaal in de chat
 

@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: lv
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Tīmekļa konsole
@@ -41,11 +41,11 @@ Arī daudzas komandas, kas maina konfigurāciju, piemēram, `config set` vai `ma
 
 ## Ierakstiet komandu
 
-Asistenta teksta lauks pieņem arī komandas, gan savā lapā, gan panelī blakus katrai citai lapai. Rinda, kas sākas ar `rdc`, izpildās uzreiz, un nevienam modelim nejautā. Skatiet [Komandas teksta laukā](/lv/docs/ai-console#commands-in-the-text-box).
+Asistenta teksta lauks pieņem arī komandas, gan savā lapā, gan panelī blakus katrai citai lapai. Rinda, kas sākas ar `rdc`, izpildās uzreiz, un nevienam modelim nejautā. Ierakstot `/`, atveras izvēlne ar komandām un receptēm. Skatiet [Komandas teksta laukā](/lv/docs/ai-console#commands-in-the-text-box).
 
 ## Receptes
 
-Recepte izved cauri uzdevumam, uzdodot pa vienam jautājumam, piemēram, pirmais serveris, lietotnes kopija vai rezerves kopija ar pārbaudi. Receptes atrodas virs visu komandu saraksta, lapā **Sākt** un tukšā tērzēšanā.
+Recepte izved cauri uzdevumam, uzdodot pa vienam jautājumam, piemēram, pirmais serveris, lietotnes kopija vai rezerves kopija ar pārbaudi. Receptes atrodas virs visu komandu saraksta, lapā **Sākt**, tukšā tērzēšanā un izvēlnē, ko atver `/`.
 
 1. Izvēlieties recepti. Kartītē ir rakstīts, ko tā dara, kādas komandas tā šeit izpilda un kas pēc tam paliek.
 2. Uz katru jautājumu atbildiet **Jā** vai **Ne tagad**. Tiek jautāts tikai par to, kā šajā sistēmā trūkst, un katra komanda prasa apstiprinājumus, kas tai vajadzīgi vienmēr.
@@ -69,6 +69,7 @@ Komandu pakalpojums pieslēdzas tikai ierīcēm ar reģistrētu resursdatora ide
 
 ## Navigācija
 
+- Izvēlnes sadaļā **Komandas** ir receptes, pa vienai flīzei katram resursu veidam un visas komandas.
 - **Resursu lapās** ir ierīču, repozitoriju un darbu saraksti ar komandām kā darbībām.
 - **[Izpildes](/lv/docs/portal-runs)** glabā pēdējo 30 dienu komandas, lai pārskatītu rezultātu un izpildītu komandu vēlreiz.
 

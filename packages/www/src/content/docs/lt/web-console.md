@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: lt
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Žiniatinklio konsolė
@@ -41,11 +41,11 @@ Daug konfigūraciją keičiančių komandų, pavyzdžiui, `config set` ar `machi
 
 ## Komandos įrašymas
 
-Asistento teksto laukelis priima ir komandas, tiek asistento puslapyje, tiek skydelyje šalia kiekvieno kito puslapio. Eilutė, prasidedanti `rdc`, vykdoma iš karto, ir joks modelis neklausiamas. Žr. [Komandos teksto laukelyje](/lt/docs/ai-console#commands-in-the-text-box).
+Asistento teksto laukelis priima ir komandas, tiek asistento puslapyje, tiek skydelyje šalia kiekvieno kito puslapio. Eilutė, prasidedanti `rdc`, vykdoma iš karto, ir joks modelis neklausiamas. Įrašius `/` atsiveria meniu su komandomis ir receptais. Žr. [Komandos teksto laukelyje](/lt/docs/ai-console#commands-in-the-text-box).
 
 ## Receptai
 
-Receptas veda per užduotį užduodamas po vieną klausimą, pavyzdžiui, pirmasis serveris, programos kopija arba atsarginė kopija su patikrinimu. Receptai pateikiami virš visų komandų sąrašo, puslapyje **Pradėti** ir tuščiame pokalbyje.
+Receptas veda per užduotį užduodamas po vieną klausimą, pavyzdžiui, pirmasis serveris, programos kopija arba atsarginė kopija su patikrinimu. Receptai pateikiami virš visų komandų sąrašo, puslapyje **Pradėti**, tuščiame pokalbyje ir meniu, kurį atveria `/`.
 
 1. Pasirinkite receptą. Kortelėje parašyta, ką jis daro, kurias komandas čia vykdo ir kas po to lieka.
 2. Į kiekvieną klausimą atsakykite **Taip** arba **Ne dabar**. Klausiama tik to, ko šioje sistemoje trūksta, o kiekviena komanda prašo patvirtinimų, kurių jai reikia visada.
@@ -69,6 +69,7 @@ Komandų paslauga jungiasi tik prie įrenginių, kurių serverio tapatybė įra�
 
 ## Naršymas
 
+- Meniu skiltyje **Komandos** yra receptai, po vieną plytelę kiekvienai išteklių rūšiai ir visos komandos.
 - **Išteklių puslapiuose** išvardyti įrenginiai, saugyklos ir užduotys, o komandos prie jų pridėtos kaip veiksmai.
 - **[Vykdymai](/lt/docs/portal-runs)** saugo pastarųjų 30 dienų komandas, kad būtų galima peržiūrėti rezultatą ir įvykdyti komandą dar kartą.
 

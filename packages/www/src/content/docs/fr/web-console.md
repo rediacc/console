@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: fr
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -42,11 +42,11 @@ Beaucoup de commandes qui modifient la configuration, comme `config set` ou `mac
 
 ## Saisir une commande
 
-La zone de texte de l'assistant accepte aussi les commandes, sur sa propre page et dans le panneau à côté de toutes les autres pages. Une ligne qui commence par `rdc` s'exécute directement, et aucun modèle n'est sollicité. Voir [Commandes dans la zone de texte](/fr/docs/ai-console#commands-in-the-text-box).
+La zone de texte de l'assistant accepte aussi les commandes, sur sa propre page et dans le panneau à côté de toutes les autres pages. Une ligne qui commence par `rdc` s'exécute directement, et aucun modèle n'est sollicité. La saisie de `/` ouvre un menu avec les commandes et les recettes. Voir [Commandes dans la zone de texte](/fr/docs/ai-console#commands-in-the-text-box).
 
 ## Recettes
 
-Une recette guide à travers une tâche, une question à la fois, par exemple un premier serveur, une copie d'une application ou une sauvegarde avec son test. Les recettes se trouvent au-dessus de la liste de toutes les commandes, sous **Premiers pas** et dans un chat vide.
+Une recette guide à travers une tâche, une question à la fois, par exemple un premier serveur, une copie d'une application ou une sauvegarde avec son test. Les recettes se trouvent au-dessus de la liste de toutes les commandes, sous **Premiers pas**, dans un chat vide et dans le menu derrière `/`.
 
 1. Choisissez une recette. Une carte indique ce qu'elle fait, quelles commandes elle exécute ici et ce qui reste ensuite.
 2. Répondez à chaque question par **Oui** ou **Pas maintenant**. Seul ce qui manque sur ce système est demandé, et chaque commande demande les approbations qu'il lui faut toujours.
@@ -70,6 +70,7 @@ Le service de commandes ne se connecte qu'aux machines dont l'identité d'hôte 
 
 ## Naviguer
 
+- **Commandes**, dans le menu, rassemble les recettes, une tuile pour chaque type de ressource et toutes les commandes.
 - **Les pages de ressources** listent les machines, les dépôts et les tâches, avec les commandes attachées comme actions.
 - **[Tâches](/fr/docs/portal-runs)** conserve les commandes des 30 derniers jours, pour revoir un résultat et relancer une commande.
 

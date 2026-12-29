@@ -3743,7 +3743,7 @@
   {
     "id": "search-9608",
     "content": "Příkazy v textovém poli",
-    "body": "Textové pole chatu přijímá kromě slov i příkazy. Příkaz se spustí přímo a žádný model se neptá. Funguje to i tam, kde není nastaven žádný poskytovatel AI. Napište rdc a mezeru, nebo napište / a vyberte ze seznamu příkazů. Pole se změní na příkazový řádek s návrhy. Stiskem Enter řádek spustíte. Příkaz, který vyžaduje schválení, se nejdřív zeptá, stejně jako všude v konzoli. Řádek, kterému něco chybí, se nespustí a Vyplnit jako formulář otevře jeho formulář přímo na místě. Vložte několik řádků, z nichž každý začíná na rdc, a vznikne jeden seznam. Ukáže každý krok a co mu stojí v cestě ještě před spuštěním prvního, a první, který selže, zastaví zbytek. Šipkou nahoru v prázdném poli vyvoláte poslední příkaz. Známý příkaz bez rdc se jen nabídne jako příkaz. Enter ho odešle asistentovi jako text. Raději se zeptat asistenta udělá totéž s řádkem, který začíná na rdc. Čte asistent tyto příkazy? S další zprávou ano: příkaz a až 4 000 znaků jeho výstupu odejdou poskytovateli AI. Každý příkaz to uvádí a jedním stisknutím ho před asistentem skryjete. Volba Skrývat moje příkazy před asistentem v nabídce nastavení chatu to udělá pro všechny příkazy jednoho člověka. Vlastníci a správci to mohou nastavit pro všechny členy na stránce poskytovatelů AI. Příkazy spuštěné ve chvíli, kdy není otevřená žádná konverzace, jsou pod Moje příkazy. Asistent je nikdy nečte.",
+    "body": "Textové pole chatu přijímá kromě slov i příkazy. Příkaz se spustí přímo a žádný model se neptá. Funguje to i tam, kde není nastaven žádný poskytovatel AI. Napište rdc a mezeru. Pole se změní na příkazový řádek s návrhy. Nebo napište / a otevře se nabídka toho, co chat umí, například příkazy, recepty, běhy, nový chat a nápověda. Když budete psát dál, najde se i odpovídající příkaz. Stiskem Enter řádek spustíte. Příkaz, který vyžaduje schválení, se nejdřív zeptá, stejně jako všude v konzoli. Řádek, kterému něco chybí, se nespustí a Vyplnit jako formulář otevře jeho formulář přímo na místě. Vložte několik řádků, z nichž každý začíná na rdc, a vznikne jeden seznam. Ukáže každý krok a co mu stojí v cestě ještě před spuštěním prvního, a první, který selže, zastaví zbytek. Šipkou nahoru v prázdném poli vyvoláte poslední příkaz. Známý příkaz bez rdc se jen nabídne jako příkaz. Enter ho odešle asistentovi jako text. Raději se zeptat asistenta udělá totéž s řádkem, který začíná na rdc. Čte asistent tyto příkazy? S další zprávou ano: příkaz a až 4 000 znaků jeho výstupu odejdou poskytovateli AI. Každý příkaz to uvádí a jedním stisknutím ho před asistentem skryjete. Volba Skrývat moje příkazy před asistentem v nabídce nastavení chatu to udělá pro všechny příkazy jednoho člověka. Vlastníci a správci to mohou nastavit pro všechny členy na stránce poskytovatelů AI. Příkazy spuštěné ve chvíli, kdy není otevřená žádná konverzace, jsou pod Moje příkazy. Asistent je nikdy nečte. Co právě běží? Dokud nějaký příkaz běží, skončil chybou, kterou ještě nikdo neviděl, nebo čeká na odpověď, oznamuje to malá značka vedle tlačítka pro odeslání. Stisk značky nebo /runs v prázdném poli otevře nad polem krátký seznam, ze kterého se otevře každý běh. Na ostatních stránkách je značka vedle tlačítka asistenta. Všechny běhy za posledních 30 dní jsou v části Běhy.",
     "excerpt": "Textové pole chatu přijímá kromě slov i příkazy. Příkaz se spustí přímo a žádný model se neptá. Funguje to i tam, kde není nastaven žádný poskytovatel...",
     "category": "Documentation",
     "page": "/cs/docs/ai-console",
@@ -22267,7 +22267,7 @@
   {
     "id": "search-11260",
     "content": "Zapsání příkazu",
-    "body": "Textové pole asistenta přijímá i příkazy, na jeho vlastní stránce i v panelu vedle každé jiné stránky. Řádek, který začíná na rdc, se spustí přímo a žádný model se neptá. Viz Příkazy v textovém poli.",
+    "body": "Textové pole asistenta přijímá i příkazy, na jeho vlastní stránce i v panelu vedle každé jiné stránky. Řádek, který začíná na rdc, se spustí přímo a žádný model se neptá. Napsáním / se otevře nabídka s příkazy a recepty. Viz Příkazy v textovém poli.",
     "excerpt": "Textové pole asistenta přijímá i příkazy, na jeho vlastní stránce i v panelu vedle každé jiné stránky. Řádek, který začíná na rdc, se spustí přímo a ž...",
     "category": "Documentation",
     "page": "/cs/docs/web-console",
@@ -22279,7 +22279,7 @@
   {
     "id": "search-11261",
     "content": "Recepty",
-    "body": "Recept provede úkolem po jedné otázce, například první server, kopii aplikace nebo zálohu s testem. Recepty jsou nad seznamem všech příkazů, v části Začít a v prázdném chatu. Vyberte recept. Karta říká, co dělá, které příkazy tady spustí a co po něm zůstane. Na každou otázku odpovězte Ano, nebo Teď ne. Ptá se jen na to, co na tomto systému chybí, a každý příkaz žádá o schválení, která potřebuje vždy. Na konci recept nabídne, že to, co vytvořil, odstraní, nebo to ponechá. Recept pokračuje i po otevření jiné stránky. Teď ne ho ukončí a vyjmenuje, co bylo dosud vytvořeno.",
+    "body": "Recept provede úkolem po jedné otázce, například první server, kopii aplikace nebo zálohu s testem. Recepty jsou nad seznamem všech příkazů, v části Začít, v prázdném chatu a v nabídce pod /. Vyberte recept. Karta říká, co dělá, které příkazy tady spustí a co po něm zůstane. Na každou otázku odpovězte Ano, nebo Teď ne. Ptá se jen na to, co na tomto systému chybí, a každý příkaz žádá o schválení, která potřebuje vždy. Na konci recept nabídne, že to, co vytvořil, odstraní, nebo to ponechá. Recept pokračuje i po otevření jiné stránky. Teď ne ho ukončí a vyjmenuje, co bylo dosud vytvořeno.",
     "excerpt": "Recept provede úkolem po jedné otázce, například první server, kopii aplikace nebo zálohu s testem. Recepty jsou nad seznamem všech příkazů, v části Z...",
     "category": "Documentation",
     "page": "/cs/docs/web-console",
@@ -22315,8 +22315,8 @@
   {
     "id": "search-11264",
     "content": "Navigace",
-    "body": "Stránky zdrojů vypisují stroje, repozitáře a úlohy a příkazy nabízejí jako akce. Běhy uchovávají příkazy za posledních 30 dní, abyste si mohli prohlédnout výsledek a spustit příkaz znovu.",
-    "excerpt": "Stránky zdrojů vypisují stroje, repozitáře a úlohy a příkazy nabízejí jako akce. Běhy uchovávají příkazy za posledních 30 dní, abyste si mohli prohléd...",
+    "body": "Příkazy v nabídce obsahují recepty, po jedné dlaždici pro každý druh prostředků a všechny příkazy. Stránky zdrojů vypisují stroje, repozitáře a úlohy a příkazy nabízejí jako akce. Běhy uchovávají příkazy za posledních 30 dní, abyste si mohli prohlédnout výsledek a spustit příkaz znovu.",
+    "excerpt": "Příkazy v nabídce obsahují recepty, po jedné dlaždici pro každý druh prostředků a všechny příkazy. Stránky zdrojů vypisují stroje, repozitáře a úlohy...",
     "category": "Documentation",
     "page": "/cs/docs/web-console",
     "fragment": "navigate",

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: cs
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Upravená zpráva zachovává dřívější verzi a šipky verzí přepínají m
 
 Textové pole chatu přijímá kromě slov i příkazy. Příkaz se spustí přímo a žádný model se neptá. Funguje to i tam, kde není nastaven žádný poskytovatel AI.
 
-1. Napište `rdc` a mezeru, nebo napište `/` a vyberte ze seznamu příkazů. Pole se změní na příkazový řádek s návrhy.
+1. Napište `rdc` a mezeru. Pole se změní na příkazový řádek s návrhy. Nebo napište `/` a otevře se nabídka toho, co chat umí, například příkazy, recepty, běhy, nový chat a nápověda. Když budete psát dál, najde se i odpovídající příkaz.
 2. Stiskem Enter řádek spustíte. Příkaz, který vyžaduje schválení, se nejdřív zeptá, stejně jako všude v konzoli. Řádek, kterému něco chybí, se nespustí a **Vyplnit jako formulář** otevře jeho formulář přímo na místě.
 3. Vložte několik řádků, z nichž každý začíná na `rdc`, a vznikne jeden seznam. Ukáže každý krok a co mu stojí v cestě ještě před spuštěním prvního, a první, který selže, zastaví zbytek.
 4. Šipkou nahoru v prázdném poli vyvoláte poslední příkaz.
@@ -43,6 +43,8 @@ Známý příkaz bez `rdc` se jen nabídne jako příkaz. Enter ho odešle asist
 **Čte asistent tyto příkazy?** S další zprávou ano: příkaz a až 4 000 znaků jeho výstupu odejdou poskytovateli AI. Každý příkaz to uvádí a jedním stisknutím ho před asistentem skryjete. Volba **Skrývat moje příkazy před asistentem** v nabídce nastavení chatu to udělá pro všechny příkazy jednoho člověka. Vlastníci a správci to mohou nastavit pro všechny členy na stránce poskytovatelů AI.
 
 Příkazy spuštěné ve chvíli, kdy není otevřená žádná konverzace, jsou pod **Moje příkazy**. Asistent je nikdy nečte.
+
+**Co právě běží?** Dokud nějaký příkaz běží, skončil chybou, kterou ještě nikdo neviděl, nebo čeká na odpověď, oznamuje to malá značka vedle tlačítka pro odeslání. Stisk značky nebo `/runs` v prázdném poli otevře nad polem krátký seznam, ze kterého se otevře každý běh. Na ostatních stránkách je značka vedle tlačítka asistenta. Všechny běhy za posledních 30 dní jsou v části [Běhy](/cs/docs/portal-runs).
 
 ## Nastavení portálu v chatu
 

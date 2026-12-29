@@ -48,12 +48,12 @@ Many commands that change the config, such as `config set` or `machine add`, run
 ## Type a command
 <!-- proof: box-command -->
 
-The text box of the assistant takes commands too, on its own page and in the panel beside every other page. A line that begins with `rdc` runs directly, and no model is asked. See [Commands in the text box](/en/docs/ai-console#commands-in-the-text-box).
+The text box of the assistant takes commands too, on its own page and in the panel beside every other page. A line that begins with `rdc` runs directly, and no model is asked. Typing `/` opens a menu with the commands and the recipes. See [Commands in the text box](/en/docs/ai-console#commands-in-the-text-box).
 
 ## Recipes
 <!-- proof: recipe-places -->
 
-A recipe leads through a task one question at a time, for example a first server, a copy of an app, or a backup with a test. Recipes stand above the list of all commands, on **Get started** and in an empty chat.
+A recipe leads through a task one question at a time, for example a first server, a copy of an app, or a backup with a test. Recipes stand above the list of all commands, on **Get started**, in an empty chat and in the menu behind `/`.
 
 1. Choose a recipe. A card says what it does, which commands it runs here, and what stays afterwards.
 2. Answer each question with **Yes** or **Not now**. Only what is missing on this system is asked, and each command asks for the approvals that it always needs.
@@ -77,6 +77,7 @@ The command service connects only to machines with a recorded host identity. For
 
 ## Navigate
 
+- **Commands** in the menu holds the recipes, one tile for each kind of resource, and every command.
 - **Resource pages** list machines, repositories and jobs, with commands attached as actions.
 - **[Runs](/en/docs/portal-runs)** keeps the commands of the last 30 days, to review a result and to run a command again.
 

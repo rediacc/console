@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: da
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ En redigeret besked bevarer den tidligere version, og versionspilene skifter mel
 
 Chattens tekstfelt tager imod både kommandoer og ord. En kommando køres direkte, og ingen model bliver spurgt. Det virker også, hvor der ikke er sat nogen AI-udbyder op.
 
-1. Skriv `rdc` og et mellemrum, eller skriv `/` for at vælge fra listen over kommandoer. Feltet bliver til en kommandolinje med forslag.
+1. Skriv `rdc` og et mellemrum. Feltet bliver til en kommandolinje med forslag. Eller skriv `/` for at få en menu over det, chatten kan, for eksempel kommandoerne, opskrifterne, kørslerne, en ny chat og hjælp. Skriver man videre, findes der også en passende kommando.
 2. Tryk på Enter for at køre linjen. En kommando, der kræver en godkendelse, spørger først, ligesom alle andre steder i konsollen. En linje, hvor noget mangler, køres ikke, og **Udfyld som formular** åbner dens formular på stedet.
 3. Indsæt flere linjer, der hver begynder med `rdc`, for at få én liste. Den viser hvert trin og hvad der står i vejen, før det første køres, og det første, der fejler, stopper resten.
 4. Tryk på pil op i det tomme felt for at hente den seneste kommando frem igen.
@@ -43,6 +43,8 @@ En kendt kommando uden `rdc` bliver kun tilbudt som kommando. Enter sender den t
 **Læser assistenten disse kommandoer?** Med den næste besked, ja: kommandoen og op til 4.000 tegn af dens output sendes til AI-udbyderen. Hver kommando oplyser det, og ét tryk holder den skjult for assistenten. **Hold mine kommandoer skjult for assistenten** i chattens indstillingsmenu gør det for alle en persons kommandoer. Ejere og administratorer kan gøre det for alle medlemmer på siden med AI-udbydere.
 
 Kommandoer, der køres, mens ingen samtale er åben, står under **Mine kommandoer**. Assistenten læser dem aldrig.
+
+**Hvad kører lige nu?** Mens en kommando kører, er fejlet uden at være set eller venter på et svar, viser et lille tegn ved siden af send-knappen det. Et tryk på tegnet, eller `/runs` i det tomme felt, åbner en kort liste over feltet, hvorfra hver kørsel kan åbnes. På andre sider sidder tegnet ved siden af assistentens knap. Alle kørsler fra de seneste 30 dage står under [Kørsler](/da/docs/portal-runs).
 
 ## Portalindstillinger i chatten
 

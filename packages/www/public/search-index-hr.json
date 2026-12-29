@@ -3743,7 +3743,7 @@
   {
     "id": "search-28922",
     "content": "Naredbe u tekstnom polju",
-    "body": "Tekstno polje razgovora osim riječi prima i naredbe. Naredba se izvršava izravno i nijedan se model ne pita. To radi i ondje gdje nije postavljen nijedan pružatelj AI-ja. Upišite rdc i razmak ili upišite / za odabir s popisa naredbi. Polje se pretvara u naredbeni redak s prijedlozima. Pritisnite Enter za pokretanje retka. Naredba kojoj treba odobrenje najprije pita, kao i drugdje u konzoli. Redak kojem nešto nedostaje ne pokreće se, a Ispuni kao obrazac otvara njegov obrazac na istom mjestu. Zalijepite više redaka od kojih svaki počinje s rdc da biste dobili jedan popis. On prikazuje svaki korak i što mu stoji na putu prije nego što se pokrene prvi, a prvi koji ne uspije zaustavlja ostale. Pritisnite strelicu gore u praznom polju da biste vratili zadnju naredbu. Poznata naredba bez rdc samo se nudi kao naredba. Enter je šalje asistentu kao riječi. Radije pitaj asistenta čini isto s retkom koji počinje s rdc. Čita li asistent ove naredbe? Uz sljedeću poruku, da: naredba i do 4.000 znakova njezina ispisa šalju se pružatelju AI-ja. Svaka naredba to navodi, a jednim pritiskom skriva se od asistenta. Skrivaj moje naredbe od asistenta u izborniku postavki razgovora čini to za sve naredbe jedne osobe. Vlasnici i administratori mogu to učiniti za sve članove na stranici pružatelja AI-ja. Naredbe koje se izvrše dok nijedan razgovor nije otvoren nalaze se pod Moje naredbe. Asistent ih nikada ne čita.",
+    "body": "Tekstno polje razgovora osim riječi prima i naredbe. Naredba se izvršava izravno i nijedan se model ne pita. To radi i ondje gdje nije postavljen nijedan pružatelj AI-ja. Upišite rdc i razmak. Polje se pretvara u naredbeni redak s prijedlozima. Ili upišite / za izbornik onoga što chat može, na primjer naredbe, recepti, pokretanja, novi razgovor i pomoć. Ako nastavite pisati, pronalazi se i odgovarajuća naredba. Pritisnite Enter za pokretanje retka. Naredba kojoj treba odobrenje najprije pita, kao i drugdje u konzoli. Redak kojem nešto nedostaje ne pokreće se, a Ispuni kao obrazac otvara njegov obrazac na istom mjestu. Zalijepite više redaka od kojih svaki počinje s rdc da biste dobili jedan popis. On prikazuje svaki korak i što mu stoji na putu prije nego što se pokrene prvi, a prvi koji ne uspije zaustavlja ostale. Pritisnite strelicu gore u praznom polju da biste vratili zadnju naredbu. Poznata naredba bez rdc samo se nudi kao naredba. Enter je šalje asistentu kao riječi. Radije pitaj asistenta čini isto s retkom koji počinje s rdc. Čita li asistent ove naredbe? Uz sljedeću poruku, da: naredba i do 4.000 znakova njezina ispisa šalju se pružatelju AI-ja. Svaka naredba to navodi, a jednim pritiskom skriva se od asistenta. Skrivaj moje naredbe od asistenta u izborniku postavki razgovora čini to za sve naredbe jedne osobe. Vlasnici i administratori mogu to učiniti za sve članove na stranici pružatelja AI-ja. Naredbe koje se izvrše dok nijedan razgovor nije otvoren nalaze se pod Moje naredbe. Asistent ih nikada ne čita. Što se trenutačno izvršava? Dok se neka naredba izvršava, nije uspjela a to još nitko nije vidio ili čeka odgovor, to pokazuje mali znak pokraj gumba za slanje. Pritisak na njega ili /runs u praznom polju otvara iznad polja kratak popis s kojeg se otvara svako pokretanje. Na drugim stranicama znak stoji pokraj gumba asistenta. Sva pokretanja iz zadnjih 30 dana nalaze se pod Pokretanja.",
     "excerpt": "Tekstno polje razgovora osim riječi prima i naredbe. Naredba se izvršava izravno i nijedan se model ne pita. To radi i ondje gdje nije postavljen nije...",
     "category": "Documentation",
     "page": "/hr/docs/ai-console",
@@ -22267,7 +22267,7 @@
   {
     "id": "search-30574",
     "content": "Upisivanje naredbe",
-    "body": "Tekstno polje asistenta prima i naredbe, na svojoj stranici i na ploči pokraj svake druge stranice. Redak koji počinje s rdc izvršava se izravno i nijedan se model ne pita. Pogledajte Naredbe u tekstnom polju.",
+    "body": "Tekstno polje asistenta prima i naredbe, na svojoj stranici i na ploči pokraj svake druge stranice. Redak koji počinje s rdc izvršava se izravno i nijedan se model ne pita. Upisivanjem / otvara se izbornik s naredbama i receptima. Pogledajte Naredbe u tekstnom polju.",
     "excerpt": "Tekstno polje asistenta prima i naredbe, na svojoj stranici i na ploči pokraj svake druge stranice. Redak koji počinje s rdc izvršava se izravno i nij...",
     "category": "Documentation",
     "page": "/hr/docs/web-console",
@@ -22279,7 +22279,7 @@
   {
     "id": "search-30575",
     "content": "Recepti",
-    "body": "Recept vodi kroz zadatak jednim po jednim pitanjem, na primjer prvi poslužitelj, kopija aplikacije ili sigurnosna kopija s provjerom. Recepti se nalaze iznad popisa svih naredbi, pod Započnite i u praznom razgovoru. Odaberite recept. Kartica kaže što radi, koje naredbe ovdje izvršava i što ostaje nakon toga. Na svako pitanje odgovorite s Da ili Ne sada. Pita se samo za ono što na ovom sustavu nedostaje, a svaka naredba traži odobrenja koja joj uvijek trebaju. Na kraju recept nudi brisanje onoga što je stvorio ili zadržavanje. Recept se nastavlja kad se otvori druga stranica. Ne sada ga završava i navodi što je do tada stvoreno.",
+    "body": "Recept vodi kroz zadatak jednim po jednim pitanjem, na primjer prvi poslužitelj, kopija aplikacije ili sigurnosna kopija s provjerom. Recepti se nalaze iznad popisa svih naredbi, pod Započnite, u praznom razgovoru i u izborniku iza /. Odaberite recept. Kartica kaže što radi, koje naredbe ovdje izvršava i što ostaje nakon toga. Na svako pitanje odgovorite s Da ili Ne sada. Pita se samo za ono što na ovom sustavu nedostaje, a svaka naredba traži odobrenja koja joj uvijek trebaju. Na kraju recept nudi brisanje onoga što je stvorio ili zadržavanje. Recept se nastavlja kad se otvori druga stranica. Ne sada ga završava i navodi što je do tada stvoreno.",
     "excerpt": "Recept vodi kroz zadatak jednim po jednim pitanjem, na primjer prvi poslužitelj, kopija aplikacije ili sigurnosna kopija s provjerom. Recepti se nalaz...",
     "category": "Documentation",
     "page": "/hr/docs/web-console",
@@ -22315,8 +22315,8 @@
   {
     "id": "search-30578",
     "content": "Kretanje po konzoli",
-    "body": "Stranice resursa prikazuju strojeve, repozitorije i poslove, s pridruženim naredbama kao radnjama. Pokretanja čuvaju naredbe iz zadnjih 30 dana, za pregled rezultata i ponovno pokretanje naredbe.",
-    "excerpt": "Stranice resursa prikazuju strojeve, repozitorije i poslove, s pridruženim naredbama kao radnjama. Pokretanja čuvaju naredbe iz zadnjih 30 dana, za pr...",
+    "body": "Naredbe u izborniku sadrže recepte, po jednu pločicu za svaku vrstu resursa i sve naredbe. Stranice resursa prikazuju strojeve, repozitorije i poslove, s pridruženim naredbama kao radnjama. Pokretanja čuvaju naredbe iz zadnjih 30 dana, za pregled rezultata i ponovno pokretanje naredbe.",
+    "excerpt": "Naredbe u izborniku sadrže recepte, po jednu pločicu za svaku vrstu resursa i sve naredbe. Stranice resursa prikazuju strojeve, repozitorije i poslove...",
     "category": "Documentation",
     "page": "/hr/docs/web-console",
     "fragment": "navigate",

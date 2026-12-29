@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: fi
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Verkkokonsoli
@@ -41,11 +41,11 @@ Monet konfiguraatiota muuttavat komennot, kuten `config set` tai `machine add`, 
 
 ## Komennon kirjoittaminen
 
-Avustajan tekstikenttä ottaa vastaan myös komentoja sekä omalla sivullaan että paneelissa jokaisen muun sivun vieressä. Rivi, joka alkaa sanalla `rdc`, ajetaan suoraan, eikä yhdeltäkään mallilta kysytä. Katso [Komennot tekstikentässä](/fi/docs/ai-console#commands-in-the-text-box).
+Avustajan tekstikenttä ottaa vastaan myös komentoja sekä omalla sivullaan että paneelissa jokaisen muun sivun vieressä. Rivi, joka alkaa sanalla `rdc`, ajetaan suoraan, eikä yhdeltäkään mallilta kysytä. Kun kirjoitat `/`, avautuu valikko, jossa ovat komennot ja reseptit. Katso [Komennot tekstikentässä](/fi/docs/ai-console#commands-in-the-text-box).
 
 ## Reseptit
 
-Resepti vie tehtävän läpi yksi kysymys kerrallaan, esimerkiksi ensimmäinen palvelin, sovelluksen kopio tai varmuuskopio testeineen. Reseptit ovat kaikkien komentojen luettelon yläpuolella, kohdassa **Aloita** ja tyhjässä keskustelussa.
+Resepti vie tehtävän läpi yksi kysymys kerrallaan, esimerkiksi ensimmäinen palvelin, sovelluksen kopio tai varmuuskopio testeineen. Reseptit ovat kaikkien komentojen luettelon yläpuolella, kohdassa **Aloita**, tyhjässä keskustelussa ja valikossa, jonka `/` avaa.
 
 1. Valitse resepti. Kortti kertoo, mitä se tekee, mitkä komennot se ajaa täällä ja mitä jää jäljelle.
 2. Vastaa jokaiseen kysymykseen **Kyllä** tai **Ei nyt**. Vain tästä järjestelmästä puuttuva kysytään, ja jokainen komento pyytää ne hyväksynnät, jotka se aina tarvitsee.
@@ -69,6 +69,7 @@ Komentopalvelu muodostaa yhteyden vain koneisiin, joille on kirjattu isäntäide
 
 ## Liikkuminen
 
+- Valikon **Komennot** sisältää reseptit, yhden ruudun kutakin resurssilajia kohden ja kaikki komennot.
 - **Resurssisivut** listaavat koneet, säilöt ja työt, ja komennot on liitetty niihin toimintoina.
 - **[Ajot](/fi/docs/portal-runs)** säilyttää viimeisten 30 päivän komennot, jotta tulosta voi tarkastella ja komennon voi ajaa uudelleen.
 

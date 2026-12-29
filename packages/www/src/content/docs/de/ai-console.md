@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: de
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Eine bearbeitete Nachricht behält die frühere Version, und die Versionspfeile 
 
 Das Textfeld des Chats nimmt neben Worten auch Befehle an. Ein Befehl läuft direkt, und kein Modell wird befragt. Das funktioniert auch dort, wo kein KI-Anbieter eingerichtet ist.
 
-1. Tippen Sie `rdc` und ein Leerzeichen, oder tippen Sie `/`, um aus der Liste der Befehle zu wählen. Das Feld wird zu einer Befehlszeile mit Vorschlägen.
+1. Tippen Sie `rdc` und ein Leerzeichen. Das Feld wird zu einer Befehlszeile mit Vorschlägen. Oder tippen Sie `/` für ein Menü mit dem, was der Chat kann, etwa die Befehle, die Rezepte, die Aufträge, ein neuer Chat und die Hilfe. Wenn Sie danach weitertippen, wird auch ein passender Befehl gefunden.
 2. Drücken Sie Enter, um die Zeile auszuführen. Ein Befehl, der eine Freigabe braucht, fragt zuerst nach, wie überall in der Konsole. Eine Zeile, in der etwas fehlt, läuft nicht, und **Als Formular ausfüllen** öffnet ihr Formular an Ort und Stelle.
 3. Fügen Sie mehrere Zeilen ein, die jeweils mit `rdc` beginnen, um eine Liste zu erhalten. Sie zeigt jeden Schritt und was ihm im Weg steht, bevor der erste läuft, und der erste, der fehlschlägt, stoppt den Rest.
 4. Drücken Sie im leeren Feld die Pfeiltaste nach oben, um den letzten Befehl zurückzuholen.
@@ -43,6 +43,8 @@ Ein bekannter Befehl ohne `rdc` wird nur als Befehl angeboten. Enter sendet ihn 
 **Liest der Assistent diese Befehle?** Mit der nächsten Nachricht, ja: Der Befehl und bis zu 4.000 Zeichen seiner Ausgabe gehen an den KI-Anbieter. Jeder Befehl sagt das, und ein Klick hält ihn vom Assistenten fern. **Meine Befehle dem Assistenten vorenthalten** im Einstellungsmenü des Chats tut das für alle Befehle einer Person. Inhaber und Administratoren können es auf der Seite der KI-Anbieter für alle Mitglieder tun.
 
 Befehle, die laufen, während keine Konversation offen ist, stehen unter **Meine Befehle**. Der Assistent liest sie nie.
+
+**Was läuft gerade?** Solange ein Befehl läuft, unbemerkt fehlgeschlagen ist oder auf eine Antwort wartet, zeigt das ein kleines Zeichen neben der Senden-Schaltfläche an. Ein Klick darauf oder `/runs` im leeren Feld öffnet über dem Feld eine kurze Liste, aus der sich jeder Auftrag öffnen lässt. Auf anderen Seiten steht das Zeichen neben der Schaltfläche des Assistenten. Alle Aufträge der letzten 30 Tage stehen unter [Aufträge](/de/docs/portal-runs).
 
 ## Portal-Einstellungen im Chat
 

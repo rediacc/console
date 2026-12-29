@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: sl
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Spletna konzola
@@ -41,11 +41,11 @@ Tudi mnogi ukazi, ki spreminjajo konfiguracijo, na primer `config set` ali `mach
 
 ## Vpis ukaza
 
-Besedilno polje pomočnika sprejema tudi ukaze, na njegovi lastni strani in na plošči ob vsaki drugi strani. Vrstica, ki se začne z `rdc`, se zažene neposredno in noben model ni vprašan. Glejte [Ukazi v besedilnem polju](/sl/docs/ai-console#commands-in-the-text-box).
+Besedilno polje pomočnika sprejema tudi ukaze, na njegovi lastni strani in na plošči ob vsaki drugi strani. Vrstica, ki se začne z `rdc`, se zažene neposredno in noben model ni vprašan. Vnos `/` odpre meni z ukazi in recepti. Glejte [Ukazi v besedilnem polju](/sl/docs/ai-console#commands-in-the-text-box).
 
 ## Recepti
 
-Recept vodi skozi opravilo z enim vprašanjem naenkrat, na primer prvi strežnik, kopija aplikacije ali varnostna kopija s preizkusom. Recepti so nad seznamom vseh ukazov, pod **Začnite** in v praznem klepetu.
+Recept vodi skozi opravilo z enim vprašanjem naenkrat, na primer prvi strežnik, kopija aplikacije ali varnostna kopija s preizkusom. Recepti so nad seznamom vseh ukazov, pod **Začnite**, v praznem klepetu in v meniju za `/`.
 
 1. Izberite recept. Kartica pove, kaj naredi, katere ukaze tukaj zažene in kaj ostane za njim.
 2. Na vsako vprašanje odgovorite **Da** ali **Ne zdaj**. Vpraša se le po tem, česar v tem sistemu manjka, vsak ukaz pa zahteva odobritve, ki jih vedno potrebuje.
@@ -69,6 +69,7 @@ Ukazna storitev se povezuje samo s stroji z zabeleženo identiteto gostitelja. P
 
 ## Krmarjenje
 
+- **Ukazi** v meniju vsebujejo recepte, po eno ploščico za vsako vrsto virov in vse ukaze.
 - **Strani virov** naštejejo stroje, repozitorije in opravila, ukazi pa so jim pripeti kot dejanja.
 - **[Zagoni](/sl/docs/portal-runs)** hranijo ukaze zadnjih 30 dni, da lahko pregledate rezultat in ukaz znova zaženete.
 

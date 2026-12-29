@@ -67,7 +67,7 @@ proofs:
     hash: 'cff895ecf279'
   - id: interview-detail
     ref: private/account/web/src/pages/admin/interviews/InterviewDetail.tsx#InterviewDetail
-    hash: 'a6109aac9aa9'
+    hash: '763562210dc2'
 ---
 
 # Partner Administration

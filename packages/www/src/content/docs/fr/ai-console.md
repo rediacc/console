@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fr
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Un message modifié conserve la version précédente, et les flèches de version
 
 La zone de texte du chat accepte les commandes aussi bien que les mots. Une commande s'exécute directement, et aucun modèle n'est sollicité. Cela fonctionne aussi là où aucun fournisseur d'IA n'est configuré.
 
-1. Saisissez `rdc` et une espace, ou saisissez `/` pour choisir dans la liste des commandes. La zone devient une ligne de commande avec des suggestions.
+1. Saisissez `rdc` et une espace. La zone devient une ligne de commande avec des suggestions. Ou saisissez `/` pour ouvrir un menu de ce que le chat sait faire, comme les commandes, les recettes, les tâches, un nouveau chat et l'aide. En continuant à saisir, on trouve aussi la commande correspondante.
 2. Appuyez sur Entrée pour exécuter la ligne. Une commande qui nécessite une approbation demande d'abord, comme partout dans la console. Une ligne à laquelle il manque quelque chose ne s'exécute pas, et **Remplir via un formulaire** ouvre son formulaire sur place.
 3. Collez plusieurs lignes commençant chacune par `rdc` pour obtenir une liste. Elle montre chaque étape et ce qui la bloque avant que la première s'exécute, et la première qui échoue arrête les suivantes.
 4. Appuyez sur la flèche vers le haut dans la zone vide pour rappeler la dernière commande.
@@ -43,6 +43,8 @@ Une commande connue sans `rdc` est seulement proposée comme commande. Entrée l
 **L'assistant lit-il ces commandes ?** Avec le message suivant, oui : la commande et jusqu'à 4 000 caractères de sa sortie sont envoyés au fournisseur d'IA. Chaque commande le signale, et une pression suffit pour la cacher à l'assistant. **Cacher mes commandes à l'assistant**, dans le menu des réglages du chat, le fait pour toutes les commandes d'une personne. Les propriétaires et les administrateurs peuvent le faire pour tous les membres sur la page des fournisseurs d'IA.
 
 Les commandes exécutées alors qu'aucune conversation n'est ouverte figurent sous **Mes commandes**. L'assistant ne les lit jamais.
+
+**Qu'est-ce qui est en cours ?** Tant qu'une commande s'exécute, a échoué sans que cet échec ait été vu, ou attend une réponse, un petit repère à côté du bouton d'envoi le signale. Une pression sur ce repère, ou `/runs` dans la zone vide, ouvre au-dessus de la zone une courte liste d'où s'ouvre chaque tâche. Sur les autres pages, le repère se trouve à côté du bouton de l'assistant. Toutes les tâches des 30 derniers jours se trouvent sous [Tâches](/fr/docs/portal-runs).
 
 ## Les réglages du portail dans la conversation
 

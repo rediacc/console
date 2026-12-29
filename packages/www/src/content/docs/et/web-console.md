@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: et
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -42,11 +42,11 @@ Paljud käsud, mis muudavad konfiguratsiooni, näiteks `config set` või `machin
 
 ## Käsu trükkimine
 
-Assistendi tekstikast võtab vastu ka käske, nii oma lehel kui ka paneelil iga muu lehe kõrval. Rida, mis algab sõnaga `rdc`, käivitub otse ja ühelt mudelilt ei küsita. Vaata [Käsud tekstikastis](/et/docs/ai-console#commands-in-the-text-box).
+Assistendi tekstikast võtab vastu ka käske, nii oma lehel kui ka paneelil iga muu lehe kõrval. Rida, mis algab sõnaga `rdc`, käivitub otse ja ühelt mudelilt ei küsita. Kui trükkida `/`, avaneb menüü käskude ja retseptidega. Vaata [Käsud tekstikastis](/et/docs/ai-console#commands-in-the-text-box).
 
 ## Retseptid
 
-Retsept viib ülesandest läbi ühe küsimuse kaupa, näiteks esimene server, rakenduse koopia või varukoopia koos testiga. Retseptid on kõigi käskude loendi kohal, jaotises **Alustamine** ja tühjas vestluses.
+Retsept viib ülesandest läbi ühe küsimuse kaupa, näiteks esimene server, rakenduse koopia või varukoopia koos testiga. Retseptid on kõigi käskude loendi kohal, jaotises **Alustamine**, tühjas vestluses ja `/` menüüs.
 
 1. Vali retsept. Kaart ütleb, mida see teeb, milliseid käske see siin käivitab ja mis pärast alles jääb.
 2. Vasta igale küsimusele **Jah** või **Mitte praegu**. Küsitakse ainult seda, mis sellel süsteemil puudub, ja iga käsk küsib kinnitusi, mida ta alati vajab.
@@ -70,6 +70,7 @@ Käsuteenus ühendub ainult masinatega, millel on salvestatud hostiidentiteet. U
 
 ## Navigeerimine
 
+- Menüü jaotises **Käsud** on retseptid, üks paan iga ressursiliigi jaoks ja kõik käsud.
 - **Ressursilehed** loetlevad masinaid, hoidlaid ja töid, käsud on lisatud toimingutena.
 - **[Tööd](/et/docs/portal-runs)** säilitab viimase 30 päeva käsud, et tulemust üle vaadata ja käsku uuesti käivitada.
 

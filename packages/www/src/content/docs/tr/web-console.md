@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: tr
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -42,11 +42,11 @@ Seçiciler bağımlı olarak filtrelenir: bir makine seçmek depo seçicisini on
 
 ## Komut yazma
 
-Asistanın metin kutusu komutları da kabul eder; hem kendi sayfasında hem de diğer her sayfanın yanındaki panelde. `rdc` ile başlayan bir satır doğrudan çalışır ve hiçbir modele sorulmaz. [Metin kutusundaki komutlar](/tr/docs/ai-console#commands-in-the-text-box) bölümüne bakın.
+Asistanın metin kutusu komutları da kabul eder; hem kendi sayfasında hem de diğer her sayfanın yanındaki panelde. `rdc` ile başlayan bir satır doğrudan çalışır ve hiçbir modele sorulmaz. `/` yazmak, komutların ve tariflerin bulunduğu bir menü açar. [Metin kutusundaki komutlar](/tr/docs/ai-console#commands-in-the-text-box) bölümüne bakın.
 
 ## Tarifler
 
-Bir tarif, bir görevi her seferinde tek soru sorarak adım adım yürütür; örneğin ilk sunucu, bir uygulamanın kopyası veya testli bir yedek. Tarifler, tüm komutların listesinin üstünde, **Başlarken** sayfasında ve boş bir sohbette bulunur.
+Bir tarif, bir görevi her seferinde tek soru sorarak adım adım yürütür; örneğin ilk sunucu, bir uygulamanın kopyası veya testli bir yedek. Tarifler, tüm komutların listesinin üstünde, **Başlarken** sayfasında, boş bir sohbette ve `/` ile açılan menüde bulunur.
 
 1. Bir tarif seçin. Kart, tarifin ne yaptığını, burada hangi komutları çalıştırdığını ve sonrasında neyin kaldığını söyler.
 2. Her soruyu **Evet** veya **Şimdi değil** ile yanıtlayın. Yalnızca bu sistemde eksik olan sorulur ve her komut her zaman gerektirdiği onayları ister.
@@ -70,6 +70,7 @@ Komut servisi yalnızca kayıtlı ana makine kimliği olan makinelere bağlanır
 
 ## Gezinme
 
+- Menüdeki **Komutlar**, tarifleri, her kaynak türü için bir kutucuğu ve tüm komutları içerir.
 - **Kaynak sayfaları** makineleri, depoları ve işleri, eylem olarak eklenmiş komutlarla listeler.
 - **[İşler](/tr/docs/portal-runs)** son 30 günün komutlarını saklar; bir sonucu incelemek ve bir komutu yeniden çalıştırmak için.
 

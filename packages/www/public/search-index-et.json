@@ -4265,7 +4265,7 @@
   {
     "id": "search-22530",
     "content": "Käsud tekstikastis",
-    "body": "Vestluse tekstikast võtab peale sõnade vastu ka käske. Käsk käivitub otse ja ühelt mudelilt ei küsita. See toimib ka seal, kus AI pakkujat pole seadistatud. Trüki rdc ja tühik või trüki /, et valida käskude loendist. Kast muutub soovitustega käsureaks. Rea käivitamiseks vajuta Enter. Kinnitust vajav käsk küsib enne, nagu kõikjal konsoolis. Rida, millel midagi puudub, ei käivitu, ja Täida vormina avab selle vormi kohapeal. Kleebi mitu rida, millest igaüks algab sõnaga rdc, ja saad ühe loendi. See näitab iga sammu ja seda, mis on ees, enne kui esimene käivitub, ning esimene nurjunud samm peatab ülejäänud. Vajuta tühjas kastis ülesnoolt, et viimane käsk tagasi tuua. Tuntud käsku ilma rdc sõnata ainult pakutakse käsuna. Enter saadab selle assistendile sõnadena. Küsi hoopis assistendilt teeb sama reaga, mis algab sõnaga rdc. Kas assistent loeb neid käske? Järgmise sõnumiga jah: käsk ja kuni 4000 märki selle väljundist lähevad AI pakkujale. Iga käsk ütleb seda ja üks vajutus varjab selle assistendi eest. Varja minu käsud assistendi eest vestluse seadete menüüs teeb seda ühe inimese kõigi käskudega. Omanikud ja administraatorid saavad seda teha kõigi liikmete jaoks AI pakkujate lehel. Käsud, mis käivituvad siis, kui ükski vestlus pole avatud, on jaotises Minu käsud. Assistent ei loe neid kunagi.",
+    "body": "Vestluse tekstikast võtab peale sõnade vastu ka käske. Käsk käivitub otse ja ühelt mudelilt ei küsita. See toimib ka seal, kus AI pakkujat pole seadistatud. Trüki rdc ja tühik. Kast muutub soovitustega käsureaks. Või trüki /, et avada menüü sellest, mida vestlus oskab, näiteks käsud, retseptid, tööd, uus vestlus ja abi. Edasi trükkides leitakse ka sobiv käsk. Rea käivitamiseks vajuta Enter. Kinnitust vajav käsk küsib enne, nagu kõikjal konsoolis. Rida, millel midagi puudub, ei käivitu, ja Täida vormina avab selle vormi kohapeal. Kleebi mitu rida, millest igaüks algab sõnaga rdc, ja saad ühe loendi. See näitab iga sammu ja seda, mis on ees, enne kui esimene käivitub, ning esimene nurjunud samm peatab ülejäänud. Vajuta tühjas kastis ülesnoolt, et viimane käsk tagasi tuua. Tuntud käsku ilma rdc sõnata ainult pakutakse käsuna. Enter saadab selle assistendile sõnadena. Küsi hoopis assistendilt teeb sama reaga, mis algab sõnaga rdc. Kas assistent loeb neid käske? Järgmise sõnumiga jah: käsk ja kuni 4000 märki selle väljundist lähevad AI pakkujale. Iga käsk ütleb seda ja üks vajutus varjab selle assistendi eest. Varja minu käsud assistendi eest vestluse seadete menüüs teeb seda ühe inimese kõigi käskudega. Omanikud ja administraatorid saavad seda teha kõigi liikmete jaoks AI pakkujate lehel. Käsud, mis käivituvad siis, kui ükski vestlus pole avatud, on jaotises Minu käsud. Assistent ei loe neid kunagi. Mis praegu käib? Kui mõni käsk töötab, on märkamatult nurjunud või ootab vastust, annab sellest teada väike märk saatmisnupu kõrval. Vajutus sellele või /runs tühjas kastis avab kasti kohal lühikese loendi, kust saab iga töö avada. Teistel lehtedel on märk assistendi nupu kõrval. Kõik viimase 30 päeva tööd on jaotises Tööd.",
     "excerpt": "Vestluse tekstikast võtab peale sõnade vastu ka käske. Käsk käivitub otse ja ühelt mudelilt ei küsita. See toimib ka seal, kus AI pakkujat pole seadis...",
     "category": "Documentation",
     "page": "/et/docs/ai-console",
@@ -25909,7 +25909,7 @@
   {
     "id": "search-24443",
     "content": "Käsu trükkimine",
-    "body": "Assistendi tekstikast võtab vastu ka käske, nii oma lehel kui ka paneelil iga muu lehe kõrval. Rida, mis algab sõnaga rdc, käivitub otse ja ühelt mudelilt ei küsita. Vaata Käsud tekstikastis.",
+    "body": "Assistendi tekstikast võtab vastu ka käske, nii oma lehel kui ka paneelil iga muu lehe kõrval. Rida, mis algab sõnaga rdc, käivitub otse ja ühelt mudelilt ei küsita. Kui trükkida /, avaneb menüü käskude ja retseptidega. Vaata Käsud tekstikastis.",
     "excerpt": "Assistendi tekstikast võtab vastu ka käske, nii oma lehel kui ka paneelil iga muu lehe kõrval. Rida, mis algab sõnaga rdc, käivitub otse ja ühelt mude...",
     "category": "Documentation",
     "page": "/et/docs/web-console",
@@ -25921,7 +25921,7 @@
   {
     "id": "search-24444",
     "content": "Retseptid",
-    "body": "Retsept viib ülesandest läbi ühe küsimuse kaupa, näiteks esimene server, rakenduse koopia või varukoopia koos testiga. Retseptid on kõigi käskude loendi kohal, jaotises Alustamine ja tühjas vestluses. Vali retsept. Kaart ütleb, mida see teeb, milliseid käske see siin käivitab ja mis pärast alles jääb. Vasta igale küsimusele Jah või Mitte praegu. Küsitakse ainult seda, mis sellel süsteemil puudub, ja iga käsk küsib kinnitusi, mida ta alati vajab. Lõpus pakub retsept loodu kustutamist või selle alles jätmist. Retsept jätkub, kui avatakse teine leht. Mitte praegu lõpetab selle ja nimetab, mis seni on loodud.",
+    "body": "Retsept viib ülesandest läbi ühe küsimuse kaupa, näiteks esimene server, rakenduse koopia või varukoopia koos testiga. Retseptid on kõigi käskude loendi kohal, jaotises Alustamine, tühjas vestluses ja / menüüs. Vali retsept. Kaart ütleb, mida see teeb, milliseid käske see siin käivitab ja mis pärast alles jääb. Vasta igale küsimusele Jah või Mitte praegu. Küsitakse ainult seda, mis sellel süsteemil puudub, ja iga käsk küsib kinnitusi, mida ta alati vajab. Lõpus pakub retsept loodu kustutamist või selle alles jätmist. Retsept jätkub, kui avatakse teine leht. Mitte praegu lõpetab selle ja nimetab, mis seni on loodud.",
     "excerpt": "Retsept viib ülesandest läbi ühe küsimuse kaupa, näiteks esimene server, rakenduse koopia või varukoopia koos testiga. Retseptid on kõigi käskude loen...",
     "category": "Documentation",
     "page": "/et/docs/web-console",
@@ -25957,8 +25957,8 @@
   {
     "id": "search-24447",
     "content": "Navigeerimine",
-    "body": "Ressursilehed loetlevad masinaid, hoidlaid ja töid, käsud on lisatud toimingutena. Tööd säilitab viimase 30 päeva käsud, et tulemust üle vaadata ja käsku uuesti käivitada.",
-    "excerpt": "Ressursilehed loetlevad masinaid, hoidlaid ja töid, käsud on lisatud toimingutena. Tööd säilitab viimase 30 päeva käsud, et tulemust üle vaadata ja kä...",
+    "body": "Menüü jaotises Käsud on retseptid, üks paan iga ressursiliigi jaoks ja kõik käsud. Ressursilehed loetlevad masinaid, hoidlaid ja töid, käsud on lisatud toimingutena. Tööd säilitab viimase 30 päeva käsud, et tulemust üle vaadata ja käsku uuesti käivitada.",
+    "excerpt": "Menüü jaotises Käsud on retseptid, üks paan iga ressursiliigi jaoks ja kõik käsud. Ressursilehed loetlevad masinaid, hoidlaid ja töid, käsud on lisatu...",
     "category": "Documentation",
     "page": "/et/docs/web-console",
     "fragment": "navigate",

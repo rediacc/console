@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: sk
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Webová konzola
@@ -41,11 +41,11 @@ Mnohé príkazy, ktoré menia konfiguráciu, napríklad `config set` alebo `mach
 
 ## Napísanie príkazu
 
-Textové pole asistenta prijíma aj príkazy, na svojej vlastnej stránke aj v paneli vedľa každej inej stránky. Riadok, ktorý sa začína na `rdc`, sa spustí priamo a žiadny model sa nepýta. Pozrite si [Príkazy v textovom poli](/sk/docs/ai-console#commands-in-the-text-box).
+Textové pole asistenta prijíma aj príkazy, na svojej vlastnej stránke aj v paneli vedľa každej inej stránky. Riadok, ktorý sa začína na `rdc`, sa spustí priamo a žiadny model sa nepýta. Napísaním `/` sa otvorí ponuka s príkazmi a receptmi. Pozrite si [Príkazy v textovom poli](/sk/docs/ai-console#commands-in-the-text-box).
 
 ## Recepty
 
-Recept vedie úlohou po jednej otázke, napríklad prvý server, kópia aplikácie alebo záloha s testom. Recepty sa nachádzajú nad zoznamom všetkých príkazov, v časti **Začíname** a v prázdnom chate.
+Recept vedie úlohou po jednej otázke, napríklad prvý server, kópia aplikácie alebo záloha s testom. Recepty sa nachádzajú nad zoznamom všetkých príkazov, v časti **Začíname**, v prázdnom chate a v ponuke pod `/`.
 
 1. Vyberte recept. Karta uvádza, čo robí, ktoré príkazy tu spúšťa a čo po ňom zostane.
 2. Na každú otázku odpovedzte **Áno** alebo **Teraz nie**. Pýta sa len na to, čo v tomto systéme chýba, a každý príkaz žiada o schválenia, ktoré potrebuje vždy.
@@ -69,6 +69,7 @@ Príkazová služba sa pripája iba k strojom so zaznamenanou identitou hostite�
 
 ## Navigácia
 
+- **Príkazy** v ponuke obsahujú recepty, po jednej dlaždici pre každý druh prostriedkov a všetky príkazy.
 - **Stránky zdrojov** vypisujú stroje, repozitáre a úlohy, s príkazmi pripojenými ako akcie.
 - **[Spustenia](/sk/docs/portal-runs)** uchovávajú príkazy za posledných 30 dní, aby ste si mohli prezrieť výsledok a spustiť príkaz znova.
 

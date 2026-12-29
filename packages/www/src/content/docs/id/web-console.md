@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: id
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Konsol Web
@@ -41,11 +41,11 @@ Banyak perintah yang mengubah konfigurasi, seperti `config set` atau `machine ad
 
 ## Mengetik perintah
 
-Kotak teks asisten juga menerima perintah, baik di halamannya sendiri maupun di panel di samping setiap halaman lain. Baris yang diawali `rdc` langsung dijalankan, dan tidak ada model yang ditanya. Lihat [Perintah di kotak teks](/id/docs/ai-console#commands-in-the-text-box).
+Kotak teks asisten juga menerima perintah, baik di halamannya sendiri maupun di panel di samping setiap halaman lain. Baris yang diawali `rdc` langsung dijalankan, dan tidak ada model yang ditanya. Mengetik `/` membuka menu berisi perintah dan resep. Lihat [Perintah di kotak teks](/id/docs/ai-console#commands-in-the-text-box).
 
 ## Resep
 
-Resep memandu sebuah tugas dengan satu pertanyaan pada satu waktu, misalnya server pertama, salinan sebuah aplikasi, atau cadangan beserta pengujiannya. Resep berada di atas daftar semua perintah, di **Mulai**, dan di obrolan kosong.
+Resep memandu sebuah tugas dengan satu pertanyaan pada satu waktu, misalnya server pertama, salinan sebuah aplikasi, atau cadangan beserta pengujiannya. Resep berada di atas daftar semua perintah, di **Mulai**, di obrolan kosong, dan di menu di balik `/`.
 
 1. Pilih resep. Sebuah kartu menjelaskan apa yang dilakukannya, perintah mana yang dijalankannya di sini, dan apa yang tersisa sesudahnya.
 2. Jawab setiap pertanyaan dengan **Ya** atau **Nanti saja**. Hanya yang belum ada di sistem ini yang ditanyakan, dan setiap perintah meminta persetujuan yang selalu dibutuhkannya.
@@ -69,6 +69,7 @@ Layanan perintah hanya terhubung ke mesin yang identitas host-nya sudah dicatat.
 
 ## Navigasi
 
+- **Perintah** di menu memuat resep, satu petak untuk setiap jenis sumber daya, dan semua perintah.
 - **Halaman sumber daya** menampilkan daftar mesin, repositori, dan pekerjaan, dengan perintah yang terpasang sebagai tindakan.
 - **[Proses](/id/docs/portal-runs)** menyimpan perintah dari 30 hari terakhir, untuk meninjau hasil dan menjalankan perintah lagi.
 

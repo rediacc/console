@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: it
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Un messaggio modificato conserva la versione precedente, e le frecce di versione
 
 La casella di testo della chat accetta comandi oltre alle parole. Un comando viene eseguito direttamente, e nessun modello viene interpellato. Funziona anche dove non è configurato alcun provider di IA.
 
-1. Digita `rdc` e uno spazio, oppure digita `/` per scegliere dall'elenco dei comandi. La casella diventa una riga di comando con suggerimenti.
+1. Digita `rdc` e uno spazio. La casella diventa una riga di comando con suggerimenti. Oppure digita `/` per un menu di ciò che la chat sa fare, come i comandi, le ricette, i processi, una nuova chat e l'aiuto. Continuando a digitare si trova anche il comando corrispondente.
 2. Premi Invio per eseguire la riga. Un comando che richiede un'approvazione chiede prima, come ovunque nella console. Una riga a cui manca qualcosa non viene eseguita, e **Compila tramite modulo** apre il suo modulo sul posto.
 3. Incolla più righe che iniziano ciascuna con `rdc` per ottenere un elenco. Mostra ogni passaggio e che cosa lo ostacola prima che parta il primo, e il primo che fallisce ferma gli altri.
 4. Premi la freccia su nella casella vuota per richiamare l'ultimo comando.
@@ -43,6 +43,8 @@ Un comando noto senza `rdc` viene solo proposto come comando. Invio lo manda all
 **L'assistente legge questi comandi?** Con il messaggio successivo, sì: il comando e fino a 4.000 caratteri del suo output vanno al provider di IA. Ogni comando lo segnala, e una pressione lo nasconde all'assistente. **Nascondi i miei comandi all'assistente**, nel menu delle impostazioni della chat, lo fa per tutti i comandi di una persona. Proprietari e amministratori possono farlo per tutti i membri nella pagina dei provider di IA.
 
 I comandi eseguiti mentre nessuna conversazione è aperta stanno in **I miei comandi**. L'assistente non li legge mai.
+
+**Che cosa è in esecuzione?** Finché un comando è in esecuzione, è fallito senza che nessuno l'abbia visto o attende una risposta, un piccolo segnale accanto al pulsante di invio lo indica. Premendolo, o digitando `/runs` nella casella vuota, sopra la casella si apre un breve elenco da cui si apre ogni processo. Nelle altre pagine il segnale si trova accanto al pulsante dell'assistente. Tutti i processi degli ultimi 30 giorni stanno in [Processi](/it/docs/portal-runs).
 
 ## Impostazioni del portale nella chat
 

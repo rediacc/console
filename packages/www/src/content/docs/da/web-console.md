@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: da
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Webkonsol
@@ -41,11 +41,11 @@ Mange kommandoer, der ændrer konfigurationen, for eksempel `config set` eller `
 
 ## Skriv en kommando
 
-Assistentens tekstfelt tager også imod kommandoer, både på sin egen side og i panelet ved siden af alle andre sider. En linje, der begynder med `rdc`, køres direkte, og ingen model bliver spurgt. Se [Kommandoer i tekstfeltet](/da/docs/ai-console#commands-in-the-text-box).
+Assistentens tekstfelt tager også imod kommandoer, både på sin egen side og i panelet ved siden af alle andre sider. En linje, der begynder med `rdc`, køres direkte, og ingen model bliver spurgt. Når man skriver `/`, åbnes en menu med kommandoerne og opskrifterne. Se [Kommandoer i tekstfeltet](/da/docs/ai-console#commands-in-the-text-box).
 
 ## Opskrifter
 
-En opskrift fører gennem en opgave med ét spørgsmål ad gangen, for eksempel en første server, en kopi af en app eller en sikkerhedskopi med en test. Opskrifterne står over listen med alle kommandoer, under **Kom i gang** og i en tom chat.
+En opskrift fører gennem en opgave med ét spørgsmål ad gangen, for eksempel en første server, en kopi af en app eller en sikkerhedskopi med en test. Opskrifterne står over listen med alle kommandoer, under **Kom i gang**, i en tom chat og i menuen bag `/`.
 
 1. Vælg en opskrift. Et kort fortæller, hvad den gør, hvilke kommandoer den kører her, og hvad der står tilbage bagefter.
 2. Svar på hvert spørgsmål med **Ja** eller **Ikke nu**. Der spørges kun om det, der mangler på dette system, og hver kommando beder om de godkendelser, den altid kræver.
@@ -69,6 +69,7 @@ Kommandotjenesten opretter kun forbindelse til maskiner med en registreret vært
 
 ## Naviger
 
+- **Kommandoer** i menuen rummer opskrifterne, en flise for hver slags ressource og alle kommandoer.
 - **Ressourcesider** viser maskiner, repositories og jobs med tilknyttede kommandoer som handlinger.
 - **[Kørsler](/da/docs/portal-runs)** gemmer kommandoerne fra de seneste 30 dage, så et resultat kan gennemgås, og en kommando kan køres igen.
 

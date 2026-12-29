@@ -4265,7 +4265,7 @@
   {
     "id": "search-18238",
     "content": "Commands in the Text Box",
-    "body": "The text box of the chat takes commands as well as words. A command runs directly, and no model is asked. This also works where no AI provider is set up. Type rdc and a space, or type / to choose from the list of commands. The box turns into a command line with suggestions. Press Enter to run the line. A command that needs an approval asks first, as everywhere in the console. A line with something missing does not run, and Fill in as a form opens its form in place. Paste several lines that each start with rdc to get one list. It shows every step and what stands in the way before the first one runs, and the first one that fails stops the rest. Press the up arrow in the empty box to bring back the last command. A known command without rdc is only offered as a command. Enter sends it to the assistant as words. Ask the assistant instead does the same with a line that begins with rdc. Does the assistant read these commands? With the next message, yes: the command and up to 4,000 characters of its output go to the AI provider. Each command says so, and one press keeps it from the assistant. A switch in the settings menu of the chat does this for all commands of one person. Owners and admins can do so for all members on the AI providers page. Commands that run while no conversation is open have an entry of their own below the recent chats. The assistant never reads them.",
+    "body": "The text box of the chat takes commands as well as words. A command runs directly, and no model is asked. This also works where no AI provider is set up. Type rdc and a space. The box turns into a command line with suggestions. Or type / for a menu of what the chat can do, such as the commands, the recipes, the runs, a new chat and help. Typing on after it finds a matching command too. Press Enter to run the line. A command that needs an approval asks first, as everywhere in the console. A line with something missing does not run, and Fill in as a form opens its form in place. Paste several lines that each start with rdc to get one list. It shows every step and what stands in the way before the first one runs, and the first one that fails stops the rest. Press the up arrow in the empty box to bring back the last command. A known command without rdc is only offered as a command. Enter sends it to the assistant as words. Ask the assistant instead does the same with a line that begins with rdc. Does the assistant read these commands? With the next message, yes: the command and up to 4,000 characters of its output go to the AI provider. Each command says so, and one press keeps it from the assistant. A switch in the settings menu of the chat does this for all commands of one person. Owners and admins can do so for all members on the AI providers page. Commands that run while no conversation is open have an entry of their own below the recent chats. The assistant never reads them. What is running? While a command runs, has failed without being seen, or waits for an answer, a small sign beside the send button says so. A press on it, or /runs in the empty box, opens a short list above the box, from which each run opens. On other pages the sign stands beside the button of the assistant. Every run of the last 30 days is under Runs.",
     "excerpt": "The text box of the chat takes commands as well as words. A command runs directly, and no model is asked. This also works where no AI provider is set...",
     "category": "Documentation",
     "page": "/en/docs/ai-console",
@@ -25909,7 +25909,7 @@
   {
     "id": "search-20151",
     "content": "Type a command",
-    "body": "The text box of the assistant takes commands too, on its own page and in the panel beside every other page. A line that begins with rdc runs directly, and no model is asked. See Commands in the text box.",
+    "body": "The text box of the assistant takes commands too, on its own page and in the panel beside every other page. A line that begins with rdc runs directly, and no model is asked. Typing / opens a menu with the commands and the recipes. See Commands in the text box.",
     "excerpt": "The text box of the assistant takes commands too, on its own page and in the panel beside every other page. A line that begins with rdc runs directly,...",
     "category": "Documentation",
     "page": "/en/docs/web-console",
@@ -25921,7 +25921,7 @@
   {
     "id": "search-20152",
     "content": "Recipes",
-    "body": "A recipe leads through a task one question at a time, for example a first server, a copy of an app, or a backup with a test. Recipes stand above the list of all commands, on Get started and in an empty chat. Choose a recipe. A card says what it does, which commands it runs here, and what stays afterwards. Answer each question with Yes or Not now. Only what is missing on this system is asked, and each command asks for the approvals that it always needs. At the end the recipe offers to delete what it made, or to keep it. A recipe goes on when another page is opened. Not now ends it and names what was made so far.",
+    "body": "A recipe leads through a task one question at a time, for example a first server, a copy of an app, or a backup with a test. Recipes stand above the list of all commands, on Get started, in an empty chat and in the menu behind /. Choose a recipe. A card says what it does, which commands it runs here, and what stays afterwards. Answer each question with Yes or Not now. Only what is missing on this system is asked, and each command asks for the approvals that it always needs. At the end the recipe offers to delete what it made, or to keep it. A recipe goes on when another page is opened. Not now ends it and names what was made so far.",
     "excerpt": "A recipe leads through a task one question at a time, for example a first server, a copy of an app, or a backup with a test. Recipes stand above the l...",
     "category": "Documentation",
     "page": "/en/docs/web-console",
@@ -25957,8 +25957,8 @@
   {
     "id": "search-20155",
     "content": "Navigate",
-    "body": "Resource pages list machines, repositories and jobs, with commands attached as actions. Runs keeps the commands of the last 30 days, to review a result and to run a command again.",
-    "excerpt": "Resource pages list machines, repositories and jobs, with commands attached as actions. Runs keeps the commands of the last 30 days, to review a resul...",
+    "body": "Commands in the menu holds the recipes, one tile for each kind of resource, and every command. Resource pages list machines, repositories and jobs, with commands attached as actions. Runs keeps the commands of the last 30 days, to review a result and to run a command again.",
+    "excerpt": "Commands in the menu holds the recipes, one tile for each kind of resource, and every command. Resource pages list machines, repositories and jobs, wi...",
     "category": "Documentation",
     "page": "/en/docs/web-console",
     "fragment": "navigate",

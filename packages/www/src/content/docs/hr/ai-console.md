@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hr
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Uređena poruka zadržava prethodnu verziju, a strelicama za verzije prelazite i
 
 Tekstno polje razgovora osim riječi prima i naredbe. Naredba se izvršava izravno i nijedan se model ne pita. To radi i ondje gdje nije postavljen nijedan pružatelj AI-ja.
 
-1. Upišite `rdc` i razmak ili upišite `/` za odabir s popisa naredbi. Polje se pretvara u naredbeni redak s prijedlozima.
+1. Upišite `rdc` i razmak. Polje se pretvara u naredbeni redak s prijedlozima. Ili upišite `/` za izbornik onoga što chat može, na primjer naredbe, recepti, pokretanja, novi razgovor i pomoć. Ako nastavite pisati, pronalazi se i odgovarajuća naredba.
 2. Pritisnite Enter za pokretanje retka. Naredba kojoj treba odobrenje najprije pita, kao i drugdje u konzoli. Redak kojem nešto nedostaje ne pokreće se, a **Ispuni kao obrazac** otvara njegov obrazac na istom mjestu.
 3. Zalijepite više redaka od kojih svaki počinje s `rdc` da biste dobili jedan popis. On prikazuje svaki korak i što mu stoji na putu prije nego što se pokrene prvi, a prvi koji ne uspije zaustavlja ostale.
 4. Pritisnite strelicu gore u praznom polju da biste vratili zadnju naredbu.
@@ -43,6 +43,8 @@ Poznata naredba bez `rdc` samo se nudi kao naredba. Enter je šalje asistentu ka
 **Čita li asistent ove naredbe?** Uz sljedeću poruku, da: naredba i do 4.000 znakova njezina ispisa šalju se pružatelju AI-ja. Svaka naredba to navodi, a jednim pritiskom skriva se od asistenta. **Skrivaj moje naredbe od asistenta** u izborniku postavki razgovora čini to za sve naredbe jedne osobe. Vlasnici i administratori mogu to učiniti za sve članove na stranici pružatelja AI-ja.
 
 Naredbe koje se izvrše dok nijedan razgovor nije otvoren nalaze se pod **Moje naredbe**. Asistent ih nikada ne čita.
+
+**Što se trenutačno izvršava?** Dok se neka naredba izvršava, nije uspjela a to još nitko nije vidio ili čeka odgovor, to pokazuje mali znak pokraj gumba za slanje. Pritisak na njega ili `/runs` u praznom polju otvara iznad polja kratak popis s kojeg se otvara svako pokretanje. Na drugim stranicama znak stoji pokraj gumba asistenta. Sva pokretanja iz zadnjih 30 dana nalaze se pod [Pokretanja](/hr/docs/portal-runs).
 
 ## Postavke portala u razgovoru
 

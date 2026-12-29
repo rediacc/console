@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lv
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Rediģētai ziņai saglabājas iepriekšējā versija, un versiju bultiņas pār
 
 Tērzēšanas teksta lauks pieņem gan vārdus, gan komandas. Komanda izpildās uzreiz, un nevienam modelim nejautā. Tas darbojas arī tur, kur nav iestatīts neviens MI sniedzējs.
 
-1. Ierakstiet `rdc` un atstarpi vai ierakstiet `/`, lai izvēlētos no komandu saraksta. Lauks pārvēršas par komandrindu ar ieteikumiem.
+1. Ierakstiet `rdc` un atstarpi. Lauks pārvēršas par komandrindu ar ieteikumiem. Vai ierakstiet `/`, lai atvērtu izvēlni ar to, ko tērzēšana spēj, piemēram, komandas, receptes, izpildes, jaunu tērzēšanu un palīdzību. Turpinot rakstīt, tiek atrasta arī atbilstoša komanda.
 2. Nospiediet Enter, lai izpildītu rindu. Komanda, kurai vajag apstiprinājumu, vispirms jautā, tāpat kā visur konsolē. Rinda, kurā kaut kā trūkst, netiek izpildīta, un **Aizpildīt kā veidlapu** turpat atver tās veidlapu.
 3. Ielīmējiet vairākas rindas, kas katra sākas ar `rdc`, un iegūsiet vienu sarakstu. Pirms pirmā soļa izpildes tas parāda visus soļus un to, kas traucē, un pirmais neizdevies solis aptur pārējos.
 4. Tukšā laukā nospiediet augšupvērsto bultiņu, lai atgūtu pēdējo komandu.
@@ -43,6 +43,8 @@ Zināma komanda bez `rdc` tiek tikai piedāvāta kā komanda. Enter to nosūta a
 **Vai asistents lasa šīs komandas?** Ar nākamo ziņu jā: komanda un līdz 4000 tās izvades rakstzīmēm tiek nosūtītas MI sniedzējam. Katra komanda to norāda, un ar vienu nospiešanu to var paturēt no asistenta. **Slēpt manas komandas no asistenta** tērzēšanas iestatījumu izvēlnē to dara ar visām viena cilvēka komandām. Īpašnieki un administratori to var izdarīt visiem dalībniekiem MI sniedzēju lapā.
 
 Komandas, kas izpildītas, kamēr nav atvērta neviena saruna, ir sadaļā **Manas komandas**. Asistents tās nekad nelasa.
+
+**Kas pašlaik izpildās?** Kamēr komanda izpildās, ir neizdevusies un to vēl neviens nav redzējis vai gaida atbildi, par to liecina maza zīme blakus sūtīšanas pogai. Nospiežot to vai tukšā laukā ierakstot `/runs`, virs lauka atveras īss saraksts, no kura var atvērt katru izpildi. Citās lapās zīme atrodas blakus asistenta pogai. Visas pēdējo 30 dienu izpildes ir sadaļā [Izpildes](/lv/docs/portal-runs).
 
 ## Portāla iestatījumi tērzēšanā
 

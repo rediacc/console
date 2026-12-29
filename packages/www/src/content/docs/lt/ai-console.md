@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lt
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Redaguota žinutė išlaiko ankstesnę versiją, o versijų rodyklėmis pereinam
 
 Pokalbio teksto laukelis priima ne tik žodžius, bet ir komandas. Komanda vykdoma iš karto, ir joks modelis neklausiamas. Tai veikia ir ten, kur nenustatytas joks DI tiekėjas.
 
-1. Įrašykite `rdc` ir tarpą arba įrašykite `/`, kad pasirinktumėte iš komandų sąrašo. Laukelis virsta komandų eilute su pasiūlymais.
+1. Įrašykite `rdc` ir tarpą. Laukelis virsta komandų eilute su pasiūlymais. Arba įrašykite `/`, kad atsivertų meniu to, ką gali pokalbis, pavyzdžiui, komandos, receptai, vykdymai, naujas pokalbis ir pagalba. Rašant toliau randama ir atitinkanti komanda.
 2. Paspauskite Enter, kad įvykdytumėte eilutę. Komanda, kuriai reikia patvirtinimo, pirmiausia paklausia, kaip ir visur konsolėje. Eilutė, kurioje ko nors trūksta, nevykdoma, o **Pildyti kaip formą** čia pat atveria jos formą.
 3. Įklijuokite kelias eilutes, kurių kiekviena prasideda `rdc`, ir gausite vieną sąrašą. Prieš įvykdant pirmąjį žingsnį jame rodomi visi žingsniai ir tai, kas trukdo, o pirmasis nepavykęs žingsnis sustabdo likusius.
 4. Tuščiame laukelyje paspauskite rodyklę aukštyn, kad sugrąžintumėte paskutinę komandą.
@@ -43,6 +43,8 @@ Pokalbio teksto laukelis priima ne tik žodžius, bet ir komandas. Komanda vykdo
 **Ar asistentas skaito šias komandas?** Su kita žinute taip: komanda ir iki 4000 jos išvesties simbolių perduodami DI tiekėjui. Tai nurodyta prie kiekvienos komandos, ir vienu paspaudimu ją galima nuslėpti nuo asistento. **Slėpti mano komandas nuo asistento** pokalbio nustatymų meniu tai daro su visomis vieno žmogaus komandomis. Savininkai ir administratoriai tai gali padaryti visiems nariams DI tiekėjų puslapyje.
 
 Komandos, įvykdytos, kai neatvertas joks pokalbis, pateikiamos skiltyje **Mano komandos**. Asistentas jų niekada neskaito.
+
+**Kas dabar vykdoma?** Kol komanda vykdoma, yra nepavykusi ir to dar niekas nematė arba laukia atsakymo, tai rodo mažas ženklas šalia siuntimo mygtuko. Paspaudus jį arba tuščiame laukelyje įrašius `/runs`, virš laukelio atsiveria trumpas sąrašas, iš kurio atveriamas kiekvienas vykdymas. Kituose puslapiuose ženklas yra šalia asistento mygtuko. Visi paskutinių 30 dienų vykdymai pateikiami skiltyje [Vykdymai](/lt/docs/portal-runs).
 
 ## Portalo nustatymai pokalbyje
 

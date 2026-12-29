@@ -33,6 +33,12 @@ proofs:
   - id: box-own-runs
     ref: private/account/web/src/components/ai/chat/user-runs.tsx#UserRunsProvider
     hash: '1550ff65c026'
+  - id: box-menu
+    ref: private/account/web/src/components/ai/chat/SlashMenu.tsx#useEntries
+    hash: '0efb3fa5b3ab'
+  - id: run-sign
+    ref: private/account/web/src/components/console/runs/RunSign.tsx#RunSign
+    hash: '63d01f142ba1'
 ---
 
 The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked ([Config Storage](/en/docs/config-storage)).
@@ -53,11 +59,11 @@ The AI can be wrong. It asks before some steps, and other steps can run without 
 An edited message keeps the earlier version, and the version arrows move between branches. Conversations are listed by recent use and can be pinned, reopened and deleted. Opening a stored conversation needs the config unlocked. Token counters beside a reply show input and output tokens, and a credit chip shows the balance when the Rediacc AI is the provider.
 
 ## Commands in the Text Box
-<!-- proof: box-command, box-own-runs -->
+<!-- proof: box-command, box-own-runs, box-menu, run-sign -->
 
 The text box of the chat takes commands as well as words. A command runs directly, and no model is asked. This also works where no AI provider is set up.
 
-1. Type `rdc` and a space, or type `/` to choose from the list of commands. The box turns into a command line with suggestions.
+1. Type `rdc` and a space. The box turns into a command line with suggestions. Or type `/` for a menu of what the chat can do, such as the commands, the recipes, the runs, a new chat and help. Typing on after it finds a matching command too.
 2. Press Enter to run the line. A command that needs an approval asks first, as everywhere in the console. A line with something missing does not run, and **Fill in as a form** opens its form in place.
 3. Paste several lines that each start with `rdc` to get one list. It shows every step and what stands in the way before the first one runs, and the first one that fails stops the rest.
 4. Press the up arrow in the empty box to bring back the last command.
@@ -67,6 +73,8 @@ A known command without `rdc` is only offered as a command. Enter sends it to th
 **Does the assistant read these commands?** With the next message, yes: the command and up to 4,000 characters of its output go to the AI provider. Each command says so, and one press keeps it from the assistant. A switch in the settings menu of the chat does this for all commands of one person. Owners and admins can do so for all members on the AI providers page.
 
 Commands that run while no conversation is open have an entry of their own below the recent chats. The assistant never reads them.
+
+**What is running?** While a command runs, has failed without being seen, or waits for an answer, a small sign beside the send button says so. A press on it, or `/runs` in the empty box, opens a short list above the box, from which each run opens. On other pages the sign stands beside the button of the assistant. Every run of the last 30 days is under [Runs](/en/docs/portal-runs).
 
 ## Portal Settings in the Chat
 <!-- proof: chat-places, chat-tips, chat-changes, chat-stricter -->

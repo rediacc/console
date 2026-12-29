@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: it
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -42,11 +42,11 @@ Molti comandi che modificano la configurazione, come `config set` o `machine add
 
 ## Digitare un comando
 
-La casella di testo dell'assistente accetta anche comandi, nella sua pagina e nel pannello accanto a ogni altra pagina. Una riga che inizia con `rdc` viene eseguita direttamente, e nessun modello viene interpellato. Vedi [Comandi nella casella di testo](/it/docs/ai-console#commands-in-the-text-box).
+La casella di testo dell'assistente accetta anche comandi, nella sua pagina e nel pannello accanto a ogni altra pagina. Una riga che inizia con `rdc` viene eseguita direttamente, e nessun modello viene interpellato. Digitando `/` si apre un menu con i comandi e le ricette. Vedi [Comandi nella casella di testo](/it/docs/ai-console#commands-in-the-text-box).
 
 ## Ricette
 
-Una ricetta guida in un'attività una domanda alla volta, per esempio un primo server, una copia di un'app o un backup con la sua prova. Le ricette si trovano sopra l'elenco di tutti i comandi, in **Per iniziare** e in una chat vuota.
+Una ricetta guida in un'attività una domanda alla volta, per esempio un primo server, una copia di un'app o un backup con la sua prova. Le ricette si trovano sopra l'elenco di tutti i comandi, in **Per iniziare**, in una chat vuota e nel menu dietro `/`.
 
 1. Scegli una ricetta. Una scheda dice che cosa fa, quali comandi esegue qui e che cosa resta dopo.
 2. Rispondi a ogni domanda con **Sì** o **Non ora**. Viene chiesto solo ciò che manca su questo sistema, e ogni comando chiede le approvazioni che gli servono sempre.
@@ -70,6 +70,7 @@ Il servizio di comando si connette solo alle macchine con un'identità host regi
 
 ## Navigare
 
+- **Comandi**, nel menu, raccoglie le ricette, un riquadro per ogni tipo di risorsa e tutti i comandi.
 - **Le pagine delle risorse** elencano macchine, repository e job, con i comandi collegati come azioni.
 - **[Processi](/it/docs/portal-runs)** conserva i comandi degli ultimi 30 giorni, per rivedere un risultato ed eseguire di nuovo un comando.
 

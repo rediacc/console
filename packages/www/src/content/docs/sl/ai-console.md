@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sl
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Urejeno sporočilo ohrani prejšnjo različico, puščice za različice pa prekl
 
 Besedilno polje klepeta sprejema tako besede kot ukaze. Ukaz se zažene neposredno in noben model ni vprašan. To deluje tudi tam, kjer ni nastavljen noben ponudnik UI.
 
-1. Vpišite `rdc` in presledek ali vpišite `/`, da izberete s seznama ukazov. Polje se spremeni v ukazno vrstico s predlogi.
+1. Vpišite `rdc` in presledek. Polje se spremeni v ukazno vrstico s predlogi. Ali vpišite `/` za meni tega, kar klepet zmore, na primer ukazi, recepti, zagoni, nov klepet in pomoč. Če tipkate naprej, se najde tudi ustrezen ukaz.
 2. Pritisnite Enter, da zaženete vrstico. Ukaz, ki potrebuje odobritev, najprej vpraša, kot povsod v konzoli. Vrstica, v kateri nekaj manjka, se ne zažene, **Izpolni kot obrazec** pa na mestu odpre njen obrazec.
 3. Prilepite več vrstic, od katerih se vsaka začne z `rdc`, in dobite en seznam. Pred zagonom prvega pokaže vsak korak in kaj je na poti, prvi neuspešni pa ustavi preostale.
 4. V praznem polju pritisnite puščico gor, da prikličete zadnji ukaz.
@@ -43,6 +43,8 @@ Znan ukaz brez `rdc` je le ponujen kot ukaz. Enter ga pošlje pomočniku kot bes
 **Ali pomočnik bere te ukaze?** Z naslednjim sporočilom da: ukaz in do 4.000 znakov njegovega izpisa gredo ponudniku UI. Pri vsakem ukazu to piše in z enim pritiskom ga skrijete pred pomočnikom. **Skrivaj moje ukaze pred pomočnikom** v meniju z nastavitvami klepeta to naredi za vse ukaze ene osebe. Lastniki in skrbniki lahko to naredijo za vse člane na strani ponudnikov UI.
 
 Ukazi, zagnani, ko ni odprt noben pogovor, so pod **Moji ukazi**. Pomočnik jih nikoli ne bere.
+
+**Kaj se trenutno izvaja?** Dokler se kak ukaz izvaja, je neopaženo spodletel ali čaka na odgovor, to pokaže majhen znak ob gumbu za pošiljanje. Pritisk nanj ali `/runs` v praznem polju nad poljem odpre kratek seznam, s katerega se odpre vsak zagon. Na drugih straneh je znak ob gumbu pomočnika. Vsi zagoni zadnjih 30 dni so pod [Zagoni](/sl/docs/portal-runs).
 
 ## Nastavitve portala v klepetu
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: pt
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Uma mensagem editada mantém a versão anterior, e as setas de versão alternam 
 
 A caixa de texto do chat aceita tanto palavras como comandos. Um comando é executado diretamente, e nenhum modelo é consultado. Isto também funciona onde não há nenhum fornecedor de IA configurado.
 
-1. Escreva `rdc` e um espaço, ou escreva `/` para escolher na lista de comandos. A caixa transforma-se numa linha de comandos com sugestões.
+1. Escreva `rdc` e um espaço. A caixa transforma-se numa linha de comandos com sugestões. Ou escreva `/` para abrir um menu do que o chat pode fazer, como os comandos, as receitas, as tarefas, um novo chat e a ajuda. Se continuar a escrever, também é encontrado o comando correspondente.
 2. Prima Enter para executar a linha. Um comando que precise de aprovação pergunta primeiro, como em toda a consola. Uma linha a que falte algo não é executada, e **Preencher num formulário** abre o respetivo formulário no mesmo local.
 3. Cole várias linhas que comecem todas por `rdc` para obter uma única lista. Esta mostra cada passo e o que está a impedir antes de o primeiro ser executado, e o primeiro que falhar interrompe os restantes.
 4. Prima a seta para cima na caixa vazia para recuperar o último comando.
@@ -43,6 +43,8 @@ Um comando conhecido sem `rdc` é apenas proposto como comando. Enter envia-o ao
 **O assistente lê estes comandos?** Com a mensagem seguinte, sim: o comando e até 4000 caracteres da sua saída vão para o fornecedor de IA. Cada comando indica-o, e um toque impede que chegue ao assistente. **Ocultar os meus comandos do assistente**, no menu de definições do chat, faz isto para todos os comandos de uma pessoa. Os proprietários e administradores podem fazê-lo para todos os membros na página dos fornecedores de IA.
 
 Os comandos executados quando não há nenhuma conversa aberta ficam em **Os meus comandos**. O assistente nunca os lê.
+
+**O que está em execução?** Enquanto um comando está a ser executado, falhou sem que ninguém tenha visto ou aguarda uma resposta, um pequeno sinal junto ao botão de enviar indica-o. Um toque no sinal, ou `/runs` na caixa vazia, abre por cima da caixa uma lista curta, a partir da qual se abre cada tarefa. Noutras páginas, o sinal fica junto ao botão do assistente. Todas as tarefas dos últimos 30 dias estão em [Tarefas](/pt/docs/portal-runs).
 
 ## Definições do portal no chat
 

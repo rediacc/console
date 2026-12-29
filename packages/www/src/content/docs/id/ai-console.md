@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: id
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Pesan yang diedit menyimpan versi sebelumnya, dan panah versi berpindah antarcab
 
 Kotak teks obrolan menerima perintah selain kata-kata. Perintah langsung dijalankan, dan tidak ada model yang ditanya. Ini juga berfungsi di tempat yang belum memiliki penyedia AI.
 
-1. Ketik `rdc` dan spasi, atau ketik `/` untuk memilih dari daftar perintah. Kotak berubah menjadi baris perintah dengan saran.
+1. Ketik `rdc` dan spasi. Kotak berubah menjadi baris perintah dengan saran. Atau ketik `/` untuk membuka menu berisi hal yang bisa dilakukan obrolan, seperti perintah, resep, proses, obrolan baru, dan bantuan. Jika terus mengetik, perintah yang cocok juga ditemukan.
 2. Tekan Enter untuk menjalankan baris. Perintah yang memerlukan persetujuan bertanya terlebih dahulu, seperti di mana pun di konsol. Baris yang kurang sesuatu tidak dijalankan, dan **Isi sebagai formulir** membuka formulirnya di tempat.
 3. Tempel beberapa baris yang masing-masing diawali `rdc` untuk mendapatkan satu daftar. Daftar itu menampilkan setiap langkah dan apa yang menghalangi sebelum yang pertama dijalankan, dan yang pertama gagal menghentikan sisanya.
 4. Tekan panah atas di kotak kosong untuk memunculkan kembali perintah terakhir.
@@ -43,6 +43,8 @@ Perintah yang dikenal tanpa `rdc` hanya ditawarkan sebagai perintah. Enter mengi
 **Apakah asisten membaca perintah ini?** Bersama pesan berikutnya, ya: perintah dan hingga 4.000 karakter keluarannya dikirim ke penyedia AI. Setiap perintah menyatakannya, dan satu tekanan merahasiakannya dari asisten. **Rahasiakan perintah saya dari asisten** di menu pengaturan obrolan melakukan ini untuk semua perintah satu orang. Pemilik dan admin dapat melakukannya untuk semua anggota di halaman penyedia AI.
 
 Perintah yang dijalankan saat tidak ada percakapan terbuka berada di bawah **Perintah saya**. Asisten tidak pernah membacanya.
+
+**Apa yang sedang berjalan?** Selama sebuah perintah berjalan, gagal tanpa sempat dilihat, atau menunggu jawaban, sebuah tanda kecil di samping tombol kirim memberitahukannya. Menekan tanda itu, atau mengetik `/runs` di kotak kosong, membuka daftar singkat di atas kotak, dan dari situ setiap proses bisa dibuka. Di halaman lain, tanda itu berada di samping tombol asisten. Semua proses dari 30 hari terakhir ada di [Proses](/id/docs/portal-runs).
 
 ## Pengaturan Portal di Obrolan
 

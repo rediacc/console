@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fi
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Muokattu viesti säilyttää aiemman version, ja versionuolilla siirrytään haa
 
 Keskustelun tekstikenttä ottaa vastaan sanojen lisäksi komentoja. Komento ajetaan suoraan, eikä yhdeltäkään mallilta kysytä. Tämä toimii myös siellä, missä tekoälypalvelun tarjoajaa ei ole määritetty.
 
-1. Kirjoita `rdc` ja välilyönti, tai kirjoita `/` ja valitse komentoluettelosta. Kenttä muuttuu komentoriviksi, joka antaa ehdotuksia.
+1. Kirjoita `rdc` ja välilyönti. Kenttä muuttuu komentoriviksi, joka antaa ehdotuksia. Tai kirjoita `/`, niin saat valikon siitä, mitä keskustelussa voi tehdä, kuten komennot, reseptit, ajot, uuden keskustelun ja ohjeen. Kun jatkat kirjoittamista, löytyy myös vastaava komento.
 2. Aja rivi painamalla Enter. Hyväksyntää vaativa komento kysyy ensin, kuten kaikkialla konsolissa. Riviä, josta puuttuu jotakin, ei ajeta, ja **Täytä lomakkeena** avaa sen lomakkeen paikallaan.
 3. Liitä useita rivejä, joista jokainen alkaa sanalla `rdc`, niin saat yhden luettelon. Se näyttää jokaisen vaiheen ja sen esteet ennen kuin ensimmäinen ajetaan, ja ensimmäinen epäonnistuva pysäyttää loput.
 4. Palauta viimeisin komento painamalla ylänuolta tyhjässä kentässä.
@@ -43,6 +43,8 @@ Tunnettua komentoa ilman sanaa `rdc` vain tarjotaan komentona. Enter lähettää
 **Lukeeko avustaja nämä komennot?** Seuraavan viestin mukana kyllä: komento ja enintään 4 000 merkkiä sen tulosteesta lähetetään tekoälypalvelun tarjoajalle. Jokainen komento kertoo tämän, ja yksi painallus piilottaa sen avustajalta. Keskustelun asetusvalikon **Pidä komentoni piilossa avustajalta** tekee näin kaikille yhden henkilön komennoille. Omistajat ja ylläpitäjät voivat tehdä saman kaikille jäsenille tekoälypalvelujen tarjoajien sivulla.
 
 Komennot, jotka ajetaan, kun yhtään keskustelua ei ole auki, ovat kohdassa **Omat komennot**. Avustaja ei koskaan lue niitä.
+
+**Mitä on käynnissä?** Kun jokin komento on käynnissä, on epäonnistunut kenenkään huomaamatta tai odottaa vastausta, lähetyspainikkeen vieressä oleva pieni merkki kertoo siitä. Merkin painaminen tai `/runs` tyhjässä kentässä avaa kentän yläpuolelle lyhyen luettelon, josta jokaisen ajon voi avata. Muilla sivuilla merkki on avustajan painikkeen vieressä. Kaikki viimeisten 30 päivän ajot löytyvät kohdasta [Ajot](/fi/docs/portal-runs).
 
 ## Portaalin asetukset keskustelussa
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: pl
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Edytowana wiadomość zachowuje wcześniejszą wersję, a strzałki wersji prze�
 
 Pole tekstowe czatu przyjmuje zarówno słowa, jak i polecenia. Polecenie uruchamia się bezpośrednio i żaden model nie jest pytany. Działa to także tam, gdzie nie skonfigurowano żadnego dostawcy AI.
 
-1. Wpisz `rdc` i spację albo wpisz `/`, aby wybrać z listy poleceń. Pole zmienia się w wiersz poleceń z podpowiedziami.
+1. Wpisz `rdc` i spację. Pole zmienia się w wiersz poleceń z podpowiedziami. Albo wpisz `/`, aby otworzyć menu z tym, co potrafi czat, na przykład polecenia, przepisy, uruchomienia, nowy czat i pomoc. Pisząc dalej, można też znaleźć pasujące polecenie.
 2. Naciśnij Enter, aby uruchomić wiersz. Polecenie wymagające zatwierdzenia najpierw o nie pyta, jak wszędzie w konsoli. Wiersz, w którym czegoś brakuje, nie uruchamia się, a **Wypełnij jako formularz** otwiera jego formularz w tym samym miejscu.
 3. Wklej kilka wierszy, z których każdy zaczyna się od `rdc`, aby otrzymać jedną listę. Przed uruchomieniem pierwszego pokazuje ona każdy krok i to, co stoi na przeszkodzie, a pierwszy nieudany zatrzymuje pozostałe.
 4. Naciśnij strzałkę w górę w pustym polu, aby przywołać ostatnie polecenie.
@@ -43,6 +43,8 @@ Znane polecenie bez `rdc` jest tylko proponowane jako polecenie. Enter wysyła j
 **Czy asystent czyta te polecenia?** Przy następnej wiadomości tak: polecenie i do 4000 znaków jego wyniku trafiają do dostawcy AI. Każde polecenie to informuje, a jedno naciśnięcie ukrywa je przed asystentem. **Ukrywaj moje polecenia przed asystentem** w menu ustawień czatu robi to dla wszystkich poleceń jednej osoby. Właściciele i administratorzy mogą to zrobić dla wszystkich członków na stronie dostawców AI.
 
 Polecenia uruchomione, gdy żadna rozmowa nie jest otwarta, znajdują się w sekcji **Moje polecenia**. Asystent nigdy ich nie czyta.
+
+**Co jest teraz uruchomione?** Dopóki jakieś polecenie działa, zakończyło się niepowodzeniem, którego nikt jeszcze nie widział, albo czeka na odpowiedź, informuje o tym mały znak obok przycisku wysyłania. Naciśnięcie go lub wpisanie `/runs` w pustym polu otwiera nad polem krótką listę, z której można otworzyć każde uruchomienie. Na innych stronach znak znajduje się obok przycisku asystenta. Wszystkie uruchomienia z ostatnich 30 dni są w sekcji [Uruchomienia](/pl/docs/portal-runs).
 
 ## Ustawienia portalu na czacie
 

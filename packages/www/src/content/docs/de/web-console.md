@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: de
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -42,11 +42,11 @@ Viele Befehle, die die Config ändern, etwa `config set` oder `machine add`, lau
 
 ## Einen Befehl eintippen
 
-Das Textfeld des Assistenten nimmt auch Befehle an, auf seiner eigenen Seite und im Bereich neben jeder anderen Seite. Eine Zeile, die mit `rdc` beginnt, läuft direkt, und kein Modell wird befragt. Siehe [Befehle im Textfeld](/de/docs/ai-console#commands-in-the-text-box).
+Das Textfeld des Assistenten nimmt auch Befehle an, auf seiner eigenen Seite und im Bereich neben jeder anderen Seite. Eine Zeile, die mit `rdc` beginnt, läuft direkt, und kein Modell wird befragt. Die Eingabe von `/` öffnet ein Menü mit den Befehlen und den Rezepten. Siehe [Befehle im Textfeld](/de/docs/ai-console#commands-in-the-text-box).
 
 ## Rezepte
 
-Ein Rezept führt mit einer Frage nach der anderen durch eine Aufgabe, zum Beispiel einen ersten Server, eine Kopie einer App oder ein Backup mit Test. Rezepte stehen über der Liste aller Befehle, unter **Erste Schritte** und in einem leeren Chat.
+Ein Rezept führt mit einer Frage nach der anderen durch eine Aufgabe, zum Beispiel einen ersten Server, eine Kopie einer App oder ein Backup mit Test. Rezepte stehen über der Liste aller Befehle, unter **Erste Schritte**, in einem leeren Chat und im Menü hinter `/`.
 
 1. Wählen Sie ein Rezept. Eine Karte sagt, was es tut, welche Befehle es hier ausführt und was danach bleibt.
 2. Beantworten Sie jede Frage mit **Ja** oder **Jetzt nicht**. Gefragt wird nur nach dem, was auf diesem System fehlt, und jeder Befehl verlangt die Freigaben, die er immer braucht.
@@ -70,6 +70,7 @@ Der Befehlsdienst verbindet sich nur mit Maschinen mit festgehaltener Host-Ident
 
 ## Navigieren
 
+- **Befehle** im Menü enthält die Rezepte, eine Kachel für jede Art von Ressource und alle Befehle.
 - **Ressourcenseiten** listen Maschinen, Repositories und Jobs auf, mit Befehlen als Aktionen.
 - **[Aufträge](/de/docs/portal-runs)** bewahrt die Befehle der letzten 30 Tage auf, um ein Ergebnis nachzusehen und einen Befehl erneut auszuführen.
 

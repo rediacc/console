@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: ro
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Consola web
@@ -41,11 +41,11 @@ Multe comenzi care modifică configurația, cum ar fi `config set` sau `machine 
 
 ## Tastarea unei comenzi
 
-Caseta de text a asistentului acceptă și comenzi, atât pe pagina proprie, cât și în panoul de lângă orice altă pagină. O linie care începe cu `rdc` rulează direct și niciun model nu este întrebat. Vedeți [Comenzi în caseta de text](/ro/docs/ai-console#commands-in-the-text-box).
+Caseta de text a asistentului acceptă și comenzi, atât pe pagina proprie, cât și în panoul de lângă orice altă pagină. O linie care începe cu `rdc` rulează direct și niciun model nu este întrebat. Tastarea `/` deschide un meniu cu comenzile și rețetele. Vedeți [Comenzi în caseta de text](/ro/docs/ai-console#commands-in-the-text-box).
 
 ## Rețete
 
-O rețetă vă conduce printr-o sarcină, câte o întrebare pe rând, de exemplu un prim server, o copie a unei aplicații sau un backup cu un test. Rețetele se află deasupra listei tuturor comenzilor, la **Începeți** și într-un chat gol.
+O rețetă vă conduce printr-o sarcină, câte o întrebare pe rând, de exemplu un prim server, o copie a unei aplicații sau un backup cu un test. Rețetele se află deasupra listei tuturor comenzilor, la **Începeți**, într-un chat gol și în meniul din spatele `/`.
 
 1. Alegeți o rețetă. Un card spune ce face, ce comenzi rulează aici și ce rămâne după aceea.
 2. Răspundeți la fiecare întrebare cu **Da** sau **Nu acum**. Se întreabă doar despre ceea ce lipsește pe acest sistem, iar fiecare comandă cere aprobările de care are nevoie de fiecare dată.
@@ -69,6 +69,7 @@ Serviciul de comenzi se conectează numai la sisteme cu o identitate de gazdă �
 
 ## Navigare
 
+- **Comenzi** din meniu cuprinde rețetele, câte o dală pentru fiecare tip de resursă și toate comenzile.
 - **Paginile de resurse** listează sisteme, depozite și joburi, cu comenzile atașate ca acțiuni.
 - **[Execuții](/ro/docs/portal-runs)** păstrează comenzile din ultimele 30 de zile, pentru a verifica un rezultat și a rula din nou o comandă.
 

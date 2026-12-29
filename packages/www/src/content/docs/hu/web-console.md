@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: hu
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Webkonzol
@@ -41,11 +41,11 @@ Sok konfigurációt módosító parancs, például a `config set` vagy a `machin
 
 ## Parancs beírása
 
-Az asszisztens szövegmezője parancsokat is fogad, a saját oldalán és minden más oldal melletti panelen is. Az `rdc` szóval kezdődő sor közvetlenül lefut, és egyetlen modell sem kap kérdést. Lásd [Parancsok a szövegmezőben](/hu/docs/ai-console#commands-in-the-text-box).
+Az asszisztens szövegmezője parancsokat is fogad, a saját oldalán és minden más oldal melletti panelen is. Az `rdc` szóval kezdődő sor közvetlenül lefut, és egyetlen modell sem kap kérdést. A `/` beírása megnyit egy menüt a parancsokkal és a receptekkel. Lásd [Parancsok a szövegmezőben](/hu/docs/ai-console#commands-in-the-text-box).
 
 ## Receptek
 
-A recept egyszerre egy kérdéssel vezet végig egy feladaton, például egy első szerveren, egy alkalmazás másolatán vagy egy teszttel ellenőrzött mentésen. A receptek az összes parancs listája felett, az **Első lépések** alatt és az üres csevegésben találhatók.
+A recept egyszerre egy kérdéssel vezet végig egy feladaton, például egy első szerveren, egy alkalmazás másolatán vagy egy teszttel ellenőrzött mentésen. A receptek az összes parancs listája felett, az **Első lépések** alatt, az üres csevegésben és a `/` mögötti menüben találhatók.
 
 1. Válasszon receptet. Egy kártya megmondja, mit csinál, mely parancsokat futtatja itt, és mi marad utána.
 2. Minden kérdésre válaszoljon az **Igen** vagy a **Most nem** gombbal. Csak az kerül szóba, ami ezen a rendszeren hiányzik, és minden parancs azokat a jóváhagyásokat kéri, amelyekre mindig szüksége van.
@@ -69,6 +69,7 @@ A parancsszolgáltatás csak rögzített gazdagép-azonosságú gépekhez kapcso
 
 ## Navigálás
 
+- A menü **Parancsok** pontja tartalmazza a recepteket, erőforrásfajtánként egy csempét és az összes parancsot.
 - Az **erőforrásoldalak** a gépeket, adattárakat és feladatokat listázzák, a parancsok pedig műveletekként kapcsolódnak hozzájuk.
 - A **[Futások](/hu/docs/portal-runs)** az utóbbi 30 nap parancsait őrzi meg, egy eredmény áttekintéséhez és egy parancs újrafuttatásához.
 

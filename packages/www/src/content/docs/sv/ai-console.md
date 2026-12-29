@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sv
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Ett redigerat meddelande behåller den tidigare versionen, och versionspilarna v
 
 Chattens textruta tar emot både kommandon och ord. Ett kommando körs direkt, och ingen modell tillfrågas. Det fungerar även där ingen AI-leverantör är konfigurerad.
 
-1. Skriv `rdc` och ett blanksteg, eller skriv `/` för att välja ur listan med kommandon. Rutan blir en kommandorad med förslag.
+1. Skriv `rdc` och ett blanksteg. Rutan blir en kommandorad med förslag. Eller skriv `/` för en meny över vad chatten kan göra, till exempel kommandona, recepten, körningarna, en ny chatt och hjälp. Om man skriver vidare hittas också ett kommando som matchar.
 2. Tryck på Enter för att köra raden. Ett kommando som behöver ett godkännande frågar först, som överallt i konsolen. En rad där något saknas körs inte, och **Fyll i som formulär** öppnar dess formulär på plats.
 3. Klistra in flera rader som alla börjar med `rdc` för att få en enda lista. Den visar varje steg och vad som står i vägen innan det första körs, och det första som misslyckas stoppar resten.
 4. Tryck på uppåtpilen i den tomma rutan för att hämta tillbaka det senaste kommandot.
@@ -43,6 +43,8 @@ Ett känt kommando utan `rdc` erbjuds bara som kommando. Enter skickar det till 
 **Läser assistenten de här kommandona?** Med nästa meddelande, ja: kommandot och upp till 4 000 tecken av dess utdata skickas till AI-leverantören. Varje kommando anger detta, och ett tryck håller det borta från assistenten. **Håll mina kommandon dolda för assistenten** i chattens inställningsmeny gör detta för alla kommandon från en person. Ägare och administratörer kan göra det för alla medlemmar på sidan för AI-leverantörer.
 
 Kommandon som körs när ingen konversation är öppen finns under **Mina kommandon**. Assistenten läser dem aldrig.
+
+**Vad körs just nu?** Medan ett kommando körs, har misslyckats utan att någon sett det eller väntar på svar, visar ett litet märke bredvid skicka-knappen det. Ett tryck på märket, eller `/runs` i den tomma rutan, öppnar en kort lista ovanför rutan där varje körning kan öppnas. På andra sidor sitter märket bredvid assistentens knapp. Alla körningar från de senaste 30 dagarna finns under [Körningar](/sv/docs/portal-runs).
 
 ## Portalens inställningar i chatten
 

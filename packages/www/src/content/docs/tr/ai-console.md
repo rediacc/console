@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "0c50cf54dbe951fc"
+sourceHash: "e12403391693ffdb"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -33,7 +33,7 @@ Düzenlenen bir mesaj önceki sürümü saklar ve sürüm okları dallar arasın
 
 Sohbetin metin kutusu sözcüklerin yanı sıra komutları da kabul eder. Bir komut doğrudan çalışır ve hiçbir modele sorulmaz. Bu, hiçbir yapay zekâ sağlayıcısının ayarlanmadığı yerde de çalışır.
 
-1. `rdc` ve bir boşluk yazın ya da komut listesinden seçmek için `/` yazın. Kutu, önerili bir komut satırına dönüşür.
+1. `rdc` ve bir boşluk yazın. Kutu, önerili bir komut satırına dönüşür. Ya da sohbetin yapabildiklerinin menüsü için `/` yazın; örneğin komutlar, tarifler, işler, yeni sohbet ve yardım. Yazmaya devam edince eşleşen bir komut da bulunur.
 2. Satırı çalıştırmak için Enter'a basın. Onay gerektiren bir komut, konsolun her yerinde olduğu gibi önce sorar. Eksiği olan bir satır çalışmaz; **Form olarak doldur** komutun formunu yerinde açar.
 3. Tek bir liste elde etmek için her biri `rdc` ile başlayan birkaç satır yapıştırın. Liste, ilki çalışmadan önce her adımı ve önünde neyin engel olduğunu gösterir; başarısız olan ilk adım geri kalanları durdurur.
 4. Son komutu geri getirmek için boş kutuda yukarı ok tuşuna basın.
@@ -43,6 +43,8 @@ Sohbetin metin kutusu sözcüklerin yanı sıra komutları da kabul eder. Bir ko
 **Asistan bu komutları okur mu?** Sonraki mesajla birlikte evet: komut ve çıktısının en fazla 4.000 karakteri yapay zekâ sağlayıcısına gider. Her komut bunu belirtir ve tek bir basışla komut asistandan saklanır. Sohbetin ayarlar menüsündeki **Komutlarımı asistandan gizle**, bunu bir kişinin tüm komutları için yapar. Sahipler ve yöneticiler bunu Yapay Zekâ Sağlayıcıları sayfasında tüm üyeler için yapabilir.
 
 Hiçbir konuşma açık değilken çalışan komutlar **Komutlarım** altında durur. Asistan bunları hiçbir zaman okumaz.
+
+**Şu anda ne çalışıyor?** Bir komut çalışırken, başarısız olup henüz görülmemişken ya da yanıt beklerken, gönder düğmesinin yanındaki küçük bir işaret bunu belirtir. İşarete basmak ya da boş kutuya `/runs` yazmak, kutunun üstünde kısa bir liste açar; her iş bu listeden açılır. Diğer sayfalarda işaret asistanın düğmesinin yanında durur. Son 30 günün tüm işleri [İşler](/tr/docs/portal-runs) altındadır.
 
 ## Sohbette Portal Ayarları
 

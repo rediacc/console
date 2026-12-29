@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: nl
-sourceHash: "f3cf0c0ea4863a0f"
+sourceHash: "e6ce3d4fb23bbd02"
 ---
 
 # Webconsole
@@ -41,11 +41,11 @@ Veel opdrachten die de configuratie wijzigen, zoals `config set` of `machine add
 
 ## Een opdracht typen
 
-Ook het tekstvak van de assistent neemt opdrachten aan, op de eigen pagina en in het paneel naast elke andere pagina. Een regel die met `rdc` begint, wordt direct uitgevoerd, en er wordt geen model geraadpleegd. Zie [Opdrachten in het tekstvak](/nl/docs/ai-console#commands-in-the-text-box).
+Ook het tekstvak van de assistent neemt opdrachten aan, op de eigen pagina en in het paneel naast elke andere pagina. Een regel die met `rdc` begint, wordt direct uitgevoerd, en er wordt geen model geraadpleegd. Wie `/` typt, opent een menu met de opdrachten en de recepten. Zie [Opdrachten in het tekstvak](/nl/docs/ai-console#commands-in-the-text-box).
 
 ## Recepten
 
-Een recept leidt vraag voor vraag door een taak, bijvoorbeeld een eerste server, een kopie van een app of een back-up met een test. Recepten staan boven de lijst met alle opdrachten, bij **Aan de slag** en in een lege chat.
+Een recept leidt vraag voor vraag door een taak, bijvoorbeeld een eerste server, een kopie van een app of een back-up met een test. Recepten staan boven de lijst met alle opdrachten, bij **Aan de slag**, in een lege chat en in het menu achter `/`.
 
 1. Kies een recept. Een kaart vermeldt wat het doet, welke opdrachten het hier uitvoert en wat er daarna blijft staan.
 2. Beantwoord elke vraag met **Ja** of **Niet nu**. Alleen wat op dit systeem ontbreekt, wordt gevraagd, en elke opdracht vraagt om de goedkeuringen die ze altijd nodig heeft.
@@ -69,6 +69,7 @@ De opdrachtdienst maakt alleen verbinding met machines met een vastgelegde hosti
 
 ## Navigeren
 
+- **Opdrachten** in het menu bevat de recepten, een tegel voor elk soort resource en alle opdrachten.
 - **Resourcepagina's** tonen machines, repository's en taken, met de opdrachten als acties erbij.
 - **[Uitvoeringen](/nl/docs/portal-runs)** bewaart de opdrachten van de laatste 30 dagen, om een resultaat na te kijken en een opdracht opnieuw uit te voeren.
 
