@@ -100,6 +100,7 @@ const CONFIG = {
   schemaVersion: 3,
   id: 'c',
   version: 1,
+  credentials: { ssh: { privateKey: 'KEY' } },
   resources: {
     machines: { x: { ip: '10.9.9.9', user: 'u', port: 22 } },
     repositories: {
