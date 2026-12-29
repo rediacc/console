@@ -29,7 +29,9 @@ describe('the fixed rdc prefix', () => {
   it('lists every root group on the empty text', () => {
     const roots = childrenOf(CLI_CONTRACT, []).map((c) => c.word);
     expect(roots.length).toBeGreaterThan(5);
-    expect(prefixed('').map((s) => s.label)).toEqual(roots);
+    const labels = prefixed('').map((s) => s.label);
+    expect(labels).toHaveLength(roots.length);
+    expect(new Set(labels)).toEqual(new Set(roots));
   });
 
   it('lists repo, never rdc, for the text r', () => {

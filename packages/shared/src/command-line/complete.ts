@@ -14,6 +14,7 @@
 import type {
   CommandSeverity,
   ContractCommand,
+  ContractGroup,
   ContractOption,
   ContractPositional,
   ResourceKind,
@@ -214,11 +215,37 @@ function pathKind(child: PathChild, root: boolean): SuggestionKind {
   return root && !child.command ? 'domain' : 'command';
 }
 
+/** What most lines begin with; in the open list these groups stand before the others, which keep the order of the alphabet. */
+const FIRST_GROUPS = ['repo', 'machine', 'backup', 'blueprint', 'job'] as const;
+
+function placeOf(word: string, index: number): number {
+  const place = FIRST_GROUPS.findIndex((name) => name === word);
+  return place === -1 ? FIRST_GROUPS.length + index : place;
+}
+
+/** What a next word is for: the summary of its command, or the sentence of its group. */
+function aboutChild({ word, command }: PathChild, groups: readonly ContractGroup[]) {
+  if (command) {
+    const { summary, summaryKey, severity, proxyBlockedReason } = command;
+    return {
+      ...{ summary, summaryKey, severity },
+      ...(proxyBlockedReason && { blockedReason: proxyBlockedReason }),
+    };
+  }
+  const group = groups.find(({ name }) => name === word);
+  return (
+    group && { summary: group.groupDescriptionShort, summaryKey: group.groupDescriptionShortKey }
+  );
+}
+
 function pathRows(state: LineState, words: readonly string[], target: Target): Slot[] {
   const root = words.length === 0;
-  return childrenOf(state.env.contract, words).map((child, index) => {
-    const cmd = child.command;
-    const suggestion: Suggestion = {
+  const { contract } = state.env;
+  return childrenOf(contract, words).map((child, at) => ({
+    section: SECTION.path,
+    index: root ? placeOf(child.word, at) : at,
+    match: child.word,
+    suggestion: {
       kind: pathKind(child, root),
       label: child.word,
       insert: `${child.word} `,
@@ -226,15 +253,9 @@ function pathRows(state: LineState, words: readonly string[], target: Target): S
       end: target.end,
       path: [...words, child.word],
       count: child.count,
-    };
-    if (cmd) {
-      suggestion.summary = cmd.summary;
-      suggestion.summaryKey = cmd.summaryKey;
-      suggestion.severity = cmd.severity;
-      if (cmd.proxyBlockedReason) suggestion.blockedReason = cmd.proxyBlockedReason;
-    }
-    return { section: SECTION.path, index, match: child.word, suggestion };
-  });
+      ...aboutChild(child, root ? contract.groups : []),
+    },
+  }));
 }
 
 /** The inert row naming a positional: a concrete example of its value, else `<name>`. */

@@ -45,17 +45,25 @@ describe('complete: command path', () => {
     expect(labels('xyz')).toEqual([]);
   });
 
-  it('offers domains after rdc, in contract order', () => {
+  it('offers domains after rdc, what most lines begin with first and then by the alphabet', () => {
     const rows = at('rdc ');
-    // The first row is whatever the contract lists first, so a rename never breaks this; it is a
-    // domain only when that first entry has a subcommand under it, else a top-level command.
-    const entry = CLI_CONTRACT.commands[0] as { path: string[] };
-    const first = entry.path[0];
-    const isDomain = entry.path.length > 1;
-    expect(rows.find((r) => r.label === first)?.kind).toBe(isDomain ? 'domain' : 'command');
-    expect(rows[0].label).toBe(first);
+    const names = rows.map((r) => r.label);
+    const first = names.slice(0, 5);
+    expect(first).toEqual(['repo', 'machine', 'backup', 'blueprint', 'job']);
+    const others = [...new Set(CLI_CONTRACT.commands.map(({ path }) => path[0]))];
+    expect(names.slice(5)).toEqual(others.filter((name) => !first.includes(name)));
     expect(rows.find((r) => r.label === 'repo')?.kind).toBe('domain');
     expect(rows.find((r) => r.label === 'doctor')?.kind).toBe('command');
+  });
+
+  it('says of each group in a sentence what it is for', () => {
+    const rows = at('rdc ');
+    expect(rows.filter((r) => !r.summary).map((r) => r.label)).toEqual([]);
+    const repo = CLI_CONTRACT.groups.find(({ name }) => name === 'repo');
+    expect(rows[0]).toMatchObject({
+      summary: repo?.groupDescriptionShort,
+      summaryKey: repo?.groupDescriptionShortKey,
+    });
   });
 
   it('`rdc re` suggests repo first, a prefix match ahead of a subsequence match', () => {
