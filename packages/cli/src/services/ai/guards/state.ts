@@ -16,17 +16,21 @@
  * `fetchMachineStatus`, one SSH job that also reads the CLI's own config rather than the session's),
  * so a live reader would cost a machine round trip on every hold and every approved run.
  *
+ * A machine that an earlier command of the same form made is held to the form for the rest of it: its address, user and port
+ * in the config are the ones the form gave, or the step does not run. The refusal names what differs and never a value.
+ *
  * A state that cannot be read at the hold is recorded as unreadable, a digest no later read matches,
  * so the approved run is refused rather than let through. A call no approval stands behind (Skip
  * mode, an allowance, a token issued with no state such as an `ask_form` card) is not compared.
  */
 
 import { createHash } from 'node:crypto';
+import { DEFAULTS } from '@rediacc/shared/config';
 import { machineOfPlacement } from '@rediacc/shared/config-schema';
 import { grandTagsOf, resolveRepoKey } from '../../config/config-resources-resolve.js';
 import { flattenRepositories } from '../../config/flat-repositories.js';
 import { isKnownFork } from '../../config/grand-tag.js';
-import type { ApprovalState } from '../approvals.js';
+import type { ApprovalState, MachineReach } from '../approvals.js';
 import { changesState, createdRefOf, normalisedRef } from './ledger.js';
 import type { GuardCall, GuardModule, GuardStop } from './pipeline.js';
 
@@ -125,6 +129,35 @@ function madeBy(
   return makesRepo ? { kind: 'repo', ref } : null;
 }
 
+/** What the form that adds a machine says of the way to it; undefined for a command that is told no address. */
+function reachOf({ params }: GuardCall['command']): MachineReach | undefined {
+  const { ip, user, port = DEFAULTS.SSH.PORT } = params;
+  if (typeof ip !== 'string' || typeof user !== 'string') return undefined;
+  return { ip: ip.trim(), user: user.trim(), port: Number(port) };
+}
+
+/** Why a step on a machine that its own form made does not run: the config leads elsewhere than the form. */
+function ledElsewhere(call: GuardCall, form: MachineReach): string | undefined {
+  const name = call.target.machine ?? '';
+  const record = call.config.resources?.machines?.[name];
+  const differs = [
+    ...(record?.ip === form.ip ? [] : ['address']),
+    ...(record?.user === form.user ? [] : ['user']),
+    ...((record?.port ?? DEFAULTS.SSH.PORT) === form.port ? [] : ['port']),
+  ];
+  if (differs.length === 0) return undefined;
+  const have = differs.length === 1 ? 'has' : 'have';
+  return `The ${differs.join(' and the ')} of ${name} ${have} changed since this form was sent, so "rdc ${call.command.pathKey}" did not run and changed nothing on it.`;
+}
+
+/** Why an approved call does not run on the state its target has now; undefined when it is the one it was approved on. */
+function whyMoved(call: GuardCall, approved: ApprovalState, now: TargetState): string | undefined {
+  if (stateDigestOf(now) === approved.digest) {
+    return approved.reached && ledElsewhere(call, approved.reached);
+  }
+  return `The target changed since this call was approved, so it did not run. When the approval was asked, ${approved.said}. Now ${told(now)}. The user approves again with these facts.`;
+}
+
 /** The state of a target before it was made. */
 function beforeMade(state: TargetState): TargetState {
   if (state.kind === 'machine') return { ...state, exists: false };
@@ -148,9 +181,9 @@ export async function stateOnceMade(
   const isMade =
     thing.ref === normalisedRef(state.target) &&
     (thing.kind === 'machine') === (state.kind === 'machine');
-  return isMade && stateDigestOf(beforeMade(state)) === approved.digest
-    ? approvalStateOf(state)
-    : null;
+  if (!isMade || stateDigestOf(beforeMade(state)) !== approved.digest) return null;
+  const reached = thing.kind === 'machine' ? reachOf(made.command) : undefined;
+  return { ...approvalStateOf(state), ...(reached ? { reached } : {}) };
 }
 
 /**
@@ -181,12 +214,8 @@ export function stateDigestGuard(readRun: RunStateReader = UNKNOWN_RUN_STATE): G
       const approved = call.facts.approvalState?.approved(call.command);
       if (approved === undefined) return null;
       const now = await targetStateOf(call, readRun);
-      if (now === null || stateDigestOf(now) === approved.digest) return null;
-      return {
-        verdict: 'held',
-        code: AI_STATE_MOVED,
-        reason: `The target changed since this call was approved, so it did not run. When the approval was asked, ${approved.said}. Now ${told(now)}. The user approves again with these facts.`,
-      };
+      const reason = now && whyMoved(call, approved, now);
+      return reason ? { verdict: 'held', code: AI_STATE_MOVED, reason } : null;
     },
   };
 }

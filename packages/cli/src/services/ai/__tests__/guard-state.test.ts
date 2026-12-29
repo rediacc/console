@@ -396,6 +396,17 @@ describe('what an earlier command of the same form made', () => {
     expect(now).toEqual(await stateIn(withMachine('web1'), WEB1));
   });
 
+  it('carries how the form reaches the machine, whatever the config says by then', async () => {
+    const approved = await stateIn(configOf('m1'), WEB1);
+    const reached = { ip: '10.1.1.9', user: 'root', port: 22 };
+    const values = { ip: ' 10.1.1.9 ', user: 'root' };
+    const made = (params: object) => command('machine add', { name: 'web1' }, params);
+    const call = later(withMachine('web1'), WEB1);
+    expect((await stateOnceMade(made(values), call, approved))?.reached).toEqual(reached);
+    const other = await stateOnceMade(made({ ...values, port: '2222' }), call, approved);
+    expect(other?.reached).toEqual({ ...reached, port: 2222 });
+  });
+
   it.each([
     ['another machine than the one it made', command('machine add', { name: 'web2' })],
     ['a machine that a command makes nothing of', command('machine scan-keys', { name: 'web1' })],

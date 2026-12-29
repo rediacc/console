@@ -122,6 +122,60 @@ describe('a form that makes a machine and works on it', () => {
     expect(paths).toEqual(['machine add']);
   });
 
+  const MOVES = { ip: '10.7.7.7', user: 'other', port: 2200 };
+  it.each([
+    ['address', { ip: MOVES.ip }, 'The address of web1 has'],
+    ['user', { user: MOVES.user }, 'The user of web1 has'],
+    ['port', { port: MOVES.port }, 'The port of web1 has'],
+    [
+      'address and port',
+      { ip: MOVES.ip, port: MOVES.port },
+      'The address and the port of web1 have',
+    ],
+  ])(
+    'stops when the %s of the machine is not the one of the form any more',
+    async (_what, move, says) => {
+      ran.step.mockImplementation(async (path, args) => {
+        if (path === 'machine add') await adds(args);
+        if (path === 'machine scan-keys')
+          await change(args, ({ web1, ...rest }) => ({ ...rest, web1: { ...web1, ...move } }));
+        return true;
+      });
+      const { paths, text } = await sent();
+      expect(paths).toEqual(['machine add', 'machine scan-keys']);
+      expect(text).toContain(`${says} changed since this form was sent`);
+      expect(text).toContain('rdc machine setup\\" did not run');
+      // Who may start the form need not know where the machine is reached now, so only what differs is named.
+      for (const value of [MOVES.ip, MOVES.user, String(MOVES.port)])
+        expect(text).not.toContain(value);
+    }
+  );
+
+  it('stops when the machine was not made as the form says', async () => {
+    ran.step.mockImplementation(async (path, args) => {
+      if (path === 'machine add') await adds(args);
+      return true;
+    });
+    const [add, ...rest] = CHAIN;
+    const elsewhere = { ...add, values: { ...add.values, port: '2222' } };
+    const { paths, text } = await sent([elsewhere, ...rest]);
+    expect(paths).toEqual(['machine add']);
+    expect(text).toContain('The port of web1 has changed');
+  });
+
+  it('control: a form that makes no machine holds none to its values', async () => {
+    ran.step.mockImplementation(async (path, args) => {
+      if (path === 'machine scan-keys')
+        await change(args, (all) => ({ ...all, prod: { ...all.prod, ip: MOVES.ip } }));
+      return true;
+    });
+    const { paths } = await sent([
+      { pathKey: 'machine scan-keys', values: { name: 'prod' } },
+      { pathKey: 'machine setup', values: { name: 'prod' } },
+    ]);
+    expect(paths).toEqual(['machine scan-keys', 'machine setup']);
+  });
+
   it('stops at a machine that the form did not make', async () => {
     ran.step.mockImplementation(async (path, args) => {
       if (path === 'machine add') {

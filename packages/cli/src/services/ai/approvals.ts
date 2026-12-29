@@ -74,12 +74,21 @@ export function argvHashOf(command: AiApprovalCommand): string {
     .digest('hex');
 }
 
+/** Where a machine is reached, as `machine add` was told. */
+export interface MachineReach {
+  readonly ip: string;
+  readonly user: string;
+  readonly port: number;
+}
+
 /** The state of a held call's target an approval token records (guards/state.ts `stateDigestOf`). */
 export interface ApprovalState {
   /** The digest of the target's state: exists, GUID, original or fork, machine, running or stopped. */
   readonly digest: string;
   /** The same state as the sentence the refusal of a moved target reads. */
   readonly said: string;
+  /** How the form that made the machine says it is reached, which its later steps are held to (guards/state.ts). */
+  readonly reached?: MachineReach;
 }
 
 /** Drop the entries of `map` whose expiry has passed. */
