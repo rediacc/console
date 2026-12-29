@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hu
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ A webportálon három AI-oldal található: az asszisztenscsevegés, a csevegés
 
 A **/account/console/ai** címen lévő csevegés egy olyan modellel folytatott beszélgetés, amely a [webkonzollal](/hu/docs/web-console) azonos parancsokkal tudja olvasni és kezelni a szervezet infrastruktúráját. Válaszol például arra, mely adattárak futnak, mikor futottak le utoljára az egyes mentések, vagy van-e valami, ami nem működik rendben, és a válasz alapján cselekszik is.
 
-1. Nyissa meg a csevegést, és írjon be egy kérdést vagy utasítást. A Leállítás megszakítja a még folyamatban lévő választ.
+1. Nyissa meg a csevegést, és írjon be egy kérdést vagy utasítást. A Leállítás megszakítja a még folyamatban lévő választ. A [parancsok](#commands-in-the-text-box) ugyanebbe a mezőbe kerülnek.
 2. Ha nem szeretné külön megnevezni az erőforrást, nyissa meg a csevegést egy gép vagy adattár oldaláról, amely az adott elemet kontextusként csatolja.
 3. Ha szeretné, válasszon modellt és ráfordítási szintet. Mindkettő alapértéke a szolgáltatói profilból jön, és a következő üzenetre érvényes.
 4. Ellenőrizzen minden parancsot, amelyet a csevegés jóváhagyásra visszatart. A csevegés a teljes parancsot mutatja, és egy jóváhagyás egyszer futtatja le azt a parancsot. Egyes jóváhagyásokhoz passkey-érintés kell. A Veszélyes engedélyezés nem terjed ki az AI által javasolt parancsokra ([Jóváhagyások](/hu/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ A **/account/console/ai** címen lévő csevegés egy olyan modellel folytatott 
 Az AI tévedhet. Egyes lépések előtt kérdez, más lépések pedig kérdés nélkül is futhatnak: naplókat és fájlokat olvas, mentési pillanatképeket készít, forkokat hoz létre, és visszavonható módosításokat végez egy forkban. A forkban engedélyezett shellparancs ott fájlokat törölhet. Indulás előtt legyen kipróbált biztonsági mentése.
 
 A szerkesztett üzenet korábbi változata megmarad, és a verziónyilakkal válthat az ágak között. A beszélgetések a legutóbbi használat szerint vannak felsorolva, és rögzíthetők, újranyithatók és törölhetők. Egy tárolt beszélgetés megnyitásához a konfigurációnak feloldva kell lennie. A válasz mellett a tokenszámlálók a bemeneti és kimeneti tokeneket mutatják, és ha a Rediacc AI a szolgáltató, egy kreditjelző mutatja az egyenleget.
+
+## Parancsok a szövegmezőben
+
+A csevegés szövegmezője a szavak mellett parancsokat is fogad. A parancs közvetlenül lefut, és egyetlen modell sem kap kérdést. Ez ott is működik, ahol nincs beállítva AI-szolgáltató.
+
+1. Írja be az `rdc` szót és egy szóközt, vagy a `/` jelet, hogy a parancsok listájából választhasson. A mező javaslatokat adó parancssorrá alakul.
+2. A sor futtatásához nyomja meg az Entert. A jóváhagyást igénylő parancs előbb rákérdez, ahogy a konzolban mindenhol. Az a sor, amelyből hiányzik valami, nem fut le, a **Kitöltés űrlapként** pedig helyben megnyitja az űrlapját.
+3. Illesszen be több, egyenként `rdc` szóval kezdődő sort, és egy listát kap. Ez az első futtatása előtt megmutat minden lépést és azt, mi áll az útjában, az első sikertelen pedig leállítja a többit.
+4. Az utolsó parancs visszahozásához nyomja meg a felfelé nyilat az üres mezőben.
+
+Az `rdc` nélkül beírt ismert parancsot a rendszer csak felajánlja parancsként. Az Enter szavakként küldi el az asszisztensnek. Az **Inkább kérdés az asszisztensnek** ugyanezt teszi egy `rdc` szóval kezdődő sorral.
+
+**Olvassa az asszisztens ezeket a parancsokat?** A következő üzenettel igen: a parancs és a kimenetének legfeljebb 4000 karaktere az AI-szolgáltatóhoz kerül. Ezt minden parancs jelzi, és egyetlen kattintás elrejti az asszisztens elől. A csevegés beállítási menüjében a **Parancsaim elrejtése az asszisztens elől** ezt egy személy összes parancsára megteszi. A tulajdonosok és a rendszergazdák az AI-szolgáltatók oldalán minden tagra beállíthatják.
+
+Azok a parancsok, amelyek nyitott beszélgetés nélkül futnak, a **Parancsaim** alatt találhatók. Az asszisztens ezeket soha nem olvassa.
 
 ## Portálbeállítások a csevegésben
 

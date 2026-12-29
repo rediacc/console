@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: sv
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 ---
 
 # Webbkonsolen
@@ -30,18 +30,34 @@ En upplåsning gäller alla öppna flikar, och konfigurationen förblir upplåst
 
 1. Hitta kommandot i katalogen eller med kommandopaletten (Cmd-K eller Ctrl-K).
 2. Fyll i formuläret. Väljarna listar maskiner, repositoryn, datalager, lagringar, kluster, molnleverantörer och strategier för säkerhetskopiering, och ett värde som skrivs för hand godtas också.
-3. Klicka på **Kör**. Kommandot och nycklarna till de konfigurationsdelar som tjänsten öppnar för det skickas krypterade till kommandotjänsten, och utdata strömmas tillbaka. Se [vad den hostade kommandotjänsten öppnar, och hur länge](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Klicka på **Kör**. Om kommandot frågar först står frågan på sidan under formuläret ([Godkännanden](#approvals)). Kommandot och nycklarna till de konfigurationsdelar som tjänsten öppnar för det skickas krypterade till kommandotjänsten, och utdata strömmas tillbaka. Se [vad den hostade kommandotjänsten öppnar, och hur länge](/sv/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Kopiera den motsvarande CLI-raden som visas i formuläret till en terminal eller ett skript.
+
+En körning visas som ett kort, med stegen och resultatet under **Körning** och den utskrivna texten under **Utdata**. Ett långt kommando fortsätter i bakgrunden, och du kan lämna sidan. Om konfigurationen låses under tiden ber kortet om upplåsning och fortsätter sedan.
 
 Väljarna filtrerar beroende av varandra: väljer du en maskin begränsas repositoryväljaren till den, och en byggare för referenser sätter ihop `name:tag@machine`. Vissa väljare hämtar sina värden genom att köra ett kommando direkt, till exempel containrar på en maskin.
 
 Många kommandon som ändrar konfigurationen, till exempel `config set` eller `machine add`, körs också på kommandotjänsten. Tjänsten lämnar tillbaka ändringen, och webbläsaren kontrollerar och sparar den. Kommandon som inte kan köras där, till exempel `config edit`, går till konsolens konfigurationsredigerare, där ändringen krypteras och skickas. Se [Proxy och exekverare](/sv/docs/proxy-and-executor) för vilka kommandon som körs på distans.
 
+## Skriv ett kommando
+
+Assistentens textruta tar också emot kommandon, både på den egna sidan och i panelen bredvid alla andra sidor. En rad som börjar med `rdc` körs direkt, och ingen modell tillfrågas. Se [Kommandon i textrutan](/sv/docs/ai-console#commands-in-the-text-box).
+
+## Recept
+
+Ett recept leder genom en uppgift, en fråga i taget, till exempel en första server, en kopia av en app eller en säkerhetskopia med ett test. Recepten finns ovanför listan över alla kommandon, under **Kom igång** och i en tom chatt.
+
+1. Välj ett recept. Ett kort talar om vad det gör, vilka kommandon det kör här och vad som finns kvar efteråt.
+2. Svara på varje fråga med **Ja** eller **Inte nu**. Bara det som saknas i det här systemet efterfrågas, och varje kommando ber om de godkännanden som det alltid behöver.
+3. I slutet erbjuder receptet att ta bort det som det skapade, eller att behålla det.
+
+Ett recept fortsätter när en annan sida öppnas. **Inte nu** avslutar det och namnger vad som har skapats hittills.
+
 ## Godkännanden
 
 Ett farligt kommando ändrar eller raderar data på en maskin eller i ett repository och kräver godkännande.
 
-- **Säkert läge (standard).** Konsolen visar hela kommandot och ber om ett tryck med godkännandenyckeln, giltigt för det kommandot en gång.
+- **Säkert läge (standard).** Konsolen visar hela kommandot och ber om ett tryck med godkännandenyckeln, giltigt för det kommandot en gång. Ett kommando som förstör något ber också om namnet på målet, skrivet för hand.
 - **Tillåt farliga åtgärder.** När organisationen har aktiverat det kan en medlem slå på det i 15 minuter till 8 timmar. En banner visar sluttiden, och det upphör tidigare om konfigurationen låses.
 - **Omfattas inte.** Grand-repositoryn och borttagningar av hela repositoryn frågar även när Tillåt farliga åtgärder är på, och Tillåt farliga åtgärder omfattar inte kommandon som en AI föreslår. AI:n frågar medlemmen före vissa steg, och andra steg kan köras utan fråga.
 
@@ -54,7 +70,7 @@ Kommandotjänsten ansluter bara till maskiner med en registrerad värdidentitet.
 ## Navigera
 
 - **Resurssidor** listar maskiner, repositoryn och jobb, med kommandon som åtgärder.
-- **Körhistoriken** sparar tidigare körningar per session, så att du kan granska utdata och köra igen med samma parametrar.
+- **[Körningar](/sv/docs/portal-runs)** sparar kommandona från de senaste 30 dagarna, så att du kan granska ett resultat och köra ett kommando igen.
 
 ## Relaterat
 

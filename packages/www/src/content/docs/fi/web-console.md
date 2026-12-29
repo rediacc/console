@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: fi
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 ---
 
 # Verkkokonsoli
@@ -30,18 +30,34 @@ Yksi avaus riittää kaikille avoimille välilehdille, ja sivun uudelleenlatauks
 
 1. Etsi komento luettelosta tai komentopaletista (Cmd-K tai Ctrl-K).
 2. Täytä lomake. Valitsimet listaavat koneet, säilöt, tietovarastot, tallennuskohteet, klusterit, pilvipalveluntarjoajat ja varmuuskopiointistrategiat, ja myös käsin kirjoitettu arvo hyväksytään.
-3. Napsauta **Aja**. Komento ja avaimet niihin konfiguraation osiin, jotka palvelu avaa sitä varten, siirtyvät komentopalveluun salattuina, ja tuloste virtaa takaisin. Katso, [mitä Rediaccin ylläpitämä komentopalvelu avaa ja kuinka pitkäksi aikaa](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Napsauta **Aja**. Jos komento kysyy ensin, kysymys näkyy sivulla lomakkeen alla ([Hyväksynnät](#approvals)). Komento ja avaimet niihin konfiguraation osiin, jotka palvelu avaa sitä varten, siirtyvät komentopalveluun salattuina, ja tuloste virtaa takaisin. Katso, [mitä Rediaccin ylläpitämä komentopalvelu avaa ja kuinka pitkäksi aikaa](/fi/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Kopioi lomakkeella näkyvä vastaava CLI-komentorivi päätteeseen tai skriptiin.
+
+Ajo näytetään korttina, jossa vaiheet ja tulos ovat välilehdellä **Ajo** ja tulostettu teksti välilehdellä **Tuloste**. Pitkä komento jatkuu taustalla, ja sivulta voi poistua. Jos konfiguraatio lukittuu sillä välin, kortti pyytää avaamaan lukituksen ja jatkaa sitten.
 
 Valitsimet vaikuttavat toisiinsa: koneen valitseminen rajaa säilövalitsimen siihen, ja viittausrakentaja muodostaa muodon `name:tag@machine`. Osa valitsimista suorittaa komennon reaaliajassa, esimerkiksi koneen konttien hakemiseksi.
 
 Monet konfiguraatiota muuttavat komennot, kuten `config set` tai `machine add`, ajetaan myös komentopalvelussa. Palvelu palauttaa muutoksen, ja selain tarkistaa ja tallentaa sen. Komennot, joita siellä ei voi ajaa, kuten `config edit`, ohjataan konsolin konfiguraatioeditoriin, jossa muutos salataan ja lähetetään. Se, mitkä komennot ajetaan etänä, kerrotaan sivulla [Välityspalvelin ja suorittaja](/fi/docs/proxy-and-executor).
 
+## Komennon kirjoittaminen
+
+Avustajan tekstikenttä ottaa vastaan myös komentoja sekä omalla sivullaan että paneelissa jokaisen muun sivun vieressä. Rivi, joka alkaa sanalla `rdc`, ajetaan suoraan, eikä yhdeltäkään mallilta kysytä. Katso [Komennot tekstikentässä](/fi/docs/ai-console#commands-in-the-text-box).
+
+## Reseptit
+
+Resepti vie tehtävän läpi yksi kysymys kerrallaan, esimerkiksi ensimmäinen palvelin, sovelluksen kopio tai varmuuskopio testeineen. Reseptit ovat kaikkien komentojen luettelon yläpuolella, kohdassa **Aloita** ja tyhjässä keskustelussa.
+
+1. Valitse resepti. Kortti kertoo, mitä se tekee, mitkä komennot se ajaa täällä ja mitä jää jäljelle.
+2. Vastaa jokaiseen kysymykseen **Kyllä** tai **Ei nyt**. Vain tästä järjestelmästä puuttuva kysytään, ja jokainen komento pyytää ne hyväksynnät, jotka se aina tarvitsee.
+3. Lopuksi resepti tarjoaa tekemiensä asioiden poistamista tai säilyttämistä.
+
+Resepti jatkuu, kun toinen sivu avataan. **Ei nyt** päättää sen ja nimeää, mitä siihen mennessä on tehty.
+
 ## Hyväksynnät
 
 Vaarallinen komento muuttaa tai poistaa tietoja koneella tai säilössä ja vaatii hyväksynnän.
 
-- **Turvallinen tila (oletus).** Konsoli näyttää koko komennon ja pyytää yhden hyväksyntäavaimen kosketuksen, joka kelpaa vain kyseiseen komentoon kerran.
+- **Turvallinen tila (oletus).** Konsoli näyttää koko komennon ja pyytää yhden hyväksyntäavaimen kosketuksen, joka kelpaa vain kyseiseen komentoon kerran. Jotakin tuhoava komento pyytää lisäksi kohteensa nimen käsin kirjoitettuna.
 - **Dangerously allow.** Kun organisaatio sallii sen, jäsen voi ottaa sen käyttöön vähintään 15 minuutiksi ja enintään 8 tunniksi. Ilmoituspalkki näyttää päättymisajan, ja tila päättyy aiemmin, jos konfiguraatio lukittuu.
 - **Ei kuulu tilan piiriin.** Alkuperäisiin säilöihin kohdistuvat toimet ja kokonaisen säilön poistot kysytään myös silloin, kun Dangerously allow on päällä, eikä Dangerously allow kata tekoälyn ehdottamia komentoja. Tekoäly kysyy jäseneltä ennen joitakin vaiheita, ja muut vaiheet voidaan suorittaa kysymättä.
 
@@ -54,7 +70,7 @@ Komentopalvelu muodostaa yhteyden vain koneisiin, joille on kirjattu isäntäide
 ## Liikkuminen
 
 - **Resurssisivut** listaavat koneet, säilöt ja työt, ja komennot on liitetty niihin toimintoina.
-- **Ajohistoria** säilyttää menneet ajot istuntokohtaisesti, jotta voit tarkastella tulostetta ja ajaa uudelleen samoilla parametreilla.
+- **[Ajot](/fi/docs/portal-runs)** säilyttää viimeisten 30 päivän komennot, jotta tulosta voi tarkastella ja komennon voi ajaa uudelleen.
 
 ## Aiheeseen liittyvää
 

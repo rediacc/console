@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: et
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -31,18 +31,34 @@ Konsool loeb masinaid, hoidlaid ja muid ressursse krüptitud [konfiguratsioonisa
 
 1. Leia käsk kataloogist või käsupaletiga (Cmd-K või Ctrl-K).
 2. Täida vorm. Valijad loetlevad masinaid, hoidlaid, andmehoidlaid, salvestusi, klastreid, pilveteenuse pakkujaid ja varundusstrateegiaid ning käsitsi trükitud väärtus aktsepteeritakse samuti.
-3. Klõpsa **Käivita**. Käsk ja nende konfiguratsiooni osade võtmed, mille teenus selle jaoks avab, liiguvad krüptituna käsuteenusele ja väljund voogedastatakse tagasi. Vaata, [mida majutatud käsuteenus avab ja kui kauaks](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Klõpsa **Käivita**. Kui käsk enne küsib, on küsimus lehel vormi all ([Kinnitused](#approvals)). Käsk ja nende konfiguratsiooni osade võtmed, mille teenus selle jaoks avab, liiguvad krüptituna käsuteenusele ja väljund voogedastatakse tagasi. Vaata, [mida majutatud käsuteenus avab ja kui kauaks](/et/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Kopeeri vormil näidatud samaväärne CLI käsurida terminali või skripti.
+
+Käivitust näidatakse kaardina, mille sammud ja tulemus on vahekaardil **Käivitus** ning prinditud tekst vahekaardil **Väljund**. Pikk käsk jätkab taustal ja lehelt võib lahkuda. Kui konfiguratsioon vahepeal lukustub, küsib kaart avamist ja jätkab siis.
 
 Valijad filtreerivad sõltuvalt: masina valimine kitsendab hoidlavalijat selle masinaga ja viiteehitaja koostab `name:tag@machine`. Mõned valijad käivitavad käsu otse, näiteks masinas olevad konteinerid.
 
 Paljud käsud, mis muudavad konfiguratsiooni, näiteks `config set` või `machine add`, töötavad samuti käsuteenusel. Teenus tagastab muudatuse ning brauser kontrollib ja salvestab selle. Käsud, mis seal töötada ei saa, näiteks `config edit`, lähevad konsooli konfiguratsiooniredaktorisse, kus muudatus krüptitakse ja saadetakse. Millised käsud kaugelt töötavad, vaata [Proxy ja käitaja](/et/docs/proxy-and-executor).
 
+## Käsu trükkimine
+
+Assistendi tekstikast võtab vastu ka käske, nii oma lehel kui ka paneelil iga muu lehe kõrval. Rida, mis algab sõnaga `rdc`, käivitub otse ja ühelt mudelilt ei küsita. Vaata [Käsud tekstikastis](/et/docs/ai-console#commands-in-the-text-box).
+
+## Retseptid
+
+Retsept viib ülesandest läbi ühe küsimuse kaupa, näiteks esimene server, rakenduse koopia või varukoopia koos testiga. Retseptid on kõigi käskude loendi kohal, jaotises **Alustamine** ja tühjas vestluses.
+
+1. Vali retsept. Kaart ütleb, mida see teeb, milliseid käske see siin käivitab ja mis pärast alles jääb.
+2. Vasta igale küsimusele **Jah** või **Mitte praegu**. Küsitakse ainult seda, mis sellel süsteemil puudub, ja iga käsk küsib kinnitusi, mida ta alati vajab.
+3. Lõpus pakub retsept loodu kustutamist või selle alles jätmist.
+
+Retsept jätkub, kui avatakse teine leht. **Mitte praegu** lõpetab selle ja nimetab, mis seni on loodud.
+
 ## Kinnitused
 
 Ohtlik käsk muudab või kustutab andmeid masinas või hoidlas ja vajab kinnitust.
 
-- **Ohutu režiim (vaikimisi).** Konsool näitab täielikku käsku ja küsib ühte kinnitusvõtme puudutust, mis kehtib selle käsu jaoks üks kord.
+- **Ohutu režiim (vaikimisi).** Konsool näitab täielikku käsku ja küsib ühte kinnitusvõtme puudutust, mis kehtib selle käsu jaoks üks kord. Käsk, mis midagi hävitab, küsib ka oma sihtmärgi nime, käsitsi trükituna.
 - **Ohtlik lubamine.** Kui organisatsioon selle lubab, lülitab liige selle sisse 15 minutiks kuni 8 tunniks. Bänner näitab lõppaega ja see lõpeb varem, kui konfiguratsioon lukustub.
 - **Ei ole hõlmatud.** Grand-hoidlad ja terve hoidla kustutamised küsivad ka siis, kui Ohtlik lubamine on sisse lülitatud, ning Ohtlik lubamine ei hõlma käske, mida AI pakub. Tehisintellekt küsib sinult enne mõnda sammu, teised sammud võivad käivituda ilma küsimata.
 
@@ -55,7 +71,7 @@ Käsuteenus ühendub ainult masinatega, millel on salvestatud hostiidentiteet. U
 ## Navigeerimine
 
 - **Ressursilehed** loetlevad masinaid, hoidlaid ja töid, käsud on lisatud toimingutena.
-- **Käivituste ajalugu** säilitab varasemad käivitused seansi kohta, et väljundit üle vaadata ja samade parameetritega uuesti käivitada.
+- **[Tööd](/et/docs/portal-runs)** säilitab viimase 30 päeva käsud, et tulemust üle vaadata ja käsku uuesti käivitada.
 
 ## Seotud
 

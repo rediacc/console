@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lv
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Tīmekļa portālā ir trīs MI lapas: asistenta tērzēšana, sniedzēju saraks
 
 Tērzēšana adresē **/account/console/ai** ir saruna ar modeli, kas var lasīt un pārvaldīt organizācijas infrastruktūru ar tām pašām komandām kā [tīmekļa konsole](/lv/docs/web-console). Tā atbild uz jautājumiem, piemēram, kuri repozitoriji darbojas, kad pēdējo reizi veidota katra rezerves kopija un vai viss ir kārtībā, un pēc tam attiecīgi rīkojas.
 
-1. Atveriet tērzēšanu un ierakstiet jautājumu vai norādījumu. Apturēšanas poga pārtrauc atbildi, kas vēl tiek straumēta.
+1. Atveriet tērzēšanu un ierakstiet jautājumu vai norādījumu. Apturēšanas poga pārtrauc atbildi, kas vēl tiek straumēta. [Komandas](#commands-in-the-text-box) ievada tajā pašā laukā.
 2. Lai nebūtu jānosauc resurss, atveriet tērzēšanu no ierīces vai repozitorija lapas, un resurss tiks pievienots kā konteksts.
 3. Ja vajag, izvēlieties modeli un piepūles līmeni. Pēc noklusējuma abus ņem no sniedzēja profila, un tie attiecas uz nākamo ziņu.
 4. Pārbaudiet katru komandu, ko tērzēšana aiztur apstiprināšanai. Tērzēšana parāda pilnu komandu, un apstiprinājums to izpilda vienu reizi. Dažiem apstiprinājumiem vajag pieskārienu piekļuves atslēgai. Režīms „Atļaut ar risku” neattiecas uz komandām, ko piedāvā MI ([Apstiprinājumi](/lv/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Tērzēšana adresē **/account/console/ai** ir saruna ar modeli, kas var lasīt
 MI var kļūdīties. Pirms dažiem soļiem tas jautā, bet citi soļi var notikt bez jautājuma: tas lasa žurnālus un failus, veido rezerves momentuzņēmumus, veido atzarojumus un veic atzarojumā izmaiņas, kuras var atsaukt. Čaulas komanda, kas atzarojumā ir atļauta, var tur izdzēst failus. Pirms sākat, sagatavojiet pārbaudītu rezerves kopiju.
 
 Rediģētai ziņai saglabājas iepriekšējā versija, un versiju bultiņas pārslēdz zarus. Sarunas ir sakārtotas pēc nesenās izmantošanas, un tās var piespraust, atvērt atkārtoti un dzēst. Lai atvērtu saglabātu sarunu, konfigurācijai jābūt atbloķētai. Skaitītāji pie atbildes rāda ievades un izvades tekstvienības, un, ja sniedzējs ir Rediacc AI, kredītu nozīmīte rāda atlikumu.
+
+## Komandas teksta laukā
+
+Tērzēšanas teksta lauks pieņem gan vārdus, gan komandas. Komanda izpildās uzreiz, un nevienam modelim nejautā. Tas darbojas arī tur, kur nav iestatīts neviens MI sniedzējs.
+
+1. Ierakstiet `rdc` un atstarpi vai ierakstiet `/`, lai izvēlētos no komandu saraksta. Lauks pārvēršas par komandrindu ar ieteikumiem.
+2. Nospiediet Enter, lai izpildītu rindu. Komanda, kurai vajag apstiprinājumu, vispirms jautā, tāpat kā visur konsolē. Rinda, kurā kaut kā trūkst, netiek izpildīta, un **Aizpildīt kā veidlapu** turpat atver tās veidlapu.
+3. Ielīmējiet vairākas rindas, kas katra sākas ar `rdc`, un iegūsiet vienu sarakstu. Pirms pirmā soļa izpildes tas parāda visus soļus un to, kas traucē, un pirmais neizdevies solis aptur pārējos.
+4. Tukšā laukā nospiediet augšupvērsto bultiņu, lai atgūtu pēdējo komandu.
+
+Zināma komanda bez `rdc` tiek tikai piedāvāta kā komanda. Enter to nosūta asistentam kā vārdus. **Tā vietā jautāt asistentam** to pašu dara ar rindu, kas sākas ar `rdc`.
+
+**Vai asistents lasa šīs komandas?** Ar nākamo ziņu jā: komanda un līdz 4000 tās izvades rakstzīmēm tiek nosūtītas MI sniedzējam. Katra komanda to norāda, un ar vienu nospiešanu to var paturēt no asistenta. **Slēpt manas komandas no asistenta** tērzēšanas iestatījumu izvēlnē to dara ar visām viena cilvēka komandām. Īpašnieki un administratori to var izdarīt visiem dalībniekiem MI sniedzēju lapā.
+
+Komandas, kas izpildītas, kamēr nav atvērta neviena saruna, ir sadaļā **Manas komandas**. Asistents tās nekad nelasa.
 
 ## Portāla iestatījumi tērzēšanā
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: de
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -46,7 +46,7 @@ Eine losgelöste Ausführung, die noch läuft, verfolgt ihren Job auf der Maschi
 
 ## Erneut ausführen und Jetzt ausführen
 
-**Erneut ausführen** trägt die gespeicherte Befehlszeile ins Terminal ein und startet nichts, sodass beim Drücken von Enter alle üblichen Prüfungen greifen. Optionen, die das Maskieren von Geheimnissen entfernt hat, bleiben leer und stehen unter **Bitte erneut eingeben**. Optionen, die es in dieser Version nicht mehr gibt, werden weggelassen und ebenfalls genannt. Die Schaltfläche wartet, bis die Ausführung geantwortet hat, und ist mit Begründung deaktiviert, wenn es den Befehl nicht mehr gibt.
+**Erneut ausführen** trägt die gespeicherte Befehlszeile ins Textfeld des Assistenten ein und startet nichts, sodass beim Drücken von Enter alle üblichen Prüfungen greifen. Optionen, die das Maskieren von Geheimnissen entfernt hat, bleiben leer und stehen unter **Bitte erneut eingeben**. Optionen, die es in dieser Version nicht mehr gibt, werden weggelassen und ebenfalls genannt. Die Schaltfläche wartet, bis die Ausführung geantwortet hat, und ist mit Begründung deaktiviert, wenn es den Befehl nicht mehr gibt.
 
 **Jetzt ausführen** sehen nur die Autorin oder der Autor der Ausführung, und nur bei einem Befehl, der nicht destruktiv ist und kein maskiertes Argument hatte. Ein Klick sendet die gespeicherten Argumente ab und öffnet die Seite der neuen Ausführung. Bei einer Ausführung, die der Assistent gestartet hat, steht stattdessen **Unterhaltung öffnen** da.
 

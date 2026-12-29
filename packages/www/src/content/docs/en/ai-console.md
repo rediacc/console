@@ -27,6 +27,12 @@ proofs:
   - id: rediacc-ai-consent
     ref: private/account/web/src/components/ai-credits/AiConsentCard.tsx#AiConsentCard
     hash: '3f14567e91f0'
+  - id: box-command
+    ref: private/account/web/src/components/console/command-line/box-mode.ts#boxModeOf
+    hash: '59b6232d0b05'
+  - id: box-own-runs
+    ref: private/account/web/src/components/ai/chat/user-runs.tsx#UserRunsProvider
+    hash: '1550ff65c026'
 ---
 
 The web portal carries three AI pages: the assistant chat, the provider list the chat draws on, and a page that reports model usage and the Rediacc AI credit balance. The chat reads its AI profile from the encrypted config, so sending is disabled while the config is locked ([Config Storage](/en/docs/config-storage)).
@@ -37,7 +43,7 @@ The web portal carries three AI pages: the assistant chat, the provider list the
 
 The chat at **/account/console/ai** is a conversation with a model that can read and operate the organization's infrastructure through the same commands as the [web console](/en/docs/web-console). It answers questions such as which repositories run, when each backup last ran, or whether anything is unhealthy, and acts on the answer.
 
-1. Open the chat and type a question or an instruction. Stop ends a reply that is still streaming.
+1. Open the chat and type a question or an instruction. Stop ends a reply that is still streaming. [Commands](#commands-in-the-text-box) go into the same box.
 2. To skip naming a resource, open the chat from a machine or repository page, which attaches it as context.
 3. Optionally pick the model and effort. Both default to the provider profile and apply to the next message.
 4. Check each command that the chat holds for approval. The chat shows the full command, and an approval runs that command once. Some approvals need a passkey tap. Dangerously allow does not cover commands that the AI proposes ([Approvals](/en/docs/config-storage#approvals)).
@@ -45,6 +51,22 @@ The chat at **/account/console/ai** is a conversation with a model that can read
 The AI can be wrong. It asks before some steps, and other steps can run without a question: it reads logs and files, takes backup snapshots, makes forks, and makes changes in a fork that can be undone. A shell command that is allowed in a fork can delete files there. Have a tested backup before starting.
 
 An edited message keeps the earlier version, and the version arrows move between branches. Conversations are listed by recent use and can be pinned, reopened and deleted. Opening a stored conversation needs the config unlocked. Token counters beside a reply show input and output tokens, and a credit chip shows the balance when the Rediacc AI is the provider.
+
+## Commands in the Text Box
+<!-- proof: box-command, box-own-runs -->
+
+The text box of the chat takes commands as well as words. A command runs directly, and no model is asked. This also works where no AI provider is set up.
+
+1. Type `rdc` and a space, or type `/` to choose from the list of commands. The box turns into a command line with suggestions.
+2. Press Enter to run the line. A command that needs an approval asks first, as everywhere in the console. A line with something missing does not run, and **Fill in as a form** opens its form in place.
+3. Paste several lines that each start with `rdc` to get one list. It shows every step and what stands in the way before the first one runs, and the first one that fails stops the rest.
+4. Press the up arrow in the empty box to bring back the last command.
+
+A known command without `rdc` is only offered as a command. Enter sends it to the assistant as words. **Ask the assistant instead** does the same with a line that begins with `rdc`.
+
+**Does the assistant read these commands?** With the next message, yes: the command and up to 4,000 characters of its output go to the AI provider. Each command says so, and one press keeps it from the assistant. A switch in the settings menu of the chat does this for all commands of one person. Owners and admins can do so for all members on the AI providers page.
+
+Commands that run while no conversation is open have an entry of their own below the recent chats. The assistant never reads them.
 
 ## Portal Settings in the Chat
 <!-- proof: chat-places, chat-tips, chat-changes, chat-stricter -->

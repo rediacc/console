@@ -8,6 +8,13 @@ tags:
 subcategory: cli-tools
 order: 8
 language: en
+proofs:
+  - id: box-command
+    ref: private/account/web/src/components/console/command-line/box-mode.ts#boxModeOf
+    hash: '59b6232d0b05'
+  - id: recipe-places
+    ref: private/account/web/src/components/goals/GoalPlace.tsx#GoalPlace
+    hash: '2d8efc672203'
 ---
 
 # Web Console
@@ -29,18 +36,36 @@ One unlock serves every open tab, and a reload stays unlocked. Secrets appear ma
 
 1. Find the command in the catalog or with the command palette (Cmd-K or Ctrl-K).
 2. Fill the form. Pickers list machines, repositories, datastores, storages, clusters, cloud providers and backup strategies, and a value typed by hand is accepted too.
-3. Click **Run**. The command and the keys of the config parts that the service opens for it travel to the command service encrypted, and the output streams back. See [what the hosted command service opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Click **Run**. Where the command asks first, the question stands on the page below the form ([Approvals](#approvals)). The command and the keys of the config parts that the service opens for it travel to the command service encrypted, and the output streams back. See [what the hosted command service opens, and for how long](/en/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Copy the equivalent CLI command line shown on the form into a terminal or script.
+
+A run is shown as a card, with its steps and its result under **Run** and the printed text under **Output**. A long command goes on in the background, and the page can be left. When the config locks meanwhile, the card asks for the unlock and then goes on.
 
 Pickers filter dependently: choosing a machine narrows the repository picker to it, and a ref builder composes `name:tag@machine`. Some pickers run a command live, for example containers on a machine.
 
 Many commands that change the config, such as `config set` or `machine add`, run on the command service too. The service returns the change, and the browser checks and saves it. Commands that cannot run there, such as `config edit`, go to the config editor of the console, where the change is encrypted and pushed. See [Proxy & Executor](/en/docs/proxy-and-executor) for which commands run remotely.
 
+## Type a command
+<!-- proof: box-command -->
+
+The text box of the assistant takes commands too, on its own page and in the panel beside every other page. A line that begins with `rdc` runs directly, and no model is asked. See [Commands in the text box](/en/docs/ai-console#commands-in-the-text-box).
+
+## Recipes
+<!-- proof: recipe-places -->
+
+A recipe leads through a task one question at a time, for example a first server, a copy of an app, or a backup with a test. Recipes stand above the list of all commands, on **Get started** and in an empty chat.
+
+1. Choose a recipe. A card says what it does, which commands it runs here, and what stays afterwards.
+2. Answer each question with **Yes** or **Not now**. Only what is missing on this system is asked, and each command asks for the approvals that it always needs.
+3. At the end the recipe offers to delete what it made, or to keep it.
+
+A recipe goes on when another page is opened. **Not now** ends it and names what was made so far.
+
 ## Approvals
 
 A dangerous command changes or deletes data on a machine or repository and needs an approval.
 
-- **Safe mode (default).** The console shows the full command and asks for one tap of the approval key, valid for that command once.
+- **Safe mode (default).** The console shows the full command and asks for one tap of the approval key, valid for that command once. A command that destroys something also asks for the name of its target, typed by hand.
 - **Dangerously allow.** When the organization enables it, a member turns it on for 15 minutes to 8 hours. A banner shows the end time, and it ends early when the config locks.
 - **Not covered.** Grand repositories and whole-repository deletions ask while Dangerously allow is on too, and Dangerously allow does not cover commands that an AI proposes. The AI asks the member before some steps, and other steps can run without a question.
 
@@ -53,7 +78,7 @@ The command service connects only to machines with a recorded host identity. For
 ## Navigate
 
 - **Resource pages** list machines, repositories and jobs, with commands attached as actions.
-- **Run history** keeps past runs per session, to review output and re-run with the same parameters.
+- **[Runs](/en/docs/portal-runs)** keeps the commands of the last 30 days, to review a result and to run a command again.
 
 ## Related
 

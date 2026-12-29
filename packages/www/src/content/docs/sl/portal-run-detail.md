@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: sl
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Podrobnosti zagona v portalu
@@ -45,7 +45,7 @@ Odklopljen zagon, ki še teče, spremlja svoje opravilo na stroju, koraki pa se 
 
 ## Zaženi znova in Zaženi zdaj
 
-**Zaženi znova** vpiše shranjeno ukazno vrstico v Terminal in ne zažene ničesar, zato ob pritisku tipke Enter še vedno veljajo vsa običajna preverjanja. Možnosti, ki jih je odstranilo zakrivanje skrivnosti, ostanejo prazne in so navedene pod **Vnesite znova**, možnosti, ki jih ta različica nima več, pa se izpustijo in navedejo. Gumb počaka, da zagon odgovori, in je onemogočen z navedenim razlogom, če ukaz ne obstaja več.
+**Zaženi znova** vpiše shranjeno ukazno vrstico v besedilno polje pomočnika in ne zažene ničesar, zato ob pritisku tipke Enter še vedno veljajo vsa običajna preverjanja. Možnosti, ki jih je odstranilo zakrivanje skrivnosti, ostanejo prazne in so navedene pod **Vnesite znova**, možnosti, ki jih ta različica nima več, pa se izpustijo in navedejo. Gumb počaka, da zagon odgovori, in je onemogočen z navedenim razlogom, če ukaz ne obstaja več.
 
 **Zaženi zdaj** se pokaže samo avtorju zagona in samo za ukaz, ki ni uničujoč in ni imel zakritega argumenta. En klik pošlje shranjene argumente in odpre stran novega zagona. Zagon, ki ga je začel pomočnik, namesto tega ponuja **Odpri pogovor**.
 

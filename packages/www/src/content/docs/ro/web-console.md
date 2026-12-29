@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: ro
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 ---
 
 # Consola web
@@ -30,18 +30,34 @@ O singură deblocare servește toate filele deschise, iar configurația rămâne
 
 1. Găsiți comanda în catalog sau cu paleta de comenzi (Cmd-K sau Ctrl-K).
 2. Completați formularul. Selectoarele listează sisteme, depozite, datastore-uri, stocări, clustere, furnizori cloud și strategii de backup și se acceptă și o valoare introdusă manual.
-3. Faceți clic pe **Executare**. Comanda și cheile părților de configurație pe care serviciul le deschide pentru ea ajung criptate la serviciul de comenzi, iar rezultatul este transmis în flux înapoi. Vedeți [ce deschide serviciul de comenzi găzduit și pentru cât timp](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Faceți clic pe **Executare**. Când comanda întreabă mai întâi, întrebarea apare în pagină, sub formular ([Aprobări](#approvals)). Comanda și cheile părților de configurație pe care serviciul le deschide pentru ea ajung criptate la serviciul de comenzi, iar rezultatul este transmis în flux înapoi. Vedeți [ce deschide serviciul de comenzi găzduit și pentru cât timp](/ro/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Copiați în terminal sau într-un script linia de comandă CLI echivalentă afișată în formular.
+
+O execuție este afișată ca un card, cu pașii și rezultatul sub **Execuție** și cu textul afișat sub **Ieșire**. O comandă de durată continuă în fundal, iar pagina poate fi părăsită. Dacă între timp configurația se blochează, cardul cere deblocarea și apoi continuă.
 
 Selectoarele se filtrează între ele: alegerea unui sistem restrânge selectorul de depozite la acesta, iar un constructor de referințe compune `name:tag@machine`. Unele selectoare rulează o comandă pe loc, de exemplu pentru containerele de pe un sistem.
 
 Multe comenzi care modifică configurația, cum ar fi `config set` sau `machine add`, rulează și ele pe serviciul de comenzi. Serviciul returnează modificarea, iar browserul o verifică și o salvează. Comenzile care nu pot rula acolo, cum ar fi `config edit`, ajung în editorul de configurație al consolei, unde modificarea este criptată și trimisă. Consultați [Proxy și executant](/ro/docs/proxy-and-executor) pentru comenzile care rulează la distanță.
 
+## Tastarea unei comenzi
+
+Caseta de text a asistentului acceptă și comenzi, atât pe pagina proprie, cât și în panoul de lângă orice altă pagină. O linie care începe cu `rdc` rulează direct și niciun model nu este întrebat. Vedeți [Comenzi în caseta de text](/ro/docs/ai-console#commands-in-the-text-box).
+
+## Rețete
+
+O rețetă vă conduce printr-o sarcină, câte o întrebare pe rând, de exemplu un prim server, o copie a unei aplicații sau un backup cu un test. Rețetele se află deasupra listei tuturor comenzilor, la **Începeți** și într-un chat gol.
+
+1. Alegeți o rețetă. Un card spune ce face, ce comenzi rulează aici și ce rămâne după aceea.
+2. Răspundeți la fiecare întrebare cu **Da** sau **Nu acum**. Se întreabă doar despre ceea ce lipsește pe acest sistem, iar fiecare comandă cere aprobările de care are nevoie de fiecare dată.
+3. La final, rețeta propune să șteargă ce a creat sau să păstreze.
+
+O rețetă continuă când se deschide altă pagină. **Nu acum** o încheie și numește ce s-a creat până atunci.
+
 ## Aprobări
 
 O comandă periculoasă modifică sau șterge date de pe un sistem sau dintr-un depozit și necesită o aprobare.
 
-- **Modul sigur (implicit).** Consola afișează comanda completă și cere o confirmare cu cheia de aprobare, valabilă o singură dată pentru acea comandă.
+- **Modul sigur (implicit).** Consola afișează comanda completă și cere o confirmare cu cheia de aprobare, valabilă o singură dată pentru acea comandă. O comandă care distruge ceva cere și numele țintei, tastat manual.
 - **Permitere riscantă.** Când organizația o permite, un membru o activează pentru un interval de la 15 minute la 8 ore. Un banner arată ora de încheiere, iar intervalul se încheie mai devreme dacă se blochează configurația.
 - **Nu sunt acoperite.** Depozitele grand și ștergerile de depozite întregi cer aprobare și când Permitere riscantă este activă, iar Permitere riscantă nu se aplică comenzilor propuse de un AI. AI-ul întreabă membrul înaintea unor pași, iar alți pași pot rula fără întrebare.
 
@@ -54,7 +70,7 @@ Serviciul de comenzi se conectează numai la sisteme cu o identitate de gazdă �
 ## Navigare
 
 - **Paginile de resurse** listează sisteme, depozite și joburi, cu comenzile atașate ca acțiuni.
-- **Istoricul execuțiilor** păstrează execuțiile anterioare pe sesiune, pentru a verifica rezultatul și a le rula din nou cu aceiași parametri.
+- **[Execuții](/ro/docs/portal-runs)** păstrează comenzile din ultimele 30 de zile, pentru a verifica un rezultat și a rula din nou o comandă.
 
 ## Pagini conexe
 

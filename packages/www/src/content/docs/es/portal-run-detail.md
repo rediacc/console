@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: es
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -46,7 +46,7 @@ Una ejecución desacoplada que sigue en marcha va siguiendo su trabajo en la má
 
 ## Ejecutar de nuevo y Ejecutar ahora
 
-**Ejecutar de nuevo** escribe la línea de comandos guardada en el Terminal y no ejecuta nada, de modo que al pulsar Intro siguen aplicándose todas las comprobaciones habituales. Las opciones que el enmascaramiento de secretos eliminó quedan vacías y se nombran bajo **Vuelve a introducir**, y las opciones que esta versión ya no tiene se descartan y también se nombran. El botón espera a que la ejecución haya respondido y se desactiva, con el motivo, cuando el comando ya no existe.
+**Ejecutar de nuevo** escribe la línea de comandos guardada en el cuadro de texto del asistente y no ejecuta nada, de modo que al pulsar Intro siguen aplicándose todas las comprobaciones habituales. Las opciones que el enmascaramiento de secretos eliminó quedan vacías y se nombran bajo **Vuelve a introducir**, y las opciones que esta versión ya no tiene se descartan y también se nombran. El botón espera a que la ejecución haya respondido y se desactiva, con el motivo, cuando el comando ya no existe.
 
 **Ejecutar ahora** solo aparece para el autor de la ejecución, y solo en un comando que no es destructivo y no tenía ningún argumento enmascarado. Un clic envía los argumentos guardados y abre la página de la nueva ejecución. En una ejecución iniciada por el asistente aparece en su lugar **Abrir la conversación**.
 

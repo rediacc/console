@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: da
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 ---
 
 # Webkonsol
@@ -30,18 +30,34 @@ Konsollen læser maskiner, repositories og andre ressourcer fra det krypterede [
 
 1. Find kommandoen i kataloget eller med kommandopaletten (Cmd-K eller Ctrl-K).
 2. Udfyld formularen. Vælgerne viser maskiner, repositories, datastores, lagre, klynger, cloududbydere og backupstrategier, og du kan også skrive en værdi manuelt.
-3. Klik på **Kør**. Kommandoen og nøglerne til de dele af konfigurationen, som tjenesten åbner til den, sendes krypteret til kommandotjenesten, og outputtet streames tilbage. Se [hvad den hostede kommandotjeneste åbner, og hvor længe](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Klik på **Kør**. Hvor kommandoen spørger først, står spørgsmålet på siden under formularen ([Godkendelser](#approvals)). Kommandoen og nøglerne til de dele af konfigurationen, som tjenesten åbner til den, sendes krypteret til kommandotjenesten, og outputtet streames tilbage. Se [hvad den hostede kommandotjeneste åbner, og hvor længe](/da/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Kopiér den tilsvarende CLI-kommandolinje, der vises på formularen, til en terminal eller et script.
+
+En kørsel vises som et kort med dens trin og resultat under **Kørsel** og den udskrevne tekst under **Output**. En lang kommando fortsætter i baggrunden, og siden kan forlades. Hvis konfigurationen låses i mellemtiden, beder kortet om oplåsning og fortsætter derefter.
 
 Vælgerne filtrerer afhængigt af hinanden: når du vælger en maskine, indsnævres repository-vælgeren til den, og en ref-bygger sammensætter `name:tag@machine`. Nogle vælgere kører en kommando live, for eksempel containere på en maskine.
 
 Mange kommandoer, der ændrer konfigurationen, for eksempel `config set` eller `machine add`, kører også på kommandotjenesten. Tjenesten returnerer ændringen, og browseren kontrollerer og gemmer den. Kommandoer, der ikke kan køre der, for eksempel `config edit`, sendes til konsollens konfigurationseditor, hvor ændringen krypteres og pushes. Se [Proxy og executor](/da/docs/proxy-and-executor) for, hvilke kommandoer der køres eksternt.
 
+## Skriv en kommando
+
+Assistentens tekstfelt tager også imod kommandoer, både på sin egen side og i panelet ved siden af alle andre sider. En linje, der begynder med `rdc`, køres direkte, og ingen model bliver spurgt. Se [Kommandoer i tekstfeltet](/da/docs/ai-console#commands-in-the-text-box).
+
+## Opskrifter
+
+En opskrift fører gennem en opgave med ét spørgsmål ad gangen, for eksempel en første server, en kopi af en app eller en sikkerhedskopi med en test. Opskrifterne står over listen med alle kommandoer, under **Kom i gang** og i en tom chat.
+
+1. Vælg en opskrift. Et kort fortæller, hvad den gør, hvilke kommandoer den kører her, og hvad der står tilbage bagefter.
+2. Svar på hvert spørgsmål med **Ja** eller **Ikke nu**. Der spørges kun om det, der mangler på dette system, og hver kommando beder om de godkendelser, den altid kræver.
+3. Til sidst tilbyder opskriften at slette det, den har lavet, eller at beholde det.
+
+En opskrift fortsætter, når en anden side åbnes. **Ikke nu** afslutter den og nævner, hvad der er lavet indtil da.
+
 ## Godkendelser
 
 En farlig kommando ændrer eller sletter data på en maskine eller et repository og kræver en godkendelse.
 
-- **Sikker tilstand (standard).** Konsollen viser hele kommandoen og beder om ét tryk på godkendelsesnøglen, gyldigt for den kommando én gang.
+- **Sikker tilstand (standard).** Konsollen viser hele kommandoen og beder om ét tryk på godkendelsesnøglen, gyldigt for den kommando én gang. En kommando, der ødelægger noget, beder også om navnet på sit mål, skrevet i hånden.
 - **Tillad med risiko.** Når organisationen har slået det til, kan et medlem aktivere det i 15 minutter til 8 timer. Et banner viser sluttidspunktet, og det slutter før tid, når konfigurationen låses.
 - **Ikke omfattet.** Grand-repositories og sletning af hele repositories kræver også godkendelse, mens Tillad med risiko er slået til, og Tillad med risiko dækker ikke kommandoer, som en AI foreslår. AI'en spørger medlemmet før nogle trin, og andre trin kan køre uden et spørgsmål.
 
@@ -54,7 +70,7 @@ Kommandotjenesten opretter kun forbindelse til maskiner med en registreret vært
 ## Naviger
 
 - **Ressourcesider** viser maskiner, repositories og jobs med tilknyttede kommandoer som handlinger.
-- **Kørselshistorik** gemmer tidligere kørsler pr. session, så du kan gennemgå outputtet og køre igen med de samme parametre.
+- **[Kørsler](/da/docs/portal-runs)** gemmer kommandoerne fra de seneste 30 dage, så et resultat kan gennemgås, og en kommando kan køres igen.
 
 ## Relateret
 

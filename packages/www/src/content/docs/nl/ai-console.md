@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: nl
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Het webportaal heeft drie AI-pagina's: de chat met de assistent, de providerlijs
 
 De chat op **/account/console/ai** is een gesprek met een model dat de infrastructuur van de organisatie kan lezen en bedienen met dezelfde opdrachten als de [webconsole](/nl/docs/web-console). Het beantwoordt vragen zoals welke repository's draaien, wanneer elke back-up voor het laatst is uitgevoerd en of er iets niet gezond is, en handelt op basis van het antwoord.
 
-1. Open de chat en typ een vraag of een instructie. Stoppen beëindigt een antwoord dat nog binnenkomt.
+1. Open de chat en typ een vraag of een instructie. Stoppen beëindigt een antwoord dat nog binnenkomt. [Opdrachten](#commands-in-the-text-box) gaan in hetzelfde vak.
 2. Wilt u geen resource hoeven noemen, open dan de chat vanaf de pagina van een machine of repository. Die wordt als context meegegeven.
 3. Kies eventueel het model en de inspanning. Beide komen standaard uit het providerprofiel en gelden voor het volgende bericht.
 4. Controleer elke opdracht die de chat ter goedkeuring vasthoudt. De chat toont de volledige opdracht, en een goedkeuring voert die opdracht één keer uit. Voor sommige goedkeuringen moet u uw passkey aantikken. Gevaarlijk toestaan geldt niet voor opdrachten die de AI voorstelt ([Goedkeuringen](/nl/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ De chat op **/account/console/ai** is een gesprek met een model dat de infrastru
 De AI kan zich vergissen. Ze vraagt goedkeuring vóór sommige stappen, en andere stappen kunnen zonder vraag worden uitgevoerd: ze leest logboeken en bestanden, maakt back-upsnapshots, maakt forks en voert in een fork wijzigingen uit die ongedaan kunnen worden gemaakt. Een shellopdracht die in een fork is toegestaan, kan daar bestanden verwijderen. Zorg voor een geteste back-up voordat u begint.
 
 Bij een bewerkt bericht blijft de eerdere versie bewaard, en met de versiepijlen wisselt u tussen de versies. Gesprekken staan op volgorde van recent gebruik en kunnen worden vastgezet, heropend en verwijderd. Om een opgeslagen gesprek te openen moet de configuratie ontgrendeld zijn. De tokentellers naast een antwoord tonen de invoer- en uitvoertokens, en een creditlabel toont het saldo wanneer Rediacc AI de provider is.
+
+## Opdrachten in het tekstvak
+
+Het tekstvak van de chat neemt zowel opdrachten als woorden aan. Een opdracht wordt direct uitgevoerd, en er wordt geen model geraadpleegd. Dit werkt ook waar geen AI-provider is ingesteld.
+
+1. Typ `rdc` en een spatie, of typ `/` om uit de lijst met opdrachten te kiezen. Het vak verandert in een opdrachtregel met suggesties.
+2. Druk op Enter om de regel uit te voeren. Een opdracht die een goedkeuring nodig heeft, vraagt die eerst, zoals overal in de console. Een regel waaraan iets ontbreekt, wordt niet uitgevoerd, en **Als formulier invullen** opent ter plekke het formulier.
+3. Plak meerdere regels die elk met `rdc` beginnen om één lijst te krijgen. Die toont elke stap en wat er in de weg staat voordat de eerste wordt uitgevoerd, en de eerste die mislukt, stopt de rest.
+4. Druk in het lege vak op de pijl omhoog om de laatste opdracht terug te halen.
+
+Een bekende opdracht zonder `rdc` wordt alleen als opdracht voorgesteld. Met Enter gaat ze als woorden naar de assistent. **In plaats daarvan de assistent vragen** doet hetzelfde met een regel die met `rdc` begint.
+
+**Leest de assistent deze opdrachten?** Met het volgende bericht wel: de opdracht en tot 4.000 tekens van de uitvoer gaan naar de AI-provider. Elke opdracht meldt dit, en met één druk houdt u ze voor de assistent verborgen. **Mijn opdrachten voor de assistent verbergen** in het instellingenmenu van de chat doet dit voor alle opdrachten van één persoon. Eigenaren en beheerders kunnen dit voor alle leden doen op de pagina met AI-providers.
+
+Opdrachten die worden uitgevoerd terwijl er geen gesprek open is, staan onder **Mijn opdrachten**. De assistent leest ze nooit.
 
 ## Instellingen van het portaal in de chat
 

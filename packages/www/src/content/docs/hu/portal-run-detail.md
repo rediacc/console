@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: hu
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # A portálon indított futás részletei
@@ -45,7 +45,7 @@ A még folyamatban lévő leválasztott futás követi a feladatát a gépen, é
 
 ## Futtatás újra és Futtatás most
 
-A **Futtatás újra** beírja a tárolt parancssort a terminálba, és semmit nem futtat, így az Enter lenyomásakor minden szokásos ellenőrzés érvényes. A titokmaszkolás által eltávolított kapcsolók üresen maradnak, és az **Adja meg újra** alatt szerepelnek, az ebben a verzióban már nem létező kapcsolók pedig kimaradnak, és a rendszer megnevezi őket. A gomb megvárja, amíg a futás válaszol, és ha a parancs már nem létezik, az ok megjelölésével le van tiltva.
+A **Futtatás újra** beírja a tárolt parancssort az asszisztens szövegmezőjébe, és semmit nem futtat, így az Enter lenyomásakor minden szokásos ellenőrzés érvényes. A titokmaszkolás által eltávolított kapcsolók üresen maradnak, és az **Adja meg újra** alatt szerepelnek, az ebben a verzióban már nem létező kapcsolók pedig kimaradnak, és a rendszer megnevezi őket. A gomb megvárja, amíg a futás válaszol, és ha a parancs már nem létezik, az ok megjelölésével le van tiltva.
 
 A **Futtatás most** csak a futás indítójának jelenik meg, és csak olyan parancsnál, amely nem romboló, és nem volt benne kitakart argumentum. Egyetlen kattintás elküldi a tárolt argumentumokat, és megnyitja az új futás oldalát. Az asszisztens által indított futásnál helyette **A beszélgetés megnyitása** jelenik meg.
 

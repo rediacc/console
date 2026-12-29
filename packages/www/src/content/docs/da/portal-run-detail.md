@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: da
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Detaljer om kørsler i portalen
@@ -45,7 +45,7 @@ En frakoblet kørsel, der stadig er i gang, følger sit job på maskinen, og tri
 
 ## Kør igen og Kør nu
 
-**Kør igen** skriver den gemte kommandolinje i Terminal og kører intet, så alle normale kontroller stadig gælder, når der trykkes på Enter. Valgmuligheder, som maskeringen af hemmeligheder har fjernet, efterlades tomme og nævnes under **Indtast igen**, og valgmuligheder, som denne version ikke længere har, fjernes og nævnes. Knappen venter, indtil kørslen har svaret, og den er deaktiveret med begrundelse, når kommandoen ikke længere findes.
+**Kør igen** skriver den gemte kommandolinje i assistentens tekstfelt og kører intet, så alle normale kontroller stadig gælder, når der trykkes på Enter. Valgmuligheder, som maskeringen af hemmeligheder har fjernet, efterlades tomme og nævnes under **Indtast igen**, og valgmuligheder, som denne version ikke længere har, fjernes og nævnes. Knappen venter, indtil kørslen har svaret, og den er deaktiveret med begrundelse, når kommandoen ikke længere findes.
 
 **Kør nu** vises kun for den, der startede kørslen, og kun for en kommando, der ikke er destruktiv og ikke havde noget maskeret argument. Ét klik sender de gemte argumenter og åbner den nye kørsels side. En kørsel, som assistenten har startet, tilbyder i stedet **Åbn samtalen**.
 

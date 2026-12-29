@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: it
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -31,18 +31,34 @@ Uno sblocco serve ogni scheda aperta, e un ricaricamento resta sbloccato. Un seg
 
 1. Trova il comando nel catalogo o con la palette dei comandi (Cmd-K o Ctrl-K).
 2. Compila il modulo. Ogni selettore elenca macchine, repository, datastore, storage, cluster, provider cloud e strategie di backup, e viene accettato anche un valore digitato a mano.
-3. Fai clic su **Esegui**. Il comando e le chiavi delle parti della configurazione che il servizio apre per esso viaggiano cifrati verso il servizio di comandi, e l'output torna in streaming. Vedi [che cosa apre il servizio di comandi ospitato, e per quanto tempo](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Fai clic su **Esegui**. Quando il comando chiede prima conferma, la domanda compare nella pagina sotto il modulo ([Approvazioni](#approvals)). Il comando e le chiavi delle parti della configurazione che il servizio apre per esso viaggiano cifrati verso il servizio di comandi, e l'output torna in streaming. Vedi [che cosa apre il servizio di comandi ospitato, e per quanto tempo](/it/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Copia in un terminale o in uno script la riga di comando CLI equivalente mostrata nel modulo.
+
+Un'esecuzione è mostrata come una scheda, con i suoi passaggi e il risultato in **Esecuzione** e il testo stampato in **Output grezzo**. Un comando lungo continua in background, e si può lasciare la pagina. Se nel frattempo la configurazione si blocca, la scheda chiede lo sblocco e poi prosegue.
 
 Un selettore filtra in modo dipendente: scegliere una macchina restringe a essa il selettore dei repository, e un costruttore di ref compone `name:tag@machine`. Alcuni selettori eseguono un comando in tempo reale, per esempio i container su una macchina.
 
 Molti comandi che modificano la configurazione, come `config set` o `machine add`, vengono eseguiti anche sul servizio di comandi. Il servizio restituisce la modifica, e il browser la controlla e la salva. I comandi che non possono essere eseguiti lì, come `config edit`, vanno all'editor di configurazione della console, dove la modifica viene cifrata e inviata. Vedi [Proxy ed executor](/it/docs/proxy-and-executor) per sapere quali comandi girano da remoto.
 
+## Digitare un comando
+
+La casella di testo dell'assistente accetta anche comandi, nella sua pagina e nel pannello accanto a ogni altra pagina. Una riga che inizia con `rdc` viene eseguita direttamente, e nessun modello viene interpellato. Vedi [Comandi nella casella di testo](/it/docs/ai-console#commands-in-the-text-box).
+
+## Ricette
+
+Una ricetta guida in un'attività una domanda alla volta, per esempio un primo server, una copia di un'app o un backup con la sua prova. Le ricette si trovano sopra l'elenco di tutti i comandi, in **Per iniziare** e in una chat vuota.
+
+1. Scegli una ricetta. Una scheda dice che cosa fa, quali comandi esegue qui e che cosa resta dopo.
+2. Rispondi a ogni domanda con **Sì** o **Non ora**. Viene chiesto solo ciò che manca su questo sistema, e ogni comando chiede le approvazioni che gli servono sempre.
+3. Alla fine la ricetta propone di eliminare ciò che ha creato o di tenerlo.
+
+Una ricetta continua quando si apre un'altra pagina. **Non ora** la termina e nomina ciò che è stato creato fin lì.
+
 ## Approvazioni
 
 Un comando pericoloso modifica o elimina dati su una macchina o su un repository e richiede un'approvazione.
 
-- **Safe mode (predefinita).** La console mostra il comando completo e chiede un tocco della chiave di approvazione, valido una sola volta per quel comando.
+- **Safe mode (predefinita).** La console mostra il comando completo e chiede un tocco della chiave di approvazione, valido una sola volta per quel comando. Un comando che distrugge qualcosa chiede anche il nome del suo bersaglio, digitato a mano.
 - **Consenti a proprio rischio.** Quando l'organizzazione lo abilita, un membro lo attiva per un periodo da 15 minuti a 8 ore. Un banner mostra l'ora di fine, e termina in anticipo quando la configurazione si blocca.
 - **Non coperti.** I repository grand e le eliminazioni di interi repository chiedono conferma anche mentre Consenti a proprio rischio è attivo, e Consenti a proprio rischio non copre i comandi che un'IA propone. L'IA ti chiede conferma prima di alcuni passaggi, e altri passaggi possono partire senza una domanda.
 
@@ -55,7 +71,7 @@ Il servizio di comando si connette solo alle macchine con un'identità host regi
 ## Navigare
 
 - **Le pagine delle risorse** elencano macchine, repository e job, con i comandi collegati come azioni.
-- **La cronologia delle esecuzioni** conserva le esecuzioni passate per sessione, per rivederne l'output ed eseguirle di nuovo con gli stessi parametri.
+- **[Processi](/it/docs/portal-runs)** conserva i comandi degli ultimi 30 giorni, per rivedere un risultato ed eseguire di nuovo un comando.
 
 ## Correlati
 

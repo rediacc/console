@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: it
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -46,7 +46,7 @@ Un'esecuzione scollegata ancora in corso segue il suo job sulla macchina, e i pa
 
 ## Esegui di nuovo ed Esegui ora
 
-**Esegui di nuovo** scrive nel Terminale la riga di comando salvata senza eseguire nulla, quindi alla pressione di Invio valgono tutti i controlli abituali. Le opzioni rimosse dal mascheramento dei segreti restano vuote e sono nominate sotto **Inseriscile di nuovo**, mentre quelle che questa versione non ha più vengono scartate e nominate a loro volta. Il pulsante aspetta che l'esecuzione abbia risposto ed è disattivato, con il motivo, quando il comando non esiste più.
+**Esegui di nuovo** scrive nella casella di testo dell'assistente la riga di comando salvata senza eseguire nulla, quindi alla pressione di Invio valgono tutti i controlli abituali. Le opzioni rimosse dal mascheramento dei segreti restano vuote e sono nominate sotto **Inseriscile di nuovo**, mentre quelle che questa versione non ha più vengono scartate e nominate a loro volta. Il pulsante aspetta che l'esecuzione abbia risposto ed è disattivato, con il motivo, quando il comando non esiste più.
 
 **Esegui ora** compare solo all'autore dell'esecuzione, e solo per un comando non distruttivo che non aveva argomenti mascherati. Un clic invia gli argomenti salvati e apre la pagina della nuova esecuzione. Per un'esecuzione avviata dall'assistente viene offerto invece **Apri la conversazione**.
 

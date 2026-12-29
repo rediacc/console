@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: sv
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Körningsdetaljer i portalen
@@ -45,7 +45,7 @@ En frikopplad körning som fortfarande pågår följer sitt jobb på maskinen, o
 
 ## Kör igen och Kör nu
 
-**Kör igen** skriver in den sparade kommandoraden i Terminal och kör ingenting, så att alla vanliga kontroller fortfarande gäller när du trycker på Enter. Alternativ som maskeringen av hemligheter tog bort lämnas tomma och namnges under **Ange på nytt**, och alternativ som den här versionen inte längre har utelämnas och namnges. Knappen väntar tills körningen har svarat, och den är inaktiverad med en förklaring när kommandot inte längre finns.
+**Kör igen** skriver in den sparade kommandoraden i assistentens textruta och kör ingenting, så att alla vanliga kontroller fortfarande gäller när du trycker på Enter. Alternativ som maskeringen av hemligheter tog bort lämnas tomma och namnges under **Ange på nytt**, och alternativ som den här versionen inte längre har utelämnas och namnges. Knappen väntar tills körningen har svarat, och den är inaktiverad med en förklaring när kommandot inte längre finns.
 
 **Kör nu** visas bara för den som startade körningen, och bara för ett kommando som inte är destruktivt och inte hade något maskerat argument. Ett klick skickar in de sparade argumenten och öppnar sidan för den nya körningen. En körning som assistenten startade erbjuder **Öppna konversationen** i stället.
 

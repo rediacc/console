@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: pl
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Szczegóły uruchomienia w portalu
@@ -50,7 +50,7 @@ Odłączone uruchomienie, które wciąż trwa, śledzi swoje zadanie na maszynie
 ## Uruchom ponownie i Uruchom teraz
 <!-- proof: run-again -->
 
-**Uruchom ponownie** wpisuje zapisane polecenie do terminala i niczego nie uruchamia, więc po naciśnięciu Enter nadal działają wszystkie zwykłe kontrole. Opcje usunięte przez maskowanie sekretów zostają puste i są wymienione pod napisem **Wpisz ponownie**, a opcje, których ta wersja już nie ma, są pomijane i wymienione. Przycisk czeka, aż uruchomienie odpowie, i jest nieaktywny, z podaną przyczyną, gdy polecenie już nie istnieje.
+**Uruchom ponownie** wpisuje zapisane polecenie do pola tekstowego asystenta i niczego nie uruchamia, więc po naciśnięciu Enter nadal działają wszystkie zwykłe kontrole. Opcje usunięte przez maskowanie sekretów zostają puste i są wymienione pod napisem **Wpisz ponownie**, a opcje, których ta wersja już nie ma, są pomijane i wymienione. Przycisk czeka, aż uruchomienie odpowie, i jest nieaktywny, z podaną przyczyną, gdy polecenie już nie istnieje.
 
 **Uruchom teraz** widzi tylko autor uruchomienia i tylko dla polecenia, które nie jest destrukcyjne i nie miało zamaskowanego argumentu. Jedno kliknięcie wysyła zapisane argumenty i otwiera stronę nowego uruchomienia. Uruchomienie rozpoczęte przez asystenta ma zamiast tego przycisk **Otwórz rozmowę**.
 

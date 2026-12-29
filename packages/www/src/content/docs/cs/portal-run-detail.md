@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: cs
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Podrobnosti běhu v portálu
@@ -50,7 +50,7 @@ Odpojený běh, který ještě probíhá, sleduje svou úlohu na stroji a kroky 
 ## Spustit znovu a spustit hned
 <!-- proof: run-again -->
 
-**Spustit znovu** napíše uložený příkaz do Terminálu a nic nespustí, takže po stisku Enter platí všechny obvyklé kontroly. Volby, které odstranilo maskování tajných údajů, zůstanou prázdné a jsou vyjmenované pod **Zadejte znovu**, a volby, které tato verze už nemá, se vynechají a vyjmenují. Tlačítko čeká, dokud běh neodpoví, a když příkaz už neexistuje, je neaktivní a uvádí důvod.
+**Spustit znovu** napíše uložený příkaz do textového pole asistenta a nic nespustí, takže po stisku Enter platí všechny obvyklé kontroly. Volby, které odstranilo maskování tajných údajů, zůstanou prázdné a jsou vyjmenované pod **Zadejte znovu**, a volby, které tato verze už nemá, se vynechají a vyjmenují. Tlačítko čeká, dokud běh neodpoví, a když příkaz už neexistuje, je neaktivní a uvádí důvod.
 
 **Spustit hned** se zobrazí jen autorovi běhu a jen u příkazu, který není destruktivní a neměl žádný maskovaný argument. Jedno kliknutí odešle uložené argumenty a otevře stránku nového běhu. Běh, který spustil asistent, nabízí místo toho **Otevřít konverzaci**.
 

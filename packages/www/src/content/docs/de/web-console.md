@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: de
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 sourceCommit: "87a3d0cb9f85285dcb8ea5bdebfe149e17b06002"
 ---
 
@@ -31,18 +31,34 @@ Ein Entsperren gilt für jeden offenen Tab, und ein Neuladen bleibt entsperrt. S
 
 1. Finden Sie den Befehl im Katalog oder mit der Befehlspalette (Cmd-K oder Strg-K).
 2. Füllen Sie das Formular aus. Auswahlen listen Maschinen, Repositories, Datastores, Speicher, Cluster, Cloud-Anbieter und Backup-Strategien auf, und ein von Hand eingegebener Wert wird ebenfalls akzeptiert.
-3. Klicken Sie auf **Ausführen**. Der Befehl und die Schlüssel der Config-Teile, die der Dienst dafür öffnet, gehen verschlüsselt an den Befehlsdienst, und die Ausgabe wird zurückgestreamt. Siehe [was der gehostete Befehlsdienst öffnet, und für wie lange](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Klicken Sie auf **Ausführen**. Wo der Befehl zuerst nachfragt, steht die Frage auf der Seite unter dem Formular ([Freigaben](#approvals)). Der Befehl und die Schlüssel der Config-Teile, die der Dienst dafür öffnet, gehen verschlüsselt an den Befehlsdienst, und die Ausgabe wird zurückgestreamt. Siehe [was der gehostete Befehlsdienst öffnet, und für wie lange](/de/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Kopieren Sie die entsprechende CLI-Befehlszeile, die das Formular zeigt, in ein Terminal oder Skript.
+
+Ein Lauf wird als Karte angezeigt, mit seinen Schritten und seinem Ergebnis unter **Lauf** und dem ausgegebenen Text unter **Ausgabe**. Ein langer Befehl läuft im Hintergrund weiter, und die Seite kann verlassen werden. Sperrt die Config in der Zwischenzeit, bittet die Karte um das Entsperren und macht dann weiter.
 
 Auswahlen filtern abhängig: Die Wahl einer Maschine schränkt die Repository-Auswahl auf sie ein, und ein Ref-Builder setzt `name:tag@machine` zusammen. Einige Auswahlen führen live einen Befehl aus, zum Beispiel für Container auf einer Maschine.
 
 Viele Befehle, die die Config ändern, etwa `config set` oder `machine add`, laufen ebenfalls auf dem Befehlsdienst. Der Dienst gibt die Änderung zurück, und der Browser prüft und speichert sie. Befehle, die dort nicht laufen können, etwa `config edit`, gehen an den Config-Editor der Konsole, wo die Änderung verschlüsselt und gepusht wird. Welche Befehle remote laufen, steht unter [Proxy & Executor](/de/docs/proxy-and-executor).
 
+## Einen Befehl eintippen
+
+Das Textfeld des Assistenten nimmt auch Befehle an, auf seiner eigenen Seite und im Bereich neben jeder anderen Seite. Eine Zeile, die mit `rdc` beginnt, läuft direkt, und kein Modell wird befragt. Siehe [Befehle im Textfeld](/de/docs/ai-console#commands-in-the-text-box).
+
+## Rezepte
+
+Ein Rezept führt mit einer Frage nach der anderen durch eine Aufgabe, zum Beispiel einen ersten Server, eine Kopie einer App oder ein Backup mit Test. Rezepte stehen über der Liste aller Befehle, unter **Erste Schritte** und in einem leeren Chat.
+
+1. Wählen Sie ein Rezept. Eine Karte sagt, was es tut, welche Befehle es hier ausführt und was danach bleibt.
+2. Beantworten Sie jede Frage mit **Ja** oder **Jetzt nicht**. Gefragt wird nur nach dem, was auf diesem System fehlt, und jeder Befehl verlangt die Freigaben, die er immer braucht.
+3. Am Ende bietet das Rezept an, das Angelegte zu löschen oder zu behalten.
+
+Ein Rezept läuft weiter, wenn eine andere Seite geöffnet wird. **Jetzt nicht** beendet es und nennt, was bis dahin angelegt wurde.
+
 ## Freigaben
 
 Ein gefährlicher Befehl ändert oder löscht Daten auf einer Maschine oder in einem Repository und braucht eine Freigabe.
 
-- **Safe mode (Standard).** Die Konsole zeigt den vollständigen Befehl und verlangt einen Tipp mit dem Freigabeschlüssel, der für diesen Befehl einmal gilt.
+- **Safe mode (Standard).** Die Konsole zeigt den vollständigen Befehl und verlangt einen Tipp mit dem Freigabeschlüssel, der für diesen Befehl einmal gilt. Ein Befehl, der etwas zerstört, verlangt außerdem den von Hand eingetippten Namen seines Ziels.
 - **Auf eigenes Risiko erlauben.** Aktiviert die Organisation es, schaltet es ein Mitglied für 15 Minuten bis 8 Stunden ein. Ein Banner zeigt die Endzeit, und es endet vorzeitig, wenn die Config sperrt.
 - **Nicht abgedeckt.** Grand-Repositories und das Löschen ganzer Repositories fragen auch, während „Auf eigenes Risiko erlauben“ eingeschaltet ist, und „Auf eigenes Risiko erlauben“ gilt nicht für Befehle, die eine KI vorschlägt. Die KI fragt Sie vor manchen Schritten, andere Schritte können ohne Frage laufen.
 
@@ -55,7 +71,7 @@ Der Befehlsdienst verbindet sich nur mit Maschinen mit festgehaltener Host-Ident
 ## Navigieren
 
 - **Ressourcenseiten** listen Maschinen, Repositories und Jobs auf, mit Befehlen als Aktionen.
-- **Ausführungsverlauf** hält vergangene Läufe pro Sitzung fest, um die Ausgabe zu prüfen und mit denselben Parametern erneut auszuführen.
+- **[Aufträge](/de/docs/portal-runs)** bewahrt die Befehle der letzten 30 Tage auf, um ein Ergebnis nachzusehen und einen Befehl erneut auszuführen.
 
 ## Verwandte Themen
 

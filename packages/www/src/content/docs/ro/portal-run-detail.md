@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: ro
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Detaliile unei execuții din portal
@@ -45,7 +45,7 @@ O execuție detașată care încă rulează își urmărește jobul pe sistem, i
 
 ## Executare din nou și Executare acum
 
-**Executare din nou** scrie în Terminal linia de comandă salvată și nu rulează nimic, așa că toate verificările obișnuite se aplică în continuare când apăsați Enter. Opțiunile eliminate de mascarea secretelor sunt lăsate goale și numite sub **Introduceți din nou**, iar opțiunile pe care această versiune nu le mai are sunt omise și numite. Butonul așteaptă până când execuția a răspuns și este dezactivat, cu motivul afișat, când comanda nu mai există.
+**Executare din nou** scrie în caseta de text a asistentului linia de comandă salvată și nu rulează nimic, așa că toate verificările obișnuite se aplică în continuare când apăsați Enter. Opțiunile eliminate de mascarea secretelor sunt lăsate goale și numite sub **Introduceți din nou**, iar opțiunile pe care această versiune nu le mai are sunt omise și numite. Butonul așteaptă până când execuția a răspuns și este dezactivat, cu motivul afișat, când comanda nu mai există.
 
 **Executare acum** apare numai autorului execuției și numai pentru o comandă care nu este distructivă și nu a avut niciun argument mascat. Un clic trimite argumentele salvate și deschide pagina noii execuții. O execuție pornită de asistent oferă în schimb **Deschidere conversație**.
 

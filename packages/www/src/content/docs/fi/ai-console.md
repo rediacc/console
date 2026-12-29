@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fi
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Verkkoportaalissa on kolme tekoälysivua: avustajan keskustelu, keskustelun käy
 
 Osoitteessa **/account/console/ai** keskustelet mallin kanssa, joka voi lukea ja käyttää organisaation infrastruktuuria samoilla komennoilla kuin [verkkokonsoli](/fi/docs/web-console). Se vastaa esimerkiksi siihen, mitkä säilöt ovat käynnissä, milloin kukin varmuuskopio viimeksi ajettiin tai onko jokin epäkunnossa, ja toimii sen mukaan.
 
-1. Avaa keskustelu ja kirjoita kysymys tai ohje. Pysäytä-painike keskeyttää vastauksen, jota vielä kirjoitetaan.
+1. Avaa keskustelu ja kirjoita kysymys tai ohje. Pysäytä-painike keskeyttää vastauksen, jota vielä kirjoitetaan. [Komennot](#commands-in-the-text-box) kirjoitetaan samaan kenttään.
 2. Jos et halua nimetä resurssia, avaa keskustelu koneen tai säilön sivulta, jolloin se liitetään kontekstiksi.
 3. Valitse halutessasi malli ja panostus. Molempien oletus tulee palveluntarjoajan profiilista, ja ne koskevat seuraavaa viestiä.
 4. Tarkista jokainen komento, jonka keskustelu pitää odottamassa hyväksyntää. Keskustelu näyttää koko komennon, ja hyväksyntä suorittaa kyseisen komennon kerran. Jotkin hyväksynnät vaativat pääsyavaimen kosketuksen. Dangerously allow ei kata tekoälyn ehdottamia komentoja ([Hyväksynnät](/fi/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Osoitteessa **/account/console/ai** keskustelet mallin kanssa, joka voi lukea ja
 Tekoäly voi erehtyä. Se kysyy ennen joitakin vaiheita, ja muut vaiheet voidaan suorittaa kysymättä: se lukee lokeja ja tiedostoja, ottaa varmuuskopioiden tilannevedoksia, tekee haaraumia ja tekee haaraumaan muutoksia, jotka voi kumota. Haaraumassa sallittu komentotulkin komento voi poistaa siellä tiedostoja. Varmista ennen aloittamista, että sinulla on testattu varmuuskopio.
 
 Muokattu viesti säilyttää aiemman version, ja versionuolilla siirrytään haarasta toiseen. Keskustelut luetellaan viimeisimmän käytön mukaan, ja niitä voi kiinnittää, avata uudelleen ja poistaa. Tallennetun keskustelun avaaminen edellyttää, että konfiguraation lukitus on avattu. Vastauksen vieressä olevat tokenlaskurit näyttävät syöte- ja tulostetokenit, ja krediittimerkki näyttää saldon, kun palveluntarjoaja on Rediacc AI.
+
+## Komennot tekstikentässä
+
+Keskustelun tekstikenttä ottaa vastaan sanojen lisäksi komentoja. Komento ajetaan suoraan, eikä yhdeltäkään mallilta kysytä. Tämä toimii myös siellä, missä tekoälypalvelun tarjoajaa ei ole määritetty.
+
+1. Kirjoita `rdc` ja välilyönti, tai kirjoita `/` ja valitse komentoluettelosta. Kenttä muuttuu komentoriviksi, joka antaa ehdotuksia.
+2. Aja rivi painamalla Enter. Hyväksyntää vaativa komento kysyy ensin, kuten kaikkialla konsolissa. Riviä, josta puuttuu jotakin, ei ajeta, ja **Täytä lomakkeena** avaa sen lomakkeen paikallaan.
+3. Liitä useita rivejä, joista jokainen alkaa sanalla `rdc`, niin saat yhden luettelon. Se näyttää jokaisen vaiheen ja sen esteet ennen kuin ensimmäinen ajetaan, ja ensimmäinen epäonnistuva pysäyttää loput.
+4. Palauta viimeisin komento painamalla ylänuolta tyhjässä kentässä.
+
+Tunnettua komentoa ilman sanaa `rdc` vain tarjotaan komentona. Enter lähettää sen avustajalle sanoina. **Kysy sen sijaan avustajalta** tekee saman riville, joka alkaa sanalla `rdc`.
+
+**Lukeeko avustaja nämä komennot?** Seuraavan viestin mukana kyllä: komento ja enintään 4 000 merkkiä sen tulosteesta lähetetään tekoälypalvelun tarjoajalle. Jokainen komento kertoo tämän, ja yksi painallus piilottaa sen avustajalta. Keskustelun asetusvalikon **Pidä komentoni piilossa avustajalta** tekee näin kaikille yhden henkilön komennoille. Omistajat ja ylläpitäjät voivat tehdä saman kaikille jäsenille tekoälypalvelujen tarjoajien sivulla.
+
+Komennot, jotka ajetaan, kun yhtään keskustelua ei ole auki, ovat kohdassa **Omat komennot**. Avustaja ei koskaan lue niitä.
 
 ## Portaalin asetukset keskustelussa
 

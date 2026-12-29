@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: lt
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 
 Puslapyje **/account/console/ai** kalbatės su modeliu, kuris gali skaityti ir valdyti organizacijos infrastruktūrą tomis pačiomis komandomis kaip ir [žiniatinklio konsolė](/lt/docs/web-console). Jis atsako į klausimus, pavyzdžiui, kurios saugyklos veikia, kada paskutinį kartą daryta kiekviena atsarginė kopija arba ar kas nors sutriko, ir pagal atsakymą imasi veiksmų.
 
-1. Atverkite pokalbį ir įrašykite klausimą arba nurodymą. **Stabdyti** nutraukia dar siunčiamą atsakymą.
+1. Atverkite pokalbį ir įrašykite klausimą arba nurodymą. **Stabdyti** nutraukia dar siunčiamą atsakymą. [Komandos](#commands-in-the-text-box) įrašomos į tą patį laukelį.
 2. Kad nereikėtų įvardyti ištekliaus, atverkite pokalbį iš įrenginio ar saugyklos puslapio: išteklius pridedamas kaip kontekstas.
 3. Jei norite, pasirinkite modelį ir pastangų lygį. Abu pagal numatytuosius nustatymus imami iš tiekėjo profilio ir taikomi kitai žinutei.
 4. Patikrinkite kiekvieną komandą, kurią pokalbis sulaiko patvirtinimui. Pokalbyje rodoma visa komanda, o patvirtinimas ją įvykdo vieną kartą. Kai kuriems patvirtinimams reikia paliesti prieigos raktą. „Leisti rizikingai“ netaikoma DI siūlomoms komandoms ([Patvirtinimai](/lt/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Puslapyje **/account/console/ai** kalbatės su modeliu, kuris gali skaityti ir v
 DI gali klysti. Prieš kai kuriuos veiksmus jis paklausia, o kiti veiksmai gali būti atliekami neklausiant: jis skaito žurnalus ir failus, daro atsargines momentines kopijas, kuria atšakas ir atšakoje atlieka pakeitimus, kuriuos galima atšaukti. Atšakoje leidžiama komandų apvalkalo komanda gali ištrinti ten esančius failus. Prieš pradėdami turėkite išbandytą atsarginę kopiją.
 
 Redaguota žinutė išlaiko ankstesnę versiją, o versijų rodyklėmis pereinama tarp šakų. Pokalbiai išvardyti pagal paskutinį naudojimą, juos galima prisegti, vėl atverti ir ištrinti. Norint atverti išsaugotą pokalbį, konfigūracija turi būti atrakinta. Žetonų skaitikliai prie atsakymo rodo įvesties ir išvesties žetonus, o kai tiekėjas yra Rediacc AI, kreditų žyma rodo likutį.
+
+## Komandos teksto laukelyje
+
+Pokalbio teksto laukelis priima ne tik žodžius, bet ir komandas. Komanda vykdoma iš karto, ir joks modelis neklausiamas. Tai veikia ir ten, kur nenustatytas joks DI tiekėjas.
+
+1. Įrašykite `rdc` ir tarpą arba įrašykite `/`, kad pasirinktumėte iš komandų sąrašo. Laukelis virsta komandų eilute su pasiūlymais.
+2. Paspauskite Enter, kad įvykdytumėte eilutę. Komanda, kuriai reikia patvirtinimo, pirmiausia paklausia, kaip ir visur konsolėje. Eilutė, kurioje ko nors trūksta, nevykdoma, o **Pildyti kaip formą** čia pat atveria jos formą.
+3. Įklijuokite kelias eilutes, kurių kiekviena prasideda `rdc`, ir gausite vieną sąrašą. Prieš įvykdant pirmąjį žingsnį jame rodomi visi žingsniai ir tai, kas trukdo, o pirmasis nepavykęs žingsnis sustabdo likusius.
+4. Tuščiame laukelyje paspauskite rodyklę aukštyn, kad sugrąžintumėte paskutinę komandą.
+
+Žinoma komanda be `rdc` tik pasiūloma kaip komanda. Enter ją nusiunčia asistentui kaip žodžius. **Verčiau paklausti asistento** tą patį padaro su eilute, prasidedančia `rdc`.
+
+**Ar asistentas skaito šias komandas?** Su kita žinute taip: komanda ir iki 4000 jos išvesties simbolių perduodami DI tiekėjui. Tai nurodyta prie kiekvienos komandos, ir vienu paspaudimu ją galima nuslėpti nuo asistento. **Slėpti mano komandas nuo asistento** pokalbio nustatymų meniu tai daro su visomis vieno žmogaus komandomis. Savininkai ir administratoriai tai gali padaryti visiems nariams DI tiekėjų puslapyje.
+
+Komandos, įvykdytos, kai neatvertas joks pokalbis, pateikiamos skiltyje **Mano komandos**. Asistentas jų niekada neskaito.
 
 ## Portalo nustatymai pokalbyje
 

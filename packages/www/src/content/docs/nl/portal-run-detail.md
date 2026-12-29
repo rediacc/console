@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: nl
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Details van een uitvoering in het portaal
@@ -50,7 +50,7 @@ Een losgekoppelde uitvoering die nog loopt, volgt haar taak op de machine, en de
 ## Opnieuw uitvoeren en Nu uitvoeren
 <!-- proof: run-again -->
 
-**Opnieuw uitvoeren** typt de opgeslagen opdrachtregel in de Terminal en voert niets uit, zodat elke normale controle nog steeds geldt wanneer u op Enter drukt. Opties die door het maskeren van geheimen zijn verwijderd, blijven leeg en worden genoemd bij **Opnieuw invoeren**, en opties die deze versie niet meer heeft, worden weggelaten en genoemd. De knop wacht totdat de uitvoering heeft geantwoord, en is uitgeschakeld met de reden erbij wanneer de opdracht niet meer bestaat.
+**Opnieuw uitvoeren** typt de opgeslagen opdrachtregel in het tekstvak van de assistent en voert niets uit, zodat elke normale controle nog steeds geldt wanneer u op Enter drukt. Opties die door het maskeren van geheimen zijn verwijderd, blijven leeg en worden genoemd bij **Opnieuw invoeren**, en opties die deze versie niet meer heeft, worden weggelaten en genoemd. De knop wacht totdat de uitvoering heeft geantwoord, en is uitgeschakeld met de reden erbij wanneer de opdracht niet meer bestaat.
 
 **Nu uitvoeren** verschijnt alleen voor de uitvoerder van de uitvoering, en alleen voor een opdracht die niet destructief is en geen gemaskeerd argument had. Met één klik worden de opgeslagen argumenten ingediend en opent de pagina van de nieuwe uitvoering. Bij een uitvoering die de assistent heeft gestart, staat in plaats daarvan **Het gesprek openen**.
 

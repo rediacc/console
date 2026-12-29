@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: et
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Veebiportaalis on kolm AI lehte: assistendi vestlus, pakkujate loend, millest ve
 
 Vestlus aadressil **/account/console/ai** on vestlus mudeliga, mis saab organisatsiooni infrastruktuuri lugeda ja sellega töötada samade käskude kaudu nagu [veebikonsool](/et/docs/web-console). See vastab küsimustele, näiteks millised hoidlad töötavad, millal iga varukoopia viimati töötas või kas midagi on halvas seisus, ja tegutseb vastuse põhjal.
 
-1. Ava vestlus ja kirjuta küsimus või juhis. Stop lõpetab vastuse, mis alles voogedastab.
+1. Ava vestlus ja kirjuta küsimus või juhis. Stop lõpetab vastuse, mis alles voogedastab. [Käsud](#commands-in-the-text-box) lähevad samasse kasti.
 2. Ressursi nimetamise vältimiseks ava vestlus masina või hoidla lehelt, mis lisab selle kontekstina.
 3. Soovi korral vali mudel ja pingutus. Mõlemad on vaikimisi pakkuja profiilist ja kehtivad järgmisele sõnumile.
 4. Kontrolli iga käsku, mida vestlus kinnituse ootel kinni hoiab. Vestlus näitab täielikku käsku ja kinnitus käivitab selle käsu üks kord. Mõni kinnitus vajab pääsuvõtme puudutust. Ohtlik lubamine ei hõlma käske, mida AI pakub ([Kinnitused](/et/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Vestlus aadressil **/account/console/ai** on vestlus mudeliga, mis saab organisa
 AI võib eksida. Mõne sammu eel ta küsib ja teised sammud võivad käivituda küsimata: ta loeb logisid ja faile, teeb varukoopia hetktõmmiseid, loob forke ning teeb forkis muudatusi, mida saab tagasi võtta. Forkis lubatud shelli käsk võib seal faile kustutada. Enne alustamist olgu sul olemas testitud varukoopia.
 
 Muudetud sõnum säilitab varasema versiooni ning versiooninooled liiguvad harude vahel. Vestlused on loetletud viimase kasutuse järgi ning neid saab kinnitada, uuesti avada ja kustutada. Salvestatud vestluse avamine vajab avatud konfiguratsiooni. Vastuse kõrval olevad tokeniloendurid näitavad sisend- ja väljundtokeneid ning krediidimärk näitab saldot, kui pakkuja on Rediacc AI.
+
+## Käsud tekstikastis
+
+Vestluse tekstikast võtab peale sõnade vastu ka käske. Käsk käivitub otse ja ühelt mudelilt ei küsita. See toimib ka seal, kus AI pakkujat pole seadistatud.
+
+1. Trüki `rdc` ja tühik või trüki `/`, et valida käskude loendist. Kast muutub soovitustega käsureaks.
+2. Rea käivitamiseks vajuta Enter. Kinnitust vajav käsk küsib enne, nagu kõikjal konsoolis. Rida, millel midagi puudub, ei käivitu, ja **Täida vormina** avab selle vormi kohapeal.
+3. Kleebi mitu rida, millest igaüks algab sõnaga `rdc`, ja saad ühe loendi. See näitab iga sammu ja seda, mis on ees, enne kui esimene käivitub, ning esimene nurjunud samm peatab ülejäänud.
+4. Vajuta tühjas kastis ülesnoolt, et viimane käsk tagasi tuua.
+
+Tuntud käsku ilma `rdc` sõnata ainult pakutakse käsuna. Enter saadab selle assistendile sõnadena. **Küsi hoopis assistendilt** teeb sama reaga, mis algab sõnaga `rdc`.
+
+**Kas assistent loeb neid käske?** Järgmise sõnumiga jah: käsk ja kuni 4000 märki selle väljundist lähevad AI pakkujale. Iga käsk ütleb seda ja üks vajutus varjab selle assistendi eest. **Varja minu käsud assistendi eest** vestluse seadete menüüs teeb seda ühe inimese kõigi käskudega. Omanikud ja administraatorid saavad seda teha kõigi liikmete jaoks AI pakkujate lehel.
+
+Käsud, mis käivituvad siis, kui ükski vestlus pole avatud, on jaotises **Minu käsud**. Assistent ei loe neid kunagi.
 
 ## Portaali seaded vestluses
 

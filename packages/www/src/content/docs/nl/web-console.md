@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: nl
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 ---
 
 # Webconsole
@@ -30,18 +30,34 @@ Eén keer ontgrendelen geldt voor elk open tabblad, en na herladen blijft de con
 
 1. Zoek de opdracht in de catalogus of met het opdrachtenpalet (Cmd-K of Ctrl-K).
 2. Vul het formulier in. Kiezers tonen machines, repository's, datastores, opslag, clusters, cloudproviders en back-upstrategieën, en een handmatig getypte waarde wordt ook geaccepteerd.
-3. Klik op **Uitvoeren**. De opdracht en de sleutels van de configuratiedelen die de dienst daarvoor opent, gaan versleuteld naar de opdrachtdienst, en de uitvoer stroomt terug. Zie [wat de gehoste opdrachtdienst opent, en hoe lang](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Klik op **Uitvoeren**. Waar de opdracht eerst iets vraagt, staat de vraag op de pagina onder het formulier ([Goedkeuringen](#approvals)). De opdracht en de sleutels van de configuratiedelen die de dienst daarvoor opent, gaan versleuteld naar de opdrachtdienst, en de uitvoer stroomt terug. Zie [wat de gehoste opdrachtdienst opent, en hoe lang](/nl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Kopieer de bijbehorende CLI-opdrachtregel die op het formulier staat naar een terminal of script.
+
+Een uitvoering wordt als kaart getoond, met de stappen en het resultaat onder **Uitvoering** en de afgedrukte tekst onder **Uitvoer**. Een lange opdracht gaat op de achtergrond verder, en u kunt de pagina verlaten. Wordt de configuratie intussen vergrendeld, dan vraagt de kaart om te ontgrendelen en gaat daarna verder.
 
 Kiezers filteren afhankelijk van elkaar: als u een machine kiest, beperkt de repositorykiezer zich tot die machine, en een ref-bouwer stelt `name:tag@machine` samen. Sommige kiezers voeren live een opdracht uit, bijvoorbeeld voor de containers op een machine.
 
 Veel opdrachten die de configuratie wijzigen, zoals `config set` of `machine add`, draaien ook op de opdrachtdienst. De dienst geeft de wijziging terug, en de browser controleert die en slaat ze op. Opdrachten die daar niet kunnen draaien, zoals `config edit`, gaan naar de configuratie-editor van de console, waar de wijziging wordt versleuteld en gepusht. Zie [Proxy en executor](/nl/docs/proxy-and-executor) voor welke opdrachten op afstand worden uitgevoerd.
 
+## Een opdracht typen
+
+Ook het tekstvak van de assistent neemt opdrachten aan, op de eigen pagina en in het paneel naast elke andere pagina. Een regel die met `rdc` begint, wordt direct uitgevoerd, en er wordt geen model geraadpleegd. Zie [Opdrachten in het tekstvak](/nl/docs/ai-console#commands-in-the-text-box).
+
+## Recepten
+
+Een recept leidt vraag voor vraag door een taak, bijvoorbeeld een eerste server, een kopie van een app of een back-up met een test. Recepten staan boven de lijst met alle opdrachten, bij **Aan de slag** en in een lege chat.
+
+1. Kies een recept. Een kaart vermeldt wat het doet, welke opdrachten het hier uitvoert en wat er daarna blijft staan.
+2. Beantwoord elke vraag met **Ja** of **Niet nu**. Alleen wat op dit systeem ontbreekt, wordt gevraagd, en elke opdracht vraagt om de goedkeuringen die ze altijd nodig heeft.
+3. Aan het einde biedt het recept aan om te verwijderen wat het heeft gemaakt, of om het te houden.
+
+Een recept gaat verder als er een andere pagina wordt geopend. **Niet nu** beëindigt het en noemt wat tot dan toe is gemaakt.
+
 ## Goedkeuringen
 
 Een gevaarlijke opdracht wijzigt of verwijdert gegevens op een machine of repository en heeft een goedkeuring nodig.
 
-- **Veilige modus (standaard).** De console toont de volledige opdracht en vraagt om één bevestiging met de goedkeuringssleutel, één keer geldig voor die opdracht.
+- **Veilige modus (standaard).** De console toont de volledige opdracht en vraagt om één bevestiging met de goedkeuringssleutel, één keer geldig voor die opdracht. Een opdracht die iets vernietigt, vraagt ook om de naam van het doel, met de hand getypt.
 - **Gevaarlijk toestaan.** Als de organisatie dit inschakelt, kan een lid het aanzetten voor 15 minuten tot 8 uur. Een banner toont de eindtijd, en het eindigt eerder als de configuratie wordt vergrendeld.
 - **Valt er niet onder.** Ook als Gevaarlijk toestaan aanstaat, wordt voor grand-repository's en het verwijderen van een hele repository om bevestiging gevraagd, en Gevaarlijk toestaan geldt niet voor opdrachten die een AI voorstelt. De AI vraagt het lid om goedkeuring vóór sommige stappen, en andere stappen kunnen zonder vraag worden uitgevoerd.
 
@@ -54,7 +70,7 @@ De opdrachtdienst maakt alleen verbinding met machines met een vastgelegde hosti
 ## Navigeren
 
 - **Resourcepagina's** tonen machines, repository's en taken, met de opdrachten als acties erbij.
-- **Uitvoeringsgeschiedenis** bewaart eerdere uitvoeringen per sessie, zodat u de uitvoer kunt nakijken en met dezelfde parameters opnieuw kunt uitvoeren.
+- **[Uitvoeringen](/nl/docs/portal-runs)** bewaart de opdrachten van de laatste 30 dagen, om een resultaat na te kijken en een opdracht opnieuw uit te voeren.
 
 ## Gerelateerd
 

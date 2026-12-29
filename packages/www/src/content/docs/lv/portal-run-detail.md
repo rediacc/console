@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: lv
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Izpildes dati portālā
@@ -45,7 +45,7 @@ Atsaistīta izpilde, kas vēl notiek, seko savam darbam ierīcē, un soļi kart�
 
 ## Izpildīt vēlreiz un Izpildīt tagad
 
-**Izpildīt vēlreiz** ieraksta saglabāto komandrindu terminālī un neko neizpilda, tāpēc, nospiežot Enter, joprojām notiek visas parastās pārbaudes. Opcijas, ko noņēma noslēpumu maskēšana, paliek tukšas un ir nosauktas rindā **Ievadiet vēlreiz**, bet opcijas, kuru šajā versijā vairs nav, tiek izlaistas un nosauktas. Poga gaida, līdz izpilde ir atbildējusi, un, ja komandas vairs nav, tā nav pieejama un ir norādīts iemesls.
+**Izpildīt vēlreiz** ieraksta saglabāto komandrindu asistenta teksta laukā un neko neizpilda, tāpēc, nospiežot Enter, joprojām notiek visas parastās pārbaudes. Opcijas, ko noņēma noslēpumu maskēšana, paliek tukšas un ir nosauktas rindā **Ievadiet vēlreiz**, bet opcijas, kuru šajā versijā vairs nav, tiek izlaistas un nosauktas. Poga gaida, līdz izpilde ir atbildējusi, un, ja komandas vairs nav, tā nav pieejama un ir norādīts iemesls.
 
 **Izpildīt tagad** redz tikai izpildes autors un tikai komandai, kas nav destruktīva un kurā nebija maskētu argumentu. Ar vienu klikšķi saglabātos argumentus iesniedz un atver jaunās izpildes lapu. Izpildei, ko sāka asistents, tā vietā ir **Atvērt sarunu**.
 

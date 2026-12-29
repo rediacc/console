@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: pl
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Portal zawiera trzy strony związane z AI: czat z asystentem, listę dostawców,
 
 Czat pod adresem **/account/console/ai** to rozmowa z modelem, który może odczytywać i obsługiwać infrastrukturę organizacji za pomocą tych samych poleceń co [konsola internetowa](/pl/docs/web-console). Odpowiada na pytania, na przykład które repozytoria działają, kiedy ostatnio wykonano każdą kopię zapasową lub czy coś działa nieprawidłowo, i na tej podstawie wykonuje działania.
 
-1. Otwórz czat i wpisz pytanie lub polecenie. **Zatrzymaj** przerywa odpowiedź, która jeszcze jest przesyłana.
+1. Otwórz czat i wpisz pytanie lub polecenie. **Zatrzymaj** przerywa odpowiedź, która jeszcze jest przesyłana. [Polecenia](#commands-in-the-text-box) wpisuje się w to samo pole.
 2. Aby nie musieć nazywać zasobu, otwórz czat ze strony maszyny lub repozytorium. Zasób zostanie dołączony jako kontekst.
 3. Opcjonalnie wybierz model i wysiłek. Domyślnie pochodzą one z profilu dostawcy i dotyczą następnej wiadomości.
 4. Sprawdź każde polecenie, które czat wstrzymuje do zatwierdzenia. Czat pokazuje pełne polecenie, a zatwierdzenie uruchamia je jeden raz. Niektóre zatwierdzenia wymagają potwierdzenia kluczem. Niebezpieczne zezwolenie nie obejmuje poleceń proponowanych przez AI ([Zatwierdzenia](/pl/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Czat pod adresem **/account/console/ai** to rozmowa z modelem, który może odcz
 AI może się mylić. Przed niektórymi krokami pyta, a inne kroki mogą się wykonać bez pytania: czyta logi i pliki, tworzy migawki kopii zapasowych, tworzy forki i wprowadza w forku zmiany, które można cofnąć. Polecenie powłoki dozwolone w forku może w nim usuwać pliki. Zanim zaczniesz, miej sprawdzoną kopię zapasową.
 
 Edytowana wiadomość zachowuje wcześniejszą wersję, a strzałki wersji przełączają między odgałęzieniami. Rozmowy są wymienione według ostatniego użycia i można je przypinać, otwierać ponownie i usuwać. Otwarcie zapisanej rozmowy wymaga odblokowanej konfiguracji. Liczniki tokenów obok odpowiedzi pokazują tokeny wejściowe i wyjściowe, a etykieta kredytów pokazuje saldo, gdy dostawcą jest Rediacc AI.
+
+## Polecenia w polu tekstowym
+
+Pole tekstowe czatu przyjmuje zarówno słowa, jak i polecenia. Polecenie uruchamia się bezpośrednio i żaden model nie jest pytany. Działa to także tam, gdzie nie skonfigurowano żadnego dostawcy AI.
+
+1. Wpisz `rdc` i spację albo wpisz `/`, aby wybrać z listy poleceń. Pole zmienia się w wiersz poleceń z podpowiedziami.
+2. Naciśnij Enter, aby uruchomić wiersz. Polecenie wymagające zatwierdzenia najpierw o nie pyta, jak wszędzie w konsoli. Wiersz, w którym czegoś brakuje, nie uruchamia się, a **Wypełnij jako formularz** otwiera jego formularz w tym samym miejscu.
+3. Wklej kilka wierszy, z których każdy zaczyna się od `rdc`, aby otrzymać jedną listę. Przed uruchomieniem pierwszego pokazuje ona każdy krok i to, co stoi na przeszkodzie, a pierwszy nieudany zatrzymuje pozostałe.
+4. Naciśnij strzałkę w górę w pustym polu, aby przywołać ostatnie polecenie.
+
+Znane polecenie bez `rdc` jest tylko proponowane jako polecenie. Enter wysyła je do asystenta jako zwykły tekst. **Zamiast tego zapytaj asystenta** robi to samo z wierszem zaczynającym się od `rdc`.
+
+**Czy asystent czyta te polecenia?** Przy następnej wiadomości tak: polecenie i do 4000 znaków jego wyniku trafiają do dostawcy AI. Każde polecenie to informuje, a jedno naciśnięcie ukrywa je przed asystentem. **Ukrywaj moje polecenia przed asystentem** w menu ustawień czatu robi to dla wszystkich poleceń jednej osoby. Właściciele i administratorzy mogą to zrobić dla wszystkich członków na stronie dostawców AI.
+
+Polecenia uruchomione, gdy żadna rozmowa nie jest otwarta, znajdują się w sekcji **Moje polecenia**. Asystent nigdy ich nie czyta.
 
 ## Ustawienia portalu na czacie
 

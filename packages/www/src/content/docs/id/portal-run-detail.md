@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: id
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Detail Proses di Portal
@@ -45,7 +45,7 @@ Proses detached yang masih berjalan mengikuti pekerjaannya di mesin, dan langkah
 
 ## Jalankan lagi dan Jalankan sekarang
 
-**Jalankan lagi** mengetikkan baris perintah yang tersimpan ke Terminal dan tidak menjalankan apa pun, sehingga semua pemeriksaan biasa tetap berlaku saat Enter ditekan. Opsi yang dihapus oleh penyamaran rahasia dibiarkan kosong dan disebutkan di bawah **Masukkan lagi**, dan opsi yang tidak lagi ada di versi ini dibuang dan disebutkan. Tombol ini menunggu sampai proses sudah memberi jawaban, dan dinonaktifkan dengan alasan jika perintahnya sudah tidak ada.
+**Jalankan lagi** mengetikkan baris perintah yang tersimpan ke kotak teks asisten dan tidak menjalankan apa pun, sehingga semua pemeriksaan biasa tetap berlaku saat Enter ditekan. Opsi yang dihapus oleh penyamaran rahasia dibiarkan kosong dan disebutkan di bawah **Masukkan lagi**, dan opsi yang tidak lagi ada di versi ini dibuang dan disebutkan. Tombol ini menunggu sampai proses sudah memberi jawaban, dan dinonaktifkan dengan alasan jika perintahnya sudah tidak ada.
 
 **Jalankan sekarang** hanya muncul bagi pelaku proses, hanya untuk perintah yang tidak destruktif dan tidak memiliki argumen yang disamarkan. Satu klik mengirim argumen yang tersimpan dan membuka halaman proses baru. Proses yang dimulai oleh asisten menawarkan **Buka percakapan** sebagai gantinya.
 

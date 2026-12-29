@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: fi
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Portaalin ajon tiedot
@@ -45,7 +45,7 @@ Irrotettuna ajettava ajo, joka on yhä kesken, seuraa työtään koneella, ja va
 
 ## Aja uudelleen ja Aja nyt
 
-**Aja uudelleen** kirjoittaa tallennetun komentorivin Päätteeseen eikä aja mitään, joten kaikki tavalliset tarkistukset ovat edelleen voimassa, kun painat Enteriä. Salaisuuksien peittämisen poistamat valitsimet jätetään tyhjiksi ja luetellaan kohdassa **Anna uudelleen**, ja valitsimet, joita tässä versiossa ei enää ole, jätetään pois ja nimetään. Painike odottaa, kunnes ajo on vastannut, ja se on poissa käytöstä syineen, jos komentoa ei enää ole.
+**Aja uudelleen** kirjoittaa tallennetun komentorivin avustajan tekstikenttään eikä aja mitään, joten kaikki tavalliset tarkistukset ovat edelleen voimassa, kun painat Enteriä. Salaisuuksien peittämisen poistamat valitsimet jätetään tyhjiksi ja luetellaan kohdassa **Anna uudelleen**, ja valitsimet, joita tässä versiossa ei enää ole, jätetään pois ja nimetään. Painike odottaa, kunnes ajo on vastannut, ja se on poissa käytöstä syineen, jos komentoa ei enää ole.
 
 **Aja nyt** näkyy vain ajon käynnistäjälle ja vain, kun kyseessä on komento, joka ei ole tuhoava eikä sisältänyt peitettyä argumenttia. Yksi napsautus lähettää tallennetut argumentit ja avaa uuden ajon sivun. Avustajan käynnistämässä ajossa on sen sijaan **Avaa keskustelu**.
 

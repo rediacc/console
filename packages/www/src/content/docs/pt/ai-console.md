@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: pt
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ O portal web inclui três páginas de IA: o chat do assistente, a lista de forne
 
 O chat em **/account/console/ai** é uma conversa com um modelo que pode ler e operar a infraestrutura da organização através dos mesmos comandos da [consola web](/pt/docs/web-console). Responde a perguntas como quais os repositórios que estão em execução, quando correu pela última vez cada cópia de segurança ou se algo está com problemas, e atua com base na resposta.
 
-1. Abra o chat e escreva uma pergunta ou uma instrução. Stop termina uma resposta que ainda esteja a ser transmitida.
+1. Abra o chat e escreva uma pergunta ou uma instrução. Stop termina uma resposta que ainda esteja a ser transmitida. Os [comandos](#commands-in-the-text-box) escrevem-se na mesma caixa.
 2. Para dispensar a indicação de um recurso, abra o chat a partir da página de uma máquina ou de um repositório, que o anexa como contexto.
 3. Opcionalmente, escolha o modelo e o esforço. Ambos assumem por omissão o perfil do fornecedor e aplicam-se à mensagem seguinte.
 4. Verifique cada comando que o chat retenha a aguardar aprovação. O chat mostra o comando completo, e uma aprovação executa esse comando uma vez. Algumas aprovações exigem um toque na passkey. Permitir por sua conta e risco não abrange os comandos que a IA propõe ([Aprovações](/pt/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ O chat em **/account/console/ai** é uma conversa com um modelo que pode ler e o
 A IA pode errar. Pergunta antes de alguns passos, e outros passos podem correr sem perguntar: lê registos e ficheiros, cria snapshots de cópia de segurança, cria forks e faz num fork alterações que podem ser anuladas. Um comando de shell permitido num fork pode eliminar ficheiros nesse fork. Tenha uma cópia de segurança testada antes de começar.
 
 Uma mensagem editada mantém a versão anterior, e as setas de versão alternam entre ramos. As conversas são listadas por utilização recente e podem ser fixadas, reabertas e eliminadas. Abrir uma conversa guardada exige a configuração desbloqueada. Os contadores de tokens junto de uma resposta mostram os tokens de entrada e de saída, e um selo de créditos mostra o saldo quando o fornecedor é a Rediacc AI.
+
+## Comandos na caixa de texto
+
+A caixa de texto do chat aceita tanto palavras como comandos. Um comando é executado diretamente, e nenhum modelo é consultado. Isto também funciona onde não há nenhum fornecedor de IA configurado.
+
+1. Escreva `rdc` e um espaço, ou escreva `/` para escolher na lista de comandos. A caixa transforma-se numa linha de comandos com sugestões.
+2. Prima Enter para executar a linha. Um comando que precise de aprovação pergunta primeiro, como em toda a consola. Uma linha a que falte algo não é executada, e **Preencher num formulário** abre o respetivo formulário no mesmo local.
+3. Cole várias linhas que comecem todas por `rdc` para obter uma única lista. Esta mostra cada passo e o que está a impedir antes de o primeiro ser executado, e o primeiro que falhar interrompe os restantes.
+4. Prima a seta para cima na caixa vazia para recuperar o último comando.
+
+Um comando conhecido sem `rdc` é apenas proposto como comando. Enter envia-o ao assistente como palavras. **Perguntar ao assistente em vez disso** faz o mesmo com uma linha que comece por `rdc`.
+
+**O assistente lê estes comandos?** Com a mensagem seguinte, sim: o comando e até 4000 caracteres da sua saída vão para o fornecedor de IA. Cada comando indica-o, e um toque impede que chegue ao assistente. **Ocultar os meus comandos do assistente**, no menu de definições do chat, faz isto para todos os comandos de uma pessoa. Os proprietários e administradores podem fazê-lo para todos os membros na página dos fornecedores de IA.
+
+Os comandos executados quando não há nenhuma conversa aberta ficam em **Os meus comandos**. O assistente nunca os lê.
 
 ## Definições do portal no chat
 

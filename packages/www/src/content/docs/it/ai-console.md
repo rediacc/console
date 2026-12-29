@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: it
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Il portale web contiene tre pagine IA: la chat dell'assistente, l'elenco dei pro
 
 La chat su **/account/console/ai** è una conversazione con un modello che può leggere e gestire l'infrastruttura dell'organizzazione tramite gli stessi comandi della [console web](/it/docs/web-console). Risponde a domande come quali repository sono in esecuzione, quando è stato eseguito l'ultimo backup di ciascuno o se qualcosa non è integro, e agisce in base alla risposta.
 
-1. Apri la chat e scrivi una domanda o un'istruzione. Stop interrompe una risposta ancora in streaming.
+1. Apri la chat e scrivi una domanda o un'istruzione. Stop interrompe una risposta ancora in streaming. I [comandi](#commands-in-the-text-box) vanno nella stessa casella.
 2. Per non dover indicare una risorsa, apri la chat da una pagina di macchina o di repository, che la allega come contesto.
 3. Se vuoi, scegli il modello e l'impegno (effort). Entrambi seguono per impostazione predefinita il profilo del provider e valgono per il messaggio successivo.
 4. Controlla ogni comando che la chat trattiene in attesa di approvazione. La chat mostra il comando completo, e un'approvazione esegue quel comando una volta. Alcune approvazioni richiedono un tocco della passkey. Consenti a proprio rischio non copre i comandi che l'IA propone ([Approvazioni](/it/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ La chat su **/account/console/ai** è una conversazione con un modello che può 
 L'IA può sbagliare. Chiede prima di alcuni passaggi, e altri passaggi possono essere eseguiti senza chiedere: legge log e file, crea snapshot di backup, crea fork e apporta in un fork modifiche che si possono annullare. Un comando shell consentito in un fork può eliminare file al suo interno. Prima di iniziare, assicurati di avere un backup collaudato.
 
 Un messaggio modificato conserva la versione precedente, e le frecce di versione permettono di passare da un ramo all'altro. Le conversazioni sono elencate per uso recente e possono essere fissate, riaperte ed eliminate. Aprire una conversazione salvata richiede la configurazione sbloccata. Accanto a una risposta, i contatori di token mostrano i token in ingresso e in uscita, e un chip dei crediti mostra il saldo quando il provider è Rediacc AI.
+
+## Comandi nella casella di testo
+
+La casella di testo della chat accetta comandi oltre alle parole. Un comando viene eseguito direttamente, e nessun modello viene interpellato. Funziona anche dove non è configurato alcun provider di IA.
+
+1. Digita `rdc` e uno spazio, oppure digita `/` per scegliere dall'elenco dei comandi. La casella diventa una riga di comando con suggerimenti.
+2. Premi Invio per eseguire la riga. Un comando che richiede un'approvazione chiede prima, come ovunque nella console. Una riga a cui manca qualcosa non viene eseguita, e **Compila tramite modulo** apre il suo modulo sul posto.
+3. Incolla più righe che iniziano ciascuna con `rdc` per ottenere un elenco. Mostra ogni passaggio e che cosa lo ostacola prima che parta il primo, e il primo che fallisce ferma gli altri.
+4. Premi la freccia su nella casella vuota per richiamare l'ultimo comando.
+
+Un comando noto senza `rdc` viene solo proposto come comando. Invio lo manda all'assistente come parole. **Chiedi invece all'assistente** fa lo stesso con una riga che inizia con `rdc`.
+
+**L'assistente legge questi comandi?** Con il messaggio successivo, sì: il comando e fino a 4.000 caratteri del suo output vanno al provider di IA. Ogni comando lo segnala, e una pressione lo nasconde all'assistente. **Nascondi i miei comandi all'assistente**, nel menu delle impostazioni della chat, lo fa per tutti i comandi di una persona. Proprietari e amministratori possono farlo per tutti i membri nella pagina dei provider di IA.
+
+I comandi eseguiti mentre nessuna conversazione è aperta stanno in **I miei comandi**. L'assistente non li legge mai.
 
 ## Impostazioni del portale nella chat
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: fr
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Le portail web comporte trois pages d'IA : le chat de l'assistant, la liste des 
 
 Le chat à l'adresse **/account/console/ai** est une conversation avec un modèle qui peut lire et exploiter l'infrastructure de l'organisation avec les mêmes commandes que la [console web](/fr/docs/web-console). Il répond à des questions comme quels dépôts tournent, quand chaque sauvegarde a eu lieu pour la dernière fois, ou si quelque chose est en mauvaise santé, et agit selon la réponse.
 
-1. Ouvrez le chat et saisissez une question ou une instruction. Stop interrompt une réponse encore en cours de diffusion.
+1. Ouvrez le chat et saisissez une question ou une instruction. Stop interrompt une réponse encore en cours de diffusion. Les [commandes](#commands-in-the-text-box) vont dans la même zone.
 2. Pour éviter de nommer une ressource, ouvrez le chat depuis la page d'une machine ou d'un dépôt, qui l'attache comme contexte.
 3. Choisissez si vous le souhaitez le modèle et l'effort. Les deux prennent par défaut le profil du fournisseur et s'appliquent au message suivant.
 4. Vérifiez chaque commande que le chat retient en attente d'approbation. Le chat affiche la commande complète, et une approbation exécute cette commande une seule fois. Certaines approbations demandent une validation par clé d'accès (passkey). L'Autorisation à risque ne couvre pas les commandes que l'IA propose ([Approbations](/fr/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Le chat à l'adresse **/account/console/ai** est une conversation avec un modèl
 L'IA peut se tromper. Elle demande avant certaines étapes, et d'autres étapes peuvent s'exécuter sans question : elle lit des journaux et des fichiers, prend des instantanés de sauvegarde, crée des forks et effectue dans un fork des modifications qui peuvent être annulées. Une commande shell autorisée dans un fork peut y supprimer des fichiers. Ayez une sauvegarde testée avant de commencer.
 
 Un message modifié conserve la version précédente, et les flèches de version permettent de passer d'une branche à l'autre. Les conversations sont listées par utilisation récente et peuvent être épinglées, rouvertes et supprimées. L'ouverture d'une conversation enregistrée exige que la configuration soit déverrouillée. Des compteurs de tokens à côté d'une réponse indiquent les tokens d'entrée et de sortie, et une pastille de crédits affiche le solde lorsque Rediacc AI est le fournisseur.
+
+## Commandes dans la zone de texte
+
+La zone de texte du chat accepte les commandes aussi bien que les mots. Une commande s'exécute directement, et aucun modèle n'est sollicité. Cela fonctionne aussi là où aucun fournisseur d'IA n'est configuré.
+
+1. Saisissez `rdc` et une espace, ou saisissez `/` pour choisir dans la liste des commandes. La zone devient une ligne de commande avec des suggestions.
+2. Appuyez sur Entrée pour exécuter la ligne. Une commande qui nécessite une approbation demande d'abord, comme partout dans la console. Une ligne à laquelle il manque quelque chose ne s'exécute pas, et **Remplir via un formulaire** ouvre son formulaire sur place.
+3. Collez plusieurs lignes commençant chacune par `rdc` pour obtenir une liste. Elle montre chaque étape et ce qui la bloque avant que la première s'exécute, et la première qui échoue arrête les suivantes.
+4. Appuyez sur la flèche vers le haut dans la zone vide pour rappeler la dernière commande.
+
+Une commande connue sans `rdc` est seulement proposée comme commande. Entrée l'envoie à l'assistant sous forme de mots. **Demander plutôt à l'assistant** fait de même avec une ligne qui commence par `rdc`.
+
+**L'assistant lit-il ces commandes ?** Avec le message suivant, oui : la commande et jusqu'à 4 000 caractères de sa sortie sont envoyés au fournisseur d'IA. Chaque commande le signale, et une pression suffit pour la cacher à l'assistant. **Cacher mes commandes à l'assistant**, dans le menu des réglages du chat, le fait pour toutes les commandes d'une personne. Les propriétaires et les administrateurs peuvent le faire pour tous les membres sur la page des fournisseurs d'IA.
+
+Les commandes exécutées alors qu'aucune conversation n'est ouverte figurent sous **Mes commandes**. L'assistant ne les lit jamais.
 
 ## Les réglages du portail dans la conversation
 

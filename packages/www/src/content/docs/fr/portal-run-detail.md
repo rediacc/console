@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: fr
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -46,7 +46,7 @@ Une exécution détachée encore en cours suit sa tâche sur la machine, et les 
 
 ## Relancer et Lancer maintenant
 
-**Relancer** saisit la ligne de commande enregistrée dans le Terminal sans rien exécuter, si bien que toutes les vérifications habituelles s'appliquent quand on appuie sur Entrée. Les options que le masquage des secrets a retirées restent vides et sont nommées sous **À saisir de nouveau**, et les options que cette version n'a plus sont écartées et nommées elles aussi. Le bouton attend que l'exécution ait répondu, et il est désactivé, avec la raison, quand la commande n'existe plus.
+**Relancer** saisit la ligne de commande enregistrée dans la zone de texte de l'assistant sans rien exécuter, si bien que toutes les vérifications habituelles s'appliquent quand on appuie sur Entrée. Les options que le masquage des secrets a retirées restent vides et sont nommées sous **À saisir de nouveau**, et les options que cette version n'a plus sont écartées et nommées elles aussi. Le bouton attend que l'exécution ait répondu, et il est désactivé, avec la raison, quand la commande n'existe plus.
 
 **Lancer maintenant** n'apparaît qu'à l'auteur de l'exécution, et seulement pour une commande non destructive qui n'avait aucun argument masqué. Un clic soumet les arguments enregistrés et ouvre la page de la nouvelle exécution. Pour une exécution lancée par l'assistant, **Ouvrir la conversation** est proposé à la place.
 

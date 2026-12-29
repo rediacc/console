@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: ro
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Portalul web are trei pagini AI: chatul asistentului, lista de furnizori din car
 
 Chatul de la **/account/console/ai** este o conversație cu un model care poate citi și opera infrastructura organizației prin aceleași comenzi ca [consola web](/ro/docs/web-console). Răspunde la întrebări precum ce depozite rulează, când a rulat ultima dată fiecare backup sau dacă este ceva în neregulă și acționează pe baza răspunsului.
 
-1. Deschideți chatul și tastați o întrebare sau o instrucțiune. Oprire încheie un răspuns care încă se afișează.
+1. Deschideți chatul și tastați o întrebare sau o instrucțiune. Oprire încheie un răspuns care încă se afișează. [Comenzile](#commands-in-the-text-box) se introduc în aceeași casetă.
 2. Ca să nu trebuiască să numiți o resursă, deschideți chatul din pagina unui sistem sau a unui depozit, care o atașează drept context.
 3. Opțional, alegeți modelul și efortul. Ambele sunt preluate implicit din profilul furnizorului și se aplică mesajului următor.
 4. Verificați fiecare comandă pe care chatul o reține pentru aprobare. Chatul arată comanda completă, iar o aprobare rulează comanda o singură dată. Unele aprobări necesită o confirmare cu cheia de acces. Permitere riscantă nu se aplică comenzilor propuse de AI ([Aprobări](/ro/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Chatul de la **/account/console/ai** este o conversație cu un model care poate 
 AI-ul poate greși. Întreabă înaintea unor pași, iar alți pași pot rula fără întrebare: citește jurnale și fișiere, face instantanee de backup, creează forkuri și face într-un fork modificări care pot fi anulate. O comandă shell permisă într-un fork poate șterge fișiere acolo. Înainte de a începe, aveți un backup testat.
 
 Un mesaj editat își păstrează versiunea anterioară, iar săgețile de versiune trec de la o ramură la alta. Conversațiile sunt listate în ordinea ultimei folosiri și pot fi fixate, redeschise și șterse. Pentru a deschide o conversație salvată, configurația trebuie să fie deblocată. Contoarele de tokenuri de lângă un răspuns arată tokenurile de intrare și de ieșire, iar o etichetă de credite arată soldul când furnizorul este Rediacc AI.
+
+## Comenzi în caseta de text
+
+Caseta de text a chatului acceptă atât cuvinte, cât și comenzi. O comandă rulează direct și niciun model nu este întrebat. Funcționează și acolo unde nu este configurat niciun furnizor AI.
+
+1. Tastați `rdc` și un spațiu sau tastați `/` pentru a alege din lista de comenzi. Caseta devine o linie de comandă cu sugestii.
+2. Apăsați Enter pentru a rula linia. O comandă care necesită o aprobare întreabă mai întâi, ca peste tot în consolă. O linie căreia îi lipsește ceva nu rulează, iar **Completați într-un formular** îi deschide formularul pe loc.
+3. Lipiți mai multe linii care încep fiecare cu `rdc` pentru a obține o singură listă. Aceasta arată fiecare pas și ce stă în cale înainte ca primul să ruleze, iar primul care eșuează le oprește pe celelalte.
+4. Apăsați săgeata în sus în caseta goală pentru a readuce ultima comandă.
+
+O comandă cunoscută fără `rdc` este doar propusă ca o comandă. Enter o trimite asistentului ca text. **Întrebați în schimb asistentul** face același lucru cu o linie care începe cu `rdc`.
+
+**Asistentul citește aceste comenzi?** Cu următorul mesaj, da: comanda și până la 4.000 de caractere din rezultatul ei ajung la furnizorul AI. Fiecare comandă spune acest lucru, iar o singură apăsare o ține departe de asistent. **Ascundeți comenzile mele față de asistent** din meniul de setări al chatului face acest lucru pentru toate comenzile unei persoane. Proprietarii și administratorii pot face acest lucru pentru toți membrii pe pagina furnizorilor AI.
+
+Comenzile rulate când nu este deschisă nicio conversație se află sub **Comenzile mele**. Asistentul nu le citește niciodată.
 
 ## Setările portalului în chat
 

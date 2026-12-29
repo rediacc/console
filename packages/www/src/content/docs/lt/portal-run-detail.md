@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: lt
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Vykdymo informacija portale
@@ -45,7 +45,7 @@ Tebevykstantis atsietas vykdymas seka savo užduotį įrenginyje, o žingsniai k
 
 ## Vykdyti dar kartą ir Vykdyti dabar
 
-**Vykdyti dar kartą** įrašytą komandos eilutę įveda į terminalą ir nieko nevykdo, todėl paspaudus Enter vis tiek atliekamos visos įprastos patikros. Slaptų reikšmių maskavimo pašalintos parinktys paliekamos tuščios ir išvardijamos po **Įveskite iš naujo**, o parinktys, kurių šioje versijoje nebėra, praleidžiamos ir išvardijamos. Mygtukas laukia, kol vykdymas atsakys, o jei komandos nebėra, jis neaktyvus ir nurodoma priežastis.
+**Vykdyti dar kartą** įrašytą komandos eilutę įveda į asistento teksto laukelį ir nieko nevykdo, todėl paspaudus Enter vis tiek atliekamos visos įprastos patikros. Slaptų reikšmių maskavimo pašalintos parinktys paliekamos tuščios ir išvardijamos po **Įveskite iš naujo**, o parinktys, kurių šioje versijoje nebėra, praleidžiamos ir išvardijamos. Mygtukas laukia, kol vykdymas atsakys, o jei komandos nebėra, jis neaktyvus ir nurodoma priežastis.
 
 **Vykdyti dabar** rodomas tik vykdymo autoriui ir tik tada, kai komanda nieko nenaikina ir neturėjo maskuotų argumentų. Vienu paspaudimu pateikiami įrašyti argumentai ir atveriamas naujo vykdymo puslapis. Jei vykdymą pradėjo asistentas, vietoj to siūloma **Atverti pokalbį**.
 

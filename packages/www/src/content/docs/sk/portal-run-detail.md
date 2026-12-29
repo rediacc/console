@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: sk
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Podrobnosti spustenia v portáli
@@ -43,7 +43,7 @@ Uložený výstup príkazu, ktorý spustil asistent, sa otvorí jedným stlačen
 Odpojené spustenie, ktoré ešte beží, sleduje svoju úlohu na stroji a kroky pribúdajú na karte tak, ako prichádzajú. Dokončené spustenie sa vykonávača nikdy nepýta, takže stroj, ktorý už úlohu nepozná, nemôže z uloženej odpovede urobiť chybu.
 
 ## Spustiť znova a Spustiť hneď
-**Spustiť znova** vpíše uložený príkazový riadok do Terminálu a nič nespustí, takže po stlačení klávesu Enter stále platí každá bežná kontrola. Voľby, ktoré odstránilo maskovanie tajomstiev, zostanú prázdne a sú vymenované pod **Zadajte znova**. Voľby, ktoré táto verzia už nemá, sa vynechajú a vymenujú. Tlačidlo čaká, kým spustenie neodpovie, a ak príkaz už neexistuje, je neaktívne s uvedeným dôvodom.
+**Spustiť znova** vpíše uložený príkazový riadok do textového poľa asistenta a nič nespustí, takže po stlačení klávesu Enter stále platí každá bežná kontrola. Voľby, ktoré odstránilo maskovanie tajomstiev, zostanú prázdne a sú vymenované pod **Zadajte znova**. Voľby, ktoré táto verzia už nemá, sa vynechajú a vymenujú. Tlačidlo čaká, kým spustenie neodpovie, a ak príkaz už neexistuje, je neaktívne s uvedeným dôvodom.
 
 **Spustiť hneď** vidí iba autor spustenia a iba pri príkaze, ktorý nie je deštruktívny a nemal žiadny maskovaný argument. Jedno kliknutie odošle uložené argumenty a otvorí stránku nového spustenia. Spustenie, ktoré začal asistent, namiesto toho ponúka **Otvoriť konverzáciu**.
 

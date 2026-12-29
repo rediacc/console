@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: hr
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 ---
 
 # Pojedinosti pokretanja na portalu
@@ -45,7 +45,7 @@ Odvojeno pokretanje koje je još u tijeku prati svoj zadatak na stroju, a koraci
 
 ## Pokreni ponovno i Pokreni odmah
 
-**Pokreni ponovno** upisuje spremljeni naredbeni redak u Terminal i ništa ne pokreće, pa se pri pritisku tipke Enter i dalje primjenjuju sve uobičajene provjere. Opcije koje je maskiranje tajni uklonilo ostaju prazne i navedene su pod **Ponovno upišite**, a opcije koje ova verzija više nema izostavljaju se i navode. Gumb čeka dok pokretanje ne odgovori, a kad naredba više ne postoji, onemogućen je uz navedeni razlog.
+**Pokreni ponovno** upisuje spremljeni naredbeni redak u tekstno polje asistenta i ništa ne pokreće, pa se pri pritisku tipke Enter i dalje primjenjuju sve uobičajene provjere. Opcije koje je maskiranje tajni uklonilo ostaju prazne i navedene su pod **Ponovno upišite**, a opcije koje ova verzija više nema izostavljaju se i navode. Gumb čeka dok pokretanje ne odgovori, a kad naredba više ne postoji, onemogućen je uz navedeni razlog.
 
 **Pokreni odmah** vidi samo autor pokretanja, i to samo za naredbu koja nije destruktivna i nije imala maskiran argument. Jedan klik šalje spremljene argumente i otvara stranicu novog pokretanja. Pokretanje koje je započeo asistent umjesto toga nudi **Otvori razgovor**.
 

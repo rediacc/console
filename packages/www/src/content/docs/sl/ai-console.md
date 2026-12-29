@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sl
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Spletni portal ima tri strani o UI: klepet s pomočnikom, seznam ponudnikov, iz 
 
 Klepet na **/account/console/ai** je pogovor z modelom, ki lahko bere in upravlja infrastrukturo organizacije z istimi ukazi kot [spletna konzola](/sl/docs/web-console). Odgovarja na vprašanja, na primer kateri repozitoriji tečejo, kdaj je bila nazadnje narejena posamezna varnostna kopija in ali je kje kaj narobe, in na podlagi odgovora ukrepa.
 
-1. Odprite klepet in vpišite vprašanje ali navodilo. Gumb Ustavi konča odgovor, ki se še izpisuje.
+1. Odprite klepet in vpišite vprašanje ali navodilo. Gumb Ustavi konča odgovor, ki se še izpisuje. [Ukazi](#commands-in-the-text-box) se vpisujejo v isto polje.
 2. Če ne želite vpisovati imena vira, odprite klepet s strani stroja ali repozitorija. Ta ga priloži kot kontekst.
 3. Po želji izberite model in vloženi trud. Oba privzeto izhajata iz profila ponudnika in veljata od naslednjega sporočila.
 4. Preverite vsak ukaz, ki ga klepet zadrži za odobritev. Klepet prikaže celoten ukaz in odobritev ta ukaz izvede enkrat. Nekatere odobritve zahtevajo potrditev s ključem za dostop. Način Nevarno dovoli ne zajema ukazov, ki jih predlaga UI ([Odobritve](/sl/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Klepet na **/account/console/ai** je pogovor z modelom, ki lahko bere in upravlj
 UI se lahko zmoti. Pred nekaterimi koraki vpraša, drugi koraki pa se lahko izvedejo brez vprašanja: bere dnevnike in datoteke, ustvarja posnetke stanja za varnostne kopije, ustvarja forke in v forku dela spremembe, ki jih je mogoče razveljaviti. Ukaz lupine, ki je v forku dovoljen, lahko tam izbriše datoteke. Pred začetkom imejte preizkušeno varnostno kopijo.
 
 Urejeno sporočilo ohrani prejšnjo različico, puščice za različice pa preklapljajo med vejami. Pogovori so razvrščeni po nedavni uporabi in jih lahko pripnete, znova odprete in izbrišete. Za odprtje shranjenega pogovora mora biti konfiguracija odklenjena. Števci žetonov ob odgovoru kažejo vhodne in izhodne žetone, značka s krediti pa stanje, kadar je ponudnik Rediacc AI.
+
+## Ukazi v besedilnem polju
+
+Besedilno polje klepeta sprejema tako besede kot ukaze. Ukaz se zažene neposredno in noben model ni vprašan. To deluje tudi tam, kjer ni nastavljen noben ponudnik UI.
+
+1. Vpišite `rdc` in presledek ali vpišite `/`, da izberete s seznama ukazov. Polje se spremeni v ukazno vrstico s predlogi.
+2. Pritisnite Enter, da zaženete vrstico. Ukaz, ki potrebuje odobritev, najprej vpraša, kot povsod v konzoli. Vrstica, v kateri nekaj manjka, se ne zažene, **Izpolni kot obrazec** pa na mestu odpre njen obrazec.
+3. Prilepite več vrstic, od katerih se vsaka začne z `rdc`, in dobite en seznam. Pred zagonom prvega pokaže vsak korak in kaj je na poti, prvi neuspešni pa ustavi preostale.
+4. V praznem polju pritisnite puščico gor, da prikličete zadnji ukaz.
+
+Znan ukaz brez `rdc` je le ponujen kot ukaz. Enter ga pošlje pomočniku kot besede. **Raje vprašaj pomočnika** naredi enako z vrstico, ki se začne z `rdc`.
+
+**Ali pomočnik bere te ukaze?** Z naslednjim sporočilom da: ukaz in do 4.000 znakov njegovega izpisa gredo ponudniku UI. Pri vsakem ukazu to piše in z enim pritiskom ga skrijete pred pomočnikom. **Skrivaj moje ukaze pred pomočnikom** v meniju z nastavitvami klepeta to naredi za vse ukaze ene osebe. Lastniki in skrbniki lahko to naredijo za vse člane na strani ponudnikov UI.
+
+Ukazi, zagnani, ko ni odprt noben pogovor, so pod **Moji ukazi**. Pomočnik jih nikoli ne bere.
 
 ## Nastavitve portala v klepetu
 

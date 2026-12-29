@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: id
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Portal web memiliki tiga halaman AI: obrolan asisten, daftar penyedia yang dipak
 
 Obrolan di **/account/console/ai** adalah percakapan dengan model yang dapat membaca dan mengoperasikan infrastruktur organisasi melalui perintah yang sama dengan [konsol web](/id/docs/web-console). Asisten menjawab pertanyaan seperti repositori mana yang berjalan, kapan setiap cadangan terakhir dibuat, atau apakah ada yang tidak sehat, lalu bertindak berdasarkan jawabannya.
 
-1. Buka obrolan dan ketik pertanyaan atau instruksi. Tombol Hentikan mengakhiri balasan yang masih ditulis.
+1. Buka obrolan dan ketik pertanyaan atau instruksi. Tombol Hentikan mengakhiri balasan yang masih ditulis. [Perintah](#commands-in-the-text-box) masuk ke kotak yang sama.
 2. Agar tidak perlu menyebut sumber daya, buka obrolan dari halaman mesin atau repositori. Sumber daya itu lalu dilampirkan sebagai konteks.
 3. Jika perlu, pilih model dan tingkat usaha. Keduanya mengikuti profil penyedia secara default dan berlaku untuk pesan berikutnya.
 4. Periksa setiap perintah yang ditahan obrolan untuk disetujui. Obrolan menampilkan perintah lengkapnya, dan satu persetujuan menjalankan perintah itu satu kali. Beberapa persetujuan memerlukan ketukan passkey. Izin Berbahaya tidak mencakup perintah yang diusulkan AI ([Persetujuan](/id/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Obrolan di **/account/console/ai** adalah percakapan dengan model yang dapat mem
 AI bisa keliru. AI bertanya sebelum beberapa langkah, sedangkan langkah lain dapat berjalan tanpa pertanyaan: AI membaca log dan file, mengambil snapshot cadangan, membuat fork, dan melakukan perubahan di fork yang dapat dibatalkan. Perintah shell yang diizinkan di sebuah fork dapat menghapus file di sana. Siapkan cadangan yang sudah diuji sebelum memulai.
 
 Pesan yang diedit menyimpan versi sebelumnya, dan panah versi berpindah antarcabang. Percakapan diurutkan menurut pemakaian terakhir dan dapat disematkan, dibuka kembali, atau dihapus. Untuk membuka percakapan tersimpan, kunci konfigurasi harus terbuka. Penghitung token di samping balasan menampilkan token masukan dan keluaran, dan penanda kredit menampilkan saldo jika Rediacc AI adalah penyedianya.
+
+## Perintah di kotak teks
+
+Kotak teks obrolan menerima perintah selain kata-kata. Perintah langsung dijalankan, dan tidak ada model yang ditanya. Ini juga berfungsi di tempat yang belum memiliki penyedia AI.
+
+1. Ketik `rdc` dan spasi, atau ketik `/` untuk memilih dari daftar perintah. Kotak berubah menjadi baris perintah dengan saran.
+2. Tekan Enter untuk menjalankan baris. Perintah yang memerlukan persetujuan bertanya terlebih dahulu, seperti di mana pun di konsol. Baris yang kurang sesuatu tidak dijalankan, dan **Isi sebagai formulir** membuka formulirnya di tempat.
+3. Tempel beberapa baris yang masing-masing diawali `rdc` untuk mendapatkan satu daftar. Daftar itu menampilkan setiap langkah dan apa yang menghalangi sebelum yang pertama dijalankan, dan yang pertama gagal menghentikan sisanya.
+4. Tekan panah atas di kotak kosong untuk memunculkan kembali perintah terakhir.
+
+Perintah yang dikenal tanpa `rdc` hanya ditawarkan sebagai perintah. Enter mengirimnya ke asisten sebagai kata-kata. **Tanya asisten saja** melakukan hal yang sama dengan baris yang diawali `rdc`.
+
+**Apakah asisten membaca perintah ini?** Bersama pesan berikutnya, ya: perintah dan hingga 4.000 karakter keluarannya dikirim ke penyedia AI. Setiap perintah menyatakannya, dan satu tekanan merahasiakannya dari asisten. **Rahasiakan perintah saya dari asisten** di menu pengaturan obrolan melakukan ini untuk semua perintah satu orang. Pemilik dan admin dapat melakukannya untuk semua anggota di halaman penyedia AI.
+
+Perintah yang dijalankan saat tidak ada percakapan terbuka berada di bawah **Perintah saya**. Asisten tidak pernah membacanya.
 
 ## Pengaturan Portal di Obrolan
 

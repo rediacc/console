@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: tr
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yar
 
 **/account/console/ai** adresindeki sohbet, kuruluşun altyapısını [web konsolu](/tr/docs/web-console) ile aynı komutlar üzerinden okuyabilen ve yönetebilen bir modelle yapılan konuşmadır. Hangi depoların çalıştığı, her yedeğin en son ne zaman çalıştığı veya sağlıksız bir şey olup olmadığı gibi sorulara yanıt verir ve yanıta göre harekete geçer.
 
-1. Sohbeti açın ve bir soru ya da talimat yazın. Stop, hâlâ akmakta olan bir yanıtı sonlandırır.
+1. Sohbeti açın ve bir soru ya da talimat yazın. Stop, hâlâ akmakta olan bir yanıtı sonlandırır. [Komutlar](#commands-in-the-text-box) da aynı kutuya yazılır.
 2. Bir kaynağı adlandırmayı atlamak için sohbeti bir makine veya depo sayfasından açın; bu, onu bağlam olarak ekler.
 3. İsteğe bağlı olarak modeli ve çabayı seçin. İkisi de varsayılan olarak sağlayıcı profilinden gelir ve sonraki mesaja uygulanır.
 4. Sohbetin onay için beklettiği her komutu kontrol edin. Sohbet tam komutu gösterir ve onay, o komutu bir kez çalıştırır. Bazı onaylar için passkey dokunuşu gerekir. Riskli izin, yapay zekânın önerdiği komutları kapsamaz ([Onaylar](/tr/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Web portalında üç yapay zekâ sayfası bulunur: asistan sohbeti, sohbetin yar
 Yapay zekâ yanılabilir. Bazı adımlardan önce sorar, diğer adımlar ise sorulmadan çalışabilir: günlükleri ve dosyaları okur, yedek anlık görüntüleri alır, fork oluşturur ve bir fork içinde geri alınabilen değişiklikler yapar. Bir fork içinde izin verilen bir kabuk komutu, oradaki dosyaları silebilir. Başlamadan önce test edilmiş bir yedeğiniz olsun.
 
 Düzenlenen bir mesaj önceki sürümü saklar ve sürüm okları dallar arasında gezinir. Konuşmalar son kullanıma göre listelenir; sabitlenebilir, yeniden açılabilir ve silinebilir. Kayıtlı bir konuşmayı açmak için yapılandırmanın kilidinin açık olması gerekir. Yanıtın yanındaki token sayaçları girdi ve çıktı token'larını gösterir; sağlayıcı Rediacc AI olduğunda bir kredi rozeti bakiyeyi gösterir.
+
+## Metin Kutusundaki Komutlar
+
+Sohbetin metin kutusu sözcüklerin yanı sıra komutları da kabul eder. Bir komut doğrudan çalışır ve hiçbir modele sorulmaz. Bu, hiçbir yapay zekâ sağlayıcısının ayarlanmadığı yerde de çalışır.
+
+1. `rdc` ve bir boşluk yazın ya da komut listesinden seçmek için `/` yazın. Kutu, önerili bir komut satırına dönüşür.
+2. Satırı çalıştırmak için Enter'a basın. Onay gerektiren bir komut, konsolun her yerinde olduğu gibi önce sorar. Eksiği olan bir satır çalışmaz; **Form olarak doldur** komutun formunu yerinde açar.
+3. Tek bir liste elde etmek için her biri `rdc` ile başlayan birkaç satır yapıştırın. Liste, ilki çalışmadan önce her adımı ve önünde neyin engel olduğunu gösterir; başarısız olan ilk adım geri kalanları durdurur.
+4. Son komutu geri getirmek için boş kutuda yukarı ok tuşuna basın.
+
+`rdc` olmadan yazılan bilinen bir komut yalnızca komut olarak önerilir. Enter onu asistana sözcük olarak gönderir. **Bunun yerine asistana sor**, `rdc` ile başlayan bir satır için aynısını yapar.
+
+**Asistan bu komutları okur mu?** Sonraki mesajla birlikte evet: komut ve çıktısının en fazla 4.000 karakteri yapay zekâ sağlayıcısına gider. Her komut bunu belirtir ve tek bir basışla komut asistandan saklanır. Sohbetin ayarlar menüsündeki **Komutlarımı asistandan gizle**, bunu bir kişinin tüm komutları için yapar. Sahipler ve yöneticiler bunu Yapay Zekâ Sağlayıcıları sayfasında tüm üyeler için yapabilir.
+
+Hiçbir konuşma açık değilken çalışan komutlar **Komutlarım** altında durur. Asistan bunları hiçbir zaman okumaz.
 
 ## Sohbette Portal Ayarları
 

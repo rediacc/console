@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: de
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Das Webportal enthält drei KI-Seiten: den Assistenten-Chat, die Anbieterliste, 
 
 Der Chat unter **/account/console/ai** ist ein Gespräch mit einem Modell, das die Infrastruktur der Organisation über dieselben Befehle wie die [Web-Konsole](/de/docs/web-console) lesen und bedienen kann. Er beantwortet Fragen wie, welche Repositories laufen, wann jedes Backup zuletzt lief oder ob etwas nicht gesund ist, und handelt auf Grundlage der Antwort.
 
-1. Öffnen Sie den Chat und tippen Sie eine Frage oder eine Anweisung. Mit Stop beenden Sie eine Antwort, die noch gestreamt wird.
+1. Öffnen Sie den Chat und tippen Sie eine Frage oder eine Anweisung. Mit Stop beenden Sie eine Antwort, die noch gestreamt wird. [Befehle](#commands-in-the-text-box) gehören in dasselbe Feld.
 2. Um eine Ressource nicht benennen zu müssen, öffnen Sie den Chat von einer Maschinen- oder Repository-Seite aus, die sie als Kontext anhängt.
 3. Wählen Sie optional Modell und Effort. Beide übernehmen standardmäßig das Anbieterprofil und gelten für die nächste Nachricht.
 4. Prüfen Sie jeden Befehl, den der Chat zur Freigabe zurückhält. Der Chat zeigt den vollständigen Befehl, und eine Freigabe führt diesen Befehl einmal aus. Manche Freigaben erfordern einen Tipp auf den Passkey. „Auf eigenes Risiko erlauben“ gilt nicht für Befehle, die die KI vorschlägt ([Freigaben](/de/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Der Chat unter **/account/console/ai** ist ein Gespräch mit einem Modell, das d
 Die KI kann sich irren. Vor manchen Schritten fragt sie, andere Schritte können ohne Rückfrage laufen: Sie liest Logs und Dateien, erstellt Backup-Snapshots, legt Forks an und nimmt in einem Fork Änderungen vor, die sich rückgängig machen lassen. Ein Shell-Befehl, der in einem Fork erlaubt ist, kann dort Dateien löschen. Sorgen Sie vor dem Start für ein getestetes Backup.
 
 Eine bearbeitete Nachricht behält die frühere Version, und die Versionspfeile wechseln zwischen den Zweigen. Konversationen werden nach letzter Nutzung aufgelistet und lassen sich anheften, wieder öffnen und löschen. Zum Öffnen einer gespeicherten Konversation muss die Config entsperrt sein. Token-Zähler neben einer Antwort zeigen Eingabe- und Ausgabe-Token, und ein Guthaben-Chip zeigt den Stand, wenn Rediacc AI der Anbieter ist.
+
+## Befehle im Textfeld
+
+Das Textfeld des Chats nimmt neben Worten auch Befehle an. Ein Befehl läuft direkt, und kein Modell wird befragt. Das funktioniert auch dort, wo kein KI-Anbieter eingerichtet ist.
+
+1. Tippen Sie `rdc` und ein Leerzeichen, oder tippen Sie `/`, um aus der Liste der Befehle zu wählen. Das Feld wird zu einer Befehlszeile mit Vorschlägen.
+2. Drücken Sie Enter, um die Zeile auszuführen. Ein Befehl, der eine Freigabe braucht, fragt zuerst nach, wie überall in der Konsole. Eine Zeile, in der etwas fehlt, läuft nicht, und **Als Formular ausfüllen** öffnet ihr Formular an Ort und Stelle.
+3. Fügen Sie mehrere Zeilen ein, die jeweils mit `rdc` beginnen, um eine Liste zu erhalten. Sie zeigt jeden Schritt und was ihm im Weg steht, bevor der erste läuft, und der erste, der fehlschlägt, stoppt den Rest.
+4. Drücken Sie im leeren Feld die Pfeiltaste nach oben, um den letzten Befehl zurückzuholen.
+
+Ein bekannter Befehl ohne `rdc` wird nur als Befehl angeboten. Enter sendet ihn als Worte an den Assistenten. **Stattdessen den Assistenten fragen** tut dasselbe mit einer Zeile, die mit `rdc` beginnt.
+
+**Liest der Assistent diese Befehle?** Mit der nächsten Nachricht, ja: Der Befehl und bis zu 4.000 Zeichen seiner Ausgabe gehen an den KI-Anbieter. Jeder Befehl sagt das, und ein Klick hält ihn vom Assistenten fern. **Meine Befehle dem Assistenten vorenthalten** im Einstellungsmenü des Chats tut das für alle Befehle einer Person. Inhaber und Administratoren können es auf der Seite der KI-Anbieter für alle Mitglieder tun.
+
+Befehle, die laufen, während keine Konversation offen ist, stehen unter **Meine Befehle**. Der Assistent liest sie nie.
 
 ## Portal-Einstellungen im Chat
 

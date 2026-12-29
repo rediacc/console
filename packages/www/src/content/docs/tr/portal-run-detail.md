@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: tr
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -46,7 +46,7 @@ Hâlâ süren ayrılmış bir çalıştırma, işini makinede izler ve adımlar 
 
 ## Yeniden çalıştır ve Şimdi çalıştır
 
-**Yeniden çalıştır**, kayıtlı komut satırını Terminal'e yazar ve hiçbir şey çalıştırmaz, bu yüzden Enter'a basıldığında olağan denetimlerin hepsi geçerlidir. Gizli bilgi maskelemesinin kaldırdığı seçenekler boş bırakılır ve **Yeniden girin** başlığı altında adlandırılır, bu sürümde artık bulunmayan seçenekler ise atlanır ve onlar da adlandırılır. Düğme çalıştırma yanıt verene kadar bekler, komut artık yoksa nedeniyle birlikte devre dışı kalır.
+**Yeniden çalıştır**, kayıtlı komut satırını asistanın metin kutusuna yazar ve hiçbir şey çalıştırmaz, bu yüzden Enter'a basıldığında olağan denetimlerin hepsi geçerlidir. Gizli bilgi maskelemesinin kaldırdığı seçenekler boş bırakılır ve **Yeniden girin** başlığı altında adlandırılır, bu sürümde artık bulunmayan seçenekler ise atlanır ve onlar da adlandırılır. Düğme çalıştırma yanıt verene kadar bekler, komut artık yoksa nedeniyle birlikte devre dışı kalır.
 
 **Şimdi çalıştır** yalnızca çalıştırmanın yazarına görünür ve yalnızca yıkıcı olmayan, maskelenmiş bağımsız değişkeni bulunmayan bir komut için çıkar. Tek tıklama kayıtlı bağımsız değişkenleri gönderir ve yeni çalıştırmanın sayfasını açar. Asistanın başlattığı bir çalıştırmada bunun yerine **Sohbeti aç** sunulur.
 

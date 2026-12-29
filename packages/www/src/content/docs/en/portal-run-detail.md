@@ -19,7 +19,7 @@ proofs:
     hash: 'b09f067f382b'
   - id: run-again
     ref: private/account/web/src/components/console/RunAgain.tsx#RunAgainActions
-    hash: '81a49be8bf01'
+    hash: 'bcee7a2a9463'
 ---
 
 # Portal Run Details
@@ -62,7 +62,7 @@ A detached run that is still in flight follows its job on the machine, and the s
 ## Run again and Run now
 <!-- proof: run-again -->
 
-**Run again** types the stored command line into the Terminal and runs nothing, so every normal check still applies when Enter is pressed. Options the secret masking removed are left empty and named under **Enter again**, and options this version no longer has are dropped and named. The button waits until the run has answered, and it is disabled with the reason when the command no longer exists.
+**Run again** types the stored command line into the text box of the assistant and runs nothing, so every normal check still applies when Enter is pressed. Options the secret masking removed are left empty and named under **Enter again**, and options this version no longer has are dropped and named. The button waits until the run has answered, and it is disabled with the reason when the command no longer exists.
 
 **Run now** appears only to the run's author, only for a command that is not destructive and had no masked argument. One click submits the stored arguments and opens the new run's page. A run the assistant started offers **Open the conversation** instead.
 

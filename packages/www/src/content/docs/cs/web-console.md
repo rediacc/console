@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: cs
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 ---
 
 # Webová konzole
@@ -30,18 +30,34 @@ Jedno odemčení platí pro všechny otevřené karty a po opětovném načtení
 
 1. Najděte příkaz v katalogu nebo pomocí palety příkazů (Cmd-K nebo Ctrl-K).
 2. Vyplňte formulář. Výběry nabízejí stroje, repozitáře, datová úložiště, úložiště, clustery, poskytovatele cloudu a strategie zálohování a přijímají i hodnotu napsanou ručně.
-3. Klikněte na **Spustit**. Příkaz a klíče těch částí konfigurace, které pro něj služba otevírá, putují k příkazové službě zašifrované a výstup se průběžně posílá zpět. Viz [co hostovaná příkazová služba otevírá a na jak dlouho](/cs/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Klikněte na **Spustit**. Pokud se příkaz nejdřív ptá, otázka se zobrazí na stránce pod formulářem ([Schvalování](#approvals)). Příkaz a klíče těch částí konfigurace, které pro něj služba otevírá, putují k příkazové službě zašifrované a výstup se průběžně posílá zpět. Viz [co hostovaná příkazová služba otevírá a na jak dlouho](/cs/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Odpovídající příkazový řádek CLI zobrazený ve formuláři můžete zkopírovat do terminálu nebo skriptu.
+
+Běh se zobrazuje jako karta, kde jsou kroky a výsledek pod **Běh** a vypsaný text pod **Výstup**. Dlouhý příkaz pokračuje na pozadí a stránku lze opustit. Pokud se mezitím konfigurace zamkne, karta požádá o odemknutí a pak pokračuje.
 
 Výběry na sebe navazují: volba stroje zúží výběr repozitářů na tento stroj a sestavovač referencí složí `name:tag@machine`. Některé výběry načtou hodnoty přímo spuštěním příkazu, například kontejnery na stroji.
 
 Mnoho příkazů, které mění konfiguraci, například `config set` nebo `machine add`, běží také na příkazové službě. Služba změnu vrátí a prohlížeč ji zkontroluje a uloží. Příkazy, které tam běžet nemohou, například `config edit`, jdou do editoru konfigurace v konzoli, kde se změna zašifruje a odešle. Které příkazy běží vzdáleně, popisuje stránka [Proxy a vykonavatel](/cs/docs/proxy-and-executor).
 
+## Zapsání příkazu
+
+Textové pole asistenta přijímá i příkazy, na jeho vlastní stránce i v panelu vedle každé jiné stránky. Řádek, který začíná na `rdc`, se spustí přímo a žádný model se neptá. Viz [Příkazy v textovém poli](/cs/docs/ai-console#commands-in-the-text-box).
+
+## Recepty
+
+Recept provede úkolem po jedné otázce, například první server, kopii aplikace nebo zálohu s testem. Recepty jsou nad seznamem všech příkazů, v části **Začít** a v prázdném chatu.
+
+1. Vyberte recept. Karta říká, co dělá, které příkazy tady spustí a co po něm zůstane.
+2. Na každou otázku odpovězte **Ano**, nebo **Teď ne**. Ptá se jen na to, co na tomto systému chybí, a každý příkaz žádá o schválení, která potřebuje vždy.
+3. Na konci recept nabídne, že to, co vytvořil, odstraní, nebo to ponechá.
+
+Recept pokračuje i po otevření jiné stránky. **Teď ne** ho ukončí a vyjmenuje, co bylo dosud vytvořeno.
+
 ## Schvalování
 
 Nebezpečný příkaz mění nebo odstraňuje data na stroji či v repozitáři a vyžaduje schválení.
 
-- **Bezpečný režim (výchozí).** Konzole zobrazí celý příkaz a požádá o jedno potvrzení schvalovacím klíčem, platné jednou pro tento příkaz.
+- **Bezpečný režim (výchozí).** Konzole zobrazí celý příkaz a požádá o jedno potvrzení schvalovacím klíčem, platné jednou pro tento příkaz. Příkaz, který něco ničí, navíc žádá jméno svého cíle napsané ručně.
 - **Nebezpečně povolit.** Když to organizace povolí, člen režim zapne na 15 minut až 8 hodin. Banner ukazuje čas konce a režim skončí dříve, když se konfigurace zamkne.
 - **Čeho se to netýká.** Grand repozitáře a odstraňování celých repozitářů vyžadují potvrzení i při zapnutém režimu Nebezpečně povolit a tento režim se nevztahuje na příkazy, které navrhne AI. AI se před některými kroky člena zeptá a jiné kroky mohou proběhnout bez dotazu.
 
@@ -54,7 +70,7 @@ Příkazová služba se připojuje jen ke strojům se zaznamenanou identitou hos
 ## Navigace
 
 - **Stránky zdrojů** vypisují stroje, repozitáře a úlohy a příkazy nabízejí jako akce.
-- **Historie běhů** uchovává minulé běhy po relacích, abyste si mohli prohlédnout výstup a spustit je znovu se stejnými parametry.
+- **[Běhy](/cs/docs/portal-runs)** uchovávají příkazy za posledních 30 dní, abyste si mohli prohlédnout výsledek a spustit příkaz znovu.
 
 ## Související
 

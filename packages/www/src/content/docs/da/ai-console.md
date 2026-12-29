@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: da
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Webportalen har tre AI-sider: chatten med assistenten, listen over udbydere, som
 
 Chatten på **/account/console/ai** er en samtale med en model, der kan læse og betjene organisationens infrastruktur med de samme kommandoer som [webkonsollen](/da/docs/web-console). Den kan for eksempel svare på, hvilke repositories der kører, hvornår den enkelte sikkerhedskopiering sidst kørte, og om noget ikke fungerer, som det skal, og den handler ud fra svaret.
 
-1. Åbn chatten, og skriv et spørgsmål eller en instruktion. Stop afbryder et svar, der stadig streames.
+1. Åbn chatten, og skriv et spørgsmål eller en instruktion. Stop afbryder et svar, der stadig streames. [Kommandoer](#commands-in-the-text-box) skrives i det samme felt.
 2. Åbn chatten fra siden for en maskine eller et repository, hvis du ikke vil skrive navnet på ressourcen. Så vedhæftes den som kontekst.
 3. Vælg eventuelt model og indsats. Begge har udbyderprofilen som standard og gælder for den næste besked.
 4. Kontrollér hver kommando, som chatten holder tilbage til godkendelse. Chatten viser hele kommandoen, og en godkendelse kører den kommando én gang. Nogle godkendelser kræver et tryk med adgangsnøglen. Tillad med risiko dækker ikke kommandoer, som AI'en foreslår ([Godkendelser](/da/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Chatten på **/account/console/ai** er en samtale med en model, der kan læse og
 AI'en kan tage fejl. Den spørger før nogle trin, og andre trin kan køre uden et spørgsmål: den læser logfiler og filer, tager backup-snapshots, laver forks og foretager ændringer i en fork, som kan fortrydes. En shell-kommando, der er tilladt i en fork, kan slette filer dér. Sørg for at have en afprøvet sikkerhedskopi, før du går i gang.
 
 En redigeret besked bevarer den tidligere version, og versionspilene skifter mellem forgreningerne. Samtaler vises efter seneste brug og kan fastgøres, genåbnes og slettes. Konfigurationen skal være låst op, før en gemt samtale kan åbnes. Tokentællere ved et svar viser input- og outputtokens, og en kreditmarkering viser saldoen, når Rediacc AI er udbyder.
+
+## Kommandoer i tekstfeltet
+
+Chattens tekstfelt tager imod både kommandoer og ord. En kommando køres direkte, og ingen model bliver spurgt. Det virker også, hvor der ikke er sat nogen AI-udbyder op.
+
+1. Skriv `rdc` og et mellemrum, eller skriv `/` for at vælge fra listen over kommandoer. Feltet bliver til en kommandolinje med forslag.
+2. Tryk på Enter for at køre linjen. En kommando, der kræver en godkendelse, spørger først, ligesom alle andre steder i konsollen. En linje, hvor noget mangler, køres ikke, og **Udfyld som formular** åbner dens formular på stedet.
+3. Indsæt flere linjer, der hver begynder med `rdc`, for at få én liste. Den viser hvert trin og hvad der står i vejen, før det første køres, og det første, der fejler, stopper resten.
+4. Tryk på pil op i det tomme felt for at hente den seneste kommando frem igen.
+
+En kendt kommando uden `rdc` bliver kun tilbudt som kommando. Enter sender den til assistenten som ord. **Spørg assistenten i stedet** gør det samme med en linje, der begynder med `rdc`.
+
+**Læser assistenten disse kommandoer?** Med den næste besked, ja: kommandoen og op til 4.000 tegn af dens output sendes til AI-udbyderen. Hver kommando oplyser det, og ét tryk holder den skjult for assistenten. **Hold mine kommandoer skjult for assistenten** i chattens indstillingsmenu gør det for alle en persons kommandoer. Ejere og administratorer kan gøre det for alle medlemmer på siden med AI-udbydere.
+
+Kommandoer, der køres, mens ingen samtale er åben, står under **Mine kommandoer**. Assistenten læser dem aldrig.
 
 ## Portalindstillinger i chatten
 

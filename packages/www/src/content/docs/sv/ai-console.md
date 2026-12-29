@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: sv
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Webbportalen har tre AI-sidor: assistentchatten, leverantörslistan som chatten 
 
 Chatten på **/account/console/ai** är en konversation med en modell som kan läsa och styra organisationens infrastruktur med samma kommandon som [webbkonsolen](/sv/docs/web-console). Den svarar på frågor som vilka repositoryn som körs, när varje säkerhetskopia senast kördes eller om något inte fungerar som det ska, och agerar utifrån svaret.
 
-1. Öppna chatten och skriv en fråga eller en instruktion. **Stoppa** avbryter ett svar som fortfarande strömmar.
+1. Öppna chatten och skriv en fråga eller en instruktion. **Stoppa** avbryter ett svar som fortfarande strömmar. [Kommandon](#commands-in-the-text-box) skrivs i samma ruta.
 2. Om du inte vill behöva namnge en resurs öppnar du chatten från sidan för en maskin eller ett repository, som då bifogas som sammanhang.
 3. Välj eventuellt modell och insatsnivå. Båda hämtas som standard från leverantörsprofilen och gäller nästa meddelande.
 4. Kontrollera varje kommando som chatten håller inne för godkännande. Chatten visar hela kommandot, och ett godkännande kör det kommandot en gång. Vissa godkännanden kräver en tryckning med din passkey. Tillåt farliga åtgärder omfattar inte kommandon som AI:n föreslår ([Godkännanden](/sv/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Chatten på **/account/console/ai** är en konversation med en modell som kan l�
 AI:n kan ha fel. Den frågar före vissa steg, och andra steg kan köras utan fråga: den läser loggar och filer, tar ögonblicksbilder för säkerhetskopior, skapar forkar och gör ändringar i en fork som kan ångras. Ett skalkommando som är tillåtet i en fork kan ta bort filer där. Ha en testad säkerhetskopia innan du börjar.
 
 Ett redigerat meddelande behåller den tidigare versionen, och versionspilarna växlar mellan grenarna. Konversationerna listas efter senaste användning och kan fästas, öppnas igen och tas bort. För att öppna en sparad konversation måste konfigurationen vara upplåst. Tokenräknare bredvid ett svar visar indatatokens och utdatatokens, och en kreditetikett visar saldot när Rediacc AI är leverantören.
+
+## Kommandon i textrutan
+
+Chattens textruta tar emot både kommandon och ord. Ett kommando körs direkt, och ingen modell tillfrågas. Det fungerar även där ingen AI-leverantör är konfigurerad.
+
+1. Skriv `rdc` och ett blanksteg, eller skriv `/` för att välja ur listan med kommandon. Rutan blir en kommandorad med förslag.
+2. Tryck på Enter för att köra raden. Ett kommando som behöver ett godkännande frågar först, som överallt i konsolen. En rad där något saknas körs inte, och **Fyll i som formulär** öppnar dess formulär på plats.
+3. Klistra in flera rader som alla börjar med `rdc` för att få en enda lista. Den visar varje steg och vad som står i vägen innan det första körs, och det första som misslyckas stoppar resten.
+4. Tryck på uppåtpilen i den tomma rutan för att hämta tillbaka det senaste kommandot.
+
+Ett känt kommando utan `rdc` erbjuds bara som kommando. Enter skickar det till assistenten som ord. **Fråga assistenten i stället** gör samma sak med en rad som börjar med `rdc`.
+
+**Läser assistenten de här kommandona?** Med nästa meddelande, ja: kommandot och upp till 4 000 tecken av dess utdata skickas till AI-leverantören. Varje kommando anger detta, och ett tryck håller det borta från assistenten. **Håll mina kommandon dolda för assistenten** i chattens inställningsmeny gör detta för alla kommandon från en person. Ägare och administratörer kan göra det för alla medlemmar på sidan för AI-leverantörer.
+
+Kommandon som körs när ingen konversation är öppen finns under **Mina kommandon**. Assistenten läser dem aldrig.
 
 ## Portalens inställningar i chatten
 

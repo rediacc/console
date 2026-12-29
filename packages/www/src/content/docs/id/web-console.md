@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: id
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 ---
 
 # Konsol Web
@@ -30,18 +30,34 @@ Satu kali membuka kunci berlaku untuk semua tab yang terbuka, dan memuat ulang h
 
 1. Cari perintah di katalog atau dengan palet perintah (Cmd-K atau Ctrl-K).
 2. Isi formulir. Pemilih menampilkan daftar mesin, repositori, datastore, penyimpanan, klaster, penyedia cloud, dan strategi pencadangan, dan nilai yang diketik manual juga diterima.
-3. Klik **Jalankan**. Perintah dan kunci bagian-bagian konfigurasi yang dibuka layanan untuknya dikirim ke layanan perintah dalam keadaan terenkripsi, dan keluaran dialirkan kembali. Lihat [apa yang dibuka layanan perintah yang di-hosting, dan berapa lama](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Klik **Jalankan**. Jika perintah bertanya terlebih dahulu, pertanyaannya muncul di halaman di bawah formulir ([Persetujuan](#approvals)). Perintah dan kunci bagian-bagian konfigurasi yang dibuka layanan untuknya dikirim ke layanan perintah dalam keadaan terenkripsi, dan keluaran dialirkan kembali. Lihat [apa yang dibuka layanan perintah yang di-hosting, dan berapa lama](/id/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Salin baris perintah CLI setara yang ditampilkan di formulir ke terminal atau skrip.
+
+Setiap proses ditampilkan sebagai kartu, dengan langkah dan hasilnya di bawah **Proses** dan teks yang dicetak di bawah **Keluaran**. Perintah yang lama terus berjalan di latar belakang, dan halaman dapat ditinggalkan. Jika konfigurasi terkunci sementara itu, kartu meminta pembukaan kunci lalu melanjutkan.
 
 Pemilih saling menyaring: memilih mesin akan mempersempit pemilih repositori ke mesin itu, dan penyusun ref membentuk `name:tag@machine`. Sebagian pemilih menjalankan perintah secara langsung, misalnya kontainer di sebuah mesin.
 
 Banyak perintah yang mengubah konfigurasi, seperti `config set` atau `machine add`, juga dijalankan di layanan perintah. Layanan mengembalikan perubahan, lalu browser memeriksa dan menyimpannya. Perintah yang tidak dapat dijalankan di sana, seperti `config edit`, diarahkan ke editor konfigurasi di konsol, tempat perubahan dienkripsi dan di-push. Lihat [Proxy & Eksekutor](/id/docs/proxy-and-executor) untuk mengetahui perintah mana yang dijalankan dari jarak jauh.
 
+## Mengetik perintah
+
+Kotak teks asisten juga menerima perintah, baik di halamannya sendiri maupun di panel di samping setiap halaman lain. Baris yang diawali `rdc` langsung dijalankan, dan tidak ada model yang ditanya. Lihat [Perintah di kotak teks](/id/docs/ai-console#commands-in-the-text-box).
+
+## Resep
+
+Resep memandu sebuah tugas dengan satu pertanyaan pada satu waktu, misalnya server pertama, salinan sebuah aplikasi, atau cadangan beserta pengujiannya. Resep berada di atas daftar semua perintah, di **Mulai**, dan di obrolan kosong.
+
+1. Pilih resep. Sebuah kartu menjelaskan apa yang dilakukannya, perintah mana yang dijalankannya di sini, dan apa yang tersisa sesudahnya.
+2. Jawab setiap pertanyaan dengan **Ya** atau **Nanti saja**. Hanya yang belum ada di sistem ini yang ditanyakan, dan setiap perintah meminta persetujuan yang selalu dibutuhkannya.
+3. Di akhir, resep menawarkan untuk menghapus yang dibuatnya atau menyimpannya.
+
+Resep terus berjalan saat halaman lain dibuka. **Nanti saja** mengakhirinya dan menyebutkan apa yang sudah dibuat sejauh itu.
+
 ## Persetujuan
 
 Perintah berbahaya mengubah atau menghapus data di mesin atau repositori dan memerlukan persetujuan.
 
-- **Mode aman (default).** Konsol menampilkan perintah lengkap dan meminta satu ketukan kunci persetujuan, berlaku untuk perintah itu satu kali.
+- **Mode aman (default).** Konsol menampilkan perintah lengkap dan meminta satu ketukan kunci persetujuan, berlaku untuk perintah itu satu kali. Perintah yang menghancurkan sesuatu juga meminta nama targetnya, diketik dengan tangan.
 - **Izin Berbahaya.** Jika organisasi mengaktifkannya, anggota menyalakannya selama 15 menit hingga 8 jam. Banner menampilkan waktu berakhirnya, dan izin ini berakhir lebih awal saat konfigurasi terkunci.
 - **Tidak tercakup.** Repositori grand dan penghapusan seluruh repositori tetap meminta persetujuan meskipun Izin Berbahaya sedang aktif, dan Izin Berbahaya tidak mencakup perintah yang diusulkan AI. AI bertanya kepada anggota sebelum beberapa langkah, sedangkan langkah lain dapat berjalan tanpa pertanyaan.
 
@@ -54,7 +70,7 @@ Layanan perintah hanya terhubung ke mesin yang identitas host-nya sudah dicatat.
 ## Navigasi
 
 - **Halaman sumber daya** menampilkan daftar mesin, repositori, dan pekerjaan, dengan perintah yang terpasang sebagai tindakan.
-- **Riwayat proses** menyimpan proses sebelumnya per sesi, untuk meninjau keluaran dan menjalankan ulang dengan parameter yang sama.
+- **[Proses](/id/docs/portal-runs)** menyimpan perintah dari 30 hari terakhir, untuk meninjau hasil dan menjalankan perintah lagi.
 
 ## Terkait
 

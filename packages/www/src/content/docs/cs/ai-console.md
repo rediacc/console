@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: cs
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Webový portál má tři stránky věnované AI: chat s asistentem, seznam posky
 
 Chat na adrese **/account/console/ai** je konverzace s modelem, který umí číst a ovládat infrastrukturu organizace pomocí stejných příkazů jako [webová konzole](/cs/docs/web-console). Odpovídá například na to, které repozitáře běží, kdy naposledy proběhla záloha každého z nich nebo zda něco není v pořádku, a podle odpovědi i jedná.
 
-1. Otevřete chat a napište otázku nebo pokyn. Tlačítko Zastavit ukončí odpověď, která se ještě vypisuje.
+1. Otevřete chat a napište otázku nebo pokyn. Tlačítko Zastavit ukončí odpověď, která se ještě vypisuje. Do stejného pole se píší i [příkazy](#commands-in-the-text-box).
 2. Nechcete-li zdroj jmenovat, otevřete chat ze stránky stroje nebo repozitáře. Ten se pak připojí jako kontext.
 3. Volitelně vyberte model a úsilí. Obojí se ve výchozím stavu řídí profilem poskytovatele a platí od další zprávy.
 4. Zkontrolujte každý příkaz, který chat pozdrží ke schválení. Chat ukáže celý příkaz a schválení ho spustí jednou. Některá schválení vyžadují potvrzení přístupovým klíčem. Režim Nebezpečně povolit se nevztahuje na příkazy, které navrhne AI ([Schvalování](/cs/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Chat na adrese **/account/console/ai** je konverzace s modelem, který umí čí
 AI se může mýlit. Před některými kroky se ptá a jiné kroky mohou proběhnout bez dotazu: čte protokoly a soubory, pořizuje snímky záloh, vytváří forky a ve forku provádí změny, které lze vrátit zpět. Příkaz shellu, který je ve forku povolen, v něm může odstranit soubory. Než začnete, mějte otestovanou zálohu.
 
 Upravená zpráva zachovává dřívější verzi a šipky verzí přepínají mezi větvemi. Konverzace jsou seřazené podle posledního použití a lze je připnout, znovu otevřít a odstranit. K otevření uložené konverzace musí být konfigurace odemčená. Počítadla tokenů vedle odpovědi ukazují vstupní a výstupní tokeny, a pokud je poskytovatelem Rediacc AI, štítek s kredity ukazuje zůstatek.
+
+## Příkazy v textovém poli
+
+Textové pole chatu přijímá kromě slov i příkazy. Příkaz se spustí přímo a žádný model se neptá. Funguje to i tam, kde není nastaven žádný poskytovatel AI.
+
+1. Napište `rdc` a mezeru, nebo napište `/` a vyberte ze seznamu příkazů. Pole se změní na příkazový řádek s návrhy.
+2. Stiskem Enter řádek spustíte. Příkaz, který vyžaduje schválení, se nejdřív zeptá, stejně jako všude v konzoli. Řádek, kterému něco chybí, se nespustí a **Vyplnit jako formulář** otevře jeho formulář přímo na místě.
+3. Vložte několik řádků, z nichž každý začíná na `rdc`, a vznikne jeden seznam. Ukáže každý krok a co mu stojí v cestě ještě před spuštěním prvního, a první, který selže, zastaví zbytek.
+4. Šipkou nahoru v prázdném poli vyvoláte poslední příkaz.
+
+Známý příkaz bez `rdc` se jen nabídne jako příkaz. Enter ho odešle asistentovi jako text. **Raději se zeptat asistenta** udělá totéž s řádkem, který začíná na `rdc`.
+
+**Čte asistent tyto příkazy?** S další zprávou ano: příkaz a až 4 000 znaků jeho výstupu odejdou poskytovateli AI. Každý příkaz to uvádí a jedním stisknutím ho před asistentem skryjete. Volba **Skrývat moje příkazy před asistentem** v nabídce nastavení chatu to udělá pro všechny příkazy jednoho člověka. Vlastníci a správci to mohou nastavit pro všechny členy na stránce poskytovatelů AI.
+
+Příkazy spuštěné ve chvíli, kdy není otevřená žádná konverzace, jsou pod **Moje příkazy**. Asistent je nikdy nečte.
 
 ## Nastavení portálu v chatu
 

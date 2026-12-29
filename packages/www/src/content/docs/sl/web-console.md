@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: sl
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 ---
 
 # Spletna konzola
@@ -30,18 +30,34 @@ Eno odklepanje velja za vse odprte zavihke, po ponovnem nalaganju strani pa osta
 
 1. Poiščite ukaz v katalogu ali z ukazno paleto (Cmd-K ali Ctrl-K).
 2. Izpolnite obrazec. Izbirniki naštejejo stroje, repozitorije, shrambe podatkov, shrambe, gruče, ponudnike v oblaku in strategije varnostnega kopiranja, sprejme pa se tudi ročno vnesena vrednost.
-3. Kliknite **Zaženi**. Ukaz in ključi delov konfiguracije, ki jih storitev zanj odpre, gredo šifrirani do ukazne storitve, izpis pa teče nazaj. Glejte, [kaj gostovana ukazna storitev odpre in za koliko časa](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Kliknite **Zaženi**. Če ukaz najprej vpraša, se vprašanje prikaže na strani pod obrazcem ([Odobritve](#approvals)). Ukaz in ključi delov konfiguracije, ki jih storitev zanj odpre, gredo šifrirani do ukazne storitve, izpis pa teče nazaj. Glejte, [kaj gostovana ukazna storitev odpre in za koliko časa](/sl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Enakovredno ukazno vrstico CLI, prikazano na obrazcu, kopirajte v terminal ali skript.
+
+Zagon je prikazan kot kartica, s koraki in rezultatom pod **Zagon** ter z izpisanim besedilom pod **Izpis**. Dolg ukaz teče naprej v ozadju in stran lahko zapustite. Če se medtem konfiguracija zaklene, kartica zahteva odklep in nato nadaljuje.
 
 Izbirniki so med seboj povezani: če izberete stroj, se izbirnik repozitorijev zoži nanj, graditelj referenc pa sestavi `name:tag@machine`. Nekateri izbirniki sproti zaženejo ukaz, na primer za vsebnike na stroju.
 
 Tudi mnogi ukazi, ki spreminjajo konfiguracijo, na primer `config set` ali `machine add`, tečejo na ukazni storitvi. Storitev vrne spremembo, brskalnik pa jo preveri in shrani. Ukazi, ki tam ne morejo teči, na primer `config edit`, gredo v urejevalnik konfiguracije v konzoli, kjer se sprememba šifrira in pošlje. Kateri ukazi tečejo oddaljeno, opisuje stran [Proxy in izvajalnik](/sl/docs/proxy-and-executor).
 
+## Vpis ukaza
+
+Besedilno polje pomočnika sprejema tudi ukaze, na njegovi lastni strani in na plošči ob vsaki drugi strani. Vrstica, ki se začne z `rdc`, se zažene neposredno in noben model ni vprašan. Glejte [Ukazi v besedilnem polju](/sl/docs/ai-console#commands-in-the-text-box).
+
+## Recepti
+
+Recept vodi skozi opravilo z enim vprašanjem naenkrat, na primer prvi strežnik, kopija aplikacije ali varnostna kopija s preizkusom. Recepti so nad seznamom vseh ukazov, pod **Začnite** in v praznem klepetu.
+
+1. Izberite recept. Kartica pove, kaj naredi, katere ukaze tukaj zažene in kaj ostane za njim.
+2. Na vsako vprašanje odgovorite **Da** ali **Ne zdaj**. Vpraša se le po tem, česar v tem sistemu manjka, vsak ukaz pa zahteva odobritve, ki jih vedno potrebuje.
+3. Na koncu recept ponudi, da izbriše, kar je ustvaril, ali to ohrani.
+
+Recept teče naprej, ko odprete drugo stran. **Ne zdaj** ga konča in našteje, kaj je bilo do takrat ustvarjeno.
+
 ## Odobritve
 
 Nevaren ukaz spremeni ali izbriše podatke na stroju ali v repozitoriju in zahteva odobritev.
 
-- **Varni način (privzeto).** Konzola prikaže celoten ukaz in zahteva en dotik ključa za odobritve, ki velja za ta ukaz enkrat.
+- **Varni način (privzeto).** Konzola prikaže celoten ukaz in zahteva en dotik ključa za odobritve, ki velja za ta ukaz enkrat. Ukaz, ki nekaj uniči, zahteva tudi ročno vpisano ime cilja.
 - **Nevarno dovoli.** Ko ga organizacija omogoči, ga član vklopi za čas od 15 minut do 8 ur. Pasica prikazuje čas konca, način pa se konča prej, ko se konfiguracija zaklene.
 - **Ni zajeto.** Glavni repozitoriji in brisanja celotnih repozitorijev zahtevajo odobritev tudi takrat, ko je vklopljen način Nevarno dovoli, ta način pa ne zajema ukazov, ki jih predlaga UI. UI pred nekaterimi koraki vpraša člana, drugi koraki pa se lahko izvedejo brez vprašanja.
 
@@ -54,7 +70,7 @@ Ukazna storitev se povezuje samo s stroji z zabeleženo identiteto gostitelja. P
 ## Krmarjenje
 
 - **Strani virov** naštejejo stroje, repozitorije in opravila, ukazi pa so jim pripeti kot dejanja.
-- **Zgodovina zagonov** hrani pretekle zagone za vsako sejo, da lahko pregledate izpis in jih znova zaženete z istimi parametri.
+- **[Zagoni](/sl/docs/portal-runs)** hranijo ukaze zadnjih 30 dni, da lahko pregledate rezultat in ukaz znova zaženete.
 
 ## Povezane strani
 

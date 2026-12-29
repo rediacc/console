@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: et
-sourceHash: "c06d2ce2d772659a"
+sourceHash: "774576272a299b44"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -46,7 +46,7 @@ Lahti ühendatud käivitus, mis alles käib, jälgib oma tööd masinal ja sammu
 
 ## Käivita uuesti ja Käivita kohe
 
-**Käivita uuesti** kirjutab salvestatud käsurea terminali ega käivita midagi, nii et Enteri vajutamisel kehtivad kõik tavalised kontrollid. Valikud, mille salajaste väärtuste varjamine eemaldas, jäävad tühjaks ja on nimetatud pealkirja **Sisestage uuesti** all, valikud, mida see versioon enam ei tunne, jäetakse välja ja nimetatakse samuti. Nupp ootab, kuni käivitus on vastanud, ning on põhjusega keelatud, kui käsku enam ei ole.
+**Käivita uuesti** kirjutab salvestatud käsurea assistendi tekstikasti ega käivita midagi, nii et Enteri vajutamisel kehtivad kõik tavalised kontrollid. Valikud, mille salajaste väärtuste varjamine eemaldas, jäävad tühjaks ja on nimetatud pealkirja **Sisestage uuesti** all, valikud, mida see versioon enam ei tunne, jäetakse välja ja nimetatakse samuti. Nupp ootab, kuni käivitus on vastanud, ning on põhjusega keelatud, kui käsku enam ei ole.
 
 **Käivita kohe** ilmub ainult käivituse autorile ja ainult käsu puhul, mis ei ole hävitav ja milles polnud varjatud argumenti. Üks klõps saadab salvestatud argumendid ja avab uue käivituse lehe. Abilise algatatud käivituse juures pakutakse selle asemel nuppu **Ava vestlus**.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 17
 language: hr
-sourceHash: "22492efc6d3efe32"
+sourceHash: "0c50cf54dbe951fc"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -20,7 +20,7 @@ Web-portal ima tri AI stranice: razgovor s asistentom, popis pružatelja na koje
 
 Razgovor na adresi **/account/console/ai** razgovor je s modelom koji može čitati infrastrukturu organizacije i upravljati njome istim naredbama kao [web-konzola](/hr/docs/web-console). Odgovara na pitanja poput toga koji repozitoriji rade, kada je koja sigurnosna kopija zadnji put izrađena ili je li nešto neispravno, te postupa prema odgovoru.
 
-1. Otvorite razgovor i upišite pitanje ili uputu. Zaustavi prekida odgovor koji se još ispisuje.
+1. Otvorite razgovor i upišite pitanje ili uputu. Zaustavi prekida odgovor koji se još ispisuje. [Naredbe](#commands-in-the-text-box) se upisuju u isto polje.
 2. Ako ne želite navoditi resurs, otvorite razgovor sa stranice stroja ili repozitorija: resurs se tada prilaže kao kontekst.
 3. Po želji odaberite model i razinu napora. Oboje prema zadanim postavkama dolazi iz profila pružatelja i vrijedi za sljedeću poruku.
 4. Provjerite svaku naredbu koju razgovor zadrži radi odobrenja. Razgovor prikazuje cijelu naredbu, a odobrenje tu naredbu izvršava jednom. Za neka je odobrenja potreban dodir pristupnog ključa. „Opasno dopusti” ne obuhvaća naredbe koje predloži AI ([Odobrenja](/hr/docs/config-storage#approvals)).
@@ -28,6 +28,21 @@ Razgovor na adresi **/account/console/ai** razgovor je s modelom koji može čit
 AI može pogriješiti. Prije nekih koraka pita, a drugi se koraci mogu izvršiti bez pitanja: čita dnevnike i datoteke, uzima sigurnosne snimke stanja, izrađuje forkove i u forku radi promjene koje se mogu poništiti. Naredba ljuske koja je u forku dopuštena može ondje brisati datoteke. Prije nego što počnete, imajte provjerenu sigurnosnu kopiju.
 
 Uređena poruka zadržava prethodnu verziju, a strelicama za verzije prelazite između grana. Razgovori su poredani prema nedavnoj upotrebi i mogu se prikvačiti, ponovno otvoriti i izbrisati. Za otvaranje spremljenog razgovora konfiguracija mora biti otključana. Brojači tokena uz odgovor prikazuju ulazne i izlazne tokene, a oznaka kredita prikazuje stanje kada je pružatelj Rediacc AI.
+
+## Naredbe u tekstnom polju
+
+Tekstno polje razgovora osim riječi prima i naredbe. Naredba se izvršava izravno i nijedan se model ne pita. To radi i ondje gdje nije postavljen nijedan pružatelj AI-ja.
+
+1. Upišite `rdc` i razmak ili upišite `/` za odabir s popisa naredbi. Polje se pretvara u naredbeni redak s prijedlozima.
+2. Pritisnite Enter za pokretanje retka. Naredba kojoj treba odobrenje najprije pita, kao i drugdje u konzoli. Redak kojem nešto nedostaje ne pokreće se, a **Ispuni kao obrazac** otvara njegov obrazac na istom mjestu.
+3. Zalijepite više redaka od kojih svaki počinje s `rdc` da biste dobili jedan popis. On prikazuje svaki korak i što mu stoji na putu prije nego što se pokrene prvi, a prvi koji ne uspije zaustavlja ostale.
+4. Pritisnite strelicu gore u praznom polju da biste vratili zadnju naredbu.
+
+Poznata naredba bez `rdc` samo se nudi kao naredba. Enter je šalje asistentu kao riječi. **Radije pitaj asistenta** čini isto s retkom koji počinje s `rdc`.
+
+**Čita li asistent ove naredbe?** Uz sljedeću poruku, da: naredba i do 4.000 znakova njezina ispisa šalju se pružatelju AI-ja. Svaka naredba to navodi, a jednim pritiskom skriva se od asistenta. **Skrivaj moje naredbe od asistenta** u izborniku postavki razgovora čini to za sve naredbe jedne osobe. Vlasnici i administratori mogu to učiniti za sve članove na stranici pružatelja AI-ja.
+
+Naredbe koje se izvrše dok nijedan razgovor nije otvoren nalaze se pod **Moje naredbe**. Asistent ih nikada ne čita.
 
 ## Postavke portala u razgovoru
 

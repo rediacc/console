@@ -8,7 +8,7 @@ tags:
 subcategory: cli-tools
 order: 8
 language: pl
-sourceHash: "ce58fbd1a08359b1"
+sourceHash: "f3cf0c0ea4863a0f"
 ---
 
 # Konsola internetowa
@@ -30,18 +30,34 @@ Jedno odblokowanie działa we wszystkich otwartych kartach, a po przeładowaniu 
 
 1. Znajdź polecenie w katalogu lub w palecie poleceń (Cmd-K lub Ctrl-K).
 2. Wypełnij formularz. Listy wyboru pokazują maszyny, repozytoria, magazyny danych, pamięci masowe, klastry, dostawców chmury i strategie kopii zapasowych, a można też wpisać wartość ręcznie.
-3. Kliknij **Uruchom**. Polecenie i klucze tych części konfiguracji, które usługa dla niego otwiera, trafiają zaszyfrowane do usługi poleceń, a wynik wraca strumieniem. Zobacz, [co otwiera hostowana usługa poleceń i na jak długo](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
+3. Kliknij **Uruchom**. Gdy polecenie najpierw o coś pyta, pytanie pojawia się na stronie pod formularzem ([Zatwierdzenia](#approvals)). Polecenie i klucze tych części konfiguracji, które usługa dla niego otwiera, trafiają zaszyfrowane do usługi poleceń, a wynik wraca strumieniem. Zobacz, [co otwiera hostowana usługa poleceń i na jak długo](/pl/docs/security-model-console#what-the-hosted-command-service-opens-and-for-how-long).
 4. Skopiuj do terminala lub skryptu równoważne polecenie CLI pokazane w formularzu.
+
+Uruchomienie jest pokazane jako karta: kroki i rezultat są w zakładce **Uruchomienie**, a wypisany tekst w zakładce **Wynik**. Długie polecenie działa dalej w tle i można opuścić stronę. Gdy w tym czasie konfiguracja się zablokuje, karta prosi o odblokowanie, a potem kontynuuje.
 
 Listy wyboru zależą od siebie: wybór maszyny zawęża do niej listę repozytoriów, a konstruktor odwołań składa `name:tag@machine`. Niektóre listy uruchamiają polecenie na żywo, na przykład dla kontenerów na maszynie.
 
 Wiele poleceń, które zmieniają konfigurację, takich jak `config set` czy `machine add`, także działa w usłudze poleceń. Usługa zwraca zmianę, a przeglądarka sprawdza ją i zapisuje. Polecenia, które nie mogą tam działać, takie jak `config edit`, trafiają do edytora konfiguracji w konsoli, gdzie zmiana jest szyfrowana i wysyłana. Które polecenia działają zdalnie, opisuje strona [Proxy i moduł wykonawczy](/pl/docs/proxy-and-executor).
 
+## Wpisywanie polecenia
+
+Pole tekstowe asystenta przyjmuje także polecenia, na jego własnej stronie i w panelu obok każdej innej strony. Wiersz zaczynający się od `rdc` uruchamia się bezpośrednio i żaden model nie jest pytany. Zobacz [Polecenia w polu tekstowym](/pl/docs/ai-console#commands-in-the-text-box).
+
+## Przepisy
+
+Przepis prowadzi przez zadanie, zadając po jednym pytaniu, na przykład pierwszy serwer, kopia aplikacji albo kopia zapasowa z testem. Przepisy znajdują się nad listą wszystkich poleceń, na stronie **Rozpocznij** i w pustym czacie.
+
+1. Wybierz przepis. Karta opisuje, co on robi, jakie polecenia tu uruchamia i co po nim zostaje.
+2. Na każde pytanie odpowiedz **Tak** lub **Nie teraz**. Pytania dotyczą tylko tego, czego brakuje w tym systemie, a każde polecenie prosi o zatwierdzenia, których zawsze wymaga.
+3. Na końcu przepis proponuje usunięcie tego, co utworzył, albo zachowanie.
+
+Przepis działa dalej po otwarciu innej strony. **Nie teraz** kończy go i wymienia to, co do tej pory powstało.
+
 ## Zatwierdzenia
 
 Niebezpieczne polecenie zmienia lub usuwa dane na maszynie albo w repozytorium i wymaga zatwierdzenia.
 
-- **Tryb bezpieczny (domyślny).** Konsola pokazuje pełne polecenie i prosi o jedno potwierdzenie kluczem zatwierdzającym, ważne dla tego polecenia jeden raz.
+- **Tryb bezpieczny (domyślny).** Konsola pokazuje pełne polecenie i prosi o jedno potwierdzenie kluczem zatwierdzającym, ważne dla tego polecenia jeden raz. Polecenie, które coś niszczy, prosi też o ręczne wpisanie nazwy celu.
 - **Niebezpieczne zezwolenie.** Gdy organizacja je włączy, członek uruchamia je na czas od 15 minut do 8 godzin. Baner pokazuje czas zakończenia, a tryb kończy się wcześniej, gdy konfiguracja się zablokuje.
 - **Poza zakresem.** Repozytoria nadrzędne i usuwanie całych repozytoriów wymagają zatwierdzenia także przy włączonym Niebezpiecznym zezwoleniu, a Niebezpieczne zezwolenie nie obejmuje poleceń proponowanych przez AI. Przed niektórymi krokami AI pyta członka, a inne kroki mogą się wykonać bez pytania.
 
@@ -54,7 +70,7 @@ Usługa poleceń łączy się tylko z maszynami z zapisaną tożsamością hosta
 ## Poruszanie się po konsoli
 
 - **Strony zasobów** wypisują maszyny, repozytoria i zadania, z poleceniami dołączonymi jako działania.
-- **Historia uruchomień** przechowuje wcześniejsze uruchomienia z danej sesji, aby przejrzeć wynik i uruchomić ponownie z tymi samymi parametrami.
+- **[Uruchomienia](/pl/docs/portal-runs)** przechowują polecenia z ostatnich 30 dni, aby przejrzeć wynik i uruchomić polecenie ponownie.
 
 ## Powiązane
 
