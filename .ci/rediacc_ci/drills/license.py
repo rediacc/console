@@ -1324,9 +1324,10 @@ class License:
     def leg_d_refusal_on_lapse(self) -> None:
         d, o = self.d, self.o
         d.step("Leg d: renewal refuses, by name, once the subscription has lapsed")
-        self.patch_subscription({"status": "suspended"})
+        # A plan that ran out. A stop is another thing: it has a form of its own, with a reason and a mail.
+        self.patch_subscription({"status": "expired"})
         self.subscription_lapsed = True
-        d.note("subscription suspended")
+        d.note("subscription expired")
 
         self.ssh_run(o.vm_ip, "sudo %s license renew --force --output json" % o.vm_renet)
         d.assert_exit(0, "renew still exits 0: one dead repo must not stop every other backup")

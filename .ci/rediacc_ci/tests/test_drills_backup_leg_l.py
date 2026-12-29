@@ -26,6 +26,11 @@ DEFAULT_KEEP_LAST = 7
 CELL = backup.CELL_BYTES
 
 
+# What the server wants to see before it keeps less, and the receipt of the approval a test stands in for.
+APPROVAL_HEADER = "X-Console-Receipt"
+RECEIPT = "receipt-1"
+
+
 class Plane:
     """The control plane as the leg sees it. `bug` plants one server defect by name."""
 
@@ -97,7 +102,7 @@ class Plane:
             report["gc"].append({"subscriptionId": "sub-1", "freedBytes": freed})
         return report
 
-    def call(self, method: str, url: str, body: object) -> tuple[int, dict]:
+    def call(self, method: str, url: str, body: object, headers: object = None) -> tuple[int, dict]:
         parts = urlsplit(url)
         path = parts.path
         data = body if isinstance(body, dict) else {}
@@ -130,6 +135,9 @@ class Plane:
         if path.endswith("/jobs/job-1"):
             return 200, {"job": {"id": "job-1", "status": "done", "preview": self.preview(0)}}
         if path.endswith("/retention") and method == "PUT":
+            receipt = headers.get(APPROVAL_HEADER) if isinstance(headers, dict) else None
+            if receipt != RECEIPT and self.bug != "no-approval":
+                return 403, {"code": "BACKUP_DELETE_APPROVAL_REQUIRED"}
             asked = int(data["keepLast"])
             if self.bug == "no-wait":
                 self.keep_last = asked
@@ -175,8 +183,7 @@ def _cell_of(digest: str, subject: backup.Backup) -> bytes:
 
 def _wire(subject: backup.Backup, plane: Plane, monkeypatch: pytest.MonkeyPatch) -> None:
     def api(method: str, url: str, body: object = None, headers: object = None) -> str:
-        del headers
-        code, reply = plane.call(method, url, body)
+        code, reply = plane.call(method, url, body, headers)
         subject.status = str(code)
         return json.dumps(reply)
 
@@ -214,6 +221,7 @@ def _wire(subject: backup.Backup, plane: Plane, monkeypatch: pytest.MonkeyPatch)
         return True
 
     monkeypatch.setattr(subject, "api", api)
+    monkeypatch.setattr(subject, "approve_delete", lambda _refusal, _token: RECEIPT)
     monkeypatch.setattr(subject, "put_manifest", put_manifest)
     monkeypatch.setattr(subject, "upload_cells", upload_cells)
     monkeypatch.setattr(subject, "restore_snapshot", restore_snapshot)
@@ -267,7 +275,8 @@ def test_leg_l_passes_against_a_server_that_prunes_to_the_floor_and_frees_after_
 
 
 @pytest.mark.parametrize(
-    "bug", ["no-floor", "no-grace", "no-gc-accounting", "no-wait", "stale-preview"]
+    "bug",
+    ["no-floor", "no-grace", "no-gc-accounting", "no-wait", "stale-preview", "no-approval"],
 )
 def test_leg_l_goes_red_when_the_server_breaks_the_floor_the_grace_the_accounting_or_the_wait(
     subject: backup.Backup, monkeypatch: pytest.MonkeyPatch, bug: str

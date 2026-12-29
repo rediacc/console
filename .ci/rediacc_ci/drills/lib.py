@@ -864,6 +864,19 @@ class Drill:
         data = (body if isinstance(body, str) else json.dumps(body)).encode()
         return self._request("POST", self.api_base() + path, data, jar)
 
+    def account_call(
+        self,
+        method: str,
+        path: str,
+        body: dict,
+        jar: http.cookiejar.CookieJar | None,
+        token: str = "",
+    ) -> tuple[int, str]:
+        """One JSON call to the account server, as the session of `jar` or with an API `token`: the status and the body."""
+        return self._request_status(
+            method, self.api_base() + path, json.dumps(body).encode(), jar, token
+        )
+
     def _request(
         self,
         method: str,
@@ -879,6 +892,7 @@ class Drill:
         url: str,
         data: bytes | None,
         jar: http.cookiejar.CookieJar | None,
+        token: str = "",
     ) -> tuple[int, str]:
         handlers: list[urllib.request.BaseHandler] = []
         if jar is not None:
@@ -887,6 +901,8 @@ class Drill:
         request = https.build_request(url, data=data, method=method, http="any")
         if data is not None:
             request.add_header("Content-Type", "application/json")
+        if token:
+            request.add_header("Authorization", "Bearer %s" % token)
         try:
             with opener.open(request, timeout=30) as response:
                 return response.status, response.read().decode(errors="replace")
@@ -907,6 +923,17 @@ class Drill:
             body["maxActivations"] = max_activations
         self.api_post("/test/ensure-subscription", body)
 
+    def account_totp_code(self, email: str) -> str:
+        """A code of the account's authenticator app that was not spent yet, from the dev-only `/test/totp-code`; empty when there is none."""
+        query = urllib.parse.urlencode({"email": email})
+        url = "%s/test/totp-code?%s" % (self.api_base(), query)
+        status, body = self._request_status("GET", url, None, None)
+        if status == 429:
+            # Each login spends one 30 s step and the seam hands out at most the current and the next, so a third login inside a window is refused until the window turns. Wait it out and ask once more.
+            time.sleep(30 - (time.time() % 30) + 1)
+            status, body = self._request_status("GET", url, None, None)
+        return json_get(body, "code")
+
     def account_session(self, email: str, password: str, jar: http.cookiejar.CookieJar) -> bool:
         """The headless auth chain: login, and when TOTP is enabled complete the challenge from the dev-only `/test/totp-code`. Sets `twofa_used`."""
         self.twofa_used = False
@@ -915,14 +942,7 @@ class Drill:
         challenge = json_get(body, "challengeToken")
         if challenge:
             self.twofa_used = True
-            query = urllib.parse.urlencode({"email": email})
-            url = "%s/test/totp-code?%s" % (self.api_base(), query)
-            status, code_body = self._request_status("GET", url, None, None)
-            if status == 429:
-                # Each login spends one 30 s step and the seam hands out at most the current and the next, so a third login inside a window is refused until the window turns. Wait it out and ask once more; a seam that still has no code fails below.
-                time.sleep(30 - (time.time() % 30) + 1)
-                status, code_body = self._request_status("GET", url, None, None)
-            code = json_get(code_body, "code")
+            code = self.account_totp_code(email)
             if not code:
                 log.error("No TOTP code for %s (is the config store seeded?)" % email)
                 return False
@@ -985,7 +1005,7 @@ class Drill:
         self.note("enrolled 2FA for the drill account %s" % email)
         return True
 
-    def _session_email(self, jar: http.cookiejar.CookieJar, what: str) -> str:
+    def session_email(self, jar: http.cookiejar.CookieJar, what: str) -> str:
         """The account `jar` is logged in as; a jar without a session raises, and names what needed it."""
         email = self.session_emails.get(jar)
         if not email:
@@ -999,7 +1019,7 @@ class Drill:
             data = None if body is None else json.dumps(body).encode()
             return self._request_status(method, self.api_base() + path, data, jar)
 
-        email = self._session_email(jar, "turning the terminal's passkey question off")
+        email = self.session_email(jar, "turning the terminal's passkey question off")
         try:
             changed = terminal_question.turn_off(call, email)
         except terminal_question.QuestionError as exc:
@@ -1012,7 +1032,7 @@ class Drill:
     ) -> str:
         """Mint an API token and return it; an empty answer raises. A token with a backup-storage scope first enrols 2FA for the session's account (idempotent), because the account requires it."""
         if TWO_FACTOR_TOKEN_SCOPES.intersection(scopes):
-            self.account_ensure_two_factor(jar, self._session_email(jar, "a backup-scope token"))
+            self.account_ensure_two_factor(jar, self.session_email(jar, "a backup-scope token"))
         body = self.api_post(
             "/api-tokens",
             {"subscriptionId": subscription_id, "name": name, "scopes": scopes},

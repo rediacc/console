@@ -51,6 +51,7 @@ from rediacc_ci.drills import (
     backup_local_plane,
     backup_renet,
     backup_roundtrip,
+    delete_approval,
     lib,
     vm_ssh,
     wire,
@@ -120,6 +121,7 @@ CELLS_ROOT_VECTORS = (
 VERIFY_MAX_POLLS = 10
 HTTP_OK = "200"
 HTTP_ACCEPTED = "202"
+HTTP_FORBIDDEN = "403"
 # How long a drill waits for one background backup job, and the pause between two polls of it.
 JOB_WAIT_SECONDS = 300
 JOB_POLL_SECONDS = 0.5
@@ -444,6 +446,7 @@ class Backup:
         self.api_token = ""
         self.subscription_id = ""
         self.admin_jar: http.cookiejar.CookieJar | None = None
+        self.approver: delete_approval.DeleteApprover | None = None
         self.session_token = ""
         self.session_mint_url = ""
         self.session_base_url = ""
@@ -868,7 +871,7 @@ class Backup:
         d.note("legs b-d run renet on %s against %s:%s" % (o.vm_ip, bridge, d.gateway_port()))
 
     def teardown_hook(self) -> None:
-        """Restore what the drill changed on the SUBSCRIPTION, because those edits outlive the work directory: a low quota or a suspended subscription left behind fails the NEXT run for a reason nothing explains. A failed restore is reported (Rule T), not swallowed."""
+        """Restore what the drill changed on the SUBSCRIPTION, because those edits outlive the work directory: a low quota or a lapsed subscription left behind fails the NEXT run for a reason nothing explains. A failed restore is reported (Rule T), not swallowed."""
         if self.renet_legs is not None:
             try:
                 self.renet_legs.teardown()
@@ -1946,6 +1949,29 @@ class Backup:
             for snap in _as_list(entry.get("deletedSnapshots"))
         )
 
+    def approve_delete(self, refusal: str, token: str) -> str:
+        """The receipt of an approval, with a passkey, of the step that `refusal` names (`delete_approval`)."""
+        if self.approver is None:
+            if self.admin_jar is None:
+                raise LegStoppedError("no admin session, so nobody can approve a delete")
+            self.approver = delete_approval.DeleteApprover(self.d, self.admin_jar)
+        return self.approver.receipt(refusal, token)
+
+    def declare_keep_last_one(self, lineage: str, token: str) -> None:
+        """Declare a policy that keeps less. The token alone may not: the server refuses it by name until a person has approved exactly this request with a passkey."""
+        url = "%s/retention" % self.backup_api()
+        body = {"lineageGuid": lineage, "keepLast": 1}
+        bearer = {"Authorization": "Bearer %s" % token}
+        refused = self.api("PUT", url, body, bearer)
+        self.capture("PUT /backups/retention (keepLast 1, nobody approved)", refused)
+        self.d.assert_equal(
+            HTTP_FORBIDDEN, self.status, "keeping less is refused without an approval"
+        )
+        self.aj("code", delete_approval.APPROVAL_REQUIRED, "and the refusal asks for a passkey")
+        receipt = self.approve_delete(refused, token)
+        text = self.api("PUT", url, body, {**bearer, delete_approval.RECEIPT_HEADER: receipt})
+        self.capture("PUT /backups/retention (keepLast 1, approved)", text)
+
     def leg_l_gc_and_retention(self) -> None:
         d = self.d
         d.step("Leg l: GC and retention through /test/backup/maintenance, bytes down, floor held")
@@ -1999,13 +2025,7 @@ class Backup:
             "drill-backup-manage",
             ["backup:read", "backup:manage"],
         )
-        policy = self.api(
-            "PUT",
-            "%s/retention" % self.backup_api(),
-            {"lineageGuid": lineage, "keepLast": 1},
-            {"Authorization": "Bearer %s" % manage},
-        )
-        self.capture("PUT /backups/retention (keepLast 1)", policy)
+        self.declare_keep_last_one(lineage, manage)
         d.assert_equal("200", self.status, "a keep-last-1 policy is declared for the lineage")
         declared = _as_list(self.field("policies"))
         answer = declared[0] if declared and isinstance(declared[0], dict) else {}
@@ -2972,15 +2992,8 @@ class Backup:
             self.report_verify(token, bad, "mismatch")
             self.aj("verificationState", "failed", "a bad night marks %s failed" % bad)
 
-        policy = {"Authorization": "Bearer %s" % self.manage_token()}
         for target in (lineage, twin):
-            text = self.api(
-                "PUT",
-                "%s/retention" % self.backup_api(),
-                {"lineageGuid": target, "keepLast": 1},
-                policy,
-            )
-            self.capture("PUT /backups/retention (keepLast 1)", text)
+            self.declare_keep_last_one(target, self.manage_token())
             d.assert_equal("200", self.status, "keep-last-1 is declared")
 
         # Inside the wait the knobs in force keep every one of them, so today's dry run names nothing, on either lineage.
@@ -3350,7 +3363,8 @@ class Backup:
 
     def lapse_subscription(self) -> bool:
         """Move the drill subscription out of an entitled state through the admin PUT (there is no /test route for it). The restore flag lives in `teardown_hook`, because an admin edit outlives the work directory."""
-        self.patch_subscription({"status": "suspended"})
+        # A plan that ran out. A stop is another thing: it has a form of its own, with a reason and a mail.
+        self.patch_subscription({"status": "expired"})
         self.lapsed_subscription = True
         return True
 
@@ -3643,7 +3657,7 @@ class Backup:
             ("h", self.leg_h_machine_wire_conformance),
             ("i", self.leg_i_machine_verify),
             ("j", self.leg_j_write_grant_cannot_read),
-            # Leg l runs before k: k suspends the subscription, and l needs an entitled one to commit snapshots.
+            # Leg l runs before k: k lets the subscription lapse, and l needs an entitled one to commit snapshots.
             ("l", self.leg_l_gc_and_retention),
             # Leg m needs an entitled subscription too (it commits), and runs its clock past leg l's.
             ("m", self.leg_m_scheduled_verify),

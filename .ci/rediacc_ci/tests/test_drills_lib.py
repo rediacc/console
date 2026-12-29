@@ -1068,7 +1068,7 @@ def test_the_dev_only_routes_and_the_admin_chain(
     drill.account_ensure_subscription("a@b.c", "PROFESSIONAL")
     drill.account_ensure_subscription("a@b.c", "PROFESSIONAL", 7)
     assert drill.account_admin_session("a@b.c", "pw", jar)
-    drill.account_patch_subscription(jar, "sub-1", {"status": "suspended"})
+    drill.account_patch_subscription(jar, "sub-1", {"status": "expired"})
     assert _Account.elevated
     posted = [p.split("/v1")[1] for m, p, _b in _Account.seen if m == "POST"]
     assert posted[:3] == [
@@ -1084,7 +1084,7 @@ def test_the_dev_only_routes_and_the_admin_chain(
     assert (
         "PUT",
         "/account/api/v1/admin/subscriptions/sub-1",
-        '{"status": "suspended"}',
+        '{"status": "expired"}',
     ) in _Account.seen
 
 
@@ -1094,7 +1094,7 @@ def test_a_patch_the_account_refuses_raises_with_its_status(
     drill, jar = account
     assert drill.account_session("a@b.c", "pw", jar)
     with pytest.raises(lib.GatewayError, match="403"):
-        drill.account_patch_subscription(jar, "sub-1", {"status": "suspended"})
+        drill.account_patch_subscription(jar, "sub-1", {"status": "expired"})
 
 
 def test_common_args_match_the_bash_parser(monkeypatch: pytest.MonkeyPatch) -> None:
