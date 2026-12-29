@@ -301,8 +301,14 @@ export interface StoreStatus {
   lastRunAt: string | null;
   lastRunStatus: string | null;
   newestSnapshotAt: string | null;
-  /** `failed` when any stream's last verify failed, `ok` when one passed and none failed, else `-`. */
-  verify: 'ok' | 'failed' | '-';
+  /**
+   * `failed` when any stream's last verify failed. `ok` when the newest snapshot of each stream is older than its last good verify.
+   * `not checked` when one is newer, or has none: a fact and no fault, since the full verify takes one repository per run. `-`
+   * when nothing was verified yet.
+   */
+  verify: 'ok' | 'failed' | 'not checked' | '-';
+  /** When that verify was, the oldest of the streams. Absent on a ticket an older rdc has written. */
+  verifiedAt?: string | null;
   /** `enabled`, or the `disabled -- <reason>` the store carries. */
   cleanup: string;
   /** Absent on a ticket an older rdc has written. Repositories whose OWN backup from this machine is overdue here. The newest snapshot above is of any of them. */
@@ -367,6 +373,7 @@ interface StatusStream {
   lastRunAt: string | null;
   lastRunStatus: string | null;
   newestSnapshotAt: string | null;
+  lastVerifyAt?: string | null;
   lastVerifyStatus: string | null;
 }
 
@@ -376,14 +383,31 @@ export interface StatusResponse {
   streams: StatusStream[];
 }
 
-/** The verify verdict after one more stream: a failure sticks, a pass shows only over no verdict. */
-function mergeVerify(
-  known: StoreStatus['verify'],
-  lastVerifyStatus: string | null
-): StoreStatus['verify'] {
-  if (lastVerifyStatus === null) return known;
-  if (/fail|error|mismatch/i.test(lastVerifyStatus)) return 'failed';
-  return known === '-' && /ok|verified|proven|pass/i.test(lastVerifyStatus) ? 'ok' : known;
+/**
+ * Whether the last verify of a stream was after its newest snapshot. Both dates are of the account's clock, not of the machine's, so a verify
+ * seconds after the snapshot counts as well. A verdict without a date proves nothing about that one.
+ */
+const isNewestChecked = ({ newestSnapshotAt, lastVerifyAt }: StatusStream): boolean =>
+  Date.parse(lastVerifyAt ?? '') >= Date.parse(newestSnapshotAt ?? '');
+
+/** What the last verifies of these streams say together, with the oldest date of the ones that say it: one good verify does not stand for the others. */
+function verdictOf(streams: StatusStream[]): Pick<StoreStatus, 'verify' | 'verifiedAt'> {
+  const saying = (word: RegExp) => streams.filter((s) => word.test(s.lastVerifyStatus ?? ''));
+  const oldest = (of: StatusStream[]): string | null =>
+    of
+      .flatMap(({ lastVerifyAt }) => lastVerifyAt ?? [])
+      .reduce<string | null>(
+        (a, b) => (a !== null && Date.parse(a) <= Date.parse(b) ? a : b),
+        null
+      );
+  const failed = saying(/fail|error|mismatch/i);
+  if (failed.length > 0) return { verify: 'failed', verifiedAt: oldest(failed) };
+  const good = saying(/ok|verified|proven|pass/i);
+  if (good.length === 0) return { verify: '-', verifiedAt: null };
+  const isAll = streams.every(
+    (s) => s.newestSnapshotAt === null || (good.includes(s) && isNewestChecked(s))
+  );
+  return { verify: isAll ? 'ok' : 'not checked', verifiedAt: oldest(good) };
 }
 
 /** The later of two ISO timestamps, either of which may be absent. */
@@ -425,7 +449,7 @@ export function summarizeStatus(
     lastRunAt: null,
     lastRunStatus: null,
     newestSnapshotAt: null,
-    verify: '-',
+    ...verdictOf([]),
     cleanup: cleanup.get(id) ?? CLEANUP_ENABLED,
     stopped: [],
     none: [],
@@ -441,6 +465,8 @@ export function summarizeStatus(
   }
   for (const [id, status] of Object.entries(out)) {
     const here = own.filter(({ storeId }) => (storeId ?? HOME_STORE) === id);
+    // One at rest is verified no more.
+    Object.assign(status, verdictOf(here.filter(({ replaced }) => !replaced)));
     const namesOf = (is: (guid: string) => boolean) =>
       repositories.filter(({ guid }) => is(guid)).map(({ guid }) => names.get(guid) ?? guid);
     status.stopped = namesOf((guid) =>
@@ -501,7 +527,6 @@ function withStream(known: StoreStatus, stream: StatusStream): StoreStatus {
     lastRunAt: later(known.lastRunAt, stream.lastRunAt),
     lastRunStatus: newerRun ? stream.lastRunStatus : known.lastRunStatus,
     newestSnapshotAt: later(known.newestSnapshotAt, stream.newestSnapshotAt),
-    verify: mergeVerify(known.verify, stream.lastVerifyStatus),
   };
 }
 
@@ -542,7 +567,8 @@ function storeRun(known: Pick<StoreStatus, 'lastRunAt' | 'lastRunStatus'> | unde
 
 /**
  * One printed row per destination store of the row's strategy (`home` when it names none), carrying that store's
- * last run and outcome (the unit's own only when the account lists no status for the store), newest snapshot, last verify and clean-up state.
+ * last run and outcome (the unit's own only when the account lists no status for the store), newest snapshot, last verify with its date, and
+ * clean-up state.
  */
 export function expandStatusRows<R extends { strategy: string; unit: string }>(
   rows: R[],
@@ -553,6 +579,7 @@ export function expandStatusRows<R extends { strategy: string; unit: string }>(
   store: string;
   newestSnapshot: string;
   verify: string;
+  verifiedAt: string;
   cleanup: string;
   copyLag: string;
   stopped: string;
@@ -574,6 +601,7 @@ export function expandStatusRows<R extends { strategy: string; unit: string }>(
         ...run,
         newestSnapshot: known?.newestSnapshotAt ?? '-',
         verify: known?.verify ?? '-',
+        verifiedAt: known?.verifiedAt ?? '-',
         cleanup: known?.cleanup ?? CLEANUP_ENABLED,
         copyLag: from === undefined ? '-' : copyLag(here?.[from], known),
         stopped: known?.stopped?.join(', ') || '-',

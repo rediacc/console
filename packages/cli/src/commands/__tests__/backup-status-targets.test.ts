@@ -56,6 +56,7 @@ const stream = (
     lastRunAt: string | null;
     lastRunStatus: string | null;
     newestSnapshotAt: string | null;
+    lastVerifyAt: string | null;
     lastVerifyStatus: string | null;
   }> = {}
 ) => ({
@@ -66,6 +67,7 @@ const stream = (
   lastRunAt: '2026-11-07T01:00:00Z',
   lastRunStatus: 'ok',
   newestSnapshotAt: '2026-11-07T01:00:00Z',
+  lastVerifyAt: extra.lastVerifyStatus === null ? null : '2026-11-08T03:00:00Z',
   lastVerifyStatus: 'verified',
   ...extra,
 });
@@ -112,6 +114,7 @@ describe('summarizeStatus', () => {
       lastRunStatus: 'failed',
       newestSnapshotAt: '2026-11-08T00:00:00Z',
       verify: 'failed',
+      verifiedAt: '2026-11-08T03:00:00Z',
       cleanup: 'enabled',
       stopped: [],
       none: [],
@@ -121,9 +124,94 @@ describe('summarizeStatus', () => {
       lastRunStatus: 'ok',
       newestSnapshotAt: '2026-11-07T01:00:00Z',
       verify: 'ok',
+      verifiedAt: '2026-11-08T03:00:00Z',
       cleanup: 'disabled -- delete refused by the store',
       stopped: [],
       none: [],
+    });
+  });
+
+  describe('the verify, and when it was', () => {
+    const at = (day: number) => `2026-11-0${day}T03:00:00Z`;
+    const one = (snapshot: number | null, verify: number | null, more = {}) =>
+      stream('home', {
+        newestSnapshotAt: snapshot === null ? null : at(snapshot),
+        lastVerifyAt: verify === null ? null : at(verify),
+        ...(verify === null && { lastVerifyStatus: null }),
+        ...more,
+      });
+    const FAILED = { lastVerifyStatus: 'failed' };
+    const BLOG = { repositoryGuid: 'L2' };
+    it.each([
+      ['after the newest snapshot', [one(2, 3)], 'ok', at(3)],
+      ['at the same moment', [one(3, 3)], 'ok', at(3)],
+      [
+        'seconds after it, as the one behind each run',
+        [one(3, 3, { lastVerifyAt: '2026-11-03T03:00:04.120Z' })],
+        'ok',
+        '2026-11-03T03:00:04.120Z',
+      ],
+      [
+        'seconds before it',
+        [one(3, 3, { lastVerifyAt: '2026-11-03T02:59:56.120Z' })],
+        'not checked',
+        '2026-11-03T02:59:56.120Z',
+      ],
+      ['before the newest snapshot', [one(5, 3)], 'not checked', at(3)],
+      ['of nothing', [one(5, null)], '-', null],
+      ['with nothing stored', [one(null, 3)], 'ok', at(3)],
+      ['without a date', [one(2, 3, { lastVerifyAt: null })], 'not checked', null],
+      ['of two streams, the oldest counts', [one(2, 5), one(2, 3)], 'ok', at(3)],
+      [
+        'of two streams, one is newer than its verify',
+        [one(2, 5), one(4, 3)],
+        'not checked',
+        at(3),
+      ],
+      ['of two apps, one never', [one(2, 5), one(2, null, BLOG)], 'not checked', at(5)],
+      [
+        'with a word that nobody knows',
+        [one(2, 5), one(2, 5, { lastVerifyStatus: 'skipped' })],
+        'not checked',
+        at(5),
+      ],
+      ['a fault is said first', [one(5, 3), one(2, 4, { ...FAILED, ...BLOG })], 'failed', at(4)],
+      ['a fault in the older snapshot', [one(5, 3, FAILED)], 'failed', at(3)],
+      ['of two faults, the oldest', [one(5, 4, FAILED), one(5, 3, FAILED)], 'failed', at(3)],
+      ['one at rest says nothing', [one(5, 3, { replaced: true }), one(5, 6)], 'ok', at(6)],
+    ])('%s', (_what, all, verify, verifiedAt) => {
+      const apps = [
+        { name: 'shop', guid: 'L1' },
+        { name: 'blog', guid: 'L2' },
+      ];
+      const { home } = summarizeStatus({ streams: all }, apps, ['code-1']);
+      expect(home).toMatchObject({ verify, verifiedAt });
+    });
+
+    it('a newer snapshot without a verify is no alarm: the word and the date in the row, no warning, no exit code', () => {
+      const { home } = summarizeStatus(
+        { streams: [one(5, 3)] },
+        [{ name: 'shop', guid: 'L1' }],
+        ['code-1']
+      );
+      mockWarn.mockClear();
+      const { exitCode } = process;
+      renderBackupScheduleStatus('m1', [UNIT], SHOW, {
+        byStrategy: { nightly: ['home'] },
+        stores: { home },
+      });
+      expect(mockPrint.mock.lastCall?.[0]).toMatchObject([
+        { newestSnapshot: at(5), verify: 'not checked', verifiedAt: at(3) },
+      ]);
+      expect(mockWarn).not.toHaveBeenCalled();
+      expect(process.exitCode).toBe(exitCode);
+    });
+
+    it('a ticket of an older rdc has no date', () => {
+      const old = { byStrategy: { nightly: ['home'] }, stores: { home: known() } };
+      expect(expandStatusRows([{ strategy: 'nightly', unit: 'nightly' }], old)).toMatchObject([
+        { verify: 'ok', verifiedAt: '-' },
+      ]);
     });
   });
 
@@ -473,6 +561,7 @@ describe('expandStatusRows', () => {
         result: 'success',
         newestSnapshot: '-',
         verify: '-',
+        verifiedAt: '-',
         cleanup: 'enabled',
         copyLag: '-',
         stopped: '-',
