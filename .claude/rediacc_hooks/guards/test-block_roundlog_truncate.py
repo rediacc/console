@@ -454,6 +454,11 @@ CASES = [
         True,
     ),
     (
+        "a picture saved onto a round log (control)",
+        "python3 - <<'PY'\nfrom PIL import Image\nd = 'agent/'\nImage.new('RGB', (1, 1)).save(d + 'pr-babysit-1008-1.md', 'png')\nPY",
+        True,
+    ),
+    (
         "a glob handed the edited text (control)",
         "python3 - <<'PY'\nimport glob\nfor pat in ['/** x']:\n    for p in glob.glob(pat.split()[0], recursive=True):\n        open(p, 'w').write('')\nPY",
         True,
