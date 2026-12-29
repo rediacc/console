@@ -309,6 +309,7 @@ async function runBackupCheck(
     return { repo: repoKey, snapshotId, status: 'no-index', reason: REASON_NO_INDEX };
   };
   if (!target.hasIndex) return noIndex();
+  outputService.info(t('commands.backup.check.starts', { name: repoKey }));
   target.datastore = await recordedDatastoreMount(repoKey);
 
   const wantedPath = options.path === undefined ? undefined : normalizePath(options.path);

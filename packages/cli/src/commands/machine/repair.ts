@@ -573,6 +573,8 @@ export function registerRepairCommand(machine: Command): void {
         const config = await configService.getLocalConfig();
         const windowSpec = (config.machines[name] as { maintenanceWindow?: string } | undefined)
           ?.maintenanceWindow;
+        const starts = options.dryRun ? 'startsDryRun' : 'starts';
+        outputService.info(t(`commands.machine.repair.${starts}`, { name }));
         const outcome = await runMachineRepair(name, windowSpec, options, realDeps(name));
         // Set before the print, so the JSON envelope of a failed repair says success:false.
         if (outcome.exitCode !== 0) setExitCode(outcome.exitCode);

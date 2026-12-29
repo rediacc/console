@@ -174,8 +174,14 @@ describe('backup repair', () => {
         stdout: JSON.stringify({ guid: 'g', status: 'repaired', uploaded: [H('a'), H('b')] }),
       });
     });
+    mocks.info.mockImplementation((said) => order.push(String(said).split(/[ {]/)[0]));
     await run(['repair', 'shop']);
-    expect(order).toEqual(['server:false', 'machine']);
+    expect(order).toEqual([
+      'commands.backup.repair.starts',
+      'server:false',
+      'commands.backup.repair.sends',
+      'machine',
+    ]);
     const call = machineCalls()[0];
     expect(call.functionName).toBe('backup_repair');
     expect(call.params.repository).toBe('shop');

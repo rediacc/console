@@ -244,6 +244,19 @@ describe('backup verify --restore-test', () => {
     expect(mocks.setExitCode).not.toHaveBeenCalled();
   });
 
+  it('says that it restores a copy before the machine restores', async () => {
+    await run(['verify', 'shop', '--restore-test']);
+    const restore = mocks.execute.mock.calls.findIndex(
+      ([call]) => call.functionName === 'backup_restore'
+    );
+    const at = mocks.info.mock.calls.findIndex(([said]) =>
+      /backup\.verify\.restoreTestStarts/.test(String(said))
+    );
+    expect(mocks.info.mock.invocationCallOrder[at]).toBeLessThan(
+      mocks.execute.mock.invocationCallOrder[restore]
+    );
+  });
+
   it('refuses when the datastore has less than 1.2x the image free, before registering a copy', async () => {
     mocks.sftpExec.mockResolvedValue(`${11 * GB}\n`);
     await expect(run(['verify', 'shop', '--restore-test'])).rejects.toThrow(

@@ -428,6 +428,12 @@ export async function runRestoreTest(
   options: { restoreTo?: string } = {}
 ): Promise<void> {
   const plan = await planRestoreTest(repoRef, options.restoreTo);
+  outputService.info(
+    t('commands.backup.verify.restoreTestStarts', {
+      name: plan.repoKey,
+      machine: plan.machineName,
+    })
+  );
   const copy = await registerCopy(plan);
 
   let verdict: Verdict;

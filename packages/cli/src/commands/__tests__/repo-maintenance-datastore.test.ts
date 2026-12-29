@@ -136,6 +136,20 @@ describe('repo gc / fsck enumerate every recorded datastore (#74)', () => {
     expect(gc?.[0].params.candidates).toBe(`${ORPHAN_GUID}@${NAMED_MOUNT}`);
   });
 
+  it('says that it deletes before it does, and not without --apply', async () => {
+    const { outputService } = await import('../../services/core/output.js');
+    const info = vi.mocked(outputService.info);
+    const starts = () => info.mock.calls.findIndex(([said]) => /gc\.starts|^Deleting/.test(said));
+    info.mockClear();
+    await run(['gc', '-m', 'm1']);
+    expect(starts()).toBe(-1);
+    await run(['gc', '-m', 'm1', '--apply']);
+    const gc = mockExecute.mock.calls.findIndex(([c]) => c.functionName === 'repository_gc');
+    expect(info.mock.invocationCallOrder[starts()]).toBeLessThan(
+      mockExecute.mock.invocationCallOrder[gc]
+    );
+  });
+
   it.each([
     ['a comma', 'tier,1'],
     ['an at sign', 'tier@1'],

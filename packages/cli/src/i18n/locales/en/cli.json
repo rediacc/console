@@ -707,7 +707,9 @@
         "resultCancelled": "cancelled",
         "resultGone": "already gone",
         "resultCovered": "covered by an earlier fix",
-        "resultOperator": "operator decision"
+        "resultOperator": "operator decision",
+        "starts": "Checking {{name}}, then repairing what is due. This can take a few minutes.",
+        "startsDryRun": "Checking {{name}}. Nothing is changed."
       },
       "provision": {
         "descriptionShort": "Provision a new machine on a cloud provider using OpenTofu",
@@ -1422,7 +1424,9 @@
         "confirmOperatorOnly": "These repair() functions declare no class and count as operator-only: {{files}}. Run them?",
         "unreadable": "renet answered without a repair report",
         "unsupported": "renet on {{machine}} predates repository repair; update it with rdc machine setup {{machine}}",
-        "renetFailed": "renet could not run the repair"
+        "renetFailed": "renet could not run the repair",
+        "starts": "Checking {{name}}, then repairing what is due. This can take a few minutes.",
+        "startsDryRun": "Checking {{name}}. Nothing is changed."
       },
       "cat": {
         "descriptionShort": "Read a bounded window of a file in a repository to stdout (diagnostics go to stderr)",
@@ -1698,7 +1702,8 @@
         "notLookedAt": "Not everything on {{machine}} was looked at: it gave no list of what is in {{datastores}}. Commits there can be left over. Run it again when the machine answers.",
         "noSummary": "The gc job printed no summary, so the totals are unknown. Run the dry run again to see what is left.",
         "datastorePathUnsupported": "The datastore path {{path}} contains ',' or '@', which the job's list parameter cannot carry. Rename the path.",
-        "viewDisagrees": "Refusing to collect: {{count}} candidate(s) are repositories the config names ({{repos}}). Nothing was deleted."
+        "viewDisagrees": "Refusing to collect: {{count}} candidate(s) are repositories the config names ({{repos}}). Nothing was deleted.",
+        "starts": "Deleting {{count}} commit(s) on {{machine}}. This can take a while."
       },
       "fork": {
         "description": "Create an instant fork of a repository. FORK IS NEAR-INSTANT AND CONSTANT-TIME regardless of repo size: a 100 GB repo and a 1 GB repo fork in the same ~seconds. The fork gets a NEW GUID, its own isolated network, and its own auto-route domain ({service}-fork-{tag}.{repo}.{machine}.{baseDomain}) and is a fully independent copy. Online forking is supported, the parent can remain running. Fork inherits the parent's encryption credentials automatically. --checkpoint is not accepted in this version: the fork starts from its disk. FORK ON ANOTHER MACHINE: rdc repo fork <parent-ref> --tag <name> --to <machine> --up makes the fork, sends it, starts it there as a copy and prints its address. It is recorded as <app>-<machine>:<tag>, and all data of the app, stored passwords included, goes to that machine. \"repo push\" makes no fork: its copy has the SAME GUID. Auto-routes use the repo name, so each fork gets a unique domain automatically.",
@@ -3368,7 +3373,8 @@
         "restoreToUnknown": "Machine {{machine}} is not in this config, so the restore test cannot run there.",
         "restoreToSameMachine": "Machine {{machine}} holds the source repository. Run the restore test without --restore-to, or name another machine.",
         "restoreToNeedsRestoreTest": "--restore-to only applies together with --restore-test.",
-        "verdictUnreadable": "The verify of {{name}} printed no readable verdict, so nothing was proven."
+        "verdictUnreadable": "The verify of {{name}} printed no readable verdict, so nothing was proven.",
+        "restoreTestStarts": "Restoring the backup of {{name}} on {{machine}} as a copy, which is deleted afterwards. This takes about as long as a restore."
       },
       "snapshots": {
         "description": "Manage stored snapshots",
@@ -3468,14 +3474,17 @@
         "needsCredential": "{{name}} has no credential in this config, so its listing cannot be opened.",
         "noIndex": "Snapshot {{snapshot}} of {{name}} has no stored listing, so it cannot be checked this way. It is not proven.",
         "optionPath": "The file to restore and compare (default: the smallest non-empty file)",
-        "scratchLeft": "The scratch directory {{path}} could not be removed on {{machine}}."
+        "scratchLeft": "The scratch directory {{path}} could not be removed on {{machine}}.",
+        "starts": "Restoring one file from the backup of {{name}} to prove that it opens. This can take a few minutes."
       },
       "repair": {
         "affected": "Snapshots that name these chunks: {{snapshots}}",
         "descriptionShort": "Re-upload backup data the store lost or holds wrong, from this machine's copy",
         "description": "Re-upload backup data the store lost or holds wrong, from this machine's copy",
         "dryRunDamage": "{{count}} damaged chunk(s) found; a dry run changed nothing.",
-        "optionDryRun": "Report what would be deleted and re-uploaded; change nothing"
+        "optionDryRun": "Report what would be deleted and re-uploaded; change nothing",
+        "starts": "Checking every stored part of the backup of {{name}}. This can take a while.",
+        "sends": "{{machine}} sends the damaged and missing parts again. This can take a while."
       },
       "tocKey": {
         "description": "Manage the browse-listing key of a repository",

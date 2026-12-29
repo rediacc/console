@@ -223,6 +223,16 @@ describe('backup check', () => {
     expect(mocks.setExitCode).not.toHaveBeenCalled();
   });
 
+  it('says that it restores a file before the machine is asked', async () => {
+    await run(['check', 'shop']);
+    const at = mocks.info.mock.calls.findIndex(([said]) =>
+      /backup\.check\.starts/.test(String(said))
+    );
+    expect(mocks.info.mock.invocationCallOrder[at]).toBeLessThan(
+      mocks.execute.mock.invocationCallOrder[0]
+    );
+  });
+
   it('--path names the file, and the browse is scoped to it', async () => {
     script({
       browse: {

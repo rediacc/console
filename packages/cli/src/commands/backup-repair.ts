@@ -115,6 +115,7 @@ async function runBackupRepair(
   assertHostedBackupAccount();
   const { repoKey, machineName } = await resolveRepoRef(repoRef);
   const lineage = await resolveLineage(repoRef);
+  outputService.info(t('commands.backup.repair.starts', { name: repoKey }));
   const verdict = await runStoreVerify(lineage);
   const bad = [...new Set([...verdict.missing, ...verdict.corrupt])];
   const report: RepairReport = {
@@ -138,6 +139,7 @@ async function runBackupRepair(
   // What the machine must put back: every hash whose bad object is gone (deleted now or never there). A hash the server found good after all is left alone.
   const toUpload = [...new Set([...server.deleted, ...server.absent])];
   if (toUpload.length === 0) return { ...report, status: 'clean' };
+  outputService.info(t('commands.backup.repair.sends', { machine: machineName }));
   const record = await reuploadFromAnchor(repoKey, machineName, toUpload, options.debug);
   return {
     ...report,

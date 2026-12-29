@@ -326,6 +326,9 @@ async function handleGc(options: {
       if (datastore) assertListSafePath(datastore);
       pairs.push(datastore ? `${c.config.repositoryGuid}@${datastore}` : c.config.repositoryGuid);
     }
+    outputService.info(
+      t('commands.repo.gc.starts', { count: candidates.length, machine: options.machine })
+    );
     const outcome = await runCommandJob(
       'repo gc',
       {
