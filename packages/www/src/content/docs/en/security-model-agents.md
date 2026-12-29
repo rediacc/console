@@ -44,7 +44,7 @@ The policy is a separate sealed record. The server cannot read it, and a replaye
 - **How.** A write needs 2FA, an elevated session and an approval.
 - **Who reads it.** Every member and every command service serving them.
 - **Locks.** A setting the organization locks is ignored in a team policy.
-- **No policy.** A config with no policy record uses a default by role: owners and admins may act, members may not. Even an owner or admin changes an original app only with a passkey for that one step. It is asked for in the web console, on the assistant's card too. A connected AI changes no original, and `rdc --proxy` cannot carry the passkey.
+- **No policy.** A config with no policy record uses a default by role: owners and admins may act, members may not. Through the command service, even an owner or admin changes an original app only with a passkey for that one step. It is asked for in the web console, on the assistant's card too. A connected AI changes no original, and `rdc --proxy` cannot carry the passkey.
 
 ## Related
 

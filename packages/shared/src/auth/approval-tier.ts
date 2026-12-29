@@ -4,7 +4,9 @@
  * more in one place than in another without a reason that is written down.
  *
  * It reads the command's row of the signed reversibility table and what the run sets, and nothing else:
- *   1. a preview changes nothing and asks nothing, except where it logs in with a password;
+ *   1. a preview changes nothing and asks nothing, except where it logs in with a password. Beside this rule the preview of
+ *      a change to an original asks for the passkey in an organization without a policy (`originalWithoutPolicy`): that rule
+ *      reads the command and not its options, so no option is a way around it;
  *   2. the row's tier for the repository the run names: a copy has a tier of its own, and a repository nobody can tell
  *      counts as an original. A command that names no repository at all takes the row's tier for originals too, since its
  *      row has one tier only;

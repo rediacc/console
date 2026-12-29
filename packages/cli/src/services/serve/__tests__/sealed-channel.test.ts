@@ -465,6 +465,20 @@ describe('a sealed session (box E7)', () => {
       expect(upsOf(s)).toBe(0);
     });
 
+    it.each([
+      ['repo up', { all: true, machine: 'm1' }, {}],
+      ['repo down', { all: true, machine: 'm1', yes: true }, {}],
+      ['repo delete', { now: true }, { ref: 'shop' }],
+    ])('holds %s %j to the same rule', async (pathKey, params, positionals) => {
+      const run: Run = { pathKey, params, positionals, requestId: 'r-all' };
+      const s = await bootSealed(null);
+      const refused = await sealedRun(s, run);
+      expect(refused.status).toBe(403);
+      expect(s.calls).toHaveLength(0);
+      expect((await tapped(s, run)).status).toBe(200);
+      expect(s.calls.length).toBeGreaterThan(0);
+    });
+
     it('refuses the passkey of another command', async () => {
       const s = await bootSealed(null);
       const { status, text } = await tapped(s, UP, { ...UP, params: { force: true } });
