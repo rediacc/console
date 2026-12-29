@@ -1,6 +1,12 @@
 {
   "entries": [
     {
+      "file": "components/console/runs/RunSign.tsx",
+      "site": "RunList finished.map",
+      "kind": "bounded",
+      "reason": "BLOCKER: the list over the text box shows the five runs that ended last (LAST_FINISHED) and links to the page with all of them, which is a DataTable"
+    },
+    {
       "file": "pages/Authorize.tsx",
       "site": "Authorize request.choices.map",
       "kind": "bounded",
@@ -753,18 +759,6 @@
     {
       "file": "components/console/palette/PaletteRuns.tsx",
       "site": "PaletteRuns runs.map",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
-      "file": "components/console/runs/RunStatusBar.tsx",
-      "site": "RunStatusBar live.map",
-      "kind": "debt",
-      "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
-    },
-    {
-      "file": "components/console/runs/RunStatusBar.tsx",
-      "site": "RunStatusBar lost.map",
       "kind": "debt",
       "reason": "BLOCKER: found when the gate widened from web/src/pages to web/src/components (PLAN-settings-ui-components SU3); box SU-MC of PLAN-settings-ui-migration.md moves this list onto DataTable or records its fixed bound"
     },
