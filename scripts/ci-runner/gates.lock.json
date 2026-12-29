@@ -3893,6 +3893,7 @@
       ".ci/rediacc_ci/core/proxyx.py",
       ".ci/rediacc_ci/core/regions.py",
       ".ci/rediacc_ci/core/resource_lock.py",
+      ".ci/rediacc_ci/core/terminal_question.py",
       ".ci/rediacc_ci/core/terms_notice.py",
       ".ci/rediacc_ci/core/toolchain.py",
       ".ci/rediacc_ci/core/wrangler.py",
@@ -4009,7 +4010,9 @@
       ".github/*.yml",
       ".npmrc",
       "package.json",
-      "regions.json"
+      "regions.json",
+      "scripts/ci-runner/gates.lock.json",
+      "scripts/ci-runner/manifest.ts"
     ],
     "lists": [
       "",
@@ -4105,6 +4108,7 @@
       ".ci/rediacc_ci/core/__init__.py",
       ".ci/rediacc_ci/core/https.py",
       ".ci/rediacc_ci/core/resource_lock.py",
+      ".ci/rediacc_ci/core/terminal_question.py",
       ".ci/rediacc_ci/core/terms_notice.py",
       ".ci/rediacc_ci/drills/__init__.py",
       ".ci/rediacc_ci/drills/lib.py",
@@ -13004,6 +13008,7 @@
       ".ci/rediacc_ci/core/prepare_lock.py",
       ".ci/rediacc_ci/core/regions.py",
       ".ci/rediacc_ci/core/resource_lock.py",
+      ".ci/rediacc_ci/core/terminal_question.py",
       ".ci/rediacc_ci/core/terms_notice.py",
       ".ci/rediacc_ci/core/toolchain.py",
       ".ci/rediacc_ci/core/wrangler.py",
