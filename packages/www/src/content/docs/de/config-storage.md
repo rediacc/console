@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: de
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -84,8 +84,8 @@ Im Portal versieht **Benennen** eine unbenannte Config mit einem Namen, und eine
 
 Wenn ein anderes Mitglied pusht, erfährt das Portal innerhalb von fünf Minuten von der neuen Version, bei Fokus sofort, und jeder Lesende sieht, wer sie geschrieben hat.
 
-- **Toast.** Ein entsperrtes Portal lädt die neuere Version selbstständig und zeigt einen Toast wie `v43 by <name>, 2 min ago: machines/x changed`, mit den ersten zwei geänderten Pfaden und der Anzahl der übrigen.
-- **Gesperrt.** Ein gesperrtes Portal lädt nichts und zeigt `Config changed (v43 by <name>). Unlock to load.`, einmal pro Version.
+- **Toast.** Ein entsperrtes Portal lädt die neuere Version selbstständig und zeigt einen Toast wie `v43 by <name>, 2 min ago: machines/x changed`, mit den ersten zwei geänderten Pfaden und der Anzahl der übrigen. Eine eigene Änderung, die auf einem anderen Computer oder mit der CLI vorgenommen wurde, erscheint als `v43 by you, outside this tab`. Ist der Name nicht bekannt, steht dort `a member of the organization`.
+- **Gesperrt.** Ein gesperrtes Portal lädt nichts und zeigt `Config changed (v43 by <name>). Unlock to load.`, einmal pro Version, bei einer eigenen Änderung mit denselben Worten.
 - **Editor-Merge.** Der Config-Editor überschreibt nie ungespeicherte Änderungen. Er zeigt ein Banner, dass eine neuere Version existiert, und führt beim Speichern zusammen: Änderungen an verschiedenen Feldern werden kombiniert, ein auf beiden Seiten geändertes Feld wird aufgelistet, damit jede Zeile die eigene Änderung behalten oder die andere Version übernehmen kann. Speichern bleibt deaktiviert, bis jede Zeile entschieden ist und das Ergebnis die Schemaprüfung besteht.
 - **CLI.** `rdc vault status` zeigt die gecachte Version und die Version des Servers, mit Autor und Zeitpunkt. Offline gibt es `serverVersion: unknown` aus. Ein Push, der nach drei Versuchen weiterhin kollidiert, nennt Serverversion und Autor und verweist auf `rdc vault refresh`.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: sl
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Shramba konfiguracij
@@ -83,8 +83,8 @@ V portalu neimenovani konfiguraciji daste ime z možnostjo **Poimenuj**, s preim
 
 Ko drug član objavi spremembo, portal za novo različico izve v petih minutah ali takoj, ko dobi fokus, vsak bralec pa vidi, kdo jo je zapisal.
 
-- **Obvestilo.** Odklenjen portal novejšo različico naloži sam in prikaže obvestilo, kot je `v43 by <name>, 2 min ago: machines/x changed`, s prvima dvema spremenjenima potema in številom preostalih.
-- **Zaklenjen.** Zaklenjen portal ne naloži ničesar in prikaže `Config changed (v43 by <name>). Unlock to load.`, enkrat za vsako različico.
+- **Obvestilo.** Odklenjen portal novejšo različico naloži sam in prikaže obvestilo, kot je `v43 by <name>, 2 min ago: machines/x changed`, s prvima dvema spremenjenima potema in številom preostalih. Lastna sprememba, narejena na drugem računalniku ali prek CLI, je prikazana kot `v43 by you, outside this tab`. Kadar ime ni znano, je prikazano `a member of the organization`.
+- **Zaklenjen.** Zaklenjen portal ne naloži ničesar in prikaže `Config changed (v43 by <name>). Unlock to load.`, enkrat za vsako različico, z enakimi besedami tudi pri lastni spremembi.
 - **Združevanje v urejevalniku.** Urejevalnik konfiguracij nikoli ne prepiše neshranjenih sprememb. Prikaže pasico, da obstaja novejša različica, in ob shranjevanju združi: urejanja različnih polj se združijo, polje, spremenjeno na obeh straneh, pa je navedeno, da lahko v vsaki vrstici obdržite svoje urejanje ali vzamete drugo različico. Shranjevanje ostane onemogočeno, dokler niso izbrane vse vrstice in rezultat ne prestane preverjanja sheme.
 - **CLI.** `rdc vault status` prikaže različico v predpomnilniku in različico na strežniku ter kdo in kdaj jo je zapisal. Brez povezave izpiše `serverVersion: unknown`. Objava, ki je po treh poskusih še vedno v sporu, navede različico in avtorja na strežniku ter napoti na `rdc vault refresh`.
 

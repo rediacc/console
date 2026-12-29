@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: et
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -84,8 +84,8 @@ Portaalis annab **Pane nimi** nimetule konfiguratsioonile nime ja ümbernimetami
 
 Kui teine liige teeb pushi, saab portaal uuest versioonist teada viie minuti jooksul või fookusesse naastes kohe ning iga lugeja näeb, kes selle kirjutas.
 
-- **Toast.** Lukustamata portaal laadib uuema versiooni ise ja näitab toasti nagu `v43 by <name>, 2 min ago: machines/x changed`, kus on kaks esimest muudetud teed ja ülejäänute arv.
-- **Lukus.** Lukustatud portaal ei laadi midagi ja näitab teadet `Config changed (v43 by <name>). Unlock to load.`, üks kord versiooni kohta.
+- **Toast.** Lukustamata portaal laadib uuema versiooni ise ja näitab toasti nagu `v43 by <name>, 2 min ago: machines/x changed`, kus on kaks esimest muudetud teed ja ülejäänute arv. Inimese enda muudatus, mis on tehtud teises arvutis või CLI kaudu, kuvatakse kujul `v43 by you, outside this tab`. Kui nimi pole teada, kuvatakse `a member of the organization`.
+- **Lukus.** Lukustatud portaal ei laadi midagi ja näitab teadet `Config changed (v43 by <name>). Unlock to load.`, üks kord versiooni kohta, samade sõnadega ka inimese enda muudatuse puhul.
 - **Redaktori liitmine.** Konfiguratsiooniredaktor ei kirjuta kunagi salvestamata muudatusi üle. See näitab bännerit, et uuem versioon on olemas, ja liidab salvestamisel: eri väljade muudatused ühendatakse ning mõlemal poolel muudetud väli kuvatakse loendis, et iga rida saaks säilitada oma muudatuse või võtta teise versiooni. Salvestamine jääb keelatuks, kuni iga rida on valitud ja tulemus läbib skeemikontrolli.
 - **CLI.** `rdc vault status` näitab vahemällu salvestatud versiooni ja serveri versiooni koos autori ja ajaga. Võrguühenduseta prindib see `serverVersion: unknown`. Push, mis on pärast kolme katset ikka konfliktis, nimetab serveri versiooni ja autori ning viitab käsule `rdc vault refresh`.
 

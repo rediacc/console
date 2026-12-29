@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: fi
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Portaalin ajon tiedot
@@ -18,9 +18,9 @@ Jokaisella tallennetulla ajolla on sivu osoitteessa **/account/console/runs/:run
 
 Ajon tuloste on salattu organisaation konfiguraatioavaimella. Kun konfiguraatio on lukittu, sivu näyttää vain lukon ja tekstin **Avaa lukitus nähdäksesi tämän ajon** sekä lukituksen avauksen kehotteen. Ajosta ei lueta eikä näytetä mitään ennen kuin konfiguraation lukitus on avattu, koska jo komento ja tila paljastaisivat, mitä ajettiin.
 
-## Tiedot ja vaiheet
+## Tiedot
 
-Kun lukitus on avattu, kortti näyttää:
+Kun lukitus on avattu, sivu näyttää:
 
 - **Tila** tekstinä ja merkkinä.
 - **Ajaja**: kirjautunut käyttäjä tai tiimikaveri.
@@ -28,15 +28,20 @@ Kun lukitus on avattu, kortti näyttää:
 - **Kesto**, tai **Käynnissä**, kun ajo on yhä kesken.
 - **Virhekoodi**, jos ajo epäonnistui.
 
-Jos ajo ilmoitti ajastettuja vaiheita, näkyviin tulee lisäksi **Vaiheet**-kortti, jossa on kunkin vaiheen kesto.
+Tietojen alla on ajon kortti. Keskustelu ja komennon sivu näyttävät ajon samalla kortilla.
 
-## Tuloste
+## Tulos ja tuloste
 
-**Tuloste**-kortti näyttää ajon tulosteen viimeiset 8 kt. Jos tuloste oli pidempi, rivillä lukee **Näytetään tulosteen viimeiset 8 kt**. Jos ajo ei tulostanut mitään, lukee **Tulostetta ei tallennettu.**, ja jos tulostetta ei voi avata nykyisellä avaimella, siitä kerrotaan punaisella.
+Kortissa on kaksi välilehteä:
 
-## Käynnissä oleva työ
+- **Ajo** näyttää vaiheet (ja niiden keston, jos vaihe ilmoitti sen) sekä tuloksen. Epäonnistunut ajo kertoo, miksi se epäonnistui ja mitä siitä jäi jälkeen.
+- **Tuloste** näyttää tekstin sellaisena kuin se tulostettiin, enintään viimeiset 8 kt. **Kopioi** vie sen leikepöydälle, ja painikkeessa lukee **Kopioi (osa)**, jos tuloste oli pidempi.
 
-Irrotettuna ajettava ajo, joka on yhä kesken, saa **Käynnissä oleva työ** -osion, joka seuraa työtä sen koneella vaiheineen ja lokeineen. Päättynyt ajo ei koskaan kysy suorittajalta, joten kone, joka ei enää tunne työtä, ei voi muuttaa tallennettua vastausta virheeksi.
+Avustajan ajaman komennon tallennettu tuloste avautuu yhdellä painalluksella kohdasta **Näytä tuloste**, koska siinä voi olla arvoja, jotka oli piilotettu avustajalta. Jos ajo ei tulostanut mitään, lukee **Tulostetta ei tallennettu.** Jos nykyinen avain ei avaa tulostetta, lukee **Tulostetta ei voitu avata.**
+
+## Työ, joka jatkuu
+
+Irrotettuna ajettava ajo, joka on yhä kesken, seuraa työtään koneella, ja vaiheet ilmestyvät korttiin sitä mukaa kuin ne saapuvat. Päättynyt ajo ei koskaan kysy suorittajalta, joten kone, joka ei enää tunne työtä, ei voi muuttaa tallennettua vastausta virheeksi.
 
 ## Aja uudelleen ja Aja nyt
 
@@ -46,4 +51,4 @@ Irrotettuna ajettava ajo, joka on yhä kesken, saa **Käynnissä oleva työ** -o
 
 ## Ajot, jotka eivät ole saatavilla
 
-Ajo, joka on siivottu pois 30 päivän jälkeen, jota ei ole koskaan ollut tai joka kuuluu tiimille, jota katsoja ei näe, saa yhden neutraalin sivun: **Tätä ajoa ei ole saatavilla. Ajoja säilytetään 30 päivää.** sekä linkin takaisin Ajot-sivulle. Vastaus on kaikissa tapauksissa sama, joten se ei paljasta mitään toisen tiimin ajoista. Jos luku epäonnistuu muusta syystä, näkyviin tulee lause ja **Lataa uudelleen**, joka vain lukee uudelleen.
+Ajo, joka on siivottu pois 30 päivän jälkeen, jota ei ole koskaan ollut tai joka kuuluu tiimille, jota katsoja ei näe, saa yhden neutraalin sivun: **Tätä ajoa ei ole saatavilla. Ajoja säilytetään 30 päivää.** sekä linkin **Takaisin ajoihin**. Vastaus on kaikissa tapauksissa sama, joten se ei paljasta mitään toisen tiimin ajoista. Jos luku epäonnistuu muusta syystä, näkyviin tulee lause ja **Lataa uudelleen**, joka vain lukee uudelleen.

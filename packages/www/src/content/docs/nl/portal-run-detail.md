@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: nl
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Details van een uitvoering in het portaal
@@ -19,10 +19,10 @@ Elke opgeslagen uitvoering heeft een pagina op **/account/console/runs/:runId**,
 
 De uitvoer van een uitvoering is versleuteld met de configuratiesleutel van de organisatie. Zolang de configuratie vergrendeld is, toont de pagina alleen een slot en **Ontgrendel om deze uitvoering te bekijken**, met de vraag om te ontgrendelen. Niets over de uitvoering wordt gelezen of getekend totdat de configuratie is ontgrendeld, omdat zelfs de opdracht en de toestand zouden onthullen wat er is uitgevoerd.
 
-## Gegevens en stappen
+## Gegevens
 <!-- proof: run-facts -->
 
-Na het ontgrendelen toont een kaart:
+Na het ontgrendelen toont de pagina:
 
 - **Toestand**, als tekst en als badge.
 - **Uitgevoerd door**, de ingelogde gebruiker of een teamgenoot.
@@ -30,17 +30,22 @@ Na het ontgrendelen toont een kaart:
 - **Duur**, of **Bezig** zolang de uitvoering nog loopt.
 - **Foutcode**, voor een mislukte uitvoering.
 
-Een uitvoering die stappen met tijdsduur heeft gemeld, krijgt een kaart **Stappen** met de tijd die elke stap kostte.
+Onder de gegevens staat de kaart van de uitvoering. De chat en de pagina van een opdracht tonen een uitvoering met dezelfde kaart.
 
-## Uitvoer
+## Resultaat en uitvoer
 <!-- proof: run-output -->
 
-De kaart **Uitvoer** toont de laatste 8 KB van wat de uitvoering heeft afgedrukt. Was de uitvoer langer, dan staat er een regel **De laatste 8 KB van de uitvoer worden getoond**. Een uitvoering die niets heeft afgedrukt, meldt **Er is geen uitvoer vastgelegd.**, en uitvoer die niet met de huidige sleutel kan worden geopend, meldt dat in rood.
+De kaart heeft twee tabbladen:
 
-## Live taak
+- **Uitvoering** toont de stappen, met de tijd van elke stap die er een heeft gemeld, en het resultaat. Een mislukte uitvoering zegt waarom ze is mislukt en wat er is achtergebleven.
+- **Uitvoer** toont de tekst zoals die is afgedrukt, hooguit de laatste 8 KB. Met **Kopiëren** zet u die op het klembord. Was de uitvoer langer, dan staat er **Kopiëren (deel)** op de knop.
+
+De opgeslagen uitvoer van een opdracht die de assistent heeft uitgevoerd, opent u met één druk op **Uitvoer tonen**, omdat er waarden in kunnen staan die voor de assistent verborgen waren. Een uitvoering die niets heeft afgedrukt, meldt **Er is geen uitvoer vastgelegd.** Uitvoer die niet met de huidige sleutel kan worden geopend, meldt **De uitvoer kon niet worden geopend.**
+
+## Een taak die doorloopt
 <!-- proof: run-live -->
 
-Een losgekoppelde uitvoering die nog loopt, krijgt een gedeelte **Live taak** dat de taak op de machine volgt, met de stappen en het logboek. Een afgeronde uitvoering vraagt nooit iets aan de executor, dus een machine die de taak niet meer kent, kan een opgeslagen resultaat niet in een fout veranderen.
+Een losgekoppelde uitvoering die nog loopt, volgt haar taak op de machine, en de stappen verschijnen in de kaart zodra ze binnenkomen. Een afgeronde uitvoering vraagt nooit iets aan de executor, dus een machine die de taak niet meer kent, kan een opgeslagen resultaat niet in een fout veranderen.
 
 ## Opnieuw uitvoeren en Nu uitvoeren
 <!-- proof: run-again -->
@@ -52,4 +57,4 @@ Een losgekoppelde uitvoering die nog loopt, krijgt een gedeelte **Live taak** da
 ## Uitvoeringen die niet beschikbaar zijn
 <!-- proof: run-facts -->
 
-Een uitvoering die na 30 dagen is gewist, nooit heeft bestaan of bij een team hoort dat de kijker niet kan zien, krijgt één neutrale pagina: **Deze uitvoering is niet beschikbaar. Uitvoeringen worden 30 dagen bewaard.** met een link terug naar Uitvoeringen. Het antwoord is in alle gevallen hetzelfde, zodat het niets over de uitvoeringen van een ander team onthult. Een leesactie die om een andere reden mislukt, toont een zin en **Opnieuw laden**, dat alleen opnieuw leest.
+Een uitvoering die na 30 dagen is gewist, nooit heeft bestaan of bij een team hoort dat de kijker niet kan zien, krijgt één neutrale pagina: **Deze uitvoering is niet beschikbaar. Uitvoeringen worden 30 dagen bewaard.** met de link **Terug naar Uitvoeringen**. Het antwoord is in alle gevallen hetzelfde, zodat het niets over de uitvoeringen van een ander team onthult. Een leesactie die om een andere reden mislukt, toont een zin en **Opnieuw laden**, dat alleen opnieuw leest.

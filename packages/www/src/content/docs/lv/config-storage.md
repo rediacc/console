@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: lv
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Konfigurāciju krātuve
@@ -83,8 +83,8 @@ Portālā **Nosaukt** piešķir nosaukumu konfigurācijai, kurai tā nav, bet p�
 
 Kad cits dalībnieks nosūta izmaiņas, portāls uzzina par jauno versiju piecu minūšu laikā vai uzreiz, kad logs kļūst aktīvs, un katrs lasītājs redz, kas to ierakstījis.
 
-- **Uznirstošais paziņojums.** Atbloķēts portāls pats ielādē jaunāko versiju un parāda paziņojumu, piemēram, `v43 by <name>, 2 min ago: machines/x changed`, ar pirmajiem diviem mainītajiem ceļiem un pārējo skaitu.
-- **Bloķēts.** Bloķēts portāls neko neielādē un vienreiz katrai versijai parāda `Config changed (v43 by <name>). Unlock to load.`
+- **Uznirstošais paziņojums.** Atbloķēts portāls pats ielādē jaunāko versiju un parāda paziņojumu, piemēram, `v43 by <name>, 2 min ago: machines/x changed`, ar pirmajiem diviem mainītajiem ceļiem un pārējo skaitu. Paša lietotāja izmaiņa, kas veikta citā datorā vai ar CLI, tiek rādīta kā `v43 by you, outside this tab`. Ja vārds nav zināms, tiek rādīts `a member of the organization`.
+- **Bloķēts.** Bloķēts portāls neko neielādē un vienreiz katrai versijai parāda `Config changed (v43 by <name>). Unlock to load.`, ar tiem pašiem vārdiem arī par paša lietotāja izmaiņu.
 - **Apvienošana redaktorā.** Konfigurācijas redaktors nekad nepārraksta nesaglabātas izmaiņas. Tas parāda joslu, ka ir jaunāka versija, un apvieno saglabāšanas brīdī: izmaiņas dažādos laukos tiek apvienotas, bet abās pusēs mainīts lauks tiek uzskaitīts, lai katrā rindā var paturēt savu labojumu vai ņemt otru versiju. Saglabāt nevar, līdz izvēlēta katra rinda un rezultāts iztur shēmas pārbaudi.
 - **CLI.** `rdc vault status` rāda kešatmiņā esošo versiju un servera versiju, kā arī to, kas un kad to ierakstījis. Bezsaistē tā izdrukā `serverVersion: unknown`. Ja nosūtīšana pēc trim mēģinājumiem joprojām konfliktē, tiek nosaukta servera versija un autors un norādīta komanda `rdc vault refresh`.
 

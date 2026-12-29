@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: es
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -84,8 +84,8 @@ En el portal, **Ponerle nombre** pone nombre a una configuración sin él y reno
 
 Cuando otro miembro hace push, el portal se entera de la nueva versión en cinco minutos, o al instante al recuperar el foco, y todos los lectores ven quién la escribió.
 
-- **Toast.** Un portal desbloqueado carga la versión más reciente por sí solo y muestra un toast como `v43 by <name>, 2 min ago: machines/x changed`, con las dos primeras rutas modificadas y el recuento del resto.
-- **Bloqueado.** Un portal bloqueado no carga nada y muestra `Config changed (v43 by <name>). Unlock to load.`, una vez por versión.
+- **Toast.** Un portal desbloqueado carga la versión más reciente por sí solo y muestra un toast como `v43 by <name>, 2 min ago: machines/x changed`, con las dos primeras rutas modificadas y el recuento del resto. Un cambio propio, hecho en otro equipo o con la CLI, se muestra como `v43 by you, outside this tab`. Cuando no se conoce el nombre, se muestra `a member of the organization`.
+- **Bloqueado.** Un portal bloqueado no carga nada y muestra `Config changed (v43 by <name>). Unlock to load.`, una vez por versión, con las mismas palabras cuando el cambio es propio.
 - **Fusión en el editor.** El editor de configuración nunca sobrescribe cambios sin guardar. Muestra un banner indicando que existe una versión más reciente y fusiona al guardar: las ediciones de campos distintos se combinan, y un campo cambiado en ambos lados aparece en una lista para que cada fila conserve la edición propia o adopte la otra versión. Guardar permanece desactivado hasta que se elige cada fila y el resultado supera la comprobación del esquema.
 - **CLI.** `rdc vault status` muestra la versión en caché y la del servidor, con quién la escribió y cuándo. Sin conexión imprime `serverVersion: unknown`. Un push que sigue en conflicto tras tres intentos indica la versión del servidor y su autor, y remite a `rdc vault refresh`.
 

@@ -1,44 +1,5 @@
 {
   "version": 1,
-  "track": "portal-first",
-  "portalRows": [
-    {
-      "id": "two-factor",
-      "labelKey": "checklist.rows.two-factor",
-      "route": "/account/settings/security",
-      "source": "setup-status",
-      "blocksOthers": false
-    },
-    {
-      "id": "encrypted-config",
-      "labelKey": "checklist.rows.encrypted-config",
-      "route": "/account/config-setup",
-      "source": "setup-status",
-      "blocksOthers": true
-    },
-    {
-      "id": "machine",
-      "labelKey": "checklist.rows.machine",
-      "route": "/account/console/ai",
-      "source": "config-resources",
-      "requires": "encrypted-config"
-    },
-    {
-      "id": "repository",
-      "labelKey": "checklist.rows.repository",
-      "route": "/account/console/ai",
-      "source": "config-resources",
-      "requires": "encrypted-config"
-    },
-    {
-      "id": "second-admin",
-      "labelKey": "checklist.rows.second-admin",
-      "route": "/account/team",
-      "source": "setup-status",
-      "advice": true
-    }
-  ],
-  "cliTrack": "steps",
   "steps": [
     {
       "id": "install-cli",
@@ -85,7 +46,7 @@
         "ar": "سجّل الدخول إلى اشتراك Rediacc من CLI حتى يتم التعرّف على ترخيصك.",
         "ru": "Войдите в свою подписку Rediacc через CLI, чтобы лицензия была распознана.",
         "tr": "Lisansınızın tanınması için CLI'dan Rediacc aboneliğinize giriş yapın.",
-        "zh": "从 CLI 登录到你的 Rediacc 订阅，以便识别你的许可证。",
+        "zh": "从 CLI 登录到您的 Rediacc 订阅，以便识别您的许可证。",
         "et": "Logi oma Rediacc tellimisse CLI kaudu, et litsents ära tuntaks.",
         "ko": "CLI에서 Rediacc 구독에 로그인하여 라이선스가 인식되도록 합니다.",
         "pt": "Inicie sessão na sua subscrição Rediacc a partir da CLI para que a sua licença seja reconhecida.",
@@ -147,7 +108,7 @@
         "sv": "Anslut den här datorn till den krypterade konfigurationen för ditt konto. Kommandot skriver ut en länk. Första gången ställer sidan bakom länken också in konfigurationen.",
         "th": "เชื่อมต่อคอมพิวเตอร์เครื่องนี้กับคอนฟิกแบบเข้ารหัสของบัญชีคุณ คำสั่งจะแสดงลิงก์ หากเป็นครั้งแรก หน้าที่ลิงก์เปิดขึ้นจะตั้งค่าคอนฟิกให้ด้วย",
         "tr": "Bu bilgisayarı hesabınızın şifreli yapılandırmasına bağlayın. Komut bir bağlantı yazdırır; ilk seferde o sayfa yapılandırmayı da oluşturur.",
-        "zh": "将这台电脑连接到你账户的加密配置。该命令会输出一个链接；首次使用时，链接打开的页面还会为你设置好加密配置。",
+        "zh": "将这台电脑连接到您账户的加密配置。该命令会输出一个链接；首次使用时，链接打开的页面还会为您设置好加密配置。",
         "zh-Hant": "將這台電腦連接到您帳戶的加密設定檔。指令會顯示一個連結；首次使用時，連結開啟的頁面也會一併建立加密設定檔。"
       }
     },

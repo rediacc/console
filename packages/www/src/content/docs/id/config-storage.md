@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: id
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Penyimpanan Konfigurasi
@@ -83,8 +83,8 @@ Di portal, **Beri nama** memberi nama pada konfigurasi yang belum bernama, dan m
 
 Saat anggota lain melakukan push, portal mengetahui versi baru dalam lima menit, atau seketika saat Anda kembali ke jendela portal, dan setiap pembaca melihat siapa yang menulisnya.
 
-- **Toast.** Portal yang tidak terkunci memuat versi yang lebih baru dengan sendirinya dan menampilkan toast seperti `v43 by <name>, 2 min ago: machines/x changed`, dengan dua path pertama yang berubah dan jumlah sisanya.
-- **Terkunci.** Portal yang terkunci tidak memuat apa pun dan menampilkan `Config changed (v43 by <name>). Unlock to load.`, sekali per versi.
+- **Toast.** Portal yang tidak terkunci memuat versi yang lebih baru dengan sendirinya dan menampilkan toast seperti `v43 by <name>, 2 min ago: machines/x changed`, dengan dua path pertama yang berubah dan jumlah sisanya. Perubahan milik orang itu sendiri, yang dibuat di komputer lain atau dengan CLI, tertulis `v43 by you, outside this tab`. Jika namanya tidak diketahui, tertulis `a member of the organization`.
+- **Terkunci.** Portal yang terkunci tidak memuat apa pun dan menampilkan `Config changed (v43 by <name>). Unlock to load.`, sekali per versi, dengan kata-kata yang sama untuk perubahan milik orang itu sendiri.
 - **Penggabungan di editor.** Editor konfigurasi tidak pernah menimpa perubahan yang belum disimpan. Editor menampilkan banner bahwa ada versi yang lebih baru dan menggabungkannya saat disimpan: perubahan pada field yang berbeda digabungkan, dan field yang berubah di kedua sisi ditampilkan dalam daftar agar setiap baris dapat mempertahankan perubahan Anda atau mengambil versi lain. Tombol simpan tetap nonaktif sampai semua baris dipilih dan hasilnya lolos pemeriksaan skema.
 - **CLI.** `rdc vault status` menampilkan versi di cache dan versi server, beserta siapa yang menulisnya dan kapan. Saat offline, perintah ini mencetak `serverVersion: unknown`. Push yang masih berkonflik setelah tiga percobaan menyebut versi server dan penulisnya, serta mengarahkan ke `rdc vault refresh`.
 

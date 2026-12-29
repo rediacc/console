@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: pl
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Szczegóły uruchomienia w portalu
@@ -19,10 +19,10 @@ Każde zapisane uruchomienie ma stronę pod adresem **/account/console/runs/:run
 
 Wyniki uruchomienia są zaszyfrowane kluczem konfiguracji organizacji. Dopóki konfiguracja jest zablokowana, strona pokazuje tylko kłódkę i napis **Odblokuj, aby zobaczyć to uruchomienie** wraz z oknem odblokowania. Nic o uruchomieniu nie jest odczytywane ani wyświetlane, dopóki konfiguracja nie zostanie odblokowana, bo nawet polecenie i stan ujawniłyby, co zostało uruchomione.
 
-## Dane i kroki
+## Dane
 <!-- proof: run-facts -->
 
-Po odblokowaniu karta pokazuje:
+Po odblokowaniu strona pokazuje:
 
 - **Stan**, jako tekst i plakietkę.
 - **Uruchomione przez**: zalogowany użytkownik lub osoba z zespołu.
@@ -30,17 +30,22 @@ Po odblokowaniu karta pokazuje:
 - **Czas trwania** albo **W toku**, dopóki uruchomienie trwa.
 - **Kod błędu**, dla nieudanego uruchomienia.
 
-Uruchomienie, które zgłosiło kroki z czasami, ma dodatkowo kartę **Kroki** z czasem każdego kroku.
+Pod danymi znajduje się karta uruchomienia. Czat i strona polecenia pokazują uruchomienie na takiej samej karcie.
 
-## Wyniki
+## Przebieg i wyniki
 <!-- proof: run-output -->
 
-Karta **Wyniki** pokazuje ostatnie 8 KB tego, co wypisało uruchomienie. Gdy wyników było więcej, widnieje linia **Widoczne ostatnie 8 KB wyników**. Uruchomienie, które nic nie wypisało, pokazuje **Nie zapisano żadnych wyników.**, a gdy wyników nie da się otworzyć obecnym kluczem, informuje o tym czerwony tekst.
+Karta ma dwie zakładki:
 
-## Zadanie na żywo
+- **Uruchomienie** pokazuje kroki, czas każdego kroku, który go zgłosił, oraz rezultat. Nieudane uruchomienie informuje, dlaczego się nie powiodło i co po nim zostało.
+- **Wynik** pokazuje tekst w takiej postaci, w jakiej został wypisany, najwyżej ostatnie 8 KB. **Kopiuj** umieszcza go w schowku, a gdy wyników było więcej, na przycisku widnieje **Kopiuj (część)**.
+
+Zapisane wyniki polecenia uruchomionego przez asystenta otwiera jedno naciśnięcie przycisku **Pokaż wynik**, ponieważ mogą zawierać wartości ukryte przed asystentem. Uruchomienie, które nic nie wypisało, pokazuje **Nie zapisano żadnych wyników.** Gdy wyników nie da się otworzyć obecnym kluczem, widnieje **Nie udało się otworzyć wyników.**
+
+## Zadanie, które trwa
 <!-- proof: run-live -->
 
-Odłączone uruchomienie, które wciąż trwa, ma sekcję **Zadanie na żywo**, która śledzi zadanie na jego maszynie, z krokami i dziennikiem. Zakończone uruchomienie nigdy nie odpytuje modułu wykonawczego, więc maszyna, która już nie zna zadania, nie zamieni zapisanej odpowiedzi w błąd.
+Odłączone uruchomienie, które wciąż trwa, śledzi swoje zadanie na maszynie, a kroki pojawiają się na karcie w miarę ich nadchodzenia. Zakończone uruchomienie nigdy nie odpytuje modułu wykonawczego, więc maszyna, która już nie zna zadania, nie zamieni zapisanej odpowiedzi w błąd.
 
 ## Uruchom ponownie i Uruchom teraz
 <!-- proof: run-again -->
@@ -52,4 +57,4 @@ Odłączone uruchomienie, które wciąż trwa, ma sekcję **Zadanie na żywo**, 
 ## Niedostępne uruchomienia
 <!-- proof: run-facts -->
 
-Uruchomienie usunięte po 30 dniach, nigdy nieistniejące lub należące do zespołu, którego przeglądający nie widzi, otrzymuje tę samą neutralną stronę: **To uruchomienie nie jest dostępne. Uruchomienia są przechowywane przez 30 dni.** z odnośnikiem z powrotem do listy uruchomień. Odpowiedź jest taka sama w każdym przypadku, więc nie ujawnia nic o uruchomieniach innych zespołów. Odczyt, który nie powiódł się z innego powodu, pokazuje komunikat i przycisk **Odśwież**, który tylko czyta ponownie.
+Uruchomienie usunięte po 30 dniach, nigdy nieistniejące lub należące do zespołu, którego przeglądający nie widzi, otrzymuje tę samą neutralną stronę: **To uruchomienie nie jest dostępne. Uruchomienia są przechowywane przez 30 dni.** z odnośnikiem **Wróć do uruchomień**. Odpowiedź jest taka sama w każdym przypadku, więc nie ujawnia nic o uruchomieniach innych zespołów. Odczyt, który nie powiódł się z innego powodu, pokazuje komunikat i przycisk **Odśwież**, który tylko czyta ponownie.

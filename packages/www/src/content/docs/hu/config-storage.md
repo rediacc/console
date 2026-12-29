@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: hu
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Konfigurációtár
@@ -83,8 +83,8 @@ A portálon az **Elnevezés** egy névtelen konfigurációnak ad nevet, az átne
 
 Ha egy másik tag feltölt, a portál öt percen belül, fókuszba kerüléskor pedig azonnal értesül az új verzióról, és minden olvasó látja, ki írta.
 
-- **Felugró értesítés.** A feloldott portál magától betölti az újabb verziót, és értesítést mutat, például `v43 by <name>, 2 min ago: machines/x changed`, az első két módosított útvonallal és a többi számával.
-- **Zárolva.** A zárolt portál nem tölt be semmit, és verziónként egyszer a `Config changed (v43 by <name>). Unlock to load.` üzenetet mutatja.
+- **Felugró értesítés.** A feloldott portál magától betölti az újabb verziót, és értesítést mutat, például `v43 by <name>, 2 min ago: machines/x changed`, az első két módosított útvonallal és a többi számával. A felhasználó saját, másik számítógépen vagy a CLI-vel végzett módosítása `v43 by you, outside this tab` formában jelenik meg. Ha a név nem ismert, az `a member of the organization` szöveg látható.
+- **Zárolva.** A zárolt portál nem tölt be semmit, és verziónként egyszer a `Config changed (v43 by <name>). Unlock to load.` üzenetet mutatja, saját módosítás esetén is ugyanezekkel a szavakkal.
 - **Egyesítés a szerkesztőben.** A konfigurációszerkesztő sosem írja felül a mentetlen módosításokat. Sávban jelzi, hogy van újabb verzió, és mentéskor egyesíti a kettőt: a különböző mezők szerkesztései összeadódnak, a mindkét oldalon módosított mezőt pedig felsorolja, hogy soronként megtarthassa a saját szerkesztését, vagy átvehesse a másik verziót. A mentés addig le van tiltva, amíg minden sorban nem választott, és az eredmény át nem megy a sémaellenőrzésen.
 - **CLI.** Az `rdc vault status` a gyorsítótárazott és a kiszolgálón lévő verziót mutatja, azzal, hogy ki és mikor írta. Offline a `serverVersion: unknown` sort írja ki. Ha egy feltöltés három próbálkozás után is ütközik, megnevezi a kiszolgálón lévő verziót és szerzőjét, és az `rdc vault refresh` parancsra utal.
 

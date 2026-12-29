@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: cs
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Úložiště konfigurací
@@ -84,8 +84,8 @@ V portálu volba **Pojmenovat** přiřadí název nepojmenované konfiguraci a p
 
 Když jiný člen odešle změny, portál se o nové verzi dozví do pěti minut, nebo ihned po přepnutí na jeho okno, a každý, kdo má ke konfiguraci přístup, vidí, kdo ji zapsal.
 
-- **Oznámení.** Odemčený portál novější verzi sám načte a zobrazí oznámení, například `v43, autor <name>, před 2 min: změněno machines/x`, s prvními dvěma změněnými cestami a počtem ostatních.
-- **Zamčeno.** Zamčený portál nic nenačítá a zobrazí `Konfigurace se změnila (v43, autor <name>). Pro načtení odemkněte.`, jednou pro každou verzi.
+- **Oznámení.** Odemčený portál novější verzi sám načte a zobrazí oznámení, například `v43, autor <name>, před 2 min: změněno machines/x`, s prvními dvěma změněnými cestami a počtem ostatních. Vlastní změna provedená na jiném počítači nebo přes CLI se zobrazí jako `v43, autor: vy, mimo tuto kartu`. Když jméno není známé, zobrazí se `člen organizace`.
+- **Zamčeno.** Zamčený portál nic nenačítá a zobrazí `Konfigurace se změnila (v43, autor <name>). Pro načtení odemkněte.`, jednou pro každou verzi a stejnými slovy i u vlastní změny.
 - **Sloučení v editoru.** Editor konfigurace nikdy nepřepíše neuložené změny. Zobrazí upozornění, že existuje novější verze, a sloučí ji při uložení: úpravy různých polí se spojí a pole změněné na obou stranách se vypíše, abyste u každého řádku mohli ponechat svou úpravu, nebo převzít druhou verzi. Uložit nelze, dokud není rozhodnuto o všech řádcích a výsledek neprojde kontrolou schématu.
 - **CLI.** `rdc vault status` ukazuje verzi v mezipaměti a verzi na serveru s tím, kdo a kdy ji zapsal. Offline vypíše `serverVersion: unknown`. Odeslání, které je i po třech pokusech v konfliktu, uvede verzi na serveru a jejího autora a odkáže na `rdc vault refresh`.
 

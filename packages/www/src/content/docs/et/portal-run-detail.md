@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: et
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -19,9 +19,9 @@ Igal salvestatud käivitusel on leht aadressil **/account/console/runs/:runId**,
 
 Käivituse väljund on krüpteeritud organisatsiooni konfiguratsioonivõtmega. Kuni konfiguratsioon on lukus, näitab leht ainult lukku ja teksti **Selle käivituse nägemiseks avage lukk** koos lukustuse avamise küsimusega. Käivituse kohta ei loeta ega joonistata midagi enne, kui konfiguratsioon on avatud, sest isegi käsk ja olek paljastaksid, mis käivitati.
 
-## Faktid ja sammud
+## Faktid
 
-Pärast avamist loetleb kaart:
+Pärast avamist loetleb leht:
 
 - **Olek**, tekstina ja märgina.
 - **Käivitaja**, sisseloginud kasutaja või meeskonnakaaslane.
@@ -29,15 +29,20 @@ Pärast avamist loetleb kaart:
 - **Kestus**, või **Käimas**, kuni käivitus alles kestab.
 - **Veakood**, ebaõnnestunud käivituse puhul.
 
-Käivitus, mis teatas ajastatud samme, saab juurde kaardi **Sammud** iga sammu ajaga.
+Faktide all on käivituse kaart. Vestlus ja käsu leht näitavad käivitust sama kaardiga.
 
-## Väljund
+## Tulemus ja väljund
 
-Kaart **Väljund** näitab viimast 8 KB sellest, mida käivitus trükkis. Kui väljund oli pikem, annab rida teada, et näidatakse ainult viimast 8 KB. Käivitus, mis ei trükkinud midagi, ütleb **Väljundit ei salvestatud.**, ja väljund, mida praeguse võtmega avada ei saa, teatab sellest punasena.
+Kaardil on kaks vahekaarti:
 
-## Töötav ülesanne
+- **Käivitus** näitab samme koos iga sellise sammu ajaga, mis aja teatas, ning tulemust. Ebaõnnestunud käivitus ütleb, miks see juhtus ja mis sellest maha jäi.
+- **Väljund** näitab teksti nii, nagu see trükiti, kuni viimased 8 KB. **Kopeeri** viib selle lõikelauale ja kannab nime **Kopeeri (osaline)**, kui väljund oli pikem.
 
-Lahti ühendatud käivitus, mis alles käib, saab juurde jaotise **Töötav ülesanne**, mis jälgib tööd selle masinal koos sammude ja logiga. Lõppenud käivitus ei küsi kunagi täitjalt, nii et masin, mis tööd enam ei tunne, ei saa salvestatud vastusest viga teha.
+Abilise käivitatud käsu salvestatud väljund avaneb ühe vajutusega nupule **Näita väljundit**, sest selles võib olla väärtusi, mis olid abilise eest varjatud. Käivitus, mis ei trükkinud midagi, ütleb **Väljundit ei salvestatud.** Väljundi kohta, mida praegune võti ei ava, on kirjas **Väljundit ei õnnestunud avada.**
+
+## Töö, mis jätkub
+
+Lahti ühendatud käivitus, mis alles käib, jälgib oma tööd masinal ja sammud ilmuvad kaardile nende saabudes. Lõppenud käivitus ei küsi kunagi täitjalt, nii et masin, mis tööd enam ei tunne, ei saa salvestatud vastusest viga teha.
 
 ## Käivita uuesti ja Käivita kohe
 
@@ -47,4 +52,4 @@ Lahti ühendatud käivitus, mis alles käib, saab juurde jaotise **Töötav üle
 
 ## Kättesaamatud käivitused
 
-Käivitus, mis kustutati 30 päeva pärast, mida pole kunagi olnud või mis kuulub meeskonnale, keda vaataja näha ei tohi, saab ühe neutraalse lehe: **See käivitus pole saadaval. Käivitusi säilitatakse 30 päeva.** koos lingiga tagasi Käivituste juurde. Vastus on igal juhul sama, seega ei paljasta see midagi teise meeskonna käivituste kohta. Muul põhjusel ebaõnnestunud lugemine näitab lauset ja nuppu **Laadi uuesti**, mis loeb vaid uuesti.
+Käivitus, mis kustutati 30 päeva pärast, mida pole kunagi olnud või mis kuulub meeskonnale, keda vaataja näha ei tohi, saab ühe neutraalse lehe: **See käivitus pole saadaval. Käivitusi säilitatakse 30 päeva.** koos lingiga **Tagasi tööde juurde**. Vastus on igal juhul sama, seega ei paljasta see midagi teise meeskonna käivituste kohta. Muul põhjusel ebaõnnestunud lugemine näitab lauset ja nuppu **Laadi uuesti**, mis loeb vaid uuesti.

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: lv
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Izpildes dati portālā
@@ -18,9 +18,9 @@ Katrai saglabātai izpildei ir lapa **/account/console/runs/:runId**, ko atver a
 
 Izpildes izvade ir šifrēta ar organizācijas konfigurācijas atslēgu. Kamēr konfigurācija ir bloķēta, lapā redzama tikai slēdzene un **Atbloķējiet, lai skatītu šo izpildi** ar atbloķēšanas uzvedni. Nekas par izpildi netiek nolasīts vai parādīts, līdz konfigurācija ir atbloķēta, jo pat komanda un stāvoklis atklātu, kas tika izpildīts.
 
-## Fakti un soļi
+## Fakti
 
-Pēc atbloķēšanas kartītē redzams:
+Pēc atbloķēšanas lapā redzams:
 
 - **Stāvoklis** kā teksts un birka.
 - **Izpildīja**: pierakstītais lietotājs vai komandas loceklis.
@@ -28,15 +28,20 @@ Pēc atbloķēšanas kartītē redzams:
 - **Ilgums** vai **Notiek**, kamēr izpilde vēl turpinās.
 - **Kļūdas kods** neizdevušai izpildei.
 
-Izpildei, kas ziņojusi soļu laikus, ir arī kartīte **Soļi** ar katra soļa ilgumu.
+Zem faktiem atrodas izpildes kartīte. Sarunā un komandas lapā izpilde tiek rādīta ar tādu pašu kartīti.
 
-## Izvade
+## Rezultāts un izvade
 
-Kartīte **Izvade** rāda pēdējos 8 KB no tā, ko izpilde izdrukāja. Ja izvade bija garāka, rinda vēsta **Redzami pēdējie 8 KB izvades**. Izpildei, kas neko neizdrukāja, rakstīts **Izvade netika ierakstīta.**, un, ja izvadi ar pašreizējo atslēgu nevar atvērt, to paziņo sarkans teksts.
+Kartītei ir divas cilnes:
 
-## Notiekošs darbs
+- **Izpilde** rāda soļus, katra tā soļa ilgumu, kas to paziņojis, un rezultātu. Neizdevusies izpilde pasaka, kāpēc tā neizdevās un kas pēc tās palicis.
+- **Izvade** rāda tekstu tādu, kāds tas tika izdrukāts, ne vairāk kā pēdējos 8 KB. **Kopēt** to ievieto starpliktuvē, un, ja izvade bija garāka, uz pogas rakstīts **Kopēt (daļēji)**.
 
-Atsaistītai izpildei, kas vēl notiek, ir sadaļa **Notiekošs darbs**, kas seko darbam tā ierīcē, ar soļiem un žurnālu. Pabeigta izpilde neko nevaicā izpildītājam, tāpēc ierīce, kas darbu vairs nezina, nevar pārvērst saglabātu atbildi kļūdā.
+Asistenta izpildītas komandas saglabāto izvadi atver, vienreiz nospiežot **Parādīt izvadi**, jo tajā var būt vērtības, kas asistentam bija paslēptas. Izpildei, kas neko neizdrukāja, rakstīts **Izvade netika ierakstīta.** Ja izvadi ar pašreizējo atslēgu nevar atvērt, rakstīts **Izvadi neizdevās atvērt.**
+
+## Darbs, kas turpinās
+
+Atsaistīta izpilde, kas vēl notiek, seko savam darbam ierīcē, un soļi kartītē parādās, tiklīdz tie pienāk. Pabeigta izpilde neko nevaicā izpildītājam, tāpēc ierīce, kas darbu vairs nezina, nevar pārvērst saglabātu atbildi kļūdā.
 
 ## Izpildīt vēlreiz un Izpildīt tagad
 
@@ -46,4 +51,4 @@ Atsaistītai izpildei, kas vēl notiek, ir sadaļa **Notiekošs darbs**, kas sek
 
 ## Nepieejamas izpildes
 
-Izpildei, kas pēc 30 dienām ir izdzēsta, nekad nav pastāvējusi vai pieder komandai, ko skatītājs neredz, ir viena neitrāla lapa: **Šī izpilde nav pieejama. Izpildes glabā 30 dienas.** ar saiti atpakaļ uz izpildēm. Atbilde visos gadījumos ir vienāda, tāpēc tā neko neatklāj par citas komandas izpildēm. Ja nolasīšana neizdodas cita iemesla dēļ, redzams teikums un poga **Pārlādēt**, kas tikai nolasa vēlreiz.
+Izpildei, kas pēc 30 dienām ir izdzēsta, nekad nav pastāvējusi vai pieder komandai, ko skatītājs neredz, ir viena neitrāla lapa: **Šī izpilde nav pieejama. Izpildes glabā 30 dienas.** ar saiti **Atpakaļ uz izpildēm**. Atbilde visos gadījumos ir vienāda, tāpēc tā neko neatklāj par citas komandas izpildēm. Ja nolasīšana neizdodas cita iemesla dēļ, redzams teikums un poga **Pārlādēt**, kas tikai nolasa vēlreiz.

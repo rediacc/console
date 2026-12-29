@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: sv
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Konfigurationslagring
@@ -83,8 +83,8 @@ I portalen ger du en namnlös konfiguration ett namn med **Namnge**, och du kan 
 
 När en annan medlem skickar upp en ändring får portalen veta om den nya versionen inom fem minuter, eller direkt när den får fokus, och alla som läser ser vem som skrev den.
 
-- **Avisering.** En upplåst portal läser in den nyare versionen av sig själv och visar en avisering som `v43 by <name>, 2 min ago: machines/x changed`, med de två första ändrade sökvägarna och antalet övriga.
-- **Låst.** En låst portal läser inte in något och visar `Config changed (v43 by <name>). Unlock to load.`, en gång per version.
+- **Avisering.** En upplåst portal läser in den nyare versionen av sig själv och visar en avisering som `v43 by <name>, 2 min ago: machines/x changed`, med de två första ändrade sökvägarna och antalet övriga. En egen ändring, gjord på en annan dator eller med CLI, visas som `v43 by you, outside this tab`. När namnet inte är känt står det `a member of the organization`.
+- **Låst.** En låst portal läser inte in något och visar `Config changed (v43 by <name>). Unlock to load.`, en gång per version, med samma ord vid en egen ändring.
 - **Sammanslagning i redigeraren.** Redigeraren för konfigurationer skriver aldrig över osparade ändringar. Den visar en banner om att det finns en nyare version och slår ihop versionerna när du sparar: ändringar i olika fält kombineras, och ett fält som har ändrats på båda sidor listas så att du för varje rad kan behålla din ändring eller ta den andra versionen. Det går inte att spara förrän alla rader är valda och resultatet klarar schemakontrollen.
 - **CLI.** `rdc vault status` visar den cachade versionen och serverns version, med vem som skrev den och när. Offline skriver det ut `serverVersion: unknown`. En uppladdning som fortfarande är i konflikt efter tre försök anger serverns version och författare och hänvisar till `rdc vault refresh`.
 

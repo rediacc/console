@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: pl
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Magazyn konfiguracji
@@ -83,8 +83,8 @@ W portalu opcja **Nadaj nazwę** nadaje nazwę konfiguracji, która jej nie ma. 
 
 Gdy inny członek wysyła zmiany, portal dowiaduje się o nowej wersji w ciągu pięciu minut, a po przejściu do jego okna od razu, i każdy czytający widzi, kto ją zapisał.
 
-- **Powiadomienie.** Odblokowany portal sam wczytuje nowszą wersję i pokazuje powiadomienie takie jak `v43 by <name>, 2 min ago: machines/x changed`, z dwiema pierwszymi zmienionymi ścieżkami i liczbą pozostałych.
-- **Zablokowany portal.** Zablokowany portal niczego nie wczytuje i pokazuje `Config changed (v43 by <name>). Unlock to load.`, raz dla każdej wersji.
+- **Powiadomienie.** Odblokowany portal sam wczytuje nowszą wersję i pokazuje powiadomienie takie jak `v43 by <name>, 2 min ago: machines/x changed`, z dwiema pierwszymi zmienionymi ścieżkami i liczbą pozostałych. Własna zmiana, wprowadzona na innym komputerze lub przez CLI, jest opisana jako `v43 by you, outside this tab`. Gdy nazwa nie jest znana, pojawia się `a member of the organization`.
+- **Zablokowany portal.** Zablokowany portal niczego nie wczytuje i pokazuje `Config changed (v43 by <name>). Unlock to load.`, raz dla każdej wersji, tymi samymi słowami także przy własnej zmianie.
 - **Scalanie w edytorze.** Edytor konfiguracji nigdy nie nadpisuje niezapisanych zmian. Pokazuje baner o nowszej wersji i scala przy zapisie: edycje różnych pól są łączone, a pole zmienione po obu stronach trafia na listę, na której dla każdego wiersza można zachować swoją edycję albo przyjąć drugą wersję. Zapis jest zablokowany, dopóki wszystkie wiersze nie zostaną rozstrzygnięte, a wynik nie przejdzie kontroli schematu.
 - **CLI.** `rdc vault status` pokazuje wersję w pamięci podręcznej i wersję na serwerze wraz z autorem i czasem zapisu. Bez połączenia wypisuje `serverVersion: unknown`. Wysłanie, które po trzech próbach nadal powoduje konflikt, podaje wersję serwera i autora oraz wskazuje `rdc vault refresh`.
 

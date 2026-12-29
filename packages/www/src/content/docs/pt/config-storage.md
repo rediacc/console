@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: pt
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -84,8 +84,8 @@ No portal, **Dar nome** dá nome a uma configuração sem nome e renomear altera
 
 Quando outro membro faz push, o portal toma conhecimento da nova versão em cinco minutos, ou de imediato ao receber o foco, e todos os leitores veem quem a escreveu.
 
-- **Toast.** Um portal desbloqueado carrega sozinho a versão mais recente e mostra um toast como `v43 by <name>, 2 min ago: machines/x changed`, com os dois primeiros caminhos alterados e a contagem dos restantes.
-- **Bloqueado.** Um portal bloqueado não carrega nada e mostra `Config changed (v43 by <name>). Unlock to load.`, uma vez por versão.
+- **Toast.** Um portal desbloqueado carrega sozinho a versão mais recente e mostra um toast como `v43 by <name>, 2 min ago: machines/x changed`, com os dois primeiros caminhos alterados e a contagem dos restantes. Uma alteração da própria pessoa, feita noutro computador ou com a CLI, aparece como `v43 by you, outside this tab`. Quando o nome não é conhecido, aparece `a member of the organization`.
+- **Bloqueado.** Um portal bloqueado não carrega nada e mostra `Config changed (v43 by <name>). Unlock to load.`, uma vez por versão, com as mesmas palavras para uma alteração da própria pessoa.
 - **Fusão no editor.** O editor de configuração nunca substitui alterações não guardadas. Mostra um banner a indicar que existe uma versão mais recente e faz a fusão ao guardar: as edições de campos diferentes combinam-se, e um campo alterado nos dois lados é listado para que cada linha mantenha a edição própria ou adote a outra versão. Guardar fica desativado até cada linha ser escolhida e o resultado passar a verificação do esquema.
 - **CLI.** O `rdc vault status` mostra a versão em cache e a do servidor, com quem a escreveu e quando. Offline, imprime `serverVersion: unknown`. Um push que continua em conflito após três tentativas indica a versão do servidor e o autor e remete para `rdc vault refresh`.
 

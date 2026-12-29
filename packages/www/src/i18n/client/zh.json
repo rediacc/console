@@ -15,7 +15,7 @@
       "suggestions": {
         "title": "尝试：",
         "differentKeywords": "不同的关键字或较短的术语",
-        "checkSpelling": "检查你的拼写",
+        "checkSpelling": "检查您的拼写",
         "browseSolutions": "浏览我们的解决方案页面",
         "contactSupport": "联系我们的支持团队"
       },
@@ -63,16 +63,16 @@
     "pageDescription": "每月一封邮件。新功能、自托管秘诀，还有我们踩过的坑。",
     "pageTitle": "掌握最新资讯",
     "placeholder": "邮箱地址",
-    "privacyNote": "放心，你可以随时取消订阅。",
+    "privacyNote": "放心，您可以随时取消订阅。",
     "returnPopup": {
       "title": "想要一次手把手的演示吗？",
       "description": "订阅产品更新，预约和我们一起部署。",
       "cta": "订阅并预约",
       "close": "关闭",
-      "note": "我们用你的邮箱发送产品更新，随时可以取消订阅。"
+      "note": "我们用您的邮箱发送产品更新，随时可以取消订阅。"
     },
     "roiGate": {
-      "title": "查看你的ROI报告",
+      "title": "查看您的ROI报告",
       "description": "填写邮箱，查看完整的成本拆解和节省分析。",
       "unlock": "查看报告"
     },
@@ -166,10 +166,10 @@
     "change": "更改区域",
     "enterprise": "企业客户？",
     "lookup": {
-      "description": "输入你的工作邮箱，查找所属组织的登录入口。",
+      "description": "输入您的工作邮箱，查找所属组织的登录入口。",
       "label": "工作邮箱",
       "placeholder": "you@company.com",
-      "privacy": "查找所在区域时只发送域名。你的邮箱仅用于预先填入登录页面。",
+      "privacy": "查找所在区域时只发送域名。您的邮箱仅用于预先填入登录页面。",
       "submit": "继续",
       "checking": "正在检查...",
       "back": "返回区域选择",

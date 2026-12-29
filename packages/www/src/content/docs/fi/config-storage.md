@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: fi
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Konfiguraatiovarasto
@@ -84,8 +84,8 @@ Portaalissa **Nimeä** antaa nimettömälle konfiguraatiolle nimen, ja uudelleen
 
 Kun toinen jäsen lähettää muutoksen, portaali saa tiedon uudesta versiosta viiden minuutin kuluessa tai heti, kun ikkuna saa kohdistuksen, ja jokainen lukija näkee, kuka sen kirjoitti.
 
-- **Ponnahdusilmoitus.** Avattu portaali lataa uudemman version itsestään ja näyttää ilmoituksen, kuten `v43 by <name>, 2 min ago: machines/x changed`, jossa on kaksi ensimmäistä muuttunutta polkua ja muiden määrä.
-- **Lukittu.** Lukittu portaali ei lataa mitään ja näyttää ilmoituksen `Config changed (v43 by <name>). Unlock to load.` kerran versiota kohti.
+- **Ponnahdusilmoitus.** Avattu portaali lataa uudemman version itsestään ja näyttää ilmoituksen, kuten `v43 by <name>, 2 min ago: machines/x changed`, jossa on kaksi ensimmäistä muuttunutta polkua ja muiden määrä. Käyttäjän oma muutos, joka on tehty toisella tietokoneella tai CLI:llä, näkyy muodossa `v43 by you, outside this tab`. Kun nimeä ei tiedetä, näkyy `a member of the organization`.
+- **Lukittu.** Lukittu portaali ei lataa mitään ja näyttää ilmoituksen `Config changed (v43 by <name>). Unlock to load.` kerran versiota kohti, samoin sanoin myös käyttäjän omasta muutoksesta.
 - **Editorin yhdistäminen.** Konfiguraatioeditori ei koskaan korvaa tallentamattomia muutoksia. Se näyttää ilmoituspalkin uudemmasta versiosta ja yhdistää tallennettaessa: eri kenttiin tehdyt muokkaukset yhdistetään, ja molemmin puolin muutettu kenttä luetellaan, jotta kullakin rivillä voi pitää oman muokkauksen tai ottaa toisen version. Tallentaminen on pois käytöstä, kunnes jokaiselle riville on tehty valinta ja tulos läpäisee rakennetarkistuksen.
 - **CLI.** `rdc vault status` näyttää välimuistissa olevan version ja palvelimen version sekä sen, kuka sen kirjoitti ja milloin. Ilman yhteyttä se tulostaa `serverVersion: unknown`. Lähetys, jossa on edelleen ristiriita kolmen yrityksen jälkeen, ilmoittaa palvelimen version ja tekijän ja ohjaa komentoon `rdc vault refresh`.
 

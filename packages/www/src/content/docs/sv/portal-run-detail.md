@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: sv
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Körningsdetaljer i portalen
@@ -18,9 +18,9 @@ Varje sparad körning har en sida på **/account/console/runs/:runId**, som du n
 
 Utdata från en körning är krypterade med organisationens konfigurationsnyckel. Medan konfigurationen är låst visar sidan bara ett lås och **Lås upp för att visa körningen**, med en uppmaning att låsa upp. Ingenting om körningen läses eller visas förrän konfigurationen är upplåst, eftersom redan kommandot och tillståndet skulle avslöja vad som kördes.
 
-## Fakta och steg
+## Fakta
 
-När du har låst upp listar ett kort:
+När du har låst upp listar sidan:
 
 - **Tillstånd**, som text och som märke.
 - **Körd av**, den inloggade användaren eller en teamkamrat.
@@ -28,15 +28,20 @@ När du har låst upp listar ett kort:
 - **Tidsåtgång**, eller **Pågår** medan körningen fortfarande pågår.
 - **Felkod**, för en körning som misslyckades.
 
-En körning som rapporterade steg med tidsangivelser får dessutom kortet **Steg** med tiden varje steg tog.
+Under fakta finns körningens kort. Chatten och sidan för ett kommando visar en körning med samma kort.
 
-## Utdata
+## Resultat och utdata
 
-Kortet **Utdata** visar de sista 8 KB av det körningen skrev ut. När utdata var längre visas raden **Visar de sista 8 KB av utdata**. För en körning som inte skrev ut något visas **Ingen utdata registrerades.** Om utdata inte kan öppnas med den aktuella nyckeln visas det i rött.
+Kortet har två flikar:
 
-## Aktivt jobb
+- **Körning** visar stegen, med tidsåtgången för de steg som rapporterade den, och resultatet. En misslyckad körning talar om varför och vad den lämnade efter sig.
+- **Utdata** visar texten så som den skrevs ut, högst de sista 8 KB. **Kopiera** lägger den i urklipp, och när utdata var längre står det **Kopiera (delvis)** på knappen.
 
-En frikopplad körning som fortfarande pågår får dessutom avsnittet **Aktivt jobb**, som följer jobbet på dess maskin med steg och logg. En avslutad körning frågar aldrig exekveraren, så en maskin som inte längre känner till jobbet kan inte förvandla ett sparat svar till ett fel.
+Den sparade utdatan från ett kommando som assistenten körde öppnas med ett tryck på **Visa utdata**, eftersom den kan innehålla värden som doldes för assistenten. För en körning som inte skrev ut något visas **Ingen utdata registrerades.** För utdata som den aktuella nyckeln inte öppnar visas **Utdata kunde inte öppnas.**
+
+## Ett jobb som fortsätter
+
+En frikopplad körning som fortfarande pågår följer sitt jobb på maskinen, och stegen visas i kortet allteftersom de kommer. En avslutad körning frågar aldrig exekveraren, så en maskin som inte längre känner till jobbet kan inte förvandla ett sparat svar till ett fel.
 
 ## Kör igen och Kör nu
 
@@ -46,4 +51,4 @@ En frikopplad körning som fortfarande pågår får dessutom avsnittet **Aktivt 
 
 ## Körningar som inte är tillgängliga
 
-Om en körning har rensats efter 30 dagar, aldrig har funnits eller tillhör ett team som du inte kan se visas en och samma neutrala sida: **Körningen är inte tillgänglig. Körningar sparas i 30 dagar.** med en länk tillbaka till Körningar. Svaret är detsamma i alla fallen, så det avslöjar ingenting om andra teams körningar. Om läsningen misslyckas av en annan orsak visas en mening och **Ladda om**, som bara läser igen.
+Om en körning har rensats efter 30 dagar, aldrig har funnits eller tillhör ett team som du inte kan se visas en och samma neutrala sida: **Körningen är inte tillgänglig. Körningar sparas i 30 dagar.** med länken **Tillbaka till Körningar**. Svaret är detsamma i alla fallen, så det avslöjar ingenting om andra teams körningar. Om läsningen misslyckas av en annan orsak visas en mening och **Ladda om**, som bara läser igen.

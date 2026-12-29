@@ -165,6 +165,14 @@ export function isDiacriticRepair(was: string, now: string): boolean {
   return j === was.length;
 }
 
+/**
+ * True when the edit ONLY turns the familiar Chinese form of address (你) into the polite one (您): 239 values of the simplified Chinese
+ * site mixed the two (found 2026-12-29). NARROW BY CONSTRUCTION, like the umlauts above: the old value with that one
+ * character replaced must equal the new one exactly, so no wording, number or fact can pass through here.
+ */
+export const isAddressRepair = (was: string, now: string): boolean =>
+  was !== now && was.replaceAll('你', '您') === now;
+
 /** A superscript reference marker, `[1]`, `[12]`, with any space in front of it. */
 const REF_MARKER = /\s*\[\d+\]/g;
 
@@ -1192,7 +1200,7 @@ export function scanLocale(
       continue;
     }
 
-    if (isDiacriticRepair(was[key], now[key])) {
+    if (isAddressRepair(was[key], now[key]) || isDiacriticRepair(was[key], now[key])) {
       out.diacriticRepairs.push(`  ${loc}  ${key}`);
       continue;
     }
@@ -1293,6 +1301,24 @@ const LEDGER_PROBES: {
     ledger: { [FAILOVER]: STALE_HASH, [MIGRATION]: EN_HASH[MIGRATION] },
     want: [MIGRATION],
   },
+];
+
+const ADDRESS_CONTROLS: [name: string, was: string, now: string, want: boolean][] = [
+  [
+    'address: the familiar form to the polite one is a repair',
+    '你的 5 台服务器',
+    '您的 5 台服务器',
+    true,
+  ],
+  [
+    'CONTROL address: a number changed beside it is not',
+    '你的 5 台服务器',
+    '您的 6 台服务器',
+    false,
+  ],
+  ['CONTROL address: a word changed beside it is not', '你的服务器', '您的机器', false],
+  ['CONTROL address: the way back is not', '您的服务器', '你的服务器', false],
+  ['CONTROL address: an unchanged value is not', '您的服务器', '您的服务器', false],
 ];
 
 const DIACRITIC_CONTROLS: {
@@ -1576,6 +1602,9 @@ function factControls(): ControlCase[] {
 
 function selftest(): number {
   const cases: ControlCase[] = [...factControls()];
+  for (const [name, was, now, want] of ADDRESS_CONTROLS) {
+    cases.push({ name, ok: isAddressRepair(was, now) === want });
+  }
   for (const c of DIACRITIC_CONTROLS) {
     const got = isDiacriticRepair(c.was, c.now);
     cases.push({ name: c.name, ok: got === c.want });

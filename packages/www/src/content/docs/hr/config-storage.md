@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: hr
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Pohrana konfiguracija
@@ -84,8 +84,8 @@ Na portalu naredba **Imenuj** daje naziv neimenovanoj konfiguraciji, a preimenov
 
 Kada drugi član pošalje promjene, portal za novu verziju doznaje u roku od pet minuta, ili odmah kad dobije fokus, a svaki čitatelj vidi tko ju je zapisao.
 
-- **Skočna obavijest.** Otključan portal sam učitava noviju verziju i prikazuje obavijest poput `v43 by <name>, 2 min ago: machines/x changed`, s prve dvije promijenjene putanje i brojem ostalih.
-- **Zaključano.** Zaključan portal ne učitava ništa i prikazuje `Config changed (v43 by <name>). Unlock to load.`, jednom po verziji.
+- **Skočna obavijest.** Otključan portal sam učitava noviju verziju i prikazuje obavijest poput `v43 by <name>, 2 min ago: machines/x changed`, s prve dvije promijenjene putanje i brojem ostalih. Vlastita promjena, napravljena na drugom računalu ili putem CLI-ja, prikazuje se kao `v43 by you, outside this tab`. Kada ime nije poznato, prikazuje se `a member of the organization`.
+- **Zaključano.** Zaključan portal ne učitava ništa i prikazuje `Config changed (v43 by <name>). Unlock to load.`, jednom po verziji, istim riječima i za vlastitu promjenu.
 - **Spajanje u uređivaču.** Uređivač konfiguracije nikada ne prepisuje nespremljene promjene. Prikazuje traku s obavijesti da postoji novija verzija i spaja pri spremanju: izmjene različitih polja se kombiniraju, a polje promijenjeno na obje strane navodi se na popisu kako biste za svaki redak zadržali svoju izmjenu ili preuzeli drugu verziju. Spremanje ostaje onemogućeno dok se ne odabere svaki redak i dok rezultat ne prođe provjeru sheme.
 - **CLI.** `rdc vault status` prikazuje verziju u predmemoriji i verziju na poslužitelju, uz podatak tko ju je i kada zapisao. Bez mreže ispisuje `serverVersion: unknown`. Slanje koje i nakon tri pokušaja ostane u sukobu navodi verziju na poslužitelju i autora te upućuje na `rdc vault refresh`.
 

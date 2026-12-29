@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: da
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Detaljer om kørsler i portalen
@@ -18,9 +18,9 @@ Hver gemt kørsel har en side på **/account/console/runs/:runId**, som nås fra
 
 Outputtet fra en kørsel er krypteret med organisationens konfigurationsnøgle. Mens konfigurationen er låst, viser siden kun en lås og **Lås op for at se denne kørsel** med dialogen til oplåsning. Intet om kørslen læses eller vises, før konfigurationen er låst op, for selv kommandoen og statussen ville afsløre, hvad der er kørt.
 
-## Fakta og trin
+## Fakta
 
-Når der er låst op, viser et kort:
+Når der er låst op, viser siden:
 
 - **Status** som tekst og mærkat.
 - **Kørt af**, den indloggede bruger eller en kollega fra teamet.
@@ -28,15 +28,20 @@ Når der er låst op, viser et kort:
 - **Varighed**, eller **I gang**, mens kørslen stadig er i gang.
 - **Fejlkode** ved en mislykket kørsel.
 
-En kørsel, der har rapporteret trin med tid, får også et kort **Trin** med den tid, hvert trin tog.
+Under fakta står kortet for kørslen. Chatten og siden for en kommando viser en kørsel med det samme kort.
 
-## Output
+## Resultat og output
 
-Kortet **Output** viser de sidste 8 KB af det, kørslen udskrev. Når outputtet var længere, står der **Viser de sidste 8 KB af outputtet**. En kørsel, der intet udskrev, viser **Der blev ikke registreret noget output.**, og output, der ikke kan åbnes med den aktuelle nøgle, meddeles med rødt.
+Kortet har to faner:
 
-## Kørende job
+- **Kørsel** viser trinnene, med tiden for hvert trin, der har rapporteret den, og resultatet. En mislykket kørsel fortæller hvorfor, og hvad den har efterladt.
+- **Output** viser teksten, som den blev udskrevet, højst de sidste 8 KB. **Kopiér** lægger den i udklipsholderen, og knappen hedder **Kopiér (delvist)**, når outputtet var længere.
 
-En frakoblet kørsel, der stadig er i gang, får et afsnit **Kørende job**, som følger jobbet på dets maskine med trin og log. En afsluttet kørsel spørger aldrig executoren, så en maskine, der ikke længere kender jobbet, kan ikke gøre et gemt svar til en fejl.
+Det gemte output fra en kommando, som assistenten har kørt, åbnes med et enkelt tryk på **Vis outputtet**, da det kan indeholde værdier, der var skjult for assistenten. En kørsel, der intet udskrev, viser **Der blev ikke registreret noget output.** Output, som den aktuelle nøgle ikke kan åbne, viser **Outputtet kunne ikke åbnes.**
+
+## Et job, der fortsætter
+
+En frakoblet kørsel, der stadig er i gang, følger sit job på maskinen, og trinnene vises i kortet, efterhånden som de kommer. En afsluttet kørsel spørger aldrig executoren, så en maskine, der ikke længere kender jobbet, kan ikke gøre et gemt svar til en fejl.
 
 ## Kør igen og Kør nu
 
@@ -46,4 +51,4 @@ En frakoblet kørsel, der stadig er i gang, får et afsnit **Kørende job**, som
 
 ## Kørsler, der ikke er tilgængelige
 
-En kørsel, der er slettet efter 30 dage, aldrig har eksisteret eller hører til et team, som den, der ser siden, ikke kan se, får én neutral side: **Denne kørsel er ikke tilgængelig. Kørsler gemmes i 30 dage.** med et link tilbage til Kørsler. Svaret er det samme i alle tilfælde, så det afslører intet om andre teams' kørsler. En læsning, der fejler af en anden grund, viser en sætning og **Genindlæs**, som kun læser igen.
+En kørsel, der er slettet efter 30 dage, aldrig har eksisteret eller hører til et team, som den, der ser siden, ikke kan se, får én neutral side: **Denne kørsel er ikke tilgængelig. Kørsler gemmes i 30 dage.** med linket **Tilbage til Kørsler**. Svaret er det samme i alle tilfælde, så det afslører intet om andre teams' kørsler. En læsning, der fejler af en anden grund, viser en sætning og **Genindlæs**, som kun læser igen.

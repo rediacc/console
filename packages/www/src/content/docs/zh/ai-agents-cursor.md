@@ -20,7 +20,7 @@ sourceCommit: "23543669cd22bce3f14d69a0886bac8a12061412"
 2. 将 [AGENTS.md 模板](/zh/docs/agents-md-template)复制到项目根目录并命名为 `.cursorrules`
 3. 在 Cursor 中打开项目
 
-Cursor 在启动时读取 `.cursorrules`。需要注意的是：上下文窗口有容量限制，因此文件内容应聚焦于你的实际机器和仓库，而非通用样板内容。
+Cursor 在启动时读取 `.cursorrules`。需要注意的是：上下文窗口有容量限制，因此文件内容应聚焦于您的实际机器和仓库，而非通用样板内容。
 
 ## .cursorrules 配置
 

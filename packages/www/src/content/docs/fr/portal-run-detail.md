@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: fr
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -19,9 +19,9 @@ Chaque exécution enregistrée a sa page à l'adresse **/account/console/runs/:r
 
 La sortie d'une exécution est chiffrée avec la clé de configuration de l'organisation. Tant que la configuration est verrouillée, la page n'affiche qu'un cadenas et **Déverrouillez pour voir cette exécution**, avec l'invite de déverrouillage. Rien de l'exécution n'est lu ni dessiné avant le déverrouillage, car même la commande et l'état révéleraient ce qui a tourné.
 
-## Faits et étapes
+## Faits
 
-Une fois déverrouillée, une carte liste :
+Une fois déverrouillée, la page liste :
 
 - **État**, en texte et en badge.
 - **Lancée par**, l'utilisateur connecté ou un collègue.
@@ -29,15 +29,20 @@ Une fois déverrouillée, une carte liste :
 - **Durée**, ou **En cours** tant que l'exécution se poursuit.
 - **Code d'erreur**, pour une exécution échouée.
 
-Une exécution qui a signalé des étapes chronométrées ajoute une carte **Étapes** avec le temps pris par chacune.
+Sous les faits se trouve la carte de l'exécution. Le chat et la page d'une commande présentent une exécution avec la même carte.
 
-## Sortie
+## Résultat et sortie
 
-La carte **Sortie** affiche les 8 derniers Ko de ce que l'exécution a imprimé. Quand la sortie était plus longue, une ligne précise que seuls les 8 derniers Ko sont affichés. Une exécution qui n'a rien imprimé indique **Aucune sortie n'a été enregistrée.**, et une sortie impossible à ouvrir avec la clé actuelle le signale en rouge.
+La carte a deux onglets :
 
-## Tâche en direct
+- **Exécution** montre les étapes, avec la durée de chaque étape qui l'a signalée, et le résultat. Une exécution échouée dit pourquoi, et ce qu'elle a laissé derrière elle.
+- **Sortie** montre le texte tel qu'il a été imprimé, au plus les 8 derniers Ko. **Copier** le place dans le presse-papiers et devient **Copier (partiel)** quand la sortie était plus longue.
 
-Une exécution détachée encore en vol ajoute une section **Tâche en direct** qui suit la tâche sur sa machine, avec ses étapes et son journal. Une exécution terminée n'interroge jamais l'exécuteur, de sorte qu'une machine qui ne connaît plus la tâche ne peut pas transformer une réponse enregistrée en erreur.
+La sortie enregistrée d'une commande lancée par l'assistant s'ouvre d'un seul appui sur **Afficher la sortie**, car elle peut contenir des valeurs qui étaient cachées à l'assistant. Une exécution qui n'a rien imprimé indique **Aucune sortie n'a été enregistrée.** Une sortie que la clé actuelle n'ouvre pas indique **Impossible d'ouvrir la sortie.**
+
+## Une tâche qui continue
+
+Une exécution détachée encore en cours suit sa tâche sur la machine, et les étapes apparaissent dans la carte à mesure qu'elles arrivent. Une exécution terminée n'interroge jamais l'exécuteur, de sorte qu'une machine qui ne connaît plus la tâche ne peut pas transformer une réponse enregistrée en erreur.
 
 ## Relancer et Lancer maintenant
 
@@ -47,4 +52,4 @@ Une exécution détachée encore en vol ajoute une section **Tâche en direct** 
 
 ## Exécutions indisponibles
 
-Une exécution purgée après 30 jours, qui n'a jamais existé ou qui appartient à une équipe que le lecteur ne peut pas voir reçoit une seule page neutre : **Cette exécution n'est pas disponible. Les exécutions sont conservées 30 jours.** avec un lien de retour vers Exécutions. La réponse est la même dans chaque cas, elle ne révèle donc rien des exécutions d'une autre équipe. Une lecture qui échoue pour une autre raison affiche une phrase et **Recharger**, qui ne fait que relire.
+Une exécution purgée après 30 jours, qui n'a jamais existé ou qui appartient à une équipe que le lecteur ne peut pas voir reçoit une seule page neutre : **Cette exécution n'est pas disponible. Les exécutions sont conservées 30 jours.** avec le lien **Retour aux tâches**. La réponse est la même dans chaque cas, elle ne révèle donc rien des exécutions d'une autre équipe. Une lecture qui échoue pour une autre raison affiche une phrase et **Recharger**, qui ne fait que relire.

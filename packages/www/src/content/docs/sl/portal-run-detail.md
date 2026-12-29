@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: sl
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Podrobnosti zagona v portalu
@@ -18,9 +18,9 @@ Vsak shranjen zagon ima stran na **/account/console/runs/:runId**, ki jo odprete
 
 Izpis zagona je šifriran s konfiguracijskim ključem organizacije. Dokler je konfiguracija zaklenjena, stran pokaže samo ključavnico in **Odklenite za ogled tega zagona** s pozivom za odklepanje. Dokler konfiguracija ni odklenjena, se o zagonu nič ne prebere in ne prikaže, saj bi že ukaz in stanje razkrila, kaj se je izvajalo.
 
-## Dejstva in koraki
+## Dejstva
 
-Po odklepanju kartica navede:
+Po odklepanju stran navede:
 
 - **Stanje** kot besedilo in značko.
 - **Zagnal**, prijavljenega uporabnika ali sodelavca.
@@ -28,15 +28,20 @@ Po odklepanju kartica navede:
 - **Trajanje** ali **V teku**, dokler zagon še traja.
 - **Koda napake** za neuspel zagon.
 
-Zagon, ki je sporočil časovno merjene korake, doda kartico **Koraki** s časom vsakega koraka.
+Pod dejstvi je kartica zagona. Klepet in stran ukaza prikažeta zagon z isto kartico.
 
-## Izpis
+## Rezultat in izpis
 
-Kartica **Izpis** pokaže zadnjih 8 KB tega, kar je zagon izpisal. Če je bil izpis daljši, v vrstici piše **Prikazanih je zadnjih 8 KB izpisa**. Če zagon ni izpisal ničesar, piše **Izpis ni bil zabeležen.** Če izpisa s trenutnim ključem ni mogoče odpreti, to piše z rdečo.
+Kartica ima dva zavihka:
 
-## Opravilo v živo
+- **Zagon** pokaže korake s časom vsakega koraka, ki ga je sporočil, in rezultat. Neuspel zagon pove, zakaj ni uspel in kaj je za njim ostalo.
+- **Izpis** pokaže besedilo tako, kot je bilo izpisano, največ zadnjih 8 KB. **Kopiraj** ga prenese v odložišče, če je bil izpis daljši, pa na gumbu piše **Kopiraj (delno)**.
 
-Odklopljen zagon, ki še teče, doda razdelek **Opravilo v živo**, ki spremlja opravilo na njegovem stroju, s koraki in dnevnikom. Končan zagon izvajalnika nikoli ne vpraša, zato stroj, ki opravila ne pozna več, shranjenega odgovora ne more spremeniti v napako.
+Shranjeni izpis ukaza, ki ga je zagnal pomočnik, se odpre z enim pritiskom na **Prikaži izpis**, saj lahko vsebuje vrednosti, ki so bile pomočniku skrite. Če zagon ni izpisal ničesar, piše **Izpis ni bil zabeležen.** Če izpisa s trenutnim ključem ni mogoče odpreti, piše **Izpisa ni bilo mogoče odpreti.**
+
+## Opravilo, ki še teče
+
+Odklopljen zagon, ki še teče, spremlja svoje opravilo na stroju, koraki pa se na kartici pojavljajo sproti. Končan zagon izvajalnika nikoli ne vpraša, zato stroj, ki opravila ne pozna več, shranjenega odgovora ne more spremeniti v napako.
 
 ## Zaženi znova in Zaženi zdaj
 
@@ -46,4 +51,4 @@ Odklopljen zagon, ki še teče, doda razdelek **Opravilo v živo**, ki spremlja 
 
 ## Zagoni, ki niso na voljo
 
-Zagon, ki je bil po 30 dneh izbrisan, ni nikoli obstajal ali pripada ekipi, ki je gledalec ne vidi, dobi eno nevtralno stran: **Ta zagon ni na voljo. Zagoni se hranijo 30 dni.** s povezavo nazaj na Zagone. Odgovor je v vseh primerih enak, zato o zagonih drugih ekip ne razkrije ničesar. Če branje ne uspe iz drugega razloga, se prikažeta pojasnilo in **Znova naloži**, ki podatke samo znova prebere.
+Zagon, ki je bil po 30 dneh izbrisan, ni nikoli obstajal ali pripada ekipi, ki je gledalec ne vidi, dobi eno nevtralno stran: **Ta zagon ni na voljo. Zagoni se hranijo 30 dni.** s povezavo **Nazaj na zagone**. Odgovor je v vseh primerih enak, zato o zagonih drugih ekip ne razkrije ničesar. Če branje ne uspe iz drugega razloga, se prikažeta pojasnilo in **Znova naloži**, ki podatke samo znova prebere.

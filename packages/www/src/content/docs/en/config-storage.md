@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: config-change-toast
     ref: private/account/web/src/components/config/ConfigChangeToasts.tsx#toastConfigChanged
-    hash: bb3d55b0d2db
+    hash: 0d1ace6d6721
   - id: config-isolation
     ref: private/account/src/services/config-isolation.service.ts#ConfigIsolationService
     hash: 03002348a70c
@@ -90,8 +90,8 @@ In the portal, **Name it** labels an unnamed config and a rename changes it. A k
 
 When another member pushes, the portal learns of the new version within five minutes, or at once on focus, and every reader sees who wrote it.
 
-- **Toast.** An unlocked portal loads the newer version by itself and shows a toast such as `v43 by <name>, 2 min ago: machines/x changed`, with the first two changed paths and a count of the rest.
-- **Locked.** A locked portal loads nothing and shows `Config changed (v43 by <name>). Unlock to load.`, once per version.
+- **Toast.** An unlocked portal loads the newer version by itself and shows a toast such as `v43 by <name>, 2 min ago: machines/x changed`, with the first two changed paths and a count of the rest. A change of the person's own, made on another computer or with the CLI, reads `v43 by you, outside this tab`. Where the name is not known, it reads `a member of the organization`.
+- **Locked.** A locked portal loads nothing and shows `Config changed (v43 by <name>). Unlock to load.`, once per version, with the same words for a change of the person's own.
 - **Editor merge.** The Config editor never overwrites unsaved changes. It shows a banner that a newer version exists and merges on save: edits to different fields combine, and a field changed on both sides is listed so each row can keep the edit or take the other version. Saving stays disabled until every row is chosen and the result passes the schema check.
 - **CLI.** `rdc vault status` shows the cached version and the server's version, with who wrote it and when. Offline it prints `serverVersion: unknown`. A push that still conflicts after three attempts names the server version and author and points to `rdc vault refresh`.
 

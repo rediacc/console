@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: zh-Hant
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # 設定檔儲存空間
@@ -84,8 +84,8 @@ rdc vault enable --name prod-eu
 
 當另一位成員推送時，入口網站會在五分鐘內得知新版本，或在取得焦點時立即得知，每位檢視者都能看到是誰寫入的。
 
-- **快顯通知。** 已解鎖的入口網站會自行載入較新版本，並顯示類似 `v43 by <name>, 2 min ago: machines/x changed` 的快顯通知，列出前兩個變更的路徑以及其餘的數量。
-- **鎖定中。** 鎖定的入口網站不會載入任何內容，而是每個版本顯示一次 `Config changed (v43 by <name>). Unlock to load.`。
+- **快顯通知。** 已解鎖的入口網站會自行載入較新版本，並顯示類似 `v43 by <name>, 2 min ago: machines/x changed` 的快顯通知，列出前兩個變更的路徑以及其餘的數量。本人在另一台電腦上或透過 CLI 所做的變更，會顯示為 `v43 by you, outside this tab`。若不知道名稱，則顯示 `a member of the organization`。
+- **鎖定中。** 鎖定的入口網站不會載入任何內容，而是每個版本顯示一次 `Config changed (v43 by <name>). Unlock to load.`，本人所做的變更也使用相同的文字。
 - **編輯器合併。** 設定檔編輯器絕不覆寫尚未儲存的變更。它會顯示有較新版本的橫幅，並在儲存時合併：對不同欄位的編輯會合併；兩邊都變更過的欄位會列出，讓每一列可保留您的編輯或採用另一版本。在每一列都選定且結果通過結構描述檢查之前，儲存按鈕會保持停用。
 - **CLI。** `rdc vault status` 顯示快取版本與伺服器版本，以及由誰在何時寫入。離線時會輸出 `serverVersion: unknown`。推送嘗試三次後仍衝突時，會指出伺服器版本與作者，並提示使用 `rdc vault refresh`。
 

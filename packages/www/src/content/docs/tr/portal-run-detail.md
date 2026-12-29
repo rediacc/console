@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: tr
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -19,9 +19,9 @@ Kaydedilen her çalıştırmanın **/account/console/runs/:runId** adresinde bir
 
 Bir çalıştırmanın çıktısı, kuruluşun yapılandırma anahtarıyla şifrelenir. Yapılandırma kilitliyken sayfa yalnızca bir kilit ile **Bu çalıştırmayı görmek için kilidi açın** yazısını ve kilit açma istemini gösterir. Yapılandırmanın kilidi açılana kadar çalıştırmayla ilgili hiçbir şey okunmaz veya çizilmez, çünkü komut ve durum bile neyin çalıştığını ele verir.
 
-## Bilgiler ve adımlar
+## Bilgiler
 
-Kilit açıldıktan sonra bir kart şunları listeler:
+Kilit açıldıktan sonra sayfa şunları listeler:
 
 - **Durum**, metin ve rozet olarak.
 - **Çalıştıran**, oturum açmış kullanıcı veya bir ekip arkadaşı.
@@ -29,15 +29,20 @@ Kilit açıldıktan sonra bir kart şunları listeler:
 - **Süre**, çalıştırma sürerken **Devam ediyor**.
 - **Hata kodu**, başarısız olan bir çalıştırma için.
 
-Süreli adım bildiren bir çalıştırmaya, her adımın süresini gösteren bir **Adımlar** kartı eklenir.
+Bilgilerin altında çalıştırmanın kartı yer alır. Sohbet ve bir komutun sayfası, çalıştırmayı aynı kartla gösterir.
 
-## Çıktı
+## Sonuç ve çıktı
 
-**Çıktı** kartı, çalıştırmanın yazdırdığı son 8 KB'ı gösterir. Çıktı daha uzunsa bir satır yalnızca son 8 KB'ın gösterildiğini belirtir. Hiçbir şey yazdırmayan bir çalıştırma **Kaydedilmiş çıktı yok.** der, geçerli anahtarla açılamayan çıktı ise bunu kırmızıyla bildirir.
+Kartta iki sekme vardır:
 
-## Canlı iş
+- **Çalıştırma**, adımları, süre bildiren her adımın süresini ve sonucu gösterir. Başarısız bir çalıştırma nedenini ve geride ne bıraktığını söyler.
+- **Çıktı**, metni yazdırıldığı haliyle gösterir, en fazla son 8 KB'ı. **Kopyala** metni panoya alır. Çıktı daha uzunsa düğmede **Kopyala (kısmi)** yazar.
 
-Hâlâ süren ayrılmış bir çalıştırmaya, işi kendi makinesinde adımları ve günlüğüyle izleyen bir **Canlı iş** bölümü eklenir. Biten bir çalıştırma yürütücüye hiç sormaz, böylece işi artık tanımayan bir makine kayıtlı bir yanıtı hataya çeviremez.
+Asistanın çalıştırdığı bir komutun kayıtlı çıktısı, **Çıktıyı göster** düğmesine bir kez basılınca açılır, çünkü asistandan gizlenen değerler içerebilir. Hiçbir şey yazdırmayan bir çalıştırma **Kaydedilmiş çıktı yok.** der. Geçerli anahtarın açamadığı çıktı için **Çıktı açılamadı.** yazar.
+
+## Süren bir iş
+
+Hâlâ süren ayrılmış bir çalıştırma, işini makinede izler ve adımlar geldikçe kartta görünür. Biten bir çalıştırma yürütücüye hiç sormaz, böylece işi artık tanımayan bir makine kayıtlı bir yanıtı hataya çeviremez.
 
 ## Yeniden çalıştır ve Şimdi çalıştır
 
@@ -47,4 +52,4 @@ Hâlâ süren ayrılmış bir çalıştırmaya, işi kendi makinesinde adımlar�
 
 ## Kullanılamayan çalıştırmalar
 
-30 gün sonra silinmiş, hiç var olmamış veya görüntüleyenin göremeyeceği bir ekibe ait olan çalıştırma tek bir tarafsız sayfa alır: **Bu çalıştırma kullanılamıyor. Çalıştırmalar 30 gün saklanır.** ve Çalıştırmalar'a dönen bir bağlantı. Yanıt her durumda aynıdır, bu yüzden başka bir ekibin çalıştırmaları hakkında hiçbir şey ele vermez. Başka bir nedenle başarısız olan bir okuma bir cümle ve yalnızca yeniden okuyan **Yeniden yükle** düğmesini gösterir.
+30 gün sonra silinmiş, hiç var olmamış veya görüntüleyenin göremeyeceği bir ekibe ait olan çalıştırma tek bir tarafsız sayfa alır: **Bu çalıştırma kullanılamıyor. Çalıştırmalar 30 gün saklanır.** ve **İşlere dön** bağlantısı. Yanıt her durumda aynıdır, bu yüzden başka bir ekibin çalıştırmaları hakkında hiçbir şey ele vermez. Başka bir nedenle başarısız olan bir okuma bir cümle ve yalnızca yeniden okuyan **Yeniden yükle** düğmesini gösterir.

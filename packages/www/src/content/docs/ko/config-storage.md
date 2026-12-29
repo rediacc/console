@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: ko
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -84,8 +84,8 @@ rdc vault enable --name prod-eu
 
 다른 구성원이 푸시하면 포털은 5분 안에, 포커스가 돌아오면 즉시 새 버전을 알아채며, 모든 열람자는 누가 작성했는지 볼 수 있습니다.
 
-- **토스트.** 잠금이 해제된 포털은 새 버전을 스스로 불러오고 `v43 by <name>, 2 min ago: machines/x changed` 같은 토스트를 표시합니다. 변경된 처음 두 경로와 나머지의 개수가 나옵니다.
-- **잠김.** 잠긴 포털은 아무것도 불러오지 않고 버전마다 한 번 `Config changed (v43 by <name>). Unlock to load.`를 표시합니다.
+- **토스트.** 잠금이 해제된 포털은 새 버전을 스스로 불러오고 `v43 by <name>, 2 min ago: machines/x changed` 같은 토스트를 표시합니다. 변경된 처음 두 경로와 나머지의 개수가 나옵니다. 본인이 다른 컴퓨터나 CLI에서 직접 변경한 내용은 `v43 by you, outside this tab`로 표시됩니다. 이름을 알 수 없으면 `a member of the organization`로 표시됩니다.
+- **잠김.** 잠긴 포털은 아무것도 불러오지 않고 버전마다 한 번 `Config changed (v43 by <name>). Unlock to load.`를 표시합니다. 본인이 변경한 경우에도 문구는 같습니다.
 - **편집기 병합.** 구성 편집기는 저장하지 않은 변경을 덮어쓰지 않습니다. 더 새로운 버전이 있다는 배너를 보여 주고 저장할 때 병합합니다. 서로 다른 필드의 편집은 합쳐지고, 양쪽에서 바뀐 필드는 목록에 표시되어 각 행마다 내 편집을 유지할지 다른 버전을 가져올지 고를 수 있습니다. 모든 행을 선택하고 결과가 스키마 검사를 통과할 때까지 저장은 비활성 상태로 유지됩니다.
 - **CLI.** `rdc vault status`는 캐시된 버전과 서버의 버전을 작성자와 시각과 함께 보여 줍니다. 오프라인에서는 `serverVersion: unknown`을 출력합니다. 세 번 시도해도 계속 충돌하는 푸시는 서버 버전과 작성자를 알려 주고 `rdc vault refresh`를 안내합니다.
 

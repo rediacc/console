@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: it
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -19,9 +19,9 @@ Ogni esecuzione salvata ha una pagina all'indirizzo **/account/console/runs/:run
 
 L'output di un'esecuzione è cifrato con la chiave di configurazione dell'organizzazione. Finché la configurazione è bloccata, la pagina mostra solo un lucchetto e **Sblocca per vedere questa esecuzione**, con la richiesta di sblocco. Dell'esecuzione non viene letto né disegnato nulla prima dello sblocco, perché già comando e stato rivelerebbero che cosa è stato eseguito.
 
-## Dati e passaggi
+## Dati
 
-Dopo lo sblocco, una scheda elenca:
+Dopo lo sblocco, la pagina elenca:
 
 - **Stato**, come testo e come badge.
 - **Eseguita da**, l'utente connesso o un collega.
@@ -29,15 +29,20 @@ Dopo lo sblocco, una scheda elenca:
 - **Durata**, oppure **In corso** finché l'esecuzione prosegue.
 - **Codice di errore**, per un'esecuzione fallita.
 
-Un'esecuzione che ha riportato passaggi cronometrati aggiunge una scheda **Passaggi** con il tempo di ciascuno.
+Sotto i dati si trova la scheda dell'esecuzione. La chat e la pagina di un comando mostrano un'esecuzione con la stessa scheda.
 
-## Output
+## Risultato e output
 
-La scheda **Risultato** mostra gli ultimi 8 KB di ciò che l'esecuzione ha stampato. Se l'output era più lungo, una riga segnala che sono mostrati solo gli ultimi 8 KB. Un'esecuzione che non ha stampato nulla riporta **Nessun output registrato.**, e un output che non si apre con la chiave attuale lo dice in rosso.
+La scheda ha due linguette:
 
-## Processo in corso
+- **Esecuzione** mostra i passaggi, con il tempo di ogni passaggio che lo ha riportato, e il risultato. Un'esecuzione fallita dice perché e che cosa ha lasciato dietro di sé.
+- **Output grezzo** mostra il testo così come è stato stampato, al massimo gli ultimi 8 KB. **Copia** lo porta negli appunti, e il pulsante diventa **Copia (parziale)** quando l'output era più lungo.
 
-Un'esecuzione scollegata ancora in volo aggiunge una sezione **Processo in corso** che segue il job sulla sua macchina, con passaggi e log. Un'esecuzione conclusa non interroga mai l'executor, così una macchina che non conosce più il job non può trasformare una risposta salvata in un errore.
+L'output salvato di un comando eseguito dall'assistente si apre con una sola pressione di **Mostra l'output**, perché può contenere valori che erano nascosti all'assistente. Un'esecuzione che non ha stampato nulla riporta **Nessun output registrato.** Un output che la chiave attuale non apre riporta **Impossibile aprire l'output.**
+
+## Un job che continua
+
+Un'esecuzione scollegata ancora in corso segue il suo job sulla macchina, e i passaggi compaiono nella scheda man mano che arrivano. Un'esecuzione conclusa non interroga mai l'executor, così una macchina che non conosce più il job non può trasformare una risposta salvata in un errore.
 
 ## Esegui di nuovo ed Esegui ora
 
@@ -47,4 +52,4 @@ Un'esecuzione scollegata ancora in volo aggiunge una sezione **Processo in corso
 
 ## Esecuzioni non disponibili
 
-Un'esecuzione eliminata dopo 30 giorni, mai esistita o appartenente a un team che chi guarda non può vedere riceve un'unica pagina neutra: **Questa esecuzione non è disponibile. Le esecuzioni vengono conservate per 30 giorni.** con un link di ritorno a Esecuzioni. La risposta è la stessa in ogni caso, quindi non rivela nulla sulle esecuzioni di un altro team. Una lettura che fallisce per un altro motivo mostra una frase e **Ricarica**, che si limita a rileggere.
+Un'esecuzione eliminata dopo 30 giorni, mai esistita o appartenente a un team che chi guarda non può vedere riceve un'unica pagina neutra: **Questa esecuzione non è disponibile. Le esecuzioni vengono conservate per 30 giorni.** con il link **Torna ai processi**. La risposta è la stessa in ogni caso, quindi non rivela nulla sulle esecuzioni di un altro team. Una lettura che fallisce per un altro motivo mostra una frase e **Ricarica**, che si limita a rileggere.

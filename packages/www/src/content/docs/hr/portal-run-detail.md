@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: hr
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Pojedinosti pokretanja na portalu
@@ -18,9 +18,9 @@ Svako spremljeno pokretanje ima stranicu na adresi **/account/console/runs/:runI
 
 Izlaz pokretanja šifriran je konfiguracijskim ključem organizacije. Dok je konfiguracija zaključana, stranica prikazuje samo lokot i **Otključajte za prikaz pokretanja**, uz upit za otključavanje. Ništa se o pokretanju ne čita ni ne prikazuje dok se konfiguracija ne otključa, jer bi i sama naredba i stanje otkrili što se izvodilo.
 
-## Osnovni podaci i koraci
+## Osnovni podaci
 
-Nakon otključavanja kartica navodi:
+Nakon otključavanja stranica navodi:
 
 - **Stanje**, tekstom i značkom.
 - **Pokrenuo**, prijavljeni korisnik ili član tima.
@@ -28,15 +28,20 @@ Nakon otključavanja kartica navodi:
 - **Trajanje** ili **U tijeku** dok se pokretanje još izvodi.
 - **Kod pogreške**, za neuspjelo pokretanje.
 
-Ako je pokretanje prijavilo korake s vremenima, prikazuje se i kartica **Koraci** s trajanjem svakog koraka.
+Ispod osnovnih podataka nalazi se kartica pokretanja. Razgovor i stranica naredbe prikazuju pokretanje istom karticom.
 
-## Izlaz
+## Rezultat i izlaz
 
-Kartica **Izlaz** prikazuje zadnjih 8 KB onoga što je pokretanje ispisalo. Ako je izlaz bio dulji, prikazuje se redak **Prikazano je zadnjih 8 KB izlaza**. Pokretanje koje ništa nije ispisalo prikazuje **Nije zabilježen nikakav izlaz.**, a izlaz koji se trenutačnim ključem ne može otvoriti zamjenjuje se porukom o tome crvenim slovima.
+Na kartici su dva prikaza:
 
-## Zadatak uživo
+- **Pokretanje** prikazuje korake, s trajanjem svakog koraka koji ga je prijavio, i rezultat. Neuspjelo pokretanje navodi razlog i što je iza njega ostalo.
+- **Ispis** prikazuje tekst onako kako je ispisan, najviše zadnjih 8 KB. **Kopiraj** ga stavlja u međuspremnik, a kad je izlaz bio dulji, na gumbu piše **Kopiraj (djelomično)**.
 
-Odvojeno pokretanje koje je još u tijeku dodaje odjeljak **Zadatak uživo**, koji prati zadatak na njegovu stroju, s koracima i dnevnikom. Dovršeno pokretanje nikad ne pita izvršitelja, pa stroj koji više ne zna za zadatak ne može spremljeni odgovor pretvoriti u pogrešku.
+Spremljeni izlaz naredbe koju je pokrenuo asistent otvara se jednim pritiskom na **Prikaži ispis**, jer može sadržavati vrijednosti koje su bile skrivene od asistenta. Pokretanje koje ništa nije ispisalo prikazuje **Nije zabilježen nikakav izlaz.** Za izlaz koji trenutačni ključ ne otvara prikazuje se **Izlaz se nije mogao otvoriti.**
+
+## Zadatak koji se nastavlja
+
+Odvojeno pokretanje koje je još u tijeku prati svoj zadatak na stroju, a koraci se pojavljuju na kartici kako pristižu. Dovršeno pokretanje nikad ne pita izvršitelja, pa stroj koji više ne zna za zadatak ne može spremljeni odgovor pretvoriti u pogrešku.
 
 ## Pokreni ponovno i Pokreni odmah
 
@@ -46,4 +51,4 @@ Odvojeno pokretanje koje je još u tijeku dodaje odjeljak **Zadatak uživo**, ko
 
 ## Pokretanja koja nisu dostupna
 
-Pokretanje koje je izbrisano nakon 30 dana, nikad nije postojalo ili pripada timu koji gledatelj ne može vidjeti dobiva jednu neutralnu stranicu: **Ovo pokretanje nije dostupno. Pokretanja se čuvaju 30 dana.** s poveznicom natrag na Pokretanja. Odgovor je u svakom slučaju isti, pa ne otkriva ništa o pokretanjima drugog tima. Čitanje koje ne uspije iz drugog razloga prikazuje rečenicu i **Ponovno učitaj**, što samo ponovno čita.
+Pokretanje koje je izbrisano nakon 30 dana, nikad nije postojalo ili pripada timu koji gledatelj ne može vidjeti dobiva jednu neutralnu stranicu: **Ovo pokretanje nije dostupno. Pokretanja se čuvaju 30 dana.** s poveznicom **Natrag na Pokretanja**. Odgovor je u svakom slučaju isti, pa ne otkriva ništa o pokretanjima drugog tima. Čitanje koje ne uspije iz drugog razloga prikazuje rečenicu i **Ponovno učitaj**, što samo ponovno čita.

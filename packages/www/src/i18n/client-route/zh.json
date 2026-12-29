@@ -139,7 +139,7 @@
       },
       "hero": {
         "title": "安装 Rediacc CLI",
-        "subtitle": "选择你首选的安装方式",
+        "subtitle": "选择您首选的安装方式",
         "downloadsNote": "在找 CLI 的直接二进制文件吗？",
         "downloadsLink": "访问下载页面"
       },

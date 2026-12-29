@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: ro
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Detaliile unei execuții din portal
@@ -18,9 +18,9 @@ Fiecare execuție salvată are o pagină la **/account/console/runs/:runId**, de
 
 Rezultatul unei execuții este criptat cu cheia de configurație a organizației. Cât timp configurația este blocată, pagina arată doar un lacăt și **Deblocați pentru a vedea execuția**, cu solicitarea de deblocare. Nimic despre execuție nu este citit sau afișat înainte de deblocarea configurației, deoarece chiar și comanda și starea ar dezvălui ce a rulat.
 
-## Date și pași
+## Date
 
-După deblocare, un card arată:
+După deblocare, pagina arată:
 
 - **Stare**, ca text și ca insignă.
 - **Executată de**, utilizatorul conectat sau un coleg de echipă.
@@ -28,15 +28,20 @@ După deblocare, un card arată:
 - **Durată**, sau **În curs** cât timp execuția încă rulează.
 - **Cod de eroare**, pentru o execuție eșuată.
 
-O execuție care a raportat pași cronometrați adaugă un card **Pași** cu timpul fiecărui pas.
+Sub date se află cardul execuției. Chatul și pagina unei comenzi arată o execuție cu același card.
 
-## Rezultat
+## Rezultat și ieșire
 
-Cardul **Rezultat** arată ultimii 8 KB din ceea ce a afișat execuția. Când rezultatul a fost mai lung, un rând spune **Se afișează ultimii 8 KB din rezultat**. Pentru o execuție care nu a afișat nimic apare **Nu s-a înregistrat niciun rezultat.**, iar un rezultat care nu poate fi deschis cu cheia actuală este semnalat cu roșu.
+Cardul are două file:
 
-## Sarcină în direct
+- **Execuție** arată pașii, cu timpul fiecărui pas care l-a raportat, și rezultatul. O execuție eșuată spune de ce a eșuat și ce a lăsat în urmă.
+- **Ieșire** arată textul așa cum a fost afișat, cel mult ultimii 8 KB. **Copiere** îl pune în clipboard, iar când ieșirea a fost mai lungă, pe buton scrie **Copiere (parțial)**.
 
-O execuție detașată care încă rulează adaugă o secțiune **Sarcină în direct**, care urmărește jobul pe sistemul lui, cu pașii și jurnalul. O execuție încheiată nu mai întreabă niciodată executantul, așa că un sistem care nu mai cunoaște jobul nu poate transforma un răspuns salvat într-o eroare.
+Ieșirea salvată a unei comenzi rulate de asistent se deschide cu o singură apăsare pe **Afișare ieșire**, deoarece poate conține valori care au fost ascunse de asistent. Pentru o execuție care nu a afișat nimic apare **Nu s-a înregistrat niciun rezultat.** Pentru o ieșire pe care cheia actuală nu o deschide apare **Rezultatul nu a putut fi deschis.**
+
+## Un job care continuă
+
+O execuție detașată care încă rulează își urmărește jobul pe sistem, iar pașii apar în card pe măsură ce sosesc. O execuție încheiată nu mai întreabă niciodată executantul, așa că un sistem care nu mai cunoaște jobul nu poate transforma un răspuns salvat într-o eroare.
 
 ## Executare din nou și Executare acum
 
@@ -46,4 +51,4 @@ O execuție detașată care încă rulează adaugă o secțiune **Sarcină în d
 
 ## Execuții indisponibile
 
-Pentru o execuție ștearsă după 30 de zile, care nu a existat niciodată sau care aparține unei echipe pe care utilizatorul nu o poate vedea, apare aceeași pagină neutră: **Această execuție nu este disponibilă. Execuțiile se păstrează 30 de zile.**, cu un link înapoi la Execuții. Răspunsul este același în fiecare caz, deci nu dezvăluie nimic despre execuțiile altei echipe. O citire care eșuează din alt motiv afișează o propoziție și **Reîncărcare**, care doar citește din nou.
+Pentru o execuție ștearsă după 30 de zile, care nu a existat niciodată sau care aparține unei echipe pe care utilizatorul nu o poate vedea, apare aceeași pagină neutră: **Această execuție nu este disponibilă. Execuțiile se păstrează 30 de zile.**, cu linkul **Înapoi la Execuții**. Răspunsul este același în fiecare caz, deci nu dezvăluie nimic despre execuțiile altei echipe. O citire care eșuează din alt motiv afișează o propoziție și **Reîncărcare**, care doar citește din nou.

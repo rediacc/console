@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: ro
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Stocarea configurațiilor
@@ -82,8 +82,8 @@ rdc vault enable --name prod-eu
 ## Modificări făcute de alți membri
 Când alt membru trimite o modificare, portalul află de versiunea nouă în cel mult cinci minute sau imediat ce reveniți în fereastra lui, iar oricine are acces la configurație vede cine a scris-o.
 
-- **Notificare.** Un portal deblocat încarcă singur versiunea mai nouă și afișează o notificare de tipul `v43 by <name>, 2 min ago: machines/x changed`, cu primele două căi modificate și numărul celorlalte.
-- **Blocat.** Un portal blocat nu încarcă nimic și afișează `Config changed (v43 by <name>). Unlock to load.`, o singură dată pentru fiecare versiune.
+- **Notificare.** Un portal deblocat încarcă singur versiunea mai nouă și afișează o notificare de tipul `v43 by <name>, 2 min ago: machines/x changed`, cu primele două căi modificate și numărul celorlalte. O modificare proprie, făcută de pe alt calculator sau cu CLI, apare ca `v43 by you, outside this tab`. Când numele nu este cunoscut, apare `a member of the organization`.
+- **Blocat.** Un portal blocat nu încarcă nimic și afișează `Config changed (v43 by <name>). Unlock to load.`, o singură dată pentru fiecare versiune, cu aceleași cuvinte și pentru o modificare proprie.
 - **Îmbinare în editor.** Editorul de configurații nu suprascrie niciodată modificările nesalvate. Afișează un banner că există o versiune mai nouă și le îmbină la salvare: modificările din câmpuri diferite se combină, iar un câmp modificat de ambele părți este listat, ca să păstrați pe fiecare rând modificarea dumneavoastră sau cealaltă versiune. Salvarea rămâne dezactivată până când alegeți pentru fiecare rând și rezultatul trece verificarea schemei.
 - **CLI.** `rdc vault status` arată versiunea din cache și versiunea de pe server, cu cine a scris-o și când. Fără conexiune afișează `serverVersion: unknown`. O trimitere care încă intră în conflict după trei încercări numește versiunea de pe server și autorul și vă îndrumă către `rdc vault refresh`.
 

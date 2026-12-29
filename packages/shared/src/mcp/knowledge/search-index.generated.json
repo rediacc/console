@@ -6777,7 +6777,13 @@
       "title": "Config Storage",
       "heading": "Changes from other members",
       "url": "/en/docs/config-storage#changes-from-other-members",
-      "text": "When another member pushes, the portal learns of the new version within five minutes, or at once on focus, and every reader sees who wrote it.\n\n- **Toast.** An unlocked portal loads the newer version by itself and shows a toast such as `v43 by <name>, 2 min ago: machines/x changed`, with the first two changed paths and a count of the rest.\n- **Locked.** A locked portal loads nothing and shows `Config changed (v43 by <name>). Unlock to load.`, once per version.\n- **Editor merge.** The Config editor never overwrites unsaved changes. It shows a banner that a newer version exists and merges on save: edits to different fields combine, and a field changed on both sides is listed so each row can keep the edit or take the other version. Saving stays disabled until every row is chosen and the result passes the schema check.\n- **CLI.** `rdc vault status` shows the cached version and the server's version, with who wrote it and when. Offline it prints `serverVersion: unknown`. A push that still conflicts after three attempts names the server version and author and points to `rdc vault refresh`."
+      "text": "When another member pushes, the portal learns of the new version within five minutes, or at once on focus, and every reader sees who wrote it."
+    },
+    {
+      "title": "Config Storage",
+      "heading": "Changes from other members",
+      "url": "/en/docs/config-storage#changes-from-other-members",
+      "text": "- **Toast.** An unlocked portal loads the newer version by itself and shows a toast such as `v43 by <name>, 2 min ago: machines/x changed`, with the first two changed paths and a count of the rest. A change of the person's own, made on another computer or with the CLI, reads `v43 by you, outside this tab`. Where the name is not known, it reads `a member of the organization`.\n- **Locked.** A locked portal loads nothing and shows `Config changed (v43 by <name>). Unlock to load.`, once per version, with the same words for a change of the person's own.\n- **Editor merge.** The Config editor never overwrites unsaved changes. It shows a banner that a newer version exists and merges on save: edits to different fields combine, and a field changed on both sides is listed so each row can keep the edit or take the other version. Saving stays disabled until every row is chosen and the result passes the schema check.\n- **CLI.** `rdc vault status` shows the cached version and the server's version, with who wrote it and when. Offline it prints `serverVersion: unknown`. A push that still conflicts after three attempts names the server version and author and points to `rdc vault refresh`."
     },
     {
       "title": "Config Storage",
@@ -8701,25 +8707,25 @@
       "heading": "Portal Run Details",
       "about": "The page of one run, with its state, author, duration, steps and output, and the Run again and Run now buttons.",
       "url": "/en/docs/portal-run-detail",
-      "text": "Every stored run has a page at **/account/console/runs/:runId**, reached from the **Run details** link on a row of [Runs](/en/docs/portal-runs). Its title reads \"command on machine\", with the run id in small type below it.\n\nLocked config: The output of a run is encrypted with the organization's config key. While the config is locked, the page shows only a lock and **Unlock to view this run**, with the unlock prompt. Nothing about the run is read or drawn until the config is unlocked, because even the command and state would reveal what ran."
+      "text": "Every stored run has a page at **/account/console/runs/:runId**, reached from the **Run details** link on a row of [Runs](/en/docs/portal-runs). Its title reads \"command on machine\", with the run id in small type below it.\n\nLocked config: The output of a run is encrypted with the organization's config key. While the config is locked, the page shows only a lock and **Unlock to view this run**, with the unlock prompt. Until the config is unlocked, nothing about the run is read or drawn, because even the command and state would reveal what ran."
     },
     {
       "title": "Portal Run Details",
-      "heading": "Facts and steps",
-      "url": "/en/docs/portal-run-detail#facts-and-steps",
-      "text": "Once unlocked, a card lists:\n\n- **State**, as text and a badge.\n- **Run by**, the signed-in user or a teammate.\n- **Started**, in the browser's local time.\n- **Duration**, or **In progress** while the run is still going.\n- **Error code**, for a run that failed.\n\nA run that reported timed steps adds a **Steps** card with the time each step took.\n\nOutput: The **Output** card shows the last 8 KB of what the run printed. When the output was longer, a line says **Showing the last 8 KB of output**. A run that printed nothing says **No output was recorded.**, and output that cannot be opened with the current key says so in red."
+      "heading": "Facts",
+      "url": "/en/docs/portal-run-detail#facts",
+      "text": "Once unlocked, the page lists:\n\n- **State**, as text and a badge.\n- **Run by**, the signed-in user or a teammate.\n- **Started**, in the browser's local time.\n- **Duration**, or **In progress** while the run is still going.\n- **Error code**, for a run that failed.\n\nBelow the facts stands the card of the run. The chat and the page of a command show a run with the same card.\n\nResult and output: The card has two tabs:\n\n- **Run** shows the steps, with the time of each step that reported one, and the result. A failed run says why, and what it left behind.\n- **Output** shows the text as it was printed, at most the last 8 KB. **Copy** takes it to the clipboard, and reads **Copy (partial)** when the output was longer.\n\nThe stored output of a command that the assistant ran opens on one press of **Show the output**, since it can hold values that were hidden from the assistant. A run that printed nothing says **No output was recorded.** Output that the current key does not open says **The output could not be opened.**"
     },
     {
       "title": "Portal Run Details",
-      "heading": "Live job",
-      "url": "/en/docs/portal-run-detail#live-job",
-      "text": "A detached run that is still in flight adds a **Live job** section that follows the job on its machine, with its steps and log. A finished run never asks the executor, so a machine that no longer knows the job cannot turn a stored answer into an error.\n\nRun again and Run now: **Run again** types the stored command line into the Terminal and runs nothing, so every normal check still applies when Enter is pressed. Options the secret masking removed are left empty and named under **Enter again**, and options this version no longer has are dropped and named. The button waits until the run has answered, and it is disabled with the reason when the command no longer exists.\n\n**Run now** appears only to the run's author, only for a command that is not destructive and had no masked argument. One click submits the stored arguments and opens the new run's page. A run the assistant started offers **Open the conversation** instead."
+      "heading": "A job that goes on",
+      "url": "/en/docs/portal-run-detail#a-job-that-goes-on",
+      "text": "A detached run that is still in flight follows its job on the machine, and the steps appear in the card as they come. A finished run never asks the executor, so a machine that no longer knows the job cannot turn a stored answer into an error.\n\nRun again and Run now: **Run again** types the stored command line into the Terminal and runs nothing, so every normal check still applies when Enter is pressed. Options the secret masking removed are left empty and named under **Enter again**, and options this version no longer has are dropped and named. The button waits until the run has answered, and it is disabled with the reason when the command no longer exists.\n\n**Run now** appears only to the run's author, only for a command that is not destructive and had no masked argument. One click submits the stored arguments and opens the new run's page. A run the assistant started offers **Open the conversation** instead."
     },
     {
       "title": "Portal Run Details",
       "heading": "Runs that are not available",
       "url": "/en/docs/portal-run-detail#runs-that-are-not-available",
-      "text": "A run that was purged after 30 days, never existed or belongs to a team the viewer cannot see gets one neutral page: **This run is not available. Runs are kept for 30 days.** with a link back to Runs. The answer is the same for each case, so it reveals nothing about another team's runs. A read that fails for another reason shows a sentence and **Reload**, which only reads again."
+      "text": "A run that was purged after 30 days, never existed or belongs to a team the viewer cannot see gets one neutral page: **This run is not available. Runs are kept for 30 days.** with the link **Back to Runs**. The answer is the same for each case, so it reveals nothing about another team's runs. A read that fails for another reason shows a sentence and **Reload**, which only reads again."
     },
     {
       "title": "Portal Runs",

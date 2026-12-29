@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: lt
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Konfigūracijų duomenų saugykla
@@ -82,8 +82,8 @@ Portale **Suteikti pavadinimą** priskiria pavadinimą jo neturinčiai konfigūr
 ## Kitų narių pakeitimai
 Kai kitas narys išsiunčia pakeitimus (push), portalas apie naują versiją sužino per penkias minutes arba iš karto, kai jo langas suaktyvinamas, ir kiekvienas skaitantis mato, kas ją įrašė.
 
-- **Iškylantis pranešimas.** Atrakintas portalas pats įkelia naujesnę versiją ir parodo pranešimą, pavyzdžiui, `v43 by <name>, 2 min ago: machines/x changed`, su dviem pirmais pakeistais keliais ir likusiųjų skaičiumi.
-- **Užrakinta.** Užrakintas portalas nieko neįkelia ir kiekvienai versijai vieną kartą parodo `Config changed (v43 by <name>). Unlock to load.`.
+- **Iškylantis pranešimas.** Atrakintas portalas pats įkelia naujesnę versiją ir parodo pranešimą, pavyzdžiui, `v43 by <name>, 2 min ago: machines/x changed`, su dviem pirmais pakeistais keliais ir likusiųjų skaičiumi. Paties žmogaus pakeitimas, atliktas kitame kompiuteryje arba per CLI, rodomas kaip `v43 by you, outside this tab`. Kai vardas nežinomas, rodoma `a member of the organization`.
+- **Užrakinta.** Užrakintas portalas nieko neįkelia ir kiekvienai versijai vieną kartą parodo `Config changed (v43 by <name>). Unlock to load.`, tais pačiais žodžiais ir apie paties žmogaus pakeitimą.
 - **Suliejimas redaktoriuje.** Konfigūracijos redaktorius niekada neperrašo neįrašytų pakeitimų. Jis parodo juostą, kad yra naujesnė versija, ir sulieja įrašant: skirtingų laukų pakeitimai sujungiami, o abiejose pusėse pakeistas laukas įtraukiamas į sąrašą, kad kiekvienoje eilutėje galėtumėte palikti savo pakeitimą arba imti kitą versiją. Įrašyti negalima, kol nepasirinktos visos eilutės ir rezultatas neatitinka schemos.
 - **CLI.** `rdc vault status` rodo podėlyje laikomą versiją ir serverio versiją, taip pat kas ir kada ją įrašė. Be ryšio išvedama `serverVersion: unknown`. Jei išsiuntimas po trijų bandymų vis dar konfliktuoja, nurodoma serverio versija bei autorius ir patariama įvykdyti `rdc vault refresh`.
 

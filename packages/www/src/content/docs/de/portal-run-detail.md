@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: de
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -19,9 +19,9 @@ Jede gespeicherte Ausführung hat unter **/account/console/runs/:runId** eine ei
 
 Die Ausgabe einer Ausführung ist mit dem Konfigurationsschlüssel der Organisation verschlüsselt. Solange die Konfiguration gesperrt ist, zeigt die Seite nur ein Schloss und **Entsperren, um diese Ausführung anzuzeigen** samt Entsperr-Abfrage. Bis zum Entsperren wird nichts über die Ausführung gelesen oder angezeigt, denn schon Befehl und Status würden verraten, was lief.
 
-## Fakten und Schritte
+## Fakten
 
-Nach dem Entsperren listet eine Karte:
+Nach dem Entsperren listet die Seite:
 
 - **Status** als Text und Badge.
 - **Gestartet von**, den angemeldeten Benutzer oder einen Teamkollegen.
@@ -29,15 +29,20 @@ Nach dem Entsperren listet eine Karte:
 - **Dauer**, oder **Läuft** solange die Ausführung noch läuft.
 - **Fehlercode** bei einer fehlgeschlagenen Ausführung.
 
-Meldet eine Ausführung zeitgemessene Schritte, kommt eine Karte **Schritte** mit der Zeit je Schritt dazu.
+Unter den Fakten steht die Karte der Ausführung. Der Chat und die Seite eines Befehls zeigen eine Ausführung mit derselben Karte.
 
-## Ausgabe
+## Ergebnis und Ausgabe
 
-Die Karte **Ausgabe** zeigt die letzten 8 KB dessen, was die Ausführung ausgegeben hat. War die Ausgabe länger, steht dort **Es werden die letzten 8 KB der Ausgabe angezeigt**. Hat eine Ausführung nichts ausgegeben, steht dort **Es wurde keine Ausgabe aufgezeichnet.**, und eine Ausgabe, die sich mit dem aktuellen Schlüssel nicht öffnen lässt, wird rot gemeldet.
+Die Karte hat zwei Reiter:
 
-## Laufender Job
+- **Lauf** zeigt die Schritte, mit der Zeit jedes Schritts, der eine gemeldet hat, und das Ergebnis. Eine fehlgeschlagene Ausführung nennt den Grund und was sie hinterlassen hat.
+- **Ausgabe** zeigt den Text so, wie er ausgegeben wurde, höchstens die letzten 8 KB. **Kopieren** legt ihn in die Zwischenablage und heißt **Kopieren (unvollständig)**, wenn die Ausgabe länger war.
 
-Bei einer losgelösten Ausführung, die noch läuft, erscheint der Abschnitt **Laufender Job**, der den Job auf seiner Maschine mit Schritten und Log verfolgt. Eine beendete Ausführung fragt den Executor nie, damit eine Maschine, die den Job nicht mehr kennt, aus einer gespeicherten Antwort keinen Fehler machen kann.
+Die gespeicherte Ausgabe eines Befehls, den der Assistent ausgeführt hat, öffnet sich mit einem Klick auf **Ausgabe anzeigen**, da sie Werte enthalten kann, die vor dem Assistenten verborgen waren. Hat eine Ausführung nichts ausgegeben, steht dort **Es wurde keine Ausgabe aufgezeichnet.** Lässt sich eine Ausgabe mit dem aktuellen Schlüssel nicht öffnen, steht dort **Die Ausgabe konnte nicht geöffnet werden.**
+
+## Ein Job, der weiterläuft
+
+Eine losgelöste Ausführung, die noch läuft, verfolgt ihren Job auf der Maschine, und die Schritte erscheinen in der Karte, sobald sie eintreffen. Eine beendete Ausführung fragt den Executor nie, damit eine Maschine, die den Job nicht mehr kennt, aus einer gespeicherten Antwort keinen Fehler machen kann.
 
 ## Erneut ausführen und Jetzt ausführen
 
@@ -47,4 +52,4 @@ Bei einer losgelösten Ausführung, die noch läuft, erscheint der Abschnitt **L
 
 ## Nicht verfügbare Ausführungen
 
-Eine Ausführung, die nach 30 Tagen gelöscht wurde, nie existierte oder zu einem Team gehört, das die betrachtende Person nicht sehen darf, bekommt eine einzige neutrale Seite: **Diese Ausführung ist nicht verfügbar. Ausführungen werden 30 Tage lang aufbewahrt.** mit einem Link zurück zu den Ausführungen. Die Antwort ist in jedem Fall gleich und verrät daher nichts über die Ausführungen eines anderen Teams. Schlägt das Lesen aus einem anderen Grund fehl, erscheinen ein Satz und **Neu laden**, was nur erneut liest.
+Eine Ausführung, die nach 30 Tagen gelöscht wurde, nie existierte oder zu einem Team gehört, das die betrachtende Person nicht sehen darf, bekommt eine einzige neutrale Seite: **Diese Ausführung ist nicht verfügbar. Ausführungen werden 30 Tage lang aufbewahrt.** mit dem Link **Zurück zu den Aufträgen**. Die Antwort ist in jedem Fall gleich und verrät daher nichts über die Ausführungen eines anderen Teams. Schlägt das Lesen aus einem anderen Grund fehl, erscheinen ein Satz und **Neu laden**, was nur erneut liest.

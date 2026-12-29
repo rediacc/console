@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: it
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -84,8 +84,8 @@ Nel portale, **Assegna un nome** dà un nome a una configurazione che non ne ha,
 
 Quando un altro membro fa un push, il portale viene a sapere della nuova versione entro cinque minuti, o subito al ritorno del focus, e ogni lettore vede chi l'ha scritta.
 
-- **Toast.** Un portale sbloccato carica da solo la versione più recente e mostra un toast come `v43 by <name>, 2 min ago: machines/x changed`, con i primi due percorsi modificati e il conteggio dei restanti.
-- **Bloccato.** Un portale bloccato non carica nulla e mostra `Config changed (v43 by <name>). Unlock to load.`, una volta per versione.
+- **Toast.** Un portale sbloccato carica da solo la versione più recente e mostra un toast come `v43 by <name>, 2 min ago: machines/x changed`, con i primi due percorsi modificati e il conteggio dei restanti. Una modifica propria, fatta su un altro computer o con la CLI, compare come `v43 by you, outside this tab`. Quando il nome non è noto, compare `a member of the organization`.
+- **Bloccato.** Un portale bloccato non carica nulla e mostra `Config changed (v43 by <name>). Unlock to load.`, una volta per versione, con le stesse parole anche per una modifica propria.
 - **Unione nell'editor.** L'editor di configurazione non sovrascrive mai le modifiche non salvate. Mostra un banner che segnala una versione più recente e unisce al salvataggio: le modifiche a campi diversi si combinano, mentre un campo modificato da entrambe le parti viene elencato, così ogni riga può tenere la propria modifica o prendere l'altra versione. Il salvataggio resta disattivato finché ogni riga non è scelta e il risultato non supera il controllo dello schema.
 - **CLI.** `rdc vault status` mostra la versione in cache e quella del server, con chi l'ha scritta e quando. Offline stampa `serverVersion: unknown`. Un push che dopo tre tentativi è ancora in conflitto indica la versione del server e l'autore e rimanda a `rdc vault refresh`.
 

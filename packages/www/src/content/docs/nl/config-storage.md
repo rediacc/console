@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: nl
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Configuratieopslag
@@ -84,8 +84,8 @@ In het portaal geeft **Naam geven** een naamloze configuratie een label en veran
 
 Wanneer een ander lid wijzigingen pusht, merkt het portaal de nieuwe versie binnen vijf minuten op, of meteen wanneer het venster de focus krijgt, en elke lezer ziet wie die versie heeft geschreven.
 
-- **Melding.** Een ontgrendeld portaal laadt de nieuwere versie vanzelf en toont een melding zoals `v43 by <name>, 2 min ago: machines/x changed`, met de eerste twee gewijzigde paden en het aantal overige.
-- **Vergrendeld.** Een vergrendeld portaal laadt niets en toont `Config changed (v43 by <name>). Unlock to load.`, eenmaal per versie.
+- **Melding.** Een ontgrendeld portaal laadt de nieuwere versie vanzelf en toont een melding zoals `v43 by <name>, 2 min ago: machines/x changed`, met de eerste twee gewijzigde paden en het aantal overige. Een eigen wijziging, gemaakt op een andere computer of met de CLI, verschijnt als `v43 by you, outside this tab`. Als de naam niet bekend is, staat er `a member of the organization`.
+- **Vergrendeld.** Een vergrendeld portaal laadt niets en toont `Config changed (v43 by <name>). Unlock to load.`, eenmaal per versie, met dezelfde woorden bij een eigen wijziging.
 - **Samenvoegen in de editor.** De configuratie-editor overschrijft nooit niet-opgeslagen wijzigingen. Er verschijnt een banner dat er een nieuwere versie is, en bij het opslaan wordt samengevoegd: bewerkingen van verschillende velden worden gecombineerd, en een veld dat aan beide kanten is gewijzigd, komt in een lijst, zodat u per regel uw bewerking kunt houden of de andere versie kunt overnemen. Opslaan blijft uitgeschakeld totdat voor elke regel is gekozen en het resultaat de schemacontrole doorstaat.
 - **CLI.** `rdc vault status` toont de versie in de cache en de versie op de server, met wie die schreef en wanneer. Offline toont de opdracht `serverVersion: unknown`. Een push die na drie pogingen nog steeds conflicteert, noemt de serverversie en de auteur en verwijst naar `rdc vault refresh`.
 

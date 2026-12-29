@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: fr
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 sourceCommit: "1fa326d94e7987ebde181d8b02d517da377a0530"
 ---
 
@@ -84,8 +84,8 @@ Dans le portail, **Nommer** donne un nom à une configuration qui n'en a pas, et
 
 Quand un autre membre fait un push, le portail apprend l'existence de la nouvelle version en cinq minutes, ou immédiatement au retour du focus, et chaque lecteur voit qui l'a écrite.
 
-- **Toast.** Un portail déverrouillé charge seul la version plus récente et affiche un toast tel que `v43 by <name>, 2 min ago: machines/x changed`, avec les deux premiers chemins modifiés et le nombre des autres.
-- **Verrouillé.** Un portail verrouillé ne charge rien et affiche `Config changed (v43 by <name>). Unlock to load.`, une fois par version.
+- **Toast.** Un portail déverrouillé charge seul la version plus récente et affiche un toast tel que `v43 by <name>, 2 min ago: machines/x changed`, avec les deux premiers chemins modifiés et le nombre des autres. Une modification faite par la personne elle-même, sur un autre ordinateur ou avec la CLI, s'affiche `v43 by you, outside this tab`. Lorsque le nom n'est pas connu, le texte affiché est `a member of the organization`.
+- **Verrouillé.** Un portail verrouillé ne charge rien et affiche `Config changed (v43 by <name>). Unlock to load.`, une fois par version, avec les mêmes mots pour une modification faite par la personne elle-même.
 - **Fusion dans l'éditeur.** L'éditeur de configuration n'écrase jamais les modifications non enregistrées. Il affiche une bannière signalant qu'une version plus récente existe et fusionne à l'enregistrement : les modifications de champs différents se combinent, et un champ modifié des deux côtés est listé pour que chaque ligne garde la modification locale ou prenne l'autre version. L'enregistrement reste désactivé tant que chaque ligne n'est pas tranchée et que le résultat ne passe pas la vérification du schéma.
 - **CLI.** `rdc vault status` affiche la version en cache et celle du serveur, avec l'auteur et l'heure. Hors ligne, il affiche `serverVersion: unknown`. Un push qui entre encore en conflit après trois tentatives indique la version du serveur et son auteur, et renvoie à `rdc vault refresh`.
 

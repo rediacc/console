@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: sk
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # Podrobnosti spustenia v portáli
@@ -17,8 +17,9 @@ Každé uložené spustenie má stránku na adrese **/account/console/runs/:runI
 ## Zamknutá konfigurácia
 Výstup spustenia je zašifrovaný kľúčom konfigurácie organizácie. Kým je konfigurácia zamknutá, stránka zobrazuje iba zámok a text **Na zobrazenie spustenia odomknite** s výzvou na odomknutie. Kým sa konfigurácia neodomkne, o spustení sa nič nečíta ani nezobrazuje, pretože už príkaz a stav by prezradili, čo bežalo.
 
-## Údaje a kroky
-Po odomknutí karta uvádza:
+## Údaje
+
+Po odomknutí stránka uvádza:
 
 - **Stav** ako text a odznak.
 - **Spustil**, prihlásený používateľ alebo kolega z tímu.
@@ -26,13 +27,20 @@ Po odomknutí karta uvádza:
 - **Trvanie**, alebo **Prebieha**, kým spustenie ešte beží.
 - **Kód chyby** pri neúspešnom spustení.
 
-Spustenie, ktoré nahlásilo časované kroky, pridá kartu **Kroky** s časom každého kroku.
+Pod údajmi je karta spustenia. Chat aj stránka príkazu zobrazujú spustenie rovnakou kartou.
 
-## Výstup
-Karta **Výstup** zobrazuje posledných 8 KB toho, čo spustenie vypísalo. Keď bol výstup dlhší, riadok hlási **Zobrazuje sa posledných 8 KB výstupu**. Spustenie, ktoré nič nevypísalo, hlási **Nezaznamenal sa žiadny výstup.** a výstup, ktorý sa aktuálnym kľúčom nedá otvoriť, to oznámi červeným písmom.
+## Výsledok a výstup
 
-## Prebiehajúca úloha
-Odpojené spustenie, ktoré ešte beží, pridá časť **Prebiehajúca úloha**, ktorá sleduje úlohu na jej stroji s krokmi a záznamom. Dokončené spustenie sa vykonávača nikdy nepýta, takže stroj, ktorý už úlohu nepozná, nemôže z uloženej odpovede urobiť chybu.
+Karta má dve záložky:
+
+- **Spustenie** zobrazuje kroky s časom každého kroku, ktorý ho nahlásil, a výsledok. Neúspešné spustenie uvádza, prečo zlyhalo a čo po ňom zostalo.
+- **Výstup** zobrazuje text tak, ako bol vypísaný, najviac posledných 8 KB. **Kopírovať** ho vloží do schránky, a keď bol výstup dlhší, na tlačidle je **Kopírovať (časť)**.
+
+Uložený výstup príkazu, ktorý spustil asistent, sa otvorí jedným stlačením **Zobraziť výstup**, pretože môže obsahovať hodnoty, ktoré boli pred asistentom skryté. Spustenie, ktoré nič nevypísalo, hlási **Nezaznamenal sa žiadny výstup.** Ak sa výstup aktuálnym kľúčom nedá otvoriť, zobrazí sa **Výstup sa nepodarilo otvoriť.**
+
+## Úloha, ktorá pokračuje
+
+Odpojené spustenie, ktoré ešte beží, sleduje svoju úlohu na stroji a kroky pribúdajú na karte tak, ako prichádzajú. Dokončené spustenie sa vykonávača nikdy nepýta, takže stroj, ktorý už úlohu nepozná, nemôže z uloženej odpovede urobiť chybu.
 
 ## Spustiť znova a Spustiť hneď
 **Spustiť znova** vpíše uložený príkazový riadok do Terminálu a nič nespustí, takže po stlačení klávesu Enter stále platí každá bežná kontrola. Voľby, ktoré odstránilo maskovanie tajomstiev, zostanú prázdne a sú vymenované pod **Zadajte znova**. Voľby, ktoré táto verzia už nemá, sa vynechajú a vymenujú. Tlačidlo čaká, kým spustenie neodpovie, a ak príkaz už neexistuje, je neaktívne s uvedeným dôvodom.
@@ -40,4 +48,5 @@ Odpojené spustenie, ktoré ešte beží, pridá časť **Prebiehajúca úloha**
 **Spustiť hneď** vidí iba autor spustenia a iba pri príkaze, ktorý nie je deštruktívny a nemal žiadny maskovaný argument. Jedno kliknutie odošle uložené argumenty a otvorí stránku nového spustenia. Spustenie, ktoré začal asistent, namiesto toho ponúka **Otvoriť konverzáciu**.
 
 ## Nedostupné spustenia
-Spustenie, ktoré bolo po 30 dňoch vymazané, nikdy neexistovalo alebo patrí tímu, ktorý používateľ nevidí, má jednu neutrálnu stránku: **Toto spustenie nie je dostupné. Spustenia sa uchovávajú 30 dní.** s odkazom späť na Spustenia. Odpoveď je vo všetkých prípadoch rovnaká, takže neprezrádza nič o spusteniach iného tímu. Ak načítanie zlyhá z iného dôvodu, zobrazí sa vysvetlenie a tlačidlo **Načítať znova**, ktoré údaje iba znova načíta.
+
+Spustenie, ktoré bolo po 30 dňoch vymazané, nikdy neexistovalo alebo patrí tímu, ktorý používateľ nevidí, má jednu neutrálnu stránku: **Toto spustenie nie je dostupné. Spustenia sa uchovávajú 30 dní.** s odkazom **Späť na spustenia**. Odpoveď je vo všetkých prípadoch rovnaká, takže neprezrádza nič o spusteniach iného tímu. Ak načítanie zlyhá z iného dôvodu, zobrazí sa vysvetlenie a tlačidlo **Načítať znova**, ktoré údaje iba znova načíta.

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15.3
 language: hu
-sourceHash: "b631255504a41703"
+sourceHash: "c06d2ce2d772659a"
 ---
 
 # A portálon indított futás részletei
@@ -18,9 +18,9 @@ Minden tárolt futásnak van egy oldala a **/account/console/runs/:runId** címe
 
 A futás kimenete a szervezet konfigurációs kulcsával van titkosítva. Amíg a konfiguráció zárolva van, az oldalon csak egy lakat és az **Oldja fel a futás megtekintéséhez** felirat látható a feloldási kéréssel. A futásról semmi nem olvasódik be és nem jelenik meg a konfiguráció feloldásáig, mert már a parancs és az állapot is elárulná, mi futott.
 
-## Adatok és lépések
+## Adatok
 
-Feloldás után egy kártya a következőket sorolja fel:
+Feloldás után az oldal a következőket sorolja fel:
 
 - **Állapot**, szövegként és jelvényként.
 - **Futtatta**, a bejelentkezett felhasználó vagy egy csapattárs.
@@ -28,15 +28,20 @@ Feloldás után egy kártya a következőket sorolja fel:
 - **Időtartam**, vagy **Folyamatban**, amíg a futás tart.
 - **Hibakód**, sikertelen futásnál.
 
-Ha a futás a lépések idejét is jelentette, megjelenik egy **Lépések** kártya az egyes lépések időtartamával.
+Az adatok alatt a futás kártyája áll. A csevegés és a parancs oldala ugyanezzel a kártyával jeleníti meg a futást.
 
-## Kimenet
+## Eredmény és kimenet
 
-A **Kimenet** kártya a futás által kiírt szöveg utolsó 8 KB-ját mutatja. Ha a kimenet hosszabb volt, egy sor jelzi: **A kimenet utolsó 8 KB-ja látható**. A semmit ki nem író futásnál ez áll: **Nem rögzült kimenet.**, a jelenlegi kulccsal meg nem nyitható kimenetet pedig piros szöveg jelzi.
+A kártyának két lapja van:
 
-## Élő feladat
+- A **Futtatás** lap a lépéseket mutatja (az időtartamukat is, ha jelentették), valamint az eredményt. A sikertelen futás megmondja, miért hiúsult meg, és mit hagyott maga után.
+- A **Kimenet** lap a szöveget a kiírt formában mutatja, legfeljebb az utolsó 8 KB-ot. A **Másolás** gomb a vágólapra teszi, és ha a kimenet hosszabb volt, a felirata **Másolás (részleges)**.
 
-A még folyamatban lévő leválasztott futás egy **Élő feladat** szakaszt is kap, amely a gépen követi a feladatot a lépéseivel és naplójával. A befejezett futás soha nem kérdezi meg a végrehajtót, így az a gép, amely már nem ismeri a feladatot, nem változtathatja hibává a tárolt választ.
+Az asszisztens által futtatott parancs tárolt kimenete a **Kimenet megjelenítése** gomb egyetlen megnyomására nyílik meg, mivel az asszisztens elől elrejtett értékeket is tartalmazhat. A semmit ki nem író futásnál ez áll: **Nem rögzült kimenet.** Ha a jelenlegi kulcs nem nyitja meg a kimenetet, ez áll ott: **A kimenetet nem sikerült megnyitni.**
+
+## Tovább futó feladat
+
+A még folyamatban lévő leválasztott futás követi a feladatát a gépen, és a lépések érkezésük sorrendjében jelennek meg a kártyán. A befejezett futás soha nem kérdezi meg a végrehajtót, így az a gép, amely már nem ismeri a feladatot, nem változtathatja hibává a tárolt választ.
 
 ## Futtatás újra és Futtatás most
 
@@ -46,4 +51,4 @@ A **Futtatás most** csak a futás indítójának jelenik meg, és csak olyan pa
 
 ## Nem elérhető futások
 
-A 30 nap után törölt, soha nem létezett vagy a megtekintő számára nem látható csapathoz tartozó futás egyetlen semleges oldalt kap: **Ez a futás nem érhető el. A futásokat 30 napig őrizzük meg.**, a Futások oldalra mutató linkkel. A válasz minden esetben ugyanaz, így semmit nem árul el egy másik csapat futásairól. Ha a beolvasás más okból sikertelen, egy mondat és az **Újratöltés** gomb jelenik meg, amely csak újra beolvas.
+A 30 nap után törölt, soha nem létezett vagy a megtekintő számára nem látható csapathoz tartozó futás egyetlen semleges oldalt kap: **Ez a futás nem érhető el. A futásokat 30 napig őrizzük meg.**, a **Vissza a futásokhoz** linkkel. A válasz minden esetben ugyanaz, így semmit nem árul el egy másik csapat futásairól. Ha a beolvasás más okból sikertelen, egy mondat és az **Újratöltés** gomb jelenik meg, amely csak újra beolvas.

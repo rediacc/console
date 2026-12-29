@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: da
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Konfigurationslager
@@ -84,8 +84,8 @@ I portalen giver **Navngiv** en unavngiven konfiguration et navn, og en omdøbni
 
 Når et andet medlem pusher, får portalen besked om den nye version inden for fem minutter, eller med det samme når vinduet får fokus, og alle læsere kan se, hvem der har skrevet den.
 
-- **Kort besked.** En oplåst portal indlæser selv den nyere version og viser en kort besked som `v43 by <name>, 2 min ago: machines/x changed` med de to første ændrede stier og antallet af de øvrige.
-- **Låst.** En låst portal indlæser intet og viser `Config changed (v43 by <name>). Unlock to load.` én gang pr. version.
+- **Kort besked.** En oplåst portal indlæser selv den nyere version og viser en kort besked som `v43 by <name>, 2 min ago: machines/x changed` med de to første ændrede stier og antallet af de øvrige. En ændring, man selv har foretaget på en anden computer eller med CLI, vises som `v43 by you, outside this tab`. Når navnet ikke er kendt, står der `a member of the organization`.
+- **Låst.** En låst portal indlæser intet og viser `Config changed (v43 by <name>). Unlock to load.` én gang pr. version, med de samme ord ved en ændring, man selv har foretaget.
 - **Fletning i editoren.** Konfigurationseditoren overskriver aldrig ændringer, der ikke er gemt. Den viser et banner om, at der findes en nyere version, og fletter, når du gemmer: redigeringer af forskellige felter kombineres, og et felt, der er ændret begge steder, vises på en liste, så du for hver række kan beholde din redigering eller tage den anden version. Du kan først gemme, når der er valgt i alle rækker, og resultatet består skematjekket.
 - **CLI.** `rdc vault status` viser den cachede version og serverens version samt hvem der har skrevet den og hvornår. Offline udskriver den `serverVersion: unknown`. Et push, der stadig giver konflikt efter tre forsøg, angiver serverens version og forfatter og henviser til `rdc vault refresh`.
 

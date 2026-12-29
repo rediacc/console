@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 8
 language: sk
-sourceHash: "3182e96ad172917d"
+sourceHash: "bd560b202c99658a"
 ---
 
 # Úložisko konfigurácií
@@ -83,8 +83,8 @@ V portáli tlačidlo **Pomenovať** priradí názov nepomenovanej konfigurácii 
 
 Keď iný člen odošle zmenu, portál sa o novej verzii dozvie do piatich minút alebo ihneď po návrate do okna a každý čitateľ vidí, kto ju zapísal.
 
-- **Vyskakovacie oznámenie.** Odomknutý portál sám načíta novšiu verziu a zobrazí oznámenie, napríklad `v43 by <name>, 2 min ago: machines/x changed`, s prvými dvoma zmenenými cestami a počtom ostatných.
-- **Zamknutý portál.** Zamknutý portál nič nenačíta a pre každú verziu raz zobrazí `Config changed (v43 by <name>). Unlock to load.`.
+- **Vyskakovacie oznámenie.** Odomknutý portál sám načíta novšiu verziu a zobrazí oznámenie, napríklad `v43 by <name>, 2 min ago: machines/x changed`, s prvými dvoma zmenenými cestami a počtom ostatných. Vlastná zmena vykonaná na inom počítači alebo cez CLI sa zobrazí ako `v43 by you, outside this tab`. Keď meno nie je známe, zobrazí sa `a member of the organization`.
+- **Zamknutý portál.** Zamknutý portál nič nenačíta a pre každú verziu raz zobrazí `Config changed (v43 by <name>). Unlock to load.`, rovnakými slovami aj pri vlastnej zmene.
 - **Zlúčenie v editore.** Editor konfigurácie nikdy neprepíše neuložené zmeny. Zobrazí banner, že existuje novšia verzia, a zlúči ju pri uložení: úpravy rôznych polí sa spoja a pole zmenené na oboch stranách sa vypíše, aby ste v každom riadku mohli ponechať svoju úpravu alebo prevziať druhú verziu. Uložiť sa nedá, kým nevyberiete verziu v každom riadku a výsledok neprejde kontrolou schémy.
 - **CLI.** `rdc vault status` zobrazí verziu v cache a verziu na serveri spolu s tým, kto a kedy ju zapísal. Bez pripojenia vypíše `serverVersion: unknown`. Ak odoslanie po troch pokusoch stále naráža na konflikt, uvedie verziu na serveri a autora a odkáže na `rdc vault refresh`.
 

@@ -70,7 +70,7 @@ printf '%s' "$REDIACC_TOKEN" | rdc auth login --token -
 
 IP 地址不会随许可证保存。对于 Free License，会将用密钥计算的 IP 地址哈希保存 72 小时。能否在当地签发新许可证，取决于该地址所在的国家/地区。该国家/地区的保存时间与声明相同。参见[禁止提供的国家/地区](/zh/docs/installation#closed-countries)。
 
-许可证请求不包含机器和应用的名称，也不包含文件内容。此外，`rdc` 会写入你所在组织的[活动日志](/zh/docs/account-security-activity)：机器和应用的名称、命令、其结果和错误文本，保存三个月。使用[你自己的账户服务器](/zh/docs/on-premise)时，机器只与该服务器通信。
+许可证请求不包含机器和应用的名称，也不包含文件内容。此外，`rdc` 会写入您所在组织的[活动日志](/zh/docs/account-security-activity)：机器和应用的名称、命令、其结果和错误文本，保存三个月。使用[您自己的账户服务器](/zh/docs/on-premise)时，机器只与该服务器通信。
 
 ## 付费方案如何开始、续订和结束
 
