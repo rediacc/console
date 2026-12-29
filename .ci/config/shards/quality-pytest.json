@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-28T13:36:39.257Z",
+  "generatedAt": "2026-12-29T03:18:28.257Z",
   "legs": [
     {
       "index": 1,
@@ -1045,6 +1045,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_repair_org_customer_ids.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_repo_credential_escrow.py",
         "pytest:.ci/rediacc_ci/tests/test_path_trace.py",
+        "pytest:.ci/rediacc_ci/tests/test_plan_fileline_at_commit.py",
         "pytest:.ci/rediacc_ci/tests/test_plan_impl_facts.py",
         "pytest:.ci/rediacc_ci/tests/test_planrec_done_commit_cost.py",
         "pytest:.ci/rediacc_ci/tests/test_proxies_ensure_nfpm.py",
