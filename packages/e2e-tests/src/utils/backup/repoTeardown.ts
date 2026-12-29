@@ -1,6 +1,6 @@
 import type { CliRunner } from '../CliRunner';
 import type { RenetFunctionsTestRunner } from '../renet-functions/RenetFunctionsTestRunner';
-import { bothChannels, configRepoFamilies, DS } from './chunkCliHarness';
+import { configRepoFamilies, DS, failureText } from './chunkCliHarness';
 
 /**
  * Teardown for the repositories a backup suite creates, by GUID, on every worker it touches.
@@ -60,8 +60,7 @@ const sweepWorker = async (
       continue;
     }
     const out = await runner.repositoryUnmount(guid, DS, networkId);
-    if (out.code !== 0)
-      failures.push(`${label}: unmount ${guid}: ${bothChannels(out).slice(-300)}`);
+    if (out.code !== 0) failures.push(`${label}: unmount ${guid}: ${failureText(out, 300)}`);
   }
   const rm = guids
     .map(
@@ -87,7 +86,7 @@ const deleteFamilies = async (
     );
     for (const ref of tags.map((tag) => `${family.name}:${tag}`)) {
       const out = await cli.run(['repo', 'delete', ref, '--now', '-y']);
-      if (out.code !== 0) failures.push(`repo delete ${ref}: ${bothChannels(out).slice(-400)}`);
+      if (out.code !== 0) failures.push(`repo delete ${ref}: ${failureText(out, 400)}`);
     }
   }
 };

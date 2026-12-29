@@ -37,6 +37,7 @@ const SSH_USER = process.env.E2E_SSH_USER ?? process.env.USER ?? 'root';
 export interface CliEnvelope<T> {
   success: boolean;
   data: T | null;
+  errors?: { code: string; message: string }[] | null;
 }
 
 /** The slice of rdc's config-v3 file this suite reads back after a create. */
@@ -162,6 +163,27 @@ export const trimFailureOutput = (output: string, maxChars = 8000): string => {
   return `${head}\n[... ${dropped} chars elided; diagnostic lines from the elided span follow ...]\n${middle}\n[... end of elided span ...]\n${tail}`;
 };
 
+/** The code and message of every error in a JSON answer of rdc; none for any other output. */
+const reasonsIn = (stdout: string): string[] => {
+  try {
+    return (parseEnvelope(stdout).errors ?? []).map(({ code, message }) => `${code}: ${message}`);
+  } catch {
+    return [];
+  }
+};
+
+/**
+ * What an assertion says of a failed call: why it failed, then how it ended.
+ * rdc prints its answer on stdout and its steps on stderr, so the end of both alone shows the last steps and never the reason.
+ * The last `maxChars` chars follow the reasons; an output without a JSON answer is trimmed by `trimFailureOutput`.
+ */
+export const failureText = (r: { stdout: string; stderr: string }, maxChars: number): string => {
+  const output = bothChannels(r);
+  const reasons = reasonsIn(r.stdout);
+  if (reasons.length === 0 || output.length <= maxChars) return trimFailureOutput(output, maxChars);
+  return `${reasons.join('\n')}\n[...]\n${output.slice(-maxChars)}`;
+};
+
 /**
  * Stand a CLI up against this account server, in its own config namespace, logged in
  * (licence.ts loginCliToAccount), so `repo create` can issue the licence renet demands.
@@ -174,7 +196,7 @@ export const loginCli = async (cfg: string): Promise<CliRunner> => {
   });
   await cli.initConfig(SSH_KEY);
   const login = await loginCliToAccount(cli);
-  expect(login.code, `auth login: ${login.stdout.slice(-600)}${login.stderr.slice(-600)}`).toBe(0);
+  expect(login.code, `auth login: ${failureText(login, 600)}`).toBe(0);
   return cli;
 };
 
@@ -345,7 +367,7 @@ export const registerMachines = async (cli: CliRunner): Promise<void> => {
     [M2, M2_IP],
   ] as const) {
     const added = await cli.addMachine(name, ip, SSH_USER);
-    expect(added.code, `machine add ${name}: ${bothChannels(added).slice(-600)}`).toBe(0);
+    expect(added.code, `machine add ${name}: ${failureText(added, 600)}`).toBe(0);
   }
 };
 
@@ -360,7 +382,7 @@ export const unmountRepo = async (
   const out = await runner.repositoryUnmount(repo.guid, DS, repo.networkId);
   expect(
     out.code,
-    `unmounting ${repo.guid} on network ${repo.networkId}: ${bothChannels(out).slice(-800)}`
+    `unmounting ${repo.guid} on network ${repo.networkId}: ${failureText(out, 800)}`
   ).toBe(0);
 };
 

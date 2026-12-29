@@ -5,11 +5,11 @@ import { promisify } from 'node:util';
 import { expect, test } from '@playwright/test';
 import {
   accountPrereqs,
-  bothChannels,
   type CliEnvelope,
   DS,
   engineVerbPresent,
   ensureDatastore,
+  failureText,
   loginCli,
   M1,
   type ProvisionedRepo,
@@ -256,7 +256,7 @@ test.describe
         const freeGib = Number.parseInt(df.stdout.trim(), 10);
         expect(
           freeGib,
-          `the worker shows ${df.stdout.trim() || 'no'} GiB free under ${DS}; the seed needs ${FREE_GIB_NEEDED}. Start the fleet with VM_DSK=100: ${bothChannels(df).slice(-300)}`
+          `the worker shows ${df.stdout.trim() || 'no'} GiB free under ${DS}; the seed needs ${FREE_GIB_NEEDED}. Start the fleet with VM_DSK=100: ${failureText(df, 300)}`
         ).toBeGreaterThanOrEqual(FREE_GIB_NEEDED);
 
         // The backup store's own disk: a full one fails the seed's chunk PUTs only after minutes of retries.

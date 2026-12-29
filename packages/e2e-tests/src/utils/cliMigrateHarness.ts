@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { expect } from '@playwright/test';
 import { getSSHPrivateKeyPath } from '@rediacc/provisioning';
-import { DS } from './backup/chunkCliHarness';
+import { DS, failureText } from './backup/chunkCliHarness';
 import { CliRunner } from './CliRunner';
 import { assertLandlockSelected } from './landlock';
 import { loginCliToAccount } from './licence';
@@ -26,7 +26,7 @@ const SSH_KEY = process.env.E2E_SSH_KEY ?? getSSHPrivateKeyPath();
 // The ops VMs are cloud-inited with the INVOKING user (the whole bridge harness connects as process.env.USER — see RenetFunctionsTestRunner/ InfrastructureManager), and the staged key authenticates that user, not root. TRANSCRIPT-CONFIRMED live: as root, auth fails ("all configured authentication methods failed") before anything else can run.
 const SSH_USER = process.env.E2E_SSH_USER ?? process.env.USER ?? 'root';
 
-export { DS };
+export { DS, failureText };
 
 // The slice of rdc's config-v3 file these helpers read (placement + GUID).
 interface CliConfigFile {
@@ -78,7 +78,7 @@ export class CliMigrateSuite {
   // Fork `name` on machine-11 under `tag` (brought up, so its filesystem is mounted and writable); the fork's GUID is remembered for the teardown sweep.
   readonly forkRepo = async (name: string, tag: string): Promise<string> => {
     const fork = await this.cli.run(['repo', 'fork', `${name}@${M1}`, '--tag', tag, '--up']);
-    expect(fork.code, `repo fork ${name}:${tag}: ${fork.stderr.slice(-600)}`).toBe(0);
+    expect(fork.code, `repo fork ${name}:${tag}: ${failureText(fork, 600)}`).toBe(0);
     const guid = await this.guidOfTag(name, tag);
     expect(guid, `fork registered no GUID for ${name}:${tag}`).toBeTruthy();
     this.guids[`${name}:${tag}`] = guid;
@@ -159,7 +159,7 @@ export class CliMigrateSuite {
     const { result, json } = await this.cli.runJson<{
       data: { deleted: { guid: string; until: string | null; movedTo: string | null }[] };
     }>(['repo', 'deleted', 'list', '-m', machine]);
-    expect(result.code, `repo deleted list on ${machine}: ${result.stderr.slice(-400)}`).toBe(0);
+    expect(result.code, `repo deleted list on ${machine}: ${failureText(result, 400)}`).toBe(0);
     return json?.data.deleted.find((entry) => entry.guid === guid);
   };
 
@@ -224,9 +224,7 @@ export class CliMigrateSuite {
     await this.cli.initConfig(SSH_KEY);
     // renet enforces licensing, so `repo create` must issue a licence: the config logs in to the account server first.
     const login = await loginCliToAccount(this.cli);
-    expect(login.code, `auth login: ${login.stdout.slice(-600)}${login.stderr.slice(-600)}`).toBe(
-      0
-    );
+    expect(login.code, `auth login: ${failureText(login, 600)}`).toBe(0);
     await this.cli.addMachine(M1, M1_IP, SSH_USER);
     await this.cli.addMachine(M2, M2_IP, SSH_USER);
 

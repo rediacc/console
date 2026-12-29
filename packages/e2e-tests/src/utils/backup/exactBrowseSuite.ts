@@ -5,9 +5,9 @@ import type { CliRunner } from '../CliRunner';
 import type { RenetFunctionsTestRunner } from '../renet-functions/RenetFunctionsTestRunner';
 import { VaultBuilder } from '../vault/VaultBuilder';
 import {
-  bothChannels,
   type CliEnvelope,
   DS,
+  failureText,
   M1,
   type ProvisionedRepo,
   parseSnapshotRecord,
@@ -174,7 +174,7 @@ export function registerExactBrowseTests(host: {
           '--at',
           snapshotId,
         ]);
-        expect(restore.code, `backup restore: ${bothChannels(restore).slice(-1200)}`).toBe(0);
+        expect(restore.code, `backup restore: ${failureText(restore, 1200)}`).toBe(0);
         const restored = repoIdentity(cli, name);
         await mount(restored);
         try {
@@ -195,7 +195,7 @@ export function registerExactBrowseTests(host: {
           'status',
           `${REPO_NAME}@${M1}`,
         ]);
-        expect(result.code, `exact-browse status: ${bothChannels(result).slice(-800)}`).toBe(0);
+        expect(result.code, `exact-browse status: ${failureText(result, 800)}`).toBe(0);
         expect(json?.data, 'exact-browse status printed no record').toBeTruthy();
         return json?.data as ExactBrowseStatus;
       };
@@ -289,7 +289,7 @@ export function registerExactBrowseTests(host: {
           `${REPO_NAME}@${M1}`,
           '--yes',
         ]);
-        expect(enabled.code, `enable: ${bothChannels(enabled).slice(-800)}`).toBe(0);
+        expect(enabled.code, `enable: ${failureText(enabled, 800)}`).toBe(0);
         await remount();
         expect(await status()).toMatchObject({ enabled: true, keyActive: true });
         // The positive half of the two `gone` searches: without it a worker with no keyctl would pass them.
@@ -313,7 +313,7 @@ export function registerExactBrowseTests(host: {
 
       test('5. disable removes the key at once, and the listing is the live walk again', async () => {
         const disabled = await cli.run(['repo', 'exact-browse', 'disable', `${REPO_NAME}@${M1}`]);
-        expect(disabled.code, `disable: ${bothChannels(disabled).slice(-800)}`).toBe(0);
+        expect(disabled.code, `disable: ${failureText(disabled, 800)}`).toBe(0);
         expect(await status()).toMatchObject({ enabled: false, keyActive: false });
         expect((await keySearch()).stdout).toContain('gone');
         await expectLiveMountListingDiffers(await snapshot());

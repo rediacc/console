@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CliMigrateSuite, canRun, DS, M1, M2 } from '../src/utils/cliMigrateHarness';
+import { CliMigrateSuite, canRun, DS, failureText, M1, M2 } from '../src/utils/cliMigrateHarness';
 
 // Suite 23a (`E2E Full Integration`, ubuntu-24.04 CLI_SUITE leg): the FIRST rdc-driven e2e. The two-VM `repo migrate` routing family is CLI logic — config placement rewrite + `config reconcile` — that renet-side tests structurally cannot cover (07 §1-9). This suite drives the real `rdc` binary via CliRunner and cross-checks the CLI's claims against the bridge (SSH → renet) so the CLI
 // asserts are falsifiable, not self-referential. Its sibling 23b (migrate ordering, failed target, gc race) shares the harness in src/utils/cliMigrateHarness.ts and runs in another CI leg (ct-tests.yml gives each its own fleet; the vm:check cli-migrate-23 leg runs the two files one after the other under --workers 1, never together): tests 7 and 8 here run an UNFILTERED `config reconcile` and assert on every conflict in the e2e-cli config, so 23b's repos must never exist on this fleet while they run.
@@ -89,7 +89,7 @@ test.describe
 
     test('3. migrate to machine-12 rewrites the config placement', async () => {
       const mig = await s.cli.run(['repo', 'migrate', `${APP}@${M1}`, '--to', M2]);
-      expect(mig.code, `migrate: ${(mig.stdout + mig.stderr).slice(-600)}`).toBe(0);
+      expect(mig.code, `migrate: ${failureText(mig, 600)}`).toBe(0);
       // The whole point: config now resolves the repo to machine-12.
       expect(await s.placementOf(APP)).toBe(M2);
     });
@@ -140,7 +140,7 @@ test.describe
         M2,
         '--keep-source',
       ]);
-      expect(mig.code, `migrate --keep-source: ${(mig.stdout + mig.stderr).slice(-600)}`).toBe(0);
+      expect(mig.code, `migrate --keep-source: ${failureText(mig, 600)}`).toBe(0);
       expect(await s.placementOf(APP3)).toBe(M2);
       expect(await s.repoPresentOnBridge(s.w2, APP3)).toBe(true);
       // The old disk is no repo any more, so nothing starts from it, and no day ends it.
@@ -156,7 +156,7 @@ test.describe
       s.guids[APP2] = await s.guidOf(APP2);
       // A push leaves the source alone, so both machines have it, under one GUID.
       const push = await s.cli.run(['repo', 'push', `${APP2}@${M1}`, '--to', M2]);
-      expect(push.code, `push: ${(push.stdout + push.stderr).slice(-600)}`).toBe(0);
+      expect(push.code, `push: ${failureText(push, 600)}`).toBe(0);
       expect(await s.repoPresentOnBridge(s.w1, APP2)).toBe(true);
       expect(await s.repoPresentOnBridge(s.w2, APP2)).toBe(true);
 

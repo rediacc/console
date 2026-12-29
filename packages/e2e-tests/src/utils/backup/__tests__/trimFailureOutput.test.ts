@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { trimFailureOutput } from '../chunkCliHarness';
+import { failureText, trimFailureOutput } from '../chunkCliHarness';
 
 describe('trimFailureOutput', () => {
   it('keeps a short output whole', () => {
@@ -53,5 +53,46 @@ describe('trimFailureOutput', () => {
     expect(trimmed).toBe(
       `${out.slice(0, maxChars)}\n[... ${out.length - maxChars} chars elided ...]`
     );
+  });
+});
+
+describe('failureText', () => {
+  const steps = (n: number): string =>
+    Array.from({ length: n }, (_, i) => `Step ${i} done (${i}ms)\n`).join('');
+  const refused = (over: { errors: unknown }): { stdout: string; stderr: string } => ({
+    stdout: JSON.stringify(
+      { success: false, command: 'repo delete', data: null, ...over, metrics: { duration_ms: 1 } },
+      null,
+      2
+    ),
+    stderr: steps(60),
+  });
+
+  it('says every code and message of the answer first, and then how the call ended', () => {
+    const out = refused({
+      errors: [
+        { code: 'STATE_MISMATCH', message: 'the machine is older', next: { summary: 's' } },
+        { code: 'SECOND', message: 'and one more' },
+      ],
+    });
+    const text = failureText(out, 100);
+    expect(text.split('\n').slice(0, 2)).toEqual([
+      'STATE_MISMATCH: the machine is older',
+      'SECOND: and one more',
+    ]);
+    expect(text).toContain('Step 59 done (59ms)');
+    expect(text).not.toContain('Step 1 done');
+  });
+
+  it('keeps an output whole that is short enough', () => {
+    const out = refused({ errors: [{ code: 'A', message: 'b' }] });
+    expect(failureText(out, 100_000)).toBe(out.stdout + out.stderr);
+  });
+
+  it.each([
+    ['an answer without an error', refused({ errors: null })],
+    ['no JSON at all', { stdout: `Error: no such disk\n${steps(60)}`, stderr: steps(60) }],
+  ])('trims as any other output, the beginning included: %s', (_what, out) => {
+    expect(failureText(out, 400)).toBe(trimFailureOutput(out.stdout + out.stderr, 400));
   });
 });

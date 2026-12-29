@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { CliMigrateSuite, canRun, DS, M1, M2 } from '../src/utils/cliMigrateHarness';
+import { CliMigrateSuite, canRun, DS, failureText, M1, M2 } from '../src/utils/cliMigrateHarness';
 
 // Suite 23c, box M1 of agent/plans/PLAN-family-loop-migrate.md: `rdc repo migrate` moving a grand with its forks in one command, and a family migrate killed half way that a re-run completes. Extent sharing across a push is suite 23d.
 const MIB = 1024 * 1024;
@@ -49,7 +49,7 @@ test.describe
 
       const beforeMigrate = await s.dataUsedBytes(s.w2);
       const mig = await s.cli.run(['repo', 'migrate', `${APP_MOVE}@${M1}`, '--to', M2, '-y']);
-      expect(mig.code, `family migrate: ${(mig.stdout + mig.stderr).slice(-1000)}`).toBe(0);
+      expect(mig.code, `family migrate: ${failureText(mig, 1000)}`).toBe(0);
 
       // One flip for the whole family, and every member on machine-12 only.
       expect(await s.placementOf(APP_MOVE)).toBe(M2);
@@ -100,7 +100,7 @@ test.describe
       expect(await s.imageExists(s.w2, grand)).toBe(true);
 
       const rerun = await s.cli.run(['repo', 'migrate', `${APP_KILL}@${M1}`, '--to', M2, '-y']);
-      expect(rerun.code, `re-run: ${(rerun.stdout + rerun.stderr).slice(-1000)}`).toBe(0);
+      expect(rerun.code, `re-run: ${failureText(rerun, 1000)}`).toBe(0);
       expect(await s.placementOf(APP_KILL)).toBe(M2);
       for (const guid of [grand, ...forks]) {
         expect(await s.imageExists(s.w2, guid), `${guid} missing on machine-12`).toBe(true);
@@ -120,7 +120,7 @@ test.describe
         'en',
       ]);
       const out = fork.stdout + fork.stderr;
-      expect(fork.code, `fork ref: ${out.slice(-600)}`).toBe(2);
+      expect(fork.code, `fork ref: ${failureText(fork, 600)}`).toBe(2);
       expect(out, 'the refusal names the ref as a fork').toContain(
         `${APP_MOVE}:${TAG_A} is a fork`
       );

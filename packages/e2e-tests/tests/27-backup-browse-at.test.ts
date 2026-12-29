@@ -13,6 +13,7 @@ import {
   DS,
   engineVerbPresent,
   ensureDatastore,
+  failureText,
   localHelp,
   loginCli,
   M1,
@@ -298,9 +299,7 @@ test.describe
           bareSnapshotId,
         ]);
         // The CLI propagates the verb's 18 verbatim and says WHY, so a script can tell "no listing there" from "it broke" (exit 1).
-        expect(browse.code, `browse --at (no listing): ${bothChannels(browse).slice(-800)}`).toBe(
-          18
-        );
+        expect(browse.code, `browse --at (no listing): ${failureText(browse, 800)}`).toBe(18);
         expect(bothChannels(browse), 'the refusal must name the snapshot').toContain(
           bareSnapshotId
         );
@@ -339,7 +338,7 @@ test.describe
             'browse',
             `${REPO_NAME}@${M1}`,
           ]);
-          expect(l.result.code, `local browse: ${bothChannels(l.result).slice(-800)}`).toBe(0);
+          expect(l.result.code, `local browse: ${failureText(l.result, 800)}`).toBe(0);
           local = comparable(l.json?.data);
         } finally {
           await unmountRepo(w1, repo);
@@ -352,7 +351,7 @@ test.describe
           '--at',
           listedSnapshotId,
         ]);
-        expect(r.result.code, `browse --at: ${bothChannels(r.result).slice(-800)}`).toBe(0);
+        expect(r.result.code, `browse --at: ${failureText(r.result, 800)}`).toBe(0);
         const remote = comparable(r.json?.data);
 
         expect(local, 'the local listing is empty; the comparison would pass vacuously').toContain(
@@ -378,10 +377,10 @@ test.describe
           '--at',
           listedSnapshotId,
         ]);
-        expect(human.code, `browse --at (table): ${bothChannels(human).slice(-800)}`).toBe(0);
+        expect(human.code, `browse --at (table): ${failureText(human, 800)}`).toBe(0);
         expect(
           squash(bothChannels(human)).split(LIVE_NOTE).length - 1,
-          `the live-mount note must print exactly once:\n${bothChannels(human).slice(-800)}`
+          `the live-mount note must print exactly once:\n${failureText(human, 800)}`
         ).toBe(1);
       });
 
@@ -392,7 +391,7 @@ test.describe
           'manifests',
           `${REPO_NAME}@${M1}`,
         ]);
-        expect(result.code, `backup manifests: ${bothChannels(result).slice(-800)}`).toBe(0);
+        expect(result.code, `backup manifests: ${failureText(result, 800)}`).toBe(0);
         const rows = json?.data?.manifests ?? [];
         const bare = rows.find((m) => m.snapshotId === bareSnapshotId);
         const listed = rows.find((m) => m.snapshotId === listedSnapshotId);
@@ -435,7 +434,7 @@ test.describe
           '--at',
           stagedSnapshotId,
         ]);
-        expect(human.code, `browse --at (staged): ${bothChannels(human).slice(-800)}`).toBe(0);
+        expect(human.code, `browse --at (staged): ${failureText(human, 800)}`).toBe(0);
         expect(
           bothChannels(human).toLowerCase(),
           'a staged listing printed the live-mount note'
@@ -698,15 +697,9 @@ test.describe
               '--to',
               to,
             ]);
-            expect(
-              result.code,
-              `restore --path ${pathArg}: ${bothChannels(result).slice(-800)}`
-            ).toBe(0);
+            expect(result.code, `restore --path ${pathArg}: ${failureText(result, 800)}`).toBe(0);
             const record = json?.data;
-            expect(
-              record,
-              `no restore-path record: ${bothChannels(result).slice(-800)}`
-            ).toBeTruthy();
+            expect(record, `no restore-path record: ${failureText(result, 800)}`).toBeTruthy();
             return record as PathRecord;
           };
           const expectFewerFetches = (record: PathRecord) => {
@@ -821,10 +814,7 @@ test.describe
             '--at',
             listedSnapshotId,
           ]);
-          expect(
-            good.result.code,
-            `restored listing: ${bothChannels(good.result).slice(-800)}`
-          ).toBe(0);
+          expect(good.result.code, `restored listing: ${failureText(good.result, 800)}`).toBe(0);
           expect(comparable(good.json?.data)).toContain(`file /browse-at-${stamp}.txt`);
         } catch (err) {
           primary = err;
@@ -877,9 +867,7 @@ test.describe
             'browse',
             `${REPO_NAME}@${M1}`,
           ]);
-          expect(local.result.code, `local browse: ${bothChannels(local.result).slice(-800)}`).toBe(
-            0
-          );
+          expect(local.result.code, `local browse: ${failureText(local.result, 800)}`).toBe(0);
           expect(comparable(local.json?.data), 'the local listing is empty').toContain(
             `file /browse-at-${stamp}.txt`
           );
@@ -901,7 +889,7 @@ test.describe
           ]);
           expect(
             hits,
-            `control: --at made no call beyond the local browse's ${startupHits} (seen: ${seen.join(', ')}; --at rc=${remote.code}: ${bothChannels(remote).slice(-500)})`
+            `control: --at made no call beyond the local browse's ${startupHits} (seen: ${seen.join(', ')}; --at rc=${remote.code}: ${failureText(remote, 500)})`
           ).toBeGreaterThan(startupHits);
         } finally {
           if (tokenOriginal !== undefined) writeFileSync(tokenFile, tokenOriginal, { mode: 0o600 });
