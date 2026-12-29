@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: bg
-sourceHash: "008efa43f14e23c6"
+sourceHash: "7da3b5461cfb5ed4"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -40,7 +40,7 @@ sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 |---|---|
 | Хранилища | `repo delete`, `repo down`, `repo gc`, `repo gpu grant`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete`, `blueprint publish` |
 | Резервни копия | `backup immutability set`, `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup store key remove`, `backup store key set`, `backup strategy remove`, `backup toc-key sync` |
-| Машини | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Машини | `machine access push`, `machine access remove`, `machine converge`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `machine setup`, `plan machines remove`, `plan retire` |
 | Клъстери и хранилища за данни | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
 | Конфигурация и трезор | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
 | Други | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
@@ -50,6 +50,7 @@ sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 - **При оригинално хранилище, не при копие:** `repo merge` и `repo pull`.
 - **С опция, която купува машина:** `repo push --provision` и `repo migrate --provision`.
 - **С опция, която изтрива данни:** `ops up --discard-snapshots` и `ops up --discard-disks`.
+- **С опция, която позволява на команда за машина да направи повече:** `machine repair --with-backup`, `machine repair --window-override` и `machine restart-services --include-docker`.
 - **С парола за първото влизане в машина:** `machine add --password`.
 
 Списъкът показва как се потвърждава дадена команда, а не че всяка команда може да се изпълни в уеб конзолата.

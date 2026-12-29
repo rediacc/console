@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: ko
-sourceHash: "008efa43f14e23c6"
+sourceHash: "7da3b5461cfb5ed4"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -40,7 +40,7 @@ sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 |---|---|
 | 리포지터리 | `repo delete`, `repo down`, `repo gc`, `repo gpu grant`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete`, `blueprint publish` |
 | 백업 | `backup immutability set`, `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup store key remove`, `backup store key set`, `backup strategy remove`, `backup toc-key sync` |
-| 머신 | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| 머신 | `machine access push`, `machine access remove`, `machine converge`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `machine setup`, `plan machines remove`, `plan retire` |
 | 클러스터와 데이터스토어 | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
 | 구성과 보관함 | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
 | 기타 | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
@@ -50,6 +50,7 @@ sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 - **사본이 아닌 원본 리포지터리에서 실행할 때:** `repo merge`, `repo pull`.
 - **머신을 구매하는 옵션을 사용할 때:** `repo push --provision`, `repo migrate --provision`.
 - **데이터를 폐기하는 옵션을 사용할 때:** `ops up --discard-snapshots`, `ops up --discard-disks`.
+- **머신 명령이 더 많은 작업을 하게 하는 옵션을 사용할 때:** `machine repair --with-backup`, `machine repair --window-override`, `machine restart-services --include-docker`.
 - **머신에 처음 로그인하기 위한 암호를 사용할 때:** `machine add --password`.
 
 이 목록은 명령이 어떻게 확인되는지를 알려 주며, 모든 명령을 웹 콘솔에서 실행할 수 있다는 뜻은 아닙니다.

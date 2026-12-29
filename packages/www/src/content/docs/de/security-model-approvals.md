@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: de
-sourceHash: "008efa43f14e23c6"
+sourceHash: "7da3b5461cfb5ed4"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -40,7 +40,7 @@ In der Web-Konsole verlangen diese Befehle einen Passkey. Jeder andere Befehl l�
 |---|---|
 | Repositories | `repo delete`, `repo down`, `repo gc`, `repo gpu grant`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete`, `blueprint publish` |
 | Backups | `backup immutability set`, `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup store key remove`, `backup store key set`, `backup strategy remove`, `backup toc-key sync` |
-| Maschinen | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Maschinen | `machine access push`, `machine access remove`, `machine converge`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `machine setup`, `plan machines remove`, `plan retire` |
 | Cluster und Datastores | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
 | Config und Tresor | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
 | Sonstiges | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
@@ -50,6 +50,7 @@ Manche Befehle verlangen ihn nur in bestimmten Fällen:
 - **Bei einem Original-Repository, nicht bei einer Kopie:** `repo merge` und `repo pull`.
 - **Mit einer Option, die eine Maschine kauft:** `repo push --provision` und `repo migrate --provision`.
 - **Mit einer Option, die Daten verwirft:** `ops up --discard-snapshots` und `ops up --discard-disks`.
+- **Mit einer Option, die einen Maschinenbefehl mehr tun lässt:** `machine repair --with-backup`, `machine repair --window-override` und `machine restart-services --include-docker`.
 - **Mit einem Passwort für die erste Anmeldung an einer Maschine:** `machine add --password`.
 
 Die Liste sagt, wie ein Befehl bestätigt wird, und nicht, dass jeder Befehl in der Web-Konsole laufen kann.

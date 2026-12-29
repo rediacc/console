@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: lv
-sourceHash: "008efa43f14e23c6"
+sourceHash: "7da3b5461cfb5ed4"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -40,7 +40,7 @@ Tīmekļa konsolē šīs komandas prasa piekļuves atslēgu. Visas pārējās ko
 |---|---|
 | Repozitoriji | `repo delete`, `repo down`, `repo gc`, `repo gpu grant`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete`, `blueprint publish` |
 | Rezerves kopijas | `backup immutability set`, `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup store key remove`, `backup store key set`, `backup strategy remove`, `backup toc-key sync` |
-| Ierīces | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Ierīces | `machine access push`, `machine access remove`, `machine converge`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `machine setup`, `plan machines remove`, `plan retire` |
 | Klasteri un datu krātuves | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
 | Konfigurācija un seifs | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
 | Citi | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
@@ -50,6 +50,7 @@ Dažas komandas to prasa tikai noteiktos gadījumos:
 - **Sākotnējā repozitorijā, nevis kopijā:** `repo merge` un `repo pull`.
 - **Ar opciju, kas nopērk ierīci:** `repo push --provision` un `repo migrate --provision`.
 - **Ar opciju, kas izmet datus:** `ops up --discard-snapshots` un `ops up --discard-disks`.
+- **Ar opciju, kas ļauj ierīces komandai izdarīt vairāk:** `machine repair --with-backup`, `machine repair --window-override` un `machine restart-services --include-docker`.
 - **Ar paroli pirmajai pierakstīšanās reizei ierīcē:** `machine add --password`.
 
 Saraksts norāda, kā komandu apstiprina, nevis to, ka katru komandu var izpildīt tīmekļa konsolē.

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.3
 language: hu
-sourceHash: "008efa43f14e23c6"
+sourceHash: "7da3b5461cfb5ed4"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -40,7 +40,7 @@ A webkonzolban ezek a parancsok passkeyt kérnek. Minden más parancs nélküle 
 |---|---|
 | Adattárak | `repo delete`, `repo down`, `repo gc`, `repo gpu grant`, `repo policy set`, `repo privilege grant`, `repo promote`, `repo prune`, `repo resize`, `repo secret unset`, `repo canary remove`, `repo replicate remove`, `repo admin archive purge`, `repo admin orphan delete`, `blueprint publish` |
 | Biztonsági mentések | `backup immutability set`, `backup purge`, `backup restore`, `backup retention clear`, `backup retention set`, `backup snapshots delete`, `backup store key remove`, `backup store key set`, `backup strategy remove`, `backup toc-key sync` |
-| Gépek | `machine access push`, `machine access remove`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `plan machines remove`, `plan retire` |
+| Gépek | `machine access push`, `machine access remove`, `machine converge`, `machine deprovision`, `machine infra push`, `machine infra set`, `machine infra tls clear`, `machine provision`, `machine prune`, `machine remove`, `machine setup`, `plan machines remove`, `plan retire` |
 | Fürtök és datastore-ok | `cluster create`, `cluster destroy`, `cluster evict`, `cluster fork`, `cluster join`, `cluster migrate`, `cluster scale`, `datastore attach`, `datastore create`, `datastore delete`, `datastore detach`, `datastore resize` |
 | Konfiguráció és széf | `config access add`, `config access remove`, `config clear`, `config delete`, `config field rotate`, `config field unset`, `config master-password change`, `config master-password remove`, `config master-password set`, `config prune`, `config recover`, `config ssh remove`, `config ssh set`, `provider remove`, `vault disable`, `vault restore`, `vault rotate-key` |
 | Egyéb | `auth logout`, `job cancel`, `job dismiss`, `job gc`, `ops down`, `server backup`, `server upgrade`, `vscode cleanup` |
@@ -50,6 +50,7 @@ Egyes parancsok csak bizonyos esetekben kérik:
 - **Eredeti adattáron, nem másolaton:** `repo merge` és `repo pull`.
 - **Gépet vásárló kapcsolóval:** `repo push --provision` és `repo migrate --provision`.
 - **Adatot eldobó kapcsolóval:** `ops up --discard-snapshots` és `ops up --discard-disks`.
+- **Olyan kapcsolóval, amellyel egy gépre vonatkozó parancs többet tehet:** `machine repair --with-backup`, `machine repair --window-override` és `machine restart-services --include-docker`.
 - **Jelszóval egy gépre való első bejelentkezéshez:** `machine add --password`.
 
 A lista azt mondja meg, hogyan erősíthető meg egy parancs, és nem azt, hogy minden parancs futtatható a webkonzolban.
