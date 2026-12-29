@@ -21584,6 +21584,8 @@
   {
     "id": "check:ci-account-layer-isolation",
     "run": "npm run check:ci-account-layer-isolation",
+    "slow": true,
+    "budgetS": 20,
     "gate": true,
     "needs": [
       "build:packages"
@@ -32574,6 +32576,8 @@
   {
     "id": "check:ci-account-page-docs",
     "run": "tsx scripts/gates/check-account-page-docs.ts --selftest && tsx scripts/gates/check-account-page-docs.ts",
+    "slow": true,
+    "budgetS": 20,
     "gate": true,
     "paths": [
       ".ci/config/account-page-docs.json",
@@ -33945,6 +33949,8 @@
   {
     "id": "check:ci-settings-ui-lint-exclusions",
     "run": "npm run check:ci-settings-ui-lint-exclusions",
+    "slow": true,
+    "budgetS": 20,
     "gate": true,
     "paths": [
       ".ci/config/settings-ui-lint-exclusions.json",
@@ -34844,7 +34850,7 @@
     "id": "check:ci-gen-gates",
     "run": "tsx scripts/gen/gen-manifest.ts --gates --check",
     "slow": true,
-    "budgetS": 40,
+    "budgetS": 60,
     "gate": true,
     "mutex": [
       "tree:gen-docs-probe"

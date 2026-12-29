@@ -34,13 +34,13 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-account-client-routes | quality-account / Account portal request paths have a server route | yes | no |
 | check:ci-account-config-auth | quality-account / Check config token auth requires org membership | yes | no |
 | check:ci-account-env-retired | quality-security / Account env files retired | yes | no |
-| check:ci-account-layer-isolation | quality-code / Check account route layer isolation | yes | no |
+| check:ci-account-layer-isolation | quality-code / Check account route layer isolation | yes | yes |
 | check:ci-account-live-state-leases | quality-account / Account live states carry a lease and a reconciler | yes | no |
 | check:ci-account-no-admin-role | quality-account / Check no admin user role (must be root) | yes | no |
 | check:ci-account-no-node-env-routes | quality-account / Assert no NODE_ENV branching in account routes | yes | no |
 | check:ci-account-no-raw-fetch | quality-account / Account portal requests go through deadlineFetch | yes | no |
 | check:ci-account-onboarding | quality-content / Validate account onboarding splash against canonical tutorials | yes | no |
-| check:ci-account-page-docs | quality-account / Every account page links its docs | yes | no |
+| check:ci-account-page-docs | quality-account / Every account page links its docs | yes | yes |
 | check:ci-account-page-reachability | quality-account / Account pages reachable from the menu or another page | yes | no |
 | check:ci-account-portal | quality-packages / Check account portal (typecheck + build) | yes | yes |
 | check:ci-account-probes | quality-static / Dev-stack liveness probes | yes | no |
@@ -364,7 +364,7 @@ Scans: scripts/ci-runner/gates.lock.json, the committed projection of the manife
 | check:ci-seo | quality-www-build / SEO | no | yes |
 | check:ci-seo-core | quality-www-build / SEO | yes | yes |
 | check:ci-settings-registry | quality-static / Settings registry | yes | no |
-| check:ci-settings-ui-lint-exclusions | quality-account / Settings-UI lint exclusions carry a reason and only shrink | yes | no |
+| check:ci-settings-ui-lint-exclusions | quality-account / Settings-UI lint exclusions carry a reason and only shrink | yes | yes |
 | check:ci-setup-idempotency | quality-code / Setup path idempotency | yes | no |
 | check:ci-setup-port-parity | quality-static / Setup port parity | yes | no |
 | check:ci-shape-duplication | quality-code / Shape duplication | yes | no |

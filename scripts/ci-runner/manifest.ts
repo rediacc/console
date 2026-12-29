@@ -20628,6 +20628,8 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-account-layer-isolation',
     run: 'npm run check:ci-account-layer-isolation',
+    slow: true,
+    budgetS: 20, // CI step p90 10.6 s on 2026-12-29
     gate: true,
     // It reads packages/shared/dist and packages/provisioning/dist declarations, which build:packages writes (traced 2026-11-24).
     needs: ['build:packages'],
@@ -31113,6 +31115,8 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-account-page-docs',
     run: 'tsx scripts/gates/check-account-page-docs.ts --selftest && tsx scripts/gates/check-account-page-docs.ts',
+    slow: true,
+    budgetS: 20, // CI step p90 13 s on 2026-12-29: it reads the pages of 31 languages
     gate: true,
     paths: [
       '.ci/config/account-page-docs.json',
@@ -32481,6 +32485,8 @@ export const GATES: readonly GateSpec[] = [
     // PLAN-settings-ui-gates.md SU8b: the per-file BLOCKER: list beside biome.json's settings-UI plugin exclusions, shrink-only, with a liveness lint per entry.
     id: 'check:ci-settings-ui-lint-exclusions',
     run: 'npm run check:ci-settings-ui-lint-exclusions',
+    slow: true,
+    budgetS: 20, // CI step p90 16 s on 2026-12-29
     gate: true,
     paths: [
       '.ci/config/settings-ui-lint-exclusions.json',
@@ -33305,8 +33311,8 @@ export const GATES: readonly GateSpec[] = [
   {
     id: 'check:ci-gen-gates',
     run: 'tsx scripts/gen/gen-manifest.ts --gates --check',
-    slow: true, // 27.0s CI step p90 (2026-12-24): 16 legs with their selftests; it names no paths, so every change still selects it
-    budgetS: 40,
+    slow: true, // 47.5s CI step p90 (2026-12-29; 27.0s on 2026-12-24): 16 legs with their selftests; it names no paths, so every change still selects it
+    budgetS: 60,
     gate: true,
     // A claim of its own, not `tree:repo`: only the two gates that compare the whole tree with a list trip over the probes, and pytest runs for 40 minutes.
     mutex: ['tree:gen-docs-probe'],
