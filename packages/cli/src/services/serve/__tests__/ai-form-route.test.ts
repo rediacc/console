@@ -946,4 +946,45 @@ describe('a form card end to end: asked, submitted with a secret, resumed', () =
     expect(prompt).toContain('"provided"');
     expect(prompt).not.toContain(SENTINEL);
   });
+
+  it.each([
+    { stepUpMethod: ['passkey'], state: 'approved', ran: [{ sealed: false, approved: true }] },
+    { stepUpMethod: [null], state: 'refused', ran: [] },
+  ])('changes an original without a policy only with the passkey: $state', async (expected) => {
+    const command = { pathKey: 'repo up', params: {}, positionals: { ref: 'shop' } };
+    const form = {
+      title: 'Start shop',
+      commands: [{ pathKey: 'repo up', values: { ref: 'shop' } }],
+    };
+    const model = new MockLanguageModelV4({
+      doStream: [
+        step([
+          {
+            type: 'tool-call',
+            toolCallId: 'call-1',
+            toolName: ASK_FORM,
+            input: JSON.stringify(form),
+          },
+          finish('tool-calls'),
+        ]),
+        step([finish('stop')]),
+      ],
+    });
+    const hono = app({ ...fleetConfig(), policy: undefined, ai: AI }, model);
+    const chat = { conversationId: 'conv-1', messages: [{ role: 'user', content: 'start shop' }] };
+    const card = (await chatEvents(hono, chat)).find((e) => e.type === 'form');
+    const submit = await post(hono, {
+      conversationId: 'conv-1',
+      toolCallId: 'call-1',
+      formToken: card?.formToken,
+      commands: [command],
+      stepUpMethod: expected.stepUpMethod,
+    });
+    expect(states(submit.body)).toEqual([expected.state]);
+    await chatEvents(hono, {
+      ...chat,
+      resume: { calls: [{ toolCallId: 'call-1', tool: ASK_FORM, input: {} }] },
+    });
+    expect(proofs).toEqual(expected.ran);
+  });
 });
