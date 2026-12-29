@@ -154,6 +154,8 @@ export const NOT_SECURITY_COLUMNS: Readonly<Record<string, string>> = {
   'organizations.ai_allowed_models': 'a product preference (AI model list)',
   'organizations.ai_tell_names':
     'a privacy choice with its own text beside the switch, off until an owner or admin turns it on; it opens no access, and no level may turn it on or off',
+  'organizations.ai_keeps_own_runs':
+    'what the assistant may read of commands typed by hand, its own switch on the page of the assistant, with a passkey to open it again',
   'organizations.terminal_approval':
     'the passkey question of rdc in a terminal: a guard against mistakes only, which a changed rdc leaves out and which does not hold a person with the key of the machine, so no level counts it and no compliance page claims it; a plain switch, off only with a passkey',
   'organizations.advisory_broadcast_opt_out_at': 'a product preference (advisory broadcasts)',

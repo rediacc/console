@@ -69,9 +69,11 @@ export const TRACE_SYSCALLS = '%file,getdents,getdents64,fchdir,connect,clone,cl
 export const FOLD_DIR_FRACTION = 0.5;
 /** ...and it holds at least this many tracked files, so a lone file stays exact. */
 export const FOLD_MIN_FILES = 4;
-/** Source trees that a gate loads as one: from this many files read below the directory it stands whole, `dir/**`. The commands of rdc import each other, so every new file of it was missing in each list by name. */
+/** Trees that a gate loads as one: from this many files read below the directory it stands whole, `dir/**`. The commands of rdc and the shared package import each other, and a tutorial has one transcript per language, so every new file of them was missing in each list by name. */
 export const LOADED_AS_ONE: ReadonlyArray<{ dir: string; from: number }> = [
   { dir: 'packages/cli/src', from: 100 },
+  { dir: 'packages/shared/src', from: 60 },
+  { dir: 'packages/www/src/data/tutorial-transcripts', from: 3 },
 ];
 /** A gate whose folded globs reach more than this share of the tracked entries stays whole-tree. */
 export const WHOLE_TREE_FRACTION = 0.3;
