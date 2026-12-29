@@ -249,6 +249,8 @@ _INERT_MODULES = {
             "time",
             "typing",
             "pathlib",
+            # Pictures: it opens and saves the names it is given, letter by letter.
+            "PIL",
         )
     ),
     "js": frozenset(("fs", "node:fs", "path", "node:path", "os", "node:os", "util", "node:util")),

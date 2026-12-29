@@ -436,6 +436,23 @@ CASES = [
         "python3 - <<'PY'\nimport glob, os\np = os.environ['TARGET']\nopen(p, 'w').write(open(p).read().replace('/**\\n * Old `doc`.\\n */\\n', ''))\nfor q in glob.glob('packages/www/docs/*/a.md'):\n    print(q)\nPY",
         False,
     ),
+    # The picture library was no known module, so the text such a script searches for was read as a glob (rc 2, 2026-12-29).
+    (
+        "an edit script that cuts a picture too",
+        "python3 - <<'PY'\nfrom PIL import Image\nImage.open('/tmp/a.png').crop((0, 0, 9, 9)).save('/tmp/b.png')\np = '/tmp/a.test.ts'\nt = open(p).read()\ni = t.index('/** Enter on a line')\nopen(p, 'w').write(t[:i])\nPY",
+        False,
+    ),
+    (
+        "a picture library beside a glob call over a round log (control)",
+        "python3 - <<'PY'\nimport glob\nfrom PIL import Image\nfor p in glob.glob('agent/*.md'):\n    Image.new('RGB', (1, 1)).save(p, 'png')\nPY",
+        True,
+    ),
+    (
+        "a picture library and the slice of 2026-08-19 on a round log (control)",
+        "python3 - <<'PY'\nfrom PIL import Image\np = '%s'\nt = open(p).read()\ni = t.index('/** x')\nopen(p, 'w').write(t[:i])\nPY"
+        % LOG,
+        True,
+    ),
     (
         "a glob handed the edited text (control)",
         "python3 - <<'PY'\nimport glob\nfor pat in ['/** x']:\n    for p in glob.glob(pat.split()[0], recursive=True):\n        open(p, 'w').write('')\nPY",
