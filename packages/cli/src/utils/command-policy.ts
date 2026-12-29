@@ -67,7 +67,7 @@ import {
   auditClusterOverride,
   type CreatedNameBinding,
   decisionCommandOf,
-  refusalError,
+  refusalFor,
 } from './command-policy-refusal.js';
 import { type SessionRecovery, sessionRecoveryOf } from './command-policy-session.js';
 import { getSecureStorage } from './secure-storage.js';
@@ -308,10 +308,10 @@ async function judge({ principal, command, target, policy }: JudgeArgs): Promise
       decision.verdict === 'needs_confirmation' &&
       confirmGrandValue !== undefined &&
       confirmGrandValue === decision.next?.confirm?.value;
-    if (!confirmed) throw refusalError(decision, command, await resolveTarget(target));
+    if (!confirmed) throw await refusalFor(decision, command, await resolveTarget(target));
     await enforce({ ...args, confirmation: { granted: true } }).catch(async (retry: unknown) => {
       if (!(retry instanceof DecisionError)) throw retry;
-      throw refusalError(retry.decision, command, await resolveTarget(target));
+      throw await refusalFor(retry.decision, command, await resolveTarget(target));
     });
   }
   if (principal.kind === 'agent' && isClusterLifecycleCommand(command)) {

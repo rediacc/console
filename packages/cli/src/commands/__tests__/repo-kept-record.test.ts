@@ -164,6 +164,7 @@ vi.mock('../../services/core/output.js', () => ({
     warn: (text: string) => void h.said.push(text),
     error: (text: string) => void h.said.push(text),
     report: (text: string) => void h.said.push(text),
+    formatTable: (rows: unknown) => rows,
     print: (value: unknown) => void h.printed.push(value),
   },
 }));
@@ -906,13 +907,13 @@ describe('repo deleted list', () => {
     h.format = 'table';
     await run('deleted', 'list');
     expect(h.printed[0]).toMatchObject([
-      { machine: 'm1', name: 'shop', ends: '2027-01-03T09:15:00Z', problem: '-' },
+      { machine: 'm1', name: 'shop', guid: SHOP.slice(0, 8), ends: '2027-01-03 09:15 UTC' },
       {
         name: 'commands.repo.deleted.list.otherConfig:{"name":"-"}',
         ends: '-',
-        problem: expect.stringContaining('cannot be read'),
       },
     ]);
+    expect(said()).toContain('cannot be read');
     h.lists = {};
     await run('deleted', 'list');
     expect(said()).toContain('deleted.list.none');

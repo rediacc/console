@@ -23,7 +23,8 @@ import { configService } from '../services/config/config-resources.js';
 import { areNamesHidden } from '../services/core/request-context.js';
 import { expectRepoState } from '../services/executor/executor-factory.js';
 import { probeRepoPresent } from '../services/repo/repo-mount-check.js';
-import { ambiguous, notFound } from './cli-exit-error.js';
+import { wayBackOf } from '../services/repo/way-back.js';
+import { ambiguous, CliExitError, notFound } from './cli-exit-error.js';
 
 /** The machine-arm presence check `resolveRepoRef` hands to the next job instead of probing. */
 interface DeferredPresence {
@@ -124,6 +125,13 @@ export interface ResolvedRepoRef {
   imageAbsent?: boolean;
 }
 
+/** The refusal of a name that is not in the config, with the way back when a machine still keeps the app. */
+async function withWayBack(error: unknown, repoKey: string): Promise<unknown> {
+  if (!(error instanceof CliExitError) || error.next) return error;
+  const next = await wayBackOf(repoKey);
+  return next ? notFound(error.message, { details: error.details, next }) : error;
+}
+
 /**
  * Resolve a positional repo `<ref>` to its verified execution machine and the
  * identifiers downstream code consumes (spec/03 §2.3). Read-only verbs pass
@@ -143,14 +151,19 @@ export async function resolveRepoRef(
   }
   const view = placementViewFromConfig(config);
   let deferred: DeferredPresence | undefined;
+  const repoKey = parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name;
   const resolved = await resolveMachine(
     ref,
     view,
     withDefaultVerifier(options, (presence) => {
       deferred = presence;
     })
-  );
-  const repoKey = parsed.tag ? `${parsed.name}:${parsed.tag}` : parsed.name;
+  ).catch(async (error: unknown) => {
+    const family = parsed.name in view.families ? view.families[parsed.name] : undefined;
+    const isKnown = family !== undefined && (!parsed.tag || parsed.tag in family.tags);
+    // For a command that wants it gone, an app that is deleted is as it should be.
+    throw isKnown || options.absentOk ? error : await withWayBack(error, repoKey);
+  });
   if (deferred) {
     expectRepoState({
       machine: deferred.machine,

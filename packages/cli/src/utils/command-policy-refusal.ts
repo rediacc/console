@@ -10,7 +10,8 @@ import {
 import { COMMAND_METADATA } from '../config/command-metadata.js';
 import { t } from '../i18n/index.js';
 import { auditLog } from '../services/core/audit-log.js';
-import { ERROR_CODES } from '../types/errors.js';
+import { wayBackOf } from '../services/repo/way-back.js';
+import { ERROR_CODES, type NextAction } from '../types/errors.js';
 import { CliExitError } from './cli-exit-error.js';
 import { isRepoAllowedByGrandEnv } from './grand-env.js';
 import {
@@ -170,7 +171,12 @@ function decisionMessage(
 }
 
 /** A refusal as the CLI error: the message, then the code, the reason and the way past. */
-export function refusalError(decision: Decision, command: DecisionCommand, target: DecisionTarget) {
+export function refusalError(
+  decision: Decision,
+  command: DecisionCommand,
+  target: DecisionTarget,
+  wayBack?: NextAction
+) {
   const { code, next } = decision;
   const unknown = refusedAsUnknown(decision, command, target);
   const reason = unknown
@@ -187,6 +193,17 @@ export function refusalError(decision: Decision, command: DecisionCommand, targe
         ...(next?.run && !unknown ? [next.run] : []),
         ...(next?.confirm ? [`${CONFIRM_GRAND_FLAG} ${next.confirm.value}`] : []),
       ],
+      ...(wayBack && { next: wayBack }),
     }
   );
+}
+
+/** {@link refusalError}, which names the way back too when the app is deleted and a machine still keeps it. */
+export async function refusalFor(
+  decision: Decision,
+  command: DecisionCommand,
+  target: DecisionTarget
+): Promise<CliExitError> {
+  const name = refusedAsUnknown(decision, command, target) ? target.repo?.name : undefined;
+  return refusalError(decision, command, target, name ? await wayBackOf(name) : undefined);
 }

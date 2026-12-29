@@ -2741,6 +2741,8 @@
         "notFound": "No machine keeps a deleted repository \"{{ref}}\" that this config has a record of. Nothing was changed.",
         "notFoundNext": "A repository past its seven days is gone from the machine, and a backup of it can still be restored.",
         "seeList": "See what the machines still keep",
+        "deletedName": "\"{{name}}\" was deleted. Its machine keeps it for at least seven days after that.",
+        "bringBack": "Bring it back",
         "notUndone": "\"{{name}}\" did not come back on \"{{machine}}\": {{said}} The config could not be set back either: {{reason}}. It has an entry for \"{{name}}\" now although the disk still lies aside there. Nothing was started. Run again: {{command}}",
         "couldNotSay": "Nobody can say whether a deleted \"{{ref}}\" is still kept. No answer from: {{machines}}. Nothing was changed. Try again when every machine answers.",
         "livesHere": "The config has \"{{name}}\" on \"{{machine}}\", and an older disk of it lies aside there too. Two of it would both take new data. Nothing was changed.",

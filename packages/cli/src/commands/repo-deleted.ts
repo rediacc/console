@@ -14,7 +14,7 @@ import { lastWrites, oldDiskCommand, untilWhen } from '../services/repo/two-disk
 import { isAiAsking } from '../utils/ai-asking.js';
 import { getOutputFormat, handleError } from '../utils/errors.js';
 import { formatBytes } from '../utils/format.js';
-import { utcTime } from '../utils/utc-time.js';
+import { utcMinute, utcTime } from '../utils/utc-time.js';
 import { assertMachineExists } from './_validate.js';
 import { answerFor } from './repo-delete-week.js';
 
@@ -57,17 +57,21 @@ async function visible(lists: readonly MachineList[]): Promise<ListedEntry[]> {
 const orDash = <T>(value: T | null, show: (value: T) => string): string =>
   value === null ? '-' : show(value);
 
-function toRow({ machine, ...entry }: ListedEntry): object {
+/** One row. The GUID is short: it only tells two of one name apart, and the whole one is in the JSON. */
+function toRow({ machine, ...entry }: ListedEntry): Record<string, string> {
   const name = entry.name ?? '-';
   return {
     machine,
     name: entry.inConfig ? name : t('commands.repo.deleted.list.otherConfig', { name }),
-    guid: entry.guid,
+    guid: entry.guid.slice(0, 8),
     size: orDash(entry.size, formatBytes),
-    ends: orDash(entry.earliestEnd ?? entry.until, utcTime),
-    problem: entry.problemText ?? entry.problem ?? '-',
+    ends: orDash(entry.earliestEnd ?? entry.until, utcMinute),
   };
 }
+
+/** The table. Its end is whole on a narrow terminal too, and a problem is said below it, with what a person can do. */
+export const deletedTable = (deleted: readonly ListedEntry[]): string =>
+  outputService.formatTable(deleted.map(toRow), undefined, ['ends']);
 
 /** In the words of the machine: they name ports alone, so an AI hears them too. */
 function sayReservedPorts(deleted: readonly ListedEntry[]): void {
@@ -139,7 +143,7 @@ function render(deleted: readonly ListedEntry[], failed: string[]): void {
     outputService.print({ deleted, error: failed.length > 0 ? failed.join(' ') : null }, format);
     return;
   }
-  if (deleted.length > 0) outputService.print(deleted.map(toRow), format);
+  if (deleted.length > 0) outputService.print(deletedTable(deleted));
   else if (failed.length === 0) outputService.info(t('commands.repo.deleted.list.none'));
 }
 

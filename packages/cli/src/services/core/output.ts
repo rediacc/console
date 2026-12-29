@@ -79,12 +79,14 @@ export function terminalWidth(): number {
  *
  * Shrinks the widest column repeatedly rather than scaling everything down, so
  * a table blown out by one long id (a 36-char GUID) keeps its short columns
- * intact instead of wrapping every one of them.
+ * intact instead of wrapping every one of them. The columns in `whole` are never
+ * shrunk: a part of what they say is of no use.
  */
 function fitColumnWidths(
   cols: { key: string; header: string }[],
   items: Record<string, unknown>[],
-  budget: number
+  budget: number,
+  whole: readonly string[] = []
 ): number[] | undefined {
   const natural = cols.map(
     (c) =>
@@ -100,19 +102,23 @@ function fitColumnWidths(
   const total = () => natural.reduce((a, b) => a + b, 0) + chrome;
   if (total() <= budget) return undefined;
 
+  const floors = (floor: number) =>
+    cols.map(({ key }, i) => (whole.includes(key) ? natural[i] : floor));
   // First to the soft floor, then to the hard one.
   for (const floor of [MIN_COL_WIDTH, HARD_MIN_COL_WIDTH])
-    shrinkWidest(natural, budget - chrome, floor);
+    shrinkWidest(natural, budget - chrome, floors(floor));
   return natural;
 }
 
-/** Shrink the current widest of `widths` by one until their sum fits `budget` or every column is at `floor`. */
-function shrinkWidest(widths: number[], budget: number, floor: number): void {
+/** Shrink the current widest of `widths` by one until their sum fits `budget` or every column is at its floor. */
+function shrinkWidest(widths: number[], budget: number, floors: readonly number[]): void {
   let sum = widths.reduce((a, b) => a + b, 0);
   while (sum > budget) {
-    let widest = 0;
-    for (let i = 1; i < widths.length; i++) if (widths[i] > widths[widest]) widest = i;
-    if (widths[widest] <= floor) return;
+    let widest = -1;
+    for (let i = 0; i < widths.length; i++) {
+      if (widths[i] > floors[i] && (widest === -1 || widths[i] > widths[widest])) widest = i;
+    }
+    if (widest === -1) return;
     widths[widest] -= 1;
     sum -= 1;
   }
@@ -346,7 +352,12 @@ class OutputService {
     return yamlStringify(data);
   }
 
-  formatTable<T extends Record<string, unknown>>(data: T | T[], columns?: TableColumn[]): string {
+  /** `whole` are the keys of columns that no narrow terminal shortens. */
+  formatTable<T extends Record<string, unknown>>(
+    data: T | T[],
+    columns?: TableColumn[],
+    whole?: readonly string[]
+  ): string {
     const items = Array.isArray(data) ? data : [data];
     if (items.length === 0) {
       return this.dim('No data to display');
@@ -363,7 +374,7 @@ class OutputService {
     // tutorial (107 cols) and any 80-column SSH session. wordWrap makes cli-table3 wrap INSIDE each cell instead.
     //
     // colWidths must be OMITTED, not passed as undefined, when the table already fits. cli-table3 reads options.colWidths[0] unconditionally, so an explicit undefined throws "Cannot read properties of undefined (reading '0')" and takes down every table narrow enough to need no shrinking - which is most of them.
-    const widths = fitColumnWidths(cols, items, terminalWidth());
+    const widths = fitColumnWidths(cols, items, terminalWidth(), whole);
     const table = new Table({
       head: cols.map((c) => this.bold(c.header)),
       style: {
