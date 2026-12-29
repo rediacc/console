@@ -217,9 +217,10 @@ DNF4_CONFLICT = """Error:
 
 
 def _lock_exec(locked: m.Result, unlocked: m.Result, lift: str) -> FakeExec:
+    newer = m.NEWER_CEPH if lift == VERSIONLOCK else []
     return FakeExec(
         [
-            (("dnf", "upgrade", "--assumeno", lift), unlocked),
+            (("dnf", "upgrade", "--assumeno", *newer, lift), unlocked),
             (("dnf", "upgrade", "--assumeno"), locked),
         ]
     )
@@ -286,6 +287,8 @@ def test_lock_warns_when_the_control_offers_nothing() -> None:
     v = m.check_lock(_distro("fedora-43"), run)
     assert v.ok
     assert "VACUOUS" in v.warning
+    assert "the lock was NOT shown in this run" in v.warning
+    assert "NOT SHOWN" in v.detail
     assert ["dnf", "upgrade", "--assumeno", EXCLUDES] in run.calls
 
 
@@ -316,12 +319,91 @@ def test_drift_names_the_distro_and_version_when_the_build_is_gone() -> None:
 
 
 def test_drift_on_dnf_queries_the_pinned_repo_only() -> None:
-    out = "ceph-common 2:19.2.3-1.el10s\n\ncephadm 2:19.2.3-1.el10s\n"
+    out = "ceph-common 2:19.2.3-8.fc43\n\ncephadm 2:19.2.3-8.fc43\n"
     run = FakeExec([(("dnf",), m.Result(0, out, ""))])
-    v = m.check_drift("rocky-10", _distro("rocky-10"), "2:19.2.3-1.el10s", run)
+    v = m.check_drift("fedora-43", _distro("fedora-43"), "19.2.3-8.fc43", run)
     assert v.ok
-    assert f"--repo={m.CEPH_REPO_ID}" in run.calls[0]
-    assert "ceph-common-2:19.2.3-1.el10s" in run.calls[0]
+    assert "--repo=fedora" in run.calls[0]
+    assert "ceph-common-19.2.3-8.fc43" in run.calls[0]
+
+
+@pytest.mark.parametrize(
+    ("cephadm", "ok"),
+    [
+        ("2:19.2.3-1.el10s @commandline", True),
+        ("2:19.2.3-1.el10s epel", False),  # the pin, from a repository
+        ("2:19.2.8-1.el10s @commandline", False),  # by address, another build
+    ],
+)
+def test_drift_on_el10_wants_the_pin_installed_by_address(cephadm: str, ok: bool) -> None:
+    out = f"ceph-common 2:19.2.3-1.el10s @commandline\ncephadm {cephadm}\n"
+    run = FakeExec([(("dnf", "-q", "repoquery", "--installed"), m.Result(0, out, ""))])
+    assert m.check_drift("rocky-10", _distro("rocky-10"), "2:19.2.3-1.el10s", run).ok is ok
+
+
+# `dnf history info <package>` of the three EL10 images (captured 2026-12-29), the command line in its real order.
+HISTORY = """Transaction ID : 2
+Return-Code    : Success
+Releasever     : 10
+Command Line   : {}
+Persistence    : Persist
+Packages Altered:
+    Install ceph-common-2:19.2.3-1.el10s.x86_64 @@commandline
+"""
+BOTH = "-y --setopt=localpkg_gpgcheck=1 --setopt=gpgcheck=1 install https://cbs.centos.org/x.rpm"
+
+
+@pytest.mark.parametrize(
+    ("res", "says"),
+    [
+        (m.Result(0, HISTORY.format(BOTH), ""), "both options"),
+        (
+            m.Result(0, HISTORY.format(BOTH.replace("--setopt=localpkg_gpgcheck=1 ", "")), ""),
+            "missing: ['--setopt=localpkg_gpgcheck=1']",
+        ),
+        (
+            m.Result(0, HISTORY.format(BOTH.replace("--setopt=gpgcheck=1 ", "")), ""),
+            "missing: ['--setopt=gpgcheck=1']",
+        ),
+        (m.Result(0, HISTORY.format("--nogpgcheck " + BOTH), ""), "--nogpgcheck"),
+        # A second transaction without the options is not hidden by the good one.
+        (
+            m.Result(0, HISTORY.format(BOTH) + HISTORY.format("-y install ceph-common"), ""),
+            "missing",
+        ),
+        # dnf exits 0 with this line when it has no record.
+        (
+            m.Result(0, "No transaction which manipulates package 'ceph-common' was found.\n", ""),
+            "cannot be read",
+        ),
+        (m.Result(0, HISTORY.format(""), ""), "cannot be read"),
+        (m.Result(1, HISTORY.format(BOTH), "boom"), "cannot be read"),
+    ],
+)
+def test_the_signature_check_is_read_from_the_install_command(res: m.Result, says: str) -> None:
+    v = m.check_signatures(FakeExec([(("dnf", "history", "info", "ceph-common"), res)]))
+    assert says in v.detail
+    assert v.ok is (says == "both options")
+
+
+def test_only_el10_reads_the_signature_options() -> None:
+    def names(distro: str) -> list[str]:
+        return [
+            v.name
+            for v in m.run_checks(distro, _distro(distro), m.read_pins(PIN_TEXT), FakeExec([]))
+        ]
+
+    name = "ceph install checked the signatures"
+    assert name in names("oracle-10")
+    assert name not in names("fedora-43")
+
+
+def test_the_el10_lock_is_judged_with_a_newer_build_on_offer() -> None:
+    run = _lock_exec(m.Result(1, DNF4_LOCKED, ""), m.Result(1, DNF4_UNLOCKED, ""), VERSIONLOCK)
+    assert m.check_lock(_distro("rocky-10"), run).ok
+    dry = [c for c in run.calls if c[:2] == ["dnf", "upgrade"]]
+    assert [c[3:5] for c in dry] == [m.NEWER_CEPH, m.NEWER_CEPH]
+    assert m.NEWER_CEPH[0] not in m.upgrade_dry_run(_distro("fedora-43"), unlocked=False)
 
 
 def test_versions_fail_on_a_moved_package_and_a_wrong_rbd() -> None:
