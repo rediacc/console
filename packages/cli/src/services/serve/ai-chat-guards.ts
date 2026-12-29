@@ -111,6 +111,7 @@ export async function cancelChatJob(
   deps.authorize({
     principal,
     commandPath,
+    params: {},
     config,
     machineName: job.machine,
     agentGrant: overrides,

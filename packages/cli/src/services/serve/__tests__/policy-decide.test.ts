@@ -78,10 +78,13 @@ const GRAND_OK: PolicyDocument = {
   defaults: { commands: { allow: ['*'] }, allowGrandRepos: true },
 };
 
+/** A run without options, unless the case names some. */
+type RunOf = Omit<AuthorizeArgs, 'params'> & Partial<Pick<AuthorizeArgs, 'params'>>;
+
 /** The decision authorize() refused with, or 'allow' when it let the command through. */
-function outcome(args: AuthorizeArgs): Decision | 'allow' {
+function outcome(args: RunOf): Decision | 'allow' {
   try {
-    authorize(args);
+    authorize({ params: {}, ...args });
     return 'allow';
   } catch (error) {
     if (error instanceof PolicyDenied) return error.decision;
@@ -209,7 +212,7 @@ describe('authorize: a remote-MCP grant principal', () => {
   });
 
   it('asks a granted agent to confirm a destructive grand change, and allows the confirmed retry', () => {
-    const args: AuthorizeArgs = {
+    const args: RunOf = {
       ...base,
       commandPath: 'repo delete',
       config: configWith(GRAND_OK),
@@ -270,6 +273,23 @@ describe('authorize: cluster operations on the executor path', () => {
 });
 
 describe('authorize: inputs', () => {
+  it.each([
+    ['no option', {}, 'allow'],
+    ['--cold', { cold: true }, 'GRAND_REPO_DENIED'],
+    ['--accept-identity-change', { 'accept-identity-change': true }, 'GRAND_REPO_DENIED'],
+    ['options that nobody handed over', undefined, 'GRAND_REPO_DENIED'],
+  ])('judges a backup of an original with %s', (_what, params, expected) => {
+    const run = {
+      principal: OWNER,
+      commandPath: 'backup snapshot',
+      config: configWith(),
+      target: GRAND,
+      params,
+    } as RunOf;
+    const result = outcome(run);
+    expect(result === 'allow' ? result : result.code).toBe(expected);
+  });
+
   it('treats a grand-guarded command with no resolved target as grand (fail closed)', () => {
     const config = configWith({ version: 1, defaults: { commands: { allow: ['*'] } } });
     const result = outcome({ principal: OWNER, commandPath: 'repo up', config, machineName: 'm1' });
@@ -278,7 +298,12 @@ describe('authorize: inputs', () => {
 
   it('refuses to authorize a command the contract does not have', () => {
     expect(() =>
-      authorize({ principal: OWNER, commandPath: 'repo nosuchverb', config: configWith() })
+      authorize({
+        principal: OWNER,
+        commandPath: 'repo nosuchverb',
+        params: {},
+        config: configWith(),
+      })
     ).toThrow(/There is no "rdc repo nosuchverb" command/);
   });
 });

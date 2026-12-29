@@ -167,8 +167,11 @@ export interface AuthorizeArgs {
   principal: SessionPrincipal;
   /** Space-separated contract path, e.g. "repo fork". */
   commandPath: string;
-  /** The options of the run, which decide for a command that changes an original with some of them alone. */
-  params?: Record<string, unknown>;
+  /**
+   * The options of the run, which decide for a command that changes an original with some of them alone. A caller whose
+   * command takes none says so with `{}`.
+   */
+  params: Record<string, unknown>;
   config: RdcConfig;
   /**
    * The resolved target (`resolveExecutorTarget`), computed by the executor from the config the

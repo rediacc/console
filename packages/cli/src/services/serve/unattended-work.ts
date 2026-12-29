@@ -49,7 +49,7 @@ function configWork(
     if (!admits(machine)) {
       throw new Error(`Machine ${machine} is outside the approved unattended slice.`);
     }
-    deps.authorize({ principal, commandPath: pathKey, config, machineName: machine });
+    deps.authorize({ principal, commandPath: pathKey, params, config, machineName: machine });
     const prepared = prepareCommand(pathKey, params, { [positional]: machine });
     return dispatchCommand({
       prepared,

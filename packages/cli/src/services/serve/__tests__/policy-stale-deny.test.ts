@@ -36,9 +36,9 @@ describe('stale deny globs at the executor', () => {
     });
 
     // Without this refusal, `repo promote` would be ALLOWED here: it matches `repo *`, and the deny that was written to stop it no longer matches anything. The organization's rule would have died in the rename.
-    expect(() => authorize({ principal: PRINCIPAL, commandPath: 'repo promote', config })).toThrow(
-      /repo takeover/
-    );
+    expect(() =>
+      authorize({ principal: PRINCIPAL, params: {}, commandPath: 'repo promote', config })
+    ).toThrow(/repo takeover/);
   });
 
   it('says a rename is the likely cause, so the author can re-key rather than delete', () => {
@@ -47,9 +47,9 @@ describe('stale deny globs at the executor', () => {
       defaults: { commands: { allow: ['repo *'], deny: ['repo takeover'] } },
     });
 
-    expect(() => authorize({ principal: PRINCIPAL, commandPath: 'repo list', config })).toThrow(
-      /renamed/
-    );
+    expect(() =>
+      authorize({ principal: PRINCIPAL, params: {}, commandPath: 'repo list', config })
+    ).toThrow(/renamed/);
   });
 
   it('authorizes normally when every deny rule names a live command', () => {
@@ -59,12 +59,12 @@ describe('stale deny globs at the executor', () => {
     });
 
     // The detector must not cry wolf: a policy whose rules all resolve has to keep working, allow side and deny side both.
-    expect(authorize({ principal: PRINCIPAL, commandPath: 'repo list', config }).allowed).toBe(
-      true
-    );
-    expect(() => authorize({ principal: PRINCIPAL, commandPath: 'repo delete', config })).toThrow(
-      /denies/
-    );
+    expect(
+      authorize({ principal: PRINCIPAL, params: {}, commandPath: 'repo list', config }).allowed
+    ).toBe(true);
+    expect(() =>
+      authorize({ principal: PRINCIPAL, params: {}, commandPath: 'repo delete', config })
+    ).toThrow(/denies/);
   });
 
   it('tolerates a stale ALLOW glob, which already fails closed', () => {
@@ -74,9 +74,9 @@ describe('stale deny globs at the executor', () => {
       defaults: { commands: { allow: ['machine query', 'repo list'] } },
     });
 
-    expect(authorize({ principal: PRINCIPAL, commandPath: 'repo list', config }).allowed).toBe(
-      true
-    );
+    expect(
+      authorize({ principal: PRINCIPAL, params: {}, commandPath: 'repo list', config }).allowed
+    ).toBe(true);
   });
 
   it.each(['org', 'team'] as const)(
@@ -88,9 +88,9 @@ describe('stale deny globs at the executor', () => {
       } as never;
       const config = {} as unknown as RdcConfig;
       bindEffectivePolicy(config, { [tier]: stale, locked: [], ignoredLocked: [] });
-      expect(() => authorize({ principal: PRINCIPAL, commandPath: 'repo list', config })).toThrow(
-        /repo takeover/
-      );
+      expect(() =>
+        authorize({ principal: PRINCIPAL, params: {}, commandPath: 'repo list', config })
+      ).toThrow(/repo takeover/);
     }
   );
 
@@ -101,8 +101,8 @@ describe('stale deny globs at the executor', () => {
     } as never;
     const config = {} as unknown as RdcConfig;
     bindEffectivePolicy(config, { org: live, locked: [], ignoredLocked: [] });
-    expect(authorize({ principal: PRINCIPAL, commandPath: 'repo list', config }).allowed).toBe(
-      true
-    );
+    expect(
+      authorize({ principal: PRINCIPAL, params: {}, commandPath: 'repo list', config }).allowed
+    ).toBe(true);
   });
 });

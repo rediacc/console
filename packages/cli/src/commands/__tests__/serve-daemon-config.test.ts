@@ -67,7 +67,7 @@ describe('rdc serve --mode daemon config loader', () => {
 
   it('lets authorize() enforce that document', async () => {
     const config = await loadDaemonConfig();
-    const args = { principal: OWNER, config, machineName: 'm1' };
+    const args = { principal: OWNER, params: {}, config, machineName: 'm1' };
 
     expect(authorize({ ...args, commandPath: 'machine status' }).allowed).toBe(true);
     // An owner with no document is allowed everything; the document narrows it to one command.

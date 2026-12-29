@@ -35,12 +35,12 @@ export interface CreatedNameBinding {
 /**
  * The contract fields `decide` reads. A hidden command has no contract entry (`rdc run`), so its
  * guard flags come from COMMAND_METADATA, the source the contract is generated from. `params` are the options of the run, which
- * decide for a command that changes an original with some of them alone.
+ * decide for a command that changes an original with some of them alone; `undefined` says that the caller cannot see them.
  */
 export function decisionCommandOf(
   commandPath: string,
   entry: ContractCommand | undefined,
-  params?: Record<string, unknown>
+  params: Record<string, unknown> | undefined
 ): DecisionCommand {
   const meta = COMMAND_METADATA[commandPath] as
     | {

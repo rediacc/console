@@ -8,6 +8,7 @@ import { CLI_CONTRACT, type ContractCommand, getCommand } from '@rediacc/shared/
 import { describe, expect, it } from 'vitest';
 import { isGrandGuarded } from '../../services/policy/grand-guard.js';
 import { isReadOnlyCommand } from '../../services/serve/policy.js';
+import { decisionCommandOf } from '../../utils/command-policy-refusal.js';
 import { COMMAND_METADATA } from '../command-metadata.js';
 
 const UNGUARDED: Readonly<Record<string, string>> = {
@@ -78,4 +79,14 @@ describe('the rule for originals', () => {
   ])('of a backup with %o: %s', (params, guarded) => {
     expect(isGrandGuarded(getCommand('backup snapshot'), params)).toBe(guarded);
   });
+
+  it.each(CLI_CONTRACT.commands.filter(({ readsGrandOnly }) => readsGrandOnly))(
+    'counts `$pathKey` as a change where the options of the run are not seen',
+    (command) => {
+      expect(isGrandGuarded(command, undefined)).toBe(true);
+      expect(isGrandGuarded(command, {})).toBe(false);
+      expect(decisionCommandOf(command.pathKey, command, undefined).grandGuard).toBe(true);
+      expect(decisionCommandOf(command.pathKey, undefined, undefined).grandGuard).toBe(true);
+    }
+  );
 });

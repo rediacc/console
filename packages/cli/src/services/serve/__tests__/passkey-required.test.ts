@@ -49,7 +49,11 @@ const config = {
   encryption: { mode: 'plaintext' },
 } as unknown as RdcConfig;
 
-const CHANGES = ['repository_policy_set', 'repository_gpu_grant', 'repository_permission_grant'];
+const CHANGES = [
+  'repository_policy_set',
+  'repository_gpu_grant',
+  'repository_permission_grant',
+] as const;
 
 async function run(pathKey: string, params: object, agent: boolean) {
   const asked: string[] = [];
@@ -68,7 +72,7 @@ async function run(pathKey: string, params: object, agent: boolean) {
     config: structuredClone(config),
     agent,
   });
-  expect(asked.filter((name) => CHANGES.includes(name))).toEqual([]);
+  expect(CHANGES.filter((one) => asked.includes(one))).toEqual([]);
   expect(result.success).toBe(false);
   return result.errorCode;
 }

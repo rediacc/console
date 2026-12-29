@@ -95,7 +95,7 @@ export function registerJobRoutes(app: Hono, deps: ServeDeps, helpers: JobRouteH
     if (session) deps.sessions.sessionForExec(principal, session);
     // A poll on a sealed session reads on the slice the client sealed beside it (the run's command's), never a session key.
     const config = await runConfig(deps, raw, principal, session);
-    deps.authorize({ principal, commandPath, config, machineName: machine });
+    deps.authorize({ principal, commandPath, params: {}, config, machineName: machine });
     return { principal, jobId, machine, config: helpers.requestScopedConfig(config) };
   }
 

@@ -331,8 +331,8 @@ async function enforceLocal(
   commandPath: string,
   entry: ContractCommand | undefined,
   target: TargetRef,
-  recovery: SessionRecovery = 'none',
-  params?: Record<string, unknown>
+  params: Record<string, unknown> | undefined,
+  recovery: SessionRecovery = 'none'
 ): Promise<LocalJudgement | UnjudgedRun | null> {
   if (currentRequestContext() !== undefined) return null;
   const judgement = await localJudgement(recovery, commandPath);
@@ -541,7 +541,7 @@ function clusterOpOf(
   positionals: Record<string, unknown>
 ): Pick<TargetRef, 'clusterOp'> {
   const { pathKey } = entry;
-  return isClusterLifecycleCommand(decisionCommandOf(pathKey, entry))
+  return isClusterLifecycleCommand(decisionCommandOf(pathKey, entry, params))
     ? { clusterOp: { pathKey, params, positionals } }
     : {};
 }
@@ -608,7 +608,7 @@ export async function enforceRootCommand(
     await enforceTap(await localJudgement(recovery, commandPath), entry, run);
     return;
   }
-  const judgement = await enforceLocal(commandPath, entry, target, recovery, run.params);
+  const judgement = await enforceLocal(commandPath, entry, target, entry && run.params, recovery);
   await enforceTap(judgement, entry, run);
 }
 
@@ -626,7 +626,8 @@ export async function enforceResolvedTarget(commandPath: string, target: TargetR
     );
   }
   const policyPath = listed.judgedAs ?? commandPath;
-  await enforceLocal(policyPath, getCommand(policyPath), target);
+  // The action hands over its target and not its options, so the run is judged as one whose options nobody saw.
+  await enforceLocal(policyPath, getCommand(policyPath), target, undefined);
 }
 
 /**
