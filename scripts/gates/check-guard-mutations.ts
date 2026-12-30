@@ -932,10 +932,15 @@ function runSuite(job: Job, id: number): Promise<SuiteRun> {
     });
     if (child.pid !== undefined) liveChildren.add(child.pid);
     let tail = '';
+    const failed: string[] = [];
     let outBytes = 0;
     const keep = (chunk: Buffer): void => {
       outBytes += chunk.length;
-      tail = (tail + chunk.toString('utf8')).slice(-24000);
+      const all = tail + chunk.toString('utf8');
+      // Cut at the start of a line, so that no line is judged in two halves.
+      const cut = all.length > 6000 ? all.lastIndexOf('\n', all.length - 6000) + 1 : 0;
+      failed.push(...all.slice(0, cut).split('\n').filter(namesFailedCase));
+      tail = all.slice(cut);
     };
     child.stdout.on('data', keep);
     child.stderr.on('data', keep);
@@ -958,7 +963,7 @@ function runSuite(job: Job, id: number): Promise<SuiteRun> {
         loads,
         timedOut,
         seconds: (Date.now() - started) / 1000,
-        tail,
+        tail: [...failed.slice(0, 40), tail].join('\n'),
         leftovers,
         outBytes,
       });
@@ -1241,10 +1246,15 @@ async function runHookArm(opts: {
   return report;
 }
 
+/** A line by which a suite names a case that failed. */
+function namesFailedCase(line: string): boolean {
+  return /\*\*\* FAIL|MUST (ALLOW|BLOCK) but/.test(line);
+}
+
 function indentTail(tail: string): string {
   // The cases that failed stand above the end of a long suite, and the end alone names none of them.
   const lines = tail.trim().split('\n');
-  const failed = lines.slice(0, -12).filter((l) => /\*\*\* FAIL|MUST (ALLOW|BLOCK) but/.test(l));
+  const failed = lines.slice(0, -12).filter(namesFailedCase);
   return [...failed.slice(0, 12), ...lines.slice(-12)].map((l) => `        | ${l}`).join('\n');
 }
 

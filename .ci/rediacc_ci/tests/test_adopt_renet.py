@@ -32,9 +32,11 @@ def test_the_engine_of_this_commit_is_taken_and_not_built_again(renet, monkeypat
     assert lc.ensure_renet_built() is True
 
 
-@pytest.mark.parametrize("why", ["another commit", "another key", "no file"])
+@pytest.mark.parametrize("why", ["another commit", "another key", "no file", "no commit"])
 def test_any_other_engine_is_refused_and_nothing_is_written(renet, monkeypatch, why):
     path = built(renet, b"f" * 40 if why == "another commit" else HEAD.encode())
+    if why == "no commit":
+        monkeypatch.setattr(lc, "renet_head", lambda _dir: "")
     if why == "another key":
         monkeypatch.setattr(lc, "renet_key_refusal", lambda _bin, _key: "another key")
     assert lc.adopt_renet("" if why == "no file" else path) is False

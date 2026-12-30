@@ -1595,7 +1595,9 @@ def adopt_renet(built: str, env: dict[str, str] | None = None) -> bool:
     account_key = resolve_renet_account_key(renet_dir, environ)
     refusal = renet_key_refusal(built, account_key) if os.path.isfile(built) else "is not a file"
     head = renet_head(renet_dir)
-    if refusal is None and head:
+    if refusal is None and not head:
+        refusal = "cannot be compared, renet names no commit of its own"
+    if refusal is None:
         with open(built, "rb") as handle:
             if head.encode() not in handle.read():
                 refusal = "was not built from renet %s" % head
