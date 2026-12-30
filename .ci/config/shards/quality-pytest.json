@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-30T09:03:40.435Z",
+  "generatedAt": "2026-12-30T21:50:39.367Z",
   "legs": [
     {
       "index": 1,
@@ -966,6 +966,7 @@
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_scenario_replay_coverage.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_skip_plan_reconcile.py",
         "pytest:.ci/rediacc_ci/tests/gates/test_gate_workflow_env_shell_vars.py",
+        "pytest:.ci/rediacc_ci/tests/test_adopt_renet.py",
         "pytest:.ci/rediacc_ci/tests/test_build_linux_packages.py",
         "pytest:.ci/rediacc_ci/tests/test_catalog_generate.py",
         "pytest:.ci/rediacc_ci/tests/test_catalog_template_policy.py",

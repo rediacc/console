@@ -1573,6 +1573,46 @@ def _stamped_bin(stamp: str) -> str:
     return "\n".join(line[len("bin=") :] for line in lines if line.startswith("bin="))
 
 
+def _renet_stamp_now(renet_dir: str, account_key: str, env: dict[str, str] | None) -> str:
+    """The stamp of a renet that is built from the sources as they are now."""
+    fingerprint = git_tree_fingerprint(renet_dir, ["."], env)
+    source = _subst(fingerprint) if fingerprint is not None else ""
+    if fingerprint is None or not source:
+        computed = renet_source_hash(renet_dir)
+        if computed is None:
+            raise LocalCommonError("cd %s failed" % renet_dir, code=1)
+        source = _subst(computed)
+    return renet_stamp_key(source, renet_head(renet_dir), account_key)
+
+
+def adopt_renet(built: str, env: dict[str, str] | None = None) -> bool:
+    """Take a renet that this same commit was built into elsewhere, so that `ensure_renet_built` finds it current.
+
+    For a CI job that has the artifact of the build job: without this, the first `./rdc.sh` there builds renet once more, silently and for over ten minutes (run 52838470152). The binary has to name renet's own HEAD as its revision and bake the account key; one that does neither is refused and nothing is written.
+    """
+    environ = os.environ if env is None else env
+    renet_dir = os.path.join(local_root_dir(env), "private", "renet")
+    account_key = resolve_renet_account_key(renet_dir, environ)
+    refusal = renet_key_refusal(built, account_key) if os.path.isfile(built) else "is not a file"
+    head = renet_head(renet_dir)
+    if refusal is None and head:
+        with open(built, "rb") as handle:
+            if head.encode() not in handle.read():
+                refusal = "was not built from renet %s" % head
+    if refusal is not None:
+        log.error("the renet at %s is not taken: %s" % (built, refusal))
+        return False
+    renet_bin = os.path.join(renet_dir, "bin", "renet")
+    shutil.copy2(built, renet_bin)
+    # An artifact arrives without the bit that makes it a program.
+    os.chmod(renet_bin, os.stat(renet_bin).st_mode | stat.S_IXUSR)
+    current = _renet_stamp_now(renet_dir, account_key, env)
+    stamp = os.path.join(renet_dir, "bin", RENET_STAMP_NAME)
+    write_stamp_hash(stamp, "%s\nbin=%s" % (current, renet_artifact_fp(renet_bin)))
+    log.info("renet taken from %s" % built)
+    return True
+
+
 def ensure_renet_built(
     env: dict[str, str] | None = None,
     status: list[int] | None = None,
@@ -1618,15 +1658,7 @@ def ensure_renet_built(
 
     account_key = resolve_renet_account_key(renet_dir, environ)
 
-    fingerprint = git_tree_fingerprint(renet_dir, ["."], env)
-    source = _subst(fingerprint) if fingerprint is not None else ""
-    if fingerprint is None or not source:
-        computed = renet_source_hash(renet_dir)
-        if computed is None:
-            raise LocalCommonError("cd %s failed" % renet_dir, code=1)
-        source = _subst(computed)
-
-    current = renet_stamp_key(source, renet_head(renet_dir), account_key)
+    current = _renet_stamp_now(renet_dir, account_key, env)
     saved = _subst(read_stamp_hash(stamp)).split("\n")[0]
     saved_bin = _stamped_bin(stamp)
 
@@ -1764,6 +1796,7 @@ USAGE = """rediacc_ci.core.local_common -- .ci/lib/local-common.sh, every functi
   renet-source-hash <dir>            _renet_source_hash
   renet-artifact-fp <path>           _renet_artifact_fp
   ensure-renet-built                 ensure_renet_built
+  adopt-renet <binary>               adopt_renet (a CI job that has the build job's artifact)
   prepare-cli                        node floor, deps, packages, CLI bundle, renet (rdc.sh)
   prepare-node-deps-packages         node floor, deps, packages (rdc.sh --native)
   lane-decide                        gate_lane_decide
@@ -1790,6 +1823,7 @@ _BOOL_VERBS = {
     "ensure-docker-installed": lambda _rest: ensure_docker_installed(),
     "ensure-docker-group": lambda _rest: ensure_docker_group(),
     "ensure-renet-built": lambda _rest: ensure_renet_built(),
+    "adopt-renet": lambda rest: adopt_renet(rest[0] if rest else ""),
     "prepare-cli": lambda rest: prepare_cli(argv=rest),
     "prepare-node-deps-packages": lambda _rest: prepare_node_deps_packages(),
 }

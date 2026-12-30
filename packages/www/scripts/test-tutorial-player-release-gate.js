@@ -428,9 +428,15 @@ function scenarioFullscreenAndLayering() {
     fsState
   );
 
-  clickSelector('.tvp-root .media-fullscreen-button');
-  wait(500);
-  const exitState = evalInPage(`(() => ({ fullscreen: Boolean(document.fullscreenElement) }))()`);
+  // The bar has hidden itself meanwhile, and a busy host takes longer than half a second to leave.
+  revealControls();
+  const exit = clickSelector('.tvp-root .media-fullscreen-button');
+  assertCondition(exit.ok, 'failed to click the button that leaves fullscreen', exit);
+  let exitState = { fullscreen: true };
+  for (let i = 0; i < 12 && exitState.fullscreen; i += 1) {
+    wait(500);
+    exitState = evalInPage(`(() => ({ fullscreen: Boolean(document.fullscreenElement) }))()`);
+  }
   assertCondition(!exitState.fullscreen, 'fullscreen did not exit', exitState);
 
   // The docs-vs-heading-share layering comparison from the deleted TerminalPlayer era is retired, not adapted: `.heading-share` does not exist anywhere in the current site (verified: grep -rn "heading-share" packages/www/src -> no hits), and the layout it belonged to is gone. See agent/PLAN-fix-tutorial-player-debug-hook-attachment.md, scenario 5, for why no replacement invariant was invented here.

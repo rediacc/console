@@ -935,7 +935,7 @@ function runSuite(job: Job, id: number): Promise<SuiteRun> {
     let outBytes = 0;
     const keep = (chunk: Buffer): void => {
       outBytes += chunk.length;
-      tail = (tail + chunk.toString('utf8')).slice(-6000);
+      tail = (tail + chunk.toString('utf8')).slice(-24000);
     };
     child.stdout.on('data', keep);
     child.stderr.on('data', keep);
@@ -1242,12 +1242,10 @@ async function runHookArm(opts: {
 }
 
 function indentTail(tail: string): string {
-  return tail
-    .trim()
-    .split('\n')
-    .slice(-12)
-    .map((l) => `        | ${l}`)
-    .join('\n');
+  // The cases that failed stand above the end of a long suite, and the end alone names none of them.
+  const lines = tail.trim().split('\n');
+  const failed = lines.slice(0, -12).filter((l) => /\*\*\* FAIL|MUST (ALLOW|BLOCK) but/.test(l));
+  return [...failed.slice(0, 12), ...lines.slice(-12)].map((l) => `        | ${l}`).join('\n');
 }
 
 /** Print the report and return its exit code. Zero guards, or zero suite runs of the FULL set outside plan-only, is a refusal, never a pass; a scoped run that chose no guard ran no suite and says so in its scope line and summary. */

@@ -259,6 +259,16 @@ run_cmd() {
     _settle_prompt
 }
 
+# The command as it runs on a terminal. A recording has one already; the run in CI has none, and what rdc grants only to a person at a terminal
+# (a secret replaced without knowing the old one) is refused there.
+on_a_terminal() {
+    if [[ -t 0 ]]; then
+        printf '%s' "$1"
+    else
+        printf 'SHELL=/bin/bash script -qefc %q /dev/null' "$1"
+    fi
+}
+
 # Type + run a command that MUST fail (sandbox/isolation demos). The
 # denial output is the demo; a command that unexpectedly SUCCEEDS aborts
 # the recording — the inverse assertion of run_cmd.

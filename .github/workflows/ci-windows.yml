@@ -68,11 +68,15 @@ jobs:
           echo "$OUT" | tr -d '\134' | grep -qF 'Direct machine access to "guard-probe" is not allowed' || { echo "no agent machine-access refusal"; exit 1; }
 
       # The override is set below the agent boundary (the outer process carries REDIACC_AGENT, the inner one adds the override), so it is not proven and stays refused.
+      # The step starts with REDIACC_AGENT, as the shell of an agent does: a variable that one Git Bash hands to another does not stand in the block Windows keeps for the process, which is what the check reads.
       - name: "Guard: an override injected below the agent boundary is refused"
+        env:
+          REDIACC_AGENT: '1'
         run: |
           set -u
+          renet process-ancestry --pid "$(cat "/proc/$$/winpid")" --keys REDIACC_AGENT | jq -c '.ancestors[:3]'
           RDC="node packages/cli/dist/cli-bundle.cjs"
-          OUT=$(REDIACC_AGENT=1 bash -c "REDIACC_ALLOW_GRAND_REPO='*' $RDC --config winguard term connect guard-probe -c 'echo reached'" 2>&1) && { echo "injected override was honored"; exit 1; }
+          OUT=$(bash -c "REDIACC_ALLOW_GRAND_REPO='*' $RDC --config winguard term connect guard-probe -c 'echo reached'" 2>&1) && { echo "injected override was honored"; exit 1; }
           echo "$OUT"
           # Both override refusals (verified-ancestry and unverifiable-origin) name the machine and say the override is not accepted.
           echo "$OUT" | tr -d '\134' | grep -qF 'Direct machine access to "guard-probe"' || { echo "no machine-access refusal"; exit 1; }

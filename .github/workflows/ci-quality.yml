@@ -2112,6 +2112,11 @@ jobs:
         if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
         run: npm run check:ci-guard-mutations
 
+      # The suites of the guards judge commands such as `git checkout main` in this checkout, which has one commit and no branch `main`. Commits and trees only, as in quality-branch.
+      - name: The branch main and its history, for the suites of the hook guards
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
+        run: git fetch --no-tags --no-recurse-submodules --filter=blob:none --unshallow origin +refs/heads/main:refs/remotes/origin/main +refs/heads/main:refs/heads/main
+
       # The same file's hook arm: every hook guard that declares DEFECT or
       # MUTANTS, planted into a scratch copy, must turn its own suite red.
       - name: Guard mutations (hook guards)

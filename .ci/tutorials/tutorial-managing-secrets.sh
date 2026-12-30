@@ -66,7 +66,8 @@ run_cmd "rdc repo secret get my-app --key STRIPE_KEY"
 pause 2
 
 section "Rotate when you forget the old value"
-run_cmd "rdc repo secret set my-app --key STRIPE_KEY --value sk_test_new --mode file --rotate-secret"
+rotate="rdc repo secret set my-app --key STRIPE_KEY --value sk_test_new --mode file --rotate-secret"
+run_cmd "$rotate" "$(on_a_terminal "$rotate")"
 
 pause 2
 

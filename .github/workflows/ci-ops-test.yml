@@ -737,9 +737,16 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.ops.build_server onprem
 
+      # Without this the first ./rdc.sh of the lane builds renet once more, for longer than the lane gives one command.
+      - name: Take the renet of the build job for rdc.sh
+        shell: bash
+        env:
+          ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.core.local_common adopt-renet private/renet/bin/renet-linux-amd64
+
       - name: "Test: on-premise lane"
         shell: bash
         env:
-          # rdc.sh builds the renet it goes with, and a renet is built with this public key.
+          # rdc.sh compares the key of the renet it goes with.
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
         run: npm run test:onprem
