@@ -75,7 +75,7 @@ jobs:
           OUT=$(REDIACC_AGENT=1 bash -c "REDIACC_ALLOW_GRAND_REPO='*' $RDC --config winguard term connect guard-probe -c 'echo reached'" 2>&1) && { echo "injected override was honored"; exit 1; }
           echo "$OUT"
           # Both override refusals (verified-ancestry and unverifiable-origin) name the machine and say the override is not accepted.
-          echo "$OUT" | grep -qF 'Direct machine access to "guard-probe"' || { echo "no machine-access refusal"; exit 1; }
+          echo "$OUT" | tr -d '\134' | grep -qF 'Direct machine access to "guard-probe"' || { echo "no machine-access refusal"; exit 1; }
           echo "$OUT" | grep -qE "not accepted|origin could not be verified" || { echo "refusal did not reject the injected override"; exit 1; }
 
       - name: "Smoke: config init, machine add and scan-keys against a closed port"
