@@ -601,6 +601,14 @@
     {
       "test": ".claude.rediacc_hooks.tests.test_wl_queue_settings::test_rq_settings_is_a_finding_for_a_malformed_block_and_silent_for_a_good_one",
       "reason": "baseline 2026-11-17: 15.1 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
+    },
+    {
+      "test": ".ci.rediacc_ci.tests.gates.test_gate_python_control_plants::test_the_root_override_under_a_tmpdir_moved_onto_the_repository_is_ignored",
+      "reason": "measured 2026-12-30: 10.1 s CPU on GitHub, confirmed by a second timing on a quiet runner; the test starts the real check over the whole tree; drop the entry once it runs under 10 s"
+    },
+    {
+      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_refused-animation-specs]",
+      "reason": "measured 2026-12-30: 11.7 s CPU on GitHub, confirmed by a second timing on a quiet runner; the case commits through the real hook, which runs the real checker of the animations; drop the entry once it runs under 10 s"
     }
   ]
 }
