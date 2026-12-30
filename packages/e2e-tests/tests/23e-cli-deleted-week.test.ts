@@ -1,10 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { CliMigrateSuite, DS, failureText, imagePath, M1 } from '../src/utils/cliMigrateHarness';
 
-// Suite 23e: a deleted original is kept for at least seven days, against a real machine and through the built rdc. rdc sends
-// repository_delete_keep (the delete), repository_deleted_list (what is kept), repository_undelete (the way back) and
-// repository_delete_end (the end at once). repository_delete_check is asked on the machine itself, since no command of rdc sends
-// it on this way.
+// Suite 23e: a deleted original is kept for at least seven days, against a real machine and through the built rdc. rdc sends repository_delete_keep (the delete), repository_deleted_list (what is kept), repository_undelete (the way back) and repository_delete_end (the end at once). repository_delete_check is asked on the machine itself, since no command of rdc sends it on this way.
 const APP = 'e2ecli-week';
 const DAY = 24 * 3600 * 1000;
 

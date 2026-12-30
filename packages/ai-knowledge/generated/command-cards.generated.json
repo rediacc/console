@@ -3883,11 +3883,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "c58d729ba83636fa378c322428c50d90b4ad58370b3accb7bc959e100fa29944"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "8f01ab09b8fc9e01b0892d150c3f02e95fb34a56b7ff94680e5dce0ddf7f38ca"
       },
-      "sourcesHash": "c07af82787324a4fc503b6e7ad943e074fa2e715e42475b008633eb5fecbba73"
+      "sourcesHash": "287b8d5b362c5582ad80ce997ef8eeff271fe261b4c1146065306cfac71d0812"
     },
     "repo opens": {
       "purpose": "Lists the file opens recorded for a repository.",
