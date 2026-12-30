@@ -170,21 +170,30 @@ def test_the_job_still_ends_red():
 
 @pytest.mark.parametrize("stager", ["success", "failure", "skipped", "cancelled"])
 @pytest.mark.parametrize("hit", ["true", "false"])
-def test_leg_1_gets_the_k3s_one_way_or_the_other(stager, hit):
+def test_the_leg_of_cmd_renet_gets_the_k3s_one_way_or_the_other(stager, hit):
     steps = _steps()
     restore = next(step for step in steps if step.get("id") == "embed-cache")
     assert "fail-on-cache-miss" not in restore["with"], (
         "a miss would keep the Go tests from running"
     )
-    facts: dict[str, object] = {"matrix.shard": 1, "needs.renet-embed-assets.result": stager}
+    facts: dict[str, object] = {"matrix.shard": 3, "needs.renet-embed-assets.result": stager}
     ran = holds(restore["if"], facts)
     facts["steps.embed-cache.outputs.cache-hit"] = hit if ran else ""
     ways = [name for name in (TAKE, FETCH) if holds(_step(name).get("if"), facts)]
     assert ways == [TAKE if ran and hit == "true" else FETCH]
 
 
-def test_leg_2_gets_none():
-    facts = {"matrix.shard": 2, "steps.embed-cache.outputs.cache-hit": ""}
+def test_the_leg_that_gets_the_k3s_is_the_one_of_cmd_renet():
+    manifest = paths.from_root(".ci", "config", "shards", "test-renet-go.json")
+    legs = json.loads(manifest.read_text(encoding="utf-8"))["legs"]
+    assert [leg["index"] for leg in legs if "github.com/rediacc/renet/cmd/renet" in leg["ids"]] == [
+        3
+    ]
+
+
+@pytest.mark.parametrize("leg", [1, 2])
+def test_the_other_legs_get_none(leg):
+    facts = {"matrix.shard": leg, "steps.embed-cache.outputs.cache-hit": ""}
     assert not holds(_step(TAKE)["if"], facts)
     assert not holds(_step(FETCH)["if"], facts)
 

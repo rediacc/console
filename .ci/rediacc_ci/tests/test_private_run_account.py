@@ -662,7 +662,9 @@ def suite_leg_problems(job: dict, suite: str) -> list[str]:
     """What is wrong with a job that runs its gates on the leg `gates` and the parts of `suite` on numbered legs: a part no leg runs, or a step no leg runs, would pass without a word."""
     problems = []
     parts = job["strategy"]["matrix"]["part"]
-    numbered = [p for p in parts if p != "gates"]
+    numbered = [p for p in parts if isinstance(p, int)]
+    named = [p for p in parts if not isinstance(p, int)]
+    own = ["matrix.part == '%s'" % p for p in named]
     if "gates" not in parts:
         problems.append("no leg runs the gates")
     if numbered != list(range(1, len(numbered) + 1)) or not numbered:
@@ -676,16 +678,22 @@ def suite_leg_problems(job: dict, suite: str) -> list[str]:
         name, cond = step.get("name", ""), str(step.get("if", ""))
         if name == suite:
             seen = True
-            if "matrix.part != 'gates'" not in cond:
-                problems.append("%s does not run on the numbered legs: %s" % (name, cond))
+            if any("matrix.part != '%s'" % p not in cond for p in named):
+                problems.append("%s does not run on the numbered legs alone: %s" % (name, cond))
             if not step["run"].endswith("--shard=${{ matrix.part }}/%d" % len(numbered)):
                 problems.append(
                     "%s does not run part k of %d: %s" % (name, len(numbered), step["run"])
                 )
-        elif "steps.setup.outcome" in cond and "matrix.part == 'gates'" not in cond:
+        elif "steps.setup.outcome" in cond and not any(leg in cond for leg in own):
             problems.append("%s runs on every leg: %s" % (name, cond))
     if not seen:
         problems.append("no step named %s" % suite)
+    conditions = [str(step.get("if", "")) for step in job["steps"]]
+    problems += [
+        "no step runs on the leg %s" % name
+        for name, leg in zip(named, own, strict=True)
+        if not any(leg in cond for cond in conditions)
+    ]
     return problems
 
 
@@ -712,6 +720,7 @@ def test_a_lost_leg_a_wrong_divisor_and_a_doubled_gate_are_each_caught(name):
 
     assert planted(lambda job, _s: job["strategy"]["matrix"]["part"].remove("gates"))
     assert planted(lambda job, _s: job["strategy"]["matrix"]["part"].pop())
+    assert planted(lambda job, _s: job["strategy"]["matrix"]["part"].append("idle"))
     assert planted(lambda _j, step: step.update(run=step["run"][:-1] + "9"))
     assert planted(lambda _j, step: step.update({"if": "${{ matrix.part == 'gates' }}"}))
     assert planted(
