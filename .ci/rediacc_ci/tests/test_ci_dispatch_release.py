@@ -900,6 +900,8 @@ def test_a_failed_lookups_multiline_stderr_cannot_pose_as_a_decision(
         (["docs: one [no-review]"], "", "release"),
         (None, "", "release"),
         ([], "", "release"),
+        (["ci: one [no release]"] * 19, "", "skip"),
+        (["ci: one [no release]"] * 20, "", "release"),
         (["ci: one [no release]"], "571 bug", "release"),
     ],
 )

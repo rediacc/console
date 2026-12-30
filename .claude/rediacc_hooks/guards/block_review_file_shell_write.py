@@ -1129,8 +1129,12 @@ def _dirty_edit_adds_review_write(run, cwd, text, depth):
     return bool(now - was)
 
 
+# The name a line binds, in TypeScript or shell: `const x =`, `let x: T =`, `x=`.
+ASSIGNED_NAME = re.compile(r"\b([A-Za-z_$][\w$]*)\s*(?::[^=;]*)?=(?![=>])")
+
+
 def _dirty_text_edit_may_write(run, cwd, text):
-    """For a script this hook does not parse (TypeScript, shell): False only when it is a tracked file whose uncommitted edit adds no line that writes or names a review, True otherwise.
+    """For a script this hook does not parse (TypeScript, shell): False only when it is a tracked file whose uncommitted edit adds no line that writes, names a review or uses a name that holds one, True otherwise.
 
     The same rule as for Python (`_dirty_edit_adds_review_write`), read line by line. On 2026-12-30 an edit of two functions in `scripts/ci-runner/path-trace.ts` sent every `npx tsx` run of it to the refusal until it was committed, while the committed copy ran.
     """
@@ -1146,11 +1150,28 @@ def _dirty_text_edit_may_write(run, cwd, text):
     head = _head_text(target)
     if head is None:
         return True
-    known = set(head.splitlines())
+    left = collections.Counter(head.splitlines())
+    added = []
+    for line in text.splitlines():
+        if left[line] > 0:
+            left[line] -= 1
+        else:
+            added.append(line)
+    # A name that holds a review path, or is made from one that does, stands for it wherever the edit hands it on (`put(skip + '/y.md')`, review 8d1ee48e.1).
+    names = {"review"}
+    while True:
+        more = {
+            m.group(1).lower()
+            for line in text.splitlines()
+            for m in [ASSIGNED_NAME.search(line)]
+            if m and any(n in line[m.end() :].lower() for n in names)
+        }
+        if more <= names:
+            break
+        names |= more
     return any(
-        "review" in line.lower() or WRITE_CODE.search(line) is not None
-        for line in text.splitlines()
-        if line not in known
+        WRITE_CODE.search(line) is not None or any(n in line.lower() for n in names)
+        for line in added
     )
 
 

@@ -76,6 +76,8 @@ from rediacc_ci.core import gh_retry
 SKIP_LABEL = "bump-none"
 # The word in the subject of a commit that goes to `main` directly, with no pull request to carry the label: its checks run and it earns no release (operator ruling ASKED:2026-12-30T08:35Z). `[skip ci]` is no substitute, since it skips the checks too.
 NO_RELEASE_TAG = "[no release]"
+# GitHub cuts the list of commits in the event of a long push. A list this long may be cut, so it withholds no release.
+CUT_COMMITS = 20
 
 # `STABLE_LABEL='release'` (twin :87). Operator ruling 2026-09-30: a merged PR carrying it (and not bump-none) publishes to edge AND stable, skipping the 7-day soak -- the same cd-release-edge run a manual dispatch with `publish_stable: true` starts. Matched exactly like SKIP_LABEL, so `release-notes` and `prerelease` do not count.
 STABLE_LABEL = "release"
@@ -185,7 +187,9 @@ def pushed_subjects() -> list[str]:
 def is_push_without_release() -> bool:
     """Whether every commit of this push says NO_RELEASE_TAG in its subject. One commit without it, or an event that cannot be read, releases as before."""
     subjects = pushed_subjects()
-    return bool(subjects) and all(NO_RELEASE_TAG in subject.lower() for subject in subjects)
+    return 0 < len(subjects) < CUT_COMMITS and all(
+        NO_RELEASE_TAG in subject.lower() for subject in subjects
+    )
 
 
 def decide(repository: str, sha: str) -> tuple[bool, str]:

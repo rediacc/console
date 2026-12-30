@@ -51,8 +51,8 @@ _GEN_SRC = (pathlib.Path(__file__).resolve().parents[3] / _GEN_REL).read_text(en
 (_GEN / _GEN_REL).write_text(_GEN_SRC, encoding="utf-8")
 (_GEN / "adds_review.py").write_text(_GEN_SRC, encoding="utf-8")
 # The same for a script the hook does not parse: a tracked TypeScript tool that names the review store and writes files (path-trace.ts, 2026-12-30).
-_TS_SRC = "import fs from 'node:fs';\nconst skip = 'agent/reviews/x';\nfs.writeFileSync('out.json', skip);\n"
-for _name in ("tool.ts", "adds_write.ts"):
+_TS_SRC = "import fs from 'node:fs';\nconst skip = 'agent/reviews/x';\nconst at = skip + '/z';\nconst put = (f: string) => fs.writeFileSync(f, 'x');\nput('out.json');\n"
+for _name in ("tool.ts", "adds_write.ts", "adds_helper.ts", "adds_again.ts"):
     (_GEN / _name).write_text(_TS_SRC, encoding="utf-8")
 subprocess.run(["git", "init", "-q", str(_GEN)], check=True)
 subprocess.run(["git", "-C", str(_GEN), "add", "."], check=True)
@@ -66,6 +66,10 @@ _SHA_RECORD = "agent/reviews/1127-1/" + "b" * 40 + ".md"
     _GEN_SRC + "\nopen(%r, 'w').write('clean')\n" % _SHA_RECORD, encoding="utf-8"
 )
 (_GEN / "tool.ts").write_text(_TS_SRC + "console.log('one more line');\n", encoding="utf-8")
+(_GEN / "adds_helper.ts").write_text(_TS_SRC + "put(at);\n", encoding="utf-8")
+(_GEN / "adds_again.ts").write_text(
+    _TS_SRC + "const put = (f: string) => fs.writeFileSync(f, 'x');\n", encoding="utf-8"
+)
 (_GEN / "adds_write.ts").write_text(
     _TS_SRC + "fs.writeFileSync(skip + '/y.md', 'clean');\n", encoding="utf-8"
 )
@@ -1200,6 +1204,16 @@ OWN_CASES = [
         "a dirty tracked TypeScript tool whose edit writes nothing",
         "npx tsx %s/tool.ts" % _GEN,
         False,
+    ),
+    (
+        "control: an edit that hands a review path to a helper of the tool, through a second name",
+        "npx tsx %s/adds_helper.ts" % _GEN,
+        True,
+    ),
+    (
+        "control: an edit that adds a second copy of a line that writes",
+        "npx tsx %s/adds_again.ts" % _GEN,
+        True,
     ),
     (
         "control: a dirty tracked TypeScript tool whose edit adds a write",

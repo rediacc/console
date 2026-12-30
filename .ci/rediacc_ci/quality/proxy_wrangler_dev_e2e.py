@@ -125,6 +125,7 @@ CI_RUNNER = "ubuntu-latest"
 # The renet the image ships is this artifact of the same run (ci-build-renet.yml's build-renet or extract-renet), never one the lane builds.
 CI_RENET_ARTIFACT = "renet-binaries-${{ github.sha }}"
 # The lane cap check:ci-lane-budget check 7 holds every CI job to; the job's timeout-minutes must not exceed it.
+# 20 until the merge of branch 1121-1, then 15 again, with CHECK7_TIMEOUT_MAX_MIN there (30b9f2c893); a job at 20 is red in that check from 2027-01-31.
 CI_TIMEOUT_MAX_MIN = 20
 DOCKER_DESKTOP_OS = "Docker Desktop"
 # The ready wait plus one request timeout must end inside the job's timeout-minutes with SETUP_MARGIN_S to spare, so a slow start is reported by this gate rather than by a job kill (ci_lane_findings holds the job to it). The smoke's measured image build on the same runner is 29 s (Proxy image smoke, job 137284910716), so 420 s is roomy.

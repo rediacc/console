@@ -44,18 +44,24 @@ def test_the_newest_published_name_is_read(tmp_path: pathlib.Path) -> None:
     assert outage.published_host(tmp_path) == "three-four.trycloudflare.com"
 
 
-@pytest.mark.parametrize(("status", "want"), [(3, 0), (0, 1)])
+@pytest.mark.parametrize(
+    ("status", "registered", "want"),
+    # CONTROLS: a name that exists, and a tunnel that Cloudflare never took.
+    [(3, True, 0), (0, True, 1), (3, False, 1)],
+)
 def test_a_failed_test_passes_only_in_an_outage(
     tmp_path: pathlib.Path,
     monkeypatch: pytest.MonkeyPatch,
     capfd: pytest.CaptureFixture[str],
     status: int,
+    registered: bool,
     want: int,
 ) -> None:
     folder = tmp_path / "breakpoint"
     folder.mkdir()
     (folder / "cf.log").write_text(
-        "https://a-b.trycloudflare.com\n%s\n" % outage.REGISTERED, encoding="utf-8"
+        "https://a-b.trycloudflare.com\n%s\n" % (outage.REGISTERED if registered else ""),
+        encoding="utf-8",
     )
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
     monkeypatch.setattr(outage, "INTERVAL_S", 0.01)
