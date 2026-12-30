@@ -1649,7 +1649,10 @@ function selftest(): number {
   const namedTree = fs.mkdtempSync(path.join(os.tmpdir(), 'gen-docs-named-'));
   try {
     execFileSync('git', ['init', '-q', namedTree]);
-    fs.writeFileSync(path.join(namedTree, '.selftest-untracked-x.md'), '<!-- >>> gen-docs: x -->\n');
+    fs.writeFileSync(
+      path.join(namedTree, '.selftest-untracked-x.md'),
+      '<!-- >>> gen-docs: x -->\n'
+    );
     const untrackedOne = build(namedTree);
     execFileSync('git', ['-C', namedTree, 'add', '.selftest-untracked-x.md']);
     const trackedOne = build(namedTree);
