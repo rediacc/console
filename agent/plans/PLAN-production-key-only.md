@@ -292,6 +292,7 @@ There are two account keypairs today. Production is one keypair, the same for al
   Owns: the packages/cli and packages/e2e-tests files in the header Owns. Accept: `npx tsc --noEmit --project packages/cli/tsconfig.json` rc 0 and `cd packages/cli && npx vitest run src/services` rc 0.
 
 - [ ] N5 [writer] CI legs. Changes:
+  State 2026-12-30: the switches are gone, `git grep -E "nolicense|RENET_KEYLESS" -- .github` prints nothing. The green run of the machine tests is still missing: they wait for the engine of 5.0.0, laid in today.
   - Every `infra.build_renet --nolicense` step and every `RENET_KEYLESS: "1"` line goes (ci-vm-bake.yml, ci-ops-test.yml, ct-e2e-probe.yml, ct-backup-perf.yml, ct-tests.yml). Each leg bakes its own plane key and installs licences from that plane (D6). The comment blocks at .github/workflows/ct-tests.yml:11-13, :1897-1911 and :2877-2878 are rewritten.
 
   Owns: the five workflow files. Accept: `npm run check:ci-workflows` rc 0, `git grep -n -E "nolicense|RENET_KEYLESS" -- .github` prints nothing, and a ct-tests run on the branch is green.
@@ -321,6 +322,7 @@ There are two account keypairs today. Production is one keypair, the same for al
   (live record 2026-11-07, review 49a73d02.3) Step 2 as written, `./rdc.sh machine status hostinger --config eu-bench --licenses -o json`, returned rc=1 in the tick's own record, and the tick closed on the substitute full listing `machine status hostinger -o json`. Re-run as written on 2026-11-07 against the installed renet (`REDIACC_NO_PROVISION=1 ./rdc.sh --config eu-bench machine status hostinger --licenses -o json`), it exits rc=0 with 13 license_statuses, all status valid, every lastRenewal keyId equal to the fingerprint that step 1 of the tick above shows renet_key_gate naming, so the licences are present under that fingerprint (output /tmp/m/rf/l3.out), so step 2 now holds as written.
 
 - [ ] L4 [live] Local machines and VMs.
+  State 2026-12-30: waits for the same engine; `vm:check` runs after it.
   1. Run `./run.sh setup` on each dev box. The cache must now hold the production public key, which `renet_key_gate.key_fingerprint` checks.
   2. Run `./run.sh account reset` (DB only) or `rdc --dev subscription refresh -m <vm>` for each ops VM.
   3. Run `npm run vm:check -- --changed` green on the merged tree.

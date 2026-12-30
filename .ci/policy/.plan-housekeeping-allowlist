@@ -30,3 +30,5 @@
 2027-01-05  agent/plans/PLAN-vmcheck-incremental.md
 # BLOCKER: the operator deferred the whole plan on 2026-11-21 ("handle it after 2027-05"), so none of its four open boxes may start before 2027-05-01 and no commit can honestly touch the file until then; the date below is the day the work may begin.
 2027-05-01  agent/plans/PLAN-release-path-protection-2027.md
+# BLOCKER: the plan is finished, and its box G7 cites a commit of branch 1121-1 that the merge rewrites, so `--plan-compact` refuses it until that merge (seen 2026-12-30). Compact it right after the merge and delete this entry.
+2027-01-31  agent/plans/PLAN-ciquick-green-then-batch.md

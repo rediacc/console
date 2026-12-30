@@ -92,7 +92,7 @@ Scans: every tracked file in the policy directory, against `POLICY_FILES` in bot
 | `.host-toolchain-exceptions` | name per line | 0 | 1 | both |
 | `.language-policy-allowlist` | name per line | 41 | 42 | both |
 | `.pins-upgrade-blocklist` | name per line | 25 | 26 | both |
-| `.plan-housekeeping-allowlist` | name per line | 7 | 8 | both |
+| `.plan-housekeeping-allowlist` | name per line | 8 | 9 | both |
 | `.profiler-coverage-allowlist` | name per line | 59 | 5 | both |
 | `.runner-advice-allowlist` | name per line | 0 | 1 | both |
 | `.unverified-download-allowlist` | name per line | 4 | 4 | both |

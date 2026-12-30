@@ -1,6 +1,6 @@
 # PLAN: vm:check reruns only what failed and diffs against the last VERIFIED tree
 Status: approved -- operator /ask ASKED:2026-11-08T19:20Z "Green first, then batch (Recommended)": the vm:check half is one plan after the ci:quick half
-Depends-On: PLAN-ciquick-green-then-batch.md
+Depends-On: no-dep -- PLAN-ciquick-green-then-batch.md is finished
 Owner: d778be9d
 Updated: 2026-11-08
 Priority: P2 -- on 1104-1, 29 vm:check runs took 22.65 h and 18.4 h of it ended FAILED or NOT_VERIFIED, each retry a full rerun
