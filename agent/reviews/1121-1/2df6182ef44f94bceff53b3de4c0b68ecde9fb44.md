@@ -22,7 +22,7 @@ Body-Sig: 24e1fd36c1eba6a0
 Anchor: in-diff
 Claim: If transferPlan returns an error, t.Skipf ends the whole test, so on a machine without sudo the transfer branch and the AcceptEnv check of clientEnvPrefixes never run and the test passes without checking the change.
 Class: missing-control-test
-Resolution: open
+Resolution: fixed a68ccba28b281d0367633f23315b14ffbc143190 | d778be9d 2026-12-30T20:12:41Z
 
 ### 2df6182e.2 [medium] pkg/daemon/exec_root.go:21
 Anchor: in-diff
