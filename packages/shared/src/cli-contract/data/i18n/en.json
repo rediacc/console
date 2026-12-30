@@ -1639,7 +1639,7 @@
   "commands.machine.infra.set.description": "Set infrastructure configuration for a machine (machine-specific: IPs, domain, ports; shared: cert email, CF DNS token)",
   "commands.machine.infra.set.descriptionShort": "Set infrastructure configuration for a machine",
   "commands.machine.infra.set.lastAddress": "{{name}} would have no public address any more, so nothing was changed. The other address has to be set first or with the same command.",
-  "commands.machine.infra.set.noIPv4": "rdc writes DNS records only for a machine with a public IPv4 address, so {{name}} and its apps get none from now on.",
+  "commands.machine.infra.set.noIPv4": "DNS records are written only for a machine with a public IPv4 address, so {{name}} and its apps get none from now on.",
   "commands.machine.infra.set.noOptions": "No options specified. Use --public-ipv4, --base-domain, etc.",
   "commands.machine.infra.set.noToken": "this config has no Cloudflare API token",
   "commands.machine.infra.set.optionBaseDomain": "Base domain for applications (per-machine)",

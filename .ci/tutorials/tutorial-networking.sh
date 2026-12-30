@@ -41,7 +41,7 @@ exec >&3 2>&4
 clear_screen
 
 section "Step 2: Configure infrastructure on rdc"
-run_cmd "rdc machine infra set $M --public-ipv4 $TUTORIAL_MACHINE_IP --base-domain $BASE_DOMAIN --cert-email $CERT_EMAIL --cf-dns-token $CF_TOKEN"
+run_cmd "rdc machine infra set $M --public-ipv4 $TUTORIAL_MACHINE_IP --base-domain $BASE_DOMAIN --cert-email $CERT_EMAIL --cf-dns-token $CF_TOKEN --yes"
 
 pause 2
 
@@ -52,7 +52,7 @@ pause 2
 section "Step 3: Push it to the server"
 # The recording uses a dummy Cloudflare token (no real DNS), so the push is
 # typed but not executed — operators with real credentials run it verbatim.
-type_only_cmd "rdc machine infra push $M"
+type_only_cmd "rdc machine infra push $M --yes"
 
 pause 2
 

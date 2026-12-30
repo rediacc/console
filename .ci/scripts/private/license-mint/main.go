@@ -298,7 +298,7 @@ func resolveStorageFingerprint(value string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("-storage-fingerprint auto: %w", err)
 	}
-	return license.StorageFingerprint(info), nil
+	return license.StorageFingerprint(path, info)
 }
 
 // buildDelegation returns the delegated signing key plus the cert that

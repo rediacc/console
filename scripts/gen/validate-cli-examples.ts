@@ -24,6 +24,8 @@ import '../__tests__/positional-cli-detector.control.ts';
 import '../__tests__/corrected-box.control.ts';
 // Same for the English noun: `an rdc command` in a comment is prose, not a subcommand called command
 import '../__tests__/command-noun.control.ts';
+// An option that a text names before rdc has it is excused by an entry with a last day, and only that one
+import '../__tests__/pending-cli-options.control.ts';
 // Same for the scan scope: tracked files only, and signed plan boxes are records
 import '../__tests__/tracked-scope.control.ts';
 // Curated contract examples (also parsed and gated by the contract generator;
@@ -45,6 +47,7 @@ import {
   maskPlanBoxes,
 } from '../lib/corrected-box.ts';
 // Shared positional-syntax detector (zero-positional commands)
+import { PENDING_OPTIONS, settlePending } from '../lib/pending-cli-options.ts';
 import { scanText as scanPositional } from '../lib/positional-cli-detector.ts';
 import { requireSubmodule, submodulePath } from '../lib/submodule-presence.ts';
 import { trackedGlob } from '../lib/tracked-glob.ts';
@@ -807,12 +810,15 @@ async function main(): Promise<void> {
 
   // Deduplicate: scanFileForPositional may overlap with narrow extractors
   dedupeViolations(violations);
+  // An entry whose file is not here (a checkout without that submodule) is not judged.
+  const pending = PENDING_OPTIONS.filter((p) => fs.existsSync(path.join(ROOT, p.file)));
+  const settled = settlePending(violations, pending, new Date().toISOString().slice(0, 10));
 
   // Print results
   console.log(colors.bold('CLI Examples Validation'));
   console.log('='.repeat(60));
 
-  if (violations.length === 0) {
+  if (settled.length === 0) {
     console.log(colors.green('All CLI command examples are valid.'));
     console.log('='.repeat(60));
     process.exit(0);
@@ -820,7 +826,7 @@ async function main(): Promise<void> {
 
   // Group by file
   const byFile = new Map<string, Violation[]>();
-  for (const v of violations) {
+  for (const v of settled) {
     if (!byFile.has(v.file)) byFile.set(v.file, []);
     byFile.get(v.file)!.push(v);
   }
@@ -835,7 +841,7 @@ async function main(): Promise<void> {
   }
 
   console.log('\n' + '='.repeat(60));
-  console.log(colors.red(`Validation failed (${violations.length} errors)`));
+  console.log(colors.red(`Validation failed (${settled.length} errors)`));
   console.log('='.repeat(60));
   process.exit(1);
 }

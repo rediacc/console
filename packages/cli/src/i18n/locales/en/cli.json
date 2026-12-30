@@ -911,7 +911,7 @@
           "descriptionShort": "Set infrastructure configuration for a machine",
           "noOptions": "No options specified. Use --public-ipv4, --base-domain, etc.",
           "lastAddress": "{{name}} would have no public address any more, so nothing was changed. The other address has to be set first or with the same command.",
-          "noIPv4": "rdc writes DNS records only for a machine with a public IPv4 address, so {{name}} and its apps get none from now on.",
+          "noIPv4": "DNS records are written only for a machine with a public IPv4 address, so {{name}} and its apps get none from now on.",
           "noToken": "this config has no Cloudflare API token",
           "othersLeft": "DNS records of apps and clusters that this config does not have on {{name}} are left as they are.",
           "pushNext": "The change counts on {{name}} after: rdc machine infra push {{name}}",

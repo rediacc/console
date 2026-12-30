@@ -6298,13 +6298,6 @@
           "role": "version",
           "match": "^readonly DEVBOX_PROXY_IMAGE=\"(?<value>traefik:v?\\d[^\"]*)\"",
           "expect": 1
-        },
-        {
-          "repo": "private/renet",
-          "file": "scripts/ci-test.sh",
-          "role": "version",
-          "match": "pull_with_retry (?<value>traefik:v?\\d[^\\s]*)",
-          "expect": 1
         }
       ],
       "derive": [],

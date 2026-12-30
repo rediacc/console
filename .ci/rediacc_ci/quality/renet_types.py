@@ -221,7 +221,7 @@ def judge_sent(sources: dict[str, str], registry_text: str) -> bool:
     sent = sent_names(sources)
     if not registry or not sent:
         log.error(
-            "Nothing was compared: rdc sends %d functions, the engine has %d."
+            "Nothing was compared: %d functions are sent by rdc, the engine has %d."
             % (len(sent), len(registry))
         )
         return False
@@ -230,7 +230,8 @@ def judge_sent(sources: dict[str, str], registry_text: str) -> bool:
         log.info("The engine has all %d functions that rdc sends" % len(sent))
         return True
     log.error(
-        "rdc sends %d functions that the engine in %s does not have:" % (len(missing), RENET_REL)
+        "%d functions are sent by rdc that the engine in %s does not have:"
+        % (len(missing), RENET_REL)
     )
     for name, files in missing.items():
         log.error("  %s (%s)" % (name, ", ".join(files)))
