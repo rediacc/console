@@ -933,6 +933,12 @@
                   "defaultValue": null
                 },
                 {
+                  "flags": "--private-address <ip>",
+                  "descriptionKey": "commands.machine.infra.set.optionPrivateAddress",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
                   "flags": "--base-domain <domain>",
                   "descriptionKey": "commands.machine.infra.set.optionBaseDomain",
                   "mandatory": false,
@@ -994,6 +1000,12 @@
                 {
                   "flags": "--debug",
                   "descriptionKey": "options.debug",
+                  "mandatory": false,
+                  "defaultValue": null
+                },
+                {
+                  "flags": "-y, --yes",
+                  "descriptionKey": "options.yes",
                   "mandatory": false,
                   "defaultValue": null
                 }

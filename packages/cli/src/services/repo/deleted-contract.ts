@@ -1,21 +1,15 @@
 /**
- * What renet says about a deleted repository that is kept for a week: the functions, their answers and their refusals.
+ * What renet says about a deleted repository that is kept for a week and about a move: the answers and the refusals, which
+ * the generated contract (@rediacc/shared/renet-contract) does not carry, and the functions that it leaves out.
  *
- * WRITTEN BY HAND, and only until renet's generated contract (@rediacc/shared/renet-contract) has these functions. This
- * is the one place that knows them. deleted-contract.test.ts fails as soon as the generated contract has one of them:
- * then the functions go into RENET_FUNCTION_ACCESS, and this file goes.
+ * WRITTEN BY HAND. This is the one place that knows those functions. deleted-contract.test.ts fails as soon as the generated
+ * contract has one of them: then it goes into RENET_FUNCTION_ACCESS.
  */
 
 import type { RenetAccess } from '../renet/renet-execution.js';
 
-/** Every one brings the current renet: an older one cannot answer, and nothing falls back to a delete without a week. */
+/** Every one brings the current renet: an older one cannot answer. */
 export const DELETED_FUNCTIONS = {
-  repository_delete_keep: { access: 'provision', repository: true },
-  repository_undelete: { access: 'provision', repository: true },
-  repository_delete_end: { access: 'provision', repository: true },
-  repository_deleted_list: { access: 'provision', repository: false },
-  /** An own number for a port of an app (own-port.ts). */
-  repository_own_port: { access: 'provision', repository: true },
   /** The two halves of a move that broke off (move.ts), on the machine that the app leaves. */
   repository_move_finish: { access: 'provision', repository: true },
   repository_move_confirm: { access: 'provision', repository: true },
@@ -23,11 +17,6 @@ export const DELETED_FUNCTIONS = {
   repository_move_abandon: { access: 'provision', repository: true },
   /** On the machine that the app goes to: the copy that waits there for its name. */
   repository_arriving_drop: { access: 'provision', repository: true },
-  /** An app package, put on a machine as one job, and what is known of its disk afterwards (../blueprint/install-engine.ts). */
-  repository_install: { access: 'provision', repository: true },
-  repository_install_status: { access: 'provision', repository: true },
-  /** The question of a caller that must change nothing: it takes the renet that the machine has (`asIs`). */
-  repository_delete_check: { access: 'provision', repository: true },
 } as const satisfies Record<string, { access: RenetAccess; repository: boolean }>;
 
 type DeletedFunction = keyof typeof DELETED_FUNCTIONS;
@@ -124,6 +113,8 @@ export interface DeletedListAnswer {
   lives?: boolean | null;
   /** Copies of a move that wait for their name; they cannot start. Missing from a renet without the move. */
   arriving?: ArrivingCopy[];
+  /** Missing from a renet that does not look for them. */
+  stopped?: CutStop[];
 }
 
 export interface FamilyMember {
@@ -155,6 +146,27 @@ export interface MoveState {
   keepSource: boolean;
   family: FamilyMemberState[];
   needs: UndeleteNeed[];
+  /** Whether it ran when it was stopped for the move. Missing from an older renet, as are the next two. */
+  ran?: boolean;
+  /** When it was stopped for the move, by whichever attempt, and how long ago that was when the machine answered, by its own clock. */
+  stoppedAt?: string;
+  downForMs?: number;
+}
+
+/** An app whose move was cut off after it had stopped the app and before it was decided. Its disk is there, and it is down. */
+interface CutStop extends FamilyMember {
+  datastore: string;
+  to: string;
+  family: FamilyMember[];
+  since: string | null;
+  /** A person has stopped it since. */
+  byOrder: boolean;
+  /** The disk there has come since, from a backup for one, and its data can be older. */
+  otherDisk?: boolean;
+  /** What is so, without a command. */
+  fact: string;
+  start: string;
+  goOn: string;
 }
 
 export interface ArrivingCopy {
@@ -231,6 +243,17 @@ export interface DeleteRefusal {
   lastWriteAside?: string | null;
   /** `unknown_family`: copies of the app on the machine that the call did not name. */
   unknown?: FamilyMember[];
+  /** `move_not_finished`: how far the move of the app is, and the command that goes on. Null with every other code. */
+  unfinished?: UnfinishedMove | null;
+}
+
+interface UnfinishedMove {
+  to: string;
+  /** `returning`: the app is on its way back here. */
+  step: MoveStep | 'returning';
+  command: string;
+  busy: boolean;
+  since: string;
 }
 
 export type UndeleteNeed = 'start' | 'licence' | 'autostart' | 'docker_grants' | 'network_id';

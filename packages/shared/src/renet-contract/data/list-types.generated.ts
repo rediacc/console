@@ -6,7 +6,7 @@
 // Machine status types from 'renet list all --json'
 // ============================================
 
-export const LIST_TYPES_VERSION = 'v4.0.1-695-g6c97a520';
+export const LIST_TYPES_VERSION = 'dev';
 
 /** Storage/memory capacity information */
 export interface DiskInfo {
@@ -140,6 +140,7 @@ export interface RepositoryInfo {
   egress?: string;
   egress_added?: Record<string, EgressAdded>;
   egress_default?: boolean;
+  ends_at?: string;
   external_volume_names: string[];
   external_volumes: number;
   grand_guid?: string;
@@ -152,6 +153,7 @@ export interface RepositoryInfo {
   lineage?: string;
   lineage_by?: string;
   lineage_said?: RepositorySaid;
+  look_error?: string;
   modified: number;
   modified_human: string;
   mount_path: string;
@@ -339,6 +341,8 @@ export interface HealthDriftEntry {
   first_seen: string;
   last_seen: string;
   network_id?: string;
+  next_try?: string;
+  not_public?: string;
   repo?: string;
   status: string;
 }
@@ -347,6 +351,28 @@ export interface HealthDriftEntry {
 export interface HealthDriftSummary {
   entries: HealthDriftEntry[];
   updated_at: string;
+}
+
+/** The start of the machine's own Docker that waits, so the apps run and are not reachable */
+export interface DockerWait {
+  since: string;
+  text: string;
+  unit: string;
+  waits_for: string[];
+}
+
+/** The interface of its default network that the machine's own Docker misses */
+export interface DockerBridge {
+  interface: string;
+  live_restore: boolean;
+  running: number;
+  text: string;
+}
+
+/** How many apps an engine that knows neither holds nor exposure records would open to everybody */
+export interface NotPublic {
+  count: number;
+  unknown: boolean;
 }
 
 /** Who started a detached job and through which client */
@@ -391,12 +417,17 @@ export interface ListResult {
   certificates?: CertificatesSection;
   containers?: ContainersResult;
   datastore_problems?: DatastoreProblem[];
+  docker_bridge?: DockerBridge;
+  docker_wait?: DockerWait;
   health_drift?: HealthDriftSummary;
   interrupted?: InterruptedRepository[];
   jobs: JobInfo[];
   license_statuses?: LicenseStatusEntry[];
+  moves_unfinished?: UnfinishedMove[];
   network?: NetworkInfo;
+  not_public: NotPublic;
   repositories: RepositoryInfo[];
+  router_not_serving_text?: string;
   services?: ServicesResult;
   stale_processes?: StaleProcessesSection;
   storage_health?: StorageHealthResult;
@@ -455,6 +486,7 @@ export interface BackupstateKindRun {
   at: string;
   datastore: string;
   missed?: Record<string, string>;
+  not_running?: Record<string, string>;
   reason?: string;
   result: string;
   schedule?: string;
@@ -509,6 +541,7 @@ export interface EgressAdded {
 export interface InterruptedRepository {
   backups_skipped?: string[];
   command?: string;
+  copy_may_hold_undamaged_files?: boolean;
   guid: string;
   operation: string;
   path: string;
@@ -520,8 +553,12 @@ export interface InterruptedRepository {
 /** LyingRepository (referenced type) */
 export interface LyingRepository {
   cluster?: string;
+  deleted?: boolean;
+  deleted_at?: string;
+  earliest_end?: string;
   guid: string;
   kubernetes: boolean;
+  look_error?: string;
   repo_name?: string;
 }
 
@@ -566,6 +603,15 @@ export interface RepositoryWorkers {
   through?: string;
 }
 
+/** SentCopy (referenced type) */
+export interface SentCopy {
+  allocated: number;
+  datastore: string;
+  in_use?: boolean;
+  name: string;
+  since: string;
+}
+
 /** StaleProcessesSection (referenced type) */
 export interface StaleProcessesSection {
   error?: string;
@@ -578,6 +624,23 @@ export interface TransfersSection {
   error?: string;
   push_refused: RefusedTransfer[];
   put_aside: AsideCopy[];
+  sent_whole: SentCopy[];
+}
+
+/** UnfinishedMove (referenced type) */
+export interface UnfinishedMove {
+  busy: boolean;
+  command: string;
+  datastore: string;
+  mounted: boolean;
+  name: string;
+  repo_name: string;
+  since: string;
+  size?: number;
+  state: string;
+  step: string;
+  text: string;
+  to: string;
 }
 
 // ============================================

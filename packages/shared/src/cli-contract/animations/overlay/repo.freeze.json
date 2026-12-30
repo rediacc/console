@@ -100,7 +100,7 @@
       "packages/cli/src/services/jobs/step-timing.ts:44",
       "private/renet/pkg/repository/freeze.go:217",
       "private/renet/pkg/repository/freeze.go:149",
-      "private/renet/cmd/renet/repository_freeze.go:98",
+      "private/renet/cmd/renet/repository_freeze.go:99",
       "packages/cli/src/commands/repo-freeze.ts:100",
       "packages/cli/src/commands/repo-freeze.ts:182"
     ]

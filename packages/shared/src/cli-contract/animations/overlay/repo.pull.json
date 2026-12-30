@@ -94,20 +94,20 @@
   "backendGaps": [
     "With --up the deploy is the pullDeploy successor job (repo-backup.ts:454): its repository_up steps (luks_mount, docker_daemon, compose_up) belong to a second job and are not part of the pull run; a plan with --up needs the CLI fallback plan to add them.",
     "The repo, source and target names are command arguments and config, and no run_data event carries them, so the family draws generic Source and Target boxes until a run_data emitter names them.",
-    "The left_behind check (localLeftBehind, backup_pull.go:513) reports the staged image but never a cleanup command, so the overlay carries no cleanup template.",
+    "The left_behind check (localLeftBehind, backup_pull.go:550) reports the staged image but never a cleanup command, so the overlay carries no cleanup template.",
     "The size-limit refusal (enforcePulledSizeLimit) happens after verify with no step of its own, so it fails the run between verify and finalize with no step to blame.",
     "Cancel is `job cancel` only and surfaces as a failed step with error_code, never as a cancelled step."
   ],
   "source": {
     "files": [
       "private/renet/cmd/renet/backup_run_events.go:16",
-      "private/renet/cmd/renet/backup_pull.go:285",
-      "private/renet/cmd/renet/backup_pull.go:306",
-      "private/renet/cmd/renet/backup_pull.go:320",
-      "private/renet/cmd/renet/backup_pull.go:350",
-      "private/renet/cmd/renet/backup_pull.go:313",
-      "private/renet/cmd/renet/backup_pull.go:514",
-      "private/renet/cmd/renet/backup_pull.go:795",
+      "private/renet/cmd/renet/backup_pull.go:317",
+      "private/renet/cmd/renet/backup_pull.go:338",
+      "private/renet/cmd/renet/backup_pull.go:352",
+      "private/renet/cmd/renet/backup_pull.go:382",
+      "private/renet/cmd/renet/backup_pull.go:345",
+      "private/renet/cmd/renet/backup_pull.go:551",
+      "private/renet/cmd/renet/backup_pull.go:934",
       "private/renet/cmd/renet/backup_run_events.go:108",
       "private/renet/pkg/output/steps.go:75",
       "packages/cli/src/commands/repo-backup.ts:443",

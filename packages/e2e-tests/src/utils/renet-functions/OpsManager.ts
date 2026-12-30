@@ -136,7 +136,7 @@ export class OpsManager extends BaseOpsManager {
   ): Promise<void> {
     console.warn(`  Initializing datastore on ${ip}...`);
 
-    // `--force` deletes an existing datastore first (private/renet cmd/renet/datastore_init.go:105-117). A run that asked
+    // `--force` deletes an existing datastore first (private/renet cmd/renet/datastore_init.go:106-118). A run that asked
     // to keep the fleet (BRIDGE_TEST_SKIP_RESET=1 or KEEP_CLUSTER=1) leaves a mounted datastore and every repo on it alone:
     // on 2026-10-24 an unconditional init wiped a repo on worker .11 although the reset was skipped.
     if (keepExisting) {

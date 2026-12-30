@@ -61,7 +61,7 @@
       "packages/cli/src/services/cluster/cluster-snapshot.ts:81",
       "packages/cli/src/services/cluster/cluster-snapshot.ts:91",
       "packages/cli/src/services/cluster/cluster-snapshot.ts:123",
-      "private/renet/pkg/functions/commands/datastore.go:216"
+      "private/renet/pkg/functions/commands/datastore.go:218"
     ]
   }
 }

@@ -39,8 +39,8 @@
       "packages/cli/src/commands/vscode-expose.ts:75",
       "packages/cli/src/commands/vscode-expose.ts:87",
       "packages/cli/src/commands/vscode-expose.ts:93",
-      "private/renet/pkg/functions/commands/repository.go:74",
-      "private/renet/cmd/renet/repository_vscode.go:345"
+      "private/renet/pkg/functions/commands/repository.go:82",
+      "private/renet/cmd/renet/repository_vscode.go:361"
     ]
   }
 }

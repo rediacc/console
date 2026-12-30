@@ -1,8 +1,16 @@
+import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  createOutputState,
+  createRequestConfigScope,
+  runInRequestContext,
+} from '../../services/core/request-context.js';
 
 /** `repo own-port`: the answers and the refusals of the machine as its contract names them, and who may give a kept number away. */
 const GONE = '260f0a05-1111-4222-8333-444455556666';
+const OWN = '11111111-1111-4111-8111-111111111111';
+const OTHER = '22222222-1111-4111-8111-222222222222';
 
 const h = vi.hoisted(() => ({
   agent: false,
@@ -178,6 +186,41 @@ describe('repo own-port', () => {
     expect(h.questions).toEqual([]);
     expect(h.said).toEqual([]);
   });
+
+  it.each([
+    ['another app of the config', OTHER, null],
+    ['an app that the config does not have', GONE, null],
+    ['one of its own apps', OWN, 'shop'],
+  ])(
+    'a connection with limits hears the number of %s, and the name only of its own',
+    async (_, guid, name) => {
+      const repositories = Object.fromEntries(
+        Object.entries({ shop: OWN, bank: OTHER }).map(([app, repositoryGuid]) => [
+          app,
+          {
+            ...{ grand: 'latest', placement: { machine: app === 'shop' ? 'm1' : 'm2' } },
+            tags: { latest: { repositoryGuid } },
+          },
+        ])
+      );
+      const config = { resources: { machines: { m1: {}, m2: {} }, repositories } };
+      const context = {
+        ...{ output: createOutputState(), stdout: [], stderr: [], limits: { machines: ['m1'] } },
+        config: createRequestConfigScope(config as unknown as RdcConfig),
+      };
+      const planted = { guid, name: guid === OWN ? 'shop' : 'cellar' };
+      h.results = [refused('in_use', { hadBy: planted }), given({ hadBy: planted })];
+      await runInRequestContext(context, async () => {
+        await ownPort('mail', '--port', '25');
+        h.format = 'json';
+        await ownPort('mail', '--port', '25');
+      });
+      expect(h.failures).toMatchObject([{ data: { hadBy: { guid, name } } }]);
+      expect(h.printed).toMatchObject([{ hadBy: { guid, name } }]);
+      expect(h.failures[0].error).toContain(name ?? guid);
+      expect(JSON.stringify([h.failures, h.printed, h.said])).not.toContain('cellar');
+    }
+  );
 
   it('an older engine: nothing was changed, and the way to bring it up to date', async () => {
     h.results = [{ success: false, exitCode: 1, error: 'unknown function: repository_own_port' }];

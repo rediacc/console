@@ -245,6 +245,10 @@ export const FINDING_TABLE = {
     description:
       'the Docker of the machine, where the proxy runs, waits for its start behind other units, so the addresses of the apps are not reachable; `systemctl list-jobs` on the machine shows them',
   },
+  'router.not-serving': {
+    description:
+      'the router is set up and nobody listens on port 80 or 443, so no site of the machine answers there; the text can end with a line of its log',
+  },
   'docker.bridge-missing': {
     description:
       "the interface of the default network of the machine's own Docker is missing, so containers there have no connection; the text names the command and what it stops",

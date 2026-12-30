@@ -140,8 +140,8 @@ const TAG_TARGETED_PROVISIONING_FUNCTIONS: ReadonlySet<string> = new Set([
  *
  * The class is derived from renet's tier map rather than restated: `create` is
  * exactly the tier renet gives to verbs that bring a repository into existence.
- * Today that resolves to `repository_create`, `repository_fork` and
- * `repository_commit`; if renet adds another create-shaped repository verb,
+ * Today that resolves to `repository_create`, `repository_fork`,
+ * `repository_commit` and `repository_install`; if renet adds another create-shaped repository verb,
  * this follows without an edit here.
  *
  * The one subtraction is the metadata-only set above: create-tier is renet's
@@ -149,8 +149,6 @@ const TAG_TARGETED_PROVISIONING_FUNCTIONS: ReadonlySet<string> = new Set([
  * `repository_commit_meta` that is an EXISTING repo. See its comment.
  */
 export function isRepoProvisioningFunction(functionName: string): boolean {
-  // By name until the generated tier map has it, with the tier `create` like the others (../repo/deleted-contract.ts).
-  if (makesTestCopy(functionName)) return true;
   return (
     functionName.startsWith(REPO_LICENSE_FUNCTION_PREFIX) &&
     getRenetFunctionLicenseTier(functionName) === 'create' &&

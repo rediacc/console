@@ -83,6 +83,12 @@ export const RENET_FUNCTION_ACCESS: Record<RenetFunctionName, RenetAccess> = {
   repository_commit_meta: 'provision',
   repository_create: 'provision',
   repository_delete: 'provision',
+  // An older renet cannot answer these, and nothing falls back to a delete without a week. The question of a caller that must change nothing goes out `asIs`.
+  repository_delete_check: 'provision',
+  repository_delete_end: 'provision',
+  repository_delete_keep: 'provision',
+  repository_deleted_list: 'provision',
+  repository_undelete: 'provision',
   repository_diff: 'read-only',
   repository_docker_prune: 'provision',
   repository_down: 'provision',
@@ -93,6 +99,9 @@ export const RENET_FUNCTION_ACCESS: Record<RenetFunctionName, RenetAccess> = {
   repository_exact_browse_status: 'read-only',
   repository_exec: 'provision',
   repository_expand: 'provision',
+  // Their action `status` only looks (LOOKING).
+  repository_exposure: 'provision',
+  repository_route_hold: 'provision',
   repository_fork: 'provision',
   repository_freeze: 'provision',
   repository_gpu_grant: 'provision',
@@ -105,9 +114,19 @@ export const RENET_FUNCTION_ACCESS: Record<RenetFunctionName, RenetAccess> = {
   repository_limits_show: 'read-only',
   repository_health: 'read-only',
   // It asks before a machine or a datastore is destroyed: a renet from before the function would leave it unanswered.
+  // The copies that a push has left: it lists them, and removes those that are named.
+  repository_push_bases: 'provision',
   repository_put_aside_list: 'provision',
   repository_repair: 'provision',
   repository_info: 'read-only',
+  // An app package, put on a machine as one job, and what is known of its disk afterwards (../blueprint/install-engine.ts).
+  repository_install: 'provision',
+  repository_install_status: 'provision',
+  // A wish for the route server of the machine (../repo/own-port.ts).
+  repository_own_port: 'provision',
+  // They ask the Docker of the app and open files for reading only.
+  repository_listens: 'read-only',
+  repository_writes: 'read-only',
   repository_list: 'read-only',
   repository_log: 'read-only',
   repository_logs: 'read-only',
@@ -135,6 +154,12 @@ export const RENET_FUNCTION_ACCESS: Record<RenetFunctionName, RenetAccess> = {
   setup: 'provision',
 };
 
+/** Functions whose action `status` changes nothing on the machine. */
+const LOOKING: ReadonlySet<string> = new Set<RenetFunctionName>([
+  'repository_exposure',
+  'repository_route_hold',
+]);
+
 const KNOWN_FUNCTIONS: ReadonlySet<string> = new Set<string>(RENET_FUNCTIONS);
 
 /**
@@ -142,6 +167,7 @@ const KNOWN_FUNCTIONS: ReadonlySet<string> = new Set<string>(RENET_FUNCTIONS);
  * `'read-only'`: an unclassified function must never swap the machine's binary.
  * A converge dispatched with `dry_run` only plans, so it runs the remote renet
  * as it is (an upload would mutate the machine the dry run promised to leave alone).
+ * So does the action `status` of a function that can also change something.
  */
 export function renetAccessFor(
   functionName: string | undefined,
@@ -152,5 +178,6 @@ export function renetAccessFor(
   if (byHand) return byHand.access;
   if (!KNOWN_FUNCTIONS.has(functionName)) return 'read-only';
   if (functionName === 'machine_converge_runtime' && params?.dry_run === true) return 'read-only';
+  if (LOOKING.has(functionName) && params?.action === 'status') return 'read-only';
   return RENET_FUNCTION_ACCESS[functionName as RenetFunctionName];
 }

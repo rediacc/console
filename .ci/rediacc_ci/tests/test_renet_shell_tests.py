@@ -1,6 +1,6 @@
 """Runs renet's shell tests, `private/renet/tests/unit/bash/test_*.sh`, one case per file.
 
-Each script prints `ok   <case>` per passed case and ends with exit code 0 when all passed. A script that exits 0 without one printed pass has tested nothing, so that is a failure too. `test_renet.bats` beside them needs `bats` and is not run here.
+Each script prints `ok   <case>` per passed case and ends with exit code 0 when all passed. A script that exits 0 without one printed pass has tested nothing, so that is a failure too.
 """
 
 from __future__ import annotations

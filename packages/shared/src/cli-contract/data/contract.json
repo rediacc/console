@@ -1,5 +1,5 @@
 {
-  "version": "6cf6178512bcb0ac",
+  "version": "da65b65b6fa52c54",
   "languages": [
     "en"
   ],
@@ -11111,6 +11111,18 @@
           "tier": "advanced",
           "descriptionKey": "options.debug",
           "label": "Enable debug output"
+        },
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
         }
       ],
       "positionals": [
@@ -11182,6 +11194,17 @@
           "tier": "advanced",
           "descriptionKey": "commands.machine.infra.set.optionPublicIPv6",
           "label": "Public IPv6 address (per-machine)"
+        },
+        {
+          "flags": "--private-address <ip>",
+          "long": "private-address",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.infra.set.optionPrivateAddress",
+          "label": "Address of the machine on a private network or VPN, where apps with private addresses are served (per-machine). Pass `none` to take it away."
         },
         {
           "flags": "--base-domain <domain>",

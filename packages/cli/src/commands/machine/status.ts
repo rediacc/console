@@ -424,6 +424,7 @@ function flattenInfra(infra: InfraConfig): Record<string, unknown> {
     baseDomain: infra.baseDomain ?? '-',
     publicIPv4: infra.publicIPv4 ?? '-',
     publicIPv6: infra.publicIPv6 ?? '-',
+    privateAddress: infra.privateAddress ?? '-',
     tcpPorts: infra.tcpPorts?.join(', ') ?? DEFAULTS.CLOUD.DISPLAY_PLACEHOLDER,
     udpPorts: infra.udpPorts?.join(', ') ?? DEFAULTS.CLOUD.DISPLAY_PLACEHOLDER,
   };

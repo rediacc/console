@@ -233,6 +233,14 @@ describe('table/JSON section parity guard', () => {
     datastore_problems: 'json-only',
     // Never sent to `machine status`: renet gathers it only when a command that destroys a datastore names it.
     all_repositories: 'json-only',
+    // Sentences of the machine. `rdc machine health` has a finding for each (parsing-health.ts, router-serving.ts), and `machine status` says the first two under its tables.
+    docker_wait: 'json-only',
+    router_not_serving_text: 'json-only',
+    docker_bridge: 'json-only',
+    // An app whose move has not finished. `rdc repo deleted list` shows it.
+    moves_unfinished: 'json-only',
+    // A number for a change to another renet, which reads it itself.
+    not_public: 'json-only',
   };
 
   it('renders storage_health in the table (the gap this change closes)', () => {
@@ -252,6 +260,11 @@ describe('table/JSON section parity guard', () => {
       'transfers',
       'datastore_problems',
       'all_repositories',
+      'docker_wait',
+      'router_not_serving_text',
+      'docker_bridge',
+      'moves_unfinished',
+      'not_public',
     ]);
   });
 });

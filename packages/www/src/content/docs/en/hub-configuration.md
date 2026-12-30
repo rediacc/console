@@ -11,7 +11,7 @@ language: en
 proofs:
   - id: idle-timeout
     ref: agent:hub_commands.go#runHubStart
-    hash: '15c38a40995b'
+    hash: '9e29b5c8c526'
 ---
 
 # Hub Configuration

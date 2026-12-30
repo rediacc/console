@@ -14,7 +14,7 @@ proofs:
     hash: cf619efe68c6
   - id: checkpoint-record
     ref: agent:repository_commit.go#runRepositoryCommit
-    hash: f97e529aeb9a
+    hash: 13fae55b6c46
   - id: log-handler
     ref: packages/cli/src/commands/repo-branching.ts#handleLog
     hash: 607b0cc7e0b5

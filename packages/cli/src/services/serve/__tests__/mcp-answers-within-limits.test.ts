@@ -7,6 +7,7 @@
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import type { ListResult } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { _resetAgentEnvironment } from '../../../utils/agent-environment.js';
 import { writeStderr } from '../../core/request-context.js';
 import { createEventLineReader } from '../../executor/job-client.js';
 import { renderJobEvent } from '../../executor/job-remote.js';
@@ -105,7 +106,10 @@ const LISTING = {
       ...{ image: `${name}-image`, command: `${name}-command`, created: AT, ports: '' },
       labels: { 'traefik.rule': `Host(${name}.example.com)` },
       ...{ mounts: `/${name}-data`, networks: `${name}-net`, port_mappings: [] },
-      health: { status: 'unhealthy', failing_streak: 9, log: [`${name}-log`] },
+      health: {
+        ...{ status: 'unhealthy', failing_streak: 9 },
+        log: [{ start: AT, end: AT, output: `${name}-log` }],
+      },
     })),
   },
   services: {
@@ -308,6 +312,10 @@ const wordsOf = (said: string, name: Name): string[] =>
     a.localeCompare(b)
   );
 
+/** Why something of an app failed is given to nobody with limits. */
+const isReason = (word: string): boolean =>
+  /-(start|record|missed|down|skip|license|blocked|renewal)\.?$/.test(word);
+
 describe.each<[string, Record<string, string>]>([
   ['machine_status', { name: 'm1' }],
   ['machine_health', { name: 'm1' }],
@@ -325,7 +333,8 @@ describe.each<[string, Record<string, string>]>([
   });
 
   it('names the app that lives on the machine of the connection as it does without a limit', () => {
-    expect(wordsOf(limited.said, 'shop')).toEqual(wordsOf(whole.said, 'shop'));
+    const heard = wordsOf(whole.said, 'shop').filter((word) => !isReason(word));
+    expect(wordsOf(limited.said, 'shop')).toEqual(heard);
     expect(wordsOf(limited.said, 'shop')).toContain('shop');
   });
 
@@ -362,6 +371,38 @@ describe('machine_health over a connection with a limit on the machine', () => {
   });
 });
 
+describe('an app of the connection in the last backup run', () => {
+  const NOT_GIVEN = 'the reason is not given to this connection';
+  const RUN = `The last run of the backup schedule nightly (${AT})`;
+  const missed = 'made no backup of shop: ';
+  const down = `${RUN}: shop did not run again at its end: `;
+
+  it('that has no backup: the run, its time and the app are said, and not why', async () => {
+    const limited = await answerOf('machine_health', { name: 'm1' }, { machines: ['m1'] });
+    expect(limited.said).toContain(`${RUN} ${missed}${NOT_GIVEN}`);
+    expect(limited.said).not.toContain('shop-missed');
+    const whole = await answerOf('machine_health', { name: 'm1' }, {});
+    expect(whole.said).toContain(`${RUN} ${missed}shop-missed`);
+  });
+
+  it('that did not start again: the run, its time and the app are said, and not why', async () => {
+    const limited = await answerOf('machine_health', { name: 'm1' }, { machines: ['m1'] });
+    expect(limited.said).toContain(`${down}${NOT_GIVEN}`);
+    expect(limited.said).not.toContain('shop-down');
+    const whole = await answerOf('machine_health', { name: 'm1' }, {});
+    expect(whole.said).toContain(`${RUN}: shop-down did not start again`);
+  });
+
+  it('has neither reason in the status of the machine', async () => {
+    const limited = await answerOf('machine_status', { name: 'm1' }, { machines: ['m1'] });
+    expect(limited.said).toContain(NOT_GIVEN);
+    expect(limited.said).not.toMatch(/shop-(missed|down)/);
+    const whole = await answerOf('machine_status', { name: 'm1' }, {});
+    expect(whole.said).toMatch(/shop-missed/);
+    expect(whole.said).toMatch(/shop-down/);
+  });
+});
+
 describe('a backup run that did not come to its end', () => {
   const REASON = 'the copy of bank found no room';
   const runs = { last_runs: [{ at: AT, datastore: '/d', result: 'failed', reason: REASON }] };
@@ -376,14 +417,15 @@ describe('a backup run that did not come to its end', () => {
   } as unknown as ListResult;
 
   it.each(['machine_health', 'machine_status'])(
-    '%s says why only to a connection that covers every app of the machine',
+    '%s says why to no connection with limits, and to every other one',
     async (tool) => {
       const ask = (scope: Partial<NonNullable<Scope>>, all: ListResult) =>
         answerOf(tool, { name: 'm1' }, scope, all).then(({ said }) => said);
       const limited = await ask({ machines: ['m1'] }, listing);
       expect(limited).not.toContain(REASON);
       expect(limited).toContain('the reason is not given to this connection');
-      expect(await ask({ machines: ['m1'] }, onlyShop)).toContain(REASON);
+      // One that covers every app of the machine is one with limits too.
+      expect(await ask({ machines: ['m1'] }, onlyShop)).not.toContain(REASON);
       expect(await ask({}, listing)).toContain(REASON);
     }
   );
@@ -424,7 +466,9 @@ describe('a field that a newer renet adds', () => {
     },
   };
   const newer = {
-    ...Object.fromEntries(Object.entries(all).map(([key, value]) => [key, sectionOf(key, value)])),
+    ...Object.fromEntries(
+      Object.entries<unknown>(all).map(([key, value]) => [key, sectionOf(key, value as object)])
+    ),
     [LATER]: { [LATER]: 'section' },
   } as unknown as ListResult;
 
@@ -436,6 +480,68 @@ describe('a field that a newer renet adds', () => {
     return given ?? expect.fail('the machine was not asked');
   };
 
+  it('hears that no site answers without an address or the log of the router, and so does an AI without limits', async () => {
+    const text = 'does not listen on 443. Its log ends with: listen tcp [2001:db8::1]:443, run x';
+    const listing = { ...LISTING, router_not_serving_text: text } as unknown as ListResult;
+    const said = (one: ListResult | undefined) =>
+      (one as unknown as Record<string, string>).router_not_serving_text;
+    // A command can ask the machine more than once, and each time it hears the same.
+    const heard = async (limits?: { machines: string[] }) => {
+      let given: ListResult | undefined;
+      await dispatched(['machine', 'status', 'm1'], limits, () => {
+        given = listingWithinLimits(listing);
+      });
+      return given;
+    };
+    const limited = said(await heard({ machines: ['m1'] }));
+    expect(limited).toContain('no site of this machine answers');
+    expect(limited).not.toMatch(/2001|log|run x/);
+    expect(await heard()).toBe(listing);
+    vi.stubEnv('REDIACC_AGENT', '1');
+    _resetAgentEnvironment();
+    try {
+      expect(listingWithinLimits(listing)).toEqual({
+        ...listing,
+        router_not_serving_text: limited,
+      });
+    } finally {
+      vi.unstubAllEnvs();
+      _resetAgentEnvironment();
+    }
+  });
+
+  const OTHER = 'rediacc-bank.service at 203.0.113.9 in /srv/bank, 7 of them';
+  it.each([
+    {
+      ...{ section: 'docker_wait', says: 'waits for its start' },
+      value: { unit: 'docker.service', waits_for: [OTHER], since: AT, text: OTHER },
+      fields: ['since', 'text', 'unit', 'waits_for'],
+    },
+    {
+      ...{ section: 'docker_bridge', says: 'default network' },
+      value: { interface: 'docker0', live_restore: false, running: 7, text: OTHER, apps: [OTHER] },
+      fields: ['interface', 'live_restore', 'text'],
+    },
+    {
+      ...{ section: 'router_not_serving_text', says: 'no site of this machine answers' },
+      value: OTHER,
+      fields: undefined,
+    },
+  ])(
+    'hears of $section in one sentence, without another app, an address, a path or a number',
+    async (one) => {
+      const listing = { ...LISTING, [one.section]: one.value } as unknown as ListResult;
+      let given: unknown;
+      await dispatched(['machine', 'status', 'm1'], { machines: ['m1'] }, () => {
+        given = (listingWithinLimits(listing) as unknown as Record<string, unknown>)[one.section];
+      });
+      const said = JSON.stringify(given).replace(AT, '');
+      expect(said).toContain(one.says);
+      expect(said).not.toMatch(/bank|203\.0|\/srv|7/);
+      if (one.fields) expect(new Set(Object.keys(given as object))).toEqual(new Set(one.fields));
+    }
+  );
+
   it('is in no section, no run and no row of another app for a connection with limits', async () => {
     const given = await givenTo({ machines: ['m1'] });
     expect(JSON.stringify(given)).not.toContain(`"${LATER}"`);
@@ -446,6 +552,49 @@ describe('a field that a newer renet adds', () => {
     expect(given.stale_processes).toEqual(all.stale_processes);
   });
 
+  it('why an app could not be read, did not start or has no record is said to no connection with limits, of no app', async () => {
+    const reason = 'the record of another app at /d/x is cut';
+    const unread = {
+      ...LISTING,
+      repositories: LISTING.repositories.map((row) => ({
+        ...row,
+        look_error: reason,
+      })),
+    };
+    const every = LISTING.all_repositories?.repositories.map((row) => ({
+      ...row,
+      look_error: reason,
+    }));
+    const listing = {
+      ...unread,
+      all_repositories: { repositories: every },
+    } as unknown as ListResult;
+    let given: unknown;
+    await dispatched(['machine', 'status', 'm1'], { machines: ['m1'] }, () => {
+      given = listingWithinLimits(listing);
+    });
+    const { repositories, all_repositories: all } = given as {
+      repositories: { look_error?: string }[];
+      all_repositories: { repositories: { look_error?: string }[] };
+    };
+    for (const rows of [repositories, all.repositories]) {
+      expect(rows).toHaveLength(Object.keys(APPS).length);
+      for (const row of rows)
+        expect(row.look_error).toMatch(/^this app could not be read; .*machine health$/);
+    }
+    // The one that it covers: that its start failed, and how often, stays.
+    const own = repositories.find((row) => (row as { name?: string }).name === SHOP);
+    const why = expect.stringMatching(
+      /^the reason is not given to this connection; .*machine status$/
+    );
+    expect(own).toMatchObject({ start_failures: 3, start_error: why, record_error: why });
+    expect(JSON.stringify(given)).not.toMatch(/\/d\/x|shop-start|shop-record/);
+    // Control: without limits it is whole.
+    await dispatched(['machine', 'status', 'm1'], undefined, () => {
+      given = listingWithinLimits(listing);
+    });
+    expect(given).toEqual(listing);
+  });
   it('stays without limits', async () => {
     expect(await givenTo()).toEqual(newer);
   });

@@ -90,16 +90,16 @@
   "backendGaps": [
     "the commit GUID is minted by the CLI (randomUUID before the job) and printed only in the final success line (commands.repo.commit.completed); renet's CommitResult (commit, parent, path, steps) is not relayed to the served result, so no output field or run_data carries the commit id the animation settles on",
     "a failing cow_clone returns before timer.Done (and the stamped metadata is restored by SaveState), so no step_done with detail failed is emitted for it; the failure frame cannot name the step",
-    "the write of the out-of-volume commit mirror (writeCommitMirror, repository_commit.go:174) is the sealing of the commit and has no step of its own, so the freeze step ends before the commit is actually immutable",
+    "the write of the out-of-volume commit mirror (writeCommitMirror, repository_commit.go:178) is the sealing of the commit and has no step of its own, so the freeze step ends before the commit is actually immutable",
     "the CLI steps (machine connect legs and the recordRepoCommit ticket step) are recorded after the fact in the result timeline, never streamed as step_start/step_done; the connect step therefore has no streamed emitter and the record step only a claim timing",
     "preconditions (immutable ref, working fork not mounted: repository_commit.working_fork_must_be_mounted_to) fail before any step event, so a failure before stamp_metadata draws no step as failed",
-    "no run_planned, run_cancellable or left_behind emitters; cancel is the job model's cancel.requested marker (private/renet/pkg/jobs/jobs.go:348)"
+    "no run_planned, run_cancellable or left_behind emitters; cancel is the job model's cancel.requested marker (private/renet/pkg/jobs/jobs.go:363)"
   ],
   "source": {
     "files": [
-      "private/renet/cmd/renet/repository_commit.go:127",
-      "private/renet/cmd/renet/repository_commit.go:144",
-      "private/renet/cmd/renet/repository_commit.go:174",
+      "private/renet/cmd/renet/repository_commit.go:131",
+      "private/renet/cmd/renet/repository_commit.go:148",
+      "private/renet/cmd/renet/repository_commit.go:178",
       "private/renet/pkg/output/steps.go:55",
       "packages/cli/src/commands/repo-branching.ts:72",
       "packages/cli/src/commands/repo-branching.ts:91",

@@ -75,6 +75,11 @@ const METADATA: Record<string, string> = {
     'what the capture promises about the application (app-quiesced or crash-consistent); a label on the snapshot that names no chunk',
   parent:
     'parent SNAPSHOT id, not a chunk hash; the parent manifest is itself indexed, which is why no parent-chain walk is needed',
+  routesHeld: 'whether the app had an address when it was backed up; a flag that names no chunk',
+  exposure:
+    'who could reach the app when it was backed up; a record without the names of persons, and it names no chunk',
+  network: 'the network rule of a fork that is stricter than the usual one; it names no chunk',
+  limits: 'the limits for memory, processor, disk and processes; numbers that name no chunk',
 };
 
 /** JSON tag names on the Go Manifest struct, in declaration order. */

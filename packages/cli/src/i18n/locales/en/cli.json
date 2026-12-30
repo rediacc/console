@@ -895,15 +895,26 @@
           "description": "Push infrastructure config to machine (Traefik proxy, router, Cloudflare DNS). Run 'machine infra set <machine>' first",
           "descriptionShort": "Push infrastructure config to machine",
           "failedOnTheWay": "{{name}} is set up, but its infra push failed, so its apps may not be reachable under their domain. Repeat the push with: rdc machine infra push {{name}}. The error: {{error}}",
+          "privateKept": "{{name}} did not take the private address {{refused}} and keeps {{kept}}, so that one is in the config again.",
+          "privateLeftOut": "{{name}} did not take the private address {{refused}}, so the config names none for it.",
+          "privateGoes": "This config names no private address for {{name}}, and the push takes {{address}} away from it. To keep it, run first: rdc machine infra set {{name}} --private-address {{address}}",
+          "privateNotAsked": "{{name}} could not be asked about its private address, so nothing was pushed: {{reason}}",
+          "privateNotTaken": "{{name}} keeps its private address, so its infra settings were not pushed.",
+          "privateQuestion": "Take the private address away from {{name}}?",
+          "privateStays": "Nothing was pushed. {{name}} keeps its private address.",
+          "privateNotInForce": "The config keeps the private address {{address}}. It counts on {{name}} only after a push that succeeds.",
+          "privateNotKnown": "renet on {{name}} does not know private addresses, so nothing was pushed. Update it with: rdc machine setup {{name}}, then: rdc machine infra push {{name}}",
           "success": "Infrastructure config pushed to \"{{name}}\""
         },
         "set": {
           "description": "Set infrastructure configuration for a machine (machine-specific: IPs, domain, ports; shared: cert email, CF DNS token)",
           "descriptionShort": "Set infrastructure configuration for a machine",
           "noOptions": "No options specified. Use --public-ipv4, --base-domain, etc.",
+          "pushNext": "The change counts on {{name}} after: rdc machine infra push {{name}}",
           "optionBaseDomain": "Base domain for applications (per-machine)",
           "optionCertEmail": "Email for TLS certificate notifications (shared across machines)",
           "optionCfDnsToken": "Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin.",
+          "optionPrivateAddress": "Address of the machine on a private network or VPN, where apps with private addresses are served (per-machine). Pass `none` to take it away.",
           "optionPublicIPv4": "Public IPv4 address (per-machine)",
           "optionPublicIPv6": "Public IPv6 address (per-machine)",
           "optionTcpPorts": "TCP ports to forward (comma-separated, e.g., 25,143,465)",
@@ -6161,6 +6172,17 @@
       "notReached": "it was not reached",
       "inRdc": "the question was never sent, which is a fault of rdc",
       "notUnderstood": "it answered, and the answer was not understood"
+    },
+    "machineList": {
+      "routerDoesNotServe": "The router of the machine is set up and does not serve, so no site of this machine answers now. Its owner has to look at the machine.",
+      "dockerWaits": "The machine's own Docker waits for its start, so the addresses of the apps do not answer.",
+      "notRead": "this app could not be read; whoever runs the machine finds the reason in rdc machine health",
+      "downAfterBackup": "{{guid}} did not run again at its end: {{reason}}",
+      "cutOff": "{{guid}}: an operation ({{operation}}) was cut off or has left something behind, and whoever runs the machine has to look at it",
+      "moveOpen": "the move of {{guid}} to another machine has not finished, and whoever runs the machine has to look at it",
+      "datastoreProblem": "the datastore {{datastore}} is not as it should be, and whoever runs the machine has to look at it: {{reason}}",
+      "reasonNotGiven": "the reason is not given to this connection; whoever runs the machine finds it in rdc machine status",
+      "bridgeMissing": "The machine's own Docker misses the interface of its default network, so containers there have no connection."
     }
   },
   "stack": {

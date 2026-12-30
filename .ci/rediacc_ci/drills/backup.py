@@ -974,7 +974,7 @@ class Backup:
         for digest in missing:
             index = plan["cells"].index(digest)
             data = slice_cell(image, index)
-            # BARE HASH, not the object key: the DTO documents putUrls as "hash -> presigned PUT URL" and renet indexes it that way (pkg/chunkstore/grants.go:181).
+            # BARE HASH, not the object key: the DTO documents putUrls as "hash -> presigned PUT URL" and renet indexes it that way (pkg/chunkstore/grants.go:182).
             url = put_urls.get(digest) or ""
             if not url:
                 failures += 1

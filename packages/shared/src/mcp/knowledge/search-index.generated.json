@@ -2557,11 +2557,11 @@
       "path": "machine infra set",
       "purpose": "Sets the infrastructure configuration of a machine.",
       "notFor": [],
-      "signature": "<machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
-      "example": "rdc machine infra set <machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
+      "signature": "<machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--private-address <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
+      "example": "rdc machine infra set <machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--private-address <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
       "run": {
         "kind": "handoff",
-        "line": "rdc machine infra set <machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
+        "line": "rdc machine infra set <machine> [--public-ipv4 <ip>] [--public-ipv6 <ip>] [--private-address <ip>] [--base-domain <domain>] [--cert-email <email>] [--cf-dns-token <token>] [--tcp-ports <ports>] [--udp-ports <ports>]",
         "reason": "The chat has no tool for it, so a person runs this line in a terminal.",
         "secret": true
       },

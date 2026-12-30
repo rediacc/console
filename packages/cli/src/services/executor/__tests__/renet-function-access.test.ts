@@ -35,12 +35,14 @@ const EXPECTED_READ_ONLY = [
   'repository_info',
   'repository_limits_show',
   'repository_list',
+  'repository_listens',
   'repository_log',
   'repository_logs',
   'repository_permission_show',
   'repository_policy_get',
   'repository_status',
   'repository_validate',
+  'repository_writes',
 ].sort((a, b) => Number(a > b) - Number(a < b));
 
 describe('RENET_FUNCTION_ACCESS', () => {
@@ -73,6 +75,17 @@ describe('RENET_FUNCTION_ACCESS', () => {
     expect(renetAccessFor('repository_up')).toBe('provision');
     expect(renetAccessFor('repository_list')).toBe('read-only');
   });
+
+  it.each(['repository_exposure', 'repository_route_hold'])(
+    '%s leaves the renet of the machine alone for a look, and for nothing else',
+    (name) => {
+      expect(renetAccessFor(name, { action: 'status' })).toBe('read-only');
+      expect(renetAccessFor(name, { action: 'set' })).toBe('provision');
+      expect(renetAccessFor(name)).toBe('provision');
+      // Another function with an action of that name keeps its class.
+      expect(renetAccessFor('repository_up', { action: 'status' })).toBe('provision');
+    }
+  );
 
   it('reads a dry-run converge as read-only and any other converge as provision', () => {
     expect(renetAccessFor('machine_converge_runtime', { dry_run: true })).toBe('read-only');

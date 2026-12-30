@@ -118,6 +118,8 @@ export const LONG_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_create',
   // Up to an hour of starts, and a copy.
   'repository_install',
+  // It compares what the containers wrote with their images, and the engine itself ends it after 10 minutes.
+  'repository_writes',
   'repository_resize',
   'repository_expand',
   'repository_trim',
@@ -307,6 +309,8 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_exact_browse_enable',
   'repository_exact_browse_status',
   'repository_exec',
+  // It waits half a minute at most until the router serves the app that way.
+  'repository_exposure',
   'repository_freeze',
   'repository_fsck',
   'repository_gc',
@@ -319,6 +323,8 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_limits_set',
   'repository_limits_show',
   'repository_list',
+  'repository_listens',
+  'repository_push_bases',
   'repository_put_aside_list',
   'repository_log',
   'repository_logs',
@@ -332,6 +338,8 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
   'repository_install_status',
   'repository_policy_set',
   'repository_prune',
+  // Its longest step waits 200 seconds for a certificate.
+  'repository_route_hold',
   'repository_route_reset',
   'repository_route_switch',
   'repository_status',

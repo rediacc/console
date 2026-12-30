@@ -278,7 +278,7 @@ export const guidsBesides = (cli: CliRunner, own: string): string[] => {
  *
  * The obvious call — `datastoreInitPool(size, path, true)` — passes `--force`,
  * and force means `ds.Cleanup()`: it deletes every repository image on the
- * machine (datastore_init.go:106-120). On a fleet that other sessions and
+ * machine (datastore_init.go:107-121). On a fleet that other sessions and
  * suites share, that is not setup, it is collateral. So probe first and only
  * init when there is genuinely nothing there.
  */
@@ -337,7 +337,7 @@ export const ensureDatastoreSize = async (
 ): Promise<void> => {
   const init = await ops.init();
   if (init.code === 0) return;
-  // Without --force, renet REFUSES an existing BTRFS datastore by name ("datastore already exists", datastore_init.go:106-111). That refusal is the answer this function wants, so it is the success case, not a failure — and it is a more reliable probe than a shell test, whose `&&`/`||` has to survive two levels of SSH quoting to mean anything.
+  // Without --force, renet REFUSES an existing BTRFS datastore by name ("datastore already exists", datastore_init.go:107-112). That refusal is the answer this function wants, so it is the success case, not a failure — and it is a more reliable probe than a shell test, whose `&&`/`||` has to survive two levels of SSH quoting to mean anything.
   const output = ops.output(init);
   expect(
     /already exists/i.test(output),

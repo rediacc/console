@@ -236,7 +236,7 @@ def test_go_test_verdict_a_skip_is_a_failure_with_its_reason() -> None:
     out = (
         "=== RUN   TestPrivateRepoViewLinux\n"
         "--- SKIP: TestPrivateRepoViewLinux (0.00s)\n"
-        "    sandbox_repo_view_linux_test.go:274: the private repository view needs root or passwordless sudo\n"
+        "    sandbox_repo_view_linux_test.go:289: the private repository view needs root or passwordless sudo\n"
         "PASS\n"
     )
     ok, why = ti.go_test_verdict(out, ("TestPrivateRepoViewLinux",))

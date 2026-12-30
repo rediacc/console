@@ -76,7 +76,7 @@
       "packages/cli/src/commands/repo-trim.ts:69",
       "packages/cli/src/commands/repo-trim.ts:100",
       "packages/cli/src/commands/repo-trim.ts:107",
-      "private/renet/pkg/functions/commands/repository.go:1482",
+      "private/renet/pkg/functions/commands/repository.go:1655",
       "private/renet/cmd/renet/repository_trim.go:78"
     ]
   }

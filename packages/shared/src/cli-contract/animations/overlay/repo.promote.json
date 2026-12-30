@@ -85,12 +85,12 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
       "packages/cli/src/services/executor/local-executor-provision.ts:82",
       "private/renet/pkg/orchestration/sessions.go:44",
-      "private/renet/pkg/orchestration/workflows.go:559",
-      "private/renet/pkg/orchestration/workflows.go:538",
+      "private/renet/pkg/orchestration/workflows.go:583",
+      "private/renet/pkg/orchestration/workflows.go:562",
       "packages/cli/src/services/jobs/step-timing.ts:44",
-      "private/renet/cmd/renet/repository_takeover.go:104",
-      "private/renet/cmd/renet/repository_takeover.go:420",
-      "private/renet/cmd/renet/repository_takeover.go:568",
+      "private/renet/cmd/renet/repository_takeover.go:113",
+      "private/renet/cmd/renet/repository_takeover.go:514",
+      "private/renet/cmd/renet/repository_takeover.go:675",
       "packages/cli/src/commands/repo-promote.ts:150",
       "packages/cli/src/commands/repo-promote.ts:229"
     ]

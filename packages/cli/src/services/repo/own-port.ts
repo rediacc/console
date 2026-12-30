@@ -1,11 +1,13 @@
 /**
  * `repository_own_port`: a port of an app gets its own number on the machine, which it did not get when it started. The machine
- * leaves a wish, and its route server acts on it some seconds later. Written by hand like deleted-contract.ts, and until the same
- * day. The machine gives a code and facts; the sentences are written here.
+ * leaves a wish, and its route server acts on it some seconds later. The generated contract has the params of the function; the
+ * answer and the refusals are written by hand. The machine gives a code and facts; the sentences are written here.
  */
 
 import { t } from '../../i18n/index.js';
 import { utcTime } from '../../utils/utc-time.js';
+import { coverage } from '../core/outside-names.js';
+import { areNamesHidden } from '../core/request-context.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import type { ExecuteResult } from '../executor/types.js';
 import { objectsIn } from './deleted-week.js';
@@ -55,6 +57,12 @@ export interface PortWish {
 const isPort = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 65_535;
 
+/** The other app has its name only for a connection that covers it: one that is on the machine and not in the config is covered by none. */
+function heard<T extends { hadBy?: Holder | null }>(said: T): T {
+  if (!said.hadBy || !areNamesHidden() || coverage()(said.hadBy.guid ?? '')) return said;
+  return { ...said, hadBy: { ...said.hadBy, name: null } };
+}
+
 /** Ask the machine. `takeReserved`: a person has said that the number of a deleted app may go. */
 export async function askForOwnPort(wish: PortWish, takeReserved = false): Promise<OwnPortOutcome> {
   const { repository, machine, datastore, port, protocol, debug } = wish;
@@ -74,7 +82,7 @@ export async function askForOwnPort(wish: PortWish, takeReserved = false): Promi
       (o) => o.port === port && o.protocol === protocol && isPort(o.before)
     );
     return answer
-      ? { is: 'given', answer: answer as unknown as OwnPortAnswer }
+      ? { is: 'given', answer: heard(answer as unknown as OwnPortAnswer) }
       : { is: 'failed', result };
   }
   if (said.some((text) => text?.includes('unknown function: repository_own_port'))) {
@@ -84,7 +92,7 @@ export async function askForOwnPort(wish: PortWish, takeReserved = false): Promi
     .flatMap(objectsIn)
     .find((o) => typeof o.code === 'string' && typeof o.message === 'string');
   return refusal
-    ? { is: 'refused', refusal: refusal as unknown as OwnPortRefusal }
+    ? { is: 'refused', refusal: heard(refusal as unknown as OwnPortRefusal) }
     : { is: 'failed', result };
 }
 

@@ -61,7 +61,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "renet runs `daemon grant --show` and prints one JSON grant, with no step events (private/renet/pkg/functions/commands/repository.go:1664), so the grant step has no real key",
+    "renet runs `daemon grant --show` and prints one JSON grant, with no step events (private/renet/pkg/functions/commands/repository.go:1837), so the grant step has no real key",
     "an exclusive-grant conflict surfaces only as a failed run, with no error_code naming the other repository",
     "the CLI mirrors the grant list into its config as a job step, so a detached job mirrors only when someone attaches"
   ],
@@ -70,7 +70,7 @@
       "packages/cli/src/commands/repo-gpu.ts:50",
       "packages/cli/src/commands/repo-gpu.ts:60",
       "packages/cli/src/commands/repo-gpu.ts:78",
-      "private/renet/pkg/functions/commands/repository.go:1666",
+      "private/renet/pkg/functions/commands/repository.go:1839",
       "packages/cli/src/services/executor/local-executor.ts:354",
       "packages/cli/src/services/executor/local-executor.ts:480",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",

@@ -40,6 +40,7 @@
         "command": null
       }
     ],
-    "needs": ["autostart"]
+    "needs": ["autostart"],
+    "ran": true
   }
 }

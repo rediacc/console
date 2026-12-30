@@ -1,0 +1,20 @@
+{
+  "code": "move_not_finished",
+  "message": "No data are lost: the disk of shop is whole here. It is stopped here, because its move to box2 broke off, and box2 has not confirmed that it is in place there. This goes on from there: rdc repo migrate shop --to box2",
+  "guid": "0b1e2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "appStopped": false,
+  "name": "shop",
+  "datastore": "/mnt/rediacc",
+  "earliestEnd": null,
+  "movedTo": "box2",
+  "unknown": [],
+  "lastWriteHere": null,
+  "lastWriteAside": null,
+  "unfinished": {
+    "to": "box2",
+    "step": "decided",
+    "command": "rdc repo migrate shop --to box2",
+    "busy": false,
+    "since": "2026-12-25T20:15:00Z"
+  }
+}

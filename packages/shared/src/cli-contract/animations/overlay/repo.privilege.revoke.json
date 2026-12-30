@@ -68,7 +68,7 @@
       "packages/cli/src/commands/repo-permission.ts:137",
       "packages/cli/src/commands/repo-permission.ts:148",
       "packages/cli/src/commands/repo-permission.ts:166",
-      "private/renet/pkg/functions/commands/repository.go:1770"
+      "private/renet/pkg/functions/commands/repository.go:1943"
     ]
   }
 }

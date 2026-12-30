@@ -55,7 +55,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "renet emits no step_start or step_done for the backup itself: the job is `systemctl start rediacc-backup-<unit>.service` (private/renet/cmd/renet/job_commands.go:1078) and the unit commands (backup push, snapshot, verify) write to the journal, not to the job stream, so no snapshot, chunk or new-versus-reused byte data reaches the run.",
+    "renet emits no step_start or step_done for the backup itself: the job is `systemctl start rediacc-backup-<unit>.service` (private/renet/cmd/renet/job_commands.go:1095) and the unit commands (backup push, snapshot, verify) write to the journal, not to the job stream, so no snapshot, chunk or new-versus-reused byte data reaches the run.",
     "no step_progress: new versus reused bytes need an event from the backup unit.",
     "retention seeding, ad-hoc unit staging and the renet provisioning in backup-ops.ts:99-125 run before the job over SFTP and emit no step event of their own.",
     "job cancel ends the `systemctl start` client (job_commands.go runCommandJob); the oneshot unit is expected to keep running, and `backup cancel` is the command that stops units, so cancel is none here until a backend abort exists.",
@@ -73,7 +73,7 @@
       "packages/cli/src/services/executor/command-kind-session.ts:55",
       "packages/cli/src/commands/backup-ops.ts:159",
       "packages/cli/src/services/jobs/plans-machine.ts:33",
-      "private/renet/cmd/renet/job_commands.go:1079"
+      "private/renet/cmd/renet/job_commands.go:1096"
     ]
   }
 }

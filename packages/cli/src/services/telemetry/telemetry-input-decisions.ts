@@ -185,6 +185,7 @@ export const MASKED_OPTION_VALUES: ReadonlySet<string> = new Set([
   'pointer',
   'pool',
   'primary-app',
+  'private-address',
   'provider',
   'provision',
   'public-ipv4',

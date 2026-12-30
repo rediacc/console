@@ -55,6 +55,7 @@
     }
   ],
   "arriving": [],
+  "stopped": [],
   "error": null,
   "lives": null
 }

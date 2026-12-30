@@ -63,8 +63,8 @@
     }
   },
   "backendGaps": [
-    "The infra-push job runs `renet proxy configure` then `renet proxy install` and hands their output lines to the job log; neither emits step_start or step_done, so the configure step is indeterminate (private/renet/cmd/renet/job_infra_push.go:61-65).",
-    "A non-zero `renet proxy install` exit is reported as a line and the job still succeeds (job_infra_push.go:65-75); the end state cannot show the proxy as not started without a warning event.",
+    "The infra-push job runs `renet proxy install --configure`, which configures and installs in one process, and hands its output lines to the job log; it emits no step_start and no step_done, so the configure step is indeterminate (private/renet/cmd/renet/job_infra_push.go:64).",
+    "A non-zero exit of `renet proxy install --configure` fails the job (job_infra_push.go:64). A proxy that was not running before and does not start now is only a line of its output; the end state cannot show it without a warning event.",
     "The cached certificate upload runs over SSH before the job exists and emits no step (packages/cli/src/services/provision/infra-provision.ts:361).",
     "ensureMachineDns is a ticket step, seen on the stream only as a step_claim leg, and a DNS failure there does not fail the job."
   ],
@@ -75,8 +75,7 @@
       "packages/cli/src/services/provision/infra-provision.ts:365",
       "packages/cli/src/services/provision/infra-provision.ts:311",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:132",
-      "private/renet/cmd/renet/job_infra_push.go:61",
-      "private/renet/cmd/renet/job_infra_push.go:65",
+      "private/renet/cmd/renet/job_infra_push.go:64",
       "packages/cli/src/services/executor/local-executor.ts:354",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
       "packages/cli/src/services/jobs/run-job.ts:204",

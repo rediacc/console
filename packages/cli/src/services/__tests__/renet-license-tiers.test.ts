@@ -58,9 +58,15 @@ describe('renet licence tiers (generated contract)', () => {
         'repository_commit_meta',
         'repository_create',
         'repository_fork',
+        'repository_install',
       ]);
       const provisioning = createTier.filter(isRepoProvisioningFunction);
-      expect(provisioning).toEqual(['repository_commit', 'repository_create', 'repository_fork']);
+      expect(provisioning).toEqual([
+        'repository_commit',
+        'repository_create',
+        'repository_fork',
+        'repository_install',
+      ]);
     });
 
     it('subtracts the metadata-only create-tier verb', () => {

@@ -6,6 +6,7 @@
 import {
   type BlockDevice,
   type ContainerInfo,
+  type DockerWait,
   getBlockDevices,
   getContainers,
   getHealthSummary as getListHealthSummary,
@@ -19,6 +20,7 @@ import { type FindingTarget, type HealthFinding, withFix } from './findings.js';
 import { type HealthCheckContext, issue, raise } from './health-context.js';
 import { checkLicenses, type LicenseHealthOptions } from './license-health.js';
 import { type MachineWithVaultStatus, parseListResult } from './parsing-types.js';
+import { checkRouterServes } from './router-serving.js';
 
 /**
  * Health check result for CI/CD pipelines.
@@ -492,17 +494,9 @@ function checkDatastoreProblems(listResult: ListResult, ctx: HealthCheckContext)
   }
 }
 
-/** What the machine says while its own Docker waits for its start. The generated types get it with the next contract. */
-interface DockerWait {
-  unit: string;
-  waits_for: string[];
-  since: string;
-  text: string;
-}
-
 /** The Docker of the machine that waits for its start. Absent while nothing waits, and from an older renet. */
 export const dockerWaitOf = (listResult: ListResult): DockerWait | undefined =>
-  (listResult as ListResult & { docker_wait?: DockerWait }).docker_wait;
+  listResult.docker_wait;
 
 /** The apps run, their addresses do not answer. It has no fix: a start by hand could come before the firewall or a disk. */
 function checkDockerWait(listResult: ListResult, ctx: HealthCheckContext): void {
@@ -510,17 +504,9 @@ function checkDockerWait(listResult: ListResult, ctx: HealthCheckContext): void 
   if (wait) issue(ctx, 2, wait.text, { code: 'docker.start-waits', subject: wait.unit });
 }
 
-/** What the machine says when the interface of its own Docker's default network is missing. The generated types get it with the next contract. */
-interface DockerBridge {
-  interface: string;
-  live_restore: boolean;
-  running: number;
-  text: string;
-}
-
 /** Only information, and without a fix: the new start of that Docker can stop containers, so a person decides when. */
 function noteDockerBridge(listResult: ListResult, ctx: HealthCheckContext): void {
-  const bridge = (listResult as ListResult & { docker_bridge?: DockerBridge }).docker_bridge;
+  const { docker_bridge: bridge } = listResult;
   if (bridge)
     issue(ctx, 0, bridge.text, { code: 'docker.bridge-missing', subject: bridge.interface });
 }
@@ -575,6 +561,7 @@ export function getMachineHealth(
   checkBackupCoverage(listResult, ctx);
   checkDatastoreProblems(listResult, ctx);
   checkDockerWait(listResult, ctx);
+  checkRouterServes(listResult, ctx);
   noteDockerBridge(listResult, ctx);
   const licenseDetails = checkLicenses(listResult, ctx, options);
 

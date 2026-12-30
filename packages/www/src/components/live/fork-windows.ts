@@ -5,7 +5,7 @@
  *
  * Facts (BRIEF section 4 and the fork address system):
  * - The original serves at https://{svc}.{repo}.{machine}.{base}; a fork tagged {tag} at
- *   https://{svc}-fork-{tag}.{repo}.{machine}.{base} (private/renet/pkg/router/routes.go:320,
+ *   https://{svc}-fork-{tag}.{repo}.{machine}.{base} (private/renet/pkg/router/routes.go:327,
  *   src/content/docs/en/rules-of-rediacc-networking.md). The fork reuses the parent's wildcard certificate, so
  *   HTTPS is valid at once.
  * - The reflink copy of a 2 GB repo took 64 ms (public/assets/tutorials/tutorial-forking.cast). The fork shares

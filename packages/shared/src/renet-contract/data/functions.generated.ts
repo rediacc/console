@@ -164,6 +164,8 @@ export interface BackupRestoreParams {
   salvage?: boolean;
   /** The client knows that this is a fork: its mailers, schedules and workers are held back from its first start on */
   fork?: boolean;
+  /** Open no address of an app that the machine knows nothing of, whatever the backup says. A person opens it then */
+  notPublic?: boolean;
   /** Refuse unless the repository licence names this account-server origin (scheme://host[:port]). Empty = no check */
   expectAccountServer?: string;
   /** Backup store id the session is for (a registered store such as eu-west). Empty or home = the home store */
@@ -741,7 +743,38 @@ export interface RepositoryCreateParams {
 export interface RepositoryDeleteParams {
   /** Grand repository GUID for tracking */
   grand?: string;
+  /** Delete the disk at once: the word of a person, never offered to an AI, and the seam by which tests clean up. Without it an original stays for at least seven days */
+  now?: boolean;
+  /** What the client believes the repository to be, as JSON with name, lineage (fork or original) and grand. Refused when it is something else */
+  expect?: string;
 }
+
+/** Ask whether repository_delete_keep would take a repository now, without doing anything (JSON) */
+export interface RepositoryDeleteCheckParams {
+  /** What the client believes the repository to be, as JSON with name, lineage (fork or original) and grand. Refused when it is something else */
+  expect?: string;
+}
+
+/** Remove a deleted repository for good that was kept on the machine (JSON) */
+export interface RepositoryDeleteEndParams {
+  /** Remove it before its time is over: the word of a person, never offered to an AI */
+  now?: boolean;
+  /** Who orders it: person, for somebody at a terminal */
+  by?: string;
+}
+
+/** Delete a repository, and keep its disk on the machine for at least seven days (JSON) */
+export interface RepositoryDeleteKeepParams {
+  /** The approval by which it is deleted */
+  reason?: string;
+  /** The machine to which it was moved, when this is the end of a move and no delete */
+  movedTo?: string;
+  /** What the client believes the repository to be, as JSON with name, lineage (fork or original) and grand. Refused when it is something else */
+  expect?: string;
+}
+
+/** List the deleted repositories that are still on the machine and can be brought back (JSON) */
+export interface RepositoryDeletedListParams {}
 
 /** Git-style file-level diff between two related repositories (read-only) */
 export interface RepositoryDiffParams {
@@ -813,16 +846,42 @@ export interface RepositoryExpandParams {
   size: string;
 }
 
+/** Say or set who can reach the addresses of a repository: public, login, private or closed for its web addresses and for each port (JSON result: web, ports, copies, auto_close, recorded, and route_hold while it is held) */
+export interface RepositoryExposureParams {
+  /** status: only look. set: change what the other params name, and answer when the route server serves the app that way */
+  action: string;
+  /** set: <address>=<state>, several with a comma, in their order. The address is web, ports, all, or one port as tcp/25 or tcp/<service>/587. A login is for web only */
+  state?: string;
+  /** set: how long the states apply, for example 24h, only towards more people. After it the address goes back by itself */
+  for?: string;
+  /** set: how a copy of this repository starts */
+  copies?: string;
+  /** set: whether it closes by itself on a critical security hole */
+  autoClose?: string;
+  /** set: who comes in through a login: rediacc, own, or both with a comma */
+  loginWays?: string;
+  /** set: the groups of the own sign-in service that come in, with a comma between them */
+  loginGroups?: string;
+  /** set: who sets it, for the record */
+  by?: string;
+  /** set: refuse a change that lets more people in */
+  stricterOnly?: boolean;
+}
+
 /** Create a CoW fork of a repository */
 export interface RepositoryForkParams {
   /** Fork repository name */
   tag: string;
   /** Mark the fork read-only (refuses to mount; frozen commit/base) */
   immutable?: boolean;
+  /** Who reaches the fork: login (its ports are closed), closed, or original (as that one). Without it the first original says it */
+  start?: string;
   /** Run the fork's containers on a read-only view of its data */
   readOnly?: boolean;
   /** With read_only: comma-separated paths relative to the repository mount, or volume:<name> entries, that take writes into a tmpfs overlay */
   writable?: string;
+  /** The machine removes the fork by itself after this time, from 1m to 60m, up to about 5 minutes late. A second call for the same fork can only bring the end nearer */
+  endAfter?: string;
 }
 
 /** Freeze writes: answer 503 on the repository's hosts and pause its write-capable containers until thaw or max (JSON result) */
@@ -858,6 +917,23 @@ export interface RepositoryHealthParams {
 /** Get repository information */
 export interface RepositoryInfoParams {}
 
+/** Install an app: make it, start it without an address, start a copy of it in its place, and start it again. A failure removes what it has made (JSON) */
+export interface RepositoryInstallParams {
+  /** Size of the repository (e.g., 10G) */
+  size: string;
+  /** GUID of the copy that is made to try the app */
+  copyGuid: string;
+  /** Network ID of the copy, or auto */
+  copyNetworkId: string;
+  /** The plan as JSON: version, files, programs (name, mounts, start_seconds, has_check, idle) and kept */
+  plan: string;
+  /** The settings of the app, the text of its .env (secret) */
+  settings?: string;
+}
+
+/** Say whether the disk of an app is gone after its install has ended: app_disk is gone, there or unknown (JSON) */
+export interface RepositoryInstallStatusParams {}
+
 /** Set the repository's memory, CPU, I/O and process limits and its RAM volume */
 export interface RepositoryLimitsSetParams {
   /** Memory cap (memory.max), a size such as 10G, or max */
@@ -876,6 +952,8 @@ export interface RepositoryLimitsSetParams {
   clearLimits?: boolean;
   /** Allow a memory cap below the repository's current memory use */
   force?: boolean;
+  /** Who orders it: person, for somebody at a terminal, who alone may set more for a copy than it came with, or program */
+  by?: string;
 }
 
 /** Show the repository's grant, its limits and RAM volume included, as JSON */
@@ -885,11 +963,16 @@ export interface RepositoryLimitsShowParams {}
 export interface RepositoryListParams {
   /** List type */
   kind?: string;
+  /** List the apps too whose disk lies aside here by an unfinished move, as rows of the state move_not_finished */
+  withMoves?: boolean;
   /** Output format */
   format?: string;
   /** Source machine or storage */
   from?: string;
 }
+
+/** List the ports on which the services of a repository listen, each with the kind of its address: own, every, loopback or machine (JSON result: complete, services). complete is false when a part was not read or changed */
+export interface RepositoryListensParams {}
 
 /** Walk the commit DAG from a starting commit (reads out-of-volume mirror) */
 export interface RepositoryLogParams {}
@@ -922,6 +1005,16 @@ export interface RepositoryMountParams {
   lineageBy?: string;
   /** Restore from checkpoint */
   checkpoint?: boolean;
+}
+
+/** Serve a port of a repository under its own number, which it did not get when it started. The route server acts some seconds later (JSON result: port, protocol, service, before, hadBy). A refusal has a code: in_use, reserved, no_entry_point, not_wanted, already_own, is_a_fork, lineage_unknown, not_found or router_silent */
+export interface RepositoryOwnPortParams {
+  /** The port of the app, 1 to 65535, as in its rediacc.tcp_ports or rediacc.udp_ports */
+  port: number;
+  /** tcp or udp */
+  protocol?: string;
+  /** A person has agreed that a deleted repository, which keeps the number, comes back at another one */
+  takeReserved?: boolean;
 }
 
 /** Change repository ownership */
@@ -1023,6 +1116,14 @@ export interface RepositoryPruneParams {
   dryRun?: boolean;
 }
 
+/** List what pushes have kept to send only the difference next time, on every datastore of the machine, and remove what is named (JSON) */
+export interface RepositoryPushBasesParams {
+  /** GUIDs to remove, separated by commas. Each is asked about again under its lock, and one that was opened or has a record stays */
+  remove?: string;
+  /** Remove those with a mark that pushes of this repository (GUID) have kept here */
+  of?: string;
+}
+
 /** List the copies that transfers have put aside in the datastore, and the transfers it refuses (JSON) */
 export interface RepositoryPutAsideListParams {}
 
@@ -1040,6 +1141,16 @@ export interface RepositoryRepairParams {
 export interface RepositoryResizeParams {
   /** New repository size */
   size: string;
+}
+
+/** Hold a repository back from everybody. For an install it has no route and no new certificate; for any other reason its web addresses answer with a plain page (JSON result: held, and state and reason while it is) */
+export interface RepositoryRouteHoldParams {
+  /** set: close every address and wait until none is served. status: look. certificate: order certificates while held, and wait. lift: open them again */
+  action: string;
+  /** certificate: the host names, at most 10, with commas between them */
+  hosts?: string;
+  /** set: why, person when left out. person and emergency go over the others, automatic over install. lift: lift only a hold for this reason, every one when left out */
+  reason?: string;
 }
 
 /** Point a grand repository's routes back at its own containers (JSON result) */
@@ -1079,6 +1190,16 @@ export interface RepositoryTrimParams {
   reportOnly?: boolean;
 }
 
+/** Bring a deleted repository back whose disk is still on the machine (JSON) */
+export interface RepositoryUndeleteParams {
+  /** The name that it gets, when another repository has its own by now */
+  as?: string;
+  /** The network ID that it gets, when another repository has its own by now */
+  newNetworkId?: number;
+  /** Bring it back although it was moved to another machine: the word of a person */
+  althoughMoved?: boolean;
+}
+
 /** Unmount a repository */
 export interface RepositoryUnmountParams {
   /** Create checkpoint before unmount */
@@ -1095,7 +1216,7 @@ export interface RepositoryUpParams {
   lineageBy?: string;
   /** Request dedicated TLS cert */
   tls?: boolean;
-  /** GUID of the old copy that runs in the place of the app since an earlier promote: stop it and start the app; only for a person who has said so */
+  /** GUID of the old copy that has run in the place of the app since an earlier promote: stop it and start the app; only for a person who has said so */
   takeNetworkBack?: string;
   /** Declared runtime (kube|docker) */
   runtime?: string;
@@ -1132,6 +1253,12 @@ export interface RepositoryVscodeExposeParams {}
 
 /** Stop and remove the repository's exposed VS Code container */
 export interface RepositoryVscodeUnexposeParams {}
+
+/** List what the containers of a repository have written that their next start loses, against what their images bring (JSON result: complete, writes). Fails when the list would not be whole */
+export interface RepositoryWritesParams {
+  /** The folders that each service keeps, which are left out, as JSON: an object with a list of whole paths for each service */
+  kept?: string;
+}
 
 /** Install and configure renet */
 export interface SetupParams {
@@ -1219,6 +1346,10 @@ export const RENET_FUNCTIONS = [
   'repository_commit_meta',
   'repository_create',
   'repository_delete',
+  'repository_delete_check',
+  'repository_delete_end',
+  'repository_delete_keep',
+  'repository_deleted_list',
   'repository_diff',
   'repository_docker_prune',
   'repository_down',
@@ -1229,19 +1360,24 @@ export const RENET_FUNCTIONS = [
   'repository_exact_browse_status',
   'repository_exec',
   'repository_expand',
+  'repository_exposure',
   'repository_fork',
   'repository_freeze',
   'repository_gpu_grant',
   'repository_gpu_revoke',
   'repository_health',
   'repository_info',
+  'repository_install',
+  'repository_install_status',
   'repository_limits_set',
   'repository_limits_show',
   'repository_list',
+  'repository_listens',
   'repository_log',
   'repository_logs',
   'repository_merge',
   'repository_mount',
+  'repository_own_port',
   'repository_ownership',
   'repository_permission_grant',
   'repository_permission_revoke',
@@ -1250,25 +1386,29 @@ export const RENET_FUNCTIONS = [
   'repository_policy_set',
   'repository_promote',
   'repository_prune',
+  'repository_push_bases',
   'repository_put_aside_list',
   'repository_repair',
   'repository_resize',
+  'repository_route_hold',
   'repository_route_reset',
   'repository_route_switch',
   'repository_status',
   'repository_template_apply',
   'repository_thaw',
   'repository_trim',
+  'repository_undelete',
   'repository_unmount',
   'repository_up',
   'repository_up_all',
   'repository_validate',
   'repository_vscode_expose',
   'repository_vscode_unexpose',
+  'repository_writes',
   'setup',
 ] as const;
 
-export const RENET_FUNCTIONS_VERSION = 'v4.0.1-695-g6c97a520';
+export const RENET_FUNCTIONS_VERSION = 'dev';
 
 export type RenetFunctionName = (typeof RENET_FUNCTIONS)[number];
 
@@ -1420,6 +1560,7 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'replica_discard',
   'replica_fork',
   'replica_publish',
+  'repository_arriving_drop',
   'repository_autostart_disable',
   'repository_autostart_disable_all',
   'repository_autostart_enable',
@@ -1430,6 +1571,10 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_commit_meta',
   'repository_create',
   'repository_delete',
+  'repository_delete_check',
+  'repository_delete_end',
+  'repository_delete_keep',
+  'repository_deleted_list',
   'repository_diff',
   'repository_docker_prune',
   'repository_down',
@@ -1440,6 +1585,7 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_exact_browse_status',
   'repository_exec',
   'repository_expand',
+  'repository_exposure',
   'repository_fork',
   'repository_freeze',
   'repository_fsck',
@@ -1448,14 +1594,21 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_gpu_revoke',
   'repository_health',
   'repository_info',
+  'repository_install',
+  'repository_install_status',
   'repository_limits_set',
   'repository_limits_show',
   'repository_list',
+  'repository_listens',
   'repository_log',
   'repository_logs',
   'repository_merge',
   'repository_migrate',
   'repository_mount',
+  'repository_move_abandon',
+  'repository_move_confirm',
+  'repository_move_finish',
+  'repository_own_port',
   'repository_ownership',
   'repository_permission_grant',
   'repository_permission_revoke',
@@ -1464,21 +1617,25 @@ export const RENET_BRIDGE_FUNCTIONS = [
   'repository_policy_set',
   'repository_promote',
   'repository_prune',
+  'repository_push_bases',
   'repository_put_aside_list',
   'repository_repair',
   'repository_resize',
+  'repository_route_hold',
   'repository_route_reset',
   'repository_route_switch',
   'repository_status',
   'repository_template_apply',
   'repository_thaw',
   'repository_trim',
+  'repository_undelete',
   'repository_unmount',
   'repository_up',
   'repository_up_all',
   'repository_validate',
   'repository_vscode_expose',
   'repository_vscode_unexpose',
+  'repository_writes',
   'setup',
 ] as const;
 
@@ -1554,6 +1711,10 @@ export type FunctionParamsMap = {
   repository_commit_meta: RepositoryCommitMetaParams;
   repository_create: RepositoryCreateParams;
   repository_delete: RepositoryDeleteParams;
+  repository_delete_check: RepositoryDeleteCheckParams;
+  repository_delete_end: RepositoryDeleteEndParams;
+  repository_delete_keep: RepositoryDeleteKeepParams;
+  repository_deleted_list: RepositoryDeletedListParams;
   repository_diff: RepositoryDiffParams;
   repository_docker_prune: RepositoryDockerPruneParams;
   repository_down: RepositoryDownParams;
@@ -1564,19 +1725,24 @@ export type FunctionParamsMap = {
   repository_exact_browse_status: RepositoryExactBrowseStatusParams;
   repository_exec: RepositoryExecParams;
   repository_expand: RepositoryExpandParams;
+  repository_exposure: RepositoryExposureParams;
   repository_fork: RepositoryForkParams;
   repository_freeze: RepositoryFreezeParams;
   repository_gpu_grant: RepositoryGpuGrantParams;
   repository_gpu_revoke: RepositoryGpuRevokeParams;
   repository_health: RepositoryHealthParams;
   repository_info: RepositoryInfoParams;
+  repository_install: RepositoryInstallParams;
+  repository_install_status: RepositoryInstallStatusParams;
   repository_limits_set: RepositoryLimitsSetParams;
   repository_limits_show: RepositoryLimitsShowParams;
   repository_list: RepositoryListParams;
+  repository_listens: RepositoryListensParams;
   repository_log: RepositoryLogParams;
   repository_logs: RepositoryLogsParams;
   repository_merge: RepositoryMergeParams;
   repository_mount: RepositoryMountParams;
+  repository_own_port: RepositoryOwnPortParams;
   repository_ownership: RepositoryOwnershipParams;
   repository_permission_grant: RepositoryPermissionGrantParams;
   repository_permission_revoke: RepositoryPermissionRevokeParams;
@@ -1585,21 +1751,25 @@ export type FunctionParamsMap = {
   repository_policy_set: RepositoryPolicySetParams;
   repository_promote: RepositoryPromoteParams;
   repository_prune: RepositoryPruneParams;
+  repository_push_bases: RepositoryPushBasesParams;
   repository_put_aside_list: RepositoryPutAsideListParams;
   repository_repair: RepositoryRepairParams;
   repository_resize: RepositoryResizeParams;
+  repository_route_hold: RepositoryRouteHoldParams;
   repository_route_reset: RepositoryRouteResetParams;
   repository_route_switch: RepositoryRouteSwitchParams;
   repository_status: RepositoryStatusParams;
   repository_template_apply: RepositoryTemplateApplyParams;
   repository_thaw: RepositoryThawParams;
   repository_trim: RepositoryTrimParams;
+  repository_undelete: RepositoryUndeleteParams;
   repository_unmount: RepositoryUnmountParams;
   repository_up: RepositoryUpParams;
   repository_up_all: RepositoryUpAllParams;
   repository_validate: RepositoryValidateParams;
   repository_vscode_expose: RepositoryVscodeExposeParams;
   repository_vscode_unexpose: RepositoryVscodeUnexposeParams;
+  repository_writes: RepositoryWritesParams;
   setup: SetupParams;
 };
 
@@ -1811,6 +1981,18 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'repository_delete': {
     requirements: { machine: true, team: true, repository: true },
   },
+  'repository_delete_check': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_delete_end': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_delete_keep': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_deleted_list': {
+    requirements: { machine: true, team: true },
+  },
   'repository_diff': {
     requirements: { machine: true, team: true, repository: true },
   },
@@ -1841,6 +2023,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'repository_expand': {
     requirements: { machine: true, team: true, repository: true },
   },
+  'repository_exposure': {
+    requirements: { machine: true, team: true, repository: true },
+  },
   'repository_fork': {
     requirements: { machine: true, team: true, repository: true },
   },
@@ -1859,6 +2044,12 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'repository_info': {
     requirements: { machine: true, team: true, repository: true },
   },
+  'repository_install': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_install_status': {
+    requirements: { machine: true, team: true, repository: true },
+  },
   'repository_limits_set': {
     requirements: { machine: true, team: true, repository: true },
   },
@@ -1867,6 +2058,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   },
   'repository_list': {
     requirements: { machine: true, team: true, organization: true },
+  },
+  'repository_listens': {
+    requirements: { machine: true, team: true, repository: true },
   },
   'repository_log': {
     requirements: { machine: true, team: true, repository: true },
@@ -1878,6 +2072,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_mount': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_own_port': {
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_ownership': {
@@ -1904,6 +2101,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'repository_prune': {
     requirements: { machine: true },
   },
+  'repository_push_bases': {
+    requirements: { machine: true, team: true },
+  },
   'repository_put_aside_list': {
     requirements: { machine: true, team: true },
   },
@@ -1911,6 +2111,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_resize': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_route_hold': {
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_route_reset': {
@@ -1931,6 +2134,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
   'repository_trim': {
     requirements: { machine: true },
   },
+  'repository_undelete': {
+    requirements: { machine: true, team: true, repository: true },
+  },
   'repository_unmount': {
     requirements: { machine: true, team: true, repository: true },
   },
@@ -1947,6 +2153,9 @@ export const FUNCTION_REQUIREMENTS: Record<RenetFunctionName, { requirements: Pa
     requirements: { machine: true, team: true, repository: true },
   },
   'repository_vscode_unexpose': {
+    requirements: { machine: true, team: true, repository: true },
+  },
+  'repository_writes': {
     requirements: { machine: true, team: true, repository: true },
   },
   'setup': {
@@ -2416,6 +2625,11 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         type: 'bool',
         default: 'false',
         help: 'The client knows that this is a fork: its mailers, schedules and workers are held back from its first start on',
+      },
+      notPublic: {
+        type: 'bool',
+        default: 'false',
+        help: 'Open no address of an app that the machine knows nothing of, whatever the backup says. A person opens it then',
       },
       expectAccountServer: {
         type: 'string',
@@ -3720,6 +3934,71 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         type: 'string',
         help: 'Grand repository GUID for tracking',
       },
+      now: {
+        type: 'bool',
+        help: 'Delete the disk at once: the word of a person, never offered to an AI, and the seam by which tests clean up. Without it an original stays for at least seven days',
+      },
+      expect: {
+        type: 'string',
+        help: 'What the client believes the repository to be, as JSON with name, lineage (fork or original) and grand. Refused when it is something else',
+      },
+    },
+  },
+  'repository_delete_check': {
+    name: 'repository_delete_check',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      expect: {
+        type: 'string',
+        help: 'What the client believes the repository to be, as JSON with name, lineage (fork or original) and grand. Refused when it is something else',
+      },
+    },
+  },
+  'repository_delete_end': {
+    name: 'repository_delete_end',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      now: {
+        type: 'bool',
+        help: 'Remove it before its time is over: the word of a person, never offered to an AI',
+      },
+      by: {
+        type: 'string',
+        help: 'Who orders it: person, for somebody at a terminal',
+        options: ['person'],
+      },
+    },
+  },
+  'repository_delete_keep': {
+    name: 'repository_delete_keep',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      reason: {
+        type: 'string',
+        help: 'The approval by which it is deleted',
+      },
+      movedTo: {
+        type: 'string',
+        help: 'The machine to which it was moved, when this is the end of a move and no delete',
+      },
+      expect: {
+        type: 'string',
+        help: 'What the client believes the repository to be, as JSON with name, lineage (fork or original) and grand. Refused when it is something else',
+      },
+    },
+  },
+  'repository_deleted_list': {
+    name: 'repository_deleted_list',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true },
+    params: {
     },
   },
   'repository_diff': {
@@ -3887,6 +4166,55 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
     },
   },
+  'repository_exposure': {
+    name: 'repository_exposure',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      action: {
+        type: 'string',
+        required: true,
+        help: 'status: only look. set: change what the other params name, and answer when the route server serves the app that way',
+        options: ['status', 'set'],
+      },
+      state: {
+        type: 'string',
+        help: 'set: <address>=<state>, several with a comma, in their order. The address is web, ports, all, or one port as tcp/25 or tcp/<service>/587. A login is for web only',
+      },
+      for: {
+        type: 'string',
+        help: 'set: how long the states apply, for example 24h, only towards more people. After it the address goes back by itself',
+      },
+      copies: {
+        type: 'string',
+        help: 'set: how a copy of this repository starts',
+        options: ['login', 'closed', 'original'],
+      },
+      autoClose: {
+        type: 'string',
+        help: 'set: whether it closes by itself on a critical security hole',
+        options: ['true', 'false'],
+      },
+      loginWays: {
+        type: 'string',
+        help: 'set: who comes in through a login: rediacc, own, or both with a comma',
+      },
+      loginGroups: {
+        type: 'string',
+        help: 'set: the groups of the own sign-in service that come in, with a comma between them',
+      },
+      by: {
+        type: 'string',
+        help: 'set: who sets it, for the record',
+      },
+      stricterOnly: {
+        type: 'bool',
+        default: 'false',
+        help: 'set: refuse a change that lets more people in',
+      },
+    },
+  },
   'repository_fork': {
     name: 'repository_fork',
     category: 'repository',
@@ -3904,6 +4232,11 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         help: 'Mark the fork read-only (refuses to mount; frozen commit/base)',
         options: ['true', 'false'],
       },
+      start: {
+        type: 'string',
+        help: 'Who reaches the fork: login (its ports are closed), closed, or original (as that one). Without it the first original says it',
+        options: ['login', 'closed', 'original'],
+      },
       readOnly: {
         type: 'bool',
         default: 'false',
@@ -3913,6 +4246,10 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       writable: {
         type: 'string',
         help: 'With read_only: comma-separated paths relative to the repository mount, or volume:<name> entries, that take writes into a tmpfs overlay',
+      },
+      endAfter: {
+        type: 'string',
+        help: 'The machine removes the fork by itself after this time, from 1m to 60m, up to about 5 minutes late. A second call for the same fork can only bring the end nearer',
       },
     },
   },
@@ -3997,6 +4334,48 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
     params: {
     },
   },
+  'repository_install': {
+    name: 'repository_install',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      size: {
+        type: 'string',
+        required: true,
+        help: 'Size of the repository (e.g., 10G)',
+        format: 'size',
+        units: ['G', 'T'],
+      },
+      copyGuid: {
+        type: 'string',
+        required: true,
+        help: 'GUID of the copy that is made to try the app',
+      },
+      copyNetworkId: {
+        type: 'string',
+        required: true,
+        help: 'Network ID of the copy, or auto',
+      },
+      plan: {
+        type: 'string',
+        required: true,
+        help: 'The plan as JSON: version, files, programs (name, mounts, start_seconds, has_check, idle) and kept',
+      },
+      settings: {
+        type: 'string',
+        help: 'The settings of the app, the text of its .env (secret)',
+      },
+    },
+  },
+  'repository_install_status': {
+    name: 'repository_install_status',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+    },
+  },
   'repository_limits_set': {
     name: 'repository_limits_set',
     category: 'repository',
@@ -4047,6 +4426,11 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         type: 'bool',
         help: 'Allow a memory cap below the repository\'s current memory use',
       },
+      by: {
+        type: 'string',
+        help: 'Who orders it: person, for somebody at a terminal, who alone may set more for a copy than it came with, or program',
+        options: ['person', 'program'],
+      },
     },
   },
   'repository_limits_show': {
@@ -4068,6 +4452,10 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         default: 'repo',
         help: 'List type',
       },
+      withMoves: {
+        type: 'bool',
+        help: 'List the apps too whose disk lies aside here by an unfinished move, as rows of the state move_not_finished',
+      },
       format: {
         type: 'string',
         help: 'Output format',
@@ -4077,6 +4465,14 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         help: 'Source machine or storage',
         ui: 'source-dropdown',
       },
+    },
+  },
+  'repository_listens': {
+    name: 'repository_listens',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
     },
   },
   'repository_log': {
@@ -4152,6 +4548,30 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         type: 'bool',
         help: 'Restore from checkpoint',
         options: ['true', 'false'],
+      },
+    },
+  },
+  'repository_own_port': {
+    name: 'repository_own_port',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      port: {
+        type: 'int',
+        required: true,
+        help: 'The port of the app, 1 to 65535, as in its rediacc.tcp_ports or rediacc.udp_ports',
+      },
+      protocol: {
+        type: 'string',
+        default: 'tcp',
+        help: 'tcp or udp',
+        options: ['tcp', 'udp'],
+      },
+      takeReserved: {
+        type: 'bool',
+        default: 'false',
+        help: 'A person has agreed that a deleted repository, which keeps the number, comes back at another one',
       },
     },
   },
@@ -4368,6 +4788,22 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
     },
   },
+  'repository_push_bases': {
+    name: 'repository_push_bases',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true },
+    params: {
+      remove: {
+        type: 'string',
+        help: 'GUIDs to remove, separated by commas. Each is asked about again under its lock, and one that was opened or has a record stays',
+      },
+      of: {
+        type: 'string',
+        help: 'Remove those with a mark that pushes of this repository (GUID) have kept here',
+      },
+    },
+  },
   'repository_put_aside_list': {
     name: 'repository_put_aside_list',
     category: 'repository',
@@ -4410,6 +4846,29 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
         help: 'New repository size',
         format: 'size',
         units: ['G', 'T'],
+      },
+    },
+  },
+  'repository_route_hold': {
+    name: 'repository_route_hold',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      action: {
+        type: 'string',
+        required: true,
+        help: 'set: close every address and wait until none is served. status: look. certificate: order certificates while held, and wait. lift: open them again',
+        options: ['set', 'status', 'certificate', 'lift'],
+      },
+      hosts: {
+        type: 'string',
+        help: 'certificate: the host names, at most 10, with commas between them',
+      },
+      reason: {
+        type: 'string',
+        help: 'set: why, person when left out. person and emergency go over the others, automatic over install. lift: lift only a hold for this reason, every one when left out',
+        options: ['install', 'person', 'emergency', 'automatic'],
       },
     },
   },
@@ -4500,6 +4959,26 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
     },
   },
+  'repository_undelete': {
+    name: 'repository_undelete',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      as: {
+        type: 'string',
+        help: 'The name that it gets, when another repository has its own by now',
+      },
+      newNetworkId: {
+        type: 'int',
+        help: 'The network ID that it gets, when another repository has its own by now',
+      },
+      althoughMoved: {
+        type: 'bool',
+        help: 'Bring it back although it was moved to another machine: the word of a person',
+      },
+    },
+  },
   'repository_unmount': {
     name: 'repository_unmount',
     category: 'repository',
@@ -4543,7 +5022,7 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
       },
       takeNetworkBack: {
         type: 'string',
-        help: 'GUID of the old copy that runs in the place of the app since an earlier promote: stop it and start the app; only for a person who has said so',
+        help: 'GUID of the old copy that has run in the place of the app since an earlier promote: stop it and start the app; only for a person who has said so',
       },
       runtime: {
         type: 'string',
@@ -4632,6 +5111,18 @@ export const FUNCTION_DEFINITIONS: Record<RenetFunctionName, FunctionDefinition>
     showInMenu: false,
     requirements: { machine: true, team: true, repository: true },
     params: {
+    },
+  },
+  'repository_writes': {
+    name: 'repository_writes',
+    category: 'repository',
+    showInMenu: false,
+    requirements: { machine: true, team: true, repository: true },
+    params: {
+      kept: {
+        type: 'string',
+        help: 'The folders that each service keeps, which are left out, as JSON: an object with a list of whole paths for each service',
+      },
     },
   },
   'setup': {
@@ -4768,6 +5259,10 @@ export const queueFunctions: QueueFunctionsType = {
   repository_commit_meta: (params) => ({ functionName: 'repository_commit_meta', params }),
   repository_create: (params) => ({ functionName: 'repository_create', params }),
   repository_delete: (params) => ({ functionName: 'repository_delete', params }),
+  repository_delete_check: (params) => ({ functionName: 'repository_delete_check', params }),
+  repository_delete_end: (params) => ({ functionName: 'repository_delete_end', params }),
+  repository_delete_keep: (params) => ({ functionName: 'repository_delete_keep', params }),
+  repository_deleted_list: (params) => ({ functionName: 'repository_deleted_list', params }),
   repository_diff: (params) => ({ functionName: 'repository_diff', params }),
   repository_docker_prune: (params) => ({ functionName: 'repository_docker_prune', params }),
   repository_down: (params) => ({ functionName: 'repository_down', params }),
@@ -4778,19 +5273,24 @@ export const queueFunctions: QueueFunctionsType = {
   repository_exact_browse_status: (params) => ({ functionName: 'repository_exact_browse_status', params }),
   repository_exec: (params) => ({ functionName: 'repository_exec', params }),
   repository_expand: (params) => ({ functionName: 'repository_expand', params }),
+  repository_exposure: (params) => ({ functionName: 'repository_exposure', params }),
   repository_fork: (params) => ({ functionName: 'repository_fork', params }),
   repository_freeze: (params) => ({ functionName: 'repository_freeze', params }),
   repository_gpu_grant: (params) => ({ functionName: 'repository_gpu_grant', params }),
   repository_gpu_revoke: (params) => ({ functionName: 'repository_gpu_revoke', params }),
   repository_health: (params) => ({ functionName: 'repository_health', params }),
   repository_info: (params) => ({ functionName: 'repository_info', params }),
+  repository_install: (params) => ({ functionName: 'repository_install', params }),
+  repository_install_status: (params) => ({ functionName: 'repository_install_status', params }),
   repository_limits_set: (params) => ({ functionName: 'repository_limits_set', params }),
   repository_limits_show: (params) => ({ functionName: 'repository_limits_show', params }),
   repository_list: (params) => ({ functionName: 'repository_list', params }),
+  repository_listens: (params) => ({ functionName: 'repository_listens', params }),
   repository_log: (params) => ({ functionName: 'repository_log', params }),
   repository_logs: (params) => ({ functionName: 'repository_logs', params }),
   repository_merge: (params) => ({ functionName: 'repository_merge', params }),
   repository_mount: (params) => ({ functionName: 'repository_mount', params }),
+  repository_own_port: (params) => ({ functionName: 'repository_own_port', params }),
   repository_ownership: (params) => ({ functionName: 'repository_ownership', params }),
   repository_permission_grant: (params) => ({ functionName: 'repository_permission_grant', params }),
   repository_permission_revoke: (params) => ({ functionName: 'repository_permission_revoke', params }),
@@ -4799,21 +5299,25 @@ export const queueFunctions: QueueFunctionsType = {
   repository_policy_set: (params) => ({ functionName: 'repository_policy_set', params }),
   repository_promote: (params) => ({ functionName: 'repository_promote', params }),
   repository_prune: (params) => ({ functionName: 'repository_prune', params }),
+  repository_push_bases: (params) => ({ functionName: 'repository_push_bases', params }),
   repository_put_aside_list: (params) => ({ functionName: 'repository_put_aside_list', params }),
   repository_repair: (params) => ({ functionName: 'repository_repair', params }),
   repository_resize: (params) => ({ functionName: 'repository_resize', params }),
+  repository_route_hold: (params) => ({ functionName: 'repository_route_hold', params }),
   repository_route_reset: (params) => ({ functionName: 'repository_route_reset', params }),
   repository_route_switch: (params) => ({ functionName: 'repository_route_switch', params }),
   repository_status: (params) => ({ functionName: 'repository_status', params }),
   repository_template_apply: (params) => ({ functionName: 'repository_template_apply', params }),
   repository_thaw: (params) => ({ functionName: 'repository_thaw', params }),
   repository_trim: (params) => ({ functionName: 'repository_trim', params }),
+  repository_undelete: (params) => ({ functionName: 'repository_undelete', params }),
   repository_unmount: (params) => ({ functionName: 'repository_unmount', params }),
   repository_up: (params) => ({ functionName: 'repository_up', params }),
   repository_up_all: (params) => ({ functionName: 'repository_up_all', params }),
   repository_validate: (params) => ({ functionName: 'repository_validate', params }),
   repository_vscode_expose: (params) => ({ functionName: 'repository_vscode_expose', params }),
   repository_vscode_unexpose: (params) => ({ functionName: 'repository_vscode_unexpose', params }),
+  repository_writes: (params) => ({ functionName: 'repository_writes', params }),
   setup: (params) => ({ functionName: 'setup', params }),
 };
 

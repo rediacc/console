@@ -306,6 +306,7 @@ Set infrastructure configuration for a machine (machine-specific: IPs, domain, p
 
 - `--public-ipv4 <ip>`: Public IPv4 address (per-machine)
 - `--public-ipv6 <ip>`: Public IPv6 address (per-machine)
+- `--private-address <ip>`: Address of the machine on a private network or VPN, where apps with private addresses are served (per-machine). Pass `none` to take it away.
 - `--base-domain <domain>`: Base domain for applications (per-machine)
 - `--cert-email <email>`: Email for TLS certificate notifications (shared across machines)
 - `--cf-dns-token <token>`: Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin.
@@ -327,6 +328,7 @@ Push infrastructure config to machine (Traefik proxy, router, Cloudflare DNS). R
 **Options:**
 
 - `--debug`: Enable debug output
+- `-y, --yes`: Skip confirmation prompt
 
 > MCP excluded: Applies the infra block to the machine: proxy, router, certificates and public DNS records. It changes what the world can reach.
 

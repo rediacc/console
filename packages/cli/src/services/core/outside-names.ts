@@ -219,6 +219,9 @@ function lineFilter(all: Outside): (text: string) => string {
   return (text) => text.replaceAll(/[\w.:-]+/g, (word) => (ID.test(word) ? word : standsFor(word)));
 }
 
+/** In the place of a reason: a text of the machine about why can have a path or another app in it. */
+export const NOT_SAID = 'the reason is not given to this connection';
+
 /** A text that no sentence of rdc is, on its way out. */
 export function lineWithinLimits(text: string): string {
   return view()?.line(text) ?? text;

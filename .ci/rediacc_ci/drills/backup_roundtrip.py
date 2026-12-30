@@ -12,11 +12,11 @@ It deliberately does NOT use `./rdc.sh`, because rdc rebuilds and redeploys rene
 
 THE THREE THINGS THAT MAKE IT WORK, none of them obvious:
 
-1. THE HOST HEADER NAMES THE UNIVERSE. `renewalUrlFor` (private/account/src/routes/license.ts:36) derives the licence's renewalUrl from `envConfig.baseUrl`, which is `PUBLIC_SITE_URL ?? url.host` (app.ts:534). renet then derives the backup SESSION url from that renewalUrl by suffix swap (cmd/renet/backup_snapshot.go:540). Issue the licence over localhost and the VM gets a session URL it cannot dial. Every call below therefore goes to 192.168.111.254:4800, never localhost.
+1. THE HOST HEADER NAMES THE UNIVERSE. `renewalUrlFor` (private/account/src/routes/license.ts:36) derives the licence's renewalUrl from `envConfig.baseUrl`, which is `PUBLIC_SITE_URL ?? url.host` (app.ts:534). renet then derives the backup SESSION url from that renewalUrl by suffix swap (cmd/renet/backup_snapshot.go:616). Issue the licence over localhost and the VM gets a session URL it cannot dial. Every call below therefore goes to 192.168.111.254:4800, never localhost.
 
 2. ONLY THE SERVER CAN MINT A USABLE LICENCE. `.ci/scripts/private/license-mint` cannot stand in: it never sets `grandGuid` (its payload literal has no such field), and `snapshotOneRepo` refuses a licence without one -- "repository license carries no grandGuid, so the object-key lineage is unknown". The lineage IS the object-key prefix, so there is nothing to upload under.
 
-3. THE RESTORE TARGET NEEDS ITS OWN LICENCE. Without one, `resolveRestoreLicense` (cmd/renet/backup_restore.go:360) falls back to the FIRST installed licence carrying any renewalUrl, with no preference for one covering the lineage being restored. On a machine holding licences from an earlier session that is a DIFFERENT SUBSCRIPTION, and the restore dies on `404 BACKUP_MANIFEST_MISSING` -- an error that names the manifest, not the credential that was actually wrong. See docs/backup-storage/09-*.md.
+3. THE RESTORE TARGET NEEDS ITS OWN LICENCE. Without one, `resolveRestoreLicense` (cmd/renet/backup_restore.go:373) falls back to the FIRST installed licence carrying any renewalUrl, with no preference for one covering the lineage being restored. On a machine holding licences from an earlier session that is a DIFFERENT SUBSCRIPTION, and the restore dies on `404 BACKUP_MANIFEST_MISSING` -- an error that names the manifest, not the credential that was actually wrong. See docs/backup-storage/09-*.md.
 
 Prerequisites: worker VM at 192.168.111.11 reachable as SSH_USER (default $USER) with SSH_KEY (default the renet-staged id_rsa), docker on the host, a renet built from this tree already installed on the VM, and the local plane running.
 

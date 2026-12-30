@@ -207,6 +207,11 @@ const InfraConfigSchema = z.object({
     .string()
     .refine((v) => ipVersion(v) === 6, 'Must be a valid IPv6 address')
     .optional(),
+  // Where the router serves the apps that only a private network or a VPN may reach. The machine decides which address it takes.
+  privateAddress: z
+    .string()
+    .refine((v) => ipVersion(v) !== 0, 'Must be a valid IP address')
+    .optional(),
   baseDomain: domain.optional(),
   tcpPorts: z.array(port).optional(),
   udpPorts: z.array(port).optional(),

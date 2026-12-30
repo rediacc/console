@@ -5,8 +5,8 @@
  * publishes on the server's address: an HTTPS route or a forwarded TCP/UDP port (an HL7 or DICOM port, say). Drawn as
  * one server holding three systems: the first system's direct connection to the second is refused, while its data
  * reaches the second through the port the second publishes; the third is untouched.
- * Sources (code wins over the docs' "own network"): private/renet/pkg/daemon/systemd.go:541-544, 559-563, 589-627
- * (a dockerd per repository); private/renet/pkg/ebpf/socket_isolation.c:136-177 (connect4 filters only 127.0.0.0/8:
+ * Sources (code wins over the docs' "own network"): private/renet/pkg/daemon/systemd.go:553-556, 559-563, 589-627
+ * (a dockerd per repository); private/renet/pkg/ebpf/socket_isolation.c:177-217 (connect4 filters only 127.0.0.0/8:
  * another repository's /26 is refused, any other destination, the server's own address included, is allowed);
  * packages/www/src/content/docs/en/rules-of-rediacc-networking.md (routes, `rediacc.tcp_ports` / `udp_ports` labels),
  * limits-networking.md (ports open by default, opening another).

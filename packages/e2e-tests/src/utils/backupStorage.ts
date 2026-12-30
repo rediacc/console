@@ -337,7 +337,7 @@ export function chunkVerbs(env: NodeJS.ProcessEnv = process.env): { run: string;
   };
 }
 
-/** One NDJSON record of `renet backup snapshot` (cmd/renet/backup_snapshot.go:34). */
+/** One NDJSON record of `renet backup snapshot` (cmd/renet/backup_snapshot.go:38). */
 export interface SnapshotRecord {
   guid: string;
   status: 'stored' | 'skipped' | 'planned' | 'quota-refused' | 'failed';

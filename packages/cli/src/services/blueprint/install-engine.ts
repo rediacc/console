@@ -1,7 +1,7 @@
 /**
  * What the engine takes and answers for an install: `repository_install` and `repository_install_status`.
  *
- * WRITTEN BY HAND after the engine's own definition (renet cmd/renet/repository_install.go and pkg/installs/plan.go), and only until the generated contract (@rediacc/shared/renet-contract) has both functions. Their access stands in DELETED_FUNCTIONS (../repo/deleted-contract.ts), whose test goes red at that time.
+ * WRITTEN BY HAND after the engine's own definition (renet cmd/renet/repository_install.go and pkg/installs/plan.go): the generated contract (@rediacc/shared/renet-contract) has both functions and their params, and neither the plan nor the answers.
  */
 
 import { z } from 'zod';

@@ -1,7 +1,7 @@
 {
   "lane": "test-renet-go",
   "of": 2,
-  "generatedAt": "2026-12-26T22:21:59.934Z",
+  "generatedAt": "2026-12-30T09:08:36.403Z",
   "legs": [
     {
       "index": 1,
@@ -46,7 +46,15 @@
         "github.com/rediacc/renet/pkg/systemctl",
         "github.com/rediacc/renet/pkg/infra/vm/windows",
         "github.com/rediacc/renet/pkg/hostcatalog",
-        "github.com/rediacc/renet/pkg/vulndb/feed"
+        "github.com/rediacc/renet/pkg/vulndb/feed",
+        "github.com/rediacc/renet/pkg/appguard",
+        "github.com/rediacc/renet/pkg/deleted",
+        "github.com/rediacc/renet/pkg/gatesocket",
+        "github.com/rediacc/renet/pkg/installs",
+        "github.com/rediacc/renet/pkg/kube/object",
+        "github.com/rediacc/renet/pkg/oauthlogin",
+        "github.com/rediacc/renet/pkg/runcgate",
+        "github.com/rediacc/renet/pkg/runcgate/runcgatetest"
       ]
     },
     {

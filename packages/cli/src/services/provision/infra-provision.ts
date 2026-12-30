@@ -30,6 +30,7 @@ import {
   isRefusal,
 } from './cloudflare-dns.js';
 import { infraPushFailed } from './infra-push-failed.js';
+import { askAboutPrivateAddress } from './private-address.js';
 
 /** See {@link PushInfraOptions.onRefusal}. */
 type OnRefusal = 'stop' | 'warn';
@@ -66,6 +67,7 @@ export function buildInfraPayload(
   payload.team_name = configLevel.team ?? '';
   if (infra.publicIPv4) payload.public_ipv4 = infra.publicIPv4;
   if (infra.publicIPv6) payload.public_ipv6 = infra.publicIPv6;
+  payload.private_address = infra.privateAddress; // left out of the JSON without one
   if (infra.baseDomain) payload.base_domain = infra.baseDomain;
   if (configLevel.certEmail) payload.cert_email = configLevel.certEmail;
   if (configLevel.cfDnsApiToken) payload.cf_dns_api_token = configLevel.cfDnsApiToken;
@@ -532,12 +534,13 @@ async function runPushJob(
  * Flow:
  * 1. Load machine config + SSH keys from context
  * 2. Ask Cloudflare whether it takes the token (askAboutToken); a refusal ends the push before the machine is touched. In a setup it only leaves the push out, unless the machine is known to have no token yet
- * 3. Build infra JSON (snake_case keys for Go)
- * 4. Upload the cached acme.json over SSH (before the job)
- * 5. One `infra-push` job: `renet proxy configure` with the JSON as its payload, then `renet proxy install`
- * 6. Step on success: ensure Cloudflare DNS records for the machine subdomain. A refused record is a warning with an exit code
+ * 3. Ask the machine about its private address (askAboutPrivateAddress); a refusal ends the push before anything is changed there
+ * 4. Build infra JSON (snake_case keys for Go)
+ * 5. Upload the cached acme.json over SSH (before the job)
+ * 6. One `infra-push` job: `renet proxy configure` with the JSON as its payload, then `renet proxy install`
+ * 7. Step on success: ensure Cloudflare DNS records for the machine subdomain. A refused record is a warning with an exit code
  *
- * Resolves true when the job finished here or was left out, false when it was handed back still running (its step runs when `rdc job wait` or the finished notice sees it finish).
+ * Resolves true when the job finished here or was left out, false when a person said no to a question of the push, and when the job was handed back still running (its step runs when `rdc job wait` or the finished notice sees it finish).
  */
 export async function pushInfraConfig(
   machineName: string,
@@ -565,6 +568,16 @@ export async function pushInfraConfig(
     return true;
   }
 
+  const verdict = await askAboutPrivateAddress({
+    machineName,
+    machine,
+    sshPrivateKey,
+    settings: buildInfraPayload(machineName, machine.infra, {}),
+    debug,
+    isSetup: onRefusal === 'warn',
+  });
+  if (!verdict) return false;
+
   sayNoDns(machineName, machine.infra, token, debug);
 
   const team = (await configService.applyDefaults({})).team ?? '';
@@ -578,5 +591,5 @@ export async function pushInfraConfig(
     await uploadCachedCerts(machine, sshPrivateKey, machine.infra.baseDomain, debug);
   }
 
-  return runPushJob(machineName, infraJSON, debug, onRefusal);
+  return runPushJob(machineName, infraJSON, debug, onRefusal).catch(verdict.onFailure);
 }

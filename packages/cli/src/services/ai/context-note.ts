@@ -164,6 +164,7 @@ function addMachines(resources: NonNullable<RdcConfig['resources']>, into: Set<s
         machine.datastore,
         machine.infra?.publicIPv4,
         machine.infra?.publicIPv6,
+        machine.infra?.privateAddress,
         machine.infra?.baseDomain,
         machine.cluster?.cluster,
         machine.cluster?.pool,

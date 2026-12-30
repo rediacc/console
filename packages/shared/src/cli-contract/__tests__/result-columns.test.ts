@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { interfaceFields } from '../../renet-contract/__tests__/list-type-fields.js';
 import {
   assertResultColumnKeys,
   commandPathOf,
@@ -26,17 +27,6 @@ function readText(relative: string): string {
 
 const contract = JSON.parse(readText('../data/contract.json')) as ContractFile;
 const pathKeys = new Set(contract.commands.map((command) => command.pathKey));
-const listTypes = readText('../../renet-contract/data/list-types.generated.ts');
-
-/** Field name -> declared type text, of one generated interface. */
-function interfaceFields(name: string): Map<string, string> {
-  const open = new RegExp(`export interface ${name} \\{`).exec(listTypes);
-  if (!open) throw new Error(`interface ${name} is not in list-types.generated.ts`);
-  const body = listTypes.slice(open.index + open[0].length, listTypes.indexOf('\n}', open.index));
-  const fields = new Map<string, string>();
-  for (const match of body.matchAll(/^\s+(\w+)\??:\s*([^;]+);/gm)) fields.set(match[1], match[2]);
-  return fields;
-}
 
 /** Whether a dotted path resolves through the declared interfaces. */
 function declares(typeName: string, path: string): boolean {

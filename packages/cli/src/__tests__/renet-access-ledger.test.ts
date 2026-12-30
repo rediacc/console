@@ -70,6 +70,8 @@ const LEDGER: Record<string, string[]> = {
   'services/jobs/run-job-live.ts::liveClaimExec::connectForJobs': ['read-only'],
   // A step that runs late reads the finished job's log.
   'services/jobs/run-job-live.ts::liveStepRunnerDeps::connectForJobs': ['read-only'],
+  // Settings are checked with the renet that is to serve them, so an older one is replaced first.
+  'services/provision/private-address.ts::ask::acquireRemoteRenet': ['provision'],
   'services/renet/machine-bootstrap.ts::bootstrapMachine::acquireRemoteRenet': ['provision'],
   // The serve job routes moved out of server.ts; the ledger had not followed (found by J17, pre-existing).
   'services/serve/job-routes.ts::pollOnce::connectForJobs': ['read-only'],

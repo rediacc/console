@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '6cf6178512bcb0ac';
+export const CLI_CONTRACT_VERSION = 'da65b65b6fa52c54';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "6cf6178512bcb0ac",
+  "version": "da65b65b6fa52c54",
   "languages": [
     "en"
   ],
@@ -11119,6 +11119,18 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "options.debug",
           "label": "Enable debug output"
+        },
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
         }
       ],
       "positionals": [
@@ -11190,6 +11202,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.machine.infra.set.optionPublicIPv6",
           "label": "Public IPv6 address (per-machine)"
+        },
+        {
+          "flags": "--private-address <ip>",
+          "long": "private-address",
+          "valueTaking": true,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.infra.set.optionPrivateAddress",
+          "label": "Address of the machine on a private network or VPN, where apps with private addresses are served (per-machine). Pass `none` to take it away."
         },
         {
           "flags": "--base-domain <domain>",

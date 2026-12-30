@@ -700,7 +700,7 @@ Moved verbatim from `config provider *` (06 §2), positional name migration.
 #### `machine infra set|show|push` + `machine infra cert pull|push|status|clear`
 Moved from `config infra *` + `config cert-cache *` (06 §2; §1 tree omission flagged as U1). `[P0-DECIDED]` cert-cache is nested as `machine infra cert` (it caches the TLS material infra provisions; keeping it under infra keeps machine's top level flat).
 - `set <machine>`: flags kept (`--public-ipv4`, `--public-ipv6`, `--base-domain`,
-`--cert-email`, `--cf-dns-token`, `--tcp-ports`, `--udp-ports`).
+`--cert-email`, `--cf-dns-token`, `--tcp-ports`, `--udp-ports`), and `--private-address <ip>|none`.
   Help: `Set infrastructure settings for a machine.`
 - `show <machine>`: Help: `Show infrastructure settings.` MCP: mcp(read) (as today's
 `config infra show`).

@@ -60,7 +60,7 @@ const liveDeps: ExecutorObservationDeps = {
 };
 
 /** The step that settles the registration behind a failed job of this function. */
-const SETTLES_REGISTRATION: ReadonlyMap<string, string> = new Map([
+export const SETTLES_REGISTRATION: ReadonlyMap<string, string> = new Map([
   ['repository_create', 'rollbackCreate'],
   ['repository_install', 'settleInstall'],
 ]);

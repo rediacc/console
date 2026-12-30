@@ -11,10 +11,10 @@ language: en
 proofs:
   - id: checkpoint-create
     ref: agent:checkpoint_commands.go#runCheckpointCreate
-    hash: 'a29234ae57e9'
+    hash: '5925c5cdeefa'
   - id: checkpoint-restore
     ref: agent:checkpoint_commands.go#runCheckpointRestore
-    hash: 'f1a0755f3d42'
+    hash: '25ac43a59142'
 ---
 
 # Live Migration Rules

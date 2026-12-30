@@ -8,7 +8,7 @@
  * Shipped claims only (handover for-healthcare.md, checked against the code): each repository its own key, each its
  * own Docker engine and storage; a connection to another repository's internal (loopback) addresses is refused, and
  * repositories reach each other only through what one publishes on the server's address, an HTTPS route or a
- * forwarded TCP/UDP port (private/renet/pkg/ebpf/socket_isolation.c:136-177 filters 127.0.0.0/8 only; docs
+ * forwarded TCP/UDP port (private/renet/pkg/ebpf/socket_isolation.c:177-217 filters 127.0.0.0/8 only; docs
  * rules-of-rediacc-networking.md, limits-networking.md); machines cannot delete backups, a delete (and a shortening of
  * the window) waits 7 days by default, owners and admins are mailed, and it can be undone (private/account/src/
  * services/backup-storage.service.ts setImmutability, backup-gc.service.ts BACKUP_INTENT_EVENTS); restores beside the

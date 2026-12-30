@@ -131,6 +131,10 @@ export const InfraConfigSchema = z.object({
     .string()
     .refine((v) => isIP(v) === 6, 'Must be a valid IPv6 address')
     .optional(),
+  privateAddress: z
+    .string()
+    .refine((v) => isIP(v) !== 0, 'Must be a valid IP address')
+    .optional(),
   baseDomain: domain.optional(),
   tcpPorts: z.array(port).optional(),
   udpPorts: z.array(port).optional(),

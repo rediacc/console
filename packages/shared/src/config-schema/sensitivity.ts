@@ -132,6 +132,7 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/resources/machines/*/knownHosts': { kind: 'pii' },
   '/resources/machines/*/infra/publicIPv4': { kind: 'pii' },
   '/resources/machines/*/infra/publicIPv6': { kind: 'pii' },
+  '/resources/machines/*/infra/privateAddress': { kind: 'pii' },
   // Published DNS, but it identifies the deployment exactly like the sibling public IPs it resolves to — same kind, or redacting the IPs is pointless.
   '/resources/machines/*/infra/baseDomain': { kind: 'pii' },
   // Firewall topology (arrays of primitives registered at the array level, like backupStrategies/*/include below).

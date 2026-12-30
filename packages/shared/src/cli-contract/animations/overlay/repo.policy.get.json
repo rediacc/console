@@ -64,8 +64,8 @@
       "packages/cli/src/commands/repo-policy.ts:123",
       "packages/cli/src/commands/repo-policy.ts:327",
       "packages/cli/src/commands/repo-policy.ts:560",
-      "private/renet/pkg/functions/commands/repository.go:1574",
-      "private/renet/pkg/functions/commands/repository_limits.go:110"
+      "private/renet/pkg/functions/commands/repository.go:1747",
+      "private/renet/pkg/functions/commands/repository_limits.go:125"
     ]
   }
 }

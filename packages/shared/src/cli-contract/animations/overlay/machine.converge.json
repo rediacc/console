@@ -87,9 +87,9 @@
       "packages/cli/src/services/executor/local-executor-provision.ts:82",
       "packages/cli/src/services/executor/local-executor.ts:411",
       "packages/cli/src/services/jobs/step-timing.ts:44",
-      "private/renet/cmd/renet/runtime_converge.go:398",
-      "private/renet/cmd/renet/runtime_converge.go:601",
-      "private/renet/cmd/renet/runtime_converge.go:648",
+      "private/renet/cmd/renet/runtime_converge.go:407",
+      "private/renet/cmd/renet/runtime_converge.go:611",
+      "private/renet/cmd/renet/runtime_converge.go:672",
       "packages/cli/src/commands/machine/converge.ts:108"
     ]
   }

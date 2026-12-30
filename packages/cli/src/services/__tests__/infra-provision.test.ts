@@ -51,7 +51,8 @@ vi.mock('../machine/machine-connection.js', () => ({
       sftp: {
         execStreaming: vi.fn((cmd: string) => {
           execCalls.push(cmd);
-          return Promise.resolve(0);
+          // The renet of this machine does not know private addresses.
+          return Promise.resolve(cmd.includes('--check') ? 97 : 0);
         }),
       },
     }),
@@ -315,7 +316,10 @@ describe('pushInfraConfig runs one infra-push job', () => {
       cf_dns_api_token: 'cf-secret',
     });
     expect(call.jobSteps.map((step) => step.name)).toEqual(['ensureMachineDns']);
-    expect(execCalls).toEqual([]);
+    // Nothing else runs on the machine before the job than the question about its private address.
+    expect(execCalls.map((command) => command.split(' ').slice(-3).join(' '))).toEqual([
+      'proxy configure --check',
+    ]);
   });
 
   it('a machine without a base domain makes no certificate upload', async () => {

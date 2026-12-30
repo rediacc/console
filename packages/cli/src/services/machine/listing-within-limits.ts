@@ -3,7 +3,9 @@
  *
  * A machine lists all that is on it. A connection hears of an app that it covers as anybody does, and of every other one the id, the
  * state and the size: no name, no container, no address and no text of it. Each field that stays is listed here, of a section as well as
- * of a row, so one that a newer renet adds is left out until somebody has decided about it. A row of an app that is covered stays whole.
+ * of a row, so one that a newer renet adds is left out until somebody has decided about it. A row of an app that is covered stays whole, but for the reasons in it.
+ * No reason and no error of the machine is given, of no app and of no section: such a text can have a path or another app in it. What happened, and
+ * when, stays. listing-texts.test.ts has each text field of the generated types, and is red for a new one.
  * Without limits a listing stays as it is.
  */
 
@@ -17,6 +19,8 @@ import type {
   CertificatesSection,
   ContainerInfo,
   ContainersResult,
+  DockerBridge,
+  DockerWait,
   HealthDriftEntry,
   HealthDriftSummary,
   InterruptedRepository,
@@ -32,20 +36,24 @@ import type {
   SystemInfo,
   TransfersSection,
 } from '@rediacc/shared/renet-contract/data/list-types.generated';
-import { coverage, isNameCovered } from '../core/outside-names.js';
+import { t } from '../../i18n/index.js';
+import { isAiAsking } from '../../utils/ai-asking.js';
+import { omitKey } from '../../utils/omit-key.js';
+import { coverage, isNameCovered, lineWithinLimits, NOT_SAID } from '../core/outside-names.js';
 import { areNamesHidden } from '../core/request-context.js';
 import { jobsWithinLimits } from '../jobs/covered-jobs.js';
 
 type IsCovered = (id: string) => boolean;
-
-/** In the place of a reason that a sentence needs. */
-const NOT_SAID = 'the reason is not given to this connection';
 
 function only<T extends object, K extends keyof T>(row: T, fields: readonly K[]): Pick<T, K> {
   return Object.fromEntries(
     fields.filter((field) => field in row).map((field) => [field, row[field]])
   ) as Pick<T, K>;
 }
+
+/** The same with NOT_SAID in the place of this text, when it has one. */
+const notSaid = <T extends object>(row: T, text: keyof T): T =>
+  row[text] ? { ...row, [text]: NOT_SAID } : row;
 
 /** renet writes a list that has nothing as null. */
 const each = <T>(rows: readonly T[] | null | undefined, change: (row: T, at: number) => T): T[] =>
@@ -60,8 +68,34 @@ const REPOSITORY = [
   ...(['start_failures', 'systemd_installed', 'total_volumes', 'volume_status'] as const),
 ] as const;
 
+/** That the machine could not read it whole. */
+const notRead = (row: object) =>
+  (row as { look_error?: string }).look_error
+    ? { look_error: t('services.machineList.notRead') }
+    : {};
+
+/** An app whose move has not finished. The sentence of the machine has the other machine and a command in it. */
+const openMove = <T extends { name: string }>(row: T): T => ({
+  ...row,
+  ...{ command: '', text: t('services.machineList.moveOpen', { guid: row.name }) },
+});
+
+/** A covered row. Why something of it failed is a text of the machine that can have a path or another app in it, so the reasons stay out. */
+function withoutReasons<T extends object>(row: T): T {
+  const { start_error: start, record_error: record } = row as Partial<RepositoryInfo>;
+  const why = t('services.machineList.reasonNotGiven');
+  return {
+    // `renet repository list` has a move that has not finished as a row among the others.
+    ...('step' in row ? openMove(row as unknown as T & { name: string }) : row),
+    ...notRead(row),
+    ...(start && { start_error: why }),
+    ...(record && { record_error: why }),
+  };
+}
+
 const repository = (row: RepositoryInfo): RepositoryInfo => ({
   ...only(row, REPOSITORY),
+  ...notRead(row),
   external_volume_names: [],
 });
 
@@ -70,9 +104,25 @@ const CONTAINER = [
   ...(['cpu_percent', 'memory_percent', 'memory_usage', 'net_io', 'block_io'] as const),
 ] as const;
 
+/** How the check of a container stands, without what it has printed. */
+const standing = ({ health }: ContainerInfo) =>
+  health && { health: only(health, ['failing_streak', 'status']) };
+
+/** What the check of an app has printed is its own, as its log is. */
+const ownContainer = (row: ContainerInfo): ContainerInfo =>
+  row.health?.log
+    ? {
+        ...row,
+        health: {
+          ...row.health,
+          log: row.health.log.map((one) => ({ ...one, output: lineWithinLimits(one.output) })),
+        },
+      }
+    : row;
+
 const container = (row: ContainerInfo): ContainerInfo => ({
   ...only(row, CONTAINER),
-  ...(row.health && { health: only(row.health, ['failing_streak', 'status']) }),
+  ...standing(row),
   ...{ name: row.id, image: '', command: '', ports: '', port_mappings: [] },
 });
 
@@ -93,6 +143,13 @@ const LICENSE = [
 ] as const;
 
 const BLOCKED = ['at', 'code', 'reason', 'repositoryGuid', 'source'] as const;
+
+/** The code says what it is about, and stays. The message is a sentence of the machine or an error of it. */
+const ownLicense = (row: LicenseStatusEntry): LicenseStatusEntry => ({
+  ...notSaid(row, 'message'),
+  ...(row.blockedBackup && { blockedBackup: notSaid(row.blockedBackup, 'message') }),
+  ...(row.lastRenewal && { lastRenewal: notSaid(row.lastRenewal, 'message') }),
+});
 
 const license = (row: LicenseStatusEntry): LicenseStatusEntry => ({
   ...only(row, LICENSE),
@@ -126,6 +183,12 @@ const storageOf = (all: StorageHealthResult, isCovered: IsCovered): StorageHealt
   repositories: each(all.repositories, (row) => (isCovered(row.guid) ? row : storage(row))),
 });
 
+/** The sentence of the machine has paths and a command in it, so only which work was cut off is said. */
+const ownInterrupted = (row: InterruptedRepository): InterruptedRepository => ({
+  ...omitKey(row, 'command'),
+  text: t('services.machineList.cutOff', { guid: row.guid, operation: row.operation }),
+});
+
 const interrupted = (row: InterruptedRepository): InterruptedRepository => ({
   ...only(row, ['guid', 'operation', 'path', 'since']),
   text: row.operation,
@@ -135,7 +198,9 @@ const COUNTED = ['docker_version', 'running_count', 'stopped_count', 'total_coun
 
 const containersOf = (all: ContainersResult, isCovered: IsCovered): ContainersResult => ({
   ...only(all, COUNTED),
-  containers: each(all.containers, (row) => (isCovered(row.repository) ? row : container(row))),
+  containers: each(all.containers, (row) =>
+    isCovered(row.repository) ? ownContainer(row) : container(row)
+  ),
 });
 
 const servicesOf = (all: ServicesResult, isCovered: IsCovered): ServicesResult => ({
@@ -147,12 +212,12 @@ const servicesOf = (all: ServicesResult, isCovered: IsCovered): ServicesResult =
 const SYSTEM_CONTAINER = [
   ...CONTAINER,
   ...(['name', 'image', 'command', 'ports', 'port_mappings', 'exposed_ports'] as const),
-  ...(['health', 'labels', 'mounts', 'networks'] as const),
+  ...(['labels', 'mounts', 'networks'] as const),
 ] as const;
 
 const systemContainersOf = (all: ContainersResult): ContainersResult => ({
   ...only(all, COUNTED),
-  containers: each(all.containers, (row) => only(row, SYSTEM_CONTAINER)),
+  containers: each(all.containers, (row) => ({ ...only(row, SYSTEM_CONTAINER), ...standing(row) })),
 });
 
 const SYSTEM = [
@@ -175,29 +240,30 @@ const DEVICE = [
 const devicesOf = (all: BlockDevice[]): BlockDevice[] => each(all, (row) => only(row, DEVICE));
 
 const processesOf = (all: StaleProcessesSection): StaleProcessesSection => ({
-  ...only(all, ['error', 'status']),
+  ...notSaid(only(all, ['error', 'status']), 'error'),
   processes: each(all.processes, (row) => only(row, ['exe', 'pid', 'unit'])),
 });
 
-/** A sentence about each app, by its id: of another app that there is one, and not what it says. */
-const saidOf = (texts: Readonly<Record<string, string>>, isCovered: IsCovered) =>
-  Object.fromEntries(
-    Object.entries(texts).map(([id, text]) => [id, isCovered(id) ? text : NOT_SAID])
-  );
+/** A sentence about each app, by its id: what was with it, and for no app why. */
+const saidOf = (texts: Readonly<Record<string, string>>, sayOf: (id: string) => string) =>
+  Object.fromEntries(Object.keys(texts).map((id) => [id, sayOf(id)]));
+
+/** The sentence stands behind the run and its time. */
+const notRunning = (id: string): string =>
+  t('services.machineList.downAfterBackup', { guid: id, reason: NOT_SAID });
 
 /** `not_running`: the apps that were stopped for their copy and were down at the end of the run, each with a whole sentence. */
 type Run = Omit<BackupstateKindRun, 'datastore'> &
   Partial<Pick<BackupstateKindRun, 'datastore'>> & { not_running?: Record<string, string> };
 
-/** A backup run. Why it did not come to its end can be about each app of the machine, so it is given only to who covers them all. */
-function runOf<T extends Run>(run: T, isCovered: IsCovered, isAllCovered: boolean): T {
+/** A backup run: when, with which end, and of which apps. */
+function runOf<T extends Run>(run: T): T {
   const { missed, not_running: down, reason } = run;
-  const isWhole = isAllCovered && Object.keys({ ...missed, ...down }).every(isCovered);
   return {
     ...only<Run, keyof Run>(run, ['at', 'datastore', 'result', 'schedule', 'store']),
-    ...(missed && { missed: saidOf(missed, isCovered) }),
-    ...(down && { not_running: saidOf(down, isCovered) }),
-    ...(reason && { reason: isWhole ? reason : NOT_SAID }),
+    ...(missed && { missed: saidOf(missed, () => NOT_SAID) }),
+    ...(down && { not_running: saidOf(down, notRunning) }),
+    ...(reason && { reason: NOT_SAID }),
   } as T;
 }
 
@@ -209,25 +275,15 @@ const BACKED_UP = [
 
 const backedUp = (row: BackupRepoStatus): BackupRepoStatus => only(row, BACKED_UP);
 
-function coverageOf(
-  all: BackupCoverage,
-  isCovered: IsCovered,
-  { repositories }: ListResult
-): BackupCoverage {
-  const apps = [
-    ...each(all.repos, (row) => row).map(({ guid }) => guid),
-    ...each(repositories, (row) => row).map(({ name }) => name),
-  ];
-  const isAllCovered = apps.length > 0 && apps.every(isCovered);
-  return {
-    ...only(all, ['updated_at']),
-    ...(all.last_run && { last_run: runOf(all.last_run, isCovered, isAllCovered) }),
-    ...(all.last_runs && {
-      last_runs: each(all.last_runs, (run) => runOf(run, isCovered, isAllCovered)),
-    }),
-    repos: each(all.repos, (row) => (isCovered(row.guid) ? row : backedUp(row))),
-  };
-}
+/** When an app was skipped, and of which kind the skip was, stays. */
+const coverageOf = (all: BackupCoverage, isCovered: IsCovered): BackupCoverage => ({
+  ...only(all, ['updated_at']),
+  ...(all.last_run && { last_run: runOf(all.last_run) }),
+  ...(all.last_runs && { last_runs: each(all.last_runs, runOf) }),
+  repos: each(all.repos, (row) =>
+    isCovered(row.guid) ? notSaid(row, 'last_skip_reason') : backedUp(row)
+  ),
+});
 
 const DRIFT = ['failing_streak', 'first_seen', 'last_seen', 'network_id', 'status'] as const;
 
@@ -262,7 +318,7 @@ function certificatesOf(all: CertificatesSection): CertificatesSection {
     }),
   });
   return {
-    ...only(all, ['error', 'status']),
+    ...notSaid(only(all, ['error', 'status']), 'error'),
     ...(all.delegated_names && { delegated_names: all.delegated_names.filter(isOwn) }),
     certificates: each(all.certificates, change),
   };
@@ -271,19 +327,24 @@ function certificatesOf(all: CertificatesSection): CertificatesSection {
 const ASIDE = ['allocated', 'at', 'datastore', 'directory', 'name', 'path', 'written'] as const;
 const REFUSED = ['datastore', 'last', 'name', 'since', 'why'] as const;
 
+const SENT = ['allocated', 'datastore', 'in_use', 'name', 'since'] as const;
+
 const transfersOf = (all: TransfersSection, isCovered: IsCovered): TransfersSection => ({
-  ...only(all, ['error']),
+  ...notSaid(only(all, ['error']), 'error'),
   put_aside: each(all.put_aside, (row) => (isCovered(row.name) ? row : only(row, ASIDE))),
   push_refused: each(all.push_refused, (row) => (isCovered(row.name) ? row : only(row, REFUSED))),
+  sent_whole: each(all.sent_whole, (row) => only(row, SENT)),
 });
 
 const everyRepositoryOf = (
   all: AllRepositoriesSection,
   isCovered: IsCovered
 ): AllRepositoriesSection => ({
-  ...only(all, ['error']),
+  ...notSaid(only(all, ['error']), 'error'),
   repositories: each(all.repositories, (row) =>
-    isCovered(row.guid) ? row : only(row, ['cluster', 'guid', 'kubernetes'])
+    isCovered(row.guid)
+      ? withoutReasons(row)
+      : { ...only(row, ['cluster', 'guid', 'kubernetes']), ...notRead(row) }
   ),
 });
 
@@ -293,15 +354,40 @@ export function repositoriesWithinLimits<T extends object>(rows: readonly T[]): 
   const isCovered = coverage();
   return each(rows, (row) => {
     const listed = row as unknown as RepositoryInfo;
-    return isCovered(String(listed.name)) ? row : (repository(listed) as unknown as T);
+    return isCovered(String(listed.name))
+      ? withoutReasons(row)
+      : (repository(listed) as unknown as T);
   });
 }
+
+/** A section as it is given. The number of containers is one of the whole machine, so it is not in it. */
+type Given<K extends keyof ListResult> = K extends 'docker_bridge'
+  ? Omit<DockerBridge, 'running'>
+  : ListResult[K];
 
 type Section<K extends keyof ListResult> = (
   value: NonNullable<ListResult[K]>,
   isCovered: IsCovered,
   all: ListResult
-) => ListResult[K];
+) => Given<K> | undefined;
+
+/** What the own Docker of the machine waits for can be the unit of an app, and the sentence of the machine names it. */
+const waitOf = (all: DockerWait): DockerWait => ({
+  ...only(all, ['since', 'unit']),
+  ...{ waits_for: [], text: t('services.machineList.dockerWaits') },
+});
+
+/** The sentence of the machine has a command for the machine itself. */
+const bridgeOf = (all: DockerBridge): Given<'docker_bridge'> => ({
+  ...only(all, ['interface', 'live_restore']),
+  text: t('services.machineList.bridgeMissing'),
+});
+
+/** The sentence of the machine has addresses, and a line of a log, which is data and no word for an AI. */
+const routerText = (): string => t('services.machineList.routerDoesNotServe');
+
+const forAi = (all: ListResult): ListResult =>
+  all.router_not_serving_text ? { ...all, ...{ router_not_serving_text: routerText() } } : all;
 
 /** Every section of a listing. A section that is not here is not given. */
 const SECTIONS: { readonly [K in keyof Required<ListResult>]: Section<K> } = {
@@ -310,15 +396,25 @@ const SECTIONS: { readonly [K in keyof Required<ListResult>]: Section<K> } = {
   block_devices: devicesOf,
   certificates: certificatesOf,
   containers: containersOf,
-  datastore_problems: (all) => each(all, (row) => only(row, ['datastore', 'problem'])),
+  datastore_problems: (all) =>
+    each(all, ({ datastore }) => ({
+      datastore,
+      problem: t('services.machineList.datastoreProblem', { datastore, reason: NOT_SAID }),
+    })),
+  docker_bridge: bridgeOf,
+  docker_wait: waitOf,
   health_drift: driftOf,
   interrupted: (all, isCovered) =>
-    each(all, (row) => (isCovered(row.guid) ? row : interrupted(row))),
+    each(all, (row) => (isCovered(row.guid) ? ownInterrupted(row) : interrupted(row))),
   jobs: jobsWithinLimits,
   license_statuses: (all, isCovered) =>
-    each(all, (row) => (isCovered(row.repositoryGuid) ? row : license(row))),
+    each(all, (row) => (isCovered(row.repositoryGuid) ? ownLicense(row) : license(row))),
+  moves_unfinished: (all, isCovered) => all.filter(({ name }) => isCovered(name)).map(openMove),
   network: networkOf,
+  // One number for all apps of the machine: how many of them this connection covers, it does not say.
+  not_public: () => undefined,
   repositories: repositoriesWithinLimits,
+  router_not_serving_text: routerText,
   services: servicesOf,
   stale_processes: processesOf,
   storage_health: storageOf,
@@ -327,14 +423,15 @@ const SECTIONS: { readonly [K in keyof Required<ListResult>]: Section<K> } = {
   transfers: transfersOf,
 };
 
-/** The answer of `renet list all`. */
+/** The answer of `renet list all`. An AI without limits gets it whole but for that one sentence. */
 export function listingWithinLimits(all: ListResult): ListResult {
-  if (!areNamesHidden()) return all;
+  if (!areNamesHidden()) return isAiAsking() ? forAi(all) : all;
   const isCovered = coverage();
   const given = Object.entries(SECTIONS).flatMap(([key, change]) => {
     const value = all[key as keyof ListResult];
     if (value === undefined || value === null) return [];
-    return [[key, (change as Section<keyof ListResult>)(value as never, isCovered, all)]];
+    const said = (change as Section<keyof ListResult>)(value as never, isCovered, all);
+    return said === undefined ? [] : [[key, said]];
   });
   return Object.fromEntries(given) as ListResult;
 }

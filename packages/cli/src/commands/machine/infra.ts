@@ -15,6 +15,7 @@ import {
 import { handleError, ValidationError } from '../../utils/errors.js';
 import { readStdinValue } from '../../utils/stdin.js';
 import { utcTime } from '../../utils/utc-time.js';
+import { addressOf } from './infra-addresses.js';
 
 interface ParsedInfraOptions {
   infra: Partial<InfraConfig>;
@@ -32,7 +33,7 @@ export async function withStdinCfDnsToken(
 }
 
 function parseInfraOptions(options: Record<string, string>): ParsedInfraOptions {
-  const infra: Partial<InfraConfig> = {};
+  const infra: Partial<InfraConfig> = addressOf('privateAddress', options.privateAddress);
   const configLevel: { certEmail?: string; cfDnsApiToken?: string } = {};
 
   if (options.publicIpv4) infra.publicIPv4 = normalizeIp(options.publicIpv4);
@@ -65,6 +66,7 @@ function registerInfraCore(infra: Command, program: Command): void {
     .description(t('commands.machine.infra.set.description'))
     .option('--public-ipv4 <ip>', t('commands.machine.infra.set.optionPublicIPv4'))
     .option('--public-ipv6 <ip>', t('commands.machine.infra.set.optionPublicIPv6'))
+    .option('--private-address <ip>', t('commands.machine.infra.set.optionPrivateAddress'))
     .option('--base-domain <domain>', t('commands.machine.infra.set.optionBaseDomain'))
     .option('--cert-email <email>', t('commands.machine.infra.set.optionCertEmail'))
     .option('--cf-dns-token <token>', t('commands.machine.infra.set.optionCfDnsToken'))
@@ -103,6 +105,9 @@ function registerInfraCore(infra: Command, program: Command): void {
         }
 
         outputService.success(t('commands.machine.infra.set.success', { name: machineName }));
+        if ('privateAddress' in infraOpts) {
+          outputService.info(t('commands.machine.infra.set.pushNext', { name: machineName }));
+        }
       } catch (error) {
         handleError(error);
       }
@@ -130,6 +135,7 @@ function registerInfraCore(infra: Command, program: Command): void {
           { key: 'machine', header: 'Machine' },
           { key: 'publicIPv4', header: 'Public IPv4' },
           { key: 'publicIPv6', header: 'Public IPv6' },
+          { key: 'privateAddress', header: 'Private Address' },
           { key: 'baseDomain', header: 'Base Domain' },
           { key: 'certEmail', header: 'Cert Email' },
           { key: 'cfDnsApiToken', header: 'CF DNS API Token' },
@@ -141,6 +147,7 @@ function registerInfraCore(infra: Command, program: Command): void {
           machine: machineName,
           publicIPv4: machine.infra.publicIPv4 ?? '-',
           publicIPv6: machine.infra.publicIPv6 ?? '-',
+          privateAddress: machine.infra.privateAddress ?? '-',
           baseDomain: machine.infra.baseDomain ?? '-',
           certEmail: localConfig.certEmail ?? '-',
           cfDnsApiToken: localConfig.cfDnsApiToken ? '***' : '-',
@@ -161,6 +168,7 @@ function registerInfraCore(infra: Command, program: Command): void {
     .summary(t('commands.machine.infra.push.descriptionShort'))
     .description(t('commands.machine.infra.push.description'))
     .option('--debug', t('options.debug'))
+    .option('-y, --yes', t('options.yes'))
     .action(async (machineName: string, options) => {
       try {
         const { pushInfraConfig } = await import('../../services/provision/infra-provision.js');

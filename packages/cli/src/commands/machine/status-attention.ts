@@ -6,6 +6,7 @@
 import type { ListResult } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { getRepositories } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { dockerWaitOf } from '@rediacc/shared/services/machine';
+import { routerNotServingOf } from '@rediacc/shared/services/machine/router-serving';
 import { t } from '../../i18n/index.js';
 import type { RuntimeRepoLicenseStatus } from '../../services/account/license.js';
 import { outputService } from '../../services/core/output.js';
@@ -13,21 +14,23 @@ import { withRepoNames } from '../../utils/repo-names-in-text.js';
 import { repoNamerOf, transferFindings, transfersOf } from './health-folds.js';
 import { interruptedFindings } from './health-interrupted.js';
 
-/** Work that was cut off, datastores that are not as they should be, a Docker that waits for its start, copies put aside and transfers refused. */
+/** Work that was cut off, datastores that are not as they should be, a Docker that waits for its start, a router that does not serve, copies put aside and transfers refused. */
 export function renderAttention(
   listResult: ListResult,
   guidMap: Readonly<Record<string, string>>,
   machineName: string
 ): void {
   const transfers = transfersOf(listResult);
-  const dockerWait = dockerWaitOf(listResult);
+  const down = [dockerWaitOf(listResult)?.text, routerNotServingOf(listResult)].filter(
+    (one): one is string => Boolean(one)
+  );
   const findings = [
     ...interruptedFindings(listResult),
     ...(listResult.datastore_problems ?? []).map(({ problem }) => ({
       severity: 'error',
       detail: problem,
     })),
-    ...(dockerWait ? [{ severity: 'error', detail: dockerWait.text }] : []),
+    ...down.map((detail) => ({ severity: 'error', detail })),
     // A renet that knows no such copies is a finding of `machine health` alone.
     ...(transfers ? transferFindings(transfers, machineName) : []),
   ];

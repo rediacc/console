@@ -60,7 +60,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "renet prints one fsck_present line per datastore and no step events (private/renet/cmd/renet/repository_fsck.go:97); the ref comparison is CLI-side",
+    "renet prints one fsck_present line per datastore and no step events (private/renet/cmd/renet/repository_fsck.go:98); the ref comparison is CLI-side",
     "drift is reported as a failed run (exit code 1, packages/cli/src/commands/repo-maintenance.ts:329 reportFsck) although the command itself completed; the end frame needs the drift counts as data",
     "no progress events while a datastore is listed"
   ],
@@ -68,8 +68,8 @@
     "files": [
       "packages/cli/src/commands/repo-maintenance.ts:351",
       "packages/cli/src/commands/repo-maintenance.ts:363",
-      "private/renet/cmd/renet/repository_fsck.go:97",
-      "private/renet/cmd/renet/repository_fsck.go:116",
+      "private/renet/cmd/renet/repository_fsck.go:98",
+      "private/renet/cmd/renet/repository_fsck.go:117",
       "packages/cli/src/services/executor/local-executor.ts:354",
       "packages/cli/src/services/executor/local-executor.ts:480",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",

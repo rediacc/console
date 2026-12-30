@@ -19,6 +19,7 @@ import tempfile
 
 import pytest
 
+from rediacc_ci import paths
 from rediacc_ci.quality import renet_types as rt
 from rediacc_ci.tests import differential as diff
 
@@ -157,3 +158,90 @@ def test_the_compared_file_list_is_the_gate() -> None:
 
 def test_selftest_passes() -> None:
     assert rt.selftest() == 0
+
+
+REGISTRY = "export const RENET_BRIDGE_FUNCTIONS = [\n  'repository_up',\n  'setup',\n] as const;\n"
+
+SENT_CASES = [
+    ("run({ functionName: 'a_one', params: {} })", ["a_one"], "a literal"),
+    ("run({ functionName: up ? 'a_one' : 'a_two' })", ["a_one", "a_two"], "a choice of two"),
+    (
+        "run({ functionName: verb === 'on' ? 'a_one' : 'a_two' })",
+        ["a_one", "a_two"],
+        "the word of a question is no name",
+    ),
+    ("const HOLD = 'a_one';\nrun({ functionName: HOLD })", ["a_one"], "a constant"),
+    ("const plan = { fn: 'a_one' };", ["a_one"], "a plan of a job"),
+    (
+        "function ask(m: string, functionName: string) {}\nask('m1', 'a_one');",
+        ["a_one"],
+        "a function that takes the name",
+    ),
+    (
+        "const ask = async (fn: string) => {};\nask('a_one');",
+        ["a_one"],
+        "an arrow function that takes it",
+    ),
+    ("function each(fn: () => void) {}\neach(() => say('a_one'));", [], "a callback called fn"),
+    ("audit.recordOperation({ functionName: 'a_one' });", [], "a label of an audit record"),
+    (
+        "deps.audit?.({ functionName: 'a_one' });\nrun({ functionName: 'a_two' });",
+        ["a_two"],
+        "a label, and a call after it",
+    ),
+    ("// functionName: 'a_one'\n/* functionName: 'a_two' */", [], "a comment"),
+]
+
+
+@pytest.mark.parametrize(("source", "expected", "why"), SENT_CASES)
+def test_the_names_that_rdc_sends_are_read_from_its_source(
+    source: str, expected: list[str], why: str
+) -> None:
+    assert list(rt.sent_names({"a.ts": source})) == expected, why
+
+
+def test_a_function_that_takes_the_name_is_followed_into_the_files_that_import_it() -> None:
+    declared = "export function ask(functionName: string) {}"
+    sources = {
+        "ask.ts": declared,
+        "uses.ts": "import { ask } from './ask.js';\nask('a_one');",
+        "other.ts": "const ask = (question: string) => {};\nask('a_two');",
+    }
+    assert rt.sent_names(sources) == {"a_one": ["uses.ts"]}
+
+
+def test_a_name_that_the_engine_lacks_is_red_and_named(capsys: pytest.CaptureFixture) -> None:
+    sources = {"a.ts": "run({ functionName: 'repository_up' }); run({ functionName: 'setup' })"}
+    assert rt.judge_sent(sources, REGISTRY) is True
+    capsys.readouterr()
+    sources["b.ts"] = "run({ functionName: 'repository_new' })"
+    assert rt.judge_sent(sources, REGISTRY) is False
+    assert "repository_new (b.ts)" in capsys.readouterr().err
+
+
+def test_nothing_to_compare_is_red() -> None:
+    sources = {"a.ts": "run({ functionName: 'repository_up' })"}
+    assert rt.judge_sent(sources, "") is False
+    assert rt.judge_sent({}, REGISTRY) is False
+
+
+def test_the_source_of_rdc_is_read_without_its_tests() -> None:
+    """The names of the repository itself, so that a move of the source or of the field is seen."""
+    sources = rt.cli_sources(paths.repo_root())
+    assert not [path for path in sources if "__tests__" in path or path.endswith(".test.ts")]
+    assert {"repository_up", "repository_delete", "backup_push"} <= set(rt.sent_names(sources))
+
+
+@pytest.mark.parametrize("ci", ["true", None])
+def test_without_the_engine_the_gate_is_red(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, ci: str | None
+) -> None:
+    monkeypatch.setenv(paths.ROOT_ENV, str(tmp_path))
+    if ci is None:
+        monkeypatch.delenv("CI", raising=False)
+        assert rt.main([]) == 1
+    else:
+        monkeypatch.setenv("CI", ci)
+        with pytest.raises(SystemExit) as excinfo:
+            rt.main([])
+        assert excinfo.value.code == 1

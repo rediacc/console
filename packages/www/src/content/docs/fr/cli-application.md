@@ -7,7 +7,7 @@ order: 2
 language: fr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "5b4ea94a3a82bbe3"
+sourceHash: "a1f4341e8d500b01"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1251,6 +1251,7 @@ rdc machine infra push <machine> [options]
 | {{t:cliReference.tableHeaders.flag}} | {{t:cliReference.tableHeaders.description}} | {{t:cliReference.tableHeaders.required}} | {{t:cliReference.tableHeaders.default}} |
 |------|-------------|----------|---------|
 | `--debug` | {{t:cli.options.debug}} | {{t:cliReference.optionLabels.no}} | - |
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-machine-infra-push-card"></a>
 
@@ -1281,6 +1282,7 @@ rdc machine infra set <machine> [options]
 |------|-------------|----------|---------|
 | `--public-ipv4 <ip>` | {{t:cli.commands.machine.infra.set.optionPublicIPv4}} | {{t:cliReference.optionLabels.no}} | - |
 | `--public-ipv6 <ip>` | {{t:cli.commands.machine.infra.set.optionPublicIPv6}} | {{t:cliReference.optionLabels.no}} | - |
+| `--private-address <ip>` | {{t:cli.commands.machine.infra.set.optionPrivateAddress}} | {{t:cliReference.optionLabels.no}} | - |
 | `--base-domain <domain>` | {{t:cli.commands.machine.infra.set.optionBaseDomain}} | {{t:cliReference.optionLabels.no}} | - |
 | `--cert-email <email>` | {{t:cli.commands.machine.infra.set.optionCertEmail}} | {{t:cliReference.optionLabels.no}} | - |
 | `--cf-dns-token <token>` | {{t:cli.commands.machine.infra.set.optionCfDnsToken}} | {{t:cliReference.optionLabels.no}} | - |

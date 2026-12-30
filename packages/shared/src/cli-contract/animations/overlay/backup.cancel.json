@@ -62,7 +62,7 @@
       "packages/cli/src/services/executor/local-executor.ts:354",
       "packages/cli/src/services/executor/local-executor.ts:480",
       "packages/cli/src/services/executor/command-kind-session.ts:83",
-      "private/renet/cmd/renet/job_command_kinds.go:131",
+      "private/renet/cmd/renet/job_command_kinds.go:182",
       "packages/cli/src/commands/backup-ops.ts:185",
       "packages/cli/src/commands/backup-ops.ts:213"
     ]

@@ -43,7 +43,10 @@ vi.mock('../account/cert-cache.js', () => ({
     return Promise.resolve(false);
   },
 }));
-vi.mock('../renet/renet-execution.js', () => ({ readSSHKey: () => Promise.resolve('key') }));
+vi.mock('../renet/renet-execution.js', () => ({
+  readSSHKey: () => Promise.resolve('key'),
+  acquireRemoteRenet: () => Promise.resolve({ remotePath: '/opt/renet' }),
+}));
 vi.mock('../machine/machine-connection.js', () => ({
   machineConnections: {
     acquireFor: () =>
@@ -51,6 +54,8 @@ vi.mock('../machine/machine-connection.js', () => ({
         release: () => undefined,
         sftp: {
           execStreaming: (command: string) => {
+            // The renet of this machine does not know private addresses.
+            if (command.includes('--check')) return Promise.resolve(97);
             state.looks.push(command);
             return state.look(command);
           },

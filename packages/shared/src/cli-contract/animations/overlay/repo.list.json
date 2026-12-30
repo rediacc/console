@@ -55,7 +55,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "read-only: renet prints one JSON listing and no step events (private/renet/pkg/functions/commands/repository.go:730), so the listing step has no real key",
+    "read-only: renet prints one JSON listing and no step events (private/renet/pkg/functions/commands/repository.go:896), so the listing step has no real key",
     "one call enumerates one datastore, so a machine with named datastores needs one run per datastore"
   ],
   "source": {
@@ -63,7 +63,7 @@
       "packages/cli/src/commands/repo-batch-utils.ts:463",
       "packages/cli/src/commands/repo-batch-utils.ts:490",
       "packages/cli/src/commands/repo-batch-utils.ts:461",
-      "private/renet/pkg/functions/commands/repository.go:730",
+      "private/renet/pkg/functions/commands/repository.go:896",
       "packages/cli/src/services/executor/local-executor.ts:354",
       "packages/cli/src/services/executor/local-executor.ts:480",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
