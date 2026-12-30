@@ -494,8 +494,8 @@ def test_a_planted_defect_in_the_port_is_caught(tmp_path: pathlib.Path) -> None:
     """
     source = (ROOT / PORT_REL).read_text(encoding="utf-8")
     planted = source.replace(
-        'EXCLUDE_RE = re.compile(r"Geteuid|RequireRoot|requireRoot|testutil\\.(?!AsOrdinaryUser\\b)|Getuid")',
-        'EXCLUDE_RE = re.compile(r"Geteuid|RequireRoot|requireRoot|Getuid")',
+        'r"%s"' % go_unit.EXCLUDE_RE.pattern,
+        'r"Geteuid|RequireRoot|requireRoot|Getuid"',
         1,
     )
     assert planted != source, "EXCLUDE_RE moved; re-aim the plant"
@@ -671,7 +671,10 @@ def test_the_documented_predicate_matches_the_grep_character_for_character() -> 
     The twin's header described a NARROWER predicate than its own grep for as long as anyone had read it, and a comment cannot go red on its own. The twin is retired (PLAN-retire-bash-oracles B3), so two places remain and must hold one string: the port's docstring quotes the predicate verbatim, and `EXCLUDE_RE` equals it.
     """
     pattern = go_unit.EXCLUDE_RE.pattern
-    assert pattern == r"Geteuid|RequireRoot|requireRoot|testutil\.(?!AsOrdinaryUser\b)|Getuid"
+    assert (
+        pattern
+        == r"Geteuid|RequireRoot|requireRoot|testutil\.(?!AsOrdinaryUser\b)|(?<!dockergrant\.UID\(os\.)Getuid"
+    )
     assert "`%s`" % pattern in (go_unit.__doc__ or ""), (
         f"the port's docstring does not quote its own predicate {pattern!r} verbatim; "
         "a paraphrase is exactly how the documentation drifted from the grep"
@@ -688,7 +691,7 @@ def test_the_fourth_alternative_removes_nothing_extra_on_the_real_tree() -> None
         pytest.skip("private/renet is not checked out")
     narrow = re.compile(r"Geteuid|RequireRoot|requireRoot")
     broad = re.compile(r"testutil\.(?!AsOrdinaryUser\b)")
-    fifth = re.compile(r"Getuid")
+    fifth = re.compile(r"(?<!dockergrant\.UID\(os\.)Getuid")
     narrow_dirs: set[str] = set()
     broad_dirs: set[str] = set()
     fifth_dirs: set[str] = set()
@@ -721,17 +724,19 @@ def test_the_fourth_alternative_removes_nothing_extra_on_the_real_tree() -> None
 
 
 def test_the_helper_for_an_ordinary_user_excludes_no_package(tmp_path: pathlib.Path) -> None:
-    """`testutil.AsOrdinaryUser` alone keeps a package in the subset; any other helper beside it, or a longer name, does not."""
+    """`testutil.AsOrdinaryUser` and the owner of a grant store keep a package in the subset; any other helper beside them, a longer name, or a look at the user does not."""
     bodies = {
         "only": "testutil.AsOrdinaryUser(t)",
+        "owner": "dockergrant.Store{TrustedUID: dockergrant.UID(os.Getuid())}",
         "beside": "testutil.AsOrdinaryUser(t); testutil.RequireBtrfs(t)",
         "longer": "testutil.AsOrdinaryUserWithMounts(t)",
+        "gated": "if os.Getuid() != 0 { t.Skip() }",
     }
     for name, body in bodies.items():
         target = tmp_path / "pkg" / name / "a_test.go"
         target.parent.mkdir(parents=True)
         target.write_text(f"package {name}\n// {body}\n", encoding="utf-8")
-    assert go_unit.excluded_dirs(tmp_path) == ["pkg/beside", "pkg/longer"]
+    assert go_unit.excluded_dirs(tmp_path) == ["pkg/beside", "pkg/gated", "pkg/longer"]
 
 
 def test_the_real_trees_excluded_dirs_carry_no_regex_metacharacters() -> None:

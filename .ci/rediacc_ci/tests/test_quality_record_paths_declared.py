@@ -39,13 +39,11 @@ POLICY = {
         },
     ],
 }
-#: The five gates whose only path to agent/worklist/*.jsonl was the gate table: each carried a notReader with a manifest.ts reason until F1 deleted it.
+#: Three of the five gates whose only path to agent/worklist/*.jsonl was the gate table: each carried a notReader with a manifest.ts reason until F1 deleted it. The other two stopped importing the table when lease-client.ts took its names from watched-spawn.ts (2edf95c1b5).
 TABLE_IMPORTERS = (
-    "check:ci-embed-asset-versions",
     "check:ci-package-key-budget",
     "check:ci-pin-registry",
     "check:ci-selftest-reachability",
-    "check:types:incremental",
 )
 
 

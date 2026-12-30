@@ -93,6 +93,9 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         "backup_pull.go": EXCLUDE,
         # DefaultDatastore, the fallback path of setup's state-record mode repair (repairStateMirrorModes, renet 7faf671).
         "helpers.go": EXCLUDE,
+        # Two names that hashed files use for something of their own: `Write` is the method of tailBuffer (backup_stderr.go) and here the type of a report on an app's containers, `install` is a package manager's word and here the verb that installs an app.
+        "repo_writes.go": EXCLUDE,
+        "repository_install.go": EXCLUDE,
     },
     "pkg/config": HASH,
     # setup's createSystemDirectories makes /var/run/rediacc, /var/lib/rediacc and /var/log/rediacc through runpaths.EnsureDir, forcing mode 0755 whatever the umask; those directories and their modes stay on the baked disk.
@@ -125,6 +128,8 @@ PACKAGES: dict[str, str | dict[str, str]] = {
     # setup uses daemon.GetInstalledNetworks and CleanupLegacyPlugins only to clean up legacy existing networks; a fresh bake has none.
     "pkg/daemon": EXCLUDE,
     "pkg/i18n": EXCLUDE,
+    # setup asks it to keep the router of a machine that serves apps while Docker restarts or its files are replaced; a fresh bake has no router. The files themselves come from pkg/embed, which is hashed.
+    "pkg/proxy": EXCLUDE,
     "pkg/infra/vm": EXCLUDE,
     # The ssh/scp transport the builder reaches its VM through. sshexec.go (SSHArgs, SCPArgs, the call deadlines) and remote.go (ShellQuote, RemoteDir) decide how the bake's disk-building commands are sent and quoted, so a change there can alter the image; capture.go only collects the output.
     "pkg/infra/sshexec": {

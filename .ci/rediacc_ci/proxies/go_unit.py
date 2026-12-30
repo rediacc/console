@@ -26,7 +26,7 @@ BLAST RADIUS, MEASURED BEFORE AND AFTER AND UNCHANGED BY THIS FIX: ZERO packages
     pkg/chunkstore  pkg/daemon  pkg/datastore  pkg/delta
     pkg/ebpf        pkg/kubecsi pkg/luks       pkg/repodiff
 
-would be excluded without it. That measurement is now a TEST rather than a sentence: `test_proxies_go_unit.py::test_the_fourth_alternative_removes_nothing_extra_on_ the_real_tree`. The drift itself cannot recur silently either: `::test_the_documented_predicate_matches_the_grep_character_for_character` requires this docstring to quote the predicate verbatim and `EXCLUDE_RE` below to equal it. The predicate: `Geteuid|RequireRoot|requireRoot|testutil\\.(?!AsOrdinaryUser\\b)|Getuid`. (The twin's grep was the third copy until PLAN-retire-bash-oracles B3 retired it.)
+would be excluded without it. That measurement is now a TEST rather than a sentence: `test_proxies_go_unit.py::test_the_fourth_alternative_removes_nothing_extra_on_ the_real_tree`. The drift itself cannot recur silently either: `::test_the_documented_predicate_matches_the_grep_character_for_character` requires this docstring to quote the predicate verbatim and `EXCLUDE_RE` below to equal it. The predicate: `Geteuid|RequireRoot|requireRoot|testutil\\.(?!AsOrdinaryUser\\b)|(?<!dockergrant\\.UID\\(os\\.)Getuid`. (The twin's grep was the third copy until PLAN-retire-bash-oracles B3 retired it.)
 
 -----------------------------------------------------------------------------
 THE FIFTH ALTERNATIVE, ADDED 2026-09-10: A REAL GAP, FOUND UNDER CI=true
@@ -39,9 +39,9 @@ reported a clean pass over 11 tests it never really ran. Under `CI=true`
 excluded set too; `pkg/daemon` was already excluded. Net: 68 -> 11 excluded, 57 in the subset (was 8 excluded, 60 in the subset). Pinned by `test_a_getuid_only_package_is_now_excluded`.
 
 -----------------------------------------------------------------------------
-ONE NAME OF THE FOURTH ALTERNATIVE STAYS IN THE SUBSET
+ONE NAME OF THE FOURTH ALTERNATIVE, AND ONE FORM OF THE FIFTH, STAY IN THE SUBSET
 -----------------------------------------------------------------------------
-`testutil.AsOrdinaryUser` is the opposite of a privileged helper: it is for a test that needs a user who is not root, and for such a user it does nothing. A package whose tests name only this helper belongs in the subset. The exception goes stale in the harmless direction: any other name of pkg/testutil, a new one included, excludes its package as before.
+`testutil.AsOrdinaryUser` is the opposite of a privileged helper: it is for a test that needs a user who is not root, and for such a user it does nothing. A package whose tests name only this helper belongs in the subset. The exception goes stale in the harmless direction: any other name of pkg/testutil, a new one included, excludes its package as before. `dockergrant.UID(os.Getuid())` makes the user of the test the owner that a store trusts, which needs no right; every other use of `Getuid` excludes its package.
 
 -----------------------------------------------------------------------------
 TWO SMALLER FIDELITIES WORTH NAMING
@@ -72,7 +72,9 @@ import sys
 from rediacc_ci.core import proxyx
 
 # The twin's grep (:116), less one helper of testutil that is for a user who is not root. Kept character-for-character equal to the pattern that this module's docstring quotes; see this module's docstring for why the fourth alternative is deliberately broader than "privileged" and why the fifth was added.
-EXCLUDE_RE = re.compile(r"Geteuid|RequireRoot|requireRoot|testutil\.(?!AsOrdinaryUser\b)|Getuid")
+EXCLUDE_RE = re.compile(
+    r"Geteuid|RequireRoot|requireRoot|testutil\.(?!AsOrdinaryUser\b)|(?<!dockergrant\.UID\(os\.)Getuid"
+)
 
 GO_LIST_FORMAT = "{{.ImportPath}} {{len .TestGoFiles}} {{len .XTestGoFiles}} {{.Dir}}"
 
