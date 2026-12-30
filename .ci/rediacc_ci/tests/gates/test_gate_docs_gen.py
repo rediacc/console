@@ -57,7 +57,7 @@ REGIONS = ROOT / "scripts" / "lib" / "doc-regions.ts"
 TARGET = ROOT / "scripts" / "data" / "doc-registry.md"
 SNAPSHOT = ROOT / "scripts" / "data" / "doc-registry-preport.json"
 
-# The names the generator's own selftest plants, spelled as `isSelftestProbe` in gen-docs.ts spells them.
+# The names the generator's own selftest plants, spelled as `isSelftestProbe` in doc-regions.ts spells them.
 PROBE_PREFIX = ".selftest-untracked-"
 
 # The named controls `--selftest` must still be running. NAMED, not counted: a count survives someone deleting one control and adding another.

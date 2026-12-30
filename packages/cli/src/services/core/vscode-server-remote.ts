@@ -191,7 +191,7 @@ function portPlaceholder(arg: string): string {
  */
 export function editorAddress(networkId: string | undefined): string {
   const first = 0x7f000000 + Number(networkId) + 1;
-  if (!networkId || !Number.isInteger(first)) {
+  if (!networkId || !Number.isInteger(first) || first >>> 24 !== 127) {
     throw new ValidationError(t('errors.vscode.repoRequired'));
   }
   return [24, 16, 8, 0].map((bits) => (first >>> bits) & 255).join('.');

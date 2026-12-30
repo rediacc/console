@@ -313,11 +313,12 @@ function markdownFiles(root: string): string[] {
       maxBuffer: 64 * 1024 * 1024,
     })
       .split('\0')
-      .filter((f) => f !== '' && !isSelftestProbe(f));
+      .filter((f) => f !== '');
   return [
     ...new Set([
       ...list(['--', '*.md']),
-      ...list(['--others', '--exclude-standard', '--', '*.md']),
+      // The page a selftest lays down is never in the index: one of that name that is there is read.
+      ...list(['--others', '--exclude-standard', '--', '*.md']).filter((f) => !isSelftestProbe(f)),
     ]),
   ].sort(byCodePoint);
 }
@@ -453,6 +454,9 @@ function selftest(): number {
       read.length === 1 && read[0] === 'half.md',
       read
     );
+    execFileSync('git', ['-C', tree, 'add', '.selftest-untracked-www-probe.md']);
+    const added = markdownFiles(tree);
+    ck("a page of the probe's name that is in the index is read", added.length === 2, added);
   } finally {
     fs.rmSync(tree, { recursive: true, force: true });
   }

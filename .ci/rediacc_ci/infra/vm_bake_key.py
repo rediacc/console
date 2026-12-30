@@ -135,6 +135,7 @@ PACKAGES: dict[str, str | dict[str, str]] = {
     "pkg/i18n": EXCLUDE,
     # The lines of the apps' keys in authorized_keys: a fresh image has no app and no such line.
     "pkg/appkeys": EXCLUDE,
+    # The lines in authorized_keys by which a machine trusts a signer: a fresh image is enrolled with none.
     "pkg/sshca": EXCLUDE,
     # setup asks it to keep the router of a machine that serves apps while Docker restarts or its files are replaced; a fresh bake has no router. The files themselves come from pkg/embed, which is hashed.
     "pkg/proxy": EXCLUDE,

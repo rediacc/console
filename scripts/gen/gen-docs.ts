@@ -239,6 +239,12 @@ interface Rendered {
   providers: string[];
 }
 
+/** Whether git has the file in its index. */
+function inIndex(root: string, f: string): boolean {
+  const args = ['-C', root, '--literal-pathspecs', 'ls-files', '-z', '--', f];
+  return execFileSync('git', args, { encoding: 'utf-8' }) !== '';
+}
+
 function build(root: string): { rendered: Rendered[] } | { errors: string[] } {
   const cache = new Map<string, string[]>();
   const renderProvider = (id: string): string[] | null => {
@@ -254,7 +260,8 @@ function build(root: string): { rendered: Rendered[] } | { errors: string[] } {
   const rendered: Rendered[] = [];
   const errors: string[] = [];
   for (const f of targets(root)) {
-    if (isSelftestProbe(f)) continue;
+    // Only the page a selftest lays down: one of that name in the index is a document like any other.
+    if (isSelftestProbe(f) && !inIndex(root, f)) continue;
     const current = readTargetContent(root, f);
     const res = rewriteRegions(current, renderProvider);
     if ('errors' in res) {

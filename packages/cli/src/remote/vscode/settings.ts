@@ -200,7 +200,7 @@ function setForHost(setting: string, host: string, value: string | undefined, is
 }
 
 /**
- * Lets the server of VS Code on this host listen only on these ports ("61000-61009") of the machine's 127.0.0.1. The key of an app opens no others there.
+ * Lets the server of VS Code on this host listen only on these ports ("61000-61009") of 127.0.0.1, where the extension starts it. The key of an app opens no others there.
  */
 export function setHostServerPorts(host: string, ports: string | undefined, isInsiders = false) {
   setForHost('remote.SSH.serverPickPortsFromRange', host, ports, isInsiders);
