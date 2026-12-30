@@ -16,6 +16,12 @@ from rediacc_ci.quality import pytest_slow_quiet as quiet
 from rediacc_ci.quality import pytest_slow_ratchet as ratchet
 
 
+@pytest.fixture(autouse=True)
+def _off_a_hosted_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests judge by the plain threshold, wherever they run: a hosted runner has a wider one (HOSTED_SLACK)."""
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+
+
 def _junit(
     path: pathlib.Path, times: dict[str, float], skipped: tuple[str, ...] = ()
 ) -> pathlib.Path:

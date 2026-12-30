@@ -18,6 +18,12 @@ from rediacc_ci.quality import pytest_slow_quiet
 SLOW = "slow.module::test_sleeps_eleven"
 
 
+@pytest.fixture(autouse=True)
+def _off_a_hosted_runner(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests judge by the plain threshold, wherever they run: a hosted runner has a wider one (HOSTED_SLACK)."""
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+
+
 def _machine(monkeypatch, busy_per_tick: int, cpus: int = 8) -> None:
     """A fake `/proc/stat` whose other processes keep `busy_per_tick` of `cpus` cores busy, and no poll sleep, so no test here reads the real machine or waits on it."""
     ticks = iter(range(1, 10**6))
