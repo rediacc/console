@@ -74,7 +74,8 @@ jobs:
           REDIACC_AGENT: '1'
         run: |
           set -u
-          renet process-ancestry --pid "$(cat "/proc/$$/winpid")" --keys REDIACC_AGENT | jq -c '.ancestors[:3]'
+          WINPID=$(cat "/proc/$$/winpid")
+          renet process-ancestry --pid "$WINPID" --keys REDIACC_AGENT | jq -c '.ancestors[:3]'
           RDC="node packages/cli/dist/cli-bundle.cjs"
           OUT=$(bash -c "REDIACC_ALLOW_GRAND_REPO='*' $RDC --config winguard term connect guard-probe -c 'echo reached'" 2>&1) && { echo "injected override was honored"; exit 1; }
           echo "$OUT"

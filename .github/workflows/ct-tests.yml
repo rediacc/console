@@ -3197,6 +3197,8 @@ jobs:
           RENET_TEST_EXTRA_TIERS: ${{ matrix.shard == 1 && 'true' || 'false' }}
           # The tests of the network rules and the audit run on leg 2, which has the time: about 30 s, and up to 40 s to compile.
           RENET_TEST_KERNEL_TIER: ${{ matrix.shard == 2 && 'true' || 'false' }}
+          # Go ends a test program after ten minutes by itself, and cmd/renet alone takes longer than that on a hosted machine (run 52838470152).
+          GOFLAGS: -timeout=16m
         run: PYTHONPATH=.ci python3 -m rediacc_ci.private.run_renet test --shard-manifest .ci/config/shards/test-renet-go.json --shard "${{ matrix.shard }}/3"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
