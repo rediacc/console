@@ -3313,6 +3313,9 @@
       ".ci/rediacc_ci/quality/prose_style.py": [
         "*off"
       ],
+      ".ci/rediacc_ci/quality/pytest_slow_ratchet.py": [
+        "GITHUB_ACTIONS"
+      ],
       ".ci/rediacc_ci/quality/python_control_plants.py": [
         "PY_CONTROL_PLANTS_ROOT"
       ],
