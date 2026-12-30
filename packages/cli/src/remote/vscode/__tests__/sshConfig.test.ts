@@ -31,6 +31,7 @@ vi.mock('node:fs', async () => {
 const {
   addMachineSSHConfigEntry,
   addSSHConfigEntry,
+  buildVSCodeSSHConfigEntry,
   removeMachineSSHConfigEntry,
   removeSSHConfigEntry,
 } = await import('../sshConfig.js');
@@ -67,7 +68,7 @@ describe('addMachineSSHConfigEntry', () => {
     const content = readConfigFile();
     expect(content).toContain('Host rediacc--m1');
     expect(content).toContain('HostName 1.2.3.4');
-    expect(content).toContain('SetEnv REDIACC_MACHINE=m1');
+    expect(content).toMatch(/^ {2}SetEnv .*REDIACC_MACHINE=m1\b/m);
   });
 
   it('omits IdentityFile and UserKnownHostsFile when not provided', () => {
@@ -87,9 +88,9 @@ describe('addMachineSSHConfigEntry', () => {
       datastore: '/mnt/data',
     });
     const content = readConfigFile();
-    expect(content).toContain('SetEnv REDIACC_TEAM=myteam');
-    expect(content).toContain('SetEnv REDIACC_DATASTORE_PATH=/mnt/data');
-    expect(content).not.toMatch(/SetEnv REDIACC_DATASTORE=/);
+    expect(content).toMatch(/^ {2}SetEnv .*REDIACC_TEAM=myteam\b/m);
+    expect(content).toMatch(/^ {2}SetEnv .*REDIACC_DATASTORE_PATH=\/mnt\/data\b/m);
+    expect(content).not.toMatch(/REDIACC_DATASTORE=/);
   });
 
   it('upserts on second call with different IP', () => {
@@ -142,6 +143,36 @@ describe('addMachineSSHConfigEntry', () => {
     const content = readConfigFile();
     expect(content).toContain('Host rediacc-myteam-m1');
     expect(content).toContain('Host rediacc--m1');
+  });
+});
+
+describe('the variables of a host', () => {
+  it('stand in one line, since ssh ignores a second one', () => {
+    addSSHConfigEntry({
+      host: 'rediacc--m1-shop',
+      hostname: '192.0.2.1',
+      user: 'ops',
+      port: 22,
+      setEnv: { REDIACC_TEAM: '', REDIACC_REPOSITORY: 'my shop', REDIACC_SHORT_TMPDIR: '1' },
+    });
+    const lines = readConfigFile().split('\n');
+    expect(lines.filter((line) => line.includes('SetEnv'))).toEqual([
+      '  SetEnv REDIACC_TEAM= REDIACC_REPOSITORY="my shop" REDIACC_SHORT_TMPDIR=1',
+    ]);
+  });
+});
+
+describe('buildVSCodeSSHConfigEntry', () => {
+  it('asks for the short TMPDIR in the session of an app and not on the machine', () => {
+    const base = { teamName: '', machineName: 'm1', host: '192.0.2.1', port: 22, sshUser: 'ops' };
+    const files = { identityFile: '/k', knownHostsFile: '/h', datastore: '/srv/ds' };
+    const app = { repositoryName: 'shop', repositoryPath: '/srv/ds/mounts/g', networkId: 133568 };
+    expect(buildVSCodeSSHConfigEntry({ ...base, ...files, ...app }).setEnv).toMatchObject({
+      REDIACC_SHORT_TMPDIR: '1',
+    });
+    expect(buildVSCodeSSHConfigEntry({ ...base, ...files }).setEnv).not.toHaveProperty(
+      'REDIACC_SHORT_TMPDIR'
+    );
   });
 });
 

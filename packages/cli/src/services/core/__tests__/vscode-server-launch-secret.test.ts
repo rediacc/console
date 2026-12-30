@@ -67,6 +67,7 @@ const details: ConnectionDetails = {
   datastore: WK_DATASTORE_PATH,
   universalUser: 'u',
   repositoryGuid: '11111111-2222-3333-4444-555555555555',
+  networkId: '133568',
   workingDirectory: `${WK_DATASTORE_PATH}/mounts/x`,
 };
 
@@ -85,7 +86,9 @@ describe('launchServer', () => {
       expect(args.at(-1)).toBe(LAUNCH_FROM_STDIN);
       for (const arg of args) expect(arg).not.toContain(result.secret as string);
       expect(stdin).toContain(result.secret as string);
-      expect(result.remotePort).toBe(9301);
+      expect(result).toMatchObject({ remoteIP: '127.2.9.193', remotePort: 9301 });
+      expect(stdin).toContain('/dev/tcp/127.2.9.193/$CAND');
+      expect(stdin).not.toContain('127.0.0.1');
     });
   }
 });

@@ -20,7 +20,7 @@ while :; do
   if [ -e "$f" ]; then cat "$f" > "$t/seen" || fail "cannot read it"; else : > "$t/seen"; fi
   tr -s '\\000' < "$t/seen" > "$t/squeezed" || fail "tr"
   tr '\\000' '\\n' < "$t/squeezed" > "$t/lines" || fail "tr"
-  KEY_BLOB='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' KEY_LINE='command="/usr/lib/rediacc/renet/current/renet sandbox-gateway myrepo --guid guid-123 --datastore /mnt/rediacc" ssh-ed25519 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test@rediacc' awk '{ mine = 0; for (i = 1; i <= NF; i++) if ($i == ENVIRON["KEY_BLOB"]) mine = 1; if (!mine) { print; next } if (!done) print ENVIRON["KEY_LINE"]; done = 1 } END { if (!done) print ENVIRON["KEY_LINE"] }' "$t/lines" > "$t/new" || fail "awk"
+  KEY_BLOB='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' KEY_LINE='restrict,pty,command="/usr/lib/rediacc/renet/current/renet sandbox-gateway myrepo --guid guid-123 --datastore /mnt/rediacc" ssh-ed25519 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA test@rediacc' KEY_CLOSED='restrict,pty,' KEY_COMMAND='command="/usr/lib/rediacc/renet/current/renet sandbox-gateway myrepo --guid guid-123 --datastore /mnt/rediacc"' awk '{ mine = 0; for (i = 1; i <= NF; i++) if ($i == ENVIRON["KEY_BLOB"]) mine = 1; if (!mine) { print; next } if (!done) print (index($0, ENVIRON["KEY_CLOSED"]) == 1 && index($0, ENVIRON["KEY_COMMAND"]) ? $0 : ENVIRON["KEY_LINE"]); done = 1 } END { if (!done) print ENVIRON["KEY_LINE"] }' "$t/lines" > "$t/new" || fail "awk"
   if [ -e "$f" ]; then
     seen=$(sum "$t/seen"); new=$(sum "$t/new")
     [ "$new" != "$seen" ] || exit 0

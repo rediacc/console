@@ -37,6 +37,8 @@ type ServerAuth =
   | { kind: 'none' };
 
 interface LaunchOptions {
+  /** An address of the app. The key of an app reaches no other (`editorAddress`). */
+  host: string;
   /** Loopback port the server binds on the machine. */
   port: number;
   /** Mutable state root in the overlay home (data dir, logs, pidfile). */

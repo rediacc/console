@@ -70,6 +70,10 @@ vi.mock('../repo-migrate-before.js', () => ({
   findUnfinished: () =>
     Promise.resolve(h.state.shop === 'started' ? { from: 'box1', datastore: '/d' } : undefined),
 }));
+const removeKey = vi.hoisted(() => vi.fn());
+vi.mock('../../services/repo/repo-key-deployment.js', () => ({
+  removeRepoKeyIfDeployed: removeKey,
+}));
 vi.mock('../../utils/prompt.js', () => ({
   askConfirm: (question: string) => Promise.resolve(h.asked.push(question) > 0 && h.yes),
 }));
@@ -99,6 +103,7 @@ beforeEach(() => {
   Object.assign(h, { state: { shop: 'here', 'shop:test': 'here' }, answers: {} });
   Object.assign(h, { runs: { shop: true, 'shop:test': true }, yes: true });
   Object.assign(h, { calls: [], asked: [], said: [] });
+  removeKey.mockReset();
 });
 
 describe('giving up a move', () => {
@@ -112,6 +117,11 @@ describe('giving up a move', () => {
       /2\.0 KB are free again[\s\S]*Running on "box1": shop, shop:test\./
     );
     expect(h.asked).toEqual([]);
+    // The key came to the target before the copy did.
+    expect(removeKey.mock.calls.map(([name, at]) => `${name} ${at}`)).toEqual([
+      'shop:test box2',
+      'shop box2',
+    ]);
   });
 
   it('an older disk of the app beside it is no reason against it', async () => {
@@ -167,6 +177,7 @@ describe('what the machine answers', () => {
     h.answers.shop = cleared('shop', zeros, { bases: 0, freedBytes: 0 });
     await run();
     expect(h.said.join('\n')).toMatch(/Nothing was left[\s\S]*has a copy of "shop".*not touched/);
+    expect(removeKey.mock.calls.map(([name]) => name)).toEqual(['shop:test']);
   });
 
   it('decided between the question and the call: its words, and the command that goes on', async () => {

@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const m = vi.hoisted(() => ({ open: vi.fn(), list: vi.fn(), entries: vi.fn() }));
 vi.mock('../../services/repo/repo-ssh-tunnel.js', () => ({ openRepoTunnel: m.open }));
 vi.mock('../../services/repo/repo-mount-check.js', () => ({ assertRepoMountedOnMachine: vi.fn() }));
-vi.mock('../../services/repo/repo-key-deployment.js', () => ({ deployRepoKeyIfNeeded: vi.fn() }));
+vi.mock('../../services/repo/repo-key-deployment.js', () => ({ openRepoKey: vi.fn() }));
 vi.mock('../../services/renet/renet-execution.js', () => ({
   acquireRemoteRenet: vi.fn(),
   readSSHKey: vi.fn(),

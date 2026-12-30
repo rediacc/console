@@ -45,10 +45,10 @@ export const codeServerProvider: VSCodeServerProvider = {
 
   auth: { kind: 'password-env', envVar: 'PASSWORD' },
 
-  launchArgs({ port, stateDir }): string[] {
+  launchArgs({ host, port, stateDir }): string[] {
     return [
       '--bind-addr',
-      `127.0.0.1:${port}`,
+      `${host}:${port}`,
       '--user-data-dir',
       `${stateDir}/data`,
       '--auth',

@@ -217,6 +217,7 @@ vi.mock('../../services/repo-migrate-license.js', () => ({
 }));
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({
   deployRepoKeyIfNeeded: () => Promise.resolve(),
+  removeRepoKeyIfDeployed: () => Promise.resolve(),
 }));
 vi.mock('../../services/config/network-id-discovery.js', () => ({
   rerunAfterNetworkIdConflict: () => Promise.resolve(undefined),

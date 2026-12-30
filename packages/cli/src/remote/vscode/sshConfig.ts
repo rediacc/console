@@ -66,15 +66,11 @@ function formatConfigEntry(entry: SSHConfigEntry): string {
     lines.push(`  RequestTTY ${entry.requestTTY}`);
   }
 
-  // SetEnv directives for environment variables Quote values containing spaces (matching Python CLI behavior)
-  if (entry.setEnv) {
-    for (const [key, rawValue] of Object.entries(entry.setEnv)) {
-      const value = String(rawValue);
-      // Quote the value if it contains spaces
-      const quotedValue = value.includes(' ') ? `"${value}"` : value;
-      lines.push(`  SetEnv ${key}=${quotedValue}`);
-    }
-  }
+  // One line for all of them: ssh takes the first SetEnv of a host and ignores the others. A value with a space stands in quotes.
+  const variables = Object.entries(entry.setEnv ?? {}).map(([key, value]) =>
+    String(value).includes(' ') ? `${key}="${value}"` : `${key}=${value}`
+  );
+  if (variables.length > 0) lines.push(`  SetEnv ${variables.join(' ')}`);
 
   return lines.join('\n');
 }
@@ -358,6 +354,8 @@ export function buildVSCodeSSHConfigEntry(options: BuildSSHConfigOptions): SSHCo
       networkId,
       additionalEnv,
     });
+    // The server of VS Code makes a socket below TMPDIR, and the usual path of a session is too long for one (renet sandbox-gateway).
+    envVars.REDIACC_SHORT_TMPDIR = '1';
   } else {
     envVars = buildMachineEnvironment({
       teamName,

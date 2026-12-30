@@ -455,6 +455,7 @@ const besideApps = (fold: RepoHealthFold): object =>
         ...(fold.neverStarted && { never_started: fold.neverStarted }),
         ...(fold.leftDisks && leftDisksFields(fold.leftDisks)),
         ...(fold.unownedUnits && unownedUnitsFields(fold.unownedUnits)),
+        ...(fold.appKeys && { app_keys_text: fold.appKeys }),
       }
     : {};
 
@@ -463,6 +464,7 @@ function sayBesideApps(fold: RepoHealthFold): void {
   const disks = fold.leftDisks ? leftDisksLines(fold.leftDisks) : [];
   const units = fold.unownedUnits ? unownedUnitsLines(fold.unownedUnits) : [];
   for (const line of [...disks, ...units]) outputService.info(line);
+  for (const line of fold.appKeys ?? []) outputService.warn(line);
 }
 
 async function renderHealthFromJob(

@@ -60,6 +60,8 @@ export type RepoHealthFold =
       neverStarted?: string[];
       leftDisks?: LeftDisks;
       unownedUnits?: UnownedUnits;
+      /** What renet says about the keys of the apps, in its own words. */
+      appKeys?: string[];
     }
   | { status: 'unsupported'; repositories: [] }
   | { status: 'failed'; repositories: []; error: string };
@@ -124,6 +126,9 @@ export function leftDisksLines({ disks, text }: LeftDisks): string[] {
   ];
 }
 
+const appKeysIn = (text: unknown): { appKeys?: string[] } =>
+  Array.isArray(text) && text.length > 0 ? { appKeys: text.map(String) } : {};
+
 /** Read the `repository_health --all --strict` result. Pure: the caller runs the call. */
 export function foldRepoHealthResult(
   result: Pick<ExecuteResult, 'success' | 'error' | 'stdout' | 'stderr'>
@@ -144,6 +149,7 @@ export function foldRepoHealthResult(
     left_disks_text?: unknown;
     unowned_unit_names?: unknown;
     unowned_units_text?: unknown;
+    app_keys_text?: unknown;
   };
   try {
     parsed = parseCapturedJson<typeof parsed>(result.stdout);
@@ -166,6 +172,7 @@ export function foldRepoHealthResult(
     ...neverStartedIn(parsed.never_started),
     ...leftDisksIn(parsed.left_disks, parsed.left_disks_text),
     ...unownedUnitsIn(parsed.unowned_unit_names, parsed.unowned_units_text),
+    ...appKeysIn(parsed.app_keys_text),
   };
 }
 
@@ -194,6 +201,8 @@ export function foldWithinLimits(fold: RepoHealthFold): RepoHealthFold {
     ),
     ...(fold.leftDisks && { leftDisks: disksWithinLimits(fold.leftDisks, isCovered) }),
     ...(fold.unownedUnits && { unownedUnits: { count: fold.unownedUnits.count } }),
+    // Its lines name accounts and files of the machine.
+    appKeys: undefined,
   };
 }
 

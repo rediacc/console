@@ -18,6 +18,7 @@ import {
   moveCommand,
   wordsOf,
 } from '../services/repo/move.js';
+import { removeRepoKeyIfDeployed } from '../services/repo/repo-key-deployment.js';
 import type { NextAction } from '../types/errors.js';
 import { type CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
 import { formatBytes } from '../utils/format.js';
@@ -138,6 +139,11 @@ function sayRunning(from: string, members: readonly { name: string; runs?: boole
   }
 }
 
+/** The key of the app came to the target before its copy did. An app that lives there keeps it. */
+async function removeKeyOf({ name, to, guid }: Moving, { target }: MoveAbandoned): Promise<void> {
+  if (!target.lives) await removeRepoKeyIfDeployed(name, to, guid);
+}
+
 /** Give up the move of an app and its forks to `move.to`. The app comes last, so a call that broke off can be repeated. */
 export async function giveUpMove(move: MoveOf, options: { yes?: boolean }): Promise<void> {
   const { name, from, to, members } = move;
@@ -163,6 +169,7 @@ export async function giveUpMove(move: MoveOf, options: { yes?: boolean }): Prom
     const answer = await abandonMove(member);
     if ('failed' in answer) throw notAbandoned(move, member, answer.failed, done);
     sayAbandoned(member, answer.abandoned);
+    await removeKeyOf(member, answer.abandoned);
     done.push({ ...member, runs: answer.abandoned.app?.runs });
   }
   sayRunning(from, [...done].reverse());

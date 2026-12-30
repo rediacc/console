@@ -27,6 +27,7 @@ import {
   removeSSHConfigEntry,
   setHostRemotePlatform,
   setHostServerInstallPath,
+  setHostServerPorts,
 } from '../remote/vscode/index.js';
 import { applyClusterConnectionContext } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
@@ -36,9 +37,10 @@ import {
   getSSHConnectionDetails,
 } from '../services/machine/ssh-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
-import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
+import { openRepoKey } from '../services/repo/repo-key-deployment.js';
 import { assertRepoMountedOnMachine } from '../services/repo/repo-mount-check.js';
 import { assertAgentMachineAccess } from '../utils/agent-guard.js';
+import { stateMismatch } from '../utils/cli-exit-error.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { debugLog } from '../utils/debug.js';
 import { handleError, ValidationError } from '../utils/errors.js';
@@ -148,7 +150,8 @@ async function configureVSCodeAndSettings(
   connectionDetails: ConnectionDetails,
   vscodeInfo: VSCodeInfo,
   insidersOption?: boolean,
-  repositoryName?: string
+  repositoryName?: string,
+  serverPorts?: string
 ): Promise<void> {
   await withSpinner(t('commands.vscode.connect.configuringVSCode'), () => {
     const isInsiders = insidersOption ?? vscodeInfo.isInsiders;
@@ -169,6 +172,7 @@ async function configureVSCodeAndSettings(
     }
 
     setHostRemotePlatform(connectionName, isInsiders);
+    setHostServerPorts(connectionName, serverPorts, isInsiders);
     return Promise.resolve();
   });
 }
@@ -378,6 +382,26 @@ async function resolveVSCodeTarget(target: string, options: VSCodeConnectOptions
   };
 }
 
+/** The ports of the machine that the server of VS Code may use for this app. An app without a key of its own has no such limit. */
+export async function editorPorts(
+  repositoryName: string,
+  machineName: string
+): Promise<string | undefined> {
+  const opened = await openRepoKey(repositoryName, machineName);
+  if (!opened || opened.ports) return opened?.ports;
+  throw stateMismatch(t('commands.vscode.connect.noPorts', { repository: repositoryName }), {
+    next: {
+      summary: t('commands.vscode.connect.noPortsNext'),
+      options: [
+        {
+          description: t('commands.vscode.connect.openInBrowser'),
+          run: `rdc vscode connect ${repositoryName} --browser`,
+        },
+      ],
+    },
+  });
+}
+
 async function connectVSCode(target: string, options: VSCodeConnectOptions): Promise<void> {
   const { machineName, repositoryName, kubeCluster, kubeNamespace } = await resolveVSCodeTarget(
     target,
@@ -409,12 +433,13 @@ async function connectVSCode(target: string, options: VSCodeConnectOptions): Pro
   await verifySSHConnectivity(connectionDetails);
 
   // Deploy per-repo SSH public key to remote authorized_keys (uses team key)
+  let serverPorts: string | undefined;
   if (repositoryName) {
     const repoConfig = await configService.getRepository(repositoryName);
     if (repoConfig) {
       await assertRepoMountedOnMachine(repositoryName, repoConfig.repositoryGuid, machineName);
     }
-    await deployRepoKeyIfNeeded(repositoryName, machineName);
+    serverPorts = await editorPorts(repositoryName, machineName);
   }
 
   // Provision renet, prepare the per-repo VS Code server, and (for a cluster target) pin the kubectl namespace on the control node.
@@ -434,7 +459,8 @@ async function connectVSCode(target: string, options: VSCodeConnectOptions): Pro
     connectionDetails,
     vscodeInfo,
     options.insiders,
-    repositoryName
+    repositoryName,
+    serverPorts
   );
 
   if (!options.skipEnvSetup && connectionDetails.environment) {

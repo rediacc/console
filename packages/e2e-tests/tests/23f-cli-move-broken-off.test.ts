@@ -103,6 +103,10 @@ test.describe
       expect(await s.placementOf(APP_GIVE_UP)).toBe(M1);
       expect(await s.imageExists(s.w1, guid), 'the app is not at home').toBe(true);
       expect(await leftOnTarget(guid), 'machine-12 still has something of the move').toBe('');
+      const keys = await s.w2.executeViaBridge(
+        `grep -c -- '--guid ${guid}' ~/.ssh/authorized_keys`
+      );
+      expect(keys.stdout.trim(), 'the key of the app stays on machine-12').toBe('0');
       await expectData(s.w1, guid);
     });
 

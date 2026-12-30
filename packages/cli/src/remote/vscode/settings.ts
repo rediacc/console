@@ -187,6 +187,25 @@ function getRequiredRemoteSSHSettings(datastorePath?: string): VSCodeRemoteSetti
   };
 }
 
+/** Gives one host its value in a setting that has one for each host. Without a value the host has none. */
+function setForHost(setting: string, host: string, value: string | undefined, isInsiders: boolean) {
+  const settingsPath = isInsiders ? getVSCodeInsidersSettingsPath() : getVSCodeSettingsPath();
+  const settings = readVSCodeSettings(settingsPath);
+  const hosts = { ...(settings[setting] as Record<string, string> | undefined) };
+  if (value === undefined && !(host in hosts)) return;
+  if (value === undefined) delete hosts[host];
+  else hosts[host] = value;
+  settings[setting] = hosts;
+  writeVSCodeSettings(settings, settingsPath);
+}
+
+/**
+ * Lets the server of VS Code on this host listen only on these ports ("61000-61009") of the machine's 127.0.0.1. The key of an app opens no others there.
+ */
+export function setHostServerPorts(host: string, ports: string | undefined, isInsiders = false) {
+  setForHost('remote.SSH.serverPickPortsFromRange', host, ports, isInsiders);
+}
+
 /**
  * Sets server install path for a specific host
  * Allows per-connection configuration (matches Python CLI)
@@ -200,17 +219,7 @@ export function setHostServerInstallPath(
   serverPath: string,
   isInsiders = false
 ): void {
-  const settingsPath = isInsiders ? getVSCodeInsidersSettingsPath() : getVSCodeSettingsPath();
-  const settings = readVSCodeSettings(settingsPath);
-
-  const existingInstallPaths = settings['remote.SSH.serverInstallPath'] as
-    | Record<string, string>
-    | undefined;
-  const installPaths = existingInstallPaths ?? {};
-  installPaths[host] = serverPath;
-  settings['remote.SSH.serverInstallPath'] = installPaths;
-
-  writeVSCodeSettings(settings, settingsPath);
+  setForHost('remote.SSH.serverInstallPath', host, serverPath, isInsiders);
 }
 
 /**
@@ -305,14 +314,7 @@ export function configureVSCodeSettings(isInsiders = false): {
  * @param isInsiders - Whether to configure VS Code Insiders
  */
 export function setHostRemotePlatform(host: string, isInsiders = false): void {
-  const settingsPath = isInsiders ? getVSCodeInsidersSettingsPath() : getVSCodeSettingsPath();
-  const settings = readVSCodeSettings(settingsPath);
-
-  const remotePlatform =
-    (settings['remote.SSH.remotePlatform'] as Record<string, string> | undefined) ?? {};
-  remotePlatform[host] = 'linux';
-  settings['remote.SSH.remotePlatform'] = remotePlatform;
-  writeVSCodeSettings(settings, settingsPath);
+  setForHost('remote.SSH.remotePlatform', host, 'linux', isInsiders);
 }
 
 /**

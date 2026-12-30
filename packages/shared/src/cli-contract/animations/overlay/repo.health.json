@@ -60,7 +60,7 @@
     "cancelled": null
   },
   "backendGaps": [
-    "renet evaluates every Rediaccfile health() in one call and prints one JSON report (private/renet/cmd/renet/repository_health.go:160), with no per-check step events, so checks cannot tick one by one",
+    "renet evaluates every Rediaccfile health() in one call and prints one JSON report (private/renet/cmd/renet/repository_health.go:164), with no per-check step events, so checks cannot tick one by one",
     "the verdict is the exit code (0 ok, 1 warning, 2 error), and a warning or error is a completed run that ends with a non-zero code, which the failed frame must not read as a crash",
     "a repo with no health() reports level none, which is neither healthy nor failed"
   ],
@@ -69,7 +69,7 @@
       "packages/cli/src/commands/repo-health.ts:37",
       "packages/cli/src/commands/repo-health.ts:207",
       "packages/cli/src/commands/repo-health.ts:232",
-      "private/renet/cmd/renet/repository_health.go:160",
+      "private/renet/cmd/renet/repository_health.go:164",
       "packages/cli/src/services/executor/local-executor.ts:354",
       "packages/cli/src/services/executor/local-executor.ts:480",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",

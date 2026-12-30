@@ -103,6 +103,19 @@ describe('applyRepoHealth', () => {
     expect(foldRepoHealthResult(answer([]))).toEqual({ status: 'ok', repositories: [] });
   });
 
+  it('what a key reaches beside its app is in the words of the machine and changes no verdict', () => {
+    const app_keys_text = ['/home/someone/.ssh/authorized_keys:2 has the key of an app'];
+    const stdout = JSON.stringify({ repositories: [], app_keys_text });
+    const fold = foldRepoHealthResult({ success: true, stdout });
+    expect(fold).toMatchObject({ status: 'ok', appKeys: app_keys_text });
+    expect(applyRepoHealth(clean, fold, 'm1')).toMatchObject({ exitCode: 0, findings: [] });
+    const none = foldRepoHealthResult({
+      success: true,
+      stdout: JSON.stringify({ repositories: [], app_keys_text: [] }),
+    });
+    expect(none).not.toHaveProperty('appKeys');
+  });
+
   it('disks that are no app change no verdict, and only a person hears what removes one', () => {
     const command = 'sudo renet repository delete --name g1';
     const left_disks = [
