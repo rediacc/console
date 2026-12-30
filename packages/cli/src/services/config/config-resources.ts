@@ -194,12 +194,15 @@ class ConfigService extends ConfigBackupStrategyService {
     };
   }
 
+  /** The entry of one machine. It needs no SSH key: only what connects asks for one (getLocalConfig). */
   async getLocalMachine(machineName: string): Promise<MachineConfig> {
-    const localConfig = await this.getLocalConfig();
-    const machine = localConfig.machines[machineName];
-    if (!machine) {
-      throw await machineNotFoundError(machineName, localConfig.machines);
+    await this.requireSelfHosted();
+    const machines = (await this.getResourceState()).getMachines();
+    if (Object.keys(machines).length === 0) {
+      throw await noMachinesError(this.getEffectiveConfigName());
     }
+    const machine = machines[machineName];
+    if (!machine) throw await machineNotFoundError(machineName, machines);
     return machine;
   }
 
