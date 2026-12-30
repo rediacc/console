@@ -175,8 +175,8 @@ async function main(): Promise<void> {
     roots.push(clean, orphan, hidden);
     plant(
       path.join(orphan, 'private/account/web/src/router.tsx'),
-      "{ path: 'machines', element: <Machines /> },",
-      "{ path: 'machines', element: <Machines /> },\n      { path: 'zz-orphan-probe', element: <Machines /> },"
+      "{ path: 'activity', element: <Activity /> },",
+      "{ path: 'activity', element: <Activity /> },\n      { path: 'zz-orphan-probe', element: <Machines /> },"
     );
     // The link itself goes, not just its label: the isolation page has no menu entry, only the config storage
     // overview's action link, and the rotate-key wizard stays reachable through that page's own link.

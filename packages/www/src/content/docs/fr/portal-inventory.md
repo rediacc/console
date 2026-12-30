@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: fr
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Sous la bande, chaque machine de la configuration déverrouillée a sa carte. Un
 Une machine qui ne répond pas apparaît sous la forme d'une carte « Hors ligne », avec un conseil pour vérifier qu'elle est allumée et joignable. Le bouton d'actualisation d'une carte relit uniquement cette machine. **Voir la machine** ouvre la page propre à la machine.
 
 Les cartes exigent que la configuration soit déverrouillée. Tant qu'elle est verrouillée, la page affiche à la place l'avis de verrouillage. Lorsque le forfait n'inclut pas la console web, la page affiche un lien vers le forfait, et lorsque la configuration déverrouillée ne contient aucune machine, elle l'indique.
+
+## La page d'une machine ou d'un dépôt
+
+Les deux pages commencent par l'état des choses. Les chiffres viennent de la machine elle-même, quelques secondes après l'ouverture de la page.
+
+En dessous se trouvent les actions les plus courantes, comme une copie, une sauvegarde avec test ou un coup d'œil au journal. Cette machine ou ce dépôt est déjà renseigné. Ensuite, la page d'une machine liste ses dépôts et la page d'un dépôt montre ses dernières exécutions. La liste complète des commandes s'ouvre depuis une ligne plus bas.
+
+**Noms sans application** liste les dépôts que les paramètres indiquent pour une machine et que la machine n'a pas. **Retirer le nom** vérifie la machine une nouvelle fois et demande confirmation avant de changer quoi que ce soit.
 
 ## Demander plus
 

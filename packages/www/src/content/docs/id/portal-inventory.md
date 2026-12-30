@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: id
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -36,6 +36,14 @@ Di bawah baris tersebut, setiap mesin dalam konfigurasi yang kuncinya terbuka me
 Mesin yang tidak menjawab menampilkan kartu Offline dengan petunjuk untuk memeriksa apakah mesin menyala dan dapat dijangkau. Tombol segarkan pada kartu hanya membaca ulang mesin tersebut. **Lihat mesin** membuka halaman mesin itu sendiri.
 
 Kartu memerlukan konfigurasi yang kuncinya terbuka. Selama terkunci, halaman menampilkan pemberitahuan terkunci. Jika paket tidak mencakup konsol web, halaman menampilkan tautan ke paket, dan jika konfigurasi yang terbuka tidak berisi mesin, halaman menyatakannya.
+
+## Halaman mesin atau repositori
+
+Kedua halaman diawali dengan kondisi saat ini. Angkanya berasal dari mesin itu sendiri, beberapa detik setelah halaman dibuka.
+
+Di bawahnya ada hal yang paling sering dilakukan, seperti salinan, cadangan dengan uji coba, atau melihat log. Mesin atau repositori ini sudah terisi. Lalu halaman mesin menampilkan daftar repositorinya, dan halaman repositori menampilkan proses terakhirnya. Daftar lengkap perintah dibuka dari satu baris di bawahnya.
+
+**Nama tanpa aplikasi** mendaftar repositori yang tercantum di pengaturan untuk sebuah mesin tetapi tidak ada di mesin itu. **Hapus nama** memeriksa mesin sekali lagi dan bertanya sebelum mengubah apa pun.
 
 ## Minta tambahan
 Setiap petak penggunaan memiliki tombol **Minta tambahan** untuk administrator organisasi. Tombol ini membuka dialog yang menanyakan jumlah yang diinginkan dan catatan opsional. Setelah permintaan dikirim, petak menampilkan jumlah yang menunggu sebagai pengganti tombol. Hanya satu permintaan per jenis yang dapat terbuka pada satu waktu.

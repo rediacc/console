@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: sv
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Under raden får varje maskin i den upplåsta konfigurationen ett kort. Ett kort
 En maskin som inte svarar visar ett kort med Offline och ett tips om att kontrollera att den är påslagen och kan nås. Uppdateringsknappen på ett kort läser om bara den maskinen. **Visa maskin** öppnar maskinens egen sida.
 
 Korten kräver att konfigurationen är upplåst. Medan den är låst visar sidan i stället meddelandet om låsning. När planen inte innehåller webbkonsolen visar sidan en länk till planen, och när den upplåsta konfigurationen inte har någon maskin säger sidan det.
+
+## Sidan för en maskin eller ett repository
+
+Båda sidorna börjar med hur läget är. Siffrorna kommer från maskinen själv, några sekunder efter att sidan har öppnats.
+
+Nedanför finns det man gör oftast, till exempel en kopia, en säkerhetskopia med test eller en titt i loggen. Den här maskinen eller det här repositoryt är redan ifyllt. Därefter listar maskinens sida dess repositoryn, och repositoryts sida visar de senaste körningarna. Hela kommandolistan öppnas från en rad längre ner.
+
+**Namn utan app** visar repositoryn som inställningarna anger för en maskin men som maskinen inte har. **Ta bort namnet** kontrollerar maskinen en gång till och frågar innan något ändras.
 
 ## Begär mer
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: lt
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Po juosta kiekvienas atrakintos konfigūracijos įrenginys turi po kortelę. Pri
 Neatsakantis įrenginys rodo kortelę „Nepasiekiamas“ su užuomina patikrinti, ar jis įjungtas ir pasiekiamas. Atnaujinimo mygtukas kortelėje iš naujo nuskaito tik tą įrenginį. **Rodyti įrenginį** atveria paties įrenginio puslapį.
 
 Kortelėms reikia atrakintos konfigūracijos. Kol ji užrakinta, puslapyje rodomas pranešimas apie tai. Kai planas neapima žiniatinklio konsolės, puslapyje rodoma nuoroda į planą, o kai atrakintoje konfigūracijoje nėra nė vieno įrenginio, apie tai pranešama.
+
+## Įrenginio arba saugyklos puslapis
+
+Abu puslapiai prasideda nuo to, kokia yra padėtis. Skaičiai gaunami iš paties įrenginio praėjus kelioms sekundėms po puslapio atvėrimo.
+
+Žemiau pateikti dažniausiai atliekami veiksmai, pavyzdžiui, kopija, atsarginė kopija su bandymu ar žvilgsnis į žurnalą. Šis įrenginys ar saugykla jau įrašyti. Toliau įrenginio puslapyje išvardytos jo saugyklos, o saugyklos puslapyje rodomi naujausi jos vykdymai. Visas komandų sąrašas atveriamas iš vienos eilutės dar žemiau.
+
+**Pavadinimai be programos** išvardija saugyklas, kurias nustatymai nurodo įrenginiui, o įrenginys jų neturi. **Pašalinti pavadinimą** dar kartą patikrina įrenginį ir prieš ką nors pakeisdamas paklausia.
 
 ## Prašyti daugiau
 

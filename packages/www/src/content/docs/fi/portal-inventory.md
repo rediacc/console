@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: fi
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Palkin alapuolella jokaisella avatun konfiguraation koneella on oma kortti. Verk
 Kone, joka ei vastaa, näkyy Ei yhteyttä -korttina, jossa kehotetaan tarkistamaan, että kone on päällä ja tavoitettavissa. Kortin päivityspainike lukee uudelleen vain kyseisen koneen. **Näytä kone** avaa koneen oman sivun.
 
 Kortit edellyttävät, että konfiguraatio on avattu. Kun se on lukittuna, sivulla näytetään sen sijaan lukitusilmoitus. Kun pakettiin ei kuulu verkkokonsolia, sivulla näytetään linkki pakettiin, ja kun avatussa konfiguraatiossa ei ole yhtään konetta, sivu kertoo sen.
+
+## Koneen tai säilön sivu
+
+Molemmat sivut alkavat siitä, miten asiat ovat. Luvut tulevat koneelta itseltään muutaman sekunnin kuluttua sivun avaamisesta.
+
+Alempana ovat yleisimmät toiminnot, kuten kopio, varmuuskopio testin kanssa tai vilkaisu lokiin. Tämä kone tai säilö on jo täytetty valmiiksi. Sen jälkeen koneen sivulla luetellaan sen säilöt ja säilön sivulla näkyvät sen viimeisimmät ajot. Kaikkien komentojen luettelo avautuu yhdeltä riviltä alempaa.
+
+**Nimet ilman sovellusta** luettelee säilöt, jotka asetuksissa on nimetty koneelle mutta joita koneella ei ole. **Poista nimi** tarkistaa koneen vielä kerran ja kysyy vahvistuksen ennen kuin mitään muutetaan.
 
 ## Pyydä lisää
 

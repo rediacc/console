@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: sk
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Pod pásom má každý stroj z odomknutej konfigurácie jednu kartu. Karta stroj
 Stroj, ktorý neodpovedá, má kartu Offline s radou skontrolovať, či je zapnutý a dostupný. Tlačidlo obnovenia na karte znova načíta iba tento stroj. **Zobraziť stroj** otvorí vlastnú stránku stroja.
 
 Karty potrebujú odomknutú konfiguráciu. Kým je zamknutá, stránka namiesto nich zobrazí upozornenie o zamknutí. Keď balík neobsahuje webovú konzolu, stránka zobrazí odkaz na balík, a keď odomknutá konfigurácia neobsahuje žiadny stroj, stránka to uvedie.
+
+## Stránka stroja alebo repozitára
+
+Obe stránky sa začínajú tým, v akom stave veci sú. Čísla pochádzajú priamo zo stroja, niekoľko sekúnd po otvorení stránky.
+
+Nižšie sú veci, ktoré ľudia robia najčastejšie, napríklad kópia, záloha s testom alebo pohľad do logu. Tento stroj alebo repozitár je už vyplnený. Potom stránka stroja uvádza jeho repozitáre a stránka repozitára ukazuje jeho posledné spustenia. Úplný zoznam príkazov sa otvorí z riadka ešte nižšie.
+
+**Názvy bez aplikácie** uvádza repozitáre, ktoré nastavenia uvádzajú pre stroj a ktoré stroj nemá. **Odstrániť názov** stroj ešte raz skontroluje a pred akoukoľvek zmenou si vyžiada potvrdenie.
 
 ## Požiadanie o viac
 

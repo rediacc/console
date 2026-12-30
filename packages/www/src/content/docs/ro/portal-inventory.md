@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: ro
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Sub bandă, fiecare sistem din configurația deblocată primește un card. Un ca
 Un sistem care nu răspunde apare ca un card Offline, cu recomandarea de a verifica dacă este pornit și accesibil în rețea. Butonul de reîmprospătare de pe un card recitește numai acel sistem. **Vedeți sistemul** deschide pagina proprie a sistemului.
 
 Cardurile necesită deblocarea configurației. Cât timp este blocată, pagina afișează în schimb mesajul de blocare. Când planul nu include consola web, pagina afișează un link către plan, iar când configurația deblocată nu conține niciun sistem, spune acest lucru.
+
+## Pagina unui sistem sau a unui depozit
+
+Ambele pagini încep cu starea actuală. Cifrele vin chiar de la sistem, la câteva secunde după deschiderea paginii.
+
+Mai jos sunt lucrurile pe care oamenii le fac cel mai des, cum ar fi o copie, un backup cu test sau o privire în jurnal. Sistemul sau depozitul respectiv este deja completat. Apoi pagina unui sistem îi listează depozitele, iar pagina unui depozit îi arată ultimele execuții. Lista completă de comenzi se deschide dintr-un rând aflat mai jos.
+
+**Nume fără aplicație** listează depozitele pe care setările le numesc pentru un sistem și pe care sistemul nu le are. **Eliminați numele** mai verifică o dată sistemul și cere confirmarea înainte să modifice ceva.
 
 ## Cereți mai mult
 

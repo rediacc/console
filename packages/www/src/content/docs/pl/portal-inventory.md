@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: pl
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Pod paskiem każda maszyna z odblokowanej konfiguracji ma jedną kartę. Karta m
 Maszyna, która nie odpowiada, ma kartę Offline z podpowiedzią, aby sprawdzić, czy jest włączona i osiągalna. Przycisk odświeżania na karcie odczytuje ponownie tylko tę maszynę. **Zobacz maszynę** otwiera stronę tej maszyny.
 
 Karty wymagają odblokowanej konfiguracji. Gdy jest zablokowana, strona pokazuje zamiast nich informację o blokadzie. Gdy plan nie obejmuje konsoli internetowej, strona pokazuje link do planu, a gdy odblokowana konfiguracja nie zawiera żadnej maszyny, informuje o tym.
+
+## Strona maszyny lub repozytorium
+
+Obie strony zaczynają się od tego, jaki jest obecny stan. Liczby pochodzą z samej maszyny, kilka sekund po otwarciu strony.
+
+Niżej są rzeczy robione najczęściej, na przykład kopia, kopia zapasowa z testem albo zajrzenie do dziennika. Ta maszyna lub repozytorium są już wpisane. Dalej strona maszyny wymienia jej repozytoria, a strona repozytorium pokazuje jego ostatnie uruchomienia. Pełną listę poleceń otwiera jeden wiersz jeszcze niżej.
+
+**Nazwy bez aplikacji** wymienia repozytoria, które ustawienia podają dla maszyny, a których maszyna nie ma. **Usuń nazwę** sprawdza maszynę jeszcze raz i pyta, zanim cokolwiek zmieni.
 
 ## Poproś o więcej
 

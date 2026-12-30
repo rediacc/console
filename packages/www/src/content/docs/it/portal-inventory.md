@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: it
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Sotto la barra, ogni macchina della configurazione sbloccata ha una scheda. La s
 Una macchina che non risponde appare come scheda «Non raggiungibile», con il suggerimento di controllare che sia accesa e raggiungibile. Il pulsante di aggiornamento di una scheda rilegge solo quella macchina. **Apri la macchina** apre la pagina propria della macchina.
 
 Le schede richiedono che la configurazione sia sbloccata. Finché è bloccata, la pagina mostra al suo posto l'avviso di blocco. Se il piano non include la console web, la pagina mostra un link al piano, e se la configurazione sbloccata non contiene alcuna macchina lo dice.
+
+## La pagina di una macchina o di un repository
+
+Entrambe le pagine iniziano da come stanno le cose. I numeri arrivano dalla macchina stessa, pochi secondi dopo l'apertura della pagina.
+
+Sotto ci sono le cose che si fanno più spesso, come una copia, un backup con un test o uno sguardo al log. Questa macchina o questo repository è già inserito. Poi la pagina di una macchina elenca i suoi repository e la pagina di un repository mostra le sue ultime esecuzioni. L'elenco completo dei comandi si apre da una riga più in basso.
+
+**Nomi senza app** elenca i repository che le impostazioni indicano per una macchina e che la macchina non ha. **Rimuovi il nome** controlla di nuovo la macchina e chiede conferma prima di cambiare qualcosa.
 
 ## Richiedi altro
 

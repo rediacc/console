@@ -808,7 +808,7 @@
       "file": "components/forensics/LastWarnings.tsx",
       "site": "LastWarnings warnings.map",
       "kind": "bounded",
-      "reason": "BLOCKER: the card shows the newest five warnings (SHOWN) and each links to its own time in the investigation, so the list never passes five rows"
+      "reason": "BLOCKER: the server answers the newest five warnings (NEWEST in the file) and each links to its own time in the investigation, so the list never passes five rows"
     },
     {
       "file": "components/console/ForensicsLevelCard.tsx",

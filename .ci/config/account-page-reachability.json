@@ -91,6 +91,11 @@
       "route": "/*",
       "kind": "fallback",
       "reason": "The not-found page renders for any URL no route matches; there is nothing to link to."
+    },
+    {
+      "route": "/account/machines/:machine",
+      "kind": "entry",
+      "reason": "The address of a server's page before the two pages of a server became one (operator decision 2026-12-29: old addresses lead to the new page). Bookmarks and links that people sent each other open it; everything in the portal links /account/console/machines/<name>."
     }
   ]
 }

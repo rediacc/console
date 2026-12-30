@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: nl
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Onder de strook krijgt elke machine van de ontgrendelde configuratie één kaart
 Een machine die niet reageert, krijgt een Offline-kaart met de hint om te controleren of ze aanstaat en bereikbaar is. De vernieuwknop op een kaart leest alleen die machine opnieuw uit. **Machine bekijken** opent de eigen pagina van de machine.
 
 Voor de kaarten moet de configuratie ontgrendeld zijn. Zolang die vergrendeld is, toont de pagina in plaats daarvan de melding dat ze vergrendeld is. Als de webconsole niet in het abonnement zit, toont de pagina een link naar het abonnement, en als de ontgrendelde configuratie geen machine bevat, meldt de pagina dat.
+
+## De pagina van een machine of een repository
+
+Beide pagina's beginnen met hoe het ervoor staat. De cijfers komen van de machine zelf, een paar seconden nadat de pagina is geopend.
+
+Daaronder staat wat mensen het vaakst doen, zoals een kopie, een back-up met een test of een blik in het logboek. Deze machine of repository is al ingevuld. Daarna toont de pagina van een machine de repository's en de pagina van een repository de laatste uitvoeringen. De volledige lijst met opdrachten opent u via een regel verder naar beneden.
+
+**Namen zonder app** toont repository's die de instellingen voor een machine noemen en die de machine niet heeft. **De naam verwijderen** controleert de machine nog eens en vraagt om bevestiging voordat er iets verandert.
 
 ## Meer aanvragen
 

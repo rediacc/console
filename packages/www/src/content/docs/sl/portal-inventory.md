@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: sl
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Pod pasom dobi vsak stroj v odklenjeni konfiguraciji eno kartico. Kartica dosegl
 Stroj, ki ne odgovarja, ima kartico »Brez povezave« z namigom, da preverite, ali je vklopljen in dosegljiv. Gumb za osvežitev na kartici znova prebere samo ta stroj. **Prikaži stroj** odpre stran tega stroja.
 
 Kartice zahtevajo odklenjeno konfiguracijo. Dokler je zaklenjena, stran namesto njih prikaže obvestilo o zaklepu. Če paket ne vključuje spletne konzole, stran prikaže povezavo do paketa, če pa odklenjena konfiguracija nima nobenega stroja, to sporoči.
+
+## Stran stroja ali repozitorija
+
+Obe strani se začneta s tem, v kakšnem stanju so stvari. Številke prihajajo s samega stroja, nekaj sekund po odprtju strani.
+
+Spodaj so opravila, ki jih ljudje izvajajo najpogosteje, na primer kopija, varnostna kopija s preizkusom ali pogled v dnevnik. Ta stroj ali repozitorij je že vpisan. Nato stran stroja našteje njegove repozitorije, stran repozitorija pa pokaže njegove zadnje zagone. Celoten seznam ukazov se odpre iz vrstice še nižje.
+
+**Imena brez aplikacije** našteje repozitorije, ki jih nastavitve navajajo za stroj, stroj pa jih nima. **Odstrani ime** še enkrat preveri stroj in pred kakršno koli spremembo vpraša za potrditev.
 
 ## Zahtevajte več
 

@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: pt
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Abaixo da faixa, cada máquina da configuração desbloqueada recebe um cartão.
 Uma máquina que não responde aparece como um cartão «Inacessível», com a dica de verificar se está ligada e acessível. O botão de atualizar de um cartão relê apenas essa máquina. **Ver máquina** abre a página própria da máquina.
 
 Os cartões exigem que a configuração esteja desbloqueada. Enquanto estiver bloqueada, a página mostra o aviso de bloqueio no lugar deles. Quando o plano não inclui a consola web, a página mostra um link para o plano, e quando a configuração desbloqueada não tem nenhuma máquina, indica-o.
+
+## A página de uma máquina ou de um repositório
+
+Ambas as páginas começam pelo estado atual. Os números vêm da própria máquina, poucos segundos depois de a página abrir.
+
+Abaixo estão as coisas que se fazem mais vezes, como uma cópia, um backup com teste ou uma vista de olhos ao registo. Esta máquina ou este repositório já vem preenchido. Depois, a página de uma máquina lista os seus repositórios e a página de um repositório mostra as suas últimas execuções. A lista completa de comandos abre-se numa linha mais abaixo.
+
+**Nomes sem aplicação** lista os repositórios que as definições indicam para uma máquina e que a máquina não tem. **Remover o nome** verifica a máquina mais uma vez e pede confirmação antes de alterar qualquer coisa.
 
 ## Solicitar mais
 

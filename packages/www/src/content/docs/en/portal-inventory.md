@@ -13,10 +13,13 @@ proofs:
     hash: 'ed32ee03265b'
   - id: machine-card
     ref: private/account/web/src/components/inventory/MachineCard.tsx#MachineCard
-    hash: 'a1eed240e31c'
+    hash: '7c1e6e8a53a9'
   - id: request-more
     ref: private/account/web/src/components/inventory/RequestMore.tsx#RequestMore
     hash: '4365a7b8058a'
+  - id: things-to-do
+    ref: private/account/web/src/components/goals/ThingsToDo.tsx#ThingsToDo
+    hash: '764fa600ed36'
 ---
 
 # Portal Inventory
@@ -48,6 +51,15 @@ Below the strip, each machine of the unlocked config gets one card. An online ca
 A machine that does not answer shows an Offline card with a hint to check that it is powered on and reachable. The refresh button on a card re-reads that machine only. **View machine** opens the machine's own page.
 
 The cards need the config to be unlocked. While it is locked, the page shows the locked notice instead. When the plan does not include the web console, the page shows a link to the plan, and when the unlocked config holds no machine it says so.
+
+## The page of a machine or a repository
+<!-- proof: things-to-do -->
+
+Both pages begin with how things are. The numbers come from the machine itself, a few seconds after the page opens.
+
+Below stand the things people do most, such as a copy, a backup with a test or a look at the log. This machine or repository is filled in already. Then the page of a machine lists its repositories, and the page of a repository shows its latest runs. The full list of commands opens from one line further down.
+
+**Names without an app** lists repositories that the settings name for a machine and that the machine does not have. **Remove the name** looks on the machine once more and asks before it changes anything.
 
 ## Request more
 <!-- proof: request-more -->

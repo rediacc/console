@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: et
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Riba all saab iga avatud konfiguratsiooni masin oma kaardi. Võrgus oleva masina
 Masin, mis ei vasta, kuvatakse kaardina „Võrgust väljas“ koos vihjega kontrollida, et masin on sisse lülitatud ja kättesaadav. Kaardi värskendusnupp loeb uuesti ainult selle masina. **Vaata masinat** avab masina enda lehe.
 
 Kaardid vajavad avatud konfiguratsiooni. Kuni see on lukus, näitab leht kaartide asemel lukusteate. Kui pakett veebikonsooli ei sisalda, näitab leht lingi paketile, ja kui avatud konfiguratsioonis pole ühtegi masinat, annab leht sellest teada.
+
+## Masina või hoidla leht
+
+Mõlemad lehed algavad sellest, mis seisus asjad on. Numbrid tulevad masinast endast mõni sekund pärast lehe avamist.
+
+Allpool on tegevused, mida tehakse sageli, näiteks koopia, testitud varukoopia või pilk logisse. See masin või hoidla on juba ette täidetud. Seejärel on masina lehel selle hoidlad ja hoidla lehel selle viimased käivitused. Kõigi käskude loend avaneb ühelt realt veidi allpool.
+
+**Rakenduseta nimed** loetleb hoidlad, mis on seadetes masina juures kirjas, kuid mida masinas pole. **Eemalda nimi** vaatab masina veel kord üle ja küsib enne millegi muutmist kinnitust.
 
 ## Taotle juurde
 

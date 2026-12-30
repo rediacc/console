@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: es
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Debajo de la franja, cada máquina de la configuración desbloqueada tiene su ta
 Una máquina que no responde aparece como una tarjeta «Sin conexión», con una indicación para comprobar que está encendida y accesible. El botón de actualizar de una tarjeta vuelve a leer solo esa máquina. **Ver máquina** abre la página propia de la máquina.
 
 Las tarjetas necesitan que la configuración esté desbloqueada. Mientras está bloqueada, la página muestra en su lugar el aviso de bloqueo. Si el plan no incluye la consola web, la página muestra un enlace al plan, y si la configuración desbloqueada no contiene ninguna máquina, lo indica.
+
+## La página de una máquina o de un repositorio
+
+Las dos páginas empiezan por cómo está todo. Las cifras vienen de la propia máquina, unos segundos después de abrir la página.
+
+Debajo está lo que más se hace, como una copia, una copia de seguridad con prueba o un vistazo al registro. Esta máquina o este repositorio ya viene rellenado. Después, la página de una máquina enumera sus repositorios y la página de un repositorio muestra sus últimas ejecuciones. La lista completa de comandos se abre desde una línea más abajo.
+
+**Nombres sin app** enumera los repositorios que los ajustes indican para una máquina y que la máquina no tiene. **Quitar el nombre** comprueba la máquina una vez más y pide confirmación antes de cambiar nada.
 
 ## Solicitar más
 

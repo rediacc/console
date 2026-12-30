@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: de
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Unter der Leiste erhält jede Maschine der entsperrten Konfiguration eine eigene
 Eine Maschine, die nicht antwortet, erscheint als Karte „Nicht erreichbar“ mit dem Hinweis, zu prüfen, ob sie eingeschaltet und erreichbar ist. Die Aktualisieren-Schaltfläche einer Karte liest nur diese Maschine neu ein. **Maschine ansehen** öffnet die eigene Seite der Maschine.
 
 Die Karten setzen eine entsperrte Konfiguration voraus. Solange sie gesperrt ist, zeigt die Seite stattdessen den Sperrhinweis. Enthält der Tarif die Web-Konsole nicht, zeigt die Seite einen Link zum Tarif, und enthält die entsperrte Konfiguration keine Maschine, steht dort ein entsprechender Hinweis.
+
+## Die Seite einer Maschine oder eines Repositorys
+
+Beide Seiten beginnen damit, wie es gerade steht. Die Zahlen kommen von der Maschine selbst, einige Sekunden nachdem sich die Seite geöffnet hat.
+
+Darunter steht, was man am häufigsten tut, zum Beispiel eine Kopie, ein Backup mit Test oder ein Blick ins Protokoll. Diese Maschine oder dieses Repository ist schon eingetragen. Danach listet die Seite einer Maschine ihre Repositorys auf, und die Seite eines Repositorys zeigt seine letzten Ausführungen. Die vollständige Liste der Befehle öffnet sich über eine Zeile weiter unten.
+
+**Namen ohne App** listet Repositorys auf, die in der Konfiguration für eine Maschine stehen und die es auf der Maschine nicht gibt. **Namen entfernen** sieht noch einmal auf der Maschine nach und fragt, bevor etwas geändert wird.
 
 ## Mehr anfordern
 

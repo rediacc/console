@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: tr
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Her kutucuk kendi yanıtı geldiğinde dolar, bu yüzden yavaş bir yanıt diğe
 Yanıt vermeyen bir makine, açık ve erişilebilir olup olmadığının kontrol edilmesini öneren bir ipucuyla "Çevrimdışı" kartı olarak görünür. Bir kartın yenile düğmesi yalnızca o makineyi yeniden okur. **Makineyi görüntüle** makinenin kendi sayfasını açar.
 
 Kartlar için yapılandırmanın kilidinin açık olması gerekir. Kilitliyken sayfa, kartların yerine kilit bildirimini gösterir. Plan web konsolunu içermiyorsa sayfa plana giden bir bağlantı gösterir, kilidi açılan yapılandırmada makine yoksa bunu belirtir.
+
+## Bir makinenin ya da deponun sayfası
+
+Her iki sayfa da güncel durumla başlar. Sayılar, sayfa açıldıktan birkaç saniye sonra doğrudan makineden gelir.
+
+Altında en sık yapılan işler yer alır, örneğin kopya alma, sınamalı yedekleme ya da günlüğe bakma. Bu makine ya da depo önceden doldurulmuştur. Ardından makinenin sayfası depolarını listeler, deponun sayfası ise son çalıştırmalarını gösterir. Komutların tam listesi daha aşağıdaki bir satırdan açılır.
+
+**Uygulaması olmayan adlar**, ayarlarda bir makine için adı geçen ama makinede bulunmayan depoları listeler. **Adı kaldır**, makineye bir kez daha bakar ve herhangi bir şeyi değiştirmeden önce sorar.
 
 ## Daha fazla iste
 

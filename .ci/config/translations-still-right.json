@@ -601,6 +601,145 @@
         "zh"
       ],
       "reason": "The English said \"refresh\" and now says \"renew\". Each of these translations used the word for renewing a licence from the start, such as \"erneuern\" in German and \"renovar\" in Spanish."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/auth.json",
+      "key": [
+        "login",
+        "accountLockedRetryMessage"
+      ],
+      "english": "483745d43680",
+      "languages": [
+        "ko"
+      ],
+      "reason": "Korean writes \"minutes\" as a unit without a plural, so it already read \"try again after N minutes\"."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/configStorage.json",
+      "key": [
+        "rotateWarningConfigs"
+      ],
+      "english": "543a606afa1a",
+      "languages": [
+        "ar"
+      ],
+      "reason": "Arabic already said that all configs, with their number, are encrypted again and that their version number goes up."
+    },
+    {
+      "file": "private/account/web/src/i18n/locales/en/partner.json",
+      "key": [
+        "dashboard",
+        "expiringWarning"
+      ],
+      "english": "aed7362a21c2",
+      "languages": [
+        "pt"
+      ],
+      "reason": "Portuguese already put the number after a colon, as the English does now."
+    },
+    {
+      "file": "private/account/src/i18n/locales/en/emails.json",
+      "key": [
+        "repoDigest",
+        "hardExpired",
+        "consequence"
+      ],
+      "english": "a0d234a421f9",
+      "languages": [
+        "ar",
+        "de",
+        "es",
+        "et",
+        "fr",
+        "it",
+        "ja",
+        "tr",
+        "zh"
+      ],
+      "reason": "These translations already used their word for renewing a license, which the English says only now."
+    },
+    {
+      "file": "private/account/src/i18n/locales/en/emails.json",
+      "key": [
+        "repoDigest",
+        "refreshRecommended",
+        "heading",
+        "one"
+      ],
+      "english": "dd542dd803d1",
+      "languages": [
+        "es",
+        "et",
+        "fr",
+        "it",
+        "pt",
+        "tr"
+      ],
+      "reason": "These translations already used their word for renewing a license, which the English says only now."
+    },
+    {
+      "file": "private/account/src/i18n/locales/en/emails.json",
+      "key": [
+        "repoDigest",
+        "refreshRecommended",
+        "heading",
+        "other"
+      ],
+      "english": "82004095a971",
+      "languages": [
+        "es",
+        "et",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "pt",
+        "tr",
+        "zh"
+      ],
+      "reason": "These translations already used their word for renewing a license, which the English says only now."
+    },
+    {
+      "file": "private/account/src/i18n/locales/en/emails.json",
+      "key": [
+        "repoDigest",
+        "refreshBy"
+      ],
+      "english": "3dc7e9f451bd",
+      "languages": [
+        "ar",
+        "de",
+        "es",
+        "et",
+        "fr",
+        "it",
+        "ja",
+        "ko",
+        "pt",
+        "tr",
+        "zh"
+      ],
+      "reason": "These translations already used their word for renewing a license, which the English says only now."
+    },
+    {
+      "file": "private/account/src/i18n/locales/en/emails.json",
+      "key": [
+        "repoDigest",
+        "fixRefresh"
+      ],
+      "english": "694614d6e107",
+      "languages": [
+        "ar",
+        "es",
+        "et",
+        "fr",
+        "it",
+        "ja",
+        "pt",
+        "tr",
+        "zh"
+      ],
+      "reason": "These translations already used their word for renewing a license, which the English says only now."
     }
   ]
 }

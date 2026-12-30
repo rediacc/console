@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: cs
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Pod pruhem má každý stroj z odemčené konfigurace jednu kartu. Karta připoj
 U stroje, který neodpovídá, se zobrazí karta Offline s radou zkontrolovat, zda je zapnutý a dostupný. Tlačítko obnovení na kartě znovu načte jen tento stroj. **Zobrazit stroj** otevře vlastní stránku stroje.
 
 Karty vyžadují odemčenou konfiguraci. Dokud je zamčená, stránka místo nich zobrazuje upozornění o zámku. Když tarif nezahrnuje webovou konzoli, stránka zobrazí odkaz na tarif, a když odemčená konfigurace neobsahuje žádný stroj, uvede to.
+
+## Stránka stroje nebo repozitáře
+
+Obě stránky začínají tím, jak na tom věci jsou. Čísla přicházejí přímo ze stroje, několik sekund po otevření stránky.
+
+Níže jsou věci, které se dělají nejčastěji, například kopie, záloha s testem nebo pohled do protokolu. Tento stroj nebo repozitář už je vyplněný. Potom stránka stroje vypisuje jeho repozitáře a stránka repozitáře ukazuje jeho poslední spuštění. Úplný seznam příkazů se otevře z jednoho řádku níže.
+
+**Názvy bez aplikace** vypisuje repozitáře, které konfigurace uvádí u stroje, ale na stroji nejsou. **Odebrat název** se ještě jednou podívá na stroj a zeptá se, než cokoli změní.
 
 ## Požadavek na navýšení
 

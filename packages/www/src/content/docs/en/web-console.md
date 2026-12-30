@@ -14,7 +14,7 @@ proofs:
     hash: '59b6232d0b05'
   - id: recipe-places
     ref: private/account/web/src/components/goals/GoalPlace.tsx#GoalPlace
-    hash: '2d8efc672203'
+    hash: 'b1cac064453e'
 ---
 
 # Web Console

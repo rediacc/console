@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: da
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Under striben får hver maskine i den oplåste konfiguration ét kort. Et kort f
 En maskine, der ikke svarer, viser et Offline-kort med et råd om at kontrollere, at den er tændt og kan nås. Opdateringsknappen på et kort genindlæser kun den maskine. **Vis maskine** åbner maskinens egen side.
 
 Kortene kræver, at konfigurationen er låst op. Mens den er låst, viser siden i stedet beskeden om, at den er låst. Når planen ikke omfatter webkonsollen, viser siden et link til planen, og når den oplåste konfiguration ikke indeholder nogen maskine, siger den det.
+
+## Siden for en maskine eller et repository
+
+Begge sider begynder med, hvordan det står til. Tallene kommer fra selve maskinen, nogle sekunder efter at siden er åbnet.
+
+Nedenunder står det, man oftest gør, for eksempel en kopi, en backup med test eller et kig i loggen. Denne maskine eller dette repository er allerede udfyldt. Derefter viser en maskines side dens repositories, og et repositorys side viser de seneste kørsler. Den fulde liste over kommandoer åbnes fra en linje længere nede.
+
+**Navne uden en app** viser repositories, som konfigurationen nævner for en maskine, men som maskinen ikke har. **Fjern navnet** tjekker maskinen en gang til og spørger, før noget ændres.
 
 ## Anmod om mere
 

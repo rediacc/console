@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: hu
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ A sáv alatt a feloldott konfiguráció minden gépe egy kártyát kap. Egy onli
 A nem válaszoló gép Offline kártyát kap, azzal a tanáccsal, hogy ellenőrizze, be van-e kapcsolva és elérhető-e. A kártya frissítés gombja csak azt az egy gépet olvassa be újra. A **Gép megtekintése** a gép saját oldalát nyitja meg.
 
 A kártyákhoz fel kell oldani a konfigurációt. Amíg zárolva van, az oldal helyettük a zárolásról szóló értesítést mutatja. Ha a csomag nem tartalmazza a webkonzolt, az oldal a csomaghoz vezető linket mutat, ha pedig a feloldott konfigurációban nincs gép, ezt jelzi.
+
+## Egy gép vagy adattár oldala
+
+Mindkét oldal azzal kezdődik, hogy mi a helyzet. A számok magától a géptől származnak, néhány másodperccel az oldal megnyitása után.
+
+Alatta a leggyakoribb teendők állnak, például másolat, mentés teszttel vagy egy pillantás a naplóba. Ez a gép vagy adattár már ki van töltve. Utána a gép oldala felsorolja az adattárait, az adattár oldala pedig a legutóbbi futásait mutatja. A parancsok teljes listája egy lejjebb lévő sorból nyílik.
+
+A **Nevek alkalmazás nélkül** azokat az adattárakat sorolja fel, amelyeket a beállítások egy géphez megneveznek, de a gépen nincsenek meg. A **Név eltávolítása** előbb újra megnézi a gépet, és megerősítést kér, mielőtt bármit megváltoztatna.
 
 ## Több igénylése
 

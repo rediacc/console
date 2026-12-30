@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: hr
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Ispod trake svaki stroj iz otključane konfiguracije dobiva jednu karticu. Karti
 Stroj koji ne odgovara prikazuje karticu Izvan mreže s uputom da provjerite je li uključen i dostupan. Gumb za osvježavanje na kartici ponovno čita samo taj stroj. **Vidi stroj** otvara stranicu tog stroja.
 
 Za kartice konfiguracija mora biti otključana. Dok je zaključana, stranica umjesto njih prikazuje obavijest o zaključavanju. Kad paket ne uključuje web-konzolu, stranica prikazuje poveznicu na paket, a kad otključana konfiguracija ne sadrži nijedan stroj, to i javlja.
+
+## Stranica stroja ili repozitorija
+
+Obje stranice počinju trenutačnim stanjem. Brojke dolaze sa samog stroja, nekoliko sekundi nakon otvaranja stranice.
+
+Ispod su stvari koje se najčešće rade, poput kopije, sigurnosne kopije s testom ili pogleda u zapisnik. Ovaj stroj ili repozitorij već je upisan. Zatim stranica stroja navodi njegove repozitorije, a stranica repozitorija prikazuje njegova posljednja pokretanja. Potpuni popis naredbi otvara se jednim retkom niže.
+
+**Nazivi bez aplikacije** navodi repozitorije koji su u postavkama navedeni za stroj, a stroj ih nema. **Uklonite naziv** još jednom provjerava stroj i pita prije nego što išta promijeni.
 
 ## Zatraži više
 

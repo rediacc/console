@@ -7,7 +7,7 @@ tags:
 subcategory: account
 order: 15
 language: lv
-sourceHash: "b94650f63e22fd33"
+sourceHash: "def06f011dac6164"
 sourceCommit: "c1fcfb7a324dc74d55254cb7326f0d465f593776"
 ---
 
@@ -38,6 +38,14 @@ Zem joslas katrai atbloķētās konfigurācijas ierīcei ir viena kartīte. Tie�
 Ierīce, kas neatbild, tiek rādīta ar bezsaistes kartīti un norādi pārbaudīt, vai tā ir ieslēgta un sasniedzama. Kartītes atsvaidzināšanas poga no jauna nolasa tikai šo ierīci. **Skatīt ierīci** atver pašas ierīces lapu.
 
 Lai redzētu kartītes, konfigurācijai jābūt atbloķētai. Kamēr tā ir bloķēta, lapā tiek rādīts paziņojums par bloķēšanu. Ja plānā nav iekļauta tīmekļa konsole, lapā ir saite uz plānu, un, ja atbloķētajā konfigurācijā nav nevienas ierīces, lapa to pasaka.
+
+## Ierīces vai repozitorija lapa
+
+Abas lapas sākas ar to, kāds ir pašreizējais stāvoklis. Skaitļi tiek iegūti no pašas ierīces dažas sekundes pēc lapas atvēršanas.
+
+Zemāk ir biežāk veiktās darbības, piemēram, kopija, rezerves kopija ar pārbaudi vai ieskats žurnālā. Šī ierīce vai repozitorijs jau ir ierakstīts. Pēc tam ierīces lapā uzskaitīti tās repozitoriji, bet repozitorija lapā redzamas tā jaunākās palaišanas. Pilns komandu saraksts atveras no vienas rindas vēl zemāk.
+
+**Nosaukumi bez lietotnes** uzskaita repozitorijus, ko iestatījumi norāda ierīcei, bet ierīcē to nav. **Noņemt nosaukumu** vēlreiz pārbauda ierīci un pajautā, pirms kaut ko maina.
 
 ## Pieprasīt vēl
 
