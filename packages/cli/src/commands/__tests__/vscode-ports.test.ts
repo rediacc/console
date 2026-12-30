@@ -8,7 +8,7 @@ vi.mock('../../services/repo/repo-key-deployment.js', async (importOriginal) => 
   openRepoKey,
 }));
 
-const { editorPorts } = await import('../vscode.js');
+const { editorPorts } = await import('../vscode-ports.js');
 
 it('VS Code gets the ports of the app, and says why it has none', async () => {
   openRepoKey.mockResolvedValueOnce({ forwards: true, ports: '61000-61009' });

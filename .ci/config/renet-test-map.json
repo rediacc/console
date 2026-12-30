@@ -146,12 +146,22 @@
       ]
     },
     {
+      "glob": "pkg/appkeys/**",
+      "packages": [
+        "pkg/appkeys"
+      ],
+      "dependents": [
+        "cmd/renet"
+      ]
+    },
+    {
       "glob": "pkg/atomicjson/**",
       "packages": [
         "pkg/atomicjson"
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/appkeys",
         "pkg/approval",
         "pkg/backuphook",
         "pkg/backupstate",
@@ -382,6 +392,7 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/appkeys",
         "pkg/backuphook",
         "pkg/backupstate",
         "pkg/certexport",
@@ -1402,6 +1413,7 @@
         "cmd/renet",
         "pkg/ageflag",
         "pkg/appguard",
+        "pkg/appkeys",
         "pkg/apply/kube",
         "pkg/approval",
         "pkg/atomicjson",
@@ -1543,6 +1555,7 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/appkeys",
         "pkg/approval",
         "pkg/backuphook",
         "pkg/backupstate",
@@ -2557,6 +2570,7 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/appkeys",
         "pkg/backuphook",
         "pkg/certexport",
         "pkg/chunkstore",
@@ -2957,6 +2971,7 @@
       ],
       "dependents": [
         "cmd/renet",
+        "pkg/appkeys",
         "pkg/approval",
         "pkg/backuphook",
         "pkg/chunkstore",

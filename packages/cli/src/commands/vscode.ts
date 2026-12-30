@@ -37,10 +37,8 @@ import {
   getSSHConnectionDetails,
 } from '../services/machine/ssh-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
-import { openRepoKey } from '../services/repo/repo-key-deployment.js';
 import { assertRepoMountedOnMachine } from '../services/repo/repo-mount-check.js';
 import { assertAgentMachineAccess } from '../utils/agent-guard.js';
-import { stateMismatch } from '../utils/cli-exit-error.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { debugLog } from '../utils/debug.js';
 import { handleError, ValidationError } from '../utils/errors.js';
@@ -48,6 +46,7 @@ import { resolveConnectTarget } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
 import { connectVSCodeBrowser, verifySSHConnectivity } from './vscode-browser.js';
 import { registerVSCodeExposeCommands } from './vscode-expose.js';
+import { editorPorts } from './vscode-ports.js';
 import { registerVSCodeServeCommands } from './vscode-serve.js';
 import {
   displayActiveConnections,
@@ -380,26 +379,6 @@ async function resolveVSCodeTarget(target: string, options: VSCodeConnectOptions
     kubeCluster: resolved.kubeCluster,
     kubeNamespace,
   };
-}
-
-/** The ports of the machine that the server of VS Code may use for this app. An app without a key of its own has no such limit. */
-export async function editorPorts(
-  repositoryName: string,
-  machineName: string
-): Promise<string | undefined> {
-  const opened = await openRepoKey(repositoryName, machineName);
-  if (!opened || opened.ports) return opened?.ports;
-  throw stateMismatch(t('commands.vscode.connect.noPorts', { repository: repositoryName }), {
-    next: {
-      summary: t('commands.vscode.connect.noPortsNext'),
-      options: [
-        {
-          description: t('commands.vscode.connect.openInBrowser'),
-          run: `rdc vscode connect ${repositoryName} --browser`,
-        },
-      ],
-    },
-  });
 }
 
 async function connectVSCode(target: string, options: VSCodeConnectOptions): Promise<void> {
