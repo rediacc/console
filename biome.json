@@ -314,7 +314,6 @@
         "!private/account/web/src/components/study/SpotTheMistake.tsx",
         "!private/account/web/src/pages/Authorize.tsx",
         "!private/account/web/src/pages/ConfigIsolation.tsx",
-        "!private/account/web/src/pages/ConfigMemberAccept.tsx",
         "!private/account/web/src/pages/ConfigMembers.tsx",
         "!private/account/web/src/pages/ConfigRemote.tsx",
         "!private/account/web/src/pages/ConfigSetup.tsx",
