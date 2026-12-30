@@ -18,11 +18,18 @@ import {
   SESSION_OFFER_TTL_MS,
   toBase64,
 } from '@rediacc/shared/config-crypto';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { _resetAgentEnvironment } from '../../../utils/agent-environment.js';
 import { ProxyClient, resetProxySessions } from '../proxy-client.js';
 import { createProxySlicer, type ProxySlicer } from '../proxy-slice.js';
 import { type FakeStore, fakeStore, intentsFor, REPO_UP } from './proxy-slice-fixture.js';
 import { type OpenedRequest, sealedExecutorFake } from './sealed-executor-fake.js';
+
+// On a hosted runner nothing above the test is an agent. Here the terminal of an AI session is, which hid that the answer is kept from the first question on.
+vi.mock('../../../utils/process-ancestry.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../../utils/process-ancestry.js')>()),
+  isAgentByAncestry: () => false,
+}));
 
 type Mode = 'plain' | 'flush' | 'result-intents' | 'handed-back';
 
@@ -218,10 +225,12 @@ describe('a --proxy run on a config slice', () => {
       const purge = () =>
         client(executor).run('repo delete', { [option]: true }, { ref: 'mail' }, () => undefined);
       vi.stubEnv('REDIACC_AGENT', '1');
+      _resetAgentEnvironment();
       await expect(purge()).rejects.toThrow('Only a person may delete the cloud backups of "mail"');
       expect(cut).not.toHaveBeenCalled();
       expect(executor.opened).toEqual([]);
       vi.unstubAllEnvs();
+      _resetAgentEnvironment();
     }
   );
 
