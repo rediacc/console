@@ -50,6 +50,10 @@ _GEN_SRC = (pathlib.Path(__file__).resolve().parents[3] / _GEN_REL).read_text(en
 (_GEN / ".ci/scripts/quality").mkdir(parents=True)
 (_GEN / _GEN_REL).write_text(_GEN_SRC, encoding="utf-8")
 (_GEN / "adds_review.py").write_text(_GEN_SRC, encoding="utf-8")
+# The same for a script the hook does not parse: a tracked TypeScript tool that names the review store and writes files (path-trace.ts, 2026-12-30).
+_TS_SRC = "import fs from 'node:fs';\nconst skip = 'agent/reviews/x';\nfs.writeFileSync('out.json', skip);\n"
+for _name in ("tool.ts", "adds_write.ts"):
+    (_GEN / _name).write_text(_TS_SRC, encoding="utf-8")
 subprocess.run(["git", "init", "-q", str(_GEN)], check=True)
 subprocess.run(["git", "-C", str(_GEN), "add", "."], check=True)
 subprocess.run(
@@ -60,6 +64,10 @@ subprocess.run(
 _SHA_RECORD = "agent/reviews/1127-1/" + "b" * 40 + ".md"
 (_GEN / "adds_review.py").write_text(
     _GEN_SRC + "\nopen(%r, 'w').write('clean')\n" % _SHA_RECORD, encoding="utf-8"
+)
+(_GEN / "tool.ts").write_text(_TS_SRC + "console.log('one more line');\n", encoding="utf-8")
+(_GEN / "adds_write.ts").write_text(
+    _TS_SRC + "fs.writeFileSync(skip + '/y.md', 'clean');\n", encoding="utf-8"
 )
 _GEN_RUN = "%s --rendered-only --update > /tmp/x/upd.out 2>&1" % _GEN_REL
 # #5170eeed, the measured shape: ruff run through `$R`, the paths in variables, then a commit (the staging step dropped and the commit route renamed in the row) whose message names the review store.
@@ -1186,6 +1194,16 @@ OWN_CASES = [
     (
         "control: a dirty tracked generator whose edit adds a review write",
         "python3 %s/adds_review.py --rendered-only --update" % _GEN,
+        True,
+    ),
+    (
+        "a dirty tracked TypeScript tool whose edit writes nothing",
+        "npx tsx %s/tool.ts" % _GEN,
+        False,
+    ),
+    (
+        "control: a dirty tracked TypeScript tool whose edit adds a write",
+        "npx tsx %s/adds_write.ts" % _GEN,
         True,
     ),
     ("control: a hand-write of a per-commit review record", "echo x > %s" % _SHA_RECORD, True),

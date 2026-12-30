@@ -771,6 +771,8 @@ def _offending(cmd, depth=0, cwd=None):
                 verdict = verdict if added is None else added
             if verdict is None:
                 verdict = _code_writes_review(code, depth)
+                if verdict and kind == "file" and program is None:
+                    verdict = _dirty_text_edit_may_write(run, cwd, text)
             if verdict:
                 return "%s code that writes into the review directory" % name
     return ""
@@ -1125,6 +1127,31 @@ def _dirty_edit_adds_review_write(run, cwd, text, depth):
     if now is None or was is None:
         return None
     return bool(now - was)
+
+
+def _dirty_text_edit_may_write(run, cwd, text):
+    """For a script this hook does not parse (TypeScript, shell): False only when it is a tracked file whose uncommitted edit adds no line that writes or names a review, True otherwise.
+
+    The same rule as for Python (`_dirty_edit_adds_review_write`), read line by line. On 2026-12-30 an edit of two functions in `scripts/ci-runner/path-trace.ts` sent every `npx tsx` run of it to the refusal until it was committed, while the committed copy ran.
+    """
+    target = shellscan.script_target(run, cwd)
+    if target is None:
+        return True
+    try:
+        with open(target, encoding="utf-8", errors="replace") as handle:
+            if handle.read() != text:
+                return True
+    except OSError:
+        return True
+    head = _head_text(target)
+    if head is None:
+        return True
+    known = set(head.splitlines())
+    return any(
+        "review" in line.lower() or WRITE_CODE.search(line) is not None
+        for line in text.splitlines()
+        if line not in known
+    )
 
 
 def _is_python_run(run, cwd):

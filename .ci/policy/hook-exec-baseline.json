@@ -80,7 +80,8 @@
       "2026-12-16: block_worktree_add raised 3016 -> 3035 by hand (2902 -> 2920 as written, rebased onto the 2960 raise of e64f9f21f8) for review d55f205c.2 (PR-TASK a43284ad), in the commit `fix(hooks): an option's attached value is a landing of the run that names it`, after 254b938774: `_earlier_rewrite` reads `--outfile=$F` and `-o$F` of a writing run as a landing (OPTION_VALUE, `_word_pattern`), since `shellscan.write_records` records neither.",
       "2026-12-19: block_worktree_add raised 3035 -> 3047 by hand (2920 -> 2930 as written, rebased onto the 2960 raise of e64f9f21f8) for reviews 926f23c4.1, 926f23c4.2, 545ed833.2 and 545ed833.3 (PR-TASK a43284ad), in the commit `fix(hooks): the pinned formatter is a link into a uv tool environment, option values are output options only`: the pinned-tool check, the env-prefixed feeder and the typed option-value match.",
       "2026-12-22: block_worktree_add raised 3047 -> 3052 by hand (3047 as written before the rebase, 3052 after it onto b282190e88) for reviews d55f205c.1-.3 (PR-TASK a43284ad): the landed `shellscan.unknown_pattern` replaced the guard's own copy of the pattern builder, and the rebased commits keep `_word_pattern` as a thin call to it and the typed-path pattern beside the cwd-joined one.",
-      "2026-12-26: block_session_kill added at 266 (242 lines measured) and block_wrapped_bench_wipe added at 194 (177 lines measured), each pinned at measured * (1 + slack / 2) as --write-budgets pins a new key (PR-TASK a43284ad). The first landed in a466104407 without a budget; the second is the pre-bash guard refusing a bench wipe under `timeout`, piped through `tail` or `head`, or sent to /dev/null."
+      "2026-12-26: block_session_kill added at 266 (242 lines measured) and block_wrapped_bench_wipe added at 194 (177 lines measured), each pinned at measured * (1 + slack / 2) as --write-budgets pins a new key (PR-TASK a43284ad). The first landed in a466104407 without a budget; the second is the pre-bash guard refusing a bench wipe under `timeout`, piped through `tail` or `head`, or sent to /dev/null.",
+      "2026-12-30: block_review_file_shell_write raised 1756 -> 1783 by hand. A tracked script the guard does not parse (TypeScript, shell) is judged by the lines its uncommitted edit adds, as a Python one already is; an edit of path-trace.ts had sent every run of it to the refusal."
     ],
     "processesPerCall": {
       "slack": 0.25,
@@ -168,7 +169,7 @@
         "block_raw_pr_body_edit": 680,
         "block_rebase_over_foreign_dirt": 393,
         "block_renet_untested_push": 440,
-        "block_review_file_shell_write": 1756,
+        "block_review_file_shell_write": 1783,
         "block_roundlog_truncate": 2169,
         "block_second_branch": 204,
         "block_second_open_pr": 541,
