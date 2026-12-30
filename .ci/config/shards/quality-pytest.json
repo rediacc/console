@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-29T18:40:45.343Z",
+  "generatedAt": "2026-12-30T08:19:37.037Z",
   "legs": [
     {
       "index": 1,
@@ -975,6 +975,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ci_diagnose.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_gh_retry.py",
         "pytest:.ci/rediacc_ci/tests/test_ci_profiler_panel.py",
+        "pytest:.ci/rediacc_ci/tests/test_ci_quick_tunnel_outage.py",
         "pytest:.ci/rediacc_ci/tests/test_core_account_lifecycle_reset.py",
         "pytest:.ci/rediacc_ci/tests/test_core_blocker_validator.py",
         "pytest:.ci/rediacc_ci/tests/test_core_bws_env.py",

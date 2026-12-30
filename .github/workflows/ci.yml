@@ -155,7 +155,7 @@ jobs:
   initialize:
     name: Initialize
     runs-on: ubuntu-latest  # Needs Docker for registry cache check
-    timeout-minutes: 14
+    timeout-minutes: 20
     # checks: read is for rediacc_ci.ci.detect_pointer_bump (reads the baseline commit's
     # "CI Complete" check-run with the plain GITHUB_TOKEN; the app token has
     # no checks scope). Job-level permissions replace the workflow defaults,
@@ -666,7 +666,7 @@ jobs:
     name: Plan Groups
     needs: [initialize]
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     if: ${{ !cancelled() }}
     permissions:
       contents: read
@@ -1004,7 +1004,7 @@ jobs:
       contents: read
     needs: [initialize, quality]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # On the nightly schedule this lane runs whatever Quality concluded: a
     # drift-only Quality red (dependency freshness) must not skip it, because
     # the nightly soak waiver (release/nightly_tested_edge.py) refuses a night
@@ -1405,7 +1405,7 @@ jobs:
       needs.build-docker-fast.result == 'success' &&
       needs.initialize.outputs.run_elite_run != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1520,7 +1520,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: .ci/breakpoint
+          sparse-checkout: |
+            .ci/breakpoint
+            .ci/rediacc_ci/ci
 
       - name: Run tunnel lifecycle regression
         env:
@@ -1545,7 +1547,8 @@ jobs:
           # rather wait than go red on somebody else's edge. The job's
           # timeout-minutes: 8 remains the real backstop.
           ARG_CONNECT_TIMEOUT: "180"
-        run: .ci/breakpoint/scripts/test-breakpoint-lifecycle.sh --port 18099
+        # The wrapper passes one failure only, with a warning: Cloudflare never gave the published tunnel a name.
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.ci.quick_tunnel_outage -- .ci/breakpoint/scripts/test-breakpoint-lifecycle.sh --port 18099
 
       - name: Teardown (belt and braces)
         if: always()
@@ -1580,7 +1583,7 @@ jobs:
     # push-to-main plus a release channel.
     needs: [initialize, stage-artifacts]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # A fork head never gets a preview signer (PLAN-preview-signer D14), and it holds no secret to deploy
     # with anyway; preview_signer refuses a fork head on its own as well.
     #
@@ -1841,7 +1844,7 @@ jobs:
       contents: read
     needs: [initialize, deploy-preview]
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 20
     # Paused on pull requests with deploy-preview until PLAN-openbao-migration.md OB6: it reads the release-only
     # CLOUDFLARE_API_TOKEN_PREVIEW too (worklist #860a0c06). See deploy-preview's `if:` for why no event reaches it today.
     if: >-

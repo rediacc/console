@@ -2042,6 +2042,9 @@
       ".ci/rediacc_ci/ci/profiler_panel.py": [
         "*name"
       ],
+      ".ci/rediacc_ci/ci/quick_tunnel_outage.py": [
+        "RUNNER_TEMP"
+      ],
       ".ci/rediacc_ci/ci/renet_changed.py": [
         "BASE_SHA",
         "BEFORE_SHA",
