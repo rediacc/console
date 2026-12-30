@@ -165,7 +165,7 @@ jobs:
   migration-test:
     name: Migration Test
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     # Checkout, with the private submodules on the readonly-preset App token.
     # No registry, no GitHub API.
     permissions:
@@ -307,7 +307,7 @@ jobs:
     # renet_changed), so no dependent is ever skipped because this job was.
     if: inputs.full_suite == 'true' || inputs.backup_changed == 'true' || inputs.renet_changed == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/profiler
@@ -695,7 +695,7 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_e2e_workers != 'false' && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -981,7 +981,7 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_e2e_ceph != 'false' && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       BRIDGE_TIMEOUT: 240000
@@ -1417,7 +1417,7 @@ jobs:
     needs: [renet-pkg-scope]
     if: needs.renet-pkg-scope.outputs.hit == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -1721,7 +1721,7 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_e2e_k8s != 'false' && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       BRIDGE_TIMEOUT: 240000
@@ -2586,7 +2586,7 @@ jobs:
     needs: [renet-embed-assets]
     if: inputs.full_suite == 'true' && inputs.run_e2e_migrate != 'false' && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       BRIDGE_TIMEOUT: 240000
@@ -2795,7 +2795,7 @@ jobs:
     runs-on: ubuntu-latest
     # 35 -> 15 (T4.1, PLAN-ci-time-budget): measured max 9.7 min since
     # 2026-09-28, the console#440 checkpoint phase included.
-    timeout-minutes: 15
+    timeout-minutes: 20
     env:
       CI: 'true'
       VM_NET_BASE: '192.168.111'
@@ -3023,7 +3023,7 @@ jobs:
     needs: [renet-embed-assets]
     if: ${{ !cancelled() && ((inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -3262,7 +3262,7 @@ jobs:
     needs: [renet-embed-assets]
     if: ((inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true') && inputs.renet_built != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -3508,7 +3508,7 @@ jobs:
       contents: read
     if: inputs.full_suite == 'true' && inputs.run_account_e2e != 'false'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:

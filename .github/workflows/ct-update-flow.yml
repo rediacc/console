@@ -38,7 +38,7 @@ jobs:
   test-linux-x64:
     name: Update flow (Linux x64)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Checkout, artifact download, and a local fixture server. No GitHub API.
     permissions:
       contents: read

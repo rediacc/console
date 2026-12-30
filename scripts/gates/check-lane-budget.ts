@@ -158,7 +158,8 @@ export const PER_LEG_BUDGET_MIN = SHARD_LEG_CAP_MIN;
 /** D-W1 as revised 2026-09-25 (Operator rulings): GitHub Free, 20 concurrent jobs, a pipeline target of about 35 minutes, not 20. */
 export const PIPELINE_BUDGET_MIN = 35;
 export const MAX_STALENESS_DAYS = 14;
-export const CHECK7_TIMEOUT_MAX_MIN = 15;
+/** 20 until the merge of branch 1121-1, then 15 again (operator ruling ASKED:2026-12-30T08:05Z). */
+export const CHECK7_TIMEOUT_MAX_MIN = 20;
 
 /** T4.4 (2026-09-30): check 7 is on. The selftest pins it on, so turning it off is a visible edit, not a drift. */
 export const CHECK7_ENABLED: boolean = true;
@@ -316,7 +317,7 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
   {
     job: 'test-e2e-ceph',
     p90Minutes: 14,
-    timeoutMinutes: 15,
+    timeoutMinutes: 20,
     ruling:
       'Operator ruling #4b9be429 (ASKED 2026-10-22T08:59Z, "Raise limits to measured"): the PLAN-e2e-browse-at-ci B8 refresh (budget_report --refresh --branch 1020-1 after green run 39742633342) measured E2E Ceph at 13.0, over the 12-minute default; p90 14 / timeout 15 (its timeout-minutes in ct-tests.yml)',
   },
@@ -330,7 +331,7 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
   {
     job: 'renet-embed-assets',
     p90Minutes: 13,
-    timeoutMinutes: 15,
+    timeoutMinutes: 20,
     ruling:
       'Operator ruling #23e93715 (ASKED 2026-10-19T06:57Z, "Raise caps for now"): cold renet builds on branch 1008-1 (run 39177571049 embed assets 820 s cold, run 39188334570 23-29 s warm; cache key is the embed-assets lockfile hash only) put the refreshed p90 of Renet embed assets at 12.4 (12.3 in the E2E Dependency Probe); p90 13 / timeout 15 (its timeout-minutes in ct-tests.yml and ci-ops-test.yml)',
   },
@@ -4080,8 +4081,10 @@ async function selftest(): Promise<number> {
     },
     // --- check 7: every runner job's timeout-minutes, read from the workflow text ---
     {
-      name: 'FIRES (the function itself): a job over the 15-minute ceiling',
-      ok: timeoutFindings([t7('job-a', '90')]).some((f) => f.includes('over the 15m')),
+      name: 'FIRES (the function itself): a job over the ceiling',
+      ok: timeoutFindings([t7('job-a', '90')]).some((f) =>
+        f.includes(`over the ${CHECK7_TIMEOUT_MAX_MIN}m`)
+      ),
     },
     {
       name: 'FIRES (the function itself): a job with no timeout-minutes at all',
@@ -4090,8 +4093,8 @@ async function selftest(): Promise<number> {
       ),
     },
     {
-      name: 'MATCH: a job at exactly 15 minutes is fine',
-      ok: timeoutFindings([t7('job-a', '15')]).length === 0,
+      name: 'MATCH: a job at exactly the ceiling is fine',
+      ok: timeoutFindings([t7('job-a', String(CHECK7_TIMEOUT_MAX_MIN))]).length === 0,
     },
     {
       name: 'check 7 reads a capped job against its ruling timeout (K8s Ceph 25, K8s Multinode 30), not 15',
@@ -4118,25 +4121,25 @@ async function selftest(): Promise<number> {
         ),
     },
     {
-      name: 'Renet embed assets (#23e93715): p90 13.1 is red naming the ruling, 13.0 is not; timeout 15 accepted, 16 red',
+      name: 'Renet embed assets (#23e93715): p90 13.1 is red naming the ruling, 13.0 is not; its timeout of 20 accepted, 21 red',
       ok:
         jobBudgetFindings({ 'renet-embed-assets': 13.1 }).some(
           (f) => f.includes('exemption cap of 13m') && f.includes('#23e93715')
         ) &&
         jobBudgetFindings({ 'renet-embed-assets': 13.0 }).length === 0 &&
-        timeoutFindings([t7('renet-embed-assets', '15')]).length === 0 &&
-        timeoutFindings([t7('renet-embed-assets', '16')]).some(
-          (f) => f.includes('over the 15m ceiling') && f.includes('#23e93715')
+        timeoutFindings([t7('renet-embed-assets', '20')]).length === 0 &&
+        timeoutFindings([t7('renet-embed-assets', '21')]).some(
+          (f) => f.includes('over the 20m ceiling') && f.includes('#23e93715')
         ),
     },
     {
-      name: 'FIRES (from workflow text): a job with no timeout-minutes and a job at 16 are red; a job at 15 and a step-level 90 are not',
+      name: 'FIRES (from workflow text): a job with no timeout-minutes and one a minute over the ceiling are red; one at the ceiling and a step-level 90 are not',
       ok: (() => {
         const wf =
           'on: push\njobs:\n' +
           '  bare:\n    runs-on: ubuntu-latest\n    steps:\n      - run: x\n        timeout-minutes: 5\n' +
-          '  over:\n    runs-on: ubuntu-latest\n    timeout-minutes: 16\n' +
-          '  ok:\n    runs-on: ubuntu-latest\n    timeout-minutes: 15 # the T4.1 ceiling\n    steps:\n      - run: y\n        timeout-minutes: 90\n';
+          `  over:\n    runs-on: ubuntu-latest\n    timeout-minutes: ${CHECK7_TIMEOUT_MAX_MIN + 1}\n` +
+          `  ok:\n    runs-on: ubuntu-latest\n    timeout-minutes: ${CHECK7_TIMEOUT_MAX_MIN} # the T4.1 ceiling\n    steps:\n      - run: y\n        timeout-minutes: 90\n`;
         const f = timeoutFindings(
           workflowJobs(wf).map((j) => ({
             file: 'wf.yml',
@@ -4148,7 +4151,7 @@ async function selftest(): Promise<number> {
         return (
           f.length === 2 &&
           f.some((x) => x.includes('job bare declares no timeout-minutes')) &&
-          f.some((x) => x.includes('job over has timeout-minutes 16'))
+          f.some((x) => x.includes(`job over has timeout-minutes ${CHECK7_TIMEOUT_MAX_MIN + 1}`))
         );
       })(),
     },
@@ -4156,7 +4159,7 @@ async function selftest(): Promise<number> {
       name: 'a ${{ matrix.timeout }} timeout resolves to the LARGEST leg (ci-build-cli shape), and one naming no matrix key is red',
       ok: (() => {
         const wf =
-          'on: push\njobs:\n  cli:\n    runs-on: x\n    timeout-minutes: ${{ matrix.timeout }}\n    strategy:\n      matrix:\n        include:\n          - os: a\n            timeout: 15\n          - os: b\n            timeout: 20\n' +
+          'on: push\njobs:\n  cli:\n    runs-on: x\n    timeout-minutes: ${{ matrix.timeout }}\n    strategy:\n      matrix:\n        include:\n          - os: a\n            timeout: 15\n          - os: b\n            timeout: 25\n' +
           '  odd:\n    runs-on: x\n    timeout-minutes: ${{ inputs.t }}\n';
         const jobs = workflowJobs(wf);
         const f = timeoutFindings(
@@ -4168,8 +4171,8 @@ async function selftest(): Promise<number> {
           }))
         );
         return (
-          jobs[0]?.timeoutMinutes === 20 &&
-          f.some((x) => x.includes('job cli has timeout-minutes 20')) &&
+          jobs[0]?.timeoutMinutes === 25 &&
+          f.some((x) => x.includes('job cli has timeout-minutes 25')) &&
           f.some((x) => x.includes('job odd') && x.includes('resolves to no number'))
         );
       })(),

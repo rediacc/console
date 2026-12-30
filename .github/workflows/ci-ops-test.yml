@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: read
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/profiler
@@ -113,7 +113,7 @@ jobs:
     # placement is `.ci/tutorials/tutorial-*.sh` work, outside this file.
     name: OPS Provision (${{ matrix.name }}, ${{ matrix.shard }}/${{ matrix.shard_of }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     # packages: read is REQUIRED and had no local declaration at all before
     # this: the ghcr login uses github.token and the credential is then copied
     # into the VM root docker config so `rdc repo up` pulls through it. This
@@ -542,7 +542,7 @@ jobs:
   ops-platform-check:
     name: OPS Check (${{ matrix.name }})
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Checkout and artifacts. No registry, no GitHub API.
     permissions:
       contents: read
@@ -647,7 +647,7 @@ jobs:
   onprem-lane:
     name: On-premise lane
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Checkout only. The stack and its image stay on the runner.
     permissions:
       contents: read

@@ -900,7 +900,9 @@ def test_watchdog_workflow_wires_the_p4_budget_env(gate):
     gate.assert_contains(
         text, "WATCHDOG_RUN_BUDGET_MODE: 'report'", "#a631eaf1: run-level stays report-only"
     )
-    gate.assert_contains(text, "WATCHDOG_JOB_BUDGET_MIN: '15'", "the per-job budget is 15")
+    gate.assert_contains(
+        text, "WATCHDOG_JOB_BUDGET_MIN: '20'", "the per-job budget is 20 until the merge"
+    )
     gate.assert_contains(text, "WATCHDOG_RUN_BUDGET_MIN: '35'", "D-W1: the pipeline target is 35")
     gate.assert_contains(text, "STUCK_THRESHOLD_MIN: '15'", "T4.3: the stuck threshold is 15")
     gate.log_pass(

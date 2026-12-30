@@ -163,7 +163,7 @@ jobs:
     # This job builds the website too. The site needs private/account, this job holds that checkout already, and check:ci-bws-pr-path admits no further pull-request job with the App key that reads it. The website artifact is made on every call; the image steps run only for a server tag the registry lacks.
     name: Server Docker (${{ matrix.variant }} amd64)
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     # Pushes to ghcr: rediacc_ci.build.buildx_push_web runs `--push`, and create_manifest.py
     # runs `docker buildx imagetools create`, which is a registry write. The
     # ghcr login uses github.token, so this is a real packages: write.
@@ -423,7 +423,7 @@ jobs:
   build-server-docker-manifest:
     name: Server Docker Manifest (${{ matrix.variant }})
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     # Pushes to ghcr: rediacc_ci.build.buildx_push_web runs `--push`, and create_manifest.py
     # runs `docker buildx imagetools create`, which is a registry write. The
     # ghcr login uses github.token, so this is a real packages: write.
@@ -480,7 +480,7 @@ jobs:
   build-cli-docker:
     name: CLI Docker
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Pushes to ghcr: rediacc_ci.build.buildx_push_web runs `--push`, and create_manifest.py
     # runs `docker buildx imagetools create`, which is a registry write. The
     # ghcr login uses github.token, so this is a real packages: write.
@@ -562,7 +562,7 @@ jobs:
   build-renet-docker:
     name: Renet Docker
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Pushes to ghcr: rediacc_ci.build.buildx_push_web runs `--push`, and create_manifest.py
     # runs `docker buildx imagetools create`, which is a registry write. The
     # ghcr login uses github.token, so this is a real packages: write.
@@ -661,7 +661,7 @@ jobs:
   build-devcontainer-amd64:
     name: Devcontainer (amd64)
     runs-on: ubuntu-latest
-    timeout-minutes: 11
+    timeout-minutes: 20
     # docker/build-push-action with `push: github.event_name == 'push'`, i.e. it
     # pushes on push-to-main and builds only on a PR. A job-level permission
     # cannot be conditional, so packages: write is declared unconditionally.
@@ -708,7 +708,7 @@ jobs:
   build-devcontainer-arm64:
     name: Devcontainer (arm64)
     runs-on: ubuntu-24.04-arm
-    timeout-minutes: 11
+    timeout-minutes: 20
     # docker/build-push-action with `push: github.event_name == 'push'`, i.e. it
     # pushes on push-to-main and builds only on a PR. A job-level permission
     # cannot be conditional, so packages: write is declared unconditionally.
@@ -755,7 +755,7 @@ jobs:
   build-devcontainer-manifest:
     name: Devcontainer Manifest
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # imagetools create against ghcr, i.e. a manifest push. The checkout is the
     # sparse .ci/config cone, only so the job can read the image registry from
     # .ci/config/well-known.env; contents: read covers it and the composite

@@ -205,7 +205,8 @@ jobs:
           # budget-violations.json by the step below.
           WATCHDOG_BUDGET_MODE: 'enforce'
           WATCHDOG_RUN_BUDGET_MODE: 'report'
-          WATCHDOG_JOB_BUDGET_MIN: '15'
+          # 20 until the merge of this branch, then 15 again (operator ruling ASKED:2026-12-30T08:05Z): GitHub's machines are slow, and one job over 15 minutes ended six runs before their other jobs could report.
+          WATCHDOG_JOB_BUDGET_MIN: '20'
           WATCHDOG_RUN_BUDGET_MIN: '35'
           # T4.3: a job cancelled at or past its budget was killed by its own
           # timeout-minutes -- a budget violation, never auto-retried (at the old

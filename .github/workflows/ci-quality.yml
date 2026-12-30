@@ -149,7 +149,7 @@ jobs:
   ci-quick:
     name: Quick Lane
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     # Reads the working tree and nothing else: no API call, no App token, no
     # Bitwarden secret. `contents: read` is the entire contract, which is why
     # this job is also the cheapest thing a caller has to grant.
@@ -556,7 +556,7 @@ jobs:
     name: Branch
     # Off ubuntu-slim: the plan gates outgrew its one core and 15-minute cap, reaching 13 minutes and then the 12-minute timeout on run 41478109601.
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Confirmed NOT a pusher: the old `push` app-token preset was deleted and
     # this job now only REPORTS that a rebase is needed. Its remote operations are
     # a read-only `git fetch origin` and the archival gate's read of merged PRs.
@@ -818,7 +818,7 @@ jobs:
   quality-code:
     name: Code
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # >>> shard-strategy (generated; do not edit inside)
     strategy:
       fail-fast: false
@@ -1524,7 +1524,7 @@ jobs:
   quality-content:
     name: Content
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Checkout plus local gates; the private submodules come in on the
     # readonly-preset App token. The github.token uses left in this job are
     # public or global endpoints (release freshness, /advisories, external
@@ -1878,7 +1878,7 @@ jobs:
     name: Content receipt
     needs: quality-content
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
       id-token: write
@@ -1914,7 +1914,7 @@ jobs:
     # 20 -> 13 (T4.1, PLAN-ci-time-budget, 2026-09-30). The 20 was bought for
     # the Stop-hook worklist suite, since ported to pytest. Measured max 6.1
     # min since 2026-09-28 and 12.6 before the port; 13 clears both.
-    timeout-minutes: 13
+    timeout-minutes: 20
     # Checkout plus local gates; the private submodules come in on the
     # readonly-preset App token. The github.token uses left in this job are
     # public or global endpoints (release freshness, /advisories, external
@@ -2177,7 +2177,7 @@ jobs:
     # per-file audio assertion silently disables itself, which is the false
     # green this change removes.
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Checkout plus local gates; the private submodules come in on the
     # readonly-preset App token. The github.token uses left in this job are
     # public or global endpoints (release freshness, /advisories, external
@@ -2495,7 +2495,7 @@ jobs:
     # this job fits on this runner." It does not fit, so it moves.
     runs-on: ubuntu-latest
     # 6 -> 10 (2026-12-26). The whole job took 5m36 and 5m42 in its two last full runs, 51745751279 and 51546866952, which leaves nothing for a slower runner: in run 52009317304 the build took 2m35 in place of 1m00, and the job was cut at 6m18 inside Page density with about a minute of steps unread. Such a run ends at about 7m30, and 10 keeps a third above it.
-    timeout-minutes: 10
+    timeout-minutes: 20
     # Checkout plus local gates; the private submodules come in on the
     # readonly-preset App token. The github.token uses left in this job are
     # public or global endpoints (release freshness, /advisories, external
@@ -2645,7 +2645,7 @@ jobs:
     # so 15 keeps the 1.5x-plus headroom `check:ci-timeout-headroom` would ask
     # for even though that gate does not watch this job (its baseline names only
     # `Validate Promotion` and `Stage Artifacts`).
-    timeout-minutes: 15
+    timeout-minutes: 20
     # Checkout plus local gates; the private submodules come in on the
     # readonly-preset App token. The github.token uses left in this job are
     # public or global endpoints (release freshness, /advisories, external
@@ -2926,7 +2926,7 @@ jobs:
   quality-pytest:
     name: Pytest (${{ matrix.shard }}/8)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     permissions:
       contents: read
     if: inputs.is_bot != 'true'
@@ -3108,7 +3108,7 @@ jobs:
   quality-go:
     name: Go
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 20
     # Checkout plus local gates; the private submodules come in on the
     # readonly-preset App token. The github.token uses left in this job are
     # public or global endpoints (release freshness, /advisories, external
@@ -3370,7 +3370,7 @@ jobs:
   quality-account:
     name: Account (${{ matrix.part }})
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     permissions:
       contents: read
     if: inputs.is_bot != 'true'
@@ -3528,7 +3528,7 @@ jobs:
   quality-renet:
     name: Renet
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     permissions:
       contents: read
     if: inputs.is_bot != 'true'
@@ -3599,7 +3599,7 @@ jobs:
   quality-ai-lab:
     name: AI Lab
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
     if: inputs.is_bot != 'true' && github.event_name != 'pull_request'
@@ -3673,7 +3673,7 @@ jobs:
   quality-wiring:
     name: Wiring
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     # Reads the working tree and nothing else: no API call, no App token, no
     # Bitwarden secret, exactly like the quick lane above.
     permissions:
@@ -3724,7 +3724,7 @@ jobs:
   quality-secure-storage:
     name: Secure Storage (${{ matrix.backend }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 20
     # Checkout and local tests only. No API call, no App token, no secret.
     permissions:
       contents: read
@@ -3831,7 +3831,7 @@ jobs:
     name: Shard receipts
     needs: quality-code
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     # Reads artifacts and the working tree: no API call, no App token, no
     # Bitwarden secret, exactly like the wiring lane above.
     permissions:
