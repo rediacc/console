@@ -96,6 +96,11 @@ PACKAGES: dict[str, str | dict[str, str]] = {
         # Two names that hashed files use for something of their own: `Write` is the method of tailBuffer (backup_stderr.go) and here the type of a report on an app's containers, `install` is a package manager's word and here the verb that installs an app.
         "repo_writes.go": EXCLUDE,
         "repository_install.go": EXCLUDE,
+        # reconcileSSHD writes the sshd drop-in that setup leaves on the disk; reconcileAppKeys finds no key of an app there.
+        "repository_app_keys.go": HASH,
+        # Its lock, and how it finds the network of an app: both for apps that a machine has, and a fresh image has none.
+        "runtime_commands.go": EXCLUDE,
+        "sandbox_gateway.go": EXCLUDE,
     },
     "pkg/config": HASH,
     # setup's createSystemDirectories makes /var/run/rediacc, /var/lib/rediacc and /var/log/rediacc through runpaths.EnsureDir, forcing mode 0755 whatever the umask; those directories and their modes stay on the baked disk.
@@ -128,6 +133,9 @@ PACKAGES: dict[str, str | dict[str, str]] = {
     # setup uses daemon.GetInstalledNetworks and CleanupLegacyPlugins only to clean up legacy existing networks; a fresh bake has none.
     "pkg/daemon": EXCLUDE,
     "pkg/i18n": EXCLUDE,
+    # The lines of the apps' keys in authorized_keys: a fresh image has no app and no such line.
+    "pkg/appkeys": EXCLUDE,
+    "pkg/sshca": EXCLUDE,
     # setup asks it to keep the router of a machine that serves apps while Docker restarts or its files are replaced; a fresh bake has no router. The files themselves come from pkg/embed, which is hashed.
     "pkg/proxy": EXCLUDE,
     "pkg/infra/vm": EXCLUDE,

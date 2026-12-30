@@ -153,6 +153,8 @@ describe('the variables of a host', () => {
       hostname: '192.0.2.1',
       user: 'ops',
       port: 22,
+      identityFile: '/k',
+      userKnownHostsFile: '/h',
       setEnv: { REDIACC_TEAM: '', REDIACC_REPOSITORY: 'my shop', REDIACC_SHORT_TMPDIR: '1' },
     });
     const lines = readConfigFile().split('\n');
@@ -166,7 +168,7 @@ describe('buildVSCodeSSHConfigEntry', () => {
   it('asks for the short TMPDIR in the session of an app and not on the machine', () => {
     const base = { teamName: '', machineName: 'm1', host: '192.0.2.1', port: 22, sshUser: 'ops' };
     const files = { identityFile: '/k', knownHostsFile: '/h', datastore: '/srv/ds' };
-    const app = { repositoryName: 'shop', repositoryPath: '/srv/ds/mounts/g', networkId: 133568 };
+    const app = { repositoryName: 'shop', repositoryPath: '/srv/ds/mounts/g', networkId: '133568' };
     expect(buildVSCodeSSHConfigEntry({ ...base, ...files, ...app }).setEnv).toMatchObject({
       REDIACC_SHORT_TMPDIR: '1',
     });
