@@ -459,6 +459,8 @@ def test_a_re_time_on_a_throttled_clock_is_decided_in_its_first_round(
 
 def test_a_re_time_gets_the_whole_corpus_timer(gate) -> None:
     """On 2026-12-23 the 840 s of one leg killed a re-time of 72 tests, and a killed run writes no junit: every reading of the round was lost."""
+    # A hosted runner has the time of its leg instead (the tests below).
+    gate[1].delenv("CI", raising=False)
     given: list[int | None] = []
     _run_retimed_phased(gate, 33.5, [5.0, 5.0])
     writes = check_pytest.run_pytest

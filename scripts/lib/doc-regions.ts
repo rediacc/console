@@ -24,6 +24,7 @@
  * against a live 312. A region that is rewritten from the tree cannot drift, and a region that
  * has drifted is a hard red in verify mode rather than a stale sentence nobody re-derives.
  */
+import path from 'node:path';
 
 /** `<!-- >>> gen-docs: <provider> -->` opens a region owned by that provider. */
 export const OPEN_RE = /^<!--\s*>>>\s*gen-docs:\s*([a-z0-9-]+)\s*-->\s*$/;
@@ -145,3 +146,7 @@ export function rewriteRegions(
   }
   return errors.length > 0 ? { errors } : { text: out.join('\n'), providers };
 }
+
+/** The page `--selftest` lays into the working tree for a moment. Checks run beside each other, so a second run of this script can list that page and find it gone, or read a provider that does not exist: it is no document of the repo, and only `--could-affect` answers for it. */
+export const isSelftestProbe = (f: string): boolean =>
+  path.basename(f).startsWith('.selftest-untracked-');

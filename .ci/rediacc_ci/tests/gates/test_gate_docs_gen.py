@@ -53,6 +53,7 @@ from rediacc_ci.tests.gates import harness
 
 ROOT = paths.repo_root()
 GEN = ROOT / "scripts" / "gen" / "gen-docs.ts"
+REGIONS = ROOT / "scripts" / "lib" / "doc-regions.ts"
 TARGET = ROOT / "scripts" / "data" / "doc-registry.md"
 SNAPSHOT = ROOT / "scripts" / "data" / "doc-registry-preport.json"
 
@@ -302,8 +303,11 @@ def test_a_probe_of_a_selftest_is_no_target(gate):
     """The probe of a selftest running beside this gate is no target, and every other file still is."""
     listing = "CLAUDE.md\0packages/www/src/.selftest-untracked-www-probe.md\0docs/new.md\0"
     gate.assert_eq(named_files(listing), ["CLAUDE.md", "docs/new.md"], "the wrong files are left")
-    if "startsWith('%s')" % PROBE_PREFIX not in GEN.read_text(encoding="utf-8"):
-        gate.log_fail("gen-docs.ts no longer skips names that start with %s" % PROBE_PREFIX)
+    if "startsWith('%s')" % PROBE_PREFIX not in REGIONS.read_text(encoding="utf-8"):
+        gate.log_fail("doc-regions.ts no longer knows names that start with %s" % PROBE_PREFIX)
+    for reader in (GEN, ROOT / "scripts" / "gates" / "check-doc-region-parity.ts"):
+        if "isSelftestProbe(" not in reader.read_text(encoding="utf-8"):
+            gate.log_fail("%s reads the probes of a selftest" % reader.name)
     gate.log_pass("a selftest's probe is no target")
 
 

@@ -90,7 +90,7 @@ import {
   readMcpRegistryTools,
   type SeamReader,
 } from '../lib/doc-providers.ts';
-import { findRegions, OPEN_RE, rewriteRegions } from '../lib/doc-regions.ts';
+import { findRegions, isSelftestProbe, OPEN_RE, rewriteRegions } from '../lib/doc-regions.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..', '..');
 const WWW_FX = 'packages/www/src';
@@ -238,9 +238,6 @@ interface Rendered {
   next: string;
   providers: string[];
 }
-
-/** The page `--selftest` lays into the working tree for a moment. Checks run beside each other, so a second run of this script can list that page and find it gone, or read a provider that does not exist: it is no document of the repo, and only `--could-affect` answers for it. */
-const isSelftestProbe = (f: string): boolean => path.basename(f).startsWith('.selftest-untracked-');
 
 function build(root: string): { rendered: Rendered[] } | { errors: string[] } {
   const cache = new Map<string, string[]>();

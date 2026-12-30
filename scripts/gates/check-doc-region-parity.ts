@@ -81,7 +81,7 @@ import {
   registeredVerbs,
   topVerbs,
 } from '../lib/doc-providers.js';
-import { findRegions, OPEN_RE, type Region } from '../lib/doc-regions.js';
+import { findRegions, isSelftestProbe, OPEN_RE, type Region } from '../lib/doc-regions.js';
 import { exitWithMainIfEntryPoint } from '../lib/entry-point.js';
 import { truncatedLines } from '../lib/findings-report.js';
 
@@ -312,7 +312,7 @@ function markdownFiles(root: string): string[] {
       maxBuffer: 64 * 1024 * 1024,
     })
       .split('\0')
-      .filter((f) => f !== '');
+      .filter((f) => f !== '' && !isSelftestProbe(f));
   return [
     ...new Set([
       ...list(['--', '*.md']),
