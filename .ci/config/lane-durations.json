@@ -286,7 +286,7 @@
     "tutorial:deploy-app": 57200.0,
     "tutorial:live-migration": 265000.0,
     "tutorial:delta-transfer": 279400.0,
-    "tutorial:storage-management": 177800.0,
+    "tutorial:storage-management": 109600.0,
     "tutorial:backup-restore": 148800.0,
     "tutorial:networking": 93000.0,
     "tutorial:production-mode": 57000.0,

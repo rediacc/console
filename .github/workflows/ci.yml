@@ -1522,7 +1522,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             .ci/breakpoint
-            .ci/rediacc_ci/ci
+            .ci/rediacc_ci
 
       - name: Run tunnel lifecycle regression
         env:
