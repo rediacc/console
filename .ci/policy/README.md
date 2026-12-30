@@ -87,7 +87,7 @@ Scans: every tracked file in the policy directory, against `POLICY_FILES` in bot
 | `.deps-upgrade-blocklist` | name per line | 10 | 11 | both |
 | `.devcontainer-upgrade-blocklist` | name per line | 0 | 2 | both |
 | `.e2e-coverage-allowlist` | name per line | 47 | 12 | both |
-| `.embed-assets-upgrade-blocklist` | name per line | 0 | 1 | both |
+| `.embed-assets-upgrade-blocklist` | name per line | 1 | 2 | both |
 | `.go-deps-upgrade-blocklist` | name per line | 1 | 2 | both |
 | `.host-toolchain-exceptions` | name per line | 0 | 1 | both |
 | `.language-policy-allowlist` | name per line | 41 | 42 | both |

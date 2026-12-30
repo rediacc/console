@@ -11,3 +11,5 @@
 #   <base>
 #
 # Empty by default — nothing is held; every pin tracks upstream.
+# BLOCKER: rsync 3.5.3 came out on 2026-12-29 and its checksum is entered by hand in private/renet, whose next pointer is taken as a whole on 2026-12-31. Its two security fixes are for a daemon with `@group` rules, and neither renet nor rdc starts rsync as a daemon. Raise it with that pointer and delete this entry.
+rsync
