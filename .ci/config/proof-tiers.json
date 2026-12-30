@@ -211,10 +211,10 @@
               "id": "cli-migrate-23",
               "kind": "external",
               "fleet": "two-workers",
-              "what": "suites 23a to 23f, rdc-driven repo migrate routing, ordering, family moves and extent sharing across two workers, a deleted original that is kept and comes back, and a move that broke off",
+              "what": "suites 23a to 23g, rdc-driven repo migrate routing, ordering, family moves and extent sharing across two workers, a deleted original that is kept and comes back, a move that broke off, and what the engine does for one app",
               "cmd": [
                 "PYTHONPATH=.ci python3 -m rediacc_ci.env.create_e2e_env --renet-path \"$PWD/private/renet/bin/renet\" --output packages/e2e-tests/.env --vm-workers \"11 12\"",
-                "CLI_SUITE=1 BRIDGE_TEST_SKIP_RESET=1 PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test 23a-cli-migrate-routing --test 23b-cli-migrate-ordering --test 23c-cli-migrate-family --test 23d-cli-migrate-sharing --test 23e-cli-deleted-week --test 23f-cli-move-broken-off --fail-on-skip"
+                "CLI_SUITE=1 BRIDGE_TEST_SKIP_RESET=1 PYTHONPATH=.ci python3 -m rediacc_ci.testrun.e2e --workers 1 --test 23a-cli-migrate-routing --test 23b-cli-migrate-ordering --test 23c-cli-migrate-family --test 23d-cli-migrate-sharing --test 23e-cli-deleted-week --test 23f-cli-move-broken-off --test 23g-app-functions --fail-on-skip"
               ]
             },
             {
@@ -235,7 +235,8 @@
             "packages/e2e-tests/tests/23c-cli-migrate-family.test.ts",
             "packages/e2e-tests/tests/23d-cli-migrate-sharing.test.ts",
             "packages/e2e-tests/tests/23e-cli-deleted-week.test.ts",
-            "packages/e2e-tests/tests/23f-cli-move-broken-off.test.ts"
+            "packages/e2e-tests/tests/23f-cli-move-broken-off.test.ts",
+            "packages/e2e-tests/tests/23g-app-functions.test.ts"
           ],
           "ci_jobs": ["e2e_migrate", "e2e_workers"]
         },

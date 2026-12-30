@@ -672,7 +672,7 @@ jobs:
   # (ubuntu) + one rpm-family (fedora). CRIU_EXPECTED=1 turns 13b's "CRIU
   # absent" guard into a hard failure.
   #
-  # CLI_SUITE (suites 23a to 23f, the rdc-driven migrate e2e) runs on
+  # CLI_SUITE (suites 23a to 23g, the rdc-driven e2e) runs on
   # ubuntu only: its logic is distro-agnostic. Ubuntu is five legs (two until
   # the lane-budget red-fix on PR 605 measured leg 2/2 at 12.5m; operator
   # ruling #12755b25, "Split 23, no cap", made the first split): suite 23 alone
@@ -681,7 +681,8 @@ jobs:
   # forks migrated between the two workers, PLAN-family-loop-migrate) has leg 4
   # to itself. A run measured that leg at 13.6m on 2026-12-24, so its push of a
   # fork went to 23d on leg 3, beside 12d and 13b (5.8m). 23e (a deleted
-  # original that is kept and comes back, 1.2m of steps) runs there after it.
+  # original that is kept and comes back, 1.2m of steps) runs there after it,
+  # and 23g (what the engine does for one app, 3.7m of steps) after that.
   # 23f (a move that broke off) has leg 5 to itself: renet asks a machine that
   # does not answer for two minutes, and two of its steps wait for that.
   # No two 23 suites may share a fleet at the same time (23a's unfiltered
@@ -717,7 +718,7 @@ jobs:
             part: 3/5
             leg-id: ubuntu-24.04-3
             cli-suite: '1'
-            suites: 23d-cli-migrate-sharing.test.ts 23e-cli-deleted-week.test.ts 12d-full-integration-multi-machine.test.ts 13b-live-fork-checkpoint.test.ts
+            suites: 23d-cli-migrate-sharing.test.ts 23e-cli-deleted-week.test.ts 23g-app-functions.test.ts 12d-full-integration-multi-machine.test.ts 13b-live-fork-checkpoint.test.ts
           - os-image: ubuntu-24.04
             part: 4/5
             leg-id: ubuntu-24.04-4

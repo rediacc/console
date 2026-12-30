@@ -65,7 +65,7 @@ ceph_bootstrap_cluster
 ceph_cluster_create
 ceph_install_prerequisites
 
-# BLOCKER: dispatched only from the CLI's cluster services behind `rdc cluster provision|join|fork` and `rdc repo replicate|release` (packages/cli/src/services/cluster/cluster-ceph.ts:81, cluster-kube.ts:189 and :226, cluster-provision.ts:323, cluster-fork.ts:617, repo-replicate.ts:215 and :224, repo-replicate-ops.ts:140, :211, :288 and :465, repo-release.ts:249 and :283). The live k8s suites (15, 16, 17) drive renet through the bridge, not through rdc, and the one rdc-driven case (suite 24 `cluster fork`) is in its VM tier, which ct-tests.yml excludes with --grep-invert "licensing on the fleet"; these paths are proven only against a mocked dispatch in packages/cli/src/services/cluster/__tests__/.
+# BLOCKER: dispatched only from the CLI's cluster services behind `rdc cluster provision|join|fork` and `rdc repo replicate|release` (packages/cli/src/services/cluster/cluster-ceph.ts:81, cluster-kube.ts:189 and :226, cluster-provision.ts:323, cluster-fork.ts:617, repo-replicate.ts:215 and :224, repo-replicate-ops.ts:140, :211, :288 and :465, repo-release.ts:249 and :283). The live k8s suites (15, 16, 17) drive renet through the bridge, not through rdc, and the one rdc-driven case (suite 24 `cluster fork`) is in its VM tier, which ct-tests.yml excludes with --grep-invert "licensing on the fleet"; these paths are proven only against a mocked dispatch in packages/cli/src/services/cluster/__tests__/. kube_delete was seen by hand once, on 2026-12-30 with renet e26b952d: it took a Deployment and a Service away on the API of a real k3s control plane without a node.
 ceph_client_config_export
 ceph_client_config_install
 datastore_forget
@@ -108,15 +108,3 @@ datastore_resize_named
 
 # BLOCKER: repository_put_aside_list lists the copies that a push, a pull or a migrate has put aside on a machine (private/renet/cmd/renet/repository_put_aside.go), and rdc asks for it before it deletes a datastore or gives a machine up (packages/cli/src/services/repo/put-aside.ts). No live suite makes a transfer that puts a copy aside, so an answer there would always be empty and prove nothing. Covering it is a case in packages/e2e-tests/tests/25-backup-chunk-store.test.ts or beside the push suite: push over a copy that has changed on the target, then expect the copy in the list. Remove this when that case is there.
 repository_put_aside_list
-
-# BLOCKER: repository_install, repository_install_status, repository_route_hold and repository_own_port belong to the installation of a blueprint and to the port that an app has on its machine (packages/cli/src/services/blueprint/install-engine.ts, install-live.ts, packages/cli/src/services/repo/own-port.ts). No live suite installs a blueprint. Covering them is a suite that installs one on a machine, reads its state, opens its route and asks for a port that another app has. Remove this when that suite is there.
-repository_install
-repository_install_status
-repository_own_port
-repository_route_hold
-
-# BLOCKER: repository_exposure, repository_listens, repository_writes and repository_push_bases are in the engine before the commands of rdc that send them (private/renet/pkg/functions/commands/repository.go), so no live suite can reach them through the product. Covering them comes with those commands. Remove this when the first of them is there.
-repository_exposure
-repository_listens
-repository_push_bases
-repository_writes
