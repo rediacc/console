@@ -7,6 +7,7 @@ THE PLANTED DEFECT: make `slow_ratchet` return 0 unconditionally (the wiring dis
 
 import json
 import pathlib
+import time
 import types
 
 import pytest
@@ -471,3 +472,42 @@ def test_a_re_time_gets_the_whole_corpus_timer(gate) -> None:
     check_pytest.slow_ratchet(check_pytest.junit_xml_path(gate[0]), "pytest", gate[0])
     assert given
     assert set(given) == {check_pytest.RUN_TIMEOUT_S * check_pytest.WHOLE_CORPUS_LEGS}
+
+
+def _judge_on_a_runner(gate, spent: float, writes_junit: bool = True) -> tuple[int, list[int]]:
+    """The ratchet over one slow test on a hosted runner whose leg has `spent` seconds behind it: the exit code, and the timer each re-time was given."""
+    given: list[int] = []
+    _run_retimed_phased(gate, 33.5, [12.3, 11.0, 10.8] * 2)
+    writes = check_pytest.run_pytest
+
+    def seen(pytest_bin, cwd, args=None, **kw):
+        given.append(kw["timeout_s"])
+        return writes(pytest_bin, cwd, args, **kw) if writes_junit else (1, "killed")
+
+    gate[1].setattr(check_pytest, "run_pytest", seen)
+    gate[1].setenv("CI", "true")
+    gate[1].setattr(check_pytest, "STARTED", time.monotonic() - spent)
+    junit = check_pytest.junit_xml_path(gate[0])
+    return check_pytest.slow_ratchet(junit, "pytest", gate[0]), given
+
+
+def test_a_leg_whose_time_is_over_names_the_slow_tests_and_keeps_its_verdict(gate, capsys) -> None:
+    """Run 52767197253: the re-times of Pytest 4/8 went on until the job was cancelled, and the verdict of the suite was lost."""
+    rc, given = _judge_on_a_runner(gate, spent=check_pytest.RUN_TIMEOUT_S - 10)
+    assert (rc, given) == (check_pytest.EXIT_OK, [])
+    out = capsys.readouterr().out
+    assert "1 test(s) NOT JUDGED, the time of this leg is over: t/test_one.py::" in out
+
+
+def test_a_re_time_on_a_runner_ends_with_the_time_of_its_leg(gate, capsys) -> None:
+    rc, given = _judge_on_a_runner(gate, spent=700, writes_junit=False)
+    assert rc == check_pytest.EXIT_OK
+    assert len(given) == 1
+    assert 0 < given[0] <= check_pytest.RUN_TIMEOUT_S - 700
+    assert "NOT JUDGED" in capsys.readouterr().out
+
+
+def test_control_a_runner_with_time_left_still_fails_a_slow_test(gate) -> None:
+    rc, given = _judge_on_a_runner(gate, spent=60)
+    assert rc == check_pytest.EXIT_FAIL
+    assert len(given) == check_pytest.SLOW_CONFIRM_RUNS

@@ -400,6 +400,27 @@ def phase_args(junit: pathlib.Path) -> list[str]:
 # Serial re-runs of the tests the parallel run judged slow; the ratchet judges a candidate on its fastest re-time, so it fails only when every re-time is over the threshold (`pytest_slow_ratchet.read_timing` states why the parallel run gets no vote). Three, not two (#c48ffcf5): a test whose own cost sits near the threshold read 9.4-11.3 s of CPU in four idle runs, and each further round re-times only the tests still over.
 SLOW_CONFIRM_RUNS = 3
 
+# When this process began, and the least time a re-time is worth starting with.
+STARTED = time.monotonic()
+LEAST_RETIME_S = 60
+
+
+def leg_seconds_left() -> float | None:
+    """What a leg on a hosted runner still has of RUN_TIMEOUT_S, which its job is sized for; None anywhere else. The re-times ran under the whole-corpus timer there too, so on a slow runner they went on until the job was cancelled, without a word and with the verdict of the suite lost (run 52767197253, Pytest 4/8)."""
+    if ci_reason() is None:
+        return None
+    return RUN_TIMEOUT_S - (time.monotonic() - STARTED)
+
+
+def not_retimed(pending: list[str]) -> int:
+    """The leg's time is over: the tests that no re-time decided are named and fail nothing here. The full check judges the same tests before every push, on a machine that waits until it is quiet."""
+    print(
+        "pytest-slow: %d test(s) NOT JUDGED, the time of this leg is over: %s"
+        % (len(pending), ", ".join(pending)),
+        flush=True,
+    )
+    return EXIT_OK
+
 
 def still_open(confirm: pathlib.Path, asked: list[str], root: pathlib.Path) -> list[str]:
     """The node ids of `asked` a further re-time could still decide: those `confirm` read over the threshold, and those it holds no sample for. A test it read at or under the threshold is decided, because the ratchet judges a re-timed test on its FASTEST re-time and no later reading can be faster than the minimum; re-running it would cost a serial run of the test and change nothing (PLAN-ciquick-cpu W7: 38 of 40 candidates on 2026-11-17 were under 10 s alone). Read through the ratchet's own `read_durations`, so the phase file beside `confirm` is honoured exactly as the verdict honours it."""
@@ -431,11 +452,15 @@ def slow_ratchet(junit: pathlib.Path, pytest_bin: str, root: pathlib.Path) -> in
         for run in range(1, SLOW_CONFIRM_RUNS + 1 if nodeids else 1):
             if not pending:
                 break
+            left = leg_seconds_left()
+            if left is not None and left < LEAST_RETIME_S:
+                return not_retimed(pending)
             confirm = pathlib.Path(scratch) / ("slow-confirm-%d.xml" % run)
             wait = pytest_slow_quiet.wait_for_quiet(max(0.0, budget_end - time.monotonic()))
             print(
                 "info: pytest-slow: re-time %d (%d test(s)): %s"
-                % (run, len(pending), wait.describe())
+                % (run, len(pending), wait.describe()),
+                flush=True,
             )
             meter = pytest_slow_quiet.Meter()
             meter.start()
@@ -444,9 +469,13 @@ def slow_ratchet(junit: pathlib.Path, pytest_bin: str, root: pathlib.Path) -> in
                 root,
                 ["-n", "0", "--junitxml", str(confirm), *phase_args(confirm), *pending],
                 # The whole-corpus timer: on 2026-12-23 the leg's 840 s killed a re-time of 72 tests on a busy machine, and a killed run writes no junit, so all of its readings were lost.
-                timeout_s=RUN_TIMEOUT_S * WHOLE_CORPUS_LEGS,
+                timeout_s=RUN_TIMEOUT_S * WHOLE_CORPUS_LEGS
+                if left is None
+                else max(1, int(leg_seconds_left() or 0)),
             )
             others, limit = meter.stop()
+            if left is not None and not confirm.is_file():
+                return not_retimed(pending)
             pytest_slow_quiet.write_load(confirm, others, limit, wait, meter.clock_share())
             confirms.append(confirm)
             pending = still_open(confirm, pending, root)

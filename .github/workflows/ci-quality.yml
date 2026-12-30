@@ -1922,11 +1922,11 @@ jobs:
     permissions:
       contents: read
     if: inputs.is_bot != 'true'
-    # One leg runs the gates, the others a third of the portal suite each. The suite needs 1,320 to 1,850 s of CPU time (measured 2026-12-26 on a workstation); on a runner the whole of it was cut after 11m34 in run 52009317304, and one half of it took 12.5 minutes in run 52449196660, over the 12 of a job.
+    # One leg runs the gates, one the suite of rdc (11m49 of the gates leg in run 52767197253, which reached the 20 minutes), the others a third of the portal suite each. The suite needs 1,320 to 1,850 s of CPU time (measured 2026-12-26 on a workstation); on a runner the whole of it was cut after 11m34 in run 52009317304, and one half of it took 12.5 minutes in run 52449196660, over the 12 of a job.
     strategy:
       fail-fast: false
       matrix:
-        part: [gates, 1, 2, 3]
+        part: [gates, rdc, 1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -1987,7 +1987,7 @@ jobs:
         run: PYTHONPATH=.ci python3 -m rediacc_ci.quality.account_portal
 
       - name: Account portal unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part != 'gates' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part != 'gates' && matrix.part != 'rdc' }}
         run: npm run check:ci-test-account-web -- --shard=${{ matrix.part }}/3
 
       - name: Check config-migration runner + fixtures
@@ -2090,11 +2090,11 @@ jobs:
           if-no-files-found: ignore
 
       - name: Install the pinned OpenTofu for the provider-lock tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && (matrix.part == 'gates' || matrix.part == 'rdc') }}
         run: npx tsx packages/cli/scripts/install-pinned-tofu.ts
 
       - name: Run CLI unit tests
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'gates' }}
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' && matrix.part == 'rdc' }}
         run: npm run test:unit --workspace=@rediacc/cli
 
       # Each pinned provider's generated config inited and schema-walked, and validated unless it is a named
