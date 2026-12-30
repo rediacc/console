@@ -666,19 +666,3 @@ def test_i_the_selftest_is_green_and_still_plants_its_defects(gate):
         "I. --selftest is green with %d control(s) present"
         % count_lines_containing(result.out, "  PASS  ")
     )
-
-
-def test_e_the_probe_of_a_neighbouring_selftest_is_not_read(gate, tmp_path):
-    """gen-docs' own selftest lays an untracked page into the tree for a moment, and a check that ran beside it read half of it (full check on 10e79325f9). CONTROL: the same page under another name is red."""
-    fixture, _document, _providers, _pristine, _shape = build_fixture(gate, tmp_path)
-    half = "<!-- >>> gen-docs: selftest-probe -->\n"
-    probe = fixture / ".selftest-untracked-www-probe.md"
-    probe.write_text(half, encoding="utf-8")
-    result = run_gate("--root", str(fixture))
-    gate.assert_eq(result.rc, 0, "the probe was read: %s" % result.err.strip())
-    probe.rename(fixture / "half.md")
-    result = run_gate("--root", str(fixture))
-    if result.rc == 0:
-        gate.log_fail("CONTROL DID NOT FIRE: a region that is never closed passed")
-    gate.assert_contains(result.out + result.err, "never closed", "the page was not named")
-    gate.log_pass("the probe of a selftest is left alone, any other half page is red")

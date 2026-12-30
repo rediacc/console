@@ -62,6 +62,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
 import { refused } from '../lib/controls.js';
@@ -439,6 +440,22 @@ function selftest(): number {
       process.stdout.write(`        ${JSON.stringify(detail)}\n`);
     }
   };
+
+  // gen-docs' own selftest lays an untracked page into the tree for a moment, and a check that ran beside it read half of it.
+  const tree = fs.mkdtempSync(path.join(os.tmpdir(), 'doc-region-parity-'));
+  try {
+    execFileSync('git', ['init', '-q', tree]);
+    for (const name of ['.selftest-untracked-www-probe.md', 'half.md'])
+      fs.writeFileSync(path.join(tree, name), '<!-- >>> gen-docs: x -->\n');
+    const read = markdownFiles(tree);
+    ck(
+      'the probe of a neighbouring selftest is not read, and an untracked page beside it is',
+      read.length === 1 && read[0] === 'half.md',
+      read
+    );
+  } finally {
+    fs.rmSync(tree, { recursive: true, force: true });
+  }
 
   const row = (k: string, v: string): ProviderRow => ({ key: k, cells: [k, v] });
   const p = P('fixture', [row('a', 'one'), row('b', 'two'), row('c', 'three')]);
