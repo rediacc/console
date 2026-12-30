@@ -119,13 +119,19 @@ export default test.defineConfig({
     ...(process.env.CI ? [] : [{ name: 'test-20', testMatch: '20-*.test.ts' }]),
     { name: 'test-21', testMatch: '21-*.test.ts' },
     { name: 'test-22', testMatch: '22-*.test.ts' },
-    // CLI-migrate routing, ordering and family moves (suites 23a to 23d) — rdc-driven e2e (CliRunner). Two workers, no ceph; distro-agnostic logic, so CI runs them only with CLI_SUITE=1 (ct-tests.yml test-e2e-full-integration, each on its own ubuntu-24.04 leg). Always runs locally and in the vm:check cli-migrate-23 leg, where one invocation takes all four files on one fleet; workers: 1 and fullyParallel: false (above) run them one at a time, 23a to 23d by file name, never concurrently.
+    // CLI-migrate routing, ordering and family moves, and a deleted app that is kept (suites 23a to 23e) — rdc-driven e2e (CliRunner). Two workers, no ceph; distro-agnostic logic, so CI runs them only with CLI_SUITE=1 (ct-tests.yml test-e2e-full-integration, each on its own ubuntu-24.04 leg). Always runs locally and in the vm:check cli-migrate-23 leg, where one invocation takes all four files on one fleet; workers: 1 and fullyParallel: false (above) run them one at a time, 23a to 23e by file name, never concurrently.
     ...(process.env.CI && process.env.CLI_SUITE !== '1'
       ? []
       : [
           {
             name: 'test-23',
-            testMatch: ['23a-*.test.ts', '23b-*.test.ts', '23c-*.test.ts', '23d-*.test.ts'],
+            testMatch: [
+              '23a-*.test.ts',
+              '23b-*.test.ts',
+              '23c-*.test.ts',
+              '23d-*.test.ts',
+              '23e-*.test.ts',
+            ],
           },
         ]),
     // Chunk-store backup, machine tier (suite 25). Unconditional: it needs only a worker VM, which every E2E Workers leg has, and it carries the live coverage of the `backup_verify` verb (check:ci-e2e-coverage counts a verb dark unless a suite a LIVE config selects exercises it). It never skips where a worker exists, which is what `--fail-on-skip` requires.

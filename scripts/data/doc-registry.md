@@ -1399,7 +1399,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/policy/.dead-bash-allowlist | 5 | # comment |
 | .ci/policy/.deps-upgrade-blocklist | 11 | inline |
 | .ci/policy/.devcontainer-upgrade-blocklist | 2 | prose only (no live entry) |
-| .ci/policy/.e2e-coverage-allowlist | 16 | # comment |
+| .ci/policy/.e2e-coverage-allowlist | 15 | # comment |
 | .ci/policy/.embed-assets-upgrade-blocklist | 1 | prose only (no live entry) |
 | .ci/policy/.go-deps-upgrade-blocklist | 2 | inline |
 | .ci/policy/.host-toolchain-exceptions | 1 | prose only (no live entry) |

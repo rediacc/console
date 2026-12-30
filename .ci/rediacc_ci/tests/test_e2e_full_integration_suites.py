@@ -1,6 +1,6 @@
 """The E2E Full Integration job's suite lists, as the hand-kept matrix `suites:` lists.
 
-Invariant (review 99a1416d.1): every full-integration suite runs exactly once per distro. 23a, 23b, 23c and 23d run on ubuntu-24.04 only (the CLI migrate logic is distro-agnostic); 12a, 12b, 12d and 13b run on each distro. A suite dropped from a list, or doubled within a distro, fails here rather than going unnoticed until a leg is missing from a run.
+Invariant (review 99a1416d.1): every full-integration suite runs exactly once per distro. 23a to 23e run on ubuntu-24.04 only (the CLI migrate logic is distro-agnostic); 12a, 12b, 12d and 13b run on each distro. A suite dropped from a list, or doubled within a distro, fails here rather than going unnoticed until a leg is missing from a run.
 """
 
 import collections
@@ -19,6 +19,7 @@ EXPECTED = {
         "23b-cli-migrate-ordering.test.ts",
         "23c-cli-migrate-family.test.ts",
         "23d-cli-migrate-sharing.test.ts",
+        "23e-cli-deleted-week.test.ts",
         "12a-full-integration-repository.test.ts",
         "12b-full-integration-checkpoint.test.ts",
         "12d-full-integration-multi-machine.test.ts",

@@ -109,13 +109,6 @@ datastore_resize_named
 # BLOCKER: repository_put_aside_list lists the copies that a push, a pull or a migrate has put aside on a machine (private/renet/cmd/renet/repository_put_aside.go), and rdc asks for it before it deletes a datastore or gives a machine up (packages/cli/src/services/repo/put-aside.ts). No live suite makes a transfer that puts a copy aside, so an answer there would always be empty and prove nothing. Covering it is a case in packages/e2e-tests/tests/25-backup-chunk-store.test.ts or beside the push suite: push over a copy that has changed on the target, then expect the copy in the list. Remove this when that case is there.
 repository_put_aside_list
 
-# BLOCKER: repository_delete_check, repository_delete_keep, repository_delete_end, repository_deleted_list and repository_undelete keep a deleted repository for a week (private/renet/pkg/deleted), and rdc sends them from `rdc repo delete`, `rdc repo deleted` and `rdc repo undelete` (packages/cli/src/services/repo/deleted-week.ts, undelete.ts). The gate counts a verb that a live test names. The live suites go through rdc without naming these (packages/e2e-tests/tests/29-proxy-local-executor.test.ts deletes, packages/e2e-tests/src/utils/cliMigrateHarness.ts reads the list), and none brings an app back. Covering them is a case beside packages/e2e-tests/tests/23a-cli-migrate-routing.test.ts: delete without --now, find the entry in the list, bring it back and start it. Remove this when that case is there.
-repository_delete_check
-repository_delete_end
-repository_delete_keep
-repository_deleted_list
-repository_undelete
-
 # BLOCKER: repository_move_finish, repository_move_confirm, repository_move_abandon and repository_arriving_drop go on with a move that broke off, or give it up (packages/cli/src/services/repo/move.ts). The gate counts a verb that a live test names, and packages/e2e-tests/tests/23a to 23c run `rdc repo migrate` without naming them. Giving a move up has no live case at all. Covering them is a case beside packages/e2e-tests/tests/23b-cli-migrate-ordering.test.ts: end the command after the first copy, then go on once and give up once. Remove this when that case is there.
 repository_arriving_drop
 repository_move_abandon
