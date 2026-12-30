@@ -13,6 +13,7 @@ import { type RepoFamily } from '@rediacc/shared/config-schema';
 import { formatElapsed } from '@rediacc/shared/formatters/elapsed';
 import { type Command, Option } from 'commander';
 import { t } from '../i18n/index.js';
+import { placeConflictError } from '../services/addressing/place-rules.js';
 import { resolveExecutionTarget } from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import { storedGrandTag } from '../services/config/grand-tag.js';
@@ -355,6 +356,38 @@ async function wayOfUnfinished(
   return unfinished;
 }
 
+/**
+ * The app that `ref` names, its home, and the machine that it goes to. After a break the config can have the new place already, while
+ * the same command still names the machine that the app leaves. That machine is `left`: it is held against what the machines say of
+ * the move, and not against the config. Any other place that contradicts the config is refused, as everywhere.
+ */
+async function resolveMoving(
+  ref: string,
+  options: MigrateOptions
+): Promise<{
+  name: string;
+  repoKey: string;
+  home: string;
+  tag: string;
+  to: string;
+  left?: string;
+}> {
+  const resolve = (one: string) =>
+    resolveRepoRef(one, { verifyMount: () => Promise.resolve(true) });
+  const at = ref.indexOf('@');
+  const { name, repoKey, machineName: home, tag } = await resolve(at < 0 ? ref : ref.slice(0, at));
+  // With --provision the target machine is created later, so its name is not known yet and is taken as it stands.
+  const to = options.provision ? options.to : await resolveMigrateEndpoint(options.to);
+  const app = { name, repoKey, home, tag, to };
+  if (at < 0) return app;
+  if (home !== to) {
+    await resolve(ref);
+    return app;
+  }
+  const left = await resolveMigrateEndpoint(ref.slice(at + 1));
+  return left === home ? app : { ...app, left };
+}
+
 /** The move, and after it the backup units of both machines, unless a job does that or nothing has moved. */
 async function moveAndSchedule(
   move: PlannedMove,
@@ -388,16 +421,7 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
   // `repoKey` (name or name:tag) drives config + renet; `name` is for messages.
   // Whether the app is in its place there is no question for the general check: after the decision of a move it lies aside on
   // purpose, and this command goes on from there. `howFar` asks both machines, and refuses an app that is really not there.
-  const {
-    name,
-    repoKey,
-    machineName: home,
-    tag,
-  } = await resolveRepoRef(ref, { verifyMount: () => Promise.resolve(true) });
-
-  // With --provision the target machine is created below, so it is not yet a
-  // known machine/cluster name to resolve; use it verbatim.
-  const to = provision ? options.to : await resolveMigrateEndpoint(options.to);
+  const { name, repoKey, home, tag, to, left } = await resolveMoving(ref, options);
   const migrationStart = Date.now();
 
   const config = await configService.getRepository(repoKey);
@@ -421,6 +445,7 @@ export async function migrateRepo(ref: string, options: MigrateOptions): Promise
       : { from: home, datastore: await recordedDatastoreMount(repoKey) };
   if (!way) return;
   const { from } = way;
+  if (left !== undefined && left !== from) throw placeConflictError(name, home, left);
   if (provision) await provisionTarget(to, provision, from, !!debug);
 
   await assertMachinesKnown([from, to]);

@@ -240,8 +240,12 @@ vi.mock('../../utils/remote-resolve.js', () => ({
   resolveRemoteName: (name: string) => Promise.resolve({ type: 'machine', name }),
 }));
 vi.mock('../../utils/repo-target.js', () => ({
-  resolveRepoRef: () =>
-    Promise.resolve({ name: 'shop', repoKey: 'shop', machineName: h.place, tag: 'latest' }),
+  resolveRepoRef: async (ref: string) => {
+    const { placeConflictError } = await import('../../services/addressing/place-rules.js');
+    const [name, place = h.place] = ref.split('@');
+    if (place !== h.place) throw placeConflictError(name, h.place, place);
+    return { name, repoKey: name, machineName: h.place, tag: 'latest' };
+  },
 }));
 vi.mock('../../services/core/output.js', () => ({
   outputService: {
@@ -257,7 +261,7 @@ import { isAiAsking } from '../../utils/ai-asking.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { migrateRepo } from '../repo-migrate.js';
 
-const run = (options = {}) => migrateRepo('shop', { to: 'box2', yes: true, ...options });
+const run = (options = {}, ref = 'shop') => migrateRepo(ref, { to: 'box2', yes: true, ...options });
 /** A step of the move goes out with the GUID, and the rest with the name. */
 const nameOfCall = (ref: unknown): unknown =>
   ({ [APP]: 'shop', [FORK]: 'shop:test' })[String(ref)] ?? ref;
@@ -498,6 +502,34 @@ describe('a move that broke off', () => {
     h.place = 'box2';
     await run();
     expect(done(...MOVING)).toEqual(['up shop box2', 'move_confirm shop box1']);
+  });
+
+  it('the same command again names the machine that it left, and goes on', async () => {
+    withFork();
+    h.source.set(APP, 'released');
+    h.place = 'box2';
+    await run({}, 'shop@box1');
+    expect(done(...MOVING)).toEqual([
+      'up shop box2',
+      'move_confirm shop box1',
+      'migrate shop:test first box1',
+      'migrate shop:test box1',
+      'up shop:test box2',
+      'move_confirm shop:test box1',
+    ]);
+    h.calls = [];
+    await run({}, 'shop@box1');
+    nothingTouched();
+  });
+
+  it('a machine that it did not leave is refused, and so is a wrong one for a new move', async () => {
+    h.source.set(APP, 'released');
+    h.place = 'box2';
+    await expect(run({}, 'shop@box3')).rejects.toMatchObject({ code: 'STATE_MISMATCH' });
+    await expect(run({ to: 'box3' }, 'shop@box1')).rejects.toMatchObject({
+      code: 'STATE_MISMATCH',
+    });
+    nothingTouched();
   });
 
   it('`started`: nothing is left to do', async () => {
