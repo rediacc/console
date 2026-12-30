@@ -660,7 +660,7 @@ def test_renet_matrix_requires_all_six_legs_and_ignores_decoys(gate):
         "and the trail names the missing leg, not a decoy",
     )
     gate.log_pass(
-        "renet's five real legs are required exactly, and known decoy job names never interfere"
+        "renet's six real legs are required exactly, and known decoy job names never interfere"
     )
 
 
