@@ -51,7 +51,7 @@ _GEN_SRC = (pathlib.Path(__file__).resolve().parents[3] / _GEN_REL).read_text(en
 (_GEN / _GEN_REL).write_text(_GEN_SRC, encoding="utf-8")
 (_GEN / "adds_review.py").write_text(_GEN_SRC, encoding="utf-8")
 # The same for a script the hook does not parse: a tracked TypeScript tool that names the review store and writes files (path-trace.ts, 2026-12-30).
-_TS_SRC = "import fs from 'node:fs';\nconst skip = 'agent/reviews/x';\nconst at = skip + '/z';\nconst put = (f: string) => fs.writeFileSync(f, 'x');\nput('out.json');\n"
+_TS_SRC = "import fs from 'node:fs';\nconst skip = 'agent/reviews/x';\nfs.writeFileSync('out.json', skip);\nconst at = skip + '/z';\nconst put = (f: string) => fs.writeFileSync(f, 'x');\nput('out.json');\n"
 for _name in ("tool.ts", "adds_write.ts", "adds_helper.ts", "adds_again.ts"):
     (_GEN / _name).write_text(_TS_SRC, encoding="utf-8")
 subprocess.run(["git", "init", "-q", str(_GEN)], check=True)
