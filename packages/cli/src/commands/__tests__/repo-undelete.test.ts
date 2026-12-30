@@ -559,6 +559,8 @@ describe('the mark on the cloud backups', () => {
 
 describe('one that was moved', () => {
   const MOVED = refusal('refusal-moved');
+  /** What renet says while the move is not finished: `moved` comes only after the word that the app runs there. */
+  const NOT_FINISHED = refusal('refusal-move-not-finished');
 
   const WAITING = { ...GONE, arriving: [{ guid: SHOP, datastore: WK_DATASTORE_PATH, size: 1 }] };
   const DROPPED = { guid: SHOP, dropped: true, lives: false };
@@ -613,7 +615,7 @@ describe('one that was moved', () => {
       'it has only the waiting copy (%s): that is dropped first, and then the app comes back without a question',
       async (step) => {
         noted(step);
-        Object.assign(h, { drop: DROPPED });
+        Object.assign(h, { drop: DROPPED, undelete: [NOT_FINISHED, example('undelete')] });
         h.lists.box2 = WAITING;
         await run('shop');
         const order = h.calls
@@ -624,6 +626,17 @@ describe('one that was moved', () => {
         expect(h.live['shop:latest']).toMatchObject({ placement: { machine: 'm1' } });
       }
     );
+
+    it('it has the app, and the move only lacks the word of it: refused, and nothing is dropped', async () => {
+      noted('released');
+      h.undelete = [NOT_FINISHED, example('undelete')];
+      h.lists.box2 = LIVES;
+      await expect(run('shop')).rejects.toMatchObject({
+        message: expect.stringContaining('livesElsewhere'),
+      });
+      expect(drops()).toEqual([]);
+      notBack();
+    });
 
     it('it has nothing: a person agrees to the older data', async () => {
       await run('shop');

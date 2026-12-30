@@ -119,7 +119,7 @@ export default test.defineConfig({
     ...(process.env.CI ? [] : [{ name: 'test-20', testMatch: '20-*.test.ts' }]),
     { name: 'test-21', testMatch: '21-*.test.ts' },
     { name: 'test-22', testMatch: '22-*.test.ts' },
-    // CLI-migrate routing, ordering and family moves, and a deleted app that is kept (suites 23a to 23e) — rdc-driven e2e (CliRunner). Two workers, no ceph; distro-agnostic logic, so CI runs them only with CLI_SUITE=1 (ct-tests.yml test-e2e-full-integration, each on its own ubuntu-24.04 leg). Always runs locally and in the vm:check cli-migrate-23 leg, where one invocation takes all four files on one fleet; workers: 1 and fullyParallel: false (above) run them one at a time, 23a to 23e by file name, never concurrently.
+    // CLI-migrate routing, ordering and family moves, a deleted app that is kept and a move that broke off (suites 23a to 23f) — rdc-driven e2e (CliRunner). Two workers, no ceph; distro-agnostic logic, so CI runs them only with CLI_SUITE=1 (ct-tests.yml test-e2e-full-integration, each on its own ubuntu-24.04 leg). Always runs locally and in the vm:check cli-migrate-23 leg, where one invocation takes all four files on one fleet; workers: 1 and fullyParallel: false (above) run them one at a time, 23a to 23f by file name, never concurrently.
     ...(process.env.CI && process.env.CLI_SUITE !== '1'
       ? []
       : [
@@ -131,6 +131,7 @@ export default test.defineConfig({
               '23c-*.test.ts',
               '23d-*.test.ts',
               '23e-*.test.ts',
+              '23f-*.test.ts',
             ],
           },
         ]),

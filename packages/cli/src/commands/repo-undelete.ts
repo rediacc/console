@@ -422,7 +422,8 @@ async function returnIt(ref: string, returning: Returning): Promise<UndeleteOutc
     throw nameTaken(ref, returning, returning.machine);
   }
   const { code, movedTo } = outcome.refusal;
-  if (code !== 'moved' || !movedTo) return outcome;
+  // `moved` after a move that is finished, the other one before that: only the target knows whether the app can run there.
+  if (!['moved', 'move_not_finished'].includes(code) || !movedTo) return outcome;
   const move = await moveOf(returning);
   if (await mayReturnAlthoughMoved(returning, movedTo)) {
     const back = await bringBack(returning, true);

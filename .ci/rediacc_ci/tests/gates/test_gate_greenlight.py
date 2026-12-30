@@ -774,13 +774,14 @@ def want_workers(cand: str, gitlinks: dict | None = None) -> str:
     )
 
 
-# PLAN-ci-time-budget T2.12 shards each of the five distro legs nine ways (ruling #d7502b7d): 45 API jobs, plus the five E2E Full Integration legs (ruling #12755b25: ubuntu in four, fedora in one) on the same closure. The full-integration legs come first so ALL_FIVE[-1] stays a workers leg.
+# PLAN-ci-time-budget T2.12 shards each of the five distro legs nine ways (ruling #d7502b7d): 45 API jobs, plus the six E2E Full Integration legs (ruling #12755b25: ubuntu in five, fedora in one) on the same closure. The full-integration legs come first so ALL_FIVE[-1] stays a workers leg.
 DISTROS = ("ubuntu-24.04", "debian-13", "fedora-43", "opensuse-16.0", "oracle-10")
 ALL_LEGS = (
-    "E2E Full Integration (ubuntu-24.04, 1/4)",
-    "E2E Full Integration (ubuntu-24.04, 2/4)",
-    "E2E Full Integration (ubuntu-24.04, 3/4)",
-    "E2E Full Integration (ubuntu-24.04, 4/4)",
+    "E2E Full Integration (ubuntu-24.04, 1/5)",
+    "E2E Full Integration (ubuntu-24.04, 2/5)",
+    "E2E Full Integration (ubuntu-24.04, 3/5)",
+    "E2E Full Integration (ubuntu-24.04, 4/5)",
+    "E2E Full Integration (ubuntu-24.04, 5/5)",
     "E2E Full Integration (fedora-43, 1/1)",
     *(f"E2E Workers ({d}, {i}/9)" for d in DISTROS for i in range(1, 10)),
 )
@@ -803,14 +804,14 @@ def test_matrix_key_needs_every_leg(gate):
     # `wc -l` on the twin's `printf '%s\n'` counts the legs, one per line.
     gate.assert_eq(
         len([ln for ln in result.out.split("\n") if ln != ""]),
-        50,
-        "e2e_workers declares fifty matrix legs (five distros x nine shards, plus five full-integration legs)",
+        51,
+        "e2e_workers declares fifty-one matrix legs (five distros x nine shards, plus six full-integration legs)",
     )
 
     # FIRE 1: one leg absent from the run entirely.
     cand = matrix_candidate(*ALL_FIVE[:-1])
     v = ev(gate, want_workers(cand))
-    gate.assert_eq(jget(v, "greenlit"), "false", "49 green legs out of 50 must NOT greenlight")
+    gate.assert_eq(jget(v, "greenlit"), "false", "50 green legs out of 51 must NOT greenlight")
     gate.assert_contains(
         jget(v, "trail"),
         "job-not-run@E2E Workers (oracle-10, 9/9)",
