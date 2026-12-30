@@ -595,7 +595,7 @@ def test_job_name_leaf_must_match_exactly(gate):
     gate.log_pass("only an exact job leaf name is evidence, and only when it is unique")
 
 
-# --------------------------------------------------------------------------- The job-name hazard, live-derived, for the FIVE-LEG `renet` key (PLAN-ci-time-budget T2.14 split it out of a single bare "Renet" job). A real run of rediacc/console still carries "Build (Renet) / Renet (cached)" and "Build (Docker Fast) / Renet Docker" alongside the five real legs, so the exact-match rule has to be reproven against the real leg names, not just the generic property above. ---------------------------------------------------------------------------
+# --------------------------------------------------------------------------- The job-name hazard, live-derived, for the SIX-LEG `renet` key (PLAN-ci-time-budget T2.14 split it out of a single bare "Renet" job). A real run of rediacc/console still carries "Build (Renet) / Renet (cached)" and "Build (Docker Fast) / Renet Docker" alongside the six real legs, so the exact-match rule has to be reproven against the real leg names, not just the generic property above. ---------------------------------------------------------------------------
 
 RENET_LEGS_JS = """
 const { CLOSURES } = require(process.argv[1]);
@@ -603,7 +603,7 @@ process.stdout.write(CLOSURES.renet.jobNames.join("\\n"));
 """
 
 
-def test_renet_matrix_requires_all_five_legs_and_ignores_decoys(gate):
+def test_renet_matrix_requires_all_six_legs_and_ignores_decoys(gate):
     result = node_eval(gate, RENET_LEGS_JS, os.fspath(ENGINE))
     if result.rc != 0:
         gate.log_fail(
@@ -612,7 +612,7 @@ def test_renet_matrix_requires_all_five_legs_and_ignores_decoys(gate):
             result,
         )
     legs = [ln for ln in result.out.split("\n") if ln != ""]
-    gate.assert_eq(len(legs), 5, "renet declares five matrix legs (2 go + 3 integration)")
+    gate.assert_eq(len(legs), 6, "renet declares six matrix legs (3 go + 3 integration)")
 
     # The two decoys are REAL job names from the same workflow run (renet's own build/cache
     # jobs), carried over from the single-leg version of this hazard case.
@@ -639,12 +639,12 @@ def test_renet_matrix_requires_all_five_legs_and_ignores_decoys(gate):
             '"candidates":[%s]}' % (SHA_A, HASH_A, cand)
         )
 
-    # FIRE: all five real legs green, decoys riding along in the same job list. The decoys
-    # must not be read as extra evidence, and must not stop the five real legs from counting.
+    # FIRE: all six real legs green, decoys riding along in the same job list. The decoys
+    # must not be read as extra evidence, and must not stop the six real legs from counting.
     cand = renet_candidate(80, legs, decoys)
     v = ev(gate, want_renet(cand))
     gate.assert_eq(
-        jget(v, "greenlit"), "true", "five exact legs green greenlights even with decoys present"
+        jget(v, "greenlit"), "true", "six exact legs green greenlights even with decoys present"
     )
     gate.assert_eq(jget(v, "runId"), "80", "naming the run that proved it")
 
@@ -652,7 +652,7 @@ def test_renet_matrix_requires_all_five_legs_and_ignores_decoys(gate):
     cand = renet_candidate(81, legs[:-1], decoys)
     v = ev(gate, want_renet(cand))
     gate.assert_eq(
-        jget(v, "greenlit"), "false", "four of five real legs, decoys included, is not evidence"
+        jget(v, "greenlit"), "false", "five of six real legs, decoys included, is not evidence"
     )
     gate.assert_contains(
         jget(v, "trail"),

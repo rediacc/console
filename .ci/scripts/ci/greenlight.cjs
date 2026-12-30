@@ -210,12 +210,13 @@ const CLOSURES = {
   // `(inputs.full_suite == 'true' && inputs.run_renet != 'false') || inputs.renet_changed == 'true'`
   // (J9: a push that moves the private/renet pointer runs them too).
   renet: {
-    // The API job name is the CALLER's job name plus the callee's, joined by " / ": a live run shows "Tests + Infra / Renet (go, 1/2)". Matching is on the last segment, which is the only part ct-tests.yml controls. Exactness matters here: the same run also carries "Build (Renet) / Renet (cached)" and "Build (Docker Fast) / Renet Docker", and a prefix or substring match would accept either as evidence for a suite neither of them runs.
+    // The API job name is the CALLER's job name plus the callee's, joined by " / ": a live run shows "Tests + Infra / Renet (go, 1/3)". Matching is on the last segment, which is the only part ct-tests.yml controls. Exactness matters here: the same run also carries "Build (Renet) / Renet (cached)" and "Build (Docker Fast) / Renet Docker", and a prefix or substring match would accept either as evidence for a suite neither of them runs.
     //
-    // FIVE LEGS, NOT ONE (PLAN-ci-time-budget T2.14 split `test-renet` into `test-renet-go` (2 legs) and `test-renet-integration` (3 legs), ct-tests.yml's own comment on that job names this file as needing the update). Every name below must match exactly one job and every one of them must be `success` -- a five-leg matrix with four green legs and one skipped leg proves nothing about the fifth, same as every other multi-leg closure here.
+    // SIX LEGS, NOT ONE (PLAN-ci-time-budget T2.14 split `test-renet` into `test-renet-go` (3 legs) and `test-renet-integration` (3 legs), ct-tests.yml's own comment on that job names this file as needing the update). Every name below must match exactly one job and every one of them must be `success` -- a five-leg matrix with four green legs and one skipped leg proves nothing about the fifth, same as every other multi-leg closure here.
     jobNames: [
-      'Renet (go, 1/2)',
-      'Renet (go, 2/2)',
+      'Renet (go, 1/3)',
+      'Renet (go, 2/3)',
+      'Renet (go, 3/3)',
       'Renet (integration, 1/3)',
       'Renet (integration, 2/3)',
       'Renet (integration, 3/3)',

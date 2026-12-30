@@ -1,12 +1,11 @@
 {
   "lane": "test-renet-go",
-  "of": 2,
+  "of": 3,
   "generatedAt": "2026-12-30T09:08:36.403Z",
   "legs": [
     {
       "index": 1,
       "ids": [
-        "github.com/rediacc/renet/cmd/renet",
         "github.com/rediacc/renet/pkg/backupstate",
         "github.com/rediacc/renet/pkg/coldbackup",
         "github.com/rediacc/renet/pkg/config",
@@ -167,6 +166,12 @@
         "github.com/rediacc/renet/pkg/toolexec/ceph",
         "github.com/rediacc/renet/pkg/trim",
         "github.com/rediacc/renet/pkg/vulndb"
+      ]
+    },
+    {
+      "index": 3,
+      "ids": [
+        "github.com/rediacc/renet/cmd/renet"
       ]
     }
   ]
