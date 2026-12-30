@@ -63,6 +63,7 @@ Exit: 0 whether it dispatched or skipped, 1 on a missing required variable or an
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -73,6 +74,8 @@ from rediacc_ci.core import gh_retry
 # `SKIP_LABEL='bump-none'` (twin :86). The label's meaning lives in
 # `.github/labels.yml` and the reviewer's pr-labels vocabulary.
 SKIP_LABEL = "bump-none"
+# The word in the subject of a commit that goes to `main` directly, with no pull request to carry the label: its checks run and it earns no release (operator ruling ASKED:2026-12-30T08:35Z). `[skip ci]` is no substitute, since it skips the checks too.
+NO_RELEASE_TAG = "[no release]"
 
 # `STABLE_LABEL='release'` (twin :87). Operator ruling 2026-09-30: a merged PR carrying it (and not bump-none) publishes to edge AND stable, skipping the 7-day soak -- the same cd-release-edge run a manual dispatch with `publish_stable: true` starts. Matched exactly like SKIP_LABEL, so `release-notes` and `prerelease` do not count.
 STABLE_LABEL = "release"
@@ -168,6 +171,23 @@ def run_gh_pulls(repository: str, sha: str) -> tuple[int, str, str]:
     return 0, result.stdout_raw.rstrip("\n"), result.stderr.strip(POSIX_SPACE)
 
 
+def pushed_subjects() -> list[str]:
+    """The subject of every commit of the push that started this run, from the event GitHub hands over; empty when it cannot be read or names none."""
+    path = os.environ.get("GITHUB_EVENT_PATH", "")
+    try:
+        with open(path, encoding="utf-8") as fh:
+            commits = json.load(fh)["commits"]
+        return [str(commit["message"]).split("\n", 1)[0] for commit in commits]
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+
+
+def is_push_without_release() -> bool:
+    """Whether every commit of this push says NO_RELEASE_TAG in its subject. One commit without it, or an event that cannot be read, releases as before."""
+    subjects = pushed_subjects()
+    return bool(subjects) and all(NO_RELEASE_TAG in subject.lower() for subject in subjects)
+
+
 def decide(repository: str, sha: str) -> tuple[bool, str]:
     """Does this commit earn a release, and does it go to stable too?
 
@@ -198,6 +218,15 @@ def decide(repository: str, sha: str) -> tuple[bool, str]:
         return True, ""
 
     if not rows.strip(POSIX_SPACE):
+        if is_push_without_release():
+            log.info(
+                "release SKIPPED: every commit of this push to main says '%s'" % NO_RELEASE_TAG
+            )
+            print(
+                "::notice title=Release skipped::%s went to main directly with %s, so it earns no "
+                "release. It ships with the next release." % (short_sha(sha), NO_RELEASE_TAG)
+            )
+            return False, ""
         log.info(
             "no merged PR contains %s (direct push, or the API knows of none); dispatching"
             % short_sha(sha)

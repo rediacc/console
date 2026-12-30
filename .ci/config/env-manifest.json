@@ -2001,6 +2001,7 @@
       ],
       ".ci/rediacc_ci/ci/dispatch_release.py": [
         "DISPATCH_RELEASE_DRY_RUN",
+        "GITHUB_EVENT_PATH",
         "GITHUB_OUTPUT",
         "GITHUB_REPOSITORY",
         "GITHUB_RUN_ID",
@@ -3637,8 +3638,8 @@
         "TMPDIR"
       ],
       ".ci/rediacc_ci/security/actionlint.py": [
-        "RUNNER_TEMP",
-        "TMPDIR"
+        "HOME",
+        "RUNNER_TEMP"
       ],
       ".ci/rediacc_ci/security/audit.py": [
         "AGE_FAIL_DAYS",

@@ -22,6 +22,7 @@ The K=5 ledger is the ledger (deleted in commit:936280cd35)
 
 from __future__ import annotations
 
+import json
 import os
 import shlex
 import stat
@@ -883,3 +884,44 @@ def test_a_failed_lookups_multiline_stderr_cannot_pose_as_a_decision(
     lines = [ln for ln in merged.splitlines() if ln.startswith("decision:")]
     assert lines == ["decision: release"], lines
     assert "(HTTP 403) | decision: skip | more" in captured.err
+
+
+# --------------------------------------------------------------------------- A direct push that says it earns no release ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("messages", "rows", "want"),
+    [
+        (["fix(ci): a limit [no release] [hotfix]\n\nbody"], "", "skip"),
+        (["ci: one [No Release]", "docs: two [no release]"], "", "skip"),
+        # CONTROLS: a commit without the word, the word in the body alone, the other word, no event, and a merged PR, where its label decides.
+        (["ci: one [no release]", "fix: two"], "", "release"),
+        (["fix: one\n\nabout [no release]"], "", "release"),
+        (["docs: one [no-review]"], "", "release"),
+        (None, "", "release"),
+        ([], "", "release"),
+        (["ci: one [no release]"], "571 bug", "release"),
+    ],
+)
+def test_a_direct_push_earns_no_release_only_when_every_commit_says_so(
+    bindir: pathlib.Path,
+    tmp_path: pathlib.Path,
+    messages: list[str] | None,
+    rows: str,
+    want: str,
+) -> None:
+    event = tmp_path / "event.json"
+    if messages is not None:
+        event.write_text(json.dumps({"commits": [{"message": m} for m in messages]}), "utf-8")
+    env = diff.env_for(
+        **{**BASE, "FAKE_GH_STDOUT": rows, "GITHUB_EVENT_PATH": str(event)},
+        PATH="%s:%s" % (bindir, os.environ.get("PATH", "/usr/bin:/bin")),
+        PYTHONPATH=".ci",
+        PYTHONDONTWRITEBYTECODE="1",
+    )
+    status, out, _err = diff.bash_streams(
+        "python3 -m %s --decide-only" % MODULE, env=env, tty=None, timeout=30
+    )
+    assert status == 0
+    assert "decision: %s\n" % want in out
+    assert ("::notice title=Release skipped" in out) is (want == "skip")
