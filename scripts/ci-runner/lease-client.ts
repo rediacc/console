@@ -20,8 +20,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CORES_ENV, LEASE_HELD_ENV } from './exec';
 import { idleDivisor, type LeaseView, type PoolLease } from './lease-view';
+import { CORES_ENV, LEASE_HELD_ENV } from './watched-spawn';
 
 /** The lease module beside this runner, for the selftest's parity and real-broker cases. */
 const CORE_LEASE_PY = fileURLToPath(new URL('../../.ci/rediacc_ci/core_lease.py', import.meta.url));

@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
 import { REPO_ROOT } from '../../lib/repo-root';
+import { LONG_TRACE_S } from '../quick-drift';
 import { rotation } from '../trace-honest';
-import { LONG_TRACE_S, listedIds, partOfSelection, splitForLane } from '../trace-honest-lane';
+import { listedIds, partOfSelection, splitForLane } from '../trace-honest-lane';
 
 let failed = 0;
 function check(name: string, ok: boolean): void {

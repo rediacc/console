@@ -56,7 +56,6 @@ import { memoryBudgetMb } from '../lib/host-memory.mjs';
 import { accountUnitCarryCounted } from './account-unit-carry';
 import { CARRIED_REL, carryRangeProblem, treeChainBetween } from './advance-carry';
 import {
-  CORES_ENV,
   type ExecOutcome,
   execGate,
   type Grant,
@@ -65,7 +64,6 @@ import {
   heavyHolder,
   heavyLeaseDir,
   killLiveGates,
-  LEASE_HELD_ENV,
   liveGates,
   NONCRITICAL_NICE,
   processAlive,
@@ -233,6 +231,7 @@ import { LOAD_GATE_ENV, loadReading, STALL_LIMIT_PCT } from './stall-gate';
 import { cacheDirFor } from './typecheck-cache-dir';
 import { unitsFrom } from './unit-enumerators';
 import { leaseBase as recordedLeaseBase } from './verify-changed';
+import { CORES_ENV, LEASE_HELD_ENV } from './watched-spawn';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** The days a capture folder is kept; the durations it fed are in the duration cache by then. */

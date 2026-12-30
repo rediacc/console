@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-30T08:19:37.037Z",
+  "generatedAt": "2026-12-30T09:03:40.435Z",
   "legs": [
     {
       "index": 1,
@@ -1051,6 +1051,7 @@
         "pytest:.ci/rediacc_ci/tests/test_planrec_done_commit_cost.py",
         "pytest:.ci/rediacc_ci/tests/test_proxies_ensure_nfpm.py",
         "pytest:.ci/rediacc_ci/tests/test_proxies_linux_packages.py",
+        "pytest:.ci/rediacc_ci/tests/test_pytest_github_env.py",
         "pytest:.ci/rediacc_ci/tests/test_pytest_impact.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_bash_lib_migration_complete.py",
         "pytest:.ci/rediacc_ci/tests/test_quality_cli_contract.py",

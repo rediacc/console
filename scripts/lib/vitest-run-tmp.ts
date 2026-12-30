@@ -25,7 +25,7 @@ const VARS = ['TMPDIR', 'TEMP', 'TMP'] as const;
 
 const LEASE_PY = fileURLToPath(new URL('../../.ci/rediacc_ci/core_lease.py', import.meta.url));
 const REPO = fileURLToPath(new URL('../..', import.meta.url));
-/** The grant contract of scripts/ci-runner/exec.ts (`CORES_ENV`, `LEASE_HELD_ENV`). */
+/** The grant contract of scripts/ci-runner/watched-spawn.ts (`CORES_ENV`, `LEASE_HELD_ENV`). */
 const CORES_ENV = 'CI_RUNNER_CORES';
 const HELD_ENV = 'CI_CORE_LEASE_HELD';
 /** vitest's own knob; a caller that set it asked for at most that many workers. */

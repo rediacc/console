@@ -140,7 +140,7 @@ try {
     fs.mkdirSync(path.dirname(path.join(jroot, rel)), { recursive: true });
     fs.writeFileSync(
       path.join(jroot, rel),
-      "import { j } from './trace-judge.js';\nimport { TRACE_LEDGER } from './trace-ledger.js';\nimport type { GateSpec } from './manifest.js';\n"
+      "import { j } from './trace-judge.js';\nimport { TRACE_LEDGER } from './trace-ledger.js';\n"
     );
   }
   for (const rel of JUDGE_DATA) fs.writeFileSync(path.join(jroot, rel), 'export const d = 1;\n');
@@ -160,7 +160,7 @@ try {
   fs.writeFileSync(path.join(jroot, 'unrelated.ts'), 'export const u = 2;\n');
   check('CONTROL: a file outside the judge leaves the judge key', key() === k0);
   check('CONTROL: the same judge computes the same key twice', key() === k0);
-  // The data files are in the closure and out of the key; a manifest edit that reaches a gate voids that gate alone, by its entry hash.
+  // The data file is in the closure and out of the key; a manifest edit that reaches a gate voids that gate alone, by its entry hash.
   const reached = leafClosure(jroot, JUDGE_CODE).files;
   for (const rel of JUDGE_DATA) {
     fs.writeFileSync(path.join(jroot, rel), 'export const d = 2;\n');
@@ -210,7 +210,7 @@ try {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-// Why JUDGE_DATA may stay out of the key, held against the real judge: nothing in its closure loads manifest.ts, and the ledger reaches trace-honest.ts only as the row table of quickSelection and the cost table of a rotation.
+// Why JUDGE_DATA may stay out of the key, held against the real judge: the ledger reaches trace-honest.ts only as the row table of quickSelection, the trace times of its drift half and the cost table of a rotation.
 {
   const closure = leafClosure(REPO_ROOT, JUDGE_CODE);
   const code = [...closure.files].filter((f) => !JUDGE_DATA.includes(f));
@@ -223,17 +223,13 @@ try {
   const loading = (name: string): string[] =>
     code.filter((f) => loaders(fs.readFileSync(path.join(REPO_ROOT, f), 'utf8'), name).length > 0);
   check(
-    `both data files are in the real closure, so leaving them out matters (${closure.files.size} files)`,
+    `the data file is in the real closure, so leaving it out matters (${closure.files.size} files)`,
     JUDGE_DATA.every((f) => closure.files.has(f)) && code.length > JUDGE_CODE.length
   );
   check(
-    `no judging file loads manifest.ts, type imports aside (${loading('manifest').join() || 'none'})`,
-    loading('manifest').length === 0
-  );
-  check(
-    'CONTROL: a value import of manifest.ts is seen, a type import is not',
-    loaders("import { GATES } from './manifest';\n", 'manifest').length === 1 &&
-      loaders("import type { GateSpec } from './manifest';\n", 'manifest').length === 0
+    'CONTROL: a value import of the ledger is seen, a type import is not',
+    loaders("import { TRACE_LEDGER } from './trace-ledger';\n", 'trace-ledger').length === 1 &&
+      loaders("import type { TraceRow } from './trace-ledger';\n", 'trace-ledger').length === 0
   );
   const honest = fs.readFileSync(path.join(REPO_ROOT, JUDGE_CODE[0]), 'utf8');
   const uses = honest
@@ -241,20 +237,24 @@ try {
     .filter((l) => l.includes('TRACE_LEDGER'))
     .map((l) => l.trim());
   check(
-    `trace-ledger.ts is loaded by trace-honest.ts alone, for the selection and the rotation (${uses.length} line(s))`,
+    `trace-ledger.ts is loaded by trace-honest.ts alone, for the selection, its cost and the rotation (${uses.length} line(s))`,
     loading('trace-ledger').join() === JUDGE_CODE[0] &&
-      uses.length === 3 &&
+      uses.length === 4 &&
       uses[0].startsWith('import ') &&
       uses[1] === 'TRACE_LEDGER,' &&
-      uses[2].includes('ledgerCost(TRACE_LEDGER)')
+      // The time of a trace, which names a gate too long to start for a new folder: selection again, never a verdict.
+      uses[2] === 'makeDrift(args.root, (id) => TRACE_LEDGER[id]?.seconds),' &&
+      uses[3].includes('ledgerCost(TRACE_LEDGER)')
   );
 }
 
-// THE SCHEDULER IS NOT IN THE KEY, because nothing that judges depends on it: no file of the real closure reaches it by an import of any kind (type imports count, the walk is an over-approximation) and none names it by path to spawn or read. It is absent from the closure, not excused through JUDGE_DATA, so a judging file that starts to depend on it brings it back into the key by itself; the copied tree proves that half.
+// THE SCHEDULER, THE RUNNER'S SPAWNING AND PRINTING AND THE GATE LIST ARE NOT IN THE KEY, because nothing that judges depends on it: no file of the real closure reaches it by an import of any kind (type imports count, the walk is an over-approximation) and none names it by path to spawn or read. It is absent from the closure, not excused through JUDGE_DATA, so a judging file that starts to depend on it brings it back into the key by itself; the copied tree proves that half.
 {
-  const SCHEDULER = ['pool', 'sim', 'run', 'rank', 'report'].map(
-    (n) => `scripts/ci-runner/${n}.ts`
-  );
+  const SCHEDULER = [
+    ...['pool', 'sim', 'run', 'rank', 'report'],
+    // 2026-12-24: one line more on the screen, printed by exec.ts, voided 219 receipts.
+    ...['exec', 'gate-timeout', 'gate-spec', 'manifest'],
+  ].map((n) => `scripts/ci-runner/${n}.ts`);
   const closure = leafClosure(REPO_ROOT, JUDGE_CODE);
   const reached = SCHEDULER.filter((f) => closure.files.has(f));
   check(

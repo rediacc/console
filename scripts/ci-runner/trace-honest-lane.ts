@@ -25,11 +25,10 @@ import process from 'node:process';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { REPO_ROOT } from '../lib/repo-root.js';
 import { declaredSubmodules } from '../lib/submodule-presence.js';
+import { LONG_TRACE_S } from './quick-drift.js';
 import { ledgerCost, rotation, rotationIndex } from './trace-honest.js';
 import { TRACE_LEDGER } from './trace-ledger.js';
 
-/** A gate whose recorded trace is longer than this is not traced in the lane. */
-export const LONG_TRACE_S = 300;
 /** Gates that are red in this job for want of a runtime another job installs, with that runtime. */
 export const SETUP_ELSEWHERE: Readonly<Record<string, string>> = {
   'check:test-shared-pq-node': 'needs Node 26, which only its own step installs',

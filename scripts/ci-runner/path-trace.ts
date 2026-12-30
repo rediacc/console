@@ -38,7 +38,6 @@ import { pathToFileURL } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { policyPath } from '../lib/policy-paths.js';
 import { installSignalCleanup, removeTree, shared as runRoot } from '../lib/runtmp.js';
-import { spawnWatched } from './exec.js';
 import { GateCores } from './gate-cores.js';
 import {
   CARRY_EXEMPT_REL,
@@ -53,9 +52,11 @@ import { openLease, type RunnerLease } from './lease-client.js';
 import {
   type Attribution,
   type LockEntry,
+  listingDeclared,
   producerOf,
   uncoveredBuildOutput,
 } from './trace-judge.js';
+import { spawnWatched } from './watched-spawn.js';
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, '..', '..');
 export const MANIFEST_REL = 'scripts/ci-runner/manifest.ts';
@@ -69,6 +70,9 @@ export const TRACE_SYSCALLS = '%file,getdents,getdents64,fchdir,connect,clone,cl
 export const FOLD_DIR_FRACTION = 0.5;
 /** ...and it holds at least this many tracked files, so a lone file stays exact. */
 export const FOLD_MIN_FILES = 4;
+/** A folder of at least this many tracked folders, itself included, of which a gate lists at least this share, is one tree walk: `names: ['<folder>/**']`, not one `lists` item per folder. */
+export const FOLD_LIST_MIN_DIRS = 8;
+export const FOLD_LIST_FRACTION = 0.75;
 /** Trees that a gate loads as one: from this many files read below the directory it stands whole, `dir/**`. The commands of rdc and the shared package import each other, and a tutorial has one transcript per language, so every new file of them was missing in each list by name. */
 export const LOADED_AS_ONE: ReadonlyArray<{ dir: string; from: number }> = [
   { dir: 'packages/cli/src', from: 100 },
@@ -1527,6 +1531,45 @@ export function needsClosure(id: string, byId: ReadonlyMap<string, LockEntry>): 
   return out;
 }
 
+/**
+ * The `names` globs of a trace: those its git scans fold to, plus `D/**` for every tree it walks (FOLD_LIST_MIN_DIRS, FOLD_LIST_FRACTION).
+ *
+ * WHY. A gate that walks the repository listed 996 folders by name, and each new folder made every such gate red, one after the other, on GitHub (run 52601453815, 2026-12-29). Sound for carry: a `names` line stands for every tracked entry under D with its mode, so the hash moves with each add, removal and rename the listings would have shown, and with those in the few folders the walk skipped.
+ */
+export function foldListings(
+  listed: ReadonlySet<string>,
+  gitNames: readonly string[],
+  view: Pick<RepoView, 'files' | 'gitlinks' | 'records'>
+): string[] {
+  if (gitNames.includes('**')) return ['**'];
+  const total = new Map<string, number>([['', 1]]);
+  const seen = new Map<string, number>();
+  const dirs = new Set<string>(['']);
+  for (const f of [...view.files, ...view.gitlinks]) for (const a of ancestors(f)) dirs.add(a);
+  for (const d of dirs)
+    for (const a of d === '' ? [''] : ['', ...ancestors(`${d}/x`)]) {
+      if (d !== '') total.set(a, (total.get(a) ?? 0) + 1);
+      if (listed.has(d)) seen.set(a, (seen.get(a) ?? 0) + 1);
+    }
+  const walks = [...listed]
+    .filter((d) => {
+      const n = total.get(d) ?? 0;
+      return n >= FOLD_LIST_MIN_DIRS && (seen.get(d) ?? 0) / n >= FOLD_LIST_FRACTION;
+    })
+    // A tree that holds a record (record-paths.json) keeps its list, as in the content fold: the manifest must not cite one.
+    .filter(
+      (d) =>
+        d === '' ||
+        (!hasForbidden(d) && recordCitations([`${d}/**`], view.records ?? []).length === 0)
+    );
+  if (walks.includes('')) return ['**'];
+  const tops = walks.filter((d) => !walks.some((o) => d.startsWith(`${o}/`)));
+  const globs = tops.map((d) => `${d}/**`);
+  return [
+    ...new Set([...globs, ...gitNames.filter((g) => !tops.some((d) => g.startsWith(`${d}/`)))]),
+  ].sort(byteOrder);
+}
+
 /** Git evidence as the committed ledger shows it: the `-C <checkout>` pair dropped and a git directory written `<gitdir>`, since a lease path names a tree that is collected later. The command itself stays as git ran it (`git ls-files`, review 434f1d3b.1): the ledger is evidence, and check:ci-enumeration-vacuity judges a module that cannot run a process as inert rather than this text as disguised. `dirs` are the checkout and git directories the evidence may name; one holding whitespace is written without it first, so the two patterns below, which end a path at whitespace, take it whole (review 434f1d3b.2). */
 export function evidenceText(s: string, dirs: readonly string[] = []): string {
   let t = s;
@@ -1644,7 +1687,7 @@ export function fold(
   }
   // A hand-built Attribution with name-only scans and no folded globs reads as the whole name set, as before F2.
   const nameGlobs = attr.gitNameGlobs ?? ((attr.gitNames ?? []).length > 0 ? ['**'] : []);
-  const names = nameGlobs.includes('**') ? ['**'] : [...nameGlobs].sort(byteOrder);
+  const names = foldListings(listDirs, nameGlobs, view);
   // A submodule read names the bare gitlink path: input-hash.ts `entryMatches` reaches the gitlink entry through it exactly as through `<gitlink>/**`, and it is the path `git ls-files` lists and a submodule bump changes, so the dead-glob checks (check:ci-gate-manifest, check:ci-paths-origin) and quick-select's rule 1 all see it.
   for (const g of attr.gitlinkReads) {
     if (hasForbidden(g)) return whole(`reads inside submodule ${g}, whose path no glob can name`);
@@ -1744,7 +1787,9 @@ export function fold(
   // The 30% line weighs content globs only: `lists` and `names` hash names, which is what lets a listing or an ls-files scan stay cheap.
   const coveragePct = entries === 0 ? 0 : Math.round((1000 * reached) / entries) / 10;
   // A listing inside a content dir glob says nothing more: `D/**` already moves with every name under D. An extension fold does not reach a new child of another extension, so a listing under one stays.
-  const lists = [...listDirs].filter((d) => d === '' || !isUnderDir(d)).sort(byteOrder);
+  const lists = [...listDirs]
+    .filter((d) => (d === '' || !isUnderDir(d)) && !listingDeclared(d, names))
+    .sort(byteOrder);
   if (globs.length === 0 && lists.length === 0 && names.length === 0)
     return whole(
       'reads no tracked file outside the global inputs: an empty `paths` means whole-tree, and a gate that reads nothing from the tree belongs in carry-exempt.json',
@@ -3848,10 +3893,10 @@ async function selftest(): Promise<number> {
   check(
     v30.kind === 'paths' &&
       v30.paths.join(',') === 'a/one.txt' &&
-      JSON.stringify(v30.lists) === '["e"]' &&
+      v30.lists === undefined &&
       JSON.stringify(v30.names) === '["**"]' &&
       v30.coveragePct < 30,
-    `the 30% line weighs content globs only: lists of a 40-file directory and names ['**'] stay under it (got ${v30.kind === 'paths' ? v30.coveragePct : v30.reason})`
+    `the 30% line weighs content globs only: names ['**'], which hold the listing of a 40-file directory, stay under it (got ${v30.kind === 'paths' ? v30.coveragePct : v30.reason})`
   );
   const vunder = fold(attribute(mk(['b/x.ts', 'b/y.ts', 'b/z.ts'], ['b']), view), view);
   check(

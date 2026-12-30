@@ -118,6 +118,30 @@ export function tsImportsOfText(root: string, file: string, text: string): strin
   return [...out];
 }
 
+/** The repo files a Python module's source `text` imports (one hop): relative imports and those of the rediacc_ci package, resolved against the tree at `root`. An import list in parentheses is read when it stands on one line. Empty for any other file kind. */
+export function pyImportsOfText(root: string, file: string, text: string): string[] {
+  if (!file.endsWith('.py')) return [];
+  const out = new Set<string>();
+  for (const m of text.matchAll(
+    /^\s*from\s+(\.+[\w.]*|rediacc_ci[\w.]*)\s+import\s+([\w, ()]+)/gm
+  )) {
+    const mod = m[1];
+    for (const hit of resolvePy(root, file, mod)) out.add(hit);
+    // `from rediacc_ci.quality import foo` may name a MODULE foo, not a symbol.
+    for (const name of m[2]
+      .replace(/[()]/g, '')
+      .split(',')
+      .map((s) => s.trim().split(/\s+/)[0])) {
+      if (name === '') continue;
+      const sub = mod.endsWith('.') ? `${mod}${name}` : `${mod}.${name}`;
+      for (const hit of resolvePy(root, file, sub)) out.add(hit);
+    }
+  }
+  for (const m of text.matchAll(/^\s*import\s+(rediacc_ci[\w.]*)/gm))
+    for (const hit of resolvePy(root, file, m[1])) out.add(hit);
+  return [...out];
+}
+
 /**
  * The repo files a gate's file leaves reach through imports, leaves included. Bounded by `cap` so a pathological graph cannot stall the lane; hitting the cap is reported by the caller as a touch on the leaf itself, which is the inclusive answer.
  */
@@ -153,24 +177,7 @@ export function leafClosure(
         if (hit !== undefined && !files.has(hit)) queue.push(hit);
       }
     } else if (file.endsWith('.py')) {
-      for (const m of text.matchAll(
-        /^\s*from\s+(\.+[\w.]*|rediacc_ci[\w.]*)\s+import\s+([\w, ()]+)/gm
-      )) {
-        const mod = m[1];
-        for (const hit of resolvePy(root, file, mod)) if (!files.has(hit)) queue.push(hit);
-        // `from rediacc_ci.quality import foo` may name a MODULE foo, not a symbol.
-        for (const name of m[2]
-          .replace(/[()]/g, '')
-          .split(',')
-          .map((s) => s.trim().split(/\s+/)[0])) {
-          if (name === '') continue;
-          const sub = mod.endsWith('.') ? `${mod}${name}` : `${mod}.${name}`;
-          for (const hit of resolvePy(root, file, sub)) if (!files.has(hit)) queue.push(hit);
-        }
-      }
-      for (const m of text.matchAll(/^\s*import\s+(rediacc_ci[\w.]*)/gm)) {
-        for (const hit of resolvePy(root, file, m[1])) if (!files.has(hit)) queue.push(hit);
-      }
+      for (const hit of pyImportsOfText(root, file, text)) if (!files.has(hit)) queue.push(hit);
     }
   }
   return { files, capped: false };

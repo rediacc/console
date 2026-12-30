@@ -8,7 +8,7 @@
  *   - `trace` re-runs the gate under strace (path-trace.ts `traceCommand`) and fails on any tracked read outside `paths ∪ GLOBAL_INPUTS ∪ leaf closure`, any listed directory (a missed lookup's nearest tracked directory included) that is neither in `lists` nor reached by a declared `paths` or `names` glob, a name-only `git ls-files` scan without the `names` it folds to (`**`, or its pathspec globs), content read through git (a narrowed `ls-files -s`, a `git diff <file>`) outside `paths`, a history read pinned to a ref that `refs` does not declare, a read inside a submodule whose gitlink is undeclared, any other git history or index read (a gate with paths may locate the repository, and read history only at the refs it declares), and any connection to the network. Each finding names the path and the fix.
  *   - `sparse` builds a directory holding ONLY the declared inputs (copied; a `lists` child or a `names` match that is not declared content enters as an EMPTY placeholder, so its name is there and its bytes are not), the dependency trees (hard-link copies, as quick-clone.ts does, so workspace links resolve inside it), the ignored build output (hard-link copies) and the read-only toolchain caches (symlinks), and runs the gate there. A verdict that differs from the same gate's run in the real tree means it needed something undeclared. It shares no code path with the tracer's attribution, so a blind spot in one (a daemon read, io_uring) is not a blind spot in both.
  *
- * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`), and every traced gate whose declared TS modules gained, in that same change, an import its inputs do not name (import-drift.ts read from the push base: static, no strace, so a drifted trace is re-traced without a rotation; `--full` reads the drift since each gate's own ledger tree instead, quickSelection); an unresolvable base is a failure, never an empty pass. The trace pass has a wall budget (`--budget-s`, QUICK_BUDGET_S by default in `--quick`, none otherwise): no trace starts after it, a running one is cut at it, and every gate it left is a named failure. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
+ * WHICH GATES. Every lock entry with `paths`, `lists` or `names` and `gate: true` that is not carry-exempt or ciOnly is a candidate. `--quick` judges the candidates whose lock entry changed, or one of whose leaf-closure files changed, since the last push (quick-select.ts `resolvePushBase`), and every gate whose declared TS modules gained, in that same change, an import its inputs do not name (import-drift.ts), whose declared Python modules gained one, or where the tree gained a folder or file it walks (quick-drift.ts), read from the push base or its receipt (static, no strace, so a drifted trace is re-traced without a rotation; `--full` reads the drift since each gate's own ledger tree instead, quickSelection); an unresolvable base is a failure, never an empty pass. The trace pass has a wall budget (`--budget-s`, QUICK_BUDGET_S by default in `--quick`, none otherwise): no trace starts after it, a running one is cut at it, and every gate it left is a named failure. `--rotation <i>/<n>` judges bucket i of n, balanced by measured cost; `--rotation auto` takes i from the UTC day of the year over n = 3. Sparse mode takes the `--sparse-top` (default 10) costliest gates of the selection.
  *
  * ALREADY JUDGED. A push base can sit thousands of commits back (2026-12-07: 3,298 unpushed commits on the development branch, 288 of 290 candidates touched, past 300 s), so the touched half alone re-judges the same gates on every run of an unchanged tree. The record of a judged gate is its trace receipt (trace-receipt.ts: the lock entry, the leaf closure and the judge key it traced clean at). `--quick` drops from its touched half every gate whose receipt still matches, so the wall budget goes to work nobody has judged; the import-drift half is never dropped, since a receipt does not cover the declared modules. `--quick --full`, `--mode sparse` or `both` (a receipt vouches for no sparse verdict), a rotation and a named `--gate` drop nothing. A trace that judged a gate clean (exit 0, no finding, not capped, its fingerprint unchanged across its own trace, cleanTrace) writes its receipt when the judge key read after the last trace still equals the one read before the first; a named run writes none, since `trace-receipt.ts --gate` is the seed that names gates and writes its own. A FAIL writes nothing and is judged again on every run.
  *
@@ -40,7 +40,6 @@ import { pathToFileURL } from 'node:url';
 import { isEntryPoint } from '../lib/entry-point.js';
 import { policyPath } from '../lib/policy-paths.js';
 import { shared as runRoot } from '../lib/runtmp.js';
-import { LEASE_HELD_ENV, spawnWatched } from './exec.js';
 import { GateCores, gateCoresSelftest } from './gate-cores.js';
 import { catBlobs, gainedImports, makeNewImports } from './import-drift.js';
 import {
@@ -55,6 +54,7 @@ import { openLease, type RunnerLease } from './lease-client.js';
 import {
   attribute,
   DEFAULT_MAX_LOG_MB,
+  foldListings,
   installEntrySignals,
   LOCK_REL,
   liveGroupCount,
@@ -73,6 +73,7 @@ import {
   waitPidGone,
   writeStraceStub,
 } from './path-trace.js';
+import { gainedShape, LONG_TRACE_S, makeDrift, treeGain } from './quick-drift.js';
 import { leafClosure, resolvePushBase } from './quick-select.js';
 import {
   BUILD_PRODUCERS,
@@ -97,6 +98,7 @@ import {
   straceVersion,
   validity,
 } from './trace-receipt.js';
+import { LEASE_HELD_ENV, spawnWatched } from './watched-spawn.js';
 
 /** Read-only toolchain caches the sparse directory links rather than copies (quick-clone.ts LINKED_CACHES). */
 const LINKED_CACHES = ['.ci/cache/toolchain', '.ci/cache/bin', '.venv'];
@@ -306,9 +308,11 @@ export function quickSelection(
   // A dropped gate stays open to the drift half: its receipt does not cover its declared modules.
   const have = new Set(selected.map((x) => x.id));
   const rows = candidates.flatMap((e) => {
+    if (have.has(e.id)) return [];
+    if (!full) return [{ e, tree: split?.readAt.get(e.id) ?? base }];
+    // Only a traced gate has a trace of its own to read since.
     const row = ledger[e.id];
-    if (have.has(e.id) || e.pathsOrigin !== 'traced' || row?.verdict !== 'paths') return [];
-    return [{ e, tree: full ? row.tree : (split?.readAt.get(e.id) ?? base) }];
+    return e.pathsOrigin === 'traced' && row?.verdict === 'paths' ? [{ e, tree: row.tree }] : [];
   });
   const gained = new Map(gainedOf(rows));
   // Null is a commit this clone does not hold: unknown, never "no import gained". The base is one it does hold.
@@ -324,7 +328,7 @@ export function quickSelection(
     if (g !== null && g !== undefined && g.length > 0)
       selected.push({
         id: e.id,
-        why: `its declared modules gained ${g.length} import(s) outside its paths since ${full ? 'its trace' : tree === base ? 'the base' : 'its receipt'} (${g.slice(0, 2).join(', ')})`,
+        why: `the tree gained ${g.length} import(s), folder(s) or file(s) in its reach and outside its paths since ${full ? 'its trace' : tree === base ? 'the base' : 'its receipt'} (${g.slice(0, 2).join(', ')})`,
       });
   }
   // A dropped gate the drift half took back is judged in this run, so it is not counted as already judged.
@@ -1108,10 +1112,13 @@ export function missingProducers(
   return out;
 }
 
-/** Whether a producer's output exists under `root`: any BUILD_PRODUCERS directory it writes. A producer with no row writes nothing this judgement reads, so it counts as present. */
+/** Whether a producer's output exists under `root`: every `dist` BUILD_PRODUCERS names for it, with something in it besides hidden entries. `astro sync` of a type check leaves packages/www/.astro and a packages/www/dist that holds an empty .prerender alone; check:test-workers was traced on that and called red for the missing route manifest (2026-12-25). A producer with no row writes nothing this judgement reads, so it counts as present. */
 export function producerOutputPresent(root: string, node: string): boolean {
-  const rows = BUILD_PRODUCERS.filter((x) => x.node === node);
-  return rows.length === 0 || rows.some((x) => fs.existsSync(path.join(root, x.prefix)));
+  const rows = BUILD_PRODUCERS.filter((x) => x.node === node && x.prefix.endsWith('/dist/'));
+  return rows.every((x) => {
+    const dir = path.join(root, x.prefix);
+    return fs.existsSync(dir) && fs.readdirSync(dir).some((name) => !name.startsWith('.'));
+  });
 }
 
 /** The broker main opened, closed by the entry point so a live broker never holds the event loop (or its tokens) past the run. */
@@ -1250,7 +1257,7 @@ async function main(argv: string[]): Promise<number> {
       changed,
       leafFilesOf,
       TRACE_LEDGER,
-      makeNewImports(args.root),
+      makeDrift(args.root, (id) => TRACE_LEDGER[id]?.seconds),
       mergeBase,
       args.full,
       receiptsFile === undefined || judge === undefined || !receiptUse(args).drop
@@ -1854,6 +1861,62 @@ async function selftest(): Promise<number> {
       'g:lock entry changed|h:leaf closure file tool.ts changed|k:new lock entry',
     'quick selects a changed entry, a changed leaf closure and a new entry'
   );
+  {
+    // The class of 2026-12-29: a walk is one glob, and a listing of a few folders stays a list.
+    const inDirs = (top: string, n: number): string[] =>
+      Array.from({ length: n }, (_, i) => `${top}/d${i}/f.txt`);
+    const files = [...inDirs('w', 11), ...inDirs('few', 6), ...inDirs('some', 11), 'root.txt'];
+    const wv = { files, gitlinks: ['sub/m'] };
+    const all = (top: string, n: number): string[] => [
+      top,
+      ...Array.from({ length: n }, (_, i) => `${top}/d${i}`),
+    ];
+    const names = (listed: string[], git: string[] = []): string =>
+      foldListings(new Set(listed), git, wv).join();
+    check(
+      names(all('w', 11)) === 'w/**' && names(all('w', 8)) === 'w/**',
+      `a gate that lists 12 of 12, or 9 of 12, folders of a tree reads names w/** (got ${names(all('w', 11))} | ${names(all('w', 8))})`
+    );
+    check(
+      names(all('w', 7)) === '' && names(all('few', 6)) === '' && names(['some', 'w']) === '',
+      'CONTROL: 8 of 12 folders, a tree of 7 folders, and two folders beside each other stay lists'
+    );
+    check(
+      names(['', ...all('w', 11), ...all('few', 6), ...all('some', 9)]) === '**',
+      'a gate that lists the root and most of the tree reads the whole name set'
+    );
+    check(
+      names(['', ...all('w', 11)], ['*.sh', 'w/*.sh']) === '*.sh,w/**',
+      `the globs of its git scans stay, less those the walk holds (got ${names(['', ...all('w', 11)], ['*.sh', 'w/*.sh'])})`
+    );
+    check(
+      foldListings(new Set(all('w', 11)), [], {
+        ...wv,
+        records: [{ glob: 'w/d1/**', prefix: 'w/d1/', probes: ['w/d1/f.txt'], except: [] }],
+      }).length === 0,
+      'a tree that holds a record keeps its list'
+    );
+    // What the fold writes is what the judge accepts, on the miss itself: one folder more under the walk.
+    const walked = {
+      reads: new Set<string>(),
+      gitlinkReads: new Set<string>(),
+      gitHistory: [],
+      gitIndex: [],
+      ignored: new Map<string, number>(),
+      buildOutput: [],
+      cacheState: [],
+    };
+    const grown = { ...walked, listed: new Set([...all('w', 11), 'w/new']) };
+    const judge = (scope: Partial<LockEntry>): string =>
+      traceFindings({ ...entry, id: 'walk', paths: ['root.txt'], ...scope }, grown, 0, new Set())
+        .map((f) => f.what.split(' (')[0])
+        .join();
+    check(
+      judge({ names: foldListings(new Set(all('w', 11)), [], wv) }) === '' &&
+        judge({ lists: all('w', 11) }) === 'lists w/new/',
+      `a new folder under a folded walk is no finding; CONTROL: under the same walk as lists it is (got ${judge({ names: ['w/**'] }) || 'none'} | ${judge({ lists: all('w', 11) })})`
+    );
+  }
   const gi = (before: string[], now: string[], covered: string[] = []): string[] =>
     gainedImports(
       ['a.ts'],
@@ -2049,6 +2112,111 @@ async function selftest(): Promise<number> {
       );
     }
     {
+      // THE MISSES OF 2026-12-29 (run 52601453815), each on a gate that holds a valid receipt: a new folder under a tree the gate lists, a new file of the kind it reads there, and a Python module that gained an import.
+      const ddir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-drift-'));
+      try {
+        const g = (...a: string[]): string =>
+          git(ddir, ['-c', 'user.name=t', '-c', 'user.email=t@t', ...a]) ?? '';
+        const put = (rel: string, text: string): void => {
+          fs.mkdirSync(path.dirname(path.join(ddir, rel)), { recursive: true });
+          fs.writeFileSync(path.join(ddir, rel), text);
+        };
+        const commit = (): string => {
+          g('add', '-A');
+          g('commit', '-qm', 'c');
+          return g('rev-parse', 'HEAD');
+        };
+        const pkg = '.ci/rediacc_ci';
+        put('m.ts', 'export {};\n');
+        put('src/a/one.ts', 'export {};\n');
+        put(`${pkg}/key.py`, 'import os\n');
+        put(`${pkg}/gpg_home.py`, '');
+        put(`${pkg}/late.py`, '');
+        g('init', '-q');
+        const at = commit();
+        const walker: LockEntry = {
+          ...entry,
+          id: 'walker',
+          paths: ['src/a/one.ts'],
+          lists: ['src', 'src/a'],
+          leaves: [],
+        };
+        const py: LockEntry = { ...entry, id: 'py', paths: [`${pkg}/key.py`], leaves: [] };
+        const told: string[] = [];
+        const pickDrift = (long = false): string => {
+          const q = quickSelection(
+            [walker, py],
+            new Map([walker, py].map((e) => [e.id, e])),
+            new Set(),
+            () => new Set(),
+            {},
+            makeDrift(
+              ddir,
+              (id) => (long && id === 'walker' ? LONG_TRACE_S + 1 : 1),
+              (l) => told.push(l)
+            ),
+            'no-such-base',
+            false,
+            (t) => ({
+              kept: [],
+              judged: t.map((x) => x.id),
+              readAt: new Map([
+                ['walker', at],
+                ['py', at],
+              ]),
+            })
+          );
+          return (
+            q.selected.map((x) => `${x.id} ${/ \(([^()]*)\)$/.exec(x.why)?.[1]}`).join('; ') ||
+            'none'
+          );
+        };
+        const still = pickDrift();
+        put('src/a/one.ts', 'export const x = 1;\n');
+        put('docs/new/a.md', 'x\n');
+        put(`${pkg}/key.py`, 'import os\nimport re\n');
+        commit();
+        const apart = pickDrift();
+        check(
+          still === 'none' && apart === 'none',
+          `CONTROL drift: an edit, a new folder no gate lists and an import of the standard library select nothing (${still} | ${apart})`
+        );
+        put('src/new/deep/x.md', 'x\n');
+        put('src/a/two.ts', 'export {};\n');
+        put(`${pkg}/key.py`, 'from rediacc_ci import (\n    gpg_home,  # the key\n)\n');
+        commit();
+        const seen = pickDrift();
+        check(
+          seen === `walker src/a/two.ts, src/new/; py ${pkg}/gpg_home.py`,
+          `drift: a new folder, a new file and a new Python import each select a gate whose receipt still holds (${seen})`
+        );
+        const long = pickDrift(true);
+        check(
+          long === `py ${pkg}/gpg_home.py` &&
+            told.length === 1 &&
+            told[0].includes('NOT JUDGED walker'),
+          `drift: a new folder does not start a trace of over ${LONG_TRACE_S} s, and the gate is named (${long}; ${told.join(' / ')})`
+        );
+        put(`${pkg}/key.py`, 'from .late import x\n');
+        const dirtyPy = pickDrift();
+        check(
+          dirtyPy.endsWith(`py ${pkg}/late.py`) && readCommit(ddir) === undefined,
+          `drift: an uncommitted Python import counts, and a receipt written now names no commit (${dirtyPy})`
+        );
+        const names = { ...walker, lists: undefined, names: ['src/**'] };
+        check(
+          gainedShape(names, treeGain(['src/new/x.md'], ['src/a/one.ts'])).length === 0 &&
+            gainedShape(names, treeGain(['src/a/two.ts'], ['src/a/one.ts'])).join() ===
+              'src/a/two.ts' &&
+            gainedShape(
+              names,
+              treeGain(['src/a/z.ts'], ['src/a/one.ts', 'src/a/b.ts', 'src/a/c.ts'])
+            ).length === 0,
+          'drift: names src/** holds a new folder; a new file counts where the gate read most files of its kind, and not where it read one of three'
+        );
+      } finally {
+        fs.rmSync(ddir, { recursive: true, force: true });
+      }
       // The same through git and import-drift.ts, on a repository with a base, a receipt commit and a later one.
       const rdir = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-at-'));
       try {
@@ -2330,10 +2498,22 @@ async function selftest(): Promise<number> {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'trace-honest-prod-'));
     try {
       const before = producerOutputPresent(tmp, 'build:www');
-      fs.mkdirSync(path.join(tmp, 'packages/www/dist'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'packages/www/.astro'), { recursive: true });
+      fs.mkdirSync(path.join(tmp, 'packages/www/dist/.prerender'), { recursive: true });
+      const synced = producerOutputPresent(tmp, 'build:www');
+      fs.writeFileSync(path.join(tmp, 'packages/www/dist/index.html'), '');
       check(
         !before && producerOutputPresent(tmp, 'build:www') && producerOutputPresent(tmp, 'zz'),
-        'producer output is absent before packages/www/dist exists and present after; a producer with no output row counts as present'
+        'producer output is absent before packages/www/dist holds a page and present after; a producer with no output row counts as present'
+      );
+      check(
+        !synced,
+        'packages/www/.astro and an empty dist/.prerender, as a type check leaves them, are no website build'
+      );
+      fs.mkdirSync(path.join(tmp, 'packages/shared/dist/ai'), { recursive: true });
+      check(
+        !producerOutputPresent(tmp, 'build:packages'),
+        'one of the two outputs of build:packages is not both'
       );
     } finally {
       fs.rmSync(tmp, { recursive: true, force: true });
@@ -2456,7 +2636,7 @@ async function selftest(): Promise<number> {
       const r = spawnSync(tsx, [self, '--root', dir, ...a], { encoding: 'utf8' });
       return { status: r.status, err: r.stderr };
     };
-    // A run inside a held lease (exec.ts LEASE_HELD_ENV) takes no machine-wide core token, so a timing control measures the wall budget and not the queue for a token: at load 47 (16 tokens held by 12 runs) g:slow waited past the 3 s budget and was "not started", never "cut".
+    // A run inside a held lease (watched-spawn.ts LEASE_HELD_ENV) takes no machine-wide core token, so a timing control measures the wall budget and not the queue for a token: at load 47 (16 tokens held by 12 runs) g:slow waited past the 3 s budget and was "not started", never "cut".
     const runHeld = (...a: string[]): { status: number | null; err: string } => {
       const r = spawnSync(tsx, [self, '--root', dir, ...a], {
         encoding: 'utf8',

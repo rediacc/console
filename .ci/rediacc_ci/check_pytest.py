@@ -70,7 +70,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from rediacc_ci import core_lease, gitx, log, paths, proc, pytest_impact, pytest_red_names
 from rediacc_ci.controls import Controls
 from rediacc_ci.core import xml_trusted
-from rediacc_ci.quality import pytest_slow_quiet, pytest_slow_ratchet
+from rediacc_ci.quality import pytest_github_env, pytest_slow_quiet, pytest_slow_ratchet
 
 # See the module docstring for why this is a constant and floor 2 is not.
 MIN_TESTS = 150
@@ -607,8 +607,9 @@ def run_pytest(
     cwd: pathlib.Path,
     args: list[str] | None = None,
     timeout_s: int = RUN_TIMEOUT_S,
+    env: dict[str, str] | None = None,
 ):
-    """(returncode, combined output). Args default to none, so `testpaths` applies.
+    """(returncode, combined output). Args default to none, so `testpaths` applies. `env` replaces the environment when given.
 
     STDERR IS FOLDED INTO STDOUT deliberately. pytest writes its summary to stdout and its internal errors to stderr, and this function's caller needs to parse one text for both; splitting them here would mean a collection error that never reached the summary was parsed out of the wrong stream and read as "no collection line", which is a true statement about the wrong reason.
     """
@@ -620,6 +621,7 @@ def run_pytest(
     result = proc.run(
         [pytest_bin, *(args or [])],
         cwd=cwd,
+        env=env,
         timeout=timeout_s,
     )
     if result.timed_out:
@@ -1944,6 +1946,105 @@ def help_precedes_resolution() -> bool:
     return False
 
 
+def runner_env_run(
+    pytest_bin: str, root: pathlib.Path, junit: pathlib.Path, basis: Basis | None = None
+) -> int:
+    """After a green suite: the tests the change can have broken for a runner only, once more with a runner's environment (quality/pytest_github_env.py). 0 when they pass, 1 when one fails. Measured from an explicit `--base`, else the last green commit, else the push base; never from the last red run, which ended before this pass."""
+    if ci_reason() is not None:
+        return EXIT_OK
+    named = basis.base if basis is not None and not basis.claims else None
+    changed = pytest_impact.change_set(root, named or last_green_base(root))
+    if changed is None:
+        print("pytest-runner-env: NOT JUDGED, no push base resolves, so the change is unknown")
+        return EXIT_OK
+    if not any(rel.endswith(".py") for rel in changed):
+        print("pytest-runner-env: none of %d changed file(s) is Python" % len(changed))
+        return EXIT_OK
+    # Built here (about 15 s) rather than read through pytest_impact's cache, whose writes have one caller: with a second one check:ci-gate-tree-writes can no longer place them.
+    tests = pytest_impact.build_map(
+        root,
+        [rel for rel in pytest_impact.present_files(root) or [] if rel.endswith(".py")],
+        pytest_impact.pythonpath_roots(root),
+        pytest_impact.testpath_roots(root),
+    )["tests"]
+    times = pytest_impact.junit_file_times(junit.read_text(encoding="utf-8"), tests)
+    workers = jobs()
+    picked = pytest_github_env.pick(
+        changed,
+        {test: entry["closure"] for test, entry in tests.items()},
+        lambda rel: (
+            (root / rel).is_file()
+            and pytest_github_env.reads_runner_env((root / rel).read_text(encoding="utf-8"))
+        ),
+        {test: total for test, (_n, total, _slowest) in times.items()},
+        workers,
+    )
+    if picked.left or picked.left_importers:
+        print(
+            "pytest-runner-env: %d file(s) NOT JUDGED, over %d s per worker: %s"
+            % (
+                len(picked.left) + picked.left_importers,
+                pytest_github_env.BUDGET_S,
+                ", ".join(
+                    [*picked.left]
+                    + (
+                        ["%d that import a changed module" % picked.left_importers]
+                        if picked.left_importers
+                        else []
+                    )
+                ),
+            )
+        )
+    if not picked.files:
+        print("pytest-runner-env: no test of %d changed file(s) to run again" % len(changed))
+        return EXIT_OK
+    # Literal joins, so check:ci-gate-tree-writes resolves them to the `.ci/cache` scratch root.
+    (root / ".ci" / "cache" / "quality-pytest").mkdir(parents=True, exist_ok=True)
+    again = root / ".ci" / "cache" / "quality-pytest" / "junit-runner-env.xml"
+    (root / ".ci" / "cache" / "quality-pytest" / "junit-runner-env.xml").unlink(missing_ok=True)
+    started = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="pytest-runner-env-") as scratch:
+        returncode, out = run_pytest(
+            pytest_bin,
+            root,
+            [
+                "-n",
+                str(workers),
+                "--dist",
+                "loadgroup",
+                "--junitxml",
+                str(again),
+                *picked.files,
+            ],
+            env=pytest_github_env.runner_env(os.environ, pathlib.Path(scratch)),
+        )
+    collected, passed = parse_counts(out)
+    problem = verdict(
+        corpus=corpus_test_count_files([root / rel for rel in picked.files]),
+        collected=collected,
+        passed=passed,
+        returncode=returncode,
+        contract_skips=parse_contract_skips(out),
+        min_tests=1,
+    )
+    if problem:
+        print(out, file=sys.stderr)
+        print(
+            "\n%s✗%s %s\n"
+            "  The same tests passed a moment ago without a runner's environment. Reproduce:\n"
+            "  CI=true GITHUB_ACTIONS=true PYTHONPATH=.ci .ci/cache/toolchain/uv-tools/bin/pytest -q %s"
+            % (RED, NC, problem, " ".join(picked.files[:5])),
+            file=sys.stderr,
+        )
+        emit_junit_findings(again)
+        return EXIT_FAIL
+    print(
+        "pytest-runner-env: %d test(s) of %d file(s) also pass with GITHUB_ACTIONS=true CI=true (%.0f s)"
+        % (collected or 0, len(picked.files), time.monotonic() - started)
+    )
+    return EXIT_OK
+
+
 def main(argv: list[str]) -> int:
     # ANSWERED BEFORE ANY RESOLUTION. `--help` used to fall straight through to `resolve_pytest`, so on a host where the bootstrap hangs, asking this gate how to use it hung too, with no output on either stream. A usage message that depends on a subprocess is not a usage message.
     if wants_help(argv):
@@ -2211,6 +2312,8 @@ def main(argv: list[str]) -> int:
             digest=selection.digest if selection is not None else None,
         )
         return EXIT_FAIL
+    if runner_env_run(pytest_bin, root, junit_path, basis) != 0:
+        return EXIT_FAIL
     write_scope(
         root,
         {
@@ -2307,6 +2410,8 @@ def run_impact(pytest_bin: str, root: pathlib.Path, selection, basis: Basis | No
             whole=False,
             digest=selection.digest,
         )
+        return EXIT_FAIL
+    if runner_env_run(pytest_bin, root, junit_path, basis) != 0:
         return EXIT_FAIL
     write_scope(
         root,

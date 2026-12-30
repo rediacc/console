@@ -8,8 +8,8 @@
  * NO LEASE IS NOT A REFUSAL. When the broker is absent or degrades, `lease-client.ts` already says so and answers Infinity; the grant is then this machine's cores split over `jobs`, which still tells every gate its width, and that alone removed the 6 x 24 oversubscription.
  */
 import os from 'node:os';
-import { CORES_ENV, LEASE_HELD_ENV } from './exec';
 import type { RunnerLease } from './lease-client';
+import { CORES_ENV, LEASE_HELD_ENV } from './watched-spawn';
 
 /** How often a waiting take re-reads the lease, ms. */
 export const GATE_CORES_POLL_MS = 1000;
