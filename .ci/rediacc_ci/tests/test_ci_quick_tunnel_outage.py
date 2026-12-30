@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import typing
 
@@ -19,12 +20,15 @@ NEVER = (
 
 def test_only_a_name_that_never_existed_is_an_outage() -> None:
     gone = [3] * outage.MIN_ANSWERS
-    assert outage.is_outage(NEVER, gone)
+    assert outage.is_outage(NEVER, gone, registered=True)
+    assert not outage.is_outage(NEVER, gone, registered=False)
     # CONTROLS: a record once, too few answers, none, and a failure of another kind.
-    assert not outage.is_outage(NEVER, [*gone, 0])
-    assert not outage.is_outage(NEVER, gone[1:])
-    assert not outage.is_outage(NEVER, [])
-    assert not outage.is_outage("FAIL: A7 the tunnel still runs after the stop\n", gone)
+    assert not outage.is_outage(NEVER, [*gone, 0], registered=True)
+    assert not outage.is_outage(NEVER, gone[1:], registered=True)
+    assert not outage.is_outage(NEVER, [], registered=True)
+    assert not outage.is_outage(
+        "FAIL: A7 the tunnel still runs after the stop\n", gone, registered=True
+    )
 
 
 def test_the_newest_published_name_is_read(tmp_path: pathlib.Path) -> None:
@@ -34,6 +38,10 @@ def test_the_newest_published_name_is_read(tmp_path: pathlib.Path) -> None:
         "INF |  https://one-two.trycloudflare.com  |\n", encoding="utf-8"
     )
     assert outage.published_host(tmp_path) == "one-two.trycloudflare.com"
+    later = tmp_path / "a-later.log"
+    later.write_text("https://three-four.trycloudflare.com\n", encoding="utf-8")
+    os.utime(later, (4e9, 4e9))
+    assert outage.published_host(tmp_path) == "three-four.trycloudflare.com"
 
 
 @pytest.mark.parametrize(("status", "want"), [(3, 0), (0, 1)])
@@ -46,11 +54,13 @@ def test_a_failed_test_passes_only_in_an_outage(
 ) -> None:
     folder = tmp_path / "breakpoint"
     folder.mkdir()
-    (folder / "cf.log").write_text("https://a-b.trycloudflare.com\n", encoding="utf-8")
+    (folder / "cf.log").write_text(
+        "https://a-b.trycloudflare.com\n%s\n" % outage.REGISTERED, encoding="utf-8"
+    )
     monkeypatch.setenv("RUNNER_TEMP", str(tmp_path))
     monkeypatch.setattr(outage, "INTERVAL_S", 0.01)
     monkeypatch.setattr(outage, "lookup", lambda _host: status)
-    script = "import time; time.sleep(0.8); print(%r, end=''); raise SystemExit(1)" % NEVER
+    script = "import time; time.sleep(3); print(%r, end=''); raise SystemExit(1)" % NEVER
     assert outage.main(["--", sys.executable, "-c", script]) == want
     assert ("::warning" in capfd.readouterr().out) is (want == 0)
 

@@ -160,6 +160,21 @@ export const PIPELINE_BUDGET_MIN = 35;
 export const MAX_STALENESS_DAYS = 14;
 /** 20 until the merge of branch 1121-1, then 15 again (operator ruling ASKED:2026-12-30T08:05Z). */
 export const CHECK7_TIMEOUT_MAX_MIN = 20;
+/** The ceiling that returns, and the day from which a higher one is a finding: a forgotten return does not stay. */
+export const CHECK7_USUAL_MAX_MIN = 15;
+export const CHECK7_RAISED_UNTIL = '2027-01-31';
+
+export function raisedCeilingFindings(
+  now: Date,
+  ceiling: number = CHECK7_TIMEOUT_MAX_MIN
+): string[] {
+  if (ceiling <= CHECK7_USUAL_MAX_MIN || now < new Date(`${CHECK7_RAISED_UNTIL}T00:00:00Z`))
+    return [];
+  return [
+    `check 7: the ceiling of ${ceiling}m was raised until ${CHECK7_RAISED_UNTIL} and still stands; set ` +
+      `CHECK7_TIMEOUT_MAX_MIN, WATCHDOG_JOB_BUDGET_MIN and the jobs' timeouts back to ${CHECK7_USUAL_MAX_MIN} (30b9f2c893).`,
+  ];
+}
 
 /** T4.4 (2026-09-30): check 7 is on. The selftest pins it on, so turning it off is a visible edit, not a drift. */
 export const CHECK7_ENABLED: boolean = true;
@@ -319,7 +334,7 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
     p90Minutes: 14,
     timeoutMinutes: 20,
     ruling:
-      'Operator ruling #4b9be429 (ASKED 2026-10-22T08:59Z, "Raise limits to measured"): the PLAN-e2e-browse-at-ci B8 refresh (budget_report --refresh --branch 1020-1 after green run 39742633342) measured E2E Ceph at 13.0, over the 12-minute default; p90 14 / timeout 15 (its timeout-minutes in ct-tests.yml)',
+      'Operator ruling #4b9be429 (ASKED 2026-10-22T08:59Z, "Raise limits to measured"): the PLAN-e2e-browse-at-ci B8 refresh (budget_report --refresh --branch 1020-1 after green run 39742633342) measured E2E Ceph at 13.0, over the 12-minute default; p90 14 / timeout 15, 20 until the merge of branch 1121-1 (its timeout-minutes in ct-tests.yml)',
   },
   {
     job: 'build-renet',
@@ -333,7 +348,7 @@ export const JOB_BUDGET_CAPS: readonly JobCap[] = [
     p90Minutes: 13,
     timeoutMinutes: 20,
     ruling:
-      'Operator ruling #23e93715 (ASKED 2026-10-19T06:57Z, "Raise caps for now"): cold renet builds on branch 1008-1 (run 39177571049 embed assets 820 s cold, run 39188334570 23-29 s warm; cache key is the embed-assets lockfile hash only) put the refreshed p90 of Renet embed assets at 12.4 (12.3 in the E2E Dependency Probe); p90 13 / timeout 15 (its timeout-minutes in ct-tests.yml and ci-ops-test.yml)',
+      'Operator ruling #23e93715 (ASKED 2026-10-19T06:57Z, "Raise caps for now"): cold renet builds on branch 1008-1 (run 39177571049 embed assets 820 s cold, run 39188334570 23-29 s warm; cache key is the embed-assets lockfile hash only) put the refreshed p90 of Renet embed assets at 12.4 (12.3 in the E2E Dependency Probe); p90 13 / timeout 15, 20 until the merge of branch 1121-1 (its timeout-minutes in ct-tests.yml and ci-ops-test.yml)',
   },
 ];
 
@@ -3161,7 +3176,8 @@ async function main(): Promise<number> {
   );
 
   const timeoutList = [...timeoutSites.values()];
-  if (CHECK7_ENABLED) add('timeout', timeoutFindings(timeoutList));
+  if (CHECK7_ENABLED)
+    add('timeout', [...timeoutFindings(timeoutList), ...raisedCeilingFindings(new Date())]);
 
   const embedSites = [...walkedTexts].flatMap(([file, text]) => embedCacheSites(file, text));
   add('embed-staging', embedStagingFindings(embedSites));
@@ -4080,6 +4096,13 @@ async function selftest(): Promise<number> {
       ok: pipelineEstimateMinutes([], 20) === 0,
     },
     // --- check 7: every runner job's timeout-minutes, read from the workflow text ---
+    {
+      name: 'FIRES: a raised ceiling past its day; not before it, and never for the usual one',
+      ok:
+        raisedCeilingFindings(new Date('2027-01-31T00:00:00Z'), 20).length === 1 &&
+        raisedCeilingFindings(new Date('2027-01-30T23:59:59Z'), 20).length === 0 &&
+        raisedCeilingFindings(new Date('2028-01-01T00:00:00Z'), CHECK7_USUAL_MAX_MIN).length === 0,
+    },
     {
       name: 'FIRES (the function itself): a job over the ceiling',
       ok: timeoutFindings([t7('job-a', '90')]).some((f) =>

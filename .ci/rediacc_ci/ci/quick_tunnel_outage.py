@@ -1,6 +1,6 @@
 """Runs the breakpoint lifecycle test and tells a failure of ours from an outage of Cloudflare's quick tunnels.
 
-WHY (2026-12-30). Cloudflare's quick tunnels registered and published a URL, and Cloudflare's own name servers had no record for it (cloudflare/cloudflared issue 1835, open since 2026-12-15). The test was red in every run for that, and nothing in this repository could make it green. While the test waits, this asks a public resolver over HTTPS for the published name. A failure passes, with a warning, only when the test itself says that the tunnel never answered AND every answer in that time was "no such name". One answer with a record, too few answers or any other failure keeps the red.
+WHY (2026-12-30). Cloudflare's quick tunnels registered and published a URL, and Cloudflare's own name servers had no record for it (cloudflare/cloudflared issue 1835, open since 2026-12-15). The test was red in every run for that, and nothing in this repository could make it green. While the test waits, this asks a public resolver over HTTPS for the published name. A failure passes, with a warning, only when Cloudflare took the connection, the test itself says that the tunnel never answered AND every answer in that time was "no such name". One answer with a record, too few answers or any other failure keeps the red.
 
     python3 -m rediacc_ci.ci.quick_tunnel_outage -- <test command...>
 """
@@ -18,6 +18,8 @@ import threading
 
 URL_RE = re.compile(r"https://([a-z0-9-]+\.trycloudflare\.com)")
 NEVER_ANSWERED = "(transport never came up)"
+# cloudflared's own word that Cloudflare took the connection.
+REGISTERED = "Registered tunnel connection"
 RESOLVER = "cloudflare-dns.com"
 NXDOMAIN = 3
 # Below this many answers the time was too short to call it an outage.
@@ -49,10 +51,19 @@ def published_host(folder: pathlib.Path) -> str | None:
     return None
 
 
-def is_outage(output: str, answers: list[int]) -> bool:
-    """Whether the failed test met an outage: the tunnel never answered, and the name never existed."""
+def is_registered(folder: pathlib.Path) -> bool:
+    """Whether cloudflared says in its log that Cloudflare took the connection."""
+    return any(
+        REGISTERED in path.read_text(encoding="utf-8", errors="replace")
+        for path in folder.rglob("*.log")
+    )
+
+
+def is_outage(output: str, answers: list[int], registered: bool) -> bool:
+    """Whether the failed test met an outage: Cloudflare took the connection, the tunnel never answered, and the name never existed."""
     return (
-        NEVER_ANSWERED in output
+        registered
+        and NEVER_ANSWERED in output
         and len(answers) >= MIN_ANSWERS
         and all(status == NXDOMAIN for status in answers)
     )
@@ -65,12 +76,15 @@ def main(argv: list[str]) -> int:
         return 2
     folder = pathlib.Path(os.environ.get("RUNNER_TEMP") or "/tmp") / "breakpoint"
     answers: list[int] = []
+    registered = threading.Event()
     done = threading.Event()
 
     def sample() -> None:
         while not done.wait(INTERVAL_S):
             try:
                 host = published_host(folder)
+                if is_registered(folder):
+                    registered.set()
             except OSError:
                 continue
             status = lookup(host) if host else None
@@ -88,7 +102,7 @@ def main(argv: list[str]) -> int:
             lines.append(line)
     done.set()
     watcher.join(timeout=INTERVAL_S * 2)
-    if test.returncode == 0 or not is_outage("".join(lines), answers):
+    if test.returncode == 0 or not is_outage("".join(lines), answers, registered.is_set()):
         return test.returncode
     print(
         "::warning title=Cloudflare quick tunnels are down::The tunnel registered, and in %d answers Cloudflare had no name for it (cloudflare/cloudflared issue 1835). The rest of the lifecycle test did not run."

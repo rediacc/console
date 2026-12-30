@@ -112,7 +112,7 @@
  * "Running" (`--lv-running-label`, the aiTimeline catalog's `commandRunning`) in place of the stored outcome.
  */
 [data-lv-running] [data-testid='ai-command-state'] {
-  /* As wide as the wider of the two words: the running label, and the outcome it covers, in a row without height. */
+  /* As wide as the wider of the two words: the running label, and the outcome it covers, which stands in a second row without height. */
   display: inline-grid;
   grid-template-rows: auto;
   grid-auto-rows: 0;

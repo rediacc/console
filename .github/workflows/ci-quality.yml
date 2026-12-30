@@ -1911,7 +1911,7 @@ jobs:
   quality-packages:
     name: Packages (${{ matrix.part }})
     runs-on: ubuntu-latest
-    # 20 -> 13 (T4.1, PLAN-ci-time-budget, 2026-09-30). The 20 was bought for
+    # 20 again until the merge of branch 1121-1 (30b9f2c893). Before: 20 -> 13 (T4.1, PLAN-ci-time-budget, 2026-09-30). The 20 was bought for
     # the Stop-hook worklist suite, since ported to pytest. Measured max 6.1
     # min since 2026-09-28 and 12.6 before the port; 13 clears both.
     timeout-minutes: 20

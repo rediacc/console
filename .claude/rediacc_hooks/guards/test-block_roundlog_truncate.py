@@ -211,6 +211,11 @@ CASES = [
         "python3 - <<'E'\ndef sub(p, *prs):\n    s = open(p).read()\n    for a, b in prs:\n        s = s.replace(a, b)\n    open(p, 'w').write(s)\nT = '''x\n  /** `a` text */\n'''\nsub('a.ts', (T, ''))\nsub(T, ('a', 'b'))\nE",
         True,
     ),
+    (
+        "a named text with a JSDoc line, also opened through a sum",
+        "python3 - <<'E'\ndef sub(p, *prs):\n    s = open(p).read()\n    for a, b in prs:\n        s = s.replace(a, b)\n    open(p, 'w').write(s)\nT = '''x\n  /** `a` text */\n'''\nsub('a.ts', (T, ''))\nopen(T + '', 'w')\nE",
+        True,
+    ),
     # #740cad3d: a run of `git show` beside a comparison against `'**'` is not a log in play (refused rc 2 on 2026-12-12 before the fix); the controls keep the glob call and the shell-out that is handed the glob itself refused.
     (
         "a double star compared beside a git show run",

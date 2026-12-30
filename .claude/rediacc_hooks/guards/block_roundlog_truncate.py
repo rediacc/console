@@ -491,9 +491,11 @@ def _text_operand_offsets(text, family):
             operands.extend(node.args)
         elif isinstance(node, (ast.List, ast.Tuple)):
             operands.extend(node.elts)
-        elif isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
-            operands.extend((node.left, node.right))
+    # A name counts as text only where it is replaced or paired: a side of `+` may build a path (`open(P + '')`).
     operands.extend(_bound_operands(tree, operands))
+    for node in ast.walk(tree):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Add):
+            operands.extend((node.left, node.right))
     found = frozenset(
         _node_offset(text, starts, o)
         for o in operands
