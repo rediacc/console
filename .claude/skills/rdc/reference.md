@@ -304,14 +304,15 @@ Set infrastructure configuration for a machine (machine-specific: IPs, domain, p
 
 **Options:**
 
-- `--public-ipv4 <ip>`: Public IPv4 address (per-machine)
-- `--public-ipv6 <ip>`: Public IPv6 address (per-machine)
+- `--public-ipv4 <ip>`: Public IPv4 address (per-machine). Pass `none` to take it away.
+- `--public-ipv6 <ip>`: Public IPv6 address (per-machine). Pass `none` to take it away.
 - `--private-address <ip>`: Address of the machine on a private network or VPN, where apps with private addresses are served (per-machine). Pass `none` to take it away.
 - `--base-domain <domain>`: Base domain for applications (per-machine)
 - `--cert-email <email>`: Email for TLS certificate notifications (shared across machines)
 - `--cf-dns-token <token>`: Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin.
 - `--tcp-ports <ports>`: TCP ports to forward (comma-separated, e.g., 25,143,465)
 - `--udp-ports <ports>`: UDP ports to forward (comma-separated, e.g., 53)
+- `-y, --yes`: Skip confirmation prompt
 
 > MCP excluded: Sets the infra block that `machine infra push` then acts on, which changes the proxy of the machine and its public DNS records. Both are operator decisions.
 

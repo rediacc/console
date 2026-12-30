@@ -7,7 +7,7 @@ order: 2
 language: zh
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "a1f4341e8d500b01"
+sourceHash: "32e66d68ff2f930c"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1288,6 +1288,7 @@ rdc machine infra set <machine> [options]
 | `--cf-dns-token <token>` | {{t:cli.commands.machine.infra.set.optionCfDnsToken}} | {{t:cliReference.optionLabels.no}} | - |
 | `--tcp-ports <ports>` | {{t:cli.commands.machine.infra.set.optionTcpPorts}} | {{t:cliReference.optionLabels.no}} | - |
 | `--udp-ports <ports>` | {{t:cli.commands.machine.infra.set.optionUdpPorts}} | {{t:cliReference.optionLabels.no}} | - |
+| `-y, --yes` | {{t:cli.options.yes}} | {{t:cliReference.optionLabels.no}} | - |
 
 <a id="cli-local-machine-infra-set-card"></a>
 

@@ -106,6 +106,9 @@ export function whoSays(): { by?: 'person'; through: string } {
   return isPersonAtTerminal() ? { by: 'person', through } : { through };
 }
 
+/** Who orders the limits of an app. renet takes the word in every order, and lets a program set less for a copy than a person. */
+export const whoOrders = (): 'person' | 'program' => (isPersonAtTerminal() ? 'person' : 'program');
+
 /**
  * Before a person's `fork` reaches the machine or the config: ask, because it stops part of the app and lets AI agents
  * change it. A no ends the command. What is known to be a fork already is not asked about again.

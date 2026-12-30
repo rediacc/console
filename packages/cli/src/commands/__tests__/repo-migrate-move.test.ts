@@ -228,7 +228,10 @@ vi.mock('../../services/backup/repo-change-hook.js', () => ({
   },
 }));
 vi.mock('../repo-batch-utils.js', () => ({ postRepoUpTasks: () => Promise.resolve() }));
-vi.mock('../repo-policy-lineage.js', () => ({ isPersonAtTerminal: () => h.person }));
+vi.mock('../repo-policy-lineage.js', () => ({
+  isPersonAtTerminal: () => h.person,
+  whoOrders: () => (h.person ? 'person' : 'program'),
+}));
 vi.mock('../../utils/prompt.js', () => ({
   askConfirm: () => Promise.resolve(h.answer),
   askPassword: () => Promise.resolve(h.typed ?? ''),
@@ -371,6 +374,7 @@ describe('one app', () => {
       params: {
         ...{ repository: 'shop', memory_max: '2048', cpu_max: '2.5', ram_volume: '1024' },
         io_max: 'rbps=5,riops=7',
+        by: 'program',
       },
     });
     expect(done('repository_up', 'repository_limits_set', 'repository_move_confirm')).toEqual([

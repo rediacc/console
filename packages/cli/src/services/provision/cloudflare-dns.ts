@@ -167,7 +167,8 @@ export class CloudflareDnsClient {
     );
   }
 
-  private async listRecords(zoneId: string, type: string, name: string): Promise<DnsRecord[]> {
+  /** The records of exactly this type and name. */
+  async listRecords(zoneId: string, type: string, name: string): Promise<DnsRecord[]> {
     const res = await this.request<DnsRecord[]>(
       'GET',
       `/zones/${zoneId}/dns_records?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name)}`,

@@ -13,6 +13,7 @@ import { getExecutor } from '../services/executor/executor-factory.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import type { Moving } from '../services/repo/move.js';
 import type { GrantLimits } from './repo-policy.js';
+import { whoOrders } from './repo-policy-lineage.js';
 
 /** What `repository_limits_show` answers. The rest of it are rights, which a person gives. */
 type Grant = GrantLimits & Record<string, unknown>;
@@ -72,7 +73,12 @@ const networkOf = async (name: string): Promise<number | undefined> =>
   (await configService.getRepository(name))?.networkId;
 
 const setThere = (member: Moving, set: Record<string, string>): Promise<Grant> =>
-  ask('repository_limits_set', member.to, { ...member, datastore: undefined }, set);
+  ask(
+    'repository_limits_set',
+    member.to,
+    { ...member, datastore: undefined },
+    { ...set, by: whoOrders() }
+  );
 
 /**
  * Set them before the first start. Answers the network that has them now, and undefined when there is none: nothing was to be set, or

@@ -30,6 +30,7 @@ import {
   seedFileLimitMs,
   seedFileViolation,
 } from '../src/utils/backup/largeRepoBudget';
+import { teardownRepos } from '../src/utils/backup/repoTeardown';
 import {
   dockerSkipDetail,
   LOCAL_STORE_CONTAINER,
@@ -242,7 +243,7 @@ test.describe
 
       test.afterAll(async () => {
         await restoreLedger(cli, subscriptionId);
-        await cli.run(['repo', 'delete', REPO_NAME, '--now', '-y']).catch(() => undefined);
+        await teardownRepos({ cli, workers: [{ label: M1, runner: w1 }] });
       });
 
       test('1. preflight: the account quota and the worker disk admit the seed', async () => {

@@ -2384,9 +2384,9 @@
       "review": {
         "by": "re-review-1230",
         "at": "2026-12-30",
-        "sourceHash": "af2b25f91affe06c077eed6592bb830bdf561607de8d96ed489333ea2b9bf9b1"
+        "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
       },
-      "sourcesHash": "d234dde04c0f181a5c674569b9d86079d173975f6a8046c1db810953df1b0840"
+      "sourcesHash": "7396c43801022acc11baaacbefd2bfb3e5619b1755225f2faf351fce6d357b5c"
     },
     "machine infra set": {
       "purpose": "Sets the infrastructure configuration of a machine.",
@@ -2411,9 +2411,9 @@
       "review": {
         "by": "re-review-1230",
         "at": "2026-12-30",
-        "sourceHash": "af2b25f91affe06c077eed6592bb830bdf561607de8d96ed489333ea2b9bf9b1"
+        "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
       },
-      "sourcesHash": "0db2a13f64ec51ea1f5650d5c089824537673fa281640ebd2010a5e0f89bdc9c"
+      "sourcesHash": "6d54c0d7e1321960261d1fb405d1916e1f9f3add3c7af7c49a216a01b0f034eb"
     },
     "machine infra show": {
       "purpose": "Shows the infrastructure configuration of a machine.",
@@ -2438,9 +2438,9 @@
       "review": {
         "by": "re-review-1230",
         "at": "2026-12-30",
-        "sourceHash": "af2b25f91affe06c077eed6592bb830bdf561607de8d96ed489333ea2b9bf9b1"
+        "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
       },
-      "sourcesHash": "a97d5af0e0dd9007965cd79117942d32c018bd70eb8cb9309ba6796c2a222212"
+      "sourcesHash": "67f9a88200ac9be84df70938f6fa1d2cb278fe3324f1f64dfb886f1d4eff781c"
     },
     "machine infra tls clear": {
       "purpose": "Removes the cached TLS certificates.",
@@ -2465,9 +2465,9 @@
       "review": {
         "by": "re-review-1230",
         "at": "2026-12-30",
-        "sourceHash": "af2b25f91affe06c077eed6592bb830bdf561607de8d96ed489333ea2b9bf9b1"
+        "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
       },
-      "sourcesHash": "82081a5d0dbcd5887f6ee1b84b0e8203e6c1982dc09a66687ad5dcbb1f3f9c9a"
+      "sourcesHash": "aabdedaaa119d749b1f109e4ec7e865dea52207c7b73d8143b7742a191d5bec6"
     },
     "machine infra tls push": {
       "purpose": "Uploads the cached TLS certificates to a machine.",
@@ -2492,9 +2492,9 @@
       "review": {
         "by": "re-review-1230",
         "at": "2026-12-30",
-        "sourceHash": "af2b25f91affe06c077eed6592bb830bdf561607de8d96ed489333ea2b9bf9b1"
+        "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
       },
-      "sourcesHash": "f52dff0f10bb45a838bc01522a6630989e0c9107191b3638260c1df8d5d95e58"
+      "sourcesHash": "3fe940e39af406720c228f0f607fc129800c64ee85231034e2cf816789a3b3ef"
     },
     "machine infra tls status": {
       "purpose": "Shows the inventory of cached certificates.",
@@ -2519,9 +2519,9 @@
       "review": {
         "by": "re-review-1230",
         "at": "2026-12-30",
-        "sourceHash": "af2b25f91affe06c077eed6592bb830bdf561607de8d96ed489333ea2b9bf9b1"
+        "sourceHash": "c5cbfa41cad91be867a4325739e36ebac550e9246fd166885b1ea562770ba9f7"
       },
-      "sourcesHash": "936bd0cc0ce5161b78c881edc52918b1213f3507f45adb12b2a09c896d11f41a"
+      "sourcesHash": "6ebc00455dec602efc3b48a53f5436155e22c8be7cd2d4a469091c0174365c2c"
     },
     "machine list": {
       "purpose": "Lists the machines in the config.",
@@ -3964,11 +3964,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "84302978874b62a9885109bb99c124b5caa9ba78a6d8e6da5ab86eac96e02fda"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d4c132a06f583cc091991baf407524d056c4432c12c2c1cc478584d7da2f16f1"
       },
-      "sourcesHash": "3819157a84b9f2d64d699d4daedd65bc124b57c12f5ccfe1ee5e6f45c423280b"
+      "sourcesHash": "d86aa08507aafacf100e2b5e323a8abb93e015987fbf0a43b1816486627ec198"
     },
     "repo policy set": {
       "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. More network for a fork needs the passkey of a person. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
@@ -3991,11 +3991,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "84302978874b62a9885109bb99c124b5caa9ba78a6d8e6da5ab86eac96e02fda"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d4c132a06f583cc091991baf407524d056c4432c12c2c1cc478584d7da2f16f1"
       },
-      "sourcesHash": "5654d36d7f25e7079e955559323e76fa65e011fe2cbbb86f3f0f5f0252fc0af2"
+      "sourcesHash": "f61204b61576bc6be300ae5aa18c51e859dfa02d3736c379d147aa7d4a617935"
     },
     "repo privilege grant": {
       "purpose": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",

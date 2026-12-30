@@ -34,6 +34,7 @@ import {
   type PolicyRepo,
   type PolicyTarget,
   recordLineage,
+  whoOrders,
   whoSays,
 } from './repo-policy-lineage.js';
 
@@ -487,7 +488,7 @@ async function handlePolicySet(ref: string | undefined, options: PolicySetOption
     await runLimitsFunction(
       'repository_limits_set',
       { ...target, repo: target.repo },
-      limitParams,
+      { ...limitParams, by: whoOrders() },
       options.debug
     );
   }

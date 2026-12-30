@@ -967,6 +967,12 @@
                   "descriptionKey": "commands.machine.infra.set.optionUdpPorts",
                   "mandatory": false,
                   "defaultValue": null
+                },
+                {
+                  "flags": "-y, --yes",
+                  "descriptionKey": "options.yes",
+                  "mandatory": false,
+                  "defaultValue": null
                 }
               ],
               "arguments": [

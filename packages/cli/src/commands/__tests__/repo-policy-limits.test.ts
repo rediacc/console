@@ -126,7 +126,7 @@ describe('rdc repo policy set limit flags (PLAN-repo-resource-limits R5)', () =>
       { job: { verb: string; steps: { name: string }[] } },
     ];
     expect([fn, repoKey, machine]).toEqual(['repository_limits_set', 'x:latest', 'm1']);
-    expect(params).toEqual({ memory_max: '1G' });
+    expect(params).toEqual({ memory_max: '1G', by: 'program' });
     expect(opts.job.verb).toBe('repo policy set');
     expect(opts.job.steps.map((s) => s.name)).toEqual(['renderLimitsResult']);
     expect(mocks.runCommandJob).not.toHaveBeenCalled();
@@ -158,6 +158,7 @@ describe('rdc repo policy set limit flags (PLAN-repo-resource-limits R5)', () =>
       pids_max: '4096',
       ram_volume: '8G',
       force: true,
+      by: 'program',
     });
     expect(limitParamsOf({ force: true })).toEqual({});
     expect(limitParamsOf({ clearLimits: true })).toEqual({ clear_limits: true });
@@ -167,7 +168,34 @@ describe('rdc repo policy set limit flags (PLAN-repo-resource-limits R5)', () =>
     await run(['set', 'x', '--max-quota', '200G', '--clear-limits']);
     expect(mocks.runCommandJob).toHaveBeenCalledTimes(1);
     expect(mocks.runCommandJob.mock.calls[0][1].functionName).toBe('repository_policy_set');
-    expect(limitCalls()[0][3]).toEqual({ clear_limits: true });
+    expect(limitCalls()[0][3]).toEqual({ clear_limits: true, by: 'program' });
+  });
+
+  it('says who orders the limits: a person at a terminal, or a program', async () => {
+    const tty = process.stdin.isTTY;
+    // A copy, so that an agent may set its limits.
+    mocks.getRepository.mockResolvedValue({
+      repositoryGuid: 'f-app',
+      grandGuid: 'g-app',
+      parentGuid: 'g-app',
+    });
+    const orders: unknown[] = [];
+    try {
+      for (const [terminal, agent] of [
+        [true, false],
+        [false, false],
+        [true, true],
+      ]) {
+        process.stdin.isTTY = terminal;
+        mocks.isAgentEnvironment.mockReturnValue(agent);
+        await run(['set', 'x', '--memory-max', '1G']);
+        orders.push((limitCalls().at(-1)?.[3] as { by?: string }).by);
+      }
+    } finally {
+      process.stdin.isTTY = tty;
+    }
+    expect(orders).toEqual(['person', 'program', 'program']);
+    expect(limitCalls()).toHaveLength(3);
   });
 
   it('keeps the size-only form on repository_policy_set alone', async () => {

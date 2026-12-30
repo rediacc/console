@@ -252,7 +252,6 @@ export function registerExactBrowseTests(host: {
         const compose = writerCompose(container);
         const rediaccfile =
           'up() {\n    renet compose -- up -d\n}\n\ndown() {\n    renet compose -- down\n}\n';
-        await w1.daemonSetup(repo.networkId).catch(() => undefined);
         await mount(repo);
         for (const [name, content] of [
           ['docker-compose.yml', compose],
@@ -264,11 +263,9 @@ export function registerExactBrowseTests(host: {
         await startWriter();
       });
 
+      // The apps go with the teardown of suite 27, which removes every app in the config and reports what it could not.
       test.afterAll(async () => {
         await cli.run(['repo', 'exact-browse', 'disable', `${REPO_NAME}@${M1}`]).catch(() => null);
-        for (const name of [...restoredNames, REPO_NAME]) {
-          await cli.run(['repo', 'delete', name, '--now', '-y']).catch(() => undefined);
-        }
       });
 
       test('1. off by default: no key, and the listing comes from the live mount and is not exact', async () => {

@@ -27,6 +27,7 @@ import {
   workers,
 } from '../src/utils/backup/chunkCliHarness';
 import { registerExactBrowseTests } from '../src/utils/backup/exactBrowseSuite';
+import { teardownRepos } from '../src/utils/backup/repoTeardown';
 import {
   type BackupManifest,
   type BackupUsage,
@@ -282,7 +283,8 @@ test.describe
         await restoreLedger(cli, subscriptionId);
         // Test 2c enables autostart on its own; this is the net for a failure between its enable and its own disable.
         await disableAutostart().catch(() => undefined);
-        await cli.run(['repo', 'delete', REPO_NAME, '--now', '-y']).catch(() => undefined);
+        // Every app in the config, those of the exact-browse tests included.
+        await teardownRepos({ cli, workers: [{ label: M1, runner: w1 }] });
       });
 
       test('1. a snapshot taken before the key exists answers exit 18 NO_LISTING', async () => {

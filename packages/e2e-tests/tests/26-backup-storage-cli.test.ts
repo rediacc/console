@@ -1178,7 +1178,6 @@ test.describe
           await w1.repositoryUnmount(cold.guid, DS, cold.networkId);
         });
 
-        await w1.daemonSetup(cold.networkId).catch(() => undefined);
         const mounted = await w1.repositoryMount(cold.guid, cold.credential, DS, cold.networkId);
         expect(
           mounted.code,

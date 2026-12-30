@@ -185,6 +185,11 @@ const CLASSIFIED: Record<string, Site> = {
     none: 'refuses vault disable and an import by the server and the policy of the config, not by an option',
   },
   'repo.ts': { sites: 1, refuses: [], none: 'hides the help tree from agents, no option' },
+  'machine/infra-take-away.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'leaves the DNS records of an address that is taken away where they are, no option',
+  },
   'machine/index.ts': { sites: 1, refuses: [], none: 'hides the help tree from agents, no option' },
   'term.ts': {
     sites: 2,

@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'da65b65b6fa52c54';
+export const CLI_CONTRACT_VERSION = 'b5271278affcf1e9';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "da65b65b6fa52c54",
+  "version": "b5271278affcf1e9",
   "languages": [
     "en"
   ],
@@ -11186,10 +11186,9 @@ export const CLI_CONTRACT: CliContract = {
           "variadic": false,
           "mandatory": false,
           "defaultValue": null,
-          "format": "ipv4",
           "tier": "advanced",
           "descriptionKey": "commands.machine.infra.set.optionPublicIPv4",
-          "label": "Public IPv4 address (per-machine)"
+          "label": "Public IPv4 address (per-machine). Pass `none` to take it away."
         },
         {
           "flags": "--public-ipv6 <ip>",
@@ -11198,10 +11197,9 @@ export const CLI_CONTRACT: CliContract = {
           "variadic": false,
           "mandatory": false,
           "defaultValue": null,
-          "format": "ipv6",
           "tier": "advanced",
           "descriptionKey": "commands.machine.infra.set.optionPublicIPv6",
-          "label": "Public IPv6 address (per-machine)"
+          "label": "Public IPv6 address (per-machine). Pass `none` to take it away."
         },
         {
           "flags": "--private-address <ip>",
@@ -11270,6 +11268,18 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.machine.infra.set.optionUdpPorts",
           "label": "UDP ports to forward (comma-separated, e.g., 53)"
+        },
+        {
+          "flags": "-y, --yes",
+          "long": "yes",
+          "short": "y",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "options.yes",
+          "label": "Skip confirmation prompt"
         }
       ],
       "positionals": [

@@ -1014,9 +1014,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1229",
-      "at": "2026-12-29",
-      "sourceHash": "84302978874b62a9885109bb99c124b5caa9ba78a6d8e6da5ab86eac96e02fda"
+      "by": "re-review-1230",
+      "at": "2026-12-30",
+      "sourceHash": "d4c132a06f583cc091991baf407524d056c4432c12c2c1cc478584d7da2f16f1"
     }
   },
   "repo policy set": {
@@ -1040,9 +1040,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1229",
-      "at": "2026-12-29",
-      "sourceHash": "84302978874b62a9885109bb99c124b5caa9ba78a6d8e6da5ab86eac96e02fda"
+      "by": "re-review-1230",
+      "at": "2026-12-30",
+      "sourceHash": "d4c132a06f583cc091991baf407524d056c4432c12c2c1cc478584d7da2f16f1"
     }
   },
   "repo privilege grant": {

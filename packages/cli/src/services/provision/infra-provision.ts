@@ -10,7 +10,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { WK_OPT_DIR } from '@rediacc/shared/config/well-known.generated';
 import { t } from '../../i18n/index.js';
-import { parentRepoName } from '../../remote/repository/index.js';
 import { ERROR_CODES } from '../../types/errors.js';
 import { EXIT_CODES, type InfraConfig, type MachineConfig } from '../../types/index.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
@@ -29,6 +28,7 @@ import {
   type DnsAction,
   isRefusal,
 } from './cloudflare-dns.js';
+import { clusterDnsNames, machineDnsNames, repoDnsName } from './dns-names.js';
 import { infraPushFailed } from './infra-push-failed.js';
 import { askAboutPrivateAddress } from './private-address.js';
 
@@ -129,8 +129,7 @@ function buildMachineDnsRecords(
   machineName: string,
   infra: InfraConfig
 ): { type: string; name: string; content: string }[] {
-  const baseName = `${machineName}.${infra.baseDomain}`;
-  const wildcardName = `*.${machineName}.${infra.baseDomain}`;
+  const [baseName, wildcardName] = machineDnsNames(machineName, infra.baseDomain!);
 
   const records: { type: string; name: string; content: string }[] = [
     { type: 'A', name: baseName, content: infra.publicIPv4! },
@@ -205,7 +204,7 @@ export async function ensureRepoDnsRecords(
 
   try {
     const zoneId = await resolveZoneId(client, infra.baseDomain);
-    const wildcardName = `*.${parentRepoName(repoName)}.${machineName}.${infra.baseDomain}`;
+    const wildcardName = repoDnsName(machineName, repoName, infra.baseDomain);
 
     const action = await client.ensureRecord(zoneId, 'A', wildcardName, infra.publicIPv4);
     logDnsAction(action, 'A', wildcardName, infra.publicIPv4);
@@ -242,15 +241,15 @@ export async function ensureClusterDnsRecords(
 
   try {
     const zoneId = await resolveZoneId(client, infra.baseDomain);
-    const clusterBase = `${clusterName}.${machineName}.${infra.baseDomain}`;
+    const [clusterBase, wildcardName] = clusterDnsNames(machineName, clusterName, infra.baseDomain);
     const records: { type: string; name: string; content: string }[] = [
       { type: 'A', name: clusterBase, content: infra.publicIPv4 },
-      { type: 'A', name: `*.${clusterBase}`, content: infra.publicIPv4 },
+      { type: 'A', name: wildcardName, content: infra.publicIPv4 },
     ];
     if (infra.publicIPv6) {
       records.push(
         { type: 'AAAA', name: clusterBase, content: infra.publicIPv6 },
-        { type: 'AAAA', name: `*.${clusterBase}`, content: infra.publicIPv6 }
+        { type: 'AAAA', name: wildcardName, content: infra.publicIPv6 }
       );
     }
 

@@ -9,13 +9,13 @@ import {
   InfraConfigSchema,
   normalizeDomain,
   normalizeEmail,
-  normalizeIp,
   parseConfig,
 } from '../../utils/config-schema.js';
 import { handleError, ValidationError } from '../../utils/errors.js';
 import { readStdinValue } from '../../utils/stdin.js';
 import { utcTime } from '../../utils/utc-time.js';
 import { addressOf } from './infra-addresses.js';
+import { saveInfraChange } from './infra-take-away.js';
 
 interface ParsedInfraOptions {
   infra: Partial<InfraConfig>;
@@ -33,11 +33,13 @@ export async function withStdinCfDnsToken(
 }
 
 function parseInfraOptions(options: Record<string, string>): ParsedInfraOptions {
-  const infra: Partial<InfraConfig> = addressOf('privateAddress', options.privateAddress);
+  const infra: Partial<InfraConfig> = {
+    ...addressOf('publicIPv4', options.publicIpv4),
+    ...addressOf('publicIPv6', options.publicIpv6),
+    ...addressOf('privateAddress', options.privateAddress),
+  };
   const configLevel: { certEmail?: string; cfDnsApiToken?: string } = {};
 
-  if (options.publicIpv4) infra.publicIPv4 = normalizeIp(options.publicIpv4);
-  if (options.publicIpv6) infra.publicIPv6 = normalizeIp(options.publicIpv6);
   if (options.baseDomain) infra.baseDomain = normalizeDomain(options.baseDomain);
   if (options.certEmail) configLevel.certEmail = normalizeEmail(options.certEmail);
   if (options.cfDnsToken) configLevel.cfDnsApiToken = options.cfDnsToken.trim();
@@ -57,6 +59,13 @@ function parseInfraOptions(options: Record<string, string>): ParsedInfraOptions 
   return { infra, configLevel };
 }
 
+async function saveInfra(machineName: string, infra: Partial<InfraConfig>): Promise<void> {
+  const { infra: before = {} } = await configService.getLocalMachine(machineName);
+  await saveInfraChange(machineName, before, infra, () =>
+    configService.setMachineInfra(machineName, infra)
+  );
+}
+
 /** `machine infra set|show|push <machine>`. */
 function registerInfraCore(infra: Command, program: Command): void {
   infra
@@ -72,6 +81,7 @@ function registerInfraCore(infra: Command, program: Command): void {
     .option('--cf-dns-token <token>', t('commands.machine.infra.set.optionCfDnsToken'))
     .option('--tcp-ports <ports>', t('commands.machine.infra.set.optionTcpPorts'))
     .option('--udp-ports <ports>', t('commands.machine.infra.set.optionUdpPorts'))
+    .option('-y, --yes', t('options.yes'))
     .action(async (machineName: string, rawOptions) => {
       try {
         const { infra: infraOpts, configLevel } = parseInfraOptions(
@@ -97,7 +107,7 @@ function registerInfraCore(infra: Command, program: Command): void {
         if (configLevel.cfDnsApiToken) await checkTokenScope(configLevel.cfDnsApiToken);
 
         if (Object.keys(infraOpts).length > 0) {
-          await configService.setMachineInfra(machineName, infraOpts);
+          await saveInfra(machineName, infraOpts);
         }
 
         if (Object.keys(configLevel).length > 0) {
@@ -105,7 +115,10 @@ function registerInfraCore(infra: Command, program: Command): void {
         }
 
         outputService.success(t('commands.machine.infra.set.success', { name: machineName }));
-        if ('privateAddress' in infraOpts) {
+        if (
+          'privateAddress' in infraOpts ||
+          Object.values(infraOpts).some((value) => value === undefined)
+        ) {
           outputService.info(t('commands.machine.infra.set.pushNext', { name: machineName }));
         }
       } catch (error) {

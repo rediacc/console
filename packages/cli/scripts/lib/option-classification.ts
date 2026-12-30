@@ -257,6 +257,9 @@ export const FORMAT_OVERRIDES: Readonly<Record<string, FormatHint | null>> = {
   'vscode connect --local': 'port',
   // A JSON Pointer glob (/credentials/*), not a filesystem path.
   'config audit log --path': null,
+  // An address, or `none` to take it away.
+  'machine infra set --public-ipv4': null,
+  'machine infra set --public-ipv6': null,
 };
 
 // ---------- Tier (progressive disclosure in rendered forms) ----------------
