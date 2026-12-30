@@ -938,3 +938,14 @@ def test_the_meter_averages_the_clock_over_the_re_time_and_an_unreadable_one_is_
     blind = quiet.Meter(read=lambda: None, share=lambda: None, share_poll_s=0.001)
     blind.start()
     assert blind.clock_share() is None
+
+
+def test_a_hosted_runner_has_its_spread_and_nothing_else_has() -> None:
+    """2026-12-30: unchanged tests read 10.1 to 11.7 s on the hosted runners, other ones in each run."""
+    slow = [("a::over", 15.5), ("a::spread", 11.7), ("a::edge", 12.5)]
+    assert ratchet.split_hosted(slow, 10.0, hosted=True) == (
+        [("a::over", 15.5)],
+        [("a::spread", 11.7), ("a::edge", 12.5)],
+    )
+    # CONTROL: the workstation judges by the plain threshold.
+    assert ratchet.split_hosted(slow, 10.0, hosted=False) == (slow, [])

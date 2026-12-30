@@ -107,10 +107,6 @@
       "reason": "baseline 2026-11-17: 54.0 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".ci.rediacc_ci.tests.gates.test_gate_skip_constructs::test_the_real_tree_is_green",
-      "reason": "measured 2026-12-29: 11.0 s CPU on GitHub, confirmed by a second timing on a quiet runner; the test runs the check over the real tree, which grows with it; drop the entry once it runs under 10 s"
-    },
-    {
       "test": ".ci.rediacc_ci.tests.gates.test_gate_tree_shape::test_the_controls_run_before_the_verdict",
       "reason": "baseline 2026-11-17: 17.2 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -295,10 +291,6 @@
       "reason": "baseline 2026-11-17: 35.2 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".ci.rediacc_ci.tests.test_quality_gate_tree_writes::test_env_doc_write_is_exempt_for_exactly_the_two_registry_writers",
-      "reason": "measured 2026-12-29: 10.4 s CPU on GitHub, confirmed by a second timing on a quiet runner; the test runs both registry writers for real over the whole tree; drop the entry once it runs under 10 s"
-    },
-    {
       "test": ".ci.rediacc_ci.tests.test_quality_guard_mention_anchoring::test_fires_many_agrees_with_fires_on_every_live_guard",
       "reason": "baseline 2026-11-17: 167.5 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -351,10 +343,6 @@
       "reason": "baseline 2026-11-17: 48.1 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-animation-specs]",
-      "reason": "measured 2026-12-29: 10.2 s of CPU (8.7 s wall) on a quiet GitHub runner, job 162560127919; the specs lie in the folder of the CLI contract, so the one commit makes the hook run two real checkers, the specs' own and the contract's, and that both admit it is what the case proves; the start-up of npx, 0.5 s, was taken out the same day; drop the entry once the test runs under 10 s"
-    },
-    {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-cli-contract]",
       "reason": "measured 2026-11-19: 26.3 s in a serial run of this file under load average 25, after the plan-renders siblings dropped below 10 s with the plan-record checker fix; the case regenerates the CLI contract, which grew with the rdc feedback group, then runs the hook over the commit; drop the entry once the test runs under 10 s"
     },
@@ -367,16 +355,8 @@
       "reason": "measured 2026-12-23: 22.4 s of CPU at 3.0 of 5.0 GHz, about 13 s of work, in the fastest of two re-times; like its two siblings here the case runs the real generator and then the hook, which checks out the commit's whole tree into a scratch dir and runs the tsx checker there, and that is what it proves; drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-plan-renders]",
-      "reason": "measured 2026-12-29: 11.4 s CPU on GitHub, confirmed by a second timing on a quiet runner; the case commits through the real hook, which runs the real generator of the plan renders; drop the entry once it runs under 10 s"
-    },
-    {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-skill-reference]",
       "reason": "measured 2026-11-19: 20.1 s in a serial run of this file under load average 25 (11.1 s in the ci:quick run); the case runs the real generator (npm plus tsx start-up) and then the hook, which checks out the commit's whole tree into a scratch dir and runs the tsx checker there; drop the entry once the test runs under 10 s"
-    },
-    {
-      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_refused-cli-contract]",
-      "reason": "measured 2026-12-29: 10.5 s CPU on GitHub, confirmed by a second timing on a quiet runner; the case commits through the real hook, which runs the real checker of the contract; drop the entry once it runs under 10 s"
     },
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_refused-mcp-registry]",
@@ -601,14 +581,6 @@
     {
       "test": ".claude.rediacc_hooks.tests.test_wl_queue_settings::test_rq_settings_is_a_finding_for_a_malformed_block_and_silent_for_a_good_one",
       "reason": "baseline 2026-11-17: 15.1 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
-      "test": ".ci.rediacc_ci.tests.gates.test_gate_python_control_plants::test_the_root_override_under_a_tmpdir_moved_onto_the_repository_is_ignored",
-      "reason": "measured 2026-12-30: 10.1 s CPU on GitHub, confirmed by a second timing on a quiet runner; the test starts the real check over the whole tree; drop the entry once it runs under 10 s"
-    },
-    {
-      "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_refused-animation-specs]",
-      "reason": "measured 2026-12-30: 11.7 s CPU on GitHub, confirmed by a second timing on a quiet runner; the case commits through the real hook, which runs the real checker of the animations; drop the entry once it runs under 10 s"
     }
   ]
 }

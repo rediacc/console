@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import dataclasses
 import json
+import os
 import pathlib
 import re
 import statistics
@@ -38,6 +39,8 @@ if typing.TYPE_CHECKING:
 THRESHOLD_S = 10.0
 # How far over the threshold a reading may lie that only busy re-times support, before it is a finding all the same. Below the measured effect: a busy SMT sibling alone stretches the CPU seconds of the same work by half or more after the clock is taken out (`pytest_slow_quiet`, WHY). On 2026-12-28 ten tests that no change had touched read 10.6 to 13.0 s beside 14 busy cores and cost a full run.
 UNCONFIRMED_SLACK = 0.35
+# How far over the threshold a quiet reading on a hosted GitHub runner may lie before it is a finding. The runners are of different processor models: on 2026-12-29 and 30 four runs of unchanged tests each named other tests at 10.1 to 11.7 s, and each cost a push. The full run on the workstation, which every push needs, keeps the plain threshold.
+HOSTED_SLACK = 0.25
 ALLOW_NAME = "pytest-slow-allow.json"
 JUNIT_RELPATH = ".ci/cache/quality-pytest/junit.xml"
 # A file whose shared fixture setup totals more than this is named in the information lines; below it the line is noise.
@@ -391,6 +394,14 @@ def split_unconfirmed(
     )
 
 
+def split_hosted(
+    slow: list[tuple[str, float]], threshold: float, hosted: bool
+) -> tuple[list[tuple[str, float]], list[tuple[str, float]]]:
+    """`(findings, readings within the spread of the hosted runners)`. Off a hosted runner every reading stays a finding."""
+    limit = threshold * (1 + HOSTED_SLACK) if hosted else threshold
+    return ([item for item in slow if item[1] > limit], [item for item in slow if item[1] <= limit])
+
+
 def finding_key(rule: str, node: str) -> str:
     key = "%s:%s" % (rule, _KEY_UNSAFE_RE.sub("#", node))
     if len(key) > 200:
@@ -442,6 +453,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("pytest-slow-ratchet: %s: %s" % (allow_path, problem), file=sys.stderr)
     slow, stale = over_threshold(durations, allowed, args.threshold)
     slow, unproven = split_unconfirmed(slow, timing, args.threshold)
+    slow, spread = split_hosted(slow, args.threshold, os.environ.get("GITHUB_ACTIONS") == "true")
+    for node, _seconds in spread:
+        print(
+            "pytest-slow-ratchet: info: %s took %s, over %g s by no more than hosted runners differ; no finding"
+            % (node, describe_time(node, timing), args.threshold)
+        )
     for node, _seconds in unproven:
         print(
             "pytest-slow-ratchet: info: %s took %s, barely over %g s%s; no finding"
