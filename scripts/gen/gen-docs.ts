@@ -1645,6 +1645,22 @@ function selftest(): number {
   } finally {
     fs.rmSync(wwwProbe, { force: true });
   }
+  // Review 1922eaad.1: the name alone is no way out of the check, a page of that name in the index is judged like any other.
+  const namedTree = fs.mkdtempSync(path.join(os.tmpdir(), 'gen-docs-named-'));
+  try {
+    execFileSync('git', ['init', '-q', namedTree]);
+    fs.writeFileSync(path.join(namedTree, '.selftest-untracked-x.md'), '<!-- >>> gen-docs: x -->\n');
+    const untrackedOne = build(namedTree);
+    execFileSync('git', ['-C', namedTree, 'add', '.selftest-untracked-x.md']);
+    const trackedOne = build(namedTree);
+    ck(
+      'CONTROL: a page of that name is left out only while it is not in the index',
+      !('errors' in untrackedOne) && 'errors' in trackedOne,
+      trackedOne
+    );
+  } finally {
+    fs.rmSync(namedTree, { recursive: true, force: true });
+  }
   // An untracked provider input is named in a note and never turns `--check` red (finding 28650e21, revised 2026-11-29).
   // Judged against an unplanted run of the same tree, not against a clean one: a region another commit left stale is the doc-tables leg's finding, and reading it here as the plant's drift failed this control on every drifted tree (2026-12-03, c20c21f0c0 left two regions stale).
   // Review 08861a0c.1: a plant that moves what an already-stale region derives to leaves the DRIFT file lines alone and changes only the derived line, so the comparison must read the derived lines too.
