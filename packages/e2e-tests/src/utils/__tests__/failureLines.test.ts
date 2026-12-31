@@ -1,3 +1,4 @@
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { describe, expect, it } from 'vitest';
 import { FAILURE_LINES, failureLines } from '../failureLines';
 
@@ -18,9 +19,9 @@ describe('failureLines', () => {
   });
 
   it('keeps what tells one failure from another', () => {
-    const text = `\u001b[31mrenet at /mnt/rediacc/mounts/${guid} on 192.168.111.11: exit 1\u001b[39m`;
+    const text = `\u001b[31mrenet at ${WK_DATASTORE_PATH}/mounts/${guid} on 192.168.111.11: exit 1\u001b[39m`;
     expect(failureLines(text)).toEqual([
-      `renet at /mnt/rediacc/mounts/${guid} on 192.168.111.11: exit 1`,
+      `renet at ${WK_DATASTORE_PATH}/mounts/${guid} on 192.168.111.11: exit 1`,
     ]);
   });
 

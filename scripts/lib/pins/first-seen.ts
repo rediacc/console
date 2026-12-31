@@ -11,9 +11,11 @@
  *
  * The ledger is `.ci/cache/pins/first-seen.json` (gitignored scratch), so a gate run never writes the
  * tracked tree. A checkout with no ledger file (every fresh CI checkout) has no history, decided once
- * when the ledger is opened: for that whole run every version it has never seen ages by its build
- * date, so a stale pin still fails there (review 10b1d669.1), and the sightings the run records are
- * the history the next run on that checkout reads.
+ * when the ledger is opened: for that whole run every version it has never seen ages from its build
+ * date plus INDEX_LAG_MS, so a stale pin still fails there (review 10b1d669.1), and the sightings the
+ * run records are the history the next run on that checkout reads. Without the lag a checkout with no
+ * history was the stricter one: on 2026-12-31 it demanded four versions that `pins bump` on a
+ * checkout with history refused until the next day.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +30,9 @@ export interface FirstSeenLedger {
   /** True when the ledger holds history (its file exists). A fresh checkout has none, and a version it has never seen then ages by its build date (review 10b1d669.1: otherwise a CI checkout, which starts empty every run, would defer every msys2 pin forever). */
   known(): boolean;
 }
+
+/** How long a package can take from its build to the index: libzstd 1.6.0-1 took four days. */
+export const INDEX_LAG_MS = 4 * 24 * 60 * 60 * 1000;
 
 /** A ledger over the file under `root`; an unreadable or malformed file reads as empty. */
 export function fileLedger(root: string): FirstSeenLedger {
@@ -82,12 +87,13 @@ export function indexedAtMs(
   if (buildMs === null) return null;
   let seen = ledger.get(key);
   if (seen === null) {
-    // No history when the ledger was opened (a fresh checkout, CI): age by the build date for the whole run, even after an earlier key's record() created the file, so the gate can still fail there. With history, the version is first seen now.
+    // No history when the ledger was opened (a fresh checkout, CI): age from the latest day the index can have got it, for the whole run, even after an earlier key's record() created the file, so the gate can still fail there. With history, the version is first seen now.
     const history = ledger.known();
-    // A no-history run ages the version by its build date, so the sight it records is the build date too: recording `now` would make the next run on this checkout age the same version from today, one package with two publish dates (2026-12-04 on the first run, 2026-12-06 on every later one).
+    // The sight a no-history run records is the instant it ages from: recording `now` would make the next run on this checkout age the same version from today, one package with two publish dates (2026-12-04 on the first run, 2026-12-06 on every later one).
     if (!history) {
-      ledger.record(key, buildMs);
-      return buildMs;
+      const indexed = buildMs + INDEX_LAG_MS;
+      ledger.record(key, indexed);
+      return indexed;
     }
     ledger.record(key, nowMs);
     seen = nowMs;

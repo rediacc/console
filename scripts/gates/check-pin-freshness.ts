@@ -125,7 +125,7 @@ import {
   type Upstream,
 } from '../lib/pins/drivers/toolchain-upstream.js';
 import { FAMILY_GATES } from '../lib/pins/family-gates.js';
-import { fileLedger, indexedAtMs } from '../lib/pins/first-seen.js';
+import { INDEX_LAG_MS, fileLedger, indexedAtMs } from '../lib/pins/first-seen.js';
 import { goModUrl } from '../lib/pins/go-directive.js';
 import { lineSubject } from '../lib/pins/lines.js';
 import {
@@ -1723,17 +1723,26 @@ async function selftest(): Promise<number> {
         !isWithinFreshnessWindow(sameDay, Date.parse('2026-11-30T12:00:00Z'), msysWindow),
       `publishedMs ${sameDay === null ? 'null' : new Date(sameDay).toISOString()}`
     );
-    // Review 10b1d669.1: a fresh checkout (no ledger file, every CI run) has no history, so the version ages by its build date and a stale msys2 pin still fails there.
+    // Review 10b1d669.1: a fresh checkout (no ledger file, every CI run) has no history, so the version ages from its build date plus the lag of the index, and a stale msys2 pin still fails there.
     const ledgerFresh = fs.mkdtempSync(path.join(os.tmpdir(), 'msys2-seen-'));
     roots.push(ledgerFresh);
+    const freshNow = Date.parse('2026-11-30T12:00:00Z');
     const fresh = await msysAt('2026-11-24T11:57:05Z', 'libzstd', ledgerFresh, NOW_MSYS);
     add(
-      'msys2 (control): with no ledger file (a fresh CI checkout) a version ages by its build date, so a package built past the window is stale',
-      fresh === Date.parse('2026-11-24T11:57:05Z') &&
-        !isWithinFreshnessWindow(fresh, Date.parse(NOW_MSYS), msysWindow),
+      'msys2 (control): with no ledger file (a fresh CI checkout) a version ages from its build date plus the lag, so a package built past both is stale',
+      fresh === Date.parse('2026-11-24T11:57:05Z') + INDEX_LAG_MS &&
+        !isWithinFreshnessWindow(fresh, freshNow, msysWindow),
       `publishedMs ${fresh === null ? 'null' : new Date(fresh).toISOString()}`
     );
-    // Review 003fe02e.1: two unseen versions in ONE fresh run both age by their build date; the first record() creating the file must not hand the second a history.
+    add(
+      'msys2 (control): a fresh checkout demands no version that a checkout with history still defers',
+      fresh !== null &&
+        isWithinFreshnessWindow(fresh, Date.parse(NOW_MSYS), msysWindow) &&
+        late !== null &&
+        fresh <= late,
+      `fresh ${fresh}, with history ${late}`
+    );
+    // Review 003fe02e.1: two unseen versions in ONE fresh run both age by their build date and the lag; the first record() creating the file must not hand the second a history.
     const ledgerTwo = fs.mkdtempSync(path.join(os.tmpdir(), 'msys2-seen-'));
     roots.push(ledgerTwo);
     const shared = fileLedger(ledgerTwo);
@@ -1751,8 +1760,8 @@ async function selftest(): Promise<number> {
     );
     add(
       'msys2 (control): in one fresh run every unseen version ages by its build date, not only the first',
-      firstKey === Date.parse('2026-11-20T00:00:00Z') &&
-        secondKey === Date.parse('2026-11-21T00:00:00Z'),
+      firstKey === Date.parse('2026-11-20T00:00:00Z') + INDEX_LAG_MS &&
+        secondKey === Date.parse('2026-11-21T00:00:00Z') + INDEX_LAG_MS,
       `first ${firstKey}, second ${secondKey}`
     );
     // One package, one publish date: the first run on a fresh checkout ages by the build date and records its sight; a second run on the same checkout must read the same date, not the day of the first run (the old code recorded `now`, so the second run dated libopenssl 2026-12-06 where the first said 2026-12-04).
@@ -1763,7 +1772,7 @@ async function selftest(): Promise<number> {
     const secondRun = await msysAt(rerunBuild, 'libzstd', ledgerRerun, '2026-11-29T12:00:00Z');
     add(
       'msys2 (control): a rerun on the same checkout dates the package as the first run did (one package, one publish date)',
-      firstRun === Date.parse(rerunBuild) && secondRun === firstRun,
+      firstRun === Date.parse(rerunBuild) + INDEX_LAG_MS && secondRun === firstRun,
       `first ${firstRun}, second ${secondRun}`
     );
     const ledgerB = fs.mkdtempSync(path.join(os.tmpdir(), 'msys2-seen-'));
