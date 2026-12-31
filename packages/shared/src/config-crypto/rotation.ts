@@ -108,24 +108,11 @@ export async function rotatedConfigKey(
   };
 }
 
-/**
- * Re-encrypt one pulled config version under a new CEK and a new content key, as envelope v5. A
- * fresh FCK salt is generated (by omitting `fckSalt`), so every commitment of the old envelope is
- * dead. The server applies no anti-downgrade check to a key change, so no prior is sent.
- *
- * The same call re-encrypts the current version (written as the snapshot version + 1) and each
- * archived version (written at its own version number).
- */
-export async function reencryptConfig(params: {
-  /** The pulled payload, as assembled from the pull (or version) response. */
-  pulled: EncryptedConfigPayload;
-  /** The old CEK: only decrypts, so the session custodian's non-extractable key serves. */
-  oldCek: CryptoKey;
+/** What sealing one version again under the new keys takes. */
+export interface ResealParams {
   newCek: CryptoKey;
   /** The config's new content key ({@link rotatedConfigKey}), shared by all its versions. */
   newConfigKey: ConfigContentKey;
-  /** SDK key for the epoch the version was PULLED at. */
-  sdkDerivedForPull: CryptoKey;
   /** SDK key for the CURRENT epoch, which the re-encrypted blob is written under. */
   sdkDerivedForPush: CryptoKey;
   sdkEpoch: number;
@@ -135,25 +122,29 @@ export async function reencryptConfig(params: {
   newCekGeneration: number;
   /** The store and config being rotated: the AAD binding of both the pulled and the new blob. */
   storeId: string;
-  configId: string;
   teamId?: string;
-}): Promise<EncryptedConfigPayload> {
+}
+
+/**
+ * Seal one opened version under a new CEK and a new content key, as envelope v5. A fresh FCK salt is
+ * generated (by omitting `fckSalt`), so every commitment of the old envelope is dead. The server
+ * applies no anti-downgrade check to a key change, so no prior is sent.
+ *
+ * `archived` marks a version of the history: one of the time before the policy record may hold a
+ * `policy` field, and it comes back with it.
+ */
+export function resealOpenedVersion(
+  opened: FullConfig,
+  params: ResealParams & { archived?: boolean }
+): Promise<EncryptedConfigPayload> {
   if (params.newConfigKey.cekGeneration !== params.newCekGeneration) {
-    throw new Error(
-      `The new content key is bound to CEK generation ${params.newConfigKey.cekGeneration}, the key change commits ${params.newCekGeneration}`
+    return Promise.reject(
+      new Error(
+        `The new content key is bound to CEK generation ${params.newConfigKey.cekGeneration}, the key change commits ${params.newCekGeneration}`
+      )
     );
   }
-  const decrypted = await decryptConfigPullPayload(params.pulled, {
-    cek: params.oldCek,
-    sdkDerived: params.sdkDerivedForPull,
-    binding: {
-      storeId: params.storeId,
-      configId: params.configId,
-      teamId: params.teamId ?? null,
-    },
-  });
-
-  return buildConfigPushPayload(fullConfigToRdcConfig(decrypted), {
+  return buildConfigPushPayload(fullConfigToRdcConfig(opened), {
     version: params.version,
     sdkEpoch: params.sdkEpoch,
     sdkDerived: params.sdkDerivedForPush,
@@ -162,7 +153,36 @@ export async function reencryptConfig(params: {
     storeId: params.storeId,
     teamId: params.teamId,
     configKey: params.newConfigKey,
+    archived: params.archived,
   });
+}
+
+/**
+ * Re-encrypt one pulled config version under a new CEK and a new content key ({@link resealOpenedVersion}).
+ * The same call re-encrypts the current version (written as the snapshot version + 1) and each
+ * archived version (written at its own version number).
+ */
+export async function reencryptConfig(
+  params: ResealParams & {
+    /** The pulled payload, as assembled from the pull (or version) response. */
+    pulled: EncryptedConfigPayload;
+    /** The old CEK: only decrypts, so the session custodian's non-extractable key serves. */
+    oldCek: CryptoKey;
+    /** SDK key for the epoch the version was PULLED at. */
+    sdkDerivedForPull: CryptoKey;
+    configId: string;
+  }
+): Promise<EncryptedConfigPayload> {
+  const opened = await decryptConfigPullPayload(params.pulled, {
+    cek: params.oldCek,
+    sdkDerived: params.sdkDerivedForPull,
+    binding: {
+      storeId: params.storeId,
+      configId: params.configId,
+      teamId: params.teamId ?? null,
+    },
+  });
+  return resealOpenedVersion(opened, params);
 }
 
 /**

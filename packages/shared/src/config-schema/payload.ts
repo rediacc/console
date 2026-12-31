@@ -412,7 +412,7 @@ async function resolveConfigKey(
  * Compose the encrypted payload for a config push: commitments from the schema
  * walker, envelope v5 from the document, leaf ciphertexts from the crypto layer under the
  * config's content key (see `resolveConfigKey`). Refuses a document carrying
- * `policy` (ConfigPolicyFieldError).
+ * `policy` (ConfigPolicyFieldError), an archived version aside.
  */
 export async function buildConfigPushPayload(
   config: RdcConfig,
@@ -434,9 +434,15 @@ export async function buildConfigPushPayload(
     prior?: PushPrior;
     /** The content key to seal under, overriding the prior's (a CEK rotation keeps the pulled one). */
     configKey?: ConfigContentKey;
+    /**
+     * A version of the history that a key change seals again: one from before the policy record may hold a `policy`
+     * field, and dropping it would change the version. Nothing takes rules from there, and saving such a version as the
+     * current one is refused as ever.
+     */
+    archived?: boolean;
   }
 ): Promise<EncryptedConfigPayload> {
-  if ((config as { policy?: unknown }).policy !== undefined) {
+  if (!params.archived && (config as { policy?: unknown }).policy !== undefined) {
     throw new ConfigPolicyFieldError();
   }
   // The blob is JSON, so the commitments are computed over the JSON form too: an explicit-undefined key anywhere (a `knownHosts: undefined` in a rebuilt ssh pair) would otherwise commit a pointer the blob cannot carry, and the next push built from a pulled copy would drop it (anti-downgrade).
