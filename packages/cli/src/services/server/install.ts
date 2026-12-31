@@ -18,7 +18,7 @@
  *   dns        print the A/AAAA records and wait until both names resolve to the machine. A
  *              customer zone is never written; a name in a Rediacc-owned zone is, when
  *              CLOUDFLARE_API_TOKEN is set and the name does not resolve yet.
- *   tls        letsencrypt (HTTP-01), cloudflare (DNS-01 via the infra token) or byo (per-host
+ *   tls        letsencrypt (TLS-ALPN-01), cloudflare (DNS-01 via the infra token) or byo (per-host
  *              `renet proxy cert install`).
  *   repo       `repo create` when absent; a repo this install did not create is refused.
  *   template   `repo admin template apply --template elite`, then the sha256 of the files it wrote

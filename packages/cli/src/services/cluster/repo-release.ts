@@ -39,6 +39,7 @@ import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { controlDatastoreMount } from './cluster-kube.js';
 import { resolveExecutionTarget } from './cluster-target.js';
+import { assertManifestValues, manifestText } from './manifest-values.js';
 import { dispatch, repoKeySlug } from './repo-replicate.js';
 import { setsOfApp } from './sets-of-app.js';
 
@@ -121,65 +122,63 @@ export function renderCanaryOverlay(input: {
   weight: number;
   replicas: number;
 }): string {
+  assertManifestValues(input);
   const name = canarySetNameFor(input.repo);
-  return `apiVersion: apps/v1
-kind: Deployment
-metadata:
-  name: ${name}
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${name}
-spec:
-  replicas: ${input.replicas}
-  selector:
-    matchLabels:
-      app: ${name}
-  template:
-    metadata:
-      labels:
-        app: ${name}
-        ${REPLICA_LABEL}: ${name}
-    spec:
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: ${CANARY_RUN_AS_USER}
-        runAsGroup: ${CANARY_RUN_AS_USER}
-        seccompProfile:
-          type: RuntimeDefault
-      containers:
-        - name: canary
-          image: ${input.image}
-          securityContext:
-            allowPrivilegeEscalation: false
-            runAsNonRoot: true
-            runAsUser: ${CANARY_RUN_AS_USER}
-            capabilities:
-              drop: ["ALL"]
-          ports:
-            - containerPort: ${input.port}
-          env:
-            - { name: REDIACC_ROLE, value: canary }
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: ${name}
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${name}
-  annotations:
-    rediacc.service_name: ${name}
-    rediacc.service_port: "${input.port}"
-    rediacc.canary_of: ${input.service}
-    rediacc.weight: "${input.weight}"
-spec:
-  selector:
-    app: ${name}
-  ports:
-    - { port: ${input.port}, targetPort: ${input.port} }
-`;
+  const labels = { [INJECTED_LABEL]: 'true', [REPLICA_LABEL]: name };
+  const user = {
+    runAsNonRoot: true,
+    runAsUser: CANARY_RUN_AS_USER,
+  };
+  return manifestText([
+    {
+      apiVersion: 'apps/v1',
+      kind: 'Deployment',
+      metadata: { name, namespace: input.repo, labels },
+      spec: {
+        replicas: input.replicas,
+        selector: { matchLabels: { app: name } },
+        template: {
+          metadata: { labels: { app: name, [REPLICA_LABEL]: name } },
+          spec: {
+            securityContext: {
+              ...user,
+              runAsGroup: CANARY_RUN_AS_USER,
+              seccompProfile: { type: 'RuntimeDefault' },
+            },
+            containers: [
+              {
+                name: 'canary',
+                image: input.image,
+                securityContext: {
+                  allowPrivilegeEscalation: false,
+                  ...user,
+                  capabilities: { drop: ['ALL'] },
+                },
+                ports: [{ containerPort: input.port }],
+                env: [{ name: 'REDIACC_ROLE', value: 'canary' }],
+              },
+            ],
+          },
+        },
+      },
+    },
+    {
+      apiVersion: 'v1',
+      kind: 'Service',
+      metadata: {
+        name,
+        namespace: input.repo,
+        labels,
+        annotations: {
+          'rediacc.service_name': name,
+          'rediacc.service_port': String(input.port),
+          'rediacc.canary_of': input.service,
+          'rediacc.weight': String(input.weight),
+        },
+      },
+      spec: { selector: { app: name }, ports: [{ port: input.port, targetPort: input.port }] },
+    },
+  ]);
 }
 
 /**
@@ -190,6 +189,7 @@ export async function createCanary(options: CanaryOptions): Promise<void> {
   const service = options.service ?? options.repo;
   const setName = canarySetNameFor(options.repo);
   assertWeight(options.weight);
+  assertManifestValues(options);
   if (await getCanary(setName)) {
     throw new Error(
       `Repository "${options.repo}" already has a canary. Change its split with ` +

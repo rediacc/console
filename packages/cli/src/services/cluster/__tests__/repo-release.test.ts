@@ -106,11 +106,20 @@ describe('renderCanaryOverlay (rung 2 templating)', () => {
     expect(deployment).toMatch(/runAsUser: [1-9]\d*/);
     expect(deployment).toContain('type: RuntimeDefault');
     expect(deployment).toContain('allowPrivilegeEscalation: false');
-    expect(deployment).toContain('drop: ["ALL"]');
+    expect(deployment).toMatch(/drop:\s+- ALL\n/);
   });
 });
 
 describe('createCanary (create orchestrator)', () => {
+  it('starts nothing for a value that is no plain name', async () => {
+    mockState();
+    const exec = execMock();
+    const canary = { repo: 'shop', cluster: 'prod', port: 80, weight: 10 };
+    await expect(createCanary({ ...canary, image: 'shop v2' })).rejects.toThrow('--image');
+    expect(exec).not.toHaveBeenCalled();
+    expect(stored?.['shop-canary']).toBeUndefined();
+  });
+
   it('rung-0 snapshot FIRST, then applies the overlay and records state', async () => {
     mockState();
     const exec = execMock();

@@ -1,10 +1,10 @@
 /**
  * What `machine deprovision` says and asks before a server and everything on it is destroyed: which apps lie there, by the
- * machine's own list, and which of them have a backup in the cloud. Only a person answers it.
+ * machine's own list, and which of them have a backup in the cloud from this machine. Only a person answers it.
  */
 
 import { t } from '../../i18n/index.js';
-import { newestBackups } from '../../services/backup/backup-lines.js';
+import { type NewestBackup, newestBackupsSeenFrom } from '../../services/backup/newest-backups.js';
 import { configService } from '../../services/config/config-resources.js';
 import { shortName } from '../../services/config/short-name.js';
 import { outputService } from '../../services/core/output.js';
@@ -34,7 +34,7 @@ export async function mayDestroy(
   holds: readonly string[],
   isSure: boolean
 ): Promise<boolean> {
-  const apps = await sayApps(holds);
+  const apps = await sayApps(name, holds);
   if (isSure) {
     outputService.info(apps);
     return true;
@@ -43,40 +43,54 @@ export async function mayDestroy(
   return await askConfirm(t('commands.machine.deprovision.confirm', { name, apps }));
 }
 
-async function sayApps(holds: readonly string[]): Promise<string> {
+/** What is known of the cloud backup of one app on the machine. */
+function sayApp(app: string, machine: string, backup: NewestBackup | undefined): string {
+  if (backup === undefined) return t('commands.machine.deprovision.noBackup', { app });
+  const when = backup.at.slice(0, 10);
+  switch (backup.from) {
+    case 'here':
+      return t('commands.machine.deprovision.hasBackup', { app, machine, when });
+    case 'elsewhere':
+      return t('commands.machine.deprovision.backupElsewhere', {
+        ...{ app, machine, when, other: backup.machine },
+      });
+    default:
+      return t('commands.machine.deprovision.backupUnknown', { app, machine, when });
+  }
+}
+
+async function sayApps(machine: string, holds: readonly string[]): Promise<string> {
   if (holds.length === 0) return t('commands.machine.deprovision.holdsNothing');
   const names = holds.map(shortName);
-  const count = holds.length;
-  let backups: ReadonlyMap<string, string>;
+  let backups: ReadonlyMap<string, NewestBackup>;
   try {
-    backups = await newestBackups();
+    backups = await newestBackupsSeenFrom(machine);
   } catch (error) {
     const reason = error instanceof Error ? error.message : String(error);
     const unread = t('commands.machine.deprovision.backupsUnread', { reason });
-    return `${sayList(names, count, undefined)} ${unread}`;
+    return `${sayList(machine, names, undefined)} ${unread}`;
   }
   const guids = new Map(
     (await configService.listRepositories()).map((r) => [r.name, r.config.repositoryGuid])
   );
-  const all = holds.map((key, i) => ({ app: names[i], when: backups.get(guids.get(key) ?? '') }));
+  const all = holds.map((key, i) => ({ app: names[i], backup: backups.get(guids.get(key) ?? '') }));
   // The ones that are lost for good come first, so that none of them is only counted while a safe one is named.
-  const bare = all.filter(({ when }) => when === undefined);
-  const safe = all.filter(({ when }) => when !== undefined);
-  const said = [
-    ...bare.map(({ app }) => t('commands.machine.deprovision.noBackup', { app })),
-    ...safe.map(({ app, when }) =>
-      t('commands.machine.deprovision.hasBackup', { app, when: when?.slice(0, 10) })
-    ),
-  ];
-  return sayList(said, count, Math.max(0, bare.length - NAMED));
+  const order = [undefined, 'elsewhere', 'unknown', 'here'] as const;
+  const sorted = order.flatMap((from) => all.filter(({ backup }) => backup?.from === from));
+  const bare = sorted.filter(({ backup }) => backup?.from !== 'here').length;
+  const said = sorted.map(({ app, backup }) => sayApp(app, machine, backup));
+  return sayList(machine, said, Math.max(0, bare - NAMED));
 }
 
-/** `bareMore`: how many of those that are only counted have no backup; undefined when nobody could say. */
-function sayList(said: readonly string[], count: number, bareMore: number | undefined): string {
+/** `bareMore`: how many of those that are only counted are not known to have a backup from this machine; undefined when nobody could say. */
+function sayList(machine: string, said: readonly string[], bareMore: number | undefined): string {
+  const count = said.length;
   const apps = said.slice(0, NAMED).join(', ');
   const more = count - NAMED;
   if (more <= 0) return t('commands.machine.deprovision.holds', { count, apps });
   return bareMore === undefined
     ? t('commands.machine.deprovision.holdsMore', { count, apps, more })
-    : t('commands.machine.deprovision.holdsMoreBare', { count, apps, more, bare: bareMore });
+    : t('commands.machine.deprovision.holdsMoreBare', {
+        ...{ count, apps, more, machine, bare: bareMore },
+      });
 }

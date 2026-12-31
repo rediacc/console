@@ -83,6 +83,7 @@ const HARMLESS: Record<string, string> = {
         'renderDatastoreStatus',
         'renderSubscriptionStatus',
         'renderAutostartList',
+        'warnWhatStaysDown',
         'renderExactBrowse',
         'renderRepoDiff',
         'renderFreezeResult',

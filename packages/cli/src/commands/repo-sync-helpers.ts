@@ -334,6 +334,8 @@ export interface SyncConnectionContext {
   baseRemotePath?: string;
   /** Connect options for the SFTP fallback; leased from the pool when rsync is absent. */
   sftpConfig: SFTPClientConfig;
+  /** What rsync starts on the machine for a repository without a key of its own; absent, the key confines the transfer. */
+  remoteRsyncPath?: string;
 }
 
 export function isRsyncNotFoundError(err: unknown): boolean {

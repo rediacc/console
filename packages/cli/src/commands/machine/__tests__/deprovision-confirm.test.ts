@@ -23,6 +23,8 @@ const h = vi.hoisted(() => ({
   ip: '203.0.113.9',
   isAi: false,
   backups: vi.fn(),
+  /** The machines whose code the settings hold. */
+  codes: {} as Record<string, { machineCode: string; earlierCodes?: string[] }>,
 }));
 
 vi.mock('inquirer', () => ({
@@ -42,7 +44,11 @@ vi.mock('../../../services/tofu/index.js', () => ({
 }));
 vi.mock('../../../services/config/config-resources.js', () => ({
   configService: {
-    getCurrent: () => Promise.resolve({ resources: { machines: { 'old-1': { ip: h.ip } } } }),
+    getCurrent: () =>
+      Promise.resolve({
+        resources: { machines: { 'old-1': { ip: h.ip } } },
+        state: { machines: h.codes },
+      }),
     listRepositories: () => Promise.resolve(h.repos),
   },
 }));
@@ -71,7 +77,7 @@ beforeEach(() => {
     h.gone.push(isGone);
     return isGone;
   });
-  Object.assign(h, { holds: [], gone: [], repos: [], ip: '203.0.113.9', isAi: false });
+  Object.assign(h, { holds: [], gone: [], repos: [], ip: '203.0.113.9', isAi: false, codes: {} });
   h.backups.mockReset().mockResolvedValue({ streams: [] });
   h.asked = [];
   h.answer = false;
@@ -159,10 +165,11 @@ describe('machine deprovision: the question', () => {
 });
 
 describe('machine deprovision: the apps in the question', () => {
-  const stream = (repositoryGuid: string, newestSnapshotAt: string | null) => ({
-    repositoryGuid,
-    newestSnapshotAt,
-  });
+  const stream = (
+    repositoryGuid: string,
+    newestSnapshotAt: string | null,
+    machineId: string | null = 'code-old-1'
+  ) => ({ repositoryGuid, newestSnapshotAt, machineId });
   const ask = async (): Promise<string> => {
     onTerminal(true);
     await deprovision();
@@ -172,6 +179,10 @@ describe('machine deprovision: the apps in the question', () => {
   beforeEach(() => {
     h.holds = [...APPS];
     h.repos = APPS.map((name) => ({ name, config: { repositoryGuid: `guid of ${name}` } }));
+    h.codes = {
+      'old-1': { machineCode: 'code-old-1', earlierCodes: ['code-before'] },
+      'new-1': { machineCode: 'code-new-1' },
+    };
   });
 
   it('names each one with its newest cloud backup, and those without one first', async () => {
@@ -183,7 +194,55 @@ describe('machine deprovision: the apps in the question', () => {
       ],
     });
     expect(await ask()).toContain(
-      'Apps on it (3): blog (no cloud backup), mail:test (no cloud backup), shop (newest cloud backup: 2026-12-24).'
+      'Apps on it (3): blog (no cloud backup), mail:test (no cloud backup), shop (newest cloud backup from old-1: 2026-12-24).'
+    );
+  });
+
+  it('takes only a backup from this machine for the app on it, also when another machine has a newer one', async () => {
+    h.holds = ['shop:latest'];
+    h.backups.mockResolvedValue({
+      streams: [
+        stream('guid of shop:latest', '2026-12-20T10:00:00Z'),
+        stream('guid of shop:latest', '2026-12-24T10:00:00Z', 'code-new-1'),
+        stream('guid of shop:latest', '2026-12-25T10:00:00Z', 'a code nobody knows'),
+      ],
+    });
+    expect(await ask()).toContain('shop (newest cloud backup from old-1: 2026-12-20).');
+  });
+
+  it('takes one from before the machine was installed anew', async () => {
+    h.holds = ['shop:latest'];
+    h.backups.mockResolvedValue({
+      streams: [stream('guid of shop:latest', '2026-11-02T10:00:00Z', 'code-before')],
+    });
+    expect(await ask()).toContain('shop (newest cloud backup from old-1: 2026-11-02).');
+  });
+
+  it('says when only another machine has one, and from which, before the apps that have their own', async () => {
+    h.holds = ['shop:latest', 'blog:latest'];
+    h.backups.mockResolvedValue({
+      streams: [
+        stream('guid of shop:latest', '2026-12-20T10:00:00Z'),
+        stream('guid of blog:latest', '2026-12-24T10:00:00Z', 'code-new-1'),
+      ],
+    });
+    expect(await ask()).toContain(
+      'Apps on it (2): blog (no cloud backup from old-1, the newest one is from new-1: 2026-12-24), shop (newest'
+    );
+  });
+
+  it.each([
+    ['the code of the backup', { 'old-1': { machineCode: 'code-old-1' } }, 'a code nobody knows'],
+    ['the machine of the backup', { 'old-1': { machineCode: 'code-old-1' } }, null],
+    ['the code of this machine', { 'new-1': { machineCode: 'code-new-1' } }, 'code-new-1'],
+  ])('does not say whose it is when nobody knows %s', async (_, codes, machineId) => {
+    h.holds = ['shop:latest'];
+    h.codes = codes;
+    h.backups.mockResolvedValue({
+      streams: [stream('guid of shop:latest', '2026-12-24T10:00:00Z', machineId)],
+    });
+    expect(await ask()).toContain(
+      'shop (newest cloud backup: 2026-12-24, and it is not known whether it is from old-1).'
     );
   });
 
@@ -193,7 +252,7 @@ describe('machine deprovision: the apps in the question', () => {
     h.backups.mockResolvedValue({ streams: [stream('guid of g:latest', '2026-12-24T10:00:00Z')] });
     const question = await ask();
     expect(question).toContain('Apps on it (7): a (no cloud backup)');
-    expect(question).toContain('and 2 more, 1 of those without a cloud backup.');
+    expect(question).toContain('and 2 more, 1 of those without a known cloud backup from old-1.');
   });
 
   it('says that nobody knows about the backups when the account server is silent', async () => {

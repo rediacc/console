@@ -4,6 +4,7 @@ import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
+import { type PlannedStep, planStep } from '../services/jobs/steps.js';
 import { notRunningYet } from '../services/repo/never-started.js';
 import { probeRepoMounted } from '../services/repo/repo-mount-check.js';
 import { ERROR_CODES } from '../types/errors.js';
@@ -12,30 +13,13 @@ import { executeRepoFunction, recordedDatastoreMount } from '../utils/repo-execu
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
 import { type AutostartListOptions, handleAutostartList } from './repo-autostart-list.js';
+import { resolveAutostartRef, staysDownStep } from './repo-autostart-ref.js';
 import { settleRepoJob } from './repo-job-outcome.js';
 import { ownershipParams, renderRootOwnedDryRun } from './repo-ownership-params.js';
 import { registerRepoPolicyCommand } from './repo-policy.js';
 import { registerRepoPromoteCommand } from './repo-promote.js';
 import { registerRepoPruneCommand } from './repo-prune.js';
 import { registerRepoTrimCommand } from './repo-trim.js';
-
-/**
- * Autostart is a DOCKER-only verb: it installs a systemd unit that mounts the repo
- * and runs its compose on boot. A kubernetes repo's workload is the cluster's job,
- * not systemd's, so refuse a cluster-placed ref with the reason. This inlines what
- * `assertDockerOnly` used to do from the (now dead) `--cluster` flag; the ref tells
- * us the placement, so the refusal is now based on what the repo IS rather than on
- * what the operator typed.
- */
-async function resolveAutostartRef(
-  ref: string
-): Promise<{ name: string; repoKey: string; machineName: string }> {
-  const { name, repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
-  if (kubeCluster) {
-    throw new ValidationError(t('errors.cluster.dockerOnlyVerb', { verb: 'autostart' }));
-  }
-  return { name, repoKey, machineName };
-}
 
 /** The all-repos form has no ref to derive from, so -m is how it names its target. */
 function requireMachine(machine: string | undefined): string {
@@ -50,12 +34,13 @@ async function executeMachineFunction(
   verb: string,
   functionName: string,
   options: { machine: string; debug?: boolean; skipRouterRestart?: boolean },
-  messages: { starting: string; completed: string; failed: string }
+  messages: { starting: string; completed: string; failed: string },
+  steps: PlannedStep[] = []
 ): Promise<void> {
   await assertMachineExists(options.machine);
   outputService.info(messages.starting);
 
-  // One machine job and no client follow-up: the completed line is the only tail, printed once the job is seen to succeed.
+  // One machine job: the completed line is printed once the job is seen to succeed.
   const outcome = await runCommandJob(
     verb,
     {
@@ -65,7 +50,7 @@ async function executeMachineFunction(
       debug: options.debug,
       skipRouterRestart: options.skipRouterRestart,
     },
-    []
+    steps
   );
   if (settleRepoJob(verb, outcome, outcome.result.error ?? messages.failed)) {
     outputService.success(messages.completed);
@@ -295,7 +280,10 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
               {},
               {
                 ...options,
-                job: { verb: 'repo admin autostart enable', steps: [] },
+                job: {
+                  verb: 'repo admin autostart enable',
+                  steps: [await staysDownStep(machineName, repoKey)],
+                },
               },
               {
                 starting: t('commands.repo.admin.autostart.enable.starting', {
@@ -318,7 +306,8 @@ export function registerExtendedRepoCommands(repo: Command, admin: Command): voi
                 }),
                 completed: t('commands.repo.admin.autostart.enable.completedAll'),
                 failed: t('commands.repo.admin.autostart.enable.failedAll'),
-              }
+              },
+              [planStep('warnWhatStaysDown', { machine })]
             );
           }
         } catch (error) {

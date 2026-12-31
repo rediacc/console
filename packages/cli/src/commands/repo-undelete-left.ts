@@ -9,6 +9,7 @@ import type { UndeleteAnswer } from '../services/repo/deleted-contract.js';
 import { readRefusal } from '../services/repo/deleted-week.js';
 import { faultOf, machineWords } from '../services/repo/machine-words.js';
 import type { Returning } from '../services/repo/undelete.js';
+import { sayWhatStaysDown } from './repo-autostart-stays-down.js';
 
 /** Why a call failed. What rdc says of a license is its own text, and an AI may read it. */
 const whyNot = (result: ExecuteResult): string =>
@@ -32,7 +33,9 @@ export async function switchAutostartOn({
     captureOutput: true,
     probe: true,
   });
-  if (!result.success) {
+  if (result.success) {
+    await sayWhatStaysDown(machine, { guid, name, datastore });
+  } else {
     const command = `rdc repo admin autostart enable ${name}`;
     outputService.warn(
       t('commands.repo.undelete.autostartFailed', { name, reason: whyNot(result), command })

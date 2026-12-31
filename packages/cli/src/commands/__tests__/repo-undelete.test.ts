@@ -40,6 +40,8 @@ const h = vi.hoisted(() => ({
   undelete: [] as unknown[],
   lists: {} as Record<string, object | Error>,
   autostart: true,
+  /** What the machine says of the autostart when it is on. */
+  autostartState: undefined as string | undefined,
   calls: [] as Call[],
   /** What the account server does with a cancel. */
   server: undefined as unknown,
@@ -100,6 +102,13 @@ vi.mock('../../services/config/config-base.js', () => ({
 const nextUndelete = vi.hoisted(
   () => (): unknown => (h.undelete.length > 1 ? h.undelete.shift() : h.undelete[0])
 );
+/** Of the autostart: its list, or the answer to switching it on. */
+const autostartOf = vi.hoisted(() => (functionName: string): unknown => {
+  if (functionName === 'repository_autostart_list') {
+    return { repositories: [{ name: SHOP, state: h.autostartState }] };
+  }
+  return h.autostart ? {} : new Error('no');
+});
 const answerOf = vi.hoisted(() => (call: Call): unknown => {
   h.calls.push(call);
   if (call.functionName === 'repository_undelete') {
@@ -108,7 +117,7 @@ const answerOf = vi.hoisted(() => (call: Call): unknown => {
   if (call.functionName === 'repository_deleted_list') return h.lists[call.machineName];
   if (call.functionName === 'repository_arriving_drop') return h.drop;
   if (call.functionName === 'network_used') return { ids: [] };
-  return h.autostart ? {} : new Error('no');
+  return autostartOf(call.functionName);
 });
 vi.mock('../../services/executor/executor-factory.js', () => ({
   isBackgroundRequested: () => false,
@@ -221,6 +230,7 @@ beforeEach(() => {
     undelete: [example('undelete')],
     lists: { m1: { ...example('deleted_list'), lives: false }, box2: GONE },
     autostart: true,
+    autostartState: undefined,
     calls: [],
     server: { cancelled: true },
     sent: [],
@@ -440,6 +450,16 @@ describe('a name or a number that is taken', () => {
     expect(said()).toContain('networkNotSearched');
     expect(said()).toContain('undelete.grants');
     expect(h.calls.map((c) => c.functionName)).not.toContain('repository_docker_grants');
+  });
+
+  it('says that the autostart is on and the machine cannot start the app by itself', async () => {
+    await run('shop');
+    expect(said()).not.toContain('staysDown');
+    Object.assign(h, { live: {}, archive: [structuredClone(RECORD)], said: [] });
+    h.autostartState = 'needs-secrets';
+    h.undelete = [example('undelete')];
+    await run('shop');
+    expect(said()).toMatch(/enable\.staysDown:.*"name":"shop","command":"rdc repo up shop"/);
   });
 
   it('says so when it got no number, and when the autostart could not be switched on', async () => {

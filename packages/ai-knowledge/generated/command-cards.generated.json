@@ -2772,9 +2772,9 @@
       "review": {
         "by": "re-review-1230",
         "at": "2026-12-30",
-        "sourceHash": "7c24848feb3cb4beb6e689b1d0283918b387f57a18674f33a375719a3e7f01ba"
+        "sourceHash": "d6987809d283911c2f604f6376b4fe98cbc441e91c40d32d2cfd969996455035"
       },
-      "sourcesHash": "297fe288a89cd8ceedbfd9c638c04e117ab9f7137ea061d721f9946874d7e87b"
+      "sourcesHash": "03b35a298eeb2b18adcc9bab625d26ad3e89164a8c82701a0a405de12f9384c9"
     },
     "plan refresh": {
       "purpose": "Refreshes the licenses from the account server.",
@@ -2932,11 +2932,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "fbbdd2a094bf664dfd81ceee28f8132246f7b92510b6de616b030882f86af8bb"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d1bf768004feb329ba72446a5b384c14a1d084b2381ea06b3e6e71a4a4310765"
       },
-      "sourcesHash": "91fcf9a8d7070ce6f5fc8ec49843a870ce6874c951b828f6eaec942faea9b9fe"
+      "sourcesHash": "93ca9491de0cf58b5d40e028f80a96f5bd47fe0be22d7d521b178312fb73de53"
     },
     "repo admin autostart enable": {
       "purpose": "Enables autostart for a repository, or for all of them when no name is given.",
@@ -2959,11 +2959,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "fbbdd2a094bf664dfd81ceee28f8132246f7b92510b6de616b030882f86af8bb"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d1bf768004feb329ba72446a5b384c14a1d084b2381ea06b3e6e71a4a4310765"
       },
-      "sourcesHash": "07797a03115baf7a71f27fb84b4bd888cf2f5aee4d2c02766a00f3fb0500c0cc"
+      "sourcesHash": "aadbdad9db8acf3bfecaeeeb977f7b5432e7eb740a569adc6f8154ed20c087a5"
     },
     "repo admin autostart list": {
       "purpose": "Lists the repositories that have autostart enabled.",
@@ -2986,11 +2986,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "fbbdd2a094bf664dfd81ceee28f8132246f7b92510b6de616b030882f86af8bb"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d1bf768004feb329ba72446a5b384c14a1d084b2381ea06b3e6e71a4a4310765"
       },
-      "sourcesHash": "044a5ffbd9a7dae99fbbf1e3a5d04d135011dd7a0054b00bd8e472746be1a2e3"
+      "sourcesHash": "1729dd49ba1e3085d29ec99f4ac76f8dd33a92eeb79f99d204de42d508d76bbf"
     },
     "repo admin fsck": {
       "purpose": "Checks the config references against the objects on the machine. Exits 1 when this config names no app although the machine holds some.",
@@ -3040,11 +3040,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "fbbdd2a094bf664dfd81ceee28f8132246f7b92510b6de616b030882f86af8bb"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d1bf768004feb329ba72446a5b384c14a1d084b2381ea06b3e6e71a4a4310765"
       },
-      "sourcesHash": "65bdfc4a21f1ba3b27d0776eb57f3fec7db654136edf747bb9fa319af23c00a6"
+      "sourcesHash": "1b547e8f50fb3c855fa1606b84f3d3c7026e345a2daecb3e0776ed899bc21fbd"
     },
     "repo admin template apply": {
       "purpose": "Applies a template to a repository.",
@@ -3067,11 +3067,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "fbbdd2a094bf664dfd81ceee28f8132246f7b92510b6de616b030882f86af8bb"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d1bf768004feb329ba72446a5b384c14a1d084b2381ea06b3e6e71a4a4310765"
       },
-      "sourcesHash": "b882ce33e6303bbf22a56b656f78aaf13d34212f6c3573ada70302f6703d0997"
+      "sourcesHash": "b1496422945df45a4d978399cc2e947f550b2e694cad064c5595385626c49732"
     },
     "repo admin validate": {
       "purpose": "Validates the integrity of a repository.",
@@ -3094,11 +3094,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "fbbdd2a094bf664dfd81ceee28f8132246f7b92510b6de616b030882f86af8bb"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d1bf768004feb329ba72446a5b384c14a1d084b2381ea06b3e6e71a4a4310765"
       },
-      "sourcesHash": "9de5fe183f2ffba90b7d88e6ecbddcf9d4e9eb2e6a5ec6c864f4519228f2f645"
+      "sourcesHash": "25e648d1e2dd9517efdd123821180923942f461d2ca74d3c51e8e0793447e451"
     },
     "repo canary create": {
       "purpose": "Starts a canary: runs a new image on a share of the live traffic.",
@@ -3559,11 +3559,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "fbbdd2a094bf664dfd81ceee28f8132246f7b92510b6de616b030882f86af8bb"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d1bf768004feb329ba72446a5b384c14a1d084b2381ea06b3e6e71a4a4310765"
       },
-      "sourcesHash": "3904f9af1b8b63000cafd0400559d7ed7197d0adffd9bc5d8a69cb76e4a06b17"
+      "sourcesHash": "783c8f1118537f0c43443d8b8bd61ef07873aaf79c80aa212fb13fe6b61b0076"
     },
     "repo flows": {
       "purpose": "Lists the network flows recorded for a repository.",
@@ -4329,11 +4329,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1229",
-        "at": "2026-12-29",
-        "sourceHash": "fbbdd2a094bf664dfd81ceee28f8132246f7b92510b6de616b030882f86af8bb"
+        "by": "re-review-1230",
+        "at": "2026-12-30",
+        "sourceHash": "d1bf768004feb329ba72446a5b384c14a1d084b2381ea06b3e6e71a4a4310765"
       },
-      "sourcesHash": "17c6f99f1181b93810c1ad0206af940bb8bcd9384feca7c005e0417b30e593a9"
+      "sourcesHash": "d07e0d4a5a8af99e06051fdb2569cfb096231908a7748a17a53486b8afd36791"
     },
     "repo route reset": {
       "purpose": "Points the routes of a grand repository back at its own containers.",

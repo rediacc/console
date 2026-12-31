@@ -74,6 +74,7 @@ vi.mock('../../services/machine/ssh-connection.js', () => ({
       port: 22,
       user: 'root',
       privateKey: 'KEY',
+      ownKey: true,
       known_hosts: 'kh',
       universalUser: 'rediacc',
       workingDirectory: '/mnt/repo',

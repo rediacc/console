@@ -374,6 +374,12 @@ function expectSettledCreate(): void {
 }
 
 describe('replicateRepo (create)', () => {
+  it('starts nothing for a value that is no plain name', async () => {
+    await expect(replicateRepo({ ...CREATE, pvc: 'data/x' })).rejects.toThrow('--pvc');
+    expect(names()).toEqual([]);
+    expect(set()).toBeUndefined();
+  });
+
   it('runs the fork, then per replica attach and open, then the publish, and records ready', async () => {
     await replicateRepo(CREATE);
 

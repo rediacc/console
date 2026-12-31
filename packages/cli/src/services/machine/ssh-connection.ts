@@ -23,6 +23,8 @@ export interface ConnectionDetails {
   repositoryPath?: string;
   networkId?: string;
   repositoryGuid?: string;
+  /** True when privateKey is the repository's own: the machine confines every session of it to the repository. */
+  ownKey?: boolean;
   /**
    * Kubernetes namespace to pin the kubectl current-context to for a
    * `--cluster -r <repo>` session (design D14). Set by
@@ -145,10 +147,14 @@ function buildMachineEnvFromVault(
   };
 }
 
+/**
+ * Everything a session on a machine needs. `withMachineKey` leaves a repository's own key out: that key opens the mount of the repository and nothing else, which one in a cluster does not have.
+ */
 export async function getSSHConnectionDetails(
   teamName: string,
   machineName: string,
-  repositoryName?: string
+  repositoryName?: string,
+  { withMachineKey = false }: { withMachineKey?: boolean } = {}
 ): Promise<ConnectionDetails> {
   debugLog(
     `Getting SSH connection details for team=${teamName}, machine=${machineName}, repository=${repositoryName ?? '(none)'}`
@@ -205,12 +211,14 @@ export async function getSSHConnectionDetails(
   // Use per-repo SSH key if available (enables server-side sandbox via authorized_keys command=).
   // Falls back to team key for repos without per-repo keys.
   let privateKey = baseInfo.privateKey;
-  if (repositoryName) {
+  let ownKey = false;
+  if (repositoryName && !withMachineKey) {
     // Dynamic import to avoid circular dependency
     const { configService } = await import('../config/config-resources.js');
     const repoConfig = await configService.getRepository(repositoryName);
     if (repoConfig?.sshPrivateKey) {
       privateKey = repoConfig.sshPrivateKey;
+      ownKey = true;
       debugLog(`Using per-repo SSH key for ${repositoryName}`);
     }
   }
@@ -220,6 +228,7 @@ export async function getSSHConnectionDetails(
     user: baseInfo.sshUser,
     port: baseInfo.port,
     privateKey,
+    ownKey,
     known_hosts: baseInfo.knownHosts,
     datastore: baseInfo.datastore,
     universalUser: baseInfo.universalUser,

@@ -37,12 +37,15 @@ interface NamedAutostart {
   unread: { datastore: string; reason: string }[];
 }
 
-/** The autostart repositories of one named datastore; throws renet's reason when it cannot be listed. */
-async function listDatastore(machineName: string, datastore: string): Promise<AutostartEntry[]> {
+/** The autostart repositories of one datastore, the default one when none is named; throws renet's reason when it cannot be listed. */
+export async function listDatastore(
+  machineName: string,
+  datastore?: string
+): Promise<AutostartEntry[]> {
   const answer = await getExecutor().execute({
     functionName: 'repository_autostart_list',
     machineName,
-    datastore,
+    ...(datastore !== undefined && { datastore }),
     params: {},
     captureOutput: true,
     quietSpinners: true,
@@ -93,6 +96,15 @@ async function listNamedDatastores(machineName: string): Promise<NamedAutostart>
   return result;
 }
 
+/** The autostart repositories of every datastore of the machine. */
+export async function listAllDatastores(
+  machineName: string
+): Promise<{ repositories: AutostartEntry[]; unread: { reason: string }[] }> {
+  const own = await listDatastore(machineName);
+  const named = await listNamedDatastores(machineName);
+  return { repositories: [...own, ...named.repositories], unread: named.unread };
+}
+
 /** What a person reads of a datastore whose apps the list does not have. */
 const unreadText = ({ datastore, reason }: NamedAutostart['unread'][number]): string =>
   datastore === ALL_OTHERS
@@ -100,7 +112,7 @@ const unreadText = ({ datastore, reason }: NamedAutostart['unread'][number]): st
     : t('commands.repo.admin.autostart.list.datastoreNotRead', { datastore, reason });
 
 /** The coded state renet reports for a repo whose last start used managed secrets (left down for a client start). */
-const NEEDS_SECRETS = 'needs-secrets';
+export const NEEDS_SECRETS = 'needs-secrets';
 
 export interface AutostartListOptions {
   machine: string;

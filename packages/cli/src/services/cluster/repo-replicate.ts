@@ -36,6 +36,7 @@ import { configService } from '../config/config-resources.js';
 import { callFailed } from '../executor/busy.js';
 import { getExecutor } from '../executor/executor-factory.js';
 import { machineConnections } from '../machine/machine-connection.js';
+import { assertManifestValues, manifestText } from './manifest-values.js';
 import { setsOfApp } from './sets-of-app.js';
 
 /** Labels every replicate-generated object carries, for enumerate + teardown. */
@@ -302,45 +303,40 @@ export interface ReplicaPlacement {
  * orchestrator applies the returned YAML.
  */
 export function renderReplicaSet(input: ReplicaRenderInput): string {
-  const docs: string[] = [];
-  for (const r of input.replicas) {
-    docs.push(renderReplicaPV(input, r));
-  }
-  docs.push(renderReplicaStatefulSet(input));
-  docs.push(renderReadService(input));
-  docs.push(renderWriteService(input));
-  return docs.join('---\n');
+  assertManifestValues({ ...input, replicas: input.replicas.length });
+  return manifestText([
+    ...input.replicas.map((r) => replicaPV(input, r)),
+    replicaStatefulSet(input),
+    readService(input),
+    writeService(input),
+  ]);
+}
+
+function replicaLabels(input: ReplicaRenderInput): Record<string, string> {
+  return { [INJECTED_LABEL]: 'true', [REPLICA_LABEL]: input.setName };
 }
 
 /** A `local` PV pinned (nodeAffinity) to the node holding this replica's fork. */
-function renderReplicaPV(input: ReplicaRenderInput, r: ReplicaPlacement): string {
-  const pvName = `${input.setName}-${r.index}-${input.pvc}`;
-  return `apiVersion: v1
-kind: PersistentVolume
-metadata:
-  name: ${pvName}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${input.setName}
-spec:
-  storageClassName: rediacc-ds-${input.datastore}
-  capacity: { storage: 1Gi }
-  accessModes: [ReadWriteOnce]
-  persistentVolumeReclaimPolicy: Retain
-  volumeMode: Filesystem
-  local:
-    path: ${r.mountPath}/mounts/volumes/${input.repoGuid}/${input.pvc}
-  nodeAffinity:
-    required:
-      nodeSelectorTerms:
-        - matchExpressions:
-            - key: ${r.datastoreLabel}
-              operator: In
-              values: ["true"]
-  claimRef:
-    namespace: ${input.repo}
-    name: ${input.pvc}-${input.setName}-${r.index - 1}
-`;
+function replicaPV(input: ReplicaRenderInput, r: ReplicaPlacement): object {
+  const onItsNode = { key: r.datastoreLabel, operator: 'In', values: ['true'] };
+  return {
+    apiVersion: 'v1',
+    kind: 'PersistentVolume',
+    metadata: { name: `${input.setName}-${r.index}-${input.pvc}`, labels: replicaLabels(input) },
+    spec: {
+      storageClassName: `rediacc-ds-${input.datastore}`,
+      capacity: { storage: '1Gi' },
+      accessModes: ['ReadWriteOnce'],
+      persistentVolumeReclaimPolicy: 'Retain',
+      volumeMode: 'Filesystem',
+      local: { path: `${r.mountPath}/mounts/volumes/${input.repoGuid}/${input.pvc}` },
+      nodeAffinity: { required: { nodeSelectorTerms: [{ matchExpressions: [onItsNode] }] } },
+      claimRef: {
+        namespace: input.repo,
+        name: `${input.pvc}-${input.setName}-${r.index - 1}`,
+      },
+    },
+  };
 }
 
 /**
@@ -348,91 +344,74 @@ spec:
  * anti-affinity, running the engine with REDIACC_ROLE=replica (so the app knows
  * it is a throwaway read copy). Each pod's PVC is pre-bound to its `local` PV.
  */
-function renderReplicaStatefulSet(input: ReplicaRenderInput): string {
-  return `apiVersion: apps/v1
-kind: StatefulSet
-metadata:
-  name: ${input.setName}
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${input.setName}
-spec:
-  serviceName: ${input.repo}-ro
-  replicas: ${input.replicas.length}
-  selector:
-    matchLabels:
-      ${REPLICA_LABEL}: ${input.setName}
-  template:
-    metadata:
-      labels:
-        ${REPLICA_LABEL}: ${input.setName}
-        app: ${input.setName}
-    spec:
-      affinity:
-        podAntiAffinity:
-          requiredDuringSchedulingIgnoredDuringExecution:
-            - labelSelector:
-                matchLabels:
-                  ${REPLICA_LABEL}: ${input.setName}
-              topologyKey: kubernetes.io/hostname
-      containers:
-        - name: replica
-          image: ${input.image}
-          ports:
-            - containerPort: ${input.port}
-          env:
-            - { name: REDIACC_ROLE, value: replica }
-          volumeMounts:
-            - { name: ${input.pvc}, mountPath: /data }
-  volumeClaimTemplates:
-    - metadata:
-        name: ${input.pvc}
-        labels:
-          ${INJECTED_LABEL}: "true"
-          ${REPLICA_LABEL}: ${input.setName}
-      spec:
-        accessModes: [ReadWriteOnce]
-        storageClassName: rediacc-ds-${input.datastore}
-        resources:
-          requests:
-            storage: 1Gi
-`;
+function replicaStatefulSet(input: ReplicaRenderInput): object {
+  const own = { [REPLICA_LABEL]: input.setName };
+  const onOtherNodes = {
+    labelSelector: { matchLabels: own },
+    topologyKey: 'kubernetes.io/hostname',
+  };
+  return {
+    apiVersion: 'apps/v1',
+    kind: 'StatefulSet',
+    metadata: { name: input.setName, namespace: input.repo, labels: replicaLabels(input) },
+    spec: {
+      serviceName: `${input.repo}-ro`,
+      replicas: input.replicas.length,
+      selector: { matchLabels: own },
+      template: {
+        metadata: { labels: { ...own, app: input.setName } },
+        spec: {
+          affinity: {
+            podAntiAffinity: { requiredDuringSchedulingIgnoredDuringExecution: [onOtherNodes] },
+          },
+          containers: [
+            {
+              name: 'replica',
+              image: input.image,
+              ports: [{ containerPort: input.port }],
+              env: [{ name: 'REDIACC_ROLE', value: 'replica' }],
+              volumeMounts: [{ name: input.pvc, mountPath: '/data' }],
+            },
+          ],
+        },
+      },
+      volumeClaimTemplates: [
+        {
+          metadata: { name: input.pvc, labels: replicaLabels(input) },
+          spec: {
+            accessModes: ['ReadWriteOnce'],
+            storageClassName: `rediacc-ds-${input.datastore}`,
+            resources: { requests: { storage: '1Gi' } },
+          },
+        },
+      ],
+    },
+  };
 }
 
 /** `<repo>-ro` Service: load-balances reads across the replica pods (or headless). */
-function renderReadService(input: ReplicaRenderInput): string {
-  const clusterIP = input.headless ? '\n  clusterIP: None' : '';
-  return `apiVersion: v1
-kind: Service
-metadata:
-  name: ${input.repo}-ro
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${input.setName}
-spec:${clusterIP}
-  selector:
-    ${REPLICA_LABEL}: ${input.setName}
-  ports:
-    - { port: ${input.port}, targetPort: ${input.port} }
-`;
+function readService(input: ReplicaRenderInput): object {
+  return {
+    apiVersion: 'v1',
+    kind: 'Service',
+    metadata: { name: `${input.repo}-ro`, namespace: input.repo, labels: replicaLabels(input) },
+    spec: {
+      ...(input.headless ? { clusterIP: 'None' } : {}),
+      selector: { [REPLICA_LABEL]: input.setName },
+      ports: [{ port: input.port, targetPort: input.port }],
+    },
+  };
 }
 
 /** `<repo>-rw` Service: routes writes to the PRIMARY pod only. */
-function renderWriteService(input: ReplicaRenderInput): string {
-  return `apiVersion: v1
-kind: Service
-metadata:
-  name: ${input.repo}-rw
-  namespace: ${input.repo}
-  labels:
-    ${INJECTED_LABEL}: "true"
-    ${REPLICA_LABEL}: ${input.setName}
-spec:
-  selector:
-    app: ${input.primaryApp}
-  ports:
-    - { port: ${input.port}, targetPort: ${input.port} }
-`;
+function writeService(input: ReplicaRenderInput): object {
+  return {
+    apiVersion: 'v1',
+    kind: 'Service',
+    metadata: { name: `${input.repo}-rw`, namespace: input.repo, labels: replicaLabels(input) },
+    spec: {
+      selector: { app: input.primaryApp },
+      ports: [{ port: input.port, targetPort: input.port }],
+    },
+  };
 }

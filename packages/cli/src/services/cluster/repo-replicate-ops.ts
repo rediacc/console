@@ -31,6 +31,7 @@ import { jsonParam } from '../jobs/steps-support.js';
 import { ClusterPhasePendingError, type ClusterPhaseResult } from './cluster-job.js';
 import { controlDatastoreMount } from './cluster-kube.js';
 import { resolveExecutionTarget } from './cluster-target.js';
+import { assertManifestValues } from './manifest-values.js';
 import {
   forgetReplicaSet,
   getReplicaSet,
@@ -138,6 +139,7 @@ function placementFailure(error: unknown, set: ReplicaSet, placed: string[]): un
  * Re-running a set still `placing` resumes it.
  */
 export async function replicateRepo(options: ReplicateOptions): Promise<void> {
+  assertManifestValues(options);
   const own = await replicaSetsOf(options.repo);
   // A set that is ready says no, also beside another one that is still being placed.
   const [setName, existing] = own.find(([, set]) => set.phase !== 'placing') ??

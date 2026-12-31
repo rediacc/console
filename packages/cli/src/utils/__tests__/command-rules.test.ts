@@ -293,6 +293,24 @@ const PARITY: { path: string; rule: number; argv: string[]; message: string }[] 
     message: '--kept-disks needs --purge-archived.',
   },
   {
+    path: 'machine status',
+    rule: 0,
+    argv: ['m', '--health-check', '--stability-check'],
+    message: 'Pass at most one of --health-check, --stability-check, --strict.',
+  },
+  {
+    path: 'machine status',
+    rule: 0,
+    argv: ['m', '--stability-check', '--strict'],
+    message: 'Pass at most one of --health-check, --stability-check, --strict.',
+  },
+  {
+    path: 'machine status',
+    rule: 0,
+    argv: ['m', '--health-check', '--strict'],
+    message: 'Pass at most one of --health-check, --stability-check, --strict.',
+  },
+  {
     path: 'machine restart-services',
     rule: 0,
     argv: ['m', '--repo', 'shop'],

@@ -150,6 +150,12 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     true
   ),
   privateStep(
+    'warnWhatStaysDown',
+    'success',
+    ['machine', 'guid', 'datastore'],
+    () => import('../../commands/repo-autostart-stays-down.js')
+  ),
+  privateStep(
     'renderExactBrowse',
     'success',
     ['action', 'target'],

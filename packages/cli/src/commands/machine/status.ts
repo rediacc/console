@@ -35,6 +35,7 @@ import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import type { RenetProcess } from '../../services/renet/renet-daemons.js';
 import type { InfraConfig, MachineConfig } from '../../types/index.js';
 import { ambiguous, notFound } from '../../utils/cli-exit-error.js';
+import { oneOf, rulesOn } from '../../utils/command-rules.js';
 import { extractAutoRoute, extractCustomDomain } from '../../utils/domain-helpers.js';
 import { getOutputFormat, handleError } from '../../utils/errors.js';
 import {
@@ -1183,6 +1184,9 @@ export function registerStatusCommand(machine: Command): void {
         handleError(error);
       }
     });
+
+  // Each of the three decides alone how the call ends.
+  rulesOn(machine, 'status', [oneOf(['health-check', 'stability-check', 'strict'])]);
 }
 
 // Opt-in cert-cache sync after `rdc machine status --sync-certs`. Opt-in because this is a read-only query command today and a network-touching side effect would surprise operators who don't expect it.

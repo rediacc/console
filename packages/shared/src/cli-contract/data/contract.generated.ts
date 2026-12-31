@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'b5271278affcf1e9';
+export const CLI_CONTRACT_VERSION = '4143e582f5a9f603';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "b5271278affcf1e9",
+  "version": "4143e582f5a9f603",
   "languages": [
     "en"
   ],
@@ -11233,7 +11233,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.machine.infra.set.optionCertEmail",
-          "label": "Email for TLS certificate notifications (shared across machines)"
+          "label": "Email address that Let's Encrypt gets for the certificates (shared across machines). It sends no expiry notices"
         },
         {
           "flags": "--cf-dns-token <token>",
@@ -12695,6 +12695,17 @@ export const CLI_CONTRACT: CliContract = {
         }
       ],
       "hasSubcommands": false,
+      "rules": [
+        {
+          "kind": "oneOf",
+          "names": [
+            "health-check",
+            "stability-check",
+            "strict"
+          ],
+          "required": false
+        }
+      ],
       "examples": [
         {
           "command": "rdc machine status prod-1",
@@ -23361,7 +23372,7 @@ export const CLI_CONTRACT: CliContract = {
           ],
           "tier": "common",
           "descriptionKey": "commands.server.install.optionTls",
-          "label": "How the certificate is obtained: letsencrypt (HTTP-01), cloudflare (DNS-01) or byo (an existing certificate)"
+          "label": "How the certificate is obtained: letsencrypt (proof over TLS, port 443 has to be open), cloudflare (proof by DNS) or byo (an existing certificate)"
         },
         {
           "flags": "--cf-token <token>",
@@ -23383,7 +23394,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.server.install.optionCertEmail",
-          "label": "Email Let's Encrypt sends expiry notices to (default: the owner)"
+          "label": "Email address that Let's Encrypt gets for the certificates (default: the owner). It sends no expiry notices"
         },
         {
           "flags": "--tls-cert <file>",

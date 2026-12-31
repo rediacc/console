@@ -19,6 +19,7 @@ const ONLY_SHOWS: ReadonlyMap<string, (params: Params) => boolean> = new Map([
   ['renderGpuList', ALWAYS],
   ['renderDatastoreStatus', ALWAYS],
   ['renderAutostartList', ALWAYS],
+  ['warnWhatStaysDown', ALWAYS],
   ['renderExactBrowse', ALWAYS],
   ['renderRepoList', ALWAYS],
   ['renderRepoLog', ALWAYS],

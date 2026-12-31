@@ -308,7 +308,7 @@ Set infrastructure configuration for a machine (machine-specific: IPs, domain, p
 - `--public-ipv6 <ip>`: Public IPv6 address (per-machine). Pass `none` to take it away.
 - `--private-address <ip>`: Address of the machine on a private network or VPN, where apps with private addresses are served (per-machine). Pass `none` to take it away.
 - `--base-domain <domain>`: Base domain for applications (per-machine)
-- `--cert-email <email>`: Email for TLS certificate notifications (shared across machines)
+- `--cert-email <email>`: Email address that Let's Encrypt gets for the certificates (shared across machines). It sends no expiry notices
 - `--cf-dns-token <token>`: Cloudflare DNS API token for ACME DNS-01 challenge (shared across machines). Pass `-` to read it from stdin.
 - `--tcp-ports <ports>`: TCP ports to forward (comma-separated, e.g., 25,143,465)
 - `--udp-ports <ports>`: UDP ports to forward (comma-separated, e.g., 53)
@@ -2999,9 +2999,9 @@ Install the self-hosted account server on an existing machine: check the machine
 - `--repo <name>`: Repository name (default: elite)
 - `--size <size>`: Repository size (default: 10G)
 - `--owner <email>`: Email of the owner account, created during the install (default: the logged-in account)
-- `--tls <method>`: How the certificate is obtained: letsencrypt (HTTP-01), cloudflare (DNS-01) or byo (an existing certificate)
+- `--tls <method>`: How the certificate is obtained: letsencrypt (proof over TLS, port 443 has to be open), cloudflare (proof by DNS) or byo (an existing certificate)
 - `--cf-token <token>`: Cloudflare API token for DNS-01 (with --tls cloudflare)
-- `--cert-email <email>`: Email Let's Encrypt sends expiry notices to (default: the owner)
+- `--cert-email <email>`: Email address that Let's Encrypt gets for the certificates (default: the owner). It sends no expiry notices
 - `--tls-cert <file>`: Certificate file in PEM form (with --tls byo), covering both domains
 - `--tls-key <file>`: Private key file of that certificate (with --tls byo)
 - `--tls-ca <file>`: CA certificate the server's certificate chains to, used for the health check

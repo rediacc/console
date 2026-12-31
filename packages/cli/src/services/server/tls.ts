@@ -1,7 +1,7 @@
 /**
  * The TLS step (R7). Certificates are per host, never a wildcard.
  *
- *   letsencrypt  renet's default resolver answers HTTP-01 when the machine has no Cloudflare token.
+ *   letsencrypt  renet's default resolver answers TLS-ALPN-01 on port 443 when the machine has no Cloudflare token.
  *   cloudflare   DNS-01 through the machine's infra token (`machine infra set --cf-dns-token`).
  *   byo          the operator's own pair, installed per host by `renet proxy cert install`.
  */

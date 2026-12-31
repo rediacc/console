@@ -126,6 +126,7 @@ export const REPO_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     lock: 'repo-exclusive',
     timeout: '10m',
     box: 'J16',
+    steps: ['warnWhatStaysDown'],
     note: 'with -m it has no repository; overlap.go still classes it repo-exclusive, where the audit asks machine-exclusive',
   },
   'repo admin autostart list': {

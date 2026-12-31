@@ -599,11 +599,15 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
 
         expect(executed.map((o) => o.functionName)).toEqual([fn]);
         expect(executed[0].machineName).toBe('m1');
-        expect(stepNames(executed[0])).toEqual([]);
-        // repo resize alone probes the mount first (e704539f30): one read-only repository_list, no renet execute for the verb itself.
-        expect(plain.calls.map((c) => c.functionName)).toEqual(
-          fn === 'repository_resize' ? ['repository_list'] : []
+        expect(stepNames(executed[0])).toEqual(
+          fn === 'repository_autostart_enable' ? ['warnWhatStaysDown'] : []
         );
+        // repo resize probes the mount first (e704539f30), and behind autostart the machine is asked what it cannot start. Both only read.
+        const reads: Partial<Record<string, string[]>> = {
+          repository_resize: ['repository_list'],
+          repository_autostart_enable: ['repository_autostart_list'],
+        };
+        expect(plain.calls.map((c) => c.functionName)).toEqual(reads[fn] ?? []);
       }
     );
 
@@ -755,6 +759,7 @@ describe('repo verbs outside J4: one job per machine, the follow-up as steps', (
       expect(executed.map((o) => [o.functionName, o.machineName])).toEqual([
         ['repository_autostart_enable_all', 'm1'],
       ]);
+      expect(stepNames(executed[0])).toEqual(['warnWhatStaysDown']);
     });
 
     it('repo admin autostart list is one read job with the table as its step', async () => {

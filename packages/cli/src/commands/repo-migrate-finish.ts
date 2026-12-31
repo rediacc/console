@@ -28,6 +28,7 @@ import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
 import { namesAtHand } from '../utils/names-at-hand.js';
+import { sayWhatStaysDown } from './repo-autostart-stays-down.js';
 import { postRepoUpTasks } from './repo-batch-utils.js';
 import { awayOf, sawTheCopyEnd, sayAway } from './repo-migrate-away.js';
 import { applyLimits, hadOnlyLimits, limitsFirst } from './repo-migrate-limits.js';
@@ -136,7 +137,7 @@ async function onFreeNumber(
 }
 
 /** The autostart does not travel with the disk, so the app gets it on its new machine. */
-async function switchAutostartOn(repoKey: string, machine: string): Promise<void> {
+async function switchAutostartOn({ name: repoKey, guid, to: machine }: Moving): Promise<void> {
   const result = await getExecutor().execute({
     functionName: 'repository_autostart_enable',
     machineName: machine,
@@ -144,7 +145,7 @@ async function switchAutostartOn(repoKey: string, machine: string): Promise<void
     captureOutput: true,
     probe: true,
   });
-  if (result.success) return;
+  if (result.success) return await sayWhatStaysDown(machine, { guid, name: repoKey });
   const command = `rdc repo admin autostart enable ${repoKey}`;
   outputService.warn(t('commands.repo.undelete.autostartFailed', { name: repoKey, command }));
 }
@@ -224,7 +225,7 @@ export async function arrive(arrival: Arrival): Promise<void> {
     const at = { copied: copied.at, startBegan, started: Date.now() };
     sayAway(awayOf(name, copied.result, at));
   }
-  if (state.needs.includes('autostart')) await switchAutostartOn(name, to);
+  if (state.needs.includes('autostart')) await switchAutostartOn(member);
   if (state.needs.includes('docker_grants') && !hadOnlyLimits(arrival.limits)) {
     outputService.warn(t('commands.repo.migrate.grants', { name, from, to }));
   }

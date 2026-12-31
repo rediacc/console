@@ -22,6 +22,8 @@ const h = vi.hoisted(() => ({
   /** How the next `repository_migrate` of a GUID ends. */
   ends: new Map<string, { stdout?: string; stderr?: string; error: string; leaves?: string }>(),
   fails: new Set<string>(),
+  /** What the machine says of the autostart of the app. */
+  autostart: undefined as string | undefined,
   noPassword: false,
   typed: undefined as string | undefined,
   person: false,
@@ -152,6 +154,8 @@ function answer(fn: string, machine: string, params: Record<string, unknown>) {
       return h.limitsNeedStart && !h.calls.some(({ fn: one }) => one === 'repository_up')
         ? no('the network has no daemon')
         : ok({ version: 1 });
+    case 'repository_autostart_list':
+      return ok({ repositories: [{ name: APP, state: h.autostart }] });
     case 'repository_up':
       h.network = h.upTakes ?? h.network;
       return { success: true, stdout: '' };
@@ -305,6 +309,7 @@ beforeEach(() => {
   Object.assign(h, { noPassword: false, typed: undefined, person: false, answer: true, grant: {} });
   h.family = { latest: { repositoryGuid: APP } };
   Object.assign(h, { network: 7, upTakes: undefined, limitsNeedStart: false });
+  h.autostart = undefined;
 });
 
 afterEach(() => {
@@ -431,6 +436,20 @@ describe('one app', () => {
     expect(warned().join()).toContain('rdc repo admin autostart enable shop');
     expect(h.source.get(APP)).toBe('started');
   });
+
+  it.each([['needs-secrets'], [undefined]])(
+    'an autostart that is on: whether the new machine can start the app by itself (%s)',
+    async (state) => {
+      h.needs = ['autostart'];
+      h.autostart = state;
+      await run();
+      expect(done('repository_autostart_enable')).toHaveLength(1);
+      const said = warned().filter((line) => line.includes('will not come back by itself'));
+      expect(said).toHaveLength(state ? 1 : 0);
+      if (state) expect(said[0]).toMatch(/"shop".*rdc repo up shop$/);
+      expect(h.source.get(APP)).toBe('started');
+    }
+  );
 
   it('does not start there: the source is not told, and the same command starts it', async () => {
     h.fails.add('repository_up');
