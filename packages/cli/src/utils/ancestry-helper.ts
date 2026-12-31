@@ -25,12 +25,18 @@ export interface RawAncestor {
   name: string;
   /** Only the requested keys that were present in the process environment. */
   env: Record<string, string>;
+  /** The system shows no variable at all of this process, so a key that is missing in `env` says nothing. */
+  hidden: boolean;
 }
+
+/** Why the walk went no further: no parent above, a parent that has ended, one that cannot be read, or the longest walk. */
+const CHAIN_ENDS = ['top', 'parent_gone', 'unreadable', 'limit'] as const;
 
 export interface RawChain {
   ancestors: RawAncestor[];
-  /** The chain goes on above the last process that was read, beyond the longest walk. */
-  limitReached: boolean;
+  end: (typeof CHAIN_ENDS)[number];
+  /** The name of the process that cannot be read, for the end `unreadable`; empty when nobody knows it. */
+  above: string;
 }
 
 /**
@@ -93,8 +99,9 @@ function parseHelperOutput(stdout: string): RawChain | null {
   try {
     const parsed: unknown = JSON.parse(stdout);
     if (typeof parsed !== 'object' || parsed === null) return null;
-    const { ancestors, limit_reached: limitReached } = parsed as Record<string, unknown>;
-    if (!Array.isArray(ancestors) || typeof limitReached !== 'boolean') return null;
+    const { ancestors, end: named, above } = parsed as Record<string, unknown>;
+    const end = CHAIN_ENDS.find((known) => known === named);
+    if (!Array.isArray(ancestors) || !end || typeof above !== 'string') return null;
 
     const out: RawAncestor[] = [];
     for (const entry of ancestors) {
@@ -102,7 +109,7 @@ function parseHelperOutput(stdout: string): RawChain | null {
       if (!ancestor) return null;
       out.push(ancestor);
     }
-    return { ancestors: out, limitReached };
+    return { ancestors: out, end, above };
   } catch {
     return null;
   }
@@ -110,13 +117,14 @@ function parseHelperOutput(stdout: string): RawChain | null {
 
 function parseAncestorEntry(entry: unknown): RawAncestor | null {
   if (typeof entry !== 'object' || entry === null) return null;
-  const { pid, name, env } = entry as Record<string, unknown>;
+  const { pid, name, env, hidden } = entry as Record<string, unknown>;
   if (typeof pid !== 'number' || typeof name !== 'string') return null;
+  if (typeof hidden !== 'boolean') return null;
   if (typeof env !== 'object' || env === null) return null;
   const envOut: Record<string, string> = {};
   for (const [key, value] of Object.entries(env)) {
     if (typeof value !== 'string') return null;
     envOut[key] = value;
   }
-  return { pid, name, env: envOut };
+  return { pid, name, env: envOut, hidden };
 }

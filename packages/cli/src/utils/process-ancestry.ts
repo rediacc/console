@@ -17,7 +17,7 @@
 
 import { readFileSync, readlinkSync } from 'node:fs';
 import { posix } from 'node:path';
-import { runAncestryHelper } from './ancestry-helper.js';
+import { type RawChain, runAncestryHelper } from './ancestry-helper.js';
 
 const AGENT_ENV_VARS = ['REDIACC_AGENT', 'CLAUDECODE', 'GEMINI_CLI', 'COPILOT_CLI'] as const;
 const AGENT_TRACE_VAR = 'CURSOR_TRACE_ID';
@@ -67,6 +67,17 @@ const SERVICE_MANAGERS: ReadonlySet<string> = new Set([
   'wininit.exe',
 ]);
 
+/** The programs with which a session of a person begins. What stands above them belongs to the system. */
+const SESSION_STARTERS: ReadonlySet<string> = new Set([
+  'explorer.exe',
+  'winlogon.exe',
+  'sshd.exe',
+  'sshd-session.exe',
+  'login',
+  'sshd',
+  'sshd-session',
+]);
+
 /** What a process is; `unknown` when its name cannot be read. */
 export type StarterKind = 'program' | 'service-manager' | 'unknown';
 
@@ -75,6 +86,8 @@ export interface AncestorEnv {
   kind: StarterKind;
   /** The witnessed variables present in this process (filtered to WITNESS_KEYS). */
   env: Map<string, string>;
+  /** The system shows no variable of this process at all. */
+  hidden: boolean;
 }
 
 interface AncestryResult {
@@ -84,8 +97,8 @@ interface AncestryResult {
    */
   available: boolean;
   ancestors: AncestorEnv[];
-  /** The chain is longer than MAX_WALK_DEPTH, so its upper end is not known. */
-  limitReached: boolean;
+  /** The chain was read up to where the system begins. Otherwise an agent can stand above the last process that was read. */
+  reachesTop: boolean;
 }
 
 /** Whether a person set the override before the agent started, the agent set it, or nobody can tell. */
@@ -218,25 +231,38 @@ export function walkAncestorsLinux(
 
   while (pid !== null && pid > 1) {
     if (ancestors.length === MAX_WALK_DEPTH) {
-      return { available: true, ancestors, limitReached: true };
+      return { available: true, ancestors, reachesTop: false };
     }
     const env = read.environ(pid);
     if (!env) break; // Can't read — stop walk (permission denied, etc.)
 
     const filtered = new Map([...env].filter(([key]) => WITNESS_KEYS.includes(key)));
-    ancestors.push({ pid, kind: read.kind(pid), env: filtered });
+    ancestors.push({ pid, kind: read.kind(pid), env: filtered, hidden: false });
 
     pid = read.parent(pid);
   }
 
-  return { available: true, ancestors, limitReached: false };
+  // Linux gives a process whose parent has ended to the session or to init, so no gap stays in the chain.
+  return { available: true, ancestors, reachesTop: true };
 }
 
 // ─── Platform dispatch + cache ───────────────────────────────────────────
 
-const UNAVAILABLE: AncestryResult = { available: false, ancestors: [], limitReached: false };
+const UNAVAILABLE: AncestryResult = { available: false, ancestors: [], reachesTop: false };
 
 let _ancestry: AncestryResult | undefined;
+
+/**
+ * Whether the helper read the chain up to where the system begins: to the first process, to a program that begins a
+ * session, or to a service manager. Windows shows a gap where a parent has ended, and Git Bash ends the shell in
+ * between for `$(...)`: without this rule the part below the gap would stand for the whole chain.
+ */
+function helperReachedTop({ ancestors, end, above }: RawChain): boolean {
+  if (end === 'top') return true;
+  if (end === 'limit') return false;
+  const last = (end === 'unreadable' ? above : (ancestors.at(-1)?.name ?? '')).toLowerCase();
+  return SESSION_STARTERS.has(last) || SERVICE_MANAGERS.has(last);
+}
 
 /**
  * Collect the ancestry chain once per process.
@@ -257,8 +283,9 @@ function collectAncestry(): AncestryResult {
             pid: a.pid,
             kind: kindOf(a.name),
             env: new Map(Object.entries(a.env)),
+            hidden: a.hidden,
           })),
-          limitReached: raw.limitReached,
+          reachesTop: helperReachedTop(raw),
         }
       : UNAVAILABLE;
   } else {
@@ -293,18 +320,25 @@ export function isAgentByAncestry(): boolean {
 /**
  * Judge a chain, ordered from this process upward.
  *
+ * 0. The chain has to reach the top, else an agent can stand above what was read.
  * 1. Find the agent boundary: the highest process with an agent env var. Without one there is no agent, and the override counts.
  * 2. The override has to be in the boundary's environment, else it was set at or below it.
  * 3. The process that started the boundary has to be known: it was read, it has a name, and it is no service manager. Otherwise the origin is unverified, and an unverified override does not count.
+ * 4. When that process hides its variables, it can be the agent's own shell. The next one that shows them has to hold the override: it had it before the marker.
  */
 export function judgeOrigin(chain: AncestryResult, overrideVar: string): OverrideOrigin {
-  const { available, ancestors, limitReached } = chain;
-  if (!available || limitReached || ancestors.length === 0) return 'unverified';
+  const { available, ancestors, reachesTop } = chain;
+  if (!available || !reachesTop || ancestors.length === 0) return 'unverified';
 
   const boundary = ancestors.findLastIndex((a) => hasAgentEnvVar(a.env));
   if (boundary === -1) return 'person';
   if (!ancestors[boundary].env.has(overrideVar)) return 'agent';
-  return ancestors.at(boundary + 1)?.kind === 'program' ? 'person' : 'unverified';
+  const above = ancestors.slice(boundary + 1);
+  if (above.at(0)?.kind !== 'program') return 'unverified';
+  if (!above[0].hidden) return 'person';
+  const shown = above.find((a) => !a.hidden);
+  if (!shown) return 'unverified'; // Nobody above the agent shows a variable, so nothing is a witness.
+  return shown.env.has(overrideVar) ? 'person' : 'unverified';
 }
 
 /** Who set `overrideVar`, by the chain of this process. */

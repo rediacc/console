@@ -34,11 +34,16 @@ function setPlatform(platform: string) {
   Object.defineProperty(process, 'platform', { value: platform, configurable: true });
 }
 
-/** An answer of the helper; a process without a name of its own is a shell. */
+/** An answer of the helper, read to the top where the case names no other end; a process without a name of its own is a shell. */
 const chain = (
-  ancestors: { pid: number; name?: string; env: Record<string, string> }[],
-  limitReached = false
-): RawChain => ({ ancestors: ancestors.map((a) => ({ name: 'zsh', ...a })), limitReached });
+  ancestors: { pid: number; name?: string; env: Record<string, string>; hidden?: boolean }[],
+  end: RawChain['end'] = 'top',
+  above = ''
+): RawChain => ({
+  ancestors: ancestors.map((a) => ({ name: 'zsh', hidden: false, ...a })),
+  end,
+  above,
+});
 
 beforeEach(() => {
   _resetAncestryCache();
@@ -303,6 +308,88 @@ describe.each(['darwin', 'win32'])('a chain that breaks off on %s', (platform) =
   });
 });
 
+describe('the end of a chain that the helper read', () => {
+  const MARKED = { REDIACC_AGENT: '1' };
+  const ALLOWED = { REDIACC_ALLOW_GRAND_REPO: '*' };
+  const agentCalls = { pid: 100, name: 'node.exe', env: { ...MARKED, ...ALLOWED } };
+  const judge = (answer: RawChain, platform = 'win32') => {
+    _resetAncestryCache();
+    setPlatform(platform);
+    mockRunAncestryHelper.mockReturnValue(answer);
+    return overrideOrigin();
+  };
+
+  it('an override inside $(bash -c ...) of Git Bash, where the shell in between has ended, is not trusted', () => {
+    // Windows shows the inner shell without the marker, and the outer one, which shows it, is out of reach.
+    const inner = { pid: 90, name: 'bash.exe', env: {} };
+    expect(judge(chain([agentCalls, inner], 'parent_gone'))).toBe('unverified');
+    // Control: with the shell in between alive the walk reaches the outer one, and the agent is found.
+    const outer = { pid: 80, name: 'bash.exe', env: MARKED };
+    const worker = { pid: 70, name: 'Runner.Worker.exe', env: {} };
+    expect(judge(chain([agentCalls, inner, outer, worker], 'unreadable', 'services.exe'))).toBe(
+      'agent'
+    );
+  });
+
+  const person = [
+    agentCalls,
+    { pid: 90, name: 'claude.exe', env: ALLOWED },
+    { pid: 80, name: 'pwsh.exe', env: ALLOWED },
+  ];
+  it.each<[string, string, RawChain['end'], string, string, string]>([
+    ['the desktop', 'explorer.exe', 'parent_gone', '', 'win32', 'person'],
+    ['the desktop in other letters', 'Explorer.EXE', 'parent_gone', '', 'win32', 'person'],
+    [
+      'a service opened the window',
+      'WindowsTerminal.exe',
+      'unreadable',
+      'svchost.exe',
+      'win32',
+      'person',
+    ],
+    ['ssh', 'cmd.exe', 'unreadable', 'sshd.exe', 'win32', 'person'],
+    ['the sign-in of a terminal', 'zsh', 'unreadable', 'login', 'darwin', 'person'],
+    ['an app that launchd started', 'Terminal', 'top', '', 'darwin', 'person'],
+    [
+      'a window whose opener has ended',
+      'WindowsTerminal.exe',
+      'parent_gone',
+      '',
+      'win32',
+      'unverified',
+    ],
+    ['a program that cannot be read', 'cmd.exe', 'unreadable', 'setup.exe', 'win32', 'unverified'],
+    ['one that has no name', 'cmd.exe', 'unreadable', '', 'win32', 'unverified'],
+    ['more than the walk reads', 'explorer.exe', 'limit', '', 'win32', 'unverified'],
+  ])('%s', (_case, name, end, above, platform, origin) => {
+    expect(judge(chain([...person, { pid: 70, name, env: {} }], end, above), platform)).toBe(
+      origin
+    );
+  });
+
+  it('a chain without a marker that breaks off is not trusted either', () => {
+    const plain = [{ pid: 100, name: 'node.exe', env: ALLOWED }];
+    expect(judge(chain(plain, 'parent_gone'))).toBe('unverified');
+    expect(judge(chain(plain, 'top'))).toBe('person');
+  });
+
+  it('above a process that hides its variables, the next one has to hold the override', () => {
+    const hidden = { pid: 90, name: 'zsh', env: {}, hidden: true };
+    const app = (env: Record<string, string>) => ({ pid: 80, name: 'claude', env });
+    expect(judge(chain([agentCalls, hidden, app(ALLOWED)]), 'darwin')).toBe('person');
+    expect(judge(chain([agentCalls, hidden, app({})]), 'darwin')).toBe('unverified');
+    expect(judge(chain([agentCalls, hidden]), 'darwin')).toBe('unverified');
+  });
+
+  it('nobody above the agent is a witness when every process there hides its variables', () => {
+    const hidden = (pid: number) => ({ pid, name: 'zsh', env: ALLOWED, hidden: true });
+    expect(judge(chain([agentCalls, hidden(90), hidden(80)]), 'darwin')).toBe('unverified');
+    // Control: the first one that shows them, above any number of hidden ones, is asked.
+    const app = { pid: 70, name: 'Terminal', env: ALLOWED };
+    expect(judge(chain([agentCalls, hidden(90), hidden(80), app]), 'darwin')).toBe('person');
+  });
+});
+
 describe('unsupported platforms', () => {
   it('fails closed without spawning the helper', () => {
     setPlatform('freebsd');
@@ -496,7 +583,7 @@ describe('an origin that cannot be verified', () => {
           { pid: 100, env: { ...AGENT, ...SET } },
           { pid: 50, env: {} },
         ],
-        true
+        'limit'
       )
     );
     expect(overrideOrigin()).toBe('unverified');
