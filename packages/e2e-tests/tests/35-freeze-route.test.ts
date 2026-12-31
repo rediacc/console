@@ -8,6 +8,7 @@ import {
 import { e2eRepoGuid } from '../src/utils/licence';
 import { RenetFunctionsTestRunner } from '../src/utils/renet-functions/RenetFunctionsTestRunner';
 import type { ExecResult } from '../src/utils/renet-functions/types';
+import { ensureRouteServer } from '../src/utils/route-server';
 
 /**
  * Suite 35: the write freeze and the blue-green route switch
@@ -39,10 +40,6 @@ import type { ExecResult } from '../src/utils/renet-functions/types';
 const DS = DEFAULT_DATASTORE_PATH;
 const PARENT_NET = String(DEFAULT_NETWORK_ID);
 const FORK_NET = String(FORK_NETWORK_ID_A);
-const ROUTER_UNIT = 'rediacc-router';
-const TRANSIENT_ROUTER = 'rediacc-e2e-freeze-router';
-const ROUTER_PORT = 7111;
-const ROUTER_DATA_DIR = '/var/lib/rediacc/router';
 
 test.describe
   .serial('Write freeze and route switch @bridge', () => {
@@ -50,7 +47,7 @@ test.describe
     const parent = e2eRepoGuid();
     const fork = e2eRepoGuid();
     let switched = false;
-    let ownRouter = false;
+    let stopRouter = async (): Promise<void> => {};
 
     const once = (fn: string, repo: string, net: string, extra = '') =>
       `sudo renet functions once --test-mode --function ${fn} --repository ${repo} --network-id ${net} --datastore-path ${DS}${extra}`;
@@ -99,33 +96,13 @@ test.describe
       );
     }
 
-    /** Use the machine's rediacc-router when it runs, else start one as a transient unit. */
-    async function ensureRouter(): Promise<void> {
-      const active = await runner.executeViaBridge(`systemctl is-active ${ROUTER_UNIT}`);
-      if (active.stdout.trim() === 'active') return;
-      const renet = (await runner.executeViaBridge('command -v renet')).stdout.trim();
-      // A unit a crashed earlier run left behind would make systemd-run refuse the name.
-      await runner.executeViaBridge(`sudo systemctl stop ${TRANSIENT_ROUTER} 2>/dev/null || true`);
-      must(
-        'starting the route server',
-        await runner.executeViaBridge(
-          `sudo mkdir -p ${ROUTER_DATA_DIR} && sudo systemd-run --unit=${TRANSIENT_ROUTER} --collect ${renet} router --port=${ROUTER_PORT} --base-domain=renet.local --machine-name=e2e-freeze --data-dir=${ROUTER_DATA_DIR} --refresh-interval=3 --watchdog=false`
-        )
-      );
-      ownRouter = true;
-      must(
-        'waiting for the route server /health',
-        await runner.executeViaBridge(
-          `for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:${ROUTER_PORT}/health && exit 0; sleep 1; done; exit 1`,
-          60_000
-        )
-      );
-    }
-
     test.beforeAll(async () => {
       runner = RenetFunctionsTestRunner.forWorker();
       await runner.resetWorkerState();
-      await ensureRouter();
+      stopRouter = await ensureRouteServer(
+        (command, timeout) => runner.executeViaBridge(command, timeout),
+        'rediacc-e2e-freeze-router'
+      );
       must('datastore init', await runner.datastoreInitPool('10G', DS, true));
       // The order suite 28 uses: a fork is taken of an unmounted parent, and each side is mounted on its own network before its up.
       must('parent create', await runner.repositoryNew(parent, '1G', TEST_PASSWORD, DS));
@@ -154,8 +131,7 @@ test.describe
       await runner.repositoryDown(parent, DS, PARENT_NET).catch(() => {});
       await runner.repositoryRm(fork, DS, FORK_NET).catch(() => {});
       await runner.repositoryRm(parent, DS, PARENT_NET).catch(() => {});
-      if (ownRouter)
-        await runner.executeViaBridge(`sudo systemctl stop ${TRANSIENT_ROUTER}`).catch(() => {});
+      await stopRouter().catch(() => {});
     });
 
     test('repository_freeze answers a frozen record that repository_status carries', async () => {

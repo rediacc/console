@@ -2,7 +2,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { repoDockerHost } from '@rediacc/shared/config/runtime-paths';
 import {
@@ -15,6 +15,7 @@ import {
   SSH_USER,
 } from '../src/utils/cliMigrateHarness';
 import { installRepoLicence } from '../src/utils/licence';
+import { ensureRouteServer } from '../src/utils/route-server';
 import { VaultBuilder } from '../src/utils/vault/VaultBuilder';
 
 // Suite 23g: what the engine does for one app on one machine. The app is a real database, and the engine installs it from a plan: it
@@ -24,6 +25,8 @@ const APP_SECOND = 'e2ecli-port-second';
 const PORT = 5432;
 /** Of the two apps for the port of its own. The router opens 10000 to 10010 after a setup without a list of ports. */
 const SHARED_PORT = 10_000;
+/** The file in which a setup lists the ports that the router has open. */
+const ROUTER_FILE = '/opt/rediacc/proxy/docker-compose.yml';
 const APP_NETWORK = 28_800;
 const COPY_NETWORK = 28_864;
 
@@ -91,6 +94,7 @@ test.describe
     const copy: string = randomUUID();
     // rdc gives every app one. Without it the engine makes an app that is not encrypted.
     const passphrase = randomUUID();
+    let stopRouter = async (): Promise<void> => {};
 
     const ask = async <T>(
       name: string,
@@ -117,6 +121,7 @@ test.describe
     });
 
     test.afterAll(async () => {
+      await stopRouter();
       await s.teardown();
     });
 
@@ -188,6 +193,29 @@ test.describe
     });
 
     test('7. repository_own_port gives an app its own number when the other app is gone', async () => {
+      // A worker without a setup of the router has neither its file nor its route server, and then nobody can say whose a number is.
+      const file = `services: {rediacc-proxy: {command: ["--entrypoints.tcp-${SHARED_PORT}.address=:${SHARED_PORT}"]}}`;
+      const there = await s.w1.executeViaBridge(`sudo test -e ${ROUTER_FILE}`);
+      if (there.code !== 0) {
+        const made = await s.w1.executeViaBridge(
+          `sudo mkdir -p ${dirname(ROUTER_FILE)} && echo '${file}' | sudo tee ${ROUTER_FILE} >/dev/null`
+        );
+        expect(made.code, made.stderr).toBe(0);
+        stopRouter = async () => {
+          await s.w1.executeViaBridge(
+            `sudo rm -f ${ROUTER_FILE}; sudo rmdir ${dirname(ROUTER_FILE)}`
+          );
+        };
+      }
+      const removeFile = stopRouter;
+      const stopServer = await ensureRouteServer(
+        (command, timeout) => s.w1.executeViaBridge(command, timeout),
+        'rediacc-e2e-own-port-router'
+      );
+      stopRouter = async () => {
+        await stopServer();
+        await removeFile();
+      };
       for (const name of [APP_FIRST, APP_SECOND]) {
         const guid = await s.seedRepo(name, () => '    mkdir -p data/db && renet compose -- up -d');
         const wrote = await s.w1.writeFileToRepository(
@@ -201,9 +229,15 @@ test.describe
         expect(up.code, failureText(up, 800)).toBe(0);
       }
       const own = ['repo', 'own-port', `${APP_SECOND}@${M1}`, '--port', String(SHARED_PORT)];
-      const taken = await s.cli.run(own);
-      expect(taken.code).not.toBe(0);
-      expect(taken.stdout + taken.stderr, 'the other app has the port').toContain('"in_use"');
+      // The route server books the numbers when it looks at the apps the next time.
+      await expect(async () => {
+        const taken = await s.cli.run(own);
+        expect(taken.code).not.toBe(0);
+        const said = taken.stdout + taken.stderr;
+        expect(said.includes('"in_use"'), `the other app has the port: ${said.slice(-1200)}`).toBe(
+          true
+        );
+      }).toPass({ timeout: 60_000, intervals: [3_000] });
       const gone = await s.cli.run(['repo', 'delete', `${APP_FIRST}@${M1}`, '--now', '-y']);
       expect(gone.code, failureText(gone, 600)).toBe(0);
       // The route server gives the number free when it looks at the apps the next time.
