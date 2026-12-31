@@ -6,11 +6,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import {
-  AI_CHAT_RUN_FIELDS,
-  AiChatReplyErrorSchema,
-  AiChatRunSchema,
-} from '../chat-request.js';
+import { AI_CHAT_RUN_FIELDS, AiChatReplyErrorSchema, AiChatRunSchema } from '../chat-request.js';
 import { AI_REPLY_ERROR_FIELDS, AI_RUN_SUMMARY_MAX } from '../seal.js';
 
 /** The executor's copy (`rdc serve` ai-request-schemas.ts): the same fields, unknown ones dropped. */
