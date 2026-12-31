@@ -24,8 +24,7 @@ import { writeStderr } from '../core/request-context.js';
 const RELAY_PREFIX_RE = /^\s*\[[A-Za-z_][A-Za-z0-9_]*\]\s?/;
 
 /** logrus structured-log lines, which renet writes on the same streams. */
-const LOGRUS_LEVEL_RE = /\blevel=(?:info|warn|warning|error|debug|fatal|trace)\b/;
-const LOGRUS_LINE_PREFIX = 'time="';
+const LOGRUS_LINE_RE = /^(?:time="|level=(?:info|warn|warning|error|debug|fatal|panic|trace)\b)/;
 /** The levels a reader must always see, even when the rest is withheld. */
 const LOGRUS_LOUD_RE = /\blevel=(?:warn|warning|error|fatal|panic)\b/;
 
@@ -34,9 +33,12 @@ export function stripRelayPrefix(line: string): string {
   return line.replace(RELAY_PREFIX_RE, '');
 }
 
-/** Whether the line is renet's own structured logging rather than program output. */
+/**
+ * Whether the line is renet's own structured logging rather than program output. Such a line BEGINS as one, behind its
+ * relay prefix. An answer in JSON can carry a log line inside a string (the reason why an app failed), and stays.
+ */
 export function isLogrusLine(line: string): boolean {
-  return line.startsWith(LOGRUS_LINE_PREFIX) || LOGRUS_LEVEL_RE.test(line);
+  return LOGRUS_LINE_RE.test(stripRelayPrefix(line));
 }
 
 /**

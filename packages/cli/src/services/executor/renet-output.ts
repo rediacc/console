@@ -58,7 +58,6 @@ export function extractStepsFromOutput(output: string): StepEntry[] | undefined 
 
 // Parser patterns for renet output lines, not user-facing strings.
 const COBRA_ERROR_PREFIX = 'Error: ';
-const LOGRUS_LINE_PREFIX = 'time="';
 
 /**
  * Build the non-zero-exit error message, including renet's actual failure
@@ -131,7 +130,7 @@ export function surfaceRenetWarnings(
 ): void {
   if (exitCode !== 0 || options.debug) return; // failures echo everything; debug already shows it
   for (const line of combined.split('\n')) {
-    if (!line.includes('level=warning')) continue;
+    if (!isLogrusLine(line) || !line.includes('level=warning')) continue;
     // logrus renders the payload as msg="..."; fall back to the raw line if it does not.
     const msg = /msg="((?:[^"\\]|\\.)*)"/
       .exec(line)?.[1]
@@ -204,10 +203,10 @@ function extractErrorLine(output: string): string | undefined {
     .trim();
 }
 
-/** The last line that isn't structured-log noise (`time="..." level=...`). */
+/** The last line that isn't structured-log noise. */
 function lastInformativeLine(output: string): string | undefined {
   return cleanOutputLines(output)
-    .filter((line) => !line.startsWith(LOGRUS_LINE_PREFIX))
+    .filter((line) => !isLogrusLine(line))
     .at(-1);
 }
 

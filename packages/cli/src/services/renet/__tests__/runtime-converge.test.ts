@@ -232,6 +232,15 @@ describe('parseConvergeReport', () => {
     expect(parseConvergeReport(reportJson({ converged: 1 }))?.summary.converged).toBe(1);
   });
 
+  it('reads it when the reason of a failed app has a log line of its start', () => {
+    const report = JSON.parse(reportJson({ failed: 1 }).replace(/^\S+ /, ''));
+    report.results = [
+      { guid: GUID_A, name: 'app-a', status: 'failed', error: 'exit status 1: level=error msg=x' },
+    ];
+    const read = parseConvergeReport(`[machine_converge_runtime] ${JSON.stringify(report)}`);
+    expect(read?.results[0].name).toBe('app-a');
+  });
+
   it('is null without a report', () => {
     expect(parseConvergeReport('Error: boom')).toBeNull();
     expect(parseConvergeReport(undefined)).toBeNull();
