@@ -5201,7 +5201,7 @@
     },
     {
       "path": "vscode expose",
-      "purpose": "Exposes the VS Code of a repository at its public hostname.",
+      "purpose": "Starts the VS Code of a repository at its public hostname and ends once a browser can open it, up to 3 minutes, or says what is missing. Needs a base domain on the machine; a new start ends an editor that is open.",
       "notFor": [],
       "signature": "<ref>",
       "example": "rdc vscode expose <ref>",

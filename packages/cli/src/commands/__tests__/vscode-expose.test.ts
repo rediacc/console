@@ -16,6 +16,7 @@ vi.mock('../../i18n/index.js', () => ({
     params ? `${key}:${JSON.stringify(params)}` : key,
 }));
 
+const config = vi.hoisted(() => ({ current: {} as Record<string, unknown> }));
 const repoEntry = vi.hoisted(() => ({
   current: { repositoryGuid: 'guid-shop', networkId: 2816, credential: 'c' } as
     | Record<string, unknown>
@@ -23,7 +24,7 @@ const repoEntry = vi.hoisted(() => ({
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
-    getCurrent: vi.fn().mockResolvedValue({ resources: { repositories: {} } }),
+    getCurrent: vi.fn(() => Promise.resolve(config.current)),
     getRepository: vi.fn(() => Promise.resolve(repoEntry.current)),
     getRepositoryKey: (ref: string) => Promise.resolve(ref),
     listRepositories: vi.fn().mockResolvedValue([]),
@@ -38,10 +39,13 @@ const out = vi.hoisted(() => ({
   info: vi.fn(),
   error: vi.fn(),
   print: vi.fn(),
+  warn: vi.fn(),
 }));
 vi.mock('../../services/core/output.js', () => ({
-  outputService: { ...out, warn: vi.fn(), format: vi.fn(), setTimelineRendered: vi.fn() },
+  outputService: { ...out, format: vi.fn(), setTimelineRendered: vi.fn() },
 }));
+const mockWait = vi.hoisted(() => vi.fn());
+vi.mock('../../services/core/editor-ready.js', () => ({ waitForEditor: mockWait }));
 const mockSetExitCode = vi.hoisted(() => vi.fn());
 vi.mock('../../services/core/request-context.js', async (orig) => ({
   ...(await orig<Record<string, unknown>>()),
@@ -121,6 +125,10 @@ beforeEach(() => {
   vi.clearAllMocks();
   executed.length = 0;
   outputFormat.current = 'table';
+  mockWait.mockResolvedValue('ready');
+  config.current = {
+    resources: { repositories: {}, machines: { m1: { infra: { baseDomain: 'example.io' } } } },
+  };
   repoEntry.current = { repositoryGuid: 'guid-shop', networkId: 2816, credential: 'c' };
   answer = finished(`[bridge] starting\n${JSON.stringify(RESULT)}\n`);
   mockExecute.mockImplementation((options: Executed) => {
@@ -173,7 +181,7 @@ describe('vscode expose', () => {
     outputFormat.current = 'json';
     await rdcVscode('expose', 'shop');
 
-    expect(out.print).toHaveBeenCalledExactlyOnceWith(RESULT, 'json');
+    expect(out.print).toHaveBeenCalledExactlyOnceWith({ ...RESULT, checked: true }, 'json');
     expect(out.success).not.toHaveBeenCalled();
   });
 
@@ -193,6 +201,74 @@ describe('vscode expose', () => {
     expect(out.error).toHaveBeenCalledWith('commands.vscode.expose.noResult');
     expect(mockSetExitCode).toHaveBeenCalledWith(1);
     expect(out.success).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['certificate', 'noCertificate'],
+    ['route', 'noRoute'],
+    ['editor', 'noEditor'],
+    ['foreign', 'otherAddress'],
+  ] as const)(
+    'an address without its %s is an error and never a URL to open',
+    async (missing, key) => {
+      mockWait.mockResolvedValue(missing);
+      await rdcVscode('expose', 'shop');
+
+      expect(mockWait).toHaveBeenCalledExactlyOnceWith(
+        RESULT.url,
+        'vscode.shop.m1.example.io',
+        expect.anything()
+      );
+      expect(out.error).toHaveBeenCalledExactlyOnceWith(
+        `commands.vscode.expose.${key}:${JSON.stringify({ host: RESULT.hostname, machine: 'm1' })}`
+      );
+      expect(mockSetExitCode).toHaveBeenCalledWith(1);
+      expect(out.success).not.toHaveBeenCalled();
+      expect(out.print).not.toHaveBeenCalled();
+    }
+  );
+
+  it('says while it waits what it waits for', async () => {
+    mockWait.mockImplementation((_url, _host, { onWait }) => {
+      onWait('certificate');
+      onWait('unreachable');
+      return Promise.resolve('ready');
+    });
+    await rdcVscode('expose', 'shop');
+
+    expect(out.info.mock.calls.map(([line]) => line)).toEqual([
+      'commands.vscode.expose.waitsForCertificate',
+      'commands.vscode.expose.openHint',
+    ]);
+  });
+
+  it('an address that cannot be reached from here is given with a warning', async () => {
+    mockWait.mockResolvedValue('unreachable');
+    outputFormat.current = 'json';
+    await rdcVscode('expose', 'shop');
+
+    expect(out.warn).toHaveBeenCalledExactlyOnceWith(
+      `commands.vscode.expose.notChecked:${JSON.stringify({ host: RESULT.hostname })}`
+    );
+    expect(out.print).toHaveBeenCalledExactlyOnceWith({ ...RESULT, checked: false }, 'json');
+    expect(mockSetExitCode).not.toHaveBeenCalled();
+  });
+
+  it('expects the address of the fork for a fork', async () => {
+    mockResolveRepoRef.mockResolvedValue({
+      name: 'shop',
+      repoKey: 'shop:test',
+      machineName: 'm1',
+      tag: 'test',
+    });
+    await rdcVscode('expose', 'shop:test');
+    expect(mockWait.mock.calls[0]?.[1]).toBe('vscode-fork-test.shop.m1.example.io');
+  });
+
+  it('refuses a machine without a domain before any job starts', async () => {
+    config.current = { resources: { repositories: {}, machines: { m1: {} } } };
+    await expect(rdcVscode('expose', 'shop')).rejects.toThrow(/exposeNoDomain/);
+    expect(executed).toEqual([]);
   });
 
   it('refuses a cluster-placed repo before any job starts', async () => {

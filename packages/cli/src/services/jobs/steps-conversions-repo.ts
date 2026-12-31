@@ -197,7 +197,7 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
   privateStep(
     'printVscodeExpose',
     'success',
-    [],
+    ['host'],
     () => import('../../commands/vscode-expose.js'),
     true
   ),

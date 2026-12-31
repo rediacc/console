@@ -1,6 +1,6 @@
 {
   "vscode expose": {
-    "purpose": "Exposes the VS Code of a repository at its public hostname.",
+    "purpose": "Starts the VS Code of a repository at its public hostname and ends once a browser can open it, up to 3 minutes, or says what is missing. Needs a base domain on the machine; a new start ends an editor that is open.",
     "for": ["expose vscode", "open vscode in the browser"],
     "notFor": [],
     "questions": [
@@ -11,7 +11,7 @@
       "share the editor"
     ],
     "heldOut": [4],
-    "aiDescription": "Exposes the VS Code of a repository at its public hostname.",
+    "aiDescription": "Starts the VS Code of a repository at its public hostname and ends once a browser can open it. Needs a base domain; restarts an open editor.",
     "cliOnly": null,
     "sources": [
       {
@@ -20,9 +20,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "6f904d65ff0b8b9d098bd530edab497562d111e54c07c3c7b53a79b90741a961"
     }
   },
   "vscode serve status": {
@@ -98,9 +98,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
+      "by": "re-review-1231n",
+      "at": "2026-12-31",
+      "sourceHash": "6f904d65ff0b8b9d098bd530edab497562d111e54c07c3c7b53a79b90741a961"
     }
   }
 }

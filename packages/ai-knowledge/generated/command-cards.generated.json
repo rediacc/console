@@ -4614,7 +4614,7 @@
       "sourcesHash": "b24e2aaa50ed0b356898519cd7c417d1ce7e43f93fec83d6dc923754280c8aeb"
     },
     "vscode expose": {
-      "purpose": "Exposes the VS Code of a repository at its public hostname.",
+      "purpose": "Starts the VS Code of a repository at its public hostname and ends once a browser can open it, up to 3 minutes, or says what is missing. Needs a base domain on the machine; a new start ends an editor that is open.",
       "for": ["expose vscode", "open vscode in the browser"],
       "notFor": [],
       "questions": [
@@ -4625,7 +4625,7 @@
         "share the editor"
       ],
       "heldOut": [4],
-      "aiDescription": "Exposes the VS Code of a repository at its public hostname.",
+      "aiDescription": "Starts the VS Code of a repository at its public hostname and ends once a browser can open it. Needs a base domain; restarts an open editor.",
       "cliOnly": null,
       "sources": [
         {
@@ -4634,11 +4634,11 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
+        "by": "re-review-1231n",
+        "at": "2026-12-31",
+        "sourceHash": "6f904d65ff0b8b9d098bd530edab497562d111e54c07c3c7b53a79b90741a961"
       },
-      "sourcesHash": "6a1d9b771e0bfd8e7c3cea3be55cb42f688d1a9cd57dd3a8b000320335ebd7cc"
+      "sourcesHash": "9f4da9663bba70831a831cf02ede2e8ee21d416939f0080a1f81ac5e6806fd86"
     },
     "vscode serve status": {
       "purpose": "Shows whether the browser VS Code server is running.",
@@ -4715,11 +4715,11 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "c801f6ec19f447fbd4e82904d655a094ca6c876323934d68870ed03f4fe688be"
+        "by": "re-review-1231n",
+        "at": "2026-12-31",
+        "sourceHash": "6f904d65ff0b8b9d098bd530edab497562d111e54c07c3c7b53a79b90741a961"
       },
-      "sourcesHash": "d33bef892b88e94f92febb663a6ed9e9c0126d9c4c7cf27ed726455621b5cac7"
+      "sourcesHash": "3aa6aad57306caeaf51c9c05f8c069d56e84228a65cfde2562db677b27596dd0"
     }
   }
 }

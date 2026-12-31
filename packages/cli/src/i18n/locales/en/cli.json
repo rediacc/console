@@ -4055,6 +4055,14 @@
         "exposed": "VS Code exposed at {{url}}",
         "openHint": "Open it from the web console: the editor admits only a portal-minted token.",
         "noResult": "The expose job finished without reporting the editor's URL",
+        "waitsForCertificate": "Waiting for the certificate of the editor's address. This can take up to 3 minutes...",
+        "waitsForRoute": "Waiting until the server's proxy knows the editor's address...",
+        "waitsForEditor": "Waiting for the editor to start...",
+        "noCertificate": "The editor is started, but {{host}} has no valid certificate after 3 minutes, so a browser would warn about it. Likely reasons: the name is not public yet, or the certificate authority has reached its limit for this domain. To look: rdc machine health {{machine}}. To try again: run the same command once more.",
+        "noRoute": "The editor is started, but the proxy on {{machine}} does not know {{host}} after 3 minutes, so a browser would show \"404 page not found\". To look: rdc machine health {{machine}}. To try again: run the same command once more.",
+        "noEditor": "The editor on {{machine}} does not answer at {{host}} after 3 minutes. To look: rdc machine health {{machine}}. To try again: run the same command once more.",
+        "otherAddress": "The machine {{machine}} named another address for the editor than the one of this app ({{host}}), so it is not opened. The machine or its domain may have another name in the config than on the server. To look: rdc machine status {{machine}}.",
+        "notChecked": "The editor is started, but {{host}} could not be reached from here, so its certificate was not checked. It opens where the network can reach the server.",
         "failed": "Failed to expose VS Code"
       },
       "unexpose": {
@@ -5873,6 +5881,7 @@
       "serverStartFailed": "Failed to start {{provider}}: {{error}}",
       "repoRequired": "This VS Code server needs a repository target. Pass a repository ref.",
       "exposeNeedsDocker": "the exposed editor runs on a docker repository daemon",
+      "exposeNoDomain": "The machine {{machine}} has no base domain in this config, so the editor would have no address. To set one: rdc machine infra set {{machine}} --base-domain <domain>",
       "exposeRepoNotFound": "Repository \"{{name}}\" is not in the config"
     },
     "backupImage": {

@@ -5,7 +5,8 @@
  * job, `repository_vscode_expose` or `repository_vscode_unexpose`; the editor
  * is a pinned code-server container on the repository's own daemon, so no SSH
  * tunnel is held and the editor is opened from the web console, which mints
- * the token. A cluster-placed repo is refused: the container runs on a docker
+ * the token. Expose ends once a browser can open that address: the proxy knows
+ * it a few seconds after the start and orders its certificate only then. A cluster-placed repo is refused: the container runs on a docker
  * repository daemon.
  */
 
@@ -13,6 +14,7 @@ import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { ensureRepositoryNetworkId } from '../services/config/network-id-discovery.js';
+import { type EditorAnswer, waitForEditor } from '../services/core/editor-ready.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { parseVSCodeExposeResult } from '../services/core/vscode-server-remote.js';
@@ -31,25 +33,65 @@ interface VSCodeExposeOptions {
 
 type ExposeVerb = 'expose' | 'unexpose';
 
-/** The `printVscodeExpose` step: print the editor's URL the expose job produced. */
-bindStepHandler('printVscodeExpose', ({ output }) => {
+/** What a person reads while the command waits, and when the time is over; `machine` is where to look. */
+const WAITS_FOR: Partial<Record<EditorAnswer, () => string>> = {
+  certificate: () => t('commands.vscode.expose.waitsForCertificate'),
+  route: () => t('commands.vscode.expose.waitsForRoute'),
+  editor: () => t('commands.vscode.expose.waitsForEditor'),
+};
+type MissingPart = Exclude<EditorAnswer, 'ready' | 'unreachable'>;
+const MISSING: Record<MissingPart, (values: { host: string; machine: string }) => string> = {
+  certificate: (values) => t('commands.vscode.expose.noCertificate', values),
+  route: (values) => t('commands.vscode.expose.noRoute', values),
+  editor: (values) => t('commands.vscode.expose.noEditor', values),
+  foreign: (values) => t('commands.vscode.expose.otherAddress', values),
+};
+
+/** The `printVscodeExpose` step: wait until the editor's address can be opened, then print the URL. */
+bindStepHandler('printVscodeExpose', async ({ output, params, machine }) => {
   const text = requireStepOutput(output, 'vscode expose');
-  if (text === undefined) return Promise.resolve();
+  if (text === undefined) return;
   const result = parseVSCodeExposeResult(text);
   if (!result) {
     outputService.error(t('commands.vscode.expose.noResult'));
     setExitCode(1);
-    return Promise.resolve();
+    return;
+  }
+  const host = String(params.host);
+  const answer = await waitForEditor(result.url, host, {
+    onWait: (missing) => {
+      const line = WAITS_FOR[missing]?.();
+      if (line) outputService.info(line);
+    },
+  });
+  if (answer !== 'ready' && answer !== 'unreachable') {
+    outputService.error(MISSING[answer]({ host, machine }));
+    setExitCode(1);
+    return;
+  }
+  // From here nothing answers, and the network of the person can still reach it: said, not failed.
+  const checked = answer === 'ready';
+  if (!checked) {
+    outputService.warn(t('commands.vscode.expose.notChecked', { host }));
   }
   const format = getOutputFormat();
   if (format !== 'table') {
-    outputService.print(result, format);
-    return Promise.resolve();
+    outputService.print({ ...result, checked }, format);
+    return;
   }
   outputService.success(t('commands.vscode.expose.exposed', { url: result.url }));
   outputService.info(t('commands.vscode.expose.openHint'));
-  return Promise.resolve();
 });
+
+/** The host of an app's editor, as renet names it (repository_vscode.go vscodeHostname); '' without a domain. */
+async function editorHost(repoKey: string, machine: string): Promise<string> {
+  const config = await configService.getCurrent();
+  const domain = config?.resources?.machines?.[machine]?.infra?.baseDomain;
+  if (!domain) return '';
+  const [family, tag] = repoKey.split(':');
+  const service = tag && tag !== 'latest' ? `vscode-fork-${tag}` : 'vscode';
+  return `${service}.${family}.${machine}.${domain}`.toLowerCase();
+}
 
 async function runExposeVerb(
   verb: ExposeVerb,
@@ -69,6 +111,11 @@ async function runExposeVerb(
   if (!(await configService.getRepository(repoKey))) {
     throw new ValidationError(t('errors.vscode.exposeRepoNotFound', { name }));
   }
+  // Before the job: without a domain the editor would have no address, and nobody could open it.
+  const host = await editorHost(repoKey, machineName);
+  if (verb === 'expose' && !host) {
+    throw new ValidationError(t('errors.vscode.exposeNoDomain', { machine: machineName }));
+  }
   await ensureRepositoryNetworkId(repoKey);
 
   const label = `vscode ${verb}`;
@@ -84,7 +131,7 @@ async function runExposeVerb(
       skipRouterRestart: options.skipRouterRestart,
       ...(verb === 'expose' && { captureOutput: true }),
     },
-    verb === 'expose' ? [planStep('printVscodeExpose')] : []
+    verb === 'expose' ? [planStep('printVscodeExpose', { host })] : []
   );
   const failed =
     verb === 'expose' ? t('commands.vscode.expose.failed') : t('commands.vscode.unexpose.failed');
