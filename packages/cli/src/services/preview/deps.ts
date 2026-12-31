@@ -15,7 +15,7 @@ import { VERSION } from '../../version.js';
 import { fetchServerInfo } from '../account/account-client.js';
 import { readAccountPointer } from '../account/account-pointer.js';
 import { configService } from '../config/config-resources.js';
-import { childRdcGlobals } from '../core/child-rdc.js';
+import { childRdcEnded, childRdcGlobals } from '../core/child-rdc.js';
 import { outputService } from '../core/output.js';
 import { writeStderr } from '../core/request-context.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
@@ -103,6 +103,7 @@ function runCli(
     });
     child.on('error', (error) => resolve({ code: null, stdout, stderrTail: error.message }));
     child.on('close', (code) => {
+      childRdcEnded();
       const lines = stderr.trim().split('\n');
       resolve({ code, stdout, stderrTail: lines.at(-1) ?? '' });
     });

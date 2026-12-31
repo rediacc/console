@@ -7,7 +7,7 @@
  */
 import { spawn } from 'node:child_process';
 import { stripVTControlCharacters } from 'node:util';
-import { childRdcGlobals } from '../core/child-rdc.js';
+import { childRdcEnded, childRdcGlobals } from '../core/child-rdc.js';
 import { writeStderr } from '../core/request-context.js';
 
 /** One step's outcome; `detail` carries the child's last error line, at most 500 characters. */
@@ -62,9 +62,10 @@ function runRdc(argv: string[]): Promise<StepRun> {
       stderr = `${stderr}${chunk.toString('utf-8')}`.slice(-STDERR_KEEP);
     });
     child.on('error', (error) => resolve({ ok: false, detail: failureDetail(error.message, 1) }));
-    child.on('close', (code) =>
-      resolve(code === 0 ? { ok: true } : { ok: false, detail: failureDetail(stderr, code ?? 1) })
-    );
+    child.on('close', (code) => {
+      childRdcEnded();
+      resolve(code === 0 ? { ok: true } : { ok: false, detail: failureDetail(stderr, code ?? 1) });
+    });
   });
 }
 

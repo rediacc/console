@@ -1,5 +1,7 @@
 /** Every child rdc runs under the config of this run and shows the consent texts in its language. */
 import { EventEmitter } from 'node:events';
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 const spawned = vi.hoisted((): string[][] => []);
@@ -52,5 +54,18 @@ it('reaches the children of server install and of incident declare', async () =>
   for (const args of spawned) {
     const at = args.indexOf('--config');
     expect(args.slice(at, at + 4)).toEqual(GLOBALS);
+  }
+});
+
+it('every place that starts a child rdc reads the config anew when it has ended', () => {
+  const src = path.resolve(import.meta.dirname, '../../..');
+  const starters = readdirSync(src, { recursive: true, encoding: 'utf-8' })
+    .filter((file) => file.endsWith('.ts') && !file.includes('__tests__'))
+    .filter((file) => !file.endsWith('core/child-rdc.ts'))
+    .map((file) => ({ file, code: readFileSync(path.join(src, file), 'utf-8') }))
+    .filter(({ code }) => code.includes('childRdcGlobals()'));
+  expect(starters.length).toBeGreaterThan(2);
+  for (const { file, code } of starters) {
+    expect(code, file).toMatch(/on\('close', \(code\) => \{\n\s+childRdcEnded\(\);/);
   }
 });

@@ -14,7 +14,7 @@ import type { TLSSocket } from 'node:tls';
 import { type AccountFetchError, accountServerFetch } from '../account/account-client.js';
 import { getSubscriptionTokenState } from '../account/subscription-auth.js';
 import { childOutput, passOnOutput } from '../core/child-output.js';
-import { childRdcGlobals } from '../core/child-rdc.js';
+import { childRdcEnded, childRdcGlobals } from '../core/child-rdc.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { certToBase64, parseSignedCert } from './cert.js';
@@ -52,7 +52,10 @@ function runRdc(argv: string[]): Promise<ProcResult> {
       stdout += chunk.toString('utf-8');
     });
     child.on('error', (error) => resolve({ code: 1, stdout, stderr: error.message }));
-    child.on('close', (code) => resolve({ code: code ?? 1, stdout, stderr }));
+    child.on('close', (code) => {
+      childRdcEnded();
+      resolve({ code: code ?? 1, stdout, stderr });
+    });
   });
 }
 
