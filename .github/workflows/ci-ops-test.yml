@@ -482,7 +482,9 @@ jobs:
           TUTORIAL_MACHINE_USER="$(whoami)"
           TUTORIAL_BACKUP_USER="$(whoami)"
           export TUTORIAL_MACHINE_USER TUTORIAL_BACKUP_USER
-          .ci/tutorials/run-sequence.sh
+          # `rdc doctor` asks for a place for keys, as the on-premise lane does.
+          command -v keyctl >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq keyutils; }
+          keyctl session - sh -c 'keyctl link @u @s && exec .ci/tutorials/run-sequence.sh'
 
       - name: Upload tutorial sequence logs
         if: always()
@@ -749,4 +751,7 @@ jobs:
         env:
           # rdc.sh compares the key of the renet it goes with.
           ACCOUNT_ED25519_PUBLIC_KEY: ${{ env.BWS_ACCOUNT_ED25519_PUBLIC_KEY }}
-        run: npm run test:onprem
+        # A key of the config storage lies in the kernel's user keyring, and a job starts with a session that does not hold it.
+        run: |
+          command -v keyctl >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq keyutils; }
+          keyctl session - sh -c 'keyctl link @u @s && exec npm run test:onprem'

@@ -40,6 +40,7 @@ TOOL_CACHE = "ignored (tool cache)"
 TOOL_CACHES = {
     "node-compile-cache": "node writes its V8 compile cache to os.tmpdir() and reuses it across runs by design",
     "tsx-{uid}": "tsx keeps its transform cache and IPC sockets in tsx-<uid> by design",
+    "tsx-cache-{uid}": "tsx keeps its transform cache in tsx-cache-<uid> from 4.23.18 on, by design",
 }
 
 

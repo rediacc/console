@@ -178,7 +178,7 @@ def port_delegation_problem(fixture_present: bool, pyproject_source: str, module
 
 
 # Fixed-name caches that node and tsx keep under TMPDIR (`node-compile-cache`, `tsx-<uid>`), created by a suite that shells out to a tsx gate. One per user, reused by every later run rather than added to, so in the real /tmp they cannot accumulate; they are exempt by exact shape, never by prefix, and anything else left behind still fails.
-_SHARED_TOOL_CACHE = re.compile(r"^(node-compile-cache|tsx-[0-9]+)$")
+_SHARED_TOOL_CACHE = re.compile(r"^(node-compile-cache|tsx-(cache-)?[0-9]+)$")
 
 
 # EVERY SUITE RUNS WITH ITS OWN EMPTY TMPDIR, AND LEAVING ANYTHING IN IT IS A FAILURE. /tmp here is a tmpfs capped at 1,048,576 inodes, and on 2026-09-24 the cap was hit: every Bash and Write call on the machine failed with ENOSPC for hours, and the cleanup removed 2,576 leaked `tmp*` directories, mostly git fixture repos made at module scope by these standalone suites and never deleted. pytest's own `tmp_path_retention_policy` cannot see them, because they are not pytest tests. Python's `tempfile` honours `TMPDIR`, so pointing it at a fresh directory per suite catches any `mkdtemp`/`TemporaryDirectory` leak in the class, and the directory is removed afterwards whatever the verdict.

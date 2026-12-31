@@ -240,11 +240,11 @@ jobs:
           path: packages/www/dist/
           retention-days: 3
 
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+      # This job built the site itself. Its way over the artifact cost a download of 460 MB, and in run 52887715494 the artifact was "not found" right after its upload.
+      - name: Lay the site beside the image's other inputs
         if: inputs.web_exists != 'true'
-        with:
-          name: build-www${{ inputs.test_images_only && '-fast' || '' }}-${{ github.sha }}
-          path: www-assets/
+        shell: bash
+        run: mkdir -p www-assets && cp -al packages/www/dist/. www-assets/
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         if: inputs.web_exists != 'true'

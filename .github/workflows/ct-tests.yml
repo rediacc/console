@@ -240,8 +240,9 @@ jobs:
     permissions:
       contents: read
     if: inputs.full_suite == 'true' && inputs.run_unit != 'false'
-    runs-on: ubuntu-slim
-    timeout-minutes: 14
+    # A slim machine has one core and ends a job after 15 minutes: both legs were cut off at 14 in run 52887715494.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     # Two legs (operator ruling #12755b25, ASKED:2026-11-14T13:33Z, "Shard into
     # 2"): the unsharded job measured p90 12.4m, 10.4m of it vitest (job
     # 132425661241). Each leg runs every suite with vitest --shard=<i>/2

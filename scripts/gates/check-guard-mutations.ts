@@ -838,7 +838,7 @@ export interface SuiteRun {
 /**
  * Fixed-name caches node and tsx keep under TMPDIR (`node-compile-cache`, `tsx-<uid>`), made by a suite that shells out to a tsx gate. One per user and reused rather than added to, so they are exempt by exact shape, never by prefix; anything else a suite leaves behind is a leak. The same pattern `test_hooks_delegates.py` applies to the suites it still runs.
  */
-export const SHARED_TOOL_CACHE = /^(node-compile-cache|tsx-[0-9]+)$/;
+export const SHARED_TOOL_CACHE = /^(node-compile-cache|tsx-(cache-)?[0-9]+)$/;
 
 /** The entries of a TMPDIR listing that count as a leak. Pure. */
 export function tmpLeftovers(names: string[]): string[] {
@@ -911,7 +911,7 @@ const liveChildren = new Set<number>();
 /** Run one suite with `job.source` loaded in place of `job.target`. Never throws on a suite failure. */
 function runSuite(job: Job, id: number): Promise<SuiteRun> {
   const dir = join(HOOK_SCRATCH, `job-${id}`);
-  mkdirSync(join(dir, 'tmp'), { recursive: true });
+  for (const own of ['tmp', 'home']) mkdirSync(join(dir, own), { recursive: true });
   const source = join(dir, 'source.py');
   const log = join(dir, 'loads.log');
   writeFileSync(source, job.source);
@@ -928,6 +928,8 @@ function runSuite(job: Job, id: number): Promise<SuiteRun> {
         GUARD_MUTANT_SOURCE: source,
         GUARD_MUTANT_LOG: log,
         TMPDIR: join(dir, 'tmp'),
+        // A suite reads the git settings of nobody: a runner on GitHub rewrites every address there (url.*.insteadOf), and a guard rightly takes no such push for one to another repository.
+        HOME: join(dir, 'home'),
       },
     });
     if (child.pid !== undefined) liveChildren.add(child.pid);
@@ -1628,8 +1630,9 @@ async function hookSelftest(): Promise<Control[]> {
       runVerdict('pristine', { ...r(0, 3), leftovers: ['tmpabc'] }) === 'leaked' &&
       runVerdict('pristine', { ...r(1, 3), leftovers: ['tmpabc'] }) === 'pristine-red' &&
       runVerdict('plant', { ...r(1, 3), leftovers: ['tmpabc'], outBytes: 0 }) === 'caught' &&
-      tmpLeftovers(['node-compile-cache', 'tsx-1000', 'tmpabc', 'tsx-x']).join(',') ===
-        'tmpabc,tsx-x',
+      tmpLeftovers(['node-compile-cache', 'tsx-1000', 'tsx-cache-1000', 'tmpabc', 'tsx-x']).join(
+        ','
+      ) === 'tmpabc,tsx-x',
   });
 
   // 2b. The scope, pure: which guards a change set runs.
