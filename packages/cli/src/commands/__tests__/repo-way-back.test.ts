@@ -625,6 +625,8 @@ describe('an app that comes back without its forks', () => {
       await run('delete', THERE, '-y');
       expect(h.disks.has(`${NEW}/${TEST}`)).toBe(false);
       expect(said.slice(from).join('\n')).toMatch(/delete\.starting:/);
+      const deletes = h.calls.filter(({ functionName }) => functionName === 'repository_delete');
+      expect(deletes.at(-1)).toMatchObject({ params: { repository: TEST, network_id: 0 } });
     });
 
     it('--dry-run changes nothing, and does not call a living fork one that lies aside', async () => {

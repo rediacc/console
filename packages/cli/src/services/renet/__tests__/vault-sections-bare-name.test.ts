@@ -52,3 +52,25 @@ describe('buildRepositories bare-name addressing', () => {
     expect(() => run('app', 'app:gone')).toThrow(/has no GUID/);
   });
 });
+
+describe('buildRepositories network ID', () => {
+  const configs = { 'app:copy': entry('guid-copy', 'app', 'guid-grand') };
+  const idOf = (functionName: string, networkId?: number) => {
+    const params = { repository: 'guid-copy', network_id: networkId };
+    const { repositories } = buildRepositories(params, configs, undefined, functionName);
+    return (repositories['guid-copy'] as { network_id?: number }).network_id;
+  };
+
+  it.each(['repository_delete', 'repository_delete_keep', 'repository_down'])(
+    '%s takes the one that its caller states, and none for 0',
+    (functionName) => {
+      expect(idOf(functionName, 3008)).toBe(3008);
+      expect(idOf(functionName, 0)).toBeUndefined();
+      expect(idOf(functionName)).toBe(2816);
+    }
+  );
+
+  it('any other function takes the one in the config: a fork states the one of its new copy', () => {
+    expect(idOf('repository_fork', 3008)).toBe(2816);
+  });
+});

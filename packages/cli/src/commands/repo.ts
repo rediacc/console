@@ -26,6 +26,7 @@ import { registerRepoContainerCommands } from './repo-container.js';
 import { registerRepoCreateDeleteCommands } from './repo-create-delete.js';
 import { registerRepoDeletedCommands } from './repo-deleted.js';
 import { registerRepoDiffCommand } from './repo-diff.js';
+import { stoppedAsPushed } from './repo-down-pushed.js';
 import { readAutostart, warnOfAutostart } from './repo-down-said.js';
 import { registerRepoExactBrowseCommand } from './repo-exact-browse.js';
 import { registerExtendedRepoCommands } from './repo-extended.js';
@@ -314,6 +315,8 @@ export function registerRepoCommands(program: Command): void {
             if (options.all || options.machine) {
               throw new ValidationError(t('commands.repo.batchRefConflict', { verb: 'down' }));
             }
+            // A copy that a push left on another machine stops there alone.
+            if (await stoppedAsPushed(ref, options)) return;
             const { name, repoKey, machineName, kubeCluster } = await resolveRepoRef(ref);
 
             const params: Record<string, unknown> = {};

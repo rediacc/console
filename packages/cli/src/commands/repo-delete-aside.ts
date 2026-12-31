@@ -292,7 +292,8 @@ async function deleteLeft(aside: AsideRecord, debug: boolean | undefined): Promi
       functionName: 'repository_delete',
       machineName: machine,
       ...(datastore !== undefined && { datastore }),
-      params: { repository: record.repositoryGuid, now: true, ...expect },
+      // As in repo-delete-left.ts, the machine finds the network of the disk itself.
+      params: { repository: record.repositoryGuid, network_id: 0, now: true, ...expect },
       debug,
     })
   );

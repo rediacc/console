@@ -43,5 +43,9 @@ export const typedRef = (ref: string): ExactRef => ref as ExactRef;
 export const deleteCommand = (ref: ExactRef, machine?: string, options = ''): string =>
   `rdc repo delete ${ref}${machine === undefined ? '' : `@${machine}`}${options && ` ${options}`}`;
 
+/** `rdc repo down <ref>@<machine>`, for a copy at another place than the config has. */
+export const downCommand = (ref: ExactRef, machine: string, options = ''): string =>
+  `rdc repo down ${ref}@${machine}${options && ` ${options}`}`;
+
 /** `rdc repo promote <ref>`. */
 export const promoteCommand = (ref: ExactRef): string => `rdc repo promote ${ref}`;

@@ -3,7 +3,7 @@ import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { type Command, Option } from 'commander';
 import { t } from '../../i18n/index.js';
 import { confirmLicenseContact } from '../../services/account/license-contact.js';
-import { removalNote, removeMachineAndPlace } from '../../services/account/licensed-machines.js';
+import { removalNoteFor, removeMachineAndPlace } from '../../services/account/licensed-machines.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
 import { setExitCode } from '../../services/core/request-context.js';
@@ -290,7 +290,7 @@ function registerRemove(machine: Command): void {
           if (!options.yes) {
             const { askConfirm } = await import('../../utils/prompt.js');
             const confirmed = await askConfirm(
-              `${t('commands.machine.remove.confirm', { name })} ${removalNote()}`
+              `${t('commands.machine.remove.confirm', { name })} ${await removalNoteFor(name)}`
             );
             if (!confirmed) {
               outputService.info(t('status.cancelled'));

@@ -25,6 +25,7 @@ import type { DeleteKeepAnswer } from '../services/repo/deleted-contract.js';
 import {
   earliestEnd,
   entryOf,
+  keptAnswerOf,
   listDeleted,
   readKeepAnswer,
   readNowAnswer,
@@ -205,16 +206,7 @@ async function askWhetherKept({
     if (!isGone) throw await noEndOfWeek(name, machineName, guid, datastore);
     return undefined;
   }
-  const until = entry.until ?? new Date().toISOString();
-  return {
-    ...entry,
-    until,
-    earliestEnd: entry.earliestEnd ?? until,
-    sizeOnlyHere: null,
-    freeBytes: null,
-    alreadyAside: true,
-    resumed: false,
-  };
+  return keptAnswerOf(entry);
 }
 
 /**
@@ -323,6 +315,9 @@ export async function handleRepoDelete(
       await deleteArchivedAside(aside, options);
       return;
     }
+    // A copy that a push left on another machine goes there alone.
+    const { deletedAsPushed } = await import('./repo-delete-pushed.js');
+    if (await deletedAsPushed(ref, options)) return;
     // A repo whose machine left the config has nothing to reach: its delete is config-only (#80f7476a).
     const { deleteAgain, deleteOnGoneMachine, goneMachineOf } = await import(
       './repo-delete-machine-gone.js'

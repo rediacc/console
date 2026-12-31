@@ -16,7 +16,7 @@ import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
 import { accountServerFetch } from './account-client.js';
 import { currentExecutorPrincipal } from './executor-principal.js';
-import { machineCodesOf } from './machine-codes.js';
+import { machineCodesOf, otherNamesOf } from './machine-codes.js';
 import {
   type MachinesOverPlan,
   machineTime,
@@ -202,9 +202,26 @@ export const removalNote = (): string =>
     hours: REMOVED_MACHINE_UNDO_HOURS,
   });
 
-/** Take a machine out of the settings and off the plan. Its codes are read first, since they leave with it. */
+const placeStays = (name: string, others: readonly string[]): string =>
+  t('commands.machine.remove.placeStays', { name, others: others.join(', ') });
+
+/** The same note for a name of the config: the server keeps its place while the config has it under another name. */
+export async function removalNoteFor(name: string): Promise<string> {
+  const others = await otherNamesOf(name);
+  return others.length > 0 ? placeStays(name, others) : removalNote();
+}
+
+/**
+ * Take a machine out of the settings and off the plan. Its codes and its other names are read first, since they leave with it. With
+ * `liveCode` the server itself is gone, so its place is free under every name.
+ */
 export async function removeMachineAndPlace(name: string, liveCode?: string): Promise<void> {
   const codes = await machineCodesOf(name);
+  const others = liveCode === undefined ? await otherNamesOf(name) : [];
   await configService.removeMachine(name);
+  if (others.length > 0) {
+    outputService.info(placeStays(name, others));
+    return;
+  }
   await freePlanPlace(name, liveCode ? [...codes, liveCode] : codes);
 }

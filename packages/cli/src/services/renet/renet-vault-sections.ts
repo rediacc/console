@@ -115,18 +115,37 @@ function resolveRepoGuid(
   );
 }
 
+/**
+ * The functions that also run on a copy at another place than the config has. The network ID in the config is that of the repository
+ * at its own place, so here the one that the caller states goes first, and 0 leaves it to the machine.
+ */
+const STATES_NETWORK: ReadonlySet<string> = new Set([
+  'repository_delete',
+  'repository_delete_keep',
+  'repository_down',
+]);
+
+function networkIdFor(
+  params: Record<string, unknown>,
+  repoConfig: RepoEntryConfig | undefined,
+  functionName: string | undefined
+): unknown {
+  const isStated = functionName !== undefined && STATES_NETWORK.has(functionName);
+  if (isStated && typeof params.network_id === 'number') return params.network_id;
+  return repoConfig?.networkId ?? params.network_id;
+}
+
 /** Build a single repository entry from config and params, keyed by GUID with the friendly name as `name`. */
 function buildSingleRepoEntry(
   repoGuid: string,
   repoName: string,
-  params: Record<string, unknown>,
+  networkId: unknown,
   repoConfig: RepoEntryConfig | undefined
 ): Record<string, unknown> {
   const repoEntry: Record<string, unknown> = {
     guid: repoGuid,
     name: repoName,
   };
-  const networkId = repoConfig?.networkId ?? params.network_id;
   if (networkId !== undefined && networkId !== '' && networkId !== 0) {
     repoEntry.network_id = typeof networkId === 'number' ? networkId : Number(networkId);
   }
@@ -163,7 +182,8 @@ function buildAllRepoEntries(
 export function buildRepositories(
   params: Record<string, unknown>,
   repositoryConfigs?: Record<string, RepoEntryConfig>,
-  judgedKey?: string
+  judgedKey?: string,
+  functionName?: string
 ): { repoGuid: string; repoName: string; repositories: Record<string, unknown> } {
   const repoRef = (params.repository ?? '') as string;
 
@@ -171,11 +191,12 @@ export function buildRepositories(
     const repoConfig = findRepoConfig(repoRef, repositoryConfigs, judgedKey);
     const repoGuid = resolveRepoGuid(repoRef, params, repoConfig);
     const repoName = repoConfig?.name ?? repoRef;
+    const networkId = networkIdFor(params, repoConfig, functionName);
     return {
       repoGuid,
       repoName,
       repositories: {
-        [repoGuid]: buildSingleRepoEntry(repoGuid, repoName, params, repoConfig),
+        [repoGuid]: buildSingleRepoEntry(repoGuid, repoName, networkId, repoConfig),
       },
     };
   }

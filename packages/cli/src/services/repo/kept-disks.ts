@@ -102,7 +102,7 @@ async function livesIn(guid: string, question: Question, living: Living): Promis
 }
 
 /** The mounts of the named datastores that the config knows on a machine. */
-async function namedMountsOn(machine: string): Promise<string[]> {
+export async function namedMountsOn(machine: string): Promise<string[]> {
   const attached = Object.entries((await configService.getCurrent())?.state?.datastores ?? {});
   return attached
     .filter(([, { attachedTo }]) => attachedTo === machine)

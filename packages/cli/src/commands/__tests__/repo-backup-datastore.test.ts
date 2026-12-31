@@ -178,6 +178,19 @@ describe('repo push / pull declare the SOURCE datastore (#74)', () => {
     expect(licenseMock).toHaveBeenCalledExactlyOnceWith('app', 'dst-machine');
   });
 
+  it('push goes on when two addresses have one machine code: servers from one image can have it', async () => {
+    const code = { machineCode: 'A' };
+    mockGetCurrent.mockResolvedValue({
+      resources: {
+        repositories: { app: {} },
+        machines: { 'src-machine': { ip: '10.0.0.1' }, 'dst-machine': { ip: '10.0.0.2' } },
+      },
+      state: { machines: { 'src-machine': code, 'dst-machine': code } },
+    });
+    await run(['push', 'app', '--to', 'dst-machine']);
+    expect(callFor('backup_push')).toBeDefined();
+  });
+
   it('pull writes into the repo own recorded mount', async () => {
     placeOnNamedDatastore();
 

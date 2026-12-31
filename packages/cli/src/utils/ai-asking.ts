@@ -14,3 +14,7 @@ export function isAiAsking(): boolean {
 /** For a call whose log can name a delete at once: an AI does not see the log while the call runs. */
 export const logForAi = (): { captureOutput?: true } =>
   isAiAsking() ? { captureOutput: true } : {};
+
+/** A sentence, and behind it the one with a command that deletes or changes something: that one is for a person. */
+export const andForPerson = (said: string, command: string): string =>
+  isAiAsking() ? said : `${said} ${command}`;

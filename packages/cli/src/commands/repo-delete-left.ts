@@ -81,7 +81,8 @@ const call = (
     functionName,
     machineName: from,
     datastore,
-    params: { repository: repoKey, ...params },
+    // The machine finds the network of the disk itself: the one in the config is that of the repository at its own place.
+    params: { repository: repoKey, network_id: 0, ...params },
     ...logForAi(),
     debug,
     quietSpinners: true,

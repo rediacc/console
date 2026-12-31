@@ -411,10 +411,10 @@ async function listAside(
  * images. An answer without this section, from an older renet, is an error; a destroy asks after `listAside`, which has brought
  * the renet that knows it. So is a datastore that is not mounted.
  */
-async function listEverything(
+export async function listEverything(
   machineName: string,
   mount: string,
-  debug: boolean | undefined
+  debug?: boolean
 ): Promise<LyingRepository[]> {
   const status = await readListing(machineName, mount, ['all-repositories'], debug);
   const { all_repositories: all } = status as {
@@ -434,7 +434,7 @@ async function listEverything(
  * of repositories is empty as well for a datastore that is not mounted. What is deleted and kept there needs no backup.
  */
 export async function holdsNothing(machineName: string, mount: string): Promise<boolean> {
-  const all = await listEverything(machineName, mount, undefined);
+  const all = await listEverything(machineName, mount);
   return all.every((one) => one.deleted === true);
 }
 

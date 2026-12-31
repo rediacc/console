@@ -11,7 +11,7 @@ import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { storedGrandTag } from './grand-tag.js';
 
 /** The machine a family's placement resolves to, or undefined when it names none. */
-function placementMachine(
+export function placementMachine(
   config: RdcConfig,
   placement: { machine: string } | { datastore: string } | undefined
 ): string | undefined {

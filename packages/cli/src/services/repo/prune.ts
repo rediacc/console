@@ -131,7 +131,7 @@ async function scanCurrentConfig(scan: ConfigScanResult, name: string): Promise<
  * Every copy of a config that may name an image: its file, and for a remote config the server's too. The file alone may
  * be an old cache or a bare pointer; the server alone misses an edit of the file that was not uploaded yet.
  */
-async function copiesOf(name: string): Promise<RdcConfig[]> {
+export async function copiesOf(name: string): Promise<RdcConfig[]> {
   const file = await configFileStorage.load(name);
   if (!hasRemoteConfig(file)) return [file];
   const { RemoteConfigAdapter } = await import('../../adapters/remote-config-adapter.js');
@@ -144,7 +144,7 @@ async function copiesOf(name: string): Promise<RdcConfig[]> {
 const REPOSITORY_FIELD = /^\/resources(\/(repositories|deletedRepositories)(\/|$)|$)/;
 
 /** Whether a sealed config may hide repositories: it must list its sealed fields, and none may be a repository's. */
-function hidesRepositories(config: RdcConfig): boolean {
+export function hidesRepositories(config: RdcConfig): boolean {
   if (!isSealed(config) || config.resources?.repositories) return false;
   const sealed = config.encryption?.encryptedFields;
   return !sealed || Object.keys(sealed).some((pointer) => REPOSITORY_FIELD.test(pointer));

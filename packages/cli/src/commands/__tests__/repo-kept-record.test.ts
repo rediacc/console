@@ -697,7 +697,7 @@ describe('the old disk of a moved app that could not be set aside', () => {
     expect(h.calls.at(-1)).toMatchObject({
       functionName: 'repository_delete_keep',
       machineName: 'm1',
-      params: { moved_to: 'm2', expect: expect.stringContaining('"name":"shop') },
+      params: { moved_to: 'm2', network_id: 0, expect: expect.stringContaining('"name":"shop') },
     });
     expect(h.archive).toEqual([expect.objectContaining({ asideOn: 'm1' })]);
     expect(h.archive[0]).not.toHaveProperty('asideLeft');
@@ -710,7 +710,10 @@ describe('the old disk of a moved app that could not be set aside', () => {
     expect(h.calls.at(-1)).toMatchObject({
       functionName: 'repository_delete',
       machineName: 'm1',
-      params: { repository: SHOP, now: true, expect: expect.stringContaining('"name":"shop') },
+      params: {
+        ...{ repository: SHOP, network_id: 0, now: true },
+        expect: expect.stringContaining('"name":"shop'),
+      },
     });
     expect(h.archive).toEqual([]);
     expect(h.live['shop:latest']).toBeDefined();

@@ -176,6 +176,20 @@ function readList(output: string | undefined): DeletedListAnswer {
   };
 }
 
+/** What a delete would have answered of a disk that the list has. */
+export function keptAnswerOf(entry: DeletedEntry): DeleteKeepAnswer {
+  const until = entry.until ?? new Date().toISOString();
+  return {
+    ...entry,
+    until,
+    earliestEnd: entry.earliestEnd ?? until,
+    sizeOnlyHere: null,
+    freeBytes: null,
+    alreadyAside: true,
+    resumed: false,
+  };
+}
+
 /** The entry of `guid` in a list. */
 export function entryOf(list: DeletedListAnswer, guid: string): DeletedEntry | undefined {
   return list.deleted.find((entry) => sameGuid(entry.guid, guid));

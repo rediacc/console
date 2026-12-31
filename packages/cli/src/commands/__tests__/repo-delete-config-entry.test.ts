@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 // The sentences about left backups are checked as a person reads them, the others by their key.
+const asks = vi.hoisted(() => ({ agent: false }));
+vi.mock('../../utils/agent-guard.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => asks.agent,
+}));
 vi.mock('../../i18n/index.js', async (original) => {
   const { t } = await original<typeof import('../../i18n/index.js')>();
   return {
@@ -11,12 +16,16 @@ vi.mock('../../i18n/index.js', async (original) => {
   };
 });
 
-const repos = vi.hoisted(() => ({ list: [] as object[], names: {} }));
+const repos = vi.hoisted(() => ({
+  list: [] as object[],
+  names: {},
+  config: null as object | null,
+}));
 const mockRemove = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 const mockArchive = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
-    getCurrent: () => Promise.resolve(null),
+    getCurrent: () => Promise.resolve(repos.config),
     removeRepository: mockRemove,
     archiveRepository: mockArchive,
     listRepositories: () => Promise.resolve(repos.list),
@@ -80,6 +89,54 @@ describe('repo delete settles the config entry', () => {
     expect(mockArchive).not.toHaveBeenCalled();
     expect(joined()).toContain('configRetainedElsewhere');
     expect(joined()).toContain('vm2, vm3');
+    expect(joined()).toContain('rdc repo delete lva:m1@vm2; rdc repo delete lva:m1@vm3');
+    // The archive gets no copy off a machine.
+    expect(joined()).not.toContain('archiveHint');
+  });
+
+  it('leaves the commands that delete the copies to a person', async () => {
+    asks.agent = true;
+    await settleConfigEntry('lva:m1', 'vm1', { ...fork, pushState: { vm2: {} } }, false);
+    asks.agent = false;
+    expect(joined()).toContain('"machines":"vm2"');
+    expect(joined()).not.toContain('rdc repo delete');
+  });
+
+  it('names no delete under a second name of the same server, and says how the record goes', async () => {
+    const server = { ip: '10.0.0.1' };
+    const machines = { vm1: server, again: server, vm3: { ...server, port: 2222 } };
+    repos.config = { resources: { machines } };
+    const pushState = { again: {}, vm3: {} };
+    await settleConfigEntry('lva:m1', 'vm1', { ...fork, pushState }, false);
+    repos.config = null;
+    expect(mockArchive).not.toHaveBeenCalled();
+    expect(infos).toHaveLength(2);
+    expect(infos[0]).toMatch(
+      /configRetainedElsewhereNext:.*"commands":"rdc repo delete lva:m1@vm3"/
+    );
+    expect(infos[1]).toMatch(
+      /configRetainedSecondName:.*"home":"vm1","machine":"again".*rdc repo delete lva:m1@again/
+    );
+    expect(joined()).not.toMatch(/archiveHint|archive-config|sameCode/);
+  });
+
+  it('knows a second address of the same server by the machine code', async () => {
+    const machines = Object.fromEntries(
+      ['vm1', 'dns', 'vm3', 'new'].map((name) => [name, { ip: `${name}.example.com` }])
+    );
+    const code = (machineCode: string) => ({ machineCode });
+    const state = { machines: { vm1: code('A'), dns: code('A'), vm3: code('B') } };
+    repos.config = { resources: { machines }, state };
+    const pushState = { dns: {}, vm3: {}, new: {} };
+    await settleConfigEntry('lva:m1', 'vm1', { ...fork, pushState }, false);
+    repos.config = null;
+    expect(infos).toHaveLength(2);
+    expect(infos[0]).toMatch(
+      /configRetainedElsewhereNext:.*"commands":"rdc repo delete lva:m1@vm3; rdc repo delete lva:m1@new"/
+    );
+    expect(infos[1]).toMatch(
+      /configRetainedSecondName:.*"home":"vm1","machine":"dns".*pushed\.sameCode:{"home":"vm1","machine":"dns"} .*SecondNameNext/
+    );
   });
 
   it('retains a grand repo with the plain retained message', async () => {

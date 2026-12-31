@@ -116,6 +116,16 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'takes back an app that may run elsewhere only from a person who types its name, no option',
   },
+  'pushed-copy-rules.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'leaves the delete and the stop of a pushed copy of an original to a person, whatever the options',
+  },
+  'repo-delete-pushed.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'leaves the way to end the week of a deleted copy out of the answer, no option',
+  },
   'repo-migrate-source.ts': {
     sites: 1,
     refuses: [],

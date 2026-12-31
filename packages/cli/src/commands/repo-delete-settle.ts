@@ -14,7 +14,15 @@ import { getSubscriptionTokenState } from '../services/account/subscription-auth
 import { dropOpenCancel } from '../services/backup/open-mark-cancels.js';
 import { configService } from '../services/config/config-resources.js';
 import { carriesOtherLineage } from '../services/config/grand-tag.js';
+import {
+  isSameServer,
+  sameCodeText,
+  serverOf,
+  sharesCode,
+} from '../services/config/same-server.js';
 import { outputService } from '../services/core/output.js';
+import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
+import { andForPerson } from '../utils/ai-asking.js';
 import { personIsHere } from '../utils/person-here.js';
 import { purgeLineageRounds } from './backup-purge.js';
 import {
@@ -44,6 +52,40 @@ function otherHolders(repoConfig: DeletedRepoConfig, machineName: string): strin
 }
 
 /**
+ * Name the delete of each pushed copy. `repo delete` refuses the server of the repository itself, so for a second name of it the way is
+ * another one: without that name in the config the command drops the record.
+ */
+async function sayCopiesStay(
+  repository: string,
+  home: string,
+  holders: readonly string[]
+): Promise<void> {
+  const ref = await exactRef(repository);
+  const config = await configService.getCurrent();
+  const own = serverOf(config, home);
+  const isByAddress = (machine: string): boolean => isSameServer(serverOf(config, machine), own);
+  const isHere = (machine: string): boolean =>
+    isByAddress(machine) || sharesCode(serverOf(config, machine), own);
+  const elsewhere = holders.filter((machine) => !isHere(machine));
+  if (elsewhere.length > 0) {
+    const commands = elsewhere.map((machine) => deleteCommand(ref, machine)).join('; ');
+    const about = { repository, machines: elsewhere.join(', ') };
+    const next = t('commands.repo.delete.configRetainedElsewhereNext', { commands });
+    outputService.info(
+      andForPerson(t('commands.repo.delete.configRetainedElsewhere', about), next)
+    );
+  }
+  for (const machine of holders.filter(isHere)) {
+    const command = deleteCommand(ref, machine);
+    const next = t('commands.repo.delete.configRetainedSecondNameNext', { machine, command });
+    const about = { repository, home, machine };
+    const why = isByAddress(machine) ? [] : [sameCodeText(home, machine)];
+    const said = [t('commands.repo.delete.configRetainedSecondName', about), ...why].join(' ');
+    outputService.info(andForPerson(said, next));
+  }
+}
+
+/**
  * Settle the config entry after a successful delete and say what happened. The
  * message matches the outcome: archived (moved), dropped (a fork with no other
  * holder, its credential is the parent's so nothing is lost), or retained with
@@ -65,15 +107,10 @@ export async function settleConfigEntry(
     return;
   }
   if (holders.length > 0) {
-    outputService.info(
-      t('commands.repo.delete.configRetainedElsewhere', {
-        repository: name,
-        machines: holders.join(', '),
-      })
-    );
-  } else {
-    outputService.info(t('commands.repo.delete.configRetained', { repository: name }));
+    await sayCopiesStay(name, machineName, holders);
+    return;
   }
+  outputService.info(t('commands.repo.delete.configRetained', { repository: name }));
   outputService.info(t('commands.repo.delete.archiveHint', { repository: name }));
 }
 

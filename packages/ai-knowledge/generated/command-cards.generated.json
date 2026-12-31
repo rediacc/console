@@ -2548,7 +2548,7 @@
         "at": "2026-12-27",
         "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
       },
-      "sourcesHash": "4790b65041f20fbe005b7a9ecdbd9dd6f14b1e46c22aac667fdd068440f6e2e2"
+      "sourcesHash": "e1e28cb5926cfc6f44faf891fb132a8dc2775b290e7ad71bf0049e05e6d51585"
     },
     "machine provision": {
       "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
@@ -2634,7 +2634,7 @@
         "at": "2026-12-27",
         "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
       },
-      "sourcesHash": "a3405f70f60852d698e0ea12441bae81295c20969342e79d3d8c52fdfb4df17e"
+      "sourcesHash": "aa30dc7a6c59130bbb16fddc7ff89e11b8c2a85cdd4413def18bd9caafb52367"
     },
     "machine repair": {
       "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
@@ -2720,7 +2720,7 @@
         "at": "2026-12-27",
         "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
       },
-      "sourcesHash": "c0508fdcab4d068cd515338c7d3da8b4b40c5feb00087b2f5b8163542c7c1c68"
+      "sourcesHash": "dcac1e5d122bbafe9ba49b0f1e8e66d5aa291add7268279e45c6bda22873925f"
     },
     "machine setup": {
       "purpose": "Provisions a remote machine so it can hold repositories.",
@@ -2747,7 +2747,7 @@
         "at": "2026-12-27",
         "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
       },
-      "sourcesHash": "5d9d8f79ae19d53e2ca4169b357d7336e2843b1f7df68295dfe13846976d8c08"
+      "sourcesHash": "5f06fd05a0335d9d207198bc1fa717bbf019112e62f0c75b51abd2d2385c81d2"
     },
     "machine status": {
       "purpose": "Shows the status of a machine, with the apps that need attention and those that run there although this config has them elsewhere.",
@@ -3423,7 +3423,7 @@
         "at": "2026-12-27",
         "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
       },
-      "sourcesHash": "0ab9790159b4f1f211ad5eabf8cb5b8ff66f0c965d3be755883f0943e7598197"
+      "sourcesHash": "80c5f02394790424f4da5e76fc9e3f3a6a5af027dd5c5118f83ea5606304cd4d"
     },
     "repo exact-browse disable": {
       "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
@@ -3779,7 +3779,7 @@
         "at": "2026-12-27",
         "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
       },
-      "sourcesHash": "851c1ec810da20697137c5f403d92cbf14b254fd867678b49f398e770ef7f3ac"
+      "sourcesHash": "f58ac7f608ce7d90821ae01806f761277a7b21d5d9165fbb7bfd4fa2c05ef886"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -4468,7 +4468,7 @@
         "at": "2026-12-27",
         "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
       },
-      "sourcesHash": "09fe4ddf50e6b01cd5b2b601cdcd13eee464ca6bb9f640cfceaac83c503bf0f6"
+      "sourcesHash": "2b84c99bff02dfbc031db2c2acbc843094031bf568e23d5635848c90044793db"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4583,7 +4583,7 @@
         "at": "2026-12-27",
         "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
       },
-      "sourcesHash": "6c02c2a794aa2882e8e0be3f4d789a055334f435039a8ac211545f26bf2084fb"
+      "sourcesHash": "91ff73f446bbefd1e2389872658cc2759df2ed405afee3f8b7e06b8b72f219d3"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",

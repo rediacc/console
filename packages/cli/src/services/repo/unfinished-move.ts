@@ -15,9 +15,14 @@ export interface Unfinished {
   datastore: string;
 }
 
-const isUnfinished = ({ move }: DeletedEntry, to: string): boolean =>
-  move?.to === to &&
+/** Whether the move of this disk has not ended, wherever it goes. */
+export const isMoveOpen = ({ move }: DeletedEntry): boolean =>
+  move !== undefined &&
+  move !== null &&
   (move.step !== 'started' || move.family.some(({ place }) => place !== 'there'));
+
+const isUnfinished = (entry: DeletedEntry, to: string): boolean =>
+  entry.move?.to === to && isMoveOpen(entry);
 
 /** Ask every other machine for a move of one of `guids` to `to`. `silent`: the machines that did not answer in full. */
 export async function askUnfinished(

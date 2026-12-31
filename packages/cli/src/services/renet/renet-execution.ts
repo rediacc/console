@@ -503,7 +503,8 @@ export function buildLocalVault(opts: BuildLocalVaultOptions): string {
   const { repoGuid, repoName, repositories } = buildRepositories(
     opts.params,
     opts.repositoryConfigs,
-    opts.judgedKey
+    opts.judgedKey,
+    opts.functionName
   );
 
   const vault = {
