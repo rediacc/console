@@ -60,9 +60,9 @@ export function setCommandJobDeps(next?: Partial<CommandJobDeps>): void {
   deps = next ? { ...liveDeps, ...next } : liveDeps;
 }
 
-/** The tickets that {@link runCommandJob} writes to, for a command that looks for an earlier run of its own. */
+/** The tickets that {@link runCommandJob} writes to, for a command that looks for an earlier run of its own, the newest first. */
 export function commandJobTickets(): Ticket[] {
-  return deps.store().tickets();
+  return deps.store().all();
 }
 
 /** The store of those tickets, for a command that follows its own job again. */

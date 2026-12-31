@@ -1,5 +1,5 @@
 import { WK_ACCOUNT_DEFAULT_ORIGIN } from '@rediacc/shared/config/well-known.generated';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
 // `repo promote` is machine-first: both images survive the swap, so a second swap would undo it. Each promote has a name that the machine knows, so the same command again saves the config and swaps nothing. A ticket of an older rdc has none: its error forbids the re-run and names the manual fix.
 
@@ -579,19 +579,29 @@ describe('production runs again after a promote', () => {
       expect(asked()).toEqual(['now', 'repository_up']);
     });
 
-    it('a failed one does not hide a good one of the same fork, nor one that is finished', async () => {
-      await ends(FAILED);
-      cfg.kept = [];
-      cfg.records = {};
-      machine({ ran_before: { app: true } }, { told: { success: false, error: 'gone' } });
-      await run();
-      cfg.exec.mockClear();
-      machine({});
-      log.text = JSON.stringify({ success: true, ran_before: { app: true } });
-      await run();
-      expect(asked()).toEqual(['now', 'repository_up']);
-      await expect(run()).rejects.toThrow('no tag of mautic:test');
-    });
+    // With one time for both, only the order in the store says which was the last.
+    it.each([
+      ['a second later', 1000],
+      ['in the same millisecond', 0],
+    ])(
+      'a failed one does not hide a good one %s, nor one that is finished',
+      async (_when, later) => {
+        vi.useFakeTimers({ toFake: ['Date'], now: Date.parse('2026-12-27T10:00:00Z') });
+        onTestFinished(() => void vi.useRealTimers());
+        await ends(FAILED);
+        vi.setSystemTime(Date.now() + later);
+        cfg.kept = [];
+        cfg.records = {};
+        machine({ ran_before: { app: true } }, { told: { success: false, error: 'gone' } });
+        await run();
+        cfg.exec.mockClear();
+        machine({});
+        log.text = JSON.stringify({ success: true, ran_before: { app: true } });
+        await run();
+        expect(asked()).toEqual(['now', 'repository_up']);
+        await expect(run()).rejects.toThrow('no tag of mautic:test');
+      }
+    );
   });
 
   describe('the name of the fork was used before', () => {
@@ -680,6 +690,31 @@ describe('production runs again after a promote', () => {
       await promote('g1', 'mautic:old-2', GONE);
       await again();
       expect(asked()).toEqual(['now', 'repository_up']);
+    });
+
+    it('a later promote of the same fork is a new one, also when the first try of the last one had failed', async () => {
+      const given: unknown[] = [];
+      const notes = () => given.push(...promotes().map(([call]) => call.params.operation));
+      cfg.fork.guid = 'g1';
+      cfg.records['mautic:test'] = { repositoryGuid: 'g1' };
+      const answer = { success: false, error: 'no', exitCode: 1, state: 'failed', jobId: 'job-1' };
+      cfg.exec.mockImplementation(({ functionName }: { functionName: string }) =>
+        Promise.resolve(functionName === 'repository_promote' ? answer : DONE)
+      );
+      await run().catch(() => undefined);
+      notes();
+      clear();
+      // The same command again is that promote, and it is finished.
+      cfg.keep.mockResolvedValue('mautic:old-1');
+      machine({ ran_before: { app: true } });
+      await run();
+      notes();
+      clear();
+      await run();
+      notes();
+      const names = [...new Set(given)];
+      expect(names).toHaveLength(2);
+      expect(given.at(-1)).toBe(names[1]);
     });
 
     it('an open one of a GUID that was promoted since, under any name, is over', async () => {

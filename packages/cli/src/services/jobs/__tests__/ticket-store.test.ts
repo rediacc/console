@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { commandJobTickets, setCommandJobDeps } from '../command-job.js';
 import { COMPACT_THRESHOLD, type ExpiredReason, foldEvents, TicketStore } from '../ticket-store.js';
 
 let base: string;
@@ -13,6 +14,7 @@ beforeEach(() => {
   base = mkdtempSync(join(tmpdir(), 'rdc-tickets-'));
 });
 afterEach(() => {
+  setCommandJobDeps();
   rmSync(base, { recursive: true, force: true });
 });
 
@@ -143,6 +145,27 @@ describe('ticket store: fold', () => {
       requestId: id,
     }));
     expect(foldEvents(events).map((t) => t.requestId)).toEqual(['b', 'a']);
+  });
+});
+
+describe('ticket store: newest first', () => {
+  const T1 = '2026-01-01T00:00:00.000Z';
+  const T2 = '2026-01-01T00:00:00.001Z';
+  const ids = (tickets: { requestId: string }[]) => tickets.map((t) => t.requestId);
+
+  it.each([
+    ['equal times: the one that was written last is first', [T1, T1, T1], ['r3', 'r2', 'r1']],
+    ['the time comes before the order in the store', [T2, T1, T2], ['r3', 'r1', 'r2']],
+    ['one without a time is the oldest', [undefined, T1, T1], ['r3', 'r2', 'r1']],
+  ])('%s', (_what, times, order) => {
+    const store = storeIn();
+    times.forEach((startedAt, at) => void store.append('starting', `r${at + 1}`, { startedAt }));
+    expect(ids(store.all())).toEqual(order);
+    expect(ids(store.pending())).toEqual(order);
+    setCommandJobDeps({ store: () => store });
+    expect(ids(commandJobTickets())).toEqual(order);
+    // The fold itself stays in the order of the file.
+    expect(ids(store.tickets())).toEqual(['r1', 'r2', 'r3']);
   });
 });
 

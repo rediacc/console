@@ -47,7 +47,7 @@ export function whyDown(answer: PromoteAnswer, name: string, fork: string): stri
 }
 
 /** Whether the config has the promote and the machine was told so. A step that fails does not hold back the one after it. */
-const isSettled = (operation: Scalar | undefined): boolean =>
+export const isSettled = (operation: Scalar | undefined): boolean =>
   commandJobTickets().some(
     ({ steps, stepsDone }) =>
       steps.some(

@@ -407,6 +407,13 @@ function applyEvent(t: Ticket, e: TicketEvent): void {
   KIND_EFFECTS[e.kind]?.(t, e);
 }
 
+/** The newest first. Two starts can have the same time; the one that was written later is the newer one then. */
+function newestFirst(inFileOrder: Ticket[]): Ticket[] {
+  return [...inFileOrder]
+    .reverse()
+    .sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
+}
+
 function sleepSync(ms: number): void {
   Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 }
@@ -494,14 +501,12 @@ export class TicketStore {
 
   /** Every ticket, expired ones included, newest first (`rdc job list --all`). */
   all(): Ticket[] {
-    return this.tickets().sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
+    return newestFirst(this.tickets());
   }
 
   /** Tickets that are pending or finished and not yet acknowledged, newest first. */
   pending(): Ticket[] {
-    return this.tickets()
-      .filter((t) => !t.acknowledged)
-      .sort((a, b) => (b.startedAt ?? '').localeCompare(a.startedAt ?? ''));
+    return this.all().filter((t) => !t.acknowledged);
   }
 
   /** Find a ticket by job id or request id. */

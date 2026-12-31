@@ -25,7 +25,7 @@ import { resolveRepoRef } from '../utils/repo-target.js';
 import { expectedOf, isSameDataByOtherName } from './repo-expected.js';
 import { settleRepoJob } from './repo-job-outcome.js';
 import { finishPromote, type UnfinishedPromote, unfinishedPromote } from './repo-promote-again.js';
-import { readPromoteAnswer, SETTLE, whyDown } from './repo-promote-start.js';
+import { isSettled, readPromoteAnswer, SETTLE, whyDown } from './repo-promote-start.js';
 
 /**
  * `repo promote <fork-ref>` (spec/03 §5.4, renamed from `repo takeover`): make a
@@ -73,9 +73,10 @@ function configSaveFailure(
  */
 function operationOf(fork: string, forkGuid: string): string {
   const undone = commandJobTickets()
-    .filter((ticket) => !ticket.stepsDone.some((name) => stepNameOf(name) === SETTLE))
     .map((ticket) => ticket.steps.find((step) => stepNameOf(step.name) === SETTLE)?.params)
-    .find((params) => params?.fork === fork && params.forkGuid === forkGuid && params.operation);
+    .filter((params) => params?.fork === fork && params.forkGuid === forkGuid && params.operation)
+    // A first try that failed keeps its step undone for good, though a later ticket has finished that promote.
+    .find((params) => !isSettled(params?.operation));
   return undone ? String(undone.operation) : randomUUID();
 }
 
