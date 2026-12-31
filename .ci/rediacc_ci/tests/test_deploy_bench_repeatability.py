@@ -90,13 +90,16 @@ def test_a_failing_signer_deploy_stops_before_the_account_deploy(monkeypatch, tm
 
     def run(argv, *_a, **_k):
         events.append(list(argv))
+        if "--unchanged" in argv:
+            raise deploy_bench.StepFailedError("the signer has changed", 3)
         if "bench-eu" in argv:
             raise deploy_bench.DeployError("deploy_signer --target bench-eu failed (exit 1)")
         return "x"
 
     monkeypatch.setattr(deploy_bench, "_run", run)
-    with pytest.raises(deploy_bench.DeployError, match="bench-eu"):
+    with pytest.raises(deploy_bench.DeployError, match="bench-eu failed"):
         deploy_bench._deploy(deploy_bench.cf_auth.Auth(token="t"), tmp_path)
+    assert "deploy-signer" in events[-1]
     assert not any(e[-2:] == ["--config", deploy_bench.CONFIG] for e in events)
 
 

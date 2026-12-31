@@ -487,7 +487,7 @@ def write_config(
 
 
 # ---- a bench signer that is what this tree would deploy ------------------------
-# The profile of a deploy holds the production licence key, which the test door of the secret safe does not give out. A bench deploy needs the signer in place, not deployed again: after each full deploy of a bench signer its fingerprint and its live version are noted on this computer, and `--unchanged` compares both. Without a note, or with any difference, the answer is no and the deploy runs as before. A secret that was rotated in the store is no difference here: the full deploy pushes it.
+# The profile of a deploy holds the production licence key, which the test door of the secret safe does not give out. A bench deploy needs the signer in place, not deployed again: after each full deploy of a bench signer its fingerprint and its live version are noted on this computer, and `--unchanged` compares both. Without a note, or with any difference, the answer is no and the deploy runs as before. Secrets are NOT compared, since nobody can read them back: after a rotation in the store the bench signer keeps the old value until `deploy_signer --target bench-<r>` runs under its profile, which always deploys in full.
 
 UNCHANGED_RC = 0
 CHANGED_RC = 3
@@ -526,7 +526,7 @@ def note_deploy(repo_root: pathlib.Path, target: Target, config: pathlib.Path, r
 
 
 def unchanged(repo_root: pathlib.Path, target_key: str, *, run: Runner) -> str:
-    """ "" when the live bench signer is the one this tree would deploy, else why nobody can say so. Reads only."""
+    """ "" when the live bench signer is the one this tree would deploy, else why nobody can say so. It changes nothing at Cloudflare; on this computer it writes the generated config and the bundle that it compares."""
     target = repo_targets(repo_root).get(target_key)
     if target is None or not target_key.startswith("bench-"):
         return "%s is no bench signer" % target_key
