@@ -1,6 +1,6 @@
 """The `writeback` suite: the daemon executor saves the config records of the commands it runs (PLAN-rmcp-writeback.md, Design 10, box WB-OP1).
 
-A served `repo create`, `repo delete` and `repo fork` each produce EXACTLY ONE pushed config version, which a second device reads with its own `rdc repo list`; a push that races another device's push replays and keeps both edits; an account server that cannot be reached mid-command fails the command and leaves no host job behind. The scenarios need the machines of a `--machines vm` stack, because a repository is created on a real machine; they run against the stack only (`--compare bench` skips them, the hosted executor is proved on the bench by WB-L1 and WB-L2).
+A served `repo delete` pushes EXACTLY ONE config version, a served `repo create` and `repo fork` EXACTLY TWO: the network id is reserved in the store before the machine is asked for anything, so that no second device can hand out the same one, and the record follows when the machine has done its part. A second device reads the record with its own `rdc repo list`; a push that races another device's push replays and keeps both edits; an account server that cannot be reached mid-command fails the command and leaves no host job behind. The scenarios need the machines of a `--machines vm` stack, because a repository is created on a real machine; they run against the stack only (`--compare bench` skips them, the hosted executor is proved on the bench by WB-L1 and WB-L2).
 
 `check_new_versions` is the one place the version arithmetic lives. A scenario passes the count it expects, so a wrong count is a failed verdict, and the unit test drives that control directly.
 
@@ -23,8 +23,10 @@ if TYPE_CHECKING:
 
     from rediacc_ci.testrun.onprem_scenarios import Context
 
-# One config version per served command: the executor pushes the record once, after the host job settles.
-EXPECTED_VERSIONS = 1
+# The executor pushes the record once, after the host job settles.
+RECORD_VERSIONS = 1
+# A command that makes a repository reserves its network id first, as a version of its own (allocateNetworkIdInStore, packages/cli/src/services/config/config-network-id.ts).
+RESERVE_AND_RECORD_VERSIONS = 2
 REPO_SIZE = "1G"
 REPOSITORIES = "/resources/repositories"
 ACCOUNT_CONTAINER = "rediacc-onprem-account"
@@ -152,11 +154,11 @@ def _remove(ctx: Context, ref: str) -> subprocess.CompletedProcess[str]:
     return removed if removed.returncode != 0 or ":" in ref else _end_week(ctx, ref)
 
 
-@scenario("writeback", "create_pushes_one_version", needs_engine=True)
-def create_pushes_one_version(ctx: Context) -> Result:
+@scenario("writeback", "create_reserves_and_records", needs_engine=True)
+def create_reserves_and_records(ctx: Context) -> Result:
     home, name = device2_home(ctx), _name("wb-create")
     result = check_new_versions(
-        ctx, home, lambda: _create(ctx, name), EXPECTED_VERSIONS, "served repo create"
+        ctx, home, lambda: _create(ctx, name), RESERVE_AND_RECORD_VERSIONS, "served repo create"
     )
     if not result.ok:
         return result
@@ -181,7 +183,7 @@ def delete_pushes_one_version(ctx: Context) -> Result:
             "setup: repo create exited %d: %s" % (made.returncode, said(made)), made.returncode
         )
     result = check_new_versions(
-        ctx, home, lambda: _delete(ctx, name), EXPECTED_VERSIONS, "served repo delete"
+        ctx, home, lambda: _delete(ctx, name), RECORD_VERSIONS, "served repo delete"
     )
     if result.ok and name in listed_repos(ctx, home):
         return failed("the second device's records still show %s" % name, result.code)
@@ -194,8 +196,8 @@ def delete_pushes_one_version(ctx: Context) -> Result:
     return result
 
 
-@scenario("writeback", "fork_pushes_one_version", needs_engine=True)
-def fork_pushes_one_version(ctx: Context) -> Result:
+@scenario("writeback", "fork_reserves_and_records", needs_engine=True)
+def fork_reserves_and_records(ctx: Context) -> Result:
     home, name, tag = device2_home(ctx), _name("wb-fork"), "t1"
     made = _create(ctx, name)
     if made.returncode != 0:
@@ -206,7 +208,7 @@ def fork_pushes_one_version(ctx: Context) -> Result:
         ctx,
         home,
         lambda: ctx.rdc("repo", "fork", name, "--tag", tag, **_daemon(ctx)),
-        EXPECTED_VERSIONS,
+        RESERVE_AND_RECORD_VERSIONS,
         "served repo fork",
     )
     if result.ok and "%s:%s" % (name, tag) not in listed_repos(ctx, home):

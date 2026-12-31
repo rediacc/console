@@ -107,7 +107,7 @@ def drive(
     opt_in: str | None = None,
 ) -> dict:
     """Start `rdc mcp serve` under the SDK v2 client, make `calls`, and return the driver's JSON. A driver that fails, times out or prints something else raises RuntimeError (a failed verdict naming it)."""
-    env = ctx.cli_env(ctx.token("executor"))
+    env = ctx.cli_env(ctx.token("caller"))
     env.pop(GRAND_VAR, None)
     if opt_in is not None:
         env[GRAND_VAR] = opt_in
@@ -210,12 +210,12 @@ def _create(ctx: Context, name: str):
         _machine(ctx),
         "--size",
         REPO_SIZE,
-        token=ctx.token("executor"),
+        token=ctx.token("caller"),
     )
 
 
 def _delete(ctx: Context, ref: str):
-    return ctx.rdc("repo", "delete", ref, "--now", "--yes", token=ctx.token("executor"))
+    return ctx.rdc("repo", "delete", ref, "--now", "--yes", token=ctx.token("caller"))
 
 
 def _with_grand(ctx: Context, prefix: str, body: Callable[[str], Result]) -> Result:

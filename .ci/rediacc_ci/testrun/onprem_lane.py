@@ -27,9 +27,9 @@ NOT_HERE = (
     "local-mcp/grand_write_refused_without_opt_in",
     "local-mcp/grand_write_admitted_with_opt_in",
     "orphan/planted_orphan_is_named_by_tool_and_listing",
-    "writeback/create_pushes_one_version",
+    "writeback/create_reserves_and_records",
     "writeback/delete_pushes_one_version",
-    "writeback/fork_pushes_one_version",
+    "writeback/fork_reserves_and_records",
     "writeback/racing_pushes_keep_both_edits",
     "writeback/account_unreachable_fails_without_a_host_job",
 )

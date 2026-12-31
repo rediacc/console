@@ -51,6 +51,7 @@ class FakeStore(onprem_stack.Runtime):
         self.calls: list[list[str]] = []
         # Behaviours a control flips.
         self.versions_per_push = 1
+        self.reserves_network_id = True
         self.second_device_sees_repos = True
         self.lose_laptop_edit = False
         self.create_survives_pause = False
@@ -62,8 +63,9 @@ class FakeStore(onprem_stack.Runtime):
         # A non-empty env without XDG_CONFIG_HOME is a test that forgot it: KeyError, not "the first device".
         return str(env["XDG_CONFIG_HOME"]).endswith("device2")
 
-    def push(self) -> None:
-        self.versions += self.versions_per_push
+    def push(self, *, makes_repo: bool = False) -> None:
+        """One version for the record; a command that makes a repository reserves its network id in one before it."""
+        self.versions += self.versions_per_push + (makes_repo and self.reserves_network_id)
 
     def run(self, argv, env=None, cwd=None, timeout=600) -> subprocess.CompletedProcess:
         del cwd, timeout  # the fake takes the real signature and ignores both
@@ -102,7 +104,7 @@ class FakeStore(onprem_stack.Runtime):
                     return done(argv, 1, "", "account server unreachable")
             self.repos.add(args[2])
             self.host_repos.add(args[2])
-            self.push()
+            self.push(makes_repo=True)
             return done(argv)
         if args[:2] == ["repo", "delete"]:
             name, _, machine = args[2].partition("@")
@@ -120,7 +122,7 @@ class FakeStore(onprem_stack.Runtime):
             fork = "%s:%s" % (args[2], args[args.index("--tag") + 1])
             self.repos.add(fork)
             self.host_repos.add(fork)
-            self.push()
+            self.push(makes_repo=True)
             return done(argv)
         if args[:2] == ["machine", "add"]:
             if not self.lose_laptop_edit:
@@ -194,9 +196,9 @@ def _run(ctx: scenarios.Context, name: str) -> dict:
 def test_the_suite_registers_five_onprem_only_scenarios() -> None:
     suite = onprem_suites.load_all()["writeback"]
     assert set(suite) == {
-        "create_pushes_one_version",
+        "create_reserves_and_records",
         "delete_pushes_one_version",
-        "fork_pushes_one_version",
+        "fork_reserves_and_records",
         "racing_pushes_keep_both_edits",
         "account_unreachable_fails_without_a_host_job",
     }
@@ -218,9 +220,9 @@ def test_every_scenario_passes_against_a_store_that_behaves(
 @pytest.mark.parametrize(
     "scenario",
     [
-        "create_pushes_one_version",
+        "create_reserves_and_records",
         "delete_pushes_one_version",
-        "fork_pushes_one_version",
+        "fork_reserves_and_records",
         "racing_pushes_keep_both_edits",
     ],
 )
@@ -239,7 +241,7 @@ def test_the_second_device_is_enrolled_once_with_the_machine_secret_in_its_envir
     store: FakeStore, home: pathlib.Path
 ) -> None:
     ctx = _ctx(store, home)
-    _run(ctx, "create_pushes_one_version")
+    _run(ctx, "create_reserves_and_records")
     _run(ctx, "delete_pushes_one_version")
     enables = [argv for argv in store.calls if "enable" in argv]
     assert len(enables) == 1
@@ -256,31 +258,32 @@ def test_a_wrong_expected_count_is_a_failed_verdict_the_control(
     ctx = _ctx(store, home)
     device2 = writeback.device2_home(ctx)
     right = writeback.check_new_versions(
-        ctx, device2, lambda: writeback._create(ctx, "wb-x"), expected=1, what="create"
+        ctx, device2, lambda: writeback._create(ctx, "wb-x"), expected=2, what="create"
     )
     wrong = writeback.check_new_versions(
-        ctx, device2, lambda: writeback._create(ctx, "wb-y"), expected=2, what="create"
+        ctx, device2, lambda: writeback._create(ctx, "wb-y"), expected=1, what="create"
     )
     assert right.ok is True
     assert wrong.ok is False
-    assert "pushed 1 new version(s), expected 2" in wrong.detail
+    assert "pushed 2 new version(s), expected 1" in wrong.detail
 
 
-@pytest.mark.parametrize("pushed", [0, 2])
+@pytest.mark.parametrize("pushed", [0, 1, 3])
 def test_a_command_that_pushes_the_wrong_number_of_versions_fails(
     store: FakeStore, home: pathlib.Path, pushed: int
 ) -> None:
     store.versions_per_push = pushed
-    verdict = _run(_ctx(store, home), "create_pushes_one_version")
+    store.reserves_network_id = False
+    verdict = _run(_ctx(store, home), "create_reserves_and_records")
     assert verdict["ok"] is False
-    assert "expected 1" in verdict["detail"]
+    assert "expected 2" in verdict["detail"]
 
 
 def test_a_record_the_second_device_cannot_read_fails_create(
     store: FakeStore, home: pathlib.Path
 ) -> None:
     store.second_device_sees_repos = False
-    verdict = _run(_ctx(store, home), "create_pushes_one_version")
+    verdict = _run(_ctx(store, home), "create_reserves_and_records")
     assert verdict["ok"] is False
     assert "second device" in verdict["detail"]
 
@@ -317,7 +320,7 @@ def test_a_fork_the_second_device_cannot_see_fails(
         return out
 
     monkeypatch.setattr(store, "run", run)
-    verdict = _run(ctx, "fork_pushes_one_version")
+    verdict = _run(ctx, "fork_reserves_and_records")
     assert verdict["ok"] is False
     assert ":t1" in verdict["detail"]
 
@@ -428,7 +431,7 @@ def test_create_that_is_not_listed_still_deletes_the_repo_it_made(
 ) -> None:
     """Review 8419e215.3: the served create already made the repo on the host, so a failed listing check removes it."""
     store.second_device_sees_repos = False
-    verdict = _run(_ctx(store, home), "create_pushes_one_version")
+    verdict = _run(_ctx(store, home), "create_reserves_and_records")
     assert verdict["ok"] is False
     assert store.repos == set()
     assert store.host_repos == set()
@@ -447,7 +450,7 @@ def test_secrets_echoed_by_a_failing_command_are_scrubbed_from_the_verdict(
         return original(argv, env=env, **kw)
 
     monkeypatch.setattr(store, "run", run)
-    verdict = _run(_ctx(store, home), "create_pushes_one_version")
+    verdict = _run(_ctx(store, home), "create_reserves_and_records")
     assert verdict["ok"] is False
     assert "refused" in verdict["detail"]
     for secret in (CALLER, ENROLL, MACHINE_SECRET):

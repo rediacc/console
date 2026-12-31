@@ -16,7 +16,7 @@ from rediacc_ci.testrun import onprem_stack, onprem_suites
 from rediacc_ci.testrun.onprem_suites import local_mcp
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parents[3]
-EXECUTOR = "tok-executor-value"
+CALLER = "tok-caller-value"
 
 
 def done(argv: list[str], rc: int = 0, out: str = "", err: str = "") -> subprocess.CompletedProcess:
@@ -90,7 +90,7 @@ class FakeStack(onprem_stack.Runtime):
 
 @pytest.fixture
 def home(tmp_path: pathlib.Path) -> pathlib.Path:
-    (tmp_path / "executor.token").write_text(EXECUTOR + "\n", encoding="utf-8")
+    (tmp_path / "caller.token").write_text(CALLER + "\n", encoding="utf-8")
     return tmp_path
 
 
@@ -105,7 +105,7 @@ def _ctx(stack: FakeStack, home: pathlib.Path, target: str = "onprem") -> scenar
         "ONPREM_DAEMON_HOME": str(home),
         "ONPREM_CONFIG_NAME": "onprem-stack",
         "ONPREM_MACHINE_NAME": "onprem-1",
-        "ONPREM_EXECUTOR_TOKEN_FILE": str(home / "executor.token"),
+        "ONPREM_CALLER_TOKEN_FILE": str(home / "caller.token"),
     }
     return scenarios.Context(target, env, REPO_ROOT, stack)
 
@@ -146,7 +146,7 @@ def test_the_opt_in_is_in_the_clients_environment_only_for_the_admitted_write(
     refused_env, admitted_env = stack.drivers[0][1], stack.drivers[1][1]
     assert local_mcp.GRAND_VAR not in refused_env
     assert admitted_env[local_mcp.GRAND_VAR] == stack.drivers[1][0]["calls"][0]["arguments"]["ref"]
-    assert admitted_env["REDIACC_TOKEN"] == EXECUTOR
+    assert admitted_env["REDIACC_TOKEN"] == CALLER
 
 
 # -- the controls ------------------------------------------------------------
