@@ -64,6 +64,7 @@ export const FINDING_CODES_BY_SOURCE = {
     'repo.interrupted',
     'transfer.copy.put-aside',
     'transfer.refused',
+    'transfer.copy.sent-whole',
     'transfer.unreadable',
     'transfer.unsupported',
     'deleted.never-ends',

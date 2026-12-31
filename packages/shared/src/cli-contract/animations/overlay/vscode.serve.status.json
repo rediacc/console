@@ -52,10 +52,10 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/vscode-serve.ts:58",
-      "packages/cli/src/commands/vscode-serve.ts:70",
-      "packages/cli/src/services/core/vscode-server-remote.ts:317",
-      "packages/cli/src/services/core/vscode-server-remote.ts:331"
+      "packages/cli/src/commands/vscode-serve.ts:60",
+      "packages/cli/src/commands/vscode-serve.ts:72",
+      "packages/cli/src/services/core/vscode-server-remote.ts:319",
+      "packages/cli/src/services/core/vscode-server-remote.ts:333"
     ]
   }
 }

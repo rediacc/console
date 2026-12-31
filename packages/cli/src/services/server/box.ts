@@ -4,10 +4,10 @@
  */
 
 import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
-import { WK_RUNTIME_DIR } from '@rediacc/shared/config/well-known.generated';
 import { t } from '../../i18n/index.js';
 import { recordedDatastoreMount } from '../../utils/repo-executor.js';
 import { configService } from '../config/config-resources.js';
+import { endingOfChild, type PassEnding } from '../renet/converge-ending.js';
 import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
 import { ENGINE_TOO_OLD, insideCommand } from '../repo/repo-inside-command.js';
 import {
@@ -27,12 +27,12 @@ export class ServerError extends Error {}
 
 export const RENET_PATH = REMOTE_RENET_PATH;
 
-/** Where the repo is mounted on its machine, and its Docker daemon's socket. */
+/** Where the repo is mounted on its machine, and its id there. */
 export interface RepoOnBox {
   machine: string;
   repo: string;
   dir: string;
-  dockerSocket?: string;
+  guid: string;
 }
 
 export async function locateRepo(repo: string, machine: string): Promise<RepoOnBox> {
@@ -49,9 +49,7 @@ export async function locateRepo(repo: string, machine: string): Promise<RepoOnB
     machine,
     repo,
     dir: `${datastore}/mounts/${config.repositoryGuid}`,
-    ...(config.networkId === undefined
-      ? {}
-      : { dockerSocket: `${WK_RUNTIME_DIR}/docker-${config.networkId}.sock` }),
+    guid: config.repositoryGuid,
   };
 }
 
@@ -176,17 +174,34 @@ export function stderrTail(stderr: string): string {
   return text.length > STDERR_TAIL_CHARS ? `...${text.slice(-STDERR_TAIL_CHARS)}` : text;
 }
 
-/** A child `rdc` that must succeed; its failure names the verb, the exit code and the tail of its stderr. */
+/** The failure of a child `rdc`: the verb, the exit code and the tail of its stderr. */
+function rdcFailed(argv: string[], { code, stderr }: ProcResult): ServerError {
+  const command = `rdc ${argv.slice(0, 4).join(' ')}`;
+  const detail = stderrTail(stderr);
+  return new ServerError(
+    detail
+      ? t('commands.server.errors.rdcFailedDetail', { command, code, detail })
+      : t('commands.server.errors.rdcFailed', { command, code })
+  );
+}
+
+/** A child `rdc` that must succeed. */
 export async function rdcMust(deps: ServerDeps, argv: string[]): Promise<string> {
   const result = await deps.rdc(argv);
-  if (result.code !== 0) {
-    const command = `rdc ${argv.slice(0, 4).join(' ')}`;
-    const detail = stderrTail(result.stderr);
-    throw new ServerError(
-      detail
-        ? t('commands.server.errors.rdcFailedDetail', { command, code: result.code, detail })
-        : t('commands.server.errors.rdcFailed', { command, code: result.code })
-    );
-  }
+  if (result.code !== 0) throw rdcFailed(argv, result);
   return result.stdout;
+}
+
+/** `machine setup` by a child `rdc`. The answer is not null when the machine is set up and an app that ran before is not back. */
+export async function setUpMachine(
+  deps: ServerDeps,
+  machine: string,
+  more: string[]
+): Promise<PassEnding | null> {
+  const argv = ['machine', 'setup', machine, '--yes', ...more, '--output', 'json'];
+  const result = await deps.rdc(argv);
+  if (result.code === 0) return null;
+  const ending = endingOfChild(result.stdout, machine);
+  if (!ending) throw rdcFailed(argv, result);
+  return ending;
 }

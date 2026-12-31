@@ -12,6 +12,7 @@ import { repoHomeOf } from '@rediacc/shared/config-slices';
 import { matchesGlob } from '@rediacc/shared/policy';
 import { storedGrandTag } from '../config/grand-tag.js';
 import {
+  areNamesHidden,
   type CommandRequestContext,
   currentRequestContext,
   type RequestConfigScope,
@@ -221,6 +222,10 @@ function lineFilter(all: Outside): (text: string) => string {
 
 /** In the place of a reason: a text of the machine about why can have a path or another app in it. */
 export const NOT_SAID = 'the reason is not given to this connection';
+
+/** A reason in the words of the machine. It can name any app there, also one that nothing else in the answer names. */
+export const reasonWithinLimits = (reason: string): string =>
+  areNamesHidden() ? NOT_SAID : reason;
 
 /** A text that no sentence of rdc is, on its way out. */
 export function lineWithinLimits(text: string): string {

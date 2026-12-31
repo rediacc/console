@@ -29,7 +29,7 @@ import {
   shortFingerprint,
 } from '../../utils/host-keys.js';
 import { registerAdd } from './add.js';
-import { convergeAfterSetup } from './converge.js';
+import { convergeAfterSetup, endSetup } from './converge.js';
 import { registerFingerprint } from './fingerprint.js';
 import { reposOn, settleMachineRepos } from './provision.js';
 
@@ -393,14 +393,14 @@ function registerScanKeys(machine: Command, program: Command): void {
 }
 
 /** The converge session of a setup that ran as a job: its own lease, since the bootstrap one is long gone. */
-async function withSetupSession(
+async function withSetupSession<T>(
   machine: string,
   params: { datastore?: string; routerRefreshDue: boolean },
-  run: (session: Parameters<typeof convergeAfterSetup>[1]) => Promise<void>
-): Promise<void> {
+  run: (session: Parameters<typeof convergeAfterSetup>[1]) => Promise<T>
+): Promise<T> {
   const lease = await machineConnections.acquire(machine);
   try {
-    await run({
+    return await run({
       sftp: lease.sftp,
       remoteRenetPath: REMOTE_RENET_PATH,
       datastore: params.datastore,
@@ -427,14 +427,15 @@ bindStepHandler('postSetupMachineTasks', ({ machine, params }) => {
   return postSetupMachineTasks(machine, params.debug === true);
 });
 
-bindStepHandler('convergeAfterSetup', ({ machine, params }) =>
-  withSetupSession(machine, setupSessionParams(params), (session) =>
+bindStepHandler('convergeAfterSetup', async ({ machine, params, own }) => {
+  const ending = await withSetupSession(machine, setupSessionParams(params), (session) =>
     convergeAfterSetup(machine, session, {
       converge: params.converge !== false,
       debug: params.debug === true,
     })
-  )
-);
+  );
+  if (ending) endSetup(machine, ending, own === true);
+});
 
 bindStepHandler('settleSetupFailed', async ({ machine, params, exitCode }) => {
   // No converge on a failed setup, but the router still follows the installed binary.

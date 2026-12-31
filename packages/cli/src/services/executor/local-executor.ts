@@ -346,7 +346,10 @@ class LocalExecutorService {
     const vault = options.commandKind
       ? ''
       : applyVaultDirectives(
-          buildLocalVault({ ...vaultInputs, functionName: options.functionName, params }),
+          buildLocalVault({
+            ...{ ...vaultInputs, functionName: options.functionName, params },
+            elsewhere: options.elsewhere,
+          }),
           options,
           repositoryConfigs,
           asksNetworkId(options) ? (await configService.getCurrent())?.state?.repos : undefined

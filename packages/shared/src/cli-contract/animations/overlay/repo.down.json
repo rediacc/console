@@ -84,8 +84,8 @@
       "packages/cli/src/services/serve/request-timing.ts:77",
       "packages/cli/src/services/serve/request-timing.ts:79",
       "packages/cli/src/services/serve/server.ts:330",
-      "packages/cli/src/services/executor/local-executor.ts:354",
-      "packages/cli/src/services/executor/local-executor.ts:480",
+      "packages/cli/src/services/executor/local-executor.ts:357",
+      "packages/cli/src/services/executor/local-executor.ts:483",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
       "packages/cli/src/services/executor/local-executor-provision.ts:82",
       "private/renet/pkg/orchestration/sessions.go:44",
@@ -93,7 +93,7 @@
       "private/renet/pkg/orchestration/workflows.go:583",
       "private/renet/pkg/orchestration/workflows.go:562",
       "private/renet/pkg/orchestration/up_down_workflows.go:321",
-      "packages/cli/src/commands/repo.ts:302"
+      "packages/cli/src/commands/repo.ts:374"
     ]
   }
 }

@@ -51,6 +51,8 @@ export const NAMED_ERROR_ORIGINS: Record<string, ErrorOrigin> = {
   UNREACHABLE: 'environment',
   // The work is done, and what is left is for the person to settle (outputService.partLeft).
   PART_LEFT: 'user',
+  // The machine is set up or moved, and an app may not run that ran before (services/renet/converge-ending.ts).
+  APP_NOT_BACK: 'environment',
   // The command has looked and something is not well (outputService.found), or it could not look (outputService.notChecked).
   PROBLEMS_FOUND: 'environment',
   NOT_CHECKED: 'environment',

@@ -5,14 +5,14 @@
  * renet records the containers running before it, starts them again, waits until each is running
  * (and healthy where it has a healthcheck), reports the repo under `repos`, and stops the rolling
  * restart at the first repo that does not come back (its supervisor is `failed`, so the exit is 1).
- * `--repo <name>` (with --include-docker) scopes the restart to that repo's network id; a renet that predates the scope refuses it and nothing restarts.
+ * `--repo <name>` (with --include-docker) scopes the restart to that repo's network id on this machine, which the machine itself is asked for; a renet that predates the scope refuses it and nothing restarts.
  */
 
 import type { Command } from 'commander';
 import { t } from '../../i18n/index.js';
 import { configService } from '../../services/config/config-resources.js';
 import { outputService } from '../../services/core/output.js';
-import { setExitCode } from '../../services/core/request-context.js';
+import { requestLimits, setExitCode } from '../../services/core/request-context.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
@@ -22,7 +22,9 @@ import {
   reposDown,
   withRepoNamesOf,
 } from '../../services/renet/renet-daemons.js';
-import type { OutputFormat } from '../../types/index.js';
+import { isPlacedOn } from '../../services/repo/machine-of.js';
+import { networksOf } from '../../services/repo/networks-on.js';
+import type { OutputFormat, RepositoryConfig } from '../../types/index.js';
 import { requires, rulesOn } from '../../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
@@ -108,30 +110,49 @@ function isScopeRefused(result: { stderr?: string; stdout?: string; error?: stri
 /** The network ids `--repo` selects, undefined without it, or 'refused' once the refusal is printed. */
 async function resolveScope(
   options: RestartServicesOptions,
-  format: OutputFormat
+  format: OutputFormat,
+  machineName: string
 ): Promise<number[] | undefined | 'refused'> {
   if (options.repo === undefined) return undefined;
-  const resolved = await resolveRepoNetworkId(options);
+  const resolved = await resolveRepoNetworks(options, machineName);
   if ('error' in resolved) {
     refuse(resolved.error, format);
     return 'refused';
   }
-  return [resolved.networkId];
+  return resolved.networkIds;
 }
 
-/** Map `--repo` to its network id, or say why not: a refusal runs nothing. */
-async function resolveRepoNetworkId(
-  options: RestartServicesOptions
-): Promise<{ networkId: number } | { error: string }> {
+/**
+ * Whether this connection covers the app on this machine. A limit on apps alone covers an app at its own place; with a limit on
+ * machines, the machine of the call was judged before.
+ */
+async function isCoveredHere(config: RepositoryConfig, machine: string): Promise<boolean> {
+  const limits = requestLimits();
+  return !limits || limits.machines !== undefined || (await isPlacedOn(config, machine));
+}
+
+/** Ask the machine for the networks that `--repo` has there, or say why not: a refusal runs nothing. */
+async function resolveRepoNetworks(
+  options: RestartServicesOptions,
+  machine: string
+): Promise<{ networkIds: number[] } | { error: string }> {
   const repo = options.repo as string;
   if (!options.includeDocker) {
     return { error: t('commands.machine.restartServices.repoNeedsDocker') };
   }
   const config = await configService.getRepository(repo);
-  if (!config?.networkId || config.networkId <= 0) {
-    return { error: t('commands.machine.restartServices.repoNoNetworkId', { repo }) };
+  if (!config) return { error: t('commands.machine.restartServices.repoUnknown', { repo }) };
+  if (!(await isCoveredHere(config, machine))) {
+    return { error: t('commands.machine.restartServices.repoNotItsPlace', { repo, machine }) };
   }
-  return { networkId: config.networkId };
+  let networkIds: number[];
+  try {
+    networkIds = await networksOf(config.repositoryGuid, machine);
+  } catch {
+    return { error: t('commands.machine.restartServices.repoNotSaid', { repo, machine }) };
+  }
+  if (networkIds.length > 0) return { networkIds };
+  return { error: t('commands.machine.restartServices.repoNotThere', { repo, machine }) };
 }
 
 type RestartReport = ReturnType<typeof parseDaemonUpgradeJson>;
@@ -147,9 +168,12 @@ async function renderRestartReport(
   format: OutputFormat,
   jobExitCode?: number
 ): Promise<void> {
-  const report = await withRepoNamesOf(raw);
+  const report = await withRepoNamesOf(raw, machineName);
   const table = format === 'table';
-  const isWell = report.failed.length === 0 && reposDown(report.repos).length === 0;
+  const isWell =
+    report.failed.length === 0 && !report.error && reposDown(report.repos).length === 0;
+  // Of an app that nobody knows about a warning has said so, and a sentence that all is done would take it back.
+  const isKnown = report.repos.every((repo) => !repo.unsure);
   if (jobExitCode !== undefined) setExitCode(jobExitCode);
   else if (!isWell) setExitCode(1);
   if (table) {
@@ -163,7 +187,7 @@ async function renderRestartReport(
     outputService.print(report, format);
   }
 
-  if (jobExitCode === undefined && isWell && table) {
+  if (jobExitCode === undefined && isWell && isKnown && table) {
     outputService.success(
       t('commands.machine.restartServices.completed', { machine: machineName })
     );
@@ -181,7 +205,7 @@ async function runRestartServices(
 ): Promise<void> {
   await assertMachineExists(machineName);
   const format: OutputFormat = options.json ? 'json' : getOutputFormat();
-  const scope = await resolveScope(options, format);
+  const scope = await resolveScope(options, format, machineName);
   if (scope === 'refused') return;
   const networkIds = scope;
   if (format === 'table') {

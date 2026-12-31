@@ -16,6 +16,10 @@ const { mockListRepositories, mockInfo, mockWarn } = vi.hoisted(() => ({
   mockWarn: vi.fn(),
 }));
 
+vi.mock('../../../utils/agent-guard.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../config/config-resources.js', () => ({
   configService: { listRepositories: mockListRepositories },
 }));
@@ -349,8 +353,13 @@ describe('convergeIfStale', () => {
     await pass({ status: new Error('unknown command "runtime"') });
     await pass({ status: statusJson(1), runStdout: failed });
     await pass({ status: statusJson(1), runSuccess: false, runStdout: '' });
-    // The status that cannot be read, the repo that failed with the command that resumes, and a pass without a report.
-    expect(heard.map((line) => line.split(' ')[0])).toEqual(['warn', 'info', 'warn', 'warn']);
+    // The status that cannot be read; the repo that failed, the command that resumes and what is known of the app; a pass without a report.
+    expect(heard.map((line) => line.split(' ')[0])).toEqual([
+      ...['warn', 'info', 'warn', 'warn'],
+      'warn',
+    ]);
+    expect(heard[3]).toContain('it is not known whether it runs');
+    expect(heard[3]).toContain('rdc machine health');
     expect(mockWarn).not.toHaveBeenCalled();
   });
 

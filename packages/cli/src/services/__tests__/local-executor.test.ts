@@ -886,6 +886,16 @@ describe('localExecutorService create/fork licensing flow', () => {
       expect(opts.machine.datastore).toBe('/mnt/rediacc-ds/pds3');
     });
 
+    it('tells the vault builder when the machine is not the place of the repository', async () => {
+      const call = { functionName: 'repository_status', machineName: 'hostinger' };
+      await localExecutorService.execute({
+        ...call,
+        elsewhere: true,
+        params: { repository: 'shop' },
+      });
+      expect(mockBuildLocalVault.mock.calls[0][0]).toMatchObject({ elsewhere: true });
+    });
+
     it('leaves the machine default intact when no datastore is declared', async () => {
       // The fallback is CORRECT for a machine with no named datastore, and #74 is that the caller stayed silent, not that the default exists. A caller that declares nothing must still get the machine's own datastore.
       mockGetLocalMachine.mockResolvedValue({

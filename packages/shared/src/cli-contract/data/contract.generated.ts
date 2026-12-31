@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'e059736918d5eb81';
+export const CLI_CONTRACT_VERSION = '59cc48de2f9e8e3f';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "e059736918d5eb81",
+  "version": "59cc48de2f9e8e3f",
   "languages": [
     "en"
   ],
@@ -25775,6 +25775,10 @@ export const CLI_CONTRACT: CliContract = {
     {
       "code": "AMBIGUOUS",
       "origin": "user"
+    },
+    {
+      "code": "APP_NOT_BACK",
+      "origin": "environment"
     },
     {
       "code": "AUTH_REQUIRED",

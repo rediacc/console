@@ -128,8 +128,10 @@ const STATES_NETWORK: ReadonlySet<string> = new Set([
 function networkIdFor(
   params: Record<string, unknown>,
   repoConfig: RepoEntryConfig | undefined,
-  functionName: string | undefined
+  functionName: string | undefined,
+  elsewhere: boolean | undefined
 ): unknown {
+  if (elsewhere) return params.network_id;
   const isStated = functionName !== undefined && STATES_NETWORK.has(functionName);
   if (isStated && typeof params.network_id === 'number') return params.network_id;
   return repoConfig?.networkId ?? params.network_id;
@@ -183,7 +185,8 @@ export function buildRepositories(
   params: Record<string, unknown>,
   repositoryConfigs?: Record<string, RepoEntryConfig>,
   judgedKey?: string,
-  functionName?: string
+  functionName?: string,
+  elsewhere?: boolean
 ): { repoGuid: string; repoName: string; repositories: Record<string, unknown> } {
   const repoRef = (params.repository ?? '') as string;
 
@@ -191,7 +194,7 @@ export function buildRepositories(
     const repoConfig = findRepoConfig(repoRef, repositoryConfigs, judgedKey);
     const repoGuid = resolveRepoGuid(repoRef, params, repoConfig);
     const repoName = repoConfig?.name ?? repoRef;
-    const networkId = networkIdFor(params, repoConfig, functionName);
+    const networkId = networkIdFor(params, repoConfig, functionName, elsewhere);
     return {
       repoGuid,
       repoName,

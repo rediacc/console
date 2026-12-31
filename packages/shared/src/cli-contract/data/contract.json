@@ -1,5 +1,5 @@
 {
-  "version": "e059736918d5eb81",
+  "version": "59cc48de2f9e8e3f",
   "languages": [
     "en"
   ],
@@ -25767,6 +25767,10 @@
     {
       "code": "AMBIGUOUS",
       "origin": "user"
+    },
+    {
+      "code": "APP_NOT_BACK",
+      "origin": "environment"
     },
     {
       "code": "AUTH_REQUIRED",

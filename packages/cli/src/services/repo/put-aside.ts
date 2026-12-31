@@ -7,6 +7,7 @@
  * here only reports. No repository listing has these copies, which is why whatever destroys a datastore asks for them.
  */
 
+import type { SentCopy } from '@rediacc/shared/renet-contract/data/list-types.generated';
 import { t } from '../../i18n/index.js';
 import { formatBytes } from '../../utils/format.js';
 import { utcTime } from '../../utils/utc-time.js';
@@ -43,6 +44,8 @@ interface RefusedTransfer {
 export interface TransferState {
   put_aside: AsideCopy[];
   push_refused: RefusedTransfer[];
+  /** Whole copies that a push has sent and could not put in place. In the listing alone. */
+  sent_whole?: SentCopy[];
   /** Why they could not be listed. */
   error?: string;
 }
@@ -67,6 +70,7 @@ export function readTransferState(answer: unknown): TransferState {
   const state = {
     put_aside: list<AsideCopy>(said.put_aside),
     push_refused: list<RefusedTransfer>(said.push_refused),
+    ...(Array.isArray(said.sent_whole) && { sent_whole: said.sent_whole as SentCopy[] }),
   };
   if (typeof said.error === 'string' && said.error !== '') return { ...state, error: said.error };
   const complete = Array.isArray(said.put_aside) && Array.isArray(said.push_refused);

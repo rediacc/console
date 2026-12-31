@@ -63,8 +63,8 @@
       "packages/cli/src/commands/repo-extended.ts:330",
       "private/renet/cmd/renet/repository_autostart.go:788",
       "private/renet/cmd/renet/repository_autostart.go:834",
-      "packages/cli/src/services/executor/local-executor.ts:354",
-      "packages/cli/src/services/executor/local-executor.ts:480",
+      "packages/cli/src/services/executor/local-executor.ts:357",
+      "packages/cli/src/services/executor/local-executor.ts:483",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
       "packages/cli/src/services/executor/local-executor-provision.ts:82",
       "packages/cli/src/services/executor/command-kind-session.ts:55"

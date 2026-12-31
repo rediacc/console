@@ -43,6 +43,8 @@ import { omitKey } from '../../utils/omit-key.js';
 import { coverage, isNameCovered, lineWithinLimits, NOT_SAID } from '../core/outside-names.js';
 import { areNamesHidden } from '../core/request-context.js';
 import { jobsWithinLimits } from '../jobs/covered-jobs.js';
+import type { DaemonUpgradeReport } from '../renet/renet-daemons.js';
+import type { ConvergeReport, ConvergeResultRow } from '../renet/runtime-converge.js';
 
 type IsCovered = (id: string) => boolean;
 
@@ -362,6 +364,66 @@ export function endedAppsWithinLimits(
   return {
     wholeListing,
     appLabel: (guid) => (isCovered(guid) ? (nameOf(guid) ?? guid) : null),
+  };
+}
+
+const CONVERGE = ['aborted', 'dry_run', 'policy', 'runtime_epoch', 'summary'] as const;
+const CONVERGE_PLAN = ['action', 'guid', 'stale_reasons'] as const;
+const CONVERGE_RESULT = [
+  ...(['duration_ms', 'guid', 'manual', 'network_id'] as const),
+  ...(['reason', 'stale_unhandled', 'status'] as const),
+] as const;
+
+/** A row of an app that is covered, without the words of a refusal: they can name any app on the machine. */
+const convergeRow = <T extends Pick<ConvergeResultRow, 'denials'>>(row: T): T => ({
+  ...row,
+  ...(row.denials && { denials: row.denials.map((one) => ({ ...one, message: NOT_SAID })) }),
+});
+
+/**
+ * The report of `renet runtime converge`. No sentence of it stays, whatever the connection covers: one about the whole pass can name an
+ * app that is in no row. The reasons that stay are fixed words of renet. Its command, which restarts apps, is for a person.
+ */
+export function convergeWithinLimits(all: ConvergeReport): ConvergeReport {
+  if (!areNamesHidden()) return isAiAsking() ? omitKey(all, 'resume_command') : all;
+  const isCovered = coverage();
+  return {
+    ...only(all, CONVERGE),
+    ...(all.error && { error: NOT_SAID }),
+    plan: each(all.plan, (row) =>
+      isCovered(row.guid) ? convergeRow(row) : only(row, CONVERGE_PLAN)
+    ),
+    results: each(all.results, (row) =>
+      isCovered(row.guid) ? notSaid(convergeRow(row), 'error') : only(row, CONVERGE_RESULT)
+    ),
+  };
+}
+
+const DAEMON_APP = ['healthy', 'networkId', 'unit', 'unsure', 'wasDown'] as const;
+
+/**
+ * The report of `renet daemons upgrade`. It names a unit by the number of its network, which stays, and gives its reasons in sentences
+ * that can name any app, which do not. `apps`: the app of each network on that machine (services/repo/networks-on.ts).
+ */
+export function daemonsWithinLimits<T extends Omit<DaemonUpgradeReport, 'ran' | 'restarted'>>(
+  all: T,
+  apps: ReadonlyMap<number, string | undefined>
+): T {
+  if (!areNamesHidden()) return all;
+  const isIdCovered = coverage();
+  const isCovered = (network: number) => isIdCovered(apps.get(network) ?? '');
+  return {
+    ...notSaid(all, 'error'),
+    failed: all.failed.map((row) => notSaid(row, 'error')),
+    stale: all.stale.map((row) => notSaid(row, 'reason')),
+    repos: all.repos.map((row) =>
+      isCovered(row.networkId)
+        ? notSaid(row, 'error')
+        : {
+            ...only(row, DAEMON_APP),
+            containers: row.containers.map((one) => ({ ...one, name: one.id })),
+          }
+    ),
   };
 }
 

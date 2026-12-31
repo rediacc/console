@@ -483,6 +483,9 @@ describe('POST /v1/mcp/call', () => {
     expect(codeOf(outside)).toBe('POLICY_DENIED');
     expect(outside.result?.structuredContent?.message).toContain('demo');
     expect(codeOf(unnamed)).toBe('POLICY_DENIED');
+    // A restart of the services is for the whole machine, unless it names an app.
+    const restart = { tool: 'machine_restart-services', args: { name: 'machine-a' } };
+    expect(codeOf(await answerOf(await call(world, grant, restart)))).toBe('POLICY_DENIED');
     expect(world.executed).toEqual([]);
   });
 

@@ -99,6 +99,8 @@ export interface FakeOptions {
   zoneToken?: string;
   files?: Record<string, string>;
   rdcFail?: string;
+  /** What a failing `rdcFail` call has printed on stdout. */
+  rdcStdout?: string;
   /** The stderr a failing `rdcFail` call carries. */
   rdcStderr?: string;
   /** Per-path-suffix answers that win over the defaults (a refused login, a 404 route). */
@@ -343,7 +345,11 @@ export function makeFake(opts: FakeOptions = {}): Fake {
     rdc(argv) {
       calls.push(`rdc ${argv.join(' ')}`);
       if (opts.rdcFail && argv.join(' ').startsWith(opts.rdcFail)) {
-        return Promise.resolve({ code: 1, stdout: '', stderr: opts.rdcStderr ?? '' });
+        return Promise.resolve({
+          code: 1,
+          stdout: opts.rdcStdout ?? '',
+          stderr: opts.rdcStderr ?? '',
+        });
       }
       return Promise.resolve(ok());
     },

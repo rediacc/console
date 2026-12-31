@@ -110,6 +110,8 @@ const NOT_BUG_CODES = [
   'REPO_LICENSE_REPOSITORY_MISMATCH',
   // Machine, environment and run state.
   'AI_TASK_FAILED',
+  // The machine is set up or moved, and an app that ran before does not run now.
+  'APP_NOT_BACK',
   'BUSY',
   // The work is done, and something of it is left elsewhere.
   'PART_LEFT',

@@ -76,7 +76,7 @@
       "packages/cli/src/services/provision/infra-provision.ts:311",
       "packages/cli/src/services/jobs/steps-conversions-machine.ts:132",
       "private/renet/cmd/renet/job_infra_push.go:64",
-      "packages/cli/src/services/executor/local-executor.ts:354",
+      "packages/cli/src/services/executor/local-executor.ts:357",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
       "packages/cli/src/services/jobs/run-job.ts:204",
       "packages/cli/src/commands/machine/infra.ts:143"

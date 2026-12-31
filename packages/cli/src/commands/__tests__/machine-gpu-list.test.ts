@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,6 +12,7 @@ const mocks = vi.hoisted(() => ({
   info: vi.fn(),
   warn: vi.fn(),
   fail: vi.fn(),
+  repos: [] as { name: string; config: Record<string, unknown> }[],
 }));
 
 vi.mock('../../i18n/index.js', () => ({ t: (key: string) => key }));
@@ -33,7 +35,9 @@ vi.mock('../../services/core/output.js', () => ({
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
-    listRepositories: async () => [{ name: 'gpu-a', config: { networkId: 2816 } }],
+    listRepositories: async () => mocks.repos,
+    getRepositoryGuidMap: async () =>
+      Object.fromEntries(mocks.repos.map(({ name, config }) => [config.repositoryGuid, name])),
   },
 }));
 
@@ -69,6 +73,23 @@ const REPORT = {
   ],
 };
 
+const appOn = (machine: string, name: string) => ({
+  name,
+  config: { repositoryGuid: `guid-${name}`, networkId: 2816, placement: { machine } },
+});
+
+/** What the table says of who holds the device, for one grant with or without its mount. */
+async function holderOf(mount?: string): Promise<string> {
+  const grants = [{ ...REPORT.grants[0], ...(mount && { repo_mount_path: mount }) }];
+  mocks.execute.mockResolvedValue({
+    ...{ success: true, exitCode: 0, durationMs: 1, state: 'succeeded' },
+    stdout: JSON.stringify({ ...REPORT, grants }),
+  });
+  await run();
+  const [{ grantedTo }] = mocks.print.mock.calls.at(-1)?.[0] as { grantedTo: string }[];
+  return grantedTo.replace(' (exclusive)', '');
+}
+
 async function run(): Promise<void> {
   const program = new Command();
   program.exitOverride();
@@ -81,6 +102,7 @@ let dir: string;
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.format = 'table';
+  mocks.repos = [appOn('m1', 'gpu-a')];
   mocks.execute.mockResolvedValue({
     success: true,
     exitCode: 0,
@@ -136,6 +158,23 @@ describe('rdc machine gpu list', () => {
         grantedTo: 'gpu-a (exclusive)',
       },
     ]);
+  });
+
+  it('names the repository whose mount the grant has, wherever its own place is', async () => {
+    mocks.repos = [appOn('m1', 'gpu-a'), appOn('m2', 'gpu-b')];
+    expect(await holderOf(`${WK_DATASTORE_PATH}/mounts/guid-gpu-b`)).toBe('gpu-b');
+  });
+
+  it('one that the config does not have is told by its mount', async () => {
+    const mount = `${WK_DATASTORE_PATH}/mounts/guid-other`;
+    expect(await holderOf(mount)).toBe(mount);
+  });
+
+  it('a grant without a mount gets no name of a repository on another machine', async () => {
+    mocks.repos = [appOn('m2', 'gpu-b')];
+    expect(await holderOf()).toBe('network 2816');
+    mocks.repos = [appOn('m1', 'gpu-a'), appOn('m2', 'gpu-b')];
+    expect(await holderOf()).toBe('gpu-a');
   });
 
   it('prints the report itself for --json output', async () => {

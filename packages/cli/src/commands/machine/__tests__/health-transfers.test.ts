@@ -9,6 +9,12 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../../services/core/output.js', () => ({ outputService: { info: vi.fn() } }));
 vi.mock('../../../services/config/config-resources.js', () => ({ configService: {} }));
 
+const ai = vi.hoisted(() => ({ isAsking: false }));
+vi.mock('../../../utils/agent-guard.js', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  isAgentEnvironment: () => ai.isAsking,
+}));
+
 import { applyTransfers, nameRepoGuids, transfersOf } from '../health-folds.js';
 
 const GUID = '11111111-1111-4111-8111-111111111111';
@@ -111,6 +117,46 @@ describe('machine health', () => {
       'transfer.copy.put-aside',
       'transfer.unreadable',
     ]);
+  });
+
+  it('names a whole copy that a push has left as a notice, one line for each, with both ways', () => {
+    const sent = {
+      ...{ name: GUID, datastore: '/mnt/pg' },
+      ...{ since: '2026-12-27T02:00:00Z', allocated: 41 * 1024 ** 3 },
+    };
+    const health = judge({ put_aside: [], push_refused: [], sent_whole: [sent, sent] });
+    expect([health.exitCode, health.healthy, health.message]).toEqual([0, true, healthy.message]);
+    expect(health.issues).toHaveLength(2);
+    expect(health.issues[0]).toBe(
+      'Repository shop: a push has sent a whole copy of it (41.0 GB) that could not be put in its place, and it has been waiting since ' +
+        '2026-12-27T02:00:00Z. The next push of the repository to this machine takes its place. To delete it: rdc machine ' +
+        'prune m2, which shows a list of everything that goes, other leftovers too, and asks first'
+    );
+    expect(health.findings[0]).toMatchObject({
+      ...{ code: 'transfer.copy.sent-whole', severity: 'info', subject: 'shop' },
+    });
+    expect(isKnownFindingCode(health.findings[0].code)).toBe(true);
+    const busy = judge({
+      ...{ put_aside: [], push_refused: [] },
+      sent_whole: [{ ...sent, in_use: true }],
+    });
+    expect(busy.exitCode).toBe(0);
+    expect(busy.issues[0]).toMatch(/could not be looked at now$/);
+    expect(busy.issues[0]).not.toContain('machine prune');
+    const more = judge({ put_aside: [], push_refused: [], sent_whole: [sent], error: 'EACCES' });
+    expect(more.findings.map((f) => f.code)).toEqual([
+      'transfer.copy.sent-whole',
+      'transfer.unreadable',
+    ]);
+  });
+
+  it('tells an AI of a whole copy without the command that deletes it', () => {
+    const sent = { name: GUID, datastore: '/mnt/pg', since: '2026-12-27T02:00:00Z', allocated: 1 };
+    ai.isAsking = true;
+    const [said] = judge({ put_aside: [], push_refused: [], sent_whole: [sent] }).issues;
+    ai.isAsking = false;
+    expect(said).toMatch(/takes its place\.$/);
+    expect(said).not.toContain('prune');
   });
 
   it('says that an older renet cannot tell, without raising the exit code', () => {

@@ -234,7 +234,7 @@ describe('streaming with resume, licences and flag conflicts', () => {
 });
 
 describe('the offline install of the bundled AI', () => {
-  const where = { machine: 'm1', repo: 'elite', dir: `${WK_DATASTORE_PATH}/mounts/g1` };
+  const where = { machine: 'm1', repo: 'elite', guid: 'g1', dir: `${WK_DATASTORE_PATH}/mounts/g1` };
   const uploads = (fake: { calls: string[] }) =>
     fake.calls.filter((c) => c.startsWith('rdc repo sync upload'));
 

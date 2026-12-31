@@ -533,7 +533,6 @@ const NO_FINDING: Record<string, [number, string]> = {
   'commands/forensics.ts': [1, PASSED_ON],
   'commands/incident.ts': [2, PART],
   'commands/job.ts': [2, PASSED_ON],
-  'commands/machine/converge.ts': [1, PASSED_ON],
   'commands/machine/prune.ts': [2, PART],
   'commands/machine/register.ts': [1, PASSED_ON],
   'commands/machine/restart-services.ts': [3, PART],

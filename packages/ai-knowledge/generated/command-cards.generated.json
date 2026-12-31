@@ -2244,11 +2244,11 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "f24797ea274d6df178e29e6aaf5f0063db375df48034546492bce1eda9a36ea3"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "2362e90ed8a252ba12772db20e5a5c838569654f9b901c15a6fde53e3e502f41"
       },
-      "sourcesHash": "aeefbde519a68016cc96727595ab9ecf612e0edc0367995c16bf51c38ebb26fa"
+      "sourcesHash": "af8db3f172552a42b851abfa20d21859e09d2b16094127466a2e62178b73f80b"
     },
     "machine deprovision": {
       "purpose": "Destroys a cloud provisioned machine and removes it from the config. The question names the apps on it and their cloud backups. Refused, with --force too, while it holds images that this config does not name, or deleted apps that can still be brought back. An AI agent in a shell cannot run it.",
@@ -2328,11 +2328,11 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "36b85a9c941a298b39d8699c23a58078db70d8c1a8d070cf423897cb2a6a973f"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "1bcd85c9fa19cc16a74ec1ff9031365c9ae9304723ad9078c0a27879d35135ea"
       },
-      "sourcesHash": "8526c04831457e24832f878b4ab7b1d8f7ebbd3042ebc5e627d4b9c8825acdad"
+      "sourcesHash": "338a3aa2e2b72dc3f1c3dca8f7b2aec078592b9e98a9912526dd097b62a31f20"
     },
     "machine health": {
       "purpose": "Finds out what is wrong with a machine: system, containers, services, disks and repositories. It also names an app that a backup run left stopped, a move or promote that broke off, and what the last backup runs left out.",
@@ -2546,9 +2546,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "3bda811e0a13c8b68b777dbd1114d015d74000c590beb13734ea8ebaeed0e3f2"
+        "sourceHash": "5aab3c5cf52f68ff5e038fbeb47fb3fceb762195e9f3239e0877b7cb23a44bce"
       },
-      "sourcesHash": "e1e28cb5926cfc6f44faf891fb132a8dc2775b290e7ad71bf0049e05e6d51585"
+      "sourcesHash": "0e3c88ab2281b66198b62adf02c0d4a0820a71b6cc608155b12807d50abd9f47"
     },
     "machine provision": {
       "purpose": "Provisions a new machine on a cloud provider using OpenTofu.",
@@ -2632,9 +2632,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "3bda811e0a13c8b68b777dbd1114d015d74000c590beb13734ea8ebaeed0e3f2"
+        "sourceHash": "5aab3c5cf52f68ff5e038fbeb47fb3fceb762195e9f3239e0877b7cb23a44bce"
       },
-      "sourcesHash": "aa30dc7a6c59130bbb16fddc7ff89e11b8c2a85cdd4413def18bd9caafb52367"
+      "sourcesHash": "ceab711f3201a75d489196eb335727ff446cde5c467090035e5912c813037215"
     },
     "machine repair": {
       "purpose": "Runs the safe fixes for a machine's health findings, then checks it again.",
@@ -2659,9 +2659,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "70b20c4108d40cb94e5cacf5c9aa232e9c9dac89d5a00f7fa95637ada5861909"
+        "sourceHash": "64991cdee5c7d851aac6d1be8c5dcc12f01ed07ee2011d18b1b0833f023f8150"
       },
-      "sourcesHash": "40dbe3decbd525f0d86e1ef807046b5bc4cb5c1eb56a41fca62422fd318528fc"
+      "sourcesHash": "085366d942f69a89c4d03b171601e06928508a8c220ad54ca5260cc60a51d0c0"
     },
     "machine restart-services": {
       "purpose": "Restarts the Rediacc services that still run a replaced version, one at a time. --include-docker also restarts each repository's Docker environment and its containers. Exits with 1 when a service fails or an app that should run does not.",
@@ -2689,11 +2689,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "7b14fcea1f2359a1d16185b4433e4840db2bf7e81fdbb38e14bb3a500e363549"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "1aaff98ea3f7396daaae1cff7b6524299e1e2fb260dc2a62d527f2ae2f969ef1"
       },
-      "sourcesHash": "9f1639d5c5182377113b4a39ab62b58bd6b733f468bd166e8bc6d74c6c24cd87"
+      "sourcesHash": "c94a9867ad44f46fd50a765b3d33d5f14fa5bb27348b9e592610c985fe340b1f"
     },
     "machine scan-keys": {
       "purpose": "Reads the SSH host keys of the machines in the config and records them in place of the ones it holds; dry_run only shows them.",
@@ -2718,9 +2718,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "3bda811e0a13c8b68b777dbd1114d015d74000c590beb13734ea8ebaeed0e3f2"
+        "sourceHash": "5aab3c5cf52f68ff5e038fbeb47fb3fceb762195e9f3239e0877b7cb23a44bce"
       },
-      "sourcesHash": "dcac1e5d122bbafe9ba49b0f1e8e66d5aa291add7268279e45c6bda22873925f"
+      "sourcesHash": "2e292e3281554a0056671005e96a9ad6abe8353cd79fe549325ba1b15fe15647"
     },
     "machine setup": {
       "purpose": "Provisions a remote machine so it can hold repositories.",
@@ -2745,9 +2745,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "3bda811e0a13c8b68b777dbd1114d015d74000c590beb13734ea8ebaeed0e3f2"
+        "sourceHash": "5aab3c5cf52f68ff5e038fbeb47fb3fceb762195e9f3239e0877b7cb23a44bce"
       },
-      "sourcesHash": "5f06fd05a0335d9d207198bc1fa717bbf019112e62f0c75b51abd2d2385c81d2"
+      "sourcesHash": "368f405dca55f38240211d7c8fbb158b966e4ba8da9534cb827ba1d22d8947fe"
     },
     "machine status": {
       "purpose": "Shows the status of a machine, with the apps that need attention and those that run there although this config has them elsewhere.",
@@ -4160,9 +4160,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "84242a05bcb616f8a2c2b7960c44b1338d3c647bd5052ed7cd4ce951204d39aa"
+        "sourceHash": "608008b9d053b56a2a96313ccebfdb08849442d10d4f989a1cd377360f9c7bfe"
       },
-      "sourcesHash": "77ee51d7e73f30ac62e1fdbb0425b0012ef904ba90de94f803c305ef1478d6c4"
+      "sourcesHash": "67a4c87f8b7cb20fa382396f9a0b2de39a8fcddbc1c820ac4b3a25af491ffde4"
     },
     "repo push": {
       "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
@@ -4196,9 +4196,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "84242a05bcb616f8a2c2b7960c44b1338d3c647bd5052ed7cd4ce951204d39aa"
+        "sourceHash": "608008b9d053b56a2a96313ccebfdb08849442d10d4f989a1cd377360f9c7bfe"
       },
-      "sourcesHash": "207432e62fa84cb99af687e1282a601dcb1555ba3714b6e173da5ede2c0d7a48"
+      "sourcesHash": "735452ff076aad06cc0860c90b8b7f230bc075154631c03bb0204f4c04a4e696"
     },
     "repo repair": {
       "purpose": "Runs the allowed repair functions of a repository, then checks its health again.",

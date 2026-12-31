@@ -186,6 +186,9 @@ const LISTING = {
     push_refused: each((name, id) => ({
       ...{ name: id, datastore: '/d', from: `${name}-from`, last: AT, since: AT, why: 'busy' },
     })),
+    sent_whole: each((_name, id) => ({
+      ...{ name: id, allocated: 7, datastore: '/d', in_use: true, since: AT },
+    })),
   },
 } as unknown as ListResult;
 
@@ -636,6 +639,7 @@ describe('a field that a newer renet adds', () => {
     expect(given.system).toMatchObject({ hostname: 'h' });
     expect(given.system_containers).toEqual(all.system_containers);
     expect(given.stale_processes).toEqual(all.stale_processes);
+    expect(given.transfers?.sent_whole).toEqual(LISTING.transfers?.sent_whole);
   });
 
   it('why an app could not be read, did not start or has no record is said to no connection with limits, of no app', async () => {

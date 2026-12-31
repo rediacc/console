@@ -334,6 +334,18 @@ describe('rdc preview leave', () => {
     expect(readPreviewOverlay(CONFIG)).toBeUndefined();
   });
 
+  it('counts a server whose app is not back as switched back, moves its licences and names the app', async () => {
+    await recordPreviewTouch('vm1', touched, CONFIG);
+    const detail = "Machine 'vm1' is set up. The app 'shop' does not run now.";
+    const deps = leaveDeps({
+      switchBack: vi.fn(() => Promise.resolve({ status: 'switched' as const, detail })),
+    });
+    const result = await leavePreviewFlow({}, deps, CONFIG);
+    expect(result).toEqual({ left: true, switched: ['vm1'], remaining: [] });
+    expect(deps.relicense).toHaveBeenCalledWith(['vm1']);
+    expect(out.warn).toHaveBeenCalledWith(detail);
+  });
+
   it('moves nothing when the touched list is not confirmed, and refuses a machine that was never touched', async () => {
     await recordPreviewTouch('vm1', touched, CONFIG);
     const declined = leaveDeps({ confirm: vi.fn(() => Promise.resolve(false)) });

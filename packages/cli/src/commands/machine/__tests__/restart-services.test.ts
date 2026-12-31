@@ -8,6 +8,7 @@ import { Command } from 'commander';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { installJobDeps } from '../../__tests__/job-deps.js';
 
+const DEFAULT = vi.hoisted(() => '');
 const mocks = vi.hoisted(() => ({
   error: vi.fn(),
   info: vi.fn(),
@@ -16,7 +17,14 @@ const mocks = vi.hoisted(() => ({
   warn: vi.fn(),
   renderFailure: vi.fn(),
   setExitCode: vi.fn(),
-  repos: {} as Record<string, { networkId?: number }>,
+  repos: {} as Record<
+    string,
+    { repositoryGuid: string; networkId?: number; placement?: { machine: string } }
+  >,
+  /** What this machine lists, by the datastore. Undefined: it cannot be read. */
+  lists: {} as Record<string, object[] | undefined>,
+  datastores: {} as Record<string, { attachedTo: string }>,
+  asked: [] as [string, string | undefined][],
   names: {} as Record<string, string>,
   format: 'table',
 }));
@@ -52,6 +60,16 @@ vi.mock('../../../services/config/config-resources.js', () => ({
   configService: {
     getRepository: async (ref: string) => mocks.repos[ref],
     getRepositoryGuidMap: async () => mocks.names,
+    getCurrent: async () => ({ state: { datastores: mocks.datastores } }),
+  },
+}));
+vi.mock('../../../services/repo/repo-mount-check.js', async (orig) => ({
+  ...(await orig<Record<string, unknown>>()),
+  listRepos: (machine: string, { datastore }: { datastore?: string }) => {
+    mocks.asked.push([machine, datastore]);
+    const place = Object.keys(mocks.lists).find((one) => one === (datastore ?? DEFAULT));
+    const rows = place === undefined ? [] : mocks.lists[place];
+    return rows === undefined ? Promise.reject(new Error('no list')) : Promise.resolve(rows);
   },
 }));
 vi.mock('../../../utils/local-execution-failures.js', () => ({
@@ -59,6 +77,16 @@ vi.mock('../../../utils/local-execution-failures.js', () => ({
 }));
 
 const { registerRestartServicesCommand } = await import('../restart-services.js');
+const { createOutputState, runInRequestContext } = await import(
+  '../../../services/core/request-context.js'
+);
+
+/** A row of the machine's own list. */
+const listed = (app: string, networkId?: number) => ({
+  guid: `guid-${app}`,
+  networkId,
+  isFork: false,
+});
 
 type Executed = {
   functionName: string;
@@ -77,7 +105,14 @@ beforeEach(() => {
   executed = [];
   answer = { ...OK, stdout: JSON.stringify({ processes: [], repos: [] }) };
   mocks.names = {};
-  mocks.repos = { mail: { networkId: 2880 }, bare: {} };
+  const placement = { machine: 'm1' };
+  mocks.repos = {
+    mail: { repositoryGuid: 'guid-mail', networkId: 2880, placement },
+    bare: { repositoryGuid: 'guid-bare', placement },
+  };
+  mocks.lists = { [DEFAULT]: [listed('mail', 2880), listed('bare')] };
+  mocks.datastores = {};
+  mocks.asked = [];
   restoreJobDeps = installJobDeps((options) => {
     executed.push(options as unknown as Executed);
     return Promise.resolve(answer as never);
@@ -111,6 +146,81 @@ describe('machine restart-services --repo', () => {
 
     expect(executed).toHaveLength(0);
     expect(mocks.setExitCode).toHaveBeenCalledWith(1);
+  });
+
+  it('takes the number that a pushed copy has on this machine, and not that of the config', async () => {
+    mocks.repos.mail.placement = { machine: 'm2' };
+    mocks.lists[DEFAULT] = [listed('mail', 3008), listed('shop', 2880)];
+    await run('--include-docker', '--repo', 'mail');
+
+    expect(executed.map((e) => e.commandKind?.args?.['network-ids'])).toEqual([[3008]]);
+  });
+
+  it('finds the app in a named datastore of this machine, and asks no other machine', async () => {
+    mocks.datastores = { fast: { attachedTo: 'm1' }, far: { attachedTo: 'm2' } };
+    mocks.lists[DEFAULT] = [listed('shop', 2880)];
+    mocks.lists['/mnt/rediacc-ds/fast'] = [listed('mail', 2944)];
+    await run('--include-docker', '--repo', 'mail');
+
+    expect(executed.map((e) => e.commandKind?.args?.['network-ids'])).toEqual([[2944]]);
+    expect(mocks.asked).toEqual([
+      ['m1', undefined],
+      ['m1', expect.stringContaining('fast')],
+    ]);
+  });
+
+  it.each<[string, unknown, string]>([
+    ['another app has the number of the config there', [['shop', 2880]], 'repoNotThere'],
+    ['the machine lists no app', [], 'repoNotThere'],
+    ['the machine names no number for it', [['mail', undefined]], 'repoNotThere'],
+    [
+      'two apps claim its number',
+      [
+        ['mail', 2880],
+        ['shop', 2880],
+      ],
+      'repoNotThere',
+    ],
+    [
+      'another app claimed its number first',
+      [
+        ['shop', 2880],
+        ['mail', 2880],
+      ],
+      'repoNotThere',
+    ],
+    ['the list cannot be read', undefined, 'repoNotSaid'],
+  ])('refuses when %s, and runs nothing', async (_why, rows, key) => {
+    mocks.lists[DEFAULT] = (rows as [string, number | undefined][] | undefined)?.map((row) =>
+      listed(...row)
+    );
+    await run('--include-docker', '--repo', 'mail');
+
+    expect(executed).toHaveLength(0);
+    expect(mocks.error).toHaveBeenCalledExactlyOnceWith(
+      `commands.machine.restartServices.${key}:{"repo":"mail","machine":"m1"}`
+    );
+    expect(mocks.setExitCode).toHaveBeenCalledWith(1);
+  });
+
+  it('gives a connection with a limit on apps alone only the place that the config has', async () => {
+    const within = (limits: object) =>
+      runInRequestContext({ output: createOutputState(), stdout: [], stderr: [], limits }, () =>
+        run('--include-docker', '--repo', 'mail')
+      );
+    mocks.repos.mail.placement = { machine: 'm2' };
+    await within({ repos: ['mail'] });
+    expect(executed).toHaveLength(0);
+    expect(mocks.asked).toEqual([]);
+    expect(mocks.error).toHaveBeenCalledExactlyOnceWith(
+      'commands.machine.restartServices.repoNotItsPlace:{"repo":"mail","machine":"m1"}'
+    );
+
+    await within({ machines: ['m1', 'm2'] });
+    expect(executed).toHaveLength(1);
+    mocks.repos.mail.placement = { machine: 'm1' };
+    await within({ repos: ['mail'] });
+    expect(executed).toHaveLength(2);
   });
 
   it('refuses an unknown repo and runs nothing', async () => {
@@ -209,11 +319,11 @@ describe('machine restart-services --repo', () => {
       expect(mocks.success).not.toHaveBeenCalled();
     });
 
-    it('stays 0 when nobody knows whether a person has stopped it, and hands that on as data', async () => {
+    it('stays 0 and does not say completed when nobody knows whether a person has stopped it, and hands that on as data', async () => {
       report(app({ healthy: false, unsure: true }));
       await run('--include-docker');
       expect(mocks.setExitCode).not.toHaveBeenCalled();
-      expect(mocks.success).toHaveBeenCalledTimes(1);
+      expect(mocks.success).not.toHaveBeenCalled();
 
       mocks.format = 'json';
       await run('--include-docker');
@@ -221,6 +331,16 @@ describe('machine restart-services --repo', () => {
         repos: [{ healthy: false, unsure: true }],
       });
       expect(mocks.setExitCode).not.toHaveBeenCalled();
+    });
+
+    it('exits 1 with what did not run to its end after the restarts', async () => {
+      const error = 'the older binaries could not be read';
+      answer = { ...OK, stdout: JSON.stringify({ processes: [], repos: [], error }) };
+      mocks.format = 'json';
+      await run();
+      expect(mocks.setExitCode).toHaveBeenCalledWith(1);
+      expect(mocks.print.mock.calls[0][0]).toMatchObject({ error });
+      expect(mocks.success).not.toHaveBeenCalled();
     });
 
     it('exits 0 for one that did not run before the restart either', async () => {
@@ -373,7 +493,7 @@ describe('machine restart-services --repo', () => {
   it('answers a refusal under --json with the error envelope, not plain error text', async () => {
     mocks.format = 'json';
     await expect(run('--include-docker', '--repo', 'ghost', '--json')).rejects.toThrow(
-      /repoNoNetworkId/
+      /repoUnknown/
     );
     expect(mocks.error).not.toHaveBeenCalled();
     expect(executed).toHaveLength(0);

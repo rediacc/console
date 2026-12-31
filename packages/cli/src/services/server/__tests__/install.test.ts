@@ -14,12 +14,23 @@ const m = vi.hoisted(() => ({
   addExisting: vi.fn(),
 }));
 
+vi.mock('../../../utils/agent-guard.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../../i18n/index.js', () => ({
   t: (key: string, vars?: Record<string, unknown>) =>
     vars ? `${key} ${JSON.stringify(vars)}` : key,
 }));
 vi.mock('../../core/output.js', () => ({
-  outputService: { info: vi.fn(), success: vi.fn(), warn: vi.fn(), error: vi.fn(), print: vi.fn() },
+  outputService: {
+    info: vi.fn(),
+    success: vi.fn(),
+    warn: vi.fn(),
+    error: vi.fn(),
+    print: vi.fn(),
+    fail: vi.fn(),
+  },
 }));
 vi.mock('../../config/config-resources.js', () => ({
   configService: {
@@ -32,12 +43,14 @@ vi.mock('../../config/config-resources.js', () => ({
     getRepository: (name: string) => Promise.resolve(m.repos.get(name)),
   },
 }));
+vi.mock('../../repo/networks-on.js', () => ({ networksOf: () => Promise.resolve([2816]) }));
 vi.mock('../../../utils/repo-executor.js', () => ({
   recordedDatastoreMount: () => Promise.resolve(undefined),
 }));
 vi.mock('../../machine/add-existing.js', () => ({ addExistingMachine: m.addExisting }));
 
 import type { MachineAnswer, ServerPrompts } from '../../../utils/server-prompts.js';
+import { outputService } from '../../core/output.js';
 import { ServerInstall } from '../install.js';
 import { ensureStateDir, recordFile, serverStateDir } from '../state.js';
 import { BOX_KEY, certFor, type FakeOptions, makeFake } from './fakes.js';
@@ -150,7 +163,40 @@ describe('preflight', () => {
   it('runs machine setup when renet is missing', async () => {
     const { fake, result } = run({ machine: 'm1' }, { preflight: { renet: '0' } });
     await result;
-    expect(fake.calls).toContain('rdc machine setup m1 --yes');
+    expect(fake.calls).toContain('rdc machine setup m1 --yes --output json');
+  });
+
+  it('goes on to its end when an app of the machine is not back, and then ends with 1 and names it', async () => {
+    const next = { summary: 's', options: [{ description: 'Start', run: 'rdc repo up shop@m1' }] };
+    const error = { code: 'APP_NOT_BACK', message: "'shop' does not run now.", next };
+    const { fake, result } = run(
+      { machine: 'm1' },
+      {
+        preflight: { renet: '0' },
+        rdcFail: 'machine setup',
+        rdcStdout: JSON.stringify({ success: false, errors: [error] }),
+      }
+    );
+    const out = await result;
+    expect(out.machine).toBe('m1');
+    expect(fake.calls).toContain('rdc repo up elite@m1');
+    expect(outputService.warn).toHaveBeenCalledWith(
+      "'shop' does not run now.\nStart: rdc repo up shop@m1"
+    );
+    expect(outputService.fail).toHaveBeenCalledExactlyOnceWith(
+      1,
+      expect.stringMatching(/server\.install\.done.* 'shop' does not run now\.$/),
+      { code: 'APP_NOT_BACK', next }
+    );
+  });
+
+  it('stops when the setup of the machine failed for another reason', async () => {
+    const { fake, result } = run(
+      { machine: 'm1' },
+      { preflight: { renet: '0' }, rdcFail: 'machine setup', rdcStderr: 'no space left' }
+    );
+    await expect(result).rejects.toThrow(/rdcFailedDetail.*no space left/s);
+    expect(fake.calls).not.toContain('rdc repo up elite@m1');
   });
 });
 

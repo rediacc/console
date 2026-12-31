@@ -70,6 +70,17 @@ describe('buildRepositories network ID', () => {
     }
   );
 
+  it('on a machine that is not its own place it goes by the caller alone, whatever the function', () => {
+    const at = (networkId?: number) => {
+      const params = { repository: 'app:copy', network_id: networkId };
+      const built = buildRepositories(params, configs, undefined, 'repository_status', true);
+      return (built.repositories['guid-copy'] as { network_id?: number }).network_id;
+    };
+    expect(at()).toBeUndefined();
+    expect(at(0)).toBeUndefined();
+    expect(at(3008)).toBe(3008);
+  });
+
   it('any other function takes the one in the config: a fork states the one of its new copy', () => {
     expect(idOf('repository_fork', 3008)).toBe(2816);
   });

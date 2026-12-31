@@ -25,6 +25,7 @@ vi.mock('../../config/config-resources.js', async () => {
     },
   };
 });
+vi.mock('../../repo/networks-on.js', () => ({ networksOf: () => Promise.resolve([2816]) }));
 vi.mock('../../../utils/repo-executor.js', () => ({
   recordedDatastoreMount: vi.fn().mockResolvedValue(undefined),
 }));
@@ -39,7 +40,7 @@ import { makeFake } from './fakes.js';
 
 const KEY = 'ACCOUNT_BACKUP_STORE_KEK';
 const HELD = 'a-key-that-already-seals-stored-rows-1234';
-const WHERE = { machine: 'm1', repo: 'elite', dir: '/box' };
+const WHERE = { machine: 'm1', repo: 'elite', guid: 'g1', dir: '/box' };
 
 let dir: string;
 const envFile = () => join(dir, 'secrets.env');

@@ -23,7 +23,7 @@ import { withTermsHint } from '../install.js';
 import { makeFake } from './fakes.js';
 
 const REF = `${WK_IMAGE_REGISTRY}/server:1.2`;
-const WHERE = { repo: 'elite', machine: 'box1', dockerSocket: '/var/run/x.sock' } as never;
+const WHERE = { repo: 'elite', machine: 'box1', guid: 'guid-1' } as never;
 
 describe('--image-file manifest', () => {
   it('ships images/manifest.txt with the same text a bundle writes', async () => {

@@ -89,6 +89,9 @@ export function parseDatastorePruneOutput(stdout: string): Record<string, unknow
   throw new Error(`Failed to parse datastore prune JSON from output: ${cleaned.slice(0, 200)}`);
 }
 
+/** renet lists what a push has sent whole beside the pieces that a killed one has left: `.<guid>.sent`. */
+const isWholeCopy = (name: string): boolean => name.endsWith('.sent');
+
 /** Flatten a dry-run resources object into uniform `{ type, resource }` rows. */
 export function buildPrunePreviewRows(resources: DatastorePrunableResources): PrunePreviewRow[] {
   const rows: PrunePreviewRow[] = [];
@@ -97,7 +100,12 @@ export function buildPrunePreviewRows(resources: DatastorePrunableResources): Pr
   };
   add('stale-snapshot', resources.stale_snapshots);
   add('restore-staging', resources.stale_restore_staging);
-  add('pull-staging', resources.stale_backup_pull_staging);
+  const staging = resources.stale_backup_pull_staging ?? [];
+  add(
+    'pull-staging',
+    staging.filter((name) => !isWholeCopy(name))
+  );
+  add('whole-app-copy', staging.filter(isWholeCopy));
   add('merge-working-copy', resources.stale_merge_scratch);
   add('unfinished-cluster-copy', resources.stale_kube_copies);
   add('churn-probe-base', resources.stale_churn_probe_bases);

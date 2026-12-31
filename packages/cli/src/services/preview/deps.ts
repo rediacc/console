@@ -19,6 +19,7 @@ import { childRdcGlobals } from '../core/child-rdc.js';
 import { outputService } from '../core/output.js';
 import { writeStderr } from '../core/request-context.js';
 import { sftpConfigForMachine, withSharedOrPooledSftp } from '../machine/machine-connection.js';
+import { endingOfChild, inOneText } from '../renet/converge-ending.js';
 import { readSSHKey } from '../renet/renet-execution.js';
 import { REMOTE_RENET_PATH, renetProvisioner } from '../renet/renet-provisioner.js';
 import type { NamedMachine } from '../renet/renet-provisioner-types.js';
@@ -81,25 +82,29 @@ export function realPreviewUseDeps(): PreviewUseDeps {
   };
 }
 
-/** Run `binary` (the restored CLI) with `args`, resolving its exit status and the last line of its stderr. */
+/** Run `binary` (the restored CLI) with `args`, resolving its exit status, its stdout and the last line of its stderr. */
 function runCli(
   binary: string,
   args: string[],
   env: NodeJS.ProcessEnv = {}
-): Promise<{ code: number | null; stderrTail: string }> {
+): Promise<{ code: number | null; stdout: string; stderrTail: string }> {
   return new Promise((resolve) => {
     const child = spawn(binary, args, {
       env: { ...process.env, ...env },
-      stdio: ['ignore', 'ignore', 'pipe'],
+      stdio: ['ignore', 'pipe', 'pipe'],
     });
+    let stdout = '';
     let stderr = '';
+    child.stdout.on('data', (chunk: Buffer) => {
+      stdout += chunk.toString();
+    });
     child.stderr.on('data', (chunk: Buffer) => {
       stderr += chunk.toString();
     });
-    child.on('error', (error) => resolve({ code: null, stderrTail: error.message }));
+    child.on('error', (error) => resolve({ code: null, stdout, stderrTail: error.message }));
     child.on('close', (code) => {
       const lines = stderr.trim().split('\n');
-      resolve({ code, stderrTail: lines.at(-1) ?? '' });
+      resolve({ code, stdout, stderrTail: lines.at(-1) ?? '' });
     });
   });
 }
@@ -180,14 +185,28 @@ async function switchBackServer(
   if (outcome === 'switched') return { status: 'switched' };
   const reprovision = await runCli(
     previewKeptBinaryPath(),
-    [...childRdcGlobals(), 'machine', 'setup', machine, '--yes'],
+    [...childRdcGlobals(), 'machine', 'setup', machine, '--yes', '--output', 'json'],
     { REDIACC_ALLOW_DOWNGRADE: '1' }
   );
+  return afterReprovision(reprovision, {
+    machine,
+    slot: outcome === 'slot_missing' ? 'missing' : 'changed',
+  });
+}
+
+/** What the end of the child `machine setup` says of the server. */
+export function afterReprovision(
+  reprovision: { code: number | null; stdout: string; stderrTail: string },
+  { machine, slot }: { machine: string; slot: 'missing' | 'changed' }
+): SwitchBackResult {
   if (reprovision.code === 0) return { status: 'switched' };
+  // The machine is set up, so it is switched back and its licences move, and the app that is not back is named.
+  const ending = endingOfChild(reprovision.stdout, machine);
+  if (ending) return { status: 'switched', detail: inOneText(ending) };
   return {
     status: 'unreachable',
     detail: t('commands.preview.msg.reprovisionFailed', {
-      slot: outcome === 'slot_missing' ? 'missing' : 'changed',
+      slot,
       detail: reprovision.stderrTail,
     }),
   };

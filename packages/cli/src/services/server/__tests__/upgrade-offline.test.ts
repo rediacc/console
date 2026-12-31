@@ -21,6 +21,7 @@ vi.mock('../../config/config-resources.js', () => ({
 vi.mock('../../../utils/repo-executor.js', () => ({
   recordedDatastoreMount: () => Promise.resolve(undefined),
 }));
+vi.mock('../../repo/networks-on.js', () => ({ networksOf: () => Promise.resolve([2816]) }));
 
 import { outputService } from '../../core/output.js';
 import { serverBundle } from '../bundle/build.js';

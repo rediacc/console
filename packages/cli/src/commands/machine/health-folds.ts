@@ -47,6 +47,7 @@ import {
 import { coveredRow, findingCode } from './health-within-limits.js';
 import { type LeftDisks, leftDisksIn } from './left-disks.js';
 import { type MachineLines, machineLinesIn } from './machine-lines.js';
+import { sentFindings } from './sent-copies.js';
 import { type UnownedUnits, unownedUnitsIn } from './unowned-units.js';
 
 /** One repository's report in renet's `repository health --all --strict` answer. */
@@ -350,7 +351,7 @@ function toDecide(
   });
 }
 
-/** One line for each copy aside and each refused transfer; the names are GUIDs until `nameRepoGuids`. */
+/** One line for each copy aside, each refused transfer and each copy that waits; the names are GUIDs until `nameRepoGuids`. */
 export function transferFindings(
   state: TransferState | undefined,
   machineName: string
@@ -381,14 +382,15 @@ export function transferFindings(
     const text = `transfers${sender} to this machine have been refused since ${utcTime(r.since)}, the last one ${utcTime(r.last)}, because ${why}. The copy here is not refreshed until then`;
     return toDecide('transfer.refused', r, text);
   });
-  if (state.error === undefined) return [...aside, ...refused];
+  const known = [...aside, ...refused, ...sentFindings(state.sent_whole, machineName)];
+  if (state.error === undefined) return known;
   const unread = withFix({
     code: 'transfer.unreadable',
     severity: 'warning',
     subject: machineName,
     detail: `not all copies put aside and refused transfers could be listed: ${state.error}`,
   });
-  return [...aside, ...refused, unread];
+  return [...known, unread];
 }
 
 /**

@@ -449,6 +449,8 @@ interface BuildLocalVaultOptions {
   repositoryConfigs?: Record<string, RepoEntryConfig>;
   /** The config key that `params.repository` was judged by, for a bare name that could mean several. */
   judgedKey?: string;
+  /** The machine is not the place that the config has for the repository. */
+  elsewhere?: boolean;
 }
 
 /**
@@ -504,7 +506,8 @@ export function buildLocalVault(opts: BuildLocalVaultOptions): string {
     opts.params,
     opts.repositoryConfigs,
     opts.judgedKey,
-    opts.functionName
+    opts.functionName,
+    opts.elsewhere
   );
 
   const vault = {

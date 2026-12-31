@@ -7,6 +7,11 @@
  * `rdc server backup` and the one-time recovery print run on purpose.
  */
 
+import {
+  repoDockerHost,
+  repoDockerSocketFallbackShell,
+  repoDockerSocketPath,
+} from '@rediacc/shared/config/runtime-paths';
 import { shellQuote } from '../../utils/shell-quote.js';
 
 /** What a value written into `secrets.env` may carry: neither compose's env reader nor `source` reads any of it specially. */
@@ -262,11 +267,21 @@ fi
 echo "migrate=$state"
 `;
 
-/** `docker pull` inside the repo's own daemon. `$1` is the daemon socket, `$2` the image ref. */
-export const PULL_IMAGE = `
+/** `docker pull` inside the daemon of a network, at the socket that it serves. `$1` is the image ref. */
+export function pullImageScript(networkId: number): string {
+  const DOCKER_HOST = repoDockerHost(networkId);
+  const fallback = repoDockerSocketFallbackShell({
+    REDIACC_NETWORK_ID: String(networkId),
+    DOCKER_SOCKET: repoDockerSocketPath(networkId),
+    DOCKER_HOST,
+  });
+  return `
 set -eu
-DOCKER_HOST="unix://$1" docker pull "$2"
+export DOCKER_HOST='${DOCKER_HOST}'
+${fallback}
+docker pull "$1"
 `;
+}
 
 /** `KEY=value` lines into a map; later lines win, other lines are ignored. */
 export function parseEnvLines(text: string): Partial<Record<string, string>> {

@@ -32,6 +32,7 @@ vi.mock('../../config/config-resources.js', () => ({
     getRepository: (name: string) => Promise.resolve(m.repos.get(name)),
   },
 }));
+vi.mock('../../repo/networks-on.js', () => ({ networksOf: () => Promise.resolve([2816]) }));
 vi.mock('../../../utils/repo-executor.js', () => ({
   recordedDatastoreMount: () => Promise.resolve(undefined),
 }));

@@ -10,6 +10,8 @@ import type { SFTPClient } from '../../remote/sftp/index.js';
 import { repoNamesInText } from '../../utils/names-at-hand.js';
 import { shellQuote } from '../../utils/shell-quote.js';
 import { notify, warnOnce } from '../core/notices.js';
+import { areNamesHidden } from '../core/request-context.js';
+import { daemonsWithinLimits } from '../machine/listing-within-limits.js';
 
 /** A renet process and the binary it runs. */
 export interface RenetProcess {
@@ -100,6 +102,8 @@ export interface DaemonUpgradeReport {
   failed: (RenetProcess & { error?: string })[];
   /** Per-repo health after each supervisor restart (`--include-docker`); empty from an older renet. */
   repos: RepoHealth[];
+  /** What did not run to its end after the restarts: the clean-up of the older binaries. */
+  error?: string;
 }
 
 interface DaemonUpgradeEntry {
@@ -126,6 +130,7 @@ export function parseDaemonUpgradeJson(output: string): Omit<DaemonUpgradeReport
     stale: [],
     failed: [],
     repos: Array.isArray(parsed) ? [] : parseRepoHealth((parsed as { repos?: unknown }).repos),
+    ...(isRecord(parsed) && text(parsed.error) && { error: text(parsed.error) }),
   };
   for (const e of entries) if (isRecord(e)) sortEntry(report, e);
   return report;
@@ -226,10 +231,19 @@ function notePausedRepos(repos: readonly RepoHealth[]): void {
   }
 }
 
-type SaidByRenet = Pick<DaemonUpgradeReport, 'repos' | 'failed' | 'stale'>;
+type SaidByRenet = Omit<DaemonUpgradeReport, 'ran' | 'restarted'>;
 
-/** The report with the names of this config in what renet says about an app. */
-export async function withRepoNamesOf<T extends SaidByRenet>(report: T): Promise<T> {
+/** What this request may hear of the report. The machine is asked whose the networks are, and when it does not say, nobody's app is named. */
+async function asHeard<T extends SaidByRenet>(report: T, machine: string): Promise<T> {
+  if (!areNamesHidden()) return report;
+  const { appsByNetwork } = await import('../repo/networks-on.js');
+  const apps = report.repos.length > 0 ? appsByNetwork(machine) : Promise.resolve(new Map());
+  return daemonsWithinLimits(report, await apps.catch(() => new Map()));
+}
+
+/** The report of this machine as this request may hear it, with the names of this config in what renet says about an app. */
+export async function withRepoNamesOf<T extends SaidByRenet>(all: T, machine: string): Promise<T> {
+  const report = await asHeard(all, machine);
   const named = await repoNamesInText();
   const inWords = <E extends { error?: string; reason?: string }>(entry: E): E => ({
     ...entry,
@@ -237,7 +251,7 @@ export async function withRepoNamesOf<T extends SaidByRenet>(report: T): Promise
     ...(entry.reason !== undefined && { reason: named(entry.reason) }),
   });
   return {
-    ...report,
+    ...inWords(report),
     repos: report.repos.map(inWords),
     failed: report.failed.map(inWords),
     stale: report.stale.map(inWords),
@@ -267,6 +281,7 @@ export function reportDaemonUpgrade(report: DaemonUpgradeReport): void {
       `renet daemon restart failed: ${f.unit} (pid ${f.pid})${f.error ? `: ${f.error}` : ''}`
     );
   }
+  if (report.error) warnOnce(`Not everything after the restarts was done: ${report.error}`);
   warnUnhealthyRepos(report);
   notePausedRepos(report.repos);
   if (report.stale.length > 0) {

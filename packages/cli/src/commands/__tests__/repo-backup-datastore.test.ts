@@ -225,13 +225,17 @@ describe('repo push / pull declare the SOURCE datastore (#74)', () => {
     expect(callFor('backup_push')?.datastore).toBeUndefined();
   });
 
-  // The control for the three above: the post-push deploy runs on the TARGET, and it must NOT inherit the source's mount even though the same options object is in scope carrying it.
-  it('post-push deploy on the target declares nothing, even with a named source', async () => {
+  it('the start of an uploaded repository runs in the datastore where the upload has registered it', async () => {
     placeOnNamedDatastore();
+    await postPushDeploy('app', 'dst-machine', {});
+    expect(callFor('repository_up')).toMatchObject({
+      machineName: 'dst-machine',
+      datastore: NAMED_MOUNT,
+    });
+  });
 
-    await postPushDeploy('app', 'dst-machine', { datastore: NAMED_MOUNT });
-
-    expect(callFor('repository_up')?.machineName).toBe('dst-machine');
+  it('one that was registered on the default datastore declares none', async () => {
+    await postPushDeploy('app', 'dst-machine', {});
     expect(callFor('repository_up')?.datastore).toBeUndefined();
   });
 });

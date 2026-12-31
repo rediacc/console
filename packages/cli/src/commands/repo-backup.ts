@@ -192,7 +192,7 @@ async function resolvePushTarget(
   throw new ValidationError(t('commands.repo.push.destRequired'));
 }
 
-/** Deploy repo on target machine after a backup push. */
+/** Start a repository at the place where an upload has registered it. */
 export async function postPushDeploy(
   repo: string,
   targetName: string,
@@ -211,7 +211,8 @@ export async function postPushDeploy(
   const upResult = await getExecutor().execute({
     functionName: 'repository_up',
     machineName: targetName,
-    // NO datastore on purpose (#74). The push landed the image wherever the TARGET machine's own vault record points, `resolveExtraMachines` builds `--dest-path` from that record, not from the source's placement, and dispatching here without a declaration resolves to exactly the same place. Passing the source's named mount would name a path that need not exist here.
+    // The upload registers the repository before it starts it, so its record names the datastore that has the image.
+    datastore: await recordedDatastoreMount(repo),
     params: { repository: repo, mount: true },
     debug: options.debug as boolean | undefined,
   });
@@ -294,7 +295,7 @@ async function pushRepo(ref: string, options: Record<string, unknown>): Promise<
     ...options,
     machine: machineName,
     ...(kubeCluster !== undefined && { kubeCluster }),
-    // The SOURCE side's datastore: the push reads the image from where this repo actually lives. The destination's is a separate question, answered by the target machine's own vault record (see postPushDeploy).
+    // The SOURCE side's datastore: the push reads the image from where this repo actually lives. The destination's is a separate question, answered by the target machine's own vault record.
     datastore: await recordedDatastoreMount(repoKey),
   };
 

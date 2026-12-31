@@ -194,7 +194,7 @@ async function refreshHub(
   machine: NamedMachine
 ): Promise<{ hubStaysOlder: boolean; hasHelpedRouter: boolean }> {
   const report = await upgradeDaemons(sftp, paths.slot, paths.current);
-  reportDaemonUpgrade(await withRepoNamesOf(report));
+  reportDaemonUpgrade(await withRepoNamesOf(report, machine.name));
   const isHub = isUnitOf(HUB_SERVICE);
   if (report.failed.some(isHub)) {
     await sftp.exec(markRestarted(HUB_SERVICE, paths.current)).catch(() => undefined);

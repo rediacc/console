@@ -173,6 +173,10 @@ export const FINDING_TABLE = {
       'transfers of a repository to this machine are refused, because its copy here was used, so the copy is not refreshed',
     fix: fix('decide-put-aside', 'operator-only'),
   },
+  'transfer.copy.sent-whole': {
+    description:
+      'a push has sent a whole copy of a repository that could not be put in its place, and it waits for the next push or for a prune',
+  },
   'transfer.unreadable': {
     description: 'the copies put aside and the refused transfers could not be listed',
   },

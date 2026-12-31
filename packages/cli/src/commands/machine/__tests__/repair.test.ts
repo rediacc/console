@@ -74,6 +74,7 @@ function fakeMachine(
         opts.snapshotOk === false ? { ok: false, detail: 'no store' } : { ok: true }
       );
     },
+    whyLeft: () => Promise.resolve(undefined),
     journal: (_m, a) => {
       journal.push(`${a.code}:${a.result}`);
       return Promise.resolve();

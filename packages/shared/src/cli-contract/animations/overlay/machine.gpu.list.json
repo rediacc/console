@@ -57,11 +57,11 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/gpu.ts:146",
-      "packages/cli/src/commands/machine/gpu.ts:158",
-      "packages/cli/src/commands/machine/gpu.ts:164",
+      "packages/cli/src/commands/machine/gpu.ts:159",
+      "packages/cli/src/commands/machine/gpu.ts:171",
+      "packages/cli/src/commands/machine/gpu.ts:177",
       "private/renet/pkg/functions/commands/system.go:506",
-      "packages/cli/src/services/executor/local-executor.ts:411"
+      "packages/cli/src/services/executor/local-executor.ts:414"
     ]
   }
 }

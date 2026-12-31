@@ -179,6 +179,7 @@ export async function switchToPreview(
 /** What switching one server's renet back did (C3). */
 export interface SwitchBackResult {
   status: 'switched' | 'unreachable';
+  /** Why it was not reached; of one that was switched back, what is not well there. */
   detail?: string;
 }
 
@@ -283,6 +284,7 @@ async function switchBackSelected(
       outputService.success(
         t('commands.preview.msg.switchedBack', { machine, version: entry.version })
       );
+      if (result.detail) outputService.warn(result.detail);
     } else {
       outputService.warn(
         t('commands.preview.msg.unreachable', {

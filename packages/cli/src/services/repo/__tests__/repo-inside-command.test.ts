@@ -105,7 +105,7 @@ describe('who uses it', () => {
     } as unknown as ServerDeps;
     return { commands, deps };
   };
-  const where = { machine: 'm1', repo: 'elite', dir: DIR };
+  const where = { machine: 'm1', repo: 'elite', guid: 'g1', dir: DIR };
 
   it('the scripts of rdc server', async () => {
     const { commands, deps } = box(0);

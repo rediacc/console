@@ -10,8 +10,9 @@ import { t } from '../../i18n/index.js';
 import { type EmbeddedTemplate, TEMPLATES } from '../../templates/embedded.generated.js';
 import type { MachineConfig } from '../../types/index.js';
 import { outputService } from '../core/output.js';
+import { networksOf } from '../repo/networks-on.js';
 import { type RepoOnBox, rdcMust, ServerError } from './box.js';
-import { PULL_IMAGE, shCommand } from './box-scripts.js';
+import { pullImageScript, shCommand } from './box-scripts.js';
 import { IMAGE_LIST_FILE, imageListText } from './bundle/manifest.js';
 import { loadRecord, type ServerRecord } from './state.js';
 import type { BoxTarget, ServerDeps } from './types.js';
@@ -95,6 +96,13 @@ export async function boxTarget(
   return { domain: record.domain, ...(address ? { address } : {}), ...(ca ? { ca } : {}) };
 }
 
+/** The one network that the machine names for the repo. The number in the config can belong to another app there. */
+async function networkOnBox({ guid, machine, repo }: RepoOnBox): Promise<number> {
+  const networks = await networksOf(guid, machine).catch(() => []);
+  if (networks.length === 1) return networks[0];
+  throw new ServerError(t('commands.server.errors.noDaemon', { repo, machine }));
+}
+
 /**
  * Put the image on the box: ship a saved tar into the repo's `images/` (the Rediaccfile loads it),
  * `docker save` a locally built image and ship that (`--local-image`), or pull the ref inside the repo's own Docker daemon. compose's `pull_policy: never` means nothing
@@ -147,11 +155,9 @@ export async function placeImage(
     ]);
     return;
   }
-  if (!where.dockerSocket) {
-    throw new ServerError(t('commands.server.errors.noDaemon', { repo: where.repo }));
-  }
+  const networkId = await networkOnBox(where);
   outputService.info(t('commands.server.image.pulling', { image: ref }));
-  const result = await deps.ssh(where.machine, shCommand(PULL_IMAGE, [where.dockerSocket, ref]));
+  const result = await deps.ssh(where.machine, shCommand(pullImageScript(networkId), [ref]));
   if (result.code !== 0) {
     throw new ServerError(
       t('commands.server.image.pullFailed', {

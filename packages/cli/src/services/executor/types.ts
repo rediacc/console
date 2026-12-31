@@ -119,6 +119,11 @@ export interface ExecuteOptions {
    * placement stop staying silent about it.
    */
   datastore?: string;
+  /**
+   * The machine is not the place that the config has for the repository. The network ID in its record is left out then, and the one in
+   * `params` goes along when the caller states it.
+   */
+  elsewhere?: boolean;
   /** Parameters to pass to the function */
   params?: Record<string, unknown>;
   /**

@@ -39,6 +39,7 @@ import { shellQuote } from '../../utils/shell-quote.js';
 import { assertMachineExists } from '../_validate.js';
 import { composeMachineHealth } from './health.js';
 import { inMaintenanceWindow, parseMaintenanceWindow } from './maintenance-window.js';
+import { goesByRecord, whyLeft } from './repair-its-place.js';
 
 /** How one finding's fix ended in a repair run. */
 type RepairResult =
@@ -85,6 +86,8 @@ export interface RepairDeps {
   readHealth: () => Promise<MachineHealthResult>;
   runFix: (finding: HealthFinding, ctx: FixContext) => Promise<{ ok: boolean; detail?: string }>;
   snapshot: (finding: HealthFinding) => Promise<{ ok: boolean; detail?: string }>;
+  /** Why the repository of a finding is left as it is on this machine; undefined when the fix may run. */
+  whyLeft: (finding: HealthFinding) => Promise<string | undefined>;
   journal: (machine: string, action: RepairAction) => Promise<void>;
   now: () => Date;
 }
@@ -220,6 +223,9 @@ async function record(state: RunState, action: RepairAction, journal = false): P
 async function processFinding(state: RunState, f: HealthFinding, windowSpec: string | undefined) {
   const row = baseAction(f);
   const decided = gate(f, state.machine, state.opts, windowSpec, state.windowOk);
+  if (decided && decided.result !== 'planned') return record(state, { ...row, ...decided });
+  const reason = await state.deps.whyLeft(f);
+  if (reason) return record(state, { ...row, result: 'skipped', reason });
   if (decided) return record(state, { ...row, ...decided });
   const key = fixKey(f);
   if (state.done.has(key)) return record(state, { ...row, result: 'covered' });
@@ -452,6 +458,7 @@ export function realDeps(machine: string): RepairDeps {
     readHealth: async () =>
       (await composeMachineHealth(machine, await fetchMachineStatus(machine))).health,
     now: () => new Date(),
+    whyLeft: async (f) => (goesByRecord(f) ? whyLeft(await repoKeyOf(f), machine) : undefined),
     snapshot: async (f) => {
       const scope = await repoScope(f);
       if (!scope) return NO_REPOSITORY();

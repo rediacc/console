@@ -77,11 +77,11 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/machine/repair.ts:277",
-      "packages/cli/src/commands/machine/repair.ts:297",
-      "packages/cli/src/commands/machine/repair.ts:459",
-      "packages/cli/src/commands/machine/repair.ts:474",
-      "packages/cli/src/commands/machine/repair.ts:491",
+      "packages/cli/src/commands/machine/repair.ts:283",
+      "packages/cli/src/commands/machine/repair.ts:303",
+      "packages/cli/src/commands/machine/repair.ts:466",
+      "packages/cli/src/commands/machine/repair.ts:481",
+      "packages/cli/src/commands/machine/repair.ts:498",
       "packages/cli/src/services/jobs/plans-machine.ts:122"
     ]
   }

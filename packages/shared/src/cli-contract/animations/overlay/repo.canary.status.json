@@ -48,9 +48,9 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo-canary.ts:278",
-      "packages/cli/src/commands/repo-canary.ts:284",
-      "packages/cli/src/commands/repo-canary.ts:285"
+      "packages/cli/src/commands/repo-canary.ts:302",
+      "packages/cli/src/commands/repo-canary.ts:308",
+      "packages/cli/src/commands/repo-canary.ts:309"
     ]
   }
 }

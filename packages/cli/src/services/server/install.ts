@@ -63,6 +63,7 @@ import { ValidationError } from '../../utils/errors.js';
 import { promptRequiresTTY, type ServerPrompts } from '../../utils/server-prompts.js';
 import { configService } from '../config/config-resources.js';
 import { outputService } from '../core/output.js';
+import { after, endWith, inOneText, type PassEnding } from '../renet/converge-ending.js';
 import {
   generateKeys,
   locateRepo,
@@ -71,6 +72,7 @@ import {
   readBundle,
   ServerError,
   setBoxEnv,
+  setUpMachine,
 } from './box.js';
 import { type BundleManifest, serverImageOf } from './bundle/manifest.js';
 import {
@@ -154,6 +156,8 @@ export class ServerInstall {
   private pendingDrop?: PendingDrop;
   /** Set by the preflight; the setup step runs `machine setup` only when it is true. */
   private renetMissing: boolean | undefined;
+  /** An app of the machine that ran before its setup and is not back. The install goes on, and its end says it. */
+  private notBack: PassEnding | null = null;
   /** The verified `--bundle` of an offline install. */
   private manifest?: BundleManifest;
   /** What `--ai` and its tuning flags ask for, validated before any machine change. */
@@ -193,6 +197,10 @@ export class ServerInstall {
       await this.save();
     }
     await this.closing();
+    if (this.notBack) {
+      const done = t('commands.server.install.done', { domain: this.plan.domain });
+      endWith(after(done, this.notBack));
+    }
     return {
       domain: this.plan.domain,
       storeDomain: this.plan.storeDomain,
@@ -342,7 +350,8 @@ export class ServerInstall {
       }
       if (this.renetMissing) {
         const offline = this.opts.offline ? ['--offline'] : [];
-        await rdcMust(this.deps, ['machine', 'setup', this.plan.machine, '--yes', ...offline]);
+        this.notBack = await setUpMachine(this.deps, this.plan.machine, offline);
+        if (this.notBack) outputService.warn(inOneText(this.notBack));
       }
     },
     ai: async () => {

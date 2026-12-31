@@ -22,6 +22,15 @@ describe('prune preview pull staging', () => {
     expect(buildPrunePreviewRows(parsed)).toEqual([{ type: 'pull-staging', resource: `.${GUID}` }]);
   });
 
+  it('tells a whole copy that a push has sent from a piece of one', () => {
+    const names = [`.${GUID}.push-RUN`, `.${GUID}.sent`, `cold/.${GUID}.sent`];
+    expect(buildPrunePreviewRows({ stale_backup_pull_staging: names })).toEqual([
+      { type: 'pull-staging', resource: names[0] },
+      { type: 'whole-app-copy', resource: names[1] },
+      { type: 'whole-app-copy', resource: names[2] },
+    ]);
+  });
+
   it('counts pruned pull staging in the real-run total', () => {
     expect(countPrunedResources({ backup_pull_staging_pruned: 2, locks_pruned: 1 })).toBe(3);
   });

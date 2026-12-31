@@ -35,12 +35,12 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/vscode-serve.ts:89",
-      "packages/cli/src/commands/vscode-serve.ts:101",
-      "packages/cli/src/services/core/vscode-server-remote.ts:344",
-      "packages/cli/src/services/core/vscode-server-remote.ts:352",
-      "packages/cli/src/services/core/vscode-server-remote.ts:359",
-      "packages/cli/src/services/core/vscode-server-remote.ts:363"
+      "packages/cli/src/commands/vscode-serve.ts:91",
+      "packages/cli/src/commands/vscode-serve.ts:103",
+      "packages/cli/src/services/core/vscode-server-remote.ts:346",
+      "packages/cli/src/services/core/vscode-server-remote.ts:354",
+      "packages/cli/src/services/core/vscode-server-remote.ts:361",
+      "packages/cli/src/services/core/vscode-server-remote.ts:365"
     ]
   }
 }
