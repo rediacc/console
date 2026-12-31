@@ -90,6 +90,8 @@ class FakeBench:
         self.member_opens = True
         self.pending_key: str | None = None
         self.sealed = False
+        self.raised = False
+        self.reauth_status = 200
         self.passkey_path = os.path.join(tempfile.mkdtemp(), "bench-store", "eu-run-passkey.json")
 
     def key_mode(self, request: dict) -> dict:
@@ -120,14 +122,19 @@ class FakeBench:
             assert user == "owner-id"
             assert request["userId"] == "member-id"
             assert request["spki"] == self.pending_key
+            assert request.get("memberCode") == "MEMBER-CODE", (
+                "the owner compares the member's code"
+            )
             self.sealed = True
             return {"sealed": True}
         assert user == "member-id"
         assert "member-id" in self.members
         if mode == "member-key":
             self.pending_key = "SPKI"
-            return {"spki": "SPKI"}
+            return {"spki": "SPKI", "memberCode": "MEMBER-CODE"}
         assert self.sealed
+        if not self.raised:
+            raise agp.ProofError("POST /configs/members/accept answered HTTP 403")
         self.member_opens = True
         return {"accepted": True}
 
@@ -269,6 +276,11 @@ class FakeAccount:
         self.deletes: list[str] = []
 
     def post(self, route: str, body: dict | None = None) -> tuple[int, dict]:
+        if route == agp.REAUTH_TOTP_API:
+            assert (self.user, body) == ("member-id", {"code": "654321"})
+            self.bench.events.append("reauth-totp")
+            self.bench.raised = self.bench.reauth_status == 200
+            return self.bench.reauth_status, {}
         if route == agp.STORE_MEMBERS_API:
             assert self.user == "owner-id"
             assert body == {"storeId": STORE, "targetUserId": "member-id"}
@@ -344,6 +356,8 @@ def bench_of(fake: FakeBench, *, member: bool = True) -> agp.Bench:
         member=seat,
         elevate=fake.elevate,
         owner_code=lambda: "123456",
+        member_code=(lambda: "654321") if member else None,
+        org_name="Agent bench",
         member_email=MEMBER_EMAIL,
         passkey_path=fake.passkey_path,
     )
@@ -419,8 +433,9 @@ def test_a_member_who_left_the_store_is_invited_again_and_the_cascade_holds() ->
     fake = FakeBench()
     fake.members.discard("member-id")
     agp.cascade(bench_of(fake))
-    joined = [e for e in fake.events if e == "invite" or e.startswith("member-")]
-    assert joined == ["invite", "member-key", "member-seal", "member-accept"]
+    joined = [e for e in fake.events if e in ("invite", "reauth-totp") or e.startswith("member-")]
+    assert joined == ["invite", "member-key", "member-seal", "reauth-totp", "member-accept"]
+    assert agp.SIGN_IN_WINDOW_S in fake.slept
     assert fake.events.index("member-accept") < fake.events.index("remove-member")
 
 
@@ -428,11 +443,12 @@ def test_a_member_whose_code_no_longer_opens_the_store_is_joined_afresh() -> Non
     fake = FakeBench()
     fake.member_opens = False
     agp.invite(bench_of(fake))
-    assert fake.events[-6:] == [
+    assert fake.events[-7:] == [
         "remove-member",
         "invite",
         "member-key",
         "member-seal",
+        "reauth-totp",
         "member-accept",
         "probe",
     ]
@@ -610,7 +626,7 @@ def test_the_key_change_sends_a_tap_for_its_begin_and_for_its_complete() -> None
     rotate = ts[ts.index("async function rotate(") : ts.index("async function probe(")]
     assert "tap(ctx, req.passkey, 'vault rotate-key begin')" in rotate
     assert (
-        "tap(ctx, req.passkey, 'vault rotate-key complete', { rotationId: snapshot.rotationId })"
+        "tap(ctx, req.passkey, 'vault rotate-key complete', { rotationId: snapshot.rotationId, parts })"
         in rotate
     )
 
@@ -1275,3 +1291,61 @@ def test_the_second_sign_in_waits_for_a_new_window(monkeypatch):
     assert order == [agp.SIGN_IN_WINDOW_S, "sign-in"]
     assert agp.SIGN_IN_WINDOW_S > 60
     assert seat.code == "c"
+
+
+# ── the member's join, and whom the passkey is for ───────────────────────
+
+
+@pytest.mark.parametrize(("status", "said"), [(429, "too many tries, wait"), (400, "HTTP 400")])
+def test_a_member_whose_reauth_is_refused_does_not_accept(status: int, said: str) -> None:
+    fake = FakeBench()
+    fake.members.discard("member-id")
+    fake.reauth_status = status
+    with pytest.raises(agp.ProofError, match=said) as caught:
+        agp.invite(bench_of(fake))
+    assert "654321" not in str(caught.value)
+    assert "member-accept" not in fake.events
+
+
+@pytest.mark.parametrize("name", ["", "operator@example.com", "Test persons", "Agent bench x"])
+def test_no_passkey_is_made_for_an_org_that_is_no_agent_bench_org(name: str) -> None:
+    fake = FakeBench()
+    bench = bench_of(fake)
+    bench.org_name = name
+    with pytest.raises(agp.ProofError, match="made-up accounts") as caught:
+        bench.enrol_passkey()
+    assert caught.value.rc == 2
+    assert fake.events == []
+    assert not os.path.exists(fake.passkey_path)
+
+
+def test_open_bench_names_the_org_and_gives_each_identity_its_own_authenticator(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    env = dict(zip(agp.MEMBER_NAMES, ("m@x", "p", "MFRGGZDFMZTWQ2LK", "RC1-M"), strict=True))
+    env.update(
+        {
+            agp.login_bench.EMAIL_ENV: "o@x",
+            agp.login_bench.PW_ENV: "p",
+            agp.login_bench.TOTP_SEED_ENV: "JBSWY3DPEHPK3PXP",
+            agp.bench_store.CODE_ENV: "RC1-O",
+        }
+    )
+    state = {"orgId": ORG, "store": agp.cut(STORE)}
+    monkeypatch.setattr(agp.bench_store, "read_state", lambda *_a: state)
+    monkeypatch.setattr(agp.bench_store, "store_of", lambda *_a: STORE)
+    orgs = [{"id": ORG, "name": "Agent bench"}]
+    monkeypatch.setattr(agp.bench_store, "list_orgs", lambda _a: orgs)
+    monkeypatch.setattr(agp.subprocess, "run", lambda *_a, **_k: None)
+    monkeypatch.setattr(agp, "_sign_in", lambda *_a: object())
+    monkeypatch.setattr(agp.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(agp, "_authenticator_code", lambda seed: "code of " + seed)
+    bench = agp.open_bench("cascade", "eu", env)
+    assert bench.org_name == "Agent bench"
+    assert bench.owner_code is not None
+    assert bench.owner_code() == "code of JBSWY3DPEHPK3PXP"
+    assert bench.member_code is not None
+    assert bench.member_code() == "code of MFRGGZDFMZTWQ2LK"
+    orgs[0]["name"] = "Test persons"
+    with pytest.raises(agp.ProofError, match="not an agent bench org"):
+        agp.open_bench("cascade", "eu", env)

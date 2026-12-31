@@ -18,11 +18,13 @@ WHAT IS PROVED, against today's design. A grant is cut the way the portal cuts i
 
 THE PASSKEY. The server admits a key change only with a passkey assertion over exactly that change (`X-Console-Approval`), and no switch here or there avoids it. The run enrols a passkey of its own on the owner, approves the begin, the complete and the passkey's own removal with it, and removes it at the end of the key leg or, when the run stops earlier, in the cleanup. The passkey is a software authenticator inside PORTAL_TS (a real P-256 key and real signatures over the server's challenges). The enrolment is the product's own for a person who holds no passkey on any store: an authenticator code and an answer of their member key. A person who holds one can add or remove a passkey only by tapping it, so an owner whose passkey this run does not have stops the run (exit 2) before any change; `bench_store provision` leaves the owner in that state, since it throws its setup passkey away. The enrolment signs the owner's other browser sessions out and mails the owner and the org's admins, as it does for everybody. The private key is kept in `.ci/cache/bench-store/<region>-run-passkey.json` (mode 0600) from before the enrolment until the removal, so the next run or `check` removes a passkey that a SIGKILL left.
 
-THE MEMBER. The member leg needs the second member in the store. `cascade` and `invite` join them when they are not, the way the portal does (the owner's invitation, the member's key, the owner's seal, the member's accept), under the recovery code already stored for them, so no stored value changes. They must be in the agent org already.
+THE MEMBER. The member leg needs the second member in the store. `cascade` and `invite` join them when they are not, the way the portal does (the owner's invitation, the member's key and the code made from it, the owner's comparison of that code and the seal, the member's reauth with their authenticator, the member's accept), under the recovery code already stored for them, so no stored value changes. They must be in the agent org already. The key leg needs the owner to be the only member of the store, since it compares no code: the member leg removes the second one before it, and `--leg key` alone stops before the change when they are in.
 
 BEFORE A LEG. The machines, the owner's way to a passkey, the invitation and the enrolment all come before the member is removed or a key changes; `check` runs those reads alone.
 
 THE POLICY. The rule goes into the org-level policy record as the member's own user rule, the way the portal's Permissions page saves one: the document is read, decrypted, changed, sealed under the store key as the next version and sent with `PUT /configs/<id>/policy`. No plaintext mirror (step-up minimum, AI modes) is sent, so neither changes. The changed document is judged with the executor's own evaluation before it is saved: the member and the owner must both be admitted, else the run stops there. A save the server holds for a second approver or for 24 hours is cancelled and stops the run before any mint or removal. After the removal the record is read again and must still admit the member, so the refusal proved is the grant's; a POLICY_DENIED answer passes no expectation. The policy is put back right after the member leg and, when the run stops earlier, in the cleanup (a failure, SIGTERM, SIGINT and SIGHUP included). The restore opens the store afresh, so it works after a member removal and a key change; it writes the earlier document back, or takes out only the member's rule when somebody else changed the record meanwhile, reads the result back and prints the outcome. Record versions only grow. The server has no route that deletes a policy record, so a store that had NONE keeps one afterwards: the document that decides as no record did (`no_policy_equivalent`: owners and admins run everything, members nothing, a grand-repo change stays refused).
+
+WHICH ACCOUNTS. The software passkey is for the made-up accounts of the bench only: it is enrolled only for an org the server names `Agent bench`, and any other org is refused.
 
 WHICH STORE. The one of the agent bench org that `.ci/cache/bench-store/<region>.json` records, never the store or the org of the config `--config` names (that name only picks the region). The key change re-keys every config of that store, so the run refuses an org the server does not name `Agent bench`, a store other than the recorded one and, before the cascade changes anything, a store holding a machine named hostinger or one outside the private address ranges.
 
@@ -62,6 +64,7 @@ MEMBER_LEG, KEY_LEG = LEGS = ("member", "key")
 API = "/account/api/v1"
 GRANTS_API = API + "/agent-grants"
 STORE_MEMBERS_API = API + "/configs/members"
+REAUTH_TOTP_API = API + "/auth/reauth/totp"
 MEMBERS_API = STORE_MEMBERS_API + "/"
 # A read-only proxy tool the default scope admits: it reads the grant's config and contacts no machine.
 TOOL = "machine_list"
@@ -77,6 +80,7 @@ HTTP_OK = 200
 HTTP_CREATED = 201
 HTTP_UNAUTHORIZED = 401
 HTTP_NOT_FOUND = 404
+HTTP_TOO_MANY = 429
 ARGC = 3
 ARGC_LEG = 5
 # A process killed by signal N exits 128+N by the shell's convention.
@@ -123,12 +127,13 @@ CHILD_CODE_ENV = "AGP_RECOVERY_CODE"
 # The portal half, over fetch with the @rediacc/shared primitives the portal itself uses: `mint` is web/src/lib/agent-grant-create.ts with the cut of web/src/api/config-session.ts `cutScopedSlice`, `rotate` is web/src/components/config/keys/key-change-client.ts `runKeyChange`, `probe` is the recovery unlock alone.
 PORTAL_TS = r"""
 import {
-  cutSliceKeys, decryptPolicyRecord, deriveAgentIntentKey, deriveAuthTag, derivePolicyKey,
+  compareMemberKey, cutSliceKeys, decryptPolicyRecord, deriveAgentIntentKey, deriveAuthTag, derivePolicyKey,
   deriveRecoverySlotSecret, deriveWrappingKey, encryptPolicyRecord, ENVELOPE_VERSION, exportAesKey,
   formatAgentBearer, fromBase64, generateMemberKeyPair, hashAuthTag, importAesKey,
-  importMemberPublicKey, memberKeySlotRef, newAgentGrantSecret, newRecoverySlotParams, openCekSeal,
+  importMemberPublicKey, keyChangePartsTarget, memberKeySlotRef, newAgentGrantSecret,
+  newRecoverySlotParams, openCekSeal, ownMemberCode,
   randomBytes, runSlicePolicyKey, sealCekToMember, toBase64, unwrapCekForSlot, unwrapConfigKey,
-  unwrapMemberPrivateKey, wrapCekForSlot, wrapMemberPrivateKey, wrapSliceForAgentGrant,
+  unwrapMemberPrivateKey, VAULT_CLIENT_HEADER, VAULT_CLIENT_VERSION, wrapCekForSlot, wrapMemberPrivateKey, wrapSliceForAgentGrant,
 } from '@rediacc/shared/config-crypto';
 import * as nodeCrypto from 'node:crypto';
 import { hashedStepDigest } from '@rediacc/shared/advisory';
@@ -159,7 +164,9 @@ interface Ctx { origin: string; orgId: string; storeId: string; cookies: string;
 async function call(ctx: Ctx, step: string, path: string, init: Any = {}): Promise<Any> {
   const headers = {
     'Content-Type': 'application/json', 'x-config-envelope': String(ENVELOPE_VERSION),
-    'X-Org-Id': ctx.orgId, Cookie: ctx.cookies, ...(init.headers ?? {}),
+    'X-Org-Id': ctx.orgId, Cookie: ctx.cookies,
+    // By this header a client says that it knows the compared member codes (web/src/api/config.ts).
+    [VAULT_CLIENT_HEADER]: String(VAULT_CLIENT_VERSION), ...(init.headers ?? {}),
   };
   const res = await fetch(`${ctx.origin}/account/api/v1${path}`, { ...init, headers });
   let body: Any = {};
@@ -346,7 +353,7 @@ async function keyCheck(ctx: Ctx): Promise<Any> {
 /** Enrol the run's passkey the way a member with none does (useKeyChangeTap.tsx sendWithCode, member-keys.ts proveWithMemberKey). Its slot secret is random and dropped: the run never unlocks with it. */
 async function passkeyAdd(ctx: Ctx, req: Any): Promise<Any> {
   const { storeId } = ctx;
-  const { cek, slot, serverSecret } = await unlock(ctx);
+  const { cek, slot, serverSecret, session } = await unlock(ctx);
   const { mine, privateKey } = await openMemberKey(ctx, slot, true);
   const kdfParams: Any = { method: 'passkey', credentialId: req.passkey.credentialId };
   const slotSecret = randomBytes(32);
@@ -364,7 +371,8 @@ async function passkeyAdd(ctx: Ctx, req: Any): Promise<Any> {
   const answer = b64u(nodeCrypto.createHmac('sha256', Buffer.from(shared)).update(message).digest());
   await call(ctx, 'PUT /configs/slots/passkey', '/configs/slots/passkey', {
     method: 'PUT', headers: { [KEY_CHANGE_STEP_HEADER]: stepHeaderValue(step) },
-    body: JSON.stringify({ storeId, kdfParams, wrappedCek, memberKeyWrap, registrationResponse,
+    // The slot names the generation of the vault key that this unlock opened.
+    body: JSON.stringify({ storeId, kdfParams, wrappedCek, cekGeneration: session.cekGeneration, memberKeyWrap, registrationResponse,
       firstKeyProof: { code: req.code, nonce: asked.nonce, answer } }),
   });
   return { added: true };
@@ -395,19 +403,22 @@ async function memberKey(ctx: Ctx): Promise<Any> {
     await deriveRecoverySlotSecret(ctx.code, kdfParams), { storeId: ctx.storeId, userId: mine.userId, slotRef, generation: 1 });
   await call(ctx, 'PUT /configs/keys/me', '/configs/keys/me', { method: 'PUT',
     body: JSON.stringify({ storeId: ctx.storeId, spki: pair.spki, wraps: [{ method: 'recovery', slotRef, wrappedPrivateKey }] }) });
-  return { spki: pair.spki };
+  // The code the member reads out, made from their own private key.
+  return { spki: pair.spki, memberCode: await ownMemberCode(pair.privateKey, mine.userId, ctx.storeId) };
 }
 
-/** The owner's side: the store key sealed to exactly the member key the member registered. */
+/** The owner's side: the store key sealed to exactly the member key whose code the member read out (web/src/components/config/keys/MemberCodes.tsx). */
 async function memberSeal(ctx: Ctx, req: Any): Promise<Any> {
   const { cek, session } = await unlock(ctx);
   const { members } = await call(ctx, 'GET /configs/keys/members', `/configs/keys/members${storeQuery(ctx)}`);
   const member = members.find((m: Any) => m.userId === req.userId);
   if (!member || member.spki !== req.spki) throw new Error('the store lists another member key than the member registered');
+  const compared = await compareMemberKey({ userId: member.userId, spki: member.spki }, ctx.storeId, String(req.memberCode));
+  if (!compared) throw new Error('the code of the member does not fit the key the store lists');
   const at = { cekGeneration: session.cekGeneration, memberKeyGeneration: member.generation };
   const raw = await exportAesKey(cek);
   let sealedCek: string;
-  try { sealedCek = await sealCekToMember(raw, member.spki, { storeId: ctx.storeId, userId: member.userId, ...at }); } finally { raw.fill(0); }
+  try { sealedCek = await sealCekToMember(raw, compared, { storeId: ctx.storeId, userId: member.userId, ...at }); } finally { raw.fill(0); }
   await call(ctx, 'POST /configs/keys/seals', '/configs/keys/seals', postJson({ targetUserId: member.userId, ...at, sealedCek }));
   return { sealed: true };
 }
@@ -507,6 +518,11 @@ async function rotate(ctx: Ctx, req: Any): Promise<Any> {
   const snapshot = await call(ctx, 'POST /configs/key-change/begin', '/configs/key-change/begin', {
     method: 'POST', headers: await tap(ctx, req.passkey, 'vault rotate-key begin'),
   });
+  // The one who changes the key needs no seal, their slot is wrapped anew; this run compares no other member's code, so anybody else would lose their place.
+  const me = (await call(ctx, 'GET /configs/keys/me', `/configs/keys/me${storeQuery(ctx)}`)).userId;
+  const others = snapshot.members.filter((m: Any) => m.userId !== me).length;
+  if (others > 0) throw new Error(`the key change would leave out ${others} other member(s) of the store; nothing was changed`);
+  if (snapshot.configs.some((c: Any) => c.labelSealed)) throw new Error('the store holds a labelled config, which this run does not re-seal; nothing was changed');
   const generation: number = snapshot.cekGeneration;
   const { cek: oldCek, chain, session, slot } = await unlock(ctx);
   const sdkDerivedForPush = await importAesKey(fromBase64(session.sdk_derived));
@@ -556,13 +572,15 @@ async function rotate(ctx: Ctx, req: Any): Promise<Any> {
     policies.push({ configId: ref.configId, teamId: ref.teamId, version: resealed.version, blob: resealed.blob });
   }
   const distributed = await distributeNewCek({
-    newCek, storeId, cekGeneration: generation, members: snapshot.members,
+    newCek, storeId, cekGeneration: generation, members: [],
     slots: [{ method: slot.method, kdfParams: slot.kdfParams,
       wrappingKey: await deriveWrappingKey(slot.slotSecret, newServerSecret) }],
   });
+  // The last tap names the parts of the history sent ahead of it (key-change-client.ts); this run sends none.
+  const parts = await keyChangePartsTarget(snapshot.rotationId, []);
   const result = await call(ctx, 'POST /configs/key-change/complete', '/configs/key-change/complete', {
     method: 'POST',
-    headers: await tap(ctx, req.passkey, 'vault rotate-key complete', { rotationId: snapshot.rotationId }),
+    headers: await tap(ctx, req.passkey, 'vault rotate-key complete', { rotationId: snapshot.rotationId, parts }),
     body: JSON.stringify({ rotationId: snapshot.rotationId, configs, history, policies,
       slots: distributed.slots, seals: distributed.seals, serverSecret: toBase64(newServerSecret) }),
   });
@@ -923,8 +941,8 @@ def refuse_real_machines(machines: object) -> None:
             )
 
 
-def refuse_foreign_store(orgs: Sequence[dict], state: Mapping[str, object], store_id: str) -> None:
-    """A ProofError (rc 2) unless the recorded org is one the server names `Agent bench` and its store is the recorded one."""
+def refuse_foreign_store(orgs: Sequence[dict], state: Mapping[str, object], store_id: str) -> str:
+    """The server's name of the recorded org; a ProofError (rc 2) unless it is an `Agent bench` one and its store is the recorded one."""
     org = next((o for o in orgs if o.get("id") == state.get("orgId")), None)
     name = str(org.get("name") or "") if org else ""
     if not bench_store.AGENT_ORG_PATTERN.match(name):
@@ -939,6 +957,7 @@ def refuse_foreign_store(orgs: Sequence[dict], state: Mapping[str, object], stor
             % (cut(store_id), state.get("store")),
             rc=2,
         )
+    return name
 
 
 # ── the run's passkey ────────────────────────────────────────────────────
@@ -1099,6 +1118,10 @@ class Bench:
     policy: PolicyEdit | None = None
     # A fresh authenticator code of the owner, which the enrolment spends.
     owner_code: Callable[[], str] | None = None
+    # The same of the second member, whose join takes a session raised with it.
+    member_code: Callable[[], str] | None = None
+    # The name the server gives the org of the store; the run's passkey is made for an agent bench org only.
+    org_name: str = ""
     member_email: str = dataclasses.field(default="", repr=False)
     passkey_path: str = ""
     passkey: RunPasskey | None = None
@@ -1324,6 +1347,12 @@ class Bench:
         )
 
     def enrol_passkey(self) -> None:
+        if not bench_store.AGENT_ORG_PATTERN.match(self.org_name):
+            raise ProofError(
+                "org %s is not an agent bench org; the software passkey is for the made-up accounts "
+                "of the bench only" % cut(self.org_id),
+                rc=2,
+            )
         if self.owner_code is None:
             raise ProofError("no authenticator code to enrol a passkey with")
         key = self.ask("passkey-new")
@@ -1398,6 +1427,20 @@ class Bench:
             raise ProofError("no second member is signed in")
         return self.child(self.member, self.org_id, self.store_id, {"mode": mode})
 
+    def raise_member(self) -> None:
+        """The member's session raised with their authenticator: joining a store takes it, and the reauth mail is not enough (private/account/src/middleware/elevated.ts `joinRefusal`)."""
+        if self.member is None or self.member_code is None:
+            raise ProofError("no authenticator code to raise the member's session with")
+        log.step("waiting %d s, so the member's reauth keeps the server's limit" % SIGN_IN_WINDOW_S)
+        self.sleep(SIGN_IN_WINDOW_S)
+        status, _ = self.member.account.post(REAUTH_TOTP_API, {"code": self.member_code()})
+        if status == HTTP_TOO_MANY:
+            raise ProofError(
+                "POST /auth/reauth/totp answered HTTP 429: too many tries, wait and rerun"
+            )
+        if status != HTTP_OK:
+            raise ProofError("POST /auth/reauth/totp answered HTTP %d" % status)
+
     def join_member(self) -> None:
         """The second member in the store with a slot their stored recovery code opens: nothing to do when it does, else a fresh invitation, the owner's seal and the member's accept."""
         user_id = self.member_id()
@@ -1417,8 +1460,11 @@ class Bench:
         )
         if status != HTTP_CREATED:
             raise ProofError("POST /configs/members answered HTTP %d" % status)
-        spki = self.of_member("member-key").get("spki")
-        self.ask("member-seal", userId=user_id, spki=spki)
+        made = self.of_member("member-key")
+        self.ask(
+            "member-seal", userId=user_id, spki=made.get("spki"), memberCode=made.get("memberCode")
+        )
+        self.raise_member()
         self.of_member("member-accept")
         self.of_member("probe")
         log.success("the second member was invited, accepted and opens the store")
@@ -1654,8 +1700,8 @@ def _member_seat(
     )
 
 
-def _owner_code(seed: str) -> str:
-    """A code of the owner's authenticator no sign-in on this host has spent."""
+def _authenticator_code(seed: str) -> str:
+    """A code of a bench identity's authenticator no sign-in on this host has spent."""
     with login_bench.root_login_lock() as held:
         code, window = login_bench.unspent_code(seed, held, time.time, time.sleep)
         held.record(seed, window)
@@ -1703,7 +1749,7 @@ def open_bench(verb: str, region: str, env: Mapping[str, str], legs: Sequence[st
         raise ProofError(
             "org %s recorded for %s has no store" % (cut(state["orgId"]), region), rc=2
         )
-    refuse_foreign_store(bench_store.list_orgs(owner.account), state, store_id)
+    org_name = refuse_foreign_store(bench_store.list_orgs(owner.account), state, store_id)
     seat = None
     if member is not None and verb != "check":
         seat = _member_seat(target.server, member, region)
@@ -1714,7 +1760,11 @@ def open_bench(verb: str, region: str, env: Mapping[str, str], legs: Sequence[st
         owner,
         Mcp(target.server),
         member=seat,
-        owner_code=lambda: _owner_code(values[login_bench.TOTP_SEED_ENV]),
+        owner_code=lambda: _authenticator_code(values[login_bench.TOTP_SEED_ENV]),
+        member_code=(lambda: _authenticator_code(member[login_bench.TOTP_SEED_ENV]))
+        if member
+        else None,
+        org_name=org_name,
         member_email=member[login_bench.EMAIL_ENV] if member else "",
         passkey_path=os.path.join(bench_store.state_dir(), PASSKEY_FILE % region),
     )

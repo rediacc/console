@@ -980,3 +980,22 @@ def test_sign_in_waits_for_the_shared_root_login_lock(lock_cache):
     thread.join(5)
     assert not thread.is_alive()
     assert account.posts() == ["login", "2fa/verify"]
+
+
+@pytest.mark.parametrize(
+    ("limited", "wait", "said"),
+    [("login", 41, "wait 41 s"), ("2fa/verify", None, "wait a minute")],
+)
+def test_a_sign_in_the_server_limits_is_not_read_as_a_refused_password(limited, wait, said):
+    class Limited(FakeAccount):
+        retry_after = wait
+
+        def post(self, route, body=None):
+            return (429, {}) if route == limited else super().post(route, body)
+
+    with pytest.raises(login_bench.LoginError, match="too many tries") as caught:
+        bench_store.sign_in(Limited(), ENV, now=lambda: FIXED_NOW, sleep=lambda _s: None)
+    message = str(caught.value)
+    assert said in message
+    assert "HTTP 429" in message
+    assert "refused" not in message

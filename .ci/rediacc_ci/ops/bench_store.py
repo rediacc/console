@@ -61,6 +61,7 @@ E2E_PARTS = ("private", "account", "e2e")
 TSX_PARTS = ("private", "account", "node_modules", ".bin", "tsx")
 SETUP_TIMEOUT_S = 600
 UNWRAP_TIMEOUT_S = 30
+HTTP_TOO_MANY = 429
 # The setup child's own variables (bench-store-setup.ts).
 SETUP_ORIGIN_ENV = "BENCH_STORE_ORIGIN"
 SETUP_ORG_ENV = "BENCH_STORE_ORG_ID"
@@ -247,6 +248,13 @@ def write_state(region: str, directory: str, record: dict) -> None:
 # ── account reads ────────────────────────────────────────────────────────
 
 
+def _too_many(what: str, account: object) -> str:
+    """The message of a 429: the server's limit on sign-in steps, which says nothing about the password or the code."""
+    wait = getattr(account, "retry_after", None)
+    named = "%d s" % wait if isinstance(wait, int) else "a minute"
+    return "%s answered HTTP 429: too many tries, wait %s and run again" % (what, named)
+
+
 def sign_in(
     account: login_bench.Poster,
     values: Mapping[str, str],
@@ -280,6 +288,8 @@ def _sign_in_locked(
         "login",
         {"email": values[login_bench.EMAIL_ENV], "password": values[login_bench.PW_ENV]},
     )
+    if status == HTTP_TOO_MANY:
+        raise LoginError(_too_many("POST /auth/login", account))
     if status != 200:
         raise LoginError(
             login_bench._refusal("POST /auth/login", status, "the bench password was refused")
@@ -304,6 +314,8 @@ def _sign_in_locked(
             "2fa/verify",
             {"challengeToken": challenge, "code": totp.code(seed, at=asked + left + 0.5)},
         )
+    if status == HTTP_TOO_MANY:
+        raise LoginError(_too_many("POST /auth/2fa/verify", account))
     if status != 200:
         raise LoginError("POST /auth/2fa/verify answered HTTP %d" % status)
     held.record(seed, login_bench.window_of(now()))
