@@ -949,8 +949,8 @@
           },
           {
             "id": "shop",
-            "question": "ฉันมีร้านเดียว เซิร์ฟเวอร์เครื่องเดียว ต้องจ่ายอะไรบ้าง",
-            "answer": "เริ่มต้นไม่มีค่าใช้จ่าย: บัญชี Free ราคา {{zero}} ไม่ต้องใช้ข้อมูลการชำระเงิน ครอบคลุม {{freeAccount}} เครื่องและผู้ใช้หนึ่งคน หากร้านของคุณเป็นธุรกิจที่มีพนักงานน้อยกว่า 50 คน และมีรายได้รวมกับเงินระดมทุนใน 12 เดือนที่ผ่านมาต่ำกว่า USD 500,000 คุณใช้ Professional ได้ฟรีด้วย หนึ่งสิทธิต่อบริษัท มิฉะนั้น Professional ราคา {{proMonthly}} ต่อใบอนุญาตใช้งานต่อเดือน หรือ {{proAnnual}} ต่อใบอนุญาตใช้งานต่อปี บวกภาษีมูลค่าเพิ่มในกรณีที่ต้องเสีย ใบอนุญาตใช้งานหนึ่งใบครอบคลุมสูงสุด {{perLicense}} เครื่อง"
+            "question": "ฉันมีแอปเดียว เซิร์ฟเวอร์เครื่องเดียว ต้องจ่ายอะไรบ้าง",
+            "answer": "เริ่มต้นไม่มีค่าใช้จ่าย: บัญชี Free ราคา {{zero}} ไม่ต้องใช้ข้อมูลการชำระเงิน ครอบคลุม {{freeAccount}} เครื่องและผู้ใช้หนึ่งคน หากบริษัทของคุณมีพนักงานน้อยกว่า 50 คน และมีรายได้รวมกับเงินระดมทุนใน 12 เดือนที่ผ่านมาต่ำกว่า USD 500,000 คุณใช้ Professional ได้ฟรีด้วย หนึ่งสิทธิต่อบริษัท มิฉะนั้น Professional ราคา {{proMonthly}} ต่อใบอนุญาตใช้งานต่อเดือน หรือ {{proAnnual}} ต่อใบอนุญาตใช้งานต่อปี บวกภาษีมูลค่าเพิ่มในกรณีที่ต้องเสีย ใบอนุญาตใช้งานหนึ่งใบครอบคลุมสูงสุด {{perLicense}} เครื่อง"
           },
           {
             "id": "start",
@@ -1466,14 +1466,14 @@
           },
           "repositories": {
             "label": "แอป (รีโพซิทอรี)",
-            "tip": "แอปพลิเคชันหนึ่งตัวพร้อมข้อมูลและการตั้งค่า เก็บไว้ในอิมเมจดิสก์ที่เข้ารหัสหนึ่งไฟล์ เรียกว่ารีโพซิทอรี ร้านค้าออนไลน์พร้อมฐานข้อมูลและไฟล์ที่อัปโหลดนับเป็นหนึ่งแอป สำเนาไม่นับ และไม่ใช่รีโพซิทอรีของ Git",
-            "example": "เช่น ร้านค้าออนไลน์พร้อมฐานข้อมูล = 1 แอป",
+            "tip": "แอปพลิเคชันหนึ่งตัวพร้อมข้อมูลและการตั้งค่า เก็บไว้ในอิมเมจดิสก์ที่เข้ารหัสหนึ่งไฟล์ เรียกว่ารีโพซิทอรี ระบบคำสั่งซื้อพร้อมฐานข้อมูลและไฟล์ที่อัปโหลดนับเป็นหนึ่งแอป สำเนาไม่นับ และไม่ใช่รีโพซิทอรีของ Git",
+            "example": "เช่น ระบบคำสั่งซื้อพร้อมฐานข้อมูล = 1 แอป",
             "caption": "คัดลอก สำรอง และย้ายเป็นชุดเดียว"
           },
           "repoSize": {
             "label": "แอป (รีโพซิทอรี) ที่ใหญ่ที่สุด",
             "tip": "แอปเดียวที่ใหญ่ที่สุดที่แพ็กเกจรองรับ รวมข้อมูลของแอป หากข้อมูลใหญ่กว่านี้ต้องใช้แพ็กเกจที่สูงขึ้น",
-            "example": "เช่น แอป ฐานข้อมูล และไฟล์ของร้านค้าออนไลน์รวมกัน"
+            "example": "เช่น ระบบคำสั่งซื้อ ฐานข้อมูล และไฟล์ของระบบรวมกัน"
           },
           "setups": {
             "label": "การสร้างและคัดลอกแอปต่อเดือน",
@@ -1809,7 +1809,7 @@
           "valueOne": "1 แอป",
           "valueMany": "{{n}} แอป",
           "valueMore": "เกิน {{n}} แอป",
-          "tip": "แอปหนึ่งตัวพร้อมฐานข้อมูล ไฟล์ และการตั้งค่า ร้านค้าออนไลน์พร้อมฐานข้อมูลและไฟล์ที่อัปโหลดนับเป็นหนึ่งแอป สำเนาไม่นับ Rediacc เรียกแอปพร้อมข้อมูลว่ารีโพซิทอรี"
+          "tip": "แอปหนึ่งตัวพร้อมฐานข้อมูล ไฟล์ และการตั้งค่า ระบบคำสั่งซื้อพร้อมฐานข้อมูลและไฟล์ที่อัปโหลดนับเป็นหนึ่งแอป สำเนาไม่นับ Rediacc เรียกแอปพร้อมข้อมูลว่ารีโพซิทอรี"
         },
         "over": "เกิน {{n}}",
         "included": {
@@ -4311,7 +4311,7 @@
               "title": "สร้างขึ้น",
               "description": "ทำสำเนาระบบจริงเมื่อต้องใช้ทดสอบ สำเนาใช้พื้นที่ดิสก์ร่วมกับต้นฉบับ จึงมีเพียงส่วนที่เปลี่ยนที่ใช้พื้นที่ใหม่",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "ใช้งาน",
@@ -4322,7 +4322,7 @@
               "title": "ลบทิ้ง",
               "description": "ลบสำเนาเมื่องานเสร็จ แล้วพื้นที่ดิสก์ก็กลับคืนมา สำเนาที่เพียงหยุดไว้ยังครองดิสก์จนกว่าจะลบ",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4373,7 +4373,7 @@
           "title": "จ่ายให้สำเนาเฉพาะตอนที่ใช้",
           "description": "สำเนาตามต้องการมีมาในตัว สร้างบัญชีฟรี",
           "primaryCta": "สร้างบัญชีฟรี",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "สำเนาใช้บล็อกของต้นฉบับร่วมกัน และใช้ดิสก์ใหม่เฉพาะส่วนที่เปลี่ยน การลบสำเนาคืนพื้นที่ส่วนนั้นพอดี สำเนาที่หยุดไว้ยังครองดิสก์จนกว่าจะลบ"
@@ -4768,7 +4768,7 @@
               "title": "สำรองข้อมูล",
               "description": "การสำรองแต่ละครั้งอัปโหลดเฉพาะส่วนของดิสก์ขนาด 4 MiB ที่เปลี่ยนไป โดยเข้ารหัสก่อนส่งออกจากเครื่อง เครื่องเพิ่มข้อมูลสำรองได้ แต่ลบหรือเขียนทับไม่ได้",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "รอ",
@@ -4780,7 +4780,7 @@
               "title": "กู้คืน",
               "description": "จุดสำรองข้อมูลยังอยู่ครบ เพราะเก็บไว้นอกเครื่อง เครื่องที่เสียจึงไม่พาข้อมูลสำรองหายไปด้วย และการกู้คืนจะนำแอปทั้งหมดพร้อมข้อมูลกลับมาเป็นสำเนาใหม่บนเซิร์ฟเวอร์ที่รองรับเครื่องใดก็ได้ แล้วเริ่มแอป",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5603,7 +5603,7 @@
               "title": "สลับระบบ",
               "description": "บนเครื่องที่ปกติในอีกไซต์ กู้คืนรีโพซิทอรีจากข้อมูลสำรองที่เก็บไว้ที่นั่น สิ่งที่เขียนหลังสแนปช็อตล่าสุดจะไม่อยู่ในนั้น",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5655,7 +5655,7 @@
           "title": "อย่าฝากธุรกิจไว้กับคลาวด์เดียว",
           "description": "กู้คืนบนอีกไซต์ สร้างบัญชีฟรี",
           "primaryCta": "สร้างบัญชีฟรี",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5761,19 +5761,19 @@
               "title": "จำลอง",
               "description": "กู้คืนสำเนาสำหรับซ้อมของระบบบนเครื่องสำรอง ระบบจริงไม่ถูกแตะต้อง",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "สังเกตผล",
               "description": "สำเนาเริ่มทำงานบนเครื่องสำรอง และทุกบริการต้องผ่านการตรวจสุขภาพ คำสั่งเดียวแสดงสุขภาพอีกครั้งได้ทุกเมื่อ",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "แก้ไขและเก็บกวาด",
               "description": "อ่านผลผ่านหรือไม่ผ่านของแต่ละบริการ แล้วแก้จุดบกพร่องก่อนที่เหตุล่มจริงจะเจอ จากนั้นลบสำเนาสำหรับซ้อมเพื่อคืนพื้นที่ดิสก์ให้เครื่องสำรอง",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5834,7 +5834,7 @@
           "title": "ทดสอบแผนสลับระบบวันนี้",
           "description": "รันการทดสอบ DR ครั้งแรก สร้างบัญชีฟรี",
           "primaryCta": "สร้างบัญชีฟรี",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6283,7 +6283,7 @@
               "title": "คัดลอก",
               "description": "ทำสำเนาของระบบจริง สำเนาเริ่มทำงานโดยไม่มีข้อมูลลับที่เก็บไว้ของรีโพซิทอรี และทราฟฟิกขาออกจำกัดเฉพาะรีจิสทรีคอนเทนเนอร์ ข้อมูลรับรองที่ฝังอยู่ในอิมเมจหรือโวลุ่มจะติดมาด้วย จึงควรดูแลสำเนาอย่างระมัดระวัง",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "โจมตี",
@@ -6294,7 +6294,7 @@
               "title": "แก้ไข",
               "description": "แก้สิ่งที่การทดสอบพบ แล้วลบสำเนา การโจมตีเกิดบนสำเนา ไม่ใช่ระบบจริง",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6330,7 +6330,7 @@
           "title": "หาจุดอ่อนบนสำเนาก่อน",
           "description": "ฟอร์กระบบจริงเพื่อทดสอบโจมตีครั้งแรก สร้างบัญชีฟรี",
           "primaryCta": "สร้างบัญชีฟรี",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7086,20 +7086,20 @@
             {
               "title": "หาจุดที่ยังสะอาด",
               "icon": "eye",
-              "description": "แสดงรายการสแนปช็อตทั้งหมดของ shop พร้อมเวลา แล้วหาชุดล่าสุดที่ถ่ายก่อนการโจมตี",
-              "command": "rdc backup manifests shop -o json"
+              "description": "แสดงรายการสแนปช็อตทั้งหมดของระบบคำสั่งซื้อพร้อมเวลา แล้วหาชุดล่าสุดที่ถ่ายก่อนการโจมตี",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "กู้คืน",
               "icon": "refresh",
               "description": "กู้คืนสแนปช็อตนั้นเป็นสำเนาใหม่: ทุกคอนเทนเนอร์ ข้อมูลทั้งหมด และการตั้งค่าทั้งหมด การกู้คืนจะรอให้บริการผ่านการตรวจสุขภาพ",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "เก็บหลักฐานไว้",
               "icon": "arrow-right-circle",
-              "description": "shop ที่ถูกโจมตียังคงอยู่ตามเดิม ในแพ็กเกจแบบชำระเงิน การประกาศเหตุการณ์จะเก็บสแนปช็อตของ shop ไว้สำหรับการสืบสวน",
-              "command": "rdc incident declare shop"
+              "description": "ระบบที่ถูกโจมตียังคงอยู่ตามเดิม ในแพ็กเกจแบบชำระเงิน การประกาศเหตุการณ์จะเก็บสแนปช็อตของระบบไว้สำหรับการสืบสวน",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7149,7 +7149,7 @@
           "title": "ให้การกู้คืนเร็วกว่าการสร้างใหม่",
           "description": "กู้คืนแอปแรกของคุณจากจุดที่สะอาด สร้างบัญชีฟรี",
           "primaryCta": "สร้างบัญชีฟรี",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7801,7 +7801,7 @@
           "description": "กู้คืนข้อมูลสำรองลงเครื่องสำรองแล้วตรวจสอบว่าระบบขึ้นมาทำงานได้ปกติ สร้างบัญชีฟรี ไม่ต้องคุยกับฝ่ายขาย",
           "primaryCta": "สร้างบัญชีฟรี",
           "secondary": "นัดหมายทบทวนสถาปัตยกรรม",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "ปกป้อง ซ้อม และเปิดทางออกไว้เสมอ",
@@ -7810,19 +7810,19 @@
               "title": "ปกป้อง",
               "description": "อัปโหลดเฉพาะส่วนที่เปลี่ยน และที่เก็บข้อมูลสำรองเห็นเฉพาะข้อมูลที่เข้ารหัสแล้ว",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "ซ้อม",
               "description": "กู้คืนลงเครื่องสแตนด์บายเป็นสำเนาสำหรับซ้อม สำเนาต้องผ่านการตรวจสุขภาพขณะที่แอปจริงยังให้บริการ จากนั้นคุณก็ลบทิ้ง",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "เปิดทางออกไว้",
               "description": "ข้อมูลอยู่บนระบบไฟล์ของคุณเอง ในพื้นที่จัดเก็บ Linux มาตรฐาน การย้ายรีโพซิทอรีไปผู้ให้บริการรายอื่นจึงเป็นคำสั่งเดียว ไม่ใช่โครงการย้ายระบบ",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -7942,19 +7942,19 @@
               "title": "ปกป้อง",
               "description": "การสำรองข้อมูลทำงานบนเครื่องของคุณและอัปโหลดเฉพาะส่วนที่เปลี่ยนแบบเข้ารหัส ที่เก็บมีเฉพาะข้อมูลที่เข้ารหัส และคีย์อยู่ในคอนฟิกของคุณ",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "กู้คืน",
               "description": "หลังถูกโจมตีหรือติดตั้งใช้งานผิดพลาด ให้กู้คืนสแนปช็อตล่าสุดที่สะอาดเป็นสำเนาใหม่ และตรวจสุขภาพก่อนนำขึ้นใช้งานจริง ในการทดสอบที่ Rediacc บันทึกไว้เอง (ตุลาคม 2026) การกู้คืนรีโพซิทอรีขนาด 4 GB จากที่เก็บข้อมูลสำรองใช้เวลาประมาณ 2 ถึง 3 นาที ก่อนเริ่มแอปของรีโพซิทอรี",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "ย้ายออกได้เสมอ",
               "description": "ข้อมูลอยู่บนระบบไฟล์ของคุณเองในพื้นที่จัดเก็บ Linux มาตรฐาน การย้ายไปผู้ให้บริการรายอื่นจึงเริ่มจากสำเนาที่คุณทำเอง",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8066,7 +8066,7 @@
               "title": "ปฏิบัติงาน",
               "description": "ตรวจสอบ ฟอร์ก และกู้คืนผ่านคำสั่งที่ตอบกลับเป็น JSON การเปลี่ยนแปลงต่อระบบจริงต้องรอคุณอนุมัติ",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12401,22 +12401,22 @@
         "cve": "ช่องโหว่ที่ถูกใช้โจมตีบน Frankfurt",
         "backupNow": "สำรองระบบคำสั่งซื้อตอนนี้",
         "debugCopy": "ดีบักบั๊กบนสำเนาของแอป",
-        "deleteLoadtest": "ลบสำเนาทดสอบโหลดของ shop",
-        "attackCopy": "สำเนาของ shop สำหรับทดลองโจมตี",
+        "deleteLoadtest": "ลบสำเนาทดสอบโหลดของระบบคำสั่งซื้อ",
+        "attackCopy": "สำเนาของระบบคำสั่งซื้อสำหรับทดลองโจมตี",
         "advisoryAll": "ตรวจทุกแอปกับประกาศความปลอดภัยใหม่",
         "immutableBackups": "ตรวจว่าข้อมูลสำรองได้รับการปกป้องอย่างไร",
-        "rapidRecovery": "กู้คืน shop จากก่อนถูกโจมตี",
+        "rapidRecovery": "กู้คืนระบบคำสั่งซื้อจากก่อนถูกโจมตี",
         "safeUpdate": "ทดสอบอัปเดตบนสำเนาของเว็บไซต์",
         "restoreApp": "กู้คืน accounting จากข้อมูลสำรอง",
         "retentionPreview": "ดูตัวอย่างการล้างข้อมูลสำรองรอบถัดไป",
         "verifyBackup": "พิสูจน์ว่าข้อมูลสำรองเมื่อคืนกู้คืนได้",
-        "restoreElsewhere": "เปิด shop ขึ้นใน Paris",
+        "restoreElsewhere": "เปิดระบบคำสั่งซื้อขึ้นใน Paris",
         "failoverDrill": "ซ้อมกู้คืนบนเครื่องสำรอง",
         "moveCluster": "ย้ายคลัสเตอร์ prod ไป server-2",
         "migrateEncrypted": "ย้าย accounting ไป Helsinki",
         "auditVerify": "ตรวจว่ามีบรรทัดในบันทึกการตรวจสอบถูกแก้ไขหรือไม่",
         "configWhere": "คอนฟิกของเราเก็บไว้ที่ไหน",
-        "restoreShop": "กู้คืน shop จากก่อนถูกโจมตี",
+        "restoreShop": "กู้คืนระบบคำสั่งซื้อจากก่อนถูกโจมตี",
         "pipelineCopy": "ให้ทุก pull request มีสำเนาแอปของตัวเอง",
         "keyHolders": "ใครเปิด files ได้บ้าง",
         "agentFix": "ให้เอเจนต์แก้ไข ภายในขอบเขต",

@@ -1,6 +1,6 @@
 {
   "id": "rapid-recovery",
-  "title": "Restore shop from before the attack",
+  "title": "Restore orders from before the attack",
   "family": "backup-vault",
   "fixture": "backup-restore",
   "source": "backup restore --at <RFC3339 time>: contract.json backup restore (\"a snapshot id or an RFC3339 time\"); docs backup-restore.md (a time resolves to the newest snapshot at or before it). Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6). The restore makes a new repo and never overwrites (PLAN-backup-program E1). Cards fix (2026-12-14): rdc backup status -m fra-1 reads first and runs on its own (a read, autonomy.ts severity none).",
@@ -16,11 +16,11 @@
   "messages": [
     {
       "role": "user",
-      "text": "We got hit overnight. Restore shop from before 03:40 so we can serve customers again"
+      "text": "We got hit overnight. Restore orders from before 03:40 so we can serve customers again"
     },
     {
       "role": "assistant",
-      "text": "The 03:30 snapshot is the newest before 03:40. Restoring it as shop-clean needs your passkey.",
+      "text": "The 03:30 snapshot is the newest before 03:40. Restoring it as orders-clean needs your passkey.",
       "runs": [
         {
           "toolCallId": "r1",
@@ -28,7 +28,7 @@
           "pathKey": "backup status",
           "commandLine": "rdc backup status -m fra-1",
           "ok": true,
-          "summary": "shop  snapshots 03:00, 03:30, 04:00; newest before 03:40: 03:30"
+          "summary": "orders  snapshots 03:00, 03:30, 04:00; newest before 03:40: 03:30"
         }
       ],
       "steps": [
@@ -43,20 +43,20 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-rapid-recovery-r1",
-              "output": "shop  snapshots 03:00, 03:30, 04:00; newest before 03:40: 03:30"
+              "output": "orders  snapshots 03:00, 03:30, 04:00; newest before 03:40: 03:30"
             }
           ]
         },
         {
-          "textChars": 93,
+          "textChars": 95,
           "calls": [
             {
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "shop@fra-1",
+                "ref": "orders@fra-1",
                 "machine": "fra-1",
-                "as": "shop-clean",
+                "as": "orders-clean",
                 "at": "2026-12-12T03:40:00Z",
                 "up": true
               },
@@ -71,29 +71,29 @@
           "pathKey": "backup restore",
           "params": {
             "machine": "fra-1",
-            "as": "shop-clean",
+            "as": "orders-clean",
             "at": "2026-12-12T03:40:00Z",
             "up": true
           },
           "positionals": {
-            "ref": "shop@fra-1"
+            "ref": "orders@fra-1"
           },
-          "commandLine": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at 2026-12-12T03:40:00Z --up",
-          "label": "Restore shop from before 03:40 as shop-clean"
+          "commandLine": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at 2026-12-12T03:40:00Z --up",
+          "label": "Restore orders from before 03:40 as orders-clean"
         }
       ]
     },
     {
       "role": "assistant",
-      "text": "shop-clean is running on fra-1 from the 03:30 snapshot, the newest one before 03:40. The attacked shop is left as it was for the investigation.",
+      "text": "orders-clean is running on fra-1 from the 03:30 snapshot, the newest one before 03:40. The attacked system is left as it was for the investigation.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-rapid-recovery-01",
           "pathKey": "backup restore",
-          "commandLine": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at 2026-12-12T03:40:00Z --up",
+          "commandLine": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at 2026-12-12T03:40:00Z --up",
           "ok": true,
-          "summary": "restored shop@fra-1 snapshot 03:30 -> shop-clean@fra-1, started, healthy"
+          "summary": "restored orders@fra-1 snapshot 03:30 -> orders-clean@fra-1, started, healthy"
         }
       ],
       "steps": [
@@ -103,21 +103,21 @@
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "shop@fra-1",
+                "ref": "orders@fra-1",
                 "machine": "fra-1",
-                "as": "shop-clean",
+                "as": "orders-clean",
                 "at": "2026-12-12T03:40:00Z",
                 "up": true
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-rapid-recovery-01",
-              "output": "restored shop@fra-1 snapshot 03:30 -> shop-clean@fra-1, started, healthy"
+              "output": "restored orders@fra-1 snapshot 03:30 -> orders-clean@fra-1, started, healthy"
             }
           ]
         },
         {
-          "textChars": 143
+          "textChars": 147
         }
       ]
     }

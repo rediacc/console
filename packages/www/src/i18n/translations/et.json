@@ -1926,7 +1926,7 @@
               "title": "Juhtimine",
               "description": "Kontrolli, forgi ja taasta käskudega, mis vastavad JSON-is. Tootmise muudatus ootab sinu heakskiitu.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ],
           "title": "Kuidas see ühendub"
@@ -2107,19 +2107,19 @@
               "title": "Kaitse",
               "description": "Varukoopiad töötavad sinu masinatel ja laadivad üles ainult šifreeritud muudatused. Hoidla sisaldab šifreeritud andmeid ja võtmed jäävad sinu konfiguratsiooni.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Taasta",
               "description": "Pärast rünnakut või ebaõnnestunud juurutust taasta viimane puhas hetktõmmis uue koopiana ja kontrolli enne töölerakendamist, et see on terve. Rediacci enda salvestatud testides (oktoober 2026) võttis 4 GB hoidla taastamine varukoopiahoidlast aega umbes 2 kuni 3 minutit, enne selle rakenduste käivitamist.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Jää vabaks lahkuma",
               "description": "Andmed asuvad sinu enda failisüsteemis tavalises Linuxi salvestuses, nii et teisele pakkujale kolimine algab koopiast, mille teed ise.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2258,7 +2258,7 @@
           "description": "Taasta varukoopia varumasinale ja kontrolli, et see käivitub terve. Loo tasuta konto, müügikõnet pole.",
           "primaryCta": "Loo tasuta konto",
           "secondary": "Broneeri arhitektuuriülevaatus",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "title": "Tee esimene taastamisharjutus"
         },
         "howItWorks": {
@@ -2268,19 +2268,19 @@
               "title": "Kaitse",
               "description": "Üles laaditakse ainult muutunud osad ja varukoopiate hoidla näeb ainult šifreeritud andmeid.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Harjuta",
               "description": "Taasta see ooterežiimi masinale harjutuskoopiana. Koopia peab läbima tervisekontrolli, kuni töötav rakendus teenindab edasi, seejärel kustutad selle.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Hoia väljapääs avatuna",
               "description": "Andmed asuvad sinu enda failisüsteemis tavalises Linuxi salvestuses, nii et hoidla viimine teisele pakkujale on üks käsk, mitte migratsiooniprojekt.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2902,14 +2902,14 @@
           },
           "repositories": {
             "label": "Rakendused (hoidlad)",
-            "tip": "Üks rakendus koos andmete ja seadetega ühes krüptitud kettatõmmises, mida nimetatakse hoidlaks. Veebipood koos andmebaasi ja üles laaditud failidega on üks rakendus. Koopiaid arvesse ei võeta. See ei ole git-hoidla.",
-            "example": "nt veebipood koos andmebaasiga = 1 rakendus",
+            "tip": "Üks rakendus koos andmete ja seadetega ühes krüptitud kettatõmmises, mida nimetatakse hoidlaks. Tellimissüsteem koos andmebaasi ja üles laaditud failidega on üks rakendus. Koopiaid arvesse ei võeta. See ei ole git-hoidla.",
+            "example": "nt tellimissüsteem koos andmebaasiga = 1 rakendus",
             "caption": "Kopeeri, varunda ja teisalda ühe tervikuna"
           },
           "repoSize": {
             "label": "Suurim rakendus (hoidla)",
             "tip": "Suurim üksik rakendus koos andmetega, mida pakett mahutab. Suurem andmemaht vajab kõrgemat paketti.",
-            "example": "nt veebipoe rakendus, andmebaas ja failid kokku"
+            "example": "nt tellimissüsteem, selle andmebaas ja failid kokku"
           },
           "setups": {
             "label": "Rakenduste loomisi ja kopeerimisi kuus",
@@ -3207,7 +3207,7 @@
           "valueOne": "1 rakendus",
           "valueMany": "{{n}} rakendust",
           "valueMore": "üle {{n}} rakenduse",
-          "tip": "Üks rakendus koos andmebaasi, failide ja seadetega. Veebipood koos andmebaasi ja üles laaditud failidega on üks rakendus. Koopiaid ei loeta. Rediaccis nimetatakse rakendust koos andmetega hoidlaks."
+          "tip": "Üks rakendus koos andmebaasi, failide ja seadetega. Tellimissüsteem koos andmebaasi ja üles laaditud failidega on üks rakendus. Koopiaid ei loeta. Rediaccis nimetatakse rakendust koos andmetega hoidlaks."
         },
         "over": "üle {{n}}",
         "included": {
@@ -3253,8 +3253,8 @@
           },
           {
             "id": "shop",
-            "answer": "Alustamiseks mitte midagi: Tasuta konto maksab {{zero}}, ei vaja makseandmeid ning katab {{freeAccount}} masinat ja ühe kasutaja. Kui sinu pood on ettevõte, kus on alla 50 töötaja ja viimase 12 kuu tulu pluss rahastus jääb alla 500 000 USD, on ka Professional tasuta, üks ettevõtte kohta. Muul juhul maksab Professional {{proMonthly}} litsentsi kohta kuus või {{proAnnual}} litsentsi kohta aastas, pluss käibemaks, kui see kohaldub, ja üks litsents katab kuni {{perLicense}} masinat.",
-            "question": "Mul on üks pood ühes serveris. Kui palju ma maksan?"
+            "answer": "Alustamiseks mitte midagi: Tasuta konto maksab {{zero}}, ei vaja makseandmeid ning katab {{freeAccount}} masinat ja ühe kasutaja. Kui sinu ettevõttes on alla 50 töötaja ja viimase 12 kuu tulu pluss rahastus jääb alla 500 000 USD, on ka Professional tasuta, üks ettevõtte kohta. Muul juhul maksab Professional {{proMonthly}} litsentsi kohta kuus või {{proAnnual}} litsentsi kohta aastas, pluss käibemaks, kui see kohaldub, ja üks litsents katab kuni {{perLicense}} masinat.",
+            "question": "Mul on üks rakendus ühes serveris. Kui palju ma maksan?"
           },
           {
             "id": "start",
@@ -5336,7 +5336,7 @@
       "aiPentesting": {
         "blurb": "Klooni tootmine. Ründa koopiat.",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pentest --up",
+          "command": "rdc repo fork orders --tag pentest --up",
           "primaryCta": "Loo tasuta konto",
           "description": "Tee tootmisest fork esimeseks ründetestiks. Loo tasuta konto.",
           "title": "Leia nõrgad kohad esmalt koopiast"
@@ -5370,7 +5370,7 @@
               "title": "Kopeeri",
               "description": "Tee tootmisest koopia. See käivitub ilma hoidla salvestatud saladusteta ja selle väljaminev liiklus on piiratud konteineriregistritega. Kujutisse või andmekogusse sisseehitatud mandaadid tulevad kaasa, seega käsitle koopiat ettevaatlikult.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Rünnak",
@@ -5381,7 +5381,7 @@
               "title": "Paranda",
               "description": "Paranda, mis test leidis, ja kustuta siis koopia. Rünnak toimus koopial, mitte tootmisel.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ],
           "title": "Ründa koopiat, hoia tootmine sellest eemal"
@@ -5829,7 +5829,7 @@
       "cloudOutageProtection": {
         "blurb": "Kui pilv kukub ära, taasta teises",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up",
           "description": "Taasta teises asukohas. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Ärge panustage oma äri ühele pilve"
@@ -5876,7 +5876,7 @@
               "title": "Tõrkesiire",
               "description": "Taasta tervel masinal teises asukohas hoidla seal salvestatud varukoopiatest. Mis on kirjutatud pärast viimast hetktõmmist, selles ei ole.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ],
           "title": "Taasta teises asukohas, kui üks kukub ära"
@@ -6660,7 +6660,7 @@
       "failoverTesting": {
         "blurb": "Testi oma tõrkeüleminek enne, kui seda vajad",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "description": "Tee esimene DR-test. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Testi oma tõrkeplaani täna"
@@ -6700,19 +6700,19 @@
               "title": "Simuleeri",
               "description": "Seadistuse harjutuskoopia taastatakse ooterežiimis masinas. Töötavaid süsteeme ei puudutata.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Jälgi",
               "description": "Koopia käivitub ooterežiimis masinas ja iga teenus peab läbima oma tervisekontrolli. Üks käsk näitab selle tervist igal ajal uuesti.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Paranda ja korista",
               "description": "Loe teenuse kaupa läbimist või ebaõnnestumist ja paranda lüngad enne, kui päris katkestus need leiab. Seejärel kustuta harjutuskoopia, et ooterežiimi masin saaks oma ketta tagasi.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ],
           "title": "Harjuta tõrkesiiret ooterežiimis masinal"
@@ -6867,7 +6867,7 @@
               "title": "Varunda",
               "description": "Iga varukoopia laadib üles ainult need ketta 4 MiB tükid, mis muutusid, krüpteerituna enne lahkumist. Masin saab varukoopiaid lisada, kuid mitte kustutada ega üle kirjutada.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Oota",
@@ -6879,7 +6879,7 @@
               "title": "Taasta",
               "description": "Varukoopia punktid on endiselt olemas. Neid hoitakse masinast väljaspool, nii et rikkis masin ei vii neid endaga kaasa, ja taaste toob kogu rakenduse ja selle andmed tagasi uue koopiana mis tahes toetatud serveris ning käivitab rakenduse.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ],
           "title": "Ainult loomisega üleslaadimised. Viivitatud kustutamised."
@@ -6996,7 +6996,7 @@
       "infrastructureCosts": {
         "blurb": "Lõpeta maksmast jõudeolekus keskkondade eest",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag loadtest --up",
+          "command": "rdc repo fork orders --tag loadtest --up",
           "description": "Nõudmisel tehtavad koopiad on sisseehitatud. Loo tasuta konto.",
           "primaryCta": "Loo tasuta konto",
           "title": "Maksa koopiate eest ainult nende kasutamise ajal"
@@ -7026,7 +7026,7 @@
               "title": "Käivita",
               "description": "Tee tootmisest koopia, kui test seda vajab. Koopia jagab kettaruumi originaaliga, nii et uut ruumi võtavad ainult selle muudatused.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Kasuta",
@@ -7037,7 +7037,7 @@
               "title": "Lõpeta",
               "description": "Kustuta koopia, kui töö on tehtud, ja selle kettaruum tuleb tagasi. Ainult peatatud koopia hoiab oma ketast, kuni see kustutatakse.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ],
           "title": "Tee testiks koopia, kustuta see pärast"
@@ -7945,7 +7945,7 @@
       "rapidRecovery": {
         "blurb": "Taasta enne rünnakut olnud seis minutitega",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
           "primaryCta": "Loo tasuta konto",
           "description": "Taasta esimene rakendus puhtast punktist. Loo tasuta konto.",
           "title": "Tee taaste kiiremaks kui uuesti ehitamine"
@@ -7976,20 +7976,20 @@
           "steps": [
             {
               "title": "Leia puhas punkt",
-              "description": "Loetle kõik shop'i hetktõmmised koos nende ajaga ja leia viimane enne rünnakut tehtud hetktõmmis.",
-              "command": "rdc backup manifests shop -o json",
+              "description": "Loetle kõik tellimissüsteemi hetktõmmised koos nende ajaga ja leia viimane enne rünnakut tehtud hetktõmmis.",
+              "command": "rdc backup manifests orders -o json",
               "icon": "eye"
             },
             {
               "title": "Taasta",
               "description": "Taasta see hetktõmmis uue koopiana: iga konteiner, kõik andmed, kõik sätted. Taaste ootab teenuste tervisekontrolle.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
               "icon": "refresh"
             },
             {
               "title": "Säilita tõendid",
-              "description": "Rünnatud shop jääb samaks, nagu ta oli. Tasulistel pakettidel säilitab intsidendi deklareerimine sellest uurimiseks hetktõmmise.",
-              "command": "rdc incident declare shop",
+              "description": "Rünnatud süsteem jääb samaks, nagu ta oli. Tasulistel pakettidel säilitab intsidendi deklareerimine sellest uurimiseks hetktõmmise.",
+              "command": "rdc incident declare orders",
               "icon": "arrow-right-circle"
             }
           ],
@@ -12470,22 +12470,22 @@
         "backupNow": "Varunda tellimissüsteem nüüd",
         "moveShop": "Vii tellimissüsteem asukohta {targetCity}",
         "debugCopy": "Silu viga hoidla app koopial",
-        "deleteLoadtest": "Kustuta shopi koormustesti koopia",
-        "attackCopy": "Shopi koopia ründamiseks",
+        "deleteLoadtest": "Kustuta tellimissüsteemi koormustesti koopia",
+        "attackCopy": "Tellimissüsteemi koopia ründamiseks",
         "advisoryAll": "Kontrolli iga rakendust uue hoiatuse vastu",
         "immutableBackups": "Vaata, kuidas varukoopiaid kaitstakse",
-        "rapidRecovery": "Taasta shop seisuga enne rünnakut",
+        "rapidRecovery": "Taasta tellimissüsteem seisuga enne rünnakut",
         "safeUpdate": "Testi uuendust hoidla website koopial",
         "restoreApp": "Taasta accounting varukoopiast",
         "retentionPreview": "Eelvaade järgmisest varukoopiate puhastusest",
         "verifyBackup": "Tõesta, et eilne öine varukoopia taastub",
-        "restoreElsewhere": "Käivita shop Pariisis",
+        "restoreElsewhere": "Käivita tellimissüsteem Pariisis",
         "failoverDrill": "Käivita taasteõppus ooterežiimis masinal",
         "moveCluster": "Vii prod-klaster masinasse server-2",
         "migrateEncrypted": "Vii accounting Helsingisse",
         "auditVerify": "Kontrolli, kas auditilogis on muudetud ridu",
         "configWhere": "Kus meie konfiguratsiooni hoitakse?",
-        "restoreShop": "Taasta shop seisuga enne rünnakut",
+        "restoreShop": "Taasta tellimissüsteem seisuga enne rünnakut",
         "pipelineCopy": "Anna igale pull requestile oma koopia hoidlast app",
         "keyHolders": "Kes saab files avada?",
         "agentFix": "Lase agendil parandada, piirangute sees",

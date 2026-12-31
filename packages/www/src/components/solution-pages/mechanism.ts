@@ -71,8 +71,8 @@ export const MECHANISM_PICTURES: Readonly<Record<string, MechanismPicture>> = {
   [`${SP}instantRecovery`]: diagram('instant-recovery', 'instantRecovery'),
   // The business view of a restore, apart from the CTO's drill run below.
   [`${PP}forCeos`]: diagram('for-ceos', 'forCeos'),
-  // The page plays the failover-testing chat: shop restored on hel-1.
-  [`${PP}forCtos`]: restore('shop', 'shop-drill', 'hel-1'),
+  // The page plays the failover-testing chat: orders restored on hel-1.
+  [`${PP}forCtos`]: restore('orders', 'orders-drill', 'hel-1'),
   [`${SP}rapidRecovery`]: diagram('rapid-recovery', 'rapidRecovery'),
   [`${SP}cloudOutageProtection`]: diagram('cloud-outage-protection', 'cloudOutageProtection'),
   [`${SP}failoverTesting`]: diagram('failover-testing', 'failoverTesting'),

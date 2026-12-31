@@ -958,8 +958,8 @@
           },
           {
             "id": "shop",
-            "question": "Turiu vieną parduotuvę ir vieną serverį. Kiek mokėsiu?",
-            "answer": "Pradžiai nieko: nemokama paskyra kainuoja {{zero}}, mokėjimo duomenų nereikia, ji apima {{freeAccount}} įrenginius ir vieną naudotoją. Jei jūsų parduotuvė yra verslas, kuriame dirba mažiau nei 50 žmonių, o pajamos ir finansavimas per pastaruosius 12 mėnesių nesiekia 500 000 USD, Professional taip pat nemokamas, po vieną kiekvienai įmonei. Kitais atvejais Professional kainuoja {{proMonthly}} už licenciją per mėnesį arba {{proAnnual}} už licenciją per metus, plius PVM, kai jis taikomas, o viena licencija apima iki {{perLicense}} įrenginių."
+            "question": "Turiu vieną programą ir vieną serverį. Kiek mokėsiu?",
+            "answer": "Pradžiai nieko: nemokama paskyra kainuoja {{zero}}, mokėjimo duomenų nereikia, ji apima {{freeAccount}} įrenginius ir vieną naudotoją. Jei jūsų įmonėje dirba mažiau nei 50 žmonių, o pajamos ir finansavimas per pastaruosius 12 mėnesių nesiekia 500 000 USD, Professional taip pat nemokamas, po vieną kiekvienai įmonei. Kitais atvejais Professional kainuoja {{proMonthly}} už licenciją per mėnesį arba {{proAnnual}} už licenciją per metus, plius PVM, kai jis taikomas, o viena licencija apima iki {{perLicense}} įrenginių."
           },
           {
             "id": "start",
@@ -1475,14 +1475,14 @@
           },
           "repositories": {
             "label": "Programos (saugyklos)",
-            "tip": "Viena programa su duomenimis ir nustatymais, laikoma viename šifruotame disko atvaizde, vadinamame saugykla. Internetinė parduotuvė su duomenų baze ir įkeltais failais yra viena programa. Kopijos neskaičiuojamos. Tai ne git saugykla.",
-            "example": "pvz., internetinė parduotuvė su duomenų baze = 1 programa",
+            "tip": "Viena programa su duomenimis ir nustatymais, laikoma viename šifruotame disko atvaizde, vadinamame saugykla. Užsakymų sistema su duomenų baze ir įkeltais failais yra viena programa. Kopijos neskaičiuojamos. Tai ne git saugykla.",
+            "example": "pvz., užsakymų sistema su duomenų baze = 1 programa",
             "caption": "Kopijuokite, darykite atsargines kopijas ir perkelkite kaip vieną visumą"
           },
           "repoSize": {
             "label": "Didžiausia programa (saugykla)",
             "tip": "Didžiausia viena programa su duomenimis, kuri telpa plane. Didesniems duomenims reikia aukštesnio plano.",
-            "example": "pvz., parduotuvės programa, duomenų bazė ir failai kartu"
+            "example": "pvz., užsakymų sistema, jos duomenų bazė ir failai kartu"
           },
           "setups": {
             "label": "Naujos programos ir kopijos per mėnesį",
@@ -1818,7 +1818,7 @@
           "valueOne": "1 programa",
           "valueMany": "programų: {{n}}",
           "valueMore": "programų: daugiau nei {{n}}",
-          "tip": "Viena programa su duomenų baze, failais ir nustatymais. Internetinė parduotuvė su duomenų baze ir įkeltais failais yra viena programa. Kopijos neskaičiuojamos. Programą su duomenimis Rediacc vadina saugykla."
+          "tip": "Viena programa su duomenų baze, failais ir nustatymais. Užsakymų sistema su duomenų baze ir įkeltais failais yra viena programa. Kopijos neskaičiuojamos. Programą su duomenimis Rediacc vadina saugykla."
         },
         "over": "daugiau nei {{n}}",
         "included": {
@@ -4338,7 +4338,7 @@
               "title": "Sukūrimas",
               "description": "Gamybinės aplinkos kopiją darykite, kai jos reikia testui. Kopija dalijasi vieta diske su originalu, todėl naujos vietos užima tik jos pakeitimai.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Naudojimas",
@@ -4349,7 +4349,7 @@
               "title": "Panaikinimas",
               "description": "Baigę darbą kopiją ištrinkite, ir vieta diske grįš. Tik sustabdyta kopija užima diską tol, kol ją ištrinate.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4400,7 +4400,7 @@
           "title": "Mokėkite už kopijas tik tol, kol jas naudojate",
           "description": "Kopijos pagal poreikį yra integruotos. Susikurkite nemokamą paskyrą.",
           "primaryCta": "Sukurti nemokamą paskyrą",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "Kopija dalijasi originalo blokais ir užima naują vietą diske tik tuo, ką pakeičia. Ištrynus kopiją, grįžta lygiai ta vieta. Sustabdyta kopija užima diską tol, kol ją ištrinate."
@@ -4807,7 +4807,7 @@
               "title": "Atsarginė kopija",
               "description": "Kiekviena atsarginė kopija įkelia tik pasikeitusias 4 MiB disko dalis, užšifruotas prieš jas išsiunčiant. Įrenginys gali pridėti atsarginių kopijų, bet negali jų ištrinti ar perrašyti.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Laukimas",
@@ -4819,7 +4819,7 @@
               "title": "Atkūrimas",
               "description": "Atkūrimo taškai išlieka. Jie laikomi ne įrenginyje, todėl sugedęs įrenginys jų nepasiima su savimi, o atkūrimas grąžina visą programą ir jos duomenis kaip naują kopiją bet kuriame palaikomame serveryje ir paleidžia programą.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5662,7 +5662,7 @@
               "title": "Perjungimas",
               "description": "Veikiančiame įrenginyje kitoje vietoje atkurkite saugyklą iš ten laikomų atsarginių kopijų. To, kas įrašyta po paskutinės momentinės kopijos, joje nėra.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5714,7 +5714,7 @@
           "title": "Nestatykite viso verslo ant vieno debesies",
           "description": "Atkurkite kitoje vietoje. Susikurkite nemokamą paskyrą.",
           "primaryCta": "Sukurti nemokamą paskyrą",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5820,19 +5820,19 @@
               "title": "Imitavimas",
               "description": "Bandomoji sistemos kopija atkuriama atsarginiame įrenginyje. Veikiančios sistemos neliečiamos.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Stebėjimas",
               "description": "Kopija paleidžiama atsarginiame įrenginyje, ir kiekviena paslauga turi praeiti būklės patikrą. Viena komanda bet kada vėl parodo jos būklę.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Taisymas ir išvalymas",
               "description": "Peržiūrėkite kiekvienos paslaugos rezultatą (pavyko ar ne) ir ištaisykite spragas, kol jų neatskleidė tikras sutrikimas. Tada ištrinkite bandomąją kopiją, kad atsarginis įrenginys atgautų vietą diske.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5893,7 +5893,7 @@
           "title": "Perjungimo planą išbandykite šiandien",
           "description": "Atlikite pirmąjį DR testą. Susikurkite nemokamą paskyrą.",
           "primaryCta": "Sukurti nemokamą paskyrą",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6354,7 +6354,7 @@
               "title": "Kopija",
               "description": "Padarykite gamybinės aplinkos kopiją. Ji paleidžiama be saugykloje laikomų paslapčių, o jos išeinantis srautas apribotas konteinerių registrais. Į atvaizdą ar tomą įrašyti prisijungimo duomenys perkeliami kartu, todėl su kopija elkitės atsargiai.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Ataka",
@@ -6365,7 +6365,7 @@
               "title": "Taisymas",
               "description": "Ištaisykite tai, ką rado testas, ir ištrinkite kopiją. Ataka vyko kopijoje, o ne gamybinėje aplinkoje.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6401,7 +6401,7 @@
           "title": "Silpnas vietas pirma raskite kopijoje",
           "description": "Sukurkite gamybinės aplinkos atšaką pirmajam atakos testui. Susikurkite nemokamą paskyrą.",
           "primaryCta": "Sukurti nemokamą paskyrą",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7173,20 +7173,20 @@
             {
               "title": "Raskite švarų tašką",
               "icon": "eye",
-              "description": "Peržiūrėkite visas shop momentines kopijas su jų laiku ir raskite paskutinę, padarytą prieš ataką.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Peržiūrėkite visas užsakymų sistemos momentines kopijas su jų laiku ir raskite paskutinę, padarytą prieš ataką.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Atkurkite",
               "icon": "refresh",
               "description": "Atkurkite tą momentinę kopiją kaip naują kopiją: visus konteinerius, visus duomenis, visus nustatymus. Atkūrimas palaukia paslaugų būklės patikrų.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Išsaugokite įrodymus",
               "icon": "arrow-right-circle",
-              "description": "Užpulta shop lieka tokia, kokia buvo. Mokamuose planuose paskelbus incidentą tyrimui paliekama jos momentinė kopija.",
-              "command": "rdc incident declare shop"
+              "description": "Užpulta sistema lieka tokia, kokia buvo. Mokamuose planuose paskelbus incidentą tyrimui paliekama jos momentinė kopija.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7236,7 +7236,7 @@
           "title": "Tegul atkūrimas būna greitesnis už atstatymą",
           "description": "Atkurkite pirmą programą iš švaraus taško. Susikurkite nemokamą paskyrą.",
           "primaryCta": "Sukurti nemokamą paskyrą",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7888,7 +7888,7 @@
           "description": "Atkurkite atsarginę kopiją atsarginiame įrenginyje ir patikrinkite, ar ji tinkamai pasileidžia. Susikurkite nemokamą paskyrą, pardavėjų skambučio nereikia.",
           "primaryCta": "Sukurti nemokamą paskyrą",
           "secondary": "Suplanuoti architektūros peržiūrą",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Apsaugokite, repetuokite ir palikite kelią išeiti",
@@ -7897,19 +7897,19 @@
               "title": "Apsaugokite",
               "description": "Įkeliamos tik pakeistos dalys, o atsarginių kopijų duomenų saugykla mato tik užšifruotus duomenis.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Repetuokite",
               "description": "Atkurkite atsarginiame įrenginyje kaip pratybų kopiją. Kopija turi praeiti būklės patikrą, kol tikroji programa veikia toliau, tada ją ištrinate.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Palikite išėjimą atvirą",
               "description": "Duomenys laikomi jums priklausančioje failų sistemoje, standartinėje Linux duomenų saugykloje, todėl saugyklos perkėlimas pas kitą tiekėją yra viena komanda, o ne migracijos projektas.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8029,19 +8029,19 @@
               "title": "Apsaugokite",
               "description": "Atsarginės kopijos daromos jūsų įrenginiuose ir įkeliami tik užšifruoti pakeitimai. Duomenų saugykloje laikomas šifruotas tekstas, o raktai lieka jūsų konfigūracijoje.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Atkurkite",
               "description": "Po atakos ar nevykusio diegimo atkurkite paskutinę švarią momentinę kopiją kaip naują kopiją ir prieš paleisdami į darbą patikrinkite jos būklę. Pačios Rediacc užfiksuotuose bandymuose (2026 m. spalį) 4 GB saugyklos atkūrimas iš atsarginių kopijų duomenų saugyklos truko maždaug 2–3 minutes, dar prieš paleidžiant jos programas.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Išsaugokite laisvę išeiti",
               "description": "Duomenys laikomi jūsų failų sistemoje, standartinėje Linux duomenų saugykloje, todėl perėjimas pas kitą tiekėją prasideda nuo jūsų pačių padarytos kopijos.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8153,7 +8153,7 @@
               "title": "Valdykite",
               "description": "Tikrinkite, kurkite atšakas ir atkurkite komandomis, kurios atsako JSON formatu. Gamybinės aplinkos pakeitimas laukia jūsų patvirtinimo.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12497,22 +12497,22 @@
         "cve": "Žinomi išnaudojami pažeidžiamumai Frankfurt",
         "backupNow": "Dabar padaryti užsakymų sistemos kopiją",
         "debugCopy": "Derinti klaidą app kopijoje",
-        "deleteLoadtest": "Ištrinti shop apkrovos bandymo kopiją",
-        "attackCopy": "shop kopija atakos bandymui",
+        "deleteLoadtest": "Ištrinti užsakymų sistemos apkrovos bandymo kopiją",
+        "attackCopy": "Užsakymų sistemos kopija atakos bandymui",
         "advisoryAll": "Patikrinti visas programas dėl naujo pranešimo",
         "immutableBackups": "Patikrinti, kaip apsaugotos kopijos",
-        "rapidRecovery": "Atkurti shop, kokia buvo iki atakos",
+        "rapidRecovery": "Atkurti užsakymų sistemą, kokia buvo iki atakos",
         "safeUpdate": "Išbandyti atnaujinimą website kopijoje",
         "restoreApp": "Atkurti accounting iš kopijos",
         "retentionPreview": "Peržiūrėti kitą kopijų valymą",
         "verifyBackup": "Įrodyti, kad nakties kopija atkuriama",
-        "restoreElsewhere": "Paleisti shop Paryžiuje",
+        "restoreElsewhere": "Paleisti užsakymų sistemą Paryžiuje",
         "failoverDrill": "Atkūrimo pratybos atsarginiame įrenginyje",
         "moveCluster": "Perkelti prod klasterį į server-2",
         "migrateEncrypted": "Perkelti accounting į Helsinkį",
         "auditVerify": "Patikrinti, ar audito žurnale nėra pakeistų eilučių",
         "configWhere": "Kur laikoma mūsų konfigūracija?",
-        "restoreShop": "Atkurti shop, kokia buvo iki atakos",
+        "restoreShop": "Atkurti užsakymų sistemą, kokia buvo iki atakos",
         "pipelineCopy": "Kiekvienai pull request atskira app kopija",
         "keyHolders": "Kas gali atverti failus?",
         "agentFix": "Leisti agentui taisyti neperžengiant ribų",

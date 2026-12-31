@@ -958,8 +958,8 @@
           },
           {
             "id": "shop",
-            "question": "Saya menjalankan satu toko di satu server. Berapa yang saya bayar?",
-            "answer": "Tidak ada biaya untuk memulai: akun Free seharga {{zero}}, tidak memerlukan data pembayaran, dan mencakup {{freeAccount}} mesin serta satu pengguna. Jika toko Anda adalah bisnis dengan kurang dari 50 staf serta pendapatan ditambah pendanaan di bawah USD 500.000 dalam 12 bulan terakhir, Professional juga gratis, satu per perusahaan. Di luar itu, Professional seharga {{proMonthly}} per lisensi per bulan atau {{proAnnual}} per lisensi per tahun, ditambah PPN jika berlaku, dan satu lisensi mencakup hingga {{perLicense}} mesin."
+            "question": "Saya menjalankan satu aplikasi di satu server. Berapa yang saya bayar?",
+            "answer": "Tidak ada biaya untuk memulai: akun Free seharga {{zero}}, tidak memerlukan data pembayaran, dan mencakup {{freeAccount}} mesin serta satu pengguna. Jika perusahaan Anda memiliki kurang dari 50 staf serta pendapatan ditambah pendanaan di bawah USD 500.000 dalam 12 bulan terakhir, Professional juga gratis, satu per perusahaan. Di luar itu, Professional seharga {{proMonthly}} per lisensi per bulan atau {{proAnnual}} per lisensi per tahun, ditambah PPN jika berlaku, dan satu lisensi mencakup hingga {{perLicense}} mesin."
           },
           {
             "id": "start",
@@ -1475,14 +1475,14 @@
           },
           "repositories": {
             "label": "Aplikasi (repositori)",
-            "tip": "Satu aplikasi beserta data dan pengaturannya, disimpan dalam satu image disk terenkripsi yang disebut repositori. Toko web dengan database dan file unggahannya adalah satu aplikasi. Salinan tidak dihitung. Bukan repositori git.",
-            "example": "mis. toko web beserta databasenya = 1 aplikasi",
+            "tip": "Satu aplikasi beserta data dan pengaturannya, disimpan dalam satu image disk terenkripsi yang disebut repositori. Sistem pesanan dengan database dan file unggahannya adalah satu aplikasi. Salinan tidak dihitung. Bukan repositori git.",
+            "example": "mis. sistem pesanan beserta databasenya = 1 aplikasi",
             "caption": "Disalin, dicadangkan, dan dipindahkan sebagai satu kesatuan"
           },
           "repoSize": {
             "label": "Aplikasi (repositori) terbesar",
             "tip": "Satu aplikasi terbesar yang ditampung paket, beserta datanya. Data yang lebih besar memerlukan paket lebih tinggi.",
-            "example": "mis. aplikasi, database, dan file toko web sekaligus"
+            "example": "mis. sistem pesanan, database, dan filenya sekaligus"
           },
           "setups": {
             "label": "Aplikasi baru dan salinan per bulan",
@@ -1818,7 +1818,7 @@
           "valueOne": "1 aplikasi",
           "valueMany": "{{n}} aplikasi",
           "valueMore": "lebih dari {{n}} aplikasi",
-          "tip": "Satu aplikasi beserta database, file, dan pengaturannya. Toko web dengan database dan file unggahannya adalah satu aplikasi. Salinan tidak dihitung. Rediacc menyebut aplikasi beserta datanya sebagai repositori."
+          "tip": "Satu aplikasi beserta database, file, dan pengaturannya. Sistem pesanan dengan database dan file unggahannya adalah satu aplikasi. Salinan tidak dihitung. Rediacc menyebut aplikasi beserta datanya sebagai repositori."
         },
         "over": "lebih dari {{n}}",
         "included": {
@@ -4346,7 +4346,7 @@
               "title": "Siapkan",
               "description": "Buat salinan produksi saat sebuah pengujian memerlukannya. Salinan berbagi ruang disk dengan aslinya, sehingga hanya perubahannya yang memakan ruang baru.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Pakai",
@@ -4357,7 +4357,7 @@
               "title": "Hapus",
               "description": "Hapus salinan saat pekerjaan selesai, dan ruang disknya kembali. Salinan yang hanya dihentikan tetap menyimpan disknya sampai dihapus.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4408,7 +4408,7 @@
           "title": "Bayar salinan hanya selama Anda memakainya",
           "description": "Salinan sesuai permintaan sudah menjadi fitur bawaan. Buat akun gratis.",
           "primaryCta": "Buat akun gratis",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "Salinan berbagi blok milik aslinya dan hanya memakai disk baru untuk yang diubahnya. Menghapus salinan mengembalikan persis ruang itu. Salinan yang dihentikan tetap menyimpan disknya sampai dihapus."
@@ -4811,7 +4811,7 @@
               "title": "Cadangkan",
               "description": "Setiap pencadangan hanya mengunggah potongan disk berukuran 4 MiB yang berubah, dienkripsi sebelum dikirim. Mesin dapat menambahkan cadangan tetapi tidak dapat menghapus atau menimpanya.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Tunggu",
@@ -4823,7 +4823,7 @@
               "title": "Pulihkan",
               "description": "Titik cadangan masih ada. Cadangan disimpan di luar mesin, sehingga mesin yang rusak tidak membuatnya ikut hilang, dan pemulihan mengembalikan seluruh aplikasi beserta datanya sebagai salinan baru di server yang didukung mana pun lalu menjalankan aplikasinya.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5662,7 +5662,7 @@
               "title": "Failover",
               "description": "Di mesin yang sehat di lokasi lain, pulihkan repositori dari cadangan yang tersimpan di sana. Apa pun yang ditulis setelah snapshot terakhir tidak ada di dalamnya.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5714,7 +5714,7 @@
           "title": "Jangan pertaruhkan bisnis pada satu cloud",
           "description": "Pulihkan di lokasi lain. Buat akun gratis.",
           "primaryCta": "Buat akun gratis",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5820,19 +5820,19 @@
               "title": "Simulasikan",
               "description": "Salinan latihan dari sistem dipulihkan di mesin siaga. Sistem aktif tidak disentuh.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Amati",
               "description": "Salinan mulai berjalan di mesin siaga, dan setiap layanan harus lulus pemeriksaan kesehatan. Satu perintah menampilkan lagi kondisi kesehatannya kapan saja.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Perbaiki dan bersihkan",
               "description": "Baca hasil lulus atau gagal tiap layanan dan tutup celahnya sebelum gangguan nyata menemukannya. Lalu hapus salinan latihan untuk mengembalikan ruang disk mesin siaga.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5893,7 +5893,7 @@
           "title": "Uji rencana failover hari ini",
           "description": "Jalankan uji DR pertama. Buat akun gratis.",
           "primaryCta": "Buat akun gratis",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6346,7 +6346,7 @@
               "title": "Salin",
               "description": "Buat salinan produksi. Salinan dimulai tanpa rahasia yang tersimpan di repositori, dan lalu lintas keluarnya dibatasi ke registry kontainer. Kredensial yang tertanam dalam image atau volume ikut terbawa, jadi tangani salinan dengan hati-hati.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Serang",
@@ -6357,7 +6357,7 @@
               "title": "Perbaiki",
               "description": "Perbaiki yang ditemukan pengujian, lalu hapus salinannya. Serangan berjalan pada salinan, bukan pada produksi.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6393,7 +6393,7 @@
           "title": "Temukan titik lemah pada salinan lebih dulu",
           "description": "Fork produksi untuk uji serangan pertama. Buat akun gratis.",
           "primaryCta": "Buat akun gratis",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7161,20 +7161,20 @@
             {
               "title": "Temukan titik yang bersih",
               "icon": "eye",
-              "description": "Tampilkan semua snapshot shop beserta waktunya, lalu temukan yang terakhir diambil sebelum serangan.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Tampilkan semua snapshot sistem pesanan beserta waktunya, lalu temukan yang terakhir diambil sebelum serangan.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Pulihkan",
               "icon": "refresh",
               "description": "Pulihkan snapshot itu sebagai salinan baru: semua kontainer, semua data, semua pengaturan. Pemulihan menunggu pemeriksaan kesehatan layanan.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Simpan buktinya",
               "icon": "arrow-right-circle",
-              "description": "Aplikasi shop yang diserang tetap seperti semula. Pada paket berbayar, menyatakan insiden akan menyimpan snapshot-nya untuk penyelidikan.",
-              "command": "rdc incident declare shop"
+              "description": "Sistem yang diserang tetap seperti semula. Pada paket berbayar, menyatakan insiden akan menyimpan snapshot-nya untuk penyelidikan.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7224,7 +7224,7 @@
           "title": "Jadikan pemulihan lebih cepat daripada bangun ulang",
           "description": "Pulihkan aplikasi pertama dari titik yang bersih. Buat akun gratis.",
           "primaryCta": "Buat akun gratis",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7876,7 +7876,7 @@
           "description": "Pulihkan cadangan ke mesin terpisah dan pastikan ia menyala dengan sehat. Buat akun gratis, tanpa panggilan penjualan.",
           "primaryCta": "Buat akun gratis",
           "secondary": "Jadwalkan tinjauan arsitektur",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Lindungi, latih, dan jaga jalan keluar tetap terbuka",
@@ -7885,19 +7885,19 @@
               "title": "Lindungi",
               "description": "Hanya bagian yang berubah yang diunggah, dan penyimpanan cadangan hanya melihat data terenkripsi.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Latih",
               "description": "Pulihkan ke mesin siaga sebagai salinan latihan. Salinan harus lulus pemeriksaan kesehatan sementara aplikasi aktif tetap melayani, lalu Anda menghapusnya.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Jaga jalan keluar",
               "description": "Data berada di sistem file milik Anda, di penyimpanan Linux standar, sehingga memindahkan repositori ke penyedia lain cukup satu perintah, bukan proyek migrasi.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8017,19 +8017,19 @@
               "title": "Lindungi",
               "description": "Cadangan berjalan di mesin milik Anda dan hanya mengunggah perubahan terenkripsi. Penyimpanan hanya berisi ciphertext, dan kunci tetap di konfigurasi Anda.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Pulihkan",
               "description": "Setelah serangan atau deploy yang buruk, pulihkan snapshot bersih terakhir sebagai salinan baru dan pastikan sehat sebelum diaktifkan. Dalam pengujian Rediacc sendiri yang terekam (Oktober 2026), memulihkan repositori 4 GB dari penyimpanan cadangan memerlukan sekitar 2 hingga 3 menit, sebelum aplikasinya dijalankan.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Tetap bebas pergi",
               "description": "Data berada di sistem file Anda sendiri di penyimpanan Linux standar, sehingga pindah ke penyedia lain dimulai dengan salinan yang Anda buat sendiri.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8141,7 +8141,7 @@
               "title": "Operasikan",
               "description": "Cek, fork, dan pulihkan lewat perintah yang menjawab dalam JSON. Perubahan ke produksi menunggu persetujuan Anda.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12485,22 +12485,22 @@
         "cve": "Kerentanan yang diketahui dieksploitasi di Frankfurt",
         "backupNow": "Cadangkan sistem pesanan sekarang",
         "debugCopy": "Debug bug pada salinan app",
-        "deleteLoadtest": "Hapus salinan uji beban shop",
-        "attackCopy": "Salinan shop untuk diserang",
+        "deleteLoadtest": "Hapus salinan uji beban sistem pesanan",
+        "attackCopy": "Salinan sistem pesanan untuk diserang",
         "advisoryAll": "Periksa semua aplikasi terhadap advisory baru",
         "immutableBackups": "Periksa cara cadangan dilindungi",
-        "rapidRecovery": "Pulihkan shop dari sebelum serangan",
+        "rapidRecovery": "Pulihkan sistem pesanan dari sebelum serangan",
         "safeUpdate": "Uji pembaruan pada salinan website",
         "restoreApp": "Pulihkan accounting dari cadangan",
         "retentionPreview": "Pratinjau pembersihan cadangan berikutnya",
         "verifyBackup": "Buktikan cadangan semalam bisa dipulihkan",
-        "restoreElsewhere": "Jalankan shop di Paris",
+        "restoreElsewhere": "Jalankan sistem pesanan di Paris",
         "failoverDrill": "Latihan pemulihan di server siaga",
         "moveCluster": "Pindahkan klaster prod ke server-2",
         "migrateEncrypted": "Pindahkan accounting ke Helsinki",
         "auditVerify": "Periksa apakah ada baris log audit yang diubah",
         "configWhere": "Di mana konfigurasi kami disimpan?",
-        "restoreShop": "Pulihkan shop dari sebelum serangan",
+        "restoreShop": "Pulihkan sistem pesanan dari sebelum serangan",
         "pipelineCopy": "Beri tiap pull request salinan app sendiri",
         "keyHolders": "Siapa yang bisa membuka files?",
         "agentFix": "Biarkan agen memperbaikinya, dengan batasan",

@@ -955,8 +955,8 @@
           },
           {
             "id": "shop",
-            "question": "Mám jeden obchod na jednom serveru. Kolik zaplatím?",
-            "answer": "Na začátek nic: účet Free stojí {{zero}}, nevyžaduje platební údaje a pokrývá {{freeAccount}} stroje a jednoho uživatele. Pokud obchod provozuje firma s méně než 50 zaměstnanci a s tržbami a získaným financováním dohromady pod 500 000 USD za posledních 12 měsíců, je zdarma i Professional, jeden na firmu. Jinak Professional stojí {{proMonthly}} za licenci měsíčně nebo {{proAnnual}} za licenci ročně, případně plus DPH, a jedna licence pokrývá až {{perLicense}} strojů."
+            "question": "Mám jednu aplikaci na jednom serveru. Kolik zaplatím?",
+            "answer": "Na začátek nic: účet Free stojí {{zero}}, nevyžaduje platební údaje a pokrývá {{freeAccount}} stroje a jednoho uživatele. Pokud má vaše firma méně než 50 zaměstnanců a tržby a získané financování dohromady pod 500 000 USD za posledních 12 měsíců, je zdarma i Professional, jeden na firmu. Jinak Professional stojí {{proMonthly}} za licenci měsíčně nebo {{proAnnual}} za licenci ročně, případně plus DPH, a jedna licence pokrývá až {{perLicense}} strojů."
           },
           {
             "id": "start",
@@ -1472,14 +1472,14 @@
           },
           "repositories": {
             "label": "Aplikace (repozitáře)",
-            "tip": "Jedna aplikace s daty a nastavením v jednom šifrovaném obrazu disku, kterému se říká repozitář. E-shop s databází a nahranými soubory je jedna aplikace. Kopie se nepočítají. Nejde o repozitář Git.",
-            "example": "např. e-shop s databází = 1 aplikace",
+            "tip": "Jedna aplikace s daty a nastavením v jednom šifrovaném obrazu disku, kterému se říká repozitář. Objednávkový systém s databází a nahranými soubory je jedna aplikace. Kopie se nepočítají. Nejde o repozitář Git.",
+            "example": "např. objednávkový systém s databází = 1 aplikace",
             "caption": "Kopírují, zálohují a přesouvají se jako celek"
           },
           "repoSize": {
             "label": "Největší aplikace (repozitář)",
             "tip": "Největší jednotlivá aplikace včetně dat, kterou tarif pojme. Větší data vyžadují vyšší tarif.",
-            "example": "např. aplikace, databáze a soubory e-shopu dohromady"
+            "example": "např. objednávkový systém, jeho databáze a soubory dohromady"
           },
           "setups": {
             "label": "Nové aplikace a kopie za měsíc",
@@ -1815,7 +1815,7 @@
           "valueOne": "1 aplikace",
           "valueMany": "aplikace: {{n}}",
           "valueMore": "více než {{n}} aplikací",
-          "tip": "Jedna aplikace s databází, soubory a nastavením. E-shop s databází a nahranými soubory je jedna aplikace. Kopie se nepočítají. Aplikaci s jejími daty říká Rediacc repozitář."
+          "tip": "Jedna aplikace s databází, soubory a nastavením. Objednávkový systém s databází a nahranými soubory je jedna aplikace. Kopie se nepočítají. Aplikaci s jejími daty říká Rediacc repozitář."
         },
         "over": "více než {{n}}",
         "included": {
@@ -4333,7 +4333,7 @@
               "title": "Vytvoření",
               "description": "Když test potřebuje kopii produkce, vytvořte ji. Kopie sdílí místo na disku s originálem, takže nové místo zaberou jen její změny.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Použití",
@@ -4344,7 +4344,7 @@
               "title": "Zrušení",
               "description": "Po dokončení práce kopii odstraňte a místo na disku se uvolní. Kopie, která je jen zastavená, si disk drží, dokud ji neodstraníte.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4395,7 +4395,7 @@
           "title": "Plaťte za kopie, jen dokud je používáte",
           "description": "Kopie na vyžádání jsou přímo v produktu. Vytvořte si bezplatný účet.",
           "primaryCta": "Vytvořit bezplatný účet",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "Kopie sdílí bloky originálu a nové místo na disku zabere jen pro to, co změní. Odstraněním kopie se uvolní právě toto místo. Zastavená kopie si disk drží, dokud ji neodstraníte."
@@ -4794,7 +4794,7 @@
               "title": "Zálohování",
               "description": "Každá záloha nahraje jen ty 4MiB části disku, které se změnily, zašifrované ještě před odesláním. Stroj může zálohy přidávat, ale nemůže je odstraňovat ani přepisovat.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Čekání",
@@ -4806,7 +4806,7 @@
               "title": "Obnovení",
               "description": "Zálohovací body tam stále jsou. Ukládají se mimo stroj, takže porucha stroje je s sebou nevezme, a obnovení vrátí celou aplikaci i s daty jako novou kopii na libovolný podporovaný server a aplikaci spustí.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5649,7 +5649,7 @@
               "title": "Převzetí provozu",
               "description": "Na funkčním stroji v jiné lokalitě obnovte repozitář ze záloh uložených tam. Co bylo zapsáno po posledním snímku, v něm není.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5701,7 +5701,7 @@
           "title": "Nesázejte firmu na jediný cloud",
           "description": "Obnovte v jiné lokalitě. Vytvořte si bezplatný účet.",
           "primaryCta": "Vytvořit bezplatný účet",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5807,19 +5807,19 @@
               "title": "Simulace",
               "description": "Cvičná kopie prostředí se obnoví na záložním stroji. Ostré systémy zůstanou beze změny.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Sledování",
               "description": "Kopie naběhne na záložním stroji a každá služba musí projít kontrolou stavu. Její stav kdykoli znovu ukáže jeden příkaz.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Oprava a úklid",
               "description": "U každé služby si přečtěte, zda prošla, a opravte mezery dřív, než je najde skutečný výpadek. Pak cvičnou kopii odstraňte, aby záložní stroj dostal zpět místo na disku.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5880,7 +5880,7 @@
           "title": "Otestujte plán převzetí provozu ještě dnes",
           "description": "Spusťte první DR test. Vytvořte si bezplatný účet.",
           "primaryCta": "Vytvořit bezplatný účet",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6333,7 +6333,7 @@
               "title": "Kopie",
               "description": "Vytvořte kopii produkce. Startuje bez uložených tajných údajů repozitáře a její odchozí provoz je omezený na registry kontejnerů. Přihlašovací údaje zabudované v obrazu nebo ve svazku se přenesou s ní, proto s kopií zacházejte opatrně.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Útok",
@@ -6344,7 +6344,7 @@
               "title": "Oprava",
               "description": "Opravte, co test našel, a kopii odstraňte. Útok běžel na kopii, ne v produkci.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6380,7 +6380,7 @@
           "title": "Najděte slabá místa nejdřív na kopii",
           "description": "Vytvořte fork produkce pro první zkušební útok. Vytvořte si bezplatný účet.",
           "primaryCta": "Vytvořit bezplatný účet",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7144,20 +7144,20 @@
             {
               "title": "Najděte čistý bod",
               "icon": "eye",
-              "description": "Vypište všechny snímky repozitáře shop i s jejich časem a najděte poslední pořízený před útokem.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Vypište všechny snímky objednávkového systému i s jejich časem a najděte poslední pořízený před útokem.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Obnovení",
               "icon": "refresh",
               "description": "Obnovte tento snímek jako novou kopii: všechny kontejnery, všechna data, všechna nastavení. Obnovení čeká na kontroly stavu služeb.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Uchování důkazů",
               "icon": "arrow-right-circle",
-              "description": "Napadený repozitář shop zůstane tak, jak byl. V placených tarifech vyhlášení incidentu uchová jeho snímek pro vyšetřování.",
-              "command": "rdc incident declare shop"
+              "description": "Napadený systém zůstane tak, jak byl. V placených tarifech vyhlášení incidentu uchová jeho snímek pro vyšetřování.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7207,7 +7207,7 @@
           "title": "Ať je obnovení rychlejší než obnova od základů",
           "description": "Obnovte první aplikaci z čistého bodu. Vytvořte si bezplatný účet.",
           "primaryCta": "Vytvořit bezplatný účet",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7859,7 +7859,7 @@
           "description": "Obnovte zálohu na náhradní stroj a zkontrolujte, že naběhne v pořádku. Vytvořte si bezplatný účet, bez obchodního hovoru.",
           "primaryCta": "Vytvořit bezplatný účet",
           "secondary": "Domluvit posouzení architektury",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Chraňte, zkoušejte a nechte si otevřenou cestu ven",
@@ -7868,19 +7868,19 @@
               "title": "Ochrana",
               "description": "Nahrávají se jen změněné části a úložiště záloh vidí jen šifrovaná data.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Zkouška",
               "description": "Obnovte ji na záložní stroj jako cvičnou kopii. Kopie musí projít kontrolou stavu, zatímco ostrá aplikace dál běží, a pak ji odstraníte.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Otevřená cesta ven",
               "description": "Data leží na vašem souborovém systému ve standardním linuxovém úložišti, takže přesun repozitáře k jinému poskytovateli je jeden příkaz, ne migrační projekt.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8000,19 +8000,19 @@
               "title": "Ochrana",
               "description": "Zálohy běží na vašich strojích a nahrávají jen šifrované změny. Úložiště drží šifrovaná data a klíče zůstávají ve vaší konfiguraci.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Obnova",
               "description": "Po útoku nebo chybném nasazení obnovte poslední čistý snímek jako novou kopii a před ostrým provozem zkontrolujte, že je v pořádku. Ve vlastních zaznamenaných testech Rediacc (říjen 2026) trvalo obnovení 4GB repozitáře z úložiště záloh asi 2 až 3 minuty, než se spustily jeho aplikace.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Svoboda odejít",
               "description": "Data leží na vašem souborovém systému ve standardním linuxovém úložišti, takže přechod k jinému poskytovateli začíná kopií, kterou si uděláte sami.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8124,7 +8124,7 @@
               "title": "Provoz",
               "description": "Kontrola, fork a obnova pomocí příkazů, které odpovídají v JSON. Změna v produkci čeká na vaše schválení.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12468,22 +12468,22 @@
         "cve": "Známé zneužívané zranitelnosti na stroji Frankfurt",
         "backupNow": "Zálohovat objednávkový systém hned",
         "debugCopy": "Ladit chybu na kopii app",
-        "deleteLoadtest": "Odstranit kopii shop pro zátěžový test",
-        "attackCopy": "Kopie shop k napadení",
+        "deleteLoadtest": "Odstranit kopii objednávkového systému pro zátěžový test",
+        "attackCopy": "Kopie objednávkového systému k napadení",
         "advisoryAll": "Prověřit všechny aplikace podle upozornění",
         "immutableBackups": "Zkontrolovat ochranu záloh",
-        "rapidRecovery": "Obnovit shop ze stavu před útokem",
+        "rapidRecovery": "Obnovit objednávkový systém ze stavu před útokem",
         "safeUpdate": "Otestovat aktualizaci na kopii website",
         "restoreApp": "Obnovit accounting ze zálohy",
         "retentionPreview": "Náhled dalšího úklidu záloh",
         "verifyBackup": "Dokázat, že noční záloha jde obnovit",
-        "restoreElsewhere": "Spustit shop v Paříži",
+        "restoreElsewhere": "Spustit objednávkový systém v Paříži",
         "failoverDrill": "Cvičná obnova na záložním stroji",
         "moveCluster": "Přesunout cluster prod na server-2",
         "migrateEncrypted": "Přesunout accounting do Helsinek",
         "auditVerify": "Zkontrolovat, zda v auditním logu nejsou upravené řádky",
         "configWhere": "Kde je uložena naše konfigurace?",
-        "restoreShop": "Obnovit shop ze stavu před útokem",
+        "restoreShop": "Obnovit objednávkový systém ze stavu před útokem",
         "pipelineCopy": "Vlastní kopie app pro každý pull request",
         "keyHolders": "Kdo může otevřít files?",
         "agentFix": "Nechat opravu na agentovi, s limity",

@@ -1,23 +1,23 @@
 {
   "id": "cloud-outage-protection",
-  "title": "Bring shop up in Paris",
+  "title": "Bring orders up in Paris",
   "family": "backup-vault",
   "fixture": "backup-restore",
   "source": "backup restore with an explicit snapshot id: contract.json backup restore; a snapshot id skips the probe of the down source machine (packages/cli/src/commands/backup-restore-chunk.ts:188-244); id shape backup-restore-chunk.ts:37. Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6). Cards fix (2026-12-14): rdc machine health par-1 reads first and runs on its own (a read, autonomy.ts severity none).",
   "intent": {
-    "worry": "Our cloud region is down and shop must run somewhere",
-    "result": "shop restored on another machine from a named snapshot.",
+    "worry": "Our cloud is down and the orders system must run somewhere",
+    "result": "The orders system restored on another machine from a named snapshot.",
     "alternates": ["Our only server burned down", "The provider locked our account"],
     "alsoWhen": "A datacenter loses power for a day"
   },
   "messages": [
     {
       "role": "user",
-      "text": "fra-1 is down with its whole cloud region. Bring shop up on par-1 so customers can order"
+      "text": "fra-1 is down with its whole cloud region. Bring orders up on par-1 so customers can order"
     },
     {
       "role": "assistant",
-      "text": "par-1 is healthy and can take shop. Restoring shop there from the 02:00 snapshot needs your passkey.",
+      "text": "par-1 is healthy and has room. Restoring orders there from the 02:00 snapshot needs your passkey.",
       "runs": [
         {
           "toolCallId": "r1",
@@ -25,7 +25,7 @@
           "pathKey": "machine health",
           "commandLine": "rdc machine health par-1",
           "ok": true,
-          "summary": "par-1  healthy, room for shop"
+          "summary": "par-1  healthy, room for orders"
         }
       ],
       "steps": [
@@ -40,20 +40,20 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cloud-outage-protection-r1",
-              "output": "par-1  healthy, room for shop"
+              "output": "par-1  healthy, room for orders"
             }
           ]
         },
         {
-          "textChars": 100,
+          "textChars": 97,
           "calls": [
             {
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "shop@fra-1",
+                "ref": "orders@fra-1",
                 "machine": "par-1",
-                "as": "shop",
+                "as": "orders",
                 "at": "20261212T020000Z-3f9a1c0d7e2b4a65",
                 "up": true
               },
@@ -68,29 +68,29 @@
           "pathKey": "backup restore",
           "params": {
             "machine": "par-1",
-            "as": "shop",
+            "as": "orders",
             "at": "20261212T020000Z-3f9a1c0d7e2b4a65",
             "up": true
           },
           "positionals": {
-            "ref": "shop@fra-1"
+            "ref": "orders@fra-1"
           },
-          "commandLine": "rdc backup restore shop@fra-1 -m par-1 --as shop --at 20261212T020000Z-3f9a1c0d7e2b4a65 --up",
-          "label": "Restore shop on par-1"
+          "commandLine": "rdc backup restore orders@fra-1 -m par-1 --as orders --at 20261212T020000Z-3f9a1c0d7e2b4a65 --up",
+          "label": "Restore orders on par-1"
         }
       ]
     },
     {
       "role": "assistant",
-      "text": "shop is running on par-1, restored from the backup store at the 02:00 snapshot. The restore did not need fra-1 to answer.",
+      "text": "The orders system is running on par-1, restored from the backup store at the 02:00 snapshot. The restore did not need fra-1 to answer.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-cloud-outage-protection-01",
           "pathKey": "backup restore",
-          "commandLine": "rdc backup restore shop@fra-1 -m par-1 --as shop --at 20261212T020000Z-3f9a1c0d7e2b4a65 --up",
+          "commandLine": "rdc backup restore orders@fra-1 -m par-1 --as orders --at 20261212T020000Z-3f9a1c0d7e2b4a65 --up",
           "ok": true,
-          "summary": "restored shop snapshot 20261212T020000Z-3f9a1c0d7e2b4a65 -> shop@par-1, started, healthy"
+          "summary": "restored orders snapshot 20261212T020000Z-3f9a1c0d7e2b4a65 -> orders@par-1, started, healthy"
         }
       ],
       "steps": [
@@ -100,21 +100,21 @@
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "shop@fra-1",
+                "ref": "orders@fra-1",
                 "machine": "par-1",
-                "as": "shop",
+                "as": "orders",
                 "at": "20261212T020000Z-3f9a1c0d7e2b4a65",
                 "up": true
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-cloud-outage-protection-01",
-              "output": "restored shop snapshot 20261212T020000Z-3f9a1c0d7e2b4a65 -> shop@par-1, started, healthy"
+              "output": "restored orders snapshot 20261212T020000Z-3f9a1c0d7e2b4a65 -> orders@par-1, started, healthy"
             }
           ]
         },
         {
-          "textChars": 121
+          "textChars": 134
         }
       ]
     }

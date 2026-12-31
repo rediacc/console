@@ -1936,7 +1936,7 @@
               "title": "التشغيل",
               "description": "افحص وفرّع واستعد عبر أوامر تجيب بصيغة JSON. وأي تغيير على الإنتاج ينتظر موافقتك.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ],
           "title": "كيف يتصل"
@@ -2117,19 +2117,19 @@
               "title": "الحماية",
               "description": "تعمل النسخ الاحتياطية على أجهزة تملكها ولا ترفع إلا التغييرات المشفرة. ويحتفظ المخزن بنص مشفر، وتبقى المفاتيح في إعداداتك.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "التعافي",
               "description": "بعد هجوم أو نشر فاشل، استعد آخر لقطة سليمة كنسخة جديدة وتحقق من سلامتها قبل أن تعمل. وفي اختبارات Rediacc المسجَّلة (أكتوبر 2026)، استغرقت استعادة مستودع بحجم 4 GB من مخزن النسخ الاحتياطية نحو دقيقتين إلى 3 دقائق، قبل أن تبدأ تطبيقاته.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "حرّية المغادرة وقتما تشاء",
               "description": "تقع البيانات على نظام ملفاتك الخاص ضمن تخزين Linux القياسي، فيبدأ الانتقال إلى مزوّد آخر بنسخة تصنعها بنفسك.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2268,7 +2268,7 @@
           "description": "استعد نسخة احتياطية على جهاز احتياطي وتحقق من أنها تعمل بسلامة. أنشئ حسابًا مجانيًا دون مكالمة مبيعات.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "secondary": "حدّد موعدًا لمراجعة المعمارية",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "title": "أجرِ أول تمرين استعادة"
         },
         "howItWorks": {
@@ -2278,19 +2278,19 @@
               "title": "الحماية",
               "description": "لا يُرفع إلا ما تغيّر، ولا يرى مخزن النسخ الاحتياطي إلا بيانات مشفرة.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "التدرب",
               "description": "استعدها على جهاز احتياطي كنسخة تمرين. يجب أن تجتاز النسخة فحص السلامة بينما يواصل التطبيق الحي خدمته، ثم تحذفها.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "أبقِ باب الخروج مفتوحًا",
               "description": "تقع البيانات على نظام ملفات تملكه، ضمن تخزين Linux القياسي، فنقل مستودع إلى مزوّد آخر أمر واحد لا مشروع ترحيل.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2912,14 +2912,14 @@
           },
           "repositories": {
             "label": "التطبيقات (المستودعات)",
-            "tip": "تطبيق واحد مع بياناته وإعداداته، محفوظ في صورة قرص مشفّرة واحدة تُسمى المستودع. المتجر الإلكتروني مع قاعدة بياناته وملفاته المرفوعة تطبيق واحد. النسخ لا تُحتسب. وهو ليس مستودع git.",
-            "example": "مثال: متجر إلكتروني مع قاعدة بياناته = 1 تطبيق",
+            "tip": "تطبيق واحد مع بياناته وإعداداته، محفوظ في صورة قرص مشفّرة واحدة تُسمى المستودع. نظام الطلبات مع قاعدة بياناته وملفاته المرفوعة تطبيق واحد. النسخ لا تُحتسب. وهو ليس مستودع git.",
+            "example": "مثال: نظام طلبات مع قاعدة بياناته = 1 تطبيق",
             "caption": "انسخه واحفظه احتياطيًا وانقله كوحدة واحدة"
           },
           "repoSize": {
             "label": "أكبر تطبيق (مستودع)",
             "tip": "أكبر تطبيق منفرد تستوعبه الخطة، مع بياناته. البيانات الأكبر تحتاج إلى خطة أعلى.",
-            "example": "مثال: تطبيق المتجر الإلكتروني وقاعدة بياناته وملفاته معًا"
+            "example": "مثال: نظام الطلبات وقاعدة بياناته وملفاته معًا"
           },
           "setups": {
             "label": "عمليات إنشاء التطبيقات ونسخها شهريًا",
@@ -3217,7 +3217,7 @@
           "valueOne": "1 تطبيق",
           "valueMany": "التطبيقات: {{n}}",
           "valueMore": "التطبيقات: أكثر من {{n}}",
-          "tip": "تطبيق واحد مع قاعدة بياناته وملفاته وإعداداته. المتجر الإلكتروني مع قاعدة بياناته وملفاته المرفوعة تطبيق واحد. ولا تُحتسب النسخ. ويسمّي Rediacc التطبيق مع بياناته مستودعًا."
+          "tip": "تطبيق واحد مع قاعدة بياناته وملفاته وإعداداته. نظام الطلبات مع قاعدة بياناته وملفاته المرفوعة تطبيق واحد. ولا تُحتسب النسخ. ويسمّي Rediacc التطبيق مع بياناته مستودعًا."
         },
         "over": "أكثر من {{n}}",
         "included": {
@@ -3263,8 +3263,8 @@
           },
           {
             "id": "shop",
-            "answer": "لا شيء للبدء: الحساب المجاني يكلّف {{zero}}، ولا يحتاج إلى بيانات دفع، ويغطي {{freeAccount}} من الأجهزة ومستخدمًا واحدًا. وإذا كان متجرك شركة يقل عدد موظفيها عن 50 وتقل إيراداتها مع تمويلها عن 500,000 دولار أمريكي (USD) خلال آخر 12 شهرًا، فخطة Professional مجانية أيضًا، بواقع واحدة لكل شركة. وإلا فسعر Professional هو {{proMonthly}} لكل ترخيص شهريًا أو {{proAnnual}} لكل ترخيص سنويًا، تُضاف إليه ضريبة القيمة المضافة حيثما تنطبق، ويغطي ترخيص واحد حتى {{perLicense}} من الأجهزة.",
-            "question": "أدير متجرًا واحدًا على خادم واحد. كم أدفع؟"
+            "answer": "لا شيء للبدء: الحساب المجاني يكلّف {{zero}}، ولا يحتاج إلى بيانات دفع، ويغطي {{freeAccount}} من الأجهزة ومستخدمًا واحدًا. وإذا كان عدد موظفي شركتك يقل عن 50 وتقل إيراداتها مع تمويلها عن 500,000 دولار أمريكي (USD) خلال آخر 12 شهرًا، فخطة Professional مجانية أيضًا، بواقع واحدة لكل شركة. وإلا فسعر Professional هو {{proMonthly}} لكل ترخيص شهريًا أو {{proAnnual}} لكل ترخيص سنويًا، تُضاف إليه ضريبة القيمة المضافة حيثما تنطبق، ويغطي ترخيص واحد حتى {{perLicense}} من الأجهزة.",
+            "question": "أدير تطبيقًا واحدًا على خادم واحد. كم أدفع؟"
           },
           {
             "id": "start",
@@ -5344,7 +5344,7 @@
       "aiPentesting": {
         "blurb": "استنسخ الإنتاج. هاجم النسخة.",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pentest --up",
+          "command": "rdc repo fork orders --tag pentest --up",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "description": "فرّع الإنتاج لأول اختبار هجوم. أنشئ حسابًا مجانيًا.",
           "title": "اكتشف نقاط الضعف على نسخة أولًا"
@@ -5378,7 +5378,7 @@
               "title": "انسخ",
               "description": "اصنع نسخة من الإنتاج. تبدأ دون الأسرار المخزّنة للمستودع، وتقتصر حركتها الصادرة على سجلات الحاويات. أما بيانات الاعتماد المضمّنة في صورة أو وحدة تخزين فتنتقل معها، فتعامل مع النسخة بحذر.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "الهجوم",
@@ -5389,7 +5389,7 @@
               "title": "إصلاح",
               "description": "أصلح ما وجده الاختبار، ثم احذف النسخة. جرى الهجوم على النسخة لا على الإنتاج.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ],
           "title": "هاجم نسخة، وأبقِ الإنتاج بعيدًا"
@@ -5837,7 +5837,7 @@
       "cloudOutageProtection": {
         "blurb": "عند تعطل سحابة، استعد على أخرى",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up",
           "description": "استعد على موقع آخر. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "لا تراهن بعملك على سحابة واحدة"
@@ -5884,7 +5884,7 @@
               "title": "التحويل",
               "description": "على جهاز سليم في موقع آخر، استعد المستودع من النسخ الاحتياطية المخزّنة هناك. وما كُتب بعد آخر لقطة لا يوجد فيها.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ],
           "title": "استعد على موقع آخر عند تعطل موقع"
@@ -6664,7 +6664,7 @@
       "failoverTesting": {
         "blurb": "اختبر التحويل قبل أن تحتاجه",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "description": "شغّل أول اختبار تعافٍ من الكوارث. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "اختبر خطة الانتقال اليوم"
@@ -6704,19 +6704,19 @@
               "title": "المحاكاة",
               "description": "تُستعاد نسخة تمرين من الإعداد على جهاز احتياطي. ولا تُمَس الأنظمة الحية.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "المراقبة",
               "description": "تعمل النسخة على الجهاز الاحتياطي، ويجب أن تجتاز كل خدمة فحصها الصحي. ويعرض أمر واحد صحتها مجددًا في أي وقت.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "أصلح ونظّف",
               "description": "اقرأ النجاح أو الفشل لكل خدمة وأصلح الثغرات قبل أن يكشفها انقطاع حقيقي. ثم احذف نسخة التمرين لتعيد إلى الجهاز الاحتياطي قرصه.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ],
           "title": "تمرّن على التحويل عند الفشل على جهاز احتياطي"
@@ -6871,7 +6871,7 @@
               "title": "النسخ الاحتياطي",
               "description": "كل نسخة احتياطية ترفع فقط قطع القرص ذات 4 MiB التي تغيّرت، مشفّرة قبل مغادرتها. ويستطيع الجهاز إضافة نسخ احتياطية لكنه لا يستطيع حذفها أو الكتابة فوقها.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "انتظر",
@@ -6883,7 +6883,7 @@
               "title": "الاستعادة",
               "description": "نقاط النسخ الاحتياطي ما زالت موجودة. وهي مخزّنة خارج الجهاز، فلا يأخذها الجهاز المعطّل معه، وتعيد الاستعادة التطبيق كله وبياناته كنسخة جديدة على أي خادم مدعوم وتشغّل التطبيق.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ],
           "title": "رفع بالإنشاء فقط. وحذف مؤجَّل."
@@ -7000,7 +7000,7 @@
       "infrastructureCosts": {
         "blurb": "توقف عن الدفع للبيئات الخاملة",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag loadtest --up",
+          "command": "rdc repo fork orders --tag loadtest --up",
           "description": "النسخ عند الطلب مدمجة. أنشئ حسابًا مجانيًا.",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "title": "ادفع مقابل النسخ طوال استخدامها فقط"
@@ -7030,7 +7030,7 @@
               "title": "تشغيل",
               "description": "أنشئ نسخة من الإنتاج حين يحتاجها اختبار. تتشارك النسخة مساحة القرص مع الأصل، فلا تأخذ مساحة جديدة إلا تغييراتها.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "استخدام",
@@ -7041,7 +7041,7 @@
               "title": "إيقاف",
               "description": "احذف النسخة عند انتهاء العمل لتعود مساحتها على القرص. أما النسخة المتوقفة فقط فتحتفظ بقرصها حتى تُحذف.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ],
           "title": "أنشئ نسخة للاختبار واحذفها بعده"
@@ -7945,7 +7945,7 @@
       "rapidRecovery": {
         "blurb": "استعد من قبل الهجوم خلال دقائق",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
           "primaryCta": "أنشئ حسابًا مجانيًا",
           "description": "استعد أول تطبيق من نقطة نظيفة. أنشئ حسابًا مجانيًا.",
           "title": "اجعل الاستعادة أسرع من إعادة البناء"
@@ -7976,20 +7976,20 @@
           "steps": [
             {
               "title": "اعثر على النقطة النظيفة",
-              "description": "اسرد كل لقطات shop مع أوقاتها، وابحث عن آخر لقطة أُخذت قبل الهجوم.",
-              "command": "rdc backup manifests shop -o json",
+              "description": "اسرد كل لقطات نظام الطلبات مع أوقاتها، وابحث عن آخر لقطة أُخذت قبل الهجوم.",
+              "command": "rdc backup manifests orders -o json",
               "icon": "eye"
             },
             {
               "title": "استعد",
               "description": "استعد تلك اللقطة كنسخة جديدة: كل حاوية وكل البيانات وكل الإعدادات. وتنتظر الاستعادة الفحوص الصحية للخدمات.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
               "icon": "refresh"
             },
             {
               "title": "احتفظ بالأدلة",
-              "description": "يبقى shop المهاجَم كما كان. وفي الخطط المدفوعة، يحفظ إعلان حادثة لقطة منه للتحقيق.",
-              "command": "rdc incident declare shop",
+              "description": "يبقى النظام المهاجَم كما كان. وفي الخطط المدفوعة، يحفظ إعلان حادثة لقطة منه للتحقيق.",
+              "command": "rdc incident declare orders",
               "icon": "arrow-right-circle"
             }
           ],
@@ -12443,22 +12443,22 @@
         "backupNow": "انسخ نظام الطلبات احتياطيًا الآن",
         "moveShop": "انقل نظام الطلبات إلى {targetCity}",
         "debugCopy": "نقّح خللًا على نسخة من app",
-        "deleteLoadtest": "احذف نسخة اختبار الحمل لـ shop",
-        "attackCopy": "نسخة من shop للهجوم عليها",
+        "deleteLoadtest": "احذف نسخة اختبار الحمل لنظام الطلبات",
+        "attackCopy": "نسخة من نظام الطلبات للهجوم عليها",
         "advisoryAll": "افحص كل تطبيق وفق التنبيه الجديد",
         "immutableBackups": "افحص كيف تُحمى النسخ الاحتياطية",
-        "rapidRecovery": "استعد shop من قبل الهجوم",
+        "rapidRecovery": "استعد نظام الطلبات من قبل الهجوم",
         "safeUpdate": "اختبر تحديثًا على نسخة من website",
         "restoreApp": "استعد accounting من النسخة الاحتياطية",
         "retentionPreview": "عاين عملية تنظيف النسخ الاحتياطية التالية",
         "verifyBackup": "أثبت أن نسخة الليلة الماضية تُستعاد",
-        "restoreElsewhere": "شغّل shop في باريس",
+        "restoreElsewhere": "شغّل نظام الطلبات في باريس",
         "failoverDrill": "شغّل تمرين استعادة على جهاز احتياطي",
         "moveCluster": "انقل عنقود prod إلى server-2",
         "migrateEncrypted": "انقل accounting إلى هلسنكي",
         "auditVerify": "افحص سجل التدقيق بحثًا عن أسطر معدَّلة",
         "configWhere": "أين تُحفظ إعداداتنا؟",
-        "restoreShop": "استعد shop من قبل الهجوم",
+        "restoreShop": "استعد نظام الطلبات من قبل الهجوم",
         "pipelineCopy": "امنح كل طلب سحب نسخته الخاصة من app",
         "keyHolders": "من يستطيع فتح files؟",
         "agentFix": "دع وكيلًا يصلحه ضمن حدود",

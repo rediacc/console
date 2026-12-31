@@ -958,8 +958,8 @@
           },
           {
             "id": "shop",
-            "question": "Am un singur magazin pe un singur server. Cât plătesc?",
-            "answer": "La început, nimic: contul gratuit costă {{zero}}, nu cere date de plată și acoperă {{freeAccount}} sisteme și un utilizator. Dacă magazinul este o afacere cu mai puțin de 50 de angajați și cu venituri plus finanțare sub 500.000 USD în ultimele 12 luni, și Professional este gratuit, câte unul pentru fiecare companie. Altfel, Professional costă {{proMonthly}} pe licență pe lună sau {{proAnnual}} pe licență pe an, plus TVA unde se aplică, iar o licență acoperă până la {{perLicense}} sisteme."
+            "question": "Am o singură aplicație pe un singur server. Cât plătesc?",
+            "answer": "La început, nimic: contul gratuit costă {{zero}}, nu cere date de plată și acoperă {{freeAccount}} sisteme și un utilizator. Dacă firma are mai puțin de 50 de angajați și venituri plus finanțare sub 500.000 USD în ultimele 12 luni, și Professional este gratuit, câte unul pentru fiecare companie. Altfel, Professional costă {{proMonthly}} pe licență pe lună sau {{proAnnual}} pe licență pe an, plus TVA unde se aplică, iar o licență acoperă până la {{perLicense}} sisteme."
           },
           {
             "id": "start",
@@ -1475,14 +1475,14 @@
           },
           "repositories": {
             "label": "Aplicații (depozite)",
-            "tip": "O aplicație cu datele și setările ei, păstrată într-o singură imagine de disc criptată, numită depozit. Un magazin online cu baza de date și fișierele încărcate este o singură aplicație. Copiile nu se numără. Nu este un depozit git.",
-            "example": "de ex. un magazin online cu baza lui de date = 1 aplicație",
+            "tip": "O aplicație cu datele și setările ei, păstrată într-o singură imagine de disc criptată, numită depozit. Un sistem de comenzi cu baza de date și fișierele încărcate este o singură aplicație. Copiile nu se numără. Nu este un depozit git.",
+            "example": "de ex. un sistem de comenzi cu baza lui de date = 1 aplicație",
             "caption": "Copiere, backup și mutare împreună"
           },
           "repoSize": {
             "label": "Cea mai mare aplicație (depozit)",
             "tip": "Cea mai mare aplicație pe care o cuprinde planul, cu datele ei. Datele mai mari cer un plan superior.",
-            "example": "de ex. aplicația, baza de date și fișierele magazinului online la un loc"
+            "example": "de ex. sistemul de comenzi, baza lui de date și fișierele lui la un loc"
           },
           "setups": {
             "label": "Creări și copieri de aplicații pe lună",
@@ -1818,7 +1818,7 @@
           "valueOne": "1 aplicație",
           "valueMany": "{{n}} aplicații",
           "valueMore": "peste {{n}} de aplicații",
-          "tip": "O aplicație cu baza de date, fișierele și setările ei. Un magazin online cu baza de date și fișierele încărcate este o singură aplicație. Copiile nu se numără. Rediacc numește o aplicație cu datele ei depozit."
+          "tip": "O aplicație cu baza de date, fișierele și setările ei. Un sistem de comenzi cu baza de date și fișierele încărcate este o singură aplicație. Copiile nu se numără. Rediacc numește o aplicație cu datele ei depozit."
         },
         "over": "peste {{n}}",
         "included": {
@@ -4348,7 +4348,7 @@
               "title": "Creare",
               "description": "Faceți o copie a producției când un test are nevoie de ea. Copia partajează spațiul de pe disc cu originalul, așa că doar modificările ei ocupă spațiu nou.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Utilizare",
@@ -4359,7 +4359,7 @@
               "title": "Ștergere",
               "description": "Ștergeți copia când lucrul s-a încheiat, iar spațiul ei de pe disc se eliberează. O copie doar oprită își păstrează discul până este ștearsă.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4410,7 +4410,7 @@
           "title": "Plătiți copiile doar cât le folosiți",
           "description": "Copiile la cerere sunt încorporate. Creați un cont gratuit.",
           "primaryCta": "Creare cont gratuit",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "O copie partajează blocurile originalului și ocupă disc nou doar pentru ce modifică. Ștergerea copiei eliberează exact acel spațiu. O copie oprită își păstrează discul până este ștearsă."
@@ -4809,7 +4809,7 @@
               "title": "Backup",
               "description": "Fiecare backup încarcă doar bucățile de disc de 4 MiB care s-au modificat, criptate înainte de a pleca. Sistemul poate adăuga backupuri, dar nu le poate șterge sau suprascrie.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Așteptare",
@@ -4821,7 +4821,7 @@
               "title": "Recuperare",
               "description": "Punctele de backup sunt tot acolo. Sunt stocate în afara sistemului, așa că un sistem defect nu le ia cu el, iar o restaurare readuce întreaga aplicație cu datele ei ca o copie nouă pe orice server acceptat și pornește aplicația.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5660,7 +5660,7 @@
               "title": "Failover",
               "description": "Pe un sistem funcțional din altă locație, restaurați depozitul din backupurile stocate acolo. Ce s-a scris după ultimul instantaneu nu este inclus.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5712,7 +5712,7 @@
           "title": "Nu puneți toată afacerea pe un singur cloud",
           "description": "Restaurați în altă locație. Creați un cont gratuit.",
           "primaryCta": "Creare cont gratuit",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5818,19 +5818,19 @@
               "title": "Simulare",
               "description": "O copie de exercițiu a configurației este restaurată pe un sistem de rezervă. Sistemele live nu sunt atinse.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Observare",
               "description": "Copia pornește pe sistemul de rezervă, iar fiecare serviciu trebuie să treacă verificarea de stare. O singură comandă arată oricând din nou starea ei.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Remediere și curățare",
               "description": "Citiți rezultatul, reușit sau eșuat, pentru fiecare serviciu și remediați lipsurile înainte să le găsească o întrerupere reală. Apoi ștergeți copia de exercițiu pentru a elibera discul sistemului de rezervă.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5891,7 +5891,7 @@
           "title": "Testați planul de failover astăzi",
           "description": "Rulați primul test DR. Creați un cont gratuit.",
           "primaryCta": "Creare cont gratuit",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6344,7 +6344,7 @@
               "title": "Copiere",
               "description": "Faceți o copie a producției. Ea pornește fără secretele stocate ale depozitului, iar traficul ei de ieșire este limitat la registrele de containere. Datele de autentificare incluse într-o imagine sau într-un volum sunt preluate, așa că tratați copia cu grijă.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Atac",
@@ -6355,7 +6355,7 @@
               "title": "Remediere",
               "description": "Remediați ce a găsit testul, apoi ștergeți copia. Atacul a rulat pe copie, nu pe producție.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6391,7 +6391,7 @@
           "title": "Găsiți punctele slabe întâi pe o copie",
           "description": "Creați un fork al producției pentru primul test de atac. Creați un cont gratuit.",
           "primaryCta": "Creare cont gratuit",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7163,20 +7163,20 @@
             {
               "title": "Găsiți punctul curat",
               "icon": "eye",
-              "description": "Listați fiecare instantaneu al aplicației shop, cu ora lui, și găsiți ultimul făcut înaintea atacului.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Listați fiecare instantaneu al sistemului de comenzi, cu ora lui, și găsiți ultimul făcut înaintea atacului.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Restaurare",
               "icon": "refresh",
               "description": "Restaurați acel instantaneu ca o copie nouă: fiecare container, toate datele, toate setările. Restaurarea așteaptă verificările de stare ale serviciilor.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Păstrați dovezile",
               "icon": "arrow-right-circle",
-              "description": "Aplicația shop atacată rămâne așa cum era. În planurile plătite, declararea unui incident păstrează un instantaneu al ei pentru investigație.",
-              "command": "rdc incident declare shop"
+              "description": "Sistemul atacat rămâne așa cum era. În planurile plătite, declararea unui incident păstrează un instantaneu al lui pentru investigație.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7226,7 +7226,7 @@
           "title": "Faceți restaurarea mai rapidă decât reconstrucția",
           "description": "Restaurați prima aplicație dintr-un punct curat. Creați un cont gratuit.",
           "primaryCta": "Creare cont gratuit",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7878,7 +7878,7 @@
           "description": "Restaurați un backup pe un sistem de rezervă și verificați că pornește și funcționează corect. Creați un cont gratuit, fără apel de vânzări.",
           "primaryCta": "Creare cont gratuit",
           "secondary": "Programați o analiză de arhitectură",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Protejați, exersați și păstrați calea de ieșire deschisă",
@@ -7887,19 +7887,19 @@
               "title": "Protejare",
               "description": "Se încarcă doar părțile modificate, iar spațiul de backup vede doar date criptate.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Exersare",
               "description": "Restaurați-l pe un sistem de rezervă ca o copie de exercițiu. Copia trebuie să treacă verificarea de stare în timp ce aplicația live continuă să funcționeze, apoi o ștergeți.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Păstrați ieșirea deschisă",
               "description": "Datele stau pe un sistem de fișiere propriu, în stocare Linux standard, așa că mutarea unui depozit la alt furnizor este o singură comandă, nu un proiect de migrare.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8019,19 +8019,19 @@
               "title": "Protejare",
               "description": "Backupurile rulează pe sisteme proprii și încarcă doar modificări criptate. Spațiul de backup păstrează date criptate, iar cheile rămân în configurația dumneavoastră.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Recuperare",
               "description": "După un atac sau o implementare nereușită, restaurați ultimul instantaneu curat ca o copie nouă și verificați că funcționează corect înainte să intre în producție. În testele proprii înregistrate de Rediacc (octombrie 2026), restaurarea unui depozit de 4 GB din spațiul de backup a durat circa 2-3 minute, înainte de pornirea aplicațiilor.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Păstrați libertatea de a pleca",
               "description": "Datele stau pe propriul sistem de fișiere, în stocare Linux standard, așa că trecerea la alt furnizor începe cu o copie pe care o faceți chiar dumneavoastră.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8143,7 +8143,7 @@
               "title": "Operare",
               "description": "Verificați, faceți fork și restaurați prin comenzi care răspund în JSON. O modificare în producție așteaptă aprobarea dumneavoastră.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12487,22 +12487,22 @@
         "cve": "Vulnerabilități exploatate cunoscute pe Frankfurt",
         "backupNow": "Backup pentru sistemul de comenzi acum",
         "debugCopy": "Depanarea unui bug pe o copie a app",
-        "deleteLoadtest": "Ștergerea copiei shop pentru testul de sarcină",
-        "attackCopy": "O copie a shop de atacat",
+        "deleteLoadtest": "Ștergerea copiei sistemului de comenzi pentru testul de sarcină",
+        "attackCopy": "O copie a sistemului de comenzi de atacat",
         "advisoryAll": "Verificarea tuturor aplicațiilor după noul aviz",
         "immutableBackups": "Verificarea protecției backupurilor",
-        "rapidRecovery": "Restaurarea shop dinainte de atac",
+        "rapidRecovery": "Restaurarea sistemului de comenzi dinainte de atac",
         "safeUpdate": "Testarea unei actualizări pe o copie a website",
         "restoreApp": "Restaurarea accounting din backup",
         "retentionPreview": "Previzualizarea următoarei curățări de backupuri",
         "verifyBackup": "Dovada că backupul de azi-noapte se restaurează",
-        "restoreElsewhere": "Pornirea shop în Paris",
+        "restoreElsewhere": "Pornirea sistemului de comenzi în Paris",
         "failoverDrill": "Exercițiu de restaurare pe un sistem de rezervă",
         "moveCluster": "Mutarea clusterului prod pe server-2",
         "migrateEncrypted": "Mutarea accounting în Helsinki",
         "auditVerify": "Verificați dacă jurnalul de audit are rânduri modificate",
         "configWhere": "Unde este păstrată configurația noastră?",
-        "restoreShop": "Restaurarea shop dinainte de atac",
+        "restoreShop": "Restaurarea sistemului de comenzi dinainte de atac",
         "pipelineCopy": "O copie proprie a app pentru fiecare pull request",
         "keyHolders": "Cine poate deschide files?",
         "agentFix": "Remediere făcută de un agent, în limite",

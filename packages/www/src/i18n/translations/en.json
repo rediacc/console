@@ -955,8 +955,8 @@
           },
           {
             "id": "shop",
-            "question": "I run one shop on one server. What do I pay?",
-            "answer": "Nothing to start: the Free account costs {{zero}}, needs no payment details and covers {{freeAccount}} machines and one user. If your shop is a business under 50 staff with under USD 500,000 in revenue plus funding in the last 12 months, Professional is free too, one per company. Otherwise Professional is {{proMonthly}} per license a month or {{proAnnual}} per license a year, plus VAT where applicable, and one license covers up to {{perLicense}} machines."
+            "question": "I run one app on one server. What do I pay?",
+            "answer": "Nothing to start: the Free account costs {{zero}}, needs no payment details and covers {{freeAccount}} machines and one user. If your company has under 50 staff and under USD 500,000 in revenue plus funding in the last 12 months, Professional is free too, one per company. Otherwise Professional is {{proMonthly}} per license a month or {{proAnnual}} per license a year, plus VAT where applicable, and one license covers up to {{perLicense}} machines."
           },
           {
             "id": "start",
@@ -1472,14 +1472,14 @@
           },
           "repositories": {
             "label": "Apps (repositories)",
-            "tip": "One application with its data and settings, kept in one encrypted disk image called a repository. A web shop with its database and uploaded files is one app. Copies don't count. Not a git repository.",
-            "example": "e.g. a web shop with its database = 1 app",
+            "tip": "One application with its data and settings, kept in one encrypted disk image called a repository. An orders system with its database and uploaded files is one app. Copies don't count. Not a git repository.",
+            "example": "e.g. an orders system with its database = 1 app",
             "caption": "Copy, back up and move as one"
           },
           "repoSize": {
             "label": "Largest app (repository)",
             "tip": "The biggest single app the plan holds, with its data. Larger data needs a higher plan.",
-            "example": "e.g. the web shop's app, database and files together"
+            "example": "e.g. the orders system, its database and its files together"
           },
           "setups": {
             "label": "App setups a month",
@@ -1815,7 +1815,7 @@
           "valueOne": "1 app",
           "valueMany": "{{n}} apps",
           "valueMore": "over {{n}} apps",
-          "tip": "One app with its database, files and settings. A web shop with its database and uploaded files is one app. Copies don't count. Rediacc calls an app with its data a repository."
+          "tip": "One app with its database, files and settings. An orders system with its database and uploaded files is one app. Copies don't count. Rediacc calls an app with its data a repository."
         },
         "over": "over {{n}}",
         "included": {
@@ -4335,7 +4335,7 @@
               "title": "Spin up",
               "description": "Make a copy of production when a test needs one. The copy shares disk space with the original, so only its changes take new space.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Use",
@@ -4346,7 +4346,7 @@
               "title": "Tear down",
               "description": "Delete the copy when the work is done, and its disk space comes back. A copy that is only stopped keeps its disk until it is deleted.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4397,7 +4397,7 @@
           "title": "Pay for copies only while you use them",
           "description": "On-demand copies are built in. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "A copy shares the original's blocks and takes new disk only for what it changes. Deleting the copy gives exactly that space back. A stopped copy keeps its disk until it is deleted."
@@ -4796,7 +4796,7 @@
               "title": "Back up",
               "description": "Each backup uploads only the 4 MiB pieces of the disk that changed, encrypted before they leave. The machine can add backups but cannot delete or overwrite them.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Wait",
@@ -4808,7 +4808,7 @@
               "title": "Recover",
               "description": "The backup points are still there. They are stored off the machine, so a failed machine does not take them with it, and a restore brings the whole app and its data back as a new copy on any supported server and starts the app.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5647,7 +5647,7 @@
               "title": "Failover",
               "description": "On a healthy machine at another site, restore the repository from the backups stored there. Anything written after the last snapshot is not in it.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5699,7 +5699,7 @@
           "title": "Don’t bet the business on one cloud",
           "description": "Restore on another site. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5805,19 +5805,19 @@
               "title": "Simulate",
               "description": "A drill copy of the setup is restored on a standby machine. The live systems are not touched.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Observe",
               "description": "The copy comes up on the standby, and every service has to pass its health check. One command shows its health again at any time.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Fix and clean up",
               "description": "Read the pass or fail per service and fix the gaps before a real outage finds them. Then delete the drill copy to give the standby its disk back.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5878,7 +5878,7 @@
           "title": "Test the failover plan today",
           "description": "Run the first DR test. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6331,7 +6331,7 @@
               "title": "Copy",
               "description": "Make a copy of production. It starts without the repository’s stored secrets, and its outgoing traffic is limited to container registries. Credentials built into an image or a volume come along, so treat the copy with care.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Attack",
@@ -6342,7 +6342,7 @@
               "title": "Fix",
               "description": "Fix what the test found, then delete the copy. The attack ran on the copy, not on production.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6378,7 +6378,7 @@
           "title": "Find the weak spots on a copy first",
           "description": "Fork production for the first attack test. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7146,20 +7146,20 @@
             {
               "title": "Find the clean point",
               "icon": "eye",
-              "description": "List every snapshot of shop with its time, and find the last one taken before the attack.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "List every snapshot of the orders system with its time, and find the last one taken before the attack.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Restore",
               "icon": "refresh",
               "description": "Restore that snapshot as a new copy: every container, all the data, all the settings. The restore waits for the services’ health checks.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Keep the evidence",
               "icon": "arrow-right-circle",
-              "description": "The attacked shop stays as it was. On paid plans, declaring an incident keeps a snapshot of it for the investigation.",
-              "command": "rdc incident declare shop"
+              "description": "The attacked system stays as it was. On paid plans, declaring an incident keeps a snapshot of it for the investigation.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7209,7 +7209,7 @@
           "title": "Make the restore faster than the rebuild",
           "description": "Restore the first app from a clean point. Create a free account.",
           "primaryCta": "Create free account",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7861,7 +7861,7 @@
           "description": "Restore a backup onto a spare machine and check it comes up healthy. Create a free account, no sales call.",
           "primaryCta": "Create free account",
           "secondary": "Schedule an architecture review",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Protect, rehearse, and keep the way out open",
@@ -7870,19 +7870,19 @@
               "title": "Protect",
               "description": "Only the parts that changed are uploaded, and the backup store sees only encrypted data.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Rehearse",
               "description": "Restore it onto a standby machine as a drill copy. The copy has to pass its health check while the live app keeps serving, then you delete it.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Keep the exit open",
               "description": "The data sits on a filesystem you own, in standard Linux storage, so moving a repository to another provider is one command rather than a migration project.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8002,19 +8002,19 @@
               "title": "Protect",
               "description": "Backups run on machines you own and upload only encrypted changes. The store holds ciphertext, and the keys stay in your config.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Recover",
               "description": "After an attack or a bad deploy, restore the last clean snapshot as a new copy and check that it is healthy before it goes live. In Rediacc's own recorded tests (October 2026), restoring a 4 GB repository from the backup store took about 2 to 3 minutes, before its apps were started.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Stay free to leave",
               "description": "The data sits on your own filesystem in standard Linux storage, so moving to another provider starts with a copy you make yourself.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8126,7 +8126,7 @@
               "title": "Operate",
               "description": "Check, fork and restore through commands that answer in JSON. A change to production waits for your approval.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12470,22 +12470,22 @@
         "cve": "Known exploited vulnerabilities on Frankfurt",
         "backupNow": "Back up orders now",
         "debugCopy": "Debug a bug on a copy of app",
-        "deleteLoadtest": "Delete the shop load-test copy",
-        "attackCopy": "A copy of shop to attack",
+        "deleteLoadtest": "Delete the orders load-test copy",
+        "attackCopy": "A copy of orders to attack",
         "advisoryAll": "Check every app against the new advisory",
         "immutableBackups": "Check how backups are protected",
-        "rapidRecovery": "Restore shop from before the attack",
+        "rapidRecovery": "Restore orders from before the attack",
         "safeUpdate": "Test an update on a copy of website",
         "restoreApp": "Restore accounting from backup",
         "retentionPreview": "Preview the next backup clean-up",
         "verifyBackup": "Prove last night's backup restores",
-        "restoreElsewhere": "Bring shop up in Paris",
+        "restoreElsewhere": "Bring orders up in Paris",
         "failoverDrill": "Run a restore drill on a standby",
         "moveCluster": "Move the prod cluster to server-2",
         "migrateEncrypted": "Move accounting to Helsinki",
         "auditVerify": "Check the audit log for edited lines",
         "configWhere": "Where is our config kept?",
-        "restoreShop": "Restore shop from before the attack",
+        "restoreShop": "Restore orders from before the attack",
         "pipelineCopy": "Give every pull request its own copy of app",
         "keyHolders": "Who can open files?",
         "agentFix": "Let an agent fix it, inside limits",

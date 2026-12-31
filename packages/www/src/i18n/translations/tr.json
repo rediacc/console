@@ -1926,7 +1926,7 @@
               "title": "İşlet",
               "description": "JSON ile yanıt veren komutlarla kontrol edin, fork'layın ve geri yükleyin. Canlı ortamdaki bir değişiklik onayınızı bekler.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ],
           "title": "Nasıl bağlanır"
@@ -2107,19 +2107,19 @@
               "title": "Koruyun",
               "description": "Yedekler sahip olduğunuz makinelerde çalışır ve yalnızca şifreli değişiklikleri yükler. Depo yalnızca şifreli veriyi tutar, anahtarlar da yapılandırmanızda kalır.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Kurtarın",
               "description": "Bir saldırıdan ya da hatalı bir dağıtımdan sonra son temiz anlık görüntüyü yeni bir kopya olarak geri yükleyin ve yayına girmeden önce sağlıklı olduğunu doğrulayın. Rediacc'in kayda alınan kendi testlerinde (Ekim 2026) 4 GB'lık bir repository'yi yedek deposundan geri yüklemek, uygulamaları başlamadan önce yaklaşık 2-3 dakika sürdü.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Ayrılmakta özgür kalın",
               "description": "Veriler kendi dosya sisteminizde, standart Linux depolamasında durur; bu yüzden başka bir sağlayıcıya geçiş, kendi aldığınız bir kopyayla başlar.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2258,7 +2258,7 @@
           "description": "Bir yedeği yedek bir makineye geri yükleyin ve sağlıklı açıldığını kontrol edin. Ücretsiz hesap oluşturun, satış görüşmesi yok.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "secondary": "Mimari inceleme planlayın",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "title": "İlk geri yükleme tatbikatını yapın"
         },
         "howItWorks": {
@@ -2268,19 +2268,19 @@
               "title": "Koruyun",
               "description": "Yalnızca değişen parçalar yüklenir ve yedek deposu yalnızca şifreli veriyi görür.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Tatbikat yapın",
               "description": "Bir tatbikat kopyası olarak yedek bir makineye geri yükleyin. Kopya, canlı uygulama hizmet vermeye devam ederken sağlık kontrolünü geçmelidir; sonra silersiniz.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Çıkış kapısını açık tutun",
               "description": "Veriler sahip olduğunuz bir dosya sisteminde, standart Linux depolamasında durur; bu yüzden bir depoyu başka bir sağlayıcıya taşımak bir taşıma projesi değil, tek komuttur.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2902,14 +2902,14 @@
           },
           "repositories": {
             "label": "Uygulamalar (depolar)",
-            "tip": "Verileri ve ayarlarıyla birlikte, depo adı verilen tek bir şifreli disk imajında tutulan tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir web mağazası tek bir uygulamadır. Kopyalar sayılmaz. Bir git deposu değildir.",
-            "example": "ör. veritabanıyla bir web mağazası = 1 uygulama",
+            "tip": "Verileri ve ayarlarıyla birlikte, depo adı verilen tek bir şifreli disk imajında tutulan tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir sipariş sistemi tek bir uygulamadır. Kopyalar sayılmaz. Bir git deposu değildir.",
+            "example": "ör. veritabanıyla bir sipariş sistemi = 1 uygulama",
             "caption": "Tek parça olarak kopyalayın, yedekleyin ve taşıyın"
           },
           "repoSize": {
             "label": "En büyük uygulama (depo)",
             "tip": "Planın barındırabildiği, verileriyle birlikte en büyük tek uygulama. Daha büyük veriler için daha üst bir plan gerekir.",
-            "example": "ör. web mağazasının uygulaması, veritabanı ve dosyaları birlikte"
+            "example": "ör. sipariş sistemi, veritabanı ve dosyaları birlikte"
           },
           "setups": {
             "label": "Aylık uygulama oluşturma ve kopyalama",
@@ -3207,7 +3207,7 @@
           "valueOne": "1 uygulama",
           "valueMany": "{{n}} uygulama",
           "valueMore": "{{n}} üzeri uygulama",
-          "tip": "Veritabanı, dosyaları ve ayarlarıyla tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir web mağazası tek bir uygulamadır. Kopyalar sayılmaz. Rediacc, verileriyle birlikte bir uygulamaya depo der."
+          "tip": "Veritabanı, dosyaları ve ayarlarıyla tek bir uygulama. Veritabanı ve yüklenen dosyalarıyla bir sipariş sistemi tek bir uygulamadır. Kopyalar sayılmaz. Rediacc, verileriyle birlikte bir uygulamaya depo der."
         },
         "over": "{{n}} üzeri",
         "included": {
@@ -3253,8 +3253,8 @@
           },
           {
             "id": "shop",
-            "answer": "Başlamak için hiçbir şey: Ücretsiz hesabın ücreti {{zero}}, ödeme bilgisi gerektirmez ve {{freeAccount}} makineyi ve bir kullanıcıyı kapsar. Mağazanız son 12 ayda 50'den az çalışanı ve 500.000 USD'nin altında gelir artı finansmanı olan bir işletmeyse Professional da ücretsizdir, şirket başına bir tane. Aksi halde Professional lisans başına aylık {{proMonthly}} veya lisans başına yıllık {{proAnnual}} tutar, uygulanan yerlerde KDV eklenir ve bir lisans en fazla {{perLicense}} makineyi kapsar.",
-            "question": "Tek sunucuda tek bir mağaza işletiyorum. Ne kadar öderim?"
+            "answer": "Başlamak için hiçbir şey: Ücretsiz hesabın ücreti {{zero}}, ödeme bilgisi gerektirmez ve {{freeAccount}} makineyi ve bir kullanıcıyı kapsar. Şirketinizin 50'den az çalışanı ve son 12 ayda 500.000 USD'nin altında gelir artı finansmanı varsa Professional da ücretsizdir, şirket başına bir tane. Aksi halde Professional lisans başına aylık {{proMonthly}} veya lisans başına yıllık {{proAnnual}} tutar, uygulanan yerlerde KDV eklenir ve bir lisans en fazla {{perLicense}} makineyi kapsar.",
+            "question": "Tek sunucuda tek bir uygulama işletiyorum. Ne kadar öderim?"
           },
           {
             "id": "start",
@@ -5336,7 +5336,7 @@
       "aiPentesting": {
         "blurb": "Canlı ortamı klonlayın. Kopyaya saldırın.",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pentest --up",
+          "command": "rdc repo fork orders --tag pentest --up",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "description": "İlk saldırı testi için canlı ortamı fork'layın. Ücretsiz hesap oluşturun.",
           "title": "Zayıf noktaları önce bir kopyada bulun"
@@ -5370,7 +5370,7 @@
               "title": "Kopyalayın",
               "description": "Canlı ortamın bir kopyasını alın. Kopya, deponun saklanan sırları olmadan başlar ve giden trafiği yalnızca konteyner kayıt defterleriyle sınırlıdır. Bir imaja veya birime gömülü kimlik bilgileri birlikte gelir, bu yüzden kopyaya dikkatle davranın.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Saldır",
@@ -5381,7 +5381,7 @@
               "title": "Düzeltin",
               "description": "Testin bulduklarını düzeltin, sonra kopyayı silin. Saldırı canlı ortamda değil, kopyada yürüdü.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ],
           "title": "Bir kopyaya saldırın, canlı ortamı işin dışında tutun"
@@ -5829,7 +5829,7 @@
       "cloudOutageProtection": {
         "blurb": "Bir bulut çöktüğünde, bir başkasında geri yükleyin",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up",
           "description": "Başka bir sitede geri yükleyin. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "İşletmenizi tek bir buluta bağlamayın"
@@ -5876,7 +5876,7 @@
               "title": "Yük Devret",
               "description": "Başka bir sitedeki sağlam bir makinede, orada saklanan yedeklerden depoyu geri yükleyin. Son anlık görüntüden sonra yazılan her şey içinde yoktur.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ],
           "title": "Biri çöktüğünde başka bir sitede geri yükleyin"
@@ -6664,7 +6664,7 @@
       "failoverTesting": {
         "blurb": "Yük devretmenizi ihtiyaç duymadan önce test edin",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "description": "İlk DR testini çalıştırın. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Yük devretme planınızı bugün test edin"
@@ -6704,19 +6704,19 @@
               "title": "Simüle Et",
               "description": "Kurulumun bir tatbikat kopyası yedek bir makinede geri yüklenir. Canlı sistemlere dokunulmaz.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Gözlemle",
               "description": "Kopya yedek makinede ayağa kalkar ve her hizmetin sağlık kontrolünü geçmesi gerekir. Tek bir komut, sağlığını istediğiniz zaman yeniden gösterir.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Düzeltin ve temizleyin",
               "description": "Hizmet başına başarılı veya başarısız sonucunu okuyun ve gerçek bir kesinti bu boşlukları bulmadan önce giderin. Ardından yedek makineye diskini geri vermek için tatbikat kopyasını silin.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ],
           "title": "Yedek makinede yük devretme provası yapın"
@@ -6871,7 +6871,7 @@
               "title": "Yedekle",
               "description": "Her yedek, diskin yalnızca değişen 4 MiB'lık parçalarını yükler ve bunlar makineden çıkmadan önce şifrelenir. Makine yedek ekleyebilir ancak silemez veya üzerine yazamaz.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Bekleme",
@@ -6883,7 +6883,7 @@
               "title": "Kurtar",
               "description": "Yedek noktaları hâlâ yerinde. Makinenin dışında saklanırlar, dolayısıyla arızalanan bir makine onları da götürmez; geri yükleme ise tüm uygulamayı ve verisini desteklenen herhangi bir sunucuda yeni bir kopya olarak geri getirir ve uygulamayı başlatır.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ],
           "title": "Yalnızca oluşturan yüklemeler. Gecikmeli silmeler."
@@ -7000,7 +7000,7 @@
       "infrastructureCosts": {
         "blurb": "Boşta kalan ortamlar için ödeme yapmayı bırakın",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag loadtest --up",
+          "command": "rdc repo fork orders --tag loadtest --up",
           "description": "İsteğe bağlı kopyalar yerleşik olarak gelir. Ücretsiz hesap oluşturun.",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "title": "Kopyalar için yalnızca kullandığınız sürece ödeyin"
@@ -7030,7 +7030,7 @@
               "title": "Başlat",
               "description": "Bir test gerektirdiğinde üretimin bir kopyasını oluşturun. Kopya disk alanını orijinalle paylaşır, bu yüzden yalnızca değişiklikleri yeni yer kaplar.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Kullan",
@@ -7041,7 +7041,7 @@
               "title": "Kaldır",
               "description": "İş bitince kopyayı silin; disk alanı geri gelir. Yalnızca durdurulmuş bir kopya, silinene kadar diskini korur.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ],
           "title": "Test için bir kopya oluşturun, sonra silin"
@@ -7953,7 +7953,7 @@
       "rapidRecovery": {
         "blurb": "Saldırıdan öncesine dakikalar içinde geri yükleyin",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
           "primaryCta": "Ücretsiz hesap oluşturun",
           "description": "İlk uygulamayı temiz bir noktadan geri yükleyin. Ücretsiz hesap oluşturun.",
           "title": "Geri yüklemeyi yeniden inşadan hızlı yapın"
@@ -7984,20 +7984,20 @@
           "steps": [
             {
               "title": "Temiz noktayı bulun",
-              "description": "shop'un tüm anlık görüntülerini zamanlarıyla listeleyin ve saldırıdan önce alınan sonuncuyu bulun.",
-              "command": "rdc backup manifests shop -o json",
+              "description": "Sipariş sisteminin tüm anlık görüntülerini zamanlarıyla listeleyin ve saldırıdan önce alınan sonuncuyu bulun.",
+              "command": "rdc backup manifests orders -o json",
               "icon": "eye"
             },
             {
               "title": "Geri yükle",
               "description": "O anlık görüntüyü yeni bir kopya olarak geri yükleyin: her konteyner, tüm veri, tüm ayarlar. Geri yükleme hizmetlerin sağlık kontrollerini bekler.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
               "icon": "refresh"
             },
             {
               "title": "Kanıtı koruyun",
-              "description": "Saldırıya uğrayan shop olduğu gibi kalır. Ücretli planlarda bir olay bildirmek, inceleme için bir anlık görüntüsünü tutar.",
-              "command": "rdc incident declare shop",
+              "description": "Saldırıya uğrayan sistem olduğu gibi kalır. Ücretli planlarda bir olay bildirmek, inceleme için bir anlık görüntüsünü tutar.",
+              "command": "rdc incident declare orders",
               "icon": "arrow-right-circle"
             }
           ],
@@ -12486,22 +12486,22 @@
         "backupNow": "Sipariş sistemini şimdi yedekle",
         "moveShop": "Sipariş sistemini {targetCity} şehrine taşı",
         "debugCopy": "app deposunun bir kopyasında hata ayıkla",
-        "deleteLoadtest": "shop yük testi kopyasını sil",
-        "attackCopy": "Saldırı denemesi için shop kopyası",
+        "deleteLoadtest": "Sipariş sisteminin yük testi kopyasını sil",
+        "attackCopy": "Saldırı denemesi için sipariş sistemi kopyası",
         "advisoryAll": "Her uygulamayı yeni güvenlik bültenine göre denetle",
         "immutableBackups": "Yedeklerin nasıl korunduğunu denetle",
-        "rapidRecovery": "shop'u saldırıdan önceki haline geri yükle",
+        "rapidRecovery": "Sipariş sistemini saldırıdan önceki haline geri yükle",
         "safeUpdate": "Bir güncellemeyi website deposunun kopyasında test et",
         "restoreApp": "accounting deposunu yedekten geri yükle",
         "retentionPreview": "Sonraki yedek temizliğini önizle",
         "verifyBackup": "Dün geceki yedeğin geri yüklendiğini kanıtla",
-        "restoreElsewhere": "shop'u Paris'te ayağa kaldır",
+        "restoreElsewhere": "Sipariş sistemini Paris'te ayağa kaldır",
         "failoverDrill": "Yedek makinede geri yükleme tatbikatı yap",
         "moveCluster": "prod kümesini server-2'ye taşı",
         "migrateEncrypted": "accounting deposunu Helsinki'ye taşı",
         "auditVerify": "Denetim günlüğünde düzenlenmiş satır olup olmadığını kontrol et",
         "configWhere": "Yapılandırmamız nerede tutuluyor?",
-        "restoreShop": "shop'u saldırıdan önceki haline geri yükle",
+        "restoreShop": "Sipariş sistemini saldırıdan önceki haline geri yükle",
         "pipelineCopy": "Her çekme isteğine app deposunun kendi kopyasını ver",
         "keyHolders": "files deposunu kimler açabilir?",
         "agentFix": "Bir ajan sınırlar içinde düzeltsin",

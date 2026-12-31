@@ -1947,7 +1947,7 @@
               "title": "Betreiben",
               "description": "Prüfen, forken und wiederherstellen Sie über Befehle, die in JSON antworten. Eine Änderung an der Produktion wartet auf Ihre Freigabe.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ],
           "title": "So wird er verbunden"
@@ -2128,19 +2128,19 @@
               "title": "Schützen",
               "description": "Backups laufen auf Maschinen, die Ihnen gehören, und laden nur verschlüsselte Änderungen hoch. Der Speicher hält Chiffretext, und die Schlüssel bleiben in Ihrer Konfiguration.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Wiederherstellen",
               "description": "Nach einem Angriff oder einem fehlerhaften Deployment stellen Sie den letzten sauberen Snapshot als neue Kopie wieder her und prüfen, ob sie gesund ist, bevor sie live geht. In den eigenen aufgezeichneten Tests von Rediacc (Oktober 2026) dauerte die Wiederherstellung eines 4-GB-Repositorys aus dem Backup-Speicher etwa 2 bis 3 Minuten, bevor seine Apps gestartet wurden.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Frei bleiben, jederzeit zu gehen",
               "description": "Die Daten liegen auf Ihrem eigenen Dateisystem in Standard-Linux-Speicher, sodass ein Wechsel zu einem anderen Anbieter mit einer Kopie beginnt, die Sie selbst anlegen.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2279,7 +2279,7 @@
           "description": "Stellen Sie ein Backup auf einer Ersatzmaschine wieder her und prüfen Sie, ob es gesund hochkommt. Erstellen Sie ein kostenloses Konto, ohne Verkaufsgespräch.",
           "primaryCta": "Kostenloses Konto erstellen",
           "secondary": "Architektur-Review vereinbaren",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "title": "Die erste Restore-Übung durchführen"
         },
         "howItWorks": {
@@ -2289,19 +2289,19 @@
               "title": "Schützen",
               "description": "Nur die geänderten Teile werden hochgeladen, und der Backup-Speicher sieht nur verschlüsselte Daten.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Proben",
               "description": "Stellen Sie es als Übungskopie auf einer Standby-Maschine wieder her. Die Kopie muss ihren Health-Check bestehen, während die Live-App weiter bedient, danach löschen Sie sie.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Den Ausweg offen halten",
               "description": "Die Daten liegen auf einem Dateisystem, das Ihnen gehört, in Standard-Linux-Speicher. Ein Repository zu einem anderen Anbieter zu verschieben ist deshalb ein Befehl statt eines Migrationsprojekts.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2927,14 +2927,14 @@
           },
           "repositories": {
             "label": "Apps (Repositories)",
-            "tip": "Eine Anwendung mit ihren Daten und Einstellungen, abgelegt in einem verschlüsselten Disk-Image, das Repository heißt. Ein Webshop mit seiner Datenbank und hochgeladenen Dateien ist eine App. Kopien zählen nicht. Kein Git-Repository.",
-            "example": "z. B. ein Webshop mit seiner Datenbank = 1 App",
+            "tip": "Eine Anwendung mit ihren Daten und Einstellungen, abgelegt in einem verschlüsselten Disk-Image, das Repository heißt. Ein Bestellsystem mit seiner Datenbank und hochgeladenen Dateien ist eine App. Kopien zählen nicht. Kein Git-Repository.",
+            "example": "z. B. ein Bestellsystem mit seiner Datenbank = 1 App",
             "caption": "Als Einheit kopieren, sichern und verschieben"
           },
           "repoSize": {
             "label": "Größte App (Repository)",
             "tip": "Die größte einzelne App, die der Tarif fasst, mit ihren Daten. Für mehr Daten ist ein höherer Tarif nötig.",
-            "example": "z. B. App, Datenbank und Dateien des Webshops zusammen"
+            "example": "z. B. das Bestellsystem, seine Datenbank und seine Dateien zusammen"
           },
           "setups": {
             "label": "Neue Apps und Kopien pro Monat",
@@ -3232,7 +3232,7 @@
           "valueOne": "1 App",
           "valueMany": "{{n}} Apps",
           "valueMore": "über {{n}} Apps",
-          "tip": "Eine App mit ihrer Datenbank, ihren Dateien und Einstellungen. Ein Webshop mit Datenbank und hochgeladenen Dateien ist eine App. Kopien zählen nicht. Rediacc nennt eine App mit ihren Daten Repository."
+          "tip": "Eine App mit ihrer Datenbank, ihren Dateien und Einstellungen. Ein Bestellsystem mit Datenbank und hochgeladenen Dateien ist eine App. Kopien zählen nicht. Rediacc nennt eine App mit ihren Daten Repository."
         },
         "over": "über {{n}}",
         "included": {
@@ -3278,8 +3278,8 @@
           },
           {
             "id": "shop",
-            "answer": "Zum Start nichts: Das Gratis-Konto kostet {{zero}}, braucht keine Zahlungsdaten und umfasst {{freeAccount}} Maschinen und einen Benutzer. Ist Ihr Shop ein Unternehmen mit weniger als 50 Beschäftigten und unter 500.000 USD Umsatz plus Finanzierung in den letzten 12 Monaten, ist auch Professional kostenlos, eines pro Unternehmen. Andernfalls kostet Professional {{proMonthly}} pro Lizenz und Monat oder {{proAnnual}} pro Lizenz und Jahr, zuzüglich MwSt., sofern anfallend, und eine Lizenz deckt bis zu {{perLicense}} Maschinen ab.",
-            "question": "Ich betreibe einen Shop auf einem Server. Was zahle ich?"
+            "answer": "Zum Start nichts: Das Gratis-Konto kostet {{zero}}, braucht keine Zahlungsdaten und umfasst {{freeAccount}} Maschinen und einen Benutzer. Hat Ihr Unternehmen weniger als 50 Beschäftigte und unter 500.000 USD Umsatz plus Finanzierung in den letzten 12 Monaten, ist auch Professional kostenlos, eines pro Unternehmen. Andernfalls kostet Professional {{proMonthly}} pro Lizenz und Monat oder {{proAnnual}} pro Lizenz und Jahr, zuzüglich MwSt., sofern anfallend, und eine Lizenz deckt bis zu {{perLicense}} Maschinen ab.",
+            "question": "Ich betreibe eine App auf einem Server. Was zahle ich?"
           },
           {
             "id": "start",
@@ -5363,7 +5363,7 @@
       "aiPentesting": {
         "blurb": "Produktion klonen. Die Kopie angreifen.",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pentest --up",
+          "command": "rdc repo fork orders --tag pentest --up",
           "primaryCta": "Kostenloses Konto erstellen",
           "description": "Forken Sie die Produktion für den ersten Angriffstest. Erstellen Sie ein kostenloses Konto.",
           "title": "Schwachstellen zuerst an einer Kopie finden"
@@ -5397,7 +5397,7 @@
               "title": "Kopieren",
               "description": "Erstellen Sie eine Kopie der Produktion. Sie startet ohne die gespeicherten Geheimnisse des Repositorys, und ihr ausgehender Verkehr ist auf Container-Registries beschränkt. In ein Image oder Volume eingebaute Zugangsdaten werden mitkopiert, gehen Sie mit der Kopie also sorgsam um.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Angreifen",
@@ -5408,7 +5408,7 @@
               "title": "Beheben",
               "description": "Beheben Sie, was der Test gefunden hat, und löschen Sie dann die Kopie. Der Angriff lief auf der Kopie, nicht auf der Produktion.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ],
           "title": "Eine Kopie angreifen, die Produktion heraushalten"
@@ -5860,7 +5860,7 @@
       "cloudOutageProtection": {
         "blurb": "Fällt eine Cloud aus, stellen Sie auf einer anderen wieder her",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up",
           "description": "Auf einem anderen Standort wiederherstellen. Erstellen Sie ein kostenloses Konto.",
           "primaryCta": "Kostenloses Konto erstellen",
           "title": "Setzen Sie Ihr Unternehmen nicht auf eine Cloud"
@@ -5907,7 +5907,7 @@
               "title": "Failover",
               "description": "Stellen Sie auf einer gesunden Maschine an einem anderen Standort das Repository aus den dort gespeicherten Backups wieder her. Was nach dem letzten Snapshot geschrieben wurde, ist nicht enthalten.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ],
           "title": "Auf einem anderen Standort wiederherstellen, wenn einer ausfällt"
@@ -6695,7 +6695,7 @@
       "failoverTesting": {
         "blurb": "Testen Sie Ihren Failover, bevor Sie ihn brauchen",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "description": "Führen Sie den ersten DR-Test durch. Erstellen Sie ein kostenloses Konto.",
           "primaryCta": "Kostenloses Konto erstellen",
           "title": "Testen Sie Ihren Failover-Plan noch heute"
@@ -6735,19 +6735,19 @@
               "title": "Simulieren",
               "description": "Eine Übungskopie der Umgebung wird auf einer Standby-Maschine wiederhergestellt. Die Live-Systeme bleiben unberührt.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Beobachten",
               "description": "Die Kopie startet auf dem Standby, und jeder Dienst muss seinen Health-Check bestehen. Ein Befehl zeigt jederzeit erneut den Zustand an.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Beheben und aufräumen",
               "description": "Lesen Sie das Ergebnis je Dienst ab und schließen Sie die Lücken, bevor ein echter Ausfall sie findet. Löschen Sie danach die Übungskopie, damit der Standby seinen Speicherplatz zurückbekommt.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ],
           "title": "Den Failover auf einem Standby proben"
@@ -6902,7 +6902,7 @@
               "title": "Sichern",
               "description": "Jedes Backup lädt nur die 4-MiB-Stücke des Datenträgers hoch, die sich geändert haben, verschlüsselt, bevor sie die Maschine verlassen. Die Maschine kann Backups hinzufügen, sie aber weder löschen noch überschreiben.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Warten",
@@ -6914,7 +6914,7 @@
               "title": "Wiederherstellen",
               "description": "Die Backup-Punkte sind weiterhin da. Sie liegen außerhalb der Maschine, ein Maschinenausfall reißt sie also nicht mit, und eine Wiederherstellung bringt die ganze App samt Daten als neue Kopie auf jedem unterstützten Server zurück und startet die App.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ],
           "title": "Uploads nur zum Anlegen. Verzögertes Löschen."
@@ -7031,7 +7031,7 @@
       "infrastructureCosts": {
         "blurb": "Schluss mit dem Bezahlen für ungenutzte Umgebungen",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag loadtest --up",
+          "command": "rdc repo fork orders --tag loadtest --up",
           "description": "Kopien auf Abruf sind eingebaut. Erstellen Sie ein kostenloses Konto.",
           "primaryCta": "Kostenloses Konto erstellen",
           "title": "Kopien nur bezahlen, solange Sie sie nutzen"
@@ -7061,7 +7061,7 @@
               "title": "Hochfahren",
               "description": "Erstellen Sie eine Kopie der Produktion, wenn ein Test eine braucht. Die Kopie teilt sich den Plattenplatz mit dem Original, daher belegen nur ihre Änderungen neuen Platz.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Nutzen",
@@ -7072,7 +7072,7 @@
               "title": "Abbauen",
               "description": "Löschen Sie die Kopie nach der Arbeit, und ihr Plattenplatz kommt zurück. Eine nur gestoppte Kopie behält ihren Plattenplatz bis zum Löschen.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ],
           "title": "Eine Kopie für den Test erstellen, danach löschen"
@@ -7988,7 +7988,7 @@
       "rapidRecovery": {
         "blurb": "In Minuten den Stand vor dem Angriff wiederherstellen",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
           "primaryCta": "Kostenloses Konto erstellen",
           "description": "Stellen Sie die erste App von einem sauberen Zeitpunkt wieder her. Erstellen Sie ein kostenloses Konto.",
           "title": "Die Wiederherstellung schneller machen als den Neuaufbau"
@@ -8019,20 +8019,20 @@
           "steps": [
             {
               "title": "Den sauberen Zeitpunkt finden",
-              "description": "Listen Sie jeden Snapshot von shop mit seiner Zeit auf und finden Sie den letzten vor dem Angriff.",
-              "command": "rdc backup manifests shop -o json",
+              "description": "Listen Sie jeden Snapshot des Bestellsystems mit seiner Zeit auf und finden Sie den letzten vor dem Angriff.",
+              "command": "rdc backup manifests orders -o json",
               "icon": "eye"
             },
             {
               "title": "Wiederherstellen",
               "description": "Stellen Sie diesen Snapshot als neue Kopie wieder her: jeden Container, alle Daten, alle Einstellungen. Die Wiederherstellung wartet auf die Health-Checks der Dienste.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
               "icon": "refresh"
             },
             {
               "title": "Beweise sichern",
-              "description": "Der angegriffene Shop bleibt, wie er war. In bezahlten Tarifen bewahrt das Ausrufen eines Vorfalls einen Snapshot davon für die Untersuchung auf.",
-              "command": "rdc incident declare shop",
+              "description": "Das angegriffene System bleibt, wie es war. In bezahlten Tarifen bewahrt das Ausrufen eines Vorfalls einen Snapshot davon für die Untersuchung auf.",
+              "command": "rdc incident declare orders",
               "icon": "arrow-right-circle"
             }
           ],
@@ -12502,22 +12502,22 @@
         "backupNow": "Bestellsystem jetzt sichern",
         "moveShop": "Bestellsystem nach {targetCity} verschieben",
         "debugCopy": "Einen Bug an einer Kopie von app debuggen",
-        "deleteLoadtest": "Die Lasttest-Kopie von shop löschen",
-        "attackCopy": "Eine Kopie von shop zum Angreifen",
+        "deleteLoadtest": "Die Lasttest-Kopie des Bestellsystems löschen",
+        "attackCopy": "Eine Kopie des Bestellsystems zum Angreifen",
         "advisoryAll": "Jede App gegen den neuen Sicherheitshinweis prüfen",
         "immutableBackups": "Prüfen, wie Backups geschützt sind",
-        "rapidRecovery": "shop von vor dem Angriff wiederherstellen",
+        "rapidRecovery": "Bestellsystem von vor dem Angriff wiederherstellen",
         "safeUpdate": "Ein Update an einer Kopie von website testen",
         "restoreApp": "accounting aus dem Backup wiederherstellen",
         "retentionPreview": "Das nächste Backup-Aufräumen in der Vorschau ansehen",
         "verifyBackup": "Belegen, dass sich das Backup der letzten Nacht wiederherstellen lässt",
-        "restoreElsewhere": "shop in Paris hochfahren",
+        "restoreElsewhere": "Bestellsystem in Paris hochfahren",
         "failoverDrill": "Eine Wiederherstellungsübung auf einem Standby ausführen",
         "moveCluster": "Den prod-Cluster nach server-2 verschieben",
         "migrateEncrypted": "accounting nach Helsinki verschieben",
         "auditVerify": "Das Audit-Protokoll auf bearbeitete Zeilen prüfen",
         "configWhere": "Wo wird unsere Konfiguration gespeichert?",
-        "restoreShop": "shop von vor dem Angriff wiederherstellen",
+        "restoreShop": "Bestellsystem von vor dem Angriff wiederherstellen",
         "pipelineCopy": "Jedem Pull-Request eine eigene Kopie von app geben",
         "keyHolders": "Wer kann files öffnen?",
         "agentFix": "Einen Agenten das innerhalb von Grenzen beheben lassen",

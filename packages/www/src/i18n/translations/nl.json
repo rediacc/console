@@ -955,8 +955,8 @@
           },
           {
             "id": "shop",
-            "question": "Ik heb één winkel op één server. Wat betaal ik?",
-            "answer": "Om te beginnen niets: het gratis account kost {{zero}}, vraagt geen betaalgegevens en dekt {{freeAccount}} machines en één gebruiker. Is uw winkel een bedrijf met minder dan 50 medewerkers en minder dan USD 500.000 aan omzet plus financiering in de afgelopen 12 maanden, dan is Professional ook gratis, één per bedrijf. In alle andere gevallen geldt: Professional kost {{proMonthly}} per licentie per maand of {{proAnnual}} per licentie per jaar, plus btw waar van toepassing, en één licentie dekt tot {{perLicense}} machines."
+            "question": "Ik heb één app op één server. Wat betaal ik?",
+            "answer": "Om te beginnen niets: het gratis account kost {{zero}}, vraagt geen betaalgegevens en dekt {{freeAccount}} machines en één gebruiker. Heeft uw bedrijf minder dan 50 medewerkers en minder dan USD 500.000 aan omzet plus financiering in de afgelopen 12 maanden, dan is Professional ook gratis, één per bedrijf. In alle andere gevallen geldt: Professional kost {{proMonthly}} per licentie per maand of {{proAnnual}} per licentie per jaar, plus btw waar van toepassing, en één licentie dekt tot {{perLicense}} machines."
           },
           {
             "id": "start",
@@ -1472,14 +1472,14 @@
           },
           "repositories": {
             "label": "Apps (repository's)",
-            "tip": "Eén applicatie met zijn gegevens en instellingen, bewaard in één versleutelde schijfimage die een repository heet. Een webwinkel met zijn database en geüploade bestanden is één app. Kopieën tellen niet. Geen git-repository.",
-            "example": "bijv. een webwinkel met database = 1 app",
+            "tip": "Eén applicatie met zijn gegevens en instellingen, bewaard in één versleutelde schijfimage die een repository heet. Een bestelsysteem met zijn database en geüploade bestanden is één app. Kopieën tellen niet. Geen git-repository.",
+            "example": "bijv. een bestelsysteem met database = 1 app",
             "caption": "Eén geheel bij kopie, back-up en verhuizing"
           },
           "repoSize": {
             "label": "Grootste app (repository)",
             "tip": "De grootste afzonderlijke app die het abonnement kan bevatten, met zijn gegevens. Voor meer gegevens is een hoger abonnement nodig.",
-            "example": "bijv. de app, database en bestanden van de webwinkel samen"
+            "example": "bijv. het bestelsysteem, de database en de bestanden samen"
           },
           "setups": {
             "label": "Nieuwe apps en kopieën per maand",
@@ -1815,7 +1815,7 @@
           "valueOne": "1 app",
           "valueMany": "{{n}} apps",
           "valueMore": "meer dan {{n}} apps",
-          "tip": "Eén app met database, bestanden en instellingen. Een webwinkel met zijn database en geüploade bestanden is één app. Kopieën tellen niet. Rediacc noemt een app met zijn gegevens een repository."
+          "tip": "Eén app met database, bestanden en instellingen. Een bestelsysteem met zijn database en geüploade bestanden is één app. Kopieën tellen niet. Rediacc noemt een app met zijn gegevens een repository."
         },
         "over": "meer dan {{n}}",
         "included": {
@@ -4345,7 +4345,7 @@
               "title": "Starten",
               "description": "Maak een kopie van productie wanneer een test er een nodig heeft. De kopie deelt schijfruimte met het origineel, dus alleen haar wijzigingen nemen nieuwe ruimte in.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Gebruiken",
@@ -4356,7 +4356,7 @@
               "title": "Opruimen",
               "description": "Verwijder de kopie als het werk klaar is, en de schijfruimte komt terug. Een kopie die alleen is gestopt, houdt schijfruimte bezet tot u de kopie verwijdert.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4407,7 +4407,7 @@
           "title": "Betaal alleen voor kopieën zolang u ze gebruikt",
           "description": "Kopieën op aanvraag zijn ingebouwd. Maak een gratis account aan.",
           "primaryCta": "Gratis account aanmaken",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "Een kopie deelt de blokken van het origineel en gebruikt alleen nieuwe schijfruimte voor wat erin wijzigt. Door de kopie te verwijderen komt precies die ruimte terug. Een gestopte kopie houdt schijfruimte bezet tot u de kopie verwijdert."
@@ -4810,7 +4810,7 @@
               "title": "Back-up",
               "description": "Elke back-up uploadt alleen de stukken van 4 MiB van de schijf die zijn gewijzigd, versleuteld voordat ze vertrekken. De machine kan back-ups toevoegen, maar niet verwijderen of overschrijven.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Wachten",
@@ -4822,7 +4822,7 @@
               "title": "Herstellen",
               "description": "De back-uppunten zijn er nog. Ze staan buiten de machine, dus een defecte machine neemt ze niet mee, en een herstel brengt de hele app met zijn gegevens terug als nieuwe kopie op elke ondersteunde server en start de app.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5661,7 +5661,7 @@
               "title": "Failover",
               "description": "Herstel op een gezonde machine op een andere locatie de repository uit de back-ups die daar staan. Wat na de laatste snapshot is geschreven, zit er niet in.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5713,7 +5713,7 @@
           "title": "Laat het bedrijf niet van één cloud afhangen",
           "description": "Herstel op een andere locatie. Maak een gratis account aan.",
           "primaryCta": "Gratis account aanmaken",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5819,19 +5819,19 @@
               "title": "Simuleren",
               "description": "Een oefenkopie van de omgeving wordt op een stand-bymachine hersteld. De live systemen worden niet aangeraakt.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Observeren",
               "description": "De kopie start op de stand-by, en elke dienst moet zijn gezondheidscontrole doorstaan. Eén opdracht toont de gezondheid op elk moment opnieuw.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Verhelpen en opruimen",
               "description": "Lees per dienst geslaagd of mislukt en dicht de gaten voordat een echte storing ze vindt. Verwijder daarna de oefenkopie om de stand-by haar schijfruimte terug te geven.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5892,7 +5892,7 @@
           "title": "Test vandaag het failoverplan",
           "description": "Voer de eerste DR-test uit. Maak een gratis account aan.",
           "primaryCta": "Gratis account aanmaken",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6345,7 +6345,7 @@
               "title": "Kopiëren",
               "description": "Maak een kopie van productie. Ze start zonder de opgeslagen geheimen van de repository, en haar uitgaande verkeer is beperkt tot containerregistries. Inloggegevens die in een image of volume zijn ingebouwd, gaan mee, ga dus zorgvuldig met de kopie om.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Aanvallen",
@@ -6356,7 +6356,7 @@
               "title": "Oplossen",
               "description": "Los op wat de test vond en verwijder daarna de kopie. De aanval liep op de kopie, niet op productie.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6392,7 +6392,7 @@
           "title": "Vind de zwakke plekken eerst op een kopie",
           "description": "Fork productie voor de eerste aanvalstest. Maak een gratis account aan.",
           "primaryCta": "Gratis account aanmaken",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7164,20 +7164,20 @@
             {
               "title": "Vind het schone punt",
               "icon": "eye",
-              "description": "Bekijk elke snapshot van shop met het tijdstip en zoek de laatste van vóór de aanval.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Bekijk elke snapshot van het bestelsysteem met het tijdstip en zoek de laatste van vóór de aanval.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Herstellen",
               "icon": "refresh",
               "description": "Herstel die snapshot als nieuwe kopie: elke container, alle gegevens, alle instellingen. Het herstel wacht op de gezondheidscontroles van de diensten.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Bewaar het bewijs",
               "icon": "arrow-right-circle",
-              "description": "De aangevallen shop blijft zoals hij was. Meldt u bij een betaald abonnement een incident, dan blijft er een snapshot van de shop bewaard voor het onderzoek.",
-              "command": "rdc incident declare shop"
+              "description": "Het aangevallen systeem blijft zoals het was. Meldt u bij een betaald abonnement een incident, dan blijft er een snapshot van het systeem bewaard voor het onderzoek.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7227,7 +7227,7 @@
           "title": "Maak herstellen sneller dan heropbouwen",
           "description": "Herstel de eerste app vanaf een schoon punt. Maak een gratis account aan.",
           "primaryCta": "Gratis account aanmaken",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7879,7 +7879,7 @@
           "description": "Zet een back-up terug op een reservemachine en controleer of die gezond opstart. Maak een gratis account aan, zonder verkoopgesprek.",
           "primaryCta": "Gratis account aanmaken",
           "secondary": "Plan een architectuurreview",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Beschermen, oefenen en de uitweg openhouden",
@@ -7888,19 +7888,19 @@
               "title": "Beschermen",
               "description": "Alleen de gewijzigde delen worden geüpload, en de back-upopslag ziet alleen versleutelde gegevens.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Oefenen",
               "description": "Zet de back-up als oefenkopie terug op een stand-bymachine. De kopie moet de gezondheidscontrole doorstaan terwijl de live app blijft werken, daarna verwijdert u die.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Houd de uitweg open",
               "description": "De gegevens staan op een eigen bestandssysteem, in standaard Linux-opslag, dus een repository naar een andere provider verplaatsen is één opdracht in plaats van een migratieproject.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8020,19 +8020,19 @@
               "title": "Beschermen",
               "description": "Back-ups draaien op uw eigen machines en uploaden alleen versleutelde wijzigingen. De opslag bevat versleutelde gegevens, en de sleutels blijven in uw configuratie.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Herstellen",
               "description": "Herstel na een aanval of een mislukte deployment de laatste schone snapshot als nieuwe kopie en controleer of die gezond is voordat die live gaat. In de eigen vastgelegde tests van Rediacc (oktober 2026) duurde het herstel van een repository van 4 GB uit de back-upopslag ongeveer 2 tot 3 minuten, voordat de apps ervan waren gestart.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Vrij blijven om te vertrekken",
               "description": "De gegevens staan op uw eigen bestandssysteem in standaard Linux-opslag, dus verhuizen naar een andere provider begint met een kopie die u zelf maakt.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8144,7 +8144,7 @@
               "title": "Bedienen",
               "description": "Controleer, fork en herstel via opdrachten die in JSON antwoorden. Een wijziging aan productie wacht op uw goedkeuring.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12488,22 +12488,22 @@
         "cve": "Bekende misbruikte kwetsbaarheden op Frankfurt",
         "backupNow": "Nu een back-up van het bestelsysteem maken",
         "debugCopy": "Een bug onderzoeken op een kopie van app",
-        "deleteLoadtest": "De belastingtestkopie van shop verwijderen",
-        "attackCopy": "Een kopie van shop om aan te vallen",
+        "deleteLoadtest": "De belastingtestkopie van het bestelsysteem verwijderen",
+        "attackCopy": "Een kopie van het bestelsysteem om aan te vallen",
         "advisoryAll": "Elke app toetsen aan het nieuwe advies",
         "immutableBackups": "Controleren hoe back-ups beschermd zijn",
-        "rapidRecovery": "shop herstellen van vóór de aanval",
+        "rapidRecovery": "Het bestelsysteem herstellen van vóór de aanval",
         "safeUpdate": "Een update testen op een kopie van website",
         "restoreApp": "accounting herstellen uit back-up",
         "retentionPreview": "Voorbeeld van de volgende back-upopschoning",
         "verifyBackup": "Aantonen dat de back-up van vannacht herstelt",
-        "restoreElsewhere": "shop opstarten in Parijs",
+        "restoreElsewhere": "Het bestelsysteem opstarten in Parijs",
         "failoverDrill": "Een hersteloefening op een reservemachine doen",
         "moveCluster": "Het prodcluster naar server-2 verplaatsen",
         "migrateEncrypted": "accounting naar Helsinki verplaatsen",
         "auditVerify": "Het auditlogboek controleren op bewerkte regels",
         "configWhere": "Waar wordt onze configuratie bewaard?",
-        "restoreShop": "shop herstellen van vóór de aanval",
+        "restoreShop": "Het bestelsysteem herstellen van vóór de aanval",
         "pipelineCopy": "Elk pull request een eigen kopie van app geven",
         "keyHolders": "Wie kan files openen?",
         "agentFix": "Een agent het laten oplossen, binnen grenzen",

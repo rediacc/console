@@ -958,8 +958,8 @@
           },
           {
             "id": "shop",
-            "question": "Minulla on yksi kauppa ja yksi palvelin. Mitä maksan?",
-            "answer": "Aloittaminen ei maksa mitään: Free-tilin hinta on {{zero}}, se ei vaadi maksutietoja ja kattaa {{freeAccount}} konetta ja yhden käyttäjän. Jos kauppasi on alle 50 hengen yritys, jonka liikevaihto ja rahoitus yhteensä ovat alle 500 000 USD viimeisten 12 kuukauden ajalta, myös Professional on maksuton, yksi yritystä kohti. Muuten Professional maksaa {{proMonthly}} lisenssiä kohti kuukaudessa tai {{proAnnual}} lisenssiä kohti vuodessa, lisäksi arvonlisävero soveltuvin osin, ja yksi lisenssi kattaa enintään {{perLicense}} konetta."
+            "question": "Minulla on yksi sovellus yhdellä palvelimella. Mitä maksan?",
+            "answer": "Aloittaminen ei maksa mitään: Free-tilin hinta on {{zero}}, se ei vaadi maksutietoja ja kattaa {{freeAccount}} konetta ja yhden käyttäjän. Jos yrityksessäsi on alle 50 henkeä ja sen liikevaihto ja rahoitus yhteensä ovat alle 500 000 USD viimeisten 12 kuukauden ajalta, myös Professional on maksuton, yksi yritystä kohti. Muuten Professional maksaa {{proMonthly}} lisenssiä kohti kuukaudessa tai {{proAnnual}} lisenssiä kohti vuodessa, lisäksi arvonlisävero soveltuvin osin, ja yksi lisenssi kattaa enintään {{perLicense}} konetta."
           },
           {
             "id": "start",
@@ -1475,14 +1475,14 @@
           },
           "repositories": {
             "label": "Sovellukset (säilöt)",
-            "tip": "Yksi sovellus tietoineen ja asetuksineen, yhdessä salatussa levykuvassa, jota kutsutaan säilöksi. Verkkokauppa tietokantoineen ja ladattuine tiedostoineen on yksi sovellus. Kopioita ei lasketa. Ei ole git-säilö.",
-            "example": "esim. verkkokauppa tietokantoineen = 1 sovellus",
+            "tip": "Yksi sovellus tietoineen ja asetuksineen, yhdessä salatussa levykuvassa, jota kutsutaan säilöksi. Tilausjärjestelmä tietokantoineen ja ladattuine tiedostoineen on yksi sovellus. Kopioita ei lasketa. Ei ole git-säilö.",
+            "example": "esim. tilausjärjestelmä tietokantoineen = 1 sovellus",
             "caption": "Kopioi, varmuuskopioi ja siirrä yhtenä"
           },
           "repoSize": {
             "label": "Suurin sovellus (säilö)",
             "tip": "Suurin yksittäinen sovellus, jonka paketti sallii, tietoineen. Suurempi datamäärä vaatii laajemman paketin.",
-            "example": "esim. verkkokaupan sovellus, tietokanta ja tiedostot yhteensä"
+            "example": "esim. tilausjärjestelmä, sen tietokanta ja tiedostot yhteensä"
           },
           "setups": {
             "label": "Uudet sovellukset ja kopiot kuukaudessa",
@@ -1818,7 +1818,7 @@
           "valueOne": "1 sovellus",
           "valueMany": "{{n}} sovellusta",
           "valueMore": "yli {{n}} sovellusta",
-          "tip": "Yksi sovellus tietokantoineen, tiedostoineen ja asetuksineen. Verkkokauppa tietokantoineen ja ladattuine tiedostoineen on yksi sovellus. Kopioita ei lasketa. Rediacc kutsuu sovellusta tietoineen säilöksi."
+          "tip": "Yksi sovellus tietokantoineen, tiedostoineen ja asetuksineen. Tilausjärjestelmä tietokantoineen ja ladattuine tiedostoineen on yksi sovellus. Kopioita ei lasketa. Rediacc kutsuu sovellusta tietoineen säilöksi."
         },
         "over": "yli {{n}}",
         "included": {
@@ -4340,7 +4340,7 @@
               "title": "Pystytä",
               "description": "Tee tuotannosta kopio, kun testi tarvitsee sitä. Kopio jakaa levytilaa alkuperäisen kanssa, joten vain sen muutokset vievät uutta tilaa.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Käytä",
@@ -4351,7 +4351,7 @@
               "title": "Pura",
               "description": "Poista kopio, kun työ on tehty, niin sen levytila vapautuu. Pelkästään pysäytetty kopio pitää levytilansa, kunnes se poistetaan.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4402,7 +4402,7 @@
           "title": "Maksa kopioista vain, kun käytät niitä",
           "description": "Kopiot tarpeen mukaan ovat valmiina. Luo maksuton tili.",
           "primaryCta": "Luo maksuton tili",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "Kopio jakaa alkuperäisen lohkot ja vie uutta levytilaa vain muuttamansa verran. Kopion poistaminen vapauttaa täsmälleen sen tilan. Pysäytetty kopio pitää levytilansa, kunnes se poistetaan."
@@ -4801,7 +4801,7 @@
               "title": "Varmuuskopioi",
               "description": "Jokainen varmuuskopio lähettää vain levyn muuttuneet 4 MiB:n palat, salattuina jo ennen lähtöä. Kone voi lisätä varmuuskopioita mutta ei poistaa eikä korvata niitä.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Odota",
@@ -4813,7 +4813,7 @@
               "title": "Palauta",
               "description": "Varmuuskopiopisteet ovat yhä tallessa. Ne säilytetään koneen ulkopuolella, joten vikaantunut kone ei vie niitä mukanaan, ja palautus tuo koko sovelluksen tietoineen takaisin uutena kopiona mille tahansa tuetulle palvelimelle ja käynnistää sovelluksen.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5652,7 +5652,7 @@
               "title": "Siirry varalle",
               "description": "Palauta säilö toisen sijainnin toimivalle koneelle sinne tallennetuista varmuuskopioista. Viimeisimmän tilannevedoksen jälkeen kirjoitettu ei ole siinä mukana.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5704,7 +5704,7 @@
           "title": "Älä jätä liiketoimintaa yhden pilven varaan",
           "description": "Palauta toiseen sijaintiin. Luo maksuton tili.",
           "primaryCta": "Luo maksuton tili",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5810,19 +5810,19 @@
               "title": "Simuloi",
               "description": "Ympäristöstä palautetaan harjoituskopio varakoneelle. Tuotantojärjestelmiin ei kosketa.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Seuraa",
               "description": "Kopio käynnistyy varakoneella, ja jokaisen palvelun on läpäistävä kuntotarkistuksensa. Yksi komento näyttää kunnon uudelleen milloin tahansa.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Korjaa ja siivoa",
               "description": "Lue palvelukohtaiset tulokset ja korjaa puutteet ennen kuin oikea katko löytää ne. Poista sitten harjoituskopio, niin varakone saa levytilansa takaisin.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5883,7 +5883,7 @@
           "title": "Testaa varalle siirtyminen tänään",
           "description": "Aja ensimmäinen DR-testi. Luo maksuton tili.",
           "primaryCta": "Luo maksuton tili",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6336,7 +6336,7 @@
               "title": "Kopioi",
               "description": "Tee tuotannosta kopio. Se käynnistyy ilman säilöön tallennettuja salaisuuksia, ja sen lähtevä liikenne on rajattu konttirekistereihin. Levykuvaan tai taltioon sisällytetyt tunnistetiedot tulevat mukaan, joten käsittele kopiota huolella.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Hyökkää",
@@ -6347,7 +6347,7 @@
               "title": "Korjaa",
               "description": "Korjaa testin löydökset ja poista sitten kopio. Hyökkäys kohdistui kopioon, ei tuotantoon.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6383,7 +6383,7 @@
           "title": "Etsi heikot kohdat ensin kopiolta",
           "description": "Haarauta tuotanto ensimmäistä hyökkäystestiä varten. Luo maksuton tili.",
           "primaryCta": "Luo maksuton tili",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7151,20 +7151,20 @@
             {
               "title": "Löydä puhdas ajankohta",
               "icon": "eye",
-              "description": "Listaa shop-säilön kaikki tilannevedokset aikoineen ja etsi viimeinen ennen hyökkäystä otettu.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Listaa tilausjärjestelmän kaikki tilannevedokset aikoineen ja etsi viimeinen ennen hyökkäystä otettu.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Palauta",
               "icon": "refresh",
               "description": "Palauta tilannevedos uutena kopiona: kaikki kontit, kaikki tiedot, kaikki asetukset. Palautus odottaa palveluiden kuntotarkistuksia.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Säilytä todisteet",
               "icon": "arrow-right-circle",
-              "description": "Hyökkäyksen kohteeksi joutunut shop-säilö pysyy ennallaan. Maksullisissa paketeissa tietoturvapoikkeaman ilmoittaminen säilyttää siitä tilannevedoksen tutkintaa varten.",
-              "command": "rdc incident declare shop"
+              "description": "Hyökkäyksen kohteeksi joutunut järjestelmä pysyy ennallaan. Maksullisissa paketeissa tietoturvapoikkeaman ilmoittaminen säilyttää siitä tilannevedoksen tutkintaa varten.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7214,7 +7214,7 @@
           "title": "Tee palautuksesta nopeampi kuin uudelleenrakennus",
           "description": "Palauta ensimmäinen sovellus puhtaasta ajankohdasta. Luo maksuton tili.",
           "primaryCta": "Luo maksuton tili",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7866,7 +7866,7 @@
           "description": "Palauta varmuuskopio varakoneelle ja tarkista, että se käynnistyy kunnossa. Luo maksuton tili, ilman myyntipuhelua.",
           "primaryCta": "Luo maksuton tili",
           "secondary": "Varaa arkkitehtuurikatselmus",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Suojaa, harjoittele ja pidä ulospääsy avoinna",
@@ -7875,19 +7875,19 @@
               "title": "Suojaa",
               "description": "Vain muuttuneet osat lähetetään, ja varmuuskopiovarasto näkee vain salattua dataa.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Harjoittele",
               "description": "Palauta se varakoneelle harjoituskopiona. Kopion on läpäistävä kuntotarkistus, kun tuotantosovellus jatkaa palvelemista, ja sitten poistat sen.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Pidä ulospääsy avoinna",
               "description": "Data on omistamassasi tiedostojärjestelmässä tavallisessa Linux-tallennustilassa, joten säilön siirto toiselle palveluntarjoajalle on yksi komento eikä siirtoprojekti.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8007,19 +8007,19 @@
               "title": "Suojaa",
               "description": "Varmuuskopiot ajetaan omistamillasi koneilla, ja niistä lähetetään vain salatut muutokset. Varastossa on salattua dataa, ja avaimet pysyvät konfiguraatiossasi.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Toivu",
               "description": "Palauta hyökkäyksen tai epäonnistuneen käyttöönoton jälkeen viimeinen puhdas tilannevedos uutena kopiona ja tarkista, että se on kunnossa, ennen kuin se otetaan tuotantoon. Rediaccin omissa tallennetuissa testeissä (lokakuu 2026) 4 Gt:n säilön palautus varmuuskopiovarastosta kesti noin 2–3 minuuttia ennen sen sovellusten käynnistämistä.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Pysy vapaana lähtemään",
               "description": "Data on omassa tiedostojärjestelmässäsi tavallisessa Linux-tallennustilassa, joten siirto toiselle palveluntarjoajalle alkaa kopiolla, jonka teet itse.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8131,7 +8131,7 @@
               "title": "Käytä",
               "description": "Tarkista, haarauta ja palauta komennoilla, jotka vastaavat JSON-muodossa. Tuotantoon kohdistuva muutos odottaa hyväksyntääsi.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12475,22 +12475,22 @@
         "cve": "Tunnetusti hyväksikäytetyt haavoittuvuudet: Frankfurt",
         "backupNow": "Varmuuskopioi tilausjärjestelmä nyt",
         "debugCopy": "Selvitä bugi app-kopiossa",
-        "deleteLoadtest": "Poista shop-säilön kuormitustestikopio",
-        "attackCopy": "Kopio shopista hyökkäystestiin",
+        "deleteLoadtest": "Poista tilausjärjestelmän kuormitustestikopio",
+        "attackCopy": "Kopio tilausjärjestelmästä hyökkäystestiin",
         "advisoryAll": "Tarkista kaikki sovellukset uuden tiedotteen varalta",
         "immutableBackups": "Tarkista, miten varmuuskopiot on suojattu",
-        "rapidRecovery": "Palauta shop hyökkäystä edeltävään tilaan",
+        "rapidRecovery": "Palauta tilausjärjestelmä hyökkäystä edeltävään tilaan",
         "safeUpdate": "Testaa päivitys website-kopiossa",
         "restoreApp": "Palauta accounting varmuuskopiosta",
         "retentionPreview": "Esikatsele seuraava varmuuskopioiden siivous",
         "verifyBackup": "Todista, että viime yön varmuuskopio palautuu",
-        "restoreElsewhere": "Käynnistä shop Pariisissa",
+        "restoreElsewhere": "Käynnistä tilausjärjestelmä Pariisissa",
         "failoverDrill": "Aja palautusharjoitus varakoneella",
         "moveCluster": "Siirrä tuotantoklusteri koneelle server-2",
         "migrateEncrypted": "Siirrä accounting Helsinkiin",
         "auditVerify": "Tarkista, onko auditointilokissa muokattuja rivejä",
         "configWhere": "Missä konfiguraatiomme säilytetään?",
-        "restoreShop": "Palauta shop hyökkäystä edeltävään tilaan",
+        "restoreShop": "Palauta tilausjärjestelmä hyökkäystä edeltävään tilaan",
         "pipelineCopy": "Anna jokaiselle pull requestille oma app-kopio",
         "keyHolders": "Kuka voi avata tiedostot?",
         "agentFix": "Anna agentin korjata se rajojen puitteissa",

@@ -42,18 +42,18 @@ export const AI_PAGE_HREF = '/ai';
 export type TerminalLine = { kind: 'command' | 'refused' | 'hint' | 'ok'; text: string };
 
 /**
- * The four lines the film shows, as a captioned illustration. Invented names (shop, fra-1). The refusal is the
+ * The four lines the film shows, as a captioned illustration. Invented names (orders, fra-1). The refusal is the
  * CLI's own message (packages/cli/src/i18n/locales/en/cli.json `grandGuard`, first two sentences), the hint its
  * first workflow step with the tag filled in.
  */
 export const AGENT_TERMINAL_LINES: readonly TerminalLine[] = [
-  { kind: 'command', text: 'rdc repo up shop@fra-1' },
+  { kind: 'command', text: 'rdc repo up orders@fra-1' },
   {
     kind: 'refused',
-    text: '"shop" is a grand (production) repository. Agents cannot modify grand repositories directly.',
+    text: '"orders" is a grand (production) repository. Agents cannot modify grand repositories directly.',
   },
-  { kind: 'hint', text: 'Use a fork instead: rdc repo fork shop --tag fix' },
-  { kind: 'ok', text: 'rdc repo fork shop --tag fix' },
+  { kind: 'hint', text: 'Use a fork instead: rdc repo fork orders --tag fix' },
+  { kind: 'ok', text: 'rdc repo fork orders --tag fix' },
 ];
 
 /** The prompt in front of an agent's command. */

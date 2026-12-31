@@ -955,8 +955,8 @@
           },
           {
             "id": "shop",
-            "question": "Imam jednu trgovinu na jednom poslužitelju. Koliko plaćam?",
-            "answer": "Za početak ništa: besplatni korisnički račun stoji {{zero}}, ne traži podatke o plaćanju i pokriva jednog korisnika i {{freeAccount}} stroja. Ako je vaša trgovina tvrtka s manje od 50 zaposlenih i manje od 500.000 USD prihoda i ulaganja u posljednjih 12 mjeseci, besplatan je i Professional, jedan po tvrtki. Inače Professional stoji {{proMonthly}} po licenci mjesečno ili {{proAnnual}} po licenci godišnje, uz PDV gdje se primjenjuje, a jedna licenca pokriva do {{perLicense}} strojeva."
+            "question": "Imam jednu aplikaciju na jednom poslužitelju. Koliko plaćam?",
+            "answer": "Za početak ništa: besplatni korisnički račun stoji {{zero}}, ne traži podatke o plaćanju i pokriva jednog korisnika i {{freeAccount}} stroja. Ako vaša tvrtka ima manje od 50 zaposlenih i manje od 500.000 USD prihoda i ulaganja u posljednjih 12 mjeseci, besplatan je i Professional, jedan po tvrtki. Inače Professional stoji {{proMonthly}} po licenci mjesečno ili {{proAnnual}} po licenci godišnje, uz PDV gdje se primjenjuje, a jedna licenca pokriva do {{perLicense}} strojeva."
           },
           {
             "id": "start",
@@ -1472,14 +1472,14 @@
           },
           "repositories": {
             "label": "Aplikacije (repozitoriji)",
-            "tip": "Jedna aplikacija s podacima i postavkama, pohranjena u jednoj šifriranoj slici diska koja se zove repozitorij. Web-trgovina s bazom podataka i prenesenim datotekama jedna je aplikacija. Kopije se ne broje. To nije git repozitorij.",
-            "example": "npr. web-trgovina s bazom = 1 aplikacija",
+            "tip": "Jedna aplikacija s podacima i postavkama, pohranjena u jednoj šifriranoj slici diska koja se zove repozitorij. Sustav narudžbi s bazom podataka i prenesenim datotekama jedna je aplikacija. Kopije se ne broje. To nije git repozitorij.",
+            "example": "npr. sustav narudžbi s bazom = 1 aplikacija",
             "caption": "Zajedno se kopiraju, spremaju u sigurnosnu kopiju i sele"
           },
           "repoSize": {
             "label": "Najveća aplikacija (repozitorij)",
             "tip": "Najveća pojedina aplikacija koju paket prima, s podacima. Za veće podatke potreban je viši paket.",
-            "example": "npr. aplikacija, baza i datoteke web-trgovine zajedno"
+            "example": "npr. sustav narudžbi, njegova baza i datoteke zajedno"
           },
           "setups": {
             "label": "Nove i kopirane aplikacije mjesečno",
@@ -1815,7 +1815,7 @@
           "valueOne": "1 aplikacija",
           "valueMany": "aplikacije: {{n}}",
           "valueMore": "više od {{n}} aplikacija",
-          "tip": "Jedna aplikacija s bazom podataka, datotekama i postavkama. Web-trgovina s bazom podataka i prenesenim datotekama jedna je aplikacija. Kopije se ne broje. Aplikaciju s njezinim podacima Rediacc zove repozitorij."
+          "tip": "Jedna aplikacija s bazom podataka, datotekama i postavkama. Sustav narudžbi s bazom podataka i prenesenim datotekama jedna je aplikacija. Kopije se ne broje. Aplikaciju s njezinim podacima Rediacc zove repozitorij."
         },
         "over": "više od {{n}}",
         "included": {
@@ -4333,7 +4333,7 @@
               "title": "Pokretanje",
               "description": "Napravite kopiju produkcije kad je testu potrebna. Kopija dijeli prostor na disku s izvornikom, pa novi prostor zauzimaju samo njezine promjene.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Korištenje",
@@ -4344,7 +4344,7 @@
               "title": "Uklanjanje",
               "description": "Izbrišite kopiju kad je posao gotov i njezin se prostor na disku vraća. Kopija koja je samo zaustavljena zadržava disk dok se ne izbriše.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4395,7 +4395,7 @@
           "title": "Plaćajte kopije samo dok ih koristite",
           "description": "Kopije na zahtjev već su ugrađene. Stvorite besplatni korisnički račun.",
           "primaryCta": "Besplatni korisnički račun",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "Kopija dijeli blokove izvornika i zauzima novi disk samo za ono što promijeni. Brisanjem kopije vraća se točno taj prostor. Zaustavljena kopija zadržava disk dok se ne izbriše."
@@ -4794,7 +4794,7 @@
               "title": "Sigurnosna kopija",
               "description": "Svaka sigurnosna kopija prenosi samo dijelove diska od 4 MiB koji su se promijenili, šifrirane prije slanja. Stroj može dodavati kopije, ali ih ne može izbrisati ni prebrisati.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Čekanje",
@@ -4806,7 +4806,7 @@
               "title": "Oporavak",
               "description": "Točke sigurnosnih kopija i dalje postoje. Pohranjene su izvan stroja, pa ih kvar stroja ne odnosi sa sobom, a obnova vraća cijelu aplikaciju i njezine podatke kao novu kopiju na bilo kojem podržanom poslužitelju i pokreće aplikaciju.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5649,7 +5649,7 @@
               "title": "Prebacivanje",
               "description": "Na ispravnom stroju na drugoj lokaciji obnovite repozitorij iz kopija koje su ondje pohranjene. Ono što je zapisano nakon posljednje snimke stanja nije u njoj.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5701,7 +5701,7 @@
           "title": "Ne kladite cijelo poslovanje na jedan oblak",
           "description": "Obnovite na drugoj lokaciji. Stvorite besplatni korisnički račun.",
           "primaryCta": "Besplatni korisnički račun",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5807,19 +5807,19 @@
               "title": "Simulacija",
               "description": "Probna kopija sustava obnavlja se na rezervnom stroju. Produkcijski sustavi ostaju netaknuti.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Promatranje",
               "description": "Kopija se pokreće na rezervnom stroju i svaka usluga mora proći provjeru ispravnosti. Jedna naredba u bilo kojem trenutku ponovno pokazuje njezinu ispravnost.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Popravak i čišćenje",
               "description": "Za svaku uslugu pročitajte je li prošla i popravite nedostatke prije nego što ih otkrije stvarni ispad. Zatim izbrišite probnu kopiju da rezervni stroj dobije natrag prostor na disku.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5880,7 +5880,7 @@
           "title": "Testirajte plan prebacivanja već danas",
           "description": "Provedite prvi DR test. Stvorite besplatni korisnički račun.",
           "primaryCta": "Besplatni korisnički račun",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6337,7 +6337,7 @@
               "title": "Kopiranje",
               "description": "Napravite kopiju produkcije. Pokreće se bez pohranjenih tajni repozitorija, a odlazni promet ograničen je na registre spremnika. Vjerodajnice ugrađene u sliku ili volumen prenose se, pa s kopijom postupajte pažljivo.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Napad",
@@ -6348,7 +6348,7 @@
               "title": "Popravak",
               "description": "Popravite ono što je test otkrio, zatim izbrišite kopiju. Napad se izvodio na kopiji, ne na produkciji.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6384,7 +6384,7 @@
           "title": "Slabe točke najprije pronađite na kopiji",
           "description": "Napravite fork produkcije za prvi test napada. Stvorite besplatni korisnički račun.",
           "primaryCta": "Besplatni korisnički račun",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7156,20 +7156,20 @@
             {
               "title": "Nađite čistu točku",
               "icon": "eye",
-              "description": "Popišite sve snimke stanja repozitorija shop s njihovim vremenom i nađite posljednju snimljenu prije napada.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Popišite sve snimke stanja sustava narudžbi s njihovim vremenom i nađite posljednju snimljenu prije napada.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Obnovite",
               "icon": "refresh",
               "description": "Obnovite tu snimku stanja kao novu kopiju: svaki spremnik, sve podatke, sve postavke. Obnova čeka provjere ispravnosti usluga.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Sačuvajte dokaze",
               "icon": "arrow-right-circle",
-              "description": "Napadnuti shop ostaje kakav je bio. U plaćenim paketima prijava incidenta čuva njegovu snimku stanja za istragu.",
-              "command": "rdc incident declare shop"
+              "description": "Napadnuti sustav ostaje kakav je bio. U plaćenim paketima prijava incidenta čuva njegovu snimku stanja za istragu.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7219,7 +7219,7 @@
           "title": "Neka obnova bude brža od ponovne izgradnje",
           "description": "Obnovite prvu aplikaciju iz čiste točke. Stvorite besplatni korisnički račun.",
           "primaryCta": "Besplatni korisnički račun",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7871,7 +7871,7 @@
           "description": "Obnovite kopiju na rezervni stroj i provjerite pokreće li se ispravno. Stvorite besplatni korisnički račun, bez prodajnog poziva.",
           "primaryCta": "Besplatni korisnički račun",
           "secondary": "Dogovorite pregled arhitekture",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Zaštitite, uvježbajte i zadržite izlaz otvorenim",
@@ -7880,19 +7880,19 @@
               "title": "Zaštitite",
               "description": "Prenose se samo promijenjeni dijelovi, a spremište kopija vidi samo šifrirane podatke.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Uvježbajte",
               "description": "Obnovite je na rezervni stroj kao probnu kopiju. Kopija mora proći provjeru ispravnosti dok produkcijska aplikacija i dalje radi, a zatim je izbrišete.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Zadržite izlaz",
               "description": "Podaci su na vašem datotečnom sustavu, u standardnoj Linux pohrani, pa je premještanje repozitorija k drugom pružatelju jedna naredba, a ne projekt migracije.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8012,19 +8012,19 @@
               "title": "Zaštitite",
               "description": "Kopiranje radi na vašim strojevima i prenosi samo šifrirane promjene. Spremište drži šifrirani sadržaj, a ključevi ostaju u vašoj konfiguraciji.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Oporavite",
               "description": "Nakon napada ili lošeg postavljanja obnovite posljednju čistu snimku stanja kao novu kopiju i provjerite je li ispravna prije puštanja u rad. U vlastitim zabilježenim testovima tvrtke Rediacc (listopad 2026.) obnova repozitorija od 4 GB iz spremišta kopija trajala je oko 2 do 3 minute, prije pokretanja njegovih aplikacija.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Slobodno otiđite",
               "description": "Podaci su na vašem datotečnom sustavu u standardnoj Linux pohrani, pa selidba k drugom pružatelju počinje kopijom koju napravite sami.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8136,7 +8136,7 @@
               "title": "Upravljajte",
               "description": "Provjeravajte, stvarajte forkove i obnavljajte naredbama koje odgovaraju u JSON formatu. Promjena na produkciji čeka vaše odobrenje.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12480,22 +12480,22 @@
         "cve": "Poznate iskorištavane ranjivosti na stroju Frankfurt",
         "backupNow": "Sigurnosno kopiraj sustav narudžbi odmah",
         "debugCopy": "Otkloni grešku na kopiji aplikacije app",
-        "deleteLoadtest": "Izbriši kopiju shop za test opterećenja",
-        "attackCopy": "Kopija aplikacije shop za napad",
+        "deleteLoadtest": "Izbriši kopiju sustava narudžbi za test opterećenja",
+        "attackCopy": "Kopija sustava narudžbi za napad",
         "advisoryAll": "Provjeri sve aplikacije prema novoj obavijesti",
         "immutableBackups": "Provjeri zaštitu sigurnosnih kopija",
-        "rapidRecovery": "Obnovi shop od prije napada",
+        "rapidRecovery": "Obnovi sustav narudžbi od prije napada",
         "safeUpdate": "Testiraj ažuriranje na kopiji website",
         "restoreApp": "Obnovi accounting iz sigurnosne kopije",
         "retentionPreview": "Pregledaj sljedeće čišćenje kopija",
         "verifyBackup": "Dokaži da se sinoćnja kopija može obnoviti",
-        "restoreElsewhere": "Podigni shop u Parizu",
+        "restoreElsewhere": "Podigni sustav narudžbi u Parizu",
         "failoverDrill": "Pokreni vježbu obnove na rezervnom stroju",
         "moveCluster": "Premjesti prod klaster na server-2",
         "migrateEncrypted": "Premjesti accounting u Helsinki",
         "auditVerify": "Provjeri ima li u revizijskom dnevniku izmijenjenih redaka",
         "configWhere": "Gdje se čuva naša konfiguracija?",
-        "restoreShop": "Obnovi shop od prije napada",
+        "restoreShop": "Obnovi sustav narudžbi od prije napada",
         "pipelineCopy": "Daj svakom pull requestu vlastitu kopiju app",
         "keyHolders": "Tko može otvoriti files?",
         "agentFix": "Neka agent popravi, unutar ograničenja",

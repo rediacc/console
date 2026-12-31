@@ -1944,7 +1944,7 @@
               "title": "運用",
               "description": "確認、フォーク、復元を、JSONで応答するコマンドで行います。本番への変更はあなたの承認を待ちます。",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ],
           "title": "接続のしかた"
@@ -2125,19 +2125,19 @@
               "title": "守る",
               "description": "バックアップは自社所有のマシンで実行され、アップロードされるのは暗号化された変更分だけ。ストアが保持するのは暗号文で、鍵はお客様の設定の中に残ります。",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "復旧する",
               "description": "攻撃や不具合のあるデプロイのあとは、最後に正常だったスナップショットを新しいコピーとして復元し、本番に戻す前に健全性を確認します。Rediacc自身の記録したテスト(2026年10月)では、バックアップストアからの4 GBのリポジトリの復元に約2〜3分かかりました(アプリの起動前の時点)。",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "いつでも自由に離れられる",
               "description": "データは標準的なLinuxストレージ上の、お客様自身のファイルシステムにあります。別のプロバイダーへの移行も、ご自身で作ったコピーから始められます。",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2276,7 +2276,7 @@
           "description": "予備のマシンにバックアップを復元し、正常に起動するか確認します。無料アカウントを作成するだけで、営業電話は不要です。",
           "primaryCta": "無料アカウントを作成",
           "secondary": "アーキテクチャレビューを予約",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "title": "最初の復元訓練を実行しましょう"
         },
         "howItWorks": {
@@ -2286,19 +2286,19 @@
               "title": "守る",
               "description": "アップロードされるのは変更された部分だけで、バックアップストアが見るのは暗号化されたデータのみです。",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "予行演習する",
               "description": "待機用のマシンに、訓練用のコピーとして復元します。稼働中のアプリがサービスを続ける間に、コピーがヘルスチェックに合格する必要があります。確認できたら、コピーは削除します。",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "出口を開けておく",
               "description": "データは標準的なLinuxストレージの、自社所有のファイルシステム上にあります。そのため、リポジトリを別のプロバイダーへ移すのは、移行プロジェクトではなくコマンド1つで済みます。",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2920,14 +2920,14 @@
           },
           "repositories": {
             "label": "アプリ（リポジトリ）",
-            "tip": "一つのアプリケーションとそのデータや設定を、リポジトリと呼ぶ一つの暗号化ディスクイメージにまとめたものです。データベースとアップロードされたファイルを含むWebショップは、一つのアプリです。コピーはカウントされません。gitのリポジトリとは別物です。",
-            "example": "例：データベースを含むWebショップ＝アプリ1個",
+            "tip": "一つのアプリケーションとそのデータや設定を、リポジトリと呼ぶ一つの暗号化ディスクイメージにまとめたものです。データベースとアップロードされたファイルを含む受注システムは、一つのアプリです。コピーはカウントされません。gitのリポジトリとは別物です。",
+            "example": "例：データベースを含む受注システム＝アプリ1個",
             "caption": "まとめてコピー、バックアップ、移動"
           },
           "repoSize": {
             "label": "最大のアプリ（リポジトリ）",
             "tip": "プランで扱える単一アプリの最大サイズ（データを含む）。より大きなデータには上位プランが必要です。",
-            "example": "例：Webショップのアプリ、データベース、ファイルの合計"
+            "example": "例：受注システムとそのデータベース、ファイルの合計"
           },
           "setups": {
             "label": "月あたりのアプリ作成・コピー数",
@@ -3225,7 +3225,7 @@
           "valueOne": "アプリ1個",
           "valueMany": "アプリ{{n}}個",
           "valueMore": "アプリ{{n}}個超",
-          "tip": "一つのアプリとそのデータベース、ファイル、設定です。データベースとアップロードされたファイルを含むWebショップは、一つのアプリです。コピーは数えません。Rediaccでは、アプリとそのデータをリポジトリと呼びます。"
+          "tip": "一つのアプリとそのデータベース、ファイル、設定です。データベースとアップロードされたファイルを含む受注システムは、一つのアプリです。コピーは数えません。Rediaccでは、アプリとそのデータをリポジトリと呼びます。"
         },
         "over": "{{n}}超",
         "included": {
@@ -3271,8 +3271,8 @@
           },
           {
             "id": "shop",
-            "answer": "始めるのに費用はかかりません。無料アカウントは{{zero}}で、お支払い情報は不要、マシン{{freeAccount}}台とユーザー一人が対象です。ショップが従業員50人未満で、直近12か月の売上高と調達資金の合計が50万米ドル未満の事業であれば、Professionalも無料です（一社につき一つ）。それ以外の場合、Professionalはライセンスあたり月額{{proMonthly}}または年額{{proAnnual}}（該当する場合はVAT別）で、一つのライセンスで最大{{perLicense}}台のマシンをまかなえます。",
-            "question": "一台のサーバーで一つのショップを運営しています。料金はいくらですか？"
+            "answer": "始めるのに費用はかかりません。無料アカウントは{{zero}}で、お支払い情報は不要、マシン{{freeAccount}}台とユーザー一人が対象です。御社が従業員50人未満で、直近12か月の売上高と調達資金の合計が50万米ドル未満であれば、Professionalも無料です（一社につき一つ）。それ以外の場合、Professionalはライセンスあたり月額{{proMonthly}}または年額{{proAnnual}}（該当する場合はVAT別）で、一つのライセンスで最大{{perLicense}}台のマシンをまかなえます。",
+            "question": "一台のサーバーで一つのアプリを運用しています。料金はいくらですか？"
           },
           {
             "id": "start",
@@ -5349,7 +5349,7 @@
       "aiPentesting": {
         "blurb": "本番をクローンして、コピーを攻撃。",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pentest --up",
+          "command": "rdc repo fork orders --tag pentest --up",
           "primaryCta": "無料アカウントを作成",
           "description": "最初の攻撃テストのために、本番をフォークしましょう。無料アカウントを作成します。",
           "title": "まずコピーで、弱点を見つけましょう"
@@ -5383,7 +5383,7 @@
               "title": "コピーする",
               "description": "本番のコピーを作ります。コピーはリポジトリに保存されたシークレットなしで起動し、外向きの通信はコンテナレジストリに限定されます。イメージやボリュームに組み込まれた認証情報は一緒にコピーされるため、コピーの扱いには注意してください。",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "攻撃",
@@ -5394,7 +5394,7 @@
               "title": "修正",
               "description": "テストで見つかった問題を修正し、そのあとコピーを削除します。攻撃は本番ではなく、コピーに対して行われました。",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ],
           "title": "コピーを攻撃し、本番は巻き込まない"
@@ -5842,7 +5842,7 @@
       "cloudOutageProtection": {
         "blurb": "クラウドが落ちても、別のクラウドで復元",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up",
           "description": "別のサイトで復元しましょう。無料アカウントを作成。",
           "primaryCta": "無料アカウントを作成",
           "title": "ビジネスを1つのクラウドに賭けない"
@@ -5889,7 +5889,7 @@
               "title": "フェイルオーバー",
               "description": "別のサイトにある正常なマシンで、そこに保存されたバックアップからリポジトリを復元します。最後のスナップショットのあとに書き込まれたデータは含まれません。",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ],
           "title": "1つが落ちたら、別のサイトで復元"
@@ -6669,7 +6669,7 @@
       "failoverTesting": {
         "blurb": "必要になる前にフェイルオーバーをテスト",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "description": "最初のDRテストを実行しましょう。無料アカウントを作成。",
           "primaryCta": "無料アカウントを作成",
           "title": "今日フェイルオーバープランをテスト"
@@ -6709,19 +6709,19 @@
               "title": "シミュレーション",
               "description": "環境の訓練用コピーを、スタンバイのマシンに復元します。本番のシステムには触れません。",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "観察",
               "description": "コピーがスタンバイ上で起動し、すべてのサービスがヘルスチェックに通る必要があります。コマンド1つで、いつでもそのヘルスを再確認できます。",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "修正して後片付け",
               "description": "サービスごとの合格・不合格を確認し、本物の障害に見つかる前に、抜けを直します。そのあと訓練用コピーを削除して、スタンバイのディスクを空けます。",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ],
           "title": "スタンバイでフェイルオーバーを予行演習"
@@ -6876,7 +6876,7 @@
               "title": "バックアップ",
               "description": "バックアップのたびに、ディスクのうち変更された4 MiBの断片だけが、外に出る前に暗号化されてアップロードされます。マシンはバックアップを追加できますが、削除も上書きもできません。",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "待機",
@@ -6888,7 +6888,7 @@
               "title": "復旧",
               "description": "バックアップポイントは残っています。マシンの外に保管されているので、マシンが故障しても失われません。復元すると、アプリ全体とそのデータが新しいコピーとして対応する任意のサーバーに戻り、アプリが起動します。",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ],
           "title": "アップロードは作成のみ。削除は遅延。"
@@ -7005,7 +7005,7 @@
       "infrastructureCosts": {
         "blurb": "アイドル環境への課金を停止",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag loadtest --up",
+          "command": "rdc repo fork orders --tag loadtest --up",
           "description": "必要なときだけコピーを作る機能が標準で備わっています。無料アカウントを作成。",
           "primaryCta": "無料アカウントを作成",
           "title": "コピーの料金は、使っている間だけ"
@@ -7035,7 +7035,7 @@
               "title": "起動",
               "description": "テストで必要になったら、本番のコピーを作ります。コピーは元とディスク領域を共有するので、変更分だけが新しい領域を使います。",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "利用",
@@ -7046,7 +7046,7 @@
               "title": "破棄",
               "description": "作業が終わったらコピーを削除すれば、ディスク領域が戻ります。停止しただけのコピーは、削除するまでディスクを保持します。",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ],
           "title": "テスト用にコピーを作り、終わったら削除"
@@ -7946,7 +7946,7 @@
       "rapidRecovery": {
         "blurb": "攻撃の前の状態へ、数分で復元",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
           "primaryCta": "無料アカウントを作成",
           "description": "最初のアプリを、クリーンな時点から復元しましょう。無料アカウントを作成してください。",
           "title": "復元を、作り直しより速くする"
@@ -7977,20 +7977,20 @@
           "steps": [
             {
               "title": "クリーンな時点を見つける",
-              "description": "shopのスナップショットを時刻付きですべて一覧し、攻撃の直前に取られた最後のものを見つけます。",
-              "command": "rdc backup manifests shop -o json",
+              "description": "受注システムのスナップショットを時刻付きですべて一覧し、攻撃の直前に取られた最後のものを見つけます。",
+              "command": "rdc backup manifests orders -o json",
               "icon": "eye"
             },
             {
               "title": "復元",
               "description": "そのスナップショットを新しいコピーとして復元します。すべてのコンテナ、すべてのデータ、すべての設定が戻ります。復元は、サービスのヘルスチェックを待ってから完了します。",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
               "icon": "refresh"
             },
             {
               "title": "証拠を残す",
-              "description": "攻撃を受けたshopはそのまま残ります。有料プランでは、インシデントを宣言すると、調査のためにスナップショットが残ります。",
-              "command": "rdc incident declare shop",
+              "description": "攻撃を受けたシステムはそのまま残ります。有料プランでは、インシデントを宣言すると、調査のためにスナップショットが残ります。",
+              "command": "rdc incident declare orders",
               "icon": "arrow-right-circle"
             }
           ],
@@ -12452,22 +12452,22 @@
         "backupNow": "受注システムを今すぐバックアップする",
         "moveShop": "受注システムを{targetCity}へ移す",
         "debugCopy": "appのコピーでバグをデバッグする",
-        "deleteLoadtest": "shopの負荷テスト用コピーを削除する",
-        "attackCopy": "攻撃用のshopのコピー",
+        "deleteLoadtest": "受注システムの負荷テスト用コピーを削除する",
+        "attackCopy": "攻撃用の受注システムのコピー",
         "advisoryAll": "すべてのアプリを新しい勧告に照らして確認する",
         "immutableBackups": "バックアップがどう保護されているかを確認する",
-        "rapidRecovery": "攻撃の前の状態からshopを復元する",
+        "rapidRecovery": "攻撃の前の状態から受注システムを復元する",
         "safeUpdate": "websiteのコピーで更新をテストする",
         "restoreApp": "バックアップからaccountingを復元する",
         "retentionPreview": "次のバックアップのクリーンアップをプレビューする",
         "verifyBackup": "昨夜のバックアップが復元できることを証明する",
-        "restoreElsewhere": "shopをパリで起動する",
+        "restoreElsewhere": "受注システムをパリで起動する",
         "failoverDrill": "待機用マシンで復元の訓練を実行する",
         "moveCluster": "本番クラスターをserver-2へ移す",
         "migrateEncrypted": "accountingをヘルシンキへ移す",
         "auditVerify": "監査ログに編集された行がないかを確認する",
         "configWhere": "設定はどこに保管されている?",
-        "restoreShop": "攻撃の前の状態からshopを復元する",
+        "restoreShop": "攻撃の前の状態から受注システムを復元する",
         "pipelineCopy": "すべてのプルリクエストに、appの専用コピーを用意する",
         "keyHolders": "filesを開けるのは誰?",
         "agentFix": "制限の範囲内で、エージェントに修正させる",

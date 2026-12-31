@@ -60,7 +60,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
       hero: {
         kind: 'chat',
         chat: 'infrastructure-costs',
-        recent: { key: 'deleteLoadtest', en: 'Delete the shop load-test copy' },
+        recent: { key: 'deleteLoadtest', en: 'Delete the orders load-test copy' },
       },
     },
   },
@@ -80,7 +80,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
       hero: {
         kind: 'chat',
         chat: 'ai-pentesting',
-        recent: { key: 'attackCopy', en: 'A copy of shop to attack' },
+        recent: { key: 'attackCopy', en: 'A copy of orders to attack' },
       },
     },
   },

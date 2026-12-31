@@ -958,8 +958,8 @@
           },
           {
             "id": "shop",
-            "question": "Mam jeden sklep na jednym serwerze. Ile płacę?",
-            "answer": "Na start nic: konto Free kosztuje {{zero}}, nie wymaga danych płatniczych i obejmuje jednego użytkownika i do {{freeAccount}} maszyn. Jeśli twój sklep to firma zatrudniająca mniej niż 50 osób, z przychodami i finansowaniem łącznie poniżej 500 000 USD w ostatnich 12 miesiącach, Professional też jest bezpłatny, jeden na firmę. W przeciwnym razie Professional kosztuje {{proMonthly}} za licencję miesięcznie lub {{proAnnual}} za licencję rocznie, plus VAT, jeśli obowiązuje, a jedna licencja obejmuje do {{perLicense}} maszyn."
+            "question": "Mam jedną aplikację na jednym serwerze. Ile płacę?",
+            "answer": "Na start nic: konto Free kosztuje {{zero}}, nie wymaga danych płatniczych i obejmuje jednego użytkownika i do {{freeAccount}} maszyn. Jeśli twoja firma zatrudnia mniej niż 50 osób, a jej przychody i finansowanie w ostatnich 12 miesiącach to łącznie mniej niż 500 000 USD, Professional też jest bezpłatny, jeden na firmę. W przeciwnym razie Professional kosztuje {{proMonthly}} za licencję miesięcznie lub {{proAnnual}} za licencję rocznie, plus VAT, jeśli obowiązuje, a jedna licencja obejmuje do {{perLicense}} maszyn."
           },
           {
             "id": "start",
@@ -1475,14 +1475,14 @@
           },
           "repositories": {
             "label": "Aplikacje (repozytoria)",
-            "tip": "Jedna aplikacja z danymi i ustawieniami, przechowywana w jednym zaszyfrowanym obrazie dysku, zwanym repozytorium. Sklep internetowy z bazą danych i przesłanymi plikami to jedna aplikacja. Kopie się nie liczą. To nie jest repozytorium git.",
-            "example": "np. sklep internetowy z bazą danych = 1 aplikacja",
+            "tip": "Jedna aplikacja z danymi i ustawieniami, przechowywana w jednym zaszyfrowanym obrazie dysku, zwanym repozytorium. System zamówień z bazą danych i przesłanymi plikami to jedna aplikacja. Kopie się nie liczą. To nie jest repozytorium git.",
+            "example": "np. system zamówień z bazą danych = 1 aplikacja",
             "caption": "Kopiowanie, kopia zapasowa i przenoszenie jako całość"
           },
           "repoSize": {
             "label": "Największa aplikacja (repozytorium)",
             "tip": "Największa pojedyncza aplikacja z danymi, którą mieści plan. Większe dane wymagają wyższego planu.",
-            "example": "np. aplikacja, baza danych i pliki sklepu razem"
+            "example": "np. system zamówień, jego baza danych i pliki razem"
           },
           "setups": {
             "label": "Nowe aplikacje i kopie miesięcznie",
@@ -1818,7 +1818,7 @@
           "valueOne": "1 aplikacja",
           "valueMany": "aplikacje: {{n}}",
           "valueMore": "ponad {{n}} aplikacji",
-          "tip": "Jedna aplikacja z bazą danych, plikami i ustawieniami. Sklep internetowy z bazą danych i przesłanymi plikami to jedna aplikacja. Kopie się nie liczą. Aplikację wraz z danymi Rediacc nazywa repozytorium."
+          "tip": "Jedna aplikacja z bazą danych, plikami i ustawieniami. System zamówień z bazą danych i przesłanymi plikami to jedna aplikacja. Kopie się nie liczą. Aplikację wraz z danymi Rediacc nazywa repozytorium."
         },
         "over": "ponad {{n}}",
         "included": {
@@ -4344,7 +4344,7 @@
               "title": "Utwórz",
               "description": "Zrób kopię produkcji, gdy wymaga tego test. Kopia współdzieli miejsce na dysku z oryginałem, więc nowe miejsce zajmują tylko jej zmiany.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Używaj",
@@ -4355,7 +4355,7 @@
               "title": "Usuń",
               "description": "Usuń kopię po skończonej pracy, a miejsce na dysku wróci. Kopia, która jest tylko zatrzymana, zachowuje swój dysk, dopóki jej nie usuniesz.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4406,7 +4406,7 @@
           "title": "Płać za kopie tylko wtedy, gdy ich używasz",
           "description": "Kopie na żądanie są wbudowane. Utwórz bezpłatne konto.",
           "primaryCta": "Utwórz bezpłatne konto",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "Kopia współdzieli bloki oryginału i zajmuje nowe miejsce na dysku tylko na to, co zmienia. Usunięcie kopii oddaje dokładnie to miejsce. Zatrzymana kopia zachowuje swój dysk, dopóki jej nie usuniesz."
@@ -4805,7 +4805,7 @@
               "title": "Kopia",
               "description": "Każda kopia zapasowa przesyła tylko zmienione fragmenty dysku po 4 MiB, zaszyfrowane, zanim opuszczą maszynę. Maszyna może dodawać kopie, ale nie może ich usuwać ani nadpisywać.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Oczekiwanie",
@@ -4817,7 +4817,7 @@
               "title": "Odtwarzanie",
               "description": "Punkty kopii nadal istnieją. Są przechowywane poza maszyną, więc awaria maszyny ich nie zabiera, a przywracanie odtwarza całą aplikację z danymi jako nową kopię na dowolnym obsługiwanym serwerze i ją uruchamia.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5660,7 +5660,7 @@
               "title": "Przełączenie awaryjne",
               "description": "Na sprawnej maszynie w innej lokalizacji przywróć repozytorium z kopii, które są tam przechowywane. Nie ma w nim niczego, co zapisano po ostatniej migawce.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5712,7 +5712,7 @@
           "title": "Nie stawiaj całej firmy na jedną chmurę",
           "description": "Przywróć w innej lokalizacji. Utwórz bezpłatne konto.",
           "primaryCta": "Utwórz bezpłatne konto",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5818,19 +5818,19 @@
               "title": "Symuluj",
               "description": "Testowa kopia systemu jest przywracana na maszynie zapasowej. Działające systemy pozostają nietknięte.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Obserwuj",
               "description": "Kopia startuje na maszynie zapasowej i każda usługa musi przejść kontrolę stanu. Jedno polecenie w każdej chwili pokaże jej stan ponownie.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Napraw i posprzątaj",
               "description": "Przeczytaj wynik każdej usługi i usuń luki, zanim znajdzie je prawdziwa awaria. Potem usuń kopię testową, aby zwolnić dysk maszyny zapasowej.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5891,7 +5891,7 @@
           "title": "Przetestuj plan przełączenia już dziś",
           "description": "Uruchom pierwszy test DR. Utwórz bezpłatne konto.",
           "primaryCta": "Utwórz bezpłatne konto",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6344,7 +6344,7 @@
               "title": "Kopia",
               "description": "Utwórz kopię produkcji. Startuje ona bez sekretów przechowywanych dla repozytorium, a jej ruch wychodzący jest ograniczony do rejestrów kontenerów. Dane logowania wbudowane w obraz lub wolumin przechodzą do kopii, więc obchodź się z nią ostrożnie.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Atak",
@@ -6355,7 +6355,7 @@
               "title": "Naprawa",
               "description": "Napraw to, co wykrył test, a potem usuń kopię. Atak odbył się na kopii, nie na produkcji.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6391,7 +6391,7 @@
           "title": "Znajdź słabe punkty najpierw na kopii",
           "description": "Zrób fork produkcji na pierwszy test ataku. Utwórz bezpłatne konto.",
           "primaryCta": "Utwórz bezpłatne konto",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7159,20 +7159,20 @@
             {
               "title": "Znajdź czysty punkt",
               "icon": "eye",
-              "description": "Wyświetl wszystkie migawki repozytorium shop z ich czasem i znajdź ostatnią sprzed ataku.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Wyświetl wszystkie migawki systemu zamówień z ich czasem i znajdź ostatnią sprzed ataku.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Przywróć",
               "icon": "refresh",
               "description": "Przywróć tę migawkę jako nową kopię: wszystkie kontenery, dane i ustawienia. Przywracanie czeka na kontrole stanu usług.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Zachowaj dowody",
               "icon": "arrow-right-circle",
-              "description": "Zaatakowane repozytorium shop zostaje bez zmian. W płatnych planach ogłoszenie incydentu zachowuje jego migawkę na potrzeby dochodzenia.",
-              "command": "rdc incident declare shop"
+              "description": "Zaatakowany system zostaje bez zmian. W płatnych planach ogłoszenie incydentu zachowuje jego migawkę na potrzeby dochodzenia.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7222,7 +7222,7 @@
           "title": "Niech przywracanie będzie szybsze niż odbudowa",
           "description": "Przywróć pierwszą aplikację z czystego punktu. Utwórz bezpłatne konto.",
           "primaryCta": "Utwórz bezpłatne konto",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7874,7 +7874,7 @@
           "description": "Przywróć kopię na zapasową maszynę i sprawdź, czy działa poprawnie. Utwórz bezpłatne konto, bez rozmowy handlowej.",
           "primaryCta": "Utwórz bezpłatne konto",
           "secondary": "Umów przegląd architektury",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Chroń, ćwicz i zostaw sobie wyjście",
@@ -7883,19 +7883,19 @@
               "title": "Chroń",
               "description": "Przesyłane są tylko zmienione części, a magazyn kopii widzi wyłącznie zaszyfrowane dane.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Ćwicz",
               "description": "Przywróć ją na maszynę zapasową jako kopię testową. Kopia musi przejść kontrolę stanu, a działająca aplikacja nadal obsługuje ruch. Potem kopię usuwasz.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Zostaw sobie wyjście",
               "description": "Dane leżą w twoim systemie plików, w standardowej pamięci masowej systemu Linux, więc przeniesienie repozytorium do innego dostawcy to jedno polecenie, a nie projekt migracyjny.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8015,19 +8015,19 @@
               "title": "Chroń",
               "description": "Kopie działają na twoich maszynach i przesyłają tylko zaszyfrowane zmiany. Magazyn przechowuje szyfrogram, a klucze zostają w twojej konfiguracji.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Odzyskaj",
               "description": "Po ataku lub złym wdrożeniu przywróć ostatnią czystą migawkę jako nową kopię i sprawdź jej stan, zanim ruszy na produkcji. We własnych zarejestrowanych testach Rediacc (październik 2026) przywrócenie repozytorium 4 GB z magazynu kopii trwało około 2 do 3 minut, przed uruchomieniem aplikacji.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Możesz odejść",
               "description": "Dane leżą w twoim systemie plików w standardowej pamięci masowej systemu Linux, więc zmiana dostawcy zaczyna się od kopii, którą robisz samodzielnie.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8139,7 +8139,7 @@
               "title": "Działaj",
               "description": "Sprawdzaj, forkuj i przywracaj poleceniami, które odpowiadają w JSON. Zmiana na produkcji czeka na twoją zgodę.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12483,22 +12483,22 @@
         "cve": "Luki wykorzystywane w atakach: Frankfurt",
         "backupNow": "Zrób teraz kopię zapasową systemu zamówień",
         "debugCopy": "Znajdź błąd na kopii app",
-        "deleteLoadtest": "Usuń kopię shop do testów obciążenia",
-        "attackCopy": "Kopia shop do zaatakowania",
+        "deleteLoadtest": "Usuń kopię systemu zamówień do testów obciążenia",
+        "attackCopy": "Kopia systemu zamówień do zaatakowania",
         "advisoryAll": "Sprawdź aplikacje pod kątem nowego ostrzeżenia",
         "immutableBackups": "Sprawdź ochronę kopii zapasowych",
-        "rapidRecovery": "Przywróć shop sprzed ataku",
+        "rapidRecovery": "Przywróć system zamówień sprzed ataku",
         "safeUpdate": "Przetestuj aktualizację na kopii website",
         "restoreApp": "Przywróć accounting z kopii zapasowej",
         "retentionPreview": "Podgląd następnego czyszczenia kopii",
         "verifyBackup": "Udowodnij, że wczorajszą kopię da się przywrócić",
-        "restoreElsewhere": "Uruchom shop w Paryżu",
+        "restoreElsewhere": "Uruchom system zamówień w Paryżu",
         "failoverDrill": "Przećwicz przywracanie na maszynie zapasowej",
         "moveCluster": "Przenieś klaster prod na server-2",
         "migrateEncrypted": "Przenieś accounting do Helsinek",
         "auditVerify": "Sprawdź, czy w dzienniku audytu są zmienione wiersze",
         "configWhere": "Gdzie jest nasza konfiguracja?",
-        "restoreShop": "Przywróć shop sprzed ataku",
+        "restoreShop": "Przywróć system zamówień sprzed ataku",
         "pipelineCopy": "Daj każdemu pull requestowi własną kopię app",
         "keyHolders": "Kto może otworzyć files?",
         "agentFix": "Niech agent to naprawi, w jasnych granicach",

@@ -1933,7 +1933,7 @@
               "title": "操作",
               "description": "通过以 JSON 回复的命令完成检查、分叉和恢复。对生产环境的更改要等您批准。",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ],
           "title": "如何连接"
@@ -2114,19 +2114,19 @@
               "title": "保护",
               "description": "备份在您自己的机器上运行，只上传加密后的变更。存储端保存的是密文，密钥留在您的配置里。",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "恢复",
               "description": "遭到攻击或部署出错后，把最近一份干净的快照恢复成一份新副本，确认健康后再上线。在 Rediacc 自己记录的测试（2026 年 10 月）中，从备份存储恢复一个 4 GB 的仓库大约用了 2 到 3 分钟，此时应用尚未启动。",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "随时可以自由离开",
               "description": "数据存放在您自己的文件系统中，使用标准的 Linux 存储，所以迁移到其他服务商时，第一步是您自己做的一份拷贝。",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2265,7 +2265,7 @@
           "description": "把备份恢复到一台备用机器上，确认它能正常健康地启动。创建免费账户，无需销售电话。",
           "primaryCta": "创建免费账户",
           "secondary": "预约架构评审",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "title": "做第一次恢复演练"
         },
         "howItWorks": {
@@ -2275,19 +2275,19 @@
               "title": "保护",
               "description": "只上传有变化的部分，备份存储端看到的只有加密数据。",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "演练",
               "description": "把它恢复到一台待命机器上，作为演练副本。副本必须通过健康检查，而线上应用继续提供服务，然后您把副本删掉。",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "保留退路",
               "description": "数据放在您自己的文件系统上，使用标准的 Linux 存储，所以把仓库迁到另一家服务商只需一条命令，而不是一个迁移项目。",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -2905,14 +2905,14 @@
           },
           "repositories": {
             "label": "应用（仓库）",
-            "tip": "一个应用连同其数据和设置，保存在一个称为仓库的加密磁盘镜像中。一个网店连同其数据库和上传的文件就是一个应用。副本不计数。这不是 git 仓库。",
-            "example": "例如：一个网店连同其数据库 = 1 个应用",
+            "tip": "一个应用连同其数据和设置，保存在一个称为仓库的加密磁盘镜像中。一个订单系统连同其数据库和上传的文件就是一个应用。副本不计数。这不是 git 仓库。",
+            "example": "例如：一个订单系统连同其数据库 = 1 个应用",
             "caption": "作为一个整体复制、备份和迁移"
           },
           "repoSize": {
             "label": "最大应用（仓库）",
             "tip": "方案可容纳的最大单个应用（含数据）。数据更大需要更高的方案。",
-            "example": "例如：网店的应用、数据库和文件合计"
+            "example": "例如：订单系统及其数据库和文件合计"
           },
           "setups": {
             "label": "每月应用创建和复制次数",
@@ -3210,7 +3210,7 @@
           "valueOne": "1 个应用",
           "valueMany": "{{n}} 个应用",
           "valueMore": "超过 {{n}} 个应用",
-          "tip": "一个应用连同其数据库、文件和设置。一个网店连同其数据库和上传的文件就是一个应用。副本不计数。Rediacc 把应用及其数据称为仓库。"
+          "tip": "一个应用连同其数据库、文件和设置。一个订单系统连同其数据库和上传的文件就是一个应用。副本不计数。Rediacc 把应用及其数据称为仓库。"
         },
         "over": "超过 {{n}}",
         "included": {
@@ -3256,8 +3256,8 @@
           },
           {
             "id": "shop",
-            "answer": "起步无需付费：免费账户费用为 {{zero}}，无需付款信息，覆盖 {{freeAccount}} 台机器和一名用户。如果您的网店是员工少于 50 人、过去 12 个月收入与融资合计低于 500,000 美元的企业，Professional 也免费，每家公司限一个。否则，Professional 为每个许可证每月 {{proMonthly}} 或每年 {{proAnnual}}，如适用另加增值税，一个许可证最多可覆盖 {{perLicense}} 台机器。",
-            "question": "我在一台服务器上运营一家网店。需要付多少钱？"
+            "answer": "起步无需付费：免费账户费用为 {{zero}}，无需付款信息，覆盖 {{freeAccount}} 台机器和一名用户。如果您的公司员工少于 50 人、过去 12 个月收入与融资合计低于 500,000 美元，Professional 也免费，每家公司限一个。否则，Professional 为每个许可证每月 {{proMonthly}} 或每年 {{proAnnual}}，如适用另加增值税，一个许可证最多可覆盖 {{perLicense}} 台机器。",
+            "question": "我在一台服务器上运行一个应用。需要付多少钱？"
           },
           {
             "id": "start",
@@ -5311,7 +5311,7 @@
       "aiPentesting": {
         "blurb": "克隆生产环境。攻击副本。",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag pentest --up",
+          "command": "rdc repo fork orders --tag pentest --up",
           "primaryCta": "创建免费账户",
           "description": "分叉生产环境，进行第一次攻击测试。创建免费账户。",
           "title": "先在副本上找出薄弱环节"
@@ -5345,7 +5345,7 @@
               "title": "复制",
               "description": "制作生产环境的副本。它启动时不带仓库已存储的密钥，对外流量仅限于容器镜像仓库。镜像或卷中内置的凭据会一并带过来，因此请谨慎对待这份副本。",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "攻击",
@@ -5356,7 +5356,7 @@
               "title": "修复",
               "description": "修复测试发现的问题，然后删除副本。攻击是在副本上进行的，而不是在生产环境上。",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ],
           "title": "攻击副本，让生产环境置身事外"
@@ -5800,7 +5800,7 @@
       "cloudOutageProtection": {
         "blurb": "一个云宕机时，在另一个云上恢复",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up",
           "description": "在另一个站点恢复。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "不要把业务押注在一朵云上"
@@ -5847,7 +5847,7 @@
               "title": "故障转移",
               "description": "在另一个站点的健康机器上，从存放在那里的备份恢复仓库。最近一次快照之后写入的内容不在其中。",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ],
           "title": "一个站点宕机时，在另一个站点恢复"
@@ -6619,7 +6619,7 @@
       "failoverTesting": {
         "blurb": "在需要之前测试您的故障转移",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up",
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up",
           "description": "运行第一次灾难恢复测试。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "今天就测试您的故障转移计划"
@@ -6659,19 +6659,19 @@
               "title": "模拟",
               "description": "环境的演练副本被恢复到备用机器上。在线系统不受影响。",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "观察",
               "description": "副本在备用机器上启动，每个服务都必须通过其健康检查。一条命令可随时再次显示其健康状况。",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "修复并清理",
               "description": "查看每个服务的通过或失败，在真正的故障暴露它们之前补上缺口。然后删除演练副本，把磁盘还给备用机器。",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ],
           "title": "在备用机器上演练故障切换"
@@ -6826,7 +6826,7 @@
               "title": "备份",
               "description": "每次备份只上传磁盘上发生变化的 4 MiB 块，并在离开前加密。机器可以新增备份，但无法删除或覆盖它们。",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "等待",
@@ -6838,7 +6838,7 @@
               "title": "恢复",
               "description": "备份点仍然在。它们存放在机器之外，因此机器故障不会连带丢失，恢复会在任意受支持的服务器上把整个应用及其数据还原为新副本并启动应用。",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ],
           "title": "只能创建的上传。延迟的删除。"
@@ -6955,7 +6955,7 @@
       "infrastructureCosts": {
         "blurb": "不再为闲置环境付费",
         "bottomCta": {
-          "command": "rdc repo fork shop --tag loadtest --up",
+          "command": "rdc repo fork orders --tag loadtest --up",
           "description": "按需副本是内置的。创建免费账户。",
           "primaryCta": "创建免费账户",
           "title": "副本只在使用期间才付费"
@@ -6985,7 +6985,7 @@
               "title": "启动",
               "description": "测试需要时，制作一份生产环境的副本。副本与原件共用磁盘空间，因此只有它的改动才占用新空间。",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "使用",
@@ -6996,7 +6996,7 @@
               "title": "销毁",
               "description": "工作完成后删除副本，磁盘空间随即归还。只是停止的副本在删除之前仍占用磁盘。",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ],
           "title": "为测试制作副本，用完删除"
@@ -7896,7 +7896,7 @@
       "rapidRecovery": {
         "blurb": "数分钟内恢复到攻击之前",
         "bottomCta": {
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
           "primaryCta": "创建免费账户",
           "description": "从干净的时间点恢复第一个应用。创建免费账户。",
           "title": "让恢复比重建更快"
@@ -7927,20 +7927,20 @@
           "steps": [
             {
               "title": "找到干净的时间点",
-              "description": "列出 shop 的所有快照及其时间，找到攻击之前最后一个快照。",
-              "command": "rdc backup manifests shop -o json",
+              "description": "列出订单系统的所有快照及其时间，找到攻击之前最后一个快照。",
+              "command": "rdc backup manifests orders -o json",
               "icon": "eye"
             },
             {
               "title": "恢复",
               "description": "把该快照恢复为新的副本：所有容器、全部数据、所有设置。恢复过程会等待各服务的健康检查通过。",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up",
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up",
               "icon": "refresh"
             },
             {
               "title": "保留证据",
-              "description": "被攻击的 shop 保持原样。在付费方案中，宣布事件会为调查保留一份它的快照。",
-              "command": "rdc incident declare shop",
+              "description": "被攻击的系统保持原样。在付费方案中，宣布事件会为调查保留一份它的快照。",
+              "command": "rdc incident declare orders",
               "icon": "arrow-right-circle"
             }
           ],
@@ -12386,22 +12386,22 @@
         "backupNow": "立即备份订单系统",
         "moveShop": "把订单系统迁到 {targetCity}",
         "debugCopy": "在 app 的副本上调试一个 bug",
-        "deleteLoadtest": "删除 shop 的压测副本",
-        "attackCopy": "一份用来攻击的 shop 副本",
+        "deleteLoadtest": "删除订单系统的压测副本",
+        "attackCopy": "一份用来攻击的订单系统副本",
         "advisoryAll": "对照新的安全公告检查每个应用",
         "immutableBackups": "检查备份是如何受保护的",
-        "rapidRecovery": "把 shop 恢复到攻击之前",
+        "rapidRecovery": "把订单系统恢复到攻击之前",
         "safeUpdate": "在 website 的副本上测试更新",
         "restoreApp": "从备份恢复 accounting",
         "retentionPreview": "预览下一次备份清理",
         "verifyBackup": "证明昨晚的备份可以恢复",
-        "restoreElsewhere": "在巴黎启动 shop",
+        "restoreElsewhere": "在巴黎启动订单系统",
         "failoverDrill": "在备用机器上运行恢复演练",
         "moveCluster": "把 prod 集群迁到 server-2",
         "migrateEncrypted": "把 accounting 迁到赫尔辛基",
         "auditVerify": "检查审计日志中是否有被编辑的行",
         "configWhere": "我们的配置保存在哪里？",
-        "restoreShop": "把 shop 恢复到攻击之前",
+        "restoreShop": "把订单系统恢复到攻击之前",
         "pipelineCopy": "给每个拉取请求一份自己的 app 副本",
         "keyHolders": "谁能打开 files？",
         "agentFix": "让智能体在限制范围内修复",

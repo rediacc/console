@@ -955,8 +955,8 @@
           },
           {
             "id": "shop",
-            "question": "Jeg driver én butik på én server. Hvad koster det?",
-            "answer": "Ingenting til at begynde med: Den gratis konto koster {{zero}}, kræver ingen betalingsoplysninger og dækker {{freeAccount}} maskiner og én bruger. Hvis din butik er en virksomhed med under 50 ansatte og under 500.000 USD i omsætning plus finansiering de seneste 12 måneder, er Professional også gratis, én pr. virksomhed. Ellers koster Professional {{proMonthly}} pr. licens om måneden eller {{proAnnual}} pr. licens om året, plus eventuel moms, og én licens dækker op til {{perLicense}} maskiner."
+            "question": "Jeg driver én app på én server. Hvad koster det?",
+            "answer": "Ingenting til at begynde med: Den gratis konto koster {{zero}}, kræver ingen betalingsoplysninger og dækker {{freeAccount}} maskiner og én bruger. Hvis din virksomhed har under 50 ansatte og under 500.000 USD i omsætning plus finansiering de seneste 12 måneder, er Professional også gratis, én pr. virksomhed. Ellers koster Professional {{proMonthly}} pr. licens om måneden eller {{proAnnual}} pr. licens om året, plus eventuel moms, og én licens dækker op til {{perLicense}} maskiner."
           },
           {
             "id": "start",
@@ -1472,14 +1472,14 @@
           },
           "repositories": {
             "label": "Apps (repositories)",
-            "tip": "En applikation med sine data og indstillinger, gemt i ét krypteret diskimage, der kaldes et repository. En webshop med database og uploadede filer er én app. Kopier tæller ikke. Ikke et git-repository.",
-            "example": "f.eks. en webshop med database = 1 app",
+            "tip": "En applikation med sine data og indstillinger, gemt i ét krypteret diskimage, der kaldes et repository. Et ordresystem med database og uploadede filer er én app. Kopier tæller ikke. Ikke et git-repository.",
+            "example": "f.eks. et ordresystem med database = 1 app",
             "caption": "Kopiér, sikkerhedskopiér og flyt som én enhed"
           },
           "repoSize": {
             "label": "Største app (repository)",
             "tip": "Den største enkelte app, planen kan rumme, med sine data. Større datamængder kræver en højere plan.",
-            "example": "f.eks. webshoppens app, database og filer tilsammen"
+            "example": "f.eks. ordresystemet, dets database og filer tilsammen"
           },
           "setups": {
             "label": "Nye apps og kopier pr. måned",
@@ -1815,7 +1815,7 @@
           "valueOne": "1 app",
           "valueMany": "{{n}} apps",
           "valueMore": "over {{n}} apps",
-          "tip": "En app med database, filer og indstillinger. En webshop med database og uploadede filer er én app. Kopier tæller ikke. Rediacc kalder en app med dens data et repository."
+          "tip": "En app med database, filer og indstillinger. Et ordresystem med database og uploadede filer er én app. Kopier tæller ikke. Rediacc kalder en app med dens data et repository."
         },
         "over": "over {{n}}",
         "included": {
@@ -4335,7 +4335,7 @@
               "title": "Opret",
               "description": "Lav en kopi af produktionen, når en test har brug for den. Kopien deler diskplads med originalen, så kun dens ændringer optager ny plads.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Brug",
@@ -4346,7 +4346,7 @@
               "title": "Fjern",
               "description": "Slet kopien, når arbejdet er færdigt, og dens diskplads frigives. En kopi, der kun er stoppet, beholder sin disk, indtil den slettes.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4397,7 +4397,7 @@
           "title": "Betal kun for kopier, mens du bruger dem",
           "description": "Kopier efter behov er indbygget. Opret en gratis konto.",
           "primaryCta": "Opret gratis konto",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "En kopi deler originalens blokke og bruger kun ny disk til det, den ændrer. Sletter du kopien, får du præcis den plads tilbage. En stoppet kopi beholder sin disk, indtil den slettes."
@@ -4796,7 +4796,7 @@
               "title": "Sikkerhedskopiér",
               "description": "Hver sikkerhedskopi uploader kun de dele af disken på 4 MiB, der er ændret, krypteret før de sendes. Maskinen kan tilføje sikkerhedskopier, men ikke slette eller overskrive dem.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Vent",
@@ -4808,7 +4808,7 @@
               "title": "Gendan",
               "description": "Sikkerhedskopierne er der stadig. De opbevares uden for maskinen, så en defekt maskine ikke tager dem med sig, og en gendannelse henter hele appen og dens data tilbage som en ny kopi på en hvilken som helst understøttet server og starter appen.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5643,7 +5643,7 @@
               "title": "Skift over",
               "description": "Gendan repositoryet på en maskine, der virker, på en anden lokation fra de sikkerhedskopier, der ligger der. Det, der er skrevet efter det seneste snapshot, er ikke med.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5695,7 +5695,7 @@
           "title": "Sats ikke virksomheden på én cloud",
           "description": "Gendan på en anden lokation. Opret en gratis konto.",
           "primaryCta": "Opret gratis konto",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5801,19 +5801,19 @@
               "title": "Simuler",
               "description": "En øvelseskopi af opsætningen gendannes på en standbymaskine. De kørende systemer røres ikke.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Observer",
               "description": "Kopien starter på standbymaskinen, og hver tjeneste skal bestå sit sundhedstjek. Én kommando viser når som helst tilstanden igen.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Ret og ryd op",
               "description": "Læs bestået eller fejlet for hver tjeneste, og luk hullerne, før et rigtigt nedbrud finder dem. Slet derefter øvelseskopien, så standbymaskinen får sin disk tilbage.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5874,7 +5874,7 @@
           "title": "Test failover-planen i dag",
           "description": "Kør den første DR-test. Opret en gratis konto.",
           "primaryCta": "Opret gratis konto",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6327,7 +6327,7 @@
               "title": "Kopiér",
               "description": "Lav en kopi af produktionen. Den starter uden repositoryets gemte hemmeligheder, og dens udgående trafik er begrænset til containerregistre. Adgangsoplysninger, der er bygget ind i et image eller et volumen, følger med, så behandl kopien med omtanke.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Angrib",
@@ -6338,7 +6338,7 @@
               "title": "Ret",
               "description": "Ret det, testen fandt, og slet så kopien. Angrebet kørte på kopien, ikke på produktionen.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6374,7 +6374,7 @@
           "title": "Find de svage punkter på en kopi først",
           "description": "Fork produktionen til den første angrebstest. Opret en gratis konto.",
           "primaryCta": "Opret gratis konto",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7142,20 +7142,20 @@
             {
               "title": "Find det rene punkt",
               "icon": "eye",
-              "description": "Få vist alle snapshots af shop med tidspunkt, og find det sidste, der blev taget før angrebet.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Få vist alle snapshots af ordresystemet med tidspunkt, og find det sidste, der blev taget før angrebet.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Gendan",
               "icon": "refresh",
               "description": "Gendan det snapshot som en ny kopi: alle containere, alle data, alle indstillinger. Gendannelsen venter på tjenesternes sundhedstjek.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Bevar beviserne",
               "icon": "arrow-right-circle",
-              "description": "Den angrebne shop bliver, som den var. Erklærer du en hændelse på en betalt plan, gemmes der et snapshot af den til undersøgelsen.",
-              "command": "rdc incident declare shop"
+              "description": "Det angrebne system bliver, som det var. Erklærer du en hændelse på en betalt plan, gemmes der et snapshot af det til undersøgelsen.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7205,7 +7205,7 @@
           "title": "Gør gendannelsen hurtigere end genopbygningen",
           "description": "Gendan den første app fra et rent punkt. Opret en gratis konto.",
           "primaryCta": "Opret gratis konto",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7857,7 +7857,7 @@
           "description": "Gendan en sikkerhedskopi på en ekstra maskine, og tjek, at den starter, som den skal. Opret en gratis konto, uden salgsopkald.",
           "primaryCta": "Opret gratis konto",
           "secondary": "Book en arkitekturgennemgang",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Beskyt, øv, og hold vejen ud åben",
@@ -7866,19 +7866,19 @@
               "title": "Beskyt",
               "description": "Kun de dele, der er ændret, uploades, og backuplageret ser kun krypterede data.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Øv",
               "description": "Gendan den på en standbymaskine som en øvelseskopi. Kopien skal bestå sit sundhedstjek, mens den rigtige app bliver ved med at svare, og derefter sletter du den.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Hold udgangen åben",
               "description": "Data ligger på et filsystem, du ejer, på almindelig Linux-lagerplads, så det at flytte et repository til en anden udbyder er én kommando og ikke et migreringsprojekt.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -7998,19 +7998,19 @@
               "title": "Beskyt",
               "description": "Sikkerhedskopier kører på maskiner, du ejer, og uploader kun krypterede ændringer. Lageret indeholder krypterede data, og nøglerne bliver i din konfiguration.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Gendan",
               "description": "Efter et angreb eller en dårlig udrulning gendanner du det sidste rene snapshot som en ny kopi og tjekker, at den kører, som den skal, før den går i drift. I Rediaccs egne målte test (oktober 2026) tog det cirka 2 til 3 minutter at gendanne et repository på 4 GB fra backuplageret, før dets apps blev startet.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Bevar friheden til at skifte",
               "description": "Data ligger på dit eget filsystem på almindelig Linux-lagerplads, så et skift til en anden udbyder begynder med en kopi, du selv laver.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8122,7 +8122,7 @@
               "title": "Betjen",
               "description": "Tjek, fork og gendan med kommandoer, der svarer i JSON. En ændring i produktionen venter på din godkendelse.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12466,22 +12466,22 @@
         "cve": "Kendte udnyttede sårbarheder på Frankfurt",
         "backupNow": "Sikkerhedskopiér ordresystemet nu",
         "debugCopy": "Find en fejl på en kopi af app",
-        "deleteLoadtest": "Slet belastningstestkopien af shop",
-        "attackCopy": "En kopi af shop til angreb",
+        "deleteLoadtest": "Slet belastningstestkopien af ordresystemet",
+        "attackCopy": "En kopi af ordresystemet til angreb",
         "advisoryAll": "Tjek alle apps mod det nye sikkerhedsvarsel",
         "immutableBackups": "Tjek, hvordan sikkerhedskopier er beskyttet",
-        "rapidRecovery": "Gendan shop fra før angrebet",
+        "rapidRecovery": "Gendan ordresystemet fra før angrebet",
         "safeUpdate": "Test en opdatering på en kopi af website",
         "restoreApp": "Gendan accounting fra sikkerhedskopi",
         "retentionPreview": "Se næste oprydning i sikkerhedskopier",
         "verifyBackup": "Bevis, at nattens sikkerhedskopi kan gendannes",
-        "restoreElsewhere": "Start shop op i Paris",
+        "restoreElsewhere": "Start ordresystemet op i Paris",
         "failoverDrill": "Kør en gendannelsesøvelse på en standbyserver",
         "moveCluster": "Flyt prod-klyngen til server-2",
         "migrateEncrypted": "Flyt accounting til Helsinki",
         "auditVerify": "Tjek revisionsloggen for redigerede linjer",
         "configWhere": "Hvor ligger vores konfiguration?",
-        "restoreShop": "Gendan shop fra før angrebet",
+        "restoreShop": "Gendan ordresystemet fra før angrebet",
         "pipelineCopy": "Giv hver pull request sin egen kopi af app",
         "keyHolders": "Hvem kan åbne files?",
         "agentFix": "Lad en agent rette det, inden for grænser",

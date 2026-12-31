@@ -67,7 +67,7 @@ describe('loadSolutionChat (the real files)', () => {
     expect(loaded.chat.intent?.worry).toBe('Our cloud bill went up and I want to leave');
   });
 
-  it("environment cloning forks the customer's own gitlab, not the home shop", async () => {
+  it("environment cloning forks the customer's own gitlab, not the home page's orders", async () => {
     const loaded = await loadSolutionChat('environment-cloning', LABELS);
     expect(loaded.chat.id).toBe('environment-cloning');
     expect(JSON.stringify(loaded.run?.events)).toContain('gitlab:upgrade');
@@ -81,7 +81,7 @@ describe('loadSolutionChat (the real files)', () => {
     expect(rows.map((r) => r.commandLine)).toEqual([
       'rdc machine health hel-1',
       expect.stringMatching(
-        /^rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --at \S+ --up$/
+        /^rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --at \S+ --up$/
       ),
     ]);
   });

@@ -6,7 +6,7 @@
   "source": "Restore drill on a standby machine, the page's own bottomCta (failoverTesting.bottomCta.command): contract.json backup restore (--as restores beside the original, --at a snapshot id, --up starts it and gates on health with --health-window, C:1357); snapshot id shape packages/cli/src/commands/backup-restore-chunk.ts:37; drill then delete, docs backup-restore-verify.md:46-53. Replaces cluster rehearse (k3s clusters only, fact check failover-testing). Cards v2 (2026-12-14): an agent restore is always judged a grand change (PLAN-sma-chat-loop LOOP:32), so it waits for the passkey (planned flow, operator decision 2026-12-14 a; CL13). No card: the person named what to restore, and the passkey approval is the decision (alignment study rule 6). Cards fix (2026-12-14): rdc machine health hel-1 reads first and runs on its own (a read, autonomy.ts severity none).",
   "intent": {
     "worry": "Nobody has ever tested our failover plan",
-    "result": "A drill copy of shop restored on a standby machine and healthy.",
+    "result": "A drill copy of orders restored on a standby machine and healthy.",
     "alternates": [
       "I changed our backup setup and want to check it",
       "An auditor asks for proof of a DR test"
@@ -16,11 +16,11 @@
   "messages": [
     {
       "role": "user",
-      "text": "Run a failover drill: restore shop from last night's backup on hel-1, without touching the live shop"
+      "text": "Run a failover drill: restore orders from last night's backup on hel-1, without touching the live system"
     },
     {
       "role": "assistant",
-      "text": "hel-1 is healthy and ready for the drill. Restoring a drill copy of shop there needs your passkey.",
+      "text": "hel-1 is healthy and ready for the drill. Restoring a drill copy of orders there needs your passkey.",
       "runs": [
         {
           "toolCallId": "r1",
@@ -28,7 +28,7 @@
           "pathKey": "machine health",
           "commandLine": "rdc machine health hel-1",
           "ok": true,
-          "summary": "hel-1  healthy, room for shop-drill"
+          "summary": "hel-1  healthy, room for orders-drill"
         }
       ],
       "steps": [
@@ -43,20 +43,20 @@
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-failover-testing-r1",
-              "output": "hel-1  healthy, room for shop-drill"
+              "output": "hel-1  healthy, room for orders-drill"
             }
           ]
         },
         {
-          "textChars": 98,
+          "textChars": 100,
           "calls": [
             {
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "shop@fra-1",
+                "ref": "orders@fra-1",
                 "machine": "hel-1",
-                "as": "shop-drill",
+                "as": "orders-drill",
                 "at": "20261212T020000Z-7c41e9a2b5d03f18",
                 "up": true
               },
@@ -71,29 +71,29 @@
           "pathKey": "backup restore",
           "params": {
             "machine": "hel-1",
-            "as": "shop-drill",
+            "as": "orders-drill",
             "at": "20261212T020000Z-7c41e9a2b5d03f18",
             "up": true
           },
           "positionals": {
-            "ref": "shop@fra-1"
+            "ref": "orders@fra-1"
           },
-          "commandLine": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --at 20261212T020000Z-7c41e9a2b5d03f18 --up",
-          "label": "Restore shop-drill on hel-1"
+          "commandLine": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --at 20261212T020000Z-7c41e9a2b5d03f18 --up",
+          "label": "Restore orders-drill on hel-1"
         }
       ]
     },
     {
       "role": "assistant",
-      "text": "A drill copy, shop-drill, is running on hel-1 from the 02:00 snapshot and passed its health checks. The live shop on fra-1 was not touched.",
+      "text": "A drill copy, orders-drill, is running on hel-1 from the 02:00 snapshot and passed its health checks. The live system on fra-1 was not touched.",
       "runs": [
         {
           "toolCallId": "c1",
           "runId": "run-failover-testing-01",
           "pathKey": "backup restore",
-          "commandLine": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --at 20261212T020000Z-7c41e9a2b5d03f18 --up",
+          "commandLine": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --at 20261212T020000Z-7c41e9a2b5d03f18 --up",
           "ok": true,
-          "summary": "restored shop snapshot 20261212T020000Z-7c41e9a2b5d03f18 -> shop-drill@hel-1, started, healthy"
+          "summary": "restored orders snapshot 20261212T020000Z-7c41e9a2b5d03f18 -> orders-drill@hel-1, started, healthy"
         }
       ],
       "steps": [
@@ -103,21 +103,21 @@
               "toolCallId": "c1",
               "toolName": "backup_restore",
               "input": {
-                "ref": "shop@fra-1",
+                "ref": "orders@fra-1",
                 "machine": "hel-1",
-                "as": "shop-drill",
+                "as": "orders-drill",
                 "at": "20261212T020000Z-7c41e9a2b5d03f18",
                 "up": true
               },
               "outcome": "ok",
               "exitCode": 0,
               "handle": "run-failover-testing-01",
-              "output": "restored shop snapshot 20261212T020000Z-7c41e9a2b5d03f18 -> shop-drill@hel-1, started, healthy"
+              "output": "restored orders snapshot 20261212T020000Z-7c41e9a2b5d03f18 -> orders-drill@hel-1, started, healthy"
             }
           ]
         },
         {
-          "textChars": 139
+          "textChars": 143
         }
       ]
     }

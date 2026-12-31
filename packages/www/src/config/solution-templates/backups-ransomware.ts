@@ -35,7 +35,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
       hero: {
         kind: 'chat',
         chat: 'rapid-recovery',
-        recent: { key: 'rapidRecovery', en: 'Restore shop from before the attack' },
+        recent: { key: 'rapidRecovery', en: 'Restore orders from before the attack' },
       },
     },
     sections: SECTIONS,

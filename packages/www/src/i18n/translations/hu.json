@@ -958,8 +958,8 @@
           },
           {
             "id": "shop",
-            "question": "Egy boltot üzemeltetek egy kiszolgálón. Mennyit fizetek?",
-            "answer": "Az induláshoz semmit: a Free fiók ára {{zero}}, nem kell hozzá fizetési adat, és {{freeAccount}} gépre és egy felhasználóra érvényes. Ha a boltja 50 főnél kisebb vállalkozás, amelynek bevétele és bevont tőkéje együtt az elmúlt 12 hónapban 500 000 USD alatt volt, a Professional is ingyenes, cégenként egy. Egyébként a Professional ára licencenként havi {{proMonthly}} vagy évi {{proAnnual}}, adott esetben áfával növelve, és egy licenc legfeljebb {{perLicense}} gépre érvényes."
+            "question": "Egy alkalmazást üzemeltetek egy kiszolgálón. Mennyit fizetek?",
+            "answer": "Az induláshoz semmit: a Free fiók ára {{zero}}, nem kell hozzá fizetési adat, és {{freeAccount}} gépre és egy felhasználóra érvényes. Ha a cége 50 főnél kevesebbet foglalkoztat, és bevétele és bevont tőkéje együtt az elmúlt 12 hónapban 500 000 USD alatt volt, a Professional is ingyenes, cégenként egy. Egyébként a Professional ára licencenként havi {{proMonthly}} vagy évi {{proAnnual}}, adott esetben áfával növelve, és egy licenc legfeljebb {{perLicense}} gépre érvényes."
           },
           {
             "id": "start",
@@ -1475,14 +1475,14 @@
           },
           "repositories": {
             "label": "Alkalmazások (adattárak)",
-            "tip": "Egy alkalmazás az adataival és beállításaival, egyetlen titkosított lemezképben, amelyet adattárnak hívunk. Egy webáruház az adatbázisával és a feltöltött fájljaival egy alkalmazás. A másolatok nem számítanak. Nem azonos a git-adattárral.",
-            "example": "pl. egy webáruház az adatbázisával = 1 alkalmazás",
+            "tip": "Egy alkalmazás az adataival és beállításaival, egyetlen titkosított lemezképben, amelyet adattárnak hívunk. Egy rendeléskezelő az adatbázisával és a feltöltött fájljaival egy alkalmazás. A másolatok nem számítanak. Nem azonos a git-adattárral.",
+            "example": "pl. egy rendeléskezelő az adatbázisával = 1 alkalmazás",
             "caption": "Egyben másolható, menthető és költöztethető"
           },
           "repoSize": {
             "label": "Legnagyobb alkalmazás (adattár)",
             "tip": "A legnagyobb egyedi alkalmazás, amelyet a csomag az adataival együtt befogad. Nagyobb adatmennyiséghez magasabb csomag kell.",
-            "example": "pl. a webáruház alkalmazása, adatbázisa és fájljai együtt"
+            "example": "pl. a rendeléskezelő, az adatbázisa és a fájljai együtt"
           },
           "setups": {
             "label": "Új alkalmazások és másolatok havonta",
@@ -1818,7 +1818,7 @@
           "valueOne": "1 alkalmazás",
           "valueMany": "{{n}} alkalmazás",
           "valueMore": "{{n}} alkalmazás felett",
-          "tip": "Egy alkalmazás az adatbázisával, fájljaival és beállításaival. Egy webáruház az adatbázisával és a feltöltött fájljaival egy alkalmazás. A másolatok nem számítanak. A Rediacc az alkalmazást az adataival együtt adattárnak nevezi."
+          "tip": "Egy alkalmazás az adatbázisával, fájljaival és beállításaival. Egy rendeléskezelő az adatbázisával és a feltöltött fájljaival egy alkalmazás. A másolatok nem számítanak. A Rediacc az alkalmazást az adataival együtt adattárnak nevezi."
         },
         "over": "{{n}} felett",
         "included": {
@@ -4348,7 +4348,7 @@
               "title": "Indítás",
               "description": "Készítsen másolatot az éles rendszerről, amikor egy teszthez kell. A másolat közös lemezterületet használ az eredetivel, így csak a módosításai foglalnak új helyet.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Használat",
@@ -4359,7 +4359,7 @@
               "title": "Lebontás",
               "description": "Törölje a másolatot, ha a munka kész, és a lemezhely felszabadul. A csupán leállított másolat a törlésig megtartja a lemezét.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4410,7 +4410,7 @@
           "title": "Csak addig fizessen a másolatokért, amíg használja őket",
           "description": "Az igény szerinti másolás beépített funkció. Hozzon létre ingyenes fiókot.",
           "primaryCta": "Ingyenes fiók létrehozása",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "A másolat közösen használja az eredeti blokkjait, és csak a módosításaihoz foglal új lemezt. A másolat törlése pontosan ezt a helyet adja vissza. A leállított másolat a törlésig megtartja a lemezét."
@@ -4809,7 +4809,7 @@
               "title": "Mentés",
               "description": "Minden mentés csak a lemez megváltozott 4 MiB-os darabjait tölti fel, még elküldés előtt titkosítva. A gép hozzáadhat mentéseket, de nem törölheti és nem írhatja felül őket.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Várakozás",
@@ -4821,7 +4821,7 @@
               "title": "Helyreállítás",
               "description": "A mentési pontok továbbra is megvannak. A gépen kívül tárolódnak, így a meghibásodott gép nem viszi magával őket, a visszaállítás pedig a teljes alkalmazást az adataival együtt új másolatként hozza vissza bármely támogatott kiszolgálón, és elindítja.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5664,7 +5664,7 @@
               "title": "Átállás",
               "description": "Egy másik helyszín működő gépén állítsa vissza az adattárat az ott tárolt mentésekből. Az utolsó pillanatkép után írt adatok nincsenek benne.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5716,7 +5716,7 @@
           "title": "Ne tegyen fel mindent egyetlen felhőre",
           "description": "Állítson vissza másik helyszínen. Hozzon létre ingyenes fiókot.",
           "primaryCta": "Ingyenes fiók létrehozása",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5822,19 +5822,19 @@
               "title": "Szimuláció",
               "description": "A rendszer gyakorlómásolata egy tartalékgépen áll helyre. Az éles rendszerek érintetlenek maradnak.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Megfigyelés",
               "description": "A másolat elindul a tartalékgépen, és minden szolgáltatásnak át kell mennie az állapotellenőrzésen. Az állapotot egyetlen parancs bármikor újra megmutatja.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Javítás és takarítás",
               "description": "Olvassa el szolgáltatásonként az eredményt, és javítsa a hiányosságokat, mielőtt egy valódi leállás találná meg őket. Aztán törölje a gyakorlómásolatot, hogy a tartalékgép visszakapja a lemezterületét.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5895,7 +5895,7 @@
           "title": "Tesztelje még ma az átállási tervet",
           "description": "Futtassa le az első DR-tesztet. Hozzon létre ingyenes fiókot.",
           "primaryCta": "Ingyenes fiók létrehozása",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6348,7 +6348,7 @@
               "title": "Másolás",
               "description": "Készítsen másolatot az éles rendszerről. Az adattár tárolt titkai nélkül indul, és kimenő forgalma a konténer-nyilvántartókra korlátozódik. A lemezképbe vagy kötetbe beépített hitelesítő adatok átkerülnek, ezért bánjon óvatosan a másolattal.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Támadás",
@@ -6359,7 +6359,7 @@
               "title": "Javítás",
               "description": "Javítsa ki, amit a teszt talált, majd törölje a másolatot. A támadás a másolaton futott, nem az éles rendszeren.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6395,7 +6395,7 @@
           "title": "Találja meg a gyenge pontokat először egy másolaton",
           "description": "Forkolja az éles rendszert az első támadási teszthez. Hozzon létre ingyenes fiókot.",
           "primaryCta": "Ingyenes fiók létrehozása",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7167,20 +7167,20 @@
             {
               "title": "A tiszta pont megkeresése",
               "icon": "eye",
-              "description": "Listázza a shop adattár minden pillanatképét az időpontjával, és keresse meg a támadás előtti utolsót.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Listázza a rendeléskezelő minden pillanatképét az időpontjával, és keresse meg a támadás előtti utolsót.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Visszaállítás",
               "icon": "refresh",
               "description": "Állítsa vissza a pillanatképet új másolatként: minden konténert, minden adatot, minden beállítást. A visszaállítás megvárja a szolgáltatások állapotellenőrzését.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "A bizonyítékok megőrzése",
               "icon": "arrow-right-circle",
-              "description": "A megtámadott shop úgy marad, ahogy volt. Fizetős csomagokban az incidens bejelentése eltesz róla egy pillanatképet a kivizsgáláshoz.",
-              "command": "rdc incident declare shop"
+              "description": "A megtámadott rendszer úgy marad, ahogy volt. Fizetős csomagokban az incidens bejelentése eltesz róla egy pillanatképet a kivizsgáláshoz.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7230,7 +7230,7 @@
           "title": "Legyen a visszaállítás gyorsabb az újraépítésnél",
           "description": "Állítsa vissza az első alkalmazást egy tiszta pontból. Hozzon létre ingyenes fiókot.",
           "primaryCta": "Ingyenes fiók létrehozása",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7882,7 +7882,7 @@
           "description": "Állítson vissza egy mentést tartalékgépre, és ellenőrizze, hogy rendben elindul. Hozzon létre ingyenes fiókot, értékesítési hívás nélkül.",
           "primaryCta": "Ingyenes fiók létrehozása",
           "secondary": "Architektúra-áttekintés egyeztetése",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Védjen, próbáljon, és tartsa nyitva a kiutat",
@@ -7891,19 +7891,19 @@
               "title": "Védelem",
               "description": "Csak a megváltozott részek töltődnek fel, és a mentési tár csak titkosított adatot lát.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Próba",
               "description": "Állítsa vissza egy tartalékgépre gyakorlómásolatként. A másolatnak át kell mennie az állapotellenőrzésen, miközben az éles alkalmazás tovább működik, aztán törölje.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Maradjon nyitva a kiút",
               "description": "Az adatok a saját fájlrendszerén, szabványos Linux-tárhelyen vannak, így egy adattár átvitele másik szolgáltatóhoz egyetlen parancs, nem migrációs projekt.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8023,19 +8023,19 @@
               "title": "Védelem",
               "description": "A mentések a saját gépein futnak, és csak titkosított változásokat töltenek fel. A tár titkosított adatot őriz, a kulcsok az Ön konfigurációjában maradnak.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Helyreállítás",
               "description": "Támadás vagy hibás telepítés után állítsa vissza az utolsó tiszta pillanatképet új másolatként, és élesítés előtt ellenőrizze, hogy rendben működik. A Rediacc saját, rögzített tesztjeiben (2026. október) egy 4 GB-os adattár visszaállítása a mentési tárból nagyjából 2–3 percig tartott, az alkalmazások elindítása előtt.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Bármikor távozhat",
               "description": "Az adatok a saját fájlrendszerén, szabványos Linux-tárhelyen vannak, így a másik szolgáltatóhoz költözés egy Ön által készített másolattal indul.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8147,7 +8147,7 @@
               "title": "Üzemeltetés",
               "description": "Ellenőrzés, forkolás és visszaállítás JSON-ban válaszoló parancsokkal. Az éles módosítás az Ön jóváhagyására vár.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12491,22 +12491,22 @@
         "cve": "Ismerten kihasznált sebezhetőségek: Frankfurt",
         "backupNow": "A rendeléskezelő mentése most",
         "debugCopy": "Hibakeresés az app másolatán",
-        "deleteLoadtest": "A shop terhelésteszt-másolatának törlése",
-        "attackCopy": "A shop másolata támadáshoz",
+        "deleteLoadtest": "A rendeléskezelő terhelésteszt-másolatának törlése",
+        "attackCopy": "A rendeléskezelő másolata támadáshoz",
         "advisoryAll": "Minden app ellenőrzése az új közlemény szerint",
         "immutableBackups": "A mentések védelmének ellenőrzése",
-        "rapidRecovery": "A shop visszaállítása a támadás előttről",
+        "rapidRecovery": "A rendeléskezelő visszaállítása a támadás előttről",
         "safeUpdate": "Frissítés tesztje a website másolatán",
         "restoreApp": "Az accounting visszaállítása mentésből",
         "retentionPreview": "A következő mentéstakarítás előnézete",
         "verifyBackup": "Bizonyítsa, hogy a tegnapi mentés visszaállítható",
-        "restoreElsewhere": "A shop elindítása itt: Párizs",
+        "restoreElsewhere": "A rendeléskezelő elindítása itt: Párizs",
         "failoverDrill": "Visszaállítási gyakorlat tartalékgépen",
         "moveCluster": "A prod fürt költöztetése ide: server-2",
         "migrateEncrypted": "Az accounting költöztetése ide: Helsinki",
         "auditVerify": "Ellenőrizze, vannak-e módosított sorok az auditnaplóban",
         "configWhere": "Hol van a konfigurációnk?",
-        "restoreShop": "A shop visszaállítása a támadás előttről",
+        "restoreShop": "A rendeléskezelő visszaállítása a támadás előttről",
         "pipelineCopy": "Minden pull request kapjon saját app másolatot",
         "keyHolders": "Ki tudja megnyitni a fájlokat?",
         "agentFix": "Javítsa egy ügynök, korlátok között",

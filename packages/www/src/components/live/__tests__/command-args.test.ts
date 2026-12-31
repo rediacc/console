@@ -62,21 +62,21 @@ describe('commandArgs reads what parseRdcCommand reads', () => {
 describe('commandLabels', () => {
   it('names a restore from its ref, machine and copy', () => {
     const args = commandArgs(
-      'rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --at 20261212T020000Z-7c41 --up',
+      'rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --at 20261212T020000Z-7c41 --up',
       'backup restore'
     );
     expect(args && commandLabels(args)).toMatchObject({
-      artifact: 'shop',
+      artifact: 'orders',
       machine: 'hel-1',
-      as: 'shop-drill',
+      as: 'orders-drill',
     });
   });
 
   it("names a fork's parent and fork, and a move's source and target", () => {
-    const fork = commandArgs('rdc repo fork shop@fra-1 --tag upgrade', 'repo fork');
+    const fork = commandArgs('rdc repo fork orders@fra-1 --tag upgrade', 'repo fork');
     expect(fork && commandLabels(fork)).toMatchObject({
-      parent: 'shop',
-      fork: 'shop:upgrade',
+      parent: 'orders',
+      fork: 'orders:upgrade',
     });
     const move = commandArgs('rdc repo migrate files@{source} --to {target}', 'repo migrate');
     expect(move && commandLabels(move)).toMatchObject({
@@ -89,7 +89,10 @@ describe('commandLabels', () => {
   it('leaves out what the command does not carry', () => {
     const args = commandArgs('rdc config show', 'config show');
     expect(args && commandLabels(args)).toEqual({});
-    expect(refParts('shop:loadtest@fra-1')).toEqual({ name: 'shop:loadtest', machine: 'fra-1' });
+    expect(refParts('orders:loadtest@fra-1')).toEqual({
+      name: 'orders:loadtest',
+      machine: 'fra-1',
+    });
     expect(refParts('files')).toEqual({ name: 'files' });
   });
 });
@@ -114,14 +117,14 @@ describe('runDataOf', () => {
       return runDataOf(c, restoreFixture, pictureRunOf(c.messages, 'backup-vault'));
     };
     expect(restore('failover-testing')).toEqual({
-      artifact: 'shop',
+      artifact: 'orders',
       machine: 'hel-1',
-      as: 'shop-drill',
+      as: 'orders-drill',
     });
     expect(restore('cloud-outage-protection')).toEqual({
-      artifact: 'shop',
+      artifact: 'orders',
       machine: 'par-1',
-      as: 'shop',
+      as: 'orders',
     });
   });
 
@@ -155,7 +158,7 @@ describe('runDataOf', () => {
     // A backup upload's picture names no repo (its fixture reports none).
     expect(runDataOf(chat('back-up-now'), [])).toEqual({});
     expect(runDataOf(chat('infrastructure-costs'), [])).toEqual({
-      repo: 'shop:loadtest',
+      repo: 'orders:loadtest',
       machine: 'fra-1',
     });
     expect(runDataOf(chat('retention-compliance'), [])).toEqual({ repo: 'accounting' });
@@ -171,14 +174,14 @@ describe('runDataOf', () => {
     }
   });
 
-  it('the restore drill draws shop on hel-1 as shop-drill, never the fixture names', async () => {
+  it('the restore drill draws orders on hel-1 as orders-drill, never the fixture names', async () => {
     const loaded = await loadSolutionChat('failover-testing', {});
     // The drill reads hel-1 first: its picture is keyed by the restore's row (c1).
     const run = loaded.runs?.['failover-testing/c1'];
     const data = Object.fromEntries(
       (run?.events ?? []).flatMap((e) => (e.type === 'run_data' && e.key ? [[e.key, e.value]] : []))
     );
-    expect(data).toMatchObject({ artifact: 'shop', machine: 'hel-1', as: 'shop-drill' });
+    expect(data).toMatchObject({ artifact: 'orders', machine: 'hel-1', as: 'orders-drill' });
     expect(JSON.stringify(data)).not.toMatch(/fixture-app|eu-1/);
   });
 });

@@ -945,8 +945,8 @@
           },
           {
             "id": "shop",
-            "question": "我在一台伺服器上經營一家商店。要付多少？",
-            "answer": "開始時不用付費：免費帳戶費用為 {{zero}}，無須付款資料，涵蓋 {{freeAccount}} 台機器與一位使用者。如果您的商店是員工少於 50 人、且過去 12 個月營收加募資低於 500,000 美元的企業，Professional 也免費，每家公司一份。否則 Professional 每份授權每月 {{proMonthly}} 或每年 {{proAnnual}}，適用時另加營業稅，一份授權最多涵蓋 {{perLicense}} 台機器。"
+            "question": "我在一台伺服器上執行一個應用程式。要付多少？",
+            "answer": "開始時不用付費：免費帳戶費用為 {{zero}}，無須付款資料，涵蓋 {{freeAccount}} 台機器與一位使用者。如果您的公司員工少於 50 人、且過去 12 個月營收加募資低於 500,000 美元，Professional 也免費，每家公司一份。否則 Professional 每份授權每月 {{proMonthly}} 或每年 {{proAnnual}}，適用時另加營業稅，一份授權最多涵蓋 {{perLicense}} 台機器。"
           },
           {
             "id": "start",
@@ -1462,14 +1462,14 @@
           },
           "repositories": {
             "label": "應用程式（儲存庫）",
-            "tip": "一個應用程式連同其資料與設定，保存在一個稱為儲存庫的加密磁碟映像檔中。網路商店連同資料庫與上傳檔案算一個應用程式。副本不計入。這不是 git 儲存庫。",
-            "example": "例如：網路商店與其資料庫 = 1 個應用程式",
+            "tip": "一個應用程式連同其資料與設定，保存在一個稱為儲存庫的加密磁碟映像檔中。訂單系統連同資料庫與上傳檔案算一個應用程式。副本不計入。這不是 git 儲存庫。",
+            "example": "例如：訂單系統與其資料庫 = 1 個應用程式",
             "caption": "整體複製、備份與搬移"
           },
           "repoSize": {
             "label": "最大應用程式（儲存庫）",
             "tip": "方案可容納的最大單一應用程式（含資料）。資料更大需要更高的方案。",
-            "example": "例如：網路商店的應用程式、資料庫與檔案合計"
+            "example": "例如：訂單系統及其資料庫與檔案合計"
           },
           "setups": {
             "label": "每月應用程式建立與複製次數",
@@ -1805,7 +1805,7 @@
           "valueOne": "1 個應用程式",
           "valueMany": "{{n}} 個應用程式",
           "valueMore": "超過 {{n}} 個應用程式",
-          "tip": "一個應用程式連同其資料庫、檔案與設定。網路商店連同資料庫與上傳檔案算一個應用程式。副本不計入。Rediacc 將應用程式連同其資料稱為儲存庫。"
+          "tip": "一個應用程式連同其資料庫、檔案與設定。訂單系統連同資料庫與上傳檔案算一個應用程式。副本不計入。Rediacc 將應用程式連同其資料稱為儲存庫。"
         },
         "over": "超過 {{n}}",
         "included": {
@@ -4294,7 +4294,7 @@
               "title": "建立",
               "description": "測試需要時建立正式環境的副本。副本與原系統共用磁碟空間，只有變更部分佔用新空間。",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "使用",
@@ -4305,7 +4305,7 @@
               "title": "拆除",
               "description": "工作完成後刪除副本，磁碟空間隨即歸還。僅停止的副本會保留磁碟，直到刪除為止。",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4356,7 +4356,7 @@
           "title": "只在使用時為副本付費",
           "description": "內建隨需副本。建立免費帳戶。",
           "primaryCta": "建立免費帳戶",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "副本共用原始區塊，只有變更部分佔用新磁碟。刪除副本即歸還恰好那些空間。停止的副本會保留磁碟，直到刪除為止。"
@@ -4751,7 +4751,7 @@
               "title": "備份",
               "description": "每次備份只上傳磁碟中有變動的 4 MiB 區塊，傳出前即已加密。機器可以新增備份，但不能刪除或覆寫備份。",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "等待",
@@ -4763,7 +4763,7 @@
               "title": "復原",
               "description": "備份點依然存在。它們儲存在機器之外，因此機器故障不會連備份一起帶走；還原時，整個應用程式與資料會在任何受支援的伺服器上以新副本回來，並啟動應用程式。",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5586,7 +5586,7 @@
               "title": "容錯移轉",
               "description": "在另一個據點的正常機器上，從存放在那裡的備份還原儲存庫。最後一次快照之後寫入的資料不包含在內。",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5638,7 +5638,7 @@
           "title": "別把整個事業押在一個雲端上",
           "description": "在另一個據點還原。建立免費帳戶。",
           "primaryCta": "建立免費帳戶",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5744,19 +5744,19 @@
               "title": "模擬",
               "description": "在備援機器上還原整套環境的演練副本。實際系統不受影響。",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "觀察",
               "description": "副本在備援機器上啟動，每項服務都必須通過健康檢查。一個指令隨時可再次顯示其健康狀態。",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "修正並清理",
               "description": "查看每項服務通過或失敗，趁真正的服務中斷發現之前修好漏洞。然後刪除演練副本，把磁碟空間還給備援機器。",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5817,7 +5817,7 @@
           "title": "今天就測試容錯移轉計畫",
           "description": "執行第一次 DR 測試。建立免費帳戶。",
           "primaryCta": "建立免費帳戶",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6266,7 +6266,7 @@
               "title": "複製",
               "description": "建立正式環境的副本。它啟動時不帶儲存庫儲存的機密，對外流量僅限容器登錄庫。內建在映像檔或磁碟區中的認證資訊會一併帶過來，因此請謹慎處理這份副本。",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "攻擊",
@@ -6277,7 +6277,7 @@
               "title": "修正",
               "description": "修正測試發現的問題，然後刪除副本。攻擊是在副本上進行，不是正式環境。",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6313,7 +6313,7 @@
           "title": "先在副本上找出弱點",
           "description": "分叉正式環境做第一次攻擊測試。建立免費帳戶。",
           "primaryCta": "建立免費帳戶",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7069,20 +7069,20 @@
             {
               "title": "找出乾淨的時間點",
               "icon": "eye",
-              "description": "列出 shop 的每個快照及其時間，找出攻擊前最後建立的那一個。",
-              "command": "rdc backup manifests shop -o json"
+              "description": "列出訂單系統的每個快照及其時間，找出攻擊前最後建立的那一個。",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "還原",
               "icon": "refresh",
               "description": "將該快照還原成新副本：每個容器、所有資料、所有設定。還原會等待服務通過健康檢查。",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "保全證據",
               "icon": "arrow-right-circle",
-              "description": "受攻擊的 shop 保持原狀。在付費方案中，宣告事件會保存一份它的快照供調查。",
-              "command": "rdc incident declare shop"
+              "description": "受攻擊的系統保持原狀。在付費方案中，宣告事件會保存一份它的快照供調查。",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7132,7 +7132,7 @@
           "title": "讓還原比重建更快",
           "description": "從乾淨的時間點還原第一個應用程式。建立免費帳戶。",
           "primaryCta": "建立免費帳戶",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7780,7 +7780,7 @@
           "description": "將備份還原到備用機器，檢查它能否健康啟動。建立免費帳戶，不必經過業務電話。",
           "primaryCta": "建立免費帳戶",
           "secondary": "預約架構檢視",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "保護、演練，並保持退路暢通",
@@ -7789,19 +7789,19 @@
               "title": "保護",
               "description": "只上傳變更的部分，備份儲存區只看得到加密資料。",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "演練",
               "description": "將它還原到備援機器上作為演練副本。在正式應用程式持續服務的同時，副本必須通過健康檢查，之後您再刪除它。",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "保持退路暢通",
               "description": "資料位於您擁有的檔案系統上、標準 Linux 儲存格式中，因此將儲存庫搬到另一家供應商只需一個指令，不必做遷移專案。",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -7921,19 +7921,19 @@
               "title": "保護",
               "description": "備份在您擁有的機器上執行，只上傳加密的變更。儲存區保存的是密文，金鑰留在您的設定中。",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "復原",
               "description": "遭受攻擊或部署出錯後，將最後一個乾淨的快照還原為新副本，確認它健康後再上線。在 Rediacc 自己記錄的測試中（2026年10月），從備份儲存區還原 4 GB 儲存庫約需 2 到 3 分鐘，此時間不含啟動應用程式。",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "保有離開的自由",
               "description": "資料位於您自己的檔案系統上、標準 Linux 儲存格式中，因此換供應商是從您自己製作的副本開始。",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8045,7 +8045,7 @@
               "title": "操作",
               "description": "透過以 JSON 回應的指令進行檢查、分叉與還原。對正式環境的變更須等您核准。",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12380,22 +12380,22 @@
         "cve": "Frankfurt 上的已知遭利用漏洞",
         "backupNow": "立即備份訂單系統",
         "debugCopy": "在 app 副本上偵錯",
-        "deleteLoadtest": "刪除 shop 壓力測試副本",
-        "attackCopy": "供攻擊測試的 shop 副本",
+        "deleteLoadtest": "刪除訂單系統壓力測試副本",
+        "attackCopy": "供攻擊測試的訂單系統副本",
         "advisoryAll": "依新公告檢查所有應用程式",
         "immutableBackups": "檢查備份的保護方式",
-        "rapidRecovery": "將 shop 還原到攻擊前",
+        "rapidRecovery": "將訂單系統還原到攻擊前",
         "safeUpdate": "在 website 副本上測試更新",
         "restoreApp": "從備份還原 accounting",
         "retentionPreview": "預覽下次備份清理",
         "verifyBackup": "證明昨晚備份可還原",
-        "restoreElsewhere": "在 Paris 啟動 shop",
+        "restoreElsewhere": "在 Paris 啟動訂單系統",
         "failoverDrill": "在備用機器上執行還原演練",
         "moveCluster": "將 prod 叢集搬到 server-2",
         "migrateEncrypted": "將 accounting 搬到 Helsinki",
         "auditVerify": "檢查稽核紀錄是否有被修改的行",
         "configWhere": "我們的設定檔存在哪裡？",
-        "restoreShop": "將 shop 還原到攻擊前",
+        "restoreShop": "將訂單系統還原到攻擊前",
         "pipelineCopy": "讓每個 PR 都有自己的 app 副本",
         "keyHolders": "誰能開啟檔案？",
         "agentFix": "讓代理程式在限制內修正",

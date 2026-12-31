@@ -955,8 +955,8 @@
           },
           {
             "id": "shop",
-            "question": "Jag driver en butik på en server. Vad betalar jag?",
-            "answer": "Inget för att börja: gratiskontot kostar {{zero}}, kräver inga betaluppgifter och täcker {{freeAccount}} maskiner och en användare. Om din butik är ett företag med färre än 50 anställda och mindre än 500 000 USD sammanlagt i intäkter och finansiering under de senaste 12 månaderna är Professional också gratis, en per företag. Annars kostar Professional {{proMonthly}} per licens och månad eller {{proAnnual}} per licens och år, plus moms i förekommande fall, och en licens täcker upp till {{perLicense}} maskiner."
+            "question": "Jag driver en app på en server. Vad betalar jag?",
+            "answer": "Inget för att börja: gratiskontot kostar {{zero}}, kräver inga betaluppgifter och täcker {{freeAccount}} maskiner och en användare. Om ditt företag har färre än 50 anställda och mindre än 500 000 USD sammanlagt i intäkter och finansiering under de senaste 12 månaderna är Professional också gratis, en per företag. Annars kostar Professional {{proMonthly}} per licens och månad eller {{proAnnual}} per licens och år, plus moms i förekommande fall, och en licens täcker upp till {{perLicense}} maskiner."
           },
           {
             "id": "start",
@@ -1472,14 +1472,14 @@
           },
           "repositories": {
             "label": "Appar (repositoryn)",
-            "tip": "En applikation med data och inställningar, samlade i en krypterad diskavbildning som kallas repository. En webbutik med databas och uppladdade filer är en app. Kopior räknas inte. Inte ett Git-repository.",
-            "example": "t.ex. en webbutik med sin databas = 1 app",
+            "tip": "En applikation med data och inställningar, samlade i en krypterad diskavbildning som kallas repository. Ett ordersystem med databas och uppladdade filer är en app. Kopior räknas inte. Inte ett Git-repository.",
+            "example": "t.ex. ett ordersystem med sin databas = 1 app",
             "caption": "Kopiera, säkerhetskopiera och flytta som en helhet"
           },
           "repoSize": {
             "label": "Största app (repository)",
             "tip": "Den största enskilda app som planen rymmer, med dess data. Mer data kräver en högre plan.",
-            "example": "t.ex. webbutikens app, databas och filer tillsammans"
+            "example": "t.ex. ordersystemet, dess databas och filer tillsammans"
           },
           "setups": {
             "label": "Nya appar och kopior i månaden",
@@ -1815,7 +1815,7 @@
           "valueOne": "1 app",
           "valueMany": "{{n}} appar",
           "valueMore": "över {{n}} appar",
-          "tip": "En app med databas, filer och inställningar. En webbutik med databas och uppladdade filer är en app. Kopior räknas inte. Rediacc kallar en app med dess data för ett repository."
+          "tip": "En app med databas, filer och inställningar. Ett ordersystem med databas och uppladdade filer är en app. Kopior räknas inte. Rediacc kallar en app med dess data för ett repository."
         },
         "over": "över {{n}}",
         "included": {
@@ -4337,7 +4337,7 @@
               "title": "Starta",
               "description": "Gör en kopia av produktionen när ett test behöver den. Kopian delar diskutrymme med originalet, så bara dess ändringar tar ny plats.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Använd",
@@ -4348,7 +4348,7 @@
               "title": "Ta bort",
               "description": "Ta bort kopian när arbetet är klart, så får du tillbaka diskutrymmet. En kopia som bara har stoppats behåller sitt diskutrymme tills den tas bort.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4399,7 +4399,7 @@
           "title": "Betala för kopior bara när du använder dem",
           "description": "Kopior vid behov är inbyggda. Skapa ett gratiskonto.",
           "primaryCta": "Skapa gratiskonto",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "En kopia delar originalets block och tar nytt diskutrymme bara för det den ändrar. När kopian tas bort får du tillbaka exakt det utrymmet. En stoppad kopia behåller sitt diskutrymme tills den tas bort."
@@ -4798,7 +4798,7 @@
               "title": "Säkerhetskopiera",
               "description": "Varje säkerhetskopiering laddar bara upp de delar om 4 MiB av disken som har ändrats, krypterade innan de lämnar maskinen. Maskinen kan lägga till säkerhetskopior men inte ta bort eller skriva över dem.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Vänta",
@@ -4810,7 +4810,7 @@
               "title": "Återställ",
               "description": "Återställningspunkterna finns kvar. De lagras utanför maskinen, så en trasig maskin tar dem inte med sig, och en återställning tar tillbaka hela appen och dess data som en ny kopia på valfri server som stöds och startar appen.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5649,7 +5649,7 @@
               "title": "Failover",
               "description": "Återställ repositoryt på en fungerande maskin på en annan plats från säkerhetskopiorna som lagras där. Det som skrivits efter den senaste ögonblicksbilden finns inte med.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5701,7 +5701,7 @@
           "title": "Satsa inte hela verksamheten på ett moln",
           "description": "Återställ på en annan plats. Skapa ett gratiskonto.",
           "primaryCta": "Skapa gratiskonto",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5807,19 +5807,19 @@
               "title": "Simulera",
               "description": "En övningskopia av miljön återställs på en reservmaskin. De skarpa systemen rörs inte.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Observera",
               "description": "Kopian startar på reservmaskinen, och varje tjänst måste klara sin hälsokontroll. Ett kommando visar hälsan igen när som helst.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Åtgärda och städa upp",
               "description": "Läs godkänt eller underkänt per tjänst och täpp till luckorna innan ett riktigt avbrott hittar dem. Ta sedan bort övningskopian så att reservmaskinen får tillbaka sitt diskutrymme.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5880,7 +5880,7 @@
           "title": "Testa failoverplanen i dag",
           "description": "Kör det första DR-testet. Skapa ett gratiskonto.",
           "primaryCta": "Skapa gratiskonto",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6333,7 +6333,7 @@
               "title": "Kopiera",
               "description": "Gör en kopia av produktionen. Den startar utan repositoryts lagrade hemligheter, och dess utgående trafik är begränsad till containerregister. Inloggningsuppgifter som är inbyggda i en avbildning eller en volym följer med, så hantera kopian varsamt.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Attackera",
@@ -6344,7 +6344,7 @@
               "title": "Åtgärda",
               "description": "Åtgärda det testet hittade och ta sedan bort kopian. Attacken kördes mot kopian, inte mot produktionen.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6380,7 +6380,7 @@
           "title": "Hitta de svaga punkterna på en kopia först",
           "description": "Forka produktionen för det första attacktestet. Skapa ett gratiskonto.",
           "primaryCta": "Skapa gratiskonto",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7148,20 +7148,20 @@
             {
               "title": "Hitta den rena punkten",
               "icon": "eye",
-              "description": "Lista alla ögonblicksbilder av shop med tidpunkt och hitta den sista som togs före attacken.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Lista alla ögonblicksbilder av ordersystemet med tidpunkt och hitta den sista som togs före attacken.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Återställ",
               "icon": "refresh",
               "description": "Återställ den ögonblicksbilden som en ny kopia: alla containrar, alla data, alla inställningar. Återställningen väntar på tjänsternas hälsokontroller.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Spara bevisen",
               "icon": "arrow-right-circle",
-              "description": "Den angripna shop finns kvar som den var. I betalda planer sparas en ögonblicksbild av den för utredningen när en incident deklareras.",
-              "command": "rdc incident declare shop"
+              "description": "Det angripna systemet finns kvar som det var. I betalda planer sparas en ögonblicksbild av det för utredningen när en incident deklareras.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7211,7 +7211,7 @@
           "title": "Gör återställningen snabbare än återuppbyggnaden",
           "description": "Återställ den första appen från en ren punkt. Skapa ett gratiskonto.",
           "primaryCta": "Skapa gratiskonto",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7863,7 +7863,7 @@
           "description": "Återställ en säkerhetskopia på en reservmaskin och kontrollera att den startar felfritt. Skapa ett gratiskonto, utan säljsamtal.",
           "primaryCta": "Skapa gratiskonto",
           "secondary": "Boka en arkitekturgenomgång",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Skydda, öva och håll vägen ut öppen",
@@ -7872,19 +7872,19 @@
               "title": "Skydda",
               "description": "Bara de delar som ändrats laddas upp, och lagret för säkerhetskopior ser bara krypterade data.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Öva",
               "description": "Återställ till en reservmaskin som en övningskopia. Kopian måste klara sin hälsokontroll medan den skarpa appen fortsätter att svara, sedan tar du bort den.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Håll utgången öppen",
               "description": "Data ligger på ett filsystem du äger, i vanlig Linux-lagring, så en flytt av ett repository till en annan leverantör är ett kommando i stället för ett migreringsprojekt.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8004,19 +8004,19 @@
               "title": "Skydda",
               "description": "Säkerhetskopior körs på maskiner du äger och laddar bara upp krypterade ändringar. Lagret har chiffertext, och nycklarna finns kvar i din konfiguration.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Återställ",
               "description": "Efter en attack eller en misslyckad driftsättning återställer du den senaste rena ögonblicksbilden som en ny kopia och kontrollerar att den är felfri innan den tas i drift. I Rediaccs egna uppmätta tester (oktober 2026) tog det cirka 2 till 3 minuter att återställa ett repository på 4 GB från lagret för säkerhetskopior, innan dess appar startades.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Förbli fri att lämna",
               "description": "Data ligger på ditt eget filsystem i vanlig Linux-lagring, så ett byte till en annan leverantör börjar med en kopia som du gör själv.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8128,7 +8128,7 @@
               "title": "Kör",
               "description": "Kontrollera, forka och återställ med kommandon som svarar i JSON. En ändring i produktion väntar på ditt godkännande.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12472,22 +12472,22 @@
         "cve": "Kända utnyttjade sårbarheter i Frankfurt",
         "backupNow": "Säkerhetskopiera ordersystemet nu",
         "debugCopy": "Felsök en bugg på en kopia av app",
-        "deleteLoadtest": "Ta bort lasttestkopian av shop",
-        "attackCopy": "En kopia av shop att angripa",
+        "deleteLoadtest": "Ta bort lasttestkopian av ordersystemet",
+        "attackCopy": "En kopia av ordersystemet att angripa",
         "advisoryAll": "Kontrollera alla appar mot det nya meddelandet",
         "immutableBackups": "Kontrollera hur säkerhetskopiorna skyddas",
-        "rapidRecovery": "Återställ shop från före attacken",
+        "rapidRecovery": "Återställ ordersystemet från före attacken",
         "safeUpdate": "Testa en uppdatering på en kopia av website",
         "restoreApp": "Återställ accounting från säkerhetskopia",
         "retentionPreview": "Förhandsgranska nästa rensning av säkerhetskopior",
         "verifyBackup": "Bevisa att nattens säkerhetskopia går att återställa",
-        "restoreElsewhere": "Starta shop i Paris",
+        "restoreElsewhere": "Starta ordersystemet i Paris",
         "failoverDrill": "Kör en återställningsövning på en reservmaskin",
         "moveCluster": "Flytta prod-klustret till server-2",
         "migrateEncrypted": "Flytta accounting till Helsingfors",
         "auditVerify": "Kontrollera granskningsloggen efter ändrade rader",
         "configWhere": "Var lagras vår konfiguration?",
-        "restoreShop": "Återställ shop från före attacken",
+        "restoreShop": "Återställ ordersystemet från före attacken",
         "pipelineCopy": "Ge varje pull request en egen kopia av app",
         "keyHolders": "Vem kan öppna files?",
         "agentFix": "Låt en agent rätta det, inom gränser",

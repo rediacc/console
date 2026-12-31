@@ -958,8 +958,8 @@
           },
           {
             "id": "shop",
-            "question": "Man ir viens veikals uz viena servera. Cik man jāmaksā?",
-            "answer": "Sākumā neko: konts Free maksā {{zero}}, tam nav vajadzīgi maksājumu dati, un tas aptver {{freeAccount}} ierīces un vienu lietotāju. Ja jūsu veikals ir uzņēmums ar mazāk nekā 50 darbiniekiem un ieņēmumiem kopā ar finansējumu zem 500 000 USD pēdējos 12 mēnešos, arī Professional ir bez maksas, viens katram uzņēmumam. Citādi Professional maksā {{proMonthly}} par licenci mēnesī vai {{proAnnual}} par licenci gadā, pieskaitot PVN, ja tas piemērojams, un viena licence aptver līdz {{perLicense}} ierīcēm."
+            "question": "Man ir viena lietotne uz viena servera. Cik man jāmaksā?",
+            "answer": "Sākumā neko: konts Free maksā {{zero}}, tam nav vajadzīgi maksājumu dati, un tas aptver {{freeAccount}} ierīces un vienu lietotāju. Ja jūsu uzņēmumā ir mazāk nekā 50 darbinieku un ieņēmumi kopā ar finansējumu pēdējos 12 mēnešos ir zem 500 000 USD, arī Professional ir bez maksas, viens katram uzņēmumam. Citādi Professional maksā {{proMonthly}} par licenci mēnesī vai {{proAnnual}} par licenci gadā, pieskaitot PVN, ja tas piemērojams, un viena licence aptver līdz {{perLicense}} ierīcēm."
           },
           {
             "id": "start",
@@ -1475,14 +1475,14 @@
           },
           "repositories": {
             "label": "Lietotnes (repozitoriji)",
-            "tip": "Viena lietotne ar tās datiem un iestatījumiem, glabāta vienā šifrētā diska attēlā, ko sauc par repozitoriju. Interneta veikals ar datubāzi un augšupielādētajiem failiem ir viena lietotne. Kopijas neskaita. Tas nav Git repozitorijs.",
-            "example": "piem., interneta veikals ar datubāzi = 1 lietotne",
+            "tip": "Viena lietotne ar tās datiem un iestatījumiem, glabāta vienā šifrētā diska attēlā, ko sauc par repozitoriju. Pasūtījumu sistēma ar datubāzi un augšupielādētajiem failiem ir viena lietotne. Kopijas neskaita. Tas nav Git repozitorijs.",
+            "example": "piem., pasūtījumu sistēma ar datubāzi = 1 lietotne",
             "caption": "Viens veselums kopēšanai, rezerves kopijām un pārcelšanai"
           },
           "repoSize": {
             "label": "Lielākā lietotne (repozitorijs)",
             "tip": "Lielākā atsevišķā lietotne ar datiem, ko plāns pieļauj. Lielākiem datiem vajag augstāku plānu.",
-            "example": "piem., interneta veikala lietotne, datubāze un faili kopā"
+            "example": "piem., pasūtījumu sistēma, tās datubāze un faili kopā"
           },
           "setups": {
             "label": "Jaunas lietotnes un kopijas mēnesī",
@@ -1818,7 +1818,7 @@
           "valueOne": "1 lietotne",
           "valueMany": "{{n}} lietotnes",
           "valueMore": "vairāk nekā {{n}} lietotnes",
-          "tip": "Viena lietotne ar datubāzi, failiem un iestatījumiem. Interneta veikals ar datubāzi un augšupielādētajiem failiem ir viena lietotne. Kopijas neskaita. Lietotni ar tās datiem Rediacc sauc par repozitoriju."
+          "tip": "Viena lietotne ar datubāzi, failiem un iestatījumiem. Pasūtījumu sistēma ar datubāzi un augšupielādētajiem failiem ir viena lietotne. Kopijas neskaita. Lietotni ar tās datiem Rediacc sauc par repozitoriju."
         },
         "over": "vairāk par {{n}}",
         "included": {
@@ -4342,7 +4342,7 @@
               "title": "Izveidojiet",
               "description": "Izveidojiet produkcijas vides kopiju, kad testam tā vajadzīga. Kopija koplieto diska vietu ar oriģinālu, tāpēc jaunu vietu aizņem tikai tās izmaiņas.",
               "icon": "zap",
-              "command": "rdc repo fork shop --tag loadtest --up"
+              "command": "rdc repo fork orders --tag loadtest --up"
             },
             {
               "title": "Lietojiet",
@@ -4353,7 +4353,7 @@
               "title": "Nojauciet",
               "description": "Dzēsiet kopiju, kad darbs paveikts, un tās diska vieta atbrīvojas. Tikai apturēta kopija saglabā savu disku, līdz to izdzēš.",
               "icon": "clock",
-              "command": "rdc repo delete shop:loadtest"
+              "command": "rdc repo delete orders:loadtest"
             }
           ]
         },
@@ -4404,7 +4404,7 @@
           "title": "Maksājiet par kopijām tikai tad, kad tās lietojat",
           "description": "Kopijas pēc pieprasījuma ir iebūvētas. Izveidojiet bezmaksas kontu.",
           "primaryCta": "Izveidot bezmaksas kontu",
-          "command": "rdc repo fork shop --tag loadtest --up"
+          "command": "rdc repo fork orders --tag loadtest --up"
         },
         "mechanism": {
           "note": "Kopija koplieto oriģināla blokus un aizņem jaunu disku tikai tam, ko maina. Dzēšot kopiju, atbrīvojas tieši šī vieta. Apturēta kopija saglabā savu disku, līdz to izdzēš."
@@ -4807,7 +4807,7 @@
               "title": "Rezerves kopēšana",
               "description": "Katra rezerves kopija augšupielādē tikai mainītos diska 4 MiB gabalus, kas pirms nosūtīšanas tiek šifrēti. Ierīce var pievienot rezerves kopijas, bet nevar tās dzēst vai pārrakstīt.",
               "icon": "download",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Gaidīšana",
@@ -4819,7 +4819,7 @@
               "title": "Atjaunošana",
               "description": "Rezerves kopiju punkti joprojām ir vietā. Tie glabājas ārpus ierīces, tāpēc bojāta ierīce tos nepaņem līdzi, un atjaunošana atgriež visu lietotni ar tās datiem kā jaunu kopiju jebkurā atbalstītā serverī un palaiž lietotni.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@eu-1 -m eu-1 --as shop-restored --up"
+              "command": "rdc backup restore orders@eu-1 -m eu-1 --as orders-restored --up"
             }
           ]
         },
@@ -5658,7 +5658,7 @@
               "title": "Pārslēgšana",
               "description": "Strādājošā ierīcē citā vietā atjaunojiet repozitoriju no tur glabātajām rezerves kopijām. Viss, kas ierakstīts pēc pēdējā momentuzņēmuma, tajā nav.",
               "icon": "refresh",
-              "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
             }
           ]
         },
@@ -5710,7 +5710,7 @@
           "title": "Nepaļaujieties tikai uz vienu mākoni",
           "description": "Atjaunojiet citā vietā. Izveidojiet bezmaksas kontu.",
           "primaryCta": "Izveidot bezmaksas kontu",
-          "command": "rdc backup restore shop@fra-1 -m par-1 --as shop --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m par-1 --as orders --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -5816,19 +5816,19 @@
               "title": "Simulācija",
               "description": "Vides mācību kopiju atjauno rezerves ierīcē. Strādājošās sistēmas netiek aiztiktas.",
               "icon": "flask",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Novērošana",
               "description": "Kopija startē rezerves ierīcē, un katram pakalpojumam jāiztur darbspējas pārbaude. Viena komanda jebkurā brīdī atkal parāda tās darbspēju.",
               "icon": "eye",
-              "command": "rdc repo health shop-drill@hel-1"
+              "command": "rdc repo health orders-drill@hel-1"
             },
             {
               "title": "Labošana un uzkopšana",
               "description": "Izlasiet katra pakalpojuma rezultātu un novērsiet robus, pirms tos atrod īsta dīkstāve. Tad izdzēsiet mācību kopiju, lai atbrīvotu rezerves ierīces disku.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop-drill@hel-1"
+              "command": "rdc repo delete orders-drill@hel-1"
             }
           ]
         },
@@ -5889,7 +5889,7 @@
           "title": "Pārbaudiet pārslēgšanās plānu šodien",
           "description": "Palaidiet pirmo DR testu. Izveidojiet bezmaksas kontu.",
           "primaryCta": "Izveidot bezmaksas kontu",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "references": {
           "items": [
@@ -6342,7 +6342,7 @@
               "title": "Kopēšana",
               "description": "Izveidojiet produkcijas vides kopiju. Tā startē bez repozitorija saglabātajiem noslēpumiem, un tās izejošā datplūsma ir tikai uz konteineru reģistriem. Attēlā vai sējumā iebūvētie piekļuves dati nāk līdzi, tāpēc rīkojieties ar kopiju uzmanīgi.",
               "icon": "copy",
-              "command": "rdc repo fork shop --tag pentest --up"
+              "command": "rdc repo fork orders --tag pentest --up"
             },
             {
               "title": "Uzbrukums",
@@ -6353,7 +6353,7 @@
               "title": "Labošana",
               "description": "Izlabojiet testā atrasto un izdzēsiet kopiju. Uzbrukums notika kopijā, nevis produkcijas vidē.",
               "icon": "check-circle",
-              "command": "rdc repo delete shop:pentest"
+              "command": "rdc repo delete orders:pentest"
             }
           ]
         },
@@ -6389,7 +6389,7 @@
           "title": "Atrodiet vājās vietas vispirms kopijā",
           "description": "Atzarojiet produkcijas vidi pirmajam uzbrukuma testam. Izveidojiet bezmaksas kontu.",
           "primaryCta": "Izveidot bezmaksas kontu",
-          "command": "rdc repo fork shop --tag pentest --up"
+          "command": "rdc repo fork orders --tag pentest --up"
         },
         "references": {
           "items": [
@@ -7157,20 +7157,20 @@
             {
               "title": "Atrodiet tīro punktu",
               "icon": "eye",
-              "description": "Apskatiet visus shop momentuzņēmumus ar to laiku un atrodiet pēdējo, kas uzņemts pirms uzbrukuma.",
-              "command": "rdc backup manifests shop -o json"
+              "description": "Apskatiet visus pasūtījumu sistēmas momentuzņēmumus ar to laiku un atrodiet pēdējo, kas uzņemts pirms uzbrukuma.",
+              "command": "rdc backup manifests orders -o json"
             },
             {
               "title": "Atjaunojiet",
               "icon": "refresh",
               "description": "Atjaunojiet šo momentuzņēmumu kā jaunu kopiju: visus konteinerus, visus datus, visus iestatījumus. Atjaunošana sagaida pakalpojumu darbspējas pārbaudes.",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Saglabājiet pierādījumus",
               "icon": "arrow-right-circle",
-              "description": "Uzbrukumā cietušais shop paliek, kāds bija. Maksas plānos, piesakot incidentu, tiek paturēts tā momentuzņēmums izmeklēšanai.",
-              "command": "rdc incident declare shop"
+              "description": "Uzbrukumā cietusī sistēma paliek, kāda bija. Maksas plānos, piesakot incidentu, tiek paturēts tās momentuzņēmums izmeklēšanai.",
+              "command": "rdc incident declare orders"
             }
           ]
         },
@@ -7220,7 +7220,7 @@
           "title": "Lai atjaunošana būtu ātrāka par būvēšanu no jauna",
           "description": "Atjaunojiet pirmo lietotni no tīra punkta. Izveidojiet bezmaksas kontu.",
           "primaryCta": "Izveidot bezmaksas kontu",
-          "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+          "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
         },
         "references": {
           "items": [
@@ -7872,7 +7872,7 @@
           "description": "Atjaunojiet rezerves kopiju rezerves ierīcē un pārbaudiet, vai tā startē bez kļūdām. Izveidojiet bezmaksas kontu, bez pārdošanas zvana.",
           "primaryCta": "Izveidot bezmaksas kontu",
           "secondary": "Ieplānot arhitektūras apskatu",
-          "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+          "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
         },
         "howItWorks": {
           "title": "Aizsargājiet, izmēģiniet un turiet izeju atvērtu",
@@ -7881,19 +7881,19 @@
               "title": "Aizsargājiet",
               "description": "Tiek augšupielādētas tikai mainītās daļas, un rezerves kopiju krātuve redz tikai šifrētus datus.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Izmēģiniet",
               "description": "Atjaunojiet to rezerves ierīcē kā mācību kopiju. Kopijai jāiztur darbspējas pārbaude, kamēr strādājošā lietotne turpina darboties, un tad to izdzēšat.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m hel-1 --as shop-drill --up"
+              "command": "rdc backup restore orders@fra-1 -m hel-1 --as orders-drill --up"
             },
             {
               "title": "Turiet izeju atvērtu",
               "description": "Dati atrodas jūsu failu sistēmā, standarta Linux krātuvē, tāpēc repozitorija pārvietošana pie cita sniedzēja ir viena komanda, nevis migrācijas projekts.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8013,19 +8013,19 @@
               "title": "Aizsargājiet",
               "description": "Rezerves kopēšana darbojas jūsu ierīcēs un augšupielādē tikai šifrētas izmaiņas. Krātuvē ir tikai šifrēti dati, un atslēgas paliek jūsu konfigurācijā.",
               "icon": "shield",
-              "command": "rdc backup snapshot shop"
+              "command": "rdc backup snapshot orders"
             },
             {
               "title": "Atgūstiet",
               "description": "Pēc uzbrukuma vai neveiksmīgas izvietošanas atjaunojiet pēdējo tīro momentuzņēmumu kā jaunu kopiju un pārbaudiet, vai tā iztur darbspējas pārbaudi, pirms tā sāk darboties. Paša Rediacc ierakstītajos testos (2026. gada oktobris) 4 GB repozitorija atjaunošana no rezerves kopiju krātuves aizņēma aptuveni 2 līdz 3 minūtes, pirms tika palaistas tā lietotnes.",
               "icon": "zap",
-              "command": "rdc backup restore shop@fra-1 -m fra-1 --as shop-clean --at <snapshot-id> --up"
+              "command": "rdc backup restore orders@fra-1 -m fra-1 --as orders-clean --at <snapshot-id> --up"
             },
             {
               "title": "Saglabājiet iespēju aiziet",
               "description": "Dati atrodas jūsu failu sistēmā standarta Linux krātuvē, tāpēc pāreja pie cita sniedzēja sākas ar kopiju, ko izveidojat paši.",
               "icon": "lock",
-              "command": "rdc repo migrate shop --to new-provider"
+              "command": "rdc repo migrate orders --to new-provider"
             }
           ]
         },
@@ -8137,7 +8137,7 @@
               "title": "Darbiniet",
               "description": "Pārbaudiet, atzarojiet un atjaunojiet ar komandām, kas atbild JSON formātā. Izmaiņa produkcijas vidē gaida jūsu apstiprinājumu.",
               "icon": "shield",
-              "command": "rdc repo fork shop --tag fix --up -o json"
+              "command": "rdc repo fork orders --tag fix --up -o json"
             }
           ]
         },
@@ -12481,22 +12481,22 @@
         "cve": "Uzbrukumos izmantotas ievainojamības ierīcē Frankfurt",
         "backupNow": "Izveidot pasūtījumu sistēmas rezerves kopiju tagad",
         "debugCopy": "Atkļūdot kļūdu app kopijā",
-        "deleteLoadtest": "Dzēst shop slodzes testa kopiju",
-        "attackCopy": "shop kopija, kurai uzbrukt",
+        "deleteLoadtest": "Dzēst pasūtījumu sistēmas slodzes testa kopiju",
+        "attackCopy": "Pasūtījumu sistēmas kopija, kurai uzbrukt",
         "advisoryAll": "Pārbaudīt visas lietotnes pēc jaunā paziņojuma",
         "immutableBackups": "Pārbaudīt rezerves kopiju aizsardzību",
-        "rapidRecovery": "Atjaunot shop no laika pirms uzbrukuma",
+        "rapidRecovery": "Atjaunot pasūtījumu sistēmu no laika pirms uzbrukuma",
         "safeUpdate": "Testēt atjauninājumu website kopijā",
         "restoreApp": "Atjaunot accounting no rezerves kopijas",
         "retentionPreview": "Apskatīt nākamo kopiju tīrīšanu",
         "verifyBackup": "Pierādīt, ka nakts kopiju var atjaunot",
-        "restoreElsewhere": "Palaist shop Parīzē",
+        "restoreElsewhere": "Palaist pasūtījumu sistēmu Parīzē",
         "failoverDrill": "Veikt atjaunošanas mācības rezerves ierīcē",
         "moveCluster": "Pārcelt prod klasteri uz server-2",
         "migrateEncrypted": "Pārcelt accounting uz Helsinkiem",
         "auditVerify": "Pārbaudīt, vai audita žurnālā nav labotu rindu",
         "configWhere": "Kur glabājas mūsu konfigurācija?",
-        "restoreShop": "Atjaunot shop no laika pirms uzbrukuma",
+        "restoreShop": "Atjaunot pasūtījumu sistēmu no laika pirms uzbrukuma",
         "pipelineCopy": "Katram pull request savu app kopiju",
         "keyHolders": "Kas var atvērt files?",
         "agentFix": "Ļaut aģentam to labot noteiktās robežās",

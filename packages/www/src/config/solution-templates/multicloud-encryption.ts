@@ -39,7 +39,7 @@ export const overrides: Record<string, SolutionTemplateOverride> = {
       hero: {
         kind: 'chat',
         chat: 'cloud-outage-protection',
-        recent: { key: 'restoreElsewhere', en: 'Bring shop up in Paris' },
+        recent: { key: 'restoreElsewhere', en: 'Bring orders up in Paris' },
       },
     },
     sections: SECTIONS,
