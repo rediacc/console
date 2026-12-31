@@ -19,7 +19,15 @@ from rediacc_ci import paths
 from rediacc_ci.core import bao_env
 from rediacc_ci.ops import bench_persons as bp
 from rediacc_ci.ops import login_bench, totp
+from rediacc_ci.well_known import (
+    ACCOUNT_DEFAULT_ORIGIN,
+    APEX_DOMAIN,
+    BENCH_ORIGIN,
+    PRODUCT_DOMAIN,
+)
 
+BENCH_HOST = str(urlsplit(BENCH_ORIGIN).hostname)
+SERVING_HOST = str(urlsplit(ACCOUNT_DEFAULT_ORIGIN).hostname)
 ROOT = "operator@rediacc.example"
 ROOT_WORD = "root-Word-31337"
 SEED = base64.b32encode(b"root-seed-0123456789").decode().rstrip("=")
@@ -475,7 +483,7 @@ def test_apply_makes_every_person_and_check_agrees(world, capsys):
     assert world.org(bp.ORG)["plan"] == bp.SEAT_PLAN
     assert len(world.org(bp.ORG)["members"]) == 5
     assert sorted(world.org(bp.PARTNER)["partners"].values()) == ["admin", "sales", "technical"]
-    assert world.hosts == {"bench-eu.rediacc.cloud"}
+    assert world.hosts == {BENCH_HOST}
 
 
 def test_a_second_apply_changes_nothing(world, capsys):
@@ -667,7 +675,7 @@ def test_an_account_that_no_list_shows_is_refused_at_the_sign_up(world, monkeypa
 
 
 @pytest.mark.parametrize("verb", [["plan"], ["apply", "--write"], ["check"], ["rotate", "--write"]])
-@pytest.mark.parametrize("host", ["eu.rediacc.cloud", "bench-eu.example.net", "www.rediacc.cloud"])
+@pytest.mark.parametrize("host", [SERVING_HOST, "bench-eu.example.net", "www." + PRODUCT_DOMAIN])
 def test_a_host_that_is_no_bench_is_refused_before_any_request(
     world, monkeypatch, capsys, verb, host
 ):
@@ -680,7 +688,7 @@ def test_a_host_that_is_no_bench_is_refused_before_any_request(
 
 
 def test_a_serving_host_is_refused_even_with_the_name_of_a_bench(world, monkeypatch):
-    monkeypatch.setattr(bp.regions, "rows", lambda: [{"domain": "bench-eu.rediacc.cloud"}])
+    monkeypatch.setattr(bp.regions, "rows", lambda: [{"domain": BENCH_HOST}])
     assert drive(world, "check") == 2
     assert world.log == []
 
@@ -690,8 +698,8 @@ def test_a_serving_host_is_refused_even_with_the_name_of_a_bench(world, monkeypa
     [
         ["check"],
         ["check", "--region", "edge"],
-        ["check", "--region", "https://eu.rediacc.cloud"],
-        ["check", "--region", "eu", "--server", "https://eu.rediacc.cloud"],
+        ["check", "--region", ACCOUNT_DEFAULT_ORIGIN],
+        ["check", "--region", "eu", "--server", ACCOUNT_DEFAULT_ORIGIN],
         ["delete", "--region", "eu"],
         ["check", "--region", "eu", "S3cret-on-argv"],
         ["apply", "--region", "eu"],
@@ -704,7 +712,7 @@ def test_other_arguments_are_refused_and_not_repeated(world, capsys, argv):
     assert bp.main(argv, now=world.now, sleep=world.sleep) == 2
     got = capsys.readouterr()
     assert "S3cret-on-argv" not in got.out + got.err
-    assert "eu.rediacc.cloud" not in got.out + got.err
+    assert SERVING_HOST not in got.out + got.err
     assert world.log == []
 
 
@@ -831,8 +839,8 @@ def test_no_mail_leaves_and_a_copy_is_kept_on_every_bench(region):
     ("allowed", "copy", "why"),
     [
         ("", "true", "to no domains"),
-        ("a.b, rediacc.cloud", "true", "would leave"),
-        ("rediacc.com", "false", "no copy"),
+        ("a.b, " + PRODUCT_DOMAIN, "true", "would leave"),
+        (APEX_DOMAIN, "false", "no copy"),
     ],
 )
 def test_apply_is_refused_when_mail_would_leave_or_no_copy_is_kept(
@@ -887,7 +895,7 @@ def test_the_client_keeps_the_wait_that_a_refusal_names(monkeypatch, header, sec
             pass
 
     monkeypatch.setattr(login_bench.http.client, "HTTPSConnection", Line)
-    api = login_bench.AccountApi("https://bench-eu.rediacc.cloud")
+    api = login_bench.AccountApi(BENCH_ORIGIN)
     assert api.post("register") == (429, {})
     assert api.retry_after == seconds
 
