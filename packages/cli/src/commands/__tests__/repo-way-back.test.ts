@@ -1208,16 +1208,16 @@ describe('a move that broke off', () => {
     expect(h.disks.get(`${NEW}/${TEST}`)).not.toBe('lives');
   });
 
-  it('a job that fails with the app stopped: the printed start works', async () => {
+  it('a job that fails with the app stopped: the printed way goes on with the move, and is the only one', async () => {
     await breakOff({ what: '', app: ['lives'], fork: ['lives'], place: OLD });
     h.breaks = 'repository_migrate';
     h.failed = 'stopped';
-    const { message } = (await failureOf('migrate', 'shop', '--to', NEW, '-y')) as Error;
+    const error = await failureOf('migrate', 'shop', '--to', NEW, '-y');
     h.breaks = undefined;
-    const command = /rdc repo up [\w:]+/.exec(message)?.[0] ?? '';
-    expect(command).not.toBe('');
-    await use(command.split(' ')[3], 'repository_up');
-    expect(h.calls.at(-1)).toMatchObject({ functionName: 'repository_up', machineName: OLD });
+    expect((error as Error).message).not.toContain('repo up');
+    expect(nextOf(error)).toEqual([GO_ON]);
+    await runPrinted(GO_ON);
+    expect(h.disks.get(`${NEW}/${SHOP}`)).toBe('lives');
   });
 
   it('an app that is on neither machine: refused by what the machines say, and nothing is moved', async () => {

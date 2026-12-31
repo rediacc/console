@@ -89,6 +89,7 @@ vi.mock('../config/config-resources.js', () => ({
     listRepositories: vi.fn(() => Promise.resolve([])),
     setArchivedAside: vi.fn((news: object[]) => Promise.resolve(void h.marks.push(...news))),
     getLocalConfig: vi.fn().mockResolvedValue({ machines: { m1: {}, m2: {} } }),
+    forgetMovedFrom: () => Promise.resolve(),
     setRepositoryPlacement: vi.fn((_family: string, placement: { machine: string }) => {
       h.written = placement;
       return Promise.resolve();
@@ -321,7 +322,7 @@ describe('repo migrate: family semantics (R2)', () => {
     withFork();
     await migrateRepo('shop', { to: 'm2', yes: true });
     expect(vi.mocked(configService.setRepositoryPlacement).mock.calls).toEqual([
-      ['shop', { machine: 'm2' }],
+      ['shop', { machine: 'm2' }, 'm1'],
     ]);
     expect(h.order.filter((step) => step.includes('delete@') || step.includes('_keep'))).toEqual(
       []
@@ -492,13 +493,13 @@ describe('repo migrate: how long the app was away', () => {
   };
   const said = () => vi.mocked(outputService.info).mock.calls.map(([line]) => String(line));
 
-  it('is said once the app has started, with its parts', async () => {
+  it('is said once the app has started, with its parts, and as the least where the machine does not say when it stopped', async () => {
     h.measured = measured;
     await migrateRepo('shop', { to: 'm2' });
     const lines = said();
     const away = lines.findIndex((line) => line.includes('was away for'));
     expect(lines[away]).toMatch(
-      /"shop" was away for 9\.\ds: stopping 3\.0s, last copy 6\.0s, start/
+      /"shop" was away for at least 9\.\ds: stopping 3\.0s, last copy 6\.0s, start/
     );
     expect(away).toBeGreaterThan(lines.findIndex((line) => line.includes('services started')));
     expect(outputService.print).not.toHaveBeenCalled();

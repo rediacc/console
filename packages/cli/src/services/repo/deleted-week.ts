@@ -14,6 +14,7 @@ import { parseCapturedJson } from '../executor/renet-output.js';
 import type { ExecuteResult } from '../executor/types.js';
 import type {
   ArrivingCopy,
+  CutStop,
   DeletedEntry,
   DeletedListAnswer,
   DeleteEndAnswer,
@@ -173,6 +174,7 @@ function readList(output: string | undefined): DeletedListAnswer {
     error,
     lives,
     ...(Array.isArray(said.arriving) && { arriving: said.arriving as ArrivingCopy[] }),
+    ...(Array.isArray(said.stopped) && { stopped: said.stopped as CutStop[] }),
   };
 }
 

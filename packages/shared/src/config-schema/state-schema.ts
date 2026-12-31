@@ -196,6 +196,8 @@ export const StateSchema = z.object({
           lifecycleRoot: z.boolean().optional(),
           lifecyclePaths: z.array(z.string()).optional(),
           pushState: PushStateSchema.optional(),
+          // The machine that a move is taking it away from, and since when the config has the new place. It goes when the old machine has confirmed the move, so an app that has it can still need something there (services/repo/open-moves.ts).
+          movedFrom: z.object({ machine: z.string(), at: z.string() }).optional(),
           headCommit: z.string().optional(),
           commitMessage: z.string().optional(),
           commitAuthor: z.string().optional(),

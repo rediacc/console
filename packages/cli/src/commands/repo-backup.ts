@@ -20,6 +20,7 @@ import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { bwlimitParam } from './bwlimit-param.js';
 import { coerceCliParams, validateFunctionParams } from './function-params.js';
+import { assertOtherServer } from './other-server.js';
 import { settleHandedBack } from './repo-batch-utils.js';
 import { applyPullDeltaParams, applyPushDeltaParams } from './repo-delta.js';
 
@@ -298,6 +299,7 @@ async function pushRepo(ref: string, options: Record<string, unknown>): Promise<
   };
 
   const { type: resolvedType, name: targetName } = await resolvePushTarget(execOptions);
+  await assertOtherServer(name, machineName, targetName);
   const { params, retainBase } = await preparePush(
     repoKey,
     execOptions,

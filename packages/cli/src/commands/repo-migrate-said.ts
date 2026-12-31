@@ -1,6 +1,7 @@
 /**
  * What `repo migrate` says when a move ends without all of its apps: what became of the app, where each member of its family is,
- * and the one command that goes on. All of it comes from the answers of the machines, never from what this run remembers.
+ * and the command that goes on, with the start as the second one where the app is down and may start. All of it comes from the
+ * answers of the machines, never from what this run remembers.
  */
 
 import { t } from '../i18n/index.js';
@@ -17,6 +18,7 @@ import type {
 import { nowCommand } from '../services/repo/deleted-refusal.js';
 import { earliestEnd, readRefusal } from '../services/repo/deleted-week.js';
 import { exactRef } from '../services/repo/exact-ref.js';
+import { faultOf, machineWords, readsTheWords } from '../services/repo/machine-words.js';
 import {
   type Moving,
   moveCommand,
@@ -24,6 +26,7 @@ import {
   readMoveFailed,
   wordsOf,
 } from '../services/repo/move.js';
+import { waysOn } from '../services/repo/open-moves.js';
 import { olderDiskNext, saysOlderDisk } from '../services/repo/two-disks.js';
 import type { NextAction } from '../types/errors.js';
 import { isAiAsking } from '../utils/ai-asking.js';
@@ -168,10 +171,7 @@ function stateSentence(member: Moving, failed: MoveFailed | undefined): string |
     case 'restored':
       return t('commands.repo.migrate.source.restored', about);
     case 'stopped':
-      return t('commands.repo.migrate.source.stopped', {
-        ...about,
-        command: `rdc repo up ${member.name}`,
-      });
+      return t('commands.repo.migrate.source.stopped', about);
     case 'aside':
       return t('commands.repo.migrate.source.aside', about);
     default:
@@ -182,6 +182,19 @@ function stateSentence(member: Moving, failed: MoveFailed | undefined): string |
 /** Whether words of a machine begin where a sentence does, after what its engine puts in front of them. */
 const isWhole = (words: string): boolean =>
   !/^[)\]},.;:]/.test(words.replace(/^(?:command failed: )?(?:exit status \d+: )?/, ''));
+
+/** renet says it of the machine that it is on. The sentence here has the name of that machine, and one of the two is enough. */
+const BACK_THERE = ' is on this machine again as it was before the move';
+
+const withoutBackThere = (words: string): string => {
+  const at = words.indexOf(BACK_THERE);
+  const begin = words.lastIndexOf('. ', at);
+  return at < 0 || begin < 0 ? words : words.slice(0, begin);
+};
+
+/** The words of the machine that name the way on say since when it is down as well. */
+const saysTheWay = (words: string, source: MoveFailed['source'] | undefined): boolean =>
+  source === 'stopped' && isWhole(words) && words.includes('rdc repo migrate ');
 
 /** The last line of a longer text can begin in the middle of a sentence. Then the state says it all. */
 const joined = (words: string, state: string | undefined): string => {
@@ -233,12 +246,92 @@ const stateAfter = (
 ): string | undefined =>
   refusal && became?.source === 'untouched' ? undefined : stateSentence(member, became);
 
-/** A machine that is at work with it, without a word about what that is. */
+/** The words of the machine and what became of the app, each once. */
+const saidOnce = (
+  words: string,
+  member: Moving,
+  refusal: DeleteRefusal | undefined,
+  became: MoveFailed | undefined,
+  ways: readonly string[]
+): string => {
+  if (saysTheWay(words, became?.source)) return words;
+  const state = stateAfter(member, refusal, became);
+  return joined(words, state && [state, ...ways].join('. '));
+};
+
+interface Start {
+  run: string;
+  /** It brings up a disk whose data can be older, and every place that names it says so. */
+  otherDisk: boolean;
+}
+
+/**
+ * The start on the old machine, for the case that the new one is gone for good: whoever has only this answer looks nowhere else. The
+ * machine says whether it may be named. Beside a refusal it is not, since that can be about a copy which runs on the new one.
+ */
+async function startOf(
+  { name }: Moving,
+  refusal: DeleteRefusal | undefined,
+  line: MoveFailed | undefined
+): Promise<Start | undefined> {
+  if (refusal || line?.source !== 'stopped' || !line.start) return undefined;
+  return { run: `rdc repo up ${await exactRef(name)}`, otherDisk: line.otherDisk === true };
+}
+
+/** The words of the machine end with the start by its GUID, or by the short name. Here it is the command as it is to be typed. */
+const withStart = (words: string, theirs: string | undefined, start: Start | undefined): string => {
+  if (!theirs || !start) return words;
+  const end = [theirs, namesAtHand(theirs)].find((one) => words.endsWith(one));
+  return end === undefined ? words : `${words.slice(0, -end.length)}${start.run}`;
+};
+
+/** Without a start the state is said alone, and the move is in the options. */
+const waysWith = (move: MoveOf, start: Start | undefined): string[] =>
+  start === undefined
+    ? []
+    : waysOn({ goOn: moveCommand(move), to: move.to, otherDisk: start.otherDisk }, start.run).said;
+
+/** The move first, and the start as the last of the options. */
+const withStartNext = (next: NextAction, { from, to }: Moving, start: Start | undefined) =>
+  start === undefined
+    ? next
+    : {
+        ...next,
+        options: [
+          ...(next.options ?? []),
+          {
+            description: t(
+              start.otherDisk
+                ? 'commands.repo.migrate.next.startThereOther'
+                : 'commands.repo.migrate.next.startThere',
+              { from, to }
+            ),
+            run: start.run,
+          },
+        ],
+      };
+
+/** A machine that is at work with it. What that is, only its words say, and an AI or a connection with limits does not get them. */
 export const busyBy = (
   refusal: DeleteRefusal | undefined,
   machine: string
 ): BusyWith | undefined =>
-  refusal?.code === 'busy' ? { machine, said: refusal.message } : undefined;
+  refusal?.code === 'busy'
+    ? { machine, ...(readsTheWords() && { said: refusal.message }) }
+    : undefined;
+
+/** The words of the machine with the start as it is to be typed. Whoever may not read them gets a sentence of rdc with the reason. */
+function whyFailed(
+  { name, to }: Moving,
+  result: ExecuteResult,
+  theirStart: string | undefined,
+  start: Start | undefined
+): string {
+  const theirs = wordsOf(result);
+  if (readsTheWords()) return namesAtHand(withStart(withoutBackThere(theirs), theirStart, start));
+  const reason = machineWords(theirs, faultOf(result, readRefusal(result)?.code));
+  return t('commands.repo.migrate.notThrough', { name, to, reason });
+}
 
 /** The error of a job or a call that did not bring `member` over. Says first where every member is. */
 export async function moveFailed(
@@ -255,9 +348,12 @@ export async function moveFailed(
   const isAside = line?.source === 'aside' || placeIn(family, member) === 'between';
   sayPlaces(move, family);
   const became = line ?? (isAside ? { source: 'aside' as const, family: [] } : undefined);
-  const message = joined(namesAtHand(wordsOf(result)), stateAfter(member, refusal, became));
+  const start = await startOf(member, refusal, line);
+  const words = whyFailed(member, result, line?.start, start);
+  const ways = waysWith(move, start);
+  const message = saidOnce(words, member, refusal, became, ways);
   return stateMismatch(message, {
-    next: await nextOf(move, member, refusal, isAside),
+    next: withStartNext(await nextOf(move, member, refusal, isAside), member, start),
     data: {
       ...(refusal && { code: refusal.code, unknown: refusal.unknown ?? [] }),
       source: line?.source ?? null,
@@ -268,7 +364,8 @@ export async function moveFailed(
 
 /** It runs nowhere, and its copy never gets its name: something wrote to the disk after the last copy. */
 export function writtenAfterwards({ name, from, to }: Moving, words: string | null): CliExitError {
-  return stateMismatch(words ?? t('commands.repo.migrate.written', { name, from, to }), {
+  const whole = readsTheWords() ? words : null;
+  return stateMismatch(whole ?? t('commands.repo.migrate.written', { name, from, to }), {
     next: {
       summary: t('commands.repo.migrate.next.wayBack'),
       options: [

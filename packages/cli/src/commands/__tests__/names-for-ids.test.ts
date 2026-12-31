@@ -16,6 +16,11 @@ const COPY = '33333333-3333-4333-8333-333333333333';
 /** Has a name on the machine only. */
 const LEFT = '77777777-7777-4777-8777-777777777777';
 
+// The words of a machine are for a person: who asks is said here, and not by where the test runs.
+vi.mock('../../utils/agent-guard.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => false,
+}));
 vi.mock('../../i18n/index.js', async (original) => ({
   ...(await original<object>()),
   t: (key: string, about?: object) => `${key} ${JSON.stringify(about ?? {})}`,

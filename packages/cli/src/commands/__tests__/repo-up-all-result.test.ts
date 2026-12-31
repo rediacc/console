@@ -11,6 +11,13 @@ const w = vi.hoisted(() => ({
   calls: [] as object[],
   format: 'table',
   printed: [] as unknown[],
+  ai: false,
+  limited: false,
+}));
+// The words of a machine are for a person: who asks is said here, and not by where the test runs.
+vi.mock('../../utils/agent-guard.js', async (original) => ({
+  ...(await original<object>()),
+  isAgentEnvironment: () => w.ai,
 }));
 vi.mock('../../services/core/output.js', () => {
   const say = (level: string) => (text: string) => void w.said.push(`${level}: ${text}`);
@@ -24,9 +31,11 @@ vi.mock('../../services/core/output.js', () => {
 vi.mock('../../services/core/request-context.js', async (original) => ({
   ...(await original<object>()),
   setExitCode: w.exit,
+  areNamesHidden: () => w.limited,
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    getCurrent: () => Promise.resolve(null),
     getRepositoryGuidMap: () => Promise.resolve({ [guid(2)]: 'shop:latest', [guid(3)]: 'shop:qa' }),
     listRepositories: () =>
       Promise.resolve([
@@ -68,6 +77,7 @@ vi.mock('../../utils/repo-target.js', () => ({
 }));
 
 const { handleDownAll, handleUpAll } = await import('../repo-batch-utils.js');
+const { prepareNames } = await import('../../utils/names-at-hand.js');
 
 function guid(n: number): string {
   return `6c7ee0e9-1234-4678-9abc-00000000000${n}`;
@@ -90,6 +100,7 @@ async function answered(stdout: string): Promise<string[]> {
 beforeEach(() => {
   w.said = [];
   Object.assign(w, { calls: [], format: 'table', printed: [], keys: ['key', 'key'], home: 'm1' });
+  Object.assign(w, { ai: false, limited: false });
   w.exit.mockReset();
 });
 
@@ -185,6 +196,46 @@ describe('repo up --all says what became of each repository', () => {
       expect(w.exit).not.toHaveBeenCalled();
     }
   );
+});
+
+describe('why an app did not start or stop, in the lines and in the data', () => {
+  const BANK = `bank holds /mnt/data, and ${guid(3)} too`;
+  const NOT_GIVEN = 'the reason is not given to this connection';
+  const answer = () =>
+    JSON.stringify({ results: [{ name: guid(2), status: 'failed', error: BANK }] });
+  const verbs = {
+    up: () => answered(answer()),
+    down: async () => {
+      // The engine ends well also when one did not stop.
+      w.answer = { success: true, exitCode: 0, stdout: answer() };
+      await handleDownAll({ machine: 'm1', yes: true });
+      return w.said;
+    },
+  };
+
+  it.each([
+    ['up', 'a person', {}, 'bank holds /mnt/data, and shop:qa too'],
+    ['down', 'a person', {}, 'bank holds /mnt/data, and shop:qa too'],
+    ['up', 'an AI', { ai: true }, 'its answer is for a person'],
+    ['down', 'an AI', { ai: true }, 'its answer is for a person'],
+    ['up', 'a connection with limits', { limited: true }, NOT_GIVEN],
+    ['down', 'a connection with limits', { limited: true }, NOT_GIVEN],
+  ] as const)('%s --all to %s', async (verb, _who, who, reason) => {
+    Object.assign(w, { format: 'json', ...who });
+    // The call to the machine does it before it begins, and its stand-in here does not.
+    await prepareNames();
+    const said = await verbs[verb]();
+    const did = verb === 'up' ? 'start' : 'stop';
+    expect(said).toContain(`warn: "shop" did not ${did}: ${reason}`);
+    expect(w.printed).toMatchObject([{ results: [{ guid: guid(2), error: reason }] }]);
+    expect(w.exit).toHaveBeenCalledWith(1);
+  });
+
+  it('a password that this config does not have is a word of rdc, which an AI hears too', async () => {
+    Object.assign(w, { ai: true, keys: [undefined, 'key'] });
+    const [said] = await answered(JSON.stringify({ results: [] }));
+    expect(said).toMatch(/^warn: "shop" did not start: this config has no password/);
+  });
 });
 
 describe('the forks that up --all leaves out', () => {

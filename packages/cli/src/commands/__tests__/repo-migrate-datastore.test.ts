@@ -34,6 +34,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
     getCurrent: mockGetCurrent,
     getLocalConfig: mockGetLocalConfig,
     setRepositoryPlacement: mockSetRepositoryPlacement,
+    forgetMovedFrom: () => Promise.resolve(),
     listArchivedRepositories: () => Promise.resolve([]),
     listRepositories: () => Promise.resolve([]),
     setArchivedAside: vi.fn().mockResolvedValue(undefined),

@@ -5,7 +5,7 @@
  * family has left keeps a note of the move, so each machine is asked with the renet that it has.
  */
 
-import type { DeletedEntry, MoveState } from './deleted-contract.js';
+import type { CutStop, DeletedEntry, MoveState } from './deleted-contract.js';
 import { listDeleted } from './deleted-week.js';
 import { configMachines } from './kept-disks.js';
 
@@ -14,6 +14,9 @@ export interface Unfinished {
   from: string;
   datastore: string;
 }
+
+/** With the note of the move, and the apps that it has left down there. */
+type Noted = Unfinished & { move: MoveState; stopped?: CutStop[] };
 
 /** Whether the move of this disk has not ended, wherever it goes. */
 export const isMoveOpen = ({ move }: DeletedEntry): boolean =>
@@ -37,19 +40,23 @@ export async function askUnfinished(
 export async function findMoveTo(
   guids: readonly string[],
   to: string
-): Promise<{ open?: Unfinished & { move: MoveState }; silent: string[] }> {
+): Promise<{ open?: Noted; silent: string[] }> {
   const wanted = new Set(guids.map((guid) => guid.toLowerCase()));
   const machines = (await configMachines()).filter((machine) => machine !== to);
   const silent: string[] = [];
   const found = await Promise.all(
-    machines.map(async (from): Promise<(Unfinished & { move: MoveState }) | undefined> => {
+    machines.map(async (from): Promise<Noted | undefined> => {
       try {
-        const { deleted, error } = await listDeleted(from, { asIs: true, olderHasNone: true });
+        const { deleted, error, stopped } = await listDeleted(from, {
+          asIs: true,
+          olderHasNone: true,
+        });
         const open = deleted.find(
           (entry) => wanted.has(entry.guid.toLowerCase()) && isUnfinished(entry, to)
         );
         if (!open && error !== null) silent.push(from);
-        return open?.move ? { from, datastore: open.datastore, move: open.move } : undefined;
+        if (!open?.move) return undefined;
+        return { from, datastore: open.datastore, move: open.move, ...(stopped && { stopped }) };
       } catch {
         silent.push(from);
         return undefined;

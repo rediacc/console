@@ -2,7 +2,7 @@ import { type Placement, usesKeyring } from '@rediacc/shared/config-schema';
 import { configFileStorage } from '../../adapters/config-file-storage.js';
 import type { SealKdf } from '../../adapters/config-seal-key.js';
 import type { RemoteConfigAdapter } from '../../adapters/remote-config-adapter.js';
-import type { RdcConfig } from '../../types/index.js';
+import type { RdcConfig, RepositoryConfig } from '../../types/index.js';
 import { hasRemoteConfig } from '../../types/index.js';
 import { newPasswordRecord, rememberMasterPassword } from '../core/master-password.js';
 import { getEffectiveConfigName, rdcCommand, setConfigNameOverride } from './config-name.js';
@@ -39,6 +39,16 @@ function withMasterPassword(
     credentials,
     encryption: { ...encryption, mode: keyring ? 'keyring' : 'plaintext' },
   };
+}
+
+type MovedFrom = RepositoryConfig['movedFrom'];
+
+/** What a member keeps of `from` with its new place. A move that goes on has begun when the first attempt did. */
+function movedFromNow(had: MovedFrom, placement: Placement, from: string | undefined): MovedFrom {
+  if (from !== undefined && had?.machine !== from) {
+    return { machine: from, at: new Date().toISOString() };
+  }
+  return 'machine' in placement && placement.machine === had?.machine ? undefined : had;
 }
 
 /**
@@ -130,19 +140,35 @@ export class ConfigServiceBase {
    * Writes `placement` onto EVERY flat `family:*` record: the flat-view
    * decompose is first-wins (flat-repositories.ts groupFlatRepos), so editing only
    * one record would be order-dependent and could silently drop the change.
+   *
+   * `from` is the machine that a move takes the family away from. Each member keeps it until its own move is confirmed
+   * ({@link forgetMovedFrom}). A family that is placed on that machine again has come back.
    */
-  async setRepositoryPlacement(family: string, placement: Placement): Promise<void> {
+  async setRepositoryPlacement(family: string, placement: Placement, from?: string): Promise<void> {
     const state = await this.getResourceState();
     const repos = state.getRepositories();
     let matched = false;
     for (const [key, cfg] of Object.entries(repos)) {
       const colon = key.indexOf(':');
       if ((colon === -1 ? key : key.slice(0, colon)) === family) {
-        repos[key] = { ...cfg, placement };
+        repos[key] = { ...cfg, placement, movedFrom: movedFromNow(cfg.movedFrom, placement, from) };
         matched = true;
       }
     }
     if (!matched) throw new Error(`Repository "${family}" not found`);
+    await state.setRepositories(repos);
+  }
+
+  /** The move of these repositories, by their GUIDs, is confirmed: nothing is left to ask the old machine. */
+  async forgetMovedFrom(guids: readonly string[]): Promise<void> {
+    const state = await this.getResourceState();
+    const repos = state.getRepositories();
+    const wanted = new Set(guids.map((guid) => guid.toLowerCase()));
+    const done = Object.entries(repos).filter(
+      ([, { movedFrom, repositoryGuid }]) => movedFrom && wanted.has(repositoryGuid.toLowerCase())
+    );
+    if (done.length === 0) return;
+    for (const [key, cfg] of done) repos[key] = { ...cfg, movedFrom: undefined };
     await state.setRepositories(repos);
   }
 

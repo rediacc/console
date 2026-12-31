@@ -12,6 +12,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+// The words of a machine are for a person: who asks is said here, and not by where the test runs.
+vi.mock('../../utils/ai-asking.js', async (original) => ({
+  ...(await original<object>()),
+  isAiAsking: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -29,6 +34,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
       machines: { 'src-machine': { ip: '10.0.0.1' }, 'dst-machine': { ip: '10.0.0.2' } },
     }),
     setRepositoryPlacement: mockSetRepositoryPlacement,
+    forgetMovedFrom: () => Promise.resolve(),
     listArchivedRepositories: () => Promise.resolve([]),
     listRepositories: () => Promise.resolve([]),
     setArchivedAside: vi.fn().mockResolvedValue(undefined),
@@ -205,9 +211,11 @@ describe('repo migrate (the compound class: one repository_migrate job and a pla
       ['repository_up', 'dst-machine'],
       ['repository_move_confirm', 'src-machine'],
     ]);
-    expect(mockSetRepositoryPlacement).toHaveBeenCalledExactlyOnceWith('app', {
-      machine: 'dst-machine',
-    });
+    expect(mockSetRepositoryPlacement).toHaveBeenCalledExactlyOnceWith(
+      'app',
+      { machine: 'dst-machine' },
+      'src-machine'
+    );
     expect(mockReconcile.mock.calls.map((c) => c[0])).toEqual(['src-machine', 'dst-machine']);
     expect(store.tickets()[0].stepsDone).toEqual([
       'moveArrived',

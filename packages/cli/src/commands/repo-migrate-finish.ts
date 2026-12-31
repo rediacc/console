@@ -15,6 +15,7 @@ import type { ExecuteResult } from '../services/executor/types.js';
 import { bindStepHandler } from '../services/jobs/steps.js';
 import type { Scalar } from '../services/jobs/steps-support.js';
 import type { MovedAnswer, MoveState } from '../services/repo/deleted-contract.js';
+import { faultIn, faultOf, machineWords } from '../services/repo/machine-words.js';
 import {
   askSource,
   confirmMove,
@@ -27,10 +28,9 @@ import {
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { ensureTargetRepoLicense } from '../services/repo-migrate-license.js';
 import { stateMismatch } from '../utils/cli-exit-error.js';
-import { namesAtHand } from '../utils/names-at-hand.js';
 import { sayWhatStaysDown } from './repo-autostart-stays-down.js';
 import { postRepoUpTasks } from './repo-batch-utils.js';
-import { awayOf, sawTheCopyEnd, sayAway } from './repo-migrate-away.js';
+import { awayOf, awaySince, sawTheCopyEnd, sayAway } from './repo-migrate-away.js';
 import { applyLimits, hadOnlyLimits, limitsFirst } from './repo-migrate-limits.js';
 import { extractMigrateResult, type MigrateJobResult } from './repo-migrate-result.js';
 import {
@@ -60,12 +60,22 @@ export interface Arrival {
   copied?: { result: MigrateJobResult | undefined; at: number };
 }
 
-/** The place of the family in the config. It has one, and the app goes first, so its forks follow it there one by one. */
-async function placeAt(name: string, machine: string): Promise<void> {
+/**
+ * The place of the family in the config. It has one, and the app goes first, so its forks follow it there one by one. The old machine
+ * is written down with it: from here on it is the only one that knows of a member that has not come along yet.
+ */
+async function placeAt(name: string, { from, to: machine }: Moving): Promise<void> {
   const placement = (await configService.getRepository(name))?.placement;
   if (placement && 'machine' in placement && placement.machine === machine) return;
-  await configService.setRepositoryPlacement(name, { machine });
+  await configService.setRepositoryPlacement(name, { machine }, from);
   outputService.info(`  ${t('commands.repo.migrate.placementUpdated', { name, machine })}`);
+}
+
+/** The old machine has the word that `member` runs at its new home. With the last one of the family nothing is left to ask it. */
+async function isThrough({ guid }: Moving, { family }: MoveState): Promise<void> {
+  const members = family.map((one) => one.guid);
+  const isAll = family.every((one) => one.command === null);
+  await configService.forgetMovedFrom(isAll ? [guid, ...members] : [guid]);
 }
 
 /** How far the move is, brought to where the target has the app. Throws when it is not on its way there. */
@@ -92,7 +102,10 @@ async function released({ move, member, moved }: Arrival): Promise<MoveState> {
       throw stateMismatch(
         t('commands.repo.migrate.sourceUnknown', {
           ...about,
-          reason: says.is === 'unknown' ? says.reason : t('commands.repo.migrate.sourceGone'),
+          reason:
+            says.is === 'unknown'
+              ? machineWords(says.reason)
+              : t('commands.repo.migrate.sourceGone'),
         })
       );
   }
@@ -180,13 +193,14 @@ async function confirm({ move, member }: Arrival): Promise<void> {
   try {
     const call = await confirmMove(member);
     if ('moved' in call) {
+      await isThrough(member, call.moved.move);
       await recordSource(member, call.moved.kept);
       await saySourceKept(member, call.moved.kept);
       return;
     }
-    reason = namesAtHand(wordsOf(call.failed));
+    reason = machineWords(wordsOf(call.failed), faultOf(call.failed));
   } catch (error) {
-    reason = error instanceof Error ? error.message : String(error);
+    reason = machineWords(error instanceof Error ? error.message : String(error), faultIn(error));
   }
   const command = moveCommand(move);
   outputService.warn(t('commands.repo.migrate.notConfirmed', { ...about, reason, command }));
@@ -197,12 +211,14 @@ export async function arrive(arrival: Arrival): Promise<void> {
   const { move, member } = arrival;
   const { name, from, to } = member;
   const state = await released(arrival);
+  const told = Date.now();
   if (state.step === 'started') {
-    await placeAt(move.name, to);
+    await placeAt(move.name, member);
+    await isThrough(member, state);
     outputService.info(`  ${t('commands.repo.migrate.wasDone', { name, from, to })}`);
     return;
   }
-  await placeAt(move.name, to);
+  await placeAt(move.name, member);
   outputService.info(`  ${t('commands.repo.migrate.startingTarget')}`);
   const startBegan = Date.now();
   const command = moveCommand(move);
@@ -221,10 +237,12 @@ export async function arrive(arrival: Arrival): Promise<void> {
   outputService.info(`  ${t('commands.repo.migrate.targetStarted')}`);
   await applyLimits(member, arrival.limits, limited);
   const { copied } = arrival;
-  if (copied) {
-    const at = { copied: copied.at, startBegan, started: Date.now() };
-    sayAway(awayOf(name, copied.result, at));
-  }
+  const started = Date.now();
+  sayAway(
+    copied
+      ? awayOf(name, copied.result, { copied: copied.at, startBegan, started }, state)
+      : awaySince(name, state, started - told)
+  );
   if (state.needs.includes('autostart')) await switchAutostartOn(member);
   if (state.needs.includes('docker_grants') && !hadOnlyLimits(arrival.limits)) {
     outputService.warn(t('commands.repo.migrate.grants', { name, from, to }));
@@ -283,7 +301,7 @@ bindStepHandler('moveArrived', async ({ params, own }) => {
     const says = await askSource(member);
     if ((says.is !== 'released' && says.is !== 'started') || says.move.to !== member.to) return;
   }
-  await placeAt(move.name, member.to);
+  await placeAt(move.name, member);
   // The disk has a name from here on, also when this run ends now.
   await recordSource(member, { datastore: member.datastore, until: null, earliestEnd: null });
 });

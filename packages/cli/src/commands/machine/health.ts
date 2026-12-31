@@ -1,4 +1,3 @@
-import { NETWORK_DEFAULTS } from '@rediacc/shared/config';
 import {
   getMachineHealth,
   type MachineHealthResult,
@@ -18,7 +17,6 @@ import { configService } from '../../services/config/config-resources.js';
 import { sayMachineHealth } from '../../services/core/found-problems.js';
 import { outputService } from '../../services/core/output.js';
 import { setExitCode } from '../../services/core/request-context.js';
-import { getExecutor } from '../../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
 import {
@@ -37,11 +35,7 @@ import { createGuidResolver, loadGuidMap } from '../../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { startSpinner, stopSpinner } from '../../utils/spinner.js';
 import { containersAsideFields, containersAsideLines } from '../containers-aside.js';
-import {
-  containersNotesFields,
-  containersNotesLines,
-  containersNotesNamed,
-} from './containers-notes.js';
+import { containersNotesFields, containersNotesLines } from './containers-notes.js';
 import {
   applyCertificates,
   applyContainersAside,
@@ -51,12 +45,7 @@ import {
   applyTransfers,
   applyUnreadConfig,
   certificatesOf,
-  foldRepoHealthResult,
-  foldWithinLimits,
-  leftDisksFields,
-  leftDisksLines,
   nameRepoGuids,
-  nameRepoHealth,
   type RepoHealthEntry,
   type RepoHealthFold,
   repoNamerOf,
@@ -66,8 +55,10 @@ import {
   unnamed,
 } from './health-folds.js';
 import { applyInterrupted } from './health-interrupted.js';
+import { leftDisksFields, leftDisksLines } from './left-disks.js';
 import { machineLinesFields } from './machine-lines.js';
 import { repoHealthLines } from './repo-health-lines.js';
+import { readRepoHealth } from './repo-health-read.js';
 import { fetchMissedTargets, fetchStaleBackups, staleBinariesOf } from './status.js';
 import { unownedUnitsFields, unownedUnitsLines } from './unowned-units.js';
 
@@ -304,30 +295,6 @@ function backupStanding(
   return Promise.all([fetchStaleBackups(name, listResult), fetchMissedTargets(name, listResult)]);
 }
 
-/** Run `repository_health --all --strict` on the machine and fold its answer. */
-export async function fetchRepoHealth(machineName: string): Promise<RepoHealthFold> {
-  try {
-    const localConfig = await configService.getLocalConfig();
-    const machine = localConfig.machines[machineName] as { datastore?: string } | undefined;
-    const result = await getExecutor().execute({
-      functionName: 'repository_health',
-      machineName,
-      datastore: machine?.datastore ?? NETWORK_DEFAULTS.DATASTORE_PATH,
-      params: { all: true, strict: true },
-      captureOutput: true,
-      // The verdict reads this answer now: `--background` must not hand back a ticket in its place.
-      probe: true,
-    });
-    return foldRepoHealthResult(result);
-  } catch (error) {
-    return {
-      status: 'failed',
-      repositories: [],
-      error: error instanceof Error ? error.message : String(error),
-    };
-  }
-}
-
 /** One line for each copy that starts only by its name. It is no finding: that is how a copy waits. */
 async function sayNeverStarted(fold: RepoHealthFold, machine: string): Promise<void> {
   if (fold.status !== 'ok' || !fold.neverStarted) return;
@@ -393,19 +360,6 @@ const trackedApps = async (): Promise<TrackedApps> => {
   }
 };
 
-/** The answer about the apps with their names. `inConfig` knows those of this config alone, for a command. */
-function namedFold(
-  read: RepoHealthFold,
-  nameOf: Parameters<typeof nameRepoHealth>[1],
-  inConfig: Parameters<typeof nameRepoHealth>[1]
-): RepoHealthFold {
-  const fold = nameRepoHealth(read, nameOf);
-  return fold.status === 'ok'
-    ? { ...fold, ...containersNotesNamed(fold.containersNotes, inConfig, nameOf) }
-    : fold;
-}
-
-/** The `renderMachineHealth` step: the verdict for the listing the `list-all` job produced, plus every repo's health(). */
 /** The full machine verdict for one listing: the shared parser, then staleness, every repo's health() and the certificates. */
 export async function composeMachineHealth(name: string, listing: unknown) {
   const parsed = parseListResult(JSON.stringify(listing));
@@ -423,11 +377,7 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   const guidMap = await loadGuidMap();
   const listedRepos = listedRepositories(listResult);
   const nameOf = repoNamerOf(guidMap, listedRepos);
-  const repoHealth = namedFold(
-    foldWithinLimits(await fetchRepoHealth(name)),
-    nameOf,
-    repoNamerOf(guidMap, undefined)
-  );
+  const repoHealth = await readRepoHealth(name, nameOf, repoNamerOf(guidMap, undefined));
   // The licence check judges the repos this config tracks; the rest on the machine are noted only.
   const tracked = await trackedApps();
   const trackedRepoGuids = 'guids' in tracked ? tracked.guids : undefined;

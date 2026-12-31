@@ -86,6 +86,8 @@ export async function executeRepoFunction(
      * refuse or unwind what it registered (backup restore's stream probe, live 2026-11-05).
      */
     failureIsAnswer?: boolean;
+    /** Called with a failure before it is rendered. It throws where it has a better sentence for it. */
+    onFailure?: (result: ExecuteResult) => Promise<void>;
     /** Shows the events of the job in the place of the default. */
     onEvent?: ExecuteOptions['onEvent'];
   },
@@ -132,6 +134,7 @@ export async function executeRepoFunction(
   if (result.success) {
     renderSuccess(result, messages.completed);
   } else if (!options.failureIsAnswer) {
+    await options.onFailure?.(result);
     await renderFailure(result, { functionName, repoName, machineName, failed: messages.failed });
   }
 

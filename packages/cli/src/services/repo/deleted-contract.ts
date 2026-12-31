@@ -154,7 +154,7 @@ export interface MoveState {
 }
 
 /** An app whose move was cut off after it had stopped the app and before it was decided. Its disk is there, and it is down. */
-interface CutStop extends FamilyMember {
+export interface CutStop extends FamilyMember {
   datastore: string;
   to: string;
   family: FamilyMember[];
@@ -167,6 +167,16 @@ interface CutStop extends FamilyMember {
   fact: string;
   start: string;
   goOn: string;
+}
+
+/** A person has stopped such an app, and the note of the move could not take that, on a full disk for example. */
+export interface OrderNotNoted {
+  cut: CutStop;
+  /** The note could not be taken away either: health still names the app, and a later attempt of the move can start it. */
+  kept: boolean;
+  /** The cause, without a path. */
+  error: string;
+  text: string;
 }
 
 export interface ArrivingCopy {
@@ -196,6 +206,10 @@ export interface MovedAnswer {
 export interface MoveFailed {
   source: SourceState;
   family: FamilyMemberState[];
+  /** The start of the app on that machine, by its GUID. Only with `stopped`, and only while nothing of the family has gone over. */
+  start?: string;
+  /** That start brings up another disk than the one that was stopped, whose data can be older. */
+  otherDisk?: boolean;
 }
 
 export interface ArrivingDropAnswer {

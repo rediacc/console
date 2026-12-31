@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { extractMigrateResult, renderMigrateResult } from '../../commands/repo-migrate.js';
-import { awayOf, sayAway } from '../../commands/repo-migrate-away.js';
+import { awayOf, awaySince, sayAway } from '../../commands/repo-migrate-away.js';
 import { outputService } from '../core/output.js';
 import type { JobStatus } from '../executor/job-client.js';
 import type { RenetEvent } from '../executor/types.js';
@@ -98,9 +98,10 @@ describe('renderMigrateResult', () => {
 describe('the time an app was away', () => {
   const at = (startBegan: number, started: number) => ({ copied: 1000, startBegan, started });
   const result = extractMigrateResult(RESULT_LINE);
+  const stop = { ran: true, downForMs: 9_600 };
 
   it('is the stop, the last copy and the start, and the parts add up', () => {
-    const away = awayOf('shop', result, at(1400, 21_000));
+    const away = awayOf('shop', result, at(1400, 21_000), stop);
     expect(away).toEqual({
       ...{ repository: 'shop', downtimeMs: 9_500, awayMs: 29_500 },
       ...{ stopMs: 3_300, lastCopyMs: 6_200, waitedMs: 0, startMs: 20_000 },
@@ -112,17 +113,58 @@ describe('the time an app was away', () => {
   });
 
   it('names the time in which nobody started it', () => {
-    const away = awayOf('shop', result, at(31_000, 51_000));
+    const away = awayOf('shop', result, at(31_000, 51_000), stop);
     expect(away).toMatchObject({ awayMs: 59_500, waitedMs: 30_000, startMs: 20_000 });
     sayAway(away);
     expect(printed()[0]).toContain('waiting for the start 30s, start 20s');
   });
 
   it('is never below zero by a clock that runs ahead, and is not said without a measured stop', () => {
-    expect(awayOf('shop', result, at(500, 2500))).toMatchObject({ waitedMs: 0, startMs: 2000 });
-    expect(awayOf('shop', undefined, at(1000, 2000))).toBeUndefined();
+    expect(awayOf('shop', result, at(500, 2500), stop)).toMatchObject({
+      waitedMs: 0,
+      startMs: 2000,
+    });
+    expect(awayOf('shop', undefined, at(1000, 2000), stop)).toBeUndefined();
     sayAway(undefined);
     expect(printed()).toEqual([]);
+  });
+});
+
+describe('an app that an earlier attempt had stopped', () => {
+  const at = { copied: 1000, startBegan: 1400, started: 21_000 };
+  const result = extractMigrateResult(RESULT_LINE);
+
+  it('was away since that stop, and the parts add up', () => {
+    const away = awayOf('shop:test', result, at, { ran: true, downForMs: 529_500 });
+    expect(away).toMatchObject({ awayMs: 549_500, earlierMs: 520_000, downtimeMs: 9_500 });
+    expect(away).not.toHaveProperty('isAtLeast');
+    const { earlierMs = 0, stopMs = 0, lastCopyMs = 0, waitedMs = 0, startMs = 0 } = away ?? {};
+    expect(earlierMs + stopMs + lastCopyMs + waitedMs + startMs).toBe(away?.awayMs);
+    sayAway(away);
+    expect(printed()[0]).toContain('stopped by an earlier attempt');
+  });
+
+  it('was away for at least that long when the machine has no time for it', () => {
+    const away = awayOf('shop:test', result, at, {});
+    expect(away).toMatchObject({ isAtLeast: true, awayMs: 29_500 });
+    sayAway(away);
+    expect(printed()).toEqual([
+      '  "shop:test" was away for at least 30s: stopping 3.3s, last copy 6.2s, start 20s',
+    ]);
+  });
+
+  it('and whose disk was aside already is counted from the word of the machine', () => {
+    expect(awaySince('shop', { ran: true, downForMs: 60_000 }, 5000)).toEqual({
+      ...{ repository: 'shop', awayMs: 65_000, startMs: 5000 },
+    });
+    expect(awaySince('shop', { ran: true }, 5000)).toBeUndefined();
+    expect(awaySince('shop', {}, 5000)).toBeUndefined();
+    sayAway(awaySince('shop', { ran: true, downForMs: 25_000 }, 5000));
+    expect(printed()).toEqual(['  "shop" was away for 30s: start 5.0s']);
+  });
+
+  it('that did not run before the move was not taken away', () => {
+    expect(awayOf('shop', result, at, { ran: false })).toBeUndefined();
   });
 });
 

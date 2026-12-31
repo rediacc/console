@@ -33,9 +33,10 @@ import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
 import { assertBwlimit, bwlimitParam } from './bwlimit-param.js';
+import { assertOtherServer } from './other-server.js';
 import { autoProvisionTarget, confirmContactOfNewTarget } from './repo-backup.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
-import { giveUpMove } from './repo-migrate-abandon.js';
+import { giveUpMove, giveUpOfDeleted } from './repo-migrate-abandon.js';
 import { withAwayAsData } from './repo-migrate-away.js';
 import { runningThere } from './repo-migrate-back.js';
 import { findUnfinished, howFar, mayMoveForks } from './repo-migrate-before.js';
@@ -259,8 +260,10 @@ async function mayStart(
   move: PlannedMove,
   yes: boolean | undefined
 ): Promise<SourceSays[] | undefined> {
-  const { members, to } = move;
+  const { members, name: appName, from, to } = move;
   const said = await howFar(members);
+  // A move that has begun goes on, wherever it goes.
+  if (said[0].is === 'here') await assertOtherServer(appName, from, to);
   const staying = members.filter((_, i) => said[i].is === 'here');
   if (staying.length === 0) return said;
   for (const { name, guid } of staying) await assertNotMountedOnTarget(name, guid, to);
@@ -412,11 +415,18 @@ async function moveAndSchedule(
 }
 
 export async function migrateRepo(ref: string, options: MigrateOptions): Promise<void> {
-  const { provision, bwlimit, debug } = options;
   assertNoCheckpoint(options.checkpoint);
   // Refused before any provisioning or transfer, not at the first phase that reads it.
-  assertBwlimit(bwlimit);
+  assertBwlimit(options.bwlimit);
+  if (options.abandon) {
+    const target = () => resolveMigrateEndpoint(options.to);
+    if (await giveUpOfDeleted(ref, { to: target, yes: options.yes })) return;
+  }
+  await migrateLive(ref, options);
+}
 
+async function migrateLive(ref: string, options: MigrateOptions): Promise<void> {
+  const { provision, debug } = options;
   // Source is DERIVED from the repo's config placement (spec/03 §2.3): `machineName` is the ref's home machine (a cluster repo's home is its control node). Migrate's data plane (CoW images + rsync/FIEMAP) is runtime-agnostic, so it operates machine<->machine and does not thread kubeCluster (see resolveMigrateEndpoint).
   // `repoKey` (name or name:tag) drives config + renet; `name` is for messages.
   // Whether the app is in its place there is no question for the general check: after the decision of a move it lies aside on

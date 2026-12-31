@@ -5,13 +5,23 @@ import { replicaSetsOf } from '../services/cluster/repo-replicate.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
+import type { ExecuteResult } from '../services/executor/types.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
+import type { CutStop } from '../services/repo/deleted-contract.js';
+import { machineOf } from '../services/repo/machine-of.js';
+import {
+  type OpenMoves,
+  openMovesOf,
+  sayCutStop,
+  whyNotThere,
+} from '../services/repo/open-moves.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { isAgentEnvironment } from '../utils/agent-guard.js';
 import { oneOf, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { assertNoCheckpoint } from '../utils/no-checkpoint.js';
-import { executeRepoFunction } from '../utils/repo-executor.js';
+import { omitKey } from '../utils/omit-key.js';
+import { executeRepoFunction, recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { askLineageBeforeStart } from './ask-lineage.js';
 import { enrichJobs, jobsOfStatusRecord, runningJobLines } from './machine/status.js';
@@ -27,7 +37,12 @@ import { registerRepoCreateDeleteCommands } from './repo-create-delete.js';
 import { registerRepoDeletedCommands } from './repo-deleted.js';
 import { registerRepoDiffCommand } from './repo-diff.js';
 import { stoppedAsPushed } from './repo-down-pushed.js';
-import { readAutostart, warnOfAutostart } from './repo-down-said.js';
+import {
+  readAutostart,
+  readOrderNotNoted,
+  warnOfAutostart,
+  warnOfOrderNotNoted,
+} from './repo-down-said.js';
 import { registerRepoExactBrowseCommand } from './repo-exact-browse.js';
 import { registerExtendedRepoCommands } from './repo-extended.js';
 import { registerRepoFlowsCommands } from './repo-flows.js';
@@ -190,28 +205,85 @@ export function printRepoStatusRecord(stdout: string | undefined, repoName: stri
   }
 }
 
-/** The freeze, hold and route switch lines of a `repository_status` record, empty when the repository is in none. */
+/** The lines of a `repository_status` record about an unfinished move, a freeze, a hold and a route switch, empty when the repository is in none. */
 export function statusStateLines(record: unknown): string[] {
   if (!record || typeof record !== 'object') return [];
   const {
     freeze,
     route_hold: routeHold,
     route_switch: routeSwitch,
+    unfinished_moves: moves,
+    unfinished_moves_unknown: unknown,
   } = record as {
     freeze?: FreezeStatus;
     route_hold?: RouteHoldStatus;
     route_switch?: RouteSwitchStatus;
+    unfinished_moves?: OpenMoves['open'];
+    unfinished_moves_unknown?: OpenMoves['unknown'];
   };
-  const lines: string[] = [];
+  const lines: string[] = [...new Set((moves ?? []).map(({ text }) => text))];
+  if (unknown) lines.push(unknown.text);
   if (freeze?.frozen) lines.push(freezeLine(freeze));
   if (routeHold?.held) lines.push(routeHoldLine(routeHold));
   if (routeSwitch?.parent_guid) lines.push(routeSwitchLine(routeSwitch));
   return lines;
 }
 
+/** What the machine of the status says itself, and what the machine says that the family is on its way from. */
+async function movesOfStatus(record: Record<string, unknown>, name: string): Promise<OpenMoves> {
+  const cuts = Array.isArray(record.cut_moves) ? (record.cut_moves as CutStop[]) : [];
+  const home = cuts.length > 0 ? await homeOf(name) : undefined;
+  const here = home ? await Promise.all(cuts.map((cut) => sayCutStop(cut, home))) : [];
+  const { open, unknown } = await openMovesOf(name);
+  return { open: [...here, ...open], ...(unknown && { unknown }) };
+}
+
+const homeOf = async (name: string): Promise<string | undefined> =>
+  machineOf((await configService.getRepository(name))?.placement);
+
+/** The record of a status with the moves of the family that are not complete. A record that is no JSON stays as it is. */
+export async function withOpenMoves(
+  output: string | undefined,
+  name: string
+): Promise<string | undefined> {
+  const record = recordIn(output);
+  if (!record || name === '') return output;
+  const { open, unknown } = await movesOfStatus(record, name);
+  return JSON.stringify({
+    ...omitKey(record, 'cut_moves'),
+    ...(open.length > 0 && { unfinished_moves: open }),
+    ...(unknown && { unfinished_moves_unknown: unknown }),
+  });
+}
+
+function recordIn(output: string | undefined): Record<string, unknown> | undefined {
+  try {
+    const record = parseCapturedJson<unknown>(output);
+    const isRecord = typeof record === 'object' && record !== null && !Array.isArray(record);
+    return isRecord ? (record as Record<string, unknown>) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Throws the refusal that names the open move, in the place of the words of a machine that has no such disk. */
+async function refuseNotThere(
+  { error, stderr, stdout }: ExecuteResult,
+  { name, repoKey, machineName }: { name: string; repoKey: string; machineName: string }
+): Promise<undefined> {
+  const guid = (await configService.getRepository(repoKey))?.repositoryGuid;
+  if (!guid) return undefined;
+  const datastore = await recordedDatastoreMount(repoKey);
+  const missing = { guid, machine: machineName, ...(datastore !== undefined && { datastore }) };
+  const refusal = await whyNotThere(name, missing, [error, stderr, stdout].join('\n'));
+  if (refusal) throw refusal;
+  return undefined;
+}
+
 /** The success step of `repo status`: print the record the job captured. */
-bindStepHandler('printRepoStatus', ({ output, params }) => {
-  printRepoStatusRecord(output, typeof params.name === 'string' ? params.name : '');
+bindStepHandler('printRepoStatus', async ({ output, params }) => {
+  const name = typeof params.name === 'string' ? params.name : '';
+  printRepoStatusRecord(await withOpenMoves(output, name), name);
   return Promise.resolve();
 });
 
@@ -360,6 +432,7 @@ export function registerRepoCommands(program: Command): void {
                 failed: t('commands.repo.down.failed'),
               }
             );
+            const lost = await warnOfOrderNotNoted(readOrderNotNoted(result.stdout), machineName);
             if (!result.success || result.state === 'running') return;
             const autostart = readAutostart(result.stdout);
             warnOfAutostart({ ref: name, machine: machineName }, autostart);
@@ -369,7 +442,7 @@ export function registerRepoCommands(program: Command): void {
               repositoryGuid: stopped?.repositoryGuid,
               machine: machineName,
               action: options.unmount ? 'unmount' : 'down',
-              ...(autostart !== undefined && { answer: { autostart } }),
+              answer: { ...(autostart !== undefined && { autostart }), ...lost },
             });
           } else {
             if (!options.all) {
@@ -417,6 +490,7 @@ export function registerRepoCommands(program: Command): void {
               ...options,
               kubeCluster,
               captureOutput: true,
+              onFailure: (failed) => refuseNotThere(failed, { name, repoKey, machineName }),
               // One read job; the record is the `printRepoStatus` step, so a ticket handed back early prints nothing half-done.
               job: { verb: 'repo status', steps: [planStep('printRepoStatus', { name })] },
             },

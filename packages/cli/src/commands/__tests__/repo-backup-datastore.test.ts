@@ -161,6 +161,26 @@ describe('repo push / pull declare the SOURCE datastore (#74)', () => {
     expect(callFor('backup_push')?.datastore).toBe(NAMED_MOUNT);
   });
 
+  it('push refuses the server of the app itself, also under a second name, and takes two ports for two servers', async () => {
+    const server = { ip: '10.0.0.1' };
+    const have = (target: object) =>
+      mockGetCurrent.mockResolvedValue({
+        resources: {
+          repositories: { app: {} },
+          machines: { 'src-machine': server, 'dst-machine': target },
+        },
+      });
+    have(server);
+    await expect(run(['push', 'app', '--to', 'dst-machine'])).rejects.toThrow(
+      /targetIsSecondName:.*"from":"src-machine","to":"dst-machine"/
+    );
+    await expect(run(['push', 'app', '--to', 'src-machine'])).rejects.toThrow('targetHasIt');
+    expect(mockExecute).not.toHaveBeenCalled();
+    have({ ...server, port: 2222 });
+    await run(['push', 'app', '--to', 'dst-machine']);
+    expect(callFor('backup_push')).toBeDefined();
+  });
+
   it('push --provision asks about the license contact before it creates the server (N32)', async () => {
     contactMock.mockRejectedValueOnce(new Error('declined'));
     await expect(run(['push', 'app', '--to', 'new-server', '--provision', 'p'])).rejects.toThrow(

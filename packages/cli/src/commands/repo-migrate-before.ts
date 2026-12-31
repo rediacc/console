@@ -10,6 +10,7 @@ import type { DeletedEntry } from '../services/repo/deleted-contract.js';
 import { nowCommand } from '../services/repo/deleted-refusal.js';
 import { earliestEnd, entryOf } from '../services/repo/deleted-week.js';
 import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
+import { machineWords } from '../services/repo/machine-words.js';
 import { askSource, listForMove, type Moving, type SourceSays } from '../services/repo/move.js';
 import { olderDiskOf, twoDisks } from '../services/repo/two-disks.js';
 import { askUnfinished, type Unfinished } from '../services/repo/unfinished-move.js';
@@ -107,7 +108,7 @@ async function stopOf(member: Moving, says: SourceSays): Promise<CliExitError | 
     case 'gone':
       return unknown(t('commands.repo.migrate.sourceGone'));
     case 'unknown':
-      return unknown(says.reason);
+      return unknown(machineWords(says.reason));
     default:
       if (says.is === 'written') return writtenAfterwards(member, says.entry.problemText);
       return says.move.to === to ? undefined : movedElsewhere(member, says.move);

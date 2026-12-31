@@ -54,6 +54,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
     getRepository: () => Promise.resolve({ repositoryGuid: 'f', grandGuid: 'g', parentGuid: 'g' }),
     setRepositoryPlacement: () => Promise.resolve(),
+    forgetMovedFrom: () => Promise.resolve(),
   },
 }));
 vi.mock('../../services/core/output.js', () => {

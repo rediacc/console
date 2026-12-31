@@ -12,6 +12,11 @@ import { resolve } from 'node:path';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { MovingMachines } from './moving-machines.js';
 
+// The words of a machine are for a person: who asks is said here, and not by where the test runs.
+vi.mock('../../utils/ai-asking.js', async (original) => ({
+  ...(await original<object>()),
+  isAiAsking: () => false,
+}));
 vi.mock('../../i18n/index.js', () => ({
   t: (key: string, params?: Record<string, unknown>) =>
     params ? `${key}:${JSON.stringify(params)}` : key,
@@ -239,7 +244,11 @@ describe('G4 wiring: the repo set changes, the schedule re-renders', () => {
       })
     );
     await migrateRepo('app', { to: 'dst-machine', skipDns: true });
-    expect(mockSetRepositoryPlacement).toHaveBeenCalledWith('app', { machine: 'dst-machine' });
+    expect(mockSetRepositoryPlacement).toHaveBeenCalledWith(
+      'app',
+      { machine: 'dst-machine' },
+      'src-machine'
+    );
     expect(mockReconcile.mock.calls.map((c) => c[0]).sort()).toEqual([
       'dst-machine',
       'src-machine',

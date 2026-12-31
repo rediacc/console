@@ -335,6 +335,8 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   '/state/repos/*/*/pushState/*/verifiedBase': { kind: 'public' },
   '/state/repos/*/*/pushState/*/lastPushAt': { kind: 'public' },
   '/state/repos/*/*/pushState/*/method': { kind: 'public' },
+  '/state/repos/*/*/movedFrom/machine': { kind: 'public' },
+  '/state/repos/*/*/movedFrom/at': { kind: 'public' },
   '/state/repos/*/*/headCommit': { kind: 'public' },
   '/state/repos/*/*/commitMessage': { kind: 'public' },
   '/state/repos/*/*/commitAuthor': { kind: 'public' },

@@ -3,7 +3,6 @@
  * each folded into a MachineHealthResult. Split from health.ts, which owns the display and the machine calls.
  */
 
-import { formatSizeBytes } from '@rediacc/shared/renet-contract';
 import type { MachineHealthResult } from '@rediacc/shared/services/machine';
 import {
   type CertificatesSectionInput,
@@ -16,21 +15,19 @@ import {
   severityExitCode,
   withFix,
 } from '@rediacc/shared/services/machine/findings';
-import { t } from '../../i18n/index.js';
 import { shortName } from '../../services/config/short-name.js';
 import { coverage, NOT_SAID } from '../../services/core/outside-names.js';
 import { areNamesHidden } from '../../services/core/request-context.js';
 import { type ExecuteResult } from '../../services/executor/executor-factory.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
-import type { DeletedEntry } from '../../services/repo/deleted-contract.js';
+import type { CutStop, DeletedEntry } from '../../services/repo/deleted-contract.js';
 import {
   describeCopy,
   putAsideCommand,
   readTransferState,
   type TransferState,
 } from '../../services/repo/put-aside.js';
-import { isAiAsking } from '../../utils/ai-asking.js';
 import { withoutHubUser } from '../../utils/hub-user-in-text.js';
 import { omitKey } from '../../utils/omit-key.js';
 import { withRepoNames } from '../../utils/repo-names-in-text.js';
@@ -48,6 +45,7 @@ import {
   containersNotesWithinLimits,
 } from './containers-notes.js';
 import { coveredRow, findingCode } from './health-within-limits.js';
+import { type LeftDisks, leftDisksIn } from './left-disks.js';
 import { type MachineLines, machineLinesIn } from './machine-lines.js';
 import { type UnownedUnits, unownedUnitsIn } from './unowned-units.js';
 
@@ -61,6 +59,8 @@ export interface RepoHealthEntry {
   detail?: string;
   files?: RepoHealthFile[];
   error?: string;
+  /** `error` is about a move that has stopped it here and was cut off. */
+  cut_move?: CutStop;
 }
 
 /**
@@ -99,49 +99,6 @@ const neverStartedIn = (value: unknown): { neverStarted?: string[] } =>
   Array.isArray(value) && value.length > 0
     ? { neverStarted: value.map(({ name }: { name: unknown }) => String(name)) }
     : {};
-
-/** A disk on the machine that is no app. An engine can name a kind that this rdc does not know. */
-export interface LeftDisk {
-  kind: string;
-  guid: string;
-  bytes?: number;
-  app?: string;
-  peer?: string;
-  since?: string;
-  /** What removes it, on the machine. A copy that waits has none: the machine it comes from decides about that one. */
-  command?: string;
-}
-
-/** The disks, and what the machine says of them: a line for each kind, with the command that removes one. */
-export interface LeftDisks {
-  disks: LeftDisk[];
-  text: string[];
-}
-
-const leftDisksIn = (disks: unknown, text: unknown): { leftDisks?: LeftDisks } =>
-  Array.isArray(disks) && disks.length > 0
-    ? { leftDisks: { disks, text: Array.isArray(text) ? text.map(String) : [] } }
-    : {};
-
-/** For a structured output. The machine's lines name a delete at once, so an AI gets the disks alone. */
-export const leftDisksFields = ({ disks, text }: LeftDisks): object =>
-  isAiAsking()
-    ? { left_disks: disks.map(({ command: _forAPerson, ...disk }) => disk) }
-    : { left_disks: disks, left_disks_text: text };
-
-/** The lines about them. They change no verdict: nothing of it is an app that is down. */
-export function leftDisksLines({ disks, text }: LeftDisks): string[] {
-  if (text.length > 0 && !isAiAsking()) return text;
-  const bytes = disks.reduce((sum, disk) => sum + (disk.bytes ?? 0), 0);
-  const guids = disks.map(({ guid }) => guid).join(', ');
-  return [
-    t('commands.machine.health.leftDisks', {
-      count: disks.length,
-      size: formatSizeBytes(bytes),
-      guids,
-    }),
-  ];
-}
 
 const appKeysIn = (text: unknown): { appKeys?: string[] } =>
   Array.isArray(text) && text.length > 0 ? { appKeys: text.map(String) } : {};

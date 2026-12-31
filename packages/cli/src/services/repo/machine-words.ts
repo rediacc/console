@@ -75,6 +75,9 @@ const KINDS: Record<Fault['kind'], (code: string) => string> = {
 const isDebugAsked = (): boolean =>
   debugEnabled() || (currentRequestContext() === undefined && ownArgs().includes('--debug'));
 
+/** Whether the one who asks may read the words of a machine as they are: a person whose connection has no limits. */
+export const readsTheWords = (): boolean => !isAiAsking() && !areNamesHidden();
+
 /**
  * Words of a machine for a sentence of rdc, with the names of this config. An AI gets the kind of the fault, or hears that there are some.
  * A connection with limits hears that they are not given to it: they can name an app that nothing else in the answer names.

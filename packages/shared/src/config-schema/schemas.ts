@@ -569,6 +569,7 @@ export type RepositoryConfig = RepoRecord & {
   lifecycleRoot?: boolean;
   lifecyclePaths?: string[];
   pushState?: RepoRuntimeState['pushState'];
+  movedFrom?: RepoRuntimeState['movedFrom'];
   headCommit?: string;
   commitMessage?: string;
   commitAuthor?: string;

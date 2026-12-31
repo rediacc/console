@@ -31,9 +31,21 @@ const h = vi.hoisted(() => ({
   throws: undefined as ((params: Record<string, unknown>) => Error | undefined) | undefined,
   calls: [] as { fn: string; machine: string; params: Record<string, unknown> }[],
   place: 'box1',
+  /** How the config reaches the machines, where a test needs it. */
+  servers: {} as Record<string, object>,
+  /** The machine that the config was told the family comes from, and whose move was called through. */
+  from: [] as string[],
+  through: [] as string[][],
+  /** What the source says of the stop. */
+  stop: {} as { ran?: boolean; stoppedAt?: string; downForMs?: number },
   marks: [] as { guid: string; machine: string }[],
   family: {} as Record<string, object>,
   answer: true,
+  /** Who asks: an AI, or somebody whose connection has limits. */
+  ai: false,
+  limited: false,
+  /** What the source says instead of where the app is. */
+  notSaid: undefined as string | undefined,
   /** What `repository_limits_show` says on the source. */
   grant: {} as Record<string, unknown>,
   passwords: {} as Record<string, string | undefined>,
@@ -65,6 +77,7 @@ const moveNow = (guid: string) => ({
   keepSource: false,
   family: familyNow(),
   needs: h.needs,
+  ...h.stop,
 });
 const movedNow = (guid: string) => ({
   state: 'aside',
@@ -99,6 +112,9 @@ function listOf(machine: string, guid: string) {
   }));
   for (const one of h.kept.filter((k) => k.startsWith(`${machine}/`))) {
     deleted.push({ guid: one.split('/')[1], until: '2027-01-01T20:15:00Z' } as never);
+  }
+  if (machine === 'box1' && h.notSaid) {
+    return ok({ deleted: [], error: h.notSaid, lives: null, arriving: [] });
   }
   const lives = machine === 'box1' ? h.source.get(guid) === 'here' : isMoved(guid);
   return ok({ deleted, error: null, lives, ...(engine === 'move' && { arriving: [] }) });
@@ -196,7 +212,7 @@ vi.mock('../../services/config/config-resources.js', () => ({
           repositories: {
             shop: { grand: 'latest', tags: h.family, placement: { machine: h.place } },
           },
-          machines: { box1: {}, box2: {}, box3: {} },
+          machines: { box1: {}, box2: {}, box3: {}, ...h.servers },
         },
       }),
     getRepository: (key: string) =>
@@ -205,15 +221,26 @@ vi.mock('../../services/config/config-resources.js', () => ({
         placement: { machine: h.place },
         networkId: h.network,
       }),
+    getLiveGrand: () => Promise.resolve({ repositoryGuid: APP }),
     listRepositories: () => Promise.resolve([{ name: 'shop', config: { repositoryGuid: APP } }]),
     listArchivedRepositories: () => Promise.resolve([]),
     setArchivedAside: (news: []) => Promise.resolve(void h.marks.push(...news)),
     getLocalConfig: () => Promise.resolve({ machines: { box1: {}, box2: {}, box3: {} } }),
-    setRepositoryPlacement: (_name: string, { machine }: { machine: string }) => {
+    setRepositoryPlacement: (_name: string, { machine }: { machine: string }, from?: string) => {
       h.place = machine;
+      h.from.push(from ?? '-');
       return Promise.resolve();
     },
+    forgetMovedFrom: (guids: string[]) => Promise.resolve(void h.through.push(guids)),
   },
+}));
+vi.mock('../../utils/ai-asking.js', async (original) => ({
+  ...(await original<object>()),
+  isAiAsking: () => h.ai,
+}));
+vi.mock('../../services/core/request-context.js', async (original) => ({
+  ...(await original<object>()),
+  areNamesHidden: () => h.limited,
 }));
 vi.mock('../../services/repo-migrate-license.js', () => ({
   assertTargetTakesRepo: () => Promise.resolve(),
@@ -310,6 +337,9 @@ beforeEach(() => {
   h.family = { latest: { repositoryGuid: APP } };
   Object.assign(h, { network: 7, upTakes: undefined, limitsNeedStart: false });
   h.autostart = undefined;
+  h.servers = {};
+  Object.assign(h, { from: [], through: [], stop: {} });
+  Object.assign(h, { ai: false, limited: false, notSaid: undefined });
 });
 
 afterEach(() => {
@@ -327,6 +357,17 @@ function hasOwnClock(): void {
 }
 
 describe('one app', () => {
+  it('does not go to its own server under a second name, and a move that has begun is finished', async () => {
+    h.servers = { box1: { ip: '10.0.0.1' }, box2: { ip: '10.0.0.1', port: 22 } };
+    await expect(run()).rejects.toThrow(
+      '"box1" and "box2" are two names for one server, and "shop" is on it already. Nothing was sent.'
+    );
+    nothingTouched();
+    h.source.set(APP, 'decided');
+    await run();
+    expect(done('repository_up')).toEqual(['up shop box2']);
+  });
+
   it('goes, starts, and the source is told, in this order', async () => {
     await run();
     expect(done(...MOVING)).toEqual([
@@ -340,6 +381,44 @@ describe('one app', () => {
       machine: 'box1',
       aside: { asideUntil: '2027-01-01T20:15:00Z', asideOn: 'box1' },
     });
+  });
+
+  it('the config learns the old machine with the new place, and forgets it once that one has the word', async () => {
+    await run();
+    expect(h.from).toEqual(['box1']);
+    expect(h.through).toEqual([[APP, APP]]);
+  });
+
+  it('a word that does not get through leaves the old machine in the config', async () => {
+    h.fails.add('repository_move_confirm');
+    await run();
+    expect([h.from, h.through]).toEqual([['box1'], []]);
+  });
+
+  const away = () =>
+    vi
+      .mocked(outputService.info)
+      .mock.calls.map(([line]) => String(line))
+      .filter((line) => line.includes('was away'));
+
+  it('is away since the first stop, when an attempt before this one was cut off', async () => {
+    // 547 s in all, of which this attempt has the last copy of 4.1 s.
+    h.stop = { ran: true, stoppedAt: '2027-01-01T14:18:00Z', downForMs: 530_800 };
+    await run();
+    expect(away().join()).toMatch(
+      /"shop" was away for \d+m? ?[\d.]+.*stopped by an earlier attempt .* before this one, stopping/
+    );
+  });
+
+  it('is away at least that long, when the machine does not say since when', async () => {
+    await run();
+    expect(away().join()).toContain('"shop" was away for at least 4.1s');
+  });
+
+  it('that did not run was not taken away', async () => {
+    h.stop = { ran: false };
+    await run();
+    expect(away()).toEqual([]);
   });
 
   it('with --abandon nothing is copied, stopped or started, and the config stays', async () => {
@@ -579,6 +658,60 @@ describe('a move that broke off', () => {
   });
 });
 
+describe('what a machine says of a move', () => {
+  const BANK = 'bank: /mnt/data is full';
+  const failedJob = (source: string, stderr = '') => ({
+    ...{ error: BANK, stderr },
+    stdout: JSON.stringify({ migrate_failed: { source, family: familyNow() } }),
+  });
+  const lost = '"shop" is stopped on "box1"';
+  const cases: [string, () => void, RegExp][] = [
+    [
+      'the job has failed',
+      () => void h.ends.set(APP, failedJob('stopped')),
+      new RegExp(`^The move of "shop" to "box2" did not go through: .*\\. ${lost}`),
+    ],
+    [
+      'the job was refused',
+      () => void h.ends.set(APP, failedJob('untouched', refusal('unsettled', BANK))),
+      /^The move of "shop" to "box2" did not go through: [^.]*$/,
+    ],
+    [
+      'the source does not say where the app is',
+      () => void (h.notSaid = BANK),
+      /^"box1" does not say where "shop" is: /,
+    ],
+    ['something wrote afterwards', () => void h.source.set(APP, 'written'), /runs nowhere now/],
+    ['the source cannot be told', () => void h.fails.add('repository_move_confirm'), /notTold/],
+  ];
+
+  it.each(cases)(
+    '%s: its words are for a person whose connection has no limits',
+    async (name, set, sentence) => {
+      const words = { 'something wrote afterwards': 'This brings it back' }[name] ?? 'bank';
+      const theirs = name === 'the source cannot be told' ? 'move_confirm broke' : words;
+      const heard = async (who: { ai?: boolean; limited?: boolean }) => {
+        h.source = new Map([[APP, 'here']]);
+        h.place = 'box1';
+        vi.mocked(outputService.warn).mockClear();
+        set();
+        Object.assign(h, { ai: false, limited: false, ...who });
+        const error = await run().then(
+          () => undefined,
+          (thrown: Error) => thrown
+        );
+        return error?.message ?? `notTold ${warned().join(' ')}`;
+      };
+      expect(await heard({})).toContain(theirs);
+      for (const who of [{ limited: true }, { ai: true }, { ai: true, limited: true }]) {
+        const said = await heard(who);
+        expect(said).not.toContain(theirs);
+        expect(said).toMatch(sentence);
+      }
+    }
+  );
+});
+
 describe('a job that fails', () => {
   const failed = (source: string) =>
     JSON.stringify({ migrate_failed: { source, family: familyNow() } });
@@ -586,12 +719,136 @@ describe('a job that fails', () => {
   it.each([
     ['untouched', 'was not stopped'],
     ['restored', 'is on "box1" again as it was before'],
-    ['stopped', 'rdc repo up shop'],
-  ])('%s is said', async (source, words) => {
+    ['stopped', '"shop" is stopped on "box1". Its disk is whole'],
+  ])('%s is said, and the one way is the same command', async (source, words) => {
     h.ends.set(APP, { error: 'the line broke', stdout: failed(source) });
-    await expect(run()).rejects.toThrow(words);
+    const error = await run().then(
+      () => undefined,
+      (thrown: Error) => thrown
+    );
+    expect(error?.message).toContain(words);
+    expect(error?.message).not.toContain('repo up');
+    expect(error).toMatchObject({
+      next: { options: [{ run: 'rdc repo migrate shop --to box2' }] },
+    });
     expect(done('repository_up')).toEqual([]);
     expect(h.place).toBe('box1');
+  });
+
+  it('a fork that is down after the app has arrived: no start, since the config refuses it', async () => {
+    withFork();
+    h.ends.set(FORK, { error: 'the line broke', stdout: failed('stopped') });
+    const error = await run().then(
+      () => undefined,
+      (thrown: Error) => thrown
+    );
+    expect(h.place).toBe('box2');
+    expect(error?.message).toContain('"shop:test" is stopped on "box1". Its disk is whole');
+    expect(error?.message).not.toContain('repo up');
+    expect(error).toMatchObject({
+      next: { options: [{ run: 'rdc repo migrate shop --to box2' }] },
+    });
+  });
+
+  /** What a machine said when the other one went away during the last copy of the fork, after the app had arrived there. */
+  const LOST =
+    'command failed: exit status 255: migrate step delta push failed: transfer failed: SSH connection failed: exit status 255: ssh: connect to host box2 port 22: Connection refused';
+  const failedFork = async (error: string, source: string) => {
+    withFork();
+    h.ends.set(FORK, { error, stdout: failed(source) });
+    const thrown = await run().then(
+      () => undefined,
+      (one: Error) => one
+    );
+    return thrown?.message ?? '';
+  };
+
+  it('a fork that was started again is said once, with its name and the machine', async () => {
+    const said = await failedFork(
+      `${LOST}. shop:test is on this machine again as it was before the move`,
+      'restored'
+    );
+    expect(said).toBe(
+      `${LOST}. "shop:test" had been stopped and is on "box1" again as it was before`
+    );
+    expect(warned().join('\n')).not.toContain('as it was');
+  });
+
+  it('a fork whose start has failed too is said once: that it is down, since when, and the way', async () => {
+    const down =
+      'shop:test could not be started again here, and a person has to. Its disk is whole (no). shop:test was stopped for its move to box2, and the move was cut off before it was decided. The app has been down since 2027-01-01 15:34:20 UTC, and its disk here is the valid one. Go on with the move: rdc repo migrate shop --to box2';
+    expect(await failedFork(`${LOST}. ${down}`, 'stopped')).toBe(`${LOST}. ${down}`);
+    expect(warned().join('\n')).not.toContain('as it was');
+  });
+
+  const GO_ON = 'rdc repo migrate shop --to box2';
+  /** The app alone, down on box1 after an attempt that has failed there. */
+  const failedAlone = async (error: string, line: object, stderr?: string) => {
+    const family = familyNow();
+    const stdout = JSON.stringify({ migrate_failed: { source: 'stopped', family, ...line } });
+    h.ends.set(APP, { error, stdout, ...(stderr !== undefined && { stderr }) });
+    return await run().then(
+      () => undefined,
+      (one: Error & { next?: { options?: { run: string; description: string }[] } }) => ({
+        message: one.message,
+        runs: one.next?.options?.map((option) => option.run),
+        about: one.next?.options?.map((option) => option.description),
+      })
+    );
+  };
+
+  it.each([
+    ['by its GUID', `rdc repo up ${APP}`],
+    ['by its short name', 'rdc repo up shop'],
+  ])('one that stays down with its disk names the start after the move, %s', async (_, theirs) => {
+    const down =
+      'shop:latest stays down here: an earlier attempt to move it to box2 had stopped it, and a person has stopped it since. Its disk is whole';
+    const ways = `Go on with the move: ${GO_ON}. Only if box2 does not come back, start it here: `;
+    expect(
+      await failedAlone(`${LOST}. ${down}. ${ways}${theirs}`, { start: `rdc repo up ${APP}` })
+    ).toMatchObject({
+      message: `${LOST}. ${down}. ${ways}rdc repo up shop`,
+      runs: [GO_ON, 'rdc repo up shop'],
+    });
+    expect(done('repository_up')).toEqual([]);
+  });
+
+  it.each([
+    ['the line broke', 'the line broke. "shop" is stopped'],
+    [', and a person has to. Go on: rdc repo migrate shop', '"shop" is stopped'],
+  ])('words without the ways get both of them: %s', async (words, begin) => {
+    const said = await failedAlone(words, { start: `rdc repo up ${APP}` });
+    expect(said?.message.startsWith(begin)).toBe(true);
+    expect(
+      said?.message.endsWith(
+        `Its disk is whole. Go on with the move: ${GO_ON}. Only if "box2" does not come back, start it here: rdc repo up shop`
+      )
+    ).toBe(true);
+    expect(said?.runs).toEqual([GO_ON, 'rdc repo up shop']);
+  });
+
+  it.each([true, false])('a start with another disk says that it can be older: %s', async (is) => {
+    const line = { start: `rdc repo up ${APP}`, ...(is && { otherDisk: true }) };
+    const said = await failedAlone('the line broke', line);
+    expect(said?.message.includes('its data can be older: rdc repo up shop')).toBe(is);
+    expect(said?.about?.[1]?.includes('which can be older')).toBe(is);
+    expect(said?.runs).toEqual([GO_ON, 'rdc repo up shop']);
+  });
+
+  it.each([
+    ['the machine names no start', { source: 'stopped' }, undefined],
+    ['nothing was stopped', { source: 'untouched', start: `rdc repo up ${APP}` }, undefined],
+    ['it was started again', { source: 'restored', start: `rdc repo up ${APP}` }, undefined],
+    [
+      'the new machine has one of that name',
+      { source: 'stopped', start: `rdc repo up ${APP}` },
+      refusal('another_there', 'box2 has another one'),
+    ],
+  ])('no start is named when %s', async (_, line, stderr) => {
+    const said = await failedAlone('the line broke', line, stderr);
+    expect(said?.message).not.toContain('repo up');
+    expect(said?.runs?.length).toBeGreaterThan(0);
+    expect(said?.runs?.join()).not.toContain('repo up');
   });
 
   it('`unsettled` after the decision: it runs nowhere, and the way back is the only command', async () => {
@@ -807,6 +1064,19 @@ describe('a step of the move that runs later, from another command', () => {
     h.engine.box1 = engine;
     await expect(late('moveArrived')).rejects.toThrow();
     await expect(late('moveComplete')).rejects.toThrow();
+    nothingTouched();
+    expect(h.place).toBe('box1');
+  });
+
+  it('the source does not say where the app is: its words are for a person without limits', async () => {
+    h.source.set(APP, 'released');
+    h.notSaid = 'bank: /mnt/data is full';
+    await expect(late('moveComplete')).rejects.toThrow('bank');
+    for (const who of [{ limited: true }, { ai: true }]) {
+      Object.assign(h, { ai: false, limited: false, ...who });
+      const error = await late('moveComplete').catch((thrown: Error) => thrown);
+      expect(String(error)).toMatch(/"box1" does not say where "shop" is: (?!.*bank)/);
+    }
     nothingTouched();
     expect(h.place).toBe('box1');
   });

@@ -136,7 +136,7 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'gives the names in place of the lines of the machine, no option',
   },
-  'machine/health-folds.ts': {
+  'machine/left-disks.ts': {
     sites: 2,
     refuses: [],
     none: 'leaves the words of a machine and its command for a disk that is left over out of the verdict, no option',

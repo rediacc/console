@@ -7,16 +7,20 @@ import { outputService } from '../services/core/output.js';
 import { isMachineReadable } from '../services/core/output-format.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
+import type { OrderNotNoted } from '../services/repo/deleted-contract.js';
 import { machineOf } from '../services/repo/machine-of.js';
+import { machineWords } from '../services/repo/machine-words.js';
 import { startWayOf } from '../services/repo/never-started.js';
 import { getOutputFormat } from '../utils/errors.js';
 import { createGuidResolver, loadGuidMap } from '../utils/guid-resolver.js';
-import { namesAtHand } from '../utils/names-at-hand.js';
+import { type OrderLost, warnOfOrderNotNoted } from './repo-down-said.js';
 
 interface UpAllResult {
   name: string;
   status: string;
   error?: string;
+  /** Of a stop: the machine could not write the order down beside a cut move. */
+  order_not_noted?: OrderNotNoted;
   /** Starts one that is left to a person. The engine knows the GUID alone. */
   command?: string;
 }
@@ -27,10 +31,13 @@ const WOULD_START = new Set(['would_start', 'would_restart_services']);
 /** The batch also comes across files that are no repository, such as its lock files. */
 const REPOSITORY = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+/** The answer of the engine. Why one has failed is said as this caller may hear it, in the sentences and in the data alike. */
 function resultsIn(stdout: string | undefined): UpAllResult[] | undefined {
   try {
     const { results } = parseCapturedJson<{ results?: UpAllResult[] }>(stdout ?? '');
-    return results?.filter(({ name }) => REPOSITORY.test(name));
+    return results
+      ?.filter(({ name }) => REPOSITORY.test(name))
+      .map((one) => (one.error ? { ...one, error: machineWords(one.error) } : one));
   } catch {
     return undefined;
   }
@@ -81,9 +88,7 @@ async function sayOne(
     outputService.info(t('commands.repo.upAll.skipped', { name, reason }));
   }
   if (outcome === 'failed') {
-    outputService.warn(
-      t('commands.repo.upAll.notStarted', { name, reason: namesAtHand(error ?? status) })
-    );
+    outputService.warn(t('commands.repo.upAll.notStarted', { name, reason: error ?? status }));
   }
 }
 
@@ -91,7 +96,8 @@ async function sayOne(
 async function printAnswer(
   machine: string,
   results: readonly UpAllResult[],
-  nameOf: (guid: string) => string
+  nameOf: (guid: string) => string,
+  lost: ReadonlyMap<string, OrderLost> = new Map()
 ): Promise<void> {
   const format = getOutputFormat();
   if (!isMachineReadable(format)) return;
@@ -99,6 +105,7 @@ async function printAnswer(
     results.map(async ({ name: guid, status, error, command }) => ({
       ...{ name: nameOf(guid), guid, status },
       ...(error && { error }),
+      ...lost.get(guid),
       // The command of the engine has the GUID, which no command of rdc takes for a start.
       ...(command && { start: await startWayOf(guid, machine) }),
     }))
@@ -171,6 +178,18 @@ async function forksAmong(guids: readonly string[]): Promise<number> {
   ).length;
 }
 
+/** By the GUID of the app. */
+async function warnOfLostOrders(
+  results: readonly UpAllResult[],
+  machine: string
+): Promise<ReadonlyMap<string, OrderLost>> {
+  const lost = new Map<string, OrderLost>();
+  for (const { name, order_not_noted: said } of results) {
+    lost.set(name, await warnOfOrderNotNoted(said, machine));
+  }
+  return lost;
+}
+
 /** Says what became of a stop of all, and fails the command when one did not stop. False when the engine did not say. */
 export async function reportDownAll(stdout: string | undefined, machine: string): Promise<boolean> {
   const results = resultsIn(stdout);
@@ -179,7 +198,7 @@ export async function reportDownAll(stdout: string | undefined, machine: string)
   const stopped = results.filter(({ status }) => status === 'stopped');
   const failed = results.filter(({ status, error }) => status === 'failed' || error);
   for (const { name, error, status } of failed) {
-    const about = { name: nameOf(name), reason: namesAtHand(error ?? status) };
+    const about = { name: nameOf(name), reason: error ?? status };
     outputService.warn(t('commands.repo.down.notStopped', about));
   }
   const forks = await forksAmong(stopped.map(({ name }) => name));
@@ -188,7 +207,7 @@ export async function reportDownAll(stdout: string | undefined, machine: string)
     const command = `rdc repo up --all -m ${machine} --include-forks`;
     outputService.warn(t('commands.repo.down.forksStopped', { count: forks, command }));
   }
-  await printAnswer(machine, results, nameOf);
+  await printAnswer(machine, results, nameOf, await warnOfLostOrders(results, machine));
   const skipped = results.length - stopped.length - failed.length;
   const about = { stopped: stopped.length, skipped, failed: failed.length };
   const total = t('commands.repo.down.allTotal', about);

@@ -11,12 +11,12 @@ import type { NextAction } from '../../types/errors.js';
 import { type CliExitError, stateMismatch } from '../../utils/cli-exit-error.js';
 import { utcTime } from '../../utils/utc-time.js';
 import { configService } from '../config/config-resources.js';
-import type { DeletedEntry, MoveState } from './deleted-contract.js';
+import type { CutStop, DeletedEntry, MoveState } from './deleted-contract.js';
 import { earliestEnd, entryOf, listDeleted, sameGuid } from './deleted-week.js';
 import { deleteCommand, keyRef } from './exact-ref.js';
 import { findMoveTo } from './unfinished-move.js';
 
-interface Missing {
+export interface Missing {
   guid: string;
   /** Where the config has it. */
   machine: string;
@@ -28,6 +28,8 @@ interface Missing {
 export interface OpenMove {
   from: string;
   move: MoveState;
+  /** The apps that it has left down on `from`. */
+  stopped?: readonly CutStop[];
 }
 
 /**
@@ -45,10 +47,14 @@ const goOn = (name: string, to: string): NonNullable<NextAction['options']>[numb
   run: `rdc repo migrate ${name.split(':')[0]} --to ${to}`,
 });
 
+/** The fact with the `name` that this config has. The machine has written the one that it knew, and that can be another one. */
+export const cutFact = ({ fact, name: theirs }: CutStop, name: string): string =>
+  theirs !== '' && fact.startsWith(`${theirs} `) ? `${name}${fact.slice(theirs.length)}` : fact;
+
 /** The sentence and the commands for a repository `name` whose move is not complete. */
 export function openMoveError(
   { name, guid }: { name: string; guid: string },
-  { from, move }: OpenMove
+  { from, move, stopped }: OpenMove
 ): CliExitError {
   const { to } = move;
   const about = { name, from, to, app: name.split(':')[0] };
@@ -82,7 +88,9 @@ export function openMoveError(
       },
     });
   }
-  return stateMismatch(t('services.move.notComplete', about), {
+  const cut = stopped?.find((one) => sameGuid(one.guid, guid));
+  const whole = t('services.move.notComplete', about);
+  return stateMismatch(cut ? `${whole} ${cutFact(cut, name)}.` : whole, {
     next: { summary: t('commands.repo.migrate.next.goesOn'), options: [goOn(name, to)] },
   });
 }

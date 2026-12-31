@@ -15,9 +15,11 @@ vi.mock('../../../i18n/index.js', () => ({
 const ai = vi.hoisted(() => ({ asks: false }));
 vi.mock('../../../utils/ai-asking.js', () => ({ isAiAsking: () => ai.asks }));
 
-const { fetchRepoHealth } = await import('../health.js');
-const { applyRepoHealth, foldRepoHealthResult, foldWithinLimits, leftDisksFields, leftDisksLines } =
-  await import('../health-folds.js');
+const { fetchRepoHealth } = await import('../repo-health-read.js');
+const { applyRepoHealth, foldRepoHealthResult, foldWithinLimits } = await import(
+  '../health-folds.js'
+);
+const { leftDisksFields, leftDisksLines } = await import('../left-disks.js');
 const { runInRequestContext } = await import('../../../services/core/request-context.js');
 const { unownedUnitsFields, unownedUnitsLines } = await import('../unowned-units.js');
 

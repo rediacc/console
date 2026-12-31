@@ -53,6 +53,7 @@ vi.mock('../../config/config-resources.js', () => ({
     listArchivedRepositories: () => Promise.resolve([]),
     archiveRepository: (name: string, aside: unknown) =>
       Promise.resolve(void w.settled.push(['aside', name, aside])),
+    forgetMovedFrom: () => Promise.resolve(),
     setRepositoryPlacement: (ref: string, placement: unknown) => {
       w.repos[ref] = { ...w.repos[ref], placement };
       return Promise.resolve();

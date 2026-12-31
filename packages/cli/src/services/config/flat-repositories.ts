@@ -31,6 +31,7 @@ export const REPO_RUNTIME_KEYS = [
   'lifecycleRoot',
   'lifecyclePaths',
   'pushState',
+  'movedFrom',
   'headCommit',
   'commitMessage',
   'commitAuthor',

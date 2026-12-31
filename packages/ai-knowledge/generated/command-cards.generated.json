@@ -2357,9 +2357,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "816197877dc60ccae50ce3257a6290d32d2cfc34fa73cfa43677b247875b8831"
+        "sourceHash": "a10182849ca90985956e4ded64e43d6f8b6301338c131f5f41b3a34e335b2e84"
       },
-      "sourcesHash": "c2caafac413fd973e0447dd0d782007d82c6886040d0d6e43077686c45fe7eef"
+      "sourcesHash": "a73f12c927406f764945f5994598608f5129f1ad7b405daae4ac3c3e2fcb7b88"
     },
     "machine infra push": {
       "purpose": "Pushes the infrastructure configuration to a machine.",
@@ -3421,9 +3421,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "bdd7574a2c4a8ab4322b613c4a629de465111b784377f035cf82c91f35f61ae8"
+        "sourceHash": "f8883630a060f9e9997f81a4dc9f9226326060368f31661832cd0df304142f26"
       },
-      "sourcesHash": "d3548b903289ff279232e0aedb32e809aa3018ffbf476b3d619a7eaf00aeadfc"
+      "sourcesHash": "0b8d1ce0e143a60a279ddf824d7df39193a931728aa916357cba46964f88df44"
     },
     "repo exact-browse disable": {
       "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
@@ -3777,9 +3777,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "bdd7574a2c4a8ab4322b613c4a629de465111b784377f035cf82c91f35f61ae8"
+        "sourceHash": "f8883630a060f9e9997f81a4dc9f9226326060368f31661832cd0df304142f26"
       },
-      "sourcesHash": "f7d9bbd5ca57497878610319fe9d82234e0fce8b06e9a7222063f165c57ace44"
+      "sourcesHash": "8fd9c368bb57771a9ecb5668779d2b963d33d58e3b0bbc19a01f9cafabf1880c"
     },
     "repo log": {
       "purpose": "Walks the commit history of a fork or a commit.",
@@ -3883,11 +3883,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1230",
-        "at": "2026-12-30",
-        "sourceHash": "8f01ab09b8fc9e01b0892d150c3f02e95fb34a56b7ff94680e5dce0ddf7f38ca"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "9eccf54b17d8f627bed499eb1e0e4db8d0022fb5e230087d88e293395ae140db"
       },
-      "sourcesHash": "287b8d5b362c5582ad80ce997ef8eeff271fe261b4c1146065306cfac71d0812"
+      "sourcesHash": "36bc42cd0f93e11ab04f6fc81bbed490f19b8a69239ebe053329facf4f58cadd"
     },
     "repo opens": {
       "purpose": "Lists the file opens recorded for a repository.",
@@ -4158,11 +4158,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "741d81d19f02728e771c1629291404d2aecc74ce9e16ce3d1495902272489328"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "84242a05bcb616f8a2c2b7960c44b1338d3c647bd5052ed7cd4ce951204d39aa"
       },
-      "sourcesHash": "824f890a93ed994b3b7ebe1cae905ada22759129325922bea707a3939cdaad16"
+      "sourcesHash": "77ee51d7e73f30ac62e1fdbb0425b0012ef904ba90de94f803c305ef1478d6c4"
     },
     "repo push": {
       "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
@@ -4194,11 +4194,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "741d81d19f02728e771c1629291404d2aecc74ce9e16ce3d1495902272489328"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "84242a05bcb616f8a2c2b7960c44b1338d3c647bd5052ed7cd4ce951204d39aa"
       },
-      "sourcesHash": "94c54110ad8953a0537f6b3076abbe5a1bc59e04d9aa3788d847e549cc7cffaa"
+      "sourcesHash": "207432e62fa84cb99af687e1282a601dcb1555ba3714b6e173da5ede2c0d7a48"
     },
     "repo repair": {
       "purpose": "Runs the allowed repair functions of a repository, then checks its health again.",
@@ -4466,9 +4466,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "bdd7574a2c4a8ab4322b613c4a629de465111b784377f035cf82c91f35f61ae8"
+        "sourceHash": "f8883630a060f9e9997f81a4dc9f9226326060368f31661832cd0df304142f26"
       },
-      "sourcesHash": "502908b72fea6aacac0a9df6f17c9eb4cd6997bfc84f14901986cb33250fbbe9"
+      "sourcesHash": "8095327c4f523157ebfd63d8125830a0a86f18349c8fcb1a0b9b86bc4e116eae"
     },
     "repo thaw": {
       "purpose": "Thaws a frozen repository so it accepts writes again.",
@@ -4581,9 +4581,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "bdd7574a2c4a8ab4322b613c4a629de465111b784377f035cf82c91f35f61ae8"
+        "sourceHash": "f8883630a060f9e9997f81a4dc9f9226326060368f31661832cd0df304142f26"
       },
-      "sourcesHash": "5ee17d3315a8ea4d84c22a4bb217888f53b3bbaf384336924c9f4b5ae978bfbf"
+      "sourcesHash": "796689f2a385aae900396271ba15c0a1a094011bf073c1a6ba0ee15e230a7fb5"
     },
     "stack propose": {
       "purpose": "Proposes stack labels from the running containers of a repository.",
