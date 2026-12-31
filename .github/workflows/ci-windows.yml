@@ -75,13 +75,15 @@ jobs:
         run: |
           WINPID=$(cat "/proc/$$/winpid")
           renet process-ancestry --pid "$WINPID" --keys REDIACC_AGENT | jq -c .
-          bash .ci/scripts/quality/windows-injected-override.sh
+          # The chain from inside a nested call like the one below: Git Bash can end the shell in between, and then the walk ends below this shell.
+          NESTED=$(bash -c "REDIACC_ALLOW_GRAND_REPO='*' node .ci/scripts/quality/windows-origin.mjs chain")
+          OUT=$(bash -c "REDIACC_ALLOW_GRAND_REPO='*' node packages/cli/dist/cli-bundle.cjs --config winguard term connect guard-probe -c 'echo reached'" 2>&1) && { echo "the injected override was honored"; exit 1; }
+          NESTED="$NESTED" OUT="$OUT" node .ci/scripts/quality/windows-origin.mjs judge
 
       # Git Bash ends the program that opened its window, and so does this step: the shell in it is a person's, and its chain ends there.
       # An agent started from it is told to open a new terminal. A person without an agent is not refused: the command goes on, and fails later for want of a key or at the closed port.
       - name: "Guard: in a window whose opener has ended, an agent is told what to do and a person is not refused"
-        run: |
-          bash .ci/scripts/quality/windows-orphan-window.sh
+        run: node .ci/scripts/quality/windows-origin.mjs window
 
       - name: "Smoke: config init, machine add and scan-keys against a closed port"
         run: |

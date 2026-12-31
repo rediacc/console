@@ -836,7 +836,7 @@ export interface SuiteRun {
 }
 
 /**
- * Fixed-name caches node and tsx keep under TMPDIR (`node-compile-cache`, `tsx-<uid>`), made by a suite that shells out to a tsx gate. One per user and reused rather than added to, so they are exempt by exact shape, never by prefix; anything else a suite leaves behind is a leak. The same pattern `test_hooks_delegates.py` applies to the suites it still runs.
+ * Fixed-name caches node and tsx keep under TMPDIR (`node-compile-cache`, `tsx-<uid>`, `tsx-cache-<uid>`), made by a suite that shells out to a tsx gate. One per user and reused rather than added to, so they are exempt by exact shape, never by prefix; anything else a suite leaves behind is a leak. The same pattern `test_hooks_delegates.py` applies to the suites it still runs.
  */
 export const SHARED_TOOL_CACHE = /^(node-compile-cache|tsx-(cache-)?[0-9]+)$/;
 

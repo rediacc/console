@@ -367,6 +367,17 @@ describe('the end of a chain that the helper read', () => {
     );
   });
 
+  it('an agent above a process that cannot be read is found', () => {
+    // The helper reads on above the sign-in of a terminal, which runs as root, and still names it as the end.
+    const signIn = { pid: 60, name: 'login', env: {}, hidden: true };
+    const shell = { pid: 70, name: 'zsh', env: ALLOWED };
+    const own = [...person.slice(0, 2), shell, signIn, { pid: 50, name: 'Terminal', env: {} }];
+    expect(judge(chain(own, 'unreadable', 'login'), 'darwin')).toBe('person');
+    const outer = { pid: 50, name: 'zsh', env: MARKED };
+    const started = [...person.slice(0, 2), shell, signIn, outer];
+    expect(judge(chain(started, 'unreadable', 'login'), 'darwin')).toBe('agent');
+  });
+
   it('a chain without a marker that breaks off is not trusted either', () => {
     const plain = [{ pid: 100, name: 'node.exe', env: ALLOWED }];
     expect(judge(chain(plain, 'parent_gone'))).toBe('unverified');
@@ -405,6 +416,8 @@ interface StandIn {
   name: string;
   env?: Record<string, string>;
   closed?: boolean;
+  /** It ends during the walk, before its parent is read. */
+  ended?: boolean;
   kind?: ReturnType<ProcReader['kind']>;
 }
 
@@ -418,7 +431,10 @@ function walkStandIn(processes: StandIn[]) {
       const process = at(pid);
       return process && !process.closed ? new Map(Object.entries(process.env ?? {})) : null;
     },
-    parent: (pid) => (at(pid + 1) ? pid + 1 : null),
+    parent: (pid) => {
+      if (at(pid)?.ended) return null;
+      return at(pid + 1) ? pid + 1 : 0;
+    },
     kind: (pid) => at(pid)?.kind ?? 'program',
   });
 }
@@ -567,6 +583,17 @@ describe('an origin that cannot be verified', () => {
     const below = [{ name: 'rdc', env: SET }, { name: 'zsh' }];
     expect(judgeOrigin(walkStandIn([...below, invisible]), OVERRIDE_VAR_GRAND)).toBe('unverified');
     expect(judgeOrigin(walkStandIn([...below, sessionManager]), OVERRIDE_VAR_GRAND)).toBe('person');
+  });
+
+  it('a process that ends during the walk hides what stands above it', () => {
+    const chainOf = (ended: boolean): StandIn[] => [
+      { name: 'rdc', env: SET },
+      { name: 'zsh', ended },
+      { name: 'zsh', env: AGENT },
+      sessionManager,
+    ];
+    expect(judgeOrigin(walkStandIn(chainOf(true)), OVERRIDE_VAR_GRAND)).toBe('unverified');
+    expect(judgeOrigin(walkStandIn(chainOf(false)), OVERRIDE_VAR_GRAND)).toBe('agent');
   });
 
   it('above a hidden process, a service manager that holds the override is no witness', () => {

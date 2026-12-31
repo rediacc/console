@@ -136,7 +136,7 @@ export function readProcEnviron(pid: number | 'self'): Map<string, string> | nul
 /**
  * Get the parent PID of a given process.
  * Linux: reads /proc/<pid>/stat (field 4 is PPID).
- * Other platforms: returns process.ppid for current process, null otherwise.
+ * It is 0 for a process without a parent, as the first one of a container, and null when it cannot be read.
  */
 function getLinuxParentPid(pid: number): number | null {
   try {
@@ -147,12 +147,13 @@ function getLinuxParentPid(pid: number): number | null {
     const fields = stat.slice(closeParen + 2).split(' ');
     // fields[0] = state, fields[1] = ppid
     const ppid = Number.parseInt(fields[1], 10);
-    return Number.isNaN(ppid) || ppid <= 0 ? null : ppid;
+    return Number.isNaN(ppid) ? null : ppid;
   } catch {
     return null;
   }
 }
 
+/** The parent of a process, 0 for one that has none, and null when nobody can tell. Other platforms than Linux tell it of this process only. */
 export function getParentPid(pid: number): number | null {
   if (pid <= 1) return null;
 
@@ -208,6 +209,7 @@ export function linuxKind(entry: ReturnType<typeof procEntry>): StarterKind {
 /** Where the Linux walk reads. Tests stand in for it. */
 export interface ProcReader {
   environ: (pid: number) => Map<string, string> | null;
+  /** 0 for a process without a parent, and null when it cannot be read. */
   parent: (pid: number) => number | null;
   kind: (pid: number) => StarterKind;
 }
@@ -257,7 +259,8 @@ export function walkAncestorsLinux(
   }
 
   // Linux gives a process whose parent has ended to the session or to init, so no gap stays in the chain.
-  return { available: true, ancestors, reachesTop: true };
+  // One that ends during the walk names no parent any more, and what stood above it is not known.
+  return { available: true, ancestors, reachesTop: pid !== null };
 }
 
 // ─── Platform dispatch + cache ───────────────────────────────────────────

@@ -1278,9 +1278,11 @@ def _assert_cancelled_without_retry(gate, trace: dict) -> None:
     gate.assert_eq(trace["outputs"].get("pending_rerun"), None, "no pending rerun handed on")
 
 
-def _assert_left_running_without_retry(gate, trace):
+def _assert_left_running_without_retry(gate, trace, pending="false"):
     """A job over its limit ends at its own timeout-minutes; nothing else is cancelled and nothing runs again (operator ruling ASKED:2026-12-31T04:33Z)."""
     gate.assert_eq(trace["actions"], [], "neither a cancel nor a rerun")
+    gate.assert_not_contains(" ".join(trace["errors"]), "INFRA STALL, RETRIED", "no retry claim")
+    gate.assert_eq(trace["outputs"].get("pending_rerun"), pending, "no new rerun is held")
     gate.assert_eq(trace["outputs"].get("continue"), "true", "and the other jobs are watched on")
     gate.assert_contains(
         trace["stdout"] + json.dumps(trace), "the other jobs go on", "the annotation says so"
@@ -1518,7 +1520,7 @@ def test_monitor_pending_rerun_still_names_a_later_test_step_overrun(gate, tmp_p
         PR_RUN,
         WATCHDOG_PENDING_RERUN="true",
     )
-    _assert_left_running_without_retry(gate, trace)
+    _assert_left_running_without_retry(gate, trace, pending="true")
     gate.log_pass("a pending rerun does not hide a later test-step overrun")
 
 

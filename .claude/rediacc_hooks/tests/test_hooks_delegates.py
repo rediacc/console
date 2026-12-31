@@ -177,7 +177,7 @@ def port_delegation_problem(fixture_present: bool, pyproject_source: str, module
     return None
 
 
-# Fixed-name caches that node and tsx keep under TMPDIR (`node-compile-cache`, `tsx-<uid>`), created by a suite that shells out to a tsx gate. One per user, reused by every later run rather than added to, so in the real /tmp they cannot accumulate; they are exempt by exact shape, never by prefix, and anything else left behind still fails.
+# Fixed-name caches that node and tsx keep under TMPDIR (`node-compile-cache`, `tsx-<uid>`, `tsx-cache-<uid>`), created by a suite that shells out to a tsx gate. One per user, reused by every later run rather than added to, so in the real /tmp they cannot accumulate; they are exempt by exact shape, never by prefix, and anything else left behind still fails.
 _SHARED_TOOL_CACHE = re.compile(r"^(node-compile-cache|tsx-(cache-)?[0-9]+)$")
 
 
@@ -442,6 +442,12 @@ def test_a_suite_that_outlives_its_budget_is_a_verdict_about_that_suite(tmp_path
     done, _ = _run(str(quick), [])
     assert done.returncode == 0
     assert b"timed out" not in done.stderr
+
+
+def test_only_the_exact_names_of_the_shared_tool_caches_are_exempt():
+    names = ["node-compile-cache", "tsx-1000", "tsx-cache-1000"]
+    leaks = ["tsx-cache-", "tsx-cache-1000-x", "tsx-x", "node-compile-cache-2", "tmpabc"]
+    assert [n for n in names + leaks if _SHARED_TOOL_CACHE.match(n)] == names
 
 
 def test_a_delegate_writing_outside_its_tmpdir_is_caught(tmp_path):

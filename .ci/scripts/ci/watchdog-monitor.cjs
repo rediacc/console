@@ -1915,7 +1915,7 @@ const monitor = async ({ github, context, core }) => {
           for (const v of verdicts.filter((x) => x.infra && !x.retry)) {
             console.log(`Infra stall NOT retried: ${v.reason}`);
           }
-          // Operator ruling ASKED:2026-12-31T04:33Z ("Yes, let them go on"): a job over its limit does not take the others down. It ends red at its own `timeout-minutes`, which check:ci-lane-budget holds at the budget or below, and the others report. Only a run over its own budget still cancels.
+          // Operator ruling ASKED:2026-12-31T04:33Z ("Yes, let them go on"): a job over its limit does not take the others down. It ends red at its own `timeout-minutes`, which check:ci-lane-budget holds at the budget or below, and the others report. The run's own budget is report-only (`runMode`) and cancels only where it is set to `enforce`.
           if (budgetMessages.every((m) => m.job)) {
             for (const m of budgetMessages) {
               core.error(
