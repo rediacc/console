@@ -21,7 +21,7 @@ export function refuseService({ machine }: PushedCopy, command: string): void {
   );
 }
 
-/** The copy of an original is for a person alone, and so is one of which the config cannot say what it is. */
+/** The copy of an original is for a person alone, and so is one of which the config cannot say what it is. The test machines of operations are left out. */
 export async function isForPersonAlone(copy: PushedCopy): Promise<boolean> {
   if (!isAiAsking() || (await kindOf(copy.record)) === 'copy') return false;
   return !(await isOpsVmMachine(copy.machine));

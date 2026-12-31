@@ -96,8 +96,11 @@ describe('repo delete settles the config entry', () => {
 
   it('leaves the commands that delete the copies to a person', async () => {
     asks.agent = true;
-    await settleConfigEntry('lva:m1', 'vm1', { ...fork, pushState: { vm2: {} } }, false);
-    asks.agent = false;
+    try {
+      await settleConfigEntry('lva:m1', 'vm1', { ...fork, pushState: { vm2: {} } }, false);
+    } finally {
+      asks.agent = false;
+    }
     expect(joined()).toContain('"machines":"vm2"');
     expect(joined()).not.toContain('rdc repo delete');
   });

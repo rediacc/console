@@ -238,7 +238,7 @@ async function forget(copy: PushedCopy, where: Where): Promise<void> {
   );
 }
 
-/** The machine is not in the config any more, so nothing can be deleted there. Only the record of the copy goes. */
+/** The machine is not in the config any more, so nothing can be deleted there. The record of the copy goes, and with the last one of a fork whose own disk is gone, its entry is archived. */
 async function dropRecord(copy: PushedCopy, options: PushedDeleteOptions): Promise<void> {
   const { key: repository, record, home, machine } = copy;
   const guid = record.repositoryGuid;

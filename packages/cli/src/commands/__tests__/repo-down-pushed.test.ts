@@ -261,7 +261,7 @@ describe('repo down of a pushed copy', () => {
 
   it('a machine without a push record is a contradiction, as before', async () => {
     h.configs.main = configOf('home', { home: '10.0.0.1', away: '10.0.0.2', third: '10.0.0.3' });
-    await expect(down('shop:test@third')).rejects.toThrow();
+    await expect(down('shop:test@third')).rejects.toThrow(/shop is placed at home/);
     expect(h.jobs).toEqual([]);
   });
 });

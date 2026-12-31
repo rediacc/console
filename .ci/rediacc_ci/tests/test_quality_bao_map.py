@@ -506,7 +506,7 @@ def test_the_doors_of_the_real_tree():
     for name in ("ROOT_PASSWORD", "ROOT_TOTP_SEED", "ROOT_API_TOKEN_EU", "LINODE_API_TOKEN"):
         assert name in committed["secrets"]
         assert name not in names
-    # The bench deploys push the production X25519 key, so it is the one piece of root material behind the test door.
+    # The bench deploys push the production X25519 key, so it is the one name of the production root material behind the test door. The logins of the bench root users (BENCH_ROOT_*) are there by purpose.
     assert [n for n in names if gate.ROOT_MATERIAL_RE.fullmatch(n)] == [
         "ACCOUNT_X25519_PRIVATE_KEY"
     ]
