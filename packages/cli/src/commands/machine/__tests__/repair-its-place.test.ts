@@ -14,6 +14,7 @@ interface Call {
 
 const h = vi.hoisted(() => ({
   calls: [] as Call[],
+  known: true,
   placement: {} as Record<string, string> | undefined,
   journal: vi.fn(),
 }));
@@ -28,7 +29,9 @@ vi.mock('../../../services/config/config-resources.js', () => ({
     getLocalConfig: () => Promise.resolve({ machines: { home: {}, away: {} } }),
     getRepositoryGuidMap: () => Promise.resolve({ [GUID]: 'shop:latest' }),
     getRepository: () =>
-      Promise.resolve({ repositoryGuid: GUID, networkId: 2816, placement: h.placement }),
+      Promise.resolve(
+        h.known ? { repositoryGuid: GUID, networkId: 2816, placement: h.placement } : undefined
+      ),
   },
 }));
 vi.mock('../../../services/executor/executor-factory.js', () => ({
@@ -70,7 +73,17 @@ const LEFT = {
 beforeEach(() => {
   h.calls.length = 0;
   h.journal.mockClear();
+  h.known = true;
   h.placement = { machine: 'home' };
+});
+
+describe('what the config says nothing of', () => {
+  it('is no reason to leave a repository, and a finding without one is not held up either', async () => {
+    h.known = false;
+    const { whyLeft } = await import('../repair-its-place.js');
+    expect(await whyLeft('shop:latest', 'away')).toBeUndefined();
+    expect(await whyLeft(undefined, 'away')).toBeUndefined();
+  });
 });
 
 describe('a repository that lies on another machine than its own', () => {

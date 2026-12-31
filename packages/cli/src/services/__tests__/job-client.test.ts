@@ -465,6 +465,7 @@ describe('resumeHint', () => {
     'repository_resize',
     'backup_snapshot',
     'backup-unit',
+    'backup-cancel',
     'machine_prune',
     'daemons-restart',
     'repository_promote',

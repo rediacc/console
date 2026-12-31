@@ -28,3 +28,30 @@ export function failureWithinLimits(
   const rest = omitKey(omitKey(result, 'stderr'), 'errorGuidance');
   return { ...rest, error: endedWith(result), withheld: true };
 }
+
+/** The lines of `stdout` that belong to the answer, in their order. */
+const answerIn = (stdout: string, answers: RegExp): string =>
+  stdout
+    .split('\n')
+    .filter((line) => answers.test(line))
+    .map((line) => `${line}\n`)
+    .join('');
+
+/**
+ * The result without what `answerLines` does not name, for a call whose output also holds other lines, as `backup cancel` has. A
+ * call that sets none keeps its whole result.
+ */
+export function answerOnly(
+  result: ExecuteResult,
+  { answerLines }: Pick<ExecuteOptions, 'answerLines'>
+): ExecuteResult {
+  if (answerLines === undefined) return result;
+  const { stdout, error } = result;
+  // The error of a job carries the last lines of its output. A call that made no job failed in rdc, and that text is its own.
+  const ofJob = error !== undefined && result.jobId !== undefined;
+  return {
+    ...omitKey(result, 'stderr'),
+    ...(stdout !== undefined && { stdout: answerIn(stdout, new RegExp(answerLines)) }),
+    ...(ofJob && { error: endedWith(result) }),
+  };
+}

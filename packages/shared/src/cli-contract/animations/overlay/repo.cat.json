@@ -61,8 +61,8 @@
       "packages/cli/src/commands/repo-cat.ts:50",
       "packages/cli/src/commands/repo-cat.ts:118",
       "packages/cli/src/commands/repo-cat.ts:132",
-      "packages/cli/src/services/executor/local-executor.ts:357",
-      "packages/cli/src/services/executor/local-executor.ts:483",
+      "packages/cli/src/services/executor/local-executor.ts:369",
+      "packages/cli/src/services/executor/local-executor.ts:495",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
       "packages/cli/src/services/executor/local-executor-provision.ts:82",
       "packages/cli/src/services/executor/command-kind-session.ts:55"

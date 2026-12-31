@@ -224,6 +224,9 @@ function targetMachine(
   return typeof fromPositional === 'string' ? fromPositional : undefined;
 }
 
+/** The engine sends each line without its line break, and an empty one without a text. */
+const asLine = (msg = ''): string => (msg.endsWith('\n') ? msg : `${msg}\n`);
+
 /**
  * Render a proxied event exactly as a local run renders it.
  *
@@ -257,7 +260,7 @@ export function renderEvent(event: RenetEvent): void {
       }
       break;
     case 'output':
-      if (event.msg) writeStdout(event.msg);
+      writeStdout(asLine(event.msg));
       break;
   }
 }

@@ -3,6 +3,7 @@
  * which are cut and say the same again, and it is shown once, by the command.
  */
 
+import { hasAppText } from './app-output.js';
 import { isMachineReadableRelayLine, stripRelayPrefix } from './output-lines.js';
 
 export interface CodedAnswer {
@@ -35,11 +36,12 @@ export interface AnswerFilter {
   readonly found: boolean;
 }
 
-export function createAnswerFilter(): AnswerFilter {
+/** `functionName`: what is run. A line of an app is no refusal, whatever it says. */
+export function createAnswerFilter(functionName?: string): AnswerFilter {
   let answer: CodedAnswer | undefined;
   return {
     hides(line) {
-      const own = codedAnswer(line);
+      const own = hasAppText(functionName) ? undefined : codedAnswer(line);
       answer ??= own;
       return (
         own !== undefined || (!!answer && line.includes(answer.message.slice(0, REPEATED_CHARS)))

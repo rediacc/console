@@ -56,7 +56,7 @@ import {
   type RequestProof,
   runInRequestContext,
 } from '../core/request-context.js';
-import { failureWithinLimits } from '../executor/answer-lines.js';
+import { answerOnly, failureWithinLimits } from '../executor/answer-lines.js';
 import type { ExecuteResult, Executor, RenetEvent } from '../executor/types.js';
 import { type ForensicsTicket, withForensicsTicket } from '../forensics/client.js';
 import { RequestIdMinter, withInvocationMinter } from '../jobs/attach.js';
@@ -627,6 +627,7 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
         ...(errorGuidance && { errorGuidance: spoken(errorGuidance) }),
       };
       if (args.limits) result = failureWithinLimits(result, options);
+      result = answerOnly(result, options);
       // The same words, as they came while the call ran.
       if (result.withheld) context.stderr.length = Math.min(context.stderr.length, written);
       for (const step of steps.rest(result.cliSteps)) relay(step);

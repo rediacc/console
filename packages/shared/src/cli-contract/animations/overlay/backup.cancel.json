@@ -50,7 +50,7 @@
     "executor legs `account`, `routing`, `executor_start` exist only on a served run (request-timing.ts), not in a local `rdc` run",
     "the `backup-cancel` command kind (job_command_kinds.go backupCancelScript) runs `systemctl stop` per unit in one shell and prints `cancelled <unit>` for each that was active: no step events, so `renet_run` is the whole machine leg; the units actually stopped are known only from stdout lines after the run",
     "a strategy whose units were not running ends as success with a notRunning info line, which is data only after the run (parsed from stdout)",
-    "cancelling a cancel is not offered (cancel none): the command is a single short systemctl call"
+    "cancelling a cancel is not offered (cancel none): stopping the follow leaves the stop itself running on the machine, which starts the app of a cold backup again before it ends"
   ],
   "source": {
     "files": [
@@ -59,8 +59,8 @@
       "packages/cli/src/services/serve/request-timing.ts:77",
       "packages/cli/src/services/serve/request-timing.ts:79",
       "packages/cli/src/services/serve/server.ts:330",
-      "packages/cli/src/services/executor/local-executor.ts:357",
-      "packages/cli/src/services/executor/local-executor.ts:483",
+      "packages/cli/src/services/executor/local-executor.ts:369",
+      "packages/cli/src/services/executor/local-executor.ts:495",
       "packages/cli/src/services/executor/command-kind-session.ts:83",
       "private/renet/cmd/renet/job_command_kinds.go:182",
       "packages/cli/src/commands/backup-ops.ts:185",

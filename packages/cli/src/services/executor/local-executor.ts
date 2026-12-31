@@ -34,6 +34,7 @@ import {
   routerRefreshAfterPass,
 } from '../renet/runtime-converge.js';
 import { type AgentTelemetry, agentTelemetry } from '../telemetry/otlp-credentials.js';
+import { hasAppText, ownLines, wordsOfRenet } from './app-output.js';
 import { pushRenetRunStep, runCommandKindSession } from './command-kind-session.js';
 import { runJobExecution, runsOutsideJob } from './detached-execution.js';
 import { resolveExtraMachines } from './extra-machines.js';
@@ -117,8 +118,9 @@ class LocalExecutorService {
       machine,
       sshPrivateKey
     );
+    const said = wordsOfRenet(result, options.functionName);
     const failure: RenetLicenseFailure | null = needsLicenseRecovery(result)
-      ? parseRenetLicenseFailure(result.stderr, result.stdout, result.error)
+      ? parseRenetLicenseFailure(said.stderr, said.stdout, said.error)
       : null;
     if (failure) {
       const recovered = await resolveLicenseFailure(
@@ -239,7 +241,9 @@ class LocalExecutorService {
       resolveRenetTimeoutMs(options.functionName, options.timeout)
     );
     // Events mode streams NDJSON, not text. Reconstruct the real stdout from the events (below) instead of accumulating the raw stream: handing an event stream straight to parseCapturedJson is the pre-existing --proxy bug (#31).
-    const collector = options.eventsMode ? createJobOutputCollector() : undefined;
+    const collector = options.eventsMode
+      ? createJobOutputCollector(options.functionName)
+      : undefined;
     let stdout = '';
     let stderr = '';
     const stdoutHandler = createStdoutHandler(options, collector);
@@ -250,7 +254,10 @@ class LocalExecutorService {
     // This USES the shared pump rather than restating it: an inline copy lived here first, and it was a byte-for-byte duplicate of createQuietStderrPump whose only lasting effect was to push this function past the complexity gate. Two copies of a withhold-and-replay buffer is exactly how the two drift apart while both keep passing. BOTH the env var and the `--debug` FLAG. This
     // read only the env var, so `rdc repo up --debug` withheld renet's info-level lines anyway and a flag named --debug did not enable debug output. It cost a CI test: the concurrent-fork-isolation suite greps its `--debug` log for renet's "restored from checkpoint" (emitted with log.Infof), found nothing, and blamed console#440 for a regression that had not happened. The two
     // sibling call sites already pass options.debug; this one reached past it.
-    const stderrPump = createQuietStderrPump({ echoAll: shouldEchoRelayLive(options) });
+    const stderrPump = createQuietStderrPump({
+      echoAll: shouldEchoRelayLive(options),
+      functionName: options.functionName,
+    });
     const execStart = Date.now();
     const exitCode = await sftp.execStreaming(command, {
       stdin: stdinPrefix + vault,
@@ -275,16 +282,21 @@ class LocalExecutorService {
       stderr,
       collector,
       machineName: options.machineName,
+      functionName: options.functionName,
     });
     stdout = settled.stdout;
     stderr = settled.stderr;
     const combined = settled.combined;
-    const renetDurationMatch = /operation completed.*?duration_ms=(\d+)/.exec(combined);
+    // What an app has written holds no step, no warning and no duration of renet.
+    const ofRenet = hasAppText(options.functionName)
+      ? ownLines(stderr, options.functionName)
+      : combined;
+    const renetDurationMatch = /operation completed.*?duration_ms=(\d+)/.exec(ofRenet);
     const operationMs = renetDurationMatch
       ? Number.parseInt(renetDurationMatch[1], 10)
       : Date.now() - execStart;
 
-    surfaceRenetWarnings(exitCode, combined, options);
+    surfaceRenetWarnings(exitCode, ofRenet, options);
 
     return {
       success: exitCode === 0,
@@ -294,7 +306,7 @@ class LocalExecutorService {
       stdout,
       stderr,
       outputEchoed: echoRenetFailure(exitCode, combined, options),
-      steps: extractStepsFromOutput(combined),
+      steps: extractStepsFromOutput(ofRenet),
     };
   }
 

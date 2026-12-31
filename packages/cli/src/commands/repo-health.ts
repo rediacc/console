@@ -6,7 +6,6 @@ import { sayRepoHealth, sayRepoHealthNotRun } from '../services/core/found-probl
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import type { ExecuteResult } from '../services/executor/executor-factory.js';
-import { isRenetFlagUnsupported } from '../services/executor/job-client.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import { pendingExitCode, runCommandJob } from '../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../services/jobs/steps.js';
@@ -190,17 +189,13 @@ export function handleRepoHealthOutput(
   return renderRepoHealthReport({ ...report, level }, repository, format);
 }
 
-/** A failed job: an older renet rejecting `--strict` is named as such; anything else is renet's own error. Exit 2 either way. */
+/** A failed job, with renet's own error and exit 2. No line of it is searched: health() of the app writes among them. */
 export function handleRepoHealthJobFailure(
-  result: Pick<ExecuteResult, 'error' | 'stderr' | 'stdout'>,
+  result: Pick<ExecuteResult, 'error'>,
   repository: string,
-  machine: string,
   format: OutputFormat
 ): number {
-  const combined = `${result.stderr ?? ''}\n${result.stdout ?? ''}`;
-  const message = isRenetFlagUnsupported(combined)
-    ? t('commands.repo.health.unsupported', { machine })
-    : (result.error ?? t('commands.repo.health.renetFailed'));
+  const message = result.error ?? t('commands.repo.health.renetFailed');
   return renderRepoHealthFailure(message, repository, format);
 }
 
@@ -250,7 +245,7 @@ export function registerRepoHealthCommand(repo: Command): void {
           return;
         }
         if (!outcome.result.success) {
-          handleRepoHealthJobFailure(outcome.result, name, machineName, getOutputFormat());
+          handleRepoHealthJobFailure(outcome.result, name, getOutputFormat());
         }
       } catch (error) {
         handleError(error);

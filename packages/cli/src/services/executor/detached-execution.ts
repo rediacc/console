@@ -55,6 +55,7 @@ import {
   followLostHint,
   isTerminalState,
   JobLogCursor,
+  type JobOutputCollector,
   JobStartFailedError,
   type JobStatus,
   JobsUnsupportedError,
@@ -230,12 +231,13 @@ class JobRun {
   readonly repo: string | undefined;
   readonly ticket: CallTicket;
   readonly state: AttachState = { lines: 0, overlaps: [], deduped: false };
-  readonly collector = createJobOutputCollector();
+  readonly collector: JobOutputCollector;
   /** Whether any `job start` exec was issued: until then the call provably made no job. */
   startSent = false as boolean;
   private readonly render: ((event: RenetEvent, line?: number) => void) | undefined;
 
   constructor(readonly options: ExecuteOptions) {
+    this.collector = createJobOutputCollector(options.functionName);
     this.window = options.attachWindowMs;
     this.requestId = options.requestId ?? invocationMinter().next(options.machineName);
     this.verb = options.verb ?? outputService.getCommandName() ?? options.functionName;
@@ -518,7 +520,9 @@ class JobRun {
 /** How a call renders its job's events when the caller set no renderer. */
 function defaultRenderer(options: ExecuteOptions): ((event: RenetEvent) => void) | undefined {
   if (options.captureOutput) return undefined;
-  if (options.passthroughOutput) return passthroughJobRenderer(!options.quietSpinners);
+  if (options.passthroughOutput) {
+    return passthroughJobRenderer(!options.quietSpinners, options.functionName);
+  }
   if (options.debug) return renderJobEventDebug;
   return defaultEventRenderer();
 }

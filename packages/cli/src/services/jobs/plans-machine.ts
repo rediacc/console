@@ -17,7 +17,7 @@ export const MACHINE_JOB_PLANS: Readonly<Record<string, JobPlan>> = {
     form: 'command-kind',
     fn: 'backup-cancel',
     lock: 'control',
-    timeout: '10m',
+    timeout: '24h',
     box: 'J17',
   },
   'backup list': {

@@ -17,7 +17,6 @@ import { sayRepoRepair } from '../services/core/found-problems.js';
 import { outputService } from '../services/core/output.js';
 import { setExitCode } from '../services/core/request-context.js';
 import { type ExecuteResult, getExecutor } from '../services/executor/executor-factory.js';
-import { isRenetFlagUnsupported } from '../services/executor/job-client.js';
 import { parseCapturedJson } from '../services/executor/renet-output.js';
 import type { OutputFormat } from '../types/index.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
@@ -196,14 +195,9 @@ function readReport(stdout: string | undefined): RepoRepairReport {
   return report as RepoRepairReport;
 }
 
-/** The message of a failed renet call: an older renet is named as such. */
-function renetFailure(result: ExecuteResult, machine: string): string {
-  const text = `${result.stderr ?? ''}\n${result.stdout ?? ''}`;
-  if (isRenetFlagUnsupported(text) || /unknown command "repair"/.test(text)) {
-    return t('commands.repo.repair.unsupported', { machine });
-  }
-  return result.error ?? t('commands.repo.repair.renetFailed');
-}
+/** The message of a failed renet call. No line of it is searched: repair() of the app writes among them. */
+const renetFailure = ({ error }: ExecuteResult): string =>
+  error ?? t('commands.repo.repair.renetFailed');
 
 /** The machine side of `repo repair` for one repository: every call an attached probe. */
 function repoRepairDeps(
@@ -220,7 +214,7 @@ function repoRepairDeps(
       captureOutput: true,
       probe: true,
     });
-    if (!result.success) throw new Error(renetFailure(result, target.machineName));
+    if (!result.success) throw new Error(renetFailure(result));
     return result;
   };
   return {

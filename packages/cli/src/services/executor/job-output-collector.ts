@@ -5,6 +5,7 @@
  */
 
 import { beginningOf, masked, maskedLines } from '../redact/shortened.js';
+import { hasAppText } from './app-output.js';
 import { codedAnswer } from './coded-answer.js';
 import type { RenetEvent } from './types.js';
 
@@ -45,8 +46,10 @@ export interface JobOutputCollector {
  * renet's non-events path prints each line with Println, which always appends
  * exactly one newline; mirror that byte-for-byte so the reconstruction matches.
  */
-function outputEventText(event: RenetEvent): string {
-  return event.type === 'output' && event.msg != null ? `${event.msg}\n` : '';
+function outputEventText({ type, msg }: RenetEvent, isOfApp: boolean): string {
+  // An empty line comes without a text, and an app has written it.
+  const text = isOfApp ? (msg ?? '') : msg;
+  return type === 'output' && text != null ? `${text}\n` : '';
 }
 
 /** The text an error/warning `log` event contributes to reconstructed stderr, or ''. */
@@ -120,7 +123,9 @@ function stepDoneEntry(
   };
 }
 
-export function createJobOutputCollector(): JobOutputCollector {
+/** `functionName`: what the job runs. A line of an app is neither a refusal nor a step of the engine. */
+export function createJobOutputCollector(functionName?: string): JobOutputCollector {
+  const isOfApp = hasAppText(functionName);
   let stdout = '';
   let stderr = '';
   let refusal: string | undefined;
@@ -129,11 +134,12 @@ export function createJobOutputCollector(): JobOutputCollector {
 
   return {
     consume(event: RenetEvent): void {
-      stdout += outputEventText(event);
+      stdout += outputEventText(event, isOfApp);
       stderr += logEventText(event);
-      if (event.type === 'log' && event.msg && codedAnswer(event.msg)) refusal ??= event.msg;
+      const isRefusal = !isOfApp && event.type === 'log' && codedAnswer(event.msg ?? '');
+      if (isRefusal) refusal ??= event.msg;
       else rememberLogLine(logLines, event);
-      const step = stepDoneEntry(event);
+      const step = isOfApp ? null : stepDoneEntry(event);
       if (step) steps.push(step);
     },
     get stdout() {

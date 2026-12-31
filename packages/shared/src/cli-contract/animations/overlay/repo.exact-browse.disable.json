@@ -61,8 +61,8 @@
       "private/renet/cmd/renet/repository_toc_keyring.go:201",
       "private/renet/cmd/renet/repository_toc_keyring.go:219",
       "private/renet/pkg/functions/commands/repository.go:1602",
-      "packages/cli/src/services/executor/local-executor.ts:357",
-      "packages/cli/src/services/executor/local-executor.ts:477",
+      "packages/cli/src/services/executor/local-executor.ts:369",
+      "packages/cli/src/services/executor/local-executor.ts:489",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
       "packages/cli/src/services/executor/local-executor-provision.ts:82",
       "packages/cli/src/services/executor/command-kind-session.ts:55"

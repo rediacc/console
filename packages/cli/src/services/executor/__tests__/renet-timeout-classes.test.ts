@@ -154,6 +154,8 @@ describe('renet timeout classes', () => {
     expect(COMMAND_KIND_TIMEOUT_MS.setup).toBe(DATA_TRANSFER_TIMEOUT_MS);
     expect(COMMAND_KIND_TIMEOUT_MS['backup-unit']).toBe(DATA_TRANSFER_TIMEOUT_MS);
     expect(COMMAND_KIND_TIMEOUT_MS['daemons-restart']).toBe(DATA_TRANSFER_TIMEOUT_MS);
+    // It waits for each app that a cold backup has stopped, up to half an hour for one.
+    expect(COMMAND_KIND_TIMEOUT_MS['backup-cancel']).toBe(DATA_TRANSFER_TIMEOUT_MS);
     expect(COMMAND_KIND_TIMEOUT_MS['list-all']).toBeUndefined();
   });
 });

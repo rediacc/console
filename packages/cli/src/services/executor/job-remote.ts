@@ -43,6 +43,7 @@ import {
   machineConnections,
 } from '../machine/machine-connection.js';
 import { acquireRemoteRenet, type RenetAccess } from '../renet/renet-execution.js';
+import { appLineInText, hasAppText } from './app-output.js';
 import {
   buildJobCancelCommand,
   buildJobGcCommand,
@@ -555,9 +556,17 @@ export function renderJobEventDebug(event: RenetEvent): void {
  * `passthroughOutput`). The inner process's lines go to stdout with renet's
  * relay prefix stripped and its logrus lines dropped, exactly as the
  * `renet execute` passthrough handler prints them; step progress goes to
- * stderr, because stdout belongs to the command.
+ * stderr, because stdout belongs to the command. What an app has written is printed as it is, and none of its lines is a step.
  */
-export function passthroughJobRenderer(renderSteps: boolean): (event: RenetEvent) => void {
+export function passthroughJobRenderer(
+  renderSteps: boolean,
+  functionName?: string
+): (event: RenetEvent) => void {
+  if (functionName !== undefined && hasAppText(functionName)) {
+    return ({ type, msg = '' }) => {
+      if (type === 'output') writeStdout(`${appLineInText(msg, functionName) ?? msg}\n`);
+    };
+  }
   return (event) => {
     if (isStepEvent(event)) {
       if (renderSteps) writeStepToStderr(event);

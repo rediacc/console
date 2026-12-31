@@ -173,25 +173,19 @@ describe('handleRepoHealthOutput', () => {
 
 describe('handleRepoHealthJobFailure', () => {
   it('a renet transport failure exits 2', () => {
-    expect(
-      handleRepoHealthJobFailure({ error: 'ssh: connection refused' }, 'shop', 'm1', 'table')
-    ).toBe(2);
+    expect(handleRepoHealthJobFailure({ error: 'ssh: connection refused' }, 'shop', 'table')).toBe(
+      2
+    );
   });
 
-  it('an older renet that rejects --strict exits 2 with the skew message', () => {
-    const code = handleRepoHealthJobFailure(
-      { stderr: 'Error: unknown flag: --strict' },
-      'shop',
-      'm1',
-      'json'
-    );
-    expect(code).toBe(2);
+  it('a line of health() that sounds like an older renet changes nothing', () => {
+    const failed = {
+      error: 'command failed: exit status 1',
+      stderr: 'Error: unknown flag: --strict',
+    };
+    expect(handleRepoHealthJobFailure(failed, 'shop', 'json')).toBe(2);
     expect(out.print).toHaveBeenCalledWith(
-      expect.objectContaining({
-        level: 'error',
-        detail: 'commands.repo.health.unsupported',
-        findings: [expect.objectContaining({ code: 'repo.health.failed', severity: 'error' })],
-      }),
+      expect.objectContaining({ level: 'error', detail: failed.error }),
       'json'
     );
   });

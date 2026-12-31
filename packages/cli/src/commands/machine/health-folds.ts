@@ -18,8 +18,8 @@ import {
 import { shortName } from '../../services/config/short-name.js';
 import { coverage, NOT_SAID } from '../../services/core/outside-names.js';
 import { areNamesHidden } from '../../services/core/request-context.js';
+import { ownError } from '../../services/executor/app-output.js';
 import { type ExecuteResult } from '../../services/executor/executor-factory.js';
-import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
 import { parseCapturedJson } from '../../services/executor/renet-output.js';
 import type { CutStop, DeletedEntry } from '../../services/repo/deleted-contract.js';
 import {
@@ -88,12 +88,11 @@ const LEVELS = new Set<string>(['ok', 'warning', 'error', 'none']);
 const REPO_HEALTH_READ_FAILED = 'repository health read failed';
 
 /**
- * An older renet answers `--all` in one of two ways, both before running anything: cobra rejects the flag, or its
- * builder ignores the unknown `all` param and refuses the call for naming no repository.
+ * An older renet ignores the unknown `all` param and refuses the call for naming no repository, before running anything. Only its
+ * own error says so: the health() of each app writes among the other lines.
  */
-function isRepoHealthAllUnsupported(output: string): boolean {
-  return isRenetFlagUnsupported(output) || /Repository name is required/.test(output);
-}
+const asksForRepository = (error: string | undefined): boolean =>
+  /Repository name is required/i.test(ownError(error) ?? '');
 
 /** The copies that nobody has started there yet. An older renet does not know of them. */
 const neverStartedIn = (value: unknown): { neverStarted?: string[] } =>
@@ -106,11 +105,10 @@ const appKeysIn = (text: unknown): { appKeys?: string[] } =>
 
 /** Read the `repository_health --all --strict` result. Pure: the caller runs the call. */
 export function foldRepoHealthResult(
-  result: Pick<ExecuteResult, 'success' | 'error' | 'stdout' | 'stderr'>
+  result: Pick<ExecuteResult, 'success' | 'error' | 'stdout'>
 ): RepoHealthFold {
-  const combined = `${result.stderr ?? ''}\n${result.stdout ?? ''}`;
   if (!result.success) {
-    if (isRepoHealthAllUnsupported(combined)) return { status: 'unsupported', repositories: [] };
+    if (asksForRepository(result.error)) return { status: 'unsupported', repositories: [] };
     return {
       status: 'failed',
       repositories: [],

@@ -25,6 +25,7 @@ import { prepareNames } from '../../utils/names-at-hand.js';
 import { currentRequestContext } from '../core/request-context.js';
 import { attachWindowMs, clientKindFromEnv, invocationMinter } from '../jobs/attach.js';
 import { imageMissingText, saysImageMissing } from '../repo/image-missing.js';
+import { wordsOfRenet } from './app-output.js';
 import { busyInAnswer } from './busy.js';
 import { createDaemonExecutor } from './daemon/client.js';
 import { runsOutsideJob } from './detached-execution.js';
@@ -299,7 +300,7 @@ export function attachDecorator(inner: Executor): Executor {
       });
       const result = answer.success ? answer : failedWithoutHubUser(answer);
       await recordAllocatedNetworkId(options, directive, result);
-      const busyWith = busyInAnswer(result, options);
+      const busyWith = busyInAnswer(wordsOfRenet(result, options.functionName), options);
       return busyWith ? { ...result, busyWith } : result;
     },
   };

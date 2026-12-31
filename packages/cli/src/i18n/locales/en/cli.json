@@ -1489,7 +1489,6 @@
         "withheldNotConfirmed": "undeclared (operator-only) repair() functions did not run: they were not confirmed (--yes runs them)",
         "confirmOperatorOnly": "These repair() functions declare no class and count as operator-only: {{files}}. Run them?",
         "unreadable": "renet answered without a repair report",
-        "unsupported": "renet on {{machine}} predates repository repair; update it with rdc machine setup {{machine}}",
         "renetFailed": "renet could not run the repair",
         "starts": "Checking {{name}}, then repairing what is due. This can take a few minutes.",
         "startsDryRun": "Checking {{name}}. Nothing is changed."
@@ -3038,10 +3037,16 @@
         "truncated": "Listing truncated at {{limit}} entries. Narrow it with --path, or raise --limit."
       },
       "cancel": {
+        "appDown": "{{app}} does not run again. To start it: rdc repo up {{app}}",
         "cancelled": "Cancelled {{name}}",
         "descriptionShort": "Cancel a running backup on a remote machine",
         "description": "Cancel a running backup on a remote machine",
-        "notRunning": "No backup running for strategy \"{{name}}\""
+        "endedWithError": "{{name}} has ended with an error",
+        "failed": "Not every backup on {{machine}} has ended as it should (exit code {{code}}). An app that a backup has stopped can still be down. What runs: rdc machine status {{machine}} --containers",
+        "goesOn": "It is not known yet what became of the backups. {{machine}} goes on stopping them and starts the apps again that they have stopped.",
+        "notRunning": "No backup running for strategy \"{{name}}\"",
+        "unclear": "{{machine}} did not say whether the backups have ended. What runs: rdc backup status -m {{machine}}",
+        "waits": "Cancelling. An app that a cold backup has stopped is started again first, which can take a while."
       },
       "description": "Manage backup strategies, their scheduled runs, and the artifacts they produce: declare a strategy for a repository, run or restore it on demand, and inspect the archives it wrote to a storage endpoint.",
       "descriptionShort": "Manage backups",

@@ -3750,9 +3750,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "95f582207c808a2d1a855872eb3f89431790190b5804272c50c7263cbb6d8946"
+        "sourceHash": "5bdc3fe77be8f05d503b657e8aa0fcf1a549c113cb8b5012a9d5310e1265a57d"
       },
-      "sourcesHash": "5791450301a98f38e70f0a5958bf73dd1ee5075b90270575e4e07e281dc2187d"
+      "sourcesHash": "b0f3862f04d379d60059f08c3772d60087c04bef4dac2b383ff229eb77b58137"
     },
     "repo list": {
       "purpose": "Lists the repositories on a machine (--machine) or in a datastore (--datastore).",
@@ -4223,9 +4223,9 @@
       "review": {
         "by": "re-review-1231",
         "at": "2026-12-31",
-        "sourceHash": "2f9ee972b3dd4fba22c816c9b10e9ae09f1cc63b72cb594c8477502a00e84f80"
+        "sourceHash": "953045c6c92bfe147f36ecebf6eddb0156deb335dd0f420ec78d9117df2082bd"
       },
-      "sourcesHash": "9be50a9ef581e28d3e4c728502f6bc373be98ed67af26f1b89a2e9c9dab02599"
+      "sourcesHash": "7326ec92e028f04b0bf4c36d321f5bb71bf4a909f7267cfa312c96c274ba4c77"
     },
     "repo replicate refresh": {
       "purpose": "Rolls the replicas onto a fresh snapshot.",

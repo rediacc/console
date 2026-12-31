@@ -202,24 +202,23 @@ describe('applyRepoHealth', () => {
     expect(unownedUnitsFields({ count: 2 })).toEqual({ unowned_units: 2 });
   });
 
-  it('an "unknown flag" answer (older renet) gives exit 1 with renet.repo-health.unsupported', () => {
-    const fold = foldRepoHealthResult({
+  it('a line of an app that sounds like an older renet changes nothing', () => {
+    const failed = foldRepoHealthResult({
       success: false,
-      error: 'renet exited with code 1',
-      stderr: 'Error: unknown flag: --all',
+      error: 'command failed: exit status 1: Repository name is required, unknown flag: --all',
     });
-    expect(fold.status).toBe('unsupported');
-    const h = applyRepoHealth(clean, fold, 'm1');
-    expect(h.exitCode).toBe(1);
-    expect(h.findings).toEqual([
-      expect.objectContaining({ code: 'renet.repo-health.unsupported', subject: 'm1' }),
-    ]);
+    expect(failed.status).toBe('failed');
   });
 
   it('an older renet that ignores the all param and asks for a repository is unsupported too', () => {
     expect(
-      foldRepoHealthResult({ success: false, stderr: 'Error: Repository name is required' }).status
+      foldRepoHealthResult({ success: false, error: 'Repository name is required' }).status
     ).toBe('unsupported');
+    const h = applyRepoHealth(clean, { status: 'unsupported', repositories: [] }, 'm1');
+    expect(h.exitCode).toBe(1);
+    expect(h.findings).toEqual([
+      expect.objectContaining({ code: 'renet.repo-health.unsupported', subject: 'm1' }),
+    ]);
     // A single report (no list) is an older renet that ran without --all.
     expect(foldRepoHealthResult({ success: true, stdout: '{"state":"healthy"}' }).status).toBe(
       'unsupported'

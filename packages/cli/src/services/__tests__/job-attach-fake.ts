@@ -48,6 +48,14 @@ function spoolEvent(msg: string): Record<string, unknown> {
   return { type: 'output', msg };
 }
 
+/** The engine refuses a call without a licence in the process of its job, and the status of the job says so. */
+function licenceRefusal(stderr: string): { error?: string } {
+  const line = lines(stderr).find((one) => one.startsWith('{"code":"LICENSE_REQUIRED"'));
+  if (line === undefined) return {};
+  const { code, reason, message } = JSON.parse(line) as Record<string, string>;
+  return { error: `${code}: ${reason}: ${message}` };
+}
+
 /** The attach stream renet prints for a job whose run produced this stdout, stderr and exit code. */
 function attachStream(stdout: string, stderr: string, exitCode: number, fn = 'unknown'): string {
   const events = [
@@ -60,6 +68,7 @@ function attachStream(stdout: string, stderr: string, exitCode: number, fn = 'un
     function: fn,
     state: exitCode === 0 ? 'succeeded' : 'failed',
     exit_code: exitCode,
+    ...licenceRefusal(stderr),
     started_at: '2026-10-29T10:00:00Z',
     finished_at: '2026-10-29T10:00:01Z',
   };

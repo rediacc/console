@@ -11,6 +11,7 @@ import { outputService } from '../core/output.js';
 import { lineWithinLimits } from '../core/outside-names.js';
 import { writeStderr, writeStdout } from '../core/request-context.js';
 import { beginningOf, LEFT_OUT, masked } from '../redact/shortened.js';
+import { appLineInText } from './app-output.js';
 import {
   isRenetFlagUnsupported,
   isRenetFunctionUnknown,
@@ -67,17 +68,18 @@ const COBRA_ERROR_PREFIX = 'Error: ';
  * mounted") sits unprinted in the captured output. The bridge relays the
  * inner command's streams into stdout (with a `[function] ` prefix) while
  * its own logrus noise lands in stderr, so the cobra "Error: ..." line is
- * searched across BOTH streams before any last-line fallback.
+ * searched across BOTH streams before any last-line fallback. `own` is what renet itself has said, where the streams hold the
+ * words of an app: only that can tell of an old renet.
  */
 export function buildRenetExitError(
   exitCode: number,
   stderr: string,
   stdout: string,
-  machineName?: string
+  machineName?: string,
+  own = `${stderr}\n${stdout}`
 ): string {
   // A cobra flag rejection or an unknown function means the remote renet predates what this CLI asks for. It refused before running anything, so the useful answer is the skew and its fix, not the line it printed.
-  const output = `${stderr}\n${stdout}`;
-  if (machineName && (isRenetFlagUnsupported(output) || isRenetFunctionUnknown(output))) {
+  if (machineName && (isRenetFlagUnsupported(own) || isRenetFunctionUnknown(own))) {
     return renetOlderThanCliMessage(machineName);
   }
   const base = `renet exited with code ${exitCode}`;
@@ -301,9 +303,15 @@ function handleStepDetectionStdout(): StdoutHandler {
  * Line-buffered rather than accumulate-then-print, because `repo logs --follow`
  * must emit each line as it completes. Step-event lines are swallowed, not
  * printed: leaking a `{"step_done":...}` line would poison `$(rdc repo exec …)`.
+ * What an app has written is no step, whatever it looks like, and is printed as it is.
  */
-function handlePassthroughStdout(renderSteps: boolean): StdoutHandler {
+function handlePassthroughStdout(renderSteps: boolean, functionName: string): StdoutHandler {
   const emit = (line: string): void => {
+    const ofApp = appLineInText(line, functionName);
+    if (ofApp !== undefined) {
+      writeStdout(`${ofApp}\n`);
+      return;
+    }
     const trimmed = line.trim();
     const jsonIdx = trimmed.indexOf('{');
     if (jsonIdx >= 0) {
@@ -350,7 +358,7 @@ export function createStdoutHandler(
   }
   // Opt-in, per command: only the verbs whose output IS the answer ask for it, so every other command keeps the step-detection handler unchanged.
   if (options.passthroughOutput) {
-    return handlePassthroughStdout(!options.quietSpinners);
+    return handlePassthroughStdout(!options.quietSpinners, options.functionName);
   }
   return handleStepDetectionStdout();
 }

@@ -23,10 +23,10 @@ const WITHHELD_LIMIT = 200;
  * Spinner and progress repaints carry no newline, so a tail without one is
  * passed straight through -- holding it would freeze the animation on screen.
  */
-export function createQuietStderrPump(options: { echoAll?: boolean } = {}) {
+export function createQuietStderrPump(options: { echoAll?: boolean; functionName?: string } = {}) {
   const echoAll = options.echoAll ?? false;
   const withheld: string[] = [];
-  const answers = createAnswerFilter();
+  const answers = createAnswerFilter(options.functionName);
   let pending = '';
 
   /** The command says a refusal itself, and a quiet line is kept back until the outcome is known. */

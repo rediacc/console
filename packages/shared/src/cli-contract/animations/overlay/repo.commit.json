@@ -106,8 +106,8 @@
       "packages/cli/src/services/jobs/steps-conversions-repo.ts:36",
       "packages/cli/src/services/jobs/plans-repo.ts:214",
       "packages/cli/src/services/jobs/run-job.ts:293",
-      "packages/cli/src/services/executor/local-executor.ts:357",
-      "packages/cli/src/services/executor/local-executor.ts:483",
+      "packages/cli/src/services/executor/local-executor.ts:369",
+      "packages/cli/src/services/executor/local-executor.ts:495",
       "packages/cli/src/services/executor/local-executor-provision.ts:82",
       "packages/cli/src/services/executor/command-kind-session.ts:55",
       "packages/cli/src/services/jobs/step-timing.ts:33"

@@ -166,6 +166,11 @@ export interface ExecuteOptions {
   /** Capture stdout/stderr instead of streaming them directly */
   captureOutput?: boolean;
   /**
+   * A regular expression for the lines of stdout that are the answer, for a call that also prints others
+   * (`backup cancel`). A request gets only those lines, in its result and in its events, `debug` included.
+   */
+  answerLines?: string;
+  /**
    * Stream the REMOTE process's own stdout to the caller, live.
    *
    * Off by default and opted into per command, because the default handler

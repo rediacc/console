@@ -352,12 +352,14 @@ export const DEFAULT_TIMEOUT_FUNCTIONS: ReadonlySet<string> = new Set([
 /**
  * The command-kind jobs (`job start --command`, section 14) and their class.
  * `setup` installs packages and `backup-unit` runs a whole backup inside the
- * job; `daemons-restart` is the renet daemons upgrade (J0b finding 5); a
+ * job; `daemons-restart` is the renet daemons upgrade (J0b finding 5);
+ * `backup-cancel` waits until each app that a backup has stopped runs again; a
  * `list-all` read keeps the default.
  */
 export const COMMAND_KIND_TIMEOUT_MS: Readonly<Record<string, number | undefined>> = {
   setup: DATA_TRANSFER_TIMEOUT_MS,
   'backup-unit': DATA_TRANSFER_TIMEOUT_MS,
+  'backup-cancel': DATA_TRANSFER_TIMEOUT_MS,
   'daemons-restart': DATA_TRANSFER_TIMEOUT_MS,
   'list-all': undefined,
 };

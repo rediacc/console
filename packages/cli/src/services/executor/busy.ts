@@ -74,6 +74,7 @@ const kindOf = (work: string | undefined): Kind | undefined => {
 
 /** Work that is no kind of its own in a sentence, and that leaves something half done when it is ended. */
 const HALF_DONE: ReadonlySet<string> = new Set([
+  'backup_cancel',
   'ceph_image_resize',
   'daemon_restart',
   'daemons_restart',

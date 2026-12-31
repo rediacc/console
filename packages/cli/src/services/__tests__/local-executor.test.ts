@@ -1117,7 +1117,7 @@ describe('localExecutorService create/fork licensing flow', () => {
       expect(out.lines().join('')).toBe('hello\nworld\n');
     });
 
-    it('drops renet logrus lines but keeps program output', async () => {
+    it('keeps a line of the program that looks like a log line of renet', async () => {
       streamStdout([
         'time="2026-07-18T19:09:33Z" level=info msg="Starting Go executor operation"\n',
         '[container_exec] real output\n',
@@ -1129,7 +1129,9 @@ describe('localExecutorService create/fork licensing flow', () => {
         passthroughOutput: true,
       });
       out.restore();
-      expect(out.lines().join('')).toBe('real output\n');
+      expect(out.lines().join('')).toBe(
+        'time="2026-07-18T19:09:33Z" level=info msg="Starting Go executor operation"\nreal output\n'
+      );
     });
 
     it('reassembles a line split across chunks', async () => {
