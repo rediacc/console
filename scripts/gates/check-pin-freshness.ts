@@ -153,6 +153,7 @@ import { getMinReleaseAgeMs, isWithinFreshnessWindow } from '../lib/release-age.
 import { REPO_ROOT } from '../lib/repo-root.js';
 import {
   askUpstream,
+  clearsByItself,
   fixtureGithub,
   githubAsker,
   MAX_ATTEMPTS,
@@ -1044,6 +1045,13 @@ async function selftest(): Promise<number> {
       server.close();
       registerDrivers(recording({ toolchain: stubDriver() }));
     }
+    add(
+      '404 OF A SEARCH: a search that always answers with a list is asked again after a 404, and any other 404 stays an answer',
+      clearsByItself(404, 'https://packages.msys2.org/api/search?query=rsync&qtype=binpkg') &&
+        !clearsByItself(404, 'https://packages.msys2.org/package/rsync') &&
+        !clearsByItself(404, 'https://api.github.com/repos/x/y/releases') &&
+        !clearsByItself(403, 'https://packages.msys2.org/api/search')
+    );
     add(
       `502 RETRIED: a 502 is asked again, and one that clears on attempt ${MAX_ATTEMPTS} compares the pin (no finding)`,
       hits['/flaky'] === MAX_ATTEMPTS &&

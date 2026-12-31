@@ -237,6 +237,17 @@ export interface Failure {
   unreachable: boolean;
 }
 
+/** Searches that answer with a list whatever is asked, an empty one included. A 404 from them is the server's own trouble and no answer about a package (packages.msys2.org, 2026-12-31: one 404 between two good answers cost a full check). */
+const ALWAYS_THERE: readonly string[] = ['packages.msys2.org/api/search'];
+
+/** Whether a status can clear when the same request is sent again. */
+export function clearsByItself(status: number, url: string): boolean {
+  if (status === 408 || status >= 500) return true;
+  if (status !== 404) return false;
+  const at = URL.canParse(url) ? new URL(url) : null;
+  return at !== null && ALWAYS_THERE.includes(`${at.host}${at.pathname}`);
+}
+
 /** What an HTTP status that is not 2xx means for an external gate. */
 function classifyStatus(res: Response): Failure {
   const header = res.headers.get('retry-after');
@@ -275,7 +286,7 @@ function classifyStatus(res: Response): Failure {
       unreachable: false,
     };
   }
-  const transient = status === 408 || status >= 500;
+  const transient = clearsByItself(status, res.url);
   return { what: `HTTP ${status}`, retry: transient, status, retryAfterS, unreachable: transient };
 }
 
