@@ -13,6 +13,7 @@ import dataclasses
 import importlib
 import json
 import pkgutil
+import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -70,7 +71,8 @@ def on_container(ctx: Context) -> bool:
 
 def reached_without_engine(ctx: Context, text: str) -> bool:
     """Whether `text` is the answer a command ends with on the container machine: rdc reached it over SSH and named the missing renet. On any other machine that answer is a failure."""
-    return on_container(ctx) and NO_ENGINE % ctx.value("ONPREM_MACHINE_NAME") in text
+    answer = re.escape(NO_ENGINE % ctx.value("ONPREM_MACHINE_NAME"))
+    return on_container(ctx) and re.search(answer + r"(?![\w-])", text) is not None
 
 
 def passed(detail: str = "", code: int | None = 0) -> Result:

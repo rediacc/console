@@ -213,7 +213,8 @@ def test_a_driver_that_fails_or_negotiates_an_old_era_is_a_failed_verdict(
     [
         ("renet is not installed on onprem-1; run it", "container", True),
         ("renet is not installed on onprem-1; run it", "vm", False),
-        ("renet is not installed on onprem-10", "vm", False),
+        ("renet is not installed on onprem-10", "container", False),
+        ("renet is not installed on onprem-1-b", "container", False),
         ("connection refused", "container", False),
     ],
 )
