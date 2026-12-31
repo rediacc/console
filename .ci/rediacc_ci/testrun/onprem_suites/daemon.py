@@ -89,7 +89,7 @@ def _repo_list(ctx: Context, token: str) -> subprocess.CompletedProcess[str]:
 
 def _served(ctx: Context, done: subprocess.CompletedProcess[str]) -> bool:
     """Whether the daemon carried the command out: the listing came, or the container machine was reached and has no renet."""
-    return done.returncode == 0 or reached_without_engine(ctx, done.stdout + done.stderr)
+    return done.returncode == 0 or reached_without_engine(ctx, done.stdout + "\n" + done.stderr)
 
 
 @scenario("daemon", "repo_list_through_daemon")

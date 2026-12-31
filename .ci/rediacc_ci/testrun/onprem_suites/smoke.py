@@ -47,7 +47,7 @@ def repo_list(ctx: Context) -> Result:
     machine = ctx.env.get("ONPREM_MACHINE_NAME") if ctx.target == "onprem" else None
     done = ctx.rdc("repo", "list", *(["-m", machine] if machine else []))
     # A container machine is an sshd with no renet. The CLI reached it over SSH and refused by name that renet is absent, which is as far as that machine can go; a VM machine (`--machines vm`) is provisioned and must list.
-    if reached_without_engine(ctx, done.stdout + done.stderr):
+    if reached_without_engine(ctx, done.stdout + "\n" + done.stderr):
         return passed(
             "reached the container machine over SSH; renet is not installed there, so no repo list",
             done.returncode,
