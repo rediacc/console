@@ -23,7 +23,7 @@ ASSETS = (
 )
 
 
-def _world(monkeypatch, tmp_path, events):
+def _world(monkeypatch, tmp_path, events, *, unchanged=False):
     worker = tmp_path / "workers" / "account"
     worker.mkdir(parents=True)
     (worker / deploy_bench.CONFIG).write_text(ASSETS)
@@ -43,11 +43,14 @@ def _world(monkeypatch, tmp_path, events):
     monkeypatch.setattr(deploy_bench.deploy_record, "worker_version", lambda *_a: (True, "live"))
     monkeypatch.setattr(deploy_bench, "_remove_retired_secrets", lambda *_a, **_k: [])
     monkeypatch.setattr(deploy_bench, "smoke", lambda *_a, **_k: None)
-    monkeypatch.setattr(
-        deploy_bench,
-        "_run",
-        lambda argv, *_a, **_k: events.append(list(argv)) or "Current Version ID: " + VID,
-    )
+
+    def run(argv, *_a, **_k):
+        events.append(list(argv))
+        if "--unchanged" in argv and not unchanged:
+            raise deploy_bench.StepFailedError("the signer has changed", 3)
+        return "Current Version ID: " + VID
+
+    monkeypatch.setattr(deploy_bench, "_run", run)
 
 
 def test_signers_and_control_databases_come_before_the_account_deploy(monkeypatch, tmp_path):
@@ -56,7 +59,9 @@ def test_signers_and_control_databases_come_before_the_account_deploy(monkeypatc
     deploy_bench._deploy(deploy_bench.cf_auth.Auth(token="t"), tmp_path)
     joined = [" ".join(e) for e in events]
     control = [i for i, e in enumerate(joined) if "control_db ensure --bench" in e]
-    signers = [i for i, e in enumerate(joined) if "deploy_signer --target" in e]
+    signers = [
+        i for i, e in enumerate(joined) if "deploy_signer --target" in e and "--unchanged" not in e
+    ]
     account = next(
         i for i, e in enumerate(joined) if e.endswith("deploy --config " + deploy_bench.CONFIG)
     )
@@ -68,6 +73,15 @@ def test_signers_and_control_databases_come_before_the_account_deploy(monkeypatc
     assert control[0] < signers[0] < migrate < account
     # the signer runs under its own profile, which binds the private key
     assert all("--profile deploy-signer" in joined[i] for i in signers)
+
+
+def test_a_signer_that_has_not_changed_stays_and_its_key_is_not_asked_for(monkeypatch, tmp_path):
+    events: list[list[str]] = []
+    _world(monkeypatch, tmp_path, events, unchanged=True)
+    deploy_bench._deploy(deploy_bench.cf_auth.Auth(token="t"), tmp_path)
+    joined = [" ".join(e) for e in events]
+    assert not any("--profile deploy-signer" in e for e in joined)
+    assert any(e.endswith("deploy --config " + deploy_bench.CONFIG) for e in joined)
 
 
 def test_a_failing_signer_deploy_stops_before_the_account_deploy(monkeypatch, tmp_path):

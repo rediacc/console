@@ -73,6 +73,7 @@ class FakeWrangler:
         self.lists = list(lists or [])
         self.echo_stdin = echo_stdin
         self.deploy_rc = deploy_rc
+        self.bundle = "the bundle"
 
     def __call__(self, argv: list[str], cwd: pathlib.Path, stdin: str | None) -> ds.Result:
         self.calls.append((argv, cwd, stdin))
@@ -98,6 +99,11 @@ class FakeWrangler:
                 ),
                 "",
             )
+        if "--dry-run" in argv:
+            out = pathlib.Path(argv[argv.index("--outdir") + 1])
+            out.mkdir(parents=True, exist_ok=True)
+            (out / "index.js").write_text(self.bundle)
+            return ds.Result(0, "", "")
         if argv[3] == "deploy":
             if self.deploy_rc:
                 return ds.Result(self.deploy_rc, "", "boom")
@@ -281,7 +287,11 @@ def test_deploy_order_record_and_rollback(repo, tmp_path):
         ["deploy", "--config"],
         ["secret", "bulk"],
         ["secret", "list"],
+        # the note of a bench signer: the version that is live now, and the bundle
+        ["deployments", "list"],
+        ["deploy", "--config"],
     ]
+    assert "--dry-run" in fake.calls[-1][0]
     assert all(c[1] == repo / "workers/signer" for c in fake.calls)
     assert all(c[0][:3] == ["npx", "--no-install", "wrangler"] for c in fake.calls)
     assert result["version_id"] == VERSION
@@ -298,6 +308,67 @@ def test_deploy_order_record_and_rollback(repo, tmp_path):
     assert 'SHARED_HOSTS = "%s"' % BENCH_HOST in rendered(repo, "bench-eu")
     assert RETIRED_BENCH_HOST not in rendered(repo, "bench-eu")
     assert "Deployed signer-bench-eu version %s" % VERSION in out
+
+
+def _another_version(_repo, _fake, monkeypatch):
+    monkeypatch.setattr(ds, "newest_version", lambda *_a: "another")
+
+
+def _unreadable(_repo, _fake, monkeypatch):
+    def refuse(*_a):
+        raise ds.DeploymentsUnreadableError
+
+    monkeypatch.setattr(ds, "newest_version", refuse)
+
+
+def _another_bundle(_repo, fake, _monkeypatch):
+    fake.bundle = "another bundle"
+
+
+def _another_config(repo, _fake, _monkeypatch):
+    template = repo / "workers/signer" / ds.TEMPLATE
+    template.write_text(template.read_text() + "\n# changed\n")
+
+
+def _no_note(repo, _fake, _monkeypatch):
+    ds.note_path(repo, ds.repo_targets(repo)["bench-eu"]).unlink()
+
+
+def _broken_note(repo, _fake, _monkeypatch):
+    ds.note_path(repo, ds.repo_targets(repo)["bench-eu"]).write_text("[]")
+
+
+@pytest.mark.parametrize(
+    ("change", "why"),
+    [
+        (None, ""),
+        (_another_version, "another version"),
+        (_unreadable, "could not be read"),
+        (_another_bundle, "has changed"),
+        (_another_config, "has changed"),
+        (_no_note, "no full deploy"),
+        (_broken_note, "no full deploy"),
+    ],
+)
+def test_a_signer_counts_as_unchanged_only_when_version_config_and_bundle_are_the_noted_ones(
+    repo, monkeypatch, change, why
+):
+    fake = FakeWrangler()
+    run(repo, fake)
+    if change:
+        change(repo, fake, monkeypatch)
+    fake.calls.clear()
+    said = ds.unchanged(repo, "bench-eu", run=fake)
+    assert (why in said) if why else said == ""
+    # It asks and deploys nothing, and needs no key.
+    assert all("--dry-run" in c[0] or c[0][4] == "list" for c in fake.calls)
+
+
+def test_a_signer_of_a_region_is_never_noted_nor_counted_as_unchanged(repo):
+    fake = FakeWrangler()
+    run(repo, fake, target="eu")
+    assert not (repo / ".ci" / "cache" / "signer-deploys").exists()
+    assert ds.unchanged(repo, "eu", run=fake) == "eu is no bench signer"
 
 
 def test_the_key_reaches_wrangler_only_on_stdin(repo, tmp_path):

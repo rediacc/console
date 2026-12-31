@@ -1207,7 +1207,10 @@ def _child_env(root) -> dict[str, str]:
 
 
 def _ensure_signers(root, run=None, region: str = DEFAULT_REGION) -> None:
-    """Create and migrate the region's bench control database, then deploy the region's bench signer, before the account deploy."""
+    """Create and migrate the region's bench control database, then deploy the region's bench signer, before the account deploy.
+
+    A signer that is already what this tree would deploy stays (`deploy_signer --unchanged`): its deploy needs the licence key of production, which the test door of the secret safe does not give out.
+    """
     run = run or _run
     env = _child_env(root)
     signer = target(region).signer_target
@@ -1219,6 +1222,25 @@ def _ensure_signers(root, run=None, region: str = DEFAULT_REGION) -> None:
         env=env,
     )
     for signer_target in (signer,):
+        try:
+            run(
+                [
+                    sys.executable,
+                    "-m",
+                    deploy_signer.SELF,
+                    "--target",
+                    signer_target,
+                    "--unchanged",
+                ],
+                root,
+                "deploy_signer --target %s --unchanged" % signer_target,
+                env=env,
+            )
+        except StepFailedError:
+            pass
+        else:
+            log.info("signer-%s stays: it is what this tree would deploy" % signer_target)
+            continue
         log.step("Deploying the signer Worker signer-%s (LICENSE_SIGNER binding)" % signer_target)
         run(
             [

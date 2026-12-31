@@ -26,6 +26,7 @@ import argparse
 import base64
 import binascii
 import dataclasses
+import hashlib
 import io
 import json
 import os
@@ -454,6 +455,101 @@ def newest_version(run: Runner, cwd: pathlib.Path, config: pathlib.Path) -> str 
     return None
 
 
+def write_config(
+    repo_root: pathlib.Path, target: Target, control_id: str
+) -> tuple[pathlib.Path, str]:
+    """Render the target's config into the generated folder and return (its path, its path in the repository). Raises RefusedError for a config that may not be deployed."""
+    signer_dir = repo_root.joinpath(*SIGNER_REL)
+    account_dir = repo_root.joinpath(*ACCOUNT_REL)
+    shared_db, shared_id, hosts = shared_binding(
+        (account_dir / target.account_config).read_text(encoding="utf-8"),
+        "/".join(ACCOUNT_REL) + "/" + target.account_config,
+    )
+    text = render(
+        (signer_dir / TEMPLATE).read_text(encoding="utf-8"),
+        {
+            "WORKER": target.worker,
+            "REGION": target.region,
+            "SHARED_HOSTS": ",".join(hosts),
+            "CONTROL_DB": target.control_db,
+            "CONTROL_DB_ID": control_id,
+            "SHARED_DB": shared_db,
+            "SHARED_DB_ID": shared_id,
+        },
+    )
+    reasons = config_refusals(text, target)
+    if reasons:
+        raise RefusedError(*("--target %s refused: %s" % (target.key, r) for r in reasons))
+    config = signer_dir / GENERATED_DIR / ("wrangler.%s.toml" % target.key)
+    config.parent.mkdir(parents=True, exist_ok=True)
+    config.write_text(text, encoding="utf-8")
+    return config, "/".join(SIGNER_REL) + "/%s/%s" % (GENERATED_DIR, config.name)
+
+
+# ---- a bench signer that is what this tree would deploy ------------------------
+# The profile of a deploy holds the production licence key, which the test door of the secret safe does not give out. A bench deploy needs the signer in place, not deployed again: after each full deploy of a bench signer its fingerprint and its live version are noted on this computer, and `--unchanged` compares both. Without a note, or with any difference, the answer is no and the deploy runs as before. A secret that was rotated in the store is no difference here: the full deploy pushes it.
+
+UNCHANGED_RC = 0
+CHANGED_RC = 3
+
+
+def note_path(repo_root: pathlib.Path, target: Target) -> pathlib.Path:
+    return repo_root / ".ci" / "cache" / "signer-deploys" / (target.key + ".json")
+
+
+def fingerprint(run: Runner, config: pathlib.Path) -> str:
+    """sha256 over the rendered config and the bundle that `wrangler deploy --dry-run` makes of this tree."""
+    signer_dir = config.parent.parent
+    res = run(deploy_argv(config, dry_run=True), signer_dir, None)
+    bundle = config.parent / "dry-run" / "index.js"
+    if res.rc != 0 or not bundle.is_file():
+        raise RefusedError("%s: the bundle could not be made (rc %d)" % (SELF, res.rc))
+    digest = hashlib.sha256(config.read_bytes())
+    digest.update(b"\0" + bundle.read_bytes())
+    return digest.hexdigest()
+
+
+def note_deploy(repo_root: pathlib.Path, target: Target, config: pathlib.Path, run: Runner) -> bool:
+    """Write the note after a full deploy. False, with no note left, when the live version or the bundle cannot be read: the next deploy is then a full one."""
+    path = note_path(repo_root, target)
+    path.unlink(missing_ok=True)
+    try:
+        version = newest_version(run, config.parent.parent, config)
+        note = {"fingerprint": fingerprint(run, config), "version_id": version}
+    except (DeploymentsUnreadableError, RefusedError):
+        return False
+    if not version:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(note) + "\n", encoding="utf-8")
+    return True
+
+
+def unchanged(repo_root: pathlib.Path, target_key: str, *, run: Runner) -> str:
+    """ "" when the live bench signer is the one this tree would deploy, else why nobody can say so. Reads only."""
+    target = repo_targets(repo_root).get(target_key)
+    if target is None or not target_key.startswith("bench-"):
+        return "%s is no bench signer" % target_key
+    try:
+        note = json.loads(note_path(repo_root, target).read_text(encoding="utf-8"))
+        noted = (str(note["fingerprint"]), str(note["version_id"]))
+    except (OSError, ValueError, TypeError, KeyError):
+        return "no full deploy of %s is noted on this computer" % target.worker
+    signer_dir = repo_root.joinpath(*SIGNER_REL)
+    config, _rel = write_config(
+        repo_root, target, control_db_id(run, signer_dir, target.control_db)
+    )
+    try:
+        live = newest_version(run, signer_dir, config)
+    except DeploymentsUnreadableError:
+        return "the deployments of %s could not be read" % target.worker
+    if live != noted[1]:
+        return "%s runs another version than the noted one" % target.worker
+    if fingerprint(run, config) != noted[0]:
+        return "the code or the config of %s has changed" % target.worker
+    return ""
+
+
 def deploy(
     repo_root: pathlib.Path,
     target_key: str,
@@ -483,12 +579,6 @@ def deploy(
             "or use --dry-run" % (target_key, target.region, target.worker)
         )
     signer_dir = repo_root.joinpath(*SIGNER_REL)
-    account_dir = repo_root.joinpath(*ACCOUNT_REL)
-    account_rel = "/".join(ACCOUNT_REL) + "/" + target.account_config
-    shared_db, shared_id, hosts = shared_binding(
-        (account_dir / target.account_config).read_text(encoding="utf-8"), account_rel
-    )
-
     private_key = env.get(PRIVATE_KEY, "")
     public_key = env.get(PUBLIC_KEY, "")
     root_name = cert_root_name(target_key)
@@ -513,25 +603,7 @@ def deploy(
         wrangler.require(signer_dir, control_db.wrangler_env(env, repo_root))
 
     control_id = DRY_RUN_DB_ID if dry_run else control_db_id(run, signer_dir, target.control_db)
-    text = render(
-        (signer_dir / TEMPLATE).read_text(encoding="utf-8"),
-        {
-            "WORKER": target.worker,
-            "REGION": target.region,
-            "SHARED_HOSTS": ",".join(hosts),
-            "CONTROL_DB": target.control_db,
-            "CONTROL_DB_ID": control_id,
-            "SHARED_DB": shared_db,
-            "SHARED_DB_ID": shared_id,
-        },
-    )
-    reasons = config_refusals(text, target)
-    if reasons:
-        raise RefusedError(*("--target %s refused: %s" % (target.key, r) for r in reasons))
-    config = signer_dir / GENERATED_DIR / ("wrangler.%s.toml" % target.key)
-    config.parent.mkdir(parents=True, exist_ok=True)
-    config.write_text(text, encoding="utf-8")
-    config_rel = "/".join(SIGNER_REL) + "/%s/%s" % (GENERATED_DIR, config.name)
+    config, config_rel = write_config(repo_root, target, control_id)
 
     if dry_run:
         res = run(deploy_argv(config, dry_run=True), signer_dir, None)
@@ -659,6 +731,11 @@ def deploy(
     if record is not None:
         record.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     say("Secrets %s verified on %s." % (", ".join(names), target.worker))
+    if target_key.startswith("bench-") and not note_deploy(repo_root, target, config, run):
+        say(
+            "The deploy could not be noted, so the next bench deploy deploys %s again."
+            % target.worker
+        )
     return result
 
 
@@ -1145,8 +1222,18 @@ def main(argv: list[str] | None = None, *, run: Runner = run_process) -> int:
     parser.add_argument("--target", required=True)
     parser.add_argument("--record", type=pathlib.Path)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--unchanged",
+        action="store_true",
+        help="deploy nothing: exit %d when the live bench signer is what this tree would deploy, else %d"
+        % (UNCHANGED_RC, CHANGED_RC),
+    )
     args = parser.parse_args(argv)
     try:
+        if args.unchanged:
+            why = unchanged(pathlib.Path(paths.repo_root()), args.target, run=run)
+            print("%s: %s" % (args.target, why or "unchanged"), flush=True)
+            return CHANGED_RC if why else UNCHANGED_RC
         deploy(
             pathlib.Path(paths.repo_root()),
             args.target,
