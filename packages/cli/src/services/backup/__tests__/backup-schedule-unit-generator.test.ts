@@ -375,9 +375,9 @@ describe('one snapshot command per enabled destination', () => {
       expect(await run(commands, stopAt)).toEqual({ out, code });
     });
 
-    const A = ['A began', 'A done'];
-    const B = ['B began', 'B done'];
-    const V = ['V began', 'V done'];
+    const A = ['A began', 'A done'] as const;
+    const B = ['B began', 'B done'] as const;
+    const V = ['V began', 'V done'] as const;
     it.each([
       ['all good', ['A 1 0 22'], '', 0, [...A, ...V]],
       ['two, all good', ['A 1 0 22', 'B 1 0 22'], '', 0, [...A, ...B, ...V]],
