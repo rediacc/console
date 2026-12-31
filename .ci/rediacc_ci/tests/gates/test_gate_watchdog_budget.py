@@ -731,6 +731,22 @@ def test_monitor_run_over_35_is_reported_not_cancelled(gate, tmp_path):
     gate.log_pass("a 40m run is reported against 35, not cancelled")
 
 
+def test_monitor_an_enforced_run_budget_cancels_and_a_job_beside_it_changes_nothing(gate, tmp_path):
+    """WATCHDOG_RUN_BUDGET_MODE=enforce: the run over its own budget is cancelled, alone and with a job over its limit. CONTROL: without the switch the same run goes on."""
+    run = {"status": "in_progress", "event": "pull_request", "startedAgoMin": 40}
+    for name, minutes in (("alone", 5), ("mixed", 25)):
+        folder = tmp_path / name
+        folder.mkdir()
+        jobs = [_live(LEG, minutes)]
+        trace = run_monitor(gate, folder, jobs, run, WATCHDOG_RUN_BUDGET_MODE="enforce")
+        gate.assert_eq(trace["actions"].count("force-cancel"), 1, "%s: cancelled" % name)
+    control = tmp_path / "control"
+    control.mkdir()
+    trace = run_monitor(gate, control, [_live(LEG, 25)], run)
+    gate.assert_eq(trace["actions"], [], "report-only run budget, and the job goes on alone")
+    gate.log_pass("an enforced run budget cancels, with and without a job over its limit")
+
+
 def test_monitor_scheduled_run_is_recorded_never_cancelled(gate, tmp_path):
     """CANCEL_EXEMPT_EVENTS: a nightly over budget, per-job switch on enforce, is recorded and left to conclude -- cancelling would rewrite its conclusion to `cancelled`."""
     run = {"status": "in_progress", "event": "schedule", "startedAgoMin": 40}
