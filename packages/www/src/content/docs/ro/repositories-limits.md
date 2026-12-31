@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: ro
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Cât timp volumul este montat, `up()` și `down()` primesc `REDIACC_RAM_DIR`. Mo
 
 `--egress <policy>` stabilește la ce poate ajunge un fork în rețea: `none`, `registry`, `open` sau o listă de gazde separate prin virgulă. Imaginile unui fork sunt descărcate de propriul daemon Docker, din registre de containere cunoscute, sub orice politică în afară de `none`. `--egress-shells bound|exempt` alege dacă shell-urile din terminal și VS Code respectă această politică.
 
-Un fork căruia nimeni nu i-a dat o politică are `registry`: forkul însuși nu ajunge la nimic din exterior și doar daemonul său Docker descarcă imagini. Pentru a-i permite forkului să se conecteze în exterior, indicați adresele de care are nevoie: `rdc repo policy set shop:test --egress api.example.com`. Un program din fork care interoghează singur un registru are nevoie ca gazda acelui registru să fie și ea acolo.
+Un fork căruia nimeni nu i-a dat o politică are `registry`: forkul însuși nu ajunge la nimic din exterior și doar daemonul său Docker descarcă imagini. Pentru a-i permite forkului să se conecteze în exterior, indicați adresele de care are nevoie: `rdc repo policy set orders:test --egress api.example.com`. Un program din fork care interoghează singur un registru are nevoie ca gazda acelui registru să fie și ea acolo. Un fork poate în continuare să rezolve nume prin serverele de nume ale mașinii sale și poate citi metricile mașinii cu un token. `--egress none` pune capăt și rezolvării numelor.
 
 Un fork conține datele și parolele reale ale aplicației, deci contează cine are voie să îi deschidă rețeaua:
 
@@ -77,7 +77,7 @@ Un fork conține datele și parolele reale ale aplicației, deci contează cine 
 | Permiterea rulării serviciilor de e-mail, a programărilor și a workerilor (`--workers run`) | Da | Nu |
 | Închiderea rețelei, reținerea workerilor | Da | Da |
 
-Un agent poate indica și adresa unui serviciu de e-mail real. `rdc repo policy get shop:test` și `rdc machine status <machine>` arată cine a indicat ce adresă și când.
+Un agent poate indica și adresa unui serviciu de e-mail real. `rdc repo policy get orders:test` și `rdc machine status <machine>` arată cine a indicat ce adresă și când.
 
 Un nume individual trebuie să fie numele unei singure gazde: `com`, `github.io` sau `127.1` îi sunt refuzate unui agent. Un nume dat de un agent deschide cel mult 32 de adrese publice și este rezolvat din nou la fiecare câteva minute. Politica funcționează după adresă. Un nume aflat în spatele unui front end comun, de exemplu un CDN, deschide și celelalte site-uri de acolo.
 
@@ -96,7 +96,7 @@ Un fork reține serviciile care trimit e-mail, rulează programări sau procesea
 
 Un serviciu care nu este recunoscut nu este reținut, chiar dacă trimite singur e-mail. Dați-i eticheta `rediacc.park` pentru a-l indica. Invers, un serviciu care doar are numele unui worker, de exemplu un broker de mesaje numit `queue`, are nevoie de eticheta `rediacc.park: none` ca să pornească.
 
-`rdc repo policy set shop:test --workers run` le lasă să ruleze în acel singur fork, de la următoarea lui pornire, iar `--workers held` le reține din nou. Rețeaua lui rămâne cum spune politica lui, deci un serviciu de e-mail care rulează sub `registry` tot nu ajunge la niciun server de e-mail. Numai o persoană la un terminal poate ordona `run`. Comanda refuză un agent AI, un script și `--yes`.
+`rdc repo policy set orders:test --workers run` le lasă să ruleze în acel singur fork, de la următoarea lui pornire, iar `--workers held` le reține din nou. Rețeaua lui rămâne cum spune politica lui, deci un serviciu de e-mail care rulează sub `registry` tot nu ajunge la niciun server de e-mail. Numai o persoană la un terminal poate ordona `run`. Comanda refuză un agent AI, un script și `--yes`.
 
 Pe un cluster Kubernetes, următoarea pornire reia CronJob-urile și workerii pe care îi oprise Rediacc. Un CronJob suspendat de altcineva rămâne suspendat, iar comanda îl numește. Politica de rețea a unui fork nu acoperă un cluster: `--egress` nu are niciun efect asupra podurilor lui.
 
@@ -121,8 +121,8 @@ Un sistem care repornește nu verifică nimic. Un fork care pornește singur rul
 
 Până când o persoană hotărăște asupra unui astfel de fork, `rdc machine status` și `rdc repo list` îl numesc. Hotărâți o dată:
 
-- `rdc repo policy set shop:test --egress open --workers run` îl păstrează deschis.
-- `rdc repo policy set shop:test --egress registry --workers held` îl sigilează.
+- `rdc repo policy set orders:test --egress open --workers run` îl păstrează deschis.
+- `rdc repo policy set orders:test --egress registry --workers held` îl sigilează.
 
 ## Fork sau aplicație restaurată
 
@@ -136,10 +136,10 @@ Despre un depozit creat cu `rdc repo fork` se știe că este un fork. Un backup 
 
 `--lineage fork` sau `--lineage original` spune acest lucru dinainte. Când sistemul nu răspunde, consola web cere această alegere, iar un agent AI este refuzat. Un agent AI poate spune numai `fork`. Aplicația însăși pornește cu rețeaua deschisă și cu toți workerii ei.
 
-Un depozit care a fost restaurat sau încărcat mai demult într-un tag al unei aplicații existente, de exemplu `shop:old`, poate fi oricare dintre cele două. Până când cineva spune ce este, își păstrează rețeaua și workerii, iar fiecare pornire afișează un avertisment. Spuneți o dată:
+Un depozit care a fost restaurat sau încărcat mai demult într-un tag al unei aplicații existente, de exemplu `orders:old`, poate fi oricare dintre cele două. Până când cineva spune ce este, își păstrează rețeaua și workerii, iar fiecare pornire afișează un avertisment. Spuneți o dată:
 
-- `rdc repo policy set shop:old --lineage original` pentru o aplicație reală.
-- `rdc repo policy set shop:old --lineage fork` pentru o copie.
+- `rdc repo policy set orders:old --lineage original` pentru o aplicație reală.
+- `rdc repo policy set orders:old --lineage fork` pentru o copie.
 
 Numai o persoană la un terminal poate spune acest lucru. Comanda refuză un agent AI, un script și `--yes` și atunci nu schimbă nimic. Declararea lui drept copie le permite totodată agenților AI să îl modifice sau să îl șteargă ca pe orice alt fork, așa că comanda întreabă înainte de a face aceasta.
 

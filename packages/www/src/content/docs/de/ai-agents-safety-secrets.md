@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: de
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -70,7 +70,7 @@ Die eingebaute Gegenmaßnahme sind [Secrets pro Repository](/de/docs/repositorie
 Zwei Maßnahmen schließen die verbleibenden Lücken:
 
 1. Halten Sie Produktionszugangsdaten aus den eigenen Dateien des Repositorys heraus. Eine `.env`, die ins Image eingecheckt wurde, oder eine Zugangsdatei, die bei `up()` auf ein Volume geschrieben wird, landet in jedem Fork. Verschieben Sie vorhandene in Secrets pro Repository.
-2. Beschränken Sie den ausgehenden Netzwerkverkehr eines Forks, wo die Anwendung das zulässt. Ein neuer Fork erhält die Richtlinie `registry`: Der Fork selbst erreicht nichts außerhalb, und nur sein Docker-Daemon lädt Images. `rdc repo policy set <fork> --egress` beschränkt sie auf `none` oder erweitert sie um eine Host-Liste ([Egress eines Forks](/de/docs/repositories-limits#fork-egress)).
+2. Beschränken Sie den ausgehenden Netzwerkverkehr eines Forks, wo die Anwendung das zulässt. Ein neuer Fork erhält die Richtlinie `registry`: Der Fork selbst erreicht nichts außerhalb, und nur sein Docker-Daemon lädt Images. Der Fork selbst kann weiterhin Namen über die Nameserver seiner Maschine auflösen; `none` beendet auch das. `rdc repo policy set <fork> --egress` beschränkt sie auf `none` oder erweitert sie um eine Host-Liste ([Egress eines Forks](/de/docs/repositories-limits#fork-egress)).
 
 ## Verwandte Themen
 

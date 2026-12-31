@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: zh
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -53,7 +53,7 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 用户工作流程见 [Kubernetes](/zh/docs/kubernetes)，由 `rdc cluster` 和仓库命令驱动。

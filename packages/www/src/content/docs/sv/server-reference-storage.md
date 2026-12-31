@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: sv
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Serverreferens: lagring
@@ -52,7 +52,7 @@ Ingenting behöver skrivas på en klusternod. `rdc repo up` tillämpar filerna i
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Användarens arbetsflöde beskrivs i [Kubernetes](/sv/docs/kubernetes) och styrs med `rdc cluster` och kommandona för repositoryn.

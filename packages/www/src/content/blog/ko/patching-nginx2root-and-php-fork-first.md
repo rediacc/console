@@ -20,7 +20,7 @@ proofSource:
   - packages/www/src/content/blog/en/patching-nginx2root-and-php-fork-first.md
   - packages/www/src/content/docs/en/repositories-storage.md
   - packages/www/src/content/docs/en/tutorial-forking.mdx
-sourceHash: "da9cdc7334248191"
+sourceHash: "36e9d58066f15650"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -53,7 +53,7 @@ translatedFrom: en
 이미지 태그로는 안에 어떤 PHP가 있는지 알 수 없고, 배포판 패키지는 보안 수정 전후에 같은 nginx 버전을 보고할 수 있습니다. 그래서 실행 중인 각 컨테이너에 리포지터리 하나씩 직접 물었습니다.
 
 ```bash
-rdc term connect shop -c 'for c in $(docker ps --format "{{.Names}}"); do
+rdc term connect orders -c 'for c in $(docker ps --format "{{.Names}}"); do
   echo "$c: $(docker exec "$c" sh -c "nginx -v 2>&1; php -v 2>/dev/null | head -1")"
 done'
 ```

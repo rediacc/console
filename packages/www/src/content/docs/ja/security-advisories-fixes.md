@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: ja
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -52,7 +52,7 @@ rdc advisory check RDC-2026-0001 my-app@server-1
 
 計画中：エージェントは、リハーサル用のフォークの前に2つの質問をし、最も範囲の狭い選択肢を推奨し、修正のプロンプトをチャットに「Prompt from Rediacc, revision N」として読み取り専用で表示します。それまでは、どちらも手作業で設定します。
 
-1. フォークの**ネットワークの外向き通信**：新しいフォークは`registry`で始まるため、フォーク自体は外部のどこにも到達せず、そのDockerデーモンだけがイメージをダウンロードします。`rdc repo policy set <fork> --egress`で`none`、`registry`、`open`、またはホストの一覧(フォークは一覧のホストに到達します)を設定できます。[フォークの外向き通信](/ja/docs/repositories-limits#fork-egress)を参照してください。
+1. フォークの**ネットワークの外向き通信**：新しいフォークは`registry`で始まるため、フォーク自体は外部のどこにも到達せず、そのDockerデーモンだけがイメージをダウンロードします。フォーク自体は、マシンのネームサーバーを使った名前解決は引き続き行えますが、`none`にするとそれもできなくなります。`rdc repo policy set <fork> --egress`で`none`、`registry`、`open`、またはホストの一覧(フォークは一覧のホストに到達します)を設定できます。[フォークの外向き通信](/ja/docs/repositories-limits#fork-egress)を参照してください。
 2. **データのマウント**：`rdc repo fork --read-only`は、フォークのコンテナを、そのデータの読み取り専用ビューで実行します。
 
 ## 選び方

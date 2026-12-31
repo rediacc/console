@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: zh
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc repo policy set my-app --clear-limits
 
 `--egress <policy>` 设置分叉可以在网络上访问什么：`none`、`registry`、`open`，或以逗号分隔的主机列表。在除 `none` 以外的任何策略下，分叉的镜像都由它自己的 Docker 守护进程从已知的容器镜像仓库下载。`--egress-shells bound|exempt` 选择终端和 VS Code 的 shell 是否遵循该策略。
 
-没有人为其指定策略的分叉使用 `registry`：分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。要让分叉向外连接，请指明它需要的地址：`rdc repo policy set shop:test --egress api.example.com`。分叉中自行向某个镜像仓库发请求的程序，也需要把该仓库的主机列在其中。
+没有人为其指定策略的分叉使用 `registry`：分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。要让分叉向外连接，请指明它需要的地址：`rdc repo policy set orders:test --egress api.example.com`。分叉中自行向某个镜像仓库发请求的程序，也需要把该仓库的主机列在其中。分叉仍可通过所在机器的域名服务器解析名称，并可凭令牌读取该机器的指标。`--egress none` 会连名称解析一并禁止。
 
 分叉持有应用的真实数据和密码，因此谁可以放开它的网络很重要：
 
@@ -77,7 +77,7 @@ rdc repo policy set my-app --clear-limits
 | 让邮件发送程序、定时任务和后台任务服务运行（`--workers run`） | 可以 | 不可以 |
 | 关闭网络、暂停后台任务服务 | 可以 | 可以 |
 
-代理也可以指明一个真实邮件服务的地址。`rdc repo policy get shop:test` 和 `rdc machine status <machine>` 会显示是谁在什么时候指定了哪个地址。
+代理也可以指明一个真实邮件服务的地址。`rdc repo policy get orders:test` 和 `rdc machine status <machine>` 会显示是谁在什么时候指定了哪个地址。
 
 名称必须是某一台主机的名称：代理指定 `com`、`github.io` 或 `127.1` 会被拒绝。代理给出的一个名称最多放开 32 个公网地址，并且每隔几分钟重新解析一次。策略是按地址生效的。位于 CDN 等共享前端之后的名称，也会同时放开那里的其他网站。
 
@@ -96,7 +96,7 @@ rdc repo policy set my-app --clear-limits
 
 未被识别的服务不会被暂停，即使它自己发送邮件也是如此。给它加上标签 `rediacc.park` 即可指明它。反过来，只是名称像后台任务服务的服务，例如名为 `queue` 的消息代理，需要加上标签 `rediacc.park: none` 才会启动。
 
-`rdc repo policy set shop:test --workers run` 让这些服务从该分叉下次启动起在这一个分叉中运行，`--workers held` 则重新暂停它们。分叉的网络仍按其策略执行，因此在 `registry` 下运行的邮件发送程序依然连不上任何邮件服务器。只有终端前的人才能下达 `run`。该命令会拒绝 AI 代理、脚本和 `--yes`。
+`rdc repo policy set orders:test --workers run` 让这些服务从该分叉下次启动起在这一个分叉中运行，`--workers held` 则重新暂停它们。分叉的网络仍按其策略执行，因此在 `registry` 下运行的邮件发送程序依然连不上任何邮件服务器。只有终端前的人才能下达 `run`。该命令会拒绝 AI 代理、脚本和 `--yes`。
 
 在 Kubernetes 集群上，下次启动会恢复 Rediacc 此前停止的 CronJob 和后台任务服务。被别人暂停的 CronJob 会保持暂停状态，命令会指出它的名称。分叉的网络策略不覆盖集群：`--egress` 对其中的 Pod 不起作用。
 
@@ -121,8 +121,8 @@ rdc repo policy set my-app --clear-limits
 
 在有人对这样的分叉做出决定之前，`rdc machine status` 和 `rdc repo list` 会列出它。请做一次决定：
 
-- `rdc repo policy set shop:test --egress open --workers run` 让它保持开放。
-- `rdc repo policy set shop:test --egress registry --workers held` 将它封闭。
+- `rdc repo policy set orders:test --egress open --workers run` 让它保持开放。
+- `rdc repo policy set orders:test --egress registry --workers held` 将它封闭。
 
 ## 分叉还是恢复出来的应用
 
@@ -136,10 +136,10 @@ rdc repo policy set my-app --clear-limits
 
 `--lineage fork` 或 `--lineage original` 可以事先指明。当机器没有响应时，Web 控制台会要求做出这一选择，而 AI 代理会被拒绝。AI 代理只能指定 `fork`。应用本身启动时网络开放，并运行全部后台任务服务。
 
-此前恢复或上传到现有应用某个标签（例如 `shop:old`）中的仓库，两种情况都有可能。在有人说明它是什么之前，它保留现有的网络和后台任务服务，每次启动都会打印一条警告。请说明一次：
+此前恢复或上传到现有应用某个标签（例如 `orders:old`）中的仓库，两种情况都有可能。在有人说明它是什么之前，它保留现有的网络和后台任务服务，每次启动都会打印一条警告。请说明一次：
 
-- 真实应用使用 `rdc repo policy set shop:old --lineage original`。
-- 副本使用 `rdc repo policy set shop:old --lineage fork`。
+- 真实应用使用 `rdc repo policy set orders:old --lineage original`。
+- 副本使用 `rdc repo policy set orders:old --lineage fork`。
 
 只有终端前的人才能做此说明。该命令会拒绝 AI 代理、脚本和 `--yes`，并且此时不做任何改动。把它认定为副本，也就意味着 AI 代理可以像对任何其他分叉一样修改或删除它，因此命令在执行前会先询问。
 

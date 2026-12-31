@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: ko
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc repo policy set my-app --clear-limits
 
 `--egress <policy>`는 포크가 네트워크에서 닿을 수 있는 대상을 정합니다. `none`, `registry`, `open`, 또는 쉼표로 구분한 호스트 목록입니다. 포크의 이미지는 `none`을 제외한 모든 정책에서 포크 자체의 Docker 데몬이 알려진 컨테이너 레지스트리에서 내려받습니다. `--egress-shells bound|exempt`는 터미널과 VS Code 셸이 그 정책을 따를지 선택합니다.
 
-아무도 정책을 주지 않은 포크는 `registry`가 적용됩니다. 포크 자체는 외부의 아무것에도 닿지 않고, 포크의 Docker 데몬만 이미지를 내려받습니다. 포크가 외부와 통신하게 하려면 필요한 주소를 지정합니다: `rdc repo policy set shop:test --egress api.example.com`. 포크 안의 프로그램이 직접 레지스트리에 요청한다면 그 레지스트리의 호스트도 거기에 있어야 합니다.
+아무도 정책을 주지 않은 포크는 `registry`가 적용됩니다. 포크 자체는 외부의 아무것에도 닿지 않고, 포크의 Docker 데몬만 이미지를 내려받습니다. 포크가 외부와 통신하게 하려면 필요한 주소를 지정합니다: `rdc repo policy set orders:test --egress api.example.com`. 포크 안의 프로그램이 직접 레지스트리에 요청한다면 그 레지스트리의 호스트도 거기에 있어야 합니다. 포크는 머신의 네임 서버를 통해 이름을 조회할 수 있고, 토큰으로 머신의 메트릭을 읽을 수 있습니다. `--egress none`은 이름 조회까지 차단합니다.
 
 포크는 앱의 실제 데이터와 암호를 가지고 있으므로, 누가 그 네트워크를 열 수 있는지가 중요합니다.
 
@@ -77,7 +77,7 @@ rdc repo policy set my-app --clear-limits
 | 메일 발송 서비스, 예약 작업, 워커 실행 허용(`--workers run`) | 가능 | 불가 |
 | 네트워크 닫기, 워커 보류 | 가능 | 가능 |
 
-에이전트는 실제 메일 서비스의 주소도 지정할 수 있습니다. `rdc repo policy get shop:test`와 `rdc machine status <machine>`은 누가 어떤 주소를 언제 지정했는지 보여 줍니다.
+에이전트는 실제 메일 서비스의 주소도 지정할 수 있습니다. `rdc repo policy get orders:test`와 `rdc machine status <machine>`은 누가 어떤 주소를 언제 지정했는지 보여 줍니다.
 
 이름은 호스트 하나의 이름이어야 합니다. `com`, `github.io`, `127.1`은 에이전트가 지정하면 거부됩니다. 에이전트가 지정한 이름은 최대 32개의 공인 주소를 열며, 몇 분마다 다시 조회됩니다. 정책은 주소 단위로 작동합니다. CDN 같은 공유 프런트엔드 뒤에 있는 이름은 그곳의 다른 사이트도 함께 엽니다.
 
@@ -96,7 +96,7 @@ rdc repo policy set my-app --clear-limits
 
 식별되지 않는 서비스는 스스로 메일을 보내더라도 보류되지 않습니다. 그런 서비스는 `rediacc.park` 레이블을 붙여 지정하세요. 반대로 `queue`라는 이름의 메시지 브로커처럼 이름만 워커인 서비스는 시작하려면 `rediacc.park: none` 레이블이 필요합니다.
 
-`rdc repo policy set shop:test --workers run`은 해당 포크 하나에서 다음 시작부터 워커가 실행되게 하고, `--workers held`는 다시 보류합니다. 네트워크는 정책에 정한 그대로이므로, `registry` 정책으로 실행되는 메일 발송 서비스는 여전히 어떤 메일 서버에도 닿지 않습니다. `run`은 터미널 앞의 사람만 지시할 수 있습니다. 이 명령은 AI 에이전트, 스크립트, `--yes`를 거부합니다.
+`rdc repo policy set orders:test --workers run`은 해당 포크 하나에서 다음 시작부터 워커가 실행되게 하고, `--workers held`는 다시 보류합니다. 네트워크는 정책에 정한 그대로이므로, `registry` 정책으로 실행되는 메일 발송 서비스는 여전히 어떤 메일 서버에도 닿지 않습니다. `run`은 터미널 앞의 사람만 지시할 수 있습니다. 이 명령은 AI 에이전트, 스크립트, `--yes`를 거부합니다.
 
 Kubernetes 클러스터에서는 Rediacc가 중지했던 CronJob과 워커가 다음 시작 때 다시 실행됩니다. 다른 사람이 일시 중단한 CronJob은 중단된 상태로 남고, 명령이 그 이름을 알려 줍니다. 포크의 네트워크 정책은 클러스터에는 적용되지 않습니다. `--egress`는 클러스터의 파드에 아무 효과가 없습니다.
 
@@ -121,8 +121,8 @@ Kubernetes 클러스터에서는 Rediacc가 중지했던 CronJob과 워커가 �
 
 사람이 그런 포크에 대해 결정할 때까지 `rdc machine status`와 `rdc repo list`가 그 이름을 알려 줍니다. 한 번 결정하세요.
 
-- `rdc repo policy set shop:test --egress open --workers run`은 열린 상태로 유지합니다.
-- `rdc repo policy set shop:test --egress registry --workers held`는 봉인합니다.
+- `rdc repo policy set orders:test --egress open --workers run`은 열린 상태로 유지합니다.
+- `rdc repo policy set orders:test --egress registry --workers held`는 봉인합니다.
 
 ## 포크인가, 복원한 앱인가
 
@@ -136,10 +136,10 @@ Kubernetes 클러스터에서는 Rediacc가 중지했던 CronJob과 워커가 �
 
 `--lineage fork` 또는 `--lineage original`로 미리 지정할 수 있습니다. 머신이 응답하지 않으면 웹 콘솔은 이 선택을 요구하며, AI 에이전트는 거부됩니다. AI 에이전트는 `fork`만 지정할 수 있습니다. 앱 자체는 네트워크가 열린 상태로, 모든 워커와 함께 시작됩니다.
 
-이전에 `shop:old`처럼 기존 앱의 태그로 복원하거나 업로드한 리포지터리는 둘 중 어느 쪽일 수도 있습니다. 누군가 무엇인지 지정하기 전까지는 네트워크와 워커를 그대로 유지하며, 시작할 때마다 경고를 표시합니다. 한 번 지정하세요.
+이전에 `orders:old`처럼 기존 앱의 태그로 복원하거나 업로드한 리포지터리는 둘 중 어느 쪽일 수도 있습니다. 누군가 무엇인지 지정하기 전까지는 네트워크와 워커를 그대로 유지하며, 시작할 때마다 경고를 표시합니다. 한 번 지정하세요.
 
-- 실제 앱이면 `rdc repo policy set shop:old --lineage original`.
-- 복사본이면 `rdc repo policy set shop:old --lineage fork`.
+- 실제 앱이면 `rdc repo policy set orders:old --lineage original`.
+- 복사본이면 `rdc repo policy set orders:old --lineage fork`.
 
 터미널 앞의 사람만 지정할 수 있습니다. 이 명령은 AI 에이전트, 스크립트, `--yes`를 거부하며, 이때는 아무것도 바꾸지 않습니다. 복사본이라고 지정하면 다른 포크처럼 AI 에이전트가 이를 변경하거나 삭제할 수 있게 되므로, 명령은 그렇게 하기 전에 묻습니다.
 

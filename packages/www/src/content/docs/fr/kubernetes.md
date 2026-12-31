@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: fr
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Les nœuds du cluster sont enregistrés comme des machines ordinaires nommées `
 L'emplacement d'un dépôt détermine son environnement d'exécution. Il n'y a pas d'option de type.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 La plupart des commandes de dépôt acceptent un dépôt Kubernetes et résolvent elles-mêmes son emplacement : `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` et les autres. Pour utiliser `kubectl` directement :
@@ -59,10 +59,10 @@ down() { :; }
 ## Forker un dépôt
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Cela crée l'espace de noms `shop-joseph` dans le même cluster, copie chaque volume et déploie les charges de travail. Avec un token Cloudflare, l'URL du fork est active aussitôt sous le certificat générique du parent. Les forks copient toujours les données et prennent quelques secondes, quelle que soit la taille des données. Voir [Réseau](/fr/docs/networking) pour les URL.
+Cela crée l'espace de noms `orders-joseph` dans le même cluster, copie chaque volume et déploie les charges de travail. Avec un token Cloudflare, l'URL du fork est active aussitôt sous le certificat générique du parent. Les forks copient toujours les données et prennent quelques secondes, quelle que soit la taille des données. Voir [Réseau](/fr/docs/networking) pour les URL.
 
 ## Forker ou déplacer un cluster entier
 

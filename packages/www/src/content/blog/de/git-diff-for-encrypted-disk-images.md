@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/docs/en/repo-diff.md
   - packages/www/src/content/docs/en/ai-agents-json-output.md
   - packages/www/src/content/docs/en/backup-restore-verify.md
-sourceHash: "16eb8620ff341377"
+sourceHash: "fc0fb91df64386a7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -43,10 +43,10 @@ Die [Referenz zu repo diff](/de/docs/repo-diff) beschreibt alle Optionen.
 
 ## So sieht es aus
 
-Ein Agent hat die App `shop` geforkt, im Fork eine Korrektur eingespielt und angehalten. Das Review beginnt mit einem Befehl:
+Ein Agent hat die App `orders` geforkt, im Fork eine Korrektur eingespielt und angehalten. Das Review beginnt mit einem Befehl:
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -58,16 +58,16 @@ M  hello.txt
 Für den Agenten selbst gibt es dasselbe Ergebnis als JSON, damit er seine Änderungen melden kann, bevor er um Freigabe bittet:
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 Weitere Ansichten dienen demselben Review:
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### Review durch den Agenten
@@ -76,12 +76,12 @@ Einen Agenten, der seinen Diff zeigt, bevor er etwas übernimmt, kann ein Team i
 
 ### Wiederherstellung proben
 
-Derselbe Befehl prüft eine Wiederherstellung, ohne die Produktion anzufassen. Spielen Sie ein Backup in eine separate Kopie ein und vergleichen Sie sie per Diff mit der Live-App. Die Liste zeigt, ob die Wiederherstellung die erwarteten Dateien zurückgebracht hat und was sich seit dem Backup verändert hat. Für eine regelmäßige Prüfung, ob sich ein Backup überhaupt wiederherstellen lässt, erledigt `rdc backup verify shop --restore-test` den kompletten Durchlauf und löscht die Kopie danach ([Backups prüfen](/de/docs/backup-restore-verify)).
+Derselbe Befehl prüft eine Wiederherstellung, ohne die Produktion anzufassen. Spielen Sie ein Backup in eine separate Kopie ein und vergleichen Sie sie per Diff mit der Live-App. Die Liste zeigt, ob die Wiederherstellung die erwarteten Dateien zurückgebracht hat und was sich seit dem Backup verändert hat. Für eine regelmäßige Prüfung, ob sich ein Backup überhaupt wiederherstellen lässt, erledigt `rdc backup verify orders --restore-test` den kompletten Durchlauf und löscht die Kopie danach ([Backups prüfen](/de/docs/backup-restore-verify)).
 
 ## Belege
 
 - **Die Größe bestimmt nicht die Dauer.** Die Kosten richten sich nach der Zahl der geänderten Blöcke, daher brauchen ein Repository mit 1 GB und eines mit 100 GB bei denselben Änderungen gleich lang ([Referenz zu repo diff](/de/docs/repo-diff)).
-- **Eine Datei in einem Repository mit 1 GB.** Die Ausgabe oben stammt aus einem echten Lauf auf einem Test-Repository mit 1 GB (hier in `shop` umbenannt), in dem eine Datei bearbeitet wurde. Der Diff meldete genau diese Datei.
+- **Eine Datei in einem Repository mit 1 GB.** Die Ausgabe oben stammt aus einem echten Lauf auf einem Test-Repository mit 1 GB (hier in `orders` umbenannt), in dem eine Datei bearbeitet wurde. Der Diff meldete genau diese Datei.
 - **Standardmäßig genau.** Jede als geändert markierte Datei wird durch einen Inhaltsvergleich auf beiden Seiten bestätigt. `--fast` überspringt diese Bestätigung, wenn Tempo wichtiger ist als ein seltener Fehlalarm.
 
 ## Grenzen

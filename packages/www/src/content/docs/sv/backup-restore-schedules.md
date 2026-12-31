@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: sv
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Schemalagda säkerhetskopior
@@ -21,7 +21,7 @@ En vanlig uppsättning är en varm strategi varje timme för alla originalreposi
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Alternativ | Effekt |
@@ -46,12 +46,12 @@ En strategi säkerhetskopierar original. En fork är en kopia att arbeta i, så 
 
 | Att säkerhetskopiera | Använd |
 |------------|-----|
-| Ett original | `--include shop` |
-| En fork | `--include shop:test` |
-| Ett original och dess forkar | `--include 'shop:*'` |
+| Ett original | `--include orders` |
+| En fork | `--include orders:test` |
+| Ett original och dess forkar | `--include 'orders:*'` |
 | Alla forkar | `--include-forks` |
 
-`--include` begränsar en strategi till de namn som listas. Vill du lägga till en enda fork i en strategi som omfattar allt ger du forken ett RPO-mål med `--repo-rpo shop:test=24h`, eller använder en andra strategi. `--exclude shop` utelämnar originalet, och `--exclude 'shop:*'` även dess forkar.
+`--include` begränsar en strategi till de namn som listas. Vill du lägga till en enda fork i en strategi som omfattar allt ger du forken ett RPO-mål med `--repo-rpo orders:test=24h`, eller använder en andra strategi. `--exclude orders` utelämnar originalet, och `--exclude 'orders:*'` även dess forkar.
 
 När du skapar, tar bort eller befordrar en fork med rdc på en dator uppdateras det driftsatta schemat. Det förblir som det är efter ett kommando som har körts via den hostade tjänsten, medan en säkerhetskopiering pågår och när timrarna inte anger någon kontoserver. rdc säger då till, och `rdc backup schedule -m server-1` uppdaterar schemat. Efter en befordran behåller originalet sina säkerhetskopior, nu med de befordrade data.
 

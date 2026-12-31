@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ Rediaccでは、データプレーンは顧客が管理するサーバー上で�
 | 処理するデータ | (1) なし、(2) 暗号化されたボリューム、鍵は顧客が保持 |
 | サブプロセッサー | (1) セルフホストでの利用ではなし、(2) IaaS事業者のDPAに記載のとおり |
 | 鍵の管理 | 顧客 |
-| 撤退計画 | 2台目のマシンから `rdc repo pull shop --from-machine backup-1`、または保存済みのスナップショットから `rdc backup restore shop@server-1 -m server-1 --as shop-restored` |
+| 撤退計画 | 2台目のマシンから `rdc repo pull orders --from-machine backup-1`、または保存済みのスナップショットから `rdc backup restore orders@server-1 -m server-1 --as orders-restored` |
 
 重要な項目はIaaS事業者に移ります。ほとんどのチームがすでに評価しており、DPAも結んでいる関係です。ソフトウェアベンダーはライセンスの項目になります。
 

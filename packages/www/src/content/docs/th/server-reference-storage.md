@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: th
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # ข้อมูลอ้างอิงเซิร์ฟเวอร์: พื้นที่จัดเก็บข้อมูล
@@ -52,7 +52,7 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 ขั้นตอนการทำงานของผู้ใช้อยู่ใน [Kubernetes](/th/docs/kubernetes) ซึ่งสั่งด้วย `rdc cluster` และคำสั่งรีโพซิทอรี

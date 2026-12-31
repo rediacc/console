@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: ru
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 Среду выполнения определяет место репозитория. Флага типа нет.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Большинство команд репозитория принимают репозиторий Kubernetes и сами определяют его размещение: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` и другие. Чтобы использовать `kubectl` напрямую:
@@ -59,10 +59,10 @@ down() { :; }
 ## Форк репозитория
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Команда создаёт пространство имён `shop-joseph` в том же кластере, копирует каждый том и разворачивает рабочие нагрузки. С токеном Cloudflare URL форка сразу работает под wildcard-сертификатом родителя. Форки всегда копируют данные и занимают секунды независимо от объёма данных. Об URL читайте в разделе [Сеть](/ru/docs/networking).
+Команда создаёт пространство имён `orders-joseph` в том же кластере, копирует каждый том и разворачивает рабочие нагрузки. С токеном Cloudflare URL форка сразу работает под wildcard-сертификатом родителя. Форки всегда копируют данные и занимают секунды независимо от объёма данных. Об URL читайте в разделе [Сеть](/ru/docs/networking).
 
 ## Форк или перенос целого кластера
 

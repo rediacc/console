@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: th
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # การสำรองข้อมูลตามกำหนดเวลา
@@ -21,7 +21,7 @@ sourceHash: "1d6e369348a29fb0"
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | ตัวเลือก | ผล |
@@ -46,12 +46,12 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | สิ่งที่ต้องการสำรอง | ใช้ |
 |------------|-----|
-| ต้นฉบับหนึ่งตัว | `--include shop` |
-| ฟอร์กหนึ่งตัว | `--include shop:test` |
-| ต้นฉบับหนึ่งตัวและฟอร์กของมัน | `--include 'shop:*'` |
+| ต้นฉบับหนึ่งตัว | `--include orders` |
+| ฟอร์กหนึ่งตัว | `--include orders:test` |
+| ต้นฉบับหนึ่งตัวและฟอร์กของมัน | `--include 'orders:*'` |
 | ฟอร์กทั้งหมด | `--include-forks` |
 
-`--include` จำกัดกลยุทธ์ไว้เฉพาะชื่อที่ระบุ หากต้องการเพิ่มฟอร์กหนึ่งตัวเข้าในกลยุทธ์ที่ครอบคลุมทุกอย่าง ให้กำหนดเป้าหมายให้ฟอร์กด้วย `--repo-rpo shop:test=24h` หรือใช้กลยุทธ์ที่สอง `--exclude shop` ตัดต้นฉบับออก ส่วน `--exclude 'shop:*'` ตัดฟอร์กของมันออกด้วย
+`--include` จำกัดกลยุทธ์ไว้เฉพาะชื่อที่ระบุ หากต้องการเพิ่มฟอร์กหนึ่งตัวเข้าในกลยุทธ์ที่ครอบคลุมทุกอย่าง ให้กำหนดเป้าหมายให้ฟอร์กด้วย `--repo-rpo orders:test=24h` หรือใช้กลยุทธ์ที่สอง `--exclude orders` ตัดต้นฉบับออก ส่วน `--exclude 'orders:*'` ตัดฟอร์กของมันออกด้วย
 
 การสร้าง ลบ หรือเลื่อนระดับฟอร์กด้วย rdc บนคอมพิวเตอร์จะอัปเดตกำหนดเวลาที่ติดตั้งใช้งานไว้ แต่กำหนดเวลาจะคงเดิมหลังคำสั่งที่รันผ่านบริการที่เราโฮสต์ ขณะที่มีการสำรองข้อมูลรันอยู่ และเมื่อตัวจับเวลาไม่ได้ระบุเซิร์ฟเวอร์บัญชี ในกรณีนั้น rdc จะแจ้งให้ทราบ และ `rdc backup schedule -m server-1` จะอัปเดตกำหนดเวลาให้ หลังการเลื่อนระดับ ต้นฉบับยังคงมีข้อมูลสำรองของตน โดยตอนนี้เป็นข้อมูลที่เลื่อนระดับขึ้นมา
 

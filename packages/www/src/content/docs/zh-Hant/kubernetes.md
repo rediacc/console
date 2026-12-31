@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: zh-Hant
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Kubernetes 叢集採用與 Docker 儲存庫相同的模型。叢集是一組具�
 儲存庫的所在位置決定它使用哪一種執行環境，沒有類型旗標。
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 大多數儲存庫指令都接受 Kubernetes 儲存庫，並自行判斷其所在位置：`fork`、`push`、`pull`、`up`、`down`、`resize`、`sync` 以及其他指令。若要直接使用 `kubectl`：
@@ -59,10 +59,10 @@ down() { :; }
 ## 分叉儲存庫
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-這會在同一叢集中建立命名空間 `shop-joseph`，複製每個磁碟區並部署工作負載。有 Cloudflare 權杖時，分叉的 URL 立即可用，使用父儲存庫的萬用字元憑證。分叉一律會複製資料，無論資料多大都只需數秒。URL 的說明請參閱[網路](/zh-Hant/docs/networking)。
+這會在同一叢集中建立命名空間 `orders-joseph`，複製每個磁碟區並部署工作負載。有 Cloudflare 權杖時，分叉的 URL 立即可用，使用父儲存庫的萬用字元憑證。分叉一律會複製資料，無論資料多大都只需數秒。URL 的說明請參閱[網路](/zh-Hant/docs/networking)。
 
 ## 分叉或搬移整個叢集
 

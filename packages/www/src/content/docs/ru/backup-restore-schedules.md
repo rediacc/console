@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ru
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Параметр | Действие |
@@ -47,12 +47,12 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | Для чего нужны резервные копии | Что указать |
 |------------|-----|
-| Один оригинал | `--include shop` |
-| Один форк | `--include shop:test` |
-| Оригинал и его форки | `--include 'shop:*'` |
+| Один оригинал | `--include orders` |
+| Один форк | `--include orders:test` |
+| Оригинал и его форки | `--include 'orders:*'` |
 | Все форки | `--include-forks` |
 
-`--include` ограничивает стратегию перечисленными именами. Чтобы добавить один форк в стратегию, которая охватывает всё, задайте форку цель через `--repo-rpo shop:test=24h` или используйте вторую стратегию. `--exclude shop` исключает оригинал, а `--exclude 'shop:*'` также и его форки.
+`--include` ограничивает стратегию перечисленными именами. Чтобы добавить один форк в стратегию, которая охватывает всё, задайте форку цель через `--repo-rpo orders:test=24h` или используйте вторую стратегию. `--exclude orders` исключает оригинал, а `--exclude 'orders:*'` также и его форки.
 
 Создание, удаление или promote форка через rdc на компьютере обновляет развёрнутое расписание. Расписание остаётся прежним после команды, выполненной через размещённый сервис, пока идёт резервное копирование, и когда в таймерах не указан сервер учётных записей. В этих случаях rdc сообщает об этом, а `rdc backup schedule -m server-1` обновляет расписание. После promote оригинал сохраняет свои резервные копии, теперь уже с данными этого форка.
 

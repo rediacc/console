@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ translatedFrom: en
 | البيانات المعالَجة | (1) لا شيء؛ (2) وحدات تخزين مشفرة، والمفاتيح لدى العميل |
 | المعالجون الفرعيون | (1) لا أحد في الاستخدام ذاتي الاستضافة؛ (2) كما هو مدرج في اتفاقية معالجة البيانات لدى مزوّد IaaS |
 | حفظ المفاتيح | العميل |
-| خطة الخروج | `rdc repo pull shop --from-machine backup-1` من الجهاز الثاني، أو `rdc backup restore shop@server-1 -m server-1 --as shop-restored` من لقطة محفوظة |
+| خطة الخروج | `rdc repo pull orders --from-machine backup-1` من الجهاز الثاني، أو `rdc backup restore orders@server-1 -m server-1 --as orders-restored` من لقطة محفوظة |
 
 ينتقل الإدخال الحرج إلى مزوّد IaaS، وهي علاقة تقيّمها معظم الفرق أصلًا ولديها لها اتفاقية معالجة بيانات. ويصبح مورد البرمجيات إدخال ترخيص.
 

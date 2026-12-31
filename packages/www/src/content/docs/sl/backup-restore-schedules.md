@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: sl
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Načrtovane varnostne kopije
@@ -21,7 +21,7 @@ Običajna postavitev je urna vroča strategija za vsak izvirni repozitorij in te
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Možnost | Učinek |
@@ -46,12 +46,12 @@ Strategija varnostno kopira izvirnike. Fork je kopija za delo, zato je njegova v
 
 | Kaj varnostno kopirati | Uporabite |
 |------------|-----|
-| En izvirnik | `--include shop` |
-| En fork | `--include shop:test` |
-| Izvirnik in njegove forke | `--include 'shop:*'` |
+| En izvirnik | `--include orders` |
+| En fork | `--include orders:test` |
+| Izvirnik in njegove forke | `--include 'orders:*'` |
 | Vse forke | `--include-forks` |
 
-`--include` omeji strategijo na imena, ki jih navaja. Če želite strategiji, ki zajame vse, dodati en fork, mu določite cilj z `--repo-rpo shop:test=24h` ali pa uporabite drugo strategijo. `--exclude shop` izpusti izvirnik, `--exclude 'shop:*'` pa tudi njegove forke.
+`--include` omeji strategijo na imena, ki jih navaja. Če želite strategiji, ki zajame vse, dodati en fork, mu določite cilj z `--repo-rpo orders:test=24h` ali pa uporabite drugo strategijo. `--exclude orders` izpusti izvirnik, `--exclude 'orders:*'` pa tudi njegove forke.
 
 Ustvarjanje, brisanje ali povišanje forka z rdc na računalniku posodobi uvedeni urnik. Urnik ostane, kakršen je, po ukazu, ki je tekel prek gostovane storitve, med tekočim varnostnim kopiranjem in kadar časovniki ne navajajo nobenega strežnika uporabniških računov. rdc to takrat pove, `rdc backup schedule -m server-1` pa urnik posodobi. Po povišanju izvirnik obdrži svoje varnostne kopije, zdaj s podatki povišanega forka.
 

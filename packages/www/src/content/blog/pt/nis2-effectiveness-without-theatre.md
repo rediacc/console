@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "b6c6d7664b2ce7e2"
+sourceHash: "7a9927b472b8694a"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -71,19 +71,19 @@ Para um programa NIS2, daqui resultam três coisas:
 
 ## Como funciona na prática
 
-Uma rotina semanal para um repositório de produção, conduzida por um único engenheiro. Aqui o repositório chama-se `shop`.
+Uma rotina semanal para um repositório de produção, conduzida por um único engenheiro. Aqui o repositório chama-se `orders`.
 
 **1. Copiar a produção.** A tag leva a semana ISO, para que o registo se explique sozinho.
 
 ```bash
-rdc repo fork shop --tag drill-2026w19
-rdc repo up shop:drill-2026w19
+rdc repo fork orders --tag drill-2026w19
+rdc repo up orders:drill-2026w19
 ```
 
 **2. Aplicar na cópia a alteração em teste.**
 
 ```bash
-rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect orders:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
 A sessão corre apenas dentro da cópia. O isolamento entre repositórios está descrito em [Arquitetura](/pt/docs/architecture).
@@ -93,16 +93,16 @@ A sessão corre apenas dentro da cópia. O isolamento entre repositórios está 
 **4. Provar o restauro.** Restaurar um snapshot com um nome descartável e compará-lo mostra que a cópia de segurança abre e corresponde:
 
 ```bash
-rdc backup verify shop --restore-test
-rdc backup check shop
+rdc backup verify orders --restore-test
+rdc backup check orders
 ```
 
-O `--restore-test` restaura o snapshot com um nome temporário, compara-o e apaga a cópia. O `rdc backup check shop` abre um snapshot recente com a frase-passe e restaura um ficheiro. Um snapshot que passa fica marcado como `proven` ([Verificar e reparar cópias de segurança](/pt/docs/backup-restore-verify)).
+O `--restore-test` restaura o snapshot com um nome temporário, compara-o e apaga a cópia. O `rdc backup check orders` abre um snapshot recente com a frase-passe e restaura um ficheiro. Um snapshot que passa fica marcado como `proven` ([Verificar e reparar cópias de segurança](/pt/docs/backup-restore-verify)).
 
 **5. Registar e limpar.**
 
 ```bash
-rdc repo delete shop:drill-2026w19 -y
+rdc repo delete orders:drill-2026w19 -y
 ```
 
 Quando o exercício corre através da consola web ou com `rdc --proxy`, cada passo aparece no [histórico de Runs](/pt/docs/portal-runs) da organização com o seu resultado, por isso o fork, a sessão de teste, a verificação e a eliminação formam um único rasto datado. À parte, as alterações de configuração, as recusas e as revelações feitas através do `rdc` são escritas num ficheiro de log local, encadeado linha a linha, que o `rdc config audit verify` verifica ([Log de auditoria](/pt/docs/ai-agents-safety-audit)).
@@ -116,9 +116,9 @@ O Artigo 23 da NIS2 define três prazos: um alerta precoce em 24 horas, uma noti
 O dilema habitual é restaurar para servir os clientes ou congelar para preservar provas. Uma cópia elimina o dilema: faça o fork do repositório comprometido para guardar o seu estado para análise, e reponha o serviço a partir da última cópia de segurança limpa ao lado dele.
 
 ```bash
-rdc repo fork shop --tag forensic-2026-05-09
-rdc repo pull shop:serving-2026-05-09 --from offsite
-rdc repo up shop:serving-2026-05-09
+rdc repo fork orders --tag forensic-2026-05-09
+rdc repo pull orders:serving-2026-05-09 --from offsite
+rdc repo up orders:serving-2026-05-09
 ```
 
 Nos planos pagos, um incidente declarado inicia os relógios de 24 horas e 72 horas, e o mês para o relatório final conta a partir da notificação. Os três relatórios faseados em JSON assinado, STIX 2.1 ou PDF estão planeados e ainda não estão disponíveis nas contas alojadas pela Rediacc ([Relatórios de incidentes](/pt/docs/incident-reports)). Os registos de fluxos de rede estão planeados e ainda não estão disponíveis nas contas alojadas pela Rediacc. Mostram volume e destino, não conteúdo ([Análise forense](/pt/docs/forensics)).
@@ -126,7 +126,7 @@ Nos planos pagos, um incidente declarado inicia os relógios de 24 horas e 72 ho
 ## Provas
 
 - **Velocidade da cópia:** um repositório de produção de 128 GB fez o fork em 7,2 segundos de ponta a ponta, numa máquina de produção com o disco quase cheio ([teste do PocketOS](/pt/blog/i-tested-rediacc-against-the-pocketos-incident)). Outro hardware e outras organizações de repositório dão outros números; a rotina do exercício deve ser cronometrada no maior repositório da própria equipa.
-- **Provas de restauro:** um snapshot só fica `proven` depois de o `rdc backup check shop` ou o `--restore-test` ter aberto conteúdo real com a frase-passe ([Verificar e reparar cópias de segurança](/pt/docs/backup-restore-verify)).
+- **Provas de restauro:** um snapshot só fica `proven` depois de o `rdc backup check orders` ou o `--restore-test` ter aberto conteúdo real com a frase-passe ([Verificar e reparar cópias de segurança](/pt/docs/backup-restore-verify)).
 - **Provas de adulteração:** o log de auditoria local encadeia cada linha à anterior, por isso uma linha editada ou apagada quebra a cadeia a partir desse ponto ([Log de auditoria](/pt/docs/ai-agents-safety-audit)).
 
 ## Limites

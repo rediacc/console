@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: zh-Hant
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # 伺服器參考：儲存空間
@@ -52,7 +52,7 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 使用者工作流程請參閱 [Kubernetes](/zh-Hant/docs/kubernetes)，由 `rdc cluster` 與儲存庫指令驅動。

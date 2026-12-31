@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: ko
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -53,7 +53,7 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 사용자 워크플로는 `rdc cluster`와 리포지터리 명령으로 진행하며 [Kubernetes](/ko/docs/kubernetes)에 있습니다.

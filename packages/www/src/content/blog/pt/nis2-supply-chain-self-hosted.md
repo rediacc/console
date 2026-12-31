@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ Uma linha ilustrativa do registo, escrita para mostrar a forma da mudança. A em
 | Dados tratados | (1) Nenhuns; (2) Volumes encriptados, chaves na posse do cliente |
 | Subcontratantes | (1) Nenhum em uso auto-alojado; (2) os indicados no DPA do fornecedor de IaaS |
 | Custódia de chaves | Cliente |
-| Plano de saída | `rdc repo pull shop --from-machine backup-1` a partir da segunda máquina, ou `rdc backup restore shop@server-1 -m server-1 --as shop-restored` a partir de um snapshot guardado |
+| Plano de saída | `rdc repo pull orders --from-machine backup-1` a partir da segunda máquina, ou `rdc backup restore orders@server-1 -m server-1 --as orders-restored` a partir de um snapshot guardado |
 
 A entrada crítica passa para o fornecedor de IaaS, uma relação que a maioria das equipas já avalia e para a qual já tem um DPA. O fornecedor de software passa a ser uma entrada de licença.
 

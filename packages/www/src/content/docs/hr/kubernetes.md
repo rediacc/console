@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: hr
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Klaster koristi [k3s](https://k3s.io/), koji instalira i kojim upravlja Rediacc.
 Okruženje u kojem repozitorij nastaje određuje način njegova izvođenja. Ne postoji zastavica za vrstu.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Većina naredbi za repozitorije prihvaća Kubernetes repozitorij i sama pronalazi gdje se nalazi: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` i ostale. Za izravnu upotrebu alata `kubectl`:
@@ -59,10 +59,10 @@ down() { :; }
 ## Forkanje repozitorija
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Time se u istom klasteru stvara imenski prostor `shop-joseph`, kopira se svaki volumen i postavljaju se radna opterećenja. Uz Cloudflare token URL forka odmah je aktivan pod zamjenskim (wildcard) certifikatom izvornika. Forkovi uvijek kopiraju podatke i traju nekoliko sekundi, bez obzira na količinu podataka. URL-ovi su opisani na stranici [Umrežavanje](/hr/docs/networking).
+Time se u istom klasteru stvara imenski prostor `orders-joseph`, kopira se svaki volumen i postavljaju se radna opterećenja. Uz Cloudflare token URL forka odmah je aktivan pod zamjenskim (wildcard) certifikatom izvornika. Forkovi uvijek kopiraju podatke i traju nekoliko sekundi, bez obzira na količinu podataka. URL-ovi su opisani na stranici [Umrežavanje](/hr/docs/networking).
 
 ## Forkanje ili premještanje cijelog klastera
 

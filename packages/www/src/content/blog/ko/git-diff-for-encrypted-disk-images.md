@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/docs/en/repo-diff.md
   - packages/www/src/content/docs/en/ai-agents-json-output.md
   - packages/www/src/content/docs/en/backup-restore-verify.md
-sourceHash: "16eb8620ff341377"
+sourceHash: "fc0fb91df64386a7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -43,10 +43,10 @@ diff가 없으면 선택지가 좋지 않습니다. 두 복사본을 마운트�
 
 ## 실제 모습
 
-에이전트가 `shop` 앱을 포크해 포크에서 수정을 적용하고 멈췄습니다. 리뷰는 명령 하나로 시작합니다.
+에이전트가 `orders` 앱을 포크해 포크에서 수정을 적용하고 멈췄습니다. 리뷰는 명령 하나로 시작합니다.
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -58,16 +58,16 @@ M  hello.txt
 에이전트 자신을 위해서는 같은 결과를 JSON으로 받을 수 있습니다. 그러면 승인을 요청하기 전에 자기 변경 내용을 직접 보고할 수 있습니다.
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 다른 보기도 같은 리뷰에 쓰입니다.
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### 에이전트 리뷰
@@ -76,12 +76,12 @@ rdc repo diff shop:fix-checkout --base shop:latest # compare with any related co
 
 ### 복구 리허설
 
-같은 명령으로 프로덕션을 건드리지 않고 복원을 점검할 수 있습니다. 백업을 별도 복사본으로 복원한 뒤 실행 중인 앱과 diff를 비교하세요. 목록을 보면 복원이 기대한 파일들을 되살렸는지, 백업 이후 무엇이 달라졌는지 알 수 있습니다. 백업이 애초에 복원되는지 정기적으로 확인하려면 `rdc backup verify shop --restore-test`가 복원부터 복사본 삭제까지 한 번에 처리합니다([백업 검증](/ko/docs/backup-restore-verify)).
+같은 명령으로 프로덕션을 건드리지 않고 복원을 점검할 수 있습니다. 백업을 별도 복사본으로 복원한 뒤 실행 중인 앱과 diff를 비교하세요. 목록을 보면 복원이 기대한 파일들을 되살렸는지, 백업 이후 무엇이 달라졌는지 알 수 있습니다. 백업이 애초에 복원되는지 정기적으로 확인하려면 `rdc backup verify orders --restore-test`가 복원부터 복사본 삭제까지 한 번에 처리합니다([백업 검증](/ko/docs/backup-restore-verify)).
 
 ## 증거
 
 - **크기가 시간을 정하지 않습니다.** 비용은 변경된 블록 수를 따르므로, 같은 수정을 한 1 GB 리포지터리와 100 GB 리포지터리는 같은 시간이 걸립니다([repo diff 레퍼런스](/ko/docs/repo-diff)).
-- **1 GB 리포지터리의 파일 하나.** 위 출력은 파일 하나를 수정한 1 GB 테스트 리포지터리(여기서는 `shop`으로 이름을 바꿈)에서 실제로 실행한 결과입니다. diff는 정확히 그 파일을 보고했습니다.
+- **1 GB 리포지터리의 파일 하나.** 위 출력은 파일 하나를 수정한 1 GB 테스트 리포지터리(여기서는 `orders`으로 이름을 바꿈)에서 실제로 실행한 결과입니다. diff는 정확히 그 파일을 보고했습니다.
 - **기본값은 정확성.** 변경으로 표시된 각 파일은 양쪽의 내용을 비교해 확인합니다. 드문 오탐보다 속도가 중요할 때는 `--fast`로 이 확인을 건너뜁니다.
 
 ## 한계

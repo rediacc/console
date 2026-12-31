@@ -20,7 +20,7 @@ proofSource:
   - packages/www/src/content/blog/en/patching-nginx2root-and-php-fork-first.md
   - packages/www/src/content/docs/en/repositories-storage.md
   - packages/www/src/content/docs/en/tutorial-forking.mdx
-sourceHash: "da9cdc7334248191"
+sourceHash: "36e9d58066f15650"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -53,7 +53,7 @@ Kaks turvateadet kahe päeva jooksul paljude rakendustega serveris on tuttav lõ
 Tõmmise sildid ei ütle, milline PHP sees on, ja distributsiooni pakett võib näidata sama nginxi versiooni enne ja pärast turvaparandust. Seega küsiti otse igalt töötavalt konteinerilt, üks hoidla korraga:
 
 ```bash
-rdc term connect shop -c 'for c in $(docker ps --format "{{.Names}}"); do
+rdc term connect orders -c 'for c in $(docker ps --format "{{.Names}}"); do
   echo "$c: $(docker exec "$c" sh -c "nginx -v 2>&1; php -v 2>/dev/null | head -1")"
 done'
 ```

@@ -40,10 +40,10 @@ The [repo diff reference](/en/docs/repo-diff) has every option.
 
 ## What it looks like
 
-An agent forked the `shop` app, applied a fix in the fork and stopped. The review starts with one command:
+An agent forked the `orders` app, applied a fix in the fork and stopped. The review starts with one command:
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -55,16 +55,16 @@ M  hello.txt
 For the agent itself, the same result as JSON, so it can report its own change set before asking for approval:
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 Other views serve the same review:
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### Agent review
@@ -73,12 +73,12 @@ An agent that shows its diff before it promotes is one a team can let near produ
 
 ### Recovery rehearsal
 
-The same command checks a restore without touching production. Restore a backup into a separate copy, then diff it against the live app. The list shows whether the restore brought back the expected file set and what has drifted since the backup. For a scheduled check that a backup restores at all, `rdc backup verify shop --restore-test` does the round trip and deletes the copy ([verify backups](/en/docs/backup-restore-verify)).
+The same command checks a restore without touching production. Restore a backup into a separate copy, then diff it against the live app. The list shows whether the restore brought back the expected file set and what has drifted since the backup. For a scheduled check that a backup restores at all, `rdc backup verify orders --restore-test` does the round trip and deletes the copy ([verify backups](/en/docs/backup-restore-verify)).
 
 ## Proof
 
 - **Size does not set the time.** The cost follows the number of changed blocks, so a 1 GB and a 100 GB repository with the same edits take the same time ([repo diff reference](/en/docs/repo-diff)).
-- **One file in a 1 GB repository.** The output above comes from a real run on a 1 GB test repository (renamed `shop` here) with one edited file. The diff reported exactly that file.
+- **One file in a 1 GB repository.** The output above comes from a real run on a 1 GB test repository (renamed `orders` here) with one edited file. The diff reported exactly that file.
 - **Accurate by default.** Each file flagged as changed is confirmed by comparing its content on both sides. `--fast` skips the confirmation when speed matters more than a rare false positive.
 
 ## Limits

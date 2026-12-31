@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ Rediacc에서는 데이터 플레인이 고객이 통제하는 서버에서 실�
 | 처리 데이터 | (1) 없음; (2) 암호화된 볼륨, 키는 고객 보유 |
 | 하위 처리자 | (1) 셀프호스팅 사용 시 없음; (2) IaaS 제공업체의 DPA에 명시된 대로 |
 | 키 보관 | 고객 |
-| 종료 계획 | 두 번째 머신에서 `rdc repo pull shop --from-machine backup-1`, 또는 저장된 스냅샷에서 `rdc backup restore shop@server-1 -m server-1 --as shop-restored` |
+| 종료 계획 | 두 번째 머신에서 `rdc repo pull orders --from-machine backup-1`, 또는 저장된 스냅샷에서 `rdc backup restore orders@server-1 -m server-1 --as orders-restored` |
 
 핵심 항목은 IaaS 제공업체로 옮겨 갑니다. 대부분의 팀이 이미 평가하고 있고 이미 DPA를 맺은 관계입니다. 소프트웨어 벤더는 라이선스 항목이 됩니다.
 

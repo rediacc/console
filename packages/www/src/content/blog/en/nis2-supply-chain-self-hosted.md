@@ -85,7 +85,7 @@ An illustrative register row, written to show the shape of the change. The compa
 | Data processed | (1) None; (2) Encrypted volumes, keys held by the customer |
 | Sub-processors | (1) None for self-hosted use; (2) as listed in the IaaS provider's DPA |
 | Key custody | Customer |
-| Exit plan | `rdc repo pull shop --from-machine backup-1` from the second machine, or `rdc backup restore shop@server-1 -m server-1 --as shop-restored` from a stored snapshot |
+| Exit plan | `rdc repo pull orders --from-machine backup-1` from the second machine, or `rdc backup restore orders@server-1 -m server-1 --as orders-restored` from a stored snapshot |
 
 The critical entry moves to the IaaS provider, a relationship most teams already assess and already have a DPA for. The software vendor becomes a licence entry.
 

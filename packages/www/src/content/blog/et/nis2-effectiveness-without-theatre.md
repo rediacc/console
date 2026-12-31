@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "b6c6d7664b2ce7e2"
+sourceHash: "7a9927b472b8694a"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -71,19 +71,19 @@ NIS2 programmi jaoks tuleneb sellest kolm asja:
 
 ## Kuidas see välja näeb
 
-Iganädalane rutiin ühe tootmishoidla jaoks, mille viib läbi üks insener. Hoidla nimi on siin `shop`.
+Iganädalane rutiin ühe tootmishoidla jaoks, mille viib läbi üks insener. Hoidla nimi on siin `orders`.
 
 **1. Kopeeri tootmine.** Silt kannab ISO nädalat, nii et kirje on iseenesest loetav.
 
 ```bash
-rdc repo fork shop --tag drill-2026w19
-rdc repo up shop:drill-2026w19
+rdc repo fork orders --tag drill-2026w19
+rdc repo up orders:drill-2026w19
 ```
 
 **2. Rakenda testitav muudatus koopial.**
 
 ```bash
-rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect orders:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
 Seanss töötab ainult koopia sees. Hoidlate omavahelist isolatsiooni kirjeldab [Arhitektuur](/et/docs/architecture).
@@ -93,16 +93,16 @@ Seanss töötab ainult koopia sees. Hoidlate omavahelist isolatsiooni kirjeldab 
 **4. Tõesta taaste.** Hetktõmmise taastamine ajutise nime all ja selle võrdlemine näitab, et varukoopia avaneb ja klapib:
 
 ```bash
-rdc backup verify shop --restore-test
-rdc backup check shop
+rdc backup verify orders --restore-test
+rdc backup check orders
 ```
 
-`--restore-test` taastab hetktõmmise ajutise nime all, võrdleb seda ja kustutab koopia. `rdc backup check shop` avab hiljutise hetktõmmise paroolifraasiga ja taastab ühe faili. Hetktõmmis, mis kontrolli läbib, märgitakse `proven` ([Varukoopiate kontrollimine ja parandamine](/et/docs/backup-restore-verify)).
+`--restore-test` taastab hetktõmmise ajutise nime all, võrdleb seda ja kustutab koopia. `rdc backup check orders` avab hiljutise hetktõmmise paroolifraasiga ja taastab ühe faili. Hetktõmmis, mis kontrolli läbib, märgitakse `proven` ([Varukoopiate kontrollimine ja parandamine](/et/docs/backup-restore-verify)).
 
 **5. Salvesta ja korista.**
 
 ```bash
-rdc repo delete shop:drill-2026w19 -y
+rdc repo delete orders:drill-2026w19 -y
 ```
 
 Kui harjutus käib veebikonsooli kaudu või käsuga `rdc --proxy`, ilmub iga samm koos tulemusega organisatsiooni [käivituste ajalukku](/et/docs/portal-runs), nii et fork, testiseanss, kontroll ja kustutamine moodustavad ühe dateeritud jälje. Eraldi kirjutatakse `rdc` kaudu tehtud seadistusmuudatused, keeldumised ja paljastamised kohalikku logifaili, mille read on omavahel aheldatud ja mida kontrollib `rdc config audit verify` ([Auditilogi](/et/docs/ai-agents-safety-audit)).
@@ -116,9 +116,9 @@ NIS2 artikkel 23 seab kolm tähtaega: varajane hoiatus 24 tunni jooksul, teavitu
 Tavaline valik on kas taastada, et kliente teenindada, või külmutada, et tõendeid säilitada. Koopia kaotab selle valiku: forkige kompromiteeritud hoidla, et selle olek analüüsiks alles hoida, ja tooge teenus selle kõrvale üles viimasest puhtast varukoopiast.
 
 ```bash
-rdc repo fork shop --tag forensic-2026-05-09
-rdc repo pull shop:serving-2026-05-09 --from offsite
-rdc repo up shop:serving-2026-05-09
+rdc repo fork orders --tag forensic-2026-05-09
+rdc repo pull orders:serving-2026-05-09 --from offsite
+rdc repo up orders:serving-2026-05-09
 ```
 
 Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni ja 72 tunni kellad ning lõpparuande kuud arvestatakse teavitusest. Kolm etapiviisilist aruannet allkirjastatud JSON-i, STIX 2.1 või PDF-ina on kavas ega ole Rediacci majutatud kontodel veel saadaval ([Intsidendiaruanded](/et/docs/incident-reports)). Võrguvoogude kirjed on kavas ega ole Rediacci majutatud kontodel veel saadaval. Need näitavad mahtu ja sihtkohta, mitte sisu ([Digitaalne kriminalistika](/et/docs/forensics)).
@@ -126,7 +126,7 @@ Tasulistel pakettidel käivitab deklareeritud intsident 24 tunni ja 72 tunni kel
 ## Tõendid
 
 - **Kopeerimiskiirus:** 128 GB tootmishoidla forgiti otsast lõpuni 7,2 sekundiga peaaegu täis kettaga tootmismasinas ([PocketOS-i test](/et/blog/i-tested-rediacc-against-the-pocketos-incident)). Teine riistvara ja teised hoidlate ülesehitused annavad teised numbrid; harjutusrutiini tuleks ajastada meeskonna enda suurima hoidla peal.
-- **Taaste tõendid:** hetktõmmis on `proven` alles siis, kui `rdc backup check shop` või `--restore-test` avas paroolifraasiga päris sisu ([Varukoopiate kontrollimine ja parandamine](/et/docs/backup-restore-verify)).
+- **Taaste tõendid:** hetktõmmis on `proven` alles siis, kui `rdc backup check orders` või `--restore-test` avas paroolifraasiga päris sisu ([Varukoopiate kontrollimine ja parandamine](/et/docs/backup-restore-verify)).
 - **Rikkumise tõendid:** kohalik auditilogi aheldab iga rea eelmisega, nii et muudetud või kustutatud rida katkestab ahela sellest kohast alates ([Auditilogi](/et/docs/ai-agents-safety-audit)).
 
 ## Piirid

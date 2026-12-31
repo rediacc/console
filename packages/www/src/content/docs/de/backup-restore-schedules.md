@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: de
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ Ein verbreitetes Setup ist eine stündliche Hot-Strategie für jedes Original-Re
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Option | Wirkung |
@@ -47,12 +47,12 @@ Eine Strategie sichert Originale. Ein Fork ist eine Kopie zum Arbeiten, sein Bac
 
 | Zu sichern | Verwenden Sie |
 |------------|-----|
-| Ein Original | `--include shop` |
-| Ein Fork | `--include shop:test` |
-| Ein Original und seine Forks | `--include 'shop:*'` |
+| Ein Original | `--include orders` |
+| Ein Fork | `--include orders:test` |
+| Ein Original und seine Forks | `--include 'orders:*'` |
 | Alle Forks | `--include-forks` |
 
-`--include` beschränkt eine Strategie auf die darin aufgeführten Namen. Um einer Strategie, die alles abdeckt, einen Fork hinzuzufügen, geben Sie dem Fork mit `--repo-rpo shop:test=24h` ein Ziel oder verwenden Sie eine zweite Strategie. `--exclude shop` schließt das Original aus, und `--exclude 'shop:*'` auch seine Forks.
+`--include` beschränkt eine Strategie auf die darin aufgeführten Namen. Um einer Strategie, die alles abdeckt, einen Fork hinzuzufügen, geben Sie dem Fork mit `--repo-rpo orders:test=24h` ein Ziel oder verwenden Sie eine zweite Strategie. `--exclude orders` schließt das Original aus, und `--exclude 'orders:*'` auch seine Forks.
 
 Das Erstellen, Löschen oder Promoten eines Forks mit rdc auf einem Computer aktualisiert den bereitgestellten Zeitplan. Er bleibt unverändert, wenn der Befehl über den gehosteten Dienst lief, wenn gerade ein Backup läuft oder wenn die Timer keinen Account-Server nennen. rdc weist dann darauf hin, und `rdc backup schedule -m server-1` aktualisiert ihn. Nach einem Promote behält das Original seine Backups, jetzt mit den promoteten Daten.
 

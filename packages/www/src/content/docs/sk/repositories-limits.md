@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: sk
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Kým je zväzok pripojený, `up()` a `down()` dostávajú `REDIACC_RAM_DIR`. Pos
 
 `--egress <policy>` určuje, kam sa fork môže v sieti dostať: `none`, `registry`, `open` alebo zoznam hostiteľov oddelených čiarkami. Obrazy forku sťahuje jeho vlastný démon Docker zo známych registrov kontajnerov pri každej politike okrem `none`. `--egress-shells bound|exempt` určuje, či sa touto politikou riadia aj shelly terminálu a VS Code.
 
-Fork, ktorému nikto nenastavil politiku, má `registry`: samotný fork sa nedostane k ničomu vonku a iba jeho démon Docker sťahuje obrazy. Ak chcete forku povoliť spojenie von, vymenujte adresy, ktoré potrebuje: `rdc repo policy set shop:test --egress api.example.com`. Program vo forku, ktorý sa sám obracia na register, potrebuje mať medzi nimi aj hostiteľa tohto registra.
+Fork, ktorému nikto nenastavil politiku, má `registry`: samotný fork sa nedostane k ničomu vonku a iba jeho démon Docker sťahuje obrazy. Ak chcete forku povoliť spojenie von, vymenujte adresy, ktoré potrebuje: `rdc repo policy set orders:test --egress api.example.com`. Program vo forku, ktorý sa sám obracia na register, potrebuje mať medzi nimi aj hostiteľa tohto registra. Fork aj tak môže prekladať mená hostiteľov cez menné servery svojho stroja a s tokenom môže čítať metriky stroja. `--egress none` ukončí aj preklad mien.
 
 Fork obsahuje skutočné údaje a heslá aplikácie, preto záleží na tom, kto mu smie otvoriť sieť:
 
@@ -77,7 +77,7 @@ Fork obsahuje skutočné údaje a heslá aplikácie, preto záleží na tom, kto
 | Povoliť beh mailerov, plánovačov a workerov (`--workers run`) | Áno | Nie |
 | Uzavrieť sieť, zadržať workery | Áno | Áno |
 
-Agent môže uviesť aj adresu skutočnej poštovej služby. `rdc repo policy get shop:test` a `rdc machine status <machine>` ukazujú, kto ktorú adresu uviedol a kedy.
+Agent môže uviesť aj adresu skutočnej poštovej služby. `rdc repo policy get orders:test` a `rdc machine status <machine>` ukazujú, kto ktorú adresu uviedol a kedy.
 
 Meno musí byť menom jedného hostiteľa: `com`, `github.io` alebo `127.1` sa agentovi odmietnu. Meno, ktoré uviedol agent, otvorí najviac 32 verejných adries a každých niekoľko minút sa vyhľadáva znova. Politika funguje podľa adries. Meno za zdieľaným front endom, napríklad CDN, otvára aj ostatné weby, ktoré tam sú.
 
@@ -96,7 +96,7 @@ Fork zadržiava služby, ktoré posielajú poštu, spúšťajú úlohy podľa pl
 
 Služba, ktorá nie je rozpoznaná, sa nezadrží, ani keď sama posiela poštu. Dajte jej štítok `rediacc.park`, a tým ju označíte. Naopak služba, ktorá má iba názov workera, napríklad message broker s názvom `queue`, potrebuje štítok `rediacc.park: none`, aby sa spustila.
 
-`rdc repo policy set shop:test --workers run` ich v tomto jednom forku nechá bežať od jeho ďalšieho spustenia a `--workers held` ich opäť zadrží. Sieť forku zostáva taká, ako určuje jeho politika, takže mailer bežiaci pod `registry` sa stále nedostane k žiadnemu poštovému serveru. `run` môže nariadiť iba človek pri termináli. Príkaz odmietne AI agenta, skript aj `--yes`.
+`rdc repo policy set orders:test --workers run` ich v tomto jednom forku nechá bežať od jeho ďalšieho spustenia a `--workers held` ich opäť zadrží. Sieť forku zostáva taká, ako určuje jeho politika, takže mailer bežiaci pod `registry` sa stále nedostane k žiadnemu poštovému serveru. `run` môže nariadiť iba človek pri termináli. Príkaz odmietne AI agenta, skript aj `--yes`.
 
 Na klastri Kubernetes ďalšie spustenie obnoví CronJoby a workery, ktoré zastavil Rediacc. CronJob, ktorý pozastavil niekto iný, zostane pozastavený a príkaz ho pomenuje. Sieťová politika forku sa na klaster nevzťahuje: `--egress` nemá na jeho pody žiadny vplyv.
 
@@ -121,8 +121,8 @@ Stroj, ktorý sa reštartuje, neposudzuje nič. Fork, ktorý sa spúšťa sám, 
 
 Kým o takomto forku človek nerozhodne, `rdc machine status` a `rdc repo list` ho menujú. Rozhodnite o ňom raz:
 
-- `rdc repo policy set shop:test --egress open --workers run` ho ponechá otvorený.
-- `rdc repo policy set shop:test --egress registry --workers held` ho uzavrie.
+- `rdc repo policy set orders:test --egress open --workers run` ho ponechá otvorený.
+- `rdc repo policy set orders:test --egress registry --workers held` ho uzavrie.
 
 ## Fork alebo obnovená aplikácia
 
@@ -136,10 +136,10 @@ O repozitári vytvorenom cez `rdc repo fork` sa vie, že je to fork. Záloha vyz
 
 `--lineage fork` alebo `--lineage original` to určí vopred. Keď stroj neodpovedá, webová konzola si túto voľbu vyžiada a AI agent je odmietnutý. AI agent môže uviesť iba `fork`. Samotná aplikácia sa spustí s otvorenou sieťou a so všetkými svojimi workermi.
 
-Repozitár, ktorý bol predtým obnovený alebo nahraný do tagu existujúcej aplikácie, napríklad `shop:old`, môže byť jedno alebo druhé. Kým niekto nepovie, čo to je, ponechá si svoju sieť aj svoje workery a každé spustenie vypíše varovanie. Povedzte to raz:
+Repozitár, ktorý bol predtým obnovený alebo nahraný do tagu existujúcej aplikácie, napríklad `orders:old`, môže byť jedno alebo druhé. Kým niekto nepovie, čo to je, ponechá si svoju sieť aj svoje workery a každé spustenie vypíše varovanie. Povedzte to raz:
 
-- `rdc repo policy set shop:old --lineage original` pre skutočnú aplikáciu.
-- `rdc repo policy set shop:old --lineage fork` pre kópiu.
+- `rdc repo policy set orders:old --lineage original` pre skutočnú aplikáciu.
+- `rdc repo policy set orders:old --lineage fork` pre kópiu.
 
 Povedať to môže iba človek pri termináli. Príkaz odmietne AI agenta, skript aj `--yes` a vtedy nič nezmení. Ak ho označíte za kópiu, AI agenti ho môžu aj meniť alebo odstrániť ako každý iný fork, preto sa príkaz predtým opýta.
 

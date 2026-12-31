@@ -68,19 +68,19 @@ Three things follow for an NIS2 programme:
 
 ## What it looks like
 
-A weekly routine for one production repository, run by one engineer. The repository here is called `shop`.
+A weekly routine for one production repository, run by one engineer. The repository here is called `orders`.
 
 **1. Copy production.** The tag carries the ISO week, so the record reads itself.
 
 ```bash
-rdc repo fork shop --tag drill-2026w19
-rdc repo up shop:drill-2026w19
+rdc repo fork orders --tag drill-2026w19
+rdc repo up orders:drill-2026w19
 ```
 
 **2. Apply the change under test on the copy.**
 
 ```bash
-rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect orders:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
 The session runs inside the copy only. Isolation between repositories is described in [Architecture](/en/docs/architecture).
@@ -90,16 +90,16 @@ The session runs inside the copy only. Isolation between repositories is describ
 **4. Prove the restore.** Restoring a snapshot under a throwaway name and comparing it shows that the backup opens and matches:
 
 ```bash
-rdc backup verify shop --restore-test
-rdc backup check shop
+rdc backup verify orders --restore-test
+rdc backup check orders
 ```
 
-`--restore-test` restores the snapshot under a temporary name, compares it and deletes the copy. `rdc backup check shop` opens a recent snapshot with the passphrase and restores one file. A snapshot that passes is marked `proven` ([Verify and Repair Backups](/en/docs/backup-restore-verify)).
+`--restore-test` restores the snapshot under a temporary name, compares it and deletes the copy. `rdc backup check orders` opens a recent snapshot with the passphrase and restores one file. A snapshot that passes is marked `proven` ([Verify and Repair Backups](/en/docs/backup-restore-verify)).
 
 **5. Record and clean up.**
 
 ```bash
-rdc repo delete shop:drill-2026w19 -y
+rdc repo delete orders:drill-2026w19 -y
 ```
 
 When the drill runs through the web console or with `rdc --proxy`, every step appears in the organization's [Runs history](/en/docs/portal-runs) with its result, so the fork, the test session, the verify and the delete form one dated trail. Separately, config changes, refusals and reveals made through `rdc` are written to a local log file, chained line by line, that `rdc config audit verify` checks ([Audit log](/en/docs/ai-agents-safety-audit)).
@@ -113,9 +113,9 @@ NIS2 Article 23 sets three deadlines: an early warning within 24 hours, a notifi
 The usual tradeoff is restore to serve customers, or freeze to keep evidence. A copy removes the tradeoff: fork the compromised repository to keep its state for analysis, and bring up service from the last clean backup next to it.
 
 ```bash
-rdc repo fork shop --tag forensic-2026-05-09
-rdc repo pull shop:serving-2026-05-09 --from offsite
-rdc repo up shop:serving-2026-05-09
+rdc repo fork orders --tag forensic-2026-05-09
+rdc repo pull orders:serving-2026-05-09 --from offsite
+rdc repo up orders:serving-2026-05-09
 ```
 
 On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and the month for the final report counts from the notification. The three staged reports as signed JSON, STIX 2.1 or PDF are planned and not available yet on the accounts that Rediacc hosts ([Incident reports](/en/docs/incident-reports)). Network flow records are planned and not available yet on the accounts that Rediacc hosts. They show volume and destination, not content ([Forensics](/en/docs/forensics)).
@@ -123,7 +123,7 @@ On paid plans, a declared incident starts the 24 hour and 72 hour clocks, and th
 ## Proof
 
 - **Copy speed:** a 128 GB production repository was forked in 7.2 seconds end to end, on a production machine with a nearly full disk ([PocketOS test](/en/blog/i-tested-rediacc-against-the-pocketos-incident)). Other hardware and repository layouts give other numbers; the drill routine should be timed on the team's own largest repository.
-- **Restore evidence:** a snapshot is `proven` only after `rdc backup check shop` or `--restore-test` opened real content with the passphrase ([Verify and Repair Backups](/en/docs/backup-restore-verify)).
+- **Restore evidence:** a snapshot is `proven` only after `rdc backup check orders` or `--restore-test` opened real content with the passphrase ([Verify and Repair Backups](/en/docs/backup-restore-verify)).
 - **Tamper evidence:** the local audit log chains each line to the one before, so an edited or deleted line breaks the chain from that point on ([Audit log](/en/docs/ai-agents-safety-audit)).
 
 ## Limits

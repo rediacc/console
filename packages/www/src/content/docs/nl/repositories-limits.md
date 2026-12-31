@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: nl
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Zolang het volume is aangekoppeld, krijgen `up()` en `down()` de variabele `REDI
 
 `--egress <policy>` bepaalt wat een fork op het netwerk mag bereiken: `none`, `registry`, `open` of een lijst met hosts, gescheiden door komma's. De images van een fork worden door zijn eigen Docker-daemon gedownload, uit bekende containerregistry's, onder elk beleid behalve `none`. `--egress-shells bound|exempt` bepaalt of terminal- en VS Code-shells dat beleid volgen.
 
-Een fork waaraan niemand een beleid heeft gegeven, heeft `registry`: de fork zelf bereikt niets daarbuiten, en alleen zijn Docker-daemon downloadt images. Wilt u dat een fork naar buiten kan verbinden, noem dan de adressen die hij nodig heeft: `rdc repo policy set shop:test --egress api.example.com`. Een programma in de fork dat zelf een registry benadert, heeft daar ook de host van die registry nodig.
+Een fork waaraan niemand een beleid heeft gegeven, heeft `registry`: de fork zelf bereikt niets daarbuiten, en alleen zijn Docker-daemon downloadt images. Wilt u dat een fork naar buiten kan verbinden, noem dan de adressen die hij nodig heeft: `rdc repo policy set orders:test --egress api.example.com`. Een programma in de fork dat zelf een registry benadert, heeft daar ook de host van die registry nodig. Een fork kan nog steeds namen opzoeken via de nameservers van zijn machine, en hij kan met een token de meetwaarden van de machine lezen. `--egress none` maakt ook een einde aan het opzoeken van namen.
 
 Een fork bevat de echte gegevens en wachtwoorden van de app, dus het maakt uit wie zijn netwerk mag openen:
 
@@ -77,7 +77,7 @@ Een fork bevat de echte gegevens en wachtwoorden van de app, dus het maakt uit w
 | Mailers, planningen en workers laten draaien (`--workers run`) | Ja | Nee |
 | Het netwerk sluiten, de workers tegenhouden | Ja | Ja |
 
-Een agent kan ook het adres van een echte maildienst noemen. `rdc repo policy get shop:test` en `rdc machine status <machine>` tonen wie welk adres heeft genoemd, en wanneer.
+Een agent kan ook het adres van een echte maildienst noemen. `rdc repo policy get orders:test` en `rdc machine status <machine>` tonen wie welk adres heeft genoemd, en wanneer.
 
 Een naam moet de naam van één host zijn: `com`, `github.io` of `127.1` worden voor een agent geweigerd. Een naam die een agent heeft opgegeven, opent hoogstens 32 openbare adressen en wordt om de paar minuten opnieuw opgezocht. Het beleid werkt op adres. Een naam achter een gedeelde front-end, zoals een CDN, opent ook de andere sites daar.
 
@@ -96,7 +96,7 @@ Een fork houdt de diensten tegen die e-mail versturen, planningen uitvoeren of e
 
 Een dienst die niet wordt herkend, wordt niet tegengehouden, ook niet wanneer hij zelf e-mail verstuurt. Geef hem het label `rediacc.park` om hem aan te wijzen. Andersom heeft een dienst die alleen de naam van een worker heeft, zoals een message broker met de naam `queue`, het label `rediacc.park: none` nodig om te starten.
 
-`rdc repo policy set shop:test --workers run` laat ze in die ene fork draaien vanaf zijn volgende start, en `--workers held` houdt ze weer tegen. Zijn netwerk blijft zoals zijn beleid zegt, dus een mailer die onder `registry` draait, bereikt nog steeds geen mailserver. Alleen een persoon aan een terminal kan `run` opdragen. De opdracht weigert een AI-agent, een script en `--yes`.
+`rdc repo policy set orders:test --workers run` laat ze in die ene fork draaien vanaf zijn volgende start, en `--workers held` houdt ze weer tegen. Zijn netwerk blijft zoals zijn beleid zegt, dus een mailer die onder `registry` draait, bereikt nog steeds geen mailserver. Alleen een persoon aan een terminal kan `run` opdragen. De opdracht weigert een AI-agent, een script en `--yes`.
 
 Op een Kubernetes-cluster hervat de volgende start de CronJobs en workers die Rediacc had gestopt. Een CronJob die door iemand anders is opgeschort, blijft opgeschort, en de opdracht noemt hem. Het netwerkbeleid van een fork geldt niet voor een cluster: `--egress` heeft geen effect op de pods ervan.
 
@@ -121,8 +121,8 @@ Een machine die opnieuw opstart, bekijkt niets. Een fork die vanzelf start, draa
 
 Zolang een persoon niet over zo'n fork heeft beslist, noemen `rdc machine status` en `rdc repo list` hem. Beslis er één keer over:
 
-- `rdc repo policy set shop:test --egress open --workers run` houdt hem open.
-- `rdc repo policy set shop:test --egress registry --workers held` sluit hem af.
+- `rdc repo policy set orders:test --egress open --workers run` houdt hem open.
+- `rdc repo policy set orders:test --egress registry --workers held` sluit hem af.
 
 ## Fork of herstelde app
 
@@ -136,10 +136,10 @@ Van een repository die met `rdc repo fork` is gemaakt, is bekend dat het een for
 
 `--lineage fork` of `--lineage original` zegt het vooraf. Wanneer de machine niet antwoordt, vraagt de webconsole om die keuze, en wordt een AI-agent geweigerd. Een AI-agent kan alleen `fork` zeggen. De app zelf start met een open netwerk en met al zijn workers.
 
-Een repository die eerder is hersteld of geüpload in een tag van een bestaande app, zoals `shop:old`, kan beide zijn. Totdat iemand zegt wat het is, houdt ze haar netwerk en haar workers, en elke start toont een waarschuwing. Zeg het één keer:
+Een repository die eerder is hersteld of geüpload in een tag van een bestaande app, zoals `orders:old`, kan beide zijn. Totdat iemand zegt wat het is, houdt ze haar netwerk en haar workers, en elke start toont een waarschuwing. Zeg het één keer:
 
-- `rdc repo policy set shop:old --lineage original` voor een echte app.
-- `rdc repo policy set shop:old --lineage fork` voor een kopie.
+- `rdc repo policy set orders:old --lineage original` voor een echte app.
+- `rdc repo policy set orders:old --lineage fork` voor een kopie.
 
 Alleen een persoon aan een terminal kan het zeggen. De opdracht weigert een AI-agent, een script en `--yes`, en wijzigt dan niets. Als u die een kopie noemt, kunnen AI-agents die ook wijzigen of verwijderen zoals elke andere fork, dus de opdracht vraagt het voordat ze dat doet.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: cs
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 ---
 
 # Bezpečnostní upozornění: kontroly a opravy
@@ -51,7 +51,7 @@ Příkaz skončí s kódem `1`, když se některý repozitář nepodařilo pře�
 
 Plánováno: agent před zkušebním forkem položí dvě otázky, doporučí nejužší volbu a v chatu zobrazí svůj prompt k opravě jen pro čtení jako „Prompt from Rediacc, revision N“. Do té doby se obojí nastavuje ručně:
 
-1. **Odchozí síťový provoz** forku: nový fork dostane `registry`, takže sám fork se nedostane nikam ven a jen jeho Docker démon stahuje obrazy. `rdc repo policy set <fork> --egress` nastaví `none`, `registry`, `open` nebo seznam hostitelů (fork dosáhne na uvedené hostitele), viz [Odchozí provoz forku](/cs/docs/repositories-limits#fork-egress).
+1. **Odchozí síťový provoz** forku: nový fork dostane `registry`, takže sám fork se nedostane nikam ven a jen jeho Docker démon stahuje obrazy. Sám fork i tak může překládat jména přes jmenné servery svého stroje; `none` ukončí i to. `rdc repo policy set <fork> --egress` nastaví `none`, `registry`, `open` nebo seznam hostitelů (fork dosáhne na uvedené hostitele), viz [Odchozí provoz forku](/cs/docs/repositories-limits#fork-egress).
 2. **Připojení dat**: `rdc repo fork --read-only` spustí kontejnery forku nad pohledem na jeho data jen pro čtení.
 
 ## Jak vybírat

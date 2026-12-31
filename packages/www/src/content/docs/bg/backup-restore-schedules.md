@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: bg
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Резервни копия по график
@@ -21,7 +21,7 @@ sourceHash: "1d6e369348a29fb0"
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Опция | Действие |
@@ -46,12 +46,12 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | Резервно копие на | Използвайте |
 |------------|-----|
-| Един оригинал | `--include shop` |
-| Едно разклонение | `--include shop:test` |
-| Оригинал и разклоненията му | `--include 'shop:*'` |
+| Един оригинал | `--include orders` |
+| Едно разклонение | `--include orders:test` |
+| Оригинал и разклоненията му | `--include 'orders:*'` |
 | Всички разклонения | `--include-forks` |
 
-`--include` ограничава стратегията до имената, които изброява. За да добавите едно разклонение към стратегия, която обхваща всичко, дайте на разклонението цел с `--repo-rpo shop:test=24h` или създайте за него втора стратегия. `--exclude shop` пропуска оригинала, а `--exclude 'shop:*'` и разклоненията му.
+`--include` ограничава стратегията до имената, които изброява. За да добавите едно разклонение към стратегия, която обхваща всичко, дайте на разклонението цел с `--repo-rpo orders:test=24h` или създайте за него втора стратегия. `--exclude orders` пропуска оригинала, а `--exclude 'orders:*'` и разклоненията му.
 
 Създаването, изтриването или повишаването на разклонение с rdc на компютър обновява внедрения график. Той остава непроменен след команда, изпълнена през хостваната услуга, докато тече резервно копиране и когато таймерите не посочват сървър за акаунти. Тогава rdc го съобщава, а `rdc backup schedule -m server-1` обновява графика. След повишаване оригиналът запазва резервните си копия, вече с данните на повишеното разклонение.
 

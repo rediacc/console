@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ja
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -70,7 +70,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 残りの隙間は、2つの運用で埋められます。
 
 1. 本番の認証情報を、リポジトリ自身のファイルに置かないようにします。イメージにコミットされた`.env`や、`up()`の間にボリュームに書き込まれた認証情報は、すべてのフォークにコピーされます。既存のものは、リポジトリごとのシークレットに移してください。
-2. アプリケーションが許す範囲で、フォークの外向きのネットワークを制限します。新しいフォークには`registry`ポリシーが適用されます。フォーク自体は外部のどこにも到達せず、そのDockerデーモンだけがイメージをダウンロードします。`rdc repo policy set <fork> --egress`で`none`に絞るか、ホストの一覧に広げられます([フォークの外向き通信](/ja/docs/repositories-limits#fork-egress))。
+2. アプリケーションが許す範囲で、フォークの外向きのネットワークを制限します。新しいフォークには`registry`ポリシーが適用されます。フォーク自体は外部のどこにも到達せず、そのDockerデーモンだけがイメージをダウンロードします。フォーク自体は、マシンのネームサーバーを使った名前解決は引き続き行えますが、`none`にするとそれもできなくなります。`rdc repo policy set <fork> --egress`で`none`に絞るか、ホストの一覧に広げられます([フォークの外向き通信](/ja/docs/repositories-limits#fork-egress))。
 
 ## 関連ページ
 

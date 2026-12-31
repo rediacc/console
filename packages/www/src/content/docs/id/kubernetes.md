@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: id
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Node klaster didaftarkan sebagai mesin biasa bernama `<cluster>-<pool>-<n>`. Per
 Tempat repositori berada menentukan runtime-nya. Tidak ada flag tipe.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Sebagian besar perintah repositori menerima repositori Kubernetes dan menentukan sendiri penempatannya: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync`, dan lainnya. Untuk memakai `kubectl` secara langsung:
@@ -59,10 +59,10 @@ down() { :; }
 ## Membuat fork repositori
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Perintah ini membuat namespace `shop-joseph` di klaster yang sama, menyalin setiap volume, dan men-deploy beban kerjanya. Dengan token Cloudflare, URL fork langsung aktif di bawah sertifikat wildcard milik induknya. Fork selalu menyalin data dan hanya memakan waktu beberapa detik, berapa pun ukuran datanya. Lihat [Jaringan](/id/docs/networking) untuk URL.
+Perintah ini membuat namespace `orders-joseph` di klaster yang sama, menyalin setiap volume, dan men-deploy beban kerjanya. Dengan token Cloudflare, URL fork langsung aktif di bawah sertifikat wildcard milik induknya. Fork selalu menyalin data dan hanya memakan waktu beberapa detik, berapa pun ukuran datanya. Lihat [Jaringan](/id/docs/networking) untuk URL.
 
 ## Membuat fork atau memindahkan seluruh klaster
 

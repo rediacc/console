@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: hu
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Kiszolgálóreferencia: tárhely
@@ -52,7 +52,7 @@ Fürtcsomóponton semmit nem kell begépelni. Az `rdc repo up` az adattár `mani
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 A felhasználói munkafolyamat a [Kubernetes](/hu/docs/kubernetes) oldalon található, az `rdc cluster` és az adattár-parancsok vezérlik.

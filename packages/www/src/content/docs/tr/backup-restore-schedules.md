@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: tr
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ Yaygın bir kurulum, her özgün depo için saatlik bir sıcak strateji ile [uyg
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Seçenek | Etki |
@@ -47,12 +47,12 @@ Bir strateji özgün depoları yedekler. Fork, üzerinde çalışmak için bir k
 
 | Yedeklenecek | Kullanın |
 |------------|-----|
-| Bir özgün depo | `--include shop` |
-| Bir fork | `--include shop:test` |
-| Bir özgün depo ve fork'ları | `--include 'shop:*'` |
+| Bir özgün depo | `--include orders` |
+| Bir fork | `--include orders:test` |
+| Bir özgün depo ve fork'ları | `--include 'orders:*'` |
 | Tüm fork'lar | `--include-forks` |
 
-`--include`, bir stratejiyi listelediği adlarla sınırlar. Her şeyi kapsayan bir stratejiye tek bir fork eklemek için fork'a `--repo-rpo shop:test=24h` ile bir hedef verin ya da ikinci bir strateji kullanın. `--exclude shop` özgün depoyu, `--exclude 'shop:*'` ise fork'larını da dışarıda bırakır.
+`--include`, bir stratejiyi listelediği adlarla sınırlar. Her şeyi kapsayan bir stratejiye tek bir fork eklemek için fork'a `--repo-rpo orders:test=24h` ile bir hedef verin ya da ikinci bir strateji kullanın. `--exclude orders` özgün depoyu, `--exclude 'orders:*'` ise fork'larını da dışarıda bırakır.
 
 Bir bilgisayarda rdc ile bir fork oluşturmak, silmek veya promote etmek, dağıtılmış zamanlamayı günceller. Barındırılan hizmet üzerinden çalışan bir komuttan sonra, bir yedekleme sürerken ve zamanlayıcılar hiçbir hesap sunucusu belirtmediğinde zamanlama olduğu gibi kalır. rdc bu durumda bunu söyler ve `rdc backup schedule -m server-1` zamanlamayı günceller. Promote işleminden sonra özgün depo yedeklerini korur; bundan sonra promote edilen veri yedeklenir.
 

@@ -50,7 +50,7 @@ The command exits `1` when a repository could not be read.
 
 Planned: the agent will ask two questions before a rehearsal fork, recommending the narrowest choice, and show its fix prompt read-only in the chat as "Prompt from Rediacc, revision N". Until then both are set by hand:
 
-1. **Network egress** of the fork: a new fork gets `registry`, so the fork itself reaches nothing outside and only its Docker daemon downloads images. `rdc repo policy set <fork> --egress` sets `none`, `registry`, `open` or a host list (the fork reaches the listed hosts), see [Fork egress](/en/docs/repositories-limits#fork-egress).
+1. **Network egress** of the fork: a new fork gets `registry`, so the fork itself reaches nothing outside and only its Docker daemon downloads images. The fork itself can still look up names through the name servers of its machine, and `none` ends that too. `rdc repo policy set <fork> --egress` sets `none`, `registry`, `open` or a host list (the fork reaches the listed hosts), see [Fork egress](/en/docs/repositories-limits#fork-egress).
 2. **Data mount**: `rdc repo fork --read-only` runs the fork's containers on a read-only view of its data.
 
 ## Choosing

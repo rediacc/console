@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ko
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -70,7 +70,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 남은 틈은 두 가지 관행으로 막습니다.
 
 1. 프로덕션 자격 증명을 리포지터리 자체 파일에 두지 마세요. 이미지에 커밋된 `.env`나 `up()` 중에 볼륨에 기록한 자격 증명은 모든 포크로 복사됩니다. 기존의 것은 리포지터리별 시크릿으로 옮기세요.
-2. 애플리케이션이 허용하는 곳에서는 포크의 아웃바운드 네트워크를 제한하세요. 새 포크에는 `registry` 정책이 적용됩니다. 포크 자체는 외부의 아무것에도 닿지 않고, 포크의 Docker 데몬만 이미지를 내려받습니다. `rdc repo policy set <fork> --egress`로 `none`으로 좁히거나 호스트 목록으로 넓힐 수 있습니다([포크 송신](/ko/docs/repositories-limits#fork-egress)).
+2. 애플리케이션이 허용하는 곳에서는 포크의 아웃바운드 네트워크를 제한하세요. 새 포크에는 `registry` 정책이 적용됩니다. 포크 자체는 외부의 아무것에도 닿지 않고, 포크의 Docker 데몬만 이미지를 내려받습니다. 포크 자체는 머신의 네임 서버를 통해 이름을 조회할 수 있으며, `none`은 이것까지 차단합니다. `rdc repo policy set <fork> --egress`로 `none`으로 좁히거나 호스트 목록으로 넓힐 수 있습니다([포크 송신](/ko/docs/repositories-limits#fork-egress)).
 
 ## 관련 문서
 

@@ -33,6 +33,8 @@ export interface FieldProof {
   current?: { value: unknown };
   /** `config field rotate`: a person at a terminal replaces a value without knowing it. */
   rotate?: boolean;
+  /** With `rotate`: the new value was read from stdin, so stdin need not be the terminal of the person. */
+  valueFromStdin?: boolean;
 }
 
 const notFound = (pointer: string) =>
@@ -201,6 +203,7 @@ export function gateFieldEdit(
     previousConfig: config,
     knowledge: knowledgeOf(config, pointer, entries, proof),
     ...(proof.rotate && { rotateAcknowledged: new Set(entries.map((entry) => entry.pointer)) }),
+    ...(proof.valueFromStdin && { valueFromStdin: true }),
   });
   return edited;
 }

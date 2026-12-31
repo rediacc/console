@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: sk
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Referencia servera: úložisko
@@ -52,7 +52,7 @@ Na uzle klastra netreba nič písať. `rdc repo up` použije súbory z priečink
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Postup pre používateľa opisuje [Kubernetes](/sk/docs/kubernetes); používajú sa v ňom `rdc cluster` a príkazy pre repozitáre.

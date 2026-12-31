@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: id
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Selama volume terpasang, `up()` dan `down()` menerima `REDIACC_RAM_DIR`. Polanya
 
 `--egress <policy>` menetapkan apa yang boleh dijangkau sebuah fork di jaringan: `none`, `registry`, `open`, atau daftar host yang dipisahkan koma. Image sebuah fork diunduh oleh daemon Docker miliknya, dari registry kontainer yang dikenal, pada setiap kebijakan kecuali `none`. `--egress-shells bound|exempt` memilih apakah shell terminal dan VS Code mengikuti kebijakan itu.
 
-Fork yang tidak diberi kebijakan oleh siapa pun memakai `registry`: fork itu sendiri tidak menjangkau apa pun di luar, dan hanya daemon Docker-nya yang mengunduh image. Agar sebuah fork dapat menghubungi ke luar, sebutkan alamat yang dibutuhkannya: `rdc repo policy set shop:test --egress api.example.com`. Program di dalam fork yang menghubungi registry sendiri memerlukan host registry itu juga di sana.
+Fork yang tidak diberi kebijakan oleh siapa pun memakai `registry`: fork itu sendiri tidak menjangkau apa pun di luar, dan hanya daemon Docker-nya yang mengunduh image. Agar sebuah fork dapat menghubungi ke luar, sebutkan alamat yang dibutuhkannya: `rdc repo policy set orders:test --egress api.example.com`. Program di dalam fork yang menghubungi registry sendiri memerlukan host registry itu juga di sana. Fork tetap dapat mencari nama host melalui server nama mesinnya, dan dapat membaca metrik mesin dengan token. `--egress none` juga mengakhiri pencarian nama.
 
 Fork menyimpan data dan kata sandi asli aplikasi, sehingga penting siapa yang boleh membuka jaringannya:
 
@@ -77,7 +77,7 @@ Fork menyimpan data dan kata sandi asli aplikasi, sehingga penting siapa yang bo
 | Membiarkan pengirim email, jadwal, dan worker berjalan (`--workers run`) | Ya | Tidak |
 | Menutup jaringan, menahan worker | Ya | Ya |
 
-Agen juga dapat menyebutkan alamat sebuah layanan email sungguhan. `rdc repo policy get shop:test` dan `rdc machine status <machine>` menunjukkan siapa yang menyebutkan alamat mana, dan kapan.
+Agen juga dapat menyebutkan alamat sebuah layanan email sungguhan. `rdc repo policy get orders:test` dan `rdc machine status <machine>` menunjukkan siapa yang menyebutkan alamat mana, dan kapan.
 
 Nama harus berupa nama satu host: `com`, `github.io`, atau `127.1` ditolak bagi agen. Satu nama yang diberikan agen membuka paling banyak 32 alamat publik, dan dicari ulang setiap beberapa menit. Kebijakan ini bekerja berdasarkan alamat. Nama di belakang front end bersama, seperti CDN, juga membuka situs-situs lain di sana.
 
@@ -96,7 +96,7 @@ Fork menahan layanan yang mengirim email, menjalankan jadwal, atau bekerja melal
 
 Layanan yang tidak dikenali tidak ditahan, meskipun ia mengirim email sendiri. Beri label `rediacc.park` untuk menandainya. Sebaliknya, layanan yang hanya memiliki nama seperti worker, misalnya message broker bernama `queue`, memerlukan label `rediacc.park: none` agar dijalankan.
 
-`rdc repo policy set shop:test --workers run` membiarkan layanan itu berjalan di satu fork tersebut mulai saat fork dijalankan berikutnya, dan `--workers held` menahannya kembali. Jaringannya tetap sesuai kebijakannya, sehingga pengirim email yang berjalan di bawah `registry` tetap tidak menjangkau server email mana pun. Hanya orang di terminal yang dapat memerintahkan `run`. Perintah ini menolak agen AI, skrip, dan `--yes`.
+`rdc repo policy set orders:test --workers run` membiarkan layanan itu berjalan di satu fork tersebut mulai saat fork dijalankan berikutnya, dan `--workers held` menahannya kembali. Jaringannya tetap sesuai kebijakannya, sehingga pengirim email yang berjalan di bawah `registry` tetap tidak menjangkau server email mana pun. Hanya orang di terminal yang dapat memerintahkan `run`. Perintah ini menolak agen AI, skrip, dan `--yes`.
 
 Pada klaster Kubernetes, saat dijalankan berikutnya, CronJob dan worker yang sebelumnya dihentikan Rediacc dilanjutkan lagi. CronJob yang ditangguhkan oleh orang lain tetap ditangguhkan, dan perintah tersebut menyebut namanya. Kebijakan jaringan fork tidak mencakup klaster: `--egress` tidak berpengaruh pada pod-nya.
 
@@ -121,8 +121,8 @@ Mesin yang di-restart tidak memeriksa apa pun. Fork yang berjalan sendiri tetap 
 
 Sampai seseorang memutuskan tentang fork seperti itu, `rdc machine status` dan `rdc repo list` menyebut namanya. Putuskan satu kali:
 
-- `rdc repo policy set shop:test --egress open --workers run` membiarkannya tetap terbuka.
-- `rdc repo policy set shop:test --egress registry --workers held` menyegelnya.
+- `rdc repo policy set orders:test --egress open --workers run` membiarkannya tetap terbuka.
+- `rdc repo policy set orders:test --egress registry --workers held` menyegelnya.
 
 ## Fork atau aplikasi yang dipulihkan
 
@@ -136,10 +136,10 @@ Repositori yang dibuat dengan `rdc repo fork` diketahui sebagai fork. Sebuah cad
 
 `--lineage fork` atau `--lineage original` menyatakannya di awal. Jika mesin tidak merespons, konsol web meminta pilihan tersebut, dan agen AI ditolak. Agen AI hanya dapat menyatakan `fork`. Aplikasi itu sendiri mulai dengan jaringan terbuka dan dengan semua worker-nya.
 
-Repositori yang sebelumnya dipulihkan atau diunggah ke sebuah tag dari aplikasi yang sudah ada, seperti `shop:old`, bisa jadi salah satunya. Sampai seseorang menyatakan apa ia sebenarnya, repositori itu mempertahankan jaringan dan worker-nya, dan setiap kali dijalankan mencetak peringatan. Nyatakan satu kali:
+Repositori yang sebelumnya dipulihkan atau diunggah ke sebuah tag dari aplikasi yang sudah ada, seperti `orders:old`, bisa jadi salah satunya. Sampai seseorang menyatakan apa ia sebenarnya, repositori itu mempertahankan jaringan dan worker-nya, dan setiap kali dijalankan mencetak peringatan. Nyatakan satu kali:
 
-- `rdc repo policy set shop:old --lineage original` untuk aplikasi asli.
-- `rdc repo policy set shop:old --lineage fork` untuk salinan.
+- `rdc repo policy set orders:old --lineage original` untuk aplikasi asli.
+- `rdc repo policy set orders:old --lineage fork` untuk salinan.
 
 Hanya orang di terminal yang dapat menyatakannya. Perintah ini menolak agen AI, skrip, dan `--yes`, dan dalam hal itu tidak mengubah apa pun. Menyatakannya sebagai salinan juga membuat agen AI dapat mengubah atau menghapusnya seperti fork lainnya, sehingga perintah ini bertanya sebelum melakukannya.
 

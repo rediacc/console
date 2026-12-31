@@ -50,7 +50,7 @@ Two advisories in two days on a server with many apps is a familiar trap. Every 
 Image tags do not say which PHP is inside, and a distribution package can report the same nginx version before and after a security fix. So each running container was asked directly, one repository at a time:
 
 ```bash
-rdc term connect shop -c 'for c in $(docker ps --format "{{.Names}}"); do
+rdc term connect orders -c 'for c in $(docker ps --format "{{.Names}}"); do
   echo "$c: $(docker exec "$c" sh -c "nginx -v 2>&1; php -v 2>/dev/null | head -1")"
 done'
 ```

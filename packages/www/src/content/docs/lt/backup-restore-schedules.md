@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: lt
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Atsarginės kopijos pagal tvarkaraštį
@@ -21,7 +21,7 @@ Strategija yra pavadintas tvarkaraštis, turintis atsarginės kopijos režimą, 
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Parinktis | Poveikis |
@@ -46,12 +46,12 @@ Strategija daro originalų atsargines kopijas. Atšaka yra darbui skirta kopija,
 
 | Ko daryti atsarginę kopiją | Naudokite |
 |------------|-----|
-| Vieno originalo | `--include shop` |
-| Vienos atšakos | `--include shop:test` |
-| Originalo ir jo atšakų | `--include 'shop:*'` |
+| Vieno originalo | `--include orders` |
+| Vienos atšakos | `--include orders:test` |
+| Originalo ir jo atšakų | `--include 'orders:*'` |
 | Visų atšakų | `--include-forks` |
 
-`--include` apriboja strategiją joje išvardytais pavadinimais. Norėdami pridėti vieną atšaką prie strategijos, kuri apima viską, nurodykite atšakai tikslą su `--repo-rpo shop:test=24h` arba sukurkite antrą strategiją. `--exclude shop` neįtraukia originalo, o `--exclude 'shop:*'` ir jo atšakų.
+`--include` apriboja strategiją joje išvardytais pavadinimais. Norėdami pridėti vieną atšaką prie strategijos, kuri apima viską, nurodykite atšakai tikslą su `--repo-rpo orders:test=24h` arba sukurkite antrą strategiją. `--exclude orders` neįtraukia originalo, o `--exclude 'orders:*'` ir jo atšakų.
 
 Atšakos sukūrimas, ištrynimas ar pavertimas pagrindine (promote) su rdc kompiuteryje atnaujina įdiegtą tvarkaraštį. Jis lieka toks, koks yra, po komandos, įvykdytos per debesijoje teikiamą paslaugą, kol daroma atsarginė kopija ir kai laikmačiuose nenurodytas joks paskyrų serveris. Tada rdc apie tai praneša, o `rdc backup schedule -m server-1` atnaujina tvarkaraštį. Po pavertimo pagrindine originalas išlaiko savo atsargines kopijas, dabar jau su perkeltais atšakos duomenimis.
 

@@ -1,5 +1,5 @@
 {
-  "version": "40bffc94d81f2537",
+  "version": "cc3de3d3d9345ba7",
   "languages": [
     "en"
   ],
@@ -6361,7 +6361,7 @@
       "group": "TOOLS",
       "plane": "config",
       "descriptionKey": "commands.config.field.rotate.description",
-      "label": "Rotate a sensitive value without --current. Interactive TTY only; loudly audited.",
+      "label": "Rotate a sensitive value without --current. Only a person at a terminal can do it. The new value can come from a pipe. The audit log records it.",
       "summaryKey": "commands.config.field.rotate.descriptionShort",
       "summary": "Rotate a sensitive value without --current",
       "severity": "caution",
@@ -6387,7 +6387,7 @@
           "tier": "common",
           "sensitive": true,
           "descriptionKey": "commands.config.field.rotate.optionNew",
-          "label": "New value. Pass `-` to read it from stdin."
+          "label": "New value. Pass `-` to keep it off the command line: a pipe is read to its end, and at a terminal it is asked for and not shown."
         }
       ],
       "positionals": [],

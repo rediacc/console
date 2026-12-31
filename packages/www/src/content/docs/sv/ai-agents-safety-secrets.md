@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: sv
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 ---
 
 Känsliga ändringar följer regeln från `passwd(1)`: för att ändra en hemlighet måste du visa att du känner till det nuvarande värdet. Människor och agenter går genom samma spärr, utan någon genväg via tangentbordet. Hemligheter maskeras också vid läsning, så att en agent kan följa ett värde utan att se det.
@@ -69,7 +69,7 @@ Det inbyggda skyddet är [hemligheter per repository](/sv/docs/repositories-secr
 Två arbetssätt täpper till de återstående luckorna:
 
 1. Håll inloggningsuppgifter för produktion borta från repositoryts egna filer. En `.env` som har lagts in i avbildningen, eller en uppgift som skrivs till en volym under `up()`, kopieras till varje fork. Flytta dem som redan finns till hemligheter per repository.
-2. Begränsa forkens utgående nätverk där applikationen tillåter det. En ny fork får policyn `registry`: själva forken når ingenting utanför, och bara dess Docker-daemon hämtar avbildningar. `rdc repo policy set <fork> --egress` skärper den till `none` eller vidgar den till en lista med värdar ([Utgående trafik från forkar](/sv/docs/repositories-limits#fork-egress)).
+2. Begränsa forkens utgående nätverk där applikationen tillåter det. En ny fork får policyn `registry`: själva forken når ingenting utanför, och bara dess Docker-daemon hämtar avbildningar. Själva forken kan fortfarande slå upp namn via namnservrarna på sin maskin, och `none` sätter stopp även för det. `rdc repo policy set <fork> --egress` skärper den till `none` eller vidgar den till en lista med värdar ([Utgående trafik från forkar](/sv/docs/repositories-limits#fork-egress)).
 
 ## Relaterat
 

@@ -26,7 +26,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "bd7593b2502f9cac"
+sourceHash: "c4870fd87350c849"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -74,9 +74,9 @@ Las lagunas importan más, porque son lo que NIS2 saca a la luz:
 Rediacc cubre las categorías del plano de datos con un único producto que se ejecuta en los propios servidores del cliente:
 
 - **Copias de seguridad.** Snapshots programadas, en caliente o en frío, a una segunda máquina o a un almacenamiento alojado por Rediacc que solo recibe datos cifrados. Tras la primera ejecución solo se suben los datos modificados, y la retención se define por repositorio ([Copia de seguridad y restauración](/es/docs/backup-restore)).
-- **Recuperación ante desastres.** Las mismas copias de seguridad se restauran en cualquier máquina con un Linux compatible a la que llegue SSH, y `rdc repo migrate shop --to spare` mueve un repositorio entre máquinas. El sitio de recuperación puede ser otro servidor alquilado o un rack propio, sin la nube de un proveedor de recuperación en la ruta de los datos ([Estrategia de copia de seguridad cruzada](/es/docs/cross-backup)).
+- **Recuperación ante desastres.** Las mismas copias de seguridad se restauran en cualquier máquina con un Linux compatible a la que llegue SSH, y `rdc repo migrate orders --to spare` mueve un repositorio entre máquinas. El sitio de recuperación puede ser otro servidor alquilado o un rack propio, sin la nube de un proveedor de recuperación en la ruta de los datos ([Estrategia de copia de seguridad cruzada](/es/docs/cross-backup)).
 - **Copias de producción para pruebas.** Un fork es una copia completa de un repositorio (datos, configuraciones, contenedores) hecha en segundos y aislada del original ([Actualizaciones sin riesgos](/es/docs/risk-free-upgrades)).
-- **Una restauración demostrada.** `rdc backup verify shop --restore-test` restaura una snapshot con un nombre desechable y la compara, así que la evidencia es una restauración que funcionó, no un archivo que se subió ([Verificar y reparar copias de seguridad](/es/docs/backup-restore-verify)).
+- **Una restauración demostrada.** `rdc backup verify orders --restore-test` restaura una snapshot con un nombre desechable y la compara, así que la evidencia es una restauración que funcionó, no un archivo que se subió ([Verificar y reparar copias de seguridad](/es/docs/backup-restore-verify)).
 
 Son cuatro categorías (copias de seguridad, recuperación ante desastres, datos de prueba, restauración instantánea) en una licencia, un único conjunto de decisiones de actualización y una entrada en el registro.
 

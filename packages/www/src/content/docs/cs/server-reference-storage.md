@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: cs
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Referenční příručka serveru: úložiště
@@ -52,7 +52,7 @@ Na uzlu clusteru není potřeba nic psát. `rdc repo up` aplikuje soubory ve slo
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Postup pro uživatele popisuje [Kubernetes](/cs/docs/kubernetes). Používá příkazy `rdc cluster` a příkazy pro repozitáře.

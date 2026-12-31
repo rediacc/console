@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: tr
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -52,7 +52,7 @@ Bir depo okunamadığında komut `1` koduyla çıkar.
 
 Planlanan: ajan bir prova fork'undan önce en dar seçeneği önererek iki soru soracak ve düzeltme istemini sohbette "Prompt from Rediacc, revision N" olarak salt okunur gösterecek. O zamana kadar ikisi de elle ayarlanır:
 
-1. Fork'un **ağ çıkışı**: yeni bir fork `registry` ile gelir, yani fork'un kendisi dışarıda hiçbir şeye ulaşmaz ve yalnızca Docker daemon'u imaj indirir. `rdc repo policy set <fork> --egress` komutu `none`, `registry`, `open` veya bir ana makine listesi (fork listelenen ana makinelere ulaşır) ayarlar, bkz. [Fork çıkışı](/tr/docs/repositories-limits#fork-egress).
+1. Fork'un **ağ çıkışı**: yeni bir fork `registry` ile gelir, yani fork'un kendisi dışarıda hiçbir şeye ulaşmaz ve yalnızca Docker daemon'u imaj indirir. Fork'un kendisi, makinesinin ad sunucuları üzerinden yine de ad çözümleyebilir; `none` bunu da sona erdirir. `rdc repo policy set <fork> --egress` komutu `none`, `registry`, `open` veya bir ana makine listesi (fork listelenen ana makinelere ulaşır) ayarlar, bkz. [Fork çıkışı](/tr/docs/repositories-limits#fork-egress).
 2. **Veri bağlaması**: `rdc repo fork --read-only`, fork'un kapsayıcılarını verisinin salt okunur bir görünümü üzerinde çalıştırır.
 
 ## Seçim

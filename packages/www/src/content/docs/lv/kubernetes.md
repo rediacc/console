@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: lv
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Klastera mezgli ir reģistrēti kā parastas ierīces ar nosaukumiem formātā `
 Izpildes vidi nosaka vieta, kur repozitorijs atrodas. Tipa karodziņa nav.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Vairums repozitoriju komandu pieņem Kubernetes repozitoriju un pašas nosaka tā atrašanās vietu: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` un citas. Lai lietotu `kubectl` tieši:
@@ -59,10 +59,10 @@ down() { :; }
 ## Repozitorija atzarošana
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Tiek izveidota nosaukumvieta `shop-joseph` tajā pašā klasterī, nokopēts katrs sējums un izvietotas darba slodzes. Ar Cloudflare pilnvaru atzarojuma URL darbojas uzreiz ar sākotnējā repozitorija aizstājējzīmes sertifikātu. Atzarojumi vienmēr kopē datus, un tas aizņem sekundes neatkarīgi no datu apjoma. Par URL skatiet [Tīkls](/lv/docs/networking).
+Tiek izveidota nosaukumvieta `orders-joseph` tajā pašā klasterī, nokopēts katrs sējums un izvietotas darba slodzes. Ar Cloudflare pilnvaru atzarojuma URL darbojas uzreiz ar sākotnējā repozitorija aizstājējzīmes sertifikātu. Atzarojumi vienmēr kopē datus, un tas aizņem sekundes neatkarīgi no datu apjoma. Par URL skatiet [Tīkls](/lv/docs/networking).
 
 ## Visa klastera atzarošana vai pārcelšana
 

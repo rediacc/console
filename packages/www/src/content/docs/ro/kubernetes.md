@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: ro
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Nodurile clusterului sunt înregistrate ca sisteme obișnuite, cu numele `<clust
 Locul în care se află depozitul îi stabilește mediul de rulare. Nu există o opțiune pentru tip.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Majoritatea comenzilor pentru depozite acceptă un depozit Kubernetes și îi stabilesc singure locul: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` și celelalte. Pentru a folosi `kubectl` direct:
@@ -59,10 +59,10 @@ down() { :; }
 ## Fork al unui depozit
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Comanda creează namespace-ul `shop-joseph` în același cluster, copiază toate volumele și implementează sarcinile de lucru. Cu un token Cloudflare, URL-ul forkului este activ imediat, sub certificatul wildcard al părintelui. Forkurile copiază întotdeauna datele și durează câteva secunde, indiferent de volumul lor. Consultați [Rețea](/ro/docs/networking) pentru URL-uri.
+Comanda creează namespace-ul `orders-joseph` în același cluster, copiază toate volumele și implementează sarcinile de lucru. Cu un token Cloudflare, URL-ul forkului este activ imediat, sub certificatul wildcard al părintelui. Forkurile copiază întotdeauna datele și durează câteva secunde, indiferent de volumul lor. Consultați [Rețea](/ro/docs/networking) pentru URL-uri.
 
 ## Fork sau mutare pentru un cluster întreg
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ro
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Backupuri programate
@@ -21,7 +21,7 @@ O configurare obișnuită este o strategie la cald, din oră în oră, pentru fi
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Opțiune | Efect |
@@ -46,12 +46,12 @@ O strategie face backup originalelor. Un fork este o copie de lucru, deci backup
 
 | Ce intră în backup | Folosiți |
 |------------|-----|
-| Un original | `--include shop` |
-| Un fork | `--include shop:test` |
-| Un original și forkurile lui | `--include 'shop:*'` |
+| Un original | `--include orders` |
+| Un fork | `--include orders:test` |
+| Un original și forkurile lui | `--include 'orders:*'` |
 | Toate forkurile | `--include-forks` |
 
-`--include` limitează o strategie la numele pe care le listează. Ca să adăugați un fork la o strategie care acoperă tot, dați-i forkului o țintă cu `--repo-rpo shop:test=24h` sau folosiți o a doua strategie. `--exclude shop` lasă deoparte originalul, iar `--exclude 'shop:*'` și forkurile lui.
+`--include` limitează o strategie la numele pe care le listează. Ca să adăugați un fork la o strategie care acoperă tot, dați-i forkului o țintă cu `--repo-rpo orders:test=24h` sau folosiți o a doua strategie. `--exclude orders` lasă deoparte originalul, iar `--exclude 'orders:*'` și forkurile lui.
 
 Crearea, ștergerea sau promovarea unui fork cu rdc pe un calculator actualizează programarea implementată. Aceasta rămâne neschimbată după o comandă care a rulat prin serviciul găzduit, cât timp rulează un backup și atunci când temporizatoarele nu numesc niciun server de conturi. În aceste cazuri rdc vă anunță, iar `rdc backup schedule -m server-1` o actualizează. După o promovare, originalul își păstrează backupurile, acum cu datele promovate.
 

@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "b6c6d7664b2ce7e2"
+sourceHash: "7a9927b472b8694a"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -71,19 +71,19 @@ NIS2のプログラムにとって、次の3つのことが言えます。
 
 ## 実際の操作
 
-1つの本番リポジトリに対する毎週のルーティンで、エンジニア1人が実施します。ここではリポジトリ名を `shop` とします。
+1つの本番リポジトリに対する毎週のルーティンで、エンジニア1人が実施します。ここではリポジトリ名を `orders` とします。
 
 **1. 本番環境をコピーします。** タグにISO週番号を含めておけば、記録を見ただけで意味がわかります。
 
 ```bash
-rdc repo fork shop --tag drill-2026w19
-rdc repo up shop:drill-2026w19
+rdc repo fork orders --tag drill-2026w19
+rdc repo up orders:drill-2026w19
 ```
 
 **2. テスト対象の変更をコピーに適用します。**
 
 ```bash
-rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect orders:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
 セッションはコピーの中だけで動作します。リポジトリ間の隔離については[アーキテクチャ](/ja/docs/architecture)で説明しています。
@@ -93,16 +93,16 @@ rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 **4. リストアを証明します。** スナップショットを使い捨ての名前でリストアして比較すれば、バックアップが開けて内容が一致することを示せます。
 
 ```bash
-rdc backup verify shop --restore-test
-rdc backup check shop
+rdc backup verify orders --restore-test
+rdc backup check orders
 ```
 
-`--restore-test` はスナップショットを一時的な名前でリストアし、比較してから、コピーを削除します。`rdc backup check shop` は直近のスナップショットをパスフレーズで開き、ファイルを1つリストアします。合格したスナップショットには `proven` の印が付きます([バックアップの検証と修復](/ja/docs/backup-restore-verify))。
+`--restore-test` はスナップショットを一時的な名前でリストアし、比較してから、コピーを削除します。`rdc backup check orders` は直近のスナップショットをパスフレーズで開き、ファイルを1つリストアします。合格したスナップショットには `proven` の印が付きます([バックアップの検証と修復](/ja/docs/backup-restore-verify))。
 
 **5. 記録して、片付けます。**
 
 ```bash
-rdc repo delete shop:drill-2026w19 -y
+rdc repo delete orders:drill-2026w19 -y
 ```
 
 ドリルをWebコンソールから、または `rdc --proxy` で実行すると、すべての手順がその結果とともに組織の[実行履歴](/ja/docs/portal-runs)に表示されます。フォーク、テストセッション、検証、削除が、日付入りの一続きの記録になります。これとは別に、`rdc` を通じて行われた設定変更、拒否、値の表示はローカルのログファイルに1行ずつ連鎖する形で書き込まれ、`rdc config audit verify` で検証できます([監査ログ](/ja/docs/ai-agents-safety-audit))。
@@ -116,9 +116,9 @@ NIS2 Article 23は3つの期限を定めています。24時間以内の早期�
 よくあるトレードオフは、顧客にサービスを提供するために復旧するか、証拠を残すために凍結するかです。コピーがあれば、このトレードオフはなくなります。侵害されたリポジトリをフォークして分析用にその状態を残し、その隣で、最後のクリーンなバックアップからサービスを立ち上げます。
 
 ```bash
-rdc repo fork shop --tag forensic-2026-05-09
-rdc repo pull shop:serving-2026-05-09 --from offsite
-rdc repo up shop:serving-2026-05-09
+rdc repo fork orders --tag forensic-2026-05-09
+rdc repo pull orders:serving-2026-05-09 --from offsite
+rdc repo up orders:serving-2026-05-09
 ```
 
 有料プランでは、インシデントを宣言すると24時間と72時間の時計が動き出し、最終報告の1か月は通知から数えます。署名付きJSON、STIX 2.1、PDFの3段階の報告書は、Rediaccがホストするアカウントでは計画段階で、まだ利用できません([インシデント報告](/ja/docs/incident-reports))。ネットワークのフロー記録は、Rediaccがホストするアカウントでは計画段階で、まだ利用できません。フロー記録が示すのは量と宛先であり、内容ではありません([フォレンジック](/ja/docs/forensics))。
@@ -126,7 +126,7 @@ rdc repo up shop:serving-2026-05-09
 ## 証拠
 
 - **コピーの速度：** 128 GBの本番リポジトリのフォークは、ディスクがほぼ満杯の本番マシン上で、エンドツーエンドで7.2秒でした([PocketOSのテスト](/ja/blog/i-tested-rediacc-against-the-pocketos-incident))。ハードウェアやリポジトリの構成が違えば数値も変わります。ドリルのルーティンは、チーム自身の最大のリポジトリで時間を測ってください。
-- **リストアの証拠：** スナップショットが `proven` になるのは、`rdc backup check shop` または `--restore-test` がパスフレーズで実際の内容を開いたあとだけです([バックアップの検証と修復](/ja/docs/backup-restore-verify))。
+- **リストアの証拠：** スナップショットが `proven` になるのは、`rdc backup check orders` または `--restore-test` がパスフレーズで実際の内容を開いたあとだけです([バックアップの検証と修復](/ja/docs/backup-restore-verify))。
 - **改ざんの証拠：** ローカルの監査ログは各行を直前の行に連鎖させるので、編集または削除された行があると、その時点から連鎖が壊れます([監査ログ](/ja/docs/ai-agents-safety-audit))。
 
 ## 限界

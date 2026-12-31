@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: pl
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 ---
 
 Zmiany wrażliwych danych działają według zasady `passwd(1)`: aby zmienić sekret, trzeba udowodnić, że zna się obecną wartość. Ludzie i agenci przechodzą przez tę samą bramkę i nie da się jej obejść z klawiatury. Sekrety są też ukrywane przy odczycie, więc agent może śledzić wartość, nie widząc jej.
@@ -69,7 +69,7 @@ Wbudowanym zabezpieczeniem są [sekrety repozytorium](/pl/docs/repositories-secr
 Pozostałe luki zamykają dwie praktyki:
 
 1. Trzymaj produkcyjne dane uwierzytelniające poza plikami repozytorium. Plik `.env` zapisany w obrazie albo dane wpisane na wolumin podczas `up()` są kopiowane do każdego forka. Przenieś istniejące do sekretów repozytorium.
-2. Ogranicz ruch wychodzący forka tam, gdzie aplikacja na to pozwala. Nowy fork dostaje zasady `registry`: sam fork nie łączy się z niczym na zewnątrz, a tylko jego demon Docker pobiera obrazy. `rdc repo policy set <fork> --egress` zawęża je do `none` lub rozszerza do listy hostów ([Ruch wychodzący forka](/pl/docs/repositories-limits#fork-egress)).
+2. Ogranicz ruch wychodzący forka tam, gdzie aplikacja na to pozwala. Nowy fork dostaje zasady `registry`: sam fork nie łączy się z niczym na zewnątrz, a tylko jego demon Docker pobiera obrazy. Sam fork nadal może rozwiązywać nazwy przez serwery nazw swojej maszyny, a `none` wyłącza także to. `rdc repo policy set <fork> --egress` zawęża je do `none` lub rozszerza do listy hostów ([Ruch wychodzący forka](/pl/docs/repositories-limits#fork-egress)).
 
 ## Powiązane
 

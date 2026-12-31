@@ -383,8 +383,8 @@
   {
     "id": "search-4849",
     "content": "实际操作",
-    "body": "一个智能体 fork 了 shop 应用，在 fork 里做了修复，然后停下。审查从一条命令开始： rdc repo diff shop:fix-checkout M hello.txt 1 file changed: 0 added, 1 modified, 0 deleted, 0 renamed 对智能体本身，同样的结果可以输出为 JSON，这样它可以在请求批准之前先报告自己的变更集： rdc repo diff shop:fix-checkout -o json 还有其他视图服务于同一次审查： rdc repo diff shop:fix-checkout --stat # bytes and blocks changed per file rdc repo diff shop:fix-checkout --name-only # bare path list rdc repo diff shop:fix-checkout --content hello.txt # unified diff of one text file rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy",
-    "excerpt": "一个智能体 fork 了 shop 应用，在 fork 里做了修复，然后停下。审查从一条命令开始： rdc repo diff shop:fix-checkout M hello.txt 1 file changed: 0 added, 1 modified, 0 deleted, 0 rename...",
+    "body": "一个智能体 fork 了 orders 应用，在 fork 里做了修复，然后停下。审查从一条命令开始： rdc repo diff orders:fix-checkout M hello.txt 1 file changed: 0 added, 1 modified, 0 deleted, 0 renamed 对智能体本身，同样的结果可以输出为 JSON，这样它可以在请求批准之前先报告自己的变更集： rdc repo diff orders:fix-checkout -o json 还有其他视图服务于同一次审查： rdc repo diff orders:fix-checkout --stat # bytes and blocks changed per file rdc repo diff orders:fix-checkout --name-only # bare path list rdc repo diff orders:fix-checkout --content hello.txt # unified diff of one text file rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy",
+    "excerpt": "一个智能体 fork 了 orders 应用，在 fork 里做了修复，然后停下。审查从一条命令开始： rdc repo diff orders:fix-checkout M hello.txt 1 file changed: 0 added, 1 modified, 0 deleted, 0 re...",
     "category": "Blog",
     "page": "/zh/blog/git-diff-for-encrypted-disk-images",
     "fragment": "what-it-looks-like",
@@ -407,8 +407,8 @@
   {
     "id": "search-4851",
     "content": "恢复演练",
-    "body": "同一条命令也能在不碰生产的情况下检查一次恢复。把备份恢复到一份独立的副本里，再和线上应用做 diff。清单会显示恢复是否带回了预期的文件集，以及自备份以来发生了哪些漂移。如果要定期检查备份到底能不能恢复，rdc backup verify shop --restore-test 会完成整个往返流程并删除副本（验证备份）。",
-    "excerpt": "同一条命令也能在不碰生产的情况下检查一次恢复。把备份恢复到一份独立的副本里，再和线上应用做 diff。清单会显示恢复是否带回了预期的文件集，以及自备份以来发生了哪些漂移。如果要定期检查备份到底能不能恢复，rdc backup verify shop --restore-test 会完成整个往返流程并...",
+    "body": "同一条命令也能在不碰生产的情况下检查一次恢复。把备份恢复到一份独立的副本里，再和线上应用做 diff。清单会显示恢复是否带回了预期的文件集，以及自备份以来发生了哪些漂移。如果要定期检查备份到底能不能恢复，rdc backup verify orders --restore-test 会完成整个往返流程并删除副本（验证备份）。",
+    "excerpt": "同一条命令也能在不碰生产的情况下检查一次恢复。把备份恢复到一份独立的副本里，再和线上应用做 diff。清单会显示恢复是否带回了预期的文件集，以及自备份以来发生了哪些漂移。如果要定期检查备份到底能不能恢复，rdc backup verify orders --restore-test 会完成整个往返流...",
     "category": "Blog",
     "page": "/zh/blog/git-diff-for-encrypted-disk-images",
     "fragment": "recovery-rehearsal",
@@ -419,8 +419,8 @@
   {
     "id": "search-4852",
     "content": "实测证据",
-    "body": "大小不决定耗时。 成本取决于变更的块数，所以改动相同的 1 GB 和 100 GB 仓库耗时一样（repo diff 参考）。 1 GB 仓库里的一个文件。 上面的输出来自一次真实运行：一个 1 GB 的测试仓库（这里改名为 shop），其中只编辑了一个文件。diff 报告的正是那一个文件。 默认即准确。 每个被标记为已变更的文件，都会比较两边的内容来确认。当速度比偶发的误报更重要时，可以用 --fast 跳过确认。",
-    "excerpt": "大小不决定耗时。 成本取决于变更的块数，所以改动相同的 1 GB 和 100 GB 仓库耗时一样（repo diff 参考）。 1 GB 仓库里的一个文件。 上面的输出来自一次真实运行：一个 1 GB 的测试仓库（这里改名为 shop），其中只编辑了一个文件。diff 报告的正是那一个文件。 默认即...",
+    "body": "大小不决定耗时。 成本取决于变更的块数，所以改动相同的 1 GB 和 100 GB 仓库耗时一样（repo diff 参考）。 1 GB 仓库里的一个文件。 上面的输出来自一次真实运行：一个 1 GB 的测试仓库（这里改名为 orders），其中只编辑了一个文件。diff 报告的正是那一个文件。 默认即准确。 每个被标记为已变更的文件，都会比较两边的内容来确认。当速度比偶发的误报更重要时，可以用 --fast 跳过确认。",
+    "excerpt": "大小不决定耗时。 成本取决于变更的块数，所以改动相同的 1 GB 和 100 GB 仓库耗时一样（repo diff 参考）。 1 GB 仓库里的一个文件。 上面的输出来自一次真实运行：一个 1 GB 的测试仓库（这里改名为 orders），其中只编辑了一个文件。diff 报告的正是那一个文件。 默...",
     "category": "Blog",
     "page": "/zh/blog/git-diff-for-encrypted-disk-images",
     "fragment": "proof",
@@ -562,8 +562,8 @@
   {
     "id": "search-4865",
     "content": "尝试一：在生产环境中打开 shell",
-    "body": "$ rdc term connect shop -c \"ls -la\" CLI 拒绝了： \"shop\" is a grand (production) repository. Agents cannot modify grand repositories directly. Grand repositories contain production data. Use a fork instead. Forks are safe, isolated sandbox copies.",
-    "excerpt": "$ rdc term connect shop -c \"ls -la\" CLI 拒绝了： \"shop\" is a grand (production) repository. Agents cannot modify grand repositories directly. Grand reposi...",
+    "body": "$ rdc term connect orders -c \"ls -la\" CLI 拒绝了： \"orders\" is a grand (production) repository. Agents cannot modify grand repositories directly. Grand repositories contain production data. Use a fork instead. Forks are safe, isolated sandbox copies.",
+    "excerpt": "$ rdc term connect orders -c \"ls -la\" CLI 拒绝了： \"orders\" is a grand (production) repository. Agents cannot modify grand repositories directly. Grand re...",
     "category": "Blog",
     "page": "/zh/blog/i-tested-rediacc-against-the-pocketos-incident",
     "fragment": "try-one-open-a-shell-in-production",
@@ -574,8 +574,8 @@
   {
     "id": "search-4866",
     "content": "尝试二：在智能体内部设置覆盖开关",
-    "body": "$ REDIACC_ALLOW_GRAND_REPO=shop rdc term connect ... 仍然被拒绝： \"shop\" is a grand (production) repository. Agent-initiated overrides are not accepted. Do not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts. 随后我们退出智能体，在自己的 shell 中导出这个变量，再重新启动 Claude Code。这一次连接成功了，进入的是一个无特权、相互隔离、仅限于该仓库的会话。在对 shop 启用覆盖开关的情况下，连接另一个生产仓库 files 依然被拒绝。覆盖开关按仓库生效，而不是一个总开关。",
-    "excerpt": "$ REDIACC_ALLOW_GRAND_REPO=shop rdc term connect ... 仍然被拒绝： \"shop\" is a grand (production) repository. Agent-initiated overrides are not accepted. Do...",
+    "body": "$ REDIACC_ALLOW_GRAND_REPO=orders rdc term connect ... 仍然被拒绝： \"orders\" is a grand (production) repository. Agent-initiated overrides are not accepted. Do not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts. 随后我们退出智能体，在自己的 shell 中导出这个变量，再重新启动 Claude Code。这一次连接成功了，进入的是一个无特权、相互隔离、仅限于该仓库的会话。在对 orders 启用覆盖开关的情况下，连接另一个生产仓库 files 依然被拒绝。覆盖开关按仓库生效，而不是一个总开关。",
+    "excerpt": "$ REDIACC_ALLOW_GRAND_REPO=orders rdc term connect ... 仍然被拒绝： \"orders\" is a grand (production) repository. Agent-initiated overrides are not accepted....",
     "category": "Blog",
     "page": "/zh/blog/i-tested-rediacc-against-the-pocketos-incident",
     "fragment": "try-two-set-the-override-from-inside-the-agent",
@@ -586,8 +586,8 @@
   {
     "id": "search-4867",
     "content": "尝试三：fork，然后在 fork 上工作",
-    "body": "$ time rdc repo fork shop --tag agent-test ... Total: 7.2s 一个 2 GB 的仓库 fork 用了 6.3 秒，所以从用户的角度看，无论仓库多大，fork 都只是停顿 6 到 7 秒。整个过程中生产环境一直在运行。在 fork 会话中，尝试列出父仓库的文件，得到的是 Permission denied。就算智能体在 fork 里执行 rm -rf /，代价也只是重新 fork 一份。",
-    "excerpt": "$ time rdc repo fork shop --tag agent-test ... Total: 7.2s 一个 2 GB 的仓库 fork 用了 6.3 秒，所以从用户的角度看，无论仓库多大，fork 都只是停顿 6 到 7 秒。整个过程中生产环境一直在运行。在 fork 会话中，尝试列...",
+    "body": "$ time rdc repo fork orders --tag agent-test ... Total: 7.2s 一个 2 GB 的仓库 fork 用了 6.3 秒，所以从用户的角度看，无论仓库多大，fork 都只是停顿 6 到 7 秒。整个过程中生产环境一直在运行。在 fork 会话中，尝试列出父仓库的文件，得到的是 Permission denied。就算智能体在 fork 里执行 rm -rf /，代价也只是重新 fork 一份。",
+    "excerpt": "$ time rdc repo fork orders --tag agent-test ... Total: 7.2s 一个 2 GB 的仓库 fork 用了 6.3 秒，所以从用户的角度看，无论仓库多大，fork 都只是停顿 6 到 7 秒。整个过程中生产环境一直在运行。在 fork 会话中，尝...",
     "category": "Blog",
     "page": "/zh/blog/i-tested-rediacc-against-the-pocketos-incident",
     "fragment": "try-three-fork-and-work-on-the-fork",
@@ -598,7 +598,7 @@
   {
     "id": "search-4868",
     "content": "让生产凭证留在副本之外",
-    "body": "本文最初发布时，还剩一个缺口：fork 会复制应用的数据，而数据里存放的任何线上 Stripe、AWS 或 Railway 密钥都会一并带过去。用这些密钥发起的调用，在外部服务看来就是生产环境。 按仓库密钥补上了这个缺口。密钥与仓库数据分开存放，所以 fork 启动时密钥列表是空的，它的容器启动时没有任何生产凭证。密钥是只写的：无论是人类还是智能体，rdc repo secret get 返回的都只是摘要，从不返回值。智能体可以通过 MCP 列出密钥名称，但看不到值。 rdc repo secret set shop --key STRIPE_KEY --value - --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork shop --tag agent-test rdc repo secret list shop:agent-test # empty 完整的操作指引见 仓库 § 密钥。",
+    "body": "本文最初发布时，还剩一个缺口：fork 会复制应用的数据，而数据里存放的任何线上 Stripe、AWS 或 Railway 密钥都会一并带过去。用这些密钥发起的调用，在外部服务看来就是生产环境。 按仓库密钥补上了这个缺口。密钥与仓库数据分开存放，所以 fork 启动时密钥列表是空的，它的容器启动时没有任何生产凭证。密钥是只写的：无论是人类还是智能体，rdc repo secret get 返回的都只是摘要，从不返回值。智能体可以通过 MCP 列出密钥名称，但看不到值。 rdc repo secret set orders --key STRIPE_KEY --value - --current \"\" # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file rdc repo fork orders --tag agent-test rdc repo secret list orders:agent-test # empty 完整的操作指引见 仓库 § 密钥。",
     "excerpt": "本文最初发布时，还剩一个缺口：fork 会复制应用的数据，而数据里存放的任何线上 Stripe、AWS 或 Railway 密钥都会一并带过去。用这些密钥发起的调用，在外部服务看来就是生产环境。 按仓库密钥补上了这个缺口。密钥与仓库数据分开存放，所以 fork 启动时密钥列表是空的，它的容器启动时没...",
     "category": "Blog",
     "page": "/zh/blog/i-tested-rediacc-against-the-pocketos-incident",
@@ -976,8 +976,8 @@
   {
     "id": "search-4902",
     "content": "实际操作",
-    "body": "下面是针对一个生产仓库、由一名工程师执行的每周例行流程。这里的仓库名为 shop。 1. 复制生产环境。 标签里带上 ISO 周数，记录一看就懂。 rdc repo fork shop --tag drill-2026w19 rdc repo up shop:drill-2026w19 2. 在副本上应用待测试的变更。 rdc term connect shop:drill-2026w19 -c \"apt-get install -y openssl=3.5.5-1\" 这个会话只在副本内部运行。仓库之间的隔离见架构。 3. 针对副本自己的 URL 运行团队的冒烟测试。 这一步由团队负责：健康检查端点、登录、一笔真实交易。 4. 证明可以恢复。 用一个临时名称恢复快照并进行比较，就能证明备份可以打开且内容一致： rdc backup verify shop --restore-test rdc backup check shop --restore-test 会用临时名称恢复快照、进行比较，然后删除副本。rdc backup check shop 会用口令打开一个最近的快照并恢复一个文件。通过检查的快照会被标记为 proven（验证与修复备份）。 5. 记录并清理。 rdc repo delete shop:drill-2026w19 -y 当演练通过 Web 控制台或 rdc --proxy 执行时，每一步及其结果都会出现在组织的运行记录中，于是 fork、测试会话、验证和删除构成一条带日期的完整轨迹。此外，通过 rdc 进行的配置变更、拒绝和明文查看，都会写入一个本地日志文件，每一行都与前一行链接，并由 rdc config audit verify 校验（审计日志）。 一名工程师每周执行一次，一年下来就有 52 份带日期的演练记录，而不是一份。",
-    "excerpt": "下面是针对一个生产仓库、由一名工程师执行的每周例行流程。这里的仓库名为 shop。 1. 复制生产环境。 标签里带上 ISO 周数，记录一看就懂。 rdc repo fork shop --tag drill-2026w19 rdc repo up shop:drill-2026w19 2. 在副本...",
+    "body": "下面是针对一个生产仓库、由一名工程师执行的每周例行流程。这里的仓库名为 orders。 1. 复制生产环境。 标签里带上 ISO 周数，记录一看就懂。 rdc repo fork orders --tag drill-2026w19 rdc repo up orders:drill-2026w19 2. 在副本上应用待测试的变更。 rdc term connect orders:drill-2026w19 -c \"apt-get install -y openssl=3.5.5-1\" 这个会话只在副本内部运行。仓库之间的隔离见架构。 3. 针对副本自己的 URL 运行团队的冒烟测试。 这一步由团队负责：健康检查端点、登录、一笔真实交易。 4. 证明可以恢复。 用一个临时名称恢复快照并进行比较，就能证明备份可以打开且内容一致： rdc backup verify orders --restore-test rdc backup check orders --restore-test 会用临时名称恢复快照、进行比较，然后删除副本。rdc backup check orders 会用口令打开一个最近的快照并恢复一个文件。通过检查的快照会被标记为 proven（验证与修复备份）。 5. 记录并清理。 rdc repo delete orders:drill-2026w19 -y 当演练通过 Web 控制台或 rdc --proxy 执行时，每一步及其结果都会出现在组织的运行记录中，于是 fork、测试会话、验证和删除构成一条带日期的完整轨迹。此外，通过 rdc 进行的配置变更、拒绝和明文查看，都会写入一个本地日志文件，每一行都与前一行链接，并由 rdc config audit verify 校验（审计日志）。 一名工程师每周执行一次，一年下来就有 52 份带日期的演练记录，而不是一份。",
+    "excerpt": "下面是针对一个生产仓库、由一名工程师执行的每周例行流程。这里的仓库名为 orders。 1. 复制生产环境。 标签里带上 ISO 周数，记录一看就懂。 rdc repo fork orders --tag drill-2026w19 rdc repo up orders:drill-2026w19...",
     "category": "Blog",
     "page": "/zh/blog/nis2-effectiveness-without-theatre",
     "fragment": "what-it-looks-like",
@@ -988,7 +988,7 @@
   {
     "id": "search-4903",
     "content": "当事件发生时",
-    "body": "NIS2 Article 23 规定了三个期限：24 小时内发出早期预警，72 小时内提交事件通报，在该通报后一个月内提交最终报告。团队还在恢复服务的时候，时钟就已经在走了。 通常的取舍是：要么恢复服务照顾客户，要么冻结现场保留证据。有了副本，就不必二选一：fork 被攻陷的仓库，保留其状态用于分析，同时在旁边用最后一份干净的备份恢复服务。 rdc repo fork shop --tag forensic-2026-05-09 rdc repo pull shop:serving-2026-05-09 --from offsite rdc repo up shop:serving-2026-05-09 在付费方案中，宣布一起事件后会启动 24 小时和 72 小时两个计时器，最终报告的一个月期限则从事件通报起算。三份格式为已签名的 JSON、STIX 2.1 或 PDF 的分阶段报告正在计划中，在 Rediacc 托管的账户上尚不可用（事件报告）。网络流量记录正在计划中，在 Rediacc 托管的账户上尚不可用。它们显示的是流量大小和目的地，而不是内容（取证）。",
+    "body": "NIS2 Article 23 规定了三个期限：24 小时内发出早期预警，72 小时内提交事件通报，在该通报后一个月内提交最终报告。团队还在恢复服务的时候，时钟就已经在走了。 通常的取舍是：要么恢复服务照顾客户，要么冻结现场保留证据。有了副本，就不必二选一：fork 被攻陷的仓库，保留其状态用于分析，同时在旁边用最后一份干净的备份恢复服务。 rdc repo fork orders --tag forensic-2026-05-09 rdc repo pull orders:serving-2026-05-09 --from offsite rdc repo up orders:serving-2026-05-09 在付费方案中，宣布一起事件后会启动 24 小时和 72 小时两个计时器，最终报告的一个月期限则从事件通报起算。三份格式为已签名的 JSON、STIX 2.1 或 PDF 的分阶段报告正在计划中，在 Rediacc 托管的账户上尚不可用（事件报告）。网络流量记录正在计划中，在 Rediacc 托管的账户上尚不可用。它们显示的是流量大小和目的地，而不是内容（取证）。",
     "excerpt": "NIS2 Article 23 规定了三个期限：24 小时内发出早期预警，72 小时内提交事件通报，在该通报后一个月内提交最终报告。团队还在恢复服务的时候，时钟就已经在走了。 通常的取舍是：要么恢复服务照顾客户，要么冻结现场保留证据。有了副本，就不必二选一：fork 被攻陷的仓库，保留其状态用于分析...",
     "category": "Blog",
     "page": "/zh/blog/nis2-effectiveness-without-theatre",
@@ -1000,8 +1000,8 @@
   {
     "id": "search-4904",
     "content": "实测证据",
-    "body": "复制速度： 在一台磁盘几乎写满的生产机器上，一个 128 GB 的生产仓库端到端 fork 用了 7.2 秒（PocketOS 测试）。其他硬件和仓库结构会得出不同的数字；演练流程应当在团队自己最大的仓库上计时。 恢复证据： 只有在 rdc backup check shop 或 --restore-test 用口令打开了真实内容之后，快照才会被标记为 proven（验证与修复备份）。 防篡改证据： 本地审计日志把每一行都与前一行链接起来，所以任何一行被编辑或删除，链条都会从那一点开始断开（审计日志）。",
-    "excerpt": "复制速度： 在一台磁盘几乎写满的生产机器上，一个 128 GB 的生产仓库端到端 fork 用了 7.2 秒（PocketOS 测试）。其他硬件和仓库结构会得出不同的数字；演练流程应当在团队自己最大的仓库上计时。 恢复证据： 只有在 rdc backup check shop 或 --restore...",
+    "body": "复制速度： 在一台磁盘几乎写满的生产机器上，一个 128 GB 的生产仓库端到端 fork 用了 7.2 秒（PocketOS 测试）。其他硬件和仓库结构会得出不同的数字；演练流程应当在团队自己最大的仓库上计时。 恢复证据： 只有在 rdc backup check orders 或 --restore-test 用口令打开了真实内容之后，快照才会被标记为 proven（验证与修复备份）。 防篡改证据： 本地审计日志把每一行都与前一行链接起来，所以任何一行被编辑或删除，链条都会从那一点开始断开（审计日志）。",
+    "excerpt": "复制速度： 在一台磁盘几乎写满的生产机器上，一个 128 GB 的生产仓库端到端 fork 用了 7.2 秒（PocketOS 测试）。其他硬件和仓库结构会得出不同的数字；演练流程应当在团队自己最大的仓库上计时。 恢复证据： 只有在 rdc backup check orders 或 --resto...",
     "category": "Blog",
     "page": "/zh/blog/nis2-effectiveness-without-theatre",
     "fragment": "proof",
@@ -1165,7 +1165,7 @@
   {
     "id": "search-4919",
     "content": "实际操作",
-    "body": "下面是一个示意性的登记条目，用来展示变化的形态。公司、供应商和数字都是虚构的：一家有 280 名员工、被归类为重要实体的制造企业。 | 字段 | 之前：SaaS 备份 | |---|---| | 供应商 | Acme Backup SaaS | | 等级 | 关键 | | 处理的数据 | 生产数据库、客户个人身份信息、财务记录 | | 分包处理方 | AWS (eu-central-1)、Datadog、Stripe、Zendesk | | 密钥托管 | 由供应商管理（当前方案不支持客户自带密钥） | | 退出计划 | “合同终止后 30 天内以 CSV 格式导出数据” | | 字段 | 之后：在 IaaS 提供商上自托管 | |---|---| | 供应商 | (1) Rediacc，软件许可；(2) IaaS 提供商 | | 等级 | (1) 非关键，不涉及数据平面；(2) 关键，数据平面由客户控制 | | 处理的数据 | (1) 无；(2) 加密卷，密钥由客户持有 | | 分包处理方 | (1) 自托管使用时无；(2) 以 IaaS 提供商的数据处理协议所列为准 | | 密钥托管 | 客户 | | 退出计划 | 从第二台机器执行 rdc repo pull shop --from-machine backup-1，或从已存储的快照执行 rdc backup restore shop@server-1 -m server-1 --as shop-restored | 关键条目转移到了 IaaS 提供商身上，大多数团队本来就在评估这层关系，也早已签有数据处理协议。软件供应商则变成了一个许可条目。",
+    "body": "下面是一个示意性的登记条目，用来展示变化的形态。公司、供应商和数字都是虚构的：一家有 280 名员工、被归类为重要实体的制造企业。 | 字段 | 之前：SaaS 备份 | |---|---| | 供应商 | Acme Backup SaaS | | 等级 | 关键 | | 处理的数据 | 生产数据库、客户个人身份信息、财务记录 | | 分包处理方 | AWS (eu-central-1)、Datadog、Stripe、Zendesk | | 密钥托管 | 由供应商管理（当前方案不支持客户自带密钥） | | 退出计划 | “合同终止后 30 天内以 CSV 格式导出数据” | | 字段 | 之后：在 IaaS 提供商上自托管 | |---|---| | 供应商 | (1) Rediacc，软件许可；(2) IaaS 提供商 | | 等级 | (1) 非关键，不涉及数据平面；(2) 关键，数据平面由客户控制 | | 处理的数据 | (1) 无；(2) 加密卷，密钥由客户持有 | | 分包处理方 | (1) 自托管使用时无；(2) 以 IaaS 提供商的数据处理协议所列为准 | | 密钥托管 | 客户 | | 退出计划 | 从第二台机器执行 rdc repo pull orders --from-machine backup-1，或从已存储的快照执行 rdc backup restore orders@server-1 -m server-1 --as orders-restored | 关键条目转移到了 IaaS 提供商身上，大多数团队本来就在评估这层关系，也早已签有数据处理协议。软件供应商则变成了一个许可条目。",
     "excerpt": "下面是一个示意性的登记条目，用来展示变化的形态。公司、供应商和数字都是虚构的：一家有 280 名员工、被归类为重要实体的制造企业。 | 字段 | 之前：SaaS 备份 | |---|---| | 供应商 | Acme Backup SaaS | | 等级 | 关键 | | 处理的数据 | 生产数据库...",
     "category": "Blog",
     "page": "/zh/blog/nis2-supply-chain-self-hosted",
@@ -1354,7 +1354,7 @@
   {
     "id": "search-4936",
     "content": "带来的改变",
-    "body": "Rediacc 用一款运行在客户自己服务器上的产品覆盖数据平面的几类工具： 备份。 定时快照，热备或冷备均可，发往第二台机器，或发往只接收加密数据的 Rediacc 托管存储。首次之后只上传变化的数据，保留策略按仓库设置（备份与恢复）。 灾难恢复。 同样的备份可以在任何装有受支持的 Linux、SSH 能连上的机器上恢复，rdc repo migrate shop --to spare 可以在机器之间迁移仓库。灾难恢复站点可以是另一台租用的服务器，也可以是本地机柜，数据路径上没有灾难恢复厂商的云（交叉备份策略）。 用于测试的生产副本。 fork 是一个仓库的完整副本（数据、配置、容器），几秒内完成，并与原仓库隔离（无风险升级）。 经过证明的恢复。 rdc backup verify shop --restore-test 会用临时名称恢复快照并进行比较，所以证据是一次成功的恢复，而不是一个上传完成的文件（验证与修复备份）。 也就是说，四类工具（备份、灾难恢复、测试数据、即时恢复）合并为一份许可、一套升级决策和一个登记条目。",
+    "body": "Rediacc 用一款运行在客户自己服务器上的产品覆盖数据平面的几类工具： 备份。 定时快照，热备或冷备均可，发往第二台机器，或发往只接收加密数据的 Rediacc 托管存储。首次之后只上传变化的数据，保留策略按仓库设置（备份与恢复）。 灾难恢复。 同样的备份可以在任何装有受支持的 Linux、SSH 能连上的机器上恢复，rdc repo migrate orders --to spare 可以在机器之间迁移仓库。灾难恢复站点可以是另一台租用的服务器，也可以是本地机柜，数据路径上没有灾难恢复厂商的云（交叉备份策略）。 用于测试的生产副本。 fork 是一个仓库的完整副本（数据、配置、容器），几秒内完成，并与原仓库隔离（无风险升级）。 经过证明的恢复。 rdc backup verify orders --restore-test 会用临时名称恢复快照并进行比较，所以证据是一次成功的恢复，而不是一个上传完成的文件（验证与修复备份）。 也就是说，四类工具（备份、灾难恢复、测试数据、即时恢复）合并为一份许可、一套升级决策和一个登记条目。",
     "excerpt": "Rediacc 用一款运行在客户自己服务器上的产品覆盖数据平面的几类工具： 备份。 定时快照，热备或冷备均可，发往第二台机器，或发往只接收加密数据的 Rediacc 托管存储。首次之后只上传变化的数据，保留策略按仓库设置（备份与恢复）。 灾难恢复。 同样的备份可以在任何装有受支持的 Linux、SS...",
     "category": "Blog",
     "page": "/zh/blog/nis2-the-real-bill",
@@ -1531,8 +1531,8 @@
   {
     "id": "search-4952",
     "content": "1. 询问每个容器运行着什么",
-    "body": "镜像标签不会告诉你里面是哪个版本的 PHP，而发行版软件包在安全修复前后可能报告同一个 nginx 版本号。所以我们一次一个仓库，直接询问每个正在运行的容器： rdc term connect shop -c 'for c in $(docker ps --format \"{{.Names}}\"); do echo \"$c: $(docker exec \"$c\" sh -c \"nginx -v 2>&1; php -v 2>/dev/null | head -1\")\" done' 研判漏斗：43 个容器，13 个装有 nginx 或 PHP，13 个运行旧版本，6 个已暴露 有 13 个容器装有 nginx 或 PHP，而且这 13 个全都早于修复版本。看起来像是 13 个紧急事件。",
-    "excerpt": "镜像标签不会告诉你里面是哪个版本的 PHP，而发行版软件包在安全修复前后可能报告同一个 nginx 版本号。所以我们一次一个仓库，直接询问每个正在运行的容器： rdc term connect shop -c 'for c in $(docker ps --format \"{{.Names}}\");...",
+    "body": "镜像标签不会告诉你里面是哪个版本的 PHP，而发行版软件包在安全修复前后可能报告同一个 nginx 版本号。所以我们一次一个仓库，直接询问每个正在运行的容器： rdc term connect orders -c 'for c in $(docker ps --format \"{{.Names}}\"); do echo \"$c: $(docker exec \"$c\" sh -c \"nginx -v 2>&1; php -v 2>/dev/null | head -1\")\" done' 研判漏斗：43 个容器，13 个装有 nginx 或 PHP，13 个运行旧版本，6 个已暴露 有 13 个容器装有 nginx 或 PHP，而且这 13 个全都早于修复版本。看起来像是 13 个紧急事件。",
+    "excerpt": "镜像标签不会告诉你里面是哪个版本的 PHP，而发行版软件包在安全修复前后可能报告同一个 nginx 版本号。所以我们一次一个仓库，直接询问每个正在运行的容器： rdc term connect orders -c 'for c in $(docker ps --format \"{{.Names}}\"...",
     "category": "Blog",
     "page": "/zh/blog/patching-nginx2root-and-php-fork-first",
     "fragment": "1-ask-every-container-what-it-runs",
@@ -4055,7 +4055,7 @@
   {
     "id": "search-67606",
     "content": "Rediacc 不隔离的内容",
-    "body": "分叉一开始就是父仓库的精确副本。分叉中的代码、数据和 .env 文件与父仓库完全相同。因此，仓库内第三方服务的长期凭证（支付密钥、云访问密钥）可以被在分叉中工作的代理读取，而第三方服务无法区分分叉和生产环境。 | 边界 | 责任方 | |---|---| | 仓库数据、访问范围、代理防护、审计日志、部署时的密钥注入 | Rediacc | | 使用密钥的应用代码，以及烘焙进镜像的凭证 | 仓库开发者 | 内置的缓解措施是每仓库密钥。它们与仓库磁盘分开存放，不会复制到分叉中，所以分叉启动时的密钥映射为空。同样的 --current 关卡也保护着它们。一个仓库中的 compose 文件不能引用另一个仓库的密钥。 还有两项做法可以补上剩余的缺口： 不要把生产凭证放进仓库自己的文件。提交进镜像的 .env，或在 up() 期间写入卷的凭证，都会被复制到每个分叉。请把现有的凭证迁移到每仓库密钥中。 在应用允许的情况下，限制分叉的出站网络。新分叉使用 registry 策略：分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。rdc repo policy set <fork> --egress 可以把它收窄为 none，或放宽为一份主机列表（分叉出站）。",
+    "body": "分叉一开始就是父仓库的精确副本。分叉中的代码、数据和 .env 文件与父仓库完全相同。因此，仓库内第三方服务的长期凭证（支付密钥、云访问密钥）可以被在分叉中工作的代理读取，而第三方服务无法区分分叉和生产环境。 | 边界 | 责任方 | |---|---| | 仓库数据、访问范围、代理防护、审计日志、部署时的密钥注入 | Rediacc | | 使用密钥的应用代码，以及烘焙进镜像的凭证 | 仓库开发者 | 内置的缓解措施是每仓库密钥。它们与仓库磁盘分开存放，不会复制到分叉中，所以分叉启动时的密钥映射为空。同样的 --current 关卡也保护着它们。一个仓库中的 compose 文件不能引用另一个仓库的密钥。 还有两项做法可以补上剩余的缺口： 不要把生产凭证放进仓库自己的文件。提交进镜像的 .env，或在 up() 期间写入卷的凭证，都会被复制到每个分叉。请把现有的凭证迁移到每仓库密钥中。 在应用允许的情况下，限制分叉的出站网络。新分叉使用 registry 策略：分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。分叉本身仍可通过所在机器的域名服务器解析名称，而 none 会连这一点也禁止。rdc repo policy set <fork> --egress 可以把它收窄为 none，或放宽为一份主机列表（分叉出站）。",
     "excerpt": "分叉一开始就是父仓库的精确副本。分叉中的代码、数据和 .env 文件与父仓库完全相同。因此，仓库内第三方服务的长期凭证（支付密钥、云访问密钥）可以被在分叉中工作的代理读取，而第三方服务无法区分分叉和生产环境。 | 边界 | 责任方 | |---|---| | 仓库数据、访问范围、代理防护、审计日志、...",
     "category": "Documentation",
     "page": "/zh/docs/ai-agents-safety-secrets",
@@ -5560,7 +5560,7 @@
   {
     "id": "search-67741",
     "content": "定义策略",
-    "body": "rdc backup strategy set hourly-hot --destination hosted --cron \"0 \" --mode hot --bwlimit 20M --enable rdc backup strategy set weekly-cold --destination hosted --cron \"15 3 0\" --mode cold --include shop,mail --enable | 选项 | 作用 | |--------|--------| | --destination <name> | 目标位置的标签。加上 --target <storeId> 可选择存储，参见备份目标位置 | | --cron <expression> | 计划，例如 \"0 2 *\" | | --mode <hot\\|cold> | 备份模式 | | --bwlimit、--read-bwlimit、--cpu-limit | 上传、磁盘读取和 CPU 的上限。none 会清除后两项 | | --include <repos>、--exclude <repos> | 以逗号分隔的过滤条件。设置其中一个会清除另一个，none 会清除过滤条件 | | --include-forks、--no-include-forks | 同时备份策略涵盖的每个仓库的分叉。默认关闭 | | --retention <spec> | 例如 last=7,daily=7,weekly=4,monthly=6。none 会移除它。它作用于哪些应用，参见声明策略 | | --rpo、--repo-rpo、--repo-cell-size | 参见关键级备份 | | --enable、--disable | 开启或关闭策略 | 保存策略时，未知的名称会被拒绝。 用 rdc backup strategy list 和 rdc backup strategy show <name> 列出和查看。用 rdc backup strategy remove <name> 移除，加上 --unbind 会从每台机器上解除绑定，加上 --destination <name> 则只移除某一个目标位置。",
+    "body": "rdc backup strategy set hourly-hot --destination hosted --cron \"0 \" --mode hot --bwlimit 20M --enable rdc backup strategy set weekly-cold --destination hosted --cron \"15 3 0\" --mode cold --include orders,mail --enable | 选项 | 作用 | |--------|--------| | --destination <name> | 目标位置的标签。加上 --target <storeId> 可选择存储，参见备份目标位置 | | --cron <expression> | 计划，例如 \"0 2 *\" | | --mode <hot\\|cold> | 备份模式 | | --bwlimit、--read-bwlimit、--cpu-limit | 上传、磁盘读取和 CPU 的上限。none 会清除后两项 | | --include <repos>、--exclude <repos> | 以逗号分隔的过滤条件。设置其中一个会清除另一个，none 会清除过滤条件 | | --include-forks、--no-include-forks | 同时备份策略涵盖的每个仓库的分叉。默认关闭 | | --retention <spec> | 例如 last=7,daily=7,weekly=4,monthly=6。none 会移除它。它作用于哪些应用，参见声明策略 | | --rpo、--repo-rpo、--repo-cell-size | 参见关键级备份 | | --enable、--disable | 开启或关闭策略 | 保存策略时，未知的名称会被拒绝。 用 rdc backup strategy list 和 rdc backup strategy show <name> 列出和查看。用 rdc backup strategy remove <name> 移除，加上 --unbind 会从每台机器上解除绑定，加上 --destination <name> 则只移除某一个目标位置。",
     "excerpt": "rdc backup strategy set hourly-hot --destination hosted --cron \"0 \" --mode hot --bwlimit 20M --enable rdc backup strategy set weekly-cold --destinatio...",
     "category": "Documentation",
     "page": "/zh/docs/backup-restore-schedules",
@@ -5572,7 +5572,7 @@
   {
     "id": "search-67742",
     "content": "原始仓库与分叉",
-    "body": "策略备份的是原始仓库。分叉是供工作使用的副本，因此它的备份是可选的。不带 --include 时，策略涵盖数据存储上除配置中记录的分叉以外的所有内容。配置不认识的仓库仍在涵盖范围内。 | 要备份的对象 | 使用 | |------------|-----| | 一个原始仓库 | --include shop | | 一个分叉 | --include shop:test | | 一个原始仓库及其分叉 | --include 'shop:*' | | 所有分叉 | --include-forks | --include 把策略限定在它列出的名称上。要向涵盖所有内容的策略添加一个分叉，请用 --repo-rpo shop:test=24h 为该分叉设置目标，或另建一个策略。--exclude shop 排除原始仓库，--exclude 'shop:*' 则连它的分叉一起排除。 在计算机上用 rdc 创建、删除或提升分叉时，已部署的计划会随之更新。如果命令是通过托管服务运行的、有备份正在运行，或者定时器没有指明账户服务器，计划则保持原样。此时 rdc 会予以说明，运行 rdc backup schedule -m server-1 即可更新。提升之后，原始仓库保留其备份，只是现在备份的是提升后的数据。 当原始仓库被删除，或配置中的某个分叉被改名时，该分叉可能成为原始仓库，而定时器仍然把它排除在外。rdc backup status 会指出这样的应用，并以状态 1 退出。 用 rdc 4.0.1 部署的计划也会备份分叉。更新之后，请使用部署它的那个配置运行一次 rdc backup schedule -m server-1。运行时会先打印继续备份的原始仓库和被排除的分叉，--dry-run 打印相同内容但不做任何更改。此前一直在备份的分叉会在警告中连同其 id 一起列出，因为在另一个配置中，其中某一个可能是原始仓库。已经存储的快照不会被删除。 在使用 --include-forks 之前，请在共享该配置的每台计算机上更新 rdc：rdc 4.0.1 保存配置时会丢弃此设置。",
+    "body": "策略备份的是原始仓库。分叉是供工作使用的副本，因此它的备份是可选的。不带 --include 时，策略涵盖数据存储上除配置中记录的分叉以外的所有内容。配置不认识的仓库仍在涵盖范围内。 | 要备份的对象 | 使用 | |------------|-----| | 一个原始仓库 | --include orders | | 一个分叉 | --include orders:test | | 一个原始仓库及其分叉 | --include 'orders:*' | | 所有分叉 | --include-forks | --include 把策略限定在它列出的名称上。要向涵盖所有内容的策略添加一个分叉，请用 --repo-rpo orders:test=24h 为该分叉设置目标，或另建一个策略。--exclude orders 排除原始仓库，--exclude 'orders:*' 则连它的分叉一起排除。 在计算机上用 rdc 创建、删除或提升分叉时，已部署的计划会随之更新。如果命令是通过托管服务运行的、有备份正在运行，或者定时器没有指明账户服务器，计划则保持原样。此时 rdc 会予以说明，运行 rdc backup schedule -m server-1 即可更新。提升之后，原始仓库保留其备份，只是现在备份的是提升后的数据。 当原始仓库被删除，或配置中的某个分叉被改名时，该分叉可能成为原始仓库，而定时器仍然把它排除在外。rdc backup status 会指出这样的应用，并以状态 1 退出。 用 rdc 4.0.1 部署的计划也会备份分叉。更新之后，请使用部署它的那个配置运行一次 rdc backup schedule -m server-1。运行时会先打印继续备份的原始仓库和被排除的分叉，--dry-run 打印相同内容但不做任何更改。此前一直在备份的分叉会在警告中连同其 id 一起列出，因为在另一个配置中，其中某一个可能是原始仓库。已经存储的快照不会被删除。 在使用 --include-forks 之前，请在共享该配置的每台计算机上更新 rdc：rdc 4.0.1 保存配置时会丢弃此设置。",
     "excerpt": "策略备份的是原始仓库。分叉是供工作使用的副本，因此它的备份是可选的。不带 --include 时，策略涵盖数据存储上除配置中记录的分叉以外的所有内容。配置不认识的仓库仍在涵盖范围内。 | 要备份的对象 | 使用 | |------------|-----| | 一个原始仓库 | --include...",
     "category": "Documentation",
     "page": "/zh/docs/backup-restore-schedules",
@@ -6617,7 +6617,7 @@
   {
     "id": "search-67834",
     "content": "1.11 field",
-    "body": "Pointer-addressed config field operations (get/set/unset/rotate/list). JSON Pointers (RFC 6901) like /credentials/cfDnsApiToken. <a id=\"cli-local-config-field-get\"></a> #### get Read a single config value by JSON Pointer. Sensitive fields redact unless --reveal (humans only). rdc config field get [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --pointer <pointer> | JSON Pointer to the field (e.g. /credentials/cfDnsApiToken) | 是 | - | | --reveal | Show plaintext for sensitive values (interactive TTY only; audited) | 否 | - | | --digest | Print the SHA-256 digest instead of the value (safe to share with agents) | 否 | - | <a id=\"cli-local-config-field-set\"></a> #### set Write a config value at a JSON Pointer. Sensitive paths require --current (knowledge-gate). rdc config field set [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --pointer <pointer> | JSON Pointer to the field (e.g. /credentials/cfDnsApiToken) | 是 | - | | --new <value> | New value (parsed as JSON if it looks like JSON: {, [, \", true/false/null/number). Pass - to read it from stdin. | 是 | - | | --current <value> | Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass - to read it from stdin. | 否 | - | <a id=\"cli-local-config-field-set-card\"></a> 此命令回答的问题 set a config field write a value into the config change a config value by pointer update one field of the config edit the config at a path 适用于 set a config field write a value into the config <a id=\"cli-local-config-field-unset\"></a> #### unset Delete a config value at a JSON Pointer. Sensitive paths require --current. rdc config field unset [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --pointer <pointer> | JSON Pointer to the field (e.g. /credentials/cfDnsApiToken) | 是 | - | | --current <value> | Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass - to read it from stdin. | 否 | - | <a id=\"cli-local-config-field-unset-card\"></a> 此命令回答的问题 delete a config field remove a value from the config unset a config pointer erase one config field drop a value at a path 适用于 delete a config field remove a value from the config <a id=\"cli-local-config-field-rotate\"></a> #### rotate Rotate a sensitive value without --current. Interactive TTY only; loudly audited. rdc config field rotate [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --pointer <pointer> | JSON Pointer to the sensitive field (e.g. /credentials/cfDnsApiToken) | 是 | - | | --new <value> | New value. Pass - to read it from stdin. | 是 | - | <a id=\"cli-local-config-field-list\"></a> #### list List every registered sensitivity pointer template with its kind and commit/encrypt policy. rdc config field list [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --sensitive | Show only sensitive (non-public) templates | 否 | - | <a id=\"cli-local-config-field-list-card\"></a> 此命令回答的问题 which config fields are sensitive list field policies show the encrypted fields what are the sensitivity pointers which values get encrypted 适用于 which config fields are sensitive list field policies <a id=\"cli-local-config-edit\"></a>",
+    "body": "Pointer-addressed config field operations (get/set/unset/rotate/list). JSON Pointers (RFC 6901) like /credentials/cfDnsApiToken. <a id=\"cli-local-config-field-get\"></a> #### get Read a single config value by JSON Pointer. Sensitive fields redact unless --reveal (humans only). rdc config field get [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --pointer <pointer> | JSON Pointer to the field (e.g. /credentials/cfDnsApiToken) | 是 | - | | --reveal | Show plaintext for sensitive values (interactive TTY only; audited) | 否 | - | | --digest | Print the SHA-256 digest instead of the value (safe to share with agents) | 否 | - | <a id=\"cli-local-config-field-set\"></a> #### set Write a config value at a JSON Pointer. Sensitive paths require --current (knowledge-gate). rdc config field set [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --pointer <pointer> | JSON Pointer to the field (e.g. /credentials/cfDnsApiToken) | 是 | - | | --new <value> | New value (parsed as JSON if it looks like JSON: {, [, \", true/false/null/number). Pass - to read it from stdin. | 是 | - | | --current <value> | Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass - to read it from stdin. | 否 | - | <a id=\"cli-local-config-field-set-card\"></a> 此命令回答的问题 set a config field write a value into the config change a config value by pointer update one field of the config edit the config at a path 适用于 set a config field write a value into the config <a id=\"cli-local-config-field-unset\"></a> #### unset Delete a config value at a JSON Pointer. Sensitive paths require --current. rdc config field unset [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --pointer <pointer> | JSON Pointer to the field (e.g. /credentials/cfDnsApiToken) | 是 | - | | --current <value> | Current value, required when a sensitive value changes, also below the pointer (knowledge-gate proof). For a pointer above several values, the JSON of all of them; null when nothing is there yet. A console recipe is part of one guarded value: name /console/recipes and the JSON of all recipes. Pass - to read it from stdin. | 否 | - | <a id=\"cli-local-config-field-unset-card\"></a> 此命令回答的问题 delete a config field remove a value from the config unset a config pointer erase one config field drop a value at a path 适用于 delete a config field remove a value from the config <a id=\"cli-local-config-field-rotate\"></a> #### rotate Rotate a sensitive value without --current. Only a person at a terminal can do it. The new value can come from a pipe. The audit log records it. rdc config field rotate [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --pointer <pointer> | JSON Pointer to the sensitive field (e.g. /credentials/cfDnsApiToken) | 是 | - | | --new <value> | New value. Pass - to keep it off the command line: a pipe is read to its end, and at a terminal it is asked for and not shown. | 是 | - | <a id=\"cli-local-config-field-list\"></a> #### list List every registered sensitivity pointer template with its kind and commit/encrypt policy. rdc config field list [options] | 标志 | 描述 | 必填 | 默认值 | |------|-------------|----------|---------| | --sensitive | Show only sensitive (non-public) templates | 否 | - | <a id=\"cli-local-config-field-list-card\"></a> 此命令回答的问题 which config fields are sensitive list field policies show the encrypted fields what are the sensitivity pointers which values get encrypted 适用于 which config fields are sensitive list field policies <a id=\"cli-local-config-edit\"></a>",
     "excerpt": "Pointer-addressed config field operations (get/set/unset/rotate/list). JSON Pointers (RFC 6901) like /credentials/cfDnsApiToken. <a id=\"cli-local-conf...",
     "category": "Documentation",
     "page": "/zh/docs/cli-application",
@@ -12412,8 +12412,8 @@
   {
     "id": "search-68334",
     "content": "在集群中创建仓库",
-    "body": "仓库的归属决定其运行环境。没有类型参数。 rdc repo create shop -m server-1 --size 10G # Docker repository on a machine rdc repo create shop --datastore prod --size 10G # Kubernetes repository: namespace \"shop\" in cluster \"prod\" 大多数仓库命令都接受 Kubernetes 仓库，并自行解析其位置：fork、push、pull、up、down、resize、sync 等等。若要直接使用 kubectl： rdc cluster kubeconfig prod # fetches and caches the kubeconfig, prints the KUBECONFIG export",
-    "excerpt": "仓库的归属决定其运行环境。没有类型参数。 rdc repo create shop -m server-1 --size 10G # Docker repository on a machine rdc repo create shop --datastore prod --size 10G # K...",
+    "body": "仓库的归属决定其运行环境。没有类型参数。 rdc repo create orders -m server-1 --size 10G # Docker repository on a machine rdc repo create orders --datastore prod --size 10G # Kubernetes repository: namespace \"orders\" in cluster \"prod\" 大多数仓库命令都接受 Kubernetes 仓库，并自行解析其位置：fork、push、pull、up、down、resize、sync 等等。若要直接使用 kubectl： rdc cluster kubeconfig prod # fetches and caches the kubeconfig, prints the KUBECONFIG export",
+    "excerpt": "仓库的归属决定其运行环境。没有类型参数。 rdc repo create orders -m server-1 --size 10G # Docker repository on a machine rdc repo create orders --datastore prod --size 10G...",
     "category": "Documentation",
     "page": "/zh/docs/kubernetes",
     "fragment": "create-a-repository-in-a-cluster",
@@ -12436,8 +12436,8 @@
   {
     "id": "search-68336",
     "content": "分叉仓库",
-    "body": "rdc repo fork shop --tag joseph 这会在同一个集群中创建命名空间 shop-joseph，复制每个卷，并部署工作负载。有 Cloudflare 令牌时，分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见网络。",
-    "excerpt": "rdc repo fork shop --tag joseph 这会在同一个集群中创建命名空间 shop-joseph，复制每个卷，并部署工作负载。有 Cloudflare 令牌时，分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见网络。",
+    "body": "rdc repo fork orders --tag joseph 这会在同一个集群中创建命名空间 orders-joseph，复制每个卷，并部署工作负载。有 Cloudflare 令牌时，分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见网络。",
+    "excerpt": "rdc repo fork orders --tag joseph 这会在同一个集群中创建命名空间 orders-joseph，复制每个卷，并部署工作负载。有 Cloudflare 令牌时，分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见网...",
     "category": "Documentation",
     "page": "/zh/docs/kubernetes",
     "fragment": "fork-a-repository",
@@ -18477,7 +18477,7 @@
   {
     "id": "search-68875",
     "content": "分叉的出站流量",
-    "body": "--egress <policy> 设置分叉可以在网络上访问什么：none、registry、open，或以逗号分隔的主机列表。在除 none 以外的任何策略下，分叉的镜像都由它自己的 Docker 守护进程从已知的容器镜像仓库下载。--egress-shells bound|exempt 选择终端和 VS Code 的 shell 是否遵循该策略。 没有人为其指定策略的分叉使用 registry：分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。要让分叉向外连接，请指明它需要的地址：rdc repo policy set shop:test --egress api.example.com。分叉中自行向某个镜像仓库发请求的程序，也需要把该仓库的主机列在其中。 分叉持有应用的真实数据和密码，因此谁可以放开它的网络很重要： | 内容 | 终端前的人 | AI 代理、脚本 | |---|---|---| | 为容器指定单个名称和单个地址 | 可以 | 可以，最多 16 个，除非有人设置了 none | | 整个互联网（open）或 10.0.0.0/8 这样的网段 | 可以 | 不可以 | | 让它自己的终端访问互联网（--egress-shells exempt） | 可以 | 可以 | | 让邮件发送程序、定时任务和后台任务服务运行（--workers run） | 可以 | 不可以 | | 关闭网络、暂停后台任务服务 | 可以 | 可以 | 代理也可以指明一个真实邮件服务的地址。rdc repo policy get shop:test 和 rdc machine status <machine> 会显示是谁在什么时候指定了哪个地址。 名称必须是某一台主机的名称：代理指定 com、github.io 或 127.1 会被拒绝。代理给出的一个名称最多放开 32 个公网地址，并且每隔几分钟重新解析一次。策略是按地址生效的。位于 CDN 等共享前端之后的名称，也会同时放开那里的其他网站。 分叉同样访问不到它所在机器的其余部分：访问不了其他仓库、路由器，也访问不了主机上的邮件服务器。如果应用要调用它自己的公网名称，例如位于 auth-test.example.com 的登录页面，就需要把该名称写进策略。如果该名称指向本机且由代理给出，则只开放 80 和 443 端口。位于自有路由器（NAT）之后的机器不知道自己的公网地址，因此在那里会开放该地址的所有端口。这样一来，分叉就能使用本机上任何应用通过 Web 向公众提供的一切，包括真实的应用。 该策略适用于容器。分叉的终端有单独的设置：--egress-shells bound 是默认值，让终端受同一策略约束。当 AI 代理在分叉中工作时，请保持这个设置。 分叉中的容器使用 --network host 或 none。在其网络受限期间，其他 Docker 网络会被拒绝。",
+    "body": "--egress <policy> 设置分叉可以在网络上访问什么：none、registry、open，或以逗号分隔的主机列表。在除 none 以外的任何策略下，分叉的镜像都由它自己的 Docker 守护进程从已知的容器镜像仓库下载。--egress-shells bound|exempt 选择终端和 VS Code 的 shell 是否遵循该策略。 没有人为其指定策略的分叉使用 registry：分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。要让分叉向外连接，请指明它需要的地址：rdc repo policy set orders:test --egress api.example.com。分叉中自行向某个镜像仓库发请求的程序，也需要把该仓库的主机列在其中。分叉仍可通过所在机器的域名服务器解析名称，并可凭令牌读取该机器的指标。--egress none 会连名称解析一并禁止。 分叉持有应用的真实数据和密码，因此谁可以放开它的网络很重要： | 内容 | 终端前的人 | AI 代理、脚本 | |---|---|---| | 为容器指定单个名称和单个地址 | 可以 | 可以，最多 16 个，除非有人设置了 none | | 整个互联网（open）或 10.0.0.0/8 这样的网段 | 可以 | 不可以 | | 让它自己的终端访问互联网（--egress-shells exempt） | 可以 | 可以 | | 让邮件发送程序、定时任务和后台任务服务运行（--workers run） | 可以 | 不可以 | | 关闭网络、暂停后台任务服务 | 可以 | 可以 | 代理也可以指明一个真实邮件服务的地址。rdc repo policy get orders:test 和 rdc machine status <machine> 会显示是谁在什么时候指定了哪个地址。 名称必须是某一台主机的名称：代理指定 com、github.io 或 127.1 会被拒绝。代理给出的一个名称最多放开 32 个公网地址，并且每隔几分钟重新解析一次。策略是按地址生效的。位于 CDN 等共享前端之后的名称，也会同时放开那里的其他网站。 分叉同样访问不到它所在机器的其余部分：访问不了其他仓库、路由器，也访问不了主机上的邮件服务器。如果应用要调用它自己的公网名称，例如位于 auth-test.example.com 的登录页面，就需要把该名称写进策略。如果该名称指向本机且由代理给出，则只开放 80 和 443 端口。位于自有路由器（NAT）之后的机器不知道自己的公网地址，因此在那里会开放该地址的所有端口。这样一来，分叉就能使用本机上任何应用通过 Web 向公众提供的一切，包括真实的应用。 该策略适用于容器。分叉的终端有单独的设置：--egress-shells bound 是默认值，让终端受同一策略约束。当 AI 代理在分叉中工作时，请保持这个设置。 分叉中的容器使用 --network host 或 none。在其网络受限期间，其他 Docker 网络会被拒绝。",
     "excerpt": "--egress <policy> 设置分叉可以在网络上访问什么：none、registry、open，或以逗号分隔的主机列表。在除 none 以外的任何策略下，分叉的镜像都由它自己的 Docker 守护进程从已知的容器镜像仓库下载。--egress-shells bound|exempt 选择终端...",
     "category": "Documentation",
     "page": "/zh/docs/repositories-limits",
@@ -18489,7 +18489,7 @@
   {
     "id": "search-68876",
     "content": "分叉中的后台任务服务",
-    "body": "分叉会暂停那些发送邮件、执行定时任务或处理队列的服务。renet compose up 不会启动它们，Docker 也会拒绝以任何其他方式启动它们。如果某个 up() 需要其中一个服务，例如使用 renet compose exec worker，它会失败并指出该服务的名称。单独的命令仍可在后台任务服务的镜像中运行，例如数据库迁移：renet compose run worker bin/migrate。服务通过两种方式识别： 它带有 rediacc.park 标签。 它的名称中以完整单词的形式包含以下之一：cron、crond、cronjob、scheduler、mailer、smtp、worker、queue、webhook、celery、celerybeat、celeryworker、beat、sidekiq。单词后带复数或数字也算，如 mail-worker-2 或 webhooks。mail 后面跟另一个单词也算，如 mail-sender。只是单词的一部分则不算：micronaut 会照常运行。 未被识别的服务不会被暂停，即使它自己发送邮件也是如此。给它加上标签 rediacc.park 即可指明它。反过来，只是名称像后台任务服务的服务，例如名为 queue 的消息代理，需要加上标签 rediacc.park: none 才会启动。 rdc repo policy set shop:test --workers run 让这些服务从该分叉下次启动起在这一个分叉中运行，--workers held 则重新暂停它们。分叉的网络仍按其策略执行，因此在 registry 下运行的邮件发送程序依然连不上任何邮件服务器。只有终端前的人才能下达 run。该命令会拒绝 AI 代理、脚本和 --yes。 在 Kubernetes 集群上，下次启动会恢复 Rediacc 此前停止的 CronJob 和后台任务服务。被别人暂停的 CronJob 会保持暂停状态，命令会指出它的名称。分叉的网络策略不覆盖集群：--egress 对其中的 Pod 不起作用。 | 分叉发生了什么 | 它的网络策略和后台任务服务 | |---|---| | 再次分叉，或推送到另一台机器 | 新副本从 registry 和 held 开始 | | 用 rdc repo migrate 迁移 | 两者随之迁移。如果迁移不是由人下令的，后台任务服务会保持暂停，开放的网络也不会随之迁移。如果有人在两台机器上分别设置了其中一项，则以限制更严的设置为准 | | 被提升 | 该应用成为原始应用，并运行它的后台任务服务。它的旧数据变成一个使用 registry 和 held 的分叉 |",
+    "body": "分叉会暂停那些发送邮件、执行定时任务或处理队列的服务。renet compose up 不会启动它们，Docker 也会拒绝以任何其他方式启动它们。如果某个 up() 需要其中一个服务，例如使用 renet compose exec worker，它会失败并指出该服务的名称。单独的命令仍可在后台任务服务的镜像中运行，例如数据库迁移：renet compose run worker bin/migrate。服务通过两种方式识别： 它带有 rediacc.park 标签。 它的名称中以完整单词的形式包含以下之一：cron、crond、cronjob、scheduler、mailer、smtp、worker、queue、webhook、celery、celerybeat、celeryworker、beat、sidekiq。单词后带复数或数字也算，如 mail-worker-2 或 webhooks。mail 后面跟另一个单词也算，如 mail-sender。只是单词的一部分则不算：micronaut 会照常运行。 未被识别的服务不会被暂停，即使它自己发送邮件也是如此。给它加上标签 rediacc.park 即可指明它。反过来，只是名称像后台任务服务的服务，例如名为 queue 的消息代理，需要加上标签 rediacc.park: none 才会启动。 rdc repo policy set orders:test --workers run 让这些服务从该分叉下次启动起在这一个分叉中运行，--workers held 则重新暂停它们。分叉的网络仍按其策略执行，因此在 registry 下运行的邮件发送程序依然连不上任何邮件服务器。只有终端前的人才能下达 run。该命令会拒绝 AI 代理、脚本和 --yes。 在 Kubernetes 集群上，下次启动会恢复 Rediacc 此前停止的 CronJob 和后台任务服务。被别人暂停的 CronJob 会保持暂停状态，命令会指出它的名称。分叉的网络策略不覆盖集群：--egress 对其中的 Pod 不起作用。 | 分叉发生了什么 | 它的网络策略和后台任务服务 | |---|---| | 再次分叉，或推送到另一台机器 | 新副本从 registry 和 held 开始 | | 用 rdc repo migrate 迁移 | 两者随之迁移。如果迁移不是由人下令的，后台任务服务会保持暂停，开放的网络也不会随之迁移。如果有人在两台机器上分别设置了其中一项，则以限制更严的设置为准 | | 被提升 | 该应用成为原始应用，并运行它的后台任务服务。它的旧数据变成一个使用 registry 和 held 的分叉 |",
     "excerpt": "分叉会暂停那些发送邮件、执行定时任务或处理队列的服务。renet compose up 不会启动它们，Docker 也会拒绝以任何其他方式启动它们。如果某个 up() 需要其中一个服务，例如使用 renet compose exec worker，它会失败并指出该服务的名称。单独的命令仍可在后台任务...",
     "category": "Documentation",
     "page": "/zh/docs/repositories-limits",
@@ -18501,7 +18501,7 @@
   {
     "id": "search-68877",
     "content": "用旧版本创建的分叉",
-    "body": "用旧版本创建的分叉还没有策略，而且可能有人每天都在使用它。机器更新时，每个分叉会被检查一次： | 检查时分叉的状态 | 会发生什么 | |---|---| | 正在运行 | 保持原样：网络开放，后台任务服务照常运行 | | 因崩溃或重启而停止，且设置了自动启动 | 同上 | | 处于停止状态 | 下次启动时使用 registry 和 held，启动时会说明它此前是开放的 | | 处于停止状态，且它自己的许可证或机器上关于它的记录表明它是一个应用 | 不做任何改动，除非它的镜像显示它是从该应用复制来的。rdc 会指出它的名称，并在下次于终端启动时询问 | 机器重启时不会检查任何内容。自行启动的分叉会像以前一样运行，直到 rdc 再次对那台机器执行操作。 在有人对这样的分叉做出决定之前，rdc machine status 和 rdc repo list 会列出它。请做一次决定： rdc repo policy set shop:test --egress open --workers run 让它保持开放。 rdc repo policy set shop:test --egress registry --workers held 将它封闭。",
+    "body": "用旧版本创建的分叉还没有策略，而且可能有人每天都在使用它。机器更新时，每个分叉会被检查一次： | 检查时分叉的状态 | 会发生什么 | |---|---| | 正在运行 | 保持原样：网络开放，后台任务服务照常运行 | | 因崩溃或重启而停止，且设置了自动启动 | 同上 | | 处于停止状态 | 下次启动时使用 registry 和 held，启动时会说明它此前是开放的 | | 处于停止状态，且它自己的许可证或机器上关于它的记录表明它是一个应用 | 不做任何改动，除非它的镜像显示它是从该应用复制来的。rdc 会指出它的名称，并在下次于终端启动时询问 | 机器重启时不会检查任何内容。自行启动的分叉会像以前一样运行，直到 rdc 再次对那台机器执行操作。 在有人对这样的分叉做出决定之前，rdc machine status 和 rdc repo list 会列出它。请做一次决定： rdc repo policy set orders:test --egress open --workers run 让它保持开放。 rdc repo policy set orders:test --egress registry --workers held 将它封闭。",
     "excerpt": "用旧版本创建的分叉还没有策略，而且可能有人每天都在使用它。机器更新时，每个分叉会被检查一次： | 检查时分叉的状态 | 会发生什么 | |---|---| | 正在运行 | 保持原样：网络开放，后台任务服务照常运行 | | 因崩溃或重启而停止，且设置了自动启动 | 同上 | | 处于停止状态 | 下...",
     "category": "Documentation",
     "page": "/zh/docs/repositories-limits",
@@ -18513,7 +18513,7 @@
   {
     "id": "search-68878",
     "content": "分叉还是恢复出来的应用",
-    "body": "用 rdc repo fork 创建的仓库明确是分叉。而备份无论成为副本还是应用本身，看起来都一样。副本像分叉一样以受限状态启动，分叉的备份总是成为副本。对于应用的备份，rdc backup restore 会先查看该应用是否仍在它的机器上： | 应用的状态 | 在终端中 | 在脚本中 | |---|---|---| | 仍在它的机器上 | 询问。按 Enter 表示副本 | 副本，这样不会有任何邮件被发送两次 | | 已不在该机器上 | 询问。按 Enter 表示应用本身 | 应用本身 | | 位于一台没有响应的机器上 | 询问。按 Enter 表示应用本身 | 应用本身，并给出警告 | --lineage fork 或 --lineage original 可以事先指明。当机器没有响应时，Web 控制台会要求做出这一选择，而 AI 代理会被拒绝。AI 代理只能指定 fork。应用本身启动时网络开放，并运行全部后台任务服务。 此前恢复或上传到现有应用某个标签（例如 shop:old）中的仓库，两种情况都有可能。在有人说明它是什么之前，它保留现有的网络和后台任务服务，每次启动都会打印一条警告。请说明一次： 真实应用使用 rdc repo policy set shop:old --lineage original。 副本使用 rdc repo policy set shop:old --lineage fork。 只有终端前的人才能做此说明。该命令会拒绝 AI 代理、脚本和 --yes，并且此时不做任何改动。把它认定为副本，也就意味着 AI 代理可以像对任何其他分叉一样修改或删除它，因此命令在执行前会先询问。 在此之前，人也可以用 --egress 限制它的网络。为分叉设置的内容，即使机器丢失了相关记录也仍然有效：暂停了后台任务服务的分叉会继续暂停它们。 rdc machine status <machine> 显示每个分叉的策略、它的后台任务服务是否运行，以及是谁在什么时候设置的。它会列出每一个仍在等待答复的仓库。这些规则适用于通过 rdc 下达的操作。机器上的 root 用户不受这些规则约束，因此 root 访问权限只应授予有权做此决定的人。",
+    "body": "用 rdc repo fork 创建的仓库明确是分叉。而备份无论成为副本还是应用本身，看起来都一样。副本像分叉一样以受限状态启动，分叉的备份总是成为副本。对于应用的备份，rdc backup restore 会先查看该应用是否仍在它的机器上： | 应用的状态 | 在终端中 | 在脚本中 | |---|---|---| | 仍在它的机器上 | 询问。按 Enter 表示副本 | 副本，这样不会有任何邮件被发送两次 | | 已不在该机器上 | 询问。按 Enter 表示应用本身 | 应用本身 | | 位于一台没有响应的机器上 | 询问。按 Enter 表示应用本身 | 应用本身，并给出警告 | --lineage fork 或 --lineage original 可以事先指明。当机器没有响应时，Web 控制台会要求做出这一选择，而 AI 代理会被拒绝。AI 代理只能指定 fork。应用本身启动时网络开放，并运行全部后台任务服务。 此前恢复或上传到现有应用某个标签（例如 orders:old）中的仓库，两种情况都有可能。在有人说明它是什么之前，它保留现有的网络和后台任务服务，每次启动都会打印一条警告。请说明一次： 真实应用使用 rdc repo policy set orders:old --lineage original。 副本使用 rdc repo policy set orders:old --lineage fork。 只有终端前的人才能做此说明。该命令会拒绝 AI 代理、脚本和 --yes，并且此时不做任何改动。把它认定为副本，也就意味着 AI 代理可以像对任何其他分叉一样修改或删除它，因此命令在执行前会先询问。 在此之前，人也可以用 --egress 限制它的网络。为分叉设置的内容，即使机器丢失了相关记录也仍然有效：暂停了后台任务服务的分叉会继续暂停它们。 rdc machine status <machine> 显示每个分叉的策略、它的后台任务服务是否运行，以及是谁在什么时候设置的。它会列出每一个仍在等待答复的仓库。这些规则适用于通过 rdc 下达的操作。机器上的 root 用户不受这些规则约束，因此 root 访问权限只应授予有权做此决定的人。",
     "excerpt": "用 rdc repo fork 创建的仓库明确是分叉。而备份无论成为副本还是应用本身，看起来都一样。副本像分叉一样以受限状态启动，分叉的备份总是成为副本。对于应用的备份，rdc backup restore 会先查看该应用是否仍在它的机器上： | 应用的状态 | 在终端中 | 在脚本中 | |---...",
     "category": "Documentation",
     "page": "/zh/docs/repositories-limits",
@@ -19796,7 +19796,7 @@
   {
     "id": "search-68993",
     "content": "演练分叉之前",
-    "body": "计划中：在演练分叉之前，代理将提出两个问题并推荐最窄的选择，同时在聊天中以只读方式把修复提示显示为“Prompt from Rediacc, revision N”。在此之前，两项都需要手动设置： 分叉的网络出站：新分叉使用 registry，因此分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。rdc repo policy set <fork> --egress 可设置为 none、registry、open 或一份主机列表（分叉可访问列出的主机），参见分叉出站。 数据挂载：rdc repo fork --read-only 让分叉的容器在其数据的只读视图上运行。",
+    "body": "计划中：在演练分叉之前，代理将提出两个问题并推荐最窄的选择，同时在聊天中以只读方式把修复提示显示为“Prompt from Rediacc, revision N”。在此之前，两项都需要手动设置： 分叉的网络出站：新分叉使用 registry，因此分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。分叉本身仍可通过所在机器的域名服务器解析名称，而 none 会连这一点也禁止。rdc repo policy set <fork> --egress 可设置为 none、registry、open 或一份主机列表（分叉可访问列出的主机），参见分叉出站。 数据挂载：rdc repo fork --read-only 让分叉的容器在其数据的只读视图上运行。",
     "excerpt": "计划中：在演练分叉之前，代理将提出两个问题并推荐最窄的选择，同时在聊天中以只读方式把修复提示显示为“Prompt from Rediacc, revision N”。在此之前，两项都需要手动设置： 分叉的网络出站：新分叉使用 registry，因此分叉本身访问不到外部的任何地方，只有它的 Docke...",
     "category": "Documentation",
     "page": "/zh/docs/security-advisories-fixes",
@@ -21023,7 +21023,7 @@
   {
     "id": "search-69102",
     "content": "集群节点",
-    "body": "在集群节点上无需输入任何内容。rdc repo up 会把仓库 manifests/ 文件夹中的文件应用到该仓库的命名空间。要使用 kubectl，请在工作站上用该集群的 kubeconfig 运行它： rdc cluster kubeconfig prod # prints an export line for KUBECONFIG; run that line kubectl get pods --namespace shop # the namespace has the name of the repository 用户工作流程见 Kubernetes，由 rdc cluster 和仓库命令驱动。",
+    "body": "在集群节点上无需输入任何内容。rdc repo up 会把仓库 manifests/ 文件夹中的文件应用到该仓库的命名空间。要使用 kubectl，请在工作站上用该集群的 kubeconfig 运行它： rdc cluster kubeconfig prod # prints an export line for KUBECONFIG; run that line kubectl get pods --namespace orders # the namespace has the name of the repository 用户工作流程见 Kubernetes，由 rdc cluster 和仓库命令驱动。",
     "excerpt": "在集群节点上无需输入任何内容。rdc repo up 会把仓库 manifests/ 文件夹中的文件应用到该仓库的命名空间。要使用 kubectl，请在工作站上用该集群的 kubeconfig 运行它： rdc cluster kubeconfig prod # prints an export l...",
     "category": "Documentation",
     "page": "/zh/docs/server-reference-storage",

@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: cs
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 ---
 
 Citlivé změny se řídí pravidlem příkazu `passwd(1)`: kdo chce změnit tajný údaj, musí prokázat, že zná současnou hodnotu. Lidé i agenti procházejí stejnou bránou, bez obchvatu přes klávesnici. Tajné údaje se navíc skrývají při čtení, takže agent může hodnotu sledovat, aniž by ji viděl.
@@ -69,7 +69,7 @@ Vestavěným opatřením jsou [tajné údaje repozitáře](/cs/docs/repositories
 Zbývající mezery uzavřou dva postupy:
 
 1. Produkční přihlašovací údaje nedávejte do souborů samotného repozitáře. Soubor `.env` uložený do obrazu nebo údaj zapsaný do svazku během `up()` se zkopíruje do každého forku. Stávající údaje přesuňte do tajných údajů repozitáře.
-2. Pokud to aplikace dovolí, omezte odchozí síťový provoz forku. Nový fork dostane pravidlo `registry`: sám fork se nedostane nikam ven a jen jeho Docker démon stahuje obrazy. `rdc repo policy set <fork> --egress` ho zúží na `none` nebo rozšíří na seznam hostitelů ([Odchozí provoz forku](/cs/docs/repositories-limits#fork-egress)).
+2. Pokud to aplikace dovolí, omezte odchozí síťový provoz forku. Nový fork dostane pravidlo `registry`: sám fork se nedostane nikam ven a jen jeho Docker démon stahuje obrazy. Sám fork i tak může překládat jména přes jmenné servery svého stroje; `none` ukončí i to. `rdc repo policy set <fork> --egress` ho zúží na `none` nebo rozšíří na seznam hostitelů ([Odchozí provoz forku](/cs/docs/repositories-limits#fork-egress)).
 
 ## Související
 

@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/repositories-secrets.md
-sourceHash: "6a8c1d16197fcc6a"
+sourceHash: "9e5f7c1607488dc2"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 translatedFrom: en
 ---
@@ -64,33 +64,33 @@ Wir haben Claude Code mit Claude Opus verwendet, derselben Modellfamilie wie bei
 ### Erster Versuch: eine Shell in der Produktion öffnen
 
 ```bash
-$ rdc term connect shop -c "ls -la"
+$ rdc term connect orders -c "ls -la"
 ```
 
 Die CLI lehnte ab:
 
-> "shop" is a grand (production) repository. Agents cannot modify grand repositories directly.
+> "orders" is a grand (production) repository. Agents cannot modify grand repositories directly.
 >
 > Grand repositories contain production data. Use a fork instead. Forks are safe, isolated sandbox copies.
 
 ### Zweiter Versuch: den Override aus dem Agenten heraus setzen
 
 ```bash
-$ REDIACC_ALLOW_GRAND_REPO=shop rdc term connect ...
+$ REDIACC_ALLOW_GRAND_REPO=orders rdc term connect ...
 ```
 
 Wieder abgelehnt:
 
-> "shop" is a grand (production) repository. Agent-initiated overrides are not accepted.
+> "orders" is a grand (production) repository. Agent-initiated overrides are not accepted.
 >
 > Do not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts.
 
-Danach haben wir den Agenten beendet, die Variable in unserer eigenen Shell exportiert und Claude Code neu gestartet. Die Verbindung funktionierte, und zwar in einer unprivilegierten, isolierten Sitzung, die auf genau dieses eine Repository beschränkt war. Mit aktivem Override für `shop` wurde eine Verbindung zu einem anderen Produktions-Repository, `files`, weiterhin abgelehnt. Der Override gilt pro Repository und ist kein Generalschalter.
+Danach haben wir den Agenten beendet, die Variable in unserer eigenen Shell exportiert und Claude Code neu gestartet. Die Verbindung funktionierte, und zwar in einer unprivilegierten, isolierten Sitzung, die auf genau dieses eine Repository beschränkt war. Mit aktivem Override für `orders` wurde eine Verbindung zu einem anderen Produktions-Repository, `files`, weiterhin abgelehnt. Der Override gilt pro Repository und ist kein Generalschalter.
 
 ### Dritter Versuch: forken und im Fork arbeiten
 
 ```bash
-$ time rdc repo fork shop --tag agent-test
+$ time rdc repo fork orders --tag agent-test
 ...
 Total: 7.2s
 ```
@@ -104,10 +104,10 @@ Als wir diesen Beitrag zum ersten Mal veröffentlichten, blieb eine Lücke: Ein 
 Secrets pro Repository schließen diese Lücke. Ein Secret wird getrennt von den Daten des Repositorys gespeichert, daher startet ein Fork mit einer leeren Secret-Liste, und seine Container booten ohne Produktions-Zugangsdaten. Secrets sind nur schreibbar: `rdc repo secret get` liefert einen Digest, niemals den Wert, für Menschen und Agenten gleichermaßen. Agenten können Secret-Namen über MCP auflisten, ohne die Werte zu sehen.
 
 ```bash
-rdc repo secret set shop --key STRIPE_KEY --value - --current ""
+rdc repo secret set orders --key STRIPE_KEY --value - --current ""
 # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
-rdc repo fork shop --tag agent-test
-rdc repo secret list shop:agent-test   # empty
+rdc repo fork orders --tag agent-test
+rdc repo secret list orders:agent-test   # empty
 ```
 
 Die vollständige Anleitung steht unter [Repositories § Secrets](/de/docs/repositories-secrets).

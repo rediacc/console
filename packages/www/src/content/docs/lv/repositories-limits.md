@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: lv
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Kamēr sējums ir piemontēts, `up()` un `down()` saņem `REDIACC_RAM_DIR`. Shē
 
 `--egress <policy>` nosaka, ko atzarojums var sasniegt tīklā: `none`, `registry`, `open` vai ar komatiem atdalītu resursdatoru sarakstu. Atzarojuma attēlus no zināmiem konteineru reģistriem lejupielādē tā paša Docker dēmons ar jebkuru politiku, izņemot `none`. `--egress-shells bound|exempt` nosaka, vai šī politika attiecas uz termināļa un VS Code čaulām.
 
-Atzarojumam, kuram neviens nav piešķīris politiku, ir `registry`: pats atzarojums ārpusē nesasniedz neko, un attēlus lejupielādē tikai tā Docker dēmons. Lai atļautu atzarojumam savienoties uz āru, norādiet tam vajadzīgās adreses: `rdc repo policy set shop:test --egress api.example.com`. Ja programma atzarojumā pati vēršas pie reģistra, tur jābūt norādītam arī šī reģistra resursdatoram.
+Atzarojumam, kuram neviens nav piešķīris politiku, ir `registry`: pats atzarojums ārpusē nesasniedz neko, un attēlus lejupielādē tikai tā Docker dēmons. Lai atļautu atzarojumam savienoties uz āru, norādiet tam vajadzīgās adreses: `rdc repo policy set orders:test --egress api.example.com`. Ja programma atzarojumā pati vēršas pie reģistra, tur jābūt norādītam arī šī reģistra resursdatoram. Atzarojums joprojām var uzmeklēt vārdus, izmantojot savas mašīnas vārdu serverus, un ar tokenu var nolasīt mašīnas metrikas. `--egress none` pārtrauc arī vārdu uzmeklēšanu.
 
 Atzarojumā ir lietotnes īstie dati un paroles, tāpēc ir svarīgi, kurš drīkst atvērt tā tīklu:
 
@@ -77,7 +77,7 @@ Atzarojumā ir lietotnes īstie dati un paroles, tāpēc ir svarīgi, kurš drī
 | Ļaut darboties pasta sūtītājiem, grafikiem un fona pakalpojumiem (`--workers run`) | Jā | Nē |
 | Aizvērt tīklu, aizturēt fona pakalpojumus | Jā | Jā |
 
-Aģents var nosaukt arī īsta pasta pakalpojuma adresi. `rdc repo policy get shop:test` un `rdc machine status <machine>` parāda, kurš kuru adresi ir nosaucis un kad.
+Aģents var nosaukt arī īsta pasta pakalpojuma adresi. `rdc repo policy get orders:test` un `rdc machine status <machine>` parāda, kurš kuru adresi ir nosaucis un kad.
 
 Vārdam jābūt viena resursdatora vārdam: `com`, `github.io` vai `127.1` aģentam noraida. Aģenta nosaukts vārds atver ne vairāk kā 32 publiskas adreses, un ik pēc dažām minūtēm tā adreses noskaidro no jauna. Politika darbojas pēc adresēm. Vārds aiz koplietota priekšgala servera, piemēram, CDN, atver arī pārējās tur esošās vietnes.
 
@@ -96,7 +96,7 @@ Atzarojums aiztur pakalpojumus, kas sūta pastu, izpilda grafikus vai apstrādā
 
 Neatpazītu pakalpojumu neaiztur, pat ja tas pats sūta pastu. Piešķiriet tam etiķeti `rediacc.park`, lai to norādītu. Un otrādi: pakalpojumam, kam ir tikai fona pakalpojuma nosaukums, piemēram, ziņojumu brokerim ar nosaukumu `queue`, lai tas startētu, vajag etiķeti `rediacc.park: none`.
 
-`rdc repo policy set shop:test --workers run` ļauj tiem darboties šajā vienā atzarojumā, sākot no tā nākamās palaišanas, bet `--workers held` tos atkal aiztur. Atzarojuma tīkls paliek tāds, kā nosaka tā politika, tāpēc pasta sūtītājs, kas darbojas ar `registry`, joprojām nesasniedz nevienu pasta serveri. `run` var norādīt tikai cilvēks pie termināļa. Komanda noraida MI aģentu, skriptu un `--yes`.
+`rdc repo policy set orders:test --workers run` ļauj tiem darboties šajā vienā atzarojumā, sākot no tā nākamās palaišanas, bet `--workers held` tos atkal aiztur. Atzarojuma tīkls paliek tāds, kā nosaka tā politika, tāpēc pasta sūtītājs, kas darbojas ar `registry`, joprojām nesasniedz nevienu pasta serveri. `run` var norādīt tikai cilvēks pie termināļa. Komanda noraida MI aģentu, skriptu un `--yes`.
 
 Kubernetes klasterī nākamā palaišana atsāk tos CronJob un fona pakalpojumus, ko Rediacc bija apturējis. CronJob, ko apturējis kāds cits, paliek apturēts, un komanda to nosauc. Atzarojuma tīkla politika neaptver klasteri: `--egress` neietekmē tā podus.
 
@@ -121,8 +121,8 @@ Ierīce, kas pārstartējas, neko neaplūko. Atzarojums, kas startē pats, darbo
 
 Kamēr cilvēks par šādu atzarojumu nav izlēmis, `rdc machine status` un `rdc repo list` to nosauc. Izlemiet par to vienu reizi:
 
-- `rdc repo policy set shop:test --egress open --workers run` atstāj to atvērtu.
-- `rdc repo policy set shop:test --egress registry --workers held` to noslēdz.
+- `rdc repo policy set orders:test --egress open --workers run` atstāj to atvērtu.
+- `rdc repo policy set orders:test --egress registry --workers held` to noslēdz.
 
 ## Atzarojums vai atjaunota lietotne
 
@@ -136,10 +136,10 @@ Par repozitoriju, kas izveidots ar `rdc repo fork`, ir zināms, ka tas ir atzaro
 
 `--lineage fork` vai `--lineage original` to pasaka jau iepriekš. Ja ierīce neatbild, tīmekļa konsole prasa šo izvēli, un MI aģentu noraida. MI aģents var pateikt tikai `fork`. Pati lietotne startē ar atvērtu tīklu un visiem saviem fona pakalpojumiem.
 
-Repozitorijs, kas agrāk atjaunots vai augšupielādēts esošas lietotnes birkā, piemēram, `shop:old`, var būt gan viens, gan otrs. Kamēr kāds nepasaka, kas tas ir, tas patur savu tīklu un fona pakalpojumus, un katra palaišana izdrukā brīdinājumu. Pasakiet to vienu reizi:
+Repozitorijs, kas agrāk atjaunots vai augšupielādēts esošas lietotnes birkā, piemēram, `orders:old`, var būt gan viens, gan otrs. Kamēr kāds nepasaka, kas tas ir, tas patur savu tīklu un fona pakalpojumus, un katra palaišana izdrukā brīdinājumu. Pasakiet to vienu reizi:
 
-- `rdc repo policy set shop:old --lineage original` īstai lietotnei.
-- `rdc repo policy set shop:old --lineage fork` kopijai.
+- `rdc repo policy set orders:old --lineage original` īstai lietotnei.
+- `rdc repo policy set orders:old --lineage fork` kopijai.
 
 To var pateikt tikai cilvēks pie termināļa. Komanda noraida MI aģentu, skriptu un `--yes` un tad neko nemaina. Ja to nosauc par kopiju, arī MI aģenti to varēs mainīt vai dzēst tāpat kā jebkuru citu atzarojumu, tāpēc komanda pirms tam pajautā.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: hr
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Dok je volumen montiran, `up()` i `down()` dobivaju `REDIACC_RAM_DIR`. Obrazac: 
 
 `--egress <policy>` određuje što fork smije dosegnuti na mreži: `none`, `registry`, `open` ili popis domaćina odvojenih zarezima. Slike forka preuzima njegov vlastiti Docker daemon, iz poznatih registara spremnika, uz svako pravilo osim `none`. `--egress-shells bound|exempt` određuje slijede li terminalske i VS Code ljuske to pravilo.
 
-Fork kojem nitko nije zadao pravilo ima `registry`: sam fork ne doseže ništa izvana, a slike preuzima samo njegov Docker daemon. Da biste forku dopustili veze prema van, navedite adrese koje mu trebaju: `rdc repo policy set shop:test --egress api.example.com`. Ako program u forku sam kontaktira neki registar, i host tog registra mora biti ondje naveden.
+Fork kojem nitko nije zadao pravilo ima `registry`: sam fork ne doseže ništa izvana, a slike preuzima samo njegov Docker daemon. Da biste forku dopustili veze prema van, navedite adrese koje mu trebaju: `rdc repo policy set orders:test --egress api.example.com`. Ako program u forku sam kontaktira neki registar, i host tog registra mora biti ondje naveden. Fork i dalje može razrješavati imena preko poslužitelja imena svojeg stroja i s tokenom može čitati metrike stroja. `--egress none` prekida i razrješavanje imena.
 
 Fork sadrži stvarne podatke i lozinke aplikacije, pa je važno tko mu smije otvoriti mrežu:
 
@@ -77,7 +77,7 @@ Fork sadrži stvarne podatke i lozinke aplikacije, pa je važno tko mu smije otv
 | Dopustiti rad usluga za slanje pošte, rasporeda i workera (`--workers run`) | Da | Ne |
 | Zatvoriti mrežu, zadržati workere | Da | Da |
 
-Agent može navesti i adresu stvarne usluge e-pošte. `rdc repo policy get shop:test` i `rdc machine status <machine>` prikazuju tko je i kada naveo koju adresu.
+Agent može navesti i adresu stvarne usluge e-pošte. `rdc repo policy get orders:test` i `rdc machine status <machine>` prikazuju tko je i kada naveo koju adresu.
 
 Naziv mora biti naziv jednog domaćina: `com`, `github.io` ili `127.1` agentu se odbijaju. Naziv koji je naveo agent otvara najviše 32 javne adrese i ponovno se razrješava svakih nekoliko minuta. Pravilo djeluje prema adresi. Naziv iza zajedničkog prednjeg poslužitelja, primjerice CDN-a, otvara i druge stranice na njemu.
 
@@ -96,7 +96,7 @@ Fork zadržava usluge koje šalju poštu, izvršavaju rasporede ili obrađuju re
 
 Usluga koja nije prepoznata ne zadržava se, čak ni kad sama šalje poštu. Dajte joj oznaku `rediacc.park` da biste je označili. Obrnuto, usluga koja od workera ima samo naziv, primjerice posrednik poruka nazvan `queue`, treba oznaku `rediacc.park: none` da bi se pokrenula.
 
-`rdc repo policy set shop:test --workers run` dopušta im rad u tom jednom forku od njegova sljedećeg pokretanja, a `--workers held` ponovno ih zadržava. Njegova mreža ostaje kakvu određuje njegovo pravilo, pa usluga za slanje pošte koja radi uz `registry` i dalje ne dopire ni do jednog poslužitelja e-pošte. Samo osoba za terminalom može narediti `run`. Naredba odbija AI agenta, skriptu i `--yes`.
+`rdc repo policy set orders:test --workers run` dopušta im rad u tom jednom forku od njegova sljedećeg pokretanja, a `--workers held` ponovno ih zadržava. Njegova mreža ostaje kakvu određuje njegovo pravilo, pa usluga za slanje pošte koja radi uz `registry` i dalje ne dopire ni do jednog poslužitelja e-pošte. Samo osoba za terminalom može narediti `run`. Naredba odbija AI agenta, skriptu i `--yes`.
 
 Na Kubernetes klasteru sljedeće pokretanje ponovno aktivira CronJobs i workere koje je Rediacc bio zaustavio. CronJob koji je suspendirao netko drugi ostaje suspendiran, a naredba ga imenuje. Mrežno pravilo forka ne obuhvaća klaster: `--egress` nema učinka na njegove podove.
 
@@ -121,8 +121,8 @@ Stroj koji se ponovno pokreće ne pregledava ništa. Fork koji se pokreće sam r
 
 Dok osoba ne odluči o takvom forku, `rdc machine status` i `rdc repo list` ga imenuju. Odlučite o njemu jednom:
 
-- `rdc repo policy set shop:test --egress open --workers run` ostavlja ga otvorenim.
-- `rdc repo policy set shop:test --egress registry --workers held` pečati ga.
+- `rdc repo policy set orders:test --egress open --workers run` ostavlja ga otvorenim.
+- `rdc repo policy set orders:test --egress registry --workers held` pečati ga.
 
 ## Fork ili obnovljena aplikacija
 
@@ -136,10 +136,10 @@ Za repozitorij napravljen naredbom `rdc repo fork` zna se da je fork. Sigurnosna
 
 `--lineage fork` ili `--lineage original` to kaže unaprijed. Kad stroj ne odgovara, web-konzola traži taj odabir, a AI agent se odbija. AI agent može reći samo `fork`. Sama aplikacija pokreće se s otvorenom mrežom i sa svim svojim workerima.
 
-Repozitorij koji je ranije obnovljen ili prenesen u oznaku postojeće aplikacije, primjerice `shop:old`, može biti jedno ili drugo. Dok netko ne kaže što je, zadržava svoju mrežu i svoje workere, a svako pokretanje ispisuje upozorenje. Recite to jednom:
+Repozitorij koji je ranije obnovljen ili prenesen u oznaku postojeće aplikacije, primjerice `orders:old`, može biti jedno ili drugo. Dok netko ne kaže što je, zadržava svoju mrežu i svoje workere, a svako pokretanje ispisuje upozorenje. Recite to jednom:
 
-- `rdc repo policy set shop:old --lineage original` za pravu aplikaciju.
-- `rdc repo policy set shop:old --lineage fork` za kopiju.
+- `rdc repo policy set orders:old --lineage original` za pravu aplikaciju.
+- `rdc repo policy set orders:old --lineage fork` za kopiju.
 
 To može reći samo osoba za terminalom. Naredba odbija AI agenta, skriptu i `--yes` i tada ništa ne mijenja. Ako ga proglasite kopijom, i AI agenti mogu ga mijenjati ili brisati kao svaki drugi fork, pa naredba pita prije nego što to učini.
 

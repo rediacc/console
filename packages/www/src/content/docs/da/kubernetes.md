@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: da
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Klyngens noder er registreret som almindelige maskiner med navnet `<cluster>-<po
 Repositoryets placering afgør dets kørselsmiljø. Der findes intet typeflag.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 De fleste repository-kommandoer accepterer et Kubernetes-repository og finder selv dets placering: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` og de andre. Sådan bruger du `kubectl` direkte:
@@ -59,10 +59,10 @@ down() { :; }
 ## Fork et repository
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Det opretter namespacet `shop-joseph` i den samme klynge, kopierer alle volumener og udruller workloads. Med et Cloudflare-token er forkens URL aktiv med det samme under det overordnede repositorys wildcard-certifikat. Forks kopierer altid data og tager få sekunder, uanset datamængden. Se [Netværk](/da/docs/networking) om URL'er.
+Det opretter namespacet `orders-joseph` i den samme klynge, kopierer alle volumener og udruller workloads. Med et Cloudflare-token er forkens URL aktiv med det samme under det overordnede repositorys wildcard-certifikat. Forks kopierer altid data og tager få sekunder, uanset datamængden. Se [Netværk](/da/docs/networking) om URL'er.
 
 ## Fork eller flyt en hel klynge
 

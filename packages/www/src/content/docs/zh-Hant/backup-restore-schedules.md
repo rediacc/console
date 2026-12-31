@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: zh-Hant
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # 排程備份
@@ -21,7 +21,7 @@ sourceHash: "1d6e369348a29fb0"
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | 選項 | 作用 |
@@ -46,12 +46,12 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | 要備份的對象 | 使用 |
 |------------|-----|
-| 一個原始儲存庫 | `--include shop` |
-| 一個分叉 | `--include shop:test` |
-| 一個原始儲存庫及其分叉 | `--include 'shop:*'` |
+| 一個原始儲存庫 | `--include orders` |
+| 一個分叉 | `--include orders:test` |
+| 一個原始儲存庫及其分叉 | `--include 'orders:*'` |
 | 所有分叉 | `--include-forks` |
 
-`--include` 會把策略限定在它列出的名稱。要在涵蓋所有內容的策略中加入一個分叉，請用 `--repo-rpo shop:test=24h` 為該分叉設定目標，或另建第二個策略。`--exclude shop` 會排除原始儲存庫，`--exclude 'shop:*'` 則連它的分叉一併排除。
+`--include` 會把策略限定在它列出的名稱。要在涵蓋所有內容的策略中加入一個分叉，請用 `--repo-rpo orders:test=24h` 為該分叉設定目標，或另建第二個策略。`--exclude orders` 會排除原始儲存庫，`--exclude 'orders:*'` 則連它的分叉一併排除。
 
 在電腦上用 rdc 建立、刪除或提升分叉，會更新已部署的排程。如果指令是透過代管服務執行的、備份正在執行中，或計時器中沒有指定任何帳戶伺服器，排程會維持原狀。此時 rdc 會告知您，執行 `rdc backup schedule -m server-1` 即可更新排程。提升之後，原始儲存庫仍保有它的備份，內容改為提升後的資料。
 

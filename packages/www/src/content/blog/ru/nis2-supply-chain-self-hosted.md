@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ translatedFrom: en
 | Обрабатываемые данные | (1) Нет; (2) Зашифрованные тома, ключи у клиента |
 | Субпроцессоры | (1) Нет при self-hosting; (2) указаны в DPA IaaS-провайдера |
 | Хранение ключей | У клиента |
-| План выхода | `rdc repo pull shop --from-machine backup-1` со второй машины или `rdc backup restore shop@server-1 -m server-1 --as shop-restored` из сохранённого снапшота |
+| План выхода | `rdc repo pull orders --from-machine backup-1` со второй машины или `rdc backup restore orders@server-1 -m server-1 --as orders-restored` из сохранённого снапшота |
 
 Критическая запись переходит к IaaS-провайдеру, а эти отношения большинство команд уже оценивают, и DPA с ним уже есть. Поставщик ПО становится записью о лицензии.
 

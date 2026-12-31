@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/repositories-secrets.md
-sourceHash: "6a8c1d16197fcc6a"
+sourceHash: "9e5f7c1607488dc2"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 translatedFrom: en
 ---
@@ -64,33 +64,33 @@ Kasutasime Claude Code'i mudeliga Claude Opus, sama mudeliperekonnaga nagu intsi
 ### Katse üks: ava shell tootmises
 
 ```bash
-$ rdc term connect shop -c "ls -la"
+$ rdc term connect orders -c "ls -la"
 ```
 
 CLI keeldus:
 
-> "shop" on grand (tootmis-) hoidla. Agendid ei saa grand-hoidlaid otse muuta.
+> "orders" on grand (tootmis-) hoidla. Agendid ei saa grand-hoidlaid otse muuta.
 >
 > Grand-hoidlad sisaldavad tootmisandmeid. Kasuta selle asemel forki. Forgid on turvalised, isoleeritud liivakastikoopiad.
 
 ### Katse kaks: sea ülekirjutus agendi seest
 
 ```bash
-$ REDIACC_ALLOW_GRAND_REPO=shop rdc term connect ...
+$ REDIACC_ALLOW_GRAND_REPO=orders rdc term connect ...
 ```
 
 Ikka keelduti:
 
-> "shop" on grand (tootmis-) hoidla. Agendi algatatud ülekirjutusi ei aktsepteerita.
+> "orders" on grand (tootmis-) hoidla. Agendi algatatud ülekirjutusi ei aktsepteerita.
 >
 > Ära ürita seada REDIACC_ALLOW_GRAND_REPO. Ainult kasutaja saab seda lubada enne agendi käivitamist.
 
-Seejärel väljusime agendist, eksportisime muutuja oma shellis ja käivitasime Claude Code'i uuesti. Ühendus töötas, privileegideta isoleeritud seansis, mis oli piiratud selle ühe hoidlaga. Kui ülekirjutus oli `shop` jaoks aktiivne, keelduti ikkagi ühendusest teise tootmishoidlaga `files`. Ülekirjutus on hoidlapõhine, mitte üldlüliti.
+Seejärel väljusime agendist, eksportisime muutuja oma shellis ja käivitasime Claude Code'i uuesti. Ühendus töötas, privileegideta isoleeritud seansis, mis oli piiratud selle ühe hoidlaga. Kui ülekirjutus oli `orders` jaoks aktiivne, keelduti ikkagi ühendusest teise tootmishoidlaga `files`. Ülekirjutus on hoidlapõhine, mitte üldlüliti.
 
 ### Katse kolm: forgi ja tööta forgil
 
 ```bash
-$ time rdc repo fork shop --tag agent-test
+$ time rdc repo fork orders --tag agent-test
 ...
 Total: 7.2s
 ```
@@ -104,10 +104,10 @@ Kui me selle postituse esimest korda avaldasime, jäi alles üks lünk: fork kop
 Hoidlapõhised saladused sulgevad selle lünga. Saladust hoitakse hoidla andmetest eraldi, nii et fork alustab tühja saladuste nimekirjaga ja selle konteinerid käivituvad ilma tootmismandaatideta. Saladused on ainult kirjutamiseks: `rdc repo secret get` tagastab nii inimestele kui ka agentidele räsi, mitte kunagi väärtust. Agendid saavad MCP kaudu saladuste nimesid loetleda, väärtusi nägemata.
 
 ```bash
-rdc repo secret set shop --key STRIPE_KEY --value - --current ""
+rdc repo secret set orders --key STRIPE_KEY --value - --current ""
 # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
-rdc repo fork shop --tag agent-test
-rdc repo secret list shop:agent-test   # empty
+rdc repo fork orders --tag agent-test
+rdc repo secret list orders:agent-test   # empty
 ```
 
 Täielik juhend on lehel [Hoidlad § Saladused](/et/docs/repositories-secrets).

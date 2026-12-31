@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: pl
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Gdy wolumin jest zamontowany, `up()` i `down()` otrzymują `REDIACC_RAM_DIR`. Sc
 
 `--egress <policy>` określa, do czego fork może łączyć się w sieci: `none`, `registry`, `open` lub lista hostów rozdzielona przecinkami. Obrazy forka pobiera jego własny demon Docker, ze znanych rejestrów kontenerów, przy każdej polityce poza `none`. `--egress-shells bound|exempt` decyduje, czy powłoki terminala i VS Code podlegają tym zasadom.
 
-Fork, któremu nikt nie nadał zasad, ma `registry`: sam fork nie łączy się z niczym na zewnątrz, a tylko jego demon Docker pobiera obrazy. Aby pozwolić forkowi łączyć się na zewnątrz, podaj potrzebne adresy: `rdc repo policy set shop:test --egress api.example.com`. Jeśli program w forku sam odpytuje rejestr, na liście musi być także host tego rejestru.
+Fork, któremu nikt nie nadał zasad, ma `registry`: sam fork nie łączy się z niczym na zewnątrz, a tylko jego demon Docker pobiera obrazy. Aby pozwolić forkowi łączyć się na zewnątrz, podaj potrzebne adresy: `rdc repo policy set orders:test --egress api.example.com`. Jeśli program w forku sam odpytuje rejestr, na liście musi być także host tego rejestru. Fork nadal może rozwiązywać nazwy przez serwery nazw swojej maszyny, a mając token, może odczytywać metryki maszyny. `--egress none` wyłącza także rozwiązywanie nazw.
 
 Fork zawiera prawdziwe dane i hasła aplikacji, dlatego ważne jest, kto może otworzyć jego sieć:
 
@@ -77,7 +77,7 @@ Fork zawiera prawdziwe dane i hasła aplikacji, dlatego ważne jest, kto może o
 | Zezwolenie na działanie mailerów, harmonogramów i workerów (`--workers run`) | Tak | Nie |
 | Zamknięcie sieci, wstrzymanie workerów | Tak | Tak |
 
-Agent może też podać adres prawdziwej usługi pocztowej. `rdc repo policy get shop:test` i `rdc machine status <machine>` pokazują, kto podał który adres i kiedy.
+Agent może też podać adres prawdziwej usługi pocztowej. `rdc repo policy get orders:test` i `rdc machine status <machine>` pokazują, kto podał który adres i kiedy.
 
 Nazwa musi być nazwą jednego hosta: `com`, `github.io` lub `127.1` podane przez agenta są odrzucane. Nazwa podana przez agenta otwiera najwyżej 32 adresy publiczne i co kilka minut jest sprawdzana na nowo. Zasady działają na podstawie adresów. Nazwa za współdzielonym frontendem, takim jak CDN, otwiera też pozostałe witryny, które się tam znajdują.
 
@@ -96,7 +96,7 @@ Fork wstrzymuje usługi, które wysyłają pocztę, uruchamiają zadania według
 
 Usługa, która nie zostanie rozpoznana, nie jest wstrzymywana, nawet jeśli sama wysyła pocztę. Nadaj jej etykietę `rediacc.park`, aby ją wskazać. I odwrotnie: usługa, która ma tylko nazwę workera, na przykład broker komunikatów o nazwie `queue`, potrzebuje etykiety `rediacc.park: none`, aby wystartować.
 
-`rdc repo policy set shop:test --workers run` pozwala im działać w tym jednym forku od jego następnego uruchomienia, a `--workers held` ponownie je wstrzymuje. Sieć forka pozostaje taka, jak mówią jego zasady, więc mailer działający przy `registry` nadal nie dosięga żadnego serwera pocztowego. Tylko człowiek przy terminalu może nakazać `run`. Polecenie odmawia agentowi AI, skryptowi i opcji `--yes`.
+`rdc repo policy set orders:test --workers run` pozwala im działać w tym jednym forku od jego następnego uruchomienia, a `--workers held` ponownie je wstrzymuje. Sieć forka pozostaje taka, jak mówią jego zasady, więc mailer działający przy `registry` nadal nie dosięga żadnego serwera pocztowego. Tylko człowiek przy terminalu może nakazać `run`. Polecenie odmawia agentowi AI, skryptowi i opcji `--yes`.
 
 Na klastrze Kubernetes następne uruchomienie wznawia CronJoby i workery, które zatrzymał Rediacc. CronJob wstrzymany przez kogoś innego pozostaje wstrzymany, a polecenie go wymienia. Zasady sieciowe forka nie obejmują klastra: `--egress` nie ma wpływu na jego pody.
 
@@ -121,8 +121,8 @@ Maszyna po restarcie niczego nie sprawdza. Fork, który uruchamia się sam, dzia
 
 Dopóki człowiek nie rozstrzygnie o takim forku, `rdc machine status` i `rdc repo list` go wymieniają. Rozstrzygnij raz:
 
-- `rdc repo policy set shop:test --egress open --workers run` zostawia go otwartym.
-- `rdc repo policy set shop:test --egress registry --workers held` zamyka go szczelnie.
+- `rdc repo policy set orders:test --egress open --workers run` zostawia go otwartym.
+- `rdc repo policy set orders:test --egress registry --workers held` zamyka go szczelnie.
 
 ## Fork czy przywrócona aplikacja
 
@@ -136,10 +136,10 @@ O repozytorium utworzonym przez `rdc repo fork` wiadomo, że jest forkiem. Kopia
 
 `--lineage fork` lub `--lineage original` rozstrzyga to z góry. Gdy maszyna nie odpowiada, konsola internetowa prosi o ten wybór, a agent AI dostaje odmowę. Agent AI może podać tylko `fork`. Sama aplikacja startuje z otwartą siecią i ze wszystkimi swoimi workerami.
 
-Repozytorium przywrócone lub przesłane wcześniej do tagu istniejącej aplikacji, na przykład `shop:old`, może być jednym albo drugim. Dopóki ktoś nie powie, czym jest, zachowuje swoją sieć i swoje workery, a każde uruchomienie wypisuje ostrzeżenie. Powiedz to raz:
+Repozytorium przywrócone lub przesłane wcześniej do tagu istniejącej aplikacji, na przykład `orders:old`, może być jednym albo drugim. Dopóki ktoś nie powie, czym jest, zachowuje swoją sieć i swoje workery, a każde uruchomienie wypisuje ostrzeżenie. Powiedz to raz:
 
-- `rdc repo policy set shop:old --lineage original` dla prawdziwej aplikacji.
-- `rdc repo policy set shop:old --lineage fork` dla kopii.
+- `rdc repo policy set orders:old --lineage original` dla prawdziwej aplikacji.
+- `rdc repo policy set orders:old --lineage fork` dla kopii.
 
 Tylko człowiek przy terminalu może to powiedzieć. Polecenie odmawia agentowi AI, skryptowi i opcji `--yes`, i wtedy niczego nie zmienia. Nazwanie go kopią pozwala też agentom AI zmieniać je lub usuwać jak każdy inny fork, dlatego polecenie pyta, zanim to zrobi.
 

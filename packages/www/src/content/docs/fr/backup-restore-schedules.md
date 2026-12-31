@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: fr
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ Une configuration courante est une stratégie à chaud horaire pour chaque dép�
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Option | Effet |
@@ -47,12 +47,12 @@ Une stratégie sauvegarde les originaux. Un fork est une copie de travail, sa sa
 
 | À sauvegarder | Utilisez |
 |------------|-----|
-| Un original | `--include shop` |
-| Un fork | `--include shop:test` |
-| Un original et ses forks | `--include 'shop:*'` |
+| Un original | `--include orders` |
+| Un fork | `--include orders:test` |
+| Un original et ses forks | `--include 'orders:*'` |
 | Tous les forks | `--include-forks` |
 
-`--include` limite une stratégie aux noms qu'elle liste. Pour ajouter un fork à une stratégie qui couvre tout, donnez au fork un objectif avec `--repo-rpo shop:test=24h`, ou utilisez une deuxième stratégie. `--exclude shop` écarte l'original, et `--exclude 'shop:*'` écarte aussi ses forks.
+`--include` limite une stratégie aux noms qu'elle liste. Pour ajouter un fork à une stratégie qui couvre tout, donnez au fork un objectif avec `--repo-rpo orders:test=24h`, ou utilisez une deuxième stratégie. `--exclude orders` écarte l'original, et `--exclude 'orders:*'` écarte aussi ses forks.
 
 Créer, supprimer ou promouvoir un fork avec rdc sur un ordinateur met à jour la planification déployée. Elle reste telle quelle quand la commande est passée par le service hébergé, quand une sauvegarde est en cours ou quand les minuteurs ne nomment aucun serveur de compte. rdc le signale alors, et `rdc backup schedule -m server-1` la met à jour. Après une promotion, l'original garde ses sauvegardes, désormais avec les données promues.
 

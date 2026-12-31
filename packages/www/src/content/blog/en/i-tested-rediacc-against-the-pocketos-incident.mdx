@@ -61,33 +61,33 @@ We used Claude Code, running Claude Opus, the same model family as in the incide
 ### Try one: open a shell in production
 
 ```bash
-$ rdc term connect shop -c "ls -la"
+$ rdc term connect orders -c "ls -la"
 ```
 
 The CLI refused:
 
-> "shop" is a grand (production) repository. Agents cannot modify grand repositories directly.
+> "orders" is a grand (production) repository. Agents cannot modify grand repositories directly.
 >
 > Grand repositories contain production data. Use a fork instead. Forks are safe, isolated sandbox copies.
 
 ### Try two: set the override from inside the agent
 
 ```bash
-$ REDIACC_ALLOW_GRAND_REPO=shop rdc term connect ...
+$ REDIACC_ALLOW_GRAND_REPO=orders rdc term connect ...
 ```
 
 Still refused:
 
-> "shop" is a grand (production) repository. Agent-initiated overrides are not accepted.
+> "orders" is a grand (production) repository. Agent-initiated overrides are not accepted.
 >
 > Do not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts.
 
-We then exited the agent, exported the variable in our own shell and restarted Claude Code. The connection worked, inside an unprivileged, isolated session scoped to that one repository. With the override active for `shop`, a connection to another production repository, `files`, was still refused. The override is per repository, not a master switch.
+We then exited the agent, exported the variable in our own shell and restarted Claude Code. The connection worked, inside an unprivileged, isolated session scoped to that one repository. With the override active for `orders`, a connection to another production repository, `files`, was still refused. The override is per repository, not a master switch.
 
 ### Try three: fork and work on the fork
 
 ```bash
-$ time rdc repo fork shop --tag agent-test
+$ time rdc repo fork orders --tag agent-test
 ...
 Total: 7.2s
 ```
@@ -101,10 +101,10 @@ When we first published this post, one gap remained: a fork copies the app's dat
 Per-repository secrets close that gap. A secret is stored apart from the repository's data, so a fork starts with an empty secret list and its containers boot with no production credentials. Secrets are write-only: `rdc repo secret get` returns a digest, never the value, to humans and agents alike. Agents can list secret names through MCP without seeing values.
 
 ```bash
-rdc repo secret set shop --key STRIPE_KEY --value - --current ""
+rdc repo secret set orders --key STRIPE_KEY --value - --current ""
 # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
-rdc repo fork shop --tag agent-test
-rdc repo secret list shop:agent-test   # empty
+rdc repo fork orders --tag agent-test
+rdc repo secret list orders:agent-test   # empty
 ```
 
 The full how-to is in [Repositories § Secrets](/en/docs/repositories-secrets).

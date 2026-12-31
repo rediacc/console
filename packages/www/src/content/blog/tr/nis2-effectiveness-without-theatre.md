@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "b6c6d7664b2ce7e2"
+sourceHash: "7a9927b472b8694a"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -71,19 +71,19 @@ Bir NIS2 programı için bundan üç şey çıkar:
 
 ## Nasıl görünür
 
-Tek bir canlı depo için, tek bir mühendisin yürüttüğü haftalık bir rutin. Buradaki deponun adı `shop`.
+Tek bir canlı depo için, tek bir mühendisin yürüttüğü haftalık bir rutin. Buradaki deponun adı `orders`.
 
 **1. Canlı ortamı kopyalayın.** Etiket ISO haftasını taşır, böylece kayıt kendini açıklar.
 
 ```bash
-rdc repo fork shop --tag drill-2026w19
-rdc repo up shop:drill-2026w19
+rdc repo fork orders --tag drill-2026w19
+rdc repo up orders:drill-2026w19
 ```
 
 **2. Test edilecek değişikliği kopyaya uygulayın.**
 
 ```bash
-rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect orders:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
 Oturum yalnızca kopyanın içinde çalışır. Depolar arasındaki yalıtım [Mimari](/tr/docs/architecture) sayfasında anlatılıyor.
@@ -93,16 +93,16 @@ Oturum yalnızca kopyanın içinde çalışır. Depolar arasındaki yalıtım [M
 **4. Geri yüklemeyi kanıtlayın.** Bir anlık görüntüyü geçici bir adla geri yükleyip karşılaştırmak, yedeğin açıldığını ve eşleştiğini gösterir:
 
 ```bash
-rdc backup verify shop --restore-test
-rdc backup check shop
+rdc backup verify orders --restore-test
+rdc backup check orders
 ```
 
-`--restore-test` anlık görüntüyü geçici bir adla geri yükler, karşılaştırır ve kopyayı siler. `rdc backup check shop` yakın tarihli bir anlık görüntüyü parolayla açar ve bir dosyayı geri yükler. Kontrolü geçen bir anlık görüntü `proven` olarak işaretlenir ([Yedekleri Doğrulama ve Onarma](/tr/docs/backup-restore-verify)).
+`--restore-test` anlık görüntüyü geçici bir adla geri yükler, karşılaştırır ve kopyayı siler. `rdc backup check orders` yakın tarihli bir anlık görüntüyü parolayla açar ve bir dosyayı geri yükler. Kontrolü geçen bir anlık görüntü `proven` olarak işaretlenir ([Yedekleri Doğrulama ve Onarma](/tr/docs/backup-restore-verify)).
 
 **5. Kaydedin ve temizleyin.**
 
 ```bash
-rdc repo delete shop:drill-2026w19 -y
+rdc repo delete orders:drill-2026w19 -y
 ```
 
 Tatbikat web konsolu üzerinden ya da `rdc --proxy` ile yürütüldüğünde her adım sonucuyla birlikte kuruluşun [Çalıştırma geçmişinde](/tr/docs/portal-runs) görünür; böylece fork, test oturumu, doğrulama ve silme tek bir tarihli iz oluşturur. Bunun yanında `rdc` üzerinden yapılan yapılandırma değişiklikleri, retler ve gösterimler, satır satır zincirlenmiş yerel bir günlük dosyasına yazılır ve `rdc config audit verify` bunu kontrol eder ([Denetim günlüğü](/tr/docs/ai-agents-safety-audit)).
@@ -116,9 +116,9 @@ NIS2 Madde 23 üç süre belirler: 24 saat içinde erken uyarı, 72 saat içinde
 Olağan ikilem şudur: müşterilere hizmet vermek için geri yükle ya da kanıtı korumak için dondur. Bir kopya bu ikilemi ortadan kaldırır: ele geçirilmiş depoyu durumunu analiz için korumak üzere fork'layın ve hizmeti onun yanında son temiz yedekten ayağa kaldırın.
 
 ```bash
-rdc repo fork shop --tag forensic-2026-05-09
-rdc repo pull shop:serving-2026-05-09 --from offsite
-rdc repo up shop:serving-2026-05-09
+rdc repo fork orders --tag forensic-2026-05-09
+rdc repo pull orders:serving-2026-05-09 --from offsite
+rdc repo up orders:serving-2026-05-09
 ```
 
 Ücretli planlarda, ilan edilen bir olay 24 saatlik ve 72 saatlik sayaçları başlatır; nihai rapor için bir aylık süre ise bildirimden itibaren işler. İmzalı JSON, STIX 2.1 ya da PDF biçimindeki aşamalı üç rapor planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı ([Olay raporları](/tr/docs/incident-reports)). Ağ akış kayıtları planlanıyor ve Rediacc'ın barındırdığı hesaplarda henüz kullanıma sunulmadı. Bu kayıtlar içeriği değil, hacmi ve hedefi gösterir ([Adli inceleme](/tr/docs/forensics)).
@@ -126,7 +126,7 @@ rdc repo up shop:serving-2026-05-09
 ## Kanıt
 
 - **Kopyalama hızı:** 128 GB'lık bir canlı depo, diski neredeyse dolu bir canlı makinede uçtan uca 7,2 saniyede fork'landı ([PocketOS testi](/tr/blog/i-tested-rediacc-against-the-pocketos-incident)). Başka donanımlar ve depo yapıları başka sayılar verir; tatbikat rutininin süresi ekibin kendi en büyük deposunda ölçülmelidir.
-- **Geri yükleme kanıtı:** bir anlık görüntü, ancak `rdc backup check shop` ya da `--restore-test` gerçek içeriği parolayla açtıktan sonra `proven` olur ([Yedekleri Doğrulama ve Onarma](/tr/docs/backup-restore-verify)).
+- **Geri yükleme kanıtı:** bir anlık görüntü, ancak `rdc backup check orders` ya da `--restore-test` gerçek içeriği parolayla açtıktan sonra `proven` olur ([Yedekleri Doğrulama ve Onarma](/tr/docs/backup-restore-verify)).
 - **Kurcalama kanıtı:** yerel denetim günlüğü her satırı bir öncekine zincirler; böylece düzenlenmiş ya da silinmiş bir satır zinciri o noktadan itibaren bozar ([Denetim günlüğü](/tr/docs/ai-agents-safety-audit)).
 
 ## Sınırlar

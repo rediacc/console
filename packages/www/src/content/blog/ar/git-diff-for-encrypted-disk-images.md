@@ -21,7 +21,7 @@ proofSource:
   - packages/www/src/content/docs/en/repo-diff.md
   - packages/www/src/content/docs/en/ai-agents-json-output.md
   - packages/www/src/content/docs/en/backup-restore-verify.md
-sourceHash: "16eb8620ff341377"
+sourceHash: "fc0fb91df64386a7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -45,10 +45,10 @@ translatedFrom: en
 
 ## كيف يبدو الأمر
 
-أنشأ وكيلٌ نسخة متفرعة من تطبيق `shop`، وطبّق إصلاحًا فيها ثم توقف. تبدأ المراجعة بأمر واحد:
+أنشأ وكيلٌ نسخة متفرعة من تطبيق `orders`، وطبّق إصلاحًا فيها ثم توقف. تبدأ المراجعة بأمر واحد:
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -60,16 +60,16 @@ M  hello.txt
 وللوكيل نفسه، النتيجة ذاتها بصيغة JSON، كي يعرض مجموعة تغييراته قبل أن يطلب الموافقة:
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 وتخدم عروض أخرى المراجعة نفسها:
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### مراجعة الوكيل
@@ -78,12 +78,12 @@ rdc repo diff shop:fix-checkout --base shop:latest # compare with any related co
 
 ### التدرّب على الاستعادة
 
-الأمر نفسه يتحقق من الاستعادة دون المساس بالإنتاج. استعد نسخة احتياطية إلى نسخة منفصلة، ثم قارنها بالتطبيق الحي. تُظهر القائمة ما إذا كانت الاستعادة قد أعادت مجموعة الملفات المتوقعة، وما الذي تغيّر منذ النسخة الاحتياطية. وللتحقق المجدول من أن النسخة الاحتياطية قابلة للاستعادة أصلًا، ينفّذ `rdc backup verify shop --restore-test` الدورة كاملة ثم يحذف النسخة ([التحقق من النسخ الاحتياطية](/ar/docs/backup-restore-verify)).
+الأمر نفسه يتحقق من الاستعادة دون المساس بالإنتاج. استعد نسخة احتياطية إلى نسخة منفصلة، ثم قارنها بالتطبيق الحي. تُظهر القائمة ما إذا كانت الاستعادة قد أعادت مجموعة الملفات المتوقعة، وما الذي تغيّر منذ النسخة الاحتياطية. وللتحقق المجدول من أن النسخة الاحتياطية قابلة للاستعادة أصلًا، ينفّذ `rdc backup verify orders --restore-test` الدورة كاملة ثم يحذف النسخة ([التحقق من النسخ الاحتياطية](/ar/docs/backup-restore-verify)).
 
 ## الإثبات
 
 - **الحجم لا يحدد الوقت.** التكلفة تتبع عدد الكتل المتغيّرة، فمستودع بحجم 1 GB وآخر بحجم 100 GB بالتعديلات نفسها يستغرقان الوقت نفسه ([مرجع repo diff](/ar/docs/repo-diff)).
-- **ملف واحد في مستودع بحجم 1 GB.** المخرجات أعلاه من تشغيل حقيقي على مستودع اختبار بحجم 1 GB (أُعيدت تسميته هنا إلى `shop`) فيه ملف واحد معدّل. وأبلغ الـ diff عن ذلك الملف تحديدًا.
+- **ملف واحد في مستودع بحجم 1 GB.** المخرجات أعلاه من تشغيل حقيقي على مستودع اختبار بحجم 1 GB (أُعيدت تسميته هنا إلى `orders`) فيه ملف واحد معدّل. وأبلغ الـ diff عن ذلك الملف تحديدًا.
 - **دقيق افتراضيًا.** كل ملف يُعلَّم بأنه متغيّر يُؤكَّد بمقارنة محتواه في الجانبين. ويتخطى `--fast` هذا التأكيد حين تكون السرعة أهم من نتيجة إيجابية خاطئة نادرة.
 
 ## الحدود

@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "b6c6d7664b2ce7e2"
+sourceHash: "7a9927b472b8694a"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -71,19 +71,19 @@ Article 21(2)(c) 还加上了备份管理和灾难恢复。一份从未恢复过
 
 ## 实际操作
 
-下面是针对一个生产仓库、由一名工程师执行的每周例行流程。这里的仓库名为 `shop`。
+下面是针对一个生产仓库、由一名工程师执行的每周例行流程。这里的仓库名为 `orders`。
 
 **1. 复制生产环境。** 标签里带上 ISO 周数，记录一看就懂。
 
 ```bash
-rdc repo fork shop --tag drill-2026w19
-rdc repo up shop:drill-2026w19
+rdc repo fork orders --tag drill-2026w19
+rdc repo up orders:drill-2026w19
 ```
 
 **2. 在副本上应用待测试的变更。**
 
 ```bash
-rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect orders:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
 这个会话只在副本内部运行。仓库之间的隔离见[架构](/zh/docs/architecture)。
@@ -93,16 +93,16 @@ rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 **4. 证明可以恢复。** 用一个临时名称恢复快照并进行比较，就能证明备份可以打开且内容一致：
 
 ```bash
-rdc backup verify shop --restore-test
-rdc backup check shop
+rdc backup verify orders --restore-test
+rdc backup check orders
 ```
 
-`--restore-test` 会用临时名称恢复快照、进行比较，然后删除副本。`rdc backup check shop` 会用口令打开一个最近的快照并恢复一个文件。通过检查的快照会被标记为 `proven`（[验证与修复备份](/zh/docs/backup-restore-verify)）。
+`--restore-test` 会用临时名称恢复快照、进行比较，然后删除副本。`rdc backup check orders` 会用口令打开一个最近的快照并恢复一个文件。通过检查的快照会被标记为 `proven`（[验证与修复备份](/zh/docs/backup-restore-verify)）。
 
 **5. 记录并清理。**
 
 ```bash
-rdc repo delete shop:drill-2026w19 -y
+rdc repo delete orders:drill-2026w19 -y
 ```
 
 当演练通过 Web 控制台或 `rdc --proxy` 执行时，每一步及其结果都会出现在组织的[运行记录](/zh/docs/portal-runs)中，于是 fork、测试会话、验证和删除构成一条带日期的完整轨迹。此外，通过 `rdc` 进行的配置变更、拒绝和明文查看，都会写入一个本地日志文件，每一行都与前一行链接，并由 `rdc config audit verify` 校验（[审计日志](/zh/docs/ai-agents-safety-audit)）。
@@ -116,9 +116,9 @@ NIS2 Article 23 规定了三个期限：24 小时内发出早期预警，72 小�
 通常的取舍是：要么恢复服务照顾客户，要么冻结现场保留证据。有了副本，就不必二选一：fork 被攻陷的仓库，保留其状态用于分析，同时在旁边用最后一份干净的备份恢复服务。
 
 ```bash
-rdc repo fork shop --tag forensic-2026-05-09
-rdc repo pull shop:serving-2026-05-09 --from offsite
-rdc repo up shop:serving-2026-05-09
+rdc repo fork orders --tag forensic-2026-05-09
+rdc repo pull orders:serving-2026-05-09 --from offsite
+rdc repo up orders:serving-2026-05-09
 ```
 
 在付费方案中，宣布一起事件后会启动 24 小时和 72 小时两个计时器，最终报告的一个月期限则从事件通报起算。三份格式为已签名的 JSON、STIX 2.1 或 PDF 的分阶段报告正在计划中，在 Rediacc 托管的账户上尚不可用（[事件报告](/zh/docs/incident-reports)）。网络流量记录正在计划中，在 Rediacc 托管的账户上尚不可用。它们显示的是流量大小和目的地，而不是内容（[取证](/zh/docs/forensics)）。
@@ -126,7 +126,7 @@ rdc repo up shop:serving-2026-05-09
 ## 实测证据
 
 - **复制速度：** 在一台磁盘几乎写满的生产机器上，一个 128 GB 的生产仓库端到端 fork 用了 7.2 秒（[PocketOS 测试](/zh/blog/i-tested-rediacc-against-the-pocketos-incident)）。其他硬件和仓库结构会得出不同的数字；演练流程应当在团队自己最大的仓库上计时。
-- **恢复证据：** 只有在 `rdc backup check shop` 或 `--restore-test` 用口令打开了真实内容之后，快照才会被标记为 `proven`（[验证与修复备份](/zh/docs/backup-restore-verify)）。
+- **恢复证据：** 只有在 `rdc backup check orders` 或 `--restore-test` 用口令打开了真实内容之后，快照才会被标记为 `proven`（[验证与修复备份](/zh/docs/backup-restore-verify)）。
 - **防篡改证据：** 本地审计日志把每一行都与前一行链接起来，所以任何一行被编辑或删除，链条都会从那一点开始断开（[审计日志](/zh/docs/ai-agents-safety-audit)）。
 
 ## 局限

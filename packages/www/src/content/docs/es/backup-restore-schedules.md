@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: es
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ Una configuración habitual es una estrategia en caliente cada hora para todos l
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Opción | Efecto |
@@ -47,12 +47,12 @@ Una estrategia hace copias de seguridad de los originales. Un fork es una copia 
 
 | Para hacer copia de seguridad de | Usa |
 |------------|-----|
-| Un original | `--include shop` |
-| Un fork | `--include shop:test` |
-| Un original y sus forks | `--include 'shop:*'` |
+| Un original | `--include orders` |
+| Un fork | `--include orders:test` |
+| Un original y sus forks | `--include 'orders:*'` |
 | Todos los forks | `--include-forks` |
 
-`--include` limita una estrategia a los nombres que lista. Para añadir un fork a una estrategia que lo cubre todo, dale al fork un objetivo con `--repo-rpo shop:test=24h`, o usa una segunda estrategia. `--exclude shop` deja fuera el original, y `--exclude 'shop:*'` también sus forks.
+`--include` limita una estrategia a los nombres que lista. Para añadir un fork a una estrategia que lo cubre todo, dale al fork un objetivo con `--repo-rpo orders:test=24h`, o usa una segunda estrategia. `--exclude orders` deja fuera el original, y `--exclude 'orders:*'` también sus forks.
 
 Crear, eliminar o promover un fork con rdc en un ordenador actualiza la programación desplegada. Se queda como está cuando el comando se ejecutó a través del servicio alojado, cuando hay una copia de seguridad en ejecución o cuando los temporizadores no nombran ningún servidor de cuentas. rdc lo indica entonces, y `rdc backup schedule -m server-1` la actualiza. Después de promover un fork, el original conserva sus copias de seguridad, ahora con los datos promovidos.
 

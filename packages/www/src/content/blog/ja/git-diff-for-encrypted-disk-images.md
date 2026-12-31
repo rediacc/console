@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/docs/en/repo-diff.md
   - packages/www/src/content/docs/en/ai-agents-json-output.md
   - packages/www/src/content/docs/en/backup-restore-verify.md
-sourceHash: "16eb8620ff341377"
+sourceHash: "fc0fb91df64386a7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -43,10 +43,10 @@ diffがなければ、選択肢はどれも心もとないものです。両方�
 
 ## 実際の操作
 
-エージェントが `shop` アプリをフォークし、フォーク内で修正を適用して停止しました。レビューはコマンド1つで始まります。
+エージェントが `orders` アプリをフォークし、フォーク内で修正を適用して停止しました。レビューはコマンド1つで始まります。
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -58,16 +58,16 @@ M  hello.txt
 エージェント自身には、同じ結果をJSONで渡せます。承認を求める前に、自分の変更内容を報告できるようにするためです。
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 ほかの表示方法も、同じレビューに役立ちます。
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### エージェントのレビュー
@@ -76,12 +76,12 @@ rdc repo diff shop:fix-checkout --base shop:latest # compare with any related co
 
 ### 復旧のリハーサル
 
-同じコマンドで、本番環境に触れずにリストアを確認できます。バックアップを別のコピーにリストアし、稼働中のアプリとのdiffを取ります。一覧を見れば、リストアで期待どおりのファイル一式が戻ったか、バックアップ以降に何がずれたかがわかります。バックアップがそもそもリストアできるかを定期的に確認するには、`rdc backup verify shop --restore-test` が往復の処理を行い、コピーを削除します([バックアップの検証](/ja/docs/backup-restore-verify))。
+同じコマンドで、本番環境に触れずにリストアを確認できます。バックアップを別のコピーにリストアし、稼働中のアプリとのdiffを取ります。一覧を見れば、リストアで期待どおりのファイル一式が戻ったか、バックアップ以降に何がずれたかがわかります。バックアップがそもそもリストアできるかを定期的に確認するには、`rdc backup verify orders --restore-test` が往復の処理を行い、コピーを削除します([バックアップの検証](/ja/docs/backup-restore-verify))。
 
 ## 証拠
 
 - **時間を決めるのはサイズではありません。** コストは変更されたブロックの数に比例するので、同じ編集なら1 GBのリポジトリでも100 GBのリポジトリでもかかる時間は同じです([repo diffリファレンス](/ja/docs/repo-diff))。
-- **1 GBのリポジトリ内の1ファイル。** 上の出力は、1ファイルだけを編集した1 GBのテスト用リポジトリ(ここでは `shop` と改名)での実際の実行結果です。diffはまさにそのファイルを報告しました。
+- **1 GBのリポジトリ内の1ファイル。** 上の出力は、1ファイルだけを編集した1 GBのテスト用リポジトリ(ここでは `orders` と改名)での実際の実行結果です。diffはまさにそのファイルを報告しました。
 - **デフォルトで正確。** 変更ありと判定された各ファイルは、両側の内容を比較して確認されます。まれな誤検知よりも速度が重要な場合は、`--fast` でこの確認を省略できます。
 
 ## 限界

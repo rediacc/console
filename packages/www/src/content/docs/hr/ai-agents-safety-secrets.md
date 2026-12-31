@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: hr
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 ---
 
 Osjetljive promjene slijede pravilo naredbe `passwd(1)`: da biste promijenili tajnu, dokažite da poznajete trenutačnu vrijednost. Za ljude i agente vrijedi ista provjera i ne može se zaobići za tipkovnicom. Tajne se skrivaju i pri čitanju, pa agent može pratiti vrijednost, a da je ne vidi.
@@ -69,7 +69,7 @@ Ugrađena su zaštita [tajne po repozitoriju](/hr/docs/repositories-secrets). On
 Preostale praznine zatvaraju dvije prakse:
 
 1. Produkcijske vjerodajnice držite izvan datoteka samog repozitorija. Datoteka `.env` ugrađena u sliku ili vjerodajnica zapisana na volumen tijekom `up()` kopira se u svaki fork. Postojeće premjestite u tajne po repozitoriju.
-2. Ograničite odlazni mrežni promet forka ako aplikacija to dopušta. Novi fork dobiva pravilo `registry`: sam fork ne doseže ništa izvana, a slike preuzima samo njegov Docker daemon. `rdc repo policy set <fork> --egress` sužava ga na `none` ili ga proširuje na popis hostova ([Izlazni promet forka](/hr/docs/repositories-limits#fork-egress)).
+2. Ograničite odlazni mrežni promet forka ako aplikacija to dopušta. Novi fork dobiva pravilo `registry`: sam fork ne doseže ništa izvana, a slike preuzima samo njegov Docker daemon. Sam fork i dalje može razrješavati imena preko poslužitelja imena svojeg stroja, a `none` prekida i to. `rdc repo policy set <fork> --egress` sužava ga na `none` ili ga proširuje na popis hostova ([Izlazni promet forka](/hr/docs/repositories-limits#fork-egress)).
 
 ## Povezano
 

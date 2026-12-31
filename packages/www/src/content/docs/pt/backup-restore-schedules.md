@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: pt
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ Uma configuração comum é uma estratégia a quente de hora a hora para todos o
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Opção | Efeito |
@@ -47,12 +47,12 @@ Uma estratégia faz o backup dos originais. Um fork é uma cópia para trabalhar
 
 | Para fazer backup de | Use |
 |------------|-----|
-| Um original | `--include shop` |
-| Um fork | `--include shop:test` |
-| Um original e os seus forks | `--include 'shop:*'` |
+| Um original | `--include orders` |
+| Um fork | `--include orders:test` |
+| Um original e os seus forks | `--include 'orders:*'` |
 | Todos os forks | `--include-forks` |
 
-O `--include` limita uma estratégia aos nomes que indica. Para juntar um só fork a uma estratégia que abrange tudo, dê ao fork um objetivo com `--repo-rpo shop:test=24h`, ou use uma segunda estratégia. O `--exclude shop` deixa de fora o original, e o `--exclude 'shop:*'` também os seus forks.
+O `--include` limita uma estratégia aos nomes que indica. Para juntar um só fork a uma estratégia que abrange tudo, dê ao fork um objetivo com `--repo-rpo orders:test=24h`, ou use uma segunda estratégia. O `--exclude orders` deixa de fora o original, e o `--exclude 'orders:*'` também os seus forks.
 
 Criar, eliminar ou promover um fork com o rdc num computador atualiza o agendamento implementado. O agendamento fica como está quando o comando correu através do serviço alojado, quando está a decorrer um backup ou quando os temporizadores não indicam nenhum servidor de contas. Nesses casos, o rdc avisa, e `rdc backup schedule -m server-1` atualiza-o. Depois da promoção, o original mantém os seus backups, agora com os dados promovidos.
 

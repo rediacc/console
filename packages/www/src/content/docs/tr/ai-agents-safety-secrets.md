@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: tr
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -70,7 +70,7 @@ Yerleşik önlem [depo başına gizli değerlerdir](/tr/docs/repositories-secret
 Kalan boşlukları iki uygulama kapatır:
 
 1. Üretim kimlik bilgilerini deponun kendi dosyalarından uzak tutun. İmaja işlenmiş bir `.env` ya da `up()` sırasında bir birime yazılan bir kimlik bilgisi her fork'a kopyalanır. Mevcutları depo başına gizli değerlere taşıyın.
-2. Uygulama izin veriyorsa bir fork'un dışa giden ağını kısıtlayın. Yeni bir fork `registry` politikasıyla gelir: fork'un kendisi dışarıda hiçbir şeye ulaşmaz, yalnızca Docker daemon'u imaj indirir. `rdc repo policy set <fork> --egress` komutu bunu `none` değerine daraltır ya da bir ana makine listesine genişletir ([Fork çıkışı](/tr/docs/repositories-limits#fork-egress)).
+2. Uygulama izin veriyorsa bir fork'un dışa giden ağını kısıtlayın. Yeni bir fork `registry` politikasıyla gelir: fork'un kendisi dışarıda hiçbir şeye ulaşmaz, yalnızca Docker daemon'u imaj indirir. Fork'un kendisi, makinesinin ad sunucuları üzerinden yine de ad çözümleyebilir; `none` bunu da sona erdirir. `rdc repo policy set <fork> --egress` komutu bunu `none` değerine daraltır ya da bir ana makine listesine genişletir ([Fork çıkışı](/tr/docs/repositories-limits#fork-egress)).
 
 ## İlgili sayfalar
 

@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/repositories-secrets.md
-sourceHash: "6a8c1d16197fcc6a"
+sourceHash: "9e5f7c1607488dc2"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -63,33 +63,33 @@ Usamos Claude Code, con Claude Opus, la misma familia de modelos que en el incid
 ### Intento uno: abrir un shell en producción
 
 ```bash
-$ rdc term connect shop -c "ls -la"
+$ rdc term connect orders -c "ls -la"
 ```
 
 La CLI se negó:
 
-> "shop" is a grand (production) repository. Agents cannot modify grand repositories directly.
+> "orders" is a grand (production) repository. Agents cannot modify grand repositories directly.
 >
 > Grand repositories contain production data. Use a fork instead. Forks are safe, isolated sandbox copies.
 
 ### Intento dos: establecer la anulación desde dentro del agente
 
 ```bash
-$ REDIACC_ALLOW_GRAND_REPO=shop rdc term connect ...
+$ REDIACC_ALLOW_GRAND_REPO=orders rdc term connect ...
 ```
 
 Sigue rechazado:
 
-> "shop" is a grand (production) repository. Agent-initiated overrides are not accepted.
+> "orders" is a grand (production) repository. Agent-initiated overrides are not accepted.
 >
 > Do not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts.
 
-Luego salimos del agente, exportamos la variable en nuestro propio shell y reiniciamos Claude Code. La conexión funcionó, dentro de una sesión aislada y sin privilegios limitada a ese único repositorio. Con la anulación activa para `shop`, una conexión a otro repositorio de producción, `files`, siguió siendo rechazada. La anulación es por repositorio, no un interruptor maestro.
+Luego salimos del agente, exportamos la variable en nuestro propio shell y reiniciamos Claude Code. La conexión funcionó, dentro de una sesión aislada y sin privilegios limitada a ese único repositorio. Con la anulación activa para `orders`, una conexión a otro repositorio de producción, `files`, siguió siendo rechazada. La anulación es por repositorio, no un interruptor maestro.
 
 ### Intento tres: hacer un fork y trabajar sobre el fork
 
 ```bash
-$ time rdc repo fork shop --tag agent-test
+$ time rdc repo fork orders --tag agent-test
 ...
 Total: 7.2s
 ```
@@ -103,10 +103,10 @@ Cuando publicamos este artículo por primera vez, quedaba un hueco: un fork copi
 Los secretos por repositorio cierran ese hueco. Un secreto se guarda separado de los datos del repositorio, así que un fork arranca con la lista de secretos vacía y sus contenedores arrancan sin credenciales de producción. Los secretos son de solo escritura: `rdc repo secret get` devuelve un resumen criptográfico, nunca el valor, tanto a personas como a agentes. Los agentes pueden listar los nombres de los secretos a través de MCP sin ver los valores.
 
 ```bash
-rdc repo secret set shop --key STRIPE_KEY --value - --current ""
+rdc repo secret set orders --key STRIPE_KEY --value - --current ""
 # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
-rdc repo fork shop --tag agent-test
-rdc repo secret list shop:agent-test   # empty
+rdc repo fork orders --tag agent-test
+rdc repo secret list orders:agent-test   # empty
 ```
 
 La guía completa está en [Repositorios § Secretos](/es/docs/repositories-secrets).

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: sl
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Vozlišča gruče so registrirana kot običajni stroji z imenom `<cluster>-<pool
 Okolje izvajanja je odvisno od tega, kje je repozitorij. Zastavice za vrsto ni.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Večina ukazov za repozitorije sprejme repozitorij Kubernetes in sama določi, kje je: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` in drugi. Za neposredno uporabo `kubectl`:
@@ -59,10 +59,10 @@ down() { :; }
 ## Fork repozitorija
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Ukaz ustvari imenski prostor `shop-joseph` v isti gruči, kopira vsak nosilec in uvede delovne obremenitve. Z žetonom Cloudflare naslov URL forka takoj deluje pod nadomestnim potrdilom izvirnika. Forki vedno kopirajo podatke in trajajo nekaj sekund, ne glede na količino podatkov. Za naslove URL glejte [Omrežje](/sl/docs/networking).
+Ukaz ustvari imenski prostor `orders-joseph` v isti gruči, kopira vsak nosilec in uvede delovne obremenitve. Z žetonom Cloudflare naslov URL forka takoj deluje pod nadomestnim potrdilom izvirnika. Forki vedno kopirajo podatke in trajajo nekaj sekund, ne glede na količino podatkov. Za naslove URL glejte [Omrežje](/sl/docs/networking).
 
 ## Fork ali selitev celotne gruče
 

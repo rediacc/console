@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ Değişikliğin biçimini göstermek için yazılmış örnek bir kayıt satır�
 | İşlenen veri | (1) Yok; (2) Şifreli birimler, anahtarlar müşteride |
 | Alt işleyenler | (1) Self-hosted kullanımda yok; (2) IaaS sağlayıcısının DPA'sında listelendiği gibi |
 | Anahtar saklama | Müşteri |
-| Çıkış planı | İkinci makineden `rdc repo pull shop --from-machine backup-1` ya da saklanan bir anlık görüntüden `rdc backup restore shop@server-1 -m server-1 --as shop-restored` |
+| Çıkış planı | İkinci makineden `rdc repo pull orders --from-machine backup-1` ya da saklanan bir anlık görüntüden `rdc backup restore orders@server-1 -m server-1 --as orders-restored` |
 
 Kritik girdi, çoğu ekibin zaten değerlendirdiği ve zaten bir DPA'sı olduğu bir ilişki olan IaaS sağlayıcısına geçer. Yazılım tedarikçisi bir lisans girdisi haline gelir.
 

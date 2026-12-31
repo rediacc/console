@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: nl
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Serverreferentie: opslag
@@ -52,7 +52,7 @@ Op een clusternode hoeft u niets te typen. `rdc repo up` past de bestanden in de
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 De werkwijze voor gebruikers staat in [Kubernetes](/nl/docs/kubernetes), aangestuurd door `rdc cluster` en de opdrachten voor repository's.

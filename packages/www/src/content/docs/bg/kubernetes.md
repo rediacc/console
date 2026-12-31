@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: bg
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 Мястото на хранилището определя средата му за изпълнение. Няма флаг за тип.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 Повечето команди за хранилища приемат хранилище в Kubernetes и сами определят разположението му: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` и останалите. За да използвате `kubectl` директно:
 
@@ -57,9 +57,9 @@ down() { :; }
 ## Разклоняване на хранилище
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
-Това създава пространство от имена `shop-joseph` в същия клъстер, копира всички томове и внедрява работните натоварвания. С токен на Cloudflare URL адресът на разклонението работи веднага под wildcard сертификата на родителя. Разклоненията винаги копират данните и отнемат секунди, независимо от обема им. Вижте [Мрежа](/bg/docs/networking) за URL адресите.
+Това създава пространство от имена `orders-joseph` в същия клъстер, копира всички томове и внедрява работните натоварвания. С токен на Cloudflare URL адресът на разклонението работи веднага под wildcard сертификата на родителя. Разклоненията винаги копират данните и отнемат секунди, независимо от обема им. Вижте [Мрежа](/bg/docs/networking) за URL адресите.
 
 ## Разклоняване или преместване на цял клъстер
 

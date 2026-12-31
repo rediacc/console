@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: pt
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Enquanto o volume está montado, o `up()` e o `down()` recebem `REDIACC_RAM_DIR`
 
 O `--egress <policy>` define o que um fork pode alcançar na rede: `none`, `registry`, `open` ou uma lista de anfitriões separada por vírgulas. As imagens de um fork são descarregadas pelo seu próprio daemon Docker, de registos de contentores conhecidos, em todas as políticas exceto `none`. O `--egress-shells bound|exempt` escolhe se as shells do terminal e do VS Code seguem essa política.
 
-Um fork ao qual ninguém deu uma política tem `registry`: o próprio fork não alcança nada no exterior, e apenas o seu daemon Docker descarrega imagens. Para deixar o fork ligar-se ao exterior, indique os endereços de que precisa: `rdc repo policy set shop:test --egress api.example.com`. Um programa no fork que consulte um registo por si próprio precisa de ter também aí o anfitrião desse registo.
+Um fork ao qual ninguém deu uma política tem `registry`: o próprio fork não alcança nada no exterior, e apenas o seu daemon Docker descarrega imagens. Para deixar o fork ligar-se ao exterior, indique os endereços de que precisa: `rdc repo policy set orders:test --egress api.example.com`. Um programa no fork que consulte um registo por si próprio precisa de ter também aí o anfitrião desse registo. Um fork continua a poder resolver nomes através dos servidores de nomes da sua máquina e pode ler as métricas da máquina com um token. `--egress none` acaba também com a resolução de nomes.
 
 Um fork contém os dados e as palavras-passe reais da aplicação, por isso importa quem pode abrir a sua rede:
 
@@ -77,7 +77,7 @@ Um fork contém os dados e as palavras-passe reais da aplicação, por isso impo
 | Deixar funcionar os serviços de correio, as tarefas agendadas e os workers (`--workers run`) | Sim | Não |
 | Fechar a rede, reter os workers | Sim | Sim |
 
-Um agente também pode indicar o endereço de um serviço de correio real. O `rdc repo policy get shop:test` e o `rdc machine status <machine>` mostram quem indicou que endereço, e quando.
+Um agente também pode indicar o endereço de um serviço de correio real. O `rdc repo policy get orders:test` e o `rdc machine status <machine>` mostram quem indicou que endereço, e quando.
 
 Um nome tem de ser o de um único anfitrião: `com`, `github.io` ou `127.1` são recusados a um agente. Um nome dado por um agente abre no máximo 32 endereços públicos, e é resolvido de novo de poucos em poucos minutos. A política funciona por endereço. Um nome atrás de um front end partilhado, como uma CDN, abre também os outros sites que lá estão.
 
@@ -96,7 +96,7 @@ Um fork retém os serviços que enviam correio, executam tarefas agendadas ou pr
 
 Um serviço que não é reconhecido não é retido, mesmo que envie correio por si só. Dê-lhe a etiqueta `rediacc.park` para o indicar. No sentido inverso, um serviço que só tem o nome de um worker, como um broker de mensagens chamado `queue`, precisa da etiqueta `rediacc.park: none` para arrancar.
 
-O `rdc repo policy set shop:test --workers run` deixa-os funcionar nesse único fork a partir do seu próximo arranque, e `--workers held` volta a retê-los. A sua rede continua como a política diz, por isso um serviço de correio que funcione sob `registry` continua sem alcançar qualquer servidor de correio. Só uma pessoa num terminal pode ordenar `run`. O comando recusa um agente de IA, um script e `--yes`.
+O `rdc repo policy set orders:test --workers run` deixa-os funcionar nesse único fork a partir do seu próximo arranque, e `--workers held` volta a retê-los. A sua rede continua como a política diz, por isso um serviço de correio que funcione sob `registry` continua sem alcançar qualquer servidor de correio. Só uma pessoa num terminal pode ordenar `run`. O comando recusa um agente de IA, um script e `--yes`.
 
 Num cluster Kubernetes, o próximo arranque retoma os CronJobs e os workers que o Rediacc tinha parado. Um CronJob suspenso por outra pessoa continua suspenso, e o comando nomeia-o. A política de rede de um fork não abrange um cluster: `--egress` não tem efeito nos seus pods.
 
@@ -121,8 +121,8 @@ Uma máquina que reinicia não analisa nada. Um fork que arranca sozinho funcion
 
 Até que uma pessoa decida sobre um fork destes, o `rdc machine status` e o `rdc repo list` nomeiam-no. Decida sobre ele uma vez:
 
-- `rdc repo policy set shop:test --egress open --workers run` mantém-no aberto.
-- `rdc repo policy set shop:test --egress registry --workers held` sela-o.
+- `rdc repo policy set orders:test --egress open --workers run` mantém-no aberto.
+- `rdc repo policy set orders:test --egress registry --workers held` sela-o.
 
 ## Fork ou aplicação restaurada
 
@@ -136,10 +136,10 @@ Sabe-se que um repositório criado com `rdc repo fork` é um fork. Um backup tem
 
 `--lineage fork` ou `--lineage original` di-lo de antemão. Quando a máquina não responde, a consola web pede essa escolha, e um agente de IA é recusado. Um agente de IA só pode dizer `fork`. A própria aplicação arranca com a rede aberta e com todos os seus workers.
 
-Um repositório que foi antes restaurado ou carregado para uma tag de uma aplicação existente, como `shop:old`, pode ser uma coisa ou outra. Até que alguém diga o que é, conserva a sua rede e os seus workers, e cada arranque apresenta um aviso. Diga-o uma vez:
+Um repositório que foi antes restaurado ou carregado para uma tag de uma aplicação existente, como `orders:old`, pode ser uma coisa ou outra. Até que alguém diga o que é, conserva a sua rede e os seus workers, e cada arranque apresenta um aviso. Diga-o uma vez:
 
-- `rdc repo policy set shop:old --lineage original` para uma aplicação real.
-- `rdc repo policy set shop:old --lineage fork` para uma cópia.
+- `rdc repo policy set orders:old --lineage original` para uma aplicação real.
+- `rdc repo policy set orders:old --lineage fork` para uma cópia.
 
 Só uma pessoa num terminal o pode dizer. O comando recusa um agente de IA, um script e `--yes`, e nesse caso não altera nada. Declará-lo uma cópia também permite que os agentes de IA o alterem ou eliminem como qualquer outro fork, por isso o comando pergunta antes de o fazer.
 

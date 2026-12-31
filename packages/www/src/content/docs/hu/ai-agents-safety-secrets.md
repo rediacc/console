@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: hu
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 ---
 
 Az érzékeny módosítások a `passwd(1)` szabályát követik: egy titok megváltoztatásához bizonyítani kell, hogy ismeri a jelenlegi értéket. Az emberek és az ügynökök ugyanazon a kapun mennek át, és billentyűzetes kerülőút nincs. A titkok olvasáskor is ki vannak takarva, így egy ügynök nyomon követhet egy értéket anélkül, hogy látná.
@@ -69,7 +69,7 @@ A beépített védelem az [adattáranként kezelt titkok](/hu/docs/repositories-
 Két gyakorlattal zárhatók be a fennmaradó rések:
 
 1. Az éles hitelesítő adatokat tartsa távol az adattár saját fájljaitól. A lemezképbe felvett `.env` fájl vagy az `up()` során egy kötetre írt hitelesítő adat minden forkba átmásolódik. A meglévőket helyezze át az adattáranként kezelt titkok közé.
-2. Ahol az alkalmazás engedi, korlátozza a fork kimenő hálózati forgalmát. Az új fork a `registry` irányelvet kapja: maga a fork semmit sem ér el kifelé, és csak a Docker-démonja tölt le lemezképeket. Az `rdc repo policy set <fork> --egress` paranccsal szűkítheti `none` értékre, vagy bővítheti egy gazdagéplistára ([Fork kimenő forgalma](/hu/docs/repositories-limits#fork-egress)).
+2. Ahol az alkalmazás engedi, korlátozza a fork kimenő hálózati forgalmát. Az új fork a `registry` irányelvet kapja: maga a fork semmit sem ér el kifelé, és csak a Docker-démonja tölt le lemezképeket. Maga a fork továbbra is fel tud oldani neveket a gépe névszerverein keresztül, a `none` pedig ezt is megszünteti. Az `rdc repo policy set <fork> --egress` paranccsal szűkítheti `none` értékre, vagy bővítheti egy gazdagéplistára ([Fork kimenő forgalma](/hu/docs/repositories-limits#fork-egress)).
 
 ## Kapcsolódó oldalak
 

@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
   - packages/www/src/content/docs/en/ai-agents-safety.md
   - packages/www/src/content/docs/en/repositories-secrets.md
-sourceHash: "6a8c1d16197fcc6a"
+sourceHash: "9e5f7c1607488dc2"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 translatedFrom: en
 ---
@@ -64,33 +64,33 @@ Jer Craneは30時間に及ぶポストモーテムを公開しました。Anthro
 ### 試行その1：本番環境でシェルを開く
 
 ```bash
-$ rdc term connect shop -c "ls -la"
+$ rdc term connect orders -c "ls -la"
 ```
 
 CLIは拒否しました。
 
-> "shop" is a grand (production) repository. Agents cannot modify grand repositories directly.
+> "orders" is a grand (production) repository. Agents cannot modify grand repositories directly.
 >
 > Grand repositories contain production data. Use a fork instead. Forks are safe, isolated sandbox copies.
 
 ### 試行その2：エージェントの内部からオーバーライドを設定する
 
 ```bash
-$ REDIACC_ALLOW_GRAND_REPO=shop rdc term connect ...
+$ REDIACC_ALLOW_GRAND_REPO=orders rdc term connect ...
 ```
 
 それでも拒否されました。
 
-> "shop" is a grand (production) repository. Agent-initiated overrides are not accepted.
+> "orders" is a grand (production) repository. Agent-initiated overrides are not accepted.
 >
 > Do not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts.
 
-そこでエージェントを終了し、自分たちのシェルで変数をexportしてから、Claude Codeを再起動しました。接続は成功しました。その1つのリポジトリに範囲を限定した、特権のない隔離されたセッションの中でです。`shop` のオーバーライドが有効な状態でも、別の本番リポジトリ `files` への接続は拒否されました。オーバーライドはリポジトリ単位であり、マスタースイッチではありません。
+そこでエージェントを終了し、自分たちのシェルで変数をexportしてから、Claude Codeを再起動しました。接続は成功しました。その1つのリポジトリに範囲を限定した、特権のない隔離されたセッションの中でです。`orders` のオーバーライドが有効な状態でも、別の本番リポジトリ `files` への接続は拒否されました。オーバーライドはリポジトリ単位であり、マスタースイッチではありません。
 
 ### 試行その3：フォークして、フォーク上で作業する
 
 ```bash
-$ time rdc repo fork shop --tag agent-test
+$ time rdc repo fork orders --tag agent-test
 ...
 Total: 7.2s
 ```
@@ -104,10 +104,10 @@ Total: 7.2s
 リポジトリごとのシークレットが、このギャップを塞ぎます。シークレットはリポジトリのデータとは別に保管されるので、フォークは空のシークレット一覧で始まり、そのコンテナは本番環境の認証情報なしで起動します。シークレットは書き込み専用です。`rdc repo secret get` が返すのはダイジェストであって値ではなく、これは人間にもエージェントにも同じです。エージェントはMCPを通じて、値を見ることなくシークレットの名前を一覧できます。
 
 ```bash
-rdc repo secret set shop --key STRIPE_KEY --value - --current ""
+rdc repo secret set orders --key STRIPE_KEY --value - --current ""
 # then reference ${REDIACC_SECRET_STRIPE_KEY} in the compose file
-rdc repo fork shop --tag agent-test
-rdc repo secret list shop:agent-test   # empty
+rdc repo fork orders --tag agent-test
+rdc repo secret list orders:agent-test   # empty
 ```
 
 詳しい手順は[リポジトリ § シークレット](/ja/docs/repositories-secrets)にあります。

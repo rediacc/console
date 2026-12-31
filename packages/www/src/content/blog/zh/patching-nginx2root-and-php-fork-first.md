@@ -20,7 +20,7 @@ proofSource:
   - packages/www/src/content/blog/en/patching-nginx2root-and-php-fork-first.md
   - packages/www/src/content/docs/en/repositories-storage.md
   - packages/www/src/content/docs/en/tutorial-forking.mdx
-sourceHash: "da9cdc7334248191"
+sourceHash: "36e9d58066f15650"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -53,7 +53,7 @@ translatedFrom: en
 镜像标签不会告诉你里面是哪个版本的 PHP，而发行版软件包在安全修复前后可能报告同一个 nginx 版本号。所以我们一次一个仓库，直接询问每个正在运行的容器：
 
 ```bash
-rdc term connect shop -c 'for c in $(docker ps --format "{{.Names}}"); do
+rdc term connect orders -c 'for c in $(docker ps --format "{{.Names}}"); do
   echo "$c: $(docker exec "$c" sh -c "nginx -v 2>&1; php -v 2>/dev/null | head -1")"
 done'
 ```

@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/docs/en/repo-diff.md
   - packages/www/src/content/docs/en/ai-agents-json-output.md
   - packages/www/src/content/docs/en/backup-restore-verify.md
-sourceHash: "16eb8620ff341377"
+sourceHash: "fc0fb91df64386a7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -43,10 +43,10 @@ Kõik valikud leiad [repo diff viitest](/et/docs/repo-diff).
 
 ## Kuidas see välja näeb
 
-Agent forkis rakenduse `shop`, rakendas forgis paranduse ja peatus. Ülevaatus algab ühe käsuga:
+Agent forkis rakenduse `orders`, rakendas forgis paranduse ja peatus. Ülevaatus algab ühe käsuga:
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -58,16 +58,16 @@ M  hello.txt
 Agendi enda jaoks sama tulemus JSON-ina, et ta saaks oma muudatused enne heakskiidu küsimist ise ära raporteerida:
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 Teised vaated teenivad sama ülevaatust:
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### Agendi ülevaatus
@@ -76,12 +76,12 @@ Agent, kes näitab enne edutamist oma diffi, on selline, keda meeskond võib too
 
 ### Taaste proovijooks
 
-Sama käsk kontrollib taastet tootmist puudutamata. Taasta varukoopia eraldi koopiasse ja võrdle seda diffiga töötava rakendusega. Nimekiri näitab, kas taaste tõi tagasi oodatud failid ja mis on pärast varundamist muutunud. Ajastatud kontrolliks, kas varukoopia üldse taastub, teeb `rdc backup verify shop --restore-test` kogu ringi läbi ja kustutab koopia ([varukoopiate kontrollimine](/et/docs/backup-restore-verify)).
+Sama käsk kontrollib taastet tootmist puudutamata. Taasta varukoopia eraldi koopiasse ja võrdle seda diffiga töötava rakendusega. Nimekiri näitab, kas taaste tõi tagasi oodatud failid ja mis on pärast varundamist muutunud. Ajastatud kontrolliks, kas varukoopia üldse taastub, teeb `rdc backup verify orders --restore-test` kogu ringi läbi ja kustutab koopia ([varukoopiate kontrollimine](/et/docs/backup-restore-verify)).
 
 ## Tõendid
 
 - **Suurus ei määra aega.** Kulu järgib muutunud plokkide arvu, nii et 1 GB ja 100 GB hoidla samade muudatustega võtavad sama palju aega ([repo diff viide](/et/docs/repo-diff)).
-- **Üks fail 1 GB hoidlas.** Ülaltoodud väljund pärineb päris käivitusest 1 GB testhoidlal (siin nimetatud `shop`), kus muudeti üht faili. Diff raporteeris täpselt selle faili.
+- **Üks fail 1 GB hoidlas.** Ülaltoodud väljund pärineb päris käivitusest 1 GB testhoidlal (siin nimetatud `orders`), kus muudeti üht faili. Diff raporteeris täpselt selle faili.
 - **Vaikimisi täpne.** Iga muutunuks märgitud fail kinnitatakse, võrreldes selle sisu mõlemal poolel. `--fast` jätab kinnituse vahele, kui kiirus on olulisem kui harv valepositiivne tulemus.
 
 ## Piirid

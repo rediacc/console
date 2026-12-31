@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: sk
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Plánované zálohy
@@ -21,7 +21,7 @@ Bežné nastavenie je horúca stratégia každú hodinu pre každý originálny 
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Voľba | Účinok |
@@ -46,12 +46,12 @@ Stratégia zálohuje originály. Fork je kópia na prácu, preto je jeho záloha
 
 | Čo zálohovať | Použite |
 |------------|-----|
-| Jeden originál | `--include shop` |
-| Jeden fork | `--include shop:test` |
-| Originál a jeho forky | `--include 'shop:*'` |
+| Jeden originál | `--include orders` |
+| Jeden fork | `--include orders:test` |
+| Originál a jeho forky | `--include 'orders:*'` |
 | Všetky forky | `--include-forks` |
 
-`--include` obmedzí stratégiu na názvy, ktoré uvádza. Ak chcete pridať jeden fork do stratégie, ktorá pokrýva všetko, dajte forku cieľovú hodnotu cez `--repo-rpo shop:test=24h` alebo preň vytvorte druhú stratégiu. `--exclude shop` vynechá originál a `--exclude 'shop:*'` aj jeho forky.
+`--include` obmedzí stratégiu na názvy, ktoré uvádza. Ak chcete pridať jeden fork do stratégie, ktorá pokrýva všetko, dajte forku cieľovú hodnotu cez `--repo-rpo orders:test=24h` alebo preň vytvorte druhú stratégiu. `--exclude orders` vynechá originál a `--exclude 'orders:*'` aj jeho forky.
 
 Vytvorenie, odstránenie alebo povýšenie forku cez rdc na počítači aktualizuje nasadený plán. Plán zostane bez zmeny po príkaze, ktorý bežal cez hosťovanú službu, počas bežiacej zálohy a vtedy, keď časovače neuvádzajú žiadny server účtov. rdc to v takom prípade oznámi a `rdc backup schedule -m server-1` plán aktualizuje. Po povýšení si originál ponecháva svoje zálohy, teraz už s údajmi povýšeného forku.
 

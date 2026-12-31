@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: nl
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Geplande back-ups
@@ -21,7 +21,7 @@ Een veelgebruikte opzet is een hot strategie per uur voor elke originele reposit
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Optie | Effect |
@@ -46,12 +46,12 @@ Een strategie maakt back-ups van originelen. Een fork is een kopie om in te werk
 
 | Back-up van | Gebruik |
 |------------|-----|
-| Eén origineel | `--include shop` |
-| Eén fork | `--include shop:test` |
-| Een origineel en zijn forks | `--include 'shop:*'` |
+| Eén origineel | `--include orders` |
+| Eén fork | `--include orders:test` |
+| Een origineel en zijn forks | `--include 'orders:*'` |
 | Alle forks | `--include-forks` |
 
-`--include` beperkt een strategie tot de namen die erin staan. Wilt u één fork toevoegen aan een strategie die alles omvat, geef de fork dan een doel met `--repo-rpo shop:test=24h`, of gebruik een tweede strategie. `--exclude shop` laat het origineel weg, en `--exclude 'shop:*'` ook de forks ervan.
+`--include` beperkt een strategie tot de namen die erin staan. Wilt u één fork toevoegen aan een strategie die alles omvat, geef de fork dan een doel met `--repo-rpo orders:test=24h`, of gebruik een tweede strategie. `--exclude orders` laat het origineel weg, en `--exclude 'orders:*'` ook de forks ervan.
 
 Als u met rdc op een computer een fork maakt, verwijdert of promoveert, wordt de uitgerolde planning bijgewerkt. Ze blijft zoals ze is na een opdracht die via de gehoste dienst liep, terwijl er een back-up loopt, en als de timers geen accountserver noemen. rdc meldt dat dan, en `rdc backup schedule -m server-1` werkt de planning bij. Na een promotie behoudt het origineel zijn back-ups, nu met de gepromoveerde gegevens.
 

@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ Eine beispielhafte Registerzeile, die die Form der Änderung zeigt. Firma, Anbie
 | Verarbeitete Daten | (1) Keine; (2) Verschlüsselte Volumes, Schlüssel beim Kunden |
 | Unterauftragsverarbeiter | (1) Keine bei Self-Hosting; (2) wie im AVV des IaaS-Anbieters aufgeführt |
 | Schlüsselverwahrung | Kunde |
-| Exit-Plan | `rdc repo pull shop --from-machine backup-1` von der zweiten Maschine oder `rdc backup restore shop@server-1 -m server-1 --as shop-restored` aus einem gespeicherten Snapshot |
+| Exit-Plan | `rdc repo pull orders --from-machine backup-1` von der zweiten Maschine oder `rdc backup restore orders@server-1 -m server-1 --as orders-restored` aus einem gespeicherten Snapshot |
 
 Der kritische Eintrag wandert zum IaaS-Anbieter, eine Beziehung, die die meisten Teams ohnehin schon bewerten und für die sie bereits einen AVV haben. Der Softwareanbieter wird zu einem Lizenzeintrag.
 

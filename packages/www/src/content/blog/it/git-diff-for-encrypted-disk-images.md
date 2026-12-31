@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/docs/en/repo-diff.md
   - packages/www/src/content/docs/en/ai-agents-json-output.md
   - packages/www/src/content/docs/en/backup-restore-verify.md
-sourceHash: "16eb8620ff341377"
+sourceHash: "fc0fb91df64386a7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -43,10 +43,10 @@ Il [riferimento di repo diff](/it/docs/repo-diff) riporta tutte le opzioni.
 
 ## Come si presenta
 
-Un agente ha fatto il fork dell'app `shop`, ha applicato una correzione nel fork e si è fermato. La revisione comincia con un solo comando:
+Un agente ha fatto il fork dell'app `orders`, ha applicato una correzione nel fork e si è fermato. La revisione comincia con un solo comando:
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -58,16 +58,16 @@ M  hello.txt
 Per l'agente stesso, lo stesso risultato in JSON, così può riportare il proprio insieme di modifiche prima di chiedere l'approvazione:
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 Altre viste servono alla stessa revisione:
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### Revisione dell'agente
@@ -76,12 +76,12 @@ Un agente che mostra il suo diff prima di promuovere è un agente che un team pu
 
 ### Prova di ripristino
 
-Lo stesso comando verifica un ripristino senza toccare la produzione. Ripristina un backup in una copia separata, poi confrontala con l'app live. L'elenco mostra se il ripristino ha riportato l'insieme di file atteso e che cosa è cambiato dopo il backup. Per una verifica pianificata che un backup si ripristini davvero, `rdc backup verify shop --restore-test` esegue l'intero giro ed elimina la copia ([verificare i backup](/it/docs/backup-restore-verify)).
+Lo stesso comando verifica un ripristino senza toccare la produzione. Ripristina un backup in una copia separata, poi confrontala con l'app live. L'elenco mostra se il ripristino ha riportato l'insieme di file atteso e che cosa è cambiato dopo il backup. Per una verifica pianificata che un backup si ripristini davvero, `rdc backup verify orders --restore-test` esegue l'intero giro ed elimina la copia ([verificare i backup](/it/docs/backup-restore-verify)).
 
 ## Prove
 
 - **La dimensione non determina il tempo.** Il costo segue il numero di blocchi modificati, quindi un repository da 1 GB e uno da 100 GB con le stesse modifiche richiedono lo stesso tempo ([riferimento di repo diff](/it/docs/repo-diff)).
-- **Un file in un repository da 1 GB.** L'output qui sopra viene da un'esecuzione reale su un repository di test da 1 GB (qui rinominato `shop`) con un solo file modificato. Il diff ha riportato esattamente quel file.
+- **Un file in un repository da 1 GB.** L'output qui sopra viene da un'esecuzione reale su un repository di test da 1 GB (qui rinominato `orders`) con un solo file modificato. Il diff ha riportato esattamente quel file.
 - **Preciso per impostazione predefinita.** Ogni file segnalato come modificato viene confermato confrontandone il contenuto sui due lati. `--fast` salta la conferma quando la velocità conta più di un raro falso positivo.
 
 ## Limiti

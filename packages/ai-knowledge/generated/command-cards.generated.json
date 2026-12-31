@@ -1299,11 +1299,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "05182b935c7f1bd0857a1e685b73baad7d74183c97b21357db285f23d55d6a74"
+        "by": "re-review-1231n",
+        "at": "2026-12-31",
+        "sourceHash": "e59818a791e199a10615ead57626869c6bf4f579f0fed1b4669c0c7b80ad2022"
       },
-      "sourcesHash": "0119b184d54ceab4e3bbe5d92ccbddcb4de14a92151be482e22b4f7f2825d166"
+      "sourcesHash": "799ca2a2121d76c3eea17c1e51c0fcd0a2583701951ba436c380ee12c06e26fb"
     },
     "config field set": {
       "purpose": "Writes a config value at a JSON Pointer. A changed sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any edit of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
@@ -1326,11 +1326,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "05182b935c7f1bd0857a1e685b73baad7d74183c97b21357db285f23d55d6a74"
+        "by": "re-review-1231n",
+        "at": "2026-12-31",
+        "sourceHash": "e59818a791e199a10615ead57626869c6bf4f579f0fed1b4669c0c7b80ad2022"
       },
-      "sourcesHash": "a8872530e9ed3e84ca4d575d62c58e6f7e290aeac6a5f5b2f215753a0db72118"
+      "sourcesHash": "a46854fde464c0b555d66de45c6c642e17b84611016bbb08be378de44c7cf720"
     },
     "config field unset": {
       "purpose": "Deletes a config value at a JSON Pointer. A sensitive value needs current. An AI agent is refused what only a person may change (access, policy, a repository's placement and the like) and any removal of backup retention, and is judged for each repository that a strategy's retention would newly reach.",
@@ -1353,11 +1353,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "05182b935c7f1bd0857a1e685b73baad7d74183c97b21357db285f23d55d6a74"
+        "by": "re-review-1231n",
+        "at": "2026-12-31",
+        "sourceHash": "e59818a791e199a10615ead57626869c6bf4f579f0fed1b4669c0c7b80ad2022"
       },
-      "sourcesHash": "c5b4ea488011d93edc0120144107a7cddb55df67f5d2746da792d2cfda0a6e4d"
+      "sourcesHash": "8a5ef94791632b13c5724783fceaecca49539926e497cf405c261c1f8dca0fda"
     },
     "config prune": {
       "purpose": "Sweeps leftovers out of the config; --dry-run previews. --orphan-repos moves entries on no machine into the archive, which keeps their keys; an AI agent needs a person's approval. --purge-archived, for a person only, deletes the keys of all archived repositories for good, so their backups cannot be opened. A key whose disk a machine keeps, or could not be asked about, needs --kept-disks as well.",

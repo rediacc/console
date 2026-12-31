@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: fi
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Klusterisolmut rekisteröidään tavallisina koneina, joiden nimi on `<cluster>-
 Säilön sijoituspaikka ratkaisee sen ajoympäristön. Erillistä tyyppivalitsinta ei ole.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Useimmat säilökomennot hyväksyvät Kubernetes-säilön ja selvittävät sen sijainnin itse: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` ja muut. Kun haluat käyttää suoraan `kubectl`-komentoa:
@@ -59,10 +59,10 @@ down() { :; }
 ## Haarauta säilö
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Tämä luo nimiavaruuden `shop-joseph` samaan klusteriin, kopioi kaikki taltiot ja ottaa työkuormat käyttöön. Cloudflare-tunnuksen kanssa haarauman URL toimii heti emosäilön jokerimerkkivarmenteella. Haaraumat kopioivat aina tiedot ja valmistuvat sekunneissa tietomäärästä riippumatta. URL-osoitteista kerrotaan sivulla [Verkko](/fi/docs/networking).
+Tämä luo nimiavaruuden `orders-joseph` samaan klusteriin, kopioi kaikki taltiot ja ottaa työkuormat käyttöön. Cloudflare-tunnuksen kanssa haarauman URL toimii heti emosäilön jokerimerkkivarmenteella. Haaraumat kopioivat aina tiedot ja valmistuvat sekunneissa tietomäärästä riippumatta. URL-osoitteista kerrotaan sivulla [Verkko](/fi/docs/networking).
 
 ## Haarauta tai siirrä koko klusteri
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: lv
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Plānotās rezerves kopijas
@@ -21,7 +21,7 @@ Parasti katram sākotnējam repozitorijam izmanto ikstundas karsto stratēģiju 
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Opcija | Ko dara |
@@ -46,12 +46,12 @@ Stratēģija veido rezerves kopijas sākotnējiem repozitorijiem. Atzarojums ir 
 
 | Kam vajag rezerves kopiju | Lietojiet |
 |------------|-----|
-| Vienam sākotnējam repozitorijam | `--include shop` |
-| Vienam atzarojumam | `--include shop:test` |
-| Sākotnējam repozitorijam un tā atzarojumiem | `--include 'shop:*'` |
+| Vienam sākotnējam repozitorijam | `--include orders` |
+| Vienam atzarojumam | `--include orders:test` |
+| Sākotnējam repozitorijam un tā atzarojumiem | `--include 'orders:*'` |
 | Visiem atzarojumiem | `--include-forks` |
 
-`--include` ierobežo stratēģiju ar tajā uzskaitītajiem nosaukumiem. Lai stratēģijai, kas aptver visu, pievienotu vienu atzarojumu, piešķiriet atzarojumam mērķi ar `--repo-rpo shop:test=24h` vai izmantojiet otru stratēģiju. `--exclude shop` izlaiž sākotnējo repozitoriju, bet `--exclude 'shop:*'` arī tā atzarojumus.
+`--include` ierobežo stratēģiju ar tajā uzskaitītajiem nosaukumiem. Lai stratēģijai, kas aptver visu, pievienotu vienu atzarojumu, piešķiriet atzarojumam mērķi ar `--repo-rpo orders:test=24h` vai izmantojiet otru stratēģiju. `--exclude orders` izlaiž sākotnējo repozitoriju, bet `--exclude 'orders:*'` arī tā atzarojumus.
 
 Atzarojuma izveide, dzēšana vai paaugstināšana ar rdc datorā atjaunina izvietoto grafiku. Grafiks paliek nemainīts pēc komandas, kas izpildīta caur mitināto pakalpojumu, kamēr notiek rezerves kopēšana, un tad, ja taimeros nav norādīts neviens kontu serveris. rdc tad to pasaka, un `rdc backup schedule -m server-1` grafiku atjaunina. Pēc paaugstināšanas sākotnējais repozitorijs saglabā savas rezerves kopijas, tagad ar paaugstinātā atzarojuma datiem.
 

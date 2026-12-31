@@ -20,7 +20,7 @@ proofSource:
   - packages/www/src/content/blog/en/patching-nginx2root-and-php-fork-first.md
   - packages/www/src/content/docs/en/repositories-storage.md
   - packages/www/src/content/docs/en/tutorial-forking.mdx
-sourceHash: "da9cdc7334248191"
+sourceHash: "36e9d58066f15650"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -53,7 +53,7 @@ translatedFrom: en
 Теги образов не говорят, какая версия PHP внутри, а пакет дистрибутива может сообщать одну и ту же версию nginx до и после исправления безопасности. Поэтому мы спросили каждый работающий контейнер напрямую, по одному репозиторию за раз:
 
 ```bash
-rdc term connect shop -c 'for c in $(docker ps --format "{{.Names}}"); do
+rdc term connect orders -c 'for c in $(docker ps --format "{{.Names}}"); do
   echo "$c: $(docker exec "$c" sh -c "nginx -v 2>&1; php -v 2>/dev/null | head -1")"
 done'
 ```

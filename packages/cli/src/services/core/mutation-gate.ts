@@ -54,6 +54,8 @@ export interface MutationContext {
    * TTY on stdin; an agent, or any caller without a TTY, still needs `--current`.
    */
   rotateAcknowledged?: Set<string>;
+  /** The new value came through stdin (`--new -`). A pipe is no terminal, so the TTY of the human is then asked for on stderr as well. */
+  valueFromStdin?: boolean;
   /**
    * Caller declares that the user passed `--reveal` in an interactive TTY.
    * Used for display-redaction decisions, not for gate-bypass.
@@ -205,7 +207,9 @@ export function evaluateMutations(
   const failures: { pointer: string; reason: string }[] = [];
   const agent = isAgentEnvironment();
   // A rotation acknowledgement skips the knowledge proof, so it counts only for a human at a terminal.
-  const rotateHonoured = !agent && isatty(process.stdin.fd);
+  const atTerminal =
+    isatty(process.stdin.fd) || (context.valueFromStdin === true && isatty(process.stderr.fd));
+  const rotateHonoured = !agent && atTerminal;
 
   for (const entry of entries) {
     const meta = metaForPointer(entry.pointer);

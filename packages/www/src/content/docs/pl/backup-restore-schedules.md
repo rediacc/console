@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: pl
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Zaplanowane kopie zapasowe
@@ -21,7 +21,7 @@ Typowa konfiguracja to cogodzinna gorąca strategia dla każdego oryginalnego re
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Opcja | Działanie |
@@ -46,12 +46,12 @@ Strategia tworzy kopie zapasowe oryginałów. Fork to kopia do pracy, więc jego
 
 | Zakres kopii | Użyj |
 |------------|-----|
-| Jeden oryginał | `--include shop` |
-| Jeden fork | `--include shop:test` |
-| Oryginał i jego forki | `--include 'shop:*'` |
+| Jeden oryginał | `--include orders` |
+| Jeden fork | `--include orders:test` |
+| Oryginał i jego forki | `--include 'orders:*'` |
 | Wszystkie forki | `--include-forks` |
 
-`--include` ogranicza strategię do nazw, które wymienia. Aby dodać jeden fork do strategii obejmującej wszystko, nadaj forkowi cel przez `--repo-rpo shop:test=24h` albo użyj drugiej strategii. `--exclude shop` pomija oryginał, a `--exclude 'shop:*'` także jego forki.
+`--include` ogranicza strategię do nazw, które wymienia. Aby dodać jeden fork do strategii obejmującej wszystko, nadaj forkowi cel przez `--repo-rpo orders:test=24h` albo użyj drugiej strategii. `--exclude orders` pomija oryginał, a `--exclude 'orders:*'` także jego forki.
 
 Utworzenie, usunięcie lub promowanie forka przez rdc na komputerze aktualizuje wdrożony harmonogram. Harmonogram pozostaje bez zmian po poleceniu wykonanym przez usługę hostowaną, w czasie trwania kopii zapasowej oraz gdy timery nie wskazują żadnego serwera kont. rdc wtedy o tym informuje, a `rdc backup schedule -m server-1` go aktualizuje. Po promowaniu oryginał zachowuje swoje kopie zapasowe, teraz z promowanymi danymi.
 

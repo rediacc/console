@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: lt
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Klasterio mazgai registruojami kaip įprasti įrenginiai, pavadinti `<cluster>-<
 Vykdymo aplinką lemia saugyklos vieta. Tipo parinkties nėra.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Dauguma saugyklų komandų priima Kubernetes saugyklą ir pačios nustato jos vietą: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` ir kitos. Norėdami tiesiogiai naudoti `kubectl`:
@@ -59,10 +59,10 @@ down() { :; }
 ## Saugyklos atšaka
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Ši komanda tame pačiame klasteryje sukuria vardų sritį `shop-joseph`, nukopijuoja visus tomus ir įdiegia darbo krūvius. Su Cloudflare žetonu atšakos URL iškart veikia su pirminės saugyklos pakaitos (wildcard) sertifikatu. Atšakos visada nukopijuoja duomenis ir sukuriamos per kelias sekundes, kad ir kiek būtų duomenų. Apie URL žr. [Tinklas](/lt/docs/networking).
+Ši komanda tame pačiame klasteryje sukuria vardų sritį `orders-joseph`, nukopijuoja visus tomus ir įdiegia darbo krūvius. Su Cloudflare žetonu atšakos URL iškart veikia su pirminės saugyklos pakaitos (wildcard) sertifikatu. Atšakos visada nukopijuoja duomenis ir sukuriamos per kelias sekundes, kad ir kiek būtų duomenų. Apie URL žr. [Tinklas](/lt/docs/networking).
 
 ## Viso klasterio atšaka ar perkėlimas
 

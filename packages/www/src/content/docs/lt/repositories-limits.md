@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: lt
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Kol tomas prijungtas, `up()` ir `down()` gauna `REDIACC_RAM_DIR`. Schema tokia: 
 
 `--egress <policy>` nustato, ką atšaka gali pasiekti tinkle: `none`, `registry`, `open` arba kableliais atskirtą serverių sąrašą. Atšakos atvaizdus atsisiunčia jos pačios Docker demonas iš žinomų konteinerių registrų pagal bet kurią politiką, išskyrus `none`. `--egress-shells bound|exempt` nurodo, ar terminalo ir VS Code apvalkalai laikosi šios politikos.
 
-Atšaka, kuriai niekas nepriskyrė politikos, turi `registry`: pati atšaka nepasiekia nieko išorėje, o atvaizdus atsisiunčia tik jos Docker demonas. Jei atšakai reikia jungtis į išorę, nurodykite jai reikalingus adresus: `rdc repo policy set shop:test --egress api.example.com`. Jei programa atšakoje pati kreipiasi į registrą, ten turi būti nurodytas ir to registro serveris.
+Atšaka, kuriai niekas nepriskyrė politikos, turi `registry`: pati atšaka nepasiekia nieko išorėje, o atvaizdus atsisiunčia tik jos Docker demonas. Jei atšakai reikia jungtis į išorę, nurodykite jai reikalingus adresus: `rdc repo policy set orders:test --egress api.example.com`. Jei programa atšakoje pati kreipiasi į registrą, ten turi būti nurodytas ir to registro serveris. Atšaka vis tiek gali ieškoti vardų per savo mašinos vardų serverius ir su prieigos raktu skaityti mašinos metrikas. `--egress none` nutraukia ir vardų paiešką.
 
 Atšakoje yra tikri programos duomenys ir slaptažodžiai, todėl svarbu, kas gali atverti jos tinklą:
 
@@ -77,7 +77,7 @@ Atšakoje yra tikri programos duomenys ir slaptažodžiai, todėl svarbu, kas ga
 | Leisti veikti pašto siuntėjams, planuokliams ir foninėms paslaugoms (`--workers run`) | Taip | Ne |
 | Uždaryti tinklą, sulaikyti fonines paslaugas | Taip | Taip |
 
-Agentas gali nurodyti ir tikros pašto tarnybos adresą. `rdc repo policy get shop:test` ir `rdc machine status <machine>` parodo, kas kurį adresą nurodė ir kada.
+Agentas gali nurodyti ir tikros pašto tarnybos adresą. `rdc repo policy get orders:test` ir `rdc machine status <machine>` parodo, kas kurį adresą nurodė ir kada.
 
 Vardas turi būti vieno serverio vardas: `com`, `github.io` ar `127.1` agentui atmetami. Agento nurodytas vardas atveria daugiausia 32 viešus adresus ir kas kelias minutes jo adresai nustatomi iš naujo. Politika veikia pagal adresus. Vardas, esantis už bendro priekinio serverio, pavyzdžiui, CDN, atveria ir kitas ten esančias svetaines.
 
@@ -96,7 +96,7 @@ Atšaka sulaiko paslaugas, kurios siunčia paštą, vykdo tvarkaraščius ar apd
 
 Neatpažinta paslauga nesulaikoma, net jei pati siunčia paštą. Suteikite jai žymą `rediacc.park`, kad ją pažymėtumėte. Ir atvirkščiai, paslaugai, kuri turi tik foninės paslaugos pavadinimą, pavyzdžiui, pranešimų brokeriui, pavadintam `queue`, kad būtų paleista, reikia žymos `rediacc.park: none`.
 
-`rdc repo policy set shop:test --workers run` leidžia joms veikti toje vienoje atšakoje nuo kito jos paleidimo, o `--workers held` jas vėl sulaiko. Atšakos tinklas lieka toks, kaip nustato jos politika, todėl su `registry` veikiantis pašto siuntėjas vis tiek nepasiekia jokio pašto serverio. `run` gali nurodyti tik žmogus prie terminalo. Komanda atmeta DI agentą, scenarijų ir `--yes`.
+`rdc repo policy set orders:test --workers run` leidžia joms veikti toje vienoje atšakoje nuo kito jos paleidimo, o `--workers held` jas vėl sulaiko. Atšakos tinklas lieka toks, kaip nustato jos politika, todėl su `registry` veikiantis pašto siuntėjas vis tiek nepasiekia jokio pašto serverio. `run` gali nurodyti tik žmogus prie terminalo. Komanda atmeta DI agentą, scenarijų ir `--yes`.
 
 Kubernetes klasteryje kitas paleidimas vėl įjungia tuos CronJob ir fonines paslaugas, kuriuos buvo sustabdžiusi Rediacc. Kažkieno kito sustabdytas CronJob lieka sustabdytas, ir komanda jį įvardija. Atšakos tinklo politika neapima klasterio: `--egress` neturi poveikio jos pod objektams.
 
@@ -121,8 +121,8 @@ Iš naujo paleidžiamas įrenginys nieko neperžiūri. Pati pasileidžianti atš
 
 Kol žmogus nenusprendžia dėl tokios atšakos, `rdc machine status` ir `rdc repo list` ją įvardija. Nuspręskite vieną kartą:
 
-- `rdc repo policy set shop:test --egress open --workers run` palieka ją atvirą.
-- `rdc repo policy set shop:test --egress registry --workers held` ją uždaro.
+- `rdc repo policy set orders:test --egress open --workers run` palieka ją atvirą.
+- `rdc repo policy set orders:test --egress registry --workers held` ją uždaro.
 
 ## Atšaka ar atkurta programa
 
@@ -136,10 +136,10 @@ Apie saugyklą, sukurtą su `rdc repo fork`, žinoma, kad ji yra atšaka. Atsarg
 
 Tai iš anksto pasako `--lineage fork` arba `--lineage original`. Kai įrenginys neatsako, žiniatinklio konsolė prašo šio pasirinkimo, o DI agentas atmetamas. DI agentas gali pasakyti tik `fork`. Pati programa paleidžiama su atviru tinklu ir visomis savo foninėmis paslaugomis.
 
-Saugykla, anksčiau atkurta ar įkelta į esamos programos žymą, pavyzdžiui, `shop:old`, gali būti ir viena, ir kita. Kol kas nors nepasako, kas ji yra, ji išlaiko savo tinklą ir fonines paslaugas, o kiekvienas paleidimas išveda įspėjimą. Pasakykite vieną kartą:
+Saugykla, anksčiau atkurta ar įkelta į esamos programos žymą, pavyzdžiui, `orders:old`, gali būti ir viena, ir kita. Kol kas nors nepasako, kas ji yra, ji išlaiko savo tinklą ir fonines paslaugas, o kiekvienas paleidimas išveda įspėjimą. Pasakykite vieną kartą:
 
-- `rdc repo policy set shop:old --lineage original` tikrai programai.
-- `rdc repo policy set shop:old --lineage fork` kopijai.
+- `rdc repo policy set orders:old --lineage original` tikrai programai.
+- `rdc repo policy set orders:old --lineage fork` kopijai.
 
 Tai pasakyti gali tik žmogus prie terminalo. Komanda atmeta DI agentą, scenarijų ir `--yes` ir tada nieko nepakeičia. Pavadinus ją kopija, DI agentai taip pat galės ją keisti ar ištrinti kaip bet kurią kitą atšaką, todėl komanda prieš tai paklausia.
 

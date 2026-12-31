@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: fi
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Ajastetut varmuuskopiot
@@ -21,7 +21,7 @@ Tavallinen kokoonpano on tunneittain ajettava kuuma strategia kaikille alkuperä
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Valitsin | Vaikutus |
@@ -46,12 +46,12 @@ Strategia varmuuskopioi alkuperäiset. Haarauma on työkopio, joten sen varmuusk
 
 | Varmuuskopioitava | Käytä |
 |------------|-----|
-| Yksi alkuperäinen | `--include shop` |
-| Yksi haarauma | `--include shop:test` |
-| Alkuperäinen ja sen haaraumat | `--include 'shop:*'` |
+| Yksi alkuperäinen | `--include orders` |
+| Yksi haarauma | `--include orders:test` |
+| Alkuperäinen ja sen haaraumat | `--include 'orders:*'` |
 | Kaikki haaraumat | `--include-forks` |
 
-`--include` rajaa strategian luettelemiinsa nimiin. Jos haluat lisätä yhden haarauman strategiaan, joka kattaa kaiken, anna haaraumalle tavoite valitsimella `--repo-rpo shop:test=24h` tai käytä toista strategiaa. `--exclude shop` jättää alkuperäisen pois ja `--exclude 'shop:*'` myös sen haaraumat.
+`--include` rajaa strategian luettelemiinsa nimiin. Jos haluat lisätä yhden haarauman strategiaan, joka kattaa kaiken, anna haaraumalle tavoite valitsimella `--repo-rpo orders:test=24h` tai käytä toista strategiaa. `--exclude orders` jättää alkuperäisen pois ja `--exclude 'orders:*'` myös sen haaraumat.
 
 Haarauman luominen, poistaminen tai ylentäminen rdc:llä tietokoneella päivittää käyttöön otetun ajastuksen. Ajastus pysyy ennallaan, kun komento on ajettu Rediaccin ylläpitämän palvelun kautta, kun varmuuskopiointi on käynnissä ja kun ajastimet eivät nimeä tilipalvelinta. Silloin rdc kertoo siitä, ja `rdc backup schedule -m server-1` päivittää ajastuksen. Ylentämisen jälkeen alkuperäisen varmuuskopiot säilyvät, nyt ylennetyillä tiedoilla.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: et
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Kuni köide on haagitud, saavad `up()` ja `down()` muutuja `REDIACC_RAM_DIR`. Mu
 
 `--egress <policy>` seab, mida hargnemine võrgus kätte saab: `none`, `registry`, `open` või komadega eraldatud hostiloend. Hargnemise kujutised laadib alla selle oma Dockeri deemon tuntud konteineriregistritest iga poliitika korral peale `none`. `--egress-shells bound|exempt` valib, kas terminali ja VS Code'i kestad järgivad seda poliitikat.
 
-Hargnemisel, millele keegi pole poliitikat määranud, on `registry`: hargnemine ise ei pääse millegi välise juurde ja ainult selle Dockeri deemon laadib kujutisi alla. Kui soovid lubada hargnemisel väljapoole pöörduda, nimeta aadressid, mida see vajab: `rdc repo policy set shop:test --egress api.example.com`. Hargnemises olev programm, mis pöördub ise registri poole, vajab seal ka selle registri hosti.
+Hargnemisel, millele keegi pole poliitikat määranud, on `registry`: hargnemine ise ei pääse millegi välise juurde ja ainult selle Dockeri deemon laadib kujutisi alla. Kui soovid lubada hargnemisel väljapoole pöörduda, nimeta aadressid, mida see vajab: `rdc repo policy set orders:test --egress api.example.com`. Hargnemises olev programm, mis pöördub ise registri poole, vajab seal ka selle registri hosti. Hargnemine saab siiski lahendada hostinimesid oma masina nimeserverite kaudu ja lugeda tokeni abil masina mõõdikuid. `--egress none` lõpetab ka nimede lahendamise.
 
 Hargnemises on rakenduse päris andmed ja paroolid, seega on oluline, kes tohib selle võrku avada:
 
@@ -77,7 +77,7 @@ Hargnemises on rakenduse päris andmed ja paroolid, seega on oluline, kes tohib 
 | Meiliteenuste, ajakavade ja taustateenuste töö lubamine (`--workers run`) | Jah | Ei |
 | Võrgu sulgemine, taustateenuste kinnipidamine | Jah | Jah |
 
-Agent saab nimetada ka päris meiliteenuse aadressi. `rdc repo policy get shop:test` ja `rdc machine status <machine>` näitavad, kes mis aadressi nimetas ja millal.
+Agent saab nimetada ka päris meiliteenuse aadressi. `rdc repo policy get orders:test` ja `rdc machine status <machine>` näitavad, kes mis aadressi nimetas ja millal.
 
 Nimi peab olema ühe hosti nimi: `com`, `github.io` või `127.1` lükatakse agendi puhul tagasi. Agendi antud nimi avab kõige rohkem 32 avalikku aadressi ja seda otsitakse iga paari minuti järel uuesti. Poliitika toimib aadressi järgi. Jagatud esiserveri, näiteks CDN-i, taga olev nimi avab ka teised sealsed saidid.
 
@@ -96,7 +96,7 @@ Hargnemine peab kinni teenused, mis saadavad e-kirju, täidavad ajakavasid või 
 
 Teenust, mida ära ei tunta, kinni ei peeta, isegi kui see saadab ise e-kirju. Selle määramiseks anna sellele silt `rediacc.park`. Vastupidisel juhul vajab teenus, millel on ainult taustateenuse nimi, näiteks sõnumivahendaja nimega `queue`, käivitumiseks silti `rediacc.park: none`.
 
-`rdc repo policy set shop:test --workers run` lubab neil selles ühes hargnemises alates selle järgmisest käivitusest töötada ja `--workers held` peab need jälle kinni. Hargnemise võrk jääb selliseks, nagu poliitika ütleb, seega `registry` all töötav meiliteenus ei pääse endiselt ühegi meiliserverini. Käsu `run` saab anda ainult inimene terminalis. Käsk keeldub AI agendist, skriptist ja lipust `--yes`.
+`rdc repo policy set orders:test --workers run` lubab neil selles ühes hargnemises alates selle järgmisest käivitusest töötada ja `--workers held` peab need jälle kinni. Hargnemise võrk jääb selliseks, nagu poliitika ütleb, seega `registry` all töötav meiliteenus ei pääse endiselt ühegi meiliserverini. Käsu `run` saab anda ainult inimene terminalis. Käsk keeldub AI agendist, skriptist ja lipust `--yes`.
 
 Kubernetese klastris paneb järgmine käivitus uuesti tööle need CronJobid ja taustateenused, mille Rediacc oli peatanud. Kellegi teise peatatud CronJob jääb peatatuks ja käsk nimetab selle. Hargnemise võrgupoliitika ei hõlma klastrit: `--egress` ei mõjuta selle pode.
 
@@ -121,8 +121,8 @@ Taaskäivituv masin ei vaata midagi üle. Iseenesest käivituv hargnemine tööt
 
 Kuni inimene pole sellise hargnemise kohta otsust teinud, nimetavad `rdc machine status` ja `rdc repo list` seda. Otsusta selle üle üks kord:
 
-- `rdc repo policy set shop:test --egress open --workers run` jätab selle avatuks.
-- `rdc repo policy set shop:test --egress registry --workers held` sulgeb selle.
+- `rdc repo policy set orders:test --egress open --workers run` jätab selle avatuks.
+- `rdc repo policy set orders:test --egress registry --workers held` sulgeb selle.
 
 ## Hargnemine või taastatud rakendus
 
@@ -136,10 +136,10 @@ Käsuga `rdc repo fork` tehtud hoidla kohta on teada, et see on hargnemine. Varu
 
 `--lineage fork` või `--lineage original` määrab selle ette ära. Kui masin ei vasta, küsib veebikonsool seda valikut ja AI agendist keeldutakse. AI agent saab öelda ainult `fork`. Rakendus ise käivitub avatud võrgu ja kõigi oma taustateenustega.
 
-Hoidla, mis varem taastati või üles laaditi olemasoleva rakenduse silti, näiteks `shop:old`, võib olla kumbki. Kuni keegi ütleb, mis see on, säilitab see oma võrgu ja taustateenused ning iga käivitus prindib hoiatuse. Ütle see üks kord:
+Hoidla, mis varem taastati või üles laaditi olemasoleva rakenduse silti, näiteks `orders:old`, võib olla kumbki. Kuni keegi ütleb, mis see on, säilitab see oma võrgu ja taustateenused ning iga käivitus prindib hoiatuse. Ütle see üks kord:
 
-- `rdc repo policy set shop:old --lineage original` päris rakenduse jaoks.
-- `rdc repo policy set shop:old --lineage fork` koopia jaoks.
+- `rdc repo policy set orders:old --lineage original` päris rakenduse jaoks.
+- `rdc repo policy set orders:old --lineage fork` koopia jaoks.
 
 Seda saab öelda ainult inimene terminalis. Käsk keeldub AI agendist, skriptist ja lipust `--yes` ning ei muuda siis midagi. Koopiaks nimetamine lubab ka AI agentidel seda muuta või kustutada nagu iga teist hargnemist, seega küsib käsk enne, kui seda teeb.
 

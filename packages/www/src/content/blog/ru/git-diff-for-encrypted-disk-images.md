@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/docs/en/repo-diff.md
   - packages/www/src/content/docs/en/ai-agents-json-output.md
   - packages/www/src/content/docs/en/backup-restore-verify.md
-sourceHash: "16eb8620ff341377"
+sourceHash: "fc0fb91df64386a7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -43,10 +43,10 @@ translatedFrom: en
 
 ## Как это выглядит
 
-Агент сделал форк приложения `shop`, применил исправление в форке и остановился. Ревью начинается с одной команды:
+Агент сделал форк приложения `orders`, применил исправление в форке и остановился. Ревью начинается с одной команды:
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -58,16 +58,16 @@ M  hello.txt
 Для самого агента тот же результат доступен в JSON, чтобы он мог сообщить о своём наборе изменений, прежде чем просить одобрения:
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 Другие представления служат тому же ревью:
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### Ревью работы агента
@@ -76,12 +76,12 @@ rdc repo diff shop:fix-checkout --base shop:latest # compare with any related co
 
 ### Репетиция восстановления
 
-Та же команда проверяет восстановление, не затрагивая продакшен. Восстановите бэкап в отдельную копию и сравните её с работающим приложением. Список покажет, вернуло ли восстановление ожидаемый набор файлов и что изменилось с момента бэкапа. Для плановой проверки того, что бэкап вообще восстанавливается, `rdc backup verify shop --restore-test` проходит весь цикл и удаляет копию ([проверка бэкапов](/ru/docs/backup-restore-verify)).
+Та же команда проверяет восстановление, не затрагивая продакшен. Восстановите бэкап в отдельную копию и сравните её с работающим приложением. Список покажет, вернуло ли восстановление ожидаемый набор файлов и что изменилось с момента бэкапа. Для плановой проверки того, что бэкап вообще восстанавливается, `rdc backup verify orders --restore-test` проходит весь цикл и удаляет копию ([проверка бэкапов](/ru/docs/backup-restore-verify)).
 
 ## Доказательства
 
 - **Время не зависит от размера.** Стоимость определяется числом изменённых блоков, поэтому репозитории на 1 ГБ и на 100 ГБ с одинаковыми правками обрабатываются за одно и то же время ([справочник по repo diff](/ru/docs/repo-diff)).
-- **Один файл в репозитории на 1 ГБ.** Вывод выше получен на реальном запуске на тестовом репозитории размером 1 ГБ (здесь он переименован в `shop`) с одним изменённым файлом. Diff показал ровно этот файл.
+- **Один файл в репозитории на 1 ГБ.** Вывод выше получен на реальном запуске на тестовом репозитории размером 1 ГБ (здесь он переименован в `orders`) с одним изменённым файлом. Diff показал ровно этот файл.
 - **Точность по умолчанию.** Каждый файл, помеченный как изменённый, подтверждается сравнением его содержимого с обеих сторон. `--fast` пропускает подтверждение, когда скорость важнее редкого ложного срабатывания.
 
 ## Ограничения

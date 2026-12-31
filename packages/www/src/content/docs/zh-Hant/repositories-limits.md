@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: zh-Hant
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc repo policy set my-app --clear-limits
 
 `--egress <policy>` 設定分叉在網路上可連到什麼：`none`、`registry`、`open`，或以逗號分隔的主機清單。除了 `none` 以外的任何政策下，分叉的映像檔都由它自己的 Docker 常駐程式從已知的容器登錄庫下載。`--egress-shells bound|exempt` 選擇終端機與 VS Code shell 是否遵循該政策。
 
-沒有人為其指定政策的分叉使用 `registry`：分叉本身連不到外部的任何地方，只有它的 Docker 常駐程式會下載映像檔。若要讓分叉對外連線，請指明它需要的位址：`rdc repo policy set shop:test --egress api.example.com`。分叉中自行向某個登錄庫發出要求的程式，也需要把該登錄庫的主機列在其中。
+沒有人為其指定政策的分叉使用 `registry`：分叉本身連不到外部的任何地方，只有它的 Docker 常駐程式會下載映像檔。若要讓分叉對外連線，請指明它需要的位址：`rdc repo policy set orders:test --egress api.example.com`。分叉中自行向某個登錄庫發出要求的程式，也需要把該登錄庫的主機列在其中。分叉仍可透過所在機器的名稱伺服器解析名稱，並可憑權杖讀取該機器的指標。`--egress none` 會連名稱解析一併停用。
 
 分叉持有應用程式的真實資料與密碼，因此誰可以開放它的網路很重要：
 
@@ -77,7 +77,7 @@ rdc repo policy set my-app --clear-limits
 | 讓郵件寄送程式、排程與背景工作服務執行（`--workers run`） | 可以 | 不可以 |
 | 關閉網路、暫停背景工作服務 | 可以 | 可以 |
 
-代理程式也可以指定真實郵件服務的位址。`rdc repo policy get shop:test` 與 `rdc machine status <machine>` 會顯示是誰在何時指定了哪個位址。
+代理程式也可以指定真實郵件服務的位址。`rdc repo policy get orders:test` 與 `rdc machine status <machine>` 會顯示是誰在何時指定了哪個位址。
 
 名稱必須是某一台主機的名稱：代理程式指定 `com`、`github.io` 或 `127.1` 會遭拒絕。代理程式給出的一個名稱最多開放 32 個公開位址，並且每隔幾分鐘重新查詢一次。政策是依位址運作的。位於 CDN 等共用前端之後的名稱，也會一併開放那裡的其他網站。
 
@@ -96,7 +96,7 @@ rdc repo policy set my-app --clear-limits
 
 未被辨識的服務不會被暫停，即使它自己會寄送郵件也一樣。請為它加上標籤 `rediacc.park` 來指明它。反過來說，只是名稱像背景工作服務的服務，例如名為 `queue` 的訊息代理程式，需要加上標籤 `rediacc.park: none` 才會啟動。
 
-`rdc repo policy set shop:test --workers run` 讓這些服務從該分叉下次啟動起在這一個分叉中執行，`--workers held` 則再次暫停它們。分叉的網路仍依其政策運作，因此在 `registry` 下執行的郵件寄送程式仍然連不到任何郵件伺服器。只有在終端機前的人才能下達 `run`。該指令會拒絕 AI 代理程式、指令稿與 `--yes`。
+`rdc repo policy set orders:test --workers run` 讓這些服務從該分叉下次啟動起在這一個分叉中執行，`--workers held` 則再次暫停它們。分叉的網路仍依其政策運作，因此在 `registry` 下執行的郵件寄送程式仍然連不到任何郵件伺服器。只有在終端機前的人才能下達 `run`。該指令會拒絕 AI 代理程式、指令稿與 `--yes`。
 
 在 Kubernetes 叢集上，下次啟動會恢復 Rediacc 先前停止的 CronJob 與背景工作服務。由他人暫停的 CronJob 會維持暫停，指令會指出它的名稱。分叉的網路政策不涵蓋叢集：`--egress` 對其中的 Pod 沒有作用。
 
@@ -121,8 +121,8 @@ rdc repo policy set my-app --clear-limits
 
 在有人對這類分叉做出決定之前，`rdc machine status` 與 `rdc repo list` 會列出它。請做一次決定：
 
-- `rdc repo policy set shop:test --egress open --workers run` 讓它保持開放。
-- `rdc repo policy set shop:test --egress registry --workers held` 將它封閉。
+- `rdc repo policy set orders:test --egress open --workers run` 讓它保持開放。
+- `rdc repo policy set orders:test --egress registry --workers held` 將它封閉。
 
 ## 分叉還是還原的應用程式
 
@@ -136,10 +136,10 @@ rdc repo policy set my-app --clear-limits
 
 `--lineage fork` 或 `--lineage original` 可事先指明。當機器沒有回應時，網頁主控台會要求做出這項選擇，AI 代理程式則會遭拒絕。AI 代理程式只能指定 `fork`。應用程式本身啟動時網路開放，且所有背景工作服務都會執行。
 
-先前還原或上傳到現有應用程式某個標籤（例如 `shop:old`）的儲存庫，兩種情形都有可能。在有人說明它是什麼之前，它保留原有的網路與背景工作服務，每次啟動都會印出警告。請說明一次：
+先前還原或上傳到現有應用程式某個標籤（例如 `orders:old`）的儲存庫，兩種情形都有可能。在有人說明它是什麼之前，它保留原有的網路與背景工作服務，每次啟動都會印出警告。請說明一次：
 
-- 真正的應用程式使用 `rdc repo policy set shop:old --lineage original`。
-- 副本使用 `rdc repo policy set shop:old --lineage fork`。
+- 真正的應用程式使用 `rdc repo policy set orders:old --lineage original`。
+- 副本使用 `rdc repo policy set orders:old --lineage fork`。
 
 只有在終端機前的人才能做此說明。該指令會拒絕 AI 代理程式、指令稿與 `--yes`，此時不做任何變更。將它認定為副本，也代表 AI 代理程式可以像對任何其他分叉一樣變更或刪除它，因此指令在執行前會先詢問。
 

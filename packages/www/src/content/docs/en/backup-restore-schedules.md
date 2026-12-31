@@ -27,7 +27,7 @@ A common setup is an hourly hot strategy for every original repository plus a we
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Option | Effect |
@@ -54,12 +54,12 @@ A strategy backs up originals. A fork is a copy to work on, so its backup is opt
 
 | To back up | Use |
 |------------|-----|
-| One original | `--include shop` |
-| One fork | `--include shop:test` |
-| An original and its forks | `--include 'shop:*'` |
+| One original | `--include orders` |
+| One fork | `--include orders:test` |
+| An original and its forks | `--include 'orders:*'` |
 | All forks | `--include-forks` |
 
-`--include` limits a strategy to the names it lists. To add one fork to a strategy that covers everything, give the fork a target with `--repo-rpo shop:test=24h`, or a second strategy. `--exclude shop` leaves out the original, and `--exclude 'shop:*'` its forks too.
+`--include` limits a strategy to the names it lists. To add one fork to a strategy that covers everything, give the fork a target with `--repo-rpo orders:test=24h`, or a second strategy. `--exclude orders` leaves out the original, and `--exclude 'orders:*'` its forks too.
 
 Creating, deleting or promoting a fork with rdc on a computer updates the deployed schedule. It stays as it is after a command that ran through the hosted service, while a backup is running, and when the timers name no account server. rdc then says so, and `rdc backup schedule -m server-1` updates it. After a promote the original keeps its backups, now with the promoted data.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: es
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 sourceCommit: "7b57cc03bc2e45848fab557c77da8290a563e54f"
 ---
 
@@ -53,7 +53,7 @@ No hay que escribir nada en un nodo del clúster. `rdc repo up` aplica los archi
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 El flujo de trabajo del usuario está en [Kubernetes](/es/docs/kubernetes), manejado con `rdc cluster` y los comandos de repositorio.

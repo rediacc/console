@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: hu
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Ütemezett biztonsági mentések
@@ -21,7 +21,7 @@ Gyakori beállítás egy óránkénti forró (hot) stratégia minden eredeti ada
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Kapcsoló | Hatás |
@@ -46,12 +46,12 @@ A stratégia az eredetikről készít mentést. A fork munkapéldány, ezért a 
 
 | Mit mentsen | Használja |
 |------------|-----|
-| Egy eredeti | `--include shop` |
-| Egy fork | `--include shop:test` |
-| Egy eredeti és a forkjai | `--include 'shop:*'` |
+| Egy eredeti | `--include orders` |
+| Egy fork | `--include orders:test` |
+| Egy eredeti és a forkjai | `--include 'orders:*'` |
 | Az összes fork | `--include-forks` |
 
-Az `--include` a felsorolt nevekre szűkíti a stratégiát. Ha egy mindent lefedő stratégiához egyetlen forkot szeretne hozzáadni, adjon a forknak célértéket a `--repo-rpo shop:test=24h` kapcsolóval, vagy használjon egy második stratégiát. Az `--exclude shop` az eredetit hagyja ki, az `--exclude 'shop:*'` pedig a forkjait is.
+Az `--include` a felsorolt nevekre szűkíti a stratégiát. Ha egy mindent lefedő stratégiához egyetlen forkot szeretne hozzáadni, adjon a forknak célértéket a `--repo-rpo orders:test=24h` kapcsolóval, vagy használjon egy második stratégiát. Az `--exclude orders` az eredetit hagyja ki, az `--exclude 'orders:*'` pedig a forkjait is.
 
 Ha egy számítógépen az rdc eszközzel forkot hoz létre, töröl vagy léptet elő, a telepített ütemezés frissül. Változatlan marad viszont, ha a parancs az üzemeltetett szolgáltatáson keresztül futott, ha éppen fut egy mentés, és ha az időzítők nem neveznek meg fiókkiszolgálót. Az rdc ezt ilyenkor jelzi, és az `rdc backup schedule -m server-1` frissíti az ütemezést. Előléptetés után az eredeti megtartja a mentéseit, immár az előléptetett adatokkal.
 

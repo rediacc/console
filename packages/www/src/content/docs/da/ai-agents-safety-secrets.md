@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: da
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 ---
 
 Følsomme ændringer følger reglen fra `passwd(1)`: for at ændre en hemmelighed skal man bevise, at man kender den nuværende værdi. Mennesker og agenter går gennem den samme port, og der er ingen genvej fra tastaturet. Hemmeligheder maskeres også, når de læses, så en agent kan følge en værdi uden at se den.
@@ -69,7 +69,7 @@ Den indbyggede afhjælpning er [hemmeligheder pr. repository](/da/docs/repositor
 To vaner lukker de resterende huller:
 
 1. Hold produktionens adgangsoplysninger ude af repositoryets egne filer. En `.env`, der er committet ind i et image, eller en adgangsoplysning, der skrives til et volumen under `up()`, kopieres til hver fork. Flyt de eksisterende til hemmeligheder pr. repository.
-2. Begræns en forks udgående netværk, hvor applikationen tillader det. En ny fork får politikken `registry`: selve forken når intet udenfor, og kun dens Docker-daemon henter images. `rdc repo policy set <fork> --egress` indsnævrer den til `none` eller udvider den til en liste over værter ([Udgående trafik fra forks](/da/docs/repositories-limits#fork-egress)).
+2. Begræns en forks udgående netværk, hvor applikationen tillader det. En ny fork får politikken `registry`: selve forken når intet udenfor, og kun dens Docker-daemon henter images. Selve forken kan stadig slå navne op via navneserverne på sin maskine, og `none` sætter også en stopper for det. `rdc repo policy set <fork> --egress` indsnævrer den til `none` eller udvider den til en liste over værter ([Udgående trafik fra forks](/da/docs/repositories-limits#fork-egress)).
 
 ## Relateret
 

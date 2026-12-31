@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: ar
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 يحدد موطن المستودع بيئة تشغيله. لا يوجد خيار للنوع.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 تقبل معظم أوامر المستودعات مستودع Kubernetes وتحلّ موضعه بنفسها: `fork` و`push` و`pull` و`up` و`down` و`resize` و`sync` وغيرها. لاستخدام `kubectl` مباشرة:
@@ -59,10 +59,10 @@ down() { :; }
 ## تفرّع مستودع
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-ينشئ هذا فضاء الأسماء `shop-joseph` في العنقود نفسه، وينسخ كل وحدة، وينشر أحمال العمل. مع رمز Cloudflare، يعمل عنوان النسخة المتفرعة فوراً تحت شهادة النطاق العام للأصل. تنسخ النسخ المتفرعة البيانات دائماً وتستغرق ثواني، أياً كان حجم البيانات. راجع [الشبكات](/ar/docs/networking) للعناوين.
+ينشئ هذا فضاء الأسماء `orders-joseph` في العنقود نفسه، وينسخ كل وحدة، وينشر أحمال العمل. مع رمز Cloudflare، يعمل عنوان النسخة المتفرعة فوراً تحت شهادة النطاق العام للأصل. تنسخ النسخ المتفرعة البيانات دائماً وتستغرق ثواني، أياً كان حجم البيانات. راجع [الشبكات](/ar/docs/networking) للعناوين.
 
 ## تفرّع عنقود كامل أو نقله
 

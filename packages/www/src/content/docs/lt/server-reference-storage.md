@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: lt
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Serverio žinynas: duomenų saugykla
@@ -52,7 +52,7 @@ Klasterio mazge nieko rinkti nereikia. `rdc repo up` pritaiko saugyklos aplanko 
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Naudotojo darbo eiga aprašyta puslapyje [Kubernetes](/lt/docs/kubernetes); ji valdoma per `rdc cluster` ir saugyklų komandas.

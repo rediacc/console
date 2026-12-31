@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: et
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ Levinud seadistus on tunnipõhine kuum strateegia kõigile originaalhoidlatele p
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Valik | Mõju |
@@ -47,12 +47,12 @@ Strateegia varundab originaale. Hargnemine on töötamiseks mõeldud koopia, see
 
 | Mida varundada | Kasuta |
 |------------|-----|
-| Üks originaal | `--include shop` |
-| Üks hargnemine | `--include shop:test` |
-| Originaal ja selle hargnemised | `--include 'shop:*'` |
+| Üks originaal | `--include orders` |
+| Üks hargnemine | `--include orders:test` |
+| Originaal ja selle hargnemised | `--include 'orders:*'` |
 | Kõik hargnemised | `--include-forks` |
 
-`--include` piirab strateegia nimedega, mida see loetleb. Et lisada üks hargnemine strateegiale, mis katab kõik, anna hargnemisele sihtmärk valikuga `--repo-rpo shop:test=24h` või kasuta teist strateegiat. `--exclude shop` jätab välja originaali ja `--exclude 'shop:*'` ka selle hargnemised.
+`--include` piirab strateegia nimedega, mida see loetleb. Et lisada üks hargnemine strateegiale, mis katab kõik, anna hargnemisele sihtmärk valikuga `--repo-rpo orders:test=24h` või kasuta teist strateegiat. `--exclude orders` jätab välja originaali ja `--exclude 'orders:*'` ka selle hargnemised.
 
 Hargnemise loomine, kustutamine või edendamine rdc-ga arvutis uuendab juurutatud ajakava. See jääb samaks, kui käsk jooksis hostitud teenuse kaudu, kui varukoopia parajasti töötab või kui taimerid ei nimeta ühtegi kontoserverit. rdc annab sellest siis teada ning `rdc backup schedule -m server-1` uuendab ajakava. Pärast edendamist jäävad originaalile tema varukoopiad, nüüd edendatud andmetega.
 

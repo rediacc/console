@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: hu
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ A fürt csomópontjai közönséges gépekként vannak regisztrálva, `<cluster>
 Az adattár futtatókörnyezetét a helye dönti el. Külön típuskapcsoló nincs.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 A legtöbb adattárparancs elfogad Kubernetes-adattárat is, és maga állapítja meg a helyét: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` és a többi. A `kubectl` közvetlen használatához:
@@ -59,10 +59,10 @@ A `KUBECONFIG` mindkét függvényben be van állítva, a `DOCKER_HOST` viszont 
 ## Adattár forkolása
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Ez ugyanabban a fürtben létrehozza a `shop-joseph` névteret, lemásolja az összes kötetet, és telepíti a munkaterheléseket. Cloudflare-tokennel a fork URL-je azonnal elérhető, a szülő helyettesítő karakteres (wildcard) tanúsítványával. A fork mindig az adatokat is másolja, a forkok pedig az adatmérettől függetlenül másodpercek alatt elkészülnek. Az URL-ekről lásd: [Hálózatkezelés](/hu/docs/networking).
+Ez ugyanabban a fürtben létrehozza a `orders-joseph` névteret, lemásolja az összes kötetet, és telepíti a munkaterheléseket. Cloudflare-tokennel a fork URL-je azonnal elérhető, a szülő helyettesítő karakteres (wildcard) tanúsítványával. A fork mindig az adatokat is másolja, a forkok pedig az adatmérettől függetlenül másodpercek alatt elkészülnek. Az URL-ekről lásd: [Hálózatkezelés](/hu/docs/networking).
 
 ## Teljes fürt forkolása vagy költöztetése
 

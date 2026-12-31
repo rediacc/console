@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: sl
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Strežniška referenca: shramba
@@ -52,7 +52,7 @@ Na vozlišču gruče ni treba ničesar tipkati. `rdc repo up` datoteke v mapi `m
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Potek dela za uporabnika je opisan v [Kubernetes](/sl/docs/kubernetes) in ga vodijo `rdc cluster` ter ukazi za repozitorije.

@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: hr
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Referenca za poslužitelj: pohrana
@@ -52,7 +52,7 @@ Na čvoru klastera ne treba ništa upisivati. `rdc repo up` primjenjuje datoteke
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Tijek rada za korisnika opisan je na stranici [Kubernetes](/hr/docs/kubernetes), a provodi se naredbama `rdc cluster` i naredbama za repozitorije.

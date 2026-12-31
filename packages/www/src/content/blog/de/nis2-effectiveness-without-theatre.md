@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "b6c6d7664b2ce7e2"
+sourceHash: "7a9927b472b8694a"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -71,19 +71,19 @@ Für ein NIS2-Programm folgen daraus drei Dinge:
 
 ## So sieht es aus
 
-Eine wöchentliche Routine für ein Produktions-Repository, durchgeführt von einer Person. Das Repository heißt hier `shop`.
+Eine wöchentliche Routine für ein Produktions-Repository, durchgeführt von einer Person. Das Repository heißt hier `orders`.
 
 **1. Produktion kopieren.** Der Tag enthält die ISO-Kalenderwoche, damit die Aufzeichnung für sich selbst spricht.
 
 ```bash
-rdc repo fork shop --tag drill-2026w19
-rdc repo up shop:drill-2026w19
+rdc repo fork orders --tag drill-2026w19
+rdc repo up orders:drill-2026w19
 ```
 
 **2. Die zu testende Änderung auf der Kopie einspielen.**
 
 ```bash
-rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect orders:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
 Die Sitzung läuft nur innerhalb der Kopie. Die Isolation zwischen Repositories ist in der [Architektur](/de/docs/architecture) beschrieben.
@@ -93,16 +93,16 @@ Die Sitzung läuft nur innerhalb der Kopie. Die Isolation zwischen Repositories 
 **4. Die Wiederherstellung belegen.** Einen Snapshot unter einem Wegwerfnamen wiederherzustellen und zu vergleichen, zeigt, dass sich das Backup öffnen lässt und übereinstimmt:
 
 ```bash
-rdc backup verify shop --restore-test
-rdc backup check shop
+rdc backup verify orders --restore-test
+rdc backup check orders
 ```
 
-`--restore-test` stellt den Snapshot unter einem temporären Namen wieder her, vergleicht ihn und löscht die Kopie. `rdc backup check shop` öffnet einen aktuellen Snapshot mit der Passphrase und stellt eine Datei wieder her. Ein Snapshot, der besteht, wird als `proven` markiert ([Backups prüfen und reparieren](/de/docs/backup-restore-verify)).
+`--restore-test` stellt den Snapshot unter einem temporären Namen wieder her, vergleicht ihn und löscht die Kopie. `rdc backup check orders` öffnet einen aktuellen Snapshot mit der Passphrase und stellt eine Datei wieder her. Ein Snapshot, der besteht, wird als `proven` markiert ([Backups prüfen und reparieren](/de/docs/backup-restore-verify)).
 
 **5. Aufzeichnen und aufräumen.**
 
 ```bash
-rdc repo delete shop:drill-2026w19 -y
+rdc repo delete orders:drill-2026w19 -y
 ```
 
 Läuft die Übung über die Webkonsole oder mit `rdc --proxy`, erscheint jeder Schritt mit seinem Ergebnis im [Runs-Verlauf](/de/docs/portal-runs) der Organisation. Fork, Testsitzung, Prüfung und Löschung bilden so eine durchgehende datierte Spur. Zusätzlich werden Konfigurationsänderungen, Ablehnungen und Offenlegungen über `rdc` in eine lokale Logdatei geschrieben, Zeile für Zeile verkettet, die `rdc config audit verify` prüft ([Audit-Log](/de/docs/ai-agents-safety-audit)).
@@ -116,9 +116,9 @@ NIS2 Artikel 23 setzt drei Fristen: eine Frühwarnung innerhalb von 24 Stunden, 
 Der übliche Zielkonflikt: wiederherstellen, um Kunden zu bedienen, oder einfrieren, um Beweise zu sichern. Eine Kopie löst diesen Konflikt auf. Forken Sie das kompromittierte Repository, um seinen Zustand für die Analyse festzuhalten, und fahren Sie den Dienst daneben aus dem letzten sauberen Backup hoch.
 
 ```bash
-rdc repo fork shop --tag forensic-2026-05-09
-rdc repo pull shop:serving-2026-05-09 --from offsite
-rdc repo up shop:serving-2026-05-09
+rdc repo fork orders --tag forensic-2026-05-09
+rdc repo pull orders:serving-2026-05-09 --from offsite
+rdc repo up orders:serving-2026-05-09
 ```
 
 In den kostenpflichtigen Tarifen startet ein erklärter Vorfall die Fristen von 24 Stunden und 72 Stunden, und der Monat für den Abschlussbericht zählt ab der Meldung an die zuständige Behörde. Die drei gestuften Berichte als signiertes JSON, STIX 2.1 oder PDF sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar ([Vorfallsberichte](/de/docs/incident-reports)). Netzwerk-Flow-Aufzeichnungen sind geplant und auf den von Rediacc gehosteten Konten noch nicht verfügbar. Sie zeigen Volumen und Ziel, nicht den Inhalt ([Forensik](/de/docs/forensics)).
@@ -126,7 +126,7 @@ In den kostenpflichtigen Tarifen startet ein erklärter Vorfall die Fristen von 
 ## Belege
 
 - **Kopiergeschwindigkeit:** Ein Produktions-Repository mit 128 GB wurde von Anfang bis Ende in 7,2 Sekunden geforkt, auf einer Produktionsmaschine mit fast voller Festplatte ([PocketOS-Test](/de/blog/i-tested-rediacc-against-the-pocketos-incident)). Andere Hardware und andere Repository-Strukturen ergeben andere Zahlen; die Übungsroutine sollte auf dem größten eigenen Repository des Teams gemessen werden.
-- **Nachweis der Wiederherstellung:** Ein Snapshot gilt erst als `proven`, nachdem `rdc backup check shop` oder `--restore-test` echten Inhalt mit der Passphrase geöffnet hat ([Backups prüfen und reparieren](/de/docs/backup-restore-verify)).
+- **Nachweis der Wiederherstellung:** Ein Snapshot gilt erst als `proven`, nachdem `rdc backup check orders` oder `--restore-test` echten Inhalt mit der Passphrase geöffnet hat ([Backups prüfen und reparieren](/de/docs/backup-restore-verify)).
 - **Manipulationsnachweis:** Das lokale Audit-Log verkettet jede Zeile mit der vorherigen, daher bricht eine bearbeitete oder gelöschte Zeile die Kette ab dieser Stelle ([Audit-Log](/de/docs/ai-agents-safety-audit)).
 
 ## Grenzen

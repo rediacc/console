@@ -422,9 +422,10 @@
         },
         "rotate": {
           "descriptionShort": "Rotate a sensitive value without --current",
-          "description": "Rotate a sensitive value without --current. Interactive TTY only; loudly audited.",
+          "description": "Rotate a sensitive value without --current. Only a person at a terminal can do it. The new value can come from a pipe. The audit log records it.",
           "optionPointer": "JSON Pointer to the sensitive field (e.g. /credentials/cfDnsApiToken)",
-          "optionNew": "New value. Pass `-` to read it from stdin.",
+          "optionNew": "New value. Pass `-` to keep it off the command line: a pipe is read to its end, and at a terminal it is asked for and not shown.",
+          "promptNew": "New value for {{pointer}} (it is not shown):",
           "success": "Rotated {{pointer}}"
         },
         "list": {
@@ -5524,7 +5525,7 @@
       "revealRequiresTty": "--reveal requires an interactive TTY; refusing to print sensitive value to a pipe.",
       "showRevealRequiresTty": "--reveal requires an interactive TTY; refusing to pipe plaintext to a non-TTY sink.",
       "applyRequiresTty": "config edit --apply requires an interactive terminal on stdin; refusing in a non-interactive context.",
-      "rotateRequiresTty": "config field rotate requires interactive TTY confirmation; refusing in non-interactive context.",
+      "rotateRequiresTty": "config field rotate is for a person at a terminal, and nothing was changed. An AI agent and a served request are refused. A new value from a pipe needs --new -",
       "rotateNotSensitive": "Pointer \"{{pointer}}\" is not a sensitive field; use 'config field set' instead.",
       "rootGrantBlocked": "Agents cannot give \"{{name}}\" a root grant: its Rediaccfile would run without the privilege drop.\n\nUser: to allow it, set REDIACC_ALLOW_GRAND_REPO={{name}} (or * for all repos) in your terminal before starting the agent session.",
       "rootGrantOverride": "Agent-initiated overrides are not accepted for the root grant of \"{{name}}\".\n\nDo not attempt to set REDIACC_ALLOW_GRAND_REPO. Only the user can authorize this before the agent starts.",

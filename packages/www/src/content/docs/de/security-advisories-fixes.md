@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: de
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -52,7 +52,7 @@ Der Befehl endet mit `1`, wenn ein Repository nicht gelesen werden konnte.
 
 Geplant: Der Agent wird vor einem Probe-Fork zwei Fragen stellen, die engste Wahl empfehlen und seinen Lösungs-Prompt im Chat schreibgeschützt als „Prompt from Rediacc, revision N“ anzeigen. Bis dahin werden beide von Hand gesetzt:
 
-1. **Netzwerk-Egress** des Forks: Ein neuer Fork erhält `registry`, der Fork selbst erreicht also nichts außerhalb, und nur sein Docker-Daemon lädt Images. `rdc repo policy set <fork> --egress` setzt `none`, `registry`, `open` oder eine Host-Liste (der Fork erreicht die gelisteten Hosts), siehe [Egress eines Forks](/de/docs/repositories-limits#fork-egress).
+1. **Netzwerk-Egress** des Forks: Ein neuer Fork erhält `registry`, der Fork selbst erreicht also nichts außerhalb, und nur sein Docker-Daemon lädt Images. Der Fork selbst kann weiterhin Namen über die Nameserver seiner Maschine auflösen; `none` beendet auch das. `rdc repo policy set <fork> --egress` setzt `none`, `registry`, `open` oder eine Host-Liste (der Fork erreicht die gelisteten Hosts), siehe [Egress eines Forks](/de/docs/repositories-limits#fork-egress).
 2. **Daten-Mount**: `rdc repo fork --read-only` führt die Container des Forks auf einer schreibgeschützten Sicht seiner Daten aus.
 
 ## Auswählen

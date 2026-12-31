@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ Näidisrida registrist, kirjutatud muudatuse kuju näitamiseks. Ettevõte, tarni
 | Töödeldavad andmed | (1) Puuduvad; (2) Krüpteeritud köited, võtmed kliendi käes |
 | Alamtöötlejad | (1) Ise majutamisel puuduvad; (2) nagu loetletud IaaS-pakkuja andmetöötluslepingus |
 | Võtmehaldus | Klient |
-| Väljumisplaan | `rdc repo pull shop --from-machine backup-1` teisest masinast või `rdc backup restore shop@server-1 -m server-1 --as shop-restored` salvestatud hetktõmmisest |
+| Väljumisplaan | `rdc repo pull orders --from-machine backup-1` teisest masinast või `rdc backup restore orders@server-1 -m server-1 --as orders-restored` salvestatud hetktõmmisest |
 
 Kriitiline kirje liigub IaaS-pakkujale, suhtele, mida enamik meeskondi juba hindab ja mille jaoks neil on juba andmetöötlusleping olemas. Tarkvaratarnijast saab litsentsikirje.
 

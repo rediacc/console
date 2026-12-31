@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: el
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Αναφορά διακομιστή: αποθηκευτικός χώρος
@@ -52,7 +52,7 @@ echo 'https://mirror.example.com/ceph-squid/16.0/' | sudo tee /etc/rediacc/ceph-
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Η διαδικασία για τον χρήστη περιγράφεται στο [Kubernetes](/el/docs/kubernetes), μέσω του `rdc cluster` και των εντολών αποθετηρίων.

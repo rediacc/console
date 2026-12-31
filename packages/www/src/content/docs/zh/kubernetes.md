@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: zh
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Kubernetes 集群遵循与 Docker 仓库相同的模型。集群是一组命名�
 仓库的归属决定其运行环境。没有类型参数。
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 大多数仓库命令都接受 Kubernetes 仓库，并自行解析其位置：`fork`、`push`、`pull`、`up`、`down`、`resize`、`sync` 等等。若要直接使用 `kubectl`：
@@ -59,10 +59,10 @@ down() { :; }
 ## 分叉仓库
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-这会在同一个集群中创建命名空间 `shop-joseph`，复制每个卷，并部署工作负载。有 Cloudflare 令牌时，分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见[网络](/zh/docs/networking)。
+这会在同一个集群中创建命名空间 `orders-joseph`，复制每个卷，并部署工作负载。有 Cloudflare 令牌时，分叉的 URL 会在父级的通配符证书下立即生效。无论数据多大，分叉总是复制数据，且只需几秒钟。URL 请参见[网络](/zh/docs/networking)。
 
 ## 分叉或迁移整个集群
 

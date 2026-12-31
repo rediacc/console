@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: pt
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Os nós do cluster são registados como máquinas normais com o nome `<cluster>-
 O local de origem do repositório decide o seu ambiente de execução. Não há nenhuma opção de tipo.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 A maioria dos comandos de repositório aceita um repositório Kubernetes e resolve por si a sua localização: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` e os restantes. Para usar o `kubectl` diretamente:
@@ -59,10 +59,10 @@ O `KUBECONFIG` é definido em ambas as funções e o `DOCKER_HOST` não. Um Redi
 ## Fazer fork de um repositório
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Isto cria o namespace `shop-joseph` no mesmo cluster, copia todos os volumes e implementa as cargas de trabalho. Com um token da Cloudflare, o URL do fork fica ativo de imediato sob o certificado wildcard do original. Os forks copiam sempre os dados e demoram segundos, qualquer que seja o tamanho dos dados. Consulte [Rede](/pt/docs/networking) para os URLs.
+Isto cria o namespace `orders-joseph` no mesmo cluster, copia todos os volumes e implementa as cargas de trabalho. Com um token da Cloudflare, o URL do fork fica ativo de imediato sob o certificado wildcard do original. Os forks copiam sempre os dados e demoram segundos, qualquer que seja o tamanho dos dados. Consulte [Rede](/pt/docs/networking) para os URLs.
 
 ## Fazer fork ou mover um cluster inteiro
 

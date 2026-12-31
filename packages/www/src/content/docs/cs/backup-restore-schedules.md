@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: cs
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Plánované zálohy
@@ -21,7 +21,7 @@ Běžné nastavení je hodinová horká strategie pro každý originální repoz
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Volba | Účinek |
@@ -46,12 +46,12 @@ Strategie zálohuje originály. Fork je pracovní kopie, takže jeho záloha je 
 
 | Co zálohovat | Použijte |
 |------------|-----|
-| Jeden originál | `--include shop` |
-| Jeden fork | `--include shop:test` |
-| Originál a jeho forky | `--include 'shop:*'` |
+| Jeden originál | `--include orders` |
+| Jeden fork | `--include orders:test` |
+| Originál a jeho forky | `--include 'orders:*'` |
 | Všechny forky | `--include-forks` |
 
-`--include` omezuje strategii na názvy, které uvádí. Chcete-li přidat jeden fork ke strategii, která zahrnuje všechno, nastavte forku cíl RPO pomocí `--repo-rpo shop:test=24h` nebo použijte druhou strategii. `--exclude shop` vynechá originál a `--exclude 'shop:*'` i jeho forky.
+`--include` omezuje strategii na názvy, které uvádí. Chcete-li přidat jeden fork ke strategii, která zahrnuje všechno, nastavte forku cíl RPO pomocí `--repo-rpo orders:test=24h` nebo použijte druhou strategii. `--exclude orders` vynechá originál a `--exclude 'orders:*'` i jeho forky.
 
 Vytvoření, odstranění nebo povýšení forku pomocí rdc na počítači aktualizuje nasazený plán. Ten zůstane beze změny po příkazu, který běžel přes hostovanou službu, dále během běžící zálohy a také když časovače neuvádějí žádný server účtů. rdc to pak oznámí a `rdc backup schedule -m server-1` plán aktualizuje. Po povýšení zůstávají originálu jeho zálohy, nyní už s povýšenými daty.
 

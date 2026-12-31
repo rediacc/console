@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: fi
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Kun taltio on liitettynä, `up()` ja `down()` saavat muuttujan `REDIACC_RAM_DIR`
 
 `--egress <policy>` määrittää, mihin haarauma saa olla verkossa yhteydessä: `none`, `registry`, `open` tai pilkuilla erotettu isäntäluettelo. Haarauman levykuvat lataa sen oma Docker-daemon tunnetuista konttirekistereistä kaikilla käytännöillä paitsi `none`. `--egress-shells bound|exempt` valitsee, koskeeko sama käytäntö pääte- ja VS Code -komentotulkkeja.
 
-Haaraumalla, jolle kukaan ei ole antanut käytäntöä, on `registry`: haarauma itse ei tavoita mitään ulkopuolista, ja vain sen Docker-daemon lataa levykuvia. Jos haluat päästää haarauman ottamaan yhteyksiä ulos, nimeä osoitteet, joita se tarvitsee: `rdc repo policy set shop:test --egress api.example.com`. Haaraumassa oleva ohjelma, joka ottaa itse yhteyttä rekisteriin, tarvitsee sinne myös kyseisen rekisterin isännän.
+Haaraumalla, jolle kukaan ei ole antanut käytäntöä, on `registry`: haarauma itse ei tavoita mitään ulkopuolista, ja vain sen Docker-daemon lataa levykuvia. Jos haluat päästää haarauman ottamaan yhteyksiä ulos, nimeä osoitteet, joita se tarvitsee: `rdc repo policy set orders:test --egress api.example.com`. Haaraumassa oleva ohjelma, joka ottaa itse yhteyttä rekisteriin, tarvitsee sinne myös kyseisen rekisterin isännän. Haarauma voi silti selvittää nimiä koneensa nimipalvelimien kautta, ja se voi lukea tokenilla koneen mittaustiedot. `--egress none` lopettaa myös nimien selvittämisen.
 
 Haaraumassa on sovelluksen oikea data ja oikeat salasanat, joten sillä on väliä, kuka saa avata sen verkon:
 
@@ -77,7 +77,7 @@ Haaraumassa on sovelluksen oikea data ja oikeat salasanat, joten sillä on väli
 | Sähköpostipalvelujen, ajastimien ja taustapalvelujen ajamisen salliminen (`--workers run`) | Kyllä | Ei |
 | Verkon sulkeminen, taustapalvelujen pidättäminen | Kyllä | Kyllä |
 
-Agentti voi nimetä myös oikean sähköpostipalvelun osoitteen. `rdc repo policy get shop:test` ja `rdc machine status <machine>` näyttävät, kuka nimesi minkäkin osoitteen ja milloin.
+Agentti voi nimetä myös oikean sähköpostipalvelun osoitteen. `rdc repo policy get orders:test` ja `rdc machine status <machine>` näyttävät, kuka nimesi minkäkin osoitteen ja milloin.
 
 Nimen on oltava yhden isäntäkoneen nimi: `com`, `github.io` tai `127.1` hylätään agentilta. Agentin antama nimi avaa enintään 32 julkista osoitetta, ja se selvitetään uudelleen muutaman minuutin välein. Käytäntö toimii osoitteen perusteella. Jaetun edustapalvelun, kuten CDN:n, takana oleva nimi avaa myös muut siellä olevat sivustot.
 
@@ -96,7 +96,7 @@ Haarauma pidättää palvelut, jotka lähettävät sähköpostia, ajavat ajastet
 
 Palvelua, jota ei tunnisteta, ei pidätetä, vaikka se lähettäisi itse sähköpostia. Nimeä se antamalla sille label `rediacc.park`. Päinvastaisessa tapauksessa palvelu, jolla on vain taustapalvelun nimi, esimerkiksi `queue`-niminen viestinvälittäjä, tarvitsee labelin `rediacc.park: none` käynnistyäkseen.
 
-`rdc repo policy set shop:test --workers run` antaa niiden olla käynnissä tässä yhdessä haaraumassa sen seuraavasta käynnistyksestä alkaen, ja `--workers held` pidättää ne taas. Haarauman verkko pysyy käytännön mukaisena, joten `registry`-käytännön alla toimiva sähköpostipalvelu ei edelleenkään tavoita yhtään sähköpostipalvelinta. Vain ihminen päätteellä voi antaa määräyksen `run`. Komento hylkää tekoälyagentin, skriptin ja valitsimen `--yes`.
+`rdc repo policy set orders:test --workers run` antaa niiden olla käynnissä tässä yhdessä haaraumassa sen seuraavasta käynnistyksestä alkaen, ja `--workers held` pidättää ne taas. Haarauman verkko pysyy käytännön mukaisena, joten `registry`-käytännön alla toimiva sähköpostipalvelu ei edelleenkään tavoita yhtään sähköpostipalvelinta. Vain ihminen päätteellä voi antaa määräyksen `run`. Komento hylkää tekoälyagentin, skriptin ja valitsimen `--yes`.
 
 Kubernetes-klusterissa seuraava käynnistys palauttaa toimintaan ne CronJobit ja taustapalvelut, jotka Rediacc oli pysäyttänyt. Jonkun muun keskeyttämä CronJob pysyy keskeytettynä, ja komento nimeää sen. Haarauman verkkokäytäntö ei kata klusteria: `--egress` ei vaikuta sen podeihin.
 
@@ -121,8 +121,8 @@ Uudelleen käynnistyvä kone ei tarkastele mitään. Itsestään käynnistyvä h
 
 Kunnes ihminen ratkaisee tällaisen haarauman asian, `rdc machine status` ja `rdc repo list` nimeävät sen. Ratkaise asia kerran:
 
-- `rdc repo policy set shop:test --egress open --workers run` pitää sen avoimena.
-- `rdc repo policy set shop:test --egress registry --workers held` sulkee sen.
+- `rdc repo policy set orders:test --egress open --workers run` pitää sen avoimena.
+- `rdc repo policy set orders:test --egress registry --workers held` sulkee sen.
 
 ## Haarauma vai palautettu sovellus
 
@@ -136,10 +136,10 @@ Komennolla `rdc repo fork` tehdyn säilön tiedetään olevan haarauma. Varmuusk
 
 `--lineage fork` tai `--lineage original` kertoo sen etukäteen. Kun kone ei vastaa, verkkokonsoli pyytää tätä valintaa, ja tekoälyagentti hylätään. Tekoälyagentti voi sanoa vain `fork`. Itse sovellus käynnistyy avoimella verkolla ja kaikkine taustapalveluineen.
 
-Säilö, joka on aiemmin palautettu tai lähetetty olemassa olevan sovelluksen tagiin, kuten `shop:old`, voi olla kumpi tahansa. Kunnes joku kertoo, mikä se on, se pitää verkkonsa ja taustapalvelunsa, ja jokainen käynnistys tulostaa varoituksen. Kerro se kerran:
+Säilö, joka on aiemmin palautettu tai lähetetty olemassa olevan sovelluksen tagiin, kuten `orders:old`, voi olla kumpi tahansa. Kunnes joku kertoo, mikä se on, se pitää verkkonsa ja taustapalvelunsa, ja jokainen käynnistys tulostaa varoituksen. Kerro se kerran:
 
-- `rdc repo policy set shop:old --lineage original` oikealle sovellukselle.
-- `rdc repo policy set shop:old --lineage fork` kopiolle.
+- `rdc repo policy set orders:old --lineage original` oikealle sovellukselle.
+- `rdc repo policy set orders:old --lineage fork` kopiolle.
 
 Vain ihminen päätteellä voi kertoa sen. Komento hylkää tekoälyagentin, skriptin ja valitsimen `--yes`, eikä silloin muuta mitään. Kun säilö nimetään kopioksi, myös tekoälyagentit saavat muuttaa tai poistaa sen kuten minkä tahansa muun haarauman, joten komento kysyy ennen kuin tekee niin.
 

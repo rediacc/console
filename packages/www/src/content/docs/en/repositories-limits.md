@@ -73,7 +73,7 @@ While the volume is mounted, `up()` and `down()` receive `REDIACC_RAM_DIR`. The 
 
 `--egress <policy>` sets what a fork may reach on the network: `none`, `registry`, `open`, or a comma-separated host list. The images of a fork are downloaded by its own Docker daemon, from known container registries, under every policy but `none`. `--egress-shells bound|exempt` chooses whether terminal and VS Code shells follow that policy.
 
-A fork that nobody gave a policy has `registry`: the fork itself reaches nothing outside, and only its Docker daemon downloads images. To let the fork call out, name the addresses it needs: `rdc repo policy set shop:test --egress api.example.com`. A program in the fork that asks a registry by itself needs that registry's host there too.
+A fork that nobody gave a policy has `registry`: the fork itself reaches nothing outside, and only its Docker daemon downloads images. To let the fork call out, name the addresses it needs: `rdc repo policy set orders:test --egress api.example.com`. A program in the fork that asks a registry by itself needs that registry's host there too. A fork can still look up names through the name servers of its machine, and it can read the machine's metrics with a token. `--egress none` ends the look-up of names as well.
 
 A fork holds the real data and passwords of the app, so who may open its network matters:
 
@@ -85,7 +85,7 @@ A fork holds the real data and passwords of the app, so who may open its network
 | Let mailers, schedules and workers run (`--workers run`) | Yes | No |
 | Close the network, hold the workers back | Yes | Yes |
 
-An agent can also name the address of a real mail service. `rdc repo policy get shop:test` and `rdc machine status <machine>` show who named which address, and when.
+An agent can also name the address of a real mail service. `rdc repo policy get orders:test` and `rdc machine status <machine>` show who named which address, and when.
 
 A name must be the name of one host: `com`, `github.io` or `127.1` are refused for an agent. A name an agent gave opens at most 32 public addresses, and is looked up again every few minutes. The policy works by address. A name behind a shared front end, such as a CDN, also opens the other sites there.
 
@@ -106,7 +106,7 @@ A fork holds back the services that send mail, run schedules or work through a q
 
 A service that is not recognized is not held back, even when it sends mail by itself. Give it the label `rediacc.park` to name it. The other way round, a service that only has the name of a worker, such as a message broker called `queue`, needs the label `rediacc.park: none` to start.
 
-`rdc repo policy set shop:test --workers run` lets them run in that one fork from its next start, and `--workers held` holds them back again. Its network stays as its policy says, so a mailer that runs under `registry` still reaches no mail server. Only a person at a terminal can order `run`. The command refuses an AI agent, a script and `--yes`.
+`rdc repo policy set orders:test --workers run` lets them run in that one fork from its next start, and `--workers held` holds them back again. Its network stays as its policy says, so a mailer that runs under `registry` still reaches no mail server. Only a person at a terminal can order `run`. The command refuses an AI agent, a script and `--yes`.
 
 On a Kubernetes cluster, the next start resumes the CronJobs and workers that Rediacc had stopped. A CronJob that was suspended by somebody else stays suspended, and the command names it. The network policy of a fork does not cover a cluster: `--egress` has no effect on its pods.
 
@@ -133,8 +133,8 @@ A machine that restarts looks at nothing. A fork that starts by itself runs as i
 
 Until a person rules on such a fork, `rdc machine status` and `rdc repo list` name it. Rule on it once:
 
-- `rdc repo policy set shop:test --egress open --workers run` keeps it open.
-- `rdc repo policy set shop:test --egress registry --workers held` seals it.
+- `rdc repo policy set orders:test --egress open --workers run` keeps it open.
+- `rdc repo policy set orders:test --egress registry --workers held` seals it.
 
 ## Fork or restored app
 
@@ -150,10 +150,10 @@ A repository made with `rdc repo fork` is known to be a fork. A backup looks the
 
 `--lineage fork` or `--lineage original` says it beforehand. When the machine does not answer, the web console asks for that choice, and an AI agent is refused. An AI agent can only say `fork`. The app itself starts with an open network and with all its workers.
 
-A repository that was restored or uploaded earlier into a tag of an existing app, such as `shop:old`, can be either. Until somebody says what it is, it keeps its network and its workers, and each start prints a warning. Say it once:
+A repository that was restored or uploaded earlier into a tag of an existing app, such as `orders:old`, can be either. Until somebody says what it is, it keeps its network and its workers, and each start prints a warning. Say it once:
 
-- `rdc repo policy set shop:old --lineage original` for a real app.
-- `rdc repo policy set shop:old --lineage fork` for a copy.
+- `rdc repo policy set orders:old --lineage original` for a real app.
+- `rdc repo policy set orders:old --lineage fork` for a copy.
 
 Only a person at a terminal can say it. The command refuses an AI agent, a script and `--yes`, and changes nothing then. Calling it a copy also lets AI agents change or delete it like any other fork, so the command asks before it does that.
 

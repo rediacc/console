@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: sv
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 ---
 
 # Säkerhetsmeddelanden: kontroller och åtgärder
@@ -51,7 +51,7 @@ Kommandot avslutas med `1` när ett repository inte kunde läsas.
 
 Planerat: agenten ska ställa två frågor före en övningsfork, rekommendera det snävaste valet och visa sin åtgärdsprompt skrivskyddad i chatten som ”Prompt från Rediacc, revision N”. Tills dess ställer du in båda för hand:
 
-1. **Utgående nätverkstrafik** för forken: en ny fork får `registry`, så själva forken når ingenting utanför och bara dess Docker-daemon hämtar avbildningar. `rdc repo policy set <fork> --egress` sätter `none`, `registry`, `open` eller en värdlista (forken når de angivna värdarna), se [Utgående trafik från forkar](/sv/docs/repositories-limits#fork-egress).
+1. **Utgående nätverkstrafik** för forken: en ny fork får `registry`, så själva forken når ingenting utanför och bara dess Docker-daemon hämtar avbildningar. Själva forken kan fortfarande slå upp namn via namnservrarna på sin maskin, och `none` sätter stopp även för det. `rdc repo policy set <fork> --egress` sätter `none`, `registry`, `open` eller en värdlista (forken når de angivna värdarna), se [Utgående trafik från forkar](/sv/docs/repositories-limits#fork-egress).
 2. **Datamontering**: `rdc repo fork --read-only` kör forkens containrar mot en skrivskyddad vy av dess data.
 
 ## Att välja

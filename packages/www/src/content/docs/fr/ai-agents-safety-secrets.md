@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: fr
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -70,7 +70,7 @@ L'atténuation intégrée consiste en les [secrets par dépôt](/fr/docs/reposit
 Deux pratiques comblent les lacunes restantes :
 
 1. Gardez les identifiants de production hors des fichiers du dépôt. Un `.env` intégré dans l'image, ou un identifiant écrit dans un volume pendant `up()`, est copié dans chaque fork. Déplacez ceux qui existent déjà vers les secrets par dépôt.
-2. Restreignez le réseau sortant d'un fork là où l'application le permet. Un nouveau fork reçoit la politique `registry` : le fork lui-même n'atteint rien à l'extérieur, et seul son démon Docker télécharge des images. `rdc repo policy set <fork> --egress` la restreint à `none` ou l'élargit à une liste d'hôtes ([Sortie réseau d'un fork](/fr/docs/repositories-limits#fork-egress)).
+2. Restreignez le réseau sortant d'un fork là où l'application le permet. Un nouveau fork reçoit la politique `registry` : le fork lui-même n'atteint rien à l'extérieur, et seul son démon Docker télécharge des images. Le fork lui-même peut toujours résoudre des noms via les serveurs de noms de sa machine, et `none` y met aussi fin. `rdc repo policy set <fork> --egress` la restreint à `none` ou l'élargit à une liste d'hôtes ([Sortie réseau d'un fork](/fr/docs/repositories-limits#fork-egress)).
 
 ## Voir aussi
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ar
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | الخيار | الأثر |
@@ -47,12 +47,12 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | لنسخ ما يلي احتياطياً | استخدم |
 |------------|-----|
-| مستودع أصلي واحد | `--include shop` |
-| نسخة متفرعة واحدة | `--include shop:test` |
-| مستودع أصلي ونسخه المتفرعة | `--include 'shop:*'` |
+| مستودع أصلي واحد | `--include orders` |
+| نسخة متفرعة واحدة | `--include orders:test` |
+| مستودع أصلي ونسخه المتفرعة | `--include 'orders:*'` |
 | كل النسخ المتفرعة | `--include-forks` |
 
-يقصر `--include` الاستراتيجية على الأسماء التي يسردها. ولإضافة نسخة متفرعة واحدة إلى استراتيجية تغطي كل شيء، أعطِ النسخة المتفرعة هدفاً بالخيار `--repo-rpo shop:test=24h`، أو استخدم استراتيجية ثانية. يستبعد `--exclude shop` المستودع الأصلي، ويستبعد `--exclude 'shop:*'` نسخه المتفرعة أيضاً.
+يقصر `--include` الاستراتيجية على الأسماء التي يسردها. ولإضافة نسخة متفرعة واحدة إلى استراتيجية تغطي كل شيء، أعطِ النسخة المتفرعة هدفاً بالخيار `--repo-rpo orders:test=24h`، أو استخدم استراتيجية ثانية. يستبعد `--exclude orders` المستودع الأصلي، ويستبعد `--exclude 'orders:*'` نسخه المتفرعة أيضاً.
 
 إنشاء نسخة متفرعة أو حذفها أو ترقيتها باستخدام rdc على كمبيوتر يحدّث الجدول المنشور. ويبقى الجدول على حاله بعد أمر نُفِّذ عبر الخدمة المستضافة، وأثناء تشغيل نسخ احتياطي، وعندما لا تسمّي المؤقتات أي خادم حسابات. وعندئذ يخبرك rdc بذلك، ويحدّثه `rdc backup schedule -m server-1`. وبعد الترقية يحتفظ المستودع الأصلي بنسخه الاحتياطية، ومنذ ذلك الحين تُنسخ البيانات المرقّاة احتياطياً.
 

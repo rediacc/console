@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: ja
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc repo policy set my-app --clear-limits
 
 `--egress <policy>`は、フォークがネットワークで到達できる範囲を設定します。`none`、`registry`、`open`、またはカンマ区切りのホストの一覧です。フォークのイメージは、`none`以外のどのポリシーでも、フォーク専用のDockerデーモンが既知のコンテナーレジストリからダウンロードします。`--egress-shells bound|exempt`は、ターミナルとVS Codeのシェルが、そのポリシーに従うかどうかを選びます。
 
-誰もポリシーを与えていないフォークは`registry`になります。フォーク自体は外部のどこにも到達できず、そのDockerデーモンだけがイメージをダウンロードします。フォークを外部と通信させるには、必要なアドレスを指定します：`rdc repo policy set shop:test --egress api.example.com`。フォーク内のプログラムが自分でレジストリに問い合わせる場合は、そのレジストリのホストも指定する必要があります。
+誰もポリシーを与えていないフォークは`registry`になります。フォーク自体は外部のどこにも到達できず、そのDockerデーモンだけがイメージをダウンロードします。フォークを外部と通信させるには、必要なアドレスを指定します：`rdc repo policy set orders:test --egress api.example.com`。フォーク内のプログラムが自分でレジストリに問い合わせる場合は、そのレジストリのホストも指定する必要があります。フォークは、マシンのネームサーバーを使った名前解決は引き続き行えます。また、トークンを使ってマシンのメトリクスを読み取れます。`--egress none`にすると、名前解決もできなくなります。
 
 フォークはアプリの実際のデータとパスワードを持っているため、誰がそのネットワークを開けるかが重要です。
 
@@ -77,7 +77,7 @@ rdc repo policy set my-app --clear-limits
 | メール送信サービス、スケジュール、ワーカーの実行を許可する（`--workers run`） | 可 | 不可 |
 | ネットワークを閉じる、ワーカーを保留する | 可 | 可 |
 
-エージェントは、実際のメールサービスのアドレスを指定することもできます。`rdc repo policy get shop:test`と`rdc machine status <machine>`は、誰がどのアドレスをいつ指定したかを表示します。
+エージェントは、実際のメールサービスのアドレスを指定することもできます。`rdc repo policy get orders:test`と`rdc machine status <machine>`は、誰がどのアドレスをいつ指定したかを表示します。
 
 名前は、一つのホストの名前でなければなりません。`com`、`github.io`、`127.1`は、エージェントが指定した場合は拒否されます。エージェントが指定した名前で開くのは、最大32個のパブリックアドレスで、その名前は数分ごとに再び名前解決されます。ポリシーはアドレス単位で働きます。CDNのような共有のフロントエンドの背後にある名前を指定すると、そこにあるほかのサイトも開きます。
 
@@ -96,7 +96,7 @@ rdc repo policy set my-app --clear-limits
 
 判別されないサービスは、自分でメールを送るものであっても保留されません。そのようなサービスは、`rediacc.park`ラベルを付けて指定してください。逆に、`queue`という名前のメッセージブローカーのように、名前だけがワーカーと同じサービスは、起動するには`rediacc.park: none`ラベルが必要です。
 
-`rdc repo policy set shop:test --workers run`は、そのフォークに限り、次回の起動からそれらを実行できるようにします。`--workers held`は、再び保留します。ネットワークはポリシーで定めたままなので、`registry`の下で動くメール送信サービスは、やはりどのメールサーバーにも到達できません。`run`を指示できるのは、ターミナルを操作する人だけです。このコマンドは、AIエージェント、スクリプト、`--yes`を拒否します。
+`rdc repo policy set orders:test --workers run`は、そのフォークに限り、次回の起動からそれらを実行できるようにします。`--workers held`は、再び保留します。ネットワークはポリシーで定めたままなので、`registry`の下で動くメール送信サービスは、やはりどのメールサーバーにも到達できません。`run`を指示できるのは、ターミナルを操作する人だけです。このコマンドは、AIエージェント、スクリプト、`--yes`を拒否します。
 
 Kubernetesクラスターでは、Rediaccが停止していたCronJobとワーカーを、次回の起動で再開します。ほかの誰かが一時停止したCronJobは一時停止のままで、コマンドがその名前を示します。フォークのネットワークポリシーはクラスターを対象にしません。`--egress`は、クラスターのPodには効果がありません。
 
@@ -121,8 +121,8 @@ Kubernetesクラスターでは、Rediaccが停止していたCronJobとワー�
 
 人が判断を下すまで、そのようなフォークの名前が`rdc machine status`と`rdc repo list`に表示されます。一度、判断を指定してください。
 
-- `rdc repo policy set shop:test --egress open --workers run`は、開いたままにします。
-- `rdc repo policy set shop:test --egress registry --workers held`は、封じます。
+- `rdc repo policy set orders:test --egress open --workers run`は、開いたままにします。
+- `rdc repo policy set orders:test --egress registry --workers held`は、封じます。
 
 ## フォークか、復元したアプリか
 
@@ -136,10 +136,10 @@ Kubernetesクラスターでは、Rediaccが停止していたCronJobとワー�
 
 `--lineage fork`または`--lineage original`で、あらかじめ指定できます。マシンが応答しない場合、ウェブコンソールはこの選択を求め、AIエージェントは拒否されます。AIエージェントが指定できるのは`fork`だけです。アプリ本体は、ネットワークが開いた状態で、すべてのワーカーとともに起動します。
 
-以前に、`shop:old`のような既存のアプリのタグに復元またはアップロードされたリポジトリは、どちらの可能性もあります。何であるかを誰かが指定するまで、そのリポジトリはネットワークとワーカーをそのまま維持し、起動のたびに警告を表示します。一度、指定してください。
+以前に、`orders:old`のような既存のアプリのタグに復元またはアップロードされたリポジトリは、どちらの可能性もあります。何であるかを誰かが指定するまで、そのリポジトリはネットワークとワーカーをそのまま維持し、起動のたびに警告を表示します。一度、指定してください。
 
-- 本物のアプリには、`rdc repo policy set shop:old --lineage original`。
-- コピーには、`rdc repo policy set shop:old --lineage fork`。
+- 本物のアプリには、`rdc repo policy set orders:old --lineage original`。
+- コピーには、`rdc repo policy set orders:old --lineage fork`。
 
 これを指定できるのは、ターミナルを操作する人だけです。このコマンドは、AIエージェント、スクリプト、`--yes`を拒否し、その場合は何も変更しません。コピーと指定すると、ほかのフォークと同じように、AIエージェントがそれを変更または削除できるようにもなるため、コマンドはその前に確認します。
 

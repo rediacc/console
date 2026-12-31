@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/docs/en/repo-diff.md
   - packages/www/src/content/docs/en/ai-agents-json-output.md
   - packages/www/src/content/docs/en/backup-restore-verify.md
-sourceHash: "16eb8620ff341377"
+sourceHash: "fc0fb91df64386a7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -43,10 +43,10 @@ Tüm seçenekler [repo diff başvurusunda](/tr/docs/repo-diff) yer alıyor.
 
 ## Nasıl görünür
 
-Bir ajan `shop` uygulamasını fork'ladı, fork içinde bir düzeltme uyguladı ve durdu. İnceleme tek bir komutla başlar:
+Bir ajan `orders` uygulamasını fork'ladı, fork içinde bir düzeltme uyguladı ve durdu. İnceleme tek bir komutla başlar:
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -58,16 +58,16 @@ M  hello.txt
 Ajanın kendisi için aynı sonuç JSON olarak da alınabilir; böylece onay istemeden önce kendi değişiklik kümesini raporlayabilir:
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 Diğer görünümler de aynı incelemeye hizmet eder:
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### Ajan incelemesi
@@ -76,12 +76,12 @@ Yayına almadan önce diff'ini gösteren bir ajan, ekibin canlı ortama yaklaşt
 
 ### Kurtarma provası
 
-Aynı komut, canlı ortama dokunmadan bir geri yüklemeyi kontrol eder. Bir yedeği ayrı bir kopyaya geri yükleyin, sonra onu canlı uygulamayla karşılaştırın. Liste, geri yüklemenin beklenen dosya kümesini getirip getirmediğini ve yedekten bu yana neyin farklılaştığını gösterir. Bir yedeğin geri yüklenebildiğini düzenli olarak kontrol etmek için `rdc backup verify shop --restore-test` tüm döngüyü yapar ve kopyayı siler ([yedekleri doğrulama](/tr/docs/backup-restore-verify)).
+Aynı komut, canlı ortama dokunmadan bir geri yüklemeyi kontrol eder. Bir yedeği ayrı bir kopyaya geri yükleyin, sonra onu canlı uygulamayla karşılaştırın. Liste, geri yüklemenin beklenen dosya kümesini getirip getirmediğini ve yedekten bu yana neyin farklılaştığını gösterir. Bir yedeğin geri yüklenebildiğini düzenli olarak kontrol etmek için `rdc backup verify orders --restore-test` tüm döngüyü yapar ve kopyayı siler ([yedekleri doğrulama](/tr/docs/backup-restore-verify)).
 
 ## Kanıt
 
 - **Süreyi boyut belirlemez.** Maliyet değişen blok sayısına bağlıdır; aynı düzenlemelere sahip 1 GB'lık ve 100 GB'lık bir depo aynı sürede karşılaştırılır ([repo diff başvurusu](/tr/docs/repo-diff)).
-- **1 GB'lık bir depoda tek dosya.** Yukarıdaki çıktı, tek bir dosyası düzenlenmiş 1 GB'lık bir test deposunda (burada adı `shop` olarak değiştirildi) yapılan gerçek bir çalıştırmadan geliyor. Diff tam olarak o dosyayı raporladı.
+- **1 GB'lık bir depoda tek dosya.** Yukarıdaki çıktı, tek bir dosyası düzenlenmiş 1 GB'lık bir test deposunda (burada adı `orders` olarak değiştirildi) yapılan gerçek bir çalıştırmadan geliyor. Diff tam olarak o dosyayı raporladı.
 - **Varsayılan olarak doğru.** Değişmiş olarak işaretlenen her dosya, iki taraftaki içeriği karşılaştırılarak doğrulanır. Hız, nadir bir yanlış pozitiften daha önemli olduğunda `--fast` bu doğrulamayı atlar.
 
 ## Sınırlar

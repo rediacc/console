@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: pl
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Węzły klastra są rejestrowane jako zwykłe maszyny o nazwach `<cluster>-<pool
 O środowisku działania decyduje miejsce, w którym znajduje się repozytorium. Nie ma opcji określającej typ.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Większość poleceń dotyczących repozytoriów przyjmuje repozytorium Kubernetes i sama ustala jego położenie: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` i inne. Aby używać `kubectl` bezpośrednio:
@@ -59,10 +59,10 @@ down() { :; }
 ## Sforkuj repozytorium
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Tworzy to przestrzeń nazw `shop-joseph` w tym samym klastrze, kopiuje każdy wolumin i wdraża obciążenia. Z tokenem Cloudflare adres URL forka działa od razu z certyfikatem wildcard oryginału. Forki zawsze kopiują dane i powstają w kilka sekund, niezależnie od rozmiaru danych. Adresy URL opisuje strona [Sieć](/pl/docs/networking).
+Tworzy to przestrzeń nazw `orders-joseph` w tym samym klastrze, kopiuje każdy wolumin i wdraża obciążenia. Z tokenem Cloudflare adres URL forka działa od razu z certyfikatem wildcard oryginału. Forki zawsze kopiują dane i powstają w kilka sekund, niezależnie od rozmiaru danych. Adresy URL opisuje strona [Sieć](/pl/docs/networking).
 
 ## Sforkuj lub przenieś cały klaster
 

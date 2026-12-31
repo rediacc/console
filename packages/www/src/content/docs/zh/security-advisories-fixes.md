@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: zh
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -52,7 +52,7 @@ rdc advisory check RDC-2026-0001 my-app@server-1
 
 计划中：在演练分叉之前，代理将提出两个问题并推荐最窄的选择，同时在聊天中以只读方式把修复提示显示为“Prompt from Rediacc, revision N”。在此之前，两项都需要手动设置：
 
-1. 分叉的**网络出站**：新分叉使用 `registry`，因此分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。`rdc repo policy set <fork> --egress` 可设置为 `none`、`registry`、`open` 或一份主机列表（分叉可访问列出的主机），参见[分叉出站](/zh/docs/repositories-limits#fork-egress)。
+1. 分叉的**网络出站**：新分叉使用 `registry`，因此分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。分叉本身仍可通过所在机器的域名服务器解析名称，而 `none` 会连这一点也禁止。`rdc repo policy set <fork> --egress` 可设置为 `none`、`registry`、`open` 或一份主机列表（分叉可访问列出的主机），参见[分叉出站](/zh/docs/repositories-limits#fork-egress)。
 2. **数据挂载**：`rdc repo fork --read-only` 让分叉的容器在其数据的只读视图上运行。
 
 ## 如何选择

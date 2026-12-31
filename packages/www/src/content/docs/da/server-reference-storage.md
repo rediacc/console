@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: da
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Serverreference: lagerplads
@@ -52,7 +52,7 @@ Der skal ikke skrives noget på en node i klyngen. `rdc repo up` anvender filern
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Brugerens arbejdsgang står i [Kubernetes](/da/docs/kubernetes) og styres med `rdc cluster` og kommandoerne til repositories.

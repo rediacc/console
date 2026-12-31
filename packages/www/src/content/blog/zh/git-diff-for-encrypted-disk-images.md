@@ -19,7 +19,7 @@ proofSource:
   - packages/www/src/content/docs/en/repo-diff.md
   - packages/www/src/content/docs/en/ai-agents-json-output.md
   - packages/www/src/content/docs/en/backup-restore-verify.md
-sourceHash: "16eb8620ff341377"
+sourceHash: "fc0fb91df64386a7"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 translatedFrom: en
 ---
@@ -43,10 +43,10 @@ translatedFrom: en
 
 ## 实际操作
 
-一个智能体 fork 了 `shop` 应用，在 fork 里做了修复，然后停下。审查从一条命令开始：
+一个智能体 fork 了 `orders` 应用，在 fork 里做了修复，然后停下。审查从一条命令开始：
 
 ```bash
-rdc repo diff shop:fix-checkout
+rdc repo diff orders:fix-checkout
 ```
 
 ```
@@ -58,16 +58,16 @@ M  hello.txt
 对智能体本身，同样的结果可以输出为 JSON，这样它可以在请求批准之前先报告自己的变更集：
 
 ```bash
-rdc repo diff shop:fix-checkout -o json
+rdc repo diff orders:fix-checkout -o json
 ```
 
 还有其他视图服务于同一次审查：
 
 ```bash
-rdc repo diff shop:fix-checkout --stat             # bytes and blocks changed per file
-rdc repo diff shop:fix-checkout --name-only        # bare path list
-rdc repo diff shop:fix-checkout --content hello.txt  # unified diff of one text file
-rdc repo diff shop:fix-checkout --base shop:latest # compare with any related copy
+rdc repo diff orders:fix-checkout --stat             # bytes and blocks changed per file
+rdc repo diff orders:fix-checkout --name-only        # bare path list
+rdc repo diff orders:fix-checkout --content hello.txt  # unified diff of one text file
+rdc repo diff orders:fix-checkout --base orders:latest # compare with any related copy
 ```
 
 ### 智能体审查
@@ -76,12 +76,12 @@ rdc repo diff shop:fix-checkout --base shop:latest # compare with any related co
 
 ### 恢复演练
 
-同一条命令也能在不碰生产的情况下检查一次恢复。把备份恢复到一份独立的副本里，再和线上应用做 diff。清单会显示恢复是否带回了预期的文件集，以及自备份以来发生了哪些漂移。如果要定期检查备份到底能不能恢复，`rdc backup verify shop --restore-test` 会完成整个往返流程并删除副本（[验证备份](/zh/docs/backup-restore-verify)）。
+同一条命令也能在不碰生产的情况下检查一次恢复。把备份恢复到一份独立的副本里，再和线上应用做 diff。清单会显示恢复是否带回了预期的文件集，以及自备份以来发生了哪些漂移。如果要定期检查备份到底能不能恢复，`rdc backup verify orders --restore-test` 会完成整个往返流程并删除副本（[验证备份](/zh/docs/backup-restore-verify)）。
 
 ## 实测证据
 
 - **大小不决定耗时。** 成本取决于变更的块数，所以改动相同的 1 GB 和 100 GB 仓库耗时一样（[repo diff 参考](/zh/docs/repo-diff)）。
-- **1 GB 仓库里的一个文件。** 上面的输出来自一次真实运行：一个 1 GB 的测试仓库（这里改名为 `shop`），其中只编辑了一个文件。diff 报告的正是那一个文件。
+- **1 GB 仓库里的一个文件。** 上面的输出来自一次真实运行：一个 1 GB 的测试仓库（这里改名为 `orders`），其中只编辑了一个文件。diff 报告的正是那一个文件。
 - **默认即准确。** 每个被标记为已变更的文件，都会比较两边的内容来确认。当速度比偶发的误报更重要时，可以用 `--fast` 跳过确认。
 
 ## 局限

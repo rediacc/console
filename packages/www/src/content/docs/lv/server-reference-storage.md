@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: lv
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Servera uzziņa: krātuve
@@ -52,7 +52,7 @@ Klastera mezglā nekas nav jāraksta. `rdc repo up` piemēro repozitorija mapes 
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Lietotāja darba gaita aprakstīta lapā [Kubernetes](/lv/docs/kubernetes), un to vada ar `rdc cluster` un repozitoriju komandām.

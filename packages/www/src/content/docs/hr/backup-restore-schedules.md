@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: hr
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Zakazane sigurnosne kopije
@@ -21,7 +21,7 @@ Uobičajena je postava satna vruća strategija za svaki izvorni repozitorij i tj
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Opcija | Učinak |
@@ -46,12 +46,12 @@ Strategija sigurnosno kopira izvornike. Fork je kopija za rad, pa je njegova sig
 
 | Za sigurnosno kopiranje | Upotrijebite |
 |------------|-----|
-| Jednog izvornika | `--include shop` |
-| Jednog forka | `--include shop:test` |
-| Izvornika i njegovih forkova | `--include 'shop:*'` |
+| Jednog izvornika | `--include orders` |
+| Jednog forka | `--include orders:test` |
+| Izvornika i njegovih forkova | `--include 'orders:*'` |
 | Svih forkova | `--include-forks` |
 
-`--include` ograničava strategiju na nazive koje navodi. Da biste jedan fork dodali strategiji koja obuhvaća sve, forku zadajte cilj s `--repo-rpo shop:test=24h` ili za njega izradite drugu strategiju. `--exclude shop` izostavlja izvornik, a `--exclude 'shop:*'` i njegove forkove.
+`--include` ograničava strategiju na nazive koje navodi. Da biste jedan fork dodali strategiji koja obuhvaća sve, forku zadajte cilj s `--repo-rpo orders:test=24h` ili za njega izradite drugu strategiju. `--exclude orders` izostavlja izvornik, a `--exclude 'orders:*'` i njegove forkove.
 
 Stvaranje, brisanje ili promicanje forka pomoću rdc na računalu ažurira postavljeni raspored. Raspored ostaje kakav jest nakon naredbe izvršene putem hostirane usluge, dok je kopiranje u tijeku i kad mjerači vremena ne navode nijedan poslužitelj korisničkih računa. rdc to tada javlja, a `rdc backup schedule -m server-1` ažurira raspored. Nakon promicanja izvornik zadržava svoje sigurnosne kopije, sada s podacima promaknutog forka.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: th
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ตำแหน่งของรีโพซิทอรีเป็นตัวกำหนดรันไทม์ ไม่มีแฟล็กระบุชนิด
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 คำสั่งรีโพซิทอรีส่วนใหญ่รับรีโพซิทอรี Kubernetes และหาตำแหน่งให้เอง ได้แก่ `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` และคำสั่งอื่นๆ หากต้องการใช้ `kubectl` โดยตรง
@@ -59,10 +59,10 @@ down() { :; }
 ## ฟอร์กรีโพซิทอรี
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-คำสั่งนี้สร้าง namespace `shop-joseph` ในคลัสเตอร์เดียวกัน คัดลอกโวลุ่มทุกตัว และติดตั้งใช้งานเวิร์กโหลด เมื่อมีโทเค็น Cloudflare URL ของฟอร์กจะใช้งานได้ทันทีภายใต้ใบรับรองแบบ wildcard ของต้นฉบับ ฟอร์กคัดลอกข้อมูลเสมอและใช้เวลาเป็นวินาที ไม่ว่าข้อมูลจะใหญ่เท่าใด ดูเรื่อง URL ได้ที่ [เครือข่าย](/th/docs/networking)
+คำสั่งนี้สร้าง namespace `orders-joseph` ในคลัสเตอร์เดียวกัน คัดลอกโวลุ่มทุกตัว และติดตั้งใช้งานเวิร์กโหลด เมื่อมีโทเค็น Cloudflare URL ของฟอร์กจะใช้งานได้ทันทีภายใต้ใบรับรองแบบ wildcard ของต้นฉบับ ฟอร์กคัดลอกข้อมูลเสมอและใช้เวลาเป็นวินาที ไม่ว่าข้อมูลจะใหญ่เท่าใด ดูเรื่อง URL ได้ที่ [เครือข่าย](/th/docs/networking)
 
 ## ฟอร์กหรือย้ายทั้งคลัสเตอร์
 

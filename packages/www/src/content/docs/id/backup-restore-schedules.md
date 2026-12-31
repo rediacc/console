@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: id
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Pencadangan Terjadwal
@@ -21,7 +21,7 @@ Susunan yang umum adalah strategi panas (hot) setiap jam untuk setiap repositori
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Opsi | Efek |
@@ -46,12 +46,12 @@ Strategi mencadangkan repositori asli. Fork adalah salinan untuk dikerjakan, seh
 
 | Yang dicadangkan | Gunakan |
 |------------|-----|
-| Satu repositori asli | `--include shop` |
-| Satu fork | `--include shop:test` |
-| Satu repositori asli beserta fork-nya | `--include 'shop:*'` |
+| Satu repositori asli | `--include orders` |
+| Satu fork | `--include orders:test` |
+| Satu repositori asli beserta fork-nya | `--include 'orders:*'` |
 | Semua fork | `--include-forks` |
 
-`--include` membatasi strategi pada nama yang dicantumkannya. Untuk menambahkan satu fork ke strategi yang mencakup semuanya, beri fork itu target dengan `--repo-rpo shop:test=24h`, atau buat strategi kedua. `--exclude shop` mengecualikan repositori asli, dan `--exclude 'shop:*'` juga mengecualikan fork-nya.
+`--include` membatasi strategi pada nama yang dicantumkannya. Untuk menambahkan satu fork ke strategi yang mencakup semuanya, beri fork itu target dengan `--repo-rpo orders:test=24h`, atau buat strategi kedua. `--exclude orders` mengecualikan repositori asli, dan `--exclude 'orders:*'` juga mengecualikan fork-nya.
 
 Membuat, menghapus, atau mempromosikan fork dengan rdc di komputer memperbarui jadwal yang sudah di-deploy. Jadwal tetap seperti semula setelah perintah yang dijalankan melalui layanan yang di-hosting, selama pencadangan sedang berjalan, dan jika timer tidak menyebut server akun. rdc kemudian memberitahukannya, dan `rdc backup schedule -m server-1` memperbarui jadwal. Setelah promosi, repositori asli tetap memiliki cadangannya, sekarang dengan data hasil promosi.
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: ja
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Kubernetesクラスターは、Dockerリポジトリと同じモデルに従い�
 リポジトリの置き場所が、ランタイムを決めます。種類を指定するフラグはありません。
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 ほとんどのリポジトリのコマンドは、Kubernetesのリポジトリを受け付け、配置を自分で解決します。`fork`、`push`、`pull`、`up`、`down`、`resize`、`sync`などです。`kubectl`を直接使うには、次のようにします。
@@ -59,10 +59,10 @@ down() { :; }
 ## リポジトリをフォークする
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-これは、同じクラスターにネームスペース`shop-joseph`を作成し、すべてのボリュームをコピーして、ワークロードをデプロイします。Cloudflareのトークンがある場合、フォークのURLは、親のワイルドカード証明書のもとで、ただちに有効になります。フォークは常にデータをコピーし、データのサイズにかかわらず数秒で完了します。URLについては、[ネットワーク](/ja/docs/networking)を参照してください。
+これは、同じクラスターにネームスペース`orders-joseph`を作成し、すべてのボリュームをコピーして、ワークロードをデプロイします。Cloudflareのトークンがある場合、フォークのURLは、親のワイルドカード証明書のもとで、ただちに有効になります。フォークは常にデータをコピーし、データのサイズにかかわらず数秒で完了します。URLについては、[ネットワーク](/ja/docs/networking)を参照してください。
 
 ## クラスター全体をフォークまたは移動する
 

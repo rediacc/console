@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ Una fila de registro ilustrativa, escrita para mostrar la forma del cambio. La e
 | Datos tratados | (1) Ninguno; (2) Volúmenes cifrados, claves en manos del cliente |
 | Subencargados | (1) Ninguno en uso autoalojado; (2) los que figuran en el DPA del proveedor IaaS |
 | Custodia de claves | Cliente |
-| Plan de salida | `rdc repo pull shop --from-machine backup-1` desde la segunda máquina, o `rdc backup restore shop@server-1 -m server-1 --as shop-restored` desde una snapshot guardada |
+| Plan de salida | `rdc repo pull orders --from-machine backup-1` desde la segunda máquina, o `rdc backup restore orders@server-1 -m server-1 --as orders-restored` desde una snapshot guardada |
 
 La entrada crítica pasa al proveedor IaaS, una relación que la mayoría de los equipos ya evalúan y para la que ya tienen un DPA. El proveedor de software pasa a ser una entrada de licencia.
 

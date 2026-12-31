@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: sk
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Uzly klastra sú zaregistrované ako bežné stroje s názvom `<cluster>-<pool>-
 Umiestnenie repozitára určuje, či beží v Dockeri alebo v Kubernetes. Prepínač na typ neexistuje.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Väčšina príkazov pre repozitáre prijíma aj repozitár Kubernetes a jeho umiestnenie si zistí sama: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` a ďalšie. Ak chcete používať priamo `kubectl`:
@@ -59,10 +59,10 @@ down() { :; }
 ## Fork repozitára
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Tento príkaz vytvorí v tom istom klastri menný priestor `shop-joseph`, skopíruje všetky zväzky a nasadí záťaže. S tokenom Cloudflare funguje URL forku hneď pod zástupným certifikátom rodiča. Forky vždy kopírujú údaje a trvajú sekundy pri akomkoľvek objeme údajov. Informácie o URL nájdete na stránke [Sieť](/sk/docs/networking).
+Tento príkaz vytvorí v tom istom klastri menný priestor `orders-joseph`, skopíruje všetky zväzky a nasadí záťaže. S tokenom Cloudflare funguje URL forku hneď pod zástupným certifikátom rodiča. Forky vždy kopírujú údaje a trvajú sekundy pri akomkoľvek objeme údajov. Informácie o URL nájdete na stránke [Sieť](/sk/docs/networking).
 
 ## Fork alebo presun celého klastra
 

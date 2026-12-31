@@ -36,7 +36,8 @@ const CLASSIFIED: Record<string, Site> = {
     none: 'publishes an app that nobody has chosen a reach for only when a person runs it, no option',
   },
   'config.ts': { sites: 1, refuses: [{ command: 'config show', option: 'reveal' }] },
-  'config/field.ts': { sites: 1, refuses: [{ command: 'config field get', option: 'reveal' }] },
+  // The second site refuses `config field rotate` whole, which is no tool.
+  'config/field.ts': { sites: 2, refuses: [{ command: 'config field get', option: 'reveal' }] },
   // The second site only drops the stub fingerprint suffix from a --dump an agent may read; it refuses no option.
   'config/edit.ts': {
     sites: 2,

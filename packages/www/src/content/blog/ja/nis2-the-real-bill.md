@@ -22,7 +22,7 @@ proofSource:
   - packages/www/src/content/docs/en/cross-backup.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/blog/en/i-tested-rediacc-against-the-pocketos-incident.mdx
-sourceHash: "bd7593b2502f9cac"
+sourceHash: "c4870fd87350c849"
 sourceCommit: "a1bc5dcac4aac75431173faecba0f9c5aa26b299"
 translatedFrom: en
 ---
@@ -70,9 +70,9 @@ Frontier Economicsが欧州委員会のために行った2024年の調査では�
 Rediaccは、データプレーンのカテゴリーを、顧客自身のサーバーで動く1つの製品でカバーします。
 
 - **バックアップ。** ホットまたはコールドのスケジュールされたスナップショットを、2台目のマシン、または暗号化されたデータだけを受け取るRediaccホスト型のストレージに保存します。初回以降は変更されたデータだけがアップロードされ、保持期間はリポジトリごとに設定します([バックアップとリストア](/ja/docs/backup-restore))。
-- **DR。** 同じバックアップを、対応するLinuxを搭載し、SSHで到達できるどのマシンにもリストアでき、`rdc repo migrate shop --to spare` でリポジトリをマシン間で移動できます。DRサイトは、別のレンタルサーバーでもオンプレミスのラックでもよく、データパスにDRベンダーのクラウドはありません([クロスバックアップ戦略](/ja/docs/cross-backup))。
+- **DR。** 同じバックアップを、対応するLinuxを搭載し、SSHで到達できるどのマシンにもリストアでき、`rdc repo migrate orders --to spare` でリポジトリをマシン間で移動できます。DRサイトは、別のレンタルサーバーでもオンプレミスのラックでもよく、データパスにDRベンダーのクラウドはありません([クロスバックアップ戦略](/ja/docs/cross-backup))。
 - **テスト用の本番環境のコピー。** フォークはリポジトリ(データ、設定、コンテナ)の完全なコピーで、数秒で作成され、元の環境から隔離されます([リスクのないアップグレード](/ja/docs/risk-free-upgrades))。
-- **証明されたリストア。** `rdc backup verify shop --restore-test` はスナップショットを使い捨ての名前でリストアして比較します。つまり証拠となるのは、アップロードされたファイルではなく、うまくいったリストアです([バックアップの検証と修復](/ja/docs/backup-restore-verify))。
+- **証明されたリストア。** `rdc backup verify orders --restore-test` はスナップショットを使い捨ての名前でリストアして比較します。つまり証拠となるのは、アップロードされたファイルではなく、うまくいったリストアです([バックアップの検証と修復](/ja/docs/backup-restore-verify))。
 
 これで4つのカテゴリー(バックアップ、DR、テストデータ、インスタントリストア)が、1つのライセンス、1組のアップグレード判断、1つの登録簿の項目にまとまります。
 

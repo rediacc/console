@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "b6c6d7664b2ce7e2"
+sourceHash: "7a9927b472b8694a"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -71,19 +71,19 @@ NIS2 프로그램에는 세 가지가 따라옵니다.
 
 ## 실제 모습
 
-프로덕션 리포지터리 하나에 대한 주간 루틴으로, 엔지니어 한 명이 실행합니다. 여기서 리포지터리 이름은 `shop`입니다.
+프로덕션 리포지터리 하나에 대한 주간 루틴으로, 엔지니어 한 명이 실행합니다. 여기서 리포지터리 이름은 `orders`입니다.
 
 **1. 프로덕션 복사.** 태그에 ISO 주차를 넣으면 기록만 봐도 내용을 알 수 있습니다.
 
 ```bash
-rdc repo fork shop --tag drill-2026w19
-rdc repo up shop:drill-2026w19
+rdc repo fork orders --tag drill-2026w19
+rdc repo up orders:drill-2026w19
 ```
 
 **2. 테스트할 변경을 복사본에 적용.**
 
 ```bash
-rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect orders:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
 세션은 복사본 안에서만 실행됩니다. 리포지터리 사이의 격리는 [아키텍처](/ko/docs/architecture)에 설명되어 있습니다.
@@ -93,16 +93,16 @@ rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 **4. 복원 증명.** 스냅샷을 임시 이름으로 복원해 비교하면 백업이 열리고 일치한다는 것을 보여 줄 수 있습니다.
 
 ```bash
-rdc backup verify shop --restore-test
-rdc backup check shop
+rdc backup verify orders --restore-test
+rdc backup check orders
 ```
 
-`--restore-test`는 스냅샷을 임시 이름으로 복원하고, 비교한 뒤, 복사본을 삭제합니다. `rdc backup check shop`은 최근 스냅샷을 패스프레이즈로 열고 파일 하나를 복원합니다. 통과한 스냅샷은 `proven`으로 표시됩니다([백업 검증 및 복구](/ko/docs/backup-restore-verify)).
+`--restore-test`는 스냅샷을 임시 이름으로 복원하고, 비교한 뒤, 복사본을 삭제합니다. `rdc backup check orders`은 최근 스냅샷을 패스프레이즈로 열고 파일 하나를 복원합니다. 통과한 스냅샷은 `proven`으로 표시됩니다([백업 검증 및 복구](/ko/docs/backup-restore-verify)).
 
 **5. 기록하고 정리.**
 
 ```bash
-rdc repo delete shop:drill-2026w19 -y
+rdc repo delete orders:drill-2026w19 -y
 ```
 
 훈련을 웹 콘솔이나 `rdc --proxy`로 실행하면 모든 단계가 결과와 함께 조직의 [실행 기록](/ko/docs/portal-runs)에 나타나므로, 포크, 테스트 세션, 검증, 삭제가 날짜가 찍힌 하나의 흔적이 됩니다. 이와 별도로 `rdc`를 통한 설정 변경, 거부, 값 공개는 한 줄씩 체인으로 연결된 로컬 로그 파일에 기록되며, `rdc config audit verify`가 이를 검사합니다([감사 로그](/ko/docs/ai-agents-safety-audit)).
@@ -116,9 +116,9 @@ NIS2 Article 23은 세 가지 기한을 정합니다. 24시간 이내 조기 경
 흔한 딜레마는 고객 서비스를 위해 복원할지, 증거 보존을 위해 동결할지입니다. 복사본이 있으면 이 딜레마가 사라집니다. 침해된 리포지터리를 포크해 분석용으로 상태를 보존하고, 그 옆에서 마지막 깨끗한 백업으로 서비스를 올리면 됩니다.
 
 ```bash
-rdc repo fork shop --tag forensic-2026-05-09
-rdc repo pull shop:serving-2026-05-09 --from offsite
-rdc repo up shop:serving-2026-05-09
+rdc repo fork orders --tag forensic-2026-05-09
+rdc repo pull orders:serving-2026-05-09 --from offsite
+rdc repo up orders:serving-2026-05-09
 ```
 
 유료 플랜에서는 인시던트를 선언하면 24시간과 72시간 시계가 시작되며, 최종 보고서의 1개월은 통지 시점부터 계산합니다. 서명된 JSON, STIX 2.1 또는 PDF 형식의 세 단계 보고서는 계획 중이며 Rediacc가 호스팅하는 계정에서는 아직 사용할 수 없습니다([인시던트 보고서](/ko/docs/incident-reports)). 네트워크 플로 기록은 계획 중이며 Rediacc가 호스팅하는 계정에서는 아직 사용할 수 없습니다. 네트워크 플로 기록은 내용이 아니라 양과 목적지를 보여 줍니다([포렌식](/ko/docs/forensics)).
@@ -126,7 +126,7 @@ rdc repo up shop:serving-2026-05-09
 ## 증거
 
 - **복사 속도:** 디스크가 거의 가득 찬 프로덕션 머신에서 128 GB 프로덕션 리포지터리가 처음부터 끝까지 7.2초 만에 포크되었습니다([PocketOS 테스트](/ko/blog/i-tested-rediacc-against-the-pocketos-incident)). 하드웨어와 리포지터리 구성이 다르면 수치도 다르므로, 훈련 루틴은 팀의 가장 큰 리포지터리로 시간을 재 봐야 합니다.
-- **복원 증거:** 스냅샷은 `rdc backup check shop`이나 `--restore-test`가 패스프레이즈로 실제 내용을 연 뒤에만 `proven`이 됩니다([백업 검증 및 복구](/ko/docs/backup-restore-verify)).
+- **복원 증거:** 스냅샷은 `rdc backup check orders`이나 `--restore-test`가 패스프레이즈로 실제 내용을 연 뒤에만 `proven`이 됩니다([백업 검증 및 복구](/ko/docs/backup-restore-verify)).
 - **변조 증거:** 로컬 감사 로그는 각 줄을 앞 줄과 체인으로 연결하므로, 수정되거나 삭제된 줄이 있으면 그 지점부터 체인이 끊깁니다([감사 로그](/ko/docs/ai-agents-safety-audit)).
 
 ## 한계

@@ -51,7 +51,7 @@ Nothing has to be typed on a cluster node. `rdc repo up` applies the files in th
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 The user workflow is in [Kubernetes](/en/docs/kubernetes), driven by `rdc cluster` and the repository commands.

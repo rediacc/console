@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: tr
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Küme düğümleri `<cluster>-<pool>-<n>` adlı sıradan makineler olarak kayded
 Deponun evi çalışma ortamına karar verir. Tür bayrağı yoktur.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Çoğu depo komutu bir Kubernetes deposunu kabul eder ve yerleşimini kendisi çözer: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` ve diğerleri. `kubectl`'i doğrudan kullanmak için:
@@ -59,10 +59,10 @@ Her iki işlevde de `KUBECONFIG` ayarlanır, `DOCKER_HOST` ayarlanmaz. `renet co
 ## Depoyu fork'lama
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Bu, aynı kümede `shop-joseph` ad alanını oluşturur, her birimi kopyalar ve iş yüklerini dağıtır. Cloudflare token'ı varsa fork URL'si, üst deponun joker sertifikası altında hemen canlıdır. Fork'lar her zaman veriyi kopyalar ve veri boyutu ne olursa olsun saniyeler sürer. URL'ler için bkz. [Ağ İletişimi](/tr/docs/networking).
+Bu, aynı kümede `orders-joseph` ad alanını oluşturur, her birimi kopyalar ve iş yüklerini dağıtır. Cloudflare token'ı varsa fork URL'si, üst deponun joker sertifikası altında hemen canlıdır. Fork'lar her zaman veriyi kopyalar ve veri boyutu ne olursa olsun saniyeler sürer. URL'ler için bkz. [Ağ İletişimi](/tr/docs/networking).
 
 ## Tüm kümeyi fork'lama veya taşıma
 

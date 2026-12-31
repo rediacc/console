@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: nl
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Clusternodes worden geregistreerd als gewone machines met de naam `<cluster>-<po
 De plaats van de repository bepaalt de runtime. Er is geen optie voor het type.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 De meeste repositoryopdrachten accepteren een Kubernetes-repository en bepalen de plaatsing zelf: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` en de andere. Zo gebruikt u `kubectl` rechtstreeks:
@@ -59,10 +59,10 @@ down() { :; }
 ## Een repository forken
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Dit maakt de namespace `shop-joseph` aan in hetzelfde cluster, kopieert alle volumes en deployt de workloads. Met een Cloudflare-token is de URL van de fork direct bereikbaar onder het wildcardcertificaat van de bovenliggende repository. Forks kopiëren altijd de gegevens en duren enkele seconden, hoe groot de gegevens ook zijn. Zie [Netwerken](/nl/docs/networking) voor URL's.
+Dit maakt de namespace `orders-joseph` aan in hetzelfde cluster, kopieert alle volumes en deployt de workloads. Met een Cloudflare-token is de URL van de fork direct bereikbaar onder het wildcardcertificaat van de bovenliggende repository. Forks kopiëren altijd de gegevens en duren enkele seconden, hoe groot de gegevens ook zijn. Zie [Netwerken](/nl/docs/networking) voor URL's.
 
 ## Een heel cluster forken of verplaatsen
 

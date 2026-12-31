@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: lv
-sourceHash: "5fc3c5ece7cbfd0d"
+sourceHash: "3b6944cdcea76b02"
 ---
 
 Uz sensitīvām izmaiņām attiecas `passwd(1)` noteikums: lai mainītu noslēpumu, jāpierāda, ka pašreizējā vērtība ir zināma. Cilvēki un aģenti iet caur tiem pašiem vārtiem, un apiet tos no tastatūras nevar. Noslēpumus maskē arī nolasot, tāpēc aģents var sekot vērtībai, to neredzot.
@@ -69,7 +69,7 @@ Iebūvētais risinājums ir [repozitorija noslēpumi](/lv/docs/repositories-secr
 Atlikušās nepilnības novērš divi paradumi:
 
 1. Neturiet produkcijas vides piekļuves datus repozitorija paša failos. Attēlā iekļauts `.env` vai piekļuves dati, kas `up()` laikā ierakstīti sējumā, tiek iekopēti katrā atzarojumā. Esošos pārceliet uz repozitorija noslēpumiem.
-2. Ierobežojiet atzarojuma izejošo tīklu, kur lietotne to atļauj. Jauns atzarojums saņem politiku `registry`: pats atzarojums ārpusē nesasniedz neko, un attēlus lejupielādē tikai tā Docker dēmons. `rdc repo policy set <fork> --egress` to sašaurina uz `none` vai paplašina ar resursdatoru sarakstu ([Atzarojuma izejošais tīkls](/lv/docs/repositories-limits#fork-egress)).
+2. Ierobežojiet atzarojuma izejošo tīklu, kur lietotne to atļauj. Jauns atzarojums saņem politiku `registry`: pats atzarojums ārpusē nesasniedz neko, un attēlus lejupielādē tikai tā Docker dēmons. Pats atzarojums joprojām var uzmeklēt vārdus, izmantojot savas mašīnas vārdu serverus, un `none` pārtrauc arī to. `rdc repo policy set <fork> --egress` to sašaurina uz `none` vai paplašina ar resursdatoru sarakstu ([Atzarojuma izejošais tīkls](/lv/docs/repositories-limits#fork-egress)).
 
 ## Saistītās lapas
 

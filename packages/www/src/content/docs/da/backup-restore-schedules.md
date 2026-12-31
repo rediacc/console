@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: da
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Planlagte sikkerhedskopier
@@ -21,7 +21,7 @@ En almindelig opsætning er en varm strategi hver time for alle originale reposi
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Valgmulighed | Virkning |
@@ -46,12 +46,12 @@ En strategi sikkerhedskopierer originaler. En fork er en kopi til at arbejde på
 
 | Det vil du sikkerhedskopiere | Brug |
 |------------|-----|
-| Én original | `--include shop` |
-| Én fork | `--include shop:test` |
-| En original og dens forks | `--include 'shop:*'` |
+| Én original | `--include orders` |
+| Én fork | `--include orders:test` |
+| En original og dens forks | `--include 'orders:*'` |
 | Alle forks | `--include-forks` |
 
-`--include` begrænser en strategi til de navne, den angiver. Vil du føje én fork til en strategi, der dækker alt, så giv forken et mål med `--repo-rpo shop:test=24h` eller brug en strategi nummer to. `--exclude shop` udelader originalen, og `--exclude 'shop:*'` også dens forks.
+`--include` begrænser en strategi til de navne, den angiver. Vil du føje én fork til en strategi, der dækker alt, så giv forken et mål med `--repo-rpo orders:test=24h` eller brug en strategi nummer to. `--exclude orders` udelader originalen, og `--exclude 'orders:*'` også dens forks.
 
 Når du opretter, sletter eller forfremmer en fork med rdc på en computer, opdateres den udrullede tidsplan. Den forbliver, som den er, efter en kommando, der er kørt gennem den hostede tjeneste, mens en sikkerhedskopiering kører, og når timerne ikke angiver nogen kontoserver. rdc gør i så fald opmærksom på det, og `rdc backup schedule -m server-1` opdaterer tidsplanen. Efter en forfremmelse beholder originalen sine sikkerhedskopier, nu med de forfremmede data.
 

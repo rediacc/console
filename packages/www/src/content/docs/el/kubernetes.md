@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: el
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 Η θέση του αποθετηρίου καθορίζει το περιβάλλον εκτέλεσής του. Δεν υπάρχει επιλογή για τον τύπο.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Οι περισσότερες εντολές αποθετηρίου δέχονται αποθετήριο Kubernetes και βρίσκουν μόνες τους πού βρίσκεται: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` και οι υπόλοιπες. Για να χρησιμοποιήσετε απευθείας το `kubectl`:
@@ -59,10 +59,10 @@ down() { :; }
 ## Fork ενός αποθετηρίου
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Η εντολή δημιουργεί το namespace `shop-joseph` στο ίδιο σύμπλεγμα, αντιγράφει όλους τους τόμους και αναπτύσσει τα φορτία εργασίας. Με token της Cloudflare, το URL του fork είναι ενεργό αμέσως, με το wildcard πιστοποιητικό του γονικού. Τα fork αντιγράφουν πάντα τα δεδομένα και χρειάζονται δευτερόλεπτα, όποιος κι αν είναι ο όγκος των δεδομένων. Για τα URL δείτε [Δικτύωση](/el/docs/networking).
+Η εντολή δημιουργεί το namespace `orders-joseph` στο ίδιο σύμπλεγμα, αντιγράφει όλους τους τόμους και αναπτύσσει τα φορτία εργασίας. Με token της Cloudflare, το URL του fork είναι ενεργό αμέσως, με το wildcard πιστοποιητικό του γονικού. Τα fork αντιγράφουν πάντα τα δεδομένα και χρειάζονται δευτερόλεπτα, όποιος κι αν είναι ο όγκος των δεδομένων. Για τα URL δείτε [Δικτύωση](/el/docs/networking).
 
 ## Fork ή μετακίνηση ολόκληρου συμπλέγματος
 

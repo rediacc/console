@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ translatedFrom: en
 | 处理的数据 | (1) 无；(2) 加密卷，密钥由客户持有 |
 | 分包处理方 | (1) 自托管使用时无；(2) 以 IaaS 提供商的数据处理协议所列为准 |
 | 密钥托管 | 客户 |
-| 退出计划 | 从第二台机器执行 `rdc repo pull shop --from-machine backup-1`，或从已存储的快照执行 `rdc backup restore shop@server-1 -m server-1 --as shop-restored` |
+| 退出计划 | 从第二台机器执行 `rdc repo pull orders --from-machine backup-1`，或从已存储的快照执行 `rdc backup restore orders@server-1 -m server-1 --as orders-restored` |
 
 关键条目转移到了 IaaS 提供商身上，大多数团队本来就在评估这层关系，也早已签有数据处理协议。软件供应商则变成了一个许可条目。
 

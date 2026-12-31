@@ -2408,12 +2408,12 @@ Delete a config value at a JSON Pointer. Sensitive paths require --current.
 
 ### rdc config field rotate
 
-Rotate a sensitive value without --current. Interactive TTY only; loudly audited.
+Rotate a sensitive value without --current. Only a person at a terminal can do it. The new value can come from a pipe. The audit log records it.
 
 **Options:**
 
 - `--pointer <pointer>`: JSON Pointer to the sensitive field (e.g. /credentials/cfDnsApiToken)
-- `--new <value>`: New value. Pass `-` to read it from stdin.
+- `--new <value>`: New value. Pass `-` to keep it off the command line: a pipe is read to its end, and at a terminal it is asked for and not shown.
 
 ### rdc config field list
 

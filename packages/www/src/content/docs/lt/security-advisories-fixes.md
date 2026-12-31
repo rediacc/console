@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: lt
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 ---
 
 # Saugumo pranešimai: patikros ir pataisymai
@@ -51,7 +51,7 @@ Jei saugyklos nuskaityti nepavyko, komandos išėjimo kodas yra `1`.
 
 Suplanuota: prieš sukurdamas repeticijos atšaką agentas užduos du klausimus, rekomenduodamas siauriausią pasirinkimą, ir pokalbyje parodys savo pataisymo užklausą (tik skaityti) kaip „Prompt from Rediacc, revision N“. Kol kas abu dalykai nustatomi rankiniu būdu:
 
-1. Atšakos **išeinantis tinklo srautas**: nauja atšaka gauna `registry`, todėl pati atšaka nepasiekia nieko išorėje, o atvaizdus atsisiunčia tik jos Docker demonas. `rdc repo policy set <fork> --egress` nustato `none`, `registry`, `open` arba serverių sąrašą (atšaka pasiekia išvardytus serverius), žr. [Atšakos išeinantis srautas](/lt/docs/repositories-limits#fork-egress).
+1. Atšakos **išeinantis tinklo srautas**: nauja atšaka gauna `registry`, todėl pati atšaka nepasiekia nieko išorėje, o atvaizdus atsisiunčia tik jos Docker demonas. Pati atšaka vis tiek gali ieškoti vardų per savo mašinos vardų serverius, o `none` nutraukia ir tai. `rdc repo policy set <fork> --egress` nustato `none`, `registry`, `open` arba serverių sąrašą (atšaka pasiekia išvardytus serverius), žr. [Atšakos išeinantis srautas](/lt/docs/repositories-limits#fork-egress).
 2. **Duomenų prijungimas**: `rdc repo fork --read-only` paleidžia atšakos konteinerius su tik skaitomu jos duomenų vaizdu.
 
 ## Pasirinkimas

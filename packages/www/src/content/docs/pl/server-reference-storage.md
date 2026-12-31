@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: pl
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Dokumentacja serwera: pamięć masowa
@@ -52,7 +52,7 @@ Na węźle klastra nic nie trzeba wpisywać. `rdc repo up` stosuje pliki z folde
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Sposób pracy użytkownika opisuje [Kubernetes](/pl/docs/kubernetes), a steruje się nim przez `rdc cluster` i polecenia repozytoriów.

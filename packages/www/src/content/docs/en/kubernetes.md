@@ -33,8 +33,8 @@ Cluster nodes are registered as ordinary machines named `<cluster>-<pool>-<n>`. 
 The repository's home decides its runtime. There is no type flag.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Most repository commands accept a Kubernetes repository and resolve its placement themselves: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` and the others. To use `kubectl` directly:
@@ -57,10 +57,10 @@ down() { :; }
 ## Fork a repository
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-This creates namespace `shop-joseph` in the same cluster, copies every volume and deploys the workloads. With a Cloudflare token, the fork URL is live at once under the parent's wildcard certificate. Forks always copy data and take seconds, whatever the data size. See [Networking](/en/docs/networking) for URLs.
+This creates namespace `orders-joseph` in the same cluster, copies every volume and deploys the workloads. With a Cloudflare token, the fork URL is live at once under the parent's wildcard certificate. Forks always copy data and take seconds, whatever the data size. See [Networking](/en/docs/networking) for URLs.
 
 ## Fork or move a whole cluster
 

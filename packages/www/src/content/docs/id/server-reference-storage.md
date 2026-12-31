@@ -8,7 +8,7 @@ tags:
 subcategory: architecture
 order: 3.2
 language: id
-sourceHash: "1d6a7af74775c362"
+sourceHash: "fbbb0debae14fc8c"
 ---
 
 # Referensi Server: Penyimpanan
@@ -52,7 +52,7 @@ Tidak ada yang perlu diketik di node klaster. `rdc repo up` menerapkan file di f
 
 ```bash
 rdc cluster kubeconfig prod          # prints an export line for KUBECONFIG; run that line
-kubectl get pods --namespace shop    # the namespace has the name of the repository
+kubectl get pods --namespace orders    # the namespace has the name of the repository
 ```
 
 Alur kerja pengguna ada di [Kubernetes](/id/docs/kubernetes), yang dijalankan dengan `rdc cluster` dan perintah repositori.

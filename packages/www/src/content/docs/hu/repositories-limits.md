@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: hu
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Amíg a kötet csatolva van, az `up()` és a `down()` megkapja a `REDIACC_RAM_DI
 
 Az `--egress <policy>` adja meg, mit érhet el a fork a hálózaton: `none`, `registry`, `open` vagy vesszővel elválasztott gazdagéplista. A fork lemezképeit a saját Docker-démonja tölti le ismert konténer-nyilvántartókból, a `none` kivételével minden irányelv mellett. Az `--egress-shells bound|exempt` határozza meg, hogy a terminál- és VS Code-shellek követik-e ezt az irányelvet.
 
-Az a fork, amelynek senki nem adott irányelvet, a `registry` irányelvet kapja: maga a fork semmit sem ér el kifelé, és csak a Docker-démonja tölt le lemezképeket. Ha azt szeretné, hogy egy fork kifelé kapcsolódhasson, nevezze meg a szükséges címeket: `rdc repo policy set shop:test --egress api.example.com`. Ha a forkban egy program maga fordul egy registryhez, annak a registrynek a gazdagépét is fel kell venni oda.
+Az a fork, amelynek senki nem adott irányelvet, a `registry` irányelvet kapja: maga a fork semmit sem ér el kifelé, és csak a Docker-démonja tölt le lemezképeket. Ha azt szeretné, hogy egy fork kifelé kapcsolódhasson, nevezze meg a szükséges címeket: `rdc repo policy set orders:test --egress api.example.com`. Ha a forkban egy program maga fordul egy registryhez, annak a registrynek a gazdagépét is fel kell venni oda. A fork továbbra is fel tud oldani neveket a gépe névszerverein keresztül, és tokennel kiolvashatja a gép metrikáit. Az `--egress none` a névfeloldást is megszünteti.
 
 A fork az alkalmazás valódi adatait és jelszavait tartalmazza, ezért számít, ki nyithatja meg a hálózatát:
 
@@ -77,7 +77,7 @@ A fork az alkalmazás valódi adatait és jelszavait tartalmazza, ezért számí
 | A levélküldők, ütemezett feladatok és workerek futtatásának engedélyezése (`--workers run`) | Igen | Nem |
 | A hálózat lezárása, a workerek visszatartása | Igen | Igen |
 
-Egy ügynök egy valódi levelezőszolgáltatás címét is megnevezheti. Az `rdc repo policy get shop:test` és az `rdc machine status <machine>` mutatja, ki melyik címet nevezte meg, és mikor.
+Egy ügynök egy valódi levelezőszolgáltatás címét is megnevezheti. Az `rdc repo policy get orders:test` és az `rdc machine status <machine>` mutatja, ki melyik címet nevezte meg, és mikor.
 
 A névnek egyetlen gazdagép nevének kell lennie: a `com`, a `github.io` vagy a `127.1` ügynök esetén elutasításra kerül. Egy ügynök által megadott név legfeljebb 32 nyilvános címet nyit meg, és a rendszer néhány percenként újra feloldja. Az irányelv cím szerint működik. Egy közös előtét, például CDN mögött lévő név az ott lévő többi oldalt is megnyitja.
 
@@ -96,7 +96,7 @@ A fork visszatartja azokat a szolgáltatásokat, amelyek levelet küldenek, üte
 
 A fel nem ismert szolgáltatást a rendszer nem tartja vissza, még akkor sem, ha magától küld levelet. A megjelöléséhez adja meg neki a `rediacc.park` címkét. Fordítva is igaz: az a szolgáltatás, amelynek csak a neve workeré, például egy `queue` nevű üzenetközvetítő, az induláshoz a `rediacc.park: none` címkét igényli.
 
-Az `rdc repo policy set shop:test --workers run` a következő indítástól kezdve engedi őket futni abban az egy forkban, a `--workers held` pedig ismét visszatartja őket. A fork hálózata az irányelvének megfelelő marad, ezért a `registry` alatt futó levélküldő továbbra sem ér el egyetlen levelezőkiszolgálót sem. A `run` értéket csak ember rendelheti el a terminálnál. A parancs elutasítja az AI-ügynököt, a szkriptet és a `--yes` kapcsolót.
+Az `rdc repo policy set orders:test --workers run` a következő indítástól kezdve engedi őket futni abban az egy forkban, a `--workers held` pedig ismét visszatartja őket. A fork hálózata az irányelvének megfelelő marad, ezért a `registry` alatt futó levélküldő továbbra sem ér el egyetlen levelezőkiszolgálót sem. A `run` értéket csak ember rendelheti el a terminálnál. A parancs elutasítja az AI-ügynököt, a szkriptet és a `--yes` kapcsolót.
 
 Kubernetes-fürtön a következő indítás újra elindítja azokat a CronJobokat és workereket, amelyeket a Rediacc állított le. A más által felfüggesztett CronJob felfüggesztve marad, és a parancs megnevezi. A fork hálózati irányelve nem terjed ki a fürtre: az `--egress` nincs hatással a podjaira.
 
@@ -121,8 +121,8 @@ Az újrainduló gép semmit nem vizsgál meg. A magától elinduló fork úgy fu
 
 Amíg egy ember nem dönt egy ilyen forkról, az `rdc machine status` és az `rdc repo list` megnevezi. Döntsön róla egyszer:
 
-- Az `rdc repo policy set shop:test --egress open --workers run` nyitva tartja.
-- Az `rdc repo policy set shop:test --egress registry --workers held` lepecsételi.
+- Az `rdc repo policy set orders:test --egress open --workers run` nyitva tartja.
+- Az `rdc repo policy set orders:test --egress registry --workers held` lepecsételi.
 
 ## Fork vagy visszaállított alkalmazás
 
@@ -136,10 +136,10 @@ Az `rdc repo fork` paranccsal készített adattárról tudható, hogy fork. A bi
 
 A `--lineage fork` vagy a `--lineage original` ezt előre megadja. Ha a gép nem válaszol, a webkonzol bekéri ezt a választást, az AI-ügynököt pedig elutasítja. Az AI-ügynök csak `fork` értéket adhat meg. Maga az alkalmazás nyitott hálózattal és minden workerével indul.
 
-Az az adattár, amelyet korábban egy meglévő alkalmazás címkéjébe, például `shop:old`, állítottak vissza vagy töltöttek fel, bármelyik lehet. Amíg valaki meg nem mondja, mi az, megtartja a hálózatát és a workereit, és minden indítás figyelmeztetést ír ki. Mondja meg egyszer:
+Az az adattár, amelyet korábban egy meglévő alkalmazás címkéjébe, például `orders:old`, állítottak vissza vagy töltöttek fel, bármelyik lehet. Amíg valaki meg nem mondja, mi az, megtartja a hálózatát és a workereit, és minden indítás figyelmeztetést ír ki. Mondja meg egyszer:
 
-- Valódi alkalmazásnál: `rdc repo policy set shop:old --lineage original`.
-- Másolatnál: `rdc repo policy set shop:old --lineage fork`.
+- Valódi alkalmazásnál: `rdc repo policy set orders:old --lineage original`.
+- Másolatnál: `rdc repo policy set orders:old --lineage fork`.
 
 Ezt csak ember mondhatja meg a terminálnál. A parancs elutasítja az AI-ügynököt, a szkriptet és a `--yes` kapcsolót, és ilyenkor semmit nem változtat. Ha másolatnak nevezi, azzal azt is lehetővé teszi, hogy az AI-ügynökök bármely más forkhoz hasonlóan módosítsák vagy töröljék, ezért a parancs rákérdez, mielőtt ezt megtenné.
 

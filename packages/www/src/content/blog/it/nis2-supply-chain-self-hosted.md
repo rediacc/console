@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ Una riga di registro di esempio, scritta per mostrare la forma del cambiamento. 
 | Dati trattati | (1) Nessuno; (2) Volumi cifrati, chiavi detenute dal cliente |
 | Sub-responsabili | (1) Nessuno per l'uso self-hosted; (2) quelli elencati nel DPA del provider IaaS |
 | Custodia delle chiavi | Cliente |
-| Piano di uscita | `rdc repo pull shop --from-machine backup-1` dalla seconda macchina, oppure `rdc backup restore shop@server-1 -m server-1 --as shop-restored` da uno snapshot archiviato |
+| Piano di uscita | `rdc repo pull orders --from-machine backup-1` dalla seconda macchina, oppure `rdc backup restore orders@server-1 -m server-1 --as orders-restored` da uno snapshot archiviato |
 
 La voce critica passa al provider IaaS, un rapporto che la maggior parte dei team già valuta e per cui ha già un DPA. Il fornitore del software diventa una voce di licenza.
 

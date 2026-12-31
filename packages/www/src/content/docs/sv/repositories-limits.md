@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: sv
-sourceHash: "38645f0d1d66fae0"
+sourceHash: "800e04c1387146a5"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ Medan volymen är monterad får `up()` och `down()` variabeln `REDIACC_RAM_DIR`.
 
 `--egress <policy>` anger vad en fork får nå på nätverket: `none`, `registry`, `open` eller en kommaseparerad lista med värdar. En forks avbildningar hämtas av dess egen Docker-daemon, från kända containerregister, under alla policyer utom `none`. `--egress-shells bound|exempt` väljer om terminal- och VS Code-skal följer den policyn.
 
-En fork som ingen har gett en policy har `registry`: själva forken når ingenting utanför, och bara dess Docker-daemon hämtar avbildningar. Vill du att forken ska kunna ansluta utåt anger du adresserna den behöver: `rdc repo policy set shop:test --egress api.example.com`. Ett program i forken som själv frågar ett register behöver ha det registrets värd där också.
+En fork som ingen har gett en policy har `registry`: själva forken når ingenting utanför, och bara dess Docker-daemon hämtar avbildningar. Vill du att forken ska kunna ansluta utåt anger du adresserna den behöver: `rdc repo policy set orders:test --egress api.example.com`. Ett program i forken som själv frågar ett register behöver ha det registrets värd där också. En fork kan fortfarande slå upp namn via namnservrarna på sin maskin, och den kan läsa maskinens mätvärden med en token. `--egress none` sätter stopp även för namnuppslagningen.
 
 En fork innehåller appens riktiga data och lösenord, så det spelar roll vem som får öppna dess nätverk:
 
@@ -77,7 +77,7 @@ En fork innehåller appens riktiga data och lösenord, så det spelar roll vem s
 | Låta tjänster som skickar e-post, scheman och workers köras (`--workers run`) | Ja | Nej |
 | Stänga nätverket, hålla tillbaka workers | Ja | Ja |
 
-En agent kan också ange adressen till en riktig e-posttjänst. `rdc repo policy get shop:test` och `rdc machine status <machine>` visar vem som angav vilken adress, och när.
+En agent kan också ange adressen till en riktig e-posttjänst. `rdc repo policy get orders:test` och `rdc machine status <machine>` visar vem som angav vilken adress, och när.
 
 Ett namn måste vara namnet på en enda värd: `com`, `github.io` eller `127.1` nekas för en agent. Ett namn som en agent har angett öppnar högst 32 offentliga adresser och slås upp på nytt med några minuters mellanrum. Policyn arbetar efter adress. Ett namn bakom en delad front, till exempel ett CDN, öppnar även de andra webbplatserna där.
 
@@ -96,7 +96,7 @@ En fork håller tillbaka de tjänster som skickar e-post, kör scheman eller arb
 
 En tjänst som inte känns igen hålls inte tillbaka, även om den själv skickar e-post. Ge den etiketten `rediacc.park` för att peka ut den. Omvänt behöver en tjänst som bara har namnet på en worker, till exempel en meddelandeförmedlare som heter `queue`, etiketten `rediacc.park: none` för att starta.
 
-`rdc repo policy set shop:test --workers run` låter dem köras i just den forken från dess nästa start, och `--workers held` håller tillbaka dem igen. Dess nätverk förblir som policyn säger, så en tjänst som skickar e-post och körs under `registry` når fortfarande ingen e-postserver. Bara en person vid en terminal kan beordra `run`. Kommandot nekar en AI-agent, ett skript och `--yes`.
+`rdc repo policy set orders:test --workers run` låter dem köras i just den forken från dess nästa start, och `--workers held` håller tillbaka dem igen. Dess nätverk förblir som policyn säger, så en tjänst som skickar e-post och körs under `registry` når fortfarande ingen e-postserver. Bara en person vid en terminal kan beordra `run`. Kommandot nekar en AI-agent, ett skript och `--yes`.
 
 På ett Kubernetes-kluster återupptar nästa start de CronJobs och workers som Rediacc hade stoppat. En CronJob som någon annan har pausat förblir pausad, och kommandot namnger den. En forks nätverkspolicy omfattar inte ett kluster: `--egress` har ingen effekt på dess poddar.
 
@@ -121,8 +121,8 @@ En maskin som startar om granskar ingenting. En fork som startar av sig själv k
 
 Tills en person har avgjort hur en sådan fork ska vara namnger `rdc machine status` och `rdc repo list` den. Avgör det en gång:
 
-- `rdc repo policy set shop:test --egress open --workers run` håller den öppen.
-- `rdc repo policy set shop:test --egress registry --workers held` förseglar den.
+- `rdc repo policy set orders:test --egress open --workers run` håller den öppen.
+- `rdc repo policy set orders:test --egress registry --workers held` förseglar den.
 
 ## Fork eller återställd app
 
@@ -136,10 +136,10 @@ Ett repository som gjorts med `rdc repo fork` är känt som en fork. En säkerhe
 
 `--lineage fork` eller `--lineage original` säger det i förväg. När maskinen inte svarar begär webbkonsolen det valet, och en AI-agent nekas. En AI-agent kan bara säga `fork`. Själva appen startar med öppet nätverk och med alla sina workers.
 
-Ett repository som tidigare har återställts eller laddats upp till en tagg för en befintlig app, till exempel `shop:old`, kan vara vilket som. Tills någon säger vad det är behåller det sitt nätverk och sina workers, och varje start skriver ut en varning. Säg det en gång:
+Ett repository som tidigare har återställts eller laddats upp till en tagg för en befintlig app, till exempel `orders:old`, kan vara vilket som. Tills någon säger vad det är behåller det sitt nätverk och sina workers, och varje start skriver ut en varning. Säg det en gång:
 
-- `rdc repo policy set shop:old --lineage original` för en riktig app.
-- `rdc repo policy set shop:old --lineage fork` för en kopia.
+- `rdc repo policy set orders:old --lineage original` för en riktig app.
+- `rdc repo policy set orders:old --lineage fork` för en kopia.
 
 Bara en person vid en terminal kan säga det. Kommandot nekar en AI-agent, ett skript och `--yes`, och ändrar då ingenting. Att kalla det en kopia låter också AI-agenter ändra eller ta bort det som vilken annan fork som helst, så kommandot frågar innan det gör det.
 

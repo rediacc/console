@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: nl
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 ---
 
 # Beveiligingsadviezen: controles en oplossingen
@@ -51,7 +51,7 @@ De opdracht eindigt met `1` wanneer een repository niet kon worden gelezen.
 
 Gepland: de agent stelt vóór een testfork twee vragen, waarbij hij de beperktste keuze aanbeveelt, en toont zijn prompt voor de oplossing alleen-lezen in de chat als “Prompt from Rediacc, revision N”. Tot die tijd stelt u beide handmatig in:
 
-1. **Uitgaand netwerkverkeer** van de fork: een nieuwe fork krijgt `registry`, dus de fork zelf bereikt niets daarbuiten en alleen zijn Docker-daemon downloadt images. `rdc repo policy set <fork> --egress` stelt `none`, `registry`, `open` of een lijst met hosts in (de fork bereikt de vermelde hosts), zie [Uitgaand verkeer van forks](/nl/docs/repositories-limits#fork-egress).
+1. **Uitgaand netwerkverkeer** van de fork: een nieuwe fork krijgt `registry`, dus de fork zelf bereikt niets daarbuiten en alleen zijn Docker-daemon downloadt images. De fork zelf kan nog steeds namen opzoeken via de nameservers van zijn machine, en `none` maakt ook daar een einde aan. `rdc repo policy set <fork> --egress` stelt `none`, `registry`, `open` of een lijst met hosts in (de fork bereikt de vermelde hosts), zie [Uitgaand verkeer van forks](/nl/docs/repositories-limits#fork-egress).
 2. **Gegevenskoppeling**: `rdc repo fork --read-only` draait de containers van de fork op een alleen-lezen weergave van de gegevens.
 
 ## Kiezen

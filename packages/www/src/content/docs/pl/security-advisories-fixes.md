@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: pl
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 ---
 
 # Ostrzeżenia bezpieczeństwa: sprawdzanie i naprawa
@@ -51,7 +51,7 @@ Polecenie kończy się kodem `1`, gdy nie udało się odczytać repozytorium.
 
 Planowane: agent będzie zadawał dwa pytania przed forkiem próbnym, zalecając najwęższy wybór, i pokaże swój prompt naprawy w czacie, tylko do odczytu, jako „Prompt od Rediacc, rewizja N”. Do tego czasu oba ustawienia wprowadza się ręcznie:
 
-1. **Ruch wychodzący z sieci** forka: nowy fork dostaje `registry`, więc sam fork nie łączy się z niczym na zewnątrz, a tylko jego demon Docker pobiera obrazy. `rdc repo policy set <fork> --egress` ustawia `none`, `registry`, `open` lub listę hostów (fork łączy się z wymienionymi hostami), zobacz [Ruch wychodzący forka](/pl/docs/repositories-limits#fork-egress).
+1. **Ruch wychodzący z sieci** forka: nowy fork dostaje `registry`, więc sam fork nie łączy się z niczym na zewnątrz, a tylko jego demon Docker pobiera obrazy. Sam fork nadal może rozwiązywać nazwy przez serwery nazw swojej maszyny, a `none` wyłącza także to. `rdc repo policy set <fork> --egress` ustawia `none`, `registry`, `open` lub listę hostów (fork łączy się z wymienionymi hostami), zobacz [Ruch wychodzący forka](/pl/docs/repositories-limits#fork-egress).
 2. **Montowanie danych**: `rdc repo fork --read-only` uruchamia kontenery forka na widoku danych tylko do odczytu.
 
 ## Wybór

@@ -23,7 +23,7 @@ proofSource:
   - packages/www/src/content/docs/en/legal-nis2-dora.md
   - packages/www/src/content/docs/en/legal-data-sovereignty.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
-sourceHash: "cefb32c79fd02243"
+sourceHash: "73c45bc6de08dde5"
 sourceCommit: "ba89aed61ae17a5a809f928bf9a9d4416d45f863"
 translatedFrom: en
 ---
@@ -88,7 +88,7 @@ Une ligne de registre d'illustration, rédigée pour montrer la forme du changem
 | Données traitées | (1) Aucune ; (2) Volumes chiffrés, clés détenues par le client |
 | Sous-traitants | (1) Aucun en usage auto-hébergé ; (2) ceux listés dans le DPA du fournisseur IaaS |
 | Garde des clés | Client |
-| Plan de sortie | `rdc repo pull shop --from-machine backup-1` depuis la deuxième machine, ou `rdc backup restore shop@server-1 -m server-1 --as shop-restored` depuis un snapshot stocké |
+| Plan de sortie | `rdc repo pull orders --from-machine backup-1` depuis la deuxième machine, ou `rdc backup restore orders@server-1 -m server-1 --as orders-restored` depuis un snapshot stocké |
 
 L'entrée critique passe au fournisseur IaaS, une relation que la plupart des équipes évaluent déjà et pour laquelle elles ont déjà un DPA. L'éditeur du logiciel devient une entrée de licence.
 

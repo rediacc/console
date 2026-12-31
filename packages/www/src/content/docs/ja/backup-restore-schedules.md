@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ja
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | オプション | 効果 |
@@ -47,12 +47,12 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | バックアップする対象 | 使うもの |
 |------------|-----|
-| 1つのオリジナル | `--include shop` |
-| 1つのフォーク | `--include shop:test` |
-| オリジナルとそのフォーク | `--include 'shop:*'` |
+| 1つのオリジナル | `--include orders` |
+| 1つのフォーク | `--include orders:test` |
+| オリジナルとそのフォーク | `--include 'orders:*'` |
 | すべてのフォーク | `--include-forks` |
 
-`--include`は、戦略の対象を列挙した名前に限定します。すべてを対象にする戦略にフォークを1つ追加するには、`--repo-rpo shop:test=24h`でそのフォークに目標を設定するか、2つ目の戦略を使います。`--exclude shop`はオリジナルを除外し、`--exclude 'shop:*'`はそのフォークも除外します。
+`--include`は、戦略の対象を列挙した名前に限定します。すべてを対象にする戦略にフォークを1つ追加するには、`--repo-rpo orders:test=24h`でそのフォークに目標を設定するか、2つ目の戦略を使います。`--exclude orders`はオリジナルを除外し、`--exclude 'orders:*'`はそのフォークも除外します。
 
 コンピューター上のrdcでフォークを作成、削除、または昇格すると、デプロイ済みのスケジュールが更新されます。ホスト型サービス経由で実行したコマンドの後、バックアップの実行中、タイマーにアカウントサーバーが指定されていない場合は、スケジュールはそのままです。その場合はrdcがそのことを知らせるので、`rdc backup schedule -m server-1`で更新します。昇格の後も、オリジナルのバックアップは維持され、以降は昇格されたデータがバックアップされます。
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 6
 language: de
-sourceHash: "471b309c692a50a7"
+sourceHash: "93422edf05f86ba9"
 sourceCommit: "e92a4ac06bbdd6a7f2d67389567b6624fc556e11"
 ---
 
@@ -35,8 +35,8 @@ Cluster-Nodes werden als gewöhnliche Maschinen mit dem Namen `<cluster>-<pool>-
 Die Heimat des Repositorys bestimmt seine Laufzeit. Es gibt kein Typ-Flag.
 
 ```bash
-rdc repo create shop -m server-1 --size 10G     # Docker repository on a machine
-rdc repo create shop --datastore prod --size 10G  # Kubernetes repository: namespace "shop" in cluster "prod"
+rdc repo create orders -m server-1 --size 10G     # Docker repository on a machine
+rdc repo create orders --datastore prod --size 10G  # Kubernetes repository: namespace "orders" in cluster "prod"
 ```
 
 Die meisten Repository-Befehle akzeptieren ein Kubernetes-Repository und lösen dessen Platzierung selbst auf: `fork`, `push`, `pull`, `up`, `down`, `resize`, `sync` und die übrigen. Um `kubectl` direkt zu nutzen:
@@ -59,10 +59,10 @@ down() { :; }
 ## Ein Repository forken
 
 ```bash
-rdc repo fork shop --tag joseph
+rdc repo fork orders --tag joseph
 ```
 
-Das legt den Namespace `shop-joseph` im selben Cluster an, kopiert jedes Volume und stellt die Workloads bereit. Mit einem Cloudflare-Token ist die Fork-URL sofort unter dem Wildcard-Zertifikat des Originals aktiv. Forks kopieren immer Daten und brauchen Sekunden, unabhängig von der Datenmenge. URLs beschreibt [Netzwerk](/de/docs/networking).
+Das legt den Namespace `orders-joseph` im selben Cluster an, kopiert jedes Volume und stellt die Workloads bereit. Mit einem Cloudflare-Token ist die Fork-URL sofort unter dem Wildcard-Zertifikat des Originals aktiv. Forks kopieren immer Daten und brauchen Sekunden, unabhängig von der Datenmenge. URLs beschreibt [Netzwerk](/de/docs/networking).
 
 ## Einen ganzen Cluster forken oder verschieben
 

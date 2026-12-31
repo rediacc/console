@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: id
-sourceHash: "198daba9de0a35ca"
+sourceHash: "3d13867263b71051"
 ---
 
 # Advisory keamanan: pemeriksaan dan perbaikan
@@ -51,7 +51,7 @@ Perintah keluar dengan kode `1` jika ada repositori yang tidak dapat dibaca.
 
 Direncanakan: agen akan mengajukan dua pertanyaan sebelum membuat fork untuk uji perbaikan, dengan menyarankan pilihan yang paling sempit, dan menampilkan prompt perbaikannya secara hanya baca di obrolan sebagai "Prompt dari Rediacc, revisi N". Sampai saat itu, keduanya diatur secara manual:
 
-1. **Egress jaringan** fork: fork baru mendapat `registry`, sehingga fork itu sendiri tidak menjangkau apa pun di luar dan hanya daemon Docker-nya yang mengunduh image. `rdc repo policy set <fork> --egress` mengatur `none`, `registry`, `open`, atau daftar host (fork menjangkau host yang dicantumkan), lihat [Egress fork](/id/docs/repositories-limits#fork-egress).
+1. **Egress jaringan** fork: fork baru mendapat `registry`, sehingga fork itu sendiri tidak menjangkau apa pun di luar dan hanya daemon Docker-nya yang mengunduh image. Fork itu sendiri tetap dapat mencari nama host melalui server nama mesinnya, dan `none` juga mengakhiri hal itu. `rdc repo policy set <fork> --egress` mengatur `none`, `registry`, `open`, atau daftar host (fork menjangkau host yang dicantumkan), lihat [Egress fork](/id/docs/repositories-limits#fork-egress).
 2. **Pemasangan data (mount)**: `rdc repo fork --read-only` menjalankan kontainer fork dengan akses hanya baca ke datanya.
 
 ## Memilih

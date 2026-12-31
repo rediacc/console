@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: ko
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 ---
 
@@ -22,7 +22,7 @@ sourceCommit: "1297791228b37bffe290e12edfc1f3f17fe07b03"
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | 옵션 | 효과 |
@@ -47,12 +47,12 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | 백업할 대상 | 사용 |
 |------------|-----|
-| 원본 하나 | `--include shop` |
-| 포크 하나 | `--include shop:test` |
-| 원본과 그 포크 | `--include 'shop:*'` |
+| 원본 하나 | `--include orders` |
+| 포크 하나 | `--include orders:test` |
+| 원본과 그 포크 | `--include 'orders:*'` |
 | 모든 포크 | `--include-forks` |
 
-`--include`는 전략의 대상을 나열한 이름으로 제한합니다. 모든 것을 다루는 전략에 포크 하나를 추가하려면 `--repo-rpo shop:test=24h`로 그 포크에 목표를 지정하거나 두 번째 전략을 사용하세요. `--exclude shop`은 원본을 제외하고, `--exclude 'shop:*'`는 그 포크도 제외합니다.
+`--include`는 전략의 대상을 나열한 이름으로 제한합니다. 모든 것을 다루는 전략에 포크 하나를 추가하려면 `--repo-rpo orders:test=24h`로 그 포크에 목표를 지정하거나 두 번째 전략을 사용하세요. `--exclude orders`은 원본을 제외하고, `--exclude 'orders:*'`는 그 포크도 제외합니다.
 
 컴퓨터에서 rdc로 포크를 만들거나, 삭제하거나, 승격하면 배포된 일정이 갱신됩니다. 호스팅 서비스를 통해 실행한 명령 뒤에, 백업이 실행 중일 때, 타이머에 계정 서버가 지정되어 있지 않을 때는 일정이 그대로 유지됩니다. 이 경우 rdc가 이를 알려 주며, `rdc backup schedule -m server-1`로 갱신합니다. 승격한 뒤에도 원본의 백업은 유지되며, 이후로는 승격된 데이터가 백업됩니다.
 

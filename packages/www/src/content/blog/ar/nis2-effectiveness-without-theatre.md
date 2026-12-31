@@ -28,7 +28,7 @@ proofSource:
   - packages/www/src/content/docs/en/incident-reports.md
   - packages/www/src/content/docs/en/ai-agents-safety-audit.md
   - packages/www/src/content/docs/en/legal-nis2-dora.md
-sourceHash: "b6c6d7664b2ce7e2"
+sourceHash: "7a9927b472b8694a"
 sourceCommit: "9e8638899d17cbb48c50df6c5ad0113bdbd08f60"
 translatedFrom: en
 ---
@@ -76,19 +76,19 @@ translatedFrom: en
 
 ## كيف يبدو الأمر
 
-روتين أسبوعي لمستودع إنتاج واحد، يديره مهندس واحد. اسم المستودع هنا `shop`.
+روتين أسبوعي لمستودع إنتاج واحد، يديره مهندس واحد. اسم المستودع هنا `orders`.
 
 **1. انسخ الإنتاج.** يحمل الوسم أسبوع ISO، فيُقرأ السجل من تلقاء نفسه.
 
 ```bash
-rdc repo fork shop --tag drill-2026w19
-rdc repo up shop:drill-2026w19
+rdc repo fork orders --tag drill-2026w19
+rdc repo up orders:drill-2026w19
 ```
 
 **2. طبّق التغيير قيد الاختبار على النسخة.**
 
 ```bash
-rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
+rdc term connect orders:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 ```
 
 تعمل الجلسة داخل النسخة فقط. والعزل بين المستودعات موصوف في [البنية](/ar/docs/architecture).
@@ -98,16 +98,16 @@ rdc term connect shop:drill-2026w19 -c "apt-get install -y openssl=3.5.5-1"
 **4. أثبت الاستعادة.** استعادة لقطة باسم مؤقت ومقارنتها تُظهر أن النسخة الاحتياطية تُفتح وتتطابق:
 
 ```bash
-rdc backup verify shop --restore-test
-rdc backup check shop
+rdc backup verify orders --restore-test
+rdc backup check orders
 ```
 
-يستعيد `--restore-test` اللقطة باسم مؤقت، ويقارنها، ثم يحذف النسخة. ويفتح `rdc backup check shop` لقطة حديثة بعبارة المرور ويستعيد ملفًا واحدًا. واللقطة التي تجتاز ذلك تُعلَّم بـ `proven` ([التحقق من النسخ الاحتياطية وإصلاحها](/ar/docs/backup-restore-verify)).
+يستعيد `--restore-test` اللقطة باسم مؤقت، ويقارنها، ثم يحذف النسخة. ويفتح `rdc backup check orders` لقطة حديثة بعبارة المرور ويستعيد ملفًا واحدًا. واللقطة التي تجتاز ذلك تُعلَّم بـ `proven` ([التحقق من النسخ الاحتياطية وإصلاحها](/ar/docs/backup-restore-verify)).
 
 **5. سجّل ونظّف.**
 
 ```bash
-rdc repo delete shop:drill-2026w19 -y
+rdc repo delete orders:drill-2026w19 -y
 ```
 
 حين يجري التمرين عبر وحدة التحكم على الويب أو باستخدام `rdc --proxy`، تظهر كل خطوة في [سجل التشغيلات](/ar/docs/portal-runs) الخاص بالمؤسسة مع نتيجتها، فتشكّل النسخة المتفرعة وجلسة الاختبار والتحقق والحذف أثرًا مؤرّخًا واحدًا. وبشكل منفصل، تُكتب تغييرات الإعدادات وحالات الرفض والكشف التي تتم عبر `rdc` في ملف سجل محلي، مسلسل سطرًا بسطر، يتحقق منه `rdc config audit verify` ([سجل التدقيق](/ar/docs/ai-agents-safety-audit)).
@@ -121,9 +121,9 @@ rdc repo delete shop:drill-2026w19 -y
 المفاضلة المعتادة هي: إما الاستعادة لخدمة العملاء، وإما التجميد لحفظ الأدلة. والنسخة تُلغي هذه المفاضلة: أنشئ نسخة متفرعة من المستودع المخترَق لحفظ حالته للتحليل، وشغّل الخدمة من آخر نسخة احتياطية نظيفة بجانبه.
 
 ```bash
-rdc repo fork shop --tag forensic-2026-05-09
-rdc repo pull shop:serving-2026-05-09 --from offsite
-rdc repo up shop:serving-2026-05-09
+rdc repo fork orders --tag forensic-2026-05-09
+rdc repo pull orders:serving-2026-05-09 --from offsite
+rdc repo up orders:serving-2026-05-09
 ```
 
 في الخطط المدفوعة، تبدأ الحادثة المُعلنة مؤقتَي الـ 24 ساعة والـ 72 ساعة، ويُحتسب شهر التقرير النهائي من الإخطار. والتقارير المرحلية الثلاثة بصيغة JSON موقّعة أو STIX 2.1 أو PDF مخطط لها وغير متاحة بعد في الحسابات التي تستضيفها Rediacc ([تقارير الحوادث](/ar/docs/incident-reports)). سجلات تدفق الشبكة مخطط لها وغير متاحة بعد في الحسابات التي تستضيفها Rediacc. وهي تُظهر الحجم والوجهة، لا المحتوى ([التحليل الجنائي](/ar/docs/forensics)).
@@ -131,7 +131,7 @@ rdc repo up shop:serving-2026-05-09
 ## الإثبات
 
 - **سرعة النسخ:** مستودع إنتاج بحجم 128 GB أُنشئت نسخته المتفرعة في 7.2 ثانية من البداية إلى النهاية، على جهاز إنتاج قرصه شبه ممتلئ ([اختبار PocketOS](/ar/blog/i-tested-rediacc-against-the-pocketos-incident)). عتاد آخر وتخطيطات مستودعات أخرى تعطي أرقامًا أخرى، وينبغي توقيت روتين التمرين على أكبر مستودع لدى الفريق.
-- **دليل الاستعادة:** لا تكون اللقطة `proven` إلا بعد أن يفتح `rdc backup check shop` أو `--restore-test` محتوى حقيقيًا بعبارة المرور ([التحقق من النسخ الاحتياطية وإصلاحها](/ar/docs/backup-restore-verify)).
+- **دليل الاستعادة:** لا تكون اللقطة `proven` إلا بعد أن يفتح `rdc backup check orders` أو `--restore-test` محتوى حقيقيًا بعبارة المرور ([التحقق من النسخ الاحتياطية وإصلاحها](/ar/docs/backup-restore-verify)).
 - **دليل عدم العبث:** يربط سجل التدقيق المحلي كل سطر بالسطر الذي قبله، فأي سطر معدّل أو محذوف يكسر السلسلة من تلك النقطة فصاعدًا ([سجل التدقيق](/ar/docs/ai-agents-safety-audit)).
 
 ## الحدود

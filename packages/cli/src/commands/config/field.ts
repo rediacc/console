@@ -33,9 +33,11 @@ import { updateConfigAtPointer } from '../../services/config/synced-write.js';
 import { type AuditEventDraft, auditLog } from '../../services/core/audit-log.js';
 import { PreconditionMismatchError } from '../../services/core/mutation-gate.js';
 import { outputService } from '../../services/core/output.js';
+import { currentRequestContext } from '../../services/core/request-context.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
+import { askPassword } from '../../utils/prompt.js';
 import { readStdinValue } from '../../utils/stdin.js';
 
 function configDir(): string {
@@ -152,6 +154,25 @@ async function proofFromArgs(current: string | undefined): Promise<FieldProof> {
   return { current: { value: parseValue(current === '-' ? await readStdinValue() : current) } };
 }
 
+/**
+ * A rotation proves no knowledge of the old value, so it is for a person at a terminal. An AI and a served request are refused. With
+ * `--new -` the value can come from a pipe, and stderr is the terminal then.
+ */
+function assertPersonRotates(given: string): void {
+  const isPerson = !isAgentEnvironment() && !currentRequestContext();
+  const isAtTerminal = process.stdin.isTTY || (given === '-' && process.stderr.isTTY);
+  if (isPerson && isAtTerminal) return;
+  throw new ValidationError(t('errors.agent.rotateRequiresTty'));
+}
+
+/** The new value of a rotation. `-` reads a pipe to its end, and at a terminal it asks and does not show what is typed. */
+async function rotatedValue(given: string, pointer: string): Promise<string> {
+  if (given !== '-') return given;
+  return process.stdin.isTTY
+    ? await askPassword(t('commands.config.field.rotate.promptNew', { pointer }))
+    : await readStdinValue();
+}
+
 export function registerFieldCommands(parent: Command, _program: Command): void {
   const field = parent
     .command('field')
@@ -245,19 +266,20 @@ export function registerFieldCommands(parent: Command, _program: Command): void 
         const { pointer } = options;
         const config = await configToEdit();
 
-        if (!process.stdin.isTTY) {
-          throw new ValidationError(t('errors.agent.rotateRequiresTty'));
-        }
+        assertPersonRotates(options.new);
 
         const meta = metaForPointer(pointer);
         if (!meta || meta.kind === 'public') {
           throw new ValidationError(t('errors.agent.rotateNotSensitive', { pointer }));
         }
 
-        const raw = options.new === '-' ? await readStdinValue() : options.new;
+        const raw = await rotatedValue(options.new, pointer);
         if (raw === '') throw new ValidationError(t('errors.repo.secret.emptyValue'));
         const newValue = parseValue(raw);
-        await writeField('config field rotate', config, pointer, newValue, { rotate: true });
+        await writeField('config field rotate', config, pointer, newValue, {
+          rotate: true,
+          valueFromStdin: options.new === '-',
+        });
 
         outputService.success(t('commands.config.field.rotate.success', { pointer }));
       } catch (error) {

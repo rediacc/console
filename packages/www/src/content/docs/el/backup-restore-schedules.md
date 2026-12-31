@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.7
 language: el
-sourceHash: "1d6e369348a29fb0"
+sourceHash: "936f111711ac67ed"
 ---
 
 # Προγραμματισμένα αντίγραφα ασφαλείας
@@ -21,7 +21,7 @@ sourceHash: "1d6e369348a29fb0"
 
 ```bash
 rdc backup strategy set hourly-hot --destination hosted --cron "0 * * * *" --mode hot --bwlimit 20M --enable
-rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include shop,mail --enable
+rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --mode cold --include orders,mail --enable
 ```
 
 | Επιλογή | Αποτέλεσμα |
@@ -46,12 +46,12 @@ rdc backup strategy set weekly-cold --destination hosted --cron "15 3 * * 0" --m
 
 | Για αντίγραφο ασφαλείας | Χρησιμοποιήστε |
 |------------|-----|
-| Ένα πρωτότυπο | `--include shop` |
-| Ένα fork | `--include shop:test` |
-| Ένα πρωτότυπο και τα fork του | `--include 'shop:*'` |
+| Ένα πρωτότυπο | `--include orders` |
+| Ένα fork | `--include orders:test` |
+| Ένα πρωτότυπο και τα fork του | `--include 'orders:*'` |
 | Όλα τα fork | `--include-forks` |
 
-Το `--include` περιορίζει μια στρατηγική στα ονόματα που παραθέτει. Για να προσθέσετε ένα fork σε μια στρατηγική που καλύπτει τα πάντα, δώστε στο fork έναν στόχο με `--repo-rpo shop:test=24h`, ή χρησιμοποιήστε μια δεύτερη στρατηγική. Το `--exclude shop` αφήνει έξω το πρωτότυπο, και το `--exclude 'shop:*'` και τα fork του.
+Το `--include` περιορίζει μια στρατηγική στα ονόματα που παραθέτει. Για να προσθέσετε ένα fork σε μια στρατηγική που καλύπτει τα πάντα, δώστε στο fork έναν στόχο με `--repo-rpo orders:test=24h`, ή χρησιμοποιήστε μια δεύτερη στρατηγική. Το `--exclude orders` αφήνει έξω το πρωτότυπο, και το `--exclude 'orders:*'` και τα fork του.
 
 Η δημιουργία, η διαγραφή ή η προαγωγή ενός fork με το rdc σε έναν υπολογιστή ενημερώνει το χρονοδιάγραμμα που έχει αναπτυχθεί. Αυτό μένει όπως είναι ύστερα από εντολή που εκτελέστηκε μέσω της φιλοξενούμενης υπηρεσίας, όσο εκτελείται ένα αντίγραφο ασφαλείας, και όταν οι χρονοδιακόπτες δεν κατονομάζουν διακομιστή λογαριασμών. Τότε το rdc το αναφέρει, και το `rdc backup schedule -m server-1` ενημερώνει το χρονοδιάγραμμα. Μετά από μια προαγωγή, το πρωτότυπο διατηρεί τα αντίγραφα ασφαλείας του, τώρα με τα δεδομένα που προήχθησαν.
 
