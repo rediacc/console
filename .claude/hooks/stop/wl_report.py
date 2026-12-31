@@ -53,7 +53,8 @@ import wl_store as S
 INDEX_LINE_MAX = 1024
 # The harness's own answer to an accepted StructuredOutput call, and how much of a transcript's end is read for it.
 WORKFLOW_ACCEPTED = "Structured output provided successfully"
-WORKFLOW_TAIL_BYTES = 16384
+# One attachment row of up to 32 KB can stand behind the answer (17 transcripts of 2026-12-29), so the tail holds four such rows.
+WORKFLOW_TAIL_BYTES = 131072
 # Below this many characters, an agent's final message is an acknowledgement rather than a report. Calibrated against a measured capture: a real teammate's in-transcript final message runs 1.5-6 KB, so 200 separates "said nothing" from "said something terse" without mislabelling either.
 SILENT_FLOOR = int(os.environ.get("WORKLIST_REPORT_SILENT_FLOOR", "200"))
 # The SendMessage recipients that are the lead (agent/plans/PLAN-tick-tracking.md, Design 5). A send to anyone else is an order or a reply between sub-agents: it is counted as `out`, so the row still shows the agent ran, and it is never stored as the agent's report.

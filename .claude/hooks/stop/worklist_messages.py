@@ -214,8 +214,8 @@ rather than a theory. Investigation parallelises; do not read every failing job 
 
 THIS CANNOT TRAP YOU: it blocks at most %d consecutive stop(s) per failure set
 (this is %d), then downgrades to a report for that set forever. To clear it now,
-push the fix, or name the failing job in your stop message, or -- if it is not
-yours to fix -- file
+push the fix, or name the failing job in your stop message (a job named once does
+not block again on this head), or -- if it is not yours to fix -- file
     - [?] (%s) CI: <job> red, <one-line reason>  DEFAULT: <the ACTION you take alone -- 'hold' is not one>  WHY: <why it is not yours>  HOW: <who or what resolves it>"""
 
 V_ADHOC_WATCH = (
@@ -3604,6 +3604,13 @@ V_DRILLS_OWED = (
     "one runner per target, tracked as a `runner:<target>` item. No code writer, no survey round "
     "and no worktree is asked for at this level. A target that cannot run takes "
     "`runner-hold:<target> until:<clause> -- <reason>`."
+)
+
+# One line per hold that lapsed by age while its clause is still open (wl_writersnow.renewals), appended to V_DRILLS_OWED and V_READY_UNSTAFFED: a note renews the old item, so no second one is added and none has to be closed.
+N_HOLD_RENEW = (
+    "\n  #%(id)s held %(target)s for %(hours)d hours and lapsed; %(why)s. If %(target)s still cannot "
+    "run, renew that hold instead of adding one: `worklist.py --update %(me)s %(id)s "
+    "'runner-hold:%(target)s until:%(until)s -- <reason as of now>'`"
 )
 
 # Appended to a STATE.md demand the concurrency-saturated wait KEPT because compaction is imminent.

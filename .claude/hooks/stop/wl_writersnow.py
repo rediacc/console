@@ -1142,6 +1142,41 @@ def _hold_age(rec, now, in_own, has_until) -> float | None:
     return None if stamp is None else (now - stamp).total_seconds() / 60.0
 
 
+def lapsed_holds(items, session, now, resolve=None) -> dict[str, list[dict]]:
+    """{live target: [{id, until, why}]} of this session's holds that reached HOLD_UNTIL_MAX_MIN while a clause still reads as not met. The cap ends such a hold once a day because its reason may have changed; the item stays open, so a note with a fresh reason renews it (`_hold_age`). A hold whose clauses are met, one with an unreadable clause and a prose hold are left out: nothing shows that they still hold."""
+    out: dict[str, dict[str, dict]] = {}
+    for rec in items or ():
+        if rec.get("state") not in HOLD_STATES or not C.owned_by_me(rec.get("owner"), session):
+            continue
+        own = str(rec.get("basetext") or rec.get("text") or "")
+        notes = "\n".join(str(rec.get(k) or "") for k in ("lastnote", "lease_note"))
+        for in_own, part in ((True, own), (False, notes)):
+            for target, clauses, _reason in hold_tokens(part):
+                if target not in LIVE_TARGETS or not clauses:
+                    continue
+                stood = _hold_age(rec, now, in_own, True)
+                if stood is None or stood < HOLD_UNTIL_MAX_MIN:
+                    continue
+                verdict, why = judge_until(clauses, resolve)
+                if verdict is False:
+                    iid = str(rec.get("id"))
+                    until = ",".join("%s:%s" % c for c in clauses)
+                    out.setdefault(target, {})[iid] = {"id": iid, "until": until, "why": why}
+    return {target: list(rows.values()) for target, rows in out.items()}
+
+
+def renewals(cap, targets, me8) -> str:
+    """The `N_HOLD_RENEW` lines of the lapsed holds (`cap["lapsed"]`) on `targets`, "" with none."""
+    import worklist_messages as M
+
+    lapsed = (cap or {}).get("lapsed") or {}
+    return "".join(
+        M.N_HOLD_RENEW % {**row, "target": t, "me": me8, "hours": HOLD_UNTIL_MAX_MIN // 60}
+        for t in targets
+        for row in lapsed.get(t) or ()
+    )
+
+
 def _git_rc(root, *args) -> tuple[int, str]:
     """(exit code, stdout) of one read-only git call in `root`, run through `wl_core.git_run` (its HEAD-keyed cache answers a cacheable query while the state it was read at holds); (-1, "") when git cannot run."""
     got = C.git_run(root, args, timeout=20, opts=("--no-optional-locks",))
@@ -1973,6 +2008,7 @@ def capacity(
         resolve=resolve,
         status=status,
     )
+    facts["lapsed"] = lapsed_holds(items, session, now, resolve)
     # The lanes read whenever the survey file reads, like the live targets: a section 4 that does not parse hides neither.
     facts["lanes"], facts["lane_layout"] = lanes(
         text, done, items, session, now, live_ids, status=status

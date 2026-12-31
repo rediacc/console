@@ -1830,39 +1830,51 @@ def test_r89_list_unread_writes_no_read_mark_for_a_superseded_interim(sc):
     assert (marks.read_text(encoding="utf-8") if marks.exists() else "") != before
 
 
+def _workflow_stop(sc: Scratch, agent: str, answer: str, after: tuple[dict, ...] = ()) -> None:
+    """One workflow agent whose last tool result is `answer`, stopped with no final text; `after` holds the rows the harness wrote behind it."""
+    folder = sc.t / "claude/projects/p/s/subagents/workflows/wf_1"
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / ("agent-%s.jsonl" % agent)
+    answered = {
+        "type": "user",
+        "message": {"content": [{"type": "tool_result", "content": answer}]},
+    }
+    path.write_text("".join(json.dumps(row) + "\n" for row in (answered, *after)), encoding="utf-8")
+    sc.raw_stop(
+        {
+            "agent_id": agent,
+            "agent_type": "workflow-subagent",
+            "session_id": READER,
+            "cwd": str(sc.repo),
+            "agent_transcript_path": str(path),
+            "last_assistant_message": "",
+        }
+    )
+
+
 def test_a_workflow_agent_that_returned_its_result_is_not_an_unread_silence(sc):
     """An agent of a workflow answers through StructuredOutput and ends with no text. Its stop read as `[SILENT]` and blocked the lead once per agent (2026-12-24), although the workflow held the result."""
-    folder = sc.t / "claude/projects/p/s/subagents/workflows/wf_1"
-    folder.mkdir(parents=True)
-
-    def stop(agent, answer):
-        path = folder / ("agent-%s.jsonl" % agent)
-        path.write_text(
-            json.dumps(
-                {
-                    "type": "user",
-                    "message": {"content": [{"type": "tool_result", "content": answer}]},
-                }
-            )
-            + "\n",
-            encoding="utf-8",
-        )
-        sc.raw_stop(
-            {
-                "agent_id": agent,
-                "agent_type": "workflow-subagent",
-                "session_id": READER,
-                "cwd": str(sc.repo),
-                "agent_transcript_path": str(path),
-                "last_assistant_message": "",
-            }
-        )
-
-    stop("areturned00001111", "Structured output provided successfully")
+    _workflow_stop(sc, "areturned00001111", "Structured output provided successfully")
     assert not sc.index.exists() or "0000" not in sc.index_text(), "the returned result was indexed"
     # CONTROL: a result that only quotes the acceptance is no acceptance.
-    stop("aquoted000044445555", 'ACCEPTED = "Structured output provided successfully"')
+    _workflow_stop(
+        sc, "aquoted000044445555", 'ACCEPTED = "Structured output provided successfully"'
+    )
     assert "aquoted" in (sc.store / json.loads(sc.index_lines()[0])["body"]).read_text("utf-8")
     # CONTROL: one that stopped with no accepted result stays visible.
-    stop("adied000022223333", "Error: the command timed out")
+    _workflow_stop(sc, "adied000022223333", "Error: the command timed out")
     assert '"silent":true' in sc.index_text(), "a workflow agent that died in silence was dropped"
+
+
+def test_a_result_followed_by_one_large_attachment_row_is_still_a_return(sc):
+    """The harness writes one attachment row of 27 to 32 KB behind the acceptance (17 transcripts of 2026-12-29). A tail shorter than that row held only a piece of it, so each of those agents read as `[SILENT]`."""
+    big = ({"type": "attachment", "attachment": {"content": "x" * 32 * 1024}},)
+    _workflow_stop(sc, "areturned00001111", "Structured output provided successfully", big)
+    assert not sc.index.exists() or "0000" not in sc.index_text(), "the returned result was indexed"
+    # CONTROLS: behind the same row, a quoted acceptance and an agent that died are still captured.
+    _workflow_stop(
+        sc, "aquoted000044445555", 'ACCEPTED = "Structured output provided successfully"', big
+    )
+    _workflow_stop(sc, "adied000022223333", "Error: the command timed out", big)
+    assert len(sc.index_lines()) == 2, sc.index_text()
+    assert '"silent":true' in sc.index_text()

@@ -343,6 +343,32 @@ def test_control_on_asks_for_everything_and_a_pause_for_nothing():
     assert K.staffing_demand(model, "off", PAUSE, "deadbeef") is None
 
 
+def test_a_live_full_check_leaves_the_vm_out_and_keeps_the_other_targets(tmp_path):
+    """The VM fleet and a full check share this computer (blocks of 2026-12-23T23:33Z and 12-25T05:23Z asked for a VM run during one)."""
+    script = tmp_path / "full.sh"
+    script.write_text("cd /srv/x\nnpm run ci:quick > out 2>&1; echo done\n", encoding="utf-8")
+    model = cap(targets=[{**TARGET, "drill": 2}, {**TARGET, "target": "vm", "drill": 1}])
+
+    def subject(level, command):
+        live = [{"id": "b1", "command": command}]
+        got = K.staffing_demand(model, level, None, "deadbeef", live_bg=live, root=tmp_path)
+        return got["subject"] if got else None
+
+    for command in ("npm run ci:quick", "bash full.sh 31", "bash %s" % script):
+        assert subject("proof", command) == ["drill:bench"], command
+        assert subject("on", command) == ["target:bench", "cluster:CL-A"], command
+    # CONTROLS: a narrowed run, a script without a full check and one that cannot be read keep the VM demand.
+    (tmp_path / "other.sh").write_text("npm run ci:quick -- --only check:x\n", encoding="utf-8")
+    for command in ("npm run ci:quick -- --narrow", "bash other.sh", "bash gone.sh", "sleep 5"):
+        assert subject("proof", command) == ["drill:bench", "drill:vm"], command
+    # The vm lane leaves with its target.
+    lane = {"id": "drill-vm", "n": 1, "state": "unstaffed", "what": "x", "rows": []}
+    only_vm = cap(free=[], targets=[], lanes=[lane])
+    live = [{"id": "b1", "command": "npm run ci:quick"}]
+    assert K.staffing_demand(only_vm, "on", None, "deadbeef", live_bg=live, root=tmp_path) is None
+    assert K.staffing_demand(only_vm, "on", None, "deadbeef", live_bg=[], root=tmp_path)
+
+
 # ---- through the real Stop hook ------------------------------------------------------------------
 
 

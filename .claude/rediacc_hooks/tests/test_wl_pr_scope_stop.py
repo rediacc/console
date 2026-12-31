@@ -749,3 +749,24 @@ def test_a_solo_entry_changes_nothing_in_the_queued_line(wl):
     out = reason(got) + got.out
     assert PR_SCOPE in out, out[:2000]
     assert "is a ` -- solo` entry in QUEUE.md" not in out, out[:2000]
+
+
+def _scope_line(tmp_path, *plans: str) -> str:
+    checks = wlfix.import_wl("wl_checks")
+    prscope = wlfix.import_wl("wl_prscope")
+    state = prscope.LoopState(kind=prscope.LIVE, branch=BRANCH, pr=543, plans=plans)
+    return checks.pr_scope_line(state, tmp_path, "deadbeef", 7, {})
+
+
+def test_the_queued_line_counts_the_other_plans_past_three(tmp_path):
+    """With 162 live plans the names filled more than half of each block (retro of 2026-12-31); the queue file lists them already."""
+    others = ["agent/plans/PLAN-some-other-live-plan-%03d.md" % i for i in range(159)]
+    line = _scope_line(tmp_path, "agent/plans/PLAN-pr-own.md", *others)
+    assert "live plans: PLAN-pr-own.md (+ 159 more, see QUEUE.md)." in line, line[:600]
+    assert len(line) < 400, len(line)
+
+
+def test_control_up_to_three_other_plans_keep_their_names(tmp_path):
+    names = ["agent/plans/PLAN-%s.md" % n for n in ("own", "a", "b", "c")]
+    assert "PLAN-own.md (+ PLAN-a.md)." in _scope_line(tmp_path, *names[:2])
+    assert "PLAN-own.md (+ PLAN-a.md; PLAN-b.md; PLAN-c.md)." in _scope_line(tmp_path, *names)

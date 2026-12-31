@@ -169,6 +169,66 @@ for cmd in (
         None,
     )
 
+# ---- 3d. a pipeline started through a script: the script's own text is the proof ------------------
+# THE DEFECT (2026-12-24T07:45Z, item #33f18b1b): `bash .../fullrun.sh 31` held the full check with the fixes, and the hook said nothing was watching the red.
+N_SCRIPT = [0]
+
+
+def scripted(text, form="bash %s 31", where=None):
+    N_SCRIPT[0] += 1
+    script = (where or pathlib.Path(_SCRATCH)) / ("s%d.sh" % N_SCRIPT[0])
+    script.write_text(text)
+    task = [{"id": "p", "command": form % script}]
+    return bool(W.fix_in_flight(repo, BRANCH, tip, task))
+
+
+FULLRUN = """#!/bin/bash
+# npm run ci:quick is the last step
+cd %s; L=out-$1.log
+reviewed() { local h; for h in $(git rev-list -4 HEAD); do ls "$h" || return 1; done; }
+for i in $(seq 1 40); do reviewed . && break; sleep 6; done
+echo "full run $1 starts $(date -u)"
+REDIACC_RUN_WEIGHT=16 npm run ci:quick > $L 2>&1; echo "ci:quick rc=$?"
+"""
+check("script: the full run of 2026-12-24", scripted(FULLRUN % repo), True)
+check("script: run with sh", scripted("npm run ci:quick\n", "sh %s"), True)
+check("script: after a cd", scripted("npm run ci:quick\n", "cd /x && bash %s > o 2>&1"), True)
+check("script: a push of this branch", scripted("git push origin %s\n" % BRANCH), True)
+(repo / "rel.sh").write_text("npm run ci:quick\n")
+for cmd, want in (
+    ("bash rel.sh", True),
+    ("cd %s && bash rel.sh" % repo, True),
+    ("cd /x && bash rel.sh", False),
+    ("bash gone.sh", False),
+    ("bash .", False),
+    ("tail -f rel.sh", False),
+    ("bash -n rel.sh", False),
+    ('bash "$SCRIPT"', False),
+):
+    check(
+        "script path: %s" % cmd,
+        bool(W.fix_in_flight(repo, BRANCH, tip, [{"id": "p", "command": cmd}])),
+        want,
+    )
+for label, text in (
+    ("no gate run", "sleep 5\necho 'npm run ci:quick'\n"),
+    ("a gate named in a here-document", "cat <<'EOF' > note\nnpm run ci:quick\nEOF\n"),
+    ("a gate in a function", "full() {\n  npm run ci:quick\n}\ntail -f log\n"),
+    ("a gate in one branch", 'case "$1" in\nfull) npm run ci:quick ;;\n*) sleep 5 ;;\nesac\n'),
+    ("a gate behind an if", 'if [ "$1" = full ]; then\n  npm run ci:quick\nfi\nsleep 5\n'),
+    ("a script it starts itself", "bash %s\n" % (repo / "rel.sh")),
+    ("a push from another repository", "cd private/renet\ngit push origin %s\n" % BRANCH),
+):
+    check("control, script: %s" % label, scripted(text), False)
+_big = pathlib.Path(_SCRATCH) / "big.sh"
+_big.write_text("npm run ci:quick\n" + "#" * W._SCRIPT_MAX_BYTES)
+_raw = pathlib.Path(_SCRATCH) / "raw.sh"
+_raw.write_bytes(b"npm run ci:quick\n\xff\xfe\n")
+os.mkfifo(pathlib.Path(_SCRATCH) / "pipe.sh")
+for name in ("big.sh", "raw.sh", "pipe.sh"):
+    task = [{"id": "p", "command": "bash %s/%s" % (_SCRATCH, name)}]
+    check("control, unreadable: %s" % name, W.fix_in_flight(repo, BRANCH, tip, task), None)
+
 # ---- 3c. the scanner's continuation rules, read directly ------------------------------------------
 check(
     "scan: backslash-newline inside double quotes joins, and the quote stays one segment",
@@ -241,6 +301,10 @@ check(
     "E2E Backup Browse-At" in note and "bza6uy3ls" in note,
     True,
 )
+state, _d = trouble(repo, tip, [{"id": "s", "command": "bash rel.sh 31"}])
+check("... and so is one whose pipeline runs through a script", state, "fixing")
+state, _d = trouble(repo, tip, [{"id": "s", "command": "bash gone.sh 31"}])
+check("control: a script that cannot be read leaves the red blocking", state, "trouble")
 state, _d = trouble(repo, tip, [])
 check("control: the same red with no pipeline still blocks", state, "trouble")
 state, _d = trouble(repo, tip, PIPELINE, live=True)

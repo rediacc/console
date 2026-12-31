@@ -396,6 +396,59 @@ def test_129_naming_the_failing_job_in_the_stop_message_clears_the_block(wl):
     )
 
 
+def _fresh_rollup(fix, *names: str) -> None:
+    """The head's failed jobs are `names`, read again at the next stop."""
+    ci_rollup(
+        fix,
+        "FAILURE",
+        "[%s]" % ",".join(ci_job(n, "FAILURE", 90784763800 + i) for i, n in enumerate(names)),
+    )
+    fix.stem(".cistate-deadbeef").unlink(missing_ok=True)
+
+
+def test_129b_a_job_named_at_one_stop_does_not_block_at_the_next_on_the_same_head(wl):
+    """The answer held for one stop only, so the same red came back at the next one (2026-12-24, 09:14Z and 09:26Z)."""
+    ci_setup(wl)
+    _fresh_rollup(wl, "Quality / Static")
+    assert "CI IS RED" not in ci_run(wl, message="Quality / Static is red; a writer is on it").out
+    got = ci_run(wl)
+    assert "CI IS RED" not in got.out, got.out[:600]
+    # CONTROL: the passing stop still reports the red.
+    assert "still red" in got.out, got.out[:600]
+    assert "Quality / Static" in got.out, got.out[:600]
+
+
+def test_129c_control_a_new_failed_job_blocks_and_is_listed_first(wl):
+    ci_setup(wl)
+    _fresh_rollup(wl, "Quality / Static")
+    ci_run(wl, message="Quality / Static is red; a writer is on it")
+    _fresh_rollup(wl, "Quality / Static", "Quality / Security")
+    got = ci_run(wl)
+    assert "CI IS RED" in got.out, got.out[:600]
+    assert got.out.index("Quality / Security  FAILURE") < got.out.index("Quality / Static  FAILURE")
+    assert got.out.count("(named before on this head)") == 1, got.out[:1500]
+
+
+def test_129d_control_a_new_head_clears_the_named_jobs(wl):
+    ci_setup(wl)
+    _fresh_rollup(wl, "Quality / Static")
+    ci_run(wl, message="Quality / Static is red; a writer is on it")
+    wl.git("commit", "-q", "--allow-empty", "-m", "next")
+    wl.git("update-ref", "refs/remotes/origin/pub", "HEAD")
+    _fresh_rollup(wl, "Quality / Static")
+    assert "CI IS RED" in ci_run(wl).out
+
+
+def test_129e_control_a_longer_job_name_does_not_answer_for_the_shorter_one(wl):
+    """`Quality / Static Types` holds the name `Quality / Static`; only the job that was named is remembered."""
+    ci_setup(wl)
+    _fresh_rollup(wl, "Quality / Static", "Quality / Static Types")
+    ci_run(wl, message="Quality / Static Types is red; a writer is on it")
+    got = ci_run(wl)
+    assert "CI IS RED" in got.out, got.out[:600]
+    assert got.out.index("Quality / Static  FAILURE") < got.out.index("Quality / Static Types  ")
+
+
 def test_130_an_unreadable_lookup_blocks_rather_than_passing_quietly(wl):
     """Blindness is its own verdict, per no-escape-hatch."""
     ci_setup(wl)
@@ -877,3 +930,12 @@ def test_the_advisory_rides_the_allow_queue_and_the_effort_table():
     table = json.loads((STOP_DIR.parent.parent / "config" / "effort.json").read_text("utf-8"))
     assert table["checks"]["ciquick-on-red"] == {"block": "on"}
     assert "ciquick-on-red" not in wl_standdown.CORE
+
+
+def test_a_full_ciquick_started_through_a_script_is_seen(world):
+    root, ledger = world
+    write_receipt(root, 1)
+    (root / "full.sh").write_text("#!/bin/bash\nnpm run ci:quick > out 2>&1\n", encoding="utf-8")
+    assert wl_ci.ciquick_on_red(root, running("bash full.sh 31"), ledger_dir=ledger) == "aaaaaaaa"
+    # CONTROL: a script that is not there proves nothing.
+    assert wl_ci.ciquick_on_red(root, running("bash gone.sh 31"), ledger_dir=ledger) is None

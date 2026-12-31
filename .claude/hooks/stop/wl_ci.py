@@ -1234,9 +1234,77 @@ def _segment_pipeline(seg, ref):
     return any(r.rsplit(":", 1)[-1].rsplit("/", 1)[-1] == ref for r in refspecs)
 
 
-def runs_push_pipeline(command, ref):
-    """True when the background `command` runs a push pipeline for `ref` (see _segment_pipeline)."""
-    return any(_segment_pipeline(seg, ref) for seg in _command_segments(str(command or "")))
+# A script a task runs as `bash <file>` or `sh <file>` is read one level deep (the full check of 2026-12-24T07:45Z ran as `bash fullrun.sh 31`, and the hook said nothing was watching the red). Only its own text is proof, so whatever leaves a doubt counts as no pipeline and the red keeps blocking.
+_SCRIPT_SHELLS = frozenset({"bash", "sh"})
+_SCRIPT_MAX_BYTES = 262144
+_HEREDOC_RE = re.compile(
+    r"(?<!<)<<(?!<)-?[ \t]*(['\"]?)(\w+)\1.*?(?:^\t*\2$|\Z)", re.MULTILINE | re.DOTALL
+)
+_BLOCK_OPEN = frozenset({"if", "for", "while", "until", "case", "select", "{"})
+_BLOCK_CLOSE = frozenset({"fi", "done", "esac", "}"})
+_BLOCK_INNER = frozenset({"then", "do", "else", "elif", "!", "time"})
+
+
+def _cd(seg, here):
+    """The folder after this segment: `here`, or where its `cd <dir>` leads."""
+    body = _segment_body(seg)
+    return here / body[1] if len(body) > 1 and body[0] == "cd" else here
+
+
+def _script_text(seg, here):
+    """The text of the script this segment runs, "" when it runs none or the file cannot be read whole. An option before the file is no script run here: `bash -n <file>` runs nothing."""
+    body = _segment_body(seg)
+    if len(body) < 2 or body[0] not in _SCRIPT_SHELLS or body[1].startswith("-"):
+        return ""
+    path = here / body[1]
+    try:
+        if not path.is_file() or path.stat().st_size > _SCRIPT_MAX_BYTES:
+            return ""
+        return path.read_text(encoding="utf-8")
+    except (OSError, ValueError):
+        return ""
+
+
+def _top_level(segments):
+    """The segments outside every function, loop and branch of a script: what stands inside one may never run."""
+    depth = 0
+    for seg in segments:
+        opened = 0
+        for token in seg:
+            if token in _BLOCK_OPEN:
+                opened += 1
+            elif token not in _BLOCK_INNER:
+                break
+        if seg[0] in _BLOCK_CLOSE:
+            depth = max(0, depth - 1)
+        elif not depth and not opened:
+            yield seg
+        depth += opened
+
+
+def _script_segments(command, root):
+    """[(segment, folder)] of the scripts `command` runs, a relative path read from `root` or from the `cd` before it. The scripts those scripts run are not read."""
+    if not root:
+        return []
+    out, here = [], pathlib.Path(root)
+    for seg in _command_segments(str(command or "")):
+        inner = here
+        for step in _top_level(_command_segments(_HEREDOC_RE.sub("\n", _script_text(seg, here)))):
+            out.append((step, inner))
+            inner = _cd(step, inner)
+        here = _cd(seg, here)
+    return out
+
+
+def runs_push_pipeline(command, ref, root=None):
+    """True when the background `command` runs a push pipeline for `ref` (see _segment_pipeline), itself or through a script (_script_segments). A script's `git push` counts only from `root`: the submodules carry a branch of the same name."""
+    if any(_segment_pipeline(seg, ref) for seg in _command_segments(str(command or ""))):
+        return True
+    return any(
+        _segment_pipeline(seg, ref)
+        and (_segment_body(seg)[0] != "git" or os.path.realpath(here) == os.path.realpath(root))
+        for seg, here in _script_segments(command, root)
+    )
 
 
 # Flags that make a ci:quick run less than the whole lane: such a run is not a full ci:quick start.
@@ -1261,9 +1329,11 @@ def _segment_full_ciquick(seg):
     return not any(t == f or t.startswith(f + "=") for t in rest for f in _NARROWING_FLAGS)
 
 
-def runs_full_ciquick(command):
-    """True when the background `command` starts a full ci:quick."""
-    return any(_segment_full_ciquick(seg) for seg in _command_segments(str(command or "")))
+def runs_full_ciquick(command, root=None):
+    """True when the background `command` starts a full ci:quick, itself or through a script (_script_segments)."""
+    return any(_segment_full_ciquick(seg) for seg in _command_segments(str(command or ""))) or any(
+        _segment_full_ciquick(seg) for seg, _here in _script_segments(command, root)
+    )
 
 
 def _ledger_dir(root):
@@ -1333,7 +1403,7 @@ def ciquick_on_red(root, live_bg, ledger_dir=None):
     """The receipt's short head when a full ci:quick is running while the newest receipt is red and no `--narrow` run has passed since it finished, else None.
 
     A red receipt wants the narrow re-run first (`npm run ci -- --narrow`): the whole lane again costs the full wall time to learn what the failing gates alone would say."""
-    if not any(runs_full_ciquick(b.get("command")) for b in live_bg or []):
+    if not any(runs_full_ciquick(b.get("command"), root) for b in live_bg or []):
         return None
     try:
         text = (pathlib.Path(root) / ".ci" / "cache" / "prepush-receipt.json").read_text(
@@ -1368,7 +1438,7 @@ def fix_in_flight(root, ref, tip, live_bg):
 
       1. the checkout is on `ref` and the pushed head `tip` is a strict ancestor of HEAD (the unpushed commits sit on top of the red head);
       2. at least one unpushed commit changes a path outside FIX_PAPERWORK_PREFIXES (a review record or STATE.md is not a fix);
-      3. a RUNNING background task's command runs a push pipeline (runs_push_pipeline): the gates judge the tree whatever its branch, and a `git push` counts only when it pushes `ref`.
+      3. a RUNNING background task's command runs a push pipeline (runs_push_pipeline): the gates judge the tree whatever its branch, and a `git push` counts only when it pushes `ref`. A pipeline started as `bash <file>` counts when the file's own text runs it; a file that cannot be read counts as none.
 
     The stand-down ends by itself: the push moves `tip` (a new failure set re-arms the budget), and a pipeline that exits without pushing fails fact 3, so the red blocks again on the next stop.
     """
@@ -1386,7 +1456,7 @@ def fix_in_flight(root, ref, tip, live_bg):
         return None
     task = ""
     for b in live_bg or []:
-        if runs_push_pipeline(b.get("command"), ref):
+        if runs_push_pipeline(b.get("command"), ref, root):
             task = str(b.get("id") or "")
             break
     if not task:
@@ -1657,7 +1727,9 @@ def ci_trouble(root, worklist, session_id, live_bg, ack_text, ref=None, owned=Fa
          `- [?] ... DEFAULT:` line) clears the block. You cannot type
          "Quality / Static" without having seen that it failed, so this is
          awareness, not a bypass -- and a `- [?]` is reported to the operator on
-         every single stop, so a deferral cannot hide.
+         every single stop, so a deferral cannot hide. The marker keeps each
+         named job for this head commit: a later stop blocks only for a failed
+         job nobody named yet, and lists those first. A new head clears the names.
       2. A HARD CEILING of CI_MAX_BLOCKS consecutive blocks per failure set.
          After that the same set can never block again; it downgrades to a loud
          report on the allowed stop. A bounded-N ceiling was chosen over
@@ -1779,28 +1851,40 @@ def ci_trouble(root, worklist, session_id, live_bg, ack_text, ref=None, owned=Fa
             "fixing": fixing,
             "carried": carried_rows,
         }
-    low = (ack_text or "").lower()
-    acked = [r["name"] for r in hard if r["name"].lower() in low]
+    mark = wl_gh.cache_load(marker_p) or {}
+    before = set(mark.get("named") or ()) if mark.get("tip") == tip else set()
+    # The longest name first, each taken out of the text once found: a job whose name continues another one's does not answer for it.
+    low, acked = (ack_text or "").lower(), []
+    for name in sorted((r["name"] for r in hard), key=len, reverse=True):
+        if name.lower() in low:
+            acked.append(name)
+            low = low.replace(name.lower(), "\n")
+    named = before | set(acked)
+    for row in hard:
+        row["named"] = row["name"] in before
+    hard = sorted(hard, key=lambda r: r["name"] in named)
+    memory = {"tip": tip, "named": sorted(named)}
     sig = hashlib.sha1(
         ("%s|%s" % (tip, ",".join(sorted(r["name"] for r in hard)))).encode("utf-8", "replace")
     ).hexdigest()[:12]
-    mark = wl_gh.cache_load(marker_p) or {}
     blocks = int(mark.get("blocks") or 0) if mark.get("sig") == sig else 0
     detail = {
         "info": info,
         "hard": hard,
         "soft": soft,
         "live": live,
-        "acked": acked,
+        "acked": [r["name"] for r in hard if r["name"] in named],
         "n": blocks,
         "carried": carried_rows,
     }
-    if acked or blocks >= CI_MAX_BLOCKS:
+    if named != before:
+        wl_gh.cache_write(marker_p, {**mark, **memory})
+    if acked or blocks >= CI_MAX_BLOCKS or all(r["name"] in named for r in hard):
         return "downgraded", detail
     if hold:
         return "trouble", detail
     # Not a cache (no TTL), but written atomically like one: a half-written marker would reset the block budget.
-    wl_gh.cache_write(marker_p, {"sig": sig, "blocks": blocks + 1})
+    wl_gh.cache_write(marker_p, {"sig": sig, "blocks": blocks + 1, **memory})
     detail["n"] = blocks + 1
     return "trouble", detail
 
@@ -1913,6 +1997,8 @@ def ci_rows_text(rows, _info):
             bits.append(
                 "run %s%s" % (r["run"], " attempt %s" % r["attempt"] if r.get("attempt") else "")
             )
+        if r.get("named"):
+            bits.append("(named before on this head)")
         out.append("  ".join(bits))
         if r.get("job"):
             out.append("        .ci/scripts/ci/ci-trace.py --job %s --errors" % r["job"])

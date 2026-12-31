@@ -4788,6 +4788,10 @@ def _base(rel):
     return str(rel).rsplit("/", 1)[-1]
 
 
+# How many plans beside the PR's own the queued line names; past that it gives their count, and QUEUE.md lists them.
+PR_SCOPE_NAMED_MAX = 3
+
+
 def pr_scope_line(state, root, me8, queued_n, stood):
     """The one queued line (M.N_PR_SCOPE): who the loop is working, how many items and other plans are queued, the next plan, the checks this stop stood down (`stood`, {base: stops parked}), and where the full list is."""
     if state.plans:
@@ -4799,6 +4803,8 @@ def pr_scope_line(state, root, me8, queued_n, stood):
             for p in state.plans
             if p != lead
         ]
+        if len(rest) > PR_SCOPE_NAMED_MAX:
+            rest = ["%d more, see QUEUE.md" % len(rest)]
         named = _base(lead) + (" (+ %s)" % "; ".join(rest) if rest else "")
     else:
         named = "the queue head"
@@ -9316,16 +9322,31 @@ def staffing_text(cap, me8):
     return M.V_READY_UNSTAFFED % {"who": me8, "order": order}
 
 
-def staffing_demand(cap, level, note, me8) -> dict | None:
-    """What `ready-unstaffed` asks for at this effort level: `{"text", "subject", "targets"}`, or None. At `on` (and a plain `off`) everything `ready_unstaffed` names; at `proof` the hand-run checks nobody runs and nothing else (`wl_effort.asks_for_drills`); at a pause nothing."""
+def _without_vm(cap):
+    """The capacity model without the `vm` target and its lane: the VM fleet runs on this computer, and so does a full check."""
     import wl_writersnow
 
+    lane = wl_writersnow.DRILL_LANE % "vm"
+    return {
+        **cap,
+        "targets": [t for t in cap.get("targets") or () if t["target"] != "vm"],
+        "lanes": [ln for ln in cap.get("lanes") or () if ln["id"] != lane],
+    }
+
+
+def staffing_demand(cap, level, note, me8, live_bg=(), root=None) -> dict | None:
+    """What `ready-unstaffed` asks for at this effort level: `{"text", "subject", "targets"}`, or None. At `on` (and a plain `off`) everything `ready_unstaffed` names; at `proof` the hand-run checks nobody runs and nothing else (`wl_effort.asks_for_drills`); at a pause nothing. `vm` is left out while a task of `live_bg` runs a full check (`wl_ci.runs_full_ciquick`) and is back once it ends. A hold that lapsed by age on a target asked for is named with the line that renews it (`wl_writersnow.renewals`)."""
+    import wl_writersnow
+
+    if cap and any(wl_ci.runs_full_ciquick(b.get("command"), root) for b in live_bg or ()):
+        cap = _without_vm(cap)
     if wl_effort.asks_for_drills(level):
         owed = wl_writersnow.drills_owed(cap)
         if not owed:
             return None
         return {
-            "text": M.V_DRILLS_OWED % {"targets": ", ".join(owed), "args": " ".join(owed)},
+            "text": M.V_DRILLS_OWED % {"targets": ", ".join(owed), "args": " ".join(owed)}
+            + wl_writersnow.renewals(cap, owed, me8),
             "subject": ["drill:%s" % t for t in owed],
             "targets": True,
         }
@@ -9333,7 +9354,7 @@ def staffing_demand(cap, level, note, me8) -> dict | None:
     if wl_effort.starts_nothing(level, note) or not any(ready.values()):
         return None
     return {
-        "text": staffing_text(cap, me8),
+        "text": staffing_text(cap, me8) + wl_writersnow.renewals(cap, ready["targets"], me8),
         "subject": ["target:%s" % t for t in ready["targets"]]
         + ["cluster:%s" % c for c in ready["clusters"]]
         + ["lane:%s" % ln for ln in ready["lanes"]],
@@ -9494,6 +9515,8 @@ def _stop_store_freshness(ns):
             getattr(_ru_cfg, "effort", None),
             (getattr(_ru_cfg, "notes", None) or {}).get("effort"),
             me8,
+            live_bg=ns["live_bg"],
+            root=ns["root"],
         )
         if _ru_ask:
             # The verdict segment keeps this key under the concurrency wait while it names a live target (`wait_keeps`).

@@ -3045,3 +3045,76 @@ def test_control_a_verdict_read_that_raises_holds_every_cluster(hold_repo) -> No
     got = cluster_cap(hold_repo, [], answers({}), verdict=_raising_verdict)
     assert got["free"] == []
     assert "verdict module broken" in got["steer_error"]
+
+
+# ---- a hold that lapsed by age while its clause is open (retro of 2026-12-31, section 5) ----------
+
+
+def _demand_over(hold_repo, items, level="proof"):
+    root = hold_repo["root"]
+    survey = root / "survey.md"
+    survey.write_text(HOLD_SURVEY, encoding="utf-8")
+    WN.append_round(root, ME8, str(survey), NOW - datetime.timedelta(minutes=10))
+    model = WN.capacity(
+        WN.read_rounds(root),
+        ME8,
+        root,
+        items,
+        2,
+        set,
+        now=NOW,
+        sig_now=lambda: None,
+        mem_gb=lambda: None,
+        ready=list,
+    )
+    # One startable hand-run check on bench, whatever the survey's drill cell says.
+    for row in model["targets"]:
+        row["drill"] = 1 if row["target"] == "bench" else 0
+    checks = wlfix.import_wl("wl_checks")
+    return checks.staffing_demand(model, level, None, ME8)
+
+
+RENEWED = "runner-hold:bench until:item:ab12cd34 -- %s"
+
+
+def test_a_hold_lapsed_by_age_is_named_with_the_line_that_renews_it(hold_repo) -> None:
+    blocker = hold("ab12cd34", "the blocker", 3000)
+    lapsed = hold("h7", RENEWED % "waits for the blocker", 25 * 60)
+    for level in ("proof", "on"):
+        got = _demand_over(hold_repo, [blocker, lapsed], level)
+        assert got is not None
+        assert "#h7" in got["text"], got["text"]
+        line = "worklist.py --update %s h7 '%s'" % (ME8, RENEWED % "<reason as of now>")
+        assert line in got["text"], got["text"]
+    # The printed note renews the old item: no new one is needed, and the demand is gone.
+    renewed = {**lapsed, "upd": ago(1), "lastnote": RENEWED % "still open today"}
+    status = WN.runner_status(
+        [blocker, renewed], ME8, NOW, resolve=answers({("item", "ab12cd34"): False})
+    )
+    assert status["bench"][0] == "held"
+    assert _demand_over(hold_repo, [blocker, renewed]) is None
+
+
+def test_control_a_lapsed_hold_whose_clause_is_met_or_that_is_prose_prints_no_renewal(
+    hold_repo,
+) -> None:
+    met = [
+        hold("ab12cd34", "the blocker", 3000, state="x"),
+        hold("h7", RENEWED % "waits for the blocker", 25 * 60),
+    ]
+    prose = [hold("h8", "runner-hold:bench -- busy", 25 * 60)]
+    unread = [hold("h9", RENEWED % "waits for an item nobody knows", 25 * 60)]
+    for items in (met, prose, unread):
+        got = _demand_over(hold_repo, items)
+        assert got is not None
+        assert "--update" not in got["text"], got["text"]
+
+
+def test_control_a_lapsed_hold_of_a_target_that_is_not_asked_for_is_not_named(hold_repo) -> None:
+    items = [
+        hold("ab12cd34", "the blocker", 3000),
+        hold("h7", (RENEWED % "waits").replace(":bench", ":hostinger"), 25 * 60),
+    ]
+    got = _demand_over(hold_repo, items)
+    assert got is not None
+    assert "h7" not in got["text"], got["text"]
