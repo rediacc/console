@@ -1,8 +1,10 @@
 """The `orphan` suite: an orphan the daemon executor leaves behind is named by the ops tool and by the CLI listing (PLAN-rmcp-orphan-recovery.md, Design 5, box OR-OP1).
 
-The scenario creates a repository through the daemon, drops its config entry (the state a pre-write-back executor left behind: an image on the machine, no record), then requires two things. `executor_orphans list --target onprem --sqlite <the stack's account database>` prints the daemon's `repo create` event for that repo name, and `rdc repo admin orphan list <machine> --executor-events <that output>` marks the image as executor-created.
+The scenario creates a repository through the daemon and then asks a SECOND CONFIG of the same machine, which has never heard of that repository. For that config the machine holds an image that the daemon made and no record names, which is the state of an orphan. Two things are required. `executor_orphans list --target onprem --sqlite <the stack's account database>` prints the daemon's `repo create` event for that repo name, and `rdc repo admin orphan list <machine> --executor-events <that output>`, asked with the second config, marks the image as executor-created.
 
-THE GUID. The audit schema carries no GUID, so a real event joins the image on its repo name only after the GUID is known. The scenario reads the GUID from the config entry before dropping it and writes it into the events file it hands the listing, which is the step a sweep performs from a host-side image list. The tool's own output must still name the repo, so a missing event fails the scenario.
+THE SECOND CONFIG is a local one in a config home of its own (`<daemon home>/stranger`), made once with `config init`, `machine add` and `config ssh set`, the commands with which the stack enrolls its own config. The home has to be its own: the listing reads every config of its home, and one that names the image protects it. No record is edited or dropped, so an AI agent can run the scenario from start to end. The config that made the repository keeps its record, and the cleanup deletes the repository through it.
+
+THE GUID. The audit schema carries no GUID, so a real event joins the image on its repo name only after the GUID is known. The scenario reads the GUID from the entry in the config that made the repository and writes it into the events file it hands the listing, which is the step a sweep performs from a host-side image list. The tool's own output must still name the repo, so a missing event fails the scenario.
 
 The scenario needs the machines of a `--machines vm` stack and runs against the stack only.
 """
@@ -33,8 +35,36 @@ def _daemon(ctx: Context) -> dict:
     return {"token": ctx.token("caller"), "proxy": ctx.value("ONPREM_DAEMON_URL")}
 
 
-def entry_pointer(name: str) -> str:
-    return "/resources/repositories/%s" % name
+def stranger_home(ctx: Context) -> str:
+    """The config home of the second config, which knows the machine and none of its repositories; made on first use."""
+    home = pathlib.Path(ctx.value("ONPREM_DAEMON_HOME")) / "stranger"
+    marker = home / ".ready"
+    if marker.exists():
+        return str(home)
+    home.mkdir(parents=True, exist_ok=True)
+    for step in (
+        ("config", "init", ctx.config_name()),
+        (
+            "machine",
+            "add",
+            ctx.value("ONPREM_MACHINE_NAME"),
+            "--ip",
+            ctx.value("ONPREM_MACHINE_IP"),
+            "--user",
+            ctx.value("ONPREM_MACHINE_USER"),
+            "--port",
+            ctx.value("ONPREM_MACHINE_PORT"),
+        ),
+        ("config", "ssh", "set", "--key", ctx.value("ONPREM_MACHINE_KEY")),
+    ):
+        done = ctx.rdc(*step, home=str(home))
+        if done.returncode != 0:
+            raise RuntimeError(
+                "making the second config (%s) exited %d: %s"
+                % (" ".join(step[:2]), done.returncode, said(done))
+            )
+    marker.write_text("1\n", encoding="utf-8")
+    return str(home)
 
 
 def _guid_fields(entry: dict) -> list[str]:
@@ -96,8 +126,8 @@ def named_by_tool(events: list[dict], name: str) -> dict | None:
     return next((e for e in events if e.get("repo") == name), None)
 
 
-def listing_marks(ctx: Context, events_file: pathlib.Path, guid: str) -> str | None:
-    """The listing's reason for `guid` when it is an executor orphan, or None; raises when the listing itself fails."""
+def listing_marks(ctx: Context, home: str, events_file: pathlib.Path, guid: str) -> str | None:
+    """The reason that the listing of the config in `home` gives for `guid` when it is an executor orphan, or None; raises when the listing itself fails."""
     done = ctx.rdc(
         "--output",
         "json",
@@ -108,6 +138,7 @@ def listing_marks(ctx: Context, events_file: pathlib.Path, guid: str) -> str | N
         ctx.value("ONPREM_MACHINE_NAME"),
         "--executor-events",
         str(events_file),
+        home=home,
     )
     if done.returncode != 0:
         raise RuntimeError("repo admin orphan list exited %d: %s" % (done.returncode, said(done)))
@@ -119,23 +150,17 @@ def listing_marks(ctx: Context, events_file: pathlib.Path, guid: str) -> str | N
     return None
 
 
-def settle(ctx: Context, guid: str) -> str:
-    """Remove the planted image. Returns "" when the delete exited 0, else the failure text the scenario puts in its verdict."""
+def settle(ctx: Context, name: str) -> str:
+    """Delete the repository through the config that made it, its disk included. Returns "" when the delete exited 0, else the failure text the scenario puts in its verdict."""
     done = ctx.rdc(
         "repo",
-        "admin",
-        "orphan",
         "delete",
-        "%s@%s" % (guid, ctx.value("ONPREM_MACHINE_NAME")),
+        "%s@%s" % (name, ctx.value("ONPREM_MACHINE_NAME")),
+        "--now",
         "--yes",
-        "--force-delete-mounted",
     )
     if done.returncode != 0:
-        return "the planted image %s was not removed (exit %d): %s" % (
-            guid,
-            done.returncode,
-            said(done),
-        )
+        return "cleanup: repo delete %s exited %d: %s" % (name, done.returncode, said(done))
     return ""
 
 
@@ -143,6 +168,7 @@ def settle(ctx: Context, guid: str) -> str:
 def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
     name = "orph-%s" % secrets.token_hex(3)
     machine = ctx.value("ONPREM_MACHINE_NAME")
+    home = stranger_home(ctx)  # before the create, so that a failure here leaves nothing behind
     made = ctx.rdc(
         "repo", "create", name, "--machine", machine, "--size", REPO_SIZE, **_daemon(ctx)
     )
@@ -150,25 +176,12 @@ def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
         return failed(
             "setup: repo create exited %d: %s" % (made.returncode, said(made)), made.returncode
         )
-    listed = ctx.rdc("--output", "json", "repo", "list", "--machine", machine)
-    guid = entry_guid(listed.stdout, name) if listed.returncode == 0 else None
-    if guid is None:
-        ctx.rdc("repo", "delete", name, "--now", "--yes")
-        return failed(_no_guid(listed, name), listed.returncode)
-    dropped = ctx.rdc("config", "field", "unset", "--pointer", entry_pointer(name))
-    if dropped.returncode != 0:
-        ctx.rdc("repo", "delete", name, "--now", "--yes")
-        return failed(
-            "planting: dropping the config entry exited %d: %s"
-            % (dropped.returncode, said(dropped)),
-            dropped.returncode,
-        )
     try:
-        result = _check_listing(ctx, name, guid)
+        result = _judge(ctx, home, name)
     except BaseException:
-        settle(ctx, guid)  # whatever escapes the check, the planted image must not outlive it
+        settle(ctx, name)  # whatever escapes the check, the repository must not outlive it
         raise
-    leftover = settle(ctx, guid)
+    leftover = settle(ctx, name)
     if leftover:
         return failed(
             "%s; %s" % (result.detail, leftover) if not result.ok else leftover, result.code
@@ -176,8 +189,19 @@ def planted_orphan_is_named_by_tool_and_listing(ctx: Context) -> Result:
     return result
 
 
-def _check_listing(ctx: Context, name: str, guid: str) -> Result:
-    """The two requirements of the scenario on a planted orphan `guid` named `name`."""
+def _judge(ctx: Context, home: str, name: str) -> Result:
+    """Read the GUID from the config that made `name`, then require both answers for it."""
+    listed = ctx.rdc(
+        "--output", "json", "repo", "list", "--machine", ctx.value("ONPREM_MACHINE_NAME")
+    )
+    guid = entry_guid(listed.stdout, name) if listed.returncode == 0 else None
+    if guid is None:
+        return failed(_no_guid(listed, name), listed.returncode)
+    return _check_listing(ctx, home, name, guid)
+
+
+def _check_listing(ctx: Context, home: str, name: str, guid: str) -> Result:
+    """The two requirements of the scenario on the image `guid`, made as `name` and unknown to the config in `home`."""
     try:
         events, _ = tool_events(ctx)
         event = named_by_tool(events, name)
@@ -188,7 +212,7 @@ def _check_listing(ctx: Context, name: str, guid: str) -> Result:
         with tempfile.TemporaryDirectory() as scratch:
             events_file = pathlib.Path(scratch) / "events.jsonl"
             events_file.write_text(json.dumps({**event, "guid": guid}) + "\n", encoding="utf-8")
-            reason = listing_marks(ctx, events_file, guid)
+            reason = listing_marks(ctx, home, events_file, guid)
         if reason is None:
             return failed("the listing did not mark %s as an executor orphan" % guid, 0)
         return passed(reason)

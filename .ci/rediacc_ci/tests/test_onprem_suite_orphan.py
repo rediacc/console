@@ -1,6 +1,6 @@
 """Tests for the `orphan` on-premise suite: a stateful fake of the CLI and the daemon, the REAL `executor_orphans` tool reading a real SQLite file the fake seeds when the daemon creates a repository.
 
-The control is the planted orphan whose audit event is absent: the tool then does not name it and the suite must fail.
+The fake keeps the records of each config home apart and refuses an edit of a record, as the CLI refuses it to an AI agent. The controls are an orphan whose audit event is absent, which the tool then does not name, and a listing that does not name the image: the suite must fail on both.
 """
 
 from __future__ import annotations
@@ -9,7 +9,7 @@ import json
 import sqlite3
 import subprocess
 import sys
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING
 
 import pytest
 
@@ -43,11 +43,19 @@ class FakeStack(onprem_stack.Runtime):
     def __init__(self, sqlite_path: pathlib.Path) -> None:
         super().__init__()
         self.sqlite_path = sqlite_path
-        self.entries: dict[str, str] = {}
+        # The records of each config home; the home of the stack's own config is the test's directory.
+        self.owner_home = str(sqlite_path.parent)
+        self.homes: dict[str, dict[str, str]] = {self.owner_home: {}}
+        self.commands: list[tuple[str, list[str]]] = []
+        self.listing_omits_images = False
         self.images: set[str] = set()
         self.emit_event = True
         self.listing_ignores_events = False
-        self.unset_fails = False
+        self.failing: list[str] = []
+
+    @property
+    def entries(self) -> dict[str, str]:
+        return self.homes[self.owner_home]
 
     def seed_event(self, name: str) -> None:
         data = {"machineName": "onprem-1", "repoName": name, "commandPath": "repo create"}
@@ -70,6 +78,17 @@ class FakeStack(onprem_stack.Runtime):
             args = args[2:]
         if args[0] == "--output":
             args = args[2:]
+        home = (env or {})["XDG_CONFIG_HOME"]
+        self.commands.append((home, args))
+        if self.failing and args[: len(self.failing)] == self.failing:
+            return done(argv, 1, "", "refused")
+        if args[:2] == ["config", "init"]:
+            self.homes[home] = {}
+            return done(argv)
+        if home not in self.homes:
+            return done(argv, 1, "", "no config in this home")
+        if args[:2] == ["machine", "add"] or args[:3] == ["config", "ssh", "set"]:
+            return done(argv)
         if args[:2] == ["repo", "create"]:
             self.entries[args[2]] = GUID
             self.images.add(GUID)
@@ -80,11 +99,6 @@ class FakeStack(onprem_stack.Runtime):
             if "--machine" not in args:
                 return done(argv, 2, "", "A target machine (-m) or cluster (--cluster) is required")
             return answer(argv, [{"name": n, "guid": g} for n, g in self.entries.items()])
-        if args[:3] == ["config", "field", "unset"]:
-            if self.unset_fails:
-                return done(argv, 1, "", "refused")
-            self.entries.pop(args[4].rsplit("/", 1)[1], None)
-            return done(argv)
         if args[:4] == ["repo", "admin", "orphan", "list"]:
             events = []
             if "--executor-events" in args and not self.listing_ignores_events:
@@ -92,7 +106,8 @@ class FakeStack(onprem_stack.Runtime):
                 with open(path, encoding="utf-8") as handle:
                     events = [json.loads(line) for line in handle if line.strip()]
             rows = []
-            for image in sorted(self.images - set(self.entries.values())):
+            unnamed = self.images - set(self.homes[home].values())
+            for image in [] if self.listing_omits_images else sorted(unnamed):
                 hit = any(e.get("guid") == image for e in events)
                 reason = (
                     "Created by the hosted executor, config write discarded"
@@ -101,11 +116,8 @@ class FakeStack(onprem_stack.Runtime):
                 )
                 rows.append({"guid": image, "verdict": "orphaned", "reason": reason})
             return answer(argv, rows)
-        if args[:4] == ["repo", "admin", "orphan", "delete"]:
-            self.images.discard(args[4].split("@")[0])
-            return done(argv)
         if args[:2] == ["repo", "delete"]:
-            self.entries.pop(args[2], None)
+            self.images.discard(self.homes[home].pop(args[2].split("@")[0], ""))
             return done(argv)
         return done(argv, 2, "", "unscripted: %s" % " ".join(args))
 
@@ -128,6 +140,10 @@ def _ctx(stack: FakeStack, tmp_path: pathlib.Path) -> scenarios.Context:
         "ONPREM_ACCOUNT_URL": "http://127.0.0.1:4910",
         "ONPREM_CONFIG_NAME": "onprem-stack",
         "ONPREM_MACHINE_NAME": "onprem-1",
+        "ONPREM_MACHINE_IP": "192.168.111.11",
+        "ONPREM_MACHINE_USER": "tester",
+        "ONPREM_MACHINE_PORT": "22",
+        "ONPREM_MACHINE_KEY": str(tmp_path / "machine.key"),
         "ONPREM_CALLER_TOKEN_FILE": str(tmp_path / "caller.token"),
         "ONPREM_ACCOUNT_SQLITE": str(stack.sqlite_path),
     }
@@ -172,13 +188,66 @@ def test_a_listing_that_ignores_the_events_fails(stack: FakeStack, tmp_path: pat
     assert "did not mark" in verdict["detail"]
 
 
-def test_a_config_entry_that_cannot_be_dropped_fails_setup(
+def test_control_a_listing_that_does_not_name_the_image_fails(
     stack: FakeStack, tmp_path: pathlib.Path
 ) -> None:
-    stack.unset_fails = True
+    stack.listing_omits_images = True
     verdict = _run(stack, tmp_path)
     assert verdict["ok"] is False
-    assert "dropping the config entry" in verdict["detail"]
+    assert "did not mark" in verdict["detail"]
+    assert stack.images == set()
+
+
+def test_control_the_config_that_made_the_image_does_not_name_it(
+    stack: FakeStack, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Asked with the config that has the record, the listing protects the image, so the second config is what makes it an orphan."""
+    monkeypatch.setattr(orphan, "stranger_home", lambda _ctx: stack.owner_home)
+    verdict = _run(stack, tmp_path)
+    assert verdict["ok"] is False
+    assert "did not mark" in verdict["detail"]
+
+
+def test_the_listing_is_asked_with_a_second_config_and_no_record_is_edited(
+    stack: FakeStack, tmp_path: pathlib.Path
+) -> None:
+    assert _run(stack, tmp_path)["ok"] is True
+    second = str(tmp_path / "stranger")
+    listings = [home for home, args in stack.commands if args[2:4] == ["orphan", "list"]]
+    assert listings == [second]
+    assert [args[:2] for home, args in stack.commands if home == second] == [
+        ["config", "init"],
+        ["machine", "add"],
+        ["config", "ssh"],
+        ["repo", "admin"],
+    ]
+    assert not [args for _, args in stack.commands if args[:2] == ["config", "field"]]
+
+
+def test_the_second_config_is_made_once(stack: FakeStack, tmp_path: pathlib.Path) -> None:
+    assert _run(stack, tmp_path)["ok"] is True
+    assert _run(stack, tmp_path)["ok"] is True
+    assert len([args for _, args in stack.commands if args[:2] == ["config", "init"]]) == 1
+
+
+def test_a_second_config_that_cannot_be_made_fails_before_an_app_is_made(
+    stack: FakeStack, tmp_path: pathlib.Path
+) -> None:
+    stack.failing = ["machine", "add"]
+    verdict = _run(stack, tmp_path)
+    assert verdict["ok"] is False
+    assert "making the second config (machine add) exited 1" in verdict["detail"]
+    assert not [args for _, args in stack.commands if args[:2] == ["repo", "create"]]
+
+
+def test_a_repository_without_a_guid_fails_setup_and_is_deleted(
+    stack: FakeStack, tmp_path: pathlib.Path
+) -> None:
+    stack.failing = ["repo", "list"]
+    verdict = _run(stack, tmp_path)
+    assert verdict["ok"] is False
+    assert "no GUID" in verdict["detail"]
+    assert stack.images == set()
 
 
 def test_entry_guid_reads_the_named_entry_only() -> None:
@@ -189,7 +258,7 @@ def test_entry_guid_reads_the_named_entry_only() -> None:
 
 
 def test_entry_guid_reads_the_repository_field_not_a_neighbour() -> None:
-    """Review 6bb1e3c0.3: a GUID in another field of the entry is never the one settle() deletes."""
+    """Review 6bb1e3c0.3: a GUID in another field of the entry is never the one the listing is asked for."""
     other = "11111111-2222-3333-4444-555555555555"
     entry = {"name": "a", "parentGuid": other, "tags": {"latest": {"repositoryGuid": GUID}}}
     assert orphan.entry_guid(json.dumps({"data": [entry]}), "a") == GUID
@@ -199,31 +268,25 @@ def test_entry_guid_reads_the_repository_field_not_a_neighbour() -> None:
 
 
 def test_a_planted_image_that_cannot_be_removed_fails_the_scenario(
-    stack: FakeStack, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
+    stack: FakeStack, tmp_path: pathlib.Path
 ) -> None:
     """Review 6bb1e3c0.1 and .2: settle()'s failed delete reaches the verdict."""
-    monkeypatch.setattr(
-        orphan, "settle", lambda _ctx, guid: "the planted image %s was not removed" % guid
-    )
+    stack.failing = ["repo", "delete"]
     verdict = _run(stack, tmp_path)
     assert verdict["ok"] is False
-    assert "was not removed" in verdict["detail"]
+    assert "cleanup: repo delete" in verdict["detail"]
 
 
 def test_an_unexpected_exception_from_the_check_still_settles_the_planted_image(
     stack: FakeStack, tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Review 9fd46437.1: an OSError out of the listing check must not skip settle()."""
-    settled: list[str] = []
 
-    def boom(_ctx: object, _name: str, _guid: str) -> None:
+    def boom(*_args: object) -> None:
         raise OSError("tempfile refused")
 
     monkeypatch.setattr(orphan, "_check_listing", boom)
-    monkeypatch.setattr(
-        orphan, "settle", lambda _ctx, guid: cast("Any", settled).append(guid) or ""
-    )
     ctx = _ctx(stack, tmp_path)
     with pytest.raises(OSError, match="tempfile refused"):
         orphan.planted_orphan_is_named_by_tool_and_listing(ctx)
-    assert settled, "the planted image was left on the machine"
+    assert stack.images == set(), "the image was left on the machine"
