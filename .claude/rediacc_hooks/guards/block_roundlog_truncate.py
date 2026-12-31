@@ -439,11 +439,38 @@ _TEXT_METHODS = frozenset(
 )
 
 
+# The git verbs that print and change no file.
+_GIT_READS = frozenset(("show", "diff", "log", "ls-files", "rev-parse", "status"))
+
+
+def _is_git_read(node):
+    """`subprocess.run(['git', 'show', '<word>', ...])` with every word written out and no shell: it is handed no value of the program and expands no glob. `--output` writes a file, so a word that begins with it counts as no read."""
+    func, args = node.func, node.args
+    if not (
+        isinstance(func, ast.Attribute)
+        and isinstance(func.value, ast.Name)
+        and (func.value.id, func.attr) == ("subprocess", "run")
+        and len(args) == 1
+        and isinstance(args[0], ast.List)
+        and all(
+            k.arg in ("cwd", "capture_output", "text", "check", "timeout") for k in node.keywords
+        )
+    ):
+        return False
+    words = [a.value for a in args[0].elts if isinstance(a, ast.Constant)]
+    return (
+        len(words) == len(args[0].elts) > 1
+        and words[0] == "git"
+        and words[1] in _GIT_READS
+        and not any(str(w).startswith("--output") for w in words)
+    )
+
+
 class _DropPatternGlobs(ast.NodeTransformer):
-    """A tree without its `glob` imports and its `glob` calls on written-out patterns: such a call is handed no value of the program, and its pattern is judged as a literal of its own."""
+    """A tree without its `glob` and `subprocess` imports, its `glob` calls on written-out patterns and its written-out git reads (`_is_git_read`): such a call is handed no value of the program, and its words are judged as literals of their own. Any other use of either module still stands in the code by its name."""
 
     def visit_Import(self, node):
-        node.names = [a for a in node.names if a.name != "glob"]
+        node.names = [a for a in node.names if a.name not in ("glob", "subprocess") or a.asname]
         return node if node.names else ast.Pass()
 
     def visit_Call(self, node):
@@ -457,6 +484,8 @@ class _DropPatternGlobs(ast.NodeTransformer):
             and all(isinstance(a, ast.Constant) for a in node.args)
             and all(isinstance(k.value, ast.Constant) for k in node.keywords)
         ):
+            return ast.Constant("")
+        if _is_git_read(node):
             return ast.Constant("")
         return node
 

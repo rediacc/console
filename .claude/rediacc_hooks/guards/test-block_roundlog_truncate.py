@@ -457,6 +457,32 @@ CASES = [
         "python3 - <<'PY'\nimport glob, os\np = os.environ['TARGET']\nopen(p, 'w').write(open(p).read().replace('/**\\n * Old `doc`.\\n */\\n', ''))\nfor q in glob.glob('packages/www/docs/*/a.md'):\n    print(q)\nPY",
         False,
     ),
+    # A written-out git read takes no text of the program: an edit script with one in a folder held by a name was refused for the JSDoc text it lays (rc 2, 2026-12-31, #481915e4).
+    (
+        "an edit script with a JSDoc text beside a written-out git show",
+        "python3 - <<'PY'\nimport subprocess\nR = open('r').read()\nh = subprocess.run(['git', 'show', 'HEAD:a.json'], capture_output=True, text=True, cwd=R).stdout\np = 'src/a.ts'\ns = open(p).read()\ns = s[:9] + '\\n/** What it `starts`. */\\n' + s[9:]\nopen(p, 'w').write(s)\nPY",
+        False,
+    ),
+    (
+        "the same beside a git show that writes a file (control)",
+        "python3 - <<'PY'\nimport subprocess\nR = open('r').read()\nh = subprocess.run(['git', 'show', '--output=x', 'HEAD:a.json'], cwd=R).stdout\np = 'src/a.ts'\ns = open(p).read()\ns = s[:9] + '\\n/** What it `starts`. */\\n' + s[9:]\nopen(p, 'w').write(s)\nPY",
+        True,
+    ),
+    (
+        "the same beside a git checkout (control)",
+        "python3 - <<'PY'\nimport subprocess\nR = open('r').read()\nh = subprocess.run(['git', 'checkout', 'a.json'], cwd=R).stdout\np = 'src/a.ts'\ns = open(p).read()\ns = s[:9] + '\\n/** What it `starts`. */\\n' + s[9:]\nopen(p, 'w').write(s)\nPY",
+        True,
+    ),
+    (
+        "the same beside a git read through a shell (control)",
+        "python3 - <<'PY'\nimport subprocess\nR = open('r').read()\nh = subprocess.run(['git', 'show'], cwd=R, shell=True).stdout\np = 'src/a.ts'\ns = open(p).read()\ns = s[:9] + '\\n/** What it `starts`. */\\n' + s[9:]\nopen(p, 'w').write(s)\nPY",
+        True,
+    ),
+    (
+        "the same beside a git read of a value (control)",
+        "python3 - <<'PY'\nimport subprocess\nR = open('r').read()\nh = subprocess.run(['git', 'show', open('x').read()], cwd=R).stdout\np = 'src/a.ts'\ns = open(p).read()\ns = s[:9] + '\\n/** What it `starts`. */\\n' + s[9:]\nopen(p, 'w').write(s)\nPY",
+        True,
+    ),
     # The picture library was no known module, so the text such a script searches for was read as a glob (rc 2, 2026-12-29).
     (
         "an edit script that cuts a picture too",
