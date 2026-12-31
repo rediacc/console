@@ -1095,6 +1095,47 @@
           "role": "version",
           "arg": "GOIMPORTS_VERSION",
           "expect": 1
+        },
+        {
+          "repo": "private/renet",
+          "file": ".ci/scripts/quality/format.sh",
+          "role": "version",
+          "match": "^GOIMPORTS_VERSION=\"(?<value>[^\"]+)\"",
+          "label": "private/renet .ci/scripts/quality/format.sh GOIMPORTS_VERSION",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
+      "id": "devcontainer:gotestsum",
+      "kind": "leaf",
+      "name": "gotestsum, which runs the engine's unit tests on GitHub",
+      "driver": "devcontainer",
+      "source": {
+        "type": "go-list",
+        "module": "gotest.tools/gotestsum"
+      },
+      "goModule": "gotest.tools/gotestsum",
+      "safety": {
+        "mode": "release-age",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.devcontainer-upgrade-blocklist"
+      ],
+      "gates": [
+        "check:ci-pin-registry"
+      ],
+      "sites": [
+        {
+          "repo": "private/renet",
+          "file": ".ci/scripts/test/run-tests.sh",
+          "role": "version",
+          "match": "^GOTESTSUM_VERSION=\"(?<value>[^\"]+)\"",
+          "label": "private/renet .ci/scripts/test/run-tests.sh GOTESTSUM_VERSION",
+          "expect": 1
         }
       ],
       "derive": [],

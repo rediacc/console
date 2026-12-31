@@ -2276,6 +2276,7 @@
         "pkg/chunkstore",
         "pkg/functions",
         "pkg/hub",
+        "pkg/infra/vm/qemu",
         "pkg/installs",
         "pkg/list",
         "pkg/restorepath"
