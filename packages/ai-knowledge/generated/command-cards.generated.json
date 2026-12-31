@@ -4099,11 +4099,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "82fce681e629e913dbe29f0457118b1aec1ba1a54d34c7f80518608a1af4af87"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "87bf02f9ec7ecb805e198a7510c06e93cbfc8714849d687b2f41bb8b33a0fe03"
       },
-      "sourcesHash": "37d5650dbb9d7a392ad2e090c2c8dba354c4179c3858b3c6c7d7fd4139437f60"
+      "sourcesHash": "573cd1c0f46bc7d6f100cc6151c4c97844aca0055bad6350ee80ec76467f37ed"
     },
     "repo prune": {
       "purpose": "Reports and reclaims the Docker storage of a repository.",
