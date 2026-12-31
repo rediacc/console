@@ -58,15 +58,16 @@ const execLines = (service: string) =>
     .map((l) => l.slice('ExecStart='.length));
 
 describe('the snapshot service', () => {
-  it('runs verify after the snapshot with the same scope flags, so a failed snapshot stops it', () => {
+  it('runs verify after the snapshot with the same scope flags, in the shell of the unit', () => {
     const units = render({ exclude: ['gitlab'] });
     const lines = execLines(units.get('nightly')?.serviceContent ?? '');
-    expect(lines).toHaveLength(2);
-    expect(lines[0]).toContain(' backup snapshot ');
-    expect(lines[1]).toBe(
-      `${RENET} backup verify --datastore ${WK_DATASTORE_PATH} --exclude-repo ${G.gitlab} --level spot`
+    expect(lines).toHaveLength(1);
+    const [snapshot, verify] = lines[0].split(' ; [ -n "$$t" ] || { ');
+    expect(snapshot).toContain(` run ${RENET} backup snapshot `);
+    expect(snapshot).toContain(`--exclude-repo ${G.gitlab}`);
+    expect(verify).toContain(
+      ` run ${RENET} backup verify --datastore ${WK_DATASTORE_PATH} --exclude-repo ${G.gitlab} --level spot ; `
     );
-    expect(lines[0]).toContain(`--exclude-repo ${G.gitlab}`);
   });
 
   it('names the failure report as OnFailure', () => {

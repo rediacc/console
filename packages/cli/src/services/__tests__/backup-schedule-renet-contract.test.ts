@@ -269,8 +269,8 @@ const MATRIX: Record<string, ScheduledStrategy> = {
 const RENET_PATH = '/usr/lib/rediacc/renet/current/renet';
 
 /**
- * The renet commands of one ExecStart. A unit with several destinations runs them in one isolating `sh -c`
- * (isolateCommands: `rc=0; run <cmd> ; ... exit $$rc`, behind HAND_ON_THE_TERM), and each command inside must parse like a bare one. Any
+ * The renet commands of one ExecStart. A unit with a verify or several destinations runs them in one isolating `sh -c`
+ * (isolateCommands: `rc=0; run <cmd> ; ... exit $$rc`, behind HAND_ON_THE_TERM, with the verify in braces as the last one), and each command inside must parse like a bare one. Any
  * other ExecStart must be a bare renet command, so a wrapper of another shape (double quotes, bash, env) throws
  * rather than hiding its commands from this contract.
  */
@@ -282,7 +282,13 @@ function renetCommandsOf(execStart: string): string[] {
     assertBareRenetCommand(execStart);
     return [execStart];
   }
-  const parts = wrapper[1].slice(HAND_ON_THE_TERM.length + 1).split('; ');
+  const parts = wrapper[1]
+    .slice(HAND_ON_THE_TERM.length + 1)
+    .replace(
+      /\[ -n "\$\$t" \] \|\| \{ s=\$\$rc; r=22; (run [^;]* ;) \[ "\$\$t\/\$\$r" != 1\/22 \] \|\| rc=\$\$s; \}; /,
+      '$1 '
+    )
+    .split('; ');
   const commands = parts.slice(1, -1);
   if (
     !wrapper[1].startsWith(`${HAND_ON_THE_TERM} `) ||

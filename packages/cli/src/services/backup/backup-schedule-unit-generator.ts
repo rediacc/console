@@ -329,33 +329,51 @@ export function buildBackupCommands(
  * systemd stops a oneshot at its first failing ExecStart=, which would skip every later destination, and `ExecStart=-`
  * would run them all but report success. With more than one command they run in ONE `sh -c`: each is followed by
  * `|| rc=1`, so the next still runs, and the shell exits non-zero when any failed, which is what OnFailure= and the
- * dead-man check key on. `$$` is systemd's escape for a literal dollar sign. A single command stays bare. The stop
- * signal reaches the shell alone (stopDirectives), which hands it on.
+ * dead-man check key on. `$$` is systemd's escape for a literal dollar sign. The stop signal reaches the shell alone
+ * (stopDirectives), which hands it on.
+ *
+ * `verify` checks what the run has left on the machine, so it follows a run that failed too: one repository that fails does not
+ * leave the others unchecked. A failed verify fails the unit. It is not begun once the shell was told to stop, and a stop during it
+ * leaves the end of the run as it was, since the run itself is complete. A single command without a verify stays bare.
  *
  * The form `run <command> ;`, with one space before the `;`, is a contract: renet reads the destinations of a schedule from it, each
  * `backup snapshot` up to the `;` being one, with the store that its `--store <id>` names and the home store without one.
  */
-export function isolateCommands(commands: string[]): string[] {
-  if (commands.length <= 1) return commands;
+export function isolateCommands(commands: string[], verify?: string): string[] {
+  if (commands.length <= 1 && verify === undefined) return commands;
   // The space before the `;` ends the last value for whoever reads the unit as text (readRecordedScheduleOrigins).
-  const script = `${HAND_ON_THE_TERM} rc=0; ${commands.map((c) => `run ${c} ;`).join(' ')} exit $$rc`;
+  const runs = commands.map((c) => `run ${c} ;`);
+  if (verify !== undefined) {
+    runs.push(
+      `[ -n "$$t" ] || { s=$$rc; r=${TOLD_TO_STOP}; run ${verify} ; [ "$$t/$$r" != 1/${TOLD_TO_STOP} ] || rc=$$s; };`
+    );
+  }
+  const script = `${HAND_ON_THE_TERM} rc=0; ${runs.join(' ')} exit $$rc`;
   return [`/bin/sh -c ${shellQuote(script)}`];
 }
 
 /** The exit code of `renet backup snapshot` for a run that was told to stop, with every app running again and nothing failed. */
 export const TOLD_TO_STOP = 22;
+/** What a shell says of a command that SIGTERM has ended. systemd takes that for a good end of a command of its own. */
+const ENDED_BY_TERM = 143;
 
 /**
- * For the shell of a unit with several commands: it hands a SIGTERM on to the command that runs, waits until that has ended,
+ * For the shell of a unit: it hands a SIGTERM on to the command that runs, waits until that has ended,
  * and begins no other one. `wait` returns early when the signal comes, so it is asked again for as long as the command is
- * there. `rc` becomes {@link TOLD_TO_STOP} only when the shell itself was told to stop, the command ended with it, and none
- * before had failed. Every other end that is not 0 makes it 1, and so does a command that is not begun after a good one.
+ * there. `rc` becomes {@link TOLD_TO_STOP} only when the shell itself was told to stop, the command ended with it or by the signal,
+ * and none before had failed. Every other end that is not 0 makes it 1, and so does a command that is not begun after a good one.
+ *
+ * `tell` says it twice, a second apart: between the fork and the exec the new process still has the handler of this shell, which
+ * swallows the first one. The second one goes only to a child of this shell, since the number can be somebody else's by then.
+ * renet takes what comes within three seconds as one stop.
  */
 export const HAND_ON_THE_TERM =
-  't=; p=; hand_on() { t=1; [ -z "$$p" ] || kill $$p; }; trap hand_on TERM; ' +
+  't=; p=; tell() { kill $$p; ( sleep 1; while read k v; do [ "$$k$$v" != "PPid:$$$$" ] || kill $$p; done < /proc/$$p/status ) 2>/dev/null & }; ' +
+  'hand_on() { t=1; [ -z "$$p" ] || tell; }; trap hand_on TERM; ' +
   'run() { if [ -n "$$t" ]; then [ $$rc != 0 ] || rc=1; return; fi; ' +
-  '"$$@" & p=$$!; [ -z "$$t" ] || kill $$p; wait $$p; r=$$?; ' +
+  '"$$@" & p=$$!; [ -z "$$t" ] || tell; wait $$p; r=$$?; ' +
   'while kill -0 $$p 2>/dev/null; do wait $$p; r=$$?; done; p=; ' +
+  `[ "$$t/$$r" != 1/${ENDED_BY_TERM} ] || r=${TOLD_TO_STOP}; ` +
   `if [ "$$t/$$r/$$rc" = 1/${TOLD_TO_STOP}/0 ]; then rc=${TOLD_TO_STOP}; elif [ $$r != 0 ]; then rc=1; fi; };`;
 
 /**
@@ -419,9 +437,9 @@ function cpuQuotaDirective(strategy: BackupStrategyConfig, cpuCount: number | un
  *
  * cold (1890s): renet lets the stops under way finish (at most 15 minutes) and only then starts every stopped app again (at most 15 minutes more, both coldRestartTimeout). After that it has 30 s to end. The window is the sum of the three and a minute of slack: one that ends earlier would SIGKILL renet in the middle of the start and leave the apps down.
  *
- * KillMode=mixed: the signal goes to renet alone, and not to the docker client with which it is just stopping or starting an app. With several commands it goes to their shell, which hands it on ({@link HAND_ON_THE_TERM}): a shell that ends at the signal would make systemd SIGKILL renet at once, and its exit code would be lost.
+ * KillMode=mixed: the signal goes to renet alone, and not to the docker client with which it is just stopping or starting an app. Where the commands have a shell it goes to that, which hands it on ({@link HAND_ON_THE_TERM}): a shell that ends at the signal would make systemd SIGKILL renet at once, and its exit code would be lost.
  *
- * SuccessExitStatus: a run that was told to stop has not failed ({@link TOLD_TO_STOP}), so OnFailure= starts no alert. systemd begins no further ExecStart= of a unit that it stops, so the spot verify does not follow. A unit that runs into one of its timeouts stays failed.
+ * SuccessExitStatus: a run that was told to stop has not failed ({@link TOLD_TO_STOP}), so OnFailure= starts no alert. The spot verify does not follow then. A unit that runs into one of its timeouts stays failed.
  */
 function stopDirectives(mode: BackupStrategyConfig['mode']): string {
   return `KillMode=mixed\nTimeoutStopSec=${isCold(mode) ? 1890 : 90}\nSuccessExitStatus=${TOLD_TO_STOP}`;
@@ -498,16 +516,13 @@ export function generateServiceUnit(
     accountServer,
     renetHasStoreFlag
   );
-  // The spot verify is a second ExecStart of a oneshot unit: systemd runs them in order and stops at the first failure, so a failed snapshot is never verified, and a failed verify fails the unit (and with it OnFailure=). It carries the snapshot's scope; `scope ?? unresolved` already threw above for a name-bearing strategy.
+  // It carries the snapshot's scope; `scope ?? unresolved` already threw above for a name-bearing strategy.
   const verify = verifySettings(strategy);
-  const verifyLines: string[] = [];
-  if (!verify.off && verify.spotAfterRun) {
-    verifyLines.push(spotVerifyCommand(remoteRenetPath, datastore, scope ?? { exclude: [] }));
-  }
-  const execLines = [
-    ...isolateCommands(commands).map((cmd) => `ExecStart=${cmd}`),
-    ...verifyLines.map((cmd) => `ExecStart=${cmd}`),
-  ];
+  const spotVerify =
+    !verify.off && verify.spotAfterRun
+      ? spotVerifyCommand(remoteRenetPath, datastore, scope ?? { exclude: [] })
+      : undefined;
+  const execLines = isolateCommands(commands, spotVerify).map((cmd) => `ExecStart=${cmd}`);
   const envFileLine =
     Object.keys(envVars).length > 0 ? `EnvironmentFile=${envFilePath(strategyName)}\n` : '';
   const renewLine = `ExecStartPre=${licenseRenewCommand(remoteRenetPath)}\n`;

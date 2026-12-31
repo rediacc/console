@@ -27,6 +27,8 @@ import {
 
 const UNITS = '/etc/systemd/system/rediacc-backup-*';
 const SNAPSHOT = ' backup snapshot ';
+/** Ends a command in the shell line of a unit, where others can follow it: the next destination, or the verify. */
+const COMMAND_END = ' ;';
 const CALENDAR = 'OnCalendar=';
 /** Every setting by which a person can give a timer a time: OnCalendar, OnUnitActiveSec and the others. */
 const ANY_TIME = '^[[:space:]]*On[A-Z][A-Za-z]*[[:space:]]*=';
@@ -123,6 +125,7 @@ export function parseSnapshots(output: string): DeployedSnapshot[] {
       .slice(colon + 1)
       .split(SNAPSHOT)
       .slice(1)
+      .map((rest) => rest.split(COMMAND_END)[0])
       .map((command) => ({
         unit,
         datastore: flagValues(command, '--datastore').at(0),

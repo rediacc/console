@@ -297,7 +297,7 @@ describe('generateServiceUnit', () => {
       WK_DATASTORE_PATH,
       '/usr/bin/renet'
     );
-    expect(serviceContent).toContain('ExecStart=/usr/bin/renet backup snapshot');
+    expect(serviceContent).toContain(' run /usr/bin/renet backup snapshot');
     // Converted to bytes/second: `backup snapshot --bwlimit` is an Int64, and the unit-suffixed '6M' the schema declares would die at cobra's flag parse inside the timer, at run time, on a machine nobody is watching.
     expect(serviceContent).toContain('--bwlimit 6000000');
     expect(serviceContent).not.toContain('--bwlimit 6M');
@@ -396,12 +396,15 @@ describe('generateServiceUnit', () => {
       generator.generateAdhocServiceUnit('nightly', commands, 8, 50, mode);
 
     const two = [HOSTED_DEST, { ...HOSTED_DEST, name: 'second', target: 'second' }];
-    for (const unit of [scheduled('cold', [HOSTED_DEST]), once('cold', ['renet a'])]) {
-      expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=1890\nSuccessExitStatus=22\n');
-      expect(unit).not.toContain('/bin/sh');
-    }
-    // The shell that runs several commands has to hand the signal on: `mixed` kills renet as soon as the shell has ended.
-    for (const unit of [scheduled('cold', two), once('cold', ['renet a', 'renet b'])]) {
+    const single = once('cold', ['renet a']);
+    expect(single).toContain('\nKillMode=mixed\nTimeoutStopSec=1890\nSuccessExitStatus=22\n');
+    expect(single).not.toContain('/bin/sh');
+    // The shell that runs several commands, or one and its verify, has to hand the signal on: `mixed` kills renet as soon as the shell has ended.
+    for (const unit of [
+      scheduled('cold', [HOSTED_DEST]),
+      scheduled('cold', two),
+      once('cold', ['renet a', 'renet b']),
+    ]) {
       expect(unit).toContain('\nKillMode=mixed\nTimeoutStopSec=1890\nSuccessExitStatus=22\n');
       expect(unit).toContain('trap hand_on TERM');
     }
@@ -454,7 +457,7 @@ describe('generateServiceUnit', () => {
     // The '-' prefix is the whole point: a refused renewal (one lapsed repo, a network blip) and an older renet that does not know the `license` verb must both leave the backup running.
     expect(serviceContent).toContain('ExecStartPre=-/usr/bin/renet license renew --jitter 45s');
     const preIdx = serviceContent.indexOf('ExecStartPre=');
-    const execIdx = serviceContent.indexOf('ExecStart=/usr/bin/renet backup');
+    const execIdx = serviceContent.indexOf('\nExecStart=');
     expect(preIdx).toBeGreaterThanOrEqual(0);
     expect(execIdx).toBeGreaterThan(preIdx);
   });

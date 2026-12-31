@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { WK_BENCH_ORIGIN, WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { BackupStrategyConfig, BackupStrategyDestination } from '../../../types/index.js';
+import { parseSnapshots } from '../backup-schedule-deployed.js';
 import { computeDesiredUnits } from '../backup-schedule-reconcile.js';
 import type { ScheduleUnitSpec } from '../backup-schedule-targets.js';
 import {
@@ -18,6 +19,7 @@ import {
   cronToOnCalendar,
   generateAlertServiceUnit,
   generateServiceUnit,
+  HAND_ON_THE_TERM,
   isolateCommands,
 } from '../backup-schedule-unit-generator.js';
 
@@ -66,11 +68,12 @@ describe('--expect-account-server in scheduled units', () => {
       undefined,
       ORIGIN
     );
-    const [snapshot, ...rest] = execLines(serviceContent);
+    const [snapshot, verify] = execLines(serviceContent)[0].split(' backup verify ');
     expect(snapshot).toContain(' backup snapshot ');
     expect(snapshot).toContain(` --expect-account-server ${ORIGIN}`);
     // The spot verify reads local files and mints no session; renet's verify has no such flag.
-    for (const line of rest) expect(line).not.toContain('--expect-account-server');
+    expect(verify).toContain('--level spot');
+    expect(verify).not.toContain('--expect-account-server');
   });
 
   it('writes the flag into the failure report, which mints a session too', () => {
@@ -230,16 +233,19 @@ describe('one snapshot command per enabled destination', () => {
       true
     );
     const lines = execLines(serviceContent);
-    const [isolated, ...rest] = lines;
+    expect(lines).toHaveLength(1);
+    const [isolated] = lines;
     expect(isolated.startsWith("/bin/sh -c '")).toBe(true);
     const first = isolated.indexOf('--store eu-west');
     const second = isolated.indexOf('--store office-rustfs');
     expect(first).toBeGreaterThan(0);
     expect(second).toBeGreaterThan(first);
-    expect(isolated.match(/; run \S*renet /g)).toHaveLength(2);
+    // Both snapshots, and behind them the spot verify, which names no store.
+    expect(
+      isolated.match(/ run \S*renet backup \w+ /g)?.map((c) => c.trim().split(' ').at(-1))
+    ).toEqual(['snapshot', 'snapshot', 'verify']);
+    expect(isolated.slice(isolated.indexOf(' backup verify '))).not.toContain('--store');
     expect(isolated.endsWith(" exit $$rc'")).toBe(true);
-    // The spot verify stays its own line after the group, so a failed snapshot is still never verified.
-    for (const line of rest) expect(line).not.toContain('--store');
   });
 
   it('writes each command as `run <command> ;`, the form from which renet reads the destinations', () => {
@@ -253,6 +259,14 @@ describe('one snapshot command per enabled destination', () => {
     for (const command of commands) expect(line).toContain(` run ${command} ; `);
     expect(storesOf(line)).toEqual(['home', 'eu-west', 'office-rustfs']);
     expect(storesOf(isolateCommands(build([office]))[0])).toEqual(['office-rustfs']);
+    // The verify behind them is no destination.
+    const verify = 'renet backup verify --datastore /d --level spot';
+    expect(storesOf(isolateCommands(commands, verify)[0])).toEqual([
+      'home',
+      'eu-west',
+      'office-rustfs',
+    ]);
+    expect(storesOf(isolateCommands(build([office]), verify)[0])).toEqual(['office-rustfs']);
   });
 
   it('executes the isolation as written: first fails, second still runs, exit is non-zero', () => {
@@ -274,16 +288,21 @@ describe('one snapshot command per enabled destination', () => {
         join(dir, 'one.sh'),
         `trap 'sleep 0.3; echo "$1 brought back"; exit $4' TERM\necho "$1 began"\ni=0\nwhile [ $i -lt $2 ]; do sleep 0.1; i=$((i+1)); done\necho "$1 done"\nexit $3\n`
       );
+      // One that knows nothing of a stop, as `renet backup verify`: the signal itself ends it.
+      writeFileSync(join(dir, 'bare.sh'), 'echo "$1 began"\nexec sleep "$2"\n');
     });
     afterAll(() => rmSync(dir, { recursive: true }));
 
     /** Runs the line of the unit, and tells its shell to stop once `stopAt` is printed. */
     const run = (
       commands: string[],
-      stopAt?: string
+      stopAt?: string,
+      verify?: string
     ): Promise<{ out: string[]; code: number | null }> =>
       new Promise((resolve) => {
-        const line = isolateCommands(commands.map((c) => `sh ${join(dir, 'one.sh')} ${c}`))[0]
+        const program = (c: string) =>
+          `sh ${join(dir, c.startsWith('!') ? 'bare.sh' : 'one.sh')} ${c}`;
+        const line = isolateCommands(commands.map(program), verify && program(verify))[0]
           .replace(/^\/bin\/sh -c '(.*)'$/, '$1')
           .replaceAll('$$', '$');
         const shell = spawn('/bin/sh', ['-c', line]);
@@ -355,6 +374,137 @@ describe('one snapshot command per enabled destination', () => {
     ])('%s', async (_what, commands, stopAt, code, out) => {
       expect(await run(commands, stopAt)).toEqual({ out, code });
     });
+
+    const A = ['A began', 'A done'];
+    const B = ['B began', 'B done'];
+    const V = ['V began', 'V done'];
+    it.each([
+      ['all good', ['A 1 0 22'], '', 0, [...A, ...V]],
+      ['two, all good', ['A 1 0 22', 'B 1 0 22'], '', 0, [...A, ...B, ...V]],
+      ['a run that failed is verified, and stays one', ['A 1 5 22'], '', 1, [...A, ...V]],
+      ['two, the first failed', ['A 1 5 22', 'B 1 0 22'], '', 1, [...A, ...B, ...V]],
+      ['told to stop: not begun', ['A 300 0 22'], 'A began', 22, ['A began', 'A brought back']],
+      [
+        'told to stop as it ends well: not begun',
+        ['A 300 0 0'],
+        'A began',
+        0,
+        ['A began', 'A brought back'],
+      ],
+      ['an app stays down: not begun', ['A 300 0 1'], 'A began', 1, ['A began', 'A brought back']],
+      ['ended by the signal itself', ['! 300'], '! began', 22, ['! began']],
+    ])('with a verify, %s', async (_what, commands, stopAt, code, out) => {
+      expect(await run(commands, stopAt, 'V 1 0 22')).toEqual({ out, code });
+    });
+
+    it.each([
+      ['a failed verify fails the unit', ['A 1 0 22'], 'V 1 3 22', '', 1, [...A, ...V]],
+      [
+        'a stop during it leaves a good run',
+        ['A 1 0 22'],
+        '! 300',
+        '! began',
+        0,
+        [...A, '! began'],
+      ],
+      [
+        'a stop during it leaves a failed run',
+        ['A 1 5 22'],
+        '! 300',
+        '! began',
+        1,
+        [...A, '! began'],
+      ],
+      [
+        'a fault it found as the stop came',
+        ['A 1 0 22'],
+        'V 300 0 3',
+        'V began',
+        1,
+        [...A, 'V began', 'V brought back'],
+      ],
+    ])('%s', async (_what, commands, verify, stopAt, code, out) => {
+      expect(await run(commands, stopAt, verify)).toEqual({ out, code });
+    });
+
+    it('ended by a signal that the shell was not told of is a failure', () => {
+      const own = join(dir, 'own.sh');
+      writeFileSync(own, 'kill -TERM $$\n');
+      const line = isolateCommands([`sh ${own}`], 'echo verified')[0];
+      const shell = spawnSync('sh', ['-c', line.replaceAll('$$', '$')], { encoding: 'utf8' });
+      expect([shell.stdout, shell.status]).toEqual(['verified\n', 1]);
+    });
+
+    it('a program that misses the first stop hears the second', async () => {
+      const deaf = join(dir, 'deaf.sh');
+      writeFileSync(
+        deaf,
+        `trap 'trap "echo heard; exit 22" TERM' TERM\necho up\ni=0\nwhile [ $i -lt 100 ]; do sleep 0.1; i=$((i+1)); done\n`
+      );
+      const line = isolateCommands([`sh ${deaf}`], 'echo verified')[0]
+        .replace(/^\/bin\/sh -c '(.*)'$/, '$1')
+        .replaceAll('$$', '$');
+      expect(await stopAfter(line.replace('rc=0;', 'rc=0; sleep 0.1;'), 400)).toBe(
+        'up\nup\nheard 22'
+      );
+    });
+
+    it('the second stop goes to a child of the shell and to nobody else', () => {
+      const told = (who: string) =>
+        spawnSync(
+          'sh',
+          [
+            '-c',
+            `${HAND_ON_THE_TERM.replaceAll('$$', '$')} kill() { echo told; }; exec 2>&1; p=${who}; tell; wait`,
+          ],
+          { encoding: 'utf8' }
+        ).stdout.trim();
+      // This test itself has started the shell, so its number is that of a stranger to it.
+      expect(told(String(process.pid))).toBe('told');
+      expect(told('; sleep 2 & p=$!')).toBe('told\ntold');
+    });
+
+    /** Tells the shell of `line` to stop, `wait` milliseconds after it is up. Answers what it printed and how it ended. */
+    const stopAfter = (line: string, wait: number): Promise<string> =>
+      new Promise((resolve) => {
+        const shell = spawn('/bin/sh', ['-c', `echo up; ${line}`]);
+        const late = setTimeout(() => shell.kill('SIGKILL'), 10_000);
+        const stop = () => setTimeout(() => shell.kill('SIGTERM'), wait);
+        let out = '';
+        shell.stdout.once('data', stop).on('data', (data) => {
+          out += data;
+        });
+        shell.on('exit', (code, signal) => {
+          clearTimeout(late);
+          resolve(`${out.trim()} ${code ?? signal}`);
+        });
+      });
+
+    it('a stop reaches the command whenever it comes', async () => {
+      const line = isolateCommands(['sleep 30'], 'echo verified')[0]
+        .replace(/^\/bin\/sh -c '(.*)'$/, '$1')
+        .replaceAll('$$', '$');
+      const ends = await Promise.all(Array.from({ length: 60 }, (_, i) => stopAfter(line, i / 4)));
+      // Told before the trap was set the shell ends by the signal, told before the first command it begins none.
+      const early = ['up SIGTERM', 'up 1'];
+      expect(ends.filter((end) => end !== 'up 22' && !early.includes(end))).toEqual([]);
+      expect(ends).toContain('up 22');
+    }, 30_000);
+  });
+
+  it('is read back command by command, and the verify is none of them', () => {
+    const [line] = isolateCommands(
+      [
+        '/r/renet backup snapshot --datastore /d --exclude-repo a',
+        '/r/renet backup snapshot --datastore /d --store s',
+      ],
+      '/r/renet backup verify --datastore /e --repo b --exclude-repo c'
+    );
+    const read = parseSnapshots(`/etc/systemd/system/rediacc-backup-n.service:ExecStart=${line}`);
+    expect(read.map((one) => [one.datastore, [...one.include], [...one.exclude]])).toEqual([
+      ['/d', [], ['a']],
+      ['/d', [], []],
+    ]);
   });
 
   it('keeps a single command bare', () => {

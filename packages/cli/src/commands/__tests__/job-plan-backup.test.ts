@@ -1016,8 +1016,10 @@ describe('backup schedule unit content', () => {
         'TimeoutStopSec=90',
         'SuccessExitStatus=22',
         'ExecStartPre=-/r/renet license renew --jitter 45s',
-        `ExecStart=/r/renet backup snapshot --datastore ${WK_DATASTORE_PATH} --parallelism 2 --expected-interval 86400s --cpu-limit 50 --cpu-quota 400%`,
-        `ExecStart=/r/renet backup verify --datastore ${WK_DATASTORE_PATH} --level spot`,
+        `ExecStart=/bin/sh -c '${generator.HAND_ON_THE_TERM} rc=0; ` +
+          `run /r/renet backup snapshot --datastore ${WK_DATASTORE_PATH} --parallelism 2 --expected-interval 86400s --cpu-limit 50 --cpu-quota 400% ; ` +
+          `[ -n "$$t" ] || { s=$$rc; r=22; run /r/renet backup verify --datastore ${WK_DATASTORE_PATH} --level spot ; ` +
+          `[ "$$t/$$r" != 1/22 ] || rc=$$s; }; exit $$rc'`,
         '',
         '[Install]',
         'WantedBy=multi-user.target',
