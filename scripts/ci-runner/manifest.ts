@@ -29566,6 +29566,7 @@ export const GATES: readonly GateSpec[] = [
       'packages/e2e-tests/src/utils/renet-functions/**/*.ts',
       'packages/e2e-tests/src/utils/renet-functions/*.ts',
       'packages/e2e-tests/src/utils/renetPath.ts',
+      'packages/e2e-tests/src/utils/route-server.ts',
       'packages/e2e-tests/src/utils/savedMemory.ts',
       'packages/e2e-tests/src/utils/shell.ts',
       'packages/e2e-tests/src/utils/ssh/SSHExecutor.ts',
