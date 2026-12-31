@@ -9,15 +9,17 @@
  * here and ages the version from max(build date, first sight): a package built long ago that first
  * appears today is deferred; one whose recorded first sight is past the window is stale.
  *
- * The ledger is `.ci/cache/pins/first-seen.json` (gitignored scratch), so a gate run never writes the
- * tracked tree. A checkout with no ledger file (every fresh CI checkout) has no history, decided once
+ * The ledger is one per computer, `~/.cache/rediacc/pins/first-seen.json` (`computerLedger`), so a gate
+ * run never writes the tracked tree and every checkout tells the same day: on 2026-12-31 the clean
+ * copy of the full check demanded four versions it had seen at 20:57 the evening before, and
+ * `pins bump` in the main checkout, which saw them at 00:05, refused them until the next day. A checkout with no ledger file (every fresh CI checkout) has no history, decided once
  * when the ledger is opened: for that whole run every version it has never seen ages from its build
  * date plus INDEX_LAG_MS, so a stale pin still fails there (review 10b1d669.1), and the sightings the
  * run records are the history the next run on that checkout reads. Without the lag a checkout with no
- * history was the stricter one: on 2026-12-31 it demanded four versions that `pins bump` on a
- * checkout with history refused until the next day.
+ * history is up to four days stricter than one that has seen the index.
  */
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 
 export const FIRST_SEEN_REL = '.ci/cache/pins/first-seen.json';
@@ -34,9 +36,19 @@ export interface FirstSeenLedger {
 /** How long a package can take from its build to the index: libzstd 1.6.0-1 took four days. */
 export const INDEX_LAG_MS = 4 * 24 * 60 * 60 * 1000;
 
-/** A ledger over the file under `root`; an unreadable or malformed file reads as empty. */
+/** The ledger that all checkouts of this computer share. */
+export function computerLedger(env: NodeJS.ProcessEnv = process.env): FirstSeenLedger {
+  const base = env['XDG_CACHE_HOME'] || path.join(env['HOME'] || os.homedir(), '.cache');
+  return ledgerAt(path.join(base, 'rediacc', 'pins', 'first-seen.json'));
+}
+
+/** A ledger over the file under `root`, for the controls. */
 export function fileLedger(root: string): FirstSeenLedger {
-  const file = path.join(root, FIRST_SEEN_REL);
+  return ledgerAt(path.join(root, FIRST_SEEN_REL));
+}
+
+/** An unreadable or malformed file reads as empty. */
+function ledgerAt(file: string): FirstSeenLedger {
   const load = (): Record<string, string> => {
     try {
       const doc: unknown = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -61,13 +73,13 @@ export function fileLedger(root: string): FirstSeenLedger {
       const doc = load();
       if (Date.parse(doc[key] ?? '') > 0) return;
       doc[key] = new Date(ms).toISOString();
-      // tree-write: safe the ledger is under .ci/cache, the gitignored scratch, never the tracked tree
+      // tree-write: safe the ledger is under ~/.cache, or under a folder of a control, never the tracked tree
       fs.mkdirSync(path.dirname(file), { recursive: true });
       // Written beside the target and renamed over it (review 10b1d669.2), so a concurrent reader never sees half a file.
       const tmp = `${file}.${process.pid}.tmp`;
-      // tree-write: safe the ledger is under .ci/cache, the gitignored scratch, never the tracked tree
+      // tree-write: safe the ledger is under ~/.cache, or under a folder of a control, never the tracked tree
       fs.writeFileSync(tmp, `${JSON.stringify(doc, null, 2)}\n`);
-      // tree-write: safe the ledger is under .ci/cache, the gitignored scratch, never the tracked tree
+      // tree-write: safe the ledger is under ~/.cache, or under a folder of a control, never the tracked tree
       fs.renameSync(tmp, file);
     },
   };

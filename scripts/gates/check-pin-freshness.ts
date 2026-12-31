@@ -125,7 +125,7 @@ import {
   type Upstream,
 } from '../lib/pins/drivers/toolchain-upstream.js';
 import { FAMILY_GATES } from '../lib/pins/family-gates.js';
-import { fileLedger, INDEX_LAG_MS, indexedAtMs } from '../lib/pins/first-seen.js';
+import { computerLedger, fileLedger, INDEX_LAG_MS, indexedAtMs } from '../lib/pins/first-seen.js';
 import { goModUrl } from '../lib/pins/go-directive.js';
 import { lineSubject } from '../lib/pins/lines.js';
 import {
@@ -1775,7 +1775,7 @@ async function selftest(): Promise<number> {
       firstRun === Date.parse(rerunBuild) + INDEX_LAG_MS && secondRun === firstRun,
       `first ${firstRun}, second ${secondRun}`
     );
-    // The clean copy of the full check keeps its ledger, and an entry of before the lag held the build date.
+    // An entry of before the lag held the build date.
     const ledgerOld = fs.mkdtempSync(path.join(os.tmpdir(), 'msys2-seen-'));
     roots.push(ledgerOld);
     fileLedger(ledgerOld).record('msys2:libzstd@1.6.0-1', Date.parse(rerunBuild));
@@ -1798,6 +1798,15 @@ async function selftest(): Promise<number> {
       old === Date.parse('2026-11-24T11:57:05Z') &&
         !isWithinFreshnessWindow(old, Date.parse(NOW_MSYS), msysWindow),
       `publishedMs ${old === null ? 'null' : new Date(old).toISOString()}`
+    );
+    const home = fs.mkdtempSync(path.join(os.tmpdir(), 'msys2-seen-'));
+    roots.push(home);
+    computerLedger({ HOME: home }).record('msys2:x@1', 1000);
+    add(
+      'the ledger of the computer lies in the home folder, so a second checkout reads what the first has seen',
+      computerLedger({ HOME: home }).get('msys2:x@1') === 1000 &&
+        fs.existsSync(path.join(home, '.cache/rediacc/pins/first-seen.json')),
+      home
     );
     // THE DOCKER HUB READ PATH. Production docker pins read through the shared reader (scripts/lib/docker-hub.ts, whose own controls run in check:ci-docker-image-freshness). Both directions: an answer reaches the driver, and a 429 reaches it as NotCompared.
     const hubUrl = 'https://hub.test/v2/repositories/library/node/tags/26-slim';

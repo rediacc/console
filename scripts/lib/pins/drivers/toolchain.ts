@@ -58,7 +58,7 @@ import {
   planLeafSites,
   type Release,
 } from '../driver.js';
-import { fileLedger } from '../first-seen.js';
+import { computerLedger } from '../first-seen.js';
 import { idName, type PinEntry, type PinScope } from '../registry.js';
 import { pinnedNpm } from './npm.js';
 import { ghcrImageReleases, hfFileReleases } from './toolchain-ai-sources.js';
@@ -195,7 +195,7 @@ export function createToolchainDriver(
     if (s.type === 'msys2-repo' && s.package)
       return bare(
         await msys2Versions(up, s.package, who, {
-          ledger: fileLedger(root),
+          ledger: computerLedger(),
           nowMs: clock(),
         })
       );
