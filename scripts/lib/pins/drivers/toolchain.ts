@@ -185,7 +185,7 @@ export function createToolchainDriver(
     return newer;
   }
 
-  async function foundFor(entry: PinEntry, current: string | null, root: string): Promise<Found[]> {
+  async function foundFor(entry: PinEntry, current: string | null): Promise<Found[]> {
     const s = entry.source;
     const who = entry.name;
     const bare = (l: Dated[]): Found[] => l.map((d) => ({ ...d, digests: new Map() }));
