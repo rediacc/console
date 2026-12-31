@@ -14,6 +14,20 @@
     },
     {
       "lockfile": "package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.23.1",
+      "reason": "BLOCKER: miniflare (cloudflare/workers-sdk) pins ws to exactly 8.23.1, and GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr are fixed only in 8.23.2. miniflare is a local test server here and in no deployed Worker; with ws 8.23.4 it answered a request and echoed a WebSocket message of 70000 characters on 2026-12-31. The entry goes with the first miniflare that pins ws 8.23.2 or newer."
+    },
+    {
+      "lockfile": "private/account/package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.23.1",
+      "reason": "BLOCKER: miniflare (cloudflare/workers-sdk) pins ws to exactly 8.23.1, and GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr are fixed only in 8.23.2. miniflare is a local test server here and in no deployed Worker; with ws 8.23.4 it answered a request and echoed a WebSocket message of 70000 characters on 2026-12-31. The entry goes with the first miniflare that pins ws 8.23.2 or newer."
+    },
+    {
+      "lockfile": "package-lock.json",
       "dependent": "node_modules/svgo",
       "dependency": "css-select",
       "declared": "^6.0.0",

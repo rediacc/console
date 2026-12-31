@@ -125,7 +125,7 @@ import {
   type Upstream,
 } from '../lib/pins/drivers/toolchain-upstream.js';
 import { FAMILY_GATES } from '../lib/pins/family-gates.js';
-import { INDEX_LAG_MS, fileLedger, indexedAtMs } from '../lib/pins/first-seen.js';
+import { fileLedger, INDEX_LAG_MS, indexedAtMs } from '../lib/pins/first-seen.js';
 import { goModUrl } from '../lib/pins/go-directive.js';
 import { lineSubject } from '../lib/pins/lines.js';
 import {
@@ -1774,6 +1774,16 @@ async function selftest(): Promise<number> {
       'msys2 (control): a rerun on the same checkout dates the package as the first run did (one package, one publish date)',
       firstRun === Date.parse(rerunBuild) + INDEX_LAG_MS && secondRun === firstRun,
       `first ${firstRun}, second ${secondRun}`
+    );
+    // The clean copy of the full check keeps its ledger, and an entry of before the lag held the build date.
+    const ledgerOld = fs.mkdtempSync(path.join(os.tmpdir(), 'msys2-seen-'));
+    roots.push(ledgerOld);
+    fileLedger(ledgerOld).record('msys2:libzstd@1.6.0-1', Date.parse(rerunBuild));
+    const converted = await msysAt(rerunBuild, 'libzstd', ledgerOld, NOW_MSYS);
+    add(
+      'msys2 (control): a recorded sight that is the build date counts the lag as well',
+      converted === Date.parse(rerunBuild) + INDEX_LAG_MS,
+      `publishedMs ${converted}`
     );
     const ledgerB = fs.mkdtempSync(path.join(os.tmpdir(), 'msys2-seen-'));
     roots.push(ledgerB);

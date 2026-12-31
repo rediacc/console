@@ -98,5 +98,6 @@ export function indexedAtMs(
     ledger.record(key, nowMs);
     seen = nowMs;
   }
-  return Math.max(buildMs, seen);
+  // A sight that is the build date itself was recorded by a run without history, before the lag was counted.
+  return seen === buildMs ? buildMs + INDEX_LAG_MS : Math.max(buildMs, seen);
 }
