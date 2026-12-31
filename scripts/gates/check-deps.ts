@@ -47,7 +47,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { WK_GH_ORIGIN } from '../../packages/shared/src/config/well-known.generated.js';
+import {
+  WK_GH_ORIGIN,
+  WK_NPM_REGISTRY,
+} from '../../packages/shared/src/config/well-known.generated.js';
 import {
   parseBlockeredList,
   validateBlockerQuality,
@@ -804,7 +807,7 @@ function fetchPackument(name: string): Promise<Packument | null> {
         return readFixturePackument(name);
       })
     : withRegistrySlot(() =>
-        readPackumentOver(`https://registry.npmjs.org/${encodeURIComponent(name)}`, https.get)
+        readPackumentOver(`${WK_NPM_REGISTRY}/${encodeURIComponent(name)}`, https.get)
       );
   packumentCache.set(name, loaded);
   return loaded;

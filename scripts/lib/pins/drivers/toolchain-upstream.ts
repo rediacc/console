@@ -13,7 +13,10 @@
  * UnreadableListing; the driver turns either into a refusal or an "uncompared" view.
  */
 import crypto from 'node:crypto';
-import { WK_GH_API_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
+import {
+  WK_GH_API_BASE,
+  WK_NPM_REGISTRY,
+} from '../../../../packages/shared/src/config/well-known.generated.js';
 import { githubApiHeaders } from '../../github-token.js';
 import {
   askUpstream,
@@ -297,7 +300,7 @@ export interface Dated {
 
 /** npm registry: every stable `x.y.z`, dated by the `time` map. */
 export async function npmVersions(up: Upstream, pkg: string, who: string): Promise<Dated[]> {
-  const doc = (await up.json(`https://registry.npmjs.org/${pkg.replace('/', '%2F')}`, who)) as {
+  const doc = (await up.json(`${WK_NPM_REGISTRY}/${pkg.replace('/', '%2F')}`, who)) as {
     versions?: Record<string, unknown>;
     time?: Record<string, string>;
   } | null;

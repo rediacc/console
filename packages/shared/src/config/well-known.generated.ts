@@ -56,6 +56,7 @@ export const WK_CF_AI_GATEWAY_BASE = 'https://gateway.ai.cloudflare.com/v1';
 export const WK_GH_ORIGIN = 'https://github.com';
 export const WK_GH_API_BASE = 'https://api.github.com';
 export const WK_GO_DL_BASE = 'https://go.dev/dl';
+export const WK_NPM_REGISTRY = 'https://registry.npmjs.org';
 export const WK_EU_PUBLIC_HOLIDAYS_URL = 'https://europa.eu/youreurope/citizens/work/work-abroad/public-holidays/index_en.htm';
 export const WK_EUR_LEX_HTML_BASE = 'https://eur-lex.europa.eu/legal-content/EN/TXT/HTML';
 export const WK_SOPHOS_RANSOMWARE_REPORT_URL = 'https://assets.sophos.com/X24WTUEQ/at/jbww7pmb8n3gp99wr6hfq4/sophos-state-ransomware-report-2026.pdf';

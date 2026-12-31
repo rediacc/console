@@ -15,7 +15,10 @@ import '../driver.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
-import { WK_GH_API_BASE } from '../../../../packages/shared/src/config/well-known.generated.js';
+import {
+  WK_GH_API_BASE,
+  WK_NPM_REGISTRY,
+} from '../../../../packages/shared/src/config/well-known.generated.js';
 import { type ControlCase, runControls } from '../../controls.js';
 import { githubApiHeaders } from '../../github-token.js';
 import { askUpstream } from '../../upstream.js';
@@ -203,7 +206,7 @@ async function build(mutant: DevcontainerMutant | null): Promise<ControlCase[]> 
     const cur = arg(df, 'CODEX_VERSION');
     const nv = patchOf(cur);
     const up = stubUpstream({
-      'https://registry.npmjs.org/@openai%2Fcodex': {
+      [`${WK_NPM_REGISTRY}/@openai%2Fcodex`]: {
         versions: { [cur]: {}, [nv]: {}, '9.9.9-beta.1': {} },
         time: {
           [cur]: '2026-09-01T00:00:00Z',

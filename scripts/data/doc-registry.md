@@ -1383,7 +1383,7 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/directive-quotes-allowlist.txt | 2 | prose only (no live entry) |
 | .ci/config/docker-npm-pin-exclusions.json | 1 | JSON value |
 | .ci/config/live-state-tables.json | 16 | JSON value |
-| .ci/config/override-range-exceptions.json | 6 | JSON value |
+| .ci/config/override-range-exceptions.json | 13 | JSON value |
 | .ci/config/pins.json | 26 | JSON value |
 | .ci/config/prose-style-rules.json | 13 | JSON value |
 | .ci/config/retired-terms.json | 15 | JSON value |
@@ -1392,8 +1392,8 @@ Scans: every tracked non-source, non-prose file carrying a `BLOCKER:` line.
 | .ci/config/syncpack-source-exclusions.json | 11 | JSON value |
 | .ci/config/theme-contrast-baseline.json | 1 | JSON value |
 | .ci/config/vocabulary-retired-paths.json | 1 | JSON value |
-| .ci/policy/.audit-allowlist | 1 | prose only (no live entry) |
-| .ci/policy/.audit-prod-allowlist | 2 | # comment |
+| .ci/policy/.audit-allowlist | 3 | # comment |
+| .ci/policy/.audit-prod-allowlist | 1 | prose only (no live entry) |
 | .ci/policy/.ci-parity-exempt | 8 | # comment |
 | .ci/policy/.cli-i18n-orphan-allowlist | 20 | inline |
 | .ci/policy/.dead-bash-allowlist | 5 | # comment |
@@ -1498,7 +1498,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/release | 48 | .py 48 |
 | .ci/rediacc_ci/review | 8 | .py 8 |
 | .ci/rediacc_ci/review/prompts | 2 | .md 2 |
-| .ci/rediacc_ci/security | 10 | .py 10 |
+| .ci/rediacc_ci/security | 11 | .py 11 |
 | .ci/rediacc_ci/setup | 17 | .py 17 |
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 19 | .py 19 |

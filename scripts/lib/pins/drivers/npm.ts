@@ -54,6 +54,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { globSync } from 'glob';
+import { WK_NPM_REGISTRY } from '../../../../packages/shared/src/config/well-known.generated.js';
 import { planOverrideBump } from '../../deps/execute.js';
 import { freshnessCutoffMs, type InstallStep } from '../../deps/plan.js';
 import {
@@ -636,7 +637,7 @@ function registryDocs(ctx: DriverContext): (name: string) => Promise<Packument> 
       return JSON.parse(fs.readFileSync(p, 'utf8')) as Packument;
     }
     const r = await askUpstream({
-      url: `https://registry.npmjs.org/${name.replace('/', '%2F')}`,
+      url: `${WK_NPM_REGISTRY}/${name.replace('/', '%2F')}`,
       headers: { accept: 'application/json' },
       who: `pins npm override ${name}`,
     });

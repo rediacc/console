@@ -27,6 +27,55 @@
       "reason": "BLOCKER: miniflare (cloudflare/workers-sdk) pins ws to exactly 8.23.1, and GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr are fixed only in 8.23.2. miniflare is a local test server here and in no deployed Worker; with ws 8.23.4 it answered a request and echoed a WebSocket message of 70000 characters on 2026-12-31. The entry goes with the first miniflare that pins ws 8.23.2 or newer."
     },
     {
+      "lockfile": "workers/account/package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.23.1",
+      "reason": "BLOCKER: miniflare 5.20261217.1 pins ws to exactly 8.23.1, and the last two of the four high ws advisories (1255226, 1255230) are fixed only in 8.23.4. miniflare is the local test server of wrangler and in no deployed Worker; this version answered a request and echoed a WebSocket message of 70000 characters both ways with ws 8.23.4 on 2026-12-31. The entry goes with the first wrangler whose miniflare pins ws 8.23.4 or newer."
+    },
+    {
+      "lockfile": "workers/mta-sts/package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.23.1",
+      "reason": "BLOCKER: miniflare 5.20261217.1 pins ws to exactly 8.23.1, and the last two of the four high ws advisories (1255226, 1255230) are fixed only in 8.23.4. miniflare is the local test server of wrangler and in no deployed Worker; this version answered a request and echoed a WebSocket message of 70000 characters both ways with ws 8.23.4 on 2026-12-31. The entry goes with the first wrangler whose miniflare pins ws 8.23.4 or newer."
+    },
+    {
+      "lockfile": "workers/proxy/package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.23.1",
+      "reason": "BLOCKER: miniflare 5.20261217.1 pins ws to exactly 8.23.1, and the last two of the four high ws advisories (1255226, 1255230) are fixed only in 8.23.4. miniflare is the local test server of wrangler and in no deployed Worker; this version answered a request and echoed a WebSocket message of 70000 characters both ways with ws 8.23.4 on 2026-12-31. The entry goes with the first wrangler whose miniflare pins ws 8.23.4 or newer."
+    },
+    {
+      "lockfile": "workers/www/package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.23.1",
+      "reason": "BLOCKER: miniflare 5.20261217.1 pins ws to exactly 8.23.1, and the last two of the four high ws advisories (1255226, 1255230) are fixed only in 8.23.4. miniflare is the local test server of wrangler and in no deployed Worker; this version answered a request and echoed a WebSocket message of 70000 characters both ways with ws 8.23.4 on 2026-12-31. The entry goes with the first wrangler whose miniflare pins ws 8.23.4 or newer."
+    },
+    {
+      "lockfile": "workers/mcp/package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.21.0",
+      "reason": "BLOCKER: miniflare 5.20261119.0-beta, which wrangler 4.166.0 brings, pins ws to exactly 8.21.0, and five high ws advisories are fixed only in 8.23.4. miniflare is the local test server of wrangler and in no deployed Worker; this version answered a request and echoed a WebSocket message of 70000 characters both ways with ws 8.23.4 on 2026-12-31. The entry goes with the first wrangler whose miniflare pins ws 8.23.4 or newer."
+    },
+    {
+      "lockfile": "workers/ops-health/package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.21.0",
+      "reason": "BLOCKER: miniflare 5.20261103.0-beta, which wrangler 4.157.0 brings, pins ws to exactly 8.21.0, and five high ws advisories are fixed only in 8.23.4. miniflare is the local test server of wrangler and in no deployed Worker; this version answered a request and echoed a WebSocket message of 70000 characters both ways with ws 8.23.4 on 2026-12-31. The entry goes with the first wrangler whose miniflare pins ws 8.23.4 or newer."
+    },
+    {
+      "lockfile": "workers/signer/package-lock.json",
+      "dependent": "node_modules/miniflare",
+      "dependency": "ws",
+      "declared": "8.21.0",
+      "reason": "BLOCKER: miniflare 5.20261104.0-beta, which wrangler 4.158.0 brings, pins ws to exactly 8.21.0, and five high ws advisories are fixed only in 8.23.4. miniflare is the local test server of wrangler and in no deployed Worker; this version answered a request and echoed a WebSocket message of 70000 characters both ways with ws 8.23.4 on 2026-12-31. The entry goes with the first wrangler whose miniflare pins ws 8.23.4 or newer."
+    },
+    {
       "lockfile": "package-lock.json",
       "dependent": "node_modules/svgo",
       "dependency": "css-select",

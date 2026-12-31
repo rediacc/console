@@ -132,13 +132,13 @@ whether the suppressed thing still existed.
 | `.ci/policy/.dead-bash-allowlist` | glob root exists / dispatch prefix matches a function / manual file exists | fail |
 | `.ci/policy/.ci-parity-exempt` | a `ci-only` entry is still invoked by some workflow | fail |
 | every BLOCKER file (`BLOCKER_FILES` in `scripts/lib/suppression-liveness.ts`) | `pr-conditions`: a `REVISIT WHEN PR #<N> MERGES` clause whose PR `.ci/config/merged-prs.json` records as merged fails, and so does loose wording of such a condition. A `.ci/policy/` dotfile missing from `BLOCKER_FILES` fails too | fail |
-| `.audit-*` | advisory present in `npm audit` | fail — owned by `audit.py` |
+| `.audit-*` | advisory present in `npm audit` of at least one tracked lockfile, submodules included | fail — owned by `audit.py` |
 | `knip.jsonc` | — | knip self-detects via `--treat-config-hints-as-errors` |
 
 Three rules this gate is built on, all learned the hard way:
 
 - **No oracle, no verdict.** Each probe declares a `minUniverse` floor and skips
-loudly when its oracle returns less than that — the generalization of the `total_vulns > 0` guard in `audit.py`. It is deliberately NOT a ratio ("all entries condemned ⇒ suspicious"): that would have silenced the electron cleanup, which was right about 101 of 101 entries.
+loudly when its oracle returns less than that. `audit.py` holds the same rule by refusing a report that is no answer, and by condemning no entry while a lockfile could not be asked. It is deliberately NOT a ratio ("all entries condemned ⇒ suspicious"): that would have silenced the electron cleanup, which was right about 101 of 101 entries.
 - **Overrides warn, never fail, and are never auto-removed.** An npm override is
 prophylactic as much as reactive — it constrains what npm may resolve *tomorrow*. "Absent from the lockfile today" is not proof it is dead. Start its reason with `BLOCKER: preventive —` to opt out of the warning permanently.
 - **Offline by construction.** Every oracle is a fact about the current

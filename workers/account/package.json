@@ -4,5 +4,8 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260911.1",
     "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "ws": ">=8.23.4 <9"
   }
 }

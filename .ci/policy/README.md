@@ -79,8 +79,8 @@ Scans: every tracked file in the policy directory, against `POLICY_FILES` in bot
 | File | Shape | Entries | BLOCKER lines | In POLICY_FILES |
 |---|---|---|---|---|
 | `.actions-upgrade-blocklist` | name per line | 0 | 0 | both |
-| `.audit-allowlist` | name per line | 0 | 1 | both |
-| `.audit-prod-allowlist` | name per line | 1 | 2 | both |
+| `.audit-allowlist` | name per line | 34 | 3 | both |
+| `.audit-prod-allowlist` | name per line | 0 | 1 | both |
 | `.ci-parity-exempt` | name per line | 7 | 8 | both |
 | `.cli-i18n-orphan-allowlist` | name per line | 19 | 20 | both |
 | `.dead-bash-allowlist` | name per line | 4 | 5 | both |

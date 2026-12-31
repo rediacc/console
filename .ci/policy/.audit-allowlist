@@ -47,3 +47,46 @@
 # constraint that justified pinning the 1.x LINE (not a specific patch
 # version) still holds and stays documented in the override's BLOCKER
 # comment in package.json.
+#
+# 2026-12-31: the list holds for every tracked lockfile, not for the root's
+# alone. Both groups below stand in a lockfile that nobody asked before.
+
+# node-tar 7.5.24 in packages/mobile/package-lock.json, through @capacitor/cli 8.6.3 (tar ^7.5.3), dev-only.
+# BLOCKER: every fix is in tar 8, a new major version that @capacitor/cli takes from 9.x on (tar ^8.0.2 in 9.2.1), so it comes with the move of the mobile app to Capacitor 9; an override to tar 8 under Capacitor 8 has not been run against `cap sync`. The advisories need a hostile archive. The only two calls in @capacitor/cli 8.6.3 (dist/util/template.js and dist/util/spm.js) unpack the template archives from the assets folder of that same package, which the lockfile pins by sha512, and no archive from anywhere else reaches tar. Lift with Capacitor 9.
+1251052
+1251100
+1251101
+1251102
+1251103
+1251104
+1251105
+1251106
+1251107
+1251110
+1251111
+1251112
+1251113
+1251114
+1251115
+1251116
+1251117
+1251319
+1251320
+1251785
+1251786
+1253684
+1255020
+1255021
+1255028
+1255029
+1255070
+1255071
+1255082
+1255083
+1255085
+1255091
+1255163
+
+# esbuild 0.18.20 in private/account/package-lock.json (GHSA-67mh-4wv8-2f99), through drizzle-kit 0.31.11 -> @esbuild-kit/esm-loader -> @esbuild-kit/core-utils 3.3.2, dev-only.
+# BLOCKER: core-utils 3.3.2 is the last release of a package that ended and it asks for esbuild ~0.18.20, and the latest drizzle-kit (0.31.11) still depends on it. The advisory is about the development server of esbuild (`serve`), which core-utils never starts: it only transforms the TypeScript of the drizzle configuration. Lift with an override of esbuild for @esbuild-kit/core-utils in private/account/package.json, or with a drizzle-kit without @esbuild-kit.
+1102341
