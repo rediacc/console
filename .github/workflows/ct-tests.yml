@@ -3184,9 +3184,9 @@ jobs:
       - name: Install busybox for the renet unit tests
         run: command -v busybox >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq busybox-static; }
 
-      # Two of the eBPF tests of leg 1 measure the network watch with it, and fail without it.
+      # Two of the eBPF tests of leg 3 measure the network watch with it, and fail without it.
       - name: Install iperf3 for the netaudit budget tests
-        if: ${{ matrix.shard == 1 }}
+        if: ${{ matrix.shard == 3 }}
         run: command -v iperf3 >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq iperf3; }
 
       # Unit tests
@@ -3254,9 +3254,10 @@ jobs:
       # eBPF socket-isolation behavioral regression tests (ebpf_e2e tag). Loud-skip
       # guard + bpffs mount live in the script so it runs identically on a dev box.
       # Verified locally 2026-07-16: 5/5 pass once bpffs is mounted.
-      # PINNED TO LEG 1 (T2.14), same reasoning as "Test eBPF" above.
+      # PINNED TO LEG 3: it measures for six to nine minutes, and leg 1 was at 19 of its
+      # 20 minutes with it (run 52973458072), while leg 3 takes seven.
       - name: Test eBPF socket isolation (ebpf_e2e)
-        if: ${{ !cancelled() && matrix.shard == 1 && steps.renet-tests.outcome != 'skipped' }}
+        if: ${{ !cancelled() && matrix.shard == 3 && steps.renet-tests.outcome != 'skipped' }}
         run: sudo env PYTHONPATH=.ci python3 -m rediacc_ci.private.renet_ebpf_e2e
 
       # Root-tagged renet repository state tests (SaveState/LoadState). They

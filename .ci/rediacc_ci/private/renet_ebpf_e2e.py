@@ -171,7 +171,7 @@ def main(argv: list[str]) -> int:
         "-v",
         "-count=1",
         "-timeout",
-        "300s",
+        "600s",
     ]
     try:
         completed = subprocess.run(

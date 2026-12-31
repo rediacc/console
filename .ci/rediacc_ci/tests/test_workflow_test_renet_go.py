@@ -22,6 +22,9 @@ LATER_TESTS = (
     "Test renet repository (root-tagged)",
     "Test renet CSI driver (csi-sanity conformance)",
 )
+# The step that measures for minutes stands on the leg that has room, and its program is installed there too.
+LEG_OF = {"Test eBPF socket isolation (ebpf_e2e)": 3}
+MEASURES_WITH = "Install iperf3 for the netaudit budget tests"
 TAKE = "Take the k3s out of the embed assets"
 FETCH = "Fetch the k3s that the cache does not have"
 
@@ -148,14 +151,22 @@ def test_the_evaluator_binds_as_github_does():
 
 @pytest.mark.parametrize("name", LATER_TESTS)
 def test_a_red_go_test_hides_no_later_test(name):
-    condition = _step(name)["if"]
-    assert holds(condition, _after_go_tests("success"))
-    assert holds(condition, _after_go_tests("failure"), failed=True)
-    assert not holds(condition, _after_go_tests("success", shard=2))
-    assert not holds(condition, _after_go_tests("skipped"), failed=True), (
+    condition, leg = _step(name)["if"], LEG_OF.get(name, 1)
+    assert holds(condition, _after_go_tests("success", leg))
+    assert holds(condition, _after_go_tests("failure", leg), failed=True)
+    for other in {1, 2, 3} - {leg}:
+        assert not holds(condition, _after_go_tests("success", other))
+    assert not holds(condition, _after_go_tests("skipped", leg), failed=True), (
         "a red setup ran no Go test"
     )
-    assert not holds(condition, _after_go_tests("cancelled"), cancelled=True)
+    assert not holds(condition, _after_go_tests("cancelled", leg), cancelled=True)
+
+
+def test_the_program_that_measures_is_on_the_leg_that_measures():
+    condition = _step(MEASURES_WITH)["if"]
+    assert [leg for leg in (1, 2, 3) if holds(condition, {"matrix.shard": leg})] == [
+        LEG_OF["Test eBPF socket isolation (ebpf_e2e)"]
+    ]
 
 
 def test_every_test_step_behind_the_go_tests_is_listed():

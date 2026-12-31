@@ -390,7 +390,7 @@ def test_every_fake_is_actually_reached(tmp_path):
         "-v",
         "-count=1",
         "-timeout",
-        "300s",
+        "600s",
     ], "go argv was %r" % (go[2:],)
     assert out["exit"] == 0, "the happy path must succeed: %r" % out
 
