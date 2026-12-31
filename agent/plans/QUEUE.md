@@ -204,7 +204,7 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - epic 9f92c43e, plan agent/plans/PLAN-stop-hook-rulings-campaign.md, outside the set, 318 commit(s) on the branch, 0 open item(s): agent tooling: ci-trace follows any workflow, /wisdom questions the session own conduct
   - epic 79b7e92e, no plan, 4439 commit(s) on the branch, 0 open item(s): D1 scaling review fixes: sweep limits, nightly token sweeps, telemetry retention
   - epic 422370f4, no plan, 1 commit(s) on the branch, 0 open item(s): Java4Shell CVE-2026-114938 triage (hostinger + templates)
-  - epic a43284ad, no plan, 6068 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
+  - epic a43284ad, no plan, 6189 commit(s) on the branch, 0 open item(s): small-model-ai program: plans and program folder for small-model AI tuning, guardrails, secrets, search, GPU check, on-prem AI, BYO relay, executor cost
   - epic 7d163780, no plan, 6 commit(s) on the branch, 0 open item(s): fork-upgrades program: plans and program folder for fork-based upgrades and fixes (detection, rehearsal, apply, approvals, secrets, security now)
 - Writers: 0 live (session d778be9d).
 - Leased items: 85: #020d96b8 (worker:land:d778be9d-1555, d778be9d), #02435ac6 (worker:land:d778be9d-1555, d778be9d), #02a98ccf (worker:land:d778be9d-1713, d778be9d), #054d8b83 (worker:land:d778be9d-1699, d778be9d), #06e50add (worker:a36da19d02e05f90c, d778be9d), #09f862cb (worker:land:agent-af534107275be8348, d778be9d), #0a366439 (worker:land:agent-a9e5d345fd889e1f2, d778be9d), #0cfbb4d7 (worker:land:agent-af534107275be8348, d778be9d), #0f3f1afc (worker:land:d778be9d-1713, d778be9d), #158eb0f2 (worker:land:d778be9d-1713, d778be9d), #18524e49 (worker:land:d778be9d-1555, d778be9d), #1b064512 (worker:land:d778be9d-1555, d778be9d), and 73 more.
@@ -216,13 +216,13 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
   - Pace, last 7 days to the newest tick (2026-12-27T11:40Z): 199 ticked, 245 added.
   - 10-day pace of the Promoted plans, to the newest tick (2026-12-27T11:40Z): 36 ticked/day, 29 added/day, net 6.9/day.
   - Estimated completion: 2027-04-22 (797 open boxes at a net 6.9 boxes/day).
-  - Leases open: 51 (0 with a live writer; gc reading as of 2026-12-30T09:52Z, 13m old).
+  - Leases open: 51 (0 with a live writer; gc reading as of 2026-12-31T10:24Z, 45m old).
   - Leases finished and waiting to land (not queued, deferred or held): 6.
   - Leases in the landing queue: 0 (0 pending, 0 running).
   - Leases deferred by a landing batch: 53 (other 38, needs hand resolution 7, held 5, uncommitted work 2, waits on another lease 1).
   - Leases held, do not land: 21.
   - Leases collectable by gc: 0.
-  - Oldest finished lease waiting to land: d778be9d-1781, 7d 12h since its writer finished.
+  - Oldest finished lease waiting to land: d778be9d-1781, 8d 13h since its writer finished.
   - PLAN-ciquick-cpu.md: code 1, live run 5; no recent ticks.
   - PLAN-backup-program.md: GitHub 1; est. done 2027-01-06 at 0.1 ticked/day.
   - PLAN-sandbox-tenant-separation.md: operator 1; no recent ticks.
@@ -392,8 +392,8 @@ What the loop is working on now, rendered between the markers by `.claude/hooks/
 <!-- queue:progress:begin -->
 Promoted, from the plan files:
 - Plans done: 57 of 219.
-- Boxes done: 2916 of 3713 (78%).
-- Boxes open: 797.
+- Boxes done: 2927 of 3713 (78%).
+- Boxes open: 786.
 
 | # | Plan | Boxes done | State |
 |---|---|---|---|
@@ -548,10 +548,10 @@ Promoted, from the plan files:
 | 149 | PLAN-first-release-checks.md | 9/30 | 21 open |
 | 150 | PLAN-funnel-metrics.md | 9/9 | done |
 | 151 | PLAN-ai-ask-form.md | 8/9 | 1 open |
-| 152 | PLAN-config-modes.md | 29/34 | 5 open |
+| 152 | PLAN-config-modes.md | 31/34 | 3 open |
 | 153 | PLAN-org-security-levels.md | 48/55 | 7 open |
 | 154 | PLAN-config-change-awareness.md | 19/20 | 1 open |
-| 155 | PLAN-identity-sso.md | 36/50 | 14 open |
+| 155 | PLAN-identity-sso.md | 41/50 | 9 open |
 | 156 | PLAN-ui-findings-docs-proof.md | 38/44 | 6 open |
 | 157 | PLAN-landing-all.md | 14/15 | 1 open |
 | 158 | PLAN-proof-tree.md | 11/12 | 1 open |
@@ -595,7 +595,7 @@ Promoted, from the plan files:
 | 196 | PLAN-machine-access-approvals.md | 11/31 | 20 open |
 | 197 | PLAN-writer-chains-and-floor.md | 8/10 | 2 open |
 | 198 | PLAN-route-selftests-through-controls-lib.md | 5/5 | done |
-| 199 | PLAN-dora-incident-reporting.md | 15/32 | 17 open |
+| 199 | PLAN-dora-incident-reporting.md | 19/32 | 13 open |
 | 200 | PLAN-post-quantum.md | 2/28 | 26 open |
 | 201 | PLAN-cli-approval-tap.md | 12/19 | 7 open |
 | 202 | PLAN-free-tier-org-binding.md | 8/16 | 8 open |

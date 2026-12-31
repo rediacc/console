@@ -521,7 +521,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-completion-strategy.md` | compacted | 39 | 0 | 0 | 3945 |
 | `agent/plans/PLAN-config-change-awareness.md` | approved | 217 | 1 | 19 | 42225 |
 | `agent/plans/PLAN-config-editor.md` | approved | 50 | 0 | 9 | 11750 |
-| `agent/plans/PLAN-config-modes.md` | approved | 281 | 5 | 29 | 51749 |
+| `agent/plans/PLAN-config-modes.md` | approved | 283 | 3 | 31 | 52766 |
 | `agent/plans/PLAN-config-sealed-local.md` | approved | 211 | 0 | 10 | 26796 |
 | `agent/plans/PLAN-config-unlock-security.md` | approved | 482 | 6 | 64 | 77839 |
 | `agent/plans/PLAN-console-ai-assistant.md` | approved | 167 | 0 | 17 | 35271 |
@@ -548,7 +548,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-detached-jobs.md` | approved | 1084 | 6 | 35 | 198089 |
 | `agent/plans/PLAN-devbox-uid-derived-image.md` | compacted | 36 | 0 | 0 | 2750 |
 | `agent/plans/PLAN-docker-image-freshness-soak-filter.md` | compacted | 39 | 0 | 0 | 2715 |
-| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 396 | 17 | 15 | 86382 |
+| `agent/plans/PLAN-dora-incident-reporting.md` | approved | 400 | 13 | 19 | 88240 |
 | `agent/plans/PLAN-drain-throughput.md` | approved | 71 | 4 | 11 | 13263 |
 | `agent/plans/PLAN-duplication-angle.md` | compacted | 37 | 0 | 0 | 2630 |
 | `agent/plans/PLAN-durable-reports-and-push-inbox.md` | compacted | 52 | 0 | 0 | 3692 |
@@ -602,7 +602,7 @@ Every `agent/PLAN-*.md`, one row, so the SessionStart and PostCompact plans bloc
 | `agent/plans/PLAN-health-checks-local.md` | approved | 723 | 9 | 72 | 136691 |
 | `agent/plans/PLAN-host-temp-disposal.md` | approved | 143 | 3 | 16 | 39507 |
 | `agent/plans/PLAN-hostinger-to-bench.md` | approved | 119 | 3 | 19 | 26468 |
-| `agent/plans/PLAN-identity-sso.md` | approved | 370 | 14 | 36 | 69279 |
+| `agent/plans/PLAN-identity-sso.md` | approved | 375 | 9 | 41 | 71525 |
 | `agent/plans/PLAN-jobs-backup-real-machine-tests.md` | approved | 56 | 0 | 11 | 13058 |
 | `agent/plans/PLAN-judge-gate-worthiness-and-surface-scope.md` | compacted | 39 | 0 | 0 | 3232 |
 | `agent/plans/PLAN-judge-prompt-trap-conflation.md` | compacted | 54 | 0 | 8 | 3828 |
