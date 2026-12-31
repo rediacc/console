@@ -10,8 +10,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from rediacc_ci.testrun import onprem_lane, onprem_stack, onprem_suites
 from rediacc_ci.testrun import onprem_scenarios as mod
-from rediacc_ci.testrun import onprem_stack, onprem_suites
 from rediacc_ci.testrun.onprem_suites import Result, failed, passed
 
 if TYPE_CHECKING:
@@ -300,10 +300,45 @@ def test_a_scenario_that_makes_an_app_fails_by_name_on_the_container_machine(
     assert ran or lines[0]["detail"] == mod.NEEDS_ENGINE
 
 
+@pytest.mark.usefixtures("scratch")
+def test_a_scenario_named_as_not_run_here_is_no_failure_and_no_pass(
+    rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict], capsys: pytest.CaptureFixture[str]
+) -> None:
+    onprem_suites.scenario("s", "makes", needs_engine=True)(lambda _ctx: passed())
+    onprem_suites.scenario("s", "looks")(lambda _ctx: passed())
+    _set_machines(stack_env, "container")
+    named = "--not-here=s/makes"
+    assert _main(rt, stack_env, lines, "--suite", "s", named) == 0
+    assert {line["scenario"]: line["ok"] for line in lines} == {"makes": None, "looks": True}
+    assert "1 scenarios did not run here: s/makes" in capsys.readouterr().err
+    # Controls: without its name it is red, a red one beside it stays red, and a run in which nothing ran is red.
+    assert _main(rt, stack_env, lines, "--suite", "s") == 1
+    onprem_suites.scenario("s", "breaks")(lambda _ctx: failed("no"))
+    assert _main(rt, stack_env, lines, "--suite", "s", named) == 1
+    onprem_suites.scenario("t", "makes", needs_engine=True)(lambda _ctx: passed())
+    assert _main(rt, stack_env, lines, "--suite", "t", "--not-here=t/makes") == 1
+    # On a machine with an engine the list changes nothing.
+    _set_machines(stack_env, "vm")
+    lines.clear()
+    assert _main(rt, stack_env, lines, "--suite", "t", "--not-here=t/makes") == 0
+    assert lines[0]["ok"] is True
+
+
+@pytest.mark.usefixtures("scratch")
+@pytest.mark.parametrize("name", ["s/gone", "s/looks"])
+def test_a_name_that_needs_no_engine_is_refused_in_the_list(
+    rt: FakeRuntime, stack_env: pathlib.Path, lines: list[dict], name: str
+) -> None:
+    onprem_suites.scenario("s", "looks")(lambda _ctx: passed())
+    assert _main(rt, stack_env, lines, "--suite", "s", "--not-here=" + name) == 2
+    assert lines == []
+
+
 def test_every_scenario_that_makes_an_app_says_so() -> None:
     """On the container machine `repo create` fails for want of renet, which a scenario that looks for a refusal must not take for one."""
     suites = onprem_suites.load_all()
     marked = {"%s/%s" % (n, s.name) for n in suites for s in suites[n].values() if s.needs_engine}
+    assert marked == set(onprem_lane.NOT_HERE)
     assert marked == {
         "local-mcp/fork_write_admitted",
         "local-mcp/grand_write_refused_without_opt_in",

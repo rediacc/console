@@ -21,6 +21,20 @@ SELF = "rediacc_ci.testrun.onprem_lane"
 Runner = Callable[[list[str]], int]
 
 
+# They make an app, and the machine of the lane is a container without an engine. Operator ruling ASKED:2026-12-31T09:41Z ("On our own test machines"): `python3 -m rediacc_ci.testrun.onprem_stack up --machines vm` and then the scenario runner prove them before a release. A new scenario of this kind is red here until it is decided too.
+NOT_HERE = (
+    "local-mcp/fork_write_admitted",
+    "local-mcp/grand_write_refused_without_opt_in",
+    "local-mcp/grand_write_admitted_with_opt_in",
+    "orphan/planted_orphan_is_named_by_tool_and_listing",
+    "writeback/create_pushes_one_version",
+    "writeback/delete_pushes_one_version",
+    "writeback/fork_pushes_one_version",
+    "writeback/racing_pushes_keep_both_edits",
+    "writeback/account_unreachable_fails_without_a_host_job",
+)
+
+
 def main(
     argv: list[str],
     stack: Runner = onprem_stack.main,
@@ -32,7 +46,7 @@ def main(
         log.error(f"{SELF}: the stack did not come up (rc {up})")
         return up
     try:
-        ran = scenarios(argv or ["--all"])
+        ran = scenarios([*(argv or ["--all"]), *("--not-here=" + name for name in NOT_HERE)])
     finally:
         down = stack(["down"])
     if ran == 0 and down != 0:

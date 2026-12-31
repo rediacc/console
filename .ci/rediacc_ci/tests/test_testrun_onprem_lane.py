@@ -6,6 +6,8 @@ import pytest
 
 from rediacc_ci.testrun import onprem_lane as mod
 
+NOT_HERE = ["--not-here=" + name for name in mod.NOT_HERE]
+
 
 class Recorder:
     """Stands in for both the stack and the runner; records the argv of every call in order."""
@@ -35,7 +37,7 @@ def test_up_with_a_container_machine_runs_every_suite_then_down() -> None:
     assert run(rec, []) == 0
     assert rec.calls == [
         ("stack", ["up", "--machines", "container", "--certificate", "throwaway"]),
-        ("scenarios", ["--all"]),
+        ("scenarios", ["--all", *NOT_HERE]),
         ("stack", ["down"]),
     ]
 
@@ -43,8 +45,8 @@ def test_up_with_a_container_machine_runs_every_suite_then_down() -> None:
 def test_arguments_pass_through_to_the_runner() -> None:
     rec = Recorder()
     assert run(rec, ["--suite", "smoke"]) == 0
-    assert ("scenarios", ["--suite", "smoke"]) in rec.calls
-    assert ("scenarios", ["--all"]) not in rec.calls
+    assert ("scenarios", ["--suite", "smoke", *NOT_HERE]) in rec.calls
+    assert ("scenarios", ["--all", *NOT_HERE]) not in rec.calls
 
 
 def test_a_failing_runner_fails_the_lane_and_still_takes_the_stack_down() -> None:

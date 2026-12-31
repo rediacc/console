@@ -29,7 +29,7 @@ from rediacc_ci.testrun import onprem_stack, onprem_suites
 from rediacc_ci.testrun.onprem_suites import Result, Scenario, failed, on_container
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
     from types import TracebackType
 
 SELF = "rediacc_ci.testrun.onprem_scenarios"
@@ -249,9 +249,23 @@ class _Held:
         return True
 
 
-def run_scenario(scenario: Scenario, ctx: Context) -> dict:
-    """One verdict line. An exception is a failed verdict naming it."""
+def check_not_here(registry: dict[str, dict[str, Scenario]], names: Sequence[str]) -> None:
+    """A name that no scenario has, or whose scenario runs on a container machine, does not belong into the list."""
+    known = {full_name(s) for suite in registry.values() for s in suite.values() if s.needs_engine}
+    wrong = sorted(set(names) - known)
+    if wrong:
+        raise UsageError("--not-here names no scenario that makes an app: %s" % ", ".join(wrong))
+
+
+def full_name(scenario: Scenario) -> str:
+    return "%s/%s" % (scenario.suite, scenario.name)
+
+
+def run_scenario(scenario: Scenario, ctx: Context, not_here: Sequence[str] = ()) -> dict:
+    """One verdict line. An exception is a failed verdict naming it. A scenario that makes an app has `ok` null on a container machine when the caller names it in `not_here`, and fails there otherwise."""
     if scenario.needs_engine and on_container(ctx):
+        if full_name(scenario) in not_here:
+            return verdict_line(scenario, failed(NEEDS_ENGINE), ctx) | {"ok": None}
         return verdict_line(scenario, failed(NEEDS_ENGINE), ctx)
     result = failed("the scenario gave no result")
     with _Held() as held:
@@ -275,8 +289,10 @@ def run_suites(
     suites: list[str],
     ctx: Context,
     emit: Callable[[dict], None],
+    not_here: Sequence[str] = (),
 ) -> list[dict]:
     check_suites(registry, suites)
+    check_not_here(registry, not_here)
     scenarios = [s for name in suites for s in registry[name].values() if ctx.target in s.targets]
     if not scenarios:
         raise UsageError(
@@ -284,7 +300,7 @@ def run_suites(
         )
     lines = []
     for scenario in scenarios:
-        line = run_scenario(scenario, ctx)
+        line = run_scenario(scenario, ctx, not_here)
         emit(line)
         lines.append(line)
     return lines
@@ -340,6 +356,13 @@ def _parser() -> argparse.ArgumentParser:
         "--env", default=None, help="the stack env file (default .onprem/stack.env)"
     )
     parser.add_argument("--compare", choices=("bench",), default=None)
+    parser.add_argument(
+        "--not-here",
+        action="append",
+        default=[],
+        metavar="SUITE/SCENARIO",
+        help="a scenario that makes an app and that a container machine does not run (repeatable)",
+    )
     return parser
 
 
@@ -374,11 +397,17 @@ def main(
         if args.compare:
             bench = Context("bench", env, base, runtime)
             return 0 if compare(registry, suites, onprem, bench, emit) else 1
-        lines = run_suites(registry, suites, onprem, emit)
+        lines = run_suites(registry, suites, onprem, emit, args.not_here)
     except UsageError as exc:
         print(str(exc), file=sys.stderr)
         return 2
-    return 0 if all(line["ok"] for line in lines) else 1
+    left_out = ["%s/%s" % (line["suite"], line["scenario"]) for line in lines if line["ok"] is None]
+    if left_out:
+        log.warn("%d scenarios did not run here: %s" % (len(left_out), ", ".join(left_out)))
+    if len(left_out) == len(lines):
+        log.error("no scenario ran, and that proves nothing")
+        return 1
+    return 1 if any(line["ok"] is False for line in lines) else 0
 
 
 if __name__ == "__main__":
