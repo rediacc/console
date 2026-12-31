@@ -8,7 +8,7 @@
 
 There is no command of its own: `bao_door` calls `sync` after the door is open. ONE ENTRY PER PERSON AND HOST: the root login of each bench and each stored test person of BENCH_PERSONS_<REGION>, and through the production door the root login of each region too.
 
-THE VAULT IS OPEN FOR A MOMENT. The store is read while the vault is locked. Only when there is a login to compare, the vault is opened a second time, for at most LIMIT_S seconds: each `bw` gets the time that is left, and only the lock has its own. A repeat goes on with the rest. `bw` hands over only the entries that hold the word "rediacc" in the name, the user name, the host of an address or the notes. The ones without our field are counted and dropped before anything is written.
+THE VAULT IS OPEN FOR A MOMENT. The store is read while the vault is locked. Only when there is a login to compare, the vault is opened a second time, for at most LIMIT_S seconds, and for up to MAKE_LIMIT_S when many entries are made: each `bw` gets the time that is left, and only the lock has its own. A repeat goes on with the rest. `bw` hands over only the entries that hold the word "rediacc" in the name, the user name, the host of an address or the notes. The ones without our field are counted and dropped before anything is written.
 
 A PRIVATE VAULT. An entry belongs to this tool when its field `rediacc-login` holds a key such as `bench-eu/owner`, and only such an entry is ever written, unless it holds a passkey. Nothing is deleted. A write changes the password, the code and the user name where they differ, and the field `rediacc-login-check`; the entry is read again, and any other difference stops the run.
 
@@ -53,6 +53,9 @@ KEY_FIELD = "rediacc-login"
 CHECK_FIELD = "rediacc-login-check"
 TEXT, LOGIN, HOST_MATCH = 0, 1, 1
 LIMIT_S = 60
+# `make` writes many entries in one go, and `bw` takes four to five seconds for each. One opening that is long enough exposes the vault for less time than several short ones, each with a password of its own.
+MAKE_S_EACH = 6
+MAKE_LIMIT_S = 240
 WORD = "rediacc"
 HISTORY_LIMIT = 5  # what Bitwarden keeps of old passwords
 NOTE = (
@@ -80,6 +83,7 @@ class TimedVault(escrow.Vault):
     """The vault with an end to its time. Once `until` is set, a `bw` child gets what is left of it; the lock keeps its own time."""
 
     until: float | None = None
+    limit = LIMIT_S
 
     def _run(
         self,
@@ -92,7 +96,7 @@ class TimedVault(escrow.Vault):
             timeout = self.until - time.monotonic()
             if timeout <= 0:
                 raise escrow.EscrowError(
-                    "the vault was open for %d seconds; the same command goes on" % LIMIT_S
+                    "the vault was open for %d seconds; the same command goes on" % self.limit
                 )
         return super()._run(*args, stdin=stdin, own_group=own_group, timeout=timeout)
 
@@ -343,8 +347,7 @@ def differences(before: Item, wrote: Item, after: Item) -> list[str]:
     return odd
 
 
-def _checked(vault: escrow.Vault, before: Item, wrote: Item, item_id: str) -> None:
-    after = vault.item(item_id)
+def _checked(before: Item, wrote: Item, after: Item) -> None:
     if not before:
         after = {k: v for k, v in after.items() if k in wrote}
     odd = differences(before, wrote, after)
@@ -410,18 +413,42 @@ def _plan(
     return work, [w for w in logins if w.key not in own]
 
 
+def _limit(mode: str, logins: int) -> int:
+    """How long the vault may be open, in seconds."""
+    return min(MAKE_LIMIT_S, LIMIT_S + MAKE_S_EACH * logins) if mode == "make" else LIMIT_S
+
+
 def _write(vault: escrow.Vault, work: list[Work]) -> None:
     left = [want.name for want, *_ in work]
+    made: dict[str, tuple[Login, Item]] = {}
+    first = True
     try:
         for number, (want, before, new, why) in enumerate(work, 1):
             if before is None:
-                _checked(vault, {}, new, vault.create(new))
-            else:
-                vault.edit(new)
-                _checked(vault, before, new, before["id"])
-            left.pop(0)
-            done = "changed (%s)" % why if before else "made"
-            _say("%d of %d, %s: %s and checked" % (number, len(work), want.name, done))
+                item_id = vault.create(new)
+                if first:
+                    # When `bw` writes something else than it was given, the run ends after one entry.
+                    _checked({}, new, vault.item(item_id))
+                    first = False
+                    left.remove(want.name)
+                    _say("%d of %d, %s: made and checked" % (number, len(work), want.name))
+                else:
+                    made[item_id] = (want, new)
+                    _say("%d of %d, %s: made" % (number, len(work), want.name))
+                continue
+            vault.edit(new)
+            _checked(before, new, vault.item(before["id"]))
+            left.remove(want.name)
+            _say("%d of %d, %s: changed (%s) and checked" % (number, len(work), want.name, why))
+        # One reading for the others that were made: a reading for each would keep the vault open twice as long.
+        found = {item["id"]: item for item in vault.search(WORD)} if made else {}
+        for item_id, (want, new) in made.items():
+            if item_id not in found:
+                raise escrow.EscrowError("%s was made and is not found" % want.name)
+            _checked({}, new, found[item_id])
+            left.remove(want.name)
+        if made:
+            _say("the other %d are checked too" % len(made))
     except (KeyboardInterrupt, escrow.EscrowError) as exc:
         raise NotDoneError(
             "in Bitwarden not done or not checked: %s (%s)"
@@ -430,7 +457,7 @@ def _write(vault: escrow.Vault, work: list[Work]) -> None:
 
 
 def _compare(vault: TimedVault, logins: list[Login], door: str, mode: str) -> None:
-    vault.until = time.monotonic() + LIMIT_S
+    vault.until = time.monotonic() + vault.limit
     # Without it an entry made or changed on another device would be missed.
     vault.sync()
     own, others, trash = _read(vault, logins, mode in ("show", "make"))
@@ -468,9 +495,10 @@ def _run(vault: TimedVault, window: dict, mode: str, env: Mapping[str, str]) -> 
     if not logins:
         _say("nothing to compare")
         return
+    vault.limit = _limit(mode, len(logins))
     log.step(
         "Bitwarden is opened a second time, for at most %d seconds, to compare %d logins with the store (--entries %s)"
-        % (LIMIT_S, len(logins), mode)
+        % (vault.limit, len(logins), mode)
     )
     finished = False
     try:

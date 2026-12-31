@@ -65,7 +65,7 @@ PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries update   #
 
 `--entries update-all` also writes production logins, user names and codes. The other words name such a change and leave it. The production door takes the same words.
 
-**The second question.** The store is read while the vault is locked. When there is something to compare, `bw` asks for the master password again, and the vault is open for at most 60 seconds; each `bw` gets the time that is left. What was not reached is named, and the same command goes on with it. `bw` hands over only the entries with "rediacc" in the name, the user name, the host of an address or the notes.
+**The second question.** The store is read while the vault is locked. When there is something to compare, `bw` asks for the master password again, and the vault is open for at most 60 seconds (up to 240 with `make`, which writes many); each `bw` gets the time that is left. What was not reached is named, and the same command goes on with it. `bw` hands over only the entries with "rediacc" in the name, the user name, the host of an address or the notes.
 
 **Whose an entry is.** Only an entry with the field `rediacc-login` is written, and only `make` creates one. Any other entry stays as it is, also with the same name or address. Nothing is deleted. Two entries with the same key are both left alone, and so is an entry with a passkey. An entry in the trash is named, and `make` creates no second one until it is put back or deleted for good.
 

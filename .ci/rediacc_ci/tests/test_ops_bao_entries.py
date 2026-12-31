@@ -481,17 +481,34 @@ def test_with_nothing_to_compare_the_vault_stays_locked(bench):
 
 def test_the_time_of_the_open_vault_is_limited_and_a_repeat_goes_on(bench, monkeypatch):
     def clock():
-        return 61 if bench.rig.bw_verbs()[-2:] == ["create", "get"] else 0
+        return 91 if bench.rig.bw_verbs()[-2:] == ["create", "get"] else 0
 
     monkeypatch.setattr(bao_entries, "time", SimpleNamespace(monotonic=clock))
     said = bench.open("--entries", "make", rc=3)
     assert bench.writes() == ["create"]
     assert "not done or not checked: Rediacc %s, owner; " % HOST in said
-    assert "open for 60 seconds; the same command goes on" in said
+    assert "open for 90 seconds; the same command goes on" in said
     assert bench.rig.bw_verbs()[-1] == "lock"
     monkeypatch.setattr(bao_entries, "time", SimpleNamespace(monotonic=lambda: 0))
     bench.make()
     assert bench.writes() == ["create"] * 4
+
+
+def test_the_vault_may_be_open_for_longer_when_many_entries_are_made():
+    assert [bao_entries._limit("make", n) for n in (1, 5, 30, 33)] == [66, 90, 240, 240]
+    assert {bao_entries._limit(mode, 30) for mode in ("show", "update", "update-all")} == {60}
+
+
+def test_an_entry_that_is_not_found_after_it_was_made_is_named(bench, monkeypatch):
+    search = bao_entries.TimedVault.search
+
+    def short(vault, *args, **more):
+        return search(vault, *args, **more)[:-1]
+
+    monkeypatch.setattr(bao_entries.TimedVault, "search", short)
+    said = bench.open("--entries", "make", rc=3)
+    assert "was made and is not found" in said
+    assert "not done or not checked" in said
 
 
 def test_each_child_gets_the_time_that_is_left_and_the_lock_its_own(bench, monkeypatch):
@@ -509,7 +526,7 @@ def test_each_child_gets_the_time_that_is_left_and_the_lock_its_own(bench, monke
     bench.make()
     second = given[given.index(("lock", 180)) + 1 :]
     assert [v for v, _t in second[:5]] == ["status", "sync", "list", "list", "create"]
-    assert [t for _v, t in second[1:-1]] == list(range(59, 59 - len(second[1:-1]), -1))
+    assert [t for _v, t in second[1:-1]] == list(range(89, 89 - len(second[1:-1]), -1))
     assert second[-1] == ("lock", 180)
 
 
@@ -540,9 +557,10 @@ def test_other_entries_are_dropped_before_the_first_write(bench, monkeypatch):
     monkeypatch.setattr(bao_entries, "_write", spy)
     assert "%s: 2, not touched" % HOST in bench.make()
     assert held == [[]]
-    (listed, trash) = [c["argv"] for c in bench.rig.bw_calls() if c["verb"] == "list"]
+    (listed, trash, again) = [c["argv"] for c in bench.rig.bw_calls() if c["verb"] == "list"]
     assert listed[-2:] == ["--search", "rediacc"]
     assert trash[-3:] == ["--search", "rediacc", "--trash"]
+    assert again == listed
 
 
 # ------------------------------------------------------------------ what `update` may write by itself
@@ -793,8 +811,10 @@ def test_an_interrupt_leaves_whole_entries_and_names_the_rest(bench):
 def test_the_calls_stay_few(bench):
     bench.make()
     second = ["status", "unlock", "sync", "list"]
+    # The first new entry is read at once, the others in one list at the end.
+    new = ["create", "get", *["create"] * 4]
     # The trash is listed only when an entry is missing.
-    assert bench.rig.bw_verbs() == [*FIRST, *second, "list", *("create", "get") * 5, "lock"]
+    assert bench.rig.bw_verbs() == [*FIRST, *second, "list", *new, "list", "lock"]
     bench.rotate()
     bench.open()
     assert bench.rig.bw_verbs() == [*FIRST, *second, "edit", "get", "lock"]
