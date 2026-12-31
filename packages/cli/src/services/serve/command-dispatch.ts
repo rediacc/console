@@ -68,6 +68,7 @@ import {
 import { telemetryService } from '../telemetry/telemetry.js';
 import { missingMandatoryProblem, optionValueProblem } from './contract-values.js';
 import { LiveStepEvents } from './live-step-events.js';
+import { printedReason } from './printed-reason.js';
 import { stampedStep } from './request-timing.js';
 import { currentRunConfig } from './sliced-config.js';
 
@@ -770,17 +771,6 @@ function refusedOverlapsOf(error: unknown): JobOverlap[] | undefined {
 function withRequestedExit(result: ExecuteResult, requested: number | undefined): ExecuteResult {
   if (requested === undefined || requested === 0 || requested === result.exitCode) return result;
   return { ...result, success: false, exitCode: requested };
-}
-
-/** The message of the failure in the JSON answer a command printed (utils/errors.ts outputJsonError), or an empty text. */
-function printedReason(stdout: string): string {
-  try {
-    const answer = JSON.parse(stdout) as { errors?: { message?: unknown }[] | null } | null;
-    const message = answer?.errors?.[0]?.message;
-    return typeof message === 'string' ? message.trim() : '';
-  } catch {
-    return '';
-  }
 }
 
 /**
