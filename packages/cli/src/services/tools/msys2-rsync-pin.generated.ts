@@ -7,12 +7,12 @@ export const MSYS2_REPO = 'https://repo.msys2.org/msys/x86_64';
 
 export const MSYS2_RSYNC_PIN = {
   packages: [
-    { name: 'rsync', version: '3.5.2-2', sha256: 'e27c183d8af0ed250dc7502ba3b4aebe5c32086c4252fe4f16a4cff328c8e803' },
-    { name: 'msys2-runtime', version: '3.6.12-1', sha256: 'c0dbaa624e29be6d08cf5c65609dca6c749431109e4572bf446a3ca9b4c4fd7c' },
+    { name: 'rsync', version: '3.5.3-1', sha256: '584a0d438d0315bdfd84a68adee8688289b6caf48c1b05a647509c68839a4b2c' },
+    { name: 'msys2-runtime', version: '3.6.12-2', sha256: 'bbe497cebaf85a584536540ceeec61fb54d10658ce1e532c746cfc464479b735' },
     { name: 'libiconv', version: '1.19.1-1', sha256: '74efd2897aab2c68e465c6554e615d40c3c83d2e0a51a87309851030ca794cb9' },
     { name: 'libidn2', version: '2.3.8-1', sha256: '55e0de96b893e9f67f14a4283d411fc2a45d7b59333bc16e2a9b16e5bfc9282f' },
-    { name: 'libintl', version: '0.22.5-1', sha256: '336d66b9d95cf9c1804958f8e260762a3e83bf158ed5981f783bc772a31073cf' },
-    { name: 'liblz4', version: '1.11.1-1', sha256: 'b35db1392281429746698daaee05934d3eaa437a585f723b1723bca409189742' },
+    { name: 'libintl', version: '0.22.5-2', sha256: '714ba1edb668be7d6f9b045135536a8a01c273b4fe021367fe041013057e23a0' },
+    { name: 'liblz4', version: '1.12.0-1', sha256: 'eee41c062a7c99ae29f3c5e374918ce4e1b4162e27d8b715efe05fabea634304' },
     { name: 'libopenssl', version: '4.1.1-2', sha256: 'e232866ef266293ad0ec35e8281a783a91edba95427395454b21405d5615b361' },
     { name: 'libunistring', version: '1.5-1', sha256: '34ef3f41d59c0ad06d65976c5b05117e061c6e1c30c860a15c884c8a3910633a' },
     { name: 'libxxhash', version: '0.8.4-1', sha256: 'ba784ad117626401cd5d3ec0cf70399f9de72a63755f96c28fa2032303f9c330' },
