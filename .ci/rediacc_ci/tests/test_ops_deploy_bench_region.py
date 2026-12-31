@@ -65,11 +65,14 @@ def _world(monkeypatch, events):
         "_remove_retired_secrets",
         lambda _d, _run=None, region="eu", **_k: events.append(["retired", region]) or [],
     )
-    monkeypatch.setattr(
-        deploy_bench,
-        "_run",
-        lambda argv, *_a, **_k: events.append(list(argv)) or "Current Version ID: " + VID,
-    )
+
+    def run(argv, *_a, **_k):
+        events.append(list(argv))
+        if "--unchanged" in argv:
+            raise deploy_bench.StepFailedError("the signer has changed", 3)
+        return "Current Version ID: " + VID
+
+    monkeypatch.setattr(deploy_bench, "_run", run)
 
 
 def test_the_default_region_target_is_the_module_constants_and_regions_json():
@@ -116,7 +119,8 @@ def test_a_deployable_region_deploys_its_own_config_worker_signer_and_record(mon
     deploy_bench._deploy(deploy_bench.cf_auth.Auth(token="t"), tmp_path, "us")
     joined = [" ".join(map(str, e)) for e in events]
     assert any(e.endswith("control_db ensure --bench --region us") for e in joined), joined
-    assert [e.rsplit(" ", 1)[1] for e in joined if "deploy_signer --target" in e] == ["bench-us"]
+    signers = [e.split("--target ", 1)[1] for e in joined if "deploy_signer --target" in e]
+    assert signers == ["bench-us --unchanged", "bench-us"]
     assert any(e.endswith("deploy --config wrangler.bench-us.toml") for e in joined)
     assert any("migrations apply account-bench-us" in e for e in joined)
     assert any(e.endswith("secret bulk --name account-bench-us") for e in joined)
