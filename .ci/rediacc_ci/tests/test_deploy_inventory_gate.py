@@ -331,6 +331,25 @@ def test_hydrate_with_no_bws_store_is_cannot_run(monkeypatch):
         assert DI._hydrate() == DI.CANNOT_RUN_EXIT
 
 
+def test_hydrate_behind_a_closed_production_door_is_cannot_run_and_takes_no_other_token(
+    monkeypatch,
+):
+    """The test door of the secret safe refuses the inventory token. Only a person opens the other door, so the gate says that it could not ask."""
+    monkeypatch.delenv("CLOUDFLARE_API_TOKEN", raising=False)
+    monkeypatch.delenv("CLOUDFLARE_ACCOUNT_ID", raising=False)
+    asked = []
+
+    def refuse(profile):
+        asked.append(profile)
+        raise bao_env._beyond_test_door(["CLOUDFLARE_INVENTORY_TOKEN"])
+
+    monkeypatch.setattr(cf_leftovers, "hydrate_credentials", refuse)
+    assert DI._hydrate() == DI.CANNOT_RUN_EXIT
+    assert asked == ["cf-inventory"]
+    # Any other refusal of the store stays what it was.
+    assert not bws_env.nothing_to_ask(bao_env.RefusalError("the token is refused"))
+
+
 def test_hydrate_refused_by_every_profile_is_2_and_a_filled_one_is_none(monkeypatch):
     # `_hydrate` writes the credential names into os.environ itself. The monkeypatch must record them ABSENT before that happens (setenv, then delenv), or teardown restores the filled values into later tests (review b930a232.1).
     for name in ("CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID"):

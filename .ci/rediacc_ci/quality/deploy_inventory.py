@@ -9,7 +9,7 @@ THE RULES. A finding is a (rule, subject, capability) triple; its baseline id is
   M3  a reference that resolves to nothing: a row cf_inventory's validator refuses (a missing config, an id other than the derived one, a cron its config or workflow does not declare), a regions.json id or bench block with no row, a non-template wrangler config no row names, a config two rows name, a cron string or `schedule:` entry with no cron row.
   M4  a literal tuple of every regions.json id in tracked non-test source outside the one reader (.ci/rediacc_ci/core/regions.py), exemptions below each with its BLOCKER reason.
 
-THE TWO HALVES. The static half (M1 to M4 over the rows, the configs, the workflows and the sources) always runs and needs no network. The company half reads the companies of the production and bench control databases through enterprise.registry (the listing of cf_leftovers.live_companies, each row tagged with its database's bench flag) with the Cloudflare credentials of the environment, hydrated from the bws profiles cf_leftovers names when either is unset; `--static` skips it. An unreadable company listing is UNCHECKED, exit 2, after the static verdict prints, and a machine with no bws store to ask exits 77 (CANNOT RUN, counted as blocked by the runner), the shape check:ci-cf-inventory set. A static red is exit 1 whatever the company half says.
+THE TWO HALVES. The static half (M1 to M4 over the rows, the configs, the workflows and the sources) always runs and needs no network. The company half reads the companies of the production and bench control databases through enterprise.registry (the listing of cf_leftovers.live_companies, each row tagged with its database's bench flag) with the Cloudflare credentials of the environment, hydrated from the read-only profile cf_leftovers names when either is unset; `--static` skips it. An unreadable company listing is UNCHECKED, exit 2, after the static verdict prints, and a machine with no bws store to ask exits 77 (CANNOT RUN, counted as blocked by the runner), the shape check:ci-cf-inventory set. A static red is exit 1 whatever the company half says.
 
 ANTI-VACUITY. Zero target rows, zero regions.json ids or zero matrix capabilities is CANNOT RUN, exit 1, never green; so is an inventory file the registry refuses to load.
 
@@ -690,12 +690,12 @@ class CompanyUnreadableError(Exception):
 
 
 def _hydrate() -> int | None:
-    """Fill the Cloudflare credentials from the bws profiles cf_leftovers names when either is unset. None when filled; 77 with no store to ask; 2 when no profile can be hydrated."""
+    """Fill the Cloudflare credentials from the read-only profile cf_leftovers names when either is unset; this gate only looks, so the token that can write is never taken. None when filled; 77 with no store to ask, or when the names need a door of the secret safe that is closed; 2 when the profile cannot be hydrated."""
     if os.environ.get("CLOUDFLARE_API_TOKEN") and os.environ.get("CLOUDFLARE_ACCOUNT_ID"):
         return None
     cf_leftovers = importlib.import_module("rediacc_ci.housekeeping.cf_leftovers")
     bws_env = importlib.import_module("rediacc_ci.core.bws_env")
-    for profile in cf_leftovers.CREDENTIAL_PROFILES:
+    for profile in cf_leftovers.READ_ONLY_PROFILES:
         try:
             child = cf_leftovers.hydrate_credentials(profile)
         except bws_env.RefusalError as refusal:
@@ -1323,7 +1323,7 @@ def main(argv: list[str]) -> int:
         if held == CANNOT_RUN_EXIT:
             rc = check(root, companies=None, baseline_path=baseline_path)
             print(
-                "%s: CANNOT RUN the company half: no Cloudflare credentials and no bws store to fetch them from; never green"
+                "%s: CANNOT RUN the company half: no Cloudflare credentials, and no store to fetch them from or its production door is closed; never green"
                 % GATE,
                 file=sys.stderr,
             )

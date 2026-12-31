@@ -878,7 +878,9 @@ def _say_store(store: str, said_by: str, err) -> None:
 
 
 def nothing_to_ask(refusal: RefusalError, env: dict | None = None) -> bool:
-    """Whether `hydrate` refused because this host has no store to ask (no shared token of either store, or no `bws`), which a gate reports as "cannot run" and not as a finding."""
+    """Whether `hydrate` refused because this host has no store to ask (no shared token of either store, or no `bws`), or because the names need the production door and only the test door is open. A gate reports both as "cannot run", never as a finding and never as green."""
+    if isinstance(refusal, _openbao().BeyondDoorError):
+        return True
     environ = dict(os.environ if env is None else env)
     return refusal.lines in (NO_TOKEN, NO_BINARY, _openbao().OpenBaoSource().no_token(environ))
 

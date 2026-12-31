@@ -338,8 +338,12 @@ def _is_test_window(token: str, env: Mapping[str, str] | None = None) -> bool:
     return window is not None and window["token"] == token
 
 
+class BeyondDoorError(RefusalError):
+    """The open test door does not read what was asked for. Nothing is wrong with the store or the name: only a person can open the other door."""
+
+
 def _beyond_test_door(what: list[str]) -> RefusalError:
-    return RefusalError(
+    return BeyondDoorError(
         "only the test door is open, and %s needs the production door. A person opens it in a terminal of their own: %s"
         % (", ".join(what), open_command("production"))
     )
