@@ -1,6 +1,6 @@
 """Open the secret safe (OpenBao) for the agents on this computer for a limited time, close it, or ask which door is open.
 
-    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test [--minutes N] [--why TEXT] [--entries show|update|update-all|make]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test [--minutes N] [--why TEXT] [--entries show|update|update-all|make|rename]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open production --why TEXT [--minutes N] [--entries ...]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door close [test|production]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door status
@@ -430,7 +430,7 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
         "--entries",
         choices=bao_entries.MODES,
         default="off",
-        help="the logins in Bitwarden: off (default); show what differs; update the passwords of the benches; update-all, with production logins, user names and codes; make the missing entries and update. Exit code 3: the door is open but the entries are not finished; 4: they are finished but the vault could not be locked, run `bw lock` by hand",
+        help="the logins in Bitwarden: off (default); show what differs; update the passwords of the benches; update-all, with production logins, user names and codes; make the missing entries and update; rename the entries that still have the old name. Exit code 3: the door is open but the entries are not finished; 4: they are finished but the vault could not be locked, run `bw lock` by hand",
     )
     shut = verbs.add_parser("close", help="revoke at once; both doors without a name")
     shut.add_argument("door", choices=DOORS, nargs="?")

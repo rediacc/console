@@ -5,12 +5,15 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries update       write new passwords of the benches
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries update-all   production logins, user names and codes as well
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries make         `update`, and make the missing entries
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries rename       give the entries with the old name the new one
 
 There is no command of its own: `bao_door` calls `sync` after the door is open. ONE ENTRY PER PERSON AND HOST: the root login of each bench and each stored test person of BENCH_PERSONS_<REGION>, and through the production door the root login of each region too.
 
-THE VAULT IS OPEN FOR A MOMENT. The store is read while the vault is locked. Only when there is a login to compare, the vault is opened a second time, for at most LIMIT_S seconds, and for up to MAKE_LIMIT_S when many entries are made: each `bw` gets the time that is left, and only the lock has its own. A repeat goes on with the rest. `bw` hands over only the entries that hold the word "rediacc" in the name, the user name, the host of an address or the notes. The ones without our field are counted and dropped before anything is written.
+THE VAULT IS OPEN FOR A MOMENT. The store is read while the vault is locked. Only when there is a login to compare, the vault is opened a second time, for at most LIMIT_S seconds, and for up to MAKE_LIMIT_S when many entries are made or renamed: each `bw` gets the time that is left, and only the lock has its own. A repeat goes on with the rest. `bw` hands over only the entries that hold the word "rediacc" in the name, the user name, the host of an address or the notes. The ones without our field are counted and dropped before anything is written.
 
 A PRIVATE VAULT. An entry belongs to this tool when its field `rediacc-login` holds a key such as `bench-eu/owner`, and only such an entry is ever written, unless it holds a passkey. Nothing is deleted. A write changes the password, the code and the user name where they differ, and the field `rediacc-login-check`; the entry is read again, and any other difference stops the run.
+
+THE NAME puts the part that differs first: `owner · bench-eu`, `root · eu`. Only `rename` changes the name of an entry, and nothing else of it, and only when the present name is exactly the one this tool gave before (`Rediacc <host>`, `Rediacc <host>, <person>`). Afterwards `bw` finds the entry by its host or its note, so an entry that has the word in neither keeps its name.
 
 `make` REFUSES a regions.json that is not the committed one of the development branch, fetched from `origin`, since the hosts in it decide which site is offered a login.
 
@@ -48,15 +51,18 @@ MODES = (
     "update",
     "update-all",
     "make",
+    "rename",
 )  # with `off`, `bao_door` does not call `sync`
 KEY_FIELD = "rediacc-login"
 CHECK_FIELD = "rediacc-login-check"
 TEXT, LOGIN, HOST_MATCH = 0, 1, 1
 LIMIT_S = 60
-# `make` writes many entries in one go, and `bw` takes four to five seconds for each. One opening that is long enough exposes the vault for less time than several short ones, each with a password of its own.
+# `make` and `rename` write many entries in one go, and `bw` takes four to five seconds for each. One opening that is long enough exposes the vault for less time than several short ones, each with a password of its own.
 MAKE_S_EACH = 6
 MAKE_LIMIT_S = 240
 WORD = "rediacc"
+RENAME = "name"
+PASSKEY = "left alone: it holds a passkey"
 HISTORY_LIMIT = 5  # what Bitwarden keeps of old passwords
 NOTE = (
     "Made from the secret store when a door was opened (rediacc_ci.ops.bao_door). "
@@ -71,6 +77,7 @@ class Login:
     key: str
     host: str
     name: str
+    old_name: str
     user: str = field(repr=False)
     password: str = field(repr=False)
     seed: str = field(repr=False)
@@ -125,12 +132,18 @@ def seed_of(code: str | None) -> str:
     return "".join(text.split()).replace("-", "").rstrip("=").upper()
 
 
+def _name(target: str, person: str) -> str:
+    """`owner · bench-eu`: what an entry is called, here and in Bitwarden."""
+    return "%s · %s" % (person, target)
+
+
 def _login(target: str, person: str, host: str, user: str, password: str, code: str) -> Login:
     seed = seed_of(code)
     if seed:
         totp.decode_seed(seed)
-    name = "Rediacc " + host + ("" if person == "root" else ", " + person)
-    return Login("%s/%s" % (target, person), host, name, user, password, seed)
+    old_name = "Rediacc " + host + ("" if person == "root" else ", " + person)
+    key = "%s/%s" % (target, person)
+    return Login(key, host, _name(target, person), old_name, user, password, seed)
 
 
 def committed_regions() -> str:
@@ -170,13 +183,14 @@ def _persons(target: str, host: str, name: str, raw: str) -> tuple[list[Login], 
         return [], ["%s, so its persons are left out" % exc]
     for person, row in stored.items():
         if "password_new" in row:
-            notes.append("%s/%s waits: its new password is not finished" % (target, person))
+            notes.append("%s waits: its new password is not finished" % _name(target, person))
             continue
         try:
             code = row.get("totp", "")
             logins.append(_login(target, person, host, row["address"], row["password"], code))
         except ValueError:
-            notes.append("%s/%s is left out: the seed in %s is not usable" % (target, person, name))
+            who = _name(target, person)
+            notes.append("%s is left out: the seed in %s is not usable" % (who, name))
     return logins, notes
 
 
@@ -205,14 +219,17 @@ def wanted(
     for target, host, password, seed in roots:
         missing = [n for n in ("ROOT_EMAIL", password, seed) if n not in held]
         if missing:
-            notes.append("%s/root is left out: the store has no %s" % (target, ", ".join(missing)))
+            notes.append(
+                "%s is left out: the store has no %s" % (_name(target, "root"), ", ".join(missing))
+            )
         else:
             try:
                 logins.append(
                     _login(target, "root", host, held["ROOT_EMAIL"], held[password], held[seed])
                 )
             except ValueError:
-                notes.append("%s/root is left out: %s is not a usable seed" % (target, seed))
+                who = _name(target, "root")
+                notes.append("%s is left out: %s is not a usable seed" % (who, seed))
         name = persons.get(target)
         if name and name not in held:
             notes.append("the persons of %s are left out: the store has no %s" % (target, name))
@@ -269,17 +286,42 @@ def written_by_tool(item: Item, key: str, login: Triple) -> bool:
     return hmac.compare_digest(checks[0].encode(), digest(key, login, salt).encode())
 
 
-def judge(item: Item, want: Login) -> tuple[Item | None, str]:
-    """(the entry as it should be, what changes in it), or (None, why it is left alone); "" when it is in step."""
-    login = item.get("login")
-    if item.get("type") != LOGIN or not isinstance(login, dict):
-        return None, "left alone: it is not a login"
+def _unsafe(item: Item) -> str:
+    """Why nothing in the entry may be written, "" when it may. A passkey is judged by the callers."""
+    if item.get("type") != LOGIN or not isinstance(item.get("login"), dict):
+        return "left alone: it is not a login"
     if item.get("organizationId"):
-        return None, "left alone: it belongs to an organization, so others would get the login"
+        return "left alone: it belongs to an organization, so others would get the login"
     try:
         escrow.check_item(item)
     except escrow.EscrowError as exc:
-        return None, "left alone, %s" % exc
+        return "left alone, %s" % exc
+    return ""
+
+
+def renamed(item: Item, want: Login) -> tuple[Item | None, str]:
+    """(the entry with the new name, RENAME), or (None, why it is left alone); "" when it has the new name."""
+    if item.get("name") == want.name:
+        return None, ""
+    why = _unsafe(item)
+    if why:
+        return None, why
+    if item["login"].get("fido2Credentials"):
+        return None, PASSKEY
+    if item.get("name") != want.old_name:
+        return None, "left alone: its name was changed by hand"
+    # `bw` looks for the word in the hosts and the notes too. Without it there, the entry would never be found again.
+    if not any(WORD in text.lower() for text in (*_hosts(item), str(item.get("notes") or ""))):
+        return None, "left alone: only its name holds the word %s, by which it is found" % WORD
+    return {**item, "name": want.name}, RENAME
+
+
+def judge(item: Item, want: Login) -> tuple[Item | None, str]:
+    """(the entry as it should be, what changes in it), or (None, why it is left alone); "" when it is in step."""
+    why = _unsafe(item)
+    if why:
+        return None, why
+    login = item["login"]
     try:
         seed = seed_of(login.get("totp"))
     except ValueError:
@@ -290,7 +332,7 @@ def judge(item: Item, want: Login) -> tuple[Item | None, str]:
     if present == target:
         return None, ""
     if login.get("fido2Credentials"):
-        return None, "left alone: it holds a passkey"
+        return None, PASSKEY
     if not written_by_tool(item, want.key, present):
         return None, (
             "left alone: its login was changed by hand and differs from the store. When the store is right, delete the entry for good and make it again with --entries make"
@@ -369,7 +411,7 @@ def _read(
 ) -> tuple[dict[str, list[Item]], dict[str, int], set[str]]:
     """(our entries by key, host -> how many others have its address or a name of ours, our keys in the trash). Every other entry is let go of here."""
     keys = {w.key for w in logins}
-    names = {w.name: w.host for w in logins}
+    names = {name: w.host for w in logins for name in (w.name, w.old_name)}
     others = dict.fromkeys(names.values(), 0)
     items = vault.search(WORD)
     for item in items:
@@ -413,42 +455,63 @@ def _plan(
     return work, [w for w in logins if w.key not in own]
 
 
-def _limit(mode: str, logins: int) -> int:
+def _plan_names(logins: list[Login], own: dict[str, list[Item]]) -> list[Work]:
+    """What `rename` writes. An entry that keeps its name is told."""
+    work: list[Work] = []
+    done = 0
+    for want in logins:
+        found = own.get(want.key, [])
+        if len(found) > 1:
+            _say("%s: left alone: more than one field carries the key %s" % (want.name, want.key))
+        elif found:
+            new, why = renamed(found[0], want)
+            if new is not None:
+                work.append((want, found[0], new, why))
+            elif why:
+                _say("%s: %s" % (want.name, why))
+            else:
+                done += 1
+    _say("%d of %d entries have the new name already" % (done, len(own)))
+    return work
+
+
+def _limit(mode: str, entries: int) -> int:
     """How long the vault may be open, in seconds."""
-    return min(MAKE_LIMIT_S, LIMIT_S + MAKE_S_EACH * logins) if mode == "make" else LIMIT_S
+    many = mode in ("make", "rename")
+    return min(MAKE_LIMIT_S, LIMIT_S + MAKE_S_EACH * entries) if many else LIMIT_S
 
 
 def _write(vault: escrow.Vault, work: list[Work]) -> None:
     left = [want.name for want, *_ in work]
-    made: dict[str, tuple[Login, Item]] = {}
+    later: dict[str, tuple[Login, Item, Item]] = {}
     first = True
     try:
         for number, (want, before, new, why) in enumerate(work, 1):
             if before is None:
-                item_id = vault.create(new)
-                if first:
-                    # When `bw` writes something else than it was given, the run ends after one entry.
-                    _checked({}, new, vault.item(item_id))
-                    first = False
-                    left.remove(want.name)
-                    _say("%d of %d, %s: made and checked" % (number, len(work), want.name))
-                else:
-                    made[item_id] = (want, new)
-                    _say("%d of %d, %s: made" % (number, len(work), want.name))
-                continue
-            vault.edit(new)
-            _checked(before, new, vault.item(before["id"]))
-            left.remove(want.name)
-            _say("%d of %d, %s: changed (%s) and checked" % (number, len(work), want.name, why))
-        # One reading for the others that were made: a reading for each would keep the vault open twice as long.
-        found = {item["id"]: item for item in vault.search(WORD)} if made else {}
-        for item_id, (want, new) in made.items():
+                item_id, done = vault.create(new), "made"
+            else:
+                vault.edit(new)
+                item_id = before["id"]
+                done = "renamed" if why == RENAME else "changed (%s)" % why
+            many = before is None or why == RENAME
+            # When `bw` writes something else than it was given, the run ends after one entry.
+            if first or not many:
+                _checked(before or {}, new, vault.item(item_id))
+                left.remove(want.name)
+                done += " and checked"
+                first = first and not many
+            else:
+                later[item_id] = (want, before or {}, new)
+            _say("%d of %d, %s: %s" % (number, len(work), want.name, done))
+        # One reading for the others: a reading for each would keep the vault open twice as long.
+        found = {item["id"]: item for item in vault.search(WORD)} if later else {}
+        for item_id, (want, was, new) in later.items():
             if item_id not in found:
-                raise escrow.EscrowError("%s was made and is not found" % want.name)
-            _checked({}, new, found[item_id])
+                raise escrow.EscrowError("%s was written and is not found" % want.name)
+            _checked(was, new, found[item_id])
             left.remove(want.name)
-        if made:
-            _say("the other %d are checked too" % len(made))
+        if later:
+            _say("the other %d are checked too" % len(later))
     except (KeyboardInterrupt, escrow.EscrowError) as exc:
         raise NotDoneError(
             "in Bitwarden not done or not checked: %s (%s)"
@@ -457,10 +520,18 @@ def _write(vault: escrow.Vault, work: list[Work]) -> None:
 
 
 def _compare(vault: TimedVault, logins: list[Login], door: str, mode: str) -> None:
-    vault.until = time.monotonic() + vault.limit
+    began = time.monotonic()
+    vault.until = began + vault.limit
     # Without it an entry made or changed on another device would be missed.
     vault.sync()
     own, others, trash = _read(vault, logins, mode in ("show", "make"))
+    if mode == "rename":
+        work = _plan_names(logins, own)
+        # What was said before the opening was the most it could take.
+        vault.limit = _limit(mode, len(work))
+        vault.until = began + vault.limit
+        _write(vault, work)
+        return
     work, missing = _plan(logins, own, mode)
     for host in dict.fromkeys(w.host for w in missing):
         if others[host]:
@@ -476,13 +547,16 @@ def _compare(vault: TimedVault, logins: list[Login], door: str, mode: str) -> No
         for want, _before, _new, why in work:
             word = "update" if _by_itself(want, why) else "update-all"
             _say("%s: %s differs, written with --entries %s" % (want.name, why, word))
+        for want in logins:
+            if len(own.get(want.key, [])) == 1 and renamed(own[want.key][0], want)[0]:
+                _say("%s: has the old name, changed with --entries rename" % want.name)
         for want in missing:
             _say("%s: no entry yet, made with --entries make" % want.name)
         return
     if mode == "make":
         work += [(want, None, fresh_entry(want), "") for want in missing]
     elif missing:
-        _say("%d without an entry: %s" % (len(missing), ", ".join(w.key for w in missing)))
+        _say("%d without an entry: %s" % (len(missing), "; ".join(w.name for w in missing)))
         _say("this makes them: %s --entries make" % bao_env.open_command(door))
     _write(vault, work)
 

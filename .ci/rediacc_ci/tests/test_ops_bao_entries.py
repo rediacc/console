@@ -52,6 +52,7 @@ PERSONS = {
 HOST = str(urlsplit(BENCH_ORIGIN).hostname)
 SERVING = str(urlsplit(ACCOUNT_DEFAULT_ORIGIN).hostname)
 OWNER, MEMBER, ROOT = "bench-eu/owner", "bench-eu/member", "bench-eu/root"
+OWNER_NAME, MEMBER_NAME, ROOT_NAME = "owner · bench-eu", "member · bench-eu", "root · bench-eu"
 KEY, CHECK = "rediacc-login", "rediacc-login-check"
 WRITES = ("edit", "create")
 FIRST = ["status", "unlock", "get", "lock"]
@@ -191,7 +192,7 @@ def test_make_gives_one_entry_per_person_and_host(bench):
     assert made == {ROOT, OWNER, MEMBER, "bench-us/root", "bench-asia/root"}
     assert len(bench.items()) == 6
     owner = bench.entry(OWNER)
-    assert owner["name"] == "Rediacc %s, owner" % HOST
+    assert owner["name"] == OWNER_NAME
     assert owner["type"] == 1
     assert owner["login"] == {
         "username": PERSONS["owner"]["address"],
@@ -200,7 +201,7 @@ def test_make_gives_one_entry_per_person_and_host(bench):
         "uris": [{"uri": "https://%s/" % HOST, "match": 1}],
     }
     root = bench.entry(ROOT)
-    assert root["name"] == "Rediacc " + HOST
+    assert root["name"] == ROOT_NAME
     assert root["login"]["password"] == VALUE + "-BENCH_ROOT_PASSWORD_EU"
     assert root["login"]["username"] == VALUE + "-ROOT_EMAIL"
     assert bench.entry(MEMBER)["login"]["totp"] is None
@@ -217,7 +218,7 @@ def test_a_second_run_writes_nothing(bench):
 
 
 def test_the_production_door_adds_the_regions_and_the_test_door_never_asks_for_them(bench):
-    assert " eu/root" not in bench.make()
+    assert "root · eu" not in bench.make()
     assert ("GET", "ci/data/local/ROOT_PASSWORD") not in bench.rig.fake.calls
     bench.open("--entries", "make", door="production")
     assert bench.writes() == ["create"] * 3
@@ -231,7 +232,7 @@ def test_a_name_the_open_door_does_not_read_is_not_asked_for(bench):
     doc = bench.rig.fake.doc
     doc["grants"] = [g for g in doc["grants"] if not g["path"].endswith("BENCH_ROOT_PASSWORD_US")]
     bench.rig.write_map(doc)
-    assert "bench-us/root is left out" in bench.make()
+    assert "root · bench-us is left out" in bench.make()
     assert ("GET", "ci/data/local/BENCH_ROOT_PASSWORD_US") not in bench.rig.fake.calls
 
 
@@ -243,8 +244,8 @@ def test_a_value_that_is_missing_gives_no_entry_and_one_line(bench):
     assert said.count("BENCH_ROOT_TOTP_SEED_EU") == 1
     assert said.count("BENCH_PERSONS_US") == 1
     names = [i["name"] for i in bench.items()]
-    assert "Rediacc " + HOST not in names
-    assert "Rediacc %s, owner" % HOST in names
+    assert ROOT_NAME not in names
+    assert OWNER_NAME in names
 
 
 @pytest.mark.parametrize(
@@ -263,7 +264,7 @@ def test_a_person_with_an_unfinished_rotation_waits(bench):
     fresh = copy.deepcopy(PERSONS)
     fresh["owner"].update(password=VALUE + "-x", password_new=VALUE + "-y")
     bench.persons(fresh)
-    assert OWNER + " waits" in bench.open()
+    assert OWNER_NAME + " waits" in bench.open()
     assert bench.writes() == []
 
 
@@ -271,10 +272,15 @@ def test_a_person_with_an_unfinished_rotation_waits(bench):
 
 
 def test_an_entry_without_the_field_is_told_and_never_touched(bench):
-    hand = [private(), private(id="private-2", name="mine")]
+    bare = {"username": "a", "password": "b"}
+    hand = [
+        private(),
+        private(id="private-2", name="mine"),
+        private(id="private-3", name="Rediacc %s, member" % HOST, login=bare),
+    ]
     bench.plant(items=[*bench.items(), *hand])
     said = bench.make()
-    assert "%s: 2, not touched" % HOST in said
+    assert "%s: 3, not touched" % HOST in said
     assert "mine" not in said
     bench.rotate()
     bench.open()
@@ -372,7 +378,7 @@ def test_a_write_that_changes_more_stops_at_once(bench, planted):
     said = bench.open(rc=3)
     assert bench.writes() == ["edit"]
     assert "not as they should be: " + next(iter(planted)) in said
-    assert "not done or not checked: Rediacc %s, owner; Rediacc %s, member" % (HOST, HOST) in said
+    assert "not done or not checked: %s; %s" % (OWNER_NAME, MEMBER_NAME) in said
     assert bench.rig.bw_verbs()[-1] == "lock"
 
 
@@ -381,7 +387,7 @@ def test_an_entry_with_a_passkey_is_never_written_and_never_made_again(bench):
     before = bench.alter(OWNER, {"fido2Credentials": [{"credentialId": "c"}]})
     bench.rotate()
     for word in ("update", "update-all", "make"):
-        assert "owner: left alone: it holds a passkey" in bench.open("--entries", word)
+        assert "owner · bench-eu: left alone: it holds a passkey" in bench.open("--entries", word)
         assert bench.writes() == []
     assert bench.entry(OWNER) == before
 
@@ -391,8 +397,8 @@ def test_an_entry_in_the_trash_is_told_and_not_made_again(bench):
     bench.alter(OWNER, deletedDate="2026-12-31")
     for word in ("show", "make"):
         said = bench.open("--entries", word)
-        assert "owner: in the trash: put it back or delete it for good" in said
-        assert "owner: no entry yet" not in said
+        assert "owner · bench-eu: in the trash: put it back or delete it for good" in said
+        assert "owner · bench-eu: no entry yet" not in said
         assert bench.writes() == []
 
 
@@ -427,7 +433,7 @@ def test_without_the_word_nothing_is_made_and_the_command_is_named(bench):
     said = bench.open()
     assert bench.items() == before
     assert bench.writes() == []
-    assert "5 without an entry: bench-eu/root, bench-eu/owner" in said
+    assert "5 without an entry: root · bench-eu; owner · bench-eu; " in said
     assert "bao_door open test --entries make" in said
     assert "open production --why '<purpose>' --entries make" in bench.open(door="production")
 
@@ -440,8 +446,8 @@ def test_show_changes_nothing_and_says_both(bench):
     said = bench.open("--entries", "show")
     assert bench.items() == before
     assert bench.writes() == []
-    assert "Rediacc %s: no entry yet, made with --entries make" % HOST in said
-    assert "Rediacc %s, owner: password differs, written with --entries update\n" % HOST in said
+    assert "%s: no entry yet, made with --entries make" % ROOT_NAME in said
+    assert "%s: password differs, written with --entries update\n" % OWNER_NAME in said
 
 
 @pytest.mark.parametrize("words", [("--minutes", "5"), ("--entries", "off")], ids=["none", "off"])
@@ -486,7 +492,7 @@ def test_the_time_of_the_open_vault_is_limited_and_a_repeat_goes_on(bench, monke
     monkeypatch.setattr(bao_entries, "time", SimpleNamespace(monotonic=clock))
     said = bench.open("--entries", "make", rc=3)
     assert bench.writes() == ["create"]
-    assert "not done or not checked: Rediacc %s, owner; " % HOST in said
+    assert "not done or not checked: %s; " % OWNER_NAME in said
     assert "open for 90 seconds; the same command goes on" in said
     assert bench.rig.bw_verbs()[-1] == "lock"
     monkeypatch.setattr(bao_entries, "time", SimpleNamespace(monotonic=lambda: 0))
@@ -496,6 +502,7 @@ def test_the_time_of_the_open_vault_is_limited_and_a_repeat_goes_on(bench, monke
 
 def test_the_vault_may_be_open_for_longer_when_many_entries_are_made():
     assert [bao_entries._limit("make", n) for n in (1, 5, 30, 33)] == [66, 90, 240, 240]
+    assert [bao_entries._limit("rename", n) for n in (0, 5, 33)] == [60, 90, 240]
     assert {bao_entries._limit(mode, 30) for mode in ("show", "update", "update-all")} == {60}
 
 
@@ -507,7 +514,7 @@ def test_an_entry_that_is_not_found_after_it_was_made_is_named(bench, monkeypatc
 
     monkeypatch.setattr(bao_entries.TimedVault, "search", short)
     said = bench.open("--entries", "make", rc=3)
-    assert "was made and is not found" in said
+    assert "was written and is not found" in said
     assert "not done or not checked" in said
 
 
@@ -533,12 +540,13 @@ def test_each_child_gets_the_time_that_is_left_and_the_lock_its_own(bench, monke
 @pytest.mark.parametrize(("verb", "left"), [("sync", "not reached"), ("create", "not done or")])
 def test_a_child_that_hangs_is_ended_and_the_logins_are_named(bench, monkeypatch, verb, left):
     monkeypatch.setattr(bao_entries, "LIMIT_S", 6)
+    monkeypatch.setattr(bao_entries, "MAKE_S_EACH", 0)
     bench.plant(hang=verb)
     began = time.monotonic()
     said = bench.open("--entries", "make", rc=3)
     assert time.monotonic() - began < 60
     assert left in said
-    assert "Rediacc %s; Rediacc %s, owner; " % (HOST, HOST) in said
+    assert "%s; %s; " % (ROOT_NAME, OWNER_NAME) in said
     assert "`bw %s` gave no answer" % verb in said
     assert bench.rig.bw_verbs()[-1] == "lock"
 
@@ -576,10 +584,10 @@ def test_a_user_name_or_a_code_needs_its_own_word(bench, part):
     name = "user name, password" if part == "address" else "password, code"
     for word in ("update", "make"):
         said = bench.open("--entries", word)
-        assert "owner: %s differs, written only with --entries update-all" % name in said
+        assert "owner · bench-eu: %s differs, written only with --entries update-all" % name in said
         assert bench.writes() == []
     shown = bench.open("--entries", "show")
-    assert "owner: %s differs, written with --entries update-all" % name in shown
+    assert "owner · bench-eu: %s differs, written with --entries update-all" % name in shown
     assert "changed (%s) and checked" % name in bench.open("--entries", "update-all")
 
 
@@ -587,11 +595,171 @@ def test_a_production_password_needs_its_own_word(bench):
     bench.open("--entries", "make", door="production")
     bench.put("ROOT_PASSWORD", VALUE + "-second")
     said = bench.open(door="production")
-    assert "Rediacc %s: password differs, written only with" % SERVING in said
+    assert "root · eu: password differs, written only with" in said
     assert bench.writes() == []
     bench.open("--entries", "update-all", door="production")
     assert bench.writes() == ["edit"] * 3
     assert bench.entry("eu/root")["login"]["password"] == VALUE + "-second"
+
+
+# ------------------------------------------------------------------ the names
+
+OLD_NAMES = {
+    ROOT: "Rediacc " + HOST,
+    OWNER: "Rediacc %s, owner" % HOST,
+    MEMBER: "Rediacc %s, member" % HOST,
+}
+
+
+@pytest.fixture
+def old(bench):
+    """The vault as the first version left it: the three entries of a bench with the old names."""
+    bench.make()
+    bench.plant(items=[i for i in bench.items() if not i["name"].endswith(("-us", "-asia"))])
+    for key, name in OLD_NAMES.items():
+        bench.alter(key, name=name)
+    return bench
+
+
+def test_rename_changes_the_name_and_nothing_else(old):
+    # A new password in the store and a login changed by hand are none of its business.
+    old.rotate("owner", "member")
+    old.alter(MEMBER, {"password": "own words"})
+    before = {key: old.entry(key) for key in OLD_NAMES}
+    said = old.open("--entries", "rename")
+    assert old.writes() == ["edit"] * 3
+    assert "1 of 3, %s: renamed and checked" % ROOT_NAME in said
+    assert "2 of 3, %s: renamed\n" % OWNER_NAME in said
+    assert "the other 2 are checked too" in said
+    for key, name in ((ROOT, ROOT_NAME), (OWNER, OWNER_NAME), (MEMBER, MEMBER_NAME)):
+        after = old.entry(key)
+        assert after.pop("name") == name
+        assert not after.pop("passwordHistory")
+        was = {k: v for k, v in before[key].items() if k not in ("name", "passwordHistory")}
+        assert after == was
+    said = old.open("--entries", "rename")
+    assert old.writes() == []
+    assert "3 of 3 entries have the new name already" in said
+
+
+def test_the_production_door_renames_the_regions_too(bench):
+    bench.open("--entries", "make", door="production")
+    bench.alter("eu/root", name="Rediacc " + SERVING)
+    bench.alter(OWNER, name=OLD_NAMES[OWNER])
+    bench.open("--entries", "rename")
+    assert bench.writes() == ["edit"]
+    assert bench.entry("eu/root")["name"] == "Rediacc " + SERVING
+    bench.open("--entries", "rename", door="production")
+    assert bench.writes() == ["edit"]
+    assert bench.entry("eu/root")["name"] == "root · eu"
+
+
+@pytest.mark.parametrize(
+    ("change", "said"),
+    [
+        ({"name": "my words"}, "its name was changed by hand"),
+        ({"name": OLD_NAMES[MEMBER]}, "its name was changed by hand"),
+        ({"name": OLD_NAMES[OWNER] + " "}, "its name was changed by hand"),
+        ({"organizationId": "org"}, "it belongs to an organization"),
+        ({"archivedDate": "2026-01-01"}, "archive"),
+    ],
+    ids=["own words", "of another entry", "one more space", "shared with others", "archived"],
+)
+def test_an_entry_that_may_not_be_renamed_keeps_its_name(old, change, said):
+    before = old.alter(OWNER, **change)
+    heard = old.open("--entries", "rename")
+    assert "%s: left alone" % OWNER_NAME in heard
+    assert said in heard
+    assert "my words" not in heard
+    assert old.entry(OWNER) == before
+    assert old.writes() == ["edit"] * 2
+
+
+def test_an_entry_with_a_passkey_keeps_its_name(old):
+    before = old.alter(OWNER, {"fido2Credentials": [{"credentialId": "c"}]})
+    for word in ("rename", "show"):
+        said = old.open("--entries", word)
+        assert old.entry(OWNER) == before
+    assert "%s: has the old name" % OWNER_NAME not in said
+
+
+def test_an_entry_without_the_field_or_with_a_second_one_is_not_renamed(old):
+    old.plant(items=[*old.items(), private(), {**old.entry(MEMBER), "id": "copied"}])
+    old.open("--entries", "rename")
+    assert old.writes() == ["edit"] * 2
+    names = [i["name"] for i in old.items()]
+    assert names.count(OLD_NAMES[OWNER]) == 1
+    assert names.count(OLD_NAMES[MEMBER]) == 2
+
+
+@pytest.mark.parametrize("word", ["show", "update", "update-all", "make"])
+def test_no_other_word_touches_a_name(old, word):
+    old.rotate("owner", "member")
+    said = old.open("--entries", word)
+    assert {key: old.entry(key)["name"] for key in OLD_NAMES} == OLD_NAMES
+    listed = "%s: has the old name, changed with --entries rename" % ROOT_NAME in said
+    assert listed == (word == "show")
+
+
+@pytest.mark.parametrize("planted", [{"notes": "lost"}, {"favorite": True}, {"name": "x"}], ids=str)
+def test_a_rename_that_changes_more_stops_after_the_first(old, planted):
+    old.plant(after=planted)
+    said = old.open("--entries", "rename", rc=3)
+    assert old.writes() == ["edit"]
+    assert "not as they should be: " + next(iter(planted)) in said
+    assert "checked: %s; %s; %s" % (ROOT_NAME, OWNER_NAME, MEMBER_NAME) in said
+
+
+def test_a_later_rename_that_changed_more_is_found_in_the_list(old, monkeypatch):
+    search = bao_entries.TimedVault.search
+
+    def changed(vault, *args, **more):
+        found = search(vault, *args, **more)
+        return [{**i, "notes": "lost"} if i["name"] == MEMBER_NAME else i for i in found]
+
+    monkeypatch.setattr(bao_entries.TimedVault, "search", changed)
+    said = old.open("--entries", "rename", rc=3)
+    assert "not as they should be: notes" in said
+    assert "not done or not checked: %s (" % MEMBER_NAME in said
+
+
+def test_the_calls_and_the_time_of_a_rename_go_by_the_number_of_names(old, monkeypatch):
+    old.alter(ROOT, name=ROOT_NAME)
+
+    def clock():
+        return 73 if old.rig.bw_verbs()[-2:] == ["edit", "get"] else 0
+
+    monkeypatch.setattr(bao_entries, "time", SimpleNamespace(monotonic=clock))
+    said = old.open("--entries", "rename", rc=3)
+    assert "for at most 90 seconds" in said
+    assert "open for 72 seconds; the same command goes on" in said
+    monkeypatch.setattr(bao_entries, "time", SimpleNamespace(monotonic=lambda: 0))
+    old.alter(OWNER, name=OLD_NAMES[OWNER])
+    old.open("--entries", "rename")
+    second = ["status", "unlock", "sync", "list"]
+    assert old.rig.bw_verbs() == [*FIRST, *second, "edit", "get", "edit", "list", "lock"]
+
+
+def test_a_new_entry_is_found_by_its_host_and_by_its_note(bench):
+    bench.open("--entries", "make", door="production")
+    ours = [i for i in bench.items() if i["name"] != bao_door.ENTRY]
+    assert len(ours) == 8
+    for item in ours:
+        assert bao_entries.WORD not in item["name"].lower()
+        assert bao_entries.WORD in item["notes"].lower()
+        assert all(bao_entries.WORD in host for host in bao_entries._hosts(item))
+
+
+@pytest.mark.parametrize("kept", ["note", "host", "nothing"])
+def test_an_entry_stays_findable_after_the_rename(old, kept):
+    """The search of the fake looks where the real one does."""
+    change: dict = {} if kept == "note" else {"notes": "mine"}
+    uris = [{"uri": "https://example.org/", "match": 1}]
+    old.alter(OWNER, None if kept == "host" else {"uris": uris}, **change)
+    said = old.open("--entries", "rename")
+    assert (old.entry(OWNER)["name"] == OWNER_NAME) == (kept != "nothing")
+    assert ("only its name holds the word rediacc" in said) == (kept == "nothing")
+    assert "%s: no entry yet" % OWNER_NAME not in old.open("--entries", "show")
 
 
 # ------------------------------------------------------------------ the hosts of `make`
@@ -762,7 +930,7 @@ def test_a_failed_write_names_every_login_that_is_left(bench):
     bench.rotate("owner", "member")
     bench.plant(fail=["edit"])
     said = bench.open(rc=3)
-    assert "not done or not checked: Rediacc %s, owner; Rediacc %s, member (" % (HOST, HOST) in said
+    assert "not done or not checked: %s; %s (" % (OWNER_NAME, MEMBER_NAME) in said
 
 
 def test_an_unknown_error_is_told_by_its_kind_alone(bench, monkeypatch):
@@ -800,7 +968,7 @@ def test_an_interrupt_leaves_whole_entries_and_names_the_rest(bench):
     root = bench.entry(ROOT)
     assert root["login"]["password"] == VALUE + "-BENCH_ROOT_PASSWORD_EU"
     assert root["login"]["totp"] == _seed("BENCH_ROOT_TOTP_SEED_EU")
-    assert "not done or not checked: Rediacc %s; Rediacc %s, owner" % (HOST, HOST) in said
+    assert "not done or not checked: %s; %s" % (ROOT_NAME, OWNER_NAME) in said
     assert bench.rig.bw_verbs()[-1] == "lock"
     bench.plant(stop=False)
     said = bench.make()

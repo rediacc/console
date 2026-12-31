@@ -61,15 +61,18 @@ A person can bring the logins of our own systems in their vault into step with t
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries show     # change nothing, print what differs and what is missing
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries make     # make the missing entries, and update
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries update   # write new passwords of the benches
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test --entries rename   # give the entries with the old name the new one
 ```
 
 `--entries update-all` also writes production logins, user names and codes. The other words name such a change and leave it. The production door takes the same words.
 
-**The second question.** The store is read while the vault is locked. When there is something to compare, `bw` asks for the master password again, and the vault is open for at most 60 seconds (up to 240 with `make`, which writes many); each `bw` gets the time that is left. What was not reached is named, and the same command goes on with it. `bw` hands over only the entries with "rediacc" in the name, the user name, the host of an address or the notes.
+**The second question.** The store is read while the vault is locked. When there is something to compare, `bw` asks for the master password again, and the vault is open for at most 60 seconds (up to 240 with `make` and `rename`, which write many); each `bw` gets the time that is left. What was not reached is named, and the same command goes on with it. `bw` hands over only the entries with "rediacc" in the name, the user name, the host of an address or the notes.
 
 **Whose an entry is.** Only an entry with the field `rediacc-login` is written, and only `make` creates one. Any other entry stays as it is, also with the same name or address. Nothing is deleted. Two entries with the same key are both left alone, and so is an entry with a passkey. An entry in the trash is named, and `make` creates no second one until it is put back or deleted for good.
 
-**What a write changes** is the password, the code and the user name where they differ, and the field `rediacc-login-check`. The entry is read again after each write, and any other difference stops the run. Bitwarden keeps the old password in the history of the entry.
+**The names** put the part that differs first: `owner · bench-eu`, `root · eu`. Only `rename` changes the name of an entry, and nothing else of it. It renames an entry whose name is exactly the one this tool gave before (`Rediacc <host>` or `Rediacc <host>, <person>`). A name that a person has changed stays, and so does the name of an entry with a passkey. `show` lists what would be renamed.
+
+**What a write changes** with the other words is the password, the code and the user name where they differ, and the field `rediacc-login-check`. The entry is read again after each write, and any other difference stops the run. Bitwarden keeps the old password in the history of the entry.
 
 **The hosts.** Each host has to be one of the product domain. `make` refuses a `regions.json` that is not committed or differs from the development branch on `origin`, fetched just then, before any door opens.
 
