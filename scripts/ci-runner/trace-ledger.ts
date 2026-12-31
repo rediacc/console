@@ -3187,13 +3187,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 1.1,
   },
   'check:ci-standalone-selftests': {
-    tracedAt: '2026-12-27T21:42Z',
-    tree: 'e6afc23e3b0ce9c6e03638c6b7cb599752cc0afd',
+    tracedAt: '2026-12-31T07:13Z',
+    tree: '9eee6c118c08349baa989e265fa1f7ae25fa476b',
     verdict: 'paths',
-    reads: 2033,
+    reads: 2047,
     listed: 45,
-    coveragePct: 12.5,
-    seconds: 186.1,
+    coveragePct: 12.3,
+    seconds: 133.2,
   },
   'check:ci-subscription-schema': {
     tracedAt: '2026-12-26T17:31Z',
