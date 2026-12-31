@@ -36,7 +36,8 @@ export interface ScriptStep {
 
 /** A provider failure, as the provider's HTTP status and message. */
 export interface ScriptProviderError {
-  status: number;
+  /** Those of a key that is not accepted: render.ts gives the line the code of a refused key. */
+  status: 401 | 403;
   message: string;
 }
 
