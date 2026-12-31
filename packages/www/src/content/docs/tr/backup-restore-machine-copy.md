@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: tr
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Bu komut geçici bir fork oluşturur, onu `server-1` makinesine gönderir, geçici fork'u ilk makineden kaldırır ve kopyayı diğer makinede başlatır. Kopya yapılandırmaya `my-app-server-1:staging` adıyla kaydedilir. `--up` olmadan kopya başlatılmaz.
 
 - Asıl uygulama çalışmaya devam eder ve değişmez.
-- Kayıtlı parolalar dahil uygulamanın tüm verileri birlikte gider. Kaynak sınırları gitmez.
+- Kayıtlı parolalar dahil uygulamanın tüm verileri birlikte gider. Kaynak sınırları da gider.
 - Bir kesintiden sonra aynı komutu yeniden çalıştırın. Kaldığı yerden devam eder.
 
 `server-1` makinesinin bir alan adı yoksa kopyanın herkese açık bir adresi olmaz. Ona bir adres vermek için:

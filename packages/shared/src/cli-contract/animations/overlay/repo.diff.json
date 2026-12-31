@@ -64,11 +64,11 @@
   ],
   "source": {
     "files": [
-      "packages/cli/src/commands/repo-diff.ts:280",
-      "packages/cli/src/commands/repo-diff.ts:294",
-      "packages/cli/src/commands/repo-diff.ts:321",
-      "packages/cli/src/services/executor/local-executor.ts:369",
-      "packages/cli/src/services/executor/local-executor.ts:495",
+      "packages/cli/src/commands/repo-diff.ts:281",
+      "packages/cli/src/commands/repo-diff.ts:295",
+      "packages/cli/src/commands/repo-diff.ts:322",
+      "packages/cli/src/services/executor/local-executor.ts:370",
+      "packages/cli/src/services/executor/local-executor.ts:496",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
       "packages/cli/src/services/executor/local-executor-provision.ts:82",
       "packages/cli/src/services/executor/command-kind-session.ts:55"

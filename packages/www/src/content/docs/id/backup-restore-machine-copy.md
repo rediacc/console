@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: id
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Perintah ini membuat fork sementara, mengirimnya ke `server-1`, menghapus fork sementara itu dari mesin pertama, lalu menjalankan salinannya di sana. Konfigurasi mencatatnya sebagai `my-app-server-1:staging`. Tanpa `--up`, salinan tidak dijalankan.
 
 - Aplikasi asli tetap berjalan dan tidak diubah.
-- Semua data aplikasi ikut terbawa, termasuk kata sandi yang tersimpan. Batas sumber daya tidak ikut.
+- Semua data aplikasi ikut terbawa, termasuk kata sandi yang tersimpan. Batas sumber daya juga ikut.
 - Jika proses terputus, jalankan lagi perintah yang sama. Proses akan dilanjutkan dari titik terakhir.
 
 Jika `server-1` tidak memiliki domain, salinan tidak memiliki alamat publik. Untuk memberinya alamat:

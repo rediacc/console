@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: hu
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ A konfiguráció titkosítva, külön részekben tárolódik. A böngésző vagy
 
 | Munka | Mit nyit meg a szolgáltatás | Meddig |
 |---|---|---|
-| Parancs egy gépen vagy adattáron | Az adott gép vagy adattár és minden, amitől függ, a köztük lévő adattárak hitelesítő adataival és titkaival. Emellett mindig az alaprészek is: a fiókbejegyzés, az alapértékek, a konfiguráció SSH-kulcsa, az infrastruktúra-beállítások és az állapotrész (hálózati azonosítók, és tanúsítványadatokat is tartalmazhat) | Amíg a parancs be nem fejeződik, és vele minden olyan feladat is, amelynek az előrehaladását követi |
+| Parancs egy gépen vagy adattáron | Az adott gép vagy adattár és minden, amitől függ, a köztük lévő adattárak hitelesítő adataival és titkaival. Emellett mindig az alaprészek is: a fiókbejegyzés, az alapértékek, a konfiguráció SSH-kulcsa, az infrastruktúra-beállítások és az állapotrész (hálózati azonosítók, és tanúsítványadatokat is tartalmazhat), valamint az rdc által a gépeken hagyott másolatok listája | Amíg a parancs be nem fejeződik, és vele minden olyan feladat is, amelynek az előrehaladását követi |
 | Gépet vagy adattárat meg nem nevező parancs, például az összes gépre futó `repo list` | Minden gép, minden adattár a titkaival, a datastore-ok, a fürtök, a mentési tervek, a felhőszolgáltatói tokenek és az alaprészek. A Cloudflare DNS-token és az AI-szolgáltatói kulcsok nem | Ugyanaddig |
 | Magán a konfiguráción futó parancs, például a `config show` vagy a `config set` | A teljes konfiguráció, az összes AI-szolgáltató kulcsával együtt. E parancsok közül néhány kevesebbet nyit meg. A `backup store key set` és a `backup store key remove` csak annak a mentési tárnak a kulcsát nyitja meg, amelyet megnevez | Ugyanaddig |
 | AI-csevegés | A teljes konfiguráció, amellyel a csevegés dolgozik: SSH-kulcsok, az összes adattár hitelesítő adatai és titkai, felhőszolgáltatói tokenek és a Cloudflare DNS-token. A törölt adattárak nyilvántartása a böngészőben marad. Ugyanígy azok a kulcsok is, amelyekkel törölni lehet az ügyfél saját mentési táraiban. Az AI-szolgáltatói kulcsok közül csak a használatban lévő, a Rediacc által biztosított modellnél pedig egy sem | Amíg a válasz be nem fejeződik, és vele minden feladat és háttérfeladat, amelyet elindított |

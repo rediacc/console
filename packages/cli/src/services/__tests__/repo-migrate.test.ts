@@ -30,6 +30,8 @@ const h = vi.hoisted(() => ({
   credential: 'key' as string | undefined,
   /** What the target says when it is asked for its deleted ones, when that is not nothing. */
   deleted: undefined as object | string | undefined,
+  /** The disk is open on the target. */
+  isOpenThere: false,
   /** One refusal for each start that fails first. */
   upFails: [] as string[],
   recorded: [] as [string, number][],
@@ -113,6 +115,9 @@ const guidOf = (ref: string) => (ref === FORK || ref.endsWith(':test') ? FORK : 
 function special({ functionName, machineName }: Req): object | undefined {
   if (functionName === 'repository_deleted_list' && machineName === 'm2') {
     return typeof h.deleted === 'string' ? DELETED[h.deleted] : h.deleted && okWith(h.deleted);
+  }
+  if (h.isOpenThere && functionName === 'repository_list' && machineName === 'm2') {
+    return okWith([{ name: h.GUID, mounted: true }]);
   }
   const stderr = functionName === 'repository_up' ? h.upFails.shift() : undefined;
   return stderr === undefined ? undefined : no(stderr);
@@ -262,7 +267,7 @@ beforeEach(() => {
   h.licenseError = null;
   h.targetRefusal = null;
   h.contactRefusal = null;
-  Object.assign(h, { measured: undefined, format: 'table' });
+  Object.assign(h, { measured: undefined, format: 'table', isOpenThere: false });
   // Re-establish defaults each test: clearAllMocks() wipes call history but NOT implementations, so a per-test getCurrent/resolveRepoRef override would leak.
   vi.mocked(configService.getCurrent).mockResolvedValue(null);
   vi.mocked(resolveRepoRef).mockResolvedValue({
@@ -299,6 +304,17 @@ describe('repo migrate — placement rewrite (R1)', () => {
     await expect(migrateRepo('shop', { to: 'm2' })).rejects.toThrow();
     // The rewrite happened at end of phase 2, so recovery lands on the target.
     expect(h.written).toEqual({ machine: 'm2' });
+  });
+});
+
+describe('repo migrate to a machine where the disk is open', () => {
+  it('names the copy there in its advice, and touches neither', async () => {
+    h.isOpenThere = true;
+    await expect(migrateRepo('shop', { to: 'm2' })).rejects.toThrow(
+      /Run first: rdc repo down shop(:\w+)?@m2 --unmount$/
+    );
+    expect(h.written).toBeUndefined();
+    expect(h.order).not.toContain('repository_migrate@m1');
   });
 });
 

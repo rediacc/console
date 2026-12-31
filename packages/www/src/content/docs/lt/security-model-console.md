@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: lt
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Konfigūracija saugoma užšifruota, atskiromis dalimis. Naršyklė arba `rdc` p
 
 | Veikla | Ką atveria paslauga | Iki kada |
 |---|---|---|
-| Komanda įrenginyje ar saugykloje | Tas įrenginys ar saugykla ir tai, nuo ko ji priklauso, kartu su tarp jų esančių saugyklų prisijungimo duomenimis ir paslaptimis. Visada taip pat pagrindinės dalys: paskyros įrašas, numatytosios reikšmės, konfigūracijos SSH raktas, infrastruktūros nustatymai ir būsenos dalis (tinklų ID, joje gali būti ir sertifikatų duomenų) | Iki komandos ir kiekvieno darbo, kurio eigą ji stebi, pabaigos |
+| Komanda įrenginyje ar saugykloje | Tas įrenginys ar saugykla ir tai, nuo ko ji priklauso, kartu su tarp jų esančių saugyklų prisijungimo duomenimis ir paslaptimis. Visada taip pat pagrindinės dalys: paskyros įrašas, numatytosios reikšmės, konfigūracijos SSH raktas, infrastruktūros nustatymai ir būsenos dalis (tinklų ID, joje gali būti ir sertifikatų duomenų) ir kopijų, kurias rdc paliko įrenginiuose, sąrašas | Iki komandos ir kiekvieno darbo, kurio eigą ji stebi, pabaigos |
 | Komanda, kurioje nenurodytas joks įrenginys ar saugykla, pavyzdžiui, `repo list` visuose įrenginiuose | Visi įrenginiai, visos saugyklos su jų paslaptimis, duomenų talpyklos, klasteriai, atsarginio kopijavimo planai, debesijos teikėjų prieigos raktai (tokens) ir pagrindinės dalys. Ne Cloudflare DNS prieigos raktas ir ne DI tiekėjų raktai | Iki to paties momento |
 | Komanda pačiai konfigūracijai, pavyzdžiui, `config show` ar `config set` | Visa konfigūracija, įskaitant visų DI tiekėjų raktus. Kelios iš šių komandų atveria mažiau. `backup store key set` ir `backup store key remove` atveria tik nurodytos duomenų saugyklos raktą | Iki to paties momento |
 | DI pokalbis | Visa konfigūracija, su kuria dirba pokalbis: SSH raktai, visų saugyklų prisijungimo duomenys ir paslaptys, debesijos teikėjų prieigos raktai (tokens) ir Cloudflare DNS prieigos raktas. Ištrintų saugyklų įrašas lieka naršyklėje. Ten lieka ir raktai, kuriais galima trinti paties kliento atsarginių kopijų duomenų saugyklose. Iš DI tiekėjų raktų tik naudojamas, o su Rediacc teikiamu modeliu nė vienas | Iki atsakymo ir kiekvieno jo pradėto darbo bei foninės užduoties pabaigos |

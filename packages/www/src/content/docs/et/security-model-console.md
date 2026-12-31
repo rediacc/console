@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: et
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Konfiguratsiooni salvestatakse krüptitult, eraldi osadena. Brauser või `rdc` a
 
 | Tegevus | Mida teenus avab | Mis ajani |
 |---|---|---|
-| Käsk masina või hoidla kohta | See masin või hoidla ja see, millest see sõltub, koos nende hulgas olevate hoidlate mandaatide ja saladustega. Alati ka põhiosad: konto kirje, vaikeväärtused, konfiguratsiooni SSH-võti, taristu seaded ja olekuosa (võrgu ID-d ning see võib sisaldada sertifikaadiandmeid) | Käsk on lõppenud, samuti iga töö, mille edenemist see jälgib |
+| Käsk masina või hoidla kohta | See masin või hoidla ja see, millest see sõltub, koos nende hulgas olevate hoidlate mandaatide ja saladustega. Alati ka põhiosad: konto kirje, vaikeväärtused, konfiguratsiooni SSH-võti, taristu seaded ja olekuosa (võrgu ID-d ning see võib sisaldada sertifikaadiandmeid) ning loend koopiatest, mille rdc on masinatesse jätnud | Käsk on lõppenud, samuti iga töö, mille edenemist see jälgib |
 | Käsk, mis ei nimeta ühtegi masinat ega hoidlat, näiteks `repo list` kõigi masinate kohta | Kõik masinad, kõik hoidlad koos saladustega, andmehoidlad, klastrid, varundusstrateegiad, pilveteenuse pakkujate tokenid ja põhiosad. Mitte Cloudflare'i DNS-token ega AI-pakkujate võtmed | Sama mis eespool |
 | Käsk konfiguratsiooni enda kohta, näiteks `config show` või `config set` | Kogu konfiguratsioon, sealhulgas kõigi AI-pakkujate võtmed. Üksikud neist käskudest avavad vähem. `backup store key set` ja `backup store key remove` avavad ainult selle hoidla võtme, mille nad nimetavad | Sama mis eespool |
 | AI-vestlus | Kogu konfiguratsioon, mille põhjal vestlus töötab: SSH-võtmed, kõigi hoidlate mandaadid ja saladused, pilveteenuse pakkujate tokenid ja Cloudflare'i DNS-token. Kustutatud hoidlate kirje jääb brauserisse. Sinna jäävad ka võtmed, millega saab kustutada kliendi enda varukoopiahoidlates. AI-pakkujate võtmetest ainult kasutusel olev ja Rediacci pakutava mudeli puhul mitte ühtegi | Vastus on lõppenud ning kõik selle käivitatud tööd ja taustaülesanded on lõppenud |

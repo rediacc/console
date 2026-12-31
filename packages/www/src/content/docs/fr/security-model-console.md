@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: fr
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Une configuration est stockée chiffrée, en parties séparées. Le navigateur o
 
 | Opération | Ce que le service ouvre | Jusqu'à quand |
 |---|---|---|
-| Commande sur une machine ou un dépôt | Cette machine ou ce dépôt et ce dont il dépend, avec les identifiants et les secrets des dépôts qui en font partie. Toujours aussi les parties de base : l'entrée du compte, les valeurs par défaut, la clé SSH de la configuration, les paramètres d'infrastructure et la partie d'état (ID de réseau, et elle peut contenir des données de certificats) | La commande est terminée, ainsi que tout travail dont elle suit la progression |
+| Commande sur une machine ou un dépôt | Cette machine ou ce dépôt et ce dont il dépend, avec les identifiants et les secrets des dépôts qui en font partie. Toujours aussi les parties de base : l'entrée du compte, les valeurs par défaut, la clé SSH de la configuration, les paramètres d'infrastructure et la partie d'état (ID de réseau, et elle peut contenir des données de certificats) et la liste des copies que rdc a laissées sur des machines | La commande est terminée, ainsi que tout travail dont elle suit la progression |
 | Commande qui ne désigne aucune machine ni aucun dépôt, comme `repo list` sur toutes les machines | Toutes les machines, tous les dépôts avec leurs secrets, les datastores, les clusters, les stratégies de sauvegarde, les jetons des fournisseurs cloud et les parties de base. Pas le jeton DNS Cloudflare ni les clés des fournisseurs d'IA | Comme ci-dessus |
 | Commande sur la configuration elle-même, comme `config show` ou `config set` | Toute la configuration, y compris les clés de tous les fournisseurs d'IA. Quelques-unes de ces commandes ouvrent moins. `backup store key set` et `backup store key remove` n'ouvrent que la clé du stockage qu'elles désignent | Comme ci-dessus |
 | Chat IA | Toute la configuration avec laquelle le chat fonctionne : clés SSH, identifiants et secrets de tous les dépôts, jetons des fournisseurs cloud et le jeton DNS Cloudflare. Le registre des dépôts supprimés reste dans le navigateur. Il en va de même pour les clés qui peuvent supprimer dans les propres stockages de sauvegarde du client. Parmi les clés des fournisseurs d'IA, seulement celle en cours d'utilisation, et aucune avec un modèle que Rediacc fournit | La réponse est terminée, et tous les travaux et toutes les tâches en arrière-plan qu'elle a lancés sont terminés |

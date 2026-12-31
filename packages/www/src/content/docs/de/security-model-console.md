@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: de
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Eine Config wird verschlüsselt gespeichert, in getrennten Teilen. Der Browser o
 
 | Arbeit | Was der Dienst öffnet | Bis wann |
 |---|---|---|
-| Befehl auf einer Maschine oder einem Repository | Diese Maschine oder dieses Repository und das, wovon es abhängt, mit den Zugangsdaten und Secrets der Repositories darunter. Immer auch die Grundteile: der Kontoeintrag, die Standardwerte, der SSH-Schlüssel der Config, die Infrastruktur-Einstellungen und der Zustandsteil (Netzwerk-IDs, und er kann Zertifikatsdaten enthalten) | Der Befehl ist beendet, und ebenso jeder Job, dessen Fortschritt er verfolgt |
+| Befehl auf einer Maschine oder einem Repository | Diese Maschine oder dieses Repository und das, wovon es abhängt, mit den Zugangsdaten und Secrets der Repositories darunter. Immer auch die Grundteile: der Kontoeintrag, die Standardwerte, der SSH-Schlüssel der Config, die Infrastruktur-Einstellungen und der Zustandsteil (Netzwerk-IDs, und er kann Zertifikatsdaten enthalten) und die Liste der Kopien, die rdc auf Maschinen zurückgelassen hat | Der Befehl ist beendet, und ebenso jeder Job, dessen Fortschritt er verfolgt |
 | Befehl, der keine Maschine und kein Repository nennt, etwa `repo list` über alle Maschinen | Alle Maschinen, alle Repositories mit ihren Secrets, Datastores, Cluster, Backup-Strategien, Tokens der Cloud-Anbieter und die Grundteile. Nicht der Cloudflare-DNS-Token und nicht die Schlüssel der KI-Anbieter | Wie oben |
 | Befehl auf der Config selbst, etwa `config show` oder `config set` | Die gesamte Config, einschließlich der Schlüssel aller KI-Anbieter. Einige wenige dieser Befehle öffnen weniger. `backup store key set` und `backup store key remove` öffnen nur den Schlüssel des Speichers, den sie nennen | Wie oben |
 | KI-Chat | Die gesamte Config, mit der der Chat arbeitet: SSH-Schlüssel, Zugangsdaten und Secrets aller Repositories, Tokens der Cloud-Anbieter und der Cloudflare-DNS-Token. Der Eintrag über gelöschte Repositories bleibt im Browser. Das gilt auch für die Schlüssel, mit denen sich in den eigenen Backup-Speichern des Kunden löschen lässt. Von den Schlüsseln der KI-Anbieter nur der gerade verwendete, und keiner bei einem Modell, das Rediacc bereitstellt | Die Antwort ist beendet, und jeder Job und jede Hintergrundaufgabe, die sie gestartet hat, sind beendet |

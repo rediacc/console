@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sk
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Príkaz vytvorí dočasný fork, odošle ho na `server-1`, odstráni dočasný fork z prvého stroja a spustí kópiu na druhom. Konfigurácia ju zaznamená ako `my-app-server-1:staging`. Bez `--up` sa kópia nespustí.
 
 - Pôvodná aplikácia beží ďalej a nemení sa.
-- Prenesú sa všetky údaje aplikácie vrátane uložených hesiel. Limity zdrojov sa neprenesú.
+- Prenesú sa všetky údaje aplikácie vrátane uložených hesiel. Prenesú sa aj limity zdrojov.
 - Po prerušení spustite ten istý príkaz znova. Bude pokračovať tam, kde skončil.
 
 Ak `server-1` nemá doménu, kópia nemá verejnú adresu. Pridelíte ju takto:

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: ko
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 이 명령은 임시 포크를 만들어 `server-1`로 보내고, 첫 번째 머신에서 임시 포크를 삭제한 뒤 대상 머신에서 복사본을 시작합니다. 구성에는 `my-app-server-1:staging`으로 기록됩니다. `--up`이 없으면 복사본은 시작되지 않습니다.
 
 - 원본은 계속 실행되며 바뀌지 않습니다.
-- 저장된 비밀번호를 포함해 앱의 모든 데이터가 함께 옮겨집니다. 리소스 제한은 옮겨지지 않습니다.
+- 저장된 비밀번호를 포함해 앱의 모든 데이터가 함께 옮겨집니다. 리소스 제한도 함께 옮겨집니다.
 - 중단된 경우에는 같은 명령을 다시 실행하세요. 중단된 지점부터 이어집니다.
 
 `server-1`에 도메인이 없으면 복사본에는 공개 주소가 없습니다. 주소를 지정하려면 다음을 실행합니다:

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: ro
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ O configurație este stocată criptat, în părți separate. Browserul sau `rdc`
 
 | Activitate | Ce deschide serviciul | Până când |
 |---|---|---|
-| Comandă pe un sistem sau pe un depozit | Acel sistem sau depozit și cele de care depinde, cu datele de autentificare și secretele depozitelor dintre ele. Întotdeauna și părțile de bază: intrarea contului, valorile implicite, cheia SSH a configurației, setările de infrastructură și partea de stare (ID-urile de rețea; poate conține date de certificat) | Comanda s-a încheiat, la fel și orice lucrare al cărei progres îl urmărește |
+| Comandă pe un sistem sau pe un depozit | Acel sistem sau depozit și cele de care depinde, cu datele de autentificare și secretele depozitelor dintre ele. Întotdeauna și părțile de bază: intrarea contului, valorile implicite, cheia SSH a configurației, setările de infrastructură și partea de stare (ID-urile de rețea; poate conține date de certificat) și lista copiilor pe care rdc le-a lăsat pe sisteme | Comanda s-a încheiat, la fel și orice lucrare al cărei progres îl urmărește |
 | Comandă care nu numește niciun sistem sau depozit, cum ar fi `repo list` pentru toate sistemele | Toate sistemele, toate depozitele cu secretele lor, datastore-urile, clusterele, planurile de backup, tokenurile furnizorilor de cloud și părțile de bază. Nu tokenul DNS Cloudflare și nu cheile furnizorilor de AI | La fel |
 | Comandă pe configurația însăși, cum ar fi `config show` sau `config set` | Întreaga configurație, inclusiv cheile tuturor furnizorilor de AI. Câteva dintre aceste comenzi deschid mai puțin. `backup store key set` și `backup store key remove` deschid numai cheia spațiului de backup pe care îl numesc | La fel |
 | Chat AI | Întreaga configurație pe care rulează chatul: cheile SSH, datele de autentificare și secretele tuturor depozitelor, tokenurile furnizorilor de cloud și tokenul DNS Cloudflare. Evidența depozitelor șterse rămâne în browser. La fel și cheile care pot șterge în spațiile de backup proprii ale clientului. Dintre cheile furnizorilor de AI, numai cea în uz și niciuna în cazul unui model furnizat de Rediacc | Răspunsul s-a încheiat și s-au încheiat toate lucrările și sarcinile în fundal pornite de el |

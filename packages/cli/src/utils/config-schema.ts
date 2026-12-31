@@ -227,6 +227,7 @@ export const CONFIG_KEY_ORDER = [
   'access',
   'console',
   'ai',
+  'leftCopies',
   'state',
 
   // Infrastructure and authorization

@@ -13,6 +13,8 @@ interface Call {
 
 const w = vi.hoisted(() => ({
   repos: {} as Record<string, object>,
+  left: undefined as { temporaryForks?: Record<string, object> } | undefined,
+  servers: {} as Record<string, object>,
   /** The network IDs that each machine uses. One without an entry does not answer. */
   floors: {} as Record<string, number[]>,
   allocate: vi.fn(() => Promise.resolve(64)),
@@ -21,6 +23,8 @@ const w = vi.hoisted(() => ({
   /** The calls that fail, as `<function> <machine>`. */
   broken: new Set<string>(),
   calls: [] as string[],
+  /** The params of each push. */
+  sent: [] as Record<string, unknown>[],
   domain: 'example.com' as string | undefined,
   info: vi.fn(),
   warn: vi.fn(),
@@ -33,12 +37,14 @@ function execute(call: Call): Promise<{ success: boolean; stdout?: string }> {
   const { functionName: fn, machineName: at, params } = call;
   const short = fn.replace('repository_', '');
   if (fn !== 'repository_list') w.calls.push(`${short} ${at}`);
+  if (fn === 'backup_push') w.sent.push(params);
   const disks = w.disks[at];
   if (!disks || w.broken.has(`${short} ${at}`)) {
     return Promise.resolve({ success: false, exitCode: 1, error: 'broken', durationMs: 0 });
   }
-  const guid = (w.repos[String(params.repository)] as { repositoryGuid: string } | undefined)
-    ?.repositoryGuid as string;
+  const guid =
+    (w.repos[String(params.repository)] as { repositoryGuid: string } | undefined)
+      ?.repositoryGuid ?? String(params.repository);
   if (fn === 'repository_fork') disks[String(params.tag)] = false;
   if (fn === 'backup_push') w.disks[String(params.to)][guid] = false;
   if (fn === 'repository_delete') delete disks[guid];
@@ -111,8 +117,16 @@ vi.mock('../../utils/errors.js', async (original) => ({
   getOutputFormat: () => w.format,
 }));
 
+vi.mock('../../services/config/synced-write.js', () => ({
+  updateSyncedConfig: (_name: string, edit: (config: object) => { leftCopies?: typeof w.left }) => {
+    w.left = edit({ leftCopies: w.left }).leftCopies;
+    return Promise.resolve();
+  },
+}));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
+    getEffectiveConfigName: () => 'test',
+    getCurrent: () => Promise.resolve({ leftCopies: w.left, resources: { machines: w.servers } }),
     getRepository: (key: string) => Promise.resolve(w.repos[key]),
     listRepositories: () =>
       Promise.resolve(Object.entries(w.repos).map(([name, config]) => ({ name, config }))),
@@ -173,9 +187,10 @@ const meant = { parent: 'shop:latest', config: APP as never, tag: 'try', to: 'ds
 
 beforeEach(() => {
   vi.clearAllMocks();
+  w.servers = { src: {}, dst: {} };
   Object.assign(w, { repos: { 'shop:latest': APP }, floors: { src: [1], dst: [9] } });
   Object.assign(w, { disks: { src: { app: true }, dst: {} }, broken: new Set(), calls: [] });
-  Object.assign(w, { domain: 'example.com', format: 'table' });
+  Object.assign(w, { domain: 'example.com', format: 'table', left: undefined, sent: [] });
 });
 
 const register = () =>
@@ -227,6 +242,12 @@ describe('the name and the record of a fork on another machine', () => {
   });
 });
 
+/** The way out: what `repo delete` does about the temporary copy before it settles the entry. */
+const giveUp = async () => {
+  const { endTemporaryFork } = await import('../../services/repo/temporary-forks.js');
+  await endTemporaryFork('shop-dst:try', guidOf());
+};
+
 const go = (more: object = {}) =>
   forkElsewhere('shop:latest', {
     ...{ tag: 'try', from: 'src', to: 'dst', up: true, detach: false, debug: false },
@@ -244,7 +265,7 @@ describe('the way of a fork to another machine', () => {
     await go();
     expect(w.calls).toEqual(ALL);
     expect(w.disks).toEqual({ src: { app: true }, dst: { [guidOf()]: true } });
-    expect(said()).toMatch(/stored passwords included, on dst/);
+    expect(said()).toMatch(/stored passwords included, and its resource limits, on dst/);
   });
 
   it('without --up leaves it stopped and names the start', async () => {
@@ -263,6 +284,21 @@ describe('the way of a fork to another machine', () => {
     await expect(go(more)).rejects.toThrow();
     expect(w.calls).toEqual([]);
     expect(Object.keys(w.repos)).toEqual(['shop:latest']);
+  });
+
+  it('refuses the server of the app under a second name, and goes on with one that has begun', async () => {
+    const server = { ip: '10.0.0.1' };
+    w.servers = { src: server, dst: server };
+    await expect(go()).rejects.toThrow('"src" and "dst" are two names for one server');
+    expect(w.calls).toEqual([]);
+    expect(Object.keys(w.repos)).toEqual(['shop:latest']);
+    w.servers = { src: server, dst: { ...server, port: 2222 } };
+    w.broken.add('up dst');
+    await go().catch(() => undefined);
+    w.broken.clear();
+    w.servers = { src: server, dst: server };
+    await go();
+    expect(w.calls).toEqual([...ALL, 'key dst', 'up dst']);
   });
 
   it.each(['src', 'dst'])('changes nothing when %s does not answer', async (machine) => {
@@ -305,6 +341,65 @@ describe('the way of a fork to another machine', () => {
     await go();
     expect(w.calls).toEqual(['delete src']);
     expect(w.disks.src).toEqual({ app: true });
+  });
+
+  it('keeps nothing for a next push, since the temporary copy never sends again', async () => {
+    await go();
+    expect(w.sent).toHaveLength(1);
+    for (const name of ['retainBase', 'retainBasePrune', 'deltaBase']) {
+      expect(w.sent[0]).not.toHaveProperty(name);
+    }
+  });
+
+  it.each([
+    'none',
+    'takes dst',
+    'fork src',
+    'backup_push src',
+    'license dst',
+    'delete src',
+    'up dst',
+  ])(
+    'leaves nothing on either machine after the repeat, when what broke was "%s"',
+    async (broken) => {
+      w.broken.add(broken);
+      await go().catch(() => undefined);
+      const isDone = broken === 'none';
+      w.broken.clear();
+      if (!isDone) await go();
+      expect(w.disks).toEqual({ src: { app: true }, dst: { [guidOf()]: true } });
+      expect(w.left).toBeUndefined();
+    }
+  );
+
+  it('is given up in the middle, and the temporary copy goes from the first machine', async () => {
+    w.broken.add('backup_push src');
+    await expect(go()).rejects.toThrow();
+    const guid = guidOf();
+    expect(w.disks.src).toEqual({ app: true, [guid]: false });
+    expect(w.left?.temporaryForks).toEqual({
+      [guid]: { machine: 'src', datastore: '/data', since: expect.any(String) },
+    });
+    w.calls = [];
+    await giveUp();
+    expect(w.calls).toEqual(['delete src']);
+    expect(w.disks).toEqual({ src: { app: true }, dst: {} });
+    expect(w.left).toBeUndefined();
+  });
+
+  it('is not given up while the first machine cannot remove the temporary copy', async () => {
+    w.broken.add('backup_push src');
+    await expect(go()).rejects.toThrow();
+    w.broken.add('delete src');
+    await expect(giveUp()).rejects.toThrow(/temporary copy .* on src/);
+    expect(Object.keys(w.left?.temporaryForks ?? {})).toEqual([guidOf()]);
+    w.broken.clear();
+    await giveUp();
+    expect(w.disks.src).toEqual({ app: true });
+    // A second time there is nothing to do.
+    w.calls = [];
+    await giveUp();
+    expect(w.calls).toEqual([]);
   });
 
   it('says that a finished one exists, with its address, and changes nothing', async () => {

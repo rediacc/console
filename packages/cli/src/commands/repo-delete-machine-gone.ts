@@ -15,6 +15,7 @@ import { configService } from '../services/config/config-resources.js';
 import { machineExists } from '../services/config/machine-gone-repos.js';
 import { outputService } from '../services/core/output.js';
 import { deleteCommand, keyRef } from '../services/repo/exact-ref.js';
+import { endTemporaryFork } from '../services/repo/temporary-forks.js';
 import { isAiAsking } from '../utils/ai-asking.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { guestsOf, warnOfGuests } from './backup-purge-others.js';
@@ -100,6 +101,7 @@ export async function deleteOnGoneMachine(
     }
   }
 
+  await endTemporaryFork(target, repoConfig.repositoryGuid);
   await configService.archiveRepository(target);
   outputService.info(
     t('commands.repo.delete.machineGoneArchived', { repository: target, machine })

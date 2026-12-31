@@ -84,6 +84,11 @@ const doc: RdcConfig = {
     },
   },
   state: { repos: { 'r-shop': { main: { networkId: 2816 } } } },
+  leftCopies: {
+    temporaryForks: {
+      '33333333-3333-4333-8333-333333333333': { machine: 'm-app', since: '2026-12-31T00:00:00Z' },
+    },
+  },
 } as unknown as RdcConfig;
 
 const sections = wireSections(doc);

@@ -1036,7 +1036,7 @@
         "nextMigrate": "Move each repository to another machine first.",
         "placementConflict": "Cannot remove machine \"{{name}}\": {{count}} repository placement(s) still reference it: {{repos}}.",
         "placementConflictNext": "Move or delete these repositories first, or force the removal.",
-        "success": "Machine \"{{name}}\" removed",
+        "success": "Machine \"{{name}}\" is no longer in the config. Nothing was changed on the machine itself: what runs there keeps running, and the public SSH key of this config stays there.",
         "placeNote": "Its place in your plan is free at once, and what runs on it keeps running. If it is still in use after {{days}} days, it comes back by itself and counts again. You can undo this for {{hours}} hours.",
         "placeFreed": "{{name}} no longer counts in your plan. Undo until {{undo}}: {{command}}",
         "placeStays": "\"{{name}}\" is the same server as \"{{others}}\", which stays in the config. So the server keeps its place in the plan.",
@@ -1772,7 +1772,9 @@
         "bringBack": "Until then \"{{repository}}\" can come back with:",
         "bringBackRun": "Bring it back, with its data",
         "copyIsApp": "If it is an app, a person says so to the machine, and a delete then keeps it for a week: {{command}}. That also opens its network and lets its mailers and workers run.",
-        "runsUnknown": "\"{{machine}}\" did not say whether \"{{repository}}\" runs there."
+        "runsUnknown": "\"{{machine}}\" did not say whether \"{{repository}}\" runs there.",
+        "temporaryGone": "The temporary copy of \"{{repository}}\" on {{machine}} is removed as well",
+        "temporaryStays": "A temporary copy of \"{{repository}}\" is on {{machine}}, and it could not be removed: {{reason}}. Nothing else was changed. The same command tries again."
       },
       "commit": {
         "descriptionShort": "Freeze a working fork into a new immutable commit",
@@ -1843,7 +1845,7 @@
         "rollback": "Rolled back config for \"{{repository}}\"",
         "alreadyExists": "Repository \"{{name}}\" already exists in config",
         "toOption": "Make the fork on this machine: all data of the app goes there, stored passwords included",
-        "elsewhereData": "\"{{name}}\" gets all data of \"{{parent}}\", stored passwords included, on {{machine}}. Resource limits do not come along.",
+        "elsewhereData": "\"{{name}}\" gets all data of \"{{parent}}\", stored passwords included, and its resource limits, on {{machine}}.",
         "elsewhereSameMachine": "\"{{parent}}\" is on {{machine}} already. Without --to the fork is made there.",
         "elsewhereCluster": "\"{{parent}}\" runs in a cluster, and --to does not take an app from there in this version. Nothing was changed.",
         "elsewhereOptions": "--to does not go together with --immutable, --read-only and --writable in this version. Nothing was changed.",
@@ -4348,7 +4350,10 @@
           "tuningNeedsModel": "{{flags}} only apply to --ai <model>:<quant>, not to --ai {{ai}}",
           "customUnavailable": "--ai names a model, but it cannot be served here: {{reason}}",
           "doesNotFit": "--ai does not fit this GPU: {{reason}}"
-        }
+        },
+        "devicePlan": "If the AI is served, the app \"{{repo}}\" gets the GPU of the machine ({{device}}). --ai off leaves both out.",
+        "deviceAsk": "The AI of this server needs the GPU of the machine. Give the app \"{{repo}}\" the device {{device}}? No other app gets it. A no installs the server without the AI.",
+        "deviceGiven": "\"{{repo}}\" has the device {{device}}. To take it away: rdc repo gpu revoke {{repo}} --device {{device}}"
       },
       "prompts": {
         "machine": "Machine to install on",
@@ -5771,7 +5776,7 @@
     "repoNotDeployed": "Repository \"{{repository}}\" is not deployed on {{machine}}.\n\nDeploy it first:\n  rdc repo up {{repository}}",
     "repoResizeMounted": "Repository \"{{repository}}\" is mounted on {{machine}}, and resize works offline only.",
     "repoResizeMountedNext": "Unmount the repository, then run resize again.",
-    "repositoryAlreadyMounted": "Repository \"{{name}}\" is already mounted on \"{{machine}}\". Migrating over a live repo would corrupt it. Run first: rdc repo down {{name}} --unmount",
+    "repositoryAlreadyMounted": "Repository \"{{name}}\" is already mounted on \"{{machine}}\". Migrating over a live repo would corrupt it. Run first: {{command}}",
     "repositoryNotFound": "Repository \"{{name}}\" not found",
     "targetHasIt": "\"{{name}}\" is on \"{{from}}\" already. Nothing was sent.",
     "targetIsSecondName": "\"{{from}}\" and \"{{to}}\" are two names for one server, and \"{{name}}\" is on it already. Nothing was sent.",

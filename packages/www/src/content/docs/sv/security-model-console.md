@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: sv
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ En konfiguration lagras krypterad, i separata delar. Webbläsaren eller `rdc` ge
 
 | Arbete | Vad tjänsten öppnar | Till när |
 |---|---|---|
-| Kommando på en maskin eller ett repository | Den maskinen eller det repositoryt och det som det är beroende av, med inloggningsuppgifterna och hemligheterna för de repositoryn som finns bland dem. Alltid även grunddelarna: kontoposten, standardvärdena, konfigurationens SSH-nyckel, infrastrukturinställningarna och tillståndsdelen (nätverks-id, och den kan innehålla certifikatdata) | Kommandot har avslutats, och det har även varje jobb vars förlopp det följer |
+| Kommando på en maskin eller ett repository | Den maskinen eller det repositoryt och det som det är beroende av, med inloggningsuppgifterna och hemligheterna för de repositoryn som finns bland dem. Alltid även grunddelarna: kontoposten, standardvärdena, konfigurationens SSH-nyckel, infrastrukturinställningarna och tillståndsdelen (nätverks-id, och den kan innehålla certifikatdata) och listan över kopior som rdc har lämnat kvar på maskiner | Kommandot har avslutats, och det har även varje jobb vars förlopp det följer |
 | Kommando som inte anger någon maskin eller något repository, till exempel `repo list` över alla maskiner | Alla maskiner, alla repositoryn med deras hemligheter, datalager, kluster, säkerhetskopieringsplaner, tokens till molnleverantörer och grunddelarna. Inte Cloudflare DNS-token och inte AI-leverantörernas nycklar | Samma |
 | Kommando på själva konfigurationen, till exempel `config show` eller `config set` | Hela konfigurationen, även nycklarna till alla AI-leverantörer. Några av dessa kommandon öppnar mindre. `backup store key set` och `backup store key remove` öppnar bara nyckeln till det lager som de anger | Samma |
 | AI-chatt | Hela den konfiguration som chatten arbetar med: SSH-nycklar, inloggningsuppgifter och hemligheter för alla repositoryn, tokens till molnleverantörer och Cloudflare DNS-token. Förteckningen över borttagna repositoryn stannar i webbläsaren. Det gör även de nycklar som kan ta bort data i kundens egna lager för säkerhetskopior. Av nycklarna till AI-leverantörer bara den som används, och ingen med en modell som Rediacc tillhandahåller | Svaret har avslutats, och varje jobb och bakgrundsuppgift som det har startat har avslutats |

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: fi
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Konfiguraatio tallennetaan salattuna, erillisinä osina. Selain tai `rdc` antaa 
 
 | Toiminto | Mitä palvelu avaa | Mihin asti |
 |---|---|---|
-| Koneeseen tai säilöön kohdistuva komento | Kyseinen kone tai säilö ja se, mistä se riippuu, niihin kuuluvien säilöjen tunnistetietoineen ja salaisuuksineen. Aina myös perusosat: tilimerkintä, oletusasetukset, konfiguraation SSH-avain, infrastruktuuriasetukset ja tilaosa (verkkojen tunnisteet, ja siinä voi olla varmennetietoja) | Komento on päättynyt, ja samoin jokainen työ, jonka etenemistä se seuraa |
+| Koneeseen tai säilöön kohdistuva komento | Kyseinen kone tai säilö ja se, mistä se riippuu, niihin kuuluvien säilöjen tunnistetietoineen ja salaisuuksineen. Aina myös perusosat: tilimerkintä, oletusasetukset, konfiguraation SSH-avain, infrastruktuuriasetukset ja tilaosa (verkkojen tunnisteet, ja siinä voi olla varmennetietoja) sekä luettelo kopioista, jotka rdc on jättänyt koneille | Komento on päättynyt, ja samoin jokainen työ, jonka etenemistä se seuraa |
 | Komento, joka ei nimeä yhtään konetta tai säilöä, kuten `repo list` kaikista koneista | Kaikki koneet, kaikki säilöt salaisuuksineen, tietovarastot, klusterit, varmuuskopiointisuunnitelmat, pilvipalveluntarjoajien tunnukset ja perusosat. Ei Cloudflaren DNS-tunnusta eikä tekoälypalveluntarjoajien avaimia | Sama |
 | Itse konfiguraatioon kohdistuva komento, kuten `config show` tai `config set` | Koko konfiguraatio, kaikkien tekoälypalveluntarjoajien avaimet mukaan lukien. Muutama näistä komennoista avaa vähemmän. `backup store key set` ja `backup store key remove` avaavat vain nimeämänsä varaston avaimen | Sama |
 | Tekoälychat | Koko konfiguraatio, jonka varassa chat toimii: SSH-avaimet, kaikkien säilöjen tunnistetiedot ja salaisuudet, pilvipalveluntarjoajien tunnukset sekä Cloudflaren DNS-tunnus. Tieto poistetuista säilöistä pysyy selaimessa. Samoin siellä pysyvät avaimet, joilla voi poistaa asiakkaan omissa varmuuskopiovarastoissa. Tekoälypalveluntarjoajien avaimista vain käytössä oleva, eikä yhtään, kun malli on Rediaccin tarjoama | Vastaus on päättynyt, ja jokainen sen käynnistämä työ ja taustatehtävä on päättynyt |

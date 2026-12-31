@@ -259,6 +259,19 @@ describe('a run that answers late', () => {
     expect(merged).toEqual(at(20));
   });
 
+  it('adds its note of a left copy beside the first one of another run, and takes only its own away', () => {
+    const at = (...guids: string[]): Json =>
+      guids.length === 0
+        ? {}
+        : {
+            leftCopies: {
+              temporaryForks: Object.fromEntries(guids.map((g) => [g, { machine: 'm1' }])),
+            },
+          };
+    expect(merge(at('b'), diffSections(at(), at('a')), at())).toEqual(at('a', 'b'));
+    expect(merge(at('a', 'b'), diffSections(at('a'), at()), at('a'))).toEqual(at('b'));
+  });
+
   it('changes and drops what it says of an archive it wrote whole, and never a key in it', () => {
     const record = (n: number, more: Json = {}) => ({
       ...app(n),

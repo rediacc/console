@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hu
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 A parancs ideiglenes forkot készít, elküldi a `server-1` gépre, eltávolítja az ideiglenes forkot az első gépről, és a másik gépen elindítja a másolatot. A konfiguráció `my-app-server-1:staging` néven rögzíti. `--up` nélkül a másolat nem indul el.
 
 - Az eredeti tovább fut, és nem változik.
-- Az alkalmazás minden adata átkerül, a tárolt jelszavak is. Az erőforráskorlátok nem kerülnek át.
+- Az alkalmazás minden adata átkerül, a tárolt jelszavak is. Az erőforráskorlátok is átkerülnek.
 - Megszakadás után futtassa újra ugyanazt a parancsot. Onnan folytatja, ahol abbamaradt.
 
 Ha a `server-1` gépnek nincs domainje, a másolatnak nincs nyilvános címe. Így adhat neki címet:

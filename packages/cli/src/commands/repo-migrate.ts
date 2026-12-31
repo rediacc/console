@@ -19,6 +19,7 @@ import { configService } from '../services/config/config-resources.js';
 import { storedGrandTag } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
 import { getExecutor, isBackgroundRequested } from '../services/executor/executor-factory.js';
+import { downCommand, exactRef } from '../services/repo/exact-ref.js';
 import type { Moving, SourceSays } from '../services/repo/move.js';
 import { planFamilyMigration } from '../services/repo/repo-family-migrate.js';
 import { assertTargetTakesRepo } from '../services/repo-migrate-license.js';
@@ -130,6 +131,7 @@ async function assertNotMountedOnTarget(
         t('errors.repositoryAlreadyMounted', {
           name: repoName,
           machine: targetMachine,
+          command: downCommand(await exactRef(repoName), targetMachine, '--unmount'),
         })
       );
     }

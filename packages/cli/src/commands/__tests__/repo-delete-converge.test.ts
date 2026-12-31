@@ -20,6 +20,9 @@ vi.mock('../repo-delete-settle.js', () => ({
   settleRepoLicense: settle.license,
 }));
 
+const temporary = vi.hoisted(() => ({ end: vi.fn() }));
+vi.mock('../../services/repo/temporary-forks.js', () => ({ endTemporaryFork: temporary.end }));
+
 const resolve = vi.hoisted(() => ({ ref: vi.fn(), exec: vi.fn() }));
 vi.mock('../../utils/repo-target.js', () => ({ resolveRepoRef: resolve.ref }));
 vi.mock('../../services/executor/executor-factory.js', () => ({
@@ -168,6 +171,35 @@ describe('repo delete of a Kubernetes repository', () => {
     for (const step of [settle.entry, settle.backups, settle.license, reconcile.fn]) {
       expect(step).not.toHaveBeenCalled();
     }
+  });
+});
+
+describe('repo delete of a fork whose temporary copy is on another machine', () => {
+  beforeEach(() => {
+    failures.handled.length = 0;
+    installJob();
+    settle.entry.mockReset().mockResolvedValue(undefined);
+    resolve.exec.mockReset().mockResolvedValue({ success: false, exitCode: 1, error: 'later' });
+    resolve.ref.mockReset().mockResolvedValue(base);
+  });
+
+  it('removes that copy first, and changes nothing when that fails', async () => {
+    temporary.end.mockReset().mockRejectedValueOnce(new Error('still there'));
+    await expect(run('mautic:readcap', '-y')).rejects.toThrow('still there');
+    expect(resolve.exec).not.toHaveBeenCalled();
+    expect(settle.entry).not.toHaveBeenCalled();
+    await run('mautic:readcap', '-y');
+    expect(temporary.end).toHaveBeenLastCalledWith('mautic:readcap', 'g1', undefined);
+    expect(temporary.end.mock.invocationCallOrder[1]).toBeLessThan(
+      resolve.exec.mock.invocationCallOrder[0]
+    );
+    process.exitCode = 0;
+  });
+
+  it('leaves it alone on a dry run', async () => {
+    temporary.end.mockReset();
+    await run('mautic:readcap', '--dry-run');
+    expect(temporary.end).not.toHaveBeenCalled();
   });
 });
 

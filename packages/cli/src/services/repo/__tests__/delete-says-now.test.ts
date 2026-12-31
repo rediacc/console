@@ -38,7 +38,7 @@ describe('every delete of an image says whether it is at once', () => {
     expect(calls.map(({ file }) => file).sort((a, b) => a.localeCompare(b))).toEqual([
       'commands/backup-restore-test.ts',
       'commands/repo-delete-aside.ts',
-      'commands/repo-fork-elsewhere.ts',
+      'services/repo/temporary-forks.ts',
     ]);
   });
 

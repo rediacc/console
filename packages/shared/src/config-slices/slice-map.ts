@@ -26,8 +26,15 @@
 
 import type { CommandPlane } from '../cli-contract/types.js';
 
-/** The leaves every machine-plane command reads: who it acts as, its defaults and how it reaches a host. */
-export const BASE_MACHINE = ['/account', '/defaults', '/ssh', '/infra', '/state'] as const;
+/** The leaves every machine-plane command reads: who it acts as, its defaults, how it reaches a host and what it has left there. */
+export const BASE_MACHINE = [
+  '/account',
+  '/defaults',
+  '/ssh',
+  '/infra',
+  '/state',
+  '/leftCopies',
+] as const;
 
 /** The leaves an account-server call reads. */
 export const BASE_ACCOUNT = ['/account'] as const;

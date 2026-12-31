@@ -9,6 +9,7 @@ export const INSTALL_STEPS = [
   'dns',
   'tls',
   'repo',
+  'gpu',
   'template',
   'keys',
   'bws',

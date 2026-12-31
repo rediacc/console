@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: zh-Hant
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 這個指令會建立一個暫時的分叉，將它傳送到 `server-1`，從第一台機器上移除這個暫時分叉，並在目的地機器上啟動副本。設定檔會將它記錄為 `my-app-server-1:staging`。如果沒有加上 `--up`，副本不會啟動。
 
 - 原本的應用程式會繼續執行，不會有任何變更。
-- 應用程式的所有資料都會一併帶過去，包括已儲存的密碼。資源限制則不會。
+- 應用程式的所有資料都會一併帶過去，包括已儲存的密碼。資源限制也會一併帶過去。
 - 如果操作中斷，請再次執行同一個指令。它會從中斷處繼續。
 
 如果 `server-1` 沒有網域，副本就沒有公開位址。若要為它指定一個：

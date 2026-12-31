@@ -26,6 +26,7 @@ import {
   BackupStrategyConfigSchema,
 } from './backup-schema.js';
 import { ClusterConfigSchema, ClusterKvmSchema, ClusterPoolSchema } from './cluster-schema.js';
+import { LeftCopiesSchema } from './left-copies.js';
 import { PreviewOverlaySchema } from './preview-schema.js';
 import {
   absolutePath,
@@ -467,6 +468,8 @@ export const RdcConfigSchema = z
      * Field-committed as one value (sensitivity.ts '/access'), like `policy`.
      */
     access: AccessSchema.optional(),
+    /** What rdc has left on machines and no entry names. Top-level for the reason `access` is. */
+    leftCopies: LeftCopiesSchema.optional(),
     /** Console settings: the team's recipes (PLAN-console-command-line.md D7). */
     console: ConsoleSchema.optional(),
     /**
@@ -661,6 +664,7 @@ const CONFIG_KEY_ORDER_V3 = [
   'encryption',
   'remote',
   'renetPath',
+  'leftCopies',
   'state',
 ] as const;
 

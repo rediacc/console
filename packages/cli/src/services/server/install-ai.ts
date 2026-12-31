@@ -9,6 +9,7 @@
 
 import { t } from '../../i18n/index.js';
 import { ValidationError } from '../../utils/errors.js';
+import { outputService } from '../core/output.js';
 import { CatalogError } from './ai/catalog.js';
 import {
   type CustomRequest,
@@ -18,7 +19,7 @@ import {
   TARGET_CTX,
   TARGET_SLOTS,
 } from './ai/sizing.js';
-import { RENET_PATH, ServerError } from './box.js';
+import { RENET_PATH, rdcMust, ServerError } from './box.js';
 import { chooseBundledAi } from './bundle/ai.js';
 import type { BundleManifest } from './bundle/manifest.js';
 import { loadCatalog } from './install-ai-catalog.js';
@@ -245,6 +246,39 @@ export async function resolveAi(
   const read = await readCatalog(deps);
   if ('failed' in read) return unavailable(request, 'catalog', read.failed);
   return catalogRecord(read.catalog, request, probe.gpu);
+}
+
+/** The device that the AI services of the template ask for. */
+const AI_DEVICE = 'nvidia.com/gpu=all';
+
+/** Whether this install can end with an AI that needs the GPU. The probe of the machine decides it. */
+const mayServeAi = (request: AiRequest, manifest: BundleManifest | undefined, offline: boolean) =>
+  request.kind !== 'off' && (!offline || (manifest?.ai?.length ?? 0) > 0);
+
+/** Name the device before anything starts. On a terminal it is a question, and a no switches the AI off. */
+export async function agreeOnDevice(
+  request: AiRequest,
+  { repo, manifest, offline }: { repo: string; manifest?: BundleManifest; offline: boolean },
+  confirm: ((message: string) => Promise<boolean>) | undefined
+): Promise<AiRequest> {
+  if (!mayServeAi(request, manifest, offline)) return request;
+  const about = { repo, device: AI_DEVICE };
+  if (!confirm) {
+    outputService.info(t('commands.server.ai.devicePlan', about));
+    return request;
+  }
+  return (await confirm(t('commands.server.ai.deviceAsk', about))) ? request : { kind: 'off' };
+}
+
+/** Give the device to the repository of the server, and to no other one. Without an AI nothing is given. */
+export async function giveDevice(
+  deps: ServerDeps,
+  repo: string,
+  record: AiRecord | undefined
+): Promise<void> {
+  if (!record || record.mode === 'off') return;
+  await rdcMust(deps, ['repo', 'gpu', 'grant', repo, '--device', AI_DEVICE]);
+  outputService.info(t('commands.server.ai.deviceGiven', { repo, device: AI_DEVICE }));
 }
 
 /** The non-secret box values for the record; `off` carries the mode alone, so the template starts no AI service. */

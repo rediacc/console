@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: fi
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Tämä tekee väliaikaisen haarauman, lähettää sen koneelle `server-1`, poistaa väliaikaisen haarauman ensimmäiseltä koneelta ja käynnistää kopion toisella koneella. Konfiguraatioon se merkitään nimellä `my-app-server-1:staging`. Ilman valitsinta `--up` kopiota ei käynnistetä.
 
 - Alkuperäinen pysyy käynnissä eikä muutu.
-- Kaikki sovelluksen data siirtyy mukana, myös tallennetut salasanat. Resurssirajat eivät siirry.
+- Kaikki sovelluksen data siirtyy mukana, myös tallennetut salasanat. Myös resurssirajat siirtyvät.
 - Jos ajo keskeytyy, aja sama komento uudelleen. Se jatkaa siitä, mihin jäi.
 
 Jos koneella `server-1` ei ole verkkotunnusta, kopiolla ei ole julkista osoitetta. Näin annat sille osoitteen:

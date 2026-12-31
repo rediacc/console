@@ -27,6 +27,7 @@ import type { z } from 'zod';
 import {
   WK_ACCOUNT_DEFAULT_ORIGIN,
   WK_ANTHROPIC_API_BASE,
+  WK_DATASTORE_PATH,
   WK_PREVIEW_SAMPLE_ORIGIN,
 } from '../../config/well-known.generated.js';
 import { generateAesKey, generateCek } from '../../config-crypto/index.js';
@@ -72,6 +73,7 @@ const CARRIED_SECTIONS = [
   'console',
   'ai',
   'infra',
+  'leftCopies',
   'state',
 ] as const;
 const HOST_LOCAL_SECTIONS = ['encryption', 'remote', 'renetPath', 'preview'] as const;
@@ -117,6 +119,15 @@ function allFamiliesConfig(): RdcConfig {
       },
     },
     state: { datastores: { ds1: { mounted: true } } },
+    leftCopies: {
+      temporaryForks: {
+        '8d9e0f1a-3b4c-4d5e-9f60-2b3c4d5e6f70': {
+          machine: 'm1',
+          datastore: WK_DATASTORE_PATH,
+          since: '2026-12-31T00:00:00.000Z',
+        },
+      },
+    },
     access: {
       sourceRanges: { ipv4: ['104.28.0.0/16'], ipv6: ['2a09:bac0::/29'] },
       keys: {

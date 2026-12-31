@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lt
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Taip sukuriama laikina atšaka ir išsiunčiama į `server-1`. Tada laikina atšaka pašalinama iš pirmojo įrenginio, o kopija paleidžiama antrajame. Konfigūracijoje ji įrašoma kaip `my-app-server-1:staging`. Be `--up` kopija nepaleidžiama.
 
 - Originalas veikia toliau ir nekeičiamas.
-- Perkeliami visi programos duomenys, taip pat ir išsaugoti slaptažodžiai. Išteklių apribojimai neperkeliami.
+- Perkeliami visi programos duomenys, taip pat ir išsaugoti slaptažodžiai. Perkeliami ir išteklių apribojimai.
 - Jei vykdymas nutrūko, įvykdykite tą pačią komandą dar kartą. Ji tęs nuo tos vietos, kur sustojo.
 
 Jei `server-1` neturi domeno, kopija neturi viešo adreso. Norėdami suteikti adresą:

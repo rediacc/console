@@ -75,8 +75,8 @@
       "packages/cli/src/commands/job.ts:256",
       "packages/cli/src/commands/job.ts:337",
       "packages/cli/src/commands/job.ts:355",
-      "packages/cli/src/services/executor/job-remote.ts:247",
-      "packages/cli/src/services/executor/job-remote.ts:430"
+      "packages/cli/src/services/executor/job-remote.ts:248",
+      "packages/cli/src/services/executor/job-remote.ts:432"
     ]
   }
 }

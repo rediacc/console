@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: nl
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Hiermee wordt een tijdelijke fork gemaakt en naar `server-1` gestuurd. Daarna wordt de tijdelijke fork van de eerste machine verwijderd en wordt de kopie op de andere machine gestart. In de configuratie staat de kopie als `my-app-server-1:staging`. Zonder `--up` wordt de kopie niet gestart.
 
 - Het origineel blijft draaien en verandert niet.
-- Alle gegevens van de app gaan mee, ook opgeslagen wachtwoorden. Resourcelimieten niet.
+- Alle gegevens van de app gaan mee, ook opgeslagen wachtwoorden. Resourcelimieten ook.
 - Na een onderbreking voert u dezelfde opdracht opnieuw uit. Die gaat verder waar hij gebleven was.
 
 Heeft `server-1` geen domein, dan heeft de kopie geen openbaar adres. Zo geeft u de kopie een adres:

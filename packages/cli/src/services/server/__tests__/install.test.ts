@@ -350,7 +350,7 @@ describe('licence', () => {
       },
     });
     const { fake, result } = run(
-      { machine: 'm1' },
+      { machine: 'm1', ai: 'off' },
       { tty: true, issue: { kind: 'missing-scope' } },
       p
     );

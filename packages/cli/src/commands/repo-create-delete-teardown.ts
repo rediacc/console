@@ -33,6 +33,7 @@ import {
   weekUnknown,
 } from '../services/repo/deleted-week.js';
 import { deleteCommand, exactRef, keyRef } from '../services/repo/exact-ref.js';
+import { endTemporaryFork } from '../services/repo/temporary-forks.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { logForAi } from '../utils/ai-asking.js';
 import { CliExitError, stateMismatch } from '../utils/cli-exit-error.js';
@@ -399,6 +400,7 @@ export async function handleRepoDelete(
       }
     }
 
+    await endTemporaryFork(target, repoConfig.repositoryGuid, options.debug);
     outputService.info(
       t('commands.repo.delete.starting', { repository: target, machine: machineName })
     );

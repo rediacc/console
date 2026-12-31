@@ -40,6 +40,7 @@ vi.mock('../../machine/add-existing.js', () => ({ addExistingMachine: vi.fn() })
 vi.mock('../install-ai-catalog.js', () => ({ loadCatalog: m.catalog }));
 
 import type { ServerPrompts } from '../../../utils/server-prompts.js';
+import { outputService } from '../../core/output.js';
 import type { SizingKv, SizingModel } from '../ai/sizing.js';
 import { ServerError } from '../box.js';
 import { ServerInstall } from '../install.js';
@@ -150,6 +151,65 @@ beforeEach(() => {
   m.repos = new Map();
   m.catalog.mockResolvedValue({ seq: 7, models: MODELS });
   rmSync(serverStateDir(), { recursive: true, force: true });
+});
+
+describe('the device of the AI', () => {
+  const grants = (fake: ReturnType<typeof makeFake>) =>
+    fake.calls.filter((call) => call.includes('repo gpu grant'));
+  const asked = (answer: boolean) => ({ confirm: vi.fn(() => Promise.resolve(answer)) });
+  const atTerminal = (fake: ReturnType<typeof makeFake>, prompts: object) => {
+    fake.deps.isTTY = () => true;
+    const opts = { ...BASE, storeDomain: 's3.acme.example.com', tls: 'letsencrypt' as const };
+    return new ServerInstall(opts, fake.deps, prompts as ServerPrompts).run();
+  };
+
+  it('is given to the repository of the server alone, after it is made and before it starts', async () => {
+    const fake = boxWith([nvidia(12)]);
+    await install({}, fake).run();
+    expect(grants(fake)).toEqual([
+      expect.stringMatching(/repo gpu grant \S+@m1 --device nvidia\.com\/gpu=all$/),
+    ]);
+    const at = (words: string) => fake.calls.findIndex((call) => call.includes(words));
+    expect(at('repo create')).toBeLessThan(at('repo gpu grant'));
+    expect(at('repo gpu grant')).toBeLessThan(at('repo up'));
+    expect(vi.mocked(outputService.info).mock.calls.flat().join()).toMatch(/ai\.devicePlan/);
+  });
+
+  it.each([
+    ['--ai off', { ai: 'off' }, [nvidia(12)]],
+    ['a machine without a GPU', {}, []],
+  ])('is not given with %s', async (_what, opts, gpus) => {
+    const fake = boxWith(gpus);
+    await install(opts, fake).run();
+    expect(grants(fake)).toEqual([]);
+  });
+
+  it('is asked for before the first step, and a no installs the server without the AI', async () => {
+    const fake = boxWith([nvidia(12)]);
+    const prompts = asked(false);
+    prompts.confirm.mockImplementation(() => {
+      expect(fake.calls).toEqual([]);
+      return Promise.resolve(false);
+    });
+    await atTerminal(fake, prompts);
+    expect(prompts.confirm).toHaveBeenCalledWith(
+      expect.stringContaining('nvidia.com/gpu=all'),
+      true
+    );
+    expect(aiOf()).toMatchObject({ mode: 'off', reason: 'flag' });
+    expect(grants(fake)).toEqual([]);
+    const yes = boxWith([nvidia(12)]);
+    rmSync(serverStateDir(), { recursive: true, force: true });
+    m.repos = new Map();
+    await atTerminal(yes, asked(true));
+    expect(grants(yes)).toHaveLength(1);
+  });
+
+  it('a model that was named stops on a machine without a GPU before the repository is made', async () => {
+    const fake = boxWith([]);
+    await expect(install({ ai: 'gemma-4-12b:Q4_0-QAT' }, fake).run()).rejects.toThrow(/no-gpu/);
+    expect(fake.calls.some((call) => call.includes('repo create'))).toBe(false);
+  });
 });
 
 describe('the ai step on a machine without a usable GPU (machine-readable, nothing asked)', () => {

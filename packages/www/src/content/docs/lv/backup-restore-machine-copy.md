@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: lv
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Tiek izveidots pagaidu atzarojums un nosūtīts uz `server-1`. Tad pagaidu atzarojumu noņem no pirmās ierīces un kopiju palaiž otrā ierīcē. Konfigurācijā tā ir ierakstīta kā `my-app-server-1:staging`. Bez `--up` kopija netiek palaista.
 
 - Oriģināls turpina darboties un netiek mainīts.
-- Tiek pārnesti visi lietotnes dati, arī saglabātās paroles. Resursu ierobežojumi netiek pārnesti.
+- Tiek pārnesti visi lietotnes dati, arī saglabātās paroles. Tiek pārnesti arī resursu ierobežojumi.
 - Ja darbība tiek pārtraukta, izpildiet to pašu komandu vēlreiz. Tā turpinās no vietas, kur apstājās.
 
 Ja ierīcei `server-1` nav domēna, kopijai nav publiskas adreses. Lai piešķirtu adresi:

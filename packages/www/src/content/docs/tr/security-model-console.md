@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: tr
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Bir yapılandırma, ayrı bölümler halinde şifreli olarak saklanır. Tarayıc
 
 | Çalışma | Hizmetin açtığı | Ne zamana kadar |
 |---|---|---|
-| Bir makine veya depo üzerinde komut | O makine veya depo ve bağlı olduğu şeyler; bunların arasındaki depoların kimlik bilgileri ve gizli değerleriyle birlikte. Ayrıca her zaman temel bölümler: hesap girdisi, varsayılanlar, yapılandırmanın SSH anahtarı, altyapı ayarları ve durum bölümü (ağ kimlikleri; sertifika verisi de içerebilir) | Komut sona erdi ve ilerlemesini izlediği her iş de sona erdi |
+| Bir makine veya depo üzerinde komut | O makine veya depo ve bağlı olduğu şeyler; bunların arasındaki depoların kimlik bilgileri ve gizli değerleriyle birlikte. Ayrıca her zaman temel bölümler: hesap girdisi, varsayılanlar, yapılandırmanın SSH anahtarı, altyapı ayarları ve durum bölümü (ağ kimlikleri; sertifika verisi de içerebilir) ve rdc'nin makinelerde bıraktığı kopyaların listesi | Komut sona erdi ve ilerlemesini izlediği her iş de sona erdi |
 | `repo list` komutunun tüm makinelerde çalışması gibi, hiçbir makine veya depo belirtmeyen komut | Tüm makineler, gizli değerleriyle birlikte tüm depolar, datastore'lar, kümeler, yedekleme planları, bulut sağlayıcı token'ları ve temel bölümler. Cloudflare DNS token'ı ve yapay zekâ sağlayıcılarının anahtarları açılmaz | Yukarıdakiyle aynı |
 | `config show` veya `config set` gibi, yapılandırmanın kendisi üzerinde komut | Tüm yapay zekâ sağlayıcılarının anahtarları dahil yapılandırmanın tamamı. Bu komutlardan birkaçı daha azını açar. `backup store key set` ve `backup store key remove` yalnızca adını verdikleri deponun anahtarını açar | Yukarıdakiyle aynı |
 | Yapay zekâ sohbeti | Sohbetin birlikte çalıştığı yapılandırmanın tamamı: SSH anahtarları, tüm depoların kimlik bilgileri ve gizli değerleri, bulut sağlayıcı token'ları ve Cloudflare DNS token'ı. Silinmiş depoların kaydı tarayıcıda kalır. Müşterinin kendi yedek depolarında silme yapabilen anahtarlar da tarayıcıda kalır. Yapay zekâ sağlayıcılarının anahtarlarından yalnızca kullanılan; Rediacc'ın sağladığı bir modelde ise hiçbiri | Yanıt sona erdi ve başlattığı her iş ve arka plan görevi sona erdi |

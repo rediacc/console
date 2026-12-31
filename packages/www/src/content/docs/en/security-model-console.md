@@ -14,7 +14,7 @@ proofs:
     hash: 'f2fe47bef27c'
   - id: base-parts
     ref: packages/shared/src/config-slices/slice-map.ts#BASE_MACHINE
-    hash: '567c27ae9ee8'
+    hash: '7913253fecd7'
   - id: whole-families
     ref: packages/shared/src/config-slices/slice-map.ts#RESOURCE_SECTIONS
     hash: '5781c76465b7'
@@ -48,7 +48,7 @@ A config is stored encrypted, in separate parts. The browser or `rdc` gives the 
 
 | Work | What the service opens | Until when |
 |---|---|---|
-| Command on a machine or repository | That machine or repository and what it depends on, with the credentials and secrets of the repositories among them. Always also the base parts: the account entry, the defaults, the SSH key of the config, the infrastructure settings and the state part (network ids, and it can hold certificate data) | The command has ended, and so has any job whose progress it follows |
+| Command on a machine or repository | That machine or repository and what it depends on, with the credentials and secrets of the repositories among them. Always also the base parts: the account entry, the defaults, the SSH key of the config, the infrastructure settings and the state part (network ids, and it can hold certificate data) and the list of copies that rdc has left on machines | The command has ended, and so has any job whose progress it follows |
 | Command that names no machine or repository, such as `repo list` over all machines | All machines, all repositories with their secrets, datastores, clusters, backup plans, cloud provider tokens and the base parts. Not the Cloudflare DNS token and not the keys of AI providers | The same |
 | Command on the config itself, such as `config show` or `config set` | The whole config, the keys of all AI providers included. A few of these commands open less. `backup store key set` and `backup store key remove` open only the key of the store that they name | The same |
 | AI chat | The whole config that the chat runs on: SSH keys, credentials and secrets of all repositories, cloud provider tokens and the Cloudflare DNS token. The record of deleted repositories stays in the browser. So do the keys that can delete in the customer's own backup stores. Of the keys of AI providers, only the one in use, and none with a model that Rediacc provides | The answer has ended, and every job and background task that it started has ended |

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: lv
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Konfigurācija tiek glabāta šifrēta, atsevišķās daļās. Pārlūks vai `rd
 
 | Darbs | Ko pakalpojums atver | Līdz kuram brīdim |
 |---|---|---|
-| Komanda ierīcē vai repozitorijā | Šī ierīce vai repozitorijs un tas, no kā tas ir atkarīgs, ar to starpā esošo repozitoriju piekļuves datiem un noslēpumiem. Vienmēr arī pamata daļas: konta ieraksts, noklusējuma vērtības, konfigurācijas SSH atslēga, infrastruktūras iestatījumi un stāvokļa daļa (tīklu id, un tajā var būt arī sertifikātu dati) | Līdz ir beigusies komanda un arī katrs darbs, kura gaitai tā seko |
+| Komanda ierīcē vai repozitorijā | Šī ierīce vai repozitorijs un tas, no kā tas ir atkarīgs, ar to starpā esošo repozitoriju piekļuves datiem un noslēpumiem. Vienmēr arī pamata daļas: konta ieraksts, noklusējuma vērtības, konfigurācijas SSH atslēga, infrastruktūras iestatījumi un stāvokļa daļa (tīklu id, un tajā var būt arī sertifikātu dati) un to kopiju saraksts, ko rdc ir atstājis ierīcēs | Līdz ir beigusies komanda un arī katrs darbs, kura gaitai tā seko |
 | Komanda, kas nenorāda ne ierīci, ne repozitoriju, piemēram, `repo list` visām ierīcēm | Visas ierīces, visi repozitoriji ar to noslēpumiem, datu krātuves, klasteri, rezerves kopēšanas plāni, mākoņa pakalpojumu sniedzēju pilnvaras un pamata daļas. Ne Cloudflare DNS pilnvara un ne MI pakalpojumu sniedzēju atslēgas | Līdz tam pašam brīdim |
 | Komanda pašā konfigurācijā, piemēram, `config show` vai `config set` | Visa konfigurācija, ieskaitot visu MI pakalpojumu sniedzēju atslēgas. Dažas no šīm komandām atver mazāk. `backup store key set` un `backup store key remove` atver tikai tās krātuves atslēgu, kuru tās norāda | Līdz tam pašam brīdim |
 | MI tērzēšana | Visa konfigurācija, ar kuru strādā tērzēšana: SSH atslēgas, visu repozitoriju piekļuves dati un noslēpumi, mākoņa pakalpojumu sniedzēju pilnvaras un Cloudflare DNS pilnvara. Ieraksts par izdzēstajiem repozitorijiem paliek pārlūkā. Tāpat arī atslēgas, ar kurām var dzēst paša klienta rezerves kopiju krātuvēs. No MI pakalpojumu sniedzēju atslēgām tikai izmantotā, bet ar Rediacc nodrošinātu modeli neviena | Līdz ir beigusies atbilde un visi darbi un fona uzdevumi, ko tā sākusi |

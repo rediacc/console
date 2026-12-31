@@ -23,6 +23,8 @@ import {
 
 const STATE = 'state';
 const NEXT_NETWORK_ID = 'networkIds';
+/** What commands note of the machines, each entry for itself. */
+const OBSERVED: ReadonlySet<string> = new Set([STATE, 'leftCopies']);
 
 /** The leaves entries.ts merges, all of them at once. */
 export const isEntryLeaf = (section: string, child: string | undefined): boolean =>
@@ -40,8 +42,13 @@ function put(sections: Json, section: string, child: string, value: unknown): vo
 }
 
 /** Observations: what a run saw last counts, and what others noted beside it stays. The next free ID never goes back. */
-function mergeState({ read, mine, newest }: Versions, now: Json, child: string): void {
-  const [before, after, theirs] = [read, mine, newest].map((doc) => objectOr(doc[STATE])[child]);
+function mergeObserved(
+  { read, mine, newest }: Versions,
+  now: Json,
+  section: string,
+  child: string
+): void {
+  const [before, after, theirs] = [read, mine, newest].map((doc) => objectOr(doc[section])[child]);
   const merged = objectOr(withMine(merge3(objectOr(before), objectOr(after), objectOr(theirs))));
   if (child === NEXT_NETWORK_ID) {
     const next = [after, theirs]
@@ -51,7 +58,7 @@ function mergeState({ read, mine, newest }: Versions, now: Json, child: string):
   }
   // An empty one stays only when the run left it so.
   const isHeld = Object.keys(merged).length > 0 || after !== undefined;
-  put(now, STATE, child, isHeld ? merged : undefined);
+  put(now, section, child, isHeld ? merged : undefined);
 }
 
 /** Any other entry (a machine, a storage, a key): one that others changed, removed or added meanwhile is not replaced. */
@@ -91,6 +98,6 @@ export function mergeLeaf(
   child: string | undefined
 ): void {
   if (child === undefined) mergeSection(versions, now, section);
-  else if (section === STATE) mergeState(versions, now, child);
+  else if (OBSERVED.has(section)) mergeObserved(versions, now, section, child);
   else mergeEntry(versions, now, section, child);
 }

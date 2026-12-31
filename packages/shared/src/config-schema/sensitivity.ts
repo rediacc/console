@@ -368,6 +368,10 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   // A request to the account server that is still open, by the GUID of a repository the config lists already.
   '/state/openMarkCancels/*/since': { kind: 'public' },
   '/state/openMarkCancels/*/tried': { kind: 'public' },
+  // Where a copy lies on a machine that the config lists already, by the GUID of a fork.
+  '/leftCopies/temporaryForks/*/machine': { kind: 'public' },
+  '/leftCopies/temporaryForks/*/datastore': { kind: 'public' },
+  '/leftCopies/temporaryForks/*/since': { kind: 'public' },
   // Per-machine epoch-ms of the last opportunistic licence-refresh attempt. Public: a rate-limiting timestamp keyed by a machine name the config already lists in the clear, carrying no credential and no repo identity.
   '/state/licenseRefresh/*': { kind: 'public' },
   // Per-machine renet provision/verify cache: version/hash/arch/timestamps of the last proven-current provision. Public: a binary hash and timestamps keyed by host:port the config already lists in the clear — no credential.
@@ -517,6 +521,7 @@ export const DEVICE_LOCAL_POINTERS = [
  *   the machines.
  * - `/access`: who may log in to the machines. An agent uses `config access` and `machine access`, which
  *   know the development machines.
+ * - `/leftCopies`: which disks on the machines are no apps, so that a delete may remove them.
  * - `/credentials/backupStores`: the keys that can delete the backups in a customer's own store. A person
  *   gives and removes one with `backup store key`.
  * - `/encryption`, `/schemaVersion`, `/version`: the document's own plumbing.
@@ -534,6 +539,7 @@ export const PERSON_ONLY_POINTERS = [
   '/account/releasesUrl',
   '/renetPath',
   '/access',
+  '/leftCopies',
   '/credentials/backupStores',
   '/encryption',
   '/schemaVersion',

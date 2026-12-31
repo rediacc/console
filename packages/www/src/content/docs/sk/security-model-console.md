@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: sk
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Konfigurácia sa ukladá zašifrovaná, v samostatných častiach. Prehliadač a
 
 | Práca | Čo služba otvára | Dokedy |
 |---|---|---|
-| Príkaz na stroji alebo repozitári | Daný stroj alebo repozitár a to, od čoho závisí, s prístupovými údajmi a tajomstvami repozitárov, ktoré k tomu patria. Vždy aj základné časti: položka účtu, predvolené hodnoty, kľúč SSH konfigurácie, nastavenia infraštruktúry a stavová časť (ID sietí, a môže obsahovať údaje certifikátov) | Kým sa neskončí príkaz a tiež každá úloha, ktorej priebeh sleduje |
+| Príkaz na stroji alebo repozitári | Daný stroj alebo repozitár a to, od čoho závisí, s prístupovými údajmi a tajomstvami repozitárov, ktoré k tomu patria. Vždy aj základné časti: položka účtu, predvolené hodnoty, kľúč SSH konfigurácie, nastavenia infraštruktúry a stavová časť (ID sietí, a môže obsahovať údaje certifikátov) a zoznam kópií, ktoré rdc nechal na strojoch | Kým sa neskončí príkaz a tiež každá úloha, ktorej priebeh sleduje |
 | Príkaz, ktorý nemenuje žiadny stroj ani repozitár, napríklad `repo list` nad všetkými strojmi | Všetky stroje, všetky repozitáre s ich tajomstvami, dátové úložiská, klastre, plány zálohovania, tokeny poskytovateľov cloudu a základné časti. Token Cloudflare DNS a kľúče poskytovateľov AI nie | Do toho istého času |
 | Príkaz nad samotnou konfiguráciou, napríklad `config show` alebo `config set` | Celá konfigurácia vrátane kľúčov všetkých poskytovateľov AI. Niekoľko z týchto príkazov otvára menej. `backup store key set` a `backup store key remove` otvárajú iba kľúč toho úložiska, ktoré menujú | Do toho istého času |
 | AI chat | Celá konfigurácia, s ktorou chat pracuje: kľúče SSH, prístupové údaje a tajomstvá všetkých repozitárov, tokeny poskytovateľov cloudu a token Cloudflare DNS. Záznam o odstránených repozitároch zostáva v prehliadači. To isté platí pre kľúče, ktorými sa dá mazať vo vlastných úložiskách záloh zákazníka. Z kľúčov poskytovateľov AI iba ten, ktorý sa práve používa, a pri modeli, ktorý poskytuje Rediacc, žiadny | Kým sa neskončí odpoveď a tiež každá úloha a úloha na pozadí, ktorú spustila |

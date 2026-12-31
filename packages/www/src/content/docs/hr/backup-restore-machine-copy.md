@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: hr
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Naredba izrađuje privremeni fork, šalje ga na `server-1`, uklanja privremeni fork s prvog stroja i pokreće kopiju na drugom. Konfiguracija je bilježi kao `my-app-server-1:staging`. Bez `--up` kopija se ne pokreće.
 
 - Izvornik nastavlja raditi i ne mijenja se.
-- Prenose se svi podaci aplikacije, uključujući pohranjene lozinke. Ograničenja resursa ne prenose se.
+- Prenose se svi podaci aplikacije, uključujući pohranjene lozinke. Prenose se i ograničenja resursa.
 - Nakon prekida ponovno pokrenite istu naredbu. Nastavlja ondje gdje je stala.
 
 Ako `server-1` nema domenu, kopija nema javnu adresu. Dodijelite je ovako:

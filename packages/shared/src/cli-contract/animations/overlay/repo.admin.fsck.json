@@ -70,8 +70,8 @@
       "packages/cli/src/commands/repo-maintenance.ts:363",
       "private/renet/cmd/renet/repository_fsck.go:98",
       "private/renet/cmd/renet/repository_fsck.go:117",
-      "packages/cli/src/services/executor/local-executor.ts:369",
-      "packages/cli/src/services/executor/local-executor.ts:495",
+      "packages/cli/src/services/executor/local-executor.ts:370",
+      "packages/cli/src/services/executor/local-executor.ts:496",
       "packages/cli/src/services/executor/local-executor-provision.ts:66",
       "packages/cli/src/services/executor/local-executor-provision.ts:82",
       "packages/cli/src/services/executor/command-kind-session.ts:55"

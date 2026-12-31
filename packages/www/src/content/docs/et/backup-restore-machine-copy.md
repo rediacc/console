@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: et
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 See teeb ajutise hargnemise, saadab selle masinasse `server-1`, eemaldab ajutise hargnemise esimesest masinast ja käivitab koopia teises masinas. Seadistuses on see kirjas nimega `my-app-server-1:staging`. Ilma liputa `--up` koopiat ei käivitata.
 
 - Originaal töötab edasi ja seda ei muudeta.
-- Kaasa lähevad kõik rakenduse andmed, ka salvestatud paroolid. Ressursipiiranguid kaasa ei võeta.
+- Kaasa lähevad kõik rakenduse andmed, ka salvestatud paroolid. Kaasa lähevad ka ressursipiirangud.
 - Kui töö katkeb, käivita sama käsk uuesti. See jätkab sealt, kus pooleli jäi.
 
 Kui masinal `server-1` pole domeeni, pole koopial avalikku aadressi. Nii saad sellele aadressi anda:

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: sl
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Ukaz naredi začasen fork, ga pošlje na `server-1`, odstrani začasni fork s prvega stroja in zažene kopijo na drugem. Konfiguracija jo zabeleži kot `my-app-server-1:staging`. Brez `--up` se kopija ne zažene.
 
 - Izvirnik teče naprej in ostane nespremenjen.
-- Prenesejo se vsi podatki aplikacije, tudi shranjena gesla. Omejitve virov se ne prenesejo.
+- Prenesejo se vsi podatki aplikacije, tudi shranjena gesla. Prenesejo se tudi omejitve virov.
 - Po prekinitvi znova zaženite isti ukaz. Nadaljuje tam, kjer je ostal.
 
 Če `server-1` nima domene, kopija nima javnega naslova. Dodelite ga tako:

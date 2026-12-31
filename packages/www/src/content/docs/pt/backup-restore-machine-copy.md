@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: pt
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 Isto cria um fork temporário, envia-o para `server-1`, remove o fork temporário da primeira máquina e arranca a cópia na outra máquina. A configuração regista-a como `my-app-server-1:staging`. Sem `--up`, a cópia não é arrancada.
 
 - O original continua a funcionar e não é alterado.
-- Todos os dados da aplicação vão junto, incluindo as palavras-passe guardadas. Os limites de recursos, não.
+- Todos os dados da aplicação vão junto, incluindo as palavras-passe guardadas. Os limites de recursos também.
 - Após uma interrupção, execute novamente o mesmo comando. Continua a partir de onde ficou.
 
 Se `server-1` não tiver domínio, a cópia não tem endereço público. Para lhe atribuir um:

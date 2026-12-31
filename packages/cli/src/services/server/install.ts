@@ -2,7 +2,7 @@
  * `rdc server install`: the self-hosted account server (Elite) as a repo on one machine.
  *
  * THE STEPS, each recorded when done so a rerun skips it: machine, preflight, setup, ai, dns, tls,
- * repo, template, keys, bws, licence, settings, image, up, wait, owner. Every value is asked for first
+ * repo, gpu, template, keys, bws, licence, settings, image, up, wait, owner. Every value is asked for first
  * (on a terminal), so the run is unattended once it starts.
  *
  *   machine    a configured machine by name, else `--ip --user [--port] [--name]` registers the
@@ -21,6 +21,8 @@
  *   tls        letsencrypt (TLS-ALPN-01), cloudflare (DNS-01 via the infra token) or byo (per-host
  *              `renet proxy cert install`).
  *   repo       `repo create` when absent; a repo this install did not create is refused.
+ *   gpu        with an AI, `repo gpu grant` gives this one repository the device that the AI services ask for. It is named
+ *              before the first step, on a terminal in a question whose no switches the AI off. Without an AI nothing is given.
  *   template   `repo admin template apply --template elite`, then the sha256 of the files it wrote
  *              (the baseline `upgrade` compares to find local edits).
  *   keys       every secret generated on the box into the repo's secrets.env.
@@ -99,7 +101,15 @@ import {
 } from './common.js';
 import { dnsRecords, printDnsRecords, waitForDns, writeOwnedRecords } from './dns.js';
 import { createOwner, waitHealthy } from './http.js';
-import { type AiRequest, aiEnv, aiReasonText, parseAiRequest, resolveAi } from './install-ai.js';
+import {
+  type AiRequest,
+  agreeOnDevice,
+  aiEnv,
+  aiReasonText,
+  giveDevice,
+  parseAiRequest,
+  resolveAi,
+} from './install-ai.js';
 import {
   INSTALL_STEPS,
   type InstallOptions,
@@ -184,6 +194,7 @@ export class ServerInstall {
     ensureStateDir();
     this.record = openInstallRecord(loadRecord(this.plan.domain), this.plan, this.opts.tlsCa);
     await this.save();
+    if (!this.record.steps.ai) await this.agreeOnDevice();
 
     for (const step of INSTALL_STEPS) {
       // keys always runs: it is idempotent on the box and the licence step needs its public key.
@@ -213,6 +224,20 @@ export class ServerInstall {
       tls: this.plan.tls,
       ai: this.record.ai?.mode ?? DEFAULT_RECORDED_AI_MODE,
     };
+  }
+
+  private async agreeOnDevice(): Promise<void> {
+    const about = {
+      repo: this.repoRef,
+      manifest: this.manifest,
+      offline: this.opts.offline === true,
+    };
+    const confirm = (message: string) => this.prompts.confirm(message, true);
+    this.aiRequest = await agreeOnDevice(
+      this.aiRequest,
+      about,
+      this.interactive ? confirm : undefined
+    );
   }
 
   private async save(): Promise<void> {
@@ -433,6 +458,7 @@ export class ServerInstall {
         throw withTermsHint(error);
       }
     },
+    gpu: () => giveDevice(this.deps, this.repoRef, this.record.ai),
     template: async () => {
       await rdcMust(this.deps, [
         'repo',

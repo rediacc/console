@@ -28,6 +28,11 @@ import { bindStepHandler, planStep } from '../services/jobs/steps.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
 import {
+  deleteTemporaryFork,
+  forgetTemporaryFork,
+  noteTemporaryFork,
+} from '../services/repo/temporary-forks.js';
+import {
   assertTargetTakesRepo,
   ensureTargetRepoLicense,
 } from '../services/repo-migrate-license.js';
@@ -37,6 +42,7 @@ import { assertNonLatestForkTag } from '../utils/config-schema.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { assertMachineExists } from './_validate.js';
+import { assertOtherServer } from './other-server.js';
 import { attachSeedLineage, buildPushParams } from './repo-backup.js';
 import { getBaseDomain, postRepoUpTasks } from './repo-batch-utils.js';
 import { knownRepoKeys } from './repo-create-delete.js';
@@ -186,6 +192,7 @@ async function makeCopy(way: Way, parentKey: string, isNew: boolean): Promise<vo
   try {
     await assertTargetTakesRepo(way.to, guid);
     const record = await configService.getRepository(name);
+    await noteTemporaryFork(guid, { machine: from, datastore });
     const fork = (network: number | undefined) =>
       attached({
         functionName: 'repository_fork',
@@ -201,6 +208,7 @@ async function makeCopy(way: Way, parentKey: string, isNew: boolean): Promise<vo
       (apps) => !apps.has(guid),
       () => false
     );
+    if (isAbsent) await forgetTemporaryFork(guid);
     if (isNew && isAbsent) await rollbackFork(name, {}, guid);
     else sayRepeat(way);
     throw error;
@@ -280,25 +288,16 @@ async function prepare(way: Way, isHere: boolean): Promise<void> {
 }
 
 /**
- * Remove the temporary fork, and only that: the caller has read from both machines that they have this GUID, and the record says
- * that the name is this GUID. One that stays is said and holds nothing up, since it is stopped.
+ * The caller has read from both machines that they have this GUID, and the record says that the name is this GUID. A temporary copy
+ * that stays holds nothing up, since it is stopped.
  */
-async function removeTemporary(way: Way): Promise<void> {
-  const { name, from, datastore, debug } = way;
+async function endWithoutTemporary(way: Way): Promise<void> {
+  const { name, guid, from, datastore, debug } = way;
   say('commands.repo.fork.elsewhereRemoving', { machine: from });
-  const isGone = await attached({
-    functionName: 'repository_delete',
-    machineName: from,
-    datastore,
-    params: { repository: name, now: true },
-    debug,
-  }).then(
-    ({ success }) => success,
-    () => false
-  );
-  if (isGone) return;
+  const { isGone, reason } = await deleteTemporaryFork(guid, { machine: from, datastore }, debug);
   const vars = { name, machine: from, command: commandOf(way) };
-  outputService.warn(t('commands.repo.fork.elsewhereLeftover', vars));
+  if (!isGone) outputService.warn(t('commands.repo.fork.elsewhereLeftover', vars));
+  else if (reason !== undefined) outputService.warn(reason);
 }
 
 async function start(way: Way): Promise<void> {
@@ -361,7 +360,8 @@ async function finish(way: Way): Promise<void> {
   }
   const isRunning = there.get(guid) === true;
   if (!isRunning) await prepare(way, here.has(guid));
-  if (here.has(guid)) await removeTemporary(way);
+  if (here.has(guid)) await endWithoutTemporary(way);
+  else await forgetTemporaryFork(guid);
   if (up && !isRunning) await start(way);
   if (await repoChangeMovesSchedule(to, guid)) await reconcileBackupSchedules(to);
   await sayWhere(way, up || isRunning);
@@ -409,7 +409,11 @@ export async function forkElsewhere(parent: string, options: ForkElsewhereOption
   const meant = await mayGo(parent, options);
   const name = elsewhereKey(meant);
   const earlier = await earlierRun(meant);
-  if (!earlier) assertNoSlugCollision(name, await knownRepoKeys());
+  // One that an earlier run has begun goes on.
+  if (!earlier) {
+    await assertOtherServer(repoDisplayKey(parent), from, to);
+    assertNoSlugCollision(name, await knownRepoKeys());
+  }
   const datastore = await recordedDatastoreMount(parent);
   const [there, here] = [await appsOn(to), await appsOn(from, datastore)];
 

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: pl
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Konfiguracja jest przechowywana w postaci zaszyfrowanej, w oddzielnych częścia
 
 | Praca | Co otwiera usługa | Do kiedy |
 |---|---|---|
-| Polecenie na maszynie lub repozytorium | Ta maszyna lub to repozytorium i to, od czego zależy, wraz z poświadczeniami i sekretami repozytoriów, które się wśród tego znajdują. Zawsze także części podstawowe: wpis konta, wartości domyślne, klucz SSH konfiguracji, ustawienia infrastruktury i część stanu (identyfikatory sieci, może też zawierać dane certyfikatów) | Polecenie się zakończyło, a także każde zadanie, którego postęp śledzi |
+| Polecenie na maszynie lub repozytorium | Ta maszyna lub to repozytorium i to, od czego zależy, wraz z poświadczeniami i sekretami repozytoriów, które się wśród tego znajdują. Zawsze także części podstawowe: wpis konta, wartości domyślne, klucz SSH konfiguracji, ustawienia infrastruktury i część stanu (identyfikatory sieci, może też zawierać dane certyfikatów) oraz lista kopii, które rdc pozostawił na maszynach | Polecenie się zakończyło, a także każde zadanie, którego postęp śledzi |
 | Polecenie, które nie wskazuje maszyny ani repozytorium, na przykład `repo list` dla wszystkich maszyn | Wszystkie maszyny, wszystkie repozytoria z ich sekretami, magazyny danych, klastry, plany kopii zapasowych, tokeny dostawców chmury i części podstawowe. Nie token DNS Cloudflare i nie klucze dostawców AI | Jak wyżej |
 | Polecenie dotyczące samej konfiguracji, na przykład `config show` lub `config set` | Cała konfiguracja, w tym klucze wszystkich dostawców AI. Nieliczne z tych poleceń otwierają mniej. `backup store key set` i `backup store key remove` otwierają tylko klucz tego magazynu kopii, którego nazwę podano w poleceniu | Jak wyżej |
 | Czat AI | Cała konfiguracja, z którą pracuje czat: klucze SSH, poświadczenia i sekrety wszystkich repozytoriów, tokeny dostawców chmury i token DNS Cloudflare. Rejestr usuniętych repozytoriów pozostaje w przeglądarce. Pozostają w niej także klucze, które pozwalają usuwać dane we własnych magazynach kopii klienta. Z kluczy dostawców AI tylko ten używany, a przy modelu udostępnianym przez Rediacc żaden | Odpowiedź się zakończyła i zakończyły się wszystkie uruchomione przez nią zadania, także zadania w tle |

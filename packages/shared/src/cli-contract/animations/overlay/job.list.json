@@ -46,8 +46,8 @@
     "files": [
       "packages/cli/src/commands/job.ts:134",
       "packages/cli/src/commands/job.ts:202",
-      "packages/cli/src/services/executor/job-remote.ts:134",
-      "packages/cli/src/services/executor/job-remote.ts:159"
+      "packages/cli/src/services/executor/job-remote.ts:135",
+      "packages/cli/src/services/executor/job-remote.ts:160"
     ]
   }
 }

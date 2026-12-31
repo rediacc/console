@@ -14,7 +14,7 @@ proofs:
     hash: 69ffa4048e31
   - id: fork-elsewhere
     ref: packages/cli/src/commands/repo-fork-elsewhere.ts#finish
-    hash: 9a3ec692fe5a
+    hash: 1ae6b3b2b83d
 ---
 
 # Machine-to-Machine Copies
@@ -34,7 +34,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 This makes a temporary fork, sends it to `server-1`, removes the temporary fork from the first machine and starts the copy there. The config records it as `my-app-server-1:staging`. Without `--up`, the copy is not started.
 
 - The original keeps running and is not changed.
-- All data of the app goes along, stored passwords included. Resource limits do not.
+- All data of the app goes along, stored passwords included. Its resource limits go along too.
 - After a break, run the same command again. It goes on from there.
 
 If `server-1` has no domain, the copy has no public address. To give it one:

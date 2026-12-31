@@ -705,9 +705,11 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
   };
 
   if (!outcome.failed) {
-    const result = lastResult ?? inertResult(Date.now() - started);
+    // A command that ends well has coped with a question that the machine did not answer, as on a laptop.
+    const isUnanswered = lastResultFromProbe && lastResult?.success === false;
+    const own = isUnanswered && !context.exitCode ? undefined : lastResult;
     const settled = withUnsavedWrite(
-      withRequestedExit(result, context.exitCode),
+      withRequestedExit(own ?? inertResult(Date.now() - started), context.exitCode),
       context.config?.writeFailure
     );
     return { result: machineWords(settled), ...common };

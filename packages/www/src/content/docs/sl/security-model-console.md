@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: sl
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Konfiguracija je shranjena šifrirana, v ločenih delih. Brskalnik ali `rdc` da 
 
 | Delo | Kaj storitev odpre | Do kdaj |
 |---|---|---|
-| Ukaz na stroju ali repozitoriju | Ta stroj ali repozitorij in to, od česar je odvisen, s poverilnicami in skrivnostmi repozitorijev med njimi. Vedno tudi osnovni deli: vnos uporabniškega računa, privzete nastavitve, ključ SSH konfiguracije, nastavitve infrastrukture in del s stanjem (ID-ji omrežij, lahko pa hrani tudi podatke potrdil) | Dokler se ne konča ukaz in tudi vsako opravilo, katerega potek spremlja |
+| Ukaz na stroju ali repozitoriju | Ta stroj ali repozitorij in to, od česar je odvisen, s poverilnicami in skrivnostmi repozitorijev med njimi. Vedno tudi osnovni deli: vnos uporabniškega računa, privzete nastavitve, ključ SSH konfiguracije, nastavitve infrastrukture in del s stanjem (ID-ji omrežij, lahko pa hrani tudi podatke potrdil) in seznam kopij, ki jih je rdc pustil na strojih | Dokler se ne konča ukaz in tudi vsako opravilo, katerega potek spremlja |
 | Ukaz, ki ne navaja stroja ali repozitorija, na primer `repo list` po vseh strojih | Vsi stroji, vsi repozitoriji s svojimi skrivnostmi, shrambe podatkov, gruče, načrti varnostnega kopiranja, žetoni ponudnikov oblaka in osnovni deli. Ne pa žeton DNS Cloudflare in ne ključi ponudnikov UI | Do istega trenutka |
 | Ukaz na sami konfiguraciji, na primer `config show` ali `config set` | Celotna konfiguracija, vključno s ključi vseh ponudnikov UI. Nekaj teh ukazov odpre manj. `backup store key set` in `backup store key remove` odpreta samo ključ shrambe, ki jo navedeta | Do istega trenutka |
 | Klepet z UI | Celotna konfiguracija, s katero dela klepet: ključi SSH, poverilnice in skrivnosti vseh repozitorijev, žetoni ponudnikov oblaka in žeton DNS Cloudflare. Zapis o izbrisanih repozitorijih ostane v brskalniku. Tam ostanejo tudi ključi, s katerimi je mogoče brisati v strankinih lastnih shrambah varnostnih kopij. Od ključev ponudnikov UI samo tisti, ki je v uporabi, pri modelu, ki ga zagotovi Rediacc, pa nobenega | Dokler se ne končajo odgovor ter vsa opravila in naloge v ozadju, ki jih je sprožil |

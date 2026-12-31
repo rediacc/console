@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: nl
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Een configuratie wordt versleuteld opgeslagen, in afzonderlijke delen. De browse
 
 | Werk | Wat de dienst opent | Tot wanneer |
 |---|---|---|
-| Opdracht op een machine of repository | Die machine of repository en alles waarvan die afhankelijk is, met de inloggegevens en geheimen van de repository's die daarbij horen. Altijd ook de basisdelen: de accountvermelding, de standaardwaarden, de SSH-sleutel van de configuratie, de infrastructuurinstellingen en het statusdeel (netwerk-id's, en het kan certificaatgegevens bevatten) | De opdracht is beëindigd, en ook elke taak waarvan ze de voortgang volgt |
+| Opdracht op een machine of repository | Die machine of repository en alles waarvan die afhankelijk is, met de inloggegevens en geheimen van de repository's die daarbij horen. Altijd ook de basisdelen: de accountvermelding, de standaardwaarden, de SSH-sleutel van de configuratie, de infrastructuurinstellingen en het statusdeel (netwerk-id's, en het kan certificaatgegevens bevatten) en de lijst met kopieën die rdc op machines heeft achtergelaten | De opdracht is beëindigd, en ook elke taak waarvan ze de voortgang volgt |
 | Opdracht die geen machine of repository noemt, zoals `repo list` over alle machines | Alle machines, alle repository's met hun geheimen, datastores, clusters, back-upplannen, tokens van cloudproviders en de basisdelen. Niet het Cloudflare-DNS-token en niet de sleutels van AI-providers | Hetzelfde |
 | Opdracht op de configuratie zelf, zoals `config show` of `config set` | De hele configuratie, inclusief de sleutels van alle AI-providers. Enkele van deze opdrachten openen minder. `backup store key set` en `backup store key remove` openen alleen de sleutel van de back-upopslag die ze noemen | Hetzelfde |
 | AI-chat | De hele configuratie waarmee de chat werkt: SSH-sleutels, inloggegevens en geheimen van alle repository's, tokens van cloudproviders en het Cloudflare-DNS-token. Het overzicht van verwijderde repository's blijft in de browser. Dat geldt ook voor de sleutels waarmee in de eigen back-upopslagen van de klant kan worden verwijderd. Van de sleutels van AI-providers alleen die in gebruik is, en geen enkele bij een model dat Rediacc levert | Het antwoord is beëindigd, en elke taak en achtergrondtaak die het heeft gestart, is beëindigd |

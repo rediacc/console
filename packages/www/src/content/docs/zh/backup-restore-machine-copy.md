@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 7.3
 language: zh
-sourceHash: "6b4e354e9c6350ca"
+sourceHash: "a0edcb303573dd26"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -27,7 +27,7 @@ rdc repo fork my-app --tag staging --to server-1 --up
 该命令会创建一个临时分叉，将它发送到 `server-1`，从第一台机器上删除这个临时分叉，并在目标机器上启动副本。配置中将它记为 `my-app-server-1:staging`。如果不加 `--up`，副本不会启动。
 
 - 原应用继续运行，不会有任何改动。
-- 应用的所有数据都会一起带过去，包括已保存的密码。资源限制不会带过去。
+- 应用的所有数据都会一起带过去，包括已保存的密码。资源限制也会一并带过去。
 - 如果操作中断，请再次运行同一条命令。它会从中断处继续。
 
 如果 `server-1` 没有域名，副本就没有公网地址。要为它分配一个地址：

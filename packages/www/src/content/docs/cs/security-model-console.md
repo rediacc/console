@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 14.2
 language: cs
-sourceHash: "fa5eff2876bffa41"
+sourceHash: "3381238e70d0e311"
 sourceCommit: "c4fdff236fec3e102c3a398a411e21660138c863"
 ---
 
@@ -33,7 +33,7 @@ Konfigurace je uložená zašifrovaná, v oddělených částech. Prohlížeč n
 
 | Práce | Co služba otevírá | Do kdy |
 |---|---|---|
-| Příkaz nad strojem nebo repozitářem | Daný stroj nebo repozitář a to, na čem závisí, včetně přihlašovacích a tajných údajů repozitářů, které k nim patří. Vždy také základní části: záznam účtu, výchozí nastavení, klíč SSH konfigurace, nastavení infrastruktury a stavovou část (ID sítí a může obsahovat data certifikátů) | Příkaz skončil a skončila i každá úloha, jejíž průběh sleduje |
+| Příkaz nad strojem nebo repozitářem | Daný stroj nebo repozitář a to, na čem závisí, včetně přihlašovacích a tajných údajů repozitářů, které k nim patří. Vždy také základní části: záznam účtu, výchozí nastavení, klíč SSH konfigurace, nastavení infrastruktury a stavovou část (ID sítí a může obsahovat data certifikátů) a seznam kopií, které rdc nechal na strojích | Příkaz skončil a skončila i každá úloha, jejíž průběh sleduje |
 | Příkaz, který nejmenuje žádný stroj ani repozitář, například `repo list` přes všechny stroje | Všechny stroje, všechny repozitáře s jejich tajnými údaji, datová úložiště, clustery, plány zálohování, tokeny poskytovatelů cloudu a základní části. Ne token DNS Cloudflare a ne klíče poskytovatelů AI | Totéž |
 | Příkaz nad samotnou konfigurací, například `config show` nebo `config set` | Celou konfiguraci včetně klíčů všech poskytovatelů AI. Několik z těchto příkazů otevírá méně. `backup store key set` a `backup store key remove` otevírají jen klíč úložiště, které jmenují | Totéž |
 | AI chat | Celou konfiguraci, nad kterou chat běží: klíče SSH, přihlašovací a tajné údaje všech repozitářů, tokeny poskytovatelů cloudu a token DNS Cloudflare. Záznam o smazaných repozitářích zůstává v prohlížeči. Zůstávají tam i klíče, kterými lze mazat ve vlastních úložištích záloh zákazníka. Z klíčů poskytovatelů AI jen ten, který se právě používá, a žádný u modelu, který poskytuje Rediacc | Skončila odpověď a skončila i každá úloha a každý úkol na pozadí, které spustila |
