@@ -904,6 +904,7 @@ _READ_ONLY_PAIRS = frozenset(
         ("job", "list"),
         ("job", "status"),
         ("job", "logs"),
+        ("plan", "machines"),
     }
 )
 # The CLI's global options (`packages/cli/src/cli.ts`): those that take a separate value, and those that do not. An option in neither set could swallow the next word, so the verb cannot be told and the command is not tolerated.
@@ -954,14 +955,19 @@ def renet_build_tolerated(argv: list[str]) -> bool:
 def prepare_cli(env: dict[str, str] | None = None, argv: list[str] | None = None) -> bool:
     """`rdc.sh`'s whole preparation as one call: node floor, dependencies, shared packages, the CLI bundle, renet. The first failure stops it, except a renet build failure under a read-only command.
 
-    A renet build failure under a read-only command line (`renet_build_tolerated`) falls back to the last `bin/renet` with a warning instead of failing the command.
+    A renet build failure under a read-only command line (`renet_build_tolerated`) falls back to the last `bin/renet` with a warning instead of failing the command. With REDIACC_NO_PROVISION=1 such a command does not build it at all: no machine gets the build, and the caller said so.
     """
     if not (prepare_node_deps_packages(env) and ensure_cli_built(env)):
         return False
+    renet_bin = os.path.join(local_root_dir(env), "private", "renet", "bin", "renet")
+    last_serves = renet_build_tolerated(argv or []) and os.path.isfile(renet_bin)
+    environ = os.environ if env is None else env
+    if last_serves and environ.get("REDIACC_NO_PROVISION") == "1":
+        log.info("renet is not rebuilt: a read-only command with REDIACC_NO_PROVISION=1")
+        return True
     if ensure_renet_built(env):
         return True
-    renet_bin = os.path.join(local_root_dir(env), "private", "renet", "bin", "renet")
-    if renet_build_tolerated(argv or []) and os.path.isfile(renet_bin):
+    if last_serves:
         log.warn(
             "renet build failed; this command is read-only, so it runs with the last built %s"
             % renet_bin
