@@ -253,6 +253,7 @@ Remove orphaned datastore resources and stale snapshots from a machine. The base
 - `--dry-run`: Show what would be removed. Nothing is deleted, on the machine or in the config
 - `--orphaned-repos`: Delete every repo image on the machine that no config file on this computer names. Coarse: it also removes forks created by other tools that have no config entry, even when the machine records them as forks. Use --prune-unknown for the narrower behavior that keeps them.
 - `--prune-unknown`: Delete only repos that no config file on this computer names AND that the machine does not record as a fork. Strictly narrower than --orphaned-repos. A repo another config names is kept whatever flag is given, and a config that cannot be read stops the run. A recently archived repo is kept for its grace period unless --force is given. The run first lists each repo and the configs it read.
+- `--push-bases`: Only remove the base copies that pushes have kept on this machine to send only the difference next time, on every datastore. Nothing else is pruned. A copy that is not certain is listed and stays
 - `--force-delete-mounted`: Override the mount-safety preflight and delete repos even if they are currently mounted or have running Docker containers. Distinct from --force (which only overrides the archive grace period). Applies to both --orphaned-repos and --prune-unknown.
 - `--force`: End the grace period of archived repository images now. A repository a config names is still kept
 - `--grace-days <days>`: Grace period in days for recently archived repos (default: 7)

@@ -67,6 +67,10 @@ interface ConfigScanResult {
   archivedIn: Map<string, Set<string>>;
   /** Grand GUID of configured forks -> those forks, as `name:tag in config`: lineages a config still names. */
   lineages: Map<string, Set<string>>;
+  /** GUID of an image -> its entry, as `name:tag`. */
+  names: Map<string, string>;
+  /** GUID of a base copy -> the entry, as `name:tag`, whose push record names it. */
+  bases: Map<string, string>;
   configsRead: string[];
 }
 
@@ -100,9 +104,25 @@ function recordNamed(
     scan.lineages.set(keyOf(grandGuid), forks.add(`${ref} in ${name}`));
   }
   if (!repositoryGuid) return;
+  scan.names.set(keyOf(repositoryGuid), ref);
   const sources = scan.guidSources.get(keyOf(repositoryGuid)) ?? [];
   if (!sources.includes(name)) sources.push(name);
   scan.guidSources.set(keyOf(repositoryGuid), sources);
+}
+
+/** Record the base copies that the push records of a config name. */
+function recordBases({ bases }: ConfigScanResult, config: RdcConfig | null): void {
+  const records = Object.entries(config?.state?.repos ?? {}).flatMap(([family, tags]) =>
+    Object.entries(tags).flatMap(([tag, { pushState = {} }]) =>
+      Object.values(pushState).map(({ verifiedBase }) => ({
+        ref: `${family}:${tag}`,
+        verifiedBase,
+      }))
+    )
+  );
+  for (const { ref, verifiedBase } of records) {
+    if (verifiedBase) bases.set(keyOf(verifiedBase), ref);
+  }
 }
 
 const messageOf = (error: unknown): string =>
@@ -125,6 +145,7 @@ async function scanCurrentConfig(scan: ConfigScanResult, name: string): Promise<
   for (const record of await readCurrent(() => configService.listArchivedRepositories())) {
     recordArchived(scan, record, name);
   }
+  recordBases(scan, await readCurrent(() => configService.getCurrent()));
 }
 
 /**
@@ -160,6 +181,7 @@ function recordCopy(scan: ConfigScanResult, config: RdcConfig, name: string): vo
   for (const record of config.resources?.deletedRepositories ?? []) {
     recordArchived(scan, record, name);
   }
+  recordBases(scan, config);
 }
 
 /** Read one config of this computer and record what each copy of it says. */
@@ -183,6 +205,8 @@ async function scanConfigs(): Promise<ConfigScanResult> {
     archived: new Map(),
     archivedIn: new Map(),
     lineages: new Map(),
+    names: new Map(),
+    bases: new Map(),
     configsRead: [current],
   };
   await scanCurrentConfig(scan, current);
@@ -220,6 +244,22 @@ export async function configsThatKnow(guid: string): Promise<string[]> {
   return [
     ...new Set([...(guidSources.get(keyOf(guid)) ?? []), ...(archivedIn.get(keyOf(guid)) ?? [])]),
   ];
+}
+
+/** What the configs of this computer say of base copies. GUIDs are in lowercase. */
+export interface KnownBases {
+  /** Every GUID that is an app, a fork or an archived one in some config. */
+  apps: ReadonlySet<string>;
+  /** The name of each entry in use, by its GUID. */
+  names: ReadonlyMap<string, string>;
+  /** The base copies that push records name, each with the entry that was pushed. */
+  bases: ReadonlyMap<string, string>;
+}
+
+/** Throws when a config cannot be read: it can have an app with the GUID of what looks like a base copy. */
+export async function knownBases(): Promise<KnownBases> {
+  const { guidSources, archived, names, bases } = await scanConfigs();
+  return { apps: new Set([...guidSources.keys(), ...archived.keys()]), names, bases };
 }
 
 /** Resolve the grace-day threshold from options or config. No flag shortens it in a hosted run. */

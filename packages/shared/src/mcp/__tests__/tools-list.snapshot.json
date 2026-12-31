@@ -1683,6 +1683,10 @@
           "type": "boolean",
           "description": "Delete only repos that no config file on this computer names AND that the machine does not record as a fork. Strictly narrower than --orphaned-repos. A repo another config names is kept whatever flag is given, and a config that cannot be read stops the run. A recently archived repo is kept for its grace period unless --force is given. The run first lists each repo and the configs it read."
         },
+        "push_bases": {
+          "type": "boolean",
+          "description": "Only remove the base copies that pushes have kept on this machine to send only the difference next time, on every datastore. Nothing else is pruned. A copy that is not certain is listed and stays"
+        },
         "force_delete_mounted": {
           "type": "boolean",
           "description": "Override the mount-safety preflight and delete repos even if they are currently mounted or have running Docker containers. Distinct from --force (which only overrides the archive grace period). Applies to both --orphaned-repos and --prune-unknown."

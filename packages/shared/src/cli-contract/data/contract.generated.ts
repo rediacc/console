@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = '59cc48de2f9e8e3f';
+export const CLI_CONTRACT_VERSION = '40bffc94d81f2537';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "59cc48de2f9e8e3f",
+  "version": "40bffc94d81f2537",
   "languages": [
     "en"
   ],
@@ -11911,6 +11911,17 @@ export const CLI_CONTRACT: CliContract = {
           "tier": "advanced",
           "descriptionKey": "commands.machine.prune.pruneUnknownOption",
           "label": "Delete only repos that no config file on this computer names AND that the machine does not record as a fork. Strictly narrower than --orphaned-repos. A repo another config names is kept whatever flag is given, and a config that cannot be read stops the run. A recently archived repo is kept for its grace period unless --force is given. The run first lists each repo and the configs it read."
+        },
+        {
+          "flags": "--push-bases",
+          "long": "push-bases",
+          "valueTaking": false,
+          "variadic": false,
+          "mandatory": false,
+          "defaultValue": null,
+          "tier": "advanced",
+          "descriptionKey": "commands.machine.prune.pushBases.option",
+          "label": "Only remove the base copies that pushes have kept on this machine to send only the difference next time, on every datastore. Nothing else is pruned. A copy that is not certain is listed and stays"
         },
         {
           "flags": "--force-delete-mounted",

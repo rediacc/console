@@ -28,6 +28,7 @@ import {
   parseDatastorePruneOutput,
 } from '../datastore-prune-parser.js';
 import { failureFor } from '../repo-delete-week.js';
+import { prunePushBases } from './prune-push-bases.js';
 import {
   type Covered,
   mayPrune,
@@ -548,6 +549,7 @@ export function registerPruneCommand(machine: Command): void {
     .option('--dry-run', t('commands.machine.prune.dryRunOption'))
     .option('--orphaned-repos', t('commands.machine.prune.orphanedReposOption'))
     .option('--prune-unknown', t('commands.machine.prune.pruneUnknownOption'))
+    .option('--push-bases', t('commands.machine.prune.pushBases.option'))
     .option('--force-delete-mounted', t('commands.machine.prune.forceDeleteMountedOption'))
     .option('--force', t('options.force'))
     .option('--grace-days <days>', t('options.graceDays'), parseGraceDays)
@@ -559,7 +561,7 @@ export function registerPruneCommand(machine: Command): void {
           throw new ValidationError(t('commands.machine.prune.badGraceDays'));
         }
         await assertMachineExists(machineName);
-        await handlePrune(machineName, options);
+        await (options.pushBases ? prunePushBases : handlePrune)(machineName, options);
       } catch (error) {
         handleError(error);
       }

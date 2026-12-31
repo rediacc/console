@@ -2715,7 +2715,7 @@
     },
     {
       "path": "machine prune",
-      "purpose": "Prunes orphaned resources and stale snapshots on a machine. --orphaned-repos and --prune-unknown also end images that no config on this computer names: a copy at once, anything else after at least seven days. Check --dry-run first. A hosted run ends no image.",
+      "purpose": "Prunes orphaned resources and stale snapshots on a machine. --orphaned-repos and --prune-unknown also end images that no config on this computer names: a copy at once, anything else after at least seven days. Check --dry-run first. A hosted run ends no image. --push-bases lists the base copies that pushes have kept there; an AI and a hosted run get that list only, and a person removes.",
       "notFor": [],
       "signature": "<name> [--grace-days <days>]",
       "example": "rdc machine prune <name> [--grace-days <days>]",
@@ -2730,7 +2730,8 @@
         "prune a machine",
         "clean orphaned resources",
         "remove stale snapshots on a machine",
-        "free space on a server"
+        "free space on a server",
+        "what have pushes left on a server"
       ]
     },
     {

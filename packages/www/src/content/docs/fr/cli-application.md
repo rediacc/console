@@ -7,7 +7,7 @@ order: 2
 language: fr
 generated: true
 generatedFrom: packages/cli/src/i18n/locales/en/cli.json
-sourceHash: "f7403205c155c747"
+sourceHash: "da6a052784b408c0"
 ---
 
 <!-- THIS FILE IS AUTO-GENERATED. Do not edit manually. -->
@@ -1143,6 +1143,7 @@ rdc machine prune <name> [options]
 | `--dry-run` | {{t:cli.commands.machine.prune.dryRunOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--orphaned-repos` | {{t:cli.commands.machine.prune.orphanedReposOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--prune-unknown` | {{t:cli.commands.machine.prune.pruneUnknownOption}} | {{t:cliReference.optionLabels.no}} | - |
+| `--push-bases` | {{t:cli.commands.machine.prune.pushBases.option}} | {{t:cliReference.optionLabels.no}} | - |
 | `--force-delete-mounted` | {{t:cli.commands.machine.prune.forceDeleteMountedOption}} | {{t:cliReference.optionLabels.no}} | - |
 | `--force` | {{t:cli.options.force}} | {{t:cliReference.optionLabels.no}} | - |
 | `--grace-days <days>` | {{t:cli.options.graceDays}} | {{t:cliReference.optionLabels.no}} | - |

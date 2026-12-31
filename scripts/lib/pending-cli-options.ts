@@ -18,15 +18,7 @@ export interface CliFinding {
   detail: string;
 }
 
-export const PENDING_OPTIONS: PendingOption[] = [
-  {
-    file: 'private/renet/pkg/i18n/locales/en.go',
-    detail: '"--push-bases" is not an option of "rdc machine prune"',
-    until: '2027-01-23',
-    reason:
-      'BLOCKER: the engine of 5.0.0 names the option, and its half in rdc is written and lands with the next changes of rdc. 5.0.0 goes out with both. rdc refuses the unknown option before it does anything (run 2026-12-30).',
-  },
-];
+export const PENDING_OPTIONS: PendingOption[] = [];
 
 /** The findings that stay, after the pending options are taken out and the entries themselves are judged. `today` is YYYY-MM-DD in UTC. */
 export function settlePending<T extends CliFinding>(

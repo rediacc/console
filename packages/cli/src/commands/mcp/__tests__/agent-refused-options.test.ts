@@ -131,6 +131,11 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'leaves the way to end the old disk at once out of the answer, no option',
   },
+  'machine/prune-push-bases.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'names what a push has left and says that a person removes it, whatever the options',
+  },
   'machine/unowned-units.ts': {
     sites: 2,
     refuses: [],

@@ -25,6 +25,8 @@ export interface PruneForms {
   dryRun?: boolean;
   orphanedRepos?: boolean;
   pruneUnknown?: boolean;
+  /** Only the base copies of pushes (prune-push-bases.ts). */
+  pushBases?: boolean;
   forceDeleteMounted?: boolean;
   force?: boolean;
   graceDays?: number;

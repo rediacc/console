@@ -818,6 +818,25 @@
           "records": "Up to {{count}} archived config entries whose time is over are dropped, each only where its disk key is kept elsewhere too.",
           "confirm": "Go on?"
         },
+        "pushBases": {
+          "option": "Only remove the base copies that pushes have kept on this machine to send only the difference next time, on every datastore. Nothing else is pruned. A copy that is not certain is listed and stays",
+          "alone": "--push-bases does nothing but remove base copies, so it goes only with --dry-run, --yes and --debug.",
+          "row": "  {{guid}}: of {{of}}, {{room}}, since {{since}}, on {{datastore}}",
+          "timeNotKnown": "a time that is not known",
+          "certain": "Base copies of pushes on \"{{machine}}\": {{count}}. None of them is an app.",
+          "together": "Room that becomes free: {{room}}.",
+          "nextPush": "The next push of these sends the whole image once: {{names}}.",
+          "none": "No disk on \"{{machine}}\" is certainly a base copy of a push.",
+          "likely": "Not certain, and never removed by this command: {{count}}. Each has the disk header of the app that is named. It can be a base copy, and it can also be a fork that was pushed here on purpose.\n{{rows}}",
+          "unproven": "Not known, or still needed, and never removed by this command: {{count}}.\n{{rows}}",
+          "unread": "The datastore {{datastore}} could not be read, so nothing is removed there: {{reason}}",
+          "dryRun": "Nothing was removed: this is a dry run. Without --dry-run the command asks before it removes anything.",
+          "personRemoves": "Nothing was removed: an AI gets the list, and a person removes them.",
+          "notHere": "Nothing was removed: this place knows one config only. Run the command on the computer that has the configs.",
+          "nowNeeded": "a config on this computer has an app with this GUID now, or no config names it as a base copy any more",
+          "stayed": "{{guid}} on {{datastore}}, of {{of}}, stays: {{reason}}",
+          "removed": "Removed base copies: {{count}}. Room that became free: {{room}}"
+        },
         "badGraceDays": "--grace-days needs a number of days, 0 or more.",
         "startingDatastore": "Scanning for orphaned datastore resources on {{machine}}...",
         "datastoreCompleted": "Datastore prune completed",
@@ -6343,6 +6362,12 @@
       "nextForAi": "A person at a terminal decides about the older disk first.",
       "endOlder": "End the older disk alone; the app in use stays",
       "thenDelete": "Afterwards, to delete the app in use as well"
+    },
+    "pushBases": {
+      "badAnswer": "the answer of the machine could not be read",
+      "older": "Nothing was removed: the renet on {{machine}} is older and does not know base copies. 'rdc machine setup {{machine}}' brings the current one",
+      "atLeast": "at least {{size}}",
+      "upTo": "up to {{size}}"
     },
     "machineFault": {
       "refused": "it refused, with the code {{code}}",

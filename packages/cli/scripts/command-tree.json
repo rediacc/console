@@ -757,6 +757,12 @@
               "defaultValue": null
             },
             {
+              "flags": "--push-bases",
+              "descriptionKey": "commands.machine.prune.pushBases.option",
+              "mandatory": false,
+              "defaultValue": null
+            },
+            {
               "flags": "--force-delete-mounted",
               "descriptionKey": "commands.machine.prune.forceDeleteMountedOption",
               "mandatory": false,
