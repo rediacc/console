@@ -1,4 +1,5 @@
 // RenetFunctionsTestRunner contains extensive delegation methods for backward compatibility. The actual implementations are in separate module files (methods/*.ts, helpers/*.ts).
+
 import { exec } from 'node:child_process';
 import { userInfo } from 'node:os';
 import { promisify } from 'node:util';
@@ -11,6 +12,7 @@ import {
 } from '../../constants';
 import { e2eRepoGuid, installRepoLicence } from '../licence';
 import { log } from '../log';
+import { shellQuote } from '../shell';
 import { getSSHExecutor, SSHExecutor } from '../ssh';
 import type { VaultBuilder } from '../vault/VaultBuilder';
 import { RepositoryHelpers } from './helpers/RepositoryHelpers';
@@ -1017,19 +1019,19 @@ export class RenetFunctionsTestRunner {
     let cmd = `sudo -n renet functions once --test-mode --debug --function ${opts.function}`;
 
     if (opts.name) {
-      cmd += ` --name ${opts.name}`;
+      cmd += ` --name ${shellQuote(String(opts.name))}`;
     }
     if (opts.datastorePath) {
-      cmd += ` --datastore-path ${opts.datastorePath}`;
+      cmd += ` --datastore-path ${shellQuote(String(opts.datastorePath))}`;
     }
     if (opts.repository) {
-      cmd += ` --repository ${opts.repository}`;
+      cmd += ` --repository ${shellQuote(String(opts.repository))}`;
     }
     if (opts.networkId) {
-      cmd += ` --network-id ${opts.networkId}`;
+      cmd += ` --network-id ${shellQuote(String(opts.networkId))}`;
     }
     if (opts.size) {
-      cmd += ` --size ${opts.size}`;
+      cmd += ` --size ${shellQuote(String(opts.size))}`;
     }
     if (opts.force) {
       cmd += ` --force`;
