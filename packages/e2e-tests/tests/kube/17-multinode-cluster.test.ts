@@ -14,7 +14,7 @@ import { VaultBuilder } from '../../src/utils/vault/VaultBuilder';
 //     fork` re-mints the control-plane PKI (F1-F8 + secret scrub + ROLE=fork,
 // the CT-01k/CT-04 half at cluster scope) → a FRESH agent joins the fork's new CA (the anchor+rejoin difference from the old per-node rewrite). The
 //     fork's kine diverges; the parent is untouched.
-// - CLUSTER MIGRATE (in-Ceph fenced remap, spec 04 §3): drain + detach + fenced re-attach (`--force`) + `identity-rewrite --operation migrate` (CA PRESERVED, networkID kept), with a measured cutover. Zero data copy.
+// - CLUSTER MIGRATE (in-Ceph remap, spec 04 §3): drain + detach + re-attach + `identity-rewrite --operation migrate` (CA PRESERVED, networkID kept), with a measured cutover. Zero data copy.
 //
 // RED-UNTIL-LIVE-RUN (spec 06 authoring bar): authored to COMPILE + keep the coverage gate green; the BODY is not executed by this wave (needs the multi-VM ceph harness + a RAM window — carry-in 8 live-fencing-race folds in here). The live follow-up (P3 gate item 5) gates P3 when it passes locally.
 //
@@ -341,7 +341,7 @@ test.describe
     };
 
     // NOTE (#26, product-fixed): the node CSI units (rediacc-csi / -provisioner / -snapshotter) are host daemons whose socket + --kubelet-root live INSIDE the cluster's control datastore, so while they run the datastore cannot be released ("target is busy", with NO mount holder to find). `renet kube install` auto-STARTS them; nothing STOPPED them. The product now owns both halves
-    // — `datastore detach` stops the units hosted on the datastore it is releasing and `kube uninstall` takes a leaving node's units with it — so this suite carries NO test-side CSI teardown on purpose: a green migrate (test 6) and a green teardown (test 7) here ARE the live proof of the #26 fold, including that the fenced re-attach restarts CSI (which is what heals migrate by
+    // — `datastore detach` stops the units hosted on the datastore it is releasing and `kube uninstall` takes a leaving node's units with it — so this suite carries NO test-side CSI teardown on purpose: a green migrate (test 6) and a green teardown (test 7) here ARE the live proof of the #26 fold, including that the re-attach restarts CSI (which is what heals migrate by
     // construction). The THIRD holder class, after mounts (#20) and the CSI daemons (#26): a loop device whose BACKING FILE sits on the datastore (the per-volume LUKS stack the repo's PV rides). It pins the filesystem with no mountpoint to find, so the mount-level unwind reports "clean" while `umount` still returns EBUSY. Listing it turns that dead end into evidence.
     const deviceHolders = async (
       runner: RenetFunctionsTestRunner,
@@ -983,7 +983,7 @@ spec:
       expect(await poll(() => podRunningOn(KC, NODE1), 180_000)).toBe(true);
     });
 
-    test('6. cluster migrate (in-Ceph fenced remap): detach → fenced re-attach → identity-rewrite migrate', async () => {
+    test('6. cluster migrate (in-Ceph remap): detach → re-attach → identity-rewrite migrate', async () => {
       // Tear the multi-node cluster down to a single control node to migrate.
       const agentUninstall = await w2.executeViaBridge(
         `sudo renet kube uninstall --mount-path ${CTRL_MOUNT} --network-id ${AGT_NET}`
@@ -994,8 +994,7 @@ spec:
       await w2.executeViaBridge(`sudo renet datastore detach --name ${CTRL_DS} 2>/dev/null; true`);
       const cutStart = Date.now();
 
-      // In-Ceph fenced remap (zero data copy): drain + stop the control plane, detach (release the ceph lock), fenced re-attach (--force fences a stale
-      // holder, same mount path = mount-path stability), then identity-rewrite
+      // In-Ceph remap (zero data copy): drain + stop the control plane, detach (which gives the datastore back), attach it again at the same mount path, then identity-rewrite
       // --operation migrate (CA PRESERVED, networkID kept, IP-only).
       const prep = await w1.kubePrepFork({
         mountPath: CTRL_MOUNT,
@@ -1008,8 +1007,17 @@ spec:
       //      blocks the release);
       // 2. k3s's leftover containerd/kubelet kernel mounts (#20). These run INSIDE the measured cutover window on purpose: the product's own teardown primitive would have to do this work too, so it is honest downtime.
       await unwindSubmounts(w1, CTRL_MOUNT);
-      expect(w1.isSuccess(await w1.datastoreDetach(CTRL_DS))).toBe(true);
-      expect(w1.isSuccess(await w1.datastoreAttach({ name: CTRL_DS, force: true }))).toBe(true);
+      const released = await w1.datastoreDetach(CTRL_DS);
+      expect(
+        w1.isSuccess(released),
+        `detach ${CTRL_DS}: ${(released.stdout + released.stderr).slice(-600)}`
+      ).toBe(true);
+      // The detach gave the datastore back, so nobody is left to shut out, and --force refuses: nobody is written down as the owner.
+      const reattached = await w1.datastoreAttach({ name: CTRL_DS });
+      expect(
+        w1.isSuccess(reattached),
+        `attach ${CTRL_DS}: ${(reattached.stdout + reattached.stderr).slice(-600)}`
+      ).toBe(true);
       const idMig = await w1.kubeIdentityRewrite({
         mountPath: CTRL_MOUNT,
         operation: 'migrate',

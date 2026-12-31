@@ -1099,9 +1099,15 @@ test.describe
           'machines and the fork did not produce separate streams in one lineage'
         ).toBeGreaterThanOrEqual(3);
 
-        cleanup.push(async () => cli.run(['backup', 'retention', 'clear', REPO_NAME]));
-        const set = await cli.run(['backup', 'retention', 'set', REPO_NAME, '--keep-last', '1']);
-        expect(set.code, `retention set: ${failureText(set, 600)}`).toBe(0);
+        // `backup retention set` deletes backups, so it waits for a person's passkey. This step is about what the sweep keeps.
+        const usage = await cli.runJson<CliEnvelope<BackupUsage>>(['backup', 'usage']);
+        const lineage = {
+          subscriptionId: usage.json?.data?.subscriptionId,
+          lineageGuid: repo.guid,
+        };
+        cleanup.push(async () => seam('backup/retention-policy', lineage));
+        const set = await seam('backup/retention-policy', { ...lineage, policy: { keepLast: 1 } });
+        expect(set.status, `retention policy: ${await set.clone().text()}`).toBe(200);
         // A clock past the 7-day chunk grace, so the sweep is allowed to delete.
         const later = new Date(Date.now() + 8 * 24 * 3600 * 1000).toISOString();
         const swept = await seam('backup/maintenance', { now: later });
