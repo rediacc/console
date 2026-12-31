@@ -251,7 +251,7 @@ export async function resolveAi(
 /** The device that the AI services of the template ask for. */
 const AI_DEVICE = 'nvidia.com/gpu=all';
 
-/** Whether this install can end with an AI that needs the GPU. The probe of the machine decides it. */
+/** Whether this install may end with an AI that needs the GPU. It is asked before the first step, so the machine is not probed yet: without a GPU the AI is left out later, and nothing is given. */
 const mayServeAi = (request: AiRequest, manifest: BundleManifest | undefined, offline: boolean) =>
   request.kind !== 'off' && (!offline || (manifest?.ai?.length ?? 0) > 0);
 

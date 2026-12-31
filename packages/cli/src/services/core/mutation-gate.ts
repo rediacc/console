@@ -50,8 +50,8 @@ export interface MutationContext {
   knowledge?: Record<string, string>;
   /**
    * Explicit acknowledgement that the mutation is a rotation (no `--current`
-   * available). Adds a loud audit log entry. Honoured only for a human with a
-   * TTY on stdin; an agent, or any caller without a TTY, still needs `--current`.
+   * available). Adds a loud audit log entry. Honoured only for a human at a
+   * terminal: stdin is one, or stderr is when the value came through stdin (`valueFromStdin`). Everybody else needs `--current`.
    */
   rotateAcknowledged?: Set<string>;
   /** The new value came through stdin (`--new -`). A pipe is no terminal, so the TTY of the human is then asked for on stderr as well. */

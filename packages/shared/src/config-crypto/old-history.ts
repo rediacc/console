@@ -7,8 +7,8 @@
  * a version of an older form; until a server has counted that, no date stands for it.
  *
  * NOT FOR ANYTHING ELSE. No current version, no read of a config, not in rdc and not in the command service: those take
- * v5 and refuse the rest. The module is not part of the config-crypto barrel, and old-history.test.ts holds the list of
- * files that may import it.
+ * v5 and refuse the rest. The module is not part of the config-crypto barrel. old-history.test.ts holds that no file of the
+ * packages but a test imports it, and key-change-history.test.ts of the portal holds the one page that may.
  *
  * WHAT THE OLD FORMS PROTECT. The blob is one AES-GCM piece whose additional data is made here from the reader's own
  * pointer and from the envelope at hand:
