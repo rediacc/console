@@ -154,6 +154,7 @@ describe('the families', () => {
 const ALLOWED: Record<string, string> = {
   'commands/repo-batch-utils.ts': 'isForkTag: the address of a fork, as the machine builds it',
   'commands/repo-undelete.ts': 'nameTaken: makes a new name',
+  'commands/vscode-expose.ts': 'editorHost: the address of an editor, as the machine builds it',
   'services/config/family-place.ts': 'otherFamily: makes a new name',
   'services/config/short-name.ts': 'the rule',
   'services/repo/repo-slug-collision.ts': 'compares keys, both cut in the same way',

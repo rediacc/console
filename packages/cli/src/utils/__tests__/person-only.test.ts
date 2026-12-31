@@ -28,6 +28,7 @@ const NO_REFUSAL: ReadonlySet<string> = new Set([
   ...['commands.repo.policy.set.lineageOption', 'commands.repo.policy.set.workersOption'],
   ...['commands.repo.admin.archive.purge.description', 'commands.telemetry.on.description'],
   ...['commands.repo.admin.orphan.adopt.description', 'commands.repo.ownPort.description'],
+  'commands.config.field.rotate.description',
   // Part of a sentence about a machine, and a reason in a list of commands.
   ...['commands.repo.delete.configIsOldForAi', 'commands.repo.delete.wordsForPerson'],
   'commands.proxyBlocked.repoAdminOrphanAdopt',

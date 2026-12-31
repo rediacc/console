@@ -37,6 +37,7 @@ import { currentRequestContext } from '../../services/core/request-context.js';
 import { isAgentEnvironment } from '../../utils/agent-guard.js';
 import { CliExitError } from '../../utils/cli-exit-error.js';
 import { getOutputFormat, handleError, ValidationError } from '../../utils/errors.js';
+import { personOnlyValue } from '../../utils/person-only.js';
 import { askPassword } from '../../utils/prompt.js';
 import { readStdinValue } from '../../utils/stdin.js';
 
@@ -162,7 +163,7 @@ function assertPersonRotates(given: string): void {
   const isPerson = !isAgentEnvironment() && !currentRequestContext();
   const isAtTerminal = process.stdin.isTTY || (given === '-' && process.stderr.isTTY);
   if (isPerson && isAtTerminal) return;
-  throw new ValidationError(t('errors.agent.rotateRequiresTty'));
+  throw personOnlyValue(t('errors.agent.rotateRequiresTty'));
 }
 
 /** The new value of a rotation. `-` reads a pipe to its end, and at a terminal it asks and does not show what is typed. */
