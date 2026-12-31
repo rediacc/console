@@ -8,9 +8,13 @@ import type {
   TestCase,
   TestResult,
 } from '@playwright/test/reporter';
+import { failureLines } from '../utils/failureLines';
 import { log } from '../utils/log';
 
 const DEFAULT_OUTPUT_DIR = 'test-outputs';
+
+/** The reporters of Playwright that write each failure to the log themselves. */
+const PRINTS_FAILURES = new Set(['list', 'line', 'dot']);
 
 /**
  * Custom Playwright reporter that saves each test's output to a text file.
@@ -28,13 +32,16 @@ export default class TextFileReporter implements Reporter {
   private readonly outputDir: string;
   private readonly testResults: Map<string, { test: TestCase; result: TestResult }> = new Map();
   private startTime: Date = new Date();
+  /** The reporters of this run by name. */
+  private reporters: string[] = [];
 
   constructor(options: { outputDir?: string } = {}) {
     this.outputDir = options.outputDir ?? DEFAULT_OUTPUT_DIR;
   }
 
-  onBegin(_config: FullConfig, _suite: Suite): void {
+  onBegin(config: FullConfig, _suite: Suite): void {
     this.startTime = new Date();
+    this.reporters = config.reporter.map(([name]) => name);
     // Ensure output directory exists
     fs.mkdirSync(this.outputDir, { recursive: true });
 
@@ -69,9 +76,20 @@ export default class TextFileReporter implements Reporter {
     const durationSeconds = (result.duration / 1000).toFixed(1);
     const titlePath = test.titlePath().join(' > ');
     log(`[${timestamp}] ${titlePath} (${durationSeconds}s, ${result.status})`);
+    this.logFailure(test, result);
 
     // Store for summary
     this.testResults.set(test.id, { test, result });
+  }
+
+  /** What a failure is, in the job log, for whoever has the log and not the report files. */
+  private logFailure(test: TestCase, result: TestResult): void {
+    if (result.status === test.expectedStatus) return;
+    if (this.reporters.some((name) => PRINTS_FAILURES.has(name))) return;
+    for (const error of result.errors) {
+      for (const line of failureLines(error.message ?? error.value ?? '')) log(`    ${line}`);
+      if (error.location) log(`    at ${error.location.file}:${error.location.line}`);
+    }
   }
 
   onEnd(result: FullResult): Promise<void> | void {

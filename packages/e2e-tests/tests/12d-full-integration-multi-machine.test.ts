@@ -26,7 +26,7 @@ async function ensureDatastoreInitialized(
   // redesign; laying down the base pool is a root CLI step now.
   const initResult = await runner.executeOnVM(
     vm,
-    `sudo renet datastore init --path ${DEFAULT_DATASTORE_PATH} --size 5G --force`
+    `sudo renet datastore init --path ${DEFAULT_DATASTORE_PATH} --size 5G`
   );
   if (!runner.isSuccess(initResult)) {
     console.warn(`Failed to initialize datastore on ${vm}, skipping this VM`);

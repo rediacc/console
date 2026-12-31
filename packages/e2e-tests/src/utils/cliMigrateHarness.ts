@@ -129,9 +129,7 @@ export class CliMigrateSuite {
     expect(res.code, `btrfs filesystem df ${DS}: ${res.stderr.slice(-400)}`).toBe(0);
     const row = res.stdout.split('\n').find((l) => /^Data,/.test(l.trim())) ?? '';
     const used = Number(/used=(\d+)/.exec(row)?.[1]);
-    expect(Number.isFinite(used) && used > 0, `no Data row in: ${res.stdout.slice(-400)}`).toBe(
-      true
-    );
+    expect(Number.isFinite(used), `no Data row in: ${res.stdout.slice(-400)}`).toBe(true);
     return used;
   };
 

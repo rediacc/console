@@ -1016,6 +1016,9 @@ export class RenetFunctionsTestRunner {
     // Always use --debug in e2e tests for full logging visibility
     let cmd = `sudo -n renet functions once --test-mode --debug --function ${opts.function}`;
 
+    if (opts.name) {
+      cmd += ` --name ${opts.name}`;
+    }
     if (opts.datastorePath) {
       cmd += ` --datastore-path ${opts.datastorePath}`;
     }
@@ -1536,19 +1539,11 @@ export class RenetFunctionsTestRunner {
   // Daemon Methods
   daemonSetup = (networkId?: string) => this.daemonMethods.daemonSetup(networkId);
   daemonTeardown = (networkId?: string) => this.daemonMethods.daemonTeardown(networkId);
-  daemonStart = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonStart(repository, datastorePath, networkId);
-  daemonStop = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonStop(repository, datastorePath, networkId);
-  daemonStatus = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonStatus(repository, datastorePath, networkId);
-  daemonRestart = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonRestart(repository, datastorePath, networkId);
-  daemonLogs = (repository?: string, datastorePath?: string, networkId?: string) =>
-    this.daemonMethods.daemonLogs(repository, datastorePath, networkId);
-  renetStart = (networkId?: string) => this.daemonMethods.renetStart(networkId);
-  renetStop = (networkId?: string) => this.daemonMethods.renetStop(networkId);
-  renetStatus = (networkId?: string) => this.daemonMethods.renetStatus(networkId);
+  daemonStart = (networkId?: string) => this.daemonMethods.daemonStart(networkId);
+  daemonStop = (networkId?: string) => this.daemonMethods.daemonStop(networkId);
+  daemonStatus = (networkId?: string) => this.daemonMethods.daemonStatus(networkId);
+  daemonRestart = (networkId?: string) => this.daemonMethods.daemonRestart(networkId);
+  daemonLogs = (networkId?: string) => this.daemonMethods.daemonLogs(networkId);
 
   // Backup Methods
   push = (repository: string, destMachine: string, datastorePath?: string) =>
