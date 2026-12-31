@@ -3043,8 +3043,8 @@ jobs:
         # list ./pkg/... ./cmd/...` packages, round-robin). The subscription,
         # root-privileged and BTRFS tiers are each one indivisible setup rather
         # than a package list, so they are pinned to leg 1 below instead of
-        # being split. The kernel network tier is pinned to leg 2. Leg 3 is cmd/renet alone, one package that takes 8 of the 9 minutes leg 1 had, which
-        # reached the 20 minutes of a job in run 52767197253.
+        # being split. The kernel network tier is pinned to leg 2. Leg 3 is cmd/renet alone, whose
+        # tests run in one process per core (private/renet/.ci/scripts/test/unit-parts.sh).
         shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -3202,6 +3202,8 @@ jobs:
           RENET_TEST_KERNEL_TIER: ${{ matrix.shard == 2 && 'true' || 'false' }}
           # Go ends a test program after ten minutes by itself, and cmd/renet alone takes longer than that on a hosted machine (run 52838470152).
           GOFLAGS: -timeout=16m
+          # Seconds for all tiers of a leg together. At the limit run-tests.sh names the tier and the tests that still run, before the job is cut at its 20 minutes and takes the log with it.
+          RENET_TEST_LIMIT: "900"
         run: PYTHONPATH=.ci python3 -m rediacc_ci.private.run_renet test --shard-manifest .ci/config/shards/test-renet-go.json --shard "${{ matrix.shard }}/3"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

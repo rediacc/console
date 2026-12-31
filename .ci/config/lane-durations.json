@@ -72,6 +72,7 @@
     "from the runner's measured core count is budget_report.py's to do (PF6). Unit p90s stay",
     "per-file SERIAL times; the gate divides by the workers and floors the leg at its largest xdist",
     "group (a group runs on one worker).",
+    "test-renet-go: 4 (hand-authored 2026-12-31), the cores of ubuntu-latest: `go test` runs the packages of a leg on all cores, and private/renet/.ci/scripts/test/run-tests.sh runs the tests of cmd/renet, one package, in one process per core. Its unit time stays the sum of its tests (1029 s on 4 cores on 2026-12-31).",
     "'variantCosts' (T3.1; budget_report --refresh measures it from job logs and keeps the prior value for anything a sample did not measure; the gate reds when it is gone):",
     "per-matrix-variant leg pricing for the lanes whose legs pay a cost no unit carries. Shape: {lane: {variant: {fixedMinutes,",
     "legExtraMinutes?: {leg index: minutes}, units: {unit id: ms}}}}, where the variant is the first matrix value in the job's",
@@ -107,9 +108,9 @@
   "concurrency": 20,
   "jobs": {
     "quality-pytest": 1.5,
-    "test-e2e-workers": 3.5,
-    "test-renet-go": 1.2,
-    "test-renet-integration": 2.0,
+    "test-e2e-workers": 4.7,
+    "test-renet-go": 1.8,
+    "test-renet-integration": 2.6,
     "test-account-e2e": 1.2
   },
   "units": {
@@ -210,7 +211,7 @@
     "account-e2e:22-partner-customers/22-01-customer-eval.test.ts": 12307.0,
     "account-e2e:25-partner-admin/25-02-question-bank.test.ts": 6467.2,
     "account-e2e:27-console/27-01-console.test.ts": 134593.0,
-    "github.com/rediacc/renet/cmd/renet": 477149.9,
+    "github.com/rediacc/renet/cmd/renet": 885100,
     "github.com/rediacc/renet/pkg/backupstate": 765.0,
     "github.com/rediacc/renet/pkg/coldbackup": 77.0,
     "github.com/rediacc/renet/pkg/config": 36.0,
@@ -233,7 +234,7 @@
     "github.com/rediacc/renet/pkg/luks": 23757.0,
     "github.com/rediacc/renet/pkg/nodeteardown": 109.0,
     "github.com/rediacc/renet/pkg/output": 19.0,
-    "github.com/rediacc/renet/pkg/proxy": 68094.1,
+    "github.com/rediacc/renet/pkg/proxy": 172500,
     "github.com/rediacc/renet/pkg/ps": 0.0,
     "github.com/rediacc/renet/pkg/repodiff": 388.0,
     "github.com/rediacc/renet/pkg/reporuntime": 17376.2,
@@ -1915,7 +1916,8 @@
     "ops-tutorials": 177000
   },
   "unitParallelism": {
-    "quality-pytest": 4
+    "quality-pytest": 4,
+    "test-renet-go": 4
   },
   "rebalanceConstraints": {
     "test-e2e-workers": {
