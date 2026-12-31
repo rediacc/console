@@ -84,6 +84,7 @@ const repoEventTypes = [
   'cli.repo.policy_get',
   'cli.repo.policy_set',
   'cli.repo.promote',
+  'cli.repo.push_bases',
   'cli.repo.prune',
   'cli.repo.repair',
   'cli.repo.resize',
