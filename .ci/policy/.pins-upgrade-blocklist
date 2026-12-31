@@ -53,3 +53,5 @@ android-build-tools  # BLOCKER: the mobile shell (Capacitor Android plugin line,
 percona.percona  # BLOCKER: percona:9.7 moved the entrypoint to /docker-entrypoint.sh (not on PATH) and runs as uid 1001, so the template's exec docker-entrypoint.sh mysqld command exits 127 (measured 2026-12-03, docker run percona:9.7); the move needs the command and data-dir ownership reworked and an 8.0 to 8.4 to 9.x data dictionary upgrade path (expires 2027-01-17)
 
 wordpress.mariadb  # BLOCKER: mariadb 12.3 is the long-term line with fixes until June 2029, and 13.0 to 13.2 are rolling releases that each end when the next one ships; the next long-term line is 13.3, and the move to it comes with a test of the app on a machine, since a major runs mariadb-upgrade over the data (expires 2027-07-31)
+
+renet-ebpf-ubuntu  # BLOCKER: clang 18 comes from the archive of 26.04, and the bytes of the committed programs are made with it; a newer release goes with clang 21 after 5.0.0 (expires 2027-03-31)

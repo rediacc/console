@@ -4736,6 +4736,42 @@
       "literals": []
     },
     {
+      "id": "image:renet-ebpf-ubuntu",
+      "kind": "leaf",
+      "name": "ubuntu image of the container that compiles the engine's BPF programs (the tag and its multi-arch index digest)",
+      "driver": "docker",
+      "source": {
+        "type": "dockerhub",
+        "image": "ubuntu"
+      },
+      "safety": {
+        "mode": "assisted",
+        "major": "assisted"
+      },
+      "holds": [
+        ".ci/policy/.pins-upgrade-blocklist"
+      ],
+      "gates": ["check:ci-pin-registry"],
+      "sites": [
+        {
+          "repo": "private/renet",
+          "file": "pkg/ebpf/toolchain/Dockerfile",
+          "role": "version",
+          "match": "^FROM (?<value>ubuntu:[^@\\s]+)@sha256:[0-9a-f]{64}$",
+          "expect": 1
+        },
+        {
+          "repo": "private/renet",
+          "file": "pkg/ebpf/toolchain/Dockerfile",
+          "role": "digest",
+          "match": "^FROM ubuntu:[^@\\s]+@(?<value>sha256:[0-9a-f]{64})$",
+          "expect": 1
+        }
+      ],
+      "derive": [],
+      "literals": []
+    },
+    {
       "id": "image:renet-csi-golang",
       "kind": "leaf",
       "name": "golang image for renet's CSI sidecar build stage",
