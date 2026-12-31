@@ -211,7 +211,7 @@ export function createToolchainDriver(
 
   async function inspect(entry: PinEntry, ctx: DriverContext): Promise<Inspection> {
     const current = leafCurrent(entry, ctx);
-    const all = await foundFor(entry, current, ctx.root);
+    const all = await foundFor(entry, current);
     // A Hugging Face revision is a commit sha, which has no order: the reader already answers only a revision that is not the pinned one.
     const ordered = entry.source.type === 'hf-file' ? all : newerThan(byNewest(all), current);
     return {
@@ -298,9 +298,7 @@ export function createToolchainDriver(
       const signed = signedReleaseOf(entry.id);
       const evidence: FileWrite[] = [];
       if (hashed.length > 0) {
-        const hit = (await foundFor(entry, current, ctx.root)).find(
-          (r) => r.version === to.version
-        );
+        const hit = (await foundFor(entry, current)).find((r) => r.version === to.version);
         const digests = new Map(hit?.digests ?? []);
         if (signed) {
           const assets = [
