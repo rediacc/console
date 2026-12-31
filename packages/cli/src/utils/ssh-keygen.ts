@@ -1,5 +1,8 @@
 import ssh2 from 'ssh2';
 
+/** The comment of every key of an app. renet knows a line by it that has lost its command (pkg/appkeys). */
+export const REPO_KEY_COMMENT = 'rediacc-repo-key';
+
 /**
  * Generates an ed25519 SSH key pair in OpenSSH format.
  * Used for per-repo SSH keys that enable server-side sandbox isolation.
@@ -7,7 +10,7 @@ import ssh2 from 'ssh2';
  * Uses the ssh2 library (already a project dependency) for pure-JS key generation.
  * No external executables needed.
  */
-export function generateSSHKeyPair(comment = 'rediacc-repo-key'): {
+export function generateSSHKeyPair(comment = REPO_KEY_COMMENT): {
   privateKey: string;
   publicKey: string;
 } {

@@ -27,7 +27,9 @@ const DS = WK_DATASTORE_PATH;
 const GUID = '11111111-1111-4111-8111-111111111111';
 const LOST = '22222222-2222-4222-8222-222222222222';
 const FOREIGN = `from="10.0.0.0/8",no-pty ${generateSSHKeyPair('someone  else').publicKey}`;
-const KEY = generateSSHKeyPair().publicKey;
+/** The type and the blob, which is all of a key that its line has. */
+const newKey = () => generateSSHKeyPair().publicKey.split(' ').slice(0, 2).join(' ');
+const KEY = newKey();
 
 let home: string;
 let keys: string;
@@ -260,7 +262,7 @@ describe('two writers', () => {
 
   it('twelve deployments at once all land', async () => {
     writeFileSync(keys, `${FOREIGN}\n`);
-    const mine = Array.from({ length: 12 }, () => generateSSHKeyPair().publicKey);
+    const mine = Array.from({ length: 12 }, newKey);
     await Promise.all(
       mine.map((key, n) =>
         promisify(execFile)('sh', ['-c', deploy(key, `app-${n}`)], { env: env() })

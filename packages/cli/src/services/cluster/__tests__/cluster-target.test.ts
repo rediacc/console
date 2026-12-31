@@ -7,6 +7,7 @@ import { configService } from '../../config/config-resources.js';
 import {
   applyClusterConnectionContext,
   clusterKubeconfigRemotePath,
+  namespaceOfApp,
   resolveExecutionTarget,
 } from '../cluster-target.js';
 
@@ -90,10 +91,17 @@ describe('cluster target resolution matrix', () => {
     };
     applyClusterConnectionContext(details, 'prod', 'shop');
     // KUBECONFIG is the control-node remote path (analog of DOCKER_HOST), not a
-    // local cache path; namespace = the -r repo (a k8s repo IS namespace <repo>).
+    // local cache path.
     expect(details.environment?.KUBECONFIG).toBe(clusterKubeconfigRemotePath('prod'));
     expect(details.environment?.DOCKER_HOST).toBe('unix:///should-not-survive');
     expect(details.kubeNamespace).toBe('shop');
+  });
+
+  it('namespaceOfApp is the GUID of the app, and one that the config does not know is refused', async () => {
+    const get = vi.spyOn(configService, 'getRepository');
+    get.mockResolvedValueOnce({ repositoryGuid: 'guid-shop' }).mockResolvedValueOnce(undefined);
+    expect(await namespaceOfApp('shop')).toBe('guid-shop');
+    await expect(namespaceOfApp('other')).rejects.toThrow(/no "other".*nothing was done/);
   });
 
   it('applyClusterConnectionContext leaves namespace unset when no repo is given', () => {

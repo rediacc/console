@@ -10,6 +10,7 @@ import { testSSHConnectivity } from '../remote/ssh/index.js';
 import { configService } from '../services/config/config-resources.js';
 import { isForkConfig } from '../services/config/grand-tag.js';
 import { outputService } from '../services/core/output.js';
+import { writeStderr } from '../services/core/request-context.js';
 import { fetchMachineStatus } from '../services/machine/machine-status.js';
 import { getSSHConnectionDetails } from '../services/machine/ssh-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
@@ -236,7 +237,13 @@ async function tunnelConnect(ref: string, options: TunnelOptions): Promise<void>
   const sshPrivateKey =
     localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
   await acquireRemoteRenet('read-only', localConfig, machine, sshPrivateKey, { machineName });
+  // The session above has its key already, and a port forward opens no shell, so no key is made for it.
   await openRepoKey(repoName, machineName);
+  if (!connectionDetails.ownKey) {
+    writeStderr(
+      `${t('commands.repo.tunnel.machineKey', { repository: app.typed, machine: machineName })}\n`
+    );
+  }
 
   // Open the forward over the shared repo-tunnel primitive (port pre-check, ssh -N -L, readiness poll) and hold it until Ctrl+C.
   const tunnel = await openRepoTunnel({

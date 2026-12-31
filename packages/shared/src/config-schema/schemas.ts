@@ -109,6 +109,9 @@ export const RestoredSchema = z.object({
   lineage: z.string().optional(),
 });
 
+/** The public key of a repository, with or without a comment: one line, since a second one would be a line of its own in authorized_keys. */
+const repoPublicKeyLine = z.string().regex(/^[^\r\n]*[\r\n]*$/, 'sshPublicKey must be one line');
+
 /**
  * On-disk repository record — one per structural tag. Runtime status
  * (networkId, pushState, branching refs) has moved to `state.repos`; this
@@ -128,7 +131,7 @@ const RepoRecordSchema = z.object({
   // Marks a fork read-only (refuses to mount on the machine). Producer: `repo fork --immutable`. The machine-side mirror is authoritative.
   immutable: z.boolean().optional(),
   sshPrivateKey: z.string().optional(),
-  sshPublicKey: z.string().optional(),
+  sshPublicKey: repoPublicKeyLine.optional(),
   secrets: SecretsRecordSchema.optional(),
 });
 

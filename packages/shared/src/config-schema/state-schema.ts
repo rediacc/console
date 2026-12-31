@@ -82,6 +82,12 @@ const ReplicaSetSchema = z.object({
    * `repo` above stays the k8s-facing name (namespace, Services, set name).
    */
   repoGuid: z.string().optional(),
+  /**
+   * The value of the label that every object of the set carries, and that its teardown goes by. It begins with the GUID, because a volume
+   * lies in no namespace and the name of an app is not the only one of its kind in a cluster. Absent on a set of an earlier rdc: its label
+   * is its name, and its objects lie in the namespace that has the name of the app.
+   */
+  label: z.string().optional(),
   datastore: z.string(),
   cluster: z.string(),
   /** Number of replicas + the fork datastore/mount + node per replica. */
@@ -113,6 +119,8 @@ const ReplicaSetSchema = z.object({
  */
 const CanarySetSchema = z.object({
   repo: z.string(),
+  /** The repo's GUID, which is the namespace of the canary. Absent on one of an earlier rdc: it lies in the namespace that has the name of the app. */
+  repoGuid: z.string().optional(),
   cluster: z.string(),
   /** The stable Service the canary splits traffic with. */
   service: z.string(),

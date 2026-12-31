@@ -544,6 +544,7 @@ const NO_FINDING: Record<string, [number, string]> = {
   'commands/preview.ts': [1, PART],
   'commands/repo-backup.ts': [2, REFUSED],
   'commands/repo-batch-utils.ts': [1, PASSED_ON],
+  'commands/repo-canary.ts': [1, 'nothing of the canary was found, so it is not removed'],
   'commands/repo-cat.ts': [1, REFUSED],
   'commands/repo-container.ts': [1, PASSED_ON],
   'commands/repo-create-delete.ts': [2, PART],

@@ -32,9 +32,12 @@ import { ClusterPhasePendingError, type ClusterPhaseResult } from './cluster-job
 import { controlDatastoreMount } from './cluster-kube.js';
 import { resolveExecutionTarget } from './cluster-target.js';
 import { assertManifestValues } from './manifest-values.js';
+import { assertOnlyOwnVolumes } from './replica-set-volumes.js';
 import {
   forgetReplicaSet,
   getReplicaSet,
+  labelOfApp,
+  namespaceOfSet,
   planReplicas,
   type ReplicaNode,
   recordReplicaSet,
@@ -197,6 +200,12 @@ function assertCreatable(
         `replicate, or remove it first ("rdc repo replicate remove ${options.repo}").`
     );
   }
+  if (existing && existing.label === undefined) {
+    throw new Error(
+      `Replica set "${setName}" was started by an earlier version of rdc and cannot be finished by this one. ` +
+        `Remove it first ("rdc repo replicate remove ${options.repo}"), then create it again.`
+    );
+  }
   if (!Number.isInteger(options.replicas) || options.replicas < 1) {
     throw new Error(`--replicas must be a positive integer, got "${options.replicas}".`);
   }
@@ -225,7 +234,7 @@ async function placingRecord(
   nodes: ReplicaNode[],
   existing: ReplicaSet | undefined
 ): Promise<ReplicaSet> {
-  // The repo's STORAGE identity (#93): the folder on the datastore, and on every byte-clone fork, is `repos/<guid>` (#83), so the datastore-plane verbs and the generated PV paths speak GUID while every k8s object keeps the name. A cluster repo without a config record cannot be replicated: the GUID is the only address its storage answers to.
+  // The repo's STORAGE identity (#93): the folder on the datastore, and on every byte-clone fork, is `repos/<guid>` (#83), and its namespace in the cluster has the same name; only the Services and the set are called by the name of the app. A cluster repo without a config record cannot be replicated: the GUID is the only address its storage answers to.
   const repoGuid = (await configService.getRepository(options.repo))?.repositoryGuid;
   if (!repoGuid) {
     throw new Error(
@@ -235,9 +244,10 @@ async function placingRecord(
   }
   const datastore = options.datastore;
   return {
-    // The namespace of what was placed already.
+    // The name that the Services placed already have.
     repo: existing?.repo ?? options.repo,
     repoGuid,
+    label: labelOfApp(repoGuid),
     datastore,
     cluster: options.cluster,
     replicas:
@@ -313,6 +323,7 @@ async function publishSet(plan: CreatePlan, set: ReplicaSet): Promise<ClusterPha
     repo: set.repo,
     repoGuid: set.repoGuid ?? set.repo,
     setName: plan.setName,
+    label: set.label ?? plan.setName,
     datastore: set.datastore,
     primaryApp: plan.primaryApp,
     image: plan.image,
@@ -333,7 +344,7 @@ async function publishSet(plan: CreatePlan, set: ReplicaSet): Promise<ClusterPha
       mount_path: plan.controlMount,
       labels: labels.join(','),
       ...forgetParam(set.replicas, plan.control),
-      namespace: set.repo,
+      namespace: namespaceOfSet(set),
       manifest,
       name: `replicate-${plan.setName}.yaml`,
       cluster: set.cluster,
@@ -384,12 +395,19 @@ async function removeOne(
   const controlMount = controlDatastoreMount(set.cluster);
   const plan: RemovePlan = { setName, repoKey, ...(debug ? { debug: true } : {}) };
 
+  // The label of an earlier rdc is the name of the set, and the delete takes the volumes of the whole cluster that have it.
+  if (set.label === undefined) await assertOnlyOwnVolumes(setName, set, control);
+
   // 1. Delete the whole overlay by set label. HARD, and captured: `kubectl delete` default-waits for the pods to terminate, so a delete that fires is ALSO the pod-termination wait that lets the fork discard win. The output reaches a later failure message, because bug #95 mechanism (b) was a silent no-op that left the StatefulSet (and so the pods) running.
   const deleted = await phase(
     VERB_REMOVE,
     'kube_delete',
     control,
-    { mount_path: controlMount, namespace: set.repo, replica_set: setName },
+    {
+      mount_path: controlMount,
+      namespace: namespaceOfSet(set),
+      replica_set: set.label ?? setName,
+    },
     {
       debug,
       capture: true,

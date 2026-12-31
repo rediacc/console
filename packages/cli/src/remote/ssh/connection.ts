@@ -77,6 +77,30 @@ export const SSH_KEEPALIVE_OPTIONS = [
 ] as const;
 
 /**
+ * For a session with the key of an app: ssh offers the key it is given with `-i` and nothing else. Any other key could be one of the
+ * machine, and the session a shell of the machine. No ssh config is read, since one can add a key, a certificate, an agent, or a
+ * shared connection that another key opened. Nothing of it is missed: host, port and user come from the config of rdc, and rdc has
+ * reached the machine at that address by itself before.
+ */
+export const ONLY_THIS_KEY_OPTIONS = [
+  '-F',
+  'none',
+  '-o',
+  'IdentitiesOnly=yes',
+  '-o',
+  'IdentityAgent=none',
+  // Without any IdentityFile ssh takes its own defaults, ~/.ssh/id_*, and a `-i` whose file is gone does not count as one.
+  '-o',
+  'IdentityFile=none',
+] as const;
+
+/** What the ssh config of most systems sends along: without it a terminal has the language of the machine. */
+const SEND_LANGUAGE = ['LANG', 'LC_*', 'COLORTERM', 'NO_COLOR'].flatMap((name) => [
+  '-o',
+  `SendEnv=${name}`,
+]);
+
+/**
  * Builds SSH options array for a connection
  *
  * @param options - Connection setup options
@@ -92,6 +116,8 @@ export function buildSSHOptions(options: {
   sshExecutable?: string;
   /** Force TTY allocation with -tt (default: false) */
   forceTTY?: boolean;
+  /** Offer `keyFilePath` and nothing else ({@link ONLY_THIS_KEY_OPTIONS}). */
+  onlyThisKey?: boolean;
 }): string[] {
   const {
     knownHostsPath,
@@ -101,6 +127,7 @@ export function buildSSHOptions(options: {
     strictHostKeyChecking = true,
     sshExecutable,
     forceTTY = false,
+    onlyThisKey = false,
   } = options;
 
   // Convert paths for SSH compatibility
@@ -115,6 +142,7 @@ export function buildSSHOptions(options: {
   if (forceTTY) {
     opts.push('-tt');
   }
+  if (onlyThisKey) opts.push(...ONLY_THIS_KEY_OPTIONS, ...SEND_LANGUAGE);
 
   opts.push(
     '-o',
@@ -219,6 +247,7 @@ async function setupSSHAgentConnection(
  * @param target - Host and port ssh dials (the pinned keys are written under it)
  * @param sshExecutable - Optional SSH executable for path conversion
  * @param forceTTY - Force TTY allocation with -tt (default: false)
+ * @param onlyThisKey - Offer this key and nothing else (default: false)
  * @returns SSH setup result with options and file paths
  */
 async function setupSSHConnection(
@@ -227,7 +256,8 @@ async function setupSSHConnection(
   known_hosts: string,
   target: KnownHostsTarget,
   sshExecutable?: string,
-  forceTTY = false
+  forceTTY = false,
+  onlyThisKey = false
 ): Promise<SSHSetupResult> {
   // Security: ALWAYS require host key from service
   if (!known_hosts || known_hosts.trim().length === 0) {
@@ -260,6 +290,7 @@ async function setupSSHConnection(
     strictHostKeyChecking: true,
     sshExecutable,
     forceTTY,
+    onlyThisKey,
   });
 
   return {
@@ -311,6 +342,8 @@ export interface SSHConnectionCtorOptions {
   preferAgent?: boolean;
   /** Force TTY allocation with -tt for interactive sessions (default: false) */
   forceTTY?: boolean;
+  /** Offer this key and nothing else: for the key of an app (`ConnectionDetails.ownKey`). The key goes to ssh as a file then. */
+  onlyThisKey?: boolean;
   /** OpenSSH certificate line for the key (a member pass); looked up by the key when absent. */
   certificate?: string;
 }
@@ -327,6 +360,7 @@ export class SSHConnection {
   private readonly port: number;
   private readonly preferAgent: boolean;
   private readonly forceTTY: boolean;
+  private readonly onlyThisKey: boolean;
   private setupResult: SSHSetupResult | null = null;
   private isSetup = false as boolean;
 
@@ -350,7 +384,8 @@ export class SSHConnection {
 
     this.host = options.host;
     this.port = options.port ?? DEFAULTS.SSH.PORT;
-    this.preferAgent = options.preferAgent ?? true;
+    this.onlyThisKey = options.onlyThisKey ?? false;
+    this.preferAgent = !this.onlyThisKey && (options.preferAgent ?? true);
     this.forceTTY = options.forceTTY ?? false;
   }
 
@@ -398,7 +433,8 @@ export class SSHConnection {
       this.known_hosts,
       { host: this.host, port: this.port },
       undefined, // sshExecutable
-      this.forceTTY
+      this.forceTTY,
+      this.onlyThisKey
     );
     this.isSetup = true;
 

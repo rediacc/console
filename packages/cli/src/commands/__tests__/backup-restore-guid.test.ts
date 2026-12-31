@@ -144,6 +144,11 @@ describe('backup restore --as --at mints a fresh GUID (E1)', () => {
     expect(record.repositoryGuid).toMatch(
       /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
     );
+    // Its own SSH key too: a session under its name is confined by that key.
+    expect(record).toMatchObject({
+      sshPrivateKey: expect.stringContaining('PRIVATE KEY'),
+      sshPublicKey: expect.stringMatching(/^ssh-ed25519 /),
+    });
   });
 
   it('refuses a restore with no --as, since the default target is the source name itself', async () => {

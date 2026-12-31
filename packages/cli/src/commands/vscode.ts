@@ -29,7 +29,10 @@ import {
   setHostServerInstallPath,
   setHostServerPorts,
 } from '../remote/vscode/index.js';
-import { applyClusterConnectionContext } from '../services/cluster/cluster-target.js';
+import {
+  applyClusterConnectionContext,
+  namespaceOfApp,
+} from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import { outputService } from '../services/core/output.js';
 import {
@@ -37,17 +40,20 @@ import {
   getSSHConnectionDetails,
 } from '../services/machine/ssh-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
+import { REMOTE_RENET_PATH } from '../services/renet/renet-provisioner.js';
+import { requireRepoKey } from '../services/repo/repo-key.js';
 import { assertRepoMountedOnMachine } from '../services/repo/repo-mount-check.js';
-import { assertAgentMachineAccess } from '../utils/agent-guard.js';
-import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
+import { CMD } from '../utils/command-policy.js';
 import { debugLog } from '../utils/debug.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import { resolveConnectTarget } from '../utils/repo-target.js';
 import { withSpinner } from '../utils/spinner.js';
+import { enforceConnectTarget, sayMachineShell } from './connect-gate.js';
 import { connectVSCodeBrowser, verifySSHConnectivity } from './vscode-browser.js';
 import { registerVSCodeExposeCommands } from './vscode-expose.js';
 import { editorPorts } from './vscode-ports.js';
 import { registerVSCodeServeCommands } from './vscode-serve.js';
+import { preparePerRepoVSCodeServer } from './vscode-server-copy.js';
 import {
   displayActiveConnections,
   displayConfigurationStatus,
@@ -186,60 +192,21 @@ async function prepareRemote(
   const machine = localConfig.machines[machineName];
   const teamKey = localConfig.sshPrivateKey ?? (await readSSHKey(localConfig.ssh.privateKeyPath));
 
+  let renetPath = REMOTE_RENET_PATH;
   if (machine) {
-    await withSpinner(t('commands.vscode.connect.provisioningRenet'), () =>
+    const engine = await withSpinner(t('commands.vscode.connect.provisioningRenet'), () =>
       acquireRemoteRenet('read-only', localConfig, machine, teamKey, { machineName })
     );
+    renetPath = engine.remotePath;
   }
 
   if (repositoryName && connectionDetails.datastore && connectionDetails.repositoryGuid) {
-    await preparePerRepoVSCodeServer(connectionDetails, teamKey);
+    await preparePerRepoVSCodeServer(connectionDetails, teamKey, renetPath);
   }
 
   // Pin the kubectl current-context to the repo's namespace on the control node so the integrated terminal lands in the right namespace (design D14, the k8s analog of the per-repo working directory for docker targets).
   if (kubeNamespace) {
     await pinClusterNamespace(connectionDetails, kubeNamespace);
-  }
-}
-
-/**
- * Prepares a per-repo VS Code server directory on the remote machine.
- * Copies the shared server installation (if available) and sets ownership
- * to the universal user so the sandboxed VS Code server can write to it.
- */
-async function preparePerRepoVSCodeServer(
-  connectionDetails: ConnectionDetails,
-  teamKey: string
-): Promise<void> {
-  const sandboxServerPath = `${connectionDetails.datastore}/mounts/${connectionDetails.repositoryGuid}/.vscode-server`;
-  const sharedServerPath = `${connectionDetails.datastore}/.vscode-server`;
-  const sshConn = new SSHConnection(teamKey, connectionDetails.known_hosts, {
-    host: connectionDetails.host,
-    port: connectionDetails.port,
-  });
-
-  try {
-    await sshConn.setup();
-    const dest = `${connectionDetails.user}@${connectionDetails.host}`;
-    const universalUser = connectionDetails.universalUser;
-    const cmd = [
-      `sudo mkdir -p "${sandboxServerPath}"`,
-      `sudo cp -a "${sharedServerPath}/." "${sandboxServerPath}/" 2>/dev/null || true`,
-      `sudo chown -R ${universalUser}:${universalUser} "${sandboxServerPath}"`,
-    ].join(' && ');
-
-    const child = spawnSSH(dest, sshConn.sshOptions, cmd, {
-      env: process.env,
-      stdio: 'pipe',
-      agentSocketPath: sshConn.agentSocketPath,
-    });
-
-    await new Promise<void>((resolve) => {
-      child.on('exit', () => resolve());
-      child.on('error', () => resolve());
-    });
-  } finally {
-    await sshConn.cleanup();
   }
 }
 
@@ -295,7 +262,11 @@ export async function setupRemoteEnvironment(
   const sshConnection = new SSHConnection(
     connectionDetails.privateKey,
     connectionDetails.known_hosts,
-    { host: connectionDetails.host, port: connectionDetails.port }
+    {
+      host: connectionDetails.host,
+      port: connectionDetails.port,
+      onlyThisKey: connectionDetails.ownKey,
+    }
   );
 
   const serverInstallPath =
@@ -353,7 +324,7 @@ async function resolveVSCodeTarget(target: string, options: VSCodeConnectOptions
   const isRepo = resolved.kind === 'repo';
 
   const repositoryName = isRepo && !isCluster ? resolved.repoKey : undefined;
-  const kubeNamespace = isRepo && isCluster ? resolved.repoKey : undefined;
+  const kubeNamespace = isRepo && isCluster ? await namespaceOfApp(resolved.repoKey) : undefined;
 
   // The in-browser code-server path has no cluster wiring in v1; refuse rather
   // than open a machine-level browser session that ignores KUBECONFIG.
@@ -366,12 +337,8 @@ async function resolveVSCodeTarget(target: string, options: VSCodeConnectOptions
     );
   }
 
-  if (resolved.kind === 'repo') {
-    // Gate B on the repo arm only; the place arm below is a machine shell (class A).
-    await enforceResolvedTarget(CMD.VSCODE_CONNECT, { ref: resolved.repoKey });
-  } else {
-    await assertAgentMachineAccess(resolved.machineName);
-  }
+  await enforceConnectTarget(CMD.VSCODE_CONNECT, resolved);
+  sayMachineShell(resolved);
 
   return {
     machineName: resolved.machineName,
@@ -400,6 +367,7 @@ async function connectVSCode(target: string, options: VSCodeConnectOptions): Pro
     console.warn(t('commands.vscode.connect.extensionWarning'));
   }
 
+  if (repositoryName) await requireRepoKey(repositoryName, machineName);
   const connectionDetails = await withSpinner(t('commands.vscode.connect.fetchingDetails'), () =>
     getSSHConnectionDetails(NO_TEAM, machineName, repositoryName)
   );

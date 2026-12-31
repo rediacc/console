@@ -181,7 +181,11 @@ describe('repo create placement union (#38)', () => {
     );
     await handleRepoCreate('shop', { datastore: 'tier1', size: '5G' });
     expect(handleError).not.toHaveBeenCalled();
-    expect(addRepository.mock.calls[0][1]).toMatchObject({ placement: { datastore: 'tier1' } });
+    expect(addRepository.mock.calls[0][1]).toMatchObject({
+      placement: { datastore: 'tier1' },
+      sshPrivateKey: 'priv',
+      sshPublicKey: 'pub',
+    });
     const call = createCall() as {
       machineName: string;
       kubeCluster?: string;
@@ -229,6 +233,7 @@ describe('repo create placement union (#38)', () => {
     await handleRepoCreate('shop', { datastore: 'shopdata' });
     expect(handleError).not.toHaveBeenCalled();
     expect(addRepository.mock.calls[0][1]).toMatchObject({ placement: { datastore: 'shopdata' } });
+    expect(addRepository.mock.calls[0][1]).not.toHaveProperty('sshPrivateKey');
     const call = createCall() as {
       machineName: string;
       kubeCluster?: string;

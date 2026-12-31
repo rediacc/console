@@ -417,6 +417,7 @@ describe('backup verify --restore-test', () => {
       // The registered copy carries a fresh GUID, never the source's.
       const added = mocks.addRepository.mock.calls[0][1] as { repositoryGuid: string };
       expect(added.repositoryGuid).not.toBe(SOURCE_GUID);
+      expect(added).toHaveProperty('sshPrivateKey', expect.stringContaining('PRIVATE KEY'));
     };
 
     it('after a proven run', async () => {

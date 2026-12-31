@@ -449,6 +449,7 @@ describe('backup list', () => {
 describe('repo canary create, weight and remove', () => {
   const canary = {
     repo: 'web',
+    repoGuid: 'guid-web',
     cluster: 'c1',
     service: 'web',
     image: 'img:2',

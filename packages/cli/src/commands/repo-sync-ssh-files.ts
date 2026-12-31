@@ -1,4 +1,5 @@
 /** The key and the known hosts of one transfer, as files for rsync. */
+import { ONLY_THIS_KEY_OPTIONS } from '../remote/ssh/connection.js';
 import {
   createTempKnownHostsFile,
   createTempSSHKeyFile,
@@ -24,6 +25,13 @@ export async function withTempSshFiles<T>(
   }
 }
 
-export function buildSshOptions(knownHostsPath: string, port: number, keyFilePath: string): string {
-  return `-o StrictHostKeyChecking=yes -o UserKnownHostsFile="${knownHostsPath}" -p ${port} -i "${keyFilePath}"`;
+/** `ownKey` as in ConnectionDetails: the key of the app is offered and nothing else. */
+export function buildSshOptions(
+  knownHostsPath: string,
+  port: number,
+  keyFilePath: string,
+  ownKey = false
+): string {
+  const only = ownKey ? `${ONLY_THIS_KEY_OPTIONS.join(' ')} ` : '';
+  return `${only}-o StrictHostKeyChecking=yes -o UserKnownHostsFile="${knownHostsPath}" -p ${port} -i "${keyFilePath}"`;
 }

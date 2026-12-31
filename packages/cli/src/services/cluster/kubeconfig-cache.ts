@@ -10,6 +10,7 @@
 import { promises as fs } from 'node:fs';
 import { join } from 'node:path';
 import { getConfigDir } from '@rediacc/shared/paths';
+import { assertAgentMachineAccess } from '../../utils/agent-guard.js';
 import { resolveControlNode } from '../config/config-cluster-ops.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { clusterKubeconfigRemotePath } from './cluster-target.js';
@@ -28,6 +29,7 @@ export function kubeconfigCachePath(cluster: string): string {
  */
 export async function fetchAndCacheKubeconfig(cluster: string): Promise<string> {
   const controlNode = await resolveControlNode(cluster);
+  await assertAgentMachineAccess(controlNode);
   const lease = await machineConnections.acquire(controlNode);
 
   let contents = '';

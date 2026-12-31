@@ -68,7 +68,10 @@ vi.mock('../repo-replicate-phase.js', async (original) => ({
   ) => {
     w.jobs.push({ fn, params });
     const result = { success: true, stdout: '[]' };
-    if (params.replica_set === w.pending || params.snapshot === `replicate-${w.pending}-1`) {
+    if (
+      params.replica_set === `${w.pending.replace(/-replicas$/, '')}-label-replicas` ||
+      params.snapshot === `replicate-${w.pending}-1`
+    ) {
       return { pending: true, unfinished: [], result };
     }
     for (const step of options.steps ?? []) {
@@ -114,6 +117,7 @@ const setOf = (repo: string, more: Partial<ReplicaSet> = {}): ReplicaSet =>
     ...{ repo, datastore: 'ds-data', cluster: 'prod', createdAt: 'T', phase: 'ready' },
     replicas: [{ index: 1, fork: `ds-data:${repo.replaceAll(':', '-')}-r1`, node: 'w-1' }],
     ...more,
+    ...(more.repoGuid && { label: `${repo.replaceAll(':', '-')}-label-replicas` }),
   }) as ReplicaSet;
 const replicate = async (...words: string[]) => {
   const program = new Command().exitOverride();
@@ -175,7 +179,7 @@ describe('a set with an id', () => {
     expect(w.jobs).toEqual([]);
   });
 
-  it('that is still being placed goes on under its own name and namespace', async () => {
+  it('that is still being placed goes on under its own name', async () => {
     w.sets = { 'desk-replicas': setOf('desk', { repoGuid: APP, phase: 'placing' }) };
     await create('desk:live');
     expect(w.sets).toEqual({ 'desk-replicas': expect.objectContaining({ repo: 'desk' }) });
@@ -210,8 +214,8 @@ describe('two sets of one app', () => {
     expect(left()).toEqual(['shop-replicas']);
     const deletes = w.jobs.filter(({ fn }) => fn === 'kube_delete').map(({ params }) => params);
     expect(deletes).toMatchObject([
-      { namespace: 'desk', replica_set: 'desk-replicas' },
-      { namespace: 'desk:live', replica_set: 'desk-live-replicas' },
+      { namespace: APP, replica_set: 'desk-label-replicas' },
+      { namespace: APP, replica_set: 'desk-live-label-replicas' },
     ]);
   });
 
@@ -249,7 +253,13 @@ describe('two sets of one app', () => {
   });
 });
 
-it('a canary, which has no id, is found under both names, the typed one first', async () => {
+it('a canary with an id is found by it alone', async () => {
+  w.canaries = { 'desk-canary': { weight: 1, repoGuid: OTHER } };
+  expect(await canariesOf('desk')).toEqual([]);
+  expect(await canariesOf('desk:latest')).toHaveLength(1);
+});
+
+it('a canary of an earlier rdc, which has no id, is found under both names, the typed one first', async () => {
   w.canaries = { 'desk-live-canary': { weight: 1 }, 'desk-canary': { weight: 2 } };
   expect((await canariesOf('desk')).map(([name]) => name)).toEqual([
     'desk-canary',

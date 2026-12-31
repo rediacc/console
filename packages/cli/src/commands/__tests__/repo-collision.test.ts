@@ -35,13 +35,15 @@ vi.mock('../../services/cluster/repo-replicate.js', () => ({
 vi.mock('../../services/cluster/repo-release.js', () => ({
   canarySetNameFor: (r: string) => `${r}-canary`,
   canariesOf: vi.fn((r: string) =>
-    Promise.resolve([[`${r}-canary`, { repo: 'shop', cluster: 'prod' }]])
+    Promise.resolve([[`${r}-canary`, { repo: 'shop', repoGuid: 'guid-shop', cluster: 'prod' }]])
   ),
+  namespaceOfCanary: (set: { repoGuid: string }) => set.repoGuid,
   listCanaries: vi.fn(() => Promise.resolve({})),
   renderCanaryOverlay: vi.fn(() => ''),
 }));
 vi.mock('../../services/cluster/cluster-target.js', () => ({
   resolveExecutionTarget: vi.fn(() => Promise.resolve({ machineName: 'ctl' })),
+  namespaceOfApp: vi.fn((app: string) => Promise.resolve(`guid-${app}`)),
 }));
 vi.mock('../../services/cluster/cluster-kube.js', () => ({ controlDatastoreMount: () => '/m' }));
 // The canary verbs run their main call as one job: the verb a call carries is the routing proof.
@@ -120,7 +122,10 @@ describe('repo replicate / canary: keyed by the repo ref (spec §4.4)', () => {
     await repoProgram().parseAsync(['repo', 'canary', 'remove', 'shop'], { from: 'user' });
     expect(runCommandJob).toHaveBeenCalledWith(
       'repo canary remove',
-      expect.objectContaining({ functionName: 'kube_delete' }),
+      expect.objectContaining({
+        functionName: 'kube_delete',
+        params: expect.objectContaining({ namespace: 'guid-shop' }),
+      }),
       expect.anything()
     );
   });

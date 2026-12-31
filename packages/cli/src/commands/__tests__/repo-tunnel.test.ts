@@ -2,7 +2,7 @@
 import { Command } from 'commander';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const m = vi.hoisted(() => ({ open: vi.fn(), list: vi.fn(), entries: vi.fn() }));
+const m = vi.hoisted(() => ({ open: vi.fn(), list: vi.fn(), entries: vi.fn(), ownKey: vi.fn() }));
 vi.mock('../../services/repo/repo-ssh-tunnel.js', () => ({ openRepoTunnel: m.open }));
 vi.mock('../../services/repo/repo-mount-check.js', () => ({ assertRepoMountedOnMachine: vi.fn() }));
 vi.mock('../../services/repo/repo-key-deployment.js', () => ({ openRepoKey: vi.fn() }));
@@ -12,7 +12,7 @@ vi.mock('../../services/renet/renet-execution.js', () => ({
 }));
 vi.mock('../../services/machine/machine-status.js', () => ({ fetchMachineStatus: m.list }));
 vi.mock('../../services/machine/ssh-connection.js', () => ({
-  getSSHConnectionDetails: () => Promise.resolve({ host: 'h', port: 22 }),
+  getSSHConnectionDetails: () => Promise.resolve({ host: 'h', port: 22, ownKey: m.ownKey() }),
 }));
 vi.mock('../../remote/ssh/index.js', () => ({
   testSSHConnectivity: () => Promise.resolve({ success: true }),
@@ -89,6 +89,21 @@ describe('repo tunnel', () => {
     expect(await tunnel(ref)).toBe(ip);
     m.open.mockClear();
     expect(await tunnel(ref, '-c', 'web')).toBe(ip);
+  });
+
+  it('says once that it goes with the key of the machine, for an app without its own', async () => {
+    run(box(APP, 'web', '127.0.1.1'));
+    const said = vi.spyOn(process.stderr, 'write').mockReturnValue(true);
+    const lines = () =>
+      said.mock.calls.filter(([text]) => String(text).includes('uses the key of m1'));
+    m.ownKey.mockReturnValue(false);
+    await tunnel('desk', '--url-only');
+    expect(lines()).toHaveLength(1);
+    said.mockClear();
+    m.ownKey.mockReturnValue(true);
+    await tunnel('desk');
+    expect(lines()).toHaveLength(0);
+    said.mockRestore();
   });
 
   it('says that the original does not run, with the command for the fork that does', async () => {

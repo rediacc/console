@@ -5,7 +5,10 @@ import { generateSetupCommand, generateSourceCommand } from '../remote/repositor
 import { SSHConnection, spawnSSH, testSSHConnectivity } from '../remote/ssh/index.js';
 import { exitTrapShell, newExitMarker, waitForSessionEnd } from '../remote/ssh/session-exit.js';
 import { sweepStaleTermTempFiles } from '../remote/utils/stale-temp.js';
-import { applyClusterConnectionContext } from '../services/cluster/cluster-target.js';
+import {
+  applyClusterConnectionContext,
+  namespaceOfApp,
+} from '../services/cluster/cluster-target.js';
 import { configService } from '../services/config/config-resources.js';
 import { auditService } from '../services/core/audit.js';
 import { writeStderr } from '../services/core/request-context.js';
@@ -14,16 +17,16 @@ import {
   getSSHConnectionDetails,
 } from '../services/machine/ssh-connection.js';
 import { acquireRemoteRenet, readSSHKey } from '../services/renet/renet-execution.js';
-import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
+import { requireRepoKey } from '../services/repo/repo-key.js';
+import { placeRepoKey } from '../services/repo/repo-key-deployment.js';
 import { assertRepoMountedOnMachine } from '../services/repo/repo-mount-check.js';
 import {
-  assertAgentMachineAccess,
   assertNotDedicatedWrapper,
   isAgentEnvironment,
   isLegitimateWildcardOverride,
 } from '../utils/agent-guard.js';
 import { assertCommandNotBlank } from '../utils/command-blank.js';
-import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
+import { CMD } from '../utils/command-policy.js';
 import { debugLog } from '../utils/debug.js';
 import { handleError, ValidationError } from '../utils/errors.js';
 import {
@@ -42,6 +45,7 @@ import {
 } from '../utils/secret-env.js';
 import { shellQuote } from '../utils/shell-quote.js';
 import { withSpinner } from '../utils/spinner.js';
+import { enforceConnectTarget, sayMachineShell } from './connect-gate.js';
 import { launchExternalTerminal, reportExternalLaunchFailure } from './term-external.js';
 import { createStderrTail, sshExitError } from './term-ssh-exit.js';
 
@@ -251,7 +255,7 @@ function enforceFileWriteGuard(command: string): void {
 /**
  * The gate (spec §4.7): the repo form is class B (grandGuard on the addressed
  * repo), the machine form is class A plus the agent machine-access check. A
- * cluster-placed repo is now a repo like any other, because the target resolver
+ * cluster-placed repo is judged as both, since its session is a shell of the machine (connect-gate.ts); the target resolver
  * derives it from config; the retired `--cluster -r <namespace>` form could not
  * be repo-gated, since its `-r` was a bare namespace string.
  */
@@ -283,12 +287,7 @@ async function enforceTermPolicy(
     assertNotDedicatedWrapper(options.command, 'repo');
   }
 
-  if (target.kind === 'repo') {
-    // Gate B on the repo arm only; the place arm below is a machine shell (class A).
-    await enforceResolvedTarget(CMD.TERM_CONNECT, { ref: target.repoKey });
-  } else {
-    await assertAgentMachineAccess(target.machineName);
-  }
+  await enforceConnectTarget(CMD.TERM_CONNECT, target);
 }
 
 function shouldUseExternalTerminal(options: TermConnectOptions): boolean {
@@ -390,6 +389,8 @@ async function connectTerminal(targetRef: string, options: TermConnectOptions): 
   const { dockerRepo, kubeNamespace, sessionScope } = splitTargetRoles(target);
   const { quietOutput, noTTY } = resolveTermOutputMode(options);
   const machineName = target.machineName;
+  if (dockerRepo) await requireRepoKey(dockerRepo, machineName);
+  sayMachineShell(target);
 
   const connectionDetails = await validateAndGetConnectionDetails({
     machine: machineName,
@@ -398,7 +399,11 @@ async function connectTerminal(targetRef: string, options: TermConnectOptions): 
   });
 
   if (target.kubeCluster) {
-    applyClusterConnectionContext(connectionDetails, target.kubeCluster, kubeNamespace);
+    applyClusterConnectionContext(
+      connectionDetails,
+      target.kubeCluster,
+      kubeNamespace && (await namespaceOfApp(kubeNamespace))
+    );
   }
 
   const localConfig = await configService.getLocalConfig();
@@ -415,13 +420,18 @@ async function connectTerminal(targetRef: string, options: TermConnectOptions): 
     if (repoConfig) {
       await assertRepoMountedOnMachine(dockerRepo, repoConfig.repositoryGuid, machineName);
     }
-    await deployRepoKeyIfNeeded(dockerRepo, machineName);
+    await placeRepoKey(dockerRepo, machineName);
   }
 
   const sshConnection = new SSHConnection(
     connectionDetails.privateKey,
     connectionDetails.known_hosts,
-    { host: connectionDetails.host, port: connectionDetails.port, forceTTY: !noTTY }
+    {
+      host: connectionDetails.host,
+      port: connectionDetails.port,
+      forceTTY: !noTTY,
+      onlyThisKey: connectionDetails.ownKey,
+    }
   );
 
   let success = true;

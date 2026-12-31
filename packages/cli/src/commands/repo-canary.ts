@@ -17,11 +17,12 @@ import type { CanarySet } from '@rediacc/shared/config-schema';
 import type { Command } from 'commander';
 import { t } from '../i18n/index.js';
 import { controlDatastoreMount } from '../services/cluster/cluster-kube.js';
-import { resolveExecutionTarget } from '../services/cluster/cluster-target.js';
+import { namespaceOfApp, resolveExecutionTarget } from '../services/cluster/cluster-target.js';
 import {
   canariesOf,
   canarySetNameFor,
   listCanaries,
+  namespaceOfCanary,
   renderCanaryOverlay,
 } from '../services/cluster/repo-release.js';
 import { dispatch } from '../services/cluster/repo-replicate.js';
@@ -83,11 +84,13 @@ async function runCanaryRelease(
 bindStepHandler('recordCanary', async ({ machine, params }) => {
   const setName = str(params, 'set');
   const set = jsonParam<CanarySet>(params, 'canary');
+  const namespace = namespaceOfCanary(set);
   await dispatch('kube_apply', machine, {
     mount_path: controlDatastoreMount(set.cluster),
-    namespace: set.repo,
+    namespace,
     manifest: renderCanaryOverlay({
       repo: set.repo,
+      namespace,
       service: set.service,
       image: set.image,
       port: set.port,
@@ -105,9 +108,23 @@ bindStepHandler('recordCanary', async ({ machine, params }) => {
   );
 });
 
-/** The `forgetCanary` step: the overlay is gone, so the managed set is forgotten. */
-bindStepHandler('forgetCanary', async ({ params }) => {
+/** What kubectl prints for each object it has deleted. */
+const DELETED = /"[^"]+" deleted\b/;
+
+/**
+ * The `forgetCanary` step: the overlay is gone, so the managed set is forgotten. One of an earlier rdc says only the name of its app, and
+ * where nothing was found under that name it can run elsewhere: its record stays.
+ */
+bindStepHandler('forgetCanary', async ({ params, output }) => {
   const setName = str(params, 'set');
+  const set = (await listCanaries())[setName];
+  if (set && !set.repoGuid && !DELETED.test(output ?? '')) {
+    outputService.warn(
+      t('commands.repo.canary.remove.notFound', { set: setName, namespace: namespaceOfCanary(set) })
+    );
+    setExitCode(1);
+    return;
+  }
   const rest = Object.fromEntries(
     Object.entries(await listCanaries()).filter(([name]) => name !== setName)
   );
@@ -135,10 +152,16 @@ async function createCanary(options: {
         `"rdc repo canary weight ${options.repo} --weight <n>", or remove it first.`
     );
   }
+  // The records stand under the name of the app, which can mean another app by now. Its canary runs on, and this record alone removes it.
+  if ((await listCanaries())[setName]) {
+    throw new Error(t('commands.repo.canary.nameHeld', { set: setName, repo: options.repo }));
+  }
+  const repoGuid = await namespaceOfApp(options.repo);
   const { machineName: control } = await resolveExecutionTarget({ cluster: options.cluster });
   const now = Date.now();
   const set: CanarySet = {
     repo: options.repo,
+    repoGuid,
     cluster: options.cluster,
     service: options.service ?? options.repo,
     image: options.image,
@@ -212,10 +235,11 @@ async function removeCanary(
       machineName: control,
       params: {
         mount_path: controlDatastoreMount(set.cluster),
-        namespace: set.repo,
+        namespace: namespaceOfCanary(set),
         replica_set: setName,
       },
       debug,
+      captureOutput: true,
     },
     [planStep('forgetCanary', { set: setName })]
   );

@@ -217,11 +217,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "f9e820af8776e5d2c5692f45b0ab01f774fc4655fd91339df14d022567073b36"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "6fa06c6dd1633adfbe693ac9a3e314aa3c6bcef8bd0427cb77151041e9e0c64a"
       },
-      "sourcesHash": "21a857176f29abbeb968a8de01971ebd5b60991d403b816876a65135a442e8b2"
+      "sourcesHash": "427a541bdab5ecfdf118b0cf9f94bd539d1e824d8e79efacc317f6353217e633"
     },
     "backup manifests": {
       "purpose": "Lists recorded snapshot manifests, each with its repository and machine. A named repository includes its forks and every machine it was on.",
@@ -330,11 +330,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "f9e820af8776e5d2c5692f45b0ab01f774fc4655fd91339df14d022567073b36"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "6fa06c6dd1633adfbe693ac9a3e314aa3c6bcef8bd0427cb77151041e9e0c64a"
       },
-      "sourcesHash": "967eca6263240b47715b794246b2c5a389d523e3fd639f63ac5c6329aa71fb74"
+      "sourcesHash": "93a1c208cc843a4b6ce383b3a5153c1b406d342cc67fc63bc0f527314adf13e2"
     },
     "backup retention preview": {
       "purpose": "Shows which snapshots the next retention sweep would delete and how much space that frees.",
@@ -3121,11 +3121,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
       },
-      "sourcesHash": "59787e894ef2cc36c3663dbe4f5a826d53580e071f719cf4e5f62840db36c75a"
+      "sourcesHash": "1728a2065fbd2a905ed89966bc1cf275026166d49fee52532b6636b145ce80bd"
     },
     "repo canary remove": {
       "purpose": "Tears down every canary of a repository.",
@@ -3148,11 +3148,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
       },
-      "sourcesHash": "981d5d583acf74fe1091b62ba40204d731c3f1b8545920c3c7b00840fc5a8d26"
+      "sourcesHash": "3ce0dac1b9e5a92d4520bf68269eaba8bb2e2f9ae7b9523c5b468e9950fd0a1a"
     },
     "repo canary status": {
       "purpose": "Shows the managed canary sets, or every one of a repository.",
@@ -3175,11 +3175,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
       },
-      "sourcesHash": "ce6cc2239732dd10d281c49c2b19ffa5e65476135557495f1b11675a1d7867d8"
+      "sourcesHash": "168ad2c2d2f4705f7d6bbfa617767654512b9da5a486c3bd40a1e2e3af4f31d0"
     },
     "repo canary weight": {
       "purpose": "Changes the traffic percentage of a canary.",
@@ -3202,11 +3202,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
       },
-      "sourcesHash": "34a080580a24864129615eb1e9c1a5e998cb5250a431bc124af2dbbbaee12aea"
+      "sourcesHash": "b8bb570ab12707aec35f4cf382b52f343091cd17447e4ac984886ca998cd86dd"
     },
     "repo cat": {
       "purpose": "Reads a bounded window of a file in a repository and prints it.",
@@ -3310,11 +3310,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "5c14747afa3bea0e55db2dd492cf013147d730d35fc6d9228fac51ccf2c81252"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "db4c587f54056d2960c02c2b20b85718ea849c455643aa50c206a88ea91af9f1"
       },
-      "sourcesHash": "d823fcb4514e23e6e8f2e21fe53247ed268f9d7276bc2c48bfc35125e79c3e95"
+      "sourcesHash": "599ea904d036ba0f2ab8910cceac7b7a128629e04ad83df445283df4034388d4"
     },
     "repo delete": {
       "purpose": "Deletes a repository. An original is stopped and stays on its machine at least seven days, and repo undelete brings it back; a fork goes at once. --now deletes an original at once. --purge-backups also deletes the cloud backups after a delay, those of forks and other apps among them too; refused for a fork and for an original kept for its week. Both are for a person only. Name a fork as name:tag.",
@@ -3337,11 +3337,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "5c14747afa3bea0e55db2dd492cf013147d730d35fc6d9228fac51ccf2c81252"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "db4c587f54056d2960c02c2b20b85718ea849c455643aa50c206a88ea91af9f1"
       },
-      "sourcesHash": "32482aba503b09a90e330629300f91561797b740a0356f95449109eae4777d0c"
+      "sourcesHash": "690b636e4497fe129c51ca43f5a341cf5e3173b4e37807111d3989e5488a98d5"
     },
     "repo deleted list": {
       "purpose": "Lists the deleted repositories that machines still keep, with the machine, the size and the earliest time of their end. --machine asks one machine. Exits 1 when a machine could not answer. repo undelete brings one of them back.",
@@ -4660,11 +4660,11 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "f6c121bda1ed19ae29521b8522312caba3c087d58cf9764d08e475dcab57a293"
       },
-      "sourcesHash": "a7251b3e0001599e047b5e36c41a2409f8288dd647a99bf38f77f85887c89f0a"
+      "sourcesHash": "3d04591315a9e301ffc6a8a8701f99167644157096e36ac7e716e3aa48d2aa0c"
     },
     "vscode serve stop": {
       "purpose": "Stops the browser VS Code server.",
@@ -4687,11 +4687,11 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-07",
-        "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "f6c121bda1ed19ae29521b8522312caba3c087d58cf9764d08e475dcab57a293"
       },
-      "sourcesHash": "41f3bb5cd717c3ef4e7ad428ca13e5375dbee08a86469ee06fe3740e45150bf6"
+      "sourcesHash": "e0f46cff7cbaa19c1e1051dd607d0202c3b8339e965a48043587321dd18dd7bf"
     },
     "vscode unexpose": {
       "purpose": "Stops the exposed VS Code of a repository.",

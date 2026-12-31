@@ -37,7 +37,10 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     on: 'success',
     params: ['repo', 'commit', 'message', 'author', 'parent'],
     load: async () => {
-      const { configService } = await import('../config/config-resources.js');
+      const [{ configService }, { newRepoKey }] = await Promise.all([
+        import('../config/config-resources.js'),
+        import('../repo/repo-key.js'),
+      ]);
       return async (ctx) => {
         const repo = str(ctx.params, 'repo');
         const commit = str(ctx.params, 'commit');
@@ -45,6 +48,7 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
         if (!cfg) throw new Error(`Repository "${repo}" is not in the config`);
         await configService.addRepository(commit, {
           repositoryGuid: commit,
+          ...newRepoKey(),
           networkId: cfg.networkId,
           credential: cfg.credential,
           grandGuid: cfg.grandGuid ?? cfg.repositoryGuid,
@@ -182,7 +186,13 @@ export const REPO_CONVERSION_STEPS: StepDefinition[] = [
     ['set', 'canary'],
     () => import('../../commands/repo-canary.js')
   ),
-  privateStep('forgetCanary', 'success', ['set'], () => import('../../commands/repo-canary.js')),
+  privateStep(
+    'forgetCanary',
+    'success',
+    ['set'],
+    () => import('../../commands/repo-canary.js'),
+    true
+  ),
   privateStep('printRepoCat', 'success', [], () => import('../../commands/repo-cat.js'), true),
   privateStep(
     'printVscodeExpose',

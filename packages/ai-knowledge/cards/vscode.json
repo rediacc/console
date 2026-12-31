@@ -46,9 +46,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f6c121bda1ed19ae29521b8522312caba3c087d58cf9764d08e475dcab57a293"
     }
   },
   "vscode serve stop": {
@@ -72,9 +72,9 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-07",
-      "sourceHash": "6b61990988e13b8f973a5ccaa6b7597a8440bd7dec8d529e2aefd9e797bd411c"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f6c121bda1ed19ae29521b8522312caba3c087d58cf9764d08e475dcab57a293"
     }
   },
   "vscode unexpose": {

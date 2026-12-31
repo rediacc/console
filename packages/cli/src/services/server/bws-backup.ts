@@ -10,8 +10,8 @@
 import { createHash } from 'node:crypto';
 import { t } from '../../i18n/index.js';
 import { outputService } from '../core/output.js';
-import { type RepoOnBox, ServerError } from './box.js';
-import { missingKeys, parseEnvLines, readKeysScript, shCommand } from './box-scripts.js';
+import { type RepoOnBox, ServerError, shInRepo } from './box.js';
+import { missingKeys, parseEnvLines, readKeysScript } from './box-scripts.js';
 import type { BwsRow, ServerDeps } from './types.js';
 
 const BWS_BACKUP_KEYS = [
@@ -67,10 +67,7 @@ export async function backupToBws(
   where: RepoOnBox,
   opts: { domain: string; projectId: string; rotate: boolean }
 ): Promise<BwsBackupResult> {
-  const read = await deps.ssh(
-    where.machine,
-    shCommand(readKeysScript(BWS_BACKUP_KEYS), [where.dir])
-  );
+  const read = await shInRepo(deps, where, readKeysScript(BWS_BACKUP_KEYS));
   if (read.code !== 0) throw new ServerError(t('commands.server.bws.readFailed'));
   const values = parseEnvLines(read.stdout);
   const missing = missingKeys(BWS_BACKUP_KEYS, values);

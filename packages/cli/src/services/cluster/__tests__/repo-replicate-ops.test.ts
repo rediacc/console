@@ -40,6 +40,8 @@ const lic = vi.hoisted(() => ({
   issued: [] as string[],
   guid: 'guid-sqldb',
 }));
+/** What the cluster answers when it is asked for volumes. */
+const cluster = vi.hoisted(() => ({ exec: vi.fn() }));
 vi.mock('../../account/free-license.js', () => ({
   issueFreeRepoLicense: vi.fn(
     (machine: string, _config: unknown, _key: unknown, params: { datastoreId: string }) => {
@@ -70,7 +72,10 @@ vi.mock('../../account/subscription-device-auth.js', () => ({
 vi.mock('../../machine/machine-connection.js', () => ({
   machineConnections: {
     acquire: vi.fn(() =>
-      Promise.resolve({ machine: {}, sshPrivateKey: 'key', sftp: {}, release: vi.fn() })
+      Promise.resolve({
+        ...{ machine: {}, sshPrivateKey: 'key', sftp: {}, release: vi.fn() },
+        ensure: () => Promise.resolve({ exec: cluster.exec }),
+      })
     ),
   },
 }));
@@ -413,7 +418,7 @@ describe('replicateRepo (create)', () => {
       machineName: 'cp1',
       params: {
         mount_path: '/mnt/rediacc-ds/ds-control-prod',
-        namespace: 'sqldb',
+        namespace: 'guid-sqldb',
         name: 'replicate-sqldb-replicas.yaml',
         cluster: 'prod',
         datastore: '/mnt/rediacc-ds/ds-data',
@@ -612,6 +617,7 @@ describe('replicateRepo (create)', () => {
 const seededSet: ReplicaSet = {
   repo: 'sqldb',
   repoGuid: 'guid-sqldb',
+  label: 'guid-sqldb-replicas',
   datastore: 'ds-data',
   cluster: 'prod',
   snapshot: OLD_SNAPSHOT,
@@ -658,7 +664,7 @@ describe('removeReplicaSet', () => {
     expect(calls[0]).toMatchObject({
       machineName: 'cp1',
       captureOutput: true,
-      params: { namespace: 'sqldb', replica_set: SET },
+      params: { namespace: 'guid-sqldb', replica_set: 'guid-sqldb-replicas' },
     });
     expect(calls[0].params.pod_ordinal).toBeUndefined();
     expect(calls[1]).toMatchObject({
@@ -668,6 +674,63 @@ describe('removeReplicaSet', () => {
     expect(calls[3].params).toMatchObject({ datastore: 'ds-data-sqldb-replicas-r1', remove: true });
     expect(calls[5].params).toMatchObject({ name: 'ds-data', snapshot: OLD_SNAPSHOT });
     expect(stored).toEqual({});
+  });
+
+  describe('of an earlier rdc, which marked it with its name alone', () => {
+    const without = (key: string, from: ReplicaSet) =>
+      Object.fromEntries(Object.entries(from).filter(([name]) => name !== key)) as ReplicaSet;
+    const old = without('label', seededSet);
+    const volume = (guid: string) => ({
+      spec: { local: { path: `/mnt/rediacc-ds/ds-data-x-r1/mounts/volumes/${guid}/data` } },
+    });
+    const answers = (...guids: string[]) =>
+      cluster.exec.mockResolvedValue(JSON.stringify({ items: guids.map(volume) }));
+    beforeEach(() => {
+      cluster.exec.mockReset();
+      seedPlaced();
+      stored = { [SET]: old };
+    });
+
+    it('goes by that mark, in the namespace it was made in, when all volumes with it are its own', async () => {
+      answers('guid-sqldb', 'guid-sqldb');
+      await removeReplicaSet('sqldb');
+      expect(cluster.exec.mock.calls[0][0]).toMatch(
+        /renet kube --mount-path \S+ -- get persistentvolume --selector \S*replica-set=sqldb-replicas\S* -o json$/
+      );
+      expect(calls[0].params).toMatchObject({ namespace: 'sqldb', replica_set: SET });
+      expect(stored).toEqual({});
+    });
+
+    it('stays when another app has volumes with the same mark', async () => {
+      answers('guid-sqldb', 'guid-of-another');
+      await expect(removeReplicaSet('sqldb')).rejects.toThrow(/1 of the 2 volumes/);
+      expect(calls).toEqual([]);
+      expect(stored).toEqual({ [SET]: old });
+    });
+
+    it('stays when its record does not say which app it is of', async () => {
+      stored = { [SET]: without('repoGuid', old) };
+      answers('guid-sqldb');
+      await expect(removeReplicaSet('sqldb')).rejects.toThrow(/1 of the 1 volumes/);
+      expect(calls).toEqual([]);
+    });
+
+    it.each([
+      ['the cluster cannot be asked', () => cluster.exec.mockRejectedValue(new Error('no route'))],
+      ['its answer is none', () => cluster.exec.mockResolvedValue('{}')],
+    ])('stays when %s', async (_name, prepare) => {
+      prepare();
+      await expect(removeReplicaSet('sqldb')).rejects.toThrow(/did not say whose/);
+      expect(calls).toEqual([]);
+    });
+
+    it('is refreshed where it is, and one that was not finished is not gone on with', async () => {
+      await refreshReplicaSet('sqldb');
+      const bounce = calls.find((c) => c.functionName === 'kube_delete');
+      expect(bounce?.params).toMatchObject({ namespace: 'sqldb', replica_set: SET });
+      stored = { [SET]: { ...old, phase: 'placing' } };
+      await expect(replicateRepo(CREATE)).rejects.toThrow(/earlier version of rdc/);
+    });
   });
 
   it('is a no-op without a set', async () => {

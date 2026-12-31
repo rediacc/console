@@ -170,7 +170,10 @@ async function prepareSyncConnection(
           validated.machine
         )
       : Promise.resolve(),
-    kubeArm ? Promise.resolve() : deployRepoKeyIfNeeded(validated.repository, validated.machine),
+    // No key is made here: the details beside it are read at the same time, and a transfer without one is confined too.
+    kubeArm
+      ? Promise.resolve()
+      : deployRepoKeyIfNeeded(validated.repository, validated.machine, { make: false }),
   ]);
 
   // Kube arm: a cluster repo's files (its manifests, and anything else it keeps) live at <named-datastore-mount>/repos/<name>/ on the machine that holds the datastore, NOT in a docker GUID mount. Targeting the GUID mount is what made an anchor manifest never reach where `repo up` reads it (bug B1 hit).
@@ -330,7 +333,12 @@ async function syncUpload(ref: string, options: SyncUploadOptions): Promise<void
   try {
     await withTempSshFiles(ctx.details, async (keyFilePath, knownHostsPath) => {
       const rsyncOptions: RsyncExecutorOptions = {
-        sshOptions: buildSshOptions(knownHostsPath, ctx.details.port, keyFilePath),
+        sshOptions: buildSshOptions(
+          knownHostsPath,
+          ctx.details.port,
+          keyFilePath,
+          ctx.details.ownKey
+        ),
         source: rsyncSource,
         destination: `${rsyncUserHost(ctx.details.user, ctx.details.host)}:${ctx.remotePath}`,
         mirror: options.mirror,
@@ -433,7 +441,12 @@ async function syncDownload(
   try {
     await withTempSshFiles(ctx.details, async (keyFilePath, knownHostsPath) => {
       const rsyncOptions: RsyncExecutorOptions = {
-        sshOptions: buildSshOptions(knownHostsPath, ctx.details.port, keyFilePath),
+        sshOptions: buildSshOptions(
+          knownHostsPath,
+          ctx.details.port,
+          keyFilePath,
+          ctx.details.ownKey
+        ),
         source: `${rsyncUserHost(ctx.details.user, ctx.details.host)}:${ctx.remotePath}`,
         destination,
         // status lists what only the local side holds, which rsync reports only as a deletion of a mirror run.

@@ -402,7 +402,7 @@ describe('one app', () => {
       .filter((line) => line.includes('was away'));
 
   it('is away since the first stop, when an attempt before this one was cut off', async () => {
-    // 547 s in all, of which this attempt has the last copy of 4.1 s.
+    // 530.8 s since the stop of the earlier attempt; the last copy of this one took 4.1 s of them.
     h.stop = { ran: true, stoppedAt: '2027-01-01T14:18:00Z', downForMs: 530_800 };
     await run();
     expect(away().join()).toMatch(

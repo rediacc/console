@@ -7,6 +7,7 @@ import { type ReplicaRenderInput, renderReplicaSet } from '../repo-replicate.js'
 
 const canary = {
   repo: 'shop',
+  namespace: 'guid-shop',
   service: 'shop',
   image: 'registry.example.com:5000/shop/web:v2',
   port: 8080,
@@ -16,6 +17,7 @@ const canary = {
 const replicas: ReplicaRenderInput = {
   repo: 'shop',
   repoGuid: 'guid-shop',
+  label: 'g-replicas',
   setName: 'shop-replicas',
   datastore: 'ds-data',
   primaryApp: 'shop',

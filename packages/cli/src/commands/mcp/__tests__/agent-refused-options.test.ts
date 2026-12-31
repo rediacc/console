@@ -216,6 +216,11 @@ const CLASSIFIED: Record<string, Site> = {
     none: 'leaves the DNS records of an address that is taken away where they are, no option',
   },
   'machine/index.ts': { sites: 1, refuses: [], none: 'hides the help tree from agents, no option' },
+  'repo-migrate-abandon.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'refuses --abandon for a deleted app alone; for any other app an agent has the option',
+  },
   'term.ts': {
     sites: 2,
     refuses: [],

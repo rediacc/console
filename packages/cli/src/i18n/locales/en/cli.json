@@ -1875,6 +1875,7 @@
         }
       },
       "canary": {
+        "nameHeld": "The canary \"{{set}}\" in the config belongs to an app that had the name \"{{repo}}\" before, and it can still run. Nothing was changed. Remove that one first, under a name that the config still has for it.",
         "descriptionShort": "Canary release: weighted traffic split on shared data",
         "description": "Run a NEW image next to the stable one and split live traffic between them by percentage (release ladder rung 2). Creates one canary Deployment + Service on the SAME live data (no fork: canary users on forked data would read stale data and write into a doomed copy) and tells the Rediacc proxy to route the given percent of the stable hostname's traffic to it. Weight 0 keeps the canary dark; weight 100 is the blue/green flip. Before every canary change, an automatic group snapshot of the cluster's datastores is taken (release ladder rung 0) as the universal undo. Schema compatibility between the two versions (expand-contract) is the application's responsibility. For schema-BREAKING releases, use blue/green instead: fork the repo (instant, includes data), point the fork's Service here with weight 100, and roll back by restarting the untouched parent; writes made after the flip exist only in the new copy, so the rollback window is a policy decision.",
         "imageOption": "New image the canary Deployment runs (against shared live data)",
@@ -1891,6 +1892,7 @@
           "description": "Change the percent of traffic routed to a canary. Takes a fresh release-undo group snapshot first, then re-applies the overlay; the proxy picks up the new split on its refresh tick. Weight 100 sends all traffic to the new version (the blue/green flip)."
         },
         "remove": {
+          "notFound": "Canary \"{{set}}\" was not removed: nothing of it was found in the namespace \"{{namespace}}\", so its record stays. It was made by an earlier version, which did not note its namespace. To see where it runs, list the deployments of all namespaces with the label rediacc.io/replica-set={{set}}",
           "left": "Not removed yet: {{sets}}. Next: rdc repo canary remove {{repository}}, once this one is done.",
           "descriptionShort": "Tear down a canary",
           "description": "Remove every canary of a repository: its Deployment and Service (label-scoped) are deleted, and the stable Service serves 100% again. Release-undo snapshots are retained; prune them with the datastore snapshot commands."
@@ -2277,6 +2279,7 @@
         "noPorts": "No exposed ports found on container \"{{container}}\". Specify --port",
         "multiplePorts": "Multiple ports exposed on \"{{container}}\". Specify --port:\n{{list}}",
         "noServiceIP": "Container \"{{container}}\" has no service IP assigned",
+        "machineKey": "{{repository}} has no SSH key of its own in this config, so this tunnel uses the key of {{machine}}.",
         "keyClosed": "The key of \"{{repository}}\" opens no tunnel yet: renet on the machine has not opened it for the addresses of the app",
         "keyClosedNext": "An older renet does not know how. Update it on {{machine}}, then try again.",
         "updateRenet": "Update renet on the machine",
@@ -3916,6 +3919,7 @@
           "runCommand": "Run a single command on a machine over SSH."
         }
       },
+      "clusterSession": "This session is a shell of the machine {{machine}}. Only kubectl is set to {{repository}}.",
       "connectingTo": "Connecting to {{title}}...",
       "fetchingDetails": "Fetching connection details...",
       "launchSuccess": "Terminal launched successfully.",
@@ -3943,6 +3947,8 @@
         "noPortsNext": "The editor in the browser does not need them.",
         "openInBrowser": "Open the app in the browser editor",
         "envNotSet": "The shells in VS Code have no environment of the repository, because it could not be written on the machine: {{error}}",
+        "serverNotCopied": "The VS Code server of the machine was not copied into the repository ({{reason}}). VS Code fetches its server itself where the machine has internet access.",
+        "engineTooOld": "the engine on the machine is older than this rdc; rdc machine setup updates it",
         "opening": "Opening VS Code: {{connection}} → {{path}}",
         "success": "VS Code launched successfully.",
         "installingServer": "Ensuring {{provider}} {{version}} is installed on the machine...",
@@ -4332,6 +4338,7 @@
         "keygenNoKey": "The machine reported no Ed25519 public key",
         "bundleIncomplete": "secrets.env on the machine lacks {{keys}}",
         "boxScriptFailed": "The command on {{machine}} exited {{code}}: {{detail}}",
+        "engineTooOld": "Nothing was changed: the engine on {{machine}} is older than this rdc and cannot confine the work to the repository. To update it: rdc machine setup {{machine}}",
         "rdcFailed": "{{command}} failed (exit {{code}})",
         "rdcFailedDetail": "{{command}} failed (exit {{code}}): {{detail}}",
         "accountRequired": "An on-premise server needs a registered account, and this config has no login, so nothing was changed on the machine. Log in with `rdc auth login` (a registered account starts on the Free plan or higher), then rerun this install.",
@@ -5527,6 +5534,9 @@
       "dockerOnlyVerb": "\"repo {{verb}}\" targets Docker repositories only and cannot run against a --cluster; it has no Kubernetes equivalent in v1",
       "featureUnsupportedV1": "{{feature}} is not supported with --cluster in v1 (control-node view); {{hint}}",
       "manifestValue": "{{flag}} {{value}} is not a plain name, or not a number in its range",
+      "noNamespace": "This config has no \"{{repository}}\", so its namespace in the cluster is not known, and nothing was done.",
+      "oldSetShared": "Replica set \"{{set}}\" was not removed, and nothing was changed. It was made by an earlier version, which marked its volumes with its name alone. {{count}} of the {{all}} volumes in the cluster with this mark cannot be told to be of this app: an app of the same name in another config can have them, and removing the set by its mark would delete them too.",
+      "oldSetUnknown": "Replica set \"{{set}}\" was not removed, and nothing was changed. It was made by an earlier version, which marked its volumes with its name alone, and the cluster did not say whose the volumes with this mark are: {{reason}}",
       "controlDsBackendInvalid": "--control-ds-backend must be local or ceph",
       "forkWritesInvalid": "--writes must be local or ceph",
       "poolRequired": "A cluster needs at least one node pool. Add --pool <spec>.",
@@ -5780,10 +5790,17 @@
       "mirrorDeletes": "--mirror would delete {{count}} local files and folders in {{path}} that the repository does not have. Nothing was changed. See them with --dry-run, or pass --force to delete them.",
       "engineTooOld": "Nothing was transferred: the engine on {{machine}} is older than this rdc and cannot keep a file transfer inside a repository that has no SSH key of its own ({{reason}}). To update the engine: rdc machine setup {{machine}}",
       "readNeverUpdates": "a command that only reads never replaces it",
-      "noKeyNeedsRsync": "Nothing was transferred: a repository without an SSH key of its own takes files only by rsync, because an SFTP transfer could not be kept inside it. Install rsync 3.2.3 or newer on this computer and on the machine."
+      "noKeyNeedsRsync": "Nothing was transferred: a repository without an SSH key of its own takes files only by rsync, because an SFTP transfer could not be kept inside it. Install rsync 3.2.3 or newer on this computer and on the machine, or start the repository once with rdc repo up, which gives it a key."
+    },
+    "repoKey": {
+      "missing": "No session was opened: this config has no SSH key for {{repository}}, so nothing would keep the session inside it, and a new key could not be made ({{reason}}). For a shell of the machine itself: rdc term connect {{machine}}",
+      "notHere": "the config has no such repository, or holds only its public key",
+      "notPlaced": "No session was opened: the SSH key of {{repository}} could not be written on {{machine}}, so the machine may not know it ({{reason}}). Nothing else was tried in its place.",
+      "notSaved": "the new key was not saved in the config, so it was not put on the machine. The app still has no key of its own",
+      "noSave": "nothing in this run can say whether the config was saved, so no new key is made in it"
     },
     "term": {
-      "connectivityFailed": "Cannot reach {{host}}:{{port}}. {{error}}\n\nTroubleshooting:\n  - Check if the machine is powered on and connected to the network\n  - Verify the IP address is correct in the machine vault\n  - Ensure port {{port}} is not blocked by a firewall\n  - Try pinging the machine: ping {{host}}",
+      "connectivityFailed": "Cannot reach {{host}}:{{port}}. {{error}}\n\nTroubleshooting:\n  - Check if the machine is powered on and connected to the network\n  - Verify the IP address is correct in the machine vault\n  - Ensure port {{port}} is not blocked by a firewall\n  - Try pinging the machine: ping {{host}}\n  - A jump host, a port or a host name from an SSH config such as ~/.ssh/config is not used: the machine needs an address that this computer reaches by itself",
       "launchFailed": "Failed to launch terminal: {{error}}",
       "externalRefused": "--external was given, but no external terminal could be opened ({{error}}). Nothing was started; run again without --external for an inline session.",
       "noHostKey": "Machine '{{machine}}' does not have a host key configured in the vault",
@@ -5814,7 +5831,7 @@
     "unknownSubcommand": "Unknown subcommand \"{{command}}\". Available {{parent}} subcommands: {{available}}.",
     "vscode": {
       "cleanupRequired": "Specify --all to remove all connections or --connection <name> for a specific one.",
-      "connectivityFailed": "Cannot reach {{host}}:{{port}}. {{error}}\n\nTroubleshooting:\n  - Check if the machine is powered on and connected to the network\n  - Verify the IP address is correct in the machine vault\n  - Ensure port {{port}} is not blocked by a firewall\n  - Try pinging the machine: ping {{host}}",
+      "connectivityFailed": "Cannot reach {{host}}:{{port}}. {{error}}\n\nTroubleshooting:\n  - Check if the machine is powered on and connected to the network\n  - Verify the IP address is correct in the machine vault\n  - Ensure port {{port}} is not blocked by a firewall\n  - Try pinging the machine: ping {{host}}\n  - A jump host, a port or a host name from an SSH config such as ~/.ssh/config is not used: the machine needs an address that this computer reaches by itself",
       "notFound": "VS Code not found.\n\nPlease install from: https://code.visualstudio.com/\nOr set REDIACC_VSCODE_PATH environment variable.",
       "browserNeedsRepo": "vscode --browser serves a repository sandbox, so its target must be a repository ref: rdc vscode connect <repo-ref> --browser",
       "unsupportedArch": "Unsupported machine architecture for browser VS Code: {{arch}}",

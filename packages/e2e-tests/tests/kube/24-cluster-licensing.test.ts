@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { getSSHPrivateKeyPath } from '@rediacc/provisioning';
 import { WK_ACCOUNT_DEV_PORT } from '@rediacc/shared/config/well-known.generated';
+import { repoIdentity } from '../../src/utils/backup/chunkCliHarness';
 import { CliRunner } from '../../src/utils/CliRunner';
 import {
   announcePrerequisites,
@@ -264,10 +265,16 @@ test.describe
       const REPLICA_STATEFULSET = REPLICA_SET_NAME;
       const CONTROL_KUBECONFIG = `/mnt/rediacc-ds/ds-control-${CLUSTER}/.rediacc/k3s/kubeconfig.yaml`;
 
+      /** The namespace of the app: the engine calls it by the GUID. */
+      const appNamespace = (): string => {
+        const [name, tag] = CLUSTER_REPO.split(':');
+        return repoIdentity(cli, name, tag).guid;
+      };
+
       /** The StatefulSets and Services in the repo namespace, read through the bridge on the control node. */
       const replicaObjects = async (): Promise<string> => {
         const res = await w1.executeViaBridge(
-          `sudo /usr/local/bin/rediacc-k3s kubectl --kubeconfig ${CONTROL_KUBECONFIG} -n ${CLUSTER_REPO} get statefulset,service --ignore-not-found --no-headers`
+          `sudo /usr/local/bin/rediacc-k3s kubectl --kubeconfig ${CONTROL_KUBECONFIG} -n ${appNamespace()} get statefulset,service --ignore-not-found --no-headers`
         );
         expect(res.code, `kubectl get: ${res.stderr.slice(-400)}`).toBe(0);
         return res.stdout;
@@ -563,7 +570,7 @@ test.describe
         const carried = forksAfter.flat().filter((id) => forksBefore.flat().includes(id));
         expect(carried, 'the refresh left fork records it should have replaced').toEqual([]);
         const rollout = await w1.executeViaBridge(
-          `sudo /usr/local/bin/rediacc-k3s kubectl --kubeconfig ${CONTROL_KUBECONFIG} -n ${CLUSTER_REPO} rollout status statefulset/${REPLICA_STATEFULSET} --timeout=180s`
+          `sudo /usr/local/bin/rediacc-k3s kubectl --kubeconfig ${CONTROL_KUBECONFIG} -n ${appNamespace()} rollout status statefulset/${REPLICA_STATEFULSET} --timeout=180s`
         );
         expect(
           rollout.code,

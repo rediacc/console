@@ -46,6 +46,7 @@ vi.mock('../../utils/command-policy.js', () => ({
   CMD: { REPO_EXEC: 'repo exec', TERM_CONNECT: 'term connect' },
 }));
 vi.mock('../../remote/utils/stale-temp.js', () => ({ sweepStaleTermTempFiles: () => undefined }));
+vi.mock('../../services/repo/repo-key.js', () => ({ requireRepoKey: () => Promise.resolve() }));
 vi.mock('../../services/machine/ssh-connection.js', () => ({
   getSSHConnectionDetails: () => Promise.reject(new Error(REACHED)),
 }));

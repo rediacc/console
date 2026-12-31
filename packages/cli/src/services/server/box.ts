@@ -9,6 +9,7 @@ import { t } from '../../i18n/index.js';
 import { recordedDatastoreMount } from '../../utils/repo-executor.js';
 import { configService } from '../config/config-resources.js';
 import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
+import { ENGINE_TOO_OLD, insideCommand } from '../repo/repo-inside-command.js';
 import {
   BUNDLE_KEYS,
   ENSURE_STORE_KEY,
@@ -19,7 +20,6 @@ import {
   parseEnvLines,
   readKeysScript,
   SET_ENV,
-  shCommand,
 } from './box-scripts.js';
 import type { ProcResult, ServerDeps } from './types.js';
 
@@ -55,13 +55,34 @@ export async function locateRepo(repo: string, machine: string): Promise<RepoOnB
   };
 }
 
+/**
+ * Runs a script in the repo's folder as root, `$1` its path. The stack writes in that folder too, so the script is confined to it (services/repo/repo-inside-command.ts).
+ */
+export async function shInRepo(
+  deps: ServerDeps,
+  where: RepoOnBox,
+  script: string,
+  stdin?: string
+): Promise<ProcResult> {
+  const program = ['sh', '-c', script, 'server', where.dir];
+  const result = await deps.ssh(
+    where.machine,
+    insideCommand(RENET_PATH, where.dir, program),
+    stdin
+  );
+  if (result.code === ENGINE_TOO_OLD) {
+    throw new ServerError(t('commands.server.errors.engineTooOld', { machine: where.machine }));
+  }
+  return result;
+}
+
 export async function runOnBox(
   deps: ServerDeps,
   where: RepoOnBox,
   script: string,
   stdin?: string
 ): Promise<ProcResult> {
-  const result = await deps.ssh(where.machine, shCommand(script, [where.dir]), stdin);
+  const result = await shInRepo(deps, where, script, stdin);
   if (result.code !== 0) {
     throw new ServerError(
       t('commands.server.errors.boxScriptFailed', {

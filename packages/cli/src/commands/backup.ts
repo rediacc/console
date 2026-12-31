@@ -14,6 +14,7 @@ import { targetFloor } from '../services/config/network-id-discovery.js';
 import { outputService } from '../services/core/output.js';
 import { runCommandJob } from '../services/jobs/command-job.js';
 import { type PlannedStep, planStep } from '../services/jobs/steps.js';
+import { newRepoKey } from '../services/repo/repo-key.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { CMD, enforceResolvedTarget } from '../utils/command-policy.js';
 import { anyOf, excludes, oneOf, requires, rulesOn, shape } from '../utils/command-rules.js';
@@ -288,6 +289,7 @@ function registerBackupRestore(backup: Command): void {
           });
           await configService.addRepository(compositeKey(targetBare, targetTag), {
             ...identity,
+            ...newRepoKey(),
             restored: {
               from: source.repositoryGuid,
               at: new Date().toISOString(),

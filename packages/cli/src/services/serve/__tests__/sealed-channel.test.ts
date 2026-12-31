@@ -121,6 +121,8 @@ function storedConfig(): RdcConfig {
             latest: {
               repositoryGuid: '11111111-1111-4111-8111-111111111111',
               credential: 'shop-credential',
+              // It has a key, so a run makes none, and has nothing to be saved by the page.
+              sshPrivateKey: 'KEY OF SHOP',
             },
           },
         },

@@ -45,6 +45,7 @@ import { CONFIRM_CONTEXT, promptRefusal } from '../../utils/prompt-refusal.js';
 import { leadWords, rootOptionsIn } from '../../utils/root-options.js';
 import { withExecutorPrincipal } from '../account/executor-principal.js';
 import { configService } from '../config/config-resources.js';
+import { bindConfigSave } from '../config/save-before-machine.js';
 import { eventWithinLimits, lineWithinLimits } from '../core/outside-names.js';
 import {
   type CommandRequestContext,
@@ -657,6 +658,8 @@ export async function dispatchCommand(args: DispatchArgs): Promise<DispatchOutco
     // The session store's newest document, not the snapshot the caller holds: a chat turn passes the config it loaded at the turn's start to every tool call, so a fork registered by one call was missing from the next call's `repo list` (bench-eu 2026-11-30).
     ...(args.config ? { config: createRequestConfigScope(currentRunConfig(args.config)) } : {}),
   };
+
+  bindConfigSave(context.config, args.beforeMachineCall);
 
   const parse = async () => {
     const program = createCli();

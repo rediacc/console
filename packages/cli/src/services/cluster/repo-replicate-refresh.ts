@@ -10,6 +10,7 @@ import { controlDatastoreMount } from './cluster-kube.js';
 import { resolveExecutionTarget } from './cluster-target.js';
 import {
   getReplicaSet,
+  namespaceOfSet,
   recordReplicaSet,
   replicaSetsOf,
   replicaSnapshotName,
@@ -169,7 +170,7 @@ async function swapReplicaFork(
     control,
     {
       mount_path: controlMount,
-      namespace: set.repo,
+      namespace: namespaceOfSet(set),
       replica_set: setName,
       pod_ordinal: replica.index - 1,
     },

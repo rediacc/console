@@ -202,9 +202,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
     }
   },
   "repo canary remove": {
@@ -228,9 +228,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
     }
   },
   "repo canary status": {
@@ -254,9 +254,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
     }
   },
   "repo canary weight": {
@@ -280,9 +280,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "ce6894eb550f1a7ea6312359ecd03ea2a4aa93cdff4d5eaa5e0be386eb9a99f4"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "f94a42cb21768a36aeeadb04e509cfb1c825e967acba2110ad96539c71cc6823"
     }
   },
   "repo cat": {
@@ -384,9 +384,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "5c14747afa3bea0e55db2dd492cf013147d730d35fc6d9228fac51ccf2c81252"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "db4c587f54056d2960c02c2b20b85718ea849c455643aa50c206a88ea91af9f1"
     }
   },
   "repo delete": {
@@ -410,9 +410,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "5c14747afa3bea0e55db2dd492cf013147d730d35fc6d9228fac51ccf2c81252"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "db4c587f54056d2960c02c2b20b85718ea849c455643aa50c206a88ea91af9f1"
     }
   },
   "repo deleted list": {

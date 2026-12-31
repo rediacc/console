@@ -102,6 +102,7 @@ export async function openRepoTunnel(spec: TunnelSpec): Promise<TunnelHandle> {
       host: connectionDetails.host,
       port: connectionDetails.port,
       forceTTY: false,
+      onlyThisKey: connectionDetails.ownKey,
     }
   );
   await sshConnection.setup();

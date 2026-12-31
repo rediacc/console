@@ -58,6 +58,8 @@ async function execSSH(
     host: connectionDetails.host,
     port: connectionDetails.port,
     forceTTY: false,
+    // The install goes with the key of the machine, everything else with the one of the app.
+    onlyThisKey: connectionDetails.ownKey && privateKey === connectionDetails.privateKey,
   });
   try {
     await conn.setup();

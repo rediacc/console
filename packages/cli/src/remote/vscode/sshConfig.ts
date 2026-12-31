@@ -51,6 +51,8 @@ function formatConfigEntry(entry: SSHConfigEntry): string {
   if (entry.identityFile) lines.push(`  IdentityFile ${entry.identityFile}`);
   if (entry.userKnownHostsFile) lines.push(`  UserKnownHostsFile ${entry.userKnownHostsFile}`);
   lines.push('  IdentitiesOnly yes', '  PasswordAuthentication no', '  PubkeyAuthentication yes');
+  // Neither a key of an agent nor an open connection of another key stands in for the one above.
+  lines.push('  IdentityAgent none', '  ControlPath none');
 
   // SSH keepalive settings to prevent disconnection during long sessions
   const serverAliveInterval = entry.serverAliveInterval ?? DEFAULTS.SSH.SERVER_ALIVE_INTERVAL;

@@ -45,6 +45,15 @@ describe('recordRepoCommit', () => {
     }
   );
 
+  it('gives the commit object an SSH key of its own', async () => {
+    await recordCommit();
+
+    expect(added.get('commit-guid')).toMatchObject({
+      sshPrivateKey: expect.stringContaining('PRIVATE KEY'),
+      sshPublicKey: expect.stringMatching(/^ssh-ed25519 /),
+    });
+  });
+
   it('records no placement key for a fork that has none', async () => {
     await recordCommit(undefined);
 

@@ -28,6 +28,7 @@ import { getExecutor } from '../services/executor/executor-factory.js';
 import { RESTORE_TEST_PREFIX } from '../services/executor/repo-license-context.js';
 import { machineConnections } from '../services/machine/machine-connection.js';
 import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
+import { newRepoKey } from '../services/repo/repo-key.js';
 import { deployRepoKeyIfNeeded } from '../services/repo/repo-key-deployment.js';
 import { assertResourceName, compositeKey } from '../utils/config-schema.js';
 import { getOutputFormat, ValidationError } from '../utils/errors.js';
@@ -382,6 +383,7 @@ async function registerCopy(plan: RestoreTestPlan): Promise<{ name: string; guid
     throw new Error('restore-test: the copy collides with the source');
   await configService.addRepository(compositeKey(name, 'latest'), {
     repositoryGuid: guid,
+    ...newRepoKey(),
     grandGuid: plan.lineage,
     // A throwaway copy for certain, so it starts with a fork's network and sends no mail.
     parentGuid: plan.source.repositoryGuid,

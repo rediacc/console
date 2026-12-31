@@ -28,12 +28,12 @@ import {
 } from '../services/jobs/command-job.js';
 import { outstandingSteps } from '../services/jobs/run-job.js';
 import { bindStepHandler, type PlannedStep, planStep } from '../services/jobs/steps.js';
+import { newRepoKey } from '../services/repo/repo-key.js';
 import { assertNoSlugCollision, repoDisplayKey } from '../services/repo/repo-slug-collision.js';
 import { notFound, stateMismatch } from '../utils/cli-exit-error.js';
 import { excludes, oneOf, requires, rulesOn } from '../utils/command-rules.js';
 import { getOutputFormat, handleError, ValidationError } from '../utils/errors.js';
 import { renderLocalExecutionFailure } from '../utils/local-execution-failures.js';
-import { generateSSHKeyPair } from '../utils/ssh-keygen.js';
 import { assertMachineExists } from './_validate.js';
 import { rollbackRefusedStart } from './repo-rollback.js';
 
@@ -335,12 +335,11 @@ async function handleRepoCreateOnMachine(
       throw new ValidationError(t('commands.repo.create.sizeRequiredDocker'));
     }
 
-    const { privateKey: sshPrivateKey, publicKey: sshPublicKey } = generateSSHKeyPair();
     const target: NetworkIdTarget = { machine: options.machine };
     const { repositoryGuid, reattached } = await registerNewRepo(
       name,
       { machine: options.machine },
-      { sshPrivateKey, sshPublicKey },
+      newRepoKey(),
       target,
       true,
       options.size
@@ -413,7 +412,8 @@ async function handleRepoCreateOnDatastore(
     const { repositoryGuid, reattached } = await registerNewRepo(
       name,
       { datastore: options.datastore },
-      {},
+      // One in a cluster has no mount that a key could open: it is reached with the key of the machine.
+      isK8s ? {} : newRepoKey(),
       target,
       true,
       options.size

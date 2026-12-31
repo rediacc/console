@@ -4,21 +4,26 @@
  * with the sandbox-gateway command= prefix for server-side isolation.
  */
 
+import { parseOpenSshPublicKey } from '@rediacc/shared/config-schema';
 import { t } from '../../i18n/index.js';
 import type { SFTPClient } from '../../remote/sftp/index.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { debugLog } from '../../utils/debug.js';
+import { REPO_KEY_COMMENT } from '../../utils/ssh-keygen.js';
 import { configService } from '../config/config-resources.js';
+import { confirmConfigSaved } from '../config/save-before-machine.js';
 import { writeStderr } from '../core/request-context.js';
 import { buildAuthorizedKeysRewrite } from '../machine/authorized-keys-rewrite.js';
 import { machineConnections } from '../machine/machine-connection.js';
 import { REMOTE_RENET_PATH } from '../renet/renet-provisioner.js';
+import { giveKeysToReposOn, giveRepoKey } from './repo-key.js';
 import { repoDatastorePath } from './repo-location.js';
 
 const GATEWAY_BIN = REMOTE_RENET_PATH;
 
-// The blob is compared as one whole field, so only base64 characters are admitted.
+// The blob is compared as one whole field, so only base64 characters are admitted; the type is a plain word, so no option can stand in its place.
 const SAFE_KEY_BLOB = /^[A-Za-z0-9+/]+={0,2}$/;
+const SAFE_KEY_TYPE = /^[a-z0-9][a-z0-9@.-]*$/;
 
 const SAFE_KEY_REF = /^[A-Za-z0-9._:-]+$/;
 
@@ -34,8 +39,12 @@ interface KeyForwards {
 /** A line that forwards nothing. renet knows the addresses of the app and opens the line for those alone (`limitRepoKeys`). */
 const CLOSED = 'restrict,pty,';
 
+/** What every line for this app has in it: the exact "<repo> --guid <guid> " unit, so a sibling fork or a longer name is never touched. */
+const lineMarker = (repoName: string, repositoryGuid: string): string =>
+  `sandbox-gateway ${repoName} --guid ${repositoryGuid} `;
+
 /**
- * Build the authorized_keys deployment script for a repo key: replace its line or add one (`buildAuthorizedKeysRewrite`). A line that is limited already and has the same command stays as renet has written it. Exported for snapshot testing, the script must stay byte-identical across transport changes.
+ * Build the authorized_keys deployment script for a repo key: replace its line or add one (`buildAuthorizedKeysRewrite`), and take out the line of any other key for the same app, as one that was made at the same time on another computer. A line that is limited already and has the same command stays as renet has written it. Exported for snapshot testing, the script must stay byte-identical across transport changes.
  *
  * --datastore follows --guid: renet's prune scanner (pkg/prune sandboxGatewayLineRegex) reads "<repo> --guid <uuid>" as one unit and treats a line with anything between the repo name and --guid as orphaned.
  */
@@ -48,6 +57,11 @@ export function buildKeyDeploymentScript(
   if (!repositoryGuid) {
     throw new Error(`refusing to deploy a repo key for ${repoName} without a GUID`);
   }
+  if (!SAFE_KEY_REF.test(repoName) || !SAFE_KEY_REF.test(repositoryGuid)) {
+    throw new Error(
+      `refusing to deploy a repo key for ${JSON.stringify(repoName)}: unsafe characters`
+    );
+  }
   if (!SAFE_DATASTORE_PATH.test(datastore) || datastore.split('/').includes('..')) {
     throw new Error(
       `refusing to bind repo key ${repoName} to datastore ${JSON.stringify(datastore)}: not a plain absolute path`
@@ -55,19 +69,26 @@ export function buildKeyDeploymentScript(
   }
   const guidFlag = ` --guid ${repositoryGuid}`;
   const command = `command="${GATEWAY_BIN} sandbox-gateway ${repoName}${guidFlag} --datastore ${datastore}"`;
-  const keyLine = `${CLOSED}${command} ${sshPublicKey}`;
-  // The whole key blob (the second field of the public key) identifies the key: a 50-character prefix of an ed25519 key holds only ~13 characters of key material, so two keys could delete each other's lines.
-  const keyBlob = sshPublicKey.trim().split(/\s+/)[1] ?? '';
-  if (!SAFE_KEY_BLOB.test(keyBlob)) {
+  // One line, and of that the type and the blob alone: whatever else the config has there does not reach the machine, and the comment is the one of every such key.
+  const key = parseOpenSshPublicKey(sshPublicKey.trim());
+  if (!key || !SAFE_KEY_TYPE.test(key.type) || !SAFE_KEY_BLOB.test(key.blob)) {
     throw new Error(
-      `refusing to deploy a repo key for ${repoName}: its public key has no base64 blob`
+      `refusing to deploy a repo key for ${repoName}: its public key is not one line of a type and a base64 blob`
     );
   }
+  // The whole key blob identifies the key: a 50-character prefix of an ed25519 key holds only ~13 characters of key material, so two keys could delete each other's lines.
+  const keyLine = `${CLOSED}${command} ${key.type} ${key.blob} ${REPO_KEY_COMMENT}`;
 
-  // A line is the key's when one of its whitespace fields is exactly the blob (command= options never hold it). The first one is replaced where it stands, further ones go, and a new key comes last; so a key that is already there as it should be changes nothing.
+  // A line is the key's when one of its whitespace fields is exactly the blob (command= options never hold it). The first one is replaced where it stands, further ones go, as does another key of this app, and a new key comes last; so a key that is already there as it should be changes nothing.
   return buildAuthorizedKeysRewrite({
-    awk: '{ mine = 0; for (i = 1; i <= NF; i++) if ($i == ENVIRON["KEY_BLOB"]) mine = 1; if (!mine) { print; next } if (!done) print (index($0, ENVIRON["KEY_CLOSED"]) == 1 && index($0, ENVIRON["KEY_COMMAND"]) ? $0 : ENVIRON["KEY_LINE"]); done = 1 } END { if (!done) print ENVIRON["KEY_LINE"] }',
-    env: { KEY_BLOB: keyBlob, KEY_LINE: keyLine, KEY_CLOSED: CLOSED, KEY_COMMAND: command },
+    awk: '{ mine = 0; for (i = 1; i <= NF; i++) if ($i == ENVIRON["KEY_BLOB"]) mine = 1; if (!mine) { if (!index($0, ENVIRON["KEY_APP"])) print; next } if (!done) print (index($0, ENVIRON["KEY_CLOSED"]) == 1 && index($0, ENVIRON["KEY_COMMAND"]) ? $0 : ENVIRON["KEY_LINE"]); done = 1 } END { if (!done) print ENVIRON["KEY_LINE"] }',
+    env: {
+      KEY_BLOB: key.blob,
+      KEY_LINE: keyLine,
+      KEY_CLOSED: CLOSED,
+      KEY_COMMAND: command,
+      KEY_APP: lineMarker(repoName, repositoryGuid),
+    },
     create: true,
   });
 }
@@ -107,11 +128,42 @@ export async function deployRepoKey(
 }
 
 /**
- * Deploy a repo's key if it has one. Resolves machine config and team key automatically.
+ * Deploy a repo's key, and make one first for a repo that has none (`make: false` leaves that to a command that changes the repo). Resolves machine config and team key automatically.
  * Non-fatal, logs warning on failure.
  */
-export async function deployRepoKeyIfNeeded(repoName: string, machineName: string): Promise<void> {
-  await deployKey(repoName, machineName);
+export async function deployRepoKeyIfNeeded(
+  repoName: string,
+  machineName: string,
+  { make = true }: { make?: boolean } = {}
+): Promise<void> {
+  try {
+    await deployKey(repoName, machineName, make);
+  } catch (error) {
+    // Log visibly, silent failures here cause hard-to-debug connection issues
+    writeStderr(
+      `Warning: failed to deploy SSH key for ${repoName}: ${error instanceof Error ? error.message : String(error)}\n`
+    );
+  }
+}
+
+/**
+ * The same for a session that goes on with this key: refused when its line cannot be written, since the machine does not have to know the key then. Makes no key (requireRepoKey has).
+ */
+export async function placeRepoKey(
+  repoName: string,
+  machineName: string
+): Promise<KeyForwards | undefined> {
+  try {
+    return await deployKey(repoName, machineName, false);
+  } catch (error) {
+    throw stateMismatch(
+      t('errors.repoKey.notPlaced', {
+        repository: repoName,
+        machine: machineName,
+        reason: error instanceof Error ? error.message : String(error),
+      })
+    );
+  }
 }
 
 /**
@@ -121,7 +173,7 @@ export async function openRepoKey(
   repoName: string,
   machineName: string
 ): Promise<KeyForwards | undefined> {
-  const opened = await deployKey(repoName, machineName);
+  const opened = await placeRepoKey(repoName, machineName);
   if (opened?.forwards !== false) return opened;
   throw stateMismatch(t('commands.repo.tunnel.keyClosed', { repository: repoName }), {
     next: {
@@ -136,44 +188,46 @@ export async function openRepoKey(
   });
 }
 
-/** Returns nothing when no key was deployed. */
-async function deployKey(repoName: string, machineName: string): Promise<KeyForwards | undefined> {
-  try {
-    const repo = await configService.getRepository(repoName);
-    if (!repo?.sshPublicKey) {
-      debugLog(`deployRepoKey: no sshPublicKey for ${repoName} (repo found: ${!!repo})`);
-      return undefined;
-    }
-
-    const localConfig = await configService.getLocalConfig();
-    const machine = localConfig.machines[machineName];
-    if (!machine) {
-      debugLog(`deployRepoKey: machine ${machineName} not found`);
-      return undefined;
-    }
-    // renet sandbox-gateway takes the --datastore of the key line as authoritative and refuses a session whose client value disagrees, so a wrong binding locks the repo's sessions out.
-    const datastore = await repoDatastorePath(repoName, machine.datastore);
-
-    const lease = await machineConnections.acquire(machineName);
-    try {
-      const sftp = await lease.ensure();
-      await deployRepoKey(sftp, repoName, repo.sshPublicKey, repo.repositoryGuid, datastore);
-      debugLog(`Deployed SSH key for ${repoName} to ${machineName}`);
-      return await limitRepoKeys(sftp, repo.repositoryGuid);
-    } finally {
-      lease.release();
-    }
-  } catch (error) {
-    // Log visibly, silent failures here cause hard-to-debug connection issues
-    writeStderr(
-      `Warning: failed to deploy SSH key for ${repoName}: ${error instanceof Error ? error.message : String(error)}\n`
-    );
+/** Returns nothing when there is no key to deploy, and throws when it was not deployed. */
+async function deployKey(
+  repoName: string,
+  machineName: string,
+  make: boolean
+): Promise<KeyForwards | undefined> {
+  let repo = await configService.getRepository(repoName);
+  if (make && repo && !repo.sshPublicKey) {
+    await giveRepoKey(repoName);
+    repo = await configService.getRepository(repoName);
+  }
+  if (!repo?.sshPublicKey) {
+    debugLog(`deployRepoKey: no sshPublicKey for ${repoName} (repo found: ${!!repo})`);
     return undefined;
+  }
+
+  const localConfig = await configService.getLocalConfig();
+  const machine = localConfig.machines[machineName];
+  if (!machine) {
+    debugLog(`deployRepoKey: machine ${machineName} not found`);
+    return undefined;
+  }
+  // renet sandbox-gateway takes the --datastore of the key line as authoritative and refuses a session whose client value disagrees, so a wrong binding locks the repo's sessions out.
+  const datastore = await repoDatastorePath(repoName, machine.datastore);
+  // The key of an app that was registered just now is saved first too.
+  await confirmConfigSaved();
+
+  const lease = await machineConnections.acquire(machineName);
+  try {
+    const sftp = await lease.ensure();
+    await deployRepoKey(sftp, repoName, repo.sshPublicKey, repo.repositoryGuid, datastore);
+    debugLog(`Deployed SSH key for ${repoName} to ${machineName}`);
+    return await limitRepoKeys(sftp, repo.repositoryGuid);
+  } finally {
+    lease.release();
   }
 }
 
 /**
- * Build the authorized_keys removal script for one repo key line, matched by the exact "<repo> --guid <guid> " unit that buildKeyDeploymentScript writes, so a sibling fork or a longer name is never touched.
+ * Build the authorized_keys removal script for one repo key line, matched by `lineMarker`.
  */
 export function buildKeyRemovalScript(repoName: string, repositoryGuid: string): string {
   if (!SAFE_KEY_REF.test(repoName) || !SAFE_KEY_REF.test(repositoryGuid)) {
@@ -181,10 +235,9 @@ export function buildKeyRemovalScript(repoName: string, repositoryGuid: string):
       `refusing to remove repo key for ${JSON.stringify(repoName)}: unsafe characters`
     );
   }
-  const marker = `sandbox-gateway ${repoName} --guid ${repositoryGuid} `;
   return buildAuthorizedKeysRewrite({
     awk: 'index($0, ENVIRON["MARKER"]) == 0',
-    env: { MARKER: marker },
+    env: { MARKER: lineMarker(repoName, repositoryGuid) },
     create: false,
   });
 }
@@ -237,8 +290,19 @@ async function warnOnUnguidedKeyLines(sftp: SFTPClient, machineName: string): Pr
   }
 }
 
+/** A config that cannot be written keeps no key that exists from being deployed: a visible warning, never thrown. */
+async function giveMissingKeys(machineName: string): Promise<void> {
+  try {
+    await giveKeysToReposOn(machineName);
+  } catch (error) {
+    writeStderr(
+      `Warning: repos on ${machineName} without an SSH key of their own got none: ${error instanceof Error ? error.message : String(error)}\n`
+    );
+  }
+}
+
 /**
- * Deploy ALL repo keys to a machine over a single shared SSH session.
+ * Deploy ALL repo keys to a machine over a single shared SSH session, after its repos without one got theirs.
  * Used after setup-machine.
  */
 export async function deployAllRepoKeys(machineName: string): Promise<number> {
@@ -246,8 +310,10 @@ export async function deployAllRepoKeys(machineName: string): Promise<number> {
   const machine = localConfig.machines[machineName];
   if (!machine) return 0;
 
+  await giveMissingKeys(machineName);
   const repos = await configService.listRepositories();
   if (!repos.some(({ config }) => config.sshPublicKey)) return 0;
+  await confirmConfigSaved();
 
   const lease = await machineConnections.acquire(machineName);
   let deployed = 0;
