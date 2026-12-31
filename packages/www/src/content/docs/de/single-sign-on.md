@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: de
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
@@ -53,7 +53,7 @@ Sitzungen über soziale Konten enden außerdem 12 Stunden nach der Anmeldung, un
 Jede Sitzung gehört zu einer Organisation, die bei der Anmeldung gewählt wird. Gibt es mehrere Organisationen und wird keine genannt, bindet sich die Sitzung an die zuletzt verwendete.
 
 - Eine Anfrage, die eine andere Organisation nennt, wird mit 403 `ORG_SESSION_MISMATCH` beantwortet, und das Portal sperrt einen entsperrten Config-Speicher.
-- Die Wahl einer anderen Organisation im Arbeitsbereich-Menü des Portals öffnet eine neue, an das Ziel gebundene Sitzung und beendet die alte. Eine Sitzung über ein soziales Konto kann nicht wechseln, und eine Organisation mit eigener Anmeldepflicht antwortet mit 403 `SSO_REQUIRED` und ihrer Anmelde-URL.
+- Die Wahl einer anderen Organisation im Arbeitsbereich-Menü des Portals öffnet eine neue, an das Ziel gebundene Sitzung und beendet die alte. Eine Sitzung, die mit einem sozialen Konto begonnen hat, wechselt genauso. Eine Sitzung aus dem Single Sign-on einer Organisation kann nicht wechseln, und eine Organisation mit eigener Anmeldepflicht antwortet mit 403 `SSO_REQUIRED` und ihrer Anmelde-URL.
 - Eine vom Server widerrufene Sitzung wird mit 401 `SESSION_REBIND` beantwortet. Sitzungen, die vor dieser Bindung entstanden sind, melden sich einmal neu an.
 
 Die CLI übersetzt diese Antworten in verständliche Meldungen. Danach meldet `rdc auth login` erneut an, oder es wird die Anmelde-URL aus der Meldung verwendet. Anschließend wird der Befehl wiederholt.

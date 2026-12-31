@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sk
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Jednotné prihlásenie a prepojené účty
@@ -52,7 +52,7 @@ Sociálne relácie sa navyše končia 12 hodín po prihlásení bez ohľadu na a
 Každá relácia patrí jednej organizácii, ktorá sa vyberá pri prihlásení. Ak máte viac organizácií a žiadnu neuvediete, relácia sa naviaže na naposledy použitú.
 
 - Požiadavka, ktorá uvádza inú organizáciu, dostane 403 `ORG_SESSION_MISMATCH` a portál zamkne každé odomknuté úložisko konfigurácií.
-- Výber inej organizácie v menu pracovného priestoru portálu otvorí novú reláciu viazanú na túto organizáciu a starú ukončí. Sociálna relácia sa prepnúť nedá a organizácia, ktorá vyžaduje vlastné prihlásenie, odpovie 403 `SSO_REQUIRED` so svojou prihlasovacou URL.
+- Výber inej organizácie v menu pracovného priestoru portálu otvorí novú reláciu viazanú na túto organizáciu a starú ukončí. Relácia začatá cez sociálny účet sa prepne rovnako. Relácia z jednotného prihlásenia organizácie sa prepnúť nedá a organizácia, ktorá vyžaduje vlastné prihlásenie, odpovie 403 `SSO_REQUIRED` so svojou prihlasovacou URL.
 - Relácia, ktorú server odvolal, odpovie 401 `SESSION_REBIND`. Relácie vytvorené pred zavedením tejto väzby sa prihlásia ešte raz.
 
 CLI tieto odpovede mení na zrozumiteľné správy. Potom sa znova prihláste cez `rdc auth login` alebo použite prihlasovaciu URL zo správy a príkaz zopakujte.

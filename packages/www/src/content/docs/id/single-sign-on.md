@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: id
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Single Sign-On dan Akun Tertaut
@@ -52,7 +52,7 @@ Sesi sosial juga berakhir 12 jam setelah masuk, apa pun aktivitasnya.
 Setiap sesi milik satu organisasi, yang dipilih saat masuk. Jika ada beberapa organisasi dan tidak ada yang disebutkan, sesi terikat pada organisasi yang terakhir dipakai.
 
 - Permintaan yang menyebut organisasi lain dijawab dengan 403 `ORG_SESSION_MISMATCH`, dan portal mengunci setiap penyimpanan konfigurasi yang kuncinya terbuka.
-- Memilih organisasi lain di menu ruang kerja portal membuka sesi baru yang terikat pada organisasi tujuan dan mengakhiri sesi lama. Sesi sosial tidak dapat beralih, dan organisasi yang mewajibkan proses masuknya sendiri menjawab dengan 403 `SSO_REQUIRED` beserta URL masuknya.
+- Memilih organisasi lain di menu ruang kerja portal membuka sesi baru yang terikat pada organisasi tujuan dan mengakhiri sesi lama. Sesi yang dimulai dengan akun sosial beralih dengan cara yang sama. Sesi dari single sign-on suatu organisasi tidak dapat beralih, dan organisasi yang mewajibkan proses masuknya sendiri menjawab dengan 403 `SSO_REQUIRED` beserta URL masuknya.
 - Sesi yang dicabut server dijawab dengan 401 `SESSION_REBIND`. Untuk sesi yang dibuat sebelum pengikatan ini ada, pengguna perlu masuk sekali lagi.
 
 CLI mengubah jawaban ini menjadi pesan yang mudah dipahami. Setelah pesan seperti itu, masuk lagi dengan `rdc auth login` atau lewat URL masuk dalam pesan, lalu ulangi perintahnya.

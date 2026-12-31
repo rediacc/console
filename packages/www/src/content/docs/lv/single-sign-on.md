@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lv
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Vienotā pierakstīšanās un piesaistītie konti
@@ -52,7 +52,7 @@ Sociālo kontu sesijas arī beidzas 12 stundas pēc pierakstīšanās neatkarīg
 Katra sesija pieder vienai organizācijai, ko izvēlas pierakstoties. Ja organizācijas ir vairākas un neviena nav norādīta, sesija tiek piesaistīta pēdējai izmantotajai.
 
 - Pieprasījums, kurā nosaukta cita organizācija, saņem atbildi 403 `ORG_SESSION_MISMATCH`, un portāls bloķē visas atbloķētās konfigurāciju krātuves.
-- Izvēloties citu organizāciju portāla darbvietas izvēlnē, tiek atvērta jauna sesija, kas piesaistīta izvēlētajai organizācijai, un vecā tiek izbeigta. Sociālā konta sesija pārslēgties nevar, un organizācija, kas prasa savu pierakstīšanos, atbild ar 403 `SSO_REQUIRED` un savu pierakstīšanās URL.
+- Izvēloties citu organizāciju portāla darbvietas izvēlnē, tiek atvērta jauna sesija, kas piesaistīta izvēlētajai organizācijai, un vecā tiek izbeigta. Ar sociālo kontu sākta sesija pārslēdzas tāpat. Organizācijas vienotās pierakstīšanās (SSO) sesija pārslēgties nevar, un organizācija, kas prasa savu pierakstīšanos, atbild ar 403 `SSO_REQUIRED` un savu pierakstīšanās URL.
 - Servera atsaukta sesija saņem atbildi 401 `SESSION_REBIND`. Ja sesija izveidota pirms šīs piesaistes ieviešanas, jāpierakstās vēlreiz.
 
 CLI šīs atbildes pārvērš vienkāršos ziņojumos. Pēc tāda ziņojuma pierakstieties no jauna ar `rdc auth login` vai izmantojiet ziņojumā norādīto pierakstīšanās URL un atkārtojiet komandu.

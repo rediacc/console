@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: lt
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Bendrasis prisijungimas ir susietos paskyros
@@ -52,7 +52,7 @@ Be to, socialiniai seansai baigiasi praėjus 12 valandų po prisijungimo, kad ir
 Kiekvienas seansas priklauso vienai organizacijai, pasirenkamai prisijungiant. Jei organizacijų kelios ir nė viena nenurodyta, seansas priskiriamas paskutinei naudotai.
 
 - Į užklausą, kurioje nurodyta kita organizacija, atsakoma 403 `ORG_SESSION_MISMATCH`, o portalas užrakina visas atrakintas konfigūracijų duomenų saugyklas.
-- Portalo darbo srities meniu pasirinkus kitą organizaciją, atveriamas naujas jai priskirtas seansas, o senasis baigiamas. Socialinio seanso perjungti negalima, o organizacija, reikalaujanti savo prisijungimo, atsako 403 `SSO_REQUIRED` ir pateikia prisijungimo URL.
+- Portalo darbo srities meniu pasirinkus kitą organizaciją, atveriamas naujas jai priskirtas seansas, o senasis baigiamas. Socialine paskyra pradėtas seansas perjungiamas taip pat. Organizacijos vienkartinio prisijungimo (SSO) seanso perjungti negalima, o organizacija, reikalaujanti savo prisijungimo, atsako 403 `SSO_REQUIRED` ir pateikia prisijungimo URL.
 - Į serverio atšauktą seansą atsakoma 401 `SESSION_REBIND`. Seansai, sukurti iki šio priskyrimo atsiradimo, turi prisijungti dar kartą.
 
 CLI šiuos atsakymus paverčia suprantamais pranešimais. Po tokio pranešimo vėl prisijunkite su `rdc auth login` arba pranešime pateiktu prisijungimo URL ir pakartokite komandą.

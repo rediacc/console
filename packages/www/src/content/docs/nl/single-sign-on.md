@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: nl
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Single sign-on en gekoppelde accounts
@@ -56,7 +56,7 @@ Sessies via een social account eindigen bovendien 12 uur na het inloggen, ongeac
 Elke sessie hoort bij één organisatie, gekozen bij het inloggen. Hoort u bij meerdere organisaties en is er geen opgegeven, dan wordt de sessie gebonden aan de laatst gebruikte.
 
 - Een verzoek dat een andere organisatie noemt, geeft 403 `ORG_SESSION_MISMATCH`, en het portaal vergrendelt elke ontgrendelde configuratieopslag.
-- Als u in het werkruimtemenu van het portaal een andere organisatie kiest, opent dat een nieuwe sessie die aan de gekozen organisatie is gebonden en eindigt de oude. Een sessie via een social account kan niet wisselen, en een organisatie die een eigen manier van inloggen eist, antwoordt met 403 `SSO_REQUIRED` met haar inlog-URL.
+- Als u in het werkruimtemenu van het portaal een andere organisatie kiest, opent dat een nieuwe sessie die aan de gekozen organisatie is gebonden en eindigt de oude. Een sessie die met een social account is begonnen, wisselt op dezelfde manier. Een sessie via de single sign-on van een organisatie kan niet wisselen, en een organisatie die een eigen manier van inloggen eist, antwoordt met 403 `SSO_REQUIRED` met haar inlog-URL.
 - Een sessie die de server heeft ingetrokken, geeft 401 `SESSION_REBIND`. Sessies die zijn gemaakt voordat deze binding bestond, moeten één keer opnieuw inloggen.
 
 De CLI zet deze antwoorden om in begrijpelijke meldingen. Log na zo'n melding opnieuw in met `rdc auth login`, of gebruik de inlog-URL in de melding, en herhaal de opdracht.

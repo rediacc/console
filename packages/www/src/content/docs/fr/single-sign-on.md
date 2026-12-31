@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fr
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
@@ -53,7 +53,7 @@ Les sessions sociales prennent aussi fin 12 heures après la connexion, quelle q
 Chaque session appartient à une organisation, choisie à la connexion. Avec plusieurs organisations et aucune nommée, la session se rattache à la dernière utilisée.
 
 - Une requête qui désigne une autre organisation reçoit 403 `ORG_SESSION_MISMATCH`, et le portail verrouille tout coffre de configuration déverrouillé.
-- Choisir une autre organisation dans le menu de l'espace de travail du portail ouvre une nouvelle session rattachée à la cible et termine l'ancienne. Une session sociale ne peut pas changer, et une organisation qui exige sa propre connexion répond 403 `SSO_REQUIRED` avec son URL de connexion.
+- Choisir une autre organisation dans le menu de l'espace de travail du portail ouvre une nouvelle session rattachée à la cible et termine l'ancienne. Une session ouverte avec un compte social peut changer de la même façon. Une session issue de l'authentification unique d'une organisation ne peut pas changer, et une organisation qui exige sa propre connexion répond 403 `SSO_REQUIRED` avec son URL de connexion.
 - Une session révoquée par le serveur reçoit 401 `SESSION_REBIND`. Les sessions créées avant ce rattachement se reconnectent une fois.
 
 La CLI transforme ces réponses en messages clairs. Ensuite, `rdc auth login` reconnecte, ou l'URL de connexion du message est utilisée, puis la commande est répétée.

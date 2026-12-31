@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sl
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Enotna prijava in povezani računi
@@ -52,7 +52,7 @@ Seje z družbenim računom se poleg tega končajo 12 ur po prijavi, ne glede na 
 Vsaka seja pripada eni organizaciji, ki jo izberete ob prijavi. Če je organizacij več in ni navedena nobena, se seja veže na nazadnje uporabljeno.
 
 - Zahteva, ki navede drugo organizacijo, vrne 403 `ORG_SESSION_MISMATCH`, portal pa zaklene vse odklenjene shrambe konfiguracij.
-- Če v meniju delovnega prostora v portalu izberete drugo organizacijo, se odpre nova seja, vezana na izbrano organizacijo, stara pa se konča. Seja z družbenim računom ne more preklopiti, organizacija, ki zahteva lastno prijavo, pa odgovori 403 `SSO_REQUIRED` s svojim URL za prijavo.
+- Če v meniju delovnega prostora v portalu izberete drugo organizacijo, se odpre nova seja, vezana na izbrano organizacijo, stara pa se konča. Seja, začeta z družbenim računom, preklopi na enak način. Seja iz enotne prijave organizacije ne more preklopiti, organizacija, ki zahteva lastno prijavo, pa odgovori 403 `SSO_REQUIRED` s svojim URL za prijavo.
 - Seja, ki jo je strežnik preklical, vrne 401 `SESSION_REBIND`. Pri sejah, ustvarjenih pred uvedbo te vezave, se je treba še enkrat prijaviti.
 
 CLI te odgovore pretvori v razumljiva sporočila. Po takem sporočilu se z `rdc auth login` prijavite znova ali uporabite URL za prijavo iz sporočila in ponovite ukaz.

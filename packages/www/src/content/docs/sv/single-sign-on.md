@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: sv
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Enkel inloggning och länkade konton
@@ -52,7 +52,7 @@ Sessioner med social inloggning avslutas dessutom 12 timmar efter inloggningen, 
 Varje session tillhör en organisation, som väljs vid inloggningen. Om du har flera organisationer och ingen anges binds sessionen till den som användes senast.
 
 - En begäran som anger en annan organisation besvaras med 403 `ORG_SESSION_MISMATCH`, och portalen låser eventuella upplåsta konfigurationslager.
-- När du väljer en annan organisation i arbetsytans meny i portalen öppnas en ny session bunden till målet, och den gamla avslutas. En session med social inloggning kan inte byta, och en organisation som kräver sin egen inloggning svarar 403 `SSO_REQUIRED` med sin inloggningsadress.
+- När du väljer en annan organisation i arbetsytans meny i portalen öppnas en ny session bunden till målet, och den gamla avslutas. En session som startades med ett socialt konto byter på samma sätt. En session från en organisations enkel inloggning (SSO) kan inte byta, och en organisation som kräver sin egen inloggning svarar 403 `SSO_REQUIRED` med sin inloggningsadress.
 - En session som servern har återkallat besvaras med 401 `SESSION_REBIND`. För sessioner som skapades innan den här bindningen fanns måste du logga in en gång till.
 
 CLI:t gör om dessa svar till begripliga meddelanden. Efter ett sådant loggar du in igen med `rdc auth login`, eller med inloggningsadressen i meddelandet, och upprepar kommandot.

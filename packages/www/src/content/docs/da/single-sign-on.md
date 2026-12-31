@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: da
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Single sign-on og sammenkædede konti
@@ -52,7 +52,7 @@ Sociale sessioner slutter desuden 12 timer efter login, uanset aktiviteten.
 Hver session tilhører én organisation, som vælges ved login. Har du flere organisationer og ikke angivet nogen af dem, bindes sessionen til den, der sidst er brugt.
 
 - En anmodning, der angiver en anden organisation, får svaret 403 `ORG_SESSION_MISMATCH`, og portalen låser alle oplåste konfigurationslagre.
-- Når du vælger en anden organisation i portalens menu for arbejdsområder, åbnes en ny session, der er bundet til den valgte organisation, og den gamle afsluttes. En social session kan ikke skifte, og en organisation, der kræver sit eget login, svarer 403 `SSO_REQUIRED` med sin login-URL.
+- Når du vælger en anden organisation i portalens menu for arbejdsområder, åbnes en ny session, der er bundet til den valgte organisation, og den gamle afsluttes. En session, der er startet med en social konto, skifter på samme måde. En session fra en organisations single sign-on kan ikke skifte, og en organisation, der kræver sit eget login, svarer 403 `SSO_REQUIRED` med sin login-URL.
 - En session, som serveren har tilbagekaldt, får svaret 401 `SESSION_REBIND`. Sessioner, der er oprettet, før denne binding fandtes, skal logge ind én gang til.
 
 CLI'en omsætter disse svar til almindelige meddelelser. Derefter logger du ind igen med `rdc auth login`, eller du bruger login-URL'en i meddelelsen, og gentager kommandoen.

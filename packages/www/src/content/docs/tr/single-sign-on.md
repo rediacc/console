@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: tr
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
@@ -53,7 +53,7 @@ Sosyal oturumlar, etkinlikten bağımsız olarak oturum açıldıktan 12 saat so
 Her oturum, oturum açılırken seçilen tek bir kuruluşa aittir. Birden çok kuruluş varsa ve hiçbiri belirtilmemişse oturum en son kullanılana bağlanır.
 
 - Başka bir kuruluşu belirten istek 403 `ORG_SESSION_MISMATCH` yanıtı alır ve portal kilidi açık her yapılandırma deposunu kilitler.
-- Portalın çalışma alanı menüsünde başka bir kuruluş seçmek, hedefe bağlı yeni bir oturum açar ve eskisini sonlandırır. Sosyal oturum kuruluş değiştiremez; kendi oturum açmasını zorunlu kılan bir kuruluş ise oturum açma URL'siyle birlikte 403 `SSO_REQUIRED` yanıtı verir.
+- Portalın çalışma alanı menüsünde başka bir kuruluş seçmek, hedefe bağlı yeni bir oturum açar ve eskisini sonlandırır. Sosyal hesapla başlayan oturum aynı şekilde kuruluş değiştirir. Bir kuruluşun tek oturum açmasıyla (SSO) başlayan oturum kuruluş değiştiremez; kendi oturum açmasını zorunlu kılan bir kuruluş ise oturum açma URL'siyle birlikte 403 `SSO_REQUIRED` yanıtı verir.
 - Sunucunun iptal ettiği oturum 401 `SESSION_REBIND` yanıtı alır. Bu bağlamadan önce oluşturulan oturumlar bir kez daha oturum açar.
 
 CLI bu yanıtları anlaşılır iletilere çevirir. Böyle bir iletiden sonra `rdc auth login` yeniden oturum açar ya da iletideki oturum açma URL'si kullanılır, ardından komut tekrarlanır.

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: pl
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Logowanie jednokrotne i połączone konta
@@ -52,7 +52,7 @@ Sesje z kont zewnętrznych kończą się też 12 godzin po zalogowaniu, niezale�
 Każda sesja należy do jednej organizacji, wybranej przy logowaniu. Gdy organizacji jest kilka i żadna nie została wskazana, sesja jest przypisywana do ostatnio używanej.
 
 - Żądanie wskazujące inną organizację otrzymuje 403 `ORG_SESSION_MISMATCH`, a portal blokuje każdy odblokowany magazyn konfiguracji.
-- Wybranie innej organizacji w menu obszaru roboczego w portalu otwiera nową sesję przypisaną do wybranej organizacji i kończy starą. W sesji z konta zewnętrznego nie można się przełączyć, a organizacja wymagająca własnego logowania odpowiada 403 `SSO_REQUIRED` ze swoim adresem URL logowania.
+- Wybranie innej organizacji w menu obszaru roboczego w portalu otwiera nową sesję przypisaną do wybranej organizacji i kończy starą. Sesja rozpoczęta z konta społecznościowego przełącza się w ten sam sposób. W sesji z logowania jednokrotnego (SSO) organizacji nie można się przełączyć, a organizacja wymagająca własnego logowania odpowiada 403 `SSO_REQUIRED` ze swoim adresem URL logowania.
 - Sesja unieważniona przez serwer otrzymuje 401 `SESSION_REBIND`. Sesje utworzone, zanim istniało to przypisanie, muszą zalogować się jeszcze raz.
 
 CLI zamienia te odpowiedzi w zrozumiałe komunikaty. Po takim komunikacie zaloguj się ponownie poleceniem `rdc auth login` albo przez adres URL logowania z komunikatu i powtórz polecenie.

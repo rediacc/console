@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: it
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
@@ -53,7 +53,7 @@ Le sessioni social terminano anche 12 ore dopo l'accesso, qualunque sia l'attivi
 Ogni sessione appartiene a un'organizzazione, scelta all'accesso. Con più organizzazioni e nessuna indicata, la sessione si lega all'ultima usata.
 
 - Una richiesta che indica un'altra organizzazione riceve 403 `ORG_SESSION_MISMATCH`, e il portale blocca qualsiasi archivio di configurazione sbloccato.
-- La scelta di un'altra organizzazione nel menu dello spazio di lavoro del portale apre una nuova sessione legata alla destinazione e termina la vecchia. Una sessione social non può cambiare, e un'organizzazione che richiede un proprio accesso risponde 403 `SSO_REQUIRED` con il suo URL di accesso.
+- La scelta di un'altra organizzazione nel menu dello spazio di lavoro del portale apre una nuova sessione legata alla destinazione e termina la vecchia. Una sessione iniziata con un account social cambia allo stesso modo. Una sessione dal single sign-on di un'organizzazione non può cambiare, e un'organizzazione che richiede un proprio accesso risponde 403 `SSO_REQUIRED` con il suo URL di accesso.
 - Una sessione revocata dal server riceve 401 `SESSION_REBIND`. Le sessioni create prima di questo legame accedono di nuovo una volta.
 
 La CLI trasforma queste risposte in messaggi chiari. Dopo uno di essi, `rdc auth login` esegue di nuovo l'accesso, oppure si usa l'URL di accesso del messaggio, e il comando va ripetuto.

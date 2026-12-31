@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: cs
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Jednotné přihlášení a propojené účty
@@ -52,7 +52,7 @@ Relace přes sociální účet navíc končí 12 hodin po přihlášení bez ohl
 Každá relace patří jedné organizaci, zvolené při přihlášení. Pokud máte více organizací a žádnou neuvedete, relace se naváže na tu, kterou jste použili naposledy.
 
 - Požadavek, který uvádí jinou organizaci, vrací 403 `ORG_SESSION_MISMATCH` a portál zamkne každé odemčené úložiště konfigurací.
-- Výběr jiné organizace v menu pracovního prostoru v portálu otevře novou relaci vázanou na cílovou organizaci a starou ukončí. Relace přes sociální účet přepnout nemůže a organizace, která vyžaduje vlastní přihlášení, vrací 403 `SSO_REQUIRED` s adresou URL pro přihlášení.
+- Výběr jiné organizace v menu pracovního prostoru v portálu otevře novou relaci vázanou na cílovou organizaci a starou ukončí. Relace zahájená přes sociální účet se přepíná stejně. Relace z jednotného přihlášení (SSO) některé organizace přepnout nemůže a organizace, která vyžaduje vlastní přihlášení, vrací 403 `SSO_REQUIRED` s adresou URL pro přihlášení.
 - Relace, kterou server odvolal, vrací 401 `SESSION_REBIND`. U relací vytvořených před zavedením této vazby je potřeba se ještě jednou přihlásit.
 
 CLI tyto odpovědi převádí na srozumitelné zprávy. Po kterékoli z nich se znovu přihlaste příkazem `rdc auth login`, nebo použijte přihlašovací URL uvedenou ve zprávě, a příkaz zopakujte.

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: fi
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Kertakirjautuminen ja linkitetyt tilit
@@ -52,7 +52,7 @@ Sosiaalisella tilillä aloitetut istunnot päättyvät lisäksi 12 tuntia kirjau
 Jokainen istunto kuuluu yhteen organisaatioon, joka valitaan kirjautuessa. Jos organisaatioita on useita eikä yhtään nimetä, istunto sidotaan viimeksi käytettyyn.
 
 - Toista organisaatiota nimeävä pyyntö saa vastauksen 403 `ORG_SESSION_MISMATCH`, ja portaali lukitsee avatun konfiguraatiovaraston.
-- Toisen organisaation valitseminen portaalin työtilavalikosta avaa uuden, kohteeseen sidotun istunnon ja päättää vanhan. Sosiaalisella tilillä aloitetussa istunnossa organisaatiota ei voi vaihtaa, ja oman kirjautumisen vaativa organisaatio vastaa 403 `SSO_REQUIRED` ja kirjautumisosoitteensa.
+- Toisen organisaation valitseminen portaalin työtilavalikosta avaa uuden, kohteeseen sidotun istunnon ja päättää vanhan. Sosiaalisella tilillä aloitetussa istunnossa organisaation vaihto onnistuu samalla tavalla. Organisaation kertakirjautumisella (SSO) aloitetussa istunnossa organisaatiota ei voi vaihtaa, ja oman kirjautumisen vaativa organisaatio vastaa 403 `SSO_REQUIRED` ja kirjautumisosoitteensa.
 - Palvelimen mitätöimä istunto vastaa 401 `SESSION_REBIND`. Jos istunto on luotu ennen tätä sidontaa, siihen on kirjauduttava kerran uudelleen.
 
 CLI muuttaa nämä vastaukset selkokielisiksi viesteiksi. Sellaisen jälkeen kirjaudu uudelleen komennolla `rdc auth login` tai viestissä olevalla kirjautumisosoitteella ja toista komento.

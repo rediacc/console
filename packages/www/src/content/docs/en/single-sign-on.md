@@ -86,7 +86,7 @@ Social sessions also end 12 hours after sign-in, whatever their activity.
 Every session belongs to one organization, chosen at sign-in. With several organizations and none named, the session binds to the one used last.
 
 - A request naming another organization answers 403 `ORG_SESSION_MISMATCH`, and the portal locks any unlocked config store.
-- Choosing another organization in the workspace menu of the portal opens a new session bound to the target and ends the old one. A social session cannot switch, and an organization that requires its own sign-in answers 403 `SSO_REQUIRED` with its login URL.
+- Choosing another organization in the workspace menu of the portal opens a new session bound to the target and ends the old one. A session that started with a social account switches the same way. A session from an organization's single sign-on cannot switch, and an organization that requires its own sign-in answers 403 `SSO_REQUIRED` with its login URL.
 - A session the server revoked answers 401 `SESSION_REBIND`. Sessions created before this binding existed sign in once more.
 
 The CLI turns these answers into plain messages. After one, `rdc auth login` signs in again, or the login URL in the message is used, and the command is repeated.

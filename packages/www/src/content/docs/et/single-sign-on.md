@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: et
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
@@ -53,7 +53,7 @@ Sotsiaalsed seansid lõppevad ka 12 tundi pärast sisselogimist, olenemata tegev
 Iga seanss kuulub ühele organisatsioonile, mis valitakse sisselogimisel. Kui organisatsioone on mitu ja ühtegi ei nimetata, seotakse seanss viimati kasutatuga.
 
 - Päring, mis nimetab teist organisatsiooni, vastab 403 `ORG_SESSION_MISMATCH` ja portaal lukustab kõik lukustamata konfiguratsioonihoidlad.
-- Teise organisatsiooni valimine portaali tööruumi menüüs avab uue, sihtorganisatsiooniga seotud seansi ja lõpetab vana. Sotsiaalne seanss ei saa vahetada ning organisatsioon, mis nõuab oma sisselogimist, vastab 403 `SSO_REQUIRED` ja oma sisselogimise URL-iga.
+- Teise organisatsiooni valimine portaali tööruumi menüüs avab uue, sihtorganisatsiooniga seotud seansi ja lõpetab vana. Sotsiaalmeedia kontoga alustatud seanss saab vahetada samamoodi. Organisatsiooni ühekordse sisselogimise (SSO) kaudu alustatud seanss ei saa vahetada ning organisatsioon, mis nõuab oma sisselogimist, vastab 403 `SSO_REQUIRED` ja oma sisselogimise URL-iga.
 - Serveri tühistatud seanss vastab 401 `SESSION_REBIND`. Enne seda sidumist loodud seansid logivad sisse veel ühe korra.
 
 CLI muudab need vastused selgeteks teadeteks. Pärast sellist teadet logib `rdc auth login` uuesti sisse või kasutatakse teates olevat sisselogimise URL-i, ning käsk korratakse.

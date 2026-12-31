@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hu
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Egyszeri bejelentkezés és összekapcsolt fiókok
@@ -52,7 +52,7 @@ A közösségi munkamenetek a bejelentkezés után 12 órával is lejárnak, fü
 Minden munkamenet egy szervezethez tartozik, amelyet a bejelentkezéskor választanak ki. Ha több szervezet van, és a bejelentkezés egyiket sem nevezi meg, a munkamenet a legutóbb használthoz kötődik.
 
 - Egy másik szervezetet megnevező kérés 403 `ORG_SESSION_MISMATCH` választ kap, a portál pedig zárol minden feloldott konfigurációtárat.
-- Ha a portál munkaterület-menüjében másik szervezetet választ, a célszervezethez kötött új munkamenet nyílik, a régi pedig lezárul. Közösségi munkamenetből nem lehet váltani, a saját bejelentkezést megkövetelő szervezet pedig 403 `SSO_REQUIRED` választ ad a bejelentkezési URL-jével.
+- Ha a portál munkaterület-menüjében másik szervezetet választ, a célszervezethez kötött új munkamenet nyílik, a régi pedig lezárul. A közösségi fiókkal indított munkamenet ugyanígy vált. Egy szervezet egyszeri bejelentkezéséből (SSO) származó munkamenetből nem lehet váltani, a saját bejelentkezést megkövetelő szervezet pedig 403 `SSO_REQUIRED` választ ad a bejelentkezési URL-jével.
 - A kiszolgáló által visszavont munkamenet 401 `SESSION_REBIND` választ ad. A kötés bevezetése előtt létrehozott munkameneteknél még egyszer be kell jelentkezni.
 
 A CLI ezeket a válaszokat érthető üzenetekké alakítja. Ilyen üzenet után jelentkezzen be újra az `rdc auth login` paranccsal vagy az üzenetben lévő bejelentkezési URL-en, majd ismételje meg a parancsot.

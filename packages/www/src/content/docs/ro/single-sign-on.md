@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: ro
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Autentificare unică și conturi asociate
@@ -52,7 +52,7 @@ Sesiunile sociale se încheie și la 12 ore de la conectare, indiferent de activ
 Fiecare sesiune aparține unei singure organizații, aleasă la conectare. Dacă există mai multe organizații și nu este indicată niciuna, sesiunea se leagă de cea folosită ultima dată.
 
 - O cerere care indică altă organizație primește răspunsul 403 `ORG_SESSION_MISMATCH`, iar portalul blochează orice spațiu de configurații deblocat.
-- Alegerea altei organizații în meniul spațiului de lucru din portal deschide o sesiune nouă, legată de organizația aleasă, și o încheie pe cea veche. O sesiune socială nu poate schimba organizația, iar o organizație care cere propria autentificare răspunde cu 403 `SSO_REQUIRED` și cu URL-ul ei de conectare.
+- Alegerea altei organizații în meniul spațiului de lucru din portal deschide o sesiune nouă, legată de organizația aleasă, și o încheie pe cea veche. O sesiune începută cu un cont social schimbă organizația în același fel. O sesiune din autentificarea unică a unei organizații nu poate schimba organizația, iar o organizație care cere propria autentificare răspunde cu 403 `SSO_REQUIRED` și cu URL-ul ei de conectare.
 - O sesiune revocată de server primește răspunsul 401 `SESSION_REBIND`. Sesiunile create înainte de existența acestei legături trebuie să se conecteze încă o dată.
 
 CLI transformă aceste răspunsuri în mesaje simple. După un astfel de mesaj, `rdc auth login` reface conectarea sau se folosește URL-ul de conectare din mesaj, iar apoi comanda se repetă.

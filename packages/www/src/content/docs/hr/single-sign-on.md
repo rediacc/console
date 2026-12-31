@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: hr
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 ---
 
 # Jedinstvena prijava i povezani korisnički računi
@@ -56,7 +56,7 @@ Sesije putem društvenih računa također završavaju 12 sati nakon prijave, bez
 Svaka sesija pripada jednoj organizaciji, odabranoj pri prijavi. Ako osoba pripada više organizacija, a nijedna nije navedena, sesija se veže uz onu koja je zadnja korištena.
 
 - Zahtjev koji navodi drugu organizaciju dobiva odgovor 403 `ORG_SESSION_MISMATCH`, a portal zaključava svako otključano spremište konfiguracija.
-- Odabir druge organizacije u izborniku radnog prostora na portalu otvara novu sesiju vezanu uz odredišnu organizaciju i završava staru. Sesija putem društvenog računa ne može prijeći na drugu, a organizacija koja zahtijeva vlastitu prijavu odgovara s 403 `SSO_REQUIRED` i svojim URL-om za prijavu.
+- Odabir druge organizacije u izborniku radnog prostora na portalu otvara novu sesiju vezanu uz odredišnu organizaciju i završava staru. Sesija započeta društvenim računom prelazi na isti način. Sesija iz jedinstvene prijave (SSO) neke organizacije ne može prijeći na drugu, a organizacija koja zahtijeva vlastitu prijavu odgovara s 403 `SSO_REQUIRED` i svojim URL-om za prijavu.
 - Sesija koju je poslužitelj opozvao dobiva odgovor 401 `SESSION_REBIND`. Za sesije stvorene prije uvođenja ovog vezanja potrebna je još jedna prijava.
 
 CLI te odgovore pretvara u jednostavne poruke. Nakon takve poruke `rdc auth login` ponovno vas prijavljuje ili se koristi URL za prijavu iz poruke, a zatim se naredba ponavlja.

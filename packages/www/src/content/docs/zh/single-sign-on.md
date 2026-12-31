@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 13.2
 language: zh
-sourceHash: "71037c99cd71b1b7"
+sourceHash: "df304669e9657c77"
 sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 ---
 
@@ -53,7 +53,7 @@ sourceCommit: "fbef09a5c8b0dcd1f09f2dc2e49428a756dbec29"
 每个会话都属于一个组织，在登录时选定。有多个组织而未指定时，会话绑定到最近使用的那个。
 
 - 指向其他组织的请求会返回 403 `ORG_SESSION_MISMATCH`，门户还会锁定所有已解锁的配置存储。
-- 在门户的工作区菜单中选择另一个组织会打开一个绑定到目标组织的新会话，并结束旧会话。社交会话不能切换，要求自行登录的组织会返回 403 `SSO_REQUIRED` 及其登录 URL。
+- 在门户的工作区菜单中选择另一个组织会打开一个绑定到目标组织的新会话，并结束旧会话。以社交账户开始的会话以同样方式切换。来自组织单点登录的会话不能切换，要求自行登录的组织会返回 403 `SSO_REQUIRED` 及其登录 URL。
 - 被服务器撤销的会话返回 401 `SESSION_REBIND`。在这一绑定出现之前创建的会话需要再登录一次。
 
 CLI 会把这些响应转换成易懂的提示。看到提示后，用 `rdc auth login` 重新登录，或使用提示中的登录 URL，然后重复该命令。
