@@ -197,8 +197,9 @@ jobs:
   # ============================================================================
   quality-static:
     name: Static
-    runs-on: ubuntu-slim
-    timeout-minutes: 12
+    # Not ubuntu-slim: it has one core and ends a job after 15 minutes. This one was cut at its 12 in run 52930322892, with every check so far green.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     # This job hits pulls endpoints with github.token, so it declares the scope
     # those endpoints document. It passed without the grant only because console
     # is a public repo, and public-ness is not a permission grant.

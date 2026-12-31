@@ -1277,13 +1277,13 @@ export const TRACE_LEDGER: Readonly<Record<string, TraceRow>> = {
     seconds: 8.8,
   },
   'check:ci-gate-prerequisites': {
-    tracedAt: '2026-12-23T02:22Z',
-    tree: 'a579147edbe44536c94f27f4a18a482a939c84bb',
+    tracedAt: '2026-12-31T08:37Z',
+    tree: '8100f40a8d6d986b16fbf9298a80bcddfdbc5a39',
     verdict: 'paths',
-    reads: 72,
+    reads: 74,
     listed: 8,
-    coveragePct: 0.5,
-    seconds: 16.3,
+    coveragePct: 0.4,
+    seconds: 5.4,
   },
   'check:ci-gate-reachability-coverage': {
     tracedAt: '2026-12-23T03:27Z',

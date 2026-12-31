@@ -6573,6 +6573,7 @@ export const GATES: readonly GateSpec[] = [
       '.ci/rediacc_ci/quality/ci_gate_prerequisites.py',
       '.ci/rediacc_ci/quality/gate_args.py',
       '.ci/rediacc_ci/release/install_script_check.py',
+      '.ci/scripts/quality/windows-origin.mjs',
       '.github/**/*.yml',
       '.github/*.yml',
       'package.json',
@@ -7226,6 +7227,7 @@ export const GATES: readonly GateSpec[] = [
       '.ci/scripts/quality/check_resolved_threads.py',
       '.ci/scripts/quality/check_review_comments.py',
       '.ci/scripts/quality/check_submodule_branches.py',
+      '.ci/scripts/quality/windows-origin.mjs',
       '.ci/scripts/test/smoke-test-preview.ts',
       '.github/**/*.yml',
       '.github/*.yml',
@@ -13116,7 +13118,7 @@ export const GATES: readonly GateSpec[] = [
     ci: {
       kind: 'local-only',
       blocker:
-        'BLOCKER: a builder, not a validation, and it needs the pinned JDK, Gradle and Android SDK, or Xcode on macOS, which the quality runners do not install. CI drives it in ci-mobile-android.yml and ci-mobile-ios.yml, and its argument handling is judged by packages/mobile/src/__tests__/mobile-script.test.ts.',
+        'BLOCKER: a builder, not a validation, and it needs the pinned JDK, Gradle and Android SDK, or Xcode on macOS, which the quality runners do not install. CI drives it in ci-mobile.yml, and its argument handling is judged by packages/mobile/src/__tests__/mobile-script.test.ts.',
     },
   },
   {
@@ -16261,6 +16263,7 @@ export const GATES: readonly GateSpec[] = [
       '.ci/scripts/quality/check_resolved_threads.py',
       '.ci/scripts/quality/check_review_comments.py',
       '.ci/scripts/quality/check_submodule_branches.py',
+      '.ci/scripts/quality/windows-origin.mjs',
       '.ci/scripts/test/smoke-test-preview.ts',
       '.ci/tutorials/run-sequence.sh',
       '.github/**/*.yml',
