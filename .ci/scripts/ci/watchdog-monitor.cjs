@@ -714,7 +714,6 @@ function stalledStep(job) {
 // CURATED and ANCHORED, never a bare /Install/: 'Install table' and 'Install-script tests' are quality gates, 'Test APT Installation' is a test, and a slow test step must stay a no-retry cancel. Every entry names a step that exists in .github/workflows or .github/actions; test_gate_watchdog_budget.py reds on an entry that matches none, and on a test step that matches one.
 const INFRA_STEP_PATTERNS = [
   // Package installs (apt, npm, the CLI and renet binaries).
-  /^Install clang( for BPF compilation)?$/,
   /^Install dependencies( and build packages)?$/,
   /^Install CLI Globally$/,
   /^Install renet$/,

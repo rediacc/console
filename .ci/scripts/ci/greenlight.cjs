@@ -79,7 +79,7 @@ const VM_E2E_PATHS = [
   '.github/actions/free-disk-space',
   '.github/actions/setup-workspace',
   '.github/actions/app-token',
-  // Added 25f90b7ac (2026-10-22): every 'Setup KVM Host' and 'Install clang' step is preceded by this composite, which, on GitHub-hosted runners only, rewrites the runner's apt sources to archive.ubuntu.com (actions/runner-images#14823). Found by test_gate_greenlight_closure_trace.py.
+  // Added 25f90b7ac (2026-10-22): every 'Setup KVM Host' step is preceded by this composite, which, on GitHub-hosted runners only, rewrites the runner's apt sources to archive.ubuntu.com (actions/runner-images#14823). Found by test_gate_greenlight_closure_trace.py.
   '.github/actions/apt-mirror',
   // Added 2fc16b442 and f39c7fbda (PLAN-free-license F2, PLAN-scope-bws-signing-key-to-consuming-step): every leg installs the run's shared renet through renet-test-binary and blanks its step-scoped signing key through bws-scrub, both local composites that resolve from the WORKSPACE. The binary itself is the renet-test-linux-amd64-<sha> artifact ci-build-renet.yml builds, so that recipe is an input to what the legs test. Found by test_gate_greenlight_closure_trace.py.
   '.github/actions/renet-test-binary',

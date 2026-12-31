@@ -491,7 +491,7 @@ export const DECLARED_HAND_WRITTEN_LANES: Readonly<Record<string, string>> = {
     'runs hand-written `npm run check:ci-account-*` steps and the account suite; the manifest ' +
     'binds them by step name, and a region would not carry the secrets and checkout order',
   'quality-go':
-    'hand-written steps by design: they install clang, prefer the archive mirror and run ' +
+    'hand-written steps by design: they pull the image of the BPF compiler and run ' +
     'against the renet checkout, an ordering a generated region would not preserve; the ' +
     'manifest binds them by step name',
   'quality-renet':
@@ -980,7 +980,8 @@ const PART_REGIONS: ReadonlySet<string> = new Set(['quality-code']);
 const PART_HAND: Readonly<Record<string, string>> = {
   'quality-branch': 'no `- id: setup`, so invariant 11 forbids a region here',
   [HOST_LANE]: 'holds this gate, which must never be conjuncted onto a shard leg',
-  'quality-go': 'installs clang and runs against the renet checkout, an order a region drops',
+  'quality-go':
+    'pulls the image of the BPF compiler and runs against the renet checkout, an order a region drops',
 };
 const PART_UNDECIDED: readonly string[] = [];
 const PART_SETUP = (lane: string): boolean => lane !== 'quality-branch';
@@ -1345,8 +1346,7 @@ function selftestControls(scratch: string[]): number {
         PART_REGIONS,
         {
           ...PART_HAND,
-          'quality-go':
-            'installs clang, prefers the archive mirror and runs against the renet checkout',
+          'quality-go': 'pulls the image of the BPF compiler and runs against the renet checkout',
         },
         PART_UNDECIDED,
         PART_SETUP,

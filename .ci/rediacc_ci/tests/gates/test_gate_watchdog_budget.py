@@ -1137,7 +1137,12 @@ def test_no_auto_retry_beside_the_label_neither_reruns_nor_cancels(gate, tmp_pat
 #
 # THE CONTROLS ARE A MUTANT, not a second fixture. `_mutant` writes a copy of the watchdog whose `isInfraStep` always answers false -- the module as it was before the ruling, as far as these paths can tell -- and the retry cases are driven against it too: each must then cancel the pipeline. A case that passes against the mutant was never testing the new branch.
 
-OBSERVED_INFRA_STEPS = ["Setup KVM Host", "Install clang for BPF compilation", "Build and push"]
+# The second step of that run is gone with the apt compiler; its place is taken by the pull of the image that replaced it.
+OBSERVED_INFRA_STEPS = [
+    "Setup KVM Host",
+    "Pre-pull the base image of the BPF compiler",
+    "Build and push",
+]
 TEST_STEPS = [
     "Run E2E Tests",
     "Python package tests",
@@ -1502,7 +1507,7 @@ def test_monitor_live_infra_stall_under_no_auto_retry_is_not_retried(gate, tmp_p
     trace = run_monitor(
         gate,
         tmp_path,
-        [_stalled_live(PROBE_LEG, "Install clang for BPF compilation")],
+        [_stalled_live(PROBE_LEG, "Install CLI Globally")],
         PR_RUN,
         labels=[["no-auto-retry"]],
     )
@@ -1556,9 +1561,9 @@ def test_monitor_pending_rerun_keeps_holding_for_a_later_infra_stall(gate, tmp_p
 
 def test_monitor_timeout_kill_in_an_infra_step_is_retried(gate, tmp_path):
     run = {"status": "completed", "event": "pull_request", "startedAgoMin": 20}
-    trace = run_monitor(gate, tmp_path, [_killed(LEG, "Install clang for BPF compilation")], run)
+    trace = run_monitor(gate, tmp_path, [_killed(LEG, "Install renet")], run)
     gate.assert_contains(" ".join(trace["actions"]), "rerun", "the killed job is re-run")
-    _assert_retried_not_cancelled(gate, trace, "Install clang for BPF compilation")
+    _assert_retried_not_cancelled(gate, trace, "Install renet")
     gate.assert_eq(trace["budget"]["violations"][0]["kind"], "timeout", "still recorded")
     gate.log_pass("a timeout kill in an infra step goes to the retry path")
 
@@ -1571,7 +1576,7 @@ def test_control_timeout_kill_in_an_infra_step_cancels_when_the_classifier_is_di
     trace = run_monitor(
         gate,
         tmp_path,
-        [_killed(LEG, "Install clang for BPF compilation")],
+        [_killed(LEG, "Install renet")],
         run,
         watchdog=mutant,
     )
