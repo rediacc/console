@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: fi
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # Tietoturvatiedotteet: tarkistukset ja korjaukset
@@ -51,7 +51,7 @@ Komento päättyy koodiin `1`, kun säilöä ei voitu lukea.
 
 Suunnitteilla: agentti kysyy ennen harjoitushaaraumaa kaksi kysymystä suositellen suppeinta vaihtoehtoa ja näyttää korjauskehotteensa keskustelussa vain luettavana tekstinä ”Kehote Rediaccilta, versio N”. Siihen asti molemmat asetetaan käsin:
 
-1. Haarauman **lähtevä verkkoliikenne**: uusi haarauma saa arvon `registry`; `rdc repo policy set <fork> --egress` asettaa arvon `none`, `registry`, `open` tai isäntäluettelon (rekisterit ja luetellut isännät), katso [Haarauman lähtevä liikenne](/fi/docs/repositories-limits#fork-egress).
+1. Haarauman **lähtevä verkkoliikenne**: uusi haarauma saa arvon `registry`, joten haarauma itse ei tavoita mitään ulkopuolista ja vain sen Docker-daemon lataa levykuvia. `rdc repo policy set <fork> --egress` asettaa arvon `none`, `registry`, `open` tai isäntäluettelon (haarauma tavoittaa luetellut isännät), katso [Haarauman lähtevä liikenne](/fi/docs/repositories-limits#fork-egress).
 2. **Tietojen liitos**: `rdc repo fork --read-only` ajaa haarauman kontit vain luku -näkymässä sen tietoihin.
 
 ## Valinta

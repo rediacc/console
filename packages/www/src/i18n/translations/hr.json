@@ -5335,7 +5335,7 @@
             },
             {
               "traditional": "Canary postavljanje: netestirani kod ipak radi na dijelu stvarnog prometa",
-              "rediacc": "Izolirana kopija: vlastiti Docker daemon i lokalne adrese, odlazni promet ograničen na registre spremnika"
+              "rediacc": "Izolirana kopija: vlastiti Docker daemon i lokalne adrese, a prema zadanim postavkama bez poziva prema drugim sustavima"
             }
           ]
         },
@@ -6278,7 +6278,7 @@
         "blurb": "Klonirajte produkciju. Napadnite kopiju.",
         "meta": {
           "title": "Pentest na kopiji: napadnite kopiju produkcije | Rediacc",
-          "description": "Napravite izoliranu kopiju produkcije bez pohranjenih tajni i s pristupom samo registrima. Napadnite kopiju i izbrišite je. Podaci produkcije se ne mijenjaju.",
+          "description": "Napravite izoliranu kopiju produkcije bez pohranjenih tajni i bez puta do drugih sustava. Napadnite kopiju i izbrišite je. Podaci produkcije se ne mijenjaju.",
           "keywords": "pentest, penetracijsko testiranje, sigurnosno testiranje, skeniranje ranjivosti, napad na klon"
         },
         "hero": {
@@ -6335,7 +6335,7 @@
           "steps": [
             {
               "title": "Kopiranje",
-              "description": "Napravite kopiju produkcije. Pokreće se bez pohranjenih tajni repozitorija, a odlazni promet ograničen je na registre spremnika. Vjerodajnice ugrađene u sliku ili volumen prenose se, pa s kopijom postupajte pažljivo.",
+              "description": "Napravite kopiju produkcije. Pokreće se bez pohranjenih tajni repozitorija i ne doseže nijedan drugi sustav. Samo njezin vlastiti Docker daemon preuzima slike, iz poznatih registara. Vjerodajnice ugrađene u sliku ili volumen prenose se, pa s kopijom postupajte pažljivo.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6399,7 +6399,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testna kopija dijeli blokove s izvornikom. Radi s vlastitim Docker daemonom i mrežom, pokreće se bez pohranjenih tajni repozitorija i doseže samo registre spremnika. Vjerodajnice unutar slike ili volumena kopiraju se s njom. Dijeli poslužitelj s produkcijskom aplikacijom, pa zahtjevan test može tu aplikaciju usporiti."
+          "note": "Testna kopija dijeli blokove s izvornikom. Radi s vlastitim Docker daemonom i mrežom, pokreće se bez pohranjenih tajni repozitorija i ne doseže nijedan drugi sustav. Vjerodajnice unutar slike ili volumena kopiraju se s njom. Dijeli poslužitelj s produkcijskom aplikacijom, pa zahtjevan test može tu aplikaciju usporiti."
         },
         "comparison": {
           "title": "Platforme za automatski pentest i kopija za napad",
@@ -6427,7 +6427,7 @@
           },
           "reach": {
             "heading": "Odaberite što kopija smije dosegnuti",
-            "body": "Kopija prema zadanim postavkama doseže samo registre spremnika (odakle se preuzimaju slike), a može se postaviti da ne doseže ništa. Test tada ne može komunicirati s drugim sustavima."
+            "body": "Kopija sama prema zadanim postavkama ne doseže nijedan drugi sustav, pa test ne može komunicirati prema van. Samo njezin vlastiti Docker daemon preuzima slike, iz poznatih registara, a čak se i to može isključiti."
           },
           "delete": {
             "heading": "Kopija se pokreće bez vaših pohranjenih tajni",
@@ -6672,7 +6672,7 @@
             },
             {
               "title": "Kopija i test",
-              "description": "Za temeljitiji test napravite fork produkcijske aplikacije u kopiju koja se pokreće bez pohranjenih tajni i doseže samo registre spremnika. Usmjerite na nju bilo koji skener, zatim izbrišite kopiju.",
+              "description": "Za temeljitiji test napravite fork produkcijske aplikacije u kopiju koja se pokreće bez pohranjenih tajni i ne doseže nijedan drugi sustav. Usmjerite na nju bilo koji skener, zatim izbrišite kopiju.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9514,7 +9514,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Dokumentacija tvrtke Rediacc, „Repository limits”, Fork egress: novi fork dolazi samo do registara spremnika dok njegova politika ne doda druga odredišta.",
+              "text": "Dokumentacija tvrtke Rediacc, „Repository limits”, Fork egress: novi fork ne doseže ništa izvana dok njegova politika ne navede neko odredište. Njegov Docker daemon preuzima slike iz poznatih registara.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11085,7 +11085,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Testna kopija s dva izlaza: jedan vodi do registra spremnika, drugi je zaustavljen prije drugog sustava.",
+        "alt": "Testna kopija: slike ulaze iz registra spremnika, a poziv prema drugom sustavu zaustavlja se prije nego što stigne.",
         "legend": [
           {
             "tone": "fork",
@@ -11093,7 +11093,7 @@
           },
           {
             "tone": "progress",
-            "text": "Zadano: samo registri spremnika",
+            "text": "Slike ulaze iz poznatih registara",
             "mark": "arrow"
           },
           {
@@ -12389,7 +12389,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Izvorna aplikacija i agentova kopija napravljena od nje; kopija dolazi do registra spremnika i jednog navedenog hosta, a veza s bilo kojim drugim hostom odbija se prije nego što stigne.",
+        "alt": "Izvorna aplikacija i agentova kopija napravljena od nje; slike ulaze iz registra spremnika, kopija dolazi do jednog navedenog hosta, a veza s bilo kojim drugim hostom odbija se prije nego što stigne.",
         "legend": [
           {
             "tone": "fork",
@@ -12400,7 +12400,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Dolazi do registara i hostova koje navedete"
+            "text": "Slike ulaze; pozivi idu navedenim hostovima"
           },
           {
             "tone": "failed",

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: zh
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ rdc repo policy set my-app --clear-limits
 
 ## 分叉的出站流量
 
-`--egress <policy>` 设置分叉可以在网络上访问什么：`none`、`registry`、`open`，或以逗号分隔的主机列表。`--egress-shells bound|exempt` 选择终端和 VS Code 的 shell 是否遵循该策略。
+`--egress <policy>` 设置分叉可以在网络上访问什么：`none`、`registry`、`open`，或以逗号分隔的主机列表。在除 `none` 以外的任何策略下，分叉的镜像都由它自己的 Docker 守护进程从已知的容器镜像仓库下载。`--egress-shells bound|exempt` 选择终端和 VS Code 的 shell 是否遵循该策略。
 
-没有人为其指定策略的分叉使用 `registry`：它只能访问容器镜像仓库，访问不了其他任何地方。要让某个分叉向外连接，请指明它需要的地址：`rdc repo policy set shop:test --egress api.example.com`。
+没有人为其指定策略的分叉使用 `registry`：分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。要让分叉向外连接，请指明它需要的地址：`rdc repo policy set shop:test --egress api.example.com`。分叉中自行向某个镜像仓库发请求的程序，也需要把该仓库的主机列在其中。
 
 分叉持有应用的真实数据和密码，因此谁可以放开它的网络很重要：
 

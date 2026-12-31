@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: id
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Itu sebabnya disk Anda tidak membengkak. Lima fork dari repo 100 GB? Totalnya te
 
 ## Yang *tidak* diwarisi fork: rahasia per repo
 
-Fork adalah salinan disk induk, sehingga apa pun yang disimpan produksi di disk juga ada di fork: file `.env`, kunci di file konfigurasi, kata sandi di volume database. Yang tidak diwarisi fork adalah [rahasia per repo](/id/docs/repositories-secrets) (`rdc repo secret`): rahasia itu tersimpan terpisah dari disk, sehingga fork dimulai dengan daftar rahasia yang kosong. Kredensial produksi yang disimpan di sana tetap di produksi, dan jaringan keluar sebuah fork baru dimulai dengan [kebijakan egress](/id/docs/repositories-limits#fork-egress) `registry`. Tutorial [Mengelola Rahasia](/id/docs/tutorial-managing-secrets) memindahkan kredensial keluar dari disk.
+Fork adalah salinan disk induk, sehingga apa pun yang disimpan produksi di disk juga ada di fork: file `.env`, kunci di file konfigurasi, kata sandi di volume database. Yang tidak diwarisi fork adalah [rahasia per repo](/id/docs/repositories-secrets) (`rdc repo secret`): rahasia itu tersimpan terpisah dari disk, sehingga fork dimulai dengan daftar rahasia yang kosong. Kredensial produksi yang disimpan di sana tetap di produksi, dan fork baru itu sendiri tidak menjangkau apa pun di luar sampai [kebijakan egress](/id/docs/repositories-limits#fork-egress)-nya menyebutkan sebuah host. Tutorial [Mengelola Rahasia](/id/docs/tutorial-managing-secrets) memindahkan kredensial keluar dari disk.
 
 ## Verifikasi isolasinya
 

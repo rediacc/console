@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: it
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -82,7 +82,7 @@ Ecco perché il tuo disco non esplode. Cinque fork di un repo da 100 GB? Ancora 
 
 ## Cosa i fork *non* ereditano: i segreti per repository
 
-Un fork è una copia del disco del parent, quindi tutto ciò che la produzione tiene su disco è anche nel fork: un file `.env`, una chiave in un file di configurazione, una password in un volume di database. Ciò che il fork non eredita sono i [segreti per repository](/it/docs/repositories-secrets) (`rdc repo secret`): vivono separati dal disco, quindi un fork si avvia con una mappa dei segreti vuota. Le credenziali di produzione conservate lì restano con la produzione, e la rete in uscita di un nuovo fork parte con la [policy di egress](/it/docs/repositories-limits#fork-egress) `registry`. Il tutorial [Gestione dei Segreti](/it/docs/tutorial-managing-secrets) sposta le credenziali fuori dal disco.
+Un fork è una copia del disco del parent, quindi tutto ciò che la produzione tiene su disco è anche nel fork: un file `.env`, una chiave in un file di configurazione, una password in un volume di database. Ciò che il fork non eredita sono i [segreti per repository](/it/docs/repositories-secrets) (`rdc repo secret`): vivono separati dal disco, quindi un fork si avvia con una mappa dei segreti vuota. Le credenziali di produzione conservate lì restano con la produzione, e un nuovo fork, di per sé, non raggiunge nulla all'esterno finché la sua [policy di egress](/it/docs/repositories-limits#fork-egress) non indica un host. Il tutorial [Gestione dei Segreti](/it/docs/tutorial-managing-secrets) sposta le credenziali fuori dal disco.
 
 ## Verifica l'isolamento
 

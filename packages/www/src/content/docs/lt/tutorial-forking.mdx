@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: lt
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Todėl jūsų diskas neprisipildo. Penkios 100 GB saugyklos atšakos? Iš viso v
 
 ## Ko atšakos *nepaveldi*: saugyklos paslaptys
 
-Atšaka yra pirminės saugyklos disko kopija, todėl viskas, ką gamybinė aplinka laiko diske, yra ir atšakoje: `.env` failas, raktas konfigūracijos faile, slaptažodis duomenų bazės tome. Atšaka nepaveldi [saugyklos paslapčių](/lt/docs/repositories-secrets) (`rdc repo secret`): jos laikomos atskirai nuo disko, todėl atšaka prasideda su tuščiu paslapčių sąrašu. Ten laikomi gamybinės aplinkos prisijungimo duomenys lieka gamybinėje aplinkoje, o naujos atšakos išeinančiam srautui iš pradžių taikoma `registry` [išeinančio srauto politika](/lt/docs/repositories-limits#fork-egress). Pamokoje [Paslapčių tvarkymas](/lt/docs/tutorial-managing-secrets) prisijungimo duomenys iškeliami iš disko.
+Atšaka yra pirminės saugyklos disko kopija, todėl viskas, ką gamybinė aplinka laiko diske, yra ir atšakoje: `.env` failas, raktas konfigūracijos faile, slaptažodis duomenų bazės tome. Atšaka nepaveldi [saugyklos paslapčių](/lt/docs/repositories-secrets) (`rdc repo secret`): jos laikomos atskirai nuo disko, todėl atšaka prasideda su tuščiu paslapčių sąrašu. Ten laikomi gamybinės aplinkos prisijungimo duomenys lieka gamybinėje aplinkoje, o pati nauja atšaka nepasiekia nieko išorėje, kol jos [išeinančio srauto politikoje](/lt/docs/repositories-limits#fork-egress) nenurodytas serveris. Pamokoje [Paslapčių tvarkymas](/lt/docs/tutorial-managing-secrets) prisijungimo duomenys iškeliami iš disko.
 
 ## Patikrinkite izoliaciją
 

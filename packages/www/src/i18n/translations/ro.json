@@ -5346,7 +5346,7 @@
             },
             {
               "traditional": "Implementare canary: tot rulează cod netestat pe o parte din traficul real",
-              "rediacc": "Copie izolată: propriul daemon Docker și adrese locale, trafic de ieșire limitat la registrele de containere"
+              "rediacc": "Copie izolată: propriul daemon Docker și adrese locale, iar implicit niciun apel către alte sisteme"
             }
           ]
         },
@@ -6285,7 +6285,7 @@
         "blurb": "Clonați producția. Atacați copia.",
         "meta": {
           "title": "Pentest pe o copie - Atacați o copie a producției | Rediacc",
-          "description": "Faceți o copie izolată a producției, fără secrete stocate, cu rețea doar la registre. Atacați copia, apoi ștergeți-o. Datele producției nu se modifică.",
+          "description": "Faceți o copie izolată a producției, fără secrete stocate și fără cale spre alte sisteme. Atacați copia, apoi ștergeți-o. Datele producției nu se modifică.",
           "keywords": "pentesting, testare de penetrare, testare de securitate, scanare de vulnerabilități, atac pe clonă"
         },
         "hero": {
@@ -6342,7 +6342,7 @@
           "steps": [
             {
               "title": "Copiere",
-              "description": "Faceți o copie a producției. Ea pornește fără secretele stocate ale depozitului, iar traficul ei de ieșire este limitat la registrele de containere. Datele de autentificare incluse într-o imagine sau într-un volum sunt preluate, așa că tratați copia cu grijă.",
+              "description": "Faceți o copie a producției. Ea pornește fără secretele stocate ale depozitului și nu ajunge la niciun alt sistem. Doar propriul daemon Docker descarcă imagini, din registre cunoscute. Datele de autentificare incluse într-o imagine sau într-un volum sunt preluate, așa că tratați copia cu grijă.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6406,7 +6406,7 @@
           ]
         },
         "mechanism": {
-          "note": "Copia de test partajează blocurile originalului. Rulează cu propriul daemon Docker și propria rețea, pornește fără secretele stocate ale depozitului și ajunge doar la registrele de containere. Datele de autentificare dintr-o imagine sau dintr-un volum sunt copiate odată cu ea. Copia împarte serverul cu aplicația live, așa că un test solicitant o poate încetini pe aceasta."
+          "note": "Copia de test partajează blocurile originalului. Rulează cu propriul daemon Docker și propria rețea, pornește fără secretele stocate ale depozitului și nu ajunge la niciun alt sistem. Datele de autentificare dintr-o imagine sau dintr-un volum sunt copiate odată cu ea. Copia împarte serverul cu aplicația live, așa că un test solicitant o poate încetini pe aceasta."
         },
         "comparison": {
           "title": "Platforme de pentest automat și o copie de atacat",
@@ -6434,7 +6434,7 @@
           },
           "reach": {
             "heading": "Alegeți la ce poate ajunge copia",
-            "body": "Implicit, copia ajunge doar la registrele de containere (de unde se descarcă imaginile) și poate fi setată să nu ajungă la nimic. Atunci un test nu poate contacta alte sisteme."
+            "body": "Implicit, copia însăși nu ajunge la niciun alt sistem, așa că un test nu poate contacta exteriorul. Doar propriul daemon Docker descarcă imagini, din registre cunoscute, și chiar și acest lucru poate fi dezactivat."
           },
           "delete": {
             "heading": "Copia pornește fără secretele stocate",
@@ -6679,7 +6679,7 @@
             },
             {
               "title": "Copiere + testare",
-              "description": "Pentru un test mai aprofundat, creați un fork al aplicației live într-o copie care pornește fără secretele stocate și ajunge doar la registrele de containere. Îndreptați orice scanner spre ea, apoi ștergeți copia.",
+              "description": "Pentru un test mai aprofundat, creați un fork al aplicației live într-o copie care pornește fără secretele stocate și nu ajunge la niciun alt sistem. Îndreptați orice scanner spre ea, apoi ștergeți copia.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9521,7 +9521,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Documentația Rediacc, „Repository limits”, secțiunea Fork egress: un fork nou ajunge doar la registrele de containere, până când politica sa adaugă alte gazde.",
+              "text": "Documentația Rediacc, „Repository limits”, secțiunea Fork egress: un fork nou nu ajunge la nimic din exterior până când politica sa numește o gazdă. Daemonul său Docker descarcă imagini din registre cunoscute.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11092,7 +11092,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "O copie de test cu două ieșiri: una ajunge la un registru de containere, cealaltă este oprită înainte de un alt sistem.",
+        "alt": "O copie de test: imaginile intră dintr-un registru de containere, iar un apel către un alt sistem este oprit înainte de a ajunge.",
         "legend": [
           {
             "tone": "fork",
@@ -11100,7 +11100,7 @@
           },
           {
             "tone": "progress",
-            "text": "Implicit: doar registre de containere",
+            "text": "Imaginile vin din registre cunoscute",
             "mark": "arrow"
           },
           {
@@ -12396,7 +12396,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Aplicația originală și copia agentului făcută din ea; copia ajunge la un registru de containere și la o gazdă din listă, iar conexiunea ei la orice altă gazdă este refuzată înainte de a ajunge.",
+        "alt": "Aplicația originală și copia agentului făcută din ea; imaginile intră dintr-un registru de containere, copia ajunge la o gazdă din listă, iar conexiunea ei la orice altă gazdă este refuzată înainte de a ajunge.",
         "legend": [
           {
             "tone": "fork",
@@ -12407,7 +12407,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Ajunge la registre și la gazdele din lista dumneavoastră"
+            "text": "Intră imagini; apeluri la gazde listate"
           },
           {
             "tone": "failed",

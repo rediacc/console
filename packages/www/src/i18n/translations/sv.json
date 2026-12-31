@@ -5335,7 +5335,7 @@
             },
             {
               "traditional": "Canary-driftsättning: kör ändå otestad kod på en del av den riktiga trafiken",
-              "rediacc": "Isolerad kopia: egen Docker-daemon och lokala adresser, utgående trafik begränsad till containerregister"
+              "rediacc": "Isolerad kopia: egen Docker-daemon och lokala adresser, och som standard inga anrop till andra system"
             }
           ]
         },
@@ -6274,7 +6274,7 @@
         "blurb": "Klona produktionen. Attackera kopian.",
         "meta": {
           "title": "Pentest på en kopia av produktionen | Rediacc",
-          "description": "Gör en isolerad kopia av produktionen utan lagrade hemligheter, med nätverk bara till register. Attackera kopian och ta bort den. Produktionsdata ändras inte.",
+          "description": "Gör en isolerad kopia av produktionen utan lagrade hemligheter och utan väg till andra system. Attackera kopian och ta bort den. Produktionsdata ändras inte.",
           "keywords": "pentest, penetrationstest, säkerhetstestning, sårbarhetsskanning, attack mot klon"
         },
         "hero": {
@@ -6331,7 +6331,7 @@
           "steps": [
             {
               "title": "Kopiera",
-              "description": "Gör en kopia av produktionen. Den startar utan repositoryts lagrade hemligheter, och dess utgående trafik är begränsad till containerregister. Inloggningsuppgifter som är inbyggda i en avbildning eller en volym följer med, så hantera kopian varsamt.",
+              "description": "Gör en kopia av produktionen. Den startar utan repositoryts lagrade hemligheter och når inga andra system. Bara dess egen Docker-daemon hämtar avbildningar, från kända register. Inloggningsuppgifter som är inbyggda i en avbildning eller en volym följer med, så hantera kopian varsamt.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6395,7 +6395,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testkopian delar originalets block. Den körs med en egen Docker-daemon och ett eget nätverk, startar utan repositoryts lagrade hemligheter och når bara containerregister. Inloggningsuppgifter i en avbildning eller en volym kopieras med. Den delar server med den skarpa appen, så ett tungt test kan göra den långsammare."
+          "note": "Testkopian delar originalets block. Den körs med en egen Docker-daemon och ett eget nätverk, startar utan repositoryts lagrade hemligheter och når inga andra system. Inloggningsuppgifter i en avbildning eller en volym kopieras med. Den delar server med den skarpa appen, så ett tungt test kan göra den långsammare."
         },
         "comparison": {
           "title": "Automatiska pentestplattformar och en kopia att attackera",
@@ -6423,7 +6423,7 @@
           },
           "reach": {
             "heading": "Välj vad kopian får nå",
-            "body": "Som standard når kopian bara containerregister (där avbildningar hämtas från), och den kan ställas in så att den inte når något alls. Ett test kan då inte anropa andra system."
+            "body": "Som standard når själva kopian inga andra system, så ett test kan inte anropa utåt. Bara dess egen Docker-daemon hämtar avbildningar, från kända register, och även det kan stängas av."
           },
           "delete": {
             "heading": "Kopian startar utan dina lagrade hemligheter",
@@ -6668,7 +6668,7 @@
             },
             {
               "title": "Kopiera + testa",
-              "description": "För ett djupare test, forka den skarpa appen till en kopia som startar utan de lagrade hemligheterna och bara når containerregister. Rikta valfri skanner mot den och ta sedan bort kopian.",
+              "description": "För ett djupare test, forka den skarpa appen till en kopia som startar utan de lagrade hemligheterna och inte når några andra system. Rikta valfri skanner mot den och ta sedan bort kopian.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9506,7 +9506,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediaccs dokumentation, ”Repository limits”, Fork egress: en ny fork når bara containerregister tills dess policy lägger till värdar.",
+              "text": "Rediaccs dokumentation, ”Repository limits”, Fork egress: en ny fork når ingenting utanför förrän dess policy namnger en värd. Dess Docker-daemon hämtar avbildningar från kända register.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11077,7 +11077,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "En testkopia med två vägar ut: den ena når ett containerregister, den andra stoppas före ett annat system.",
+        "alt": "En testkopia: avbildningar kommer in från ett containerregister, och ett anrop till ett annat system stoppas innan det kommer fram.",
         "legend": [
           {
             "tone": "fork",
@@ -11085,7 +11085,7 @@
           },
           {
             "tone": "progress",
-            "text": "Som standard: bara containerregister",
+            "text": "Avbildningar kommer från kända register",
             "mark": "arrow"
           },
           {
@@ -12381,7 +12381,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Originalappen och agentens kopia av den. Kopian når ett containerregister och en listad värd, och dess anslutning till varje annan värd nekas innan den kommer fram.",
+        "alt": "Originalappen och agentens kopia av den. Avbildningar kommer in från ett containerregister, kopian når en listad värd, och dess anslutning till varje annan värd nekas innan den kommer fram.",
         "legend": [
           {
             "tone": "fork",
@@ -12392,7 +12392,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Når containerregister och de värdar du listar"
+            "text": "Avbildningar in; anrop till listade värdar"
           },
           {
             "tone": "failed",

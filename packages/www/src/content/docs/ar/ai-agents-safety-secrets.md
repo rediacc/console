@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ar
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -70,7 +70,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 ممارستان تسدّان الثغرات المتبقية:
 
 1. أبقِ بيانات اعتماد الإنتاج خارج ملفات المستودع نفسه. ملف `.env` مدرج في الصورة، أو اعتماد يُكتب في وحدة تخزين أثناء `up()`، يُنسخ إلى كل نسخة متفرعة. انقل الموجود منها إلى أسرار كل مستودع.
-2. قيّد الشبكة الصادرة للنسخة المتفرعة حيث يسمح التطبيق. تحصل النسخة المتفرعة الجديدة على سياسة `registry`، ويضيّقها الأمر `rdc repo policy set <fork> --egress` إلى `none` أو يوسّعها إلى قائمة مضيفين ([الخروج الشبكي للنسخ المتفرعة](/ar/docs/repositories-limits#fork-egress)).
+2. قيّد الشبكة الصادرة للنسخة المتفرعة حيث يسمح التطبيق. تحصل النسخة المتفرعة الجديدة على سياسة `registry`: النسخة نفسها لا تصل إلى أي شيء في الخارج، ومحرك Docker الخاص بها وحده يُنزّل الصور. ويضيّقها الأمر `rdc repo policy set <fork> --egress` إلى `none` أو يوسّعها إلى قائمة مضيفين ([الخروج الشبكي للنسخ المتفرعة](/ar/docs/repositories-limits#fork-egress)).
 
 ## ذات صلة
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: nl
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Een app die forks heeft, wordt in de verwijderopdracht met zijn tag genoemd, hie
 
 ## Wanneer een verplaatsing wordt afgebroken
 
-De opdracht meldt waar de app en elke fork staan: op de oude machine, op de nieuwe, of ertussenin gestopt met volledige gegevens. Bij elk staat de opdracht waarmee het verdergaat. In de meeste gevallen is dat weer dezelfde `rdc repo migrate`, die beide machines bevraagt en verdergaat waar de verplaatsing is gestopt.
+De opdracht meldt waar de app en elke fork staan: op de oude machine, op de nieuwe, of ertussenin gestopt met volledige gegevens. Bij elk staat de opdracht waarmee het verdergaat. In de meeste gevallen is dat weer dezelfde `rdc repo migrate`, die beide machines bevraagt en verdergaat waar de verplaatsing is gestopt. `rdc repo status my-app` noemt ook een verplaatsing die nog openstaat, met beide wegen vooruit: de opdracht die haar afrondt en de opdracht die haar opgeeft.
 
 Wilt u een verplaatsing opgeven terwijl de app nog op de oude machine staat, noem dan hetzelfde doel met `--abandon`:
 
@@ -61,7 +61,7 @@ Wilt u een verplaatsing opgeven terwijl de app nog op de oude machine staat, noe
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-De app blijft waar hij is, en de kopie die op het doel wacht, wordt verwijderd. De opdracht meldt ook wat er van de app en zijn forks draait. Wordt een verplaatsing afgebroken, dan blijft wat daarvoor al gestopt was, gestopt. Vlak na een onderbreking kan het zijn dat de machine de app nog aan het herstarten is: de opdracht vraagt dan om haar over een paar minuten te herhalen. Is de verplaatsing al verder, dan wordt het opgeven geweigerd, met vermelding van de opdracht die de verplaatsing afrondt.
+De app blijft waar hij is, en de kopie die op het doel wacht, wordt verwijderd. De opdracht meldt ook wat er van de app en zijn forks draait. Wordt een verplaatsing afgebroken, dan blijft wat daarvoor al gestopt was, gestopt. Vlak na een onderbreking kan het zijn dat de machine de app nog aan het herstarten is: de opdracht vraagt dan om haar over een paar minuten te herhalen. Is de verplaatsing al verder, dan wordt het opgeven geweigerd, met vermelding van de opdracht die de verplaatsing afrondt. `--abandon` werkt ook voor een app die intussen op zijn oude machine is verwijderd. Alleen een mens kan zo'n verplaatsing opgeven, en alleen zolang de oude machine aantoont dat zij de hele schijf nog heeft.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

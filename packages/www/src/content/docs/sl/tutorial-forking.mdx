@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: sl
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Zato se vaš disk ne napolni. Pet forkov 100 GB velikega repozitorija? Skupaj š
 
 ## Česa forki *ne* podedujejo: skrivnosti repozitorija
 
-Fork je kopija diska izvirnika, zato je v forku tudi vse, kar produkcija hrani na disku: datoteka `.env`, ključ v konfiguracijski datoteki, geslo v nosilcu podatkovne zbirke. Česar fork ne podeduje, so [skrivnosti repozitorija](/sl/docs/repositories-secrets) (`rdc repo secret`): hranjene so ločeno od diska, zato fork začne s praznim seznamom skrivnosti. Produkcijske poverilnice, ki jih hranite tam, ostanejo pri produkciji, odhodni promet novega forka pa se začne s [pravilnikom za odhodni promet](/sl/docs/repositories-limits#fork-egress) `registry`. Vadnica [Upravljanje skrivnosti](/sl/docs/tutorial-managing-secrets) prestavi poverilnice z diska.
+Fork je kopija diska izvirnika, zato je v forku tudi vse, kar produkcija hrani na disku: datoteka `.env`, ključ v konfiguracijski datoteki, geslo v nosilcu podatkovne zbirke. Česar fork ne podeduje, so [skrivnosti repozitorija](/sl/docs/repositories-secrets) (`rdc repo secret`): hranjene so ločeno od diska, zato fork začne s praznim seznamom skrivnosti. Produkcijske poverilnice, ki jih hranite tam, ostanejo pri produkciji, nov fork sam pa ne doseže ničesar zunaj, dokler njegov [pravilnik za odhodni promet](/sl/docs/repositories-limits#fork-egress) ne navede gostitelja. Vadnica [Upravljanje skrivnosti](/sl/docs/tutorial-managing-secrets) prestavi poverilnice z diska.
 
 ## Preverite izolacijo
 

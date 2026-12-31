@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: fr
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -52,7 +52,7 @@ La commande se termine avec le code `1` lorsqu'un dépôt n'a pas pu être lu.
 
 Prévu : l'agent posera deux questions avant un fork de répétition, recommandera le choix le plus restreint et affichera son invite de correction en lecture seule dans la conversation sous la forme « Prompt from Rediacc, revision N ». D'ici là, les deux se règlent à la main :
 
-1. **Sortie réseau** du fork : un nouveau fork reçoit `registry` ; `rdc repo policy set <fork> --egress` définit `none`, `registry`, `open` ou une liste d'hôtes (les registres plus les hôtes listés), voir [Sortie réseau d'un fork](/fr/docs/repositories-limits#fork-egress).
+1. **Sortie réseau** du fork : un nouveau fork reçoit `registry` : le fork lui-même n'atteint donc rien à l'extérieur, et seul son démon Docker télécharge des images. `rdc repo policy set <fork> --egress` définit `none`, `registry`, `open` ou une liste d'hôtes (le fork atteint les hôtes listés), voir [Sortie réseau d'un fork](/fr/docs/repositories-limits#fork-egress).
 2. **Montage des données** : `rdc repo fork --read-only` exécute les conteneurs du fork sur une vue en lecture seule de ses données.
 
 ## Choisir

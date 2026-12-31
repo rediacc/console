@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: da
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Mens volumenet er monteret, får `up()` og `down()` `REDIACC_RAM_DIR`. Mønstere
 
 ## Udgående trafik fra forks
 
-`--egress <policy>` bestemmer, hvad en fork må nå på netværket: `none`, `registry`, `open` eller en kommasepareret liste over værter. `--egress-shells bound|exempt` vælger, om terminal- og VS Code-shells skal følge den politik.
+`--egress <policy>` bestemmer, hvad en fork må nå på netværket: `none`, `registry`, `open` eller en kommasepareret liste over værter. En forks images hentes af dens egen Docker-daemon, fra kendte containerregistre, under alle politikker undtagen `none`. `--egress-shells bound|exempt` vælger, om terminal- og VS Code-shells skal følge den politik.
 
-En fork, som ingen har givet en politik, har `registry`: den når containerregistrene og intet andet. Vil du lade en fork kalde ud, så nævn de adresser, den har brug for: `rdc repo policy set shop:test --egress api.example.com`.
+En fork, som ingen har givet en politik, har `registry`: selve forken når intet udenfor, og kun dens Docker-daemon henter images. Vil du lade forken kalde ud, så nævn de adresser, den har brug for: `rdc repo policy set shop:test --egress api.example.com`. Et program i forken, der selv spørger et register, skal også have det registers vært stående der.
 
 En fork indeholder appens rigtige data og adgangskoder, så det betyder noget, hvem der må åbne dens netværk:
 

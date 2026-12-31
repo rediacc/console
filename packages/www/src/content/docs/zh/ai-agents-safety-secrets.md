@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: zh
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -70,7 +70,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 还有两项做法可以补上剩余的缺口：
 
 1. 不要把生产凭证放进仓库自己的文件。提交进镜像的 `.env`，或在 `up()` 期间写入卷的凭证，都会被复制到每个分叉。请把现有的凭证迁移到每仓库密钥中。
-2. 在应用允许的情况下，限制分叉的出站网络。新分叉使用 `registry` 策略，`rdc repo policy set <fork> --egress` 可以把它收窄为 `none`，或放宽为一份主机列表（[分叉出站](/zh/docs/repositories-limits#fork-egress)）。
+2. 在应用允许的情况下，限制分叉的出站网络。新分叉使用 `registry` 策略：分叉本身访问不到外部的任何地方，只有它的 Docker 守护进程会下载镜像。`rdc repo policy set <fork> --egress` 可以把它收窄为 `none`，或放宽为一份主机列表（[分叉出站](/zh/docs/repositories-limits#fork-egress)）。
 
 ## 相关内容
 

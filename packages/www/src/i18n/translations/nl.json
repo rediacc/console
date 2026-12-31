@@ -5347,7 +5347,7 @@
             },
             {
               "traditional": "Canary-deployment: voert nog steeds niet-geteste code uit op een deel van het echte verkeer",
-              "rediacc": "Geïsoleerde kopie: eigen Docker-daemon en lokale adressen, uitgaand verkeer beperkt tot containerregistries"
+              "rediacc": "Geïsoleerde kopie: eigen Docker-daemon en lokale adressen, en standaard geen aanroepen naar andere systemen"
             }
           ]
         },
@@ -6286,7 +6286,7 @@
         "blurb": "Kloon productie. Val de kopie aan.",
         "meta": {
           "title": "Pentest op een kopie - val een productiekopie aan | Rediacc",
-          "description": "Geïsoleerde productiekopie zonder opgeslagen geheimen, netwerk alleen naar registries. Val de kopie aan en verwijder haar. Productiegegevens blijven gelijk.",
+          "description": "Geïsoleerde productiekopie zonder opgeslagen geheimen, geen weg naar andere systemen. Val de kopie aan en verwijder haar. Productiegegevens blijven gelijk.",
           "keywords": "pentesten, penetratietests, beveiligingstests, kwetsbaarheden scannen, aanval op een kloon"
         },
         "hero": {
@@ -6343,7 +6343,7 @@
           "steps": [
             {
               "title": "Kopiëren",
-              "description": "Maak een kopie van productie. Ze start zonder de opgeslagen geheimen van de repository, en haar uitgaande verkeer is beperkt tot containerregistries. Inloggegevens die in een image of volume zijn ingebouwd, gaan mee, ga dus zorgvuldig met de kopie om.",
+              "description": "Maak een kopie van productie. Ze start zonder de opgeslagen geheimen van de repository, en ze bereikt geen enkel ander systeem. Alleen haar eigen Docker-daemon downloadt images, uit bekende registries. Inloggegevens die in een image of volume zijn ingebouwd, gaan mee, ga dus zorgvuldig met de kopie om.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6407,7 +6407,7 @@
           ]
         },
         "mechanism": {
-          "note": "De testkopie deelt de blokken van het origineel. Ze draait met een eigen Docker-daemon en netwerk, start zonder de opgeslagen geheimen van de repository en bereikt alleen containerregistries. Inloggegevens in een image of volume worden meegekopieerd. Ze deelt de server met de live app, dus een zware test kan die vertragen."
+          "note": "De testkopie deelt de blokken van het origineel. Ze draait met een eigen Docker-daemon en netwerk, start zonder de opgeslagen geheimen van de repository en bereikt geen enkel ander systeem. Inloggegevens in een image of volume worden meegekopieerd. Ze deelt de server met de live app, dus een zware test kan die vertragen."
         },
         "comparison": {
           "title": "Geautomatiseerde pentestplatforms en een kopie om aan te vallen",
@@ -6435,7 +6435,7 @@
           },
           "reach": {
             "heading": "Kies wat de kopie kan bereiken",
-            "body": "Standaard bereikt de kopie alleen containerregistries (waar images worden gedownload), en u kunt de kopie zo instellen dat die niets bereikt. Een test kan dan geen andere systemen aanroepen."
+            "body": "Standaard bereikt de kopie zelf geen enkel ander systeem, dus een test kan niets daarbuiten aanroepen. Alleen de eigen Docker-daemon downloadt images, uit bekende registries, en zelfs dat kan worden uitgeschakeld."
           },
           "delete": {
             "heading": "De kopie start zonder uw opgeslagen geheimen",
@@ -6680,7 +6680,7 @@
             },
             {
               "title": "Kopiëren + testen",
-              "description": "Voor een diepere test forkt u de live app naar een kopie die zonder de opgeslagen geheimen start en alleen containerregistries bereikt. Richt er een scanner op en verwijder daarna de kopie.",
+              "description": "Voor een diepere test forkt u de live app naar een kopie die zonder de opgeslagen geheimen start en geen enkel ander systeem bereikt. Richt er een scanner op en verwijder daarna de kopie.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9522,7 +9522,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediacc-documentatie, “Repository limits”, Fork egress: een nieuwe fork bereikt alleen containerregistry's totdat zijn beleid hosts toevoegt.",
+              "text": "Rediacc-documentatie, “Repository limits”, Fork egress: een nieuwe fork bereikt niets daarbuiten totdat zijn beleid een host noemt. Zijn Docker-daemon downloadt images uit bekende registry's.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11093,7 +11093,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Een testkopie met twee uitgangen: de ene bereikt een containerregistry, de andere stopt vlak voor een ander systeem.",
+        "alt": "Een testkopie: images komen binnen uit een containerregistry, en een aanroep naar een ander systeem wordt tegengehouden voordat die aankomt.",
         "legend": [
           {
             "tone": "fork",
@@ -11101,7 +11101,7 @@
           },
           {
             "tone": "progress",
-            "text": "Standaard: alleen containerregistry's",
+            "text": "Images komen binnen uit bekende registry's",
             "mark": "arrow"
           },
           {
@@ -12397,7 +12397,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "De originele app en de daarvan gemaakte kopie van de agent; de kopie bereikt een containerregistry en één host op de lijst, en de verbinding met elke andere host wordt geweigerd voordat die aankomt.",
+        "alt": "De originele app en de daarvan gemaakte kopie van de agent; images komen binnen uit een containerregistry, de kopie bereikt één host op de lijst, en de verbinding met elke andere host wordt geweigerd voordat die aankomt.",
         "legend": [
           {
             "tone": "fork",
@@ -12408,7 +12408,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Bereikt registry's en de hosts die u opgeeft"
+            "text": "Images komen binnen; calls naar uw hosts"
           },
           {
             "tone": "failed",

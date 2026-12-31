@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: nl
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 ---
 
 Gevoelige wijzigingen volgen de regel van `passwd(1)`: om een geheim te wijzigen, moet u bewijzen dat u de huidige waarde kent. Mensen en agents gaan door dezelfde poort, zonder omweg via het toetsenbord. Geheimen worden ook bij het lezen geredigeerd, zodat een agent een waarde kan volgen zonder die te zien.
@@ -69,7 +69,7 @@ De ingebouwde maatregel is [geheimen per repository](/nl/docs/repositories-secre
 Twee werkwijzen dichten de resterende gaten:
 
 1. Houd inloggegevens van productie uit de eigen bestanden van de repository. Een `.env` die in de image is opgenomen, of inloggegevens die tijdens `up()` naar een volume zijn geschreven, worden naar elke fork gekopieerd. Verplaats bestaande inloggegevens naar geheimen per repository.
-2. Beperk het uitgaande netwerkverkeer van een fork waar de applicatie dat toelaat. Een nieuwe fork krijgt het beleid `registry`, en `rdc repo policy set <fork> --egress` beperkt dat tot `none` of verruimt het tot een lijst met hosts ([Uitgaand verkeer van forks](/nl/docs/repositories-limits#fork-egress)).
+2. Beperk het uitgaande netwerkverkeer van een fork waar de applicatie dat toelaat. Een nieuwe fork krijgt het beleid `registry`: de fork zelf bereikt niets daarbuiten, en alleen zijn Docker-daemon downloadt images. `rdc repo policy set <fork> --egress` beperkt dat tot `none` of verruimt het tot een lijst met hosts ([Uitgaand verkeer van forks](/nl/docs/repositories-limits#fork-egress)).
 
 ## Gerelateerd
 

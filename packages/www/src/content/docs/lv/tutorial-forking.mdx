@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: lv
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Tāpēc jūsu disks nepārpildās. Pieci atzarojumi no 100 GB repozitorija? Jopr
 
 ## Ko atzarojumi *ne*pārmanto: repozitorija noslēpumus
 
-Atzarojums ir oriģināla diska kopija, tāpēc viss, ko produkcijas vide glabā diskā, ir arī atzarojumā: `.env` fails, atslēga konfigurācijas failā, parole datubāzes sējumā. Ko atzarojums nepārmanto, ir [repozitorija noslēpumi](/lv/docs/repositories-secrets) (`rdc repo secret`): tie glabājas atsevišķi no diska, tāpēc atzarojumam sākumā noslēpumu nav. Tur glabātie produkcijas vides piekļuves dati paliek produkcijas videi, un jauna atzarojuma izejošajai datplūsmai sākumā ir spēkā `registry` [izejošās datplūsmas politika](/lv/docs/repositories-limits#fork-egress). Pamācība [Noslēpumu pārvaldība](/lv/docs/tutorial-managing-secrets) parāda, kā piekļuves datus noņemt no diska.
+Atzarojums ir oriģināla diska kopija, tāpēc viss, ko produkcijas vide glabā diskā, ir arī atzarojumā: `.env` fails, atslēga konfigurācijas failā, parole datubāzes sējumā. Ko atzarojums nepārmanto, ir [repozitorija noslēpumi](/lv/docs/repositories-secrets) (`rdc repo secret`): tie glabājas atsevišķi no diska, tāpēc atzarojumam sākumā noslēpumu nav. Tur glabātie produkcijas vides piekļuves dati paliek produkcijas videi, un pats jaunais atzarojums ārpusē nesasniedz neko, līdz tā [izejošās datplūsmas politikā](/lv/docs/repositories-limits#fork-egress) ir nosaukts resursdators. Pamācība [Noslēpumu pārvaldība](/lv/docs/tutorial-managing-secrets) parāda, kā piekļuves datus noņemt no diska.
 
 ## Pārbaudiet izolāciju
 

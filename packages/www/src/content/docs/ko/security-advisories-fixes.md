@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: ko
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -52,7 +52,7 @@ rdc advisory check RDC-2026-0001 my-app@server-1
 
 계획 중: 에이전트는 리허설 포크 전에 두 가지를 묻고 가장 좁은 선택을 추천하며, 수정 프롬프트를 채팅에 "Prompt from Rediacc, revision N"이라는 읽기 전용 항목으로 표시할 예정입니다. 그때까지는 둘 다 직접 설정합니다.
 
-1. 포크의 **네트워크 송신**: 새 포크는 `registry`로 시작하며, `rdc repo policy set <fork> --egress`로 `none`, `registry`, `open` 또는 호스트 목록(레지스트리와 목록의 호스트)을 설정합니다. [포크 송신](/ko/docs/repositories-limits#fork-egress)을 참고하세요.
+1. 포크의 **네트워크 송신**: 새 포크는 `registry`로 시작하므로 포크 자체는 외부의 아무것에도 닿지 않고 포크의 Docker 데몬만 이미지를 내려받습니다. `rdc repo policy set <fork> --egress`로 `none`, `registry`, `open` 또는 호스트 목록(포크가 목록의 호스트에 닿습니다)을 설정합니다. [포크 송신](/ko/docs/repositories-limits#fork-egress)을 참고하세요.
 2. **데이터 마운트**: `rdc repo fork --read-only`는 포크의 컨테이너를 포크 데이터의 읽기 전용 뷰에서 실행합니다.
 
 ## 선택 기준

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: pl
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Gdy wolumin jest zamontowany, `up()` i `down()` otrzymują `REDIACC_RAM_DIR`. Sc
 
 ## Ruch wychodzący forka
 
-`--egress <policy>` określa, do czego fork może łączyć się w sieci: `none`, `registry`, `open` lub lista hostów rozdzielona przecinkami. `--egress-shells bound|exempt` decyduje, czy powłoki terminala i VS Code podlegają tym zasadom.
+`--egress <policy>` określa, do czego fork może łączyć się w sieci: `none`, `registry`, `open` lub lista hostów rozdzielona przecinkami. Obrazy forka pobiera jego własny demon Docker, ze znanych rejestrów kontenerów, przy każdej polityce poza `none`. `--egress-shells bound|exempt` decyduje, czy powłoki terminala i VS Code podlegają tym zasadom.
 
-Fork, któremu nikt nie nadał zasad, ma `registry`: łączy się z rejestrami kontenerów i z niczym więcej. Aby pozwolić mu łączyć się na zewnątrz, podaj potrzebne adresy: `rdc repo policy set shop:test --egress api.example.com`.
+Fork, któremu nikt nie nadał zasad, ma `registry`: sam fork nie łączy się z niczym na zewnątrz, a tylko jego demon Docker pobiera obrazy. Aby pozwolić forkowi łączyć się na zewnątrz, podaj potrzebne adresy: `rdc repo policy set shop:test --egress api.example.com`. Jeśli program w forku sam odpytuje rejestr, na liście musi być także host tego rejestru.
 
 Fork zawiera prawdziwe dane i hasła aplikacji, dlatego ważne jest, kto może otworzyć jego sieć:
 

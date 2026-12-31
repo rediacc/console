@@ -5346,7 +5346,7 @@
             },
             {
               "traditional": "Wdrożenie kanarkowe: nadal uruchamia nieprzetestowany kod na części prawdziwego ruchu",
-              "rediacc": "Izolowana kopia: własny demon Docker i lokalne adresy, ruch wychodzący ograniczony do rejestrów kontenerów"
+              "rediacc": "Izolowana kopia: własny demon Docker i lokalne adresy, a domyślnie żadnych wywołań innych systemów"
             }
           ]
         },
@@ -6285,7 +6285,7 @@
         "blurb": "Sklonuj produkcję. Zaatakuj kopię.",
         "meta": {
           "title": "Pentest na kopii: zaatakuj kopię produkcji | Rediacc",
-          "description": "Utwórz izolowaną kopię produkcji bez zapisanych sekretów, z siecią tylko do rejestrów. Zaatakuj ją, potem usuń. Dane produkcji się nie zmieniają.",
+          "description": "Utwórz izolowaną kopię produkcji bez zapisanych sekretów, bez drogi do innych systemów. Zaatakuj ją, potem usuń. Dane produkcji się nie zmieniają.",
           "keywords": "pentesty, testy penetracyjne, testy bezpieczeństwa, skanowanie podatności, atak na klon"
         },
         "hero": {
@@ -6342,7 +6342,7 @@
           "steps": [
             {
               "title": "Kopia",
-              "description": "Utwórz kopię produkcji. Startuje ona bez sekretów przechowywanych dla repozytorium, a jej ruch wychodzący jest ograniczony do rejestrów kontenerów. Dane logowania wbudowane w obraz lub wolumin przechodzą do kopii, więc obchodź się z nią ostrożnie.",
+              "description": "Utwórz kopię produkcji. Startuje ona bez sekretów przechowywanych dla repozytorium i nie łączy się z żadnym innym systemem. Tylko jej własny demon Docker pobiera obrazy, ze znanych rejestrów. Dane logowania wbudowane w obraz lub wolumin przechodzą do kopii, więc obchodź się z nią ostrożnie.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6406,7 +6406,7 @@
           ]
         },
         "mechanism": {
-          "note": "Kopia testowa współdzieli bloki z oryginałem. Działa z własnym demonem Docker i własną siecią, startuje bez sekretów przechowywanych dla repozytorium i łączy się tylko z rejestrami kontenerów. Dane logowania zawarte w obrazie lub woluminie są kopiowane razem z nimi. Kopia dzieli serwer z działającą aplikacją, więc ciężki test może ją spowolnić."
+          "note": "Kopia testowa współdzieli bloki z oryginałem. Działa z własnym demonem Docker i własną siecią, startuje bez sekretów przechowywanych dla repozytorium i nie łączy się z żadnym innym systemem. Dane logowania zawarte w obrazie lub woluminie są kopiowane razem z nimi. Kopia dzieli serwer z działającą aplikacją, więc ciężki test może ją spowolnić."
         },
         "comparison": {
           "title": "Platformy do automatycznych pentestów a kopia do atakowania",
@@ -6434,7 +6434,7 @@
           },
           "reach": {
             "heading": "Wybierz, z czym kopia może się łączyć",
-            "body": "Domyślnie kopia łączy się tylko z rejestrami kontenerów (skąd pobiera się obrazy), a można ustawić, by nie łączyła się z niczym. Wtedy test nie może wywołać innych systemów."
+            "body": "Domyślnie sama kopia nie łączy się z żadnym innym systemem, więc test nie może wywołać niczego na zewnątrz. Tylko jej własny demon Docker pobiera obrazy, ze znanych rejestrów, a nawet to można wyłączyć."
           },
           "delete": {
             "heading": "Kopia startuje bez przechowywanych sekretów",
@@ -6679,7 +6679,7 @@
             },
             {
               "title": "Kopia i test",
-              "description": "Do głębszego testu zrób fork działającej aplikacji, czyli kopię, która startuje bez przechowywanych sekretów i łączy się tylko z rejestrami kontenerów. Skieruj na nią dowolny skaner, a potem usuń kopię.",
+              "description": "Do głębszego testu zrób fork działającej aplikacji, czyli kopię, która startuje bez przechowywanych sekretów i nie łączy się z żadnym innym systemem. Skieruj na nią dowolny skaner, a potem usuń kopię.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9517,7 +9517,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Dokumentacja Rediacc, „Repository limits”, Fork egress: nowy fork łączy się tylko z rejestrami kontenerów, dopóki jego polityka nie doda hostów.",
+              "text": "Dokumentacja Rediacc, „Repository limits”, Fork egress: nowy fork nie łączy się z niczym na zewnątrz, dopóki jego polityka nie wskaże hosta. Jego demon Docker pobiera obrazy ze znanych rejestrów.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11088,7 +11088,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Kopia testowa z dwiema drogami na zewnątrz: jedna dociera do rejestru kontenerów, druga zatrzymuje się przed innym systemem.",
+        "alt": "Kopia testowa: obrazy przychodzą z rejestru kontenerów, a wywołanie innego systemu zostaje zatrzymane, zanim tam dotrze.",
         "legend": [
           {
             "tone": "fork",
@@ -11096,7 +11096,7 @@
           },
           {
             "tone": "progress",
-            "text": "Domyślnie: tylko rejestry kontenerów",
+            "text": "Obrazy przychodzą ze znanych rejestrów",
             "mark": "arrow"
           },
           {
@@ -12392,7 +12392,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Oryginalna aplikacja i utworzona z niej kopia agenta; kopia dociera do rejestru kontenerów i jednego hosta z listy, a połączenie z każdym innym hostem jest odrzucane, zanim tam dotrze.",
+        "alt": "Oryginalna aplikacja i utworzona z niej kopia agenta; obrazy przychodzą z rejestru kontenerów, kopia dociera do jednego hosta z listy, a połączenie z każdym innym hostem jest odrzucane, zanim tam dotrze.",
         "legend": [
           {
             "tone": "fork",
@@ -12403,7 +12403,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Dociera do rejestrów i hostów z twojej listy"
+            "text": "Obrazy wchodzą; wywołania do hostów z listy"
           },
           {
             "tone": "failed",

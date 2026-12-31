@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: fr
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -82,7 +82,7 @@ C'est pourquoi votre disque n'explose pas. Cinq forks d'un dépôt de 100 Go ? T
 
 ## Ce que les forks n'héritent *pas* : les secrets par dépôt
 
-Un fork est une copie du disque du parent, donc tout ce que la production garde sur disque se retrouve aussi dans le fork : un fichier `.env`, une clé dans un fichier de configuration, un mot de passe dans un volume de base de données. Ce que le fork n'hérite pas, ce sont les [secrets par dépôt](/fr/docs/repositories-secrets) (`rdc repo secret`) : ils vivent à part du disque, si bien qu'un fork démarre avec une table de secrets vide. Les identifiants de production conservés là restent avec la production, et le réseau sortant d'un nouveau fork démarre avec la [politique de sortie](/fr/docs/repositories-limits#fork-egress) `registry`. Le tutoriel [Gérer les secrets](/fr/docs/tutorial-managing-secrets) sort les identifiants du disque.
+Un fork est une copie du disque du parent, donc tout ce que la production garde sur disque se retrouve aussi dans le fork : un fichier `.env`, une clé dans un fichier de configuration, un mot de passe dans un volume de base de données. Ce que le fork n'hérite pas, ce sont les [secrets par dépôt](/fr/docs/repositories-secrets) (`rdc repo secret`) : ils vivent à part du disque, si bien qu'un fork démarre avec une table de secrets vide. Les identifiants de production conservés là restent avec la production, et un nouveau fork lui-même n'atteint rien à l'extérieur tant que sa [politique de sortie](/fr/docs/repositories-limits#fork-egress) ne nomme pas d'hôte. Le tutoriel [Gérer les secrets](/fr/docs/tutorial-managing-secrets) sort les identifiants du disque.
 
 ## Vérifier l'isolation
 

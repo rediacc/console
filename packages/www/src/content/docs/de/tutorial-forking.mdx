@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: de
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -82,7 +82,7 @@ Deshalb läuft Ihr Speicher nicht voll. Fünf Forks eines 100-GB-Repos? Insgesam
 
 ## Was Forks *nicht* erben: Secrets pro Repository
 
-Ein Fork ist eine Kopie der Platte des Parents, daher ist alles, was die Produktion auf der Platte hält, auch im Fork: eine `.env`-Datei, ein Schlüssel in einer Konfigurationsdatei, ein Passwort in einem Datenbank-Volume. Nicht geerbt werden [Secrets pro Repository](/de/docs/repositories-secrets) (`rdc repo secret`): Sie liegen getrennt von der Platte, daher startet ein Fork mit einer leeren Secrets-Map. Dort abgelegte Produktions-Zugangsdaten bleiben bei der Produktion, und das ausgehende Netzwerk eines neuen Forks beginnt mit der [Egress-Richtlinie](/de/docs/repositories-limits#fork-egress) `registry`. Das Tutorial [Secrets verwalten](/de/docs/tutorial-managing-secrets) holt Zugangsdaten von der Platte.
+Ein Fork ist eine Kopie der Platte des Parents, daher ist alles, was die Produktion auf der Platte hält, auch im Fork: eine `.env`-Datei, ein Schlüssel in einer Konfigurationsdatei, ein Passwort in einem Datenbank-Volume. Nicht geerbt werden [Secrets pro Repository](/de/docs/repositories-secrets) (`rdc repo secret`): Sie liegen getrennt von der Platte, daher startet ein Fork mit einer leeren Secrets-Map. Dort abgelegte Produktions-Zugangsdaten bleiben bei der Produktion, und ein neuer Fork selbst erreicht nichts außerhalb, bis seine [Egress-Richtlinie](/de/docs/repositories-limits#fork-egress) einen Host nennt. Das Tutorial [Secrets verwalten](/de/docs/tutorial-managing-secrets) holt Zugangsdaten von der Platte.
 
 ## Isolation verifizieren
 

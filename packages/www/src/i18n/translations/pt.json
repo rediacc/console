@@ -5118,7 +5118,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Documentação da Rediacc, \"Repository limits\", Fork egress: um fork novo só alcança registos de contentores até a sua política acrescentar anfitriões.",
+              "text": "Documentação da Rediacc, \"Repository limits\", Fork egress: um fork novo não alcança nada no exterior até a sua política indicar um anfitrião. O seu daemon Docker descarrega imagens de registos conhecidos.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -5376,7 +5376,7 @@
           "steps": [
             {
               "title": "Copiar",
-              "description": "Faça uma cópia da produção. Arranca sem os segredos guardados do repositório, e o seu tráfego de saída fica limitado aos registos de contentores. As credenciais incluídas numa imagem ou num volume vão com ela, por isso trate a cópia com cuidado.",
+              "description": "Faça uma cópia da produção. Arranca sem os segredos guardados do repositório e não alcança nenhum outro sistema. Apenas o seu próprio daemon Docker descarrega imagens, de registos conhecidos. As credenciais incluídas numa imagem ou num volume vão com ela, por isso trate a cópia com cuidado.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -5396,10 +5396,10 @@
         },
         "label": "Pentest numa Cópia",
         "mechanism": {
-          "note": "A cópia de teste partilha os blocos do original. Corre com o seu próprio daemon Docker e rede, arranca sem os segredos guardados do repositório e só alcança registos de contentores. As credenciais dentro de uma imagem ou de um volume são copiadas com ela. A cópia partilha o servidor com a aplicação em produção, por isso um teste pesado pode tornar mais lenta a aplicação em produção."
+          "note": "A cópia de teste partilha os blocos do original. Corre com o seu próprio daemon Docker e rede, arranca sem os segredos guardados do repositório e não alcança nenhum outro sistema. As credenciais dentro de uma imagem ou de um volume são copiadas com ela. A cópia partilha o servidor com a aplicação em produção, por isso um teste pesado pode tornar mais lenta a aplicação em produção."
         },
         "meta": {
-          "description": "Crie uma cópia isolada da produção sem segredos guardados e com rede só para registos. Ataque a cópia e depois elimine-a. Os dados de produção não mudam.",
+          "description": "Crie uma cópia isolada da produção sem segredos guardados e sem caminho para outros sistemas. Ataque a cópia e elimine-a. Os dados de produção não mudam.",
           "keywords": "pentesting, teste de intrusão, testes de segurança, análise de vulnerabilidades, ataque a clone",
           "title": "Pentest numa Cópia - Ataque uma Cópia da Produção | Rediacc"
         },
@@ -5467,7 +5467,7 @@
           },
           "reach": {
             "heading": "Escolha o que a cópia pode alcançar",
-            "body": "Por predefinição, a cópia só alcança registos de contentores (de onde as imagens são descarregadas) e pode ser configurada para não alcançar nada. Assim, um teste não consegue contactar outros sistemas."
+            "body": "Por predefinição, a própria cópia não alcança nenhum outro sistema, pelo que um teste não consegue contactar o exterior. Apenas o seu próprio daemon Docker descarrega imagens, de registos conhecidos, e até isso pode ser desligado."
           },
           "delete": {
             "heading": "A cópia arranca sem os seus segredos guardados",
@@ -6030,7 +6030,7 @@
             },
             {
               "title": "Copiar + Testar",
-              "description": "Para um teste mais profundo, faça um fork da aplicação em produção para uma cópia que arranca sem os segredos guardados e só alcança registos de contentores. Aponte qualquer scanner para ela e depois elimine a cópia.",
+              "description": "Para um teste mais profundo, faça um fork da aplicação em produção para uma cópia que arranca sem os segredos guardados e não alcança nenhum outro sistema. Aponte qualquer scanner para ela e depois elimine a cópia.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -8462,7 +8462,7 @@
             },
             {
               "traditional": "Implementação canary: ainda executa código não testado em parte do tráfego de produção",
-              "rediacc": "Cópia isolada: o seu próprio daemon Docker e endereços locais, tráfego de saída limitado a registos de contentores"
+              "rediacc": "Cópia isolada: o seu próprio daemon Docker e endereços locais, e por predefinição sem ligações a outros sistemas"
             }
           ],
           "title": "Porque é que uma cópia é um local seguro para testar atualizações",
@@ -11098,7 +11098,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Uma cópia de teste com duas saídas: uma chega a um registo de contentores, a outra é travada antes de outro sistema.",
+        "alt": "Uma cópia de teste: as imagens chegam de um registo de contentores, e uma ligação a outro sistema é travada antes de chegar.",
         "legend": [
           {
             "tone": "fork",
@@ -11106,7 +11106,7 @@
           },
           {
             "tone": "progress",
-            "text": "Por predefinição: apenas registos de contentores",
+            "text": "As imagens vêm de registos conhecidos",
             "mark": "arrow"
           },
           {
@@ -12402,7 +12402,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "A aplicação original e a cópia do agente feita a partir dela; a cópia chega a um registo de contentores e a um anfitrião indicado, e a ligação a qualquer outro anfitrião é recusada antes de chegar.",
+        "alt": "A aplicação original e a cópia do agente feita a partir dela; as imagens chegam de um registo de contentores, a cópia chega a um anfitrião indicado, e a ligação a qualquer outro anfitrião é recusada antes de chegar.",
         "legend": [
           {
             "tone": "fork",
@@ -12413,7 +12413,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Chega aos registos e aos anfitriões que indicar"
+            "text": "Imagens entram; ligações só aos indicados"
           },
           {
             "tone": "failed",

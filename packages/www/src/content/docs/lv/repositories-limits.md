@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: lv
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Kamēr sējums ir piemontēts, `up()` un `down()` saņem `REDIACC_RAM_DIR`. Shē
 
 ## Atzarojuma izejošā datplūsma
 
-`--egress <policy>` nosaka, ko atzarojums var sasniegt tīklā: `none`, `registry`, `open` vai ar komatiem atdalītu resursdatoru sarakstu. `--egress-shells bound|exempt` nosaka, vai šī politika attiecas uz termināļa un VS Code čaulām.
+`--egress <policy>` nosaka, ko atzarojums var sasniegt tīklā: `none`, `registry`, `open` vai ar komatiem atdalītu resursdatoru sarakstu. Atzarojuma attēlus no zināmiem konteineru reģistriem lejupielādē tā paša Docker dēmons ar jebkuru politiku, izņemot `none`. `--egress-shells bound|exempt` nosaka, vai šī politika attiecas uz termināļa un VS Code čaulām.
 
-Atzarojumam, kuram neviens nav piešķīris politiku, ir `registry`: tas sasniedz konteineru reģistrus un neko citu. Lai atļautu atzarojumam savienoties uz āru, norādiet tam vajadzīgās adreses: `rdc repo policy set shop:test --egress api.example.com`.
+Atzarojumam, kuram neviens nav piešķīris politiku, ir `registry`: pats atzarojums ārpusē nesasniedz neko, un attēlus lejupielādē tikai tā Docker dēmons. Lai atļautu atzarojumam savienoties uz āru, norādiet tam vajadzīgās adreses: `rdc repo policy set shop:test --egress api.example.com`. Ja programma atzarojumā pati vēršas pie reģistra, tur jābūt norādītam arī šī reģistra resursdatoram.
 
 Atzarojumā ir lietotnes īstie dati un paroles, tāpēc ir svarīgi, kurš drīkst atvērt tā tīklu:
 

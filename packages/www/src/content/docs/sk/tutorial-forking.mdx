@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: sk
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Preto sa vám disk nezaplní. Päť forkov repozitára so 100 GB? Spolu stále p
 
 ## Čo forky *nededia*: tajomstvá repozitára
 
-Fork je kópia disku rodiča, takže všetko, čo produkcia ukladá na disk, je aj vo forku: súbor `.env`, kľúč v konfiguračnom súbore, heslo vo zväzku databázy. Fork nededí [tajomstvá repozitára](/sk/docs/repositories-secrets) (`rdc repo secret`): sú uložené oddelene od disku, takže fork sa začína s prázdnym zoznamom tajomstiev. Produkčné prihlasovacie údaje uložené tam zostávajú produkcii a odchádzajúca prevádzka nového forku sa na začiatku riadi [politikou odchádzajúcej prevádzky](/sk/docs/repositories-limits#fork-egress) `registry`. Ako presunúť prihlasovacie údaje z disku, ukazuje tutoriál [Správa tajomstiev](/sk/docs/tutorial-managing-secrets).
+Fork je kópia disku rodiča, takže všetko, čo produkcia ukladá na disk, je aj vo forku: súbor `.env`, kľúč v konfiguračnom súbore, heslo vo zväzku databázy. Fork nededí [tajomstvá repozitára](/sk/docs/repositories-secrets) (`rdc repo secret`): sú uložené oddelene od disku, takže fork sa začína s prázdnym zoznamom tajomstiev. Produkčné prihlasovacie údaje uložené tam zostávajú produkcii a samotný nový fork sa nedostane k ničomu vonku, kým jeho [politika odchádzajúcej prevádzky](/sk/docs/repositories-limits#fork-egress) nevymenuje hostiteľa. Ako presunúť prihlasovacie údaje z disku, ukazuje tutoriál [Správa tajomstiev](/sk/docs/tutorial-managing-secrets).
 
 ## Overenie izolácie
 

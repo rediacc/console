@@ -5350,7 +5350,7 @@
             },
             {
               "traditional": "Kanári telepítés: a teszteletlen kód így is valódi forgalom egy részén fut",
-              "rediacc": "Elszigetelt másolat: saját Docker-démon és helyi címek, kimenő forgalom csak a konténer-nyilvántartók felé"
+              "rediacc": "Elszigetelt másolat: saját Docker-démon és helyi címek, alapértelmezés szerint nem hív más rendszereket"
             }
           ]
         },
@@ -6289,7 +6289,7 @@
         "blurb": "Klónozza az éles rendszert. Támadja a másolatot.",
         "meta": {
           "title": "Pentest az éles rendszer másolatán | Rediacc",
-          "description": "Elszigetelt másolat az éles rendszerről, tárolt titkok nélkül, hálózat csak a registrykhez. Támadja a másolatot, majd törölje. Az éles adatok nem változnak.",
+          "description": "Elszigetelt másolat az éles rendszerről, tárolt titkok nélkül, út más rendszerek felé nincs. Támadja a másolatot, majd törölje. Az éles adatok nem változnak.",
           "keywords": "pentest, behatolástesztelés, biztonsági tesztelés, sebezhetőség-vizsgálat, klón támadása"
         },
         "hero": {
@@ -6346,7 +6346,7 @@
           "steps": [
             {
               "title": "Másolás",
-              "description": "Készítsen másolatot az éles rendszerről. Az adattár tárolt titkai nélkül indul, és kimenő forgalma a konténer-nyilvántartókra korlátozódik. A lemezképbe vagy kötetbe beépített hitelesítő adatok átkerülnek, ezért bánjon óvatosan a másolattal.",
+              "description": "Készítsen másolatot az éles rendszerről. Az adattár tárolt titkai nélkül indul, és semmilyen más rendszert nem ér el. A lemezképeket csak a saját Docker-démonja tölti le, ismert nyilvántartókból. A lemezképbe vagy kötetbe beépített hitelesítő adatok átkerülnek, ezért bánjon óvatosan a másolattal.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6410,7 +6410,7 @@
           ]
         },
         "mechanism": {
-          "note": "A tesztmásolat osztozik az eredeti blokkjain. Saját Docker-démonnal és hálózattal fut, az adattár tárolt titkai nélkül indul, és csak a konténer-nyilvántartókat éri el. A lemezképben vagy kötetben lévő hitelesítő adatok vele együtt másolódnak. A másolat egy kiszolgálón osztozik az éles alkalmazással, így egy nehéz teszt lelassíthatja azt."
+          "note": "A tesztmásolat osztozik az eredeti blokkjain. Saját Docker-démonnal és hálózattal fut, az adattár tárolt titkai nélkül indul, és semmilyen más rendszert nem ér el. A lemezképben vagy kötetben lévő hitelesítő adatok vele együtt másolódnak. A másolat egy kiszolgálón osztozik az éles alkalmazással, így egy nehéz teszt lelassíthatja azt."
         },
         "comparison": {
           "title": "Automatizált pentest-platformok és támadható másolat",
@@ -6438,7 +6438,7 @@
           },
           "reach": {
             "heading": "Válassza ki, mit érhet el a másolat",
-            "body": "Alapértelmezés szerint a másolat csak a konténer-nyilvántartókat éri el (ahonnan a lemezképek letöltődnek), és beállítható, hogy semmit se érjen el. Így a teszt nem léphet kapcsolatba más rendszerekkel."
+            "body": "Alapértelmezés szerint maga a másolat semmilyen más rendszert nem ér el, így a teszt nem tud kifelé kapcsolódni. A lemezképeket csak a saját Docker-démonja tölti le, ismert nyilvántartókból, és még ez is kikapcsolható."
           },
           "delete": {
             "heading": "A másolat a tárolt titkok nélkül indul",
@@ -6683,7 +6683,7 @@
             },
             {
               "title": "Másolás + teszt",
-              "description": "Alaposabb teszthez forkolja az éles alkalmazást egy olyan másolatba, amely a tárolt titkok nélkül indul, és csak a konténer-nyilvántartókat éri el. Irányítson rá bármilyen ellenőrző eszközt, majd törölje a másolatot.",
+              "description": "Alaposabb teszthez forkolja az éles alkalmazást egy olyan másolatba, amely a tárolt titkok nélkül indul, és semmilyen más rendszert nem ér el. Irányítson rá bármilyen ellenőrző eszközt, majd törölje a másolatot.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9525,7 +9525,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediacc dokumentáció, „Repository limits”, Fork egress: az új fork csak konténer-nyilvántartókat ér el, amíg a szabályzata nem ad hozzá gazdagépeket.",
+              "text": "Rediacc dokumentáció, „Repository limits”, Fork egress: az új fork semmit sem ér el kifelé, amíg a szabályzata meg nem nevez egy gazdagépet. A Docker-démonja ismert nyilvántartókból tölti le a lemezképeket.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11096,7 +11096,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Tesztmásolat két kifelé vezető úttal: az egyik elér egy konténer-nyilvántartót, a másik egy másik rendszer előtt megáll.",
+        "alt": "Tesztmásolat: a lemezképek egy konténer-nyilvántartóból érkeznek be, a másik rendszer felé indított hívás pedig még a megérkezés előtt megáll.",
         "legend": [
           {
             "tone": "fork",
@@ -11104,7 +11104,7 @@
           },
           {
             "tone": "progress",
-            "text": "Alapból: csak konténer-nyilvántartók",
+            "text": "Lemezképek ismert nyilvántartókból",
             "mark": "arrow"
           },
           {
@@ -12400,7 +12400,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Az eredeti alkalmazás és az ügynök belőle készült másolata; a másolat elér egy konténer-nyilvántartót és egy felsorolt gazdagépet, a kapcsolatát bármely más gazdagéphez pedig még a megérkezés előtt elutasítják.",
+        "alt": "Az eredeti alkalmazás és az ügynök belőle készült másolata; a lemezképek egy konténer-nyilvántartóból érkeznek be, a másolat elér egy felsorolt gazdagépet, a kapcsolatát bármely más gazdagéphez pedig még a megérkezés előtt elutasítják.",
         "legend": [
           {
             "tone": "fork",
@@ -12411,7 +12411,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Eléri a nyilvántartókat és a felsorolt gazdagépeket"
+            "text": "Lemezképek be; hívás a felsorolt gépekre"
           },
           {
             "tone": "failed",

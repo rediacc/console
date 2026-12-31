@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: ja
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -82,7 +82,7 @@ echo "Hello from production" > index.html
 
 ## フォークが*引き継がない*もの: リポジトリごとのシークレット
 
-フォークは親のディスクのコピーなので、本番がディスクに置いているものはすべてフォークにも含まれます。`.env`ファイル、設定ファイル内のキー、データベースボリューム内のパスワードなどです。フォークが引き継がないのは、[リポジトリごとのシークレット](/ja/docs/repositories-secrets)(`rdc repo secret`)です。これはディスクとは別に保存されるため、フォークは空のシークレットマップで起動します。そこに保管した本番の認証情報は本番に残り、新しいフォークの外向きのネットワークは`registry`の[送信ポリシー](/ja/docs/repositories-limits#fork-egress)から始まります。認証情報をディスクの外へ移す方法は、[シークレットの管理](/ja/docs/tutorial-managing-secrets)チュートリアルで扱います。
+フォークは親のディスクのコピーなので、本番がディスクに置いているものはすべてフォークにも含まれます。`.env`ファイル、設定ファイル内のキー、データベースボリューム内のパスワードなどです。フォークが引き継がないのは、[リポジトリごとのシークレット](/ja/docs/repositories-secrets)(`rdc repo secret`)です。これはディスクとは別に保存されるため、フォークは空のシークレットマップで起動します。そこに保管した本番の認証情報は本番に残り、新しいフォーク自体は、その[送信ポリシー](/ja/docs/repositories-limits#fork-egress)でホストが指定されるまで、外部のどこにも到達しません。認証情報をディスクの外へ移す方法は、[シークレットの管理](/ja/docs/tutorial-managing-secrets)チュートリアルで扱います。
 
 ## 分離を確認する
 

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: fi
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Sovellus, jolla on haaraumia, nimetään poistokomennossa tunnisteensa (tag) kan
 
 ## Kun siirto keskeytyy
 
-Komento kertoo, missä sovellus ja kukin haarauma on: vanhalla koneella, uudella koneella vai pysäytettynä siinä välissä, data täydellisenä. Kunkin vieressä on komento, jolla jatketaan. Useimmiten se on sama `rdc repo migrate` uudelleen: se kysyy molemmilta koneilta ja jatkaa siitä, mihin siirto pysähtyi.
+Komento kertoo, missä sovellus ja kukin haarauma on: vanhalla koneella, uudella koneella vai pysäytettynä siinä välissä, data täydellisenä. Kunkin vieressä on komento, jolla jatketaan. Useimmiten se on sama `rdc repo migrate` uudelleen: se kysyy molemmilta koneilta ja jatkaa siitä, mihin siirto pysähtyi. `rdc repo status my-app` nimeää myös siirron, joka on yhä kesken, ja molemmat tavat edetä: komennon, joka vie sen loppuun, ja komennon, joka luopuu siitä.
 
 Jos haluat luopua siirrosta, kun sovellus on vielä vanhalla koneella, anna sama kohde ja valitsin `--abandon`:
 
@@ -61,7 +61,7 @@ Jos haluat luopua siirrosta, kun sovellus on vielä vanhalla koneella, anna sama
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Sovellus pysyy paikallaan, ja kohteessa odottava kopio poistetaan. Komento kertoo myös, mitkä sovelluksesta ja sen haaraumista ovat käynnissä. Keskeytyvä siirto jättää pysäytetyksi sen, joka oli pysäytettynä ennen siirtoa. Heti keskeytyksen jälkeen kone voi vielä olla käynnistämässä sovellusta uudelleen: silloin komento pyytää ajamaan sen uudelleen muutaman minuutin kuluttua. Jos siirto on edennyt pidemmälle, luopuminen hylätään, ja ilmoitus nimeää komennon, joka vie siirron loppuun.
+Sovellus pysyy paikallaan, ja kohteessa odottava kopio poistetaan. Komento kertoo myös, mitkä sovelluksesta ja sen haaraumista ovat käynnissä. Keskeytyvä siirto jättää pysäytetyksi sen, joka oli pysäytettynä ennen siirtoa. Heti keskeytyksen jälkeen kone voi vielä olla käynnistämässä sovellusta uudelleen: silloin komento pyytää ajamaan sen uudelleen muutaman minuutin kuluttua. Jos siirto on edennyt pidemmälle, luopuminen hylätään, ja ilmoitus nimeää komennon, joka vie siirron loppuun. `--abandon` toimii myös sovellukselle, joka on sillä välin poistettu vanhalta koneeltaan. Vain ihminen voi luopua tällaisesta siirrosta, ja vain niin kauan kuin vanha kone osoittaa, että sillä on yhä koko levy.
 
 ![Säilön live-migraatio](/img/repo-migrate-flow.svg)
 

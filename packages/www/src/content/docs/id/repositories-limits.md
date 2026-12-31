@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: id
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Selama volume terpasang, `up()` dan `down()` menerima `REDIACC_RAM_DIR`. Polanya
 
 ## Egress fork
 
-`--egress <policy>` menetapkan apa yang boleh dijangkau sebuah fork di jaringan: `none`, `registry`, `open`, atau daftar host yang dipisahkan koma. `--egress-shells bound|exempt` memilih apakah shell terminal dan VS Code mengikuti kebijakan itu.
+`--egress <policy>` menetapkan apa yang boleh dijangkau sebuah fork di jaringan: `none`, `registry`, `open`, atau daftar host yang dipisahkan koma. Image sebuah fork diunduh oleh daemon Docker miliknya, dari registry kontainer yang dikenal, pada setiap kebijakan kecuali `none`. `--egress-shells bound|exempt` memilih apakah shell terminal dan VS Code mengikuti kebijakan itu.
 
-Fork yang tidak diberi kebijakan oleh siapa pun memakai `registry`: fork itu dapat menjangkau registry kontainer dan tidak ada yang lain. Agar sebuah fork dapat menghubungi ke luar, sebutkan alamat yang dibutuhkannya: `rdc repo policy set shop:test --egress api.example.com`.
+Fork yang tidak diberi kebijakan oleh siapa pun memakai `registry`: fork itu sendiri tidak menjangkau apa pun di luar, dan hanya daemon Docker-nya yang mengunduh image. Agar sebuah fork dapat menghubungi ke luar, sebutkan alamat yang dibutuhkannya: `rdc repo policy set shop:test --egress api.example.com`. Program di dalam fork yang menghubungi registry sendiri memerlukan host registry itu juga di sana.
 
 Fork menyimpan data dan kata sandi asli aplikasi, sehingga penting siapa yang boleh membuka jaringannya:
 

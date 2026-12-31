@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: ja
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ rdc repo policy set my-app --clear-limits
 
 ## フォークの外向き通信
 
-`--egress <policy>`は、フォークがネットワークで到達できる範囲を設定します。`none`、`registry`、`open`、またはカンマ区切りのホストの一覧です。`--egress-shells bound|exempt`は、ターミナルとVS Codeのシェルが、そのポリシーに従うかどうかを選びます。
+`--egress <policy>`は、フォークがネットワークで到達できる範囲を設定します。`none`、`registry`、`open`、またはカンマ区切りのホストの一覧です。フォークのイメージは、`none`以外のどのポリシーでも、フォーク専用のDockerデーモンが既知のコンテナーレジストリからダウンロードします。`--egress-shells bound|exempt`は、ターミナルとVS Codeのシェルが、そのポリシーに従うかどうかを選びます。
 
-誰もポリシーを与えていないフォークは`registry`になります。コンテナーレジストリには到達でき、それ以外のどこにも到達できません。外部と通信させるには、必要なアドレスを指定します：`rdc repo policy set shop:test --egress api.example.com`。
+誰もポリシーを与えていないフォークは`registry`になります。フォーク自体は外部のどこにも到達できず、そのDockerデーモンだけがイメージをダウンロードします。フォークを外部と通信させるには、必要なアドレスを指定します：`rdc repo policy set shop:test --egress api.example.com`。フォーク内のプログラムが自分でレジストリに問い合わせる場合は、そのレジストリのホストも指定する必要があります。
 
 フォークはアプリの実際のデータとパスワードを持っているため、誰がそのネットワークを開けるかが重要です。
 

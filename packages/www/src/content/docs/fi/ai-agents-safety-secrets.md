@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: fi
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 ---
 
 Arkaluonteiset muutokset noudattavat `passwd(1)`-sääntöä: salaisuuden voi vaihtaa vain todistamalla, että tietää nykyisen arvon. Ihmiset ja agentit kulkevat saman portin kautta, eikä sitä voi ohittaa näppäimistöllä. Salaisuudet myös peitetään luettaessa, joten agentti voi seurata arvoa näkemättä sitä.
@@ -69,7 +69,7 @@ Sisäänrakennettu suojakeino ovat [säilökohtaiset salaisuudet](/fi/docs/repos
 Kaksi käytäntöä paikkaa jäljelle jäävät aukot:
 
 1. Pidä tuotannon tunnistetiedot poissa säilön omista tiedostoista. Levykuvaan viety `.env` tai `up()`-vaiheessa taltiolle kirjoitettu tunnistetieto kopioituu jokaiseen haaraumaan. Siirrä olemassa olevat säilökohtaisiin salaisuuksiin.
-2. Rajoita haarauman lähtevää verkkoliikennettä, jos sovellus sen sallii. Uusi haarauma saa `registry`-käytännön, ja `rdc repo policy set <fork> --egress` kaventaa sen arvoon `none` tai laajentaa sen isäntäluetteloon ([Haarauman lähtevä liikenne](/fi/docs/repositories-limits#fork-egress)).
+2. Rajoita haarauman lähtevää verkkoliikennettä, jos sovellus sen sallii. Uusi haarauma saa `registry`-käytännön: haarauma itse ei tavoita mitään ulkopuolista, ja vain sen Docker-daemon lataa levykuvia. `rdc repo policy set <fork> --egress` kaventaa sen arvoon `none` tai laajentaa sen isäntäluetteloon ([Haarauman lähtevä liikenne](/fi/docs/repositories-limits#fork-egress)).
 
 ## Aiheeseen liittyvää
 

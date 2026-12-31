@@ -297,7 +297,7 @@ export const homeChats: readonly SampleChat[] = chatsOf(HOME_CHAT_IDS);
  * The /ai hero's player (the home hero's player, HomeChatPlayer.tsx), in order (phase 5, 2026-12-13): it leads
  * with the approval story (the vulnerability chat: rehearse on a fork, snapshot, a passkey for the one production
  * command, apply, re-check, summary), then a read-only check that runs without any approval, then a fork, whose
- * copy starts with an empty secrets map and reaches only container registries.
+ * copy starts with an empty secrets map and reaches no other system.
  */
 export const AI_CHAT_IDS = ['fix-a-cve', 'check-backups', 'fork-a-repo'] as const;
 

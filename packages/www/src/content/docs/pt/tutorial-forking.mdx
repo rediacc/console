@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: pt
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 sourceCommit: "4ec99fab25c63723dfcdc4bb6dde189ef5bf8a1b"
 ---
 
@@ -82,7 +82,7 @@ Se o repositório pai mudar mais tarde, o seu fork fica onde estava.
 
 ## O que os forks *não* herdam: segredos por repositório
 
-Um fork é uma cópia do disco do parent, pelo que tudo o que a produção guarda em disco está também no fork: um ficheiro `.env`, uma chave num ficheiro de configuração, uma palavra-passe num volume de base de dados. O que o fork não herda são os [segredos por repositório](/pt/docs/repositories-secrets) (`rdc repo secret`): vivem separados do disco, pelo que um fork arranca com um mapa de segredos vazio. As credenciais de produção guardadas aí ficam com a produção, e a rede de saída de um novo fork começa com a [política de saída](/pt/docs/repositories-limits#fork-egress) `registry`. O tutorial [Gerir Segredos](/pt/docs/tutorial-managing-secrets) tira as credenciais do disco.
+Um fork é uma cópia do disco do parent, pelo que tudo o que a produção guarda em disco está também no fork: um ficheiro `.env`, uma chave num ficheiro de configuração, uma palavra-passe num volume de base de dados. O que o fork não herda são os [segredos por repositório](/pt/docs/repositories-secrets) (`rdc repo secret`): vivem separados do disco, pelo que um fork arranca com um mapa de segredos vazio. As credenciais de produção guardadas aí ficam com a produção, e um novo fork, ele próprio, não alcança nada no exterior até a sua [política de saída](/pt/docs/repositories-limits#fork-egress) indicar um anfitrião. O tutorial [Gerir Segredos](/pt/docs/tutorial-managing-secrets) tira as credenciais do disco.
 
 ## Verificar o isolamento
 

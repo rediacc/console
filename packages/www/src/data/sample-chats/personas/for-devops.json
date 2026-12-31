@@ -15,7 +15,7 @@
     },
     {
       "role": "assistant",
-      "text": "Forking nextcloud now. nextcloud:upgrade is ready, with an empty secrets map and only container registries reachable.",
+      "text": "Forking nextcloud now. nextcloud:upgrade is ready, with an empty secrets map, and it reaches no other system.",
       "runs": [
         {
           "toolCallId": "c1",
@@ -47,7 +47,7 @@
           ]
         },
         {
-          "textChars": 94
+          "textChars": 86
         }
       ]
     }

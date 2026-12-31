@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: lt
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Kol tomas prijungtas, `up()` ir `down()` gauna `REDIACC_RAM_DIR`. Schema tokia: 
 
 ## Atšakos išeinantis srautas
 
-`--egress <policy>` nustato, ką atšaka gali pasiekti tinkle: `none`, `registry`, `open` arba kableliais atskirtą serverių sąrašą. `--egress-shells bound|exempt` nurodo, ar terminalo ir VS Code apvalkalai laikosi šios politikos.
+`--egress <policy>` nustato, ką atšaka gali pasiekti tinkle: `none`, `registry`, `open` arba kableliais atskirtą serverių sąrašą. Atšakos atvaizdus atsisiunčia jos pačios Docker demonas iš žinomų konteinerių registrų pagal bet kurią politiką, išskyrus `none`. `--egress-shells bound|exempt` nurodo, ar terminalo ir VS Code apvalkalai laikosi šios politikos.
 
-Atšaka, kuriai niekas nepriskyrė politikos, turi `registry`: ji pasiekia konteinerių registrus ir nieko daugiau. Jei atšakai reikia jungtis į išorę, nurodykite jai reikalingus adresus: `rdc repo policy set shop:test --egress api.example.com`.
+Atšaka, kuriai niekas nepriskyrė politikos, turi `registry`: pati atšaka nepasiekia nieko išorėje, o atvaizdus atsisiunčia tik jos Docker demonas. Jei atšakai reikia jungtis į išorę, nurodykite jai reikalingus adresus: `rdc repo policy set shop:test --egress api.example.com`. Jei programa atšakoje pati kreipiasi į registrą, ten turi būti nurodytas ir to registro serveris.
 
 Atšakoje yra tikri programos duomenys ir slaptažodžiai, todėl svarbu, kas gali atverti jos tinklą:
 

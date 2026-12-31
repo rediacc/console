@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: sl
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 ---
 
 Za občutljive spremembe velja pravilo `passwd(1)`: če želite spremeniti skrivnost, dokažite, da poznate trenutno vrednost. Ljudje in agenti gredo skozi ista vrata, brez obvoda s tipkovnico. Skrivnosti se zakrijejo tudi pri branju, zato lahko agent vrednost spremlja, ne da bi jo videl.
@@ -69,7 +69,7 @@ Vgrajena zaščita so [skrivnosti po repozitorijih](/sl/docs/repositories-secret
 Preostale vrzeli zapreta dve navadi:
 
 1. Produkcijskih poverilnic ne hranite v lastnih datotekah repozitorija. Datoteka `.env`, vključena v sliko, ali poverilnica, ki jo `up()` zapiše na nosilec, se kopira v vsak fork. Obstoječe prenesite v skrivnosti po repozitorijih.
-2. Kjer aplikacija to dopušča, omejite odhodno omrežje forka. Nov fork dobi pravilo `registry`, `rdc repo policy set <fork> --egress` pa ga zoži na `none` ali razširi na seznam gostiteljev ([Odhodni promet forka](/sl/docs/repositories-limits#fork-egress)).
+2. Kjer aplikacija to dopušča, omejite odhodno omrežje forka. Nov fork dobi pravilo `registry`: fork sam ne doseže ničesar zunaj in samo njegov demon Docker prenaša slike. `rdc repo policy set <fork> --egress` ga zoži na `none` ali razširi na seznam gostiteljev ([Odhodni promet forka](/sl/docs/repositories-limits#fork-egress)).
 
 ## Povezane strani
 

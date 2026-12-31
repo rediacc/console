@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: hu
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Ezért nem telik meg a lemeze. Egy 100 GB-os adattár öt forkja? Összesen tov�
 
 ## Amit a forkok *nem* örökölnek: az adattárankénti titkok
 
-A fork a szülő lemezének másolata, így mindaz, amit az éles rendszer lemezen tart, a forkban is megvan: egy `.env` fájl, egy kulcs a konfigurációs fájlban, egy jelszó az adatbázis kötetén. Amit a fork nem örököl, azok az [adattárankénti titkok](/hu/docs/repositories-secrets) (`rdc repo secret`): ezek a lemeztől elkülönítve élnek, így a fork üres titoklistával indul. Az ott tartott éles hitelesítő adatok az éles rendszernél maradnak, az új fork kimenő hálózata pedig a `registry` [kimenőforgalmi irányelvvel](/hu/docs/repositories-limits#fork-egress) indul. A [Titkok kezelése](/hu/docs/tutorial-managing-secrets) oktatóanyag a hitelesítő adatokat leviszi a lemezről.
+A fork a szülő lemezének másolata, így mindaz, amit az éles rendszer lemezen tart, a forkban is megvan: egy `.env` fájl, egy kulcs a konfigurációs fájlban, egy jelszó az adatbázis kötetén. Amit a fork nem örököl, azok az [adattárankénti titkok](/hu/docs/repositories-secrets) (`rdc repo secret`): ezek a lemeztől elkülönítve élnek, így a fork üres titoklistával indul. Az ott tartott éles hitelesítő adatok az éles rendszernél maradnak, maga az új fork pedig semmit sem ér el kifelé, amíg a [kimenőforgalmi irányelve](/hu/docs/repositories-limits#fork-egress) meg nem nevez egy gazdagépet. A [Titkok kezelése](/hu/docs/tutorial-managing-secrets) oktatóanyag a hitelesítő adatokat leviszi a lemezről.
 
 ## Ellenőrizze az elkülönítést
 

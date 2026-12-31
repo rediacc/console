@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: es
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Mientras el volumen está montado, `up()` y `down()` reciben `REDIACC_RAM_DIR`. 
 
 ## Salida de red de un fork
 
-`--egress <policy>` define a qué puede llegar un fork en la red: `none`, `registry`, `open` o una lista de hosts separados por comas. `--egress-shells bound|exempt` elige si los shells de terminal y de VS Code siguen esa política.
+`--egress <policy>` define a qué puede llegar un fork en la red: `none`, `registry`, `open` o una lista de hosts separados por comas. Las imágenes de un fork las descarga su propio demonio de Docker, de registros de contenedores conocidos, con cualquier política salvo `none`. `--egress-shells bound|exempt` elige si los shells de terminal y de VS Code siguen esa política.
 
-Un fork al que nadie ha dado una política tiene `registry`: llega a los registros de contenedores y a nada más. Para permitir que un fork llame al exterior, indica las direcciones que necesita: `rdc repo policy set shop:test --egress api.example.com`.
+Un fork al que nadie ha dado una política tiene `registry`: el propio fork no llega a nada exterior, y solo su demonio de Docker descarga imágenes. Para permitir que el fork llame al exterior, indica las direcciones que necesita: `rdc repo policy set shop:test --egress api.example.com`. Un programa del fork que consulte un registro por sí mismo necesita también ahí el host de ese registro.
 
 Un fork contiene los datos y las contraseñas reales de la aplicación, así que importa quién puede abrir su red:
 

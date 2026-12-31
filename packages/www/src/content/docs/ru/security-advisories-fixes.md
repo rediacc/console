@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: ru
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -52,7 +52,7 @@ rdc advisory check RDC-2026-0001 my-app@server-1
 
 Запланировано: перед пробным форком агент задаст два вопроса, порекомендует самый узкий вариант и покажет свою подсказку для исправления в чате только для чтения как «Prompt from Rediacc, revision N». До тех пор оба параметра задаются вручную:
 
-1. **Исходящая сеть** форка: новый форк получает `registry`; `rdc repo policy set <fork> --egress` задаёт `none`, `registry`, `open` или список хостов (реестры плюс перечисленные хосты), см. [Исходящий трафик форка](/ru/docs/repositories-limits#fork-egress).
+1. **Исходящая сеть** форка: новый форк получает `registry`, поэтому сам форк не достаёт ни до чего снаружи, и только его демон Docker скачивает образы. `rdc repo policy set <fork> --egress` задаёт `none`, `registry`, `open` или список хостов (форк достаёт до перечисленных хостов), см. [Исходящий трафик форка](/ru/docs/repositories-limits#fork-egress).
 2. **Монтирование данных**: `rdc repo fork --read-only` запускает контейнеры форка на представлении его данных только для чтения.
 
 ## Выбор

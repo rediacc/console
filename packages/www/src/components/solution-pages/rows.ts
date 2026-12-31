@@ -129,7 +129,7 @@ export const ROW_PICTURES: Readonly<Record<string, Readonly<Record<string, RowPi
     // The six limits (agent-guardrails.ts): four drawn, two as cards; the tool list in "How it connects".
     copyFirst: diagram('agentFixOnCopy'),
     approval: diagram('agentTargetChanged'),
-    // The agent's copy reaches only registries and listed hosts; the original is never restricted.
+    // The agent's copy reaches only listed hosts; the original is never restricted.
     copyReach: diagram('agentCopyReach'),
     // A remote agent's access: its tools, its expiry (7 days by default, at most 30), revoked one or all.
     scopedAccess: diagram('agentAccessGrant'),

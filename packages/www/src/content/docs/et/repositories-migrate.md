@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: et
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Rakendust, millel on hargnemisi, nimetatakse kustutamiskäsus koos sildiga (tag)
 
 ## Kui liigutamine katkeb
 
-Käsk ütleb, kus rakendus ja iga hargnemine on: vanas masinas, uues või vahepeal peatatuna, andmed täielikud. Igaühe kõrval on käsk, millega edasi minna. Enamasti on see sama `rdc repo migrate` uuesti: see küsib mõlemalt masinalt ja jätkab sealt, kus liigutamine peatus.
+Käsk ütleb, kus rakendus ja iga hargnemine on: vanas masinas, uues või vahepeal peatatuna, andmed täielikud. Igaühe kõrval on käsk, millega edasi minna. Enamasti on see sama `rdc repo migrate` uuesti: see küsib mõlemalt masinalt ja jätkab sealt, kus liigutamine peatus. `rdc repo status my-app` nimetab ka veel lõpetamata liigutamise koos mõlema edasiminekuga: käsk, mis viib selle lõpule, ja käsk, mis sellest loobub.
 
 Et loobuda liigutamisest, kuni rakendus on veel vanas masinas, nimeta sama sihtmärk koos lipuga `--abandon`:
 
@@ -61,7 +61,7 @@ Et loobuda liigutamisest, kuni rakendus on veel vanas masinas, nimeta sama sihtm
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Rakendus jääb sinna, kus see on, ja sihtmärgis ootav koopia kustutatakse. Käsk ütleb ka, millised rakendusest ja selle hargnemistest töötavad. Katkev liigutamine jätab peatatuks selle, mis oli enne seda peatatud. Kohe pärast katkemist võib masin rakendust alles uuesti käivitada: siis palub käsk seda mõne minuti pärast korrata. Kui liigutamine on jõudnud kaugemale, keeldutakse loobumisest ja teade nimetab käsu, mis viib liigutamise lõpule.
+Rakendus jääb sinna, kus see on, ja sihtmärgis ootav koopia kustutatakse. Käsk ütleb ka, millised rakendusest ja selle hargnemistest töötavad. Katkev liigutamine jätab peatatuks selle, mis oli enne seda peatatud. Kohe pärast katkemist võib masin rakendust alles uuesti käivitada: siis palub käsk seda mõne minuti pärast korrata. Kui liigutamine on jõudnud kaugemale, keeldutakse loobumisest ja teade nimetab käsu, mis viib liigutamise lõpule. `--abandon` töötab ka rakenduse puhul, mis on vahepeal vanas masinas kustutatud. Sellisest liigutamisest saab loobuda ainult inimene ja ainult seni, kuni vana masin tõendab, et sellel on endiselt terve ketas.
 
 ![Hoidla reaalajas migratsioon](/img/repo-migrate-flow.svg)
 

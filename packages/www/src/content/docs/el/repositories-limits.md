@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: el
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ rdc repo policy set my-app --clear-limits
 
 ## Εξερχόμενη κίνηση των fork
 
-Το `--egress <policy>` ορίζει τι μπορεί να φτάσει ένα fork στο δίκτυο: `none`, `registry`, `open` ή μια λίστα host χωρισμένη με κόμματα. Το `--egress-shells bound|exempt` επιλέγει αν τα shell του τερματικού και του VS Code ακολουθούν αυτή την πολιτική.
+Το `--egress <policy>` ορίζει τι μπορεί να φτάσει ένα fork στο δίκτυο: `none`, `registry`, `open` ή μια λίστα host χωρισμένη με κόμματα. Τις εικόνες ενός fork τις κατεβάζει ο δικός του Docker daemon, από γνωστά μητρώα κοντέινερ, με κάθε πολιτική εκτός από `none`. Το `--egress-shells bound|exempt` επιλέγει αν τα shell του τερματικού και του VS Code ακολουθούν αυτή την πολιτική.
 
-Ένα fork στο οποίο κανείς δεν έδωσε πολιτική έχει `registry`: φτάνει στα container registry και πουθενά αλλού. Για να επιτρέψετε σε ένα fork να συνδεθεί προς τα έξω, δηλώστε τις διευθύνσεις που χρειάζεται: `rdc repo policy set shop:test --egress api.example.com`.
+Ένα fork στο οποίο κανείς δεν έδωσε πολιτική έχει `registry`: το ίδιο το fork δεν φτάνει σε τίποτα έξω, και μόνο ο Docker daemon του κατεβάζει εικόνες. Για να επιτρέψετε στο fork να συνδεθεί προς τα έξω, δηλώστε τις διευθύνσεις που χρειάζεται: `rdc repo policy set shop:test --egress api.example.com`. Ένα πρόγραμμα μέσα στο fork που απευθύνεται από μόνο του σε ένα registry χρειάζεται εκεί και τον host αυτού του registry.
 
 Ένα fork περιέχει τα πραγματικά δεδομένα και τους κωδικούς πρόσβασης της εφαρμογής, γι' αυτό έχει σημασία ποιος επιτρέπεται να ανοίξει το δίκτυό του:
 

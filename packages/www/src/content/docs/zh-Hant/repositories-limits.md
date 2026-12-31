@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: zh-Hant
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ rdc repo policy set my-app --clear-limits
 
 ## 分叉的對外流量
 
-`--egress <policy>` 設定分叉在網路上可連到什麼：`none`、`registry`、`open`，或以逗號分隔的主機清單。`--egress-shells bound|exempt` 選擇終端機與 VS Code shell 是否遵循該政策。
+`--egress <policy>` 設定分叉在網路上可連到什麼：`none`、`registry`、`open`，或以逗號分隔的主機清單。除了 `none` 以外的任何政策下，分叉的映像檔都由它自己的 Docker 常駐程式從已知的容器登錄庫下載。`--egress-shells bound|exempt` 選擇終端機與 VS Code shell 是否遵循該政策。
 
-沒有人為其指定政策的分叉使用 `registry`：它只能連到容器登錄庫，連不到其他任何地方。若要讓某個分叉對外連線，請指明它需要的位址：`rdc repo policy set shop:test --egress api.example.com`。
+沒有人為其指定政策的分叉使用 `registry`：分叉本身連不到外部的任何地方，只有它的 Docker 常駐程式會下載映像檔。若要讓分叉對外連線，請指明它需要的位址：`rdc repo policy set shop:test --egress api.example.com`。分叉中自行向某個登錄庫發出要求的程式，也需要把該登錄庫的主機列在其中。
 
 分叉持有應用程式的真實資料與密碼，因此誰可以開放它的網路很重要：
 

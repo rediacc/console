@@ -71,9 +71,9 @@ While the volume is mounted, `up()` and `down()` receive `REDIACC_RAM_DIR`. The 
 
 ## Fork egress
 
-`--egress <policy>` sets what a fork may reach on the network: `none`, `registry`, `open`, or a comma-separated host list. `--egress-shells bound|exempt` chooses whether terminal and VS Code shells follow that policy.
+`--egress <policy>` sets what a fork may reach on the network: `none`, `registry`, `open`, or a comma-separated host list. The images of a fork are downloaded by its own Docker daemon, from known container registries, under every policy but `none`. `--egress-shells bound|exempt` chooses whether terminal and VS Code shells follow that policy.
 
-A fork that nobody gave a policy has `registry`: it reaches the container registries and nothing else. To let one call out, name the addresses it needs: `rdc repo policy set shop:test --egress api.example.com`.
+A fork that nobody gave a policy has `registry`: the fork itself reaches nothing outside, and only its Docker daemon downloads images. To let the fork call out, name the addresses it needs: `rdc repo policy set shop:test --egress api.example.com`. A program in the fork that asks a registry by itself needs that registry's host there too.
 
 A fork holds the real data and passwords of the app, so who may open its network matters:
 

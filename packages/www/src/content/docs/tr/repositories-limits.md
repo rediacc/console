@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: tr
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Birim bağlıyken `up()` ve `down()`, `REDIACC_RAM_DIR` alır. Desen: `up()` iç
 
 ## Fork çıkışı
 
-`--egress <policy>`, bir fork'un ağda nelere ulaşabileceğini belirler: `none`, `registry`, `open` veya virgülle ayrılmış bir ana makine listesi. `--egress-shells bound|exempt`, terminal ve VS Code kabuklarının bu politikayı izleyip izlemeyeceğini seçer.
+`--egress <policy>`, bir fork'un ağda nelere ulaşabileceğini belirler: `none`, `registry`, `open` veya virgülle ayrılmış bir ana makine listesi. Bir fork'un imajlarını, `none` dışındaki her politikada kendi Docker daemon'u bilinen konteyner kayıt defterlerinden indirir. `--egress-shells bound|exempt`, terminal ve VS Code kabuklarının bu politikayı izleyip izlemeyeceğini seçer.
 
-Kimsenin politika vermediği bir fork `registry` politikasıyla çalışır: konteyner kayıt defterlerine ulaşır, başka hiçbir yere ulaşamaz. Bir fork'un dışarıya bağlanmasına izin vermek için ihtiyaç duyduğu adresleri adlarıyla belirtin: `rdc repo policy set shop:test --egress api.example.com`.
+Kimsenin politika vermediği bir fork `registry` politikasıyla çalışır: fork'un kendisi dışarıda hiçbir şeye ulaşmaz, yalnızca Docker daemon'u imaj indirir. Fork'un dışarıya bağlanmasına izin vermek için ihtiyaç duyduğu adresleri adlarıyla belirtin: `rdc repo policy set shop:test --egress api.example.com`. Fork içinde bir kayıt defterine kendisi istek yapan bir programın, o kayıt defterinin ana makinesinin de orada yazılmasına ihtiyacı vardır.
 
 Bir fork, uygulamanın gerçek verilerini ve parolalarını taşır; bu yüzden ağını kimin açabileceği önemlidir:
 

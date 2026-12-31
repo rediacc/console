@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: el
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # Δελτία ασφαλείας: έλεγχοι και διορθώσεις
@@ -51,7 +51,7 @@ rdc advisory check RDC-2026-0001 my-app@server-1
 
 Προγραμματισμένο: ο πράκτορας θα κάνει δύο ερωτήσεις πριν από ένα δοκιμαστικό fork, προτείνοντας την πιο στενή επιλογή, και θα δείχνει την προτροπή διόρθωσης μόνο για ανάγνωση στη συνομιλία ως «Prompt from Rediacc, revision N». Μέχρι τότε και τα δύο ορίζονται χειροκίνητα:
 
-1. **Εξερχόμενη δικτυακή κίνηση** του fork: ένα νέο fork έχει `registry`. Το `rdc repo policy set <fork> --egress` ορίζει `none`, `registry`, `open` ή λίστα διακομιστών (τα registry και οι διακομιστές της λίστας). Δείτε [Εξερχόμενη κίνηση των fork](/el/docs/repositories-limits#fork-egress).
+1. **Εξερχόμενη δικτυακή κίνηση** του fork: ένα νέο fork έχει `registry`, οπότε το ίδιο το fork δεν φτάνει σε τίποτα έξω και μόνο ο Docker daemon του κατεβάζει εικόνες. Το `rdc repo policy set <fork> --egress` ορίζει `none`, `registry`, `open` ή λίστα διακομιστών (το fork φτάνει στους διακομιστές της λίστας). Δείτε [Εξερχόμενη κίνηση των fork](/el/docs/repositories-limits#fork-egress).
 2. **Προσάρτηση δεδομένων**: το `rdc repo fork --read-only` εκτελεί τα κοντέινερ του fork σε προβολή των δεδομένων του μόνο για ανάγνωση.
 
 ## Επιλογή

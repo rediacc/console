@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: hr
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # Sigurnosne obavijesti: provjere i popravci
@@ -51,7 +51,7 @@ Naredba završava s kodom `1` kada se neki repozitorij nije mogao očitati.
 
 Planirano: agent će prije probnog forka postaviti dva pitanja, preporučiti najuži izbor i svoj upit za popravak prikazati u razgovoru samo za čitanje kao „Prompt from Rediacc, revision N”. Dotad se oboje postavlja ručno:
 
-1. **Izlazni mrežni promet** forka: novi fork dobiva `registry`; `rdc repo policy set <fork> --egress` postavlja `none`, `registry`, `open` ili popis poslužitelja (registri i navedeni poslužitelji), pogledajte [Izlazni promet forka](/hr/docs/repositories-limits#fork-egress).
+1. **Izlazni mrežni promet** forka: novi fork dobiva `registry`, pa sam fork ne doseže ništa izvana, a slike preuzima samo njegov Docker daemon. `rdc repo policy set <fork> --egress` postavlja `none`, `registry`, `open` ili popis poslužitelja (fork doseže navedene poslužitelje), pogledajte [Izlazni promet forka](/hr/docs/repositories-limits#fork-egress).
 2. **Montiranje podataka**: `rdc repo fork --read-only` pokreće spremnike forka nad prikazom njegovih podataka koji je samo za čitanje.
 
 ## Odabir

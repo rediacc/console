@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: fr
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Une application qui a des forks est nommée avec son tag dans la suppression, ic
 
 ## Quand un déplacement s'interrompt
 
-La commande dit où se trouvent l'application et chaque fork : sur l'ancienne machine, sur la nouvelle, ou arrêtés entre les deux avec leurs données complètes. À côté de chacun figure la commande qui permet de continuer. Dans la plupart des cas, c'est de nouveau la même commande `rdc repo migrate`, qui interroge les deux machines et reprend là où le déplacement s'est arrêté.
+La commande dit où se trouvent l'application et chaque fork : sur l'ancienne machine, sur la nouvelle, ou arrêtés entre les deux avec leurs données complètes. À côté de chacun figure la commande qui permet de continuer. Dans la plupart des cas, c'est de nouveau la même commande `rdc repo migrate`, qui interroge les deux machines et reprend là où le déplacement s'est arrêté. `rdc repo status my-app` signale aussi un déplacement encore ouvert, avec les deux voies possibles : la commande qui le termine et celle qui l'abandonne.
 
 Pour abandonner un déplacement tant que l'application est encore sur l'ancienne machine, nommez la même cible avec `--abandon` :
 
@@ -61,7 +61,7 @@ Pour abandonner un déplacement tant que l'application est encore sur l'ancienne
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-L'application reste là où elle est, et la copie qui attend sur la cible est supprimée. La commande dit aussi lesquels, parmi l'application et ses forks, sont en cours d'exécution. Un déplacement qui s'interrompt laisse arrêté ce qui l'était avant lui. Juste après une interruption, la machine est peut-être encore en train de redémarrer l'application : la commande demande alors de recommencer dans quelques minutes. Un déplacement plus avancé ne peut plus être abandonné : la commande refuse et indique la commande qui le termine.
+L'application reste là où elle est, et la copie qui attend sur la cible est supprimée. La commande dit aussi lesquels, parmi l'application et ses forks, sont en cours d'exécution. Un déplacement qui s'interrompt laisse arrêté ce qui l'était avant lui. Juste après une interruption, la machine est peut-être encore en train de redémarrer l'application : la commande demande alors de recommencer dans quelques minutes. Un déplacement plus avancé ne peut plus être abandonné : la commande refuse et indique la commande qui le termine. `--abandon` fonctionne aussi pour une application supprimée entre-temps sur son ancienne machine. Seule une personne peut abandonner un tel déplacement, et seulement tant que l'ancienne machine prouve qu'elle possède encore le disque complet.
 
 ![Migration à chaud d'un dépôt](/img/repo-migrate-flow.svg)
 

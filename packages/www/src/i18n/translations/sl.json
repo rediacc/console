@@ -5341,7 +5341,7 @@
             },
             {
               "traditional": "Kanarčna uvedba: še vedno poganja nepreizkušeno kodo na delu resničnega prometa",
-              "rediacc": "Izolirana kopija: lasten demon Docker in lokalni naslovi, odhodni promet omejen na registre vsebnikov"
+              "rediacc": "Izolirana kopija: lasten demon Docker in lokalni naslovi, privzeto brez klicev drugim sistemom"
             }
           ]
         },
@@ -6280,7 +6280,7 @@
         "blurb": "Klonirajte produkcijo. Napadite kopijo.",
         "meta": {
           "title": "Pentest na kopiji – napadite kopijo produkcije | Rediacc",
-          "description": "Izolirana kopija produkcije brez shranjenih skrivnosti, omrežni dostop le do registrov. Napadite kopijo in jo izbrišite. Podatki produkcije se ne spremenijo.",
+          "description": "Izolirana kopija produkcije brez shranjenih skrivnosti in brez poti do drugih sistemov. Napadite kopijo in jo izbrišite. Podatki produkcije se ne spremenijo.",
           "keywords": "pentest, penetracijsko testiranje, varnostno preizkušanje, iskanje ranljivosti, napad na klon"
         },
         "hero": {
@@ -6337,7 +6337,7 @@
           "steps": [
             {
               "title": "Kopija",
-              "description": "Naredite kopijo produkcije. Zažene se brez shranjenih skrivnosti repozitorija, njen odhodni promet pa je omejen na registre vsebnikov. Poverilnice, vgrajene v sliko ali nosilec, se prenesejo z njo, zato s kopijo ravnajte previdno.",
+              "description": "Naredite kopijo produkcije. Zažene se brez shranjenih skrivnosti repozitorija in ne doseže nobenega drugega sistema. Samo njen lastni demon Docker prenaša slike iz znanih registrov. Poverilnice, vgrajene v sliko ali nosilec, se prenesejo z njo, zato s kopijo ravnajte previdno.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6401,7 +6401,7 @@
           ]
         },
         "mechanism": {
-          "note": "Preizkusna kopija si z izvirnikom deli bloke. Teče z lastnim demonom Docker in omrežjem, zažene se brez shranjenih skrivnosti repozitorija in dosega samo registre vsebnikov. Poverilnice v sliki ali nosilcu se kopirajo z njo. Z delujočo aplikacijo si deli strežnik, zato jo lahko zahteven preizkus upočasni."
+          "note": "Preizkusna kopija si z izvirnikom deli bloke. Teče z lastnim demonom Docker in omrežjem, zažene se brez shranjenih skrivnosti repozitorija in ne doseže nobenega drugega sistema. Poverilnice v sliki ali nosilcu se kopirajo z njo. Z delujočo aplikacijo si deli strežnik, zato jo lahko zahteven preizkus upočasni."
         },
         "comparison": {
           "title": "Samodejne platforme za pentest in kopija za napad",
@@ -6429,7 +6429,7 @@
           },
           "reach": {
             "heading": "Izberite, kaj kopija lahko doseže",
-            "body": "Privzeto kopija dosega samo registre vsebnikov (od koder se prenašajo slike), lahko pa jo nastavite, da ne doseže ničesar. Preizkus tako ne more klicati drugih sistemov."
+            "body": "Privzeto kopija sama ne doseže nobenega drugega sistema, zato preizkus ne more klicati navzven. Samo njen lastni demon Docker prenaša slike iz znanih registrov, in tudi to je mogoče izklopiti."
           },
           "delete": {
             "heading": "Kopija se zažene brez shranjenih skrivnosti",
@@ -6674,7 +6674,7 @@
             },
             {
               "title": "Kopija in preizkus",
-              "description": "Za globlji preizkus naredite fork delujoče aplikacije: kopijo, ki se zažene brez shranjenih skrivnosti in dosega samo registre vsebnikov. Nanjo usmerite kateri koli pregledovalnik in kopijo nato izbrišite.",
+              "description": "Za globlji preizkus naredite fork delujoče aplikacije: kopijo, ki se zažene brez shranjenih skrivnosti in ne doseže nobenega drugega sistema. Nanjo usmerite kateri koli pregledovalnik in kopijo nato izbrišite.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9516,7 +9516,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Dokumentacija Rediacc, »Repository limits«, Fork egress: nov fork doseže samo registre vsebnikov, dokler njegova politika ne doda gostiteljev.",
+              "text": "Dokumentacija Rediacc, »Repository limits«, Fork egress: nov fork ne doseže ničesar zunaj, dokler njegova politika ne navede gostitelja. Njegov demon Docker prenaša slike iz znanih registrov.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11087,7 +11087,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Preizkusna kopija z dvema potema navzven: ena doseže register vsebnikov, druga se ustavi pred drugim sistemom.",
+        "alt": "Preizkusna kopija: slike prihajajo iz registra vsebnikov, klic drugemu sistemu pa se ustavi, preden prispe.",
         "legend": [
           {
             "tone": "fork",
@@ -11095,7 +11095,7 @@
           },
           {
             "tone": "progress",
-            "text": "Privzeto: samo registri vsebnikov",
+            "text": "Slike prihajajo iz znanih registrov",
             "mark": "arrow"
           },
           {
@@ -12391,7 +12391,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Izvirna aplikacija in iz nje narejena kopija agenta; kopija doseže register vsebnikov in enega od navedenih gostiteljev, povezava z vsakim drugim gostiteljem pa je zavrnjena, preden prispe.",
+        "alt": "Izvirna aplikacija in iz nje narejena kopija agenta; slike prihajajo iz registra vsebnikov, kopija doseže enega od navedenih gostiteljev, povezava z vsakim drugim gostiteljem pa je zavrnjena, preden prispe.",
         "legend": [
           {
             "tone": "fork",
@@ -12402,7 +12402,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Doseže registre in navedene gostitelje"
+            "text": "Slike noter; klici na navedene gostitelje"
           },
           {
             "tone": "failed",

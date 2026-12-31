@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: nl
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Daarom loopt uw schijf niet vol. Vijf forks van een repo van 100 GB? Nog steeds 
 
 ## Wat forks *niet* erven: geheimen per repo
 
-Een fork is een kopie van de schijf van de bovenliggende repo, dus alles wat productie op de schijf bewaart, staat ook in de fork: een `.env`-bestand, een sleutel in een configuratiebestand, een wachtwoord in een databasevolume. Wat de fork niet erft, zijn [geheimen per repo](/nl/docs/repositories-secrets) (`rdc repo secret`): die staan los van de schijf, dus een fork begint met een lege lijst geheimen. Inloggegevens voor productie die daar staan, blijven bij productie, en het uitgaande netwerk van een nieuwe fork begint met het [beleid voor uitgaand verkeer](/nl/docs/repositories-limits#fork-egress) `registry`. De tutorial [Geheimen beheren](/nl/docs/tutorial-managing-secrets) haalt inloggegevens van de schijf.
+Een fork is een kopie van de schijf van de bovenliggende repo, dus alles wat productie op de schijf bewaart, staat ook in de fork: een `.env`-bestand, een sleutel in een configuratiebestand, een wachtwoord in een databasevolume. Wat de fork niet erft, zijn [geheimen per repo](/nl/docs/repositories-secrets) (`rdc repo secret`): die staan los van de schijf, dus een fork begint met een lege lijst geheimen. Inloggegevens voor productie die daar staan, blijven bij productie, en een nieuwe fork zelf bereikt niets daarbuiten totdat zijn [beleid voor uitgaand verkeer](/nl/docs/repositories-limits#fork-egress) een host noemt. De tutorial [Geheimen beheren](/nl/docs/tutorial-managing-secrets) haalt inloggegevens van de schijf.
 
 ## De isolatie controleren
 

@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: zh-Hant
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ echo "Hello from production" > index.html
 
 ## 分叉*不會*繼承的東西：各儲存庫的機密
 
-分叉是父儲存庫磁碟的副本，因此正式環境存在磁碟上的任何東西也會出現在分叉中：`.env` 檔案、設定檔案中的金鑰、資料庫磁碟區中的密碼。分叉不會繼承的是[儲存庫機密](/zh-Hant/docs/repositories-secrets)（`rdc repo secret`）：它們與磁碟分開存放，因此分叉一開始的機密對照表是空的。存放在那裡的正式環境認證資訊留在正式環境，新分叉的對外網路則從 `registry` [對外流量政策](/zh-Hant/docs/repositories-limits#fork-egress)開始。[管理機密](/zh-Hant/docs/tutorial-managing-secrets)教學會說明如何將認證資訊移出磁碟。
+分叉是父儲存庫磁碟的副本，因此正式環境存在磁碟上的任何東西也會出現在分叉中：`.env` 檔案、設定檔案中的金鑰、資料庫磁碟區中的密碼。分叉不會繼承的是[儲存庫機密](/zh-Hant/docs/repositories-secrets)（`rdc repo secret`）：它們與磁碟分開存放，因此分叉一開始的機密對照表是空的。存放在那裡的正式環境認證資訊留在正式環境，而在[對外流量政策](/zh-Hant/docs/repositories-limits#fork-egress)指名某個主機之前，新分叉本身連不到外部的任何地方。[管理機密](/zh-Hant/docs/tutorial-managing-secrets)教學會說明如何將認證資訊移出磁碟。
 
 ## 驗證隔離
 

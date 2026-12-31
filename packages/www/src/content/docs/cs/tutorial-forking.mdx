@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: cs
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Proto se vám disk nezaplní. Pět forků repozitáře o velikosti 100 GB? Dohro
 
 ## Co forky *nedědí*: tajné údaje repozitáře
 
-Fork je kopie disku původního repozitáře, takže vše, co má produkce uložené na disku, je i ve forku: soubor `.env`, klíč v konfiguračním souboru, heslo na svazku databáze. Fork nedědí [tajné údaje repozitáře](/cs/docs/repositories-secrets) (`rdc repo secret`): jsou uložené odděleně od disku, takže fork začíná s prázdnou mapou tajných údajů. Produkční přihlašovací údaje uložené tímto způsobem zůstávají v produkci a odchozí síť nového forku začíná s [pravidlem odchozího provozu](/cs/docs/repositories-limits#fork-egress) `registry`. Tutoriál [Správa tajných údajů](/cs/docs/tutorial-managing-secrets) přesouvá přihlašovací údaje mimo disk.
+Fork je kopie disku původního repozitáře, takže vše, co má produkce uložené na disku, je i ve forku: soubor `.env`, klíč v konfiguračním souboru, heslo na svazku databáze. Fork nedědí [tajné údaje repozitáře](/cs/docs/repositories-secrets) (`rdc repo secret`): jsou uložené odděleně od disku, takže fork začíná s prázdnou mapou tajných údajů. Produkční přihlašovací údaje uložené tímto způsobem zůstávají v produkci a sám nový fork se nedostane nikam ven, dokud jeho [pravidlo odchozího provozu](/cs/docs/repositories-limits#fork-egress) nevyjmenuje hostitele. Tutoriál [Správa tajných údajů](/cs/docs/tutorial-managing-secrets) přesouvá přihlašovací údaje mimo disk.
 
 ## Ověření izolace
 

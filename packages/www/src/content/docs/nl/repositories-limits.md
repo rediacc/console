@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: nl
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Zolang het volume is aangekoppeld, krijgen `up()` en `down()` de variabele `REDI
 
 ## Uitgaand verkeer van forks
 
-`--egress <policy>` bepaalt wat een fork op het netwerk mag bereiken: `none`, `registry`, `open` of een lijst met hosts, gescheiden door komma's. `--egress-shells bound|exempt` bepaalt of terminal- en VS Code-shells dat beleid volgen.
+`--egress <policy>` bepaalt wat een fork op het netwerk mag bereiken: `none`, `registry`, `open` of een lijst met hosts, gescheiden door komma's. De images van een fork worden door zijn eigen Docker-daemon gedownload, uit bekende containerregistry's, onder elk beleid behalve `none`. `--egress-shells bound|exempt` bepaalt of terminal- en VS Code-shells dat beleid volgen.
 
-Een fork waaraan niemand een beleid heeft gegeven, heeft `registry`: hij bereikt de containerregistry's en niets anders. Wilt u dat een fork naar buiten kan verbinden, noem dan de adressen die hij nodig heeft: `rdc repo policy set shop:test --egress api.example.com`.
+Een fork waaraan niemand een beleid heeft gegeven, heeft `registry`: de fork zelf bereikt niets daarbuiten, en alleen zijn Docker-daemon downloadt images. Wilt u dat een fork naar buiten kan verbinden, noem dan de adressen die hij nodig heeft: `rdc repo policy set shop:test --egress api.example.com`. Een programma in de fork dat zelf een registry benadert, heeft daar ook de host van die registry nodig.
 
 Een fork bevat de echte gegevens en wachtwoorden van de app, dus het maakt uit wie zijn netwerk mag openen:
 

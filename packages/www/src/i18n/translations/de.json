@@ -5137,7 +5137,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediacc-Dokumentation, „Repository-Limits“, Fork-Egress: Ein neuer Fork erreicht nur Container-Registries, bis seine Richtlinie Hosts ergänzt.",
+              "text": "Rediacc-Dokumentation, „Repository-Limits“, Fork-Egress: Ein neuer Fork erreicht nichts außerhalb, bis seine Richtlinie einen Host nennt. Sein Docker-Daemon lädt Images aus bekannten Registries.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -5395,7 +5395,7 @@
           "steps": [
             {
               "title": "Kopieren",
-              "description": "Erstellen Sie eine Kopie der Produktion. Sie startet ohne die gespeicherten Geheimnisse des Repositorys, und ihr ausgehender Verkehr ist auf Container-Registries beschränkt. In ein Image oder Volume eingebaute Zugangsdaten werden mitkopiert, gehen Sie mit der Kopie also sorgsam um.",
+              "description": "Erstellen Sie eine Kopie der Produktion. Sie startet ohne die gespeicherten Geheimnisse des Repositorys, und sie erreicht kein anderes System. Nur ihr eigener Docker-Daemon lädt Images, aus bekannten Registries. In ein Image oder Volume eingebaute Zugangsdaten werden mitkopiert, gehen Sie mit der Kopie also sorgsam um.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -5415,10 +5415,10 @@
         },
         "label": "Pentest an einer Kopie",
         "mechanism": {
-          "note": "Die Testkopie teilt sich die Blöcke des Originals. Sie läuft mit eigenem Docker-Daemon und eigenem Netz, startet ohne die gespeicherten Geheimnisse des Repositorys und erreicht nur Container-Registries. Zugangsdaten in einem Image oder Volume werden mitkopiert. Sie teilt sich den Server mit der Live-App, ein schwerer Test kann diese also verlangsamen."
+          "note": "Die Testkopie teilt sich die Blöcke des Originals. Sie läuft mit eigenem Docker-Daemon und eigenem Netz, startet ohne die gespeicherten Geheimnisse des Repositorys und erreicht kein anderes System. Zugangsdaten in einem Image oder Volume werden mitkopiert. Sie teilt sich den Server mit der Live-App, ein schwerer Test kann diese also verlangsamen."
         },
         "meta": {
-          "description": "Isolierte Produktionskopie ohne gespeicherte Geheimnisse, Netzzugang nur zu Registries. Kopie angreifen, dann löschen. Produktionsdaten bleiben unverändert.",
+          "description": "Isolierte Produktionskopie ohne gespeicherte Geheimnisse und ohne Weg zu anderen Systemen. Kopie angreifen, dann löschen. Produktionsdaten bleiben unverändert.",
           "keywords": "Pentesting, Penetrationstest, Sicherheitstest, Schwachstellenscan, Klon-Angriff",
           "title": "Pentest an einer Kopie der Produktion | Rediacc"
         },
@@ -5486,7 +5486,7 @@
           },
           "reach": {
             "heading": "Festlegen, was die Kopie erreichen kann",
-            "body": "Standardmäßig erreicht die Kopie nur Container-Registries (von denen Images geladen werden), und sie lässt sich so einstellen, dass sie gar nichts erreicht. Ein Test kann dann keine anderen Systeme aufrufen."
+            "body": "Standardmäßig erreicht die Kopie selbst kein anderes System, ein Test kann also nicht nach außen rufen. Nur ihr eigener Docker-Daemon lädt Images, aus bekannten Registries, und auch das lässt sich abschalten."
           },
           "delete": {
             "heading": "Die Kopie startet ohne Ihre gespeicherten Geheimnisse",
@@ -6053,7 +6053,7 @@
             },
             {
               "title": "Kopieren + Testen",
-              "description": "Für einen tieferen Test forken Sie die laufende Anwendung in eine Kopie, die ohne die gespeicherten Geheimnisse startet und nur Container-Registries erreicht. Richten Sie einen beliebigen Scanner darauf und löschen Sie die Kopie danach.",
+              "description": "Für einen tieferen Test forken Sie die laufende Anwendung in eine Kopie, die ohne die gespeicherten Geheimnisse startet und kein anderes System erreicht. Richten Sie einen beliebigen Scanner darauf und löschen Sie die Kopie danach.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -8489,7 +8489,7 @@
             },
             {
               "traditional": "Canary-Deployment: führt dennoch ungetesteten Code auf Produktions-Traffic aus",
-              "rediacc": "Isolierte Kopie: eigener Docker-Daemon und lokale Adressen, ausgehender Verkehr nur zu Container-Registries"
+              "rediacc": "Isolierte Kopie: eigener Docker-Daemon und lokale Adressen, standardmäßig keine Aufrufe zu anderen Systemen"
             }
           ],
           "title": "Warum eine Kopie ein sicherer Ort zum Testen von Updates ist",
@@ -11104,7 +11104,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Eine Testkopie mit zwei Wegen nach draußen: Einer erreicht eine Container-Registry, der andere wird vor einem anderen System gestoppt.",
+        "alt": "Eine Testkopie: Images kommen aus einer Container-Registry herein, und ein Aufruf zu einem anderen System wird gestoppt, bevor er ankommt.",
         "legend": [
           {
             "tone": "fork",
@@ -11112,7 +11112,7 @@
           },
           {
             "tone": "progress",
-            "text": "Standardmäßig: nur Container-Registries",
+            "text": "Images kommen aus bekannten Registries",
             "mark": "arrow"
           },
           {
@@ -12408,7 +12408,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Die ursprüngliche App und die daraus erstellte Kopie des Agenten; die Kopie erreicht eine Container-Registry und einen aufgelisteten Host, und ihre Verbindung zu jedem anderen Host wird abgelehnt, bevor sie ankommt.",
+        "alt": "Die ursprüngliche App und die daraus erstellte Kopie des Agenten; Images kommen aus einer Container-Registry herein, die Kopie erreicht einen aufgelisteten Host, und ihre Verbindung zu jedem anderen Host wird abgelehnt, bevor sie ankommt.",
         "legend": [
           {
             "tone": "fork",
@@ -12419,7 +12419,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Erreicht Registries und die von Ihnen aufgelisteten Hosts"
+            "text": "Images rein; Aufrufe an gelistete Hosts"
           },
           {
             "tone": "failed",

@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: ro
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # Avize de securitate: verificări și remedieri
@@ -51,7 +51,7 @@ Comanda se încheie cu codul `1` când un depozit nu a putut fi citit.
 
 Planificat: agentul va pune două întrebări înaintea unui fork de repetiție, recomandând alegerea cea mai restrânsă, și își va arăta în chat promptul de remediere, numai pentru citire, cu titlul „Prompt from Rediacc, revision N”. Până atunci, ambele se stabilesc manual:
 
-1. **Traficul de ieșire** al forkului: un fork nou primește `registry`; `rdc repo policy set <fork> --egress` stabilește `none`, `registry`, `open` sau o listă de gazde (registry-urile plus gazdele din listă), consultați [Traficul de ieșire al forkurilor](/ro/docs/repositories-limits#fork-egress).
+1. **Traficul de ieșire** al forkului: un fork nou primește `registry`, așa că forkul însuși nu ajunge la nimic din exterior și doar daemonul său Docker descarcă imagini. `rdc repo policy set <fork> --egress` stabilește `none`, `registry`, `open` sau o listă de gazde (forkul ajunge la gazdele din listă), consultați [Traficul de ieșire al forkurilor](/ro/docs/repositories-limits#fork-egress).
 2. **Montarea datelor**: `rdc repo fork --read-only` rulează containerele forkului pe o vedere numai pentru citire a datelor lui.
 
 ## Alegerea

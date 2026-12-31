@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: lt
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Programa, turinti atšakų, trynimo komandoje nurodoma su žyma, čia `my-app:la
 
 ## Kai perkėlimas nutrūksta
 
-Komanda pasako, kur yra programa ir kiekviena atšaka: senajame įrenginyje, naujajame ar sustabdyta pusiaukelėje su visais duomenimis. Prie kiekvienos nurodyta komanda, kuria tęsiama. Dažniausiai tai vėl ta pati `rdc repo migrate`, kuri paklausia abiejų įrenginių ir tęsia nuo ten, kur perkėlimas sustojo.
+Komanda pasako, kur yra programa ir kiekviena atšaka: senajame įrenginyje, naujajame ar sustabdyta pusiaukelėje su visais duomenimis. Prie kiekvienos nurodyta komanda, kuria tęsiama. Dažniausiai tai vėl ta pati `rdc repo migrate`, kuri paklausia abiejų įrenginių ir tęsia nuo ten, kur perkėlimas sustojo. `rdc repo status my-app` parodo ir dar nebaigtą perkėlimą su abiem tolesniais keliais: komanda, kuri jį užbaigia, ir komanda, kuria jo atsisakoma.
 
 Norėdami atsisakyti perkėlimo, kol programa dar yra senajame įrenginyje, nurodykite tą pačią paskirtį su `--abandon`:
 
@@ -61,7 +61,7 @@ Norėdami atsisakyti perkėlimo, kol programa dar yra senajame įrenginyje, nuro
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Programa lieka ten, kur yra, o paskirties vietoje laukianti kopija ištrinama. Komanda taip pat pasako, ar veikia programa ir kurios jos atšakos veikia. Nutrūkęs perkėlimas palieka sustabdytą tai, kas buvo sustabdyta prieš jį. Iškart po nutrūkimo įrenginys dar gali iš naujo paleidinėti programą: tada komanda paprašo pakartoti ją po kelių minučių. Jei perkėlimas jau pažengęs toliau, atsisakyti neleidžiama ir nurodoma komanda, kuri jį užbaigia.
+Programa lieka ten, kur yra, o paskirties vietoje laukianti kopija ištrinama. Komanda taip pat pasako, ar veikia programa ir kurios jos atšakos veikia. Nutrūkęs perkėlimas palieka sustabdytą tai, kas buvo sustabdyta prieš jį. Iškart po nutrūkimo įrenginys dar gali iš naujo paleidinėti programą: tada komanda paprašo pakartoti ją po kelių minučių. Jei perkėlimas jau pažengęs toliau, atsisakyti neleidžiama ir nurodoma komanda, kuri jį užbaigia. `--abandon` veikia ir programai, kuri per tą laiką buvo ištrinta savo senajame įrenginyje. Tokio perkėlimo atsisakyti gali tik žmogus ir tik tol, kol senasis įrenginys įrodo, kad jame vis dar yra visas diskas.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

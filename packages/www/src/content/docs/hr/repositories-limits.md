@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: hr
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Dok je volumen montiran, `up()` i `down()` dobivaju `REDIACC_RAM_DIR`. Obrazac: 
 
 ## Odlazni promet forka
 
-`--egress <policy>` određuje što fork smije dosegnuti na mreži: `none`, `registry`, `open` ili popis domaćina odvojenih zarezima. `--egress-shells bound|exempt` određuje slijede li terminalske i VS Code ljuske to pravilo.
+`--egress <policy>` određuje što fork smije dosegnuti na mreži: `none`, `registry`, `open` ili popis domaćina odvojenih zarezima. Slike forka preuzima njegov vlastiti Docker daemon, iz poznatih registara spremnika, uz svako pravilo osim `none`. `--egress-shells bound|exempt` određuje slijede li terminalske i VS Code ljuske to pravilo.
 
-Fork kojem nitko nije zadao pravilo ima `registry`: dopire do registara spremnika i ni do čega drugoga. Da biste mu dopustili veze prema van, navedite adrese koje mu trebaju: `rdc repo policy set shop:test --egress api.example.com`.
+Fork kojem nitko nije zadao pravilo ima `registry`: sam fork ne doseže ništa izvana, a slike preuzima samo njegov Docker daemon. Da biste forku dopustili veze prema van, navedite adrese koje mu trebaju: `rdc repo policy set shop:test --egress api.example.com`. Ako program u forku sam kontaktira neki registar, i host tog registra mora biti ondje naveden.
 
 Fork sadrži stvarne podatke i lozinke aplikacije, pa je važno tko mu smije otvoriti mrežu:
 

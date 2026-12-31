@@ -68,7 +68,7 @@ An app that has forks is named with its tag in the delete, here `my-app:latest@s
 
 <!-- proof: move-broke-off, move-given-up -->
 
-The command says where the app and each fork is: on the old machine, on the new one, or stopped in between with its data complete. Next to each stands the command that goes on. In most cases it is the same `rdc repo migrate` again, which asks both machines and continues where the move stopped.
+The command says where the app and each fork is: on the old machine, on the new one, or stopped in between with its data complete. Next to each stands the command that goes on. In most cases it is the same `rdc repo migrate` again, which asks both machines and continues where the move stopped. `rdc repo status my-app` names a move that is still open as well, with both ways on: the command that finishes it and the one that gives it up.
 
 To give up a move while the app is still on the old machine, name the same target with `--abandon`:
 
@@ -76,7 +76,7 @@ To give up a move while the app is still on the old machine, name the same targe
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-The app stays where it is, and the copy that waits on the target is deleted. The command also says which of the app and its forks run. A move that breaks off leaves one that was down before it down. Right after a break the machine may still be starting the app again: the command then asks for a repeat in a few minutes. A move that is further is refused, with the command that finishes it.
+The app stays where it is, and the copy that waits on the target is deleted. The command also says which of the app and its forks run. A move that breaks off leaves one that was down before it down. Right after a break the machine may still be starting the app again: the command then asks for a repeat in a few minutes. A move that is further is refused, with the command that finishes it. `--abandon` also works for an app that was deleted on its old machine in the meantime. Only a person can give up such a move, and only while the old machine proves that it still has the whole disk.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

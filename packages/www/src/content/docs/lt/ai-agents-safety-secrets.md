@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: lt
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 ---
 
 Jautrūs pakeitimai atliekami pagal `passwd(1)` taisyklę: norėdami pakeisti paslaptį, įrodykite, kad žinote dabartinę jos reikšmę. Žmonėms ir agentams taikoma ta pati patikra, ir klaviatūra jos apeiti negalima. Skaitant paslaptys maskuojamos, todėl agentas gali sekti reikšmę jos nematydamas.
@@ -69,7 +69,7 @@ Atšaka iš pradžių yra tiksli pirminės saugyklos kopija. Kodas, duomenys ir 
 Likusias spragas užpildo du įpročiai:
 
 1. Nelaikykite gamybinės aplinkos prisijungimo duomenų pačios saugyklos failuose. Į atvaizdą įtrauktas `.env` arba prisijungimo duomenys, `up()` metu įrašyti į tomą, nukopijuojami į kiekvieną atšaką. Jau esančius perkelkite į saugyklos paslaptis.
-2. Jei programa leidžia, apribokite atšakos išeinantį tinklo srautą. Nauja atšaka gauna `registry` politiką, o `rdc repo policy set <fork> --egress` ją susiaurina iki `none` arba praplečia iki serverių sąrašo ([Atšakos išeinantis srautas](/lt/docs/repositories-limits#fork-egress)).
+2. Jei programa leidžia, apribokite atšakos išeinantį tinklo srautą. Nauja atšaka gauna `registry` politiką: pati atšaka nepasiekia nieko išorėje, o atvaizdus atsisiunčia tik jos Docker demonas. `rdc repo policy set <fork> --egress` ją susiaurina iki `none` arba praplečia iki serverių sąrašo ([Atšakos išeinantis srautas](/lt/docs/repositories-limits#fork-egress)).
 
 ## Susiję puslapiai
 

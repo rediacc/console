@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: de
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Solange das Volume eingebunden ist, erhalten `up()` und `down()` `REDIACC_RAM_DI
 
 ## Egress eines Forks
 
-`--egress <policy>` legt fest, was ein Fork im Netzwerk erreichen darf: `none`, `registry`, `open` oder eine durch Kommas getrennte Host-Liste. `--egress-shells bound|exempt` wählt, ob Terminal- und VS-Code-Shells dieser Richtlinie folgen.
+`--egress <policy>` legt fest, was ein Fork im Netzwerk erreichen darf: `none`, `registry`, `open` oder eine durch Kommas getrennte Host-Liste. Die Images eines Forks lädt sein eigener Docker-Daemon aus bekannten Container-Registries, unter jeder Richtlinie außer `none`. `--egress-shells bound|exempt` wählt, ob Terminal- und VS-Code-Shells dieser Richtlinie folgen.
 
-Ein Fork, dem niemand eine Richtlinie gegeben hat, hat `registry`: Er erreicht die Container-Registries und sonst nichts. Soll sich ein Fork nach außen verbinden dürfen, nennen Sie die Adressen, die er braucht: `rdc repo policy set shop:test --egress api.example.com`.
+Ein Fork, dem niemand eine Richtlinie gegeben hat, hat `registry`: Der Fork selbst erreicht nichts außerhalb, und nur sein Docker-Daemon lädt Images. Soll sich der Fork nach außen verbinden dürfen, nennen Sie die Adressen, die er braucht: `rdc repo policy set shop:test --egress api.example.com`. Ein Programm im Fork, das selbst eine Registry anfragt, braucht dort auch den Host dieser Registry.
 
 Ein Fork enthält die echten Daten und Passwörter der App, deshalb ist es wichtig, wer sein Netzwerk öffnen darf:
 

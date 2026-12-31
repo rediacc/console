@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: it
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Un'app che ha dei fork va nominata con il suo tag nell'eliminazione, qui `my-app
 
 ## Quando uno spostamento si interrompe
 
-Il comando dice dove si trovano l'app e ogni fork: sulla vecchia macchina, sulla nuova, oppure fermo a metà strada con i dati completi. Accanto a ciascuno c'è il comando che fa proseguire. Nella maggior parte dei casi è di nuovo lo stesso `rdc repo migrate`, che interroga entrambe le macchine e continua da dove lo spostamento si era fermato.
+Il comando dice dove si trovano l'app e ogni fork: sulla vecchia macchina, sulla nuova, oppure fermo a metà strada con i dati completi. Accanto a ciascuno c'è il comando che fa proseguire. Nella maggior parte dei casi è di nuovo lo stesso `rdc repo migrate`, che interroga entrambe le macchine e continua da dove lo spostamento si era fermato. `rdc repo status my-app` indica anche uno spostamento ancora aperto, con entrambe le strade per proseguire: il comando che lo porta a termine e quello che vi rinuncia.
 
 Per rinunciare a uno spostamento mentre l'app è ancora sulla vecchia macchina, indica la stessa destinazione con `--abandon`:
 
@@ -61,7 +61,7 @@ Per rinunciare a uno spostamento mentre l'app è ancora sulla vecchia macchina, 
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-L'app resta dov'è, e la copia in attesa sulla destinazione viene eliminata. Il comando dice anche quali, tra l'app e i suoi fork, sono in esecuzione. Uno spostamento che si interrompe lascia fermo ciò che era fermo prima. Subito dopo un'interruzione è possibile che la macchina stia ancora riavviando l'app: il comando chiede allora di ripeterlo tra qualche minuto. Quando lo spostamento è andato più avanti, la rinuncia viene rifiutata, e viene indicato il comando che porta a termine lo spostamento.
+L'app resta dov'è, e la copia in attesa sulla destinazione viene eliminata. Il comando dice anche quali, tra l'app e i suoi fork, sono in esecuzione. Uno spostamento che si interrompe lascia fermo ciò che era fermo prima. Subito dopo un'interruzione è possibile che la macchina stia ancora riavviando l'app: il comando chiede allora di ripeterlo tra qualche minuto. Quando lo spostamento è andato più avanti, la rinuncia viene rifiutata, e viene indicato il comando che porta a termine lo spostamento. `--abandon` funziona anche per un'app che nel frattempo è stata eliminata sulla sua vecchia macchina. Solo una persona può rinunciare a uno spostamento del genere, e solo finché la vecchia macchina dimostra di avere ancora l'intero disco.
 
 ![Migrazione live del repository](/img/repo-migrate-flow.svg)
 

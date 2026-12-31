@@ -5133,7 +5133,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Documentación de Rediacc, \"Repository limits\", Fork egress: un fork nuevo solo llega a los registros de contenedores hasta que su política añade hosts.",
+              "text": "Documentación de Rediacc, \"Repository limits\", Fork egress: un fork nuevo no llega a nada exterior hasta que su política nombra un host. Su demonio de Docker descarga imágenes de registros conocidos.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -5391,7 +5391,7 @@
           "steps": [
             {
               "title": "Copia",
-              "description": "Haz una copia de producción. Arranca sin los secretos almacenados del repositorio, y su tráfico saliente se limita a los registros de contenedores. Las credenciales integradas en una imagen o un volumen viajan con ella, así que trata la copia con cuidado.",
+              "description": "Haz una copia de producción. Arranca sin los secretos almacenados del repositorio, y no llega a ningún otro sistema. Solo su propio demonio de Docker descarga imágenes, de registros conocidos. Las credenciales integradas en una imagen o un volumen viajan con ella, así que trata la copia con cuidado.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -5411,10 +5411,10 @@
         },
         "label": "Pentest en una copia",
         "mechanism": {
-          "note": "La copia de prueba comparte los bloques del original. Funciona con su propio demonio de Docker y su propia red, arranca sin los secretos almacenados del repositorio y solo llega a los registros de contenedores. Las credenciales dentro de una imagen o un volumen se copian con ella. Comparte el servidor con la app en producción, así que una prueba pesada puede ralentizar a esta."
+          "note": "La copia de prueba comparte los bloques del original. Funciona con su propio demonio de Docker y su propia red, arranca sin los secretos almacenados del repositorio y no llega a ningún otro sistema. Las credenciales dentro de una imagen o un volumen se copian con ella. Comparte el servidor con la app en producción, así que una prueba pesada puede ralentizar a esta."
         },
         "meta": {
-          "description": "Crea una copia aislada de producción sin secretos almacenados y con red solo a registros. Ataca la copia y bórrala. Los datos de producción no se cambian.",
+          "description": "Crea una copia aislada de producción sin secretos almacenados y sin vía a otros sistemas. Ataca la copia y bórrala. Los datos de producción no se cambian.",
           "keywords": "pentesting, pruebas de penetración, pruebas de seguridad, análisis de vulnerabilidades, ataque a un clon",
           "title": "Pentest en una copia de producción | Rediacc"
         },
@@ -5482,7 +5482,7 @@
           },
           "reach": {
             "heading": "Elige a qué puede llegar la copia",
-            "body": "Por defecto la copia solo llega a los registros de contenedores (de donde se descargan las imágenes), y puede configurarse para no llegar a nada. Así una prueba no puede conectarse con otros sistemas."
+            "body": "Por defecto la propia copia no llega a ningún otro sistema, así que una prueba no puede conectarse al exterior. Solo su propio demonio de Docker descarga imágenes, de registros conocidos, e incluso eso se puede desactivar."
           },
           "delete": {
             "heading": "La copia arranca sin tus secretos almacenados",
@@ -6049,7 +6049,7 @@
             },
             {
               "title": "Copiar y probar",
-              "description": "Para una prueba más a fondo, haz un fork de la app en producción en una copia que arranca sin los secretos almacenados y solo llega a los registros de contenedores. Apunta cualquier escáner hacia ella y luego elimina la copia.",
+              "description": "Para una prueba más a fondo, haz un fork de la app en producción en una copia que arranca sin los secretos almacenados y no llega a ningún otro sistema. Apunta cualquier escáner hacia ella y luego elimina la copia.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -8488,7 +8488,7 @@
             },
             {
               "traditional": "Despliegue canary: aún ejecuta código no probado en algo de tráfico de producción",
-              "rediacc": "Copia aislada: su propio demonio de Docker y direcciones locales, con el tráfico saliente limitado a los registros de contenedores"
+              "rediacc": "Copia aislada: su propio demonio de Docker y direcciones locales, y por defecto sin llamadas a otros sistemas"
             }
           ],
           "title": "Por qué una copia es un lugar seguro para probar actualizaciones",
@@ -11105,7 +11105,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Una copia de prueba con dos salidas: una llega a un registro de contenedores y la otra se detiene antes de llegar a otro sistema.",
+        "alt": "Una copia de prueba: las imágenes entran desde un registro de contenedores, y una llamada a otro sistema se detiene antes de llegar.",
         "legend": [
           {
             "tone": "fork",
@@ -11113,7 +11113,7 @@
           },
           {
             "tone": "progress",
-            "text": "Por defecto: solo registros de contenedores",
+            "text": "Entran imágenes de registros conocidos",
             "mark": "arrow"
           },
           {
@@ -12409,7 +12409,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "La app original y la copia del agente hecha a partir de ella; la copia llega a un registro de contenedores y a un host de la lista, y su conexión a cualquier otro host se rechaza antes de llegar.",
+        "alt": "La app original y la copia del agente hecha a partir de ella; las imágenes entran desde un registro de contenedores, la copia llega a un host de la lista, y su conexión a cualquier otro host se rechaza antes de llegar.",
         "legend": [
           {
             "tone": "fork",
@@ -12420,7 +12420,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Llega a los registros y a los hosts que enumeras"
+            "text": "Entran imágenes; salida a hosts listados"
           },
           {
             "tone": "failed",

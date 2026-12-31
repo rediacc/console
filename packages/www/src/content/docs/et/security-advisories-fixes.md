@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: et
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -52,7 +52,7 @@ Käsk väljub koodiga `1`, kui hoidlat ei õnnestunud lugeda.
 
 Planeeritud: agent esitab enne harjutushargnemist kaks küsimust, soovitab kõige kitsama valiku ja näitab oma paranduse viipa vestluses kirjutuskaitstuna kui „Prompt from Rediacc, revision N“. Seni seatakse mõlemad käsitsi:
 
-1. Hargnemise **võrgust väljuv liiklus**: uus hargnemine saab väärtuse `registry`; `rdc repo policy set <fork> --egress` seab väärtuseks `none`, `registry`, `open` või hostide loendi (registrid pluss loetletud hostid), vt [Hargnemise väljuv liiklus](/et/docs/repositories-limits#fork-egress).
+1. Hargnemise **võrgust väljuv liiklus**: uus hargnemine saab väärtuse `registry`, nii et hargnemine ise ei pääse millegi välise juurde ja ainult selle Dockeri deemon laadib kujutisi alla. `rdc repo policy set <fork> --egress` seab väärtuseks `none`, `registry`, `open` või hostide loendi (hargnemine pääseb loetletud hostidele), vt [Hargnemise väljuv liiklus](/et/docs/repositories-limits#fork-egress).
 2. **Andmete haakimine**: `rdc repo fork --read-only` käivitab hargnemise konteinerid selle andmete kirjutuskaitstud vaates.
 
 ## Valik

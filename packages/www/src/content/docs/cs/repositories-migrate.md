@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: cs
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Aplikace, která má forky, se v příkazu k odstranění uvádí i s tagem, zde
 
 ## Když se přesun přeruší
 
-Příkaz řekne, kde je aplikace a každý fork: na starém stroji, na novém, nebo zastavené na půli cesty s úplnými daty. U každé položky je uveden příkaz, kterým se pokračuje. Většinou je to znovu stejný `rdc repo migrate`, který se zeptá obou strojů a pokračuje tam, kde se přesun zastavil.
+Příkaz řekne, kde je aplikace a každý fork: na starém stroji, na novém, nebo zastavené na půli cesty s úplnými daty. U každé položky je uveden příkaz, kterým se pokračuje. Většinou je to znovu stejný `rdc repo migrate`, který se zeptá obou strojů a pokračuje tam, kde se přesun zastavil. `rdc repo status my-app` uvede také přesun, který ještě není ukončený, s oběma cestami dál: příkazem, který ho dokončí, a příkazem, který ho vzdá.
 
 Chcete-li přesun vzdát, dokud je aplikace ještě na starém stroji, uveďte stejný cíl s `--abandon`:
 
@@ -61,7 +61,7 @@ Chcete-li přesun vzdát, dokud je aplikace ještě na starém stroji, uveďte s
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Aplikace zůstane tam, kde je, a kopie čekající na cílovém stroji se odstraní. Příkaz také řekne, co z aplikace a jejích forků běží. Přerušený přesun nechá zastavené to, co bylo zastavené už před ním. Těsně po přerušení může stroj aplikaci ještě znovu spouštět: příkaz pak požádá o zopakování za několik minut. Vzdát přesun, který je už dál, nelze: požadavek je odmítnut a uvede se příkaz, který přesun dokončí.
+Aplikace zůstane tam, kde je, a kopie čekající na cílovém stroji se odstraní. Příkaz také řekne, co z aplikace a jejích forků běží. Přerušený přesun nechá zastavené to, co bylo zastavené už před ním. Těsně po přerušení může stroj aplikaci ještě znovu spouštět: příkaz pak požádá o zopakování za několik minut. Vzdát přesun, který je už dál, nelze: požadavek je odmítnut a uvede se příkaz, který přesun dokončí. `--abandon` funguje i pro aplikaci, která byla mezitím na starém stroji odstraněna. Takový přesun může vzdát jen člověk, a to jen dokud starý stroj prokazuje, že má stále celý disk.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

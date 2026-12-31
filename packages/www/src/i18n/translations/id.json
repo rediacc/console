@@ -5348,7 +5348,7 @@
             },
             {
               "traditional": "Deployment canary: tetap menjalankan kode yang belum diuji pada sebagian lalu lintas asli",
-              "rediacc": "Salinan terisolasi: daemon Docker sendiri dan alamat lokal, lalu lintas keluar dibatasi ke registry kontainer"
+              "rediacc": "Salinan terisolasi: daemon Docker sendiri dan alamat lokal, dan secara default tanpa panggilan ke sistem lain"
             }
           ]
         },
@@ -6287,7 +6287,7 @@
         "blurb": "Kloning produksi. Serang salinannya.",
         "meta": {
           "title": "Pentest pada Salinan - Serang Salinan Produksi | Rediacc",
-          "description": "Buat salinan produksi terisolasi tanpa rahasia tersimpan dan dengan akses jaringan hanya ke registry. Serang salinannya, lalu hapus. Data produksi tidak diubah.",
+          "description": "Buat salinan produksi terisolasi tanpa rahasia tersimpan dan tanpa jalan ke sistem lain. Serang salinannya, lalu hapus. Data produksi tidak diubah.",
           "keywords": "pentest, uji penetrasi, pengujian keamanan, pemindaian kerentanan, serangan pada klon"
         },
         "hero": {
@@ -6344,7 +6344,7 @@
           "steps": [
             {
               "title": "Salin",
-              "description": "Buat salinan produksi. Salinan dimulai tanpa rahasia yang tersimpan di repositori, dan lalu lintas keluarnya dibatasi ke registry kontainer. Kredensial yang tertanam dalam image atau volume ikut terbawa, jadi tangani salinan dengan hati-hati.",
+              "description": "Buat salinan produksi. Salinan dimulai tanpa rahasia yang tersimpan di repositori, dan tidak menjangkau sistem lain mana pun. Hanya daemon Docker miliknya yang mengunduh image, dari registry yang dikenal. Kredensial yang tertanam dalam image atau volume ikut terbawa, jadi tangani salinan dengan hati-hati.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6408,7 +6408,7 @@
           ]
         },
         "mechanism": {
-          "note": "Salinan uji berbagi blok dengan aslinya. Salinan berjalan dengan daemon Docker dan jaringan sendiri, dimulai tanpa rahasia tersimpan milik repositori, dan hanya menjangkau registry kontainer. Kredensial di dalam image atau volume ikut tersalin. Salinan berbagi server dengan aplikasi aktif, sehingga pengujian yang berat dapat memperlambat aplikasi itu."
+          "note": "Salinan uji berbagi blok dengan aslinya. Salinan berjalan dengan daemon Docker dan jaringan sendiri, dimulai tanpa rahasia tersimpan milik repositori, dan tidak menjangkau sistem lain mana pun. Kredensial di dalam image atau volume ikut tersalin. Salinan berbagi server dengan aplikasi aktif, sehingga pengujian yang berat dapat memperlambat aplikasi itu."
         },
         "comparison": {
           "title": "Platform pentest otomatis dan salinan untuk diserang",
@@ -6436,7 +6436,7 @@
           },
           "reach": {
             "heading": "Pilih apa yang bisa dijangkau salinan",
-            "body": "Secara default salinan hanya menjangkau registry kontainer (tempat image diunduh), dan dapat diatur agar tidak menjangkau apa pun. Dengan begitu pengujian tidak bisa menghubungi sistem lain."
+            "body": "Secara default salinan itu sendiri tidak menjangkau sistem lain mana pun, sehingga pengujian tidak bisa menghubungi ke luar. Hanya daemon Docker miliknya yang mengunduh image, dari registry yang dikenal, dan itu pun dapat dimatikan."
           },
           "delete": {
             "heading": "Salinan dimulai tanpa rahasia tersimpan Anda",
@@ -6681,7 +6681,7 @@
             },
             {
               "title": "Salin + Uji",
-              "description": "Untuk uji lebih dalam, fork aplikasi aktif menjadi salinan yang dimulai tanpa rahasia tersimpan dan hanya menjangkau registry kontainer. Arahkan pemindai apa pun ke sana, lalu hapus salinannya.",
+              "description": "Untuk uji lebih dalam, fork aplikasi aktif menjadi salinan yang dimulai tanpa rahasia tersimpan dan tidak menjangkau sistem lain mana pun. Arahkan pemindai apa pun ke sana, lalu hapus salinannya.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9519,7 +9519,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Dokumentasi Rediacc, “Repository limits”, Fork egress: fork baru hanya menjangkau registry kontainer sampai kebijakannya menambahkan host.",
+              "text": "Dokumentasi Rediacc, “Repository limits”, Fork egress: fork baru tidak menjangkau apa pun di luar sampai kebijakannya menyebutkan sebuah host. Daemon Docker-nya mengunduh image dari registry yang dikenal.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11090,7 +11090,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Salinan uji dengan dua jalan keluar: satu mencapai registry kontainer, yang lain dihentikan sebelum mencapai sistem lain.",
+        "alt": "Salinan uji: image masuk dari registry kontainer, dan panggilan ke sistem lain dihentikan sebelum sampai.",
         "legend": [
           {
             "tone": "fork",
@@ -11098,7 +11098,7 @@
           },
           {
             "tone": "progress",
-            "text": "Secara default: hanya registry kontainer",
+            "text": "Image masuk dari registry yang dikenal",
             "mark": "arrow"
           },
           {
@@ -12394,7 +12394,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Aplikasi asli dan salinan milik agen yang dibuat darinya; salinan itu menjangkau registry kontainer dan satu host yang terdaftar, dan koneksinya ke host lain ditolak sebelum sampai.",
+        "alt": "Aplikasi asli dan salinan milik agen yang dibuat darinya; image masuk dari registry kontainer, salinan itu menjangkau satu host yang terdaftar, dan koneksinya ke host lain ditolak sebelum sampai.",
         "legend": [
           {
             "tone": "fork",
@@ -12405,7 +12405,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Menjangkau registry dan host yang Anda daftarkan"
+            "text": "Image masuk; panggilan ke host terdaftar"
           },
           {
             "tone": "failed",

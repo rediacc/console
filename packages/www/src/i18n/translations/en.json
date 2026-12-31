@@ -5333,7 +5333,7 @@
             },
             {
               "traditional": "Canary deploy: still runs untested code on some real traffic",
-              "rediacc": "Isolated copy: its own Docker daemon and local addresses, outbound traffic limited to container registries"
+              "rediacc": "Isolated copy: its own Docker daemon and local addresses, and by default no calls to other systems"
             }
           ]
         },
@@ -6272,7 +6272,7 @@
         "blurb": "Clone production. Attack the copy.",
         "meta": {
           "title": "Pentest on a Copy - Attack a Copy of Production | Rediacc",
-          "description": "Make an isolated copy of production with no stored secrets and registry-only network access. Attack the copy, then delete it. Production data is not changed.",
+          "description": "Make an isolated copy of production with no stored secrets and no way to other systems. Attack the copy, then delete it. Production data is not changed.",
           "keywords": "pentesting, penetration testing, security testing, vulnerability scanning, clone attack"
         },
         "hero": {
@@ -6329,7 +6329,7 @@
           "steps": [
             {
               "title": "Copy",
-              "description": "Make a copy of production. It starts without the repository’s stored secrets, and its outgoing traffic is limited to container registries. Credentials built into an image or a volume come along, so treat the copy with care.",
+              "description": "Make a copy of production. It starts without the repository’s stored secrets, and it reaches no other system. Only its own Docker daemon downloads images, from known registries. Credentials built into an image or a volume come along, so treat the copy with care.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6393,7 +6393,7 @@
           ]
         },
         "mechanism": {
-          "note": "The test copy shares the original’s blocks. It runs with its own Docker daemon and network, starts without the repository’s stored secrets and reaches only container registries. Credentials inside an image or a volume are copied with it. It shares the server with the live app, so a heavy test can slow that one down."
+          "note": "The test copy shares the original’s blocks. It runs with its own Docker daemon and network, starts without the repository’s stored secrets and reaches no other system. Credentials inside an image or a volume are copied with it. It shares the server with the live app, so a heavy test can slow that one down."
         },
         "comparison": {
           "title": "Automated pentest platforms and a copy to attack",
@@ -6421,7 +6421,7 @@
           },
           "reach": {
             "heading": "Choose what the copy can reach",
-            "body": "By default the copy reaches only container registries (where images are downloaded from), and it can be set to reach nothing at all. A test then cannot call out to other systems."
+            "body": "By default the copy itself reaches no other system, so a test cannot call out. Only its own Docker daemon downloads images, from known registries, and even that can be switched off."
           },
           "delete": {
             "heading": "The copy starts without your stored secrets",
@@ -6666,7 +6666,7 @@
             },
             {
               "title": "Copy + Test",
-              "description": "For a deeper test, fork the live app into a copy that starts without the stored secrets and reaches only container registries. Point any scanner at it, then delete the copy.",
+              "description": "For a deeper test, fork the live app into a copy that starts without the stored secrets and reaches no other system. Point any scanner at it, then delete the copy.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9504,7 +9504,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediacc documentation, \"Repository limits\", Fork egress: a new fork reaches only container registries until its policy adds hosts.",
+              "text": "Rediacc documentation, \"Repository limits\", Fork egress: a new fork reaches nothing outside until its policy names a host. Its Docker daemon downloads images from known registries.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11075,7 +11075,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "A test copy with two ways out: one reaches a container registry, the other is stopped short of another system.",
+        "alt": "A test copy: images come in from a container registry, and a call to another system is stopped before it arrives.",
         "legend": [
           {
             "tone": "fork",
@@ -11083,7 +11083,7 @@
           },
           {
             "tone": "progress",
-            "text": "By default: container registries only",
+            "text": "Images come in from known registries",
             "mark": "arrow"
           },
           {
@@ -12379,7 +12379,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "The original app and the agent's copy made from it; the copy reaches a container registry and one listed host, and its connection to any other host is refused before it arrives.",
+        "alt": "The original app and the agent's copy made from it; images come in from a container registry, the copy reaches one listed host, and its connection to any other host is refused before it arrives.",
         "legend": [
           {
             "tone": "fork",
@@ -12390,7 +12390,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Reaches registries and the hosts you list"
+            "text": "Images come in; calls go to listed hosts"
           },
           {
             "tone": "failed",

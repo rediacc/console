@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: da
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # Sikkerhedsvarsler: kontroller og rettelser
@@ -51,7 +51,7 @@ Kommandoen afsluttes med `1`, når et repository ikke kunne læses.
 
 Planlagt: Agenten vil stille to spørgsmål før en øvelsesfork, anbefale det snævreste valg og vise sin prompt til rettelsen skrivebeskyttet i chatten som ”Prompt from Rediacc, revision N”. Indtil da indstilles begge manuelt:
 
-1. **Udgående netværkstrafik** fra forken: en ny fork får `registry`; `rdc repo policy set <fork> --egress` angiver `none`, `registry`, `open` eller en liste over værter (registries plus de anførte værter), se [Udgående trafik fra forks](/da/docs/repositories-limits#fork-egress).
+1. **Udgående netværkstrafik** fra forken: en ny fork får `registry`, så selve forken når intet udenfor, og kun dens Docker-daemon henter images. `rdc repo policy set <fork> --egress` angiver `none`, `registry`, `open` eller en liste over værter (forken når de anførte værter), se [Udgående trafik fra forks](/da/docs/repositories-limits#fork-egress).
 2. **Datamontering**: `rdc repo fork --read-only` kører forkens containere på en skrivebeskyttet visning af dens data.
 
 ## Vælg strategi

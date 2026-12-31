@@ -5133,7 +5133,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Documentation Rediacc, « Limites des dépôts », Sortie réseau des forks : un nouveau fork n'atteint que les registres de conteneurs jusqu'à ce que sa politique ajoute des hôtes.",
+              "text": "Documentation Rediacc, « Limites des dépôts », Sortie réseau des forks : un nouveau fork n'atteint rien à l'extérieur tant que sa politique ne nomme pas d'hôte. Son démon Docker télécharge les images depuis des registres connus.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -5391,7 +5391,7 @@
           "steps": [
             {
               "title": "Copier",
-              "description": "Faites une copie de la production. Elle démarre sans les secrets stockés du dépôt, et son trafic sortant est limité aux registres de conteneurs. Les identifiants intégrés à une image ou à un volume sont copiés avec elle : traitez donc la copie avec prudence.",
+              "description": "Faites une copie de la production. Elle démarre sans les secrets stockés du dépôt, et elle n'atteint aucun autre système. Seul son propre démon Docker télécharge des images, depuis des registres connus. Les identifiants intégrés à une image ou à un volume sont copiés avec elle : traitez donc la copie avec prudence.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -5411,10 +5411,10 @@
         },
         "label": "Pentest sur une copie",
         "mechanism": {
-          "note": "La copie de test partage les blocs de l'original. Elle tourne avec son propre démon Docker et son propre réseau, démarre sans les secrets stockés du dépôt et n'atteint que les registres de conteneurs. Les identifiants contenus dans une image ou un volume sont copiés avec elle. Elle partage le serveur avec l'application en production, un test lourd peut donc ralentir celle-ci."
+          "note": "La copie de test partage les blocs de l'original. Elle tourne avec son propre démon Docker et son propre réseau, démarre sans les secrets stockés du dépôt et n'atteint aucun autre système. Les identifiants contenus dans une image ou un volume sont copiés avec elle. Elle partage le serveur avec l'application en production, un test lourd peut donc ralentir celle-ci."
         },
         "meta": {
-          "description": "Copie isolée de la production, sans secrets stockés, réseau limité aux registres. Attaquez-la puis supprimez-la. Les données de production restent intactes.",
+          "description": "Copie isolée de la production, sans secrets stockés ni accès à d'autres systèmes. Attaquez-la puis supprimez-la. Les données de production restent intactes.",
           "keywords": "pentest, test d'intrusion, tests de sécurité, analyse de vulnérabilités, attaque sur un clone",
           "title": "Pentest sur une copie de la production | Rediacc"
         },
@@ -5482,7 +5482,7 @@
           },
           "reach": {
             "heading": "Choisissez ce que la copie peut atteindre",
-            "body": "Par défaut, la copie n'atteint que les registres de conteneurs (où l'on télécharge les images), et on peut la régler pour qu'elle n'atteigne rien du tout. Un test ne peut alors pas appeler d'autres systèmes."
+            "body": "Par défaut, la copie elle-même n'atteint aucun autre système : un test ne peut donc rien appeler à l'extérieur. Seul son propre démon Docker télécharge des images, depuis des registres connus, et même cela peut être désactivé."
           },
           "delete": {
             "heading": "La copie démarre sans vos secrets stockés",
@@ -6049,7 +6049,7 @@
             },
             {
               "title": "Copier + Tester",
-              "description": "Pour un test plus poussé, forkez l'application en production en une copie qui démarre sans les secrets stockés et n'atteint que les registres de conteneurs. Pointez n'importe quel scanner dessus, puis supprimez la copie.",
+              "description": "Pour un test plus poussé, forkez l'application en production en une copie qui démarre sans les secrets stockés et n'atteint aucun autre système. Pointez n'importe quel scanner dessus, puis supprimez la copie.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -8489,7 +8489,7 @@
             },
             {
               "traditional": "Déploiement canary : exécute toujours du code non testé sur une partie du trafic de production",
-              "rediacc": "Copie isolée : son propre démon Docker et ses adresses locales, trafic sortant limité aux registres de conteneurs"
+              "rediacc": "Copie isolée : son propre démon Docker et ses adresses locales, et par défaut aucun appel vers d'autres systèmes"
             }
           ],
           "title": "Pourquoi une copie est un endroit sûr pour tester les mises à jour",
@@ -11110,7 +11110,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Une copie de test avec deux sorties : l'une atteint un registre de conteneurs, l'autre est arrêtée avant un autre système.",
+        "alt": "Une copie de test : les images entrent depuis un registre de conteneurs, et un appel vers un autre système est arrêté avant d'arriver.",
         "legend": [
           {
             "tone": "fork",
@@ -11118,7 +11118,7 @@
           },
           {
             "tone": "progress",
-            "text": "Par défaut : registres de conteneurs uniquement",
+            "text": "Images reçues de registres connus",
             "mark": "arrow"
           },
           {
@@ -12414,7 +12414,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "L'application d'origine et la copie de l'agent qui en est issue ; la copie atteint un registre de conteneurs et un hôte listé, et sa connexion vers tout autre hôte est refusée avant d'arriver.",
+        "alt": "L'application d'origine et la copie de l'agent qui en est issue ; les images entrent depuis un registre de conteneurs, la copie atteint un hôte listé, et sa connexion vers tout autre hôte est refusée avant d'arriver.",
         "legend": [
           {
             "tone": "fork",
@@ -12425,7 +12425,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Atteint les registres et les hôtes que vous listez"
+            "text": "Images reçues ; appels aux hôtes listés"
           },
           {
             "tone": "failed",

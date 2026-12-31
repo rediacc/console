@@ -5110,7 +5110,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediacc dokümantasyonu, \"Repository limits\", Fork çıkışı: yeni bir fork, ilkesi sunucu ekleyene kadar yalnızca kapsayıcı kayıt defterlerine erişir.",
+              "text": "Rediacc dokümantasyonu, \"Repository limits\", Fork çıkışı: yeni bir fork, ilkesi bir sunucu adı verene kadar dışarıda hiçbir şeye erişmez. Docker daemon'ı imajları bilinen kayıt defterlerinden indirir.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -5368,7 +5368,7 @@
           "steps": [
             {
               "title": "Kopyalayın",
-              "description": "Canlı ortamın bir kopyasını alın. Kopya, deponun saklanan sırları olmadan başlar ve giden trafiği yalnızca konteyner kayıt defterleriyle sınırlıdır. Bir imaja veya birime gömülü kimlik bilgileri birlikte gelir, bu yüzden kopyaya dikkatle davranın.",
+              "description": "Canlı ortamın bir kopyasını alın. Kopya, deponun saklanan sırları olmadan başlar ve başka hiçbir sisteme ulaşmaz. İmajları yalnızca kendi Docker daemon'u, bilinen kayıt defterlerinden indirir. Bir imaja veya birime gömülü kimlik bilgileri birlikte gelir, bu yüzden kopyaya dikkatle davranın.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -5388,10 +5388,10 @@
         },
         "label": "Kopya Üzerinde Sızma Testi",
         "mechanism": {
-          "note": "Test kopyası, aslının bloklarını paylaşır. Kendi Docker daemon'u ve ağıyla çalışır, deponun saklanan sırları olmadan başlar ve yalnızca konteyner kayıt defterlerine ulaşır. Bir imajın veya biriminin içindeki kimlik bilgileri onunla birlikte kopyalanır. Kopya, sunucuyu canlı uygulamayla paylaşır, bu yüzden ağır bir test canlı uygulamayı yavaşlatabilir."
+          "note": "Test kopyası, aslının bloklarını paylaşır. Kendi Docker daemon'u ve ağıyla çalışır, deponun saklanan sırları olmadan başlar ve başka hiçbir sisteme ulaşmaz. Bir imajın veya biriminin içindeki kimlik bilgileri onunla birlikte kopyalanır. Kopya, sunucuyu canlı uygulamayla paylaşır, bu yüzden ağır bir test canlı uygulamayı yavaşlatabilir."
         },
         "meta": {
-          "description": "Canlı ortamın saklı sır içermeyen, ağ erişimi yalnızca kayıt defterlerine açık yalıtılmış kopyasını alın. Kopyaya saldırın, silin. Canlı veriler değişmez.",
+          "description": "Canlı ortamın saklı sır içermeyen, başka sistemlere yolu olmayan yalıtılmış kopyasını alın. Kopyaya saldırın, silin. Canlı veriler değişmez.",
           "keywords": "sızma testi, penetrasyon testi, güvenlik testi, zafiyet taraması, klon saldırı",
           "title": "Canlı Ortamın Kopyasında Sızma Testi | Rediacc"
         },
@@ -5459,7 +5459,7 @@
           },
           "reach": {
             "heading": "Kopyanın nereye ulaşabileceğini siz seçin",
-            "body": "Varsayılan olarak kopya yalnızca konteyner kayıt defterlerine (imajların indirildiği yerlere) ulaşır ve hiçbir yere ulaşmayacak şekilde de ayarlanabilir. Böylece bir test başka sistemlere çağrı yapamaz."
+            "body": "Varsayılan olarak kopyanın kendisi başka hiçbir sisteme ulaşmaz, böylece bir test dışarıya çağrı yapamaz. İmajları yalnızca kendi Docker daemon'u, bilinen kayıt defterlerinden indirir; bu bile kapatılabilir."
           },
           "delete": {
             "heading": "Kopya, saklanan sırlarınız olmadan başlar",
@@ -6022,7 +6022,7 @@
             },
             {
               "title": "Kopyala + Test Et",
-              "description": "Daha derin bir test için canlı uygulamayı, saklanan sırlar olmadan başlayan ve yalnızca konteyner kayıt defterlerine ulaşan bir kopyaya fork'layın. Herhangi bir tarayıcıyı ona yöneltin, sonra kopyayı silin.",
+              "description": "Daha derin bir test için canlı uygulamayı, saklanan sırlar olmadan başlayan ve başka hiçbir sisteme ulaşmayan bir kopyaya fork'layın. Herhangi bir tarayıcıyı ona yöneltin, sonra kopyayı silin.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -8454,7 +8454,7 @@
             },
             {
               "traditional": "Canary dağıtım: hâlâ bazı üretim trafiğinde test edilmemiş kod çalıştırır",
-              "rediacc": "Yalıtılmış kopya: kendi Docker daemon'ı ve yerel adresleri var, giden trafik konteyner kayıt defterleriyle sınırlı"
+              "rediacc": "Yalıtılmış kopya: kendi Docker daemon'ı ve yerel adresleri var, varsayılan olarak başka sistemlere çağrı yok"
             }
           ],
           "title": "Bir kopyanın güncellemeleri test etmek için neden güvenli bir yer olduğu",
@@ -11088,7 +11088,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "İki çıkış yolu olan bir test kopyası: biri bir kapsayıcı kayıt defterine ulaşır, diğeri başka bir sisteme varmadan durdurulur.",
+        "alt": "Bir test kopyası: imajlar bir kapsayıcı kayıt defterinden gelir, başka bir sisteme yapılan çağrı ise oraya varmadan durdurulur.",
         "legend": [
           {
             "tone": "fork",
@@ -11096,7 +11096,7 @@
           },
           {
             "tone": "progress",
-            "text": "Varsayılan olarak: yalnızca kapsayıcı kayıt defterleri",
+            "text": "İmajlar bilinen kayıt defterlerinden gelir",
             "mark": "arrow"
           },
           {
@@ -12392,7 +12392,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Orijinal uygulama ve ondan yapılan ajanın kopyası; kopya bir konteyner kayıt defterine ve listelenen tek bir ana makineye ulaşır, başka herhangi bir ana makineye bağlantısı varmadan reddedilir.",
+        "alt": "Orijinal uygulama ve ondan yapılan ajanın kopyası; imajlar bir konteyner kayıt defterinden gelir, kopya listelenen tek bir ana makineye ulaşır, başka herhangi bir ana makineye bağlantısı varmadan reddedilir.",
         "legend": [
           {
             "tone": "fork",
@@ -12403,7 +12403,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Kayıt defterlerine ve listelediğiniz ana makinelere ulaşır"
+            "text": "İmajlar gelir; çağrılar listedekilere"
           },
           {
             "tone": "failed",

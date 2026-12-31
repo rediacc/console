@@ -5329,7 +5329,7 @@
             },
             {
               "traditional": "Canary-udrulning: kører stadig utestet kode på en del af den rigtige trafik",
-              "rediacc": "Isoleret kopi: egen Docker-daemon og lokale adresser, udgående trafik begrænset til containerregistre"
+              "rediacc": "Isoleret kopi: egen Docker-daemon og lokale adresser, og som standard ingen kald til andre systemer"
             }
           ]
         },
@@ -6268,7 +6268,7 @@
         "blurb": "Klon produktionen. Angrib kopien.",
         "meta": {
           "title": "Pentest på en kopi af produktionen | Rediacc",
-          "description": "Lav en isoleret kopi af produktionen uden gemte hemmeligheder og med netadgang kun til registre. Angrib kopien, og slet den. Produktionens data ændres ikke.",
+          "description": "Lav en isoleret kopi af produktionen uden gemte hemmeligheder og uden vej til andre systemer. Angrib kopien, og slet den. Produktionens data ændres ikke.",
           "keywords": "pentest, penetrationstest, sikkerhedstest, sårbarhedsscanning, angreb på klon"
         },
         "hero": {
@@ -6325,7 +6325,7 @@
           "steps": [
             {
               "title": "Kopiér",
-              "description": "Lav en kopi af produktionen. Den starter uden repositoryets gemte hemmeligheder, og dens udgående trafik er begrænset til containerregistre. Adgangsoplysninger, der er bygget ind i et image eller et volumen, følger med, så behandl kopien med omtanke.",
+              "description": "Lav en kopi af produktionen. Den starter uden repositoryets gemte hemmeligheder, og den når intet andet system. Kun dens egen Docker-daemon henter images, fra kendte registre. Adgangsoplysninger, der er bygget ind i et image eller et volumen, følger med, så behandl kopien med omtanke.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6389,7 +6389,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testkopien deler originalens blokke. Den kører med sin egen Docker-daemon og sit eget netværk, starter uden repositoryets gemte hemmeligheder og kan kun nå containerregistre. Adgangsoplysninger i et image eller et volumen kopieres med. Den deler server med den kørende app, så en tung test kan gøre den langsommere."
+          "note": "Testkopien deler originalens blokke. Den kører med sin egen Docker-daemon og sit eget netværk, starter uden repositoryets gemte hemmeligheder og når intet andet system. Adgangsoplysninger i et image eller et volumen kopieres med. Den deler server med den kørende app, så en tung test kan gøre den langsommere."
         },
         "comparison": {
           "title": "Automatiske pentestplatforme og en kopi at angribe",
@@ -6417,7 +6417,7 @@
           },
           "reach": {
             "heading": "Vælg, hvad kopien kan nå",
-            "body": "Som standard kan kopien kun nå containerregistre (hvor images hentes fra), og den kan indstilles til slet ikke at nå noget. Så kan en test ikke kalde ud til andre systemer."
+            "body": "Som standard når kopien selv intet andet system, så en test kan ikke kalde ud. Kun dens egen Docker-daemon henter images, fra kendte registre, og selv det kan slås fra."
           },
           "delete": {
             "heading": "Kopien starter uden dine gemte hemmeligheder",
@@ -6662,7 +6662,7 @@
             },
             {
               "title": "Kopiér + test",
-              "description": "Til en grundigere test kan du forke den kørende app til en kopi, der starter uden de gemte hemmeligheder og kun kan nå containerregistre. Ret en hvilken som helst scanner mod den, og slet så kopien.",
+              "description": "Til en grundigere test kan du forke den kørende app til en kopi, der starter uden de gemte hemmeligheder og ikke når noget andet system. Ret en hvilken som helst scanner mod den, og slet så kopien.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9500,7 +9500,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediacc-dokumentation, ”Repository limits”, Fork egress: en ny fork når kun containerregistre, indtil dens politik tilføjer værter.",
+              "text": "Rediacc-dokumentation, ”Repository limits”, Fork egress: en ny fork når intet udenfor, indtil dens politik nævner en vært. Dens Docker-daemon henter images fra kendte registre.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11071,7 +11071,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "En testkopi med to veje ud: den ene når et containerregister, den anden stoppes, før den når et andet system.",
+        "alt": "En testkopi: images kommer ind fra et containerregister, og et kald til et andet system stoppes, før det når frem.",
         "legend": [
           {
             "tone": "fork",
@@ -11079,7 +11079,7 @@
           },
           {
             "tone": "progress",
-            "text": "Som standard: kun containerregistre",
+            "text": "Images kommer ind fra kendte registre",
             "mark": "arrow"
           },
           {
@@ -12375,7 +12375,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Den oprindelige app og agentens kopi lavet ud fra den; kopien når et containerregister og én godkendt vært, og dens forbindelse til enhver anden vært afvises, før den når frem.",
+        "alt": "Den oprindelige app og agentens kopi lavet ud fra den; images kommer ind fra et containerregister, kopien når én godkendt vært, og dens forbindelse til enhver anden vært afvises, før den når frem.",
         "legend": [
           {
             "tone": "fork",
@@ -12386,7 +12386,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Når containerregistre og de værter, du angiver"
+            "text": "Images ind; kald går til angivne værter"
           },
           {
             "tone": "failed",

@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: it
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -70,7 +70,7 @@ La mitigazione integrata sono i [segreti per repository](/it/docs/repositories-s
 Due pratiche chiudono le lacune rimaste:
 
 1. Tieni le credenziali di produzione fuori dai file del repository. Un `.env` inserito nell'immagine, o una credenziale scritta in un volume durante `up()`, viene copiato in ogni fork. Sposta quelle esistenti nei segreti per repository.
-2. Limita la rete in uscita di un fork dove l'applicazione lo consente. Un nuovo fork riceve la policy `registry`, e `rdc repo policy set <fork> --egress` la restringe a `none` o la amplia a un elenco di host ([Egress dei fork](/it/docs/repositories-limits#fork-egress)).
+2. Limita la rete in uscita di un fork dove l'applicazione lo consente. Un nuovo fork riceve la policy `registry`: il fork stesso non raggiunge nulla all'esterno, e solo il suo daemon Docker scarica le immagini. `rdc repo policy set <fork> --egress` la restringe a `none` o la amplia a un elenco di host ([Egress dei fork](/it/docs/repositories-limits#fork-egress)).
 
 ## Correlati
 

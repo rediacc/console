@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: ar
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 sourceCommit: "fbaba986ab16064d5a009ec985e70b8ca47ba65d"
 ---
 
@@ -52,7 +52,7 @@ rdc advisory check RDC-2026-0001 my-app@server-1
 
 مخطط له: سيطرح الوكيل سؤالين قبل نسخة التجربة موصياً بالخيار الأضيق، ويعرض مطالبة الإصلاح للقراءة فقط في المحادثة باسم "Prompt from Rediacc, revision N". إلى ذلك الحين يُضبط الأمران يدوياً:
 
-1. **الخروج الشبكي** للنسخة المتفرعة: تحصل النسخة الجديدة على `registry`، ويضبط `rdc repo policy set <fork> --egress` القيمة `none` أو `registry` أو `open` أو قائمة مضيفين (السجلات مع المضيفين المدرجين)، انظر [الخروج الشبكي للنسخ المتفرعة](/ar/docs/repositories-limits#fork-egress).
+1. **الخروج الشبكي** للنسخة المتفرعة: تحصل النسخة الجديدة على `registry`، فلا تصل النسخة نفسها إلى أي شيء في الخارج، ومحرك Docker الخاص بها وحده يُنزّل الصور. ويضبط `rdc repo policy set <fork> --egress` القيمة `none` أو `registry` أو `open` أو قائمة مضيفين (تصل النسخة إلى المضيفين المدرجين)، انظر [الخروج الشبكي للنسخ المتفرعة](/ar/docs/repositories-limits#fork-egress).
 2. **تركيب البيانات**: يشغّل `rdc repo fork --read-only` حاويات النسخة المتفرعة على عرض للقراءة فقط لبياناتها.
 
 ## الاختيار

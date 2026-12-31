@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: th
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # ประกาศความปลอดภัย: การตรวจและการแก้ไข
@@ -51,7 +51,7 @@ rdc advisory check RDC-2026-0001 my-app@server-1
 
 อยู่ในแผน: เอเจนต์จะถามสองคำถามก่อนฟอร์กเพื่อซ้อม โดยแนะนำตัวเลือกที่แคบที่สุด และแสดง prompt ของการแก้ไขในแชตแบบอ่านอย่างเดียวในชื่อ "Prompt from Rediacc, revision N" ระหว่างนี้ให้ตั้งทั้งสองอย่างเอง
 
-1. **ทราฟฟิกขาออกจากเครือข่าย** ของฟอร์ก: ฟอร์กใหม่ได้ `registry` ส่วน `rdc repo policy set <fork> --egress` ตั้งเป็น `none`, `registry`, `open` หรือรายการโฮสต์ (รีจิสทรีรวมกับโฮสต์ในรายการ) ดู [การส่งข้อมูลขาออกของฟอร์ก](/th/docs/repositories-limits#fork-egress)
+1. **ทราฟฟิกขาออกจากเครือข่าย** ของฟอร์ก: ฟอร์กใหม่ได้ `registry` ตัวฟอร์กเองจึงเข้าถึงสิ่งใดภายนอกไม่ได้ และมีเพียง Docker daemon ของฟอร์กที่ดาวน์โหลดอิมเมจ ส่วน `rdc repo policy set <fork> --egress` ตั้งเป็น `none`, `registry`, `open` หรือรายการโฮสต์ (ฟอร์กเข้าถึงโฮสต์ในรายการได้) ดู [การส่งข้อมูลขาออกของฟอร์ก](/th/docs/repositories-limits#fork-egress)
 2. **การเมานต์ข้อมูล**: `rdc repo fork --read-only` รันคอนเทนเนอร์ของฟอร์กบนข้อมูลที่เปิดแบบอ่านอย่างเดียว
 
 ## การเลือกวิธี

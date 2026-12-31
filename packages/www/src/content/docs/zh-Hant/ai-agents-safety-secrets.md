@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: zh-Hant
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 ---
 
 敏感的變更遵循 `passwd(1)` 的規則：要變更機密，必須證明自己知道目前的值。人與代理程式都要通過同一道關卡，在鍵盤前操作也無法繞過。機密在讀取時也會被遮蔽，因此代理程式可以追蹤某個值，卻看不到它。
@@ -69,7 +69,7 @@ printf '%s' "$NEW_CF_TOKEN" | rdc config field set --pointer /credentials/cfDnsA
 兩個做法可以補上其餘缺口：
 
 1. 不要把正式環境的認證資訊放在儲存庫本身的檔案中。提交到映像檔的 `.env`，或在 `up()` 期間寫入磁碟區的認證資訊，都會複製到每個分叉。請把現有的這類資訊移到儲存庫機密中。
-2. 在應用程式允許的情況下，限制分叉的對外網路。新的分叉會套用 `registry` 政策，`rdc repo policy set <fork> --egress` 可將它收窄為 `none`，或放寬為主機清單（[分叉的對外流量](/zh-Hant/docs/repositories-limits#fork-egress)）。
+2. 在應用程式允許的情況下，限制分叉的對外網路。新的分叉會套用 `registry` 政策：分叉本身連不到外部的任何地方，只有它的 Docker 常駐程式會下載映像檔。`rdc repo policy set <fork> --egress` 可將它收窄為 `none`，或放寬為主機清單（[分叉的對外流量](/zh-Hant/docs/repositories-limits#fork-egress)）。
 
 ## 相關內容
 

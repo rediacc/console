@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: zh-Hant
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # 安全公告：檢查與修補
@@ -51,7 +51,7 @@ rdc advisory check RDC-2026-0001 my-app@server-1
 
 規劃中：代理程式會在建立演練分叉前詢問兩個問題，建議範圍最小的選項，並在聊天中以唯讀方式顯示其修補提示詞，標示為「Prompt from Rediacc, revision N」。在此之前，這兩項都要手動設定：
 
-1. 分叉的**網路對外流量**：新分叉預設為 `registry`；`rdc repo policy set <fork> --egress` 可設定 `none`、`registry`、`open` 或主機清單（登錄庫加上所列主機），請參閱[分叉的對外流量](/zh-Hant/docs/repositories-limits#fork-egress)。
+1. 分叉的**網路對外流量**：新分叉預設為 `registry`，因此分叉本身連不到外部的任何地方，只有它的 Docker 常駐程式會下載映像檔。`rdc repo policy set <fork> --egress` 可設定 `none`、`registry`、`open` 或主機清單（分叉可連到所列主機），請參閱[分叉的對外流量](/zh-Hant/docs/repositories-limits#fork-egress)。
 2. **資料掛載**：`rdc repo fork --read-only` 讓分叉的容器以唯讀方式檢視其資料。
 
 ## 如何選擇

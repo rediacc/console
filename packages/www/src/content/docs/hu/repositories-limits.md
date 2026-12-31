@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: hu
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Amíg a kötet csatolva van, az `up()` és a `down()` megkapja a `REDIACC_RAM_DI
 
 ## A fork kimenő forgalma
 
-Az `--egress <policy>` adja meg, mit érhet el a fork a hálózaton: `none`, `registry`, `open` vagy vesszővel elválasztott gazdagéplista. Az `--egress-shells bound|exempt` határozza meg, hogy a terminál- és VS Code-shellek követik-e ezt az irányelvet.
+Az `--egress <policy>` adja meg, mit érhet el a fork a hálózaton: `none`, `registry`, `open` vagy vesszővel elválasztott gazdagéplista. A fork lemezképeit a saját Docker-démonja tölti le ismert konténer-nyilvántartókból, a `none` kivételével minden irányelv mellett. Az `--egress-shells bound|exempt` határozza meg, hogy a terminál- és VS Code-shellek követik-e ezt az irányelvet.
 
-Az a fork, amelynek senki nem adott irányelvet, a `registry` irányelvet kapja: eléri a konténer-registryket, és semmi mást. Ha azt szeretné, hogy egy fork kifelé kapcsolódhasson, nevezze meg a szükséges címeket: `rdc repo policy set shop:test --egress api.example.com`.
+Az a fork, amelynek senki nem adott irányelvet, a `registry` irányelvet kapja: maga a fork semmit sem ér el kifelé, és csak a Docker-démonja tölt le lemezképeket. Ha azt szeretné, hogy egy fork kifelé kapcsolódhasson, nevezze meg a szükséges címeket: `rdc repo policy set shop:test --egress api.example.com`. Ha a forkban egy program maga fordul egy registryhez, annak a registrynek a gazdagépét is fel kell venni oda.
 
 A fork az alkalmazás valódi adatait és jelszavait tartalmazza, ezért számít, ki nyithatja meg a hálózatát:
 

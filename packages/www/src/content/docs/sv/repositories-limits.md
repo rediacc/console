@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: sv
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Medan volymen är monterad får `up()` och `down()` variabeln `REDIACC_RAM_DIR`.
 
 ## Utgående trafik från forkar
 
-`--egress <policy>` anger vad en fork får nå på nätverket: `none`, `registry`, `open` eller en kommaseparerad lista med värdar. `--egress-shells bound|exempt` väljer om terminal- och VS Code-skal följer den policyn.
+`--egress <policy>` anger vad en fork får nå på nätverket: `none`, `registry`, `open` eller en kommaseparerad lista med värdar. En forks avbildningar hämtas av dess egen Docker-daemon, från kända containerregister, under alla policyer utom `none`. `--egress-shells bound|exempt` väljer om terminal- och VS Code-skal följer den policyn.
 
-En fork som ingen har gett en policy har `registry`: den når containerregistren och ingenting annat. Vill du att en fork ska kunna ansluta utåt anger du adresserna den behöver: `rdc repo policy set shop:test --egress api.example.com`.
+En fork som ingen har gett en policy har `registry`: själva forken når ingenting utanför, och bara dess Docker-daemon hämtar avbildningar. Vill du att forken ska kunna ansluta utåt anger du adresserna den behöver: `rdc repo policy set shop:test --egress api.example.com`. Ett program i forken som själv frågar ett register behöver ha det registrets värd där också.
 
 En fork innehåller appens riktiga data och lösenord, så det spelar roll vem som får öppna dess nätverk:
 

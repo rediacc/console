@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: hr
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Aplikacija koja ima forkove pri brisanju se navodi sa svojom oznakom, ovdje `my-
 
 ## Kad se premještanje prekine
 
-Naredba kaže gdje su aplikacija i svaki fork: na starom stroju, na novom ili zaustavljeni na pola puta s potpunim podacima. Uz svaki stoji naredba kojom se nastavlja. U većini slučajeva to je ponovno ista naredba `rdc repo migrate`, koja pita oba stroja i nastavlja ondje gdje je premještanje stalo.
+Naredba kaže gdje su aplikacija i svaki fork: na starom stroju, na novom ili zaustavljeni na pola puta s potpunim podacima. Uz svaki stoji naredba kojom se nastavlja. U većini slučajeva to je ponovno ista naredba `rdc repo migrate`, koja pita oba stroja i nastavlja ondje gdje je premještanje stalo. `rdc repo status my-app` navodi i premještanje koje još nije završeno, s oba daljnja puta: naredbom koja ga dovršava i naredbom kojom se od njega odustaje.
 
 Da biste odustali od premještanja dok je aplikacija još na starom stroju, navedite isti cilj uz `--abandon`:
 
@@ -61,7 +61,7 @@ Da biste odustali od premještanja dok je aplikacija još na starom stroju, nave
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Aplikacija ostaje gdje jest, a kopija koja čeka na cilju briše se. Naredba također kaže što od aplikacije i njezinih forkova radi. Prekinuto premještanje ostavlja zaustavljenim ono što je prije njega bilo zaustavljeno. Neposredno nakon prekida stroj možda još ponovno pokreće aplikaciju: naredba tada traži da je ponovite za nekoliko minuta. Odustajanje od premještanja koje je odmaklo dalje odbija se, a poruka navodi naredbu koja ga dovršava.
+Aplikacija ostaje gdje jest, a kopija koja čeka na cilju briše se. Naredba također kaže što od aplikacije i njezinih forkova radi. Prekinuto premještanje ostavlja zaustavljenim ono što je prije njega bilo zaustavljeno. Neposredno nakon prekida stroj možda još ponovno pokreće aplikaciju: naredba tada traži da je ponovite za nekoliko minuta. Odustajanje od premještanja koje je odmaklo dalje odbija se, a poruka navodi naredbu koja ga dovršava. `--abandon` radi i za aplikaciju koja je u međuvremenu izbrisana na svom starom stroju. Od takvog premještanja može odustati samo čovjek, i to samo dok stari stroj dokazuje da i dalje ima cijeli disk.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

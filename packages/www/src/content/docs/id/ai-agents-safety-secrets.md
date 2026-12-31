@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: id
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 ---
 
 Perubahan sensitif mengikuti aturan `passwd(1)`: untuk mengubah rahasia, buktikan bahwa Anda tahu nilai yang sekarang. Manusia dan agen melewati gerbang yang sama, tanpa jalan pintas lewat keyboard. Rahasia juga disamarkan saat dibaca, sehingga agen dapat melacak sebuah nilai tanpa melihatnya.
@@ -69,7 +69,7 @@ Mitigasi bawaannya adalah [rahasia per repositori](/id/docs/repositories-secrets
 Dua praktik berikut menutup celah yang tersisa:
 
 1. Jauhkan kredensial produksi dari file milik repositori. File `.env` yang ikut masuk ke image, atau kredensial yang ditulis ke volume saat `up()`, akan tersalin ke setiap fork. Pindahkan yang sudah ada ke rahasia per repositori.
-2. Batasi jaringan keluar fork jika aplikasi mengizinkannya. Fork baru mendapat kebijakan `registry`, dan `rdc repo policy set <fork> --egress` mempersempitnya menjadi `none` atau memperluasnya ke daftar host ([Egress fork](/id/docs/repositories-limits#fork-egress)).
+2. Batasi jaringan keluar fork jika aplikasi mengizinkannya. Fork baru mendapat kebijakan `registry`: fork itu sendiri tidak menjangkau apa pun di luar, dan hanya daemon Docker-nya yang mengunduh image. `rdc repo policy set <fork> --egress` mempersempitnya menjadi `none` atau memperluasnya ke daftar host ([Egress fork](/id/docs/repositories-limits#fork-egress)).
 
 ## Terkait
 

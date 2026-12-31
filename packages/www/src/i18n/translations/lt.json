@@ -5348,7 +5348,7 @@
             },
             {
               "traditional": "„Canary“ diegimas: neišbandytas kodas vis tiek veikia su dalimi tikro srauto",
-              "rediacc": "Izoliuota kopija: savas Docker demonas ir vietiniai adresai, išeinantis srautas apribotas konteinerių registrais"
+              "rediacc": "Izoliuota kopija: savas Docker demonas ir vietiniai adresai, o pagal numatytuosius nustatymus jokių kreipinių į kitas sistemas"
             }
           ]
         },
@@ -6291,7 +6291,7 @@
         "blurb": "Klonuokite gamybinę aplinką. Atakuokite kopiją.",
         "meta": {
           "title": "Saugumo testas kopijoje: atakuokite kopiją | Rediacc",
-          "description": "Izoliuota gamybinės aplinkos kopija be saugomų paslapčių, tinklas tik į registrus. Atakuokite kopiją ir ją ištrinkite. Gamybiniai duomenys nepakeičiami.",
+          "description": "Izoliuota gamybinės aplinkos kopija be saugomų paslapčių, be kelio į kitas sistemas. Atakuokite kopiją ir ją ištrinkite. Gamybiniai duomenys nepakeičiami.",
           "keywords": "įsilaužimo testavimas, įsilaužimo testai, saugumo testavimas, pažeidžiamumų skenavimas, klono ataka"
         },
         "hero": {
@@ -6352,7 +6352,7 @@
           "steps": [
             {
               "title": "Kopija",
-              "description": "Padarykite gamybinės aplinkos kopiją. Ji paleidžiama be saugykloje laikomų paslapčių, o jos išeinantis srautas apribotas konteinerių registrais. Į atvaizdą ar tomą įrašyti prisijungimo duomenys perkeliami kartu, todėl su kopija elkitės atsargiai.",
+              "description": "Padarykite gamybinės aplinkos kopiją. Ji paleidžiama be saugykloje laikomų paslapčių ir nepasiekia jokios kitos sistemos. Atvaizdus atsisiunčia tik jos pačios Docker demonas iš žinomų registrų. Į atvaizdą ar tomą įrašyti prisijungimo duomenys perkeliami kartu, todėl su kopija elkitės atsargiai.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6416,7 +6416,7 @@
           ]
         },
         "mechanism": {
-          "note": "Bandomoji kopija dalijasi originalo blokais. Ji veikia su savo Docker demonu ir tinklu, paleidžiama be išsaugotų saugyklos paslapčių ir pasiekia tik konteinerių registrus. Atvaizde ar tome esantys prisijungimo duomenys nukopijuojami kartu. Ji veikia tame pačiame serveryje kaip ir veikianti programa, todėl sunkus testas gali tą programą sulėtinti."
+          "note": "Bandomoji kopija dalijasi originalo blokais. Ji veikia su savo Docker demonu ir tinklu, paleidžiama be išsaugotų saugyklos paslapčių ir nepasiekia jokios kitos sistemos. Atvaizde ar tome esantys prisijungimo duomenys nukopijuojami kartu. Ji veikia tame pačiame serveryje kaip ir veikianti programa, todėl sunkus testas gali tą programą sulėtinti."
         },
         "comparison": {
           "title": "Automatinių testų platformos ir kopija atakai",
@@ -6444,7 +6444,7 @@
           },
           "reach": {
             "heading": "Pasirinkite, ką kopija gali pasiekti",
-            "body": "Pagal numatytuosius nustatymus kopija pasiekia tik konteinerių registrus (iš kur atsisiunčiami atvaizdai), o galima nustatyti, kad nepasiektų visai nieko. Tada testas negali kreiptis į kitas sistemas."
+            "body": "Pagal numatytuosius nustatymus pati kopija nepasiekia jokios kitos sistemos, todėl testas negali kreiptis į išorę. Atvaizdus iš žinomų registrų atsisiunčia tik jos pačios Docker demonas, ir net tai galima išjungti."
           },
           "delete": {
             "heading": "Kopija paleidžiama be jūsų saugomų paslapčių",
@@ -6689,7 +6689,7 @@
             },
             {
               "title": "Kopija + testas",
-              "description": "Gilesniam testui sukurkite veikiančios programos atšaką: kopiją, kuri paleidžiama be saugomų paslapčių ir pasiekia tik konteinerių registrus. Nukreipkite į ją bet kurį skenerį ir ištrinkite kopiją.",
+              "description": "Gilesniam testui sukurkite veikiančios programos atšaką: kopiją, kuri paleidžiama be saugomų paslapčių ir nepasiekia jokios kitos sistemos. Nukreipkite į ją bet kurį skenerį ir ištrinkite kopiją.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9531,7 +9531,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediacc dokumentacija, „Repository limits“, Fork egress: nauja atšaka pasiekia tik konteinerių atvaizdų registrus, kol jos politikoje nepridėta kitų serverių.",
+              "text": "Rediacc dokumentacija, „Repository limits“, Fork egress: nauja atšaka nepasiekia nieko išorėje, kol jos politikoje nenurodytas serveris. Jos Docker demonas atsisiunčia atvaizdus iš žinomų registrų.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11102,7 +11102,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Bandomoji kopija su dviem išėjimais: vienas pasiekia konteinerių atvaizdų registrą, kitas sustabdomas nepasiekęs kitos sistemos.",
+        "alt": "Bandomoji kopija: atvaizdai ateina iš konteinerių atvaizdų registro, o kreipinys į kitą sistemą sustabdomas jos nepasiekus.",
         "legend": [
           {
             "tone": "fork",
@@ -11110,7 +11110,7 @@
           },
           {
             "tone": "progress",
-            "text": "Numatyta: tik atvaizdų registrai",
+            "text": "Atvaizdai ateina iš žinomų registrų",
             "mark": "arrow"
           },
           {
@@ -12406,7 +12406,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Originali programa ir iš jos padaryta agento kopija; kopija pasiekia konteinerių atvaizdų registrą ir vieną sąraše esantį serverį, o ryšys su bet kuriuo kitu atmetamas dar jo nepasiekus.",
+        "alt": "Originali programa ir iš jos padaryta agento kopija; atvaizdai ateina iš konteinerių atvaizdų registro, kopija pasiekia vieną sąraše esantį serverį, o ryšys su bet kuriuo kitu atmetamas dar jo nepasiekus.",
         "legend": [
           {
             "tone": "fork",
@@ -12417,7 +12417,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Pasiekia atvaizdų registrus ir jūsų nurodytus serverius"
+            "text": "Atvaizdai ateina; ryšys su sąrašo serveriais"
           },
           {
             "tone": "failed",

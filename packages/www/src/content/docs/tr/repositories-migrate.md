@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: tr
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Fork'ları olan bir uygulama, silme komutunda etiketiyle birlikte yazılır; bur
 
 ## Taşıma yarıda kesilirse
 
-Komut, uygulamanın ve her fork'un nerede olduğunu söyler: eski makinede, yeni makinede ya da verisi eksiksiz olarak arada durmuş halde. Her birinin yanında devam etmeyi sağlayan komut yazar. Çoğu durumda bu yine aynı `rdc repo migrate` komutudur; her iki makineye de sorar ve taşımaya kaldığı yerden devam eder.
+Komut, uygulamanın ve her fork'un nerede olduğunu söyler: eski makinede, yeni makinede ya da verisi eksiksiz olarak arada durmuş halde. Her birinin yanında devam etmeyi sağlayan komut yazar. Çoğu durumda bu yine aynı `rdc repo migrate` komutudur; her iki makineye de sorar ve taşımaya kaldığı yerden devam eder. `rdc repo status my-app`, hâlâ açık olan bir taşımayı da her iki yoluyla birlikte bildirir: onu tamamlayan komut ve ondan vazgeçen komut.
 
 Uygulama hâlâ eski makinedeyken bir taşımadan vazgeçmek için aynı hedefi `--abandon` ile belirtin:
 
@@ -61,7 +61,7 @@ Uygulama hâlâ eski makinedeyken bir taşımadan vazgeçmek için aynı hedefi 
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Uygulama olduğu yerde kalır ve hedefte bekleyen kopya silinir. Komut ayrıca uygulama ile fork'larından hangilerinin çalıştığını söyler. Yarıda kesilen bir taşıma, öncesinde kapalı olanı kapalı bırakır. Kesintinin hemen ardından makine uygulamayı hâlâ yeniden başlatıyor olabilir: bu durumda komut, birkaç dakika sonra tekrar çalıştırmanızı ister. Daha ileri bir aşamaya gelmiş bir taşımadan vazgeçme isteği reddedilir ve onu tamamlayan komut bildirilir.
+Uygulama olduğu yerde kalır ve hedefte bekleyen kopya silinir. Komut ayrıca uygulama ile fork'larından hangilerinin çalıştığını söyler. Yarıda kesilen bir taşıma, öncesinde kapalı olanı kapalı bırakır. Kesintinin hemen ardından makine uygulamayı hâlâ yeniden başlatıyor olabilir: bu durumda komut, birkaç dakika sonra tekrar çalıştırmanızı ister. Daha ileri bir aşamaya gelmiş bir taşımadan vazgeçme isteği reddedilir ve onu tamamlayan komut bildirilir. `--abandon`, bu arada eski makinesinde silinmiş bir uygulama için de çalışır. Böyle bir taşımadan yalnızca bir insan vazgeçebilir, o da ancak eski makine diskin tamamının hâlâ kendisinde olduğunu kanıtlayabildiği sürece.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

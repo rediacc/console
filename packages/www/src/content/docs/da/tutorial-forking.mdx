@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: da
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Derfor løber din disk ikke fuld. Fem forks af et repository på 100 GB? Stadig 
 
 ## Det, forks *ikke* arver: hemmeligheder pr. repository
 
-En fork er en kopi af det overordnede repositorys disk, så alt, hvad produktionen har liggende på disken, er også i forken: en `.env`-fil, en nøgle i en konfigurationsfil, en adgangskode i et databasevolumen. Det, forken ikke arver, er [hemmeligheder pr. repository](/da/docs/repositories-secrets) (`rdc repo secret`): de ligger adskilt fra disken, så en fork starter med et tomt sæt hemmeligheder. Adgangsoplysninger til produktion, der opbevares dér, bliver hos produktionen, og en ny forks udgående netværk starter med [politikken for udgående trafik](/da/docs/repositories-limits#fork-egress) `registry`. Tutorialen [Administrer hemmeligheder](/da/docs/tutorial-managing-secrets) flytter adgangsoplysninger væk fra disken.
+En fork er en kopi af det overordnede repositorys disk, så alt, hvad produktionen har liggende på disken, er også i forken: en `.env`-fil, en nøgle i en konfigurationsfil, en adgangskode i et databasevolumen. Det, forken ikke arver, er [hemmeligheder pr. repository](/da/docs/repositories-secrets) (`rdc repo secret`): de ligger adskilt fra disken, så en fork starter med et tomt sæt hemmeligheder. Adgangsoplysninger til produktion, der opbevares dér, bliver hos produktionen, og en ny fork selv når intet udenfor, før dens [politik for udgående trafik](/da/docs/repositories-limits#fork-egress) nævner en vært. Tutorialen [Administrer hemmeligheder](/da/docs/tutorial-managing-secrets) flytter adgangsoplysninger væk fra disken.
 
 ## Kontrollér isolationen
 

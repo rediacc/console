@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: es
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Una aplicación que tiene forks se nombra con su tag al eliminarla, aquí `my-ap
 
 ## Cuando un traslado se interrumpe
 
-El comando indica dónde está la aplicación y cada fork: en la máquina antigua, en la nueva, o detenido a medio camino con sus datos completos. Junto a cada uno aparece el comando que permite continuar. En la mayoría de los casos es de nuevo el mismo `rdc repo migrate`, que consulta las dos máquinas y continúa donde se detuvo el traslado.
+El comando indica dónde está la aplicación y cada fork: en la máquina antigua, en la nueva, o detenido a medio camino con sus datos completos. Junto a cada uno aparece el comando que permite continuar. En la mayoría de los casos es de nuevo el mismo `rdc repo migrate`, que consulta las dos máquinas y continúa donde se detuvo el traslado. `rdc repo status my-app` indica también un traslado que sigue abierto, con las dos vías: el comando que lo termina y el que lo abandona.
 
 Para abandonar un traslado mientras la aplicación sigue en la máquina antigua, indica el mismo destino con `--abandon`:
 
@@ -61,7 +61,7 @@ Para abandonar un traslado mientras la aplicación sigue en la máquina antigua,
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-La aplicación se queda donde está, y la copia que espera en el destino se elimina. El comando también indica cuáles, entre la aplicación y sus forks, están en ejecución. Un traslado que se interrumpe deja detenido lo que ya lo estaba antes. Justo después de una interrupción, puede que la máquina todavía esté volviendo a arrancar la aplicación: el comando pide entonces que se repita en unos minutos. Si el traslado ha llegado más lejos, el abandono se rechaza, y se muestra el comando que termina el traslado.
+La aplicación se queda donde está, y la copia que espera en el destino se elimina. El comando también indica cuáles, entre la aplicación y sus forks, están en ejecución. Un traslado que se interrumpe deja detenido lo que ya lo estaba antes. Justo después de una interrupción, puede que la máquina todavía esté volviendo a arrancar la aplicación: el comando pide entonces que se repita en unos minutos. Si el traslado ha llegado más lejos, el abandono se rechaza, y se muestra el comando que termina el traslado. `--abandon` también funciona con una aplicación que entretanto se ha borrado en su máquina antigua. Solo una persona puede abandonar un traslado así, y solo mientras la máquina antigua demuestre que aún tiene el disco completo.
 
 ![Migración en vivo de un repositorio](/img/repo-migrate-flow.svg)
 

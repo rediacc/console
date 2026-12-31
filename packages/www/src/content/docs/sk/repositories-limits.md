@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: sk
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Kým je zväzok pripojený, `up()` a `down()` dostávajú `REDIACC_RAM_DIR`. Pos
 
 ## Odchádzajúca prevádzka forku
 
-`--egress <policy>` určuje, kam sa fork môže v sieti dostať: `none`, `registry`, `open` alebo zoznam hostiteľov oddelených čiarkami. `--egress-shells bound|exempt` určuje, či sa touto politikou riadia aj shelly terminálu a VS Code.
+`--egress <policy>` určuje, kam sa fork môže v sieti dostať: `none`, `registry`, `open` alebo zoznam hostiteľov oddelených čiarkami. Obrazy forku sťahuje jeho vlastný démon Docker zo známych registrov kontajnerov pri každej politike okrem `none`. `--egress-shells bound|exempt` určuje, či sa touto politikou riadia aj shelly terminálu a VS Code.
 
-Fork, ktorému nikto nenastavil politiku, má `registry`: dostane sa k registrom kontajnerov a nikam inam. Ak mu chcete povoliť spojenie von, vymenujte adresy, ktoré potrebuje: `rdc repo policy set shop:test --egress api.example.com`.
+Fork, ktorému nikto nenastavil politiku, má `registry`: samotný fork sa nedostane k ničomu vonku a iba jeho démon Docker sťahuje obrazy. Ak chcete forku povoliť spojenie von, vymenujte adresy, ktoré potrebuje: `rdc repo policy set shop:test --egress api.example.com`. Program vo forku, ktorý sa sám obracia na register, potrebuje mať medzi nimi aj hostiteľa tohto registra.
 
 Fork obsahuje skutočné údaje a heslá aplikácie, preto záleží na tom, kto mu smie otvoriť sieť:
 

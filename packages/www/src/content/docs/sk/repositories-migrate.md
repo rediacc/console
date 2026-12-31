@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: sk
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Aplikácia, ktorá má forky, sa v príkaze na odstránenie uvádza aj s tagom, 
 
 ## Keď sa presun preruší
 
-Príkaz povie, kde je aplikácia a každý fork: na starom stroji, na novom, alebo zastavené na polceste s úplnými údajmi. Pri každej položke je uvedený príkaz, ktorým sa pokračuje. Väčšinou je to znova ten istý `rdc repo migrate`, ktorý sa opýta oboch strojov a pokračuje tam, kde sa presun zastavil.
+Príkaz povie, kde je aplikácia a každý fork: na starom stroji, na novom, alebo zastavené na polceste s úplnými údajmi. Pri každej položke je uvedený príkaz, ktorým sa pokračuje. Väčšinou je to znova ten istý `rdc repo migrate`, ktorý sa opýta oboch strojov a pokračuje tam, kde sa presun zastavil. `rdc repo status my-app` uvedie aj presun, ktorý je ešte otvorený, s oboma možnosťami ďalšieho postupu: príkazom, ktorý ho dokončí, a príkazom, ktorým sa ho vzdáte.
 
 Ak sa chcete presunu vzdať, kým je aplikácia ešte na starom stroji, uveďte ten istý cieľ s `--abandon`:
 
@@ -61,7 +61,7 @@ Ak sa chcete presunu vzdať, kým je aplikácia ešte na starom stroji, uveďte 
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Aplikácia zostane tam, kde je, a kópia čakajúca na cieľovom stroji sa odstráni. Príkaz tiež povie, čo z aplikácie a jej forkov beží. Prerušený presun nechá zastavené to, čo bolo zastavené už pred ním. Tesne po prerušení môže stroj aplikáciu ešte znova spúšťať: príkaz vtedy požiada o zopakovanie o niekoľko minút. Vzdať sa presunu, ktorý je už ďalej, nemožno: požiadavka sa odmietne a uvedie sa príkaz, ktorý presun dokončí.
+Aplikácia zostane tam, kde je, a kópia čakajúca na cieľovom stroji sa odstráni. Príkaz tiež povie, čo z aplikácie a jej forkov beží. Prerušený presun nechá zastavené to, čo bolo zastavené už pred ním. Tesne po prerušení môže stroj aplikáciu ešte znova spúšťať: príkaz vtedy požiada o zopakovanie o niekoľko minút. Vzdať sa presunu, ktorý je už ďalej, nemožno: požiadavka sa odmietne a uvedie sa príkaz, ktorý presun dokončí. `--abandon` funguje aj pre aplikáciu, ktorú medzitým niekto odstránil na starom stroji. Vzdať sa takého presunu môže iba človek, a to len dovtedy, kým starý stroj preukazuje, že má stále celý disk.
 
 ![Presun repozitára za behu](/img/repo-migrate-flow.svg)
 

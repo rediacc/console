@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: lv
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # Drošības paziņojumi: pārbaudes un labojumi
@@ -51,7 +51,7 @@ Komanda beidzas ar kodu `1`, ja repozitoriju neizdevās nolasīt.
 
 Plānots: aģents pirms izmēģinājuma atzarojuma uzdos divus jautājumus, ieteicot šaurāko izvēli, un tērzēšanā tikai lasāmā veidā parādīs labošanas uzvedni kā „Prompt from Rediacc, revision N”. Līdz tam abus iestata ar roku:
 
-1. Atzarojuma **izejošā tīkla piekļuve**: jauns atzarojums saņem `registry`; `rdc repo policy set <fork> --egress` iestata `none`, `registry`, `open` vai resursdatoru sarakstu (reģistri un norādītie resursdatori), skatiet [Atzarojuma izejošā piekļuve](/lv/docs/repositories-limits#fork-egress).
+1. Atzarojuma **izejošā tīkla piekļuve**: jauns atzarojums saņem `registry`, tāpēc pats atzarojums ārpusē nesasniedz neko un attēlus lejupielādē tikai tā Docker dēmons. `rdc repo policy set <fork> --egress` iestata `none`, `registry`, `open` vai resursdatoru sarakstu (atzarojums sasniedz norādītos resursdatorus), skatiet [Atzarojuma izejošā piekļuve](/lv/docs/repositories-limits#fork-egress).
 2. **Datu piemontēšana**: `rdc repo fork --read-only` palaiž atzarojuma konteinerus ar tikai lasāmu datu skatu.
 
 ## Izvēle

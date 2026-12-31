@@ -5335,7 +5335,7 @@
             },
             {
               "traditional": "Canary nasazení: netestovaný kód stejně běží na části skutečného provozu",
-              "rediacc": "Izolovaná kopie: vlastní Docker démon a místní adresy, odchozí provoz omezený na registry kontejnerů"
+              "rediacc": "Izolovaná kopie: vlastní Docker démon a místní adresy, ve výchozím nastavení žádná volání do jiných systémů"
             }
           ]
         },
@@ -6274,7 +6274,7 @@
         "blurb": "Naklonujte produkci. Útočte na kopii.",
         "meta": {
           "title": "Pentest na kopii - útok na kopii produkce | Rediacc",
-          "description": "Vytvořte izolovanou kopii produkce bez uložených tajných údajů, se sítí jen k registrům. Zaútočte na ni a pak ji odstraňte. Data produkce se nemění.",
+          "description": "Vytvořte izolovanou kopii produkce bez uložených tajných údajů a bez cesty k jiným systémům. Zaútočte na ni a pak ji odstraňte. Data produkce se nemění.",
           "keywords": "pentest, penetrační testování, bezpečnostní testování, skenování zranitelností, útok na klon"
         },
         "hero": {
@@ -6331,7 +6331,7 @@
           "steps": [
             {
               "title": "Kopie",
-              "description": "Vytvořte kopii produkce. Startuje bez uložených tajných údajů repozitáře a její odchozí provoz je omezený na registry kontejnerů. Přihlašovací údaje zabudované v obrazu nebo ve svazku se přenesou s ní, proto s kopií zacházejte opatrně.",
+              "description": "Vytvořte kopii produkce. Startuje bez uložených tajných údajů repozitáře a nedostane se k žádnému jinému systému. Jen její vlastní Docker démon stahuje obrazy ze známých registrů. Přihlašovací údaje zabudované v obrazu nebo ve svazku se přenesou s ní, proto s kopií zacházejte opatrně.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6395,7 +6395,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testovací kopie sdílí bloky s originálem. Běží s vlastním Docker démonem a sítí, startuje bez uložených tajných údajů repozitáře a dosáhne jen na registry kontejnerů. Přihlašovací údaje uvnitř obrazu nebo svazku se kopírují s ní. Sdílí server s ostrou aplikací, takže náročný test ji může zpomalit."
+          "note": "Testovací kopie sdílí bloky s originálem. Běží s vlastním Docker démonem a sítí, startuje bez uložených tajných údajů repozitáře a nedosáhne na žádný jiný systém. Přihlašovací údaje uvnitř obrazu nebo svazku se kopírují s ní. Sdílí server s ostrou aplikací, takže náročný test ji může zpomalit."
         },
         "comparison": {
           "title": "Platformy pro automatický pentest a kopie k útoku",
@@ -6423,7 +6423,7 @@
           },
           "reach": {
             "heading": "Zvolte, kam se kopie dostane",
-            "body": "Ve výchozím nastavení se kopie dostane jen k registrům kontejnerů (odkud se stahují obrazy) a lze ji nastavit tak, aby se nedostala vůbec nikam. Test pak nemůže volat do jiných systémů."
+            "body": "Ve výchozím nastavení se sama kopie nedostane k žádnému jinému systému, takže test nemůže volat ven. Jen její vlastní Docker démon stahuje obrazy ze známých registrů, a i to lze vypnout."
           },
           "delete": {
             "heading": "Kopie startuje bez vašich uložených tajných údajů",
@@ -6668,7 +6668,7 @@
             },
             {
               "title": "Kopie + test",
-              "description": "Pro hlubší test vytvořte fork ostré aplikace jako kopii, která startuje bez uložených tajných údajů a dosáhne jen na registry kontejnerů. Namiřte na ni libovolný skener a pak kopii odstraňte.",
+              "description": "Pro hlubší test vytvořte fork ostré aplikace jako kopii, která startuje bez uložených tajných údajů a nedosáhne na žádný jiný systém. Namiřte na ni libovolný skener a pak kopii odstraňte.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9502,7 +9502,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Dokumentace Rediacc, „Repository limits“, Fork egress: nový fork se dostane jen na registry kontejnerů, dokud jeho pravidla nepřidají další hostitele.",
+              "text": "Dokumentace Rediacc, „Repository limits“, Fork egress: nový fork se nedostane nikam ven, dokud jeho pravidla nevyjmenují hostitele. Jeho Docker démon stahuje obrazy ze známých registrů.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11073,7 +11073,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Testovací kopie se dvěma cestami ven: jedna dosáhne na registr kontejnerů, druhá je zastavena před jiným systémem.",
+        "alt": "Testovací kopie: obrazy přicházejí z registru kontejnerů a volání do jiného systému je zastaveno dřív, než dorazí.",
         "legend": [
           {
             "tone": "fork",
@@ -11081,7 +11081,7 @@
           },
           {
             "tone": "progress",
-            "text": "Výchozí stav: jen registry kontejnerů",
+            "text": "Obrazy přicházejí ze známých registrů",
             "mark": "arrow"
           },
           {
@@ -12377,7 +12377,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Původní aplikace a z ní vytvořená kopie pro agenta; kopie dosáhne na registr kontejnerů a na jednoho uvedeného hostitele a spojení s jakýmkoli jiným hostitelem je odmítnuto dřív, než dorazí.",
+        "alt": "Původní aplikace a z ní vytvořená kopie pro agenta; obrazy přicházejí z registru kontejnerů, kopie dosáhne na jednoho uvedeného hostitele a spojení s jakýmkoli jiným hostitelem je odmítnuto dřív, než dorazí.",
         "legend": [
           {
             "tone": "fork",
@@ -12388,7 +12388,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Dosáhne na registry a hostitele, které uvedete"
+            "text": "Obrazy dovnitř; volání na uvedené hostitele"
           },
           {
             "tone": "failed",

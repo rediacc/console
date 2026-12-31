@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: et
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Kuni köide on haagitud, saavad `up()` ja `down()` muutuja `REDIACC_RAM_DIR`. Mu
 
 ## Hargnemise väljuv liiklus
 
-`--egress <policy>` seab, mida hargnemine võrgus kätte saab: `none`, `registry`, `open` või komadega eraldatud hostiloend. `--egress-shells bound|exempt` valib, kas terminali ja VS Code'i kestad järgivad seda poliitikat.
+`--egress <policy>` seab, mida hargnemine võrgus kätte saab: `none`, `registry`, `open` või komadega eraldatud hostiloend. Hargnemise kujutised laadib alla selle oma Dockeri deemon tuntud konteineriregistritest iga poliitika korral peale `none`. `--egress-shells bound|exempt` valib, kas terminali ja VS Code'i kestad järgivad seda poliitikat.
 
-Hargnemisel, millele keegi pole poliitikat määranud, on `registry`: see pääseb konteineriregistritesse ja mitte kuhugi mujale. Kui soovid lubada hargnemisel väljapoole pöörduda, nimeta aadressid, mida see vajab: `rdc repo policy set shop:test --egress api.example.com`.
+Hargnemisel, millele keegi pole poliitikat määranud, on `registry`: hargnemine ise ei pääse millegi välise juurde ja ainult selle Dockeri deemon laadib kujutisi alla. Kui soovid lubada hargnemisel väljapoole pöörduda, nimeta aadressid, mida see vajab: `rdc repo policy set shop:test --egress api.example.com`. Hargnemises olev programm, mis pöördub ise registri poole, vajab seal ka selle registri hosti.
 
 Hargnemises on rakenduse päris andmed ja paroolid, seega on oluline, kes tohib selle võrku avada:
 

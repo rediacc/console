@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: da
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ En app, der har forks, skal nævnes med sit tag i slettekommandoen, her `my-app:
 
 ## Når en flytning afbrydes
 
-Kommandoen fortæller, hvor appen og hver fork er: på den gamle maskine, på den nye, eller stoppet midt imellem med alle sine data i behold. Ved hver står den kommando, du fortsætter med. I de fleste tilfælde er det den samme `rdc repo migrate` igen, som spørger begge maskiner og fortsætter, hvor flytningen stoppede.
+Kommandoen fortæller, hvor appen og hver fork er: på den gamle maskine, på den nye, eller stoppet midt imellem med alle sine data i behold. Ved hver står den kommando, du fortsætter med. I de fleste tilfælde er det den samme `rdc repo migrate` igen, som spørger begge maskiner og fortsætter, hvor flytningen stoppede. `rdc repo status my-app` nævner også en flytning, der stadig er åben, med begge veje videre: kommandoen, der gør den færdig, og den, der opgiver den.
 
 Vil du opgive en flytning, mens appen stadig er på den gamle maskine, så angiv det samme mål med `--abandon`:
 
@@ -61,7 +61,7 @@ Vil du opgive en flytning, mens appen stadig er på den gamle maskine, så angiv
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Appen bliver, hvor den er, og den kopi, der venter på målet, slettes. Kommandoen fortæller også, hvilke af appen og dens forks der kører. Når en flytning afbrydes, forbliver det, der var stoppet før flytningen, stoppet. Lige efter en afbrydelse kan maskinen stadig være ved at starte appen igen: så beder kommandoen dig gentage den om nogle minutter. En flytning, der er nået længere, kan ikke opgives, og afvisningen nævner den kommando, der gør den færdig.
+Appen bliver, hvor den er, og den kopi, der venter på målet, slettes. Kommandoen fortæller også, hvilke af appen og dens forks der kører. Når en flytning afbrydes, forbliver det, der var stoppet før flytningen, stoppet. Lige efter en afbrydelse kan maskinen stadig være ved at starte appen igen: så beder kommandoen dig gentage den om nogle minutter. En flytning, der er nået længere, kan ikke opgives, og afvisningen nævner den kommando, der gør den færdig. `--abandon` virker også for en app, der i mellemtiden er blevet slettet på sin gamle maskine. Kun et menneske kan opgive sådan en flytning, og kun så længe den gamle maskine beviser, at den stadig har hele disken.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

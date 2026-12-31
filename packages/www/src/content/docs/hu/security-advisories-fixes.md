@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: hu
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # Biztonsági közlemények: ellenőrzések és javítások
@@ -51,7 +51,7 @@ A parancs `1` kilépési kóddal lép ki, ha egy adattárat nem sikerült kiolva
 
 Tervezett: az ügynök a próbafork előtt két kérdést fog feltenni, a legszűkebb lehetőséget ajánlva, és a javítási promptját csak olvasható formában megjeleníti a csevegésben „Prompt from Rediacc, revision N” felirattal. Addig mindkettőt kézzel kell beállítani:
 
-1. A fork **kimenő hálózati forgalma**: az új fork a `registry` beállítást kapja; az `rdc repo policy set <fork> --egress` a `none`, `registry`, `open` értéket vagy egy gazdagéplistát állíthat be (a registry-k és a felsorolt gazdagépek), lásd: [A fork kimenő forgalma](/hu/docs/repositories-limits#fork-egress).
+1. A fork **kimenő hálózati forgalma**: az új fork a `registry` beállítást kapja, így maga a fork semmit sem ér el kifelé, és csak a Docker-démonja tölt le lemezképeket. Az `rdc repo policy set <fork> --egress` a `none`, `registry`, `open` értéket vagy egy gazdagéplistát állíthat be (a fork a felsorolt gazdagépeket éri el), lásd: [A fork kimenő forgalma](/hu/docs/repositories-limits#fork-egress).
 2. **Adatcsatolás**: az `rdc repo fork --read-only` a fork konténereit az adatok csak olvasható nézetén futtatja.
 
 ## A stratégia kiválasztása

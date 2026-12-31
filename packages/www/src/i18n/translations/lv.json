@@ -5344,7 +5344,7 @@
             },
             {
               "traditional": "Canary izvietošana: nepārbaudīts kods joprojām apstrādā daļu īstās datplūsmas",
-              "rediacc": "Izolēta kopija: savs Docker dēmons un lokālās adreses, izejošā datplūsma tikai uz konteineru reģistriem"
+              "rediacc": "Izolēta kopija: savs Docker dēmons un lokālās adreses, un pēc noklusējuma nekādu izsaukumu uz citām sistēmām"
             }
           ]
         },
@@ -6283,7 +6283,7 @@
         "blurb": "Klonējiet produkcijas vidi. Uzbrūciet kopijai.",
         "meta": {
           "title": "Ielaušanās tests produkcijas vides kopijā | Rediacc",
-          "description": "Izolēta produkcijas vides kopija bez saglabātiem noslēpumiem, tīkls tikai uz reģistriem. Uzbrūciet kopijai, tad izdzēsiet to. Produkcijas dati nemainās.",
+          "description": "Izolēta produkcijas vides kopija bez saglabātiem noslēpumiem, bez ceļa uz citām sistēmām. Uzbrūciet kopijai, tad izdzēsiet to. Produkcijas dati nemainās.",
           "keywords": "ielaušanās testēšana, penetrācijas testēšana, drošības testēšana, ievainojamību skenēšana, uzbrukums klonam"
         },
         "hero": {
@@ -6340,7 +6340,7 @@
           "steps": [
             {
               "title": "Kopēšana",
-              "description": "Izveidojiet produkcijas vides kopiju. Tā startē bez repozitorija saglabātajiem noslēpumiem, un tās izejošā datplūsma ir tikai uz konteineru reģistriem. Attēlā vai sējumā iebūvētie piekļuves dati nāk līdzi, tāpēc rīkojieties ar kopiju uzmanīgi.",
+              "description": "Izveidojiet produkcijas vides kopiju. Tā startē bez repozitorija saglabātajiem noslēpumiem un nesasniedz nevienu citu sistēmu. Attēlus no zināmiem reģistriem lejupielādē tikai tās pašas Docker dēmons. Attēlā vai sējumā iebūvētie piekļuves dati nāk līdzi, tāpēc rīkojieties ar kopiju uzmanīgi.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6404,7 +6404,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testa kopija koplieto oriģināla blokus. Tā darbojas ar savu Docker dēmonu un tīklu, startē bez repozitorija saglabātajiem noslēpumiem un sasniedz tikai konteineru reģistrus. Attēlā vai sējumā esošie piekļuves dati tiek nokopēti līdzi. Tā koplieto serveri ar strādājošo lietotni, tāpēc smags tests var to palēnināt."
+          "note": "Testa kopija koplieto oriģināla blokus. Tā darbojas ar savu Docker dēmonu un tīklu, startē bez repozitorija saglabātajiem noslēpumiem un nesasniedz nevienu citu sistēmu. Attēlā vai sējumā esošie piekļuves dati tiek nokopēti līdzi. Tā koplieto serveri ar strādājošo lietotni, tāpēc smags tests var to palēnināt."
         },
         "comparison": {
           "title": "Automatizētas testu platformas un kopija uzbrukumam",
@@ -6432,7 +6432,7 @@
           },
           "reach": {
             "heading": "Izvēlieties, ko kopija var sasniegt",
-            "body": "Pēc noklusējuma kopija sasniedz tikai konteineru reģistrus (no kurienes lejupielādē attēlus), un var iestatīt, lai tā nesasniedz neko. Tad tests nevar sazināties ar citām sistēmām."
+            "body": "Pēc noklusējuma pati kopija nesasniedz nevienu citu sistēmu, tāpēc tests nevar sazināties uz āru. Attēlus no zināmiem reģistriem lejupielādē tikai tās pašas Docker dēmons, un pat to var izslēgt."
           },
           "delete": {
             "heading": "Kopija startē bez saglabātajiem noslēpumiem",
@@ -6677,7 +6677,7 @@
             },
             {
               "title": "Kopija + tests",
-              "description": "Dziļākam testam atzarojiet strādājošo lietotni kopijā, kas startē bez saglabātajiem noslēpumiem un sasniedz tikai konteineru reģistrus. Vērsiet pret to jebkuru skeneri un pēc tam izdzēsiet kopiju.",
+              "description": "Dziļākam testam atzarojiet strādājošo lietotni kopijā, kas startē bez saglabātajiem noslēpumiem un nesasniedz nevienu citu sistēmu. Vērsiet pret to jebkuru skeneri un pēc tam izdzēsiet kopiju.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9515,7 +9515,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediacc dokumentācija, „Repository limits”, Fork egress: jauns atzarojums sasniedz tikai konteineru reģistrus, līdz tā politika pievieno resursdatorus.",
+              "text": "Rediacc dokumentācija, „Repository limits”, Fork egress: jauns atzarojums ārpusē nesasniedz neko, līdz tā politikā ir nosaukts resursdators. Tā Docker dēmons lejupielādē attēlus no zināmiem reģistriem.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11086,7 +11086,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Testa kopija ar diviem ceļiem ārā: viens sasniedz konteineru reģistru, otru aptur pirms citas sistēmas.",
+        "alt": "Testa kopija: attēli ienāk no konteineru reģistra, un izsaukumu uz citu sistēmu aptur, pirms tas pienāk.",
         "legend": [
           {
             "tone": "fork",
@@ -11094,7 +11094,7 @@
           },
           {
             "tone": "progress",
-            "text": "Pēc noklusējuma: tikai konteineru reģistri",
+            "text": "Attēli ienāk no zināmiem reģistriem",
             "mark": "arrow"
           },
           {
@@ -12390,7 +12390,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Sākotnējā lietotne un no tās veidotā aģenta kopija; kopija sasniedz konteineru reģistru un vienu sarakstā esošu resursdatoru, un savienojumu ar jebkuru citu noraida, pirms tas pienāk.",
+        "alt": "Sākotnējā lietotne un no tās veidotā aģenta kopija; attēli ienāk no konteineru reģistra, kopija sasniedz vienu sarakstā esošu resursdatoru, un savienojumu ar jebkuru citu noraida, pirms tas pienāk.",
         "legend": [
           {
             "tone": "fork",
@@ -12401,7 +12401,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Sasniedz reģistrus un norādītos resursdatorus"
+            "text": "Attēli ienāk; sazinās ar sarakstā esošiem"
           },
           {
             "tone": "failed",

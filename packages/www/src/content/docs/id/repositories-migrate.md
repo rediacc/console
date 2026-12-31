@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: id
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Aplikasi yang memiliki fork disebut beserta tag-nya dalam perintah hapus, di sin
 
 ## Ketika pemindahan terputus
 
-Perintah menyebutkan di mana aplikasi dan setiap fork berada: di mesin lama, di mesin baru, atau berhenti di tengah jalan dengan datanya lengkap. Di samping masing-masing tercantum perintah untuk melanjutkan. Pada umumnya perintah itu adalah `rdc repo migrate` yang sama sekali lagi, yang bertanya kepada kedua mesin dan melanjutkan dari titik pemindahan berhenti.
+Perintah menyebutkan di mana aplikasi dan setiap fork berada: di mesin lama, di mesin baru, atau berhenti di tengah jalan dengan datanya lengkap. Di samping masing-masing tercantum perintah untuk melanjutkan. Pada umumnya perintah itu adalah `rdc repo migrate` yang sama sekali lagi, yang bertanya kepada kedua mesin dan melanjutkan dari titik pemindahan berhenti. `rdc repo status my-app` juga menyebutkan pemindahan yang masih terbuka, beserta kedua jalan selanjutnya: perintah untuk menyelesaikannya dan perintah untuk membatalkannya.
 
 Untuk membatalkan pemindahan selagi aplikasi masih di mesin lama, sebutkan target yang sama dengan `--abandon`:
 
@@ -61,7 +61,7 @@ Untuk membatalkan pemindahan selagi aplikasi masih di mesin lama, sebutkan targe
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Aplikasi tetap di tempatnya, dan salinan yang menunggu di target dihapus. Perintah itu juga menyebutkan mana di antara aplikasi dan fork-nya yang berjalan. Jika pemindahan terputus, aplikasi atau fork yang sudah berhenti sebelum pemindahan tetap berhenti. Sesaat setelah terputus, mesin mungkin masih memulai aplikasi kembali: perintah lalu meminta Anda mengulanginya beberapa menit lagi. Pembatalan pemindahan yang sudah berjalan lebih jauh ditolak, disertai perintah untuk menyelesaikannya.
+Aplikasi tetap di tempatnya, dan salinan yang menunggu di target dihapus. Perintah itu juga menyebutkan mana di antara aplikasi dan fork-nya yang berjalan. Jika pemindahan terputus, aplikasi atau fork yang sudah berhenti sebelum pemindahan tetap berhenti. Sesaat setelah terputus, mesin mungkin masih memulai aplikasi kembali: perintah lalu meminta Anda mengulanginya beberapa menit lagi. Pembatalan pemindahan yang sudah berjalan lebih jauh ditolak, disertai perintah untuk menyelesaikannya. `--abandon` juga berfungsi untuk aplikasi yang sementara itu sudah dihapus di mesin lamanya. Pemindahan seperti itu hanya dapat dibatalkan oleh manusia, dan hanya selama mesin lama membuktikan bahwa disk-nya masih utuh di sana.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

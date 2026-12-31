@@ -5338,7 +5338,7 @@
             },
             {
               "traditional": "Canary-käyttöönotto: testaamaton koodi ajetaan silti osalla oikeaa liikennettä",
-              "rediacc": "Eristetty kopio: oma Docker-daemon ja paikalliset osoitteet, lähtevä liikenne rajattu konttirekistereihin"
+              "rediacc": "Eristetty kopio: oma Docker-daemon ja paikalliset osoitteet, eikä oletuksena yhteyksiä muihin järjestelmiin"
             }
           ]
         },
@@ -6277,7 +6277,7 @@
         "blurb": "Kloonaa tuotanto. Hyökkää kopioon.",
         "meta": {
           "title": "Tunkeutumistesti tuotannon kopiolla | Rediacc",
-          "description": "Eristetty kopio tuotannosta ilman tallennettuja salaisuuksia, verkko vain rekistereihin. Hyökkää kopioon ja poista se sitten. Tuotannon tiedot eivät muutu.",
+          "description": "Eristetty kopio tuotannosta ilman tallennettuja salaisuuksia ja ilman tietä muihin järjestelmiin. Hyökkää kopioon ja poista se. Tuotannon tiedot eivät muutu.",
           "keywords": "tunkeutumistestaus, penetraatiotestaus, tietoturvatestaus, haavoittuvuusskannaus, hyökkäys klooniin"
         },
         "hero": {
@@ -6334,7 +6334,7 @@
           "steps": [
             {
               "title": "Kopioi",
-              "description": "Tee tuotannosta kopio. Se käynnistyy ilman säilöön tallennettuja salaisuuksia, ja sen lähtevä liikenne on rajattu konttirekistereihin. Levykuvaan tai taltioon sisällytetyt tunnistetiedot tulevat mukaan, joten käsittele kopiota huolella.",
+              "description": "Tee tuotannosta kopio. Se käynnistyy ilman säilöön tallennettuja salaisuuksia, eikä se tavoita mitään muuta järjestelmää. Vain sen oma Docker-daemon lataa levykuvia, tunnetuista rekistereistä. Levykuvaan tai taltioon sisällytetyt tunnistetiedot tulevat mukaan, joten käsittele kopiota huolella.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -6398,7 +6398,7 @@
           ]
         },
         "mechanism": {
-          "note": "Testikopio jakaa alkuperäisen lohkot. Se toimii omalla Docker-daemonillaan ja verkollaan, käynnistyy ilman säilöön tallennettuja salaisuuksia ja tavoittaa vain konttirekisterit. Levykuvan tai taltion sisällä olevat tunnistetiedot kopioituvat sen mukana. Kopio jakaa palvelimen tuotantosovelluksen kanssa, joten raskas testi voi hidastaa sitä."
+          "note": "Testikopio jakaa alkuperäisen lohkot. Se toimii omalla Docker-daemonillaan ja verkollaan, käynnistyy ilman säilöön tallennettuja salaisuuksia eikä tavoita mitään muuta järjestelmää. Levykuvan tai taltion sisällä olevat tunnistetiedot kopioituvat sen mukana. Kopio jakaa palvelimen tuotantosovelluksen kanssa, joten raskas testi voi hidastaa sitä."
         },
         "comparison": {
           "title": "Automaattiset testialustat ja hyökättävä kopio",
@@ -6426,7 +6426,7 @@
           },
           "reach": {
             "heading": "Valitse, mitä kopio voi tavoittaa",
-            "body": "Oletuksena kopio tavoittaa vain konttirekisterit (joista levykuvat ladataan), ja sen voi myös asettaa niin, ettei se tavoita mitään. Silloin testi ei voi ottaa yhteyttä muihin järjestelmiin."
+            "body": "Oletuksena kopio itse ei tavoita mitään muuta järjestelmää, joten testi ei voi ottaa yhteyttä ulos. Vain sen oma Docker-daemon lataa levykuvia, tunnetuista rekistereistä, ja senkin voi kytkeä pois."
           },
           "delete": {
             "heading": "Kopio käynnistyy ilman tallennettuja salaisuuksia",
@@ -6671,7 +6671,7 @@
             },
             {
               "title": "Kopioi + testaa",
-              "description": "Syvempää testiä varten haarauta tuotantosovellus kopioksi, joka käynnistyy ilman tallennettuja salaisuuksia ja tavoittaa vain konttirekisterit. Suuntaa siihen mikä tahansa skanneri ja poista sitten kopio.",
+              "description": "Syvempää testiä varten haarauta tuotantosovellus kopioksi, joka käynnistyy ilman tallennettuja salaisuuksia eikä tavoita mitään muuta järjestelmää. Suuntaa siihen mikä tahansa skanneri ja poista sitten kopio.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -9509,7 +9509,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediaccin dokumentaatio, ”Repository limits”, Fork egress: uusi haarauma tavoittaa vain konttirekisterit, kunnes sen käytäntö lisää isäntiä.",
+              "text": "Rediaccin dokumentaatio, ”Repository limits”, Fork egress: uusi haarauma ei tavoita mitään ulkopuolista ennen kuin sen käytäntö nimeää isännän. Sen Docker-daemon lataa levykuvia tunnetuista rekistereistä.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -11080,7 +11080,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Testikopio, jolla on kaksi tietä ulos: toinen johtaa konttirekisteriin, toinen pysäytetään ennen toista järjestelmää.",
+        "alt": "Testikopio: levykuvat tulevat sisään konttirekisteristä, ja yhteys toiseen järjestelmään pysäytetään ennen perille pääsyä.",
         "legend": [
           {
             "tone": "fork",
@@ -11088,7 +11088,7 @@
           },
           {
             "tone": "progress",
-            "text": "Oletuksena: vain konttirekisterit",
+            "text": "Levykuvat tulevat tunnetuista rekistereistä",
             "mark": "arrow"
           },
           {
@@ -12384,7 +12384,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Alkuperäinen sovellus ja siitä tehty agentin kopio. Kopio tavoittaa konttirekisterin ja yhden luettelossa olevan isännän, ja sen yhteys mihin tahansa muuhun isäntään torjutaan ennen perille pääsyä.",
+        "alt": "Alkuperäinen sovellus ja siitä tehty agentin kopio. Levykuvat tulevat sisään konttirekisteristä, kopio tavoittaa yhden luettelossa olevan isännän, ja sen yhteys mihin tahansa muuhun isäntään torjutaan ennen perille pääsyä.",
         "legend": [
           {
             "tone": "fork",
@@ -12395,7 +12395,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Tavoittaa rekisterit ja luettelemasi isännät"
+            "text": "Levykuvat sisään; yhteydet listan isäntiin"
           },
           {
             "tone": "failed",

@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: sl
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Aplikacija, ki ima forke, se pri brisanju navede s svojo oznako, tukaj `my-app:l
 
 ## Ko se selitev prekine
 
-Ukaz pove, kje so aplikacija in vsak fork: na starem stroju, na novem ali ustavljeni vmes s celotnimi podatki. Ob vsakem je ukaz, s katerim nadaljujete. Večinoma je to znova isti `rdc repo migrate`, ki vpraša oba stroja in nadaljuje tam, kjer se je selitev ustavila.
+Ukaz pove, kje so aplikacija in vsak fork: na starem stroju, na novem ali ustavljeni vmes s celotnimi podatki. Ob vsakem je ukaz, s katerim nadaljujete. Večinoma je to znova isti `rdc repo migrate`, ki vpraša oba stroja in nadaljuje tam, kjer se je selitev ustavila. `rdc repo status my-app` navede tudi selitev, ki je še odprta, z obema potema naprej: ukazom, ki jo dokonča, in ukazom, ki jo opusti.
 
 Če želite selitev opustiti, dokler je aplikacija še na starem stroju, navedite isti cilj z `--abandon`:
 
@@ -61,7 +61,7 @@ Ukaz pove, kje so aplikacija in vsak fork: na starem stroju, na novem ali ustavl
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Aplikacija ostane, kjer je, kopija, ki čaka na cilju, pa se izbriše. Ukaz tudi pove, ali aplikacija teče in kateri od njenih forkov tečejo. Prekinjena selitev pusti ustavljeno tisto, kar je bilo ustavljeno že pred njo. Takoj po prekinitvi stroj aplikacijo morda še znova zaganja: ukaz takrat prosi, da ga ponovite čez nekaj minut. Opustitev selitve, ki je že dlje, se zavrne, in navede se ukaz, ki jo dokonča.
+Aplikacija ostane, kjer je, kopija, ki čaka na cilju, pa se izbriše. Ukaz tudi pove, ali aplikacija teče in kateri od njenih forkov tečejo. Prekinjena selitev pusti ustavljeno tisto, kar je bilo ustavljeno že pred njo. Takoj po prekinitvi stroj aplikacijo morda še znova zaganja: ukaz takrat prosi, da ga ponovite čez nekaj minut. Opustitev selitve, ki je že dlje, se zavrne, in navede se ukaz, ki jo dokonča. `--abandon` deluje tudi za aplikacijo, ki je bila medtem izbrisana na starem stroju. Tako selitev lahko opusti samo človek, in to le, dokler stari stroj dokazuje, da ima še vedno celoten disk.
 
 ![Selitev repozitorija v živo](/img/repo-migrate-flow.svg)
 

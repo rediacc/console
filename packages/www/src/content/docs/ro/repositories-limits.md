@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: ro
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Cât timp volumul este montat, `up()` și `down()` primesc `REDIACC_RAM_DIR`. Mo
 
 ## Traficul de ieșire al unui fork
 
-`--egress <policy>` stabilește la ce poate ajunge un fork în rețea: `none`, `registry`, `open` sau o listă de gazde separate prin virgulă. `--egress-shells bound|exempt` alege dacă shell-urile din terminal și VS Code respectă această politică.
+`--egress <policy>` stabilește la ce poate ajunge un fork în rețea: `none`, `registry`, `open` sau o listă de gazde separate prin virgulă. Imaginile unui fork sunt descărcate de propriul daemon Docker, din registre de containere cunoscute, sub orice politică în afară de `none`. `--egress-shells bound|exempt` alege dacă shell-urile din terminal și VS Code respectă această politică.
 
-Un fork căruia nimeni nu i-a dat o politică are `registry`: ajunge la registrele de containere și la nimic altceva. Pentru a-i permite unui fork să se conecteze în exterior, indicați adresele de care are nevoie: `rdc repo policy set shop:test --egress api.example.com`.
+Un fork căruia nimeni nu i-a dat o politică are `registry`: forkul însuși nu ajunge la nimic din exterior și doar daemonul său Docker descarcă imagini. Pentru a-i permite forkului să se conecteze în exterior, indicați adresele de care are nevoie: `rdc repo policy set shop:test --egress api.example.com`. Un program din fork care interoghează singur un registru are nevoie ca gazda acelui registru să fie și ea acolo.
 
 Un fork conține datele și parolele reale ale aplicației, deci contează cine are voie să îi deschidă rețeaua:
 

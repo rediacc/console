@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: fi
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Kun taltio on liitettynä, `up()` ja `down()` saavat muuttujan `REDIACC_RAM_DIR`
 
 ## Haarauman lähtevä liikenne
 
-`--egress <policy>` määrittää, mihin haarauma saa olla verkossa yhteydessä: `none`, `registry`, `open` tai pilkuilla erotettu isäntäluettelo. `--egress-shells bound|exempt` valitsee, koskeeko sama käytäntö pääte- ja VS Code -komentotulkkeja.
+`--egress <policy>` määrittää, mihin haarauma saa olla verkossa yhteydessä: `none`, `registry`, `open` tai pilkuilla erotettu isäntäluettelo. Haarauman levykuvat lataa sen oma Docker-daemon tunnetuista konttirekistereistä kaikilla käytännöillä paitsi `none`. `--egress-shells bound|exempt` valitsee, koskeeko sama käytäntö pääte- ja VS Code -komentotulkkeja.
 
-Haaraumalla, jolle kukaan ei ole antanut käytäntöä, on `registry`: se tavoittaa konttirekisterit eikä mitään muuta. Jos haluat päästää haarauman ottamaan yhteyksiä ulos, nimeä osoitteet, joita se tarvitsee: `rdc repo policy set shop:test --egress api.example.com`.
+Haaraumalla, jolle kukaan ei ole antanut käytäntöä, on `registry`: haarauma itse ei tavoita mitään ulkopuolista, ja vain sen Docker-daemon lataa levykuvia. Jos haluat päästää haarauman ottamaan yhteyksiä ulos, nimeä osoitteet, joita se tarvitsee: `rdc repo policy set shop:test --egress api.example.com`. Haaraumassa oleva ohjelma, joka ottaa itse yhteyttä rekisteriin, tarvitsee sinne myös kyseisen rekisterin isännän.
 
 Haaraumassa on sovelluksen oikea data ja oikeat salasanat, joten sillä on väliä, kuka saa avata sen verkon:
 

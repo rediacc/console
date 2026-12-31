@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: sl
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ Dokler je nosilec priklopljen, `up()` in `down()` prejmeta `REDIACC_RAM_DIR`. Vz
 
 ## Odhodni promet forka
 
-`--egress <policy>` določa, kaj sme fork doseči v omrežju: `none`, `registry`, `open` ali z vejicami ločen seznam gostiteljev. `--egress-shells bound|exempt` izbere, ali lupine terminala in VS Code sledijo temu pravilniku.
+`--egress <policy>` določa, kaj sme fork doseči v omrežju: `none`, `registry`, `open` ali z vejicami ločen seznam gostiteljev. Slike forka prenaša njegov lastni demon Docker iz znanih registrov vsebnikov pri vsakem pravilniku razen `none`. `--egress-shells bound|exempt` izbere, ali lupine terminala in VS Code sledijo temu pravilniku.
 
-Fork, ki mu nihče ni določil pravilnika, ima `registry`: doseže registre vsebnikov in nič drugega. Če naj se kak fork povezuje navzven, navedite naslove, ki jih potrebuje: `rdc repo policy set shop:test --egress api.example.com`.
+Fork, ki mu nihče ni določil pravilnika, ima `registry`: fork sam ne doseže ničesar zunaj in samo njegov demon Docker prenaša slike. Če naj se fork povezuje navzven, navedite naslove, ki jih potrebuje: `rdc repo policy set shop:test --egress api.example.com`. Program v forku, ki sam poizveduje v registru, potrebuje tam tudi gostitelja tega registra.
 
 Fork hrani prave podatke in gesla aplikacije, zato je pomembno, kdo sme odpreti njegovo omrežje:
 

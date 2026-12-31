@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: ro
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ De aceea discul nu se umple. Cinci forkuri ale unui depozit de 100 GB? Tot aprox
 
 ## Ce *nu* moștenesc forkurile: secretele depozitului
 
-Un fork este o copie a discului părintelui, deci tot ce păstrează producția pe disc se află și în fork: un fișier `.env`, o cheie dintr-un fișier de configurație, o parolă dintr-un volum de bază de date. Ce nu moștenește forkul sunt [secretele depozitului](/ro/docs/repositories-secrets) (`rdc repo secret`): ele se păstrează separat de disc, așa că un fork pornește cu o listă de secrete goală. Datele de autentificare de producție păstrate acolo rămân la producție, iar traficul de ieșire al unui fork nou pornește cu [politica de ieșire](/ro/docs/repositories-limits#fork-egress) `registry`. Tutorialul [Gestionarea secretelor](/ro/docs/tutorial-managing-secrets) mută datele de autentificare de pe disc.
+Un fork este o copie a discului părintelui, deci tot ce păstrează producția pe disc se află și în fork: un fișier `.env`, o cheie dintr-un fișier de configurație, o parolă dintr-un volum de bază de date. Ce nu moștenește forkul sunt [secretele depozitului](/ro/docs/repositories-secrets) (`rdc repo secret`): ele se păstrează separat de disc, așa că un fork pornește cu o listă de secrete goală. Datele de autentificare de producție păstrate acolo rămân la producție, iar un fork nou, el însuși, nu ajunge la nimic din exterior până când [politica de ieșire](/ro/docs/repositories-limits#fork-egress) numește o gazdă. Tutorialul [Gestionarea secretelor](/ro/docs/tutorial-managing-secrets) mută datele de autentificare de pe disc.
 
 ## Verificați izolarea
 

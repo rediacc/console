@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: et
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 sourceCommit: "fd01ba8641972ab26953f275fafdf99881fecf2c"
 ---
 
@@ -70,7 +70,7 @@ Sisseehitatud leevendus on [hoidlapõhised saladused](/et/docs/repositories-secr
 Kaks tava sulgevad ülejäänud lüngad:
 
 1. Hoia tootmismandaadid hoidla enda failidest väljas. Tõmmisesse sisse pandud `.env` või `up()` ajal kettale kirjutatud mandaat kopeeritakse igasse hargnemisse. Tõsta olemasolevad hoidlapõhistesse saladustesse.
-2. Piira hargnemise väljuvat võrku, kus rakendus seda lubab. Uus hargnemine saab poliitika `registry` ning `rdc repo policy set <fork> --egress` kitsendab selle väärtusele `none` või laiendab hostide loendiks ([Hargnemise väljuv liiklus](/et/docs/repositories-limits#fork-egress)).
+2. Piira hargnemise väljuvat võrku, kus rakendus seda lubab. Uus hargnemine saab poliitika `registry`: hargnemine ise ei pääse millegi välise juurde ja ainult selle Dockeri deemon laadib kujutisi alla. `rdc repo policy set <fork> --egress` kitsendab selle väärtusele `none` või laiendab hostide loendiks ([Hargnemise väljuv liiklus](/et/docs/repositories-limits#fork-egress)).
 
 ## Seotud
 

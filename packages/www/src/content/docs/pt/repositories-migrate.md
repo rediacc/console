@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: pt
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Uma aplicação que tem forks é indicada com a sua tag na eliminação, aqui `m
 
 ## Quando uma mudança é interrompida
 
-O comando diz onde estão a aplicação e cada fork: na máquina antiga, na nova, ou parados a meio caminho com os dados completos. Ao lado de cada um está o comando que permite continuar. Na maioria dos casos, é novamente o mesmo `rdc repo migrate`, que consulta as duas máquinas e continua onde a mudança parou.
+O comando diz onde estão a aplicação e cada fork: na máquina antiga, na nova, ou parados a meio caminho com os dados completos. Ao lado de cada um está o comando que permite continuar. Na maioria dos casos, é novamente o mesmo `rdc repo migrate`, que consulta as duas máquinas e continua onde a mudança parou. O `rdc repo status my-app` indica também uma mudança que ainda está em aberto, com os dois caminhos a seguir: o comando que a conclui e o que desiste dela.
 
 Para desistir de uma mudança enquanto a aplicação ainda está na máquina antiga, indique o mesmo destino com `--abandon`:
 
@@ -61,7 +61,7 @@ Para desistir de uma mudança enquanto a aplicação ainda está na máquina ant
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-A aplicação fica onde está, e a cópia que aguarda no destino é eliminada. O comando diz também quais, entre a aplicação e os seus forks, estão em execução. Uma mudança que é interrompida deixa parado o que já estava parado antes dela. Logo após uma interrupção, a máquina pode ainda estar a arrancar novamente a aplicação: o comando pede então que se repita daí a alguns minutos. Se a mudança já tiver avançado mais, a desistência é recusada, com indicação do comando que conclui a mudança.
+A aplicação fica onde está, e a cópia que aguarda no destino é eliminada. O comando diz também quais, entre a aplicação e os seus forks, estão em execução. Uma mudança que é interrompida deixa parado o que já estava parado antes dela. Logo após uma interrupção, a máquina pode ainda estar a arrancar novamente a aplicação: o comando pede então que se repita daí a alguns minutos. Se a mudança já tiver avançado mais, a desistência é recusada, com indicação do comando que conclui a mudança. O `--abandon` também funciona para uma aplicação que, entretanto, tenha sido eliminada na máquina antiga. Só uma pessoa pode desistir de uma mudança assim, e apenas enquanto a máquina antiga provar que ainda tem o disco completo.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

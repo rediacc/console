@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: fi
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Siksi levysi ei täyty. Viisi haaraumaa 100 Gt:n säilöstä? Yhteensä edelleen
 
 ## Mitä haaraumat *eivät* peri: säilökohtaiset salaisuudet
 
-Haarauma on kopio emon levystä, joten kaikki, mitä tuotanto pitää levyllä, on myös haaraumassa: `.env`-tiedosto, avain asetustiedostossa, salasana tietokannan taltiossa. Haarauma ei sen sijaan peri [säilökohtaisia salaisuuksia](/fi/docs/repositories-secrets) (`rdc repo secret`): ne ovat erillään levystä, joten haarauman salaisuusluettelo on aluksi tyhjä. Salaisuuksina säilytettävät tuotannon tunnistetiedot pysyvät tuotannossa, ja uuden haarauman lähtevä verkkoliikenne noudattaa aluksi [lähtevän liikenteen käytäntöä](/fi/docs/repositories-limits#fork-egress) `registry`. Opetusohjelmassa [Salaisuuksien hallinta](/fi/docs/tutorial-managing-secrets) tunnistetiedot siirretään pois levyltä.
+Haarauma on kopio emon levystä, joten kaikki, mitä tuotanto pitää levyllä, on myös haaraumassa: `.env`-tiedosto, avain asetustiedostossa, salasana tietokannan taltiossa. Haarauma ei sen sijaan peri [säilökohtaisia salaisuuksia](/fi/docs/repositories-secrets) (`rdc repo secret`): ne ovat erillään levystä, joten haarauman salaisuusluettelo on aluksi tyhjä. Salaisuuksina säilytettävät tuotannon tunnistetiedot pysyvät tuotannossa, eikä uusi haarauma itse tavoita mitään ulkopuolista ennen kuin sen [lähtevän liikenteen käytäntö](/fi/docs/repositories-limits#fork-egress) nimeää isännän. Opetusohjelmassa [Salaisuuksien hallinta](/fi/docs/tutorial-managing-secrets) tunnistetiedot siirretään pois levyltä.
 
 ## Tarkista eristys
 

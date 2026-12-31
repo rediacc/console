@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.2
 language: ko
-sourceHash: "afb6d27ff6617bca"
+sourceHash: "38645f0d1d66fae0"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -63,9 +63,9 @@ rdc repo policy set my-app --clear-limits
 
 ## 포크 송신
 
-`--egress <policy>`는 포크가 네트워크에서 닿을 수 있는 대상을 정합니다. `none`, `registry`, `open`, 또는 쉼표로 구분한 호스트 목록입니다. `--egress-shells bound|exempt`는 터미널과 VS Code 셸이 그 정책을 따를지 선택합니다.
+`--egress <policy>`는 포크가 네트워크에서 닿을 수 있는 대상을 정합니다. `none`, `registry`, `open`, 또는 쉼표로 구분한 호스트 목록입니다. 포크의 이미지는 `none`을 제외한 모든 정책에서 포크 자체의 Docker 데몬이 알려진 컨테이너 레지스트리에서 내려받습니다. `--egress-shells bound|exempt`는 터미널과 VS Code 셸이 그 정책을 따를지 선택합니다.
 
-아무도 정책을 주지 않은 포크는 `registry`가 적용됩니다. 컨테이너 레지스트리에만 닿고 그 밖에는 아무것에도 닿지 않습니다. 외부와 통신하게 하려면 필요한 주소를 지정합니다: `rdc repo policy set shop:test --egress api.example.com`.
+아무도 정책을 주지 않은 포크는 `registry`가 적용됩니다. 포크 자체는 외부의 아무것에도 닿지 않고, 포크의 Docker 데몬만 이미지를 내려받습니다. 포크가 외부와 통신하게 하려면 필요한 주소를 지정합니다: `rdc repo policy set shop:test --egress api.example.com`. 포크 안의 프로그램이 직접 레지스트리에 요청한다면 그 레지스트리의 호스트도 거기에 있어야 합니다.
 
 포크는 앱의 실제 데이터와 암호를 가지고 있으므로, 누가 그 네트워크를 열 수 있는지가 중요합니다.
 

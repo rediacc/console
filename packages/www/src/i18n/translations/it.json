@@ -5137,7 +5137,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Documentazione Rediacc, «Repository limits», Fork egress: un nuovo fork raggiunge solo i registry di container finché la sua policy non aggiunge host.",
+              "text": "Documentazione Rediacc, «Repository limits», Fork egress: un nuovo fork non raggiunge nulla all'esterno finché la sua policy non indica un host. Il suo daemon Docker scarica le immagini da registry noti.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -5395,7 +5395,7 @@
           "steps": [
             {
               "title": "Copia",
-              "description": "Crea una copia della produzione. Parte senza i secret salvati del repository e il suo traffico in uscita è limitato ai registry dei container. Le credenziali incorporate in un'immagine o in un volume vengono copiate, quindi tratta la copia con cautela.",
+              "description": "Crea una copia della produzione. Parte senza i secret salvati del repository e non raggiunge nessun altro sistema. Solo il suo daemon Docker scarica le immagini, da registry noti. Le credenziali incorporate in un'immagine o in un volume vengono copiate, quindi tratta la copia con cautela.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -5415,10 +5415,10 @@
         },
         "label": "Pentest su una copia",
         "mechanism": {
-          "note": "La copia di test condivide i blocchi dell'originale. Gira con un proprio daemon Docker e una propria rete, parte senza i secret salvati del repository e raggiunge solo i registry dei container. Le credenziali dentro un'immagine o un volume vengono copiate con essa. Condivide il server con l'app in produzione, quindi un test pesante può rallentare quest'ultima."
+          "note": "La copia di test condivide i blocchi dell'originale. Gira con un proprio daemon Docker e una propria rete, parte senza i secret salvati del repository e non raggiunge nessun altro sistema. Le credenziali dentro un'immagine o un volume vengono copiate con essa. Condivide il server con l'app in produzione, quindi un test pesante può rallentare quest'ultima."
         },
         "meta": {
-          "description": "Crea una copia isolata della produzione, senza secret salvati, con rete solo verso i registry. Attaccala, poi eliminala. I dati di produzione non cambiano.",
+          "description": "Crea una copia isolata della produzione, senza secret salvati, senza vie verso altri sistemi. Attaccala, poi eliminala. I dati di produzione non cambiano.",
           "keywords": "pentesting, penetration test, test di sicurezza, scansione delle vulnerabilità, attacco su clone",
           "title": "Pentest su una copia della produzione | Rediacc"
         },
@@ -5486,7 +5486,7 @@
           },
           "reach": {
             "heading": "Scegli che cosa può raggiungere la copia",
-            "body": "Per impostazione predefinita la copia raggiunge solo i registry dei container (da cui si scaricano le immagini) e si può configurare perché non raggiunga nulla. Così un test non può chiamare altri sistemi."
+            "body": "Per impostazione predefinita la copia stessa non raggiunge nessun altro sistema, quindi un test non può chiamare verso l'esterno. Solo il suo daemon Docker scarica le immagini, da registry noti, e anche questo si può disattivare."
           },
           "delete": {
             "heading": "La copia parte senza i tuoi secret salvati",
@@ -6053,7 +6053,7 @@
             },
             {
               "title": "Copia + test",
-              "description": "Per un test più approfondito, fai il fork dell'app in produzione in una copia che parte senza i secret archiviati e raggiunge solo i registry dei container. Punta uno scanner qualsiasi su di essa, poi elimina la copia.",
+              "description": "Per un test più approfondito, fai il fork dell'app in produzione in una copia che parte senza i secret archiviati e non raggiunge nessun altro sistema. Punta uno scanner qualsiasi su di essa, poi elimina la copia.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -8497,7 +8497,7 @@
             },
             {
               "traditional": "Distribuzione canary: esegue ancora codice non testato su parte del traffico di produzione",
-              "rediacc": "Copia isolata: un proprio daemon Docker e indirizzi locali, con il traffico in uscita limitato ai registry dei container"
+              "rediacc": "Copia isolata: un proprio daemon Docker e indirizzi locali, e per impostazione predefinita nessuna chiamata ad altri sistemi"
             }
           ],
           "title": "Perché una copia è un posto sicuro per testare gli aggiornamenti",
@@ -11112,7 +11112,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Una copia di test con due vie d'uscita: una raggiunge un registry di container, l'altra viene fermata prima di un altro sistema.",
+        "alt": "Una copia di test: le immagini entrano da un registry di container, e una chiamata verso un altro sistema viene fermata prima di arrivare.",
         "legend": [
           {
             "tone": "fork",
@@ -11120,7 +11120,7 @@
           },
           {
             "tone": "progress",
-            "text": "Per impostazione predefinita: solo i registry di container",
+            "text": "Le immagini entrano da registry noti",
             "mark": "arrow"
           },
           {
@@ -12416,7 +12416,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "L'app originale e la copia dell'agente ricavata da essa; la copia raggiunge un registry di container e un host elencato, e la connessione a qualsiasi altro host viene rifiutata prima di arrivare.",
+        "alt": "L'app originale e la copia dell'agente ricavata da essa; le immagini entrano da un registry di container, la copia raggiunge un host elencato, e la connessione a qualsiasi altro host viene rifiutata prima di arrivare.",
         "legend": [
           {
             "tone": "fork",
@@ -12427,7 +12427,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Raggiunge i registry e gli host che elenchi"
+            "text": "Entrano immagini; chiamate a host in lista"
           },
           {
             "tone": "failed",

@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: sv
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Därför sväller inte disken. Fem forkar av ett repository på 100 GB? Fortfara
 
 ## Vad forkar *inte* ärver: hemligheter per repository
 
-En fork är en kopia av originalets disk, så allt som produktionen har på disken finns också i forken: en `.env`-fil, en nyckel i en konfigurationsfil, ett lösenord i en databasvolym. Det forken inte ärver är [hemligheter per repository](/sv/docs/repositories-secrets) (`rdc repo secret`): de lagras skilt från disken, så en fork börjar med en tom uppsättning hemligheter. Produktionens inloggningsuppgifter som förvaras där stannar hos produktionen, och en ny forks utgående trafik börjar med [policyn](/sv/docs/repositories-limits#fork-egress) `registry`. Handledningen [Hantera hemligheter](/sv/docs/tutorial-managing-secrets) flyttar inloggningsuppgifterna bort från disken.
+En fork är en kopia av originalets disk, så allt som produktionen har på disken finns också i forken: en `.env`-fil, en nyckel i en konfigurationsfil, ett lösenord i en databasvolym. Det forken inte ärver är [hemligheter per repository](/sv/docs/repositories-secrets) (`rdc repo secret`): de lagras skilt från disken, så en fork börjar med en tom uppsättning hemligheter. Produktionens inloggningsuppgifter som förvaras där stannar hos produktionen, och en ny fork når själv ingenting utanför förrän dess [policy för utgående trafik](/sv/docs/repositories-limits#fork-egress) namnger en värd. Handledningen [Hantera hemligheter](/sv/docs/tutorial-managing-secrets) flyttar inloggningsuppgifterna bort från disken.
 
 ## Verifiera isoleringen
 

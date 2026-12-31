@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: hu
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ A forkokkal rendelkező alkalmazást a törléskor a címkéjével együtt kell 
 
 ## Ha a költöztetés megszakad
 
-A parancs megmondja, hol van az alkalmazás és az egyes forkok: a régi gépen, az újon, vagy a kettő között leállítva, hiánytalan adatokkal. Mindegyik mellett ott áll a folytatáshoz szükséges parancs. A legtöbb esetben ez újra ugyanaz az `rdc repo migrate`, amely mindkét gépet lekérdezi, és onnan folytatja, ahol a költöztetés megállt.
+A parancs megmondja, hol van az alkalmazás és az egyes forkok: a régi gépen, az újon, vagy a kettő között leállítva, hiánytalan adatokkal. Mindegyik mellett ott áll a folytatáshoz szükséges parancs. A legtöbb esetben ez újra ugyanaz az `rdc repo migrate`, amely mindkét gépet lekérdezi, és onnan folytatja, ahol a költöztetés megállt. Az `rdc repo status my-app` a még le nem zárult költöztetést is megnevezi, mindkét továbblépéssel: a befejező paranccsal és a költöztetést feladó paranccsal.
 
 Ha fel szeretné adni a költöztetést, amíg az alkalmazás még a régi gépen van, adja meg ugyanazt a célt az `--abandon` kapcsolóval:
 
@@ -61,7 +61,7 @@ Ha fel szeretné adni a költöztetést, amíg az alkalmazás még a régi gépe
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Az alkalmazás ott marad, ahol van, a célon várakozó másolat pedig törlődik. A parancs azt is megmondja, hogy az alkalmazás és a forkjai közül melyek futnak. A megszakadt költöztetés leállítva hagyja azt, ami előtte sem futott. Közvetlenül a megszakadás után előfordulhat, hogy a gép még indítja újra az alkalmazást: ilyenkor a parancs azt kéri, hogy néhány perc múlva futtassa újra. Ha a költöztetés ennél előrébb jár, a rendszer elutasítja a feladását, és megadja a befejező parancsot.
+Az alkalmazás ott marad, ahol van, a célon várakozó másolat pedig törlődik. A parancs azt is megmondja, hogy az alkalmazás és a forkjai közül melyek futnak. A megszakadt költöztetés leállítva hagyja azt, ami előtte sem futott. Közvetlenül a megszakadás után előfordulhat, hogy a gép még indítja újra az alkalmazást: ilyenkor a parancs azt kéri, hogy néhány perc múlva futtassa újra. Ha a költöztetés ennél előrébb jár, a rendszer elutasítja a feladását, és megadja a befejező parancsot. Az `--abandon` olyan alkalmazásnál is működik, amelyet időközben töröltek a régi gépén. Az ilyen költöztetést csak ember adhatja fel, és csak addig, amíg a régi gép igazolja, hogy még megvan rajta a teljes lemez.
 
 ![Adattár élő átköltöztetése](/img/repo-migrate-flow.svg)
 

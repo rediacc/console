@@ -8,7 +8,7 @@ tags:
 subcategory: advanced
 order: 8
 language: hr
-sourceHash: "6811b8679315bca8"
+sourceHash: "4db46f030650774d"
 ---
 
 import TutorialStep from '../../../components/tutorial/TutorialStep.astro';
@@ -81,7 +81,7 @@ Zato se disk ne napuni. Pet forkova repozitorija od 100 GB? I dalje ukupno oko 1
 
 ## Što forkovi *ne* nasljeđuju: tajne repozitorija
 
-Fork je kopija diska izvornika, pa je sve što produkcija drži na disku i u forku: datoteka `.env`, ključ u konfiguracijskoj datoteci, lozinka u volumenu baze podataka. Fork ne nasljeđuje [tajne repozitorija](/hr/docs/repositories-secrets) (`rdc repo secret`): one su odvojene od diska, pa fork počinje s praznim popisom tajni. Produkcijske vjerodajnice spremljene ondje ostaju u produkciji, a odlazna mreža novog forka počinje s [pravilom za odlazni promet](/hr/docs/repositories-limits#fork-egress) `registry`. Vodič [Upravljanje tajnama](/hr/docs/tutorial-managing-secrets) pokazuje kako premjestiti vjerodajnice s diska.
+Fork je kopija diska izvornika, pa je sve što produkcija drži na disku i u forku: datoteka `.env`, ključ u konfiguracijskoj datoteci, lozinka u volumenu baze podataka. Fork ne nasljeđuje [tajne repozitorija](/hr/docs/repositories-secrets) (`rdc repo secret`): one su odvojene od diska, pa fork počinje s praznim popisom tajni. Produkcijske vjerodajnice spremljene ondje ostaju u produkciji, a sam novi fork ne doseže ništa izvana dok njegovo [pravilo za odlazni promet](/hr/docs/repositories-limits#fork-egress) ne navede neki host. Vodič [Upravljanje tajnama](/hr/docs/tutorial-managing-secrets) pokazuje kako premjestiti vjerodajnice s diska.
 
 ## Provjerite izolaciju
 

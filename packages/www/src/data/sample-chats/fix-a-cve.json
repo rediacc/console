@@ -185,7 +185,7 @@
     },
     {
       "role": "assistant",
-      "text": "The copy can reach the image registry only. A copy needs no approval, so it started on the fixed version (v2.4.1) and is not exposed.",
+      "text": "The copy reaches no other system, only its images come in. A copy needs no approval, so it started on the fixed version (v2.4.1) and is not exposed.",
       "runs": [
         {
           "toolCallId": "c2",
@@ -222,7 +222,7 @@
       ],
       "steps": [
         {
-          "textChars": 44,
+          "textChars": 59,
           "calls": [
             {
               "toolCallId": "c2",
@@ -682,7 +682,7 @@
         },
         {
           "role": "assistant",
-          "text": "The copy can reach the image registry only. A copy needs no approval, so it started on the fixed version (v2.4.1) and is not exposed.",
+          "text": "The copy reaches no other system, only its images come in. A copy needs no approval, so it started on the fixed version (v2.4.1) and is not exposed.",
           "runs": [
             {
               "toolCallId": "c2",
@@ -719,7 +719,7 @@
           ],
           "steps": [
             {
-              "textChars": 44,
+              "textChars": 59,
               "calls": [
                 {
                   "toolCallId": "c2",
@@ -1366,7 +1366,7 @@
         },
         {
           "role": "assistant",
-          "text": "The copy can reach the image registry only. A copy needs no approval, so it started on the fixed version (v2.4.1) and is not exposed.",
+          "text": "The copy reaches no other system, only its images come in. A copy needs no approval, so it started on the fixed version (v2.4.1) and is not exposed.",
           "runs": [
             {
               "toolCallId": "c2",
@@ -1403,7 +1403,7 @@
           ],
           "steps": [
             {
-              "textChars": 44,
+              "textChars": 59,
               "calls": [
                 {
                   "toolCallId": "c2",

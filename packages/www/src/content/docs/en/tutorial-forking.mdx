@@ -80,7 +80,7 @@ That's why your disk doesn't blow up. Five forks of a 100 GB repo? Still about 1
 
 ## What forks do *not* inherit: per-repo secrets
 
-A fork is a copy of the parent's disk, so anything production keeps on disk is in the fork too: a `.env` file, a key in a config file, a password in a database volume. What the fork does not inherit are [per-repo secrets](/en/docs/repositories-secrets) (`rdc repo secret`): they live apart from the disk, so a fork starts with an empty secrets map. Production credentials kept there stay with production, and a new fork's outbound network starts at the `registry` [egress policy](/en/docs/repositories-limits#fork-egress). The [Managing Secrets](/en/docs/tutorial-managing-secrets) tutorial moves credentials off the disk.
+A fork is a copy of the parent's disk, so anything production keeps on disk is in the fork too: a `.env` file, a key in a config file, a password in a database volume. What the fork does not inherit are [per-repo secrets](/en/docs/repositories-secrets) (`rdc repo secret`): they live apart from the disk, so a fork starts with an empty secrets map. Production credentials kept there stay with production, and a new fork itself reaches nothing outside until its [egress policy](/en/docs/repositories-limits#fork-egress) names a host. The [Managing Secrets](/en/docs/tutorial-managing-secrets) tutorial moves credentials off the disk.
 
 ## Verify the isolation
 

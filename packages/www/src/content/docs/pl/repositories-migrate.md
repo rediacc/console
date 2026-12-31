@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: pl
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Aplikację, która ma forki, w poleceniu usuwania podaje się razem z tagiem, tu
 
 ## Gdy przenoszenie zostanie przerwane
 
-Polecenie informuje, gdzie jest aplikacja i każdy fork: na starej maszynie, na nowej albo zatrzymane po drodze z kompletnymi danymi. Przy każdej pozycji stoi polecenie, które prowadzi dalej. Zwykle jest to ponownie to samo `rdc repo migrate`, które pyta obie maszyny i kontynuuje od miejsca, w którym przenoszenie się zatrzymało.
+Polecenie informuje, gdzie jest aplikacja i każdy fork: na starej maszynie, na nowej albo zatrzymane po drodze z kompletnymi danymi. Przy każdej pozycji stoi polecenie, które prowadzi dalej. Zwykle jest to ponownie to samo `rdc repo migrate`, które pyta obie maszyny i kontynuuje od miejsca, w którym przenoszenie się zatrzymało. `rdc repo status my-app` wymienia też przenoszenie, które jest jeszcze otwarte, z obiema drogami dalej: poleceniem, które je kończy, i poleceniem, które z niego rezygnuje.
 
 Aby zrezygnować z przenoszenia, gdy aplikacja jest jeszcze na starej maszynie, podaj ten sam cel z `--abandon`:
 
@@ -61,7 +61,7 @@ Aby zrezygnować z przenoszenia, gdy aplikacja jest jeszcze na starej maszynie, 
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Aplikacja zostaje tam, gdzie jest, a kopia czekająca na maszynie docelowej jest usuwana. Polecenie informuje też, co z aplikacji i jej forków działa. Przerwane przenoszenie zostawia zatrzymane to, co było zatrzymane przed nim. Tuż po przerwaniu maszyna może jeszcze ponownie uruchamiać aplikację: polecenie prosi wtedy o powtórzenie go za kilka minut. Rezygnacja z przenoszenia, które zaszło dalej, jest odrzucana, a komunikat podaje polecenie, które je kończy.
+Aplikacja zostaje tam, gdzie jest, a kopia czekająca na maszynie docelowej jest usuwana. Polecenie informuje też, co z aplikacji i jej forków działa. Przerwane przenoszenie zostawia zatrzymane to, co było zatrzymane przed nim. Tuż po przerwaniu maszyna może jeszcze ponownie uruchamiać aplikację: polecenie prosi wtedy o powtórzenie go za kilka minut. Rezygnacja z przenoszenia, które zaszło dalej, jest odrzucana, a komunikat podaje polecenie, które je kończy. `--abandon` działa też dla aplikacji, którą w międzyczasie usunięto na jej starej maszynie. Z takiego przenoszenia może zrezygnować tylko człowiek i tylko dopóki stara maszyna potwierdza, że nadal ma cały dysk.
 
 ![Migracja repozytorium na żywo](/img/repo-migrate-flow.svg)
 

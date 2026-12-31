@@ -5110,7 +5110,7 @@
               "url": "https://www.rediacc.com/en/docs/rules-of-rediacc-networking"
             },
             {
-              "text": "Rediacci dokumentatsioon, \"Repository limits\", Fork egress: uus fork pääseb ainult konteinerregistriteni, kuni selle poliitika lisab hoste.",
+              "text": "Rediacci dokumentatsioon, \"Repository limits\", Fork egress: uus fork ei pääse millegi välise juurde enne, kui selle poliitika nimetab hosti. Selle Dockeri deemon laadib kujutisi alla tuntud registritest.",
               "url": "https://www.rediacc.com/en/docs/repositories-limits"
             },
             {
@@ -5368,7 +5368,7 @@
           "steps": [
             {
               "title": "Kopeeri",
-              "description": "Tee tootmisest koopia. See käivitub ilma hoidla salvestatud saladusteta ja selle väljaminev liiklus on piiratud konteineriregistritega. Kujutisse või andmekogusse sisseehitatud mandaadid tulevad kaasa, seega käsitle koopiat ettevaatlikult.",
+              "description": "Tee tootmisest koopia. See käivitub ilma hoidla salvestatud saladusteta ja see ei ulatu ühtegi teise süsteemi. Ainult selle oma Dockeri deemon laadib kujutisi alla, tuntud registritest. Kujutisse või andmekogusse sisseehitatud mandaadid tulevad kaasa, seega käsitle koopiat ettevaatlikult.",
               "icon": "copy",
               "command": "rdc repo fork orders --tag pentest --up"
             },
@@ -5388,10 +5388,10 @@
         },
         "label": "Pentest koopial",
         "mechanism": {
-          "note": "Testkoopia jagab originaali plokke. See töötab oma Dockeri deemoni ja võrguga, käivitub ilma hoidla salvestatud saladusteta ning ulatub ainult konteineriregistriteni. Kujutises või andmekogus olevad mandaadid kopeeritakse kaasa. Koopia jagab serverit töötava rakendusega, nii et raske test võib töötavat rakendust aeglustada."
+          "note": "Testkoopia jagab originaali plokke. See töötab oma Dockeri deemoni ja võrguga, käivitub ilma hoidla salvestatud saladusteta ning ei ulatu ühtegi teise süsteemi. Kujutises või andmekogus olevad mandaadid kopeeritakse kaasa. Koopia jagab serverit töötava rakendusega, nii et raske test võib töötavat rakendust aeglustada."
         },
         "meta": {
-          "description": "Tee tootmisest isoleeritud koopia ilma salvestatud saladusteta, võrguühendus vaid registritesse. Ründa koopiat ja kustuta see. Tootmise andmeid ei muudeta.",
+          "description": "Tee tootmisest isoleeritud koopia ilma salvestatud saladusteta ja ilma teeta teistesse süsteemidesse. Ründa koopiat ja kustuta see. Tootmise andmeid ei muudeta.",
           "keywords": "pentestimine, läbitungimistestimine, turvatestimine, haavatavuste skaneerimine, kloonrünnak",
           "title": "Pentest koopial: ründa tootmise koopiat | Rediacc"
         },
@@ -5459,7 +5459,7 @@
           },
           "reach": {
             "heading": "Vali, milleni koopia ulatub",
-            "body": "Vaikimisi ulatub koopia ainult konteineriregistriteni (kust kujutised alla laaditakse) ja selle võib seada mitte millegini ulatuma. Test ei saa siis teistesse süsteemidesse välja helistada."
+            "body": "Vaikimisi ei ulatu koopia ise ühtegi teise süsteemi, nii et test ei saa välja helistada. Ainult selle oma Dockeri deemon laadib kujutisi alla, tuntud registritest, ja ka selle saab välja lülitada."
           },
           "delete": {
             "heading": "Koopia käivitub ilma sinu salvestatud saladusteta",
@@ -6022,7 +6022,7 @@
             },
             {
               "title": "Koopia + test",
-              "description": "Põhjalikuma testi jaoks tee töötavast rakendusest fork koopiaks, mis käivitub ilma salvestatud saladusteta ja ulatub ainult konteineriregistriteni. Suuna sellele mis tahes skanner ja kustuta koopia siis.",
+              "description": "Põhjalikuma testi jaoks tee töötavast rakendusest fork koopiaks, mis käivitub ilma salvestatud saladusteta ja ei ulatu ühtegi teise süsteemi. Suuna sellele mis tahes skanner ja kustuta koopia siis.",
               "icon": "copy",
               "command": "rdc repo fork website --tag scan --up"
             },
@@ -8438,7 +8438,7 @@
             },
             {
               "traditional": "Canary-paigaldus: töötab ikka testimata kood mõnel tootmisliikluse osal",
-              "rediacc": "Isoleeritud koopia: oma Docker daemon ja lokaalsed aadressid, väljuv liiklus piiratud konteineriregistritega"
+              "rediacc": "Isoleeritud koopia: oma Docker daemon ja lokaalsed aadressid ning vaikimisi ei ühendu teiste süsteemidega"
             }
           ],
           "title": "Miks koopia on turvaline koht uuenduste testimiseks",
@@ -11072,7 +11072,7 @@
         ]
       },
       "pentestReach": {
-        "alt": "Testkoopia kahe väljapääsuga: üks jõuab konteineriregistrisse, teine peatatakse enne teist süsteemi.",
+        "alt": "Testkoopia: kujutised tulevad sisse konteineriregistrist ja pöördumine teise süsteemi peatatakse enne kohalejõudmist.",
         "legend": [
           {
             "tone": "fork",
@@ -11080,7 +11080,7 @@
           },
           {
             "tone": "progress",
-            "text": "Vaikimisi: ainult konteineriregistrid",
+            "text": "Kujutised tulevad tuntud registritest",
             "mark": "arrow"
           },
           {
@@ -12376,7 +12376,7 @@
         ]
       },
       "agentCopyReach": {
-        "alt": "Originaalrakendus ja sellest tehtud agendi koopia; koopia ulatub konteineriregistrisse ja ühe loetletud hostini, ühendus mis tahes muu hostiga lükatakse tagasi enne kohalejõudmist.",
+        "alt": "Originaalrakendus ja sellest tehtud agendi koopia; kujutised tulevad sisse konteineriregistrist, koopia ulatub ühe loetletud hostini, ühendus mis tahes muu hostiga lükatakse tagasi enne kohalejõudmist.",
         "legend": [
           {
             "tone": "fork",
@@ -12387,7 +12387,7 @@
           {
             "tone": "progress",
             "mark": "arrow",
-            "text": "Ulatub registritesse ja sinu loetletud hostidesse"
+            "text": "Kujutised sisse; välja loetletud hostidele"
           },
           {
             "tone": "failed",

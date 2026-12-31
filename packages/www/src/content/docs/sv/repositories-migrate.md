@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: sv
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ En app som har forkar anges med sin tagg i borttagningskommandot, här `my-app:l
 
 ## När en flytt avbryts
 
-Kommandot säger var appen och varje fork finns: på den gamla maskinen, på den nya, eller stoppad däremellan med alla data kompletta. Bredvid var och en står kommandot som du fortsätter med. I de flesta fall är det samma `rdc repo migrate` igen, som frågar båda maskinerna och fortsätter där flytten stannade.
+Kommandot säger var appen och varje fork finns: på den gamla maskinen, på den nya, eller stoppad däremellan med alla data kompletta. Bredvid var och en står kommandot som du fortsätter med. I de flesta fall är det samma `rdc repo migrate` igen, som frågar båda maskinerna och fortsätter där flytten stannade. `rdc repo status my-app` namnger även en flytt som fortfarande är öppen, med båda vägarna vidare: kommandot som slutför den och det som ger upp den.
 
 Vill du ge upp en flytt medan appen fortfarande finns på den gamla maskinen, anger du samma mål med `--abandon`:
 
@@ -61,7 +61,7 @@ Vill du ge upp en flytt medan appen fortfarande finns på den gamla maskinen, an
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Appen stannar där den är, och kopian som väntar på målet tas bort. Kommandot säger också vilka av appen och dess forkar som körs. När en flytt avbryts förblir det som var stoppat före flytten stoppat. Strax efter ett avbrott kan maskinen fortfarande hålla på att starta appen igen: då ber kommandot dig att köra det på nytt om några minuter. Har flytten kommit längre nekas du att ge upp den, och meddelandet anger kommandot som slutför flytten.
+Appen stannar där den är, och kopian som väntar på målet tas bort. Kommandot säger också vilka av appen och dess forkar som körs. När en flytt avbryts förblir det som var stoppat före flytten stoppat. Strax efter ett avbrott kan maskinen fortfarande hålla på att starta appen igen: då ber kommandot dig att köra det på nytt om några minuter. Har flytten kommit längre nekas du att ge upp den, och meddelandet anger kommandot som slutför flytten. `--abandon` fungerar också för en app som under tiden har tagits bort på sin gamla maskin. Bara en människa kan ge upp en sådan flytt, och bara så länge den gamla maskinen bevisar att den fortfarande har hela disken.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

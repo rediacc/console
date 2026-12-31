@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: sl
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # Varnostna obvestila: preverjanja in popravki
@@ -51,7 +51,7 @@ Ukaz konča s kodo `1`, kadar repozitorija ni bilo mogoče prebrati.
 
 Načrtovano: agent bo pred poskusnim forkom zastavil dve vprašanji, pri tem priporočil najožjo izbiro in v klepetu prikazal svoj poziv za popravek samo za branje kot »Poziv od Rediacc, revizija N«. Do takrat oboje nastavite ročno:
 
-1. **Odhodni omrežni promet** forka: nov fork dobi `registry`; `rdc repo policy set <fork> --egress` nastavi `none`, `registry`, `open` ali seznam gostiteljev (registri in navedeni gostitelji), glejte [Odhodni promet forka](/sl/docs/repositories-limits#fork-egress).
+1. **Odhodni omrežni promet** forka: nov fork dobi `registry`, zato fork sam ne doseže ničesar zunaj in samo njegov demon Docker prenaša slike. `rdc repo policy set <fork> --egress` nastavi `none`, `registry`, `open` ali seznam gostiteljev (fork doseže navedene gostitelje), glejte [Odhodni promet forka](/sl/docs/repositories-limits#fork-egress).
 2. **Priklop podatkov**: `rdc repo fork --read-only` vsebnike forka zažene na pogledu njegovih podatkov, ki je samo za branje.
 
 ## Izbira

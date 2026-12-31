@@ -8,7 +8,7 @@ tags:
 subcategory: ai-agents
 order: 36
 language: ro
-sourceHash: "d09efd4a7171761b"
+sourceHash: "5fc3c5ece7cbfd0d"
 ---
 
 Modificările sensibile urmează regula `passwd(1)`: pentru a schimba un secret, demonstrați că știți valoarea actuală. Oamenii și agenții trec prin același control, care nu poate fi ocolit de la tastatură. Secretele sunt mascate și la citire, astfel încât un agent poate urmări o valoare fără să o vadă.
@@ -69,7 +69,7 @@ Protecția inclusă în produs sunt [secretele depozitului](/ro/docs/repositorie
 Două practici închid golurile rămase:
 
 1. Țineți datele de autentificare de producție în afara fișierelor din depozit. Un `.env` inclus în imagine sau datele de autentificare scrise într-un volum în timpul `up()` se copiază în fiecare fork. Mutați-le pe cele existente în secretele depozitului.
-2. Restricționați traficul de ieșire al unui fork acolo unde aplicația permite acest lucru. Un fork nou primește politica `registry`, iar `rdc repo policy set <fork> --egress` o restrânge la `none` sau o lărgește la o listă de gazde ([Traficul de ieșire al unui fork](/ro/docs/repositories-limits#fork-egress)).
+2. Restricționați traficul de ieșire al unui fork acolo unde aplicația permite acest lucru. Un fork nou primește politica `registry`: forkul însuși nu ajunge la nimic din exterior și doar daemonul său Docker descarcă imagini. `rdc repo policy set <fork> --egress` o restrânge la `none` sau o lărgește la o listă de gazde ([Traficul de ieșire al unui fork](/ro/docs/repositories-limits#fork-egress)).
 
 ## Pagini conexe
 

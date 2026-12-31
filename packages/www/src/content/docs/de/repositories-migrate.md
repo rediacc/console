@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: de
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Eine App, die Forks hat, wird im Löschbefehl mit ihrem Tag genannt, hier `my-ap
 
 ## Wenn ein Umzug abbricht
 
-Der Befehl sagt, wo sich die App und jeder Fork befinden: auf der alten Maschine, auf der neuen oder dazwischen gestoppt, mit vollständigen Daten. Neben jedem steht der Befehl, mit dem es weitergeht. In den meisten Fällen ist es wieder derselbe `rdc repo migrate`, der beide Maschinen abfragt und dort fortfährt, wo der Umzug stehen geblieben ist.
+Der Befehl sagt, wo sich die App und jeder Fork befinden: auf der alten Maschine, auf der neuen oder dazwischen gestoppt, mit vollständigen Daten. Neben jedem steht der Befehl, mit dem es weitergeht. In den meisten Fällen ist es wieder derselbe `rdc repo migrate`, der beide Maschinen abfragt und dort fortfährt, wo der Umzug stehen geblieben ist. `rdc repo status my-app` nennt auch einen Umzug, der noch offen ist, mit beiden Wegen weiter: dem Befehl, der ihn abschließt, und dem, der ihn aufgibt.
 
 Um einen Umzug aufzugeben, solange die App noch auf der alten Maschine ist, nennen Sie dasselbe Ziel mit `--abandon`:
 
@@ -61,7 +61,7 @@ Um einen Umzug aufzugeben, solange die App noch auf der alten Maschine ist, nenn
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Die App bleibt, wo sie ist, und die Kopie, die auf dem Ziel wartet, wird gelöscht. Der Befehl sagt außerdem, was von der App und ihren Forks läuft. Bricht ein Umzug ab, bleibt das, was vorher gestoppt war, gestoppt. Unmittelbar nach einem Abbruch kann es sein, dass die Maschine noch dabei ist, die App wieder zu starten: Dann bittet der Befehl, ihn in einigen Minuten zu wiederholen. Ist der Umzug schon weiter, wird das Aufgeben abgelehnt, und die Meldung nennt den Befehl, der den Umzug abschließt.
+Die App bleibt, wo sie ist, und die Kopie, die auf dem Ziel wartet, wird gelöscht. Der Befehl sagt außerdem, was von der App und ihren Forks läuft. Bricht ein Umzug ab, bleibt das, was vorher gestoppt war, gestoppt. Unmittelbar nach einem Abbruch kann es sein, dass die Maschine noch dabei ist, die App wieder zu starten: Dann bittet der Befehl, ihn in einigen Minuten zu wiederholen. Ist der Umzug schon weiter, wird das Aufgeben abgelehnt, und die Meldung nennt den Befehl, der den Umzug abschließt. `--abandon` funktioniert auch für eine App, die inzwischen auf ihrer alten Maschine gelöscht wurde. Einen solchen Umzug kann nur ein Mensch aufgeben, und nur solange die alte Maschine nachweist, dass sie noch die vollständige Platte hat.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

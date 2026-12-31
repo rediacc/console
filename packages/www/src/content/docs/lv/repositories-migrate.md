@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: lv
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ Lietotni, kurai ir atzarojumi, dzēšanas komandā norāda kopā ar birku, šeit
 
 ## Kad pārcelšana pārtrūkst
 
-Komanda pasaka, kur ir lietotne un katrs atzarojums: vecajā ierīcē, jaunajā vai apturēts pusceļā ar visiem datiem. Pie katra ir komanda, ar kuru turpināt. Lielākoties tā atkal ir tā pati `rdc repo migrate`, kas pavaicā abām ierīcēm un turpina no vietas, kur pārcelšana apstājās.
+Komanda pasaka, kur ir lietotne un katrs atzarojums: vecajā ierīcē, jaunajā vai apturēts pusceļā ar visiem datiem. Pie katra ir komanda, ar kuru turpināt. Lielākoties tā atkal ir tā pati `rdc repo migrate`, kas pavaicā abām ierīcēm un turpina no vietas, kur pārcelšana apstājās. `rdc repo status my-app` nosauc arī vēl nepabeigtu pārcelšanu kopā ar abiem tālākajiem ceļiem: komandu, kas to pabeidz, un komandu, ar kuru no tās atsakās.
 
 Lai atteiktos no pārcelšanas, kamēr lietotne vēl ir vecajā ierīcē, norādiet to pašu mērķi ar `--abandon`:
 
@@ -61,7 +61,7 @@ Lai atteiktos no pārcelšanas, kamēr lietotne vēl ir vecajā ierīcē, norād
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Lietotne paliek, kur tā ir, un kopija, kas gaida mērķī, tiek izdzēsta. Komanda arī pasaka, vai lietotne darbojas un kuri no tās atzarojumiem darbojas. Pārtrūkusi pārcelšana atstāj apturētu to, kas bija apturēts jau pirms tās. Uzreiz pēc pārtrūkšanas ierīce, iespējams, vēl tikai palaiž lietotni no jauna: tad komanda lūdz to atkārtot pēc dažām minūtēm. Ja pārcelšana jau ir tikusi tālāk, atteikšanās tiek noraidīta un tiek nosaukta komanda, kas to pabeidz.
+Lietotne paliek, kur tā ir, un kopija, kas gaida mērķī, tiek izdzēsta. Komanda arī pasaka, vai lietotne darbojas un kuri no tās atzarojumiem darbojas. Pārtrūkusi pārcelšana atstāj apturētu to, kas bija apturēts jau pirms tās. Uzreiz pēc pārtrūkšanas ierīce, iespējams, vēl tikai palaiž lietotni no jauna: tad komanda lūdz to atkārtot pēc dažām minūtēm. Ja pārcelšana jau ir tikusi tālāk, atteikšanās tiek noraidīta un tiek nosaukta komanda, kas to pabeidz. `--abandon` darbojas arī lietotnei, kas pa to laiku ir izdzēsta savā vecajā ierīcē. No šādas pārcelšanas var atteikties tikai cilvēks un tikai tik ilgi, kamēr vecā ierīce pierāda, ka tajā joprojām ir viss disks.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

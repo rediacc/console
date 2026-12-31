@@ -8,7 +8,7 @@ tags:
 subcategory: workloads
 order: 4.4
 language: ro
-sourceHash: "2d3e10a68c8e23cb"
+sourceHash: "9445679630ce338f"
 sourceCommit: "066bfd20c3710a2d70a311a0d2b8753c08c25ea8"
 ---
 
@@ -53,7 +53,7 @@ O aplicație care are forkuri se numește în comanda de ștergere cu tagul ei, 
 
 ## Când o mutare se întrerupe
 
-Comanda spune unde se află aplicația și fiecare fork: pe vechiul sistem, pe cel nou sau oprit între ele, cu datele complete. Lângă fiecare stă comanda care continuă. În cele mai multe cazuri este din nou aceeași `rdc repo migrate`, care întreabă ambele sisteme și continuă de unde s-a oprit mutarea.
+Comanda spune unde se află aplicația și fiecare fork: pe vechiul sistem, pe cel nou sau oprit între ele, cu datele complete. Lângă fiecare stă comanda care continuă. În cele mai multe cazuri este din nou aceeași `rdc repo migrate`, care întreabă ambele sisteme și continuă de unde s-a oprit mutarea. `rdc repo status my-app` numește și o mutare încă deschisă, cu ambele căi de urmat: comanda care o finalizează și cea care renunță la ea.
 
 Pentru a renunța la o mutare cât timp aplicația este încă pe vechiul sistem, indicați aceeași destinație cu `--abandon`:
 
@@ -61,7 +61,7 @@ Pentru a renunța la o mutare cât timp aplicația este încă pe vechiul sistem
 rdc repo migrate my-app --to server-2 --abandon
 ```
 
-Aplicația rămâne unde este, iar copia care așteaptă pe destinație este ștearsă. Comanda spune și care dintre aplicație și forkurile ei rulează. O mutare care se întrerupe lasă oprit ceea ce era oprit înainte de ea. Imediat după o întrerupere, este posibil ca sistemul să nu fi terminat încă repornirea aplicației: comanda cere atunci să fie repetată peste câteva minute. Când mutarea a ajuns mai departe, renunțarea este refuzată și se indică comanda care finalizează mutarea.
+Aplicația rămâne unde este, iar copia care așteaptă pe destinație este ștearsă. Comanda spune și care dintre aplicație și forkurile ei rulează. O mutare care se întrerupe lasă oprit ceea ce era oprit înainte de ea. Imediat după o întrerupere, este posibil ca sistemul să nu fi terminat încă repornirea aplicației: comanda cere atunci să fie repetată peste câteva minute. Când mutarea a ajuns mai departe, renunțarea este refuzată și se indică comanda care finalizează mutarea. `--abandon` funcționează și pentru o aplicație care între timp a fost ștearsă de pe vechiul sistem. Doar o persoană poate renunța la o astfel de mutare, și numai cât timp vechiul sistem dovedește că mai are întregul disc.
 
 ![Repository Live Migration](/img/repo-migrate-flow.svg)
 

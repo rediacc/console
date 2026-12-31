@@ -10,7 +10,7 @@
  *   HTTPS is valid at once.
  * - The reflink copy of a 2 GB repo took 64 ms (public/assets/tutorials/tutorial-forking.cast). The fork shares
  *   the original's disk until it writes; the original's disk is untouched.
- * - A new fork starts with an empty secrets map and reaches only container registries, so it cannot email
+ * - A new fork starts with an empty secrets map and reaches no other system, so it cannot email
  *   customers or take payments (src/content/docs/en/repositories-secrets.md, rules-of-rediacc-networking.md).
  *
  * The orders system, its version numbers and its order counts are invented.

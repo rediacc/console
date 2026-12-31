@@ -8,7 +8,7 @@ tags:
 subcategory: account
 order: 15.1
 language: sk
-sourceHash: "02ff4aca96827604"
+sourceHash: "198daba9de0a35ca"
 ---
 
 # Bezpečnostné upozornenia: kontroly a opravy
@@ -51,7 +51,7 @@ Ak sa niektorý repozitár nedal prečítať, príkaz skončí s kódom `1`.
 
 Plánované: agent sa pred skúšobným forkom opýta dve otázky, pričom odporučí najužšiu možnosť, a v chate zobrazí svoj prompt na opravu iba na čítanie ako „Prompt od Rediacc, revízia N“. Dovtedy sa obe nastavenia robia ručne:
 
-1. **Odchádzajúca sieťová prevádzka** forku: nový fork dostane `registry`; príkaz `rdc repo policy set <fork> --egress` nastaví `none`, `registry`, `open` alebo zoznam hostiteľov (registre a k nim uvedení hostitelia), pozrite si [Odchádzajúca prevádzka forku](/sk/docs/repositories-limits#fork-egress).
+1. **Odchádzajúca sieťová prevádzka** forku: nový fork dostane `registry`, takže samotný fork sa nedostane k ničomu vonku a iba jeho démon Docker sťahuje obrazy. Príkaz `rdc repo policy set <fork> --egress` nastaví `none`, `registry`, `open` alebo zoznam hostiteľov (fork sa dostane k uvedeným hostiteľom), pozrite si [Odchádzajúca prevádzka forku](/sk/docs/repositories-limits#fork-egress).
 2. **Pripojenie údajov**: `rdc repo fork --read-only` spustí kontajnery forku nad pohľadom na jeho údaje, ktorý je iba na čítanie.
 
 ## Výber stratégie
