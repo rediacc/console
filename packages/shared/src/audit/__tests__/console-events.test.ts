@@ -11,6 +11,7 @@ import {
   ConsoleAuditEventSchema,
   consoleSecretChangedData,
   consoleTargetOf,
+  MAX_RECIPE_GRANT_STEPS,
 } from '../console-events.js';
 import { AuditEventsRequestSchema } from '../event-schema.js';
 
@@ -435,5 +436,34 @@ describe('executor event requestId', () => {
       ],
     });
     expect(parsed.success).toBe(false);
+  });
+});
+
+describe('the records of a shared chat and an allowed recipe', () => {
+  const accepts = (type: keyof typeof DATA, over: Record<string, unknown>) =>
+    ConsoleAuditEventSchema.safeParse(event(type, { ...DATA[type], ...over })).success;
+
+  it.each([
+    ['console.ai.shared', { access: 'reply' }, { access: 'write' }],
+    ['console.ai.shared', {}, { granteeEmail: 'ada@example.com' }],
+    ['console.ai.share_ended', { by: 'admin' }, { by: 'system' }],
+    ['console.ai.share_ended', {}, { title: 'Disk alerts' }],
+    ['console.recipe_grant', {}, { method: 'totp' }],
+    ['console.recipe_grant', {}, { params: { name: 'mail' } }],
+    // One command for each step: a record cannot count steps it does not name.
+    ['console.recipe_grant', { stepCount: 1, pathKeys: ['repo up'] }, { pathKeys: [] }],
+    ['console.recipe_grant', {}, { stepCount: 3 }],
+  ] as const)('%s takes %j and refuses %j', (type, good, bad) => {
+    expect(accepts(type, good)).toBe(true);
+    expect(accepts(type, bad)).toBe(false);
+  });
+
+  it('a recipe grant covers a bounded number of steps', () => {
+    const steps = (stepCount: number) => ({
+      stepCount,
+      pathKeys: Array(stepCount).fill('repo up'),
+    });
+    expect(accepts('console.recipe_grant', steps(MAX_RECIPE_GRANT_STEPS))).toBe(true);
+    expect(accepts('console.recipe_grant', steps(MAX_RECIPE_GRANT_STEPS + 1))).toBe(false);
   });
 });

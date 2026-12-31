@@ -28,10 +28,10 @@ export const CONSOLE_AUDIT_TYPES = [
   // Emitted by the AI assistant plans, not by the console exec path.
   'console.ai.approval',
   'console.ai.mode',
-  // Who may read a chat of another member, and that it ended.
+  // Who was given access to a chat, to read it or to reply too, and that it ended.
   'console.ai.shared',
   'console.ai.share_ended',
-  // A recipe whose steps one passkey tap allowed.
+  // A recipe whose steps one passkey tap allowed; a grant takes no other method.
   'console.recipe_grant',
   'console.feedback.sent',
   'console.feedback.declined',
@@ -201,16 +201,22 @@ const aiShareEnded = z.strictObject({
   }),
 });
 
+/** The most steps one grant of a recipe covers; a grant that lists more is not a recipe. */
+export const MAX_RECIPE_GRANT_STEPS = 100;
+
 const recipeGrant = z.strictObject({
   ...envelope,
   type: z.literal('console.recipe_grant'),
-  data: z.strictObject({
-    recipeHash: digest,
-    stepCount: z.number().int().min(1),
-    pathKeys: z.array(z.string().min(1).max(200)),
-    expiresAt: z.iso.datetime(),
-    method: stepUpMethod,
-  }),
+  data: z
+    .strictObject({
+      recipeHash: digest,
+      stepCount: z.number().int().min(1),
+      /** The command of each step, in order. */
+      pathKeys: z.array(z.string().min(1).max(200)).max(MAX_RECIPE_GRANT_STEPS),
+      expiresAt: z.iso.datetime(),
+      method: z.literal('passkey'),
+    })
+    .refine((data) => data.pathKeys.length === data.stepCount, 'one command for each step'),
 });
 
 /** An AI context note's shape in an audit object (PLAN-ai-context-feedback Design 11): never its text. */

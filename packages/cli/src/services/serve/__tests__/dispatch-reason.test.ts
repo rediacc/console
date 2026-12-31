@@ -64,11 +64,17 @@ describe('the reason of a failed command', () => {
   });
 
   it('names nothing outside the limits of the connection, as the printed answer does not', async () => {
-    const fail = throwing(new Error('The app "bank" is in the way.'));
+    const fail = throwing(
+      new CliExitError(ERROR_CODES.NETWORK_ERROR, 'The app "bank" is in the way.')
+    );
     const { result, stdout } = await run(fail, { machines: ['m1'] });
     expect(result.error).toMatch(/in the way/);
+    expect(stdout).toMatch(/in the way/);
     expect(`${result.error}${stdout}`).not.toContain('bank');
-    expect((await run(fail)).result.error).toContain('bank');
+    // Control: without limits both name it.
+    const open = await run(fail);
+    expect(open.result.error).toContain('bank');
+    expect(open.stdout).toContain('bank');
   });
 
   it.each([
