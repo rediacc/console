@@ -259,9 +259,10 @@ Checked: the PRF salt is per user credential and global, not per store (Context 
   Depends on: I5.
   Needs: none
     (ticked) 2026-12-06T04:40:28Z by d778be9d: commit:e500fd611a cd private/account/web && npx vitest run config-modes-isolation-settings.test.tsx rc 0
-- [ ] I13 [writer] Docs and translations for step 3: docs/DESIGN-CONFIG-STORAGE.md (*Team scoping* with the isolation matrix, *Security model* table, the honest limits, unlock all), packages/www/src/content/docs/en/config-storage.md (team isolation, the ceremony, what it does not protect), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [x] I13 [writer] Docs and translations for step 3: docs/DESIGN-CONFIG-STORAGE.md (*Team scoping* with the isolation matrix, *Security model* table, the honest limits, unlock all), packages/www/src/content/docs/en/config-storage.md (team isolation, the ceremony, what it does not protect), then the new keys and the page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0, `npm run check:ci-i18n-completeness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: I8, I9, I10, I11, I12.
   Needs: none
+    (ticked) 2026-12-31T11:48:49Z by d778be9d: landed commit:1fa326d94e; check:ci-i18n-hashes, -completeness, -www-translation-freshness, check:ci-prose-style, each rc=0 on 2026-12-31 at b888fd233f; the matrix, the limits and the way back are written, and the pages exist in every language
 - [ ] LV3 [live] On bench eu with the branch deployed, an org with two teams and a member in each: the owner turns isolation on with a passkey (an admin cannot), each member unlocks only their team's store, member A's request for team B's blob and slot answers 403, a CLI pointer re-points through `config_moved`, a revoked agent grant is refused, one tap opens every store for the owner, then the reverse ceremony returns both teams to the org store with every version restorable. Accept: the CLI outputs, the 403 bodies, screenshots and the `config.isolation.*` event rows recorded in the box tick.
   Depends on: I13.
   Needs: bench-deploy

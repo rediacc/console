@@ -325,9 +325,10 @@ Identity rows are deleted on user erasure, keeping only `sha256(issuer|subject)`
   Depends on: H1.
   Needs: none
     (ticked) 2026-12-31T11:13:20Z by d778be9d: landed commit:5acda5a9dc; (private/account) npx vitest run tests/integration/identity-deployment-scope.test.ts rc=0 (run within one call); all of it again on 2026-12-31 at 0b4e8abb14: 27 files of account tests 2115/988/68 passed over account, web and cli, drizzle-kit check, typecheck:web, check:ci-cli-contract, check:ci-i18n-completeness, check:ci-i18n-hashes, check:ci-lockfile, each rc=0
-- [ ] H4 [writer] Docs and translations for phase 4: single-sign-on.md (dedicated instances: SAML, LDAP, deployment-scoped identities) and private/account/docs/enterprise.md's sign-in section, the new keys and page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-completeness` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0 and `npm run check:ci-prose-style` rc 0.
+- [x] H4 [writer] Docs and translations for phase 4: single-sign-on.md (dedicated instances: SAML, LDAP, deployment-scoped identities) and private/account/docs/enterprise.md's sign-in section, the new keys and page into the 12 other locales (sonnet), hashes locked. Accept: `npm run check:ci-i18n-hashes` rc 0, `npm run check:ci-i18n-completeness` rc 0, `npm run check:ci-i18n-www-translation-freshness` rc 0 and `npm run check:ci-prose-style` rc 0.
   Depends on: H2, H3.
   Needs: none
+    (ticked) 2026-12-31T11:49:05Z by d778be9d: landed commit:ab638bd85b; check:ci-i18n-hashes, -completeness, -www-translation-freshness, check:ci-prose-style, each rc=0 on 2026-12-31 at b888fd233f; the sections on SAML, LDAP and own servers exist in every language
 - [ ] LB4 [live] A local on-premise container (private/account/Dockerfile, the on-premise entry) beside the Keycloak fixture: a SAML sign-in and an LDAP sign-in each bind a session to the instance's org, and the shared-region bundle built from the same tree carries neither library. Accept: the sign-in bodies, the bundle grep output and the container logs recorded in the box tick.
   Depends on: H4.
   Needs: none

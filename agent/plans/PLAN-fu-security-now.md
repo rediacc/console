@@ -58,9 +58,10 @@ Wire: none -- each box lands with its own accept command and is live on merge; n
 - [ ] FS2 [writer] S3: fork loopback bound to the repo's own range and resolver; a failed seed aborts the fork; a fork with no stored policy means `registry` (seed call at private/renet/cmd/renet/repository_fork.go:546).
   Depends on: FSL0.
   Owns: private/renet/pkg/egress/**, private/renet/cmd/renet/repository_egress.go, the seed call in private/renet/cmd/renet/repository_fork.go. Tests first: a root test for the loopback bound; a unit test for the default. Accept: `cd private/renet && sudo go test ./pkg/egress/... && go test ./cmd/renet/ -run 'Egress|ForkSeed'` rc 0
-- [ ] FS3 [writer] S2a: daemon-id prefix on middlewares and TLS options (private/renet/pkg/router/routes.go:539-542, :612, :644, :646), a priority clamp, an entry-point limit, and fork routers limited to the fork's own namespace.
+- [x] FS3 [writer] S2a: daemon-id prefix on middlewares and TLS options (private/renet/pkg/router/routes.go:539-542, :612, :644, :646), a priority clamp, an entry-point limit, and fork routers limited to the fork's own namespace.
   Depends on: FSL0.
   Owns: private/renet/pkg/router/routes.go, private/renet/pkg/router/routes_test.go, private/renet/pkg/router/labels.go. Tests first: a two-repo same-name middleware fixture collides today. Accept: `cd private/renet && go test ./pkg/router/...` rc 0
+    (ticked) 2026-12-31T11:48:58Z by d778be9d: landed commit:977a0e7e12; go test ./pkg/router/... ./pkg/proxy/..., each rc=0 on 2026-12-31 at b888fd233f; the prefix of a daemon, the clamp of priorities, the limit of entry points and of copies exist
 - [ ] FS5 [writer] S2b report-only: the first holder of each host is recorded in machine state and later claims are logged, nothing refused yet (enforcement is PLAN-fu-foundation FD7).
   Depends on: FS3.
   Owns: private/renet/pkg/router/claims.go (new), private/renet/pkg/router/claims_test.go (new), private/renet/pkg/router/docker.go. Tests first: the recorded holder flips with start order today. Accept: `cd private/renet && go test ./pkg/router/...` rc 0
