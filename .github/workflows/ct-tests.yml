@@ -3184,6 +3184,11 @@ jobs:
       - name: Install busybox for the renet unit tests
         run: command -v busybox >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq busybox-static; }
 
+      # Two of the eBPF tests of leg 1 measure the network watch with it, and fail without it.
+      - name: Install iperf3 for the netaudit budget tests
+        if: ${{ matrix.shard == 1 }}
+        run: command -v iperf3 >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq iperf3; }
+
       # Unit tests
       - name: Run renet tests
         id: renet-tests

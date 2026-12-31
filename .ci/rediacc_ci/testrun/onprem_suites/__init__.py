@@ -70,7 +70,7 @@ def on_container(ctx: Context) -> bool:
 
 
 def reached_without_engine(ctx: Context, text: str) -> bool:
-    """Whether `text` is the answer a command ends with on the container machine: rdc reached it over SSH and named the missing renet. On any other machine that answer is a failure."""
+    """Whether `text` is the answer a command ends with on the container machine: it got there over SSH and named the missing renet. On any other machine that answer is a failure."""
     answer = re.escape(NO_ENGINE % ctx.value("ONPREM_MACHINE_NAME"))
     return on_container(ctx) and re.search(answer + r"(?![\w-])", text) is not None
 
