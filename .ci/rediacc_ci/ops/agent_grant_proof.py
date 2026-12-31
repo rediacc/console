@@ -521,8 +521,8 @@ async function rotate(ctx: Ctx, req: Any): Promise<Any> {
   // The one who changes the key needs no seal, their slot is wrapped anew; this run compares no other member's code, so anybody else would lose their place.
   const me = (await call(ctx, 'GET /configs/keys/me', `/configs/keys/me${storeQuery(ctx)}`)).userId;
   const others = snapshot.members.filter((m: Any) => m.userId !== me).length;
-  if (others > 0) throw new Error(`the key change would leave out ${others} other member(s) of the store; nothing was changed`);
-  if (snapshot.configs.some((c: Any) => c.labelSealed)) throw new Error('the store holds a labelled config, which this run does not re-seal; nothing was changed');
+  if (others > 0) throw new Error(`the key change would leave out ${others} other member(s) of the store; the key stays as it was, and the change that was begun is replaced by the next one`);
+  if (snapshot.configs.some((c: Any) => c.labelSealed)) throw new Error('the store holds a labelled config, which this run does not re-seal; the key stays as it was, and the change that was begun is replaced by the next one');
   const generation: number = snapshot.cekGeneration;
   const { cek: oldCek, chain, session, slot } = await unlock(ctx);
   const sdkDerivedForPush = await importAesKey(fromBase64(session.sdk_derived));

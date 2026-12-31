@@ -180,7 +180,7 @@ describe('an archived version of an older form', () => {
   });
 
   // The one page that may is held by its own test (private/account/web, key-change-history.test.ts).
-  it('is imported by nothing in the packages but tests, rdc and the command service among them', () => {
+  it('is imported by tests alone in the packages, so not by rdc and not by the command service', () => {
     let found = '';
     try {
       found = execFileSync('git', ['grep', '-lE', "old-history(\\.js)?'", '--', 'packages'], {
