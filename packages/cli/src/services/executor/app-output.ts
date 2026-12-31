@@ -14,14 +14,17 @@ const FUNCTIONS_WITH_APP_TEXT: ReadonlySet<string> = new Set([
   'repository_exec',
 ]);
 
-/** They run functions of a Rediaccfile, and what these write comes among the lines of the engine. */
+/**
+ * They run functions of a Rediaccfile, and what these write comes among the lines of the engine. `repository_install` is not among
+ * them: it learns in the middle of its work that the copy has no licence, and its text is the only place that says so. What a text
+ * could bring about there is a licence for the very app that is installed, and one more start.
+ */
 const FUNCTIONS_WITH_HOOKS: ReadonlySet<string> = new Set([
   'backup_snapshot',
   'repository_delete',
   'repository_down',
   'repository_down_all',
   'repository_health',
-  'repository_install',
   'repository_migrate',
   'repository_repair',
   'repository_up',
