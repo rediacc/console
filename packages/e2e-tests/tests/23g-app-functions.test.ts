@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { repoDockerHost } from '@rediacc/shared/config/runtime-paths';
+import { WK_OPT_DIR } from '@rediacc/shared/config/well-known.generated';
 import {
   CliMigrateSuite,
   DS,
@@ -26,7 +27,7 @@ const PORT = 5432;
 /** Of the two apps for the port of its own. The router opens 10000 to 10010 after a setup without a list of ports. */
 const SHARED_PORT = 10_000;
 /** The file in which a setup lists the ports that the router has open. */
-const ROUTER_FILE = '/opt/rediacc/proxy/docker-compose.yml';
+const ROUTER_FILE = `${WK_OPT_DIR}/proxy/docker-compose.yml`;
 const APP_NETWORK = 28_800;
 const COPY_NETWORK = 28_864;
 
