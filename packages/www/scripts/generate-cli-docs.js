@@ -55,6 +55,7 @@ const I18N_ONLY_GROUPS = new Set([
   'proxyBlocked',
   'subscription',
   'credits',
+  'containersAside',
 ]);
 
 // Validate COMMAND_ORDER against actual command groups in cli.json

@@ -11,6 +11,7 @@
  *   and the detail; they are sealed in the browser and only the ciphertext reaches the server.
  */
 import { cekIkmKey } from '../config-crypto/cek-companions.js';
+import { exitCodeOf, isPutAside } from '../services/machine/ended-apps.js';
 import {
   FINDING_TABLE,
   type FindingSeverity,
@@ -208,23 +209,21 @@ function settledHealth(
   }
 }
 
+type SettledContainers =
+  { findings: AgenticFinding[]; listed: ReadonlySet<string> } | { error: string };
+
 /** One machine's settled container listing as its findings, or the error that leaves forensics unchecked. */
 function settledContainers(
   containers: PromiseSettledResult<unknown>,
   machine: string
-): { findings: AgenticFinding[] } | { error: string } {
+): SettledContainers {
   if (containers.status === 'rejected') return { error: message(containers.reason) };
   try {
-    return { findings: findingsFromContainers(containers.value, machine) };
+    const findings = findingsFromContainers(containers.value, machine);
+    return { findings, listed: listedKeys(containers.value, machine) };
   } catch (e) {
     return { error: message(e) };
   }
-}
-
-/** `Exited (137) 3 minutes ago` -> 137. */
-function exitCodeOf(status: string): number | null {
-  const m = /exited\s*\((\d+)\)/i.exec(status);
-  return m ? Number(m[1]) : null;
 }
 
 /**
@@ -274,7 +273,7 @@ function containerFacts(c: unknown, machine: string): ContainerFacts {
 /** The finding one listed container yields, or null for a running, restarting or cleanly exited one. */
 function findingFromContainer(c: unknown, machine: string): AgenticFinding | null {
   const { name, state, status, target, subject, oomKilled } = containerFacts(c, machine);
-  if (state === 'running' || state === 'restarting') return null;
+  if (state === 'running' || state === 'restarting' || isPutAside(name)) return null;
   if (oomKilled) {
     return toAgenticFinding('forensics', {
       code: 'container.oom-killed',
@@ -298,6 +297,31 @@ function findingFromContainer(c: unknown, machine: string): AgenticFinding | nul
     target,
   });
 }
+
+/** A container by its app and its name. A listing for a person has the name of the app in `repository`, and its id beside it. */
+const containerKey = (repository: unknown, name: unknown): string =>
+  JSON.stringify([repository ?? '', name ?? '']);
+
+/** The containers of a listing that are a finding of its own. */
+const listedKeys = (data: unknown, machine: string): ReadonlySet<string> =>
+  new Set(
+    (isRecord(data) && Array.isArray(data.containers) ? data.containers : [])
+      .filter((c) => findingFromContainer(c, machine) !== null)
+      .map((c) => containerKey(c.repository_guid ?? c.repository, c.name))
+  );
+
+/**
+ * The health findings without the ended containers that the listing of the same machine names too, so none is told twice. A
+ * number without a name goes as well: the listing has each of them. One that could not be read takes nothing away.
+ */
+const withoutListed = (health: AgenticFinding[], forensics: SettledContainers): AgenticFinding[] =>
+  'error' in forensics
+    ? health
+    : health.filter(({ code, target }) => {
+        if (code !== 'container.ended') return true;
+        if (target?.container === undefined) return false;
+        return !forensics.listed.has(containerKey(target.repository, target.container));
+      });
 
 /** One backup stream's status as the account serves it; extra fields are ignored. */
 export interface BackupStreamStatusRow {
@@ -502,13 +526,13 @@ async function readMachine(
   if (advisoryScan) settleAdvisory(advisory, machine, add, failed, failures);
   // A health finding's code decides its source: backup.* codes of machine health stay `health`.
   const read = settledHealth(health, machine);
+  const forensics = settledContainers(containers, machine);
   if ('error' in read) {
     failed.add('health');
     failures.push({ source: 'health', machine, error: read.error });
   } else {
-    for (const f of read.findings) add(f.source, [f]);
+    for (const f of withoutListed(read.findings, forensics)) add(f.source, [f]);
   }
-  const forensics = settledContainers(containers, machine);
   if ('error' in forensics) {
     failed.add('forensics');
     failures.push({ source: 'forensics', machine, error: forensics.error });

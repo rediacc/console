@@ -310,7 +310,7 @@ def test_without_a_terminal_nothing_opens(rig):
 
 @pytest.mark.parametrize("name", ["BAO_ADDR", "BAO_ACTION_DIR", "XDG_CONFIG_HOME"])
 def test_a_redirected_store_gets_no_opener_token(rig, name):
-    assert rig.main("open", "test", env={name: os.environ[name]}) == 1
+    assert rig.main("open", "test", env={k: v for k, v in os.environ.items() if k == name}) == 1
     assert name in rig.heard()
     assert rig.bw_calls() == []
 

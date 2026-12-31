@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: tr
-sourceHash: "3615430683ae560f"
-sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
+sourceHash: "29e1f8d19087e3c9"
+sourceCommit: "ffb012586945d893086c052ed863d3c99466c185"
 ---
 
 İki MCP sunucusu da araçlarını tek bir kayıt defterinden alır. Uzak sunucu, yalnızca yerel olanlar dışındaki her aracı sunar; yerel sunucu hepsini sunar. Yıkıcı bir araç veriyi değiştirir veya siler. Grand bir depo için yerel sunucu önce insandan onay ister. Uzak sunucu, bu özellik açıksa insanın onayını portalda ister; değilse insanın çalıştıracağı komutu belirtir. Salt okunur bir grant, yıkıcı araçları tamamen gizler.

@@ -23,6 +23,7 @@ import { executeRepoFunction } from '../utils/repo-executor.js';
 import { resolveRepoRef } from '../utils/repo-target.js';
 import { assertNamesTheApp } from './backup-named.js';
 import { parseVerifyVerdict } from './backup-storage-parser.js';
+import { asideByBackupLine } from './containers-aside.js';
 
 /**
  * The renet verb exits 16 when the server refuses on storage quota
@@ -122,6 +123,8 @@ interface SnapshotRecord {
   chunksUploaded?: number;
   bytesUploaded?: number;
   durationMs?: number;
+  /** What the start after a cold backup has put aside. */
+  containersAside?: unknown;
 }
 
 /**
@@ -139,6 +142,13 @@ function isIdentityRefusal(result: { stdout?: string; stderr?: string; error?: s
 /** A run that skipped the repository for a fault fails, and its record says why. */
 function wasSkipped(stdout: string | undefined): boolean {
   return (parseVerifyVerdict(stdout) as SnapshotRecord | undefined)?.skipKind !== undefined;
+}
+
+/** Said whatever became of the backup: these containers do not run now. */
+function sayContainersAside(stdout: string | undefined, name: string): void {
+  const record = parseVerifyVerdict(stdout) as SnapshotRecord | undefined;
+  const line = asideByBackupLine(record?.containersAside, name);
+  if (line && getOutputFormat() === 'table') outputService.warn(line);
 }
 
 /** What a run that skipped the repository says of it; a summary of 0 B would read like a backup. */
@@ -299,6 +309,7 @@ export function registerBackupSnapshot(backup: Command): void {
           if (result.success || wasSkipped(result.stdout)) {
             printSnapshotRecord(result.stdout, repoKey);
           }
+          sayContainersAside(result.stdout, repoKey);
           if (quotaRefused) {
             outputService.warn(t('commands.backup.snapshot.quotaRefused', { name: repoKey }));
             setExitCode(RENET_QUOTA_REFUSED_EXIT);

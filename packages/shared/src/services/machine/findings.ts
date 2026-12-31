@@ -97,6 +97,9 @@ export const FINDING_TABLE = {
     description: 'an autostart repository is not mounted',
     fix: fix('repo-up', 'operator-only'),
   },
+  'repo.start-failed': {
+    description: 'the last start of a repository failed; the text has the reason',
+  },
   'container.unhealthy': {
     description: 'a container reports unhealthy',
     fix: fix('restart-container', 'auto-safe'),
@@ -106,6 +109,9 @@ export const FINDING_TABLE = {
     fix: fix('restart-container', 'auto-safe'),
   },
   'container.health-streak': { description: 'a container health check keeps failing' },
+  'container.ended': {
+    description: 'a container of an app has ended with an error and does not run',
+  },
   'service.failed': {
     description: 'a systemd service failed',
     fix: fix('restart-service', 'operator-only'),
@@ -184,6 +190,10 @@ export const FINDING_TABLE = {
   },
   'deleted.older-disk': {
     description: 'an app in use has an older disk beside it, as after a move there and back',
+  },
+  'repo.containers.aside': {
+    description:
+      'an app has many containers aside that are in none of its compose files, or they take a tenth of its disk or more, and nothing deletes them by itself',
   },
   'backup.coverage.absent': {
     description: 'no backup coverage is recorded for an autostart repository',

@@ -20,7 +20,10 @@ import { setExitCode } from '../../services/core/request-context.js';
 import { getExecutor } from '../../services/executor/executor-factory.js';
 import { pendingExitCode, runCommandJob } from '../../services/jobs/command-job.js';
 import { bindStepHandler, planStep } from '../../services/jobs/steps.js';
-import { listingWithinLimits } from '../../services/machine/listing-within-limits.js';
+import {
+  endedAppsWithinLimits,
+  listingWithinLimits,
+} from '../../services/machine/listing-within-limits.js';
 import { machineStatusJob, parseMachineStatus } from '../../services/machine/machine-status.js';
 import type { RenetProcess } from '../../services/renet/renet-daemons.js';
 import type { DeletedEntry } from '../../services/repo/deleted-contract.js';
@@ -32,9 +35,15 @@ import { getOutputFormat, handleError, ValidationError } from '../../utils/error
 import { createGuidResolver, loadGuidMap } from '../../utils/guid-resolver.js';
 import { renderLocalExecutionFailure } from '../../utils/local-execution-failures.js';
 import { startSpinner, stopSpinner } from '../../utils/spinner.js';
-import type { RepoHealthLevel } from '../repo-health.js';
+import { containersAsideFields, containersAsideLines } from '../containers-aside.js';
+import {
+  containersNotesFields,
+  containersNotesLines,
+  containersNotesNamed,
+} from './containers-notes.js';
 import {
   applyCertificates,
+  applyContainersAside,
   applyDeleted,
   applyOutdatedSchedule,
   applyRepoHealth,
@@ -47,6 +56,7 @@ import {
   leftDisksLines,
   nameRepoGuids,
   nameRepoHealth,
+  type RepoHealthEntry,
   type RepoHealthFold,
   repoNamerOf,
   type ScheduleComparison,
@@ -55,6 +65,8 @@ import {
   unnamed,
 } from './health-folds.js';
 import { applyInterrupted } from './health-interrupted.js';
+import { machineLinesFields } from './machine-lines.js';
+import { repoHealthLines } from './repo-health-lines.js';
 import { fetchMissedTargets, fetchStaleBackups, staleBinariesOf } from './status.js';
 import { unownedUnitsFields, unownedUnitsLines } from './unowned-units.js';
 
@@ -330,35 +342,21 @@ async function sayNeverStarted(fold: RepoHealthFold, machine: string): Promise<v
 function displayRepoHealthSection(fold: RepoHealthFold, isConfigRead: boolean): void {
   if (fold.status !== 'ok' || fold.repositories.length === 0) return;
   outputService.info(t('commands.machine.health.repoHealthSection'));
-  const unchecked: string[] = [];
-  for (const r of fold.repositories) {
-    const label = r.name ?? unnamed(r.guid, isConfigRead);
-    if (r.level === 'none') {
-      unchecked.push(label);
-      continue;
-    }
-    // The repo name is data; only the level is copy.
-    outputService.info(`  ${label}: ${t(REPO_LEVEL_KEY[r.level])}`);
-  }
-  if (unchecked.length > 0) {
-    outputService.info(
-      t('commands.machine.health.repoHealthNoCheck', { repositories: unchecked.join(', ') })
-    );
-  }
+  const labelOf = (r: RepoHealthEntry) => r.name ?? unnamed(r.guid, isConfigRead);
+  for (const line of repoHealthLines(fold.repositories, labelOf)) outputService.info(line);
 }
 
-const REPO_LEVEL_KEY: Record<Exclude<RepoHealthLevel, 'none'>, string> = {
-  ok: 'commands.repo.health.fileLevelOk',
-  warning: 'commands.repo.health.fileLevelWarning',
-  error: 'commands.repo.health.fileLevelError',
-};
+/** `size` is that of the disk. */
+interface ListedRepository {
+  name?: string;
+  repo_name?: string;
+  size?: number;
+}
 
 /** The repositories the machine listing names, with the name renet reports for each GUID. */
-function listedRepositories(
-  listResult: ReturnType<typeof parseListResult>
-): { name?: string; repo_name?: string }[] {
+function listedRepositories(listResult: ReturnType<typeof parseListResult>): ListedRepository[] {
   const repos = (listResult as { repositories?: unknown } | null)?.repositories;
-  return Array.isArray(repos) ? (repos as { name?: string; repo_name?: string }[]) : [];
+  return Array.isArray(repos) ? (repos as ListedRepository[]) : [];
 }
 
 /**
@@ -394,6 +392,18 @@ const trackedApps = async (): Promise<TrackedApps> => {
   }
 };
 
+/** The answer about the apps with their names. `inConfig` knows those of this config alone, for a command. */
+function namedFold(
+  read: RepoHealthFold,
+  nameOf: Parameters<typeof nameRepoHealth>[1],
+  inConfig: Parameters<typeof nameRepoHealth>[1]
+): RepoHealthFold {
+  const fold = nameRepoHealth(read, nameOf);
+  return fold.status === 'ok'
+    ? { ...fold, ...containersNotesNamed(fold.containersNotes, inConfig, nameOf) }
+    : fold;
+}
+
 /** The `renderMachineHealth` step: the verdict for the listing the `list-all` job produced, plus every repo's health(). */
 /** The full machine verdict for one listing: the shared parser, then staleness, every repo's health() and the certificates. */
 export async function composeMachineHealth(name: string, listing: unknown) {
@@ -410,13 +420,18 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   const [staleBackups, missedTargets] = await backupStanding(name, listResult);
   const failedVerifies = failedVerifyRepos(listResult?.backup_coverage);
   const guidMap = await loadGuidMap();
-  const nameOf = repoNamerOf(guidMap, listedRepositories(listResult));
-  const repoHealth = nameRepoHealth(foldWithinLimits(await fetchRepoHealth(name)), nameOf);
+  const listedRepos = listedRepositories(listResult);
+  const nameOf = repoNamerOf(guidMap, listedRepos);
+  const repoHealth = namedFold(
+    foldWithinLimits(await fetchRepoHealth(name)),
+    nameOf,
+    repoNamerOf(guidMap, undefined)
+  );
   // The licence check judges the repos this config tracks; the rest on the machine are noted only.
   const tracked = await trackedApps();
   const trackedRepoGuids = 'guids' in tracked ? tracked.guids : undefined;
   const licensed = applyUnreadConfig(
-    getMachineHealth(machine, { trackedRepoGuids }),
+    getMachineHealth(machine, { trackedRepoGuids, ...endedAppsWithinLimits(parsed, nameOf) }),
     tracked,
     name
   );
@@ -437,8 +452,9 @@ export async function composeMachineHealth(name: string, listing: unknown) {
   const transferred = listResult
     ? applyInterrupted(applyTransfers(verdict, transfersOf(listResult), name), listResult)
     : verdict;
+  const aside = applyContainersAside(transferred, repoHealth, listedRepos);
   const judged = applyOutdatedSchedule(
-    applyDeleted(transferred, await deletedOn(name), name),
+    applyDeleted(aside, await deletedOn(name), name),
     await outdatedOn(name),
     name
   );
@@ -456,6 +472,9 @@ const besideApps = (fold: RepoHealthFold): object =>
         ...(fold.leftDisks && leftDisksFields(fold.leftDisks)),
         ...(fold.unownedUnits && unownedUnitsFields(fold.unownedUnits)),
         ...(fold.appKeys && { app_keys_text: fold.appKeys }),
+        ...(fold.containersAside && containersAsideFields(fold.containersAside)),
+        ...(fold.machineLines && machineLinesFields(fold.machineLines)),
+        ...(fold.containersNotes && containersNotesFields(fold.containersNotes)),
       }
     : {};
 
@@ -463,7 +482,11 @@ function sayBesideApps(fold: RepoHealthFold): void {
   if (fold.status !== 'ok') return;
   const disks = fold.leftDisks ? leftDisksLines(fold.leftDisks) : [];
   const units = fold.unownedUnits ? unownedUnitsLines(fold.unownedUnits) : [];
-  for (const line of [...disks, ...units]) outputService.info(line);
+  const aside = fold.containersAside ? containersAsideLines(fold.containersAside) : [];
+  const machine = Object.values(machineLinesFields(fold.machineLines ?? {}));
+  const containers = containersNotesLines(fold.containersNotes ?? []);
+  for (const line of [...disks, ...units, ...aside, ...machine, ...containers])
+    outputService.info(line);
   for (const line of fold.appKeys ?? []) outputService.warn(line);
 }
 

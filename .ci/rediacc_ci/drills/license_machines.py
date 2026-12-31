@@ -62,7 +62,9 @@ DAY_S = 86400
 CHAIN_STATE = lib.LICENSE_ROOT + "/chain-state.json"
 CLOCK_KEEP = "/var/lib/rediacc/drill-clock"
 BOOT_WAIT_S, APP_WAIT_S, POLL_S = 300, 420, 5
-NEW_WORK_WAITS = "New work waits on all machines"
+# The refusal once all machines wait. rdc drops its code, and the old version prints the server's own sentence,
+# so this is the part that both wordings have.
+NEW_WORK_WAITS = "on all machines since"
 
 
 class LegError(RuntimeError):

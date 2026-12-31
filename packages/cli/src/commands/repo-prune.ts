@@ -16,6 +16,7 @@ import { askConfirm } from '../utils/prompt.js';
 import { recordedDatastoreMount } from '../utils/repo-executor.js';
 import { resolveRepoRef, resolveRepoTarget } from '../utils/repo-target.js';
 import { assertMachineExists } from './_validate.js';
+import { containersKeptLine } from './containers-aside.js';
 import { parseDatastorePruneOutput } from './datastore-prune-parser.js';
 import { settleRepoJob } from './repo-job-outcome.js';
 import { parseRepositoryListOutput } from './repo-list-parser.js';
@@ -41,6 +42,9 @@ interface PruneRecord {
   trim_skipped?: string;
   refused?: string;
   errors?: string[] | null;
+  /** What the Docker of the app gave back, and what it could give back. Both name the containers that are left. */
+  api_reclaimed?: { containers_kept?: unknown } | null;
+  daemon_report?: { containers_kept?: unknown } | null;
 }
 
 interface PruneOptions {
@@ -138,6 +142,11 @@ function renderRecord(label: string, record: PruneRecord): void {
   }));
   outputService.info(label);
   outputService.print(rows, 'table');
+  const kept = containersKeptLine(
+    record.daemon_report?.containers_kept,
+    record.api_reclaimed?.containers_kept
+  );
+  if (kept) outputService.info(kept);
   renderProblems(record);
 
   if (record.mode === 'online' || record.mode === 'offline') {

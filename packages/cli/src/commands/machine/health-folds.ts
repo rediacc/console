@@ -18,7 +18,7 @@ import {
 } from '@rediacc/shared/services/machine/findings';
 import { t } from '../../i18n/index.js';
 import { shortName } from '../../services/config/short-name.js';
-import { coverage } from '../../services/core/outside-names.js';
+import { coverage, NOT_SAID } from '../../services/core/outside-names.js';
 import { areNamesHidden } from '../../services/core/request-context.js';
 import { type ExecuteResult } from '../../services/executor/executor-factory.js';
 import { isRenetFlagUnsupported } from '../../services/executor/job-client.js';
@@ -31,10 +31,24 @@ import {
   type TransferState,
 } from '../../services/repo/put-aside.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
+import { withoutHubUser } from '../../utils/hub-user-in-text.js';
 import { omitKey } from '../../utils/omit-key.js';
 import { withRepoNames } from '../../utils/repo-names-in-text.js';
 import { utcTime } from '../../utils/utc-time.js';
+import {
+  asideFindings,
+  type ContainersAside,
+  containersAsideIn,
+  containersAsideWithinLimits,
+} from '../containers-aside.js';
 import type { RepoHealthFile, RepoHealthLevel } from '../repo-health.js';
+import {
+  type ContainersNote,
+  containersNotesIn,
+  containersNotesWithinLimits,
+} from './containers-notes.js';
+import { coveredRow, findingCode } from './health-within-limits.js';
+import { type MachineLines, machineLinesIn } from './machine-lines.js';
 import { type UnownedUnits, unownedUnitsIn } from './unowned-units.js';
 
 /** One repository's report in renet's `repository health --all --strict` answer. */
@@ -62,6 +76,9 @@ export type RepoHealthFold =
       unownedUnits?: UnownedUnits;
       /** What renet says about the keys of the apps, in its own words. */
       appKeys?: string[];
+      containersAside?: ContainersAside;
+      machineLines?: MachineLines;
+      containersNotes?: ContainersNote[];
     }
   | { status: 'unsupported'; repositories: [] }
   | { status: 'failed'; repositories: []; error: string };
@@ -150,6 +167,11 @@ export function foldRepoHealthResult(
     unowned_unit_names?: unknown;
     unowned_units_text?: unknown;
     app_keys_text?: unknown;
+    containers_aside?: unknown;
+    containers_aside_text?: unknown;
+    exposure_text?: unknown;
+    own_address6_text?: unknown;
+    containers?: unknown;
   };
   try {
     parsed = parseCapturedJson<typeof parsed>(result.stdout);
@@ -173,6 +195,9 @@ export function foldRepoHealthResult(
     ...leftDisksIn(parsed.left_disks, parsed.left_disks_text),
     ...unownedUnitsIn(parsed.unowned_unit_names, parsed.unowned_units_text),
     ...appKeysIn(parsed.app_keys_text),
+    ...containersAsideIn(parsed.containers_aside, parsed.containers_aside_text),
+    ...machineLinesIn(parsed),
+    ...containersNotesIn(parsed.containers),
   };
 }
 
@@ -190,17 +215,22 @@ const disksWithinLimits = (
 
 /** The fold for a connection with limits: of an app that it does not cover it has the level alone. */
 export function foldWithinLimits(fold: RepoHealthFold): RepoHealthFold {
-  if (fold.status !== 'ok' || !areNamesHidden()) return fold;
+  if (!areNamesHidden() || fold.status === 'unsupported') return fold;
+  if (fold.status === 'failed') return { ...fold, error: NOT_SAID };
   const isCovered = coverage();
+  // What the machine says of itself is for who looks after it.
+  const { containersAside, containersNotes, ...rest } = omitKey(fold, 'machineLines');
   return {
-    ...fold,
+    ...rest,
     repositories: fold.repositories.map((r) =>
       isCovered(r.guid)
-        ? r
+        ? coveredRow(r)
         : { guid: r.guid, level: r.level, ...(r.network_id && { network_id: r.network_id }) }
     ),
     ...(fold.leftDisks && { leftDisks: disksWithinLimits(fold.leftDisks, isCovered) }),
     ...(fold.unownedUnits && { unownedUnits: { count: fold.unownedUnits.count } }),
+    ...containersAsideWithinLimits(containersAside, isCovered),
+    ...containersNotesWithinLimits(containersNotes, isCovered),
     // Its lines name accounts and files of the machine.
     appKeys: undefined,
   };
@@ -229,10 +259,11 @@ function repoHealthDetail(r: RepoHealthEntry): string {
 
 /** The finding of one repo whose health() is not ok; none for ok or "no check". */
 function repoFinding(r: RepoHealthEntry): HealthFinding | null {
-  if (r.level !== 'warning' && r.level !== 'error') return null;
+  const code = findingCode(r.level);
+  if (!code) return null;
   return withFix({
-    code: r.level === 'warning' ? 'repo.health.warning' : 'repo.health.error',
-    severity: r.level,
+    code,
+    severity: r.level === 'warning' ? 'warning' : 'error',
     subject: repoLabel(r),
     detail: repoHealthDetail(r),
     target: { repository: r.guid, networkId: r.network_id },
@@ -390,7 +421,7 @@ export function transferFindings(
         ? 'nothing proves that its copy here is older, and one copy is put aside already'
         : 'its copy here was used';
     const sender = r.from ? ` from ${r.from}` : '';
-    const text = `transfers${sender} to this machine are refused since ${utcTime(r.since)}, the last one ${utcTime(r.last)}, because ${why}. The copy here is not refreshed until then`;
+    const text = `transfers${sender} to this machine have been refused since ${utcTime(r.since)}, the last one ${utcTime(r.last)}, because ${why}. The copy here is not refreshed until then`;
     return toDecide('transfer.refused', r, text);
   });
   if (state.error === undefined) return [...aside, ...refused];
@@ -425,6 +456,20 @@ function withFindings(health: MachineHealthResult, added: HealthFinding[]): Mach
     healthy: exitCode === 0 && health.healthy,
     message: exitCode === health.exitCode ? health.message : 'System has warnings',
   };
+}
+
+/** The apps with many containers aside. `disks`: the apps of the listing, by GUID in `name`, with the size of the disk. */
+export function applyContainersAside(
+  health: MachineHealthResult,
+  fold: RepoHealthFold,
+  disks: readonly { name?: string; size?: number }[]
+): MachineHealthResult {
+  const apps = fold.status === 'ok' ? (fold.containersAside?.apps ?? []) : [];
+  const sizes = new Map(disks.map(({ name, size }) => [name, size]));
+  return withFindings(
+    health,
+    asideFindings(apps, (guid) => sizes.get(guid))
+  );
 }
 
 /** An app in use with an older disk of it beside it, as after a move there and back. It ends by itself, so it is no warning. */
@@ -563,7 +608,7 @@ export function nameRepoGuids(
   isConfigRead = true
 ): MachineHealthResult {
   const named = (text: string): string =>
-    withRepoNames(text, nameOf, (guid) => unnamed(guid, isConfigRead));
+    withRepoNames(withoutHubUser(text), nameOf, (guid) => unnamed(guid, isConfigRead));
   return {
     ...health,
     issues: health.issues.map(named),

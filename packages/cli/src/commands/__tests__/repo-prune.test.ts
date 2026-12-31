@@ -189,6 +189,21 @@ describe('repo prune execution', () => {
     );
   });
 
+  it('names each container once that a clean-up leaves, and nothing where none is left', async () => {
+    await run('shop');
+    expect(JSON.stringify(out.info.mock.calls)).not.toContain('containersAside');
+    const kept = (...names: string[]) => ({
+      containers_kept: names.map((name) => ({ name, bytes: 1024 })),
+    });
+    const rec = record({ daemon_report: kept('tool', 'old'), api_reclaimed: kept('tool') });
+    mockExecute.mockResolvedValue({ success: true, stdout: JSON.stringify(rec) });
+    await run('shop');
+    const said = JSON.stringify(out.info.mock.calls);
+    expect(said).toContain('containersAside.kept');
+    expect(said.split('tool')).toHaveLength(2);
+    expect(said).toContain('old');
+  });
+
   it('passes the record through unchanged for JSON output', async () => {
     outputFormat.value = 'json';
     const rec = record({ extra_field: 'kept' });

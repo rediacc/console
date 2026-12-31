@@ -15,6 +15,9 @@ import {
 import { createDeleteCounter } from './rsync-deleted.js';
 import { createSkipLineScan, parseSkippedEntries } from './rsync-skipped.js';
 
+/** What rsync starts on a machine when the caller names no command of its own. */
+const RSYNC_AS_ROOT = 'sudo rsync';
+
 /**
  * Gets the rsync command/path for the current platform
  *
@@ -275,7 +278,7 @@ function addRemoteRsyncArgs(
   if (universalUser) {
     // A repo key's renet sandbox-gateway admits a privileged receive only when every owner and group maps to the universal user and no device or special file is created (private/renet cmd/renet/sandbox_gateway_transfer.go). An upload is the remote receive, hence --chown (a download's receiver is local and needs none); --no-D rides both directions beside --no-links, so a privileged sync never carries devices or specials either way.
     // Without a key of its own a repository has no such line on the machine: the caller names the engine's command that does the same (services/repo/repo-transfer-command.ts).
-    args.push('--rsync-path', options.remoteRsyncPath ?? 'sudo rsync');
+    args.push('--rsync-path', options.remoteRsyncPath ?? RSYNC_AS_ROOT);
     if (options.isUpload) {
       args.push('--chown', `${universalUser}:${universalUser}`);
     }

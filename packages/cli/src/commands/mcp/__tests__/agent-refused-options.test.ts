@@ -141,6 +141,21 @@ const CLASSIFIED: Record<string, Site> = {
     refuses: [],
     none: 'leaves the words of a machine and its command for a disk that is left over out of the verdict, no option',
   },
+  'containers-aside.ts': {
+    sites: 2,
+    refuses: [],
+    none: 'leaves the lines of a machine that name the delete of a container out of the health, no option',
+  },
+  'machine/machine-lines.ts': {
+    sites: 1,
+    refuses: [],
+    none: 'gives a sentence of rdc in place of a line of the machine, no option',
+  },
+  'machine/containers-notes.ts': {
+    sites: 2,
+    refuses: [],
+    none: 'leaves the words of a machine about containers, which name a restart, out of the health, no option',
+  },
   'machine/deprovision-question.ts': {
     sites: 1,
     refuses: [],

@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: et
-sourceHash: "3615430683ae560f"
-sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
+sourceHash: "29e1f8d19087e3c9"
+sourceCommit: "ffb012586945d893086c052ed863d3c99466c185"
 ---
 
 Mõlemad MCP serverid võtavad oma tööriistad ühest registrist. Kaugserver pakub kõiki tööriistu peale ainult kohalike ja kohalik server pakub kõiki. Hävitav tööriist muudab või kustutab andmeid. Grand-hoidla puhul palub kohalik server esmalt inimeselt kinnitust. Kaugserver küsib inimese heakskiitu portaalis, kui see funktsioon on sisse lülitatud, ja nimetab muul juhul käsu, mille inimene saab ise käivitada. Kirjutuskaitstud luba peidab hävitavad tööriistad täielikult.

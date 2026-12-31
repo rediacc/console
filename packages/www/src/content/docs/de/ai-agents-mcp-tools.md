@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: de
-sourceHash: "3615430683ae560f"
-sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
+sourceHash: "29e1f8d19087e3c9"
+sourceCommit: "ffb012586945d893086c052ed863d3c99466c185"
 ---
 
 Beide MCP-Server beziehen ihre Tools aus einer gemeinsamen Registry. Der Remote-Server bietet jedes Tool außer den rein lokalen an, der lokale Server bietet alle an. Ein destruktives Tool ändert oder löscht Daten. Bei einem Grand-Repository bittet der lokale Server zuerst den Menschen um Bestätigung. Der Remote-Server holt die Freigabe des Menschen im Portal ein, wo das eingeschaltet ist, und nennt sonst den Befehl, den der Mensch ausführen kann. Ein Nur-Lesen-Grant blendet destruktive Tools vollständig aus.

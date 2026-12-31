@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: zh
-sourceHash: "3615430683ae560f"
-sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
+sourceHash: "29e1f8d19087e3c9"
+sourceCommit: "ffb012586945d893086c052ed863d3c99466c185"
 ---
 
 两个 MCP 服务器的工具都来自同一个注册表。远程服务器提供除仅限本地之外的所有工具，本地服务器则提供全部工具。破坏性工具会更改或删除数据。对于 grand 仓库，本地服务器会先请求人工确认；远程服务器在此功能开启时会在门户中请求人工批准，否则会给出可由人工执行的命令。只读授权会完全隐藏破坏性工具。

@@ -194,13 +194,18 @@ const HEALTH = {
   repositories: each((name, id) => ({
     ...{ guid: id, name, network_id: NETWORK[name], level: 'error', state: 'running' },
     ...{ detail: `${name}-detail`, error: `${name}-health` },
-    files: [{ file: `${name}.sh`, level: 'error', output: `${name}-output` }],
+    files: [{ file: `${name}.sh`, exit: 1, level: 'error', detail: `${name}-output` }],
   })),
   never_started: [],
   left_disks: each((name, id) => ({
     ...{ guid: id, app: name, bytes: 1, path: `/r/${id}`, command: `rdc repo delete ${name}` },
   })),
   left_disks_text: each((name) => `the disk of ${name} is left`),
+  containers_aside: each((name, id) => ({
+    ...{ guid: id, app: name, bytes: 1 },
+    containers: [{ name: `${name}-old`, as: `${name}-aside`, at: AT, bytes: 1 }],
+  })),
+  containers_aside_text: each((name) => `${name}: ${name}-aside lies aside`),
 };
 
 /** What `renet` answers for the backups that lie on the machine, and what the units of a schedule wrote. */
@@ -293,14 +298,64 @@ async function dispatched(
 }
 
 it('a service that no app can be told for is counted within limits, and named without', async () => {
-  const unowned = { unowned_unit_names: ['bank-web'], unowned_units_text: ['look at bank-web'] };
+  const unowned = {
+    unowned_unit_names: ['bank-web'],
+    unowned_units_text: ['look at bank-web'],
+    exposure_text: 'the mark on /mnt/bank is lost',
+    own_address6_text: 'no own address: /sys/bank',
+  };
   ANSWERS.repository_health = { ...HEALTH, ...unowned };
   try {
     const limited = await answerOf('machine_health', { name: 'm1' }, { machines: ['m1'] });
     expect(limited.said).toMatch(/unowned_units\W+1\b/);
-    expect(limited.said).not.toMatch(/bank-web|unowned_unit_names|unowned_units_text/);
+    expect(limited.said).not.toMatch(
+      /bank-web|unowned_unit_names|unowned_units_text|exposure_text|own_address6_text/
+    );
     const whole = await answerOf('machine_health', { name: 'm1' }, {});
     expect(whole.said).toMatch(/unowned_unit_names[^\]]*bank-web/);
+    expect(whole.said).toMatch(/exposure_text/);
+    expect(whole.said).toMatch(/own_address6_text/);
+    expect(whole.said).not.toMatch(/mnt.bank|sys.bank/);
+  } finally {
+    ANSWERS.repository_health = HEALTH;
+  }
+});
+
+it('containers that lie aside are named for the apps that are covered, and never in the words of the machine', async () => {
+  const limited = await answerOf('machine_health', { name: 'm1' }, { machines: ['m1'] });
+  expect(limited.said).toContain('shop-aside');
+  expect(limited.said).not.toMatch(/bank-aside|bank-old|containers_aside_text/);
+  const whole = await answerOf('machine_health', { name: 'm1' }, {});
+  expect(whole.said).toContain('bank-aside');
+  expect(whole.said).not.toContain('containers_aside_text');
+});
+
+it('what the machine says of containers has each field for the apps that are covered, and none of its words', async () => {
+  const notes = each((name, id) => ({
+    ...{ guid: id, app: `old-${name}`, before_update: true },
+    ...{ silent: `bank-lock is held for ${name}`, text: [`old-${name}: bank-lock`] },
+  }));
+  const jane = { app: 'jane', text: ['jane: bank-lock'] };
+  ANSWERS.repository_health = { ...HEALTH, containers: [...notes, jane] };
+  const read = async (scope: Parameters<typeof answerOf>[2]) => {
+    const { said } = await answerOf('machine_health', { name: 'm1' }, scope);
+    const { result } = JSON.parse(said) as { result: { content: { text: string }[] } };
+    const { data } = JSON.parse(result.content[0].text) as { data: { containers: object[] } };
+    return { said, containers: data.containers };
+  };
+  try {
+    const limited = await read({ machines: ['m1'] });
+    const silent = 'the reason is not given to this connection';
+    expect(limited.containers).toEqual([{ guid: SHOP, app: 'shop', silent }]);
+    expect(limited.said).not.toMatch(/bank-lock|old-|jane|before_update/);
+    // Control: without a limit each of them is there, with the name of the config where it has one.
+    const whole = await read({});
+    expect(whole.containers).toMatchObject([
+      { guid: SHOP, app: 'shop', before_update: true, silent: 'bank-lock is held for shop' },
+      { guid: BANK, app: 'bank', silent: 'bank-lock is held for bank' },
+      { guid: CELLAR, app: 'old-cellar', silent: 'bank-lock is held for cellar' },
+      { app: 'jane' },
+    ]);
   } finally {
     ANSWERS.repository_health = HEALTH;
   }
@@ -312,9 +367,9 @@ const wordsOf = (said: string, name: Name): string[] =>
     a.localeCompare(b)
   );
 
-/** Why something of an app failed is given to nobody with limits. */
+/** Why something of an app failed, and what the machine says of its health, is given to nobody with limits. */
 const isReason = (word: string): boolean =>
-  /-(start|record|missed|down|skip|license|blocked|renewal)\.?$/.test(word);
+  /-(start|record|health|missed|down|skip|license|blocked|renewal)\.?$/.test(word);
 
 describe.each<[string, Record<string, string>]>([
   ['machine_status', { name: 'm1' }],
@@ -363,11 +418,42 @@ describe('machine_health over a connection with a limit on the machine', () => {
         const { result } = JSON.parse(said) as { result: { content: { text: string }[] } };
         const { data } = JSON.parse(result.content[0].text) as { data: Record<string, unknown> };
         const { details, exitCode, issues } = data;
-        return { details, exitCode, count: (issues as string[]).length };
+        return { details, exitCode, issues: issues as string[] };
       })
     );
-    expect(limited).toEqual(whole);
+    expect([limited.exitCode, limited.details]).toEqual([whole.exitCode, whole.details]);
     expect(whole).toMatchObject({ details: { licenses: { total: 2, untracked: 1 } } });
+    // Each app outside whose last start failed has a sentence of its own without a limit, and here both are one with their number.
+    expect(limited.issues).toHaveLength(whole.issues.length - 1);
+    const ofOthers = limited.issues.filter((text) =>
+      text.includes('does not cover did not end well')
+    );
+    expect(ofOthers).toEqual([expect.stringContaining('The last start of 2 app(s)')]);
+    for (const one of ['bank', 'cellar', BANK, CELLAR]) expect(ofOthers[0]).not.toContain(one);
+  });
+});
+
+describe('the health of an app over a connection with a limit on the machine', () => {
+  it('has what its own check printed, without the name of an app outside, and not what the machine says', async () => {
+    const detail = 'shop-check cannot reach bank at /srv/db';
+    const files = [{ file: 'shop.sh', exit: 1, level: 'error', detail }];
+    const row = { guid: SHOP, name: 'shop', network_id: NETWORK.shop, level: 'error' };
+    ANSWERS.repository_health = {
+      repositories: [{ ...row, detail, files, error: 'its last start failed (bank holds /srv/x)' }],
+    };
+    try {
+      const args = { name: 'm1' };
+      const whole = await answerOf('machine_health', args, {});
+      expect(whole.said).toContain(detail);
+      expect(whole.said).toContain('bank holds /srv/x');
+      const limited = await answerOf('machine_health', args, { machines: ['m1'] });
+      expect(limited.said.split('shop-check cannot reach another app at /srv/db')).toHaveLength(3);
+      expect(limited.said).toContain('shop needs a look (repo.health.error): the reason is not');
+      expect(wordsOf(limited.said, 'bank')).toEqual([]);
+      expect(limited.said).not.toContain('/srv/x');
+    } finally {
+      ANSWERS.repository_health = HEALTH;
+    }
   });
 });
 

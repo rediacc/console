@@ -144,6 +144,62 @@ describe('composeMachineHealth and a config that cannot be read', () => {
   });
 });
 
+describe('composeMachineHealth and an app that has ended', () => {
+  const ended = (repository: string, name: string) => ({
+    id: `id-${name}`,
+    name,
+    repository,
+    state: 'exited',
+    status: 'Exited (1) 2 minutes ago',
+  });
+  const both = {
+    ...listing([]),
+    containers: { containers: [ended(TRACKED, 'web'), ended(UNTRACKED, 'inbox')] },
+  };
+  const lines = (issues: string[]) => issues.filter((text) => /ontainer|last start/.test(text));
+
+  it('is named as the config calls it, and by its id where the config does not have it', async () => {
+    guidMap.value = { [TRACKED]: 'shop:latest' };
+    const { health } = await composeMachineHealth('m1', both);
+    expect(lines(health.issues)).toEqual([
+      'Container shop/web has ended with an error: Exited (1) 2 minutes ago',
+      `Container ${UNTRACKED}/inbox has ended with an error: Exited (1) 2 minutes ago`,
+    ]);
+    expect(health.findings.map(({ subject }) => subject)).toContain('shop/web');
+  });
+
+  it('names another app and the user of a hub nowhere in the reason of a failed start', async () => {
+    guidMap.value = { [TRACKED]: 'shop:latest' };
+    const start_error = 'network 5 is taken (holder: hub-user jane, datastore /mnt/jane)';
+    const repositories = [{ name: TRACKED, repo_name: 'shop', mounted: true, start_error }];
+    const { health } = await composeMachineHealth('m1', { ...both, repositories });
+    expect(lines(health.issues)[0]).toMatch(
+      /^The last start of shop did not end well: network 5 is taken/
+    );
+    expect(JSON.stringify(health)).not.toContain('jane');
+  });
+
+  it('gives a connection with limits only the number of those that it does not cover', async () => {
+    const start_error = 'the disk of mail is full';
+    const repositories = [{ name: TRACKED, repo_name: 'mail', mounted: true, start_error }];
+    const limited = {
+      stdout: [],
+      stderr: [],
+      output: createOutputState(),
+      limits: { repos: ['shop'] },
+    };
+    const { health } = await runInRequestContext(
+      limited as unknown as Parameters<typeof runInRequestContext>[0],
+      () => composeMachineHealth('m1', { ...both, repositories })
+    );
+    expect(lines(health.issues)).toEqual([
+      'The last start of 1 app(s) that this connection does not cover did not end well',
+      '1 container(s) of apps that this connection does not cover ended with an error',
+    ]);
+    expect(JSON.stringify(health)).not.toMatch(/mail|inbox/);
+  });
+});
+
 describe('composeMachineHealth and the backup units on the machine', () => {
   const codes = async () =>
     (await composeMachineHealth('m1', listing([]))).health.findings.map(({ code }) => code);

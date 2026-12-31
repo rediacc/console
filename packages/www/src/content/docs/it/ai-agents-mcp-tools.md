@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: it
-sourceHash: "3615430683ae560f"
-sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
+sourceHash: "29e1f8d19087e3c9"
+sourceCommit: "ffb012586945d893086c052ed863d3c99466c185"
 ---
 
 Entrambi i server MCP ricavano i propri strumenti da un unico registro. Il server remoto offre tutti gli strumenti tranne quelli solo locali, mentre il server locale li offre tutti. Uno strumento distruttivo modifica o elimina dati. Per un repository grand, il server locale chiede prima conferma alla persona. Il server remoto ne chiede l'approvazione nel portale, dove la funzione è attiva, e altrimenti indica il comando che la persona può eseguire. Un grant di sola lettura nasconde del tutto gli strumenti distruttivi.

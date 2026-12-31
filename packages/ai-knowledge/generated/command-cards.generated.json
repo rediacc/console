@@ -104,11 +104,11 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-25",
-        "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "411120600353b939389623d46ce39df5df2303124c45d850eb2218ba9302ea0c"
       },
-      "sourcesHash": "3c6080988410f65c286312b4e31e0c7c27a539551183dfba4097d0e5486d743f"
+      "sourcesHash": "9e86fd414145b90603dbfe5dde065d1f4efb193ad6e0303cb4a134f2161a32bb"
     },
     "backup cancel": {
       "purpose": "Cancels a backup that is currently running on a remote machine.",
@@ -244,11 +244,11 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-25",
-        "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "411120600353b939389623d46ce39df5df2303124c45d850eb2218ba9302ea0c"
       },
-      "sourcesHash": "e1851d7bf42f5b132586f40cffe1bea8a8dcfe5ebf95bd292a1ce45a24435f8d"
+      "sourcesHash": "d92b15f2a178b52549b192146acc91c7dfcf8575633143efda29a1246a97019b"
     },
     "backup reconcile": {
       "purpose": "Resets a repository's stored bytes ledger to what the store actually holds. Never deletes backup data.",
@@ -440,11 +440,11 @@
         }
       ],
       "review": {
-        "by": "rdc-set-1226",
-        "at": "2026-12-26",
-        "sourceHash": "14f91cbc9f21836fdbfef2fcd6afcdabc61efa1d3fd0392c1ed4c03eb09413f3"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "f065270bff2115aa5a01c9b8b5334568e4ca79116869060feb3a2ac45cd0e71b"
       },
-      "sourcesHash": "66074bd6d29804240895dddb16e90d620d439f12e1ef7f5ed763d6930cce0136"
+      "sourcesHash": "fdb8078a254fc83b7a8cc7f336b0e8cff680b5653266f73e9c2bad9aa763c231"
     },
     "backup status": {
       "purpose": "Shows backup and timer state on a machine. Exit 1: a backup is missed or stopped, or a timer leaves out an original. Exit 2: units or timers cannot be read. Unscheduled forks are optional. A connection with a limit gets no log lines of a strategy.",
@@ -786,11 +786,11 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-25",
-        "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "411120600353b939389623d46ce39df5df2303124c45d850eb2218ba9302ea0c"
       },
-      "sourcesHash": "aaad84da1fa7b622fb0852a1278e5ea8bfb07895911a46437d8d2dfc7fc1b021"
+      "sourcesHash": "83a2d2766b8284a6064c66a2faddf0090c14bae2977aea9abf04de586e4fc9f1"
     },
     "backup verify": {
       "purpose": "Verifies a repository's backup anchor against the backup store.",
@@ -813,11 +813,11 @@
         }
       ],
       "review": {
-        "by": "ck-restamp",
-        "at": "2026-12-25",
-        "sourceHash": "fae28eb325c3dd796dd322c3d21e20477a302cd40d9da872f6e8162604a50fcd"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "411120600353b939389623d46ce39df5df2303124c45d850eb2218ba9302ea0c"
       },
-      "sourcesHash": "a259d3e1cac798f79e78d2284cbe61fc5997e223dca3a63447652e1477349162"
+      "sourcesHash": "4e9a050770172169c124dc40fa073a79d4fed929a44e88ff3fed63600e3c5b7c"
     },
     "blueprint install": {
       "purpose": "Installs a tested app in a new repository of its own and tests it. Nobody can reach it until blueprint publish. After a failure everything that was made is removed again. Only an app of the list can be installed.",
@@ -2355,11 +2355,11 @@
         }
       ],
       "review": {
-        "by": "re-review-1230",
-        "at": "2026-12-30",
-        "sourceHash": "b6b9de06f90c189d1617b55ec8090070476a207d1b9dbaaa16d950d037a0aadf"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "a6fc11933f99e7951f4a92471f8736964c7d4dbf4a1f0b8abcef8a8515b4c3f0"
       },
-      "sourcesHash": "40e1b88d60b25cf25d78920b9c745ceb075d4dbaeba10693527bc518760dbfa0"
+      "sourcesHash": "346205fbe78488526ea4894658153b5f44cd6f13393c7d8cc25d2ac0a422459d"
     },
     "machine infra push": {
       "purpose": "Pushes the infrastructure configuration to a machine.",
@@ -2544,9 +2544,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "3bda811e0a13c8b68b777dbd1114d015d74000c590beb13734ea8ebaeed0e3f2"
       },
       "sourcesHash": "e1e28cb5926cfc6f44faf891fb132a8dc2775b290e7ad71bf0049e05e6d51585"
     },
@@ -2605,7 +2605,7 @@
       "sourcesHash": "cd07697acbb6c8e5eca0ca7723b5c0da66888db5bcee53e4b02a6f1e173f2ba7"
     },
     "machine remove": {
-      "purpose": "Removes a machine from the config only and frees its place in the plan; the machine itself keeps running. Deleted apps that it still keeps are named: without the machine in the config they cannot be brought back from here.",
+      "purpose": "Removes a machine from the config only and frees its place in the plan, unless the config has that server under another name too; the machine itself keeps running. Deleted apps that it still keeps are named: without the machine in the config they cannot be brought back from here.",
       "for": ["remove a machine", "delete a server from the config"],
       "notFor": [
         {
@@ -2621,7 +2621,7 @@
         "drop a machine"
       ],
       "heldOut": [4],
-      "aiDescription": "Removes a machine from the config only and frees its place in the plan; it keeps running. Deleted apps that it still keeps cannot be brought back from here afterwards.",
+      "aiDescription": "Removes a machine from the config only; it keeps running. Frees its place in the plan, unless the config has it under another name too. Deleted apps it still keeps cannot come back from here then.",
       "cliOnly": null,
       "sources": [
         {
@@ -2630,9 +2630,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "3bda811e0a13c8b68b777dbd1114d015d74000c590beb13734ea8ebaeed0e3f2"
       },
       "sourcesHash": "aa30dc7a6c59130bbb16fddc7ff89e11b8c2a85cdd4413def18bd9caafb52367"
     },
@@ -2716,9 +2716,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "3bda811e0a13c8b68b777dbd1114d015d74000c590beb13734ea8ebaeed0e3f2"
       },
       "sourcesHash": "dcac1e5d122bbafe9ba49b0f1e8e66d5aa291add7268279e45c6bda22873925f"
     },
@@ -2743,9 +2743,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "879018e6ad13268c6dbb20eee8943553043f4ba42f6c69cf1eb1cce285277bf7"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "3bda811e0a13c8b68b777dbd1114d015d74000c590beb13734ea8ebaeed0e3f2"
       },
       "sourcesHash": "5f06fd05a0335d9d207198bc1fa717bbf019112e62f0c75b51abd2d2385c81d2"
     },
@@ -3419,9 +3419,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "11004447611bf2cc671cae171ec6a38b797ee148f98a9a42f315222cb8eec52a"
       },
       "sourcesHash": "80c5f02394790424f4da5e76fc9e3f3a6a5af027dd5c5118f83ea5606304cd4d"
     },
@@ -3775,9 +3775,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "11004447611bf2cc671cae171ec6a38b797ee148f98a9a42f315222cb8eec52a"
       },
       "sourcesHash": "f58ac7f608ce7d90821ae01806f761277a7b21d5d9165fbb7bfd4fa2c05ef886"
     },
@@ -4126,11 +4126,11 @@
         }
       ],
       "review": {
-        "by": "ck6-draft",
-        "at": "2026-12-23",
-        "sourceHash": "d1111ff42209df3caddac7ce28b1fb5a6c8f4f8f7f309516af909fa7545d6c61"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "d8b61160fa8180c629b2756c5607905b852a065ddf8403a8db79cae8d21bb542"
       },
-      "sourcesHash": "af691003aff4e00252d69ca7f375e51e397c5b633950d5e959a5e7958906153a"
+      "sourcesHash": "866458770f5473f64112b8ba6c5c561011ff9b70b1df5f55f86094020fbd3acc"
     },
     "repo pull": {
       "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull; without it, what arrived stays stopped until it is started by its name.",
@@ -4464,9 +4464,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "11004447611bf2cc671cae171ec6a38b797ee148f98a9a42f315222cb8eec52a"
       },
       "sourcesHash": "2b84c99bff02dfbc031db2c2acbc843094031bf568e23d5635848c90044793db"
     },
@@ -4579,9 +4579,9 @@
         }
       ],
       "review": {
-        "by": "re-review-1227",
-        "at": "2026-12-27",
-        "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
+        "by": "re-review-1231",
+        "at": "2026-12-31",
+        "sourceHash": "11004447611bf2cc671cae171ec6a38b797ee148f98a9a42f315222cb8eec52a"
       },
       "sourcesHash": "91ff73f446bbefd1e2389872658cc2759df2ed405afee3f8b7e06b8b72f219d3"
     },

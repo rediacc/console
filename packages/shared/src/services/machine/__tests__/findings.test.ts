@@ -54,6 +54,7 @@ const FIXTURES: Record<string, Machine> = {
           state: 'restarting',
           status: 'Restarting (1) 5 seconds ago',
         },
+        { name: 'worker', repository: 'g1', state: 'exited', status: 'Exited (1) 2 minutes ago' },
       ],
     },
     services: {
@@ -86,6 +87,7 @@ const FIXTURES: Record<string, Machine> = {
         autostart: true,
         network_id: 6,
         disk_space: { use_percent: '99%' },
+        start_error: 'port 80 is in use',
       },
     ],
     backup_coverage: {
@@ -128,6 +130,8 @@ const PRODUCERS: [RegExp, string][] = [
   [/^Repository \S+ disk usage (high|critical)/, 'repo.disk.high'],
   [/unhealthy container\(s\)$/, 'container.unhealthy'],
   [/container\(s\) in restart loop$/, 'container.restart-loop'],
+  [/^Container \S+ has ended with an error: /, 'container.ended'],
+  [/^The last start of \S+ did not end well: /, 'repo.start-failed'],
   [/^Container health check failing streak/, 'container.health-streak'],
   [/failed service\(s\)$/, 'service.failed'],
   [/service\(s\) in restart loop$/, 'service.restart-loop'],

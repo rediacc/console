@@ -1276,7 +1276,7 @@ Give a port of an app its own number on the machine. An app that starts while an
 
 ### rdc repo up [ref]
 
-Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. Use --all --machine <m> to deploy every repository on a machine.
+Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. A container that a script starts after up() should be removed by Docker at its end or stand in the compose file: each start of the app's Docker puts others aside with their files, and nothing deletes those by itself. Use --all --machine <m> to deploy every repository on a machine.
 
 **Options:**
 

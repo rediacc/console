@@ -79,6 +79,23 @@ describe('backup snapshot prints the record renet emits', () => {
     });
   });
 
+  it.each([true, false])(
+    'names what the start after a cold backup has put aside, whether it was stored or not: %s',
+    async (success) => {
+      const old = { name: 'old', as: 'old-aside', at: '2026-12-28T01:02:03Z', bytes: 1 };
+      const stdout = JSON.stringify({ ...record, containersAside: [old] });
+      mockExecute.mockResolvedValue({ success, stdout, exitCode: success ? 0 : 1 });
+      await snapshot(['--cold']);
+      const warned = JSON.stringify(vi.mocked(outputService.warn).mock.calls);
+      expect(warned).toContain('containersAside.byBackup');
+      expect(warned).toContain('old-aside');
+      mockExecute.mockResolvedValue({ success: true, stdout: JSON.stringify(record) });
+      vi.mocked(outputService.warn).mockClear();
+      await snapshot(['--cold']);
+      expect(outputService.warn).not.toHaveBeenCalled();
+    }
+  );
+
   it('captures renet output', async () => {
     await snapshot();
     expect(mockExecute.mock.calls[0][4]).toMatchObject({ captureOutput: true });

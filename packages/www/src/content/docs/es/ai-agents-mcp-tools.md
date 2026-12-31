@@ -8,8 +8,8 @@ tags:
 subcategory: ai-agents
 order: 35
 language: es
-sourceHash: "3615430683ae560f"
-sourceCommit: "dd7415b5bdfc94599c856345b9e87ba49d1dae92"
+sourceHash: "29e1f8d19087e3c9"
+sourceCommit: "ffb012586945d893086c052ed863d3c99466c185"
 ---
 
 Los dos servidores MCP obtienen sus herramientas de un mismo registro. El servidor remoto ofrece todas las herramientas excepto las solo locales, y el servidor local las ofrece todas. Una herramienta destructiva modifica o elimina datos. En un repositorio grand, el servidor local pide antes confirmación a la persona. El servidor remoto pide su aprobación en el portal si esa función está activada y, si no, indica el comando que la persona puede ejecutar. Una concesión de solo lectura oculta por completo las herramientas destructivas.

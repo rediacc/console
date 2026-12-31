@@ -36,6 +36,7 @@ import type {
   SystemInfo,
   TransfersSection,
 } from '@rediacc/shared/renet-contract/data/list-types.generated';
+import type { EndedAppsOptions } from '@rediacc/shared/services/machine/ended-apps';
 import { t } from '../../i18n/index.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
 import { omitKey } from '../../utils/omit-key.js';
@@ -347,6 +348,22 @@ const everyRepositoryOf = (
       : { ...only(row, ['cluster', 'guid', 'kubernetes']), ...notRead(row) }
   ),
 });
+
+/** What the check of the ended apps needs: the whole listing without the reasons, so it can count, and names for the covered apps alone. */
+export function endedAppsWithinLimits(
+  listing: ListResult | null,
+  nameOf: (guid: string) => string | undefined
+): EndedAppsOptions {
+  const isCovered = coverage();
+  const wholeListing =
+    listing && areNamesHidden()
+      ? { ...listing, repositories: each(listing.repositories, withoutReasons) }
+      : (listing ?? undefined);
+  return {
+    wholeListing,
+    appLabel: (guid) => (isCovered(guid) ? (nameOf(guid) ?? guid) : null),
+  };
+}
 
 /** The rows of `renet repository list`. */
 export function repositoriesWithinLimits<T extends object>(rows: readonly T[]): T[] {

@@ -1,10 +1,7 @@
 {
   "repo admin autostart disable": {
     "purpose": "Disables autostart for a repository, or for all of them when no name is given.",
-    "for": [
-      "disable autostart",
-      "stop a repo starting at boot"
-    ],
+    "for": ["disable autostart", "stop a repo starting at boot"],
     "notFor": [],
     "questions": [
       "disable autostart",
@@ -13,9 +10,7 @@
       "do not start this repo on reboot",
       "remove autostart"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Disables autostart for a repository, or for all of them when no name is given.",
     "cliOnly": null,
     "sources": [
@@ -32,10 +27,7 @@
   },
   "repo admin autostart enable": {
     "purpose": "Enables autostart for a repository, or for all of them when no name is given.",
-    "for": [
-      "enable autostart",
-      "start a repo at boot"
-    ],
+    "for": ["enable autostart", "start a repo at boot"],
     "notFor": [],
     "questions": [
       "enable autostart",
@@ -44,9 +36,7 @@
       "turn on autostart for all",
       "autostart the repository"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Enables autostart for a repository, or for all of them when no name is given.",
     "cliOnly": null,
     "sources": [
@@ -63,10 +53,7 @@
   },
   "repo admin autostart list": {
     "purpose": "Lists the repositories that have autostart enabled.",
-    "for": [
-      "which repos autostart",
-      "list autostart repos"
-    ],
+    "for": ["which repos autostart", "list autostart repos"],
     "notFor": [],
     "questions": [
       "which repos autostart",
@@ -75,9 +62,7 @@
       "show autostart repositories",
       "autostart status"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the repositories that have autostart enabled.",
     "cliOnly": null,
     "sources": [
@@ -94,10 +79,7 @@
   },
   "repo admin fsck": {
     "purpose": "Checks the config references against the objects on the machine. Exits 1 when this config names no app although the machine holds some.",
-    "for": [
-      "check config references",
-      "fsck the repos"
-    ],
+    "for": ["check config references", "fsck the repos"],
     "notFor": [],
     "questions": [
       "check config references",
@@ -106,9 +88,7 @@
       "does the config match the machine",
       "verify config against objects"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Checks the config references against the objects on the machine. Fails if the config names no app to compare with.",
     "cliOnly": null,
     "sources": [
@@ -125,10 +105,7 @@
   },
   "repo admin ownership": {
     "purpose": "Changes the ownership UID of a repository directory.",
-    "for": [
-      "change repo ownership",
-      "fix file ownership of a repo"
-    ],
+    "for": ["change repo ownership", "fix file ownership of a repo"],
     "notFor": [],
     "questions": [
       "change repo ownership",
@@ -137,9 +114,7 @@
       "files are owned by the wrong user",
       "chown the repository"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Changes the ownership UID of a repository directory.",
     "cliOnly": null,
     "sources": [
@@ -156,10 +131,7 @@
   },
   "repo admin template apply": {
     "purpose": "Applies a template to a repository.",
-    "for": [
-      "apply a template",
-      "use a template on a repo"
-    ],
+    "for": ["apply a template", "use a template on a repo"],
     "notFor": [],
     "questions": [
       "apply a template",
@@ -168,9 +140,7 @@
       "initialize a repo from a template",
       "apply template files"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Applies a template to a repository.",
     "cliOnly": null,
     "sources": [
@@ -187,10 +157,7 @@
   },
   "repo admin validate": {
     "purpose": "Validates the integrity of a repository.",
-    "for": [
-      "validate a repository",
-      "check repo integrity"
-    ],
+    "for": ["validate a repository", "check repo integrity"],
     "notFor": [],
     "questions": [
       "validate a repository",
@@ -199,9 +166,7 @@
       "run integrity checks on a repo",
       "verify repository structure"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Validates the integrity of a repository.",
     "cliOnly": null,
     "sources": [
@@ -218,10 +183,7 @@
   },
   "repo canary create": {
     "purpose": "Starts a canary: runs a new image on a share of the live traffic.",
-    "for": [
-      "start a canary",
-      "try a new image on some traffic"
-    ],
+    "for": ["start a canary", "try a new image on some traffic"],
     "notFor": [],
     "questions": [
       "start a canary",
@@ -230,9 +192,7 @@
       "roll out gradually",
       "test a new version on a percent of users"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Starts a canary: runs a new image on a share of the live traffic.",
     "cliOnly": null,
     "sources": [
@@ -249,10 +209,7 @@
   },
   "repo canary remove": {
     "purpose": "Tears down every canary of a repository.",
-    "for": [
-      "remove a canary",
-      "stop the canary"
-    ],
+    "for": ["remove a canary", "stop the canary"],
     "notFor": [],
     "questions": [
       "remove a canary",
@@ -261,9 +218,7 @@
       "delete the canary",
       "tear down the canary"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Tears down every canary of a repository.",
     "cliOnly": null,
     "sources": [
@@ -280,10 +235,7 @@
   },
   "repo canary status": {
     "purpose": "Shows the managed canary sets, or every one of a repository.",
-    "for": [
-      "canary status",
-      "show the canaries"
-    ],
+    "for": ["canary status", "show the canaries"],
     "notFor": [],
     "questions": [
       "canary status",
@@ -292,9 +244,7 @@
       "list canary sets",
       "how much traffic goes to the canary"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the managed canary sets, or every one of a repository.",
     "cliOnly": null,
     "sources": [
@@ -311,10 +261,7 @@
   },
   "repo canary weight": {
     "purpose": "Changes the traffic percentage of a canary.",
-    "for": [
-      "change canary weight",
-      "increase canary traffic"
-    ],
+    "for": ["change canary weight", "increase canary traffic"],
     "notFor": [],
     "questions": [
       "change canary weight",
@@ -323,9 +270,7 @@
       "lower the canary percentage",
       "set the canary share"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Changes the traffic percentage of a canary.",
     "cliOnly": null,
     "sources": [
@@ -342,10 +287,7 @@
   },
   "repo cat": {
     "purpose": "Reads a bounded window of a file in a repository and prints it.",
-    "for": [
-      "read a file in a repo",
-      "show a file from a repository"
-    ],
+    "for": ["read a file in a repo", "show a file from a repository"],
     "notFor": [],
     "questions": [
       "read a file in a repo",
@@ -354,9 +296,7 @@
       "print part of a file",
       "look at a file inside the repo"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Reads a bounded window of a file in a repository and prints it.",
     "cliOnly": null,
     "sources": [
@@ -373,10 +313,7 @@
   },
   "repo checkout": {
     "purpose": "Instantly clones a commit or branch into a writable working fork.",
-    "for": [
-      "check out a commit",
-      "get a working copy of a commit"
-    ],
+    "for": ["check out a commit", "get a working copy of a commit"],
     "notFor": [],
     "questions": [
       "check out a commit",
@@ -385,9 +322,7 @@
       "switch a fork to a commit",
       "open a commit for editing"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Instantly clones a commit or branch into a writable working fork.",
     "cliOnly": null,
     "sources": [
@@ -404,10 +339,7 @@
   },
   "repo commit": {
     "purpose": "Freezes a working fork into a new immutable commit.",
-    "for": [
-      "commit a fork",
-      "freeze the changes as a commit"
-    ],
+    "for": ["commit a fork", "freeze the changes as a commit"],
     "notFor": [],
     "questions": [
       "commit a fork",
@@ -416,9 +348,7 @@
       "make an immutable commit",
       "record the fork state"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Freezes a working fork into a new immutable commit.",
     "cliOnly": null,
     "sources": [
@@ -435,10 +365,7 @@
   },
   "repo create": {
     "purpose": "Creates a new repository. Refused on another machine than the one that its forks are on, since an app and its forks have one place.",
-    "for": [
-      "create a repository",
-      "make a new repo"
-    ],
+    "for": ["create a repository", "make a new repo"],
     "notFor": [],
     "questions": [
       "create a repository",
@@ -447,9 +374,7 @@
       "add a repo on a machine",
       "new repository"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Creates a new repository. An app and its forks have one place, so it is refused where its forks are not.",
     "cliOnly": null,
     "sources": [
@@ -466,10 +391,7 @@
   },
   "repo delete": {
     "purpose": "Deletes a repository. An original is stopped and stays on its machine at least seven days, and repo undelete brings it back; a fork goes at once. --now deletes an original at once. --purge-backups also deletes the cloud backups after a delay, those of forks and other apps among them too; refused for a fork and for an original kept for its week. Both are for a person only. Name a fork as name:tag.",
-    "for": [
-      "delete a repository",
-      "remove a repo and its data"
-    ],
+    "for": ["delete a repository", "remove a repo and its data"],
     "notFor": [],
     "questions": [
       "delete a repository",
@@ -478,9 +400,7 @@
       "get rid of this repository",
       "wipe a repo"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Deletes a repository. An original stays on its machine for at least seven days and repo undelete brings it back; a fork, named name:tag, is gone at once. Only a person may delete an original at once.",
     "cliOnly": null,
     "sources": [
@@ -497,10 +417,7 @@
   },
   "repo deleted list": {
     "purpose": "Lists the deleted repositories that machines still keep, with the machine, the size and the earliest time of their end. --machine asks one machine. Exits 1 when a machine could not answer. repo undelete brings one of them back.",
-    "for": [
-      "what deleted repos can come back",
-      "until when is a deleted app kept"
-    ],
+    "for": ["what deleted repos can come back", "until when is a deleted app kept"],
     "notFor": [],
     "questions": [
       "which deleted repositories can come back",
@@ -509,9 +426,7 @@
       "what is still kept after a delete",
       "how much space do deleted repos take"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the deleted repositories that machines still keep, with size and the earliest time each is gone for good. Exits 1 if a machine could not answer.",
     "cliOnly": null,
     "sources": [
@@ -528,10 +443,7 @@
   },
   "repo diff": {
     "purpose": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
-    "for": [
-      "diff two repos",
-      "what changed between forks"
-    ],
+    "for": ["diff two repos", "what changed between forks"],
     "notFor": [],
     "questions": [
       "diff two repos",
@@ -540,9 +452,7 @@
       "file differences between repositories",
       "show added and modified files"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows a git style file level diff (added, modified, deleted, renamed) between two forked repositories.",
     "cliOnly": null,
     "sources": [
@@ -559,10 +469,7 @@
   },
   "repo down": {
     "purpose": "Stops the Docker containers of a repository; the volume stays mounted unless --unmount is given. With autostart on, the machine starts it again within minutes. --all with --machine stops every repository there, forks as well.",
-    "for": [
-      "stop a repository",
-      "bring a repo down"
-    ],
+    "for": ["stop a repository", "bring a repo down"],
     "notFor": [],
     "questions": [
       "stop a repository",
@@ -572,9 +479,7 @@
       "turn the repo off",
       "unmount and lock a repository"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Stops the Docker containers of a repository. The volume stays mounted unless unmount is given. With autostart on, the machine starts it again within minutes: disable autostart to keep it stopped.",
     "cliOnly": null,
     "sources": [
@@ -584,17 +489,14 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "11004447611bf2cc671cae171ec6a38b797ee148f98a9a42f315222cb8eec52a"
     }
   },
   "repo exact-browse disable": {
     "purpose": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
-    "for": [
-      "turn exact browse off",
-      "remove the disk key from kernel memory"
-    ],
+    "for": ["turn exact browse off", "remove the disk key from kernel memory"],
     "notFor": [],
     "questions": [
       "turn exact browse off",
@@ -603,9 +505,7 @@
       "turn exact browse off on the whole machine",
       "go back to the normal backup file list"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Turns exact browse off for a repository, or with -m for every repository on a machine, and removes the extra disk key from memory.",
     "cliOnly": null,
     "sources": [
@@ -622,10 +522,7 @@
   },
   "repo exact-browse enable": {
     "purpose": "Makes the file list of a repository's backups exact from the next mount on; keeps an extra disk key in kernel memory.",
-    "for": [
-      "turn exact browse on",
-      "make the backup file list exact"
-    ],
+    "for": ["turn exact browse on", "make the backup file list exact"],
     "notFor": [
       {
         "use": "backup browse",
@@ -639,9 +536,7 @@
       "list exactly what a backup contains",
       "exact file list for snapshots"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Makes the file list of a repository's backups exact from the next mount on; keeps an extra disk key in kernel memory.",
     "cliOnly": null,
     "sources": [
@@ -658,10 +553,7 @@
   },
   "repo exact-browse status": {
     "purpose": "Shows whether exact browse is on, whether its key is in kernel memory and where the next backup's file list comes from.",
-    "for": [
-      "is exact browse on",
-      "is the disk key still in memory"
-    ],
+    "for": ["is exact browse on", "is the disk key still in memory"],
     "notFor": [],
     "questions": [
       "is exact browse on",
@@ -670,9 +562,7 @@
       "where does the backup file list come from",
       "exact browse status"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows whether exact browse is on, whether its key is in kernel memory and where the next backup's file list comes from.",
     "cliOnly": null,
     "sources": [
@@ -689,10 +579,7 @@
   },
   "repo exec": {
     "purpose": "Runs a command inside a container of a repository.",
-    "for": [
-      "run a command in a container",
-      "exec in the repo"
-    ],
+    "for": ["run a command in a container", "exec in the repo"],
     "notFor": [],
     "questions": [
       "run a command in a container",
@@ -701,9 +588,7 @@
       "execute something inside the app",
       "run a command in the repository"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Runs a command inside a container of a repository.",
     "cliOnly": null,
     "sources": [
@@ -720,10 +605,7 @@
   },
   "repo expand": {
     "purpose": "Expands a mounted repository online with zero downtime. It can only grow.",
-    "for": [
-      "grow a repo without downtime",
-      "expand a mounted repository"
-    ],
+    "for": ["grow a repo without downtime", "expand a mounted repository"],
     "notFor": [],
     "questions": [
       "grow a repo without downtime",
@@ -732,9 +614,7 @@
       "add space to a running repo",
       "online grow of a repository"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Expands a mounted repository online with zero downtime. It can only grow.",
     "cliOnly": null,
     "sources": [
@@ -751,10 +631,7 @@
   },
   "repo flows": {
     "purpose": "Lists the network flows recorded for a repository.",
-    "for": [
-      "show network flows",
-      "what connections did the repo make"
-    ],
+    "for": ["show network flows", "what connections did the repo make"],
     "notFor": [],
     "questions": [
       "show network flows",
@@ -763,9 +640,7 @@
       "list repo flows",
       "who is the repo talking to"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the network flows recorded for a repository.",
     "cliOnly": null,
     "sources": [
@@ -782,10 +657,7 @@
   },
   "repo fork": {
     "purpose": "Forks a repository near instantly with copy on write, giving the fork a new identity. Scheduled backups leave a fork out unless a strategy asks for it.",
-    "for": [
-      "fork a repository",
-      "make a copy of the repo to test"
-    ],
+    "for": ["fork a repository", "make a copy of the repo to test"],
     "notFor": [],
     "questions": [
       "fork a repository",
@@ -794,9 +666,7 @@
       "copy a repo with its data",
       "create a test fork"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Forks a repository near instantly with copy on write, giving the fork a new identity. Scheduled backups leave a fork out unless a strategy asks for it.",
     "cliOnly": null,
     "sources": [
@@ -813,10 +683,7 @@
   },
   "repo freeze": {
     "purpose": "Freezes the writes of a repository behind a 503 maintenance answer.",
-    "for": [
-      "freeze a repo",
-      "put a repo in maintenance"
-    ],
+    "for": ["freeze a repo", "put a repo in maintenance"],
     "notFor": [],
     "questions": [
       "freeze a repo",
@@ -825,9 +692,7 @@
       "serve a maintenance page",
       "pause writes"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Freezes the writes of a repository behind a 503 maintenance answer.",
     "cliOnly": null,
     "sources": [
@@ -844,10 +709,7 @@
   },
   "repo gc": {
     "purpose": "Garbage collects the unreachable immutable commits on a machine. Exits 1 when a datastore there gave no list, and when this config names no app although the machine holds some.",
-    "for": [
-      "garbage collect commits",
-      "clean up unreachable commits"
-    ],
+    "for": ["garbage collect commits", "clean up unreachable commits"],
     "notFor": [],
     "questions": [
       "garbage collect commits",
@@ -856,9 +718,7 @@
       "gc the repositories",
       "remove unreferenced commits"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Garbage collects the unreachable immutable commits on a machine. Exits 1 if a datastore there gave no list, or if the config names no app to compare with.",
     "cliOnly": null,
     "sources": [
@@ -875,10 +735,7 @@
   },
   "repo gpu grant": {
     "purpose": "Grants a CDI device to a repository. A person confirms it with a passkey.",
-    "for": [
-      "give a repo a gpu",
-      "grant a gpu"
-    ],
+    "for": ["give a repo a gpu", "grant a gpu"],
     "notFor": [],
     "questions": [
       "give a repo a gpu",
@@ -887,9 +744,7 @@
       "attach a CDI device",
       "enable gpu for an app"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Grants a CDI device to a repository. A person confirms it with a passkey.",
     "cliOnly": null,
     "sources": [
@@ -906,10 +761,7 @@
   },
   "repo gpu revoke": {
     "purpose": "Revokes a CDI device from a repository.",
-    "for": [
-      "take the gpu away from a repo",
-      "revoke a gpu"
-    ],
+    "for": ["take the gpu away from a repo", "revoke a gpu"],
     "notFor": [],
     "questions": [
       "take the gpu away from a repo",
@@ -918,9 +770,7 @@
       "detach the CDI device",
       "stop the repo using the gpu"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Revokes a CDI device from a repository.",
     "cliOnly": null,
     "sources": [
@@ -937,10 +787,7 @@
   },
   "repo health": {
     "purpose": "Runs the health checks of a repository and exits 0 for ok, 1 for warning or 2 for error.",
-    "for": [
-      "is the repo healthy",
-      "run repo health checks"
-    ],
+    "for": ["is the repo healthy", "run repo health checks"],
     "notFor": [],
     "questions": [
       "is the repo healthy",
@@ -949,9 +796,7 @@
       "check the app health",
       "did the repo pass its checks"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Runs the health checks of a repository and exits 0 for ok, 1 for warning or 2 for error.",
     "cliOnly": null,
     "sources": [
@@ -968,10 +813,7 @@
   },
   "repo list": {
     "purpose": "Lists the repositories on a machine (--machine) or in a datastore (--datastore).",
-    "for": [
-      "list repositories",
-      "what repos exist"
-    ],
+    "for": ["list repositories", "what repos exist"],
     "notFor": [],
     "questions": [
       "list repositories",
@@ -980,9 +822,7 @@
       "which repositories are on this machine",
       "list apps"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the repositories on a machine or in a datastore.",
     "cliOnly": null,
     "sources": [
@@ -992,17 +832,14 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "11004447611bf2cc671cae171ec6a38b797ee148f98a9a42f315222cb8eec52a"
     }
   },
   "repo log": {
     "purpose": "Walks the commit history of a fork or a commit.",
-    "for": [
-      "show commit history",
-      "repo log"
-    ],
+    "for": ["show commit history", "repo log"],
     "notFor": [],
     "questions": [
       "show commit history",
@@ -1011,9 +848,7 @@
       "history of a fork",
       "walk the commits"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Walks the commit history of a fork or a commit.",
     "cliOnly": null,
     "sources": [
@@ -1030,10 +865,7 @@
   },
   "repo logs": {
     "purpose": "Shows the container logs of a repository.",
-    "for": [
-      "show repo logs",
-      "container logs"
-    ],
+    "for": ["show repo logs", "container logs"],
     "notFor": [],
     "questions": [
       "show repo logs",
@@ -1042,9 +874,7 @@
       "why is the app failing, show logs",
       "tail the logs"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the container logs of a repository.",
     "cliOnly": null,
     "sources": [
@@ -1061,10 +891,7 @@
   },
   "repo merge": {
     "purpose": "Merges a commit or fork into a working fork, safe for the lifecycle.",
-    "for": [
-      "merge a fork",
-      "merge a commit into a working fork"
-    ],
+    "for": ["merge a fork", "merge a commit into a working fork"],
     "notFor": [],
     "questions": [
       "merge a fork",
@@ -1073,9 +900,7 @@
       "bring changes into the fork",
       "merge changes from a commit"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Merges a commit or fork into a working fork, safe for the lifecycle.",
     "cliOnly": null,
     "sources": [
@@ -1092,10 +917,7 @@
   },
   "repo migrate": {
     "purpose": "Moves a repository and its forks to another machine with a short stop. Nothing is deleted: the old machine keeps each old disk for at least seven days, and with --keep-source until a person deletes it. The same command goes on with a move that broke off; --abandon gives one up before the app has left its machine. A fork cannot be moved alone.",
-    "for": [
-      "migrate a repo",
-      "move a repository to another machine"
-    ],
+    "for": ["migrate a repo", "move a repository to another machine"],
     "notFor": [],
     "questions": [
       "migrate a repo",
@@ -1104,9 +926,7 @@
       "relocate a repo to a new server",
       "transfer a repo with a short stop"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Moves a repository and its forks to another machine with a short stop. The old machine keeps the old disks for at least seven days. Run it again to finish a move that broke off. No fork moves alone.",
     "cliOnly": null,
     "sources": [
@@ -1123,10 +943,7 @@
   },
   "repo opens": {
     "purpose": "Lists the file opens recorded for a repository.",
-    "for": [
-      "show file opens",
-      "which files did the repo open"
-    ],
+    "for": ["show file opens", "which files did the repo open"],
     "notFor": [],
     "questions": [
       "show file opens",
@@ -1135,9 +952,7 @@
       "list opened files",
       "what files were touched"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the file opens recorded for a repository.",
     "cliOnly": null,
     "sources": [
@@ -1154,10 +969,7 @@
   },
   "repo own-port": {
     "purpose": "Gives an app its own number for a TCP port, or with --udp a UDP port, once that number is free. Nothing is stopped; clients of the port it had until then have to change. A number kept for a deleted app is a person's to give away. Refused for a fork.",
-    "for": [
-      "give an app its own port",
-      "an app is served at another port"
-    ],
+    "for": ["give an app its own port", "an app is served at another port"],
     "notFor": [],
     "questions": [
       "give the app its own port number",
@@ -1166,9 +978,7 @@
       "use the port from the label",
       "the database is served at the wrong port"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Gives an app its own number for a TCP or UDP port once that is free. Nothing stops, but clients of the port it had have to change. Refused for a fork; a deleted app's number only a person gives away.",
     "cliOnly": null,
     "sources": [
@@ -1185,10 +995,7 @@
   },
   "repo policy get": {
     "purpose": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
-    "for": [
-      "show the size policy",
-      "what is the repo size policy"
-    ],
+    "for": ["show the size policy", "what is the repo size policy"],
     "notFor": [],
     "questions": [
       "show the size policy",
@@ -1197,9 +1004,7 @@
       "how large may a repo grow",
       "display policy"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the policy of a repository: its size limits with the machine default and the effective value, and for a fork its network and whether its mailers and workers run.",
     "cliOnly": null,
     "sources": [
@@ -1216,10 +1021,7 @@
   },
   "repo policy set": {
     "purpose": "Sets the size policy, for the machine default or for one repo, and for a fork its network. More network for a fork needs the passkey of a person. Only a person at a terminal may let the mailers and workers of a fork run, or say whether a repo is a fork or an original.",
-    "for": [
-      "set the size policy",
-      "change the repo size limit"
-    ],
+    "for": ["set the size policy", "change the repo size limit"],
     "notFor": [],
     "questions": [
       "set the size policy",
@@ -1228,9 +1030,7 @@
       "override policy for one repo",
       "configure repo sizing"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Sets the size policy of the machine or one repo, and a fork's network; more network needs a passkey. Only a person lets its mailers and workers run, or says whether a repo is a fork or an original.",
     "cliOnly": null,
     "sources": [
@@ -1247,10 +1047,7 @@
   },
   "repo privilege grant": {
     "purpose": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",
-    "for": [
-      "grant a privilege to a repo",
-      "let the repo access a path"
-    ],
+    "for": ["grant a privilege to a repo", "let the repo access a path"],
     "notFor": [],
     "questions": [
       "grant a privilege to a repo",
@@ -1259,9 +1056,7 @@
       "allow root for up and down",
       "add a privilege grant"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Gives the up and down functions of a repository more reach: a path, or root. A person confirms it with a passkey.",
     "cliOnly": null,
     "sources": [
@@ -1278,10 +1073,7 @@
   },
   "repo privilege revoke": {
     "purpose": "Withdraws a path or root grant from a repository.",
-    "for": [
-      "revoke a privilege",
-      "remove a grant from a repo"
-    ],
+    "for": ["revoke a privilege", "remove a grant from a repo"],
     "notFor": [],
     "questions": [
       "revoke a privilege",
@@ -1290,9 +1082,7 @@
       "withdraw a path grant",
       "stop the extra reach"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Withdraws a path or root grant from a repository.",
     "cliOnly": null,
     "sources": [
@@ -1309,10 +1099,7 @@
   },
   "repo privilege show": {
     "purpose": "Shows the lifecycle grant of a repository.",
-    "for": [
-      "show privileges",
-      "what grants does the repo have"
-    ],
+    "for": ["show privileges", "what grants does the repo have"],
     "notFor": [],
     "questions": [
       "show privileges",
@@ -1321,9 +1108,7 @@
       "what can up and down reach",
       "list repo privileges"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the lifecycle grant of a repository.",
     "cliOnly": null,
     "sources": [
@@ -1340,10 +1125,7 @@
   },
   "repo promote": {
     "purpose": "Makes a validated fork the production repository under its parent name. The old production data stays as a backup fork. The parent is started afterwards when it or the fork ran before. Both must be on one machine.",
-    "for": [
-      "promote a fork",
-      "make the fork production"
-    ],
+    "for": ["promote a fork", "make the fork production"],
     "notFor": [],
     "questions": [
       "promote a fork",
@@ -1352,9 +1134,7 @@
       "go live with the fork",
       "swap the fork in as production"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Makes a validated fork the production repository under its parent name and keeps the old data as a backup fork. Starts it if it or the fork ran before. Both must be on one machine.",
     "cliOnly": null,
     "sources": [
@@ -1371,10 +1151,7 @@
   },
   "repo prune": {
     "purpose": "Reports and reclaims the Docker storage of a repository.",
-    "for": [
-      "prune a repo",
-      "reclaim docker space"
-    ],
+    "for": ["prune a repo", "reclaim docker space"],
     "notFor": [],
     "questions": [
       "prune a repo",
@@ -1383,9 +1160,7 @@
       "clean unused images in a repo",
       "how much docker space can be freed"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Reports and reclaims the Docker storage of a repository.",
     "cliOnly": null,
     "sources": [
@@ -1395,17 +1170,14 @@
       }
     ],
     "review": {
-      "by": "ck6-draft",
-      "at": "2026-12-23",
-      "sourceHash": "d1111ff42209df3caddac7ce28b1fb5a6c8f4f8f7f309516af909fa7545d6c61"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "d8b61160fa8180c629b2756c5607905b852a065ddf8403a8db79cae8d21bb542"
     }
   },
   "repo pull": {
     "purpose": "Pulls a repository from the machine named by --from onto the machine where it lives. --up deploys it after the pull; without it, what arrived stays stopped until it is started by its name.",
-    "for": [
-      "pull a repo",
-      "fetch a repository from another machine"
-    ],
+    "for": ["pull a repo", "fetch a repository from another machine"],
     "notFor": [
       {
         "use": "backup restore",
@@ -1419,9 +1191,7 @@
       "get a repo from a remote machine",
       "download a repository"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Pulls a repository from the machine named by from onto the machine where it lives. up deploys it after the pull; without up it stays stopped until repo up.",
     "cliOnly": null,
     "sources": [
@@ -1438,10 +1208,7 @@
   },
   "repo push": {
     "purpose": "Sends a repository to the machine named by --to. It keeps the same GUID there, so it is not a fork; backup restore with --as and --up starts it.",
-    "for": [
-      "push a repo",
-      "send a repository to another machine"
-    ],
+    "for": ["push a repo", "send a repository to another machine"],
     "notFor": [
       {
         "use": "repo migrate",
@@ -1459,9 +1226,7 @@
       "upload a repository to a machine",
       "replicate a repo elsewhere"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Sends a repository to another machine under the same identity, so it is not a fork. backup restore starts it there.",
     "cliOnly": null,
     "sources": [
@@ -1478,10 +1243,7 @@
   },
   "repo repair": {
     "purpose": "Runs the allowed repair functions of a repository, then checks its health again.",
-    "for": [
-      "repair a repo",
-      "fix repository problems"
-    ],
+    "for": ["repair a repo", "fix repository problems"],
     "notFor": [],
     "questions": [
       "repair a repo",
@@ -1490,9 +1252,7 @@
       "auto fix the app",
       "health failed, repair the repo"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Runs the allowed repair functions of a repository, then checks its health again.",
     "cliOnly": null,
     "sources": [
@@ -1509,10 +1269,7 @@
   },
   "repo replicate refresh": {
     "purpose": "Rolls the replicas onto a fresh snapshot.",
-    "for": [
-      "refresh replicas",
-      "update the replica set"
-    ],
+    "for": ["refresh replicas", "update the replica set"],
     "notFor": [],
     "questions": [
       "refresh replicas",
@@ -1521,9 +1278,7 @@
       "resync replicas",
       "replace replicas with the latest"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Rolls the replicas onto a fresh snapshot.",
     "cliOnly": null,
     "sources": [
@@ -1540,10 +1295,7 @@
   },
   "repo replicate remove": {
     "purpose": "Removes every replica set of a repository, with the disks of the replicas and their snapshots. The repository itself stays, with its data.",
-    "for": [
-      "remove replicas",
-      "delete a replica set"
-    ],
+    "for": ["remove replicas", "delete a replica set"],
     "notFor": [],
     "questions": [
       "remove replicas",
@@ -1552,9 +1304,7 @@
       "tear down replication",
       "drop the replicas"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Removes every replica set of a repository, with the disks of the replicas and their snapshots. The repository itself stays, with its data.",
     "cliOnly": null,
     "sources": [
@@ -1571,10 +1321,7 @@
   },
   "repo replicate status": {
     "purpose": "Shows the managed replica sets, or every one of a repository.",
-    "for": [
-      "replica status",
-      "show replicas"
-    ],
+    "for": ["replica status", "show replicas"],
     "notFor": [],
     "questions": [
       "replica status",
@@ -1583,9 +1330,7 @@
       "are replicas current",
       "list replication"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the managed replica sets, or every one of a repository.",
     "cliOnly": null,
     "sources": [
@@ -1602,10 +1347,7 @@
   },
   "repo resize": {
     "purpose": "Resizes a repository offline, growing or shrinking it. It must be stopped and unmounted first, and is not started afterwards: start it with repo up.",
-    "for": [
-      "resize a repo",
-      "shrink a repository"
-    ],
+    "for": ["resize a repo", "shrink a repository"],
     "notFor": [],
     "questions": [
       "resize a repo",
@@ -1614,9 +1356,7 @@
       "make a repo smaller",
       "resize the disk image"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Resizes a repository offline, growing or shrinking it. It must be stopped and unmounted first, and is not started afterwards: start it with repo up.",
     "cliOnly": null,
     "sources": [
@@ -1633,10 +1373,7 @@
   },
   "repo route reset": {
     "purpose": "Points the routes of a grand repository back at its own containers.",
-    "for": [
-      "reset routes",
-      "point routes back to the parent"
-    ],
+    "for": ["reset routes", "point routes back to the parent"],
     "notFor": [],
     "questions": [
       "reset routes",
@@ -1645,9 +1382,7 @@
       "send traffic to the original repo",
       "restore the original route"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Points the routes of a grand repository back at its own containers.",
     "cliOnly": null,
     "sources": [
@@ -1664,10 +1399,7 @@
   },
   "repo route switch": {
     "purpose": "Points the routes of a grand repository at one of its forks.",
-    "for": [
-      "switch routes to a fork",
-      "send traffic to a fork"
-    ],
+    "for": ["switch routes to a fork", "send traffic to a fork"],
     "notFor": [],
     "questions": [
       "switch routes to a fork",
@@ -1676,9 +1408,7 @@
       "cut over to the fork",
       "switch the live route"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Points the routes of a grand repository at one of its forks.",
     "cliOnly": null,
     "sources": [
@@ -1695,10 +1425,7 @@
   },
   "repo secret get": {
     "purpose": "Shows the key and mode of a secret, and its fork policy once the key opted in. The value is never returned, and the digest is shown to a person only.",
-    "for": [
-      "check a secret",
-      "is a secret set"
-    ],
+    "for": ["check a secret", "is a secret set"],
     "notFor": [],
     "questions": [
       "check a secret",
@@ -1707,9 +1434,7 @@
       "show the secret mode",
       "verify a repo secret exists"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the key and mode of a secret, and its fork policy once the key opted in. The value is never returned, and the digest is shown to a person only.",
     "cliOnly": null,
     "sources": [
@@ -1726,10 +1451,7 @@
   },
   "repo secret list": {
     "purpose": "Lists the secret keys of a repository with their modes and fork policies. JSON and YAML output also carry the time of each key's last recorded change.",
-    "for": [
-      "list secrets",
-      "which secrets does the repo have"
-    ],
+    "for": ["list secrets", "which secrets does the repo have"],
     "notFor": [],
     "questions": [
       "list secrets",
@@ -1738,9 +1460,7 @@
       "what secrets are set",
       "repo secret names"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Lists the secret keys of a repository with their modes and fork policies. JSON and YAML output also carry the time of each key's last recorded change.",
     "cliOnly": null,
     "sources": [
@@ -1757,10 +1477,7 @@
   },
   "repo status": {
     "purpose": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",
-    "for": [
-      "repo status",
-      "is the repo running"
-    ],
+    "for": ["repo status", "is the repo running"],
     "notFor": [],
     "questions": [
       "repo status",
@@ -1769,9 +1486,7 @@
       "how many containers are up",
       "how much disk does the repo use"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Shows the status of a repository: mount state, Docker daemon, container count and disk usage.",
     "cliOnly": null,
     "sources": [
@@ -1781,17 +1496,14 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "11004447611bf2cc671cae171ec6a38b797ee148f98a9a42f315222cb8eec52a"
     }
   },
   "repo thaw": {
     "purpose": "Thaws a frozen repository so it accepts writes again.",
-    "for": [
-      "thaw a repo",
-      "unfreeze a repository"
-    ],
+    "for": ["thaw a repo", "unfreeze a repository"],
     "notFor": [],
     "questions": [
       "thaw a repo",
@@ -1800,9 +1512,7 @@
       "resume writes",
       "lift the freeze"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Thaws a frozen repository so it accepts writes again.",
     "cliOnly": null,
     "sources": [
@@ -1819,10 +1529,7 @@
   },
   "repo trim": {
     "purpose": "Reclaims free space from repositories back to the pool.",
-    "for": [
-      "trim repositories",
-      "return free space to the pool"
-    ],
+    "for": ["trim repositories", "return free space to the pool"],
     "notFor": [],
     "questions": [
       "trim repositories",
@@ -1831,9 +1538,7 @@
       "shrink repo images",
       "release free blocks"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Reclaims free space from repositories back to the pool.",
     "cliOnly": null,
     "sources": [
@@ -1850,10 +1555,7 @@
   },
   "repo undelete": {
     "purpose": "Brings back a deleted repository that its machine still keeps, by name or GUID, with @machine when more than one keeps it. It comes back stopped, with its data, settings and secrets. --as gives it another name when its old one is taken.",
-    "for": [
-      "undo a repository delete",
-      "bring back a deleted app"
-    ],
+    "for": ["undo a repository delete", "bring back a deleted app"],
     "notFor": [
       {
         "use": "backup restore",
@@ -1868,9 +1570,7 @@
       "undelete an app",
       "get the deleted app back"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Brings back a deleted repository that its machine still keeps, with its data, settings and secrets. It comes back stopped: start it with repo up. as gives another name if the old one is taken.",
     "cliOnly": null,
     "sources": [
@@ -1887,10 +1587,7 @@
   },
   "repo up": {
     "purpose": "Deploys or updates a repository and starts its services. --no-start only mounts it. --all with --machine does every repository there, forks only with --include-forks.",
-    "for": [
-      "start a repository",
-      "deploy the app"
-    ],
+    "for": ["start a repository", "deploy the app"],
     "notFor": [],
     "questions": [
       "start a repository",
@@ -1900,9 +1597,7 @@
       "run the application",
       "mount a repository without starting it"
     ],
-    "heldOut": [
-      4
-    ],
+    "heldOut": [4],
     "aiDescription": "Deploys or updates a repository and starts its services. no_start only mounts it.",
     "cliOnly": null,
     "sources": [
@@ -1912,9 +1607,9 @@
       }
     ],
     "review": {
-      "by": "re-review-1227",
-      "at": "2026-12-27",
-      "sourceHash": "4e7547501c6c03f899ec4aa337f187afeefd065513241ad78b0250798e1c008a"
+      "by": "re-review-1231",
+      "at": "2026-12-31",
+      "sourceHash": "11004447611bf2cc671cae171ec6a38b797ee148f98a9a42f315222cb8eec52a"
     }
   }
 }

@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'd184dba74603a13c';
+export const CLI_CONTRACT_VERSION = 'f5b1c785ba108ce5';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "d184dba74603a13c",
+  "version": "f5b1c785ba108ce5",
   "languages": [
     "en"
   ],
@@ -22432,7 +22432,7 @@ export const CLI_CONTRACT: CliContract = {
       "group": "REPOSITORIES",
       "plane": "machine",
       "descriptionKey": "commands.repo.up.description",
-      "label": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. Use --all --machine <m> to deploy every repository on a machine.",
+      "label": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. A container that a script starts after up() should be removed by Docker at its end or stand in the compose file: each start of the app's Docker puts others aside with their files, and nothing deletes those by itself. Use --all --machine <m> to deploy every repository on a machine.",
       "summaryKey": "commands.repo.up.descriptionShort",
       "summary": "Deploy or update a repository",
       "severity": "caution",

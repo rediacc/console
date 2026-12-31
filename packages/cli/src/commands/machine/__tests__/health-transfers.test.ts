@@ -61,7 +61,7 @@ describe('machine health', () => {
   it.each([
     [
       'used',
-      /refused since 2026-12-20T02:00:00Z, the last one 2026-12-25T02:00:00Z, because its copy here was used\. The copy here is not refreshed/,
+      /have been refused since 2026-12-20T02:00:00Z, the last one 2026-12-25T02:00:00Z, because its copy here was used\. The copy here is not refreshed/,
     ],
     [
       'slot',

@@ -122,6 +122,51 @@ describe('babysitter producers and subject HMAC', () => {
     expect(out[0]?.detail).toContain('exit code 137');
   });
 
+  it('leaves a container that was put aside down: it is no finding, so nothing starts it', () => {
+    const row = { repository: 'shop', state: 'exited', status: 'Exited (255) 19 minutes ago' };
+    const codes = (name: string, more: object = {}) =>
+      findingsFromContainers({ containers: [{ ...row, name, ...more }] }, 'm1').map((f) => f.code);
+    expect(codes('job-aside-20261201')).toEqual([]);
+    expect(codes('job-aside-20261201-2', { oom_killed: true })).toEqual([]);
+    // Control: a container of the app itself that only looks alike.
+    expect(codes('job-aside')).toEqual(['container.exited']);
+  });
+
+  it('tells an ended container once: from its own listing where that has it, else from machine health', async () => {
+    const ended = (container: string) => ({
+      code: 'container.ended',
+      severity: 'warning',
+      subject: `shop/${container}`,
+      detail: 'Exited (1)',
+      target: { container, repository: 'g1' },
+    });
+    const number = { ...ended('x'), subject: 'm1', target: undefined };
+    const row = { repository: 'shop', repository_guid: 'g1', state: 'exited' };
+    const read = async (containers: () => Promise<unknown>) => {
+      const out = await collectBabysitFindings({
+        machines: async () => ['m1'],
+        health: async () => ({ findings: [ended('web'), ended('gone'), ended('back'), number] }),
+        containers,
+      } as unknown as Parameters<typeof collectBabysitFindings>[0]);
+      return out.findings.map((f) => [f.source, f.code, f.subject]);
+    };
+    const listed = await read(async () => ({
+      containers: [
+        { ...row, name: 'web', status: 'Exited (1) 1 minute ago' },
+        { ...row, name: 'back', state: 'running', status: 'Up 1 second' },
+      ],
+    }));
+    expect(listed).toEqual([
+      ['health', 'container.ended', 'm1: shop/gone'],
+      ['health', 'container.ended', 'm1: shop/back'],
+      ['forensics', 'container.exited', 'm1: shop/web'],
+    ]);
+    // Control: a listing that cannot be read takes nothing away.
+    const unread = await read(() => Promise.reject(new Error('unreachable')));
+    expect(unread).toHaveLength(4);
+    expect(unread.every(([source]) => source === 'health')).toBe(true);
+  });
+
   it('reads failed and missed backup streams', () => {
     const now = new Date('2026-12-01T12:00:00Z');
     const out = findingsFromBackupStreams(

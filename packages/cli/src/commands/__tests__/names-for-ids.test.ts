@@ -334,7 +334,7 @@ describe('machine status', () => {
     expect(under).toContain('old was cut off.');
     expect(under).toContain('The datastore ds is not mounted.');
     expect(under).toContain('docker.service waits for its start');
-    expect(under).toContain('Repository shop:qa: transfers to this machine are refused');
+    expect(under).toContain('Repository shop:qa: transfers to this machine have been refused');
   });
 
   it('has no such part when nothing needs a person, or an older renet says nothing of it', async () => {

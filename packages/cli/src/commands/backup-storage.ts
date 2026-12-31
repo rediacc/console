@@ -209,7 +209,7 @@ function sayDeletedSources(
     const what = isNamed ? `"${name}"` : `The repository with the lineage ${lineage}`;
     const target = isNamed ? name : `--lineage ${lineage}`;
     outputService.info(
-      `${what} is deleted since ${since.slice(0, 10)}. Its own backups expire. Those of forks, and of apps that were restored from it, stay and count against the backup storage. What a purge of all of it would delete: rdc backup purge ${target} --dry-run`
+      `${what} was deleted on ${since.slice(0, 10)}. Its own backups expire. Those of forks, and of apps that were restored from it, stay and count against the backup storage. What a purge of all of it would delete: rdc backup purge ${target} --dry-run`
     );
   }
 }

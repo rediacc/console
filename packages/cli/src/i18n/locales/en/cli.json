@@ -27,6 +27,15 @@
     "machinesOverPlanFrom": "You run {{counted}} machines and your plan covers {{covered}}. Everything that runs keeps running. New work waits on the extra machines, and from {{from}} on all of them. Remove a machine or add a license: {{url}}"
   },
   "commands": {
+    "containersAside": {
+      "item": "{{name}} ({{size}}, since {{day}})",
+      "ofApp": "Containers of \"{{app}}\" that are in none of its compose files lie aside with their files: {{count}}, {{size}}: {{names}}. Nothing deletes them by itself.",
+      "ofAppNext": "In the terminal of the app, \"docker start <name>\" starts one, and \"docker rm <name>\" deletes one with its files.",
+      "many": "Much lies aside in \"{{app}}\" that is in none of its compose files. Containers: {{count}}, with {{size}} of files, and the images that they keep are not counted: {{names}}.",
+      "manyOthers": "Not named here: {{count}} more.",
+      "byBackup": "\"{{app}}\" was stopped for this copy, and the start after it has put aside what is in none of its compose files. These containers do not run now: {{names}}. Their files are kept, and the copy has them as they were.",
+      "kept": "Stopped containers that were made by hand are left as they are: {{count}}: {{names}}"
+    },
     "cluster": {
       "descriptionShort": "Create and manage clusters (node pools on a private LAN)",
       "description": "Provision and manage clusters: named sets of node pools (ceph, k8s-server, k8s-agent, hyperconverged) on a private network. Pool members materialize into machines, so every -m command works on them.",
@@ -672,7 +681,13 @@
         "issuesSection": "\nIssues:",
         "exitCode": "\nExit Code: {{code}}",
         "repoHealthSection": "\nRepository health:",
+        "needsALook": "{{name}} needs a look ({{code}}): {{reason}}",
+        "hasNote": "the machine has a note about {{name}}: {{reason}}",
         "leftDisks": "Disks on the machine that are no app: {{count}}, {{size}} at most: {{guids}}",
+        "containersNote": "{{app}}: the machine has something to say about its containers. It changes no verdict. A person can read it with rdc machine health.",
+        "containersSilent": "Not looked at, since their Docker is stopped or does not answer: {{apps}} ({{count}}). Nothing has to be done for an app that is stopped on purpose. The JSON output has the reason for each.",
+        "exposureMarkLost": "The machine lost the mark that says which copies have a record of who can reach them. A copy without a record is closed. A person has to look at the machine.",
+        "noOwnAddress6": "This machine cannot give a program that listens on [::] the address of its own service, so a copy of such an app does not start while the app runs.",
         "unownedUnits": "Services of the machine with an open address that no app can be told for: {{count}}",
         "neverStarted": "\"{{name}}\" was brought to \"{{machine}}\", and nobody has started it there yet. {{way}}",
         "repoHealthNoCheck": "  No check (no health() defined): {{repositories}}"
@@ -1327,7 +1342,7 @@
         "updated": "ACME cert cache updated from {{machine}} ({{count}} certs)"
       },
       "up": {
-        "description": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. Use --all --machine <m> to deploy every repository on a machine.",
+        "description": "Deploy or update a repository (mount, then run the Rediaccfile's up). The machine is derived from the ref placement. Proxy routes take ~3s to become active after deploy. Prints the URL pattern for HTTP-exposed services (rediacc.service_port label) on completion. First deploy and forks are mounted automatically. The app starts from its disk. A container that a script starts after up() should be removed by Docker at its end or stand in the compose file: each start of the app's Docker puts others aside with their files, and nothing deletes those by itself. Use --all --machine <m> to deploy every repository on a machine.",
         "descriptionShort": "Deploy or update a repository",
         "skipCheckpointOption": "No effect in this version: the app always starts from its disk",
         "tlsOption": "Request dedicated TLS cert for this repo (forks use shared machine cert by default)",
@@ -1589,7 +1604,7 @@
           "copyAlone": "\"{{repository}}\" is on \"{{home}}\", and this deletes only the copy on \"{{machine}}\". --archive-config and --purge-backups are about \"{{repository}}\" itself, so leave them out here.",
           "personOnly": "Only a person may delete the copy of the original \"{{repository}}\" on \"{{machine}}\".",
           "homeThere": "These configs have \"{{repository}}\" on \"{{machine}}\" as its own place, or do not say clearly that it is elsewhere: {{configs}}. Nothing was changed.",
-          "sameCode": "\"{{home}}\" and \"{{machine}}\" have the same machine code, so rdc takes them for one server.",
+          "sameCode": "\"{{home}}\" and \"{{machine}}\" have the same machine code, so they count as one server.",
           "moveOpen": "A move of \"{{repository}}\" has not ended, as \"{{from}}\" says. Nothing was changed. Finish the move or give it up first.",
           "moveUnknown": "\"{{from}}\" did not say whether a move of \"{{repository}}\" is open: {{reason}}. Nothing was changed.",
           "inUse": "The copy of \"{{repository}}\" on \"{{machine}}\" is in use: it is mounted or its Docker runs. Nothing was deleted.",
@@ -2951,7 +2966,7 @@
         }
       },
       "expected": {
-        "otherName": "{{name}} holds the old data of {{app}} since the promote of {{at}}: the only way back from it. The machine knows it as {{keptAs}}, and this config calls it {{name}}.\nIf this config is older than that promote, say no and use the one that ordered it. Say yes only if somebody has renamed the entry since. Go on with these data?"
+        "otherName": "{{name}} has held the old data of {{app}} since the promote of {{at}}: the only way back from it. The machine knows it as {{keptAs}}, and this config calls it {{name}}.\nIf this config is older than that promote, say no and use the one that ordered it. Say yes only if somebody has renamed the entry since. Go on with these data?"
       },
       "arrivedWith": "{{text}}. On {{machine}}: {{command}}"
     },
@@ -5540,7 +5555,7 @@
       "freeGraceShort": "The free license on {{machine}} has been out of contact for more than {{hours}} hours, the grace of a free organization that has never paid. Run: rdc plan refresh -m {{machine}}",
       "newMachinesReached": "You already have {{count}} new machines, the most your plan allows at once. Remove one, or wait until {{from}}, when the oldest turns {{days}} days old. More are possible with an order: {{url}}. Restoring your own data works here all the same. Nothing was created.",
       "machineOverPlan": "{{name}} is over your plan: you run {{counted}} machines and your plan covers {{covered}}. New work waits here. Remove a machine, choose another one as the extra one, or add a license: {{url}}. Everything that runs keeps running.",
-      "accountOverPlan": "New work waits on all machines since {{from}}: you run {{counted}} machines and your plan covers {{covered}}. Remove a machine or add a license: {{url}}. Everything that runs keeps running, and restoring your own data works.",
+      "accountOverPlan": "New work has been waiting on all machines since {{from}}: you run {{counted}} machines and your plan covers {{covered}}. Remove a machine or add a license: {{url}}. Everything that runs keeps running, and restoring your own data works.",
       "machineRemoved": "{{name}} was removed on {{removed}}. An owner or admin can undo this until {{undo}}. Otherwise it can be added again from {{from}}."
     },
     "freeLicense": {
@@ -6166,7 +6181,7 @@
         "nameInUse": "Another repository on \"{{machine}}\" has the name \"{{name}}\" by now. Nothing was changed.",
         "moved": "\"{{repository}}\" was moved from \"{{machine}}\" to \"{{to}}\" and lives there. Two of it would both take new data. Nothing was changed.",
         "notAsExpected": "\"{{repository}}\" is something else on \"{{machine}}\" than in this config: an app there and a fork here, or the other way round. Nothing was changed.",
-        "keptAsAnotherName": "\"{{repository}}\" holds the old data of an app since a promote, and \"{{machine}}\" has them under another name than this config. Nothing was changed.",
+        "keptAsAnotherName": "\"{{repository}}\" has held the old data of an app since a promote, and \"{{machine}}\" has them under another name than this config. Nothing was changed.",
         "notFound": "\"{{repository}}\" is not on \"{{machine}}\".",
         "noRoomForNote": "The disk of \"{{machine}}\" is too full to keep \"{{repository}}\" for seven days. Nothing was deleted.",
         "cannotRenameHere": "The datastore {{datastore}} on \"{{machine}}\" cannot set a repository aside. Nothing was deleted.",

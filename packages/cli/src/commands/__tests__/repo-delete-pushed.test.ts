@@ -1,5 +1,6 @@
 /** `repo delete <name>@<machine>` of the copy that a push left on another machine. */
 
+import { WK_DATASTORE_PATH } from '@rediacc/shared/config/well-known.generated';
 import type { RdcConfig } from '@rediacc/shared/config-schema';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -238,7 +239,7 @@ describe('repo delete of a pushed copy', () => {
   });
 
   it('says until when the machine keeps a copy that it cannot prove to be a fork, and records it', async () => {
-    const answer = { guid: GUID, until: UNTIL, earliestEnd: UNTIL, datastore: '/mnt/rediacc' };
+    const answer = { guid: GUID, until: UNTIL, earliestEnd: UNTIL, datastore: WK_DATASTORE_PATH };
     h.answers.repository_delete_keep = { stdout: JSON.stringify(answer) };
     await handleRepoDelete('shop:test@away', {});
     expect(deletes()).toHaveLength(1);

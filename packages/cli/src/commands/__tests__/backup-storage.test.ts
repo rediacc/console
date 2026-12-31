@@ -147,7 +147,7 @@ describe('backup usage', () => {
     const printed = mockPrint.mock.calls.map((c) => String(c[0])).join('\n');
     expect(printed).toContain('shop');
     expect(printed).toContain('lin-1');
-    expect(mockInfo.mock.calls.join()).not.toContain('is deleted since');
+    expect(mockInfo.mock.calls.join()).not.toContain('was deleted on');
   });
 
   it('says of whom the repository is deleted, and how to see what is left', async () => {
@@ -166,12 +166,14 @@ describe('backup usage', () => {
       ],
     });
     await run(['usage']);
-    const said = mockInfo.mock.calls.map((c) => String(c[0])).filter((l) => / is deleted /.test(l));
+    const said = mockInfo.mock.calls
+      .map((c) => String(c[0]))
+      .filter((l) => / was deleted on /.test(l));
     expect(said).toEqual([
+      expect.stringMatching(/^"shop" was deleted on 2026-12-01.*rdc backup purge shop --dry-run$/),
       expect.stringMatching(
-        /^"shop" is deleted since 2026-12-01.*rdc backup purge shop --dry-run$/
+        /lineage gone was deleted on .*rdc backup purge --lineage gone --dry-run$/
       ),
-      expect.stringMatching(/lineage gone is deleted .*rdc backup purge --lineage gone --dry-run$/),
     ]);
   });
 });

@@ -32,3 +32,5 @@ commands.repo.importCheck.checklist.  # BLOCKER: services/import-check/source-tr
 commands.server.ai.reasons.  # BLOCKER: install-ai.ts renders t(`commands.server.ai.reasons.${reason}`) over the probe's reason code (flag, offline, no-gpu, probe-failed, catalog, too-small); the per-reason leaves are built at runtime and never appear as a static t() literal.
 
 commands.proxyBlocked.  # BLOCKER: generate-cli-contract.ts resolves proxyBlockedReasonKey at generation time from PROXY_EXCLUSIONS and the plane reasons, so the leaves are never static t() literals (CS4, 2026-11-23)
+commands.repo.delete.pushed.  # BLOCKER: repo-delete-pushed.ts builds t(`commands.repo.delete.pushed.home.${where}`), `.${end}` and `.${key}` over where the disk of the app is, what the machine keeps and what stays in the config, so these leaves are never a static literal; repo-delete-pushed.test.ts reads each sentence.
+commands.repo.down.pushed.  # BLOCKER: repo-down-pushed.ts withNext(key, command) builds t(`commands.repo.down.pushed.${key}`) and `${key}Next` for a sentence and the command that goes to a person alone; repo-down-pushed.test.ts reads both halves.

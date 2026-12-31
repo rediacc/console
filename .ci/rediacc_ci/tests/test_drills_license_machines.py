@@ -229,7 +229,8 @@ class World(lic_mod.License):
     def create(self, args: list[str]) -> tuple[int, str]:
         if args[2] == lm.REFUSED and "new work passes" not in self.broken:
             if self.over:
-                return 1, "New work waits on all\n  machines since 2027-01-01"
+                waits = "waits" if self.version == lm.OLD_VERSION else "has been waiting"
+                return 1, "New work %s on all\n  machines since 2027-01-01" % waits
             return (
                 1,
                 "You already have 1 new machines. Restoring your own data works here all the same.",

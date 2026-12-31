@@ -16,6 +16,7 @@ import {
   type ServiceInfo,
   type SystemInfo,
 } from '../../renet-contract/data/list-types.generated.js';
+import { checkEndedApps, type EndedAppsOptions } from './ended-apps.js';
 import { type FindingTarget, type HealthFinding, withFix } from './findings.js';
 import { type HealthCheckContext, issue, raise } from './health-context.js';
 import { checkLicenses, type LicenseHealthOptions } from './license-health.js';
@@ -523,7 +524,7 @@ function noteDockerBridge(listResult: ListResult, ctx: HealthCheckContext): void
  */
 export function getMachineHealth(
   machine: MachineWithVaultStatus,
-  options: LicenseHealthOptions = {}
+  options: LicenseHealthOptions & EndedAppsOptions = {}
 ): MachineHealthResult {
   const listResult = parseListResult(machine.vaultStatus);
 
@@ -555,6 +556,7 @@ export function getMachineHealth(
 
   const systemDetails = checkSystemUsage(systemInfo, ctx);
   const containerDetails = checkContainers(containers, healthSummary, ctx);
+  checkEndedApps(listResult, options, machine.machineName ?? MACHINE_SUBJECT_FALLBACK, ctx);
   const serviceDetails = checkServices(services, healthSummary, ctx);
   const storageDetails = checkStorage(blockDevices, ctx);
   const repositoryDetails = checkRepositories(listResult, healthSummary, ctx);

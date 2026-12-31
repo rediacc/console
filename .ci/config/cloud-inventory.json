@@ -61,7 +61,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company audit bucket",
       "created_at": "2026-12-17T13:56:21Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -70,7 +70,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company audit bucket",
       "created_at": "2026-12-23T23:36:13Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -133,7 +133,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company backups bucket",
       "created_at": "2026-12-17T13:56:14Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -142,7 +142,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company backups bucket",
       "created_at": "2026-12-23T23:36:09Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -205,7 +205,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company configs bucket",
       "created_at": "2026-12-17T13:56:08Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -214,7 +214,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company configs bucket",
       "created_at": "2026-12-23T23:36:07Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -322,7 +322,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company container",
       "created_at": "2026-12-20T06:30:49Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -331,7 +331,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company container",
       "created_at": "2026-12-23T23:37:08Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -412,7 +412,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company account database",
       "created_at": "2026-12-17T13:55:00Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -421,7 +421,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company account database",
       "created_at": "2026-12-23T23:35:11Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -565,7 +565,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company backup queue",
       "created_at": "2026-12-17T13:56:27Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -574,7 +574,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company dead-letter queue",
       "created_at": "2026-12-17T13:56:36Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -583,7 +583,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company backup queue",
       "created_at": "2026-12-23T23:36:16Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -592,7 +592,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company dead-letter queue",
       "created_at": "2026-12-23T23:36:21Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -655,7 +655,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company forensics queue",
       "created_at": "2026-12-17T13:56:43Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -664,7 +664,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company forensics queue",
       "created_at": "2026-12-23T23:36:25Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -745,7 +745,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script",
       "created_at": "2026-12-20T06:30:49Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -754,7 +754,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script",
       "created_at": "2026-12-23T23:37:08Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -853,7 +853,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script",
       "created_at": "2026-12-20T06:30:49Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
@@ -862,7 +862,7 @@
       "owner": ".ci/rediacc_ci/enterprise/onboarding.py",
       "purpose": "Enterprise lab company script",
       "created_at": "2026-12-23T23:37:08Z",
-      "ttl_hours": 336,
+      "ttl_hours": 936,
       "class": "lab"
     },
     {
