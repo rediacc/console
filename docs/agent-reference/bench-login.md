@@ -73,6 +73,32 @@ Config storage opens only with a slot secret, so no root or admin token opens a 
 - `--dry-run` signs in and reads only: no allowlist change, no Terms acceptance, no recovery probe, no org, store, Bitwarden write or state file.
 - `npm run login:bench` is unchanged: `vault enable` keeps enrolling the `eu-bench` config with the machine secret scoped to its existing store, which holds the hostinger backup config. Moving that config to the agent store would need a machine secret minted there and is not done.
 
+## Test persons (`bench_persons`)
+
+Each bench can hold nine test persons, one per kind of account and role. `rediacc_ci.ops.bench_persons` makes them through the routes that people and the root user have anyway, and refuses every host that is no bench.
+
+| Key | What the person is |
+|---|---|
+| `owner`, `admin`, `member` | the three roles of the organization "Test persons"; owner and admin have two-factor |
+| `team-admin`, `team-member` | members of it, admin and member of its team "Test team" |
+| `partner-admin`, `partner-sales`, `partner-technical` | the three partner roles of "Test partner", an approved partner |
+| `outsider` | an organization of its own, in neither of the two |
+
+Every command is `PYTHONPATH=.ci python3 -m rediacc_ci.ops.bench_persons <verb> --region eu|us|asia`:
+
+- `plan` (the default) prints per person what is missing and changes nothing.
+- `apply --write` makes it. A run after a break goes on where the last one ended. An address that the server knows and the stored value does not is refused by its key.
+- `check` signs each person in and compares role and team: `yes`, `waits` with the time, or `no` with the reason. Exit 0 when all nine are right, 3 when only waiting is left, 1 otherwise.
+- `rotate --write` gives each person a new password. Old and new stand in the store side by side until the new one has signed in.
+
+**Two waits of the server are kept.** It admits 5 sign-ups an hour from one address, so `apply` ends with exit 3 and the time from which a second run goes on. It gives an admin role on an authenticator code only after 24 hours, which begin with the first run.
+
+**The value.** `BENCH_PERSONS_EU`, `BENCH_PERSONS_US` and `BENCH_PERSONS_ASIA` hold address, password and two-factor seed per key as JSON, in OpenBao alone. `check` needs the test door only. `plan` signs in as root and needs the test door too. `apply` and `rotate` write the value and need the production door. The computer's address must be on the bench allowlist (`rediacc_ci.ops.bench_access add-current`).
+
+**Mail.** The addresses are `person-<key>-<region>@test-persons.rediacc.cloud`. The bench sends mail to `rediacc.com` and `rediacc.io` only and copies every mail into `captured_emails` first, so no mail to a person leaves and every code can be read. `apply` reads both settings from the wrangler file and stops when they no longer hold. The one mail that does leave is the notice about the partner application, which goes to the bench's own contact address.
+
+**The smoke run for partners** (`private/account/docs/runtime/partner-smoke.md`) takes sessions, not passwords. Sign in as `owner` for its "buyer" and as `partner-admin` for its "partner", and give it the cookies on stdin. Its parts `referral` and `refer` also need persons with a mail domain of their own each, which these nine do not have.
+
 ## Bench carries hostinger production data: reset guard, pins, escrow
 
 Hostinger, a production machine, backs up through the eu bench, so the bench holds the only off-site copy of its repositories once the first bench snapshot commits (`agent/plans/PLAN-hostinger-to-bench.md`). Four controls keep a bench wipe, an allowlist expiry or a lost config from costing that copy.

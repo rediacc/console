@@ -177,6 +177,18 @@ path "ci/data/local/BENCH_GRANT_MEMBER_TOTP_SEED_EU" {
   capabilities = ["read"]
 }
 
+path "ci/data/local/BENCH_PERSONS_ASIA" {
+  capabilities = ["read"]
+}
+
+path "ci/data/local/BENCH_PERSONS_EU" {
+  capabilities = ["read"]
+}
+
+path "ci/data/local/BENCH_PERSONS_US" {
+  capabilities = ["read"]
+}
+
 path "ci/data/local/BENCH_ROOT_PASSWORD_ASIA" {
   capabilities = ["read"]
 }

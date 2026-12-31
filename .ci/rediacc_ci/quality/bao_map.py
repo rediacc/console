@@ -29,7 +29,7 @@ WHAT THE GATE ASSERTS
   1. every NAME a bao-secrets step requests is mapped, and its env name is a legal shell identifier;
   2. a bao-secrets step's credential can read every name it requests: a `role` is a declared JWT role whose policies read each path and whose bound environment is the job's own, and a `token` is BAO_PR_TOKEN, whose token role's policy reads only ci/pr-safe/;
   3. each consumer profile's local token kind (`admin` for a `token_file` admin profile, else `release`) has a policy that reads every name the profile binds;
-  4. no name sits in two class lists, a listed name outside the admin, archive and bin lists is a Bitwarden name, and every name is mapped or pending (never silently absent);
+  4. no name sits in two class lists, a listed name outside the admin, archive and bin lists is a Bitwarden name or one that `classes.openbao_only` names, and every name is mapped or pending (never silently absent);
   5. every map path is the one its class demands;
   6. every archive and bin path is readable by the local admin policy and by no other policy;
   7. the map equals what the generator produces now, and every file under .ci/config/bao-policies/ equals what the renderer produces (a missing, changed or extra file is red);
@@ -116,7 +116,7 @@ RELEASE_READS_ADMIN = (
     "CF_EMAIL",
     "CF_GLOBAL_API_KEY",
 )
-# A name OpenBao alone holds has no row in the Bitwarden map, so it can only sit in the `admin` list; these are read by a release profile all the same, each with its reason.
+# A name OpenBao alone holds has no row in the Bitwarden map, so it sits in the `admin` list, or in the `local` list when the test door reads it too; these `admin` names are read by a release profile all the same, each with its reason.
 RELEASE_READS_OWN = {
     "ANTHROPIC_API_KEY_PRODUCTION": "a production deploy of the proxy uploads it as the Worker secret AI_ANTHROPIC_KEY (profile deploy-proxy)",
 }
@@ -861,9 +861,10 @@ def consumer_problems(doc: dict, consumers: dict) -> list[str]:
 
 
 def coverage_problems(doc: dict, bws_map: dict) -> list[str]:
-    """Rule 4."""
+    """Rule 4. A `local` name that Bitwarden does not hold passes only when `classes.openbao_only` names it."""
     problems: list[str] = []
     lists = _listed(doc)
+    alone = set(normalize_openbao_only(doc.get("classes")))
     bws = set(bws_map.get("secrets") or {})
     seen: dict[str, str] = {}
     for cls, names in lists.items():
@@ -873,7 +874,7 @@ def coverage_problems(doc: dict, bws_map: dict) -> list[str]:
                     "%s: %s is in both the %s and the %s class lists" % (MAP_REL, n, seen[n], cls)
                 )
             seen.setdefault(n, cls)
-            if n not in bws and cls not in OFF_MAP_CLASSES:
+            if n not in bws and cls not in OFF_MAP_CLASSES and n not in alone:
                 problems.append(
                     "%s: %s is in the %s list but not in %s" % (MAP_REL, n, cls, BWS_MAP_REL)
                 )
@@ -1446,6 +1447,19 @@ def _controls_rules(fx: tuple, good: dict) -> list[tuple[str, list[str], str | N
         (
             "off-map listed",
             coverage_problems(doc_with(lambda d: d["classes"]["local"].append("GHOST_1")), bws),
+            "GHOST_1 is in the local list but not in",
+        ),
+        (
+            "off-map listed beside another name of OpenBao alone",
+            coverage_problems(
+                doc_with(
+                    lambda d: (
+                        d["classes"]["local"].extend(["GHOST_1", "ALONE_1"]),
+                        d["classes"]["openbao_only"].append("ALONE_1"),
+                    )
+                ),
+                bws,
+            ),
             "GHOST_1 is in the local list but not in",
         ),
         (

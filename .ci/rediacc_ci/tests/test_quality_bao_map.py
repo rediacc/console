@@ -354,6 +354,34 @@ def test_a_name_held_by_openbao_alone_is_mapped_and_unknown_to_bitwarden(tree):
     _red(tree, "GHOST_ONE is listed as held by OpenBao alone and has no path")
 
 
+def test_a_name_of_openbao_alone_may_be_local_and_behind_the_test_door(tree):
+    _doors(tree, test_names=["PERSON_ONE"])
+    _edit_map(tree, lambda d: d["classes"].update(local=["PERSON_ONE"]))
+    _write(tree)
+    # In neither place it is nobody's name.
+    _red(tree, "PERSON_ONE is in the local list but not in .ci/config/bws-secret-map.json")
+    _edit_map(tree, lambda d: d["classes"].update(openbao_only=["PERSON_ONE"]))
+    _write(tree)
+    assert _run(tree).returncode == 0
+    path = "ci/data/local/PERSON_ONE"
+    assert _rules(tree, "agent-test") == [(path, '["read"]')]
+    assert '"update"' in dict(_rules(tree, "agent-production"))["ci/data/local/*"]
+
+
+def test_what_openbao_alone_may_hold_stays_as_narrow_as_it_was(tree):
+    # An admin name stays out of the test door by hand, and a name that Bitwarden still holds is not OpenBao's alone.
+    _edit_map(tree, lambda d: d["classes"]["admin"].append("SEED_ONE"))
+    _edit_map(tree, lambda d: d["classes"].update(local=["LOC_15"]))
+    _edit_map(tree, lambda d: d["classes"].update(openbao_only=["SEED_ONE", "LOC_15"]))
+    _doors(tree, test_names=["SEED_ONE"])
+    _write(tree)
+    _red(
+        tree,
+        "test_names names SEED_ONE (admin/SEED_ONE)",
+        "LOC_15 is listed as held by OpenBao alone and .ci/config/bws-secret-map.json holds it too",
+    )
+
+
 @pytest.mark.parametrize(
     "shape", [None, "SEED_ONE", {"SEED_ONE": ""}, [["SEED_ONE"]], ["SEED_ONE "]]
 )
@@ -379,8 +407,12 @@ def test_a_list_of_openbao_alone_in_the_wrong_shape_is_red_and_never_written_ove
 def test_the_real_map_marks_the_names_openbao_alone_holds():
     committed = json.loads((ROOT / gate.MAP_REL).read_text())
     alone = committed["classes"]["openbao_only"]
-    assert len(alone) == 23
-    assert {committed["secrets"][n].rsplit("/", 1)[0] for n in alone} == {"admin"}
+    persons = {"BENCH_PERSONS_%s" % region for region in ("EU", "US", "ASIA")}
+    assert len(alone) == 26
+    assert {n for n in alone if committed["secrets"][n] == gate.LOCAL + n} == persons
+    assert {committed["secrets"][n] for n in set(alone) - persons} == {
+        gate.ADMIN + n for n in set(alone) - persons
+    }
 
 
 def test_the_real_map_gives_every_archive_and_bin_name_a_reason():

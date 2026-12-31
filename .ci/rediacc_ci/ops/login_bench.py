@@ -138,7 +138,15 @@ MAIL_MODE = "--mail-token"
 # The six digits of a sign-in mail, alone on their line (AuthService.sendEmailProofCode).
 PROOF_CODE = re.compile(r"(?m)^\D*?(\d{3} ?\d{3})\D*$")
 # What a mail is read for: its kind in captured_emails, and the pattern of the value in its text.
-MAIL_FOR = {"reauth": ("reauth", REAUTH_TOKEN), "proof": ("magic-link", PROOF_CODE)}
+# The invitation links are `<base>/account/invite/accept?token=<raw>` (OrgService) and `<base>/account/partner/invite/accept?token=<raw>` (PartnerService).
+INVITE_TOKEN = re.compile(r"invite/accept\?token=([A-Za-z0-9_\-]+)")
+MAIL_FOR = {
+    "reauth": ("reauth", REAUTH_TOKEN),
+    "proof": ("magic-link", PROOF_CODE),
+    "reset": ("password-reset", deploy_bench.RESET_TOKEN),
+    "org-invite": ("org-invitation", INVITE_TOKEN),
+    "partner-invite": ("partner-invitation", INVITE_TOKEN),
+}
 MAIL_QUERY = (
     "SELECT text_body FROM captured_emails WHERE recipient = %s AND kind = %s "
     "AND created_at >= %s ORDER BY created_at DESC LIMIT 1"
@@ -420,6 +428,8 @@ class AccountApi:
         self.cookies: dict[str, str] = {}
         # The org a sign-in binds its session to (`X-Org-Id`, auth.ts signInBinding). Without it the session binds to the user's last-session org, and a route naming another org answers 403 ORG_SESSION_MISMATCH.
         self.org_id: str | None = None
+        # The seconds a refusal asked to wait (`Retry-After` of the last answer), None when it named none.
+        self.retry_after: int | None = None
 
     def post(self, route: str, body: dict | None = None) -> tuple[int, dict]:
         return self._call("POST", route, json.dumps(body or {}))
@@ -441,6 +451,9 @@ class AccountApi:
             resp = conn.getresponse()
             status, raw = resp.status, resp.read()
             blocked = bench_access.is_edge_block(status, dict(resp.headers.items()), raw)
+            named = {k.lower(): v for k, v in resp.headers.items()}
+            wait = str(named.get("retry-after", ""))
+            self.retry_after = int(wait) if wait.isdecimal() else None
             for header in resp.headers.get_all("Set-Cookie") or []:
                 name, _, rest = header.partition("=")
                 self.cookies[name.strip()] = rest.partition(";")[0]
@@ -1291,9 +1304,12 @@ def _enable_store(
 
 
 def _reexec_under_profile(
-    argv: Sequence[str], run: Runner, region: str = DEFAULT_REGION
+    argv: Sequence[str],
+    run: Runner,
+    region: str = DEFAULT_REGION,
+    module: str = "rediacc_ci.ops.login_bench",
 ) -> int | None:
-    """This entry point under REGION's login profile (`bench-login-<region>`); None when that profile is already bound. LoginError rc 2 when another bench's login profile is bound: `bws_env exec` keeps a name already set, so the run would sign in to this bench with that bench's password and seed."""
+    """`module` (this entry point by default) under REGION's login profile (`bench-login-<region>`); None when that profile is already bound. LoginError rc 2 when another bench's login profile is bound: `bws_env exec` keeps a name already set, so the run would sign in to this bench with that bench's password and seed."""
     bound = [p for p in (os.environ.get("REDIACC_BWS_PROFILES") or "").split(",") if p]
     profile = bench_preflight.profile_for(PROFILE_ROLE, region)
     foreign = bench_preflight.foreign_profiles(PROFILE_ROLE, region, bound)
@@ -1320,7 +1336,7 @@ def _reexec_under_profile(
             "--",
             sys.executable,
             "-m",
-            "rediacc_ci.ops.login_bench",
+            module,
             *argv,
         ],
         env,
