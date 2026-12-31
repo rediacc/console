@@ -33,7 +33,10 @@ WHAT THE GATE ASSERTS
   5. every map path is the one its class demands;
   6. every archive and bin path is readable by the local admin policy and by no other policy;
   7. the map equals what the generator produces now, and every file under .ci/config/bao-policies/ equals what the renderer produces (a missing, changed or extra file is red);
-  8. nothing is vacuous: at least MIN_MAP_ENTRIES mapped names, MIN_REQUESTED_NAMES requested names and MIN_PROFILES profiles, since a generator that sees no workflow would push every name into the pending set and still agree with itself.
+  8. the doors (`classes.doors`, below) are well formed: each listed test profile exists and reads with the release token, no hand-listed test name is root material or an admin name, the production door reads and writes exactly what the local release token does, and the test door writes nothing and reads no whole prefix;
+  9. nothing is vacuous: at least MIN_MAP_ENTRIES mapped names, MIN_REQUESTED_NAMES requested names and MIN_PROFILES profiles, since a generator that sees no workflow would push every name into the pending set and still agree with itself.
+
+TWO DOORS FOR AGENTS (operator rulings ASKED:2026-12-31T13:06Z and ASKED:2026-12-31T13:13Z). `rediacc_ci.ops.bao_door` mints a short token on the token role `agent-test` or `agent-production`. The policy `agent-production` is the local release token's, admin duplicates included. The policy `agent-test` reads exact paths only: the names a profile listed in `classes.doors.test_profiles` binds, and the names of `classes.doors.test_names`. A name that no such profile binds is production, so a new name and a new profile start outside the test door. The gate prints the names of the test door that production uses too.
 
 PENDING IS REPORTED, NOT RED. A pending name has no bao path (the safe direction: nothing is copied), and the gate prints every one by name on every run until a class list takes it. The operator asked for that state while the per-name trace runs.
 
@@ -120,6 +123,16 @@ RELEASE_READS_OWN = {
 
 LOCAL_RELEASE = "local-release"
 LOCAL_ADMIN = "local-admin"
+AGENT_TEST = bao_env.DOOR_POLICIES["test"]
+AGENT_PRODUCTION = bao_env.DOOR_POLICIES["production"]
+DOOR_OPENER = "door-opener"
+# The production door is the local release token for an hour: every block that names one names the other.
+RELEASE_HOLDERS = [LOCAL_RELEASE, AGENT_PRODUCTION]
+DOOR_RULING = "operator rulings ASKED:2026-12-31T13:06Z and ASKED:2026-12-31T13:13Z: an agent reaches the store through a door a person opened, `test` for up to 12 hours or `production` for up to one."
+# What never enters the test door by hand. A listed test profile that binds one brings it in, and the policy file shows it.
+ROOT_MATERIAL_RE = re.compile(
+    r"ROOT_PASSWORD|ROOT_TOTP_SEED|ROOT_API_TOKEN_(?!BENCH).*|.*_PRIVATE_KEY|.*ESCROW.*|LINODE_.*"
+)
 PR_POLICY = "pr-safe"
 ALL_POLICIES = (
     "pr-safe",
@@ -128,7 +141,7 @@ ALL_POLICIES = (
     "release",
     "release-stable",
     "enterprise",
-    LOCAL_RELEASE,
+    *RELEASE_HOLDERS,
     LOCAL_ADMIN,
 )
 
@@ -137,25 +150,25 @@ SCOPES = {
     PR_SAFE: {
         "why": "Names a pull-request job may read: BAO_PR_TOKEN's token role reads only this prefix, and every other policy reads it too.",
         "read": list(ALL_POLICIES),
-        "write": [LOCAL_RELEASE],
+        "write": RELEASE_HOLDERS,
         "delete": [],
     },
     MAIN: {
         "why": "Release-only names a job with no `environment:` requests (ops-*, ci, ct, ci-quality, cd-stage): the JWT role `main` (ref main, no environment) and the release roles.",
-        "read": ["main", "release", "release-stable", LOCAL_RELEASE],
-        "write": [LOCAL_RELEASE],
+        "read": ["main", "release", "release-stable", *RELEASE_HOLDERS],
+        "write": RELEASE_HOLDERS,
         "delete": [],
     },
     DEPLOY: {
         "why": "Names requested only by jobs under the release or release-stable environment.",
-        "read": ["release", "release-stable", LOCAL_RELEASE],
-        "write": [LOCAL_RELEASE],
+        "read": ["release", "release-stable", *RELEASE_HOLDERS],
+        "write": RELEASE_HOLDERS,
         "delete": [],
     },
     LOCAL: {
         "why": "Names no workflow requests that a consumer profile binds or the `local` list holds: the local release token only, no JWT role.",
-        "read": [LOCAL_RELEASE],
-        "write": [LOCAL_RELEASE],
+        "read": RELEASE_HOLDERS,
+        "write": RELEASE_HOLDERS,
         "delete": [],
     },
     ADMIN: {
@@ -178,7 +191,7 @@ SCOPES = {
     },
     SHARED: {
         "why": "Enterprise names every company shares (ENTERPRISE_ prefix): the release roles, `enterprise`, and the local release token (deploy-workers binds ENTERPRISE_LOOKUP_PEPPER). The local admin token writes them, as it does under enterprise/.",
-        "read": ["release", "release-stable", LOCAL_RELEASE],
+        "read": ["release", "release-stable", *RELEASE_HOLDERS],
         "write": [LOCAL_ADMIN],
         "delete": [],
     },
@@ -190,8 +203,16 @@ SCOPES = {
     },
 }
 
-# Non-KV grants a policy needs: the minter creates tokens on the pr-safe token role.
-EXTRA_GRANTS = {"pr-minter": [("auth/token/create/pr-safe", ["update"])]}
+# Non-KV grants a policy needs: the minter creates tokens on the pr-safe token role, the opener on the two door roles. The opener renews and looks up itself through its own policy, because it is made without `default`. It revokes nothing: a window token revokes itself, which `default` lets it do, so `close` needs no opener.
+EXTRA_GRANTS = {
+    "pr-minter": [("auth/token/create/pr-safe", ["update"])],
+    DOOR_OPENER: [
+        ("auth/token/create/" + AGENT_TEST, ["update"]),
+        ("auth/token/create/" + AGENT_PRODUCTION, ["update"]),
+        ("auth/token/lookup-self", ["read"]),
+        ("auth/token/renew-self", ["update"]),
+    ],
+}
 
 
 def _role(policies: list[str], claims: dict, subject: str = "") -> dict:
@@ -237,14 +258,22 @@ ROLES = {
 
 # auth/token/roles: the role BAO_PR_TOKEN is minted on (decision D1 on OB4: 2 h, orphan, non-renewable).
 PR_MINT_ROLE = "pr-safe"
-TOKEN_ROLES = {
-    PR_MINT_ROLE: {
-        "allowed_policies": [PR_POLICY],
+
+
+def _token_role(policy: str, max_ttl: int) -> dict:
+    return {
+        "allowed_policies": [policy],
         "orphan": True,
         "renewable": False,
-        "token_explicit_max_ttl": 7200,
+        "token_explicit_max_ttl": max_ttl,
         "token_type": "service",
     }
+
+
+TOKEN_ROLES = {
+    PR_MINT_ROLE: _token_role(PR_POLICY, 7200),
+    AGENT_TEST: _token_role(AGENT_TEST, 12 * 3600),
+    AGENT_PRODUCTION: _token_role(AGENT_PRODUCTION, 3600),
 }
 
 # The local 0600 token files (`rediacc_ci.core.bao_env.TOKEN_FILES`) and the policy each one's token carries.
@@ -258,7 +287,7 @@ WHY = [
     "Which OpenBao KV v2 path each secret NAME is read from (%s, field `value` of the latest version), and who may read it."
     % BAO_ORIGIN,
     ".github/actions/bao-secrets and rediacc_ci.core.bao_env translate NAME -> path through this file, so workflows name secrets, never paths.",
-    "`classes` is the ONE hand-edited block: one plain sorted list per decided class (admin, archive, bin, local), plus `reasons`, a NAME -> one-line reason for every archive and bin name (the gate refuses one without; `PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env classes archive|bin|admin|all` lists them), and `openbao_only`, the names OpenBao alone holds, which every Bitwarden writer refuses. Move a name by moving its line, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`.",
+    "`classes` is the ONE hand-edited block: one plain sorted list per decided class (admin, archive, bin, local), plus `reasons`, a NAME -> one-line reason for every archive and bin name (the gate refuses one without; `PYTHONPATH=.ci python3 -m rediacc_ci.core.bao_env classes archive|bin|admin|all` lists them), and `openbao_only`, the names OpenBao alone holds, which every Bitwarden writer refuses, and `doors`: `test_profiles` and `test_names` decide what the test door reads, and `enforced` true stops the old release token file from being read. Move a name by moving its line, then run `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write`.",
     "Everything else is GENERATED, never hand-edited: derived from `classes`, .ci/config/bws-secret-map.json (the names), .ci/config/bws-pr-path.json (the pr-safe class), the bws-secrets and bao-secrets requests of every workflow (with each job's environment) and the consumer profiles of .ci/config/secret-supply.json; .ci/config/bao-policies/ is rendered from the blocks below.",
     "Split by reader (operator ruling ASKED:2026-12-10T10:31Z): ci/pr-safe/ (every role), ci/main/ (role `main` and the release roles), ci/deploy/ (release roles only), ci/local/ (the local release token only), admin/, admin/archive/ (kept for future use) and admin/bin/ (unused), all three the local admin token's, enterprise/_shared/ and enterprise/<id>/.",
     "`pending` lists the names nothing reads and no class list holds yet: no bao path, printed by the gate on every run until a list takes them.",
@@ -434,6 +463,37 @@ def malformed_reasons(raw: object) -> list[str]:
     ]
 
 
+def normalize_doors(raw: object) -> dict[str, Any]:
+    """`classes.doors` with both lists sorted. `enforced` is kept as written, for rule 8 to name when it is no yes or no; a missing one is false."""
+    doors = raw.get("doors") if isinstance(raw, dict) else None
+    doors = doors if isinstance(doors, dict) else {}
+    out: dict[str, Any] = {"enforced": doors.get("enforced", False)}
+    for key in ("test_names", "test_profiles"):
+        listed = doors.get(key)
+        out[key] = sorted({str(n) for n in listed}) if isinstance(listed, list) else []
+    return out
+
+
+def door_grants(doors: dict, consumers: dict, secrets: dict[str, str]) -> list[dict]:
+    """One exact read per path of the test door. A profile that is not listed, or reads with the admin token, adds nothing, and an archive or bin path is never one."""
+    bound = {
+        n
+        for pname, names in profile_names(consumers).items()
+        if pname in doors["test_profiles"] and token_kind(consumers[pname]) == "release"
+        for n in names
+    }
+    return [
+        {
+            "path": secrets[n],
+            "read": [AGENT_TEST],
+            "why": "the test door: %s"
+            % ("bound by a test profile" if n in bound else "listed in classes.doors.test_names"),
+        }
+        for n in sorted(bound | set(doors["test_names"]))
+        if n in secrets and not secrets[n].startswith(SEALED)
+    ]
+
+
 def committed_classes(root: Path | None = None) -> dict:
     """The committed `classes` block as written (lists and `reasons`), for the generator to normalize."""
     try:
@@ -517,14 +577,14 @@ def generate(
     grants = [
         {
             "path": secrets[n],
-            "read": [LOCAL_RELEASE],
+            "read": RELEASE_HOLDERS,
             "why": "the ruling grants the local release token these admin duplicates while they sit in the admin list; release-token profiles bind them",
         }
         for n in RELEASE_READS_ADMIN
         if secrets.get(n) == ADMIN + n
     ]
     grants += [
-        {"path": secrets[n], "read": [LOCAL_RELEASE], "why": why}
+        {"path": secrets[n], "read": RELEASE_HOLDERS, "why": why}
         for n, why in RELEASE_READS_OWN.items()
         if secrets.get(n) == ADMIN + n
     ]
@@ -547,6 +607,8 @@ def generate(
         }
         for p in admin_paths
     ]
+    doors = normalize_doors(raw_classes)
+    grants += door_grants(doors, consumers, secrets)
     return {
         "$why": WHY,
         "addr": ADDR,
@@ -555,6 +617,7 @@ def generate(
         "ruling": RULING,
         "classes": {
             **lists,
+            "doors": doors,
             "openbao_only": normalize_openbao_only(raw_classes),
             "reasons": reasons,
         },
@@ -596,7 +659,11 @@ def _hcl(policy: str, doc: dict) -> str:
     out = [
         "# GENERATED by `PYTHONPATH=.ci python3 -m rediacc_ci.quality.bao_map --write` from the scopes and grants of %s; never hand-edited."
         % MAP_REL,
-        "# Policy `%s`. %s" % (policy, RULING),
+        "# Policy `%s`. %s"
+        % (
+            policy,
+            DOOR_RULING if policy in (AGENT_TEST, AGENT_PRODUCTION, DOOR_OPENER) else RULING,
+        ),
         "",
     ]
     for path in sorted(caps):
@@ -617,6 +684,7 @@ def render_policy_files(doc: dict) -> dict[str, str]:
         }
         | {p for g in doc.get("grants") or [] for p in g.get("read", [])}
         | {p for r in (doc.get("roles") or {}).values() for p in r.get("token_policies", [])}
+        | ({DOOR_OPENER} if AGENT_TEST in (doc.get("token_roles") or {}) else set())
     )
     for policy in policies:
         files["policies/%s.hcl" % policy] = _hcl(policy, doc)
@@ -878,6 +946,81 @@ def openbao_only_problems(doc: dict, bws_map: dict) -> list[str]:
     return problems
 
 
+def door_problems(doc: dict, consumers: dict) -> list[str]:
+    """Rule 8."""
+    lead = "%s: classes.doors" % MAP_REL
+    classes = doc.get("classes")
+    raw = classes.get("doors") if isinstance(classes, dict) else None
+    problems = []
+    if not isinstance(raw, dict) or not isinstance(raw.get("enforced"), bool):
+        problems.append("%s.enforced is not true or false" % lead)
+    problems += [
+        "%s.%s is not a list" % (lead, key)
+        for key in ("test_names", "test_profiles")
+        if not isinstance(raw, dict) or not isinstance(raw.get(key), list)
+    ]
+    doors = normalize_doors(classes)
+    for pname in doors["test_profiles"]:
+        if not isinstance(consumers.get(pname), dict):
+            problems.append(
+                "%s.test_profiles names %s, which is no profile of %s" % (lead, pname, SUPPLY_REL)
+            )
+        elif token_kind(consumers[pname]) != "release":
+            problems.append(
+                "%s.test_profiles names %s, which reads with the admin token; the doors stand in for the release token only"
+                % (lead, pname)
+            )
+    secrets = doc.get("secrets") or {}
+    for name in doors["test_names"]:
+        path = str(secrets.get(name) or "")
+        if not path:
+            problems.append("%s.test_names names %s, which has no path" % (lead, name))
+        elif ROOT_MATERIAL_RE.fullmatch(name) or path.startswith(ADMIN):
+            problems.append(
+                "%s.test_names names %s (%s); root material and admin names do not enter the test door by hand"
+                % (lead, name, path)
+            )
+    for prefix, body in (doc.get("scopes") or {}).items():
+        for key in ("read", "write", "delete"):
+            held = body.get(key) or []
+            if AGENT_TEST in held:
+                problems.append(
+                    "%s: scope %s lets the test door %s the whole prefix; it reads exact paths only"
+                    % (MAP_REL, prefix, key)
+                )
+            if (LOCAL_RELEASE in held) != (AGENT_PRODUCTION in held):
+                problems.append(
+                    "%s: scope %s: %s differs between %s and %s"
+                    % (MAP_REL, prefix, key, LOCAL_RELEASE, AGENT_PRODUCTION)
+                )
+    problems.extend(
+        "%s: the grant on %s differs between %s and %s"
+        % (MAP_REL, g.get("path"), LOCAL_RELEASE, AGENT_PRODUCTION)
+        for g in doc.get("grants") or []
+        if (LOCAL_RELEASE in (g.get("read") or [])) != (AGENT_PRODUCTION in (g.get("read") or []))
+    )
+    return problems
+
+
+def test_door_names(doc: dict) -> list[str]:
+    return sorted(
+        n
+        for n, path in (doc.get("secrets") or {}).items()
+        if AGENT_TEST in bao_env.policies_reading(doc, path)
+    )
+
+
+def shared_with_production(doc: dict, consumers: dict) -> list[str]:
+    """The names of the test door that production uses too: placed outside ci/local/, or bound by a profile that is no test profile."""
+    tests = normalize_doors(doc.get("classes"))["test_profiles"]
+    elsewhere = {
+        n for pname, names in profile_names(consumers).items() if pname not in tests for n in names
+    }
+    return [
+        n for n in test_door_names(doc) if n in elsewhere or not doc["secrets"][n].startswith(LOCAL)
+    ]
+
+
 def reason_problems(doc: dict) -> list[str]:
     """Rule 9: every archive and bin name carries a one-line reason in `classes.reasons`, and no reason names a name outside those two lists."""
     listed = _listed(doc)
@@ -898,7 +1041,7 @@ def reason_problems(doc: dict) -> list[str]:
 
 
 def map_problems(doc: dict, fresh: dict) -> list[str]:
-    """Rules 7 (map half) and 8 (map floor)."""
+    """Rules 7 (map half) and 9 (map floor)."""
     secrets = doc.get("secrets")
     if not isinstance(secrets, dict) or len(secrets) < MIN_MAP_ENTRIES:
         n = len(secrets) if isinstance(secrets, dict) else 0
@@ -1049,6 +1192,7 @@ def _selftest_inputs() -> tuple[dict, dict, list[dict], dict, dict]:
         "archive": ["OLD_1"],
         "bin": ["UNUSED_1"],
         "local": ["KEEP_1"],
+        "doors": {"enforced": False, "test_names": ["KEEP_1"], "test_profiles": ["dev"]},
         "openbao_only": ["CF_ROTATION_TOKEN"],
         "reasons": {"OLD_1": "kept for a later reader", "UNUSED_1": "retired with its service"},
     }
@@ -1096,6 +1240,17 @@ def _controls_placement(fx: tuple, good: dict) -> list[str]:
         failures.append(
             "grants: the release token's admin reads are %s" % [g["path"] for g in good["grants"]]
         )
+    door = ["CF_EMAIL", "KEEP_1", "REL_20", "REL_21"]
+    if test_door_names(good) != door:
+        failures.append("test door: reads %s, want %s" % (test_door_names(good), door))
+    if shared_with_production(good, consumers) != ["CF_EMAIL"]:
+        failures.append(
+            "test door: shared with production %s" % shared_with_production(good, consumers)
+        )
+    opened = _copy(consumers)
+    opened["fresh"] = {"why": "f", "required": ["REL_25"], "optional": []}
+    if test_door_names(generate(bws, prp, requests, opened, classes)) != door:
+        failures.append("test door: a new profile nobody listed changed what it reads")
     moved = _copy(classes)
     moved["archive"].remove("OLD_1")
     moved["local"].append("OLD_1")
@@ -1108,6 +1263,45 @@ def _controls_placement(fx: tuple, good: dict) -> list[str]:
             % (after.get("OLD_1"), after.get("UNUSED_1"))
         )
     return failures
+
+
+def _door_plants() -> list[tuple[str, Any, str]]:
+    """(label, edit of the map, needle): one planted defect per clause of rule 8."""
+
+    def doors(**kw):
+        return lambda d: d["classes"]["doors"].update(kw)
+
+    return [
+        ("door switch no yes or no", doors(enforced="no"), "enforced is not true or false"),
+        ("door profiles as a string", doors(test_profiles="dev"), "test_profiles is not a list"),
+        ("door ghost profile", doors(test_profiles=["ghost"]), "ghost, which is no profile"),
+        ("door admin profile", doors(test_profiles=["rot"]), "rot, which reads with the admin"),
+        ("door ghost name", doors(test_names=["GHOST_1"]), "GHOST_1, which has no path"),
+        ("door admin name", doors(test_names=["CF_EMAIL"]), "CF_EMAIL (admin/CF_EMAIL)"),
+        (
+            "door root material",
+            lambda d: (
+                d["secrets"].update(ROOT_API_TOKEN_EU=LOCAL + "ROOT_API_TOKEN_EU"),
+                d["classes"]["doors"].update(test_names=["ROOT_API_TOKEN_EU"]),
+            ),
+            "ROOT_API_TOKEN_EU (ci/local/",
+        ),
+        (
+            "test door prefix",
+            lambda d: d["scopes"][LOCAL].update(read=[*RELEASE_HOLDERS, AGENT_TEST]),
+            "lets the test door read the whole prefix",
+        ),
+        (
+            "production door wider",
+            lambda d: d["scopes"][ADMIN]["read"].append(AGENT_PRODUCTION),
+            "scope admin/: read differs",
+        ),
+        (
+            "production door grant",
+            lambda d: d["grants"].append({"path": ADMIN + "X", "read": [AGENT_PRODUCTION]}),
+            "the grant on admin/X differs",
+        ),
+    ]
 
 
 def _controls_rules(fx: tuple, good: dict) -> list[tuple[str, list[str], str | None]]:
@@ -1178,6 +1372,11 @@ def _controls_rules(fx: tuple, good: dict) -> list[tuple[str, list[str], str | N
             "reason for a name in neither list",
             reason_problems(doc_with(lambda d: d["classes"]["reasons"].update(KEEP_1="x"))),
             "KEEP_1",
+        ),
+        ("clean doors", door_problems(good, consumers), None),
+        *(
+            (label, door_problems(doc_with(edit), consumers), needle)
+            for label, edit, needle in _door_plants()
         ),
         ("clean map", map_problems(good, good), None),
         ("clean policy files", policy_file_problems(good, files), None),
@@ -1328,7 +1527,7 @@ def _controls_rules(fx: tuple, good: dict) -> list[tuple[str, list[str], str | N
             policy_file_problems(good, {k: v for k, v in files.items() if k != "roles/main.json"}),
             "roles/main.json is missing",
         ),
-        # Rule 8.
+        # Rule 9.
         ("vacuous map", map_problems({"secrets": {}}, good), "floor"),
         ("vacuous requests", floor_problems(requests[:1], consumers), "requested name(s)"),
         ("vacuous profiles", floor_problems(requests, {}), "consumer profile(s)"),
@@ -1373,6 +1572,7 @@ def _verdict(
         problems += reason_problems(doc)
         problems += openbao_only_problems(doc, bws_map)
         problems += consumer_problems(doc, consumers)
+        problems += door_problems(doc, consumers)
         problems += policy_file_problems(doc, committed_policy_files())
     requested = 0
     callers = 0
@@ -1476,6 +1676,17 @@ def main(argv: list[str]) -> int:
     print(
         "✓ %d bao-secrets name request(s) across %d file(s), each mapped and readable by its step's credential"
         % (requested, callers)
+    )
+    shared = shared_with_production(doc, consumers)
+    print(
+        "✓ doors: production reads what the local release token reads, test reads %d name(s) by exact path; the old release token file is %s"
+        % (
+            len(test_door_names(doc)),
+            "switched off" if bao_env.doors_enforced(doc) else "still read while both are closed",
+        )
+    )
+    print(
+        "  THE TEST DOOR OPENS %d name(s) production uses too: %s" % (len(shared), " ".join(shared))
     )
     pending = doc.get("pending") or []
     if pending:

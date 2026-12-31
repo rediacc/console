@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import subprocess
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 
@@ -232,7 +233,7 @@ def test_a_refused_write_names_the_policy(rig, capsys):
     _no_token(cap.out + cap.err)
 
 
-@pytest.mark.parametrize("verb", ["apply", "role-apply"])
+@pytest.mark.parametrize("verb", ["apply", "role-apply", "token-role-apply"])
 @pytest.mark.parametrize("more", [[], ["--write"]])
 def test_a_write_verb_with_the_admin_token_is_refused_before_any_call(rig, capsys, verb, more):
     """Writing `local-admin` as committed takes the admin token's right on sys/ away, so such a run would stop halfway."""
@@ -695,3 +696,114 @@ def test_the_committed_roles_of_this_repository_are_the_rendered_ones(monkeypatc
     names = {p.stem for p in (ACTION_DIR.parents[2] / bao_map.POLICY_DIR_REL / "roles").iterdir()}
     assert set(bao_policies.committed_roles(bao_env.load_map())) == names
     assert "release" in names
+
+
+# ---------------------------------------------------------------- the token roles
+
+
+class TokenRoleStore:
+    """`auth/token/roles` as OpenBao keeps it: a read answers every field and the role's own name."""
+
+    ALWAYS: ClassVar[dict[str, object]] = {
+        "allowed_entity_aliases": None,
+        "allowed_policies_glob": [],
+        "disallowed_policies": [],
+        "path_suffix": "",
+        "token_no_default_policy": False,
+        "token_period": 0,
+    }
+
+    def __init__(self, inner: FakeBao, roles: dict[str, dict]) -> None:
+        self.inner = inner
+        self.roles = {n: {**self.ALWAYS, "name": n, **r} for n, r in roles.items()}
+        self.writes: list[str] = []
+
+    def request(self, method, url, *, token="", body=None, **kw):
+        path = url.split("/v1/", 1)[1]
+        if not path.startswith("auth/token/roles"):
+            return self.inner.request(method, url, token=token, body=body, **kw)
+        bc = bao_env.client()
+        assert token == TOKENS["root"]
+        name = path.removeprefix("auth/token/roles").strip("/")
+        if method == "LIST":
+            return {"data": {"keys": sorted(self.roles)}}
+        if method == "GET":
+            if name not in self.roles:
+                raise bc.BaoError("absent", bc.ABSENT)
+            return {"data": self.roles[name]}
+        assert method == "POST"
+        self.writes.append(name)
+        self.roles[name] = {**self.ALWAYS, "name": name, **self.roles.get(name, {}), **body}
+        return {}
+
+
+@pytest.fixture
+def token_roles(rig, monkeypatch):
+    fake, cfg = rig
+    root = cfg.parents[1] / "root"
+    wanted = json.loads(json.dumps(bao_map.TOKEN_ROLES))
+    doc = {**MAP, "token_roles": wanted}
+    (root / ".ci" / "config" / "bao-secret-map.json").write_text(json.dumps(doc))
+    for rel, text in bao_map.render_policy_files(doc).items():
+        path = root / bao_map.POLICY_DIR_REL / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+    _commit_and_push(root)
+    store = TokenRoleStore(fake, wanted)
+    monkeypatch.setattr(bao_env.client(), "request", store.request)
+    return store, root
+
+
+def test_token_roles_as_committed_are_in_sync(token_roles, capsys):
+    store, _root = token_roles
+    assert _roles("token-role-check") == 0
+    assert "in sync: 3 token roles" in capsys.readouterr().out
+    assert store.writes == []
+
+
+def test_a_door_role_that_is_absent_or_wider_is_named_and_written(token_roles, capsys):
+    store, _root = token_roles
+    del store.roles["agent-production"]
+    store.roles["agent-test"]["token_explicit_max_ttl"] = 0
+    store.roles["pr-safe"]["renewable"] = True
+    assert _roles("token-role-check") == 1
+    out = capsys.readouterr().out
+    assert "token role agent-production: absent" in out
+    assert "+ token_explicit_max_ttl 43200" in out
+    assert "- renewable true" in out
+    assert _roles("token-role-apply") == 1
+    assert store.writes == []
+    assert _roles("token-role-apply", "--write") == 0
+    assert sorted(store.writes) == ["agent-production", "agent-test", "pr-safe"]
+    assert _roles("token-role-check") == 0
+
+
+def test_a_token_role_that_is_not_the_pushed_one_is_not_written(token_roles, capsys):
+    store, root = token_roles
+    del store.roles["agent-test"]
+    path = root / bao_map.POLICY_DIR_REL / "token-roles" / "pr-safe.json"
+    path.write_text(path.read_text() + "\n")
+    _commit(root)
+    assert _roles("token-role-apply", "--write") == 2
+    assert "pr-safe" in capsys.readouterr().err
+    assert store.writes == []
+
+
+# ---------------------------------------------------------------- the doors
+
+
+def test_an_open_door_does_not_change_which_token_is_judged(rig, monkeypatch):
+    monkeypatch.setattr(bao_env, "open_window", lambda _env=None: ("test", {"token": _tok("w")}))
+    assert rig
+    assert bao_env.read_token("release") == _tok("w")
+    assert bao_policies.main(["check"]) == 0
+
+
+def test_a_release_file_that_is_switched_off_is_not_judged(rig, capsys):
+    _fake, cfg = rig
+    (cfg / "bao-release-token").unlink()
+    assert bao_policies.main(["check"]) == 1
+    assert "token release: unreadable" in capsys.readouterr().out
+    path = cfg.parents[1] / "root" / ".ci" / "config" / "bao-secret-map.json"
+    path.write_text(json.dumps({**MAP, "classes": {"doors": {"enforced": True}}}))
+    assert bao_policies.main(["check"]) == 0

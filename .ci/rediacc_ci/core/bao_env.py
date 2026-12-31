@@ -19,6 +19,8 @@ STORE-FROM-ENV IS FOR THE NAMES OPENBAO HOLDS ALONE (`classes.openbao_only`). An
 
 MISSING ASKS THE STORE. `missing` reads every name of the map and prints the ones OpenBao holds no value for, exit 1 when there are any. It is run by hand: the `bao_map` gate compares committed files alone, and on 2026-12-24 the store held 23 of the 308 mapped names.
 
+THROUGH A DOOR. `rediacc_ci.ops.bao_door` leaves the token of an open door in `$XDG_RUNTIME_DIR/rediacc/bao-door-<door>.json`. The `release` token is then the production door's, else the test door's, else the one in `bao-release-token`, which is no longer read once `classes.doors.enforced` of the map is true. A window whose time is up counts as closed, and one made by another server than the address in force is passed over. The test door reads exact paths and writes nothing; a refusal says when the production door is needed. `admin` and `pr` know no door.
+
 NO VALUE IS PRINTED. `exec` puts values only in the child's environment; `get` prints `NAME PATH present|absent` and writes a value only to a 0600 file named by `--to-file`; `store-from-env` prints `NAME PATH match|MISMATCH` after reading the write back.
 
 Seams: BAO_ENV_ROOT (the repository root), BAO_ACTION_DIR (where bao_client.py is), BAO_ADDR (default from the map), BAO_RETRY_DELAYS (seconds between attempts).
@@ -33,6 +35,7 @@ import os
 import re
 import stat
 import sys
+import time
 from typing import TYPE_CHECKING, TextIO
 
 from rediacc_ci import paths, proc
@@ -50,6 +53,9 @@ TOKEN_FILES = {"release": "bao-release-token", "admin": "bao-admin-token", "pr":
 # The secret-supply `token_file` value that means "read with the admin token". It is the Bitwarden admin account's file name, which `bws_env.read_profile_token` opens literally, so the profiles keep it until Bitwarden retires (agent/plans/PLAN-openbao-migration.md OB10); here it only selects the token KIND, and the OpenBao token itself comes from TOKEN_FILES["admin"].
 ADMIN_PROFILE_FILE = "bws-admin-token"
 MODE_MASK = 0o077
+# door -> the policy and the token role of its window, in the order `read_token` asks them.
+DOOR_POLICIES = {"production": "agent-production", "test": "agent-test"}
+DOOR_COMMAND = "PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door "
 # An OpenBao service, batch or recovery token, or the legacy `s.` form.
 TOKEN_RE = re.compile(r"(?:hv[sbr]|[sbr])\.[A-Za-z0-9_-]{20,}")
 FORBIDDEN_FLAGS = ("--token", "--value", "--secret")
@@ -137,31 +143,123 @@ def token_path(kind: str, env: Mapping[str, str] | None = None) -> str:
     return os.path.join(token_dir(env), TOKEN_FILES[kind])
 
 
-def token_or_blank(kind: str, env: Mapping[str, str] | None = None) -> str:
-    """The first line of `bao-<kind>-token`, "" when the file is missing or empty. Raises RefusalError when group or other can read it or its directory."""
-    path = token_path(kind, env)
+def _private_text(path: str) -> str:
+    """The text of a token file, "" when it is missing. Raises RefusalError when group or other can read it or its directory."""
     try:
-        st = os.stat(path)
+        modes = [(p, stat.S_IMODE(os.stat(p).st_mode)) for p in (path, os.path.dirname(path))]
     except OSError:
         return ""
-    wide = []
-    if stat.S_IMODE(st.st_mode) & MODE_MASK:
-        wide.append("%s is mode %04o" % (path, stat.S_IMODE(st.st_mode)))
-    dst = os.stat(os.path.dirname(path))
-    if stat.S_IMODE(dst.st_mode) & MODE_MASK:
-        wide.append("%s is mode %04o" % (os.path.dirname(path), stat.S_IMODE(dst.st_mode)))
+    wide = ["%s is mode %04o" % (p, mode) for p, mode in modes if mode & MODE_MASK]
     if wide:
         raise RefusalError(
             "refusing to read the token: %s. Fix it with: chmod 700 %s && chmod 600 %s"
             % ("; ".join(wide), os.path.dirname(path), path)
         )
-    with open(path, encoding="utf-8") as fh:
-        return fh.readline().strip()
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return fh.read()
+    except FileNotFoundError:
+        return ""
+
+
+def doors_enforced(doc: dict) -> bool:
+    """`classes.doors.enforced` of the map: whether the release token file is switched off. Anything but a plain false counts as on; a map without the block is off."""
+    classes = doc.get("classes")
+    doors = classes.get("doors") if isinstance(classes, dict) else None
+    return isinstance(doors, dict) and doors.get("enforced", False) is not False
+
+
+def _file_switched_off(env: Mapping[str, str] | None = None) -> bool:
+    """`doors_enforced` of the map in force. Without a readable map it is off: no path can be read from the store then either, and the caller's own refusal names the map."""
+    try:
+        return doors_enforced(load_map() if env is None else load_map(env))
+    except RefusalError:
+        return False
+
+
+def open_command(door: str) -> str:
+    return DOOR_COMMAND + (
+        "open production --why '<purpose>'" if door == "production" else "open " + door
+    )
+
+
+def window_path(door: str, env: Mapping[str, str] | None = None) -> str:
+    """Where the window of `door` is kept, "" without an XDG_RUNTIME_DIR: no other place is known to be memory and this user's alone."""
+    base = (os.environ if env is None else env).get("XDG_RUNTIME_DIR", "")
+    return os.path.join(base, "rediacc", "bao-door-%s.json" % door) if base else ""
+
+
+def read_window(door: str, env: Mapping[str, str] | None = None) -> dict | None:
+    """The window of `door`, None when it is closed or its time is up. Raises RefusalError for one that others can read or that is broken: passing it over would read with another token than the person who opened it expects."""
+    path = window_path(door, env)
+    text = _private_text(path) if path else ""
+    if not text:
+        return None
+    try:
+        doc = json.loads(text)
+        whole = all(isinstance(doc[k], str) and doc[k] for k in ("token", "accessor", "addr"))
+        end = float(doc["end"])
+    except (ValueError, TypeError, KeyError):
+        whole = False
+    if not whole:
+        raise RefusalError("%s is broken; remove it with: %sclose %s" % (path, DOOR_COMMAND, door))
+    return doc if end > time.time() else None
+
+
+def open_window(env: Mapping[str, str] | None = None) -> tuple[str, dict] | None:
+    """(door, window) of the door the release token comes through now, None when none is open."""
+    for door in DOOR_POLICIES:
+        window = read_window(door, env)
+        if window and window["addr"] == addr(load_map(env), env):
+            return door, window
+    return None
+
+
+def file_token_or_blank(kind: str, env: Mapping[str, str] | None = None) -> str:
+    """The first line of `bao-<kind>-token`, "" when the file is missing or empty, whatever door is open."""
+    return _private_text(token_path(kind, env)).partition("\n")[0].strip()
+
+
+def token_or_blank(kind: str, env: Mapping[str, str] | None = None) -> str:
+    """The token of `kind`, "" when there is none: for `release` the window's, and the file's only while no door is open and the switch is off."""
+    if kind == "release":
+        opened = open_window(env)
+        if opened:
+            return opened[1]["token"]
+        if _file_switched_off(env):
+            return ""
+    return file_token_or_blank(kind, env)
+
+
+def _refuse_closed(door: str, env: Mapping[str, str] | None = None) -> None:
+    """Raises RefusalError naming `door` when no door is open and the release file is switched off."""
+    if _file_switched_off(env) and not open_window(env):
+        raise RefusalError(
+            "the %s door of the secret safe is closed. A person opens it in a terminal of their own: %s"
+            % (door, open_command(door))
+        )
 
 
 def read_token(kind: str, env: Mapping[str, str] | None = None) -> str:
-    """The token of `kind`. Raises RefusalError when its file is missing, empty, or readable by group or other."""
+    """The token of `kind`. Raises RefusalError when there is none, or its file is readable by group or other. A caller that knows which door it needs asks `token_for`."""
     token = token_or_blank(kind, env)
+    if token:
+        return token
+    if kind == "release":
+        _refuse_closed("test", env)
+    return file_token(kind, env)
+
+
+def token_for(kind: str, door: str, env: Mapping[str, str] | None = None) -> str:
+    """`read_token`, whose refusal of a closed safe names `door`."""
+    if kind == "release":
+        _refuse_closed(door, env)
+    return read_token(kind) if env is None else read_token(kind, env)
+
+
+def file_token(kind: str, env: Mapping[str, str] | None = None) -> str:
+    """The token in `bao-<kind>-token`, whatever door is open: for the tools that look after the file itself."""
+    token = file_token_or_blank(kind, env)
     if token:
         return token
     path = token_path(kind, env)
@@ -230,6 +328,23 @@ def write_kind(doc: dict, path: str) -> str:
     return default_kind(doc, path)
 
 
+def door_for(doc: dict, path: str) -> str:
+    """The door that reads `path`: `test` when its policy does, else `production`."""
+    return "test" if DOOR_POLICIES["test"] in policies_reading(doc, path) else "production"
+
+
+def _is_test_window(token: str, env: Mapping[str, str] | None = None) -> bool:
+    window = read_window("test", env)
+    return window is not None and window["token"] == token
+
+
+def _beyond_test_door(what: list[str]) -> RefusalError:
+    return RefusalError(
+        "only the test door is open, and %s needs the production door. A person opens it in a terminal of their own: %s"
+        % (", ".join(what), open_command("production"))
+    )
+
+
 def read_value(
     doc: dict, token: str, path: str, *, kind: str = "", env: Mapping[str, str] | None = None
 ) -> str | None:
@@ -240,6 +355,13 @@ def read_value(
     except bc.BaoError as exc:
         if exc.kind == bc.ABSENT:
             return None
+        if exc.kind == bc.CREDENTIAL and _is_test_window(token, env):
+            if door_for(doc, path) == "production":
+                raise _beyond_test_door([path]) from None
+            raise RefusalError(
+                "OpenBao refused the token of the test door for %s, which that door reads by the map: it was revoked, or the live policy is older than the map (rediacc_ci.ops.bao_policies check). Open the door again: %s"
+                % (path, open_command("test"))
+            ) from None
         if exc.kind == bc.CREDENTIAL and kind:
             raise RefusalError(
                 "OpenBao refused the token in %s for %s, so it has expired, was revoked or may not read that path: renew it with scripts/dev/bao-rotate.py --kind %s and run this again. A token that is already dead cannot be renewed, and the admin token may not make another one: the operator does that with the root token, see 'A dead token' in docs/agent-reference/secrets.md."
@@ -253,6 +375,9 @@ def read_values(
 ) -> dict[str, str]:
     """name -> value for each mapped name OpenBao holds, read side by side: one entry is one request. The first refusal ends it: every refusal fails the whole read, and an unresponsive server makes each further one wait through its own retries."""
     mapped = [n for n in dict.fromkeys(names) if doc["secrets"].get(n)]
+    beyond = [n for n in mapped if door_for(doc, doc["secrets"][n]) == "production"]
+    if beyond and _is_test_window(token, env):
+        raise _beyond_test_door(beyond)
     client()  # loaded once, before the threads would each load it
 
     refusals: list[RefusalError] = []
@@ -279,6 +404,8 @@ def write_value(doc: dict, token: str, path: str, value: str) -> None:
     try:
         bc.kv_write(addr(doc), token, path, value, **_kw(doc))
     except bc.BaoError as exc:
+        if exc.kind == bc.CREDENTIAL and _is_test_window(token):
+            raise _beyond_test_door(["writing " + path]) from None
         raise RefusalError("writing %s failed: %s (%s)" % (path, exc, exc.kind)) from None
 
 
@@ -304,6 +431,13 @@ class OpenBaoSource:
         return token_path(profile_kind(token_file), env)
 
     def no_token(self, env: dict) -> list[str]:
+        if _file_switched_off(env):
+            return [
+                TAG
+                + "the doors of the secret safe are closed. A person opens one in a terminal of their own.",
+                "  Bench and tests:          %s" % open_command("test"),
+                "  Releases and production:  %s" % open_command("production"),
+            ]
         return [
             TAG
             + "the token file %s is missing or empty; only the operator creates it (mode 0600, directory 0700)."
@@ -329,13 +463,16 @@ class OpenBaoSource:
 def lookup(
     names: list[str] | None, env: Mapping[str, str]
 ) -> tuple[list[tuple[str, str]], dict[str, str]]:
-    """What `bws_env.load` asks of OpenBao: (specs, name -> value), with the release token alone, as it reads Bitwarden. `None` is every name that token's policy reads. A name it may not read is absent, which is what Bitwarden's release project answers too."""
+    """What `bws_env.load` asks of OpenBao: (specs, name -> value), with the release token alone, as it reads Bitwarden. `None` is every name that token's policy reads. A name it may not read is absent, which is what Bitwarden's release project answers too. Through the test door, every name is what that door reads, and a name asked for beyond it is a refusal."""
     doc = load_map(env)
     policy = str(((doc.get("local_tokens") or {}).get("release") or {}).get("policy") or "")
     readable = sorted(n for n, p in doc["secrets"].items() if policy in policies_reading(doc, p))
+    asked = {n for n, _l in bws_env.parse_specs(readable if names is None else list(names))}
+    needs = {door_for(doc, doc["secrets"][n]) for n in readable if n in asked}
+    token = token_for("release", "production" if "production" in needs else "test", env)
+    if names is None and _is_test_window(token, env):
+        readable = [n for n in readable if door_for(doc, doc["secrets"][n]) == "test"]
     specs = bws_env.parse_specs(readable if names is None else list(names))
-    token = read_token("release", env)
-    asked = {n for n, _l in specs}
     return specs, read_values(doc, token, "release", [n for n in readable if n in asked], env)
 
 
@@ -425,7 +562,7 @@ def _get_verb(argv: list[str]) -> int:
     if not path:
         raise RefusalError("%s is not in %s" % (name, MAP_REL))
     kind = kind or default_kind(doc, path)
-    value = read_value(doc, read_token(kind), path, kind=kind)
+    value = read_value(doc, token_for(kind, door_for(doc, path)), path, kind=kind)
     if not value:
         print("%s %s absent" % (name, path))
         return 1
@@ -516,8 +653,9 @@ def second_store(values: Mapping[str, str]) -> list[str]:
             failed.append(name)
             continue
         try:
-            write_value(doc, read_token(write_kind(doc, path)), path, value)
-            took = read_value(doc, read_token(default_kind(doc, path)), path) == value
+            write_value(doc, token_for(write_kind(doc, path), "production"), path, value)
+            reader = token_for(default_kind(doc, path), "production")
+            took = read_value(doc, reader, path) == value
             why = "MISMATCH after the write"
         except RefusalError as exc:
             took, why = False, str(exc).splitlines()[0]
@@ -623,7 +761,7 @@ def _store_verb(argv: list[str], stdin_value: str | None) -> int:
         reader, writer = kind or default_kind(doc, path), kind or write_kind(doc, path)
         for k in (reader, writer):
             if k not in tokens:
-                tokens[k] = read_token(k)
+                tokens[k] = token_for(k, "production")
         write_value(doc, tokens[writer], path, value)
         back = read_value(doc, tokens[reader], path)
         verdict = "match" if back == value else "MISMATCH"
@@ -694,7 +832,7 @@ def _missing_verb(argv: list[str]) -> int:
             kinds[name] = default_kind(doc, doc["secrets"][name])
         except RefusalError:
             unreadable.append(name)
-    tokens = {kind: read_token(kind) for kind in sorted(set(kinds.values()))}
+    tokens = {kind: token_for(kind, "production") for kind in sorted(set(kinds.values()))}
     client()  # loaded once, before the threads would each load it
 
     def held(name: str) -> bool:

@@ -4,6 +4,8 @@
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root [--write]
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-check --as root
     PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-apply --as root [--write]
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies token-role-check --as root
+    PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies token-role-apply --as root [--write]
 
 WHY. The `bao_map` gate compares committed files with each other and deliberately never asks the server, so a policy the map changed and nobody applied drifts unseen: on 2026-12-17 the local release token was refused on `ci/deploy/` while the committed policies granted it. `check` is the live half: it reads every policy the map renders (`sys/policies/acl/<name>`) and every local token's own binding (`auth/token/lookup-self` with that token's file), and exits 1 naming each difference.
 
@@ -13,15 +15,19 @@ WHAT IS COMPARED. A policy is parsed into its `path "..." { capabilities = [...]
   policy <name>: live only         a live ACL policy the map renders nothing for (`root` and `default` are built in and skipped)
   token <kind>: carries <live>, the map says <policy>   a `local_tokens` file bound to other policies; only a re-mint changes a token's policies
 
-BOTH WRITES LIST FIRST. `apply` and `role-apply` print what they would write and exit 1; only `--write` writes. Both take their text from the commit, never from the working tree: a policy, a role or, before a write, a map that differs from HEAD is refused before any call.
+THE WRITES LIST FIRST. `apply`, `role-apply` and `token-role-apply` print what they would write and exit 1; only `--write` writes. Both take their text from the commit, never from the working tree: a policy, a role or, before a write, a map that differs from HEAD is refused before any call.
 
-WHAT `--write` ASKS FOR BESIDES. It fetches the development branch from `origin` and refuses unless the map, `policies/` and `roles/` at HEAD are exactly those at the fetched tip: a checkout behind it would put an older policy over a newer one, and a push to another branch is no review. The development branch is the one live `MMDD-N` branch of the main checkout as `commit_policy.live_branches` reads it (the landing record takes the landing branch out), or `main` between two branches. A fetch that fails refuses, and so does a detached HEAD, so a lease or the proof tree never writes. A variable of REDIRECTS refuses as well.
+WHAT `--write` ASKS FOR BESIDES. It fetches the development branch from `origin` and refuses unless the map, `policies/`, `roles/` and `token-roles/` at HEAD are exactly those at the fetched tip: a checkout behind it would put an older policy over a newer one, and a push to another branch is no review. The development branch is the one live `MMDD-N` branch of the main checkout as `commit_policy.live_branches` reads it (the landing record takes the landing branch out), or `main` between two branches. A fetch that fails refuses, and so does a detached HEAD, so a lease or the proof tree never writes. A variable of REDIRECTS refuses as well.
 
 APPLY WRITES THE COMMITTED TEXT AND NOTHING ELSE. It PUTs the committed HCL for each managed policy whose live rules differ or are absent, reads each back and re-compares, and never deletes, never touches a live-only policy, `root` or `default`, and never creates, renews or revokes a token. `check` compares with the working tree.
 
-THE LOGIN ROLES are the files under `.ci/config/bao-policies/roles/`, live at `auth/gha/role/<name>`: who may log in as what, and for how long. `role-check` compares every field and names each difference; a live field the file does not name is one too, unless it holds the value that grants nothing. `role-apply --write` writes, then reads each role back. A live role no file names is red in both verbs and is never deleted here. The token role (`token-roles/`) is not covered.
+THE LOGIN ROLES are the files under `.ci/config/bao-policies/roles/`, live at `auth/gha/role/<name>`: who may log in as what, and for how long. `role-check` compares every field and names each difference; a live field the file does not name is one too, unless it holds the value that grants nothing. `role-apply --write` writes, then reads each role back. A live role no file names is red in both verbs and is never deleted here.
 
-THE CREDENTIAL. `--as admin` (default) is `~/.config/rediacc/bao-admin-token`, `--as root` the `root_token` of `~/.config/rediacc/bao-init.json`, kept active as the recovery path until OB10 (ruling R9). The committed admin policy grants nothing on `sys/policies/acl` or `auth/gha/role`. An older live admin policy may, and an `apply` with it would lose that right the moment it writes `local-admin` and stop halfway, so `apply` and `role-apply` refuse any credential but root before any call. Both files must be 0600 in a 0700 directory. No token travels on argv, in the environment or in output.
+THE TOKEN ROLES are the files under `token-roles/`, live at `auth/token/roles/<name>`: what a token made on the role carries and how long it lives at most. `token-role-check` and `token-role-apply` treat them as the two verbs above treat the login roles.
+
+THE FILE, NOT THE DOOR. A token is judged by what its file holds, whatever door is open (`rediacc_ci.ops.bao_door`). The release file is not judged once `classes.doors.enforced` has switched it off.
+
+THE CREDENTIAL. `--as admin` (default) is `~/.config/rediacc/bao-admin-token`, `--as root` the `root_token` of `~/.config/rediacc/bao-init.json`, kept active as the recovery path until OB10 (ruling R9). The committed admin policy grants nothing on `sys/policies/acl`, `auth/gha/role` or `auth/token/roles`. An older live admin policy may, and an `apply` with it would lose that right the moment it writes `local-admin` and stop halfway, so the three write verbs refuse any credential but root before any call. Both files must be 0600 in a 0700 directory. No token travels on argv, in the environment or in output.
 
 Exit 0 in sync or applied and verified, 1 drift or a refused write, 2 a refusal before any call (argv, a credential other than root for a write verb, a token file, the map, an uncommitted change, or for `--write` one of the reasons above) or a live store that could not be read.
 
@@ -36,6 +42,7 @@ import os
 import re
 import stat
 import sys
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from rediacc_ci.core import bao_env
@@ -48,15 +55,31 @@ if TYPE_CHECKING:
 TAG = "bao_policies: "
 BUILT_IN = ("root", "default")
 INIT_FILE = "bao-init.json"
-WRITE_VERBS = ("apply", "role-apply")
+WRITE_VERBS = ("apply", "role-apply", "token-role-apply")
 # Each of these moves the tree that is read, the client that gets the root token, the file it is read from, or the server that is written.
 REDIRECTS = ("BAO_ENV_ROOT", "BAO_ADDR", "BAO_ACTION_DIR", "REDIACC_CI_ROOT", "XDG_CONFIG_HOME")
+FOLDERS = ("policies", "roles", "token-roles")
 _BLOCK_RE = re.compile(r'path\s+"([^"]+)"\s*\{(.*?)\}', re.DOTALL)
 _CAPS_RE = re.compile(r"capabilities\s*=\s*\[([^\]]*)\]")
 _COMMENT_RE = re.compile(r"^\s*#.*$", re.MULTILINE)
 
 # What an unset role field answers: the empty value of its type, or OpenBao's own default.
 ROLE_DEFAULTS = {"token_type": "default", "bound_claims_type": "string", "callback_mode": "client"}
+
+
+@dataclass(frozen=True)
+class RoleKind:
+    """One sort of role: its committed folder, its live path, and what a message calls it."""
+
+    folder: str
+    live: str
+    name: str
+    plural: str
+
+
+# The live path of the login roles is the mount the CI action logs in on.
+LOGIN = RoleKind("roles", "", "role", "login roles")
+TOKEN = RoleKind("token-roles", "auth/token/roles", "token role", "token roles")
 
 Rules = dict[str, tuple[frozenset[str], str]]
 
@@ -141,7 +164,7 @@ def root_token() -> str:
 
 
 def credential(kind: str) -> str:
-    return root_token() if kind == "root" else bao_env.read_token(kind)
+    return root_token() if kind == "root" else bao_env.file_token(kind)
 
 
 def live_policy(doc: dict, token: str, name: str) -> str | None:
@@ -168,8 +191,10 @@ def token_problems(doc: dict) -> list[str]:
         want = str((body or {}).get("policy") or "")
         if kind not in bao_env.TOKEN_FILES or not want:
             continue
+        if kind == "release" and bao_env.doors_enforced(doc):
+            continue
         try:
-            token = bao_env.read_token(kind)
+            token = bao_env.file_token(kind)
         except bao_env.RefusalError as exc:
             lines.append("token %s: unreadable (%s)" % (kind, str(exc).splitlines()[0]))
             continue
@@ -270,13 +295,13 @@ def committed_texts(doc: dict, folder: str, suffix: str) -> dict[str, str]:
     return out
 
 
-def refuse_redirected(env: Mapping[str, str]) -> None:
-    """Raises RefusalError when `env` holds a variable of REDIRECTS."""
+def refuse_redirected(env: Mapping[str, str], what: str = "--write") -> None:
+    """Raises RefusalError, in the name of `what`, when `env` holds a variable of REDIRECTS."""
     held = [name for name in REDIRECTS if env.get(name)]
     if held:
         raise bao_env.RefusalError(
-            "--write refuses while %s is set, because it can move what is read or where it is written. Unset it, then run this again"
-            % " and ".join(held)
+            "%s refuses while %s is set, because it can move what is read or where it is written. Unset it, then run this again"
+            % (what, " and ".join(held))
         )
 
 
@@ -327,7 +352,7 @@ def refuse_unreviewed() -> None:
             "fetching %s from origin failed, so nothing says what was reviewed: %s"
             % (branch, fetched.stderr.strip() or "exit %d" % fetched.returncode)
         )
-    folders = ["%s/%s" % (bao_map.POLICY_DIR_REL, name) for name in ("policies", "roles")]
+    folders = ["%s/%s" % (bao_map.POLICY_DIR_REL, name) for name in FOLDERS]
     diff = spike.git(
         root, "diff-tree", "-r", "--name-only", tip, "HEAD", "--", bao_env.MAP_REL, *folders
     )
@@ -372,12 +397,12 @@ def apply(doc: dict, token: str, want: dict[str, str], *, write: bool) -> int:
     return rc
 
 
-# ------------------------------------------------------------------ the login roles
+# ------------------------------------------------------------------ the login and the token roles
 
 
-def committed_roles(doc: dict) -> dict[str, dict]:
+def committed_roles(doc: dict, sort: RoleKind = LOGIN) -> dict[str, dict]:
     """role name -> its committed body. Raises RefusalError as `committed_texts` does."""
-    return {n: json.loads(t) for n, t in committed_texts(doc, "roles", ".json").items()}
+    return {n: json.loads(t) for n, t in committed_texts(doc, sort.folder, ".json").items()}
 
 
 def _plain(value: object) -> object:
@@ -406,26 +431,30 @@ def role_diff(live: dict, want: dict) -> list[str]:
     return lines
 
 
-def _role_path(name: str = "") -> str:
-    return "auth/%s/role%s" % (bao_env.client().JWT_MOUNT, "/" + name if name else "")
+def _role_path(sort: RoleKind, name: str = "") -> str:
+    base = sort.live or "auth/%s/role" % bao_env.client().JWT_MOUNT
+    return base + ("/" + name if name else "")
 
 
-def live_role(doc: dict, token: str, name: str) -> dict | None:
+def live_role(doc: dict, token: str, sort: RoleKind, name: str) -> dict | None:
     bc = bao_env.client()
     try:
-        data = _call(doc, "GET", _role_path(name), token).get("data")
+        data = _call(doc, "GET", _role_path(sort, name), token).get("data")
     except bc.BaoError as exc:
         if exc.kind == bc.ABSENT:
             return None
         raise
-    return data if isinstance(data, dict) else {}
+    if not isinstance(data, dict):
+        return {}
+    # A token role answers its own name too, which is no setting.
+    return {k: v for k, v in data.items() if (k, v) != ("name", name)}
 
 
-def live_role_names(doc: dict, token: str) -> list[str]:
+def live_role_names(doc: dict, token: str, sort: RoleKind) -> list[str]:
     """Every live login role. OpenBao answers the LIST of a mount without roles with a 404."""
     bc = bao_env.client()
     try:
-        data = _call(doc, "LIST", _role_path(), token).get("data") or {}
+        data = _call(doc, "LIST", _role_path(sort), token).get("data") or {}
     except bc.BaoError as exc:
         if exc.kind == bc.ABSENT:
             return []
@@ -434,34 +463,37 @@ def live_role_names(doc: dict, token: str) -> list[str]:
 
 
 def role_drift(
-    doc: dict, token: str, want: dict[str, dict]
+    doc: dict, token: str, sort: RoleKind, want: dict[str, dict]
 ) -> tuple[list[str], dict[str, dict], list[str]]:
     """(report lines, the live body of each role to write, the live roles no file names)."""
     lines: list[str] = []
     stale: dict[str, dict] = {}
     for name, body in want.items():
-        live = live_role(doc, token, name)
+        live = live_role(doc, token, sort, name)
         if live is None:
-            lines.append("role %s: absent from the live store" % name)
+            lines.append("%s %s: absent from the live store" % (sort.name, name))
             stale[name] = {}
             continue
         diff = role_diff(live, body)
         if diff:
-            lines += ["role %s: differs" % name, *diff]
+            lines += ["%s %s: differs" % (sort.name, name), *diff]
             stale[name] = live
-    extra = [name for name in live_role_names(doc, token) if name not in want]
-    lines += ["role %s: live only, no committed file names it" % name for name in extra]
+    extra = [name for name in live_role_names(doc, token, sort) if name not in want]
+    lines += ["%s %s: live only, no committed file names it" % (sort.name, n) for n in extra]
     return lines, stale, extra
 
 
-def role_check(doc: dict, token: str, want: dict[str, dict]) -> int:
-    lines, _stale, _extra = role_drift(doc, token, want)
+def role_check(doc: dict, token: str, sort: RoleKind, want: dict[str, dict]) -> int:
+    lines, _stale, _extra = role_drift(doc, token, sort, want)
     for line in lines:
         print(line)
     if lines:
-        print(TAG + "the live roles differ from %s/roles" % bao_map.POLICY_DIR_REL)
+        print(
+            TAG
+            + "the live %s differ from %s/%s" % (sort.plural, bao_map.POLICY_DIR_REL, sort.folder)
+        )
         return 1
-    print(TAG + "in sync: %d login roles" % len(want))
+    print(TAG + "in sync: %d %s" % (len(want), sort.plural))
     return 0
 
 
@@ -475,35 +507,35 @@ def _role_body(live: dict, want: dict) -> dict:
     return {**back, **want}
 
 
-def role_apply(doc: dict, token: str, want: dict[str, dict], *, write: bool) -> int:
+def role_apply(doc: dict, token: str, sort: RoleKind, want: dict[str, dict], *, write: bool) -> int:
     bc = bao_env.client()
-    lines, stale, extra = role_drift(doc, token, want)
+    lines, stale, extra = role_drift(doc, token, sort, want)
     for line in lines:
         print(line)
     if not lines:
-        print(TAG + "every live role is the committed one")
+        print(TAG + "every live %s is the committed one" % sort.name)
         return 0
     if not write:
         for name in stale:
-            print("would write role %s" % name)
+            print("would write %s %s" % (sort.name, name))
         print(TAG + "nothing was written; --write writes")
         return 1
     rc = 1 if extra else 0
     for name, live in stale.items():
         try:
-            _call(doc, "POST", _role_path(name), token, _role_body(live, want[name]))
-            back = live_role(doc, token, name)
+            _call(doc, "POST", _role_path(sort, name), token, _role_body(live, want[name]))
+            back = live_role(doc, token, sort, name)
         except bc.BaoError as exc:
-            print(TAG + "writing role %s failed (%s)" % (name, exc.kind), file=sys.stderr)
+            print(TAG + "writing %s %s failed (%s)" % (sort.name, name, exc.kind), file=sys.stderr)
             rc = 1
             continue
         diff = ["  absent"] if back is None else role_diff(back, want[name])
         if diff:
-            print(TAG + "role %s did not read back as written:" % name, file=sys.stderr)
+            print(TAG + "%s %s did not read back as written:" % (sort.name, name), file=sys.stderr)
             print("\n".join(diff), file=sys.stderr)
             rc = 1
             continue
-        print("wrote role %s" % name)
+        print("wrote %s %s" % (sort.name, name))
     return rc
 
 
@@ -540,11 +572,9 @@ def parse_args(argv: list[str]) -> argparse.Namespace:
     ap = argparse.ArgumentParser(
         prog="bao_policies", description=__doc__.split("\n\n", 1)[0], allow_abbrev=False
     )
-    ap.add_argument("verb", choices=("check", "apply", "role-check", "role-apply"))
+    ap.add_argument("verb", choices=("check", "role-check", "token-role-check", *WRITE_VERBS))
     ap.add_argument("--as", dest="kind", choices=("admin", "root"), default="admin")
-    ap.add_argument(
-        "--write", action="store_true", help="apply and role-apply: write, not only list"
-    )
+    ap.add_argument("--write", action="store_true", help="the write verbs: write, not only list")
     args = ap.parse_args(argv)
     if args.write and args.verb not in WRITE_VERBS:
         ap.error("--write belongs to %s" % " and ".join(WRITE_VERBS))
@@ -563,7 +593,7 @@ def main(argv: list[str], env: Mapping[str, str] | None = None) -> int:
     if args.verb in WRITE_VERBS and args.kind != "root":
         print(
             TAG
-            + "%s needs --as root: the committed local-admin policy grants nothing on sys/policies/acl or auth/gha/role, so a run with the admin token would lose its right once that policy is written and stop halfway"
+            + "%s needs --as root: the committed local-admin policy grants nothing on sys/policies/acl, auth/gha/role or auth/token/roles, so a run with the admin token would lose its right once that policy is written and stop halfway"
             % args.verb,
             file=sys.stderr,
         )
@@ -572,8 +602,9 @@ def main(argv: list[str], env: Mapping[str, str] | None = None) -> int:
         if args.write:
             refuse_redirected(os.environ if env is None else env)
         doc = bao_env.load_map()
-        about_roles = args.verb.startswith("role-")
-        roles = committed_roles(doc) if about_roles else {}
+        about_roles = "role-" in args.verb
+        sort = TOKEN if args.verb.startswith("token-") else LOGIN
+        roles = committed_roles(doc, sort) if about_roles else {}
         policies = committed_texts(doc, "policies", ".hcl") if args.verb == "apply" else {}
         if args.write:
             refuse_unreviewed()
@@ -583,10 +614,10 @@ def main(argv: list[str], env: Mapping[str, str] | None = None) -> int:
         return 2
     bc = bao_env.client()
     try:
-        if args.verb == "role-check":
-            return role_check(doc, token, roles)
-        if args.verb == "role-apply":
-            return role_apply(doc, token, roles, write=args.write)
+        if about_roles:
+            if args.verb in WRITE_VERBS:
+                return role_apply(doc, token, sort, roles, write=args.write)
+            return role_check(doc, token, sort, roles)
         if args.verb == "check":
             return check(doc, token)
         return apply(doc, token, policies, write=args.write)

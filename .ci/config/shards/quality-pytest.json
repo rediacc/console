@@ -1,7 +1,7 @@
 {
   "lane": "quality-pytest",
   "of": 8,
-  "generatedAt": "2026-12-30T21:50:39.367Z",
+  "generatedAt": "2026-12-31T13:43:35.051Z",
   "legs": [
     {
       "index": 1,
@@ -1038,6 +1038,7 @@
         "pytest:.ci/rediacc_ci/tests/test_ops_agent_grant_proof.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_backup_cutover_preflight.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_backup_meter_replay.py",
+        "pytest:.ci/rediacc_ci/tests/test_ops_bao_door.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_bench_ai_provider.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_linode_cluster_validation.py",
         "pytest:.ci/rediacc_ci/tests/test_ops_live_console_store.py",

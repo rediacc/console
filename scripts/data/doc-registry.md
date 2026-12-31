@@ -1452,9 +1452,9 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/breakpoint/scripts | 20 | .sh 20 |
 | .ci/breakpoint/workflow | 1 | .yml 1 |
 | .ci/config | 126 | .json 113, .txt 5, .sh 2, .cfg 1, .conf 1, .env 1, .jsonl 1, .md 1, .yaml 1 |
-| .ci/config/bao-policies/policies | 8 | .hcl 8 |
+| .ci/config/bao-policies/policies | 11 | .hcl 11 |
 | .ci/config/bao-policies/roles | 5 | .json 5 |
-| .ci/config/bao-policies/token-roles | 1 | .json 1 |
+| .ci/config/bao-policies/token-roles | 3 | .json 3 |
 | .ci/config/shards | 6 | .json 6 |
 | .ci/docker | 1 | .sh 1 |
 | .ci/docker/ci | 1 | .yml 1 |
@@ -1489,7 +1489,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/infra | 24 | .py 24 |
 | .ci/rediacc_ci/lab | 3 | .py 3 |
 | .ci/rediacc_ci/legal | 2 | .py 2 |
-| .ci/rediacc_ci/ops | 96 | .py 96 |
+| .ci/rediacc_ci/ops | 97 | .py 97 |
 | .ci/rediacc_ci/pr | 2 | .py 2 |
 | .ci/rediacc_ci/private | 10 | .py 10 |
 | .ci/rediacc_ci/proof | 7 | .py 7 |
@@ -1503,7 +1503,7 @@ Scans: every tracked path under .ci/, grouped by directory.
 | .ci/rediacc_ci/spikes | 2 | .py 2 |
 | .ci/rediacc_ci/testrun | 19 | .py 19 |
 | .ci/rediacc_ci/testrun/onprem_suites | 10 | .py 10 |
-| .ci/rediacc_ci/tests | 914 | .py 914 |
+| .ci/rediacc_ci/tests | 915 | .py 915 |
 | .ci/rediacc_ci/tests/data | 2 | .json 1, .yml 1 |
 | .ci/rediacc_ci/tests/enterprise | 3 | .py 3 |
 | .ci/rediacc_ci/tests/fixtures | 2 | .json 2 |

@@ -26,12 +26,58 @@ Edit the class list and its reason in `classes`, then run `PYTHONPATH=.ci python
 - **One store per command.** When it fails or lacks a value the command is refused; the other store is never asked. Profiles of two stores in one command are refused as well.
 - **For one command:** `REDIACC_PROFILE_STORE=openbao <command>`. It goes before the exceptions, and the children of that command inherit it. It is never exported in a shell profile. `./run.sh devbox exec` passes it on.
 - **Bench deploys** compare the rotated values with the store their profile is read from.
-- **Tokens.** OpenBao is read with `~/.config/rediacc/bao-release-token`, and profiles with their own `token_file` with `bao-admin-token`. A token is renewed before it expires with `scripts/dev/bao-rotate.py` (`--kind release`, `admin` or `pr` for one alone), on the host; one that has expired is replaced as described in *A dead token* below. The devbox binds both files read-only when they exist, and a re-minted token reaches it only once the container is recreated.
+- **Tokens.** OpenBao is read through an open door (*The two doors* below), else with `~/.config/rediacc/bao-release-token`, and profiles with their own `token_file` with `bao-admin-token`. A token is renewed before it expires with `scripts/dev/bao-rotate.py` (`--kind release`, `admin` or `pr` for one alone), on the host; one that has expired is replaced as described in *A dead token* below. The devbox binds both files read-only when they exist, and a re-minted token reaches it only once the container is recreated.
 - **Writes do not follow the setting**; the next section holds for them. `bws_env compare` always reads Bitwarden, and `bao_env exec` always reads OpenBao.
+
+## The two doors
+
+An agent reaches OpenBao through a door that a person opened, for a limited time:
+
+| Door | Open for | Reads | Writes |
+|---|---|---|---|
+| `test` | up to 12 hours | the names of bench and of the tests, by exact path | nothing |
+| `production` | up to 1 hour, with a purpose | what `bao-release-token` reads | what `bao-release-token` writes |
+
+```
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open test
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door open production --why 'deploy eu after the fix'
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door status
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_door close          # both doors; or: close test
+```
+
+`open` belongs to a person in a terminal window that no agent session started. It asks for the Bitwarden master password, reads one entry, locks the vault and puts a token in memory. `--minutes N` makes the time shorter. Everybody may run `close` and `status`. Each opening is one line in `~/.config/rediacc/bao-door.log`.
+
+**Which token is read.** `bao_env` and `bws_env` take the production door, else the test door, else `bao-release-token`. So an open test door is narrower than the old file: it refuses a production name and says so. The admin and pr tokens stay in their files and know no door.
+
+**What the test door reads** is generated into `.ci/config/bao-policies/policies/agent-test.hcl` from `classes.doors` of the map: the names that a profile in `test_profiles` binds, plus `test_names`. A new name or profile is production until it is listed there. `npm run check:ci-bao-map` prints the names of the test door that production uses too.
+
+**The switch.** While `classes.doors.enforced` is `false`, the old file is read when both doors are closed. With `true` it is not read any more, and a closed door is a refusal that names the command. The switch does not delete the file or revoke its token; both are done by hand. The admin token and `bao-init.json` stay readable for every process of the user until they leave this computer.
+
+### Set up the opener, once
+
+First the policies and the token roles go live, from the main checkout after the push:
+
+```
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root --write
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies token-role-apply --as root --write
+```
+
+Then a person makes the opener token and puts it into a new Bitwarden entry named `OpenBao door opener`, in a terminal of their own. No value appears on the screen or in an argument:
+
+```
+cd ~/.config/rediacc && export BW_SESSION="$(bw unlock --raw)"
+jq -er '"X-Vault-Token: " + .root_token' bao-init.json |
+  curl -q -fsS -H @- -d '{"policies":["door-opener"],"no_default_policy":true,"period":"768h","display_name":"door-opener"}' https://bao.rediacc.io/v1/auth/token/create-orphan |
+  jq -ec '{type:1,name:"OpenBao door opener",login:{username:"door-opener",password:.auth.client_token}}' |
+  bw encode | bw create item | jq -r '"made: " + .name'
+bw lock; unset BW_SESSION
+```
+
+The opener lives for 32 days and every opening renews it. After 32 days without one, delete the entry and run the block again. Two entries with this name are refused; `--entry <id>` picks one. A block that stops halfway can leave a live token: *A dead token* below lists it with `KIND` replaced, as `token-door-opener` in place of `token-local-$KIND`.
 
 ## Policies and login roles on the live server
 
-`.ci/config/bao-policies/` holds what each token may read (`policies/`) and who may log in from CI (`roles/`). Both are rendered from the map.
+`.ci/config/bao-policies/` holds what each token may read (`policies/`), who may log in from CI (`roles/`) and what a token role hands out (`token-roles/`). All are rendered from the map.
 
 ```
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies check --as root                # policies and local tokens
@@ -40,9 +86,11 @@ PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies apply --as root --write   
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-check --as root           # login roles, every difference by field
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-apply --as root           # lists what it would write
 PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies role-apply --as root --write   # writes and reads back
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies token-role-check --as root     # token roles, the same way
+PYTHONPATH=.ci python3 -m rediacc_ci.ops.bao_policies token-role-apply --as root     # lists; --write writes
 ```
 
-The role commands and `apply` take their text from the commit only: a policy or a role changed in the working tree is refused until it is committed. `--write` also needs the committed map, fetches the development branch from `origin` and refuses unless the map, the policies and the roles of the checkout are exactly those of that branch. So it runs in the main checkout, after the push, and a checkout that is behind pulls first. It refuses as well while `BAO_ENV_ROOT`, `BAO_ADDR`, `BAO_ACTION_DIR` or `REDIACC_CI_ROOT` is set. Both write verbs take the root token only: the admin policy grants nothing on either path. A live role that no file names stays red and is deleted by hand.
+The role commands and `apply` take their text from the commit only: a policy or a role changed in the working tree is refused until it is committed. `--write` also needs the committed map, fetches the development branch from `origin` and refuses unless the map, the policies and both sorts of roles of the checkout are exactly those of that branch. So it runs in the main checkout, after the push, and a checkout that is behind pulls first. It refuses as well while `BAO_ENV_ROOT`, `BAO_ADDR`, `BAO_ACTION_DIR` or `REDIACC_CI_ROOT` is set. The write verbs take the root token only: the admin policy grants nothing on these paths. A live role that no file names stays red and is deleted by hand.
 
 ## A dead token
 

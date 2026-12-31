@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -164,7 +165,11 @@ def test_write_places_every_name_by_its_reader(tree):
     assert s["ENTERPRISE_PEPPER"] == "enterprise/_shared/ENTERPRISE_PEPPER"
     assert s["ROT_TOKEN"] == "admin/ROT_TOKEN"
     assert doc["pending"] == ["OLD_ONE", "UNUSED_ONE"]
-    assert doc["classes"] == {**CLASSES, "reasons": {}}
+    assert doc["classes"] == {
+        **CLASSES,
+        "doors": {"enforced": False, "test_names": [], "test_profiles": []},
+        "reasons": {},
+    }
     assert list(s) == sorted(s)
     assert (tree / gate.POLICY_DIR_REL / "policies" / "main.hcl").is_file()
     assert (tree / gate.POLICY_DIR_REL / "roles" / "release.json").is_file()
@@ -328,7 +333,7 @@ def test_real_tree_is_green_and_accounts_for_every_name():
     assert proc.returncode == 0, proc.stdout + proc.stderr
     committed = json.loads((ROOT / gate.MAP_REL).read_text())
     bws = json.loads((ROOT / gate.BWS_MAP_REL).read_text())
-    listed = {n for names in committed["classes"].values() for n in names}
+    listed = {n for c in gate.CLASS_PREFIX for n in committed["classes"][c]}
     placed = set(committed["secrets"]) | set(committed["pending"])
     assert set(bws["secrets"]) | listed == placed
     assert not any(p.startswith("ci/release/") for p in committed["secrets"].values())
@@ -444,3 +449,64 @@ def test_main_accepts_its_two_flags():
     assert gate.parse_args(["--write"]).write is True
     assert not gate.parse_args([]).write
     assert gate.main(["--selftest"]) == 0
+
+
+# ---------------------------------------------------------------- the doors
+
+
+def _doors(root: Path, **kw: object) -> None:
+    _edit_map(root, lambda d: d["classes"].setdefault("doors", {}).update(kw))
+
+
+def _hcl(root: Path, policy: str) -> str:
+    return (root / gate.POLICY_DIR_REL / "policies" / ("%s.hcl" % policy)).read_text()
+
+
+def _rules(root: Path, policy: str) -> list[tuple[str, str]]:
+    return re.findall(r'path "(.*?)" \{\n  capabilities = (.*)', _hcl(root, policy))
+
+
+def test_the_test_door_reads_what_a_listed_profile_binds_and_nothing_else(tree):
+    _doors(tree, test_profiles=["dev"], test_names=["LOC_15"])
+    _write(tree)
+    want = [*LOCAL_NAMES[:10], "LOC_15"]
+    assert _rules(tree, "agent-test") == [("ci/data/local/" + n, '["read"]') for n in want]
+    proc = _run(tree)
+    assert proc.returncode == 0, proc.stderr
+    assert "test reads 11 name(s) by exact path" in proc.stdout
+
+
+def test_a_name_that_production_uses_too_is_printed(tree):
+    _doors(tree, test_profiles=["dev"])
+    supply = json.loads(json.dumps(SUPPLY))
+    supply["consumers"]["ship"] = {"why": "f", "required": ["LOC_02"], "optional": []}
+    _put(tree / gate.SUPPLY_REL, supply)
+    _write(tree)
+    assert "THE TEST DOOR OPENS 1 name(s) production uses too: LOC_02" in _run(tree).stdout
+
+
+def test_a_profile_that_leaves_the_supply_or_reads_as_admin_is_red(tree):
+    _doors(tree, test_profiles=["gone", "adm"])
+    _write(tree)
+    _red(tree, "gone, which is no profile", "adm, which reads with the admin token")
+
+
+def test_an_edit_of_the_door_lists_without_a_write_is_red(tree):
+    _write(tree)
+    _doors(tree, test_profiles=["dev"])
+    _red(tree, "stale")
+
+
+def test_the_doors_of_the_real_tree():
+    committed = json.loads((ROOT / gate.MAP_REL).read_text())
+    assert _rules(ROOT, "agent-production") == _rules(ROOT, "local-release")
+    names = gate.test_door_names(committed)
+    assert len(names) == len(_rules(ROOT, "agent-test"))
+    assert {caps for _path, caps in _rules(ROOT, "agent-test")} == {'["read"]'}
+    for name in ("ROOT_PASSWORD", "ROOT_TOTP_SEED", "ROOT_API_TOKEN_EU", "LINODE_API_TOKEN"):
+        assert name in committed["secrets"]
+        assert name not in names
+    # The bench deploys push the production X25519 key, so it is the one piece of root material behind the test door.
+    assert [n for n in names if gate.ROOT_MATERIAL_RE.fullmatch(n)] == [
+        "ACCOUNT_X25519_PRIVATE_KEY"
+    ]
