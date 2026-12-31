@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: lv
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Veicot push uz citu ierīci, attēla kopija paliek abās ierīcēs, tāpēc nākamais push nosūta tikai atšķirību. `--push-bases` uzskaita šīs kopijas un neko citu nenoņem. Noņem tikai tādu kopiju, kas noteikti tāda ir: ierīcē vai kādā konfigurācijā ir ieraksts par šo push. Kopija, ko kāds atvēris kā lietotni, paliek, tāpat kā viss, par ko izpilde nav pārliecināta. Vispirms tā uzskaita atbrīvojamo vietu un pajautā. Nākamais šo lietotņu push vienu reizi nosūta visu attēlu. Mākslīgais intelekts un izpilde tīmekļa konsolē saņem tikai sarakstu.
+Veicot push uz citu ierīci, attēla kopija paliek abās ierīcēs, tāpēc nākamais push nosūta tikai atšķirību. `--push-bases` uzskaita šīs kopijas un neko citu nenoņem. Noņem tikai tādu kopiju, kas noteikti tāda ir: ierīcē vai kādā konfigurācijā ir ieraksts par šo push. Kopija, ko kāds atvēris kā lietotni, paliek, tāpat kā viss, par ko izpilde nav pārliecināta. Vispirms tā uzskaita atbrīvojamo vietu un pajautā. Nākamais šo lietotņu push vienu reizi nosūta visu attēlu. Mākslīgais intelekts un izpilde tīmekļa konsolē saņem tikai sarakstu. Izdzēsts repozitorijs paņem līdzi savas kopijas abās ierīcēs un pasaka, kuras kādā ierīcē ir palikušas. Tās vēlāk noņem `--push-bases`.
 
 ## Konfigurācijas tīrīšana
 

@@ -13863,7 +13863,7 @@
   {
     "id": "search-62066",
     "content": "Ta bort det som push har sparat",
-    "body": "rdc machine prune server-1 --push-bases --dry-run rdc machine prune server-1 --push-bases En push till en annan maskin sparar en kopia av avbildningen på båda maskinerna, så att nästa push bara skickar skillnaden. --push-bases listar de här kopiorna och tar inte bort något annat. Bara en kopia som säkert är en sådan tas bort: maskinen eller en konfiguration har en uppgift om den pushen. En kopia som någon har öppnat som app ligger kvar, liksom allt som körningen inte är säker på. Den listar först utrymmet och frågar. Nästa push av de här apparna skickar hela avbildningen en gång. En AI och en körning i webbkonsolen får bara listan.",
+    "body": "rdc machine prune server-1 --push-bases --dry-run rdc machine prune server-1 --push-bases En push till en annan maskin sparar en kopia av avbildningen på båda maskinerna, så att nästa push bara skickar skillnaden. --push-bases listar de här kopiorna och tar inte bort något annat. Bara en kopia som säkert är en sådan tas bort: maskinen eller en konfiguration har en uppgift om den pushen. En kopia som någon har öppnat som app ligger kvar, liksom allt som körningen inte är säker på. Den listar först utrymmet och frågar. Nästa push av de här apparna skickar hela avbildningen en gång. En AI och en körning i webbkonsolen får bara listan. Ett raderat repository tar med sig sina kopior på båda maskinerna och säger vilka en maskin har behållit. Dem tar --push-bases bort senare.",
     "excerpt": "rdc machine prune server-1 --push-bases --dry-run rdc machine prune server-1 --push-bases En push till en annan maskin sparar en kopia av avbildningen...",
     "category": "Documentation",
     "page": "/sv/docs/pruning",

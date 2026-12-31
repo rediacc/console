@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: fi
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Push toiselle koneelle jättää levykuvasta kopion molemmille koneille, jotta seuraava push lähettää vain erot. `--push-bases` luettelee nämä kopiot eikä poista mitään muuta. Vain varmasti tällainen kopio poistetaan: koneella tai jossakin konfiguraatiossa on merkintä kyseisestä pushista. Kopio, jonka joku on avannut sovelluksena, jää paikalleen, samoin kaikki, mistä ajo ei ole varma. Se luettelee ensin vapautuvan tilan ja kysyy. Näiden sovellusten seuraava push lähettää koko levykuvan kerran. Tekoäly ja verkkokonsolissa tehty ajo saavat vain luettelon.
+Push toiselle koneelle jättää levykuvasta kopion molemmille koneille, jotta seuraava push lähettää vain erot. `--push-bases` luettelee nämä kopiot eikä poista mitään muuta. Vain varmasti tällainen kopio poistetaan: koneella tai jossakin konfiguraatiossa on merkintä kyseisestä pushista. Kopio, jonka joku on avannut sovelluksena, jää paikalleen, samoin kaikki, mistä ajo ei ole varma. Se luettelee ensin vapautuvan tilan ja kysyy. Näiden sovellusten seuraava push lähettää koko levykuvan kerran. Tekoäly ja verkkokonsolissa tehty ajo saavat vain luettelon. Poistettu säilö vie kopionsa mukanaan molemmilta koneilta ja kertoo, mitkä jokin kone on säilyttänyt. Ne poistaa myöhemmin `--push-bases`.
 
 ## Konfiguraation siivous
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: hu
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Egy másik gépre küldött push mindkét gépen megtart egy másolatot a lemezképről, így a következő push csak a különbséget küldi el. A `--push-bases` felsorolja ezeket a másolatokat, és semmi mást nem távolít el. Csak olyan másolat törlődik, amely biztosan ilyen: a gépen vagy valamelyik konfigurációban nyoma van a pushnak. Az a másolat, amelyet valaki alkalmazásként megnyitott, megmarad, és megmarad minden, amiben a futás nem biztos. Előbb felsorolja a felszabadítható helyet, és rákérdez. Ezeknek az alkalmazásoknak a következő pushja egyszer a teljes lemezképet elküldi. A mesterséges intelligencia és a webkonzolban indított futás csak a listát kapja meg.
+Egy másik gépre küldött push mindkét gépen megtart egy másolatot a lemezképről, így a következő push csak a különbséget küldi el. A `--push-bases` felsorolja ezeket a másolatokat, és semmi mást nem távolít el. Csak olyan másolat törlődik, amely biztosan ilyen: a gépen vagy valamelyik konfigurációban nyoma van a pushnak. Az a másolat, amelyet valaki alkalmazásként megnyitott, megmarad, és megmarad minden, amiben a futás nem biztos. Előbb felsorolja a felszabadítható helyet, és rákérdez. Ezeknek az alkalmazásoknak a következő pushja egyszer a teljes lemezképet elküldi. A mesterséges intelligencia és a webkonzolban indított futás csak a listát kapja meg. A törölt tároló mindkét gépről magával viszi a másolatait, és megmondja, melyeket tartotta meg valamelyik gép. Ezeket később a `--push-bases` távolítja el.
 
 ## Konfiguráció takarítása
 

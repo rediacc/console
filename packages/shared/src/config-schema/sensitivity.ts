@@ -368,6 +368,11 @@ const RAW_REGISTRY: Record<PointerTemplate, SensitivityMeta> = {
   // A request to the account server that is still open, by the GUID of a repository the config lists already.
   '/state/openMarkCancels/*/since': { kind: 'public' },
   '/state/openMarkCancels/*/tried': { kind: 'public' },
+  // Which base copies of pushes are still on machines that the config lists already.
+  '/leftCopies/pushBases/*/repository': { kind: 'public' },
+  '/leftCopies/pushBases/*/guid': { kind: 'public' },
+  '/leftCopies/pushBases/*/machines/*': { kind: 'public' },
+  '/leftCopies/pushBases/*/since': { kind: 'public' },
   // Where a copy lies on a machine that the config lists already, by the GUID of a fork.
   '/leftCopies/temporaryForks/*/machine': { kind: 'public' },
   '/leftCopies/temporaryForks/*/datastore': { kind: 'public' },

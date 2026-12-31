@@ -10,6 +10,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const h = vi.hoisted(() => ({
   config: undefined as unknown,
   archived: [] as string[],
+  /** The base copies that were cleared, and how much was in the archive by then. */
+  cleared: [] as string[],
   info: [] as string[],
   settled: [] as string[],
   printed: [] as unknown[],
@@ -67,6 +69,12 @@ vi.mock('../../utils/agent-guard.js', async (orig) => ({
   ...(await orig<object>()),
   isAgentEnvironment: () => h.agent,
 }));
+vi.mock('../../services/repo/push-bases.js', () => ({
+  clearPushBases: ({ name }: { name: string }) => {
+    h.cleared.push(`${name}, archived: ${h.archived.length}`);
+    return Promise.resolve();
+  },
+}));
 const temporary = vi.hoisted(() => ({ end: vi.fn() }));
 vi.mock('../../services/repo/temporary-forks.js', () => ({ endTemporaryFork: temporary.end }));
 // The machine-side path must not run for a gone machine.
@@ -101,6 +109,7 @@ function config(machines: string[]): RdcConfig {
 
 beforeEach(() => {
   h.archived = [];
+  h.cleared = [];
   h.info = [];
   h.settled = [];
   h.printed = [];
@@ -192,6 +201,12 @@ describe('repo delete when the machine is gone', () => {
       '11111111-1111-4111-8111-111111111111'
     );
     expect(h.archived).toEqual(['obsram:latest']);
+  });
+
+  it('clears the base copies of its pushes before the entry goes to the archive', async () => {
+    h.config = config(['hostinger']);
+    await handleRepoDelete('obsram:latest', { yes: true });
+    expect(h.cleared).toEqual(['obsram:latest, archived: 0']);
   });
 
   it('writes nothing on --dry-run', async () => {

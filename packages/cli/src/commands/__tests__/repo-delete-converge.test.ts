@@ -20,6 +20,8 @@ vi.mock('../repo-delete-settle.js', () => ({
   settleRepoLicense: settle.license,
 }));
 
+const bases = vi.hoisted(() => ({ clear: vi.fn() }));
+vi.mock('../../services/repo/push-bases.js', () => ({ clearPushBases: bases.clear }));
 const temporary = vi.hoisted(() => ({ end: vi.fn() }));
 vi.mock('../../services/repo/temporary-forks.js', () => ({ endTemporaryFork: temporary.end }));
 
@@ -194,6 +196,20 @@ describe('repo delete of a fork whose temporary copy is on another machine', () 
       resolve.exec.mock.invocationCallOrder[0]
     );
     process.exitCode = 0;
+  });
+
+  it('clears the base copies of its pushes after the disk and before the entry', async () => {
+    temporary.end.mockReset();
+    bases.clear.mockReset().mockResolvedValue(undefined);
+    resolve.ref.mockResolvedValue({ ...base, imageAbsent: true });
+    // Nothing lies aside on the machine.
+    const stdout = '{"deleted":[],"error":null,"lives":false}';
+    resolve.exec.mockResolvedValue({ success: true, exitCode: 0, stdout, stderr: '' });
+    await run('mautic:readcap', '-y');
+    expect(bases.clear).toHaveBeenCalledExactlyOnceWith({ name: 'mautic:readcap', guid: 'g1' });
+    expect(bases.clear.mock.invocationCallOrder[0]).toBeLessThan(
+      settle.entry.mock.invocationCallOrder[0]
+    );
   });
 
   it('leaves it alone on a dry run', async () => {

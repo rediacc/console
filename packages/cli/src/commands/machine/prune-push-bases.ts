@@ -21,6 +21,7 @@ import {
   askPushBases,
   type BaseOrder,
   type BaseStore,
+  forgetLeftBases,
   isSettled,
   type PushBase,
   roomOf,
@@ -161,6 +162,10 @@ async function remove(
     t('commands.machine.prune.pushBases.removed', { count: removed.length, room: roomOf(removed) })
   );
   const settled = answer.orders.filter((one) => isSettled(one, answer));
+  await forgetLeftBases(
+    machine,
+    settled.map(({ guid }) => guid)
+  );
   if (settled.length < guids.length) setExitCode(1);
   return answer.orders;
 }

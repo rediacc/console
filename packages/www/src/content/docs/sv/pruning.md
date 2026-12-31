@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: sv
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-En push till en annan maskin sparar en kopia av avbildningen på båda maskinerna, så att nästa push bara skickar skillnaden. `--push-bases` listar de här kopiorna och tar inte bort något annat. Bara en kopia som säkert är en sådan tas bort: maskinen eller en konfiguration har en uppgift om den pushen. En kopia som någon har öppnat som app ligger kvar, liksom allt som körningen inte är säker på. Den listar först utrymmet och frågar. Nästa push av de här apparna skickar hela avbildningen en gång. En AI och en körning i webbkonsolen får bara listan.
+En push till en annan maskin sparar en kopia av avbildningen på båda maskinerna, så att nästa push bara skickar skillnaden. `--push-bases` listar de här kopiorna och tar inte bort något annat. Bara en kopia som säkert är en sådan tas bort: maskinen eller en konfiguration har en uppgift om den pushen. En kopia som någon har öppnat som app ligger kvar, liksom allt som körningen inte är säker på. Den listar först utrymmet och frågar. Nästa push av de här apparna skickar hela avbildningen en gång. En AI och en körning i webbkonsolen får bara listan. Ett raderat repository tar med sig sina kopior på båda maskinerna och säger vilka en maskin har behållit. Dem tar `--push-bases` bort senare.
 
 ## Rensning av konfigurationen
 

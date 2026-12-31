@@ -34,6 +34,8 @@ const h = vi.hoisted(() => ({
   resolved: {} as Record<string, unknown>,
   record: {} as Record<string, unknown>,
   archived: [] as string[],
+  /** The base copies that were cleared, and how much was in the archive by then. */
+  cleared: [] as string[],
   /** What the archived record says of the kept disk. */
   aside: undefined as object | undefined,
   saveFails: false,
@@ -101,6 +103,12 @@ vi.mock('../../services/config/config-resources.js', () => ({
     listArchivedRepositories: () => Promise.resolve(h.records),
     listRepositories: () => Promise.resolve(h.others),
     getRepositoryGuidMap: () => Promise.resolve({}),
+  },
+}));
+vi.mock('../../services/repo/push-bases.js', () => ({
+  clearPushBases: ({ name }: { name: string }) => {
+    h.cleared.push(`${name}, archived: ${h.archived.length}`);
+    return Promise.resolve();
   },
 }));
 vi.mock('../../services/config/network-id-discovery.js', () => ({
@@ -222,6 +230,7 @@ beforeEach(() => {
     resolved: { name: 'shop', repoKey: 'shop:latest', machineName: 'm1' },
     record: { repositoryGuid: GUID },
     archived: [],
+    cleared: [],
     aside: undefined,
     saveFails: false,
     fetched: [],
@@ -292,6 +301,7 @@ describe('an original is set aside for the week', () => {
     ]);
     expect(retired()).toHaveLength(1);
     expect(h.marks).toEqual([{ keptUntil: '2027-01-01T20:15:00Z' }]);
+    expect(h.cleared).toEqual(['shop:latest, archived: 0']);
     expect(h.archived).toEqual(['shop:latest']);
     expect(h.aside).toEqual({
       asideUntil: '2027-01-01T20:15:00Z',

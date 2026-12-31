@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: ro
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Un push către alt sistem păstrează o copie a imaginii pe ambele sisteme, astfel încât următorul push să trimită doar diferența. `--push-bases` listează aceste copii și nu elimină nimic altceva. Se elimină numai o copie care este sigur una: sistemul sau o configurație are o înregistrare a acelui push. O copie pe care cineva a deschis-o ca aplicație rămâne, la fel ca tot ce rularea nu știe sigur. Mai întâi listează spațiul și cere confirmare. Următorul push al acestor aplicații trimite o dată întreaga imagine. Un AI și o rulare din consola web primesc doar lista.
+Un push către alt sistem păstrează o copie a imaginii pe ambele sisteme, astfel încât următorul push să trimită doar diferența. `--push-bases` listează aceste copii și nu elimină nimic altceva. Se elimină numai o copie care este sigur una: sistemul sau o configurație are o înregistrare a acelui push. O copie pe care cineva a deschis-o ca aplicație rămâne, la fel ca tot ce rularea nu știe sigur. Mai întâi listează spațiul și cere confirmare. Următorul push al acestor aplicații trimite o dată întreaga imagine. Un AI și o rulare din consola web primesc doar lista. Un depozit șters își ia cu el copiile de pe ambele sisteme și spune pe care le-a păstrat un sistem. Pe acestea le elimină mai târziu `--push-bases`.
 
 ## Curățarea configurației
 

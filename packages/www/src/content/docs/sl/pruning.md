@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: sl
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Push na drug stroj obdrži kopijo slike na obeh strojih, zato naslednji push pošlje samo razliko. `--push-bases` izpiše te kopije in ne odstrani ničesar drugega. Odstrani se samo kopija, ki to zagotovo je: stroj ali katera od konfiguracij ima zapis o tem pushu. Kopija, ki jo je nekdo odprl kot aplikacijo, ostane, prav tako vse, o čemer zagon ni prepričan. Najprej izpiše, koliko prostora se sprosti, in vpraša. Naslednji push teh aplikacij enkrat pošlje celotno sliko. Umetna inteligenca in zagon v spletni konzoli dobita samo seznam.
+Push na drug stroj obdrži kopijo slike na obeh strojih, zato naslednji push pošlje samo razliko. `--push-bases` izpiše te kopije in ne odstrani ničesar drugega. Odstrani se samo kopija, ki to zagotovo je: stroj ali katera od konfiguracij ima zapis o tem pushu. Kopija, ki jo je nekdo odprl kot aplikacijo, ostane, prav tako vse, o čemer zagon ni prepričan. Najprej izpiše, koliko prostora se sprosti, in vpraša. Naslednji push teh aplikacij enkrat pošlje celotno sliko. Umetna inteligenca in zagon v spletni konzoli dobita samo seznam. Izbrisan repozitorij vzame s seboj svoje kopije na obeh strojih in pove, katere je kateri od strojev obdržal. Te pozneje odstrani `--push-bases`.
 
 ## Čiščenje konfiguracije
 

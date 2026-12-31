@@ -24,6 +24,7 @@ import {
 import { type Where, whereIsDisk } from '../services/repo/disk-whereabouts.js';
 import { deleteCommand, exactRef } from '../services/repo/exact-ref.js';
 import { configMachines } from '../services/repo/kept-disks.js';
+import { clearPushBases } from '../services/repo/push-bases.js';
 import {
   type CopyDisk,
   findPushedCopy,
@@ -219,7 +220,9 @@ async function saved<T>({ key, machine }: PushedCopy, write: () => Promise<T>): 
 }
 
 async function forget(copy: PushedCopy, where: Where): Promise<void> {
-  const { key: repository, record, home } = copy;
+  const { key: repository, record, home, machine } = copy;
+  // Before the push record goes, which is all that names them.
+  await clearPushBases({ name: repository, guid: record.repositoryGuid, only: machine });
   const others = await saved(copy, () => forgetPush(copy));
   if (where === 'there' || others.some((one) => one !== home)) return;
   if (where === 'gone' && isFork(record)) {

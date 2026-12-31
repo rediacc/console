@@ -33,6 +33,7 @@ import {
   weekUnknown,
 } from '../services/repo/deleted-week.js';
 import { deleteCommand, exactRef, keyRef } from '../services/repo/exact-ref.js';
+import { clearPushBases } from '../services/repo/push-bases.js';
 import { endTemporaryFork } from '../services/repo/temporary-forks.js';
 import { ERROR_CODES } from '../types/errors.js';
 import { logForAi } from '../utils/ai-asking.js';
@@ -110,6 +111,7 @@ export async function handleDeleteSuccess(
   } else {
     outputService.success(t('commands.repo.delete.completed'));
   }
+  await clearPushBases({ name, guid: repoConfig.repositoryGuid });
   // ORDER: machine first, config second, and the pair is made safe by retry instead of by swapping. Config-first would risk the worse half-state: a config with no entry for an image that still exists on the machine (an orphaned encrypted volume nothing can name or reach). Machine-first leaves at worst an entry whose image is gone, and the retry converges: the presence probe in resolveRepoRef reports the image absent, the machine dispatch is skipped, and this settle step runs again.
   // The steps after this save (backup schedule reconcile, cloud backup settle, license settle) are deliberately DEFERRED to the retry rather than run before the throw: all three read the config entry this save settles (retention, archive and license state hang off it), so running them against an unsettled entry would act on stale state. The retry converges to this same function with the image absent, and runs them then.
   try {
@@ -227,6 +229,8 @@ async function settleKeptAside(s: DeleteSettlement, answer: DeleteKeepAnswer): P
     isInUse: true,
   });
   await settleRepoLicense(name, repoConfig);
+  // The next push after an undelete sends the whole image, so the week needs no base copy.
+  await clearPushBases({ name, guid: repoConfig.repositoryGuid });
   // Last, since a repeated delete does all of this again until the entry is in the archive.
   await keepRecord(name, machineName, {
     asideUntil: utcTime(earliestEnd(answer)),

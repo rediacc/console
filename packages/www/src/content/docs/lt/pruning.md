@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: lt
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Atliekant push į kitą įrenginį, atvaizdo kopija lieka abiejuose įrenginiuose, todėl kitas push siunčia tik skirtumą. `--push-bases` išvardija šias kopijas ir nieko kito nepašalina. Pašalinama tik ta kopija, kuri tikrai yra tokia: įrenginys ar kuri nors konfigūracija turi įrašą apie tą push. Kopija, kurią kas nors atidarė kaip programėlę, lieka, kaip ir viskas, dėl ko paleidimas nėra tikras. Pirmiausia išvardijama atlaisvinama vieta ir paklausiama. Kitas šių programėlių push vieną kartą nusiunčia visą atvaizdą. Dirbtinis intelektas ir paleidimas žiniatinklio konsolėje gauna tik sąrašą.
+Atliekant push į kitą įrenginį, atvaizdo kopija lieka abiejuose įrenginiuose, todėl kitas push siunčia tik skirtumą. `--push-bases` išvardija šias kopijas ir nieko kito nepašalina. Pašalinama tik ta kopija, kuri tikrai yra tokia: įrenginys ar kuri nors konfigūracija turi įrašą apie tą push. Kopija, kurią kas nors atidarė kaip programėlę, lieka, kaip ir viskas, dėl ko paleidimas nėra tikras. Pirmiausia išvardijama atlaisvinama vieta ir paklausiama. Kitas šių programėlių push vieną kartą nusiunčia visą atvaizdą. Dirbtinis intelektas ir paleidimas žiniatinklio konsolėje gauna tik sąrašą. Ištrinta saugykla pasiima savo kopijas iš abiejų įrenginių ir pasako, kurios liko kuriame nors įrenginyje. Jas vėliau pašalina `--push-bases`.
 
 ## Konfigūracijos išvalymas
 

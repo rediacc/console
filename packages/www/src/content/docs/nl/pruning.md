@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: nl
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Een push naar een andere machine bewaart een kopie van de image op beide machines, zodat de volgende push alleen het verschil verstuurt. `--push-bases` toont deze kopieën en verwijdert niets anders. Alleen een kopie die dat zeker is, wordt verwijderd: de machine of een configuratie heeft de push geregistreerd. Een kopie die iemand als app heeft geopend, blijft staan, net als alles waarover de uitvoering niet zeker is. Eerst wordt de ruimte getoond en om bevestiging gevraagd. De volgende push van deze apps verstuurt de hele image één keer. Een AI en een uitvoering in de webconsole krijgen alleen de lijst.
+Een push naar een andere machine bewaart een kopie van de image op beide machines, zodat de volgende push alleen het verschil verstuurt. `--push-bases` toont deze kopieën en verwijdert niets anders. Alleen een kopie die dat zeker is, wordt verwijderd: de machine of een configuratie heeft de push geregistreerd. Een kopie die iemand als app heeft geopend, blijft staan, net als alles waarover de uitvoering niet zeker is. Eerst wordt de ruimte getoond en om bevestiging gevraagd. De volgende push van deze apps verstuurt de hele image één keer. Een AI en een uitvoering in de webconsole krijgen alleen de lijst. Een verwijderde repository neemt zijn kopieën op beide machines mee en noemt de kopieën die een machine heeft behouden. Die verwijdert `--push-bases` later.
 
 ## De configuratie opschonen
 

@@ -13863,7 +13863,7 @@
   {
     "id": "search-70658",
     "content": "移除推送所保留的內容",
-    "body": "rdc machine prune server-1 --push-bases --dry-run rdc machine prune server-1 --push-bases 推送到另一台機器時，兩台機器上都會保留一份映像檔副本，讓下一次推送只需傳送差異。--push-bases 會列出這些副本，且不移除任何其他內容。只有確定屬於這類的副本才會移除：機器或某個設定檔中有該次推送的紀錄。已經有人當作應用程式開啟的副本會保留，執行時無法確定的內容也一律保留。它會先列出可騰出的空間並詢問確認。這些應用程式的下一次推送會完整傳送一次映像檔。AI 以及在網頁主控台中的執行只會取得清單。",
+    "body": "rdc machine prune server-1 --push-bases --dry-run rdc machine prune server-1 --push-bases 推送到另一台機器時，兩台機器上都會保留一份映像檔副本，讓下一次推送只需傳送差異。--push-bases 會列出這些副本，且不移除任何其他內容。只有確定屬於這類的副本才會移除：機器或某個設定檔中有該次推送的紀錄。已經有人當作應用程式開啟的副本會保留，執行時無法確定的內容也一律保留。它會先列出可騰出的空間並詢問確認。這些應用程式的下一次推送會完整傳送一次映像檔。AI 以及在網頁主控台中的執行只會取得清單。刪除儲存庫時，它在兩台機器上的副本也會一併刪除，並會說明哪些副本仍留在機器上。之後可用 --push-bases 刪除這些副本。",
     "excerpt": "rdc machine prune server-1 --push-bases --dry-run rdc machine prune server-1 --push-bases 推送到另一台機器時，兩台機器上都會保留一份映像檔副本，讓下一次推送只需傳送差異。--push-bases 會列出這些副本...",
     "category": "Documentation",
     "page": "/zh-Hant/docs/pruning",

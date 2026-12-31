@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: id
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Push ke mesin lain menyimpan salinan image di kedua mesin, sehingga push berikutnya hanya mengirim selisihnya. `--push-bases` menampilkan salinan-salinan ini dan tidak membuang apa pun selain itu. Hanya salinan yang sudah pasti salinan push yang dibuang: mesin atau suatu konfigurasi memiliki catatan push tersebut. Salinan yang sudah dibuka seseorang sebagai aplikasi tetap ada, begitu pula segala hal yang tidak diyakini oleh proses. Proses menampilkan ruang yang akan dibebaskan lebih dulu lalu bertanya. Push berikutnya untuk aplikasi-aplikasi ini mengirim seluruh image satu kali. AI dan proses di konsol web hanya mendapat daftarnya.
+Push ke mesin lain menyimpan salinan image di kedua mesin, sehingga push berikutnya hanya mengirim selisihnya. `--push-bases` menampilkan salinan-salinan ini dan tidak membuang apa pun selain itu. Hanya salinan yang sudah pasti salinan push yang dibuang: mesin atau suatu konfigurasi memiliki catatan push tersebut. Salinan yang sudah dibuka seseorang sebagai aplikasi tetap ada, begitu pula segala hal yang tidak diyakini oleh proses. Proses menampilkan ruang yang akan dibebaskan lebih dulu lalu bertanya. Push berikutnya untuk aplikasi-aplikasi ini mengirim seluruh image satu kali. AI dan proses di konsol web hanya mendapat daftarnya. Repositori yang dihapus membawa serta salinannya di kedua mesin, dan menyebutkan salinan yang masih disimpan sebuah mesin. `--push-bases` menghapusnya nanti.
 
 ## Prune konfigurasi
 

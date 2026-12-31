@@ -22,6 +22,9 @@ vi.mock('../../adapters/config-file-storage.js', () => ({ configFileStorage: {} 
 vi.mock('../../services/config/config-base.js', () => ({
   ConfigServiceBase: class {
     requireSelfHosted() {}
+    getEffectiveConfigName() {
+      return 'rediacc';
+    }
     getCurrent() {
       return Promise.resolve({ version: 1, resources: { machines: { m1: {} } } });
     }

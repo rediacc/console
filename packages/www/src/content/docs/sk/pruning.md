@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: sk
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Push na iný stroj ponechá kópiu obrazu na oboch strojoch, takže ďalší push pošle len rozdiel. `--push-bases` tieto kópie vypíše a nič iné neodstráni. Odstráni sa len kópia, ktorá ňou určite je: stroj alebo niektorá konfigurácia má o danom push záznam. Kópia, ktorú niekto otvoril ako aplikáciu, zostane, rovnako ako všetko, čím si príkaz nie je istý. Najprv vypíše, koľko miesta sa uvoľní, a opýta sa. Ďalší push týchto aplikácií pošle raz celý obraz. AI a spustenie vo webovej konzole dostanú iba zoznam.
+Push na iný stroj ponechá kópiu obrazu na oboch strojoch, takže ďalší push pošle len rozdiel. `--push-bases` tieto kópie vypíše a nič iné neodstráni. Odstráni sa len kópia, ktorá ňou určite je: stroj alebo niektorá konfigurácia má o danom push záznam. Kópia, ktorú niekto otvoril ako aplikáciu, zostane, rovnako ako všetko, čím si príkaz nie je istý. Najprv vypíše, koľko miesta sa uvoľní, a opýta sa. Ďalší push týchto aplikácií pošle raz celý obraz. AI a spustenie vo webovej konzole dostanú iba zoznam. Odstránený repozitár si vezme so sebou svoje kópie na oboch strojoch a povie, ktoré si niektorý stroj ponechal. Tie neskôr odstráni `--push-bases`.
 
 ## Prečistenie konfigurácie
 

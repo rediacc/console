@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: de
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Ein Push auf eine andere Maschine behält auf beiden Maschinen eine Kopie des Images, damit der nächste Push nur den Unterschied überträgt. `--push-bases` listet diese Kopien auf und entfernt nichts anderes. Entfernt wird nur eine Kopie, die sicher eine solche ist: Die Maschine oder eine Config hat einen Eintrag über den Push. Eine Kopie, die jemand als App geöffnet hat, bleibt, ebenso alles, bei dem sich der Lauf nicht sicher ist. Er listet zuerst den Speicherplatz auf und fragt nach. Der nächste Push dieser Apps überträgt das ganze Image einmal. Eine KI und ein Lauf in der Web-Konsole erhalten nur die Liste.
+Ein Push auf eine andere Maschine behält auf beiden Maschinen eine Kopie des Images, damit der nächste Push nur den Unterschied überträgt. `--push-bases` listet diese Kopien auf und entfernt nichts anderes. Entfernt wird nur eine Kopie, die sicher eine solche ist: Die Maschine oder eine Config hat einen Eintrag über den Push. Eine Kopie, die jemand als App geöffnet hat, bleibt, ebenso alles, bei dem sich der Lauf nicht sicher ist. Er listet zuerst den Speicherplatz auf und fragt nach. Der nächste Push dieser Apps überträgt das ganze Image einmal. Eine KI und ein Lauf in der Web-Konsole erhalten nur die Liste. Ein gelöschtes Repository nimmt seine Kopien auf beiden Maschinen mit und nennt die, die eine Maschine behalten hat. Diese entfernt `--push-bases` später.
 
 ## Config-Bereinigung
 

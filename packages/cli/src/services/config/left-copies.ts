@@ -7,7 +7,7 @@ import type { RdcConfig } from '../../types/index.js';
 import { updateSyncedConfig } from './synced-write.js';
 
 type LeftCopies = NonNullable<RdcConfig['leftCopies']>;
-type ListKey = 'temporaryForks';
+type ListKey = 'pushBases' | 'temporaryForks';
 
 /** Change one of the lists. It throws when the config cannot be written. */
 export async function editLeftCopies<K extends ListKey>(

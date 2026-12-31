@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: tr
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Başka bir makineye yapılan push, imajın bir kopyasını iki makinede de tutar; böylece sonraki push yalnızca farkı gönderir. `--push-bases` bu kopyaları listeler ve başka hiçbir şeyi kaldırmaz. Yalnızca kesin olarak böyle olan bir kopya kaldırılır: makinede veya bir yapılandırmada o push işleminin kaydı vardır. Birinin uygulama olarak açtığı kopya ve çalıştırmanın emin olmadığı her şey yerinde kalır. Önce boşalacak alanı listeler ve sorar. Bu uygulamaların sonraki push işlemi imajın tamamını bir kez gönderir. Bir yapay zekâ ve web konsolunda yapılan bir çalıştırma yalnızca listeyi alır.
+Başka bir makineye yapılan push, imajın bir kopyasını iki makinede de tutar; böylece sonraki push yalnızca farkı gönderir. `--push-bases` bu kopyaları listeler ve başka hiçbir şeyi kaldırmaz. Yalnızca kesin olarak böyle olan bir kopya kaldırılır: makinede veya bir yapılandırmada o push işleminin kaydı vardır. Birinin uygulama olarak açtığı kopya ve çalıştırmanın emin olmadığı her şey yerinde kalır. Önce boşalacak alanı listeler ve sorar. Bu uygulamaların sonraki push işlemi imajın tamamını bir kez gönderir. Bir yapay zekâ ve web konsolunda yapılan bir çalıştırma yalnızca listeyi alır. Silinen bir depo, iki makinedeki kopyalarını da beraberinde götürür ve bir makinenin hangilerini sakladığını söyler. Bunları daha sonra `--push-bases` kaldırır.
 
 ## Yapılandırma temizliği
 

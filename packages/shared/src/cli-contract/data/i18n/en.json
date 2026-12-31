@@ -2937,6 +2937,7 @@
   "commands.repo.importCheck.verdict.needs-container": "needs a container first",
   "commands.repo.importCheck.verdict.ready": "ready",
   "commands.repo.importCheck.verdict.unknown": "unknown",
+  "commands.repo.list.baseCopies": "Not listed, since they are no apps: {{count}} base copies that pushes have kept to send only the difference next time. See them with: {{command}}",
   "commands.repo.list.completed": "List completed",
   "commands.repo.list.datastoreOption": "List the repositories in this datastore (resolved to whichever machine currently holds it)",
   "commands.repo.list.description": "List repositories on a machine",

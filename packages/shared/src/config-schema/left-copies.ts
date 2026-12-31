@@ -8,6 +8,21 @@ import { absolutePath, resourceName } from './primitives.js';
 export const LeftCopiesSchema = z
   .object({
     /**
+     * Base copies of pushes that are still on these machines while no push record names them any more, by the GUID of the copy: a
+     * delete has not removed them there (packages/cli/src/services/config/left-push-bases.ts). `guid` is that of the app.
+     */
+    pushBases: z
+      .record(
+        z.string(),
+        z.object({
+          repository: z.string(),
+          guid: z.string(),
+          machines: z.array(resourceName),
+          since: z.string(),
+        })
+      )
+      .optional(),
+    /**
      * Where the temporary copy of `repo fork --to <machine>` lies, by the GUID of the fork: the entry names the machine it goes to
      * (packages/cli/src/services/repo/temporary-forks.ts). The note goes with the copy.
      */

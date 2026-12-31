@@ -26,6 +26,8 @@ const h = vi.hoisted(() => ({
   answers: {} as Record<string, { success?: boolean; stdout?: string; error?: string }>,
   configs: {} as Record<string, unknown>,
   archived: [] as string[],
+  /** The base copies that were cleared, and whether the push record was still there. */
+  cleared: [] as string[],
   asides: [] as object[],
   said: [] as string[],
   printed: [] as object[],
@@ -77,6 +79,13 @@ vi.mock('../../services/config/config-resources.js', () => ({
       h.asides.push(...news);
       return Promise.resolve();
     },
+  },
+}));
+vi.mock('../../services/repo/push-bases.js', () => ({
+  clearPushBases: ({ name, only }: { name: string; only?: string }) => {
+    const isRecorded = only !== undefined && only in (entryOf(name)?.pushState ?? {});
+    h.cleared.push(`${name} on ${only}, still recorded: ${isRecorded}`);
+    return Promise.resolve();
   },
 }));
 vi.mock('../../adapters/config-file-storage.js', () => ({
@@ -200,7 +209,8 @@ beforeEach(() => {
   h.aside = {};
   h.silent = new Set();
   h.answers = { repository_delete_keep: refusedAsCopy };
-  for (const list of [h.calls, h.archived, h.asides, h.said, h.printed, h.asked]) list.length = 0;
+  for (const list of [h.cleared, h.calls, h.archived, h.asides, h.said, h.printed, h.asked])
+    list.length = 0;
   Object.assign(h, {
     yes: true,
     meanwhile: undefined,
@@ -224,6 +234,7 @@ describe('repo delete of a pushed copy', () => {
     }
     expect(tagsOf().test.pushState).toBeUndefined();
     expect(h.archived).toEqual([]);
+    expect(h.cleared).toEqual(['shop:test on away, still recorded: true']);
     expect(all()).toContain('pushed.deleted');
   });
 

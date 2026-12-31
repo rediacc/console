@@ -16,6 +16,7 @@ import type { ArchivedRepository, RdcConfig } from '../../types/index.js';
 import { isAiAsking } from '../../utils/ai-asking.js';
 import { stateMismatch } from '../../utils/cli-exit-error.js';
 import { configService } from '../config/config-resources.js';
+import { basesIn } from '../config/left-push-bases.js';
 import { isSameServer, type Server, serverOf } from '../config/same-server.js';
 import { shortArchived } from '../config/short-name.js';
 import { outputService } from '../core/output.js';
@@ -77,7 +78,7 @@ interface ConfigScanResult {
   lineages: Map<string, Set<string>>;
   /** GUID of an image -> its entry, as `name:tag`. */
   names: Map<string, string>;
-  /** GUID of a base copy -> the entry, as `name:tag`, whose push record names it. */
+  /** GUID of a base copy -> the entry, as `name:tag`, that it was pushed for. */
   bases: Map<string, string>;
   configsRead: string[];
 }
@@ -129,19 +130,9 @@ function recordNamed(
   scan.guidSources.set(keyOf(repositoryGuid), sources);
 }
 
-/** Record the base copies that the push records of a config name. */
+/** Record the base copies that a config names. */
 function recordBases({ bases }: ConfigScanResult, config: RdcConfig | null): void {
-  const records = Object.entries(config?.state?.repos ?? {}).flatMap(([family, tags]) =>
-    Object.entries(tags).flatMap(([tag, { pushState = {} }]) =>
-      Object.values(pushState).map(({ verifiedBase }) => ({
-        ref: `${family}:${tag}`,
-        verifiedBase,
-      }))
-    )
-  );
-  for (const { ref, verifiedBase } of records) {
-    if (verifiedBase) bases.set(keyOf(verifiedBase), ref);
-  }
+  for (const [base, ref] of basesIn(config)) bases.set(base, ref);
 }
 
 const messageOf = (error: unknown): string =>

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: da
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Et push til en anden maskine gemmer en kopi af imaget på begge maskiner, så næste push kun sender forskellen. `--push-bases` viser disse kopier og fjerner intet andet. Kun en kopi, der med sikkerhed er sådan en, fjernes: Maskinen eller en konfiguration har registreret det pågældende push. En kopi, som nogen har åbnet som app, bliver liggende, og det samme gør alt, som kørslen ikke er sikker på. Den viser først, hvor meget plads der kan frigøres, og spørger. Næste push af disse apps sender hele imaget én gang. En AI og en kørsel i webkonsollen får kun listen.
+Et push til en anden maskine gemmer en kopi af imaget på begge maskiner, så næste push kun sender forskellen. `--push-bases` viser disse kopier og fjerner intet andet. Kun en kopi, der med sikkerhed er sådan en, fjernes: Maskinen eller en konfiguration har registreret det pågældende push. En kopi, som nogen har åbnet som app, bliver liggende, og det samme gør alt, som kørslen ikke er sikker på. Den viser først, hvor meget plads der kan frigøres, og spørger. Næste push af disse apps sender hele imaget én gang. En AI og en kørsel i webkonsollen får kun listen. Et slettet repository tager sine kopier med sig på begge maskiner og siger, hvilke en maskine har beholdt. Dem fjerner `--push-bases` senere.
 
 ## Config prune
 

@@ -12,7 +12,7 @@ import { storedGrandTag } from './grand-tag.js';
 
 /** The machine a family's placement resolves to, or undefined when it names none. */
 export function placementMachine(
-  config: RdcConfig,
+  config: Pick<RdcConfig, 'state'>,
   placement: { machine: string } | { datastore: string } | undefined
 ): string | undefined {
   if (!placement) return undefined;

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: es
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Un push a otra máquina conserva una copia de la imagen en las dos máquinas, para que el siguiente push envíe solo la diferencia. `--push-bases` lista estas copias y no quita nada más. Solo se quita una copia que lo es con certeza: la máquina o una configuración tiene un registro del push. Una copia que alguien haya abierto como aplicación se queda, igual que todo aquello de lo que la ejecución no esté segura. Primero lista el espacio y pregunta. El siguiente push de estas aplicaciones envía la imagen completa una vez. Una IA y una ejecución en la consola web solo reciben la lista.
+Un push a otra máquina conserva una copia de la imagen en las dos máquinas, para que el siguiente push envíe solo la diferencia. `--push-bases` lista estas copias y no quita nada más. Solo se quita una copia que lo es con certeza: la máquina o una configuración tiene un registro del push. Una copia que alguien haya abierto como aplicación se queda, igual que todo aquello de lo que la ejecución no esté segura. Primero lista el espacio y pregunta. El siguiente push de estas aplicaciones envía la imagen completa una vez. Una IA y una ejecución en la consola web solo reciben la lista. Un repositorio eliminado se lleva sus copias de ambas máquinas y dice cuáles ha conservado una máquina. `--push-bases` las elimina más tarde.
 
 ## Limpieza de la configuración
 

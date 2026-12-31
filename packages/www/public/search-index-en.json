@@ -17368,7 +17368,7 @@
   {
     "id": "search-19401",
     "content": "Remove what pushes have kept",
-    "body": "rdc machine prune server-1 --push-bases --dry-run rdc machine prune server-1 --push-bases A push to another machine keeps a copy of the image on both machines, so that the next push sends only the difference. --push-bases lists these copies and removes nothing else. Only a copy that is certainly one is removed: the machine or a config has a record of the push. A copy that somebody has opened as an app stays, and so does everything the run is not sure about. It lists the room first and asks. The next push of these apps sends the whole image once. An AI and a run in the web console only get the list.",
+    "body": "rdc machine prune server-1 --push-bases --dry-run rdc machine prune server-1 --push-bases A push to another machine keeps a copy of the image on both machines, so that the next push sends only the difference. --push-bases lists these copies and removes nothing else. Only a copy that is certainly one is removed: the machine or a config has a record of the push. A copy that somebody has opened as an app stays, and so does everything the run is not sure about. It lists the room first and asks. The next push of these apps sends the whole image once. An AI and a run in the web console only get the list. A deleted repository takes its copies with it on both machines, and says which ones a machine has kept. --push-bases removes those later.",
     "excerpt": "rdc machine prune server-1 --push-bases --dry-run rdc machine prune server-1 --push-bases A push to another machine keeps a copy of the image on both...",
     "category": "Documentation",
     "page": "/en/docs/pruning",

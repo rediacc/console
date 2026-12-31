@@ -86,6 +86,20 @@ describe('config prune: references to a machine no longer in the config', () => 
     expect(disk().state?.repos?.shop.latest.pushState).toEqual({ hostinger: PUSH });
   });
 
+  it('keeps the names of base copies that a dropped push record had', async () => {
+    const gone = { ...PUSH, verifiedBase: 'b-gone' };
+    const push = { hostinger: { ...PUSH, verifiedBase: 'b-here' }, 'obs-lab': gone };
+    const { state } = disk();
+    if (state?.repos) state.repos.shop.latest.pushState = push;
+    await applyConfigPrune({});
+    expect(disk().leftCopies?.pushBases).toEqual({
+      'b-gone': {
+        ...{ repository: 'shop:latest', guid: '33333333-3333-4333-8333-333333333333' },
+        ...{ machines: ['hostinger', 'obs-lab'], since: expect.any(String) },
+      },
+    });
+  });
+
   it('archives every tag of a gone-machine repo with --gone-machine-repos, credentials kept', async () => {
     const analysis = await applyConfigPrune({ goneMachineRepos: true });
 

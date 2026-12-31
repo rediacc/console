@@ -61,6 +61,7 @@ import {
   withLifecycleGrant,
 } from './config-resources-resolve.js';
 import { assertFamilyPlace } from './family-place.js';
+import { noteBasesOf } from './left-push-bases.js';
 import { machineNotFoundError, noMachinesError } from './machine-lookup.js';
 import type { ResourceState } from './resource-state.js';
 import { updateSyncedConfig } from './synced-write.js';
@@ -511,6 +512,10 @@ class ConfigService extends ConfigBackupStrategyService {
     );
     if (archived.length === 0) return [];
 
+    await noteBasesOf(
+      this.getEffectiveConfigName(),
+      archived.map((key) => [key, repos[key]])
+    );
     const deletedRepos = state.getDeletedRepositories();
     for (const key of archived) {
       deletedRepos.push(buildArchivedRecord(key, repos[key], { aside }));

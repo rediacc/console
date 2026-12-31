@@ -7,6 +7,9 @@ const m = vi.hoisted(() => ({
   info: vi.fn(),
   format: 'table',
   names: {} as Record<string, string>,
+  records: [] as object[],
+  state: {},
+  mounted: undefined as boolean | undefined,
 }));
 vi.mock('../../i18n/index.js', () => ({ t: (key: string) => key }));
 vi.mock('../../services/core/output.js', () => ({
@@ -14,7 +17,8 @@ vi.mock('../../services/core/output.js', () => ({
 }));
 vi.mock('../../services/config/config-resources.js', () => ({
   configService: {
-    listRepositories: () => Promise.resolve([]),
+    listRepositories: () => Promise.resolve(m.records),
+    getCurrent: () => Promise.resolve({ state: m.state }),
     getRepositoryGuidMap: () => Promise.resolve(m.names),
   },
 }));
@@ -22,7 +26,7 @@ vi.mock('../../services/executor/executor-factory.js', () => ({
   getExecutor: () => ({
     execute: () => {
       const rows = [...Object.keys(m.names), 'g-foreign'].map((name) => ({
-        ...{ name, size_human: '12G' },
+        ...{ name, size_human: '12G', mounted: m.mounted },
         ...(name === 'g-foreign' && { repo_name: 'other:pre-promote-20250101' }),
       }));
       return Promise.resolve({ success: true, stdout: JSON.stringify(rows) });
@@ -45,7 +49,7 @@ const { handleRepoList } = await import('../repo-batch-utils.js');
 beforeEach(() => {
   vi.clearAllMocks();
   vi.useFakeTimers({ now: new Date('2027-01-31T12:00:00Z'), toFake: ['Date'] });
-  m.format = 'table';
+  Object.assign(m, { format: 'table', records: [], mounted: false });
   m.names = {
     g1: 'shop:latest',
     g2: 'shop:pre-promote-20261225',
@@ -60,6 +64,33 @@ beforeEach(() => {
 afterEach(() => void vi.useRealTimers());
 
 const line = () => m.info.mock.calls.map(([l]) => String(l)).find((l) => l.includes('repo delete'));
+
+describe('repo list and the base copies of pushes', () => {
+  beforeEach(() => {
+    const pushState = { m2: { verifiedBase: 'g-foreign' } };
+    Object.assign(m, { format: 'json', names: { g1: 'shop:latest' } });
+    m.records = [{ name: 'shop:latest', config: { repositoryGuid: 'g1', pushState } }];
+    m.state = { repos: { shop: { latest: { pushState } } } };
+  });
+  const guids = () =>
+    (m.print.mock.calls[0][0] as Record<string, unknown>[]).map(({ guid }) => guid);
+
+  it('does not list what a push record names, and says how many there are', async () => {
+    await handleRepoList({});
+    expect(guids()).toEqual(['g1']);
+    expect(m.info).toHaveBeenCalledWith('commands.repo.list.baseCopies');
+  });
+
+  it('lists one that is mounted, and every disk that no push record names', async () => {
+    m.mounted = true;
+    await handleRepoList({});
+    expect(guids()).toEqual(['g1', 'g-foreign']);
+    m.print.mockClear();
+    Object.assign(m, { mounted: false, records: [], state: {} });
+    await handleRepoList({});
+    expect(guids()).toEqual(['g1', 'g-foreign']);
+  });
+});
 
 describe('repo list and the data that promotes have replaced', () => {
   it('names what is older than 30 days with its command, and what has no date without an age', async () => {

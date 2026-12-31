@@ -6,6 +6,15 @@ vi.mock('../../adapters/config-file-storage.js', () => ({
   configFileStorage: { update: vi.fn(), read: vi.fn(() => ({})) },
 }));
 
+const noted = vi.hoisted(() => [] as unknown[]);
+vi.mock('../config/left-push-bases.js', async (original) => ({
+  ...(await original<object>()),
+  noteBasesOf: (_config: string, entries: [string, { pushState?: object }][]) => {
+    for (const [name, { pushState }] of entries) if (pushState) noted.push([name, pushState]);
+    return Promise.resolve();
+  },
+}));
+
 let mockRepos: Record<string, Record<string, unknown>> = {};
 let mockDeleted: Record<string, unknown>[] = [];
 
@@ -133,6 +142,13 @@ describe('archive writes keep the archive bounded', () => {
       await write();
       expect(mockDeleted.map((d) => d.name)).toEqual(['only', 'b']);
     }
+  });
+
+  it('an archive write first notes the base copies that the push records name', async () => {
+    const pushState = { m2: { verifiedBase: 'b1', lastPushAt: 'then', method: 'delta' as const } };
+    mockRepos = { 'a:latest': { ...grand(), pushState }, 'b:latest': grand() };
+    await configService.archiveRepositories(['a:latest']);
+    expect(noted).toEqual([['a:latest', pushState]]);
   });
 
   it('caps forks per name independently and preserves order', () => {

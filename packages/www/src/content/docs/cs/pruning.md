@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: cs
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Push na jiný stroj ponechá kopii obrazu na obou strojích, takže další push pošle jen rozdíl. `--push-bases` tyto kopie vypíše a nic jiného neodstraní. Odstraní se jen kopie, která jí zcela jistě je: stroj nebo některá konfigurace má o daném push záznam. Kopie, kterou někdo otevřel jako aplikaci, zůstane, stejně jako všechno, čím si běh není jistý. Nejprve vypíše, kolik místa se uvolní, a zeptá se. Další push těchto aplikací pošle jednou celý obraz. AI a běh ve webové konzoli dostanou pouze seznam.
+Push na jiný stroj ponechá kopii obrazu na obou strojích, takže další push pošle jen rozdíl. `--push-bases` tyto kopie vypíše a nic jiného neodstraní. Odstraní se jen kopie, která jí zcela jistě je: stroj nebo některá konfigurace má o daném push záznam. Kopie, kterou někdo otevřel jako aplikaci, zůstane, stejně jako všechno, čím si běh není jistý. Nejprve vypíše, kolik místa se uvolní, a zeptá se. Další push těchto aplikací pošle jednou celý obraz. AI a běh ve webové konzoli dostanou pouze seznam. Smazaný repozitář si s sebou vezme své kopie na obou strojích a řekne, které na některém stroji zůstaly. Ty později odstraní `--push-bases`.
 
 ## Pročištění konfigurace
 

@@ -8,7 +8,7 @@ tags:
 subcategory: data-protection
 order: 12
 language: et
-sourceHash: "8d7de9d11a4b86ba"
+sourceHash: "75b4727cea984677"
 sourceCommit: "f76712c379583efb3f7cb266bd190d4ee5221a65"
 ---
 
@@ -65,7 +65,7 @@ rdc machine prune server-1 --push-bases --dry-run
 rdc machine prune server-1 --push-bases
 ```
 
-Push teise masinasse jätab tõmmise koopia mõlemasse masinasse, et järgmine push saadaks ainult erinevuse. `--push-bases` loetleb need koopiad ega eemalda midagi muud. Eemaldatakse ainult koopia, mis on seda kindlasti: masinas või mõnes konfiguratsioonis on selle push-toimingu kohta kirje. Koopia, mille keegi on rakendusena avanud, jääb alles, nagu ka kõik, milles käivitus kindel ei ole. Kõigepealt loetleb see vabaneva ruumi ja küsib kinnitust. Nende rakenduste järgmine push saadab korra terve tõmmise. Tehisaru ja veebikonsoolis tehtud käivitus saavad ainult loendi.
+Push teise masinasse jätab tõmmise koopia mõlemasse masinasse, et järgmine push saadaks ainult erinevuse. `--push-bases` loetleb need koopiad ega eemalda midagi muud. Eemaldatakse ainult koopia, mis on seda kindlasti: masinas või mõnes konfiguratsioonis on selle push-toimingu kohta kirje. Koopia, mille keegi on rakendusena avanud, jääb alles, nagu ka kõik, milles käivitus kindel ei ole. Kõigepealt loetleb see vabaneva ruumi ja küsib kinnitust. Nende rakenduste järgmine push saadab korra terve tõmmise. Tehisaru ja veebikonsoolis tehtud käivitus saavad ainult loendi. Kustutatud hoidla võtab oma koopiad mõlemast masinast kaasa ja ütleb, millised on mõnda masinasse jäänud. Need eemaldab hiljem `--push-bases`.
 
 ## Konfiguratsiooni kärpimine
 

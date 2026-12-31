@@ -1587,7 +1587,8 @@
           "seeOther": "Look at the one on \"{{home}}\"",
           "look": "See which machine has what, without a change",
           "accept": "If only \"{{machine}}\" has it, write that into this config"
-        }
+        },
+        "baseCopies": "Not listed, since they are no apps: {{count}} base copies that pushes have kept to send only the difference next time. See them with: {{command}}"
       },
       "create": {
         "descriptionShort": "Create a new repository",
@@ -6384,7 +6385,13 @@
       "badAnswer": "the answer of the machine could not be read",
       "older": "Nothing was removed: the renet on {{machine}} is older and does not know base copies. 'rdc machine setup {{machine}}' brings the current one",
       "atLeast": "at least {{size}}",
-      "upTo": "up to {{size}}"
+      "upTo": "up to {{size}}",
+      "goneMachine": "the machine is not in the config any more",
+      "oneConfig": "this place knows one config only, so it removes none",
+      "gone": "The base copies that the pushes of \"{{repository}}\" had kept are removed too. Room that becomes free: {{room}}",
+      "left": "Base copies of the pushes of \"{{repository}}\" are still on {{machine}}: {{reason}}. No app needs them, and the config keeps their names.",
+      "later": "Remove them later with: {{command}}",
+      "notCleared": "The base copies of the pushes of \"{{repository}}\" were not looked at: {{reason}}"
     },
     "machineFault": {
       "refused": "it refused, with the code {{code}}",

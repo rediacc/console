@@ -44,6 +44,7 @@ import {
 import { buildArchivedRecord } from './config-resources-resolve.js';
 import { flattenRepositories } from './flat-repositories.js';
 import { storedGrandTag } from './grand-tag.js';
+import { basesNamedBy, withLeftBases } from './left-push-bases.js';
 import { findGoneMachineRepos, type GoneMachineRepo, machineExists } from './machine-gone-repos.js';
 import { updateSyncedConfig } from './synced-write.js';
 
@@ -528,6 +529,7 @@ function pruneGonePushState(cfg: RdcConfig, state: PruneState): string[] {
   for (const [repo, tags] of Object.entries(state.repos ?? {})) {
     for (const [tag, runtime] of Object.entries(tags)) {
       const prefix = `state.repos.${repo}.${tag}.pushState`;
+      noteGoneBases(cfg, [repo, tag], runtime);
       dropped.push(...dropGonePushEntries(cfg, runtime, prefix));
     }
   }
@@ -535,6 +537,24 @@ function pruneGonePushState(cfg: RdcConfig, state: PruneState): string[] {
 }
 
 type RepoRuntimeRecord = NonNullable<PruneState['repos']>[string][string];
+
+/** The push records of gone machines name base copies, which are on the machine of the entry too. Their names stay in the config. */
+function noteGoneBases(
+  cfg: RdcConfig,
+  [repo, tag]: [string, string],
+  { pushState }: RepoRuntimeRecord
+): void {
+  const record = cfg.resources?.repositories?.[repo]?.tags[tag];
+  if (!record || !pushState) return;
+  const gone = Object.keys(pushState).filter((machine) => !machineExists(cfg, machine));
+  const placement = cfg.resources?.repositories?.[repo]?.placement;
+  const bases = basesNamedBy(cfg, `${repo}:${tag}`, { ...record, placement, pushState }, gone);
+  if (bases.length === 0) return;
+  cfg.leftCopies = {
+    ...cfg.leftCopies,
+    pushBases: withLeftBases(cfg.leftCopies?.pushBases, bases),
+  };
+}
 
 /** Drop one runtime record's pushState entries for gone machines; returns their paths. */
 function dropGonePushEntries(cfg: RdcConfig, runtime: RepoRuntimeRecord, prefix: string): string[] {
