@@ -515,10 +515,6 @@
       "reason": "baseline 2026-11-17: 48.9 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
     {
-      "test": ".claude.rediacc_hooks.tests.test_settings_collapse::test_verdict_set_is_unchanged[pre-bash-01]",
-      "reason": "baseline 2026-11-17: 27.2 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
-    },
-    {
       "test": ".claude.rediacc_hooks.tests.test_settings_collapse::test_verdict_set_is_unchanged[pre-bash-04]",
       "reason": "baseline 2026-11-17: 28.4 s in the 2026-11-14 full run under 18 workers; listed when the ratchet landed, drop the entry once the test runs under 10 s"
     },
@@ -581,6 +577,10 @@
     {
       "test": ".claude.rediacc_hooks.tests.test_githook_generated_artifacts::test_enrolled_artifact_against_the_real_hook[enrolled_allowed-animation-specs]",
       "reason": "measured 2026-12-30: 12.6 s CPU on GitHub, confirmed by a second timing on a quiet runner; the case commits through the real hook, which runs the real checker of the animations; drop the entry once it runs under 10 s"
+    },
+    {
+      "test": ".ci.rediacc_ci.tests.test_renet_shell_tests::test_shell_test_passes[test_run_tests.sh]",
+      "reason": "2026-12-31: 12.1 s CPU, 66.6 s wall. The script tests the time limits of the engine's test runner with 30 cases, each a run of it with stand-ins, and the cases at a limit have to wait for it; one file, so one test here"
     }
   ]
 }

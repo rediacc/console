@@ -359,7 +359,8 @@ jobs:
   extract-renet-cross:
     name: Renet (cached, cross-compile)
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    # 20 until the merge, as the others (30b9f2c893); before: 9.
+    timeout-minutes: 20
     # The ONLY job in this file that touches a registry, and it PULLS:
     # extract_renet_from_image.py does `docker create` against ghcr.io/rediacc.
     # read, not write - the top-level packages: write this replaces was
@@ -495,7 +496,8 @@ jobs:
     permissions:
       contents: read
     if: ${{ !inputs.skip_build }}
-    timeout-minutes: 5
+    # 20 until the merge, as the others (30b9f2c893); before: 5.
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
