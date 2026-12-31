@@ -121,10 +121,8 @@ def test_the_www_reader_lists_the_same_three_names() -> None:
     assert tuple(named) == up.ARTIFACTS
 
 
-def test_the_workflows_publish_the_same_names() -> None:
+def test_the_workflow_publishes_the_same_names() -> None:
     root = paths.repo_root() / ".github" / "workflows"
-    text = (root / "ci-mobile-android.yml").read_text(encoding="utf-8") + (
-        root / "ci-mobile-ios.yml"
-    ).read_text(encoding="utf-8")
+    text = (root / "ci-mobile.yml").read_text(encoding="utf-8")
     for name in up.ARTIFACTS:
         assert "$MOBILE_DIR/%s" % name in text, name

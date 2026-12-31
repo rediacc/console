@@ -12,11 +12,17 @@ Writes `changed=<true|false>` to `$GITHUB_OUTPUT` when set, and prints it.
 
 from __future__ import annotations
 
-import os
 import pathlib
 import sys
 
-from rediacc_ci.ci.renet_changed import _git, _has_commit, on_default_branch
+from rediacc_ci.ci.renet_changed import (
+    _git,
+    _has_commit,
+    answer,
+    event_from_env,
+    on_default_branch,
+    range_decides,
+)
 from rediacc_ci.proof import surfaces
 
 AREA = "backup"
@@ -55,47 +61,17 @@ def _moved(base: str) -> bool:
 def decide(
     event: str, before_sha: str, base_sha: str, ref: str = "", default_branch: str = ""
 ) -> bool:
-    if event == "push":
-        if on_default_branch(ref, default_branch):
-            print(
-                "a push to the default branch ships a tree its PR CI already tested; "
-                "the weekly full suite covers main, so the backup leg does not run for this push"
-            )
-            return False
-        if before_sha.strip("0") == "":
-            print("a push that creates the branch has no base, so the backup leg runs")
-            return True
-        return _moved(before_sha)
-    if event == "pull_request":
-        if not base_sha:
-            print("::warning::pull request without a base sha, so the backup leg runs")
-            return True
-        if not _has_commit(base_sha):
-            print(f"::warning::base '{base_sha}' unavailable, so the backup leg runs")
-            return True
-        mb = _git("merge-base", base_sha, "HEAD")
-        if mb.returncode != 0 or not mb.stdout.strip():
-            print(f"::warning::no merge base with '{base_sha}', so the backup leg runs")
-            return True
-        return _moved(mb.stdout.strip())
-    return False
+    if event == "push" and on_default_branch(ref, default_branch):
+        print(
+            "a push to the default branch ships a tree its PR CI already tested; "
+            "the weekly full suite covers main, so the backup leg does not run for this push"
+        )
+        return False
+    return range_decides(event, before_sha, base_sha, _moved)
 
 
 def main() -> int:
-    event = os.environ.get("EVENT_NAME", "")
-    changed = decide(
-        event,
-        os.environ.get("BEFORE_SHA", ""),
-        os.environ.get("BASE_SHA", ""),
-        os.environ.get("REF", ""),
-        os.environ.get("DEFAULT_BRANCH", ""),
-    )
-    print(f"a backup path changed in this {event or 'event'}: {str(changed).lower()}")
-    out = os.environ.get("GITHUB_OUTPUT")
-    if out:
-        with open(out, "a", encoding="utf-8") as fh:
-            fh.write(f"changed={str(changed).lower()}\n")
-    return 0
+    return answer("a backup path", decide(*event_from_env()))
 
 
 if __name__ == "__main__":

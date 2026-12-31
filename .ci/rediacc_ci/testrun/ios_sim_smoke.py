@@ -1,6 +1,7 @@
 """Boot an iOS simulator, install the simulator build, launch it and screenshot it (PLAN-ai-security-fixes-mobile, box MO7).
 
     PYTHONPATH=.ci python3 -m rediacc_ci.testrun.ios_sim_smoke <App.app> <screenshot.png>
+    PYTHONPATH=.ci python3 -m rediacc_ci.testrun.ios_sim_smoke boot   # only boot, so that it can go on beside the build
 
 macOS only (`xcrun simctl`). The device is the first available iPhone on the newest installed iOS runtime that has one (an older runtime is used when the newest lists no available iPhone), so a runner image refresh moves the device with it rather than failing on a hard-coded model name. The bundle id is read from the build's own Info.plist, never typed here. A launch that exits non-zero, or a launched pid that no `launchctl list` line for the bundle carries a few seconds after launch (a crash at start), fails the smoke. The simulator is shut down on every path.
 """
@@ -82,19 +83,31 @@ def _must(result: subprocess.CompletedProcess[str], what: str) -> str:
     return result.stdout
 
 
+def device() -> str:
+    """The same device for `boot` and for the smoke after it."""
+    return pick_device(
+        json.loads(_must(simctl("list", "devices", "available", "-j"), "simctl list"))
+    )
+
+
+def boot(udid: str) -> None:
+    """Boot the device, or go on with one that boots or has booted already, and wait until it is ready."""
+    began = time.monotonic()
+    booted = simctl("boot", udid)
+    if booted.returncode != 0 and "current state: Boot" not in booted.stderr:
+        _must(booted, "simctl boot")
+    _must(simctl("bootstatus", udid, "-b", timeout=900), "simctl bootstatus")
+    print("device %s ready after %ds" % (udid, time.monotonic() - began), flush=True)
+
+
 def run(app: str, screenshot: str) -> None:
     if not os.path.isdir(app):
         raise SmokeError("%s is not a directory (expected the simulator .app)" % app)
     bundle = bundle_id(app)
-    udid = pick_device(
-        json.loads(_must(simctl("list", "devices", "available", "-j"), "simctl list"))
-    )
+    udid = device()
     print("device %s, bundle %s" % (udid, bundle))
     try:
-        booted = simctl("boot", udid)
-        if booted.returncode != 0 and "Booted" not in booted.stderr:
-            _must(booted, "simctl boot")
-        _must(simctl("bootstatus", udid, "-b", timeout=900), "simctl bootstatus")
+        boot(udid)
         _must(simctl("install", udid, app), "simctl install")
         pid = launched_pid(_must(simctl("launch", udid, bundle), "simctl launch"), bundle)
         print("launched pid %d" % pid)
@@ -111,14 +124,17 @@ def run(app: str, screenshot: str) -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
+    if argv != ["boot"] and len(argv) != 2:
         print(
             "usage: PYTHONPATH=.ci python3 -m rediacc_ci.testrun.ios_sim_smoke <App.app> <screenshot.png>",
             file=sys.stderr,
         )
         return 2
     try:
-        run(argv[0], argv[1])
+        if argv == ["boot"]:
+            boot(device())
+        else:
+            run(argv[0], argv[1])
     except (SmokeError, OSError, subprocess.TimeoutExpired, ValueError) as exc:
         print("ios smoke: %s" % exc, file=sys.stderr)
         return 1

@@ -265,6 +265,8 @@ jobs:
       # J9: 'true' when this push moved the private/renet pointer; see the step below.
       renet_changed: ${{ steps.renet-push.outputs.changed }}
       backup_changed: ${{ steps.backup-push.outputs.changed }}
+      # 'true' when this push or pull request changed what the phone apps are built from.
+      mobile_changed: ${{ steps.mobile-push.outputs.changed }}
       run_license_enforcement: ${{ steps.scope.outputs.run_license_enforcement }}
       run_account_e2e: ${{ steps.scope.outputs.run_account_e2e }}
       run_drills: ${{ steps.scope.outputs.run_drills }}
@@ -377,6 +379,15 @@ jobs:
           REF: ${{ github.ref }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: PYTHONPATH=.ci python3 -m rediacc_ci.ci.backup_changed
+
+      # The phone builds run only then. Same range and the same fail-open rule as the two steps above, and a push to main is asked too, since that run publishes them.
+      - name: Decide whether a source of the phone apps changed
+        id: mobile-push
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.ci.mobile_changed
 
       # rediacc_ci.ci.initialize runs `git submodule update --init --recursive private/` itself, so the skip its
       # App token needs stands here although this job has no submodule checkout.
@@ -1384,6 +1395,24 @@ jobs:
     uses: ./.github/workflows/ci-windows.yml
 
   # ============================================================================
+  # COLUMN 4F: MOBILE
+  # The Android and iOS builds of the phone apps, only when their sources changed. Two workflows of their own until 2026-12-31, whose red CI Complete did not count.
+  # ============================================================================
+  mobile:
+    name: Mobile
+    permissions:
+      contents: read
+    needs: [initialize]
+    if: >-
+      always() &&
+      needs.initialize.result == 'success' &&
+      needs.initialize.outputs.pointer_bump_only != 'true' &&
+      needs.initialize.outputs.mobile_changed == 'true'
+    uses: ./.github/workflows/ci-mobile.yml
+    secrets:
+      BWS_ACCESS_TOKEN: ${{ secrets.BWS_ACCESS_TOKEN }}
+
+  # ============================================================================
   # COLUMN 4C: ELITE RUN TEST
   # Validates the elite on-premise docker-compose stack starts correctly
   # Tests the same setup customers use before changes affect them
@@ -2191,7 +2220,7 @@ jobs:
     # `CI Complete` reports success while a release-state assertion failed on
     # main. It is soft-required, because it legitimately skips on every PR
     # (it is gated on push-to-main plus a release channel).
-    needs: [duplicate-run, initialize, plan-groups, label-guide, run-sh-tests, quality, review-gate, build-docker, build-devcontainer, build-docker-fast, build-cli, package-tests, check-release-state, cd-preflight, stage-artifacts-release, stage-artifacts, validate-install, validate-promote, tests, elite-run-test, ops-tests, windows-lane, update-flow-test, deploy-preview, smoke-test-preview, breakpoint-lifecycle, e2e-dependency-probe]
+    needs: [duplicate-run, initialize, plan-groups, label-guide, run-sh-tests, quality, review-gate, build-docker, build-devcontainer, build-docker-fast, build-cli, package-tests, check-release-state, cd-preflight, stage-artifacts-release, stage-artifacts, validate-install, validate-promote, tests, elite-run-test, ops-tests, windows-lane, mobile, update-flow-test, deploy-preview, smoke-test-preview, breakpoint-lifecycle, e2e-dependency-probe]
     timeout-minutes: 5
     # Job-level permissions REPLACE the workflow defaults, so contents and
     # packages are restated. actions: read is for the shadow reconciliation
@@ -2246,6 +2275,7 @@ jobs:
           RESULT_ELITE_RUN_TEST: ${{ needs.elite-run-test.result }}
           RESULT_OPS_TESTS: ${{ needs.ops-tests.result }}
           RESULT_WINDOWS_LANE: ${{ needs.windows-lane.result }}
+          RESULT_MOBILE: ${{ needs.mobile.result }}
           RESULT_UPDATE_FLOW_TEST: ${{ needs.update-flow-test.result }}
           RESULT_DEPLOY_PREVIEW: ${{ needs.deploy-preview.result }}
           RESULT_SMOKE_TEST_PREVIEW: ${{ needs.smoke-test-preview.result }}

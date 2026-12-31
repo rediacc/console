@@ -1,4 +1,4 @@
-"""`rediacc_ci.testrun.ios_sim_smoke`: the simulator boot, install and launch smoke of ci-mobile-ios.yml (box MO7).
+"""`rediacc_ci.testrun.ios_sim_smoke`: the simulator boot, install and launch smoke of ci-mobile.yml (box MO7).
 
 `xcrun` exists only on macOS, so `simctl` is replaced by a scripted fake; the device pick, the bundle id read and the launch parsing are the parts that run here.
 """
@@ -150,6 +150,32 @@ def test_a_sibling_service_with_the_bundle_prefix_does_not_pass_the_smoke(
     assert smoke.main([str(_app(tmp_path)), str(tmp_path / "shot.png")]) == 1
     assert "(pid 99) is not running" in capsys.readouterr().err
     assert calls[-1][0] == "shutdown"
+
+
+@pytest.mark.parametrize(
+    ("state", "rc"), [("Booting", 0), ("Booted", 0), ("Shutting Down", 1), ("Creating", 1)]
+)
+def test_a_device_that_boots_already_is_waited_for(
+    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch, state: str, rc: int
+) -> None:
+    calls = _fake_simctl(monkeypatch, running=True)
+    fake = smoke.simctl
+
+    def answers(*args: str, **kw: int) -> subprocess.CompletedProcess[str]:
+        done = fake(*args, **kw)
+        if args[0] == "boot":
+            done.returncode, done.stderr = 149, "Unable to boot device in current state: " + state
+        return done
+
+    monkeypatch.setattr(smoke, "simctl", answers)
+    assert smoke.main([str(_app(tmp_path)), str(tmp_path / "shot.png")]) == rc
+    assert ("bootstatus" in [c[0] for c in calls]) is (rc == 0)
+
+
+def test_boot_alone_waits_and_leaves_the_device_running(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _fake_simctl(monkeypatch, running=True)
+    assert smoke.main(["boot"]) == 0
+    assert [c[0] for c in calls] == ["list", "boot", "bootstatus"]
 
 
 def test_a_missing_app_is_refused(tmp_path: pathlib.Path) -> None:

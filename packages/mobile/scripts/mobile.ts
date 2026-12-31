@@ -135,7 +135,7 @@ function android(action: string | undefined, flags: string[]): Promise<number> |
 
 function ios(action: string | undefined, flags: string[]): void {
   if (process.platform !== 'darwin')
-    throw new MobileError('iOS builds need macOS and Xcode (ci-mobile-ios.yml)');
+    throw new MobileError('iOS builds need macOS and Xcode (ci-mobile.yml)');
   const project = join(PKG, 'ios/App/App.xcodeproj');
   const common = ['-project', project, '-scheme', 'App', '-configuration'];
   switch (action) {

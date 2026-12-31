@@ -4,7 +4,7 @@
 
 Each file is one of the three published names in `ARTIFACTS` (the debug APK, the unsigned AAB and the zipped iOS simulator `.app`). For each one a `<file>.sha256` is written beside it in the `sha256sum` format (`<hex>  <name>`), and both go to `mobile/edge/` in the releases bucket with the mutable cache policy, the same prefix shape as `cli/<channel>/`. The www downloads page reads the `.sha256` files at build time (packages/www/src/utils/mobile-builds.ts), so no manifest is shared between the Android and the iOS workflow and neither can overwrite the other's entry.
 
-The builds are unsigned and carry no version: `mobile/edge/` always holds the build of the last main commit that changed packages/mobile, which is what the two `ci-mobile-*.yml` workflows run on. A name outside `ARTIFACTS` is refused before anything is uploaded, so a renamed build output fails the publish rather than landing beside a stale file the page still links.
+The builds are unsigned and carry no version: `mobile/edge/` always holds the build of the last main commit that changed packages/mobile, which is what the workflow `ci-mobile.yml` runs on. A name outside `ARTIFACTS` is refused before anything is uploaded, so a renamed build output fails the publish rather than landing beside a stale file the page still links.
 """
 
 from __future__ import annotations

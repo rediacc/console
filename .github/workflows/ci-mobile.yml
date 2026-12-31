@@ -1,45 +1,26 @@
-name: CI - Mobile Android
+name: CI - Mobile
 
-# The store app's Android builds (agent/plans/PLAN-ai-security-fixes-mobile.md,
-# Design J7, box MO7): the debug APK and the unsigned release AAB of the
-# Capacitor shell in packages/mobile, both uploaded as artifacts. Nothing is
-# signed: there are no store certificates yet (ruling ASKED:2026-12-01T12:41Z).
-# On a push to main the `publish` job puts both builds and their SHA-256 files
-# on R2 under mobile/edge/, which the www downloads page lists (box MO8).
-
+# The builds of the phone apps (agent/plans/PLAN-ai-security-fixes-mobile.md, Design J7, boxes MO7 and MO8), called by ci.yml when what they are built from has changed (rediacc_ci.ci.mobile_changed), so CI Complete counts them.
+#
+# android: the tests of packages/mobile, the debug APK and the unsigned release AAB. ios: the simulator `.app` and an unsigned `.xcarchive` on a macOS runner, and a smoke that boots a simulator, installs the `.app`, launches it and screenshots it. Nothing is signed: there are no store certificates yet (ruling ASKED:2026-12-01T12:41Z).
+#
+# On a push to main the `publish` job puts the builds and their SHA-256 files on R2 under mobile/edge/, which the www downloads page lists.
 on:
-  push:
-    branches: [main]
-    paths:
-      - packages/mobile/**
-      - packages/shared/src/config/well-known.generated.ts
-      - packages/shared/src/i18n/types.ts
-      - .github/workflows/ci-mobile-android.yml
-      - .ci/rediacc_ci/deploy/upload_mobile_to_r2.py
-  pull_request:
-    paths:
-      - packages/mobile/**
-      - packages/shared/src/config/well-known.generated.ts
-      - packages/shared/src/i18n/types.ts
-      - .github/workflows/ci-mobile-android.yml
-      - .ci/rediacc_ci/deploy/upload_mobile_to_r2.py
+  workflow_call:
+    secrets:
+      BWS_ACCESS_TOKEN:
+        required: true
 
 # Every job below declares its own permissions, so this workflow-level default
 # is deliberately empty: a job added without a block gets nothing and fails
 # loudly, rather than silently inheriting a scope nobody audited it for.
 permissions: {}
 
-# A newer commit on a pull request supersedes the older run; main queues, so a
-# publish is never cut off halfway.
-concurrency:
-  group: ci-mobile-android-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-
 jobs:
-  build:
+  android:
     name: Android debug APK and unsigned AAB
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 20
     permissions:
       contents: read
     steps:
@@ -100,9 +81,77 @@ jobs:
           if-no-files-found: error
           retention-days: 3
 
+  ios:
+    name: iOS simulator app, unsigned archive and smoke
+    runs-on: macos-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The first boot of a simulator on a fresh runner takes about nine minutes and needs nothing of the app, so it goes on while the app is built.
+      - name: Begin to boot the simulator
+        run: PYTHONPATH=.ci nohup python3 -m rediacc_ci.testrun.ios_sim_smoke boot > "$RUNNER_TEMP/ios-boot.log" 2>&1 &
+
+      - uses: ./.github/actions/setup-workspace
+
+      # packages/mobile is a standalone npm tree (its own package-lock.json, not a root workspace).
+      - name: Install packages/mobile dependencies
+        run: npm ci --prefix packages/mobile
+
+      - name: Build the simulator app
+        run: |
+          npx tsx packages/mobile/scripts/mobile.ts ios sim
+          test -d packages/mobile/ios/build/sim/App.app
+
+      - name: Build the unsigned archive
+        run: |
+          npx tsx packages/mobile/scripts/mobile.ts ios archive --unsigned
+          test -d packages/mobile/ios/build/App.xcarchive
+
+      - name: "Smoke: boot a simulator, install and launch the app"
+        run: |
+          cat "$RUNNER_TEMP/ios-boot.log"
+          PYTHONPATH=.ci python3 -m rediacc_ci.testrun.ios_sim_smoke packages/mobile/ios/build/sim/App.app "$RUNNER_TEMP/ios-smoke.png"
+
+      # The simulator build is published zipped (rediacc_ci.deploy.upload_mobile_to_r2.ARTIFACTS);
+      # ditto keeps the bundle's symlinks and attributes, which a plain zip would drop.
+      - name: Stage the builds under their published names
+        run: |
+          mkdir -p "$RUNNER_TEMP/mobile"
+          ditto -c -k --keepParent packages/mobile/ios/build/sim/App.app "$RUNNER_TEMP/mobile/rediacc-ios-simulator.zip"
+          ditto -c -k --keepParent packages/mobile/ios/build/App.xcarchive "$RUNNER_TEMP/mobile/rediacc-ios-unsigned.xcarchive.zip"
+
+      - name: Upload the simulator app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mobile-ios-sim-app
+          path: ${{ runner.temp }}/mobile/rediacc-ios-simulator.zip
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload the unsigned archive
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mobile-ios-xcarchive
+          path: ${{ runner.temp }}/mobile/rediacc-ios-unsigned.xcarchive.zip
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload the smoke screenshot
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mobile-ios-smoke-screenshot
+          path: ${{ runner.temp }}/ios-smoke.png
+          if-no-files-found: error
+          retention-days: 3
+
   publish:
-    name: Publish the Android builds to R2
-    needs: build
+    name: Publish the phone builds to R2
+    needs: [android, ios]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -130,10 +179,10 @@ jobs:
             CLOUDFLARE_R2_ENDPOINT > BWS_CLOUDFLARE_R2_ENDPOINT
             CLOUDFLARE_R2_SECRET_ACCESS_KEY > BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY
 
-      - name: Download the Android builds
+      - name: Download the builds
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          pattern: mobile-android-*
+          pattern: mobile-*
           path: ${{ runner.temp }}/mobile
           merge-multiple: true
 
@@ -143,4 +192,4 @@ jobs:
           CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ env.BWS_CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
           CLOUDFLARE_R2_ENDPOINT: ${{ env.BWS_CLOUDFLARE_R2_ENDPOINT }}
           MOBILE_DIR: ${{ runner.temp }}/mobile
-        run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.upload_mobile_to_r2 "$MOBILE_DIR/rediacc-android-debug.apk" "$MOBILE_DIR/rediacc-android-unsigned.aab"
+        run: PYTHONPATH=.ci python3 -m rediacc_ci.deploy.upload_mobile_to_r2 "$MOBILE_DIR/rediacc-android-debug.apk" "$MOBILE_DIR/rediacc-android-unsigned.aab" "$MOBILE_DIR/rediacc-ios-simulator.zip"

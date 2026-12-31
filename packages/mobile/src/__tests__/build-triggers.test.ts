@@ -34,16 +34,10 @@ describe('the builds of the phone apps', () => {
     expect(outside).toContain('packages/shared/src/config/well-known.generated.ts');
   });
 
-  it.each(['android', 'ios'])('start for %s when a shared file of the app changes', (phone) => {
-    const workflow = readFileSync(
-      path.join(ROOT, `.github/workflows/ci-mobile-${phone}.yml`),
-      'utf8'
-    );
-    const lists = workflow.split(/^ {4}paths:$/m).slice(1);
-    expect(lists).toHaveLength(2);
-    for (const list of lists) {
-      const paths = /^(?: {6}- .*\n)+/.exec(list.trimStart().replace(/^/, '      '))?.[0] ?? '';
-      expect(outside.filter((file) => !paths.includes(`- ${file}\n`))).toEqual([]);
-    }
+  it('start when a shared file of the app changes', () => {
+    const decides = readFileSync(path.join(ROOT, '.ci/rediacc_ci/ci/mobile_changed.py'), 'utf8');
+    const paths = /^PATHS = \(\n([^)]*)\)/m.exec(decides)?.[1] ?? '';
+    expect(outside.filter((file) => !paths.includes(`"${file}",\n`))).toEqual([]);
+    expect(paths).toContain('"packages/mobile",\n');
   });
 });

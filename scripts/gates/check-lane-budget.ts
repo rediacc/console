@@ -364,6 +364,24 @@ export const JOB_P90_SEEDS: readonly JobP90Seed[] = [
     derivation:
       'worklist #75c784a6 (windows-lane, ci.yml calling ci-windows.yml, added 2026-12-07): the job has never run in a sampled run (ci-trace.py --history "Windows / Windows lane" over 5 Console CI runs found none that carries it). It runs on windows-latest, restores the workspace, builds the CLI (npm run build:cli) and runs one vitest config and five short CLI invocations. The measured windows jobs are "Build (CLI) / CLI (win-arm64)" 6.2m (the slowest, and it builds the CLI), "OPS Tests / OPS Check (windows-amd64)" 3.4m and "Build (Renet) / Procwalk (windows-latest)" 1.5m, all in job_p90_minutes. The seed takes the 6.2m ceiling of the CLI-building windows job, an upper bound and not a measurement, under timeout-minutes 15. Replace it with the p90 of the first refresh that samples a run holding the job.',
   },
+  {
+    label: 'Mobile / Android debug APK and unsigned AAB',
+    minutes: 4.9,
+    derivation:
+      '#403421d9 (ASKED:2026-12-31T08:23Z): ci-mobile.yml, called by ci.yml since 2026-12-31. The same job in its own workflow took 249, 296 and 212 s in runs 52887714787, 52838469460 and 52930322265: the longest.',
+  },
+  {
+    label: 'Mobile / iOS simulator app, unsigned archive and smoke',
+    minutes: 11.5,
+    derivation:
+      '#403421d9 (ASKED:2026-12-31T08:23Z): ci-mobile.yml, called by ci.yml since 2026-12-31. In its own workflow the job took 825 and 692 s (runs 52887714727 and 52838469439), 566 s of the first in the boot of the simulator, which now begins before the 172 s of set-up and build. 825 minus 136 s, since a build beside a boot is slower.',
+  },
+  {
+    label: 'Mobile / Publish the phone builds to R2',
+    minutes: 3,
+    derivation:
+      '#403421d9 (ASKED:2026-12-31T08:23Z): the publish job of ci-mobile.yml has never run, since it runs on a push to main only. It checks out, installs the pinned aws CLI, reads three secrets, downloads the builds, 13 MB together in runs 52887714727 and 52930322265, and uploads three of them. An estimate on the high side; a run on main replaces it.',
+  },
 ];
 
 /** The samples check 2 judges one call site by: its measured display names, or, when it has none, the seeds its pattern matches. */

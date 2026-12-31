@@ -709,6 +709,7 @@
       "RESULT_LINUX_X64",
       "RESULT_MACOS_ARM64",
       "RESULT_MACOS_X64",
+      "RESULT_MOBILE",
       "RESULT_OPS_TESTS",
       "RESULT_PACKAGE_TESTS",
       "RESULT_PLAN_GROUPS",
@@ -1953,14 +1954,6 @@
         "*'RESULT_%s' % suffix",
         "GITHUB_STEP_SUMMARY",
         "VERSION"
-      ],
-      ".ci/rediacc_ci/ci/backup_changed.py": [
-        "BASE_SHA",
-        "BEFORE_SHA",
-        "DEFAULT_BRANCH",
-        "EVENT_NAME",
-        "GITHUB_OUTPUT",
-        "REF"
       ],
       ".ci/rediacc_ci/ci/cancel_older_runs.py": [
         "GH_TOKEN",

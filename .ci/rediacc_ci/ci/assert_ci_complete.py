@@ -63,6 +63,8 @@ SOFT_REQUIRED = (
     "ELITE_RUN_TEST",
     "OPS_TESTS",
     "WINDOWS_LANE",
+    # The phone builds, which run only when their sources changed.
+    "MOBILE",
     "UPDATE_FLOW_TEST",
     "DEPLOY_PREVIEW",
     "SMOKE_TEST_PREVIEW",
