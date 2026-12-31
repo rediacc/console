@@ -4,10 +4,10 @@
 
 import type { CliContract } from '../types.js';
 
-export const CLI_CONTRACT_VERSION = 'cc3de3d3d9345ba7';
+export const CLI_CONTRACT_VERSION = 'f0b252a5a7f58dd0';
 
 export const CLI_CONTRACT: CliContract = {
-  "version": "cc3de3d3d9345ba7",
+  "version": "f0b252a5a7f58dd0",
   "languages": [
     "en"
   ],
@@ -19364,7 +19364,7 @@ export const CLI_CONTRACT: CliContract = {
           "defaultValue": null,
           "tier": "advanced",
           "descriptionKey": "commands.repo.policy.set.egressOption",
-          "label": "Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)"
+          "label": "Fork egress policy. registry: the fork reaches nothing outside, and only its own Docker daemon downloads images, from known registries. A comma-separated host list: the fork reaches these hosts as well. none: no image downloads either. open: no limit. Names can still be looked up through the name servers of the machine, except with none"
         },
         {
           "flags": "--egress-shells <mode>",
@@ -19491,7 +19491,7 @@ export const CLI_CONTRACT: CliContract = {
             "egress": "registry"
           },
           "descriptionKey": "commands.repo.policy.set.examples.egress",
-          "label": "Let a fork reach only the container registry."
+          "label": "Let a fork reach nothing outside. Only its own Docker daemon downloads images, from known registries."
         },
         {
           "command": "rdc repo policy set shop:fix --workers held",

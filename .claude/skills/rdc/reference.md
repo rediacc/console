@@ -1772,7 +1772,7 @@ Set size policy fields. Only the flags you pass are changed; other stored fields
 - `--pids-max <count>`: Process cap of the repository (pids.max), or max to remove
 - `--ram-volume <size>`: Size of the repository's RAM volume at <mount>/.ram (e.g. 8G, or max to remove); the memory cap must stay 1G above it
 - `--clear-limits`: Remove every limit and the RAM volume of the repository
-- `--egress <policy>`: Fork egress policy: none, registry, open, or a comma-separated host list (the registry stays allowed)
+- `--egress <policy>`: Fork egress policy. registry: the fork reaches nothing outside, and only its own Docker daemon downloads images, from known registries. A comma-separated host list: the fork reaches these hosts as well. none: no image downloads either. open: no limit. Names can still be looked up through the name servers of the machine, except with none
 - `--egress-shells <mode>`: Whether the fork's egress policy binds its terminal and VS Code shells: bound (default) or exempt; the containers stay bound either way
 - `--lineage <kind>`: State what the repository is: a fork (network limited, mailers and workers held back) or an original. Only a person at a terminal can say it. Nothing is started or stopped
 - `--workers <state>`: Whether the mailers, schedules and workers of a fork run: held (default) or run. Only a person at a terminal can let them run, because they send real mail. It counts from the next start
